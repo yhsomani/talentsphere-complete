@@ -1,6 +1,5 @@
 ---
-name: "Development"
-schema: "agentcompanies/v1"
-slug: "development"
+name: 'Development'
+schema: 'agentcompanies/v1'
+slug: 'development'
 ---
-
