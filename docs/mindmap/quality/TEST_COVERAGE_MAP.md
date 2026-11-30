@@ -1,15 +1,15 @@
 # Test Coverage Map (Branch 18)
 
-> **A test file referencing a route or function is not evidence that the feature works.** Matching is textual: a test is linked to an endpoint when its source contains the endpoint path (with `:param` as a wildcard) near a matching HTTP-method marker; it is linked to a rule when it names the function. The suites were **executed on 2026-11-25** at commit `9b3032f` in a throwaway copy of the tracked files (so no protected file in the repository was written); results are in [EXECUTION_RESULTS.json](EXECUTION_RESULTS.json). A passing linked test raises a node to `HIGH` confidence, but the link itself stays path-level.
+> **A test file referencing a route or function is not evidence that the feature works.** Matching is textual: a test is linked to an endpoint when its source contains the endpoint path (with `:param` as a wildcard) near a matching HTTP-method marker; it is linked to a rule when it names the function. The suites were **executed on 2026-11-30** at commit `466ba74` in a throwaway copy of the tracked files (so no protected file in the repository was written); results are in [EXECUTION_RESULTS.json](EXECUTION_RESULTS.json). A passing linked test raises a node to `HIGH` confidence, but the link itself stays path-level.
 
 ## 0. Execution results
 
 | Suite     | Files | Tests | Passed | Failed | Skipped | Command                                                                                                           |
 | --------- | ----- | ----- | ------ | ------ | ------- | ----------------------------------------------------------------------------------------------------------------- |
-| vitest    | 146   | 1572  | 1572   | 0      | 0       | vitest run (root config: unit, integration, security) after pnpm build, in a throwaway copy of the tracked files  |
-| vitest-pg | 18    | 71    | 71     | 0      | 0       | vitest run --config vitest.pg.config.ts against a local PostgreSQL 16 cluster (TEST_DATABASE_URL), throwaway copy |
+| vitest    | 163   | 1675  | 1675   | 0      | 0       | vitest run (root config: unit, integration, security) after pnpm build, in a throwaway copy of the tracked files  |
+| vitest-pg | 28    | 85    | 85     | 0      | 0       | vitest run --config vitest.pg.config.ts against a local PostgreSQL 16 cluster (TEST_DATABASE_URL), throwaway copy |
 | node-test | 1     | 5     | 5      | 0      | 0       | node --test scripts/tests/migration-integrity.test.mjs (as in ci.yml), throwaway copy                             |
-| e2e       | 61    | 265   | 265    | 0      | 0       | playwright test --trace off (Chromium; API + Vite preview webServers from playwright.config.ts), throwaway copy   |
+| e2e       | 66    | 273   | 273    | 0      | 0       | playwright test --trace off (Chromium; API + Vite preview webServers from playwright.config.ts), throwaway copy   |
 
 | Other check                             | Result | Detail                                                                                        |
 | --------------------------------------- | ------ | --------------------------------------------------------------------------------------------- |
@@ -25,7 +25,7 @@ Failing test files: none. Test files in the repository with no result: none. Sta
 | -------------------------------------------------------- | ---------- | ------ | ------ | ------- | ----------------- |
 | tests/unit/activity-contributions-domain.test.ts         | vitest     | 8      | 0      | 0       | 8                 |
 | tests/unit/activity-visibility-domain.test.ts            | vitest     | 4      | 0      | 0       | 4                 |
-| tests/unit/admin-domain.test.ts                          | vitest     | 14     | 0      | 0       | 14                |
+| tests/unit/admin-domain.test.ts                          | vitest     | 17     | 0      | 0       | 17                |
 | tests/unit/ai-gateway-domain.test.ts                     | vitest     | 13     | 0      | 0       | 13                |
 | tests/unit/alumni-networks-domain.test.ts                | vitest     | 21     | 0      | 0       | 21                |
 | tests/unit/analytics-domain.test.ts                      | vitest     | 19     | 0      | 0       | 19                |
@@ -42,7 +42,7 @@ Failing test files: none. Test files in the repository with no result: none. Sta
 | tests/unit/certificate-verification-domain.test.ts       | vitest     | 8      | 0      | 0       | 8                 |
 | tests/unit/challenges-assessment-domain.test.ts          | vitest     | 8      | 0      | 0       | 8                 |
 | tests/unit/contracts-url.test.ts                         | vitest     | 16     | 0      | 0       | 5                 |
-| tests/unit/database-migrations.test.ts                   | vitest     | 33     | 0      | 0       | 33                |
+| tests/unit/database-migrations.test.ts                   | vitest     | 42     | 0      | 0       | 42                |
 | tests/unit/email/architecture.test.ts                    | vitest     | 2      | 0      | 0       | 2                 |
 | tests/unit/email/brevo.test.ts                           | vitest     | 9      | 0      | 0       | 1                 |
 | tests/unit/email/service.test.ts                         | vitest     | 14     | 0      | 0       | 14                |
@@ -75,7 +75,7 @@ Failing test files: none. Test files in the repository with no result: none. Sta
 | tests/unit/referral-requests-domain.test.ts              | vitest     | 12     | 0      | 0       | 12                |
 | tests/unit/reputation-engine-domain.test.ts              | vitest     | 8      | 0      | 0       | 8                 |
 | tests/unit/resumes-domain.test.ts                        | vitest     | 6      | 0      | 0       | 6                 |
-| tests/unit/salary-intelligence-domain.test.ts            | vitest     | 8      | 0      | 0       | 8                 |
+| tests/unit/salary-intelligence-domain.test.ts            | vitest     | 9      | 0      | 0       | 9                 |
 | tests/unit/saved-searches-domain.test.ts                 | vitest     | 13     | 0      | 0       | 13                |
 | tests/unit/search-domain.test.ts                         | vitest     | 26     | 0      | 0       | 26                |
 | tests/unit/session-ended-reason.test.ts                  | vitest     | 3      | 0      | 0       | 3                 |
@@ -141,7 +141,7 @@ Failing test files: none. Test files in the repository with no result: none. Sta
 | tests/integration/notifications.test.ts                  | vitest     | 5      | 0      | 0       | 5                 |
 | tests/integration/peer-credibility.test.ts               | vitest     | 7      | 0      | 0       | 7                 |
 | tests/integration/plan-enforcement.test.ts               | vitest     | 4      | 0      | 0       | 4                 |
-| tests/integration/portfolio.test.ts                      | vitest     | 7      | 0      | 0       | 7                 |
+| tests/integration/portfolio.test.ts                      | vitest     | 8      | 0      | 0       | 8                 |
 | tests/integration/referral-requests.test.ts              | vitest     | 6      | 0      | 0       | 6                 |
 | tests/integration/reputation-engine.test.ts              | vitest     | 7      | 0      | 0       | 7                 |
 | tests/integration/reputation-visibility.test.ts          | vitest     | 4      | 0      | 0       | 4                 |
@@ -249,6 +249,38 @@ Failing test files: none. Test files in the repository with no result: none. Sta
 | tests/pg/application-drafts.test.ts                      | vitest-pg  | 1      | 0      | 0       | 1                 |
 | tests/pg/connections.test.ts                             | vitest-pg  | 2      | 0      | 0       | 2                 |
 | tests/pg/job-alerts.test.ts                              | vitest-pg  | 2      | 0      | 0       | 2                 |
+| tests/unit/career-goals-domain.test.ts                   | vitest     | 4      | 0      | 0       | 4                 |
+| tests/unit/files-domain.test.ts                          | vitest     | 8      | 0      | 0       | 8                 |
+| tests/unit/imports-domain.test.ts                        | vitest     | 11     | 0      | 0       | 11                |
+| tests/unit/org-roles-domain.test.ts                      | vitest     | 2      | 0      | 0       | 2                 |
+| tests/unit/password-reset-domain.test.ts                 | vitest     | 4      | 0      | 0       | 4                 |
+| tests/unit/skill-signals-domain.test.ts                  | vitest     | 5      | 0      | 0       | 5                 |
+| tests/unit/web-session-cookie.test.ts                    | vitest     | 3      | 0      | 0       | 3                 |
+| tests/integration/career-goals.test.ts                   | vitest     | 5      | 0      | 0       | 5                 |
+| tests/integration/files.test.ts                          | vitest     | 7      | 0      | 0       | 7                 |
+| tests/integration/imports.test.ts                        | vitest     | 9      | 0      | 0       | 9                 |
+| tests/integration/job-experience-level.test.ts           | vitest     | 2      | 0      | 0       | 2                 |
+| tests/integration/job-match.test.ts                      | vitest     | 4      | 0      | 0       | 4                 |
+| tests/integration/org-roles.test.ts                      | vitest     | 6      | 0      | 0       | 6                 |
+| tests/integration/parked-features.test.ts                | vitest     | 4      | 0      | 0       | 4                 |
+| tests/integration/password-reset.test.ts                 | vitest     | 5      | 0      | 0       | 5                 |
+| tests/integration/session-cookie.test.ts                 | vitest     | 7      | 0      | 0       | 7                 |
+| tests/integration/skill-profile.test.ts                  | vitest     | 3      | 0      | 0       | 3                 |
+| tests/pg/career-goals.test.ts                            | vitest-pg  | 2      | 0      | 0       | 2                 |
+| tests/pg/challenges.test.ts                              | vitest-pg  | 1      | 0      | 0       | 1                 |
+| tests/pg/files.test.ts                                   | vitest-pg  | 1      | 0      | 0       | 1                 |
+| tests/pg/imports.test.ts                                 | vitest-pg  | 3      | 0      | 0       | 3                 |
+| tests/pg/lms.test.ts                                     | vitest-pg  | 1      | 0      | 0       | 1                 |
+| tests/pg/moderation.test.ts                              | vitest-pg  | 1      | 0      | 0       | 1                 |
+| tests/pg/org-roles.test.ts                               | vitest-pg  | 1      | 0      | 0       | 1                 |
+| tests/pg/password-reset.test.ts                          | vitest-pg  | 1      | 0      | 0       | 1                 |
+| tests/pg/portfolio.test.ts                               | vitest-pg  | 1      | 0      | 0       | 1                 |
+| tests/pg/skill-signals.test.ts                           | vitest-pg  | 2      | 0      | 0       | 2                 |
+| tests/e2e/career-goal.spec.ts                            | playwright | 2      | 0      | 0       | 2                 |
+| tests/e2e/job-filters.spec.ts                            | playwright | 1      | 0      | 0       | 1                 |
+| tests/e2e/job-match.spec.ts                              | playwright | 2      | 0      | 0       | 2                 |
+| tests/e2e/password-reset.spec.ts                         | playwright | 2      | 0      | 0       | 2                 |
+| tests/e2e/profile-import.spec.ts                         | playwright | 1      | 0      | 0       | 1                 |
 
 </details>
 
@@ -257,78 +289,81 @@ Failing test files: none. Test files in the repository with no result: none. Sta
 | Category          | Files | Test cases (it/test) |
 | ----------------- | ----- | -------------------- |
 | scripts/tests     | 1     | 5                    |
-| tests/e2e         | 61    | 327                  |
-| tests/integration | 59    | 518                  |
-| tests/pg          | 18    | 71                   |
+| tests/e2e         | 66    | 335                  |
+| tests/integration | 69    | 571                  |
+| tests/pg          | 28    | 85                   |
 | tests/security    | 6     | 115                  |
-| tests/unit        | 81    | 853                  |
+| tests/unit        | 88    | 903                  |
 
-Total: 226 files, 1889 cases. Skipped/fixme markers: 1 (tests/e2e/hostile-user.spec.ts×1).
+Total: 258 files, 2014 cases. Skipped/fixme markers: 1 (tests/e2e/hostile-user.spec.ts×1).
 
 CI (`.github/workflows/ci.yml`): steps — Set up pnpm; Set up Node; Install dependencies; Install Playwright Chromium; Lint (Prettier); Typecheck; Unit, integration and security tests; Verify migration history guard; Detect unsafe hosted Supabase migration dependencies; Migrations on a clean database; Verify schema and migration ledger after upgrade; Persistence tests (real PostgreSQL); Build and scan browser bundle for server-only values; End-to-end, accessibility and performance.
 
 ## 2. Endpoint coverage (path-level)
 
-- Endpoints referenced by at least one test file: **279/282**.
-- **Endpoints with no test reference found (3)**: `GET /api/v1/organizations/mine`, `POST /api/v1/billing/portal [disabled-mode]`, `POST /api/v1/billing/portal`.
+- Endpoints referenced by at least one test file: **299/301**.
+- **Endpoints with no test reference found (2)**: `POST /api/v1/billing/portal [disabled-mode]`, `POST /api/v1/billing/portal`.
 
 | API module    | Endpoints | With a test reference | Web-called | Test-file links |
 | ------------- | --------- | --------------------- | ---------- | --------------- |
 | activity      | 5         | 5                     | 0          | 10              |
-| admin         | 8         | 8                     | 5          | 29              |
-| ai            | 6         | 6                     | 1          | 14              |
+| admin         | 8         | 8                     | 5          | 30              |
+| ai            | 6         | 6                     | 1          | 15              |
 | alumni        | 11        | 11                    | 0          | 30              |
 | analytics     | 3         | 3                     | 0          | 11              |
-| applications  | 7         | 7                     | 2          | 34              |
-| auth          | 6         | 6                     | 6          | 150             |
+| applications  | 7         | 7                     | 2          | 36              |
+| auth          | 8         | 8                     | 8          | 194             |
 | billing       | 12        | 10                    | 4          | 33              |
-| candidates    | 8         | 8                     | 6          | 50              |
+| candidates    | 8         | 8                     | 6          | 53              |
 | career        | 6         | 6                     | 3          | 18              |
-| certificates  | 4         | 4                     | 1          | 13              |
-| challenges    | 5         | 5                     | 3          | 14              |
+| certificates  | 4         | 4                     | 1          | 17              |
+| challenges    | 5         | 5                     | 3          | 18              |
 | connections   | 6         | 6                     | 3          | 36              |
-| courses       | 7         | 7                     | 4          | 28              |
-| evidence      | 8         | 8                     | 2          | 40              |
-| feature-flags | 1         | 1                     | 0          | 4               |
+| courses       | 7         | 7                     | 4          | 33              |
+| evidence      | 8         | 8                     | 2          | 58              |
+| feature-flags | 1         | 1                     | 0          | 5               |
 | feedback      | 1         | 1                     | 0          | 2               |
-| gamification  | 5         | 5                     | 0          | 9               |
+| files         | 5         | 5                     | 0          | 8               |
+| gamification  | 5         | 5                     | 0          | 11              |
+| goals         | 3         | 3                     | 3          | 6               |
 | health        | 2         | 2                     | 0          | 12              |
-| internal      | 1         | 1                     | 0          | 21              |
+| imports       | 7         | 7                     | 7          | 12              |
+| internal      | 1         | 1                     | 0          | 22              |
 | interviews    | 13        | 13                    | 0          | 32              |
 | job-templates | 6         | 6                     | 0          | 11              |
-| jobs          | 22        | 22                    | 6          | 180             |
+| jobs          | 23        | 23                    | 7          | 203             |
 | learning      | 4         | 4                     | 0          | 10              |
-| lessons       | 1         | 1                     | 1          | 6               |
-| moderation    | 10        | 10                    | 0          | 35              |
+| lessons       | 1         | 1                     | 1          | 7               |
+| moderation    | 10        | 10                    | 0          | 44              |
 | modules       | 1         | 1                     | 0          | 1               |
 | networking    | 8         | 8                     | 0          | 14              |
-| notifications | 5         | 5                     | 3          | 25              |
-| organizations | 7         | 6                     | 3          | 56              |
-| portfolio     | 6         | 6                     | 2          | 12              |
-| profile       | 3         | 3                     | 1          | 31              |
+| notifications | 5         | 5                     | 3          | 26              |
+| organizations | 7         | 7                     | 3          | 70              |
+| portfolio     | 6         | 6                     | 2          | 18              |
+| profile       | 3         | 3                     | 1          | 37              |
 | ready         | 1         | 1                     | 0          | 2               |
-| recruiter     | 13        | 13                    | 0          | 27              |
-| references    | 1         | 1                     | 1          | 8               |
+| recruiter     | 13        | 13                    | 0          | 28              |
+| references    | 1         | 1                     | 1          | 9               |
 | referrals     | 6         | 6                     | 0          | 16              |
-| reputation    | 15        | 15                    | 0          | 34              |
+| reputation    | 15        | 15                    | 0          | 35              |
 | resumes       | 7         | 7                     | 2          | 21              |
 | salaries      | 5         | 5                     | 0          | 13              |
 | search        | 5         | 5                     | 1          | 13              |
-| settings      | 8         | 8                     | 4          | 46              |
-| skills        | 16        | 16                    | 4          | 53              |
+| settings      | 8         | 8                     | 4          | 52              |
+| skills        | 17        | 17                    | 4          | 56              |
 | threads       | 5         | 5                     | 4          | 21              |
-| verify        | 1         | 1                     | 1          | 5               |
+| verify        | 1         | 1                     | 1          | 6               |
 | xp            | 1         | 1                     | 0          | 1               |
 
 ## 3. Business-rule coverage (symbol-level)
 
-Domain functions with **no test file naming them** (9/279): this is a name search; a function exercised only through an endpoint test is listed here too.
+Domain functions with **no test file naming them** (16/318): this is a name search; a function exercised only through an endpoint test is listed here too.
 
-`verifySessionToken`, `withoutSecrets`, `leaseExpiredError`, `activeJobPostingLimit`, `canSeeEvidenceInternals`, `canTransitionJob`, `updateProfileEntity`, `assertCorporateEmailEligible`, `referenceLinkExpired`
+`verifySessionToken`, `withoutSecrets`, `leaseExpiredError`, `activeJobPostingLimit`, `canSeeEvidenceInternals`, `canAccessFile`, `importItemProblem`, `reviewImportItems`, `importProvenance`, `importedWorkHistoryFields`, `importedEvidenceFields`, `canTransitionJob`, `assertPortfolioLinks`, `updateProfileEntity`, `assertCorporateEmailEligible`, `referenceLinkExpired`
 
 ## 4. Screens without an e2e `goto`
 
-/messages/:id, /*
+/forgot-password, /messages/:id, /*
 
 ## 5. Journeys per spec
 
@@ -337,6 +372,7 @@ Domain functions with **no test file naming them** (9/279): this is a name searc
 | accessibility        | 7        |
 | account-deletion     | 3        |
 | account-security     | 3        |
+| career-goal          | 2        |
 | career-readiness     | 3        |
 | challenges           | 2        |
 | checkout-idempotency | 1        |
@@ -344,6 +380,8 @@ Domain functions with **no test file naming them** (9/279): this is a name searc
 | credentials          | 5        |
 | frontend-fixes       | 6        |
 | hostile-user         | 5        |
+| job-filters          | 1        |
+| job-match            | 2        |
 | learning-page        | 1        |
 | lesson-player        | 2        |
 | messaging            | 1        |
@@ -351,9 +389,11 @@ Domain functions with **no test file naming them** (9/279): this is a name searc
 | navigation           | 9        |
 | network-page         | 3        |
 | notifications        | 3        |
+| password-reset       | 2        |
 | performance          | 2        |
 | portfolio-resumes    | 2        |
 | privacy-contact      | 1        |
+| profile-import       | 1        |
 | responsive           | 2        |
 | restricted-account   | 1        |
 | session-resilience   | 1        |

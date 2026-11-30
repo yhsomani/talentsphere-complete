@@ -1,6 +1,6 @@
 # State Transition Graphs
 
-Generated from the graph at `eb166ea`. Back to the [feature catalog](FEATURE_CATALOG.md).
+Generated from the graph at `466ba74`. Back to the [feature catalog](FEATURE_CATALOG.md).
 
 ## Transition tables in packages/domain
 
@@ -27,7 +27,7 @@ stateDiagram-v2
   offered --> withdrawn
 ```
 
-### STATE-014 ALLOWED_JOB_TRANSITIONS (packages/domain/src/jobs.ts:25)
+### STATE-014 ALLOWED_JOB_TRANSITIONS (packages/domain/src/jobs.ts:33)
 
 ```mermaid
 stateDiagram-v2
@@ -66,7 +66,7 @@ These union types, contract enums and Postgres enums define states, but no allow
 | STATE-009 | UserStatus                                       | union-type    | active, suspended, pending_verification, deactivated                                                                                                          | packages/domain/src/core.ts:26                    |
 | STATE-010 | EvidenceStatus                                   | union-type    | pending, verified, disputed, revoked, expired                                                                                                                 | packages/domain/src/core.ts:66                    |
 | STATE-011 | ApplicationState                                 | union-type    | draft, submitted, in_review, shortlisted, interviewing, offered, hired, rejected, withdrawn, expired                                                          | packages/domain/src/core.ts:87                    |
-| STATE-013 | JobStatus                                        | union-type    | draft, pending_approval, approved, published, paused, closed, archived                                                                                        | packages/domain/src/jobs.ts:3                     |
+| STATE-013 | JobStatus                                        | union-type    | draft, pending_approval, approved, published, paused, closed, archived                                                                                        | packages/domain/src/jobs.ts:10                    |
 | STATE-015 | CourseStatus                                     | union-type    | draft, published, archived                                                                                                                                    | packages/domain/src/lms.ts:4                      |
 | STATE-016 | EnrollmentStatus                                 | union-type    | enrolled, completed, dropped, expired                                                                                                                         | packages/domain/src/lms.ts:7                      |
 | STATE-017 | CertificateStatus                                | union-type    | verified, revoked, expired                                                                                                                                    | packages/domain/src/lms.ts:8                      |
@@ -86,15 +86,17 @@ These union types, contract enums and Postgres enums define states, but no allow
 | STATE-031 | WarmIntroStatus                                  | union-type    | pending_introducer, approved, declined, completed, cancelled                                                                                                  | packages/domain/src/warm-introductions.ts:4       |
 | STATE-032 | VerificationStatus                               | union-type    | unverified, pending_verification, verified, disputed, rejected                                                                                                | packages/domain/src/work-history-graph.ts:12      |
 | STATE-033 | ReferenceStatus                                  | union-type    | requested, submitted, declined, flagged                                                                                                                       | packages/domain/src/work-history-graph.ts:19      |
-| STATE-034 | UpdateJobStatusInputSchema.status                | contract-enum | draft, pending_approval, approved, published, paused, closed, archived                                                                                        | packages/contracts/src/index.ts:258               |
-| STATE-035 | TransitionApplicationInputSchema.targetState     | contract-enum | draft, submitted, in_review, shortlisted, interviewing, offered, hired, rejected, withdrawn                                                                   | packages/contracts/src/index.ts:283               |
-| STATE-036 | AdminUpdateUserStatusInputSchema.status          | contract-enum | active, suspended, deactivated                                                                                                                                | packages/contracts/src/index.ts:721               |
-| STATE-037 | UpdateModerationReportStatusInputSchema.status   | contract-enum | pending, under_review, resolved, dismissed                                                                                                                    | packages/contracts/src/index.ts:839               |
-| STATE-038 | SubmitEmployerReviewInputSchema.employmentStatus | contract-enum | current, former, candidate                                                                                                                                    | packages/contracts/src/index.ts:1439              |
-| STATE-039 | UpdatePoolMemberStatusInputSchema.status         | contract-enum | sourced, contacted, screening, interviewing, offered, hired, archived                                                                                         | packages/contracts/src/index.ts:1628              |
+| STATE-034 | UpdateJobStatusInputSchema.status                | contract-enum | draft, pending_approval, approved, published, paused, closed, archived                                                                                        | packages/contracts/src/index.ts:336               |
+| STATE-035 | TransitionApplicationInputSchema.targetState     | contract-enum | draft, submitted, in_review, shortlisted, interviewing, offered, hired, rejected, withdrawn                                                                   | packages/contracts/src/index.ts:361               |
+| STATE-036 | AdminUpdateUserStatusInputSchema.status          | contract-enum | active, suspended, deactivated                                                                                                                                | packages/contracts/src/index.ts:799               |
+| STATE-037 | UpdateModerationReportStatusInputSchema.status   | contract-enum | pending, under_review, resolved, dismissed                                                                                                                    | packages/contracts/src/index.ts:917               |
+| STATE-038 | SubmitEmployerReviewInputSchema.employmentStatus | contract-enum | current, former, candidate                                                                                                                                    | packages/contracts/src/index.ts:1517              |
+| STATE-039 | UpdatePoolMemberStatusInputSchema.status         | contract-enum | sourced, contacted, screening, interviewing, offered, hired, archived                                                                                         | packages/contracts/src/index.ts:1706              |
 | STATE-040 | pg:user_role                                     | postgres-enum | candidate, recruiter, hiring_manager, course_author, instructor, institution_admin, platform_admin                                                            | supabase/migrations/00001_core_schema.sql         |
 | STATE-041 | pg:profile_privacy                               | postgres-enum | public, connections_only, recruiters_only, private                                                                                                            | supabase/migrations/00001_core_schema.sql         |
 | STATE-042 | pg:application_status                            | postgres-enum | draft, submitted, in_review, shortlisted, interviewing, offered, hired, rejected, withdrawn, expired                                                          | supabase/migrations/00001_core_schema.sql         |
 | STATE-043 | pg:evidence_type                                 | postgres-enum | self_declaration, course_completion, assessment, project, work_experience, contribution, employer_verification, institution_credential, external_verification | supabase/migrations/00001_core_schema.sql         |
 | STATE-044 | pg:verification_level                            | postgres-enum | unverified, peer_reviewed, institution_verified, authority_verified                                                                                           | supabase/migrations/00001_core_schema.sql         |
 | STATE-045 | pg:evidence_status                               | postgres-enum | pending, verified, disputed, revoked, expired                                                                                                                 | supabase/migrations/00001_core_schema.sql         |
+| STATE-046 | FileScanStatus                                   | union-type    | clean, not_scanned                                                                                                                                            | packages/domain/src/files.ts:53                   |
+| STATE-047 | ImportBatchStatus                                | union-type    | ready_for_review, applied, undone                                                                                                                             | packages/domain/src/imports.ts:81                 |

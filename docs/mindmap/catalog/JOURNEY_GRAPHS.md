@@ -1,6 +1,6 @@
 # Journey Graphs
 
-Generated from the graph at `eb166ea`. One flowchart per e2e spec: each journey (JOUR-) points to the screens (FEAT-) and endpoint capabilities (MIN-) it exercises, found from its `goto` targets and request paths. Documented target journeys (J-) are in [`journeys/USER_JOURNEYS.md`](../journeys/USER_JOURNEYS.md). Back to the [feature catalog](FEATURE_CATALOG.md).
+Generated from the graph at `466ba74`. One flowchart per e2e spec: each journey (JOUR-) points to the screens (FEAT-) and endpoint capabilities (MIN-) it exercises, found from its `goto` targets and request paths. Documented target journeys (J-) are in [`journeys/USER_JOURNEYS.md`](../journeys/USER_JOURNEYS.md). Back to the [feature catalog](FEATURE_CATALOG.md).
 
 ## tests/e2e/accessibility.spec.ts
 
@@ -92,6 +92,27 @@ flowchart LR
 | JOUR-011 | changing the password signs out the other device and keeps this one    | passed  | FEAT-162, FEAT-177, FEAT-162, MIN-174 |
 | JOUR-012 | signing out ends the session on the server, not only in this browser   | passed  | FEAT-162, MIN-174, MIN-033            |
 | JOUR-013 | signing out of other devices ends the other session and keeps this one | passed  | FEAT-162, FEAT-177, MIN-174           |
+
+## tests/e2e/career-goal.spec.ts
+
+2 journeys.
+
+```mermaid
+flowchart LR
+  JOUR_110["JOUR-110 sets a goal, shows the gaps with next steps, and clears it - passed"]
+  FEAT_177("FEAT-177 Screen /profile")
+  JOUR_110 --> FEAT_177
+  MIN_206("MIN-206 Submit evidence")
+  JOUR_110 --> MIN_206
+  JOUR_111["JOUR-111 says so when no open posting matches the goal - passed"]
+  FEAT_335("FEAT-335 Screen /goal")
+  JOUR_111 --> FEAT_335
+```
+
+| Journey  | Title                                                      | Outcome | Exercises         |
+| -------- | ---------------------------------------------------------- | ------- | ----------------- |
+| JOUR-110 | sets a goal, shows the gaps with next steps, and clears it | passed  | FEAT-177, MIN-206 |
+| JOUR-111 | says so when no open posting matches the goal              | passed  | FEAT-335          |
 
 ## tests/e2e/career-readiness.spec.ts
 
@@ -284,6 +305,47 @@ flowchart LR
 | JOUR-043 | a 10,000 character name and a SQL-looking email are refused without a crash | passed  | no screen or endpoint matched |
 | JOUR-044 | a forged token sends the user to sign in and is discarded                   | passed  | FEAT-176, FEAT-157            |
 | JOUR-045 | a candidate cannot reach admin data through the API or the page             | passed  | FEAT-157, MIN-018             |
+
+## tests/e2e/job-filters.spec.ts
+
+1 journeys.
+
+```mermaid
+flowchart LR
+  JOUR_112["JOUR-112 a recruiter states the experience a job needs, and candida... - passed"]
+  FEAT_164("FEAT-164 Screen /hiring")
+  JOUR_112 --> FEAT_164
+  FEAT_166("FEAT-166 Screen /jobs")
+  JOUR_112 --> FEAT_166
+  MIN_223("MIN-223 Submit jobs")
+  JOUR_112 --> MIN_223
+  MIN_243("MIN-243 Submit organizations")
+  JOUR_112 --> MIN_243
+```
+
+| Journey  | Title                                                                                       | Outcome | Exercises                            |
+| -------- | ------------------------------------------------------------------------------------------- | ------- | ------------------------------------ |
+| JOUR-112 | a recruiter states the experience a job needs, and candidates filter by type and experience | passed  | FEAT-164, FEAT-166, MIN-223, MIN-243 |
+
+## tests/e2e/job-match.spec.ts
+
+2 journeys.
+
+```mermaid
+flowchart LR
+  JOUR_113["JOUR-113 shows which required skills the candidate has shown, and f... - passed"]
+  FEAT_167("FEAT-167 Screen /jobs/:id")
+  JOUR_113 --> FEAT_167
+  MIN_206("MIN-206 Submit evidence")
+  JOUR_113 --> MIN_206
+  JOUR_114["JOUR-114 signed-out visitors see the plain skill list - passed"]
+  JOUR_114 --> FEAT_167
+```
+
+| Journey  | Title                                                              | Outcome | Exercises         |
+| -------- | ------------------------------------------------------------------ | ------- | ----------------- |
+| JOUR-113 | shows which required skills the candidate has shown, and from what | passed  | FEAT-167, MIN-206 |
+| JOUR-114 | signed-out visitors see the plain skill list                       | passed  | FEAT-167          |
 
 ## tests/e2e/learning-page.spec.ts
 
@@ -493,6 +555,29 @@ flowchart LR
 | JOUR-080 | a candidate sees their application move and marks everything read          | passed  | FEAT-162  |
 | JOUR-081 | someone with no notifications sees what will appear there                  | passed  | FEAT-174  |
 
+## tests/e2e/password-reset.spec.ts
+
+2 journeys.
+
+```mermaid
+flowchart LR
+  JOUR_115["JOUR-115 a forgotten password can be reset from an emailed link - passed"]
+  FEAT_170("FEAT-170 Screen /login")
+  JOUR_115 --> FEAT_170
+  FEAT_162("FEAT-162 Screen /dashboard")
+  JOUR_115 --> FEAT_162
+  MIN_174("MIN-174 Submit auth/login")
+  JOUR_115 --> MIN_174
+  JOUR_116["JOUR-116 a reset link without a token says so - passed"]
+  FEAT_337("FEAT-337 Screen /reset-password")
+  JOUR_116 --> FEAT_337
+```
+
+| Journey  | Title                                                  | Outcome | Exercises                   |
+| -------- | ------------------------------------------------------ | ------- | --------------------------- |
+| JOUR-115 | a forgotten password can be reset from an emailed link | passed  | FEAT-170, FEAT-162, MIN-174 |
+| JOUR-116 | a reset link without a token says so                   | passed  | FEAT-337                    |
+
 ## tests/e2e/performance.spec.ts
 
 2 journeys.
@@ -547,6 +632,25 @@ flowchart LR
 | Journey  | Title                                                                      | Outcome | Exercises |
 | -------- | -------------------------------------------------------------------------- | ------- | --------- |
 | JOUR-087 | unverified privacy contacts are not represented as a staffed DPO or an SLA | passed  | FEAT-176  |
+
+## tests/e2e/profile-import.spec.ts
+
+1 journeys.
+
+```mermaid
+flowchart LR
+  JOUR_117["JOUR-117 imports a JSON Resume after review, shows the source, and... - passed"]
+  FEAT_163("FEAT-163 Screen /evidence")
+  JOUR_117 --> FEAT_163
+  JOUR_117 --> FEAT_163
+  FEAT_336("FEAT-336 Screen /import")
+  JOUR_117 --> FEAT_336
+  JOUR_117 --> FEAT_163
+```
+
+| Journey  | Title                                                               | Outcome | Exercises                              |
+| -------- | ------------------------------------------------------------------- | ------- | -------------------------------------- |
+| JOUR-117 | imports a JSON Resume after review, shows the source, and undoes it | passed  | FEAT-163, FEAT-163, FEAT-336, FEAT-163 |
 
 ## tests/e2e/responsive.spec.ts
 

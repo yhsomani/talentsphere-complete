@@ -4,10 +4,10 @@ Evidence-based description of what the code does. For the _intended_ architectur
 
 ## 1. Shape
 
-- Fastify 5 modular monolith in one file group: `apps/api/src/server.ts` (13,887 lines) registers every route; domain rules are pure functions in `packages/domain/src` (48 modules, 279 exported functions/classes); request/response schemas in `packages/contracts/src/index.ts` (141 schemas).
+- Fastify 5 modular monolith: `buildApp` in `apps/api/src/server.ts` (7,396 lines) wires hooks and storage, keeps the remaining routes and registers one route module per feature (`apps/api/src/*-routes.ts`, 33 files, ADR-022); domain rules are pure functions in `packages/domain/src` (53 modules, 318 exported functions/classes); request/response schemas in `packages/contracts/src/index.ts` (149 schemas).
 - Controllers/handlers/services are not separate layers: a handler parses with a contract schema, calls domain functions, then persists. There is no `controller/service/repository` directory structure.
 - **Persistence boundary** `apps/api/src/storage/index.ts`: mode `pg` (default) or `memory`; no automatic fallback. Core loop entities persist through `persist(...)` → `core-store.ts`; other stores: account metadata, erasure requests, saved searches, saved jobs, admin audit, feature flags, billing, background jobs.
-- **Durable vs ephemeral**: 98 of 282 endpoints are in `DURABLE_ROUTES`; the other 184 keep state in process memory and are labelled `ephemeral` in a response header (ADR-015).
+- **Durable vs ephemeral**: 151 of 301 endpoints are in `DURABLE_ROUTES`; the other 150 keep state in process memory and are labelled `ephemeral` in a response header (ADR-015).
 - Auth: self-issued HMAC session tokens (`packages/domain/src/auth.ts`); Supabase Auth is not used.
 
 ## 2. Domain modules (business-rule host)
@@ -15,7 +15,7 @@ Evidence-based description of what the code does. For the _intended_ architectur
 | ID      | Module                             | Exported functions/classes | Called directly by an endpoint | No non-test reference |
 | ------- | ---------------------------------- | -------------------------- | ------------------------------ | --------------------- |
 | MOD-004 | domain/activity-contributions      | 4                          | 3                              | 0                     |
-| MOD-005 | domain/admin                       | 5                          | 5                              | 0                     |
+| MOD-005 | domain/admin                       | 6                          | 6                              | 0                     |
 | MOD-006 | domain/ai-gateway                  | 7                          | 7                              | 0                     |
 | MOD-007 | domain/alumni-networks             | 10                         | 8                              | 1                     |
 | MOD-008 | domain/analytics                   | 6                          | 4                              | 0                     |
@@ -23,16 +23,19 @@ Evidence-based description of what the code does. For the _intended_ architectur
 | MOD-010 | domain/application-feedback        | 5                          | 5                              | 0                     |
 | MOD-011 | domain/applications                | 3                          | 3                              | 0                     |
 | MOD-012 | domain/assessment                  | 4                          | 4                              | 0                     |
-| MOD-013 | domain/auth                        | 8                          | 7                              | 0                     |
+| MOD-013 | domain/auth                        | 12                         | 11                             | 0                     |
 | MOD-014 | domain/background-jobs             | 7                          | 0                              | 0                     |
 | MOD-015 | domain/behavioral-talent-discovery | 7                          | 2                              | 0                     |
 | MOD-016 | domain/billing                     | 8                          | 5                              | 2                     |
+| MOD-252 | domain/career-goals                | 3                          | 2                              | 0                     |
 | MOD-017 | domain/career-trajectory           | 6                          | 5                              | 0                     |
 | MOD-018 | domain/challenges                  | 2                          | 2                              | 0                     |
 | MOD-019 | domain/core                        | 3                          | 2                              | 1                     |
 | MOD-020 | domain/employer-reputation         | 6                          | 3                              | 0                     |
 | MOD-021 | domain/evidence                    | 9                          | 9                              | 0                     |
+| MOD-253 | domain/files                       | 4                          | 1                              | 0                     |
 | MOD-022 | domain/gamification                | 5                          | 4                              | 0                     |
+| MOD-254 | domain/imports                     | 19                         | 10                             | 0                     |
 | MOD-023 | domain/input-security              | 6                          | 0                              | 4                     |
 | MOD-024 | domain/instructor-reputation       | 8                          | 2                              | 0                     |
 | MOD-025 | domain/job-templates               | 4                          | 4                              | 0                     |
@@ -43,18 +46,20 @@ Evidence-based description of what the code does. For the _intended_ architectur
 | MOD-030 | domain/moderation                  | 7                          | 7                              | 0                     |
 | MOD-031 | domain/networking                  | 6                          | 6                              | 0                     |
 | MOD-032 | domain/notifications               | 6                          | 6                              | 0                     |
+| MOD-255 | domain/org-roles                   | 1                          | 1                              | 0                     |
 | MOD-033 | domain/peer-credibility            | 7                          | 3                              | 0                     |
-| MOD-034 | domain/portfolio                   | 3                          | 3                              | 0                     |
+| MOD-034 | domain/portfolio                   | 4                          | 4                              | 0                     |
 | MOD-035 | domain/profile                     | 4                          | 4                              | 0                     |
 | MOD-036 | domain/referral-requests           | 2                          | 2                              | 0                     |
 | MOD-037 | domain/reputation-engine           | 5                          | 5                              | 0                     |
 | MOD-038 | domain/resumes                     | 5                          | 4                              | 0                     |
-| MOD-039 | domain/salary-intelligence         | 7                          | 4                              | 1                     |
+| MOD-039 | domain/salary-intelligence         | 8                          | 4                              | 1                     |
 | MOD-040 | domain/saved-searches              | 6                          | 4                              | 1                     |
 | MOD-041 | domain/search                      | 7                          | 6                              | 0                     |
-| MOD-042 | domain/settings                    | 7                          | 6                              | 0                     |
+| MOD-042 | domain/settings                    | 8                          | 7                              | 0                     |
 | MOD-043 | domain/skill-decay                 | 4                          | 3                              | 0                     |
 | MOD-044 | domain/skill-forecasting           | 3                          | 3                              | 0                     |
+| MOD-256 | domain/skill-signals               | 4                          | 1                              | 0                     |
 | MOD-045 | domain/skills                      | 3                          | 2                              | 0                     |
 | MOD-046 | domain/stripe-billing              | 6                          | 2                              | 0                     |
 | MOD-047 | domain/talent-pool-intelligence    | 10                         | 4                              | 0                     |
@@ -71,20 +76,31 @@ Evidence-based description of what the code does. For the _intended_ architectur
 | SVC-047 | apps/api/src/storage/admin-audit-store.ts       | admin_audit_logs                                                                                                                                                                                         |
 | SVC-114 | apps/api/src/storage/application-draft-store.ts | application_draft_versions, application_drafts                                                                                                                                                           |
 | SVC-048 | apps/api/src/storage/billing-store.ts           | billing_events, entitlements, invoices, stripe_customers, subscriptions                                                                                                                                  |
+| SVC-119 | apps/api/src/storage/career-goal-store.ts       | career_goals                                                                                                                                                                                             |
+| SVC-120 | apps/api/src/storage/challenge-store.ts         | assessment_sessions, challenge_skills, challenge_submissions, challenges                                                                                                                                 |
 | SVC-116 | apps/api/src/storage/connection-store.ts        | connections                                                                                                                                                                                              |
-| SVC-049 | apps/api/src/storage/core-store.ts              | application_evidence, employment_references, evidence, evidence_skills, job_applications, job_skills, jobs, message_threads, messages, notification_preferences, notifications, org_memberships, organiz |
+| SVC-049 | apps/api/src/storage/core-store.ts              | application_evidence, employment_references, evidence, evidence_skills, import_batches, job_applications, job_skills, jobs, message_threads, messages, notification_preferences, notifications, org_memb |
 | SVC-050 | apps/api/src/storage/erasure-store.ts           | data_erasure_requests, users                                                                                                                                                                             |
 | SVC-051 | apps/api/src/storage/feature-flag-store.ts      | feature_flags                                                                                                                                                                                            |
+| SVC-121 | apps/api/src/storage/file-store.ts              | files                                                                                                                                                                                                    |
 | SVC-052 | apps/api/src/storage/index.ts                   | worker_health                                                                                                                                                                                            |
 | SVC-117 | apps/api/src/storage/job-alert-store.ts         | job_alerts, saved_searches                                                                                                                                                                               |
+| SVC-122 | apps/api/src/storage/lms-store.ts               | course_certificates, course_enrollments, course_modules, course_skills, courses, lesson_progress, lessons                                                                                                |
+| SVC-123 | apps/api/src/storage/moderation-store.ts        | moderation_appeals, moderation_reports                                                                                                                                                                   |
+| SVC-124 | apps/api/src/storage/password-reset-store.ts    | password_reset_tokens                                                                                                                                                                                    |
+| SVC-125 | apps/api/src/storage/portfolio-store.ts         | portfolio_project_evidence, portfolio_project_media, portfolio_project_skills, portfolio_projects                                                                                                        |
 | SVC-053 | apps/api/src/storage/saved-job-store.ts         | saved_jobs                                                                                                                                                                                               |
 | SVC-054 | apps/api/src/storage/saved-search-store.ts      | saved_searches, users                                                                                                                                                                                    |
 | SVC-055 | apps/worker/src/index.ts                        | worker_health                                                                                                                                                                                            |
 | SVC-056 | packages/domain/src/background-jobs.ts          | background_jobs                                                                                                                                                                                          |
 | SVC-057 | apps/api/src/durability.ts                      |                                                                                                                                                                                                          |
+| SVC-126 | apps/api/src/file-storage/malware-scanner.ts    |                                                                                                                                                                                                          |
+| SVC-127 | apps/api/src/file-storage/object-store.ts       |                                                                                                                                                                                                          |
 | SVC-058 | apps/api/src/index.ts                           |                                                                                                                                                                                                          |
 | SVC-059 | apps/api/src/lifecycle.ts                       |                                                                                                                                                                                                          |
 | SVC-060 | apps/api/src/load-env.ts                        |                                                                                                                                                                                                          |
+| SVC-128 | apps/api/src/parked.ts                          |                                                                                                                                                                                                          |
+| SVC-129 | apps/api/src/session-cookie.ts                  |                                                                                                                                                                                                          |
 | SVC-061 | apps/web/src/components/RouteErrorBoundary.tsx  |                                                                                                                                                                                                          |
 | SVC-062 | apps/web/src/components/ui/index.ts             |                                                                                                                                                                                                          |
 | SVC-063 | apps/web/src/hooks/usePageMeta.ts               |                                                                                                                                                                                                          |
@@ -142,7 +158,7 @@ Evidence-based description of what the code does. For the _intended_ architectur
 
 ## 4. Worker (`apps/worker`)
 
-Claims `background_jobs` rows with `FOR UPDATE SKIP LOCKED`; one handler per dispatch kind. **Only two kinds do real work (email delivery via the provider-independent email service); the other 43 are no-op "event record" handlers** — completing them means "recorded", not "delivered" (apps/worker/src/index.ts header comment). Email templates: reference.request, work_history.email_verification.
+Claims `background_jobs` rows with `FOR UPDATE SKIP LOCKED`; one handler per dispatch kind. **Only two kinds do real work (email delivery via the provider-independent email service); the other 44 are no-op "event record" handlers** — completing them means "recorded", not "delivered" (apps/worker/src/index.ts header comment). Email templates: auth.password_reset, reference.request, work_history.email_verification.
 
 | ID      | Kind                                      | Handler                                       | Status                | Dispatched by (examples)                                                                                  |
 | ------- | ----------------------------------------- | --------------------------------------------- | --------------------- | --------------------------------------------------------------------------------------------------------- |
@@ -151,6 +167,7 @@ Claims `background_jobs` rows with `FOR UPDATE SKIP LOCKED`; one handler per dis
 | SVC-003 | alumni.affiliation.created                | recordEvent (no-op: marks the event recorded) | PARTIALLY_IMPLEMENTED | POST /api/v1/alumni/affiliations                                                                          |
 | SVC-004 | alumni.affiliation.verified               | recordEvent (no-op: marks the event recorded) | PARTIALLY_IMPLEMENTED | POST /api/v1/alumni/affiliations/:id/verify                                                               |
 | SVC-005 | alumni.mentorship.requested               | recordEvent (no-op: marks the event recorded) | PARTIALLY_IMPLEMENTED | POST /api/v1/alumni/mentorship/request                                                                    |
+| SVC-118 | auth.password_reset_requested             | email delivery                                | IMPLEMENTED           | POST /api/v1/auth/password-reset/request                                                                  |
 | SVC-006 | application.feedback_delivered            | recordEvent (no-op: marks the event recorded) | PARTIALLY_IMPLEMENTED | POST /api/v1/applications/:id/feedback                                                                    |
 | SVC-007 | application.status_changed                | recordEvent (no-op: marks the event recorded) | PARTIALLY_IMPLEMENTED | POST /api/v1/applications/:id/transition                                                                  |
 | SVC-008 | application.submitted                     | recordEvent (no-op: marks the event recorded) | PARTIALLY_IMPLEMENTED | POST /api/v1/jobs/:id/apply                                                                               |
@@ -194,7 +211,7 @@ Claims `background_jobs` rows with `FOR UPDATE SKIP LOCKED`; one handler per dis
 
 ## 5. Environment variables (names only, from `packages/config/src/env.ts`)
 
-`AI_CLOUD_FALLBACK_ENABLED`, `AI_ENABLED`, `AI_FREE_USER_PAID_INFERENCE`, `AI_REQUEST_TIMEOUT_MS`, `API_URL`, `APP_NAME`, `APP_URL`, `APP_VERSION`, `AUTH_ACCOUNT_FAILURE_MAX`, `AUTH_RATE_LIMIT_MAX_REQUESTS`, `BILLING_MODE`, `BILLING_WEBHOOK_SECRET`, `BREVO_API_KEY`, `BYO_AI_KEY_ENCRYPTION_KEY`, `CORS_ALLOWED_ORIGINS`, `DATABASE_URL`, `DIRECT_URL`, `EMAIL_FROM`, `EMAIL_FROM_NAME`, `EMAIL_PROVIDER`, `EMAIL_REPLY_TO`, `HOST`, `LOG_FORMAT`, `LOG_LEVEL`, `NODE_ENV`, `PASSWORD_PBKDF2_ITERATIONS`, `PORT`, `RATE_LIMIT_MAX_REQUESTS`, `RATE_LIMIT_WINDOW_MS`, `STORAGE`, `STRIPE_PRICE_CANDIDATE_PRO_MONTHLY`, `STRIPE_PRICE_CANDIDATE_PRO_YEARLY`, `STRIPE_PRICE_RECRUITER_ENTERPRISE_MONTHLY`, `STRIPE_PRICE_RECRUITER_ENTERPRISE_YEARLY`, `STRIPE_PRICE_RECRUITER_STARTER_MONTHLY`, `STRIPE_PRICE_RECRUITER_STARTER_YEARLY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `SUPABASE_ANON_KEY`, `SUPABASE_BUCKET_AVATARS`, `SUPABASE_BUCKET_COURSE_CONTENT`, `SUPABASE_BUCKET_PORTFOLIO`, `SUPABASE_BUCKET_RESUMES`, `SUPABASE_JWKS_URL`, `SUPABASE_PROJECT_REF`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_URL`, `TOKEN_SECRET`, `TRUST_PROXY`
+`AI_CLOUD_FALLBACK_ENABLED`, `AI_ENABLED`, `AI_FREE_USER_PAID_INFERENCE`, `AI_REQUEST_TIMEOUT_MS`, `API_URL`, `APP_NAME`, `APP_URL`, `APP_VERSION`, `AUTH_ACCOUNT_FAILURE_MAX`, `AUTH_RATE_LIMIT_MAX_REQUESTS`, `BILLING_MODE`, `BILLING_WEBHOOK_SECRET`, `BREVO_API_KEY`, `BYO_AI_KEY_ENCRYPTION_KEY`, `CLAMAV_HOST`, `CLAMAV_PORT`, `CORS_ALLOWED_ORIGINS`, `DATABASE_URL`, `DIRECT_URL`, `EMAIL_FROM`, `EMAIL_FROM_NAME`, `EMAIL_PROVIDER`, `EMAIL_REPLY_TO`, `FILE_STORAGE`, `FILE_STORAGE_DIR`, `HOST`, `LOG_FORMAT`, `LOG_LEVEL`, `NODE_ENV`, `PASSWORD_PBKDF2_ITERATIONS`, `PORT`, `RATE_LIMIT_MAX_REQUESTS`, `RATE_LIMIT_WINDOW_MS`, `S3_ACCESS_KEY_ID`, `S3_BUCKET`, `S3_ENDPOINT`, `S3_REGION`, `S3_SECRET_ACCESS_KEY`, `STORAGE`, `STRIPE_PRICE_CANDIDATE_PRO_MONTHLY`, `STRIPE_PRICE_CANDIDATE_PRO_YEARLY`, `STRIPE_PRICE_RECRUITER_ENTERPRISE_MONTHLY`, `STRIPE_PRICE_RECRUITER_ENTERPRISE_YEARLY`, `STRIPE_PRICE_RECRUITER_STARTER_MONTHLY`, `STRIPE_PRICE_RECRUITER_STARTER_YEARLY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `SUPABASE_ANON_KEY`, `SUPABASE_BUCKET_AVATARS`, `SUPABASE_BUCKET_COURSE_CONTENT`, `SUPABASE_BUCKET_PORTFOLIO`, `SUPABASE_BUCKET_RESUMES`, `SUPABASE_JWKS_URL`, `SUPABASE_PROJECT_REF`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_URL`, `TOKEN_SECRET`, `TRUST_PROXY`
 
 ## 6. CI, deployment and scripts (Branch 19)
 

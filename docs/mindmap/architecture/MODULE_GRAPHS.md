@@ -2,30 +2,30 @@
 
 One diagram per API module: screens that call it, its endpoints, the domain rules and persistence it reaches. Node labels carry the master-graph IDs. Edge labels are the relationship types. Generated; do not edit.
 
-## activity (MOD-086)
+## activity (MOD-257)
 
 5 endpoints, 0 durable, 5 ephemeral. Green border = durable, yellow = ephemeral.
 
 ```mermaid
 flowchart LR
-  API_196["API-196<br/>POST /activity/events"]:::eph
+  API_285["API-285<br/>POST /activity/events"]:::eph
   RULE_001["RULE-001<br/>prependActivityEvent"]:::logic
-  API_196 -->|CALLS| RULE_001
+  API_285 -->|CALLS| RULE_001
   RULE_003["RULE-003<br/>recordActivityEvent"]:::logic
-  API_196 -->|CALLS| RULE_003
+  API_285 -->|CALLS| RULE_003
   RULE_004["RULE-004<br/>calculateContributionScores"]:::logic
-  API_196 -->|CALLS| RULE_004
-  API_197["API-197<br/>GET /activity/events"]:::eph
-  API_198["API-198<br/>GET /activity/scores/me"]:::eph
-  API_198 -->|CALLS| RULE_004
-  API_199["API-199<br/>GET /activity/users/:userId/score"]:::eph
-  API_199 -->|CALLS| RULE_004
+  API_285 -->|CALLS| RULE_004
+  API_286["API-286<br/>GET /activity/events"]:::eph
+  API_287["API-287<br/>GET /activity/scores/me"]:::eph
+  API_287 -->|CALLS| RULE_004
+  API_288["API-288<br/>GET /activity/users/:userId/score"]:::eph
+  API_288 -->|CALLS| RULE_004
   RULE_088["RULE-088<br/>DomainError"]:::logic
-  API_199 -->|CALLS| RULE_088
+  API_288 -->|CALLS| RULE_088
   RULE_179["RULE-179<br/>canViewActivity"]:::logic
-  API_199 -->|CALLS| RULE_179
-  API_200["API-200<br/>POST /activity/recalculate"]:::eph
-  API_200 -->|CALLS| RULE_004
+  API_288 -->|CALLS| RULE_179
+  API_289["API-289<br/>POST /activity/recalculate"]:::eph
+  API_289 -->|CALLS| RULE_004
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
@@ -111,33 +111,32 @@ flowchart LR
   API_096["API-096<br/>POST /ai/assistant/query"]:::eph
   RULE_044["RULE-044<br/>assertAIAssistanceAllowed"]:::logic
   API_096 -->|CALLS| RULE_044
-  API_122["API-122<br/>POST /ai/conversations"]:::eph
+  API_290["API-290<br/>POST /ai/conversations"]:::eph
   RULE_015["RULE-015<br/>createAIConversationEntity"]:::logic
-  API_122 -->|CALLS| RULE_015
-  API_123["API-123<br/>GET /ai/conversations"]:::eph
-  API_124["API-124<br/>GET /ai/conversations/:id"]:::eph
+  API_290 -->|CALLS| RULE_015
+  API_291["API-291<br/>GET /ai/conversations"]:::eph
+  API_292["API-292<br/>GET /ai/conversations/:id"]:::eph
   RULE_088["RULE-088<br/>DomainError"]:::logic
-  API_124 -->|CALLS| RULE_088
-  API_125["API-125<br/>POST /ai/career-assistant/chat"]:::eph
+  API_292 -->|CALLS| RULE_088
+  API_293["API-293<br/>POST /ai/career-assistant/chat"]:::eph
   RULE_010["RULE-010<br/>aiQuotaForEntitlements"]:::logic
-  API_125 -->|CALLS| RULE_010
+  API_293 -->|CALLS| RULE_010
   RULE_011["RULE-011<br/>aiTierForPlan"]:::logic
-  API_125 -->|CALLS| RULE_011
+  API_293 -->|CALLS| RULE_011
   RULE_012["RULE-012<br/>estimateTokens"]:::logic
-  API_125 -->|CALLS| RULE_012
+  API_293 -->|CALLS| RULE_012
   RULE_013["RULE-013<br/>sanitizePromptInput"]:::logic
-  API_125 -->|CALLS| RULE_013
+  API_293 -->|CALLS| RULE_013
   RULE_014["RULE-014<br/>assertWithinAIQuota"]:::logic
-  API_125 -->|CALLS| RULE_014
-  API_125 -->|CALLS| RULE_015
+  API_293 -->|CALLS| RULE_014
+  API_293 -->|CALLS| RULE_015
   SVC_002["SVC-002<br/>job:ai.interaction.logged"]:::logic
-  API_125 -->|TRIGGERS| SVC_002
-  API_126["API-126<br/>GET /ai/usage"]:::eph
+  API_293 -->|TRIGGERS| SVC_002
+  API_294["API-294<br/>GET /ai/usage"]:::eph
   COMP_012["COMP-012<br/>PaidPlans"]:::ui
-  COMP_012 -->|CALLS| API_126
-  API_126 -->|CALLS| RULE_010
-  API_126 -->|CALLS| RULE_011
-  API_126 -->|CALLS| RULE_088
+  COMP_012 -->|CALLS| API_294
+  API_294 -->|CALLS| RULE_010
+  API_294 -->|CALLS| RULE_011
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
@@ -145,55 +144,55 @@ flowchart LR
   classDef data fill:#c8ece8,stroke:#00796b;
 ```
 
-## alumni (MOD-085)
+## alumni (MOD-258)
 
 11 endpoints, 0 durable, 11 ephemeral. Green border = durable, yellow = ephemeral.
 
 ```mermaid
 flowchart LR
-  API_185["API-185<br/>POST /alumni/affiliations"]:::eph
+  API_295["API-295<br/>POST /alumni/affiliations"]:::eph
   RULE_020["RULE-020<br/>createAlumniAffiliation"]:::logic
-  API_185 -->|CALLS| RULE_020
+  API_295 -->|CALLS| RULE_020
   RULE_088["RULE-088<br/>DomainError"]:::logic
-  API_185 -->|CALLS| RULE_088
+  API_295 -->|CALLS| RULE_088
   SVC_003["SVC-003<br/>job:alumni.affiliation.created"]:::logic
-  API_185 -->|TRIGGERS| SVC_003
-  API_186["API-186<br/>POST /alumni/affiliations/:id/verify"]:::eph
+  API_295 -->|TRIGGERS| SVC_003
+  API_296["API-296<br/>POST /alumni/affiliations/:id/verify"]:::eph
   RULE_018["RULE-018<br/>matchesInstitutionDomain"]:::logic
-  API_186 -->|CALLS| RULE_018
+  API_296 -->|CALLS| RULE_018
   RULE_019["RULE-019<br/>assertEmailDomainVerificationAva"]:::logic
-  API_186 -->|CALLS| RULE_019
-  API_186 -->|CALLS| RULE_088
+  API_296 -->|CALLS| RULE_019
+  API_296 -->|CALLS| RULE_088
   SVC_004["SVC-004<br/>job:alumni.affiliation.verified"]:::logic
-  API_186 -->|TRIGGERS| SVC_004
-  API_187["API-187<br/>GET /alumni/affiliations/my"]:::eph
-  API_188["API-188<br/>GET /alumni/institutions/:institutionId/direct"]:::eph
+  API_296 -->|TRIGGERS| SVC_004
+  API_297["API-297<br/>GET /alumni/affiliations/my"]:::eph
+  API_298["API-298<br/>GET /alumni/institutions/:institutionId/direct"]:::eph
   RULE_022["RULE-022<br/>filterAlumniDirectory"]:::logic
-  API_188 -->|CALLS| RULE_022
-  API_188 -->|CALLS| RULE_088
-  API_189["API-189<br/>POST /alumni/institutions/:institutionId/group"]:::eph
+  API_298 -->|CALLS| RULE_022
+  API_298 -->|CALLS| RULE_088
+  API_299["API-299<br/>POST /alumni/institutions/:institutionId/group"]:::eph
   RULE_023["RULE-023<br/>createAlumniGroup"]:::logic
-  API_189 -->|CALLS| RULE_023
-  API_189 -->|CALLS| RULE_088
-  API_190["API-190<br/>GET /alumni/institutions/:institutionId/groups"]:::eph
-  API_190 -->|CALLS| RULE_088
-  API_191["API-191<br/>POST /alumni/groups/:id/join"]:::eph
+  API_299 -->|CALLS| RULE_023
+  API_299 -->|CALLS| RULE_088
+  API_300["API-300<br/>GET /alumni/institutions/:institutionId/groups"]:::eph
+  API_300 -->|CALLS| RULE_088
+  API_301["API-301<br/>POST /alumni/groups/:id/join"]:::eph
   RULE_024["RULE-024<br/>joinAlumniGroup"]:::logic
-  API_191 -->|CALLS| RULE_024
-  API_191 -->|CALLS| RULE_088
-  API_192["API-192<br/>GET /alumni/groups/:id/members"]:::eph
-  API_192 -->|CALLS| RULE_088
-  API_193["API-193<br/>POST /alumni/mentorship/request"]:::eph
+  API_301 -->|CALLS| RULE_024
+  API_301 -->|CALLS| RULE_088
+  API_302["API-302<br/>GET /alumni/groups/:id/members"]:::eph
+  API_302 -->|CALLS| RULE_088
+  API_303["API-303<br/>POST /alumni/mentorship/request"]:::eph
   RULE_025["RULE-025<br/>createAlumniMentorshipRequest"]:::logic
-  API_193 -->|CALLS| RULE_025
-  API_193 -->|CALLS| RULE_088
+  API_303 -->|CALLS| RULE_025
+  API_303 -->|CALLS| RULE_088
   SVC_005["SVC-005<br/>job:alumni.mentorship.requested"]:::logic
-  API_193 -->|TRIGGERS| SVC_005
-  API_194["API-194<br/>POST /alumni/mentorship/:id/respond"]:::eph
+  API_303 -->|TRIGGERS| SVC_005
+  API_304["API-304<br/>POST /alumni/mentorship/:id/respond"]:::eph
   RULE_026["RULE-026<br/>respondToAlumniMentorship"]:::logic
-  API_194 -->|CALLS| RULE_026
-  API_194 -->|CALLS| RULE_088
-  API_195["API-195<br/>GET /alumni/mentorship/my"]:::eph
+  API_304 -->|CALLS| RULE_026
+  API_304 -->|CALLS| RULE_088
+  API_305["API-305<br/>GET /alumni/mentorship/my"]:::eph
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
@@ -201,26 +200,26 @@ flowchart LR
   classDef data fill:#c8ece8,stroke:#00796b;
 ```
 
-## analytics (MOD-094)
+## analytics (MOD-259)
 
 3 endpoints, 0 durable, 3 ephemeral. Green border = durable, yellow = ephemeral.
 
 ```mermaid
 flowchart LR
-  API_268["API-268<br/>POST /analytics/events"]:::eph
+  API_306["API-306<br/>POST /analytics/events"]:::eph
   RULE_029["RULE-029<br/>appendBounded"]:::logic
-  API_268 -->|CALLS| RULE_029
+  API_306 -->|CALLS| RULE_029
   RULE_030["RULE-030<br/>telemetryConsentFrom"]:::logic
-  API_268 -->|CALLS| RULE_030
+  API_306 -->|CALLS| RULE_030
   RULE_031["RULE-031<br/>recordAnalyticsEvent"]:::logic
-  API_268 -->|CALLS| RULE_031
-  API_269["API-269<br/>GET /analytics/events"]:::eph
+  API_306 -->|CALLS| RULE_031
+  API_307["API-307<br/>GET /analytics/events"]:::eph
   RULE_005["RULE-005<br/>assertPlatformAdmin"]:::logic
-  API_269 -->|CALLS| RULE_005
-  API_270["API-270<br/>GET /analytics/kpis"]:::eph
-  API_270 -->|CALLS| RULE_005
+  API_307 -->|CALLS| RULE_005
+  API_308["API-308<br/>GET /analytics/kpis"]:::eph
+  API_308 -->|CALLS| RULE_005
   RULE_032["RULE-032<br/>computeKPIs"]:::logic
-  API_270 -->|CALLS| RULE_032
+  API_308 -->|CALLS| RULE_032
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
@@ -270,22 +269,22 @@ flowchart LR
   API_051 -->|WRITES| DB_029
   SVC_007["SVC-007<br/>job:application.status_changed"]:::logic
   API_051 -->|TRIGGERS| SVC_007
-  API_052["API-052<br/>POST /applications/:id/feedback"]:::eph
+  API_313["API-313<br/>GET /applications/drafts"]:::dur
+  API_313 -->|CALLS| RULE_088
+  API_314["API-314<br/>POST /applications/:id/feedback"]:::eph
   RULE_036["RULE-036<br/>createApplicationFeedback"]:::logic
-  API_052 -->|CALLS| RULE_036
-  API_052 -->|CALLS| RULE_088
+  API_314 -->|CALLS| RULE_036
+  API_314 -->|CALLS| RULE_088
   SVC_006["SVC-006<br/>job:application.feedback_delivered"]:::logic
-  API_052 -->|TRIGGERS| SVC_006
-  API_053["API-053<br/>GET /applications/:id/feedback"]:::eph
+  API_314 -->|TRIGGERS| SVC_006
+  API_315["API-315<br/>GET /applications/:id/feedback"]:::eph
   RULE_038["RULE-038<br/>markFeedbackViewed"]:::logic
-  API_053 -->|CALLS| RULE_038
-  API_053 -->|CALLS| RULE_088
-  API_054["API-054<br/>POST /applications/:id/feedback/request"]:::eph
+  API_315 -->|CALLS| RULE_038
+  API_315 -->|CALLS| RULE_088
+  API_316["API-316<br/>POST /applications/:id/feedback/request"]:::eph
   RULE_037["RULE-037<br/>requestApplicationFeedback"]:::logic
-  API_054 -->|CALLS| RULE_037
-  API_054 -->|CALLS| RULE_088
-  API_267["API-267<br/>GET /applications/drafts"]:::dur
-  API_267 -->|CALLS| RULE_088
+  API_316 -->|CALLS| RULE_037
+  API_316 -->|CALLS| RULE_088
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
@@ -295,7 +294,7 @@ flowchart LR
 
 ## auth (MOD-055)
 
-6 endpoints, 6 durable, 0 ephemeral. Green border = durable, yellow = ephemeral.
+8 endpoints, 8 durable, 0 ephemeral. Green border = durable, yellow = ephemeral.
 
 ```mermaid
 flowchart LR
@@ -342,6 +341,26 @@ flowchart LR
   API_007 -->|CALLS| RULE_088
   API_007 -->|CALLS| SVC_049
   API_007 -->|WRITES| DB_001
+  API_283["API-283<br/>POST /auth/password-reset/request"]:::dur
+  SCR_030["SCR-030<br/>/forgot-password"]:::ui
+  SCR_030 -->|CALLS| API_283
+  RULE_282["RULE-282<br/>issuePasswordResetToken"]:::logic
+  API_283 -->|CALLS| RULE_282
+  RULE_283["RULE-283<br/>passwordResetSendDecision"]:::logic
+  API_283 -->|CALLS| RULE_283
+  SVC_118["SVC-118<br/>job:auth.password_reset_requested"]:::logic
+  API_283 -->|TRIGGERS| SVC_118
+  API_284["API-284<br/>POST /auth/password-reset/confirm"]:::dur
+  SCR_031["SCR-031<br/>/reset-password"]:::ui
+  SCR_031 -->|CALLS| API_284
+  API_284 -->|CALLS| RULE_049
+  API_284 -->|CALLS| RULE_088
+  RULE_281["RULE-281<br/>hashPasswordResetToken"]:::logic
+  API_284 -->|CALLS| RULE_281
+  RULE_284["RULE-284<br/>passwordResetTokenUsable"]:::logic
+  API_284 -->|CALLS| RULE_284
+  API_284 -->|CALLS| SVC_049
+  API_284 -->|WRITES| DB_001
   API_008["API-008<br/>POST /auth/sign-out"]:::dur
   API_008 -->|CALLS| SVC_049
   DB_109[("DB-109<br/>revoked_sessions")]:::data
@@ -426,12 +445,10 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  API_060["API-060<br/>GET /candidates/:candidateProfileId/skills/fre"]:::eph
-  RULE_088["RULE-088<br/>DomainError"]:::logic
-  API_060 -->|CALLS| RULE_088
   API_271["API-271<br/>POST /candidates/work-history"]:::dur
   SCR_013["SCR-013<br/>/evidence"]:::ui
   SCR_013 -->|CALLS| API_271
+  RULE_088["RULE-088<br/>DomainError"]:::logic
   API_271 -->|CALLS| RULE_088
   RULE_271["RULE-271<br/>createWorkHistory"]:::logic
   API_271 -->|CALLS| RULE_271
@@ -503,6 +520,8 @@ flowchart LR
   API_278 -->|CALLS| SVC_049
   API_278 -->|CALLS| SVC_056
   API_278 -->|WRITES| DB_105
+  API_451["API-451<br/>GET /candidates/:candidateProfileId/skills/fre"]:::eph
+  API_451 -->|CALLS| RULE_088
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
@@ -510,40 +529,40 @@ flowchart LR
   classDef data fill:#c8ece8,stroke:#00796b;
 ```
 
-## career (MOD-082)
+## career (MOD-262)
 
 6 endpoints, 0 durable, 6 ephemeral. Green border = durable, yellow = ephemeral.
 
 ```mermaid
 flowchart LR
-  API_162["API-162<br/>POST /career/transitions"]:::eph
+  API_323["API-323<br/>POST /career/transitions"]:::eph
   RULE_078["RULE-078<br/>recordCareerTransition"]:::logic
-  API_162 -->|CALLS| RULE_078
+  API_323 -->|CALLS| RULE_078
   RULE_088["RULE-088<br/>DomainError"]:::logic
-  API_162 -->|CALLS| RULE_088
+  API_323 -->|CALLS| RULE_088
   SVC_013["SVC-013<br/>job:career.transition_recorded"]:::logic
-  API_162 -->|TRIGGERS| SVC_013
-  API_163["API-163<br/>GET /career/transitions/my"]:::eph
-  API_163 -->|CALLS| RULE_088
-  API_164["API-164<br/>GET /career/benchmarks"]:::eph
+  API_323 -->|TRIGGERS| SVC_013
+  API_324["API-324<br/>GET /career/transitions/my"]:::eph
+  API_324 -->|CALLS| RULE_088
+  API_325["API-325<br/>GET /career/benchmarks"]:::eph
   COMP_001["COMP-001<br/>CareerPaths"]:::ui
-  COMP_001 -->|CALLS| API_164
+  COMP_001 -->|CALLS| API_325
   RULE_080["RULE-080<br/>calculateCareerTransitionProbabi"]:::logic
-  API_164 -->|CALLS| RULE_080
-  API_165["API-165<br/>POST /career/transition-probability"]:::eph
-  API_165 -->|CALLS| RULE_080
-  API_166["API-166<br/>GET /career/pathways"]:::eph
-  COMP_001 -->|CALLS| API_166
+  API_325 -->|CALLS| RULE_080
+  API_326["API-326<br/>POST /career/transition-probability"]:::eph
+  API_326 -->|CALLS| RULE_080
+  API_327["API-327<br/>GET /career/pathways"]:::eph
+  COMP_001 -->|CALLS| API_327
   RULE_081["RULE-081<br/>generateProgressionPathways"]:::logic
-  API_166 -->|CALLS| RULE_081
+  API_327 -->|CALLS| RULE_081
   RULE_082["RULE-082<br/>projectSalaryTrajectory"]:::logic
-  API_166 -->|CALLS| RULE_082
-  API_167["API-167<br/>POST /career/milestones/readiness"]:::eph
+  API_327 -->|CALLS| RULE_082
+  API_328["API-328<br/>POST /career/milestones/readiness"]:::eph
   SCR_021["SCR-021<br/>/career"]:::ui
-  SCR_021 -->|CALLS| API_167
+  SCR_021 -->|CALLS| API_328
   RULE_083["RULE-083<br/>evaluateMilestoneReadiness"]:::logic
-  API_167 -->|CALLS| RULE_083
-  API_167 -->|CALLS| RULE_088
+  API_328 -->|CALLS| RULE_083
+  API_328 -->|CALLS| RULE_088
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
@@ -553,22 +572,22 @@ flowchart LR
 
 ## certificates (MOD-074)
 
-4 endpoints, 0 durable, 4 ephemeral. Green border = durable, yellow = ephemeral.
+4 endpoints, 4 durable, 0 ephemeral. Green border = durable, yellow = ephemeral.
 
 ```mermaid
 flowchart LR
-  API_107["API-107<br/>GET /certificates/:certificateNumber"]:::eph
+  API_107["API-107<br/>GET /certificates/:certificateNumber"]:::dur
   RULE_088["RULE-088<br/>DomainError"]:::logic
   API_107 -->|CALLS| RULE_088
-  API_109["API-109<br/>GET /certificates/verify/:hash"]:::eph
+  API_109["API-109<br/>GET /certificates/verify/:hash"]:::dur
   API_109 -->|CALLS| RULE_088
   RULE_142["RULE-142<br/>verifyPublicCertificateProof"]:::logic
   API_109 -->|CALLS| RULE_142
-  API_110["API-110<br/>GET /certificates/my"]:::eph
+  API_110["API-110<br/>GET /certificates/my"]:::dur
   COMP_004["COMP-004<br/>CredentialsSection"]:::ui
   COMP_004 -->|CALLS| API_110
   API_110 -->|CALLS| RULE_088
-  API_111["API-111<br/>POST /certificates/:certificateNumber/revoke"]:::eph
+  API_111["API-111<br/>POST /certificates/:certificateNumber/revoke"]:::dur
   API_111 -->|CALLS| RULE_088
   RULE_141["RULE-141<br/>revokeCourseCertificate"]:::logic
   API_111 -->|CALLS| RULE_141
@@ -587,45 +606,45 @@ flowchart LR
   classDef data fill:#c8ece8,stroke:#00796b;
 ```
 
-## challenges (MOD-068)
+## challenges (MOD-263)
 
-5 endpoints, 0 durable, 5 ephemeral. Green border = durable, yellow = ephemeral.
+5 endpoints, 5 durable, 0 ephemeral. Green border = durable, yellow = ephemeral.
 
 ```mermaid
 flowchart LR
-  API_091["API-091<br/>GET /challenges"]:::eph
+  API_329["API-329<br/>GET /challenges"]:::dur
   SCR_027["SCR-027<br/>/assessments"]:::ui
-  SCR_027 -->|CALLS| API_091
+  SCR_027 -->|CALLS| API_329
   RULE_085["RULE-085<br/>filterChallengeForCandidate"]:::logic
-  API_091 -->|CALLS| RULE_085
-  API_092["API-092<br/>GET /challenges/:id"]:::eph
-  API_092 -->|CALLS| RULE_085
+  API_329 -->|CALLS| RULE_085
+  API_330["API-330<br/>GET /challenges/:id"]:::dur
+  API_330 -->|CALLS| RULE_085
   RULE_088["RULE-088<br/>DomainError"]:::logic
-  API_092 -->|CALLS| RULE_088
-  API_093["API-093<br/>POST /challenges"]:::eph
+  API_330 -->|CALLS| RULE_088
+  API_331["API-331<br/>POST /challenges"]:::dur
   RULE_084["RULE-084<br/>createChallenge"]:::logic
-  API_093 -->|CALLS| RULE_084
-  API_093 -->|CALLS| RULE_088
-  API_094["API-094<br/>POST /challenges/:id/start-session"]:::eph
-  SCR_027 -->|CALLS| API_094
+  API_331 -->|CALLS| RULE_084
+  API_331 -->|CALLS| RULE_088
+  API_332["API-332<br/>POST /challenges/:id/start-session"]:::dur
+  SCR_027 -->|CALLS| API_332
   RULE_045["RULE-045<br/>startAssessmentSession"]:::logic
-  API_094 -->|CALLS| RULE_045
-  API_094 -->|CALLS| RULE_088
-  API_095["API-095<br/>POST /challenges/:id/submit"]:::eph
-  SCR_027 -->|CALLS| API_095
+  API_332 -->|CALLS| RULE_045
+  API_332 -->|CALLS| RULE_088
+  API_333["API-333<br/>POST /challenges/:id/submit"]:::dur
+  SCR_027 -->|CALLS| API_333
   RULE_046["RULE-046<br/>evaluateChallengeSubmission"]:::logic
-  API_095 -->|CALLS| RULE_046
+  API_333 -->|CALLS| RULE_046
   RULE_047["RULE-047<br/>calculateCappedXp"]:::logic
-  API_095 -->|CALLS| RULE_047
-  API_095 -->|CALLS| RULE_088
+  API_333 -->|CALLS| RULE_047
+  API_333 -->|CALLS| RULE_088
   SVC_049["SVC-049<br/>core-store.ts"]:::logic
-  API_095 -->|CALLS| SVC_049
+  API_333 -->|CALLS| SVC_049
   DB_003[("DB-003<br/>evidence")]:::data
-  API_095 -->|WRITES| DB_003
+  API_333 -->|WRITES| DB_003
   DB_012[("DB-012<br/>evidence_skills")]:::data
-  API_095 -->|WRITES| DB_012
+  API_333 -->|WRITES| DB_012
   SVC_020["SVC-020<br/>job:evidence.propagate"]:::logic
-  API_095 -->|TRIGGERS| SVC_020
+  API_333 -->|TRIGGERS| SVC_020
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
@@ -633,47 +652,47 @@ flowchart LR
   classDef data fill:#c8ece8,stroke:#00796b;
 ```
 
-## connections (MOD-079)
+## connections (MOD-264)
 
 6 endpoints, 6 durable, 0 ephemeral. Green border = durable, yellow = ephemeral.
 
 ```mermaid
 flowchart LR
-  API_134["API-134<br/>POST /connections/request"]:::dur
+  API_334["API-334<br/>POST /connections/request"]:::dur
   SCR_018["SCR-018<br/>/network"]:::ui
-  SCR_018 -->|CALLS| API_134
+  SCR_018 -->|CALLS| API_334
   RULE_088["RULE-088<br/>DomainError"]:::logic
-  API_134 -->|CALLS| RULE_088
+  API_334 -->|CALLS| RULE_088
   RULE_154["RULE-154<br/>requestConnection"]:::logic
-  API_134 -->|CALLS| RULE_154
+  API_334 -->|CALLS| RULE_154
   SVC_017["SVC-017<br/>job:connection.requested"]:::logic
-  API_134 -->|TRIGGERS| SVC_017
-  API_135["API-135<br/>GET /connections"]:::dur
-  SCR_018 -->|CALLS| API_135
-  API_136["API-136<br/>GET /connections/status/:targetUserId"]:::dur
+  API_334 -->|TRIGGERS| SVC_017
+  API_335["API-335<br/>GET /connections"]:::dur
+  SCR_018 -->|CALLS| API_335
+  API_336["API-336<br/>GET /connections/status/:targetUserId"]:::dur
   RULE_159["RULE-159<br/>getConnectionBetween"]:::logic
-  API_136 -->|CALLS| RULE_159
-  API_137["API-137<br/>POST /connections/:id/respond"]:::dur
-  SCR_018 -->|CALLS| API_137
-  API_137 -->|CALLS| RULE_088
+  API_336 -->|CALLS| RULE_159
+  API_337["API-337<br/>POST /connections/:id/respond"]:::dur
+  SCR_018 -->|CALLS| API_337
+  API_337 -->|CALLS| RULE_088
   RULE_155["RULE-155<br/>acceptConnection"]:::logic
-  API_137 -->|CALLS| RULE_155
+  API_337 -->|CALLS| RULE_155
   RULE_156["RULE-156<br/>rejectConnection"]:::logic
-  API_137 -->|CALLS| RULE_156
+  API_337 -->|CALLS| RULE_156
   SVC_014["SVC-014<br/>job:connection.accepted"]:::logic
-  API_137 -->|TRIGGERS| SVC_014
+  API_337 -->|TRIGGERS| SVC_014
   SVC_016["SVC-016<br/>job:connection.rejected"]:::logic
-  API_137 -->|TRIGGERS| SVC_016
-  API_138["API-138<br/>POST /connections/:id/withdraw"]:::dur
-  API_138 -->|CALLS| RULE_088
+  API_337 -->|TRIGGERS| SVC_016
+  API_338["API-338<br/>POST /connections/:id/withdraw"]:::dur
+  API_338 -->|CALLS| RULE_088
   RULE_157["RULE-157<br/>withdrawConnection"]:::logic
-  API_138 -->|CALLS| RULE_157
+  API_338 -->|CALLS| RULE_157
   SVC_018["SVC-018<br/>job:connection.withdrawn"]:::logic
-  API_138 -->|TRIGGERS| SVC_018
-  API_139["API-139<br/>DELETE /connections/:id"]:::dur
-  API_139 -->|CALLS| RULE_088
+  API_338 -->|TRIGGERS| SVC_018
+  API_339["API-339<br/>DELETE /connections/:id"]:::dur
+  API_339 -->|CALLS| RULE_088
   SVC_015["SVC-015<br/>job:connection.removed"]:::logic
-  API_139 -->|TRIGGERS| SVC_015
+  API_339 -->|TRIGGERS| SVC_015
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
@@ -683,33 +702,33 @@ flowchart LR
 
 ## courses (MOD-071)
 
-7 endpoints, 0 durable, 7 ephemeral. Green border = durable, yellow = ephemeral.
+7 endpoints, 7 durable, 0 ephemeral. Green border = durable, yellow = ephemeral.
 
 ```mermaid
 flowchart LR
-  API_098["API-098<br/>GET /courses"]:::eph
+  API_098["API-098<br/>GET /courses"]:::dur
   SCR_019["SCR-019<br/>/learning"]:::ui
   SCR_019 -->|CALLS| API_098
-  API_099["API-099<br/>POST /courses"]:::eph
+  API_099["API-099<br/>POST /courses"]:::dur
   RULE_088["RULE-088<br/>DomainError"]:::logic
   API_099 -->|CALLS| RULE_088
-  API_100["API-100<br/>GET /courses/:id"]:::eph
+  API_100["API-100<br/>GET /courses/:id"]:::dur
   SCR_020["SCR-020<br/>/learning/:id"]:::ui
   SCR_020 -->|CALLS| API_100
   API_100 -->|CALLS| RULE_088
-  API_101["API-101<br/>POST /courses/:id/modules"]:::eph
+  API_101["API-101<br/>POST /courses/:id/modules"]:::dur
   API_101 -->|CALLS| RULE_088
-  API_103["API-103<br/>POST /courses/:id/publish"]:::eph
+  API_103["API-103<br/>POST /courses/:id/publish"]:::dur
   API_103 -->|CALLS| RULE_088
   RULE_133["RULE-133<br/>validateCoursePublishReadiness"]:::logic
   API_103 -->|CALLS| RULE_133
-  API_104["API-104<br/>POST /courses/:id/enroll"]:::eph
+  API_104["API-104<br/>POST /courses/:id/enroll"]:::dur
   SCR_019 -->|CALLS| API_104
   SCR_020 -->|CALLS| API_104
   API_104 -->|CALLS| RULE_088
   RULE_134["RULE-134<br/>enrollUserInCourse"]:::logic
   API_104 -->|CALLS| RULE_134
-  API_105["API-105<br/>GET /courses/:id/progress"]:::eph
+  API_105["API-105<br/>GET /courses/:id/progress"]:::dur
   SCR_020 -->|CALLS| API_105
   SCR_020 -->|CALLS| API_105
   API_105 -->|CALLS| RULE_088
@@ -810,6 +829,10 @@ flowchart LR
   API_004 -->|CALLS| RULE_055
   RULE_088["RULE-088<br/>DomainError"]:::logic
   API_004 -->|CALLS| RULE_088
+  RULE_280["RULE-280<br/>isParkedFeatureEnabled"]:::logic
+  API_004 -->|CALLS| RULE_280
+  RULE_311["RULE-311<br/>orgRoleAllows"]:::logic
+  API_004 -->|CALLS| RULE_311
   SVC_051["SVC-051<br/>feature-flag-store.ts"]:::logic
   API_004 -->|CALLS| SVC_051
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
@@ -819,15 +842,15 @@ flowchart LR
   classDef data fill:#c8ece8,stroke:#00796b;
 ```
 
-## feedback (MOD-064)
+## feedback (MOD-260)
 
 1 endpoints, 0 durable, 1 ephemeral. Green border = durable, yellow = ephemeral.
 
 ```mermaid
 flowchart LR
-  API_057["API-057<br/>GET /feedback/aggregate-insights"]:::eph
+  API_319["API-319<br/>GET /feedback/aggregate-insights"]:::eph
   RULE_039["RULE-039<br/>computeFeedbackAggregateInsights"]:::logic
-  API_057 -->|CALLS| RULE_039
+  API_319 -->|CALLS| RULE_039
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
@@ -835,35 +858,74 @@ flowchart LR
   classDef data fill:#c8ece8,stroke:#00796b;
 ```
 
-## gamification (MOD-088)
+## files (MOD-266)
+
+5 endpoints, 5 durable, 0 ephemeral. Green border = durable, yellow = ephemeral.
+
+```mermaid
+flowchart LR
+  API_348["API-348<br/>POST /files"]:::dur
+  RULE_088["RULE-088<br/>DomainError"]:::logic
+  API_348 -->|CALLS| RULE_088
+  RULE_290["RULE-290<br/>planFileUpload"]:::logic
+  API_348 -->|CALLS| RULE_290
+  API_349["API-349<br/>GET /files"]:::dur
+  API_350["API-350<br/>GET /files/:id/url"]:::dur
+  API_351["API-351<br/>GET /files/:id/content"]:::dur
+  API_351 -->|CALLS| RULE_088
+  API_352["API-352<br/>DELETE /files/:id"]:::dur
+  classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
+  classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
+  classDef ui fill:#cfe2ff,stroke:#1565c0;
+  classDef logic fill:#e1d5f5,stroke:#6a1b9a;
+  classDef data fill:#c8ece8,stroke:#00796b;
+```
+
+## gamification (MOD-267)
 
 5 endpoints, 0 durable, 5 ephemeral. Green border = durable, yellow = ephemeral.
 
 ```mermaid
 flowchart LR
-  API_207["API-207<br/>GET /gamification/summary"]:::eph
+  API_353["API-353<br/>GET /gamification/summary"]:::eph
   RULE_104["RULE-104<br/>calculateLevel"]:::logic
-  API_207 -->|CALLS| RULE_104
-  API_208["API-208<br/>GET /gamification/transactions"]:::eph
-  API_209["API-209<br/>GET /gamification/badges"]:::eph
-  API_210["API-210<br/>GET /gamification/leaderboard"]:::eph
+  API_353 -->|CALLS| RULE_104
+  API_354["API-354<br/>GET /gamification/transactions"]:::eph
+  API_355["API-355<br/>GET /gamification/badges"]:::eph
+  API_356["API-356<br/>GET /gamification/leaderboard"]:::eph
   RULE_108["RULE-108<br/>computeLeaderboard"]:::logic
-  API_210 -->|CALLS| RULE_108
-  API_211["API-211<br/>POST /gamification/claim-activity"]:::eph
+  API_356 -->|CALLS| RULE_108
+  API_357["API-357<br/>POST /gamification/claim-activity"]:::eph
   RULE_106["RULE-106<br/>processXpAward"]:::logic
-  API_211 -->|CALLS| RULE_106
+  API_357 -->|CALLS| RULE_106
   RULE_107["RULE-107<br/>evaluateEligibleBadges"]:::logic
-  API_211 -->|CALLS| RULE_107
-  RULE_212["RULE-212<br/>createDefaultUserSettings"]:::logic
-  API_211 -->|CALLS| RULE_212
-  RULE_213["RULE-213<br/>withProfileVisibility"]:::logic
-  API_211 -->|CALLS| RULE_213
-  SVC_046["SVC-046<br/>account-store.ts"]:::logic
-  API_211 -->|CALLS| SVC_046
+  API_357 -->|CALLS| RULE_107
   SVC_021["SVC-021<br/>job:gamification.badge.unlocked"]:::logic
-  API_211 -->|TRIGGERS| SVC_021
+  API_357 -->|TRIGGERS| SVC_021
   SVC_022["SVC-022<br/>job:gamification.xp.awarded"]:::logic
-  API_211 -->|TRIGGERS| SVC_022
+  API_357 -->|TRIGGERS| SVC_022
+  classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
+  classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
+  classDef ui fill:#cfe2ff,stroke:#1565c0;
+  classDef logic fill:#e1d5f5,stroke:#6a1b9a;
+  classDef data fill:#c8ece8,stroke:#00796b;
+```
+
+## goals (MOD-278)
+
+3 endpoints, 3 durable, 0 ephemeral. Green border = durable, yellow = ephemeral.
+
+```mermaid
+flowchart LR
+  API_455["API-455<br/>GET /goals/mine"]:::dur
+  SCR_033["SCR-033<br/>/goal"]:::ui
+  SCR_033 -->|CALLS| API_455
+  API_456["API-456<br/>PUT /goals/mine"]:::dur
+  SCR_033 -->|CALLS| API_456
+  RULE_285["RULE-285<br/>normalizeGoalTitle"]:::logic
+  API_456 -->|CALLS| RULE_285
+  API_457["API-457<br/>DELETE /goals/mine"]:::dur
+  SCR_033 -->|CALLS| API_457
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
@@ -888,6 +950,81 @@ flowchart LR
   classDef data fill:#c8ece8,stroke:#00796b;
 ```
 
+## imports (MOD-268)
+
+7 endpoints, 7 durable, 0 ephemeral. Green border = durable, yellow = ephemeral.
+
+```mermaid
+flowchart LR
+  API_358["API-358<br/>POST /imports"]:::dur
+  SCR_032["SCR-032<br/>/import"]:::ui
+  SCR_032 -->|CALLS| API_358
+  RULE_295["RULE-295<br/>parseImport"]:::logic
+  API_358 -->|CALLS| RULE_295
+  RULE_300["RULE-300<br/>createImportBatch"]:::logic
+  API_358 -->|CALLS| RULE_300
+  SVC_049["SVC-049<br/>core-store.ts"]:::logic
+  API_358 -->|CALLS| SVC_049
+  DB_117[("DB-117<br/>import_batches")]:::data
+  API_358 -->|WRITES| DB_117
+  API_359["API-359<br/>GET /imports"]:::dur
+  SCR_032 -->|CALLS| API_359
+  RULE_301["RULE-301<br/>isImportReviewExpired"]:::logic
+  API_359 -->|CALLS| RULE_301
+  API_360["API-360<br/>GET /imports/templates/:source"]:::dur
+  SCR_032 -->|CALLS| API_360
+  RULE_294["RULE-294<br/>importCsvTemplate"]:::logic
+  API_360 -->|CALLS| RULE_294
+  API_361["API-361<br/>GET /imports/:id"]:::dur
+  SCR_032 -->|CALLS| API_361
+  SCR_032 -->|CALLS| API_361
+  API_362["API-362<br/>POST /imports/:id/commit"]:::dur
+  SCR_032 -->|CALLS| API_362
+  RULE_088["RULE-088<br/>DomainError"]:::logic
+  API_362 -->|CALLS| RULE_088
+  RULE_095["RULE-095<br/>createEvidence"]:::logic
+  API_362 -->|CALLS| RULE_095
+  RULE_271["RULE-271<br/>createWorkHistory"]:::logic
+  API_362 -->|CALLS| RULE_271
+  RULE_303["RULE-303<br/>planImportCommit"]:::logic
+  API_362 -->|CALLS| RULE_303
+  RULE_304["RULE-304<br/>applyImportBatch"]:::logic
+  API_362 -->|CALLS| RULE_304
+  RULE_307["RULE-307<br/>importedWorkHistoryFields"]:::logic
+  API_362 -->|CALLS| RULE_307
+  API_362 -->|CALLS| SVC_049
+  DB_003[("DB-003<br/>evidence")]:::data
+  API_362 -->|WRITES| DB_003
+  DB_012[("DB-012<br/>evidence_skills")]:::data
+  API_362 -->|WRITES| DB_012
+  DB_105[("DB-105<br/>verified_work_histories")]:::data
+  API_362 -->|WRITES| DB_105
+  API_362 -->|WRITES| DB_117
+  API_363["API-363<br/>POST /imports/:id/undo"]:::dur
+  SCR_032 -->|CALLS| API_363
+  RULE_305["RULE-305<br/>undoImportBatch"]:::logic
+  API_363 -->|CALLS| RULE_305
+  RULE_310["RULE-310<br/>importedRecordInUse"]:::logic
+  API_363 -->|CALLS| RULE_310
+  API_363 -->|CALLS| SVC_049
+  API_363 -->|WRITES| DB_003
+  API_363 -->|WRITES| DB_003
+  API_363 -->|WRITES| DB_012
+  API_363 -->|WRITES| DB_105
+  API_363 -->|WRITES| DB_105
+  API_363 -->|WRITES| DB_117
+  API_364["API-364<br/>DELETE /imports/:id"]:::dur
+  SCR_032 -->|CALLS| API_364
+  API_364 -->|CALLS| RULE_088
+  API_364 -->|CALLS| SVC_049
+  API_364 -->|WRITES| DB_117
+  classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
+  classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
+  classDef ui fill:#cfe2ff,stroke:#1565c0;
+  classDef logic fill:#e1d5f5,stroke:#6a1b9a;
+  classDef data fill:#c8ece8,stroke:#00796b;
+```
+
 ## internal (MOD-096)
 
 1 endpoints, 0 durable, 1 ephemeral. Green border = durable, yellow = ephemeral.
@@ -904,67 +1041,67 @@ flowchart LR
   classDef data fill:#c8ece8,stroke:#00796b;
 ```
 
-## interviews (MOD-066)
+## interviews (MOD-269)
 
 13 endpoints, 0 durable, 13 ephemeral. Green border = durable, yellow = ephemeral.
 
 ```mermaid
 flowchart LR
-  API_063["API-063<br/>POST /interviews/questions"]:::eph
+  API_370["API-370<br/>POST /interviews/questions"]:::eph
   RULE_088["RULE-088<br/>DomainError"]:::logic
-  API_063 -->|CALLS| RULE_088
+  API_370 -->|CALLS| RULE_088
   RULE_252["RULE-252<br/>createInterviewQuestion"]:::logic
-  API_063 -->|CALLS| RULE_252
-  API_064["API-064<br/>GET /interviews/questions"]:::eph
-  API_064 -->|CALLS| RULE_088
-  API_065["API-065<br/>POST /interviews/assessments"]:::eph
-  API_065 -->|CALLS| RULE_088
+  API_370 -->|CALLS| RULE_252
+  API_371["API-371<br/>GET /interviews/questions"]:::eph
+  API_371 -->|CALLS| RULE_088
+  API_372["API-372<br/>POST /interviews/assessments"]:::eph
+  API_372 -->|CALLS| RULE_088
   RULE_253["RULE-253<br/>scheduleInterviewAssessment"]:::logic
-  API_065 -->|CALLS| RULE_253
-  API_066["API-066<br/>GET /interviews/assessments/:id"]:::eph
-  API_066 -->|CALLS| RULE_088
-  API_067["API-067<br/>POST /interviews/assessments/:id/join"]:::eph
-  API_067 -->|CALLS| RULE_088
+  API_372 -->|CALLS| RULE_253
+  API_373["API-373<br/>GET /interviews/assessments/:id"]:::eph
+  API_373 -->|CALLS| RULE_088
+  API_374["API-374<br/>POST /interviews/assessments/:id/join"]:::eph
+  API_374 -->|CALLS| RULE_088
   RULE_254["RULE-254<br/>joinInterviewAssessment"]:::logic
-  API_067 -->|CALLS| RULE_254
-  API_068["API-068<br/>POST /interviews/assessments/:id/consent"]:::eph
-  API_068 -->|CALLS| RULE_088
+  API_374 -->|CALLS| RULE_254
+  API_375["API-375<br/>POST /interviews/assessments/:id/consent"]:::eph
+  API_375 -->|CALLS| RULE_088
   RULE_255["RULE-255<br/>updateRecordingConsent"]:::logic
-  API_068 -->|CALLS| RULE_255
-  API_069["API-069<br/>POST /interviews/assessments/:id/end"]:::eph
-  API_069 -->|CALLS| RULE_088
+  API_375 -->|CALLS| RULE_255
+  API_376["API-376<br/>POST /interviews/assessments/:id/end"]:::eph
+  API_376 -->|CALLS| RULE_088
   RULE_256["RULE-256<br/>endInterviewAssessment"]:::logic
-  API_069 -->|CALLS| RULE_256
-  API_070["API-070<br/>POST /interviews/assessments/:id/code"]:::eph
-  API_070 -->|CALLS| RULE_088
+  API_376 -->|CALLS| RULE_256
+  API_377["API-377<br/>POST /interviews/assessments/:id/code"]:::eph
+  API_377 -->|CALLS| RULE_088
   RULE_261["RULE-261<br/>executeInterviewCode"]:::logic
-  API_070 -->|CALLS| RULE_261
-  API_071["API-071<br/>POST /interviews/assessments/:id/scorecard"]:::eph
+  API_377 -->|CALLS| RULE_261
+  API_378["API-378<br/>POST /interviews/assessments/:id/scorecard"]:::eph
   RULE_086["RULE-086<br/>canTransitionApplication"]:::logic
-  API_071 -->|CALLS| RULE_086
-  API_071 -->|CALLS| RULE_088
+  API_378 -->|CALLS| RULE_086
+  API_378 -->|CALLS| RULE_088
   RULE_257["RULE-257<br/>submitInterviewScorecard"]:::logic
-  API_071 -->|CALLS| RULE_257
+  API_378 -->|CALLS| RULE_257
   SVC_049["SVC-049<br/>core-store.ts"]:::logic
-  API_071 -->|CALLS| SVC_049
+  API_378 -->|CALLS| SVC_049
   DB_007[("DB-007<br/>job_applications")]:::data
-  API_071 -->|WRITES| DB_007
+  API_378 -->|WRITES| DB_007
   DB_014[("DB-014<br/>application_evidence")]:::data
-  API_071 -->|WRITES| DB_014
-  API_072["API-072<br/>POST /interviews/assessments/:id/scorecard/com"]:::eph
-  API_072 -->|CALLS| RULE_088
+  API_378 -->|WRITES| DB_014
+  API_379["API-379<br/>POST /interviews/assessments/:id/scorecard/com"]:::eph
+  API_379 -->|CALLS| RULE_088
   RULE_258["RULE-258<br/>compensateInterviewScorecard"]:::logic
-  API_072 -->|CALLS| RULE_258
-  API_073["API-073<br/>GET /interviews/assessments/:id/scorecards"]:::eph
-  API_073 -->|CALLS| RULE_088
-  API_074["API-074<br/>POST /interviews/assessments/:id/ai-feedback"]:::eph
-  API_074 -->|CALLS| RULE_088
+  API_379 -->|CALLS| RULE_258
+  API_380["API-380<br/>GET /interviews/assessments/:id/scorecards"]:::eph
+  API_380 -->|CALLS| RULE_088
+  API_381["API-381<br/>POST /interviews/assessments/:id/ai-feedback"]:::eph
+  API_381 -->|CALLS| RULE_088
   RULE_260["RULE-260<br/>generateAdvisoryAiFeedback"]:::logic
-  API_074 -->|CALLS| RULE_260
-  API_075["API-075<br/>POST /interviews/assessments/:id/review"]:::eph
-  API_075 -->|CALLS| RULE_088
+  API_381 -->|CALLS| RULE_260
+  API_382["API-382<br/>POST /interviews/assessments/:id/review"]:::eph
+  API_382 -->|CALLS| RULE_088
   RULE_259["RULE-259<br/>reviewInterviewAssessment"]:::logic
-  API_075 -->|CALLS| RULE_259
+  API_382 -->|CALLS| RULE_259
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
@@ -972,39 +1109,39 @@ flowchart LR
   classDef data fill:#c8ece8,stroke:#00796b;
 ```
 
-## job-templates (MOD-061)
+## job-templates (MOD-270)
 
 6 endpoints, 0 durable, 6 ephemeral. Green border = durable, yellow = ephemeral.
 
 ```mermaid
 flowchart LR
-  API_035["API-035<br/>POST /job-templates"]:::eph
+  API_383["API-383<br/>POST /job-templates"]:::eph
   RULE_088["RULE-088<br/>DomainError"]:::logic
-  API_035 -->|CALLS| RULE_088
+  API_383 -->|CALLS| RULE_088
   RULE_123["RULE-123<br/>createJobTemplate"]:::logic
-  API_035 -->|CALLS| RULE_123
-  API_036["API-036<br/>GET /job-templates"]:::eph
-  API_036 -->|CALLS| RULE_088
-  API_037["API-037<br/>GET /job-templates/:id"]:::eph
-  API_037 -->|CALLS| RULE_088
-  API_038["API-038<br/>PATCH /job-templates/:id"]:::eph
-  API_038 -->|CALLS| RULE_088
+  API_383 -->|CALLS| RULE_123
+  API_384["API-384<br/>GET /job-templates"]:::eph
+  API_384 -->|CALLS| RULE_088
+  API_385["API-385<br/>GET /job-templates/:id"]:::eph
+  API_385 -->|CALLS| RULE_088
+  API_386["API-386<br/>PATCH /job-templates/:id"]:::eph
+  API_386 -->|CALLS| RULE_088
   RULE_124["RULE-124<br/>updateJobTemplate"]:::logic
-  API_038 -->|CALLS| RULE_124
-  API_039["API-039<br/>DELETE /job-templates/:id"]:::eph
-  API_039 -->|CALLS| RULE_088
+  API_386 -->|CALLS| RULE_124
+  API_387["API-387<br/>DELETE /job-templates/:id"]:::eph
+  API_387 -->|CALLS| RULE_088
   RULE_125["RULE-125<br/>archiveJobTemplate"]:::logic
-  API_039 -->|CALLS| RULE_125
-  API_040["API-040<br/>POST /job-templates/:id/instantiate"]:::eph
-  API_040 -->|CALLS| RULE_088
+  API_387 -->|CALLS| RULE_125
+  API_388["API-388<br/>POST /job-templates/:id/instantiate"]:::eph
+  API_388 -->|CALLS| RULE_088
   RULE_126["RULE-126<br/>instantiateJobFromTemplate"]:::logic
-  API_040 -->|CALLS| RULE_126
+  API_388 -->|CALLS| RULE_126
   SVC_049["SVC-049<br/>core-store.ts"]:::logic
-  API_040 -->|CALLS| SVC_049
+  API_388 -->|CALLS| SVC_049
   DB_006[("DB-006<br/>jobs")]:::data
-  API_040 -->|WRITES| DB_006
+  API_388 -->|WRITES| DB_006
   DB_013[("DB-013<br/>job_skills")]:::data
-  API_040 -->|WRITES| DB_013
+  API_388 -->|WRITES| DB_013
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
@@ -1014,7 +1151,7 @@ flowchart LR
 
 ## jobs (MOD-060)
 
-22 endpoints, 21 durable, 1 ephemeral. Green border = durable, yellow = ephemeral.
+23 endpoints, 22 durable, 1 ephemeral. Green border = durable, yellow = ephemeral.
 
 ```mermaid
 flowchart LR
@@ -1058,10 +1195,6 @@ flowchart LR
   API_034 -->|CALLS| SVC_054
   API_034 -->|WRITES| DB_006
   API_034 -->|WRITES| DB_013
-  API_041["API-041<br/>POST /jobs/:id/save-as-template"]:::eph
-  API_041 -->|CALLS| RULE_088
-  RULE_123["RULE-123<br/>createJobTemplate"]:::logic
-  API_041 -->|CALLS| RULE_123
   API_047["API-047<br/>POST /jobs/:id/apply"]:::dur
   SCR_008 -->|CALLS| API_047
   RULE_035["RULE-035<br/>markDraftSubmitted"]:::logic
@@ -1083,50 +1216,59 @@ flowchart LR
   API_050["API-050<br/>GET /jobs/:id/applications"]:::dur
   SCR_026 -->|CALLS| API_050
   API_050 -->|CALLS| RULE_088
-  API_252["API-252<br/>POST /jobs/saved-searches"]:::dur
-  RULE_199["RULE-199<br/>createSavedSearch"]:::logic
-  API_252 -->|CALLS| RULE_199
-  API_252 -->|CALLS| SVC_054
-  API_253["API-253<br/>GET /jobs/saved-searches"]:::dur
-  API_253 -->|CALLS| SVC_054
-  API_254["API-254<br/>GET /jobs/saved-searches/:id"]:::dur
-  API_254 -->|CALLS| RULE_088
-  API_254 -->|CALLS| SVC_054
-  API_255["API-255<br/>PATCH /jobs/saved-searches/:id"]:::dur
-  API_255 -->|CALLS| RULE_088
-  RULE_200["RULE-200<br/>updateSavedSearch"]:::logic
-  API_255 -->|CALLS| RULE_200
-  API_255 -->|CALLS| SVC_054
-  API_256["API-256<br/>DELETE /jobs/saved-searches/:id"]:::dur
-  API_256 -->|CALLS| RULE_088
-  API_256 -->|CALLS| SVC_054
-  API_257["API-257<br/>POST /jobs/saved-searches/:id/run"]:::dur
-  API_257 -->|CALLS| RULE_088
-  RULE_201["RULE-201<br/>matchJobAgainstCriteria"]:::logic
-  API_257 -->|CALLS| RULE_201
-  API_257 -->|CALLS| SVC_054
-  API_258["API-258<br/>GET /jobs/alerts"]:::dur
-  API_259["API-259<br/>PATCH /jobs/alerts/:id/read"]:::dur
-  API_260["API-260<br/>POST /jobs/:id/save"]:::dur
-  API_260 -->|CALLS| RULE_088
-  SVC_053["SVC-053<br/>saved-job-store.ts"]:::logic
-  API_260 -->|CALLS| SVC_053
-  API_261["API-261<br/>DELETE /jobs/:id/save"]:::dur
-  API_261 -->|CALLS| SVC_053
-  API_262["API-262<br/>GET /jobs/saved"]:::dur
-  API_262 -->|CALLS| SVC_053
-  API_263["API-263<br/>PUT /jobs/:jobId/draft"]:::dur
+  API_309["API-309<br/>PUT /jobs/:jobId/draft"]:::dur
   RULE_033["RULE-033<br/>saveApplicationDraft"]:::logic
-  API_263 -->|CALLS| RULE_033
-  API_263 -->|CALLS| RULE_088
-  API_264["API-264<br/>GET /jobs/:jobId/draft"]:::dur
-  API_264 -->|CALLS| RULE_088
-  API_265["API-265<br/>DELETE /jobs/:jobId/draft"]:::dur
-  API_265 -->|CALLS| RULE_088
-  API_266["API-266<br/>POST /jobs/:jobId/draft/restore"]:::dur
+  API_309 -->|CALLS| RULE_033
+  API_309 -->|CALLS| RULE_088
+  API_310["API-310<br/>GET /jobs/:jobId/draft"]:::dur
+  API_310 -->|CALLS| RULE_088
+  API_311["API-311<br/>DELETE /jobs/:jobId/draft"]:::dur
+  API_311 -->|CALLS| RULE_088
+  API_312["API-312<br/>POST /jobs/:jobId/draft/restore"]:::dur
   RULE_034["RULE-034<br/>restoreApplicationDraftVersion"]:::logic
-  API_266 -->|CALLS| RULE_034
-  API_266 -->|CALLS| RULE_088
+  API_312 -->|CALLS| RULE_034
+  API_312 -->|CALLS| RULE_088
+  API_389["API-389<br/>POST /jobs/:id/save-as-template"]:::eph
+  API_389 -->|CALLS| RULE_088
+  RULE_123["RULE-123<br/>createJobTemplate"]:::logic
+  API_389 -->|CALLS| RULE_123
+  API_429["API-429<br/>POST /jobs/saved-searches"]:::dur
+  RULE_199["RULE-199<br/>createSavedSearch"]:::logic
+  API_429 -->|CALLS| RULE_199
+  API_429 -->|CALLS| SVC_054
+  API_430["API-430<br/>GET /jobs/saved-searches"]:::dur
+  API_430 -->|CALLS| SVC_054
+  API_431["API-431<br/>GET /jobs/saved-searches/:id"]:::dur
+  API_431 -->|CALLS| RULE_088
+  API_431 -->|CALLS| SVC_054
+  API_432["API-432<br/>PATCH /jobs/saved-searches/:id"]:::dur
+  API_432 -->|CALLS| RULE_088
+  RULE_200["RULE-200<br/>updateSavedSearch"]:::logic
+  API_432 -->|CALLS| RULE_200
+  API_432 -->|CALLS| SVC_054
+  API_433["API-433<br/>DELETE /jobs/saved-searches/:id"]:::dur
+  API_433 -->|CALLS| RULE_088
+  API_433 -->|CALLS| SVC_054
+  API_434["API-434<br/>POST /jobs/saved-searches/:id/run"]:::dur
+  API_434 -->|CALLS| RULE_088
+  RULE_201["RULE-201<br/>matchJobAgainstCriteria"]:::logic
+  API_434 -->|CALLS| RULE_201
+  API_434 -->|CALLS| SVC_054
+  API_435["API-435<br/>GET /jobs/alerts"]:::dur
+  API_436["API-436<br/>PATCH /jobs/alerts/:id/read"]:::dur
+  API_437["API-437<br/>POST /jobs/:id/save"]:::dur
+  API_437 -->|CALLS| RULE_088
+  SVC_053["SVC-053<br/>saved-job-store.ts"]:::logic
+  API_437 -->|CALLS| SVC_053
+  API_438["API-438<br/>DELETE /jobs/:id/save"]:::dur
+  API_438 -->|CALLS| SVC_053
+  API_439["API-439<br/>GET /jobs/saved"]:::dur
+  API_439 -->|CALLS| SVC_053
+  API_458["API-458<br/>GET /jobs/:id/match"]:::dur
+  SCR_008 -->|CALLS| API_458
+  API_458 -->|CALLS| RULE_088
+  RULE_318["RULE-318<br/>explainSkillMatch"]:::logic
+  API_458 -->|CALLS| RULE_318
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
@@ -1134,29 +1276,29 @@ flowchart LR
   classDef data fill:#c8ece8,stroke:#00796b;
 ```
 
-## learning (MOD-083)
+## learning (MOD-271)
 
 4 endpoints, 0 durable, 4 ephemeral. Green border = durable, yellow = ephemeral.
 
 ```mermaid
 flowchart LR
-  API_168["API-168<br/>POST /learning/impact/outcomes"]:::eph
+  API_390["API-390<br/>POST /learning/impact/outcomes"]:::eph
   RULE_088["RULE-088<br/>DomainError"]:::logic
-  API_168 -->|CALLS| RULE_088
+  API_390 -->|CALLS| RULE_088
   RULE_130["RULE-130<br/>recordLearningOutcome"]:::logic
-  API_168 -->|CALLS| RULE_130
+  API_390 -->|CALLS| RULE_130
   SVC_028["SVC-028<br/>job:learning.outcome_recorded"]:::logic
-  API_168 -->|TRIGGERS| SVC_028
-  API_169["API-169<br/>GET /learning/impact/courses/:courseId"]:::eph
+  API_390 -->|TRIGGERS| SVC_028
+  API_391["API-391<br/>GET /learning/impact/courses/:courseId"]:::eph
   RULE_131["RULE-131<br/>computeLearningImpactMetrics"]:::logic
-  API_169 -->|CALLS| RULE_131
-  API_170["API-170<br/>POST /learning/impact/courses/:courseId/comput"]:::eph
-  API_170 -->|CALLS| RULE_088
-  API_170 -->|CALLS| RULE_131
-  API_171["API-171<br/>GET /learning/impact/dashboard"]:::eph
-  API_171 -->|CALLS| RULE_131
+  API_391 -->|CALLS| RULE_131
+  API_392["API-392<br/>POST /learning/impact/courses/:courseId/comput"]:::eph
+  API_392 -->|CALLS| RULE_088
+  API_392 -->|CALLS| RULE_131
+  API_393["API-393<br/>GET /learning/impact/dashboard"]:::eph
+  API_393 -->|CALLS| RULE_131
   RULE_132["RULE-132<br/>aggregateLearningImpactDashboard"]:::logic
-  API_171 -->|CALLS| RULE_132
+  API_393 -->|CALLS| RULE_132
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
@@ -1166,11 +1308,11 @@ flowchart LR
 
 ## lessons (MOD-073)
 
-1 endpoints, 0 durable, 1 ephemeral. Green border = durable, yellow = ephemeral.
+1 endpoints, 1 durable, 0 ephemeral. Green border = durable, yellow = ephemeral.
 
 ```mermaid
 flowchart LR
-  API_106["API-106<br/>POST /lessons/:id/complete"]:::eph
+  API_106["API-106<br/>POST /lessons/:id/complete"]:::dur
   SCR_020["SCR-020<br/>/learning/:id"]:::ui
   SCR_020 -->|CALLS| API_106
   RULE_047["RULE-047<br/>calculateCappedXp"]:::logic
@@ -1204,30 +1346,30 @@ flowchart LR
 
 ## moderation (MOD-093)
 
-10 endpoints, 0 durable, 10 ephemeral. Green border = durable, yellow = ephemeral.
+10 endpoints, 9 durable, 1 ephemeral. Green border = durable, yellow = ephemeral.
 
 ```mermaid
 flowchart LR
   API_242["API-242<br/>POST /moderation/scan"]:::eph
   RULE_147["RULE-147<br/>scanContentForAbuse"]:::logic
   API_242 -->|CALLS| RULE_147
-  API_243["API-243<br/>POST /moderation/reports"]:::eph
+  API_243["API-243<br/>POST /moderation/reports"]:::dur
   RULE_148["RULE-148<br/>createModerationReport"]:::logic
   API_243 -->|CALLS| RULE_148
   SVC_033["SVC-033<br/>job:moderation.report_created"]:::logic
   API_243 -->|TRIGGERS| SVC_033
-  API_244["API-244<br/>GET /moderation/reports/my"]:::eph
-  API_245["API-245<br/>GET /moderation/reports"]:::eph
+  API_244["API-244<br/>GET /moderation/reports/my"]:::dur
+  API_245["API-245<br/>GET /moderation/reports"]:::dur
   RULE_149["RULE-149<br/>assertModeratorAuthority"]:::logic
   API_245 -->|CALLS| RULE_149
-  API_246["API-246<br/>GET /moderation/reports/:id"]:::eph
+  API_246["API-246<br/>GET /moderation/reports/:id"]:::dur
   RULE_088["RULE-088<br/>DomainError"]:::logic
   API_246 -->|CALLS| RULE_088
-  API_247["API-247<br/>PATCH /moderation/reports/:id/status"]:::eph
+  API_247["API-247<br/>PATCH /moderation/reports/:id/status"]:::dur
   API_247 -->|CALLS| RULE_088
   RULE_150["RULE-150<br/>transitionReportStatus"]:::logic
   API_247 -->|CALLS| RULE_150
-  API_248["API-248<br/>POST /moderation/reports/:id/resolve"]:::eph
+  API_248["API-248<br/>POST /moderation/reports/:id/resolve"]:::dur
   API_248 -->|CALLS| RULE_088
   RULE_151["RULE-151<br/>resolveModerationReport"]:::logic
   API_248 -->|CALLS| RULE_151
@@ -1241,15 +1383,15 @@ flowchart LR
   API_248 -->|WRITES| DB_013
   SVC_034["SVC-034<br/>job:moderation.report_resolved"]:::logic
   API_248 -->|TRIGGERS| SVC_034
-  API_249["API-249<br/>POST /moderation/reports/:id/appeal"]:::eph
+  API_249["API-249<br/>POST /moderation/reports/:id/appeal"]:::dur
   API_249 -->|CALLS| RULE_088
   RULE_152["RULE-152<br/>createModerationAppeal"]:::logic
   API_249 -->|CALLS| RULE_152
   SVC_032["SVC-032<br/>job:moderation.appeal_submitted"]:::logic
   API_249 -->|TRIGGERS| SVC_032
-  API_250["API-250<br/>GET /moderation/appeals"]:::eph
+  API_250["API-250<br/>GET /moderation/appeals"]:::dur
   API_250 -->|CALLS| RULE_149
-  API_251["API-251<br/>POST /moderation/appeals/:id/review"]:::eph
+  API_251["API-251<br/>POST /moderation/appeals/:id/review"]:::dur
   API_251 -->|CALLS| RULE_088
   RULE_153["RULE-153<br/>reviewModerationAppeal"]:::logic
   API_251 -->|CALLS| RULE_153
@@ -1266,11 +1408,11 @@ flowchart LR
 
 ## modules (MOD-072)
 
-1 endpoints, 0 durable, 1 ephemeral. Green border = durable, yellow = ephemeral.
+1 endpoints, 1 durable, 0 ephemeral. Green border = durable, yellow = ephemeral.
 
 ```mermaid
 flowchart LR
-  API_102["API-102<br/>POST /modules/:id/lessons"]:::eph
+  API_102["API-102<br/>POST /modules/:id/lessons"]:::dur
   RULE_088["RULE-088<br/>DomainError"]:::logic
   API_102 -->|CALLS| RULE_088
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
@@ -1280,30 +1422,30 @@ flowchart LR
   classDef data fill:#c8ece8,stroke:#00796b;
 ```
 
-## networking (MOD-080)
+## networking (MOD-279)
 
 8 endpoints, 0 durable, 8 ephemeral. Green border = durable, yellow = ephemeral.
 
 ```mermaid
 flowchart LR
-  API_140["API-140<br/>POST /networking/warm-intros/preferences"]:::eph
-  API_141["API-141<br/>GET /networking/warm-intros/preferences"]:::eph
-  API_142["API-142<br/>GET /networking/warm-intros/paths"]:::eph
+  API_469["API-469<br/>POST /networking/warm-intros/preferences"]:::eph
+  API_470["API-470<br/>GET /networking/warm-intros/preferences"]:::eph
+  API_471["API-471<br/>GET /networking/warm-intros/paths"]:::eph
   RULE_088["RULE-088<br/>DomainError"]:::logic
-  API_142 -->|CALLS| RULE_088
+  API_471 -->|CALLS| RULE_088
   RULE_262["RULE-262<br/>discoverWarmIntroPaths"]:::logic
-  API_142 -->|CALLS| RULE_262
-  API_143["API-143<br/>POST /networking/warm-intros/requests"]:::eph
+  API_471 -->|CALLS| RULE_262
+  API_472["API-472<br/>POST /networking/warm-intros/requests"]:::eph
   RULE_263["RULE-263<br/>createWarmIntroRequest"]:::logic
-  API_143 -->|CALLS| RULE_263
-  API_144["API-144<br/>GET /networking/warm-intros/requests/incoming"]:::eph
-  API_145["API-145<br/>GET /networking/warm-intros/requests/outgoing"]:::eph
-  API_146["API-146<br/>GET /networking/warm-intros/requests/:id"]:::eph
-  API_146 -->|CALLS| RULE_088
-  API_147["API-147<br/>POST /networking/warm-intros/requests/:id/resp"]:::eph
-  API_147 -->|CALLS| RULE_088
+  API_472 -->|CALLS| RULE_263
+  API_473["API-473<br/>GET /networking/warm-intros/requests/incoming"]:::eph
+  API_474["API-474<br/>GET /networking/warm-intros/requests/outgoing"]:::eph
+  API_475["API-475<br/>GET /networking/warm-intros/requests/:id"]:::eph
+  API_475 -->|CALLS| RULE_088
+  API_476["API-476<br/>POST /networking/warm-intros/requests/:id/resp"]:::eph
+  API_476 -->|CALLS| RULE_088
   RULE_264["RULE-264<br/>respondToIntroRequest"]:::logic
-  API_147 -->|CALLS| RULE_264
+  API_476 -->|CALLS| RULE_264
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
@@ -1311,41 +1453,41 @@ flowchart LR
   classDef data fill:#c8ece8,stroke:#00796b;
 ```
 
-## notifications (MOD-077)
+## notifications (MOD-272)
 
 5 endpoints, 5 durable, 0 ephemeral. Green border = durable, yellow = ephemeral.
 
 ```mermaid
 flowchart LR
-  API_117["API-117<br/>GET /notifications"]:::dur
+  API_394["API-394<br/>GET /notifications"]:::dur
   SCR_022["SCR-022<br/>/notifications"]:::ui
-  SCR_022 -->|CALLS| API_117
+  SCR_022 -->|CALLS| API_394
   RULE_088["RULE-088<br/>DomainError"]:::logic
-  API_117 -->|CALLS| RULE_088
-  API_118["API-118<br/>GET /notifications/summary"]:::dur
+  API_394 -->|CALLS| RULE_088
+  API_395["API-395<br/>GET /notifications/summary"]:::dur
   COMP_011["COMP-011<br/>Layout"]:::ui
-  COMP_011 -->|CALLS| API_118
-  API_119["API-119<br/>POST /notifications/mark-read"]:::dur
-  SCR_022 -->|CALLS| API_119
-  API_119 -->|CALLS| RULE_088
+  COMP_011 -->|CALLS| API_395
+  API_396["API-396<br/>POST /notifications/mark-read"]:::dur
+  SCR_022 -->|CALLS| API_396
+  API_396 -->|CALLS| RULE_088
   RULE_163["RULE-163<br/>resolveMarkReadTargets"]:::logic
-  API_119 -->|CALLS| RULE_163
+  API_396 -->|CALLS| RULE_163
   RULE_164["RULE-164<br/>markNotificationsAsRead"]:::logic
-  API_119 -->|CALLS| RULE_164
+  API_396 -->|CALLS| RULE_164
   SVC_049["SVC-049<br/>core-store.ts"]:::logic
-  API_119 -->|CALLS| SVC_049
+  API_396 -->|CALLS| SVC_049
   DB_029[("DB-029<br/>notifications")]:::data
-  API_119 -->|WRITES| DB_029
-  API_120["API-120<br/>GET /notifications/preferences"]:::dur
-  API_120 -->|CALLS| RULE_088
+  API_396 -->|WRITES| DB_029
+  API_397["API-397<br/>GET /notifications/preferences"]:::dur
+  API_397 -->|CALLS| RULE_088
   RULE_160["RULE-160<br/>createDefaultNotificationPrefere"]:::logic
-  API_120 -->|CALLS| RULE_160
-  API_121["API-121<br/>PATCH /notifications/preferences"]:::dur
-  API_121 -->|CALLS| RULE_088
-  API_121 -->|CALLS| RULE_160
-  API_121 -->|CALLS| SVC_049
+  API_397 -->|CALLS| RULE_160
+  API_398["API-398<br/>PATCH /notifications/preferences"]:::dur
+  API_398 -->|CALLS| RULE_088
+  API_398 -->|CALLS| RULE_160
+  API_398 -->|CALLS| SVC_049
   DB_030[("DB-030<br/>notification_preferences")]:::data
-  API_121 -->|WRITES| DB_030
+  API_398 -->|WRITES| DB_030
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
@@ -1374,6 +1516,8 @@ flowchart LR
   SCR_011["SCR-011<br/>/dashboard"]:::ui
   SCR_011 -->|CALLS| API_027
   SCR_025 -->|CALLS| API_027
+  RULE_311["RULE-311<br/>orgRoleAllows"]:::logic
+  API_027 -->|CALLS| RULE_311
   API_028["API-028<br/>GET /organizations/:id/jobs"]:::dur
   SCR_011 -->|CALLS| API_028
   SCR_025 -->|CALLS| API_028
@@ -1388,12 +1532,12 @@ flowchart LR
   API_030 -->|CALLS| RULE_232
   API_030 -->|CALLS| SVC_049
   API_030 -->|WRITES| DB_005
-  API_055["API-055<br/>POST /organizations/:orgId/feedback-templates"]:::eph
+  API_317["API-317<br/>POST /organizations/:orgId/feedback-templates"]:::eph
   RULE_040["RULE-040<br/>createFeedbackTemplate"]:::logic
-  API_055 -->|CALLS| RULE_040
-  API_055 -->|CALLS| RULE_088
-  API_056["API-056<br/>GET /organizations/:orgId/feedback-templates"]:::eph
-  API_056 -->|CALLS| RULE_088
+  API_317 -->|CALLS| RULE_040
+  API_317 -->|CALLS| RULE_088
+  API_318["API-318<br/>GET /organizations/:orgId/feedback-templates"]:::eph
+  API_318 -->|CALLS| RULE_088
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
@@ -1401,43 +1545,44 @@ flowchart LR
   classDef data fill:#c8ece8,stroke:#00796b;
 ```
 
-## portfolio (MOD-087)
+## portfolio (MOD-273)
 
-6 endpoints, 0 durable, 6 ephemeral. Green border = durable, yellow = ephemeral.
+6 endpoints, 6 durable, 0 ephemeral. Green border = durable, yellow = ephemeral.
 
 ```mermaid
 flowchart LR
-  API_201["API-201<br/>POST /portfolio/projects"]:::eph
+  API_399["API-399<br/>POST /portfolio/projects"]:::dur
   SCR_016["SCR-016<br/>/portfolio"]:::ui
-  SCR_016 -->|CALLS| API_201
+  SCR_016 -->|CALLS| API_399
   RULE_173["RULE-173<br/>createPortfolioProject"]:::logic
-  API_201 -->|CALLS| RULE_173
+  API_399 -->|CALLS| RULE_173
+  RULE_312["RULE-312<br/>assertPortfolioLinks"]:::logic
+  API_399 -->|CALLS| RULE_312
   SVC_035["SVC-035<br/>job:portfolio.project.created"]:::logic
-  API_201 -->|TRIGGERS| SVC_035
-  API_202["API-202<br/>GET /portfolio/projects"]:::eph
-  SCR_016 -->|CALLS| API_202
-  API_203["API-203<br/>GET /portfolio/projects/:id"]:::eph
+  API_399 -->|TRIGGERS| SVC_035
+  API_400["API-400<br/>GET /portfolio/projects"]:::dur
+  SCR_016 -->|CALLS| API_400
+  API_401["API-401<br/>GET /portfolio/projects/:id"]:::dur
   RULE_088["RULE-088<br/>DomainError"]:::logic
-  API_203 -->|CALLS| RULE_088
+  API_401 -->|CALLS| RULE_088
   RULE_158["RULE-158<br/>areConnected"]:::logic
-  API_203 -->|CALLS| RULE_158
+  API_401 -->|CALLS| RULE_158
   RULE_175["RULE-175<br/>canViewPortfolioProject"]:::logic
-  API_203 -->|CALLS| RULE_175
-  API_204["API-204<br/>PATCH /portfolio/projects/:id"]:::eph
-  API_204 -->|CALLS| RULE_088
+  API_401 -->|CALLS| RULE_175
+  API_402["API-402<br/>PATCH /portfolio/projects/:id"]:::dur
+  API_402 -->|CALLS| RULE_088
   RULE_174["RULE-174<br/>updatePortfolioProject"]:::logic
-  API_204 -->|CALLS| RULE_174
+  API_402 -->|CALLS| RULE_174
+  API_402 -->|CALLS| RULE_312
   SVC_037["SVC-037<br/>job:portfolio.project.updated"]:::logic
-  API_204 -->|TRIGGERS| SVC_037
-  API_205["API-205<br/>DELETE /portfolio/projects/:id"]:::eph
-  API_205 -->|CALLS| RULE_088
+  API_402 -->|TRIGGERS| SVC_037
+  API_403["API-403<br/>DELETE /portfolio/projects/:id"]:::dur
+  API_403 -->|CALLS| RULE_088
   SVC_036["SVC-036<br/>job:portfolio.project.removed"]:::logic
-  API_205 -->|TRIGGERS| SVC_036
-  API_206["API-206<br/>GET /portfolio/showcase/:targetUserId"]:::eph
-  RULE_104["RULE-104<br/>calculateLevel"]:::logic
-  API_206 -->|CALLS| RULE_104
-  API_206 -->|CALLS| RULE_158
-  API_206 -->|CALLS| RULE_175
+  API_403 -->|TRIGGERS| SVC_036
+  API_404["API-404<br/>GET /portfolio/showcase/:targetUserId"]:::dur
+  API_404 -->|CALLS| RULE_158
+  API_404 -->|CALLS| RULE_175
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
@@ -1474,6 +1619,8 @@ flowchart LR
   API_013 -->|CALLS| RULE_162
   RULE_178["RULE-178<br/>canViewProfile"]:::logic
   API_013 -->|CALLS| RULE_178
+  RULE_311["RULE-311<br/>orgRoleAllows"]:::logic
+  API_013 -->|CALLS| RULE_311
   API_013 -->|CALLS| SVC_049
   DB_029[("DB-029<br/>notifications")]:::data
   API_013 -->|WRITES| DB_029
@@ -1498,61 +1645,59 @@ flowchart LR
   classDef data fill:#c8ece8,stroke:#00796b;
 ```
 
-## recruiter (MOD-084)
+## recruiter (MOD-261)
 
 13 endpoints, 0 durable, 13 ephemeral. Green border = durable, yellow = ephemeral.
 
 ```mermaid
 flowchart LR
-  API_172["API-172<br/>POST /recruiter/talent-pools"]:::eph
-  RULE_088["RULE-088<br/>DomainError"]:::logic
-  API_172 -->|CALLS| RULE_088
-  RULE_236["RULE-236<br/>createTalentPool"]:::logic
-  API_172 -->|CALLS| RULE_236
-  API_173["API-173<br/>GET /recruiter/talent-pools"]:::eph
-  API_173 -->|CALLS| RULE_088
-  API_174["API-174<br/>GET /recruiter/talent-pools/:poolId"]:::eph
-  API_174 -->|CALLS| RULE_088
-  API_175["API-175<br/>POST /recruiter/talent-pools/:poolId/members"]:::eph
-  API_175 -->|CALLS| RULE_088
-  RULE_237["RULE-237<br/>addCandidateToPool"]:::logic
-  API_175 -->|CALLS| RULE_237
-  API_176["API-176<br/>PATCH /recruiter/talent-pools/:poolId/members/"]:::eph
-  API_176 -->|CALLS| RULE_088
-  RULE_238["RULE-238<br/>updatePoolMemberStatus"]:::logic
-  API_176 -->|CALLS| RULE_238
-  API_177["API-177<br/>GET /recruiter/talent-pools/:poolId/intelligen"]:::eph
-  API_177 -->|CALLS| RULE_088
-  RULE_178["RULE-178<br/>canViewProfile"]:::logic
-  API_177 -->|CALLS| RULE_178
-  RULE_244["RULE-244<br/>generateTalentPoolIntelligence"]:::logic
-  API_177 -->|CALLS| RULE_244
-  API_178["API-178<br/>POST /recruiter/discovery/behavioral/compute"]:::eph
+  API_320["API-320<br/>POST /recruiter/discovery/behavioral/compute"]:::eph
   RULE_068["RULE-068<br/>evaluateBehavioralTalentProfile"]:::logic
-  API_178 -->|CALLS| RULE_068
-  API_178 -->|CALLS| RULE_088
-  API_179["API-179<br/>GET /recruiter/discovery/behavioral"]:::eph
+  API_320 -->|CALLS| RULE_068
+  RULE_088["RULE-088<br/>DomainError"]:::logic
+  API_320 -->|CALLS| RULE_088
+  API_321["API-321<br/>GET /recruiter/discovery/behavioral"]:::eph
   RULE_069["RULE-069<br/>filterAndRankBehavioralTalent"]:::logic
-  API_179 -->|CALLS| RULE_069
-  API_179 -->|CALLS| RULE_088
-  API_180["API-180<br/>GET /recruiter/discovery/behavioral/:candidate"]:::eph
-  API_180 -->|CALLS| RULE_068
-  API_180 -->|CALLS| RULE_088
-  API_181["API-181<br/>POST /recruiter/talent-segmentation/classify"]:::eph
-  API_181 -->|CALLS| RULE_088
+  API_321 -->|CALLS| RULE_069
+  API_321 -->|CALLS| RULE_088
+  API_322["API-322<br/>GET /recruiter/discovery/behavioral/:candidate"]:::eph
+  API_322 -->|CALLS| RULE_068
+  API_322 -->|CALLS| RULE_088
+  API_459["API-459<br/>POST /recruiter/talent-pools"]:::eph
+  API_459 -->|CALLS| RULE_088
+  RULE_236["RULE-236<br/>createTalentPool"]:::logic
+  API_459 -->|CALLS| RULE_236
+  API_460["API-460<br/>GET /recruiter/talent-pools"]:::eph
+  API_460 -->|CALLS| RULE_088
+  API_461["API-461<br/>GET /recruiter/talent-pools/:poolId"]:::eph
+  API_461 -->|CALLS| RULE_088
+  API_462["API-462<br/>POST /recruiter/talent-pools/:poolId/members"]:::eph
+  API_462 -->|CALLS| RULE_088
+  RULE_237["RULE-237<br/>addCandidateToPool"]:::logic
+  API_462 -->|CALLS| RULE_237
+  API_463["API-463<br/>PATCH /recruiter/talent-pools/:poolId/members/"]:::eph
+  API_463 -->|CALLS| RULE_088
+  RULE_238["RULE-238<br/>updatePoolMemberStatus"]:::logic
+  API_463 -->|CALLS| RULE_238
+  API_464["API-464<br/>GET /recruiter/talent-pools/:poolId/intelligen"]:::eph
+  API_464 -->|CALLS| RULE_088
+  RULE_244["RULE-244<br/>generateTalentPoolIntelligence"]:::logic
+  API_464 -->|CALLS| RULE_244
+  API_465["API-465<br/>POST /recruiter/talent-segmentation/classify"]:::eph
+  API_465 -->|CALLS| RULE_088
   RULE_249["RULE-249<br/>classifyCandidate"]:::logic
-  API_181 -->|CALLS| RULE_249
-  API_182["API-182<br/>GET /recruiter/talent-segmentation/segments"]:::eph
-  API_182 -->|CALLS| RULE_088
+  API_465 -->|CALLS| RULE_249
+  API_466["API-466<br/>GET /recruiter/talent-segmentation/segments"]:::eph
+  API_466 -->|CALLS| RULE_088
   RULE_250["RULE-250<br/>aggregateSegmentDistribution"]:::logic
-  API_182 -->|CALLS| RULE_250
-  API_183["API-183<br/>GET /recruiter/talent-segmentation/candidates"]:::eph
-  API_183 -->|CALLS| RULE_088
+  API_466 -->|CALLS| RULE_250
+  API_467["API-467<br/>GET /recruiter/talent-segmentation/candidates"]:::eph
+  API_467 -->|CALLS| RULE_088
   RULE_251["RULE-251<br/>filterSegmentedTalent"]:::logic
-  API_183 -->|CALLS| RULE_251
-  API_184["API-184<br/>GET /recruiter/talent-segmentation/candidates/"]:::eph
-  API_184 -->|CALLS| RULE_088
-  API_184 -->|CALLS| RULE_249
+  API_467 -->|CALLS| RULE_251
+  API_468["API-468<br/>GET /recruiter/talent-segmentation/candidates/"]:::eph
+  API_468 -->|CALLS| RULE_088
+  API_468 -->|CALLS| RULE_249
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
@@ -1580,33 +1725,33 @@ flowchart LR
   classDef data fill:#c8ece8,stroke:#00796b;
 ```
 
-## referrals (MOD-081)
+## referrals (MOD-274)
 
 6 endpoints, 0 durable, 6 ephemeral. Green border = durable, yellow = ephemeral.
 
 ```mermaid
 flowchart LR
-  API_148["API-148<br/>POST /referrals/requests"]:::eph
+  API_405["API-405<br/>POST /referrals/requests"]:::eph
   RULE_088["RULE-088<br/>DomainError"]:::logic
-  API_148 -->|CALLS| RULE_088
+  API_405 -->|CALLS| RULE_088
   RULE_180["RULE-180<br/>createReferralRequest"]:::logic
-  API_148 -->|CALLS| RULE_180
-  API_149["API-149<br/>GET /referrals/requests/incoming"]:::eph
-  API_150["API-150<br/>GET /referrals/requests/outgoing"]:::eph
-  API_151["API-151<br/>GET /referrals/requests/:id"]:::eph
-  API_151 -->|CALLS| RULE_088
-  API_152["API-152<br/>POST /referrals/requests/:id/respond"]:::eph
-  API_152 -->|CALLS| RULE_088
+  API_405 -->|CALLS| RULE_180
+  API_406["API-406<br/>GET /referrals/requests/incoming"]:::eph
+  API_407["API-407<br/>GET /referrals/requests/outgoing"]:::eph
+  API_408["API-408<br/>GET /referrals/requests/:id"]:::eph
+  API_408 -->|CALLS| RULE_088
+  API_409["API-409<br/>POST /referrals/requests/:id/respond"]:::eph
+  API_409 -->|CALLS| RULE_088
   RULE_181["RULE-181<br/>respondToReferralRequest"]:::logic
-  API_152 -->|CALLS| RULE_181
+  API_409 -->|CALLS| RULE_181
   SVC_049["SVC-049<br/>core-store.ts"]:::logic
-  API_152 -->|CALLS| SVC_049
+  API_409 -->|CALLS| SVC_049
   DB_007[("DB-007<br/>job_applications")]:::data
-  API_152 -->|WRITES| DB_007
+  API_409 -->|WRITES| DB_007
   DB_014[("DB-014<br/>application_evidence")]:::data
-  API_152 -->|WRITES| DB_014
-  API_153["API-153<br/>GET /referrals/outcomes"]:::eph
-  API_153 -->|CALLS| RULE_088
+  API_409 -->|WRITES| DB_014
+  API_410["API-410<br/>GET /referrals/outcomes"]:::eph
+  API_410 -->|CALLS| RULE_088
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
@@ -1614,75 +1759,75 @@ flowchart LR
   classDef data fill:#c8ece8,stroke:#00796b;
 ```
 
-## reputation (MOD-067)
+## reputation (MOD-265)
 
 15 endpoints, 0 durable, 15 ephemeral. Green border = durable, yellow = ephemeral.
 
 ```mermaid
 flowchart LR
-  API_076["API-076<br/>POST /reputation/signals"]:::eph
+  API_340["API-340<br/>GET /reputation/organizations/:organizationId"]:::eph
   RULE_088["RULE-088<br/>DomainError"]:::logic
-  API_076 -->|CALLS| RULE_088
-  RULE_183["RULE-183<br/>createReputationSignal"]:::logic
-  API_076 -->|CALLS| RULE_183
-  RULE_184["RULE-184<br/>calculateReputationScore"]:::logic
-  API_076 -->|CALLS| RULE_184
-  API_077["API-077<br/>GET /reputation/users/:userId"]:::eph
-  API_077 -->|CALLS| RULE_088
-  API_077 -->|CALLS| RULE_184
-  API_078["API-078<br/>GET /reputation/my/signals"]:::eph
-  API_079["API-079<br/>POST /reputation/recovery"]:::eph
-  API_079 -->|CALLS| RULE_088
-  RULE_185["RULE-185<br/>startReputationRecoveryPlan"]:::logic
-  API_079 -->|CALLS| RULE_185
-  API_080["API-080<br/>POST /reputation/recovery/:planId/tasks/:taskI"]:::eph
-  API_080 -->|CALLS| RULE_088
-  API_080 -->|CALLS| RULE_184
-  RULE_186["RULE-186<br/>completeRecoveryTask"]:::logic
-  API_080 -->|CALLS| RULE_186
-  API_081["API-081<br/>POST /reputation/recalculate-all"]:::eph
-  API_081 -->|CALLS| RULE_088
-  API_081 -->|CALLS| RULE_184
-  API_082["API-082<br/>GET /reputation/instructors/:instructorId"]:::eph
-  RULE_121["RULE-121<br/>calculateInstructorReputation"]:::logic
-  API_082 -->|CALLS| RULE_121
-  API_083["API-083<br/>POST /reputation/instructors/:instructorId/met"]:::eph
-  API_083 -->|CALLS| RULE_088
-  API_083 -->|CALLS| RULE_121
-  SVC_027["SVC-027<br/>job:instructor.reputation.updated"]:::logic
-  API_083 -->|TRIGGERS| SVC_027
-  API_084["API-084<br/>POST /reputation/instructors/:instructorId/end"]:::eph
-  API_084 -->|CALLS| RULE_088
-  API_084 -->|CALLS| RULE_121
-  RULE_122["RULE-122<br/>createInstructorEndorsement"]:::logic
-  API_084 -->|CALLS| RULE_122
-  API_085["API-085<br/>POST /reputation/instructors/:instructorId/rev"]:::eph
-  API_085 -->|CALLS| RULE_088
-  API_085 -->|CALLS| RULE_121
-  API_086["API-086<br/>POST /reputation/instructors/recompute"]:::eph
-  RULE_005["RULE-005<br/>assertPlatformAdmin"]:::logic
-  API_086 -->|CALLS| RULE_005
-  API_086 -->|CALLS| RULE_121
-  API_087["API-087<br/>GET /reputation/organizations/:organizationId"]:::eph
-  API_087 -->|CALLS| RULE_088
+  API_340 -->|CALLS| RULE_088
   RULE_093["RULE-093<br/>calculateEmployerReputation"]:::logic
-  API_087 -->|CALLS| RULE_093
-  API_088["API-088<br/>POST /reputation/organizations/:organizationId"]:::eph
-  API_088 -->|CALLS| RULE_088
-  API_088 -->|CALLS| RULE_093
+  API_340 -->|CALLS| RULE_093
+  API_341["API-341<br/>POST /reputation/organizations/:organizationId"]:::eph
+  API_341 -->|CALLS| RULE_088
+  API_341 -->|CALLS| RULE_093
   RULE_094["RULE-094<br/>createEmployerReview"]:::logic
-  API_088 -->|CALLS| RULE_094
+  API_341 -->|CALLS| RULE_094
   RULE_182["RULE-182<br/>determineReputationBand"]:::logic
-  API_088 -->|CALLS| RULE_182
+  API_341 -->|CALLS| RULE_182
   SVC_019["SVC-019<br/>job:employer.reputation.updated"]:::logic
-  API_088 -->|TRIGGERS| SVC_019
-  API_089["API-089<br/>POST /reputation/organizations/:organizationId"]:::eph
-  API_089 -->|CALLS| RULE_088
-  API_089 -->|CALLS| RULE_093
-  API_090["API-090<br/>GET /reputation/organizations/:organizationId/"]:::eph
-  API_090 -->|CALLS| RULE_088
+  API_341 -->|TRIGGERS| SVC_019
+  API_342["API-342<br/>POST /reputation/organizations/:organizationId"]:::eph
+  API_342 -->|CALLS| RULE_088
+  API_342 -->|CALLS| RULE_093
+  API_343["API-343<br/>GET /reputation/organizations/:organizationId/"]:::eph
+  API_343 -->|CALLS| RULE_088
   RULE_089["RULE-089<br/>publicEmployerReview"]:::logic
-  API_090 -->|CALLS| RULE_089
+  API_343 -->|CALLS| RULE_089
+  API_365["API-365<br/>GET /reputation/instructors/:instructorId"]:::eph
+  RULE_121["RULE-121<br/>calculateInstructorReputation"]:::logic
+  API_365 -->|CALLS| RULE_121
+  API_366["API-366<br/>POST /reputation/instructors/:instructorId/met"]:::eph
+  API_366 -->|CALLS| RULE_088
+  API_366 -->|CALLS| RULE_121
+  SVC_027["SVC-027<br/>job:instructor.reputation.updated"]:::logic
+  API_366 -->|TRIGGERS| SVC_027
+  API_367["API-367<br/>POST /reputation/instructors/:instructorId/end"]:::eph
+  API_367 -->|CALLS| RULE_088
+  API_367 -->|CALLS| RULE_121
+  RULE_122["RULE-122<br/>createInstructorEndorsement"]:::logic
+  API_367 -->|CALLS| RULE_122
+  API_368["API-368<br/>POST /reputation/instructors/:instructorId/rev"]:::eph
+  API_368 -->|CALLS| RULE_088
+  API_368 -->|CALLS| RULE_121
+  API_369["API-369<br/>POST /reputation/instructors/recompute"]:::eph
+  RULE_005["RULE-005<br/>assertPlatformAdmin"]:::logic
+  API_369 -->|CALLS| RULE_005
+  API_369 -->|CALLS| RULE_121
+  API_411["API-411<br/>POST /reputation/signals"]:::eph
+  API_411 -->|CALLS| RULE_088
+  RULE_183["RULE-183<br/>createReputationSignal"]:::logic
+  API_411 -->|CALLS| RULE_183
+  RULE_184["RULE-184<br/>calculateReputationScore"]:::logic
+  API_411 -->|CALLS| RULE_184
+  API_412["API-412<br/>GET /reputation/users/:userId"]:::eph
+  API_412 -->|CALLS| RULE_088
+  API_412 -->|CALLS| RULE_184
+  API_413["API-413<br/>GET /reputation/my/signals"]:::eph
+  API_414["API-414<br/>POST /reputation/recovery"]:::eph
+  API_414 -->|CALLS| RULE_088
+  RULE_185["RULE-185<br/>startReputationRecoveryPlan"]:::logic
+  API_414 -->|CALLS| RULE_185
+  API_415["API-415<br/>POST /reputation/recovery/:planId/tasks/:taskI"]:::eph
+  API_415 -->|CALLS| RULE_088
+  API_415 -->|CALLS| RULE_184
+  RULE_186["RULE-186<br/>completeRecoveryTask"]:::logic
+  API_415 -->|CALLS| RULE_186
+  API_416["API-416<br/>POST /reputation/recalculate-all"]:::eph
+  API_416 -->|CALLS| RULE_088
+  API_416 -->|CALLS| RULE_184
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
@@ -1690,40 +1835,38 @@ flowchart LR
   classDef data fill:#c8ece8,stroke:#00796b;
 ```
 
-## resumes (MOD-078)
+## resumes (MOD-275)
 
 7 endpoints, 0 durable, 7 ephemeral. Green border = durable, yellow = ephemeral.
 
 ```mermaid
 flowchart LR
-  API_127["API-127<br/>POST /resumes"]:::eph
+  API_417["API-417<br/>POST /resumes"]:::eph
   SCR_017["SCR-017<br/>/resumes"]:::ui
-  SCR_017 -->|CALLS| API_127
+  SCR_017 -->|CALLS| API_417
   RULE_187["RULE-187<br/>createResumeEntity"]:::logic
-  API_127 -->|CALLS| RULE_187
-  API_128["API-128<br/>GET /resumes"]:::eph
-  SCR_017 -->|CALLS| API_128
-  API_129["API-129<br/>GET /resumes/:id"]:::eph
+  API_417 -->|CALLS| RULE_187
+  API_418["API-418<br/>GET /resumes"]:::eph
+  SCR_017 -->|CALLS| API_418
+  API_419["API-419<br/>GET /resumes/:id"]:::eph
   RULE_088["RULE-088<br/>DomainError"]:::logic
-  API_129 -->|CALLS| RULE_088
-  API_130["API-130<br/>PATCH /resumes/:id"]:::eph
-  API_130 -->|CALLS| RULE_088
+  API_419 -->|CALLS| RULE_088
+  API_420["API-420<br/>PATCH /resumes/:id"]:::eph
+  API_420 -->|CALLS| RULE_088
   RULE_188["RULE-188<br/>updateResumeEntity"]:::logic
-  API_130 -->|CALLS| RULE_188
-  API_131["API-131<br/>POST /resumes/:id/export"]:::eph
-  API_131 -->|CALLS| RULE_088
+  API_420 -->|CALLS| RULE_188
+  API_421["API-421<br/>POST /resumes/:id/export"]:::eph
+  API_421 -->|CALLS| RULE_088
   RULE_190["RULE-190<br/>createResumeExport"]:::logic
-  API_131 -->|CALLS| RULE_190
+  API_421 -->|CALLS| RULE_190
   SVC_039["SVC-039<br/>job:resume.exported"]:::logic
-  API_131 -->|TRIGGERS| SVC_039
-  API_132["API-132<br/>GET /resumes/:id/exports"]:::eph
-  API_132 -->|CALLS| RULE_088
-  API_133["API-133<br/>DELETE /resumes/exports/:exportId"]:::eph
-  API_133 -->|CALLS| RULE_088
-  RULE_158["RULE-158<br/>areConnected"]:::logic
-  API_133 -->|CALLS| RULE_158
+  API_421 -->|TRIGGERS| SVC_039
+  API_422["API-422<br/>GET /resumes/:id/exports"]:::eph
+  API_422 -->|CALLS| RULE_088
+  API_423["API-423<br/>DELETE /resumes/exports/:exportId"]:::eph
+  API_423 -->|CALLS| RULE_088
   RULE_191["RULE-191<br/>softDeleteResumeExport"]:::logic
-  API_133 -->|CALLS| RULE_191
+  API_423 -->|CALLS| RULE_191
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
@@ -1731,28 +1874,28 @@ flowchart LR
   classDef data fill:#c8ece8,stroke:#00796b;
 ```
 
-## salaries (MOD-062)
+## salaries (MOD-276)
 
 5 endpoints, 0 durable, 5 ephemeral. Green border = durable, yellow = ephemeral.
 
 ```mermaid
 flowchart LR
-  API_042["API-042<br/>POST /salaries/reports"]:::eph
+  API_424["API-424<br/>POST /salaries/reports"]:::eph
   RULE_088["RULE-088<br/>DomainError"]:::logic
-  API_042 -->|CALLS| RULE_088
+  API_424 -->|CALLS| RULE_088
   RULE_194["RULE-194<br/>createSalaryReport"]:::logic
-  API_042 -->|CALLS| RULE_194
-  API_043["API-043<br/>GET /salaries/reports/my"]:::eph
-  API_044["API-044<br/>DELETE /salaries/reports/:id"]:::eph
-  API_044 -->|CALLS| RULE_088
+  API_424 -->|CALLS| RULE_194
+  API_425["API-425<br/>GET /salaries/reports/my"]:::eph
+  API_426["API-426<br/>DELETE /salaries/reports/:id"]:::eph
+  API_426 -->|CALLS| RULE_088
   RULE_195["RULE-195<br/>withdrawSalaryReport"]:::logic
-  API_044 -->|CALLS| RULE_195
-  API_045["API-045<br/>GET /salaries/benchmarks"]:::eph
+  API_426 -->|CALLS| RULE_195
+  API_427["API-427<br/>GET /salaries/benchmarks"]:::eph
   RULE_197["RULE-197<br/>querySalaryBenchmark"]:::logic
-  API_045 -->|CALLS| RULE_197
-  API_046["API-046<br/>GET /salaries/company/:companyName"]:::eph
+  API_427 -->|CALLS| RULE_197
+  API_428["API-428<br/>GET /salaries/company/:companyName"]:::eph
   RULE_198["RULE-198<br/>queryCompanySalarySummary"]:::logic
-  API_046 -->|CALLS| RULE_198
+  API_428 -->|CALLS| RULE_198
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
@@ -1760,37 +1903,37 @@ flowchart LR
   classDef data fill:#c8ece8,stroke:#00796b;
 ```
 
-## search (MOD-092)
+## search (MOD-277)
 
 5 endpoints, 0 durable, 5 ephemeral. Green border = durable, yellow = ephemeral.
 
 ```mermaid
 flowchart LR
-  API_237["API-237<br/>GET /search"]:::eph
+  API_440["API-440<br/>GET /search"]:::eph
   SCR_018["SCR-018<br/>/network"]:::ui
-  SCR_018 -->|CALLS| API_237
+  SCR_018 -->|CALLS| API_440
   RULE_178["RULE-178<br/>canViewProfile"]:::logic
-  API_237 -->|CALLS| RULE_178
+  API_440 -->|CALLS| RULE_178
   RULE_206["RULE-206<br/>scoreSearchMatch"]:::logic
-  API_237 -->|CALLS| RULE_206
+  API_440 -->|CALLS| RULE_206
   RULE_208["RULE-208<br/>rankSearchResults"]:::logic
-  API_237 -->|CALLS| RULE_208
+  API_440 -->|CALLS| RULE_208
   RULE_209["RULE-209<br/>getAvailableCommands"]:::logic
-  API_237 -->|CALLS| RULE_209
+  API_440 -->|CALLS| RULE_209
   RULE_210["RULE-210<br/>filterCommandsByQuery"]:::logic
-  API_237 -->|CALLS| RULE_210
+  API_440 -->|CALLS| RULE_210
   RULE_211["RULE-211<br/>createSearchHistoryRecord"]:::logic
-  API_237 -->|CALLS| RULE_211
+  API_440 -->|CALLS| RULE_211
   SVC_040["SVC-040<br/>job:search.queried"]:::logic
-  API_237 -->|TRIGGERS| SVC_040
-  API_238["API-238<br/>GET /search/autocomplete"]:::eph
-  API_238 -->|CALLS| RULE_178
+  API_440 -->|TRIGGERS| SVC_040
+  API_441["API-441<br/>GET /search/autocomplete"]:::eph
+  API_441 -->|CALLS| RULE_178
   RULE_207["RULE-207<br/>generateAutocompleteSuggestions"]:::logic
-  API_238 -->|CALLS| RULE_207
-  API_239["API-239<br/>GET /search/commands"]:::eph
-  API_239 -->|CALLS| RULE_209
-  API_240["API-240<br/>GET /search/history"]:::eph
-  API_241["API-241<br/>DELETE /search/history"]:::eph
+  API_441 -->|CALLS| RULE_207
+  API_442["API-442<br/>GET /search/commands"]:::eph
+  API_442 -->|CALLS| RULE_209
+  API_443["API-443<br/>GET /search/history"]:::eph
+  API_444["API-444<br/>DELETE /search/history"]:::eph
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
@@ -1837,6 +1980,8 @@ flowchart LR
   API_216["API-216<br/>POST /settings/erasure/request"]:::dur
   RULE_215["RULE-215<br/>requestAccountErasure"]:::logic
   API_216 -->|CALLS| RULE_215
+  RULE_314["RULE-314<br/>erasureCompleteBy"]:::logic
+  API_216 -->|CALLS| RULE_314
   SVC_050["SVC-050<br/>erasure-store.ts"]:::logic
   API_216 -->|CALLS| SVC_050
   SVC_026["SVC-026<br/>job:gdpr.erasure.requested"]:::logic
@@ -1882,6 +2027,8 @@ flowchart LR
   API_219 -->|WRITES| DB_029
   DB_105[("DB-105<br/>verified_work_histories")]:::data
   API_219 -->|WRITES| DB_105
+  DB_117[("DB-117<br/>import_batches")]:::data
+  API_219 -->|WRITES| DB_117
   SVC_025["SVC-025<br/>job:gdpr.erasure.completed"]:::logic
   API_219 -->|TRIGGERS| SVC_025
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
@@ -1893,7 +2040,7 @@ flowchart LR
 
 ## skills (MOD-058)
 
-16 endpoints, 2 durable, 14 ephemeral. Green border = durable, yellow = ephemeral.
+17 endpoints, 3 durable, 14 ephemeral. Green border = durable, yellow = ephemeral.
 
 ```mermaid
 flowchart LR
@@ -1920,59 +2067,62 @@ flowchart LR
   API_025 -->|CALLS| RULE_088
   RULE_228["RULE-228<br/>traverseSkillGraph"]:::logic
   API_025 -->|CALLS| RULE_228
-  API_058["API-058<br/>POST /skills/freshness"]:::eph
-  COMP_015 -->|CALLS| API_058
-  API_058 -->|CALLS| RULE_088
-  RULE_221["RULE-221<br/>createSkillFreshnessRecord"]:::logic
-  API_058 -->|CALLS| RULE_221
-  API_059["API-059<br/>GET /skills/freshness/my"]:::eph
-  COMP_015 -->|CALLS| API_059
-  SCR_021 -->|CALLS| API_059
-  API_059 -->|CALLS| RULE_088
-  API_061["API-061<br/>POST /skills/:skillId/reverify"]:::eph
-  API_061 -->|CALLS| RULE_088
-  API_061 -->|CALLS| RULE_221
-  RULE_222["RULE-222<br/>reverifySkill"]:::logic
-  API_061 -->|CALLS| RULE_222
-  API_062["API-062<br/>POST /skills/freshness/refresh-all"]:::eph
-  API_062 -->|CALLS| RULE_088
-  RULE_220["RULE-220<br/>calculateFreshnessScore"]:::logic
-  API_062 -->|CALLS| RULE_220
-  API_154["API-154<br/>POST /skills/endorsements"]:::eph
-  API_154 -->|CALLS| RULE_088
+  API_344["API-344<br/>POST /skills/endorsements"]:::eph
+  API_344 -->|CALLS| RULE_088
   RULE_170["RULE-170<br/>createSkillEndorsement"]:::logic
-  API_154 -->|CALLS| RULE_170
+  API_344 -->|CALLS| RULE_170
   SVC_041["SVC-041<br/>job:skill.endorsed"]:::logic
-  API_154 -->|TRIGGERS| SVC_041
-  API_155["API-155<br/>GET /skills/endorsements/recipients/:recipient"]:::eph
+  API_344 -->|TRIGGERS| SVC_041
+  API_345["API-345<br/>GET /skills/endorsements/recipients/:recipient"]:::eph
   RULE_172["RULE-172<br/>aggregateSkillEndorsements"]:::logic
-  API_155 -->|CALLS| RULE_172
-  API_156["API-156<br/>DELETE /skills/endorsements/:id"]:::eph
-  API_156 -->|CALLS| RULE_088
+  API_345 -->|CALLS| RULE_172
+  API_346["API-346<br/>DELETE /skills/endorsements/:id"]:::eph
+  API_346 -->|CALLS| RULE_088
   RULE_171["RULE-171<br/>revokeSkillEndorsement"]:::logic
-  API_156 -->|CALLS| RULE_171
-  API_157["API-157<br/>GET /skills/endorsements/my/given"]:::eph
-  API_158["API-158<br/>GET /skills/forecast/top-growth"]:::eph
+  API_346 -->|CALLS| RULE_171
+  API_347["API-347<br/>GET /skills/endorsements/my/given"]:::eph
+  API_445["API-445<br/>GET /skills/forecast/top-growth"]:::eph
   RULE_224["RULE-224<br/>computeSkillForecast"]:::logic
-  API_158 -->|CALLS| RULE_224
+  API_445 -->|CALLS| RULE_224
   RULE_225["RULE-225<br/>rankTopEmergingSkills"]:::logic
-  API_158 -->|CALLS| RULE_225
-  API_159["API-159<br/>POST /skills/:skillId/market-signals"]:::eph
+  API_445 -->|CALLS| RULE_225
+  API_446["API-446<br/>POST /skills/:skillId/market-signals"]:::eph
   RULE_005["RULE-005<br/>assertPlatformAdmin"]:::logic
-  API_159 -->|CALLS| RULE_005
-  API_159 -->|CALLS| RULE_088
+  API_446 -->|CALLS| RULE_005
+  API_446 -->|CALLS| RULE_088
   RULE_223["RULE-223<br/>recordSkillMarketSignal"]:::logic
-  API_159 -->|CALLS| RULE_223
+  API_446 -->|CALLS| RULE_223
   SVC_043["SVC-043<br/>job:skill.market_signal_recorded"]:::logic
-  API_159 -->|TRIGGERS| SVC_043
-  API_160["API-160<br/>GET /skills/:skillId/forecast"]:::eph
-  API_160 -->|CALLS| RULE_088
-  API_160 -->|CALLS| RULE_224
-  API_161["API-161<br/>POST /skills/:skillId/forecast/generate"]:::eph
-  API_161 -->|CALLS| RULE_088
-  API_161 -->|CALLS| RULE_224
+  API_446 -->|TRIGGERS| SVC_043
+  API_447["API-447<br/>GET /skills/:skillId/forecast"]:::eph
+  API_447 -->|CALLS| RULE_088
+  API_447 -->|CALLS| RULE_224
+  API_448["API-448<br/>POST /skills/:skillId/forecast/generate"]:::eph
+  API_448 -->|CALLS| RULE_088
+  API_448 -->|CALLS| RULE_224
   SVC_042["SVC-042<br/>job:skill.forecast_generated"]:::logic
-  API_161 -->|TRIGGERS| SVC_042
+  API_448 -->|TRIGGERS| SVC_042
+  API_449["API-449<br/>POST /skills/freshness"]:::eph
+  COMP_015 -->|CALLS| API_449
+  API_449 -->|CALLS| RULE_088
+  RULE_221["RULE-221<br/>createSkillFreshnessRecord"]:::logic
+  API_449 -->|CALLS| RULE_221
+  API_450["API-450<br/>GET /skills/freshness/my"]:::eph
+  COMP_015 -->|CALLS| API_450
+  SCR_021 -->|CALLS| API_450
+  API_450 -->|CALLS| RULE_088
+  API_452["API-452<br/>POST /skills/:skillId/reverify"]:::eph
+  API_452 -->|CALLS| RULE_088
+  API_452 -->|CALLS| RULE_221
+  RULE_222["RULE-222<br/>reverifySkill"]:::logic
+  API_452 -->|CALLS| RULE_222
+  API_453["API-453<br/>POST /skills/freshness/refresh-all"]:::eph
+  API_453 -->|CALLS| RULE_088
+  RULE_220["RULE-220<br/>calculateFreshnessScore"]:::logic
+  API_453 -->|CALLS| RULE_220
+  API_454["API-454<br/>GET /skills/profile/me"]:::dur
+  RULE_287["RULE-287<br/>planCareerGoal"]:::logic
+  API_454 -->|CALLS| RULE_287
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
@@ -2031,7 +2181,17 @@ flowchart LR
   API_115 -->|TRIGGERS| SVC_030
   API_116["API-116<br/>POST /threads/:id/read"]:::dur
   API_116 -->|CALLS| RULE_088
+  RULE_104["RULE-104<br/>calculateLevel"]:::logic
+  API_116 -->|CALLS| RULE_104
   API_116 -->|CALLS| RULE_144
+  RULE_158["RULE-158<br/>areConnected"]:::logic
+  API_116 -->|CALLS| RULE_158
+  RULE_178["RULE-178<br/>canViewProfile"]:::logic
+  API_116 -->|CALLS| RULE_178
+  RULE_212["RULE-212<br/>createDefaultUserSettings"]:::logic
+  API_116 -->|CALLS| RULE_212
+  SVC_046["SVC-046<br/>account-store.ts"]:::logic
+  API_116 -->|CALLS| SVC_046
   API_116 -->|CALLS| SVC_049
   API_116 -->|WRITES| DB_027
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
@@ -2043,11 +2203,11 @@ flowchart LR
 
 ## verify (MOD-075)
 
-1 endpoints, 0 durable, 1 ephemeral. Green border = durable, yellow = ephemeral.
+1 endpoints, 1 durable, 0 ephemeral. Green border = durable, yellow = ephemeral.
 
 ```mermaid
 flowchart LR
-  API_108["API-108<br/>GET /verify/:hash"]:::eph
+  API_108["API-108<br/>GET /verify/:hash"]:::dur
   SCR_010["SCR-010<br/>/verify/:hash"]:::ui
   SCR_010 -->|CALLS| API_108
   RULE_088["RULE-088<br/>DomainError"]:::logic

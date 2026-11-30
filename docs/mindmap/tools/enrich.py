@@ -192,7 +192,7 @@ for f, t in sorted(code_text.items()):
             did = br_by_num.get(int(raw[3:])) if raw.startswith('BR-') else raw
             if did and did in nodes and did not in first:
                 first[did] = i
-    if f == 'apps/api/src/server.ts' or f == 'apps/api/src/billing-stripe.ts':
+    if f in ('apps/api/src/server.ts', 'apps/api/src/billing-stripe.ts') or (f.startswith('apps/api/src/') and f.endswith('-routes.ts')):
         continue  # route-level edges above are more precise than a file-level edge
     for did, line in first.items():
         if f in test_node:

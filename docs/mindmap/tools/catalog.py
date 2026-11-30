@@ -964,7 +964,7 @@ for app, m, st in module_list:
     vc = collections.Counter(all_nodes[x].get('verification') for x in st if all_nodes[x].get('verification'))
     sc_ = collections.Counter(all_nodes[x].get('status') for x in st)
     md = [f"## {mn['name']} ({m})", '',
-          f"**Application:** {all_nodes[app]['name']} ({app}). **Purpose:** {mn.get('description') or 'API module: routes under /api/v1/' + mn['name'].split('/', 1)[-1] + ' in apps/api/src/server.ts.'}", '',
+          f"**Application:** {all_nodes[app]['name']} ({app}). **Purpose:** {mn.get('description') or 'API module: routes under /api/v1/' + mn['name'].split('/', 1)[-1] + ' in apps/api/src (server.ts or a *-routes.ts module).'}", '',
           '**Nodes by level:** ' + ', '.join(f'{l} {lc[l]}' for l in LEVELS if lc[l]) + '. **Status:** ' + ', '.join(f'{k} {v}' for k, v in sorted(sc_.items(), key=lambda kv: str(kv[0])) if k) + '. **Verification:** ' + (', '.join(f'{k} {v}' for k, v in sorted(vc.items())) or 'n/a') + '.', '']
     roles_ = sorted({r for x in st for r in all_nodes[x].get('roles', [])})
     if roles_:

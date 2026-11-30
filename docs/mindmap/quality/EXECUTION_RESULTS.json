@@ -1,6 +1,6 @@
 {
-  "commit": "9b3032f6342ded1388b004d361ff9416b02ef916",
-  "date": "2026-11-25",
+  "commit": "466ba74cc460604377a232ec371e4f048dd8c68b",
+  "date": "2026-11-30",
   "commands": {
     "vitest": "vitest run (root config: unit, integration, security) after pnpm build, in a throwaway copy of the tracked files",
     "vitest-pg": "vitest run --config vitest.pg.config.ts against a local PostgreSQL 16 cluster (TEST_DATABASE_URL), throwaway copy",
@@ -26,18 +26,18 @@
   ],
   "suites": {
     "vitest": {
-      "total": 1572,
-      "passed": 1572,
+      "total": 1675,
+      "passed": 1675,
       "failed": 0,
       "skipped": 0,
-      "files": 146
+      "files": 163
     },
     "vitest-pg": {
-      "total": 71,
-      "passed": 71,
+      "total": 85,
+      "passed": 85,
       "failed": 0,
       "skipped": 0,
-      "files": 18
+      "files": 28
     },
     "node-test": {
       "total": 5,
@@ -47,11 +47,11 @@
       "files": 1
     },
     "e2e": {
-      "total": 265,
-      "passed": 265,
+      "total": 273,
+      "passed": 273,
       "failed": 0,
       "skipped": 0,
-      "files": 61
+      "files": 66
     }
   },
   "files": {
@@ -135,6 +135,13 @@
     "tests/e2e/behavioral-talent-discovery.spec.ts": {
       "runner": "playwright",
       "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
+    "tests/e2e/career-goal.spec.ts": {
+      "runner": "playwright",
+      "passed": 2,
       "failed": 0,
       "skipped": 0,
       "failures": []
@@ -230,6 +237,20 @@
       "skipped": 0,
       "failures": []
     },
+    "tests/e2e/job-filters.spec.ts": {
+      "runner": "playwright",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
+    "tests/e2e/job-match.spec.ts": {
+      "runner": "playwright",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
     "tests/e2e/job-templates.spec.ts": {
       "runner": "playwright",
       "passed": 3,
@@ -314,6 +335,13 @@
       "skipped": 0,
       "failures": []
     },
+    "tests/e2e/password-reset.spec.ts": {
+      "runner": "playwright",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
     "tests/e2e/peer-credibility.spec.ts": {
       "runner": "playwright",
       "passed": 4,
@@ -336,6 +364,13 @@
       "failures": []
     },
     "tests/e2e/privacy-contact.spec.ts": {
+      "runner": "playwright",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
+    "tests/e2e/profile-import.spec.ts": {
       "runner": "playwright",
       "passed": 1,
       "failed": 0,
@@ -566,6 +601,13 @@
       "skipped": 0,
       "failures": []
     },
+    "tests/integration/career-goals.test.ts": {
+      "runner": "vitest",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
     "tests/integration/career-trajectory.test.ts": {
       "runner": "vitest",
       "passed": 13,
@@ -650,7 +692,21 @@
       "skipped": 0,
       "failures": []
     },
+    "tests/integration/files.test.ts": {
+      "runner": "vitest",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
     "tests/integration/gamification.test.ts": {
+      "runner": "vitest",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
+    "tests/integration/imports.test.ts": {
       "runner": "vitest",
       "passed": 9,
       "failed": 0,
@@ -660,6 +716,20 @@
     "tests/integration/instructor-reputation.test.ts": {
       "runner": "vitest",
       "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
+    "tests/integration/job-experience-level.test.ts": {
+      "runner": "vitest",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
+    "tests/integration/job-match.test.ts": {
+      "runner": "vitest",
+      "passed": 4,
       "failed": 0,
       "skipped": 0,
       "failures": []
@@ -734,6 +804,27 @@
       "skipped": 0,
       "failures": []
     },
+    "tests/integration/org-roles.test.ts": {
+      "runner": "vitest",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
+    "tests/integration/parked-features.test.ts": {
+      "runner": "vitest",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
+    "tests/integration/password-reset.test.ts": {
+      "runner": "vitest",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
     "tests/integration/peer-credibility.test.ts": {
       "runner": "vitest",
       "passed": 7,
@@ -750,7 +841,7 @@
     },
     "tests/integration/portfolio.test.ts": {
       "runner": "vitest",
-      "passed": 7,
+      "passed": 8,
       "failed": 0,
       "skipped": 0,
       "failures": []
@@ -825,6 +916,13 @@
       "skipped": 0,
       "failures": []
     },
+    "tests/integration/session-cookie.test.ts": {
+      "runner": "vitest",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
     "tests/integration/settings.test.ts": {
       "runner": "vitest",
       "passed": 10,
@@ -842,6 +940,13 @@
     "tests/integration/skill-forecasting.test.ts": {
       "runner": "vitest",
       "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
+    "tests/integration/skill-profile.test.ts": {
+      "runner": "vitest",
+      "passed": 3,
       "failed": 0,
       "skipped": 0,
       "failures": []
@@ -930,6 +1035,20 @@
       "skipped": 0,
       "failures": []
     },
+    "tests/pg/career-goals.test.ts": {
+      "runner": "vitest-pg",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
+    "tests/pg/challenges.test.ts": {
+      "runner": "vitest-pg",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
     "tests/pg/concurrency.test.ts": {
       "runner": "vitest-pg",
       "passed": 8,
@@ -965,6 +1084,20 @@
       "skipped": 0,
       "failures": []
     },
+    "tests/pg/files.test.ts": {
+      "runner": "vitest-pg",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
+    "tests/pg/imports.test.ts": {
+      "runner": "vitest-pg",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
     "tests/pg/job-alerts.test.ts": {
       "runner": "vitest-pg",
       "passed": 2,
@@ -979,6 +1112,13 @@
       "skipped": 0,
       "failures": []
     },
+    "tests/pg/lms.test.ts": {
+      "runner": "vitest-pg",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
     "tests/pg/messaging.test.ts": {
       "runner": "vitest-pg",
       "passed": 5,
@@ -986,9 +1126,37 @@
       "skipped": 0,
       "failures": []
     },
+    "tests/pg/moderation.test.ts": {
+      "runner": "vitest-pg",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
     "tests/pg/notifications.test.ts": {
       "runner": "vitest-pg",
       "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
+    "tests/pg/org-roles.test.ts": {
+      "runner": "vitest-pg",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
+    "tests/pg/password-reset.test.ts": {
+      "runner": "vitest-pg",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
+    "tests/pg/portfolio.test.ts": {
+      "runner": "vitest-pg",
+      "passed": 1,
       "failed": 0,
       "skipped": 0,
       "failures": []
@@ -1010,6 +1178,13 @@
     "tests/pg/saved-searches.test.ts": {
       "runner": "vitest-pg",
       "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
+    "tests/pg/skill-signals.test.ts": {
+      "runner": "vitest-pg",
+      "passed": 2,
       "failed": 0,
       "skipped": 0,
       "failures": []
@@ -1086,7 +1261,7 @@
     },
     "tests/unit/admin-domain.test.ts": {
       "runner": "vitest",
-      "passed": 14,
+      "passed": 17,
       "failed": 0,
       "skipped": 0,
       "failures": []
@@ -1168,6 +1343,13 @@
       "skipped": 0,
       "failures": []
     },
+    "tests/unit/career-goals-domain.test.ts": {
+      "runner": "vitest",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
     "tests/unit/career-trajectory-domain.test.ts": {
       "runner": "vitest",
       "passed": 20,
@@ -1205,7 +1387,7 @@
     },
     "tests/unit/database-migrations.test.ts": {
       "runner": "vitest",
-      "passed": 33,
+      "passed": 42,
       "failed": 0,
       "skipped": 0,
       "failures": []
@@ -1252,6 +1434,13 @@
       "skipped": 0,
       "failures": []
     },
+    "tests/unit/files-domain.test.ts": {
+      "runner": "vitest",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
     "tests/unit/foundation.test.ts": {
       "runner": "vitest",
       "passed": 15,
@@ -1262,6 +1451,13 @@
     "tests/unit/gamification-domain.test.ts": {
       "runner": "vitest",
       "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
+    "tests/unit/imports-domain.test.ts": {
+      "runner": "vitest",
+      "passed": 11,
       "failed": 0,
       "skipped": 0,
       "failures": []
@@ -1343,9 +1539,23 @@
       "skipped": 0,
       "failures": []
     },
+    "tests/unit/org-roles-domain.test.ts": {
+      "runner": "vitest",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
     "tests/unit/password-hashing.test.ts": {
       "runner": "vitest",
       "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
+    "tests/unit/password-reset-domain.test.ts": {
+      "runner": "vitest",
+      "passed": 4,
       "failed": 0,
       "skipped": 0,
       "failures": []
@@ -1436,7 +1646,7 @@
     },
     "tests/unit/salary-intelligence-domain.test.ts": {
       "runner": "vitest",
-      "passed": 8,
+      "passed": 9,
       "failed": 0,
       "skipped": 0,
       "failures": []
@@ -1486,6 +1696,13 @@
     "tests/unit/skill-forecasting-domain.test.ts": {
       "runner": "vitest",
       "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
+    "tests/unit/skill-signals-domain.test.ts": {
+      "runner": "vitest",
+      "passed": 5,
       "failed": 0,
       "skipped": 0,
       "failures": []
@@ -1591,6 +1808,13 @@
     "tests/unit/web-landing-art.test.ts": {
       "runner": "vitest",
       "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
+    "tests/unit/web-session-cookie.test.ts": {
+      "runner": "vitest",
+      "passed": 3,
       "failed": 0,
       "skipped": 0,
       "failures": []
@@ -1946,6 +2170,18 @@
       "outcome": "passed"
     },
     {
+      "file": "tests/e2e/career-goal.spec.ts",
+      "title": "sets a goal, shows the gaps with next steps, and clears it",
+      "line": 12,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/career-goal.spec.ts",
+      "title": "says so when no open posting matches the goal",
+      "line": 61,
+      "outcome": "passed"
+    },
+    {
       "file": "tests/e2e/career-readiness.spec.ts",
       "title": "a candidate with no skills is sent to add some first",
       "line": 32,
@@ -2104,19 +2340,19 @@
     {
       "file": "tests/e2e/credentials.spec.ts",
       "title": "verified skill evidence is listed with a working link; unverified evidence is not",
-      "line": 76,
+      "line": 80,
       "outcome": "passed"
     },
     {
       "file": "tests/e2e/credentials.spec.ts",
       "title": "a revoked certificate is shown as not valid, with the reason",
-      "line": 122,
+      "line": 126,
       "outcome": "passed"
     },
     {
       "file": "tests/e2e/credentials.spec.ts",
       "title": "a link that matches nothing is a final answer with no retry button",
-      "line": 144,
+      "line": 148,
       "outcome": "passed"
     },
     {
@@ -2273,6 +2509,24 @@
       "file": "tests/e2e/instructor-reputation.spec.ts",
       "title": "prevents self-reviews by instructor (BR-F148-02)",
       "line": 148,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/job-filters.spec.ts",
+      "title": "a recruiter states the experience a job needs, and candidates filter by type and experience",
+      "line": 11,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/job-match.spec.ts",
+      "title": "shows which required skills the candidate has shown, and from what",
+      "line": 12,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/job-match.spec.ts",
+      "title": "signed-out visitors see the plain skill list",
+      "line": 45,
       "outcome": "passed"
     },
     {
@@ -2500,13 +2754,13 @@
     {
       "file": "tests/e2e/navigation.spec.ts",
       "title": "a guarded deep link resumes after sign-in via ?return=",
-      "line": 41,
+      "line": 42,
       "outcome": "passed"
     },
     {
       "file": "tests/e2e/navigation.spec.ts",
       "title": "sign-out clears the session and parks the user on /login",
-      "line": 61,
+      "line": 62,
       "outcome": "passed"
     },
     {
@@ -2594,6 +2848,18 @@
       "outcome": "passed"
     },
     {
+      "file": "tests/e2e/password-reset.spec.ts",
+      "title": "a forgotten password can be reset from an emailed link",
+      "line": 9,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/password-reset.spec.ts",
+      "title": "a reset link without a token says so",
+      "line": 59,
+      "outcome": "passed"
+    },
+    {
       "file": "tests/e2e/peer-credibility.spec.ts",
       "title": "endorses a 1st-degree peer with deterministic credibility weight breakdown (F-150 Acceptance)",
       "line": 66,
@@ -2620,25 +2886,25 @@
     {
       "file": "tests/e2e/performance.spec.ts",
       "title": "every route renders within the gross-regression guard and records a baseline",
-      "line": 48,
+      "line": 49,
       "outcome": "passed"
     },
     {
       "file": "tests/e2e/performance.spec.ts",
       "title": "records p50/p95 for a representative authenticated read path",
-      "line": 106,
+      "line": 107,
       "outcome": "passed"
     },
     {
       "file": "tests/e2e/performance.spec.ts",
       "title": "client-side navigation responds within the gross-regression guard",
-      "line": 154,
+      "line": 155,
       "outcome": "passed"
     },
     {
       "file": "tests/e2e/performance.spec.ts",
       "title": "signed-in pages do not shift as they load, on a phone or a desktop",
-      "line": 218,
+      "line": 219,
       "outcome": "passed"
     },
     {
@@ -2657,6 +2923,12 @@
       "file": "tests/e2e/privacy-contact.spec.ts",
       "title": "unverified privacy contacts are not represented as a staffed DPO or an SLA",
       "line": 3,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/profile-import.spec.ts",
+      "title": "imports a JSON Resume after review, shows the source, and undoes it",
+      "line": 23,
       "outcome": "passed"
     },
     {
@@ -2776,7 +3048,7 @@
     {
       "file": "tests/e2e/salary-intelligence.spec.ts",
       "title": "withdraws salary submission and updates live aggregates (BR-181)",
-      "line": 196,
+      "line": 201,
       "outcome": "passed"
     },
     {
@@ -3160,31 +3432,31 @@
     {
       "file": "tests/e2e/web-ui.spec.ts",
       "title": "pricing is truthful: free, no card, and paid plans cannot be bought (F-16)",
-      "line": 136,
+      "line": 138,
       "outcome": "passed"
     },
     {
       "file": "tests/e2e/web-ui.spec.ts",
       "title": "navigates to evidence page and validates work history attestations with anti-fraud checks",
-      "line": 163,
+      "line": 165,
       "outcome": "passed"
     },
     {
       "file": "tests/e2e/web-ui.spec.ts",
       "title": "takes a challenge in a session and is told plainly that nothing was run or scored",
-      "line": 243,
+      "line": 245,
       "outcome": "passed"
     },
     {
       "file": "tests/e2e/web-ui.spec.ts",
       "title": "browses real job postings, is asked to sign in, then applies and tracks it",
-      "line": 281,
+      "line": 283,
       "outcome": "passed"
     },
     {
       "file": "tests/e2e/web-ui.spec.ts",
       "title": "renders privacy policy and terms of service pre-launch gates",
-      "line": 318,
+      "line": 320,
       "outcome": "passed"
     },
     {
