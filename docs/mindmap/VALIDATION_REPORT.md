@@ -2,24 +2,24 @@
 
 Checks executed by the generator against the graph just written. A PASS means the stated invariant holds; it does not mean the map is complete.
 
-| Check                                                                         | Result | Detail                                                                                |
-| ----------------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------- |
-| Every node ID is unique                                                       | PASS   | 2823 nodes                                                                            |
-| Every edge endpoint exists                                                    | PASS   | 7228 edges, 0 dangling                                                                |
-| Every inventory parent_id exists in the graph                                 | PASS   | 1136 entries, 0 bad                                                                   |
-| Every node has evidence                                                       | PASS   | 0 without                                                                             |
-| Every feature-like node has a status                                          | PASS   | 0 without                                                                             |
-| No duplicate logical entities (type+name)                                     | PASS   | 0 duplicates: []                                                                      |
-| Endpoint inventory reconciles with a separate grep of registrations           | PASS   | grep 301 vs inventory 301                                                             |
-| Screens reconcile with <Route> elements that render a *Page                   | PASS   | 33 vs 33                                                                              |
-| Tables reconcile with distinct CREATE TABLE names in migrations               | PASS   | 118 distinct names (119 statements) vs 118 nodes                                      |
-| Web API calls all resolve to a server route                                   | PASS   | 110 call sites, 0 unresolved                                                          |
-| Mind map text is structurally valid (indent tree, sanitised labels)           | PASS   | syntax only; not rendered by mermaid                                                  |
-| ID ledger: every generated node ID is recorded, no ID is assigned to two keys | PASS   | 9121 ledger keys, 2374 generated nodes; new this run 597, retired (kept reserved) 420 |
-| Documented IDs (F-, J-, BR-) are graph nodes with their registry IDs          | PASS   | 173 F, 28 J, 248 BR                                                                   |
-| Every executed test file maps to a TEST node                                  | PASS   | 258 executed files, 0 unmatched []                                                    |
-| Every e2e-derived journey matches an executed test                            | PASS   | 108/108 matched                                                                       |
-| Graph JSON contains every node and edge (no truncation)                       | PASS   | 2823 nodes, 7228 edges written                                                        |
+| Check                                                                         | Result | Detail                                                                               |
+| ----------------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------ |
+| Every node ID is unique                                                       | PASS   | 2823 nodes                                                                           |
+| Every edge endpoint exists                                                    | PASS   | 7228 edges, 0 dangling                                                               |
+| Every inventory parent_id exists in the graph                                 | PASS   | 1136 entries, 0 bad                                                                  |
+| Every node has evidence                                                       | PASS   | 0 without                                                                            |
+| Every feature-like node has a status                                          | PASS   | 0 without                                                                            |
+| No duplicate logical entities (type+name)                                     | PASS   | 0 duplicates: []                                                                     |
+| Endpoint inventory reconciles with a separate grep of registrations           | PASS   | grep 301 vs inventory 301                                                            |
+| Screens reconcile with <Route> elements that render a *Page                   | PASS   | 33 vs 33                                                                             |
+| Tables reconcile with distinct CREATE TABLE names in migrations               | PASS   | 118 distinct names (119 statements) vs 118 nodes                                     |
+| Web API calls all resolve to a server route                                   | PASS   | 110 call sites, 0 unresolved                                                         |
+| Mind map text is structurally valid (indent tree, sanitised labels)           | PASS   | syntax only; not rendered by mermaid                                                 |
+| ID ledger: every generated node ID is recorded, no ID is assigned to two keys | PASS   | 8713 ledger keys, 2374 generated nodes; new this run 189, retired (kept reserved) 12 |
+| Documented IDs (F-, J-, BR-) are graph nodes with their registry IDs          | PASS   | 173 F, 28 J, 248 BR                                                                  |
+| Every executed test file maps to a TEST node                                  | PASS   | 258 executed files, 0 unmatched []                                                   |
+| Every e2e-derived journey matches an executed test                            | PASS   | 108/108 matched                                                                      |
+| Graph JSON contains every node and edge (no truncation)                       | PASS   | 2823 nodes, 7228 edges written                                                       |
 
 ## Repository coverage
 

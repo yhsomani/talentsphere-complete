@@ -14,9 +14,11 @@ The documentation was consolidated on 2026-11-25: about 580 files in eight folde
 | Reverse-engineered map of everything in the code: stable IDs, evidence, test results, docs-vs-code gaps | [`mindmap/README.md`](mindmap/README.md) (start at the [master mind map](mindmap/master/MASTER_PROJECT_MINDMAP.md)) |
 | Every feature from module down to nano-feature (single rule, field constraint, error branch, UI binding), with status, evidence and tests | [`mindmap/catalog/FEATURE_CATALOG.md`](mindmap/catalog/FEATURE_CATALOG.md) (generated; journey, data-flow, API, database, state and test views next to it) |
 | What work is in flight, blocked or waiting on the owner, and where to resume | [`governance/IMPLEMENTATION_TRACKER.md`](governance/IMPLEMENTATION_TRACKER.md) |
+| Every known gap between docs, code and the intended product, with evidence, severity and acceptance criteria; the prioritized roadmap and phase-2 handoff | [`governance/GAP_REGISTER.md`](governance/GAP_REGISTER.md) |
+| Is feature X built? (status read order) | 1. [`reports/DOCS_AUDIT_2026-11-30.md` §3](reports/DOCS_AUDIT_2026-11-30.md#3-implementation-reconciliation) for the features it re-checked; 2. [`mindmap/quality/DOC_CODE_RECONCILIATION.md`](mindmap/quality/DOC_CODE_RECONCILIATION.md) (generated at `466ba74`); 3. [`reports/FEATURE_STATUS_2026-10-21.md`](reports/FEATURE_STATUS_2026-10-21.md) for the rest, as a dated snapshot. The code wins over all three. |
 | How the product should change next, and why: audit, positioning, new modules, import strategy, architecture evolution, phased roadmap (proposed) | [`product/TRANSFORMATION_PLAN.md`](product/TRANSFORMATION_PLAN.md) |
 | Plans, prices, entitlements and what is actually enforced | [`PRICING.md`](PRICING.md) |
-| Current source coverage, status and documentation disposition | [`system-model/01-inventory-and-coverage.md`](system-model/01-inventory-and-coverage.md) |
+| Source coverage and documentation disposition (2026-10-23 snapshot; the 2026-11-30 inventory is in the [docs audit](reports/DOCS_AUDIT_2026-11-30.md)) | [`system-model/01-inventory-and-coverage.md`](system-model/01-inventory-and-coverage.md) |
 | Complete historical 173-feature matrix | [`reports/FEATURE_STATUS_2026-10-21.md`](reports/FEATURE_STATUS_2026-10-21.md) (dated snapshot, not current acceptance) |
 | The full intended product, module by module (not ratified) | [`blueprint/README.md`](blueprint/README.md) |
 | Coding-agent workflow | [`../AGENTS.md`](../AGENTS.md), [`../CLAUDE.md`](../CLAUDE.md) |
@@ -35,8 +37,9 @@ The minimal documentation set, mapped onto the files that already hold each subj
 | Data and API | [`engineering/API_CONTRACTS.md`](engineering/API_CONTRACTS.md), [`engineering/DATABASE.md`](engineering/DATABASE.md) | [`mindmap/catalog/API_DEPENDENCY_GRAPH.md`](mindmap/catalog/API_DEPENDENCY_GRAPH.md), [`mindmap/catalog/DATABASE_GRAPH.md`](mindmap/catalog/DATABASE_GRAPH.md), [`mindmap/catalog/DATA_FLOW_GRAPHS.md`](mindmap/catalog/DATA_FLOW_GRAPHS.md) |
 | Engineering quality (security, testing, operations, reliability) | [`quality/SECURITY.md`](quality/SECURITY.md), [`quality/TESTING.md`](quality/TESTING.md), [`quality/OPERATIONS.md`](quality/OPERATIONS.md) | [`engineering/CODE_STYLE.md`](engineering/CODE_STYLE.md), [`mindmap/catalog/TEST_TRACEABILITY.md`](mindmap/catalog/TEST_TRACEABILITY.md) |
 | Implementation tracker | [`governance/IMPLEMENTATION_TRACKER.md`](governance/IMPLEMENTATION_TRACKER.md) | GitHub issues and pull requests |
+| Gaps, roadmap and phase-2 handoff | [`governance/GAP_REGISTER.md`](governance/GAP_REGISTER.md) | [`reports/DOCS_AUDIT_2026-11-30.md`](reports/DOCS_AUDIT_2026-11-30.md) (evidence) |
 | Decisions | [Decisions](#decisions) below (an index: ADRs in [`engineering/DECISIONS.md`](engineering/DECISIONS.md), open conflicts in [`governance/GOVERNANCE.md`](governance/GOVERNANCE.md#documentation-conflicts-open-2026-10-21)) | |
-| Project graph and mind map views | [`mindmap/README.md`](mindmap/README.md) (one machine-readable dataset, `master/MASTER_PROJECT_GRAPH.json`, and the views generated from it) | [`catalog/GRAPH_VALIDATION.md`](mindmap/catalog/GRAPH_VALIDATION.md) |
+| Project graph and mind map views | [`mindmap/README.md`](mindmap/README.md) (one machine-readable dataset, `master/MASTER_PROJECT_GRAPH.json`, and the views generated from it) | [`catalog/GRAPH_VALIDATION.md`](mindmap/catalog/GRAPH_VALIDATION.md), [`VALIDATION_REPORT.md`](mindmap/VALIDATION_REPORT.md), [`evidence/EVIDENCE_REGISTER.md`](mindmap/evidence/EVIDENCE_REGISTER.md) |
 
 The two product contradictions that waited on the owner were decided on 2026-11-26: **C-8** (privacy threshold) becomes k ≥ 10 distinct people (ADR-028), and **C-22** (rule text drift for BR-065, BR-066, BR-35 and BR-208) keeps the SSOT wording (ADR-029). See [`engineering/DECISIONS.md`](engineering/DECISIONS.md#owner-delegated-decisions-2026-11-26) and tracker row T-015.
 
@@ -75,6 +78,7 @@ Documents that stay outside `docs/` because a tool or host reads them from a fix
 | `README.md` | GitHub shows it as the repository front page |
 | `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` | Coding agents (Codex and others, Claude Code, Gemini CLI) load them from the repository root |
 | `RETICLE.md` | Reticle's own reference file, linked from the block `reticle init` writes into `CLAUDE.md` |
+| `COMPANY.md` | An `agentcompanies/v1` stub; no file in the repository reads or links it. Kept until the owner says what uses it (GAP register, documentation section) |
 | `.github/copilot-instructions.md` | GitHub Copilot reads it there; `.github/` is a protected build path |
 | `.cursor/rules/repository.mdc` | Cursor reads rules from `.cursor/rules/` |
 | `.claude/commands/`, `.claude/skills/`, `.agents/skills/` | Claude Code and other agents load commands and skills from these folders |
@@ -96,7 +100,7 @@ Documents that stay outside `docs/` because a tool or host reads them from a fix
 |---|---|
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | **Architecture as built.** Boundaries, invariants, decision register, and what does not exist. Governs what exists. |
 | [`engineering/TARGET_ARCHITECTURE.md`](engineering/TARGET_ARCHITECTURE.md) | **Target architecture**, then (appended) the technical requirements from the former `TRD.md`. Not a description of the running code. |
-| [`engineering/DECISIONS.md`](engineering/DECISIONS.md) | Full text of ADR-015 (persist the core career loop; the API's maps are a read model; ratified by ADR-017), ADR-016 (browser-measured UI quality gates) and ADR-017 to ADR-029, the decisions the owner delegated on 2026-11-26 (issues #44 to #50, C-8, C-22, cookie session, file storage, code runner, `server.ts` split, course evidence), plus ADR-030 and ADR-031 (free-tier services and free security checks; full list review in [`engineering/FREE_FOR_DEV_REVIEW.md`](engineering/FREE_FOR_DEV_REVIEW.md)), each with options, pros and cons and owner-only steps. |
+| [`engineering/DECISIONS.md`](engineering/DECISIONS.md) | Full text of ADR-015 (persist the core career loop; the API's maps are a read model; ratified by ADR-017), ADR-016 (browser-measured UI quality gates; still Proposed) and ADR-017 to ADR-029, the decisions the owner delegated on 2026-11-26 (issues #44 to #50, C-8, C-22, cookie session, file storage, code runner, `server.ts` split, course evidence), plus ADR-030 and ADR-031 (free-tier services and free security checks; full list review in [`engineering/FREE_FOR_DEV_REVIEW.md`](engineering/FREE_FOR_DEV_REVIEW.md)), ADR-032 to ADR-034 (organization roles, profile import v1, career goal v1) and the 2026-11-30 ADR review, each with options, pros and cons and owner-only steps. |
 
 ### System model
 
@@ -117,7 +121,7 @@ Rules for keeping it true: change a diagram in the same commit as the code it de
 | Document | Purpose |
 |---|---|
 | [`engineering/DATABASE.md`](engineering/DATABASE.md) | Actual SQL stores, relationships, all 66 migrations, lifecycle and hosted/local boundaries, then (appended) the hosted Supabase migration gate. |
-| [`engineering/API_CONTRACTS.md`](engineering/API_CONTRACTS.md) | All 279 unique method/path pairs (282 registrations), request-schema locators, response/error semantics and billing retries. |
+| [`engineering/API_CONTRACTS.md`](engineering/API_CONTRACTS.md) | All 298 unique method/path pairs (301 registrations, in `server.ts` and the `*-routes.ts` modules; checked against the code on 2026-11-30), request-schema locators, response/error semantics and billing retries. |
 | [`engineering/CODE_STYLE.md`](engineering/CODE_STYLE.md) | TypeScript conventions, formatting, linting. |
 | [`quality/OPERATIONS.md` §10](quality/OPERATIONS.md#10-project-maintenance-tooling) | Windows maintenance scripts and their safety limits. |
 | [`experience/UI_UX_DESIGN_SYSTEM.md`](experience/UI_UX_DESIGN_SYSTEM.md) | Design tokens, components, accessibility (WCAG 2.2 AA). |
@@ -148,7 +152,8 @@ Decisions are kept where they are made; this list is the index, not a copy.
 
 | Kind | Where |
 |---|---|
-| Approved decisions | Decision register in [`ARCHITECTURE.md`](ARCHITECTURE.md); full text of ADR-015 to ADR-031 in [`engineering/DECISIONS.md`](engineering/DECISIONS.md) |
+| Approved decisions | Decision register in [`ARCHITECTURE.md`](ARCHITECTURE.md); full text of ADR-015 to ADR-034 in [`engineering/DECISIONS.md`](engineering/DECISIONS.md), with an [ADR review](engineering/DECISIONS.md#adr-review-2026-11-30) of which are still accurate. ARCHITECTURE and SSOT both use ADR-001 to ADR-011/013 with different meanings (C-13): cite them with the file name |
+| Product decisions TPD-01 to TPD-10 | [`product/TRANSFORMATION_PLAN.md` §16](product/TRANSFORMATION_PLAN.md#16-decisions-this-plan-records-and-what-needs-the-owner) |
 | Intended architecture decisions | ADR-001 to ADR-013 in [`SSOT.md`](SSOT.md) |
 | Unresolved documentation conflicts (including C-8 and C-22) | [`governance/GOVERNANCE.md`](governance/GOVERNANCE.md#documentation-conflicts-open-2026-10-21) and the conflict register in [`system-model/03-conflicts-conditions-audit.md`](system-model/03-conflicts-conditions-audit.md) |
 | Open product decisions awaiting the owner | GitHub issues #44 to #50 and the `REQUIRES_APPROVAL` rows in [`governance/IMPLEMENTATION_TRACKER.md`](governance/IMPLEMENTATION_TRACKER.md) |
@@ -175,6 +180,7 @@ Each report is a point-in-time record. Even reports dated the same day can descr
 | [`reports/IMPROVEMENT_PROGRAM_2026-10-10.md`](reports/IMPROVEMENT_PROGRAM_2026-10-10.md) | 2026-10-10 | Improvement program and open risks. |
 | [`reports/AUDITS_2026-10.md`](reports/AUDITS_2026-10.md) | 2026-10-03 to 10-23 | Every October audit, oldest first: production audit (verdict: not ready), final validation, maintenance audit, E2E audit, master repository audit, payment audit, Stripe and Supabase audit. |
 | [`reports/REPOSITORY_STATE_2026-10.md`](reports/REPOSITORY_STATE_2026-10.md) | 2026-10-22 to 10-23 | Architecture and durability review, git and issue reconciliation, release scope and backlog, and the second-pass re-audit with live Stripe/Supabase release gates. |
+| [`reports/DOCS_AUDIT_2026-11-30.md`](reports/DOCS_AUDIT_2026-11-30.md) | 2026-11-30 | Documentation-first audit at `466ba74`: inventory and disposition of every document, fresh test evidence, feature reconciliation, quality and change report. Gaps and roadmap are in [`governance/GAP_REGISTER.md`](governance/GAP_REGISTER.md). |
 | [`reports/DOC_DEDUP_2026-11-25.md`](reports/DOC_DEDUP_2026-11-25.md) | 2026-11-25 | Paragraph- and section-level duplicate scan of every Markdown file, the duplicate-resolution matrix, contradictions, and the doc-to-code sync edits. |
 | [`reports/AUDIT_EVIDENCE_2026-10-21.md`](reports/AUDIT_EVIDENCE_2026-10-21.md) | 2026-10-21 | Evidence ledger (173 features, 248 rules, 28 journeys, routes, migrations and dated tests), converted from JSON to tables; continues in [part 2](reports/AUDIT_EVIDENCE_2026-10-21_PART2.md). |
 
@@ -216,3 +222,4 @@ Each report is a point-in-time record. Even reports dated the same day can descr
 - **2026-11-26 (fourth round, by reading):** superseded records moved out of living documents into [`history/PROJECT_HISTORY.md`](history/PROJECT_HISTORY.md): `system-model/MASTER_SYSTEM_MODEL.md` (a hand-built 2026-11-10 graph, now replaced by the generated `project-mindmap/`), the greenfield source reconciliation from `governance/GOVERNANCE.md`, and `engineering/TARGET_ARCHITECTURE.md` §11 (an older copy of SSOT §12.6 to §12.12). Stale statements fixed in `README.md`, `quality/TESTING.md`, `system-model/02-flows.md` and the `GOVERNANCE.md` authority list. See [`reports/DOC_DEDUP_2026-11-25.md` §11](reports/DOC_DEDUP_2026-11-25.md#11-fourth-round-by-reading).
 - **2026-11-25 (third round):** the 130 files in `.agents/teamwork/` became two history files, `engineering/PROJECT_MAINTENANCE.md` became §10 of `quality/OPERATIONS.md`, and the canonical set above was mapped. Documentation files went from 429 to 313 with 0 broken relative links. Per-file inventory and classification: [`reports/DOC_DEDUP_2026-11-25.md` §10](reports/DOC_DEDUP_2026-11-25.md#10-third-round-inventory-and-consolidation).
 - **2026-11-25 (second pass):** paragraph-level duplicate scan and doc-to-code sync; the copies of the feature and business-rule registries in `system-model/MASTER_SYSTEM_MODEL.md` §4 and §5 were replaced with links. See [`reports/DOC_DEDUP_2026-11-25.md`](reports/DOC_DEDUP_2026-11-25.md).
+- **2026-11-30 (documentation-first audit):** every document inventoried and checked against the code at `466ba74`, with build, typecheck, lint and all test suites run fresh. Canonical docs corrected (API index now 298 of 298 routes, database with ER diagram, security controls as built, operations, testing, app flow, architecture diagrams, ADR review, tracker); the mind map regenerated with the split route modules; new [`governance/GAP_REGISTER.md`](governance/GAP_REGISTER.md) and [`reports/DOCS_AUDIT_2026-11-30.md`](reports/DOCS_AUDIT_2026-11-30.md). No document deleted.

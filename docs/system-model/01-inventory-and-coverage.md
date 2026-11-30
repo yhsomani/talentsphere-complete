@@ -1,5 +1,7 @@
 # Implementation inventory and documentation coverage
 
+> **Counts note (2026-11-30).** The counts in this snapshot are from 2026-10-23. At `466ba74`: 66 migrations (not 53), 301 route registrations and 298 unique method and path pairs (not 281 and 278), 148 durable or stateless routes (not 80), 33 page components (not 29). Current counts are generated in [`../mindmap/quality/DOC_CODE_RECONCILIATION.md`](../mindmap/quality/DOC_CODE_RECONCILIATION.md) §2.
+
 > **Path note (2026-11-25).** This is a 2026-10-23 snapshot. File names in the classification tables below are the paths at that date. On 2026-11-25 the documentation was consolidated into `docs/`: for the current location of any old path, see [`../archive/REMOVED_FILES.md`](../archive/REMOVED_FILES.md) and [`../INDEX.md`](../INDEX.md). In a second round the same day, the `.agents/teamwork/` files were merged verbatim into [`../history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md) and its `_DATA` companion; the links in the tables below point to their sections.
 
 Source snapshot: `431c425a33f4bd97da73dd966ed28b9acfe1398c`, 2026-10-23.

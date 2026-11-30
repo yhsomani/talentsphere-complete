@@ -2,10 +2,34 @@
 
 > **Evidence scope (2026-10-21):** security objectives and checklists below are requirements, not certification. Implementation notes describe source behavior; referenced PostgreSQL/browser results remain historical unless the current audit records a fresh run. See [current findings](../reports/FEATURE_STATUS_2026-10-21.md), especially D-01 assessment simulation, D-02 worker duplicates, D-03 erasure recovery and D-07 scanner false positives.
 
-The deployed interview-execution refusal below does not cover challenge submissions:
-that separate evaluator can award simulated success without executing code. Erasure
-also spans several stores after account deactivation; complete cleanup and recovery
-are not established. Neither behavior meets full security/privacy acceptance. LMS certificate issuance also omits the BR-048 final-assessment gate (audit D-09): lesson completion alone currently produces authority-verified evidence.
+> **Re-checked against `466ba74`, 2026-11-30** (documentation audit; open items are in the [gap register](../governance/GAP_REGISTER.md) §2.1). Two caveats from 2026-10-21 no longer hold: challenge submission now stores the solution as `submitted` with score 0 and no simulated pass (`packages/domain/src/assessment.ts`, ARCHITECTURE §20), and course completion evidence starts `unverified`; only a graded assessment may raise it (ADR-023). Still open: erasure spans several stores and does not enforce its grace period (GAP-012, CF-33), and the controls listed under [Controls as built](#controls-as-built-2026-11-30) are what the code does today.
+
+## Controls as built (2026-11-30)
+
+This section states what the code enforces at `466ba74`, with evidence. The numbered sections below remain requirements.
+
+| Control | As built | Evidence | Open gap |
+|---|---|---|---|
+| Browser session | Signed HMAC token in the httpOnly `ts_session` cookie (`SameSite=Lax`, `Path=/api`, `Secure` when deployed, 24 h). API clients may send `Authorization: Bearer`; Bearer wins over the cookie | `apps/api/src/session-cookie.ts`; ADR-019 | Register, login, password change and sign-out-others also return the token in the JSON body (GAP-002) |
+| CSRF | A cookie-authenticated unsafe request must carry `X-TalentSphere-CSRF: 1` and, when the browser sends `Origin`, an allowed origin | `session-cookie.ts`; `apps/web/src/lib/api.ts` | No CSRF-specific test suite (GAP-082) |
+| Password hashing | PBKDF2-SHA512, 210,000 iterations (deployed floor enforced), older hashes upgraded at login, decoy hash for unknown emails | `packages/domain/src/auth.ts`; `packages/config/src/env.ts` | Per-IP login limit is keyed with the email (GAP-007) |
+| Password reset | Hashed single-use token, 30 minutes, at most 3 emails per account per hour; confirm ends every session | ADR-019; migration 00058 | Does not fail closed without email delivery (GAP-004) |
+| Session ending | Password change and sign-out-others advance `sessions_valid_after`; single sign-out records a revoked session; roles and status re-read on every request | `server.ts` `resolveSession`; migrations 00045, 00046 | No idle timeout or MFA (GAP-013) |
+| Organisation roles | Every organisation action checks the member's role (`memberMay`, `ORG_ROLE_POLICY`) | `packages/domain/src/org-roles.ts`; ADR-032 | none known |
+| Files | Magic-byte type check, ClamAV scan that fails closed when deployed, private objects, 5-minute HMAC-signed read URLs, `nosniff` and `attachment` | `apps/api/src/file-routes.ts`, `file-storage/`; ADR-020 | Signing key reuses `TOKEN_SECRET` and signed URLs reach logs (GAP-008); no deployed scanner yet (GAP-054) |
+| Security headers | Helmet on API responses; CSP only when deployed. Caddy adds `nosniff`, `Referrer-Policy` and `X-Frame-Options: DENY` to the page | `server.ts` (helmet); `deploy/oracle/Caddyfile` | The web page itself has no CSP, HSTS or Permissions-Policy (GAP-001) |
+| Database privilege | The API and worker use the connection in `DATABASE_URL`; in the Oracle compose file that is the superuser, so RLS does not apply | `deploy/oracle/compose.yaml` | GAP-003 |
+| Audit | Admin user and flag changes go to the durable `admin_audit_logs`; password change, reset and sign-out-others go to an in-memory list; logins are not audited | `server.ts` admin and auth routes | GAP-005, GAP-006 |
+| Input firewall | `packages/domain/src/input-security.ts` (SQLi, XSS and SSRF checks) is a library only tests call; the API fetches no user-supplied URL today | grep of `apps/` and `packages/` | GAP-009 |
+| Client bundle | CI scans `apps/web/dist` for 5 secret names | `scripts/check-client-secrets.mjs` | Misses the Stripe, Brevo, S3 and BYO-AI key names (GAP-010) |
+| Boot refusals | Deployed boot refuses a missing or short `TOKEN_SECRET`, published test secrets, `STORAGE=memory`, the local `DATABASE_URL`, a low PBKDF2 count, the transaction pooler, a wrong Supabase project ref or missing `sslmode=verify-full`, non-HTTPS `APP_URL` with email or Stripe on; production also refuses localhost CORS and simulated billing | `packages/config/src/env.ts` `productionConfigProblems` | `TRUST_PROXY` and rate-limit settings are not checked (GAP-072) |
+
+### Accepted risks (pilot)
+
+Recorded so that they are decisions, not omissions. Review before real users; owner: Yash.
+
+- No MFA, no idle timeout (24-hour fixed sessions), no sign-up email verification (GAP-013).
+- Rate-limit and login-failure counters live in one process and reset on restart; acceptable while the single-writer lease keeps one API process (GAP-091).
 
 ## 1. Security Objective
 
@@ -163,7 +187,8 @@ so the signing key remains a full privilege boundary there.
   `TOKEN_SECRET`, with `STORAGE=memory` or with the local default `DATABASE_URL`;
   production also refuses localhost CORS and `BILLING_MODE=simulated` —
   `productionConfigProblems()` in `packages/config`. Both deployed environments send a
-  Content-Security-Policy and hide internal error messages from clients (`isDeployed()`).
+  Content-Security-Policy on **API responses** and hide internal error messages from
+  clients (`isDeployed()`). The web page is served by Caddy without a CSP (GAP-001).
 
 ### Ending sessions
 
@@ -244,7 +269,7 @@ verified must never hold the proof.
   a dead link on behalf of someone who withdrew the request. Best effort: an email the
   worker has already picked up still goes out (`tests/integration/work-history-removal.test.ts`,
   `tests/pg/work-history-removal.test.ts`).
-- **Delivery:** development uses the dev outbox; deployed environments support the opt-in Brevo adapter in `apps/worker/src/email/brevo.ts`. Live mailbox delivery and sender approval remain unverified. Without configured delivery, creation endpoints fail closed. Queue idempotency does not establish exactly-once handler execution; see audit D-02.
+- **Delivery:** development uses the dev outbox; deployed environments support the opt-in Brevo adapter in `apps/worker/src/email/brevo.ts`. Live mailbox delivery and sender approval remain unverified. Without configured delivery, the work-email and reference creation endpoints fail closed; the password-reset request does not check delivery and still queues the job (GAP-004). Queue idempotency does not establish exactly-once handler execution; see audit D-02.
 
 ### Object-level authorization
 
@@ -304,7 +329,10 @@ With `BILLING_MODE=stripe`:
   before anything else changes, so it can be retried) and then the local billing rows.
 - Personal data sent to Stripe: the account email and user id (metadata). Stripe holds card
   data; this API never sees or stores it.
-- Billing tables are server-only (RLS on, `REVOKE ALL FROM PUBLIC`).
+- Billing tables have RLS on. Only `stripe_customers` has `REVOKE ALL FROM PUBLIC`
+  (migration 00052); `subscriptions`, `invoices`, `entitlements` and `billing_events` keep
+  owner `SELECT` policies (00014) and lose only INSERT, UPDATE and DELETE for `anon` and
+  `authenticated` (00053). The API's privileged connection bypasses RLS either way.
 - Provider failures return a generic 503; details go to the server log without secrets.
 
 Not covered: `scripts/check-client-secrets.mjs` was not extended with Stripe key patterns

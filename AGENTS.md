@@ -46,7 +46,10 @@ Read:
 2. relevant `docs/product/PRD.md` / technical requirements (former `TRD.md`, now in `docs/engineering/TARGET_ARCHITECTURE.md`)
 3. `docs/ARCHITECTURE.md`
 4. relevant feature contract
-5. relevant security/testing rules.
+5. relevant security/testing rules;
+6. `docs/governance/GAP_REGISTER.md` and `docs/governance/IMPLEMENTATION_TRACKER.md` for the item you are about to change.
+
+Whether a feature is built is decided by the code, then the status read order in `docs/INDEX.md` ("Is feature X built?"). `docs/reports/FEATURE_STATUS_2026-10-21.md` is a dated snapshot.
 
 ## Never
 

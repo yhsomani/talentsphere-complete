@@ -1,6 +1,6 @@
 # Journey Graphs
 
-Generated from the graph at `466ba74`. One flowchart per e2e spec: each journey (JOUR-) points to the screens (FEAT-) and endpoint capabilities (MIN-) it exercises, found from its `goto` targets and request paths. Documented target journeys (J-) are in [`journeys/USER_JOURNEYS.md`](../journeys/USER_JOURNEYS.md). Back to the [feature catalog](FEATURE_CATALOG.md).
+Generated from the graph at `032f241`. One flowchart per e2e spec: each journey (JOUR-) points to the screens (FEAT-) and endpoint capabilities (MIN-) it exercises, found from its `goto` targets and request paths. Documented target journeys (J-) are in [`journeys/USER_JOURNEYS.md`](../journeys/USER_JOURNEYS.md). Back to the [feature catalog](FEATURE_CATALOG.md).
 
 ## tests/e2e/accessibility.spec.ts
 
@@ -105,14 +105,14 @@ flowchart LR
   MIN_206("MIN-206 Submit evidence")
   JOUR_110 --> MIN_206
   JOUR_111["JOUR-111 says so when no open posting matches the goal - passed"]
-  FEAT_335("FEAT-335 Screen /goal")
-  JOUR_111 --> FEAT_335
+  FEAT_254("FEAT-254 Screen /goal")
+  JOUR_111 --> FEAT_254
 ```
 
 | Journey  | Title                                                      | Outcome | Exercises         |
 | -------- | ---------------------------------------------------------- | ------- | ----------------- |
 | JOUR-110 | sets a goal, shows the gaps with next steps, and clears it | passed  | FEAT-177, MIN-206 |
-| JOUR-111 | says so when no open posting matches the goal              | passed  | FEAT-335          |
+| JOUR-111 | says so when no open posting matches the goal              | passed  | FEAT-254          |
 
 ## tests/e2e/career-readiness.spec.ts
 
@@ -569,14 +569,14 @@ flowchart LR
   MIN_174("MIN-174 Submit auth/login")
   JOUR_115 --> MIN_174
   JOUR_116["JOUR-116 a reset link without a token says so - passed"]
-  FEAT_337("FEAT-337 Screen /reset-password")
-  JOUR_116 --> FEAT_337
+  FEAT_256("FEAT-256 Screen /reset-password")
+  JOUR_116 --> FEAT_256
 ```
 
 | Journey  | Title                                                  | Outcome | Exercises                   |
 | -------- | ------------------------------------------------------ | ------- | --------------------------- |
 | JOUR-115 | a forgotten password can be reset from an emailed link | passed  | FEAT-170, FEAT-162, MIN-174 |
-| JOUR-116 | a reset link without a token says so                   | passed  | FEAT-337                    |
+| JOUR-116 | a reset link without a token says so                   | passed  | FEAT-256                    |
 
 ## tests/e2e/performance.spec.ts
 
@@ -643,14 +643,14 @@ flowchart LR
   FEAT_163("FEAT-163 Screen /evidence")
   JOUR_117 --> FEAT_163
   JOUR_117 --> FEAT_163
-  FEAT_336("FEAT-336 Screen /import")
-  JOUR_117 --> FEAT_336
+  FEAT_255("FEAT-255 Screen /import")
+  JOUR_117 --> FEAT_255
   JOUR_117 --> FEAT_163
 ```
 
 | Journey  | Title                                                               | Outcome | Exercises                              |
 | -------- | ------------------------------------------------------------------- | ------- | -------------------------------------- |
-| JOUR-117 | imports a JSON Resume after review, shows the source, and undoes it | passed  | FEAT-163, FEAT-163, FEAT-336, FEAT-163 |
+| JOUR-117 | imports a JSON Resume after review, shows the source, and undoes it | passed  | FEAT-163, FEAT-163, FEAT-255, FEAT-163 |
 
 ## tests/e2e/responsive.spec.ts
 

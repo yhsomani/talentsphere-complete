@@ -1,6 +1,6 @@
 # API and Dependency Graph
 
-Generated from the graph at `466ba74`. Back to the [feature catalog](FEATURE_CATALOG.md). Per-endpoint detail is in each module file and in [`architecture/API_ARCHITECTURE.md`](../architecture/API_ARCHITECTURE.md).
+Generated from the graph at `032f241`. Back to the [feature catalog](FEATURE_CATALOG.md). Per-endpoint detail is in each module file and in [`architecture/API_ARCHITECTURE.md`](../architecture/API_ARCHITECTURE.md).
 
 ## API module to domain module (edge label = calls from endpoints)
 

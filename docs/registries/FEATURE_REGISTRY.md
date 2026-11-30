@@ -2,7 +2,7 @@
 
 ## Authority
 
-This file contains the canonical 173-feature identity/register and preserves the source-level detailed feature corpus. Implementation status is not recorded in this file. It is recorded in [`../reports/FEATURE_STATUS_2026-10-21.md`](../reports/FEATURE_STATUS_2026-10-21.md) (code-checked 2026-10-21), and changes only with current executable evidence.
+This file contains the canonical 173-feature identity/register and preserves the source-level detailed feature corpus. Implementation status is not recorded in this file. Read status in this order: (1) the [2026-11-30 reconciliation](../reports/DOCS_AUDIT_2026-11-30.md#3-implementation-reconciliation), which re-checks the features that changed since October against code at `466ba74`; (2) the generated [documentation-vs-code reconciliation](../mindmap/quality/DOC_CODE_RECONCILIATION.md#3-features-f-01f-173) for code and test citations per feature; (3) [`../reports/FEATURE_STATUS_2026-10-21.md`](../reports/FEATURE_STATUS_2026-10-21.md) (code-checked 2026-10-21) for every row the first two do not change. Status changes only with current executable evidence.
 
 ## Portfolio rule
 

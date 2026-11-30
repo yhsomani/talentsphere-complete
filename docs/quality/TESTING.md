@@ -1,8 +1,14 @@
 # TalentSphere — TESTING.md v6.0
 
-## Latest measured run (2026-11-25)
+## Latest measured run (2026-11-30)
 
-At `main` commit `9b3032f`, in a throwaway copy of the tracked files (dependencies installed there, never in the repository): `pnpm build`, `pnpm typecheck` (`tsc -b && tsc -p tests`) and `pnpm lint` passed; Vitest 1,572/1,572 tests in 146 files; the PostgreSQL suite 71/71 in 18 files against a local PostgreSQL 16; `node --test scripts/tests/migration-integrity.test.mjs` 5/5; Playwright 265/265 in 61 files. The same figures are the baseline in [`governance/IMPLEMENTATION_TRACKER.md`](../governance/IMPLEMENTATION_TRACKER.md#baseline-2026-11-25-main-9b3032f); update both together. Per-file results are in [`docs/mindmap/quality/EXECUTION_RESULTS.json`](../mindmap/quality/EXECUTION_RESULTS.json) and the [test coverage map](../mindmap/quality/TEST_COVERAGE_MAP.md). This is execution evidence for that commit, not deployment or live-provider acceptance; email and Stripe ran against their test doubles. GitHub Actions CI on `main` passed for the PRs merged that day.
+At `main` commit `466ba74` (merge of PR #154), in a throwaway copy of the tracked files (dependencies installed there, never in the repository): `pnpm build`, `pnpm typecheck` (`tsc -b && tsc -p tests`) and `pnpm lint` passed; Vitest 1,675/1,675 tests; the PostgreSQL suite 85/85 against a local PostgreSQL 16; `node --test scripts/tests/migration-integrity.test.mjs` 5/5; Playwright 273/273 (Chromium). The same figures are the baseline in [`governance/IMPLEMENTATION_TRACKER.md`](../governance/IMPLEMENTATION_TRACKER.md#baseline-2026-11-30-main-466ba74); update both together. Per-file results are in [`docs/mindmap/quality/EXECUTION_RESULTS.json`](../mindmap/quality/EXECUTION_RESULTS.json) and the [test coverage map](../mindmap/quality/TEST_COVERAGE_MAP.md). This is execution evidence for that commit, not deployment or live-provider acceptance; email and Stripe ran against their test doubles.
+
+Static counts at the same commit (lines matching `it(` or `test(`; the run counts above are what executed): Vitest 163 files (unit 88, integration 69, security 6), PostgreSQL 28 files, Playwright 66 specs. Of the 66 Playwright specs, 33 drive only the API through `request` and never open a page, so "E2E" in this repository includes API-level tests (GAP-080).
+
+**Prerequisite:** run `pnpm build` (or at least `pnpm typecheck`, which emits `dist` through `tsc -b`) before `pnpm test`. Two test files import `packages/domain/dist`, and the integration tests load the API, which imports the built workspace packages (GAP-084). CI satisfies this because typecheck runs first.
+
+Previous run (2026-11-25, `9b3032f`): Vitest 1,572/1,572 in 146 files, PostgreSQL 71/71 in 18 files, Playwright 265/265 in 61 files, node test 5/5.
 
 ## Historical measured baseline (2026-10-21)
 
@@ -144,6 +150,8 @@ by this layer. The core career loop now persists to PostgreSQL (ADR-015, see
 
 ## 5. Critical E2E Suites
 
+> **Status (2026-11-30):** these are target suites. No journey is driven to its terminal state in a browser today: `tests/e2e/core-loop.spec.ts` reaches a status change and withdrawal, and offer and hire are checked only at API level. 16 of the 28 registry journeys have no spec (GAP-080, roadmap R-60).
+
 Candidate:
 `signup → goal → skills → learning → assessment → evidence → job → apply`
 
@@ -196,14 +204,22 @@ A flaky test is a defect. Do not permanently quarantine critical tests without o
 
 No merge if required checks fail. High-risk domain changes require expanded test suites.
 
-Enforced by `.github/workflows/ci.yml` on every push and pull request, in order:
+Enforced by `.github/workflows/ci.yml` on every push and pull request, in order (re-checked at `466ba74`):
 
-1. `pnpm install --frozen-lockfile`
+1. `pnpm install --frozen-lockfile`, then `pnpm exec playwright install --with-deps chromium`
 2. `pnpm lint` — Prettier
 3. `pnpm typecheck` — `tsc -b`, then `tsc -p tests` (the suites themselves; Vitest and Playwright strip types without checking them)
 4. `pnpm test` — unit, integration, API and security
-5. `pnpm build` — all packages and apps
-6. `pnpm test:e2e` — E2E, accessibility and performance
+5. `node --test scripts/tests/migration-integrity.test.mjs` — migration history guard
+6. Hosted Supabase dependency scan of the migrations (inventory)
+7. `node scripts/migrate.mjs` twice on a clean PostgreSQL service — the second run must report "Already up to date"
+8. `node scripts/release-preflight.mjs --mode=schema` — schema and migration ledger after upgrade
+9. `pnpm test:pg` — persistence tests on real PostgreSQL
+10. `pnpm build` with sentinel secrets, then `node scripts/check-client-secrets.mjs` — no server-only value in the browser bundle
+11. `pnpm test:e2e` — E2E, accessibility and performance (Chromium only)
+12. Upload Playwright artifacts on failure, and the performance baseline on every run
+
+Not run by CI: the PowerShell scripts in `tests/*.ps1` (they exercise the root `clean-reinstall.ps1`, not the product), coverage measurement, dependency or image scanning, and browsers other than Chromium (GAP-082, GAP-103).
 
 `noUnusedLocals` and `noUnusedParameters` are enabled in every project
 tsconfig, so step 3 fails the build on dead imports, dead locals and unused

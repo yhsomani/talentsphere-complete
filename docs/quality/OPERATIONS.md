@@ -1,5 +1,7 @@
 # TalentSphere — OPERATIONS.md v6.0
 
+> **Re-checked against `466ba74`, 2026-11-30** (documentation audit): boot enforcement, health and readiness, file storage settings, unused settings and the AI flag note. Open operational gaps (health routing through Caddy, backups, image hardening, alerting) are in the [gap register](../governance/GAP_REGISTER.md) §2.9.
+
 ## 1. Environments
 
 ```text
@@ -111,10 +113,35 @@ repository actually requires today.
 | `RATE_LIMIT_MAX_REQUESTS` / `RATE_LIMIT_WINDOW_MS` | Global limiter per signed-in account (per address when anonymous); default 300 per minute. |
 | `TRUST_PROXY`                  | **Required behind a load balancer** (e.g. `1`): otherwise every anonymous client shares the proxy's address and one rate-limit bucket. |
 
-`apps/api/src/index.ts` refuses to start in production when any rule above is broken and
-prints which ones (`productionConfigProblems()`). Staging (`NODE_ENV=staging`) gets the
-`TOKEN_SECRET`, `DATABASE_URL` and `STORAGE` rules too, but may simulate billing and allow a
-localhost origin for testing.
+`apps/api/src/index.ts` refuses to start in a deployed environment when a **checked**
+rule is broken and prints which ones (`productionConfigProblems()` in
+`packages/config/src/env.ts`). Checked at boot: `TOKEN_SECRET` (present, at least 32
+characters, not a published test secret), `DATABASE_URL` (not the local default, not the
+transaction pooler, Supabase project ref and `sslmode=verify-full` when hosted), `STORAGE`
+(not `memory`), the PBKDF2 iteration floor, HTTPS `APP_URL` when email or Stripe is on, and,
+in production only, localhost CORS and `BILLING_MODE=simulated`. Staging may simulate
+billing and allow a localhost origin. **Not checked at boot:** `TRUST_PROXY`,
+`BILLING_WEBHOOK_SECRET` and the `AUTH_*` and `RATE_LIMIT_*` values above; set them
+deliberately (GAP-072).
+
+### File storage and scanning
+
+| Variable | Rule |
+| --- | --- |
+| `FILE_STORAGE` | `local` (default) or `s3` |
+| `FILE_STORAGE_DIR` | Local folder; defaults to a folder in the OS temp directory, which is lost when a container is recreated. Set it to a mounted volume |
+| `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | Required together when `FILE_STORAGE=s3` (Oracle Object Storage per ADR-020); a half-configured set is refused |
+| `CLAMAV_HOST`, `CLAMAV_PORT` (default 3310) | ClamAV daemon. Unset: deployed environments refuse every upload with 503; development and tests store files marked `not_scanned` |
+| (no setting) | Size limits are per purpose in `FILE_PURPOSE_RULES` (`packages/domain/src/files.ts`); the route body limit is the largest of them |
+
+No compose file under `deploy/` sets these yet, so uploads are refused in staging (GAP-054).
+
+### Settings declared but not read
+
+`API_URL`, `LOG_FORMAT`, `DIRECT_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`,
+`SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_JWKS_URL`, the `SUPABASE_BUCKET_*` names and the
+`AI_*` flags are in the schema but no code reads them at `466ba74`. Setting them has no
+effect; in particular `AI_ENABLED=false` does not disable AI routes (GAP-071).
 
 ### Database
 
@@ -256,6 +283,7 @@ separate staging evidence and operator approval before closing #46 or #47.
 ### Health
 
 - `/health` — liveness. `/api/v1/health` — adds environment. Both are exempt from the rate limiter, so a load balancer's polling can never throttle the API into looking dead.
+- `/ready` — readiness: a live database round trip (2 s budget, result cached 1 s), answering ready or not ready; 503 when the writer lease is lost. The worker is not a dependency. **Behind the Oracle Caddyfile only `/api/*` reaches the API**, so `https://<domain>/ready` and `/health` return the web page, not these answers; monitor `/api/v1/health` or route `/ready` through Caddy first (GAP-100).
 - `GET /api/v1/admin/health-diagnostics` (platform admin) — storage mode, database
   reachability (a live round-trip), queue status and active job count, and how many routes
   are durable. Worker liveness uses the database heartbeat and flags an absent or stale worker.
@@ -293,10 +321,9 @@ post-commit event enqueue. Disputes and voided invoices remain unsupported.
 | Checkout unavailable | Billing mode, server catalog IDs, secrets and account role; never supply a client-controlled price |
 | Changes made directly in SQL do not appear | Restart/re-hydrate the API for core read-model records |
 
-The environment schema uses `z.coerce.boolean()` for AI flags. String values are
-not a strict true/false parser; do not assume textual `false` disables a flag.
-This is a configuration discrepancy to address in an explicitly scoped code fix.
-The flags do not establish a connected paid model provider.
+The AI flags are parsed by a strict true/false parser (`envBoolean` in
+`packages/config/src/env.ts`), but no code reads them (see "Settings declared but not
+read"). The flags do not establish a connected paid model provider.
 
 ## 10. Project maintenance tooling
 

@@ -26,7 +26,7 @@ Roles come from `packages/domain/src/core.ts` `Role`. Authorization in the API i
 | ROLE-011 | service_account    | 0                                     | 1                                             | Role in packages/domain core.ts `Role`                                    |
 | ROLE-012 | service:worker     | 0                                     | 0                                             | Background worker process identity (direct DB access, not a session role) |
 
-Explicit role checks outside `platform_admin`: GET /api/v1/moderation/reports/:id requires moderator, GET /api/v1/interviews/questions requires candidate, GET /api/v1/interviews/questions requires recruiter.
+Explicit role checks outside `platform_admin`: GET /api/v1/interviews/questions requires candidate, GET /api/v1/interviews/questions requires recruiter, GET /api/v1/moderation/reports/:id requires moderator.
 
 Endpoint authentication levels (from handler bodies, comments stripped): session-required 246, public 41, session-optional 12, public-signed-webhook 2. Endpoints that only exist in development/test (404 otherwise): GET /api/v1/internal/worker-jobs.
 
@@ -70,7 +70,7 @@ Selection rule (Layout.tsx): signed-out → PUBLIC_NAV; restricted account → R
 | SCR-018 | /network         | RequireAuth (token present in localStorage) | POST /api/v1/connections/request, GET /api/v1/connections, POST /api/v1/connections/:id/respond ...                                                    |
 | SCR-019 | /learning        | RequireAuth (token present in localStorage) | GET /api/v1/courses, POST /api/v1/courses/:id/enroll                                                                                                   |
 | SCR-020 | /learning/:id    | RequireAuth (token present in localStorage) | GET /api/v1/courses/:id, POST /api/v1/courses/:id/enroll, GET /api/v1/courses/:id/progress ...                                                         |
-| SCR-021 | /career          | RequireAuth (token present in localStorage) | GET /api/v1/skills, GET /api/v1/candidates/:candidateId/work-history, POST /api/v1/career/milestones/readiness ...                                     |
+| SCR-021 | /career          | RequireAuth (token present in localStorage) | GET /api/v1/skills, GET /api/v1/skills/freshness/my, POST /api/v1/career/milestones/readiness ...                                                      |
 | SCR-022 | /notifications   | RequireAuth (token present in localStorage) | GET /api/v1/notifications, POST /api/v1/notifications/mark-read                                                                                        |
 | SCR-023 | /messages        | RequireAuth (token present in localStorage) | GET /api/v1/threads                                                                                                                                    |
 | SCR-024 | /messages/:id    | RequireAuth (token present in localStorage) | GET /api/v1/threads/:id, POST /api/v1/threads/:id/messages                                                                                             |

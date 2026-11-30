@@ -156,7 +156,7 @@ Screens come from `apps/web/src/App.tsx` route entries; controls, states and API
 - Controls (source counts): buttons 1, forms 1, inputs 1, modals 0
 - States handled in source: loading=True, empty=False, error=True
 - Shared components: Button, ButtonLink, Card, CardContent, TextArea, LoadError, Notice, StatusPill
-- APIs: API-016 GET /api/v1/evidence/mine, API-033 GET /api/v1/jobs/:id, API-047 POST /api/v1/jobs/:id/apply, API-048 GET /api/v1/applications/my, API-458 GET /api/v1/jobs/:id/match
+- APIs: API-016 GET /api/v1/evidence/mine, API-033 GET /api/v1/jobs/:id, API-047 POST /api/v1/jobs/:id/apply, API-048 GET /api/v1/applications/my, API-301 GET /api/v1/jobs/:id/match
 - Navigates to: /jobs, /applications, /evidence
 - Interactions: 3 (change×2, submit×1), 1 api-backed
 - E2E specs: mutation-feedback.spec.ts, web-ui.spec.ts, job-match.spec.ts
@@ -222,7 +222,7 @@ Screens come from `apps/web/src/App.tsx` route entries; controls, states and API
 - Controls (source counts): buttons 5, forms 1, inputs 3, modals 0
 - States handled in source: loading=True, empty=False, error=True
 - Shared components: Button, Card, CardContent, Select, Input, LoadError, Notice, PageHeader
-- APIs: API-358 POST /api/v1/imports, API-359 GET /api/v1/imports, API-360 GET /api/v1/imports/templates/:source, API-361 GET /api/v1/imports/:id, API-362 POST /api/v1/imports/:id/commit, API-363 POST /api/v1/imports/:id/undo, API-364 DELETE /api/v1/imports/:id
+- APIs: API-290 POST /api/v1/imports, API-291 GET /api/v1/imports, API-292 GET /api/v1/imports/templates/:source, API-293 GET /api/v1/imports/:id, API-294 POST /api/v1/imports/:id/commit, API-295 POST /api/v1/imports/:id/undo, API-296 DELETE /api/v1/imports/:id
 - Navigates to: /evidence
 - Interactions: 10 (change×4, click×4, submit×1, retry×1), 7 api-backed
 - E2E specs: profile-import.spec.ts
@@ -233,7 +233,7 @@ Screens come from `apps/web/src/App.tsx` route entries; controls, states and API
 - Controls (source counts): buttons 2, forms 1, inputs 1, modals 0
 - States handled in source: loading=False, empty=False, error=True
 - Shared components: Button, Card, CardContent, Input, LoadError, Notice, PageHeader
-- APIs: API-455 GET /api/v1/goals/mine, API-456 PUT /api/v1/goals/mine, API-457 DELETE /api/v1/goals/mine
+- APIs: API-298 GET /api/v1/goals/mine, API-299 PUT /api/v1/goals/mine, API-300 DELETE /api/v1/goals/mine
 - Navigates to: /evidence
 - Interactions: 4 (retry×1, submit×1, change×1, click×1), 3 api-backed
 - E2E specs: career-goal.spec.ts
@@ -266,7 +266,7 @@ Screens come from `apps/web/src/App.tsx` route entries; controls, states and API
 - Controls (source counts): buttons 1, forms 1, inputs 4, modals 0
 - States handled in source: loading=True, empty=False, error=True
 - Shared components: Button, Card, CardContent, TextArea, Select, Input, LoadError, Notice, PageHeader
-- APIs: API-399 POST /api/v1/portfolio/projects, API-400 GET /api/v1/portfolio/projects
+- APIs: API-201 POST /api/v1/portfolio/projects, API-202 GET /api/v1/portfolio/projects
 - Navigates to: none from page file
 - Interactions: 7 (change×6, submit×1), 1 api-backed
 - E2E specs: portfolio-resumes.spec.ts
@@ -277,7 +277,7 @@ Screens come from `apps/web/src/App.tsx` route entries; controls, states and API
 - Controls (source counts): buttons 1, forms 1, inputs 3, modals 0
 - States handled in source: loading=True, empty=False, error=True
 - Shared components: Button, Card, CardContent, TextArea, Select, Input, LoadError, Notice, PageHeader
-- APIs: API-417 POST /api/v1/resumes, API-418 GET /api/v1/resumes
+- APIs: API-127 POST /api/v1/resumes, API-128 GET /api/v1/resumes
 - Navigates to: none from page file
 - Interactions: 6 (change×5, submit×1), 1 api-backed
 - E2E specs: portfolio-resumes.spec.ts
@@ -288,7 +288,7 @@ Screens come from `apps/web/src/App.tsx` route entries; controls, states and API
 - Controls (source counts): buttons 6, forms 2, inputs 2, modals 0
 - States handled in source: loading=True, empty=False, error=True
 - Shared components: Button, Card, CardContent, TextArea, Input, LoadError, Notice, PageHeader
-- APIs: API-334 POST /api/v1/connections/request, API-335 GET /api/v1/connections, API-337 POST /api/v1/connections/:id/respond, API-440 GET /api/v1/search
+- APIs: API-134 POST /api/v1/connections/request, API-135 GET /api/v1/connections, API-137 POST /api/v1/connections/:id/respond, API-237 GET /api/v1/search
 - Navigates to: none from page file
 - Interactions: 10 (click×4, change×3, submit×2, retry×1), 7 api-backed
 - E2E specs: network-page.spec.ts
@@ -321,7 +321,7 @@ Screens come from `apps/web/src/App.tsx` route entries; controls, states and API
 - Controls (source counts): buttons 1, forms 1, inputs 0, modals 0
 - States handled in source: loading=True, empty=False, error=True
 - Shared components: Button, Card, CardContent, Select, LoadError, Notice, PageHeader
-- APIs: API-022 GET /api/v1/skills, API-276 GET /api/v1/candidates/:candidateId/work-history, API-328 POST /api/v1/career/milestones/readiness, API-450 GET /api/v1/skills/freshness/my
+- APIs: API-022 GET /api/v1/skills, API-059 GET /api/v1/skills/freshness/my, API-167 POST /api/v1/career/milestones/readiness, API-276 GET /api/v1/candidates/:candidateId/work-history
 - Navigates to: /profile
 - Interactions: 4 (change×2, retry×1, submit×1), 2 api-backed
 - E2E specs: career-readiness.spec.ts
@@ -332,7 +332,7 @@ Screens come from `apps/web/src/App.tsx` route entries; controls, states and API
 - Controls (source counts): buttons 1, forms 0, inputs 0, modals 0
 - States handled in source: loading=True, empty=True, error=True
 - Shared components: Button, EmptyState, LoadError, PageHeader
-- APIs: API-394 GET /api/v1/notifications, API-396 POST /api/v1/notifications/mark-read
+- APIs: API-117 GET /api/v1/notifications, API-119 POST /api/v1/notifications/mark-read
 - Navigates to: none from page file
 - Interactions: 3 (click×2, retry×1), 1 api-backed
 - E2E specs: notifications.spec.ts
@@ -387,7 +387,7 @@ Screens come from `apps/web/src/App.tsx` route entries; controls, states and API
 - Controls (source counts): buttons 3, forms 1, inputs 0, modals 0
 - States handled in source: loading=True, empty=False, error=True
 - Shared components: Button, Card, CardContent, TextArea, Select, LoadError, Notice, PageHeader
-- APIs: API-329 GET /api/v1/challenges, API-332 POST /api/v1/challenges/:id/start-session, API-333 POST /api/v1/challenges/:id/submit
+- APIs: API-091 GET /api/v1/challenges, API-094 POST /api/v1/challenges/:id/start-session, API-095 POST /api/v1/challenges/:id/submit
 - Navigates to: none from page file
 - Interactions: 6 (change×2, click×2, submit×1, retry×1), 3 api-backed
 - E2E specs: accessibility.spec.ts, challenges.spec.ts, web-ui.spec.ts

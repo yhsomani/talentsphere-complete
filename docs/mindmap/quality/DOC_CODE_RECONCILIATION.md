@@ -20,7 +20,7 @@ The three sources of truth, compared per documented ID. **Documentation is inten
 | Documented business rules cited by source                          | 91 of 248 (cited by tests: 102)                                                                                                                               |
 | Endpoints citing no documented ID (code without a registry trace)  | 201 of 301                                                                                                                                                    |
 | Screens citing no documented ID                                    | 28 of 33                                                                                                                                                      |
-| Numeric claims in living docs that differ from source today        | 7 of 16 living-doc claims checked (16 claims in total, including dated snapshots)                                                                             |
+| Numeric claims in living docs that differ from source today        | 6 of 17 living-doc claims checked (17 claims in total, including dated snapshots)                                                                             |
 
 ## 2. Numeric claims in living documents
 
@@ -29,20 +29,21 @@ Each row is a number a document states, found by a fixed pattern, against the sa
 | Document                                       | Line | Kind   | Quantity                               | Document says | Source today | Result             |
 | ---------------------------------------------- | ---- | ------ | -------------------------------------- | ------------- | ------------ | ------------------ |
 | CLAUDE.md                                      | 13   | living | migration files                        | 66            | 66           | matches            |
-| docs/INDEX.md                                  | 119  | living | migration files                        | 66            | 66           | matches            |
-| docs/INDEX.md                                  | 120  | living | unique method/path pairs               | 279           | 298          | differs from today |
-| docs/INDEX.md                                  | 89   | living | documented features                    | 173           | 173          | matches            |
-| docs/INDEX.md                                  | 90   | living | documented business rules              | 248           | 248          | matches            |
-| docs/INDEX.md                                  | 91   | living | documented journeys                    | 28            | 28           | matches            |
-| docs/INDEX.md                                  | 160  | living | documented journeys                    | 28            | 28           | matches            |
-| docs/engineering/API_CONTRACTS.md              | 209  | living | route registrations                    | 301           | 301          | matches            |
-| docs/engineering/API_CONTRACTS.md              | 209  | living | unique method/path pairs               | 298           | 298          | matches            |
-| docs/engineering/API_CONTRACTS.md              | 209  | living | DURABLE_ROUTES size                    | 144           | 144          | matches            |
-| docs/system-model/01-inventory-and-coverage.md | 447  | living | route registrations                    | 281           | 301          | differs from today |
-| docs/system-model/01-inventory-and-coverage.md | 447  | living | unique method/path pairs               | 278           | 298          | differs from today |
-| docs/system-model/01-inventory-and-coverage.md | 439  | living | migration files                        | 53            | 66           | differs from today |
-| docs/system-model/01-inventory-and-coverage.md | 448  | living | DURABLE_ROUTES + STATELESS_ROUTES size | 80            | 148          | differs from today |
-| docs/system-model/01-inventory-and-coverage.md | 449  | living | page components                        | 29            | 33           | differs from today |
+| docs/INDEX.md                                  | 123  | living | migration files                        | 66            | 66           | matches            |
+| docs/INDEX.md                                  | 124  | living | unique method/path pairs               | 298           | 298          | matches            |
+| docs/INDEX.md                                  | 93   | living | documented features                    | 173           | 173          | matches            |
+| docs/INDEX.md                                  | 94   | living | documented business rules              | 248           | 248          | matches            |
+| docs/INDEX.md                                  | 95   | living | documented journeys                    | 28            | 28           | matches            |
+| docs/INDEX.md                                  | 165  | living | documented journeys                    | 28            | 28           | matches            |
+| docs/engineering/API_CONTRACTS.md              | 221  | living | route registrations                    | 301           | 301          | matches            |
+| docs/engineering/API_CONTRACTS.md              | 221  | living | unique method/path pairs               | 298           | 298          | matches            |
+| docs/engineering/API_CONTRACTS.md              | 221  | living | DURABLE_ROUTES size                    | 144           | 144          | matches            |
+| docs/system-model/01-inventory-and-coverage.md | 3    | living | route registrations                    | 301           | 301          | matches            |
+| docs/system-model/01-inventory-and-coverage.md | 449  | living | route registrations                    | 281           | 301          | differs from today |
+| docs/system-model/01-inventory-and-coverage.md | 449  | living | unique method/path pairs               | 278           | 298          | differs from today |
+| docs/system-model/01-inventory-and-coverage.md | 441  | living | migration files                        | 53            | 66           | differs from today |
+| docs/system-model/01-inventory-and-coverage.md | 450  | living | DURABLE_ROUTES + STATELESS_ROUTES size | 80            | 148          | differs from today |
+| docs/system-model/01-inventory-and-coverage.md | 451  | living | page components                        | 29            | 33           | differs from today |
 | docs/SSOT.md                                   | 6441 | living | migration files                        | 55            | 66           | differs from today |
 
 Measured today: migration files 66, route registrations 301, unique method/path pairs 298, DURABLE_ROUTES size 144, DURABLE_ROUTES + STATELESS_ROUTES size 148, page components 33, documented features 173, documented journeys 28, documented business rules 248.

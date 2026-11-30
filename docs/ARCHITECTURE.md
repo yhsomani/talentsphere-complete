@@ -1,7 +1,9 @@
 # TalentSphere — architecture as implemented
 
 Source cross-check: `431c425a`, 2026-10-23; sections 2-4, 8, 10, 15, 18, 20 and 26
-re-checked against `d7e2610`, 2026-11-30. Source inspection establishes code
+re-checked against `d7e2610`, 2026-11-30; sections 4, 12, 20, 21, 23 and 27 and the
+system context and deployment diagrams against `466ba74`, 2026-11-30 (documentation
+audit; open problems are in the [gap register](governance/GAP_REGISTER.md)). Source inspection establishes code
 behavior, not deployed behavior or production readiness. [SSOT.md](SSOT.md)
 remains the authority for intended product behavior and is preserved unchanged.
 This document owns implementation boundaries; [the index](INDEX.md) assigns
@@ -62,6 +64,29 @@ store/table relationships and migration inventory. Do not duplicate their counts
 | Hosting     | Oracle container/Compose/proxy/backup assets exist                                             | Configuration is not proof of deployment or restore                      |
 | Supabase    | SQL history and hosted adapter assets                                                          | Custom API identity remains distinct; live applied state unverified here |
 
+### System context (as built)
+
+```mermaid
+flowchart LR
+  Cand["Candidate (browser PWA)"] -->|HTTPS| Proxy
+  Rec["Recruiter / hiring manager (browser)"] -->|HTTPS| Proxy
+  Ref["Referee (emailed link)"] -->|HTTPS| Proxy
+  Admin["Platform admin (browser)"] -->|HTTPS| Proxy
+  Proxy["Caddy: static web app, /api/* to API"] --> API["Fastify API (single writer)"]
+  API --> PG[("PostgreSQL")]
+  Worker["Worker (leased job claims)"] --> PG
+  API -->|"Checkout, Portal, webhook (BILLING_MODE=stripe)"| Stripe["Stripe"]
+  Stripe -->|signed webhook| Proxy
+  Worker -->|"transactional email (opt-in)"| Brevo["Brevo"]
+  API -->|"files: local disk or S3-compatible, SigV4"| Obj["Object storage"]
+  API -->|"INSTREAM scan"| ClamAV["ClamAV (required for deployed uploads)"]
+```
+
+Not shown because they do not exist in code: an identity provider, a remote AI
+model, push or SMS, search infrastructure, metrics or tracing backends. Uploads
+are refused in deployed environments until ClamAV and persistent storage are
+configured, which no compose file does yet (GAP-054).
+
 ## 4. Components
 
 | Location                                                    | Responsibility                                                                                                                                                   |
@@ -76,7 +101,7 @@ store/table relationships and migration inventory. Do not duplicate their counts
 | `packages/domain/src/`                                      | State machines, scoring, policy and auth primitives; injected-query job store                                                                                    |
 | `packages/contracts/src/index.ts`                           | Zod request schemas, validation helpers and error envelope                                                                                                       |
 | `packages/config/src/env.ts`                                | Server environment schema and deployment/Stripe refusal checks                                                                                                   |
-| `packages/observability/src/`                               | Pino logger/redaction and separate audit interface                                                                                                               |
+| `packages/observability/src/`                               | Pino logger/redaction and separate audit interface, used by the worker only; the API builds its own Fastify logger and redact list and writes admin audit through `storage.adminAudit` (GAP-044) |
 | `packages/ui/src/`                                          | Design tokens; components remain in the web app                                                                                                                  |
 | `packages/testing/src/`                                     | Shared mock factories                                                                                                                                            |
 | `supabase/`, `scripts/`, `tests/`                           | SQL, operational tools and executable checks                                                                                                                     |
@@ -197,10 +222,12 @@ cookie-signed writes ([ADR-019](engineering/DECISIONS.md#adr-019--browser-sessio
 API clients still send `Authorization: Bearer`. A forgotten password is reset from an
 emailed single-use link that works for 30 minutes and ends every session (ADR-019,
 migration 00058). There is no refresh-token
-flow. Resource authorization is per handler, not global auth middleware. Several
-organization actions accept any membership rather than checking membership role;
-this is a policy gap, not the intended tenancy model. See
-[security](quality/SECURITY.md) and the route review.
+flow. Resource authorization is per handler, not global auth middleware.
+Organization actions check the member's role through `memberMay` and
+`packages/domain/src/org-roles.ts` (ADR-032, CF-45 fixed 2026-11-27). Register,
+login, password change and sign-out-others still return the token in the JSON
+body as well as the cookie, so page script can read it at that moment (GAP-002).
+See [security](quality/SECURITY.md) and the route review.
 
 ## 13. Data architecture
 
@@ -303,6 +330,9 @@ sessions/revocation, deployed configuration refusals, request validation,
 role/resource checks, rate limiting, CORS/Helmet, hashed trust credentials and
 log redaction. Hashes do not prove credential delivery or employer identity.
 The API connection's privilege can bypass RLS; policies must be tested separately.
+In the Oracle compose file the API and worker connect as the database superuser
+(GAP-003). Helmet sends CSP only on API responses; the web page served by Caddy
+has no CSP or HSTS (GAP-001).
 Cohort suppression does not by itself establish differential privacy.
 
 Assessment submission does not execute code; it returns `submitted` with score 0
@@ -314,7 +344,11 @@ scaffold skips it; saved consent is not universally enforced. These are open gap
 
 ## 21. Observability and operations
 
-Pino logs and request IDs exist, as do SQL admin audit and admin health diagnostics.
+Pino logs (Fastify's logger in the API, `packages/observability` in the worker) and
+request IDs exist, as do SQL admin audit and admin health diagnostics. Auth events
+(password change, reset, sign-out-others) are audited only in memory (GAP-005).
+`/ready` checks the database, but Caddy routes only `/api/*` to the API, so the
+public `/ready` URL returns the web page (GAP-100).
 Liveness alone does not prove database reachability or job completion. Worker
 heartbeat writes occur between claim cycles when ten seconds have elapsed;
 long batches can delay them. The API considers a heartbeat older than 45 seconds
@@ -340,7 +374,30 @@ in the root manifest. Oracle assets exist under `deploy/oracle`, including Docke
 Compose/proxy and recovery instructions. CI configuration is verification evidence
 only when its runs are inspected; no deployment or restore was observed here.
 Local migrations use the custom runner; hosted Supabase uses a separate gated
-manual adapter. Do not substitute `supabase db push` for the repository workflow.
+manual adapter. Do not substitute `supabase db push` for the repository workflow:
+several migrations depend on objects only the runner creates (GAP-020).
+
+```mermaid
+flowchart TB
+  subgraph Host["Oracle VM (deploy/oracle/compose.yaml)"]
+    Web["web: Caddy, TLS, static build"]
+    ApiC["api: node dist (target api)"]
+    WorkerC["worker: node dist (target worker)"]
+    Db[("db: postgres:16")]
+  end
+  Internet((Internet)) -->|443| Web
+  Web -->|"/api/*"| ApiC
+  ApiC --> Db
+  WorkerC --> Db
+  ApiC -.->|egress| Ext["Stripe, object storage"]
+  WorkerC -.->|egress| Mail["Brevo"]
+  Ops["Operator: backup.sh, RECOVERY.md (manual)"] -.-> Db
+```
+
+`compose.supabase.yaml` replaces `db` with a hosted Supabase connection, and
+`deploy/coolify/` holds a Coolify variant of the same three services. None of
+the files adds ClamAV, persistent file storage, log rotation or scheduled
+backups (GAP-054, GAP-101, GAP-102).
 
 ## 24. Risks and unresolved decisions
 
@@ -408,7 +465,9 @@ numbering namespace. This reconciliation does not approve new architecture.
 ## 27. Agent quick reference
 
 Read AGENTS, SSOT, relevant requirements/contracts/security/testing rules, then
-locate the existing owner before changing code. Trace callers, validation,
+locate the existing owner before changing code. Check the
+[gap register](governance/GAP_REGISTER.md) for a known problem in the area before
+fixing or rediscovering it. Trace callers, validation,
 side effects and tests. Preserve the architecture and build-file restriction;
 report contradictions instead of silently changing policy. Do not copy demo
 fallbacks, introduce parallel systems, or call documentation implemented.
