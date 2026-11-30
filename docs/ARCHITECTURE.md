@@ -1,6 +1,7 @@
 # TalentSphere — architecture as implemented
 
-Source cross-check: `431c425a`, 2026-10-23. Source inspection establishes code
+Source cross-check: `431c425a`, 2026-10-23; sections 2-4, 8, 10, 15, 18, 20 and 26
+re-checked against `d7e2610`, 2026-11-30. Source inspection establishes code
 behavior, not deployed behavior or production readiness. [SSOT.md](SSOT.md)
 remains the authority for intended product behavior and is preserved unchanged.
 This document owns implementation boundaries; [the index](INDEX.md) assigns
@@ -17,8 +18,10 @@ Requirements below are explicitly distinguished from enforcement gaps.
 ## 2. Architecture at a glance
 
 One React browser app, one Fastify API writer per database, and a PostgreSQL
-worker form a pnpm modular monolith. Most routes share the `buildApp` closure in
-`apps/api/src/server.ts`; Stripe routes use an injected dependency interface.
+worker form a pnpm modular monolith. `buildApp` in `apps/api/src/server.ts` wires
+hooks and storage, keeps the remaining routes, and registers one route module per
+feature (`apps/api/src/*-routes.ts`, ADR-022); Stripe routes use an injected
+dependency interface.
 Domain modules provide pure business functions; the API owns orchestration,
 authorization wiring, read models, persistence and integrations.
 
@@ -34,7 +37,7 @@ flowchart LR
     API -->|billing adapter| Stripe[Stripe]
     API -->|enqueue| PG
     PG -->|leased claim| Worker[Worker]
-    Worker -->|two mail handlers| Brevo[Brevo adapter / dev outbox]
+    Worker -->|three mail handlers| Brevo[Brevo adapter / dev outbox]
 ```
 
 The [API reference](engineering/API_CONTRACTS.md) owns endpoint counts and
@@ -45,10 +48,12 @@ store/table relationships and migration inventory. Do not duplicate their counts
 
 | Area        | Implemented boundary                                                                           | Limit                                                                    |
 | ----------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| Identity    | Email/password, HMAC sessions, password change and session revocation                          | No Supabase Auth, OAuth or password-reset email flow                     |
+| Identity    | Email/password, HMAC sessions in an httpOnly cookie, password change, emailed password reset and session revocation | No Supabase Auth, OAuth or refresh tokens                                |
 | Persistence | PostgreSQL core plus dedicated stores; explicit memory mode                                    | Many long-tail features are ephemeral                                    |
 | Skills      | Skill-signal ledger: evidence writes emit signals in the same transaction; the profile is computed from live signals (`GET /api/v1/skills/profile/me`, TS-07) | Evidence is the only source; matching does not read the profile yet |
 | Billing     | Stripe Checkout/Portal/SDK callback, durable subscription/invoice/event records                | Disabled by default; live acceptance unverified                          |
+| Import      | JSON Resume and CSV text parsed in the API; confirmed entries become unverified claims, with 7-day undo (ADR-033, migration 00065) | No PDF, DOCX, LinkedIn ZIP or GitHub import yet; raw file not kept       |
+| Goals       | One private career goal per person; gaps and next steps computed on read from published postings (ADR-034, migration 00066) | Plan not editable; no course or challenge recommendations                |
 | Files       | Private uploads behind an `ObjectStore` (local disk, or S3-compatible signed with SigV4), ClamAV scanning, 5-minute signed reads (ADR-020) | API only; deployed uploads refused until `clamd` is configured; no screen yet |
 | Email       | Opt-in Brevo (provider-independent service) for work-email verification, reference requests and password reset | Provider acceptance is not mailbox delivery; no push/SMS                 |
 | AI          | Local heuristic and simpler assistant scaffold                                                 | No remote model execution; saved BYO keys are not integration            |
@@ -63,6 +68,7 @@ store/table relationships and migration inventory. Do not duplicate their counts
 | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `apps/api/src/index.ts`                                     | Load environment, validate deployed configuration, build and listen                                                                                              |
 | `apps/api/src/server.ts`                                    | `buildApp`, hooks/errors, route orchestration, authorization, read models, `persist`                                                                             |
+| `apps/api/src/*-routes.ts`                                  | One route module per feature, registered from `buildApp` (ADR-022); moved out of `server.ts` one PR at a time                                                   |
 | `apps/api/src/storage/`                                     | Core and dedicated SQL/memory implementations                                                                                                                    |
 | `apps/api/src/billing-stripe.ts`, `stripe-gateway.ts`       | Billing orchestration and the only Stripe SDK boundary                                                                                                           |
 | `apps/worker/src/index.ts`, `loop.ts`, `claim.ts`, `email/` | Durable claims, event acknowledgements and transactional email (provider-independent service, Brevo adapter). `queue.ts` holds the unused `JobQueueEngine` (§18) |
@@ -137,7 +143,8 @@ The essential transaction boundaries are:
    Redirect success alone grants nothing. Billing state and event recording share
    a transaction, but subsequent background dispatch does not.
 6. API effects usually commit inline before `dispatchJob`; the worker records
-   most events and executes only the two transactional mail kinds.
+   most events and executes only the three transactional mail kinds (work-email
+   verification, reference request, password reset).
 
 Failures are not uniformly atomic across these steps. See database erasure limits,
 worker lease risks and billing retry semantics in their owning references.
@@ -154,7 +161,7 @@ Known violations stay visible in section 24 and the conflict register.
 | Change                    | Existing home                                                                             |
 | ------------------------- | ----------------------------------------------------------------------------------------- |
 | Domain rule/state machine | Owning `packages/domain/src/<context>.ts` and unit tests                                  |
-| API route                 | Existing context in `server.ts`, or existing injected billing module                      |
+| API route                 | The feature's `apps/api/src/*-routes.ts` module (ADR-022), or existing injected billing module |
 | Payload                   | Contracts schema and route parsing                                                        |
 | Persistent record         | Owning storage interface/implementation; additive migration if approved                   |
 | Async effect              | Dispatch-kind registry plus worker handler; do not acknowledge undelivered work           |
@@ -222,10 +229,11 @@ development and tests. `GET /api/v1/feature-flags` reports their effective state
 
 `main.tsx` mounts React; `App.tsx` uses BrowserRouter and a shared Layout. Public
 pages and authenticated workspaces are listed in
-[APP_FLOW.md](experience/APP_FLOW.md). Guards check token presence for UX;
-API authorization remains authoritative. State uses React hooks and SessionContext,
-not TanStack Query/Redux. `apiFetch` attaches the token and clears/redirects on a
-401 with a token; 403 retains the session. Login handles bad credentials separately.
+[APP_FLOW.md](experience/APP_FLOW.md). Guards check the non-secret signed-in marker
+for UX; API authorization remains authoritative. State uses React hooks and
+SessionContext, not TanStack Query/Redux. `apiFetch` sends the session cookie
+(`credentials: 'same-origin'`) and clears the marker and redirects on a 401 while
+signed in; 403 retains the session. Login handles bad credentials separately.
 `apiJson` adds a default 20-second timeout, JSON/error parsing, throttle timing and
 server-error masking. `RouteErrorBoundary` handles render failures.
 
@@ -260,7 +268,9 @@ other Supabase products.
 
 ## 18. Asynchronous behavior
 
-`runClaimCycle` claims up to 10 jobs under a 60-second lease, then runs handlers
+`runClaimCycle` claims at most `min(batchSize, floor(leaseMs / handlerTimeoutMs) - 1)`
+jobs (default `batchSize` 10, so 1 job with the default 60-second lease and
+30-second timeout) under the lease, then runs handlers
 sequentially with a 30-second Promise.race timeout. Default maximum attempts is 3;
 backoff is exponential with jitter and a cap. Unknown handlers dead-letter;
 permanent errors fail; transient failures retry or become dead. Cancellation is
@@ -295,8 +305,8 @@ log redaction. Hashes do not prove credential delivery or employer identity.
 The API connection's privilege can bypass RLS; policies must be tested separately.
 Cohort suppression does not by itself establish differential privacy.
 
-Assessment submission does not execute code; it can still return simulated
-`passed`/100 while storing unverified evidence with `executed:false`. Interview
+Assessment submission does not execute code; it returns `submitted` with score 0
+and stores unverified evidence with `executed:false`. Interview
 execution is also simulated and refused in staging/production. Course completion
 evidence starts `unverified` (C-20, commit `bbeb331`); per ADR-023 only a graded
 assessment may raise it. AI chat enforces a free quota, but the separate assistant query
@@ -392,6 +402,7 @@ numbering namespace. This reconciliation does not approve new architecture.
 | ADR-011 | Reticle for visible changes                                                                                                                                       | Real flow verdict required; setup alone is not verification                                  |
 | ADR-015 | [Core persistence/read model](engineering/DECISIONS.md#adr-015--persist-the-core-career-loop-keep-the-apis-maps-as-a-read-model), ratified 2026-11-26 (ADR-017) | One writer and boot hydration; move reads to SQL before scaling                              |
 | ADR-017 to ADR-029 | [Owner-delegated decisions, 2026-11-26](engineering/DECISIONS.md#owner-delegated-decisions-2026-11-26): email (Brevo), cookie session and password reset, object storage and scanning, code runner, `server.ts` split, course evidence, erasure clocks, staging and backups, beta durability scope, free-only launch, `min_cohort_k` = 10, AI quality rules | Each record lists what is built, what follows as code, and the steps only the owner can run |
+| ADR-030 to ADR-034 | [Free-tier services](engineering/DECISIONS.md#adr-030--free-tier-services-for-the-pilot-free-for-developers-list), [free security and launch checks](engineering/DECISIONS.md#adr-031--free-security-and-launch-checks-from-the-free-for-developers-review), [organization roles](engineering/DECISIONS.md#adr-032--organization-roles-decide-what-a-member-may-do-cf-14-cf-45-plan-ts-04), [profile import v1](engineering/DECISIONS.md#adr-033--profile-import-v1-text-files-parsed-in-the-api-entries-as-unverified-claims-plan-ts-08), [career goal v1](engineering/DECISIONS.md#adr-034--career-goal-v1-a-target-role-whose-skills-come-from-live-postings-plan-ts-13) | Each record lists what is built and what remains |
 | ADR-016 | [Browser UI quality gates](engineering/DECISIONS.md#adr-016--measure-ui-quality-in-a-real-browser-and-test-it-adversarially)                                 | Browser evidence, with its documented coverage limits                                        |
 
 ## 27. Agent quick reference
