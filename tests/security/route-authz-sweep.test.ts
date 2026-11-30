@@ -319,6 +319,7 @@ describe('SEC: every non-public /api/v1 route requires a valid session (A10-005)
       'apps/api/src/job-template-routes.ts',
       'apps/api/src/ai-routes.ts',
       'apps/api/src/connection-routes.ts',
+      'apps/api/src/search-routes.ts',
     ]) {
       const source = readFileSync(file, 'utf8');
       for (const m of source.matchAll(
