@@ -10,7 +10,7 @@ import {
   aggregateLearningImpactDashboard,
   computeLearningImpactMetrics,
   DomainError,
-  LEARNING_IMPACT_MIN_COHORT,
+  learningImpactCohortFloor,
   recordLearningOutcome,
   type AuthPayload,
   type Course,
@@ -147,8 +147,7 @@ export function registerLearningImpactRoutes(
     async (req: FastifyRequest<{ Params: { courseId: string } }>, reply: FastifyReply) => {
       const { courseId } = req.params;
       const query = QueryLearningImpactInputSchema.parse(req.query);
-      // The caller may ask for a stricter threshold, never a looser one (G-27).
-      const minCohortSize = Math.max(LEARNING_IMPACT_MIN_COHORT, query.minCohortSize ?? 0);
+      const minCohortSize = learningImpactCohortFloor(query.minCohortSize);
 
       let metrics = learningImpactMetricsByCourseId.get(courseId);
       if (!metrics) {

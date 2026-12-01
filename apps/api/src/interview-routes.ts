@@ -28,6 +28,7 @@ import {
   type JobApplication,
   type OrgAction,
   isPlatformAdmin,
+  assertMayViewQuestionBank,
 } from '@talentsphere/domain';
 import {
   CompensateInterviewScorecardInputSchema,
@@ -125,17 +126,7 @@ export function registerInterviewRoutes(app: FastifyInstance, deps: InterviewRou
         throw new DomainError('VALIDATION_FAILED', 'orgId query parameter is required.');
       }
 
-      // BR-173: Candidate cannot view company question bank
-      if (
-        session.roles.includes('candidate') &&
-        !session.roles.includes('recruiter') &&
-        !isPlatformAdmin(session.roles)
-      ) {
-        throw new DomainError(
-          'FORBIDDEN',
-          'Interview question bank is company-scoped and not accessible to candidates (BR-173).'
-        );
-      }
+      assertMayViewQuestionBank(session.roles);
 
       const isMember = memberMay(session.userId, orgId, 'review_candidates');
       const isAdmin = isPlatformAdmin(session.roles);

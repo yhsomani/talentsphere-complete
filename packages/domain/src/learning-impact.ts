@@ -3,6 +3,11 @@ import { DomainError } from './core.js';
 /** BR-189: outcome correlations are published only for cohorts of at least this size. */
 export const LEARNING_IMPACT_MIN_COHORT = 30;
 
+/** BR-189 floor for a request: a caller may ask for a stricter cohort, never a looser one (G-27). */
+export function learningImpactCohortFloor(requested?: number): number {
+  return Math.max(LEARNING_IMPACT_MIN_COHORT, requested ?? 0);
+}
+
 export interface LearningOutcome {
   id: string;
   userId: string;

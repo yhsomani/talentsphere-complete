@@ -57,6 +57,23 @@ export function assertPlatformAdmin(roles: string[]): void {
 }
 
 /**
+ * BR-29: an administrator cannot remove their own platform_admin role
+ * (governance lockout), the same anti-lockout rule as status changes.
+ */
+export function validateAdminRoleChange(
+  actorId: string,
+  target: { id: string; roles: readonly string[] },
+  newRoles: readonly string[]
+): void {
+  if (target.id === actorId && isPlatformAdmin(target.roles) && !isPlatformAdmin(newRoles)) {
+    throw new DomainError(
+      'POLICY_VIOLATION',
+      'Administrators cannot remove their own platform_admin role (governance lockout).'
+    );
+  }
+}
+
+/**
  * BR-28: Computes system health status distinguishing live, degraded, and maintenance states.
  */
 export function computeSystemHealth(params: {

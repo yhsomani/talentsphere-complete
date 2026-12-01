@@ -197,6 +197,7 @@ import {
   assertPlatformAdmin,
   computeSystemHealth,
   validateUserStatusTransition,
+  validateAdminRoleChange,
   updateFeatureFlagState,
   PARKED_FEATURES,
   isParkedFeatureEnabled,
@@ -5423,18 +5424,7 @@ export async function buildApp(
       }
 
       const input = AdminUpdateUserRolesInputSchema.parse(req.body);
-      // Same anti-lockout rule as status changes (BR-29): an administrator
-      // cannot strip their own administrative role.
-      if (
-        targetUser.id === session.userId &&
-        isPlatformAdmin(targetUser.roles) &&
-        !isPlatformAdmin(input.roles)
-      ) {
-        throw new DomainError(
-          'POLICY_VIOLATION',
-          'Administrators cannot remove their own platform_admin role (governance lockout).'
-        );
-      }
+      validateAdminRoleChange(session.userId, targetUser, input.roles);
       const oldRoles = [...targetUser.roles];
       const savedUser: StoredUser = { ...targetUser, roles: input.roles as Role[] };
       const auditLog = createAdminAuditLog({
