@@ -6,6 +6,10 @@ on:
       - 'scripts/audit-hosted-supabase-migrations.mjs'
       - '.github/workflows/hosted-supabase-audit.yml'
   workflow_dispatch:
+
+permissions:
+  contents: read
+
 jobs:
   audit:
     runs-on: ubuntu-latest

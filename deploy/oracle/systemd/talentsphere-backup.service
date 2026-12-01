@@ -1,0 +1,13 @@
+# Nightly encrypted off-host backup (ADR-025, GAP-101).
+# Install: see deploy/oracle/RECOVERY.md. Assumes the repository is checked
+# out at /opt/talentsphere; change WorkingDirectory and ExecStart if not.
+[Unit]
+Description=TalentSphere PostgreSQL backup
+Wants=network-online.target docker.service
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/talentsphere
+ExecStart=/usr/bin/bash deploy/oracle/backup.sh
+Nice=10

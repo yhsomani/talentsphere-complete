@@ -1,14 +1,29 @@
 name: talentsphere-staging
+# GAP-102: every container's Docker log is capped (3 files of 10 MB) so the
+# free-tier disk cannot fill (ADR-030 "Docker logs with rotation").
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   db:
     image: postgres:16-bookworm
     restart: unless-stopped
+    logging: *logging
     environment:
       POSTGRES_DB: talentsphere
       POSTGRES_USER: talentsphere
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a strong PostgreSQL password}
+      # GAP-003: the API and worker log in as talentsphere_app, a
+      # non-superuser role created on first boot. POSTGRES_USER owns the
+      # schema and is used only for migrations.
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Set a strong password for the app database role}
     volumes:
       - db_data:/var/lib/postgresql/data
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+      - ./app-role.sql:/app-role.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U talentsphere -d talentsphere"]
       interval: 10s
@@ -22,13 +37,20 @@ services:
       dockerfile: deploy/oracle/Dockerfile
       target: api
     restart: unless-stopped
+    logging: *logging
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/ready').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
     init: true
     environment:
       NODE_ENV: staging
       PORT: "4000"
       HOST: "0.0.0.0"
       STORAGE: pg
-      DATABASE_URL: postgresql://talentsphere:${POSTGRES_PASSWORD:?Required}@db:5432/talentsphere
+      DATABASE_URL: postgresql://talentsphere_app:${APP_DB_PASSWORD:?Required}@db:5432/talentsphere
       TOKEN_SECRET: ${TOKEN_SECRET:?Required}
       TRUST_PROXY: "1"
       APP_URL: https://${SITE_DOMAIN:?Required}
@@ -50,11 +72,12 @@ services:
       dockerfile: deploy/oracle/Dockerfile
       target: worker
     restart: unless-stopped
+    logging: *logging
     init: true
     environment:
       NODE_ENV: staging
       STORAGE: pg
-      DATABASE_URL: postgresql://talentsphere:${POSTGRES_PASSWORD:?Required}@db:5432/talentsphere
+      DATABASE_URL: postgresql://talentsphere_app:${APP_DB_PASSWORD:?Required}@db:5432/talentsphere
       APP_URL: https://${SITE_DOMAIN:?Required}
       EMAIL_PROVIDER: ${EMAIL_PROVIDER:-none}
       BREVO_API_KEY: ${BREVO_API_KEY:-}
@@ -72,6 +95,7 @@ services:
       dockerfile: deploy/oracle/Dockerfile
       target: web
     restart: unless-stopped
+    logging: *logging
     environment:
       SITE_DOMAIN: ${SITE_DOMAIN:?Required}
       ACME_EMAIL: ${ACME_EMAIL:?Required}

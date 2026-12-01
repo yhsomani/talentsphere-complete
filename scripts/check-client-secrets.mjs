@@ -16,11 +16,8 @@ const serverOnly = [
   'SUPABASE_SERVICE_ROLE_KEY',
   'API_AUTH_TOKEN',
   'BILLING_WEBHOOK_SECRET',
-];
-// Provider secrets added after the CI sentinels were set (GAP-010). Their
-// NAMES must never appear in the bundle (a browser bundle has no reason to
-// read them); their values are checked too whenever CI supplies a sentinel.
-const serverOnlyNamesOnly = [
+  // Provider secrets (GAP-010): CI supplies a sentinel for each since the
+  // owner approved the workflow change.
   'STRIPE_SECRET_KEY',
   'STRIPE_WEBHOOK_SECRET',
   'BREVO_API_KEY',
@@ -38,11 +35,8 @@ if (sentinels.some(({ value }) => !value || value.length < 20)) {
   console.error('Missing or short CI secret-scan sentinels; refusing an unverified pass.');
   process.exit(1);
 }
-for (const key of serverOnlyNamesOnly) {
-  const value = process.env[key];
-  if (value && value.length >= 20) sentinels.push({ key, value });
-}
-const nameChecks = [...serverOnly, ...serverOnlyNamesOnly];
+// A browser bundle has no reason to name any server-only setting either.
+const nameChecks = serverOnly;
 
 const textExtensions = new Set(['.js', '.css', '.html', '.json', '.map', '.txt']);
 const findings = [];

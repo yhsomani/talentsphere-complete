@@ -2,10 +2,13 @@ name: Oracle staging config
 on:
   pull_request:
     paths:
-      - 'deploy/oracle/**'
+      - 'deploy/**'
       - '.dockerignore'
       - '.github/workflows/oracle-staging.yml'
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   validate-compose:
@@ -13,21 +16,30 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Validate Compose model with synthetic configuration
+      - name: Validate all Compose files with synthetic configuration
         env:
           SITE_DOMAIN: staging.example.test
           ACME_EMAIL: ci@example.test
           POSTGRES_PASSWORD: ci-synthetic-only-not-a-secret
+          APP_DB_PASSWORD: ci-synthetic-app-role-not-a-secret
           TOKEN_SECRET: ci-synthetic-session-secret-at-least-32-chars
+          DATABASE_URL: postgresql://ci:synthetic@db.example.test:5432/postgres
         run: |
-          docker compose -f deploy/oracle/compose.yaml config --quiet
-          # Ensure the database is never published on the host.
-          if docker compose -f deploy/oracle/compose.yaml config --format json | jq -e '.services.db.ports // [] | length > 0'; then
-            echo 'PostgreSQL must not publish any host ports' >&2
-            exit 1
-          fi
-          # Fail if an accidental API host port is added.
-          if docker compose -f deploy/oracle/compose.yaml config --format json | jq -e '.services.api.ports // [] | length > 0'; then
-            echo 'API must only be exposed through Caddy' >&2
-            exit 1
-          fi
+          for file in deploy/oracle/compose.yaml deploy/coolify/compose.yaml deploy/oracle/compose.supabase.yaml; do
+            docker compose -f "$file" config --quiet
+            # The database and the API are never published on the host.
+            if docker compose -f "$file" config --format json | jq -e '(.services.db.ports // []) + (.services.api.ports // []) | length > 0'; then
+              echo "$file: PostgreSQL and the API must not publish host ports" >&2
+              exit 1
+            fi
+          done
+          # GAP-003: the API and worker never log in as the schema owner.
+          for file in deploy/oracle/compose.yaml deploy/coolify/compose.yaml; do
+            if docker compose -f "$file" config --format json | jq -e '[.services.api, .services.worker] | map(.environment.DATABASE_URL | startswith("postgresql://talentsphere_app:")) | all | not'; then
+              echo "$file: api and worker must use the talentsphere_app role" >&2
+              exit 1
+            fi
+          done
+      - name: Check shell scripts
+        run: |
+          bash -n deploy/oracle/backup.sh deploy/oracle/verify-restore.sh deploy/oracle/initdb/10-app-role.sh
