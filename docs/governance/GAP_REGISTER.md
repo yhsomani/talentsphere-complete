@@ -165,6 +165,7 @@ Gaps marked CLOSED above were fixed in PR #156. Where the fix differs from the r
 - **GAP-111 (R-80):** `docs/system-model/06-route-authorization.md` re-audited against `durability.ts`: every P/M label now matches `DURABLE_ROUTES` (connections, portfolio, courses, certificates, challenges and moderation are P), CF-43 lists only the modules still in memory, CF-33 points to ADR-024, and the evidence column names the route file instead of `server.ts` line numbers that no longer exist. `01-inventory-and-coverage.md` keeps its dated snapshot; its counts note gives the current durable count and defers to the generated reconciliation.
 - **GAP-112 (R-82), partly fixed:** `apps/web/src/components/CareerPaths.tsx` was imported nowhere and is deleted (the career pathways API and its tests stay). The PowerShell tier scripts are already described in `quality/TESTING.md` as tests of `clean-reinstall.ps1`, not the product. `deploy/oracle/.omc/state/` and `deploy/coolify/` are in protected `deploy/` and wait for the owner.
 - **GAP-084 (R-64), partly fixed:** the build-before-test prerequisite is written in `quality/TESTING.md`. Dropping the two missing include folders needs an edit to protected `vitest.config.ts` (owner).
+- **Mind map (R-80 follow-up):** regenerated from a fresh test run at `fb83870` (Vitest 1,714, PostgreSQL 88, Playwright 279, all passing; ID ledger kept, 32 new IDs, 18 retired). Every pipeline check passed.
 
 ## 3. Roadmap
 

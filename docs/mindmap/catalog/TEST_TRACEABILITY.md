@@ -1,27 +1,27 @@
 # Test Traceability and Gaps
 
-Generated from the graph at `032f241`; test results from `466ba74`. Back to the [feature catalog](FEATURE_CATALOG.md). Path-level test links are described in [`quality/TEST_COVERAGE_MAP.md`](../quality/TEST_COVERAGE_MAP.md).
+Generated from the graph at `fb83870`; test results from `fb83870`. Back to the [feature catalog](FEATURE_CATALOG.md). Path-level test links are described in [`quality/TEST_COVERAGE_MAP.md`](../quality/TEST_COVERAGE_MAP.md).
 
 ## Verification by module
 
 | Module                     | Feature nodes | Verified | Path-level | Not run | Failing | Unknown | Verified % |
 | -------------------------- | ------------- | -------- | ---------- | ------- | ------- | ------- | ---------- |
 | api/activity               | 67            | 12       | 55         | 0       | 0       | 0       | 18%        |
-| api/admin                  | 126           | 23       | 102        | 0       | 0       | 1       | 18%        |
+| api/admin                  | 125           | 24       | 100        | 0       | 0       | 1       | 19%        |
 | api/ai                     | 89            | 19       | 69         | 0       | 0       | 1       | 21%        |
-| api/alumni                 | 203           | 19       | 181        | 0       | 0       | 3       | 9%         |
+| api/alumni                 | 203           | 20       | 180        | 0       | 0       | 3       | 10%        |
 | api/analytics              | 45            | 9        | 36         | 0       | 0       | 0       | 20%        |
-| api/applications           | 126           | 14       | 110        | 0       | 0       | 2       | 11%        |
-| api/auth                   | 141           | 27       | 112        | 0       | 0       | 2       | 19%        |
+| api/applications           | 126           | 17       | 107        | 0       | 0       | 2       | 13%        |
+| api/auth                   | 142           | 28       | 113        | 0       | 0       | 1       | 20%        |
 | api/billing                | 176           | 16       | 141        | 0       | 0       | 19      | 9%         |
-| api/candidates             | 200           | 17       | 181        | 0       | 0       | 2       | 8%         |
-| api/career                 | 153           | 12       | 140        | 0       | 0       | 1       | 8%         |
+| api/candidates             | 201           | 21       | 178        | 0       | 0       | 2       | 10%        |
+| api/career                 | 154           | 13       | 140        | 0       | 0       | 1       | 8%         |
 | api/certificates           | 48            | 6        | 42         | 0       | 0       | 0       | 12%        |
 | api/challenges             | 108           | 12       | 95         | 0       | 0       | 1       | 11%        |
 | api/connections            | 80            | 11       | 64         | 0       | 0       | 5       | 14%        |
-| api/courses                | 134           | 10       | 124        | 0       | 0       | 0       | 7%         |
-| api/evidence               | 141           | 16       | 120        | 0       | 0       | 5       | 11%        |
-| api/feature-flags          | 22            | 8        | 13         | 0       | 0       | 1       | 36%        |
+| api/courses                | 135           | 11       | 124        | 0       | 0       | 0       | 8%         |
+| api/evidence               | 141           | 18       | 120        | 0       | 0       | 3       | 13%        |
+| api/feature-flags          | 25            | 12       | 12         | 0       | 0       | 1       | 48%        |
 | api/feedback               | 9             | 2        | 7          | 0       | 0       | 0       | 22%        |
 | api/files                  | 59            | 7        | 52         | 0       | 0       | 0       | 12%        |
 | api/gamification           | 70            | 9        | 59         | 0       | 0       | 2       | 13%        |
@@ -29,46 +29,46 @@ Generated from the graph at `032f241`; test results from `466ba74`. Back to the 
 | api/health                 | 16            | 2        | 14         | 0       | 0       | 0       | 12%        |
 | api/imports                | 96            | 17       | 77         | 0       | 0       | 2       | 18%        |
 | api/internal               | 7             | 1        | 6          | 0       | 0       | 0       | 14%        |
-| api/interviews             | 301           | 24       | 277        | 0       | 0       | 0       | 8%         |
-| api/job-templates          | 186           | 10       | 176        | 0       | 0       | 0       | 5%         |
-| api/jobs                   | 343           | 37       | 305        | 0       | 0       | 1       | 11%        |
-| api/learning               | 90            | 9        | 80         | 0       | 0       | 1       | 10%        |
+| api/interviews             | 300           | 28       | 272        | 0       | 0       | 0       | 9%         |
+| api/job-templates          | 188           | 16       | 172        | 0       | 0       | 0       | 9%         |
+| api/jobs                   | 344           | 40       | 303        | 0       | 0       | 1       | 12%        |
+| api/learning               | 91            | 11       | 79         | 0       | 0       | 1       | 12%        |
 | api/lessons                | 25            | 7        | 16         | 0       | 0       | 2       | 28%        |
-| api/moderation             | 161           | 19       | 138        | 0       | 0       | 4       | 12%        |
+| api/moderation             | 162           | 21       | 137        | 0       | 0       | 4       | 13%        |
 | api/modules                | 36            | 1        | 35         | 0       | 0       | 0       | 3%         |
-| api/networking             | 98            | 11       | 87         | 0       | 0       | 0       | 11%        |
+| api/networking             | 99            | 12       | 87         | 0       | 0       | 0       | 12%        |
 | api/notifications          | 73            | 9        | 64         | 0       | 0       | 0       | 12%        |
-| api/organizations          | 118           | 11       | 107        | 0       | 0       | 0       | 9%         |
+| api/organizations          | 119           | 14       | 105        | 0       | 0       | 0       | 12%        |
 | api/portfolio              | 103           | 12       | 86         | 0       | 0       | 5       | 12%        |
 | api/profile                | 56            | 8        | 47         | 0       | 0       | 1       | 14%        |
 | api/ready                  | 8             | 1        | 7          | 0       | 0       | 0       | 12%        |
-| api/recruiter              | 325           | 24       | 301        | 0       | 0       | 0       | 7%         |
+| api/recruiter              | 327           | 32       | 295        | 0       | 0       | 0       | 10%        |
 | api/references             | 11            | 1        | 9          | 0       | 0       | 1       | 9%         |
-| api/referrals              | 81            | 8        | 73         | 0       | 0       | 0       | 10%        |
-| api/reputation             | 306           | 35       | 269        | 0       | 0       | 2       | 11%        |
+| api/referrals              | 84            | 11       | 73         | 0       | 0       | 0       | 13%        |
+| api/reputation             | 306           | 39       | 265        | 0       | 0       | 2       | 13%        |
 | api/resumes                | 121           | 11       | 109        | 0       | 0       | 1       | 9%         |
 | api/salaries               | 111           | 10       | 101        | 0       | 0       | 0       | 9%         |
 | api/search                 | 90            | 14       | 75         | 0       | 0       | 1       | 16%        |
-| api/settings               | 168           | 17       | 145        | 0       | 0       | 6       | 10%        |
-| api/skills                 | 296           | 34       | 259        | 0       | 0       | 3       | 11%        |
-| api/threads                | 108           | 18       | 88         | 0       | 0       | 2       | 17%        |
+| api/settings               | 168           | 18       | 145        | 0       | 0       | 5       | 11%        |
+| api/skills                 | 297           | 37       | 257        | 0       | 0       | 3       | 12%        |
+| api/threads                | 108           | 19       | 87         | 0       | 0       | 2       | 18%        |
 | api/verify                 | 12            | 3        | 9          | 0       | 0       | 0       | 25%        |
 | api/xp                     | 7             | 1        | 6          | 0       | 0       | 0       | 14%        |
 | web/landing                | 4             | 1        | 1          | 0       | 0       | 2       | 25%        |
 | web/*                      | 2             | 0        | 0          | 0       | 0       | 2       | 0%         |
 | web/admin                  | 28            | 1        | 14         | 0       | 0       | 13      | 4%         |
 | web/applications           | 25            | 1        | 14         | 0       | 0       | 10      | 4%         |
-| web/assessments            | 31            | 1        | 14         | 0       | 0       | 16      | 3%         |
+| web/assessments            | 33            | 1        | 15         | 0       | 0       | 17      | 3%         |
 | web/career                 | 30            | 1        | 12         | 0       | 0       | 17      | 3%         |
 | web/checkout               | 2             | 1        | 0          | 0       | 0       | 1       | 50%        |
-| web/dashboard              | 16            | 1        | 5          | 0       | 0       | 10      | 6%         |
+| web/dashboard              | 17            | 1        | 5          | 0       | 0       | 11      | 6%         |
 | web/evidence               | 113           | 1        | 34         | 0       | 0       | 78      | 1%         |
 | web/forgot-password        | 20            | 0        | 0          | 0       | 0       | 20      | 0%         |
 | web/goal                   | 28            | 1        | 12         | 0       | 0       | 15      | 4%         |
 | web/hiring                 | 156           | 2        | 65         | 0       | 0       | 89      | 1%         |
 | web/import                 | 58            | 1        | 19         | 0       | 0       | 38      | 2%         |
-| web/jobs                   | 49            | 2        | 21         | 0       | 0       | 26      | 4%         |
-| web/learning               | 41            | 2        | 20         | 0       | 0       | 19      | 5%         |
+| web/jobs                   | 53            | 2        | 23         | 0       | 0       | 28      | 4%         |
+| web/learning               | 43            | 2        | 21         | 0       | 0       | 20      | 5%         |
 | web/login                  | 25            | 1        | 10         | 0       | 0       | 14      | 4%         |
 | web/messages               | 41            | 1        | 10         | 0       | 0       | 30      | 2%         |
 | web/network                | 40            | 1        | 18         | 0       | 0       | 21      | 2%         |
@@ -83,7 +83,7 @@ Generated from the graph at `032f241`; test results from `466ba74`. Back to the 
 | web/signup                 | 27            | 1        | 12         | 0       | 0       | 14      | 4%         |
 | web/terms                  | 2             | 1        | 0          | 0       | 0       | 1       | 50%        |
 | web/verify                 | 13            | 1        | 6          | 0       | 0       | 6       | 8%         |
-| web/shared-components      | 130           | 0        | 0          | 0       | 0       | 130     | 0%         |
+| web/shared-components      | 118           | 0        | 0          | 0       | 0       | 118     | 0%         |
 | worker/admin               | 3             | 0        | 0          | 0       | 0       | 3       | 0%         |
 | worker/ai                  | 3             | 0        | 0          | 0       | 0       | 3       | 0%         |
 | worker/alumni              | 7             | 0        | 0          | 0       | 0       | 7       | 0%         |
@@ -159,18 +159,18 @@ Generated from the graph at `032f241`; test results from `466ba74`. Back to the 
 | MIN-182 | Submit billing/portal | POST /api/v1/billing/portal                 | IMPLEMENTED |
 | MIN-183 | Submit billing/portal | POST /api/v1/billing/portal [disabled-mode] | UNKNOWN     |
 
-## Failure branches (379)
+## Failure branches (378)
 
-Asserted by message text in a passing test: 7. Only the endpoint is tested: 371. No evidence: 1. Not run: 0.
+Asserted by message text in a passing test: 7. Only the endpoint is tested: 370. No evidence: 1. Not run: 0.
 
-## Ephemeral endpoint capabilities (150 of 301)
+## Ephemeral endpoint capabilities (146 of 301)
 
 Their state lives in API process memory and is lost on restart. Grouped by module.
 
 | Module        | Count | Capabilities                                                                                                                          |
 | ------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | activity      | 5     | MIN-012, MIN-013, MIN-014, MIN-158, MIN-159                                                                                           |
-| admin         | 5     | MIN-017, MIN-018, MIN-145, MIN-146, MIN-160                                                                                           |
+| admin         | 2     | MIN-017, MIN-160                                                                                                                      |
 | ai            | 6     | MIN-019, MIN-020, MIN-021, MIN-161, MIN-162, MIN-163                                                                                  |
 | alumni        | 11    | MIN-022, MIN-023, MIN-024, MIN-025, MIN-026, MIN-164, MIN-165, MIN-166, MIN-167, MIN-168, MIN-169                                     |
 | analytics     | 3     | MIN-027, MIN-028, MIN-170                                                                                                             |
@@ -193,7 +193,7 @@ Their state lives in API process memory and is lost on restart. Grouped by modul
 | resumes       | 7     | MIN-008, MIN-119, MIN-120, MIN-121, MIN-156, MIN-263, MIN-264                                                                         |
 | salaries      | 5     | MIN-009, MIN-122, MIN-123, MIN-124, MIN-265                                                                                           |
 | search        | 5     | MIN-010, MIN-125, MIN-126, MIN-127, MIN-128                                                                                           |
-| settings      | 2     | MIN-267, MIN-269                                                                                                                      |
+| settings      | 1     | MIN-269                                                                                                                               |
 | skills        | 14    | MIN-011, MIN-133, MIN-134, MIN-135, MIN-136, MIN-137, MIN-138, MIN-271, MIN-272, MIN-273, MIN-274, MIN-275, MIN-276, MIN-277          |
 | xp            | 1     | MIN-142                                                                                                                               |
 
@@ -202,9 +202,9 @@ Their state lives in API process memory and is lost on restart. Grouped by modul
 ```mermaid
 flowchart LR
   gaps(("Implementation gaps"))
-  gaps --> g0["ephemeral: 150"]
+  gaps --> g0["ephemeral: 146"]
   gaps --> g1["no API call found in this screen file: 5"]
   gaps --> g2["no first-party web caller found: 217"]
   gaps --> g3["no linked test: 2"]
-  gaps --> gdoc["registry features with no code or test: 105"]
+  gaps --> gdoc["registry features with no code or test: 107"]
 ```
