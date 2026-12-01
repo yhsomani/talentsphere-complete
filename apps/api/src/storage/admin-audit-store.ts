@@ -50,24 +50,35 @@ function toAuditLog(row: AuditRow): AdminAuditLog {
   };
 }
 
+/**
+ * Inserts one audit row. Shared with the core store, so an admin change and
+ * its audit row commit in one transaction (GAP-006).
+ */
+export async function insertAdminAuditLog(
+  db: Pick<pg.PoolClient, 'query'>,
+  log: AdminAuditLog
+): Promise<void> {
+  await db.query(
+    `INSERT INTO public.admin_audit_logs
+       (id, event_name, actor_id, target_id, target_type, metadata, created_at)
+     VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+    [
+      log.id,
+      log.eventName,
+      log.actorId,
+      log.targetId ?? null,
+      log.targetType ?? null,
+      JSON.stringify(log.metadata),
+      log.createdAt,
+    ]
+  );
+}
+
 export class PgAdminAuditStore implements AdminAuditStore {
   constructor(private readonly pool: pg.Pool) {}
 
   async append(log: AdminAuditLog): Promise<void> {
-    await this.pool.query(
-      `INSERT INTO public.admin_audit_logs
-         (id, event_name, actor_id, target_id, target_type, metadata, created_at)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-      [
-        log.id,
-        log.eventName,
-        log.actorId,
-        log.targetId ?? null,
-        log.targetType ?? null,
-        JSON.stringify(log.metadata),
-        log.createdAt,
-      ]
-    );
+    await insertAdminAuditLog(this.pool, log);
   }
 
   async list(query: AdminAuditQuery): Promise<AdminAuditLog[]> {

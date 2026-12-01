@@ -1,6 +1,7 @@
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import { buildApp } from '../../apps/api/src/server.js';
+import { MemoryPasswordResetStore } from '../../apps/api/src/storage/password-reset-store.js';
 
 // Password reset (ADR-019) through the API: the request answers the same way
 // for unknown emails; a link works once, ends every session and does not sign
@@ -112,5 +113,52 @@ describe('Password reset (ADR-019)', () => {
     const res = await request(email);
     expect(res.statusCode).toBe(202);
     expect((await resetJobs()).length).toBe(before);
+  });
+});
+
+// GAP-004: a deployed API without email delivery stores no reset token and
+// queues no job, and still answers exactly as it does for an unknown email.
+describe('Password reset without email delivery (deployed)', () => {
+  let prodApp: FastifyInstance;
+
+  beforeAll(async () => {
+    prodApp = await buildApp({
+      NODE_ENV: 'production',
+      STORAGE: 'memory',
+      PORT: 0,
+      LOG_LEVEL: 'error',
+    });
+    await prodApp.ready();
+    const res = await prodApp.inject({
+      method: 'POST',
+      url: '/api/v1/auth/register',
+      payload: {
+        email: 'no.delivery@example.com',
+        password: 'Password123!Secure',
+        fullName: 'No Delivery',
+        role: 'candidate',
+      },
+    });
+    expect(res.statusCode).toBe(201);
+  });
+
+  afterAll(async () => {
+    vi.restoreAllMocks();
+    await prodApp?.close();
+  });
+
+  it('stores no token and answers like an unknown email', async () => {
+    const created = vi.spyOn(MemoryPasswordResetStore.prototype, 'create');
+    const request = (email: string) =>
+      prodApp.inject({
+        method: 'POST',
+        url: '/api/v1/auth/password-reset/request',
+        payload: { email },
+      });
+    const known = await request('no.delivery@example.com');
+    const unknown = await request('nobody.at.all@example.com');
+    expect(known.statusCode).toBe(202);
+    expect(known.body).toBe(unknown.body);
+    expect(created).not.toHaveBeenCalled();
   });
 });

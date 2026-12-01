@@ -45,6 +45,14 @@ export const httpUrl = (max = 2048) =>
       'Use a link that starts with http:// or https://'
     );
 
+const uuidSchema = z.string().uuid();
+/**
+ * Whether a path id can name a row in a `uuid` column. Stores call it before
+ * querying, so a malformed id from the URL is "not found" (404), never a
+ * database error (GAP-014).
+ */
+export const isUuid = (value: string): boolean => uuidSchema.safeParse(value).success;
+
 /** Minor units (cents); 1e12 is ten billion in the major unit — far above any salary. */
 export const MAX_SALARY_MINOR = 1_000_000_000_000;
 const salaryMinor = () => z.number().int().nonnegative().max(MAX_SALARY_MINOR);

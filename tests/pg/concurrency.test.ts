@@ -393,6 +393,18 @@ describe('Concurrency and integrity on PostgreSQL', () => {
     });
     expect(snapshot.statusCode).toBe(200);
     expect(snapshot.headers['x-talentsphere-durability']).toBe('ephemeral');
+    // Admin account changes and erasure execution write PostgreSQL rows
+    // (GAP-046), so they carry no label, refusals included.
+    for (const [method, url, payload] of [
+      ['GET', '/api/v1/admin/users', undefined],
+      ['PATCH', `/api/v1/admin/users/${cand.user.id}/status`, { status: 'suspended' }],
+      ['PATCH', `/api/v1/admin/users/${cand.user.id}/roles`, { roles: ['candidate'] }],
+      ['POST', '/api/v1/settings/erasure/execute', { currentPassword: 'wrong-password-here' }],
+    ] as const) {
+      const res = await app.inject({ method, url, headers: auth, payload: payload as never });
+      expect(res.statusCode).toBeGreaterThanOrEqual(400);
+      expect(res.headers['x-talentsphere-durability']).toBeUndefined();
+    }
   });
 
   it('strips one-time credentials from a job payload once the job is finished', async () => {

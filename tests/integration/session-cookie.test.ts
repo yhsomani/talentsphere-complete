@@ -3,6 +3,7 @@ import type { FastifyInstance } from 'fastify';
 import { buildApp } from '../../apps/api/src/server.js';
 import {
   cookieCsrfProblem,
+  mayReturnTokenInBody,
   readCookie,
   sessionTokenOf,
 } from '../../apps/api/src/session-cookie.js';
@@ -94,7 +95,10 @@ describe('Session cookie (ADR-019)', () => {
     });
     expect(old.statusCode).toBe(401);
     cookie = renewed;
-    bearer = JSON.parse(res.body).token;
+    // A browser call (Origin set) gets the cookie only (ADR-035); the cookie
+    // value is the session token.
+    expect(JSON.parse(res.body)).not.toHaveProperty('token');
+    bearer = decodeURIComponent(renewed.slice('ts_session='.length));
   });
 
   it('still accepts the Bearer header, with no CSRF header needed', async () => {
@@ -120,6 +124,64 @@ describe('Session cookie (ADR-019)', () => {
     });
     expect(res.statusCode).toBe(200);
     expect(String(res.headers['set-cookie'])).toMatch(/^ts_session=/);
+  });
+
+  // ADR-035 (GAP-002): a browser gets the httpOnly cookie only; the token stays
+  // out of the response body, where page script could read it.
+  it.each([
+    ['the CSRF header the web app sends', { 'x-talentsphere-csrf': '1' }],
+    ['an Origin header', { origin: 'http://localhost:5173' }],
+  ])('keeps the token out of a browser sign-in body (%s)', async (_label, headers) => {
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/v1/auth/login',
+      headers,
+      payload: { email: 'cookie.candidate@example.com', password: 'Password123!Secure' },
+    });
+    expect(res.statusCode).toBe(200);
+    const body = JSON.parse(res.body);
+    expect(body).not.toHaveProperty('token');
+    expect(body.user.email).toBe('cookie.candidate@example.com');
+    expect(String(res.headers['set-cookie'])).toMatch(/^ts_session=[^;]+; Path=\/api; HttpOnly/);
+  });
+
+  it('returns the token to a Node script that signs in with the built-in fetch', async () => {
+    const address = await app.listen({ port: 0, host: '127.0.0.1' });
+    const res = await fetch(`${address}/api/v1/auth/login`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        email: 'cookie.candidate@example.com',
+        password: 'Password123!Secure',
+      }),
+    });
+    expect(res.status).toBe(200);
+    expect(typeof (await res.json()).token).toBe('string');
+  });
+
+  it('keeps the token out of a browser registration body', async () => {
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/v1/auth/register',
+      headers: { 'x-talentsphere-csrf': '1', origin: 'http://localhost:5173' },
+      payload: {
+        email: 'cookie.browser@example.com',
+        password: 'Password123!Secure',
+        fullName: 'Browser Candidate',
+        role: 'candidate',
+      },
+    });
+    expect(res.statusCode).toBe(201);
+    expect(JSON.parse(res.body)).not.toHaveProperty('token');
+    expect(String(res.headers['set-cookie'])).toMatch(/^ts_session=/);
+  });
+
+  it('still returns the token to an API client that sends no browser headers', () => {
+    expect(mayReturnTokenInBody({})).toBe(true);
+    expect(mayReturnTokenInBody({ authorization: 'Bearer x' })).toBe(true);
+    // Node's built-in fetch sends Sec-Fetch-Mode, so it must not count as a browser.
+    expect(mayReturnTokenInBody({ 'sec-fetch-mode': 'cors' })).toBe(true);
+    expect(mayReturnTokenInBody({ 'x-talentsphere-csrf': '1' })).toBe(false);
   });
 
   it('parses cookies and picks the Bearer header first', () => {

@@ -10,6 +10,7 @@ import { apiJson } from '../lib/api.js';
 import { NOTIFICATIONS_EVENT } from '../lib/notifications.js';
 import { CommandPalette } from './CommandPalette.js';
 import { RouteErrorBoundary } from './RouteErrorBoundary.js';
+import { DurabilityNotice } from './DurabilityNotice.js';
 
 /**
  * Support contact is configuration, not copy: an address that nobody reads
@@ -483,6 +484,7 @@ export const Layout: React.FC = () => {
         }
       />
       <main id="main-content" tabIndex={-1} className="site-main container">
+        <DurabilityNotice />
         <RouteErrorBoundary resetKey={location.pathname}>
           <Outlet />
         </RouteErrorBoundary>

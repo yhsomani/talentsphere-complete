@@ -101,10 +101,6 @@ export const ResumesPage: React.FC = () => {
         title="Resumes"
         intro="Create a resume. You can change the details later, and each one keeps its own template."
       />
-      {/* shortcut: this module keeps data in server memory, a restart clears it, upgrade when moved to durable storage */}
-      <Notice tone="info" style={{ marginBottom: spacing.lg }} data-testid="ephemeral-notice">
-        This page is not saved permanently yet. A server restart clears your resumes.
-      </Notice>
 
       <Card style={{ marginBottom: spacing.lg }}>
         <CardContent style={{ padding: spacing.lg }}>

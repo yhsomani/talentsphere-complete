@@ -1,4 +1,5 @@
 import type pg from 'pg';
+import { isUuid } from '@talentsphere/contracts';
 import { DomainError, MAX_ACTIVE_SAVED_SEARCHES, type SavedSearch } from '@talentsphere/domain';
 
 /** Saved-search CRUD is immediately authoritative in SQL in pg mode. */
@@ -112,6 +113,7 @@ export class PgSavedSearchStore implements SavedSearchStore {
   }
 
   async get(id: string): Promise<SavedSearch | null> {
+    if (!isUuid(id)) return null;
     const rows = await this.pool.query<Row>('SELECT * FROM public.saved_searches WHERE id = $1', [
       id,
     ]);
@@ -199,6 +201,7 @@ export class PgSavedSearchStore implements SavedSearchStore {
   }
 
   async remove(id: string, userId: string): Promise<void> {
+    if (!isUuid(id)) throw new DomainError('NOT_FOUND', 'Saved search no longer exists.');
     const rows = await this.pool.query(
       'DELETE FROM public.saved_searches WHERE id = $1 AND user_id = $2',
       [id, userId]

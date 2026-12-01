@@ -17,6 +17,7 @@ import { PARKED_ROUTES } from './parked.js';
 import {
   clearedSessionCookie,
   cookieCsrfProblem,
+  mayReturnTokenInBody,
   sessionCookie,
   sessionTokenOf,
 } from './session-cookie.js';
@@ -27,6 +28,7 @@ import {
 } from './billing-stripe.js';
 import { createStripeGateway, type StripeGateway } from './stripe-gateway.js';
 import { eraseUserFiles, registerFileRoutes } from './file-routes.js';
+import { deriveFileUrlKey, requestIdFrom, serializeRequest } from './log-safety.js';
 import { registerSkillRoutes } from './skill-routes.js';
 import { registerImportRoutes } from './import-routes.js';
 import { registerSavedJobRoutes } from './saved-job-routes.js';
@@ -91,6 +93,8 @@ import {
   passwordResetTokenUsable,
   PASSWORD_RESET_WINDOW_MS,
   recentLoginFailures,
+  loginAttemptsPerAddressMax,
+  loginAddressKey,
   loginFailureDecision,
   createSessionToken,
   verifySessionToken,
@@ -369,6 +373,12 @@ export async function buildApp(
 
   const app = Fastify({
     trustProxy: parseTrustProxy(env.TRUST_PROXY),
+    // GAP-070: a client that stops sending is dropped after 10 s of silence; a
+    // whole request must arrive within 60 s (a 5 MB upload at about 1 Mbit/s);
+    // idle keep-alive sockets close after 5 s.
+    connectionTimeout: 10_000,
+    requestTimeout: 60_000,
+    keepAliveTimeout: 5_000,
     logger: {
       level: env.LOG_LEVEL,
       redact: [
@@ -380,14 +390,10 @@ export async function buildApp(
         'token',
         'accessToken',
       ],
+      serializers: { req: serializeRequest },
     },
-    genReqId: (req) => {
-      const existing = req.headers['x-request-id'];
-      if (typeof existing === 'string' && existing.length > 0) {
-        return existing;
-      }
-      return `req_${crypto.randomUUID()}`;
-    },
+    // GAP-008: a client id is kept only when short and plain, so it cannot forge log lines.
+    genReqId: (req) => requestIdFrom(req.headers['x-request-id']),
   });
 
   // Phase 1 (production audit): persistence goes through createStorage().
@@ -503,6 +509,9 @@ export async function buildApp(
   await app.register(cors, {
     origin: env.CORS_ALLOWED_ORIGINS.split(',').map((o) => o.trim()),
     credentials: true,
+    // The web app reads the durability label (GAP-060); a cross-origin
+    // deployment would hide it without this.
+    exposedHeaders: ['x-talentsphere-durability'],
   });
 
   await app.register(rateLimit, {
@@ -951,6 +960,36 @@ export async function buildApp(
     }
   };
 
+  // Sign-in attempts per client address, whatever email they name (GAP-007).
+  // Refused before any password hash is computed. In memory, per process,
+  // like the limiter store.
+  const loginAttemptsByAddress = new Map<string, number[]>();
+  const loginAddressMax = loginAttemptsPerAddressMax(env.AUTH_RATE_LIMIT_MAX_REQUESTS);
+  let lastLoginAddressSweepMs = 0;
+  const loginAddressRefused = (ip: string): boolean => {
+    const address = loginAddressKey(ip);
+    const now = Date.now();
+    const recent = recentLoginFailures(loginAttemptsByAddress.get(address) || [], now);
+    if (loginFailureDecision(recent.length, loginAddressMax) === 'refuse') return true;
+    loginAttemptsByAddress.set(address, [...recent, now]);
+    // Sweep at most once a minute, so a spread-out attack cannot make every
+    // sign-in walk the whole map.
+    if (loginAttemptsByAddress.size > 10_000 && now - lastLoginAddressSweepMs >= 60_000) {
+      lastLoginAddressSweepMs = now;
+      for (const [key, times] of loginAttemptsByAddress) {
+        if (recentLoginFailures(times, now).length === 0) loginAttemptsByAddress.delete(key);
+      }
+    }
+    return false;
+  };
+  // A successful sign-in does not count against its address (offices and
+  // campuses share one), but it clears only its own attempt: a valid account
+  // must not reset the window for guesses at other accounts.
+  const forgetLoginAttempt = (ip: string): void => {
+    const times = loginAttemptsByAddress.get(loginAddressKey(ip));
+    if (times && times.length > 0) times.pop();
+  };
+
   app.post(
     '/api/v1/auth/register',
     { config: registerRateLimit },
@@ -981,7 +1020,7 @@ export async function buildApp(
       reply.header('set-cookie', sessionCookie(token, secureCookie));
       return reply.status(201).send({
         message: 'Registration successful',
-        token,
+        ...(mayReturnTokenInBody(req.headers) ? { token } : {}),
         user: {
           id: userId,
           email: storedUser.email,
@@ -997,6 +1036,13 @@ export async function buildApp(
     { config: loginRateLimit },
     async (req: FastifyRequest, reply: FastifyReply) => {
       const input = LoginInputSchema.parse(req.body);
+      if (loginAddressRefused(req.ip)) {
+        req.log.warn({ event: 'auth.login_address_refused' }, 'sign-in refused for this address');
+        throw new DomainError(
+          'RATE_LIMIT_EXCEEDED',
+          'Too many sign-in attempts from this network. Wait 15 minutes, then try again.'
+        );
+      }
       const emailKey = input.email.toLowerCase();
       const failures = recentLoginFailures(loginFailuresByEmail.get(emailKey) || [], Date.now());
       if (loginFailureDecision(failures.length, env.AUTH_ACCOUNT_FAILURE_MAX) === 'refuse') {
@@ -1022,6 +1068,7 @@ export async function buildApp(
         throw new DomainError('UNAUTHENTICATED', 'Invalid email or password.');
       }
       loginFailuresByEmail.delete(emailKey);
+      forgetLoginAttempt(req.ip);
 
       // Transparent upgrade: hashes written at the old work factor (10k
       // iterations) are re-hashed at the current one while the plaintext is in
@@ -1051,7 +1098,7 @@ export async function buildApp(
       reply.header('set-cookie', sessionCookie(token, secureCookie));
       return reply.status(200).send({
         message: 'Login successful',
-        token,
+        ...(mayReturnTokenInBody(req.headers) ? { token } : {}),
         user: {
           id: user.id,
           email: user.email,
@@ -1130,7 +1177,7 @@ export async function buildApp(
       reply.header('set-cookie', sessionCookie(token, secureCookie));
       return reply.status(200).send({
         message: 'Password changed. You have been signed out everywhere else.',
-        token,
+        ...(mayReturnTokenInBody(req.headers) ? { token } : {}),
       });
     }
   );
@@ -1156,7 +1203,20 @@ export async function buildApp(
     async (req: FastifyRequest, reply: FastifyReply) => {
       const input = PasswordResetRequestInputSchema.parse(req.body);
       const user = usersByEmail.get(input.email.toLowerCase());
-      if (user) {
+      // Without a mail provider a deployed API would store a reset token and
+      // queue a job that can only fail (GAP-004). It answers the same 202, so
+      // the response never says whether delivery or the account exists, and
+      // stores and queues nothing.
+      const deliveryOff =
+        (env.NODE_ENV === 'production' || env.NODE_ENV === 'staging') &&
+        !emailDeliveryConfigured(env);
+      if (deliveryOff) {
+        req.log.warn(
+          { event: 'auth.password_reset_unavailable' },
+          'Password reset requested but email delivery is not configured; nothing was sent.'
+        );
+      }
+      if (user && !deliveryOff) {
         const nowMs = Date.now();
         const sent = await storage.passwordResets.countSince(
           user.id,
@@ -1289,7 +1349,7 @@ export async function buildApp(
     reply.header('set-cookie', sessionCookie(token, secureCookie));
     return reply.status(200).send({
       message: 'Signed out of every other device. This one stays signed in.',
-      token,
+      ...(mayReturnTokenInBody(req.headers) ? { token } : {}),
     });
   });
 
@@ -3331,7 +3391,7 @@ export async function buildApp(
         coursesById.get(cert.courseId)
       );
 
-      await storage.lms.saveCertificate(revoked);
+      await storage.lms.revokeCertificate(revoked, session.userId);
       certificatesByNumber.set(revoked.certificateNumber, revoked);
       certificatesByProofHash.set(revoked.verificationProofHash, revoked);
       if (revoked.enrollmentId) certificatesByEnrollmentId.set(revoked.enrollmentId, revoked);
@@ -4877,7 +4937,7 @@ export async function buildApp(
           ? new ClamdScanner(env.CLAMAV_HOST, env.CLAMAV_PORT)
           : null,
     deployed: isDeployed(env),
-    urlSecret: env.TOKEN_SECRET ?? crypto.randomBytes(32).toString('hex'),
+    urlSecret: deriveFileUrlKey(env.TOKEN_SECRET ?? crypto.randomBytes(32).toString('hex')),
     extractUser,
     log: app.log,
   };
@@ -5314,8 +5374,6 @@ export async function buildApp(
       validateUserStatusTransition(oldStatus, input.status, session.userId, targetUser.id);
 
       const savedUser: StoredUser = { ...targetUser, status: input.status };
-      await persist({ kind: 'user', value: savedUser, base: targetUser });
-
       const auditLog = createAdminAuditLog({
         eventName: 'USER_STATUS_UPDATED',
         actorId: session.userId,
@@ -5327,7 +5385,11 @@ export async function buildApp(
           reason: input.reason,
         },
       });
-      await storage.adminAudit.append(auditLog);
+      // The change and its audit row commit together (GAP-006).
+      await persist(
+        { kind: 'user', value: savedUser, base: targetUser },
+        { kind: 'adminAudit', value: auditLog }
+      );
 
       await dispatchJob({
         type: 'admin.user.status_updated',
@@ -5380,8 +5442,6 @@ export async function buildApp(
       }
       const oldRoles = [...targetUser.roles];
       const savedUser: StoredUser = { ...targetUser, roles: input.roles as Role[] };
-      await persist({ kind: 'user', value: savedUser, base: targetUser });
-
       const auditLog = createAdminAuditLog({
         eventName: 'USER_ROLES_UPDATED',
         actorId: session.userId,
@@ -5392,7 +5452,11 @@ export async function buildApp(
           newRoles: input.roles,
         },
       });
-      await storage.adminAudit.append(auditLog);
+      // The change and its audit row commit together (GAP-006).
+      await persist(
+        { kind: 'user', value: savedUser, base: targetUser },
+        { kind: 'adminAudit', value: auditLog }
+      );
 
       return reply.status(200).send({
         message: 'User roles updated successfully.',
@@ -5584,8 +5648,11 @@ export async function buildApp(
   // Trust, Safety & Content Moderation Endpoints (F-24, BR-34, BR-68, BR-125, BR-154, WIT-008, WIT-013)
   // =========================================================================
 
-  // 1. Scan content for abuse prior to publication (BR-125)
+  // 1. Scan content for abuse prior to publication (BR-125). Signed-in only
+  // (GAP-011): an anonymous scan is free compute and lets anyone tune spam
+  // against the filter without an account.
   app.post('/api/v1/moderation/scan', async (req: FastifyRequest, reply: FastifyReply) => {
+    extractUser(req);
     const input = ScanContentInputSchema.parse(req.body);
     const scanResult = scanContentForAbuse(input.text);
     return reply.status(200).send({ scanResult });
@@ -5691,7 +5758,8 @@ export async function buildApp(
     assertModeratorAuthority(session.roles);
 
     const query = req.query as
-      { status?: string; targetType?: string; severity?: string } | undefined;
+      | { status?: string; targetType?: string; severity?: string }
+      | undefined;
     let list = Array.from(moderationReportsById.values());
 
     if (query?.status) {
@@ -6828,6 +6896,11 @@ export async function buildApp(
 
   function applyToReadModel(op: CoreOp): void {
     switch (op.kind) {
+      case 'adminAudit': {
+        // PostgreSQL wrote the row in the commit; memory mode keeps its trail here.
+        if (!storage.core.durable) void storage.adminAudit.append(op.value);
+        return;
+      }
       case 'user': {
         const previous = usersById.get(op.value.id);
         if (previous && usersByEmail.get(previous.email.toLowerCase())?.id === previous.id) {

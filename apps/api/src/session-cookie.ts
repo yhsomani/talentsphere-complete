@@ -69,6 +69,19 @@ export function cookieCsrfProblem(
   return null;
 }
 
+/**
+ * Whether a sign-in response may also carry the session token in its body
+ * (GAP-002, ADR-035). A browser call is recognised by the CSRF header the web
+ * app always sends, or by the Origin header a browser adds to every POST and
+ * page script cannot remove. A browser gets the httpOnly cookie only, so a
+ * script injected into the page cannot read the token from the response. API
+ * clients and scripts, which send neither, still receive it. Sec-Fetch-Mode is
+ * deliberately not a signal: Node's built-in fetch sends it too.
+ */
+export function mayReturnTokenInBody(headers: IncomingHttpHeaders): boolean {
+  return !(headers[CSRF_HEADER] || headers.origin);
+}
+
 /** Set-Cookie value that stores a session token. */
 export function sessionCookie(token: string, secure: boolean): string {
   return [

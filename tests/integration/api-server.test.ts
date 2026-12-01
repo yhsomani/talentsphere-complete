@@ -123,6 +123,24 @@ describe('Fastify Modular API Server Integration (E-09, E-10)', () => {
       expect(response.headers['x-request-id']).toBe(customReqId);
     });
 
+    it('sets server timeouts (GAP-070)', async () => {
+      expect(app.initialConfig.connectionTimeout).toBe(10_000);
+      expect(
+        (app.initialConfig as { requestTimeout?: number }).requestTimeout ??
+          app.server.requestTimeout
+      ).toBe(60_000);
+      expect(app.initialConfig.keepAliveTimeout).toBe(5_000);
+    });
+
+    it('replaces an oversized or unsafe x-request-id with a server id (GAP-008)', async () => {
+      const response = await app.inject({
+        method: 'GET',
+        url: '/health',
+        headers: { 'x-request-id': 'x'.repeat(500) },
+      });
+      expect(response.headers['x-request-id']).toMatch(/^req_[0-9a-f-]{36}$/);
+    });
+
     it('attaches Helmet security headers', async () => {
       const response = await app.inject({
         method: 'GET',

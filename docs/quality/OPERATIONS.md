@@ -108,7 +108,7 @@ repository actually requires today.
 | `CORS_ALLOWED_ORIGINS`         | The web origin(s); localhost is refused in production.                        |
 | `BILLING_MODE`                 | `disabled` (default), `simulated` (no payment; refused in production), or `stripe` (configured provider). |
 | `BILLING_WEBHOOK_SECRET`       | Unset ⇒ the billing webhook answers 503 to everything.                        |
-| `AUTH_RATE_LIMIT_MAX_REQUESTS` | Login attempts per IP+email and sign-ups per IP per window (default 10).      |
+| `AUTH_RATE_LIMIT_MAX_REQUESTS` | Login attempts per IP+email and sign-ups per IP per window (default 10). Unsuccessful sign-ins from one IP (an IPv6 /64), whatever the email, are capped at twice this (default 20 per 15 minutes, GAP-007); successful ones do not count. |
 | `AUTH_ACCOUNT_FAILURE_MAX`     | Failed sign-ins per account (any address) per 15 minutes before 429 (default 50). |
 | `RATE_LIMIT_MAX_REQUESTS` / `RATE_LIMIT_WINDOW_MS` | Global limiter per signed-in account (per address when anonymous); default 300 per minute. |
 | `TRUST_PROXY`                  | **Required behind a load balancer** (e.g. `1`): otherwise every anonymous client shares the proxy's address and one rate-limit bucket. |
@@ -120,9 +120,14 @@ characters, not a published test secret), `DATABASE_URL` (not the local default,
 transaction pooler, Supabase project ref and `sslmode=verify-full` when hosted), `STORAGE`
 (not `memory`), the PBKDF2 iteration floor, HTTPS `APP_URL` when email or Stripe is on, and,
 in production only, localhost CORS and `BILLING_MODE=simulated`. Staging may simulate
-billing and allow a localhost origin. **Not checked at boot:** `TRUST_PROXY`,
-`BILLING_WEBHOOK_SECRET` and the `AUTH_*` and `RATE_LIMIT_*` values above; set them
-deliberately (GAP-072).
+billing and allow a localhost origin. Deployed boot also refuses an unset `TRUST_PROXY`
+(set the proxy hop count, or `false` when clients connect directly), and every environment
+refuses a zero or negative `AUTH_RATE_LIMIT_MAX_REQUESTS` or `RATE_LIMIT_*` value (GAP-072).
+**Not checked at boot:** `BILLING_WEBHOOK_SECRET`; set it deliberately.
+
+**Server timeouts** (GAP-070, fixed in code): a connection silent for 10 s is closed, a whole
+request must arrive within 60 s (a 5 MB upload at about 1 Mbit/s), and idle keep-alive
+sockets close after 5 s.
 
 ### File storage and scanning
 

@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { colors, spacing } from '@talentsphere/ui';
 import { usePageMeta } from '../hooks/usePageMeta.js';
-import { forgetSessionEnded, peekSessionEnded, storeSession } from '../lib/session.js';
+import { CSRF_HEADER, forgetSessionEnded, peekSessionEnded, storeSession } from '../lib/session.js';
 import { Notice } from '../components/ui/index.js';
 
 // Resume only same-origin in-app paths from ?return=. This rejects absolute
@@ -61,7 +61,9 @@ export const LoginPage: React.FC = () => {
       // "dead session" (see lib/api.ts apiFetch).
       const res = await fetch('/api/v1/auth/login', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        // The CSRF header marks a browser call: the API answers with the
+        // httpOnly cookie only, never the token in the body (ADR-035).
+        headers: { 'Content-Type': 'application/json', [CSRF_HEADER]: '1' },
         body: JSON.stringify({ email, password }),
       });
 
@@ -74,7 +76,7 @@ export const LoginPage: React.FC = () => {
       }
 
       const data = await res.json();
-      if (!data?.token) {
+      if (!data?.user) {
         setError({ message: 'Failed to sign in. Please verify your credentials.' });
         return;
       }

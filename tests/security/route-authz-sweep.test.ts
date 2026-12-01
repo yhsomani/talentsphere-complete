@@ -204,10 +204,6 @@ const PUBLIC_ROUTES: Record<string, PublicRoute> = {
     why: 'command palette entries',
     doc: '`GET /search*` | anonymous',
   },
-  'POST /api/v1/moderation/scan': {
-    why: 'compute-only content scan',
-    doc: '`POST /moderation/scan` | anonymous, compute only',
-  },
   'POST /api/v1/analytics/events': {
     why: 'anonymous telemetry allowed',
     doc: '`POST /analytics/events` | anonymous allowed',

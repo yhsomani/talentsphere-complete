@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { colors, spacing } from '@talentsphere/ui';
 import { usePageMeta } from '../hooks/usePageMeta.js';
-import { storeSession } from '../lib/session.js';
+import { CSRF_HEADER, storeSession } from '../lib/session.js';
 import { Button, Input, Notice } from '../components/ui/index.js';
 
 type Role = 'candidate' | 'recruiter';
@@ -65,11 +65,13 @@ export const SignUpPage: React.FC = () => {
       // form, not an expired sign-in (see lib/api.ts).
       const res = await fetch('/api/v1/auth/register', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        // The CSRF header marks a browser call: the API answers with the
+        // httpOnly cookie only, never the token in the body (ADR-035).
+        headers: { 'Content-Type': 'application/json', [CSRF_HEADER]: '1' },
         body: JSON.stringify({ fullName: fullName.trim(), email: email.trim(), password, role }),
       });
       const body = await res.json().catch(() => null);
-      if (!res.ok || !body?.token) {
+      if (!res.ok || !body?.user) {
         const detail = body?.error?.details?.[0]?.message;
         setError({
           message:
