@@ -26,6 +26,7 @@ import {
 } from './password-reset-store.js';
 import { MemoryFileStore, PgFileStore, type FileStore } from './file-store.js';
 import { MemoryPortfolioStore, PgPortfolioStore, type PortfolioStore } from './portfolio-store.js';
+import { MemoryResumeStore, PgResumeStore, type ResumeStore } from './resume-store.js';
 import { MemoryLmsStore, PgLmsStore, type LmsStore } from './lms-store.js';
 import { MemoryChallengeStore, PgChallengeStore, type ChallengeStore } from './challenge-store.js';
 import {
@@ -116,6 +117,8 @@ export interface Storage {
   readonly files: FileStore;
   /** Portfolio projects (F-26, migration 00011; plan TS-03). */
   readonly portfolio: PortfolioStore;
+  /** Résumés and exports (F-13, migration 00009; T-007, ADR-038). */
+  readonly resumes: ResumeStore;
   /** Courses, enrolments, lesson progress and certificates (F-07, 00005/00021/00062; plan TS-03). */
   readonly lms: LmsStore;
   /** Coding challenges, assessment sessions and submissions (F-08, 00004/00063; plan TS-03). */
@@ -163,6 +166,7 @@ class PgStorage implements Storage {
   readonly passwordResets: PasswordResetStore;
   readonly files: FileStore;
   readonly portfolio: PortfolioStore;
+  readonly resumes: ResumeStore;
   readonly lms: LmsStore;
   readonly challenges: ChallengeStore;
   readonly moderation: ModerationStore;
@@ -212,6 +216,7 @@ class PgStorage implements Storage {
     this.passwordResets = new PgPasswordResetStore(this.pool);
     this.files = new PgFileStore(this.pool);
     this.portfolio = new PgPortfolioStore(this.pool);
+    this.resumes = new PgResumeStore(this.pool);
     this.lms = new PgLmsStore(this.pool);
     this.challenges = new PgChallengeStore(this.pool);
     this.moderation = new PgModerationStore(this.pool);
@@ -340,6 +345,7 @@ class MemoryStorage implements Storage {
   readonly passwordResets: PasswordResetStore = new MemoryPasswordResetStore();
   readonly files: FileStore = new MemoryFileStore();
   readonly portfolio: PortfolioStore = new MemoryPortfolioStore();
+  readonly resumes: ResumeStore = new MemoryResumeStore();
   readonly lms: LmsStore = new MemoryLmsStore();
   readonly challenges: ChallengeStore = new MemoryChallengeStore();
   readonly moderation: ModerationStore = new MemoryModerationStore();

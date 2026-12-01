@@ -45,8 +45,9 @@ test.describe('E2E: Portfolio and resumes (F-26, F-13)', () => {
     await page.getByLabel('Headline (optional)').fill('Headline from the resume check');
     await page.getByTestId('resume-create').click();
     await expect(page.getByTestId('resume-created')).toBeVisible();
-    // Resumes are kept in server memory: the shared notice says so (GAP-060).
-    await expect(page.getByTestId('durability-notice')).toBeVisible();
+    // Résumés are stored in the database now (T-007, ADR-038): no
+    // "kept in memory" notice on this screen any more (GAP-060).
+    await expect(page.getByTestId('durability-notice')).toHaveCount(0);
 
     await page.reload();
     await expect(page.getByTestId('resume-list')).toContainText(resumeTitle);

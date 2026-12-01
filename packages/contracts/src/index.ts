@@ -579,7 +579,7 @@ export const CreateResumeInputSchema = z.object({
   template: z.enum(['modern', 'minimal', 'executive', 'technical']).default('modern'),
   headline: z.string().max(255).optional(),
   summary: z.string().max(5000).optional(),
-  contactEmail: z.string().email().optional(),
+  contactEmail: z.string().email().max(255).optional(),
   contactPhone: z.string().max(64).optional(),
   location: z.string().max(255).optional(),
   websiteUrl: httpUrl(500).optional(),

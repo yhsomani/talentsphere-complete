@@ -1,8 +1,9 @@
 /**
  * Resume builder (F-13, BR-26). Moved out of server.ts with no behaviour change
  * (ADR-022, plan TS-12). The four resume Maps stay owned by server.ts because
- * application drafts, the data export and erasure read them; these routes
- * update them in place.
+ * application drafts, the data export and erasure read them. Every write goes
+ * to storage.resumes first (T-007, ADR-038), then to the Maps, which are
+ * rebuilt from Postgres at boot.
  */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import {
@@ -15,6 +16,7 @@ import {
   type Resume,
   type ResumeExport,
 } from '@talentsphere/domain';
+import type { ResumeStore } from './storage/resume-store.js';
 import {
   CreateResumeInputSchema,
   ExportResumeInputSchema,
@@ -22,6 +24,7 @@ import {
 } from '@talentsphere/contracts';
 
 export interface ResumeRouteDeps {
+  storage: { resumes: ResumeStore };
   extractUser(req: FastifyRequest): AuthPayload;
   dispatchJob(event: {
     type: string;
@@ -37,6 +40,7 @@ export interface ResumeRouteDeps {
 
 export function registerResumeRoutes(app: FastifyInstance, deps: ResumeRouteDeps): void {
   const {
+    storage,
     extractUser,
     dispatchJob,
     resumesById,
@@ -51,6 +55,7 @@ export function registerResumeRoutes(app: FastifyInstance, deps: ResumeRouteDeps
     const input = CreateResumeInputSchema.parse(req.body || {});
 
     const resume = createResumeEntity(session.userId, input);
+    await storage.resumes.save(resume);
     resumesById.set(resume.id, resume);
 
     const userResumes = resumesByUserId.get(session.userId) || [];
@@ -102,6 +107,7 @@ export function registerResumeRoutes(app: FastifyInstance, deps: ResumeRouteDeps
 
       const input = UpdateResumeInputSchema.parse(req.body || {});
       const updated = updateResumeEntity(resume, input);
+      await storage.resumes.save(updated);
       resumesById.set(updated.id, updated);
 
       // Update in user list
@@ -135,6 +141,7 @@ export function registerResumeRoutes(app: FastifyInstance, deps: ResumeRouteDeps
       const profile = profilesByUserId.get(session.userId);
 
       const exportItem = createResumeExport(resume, input.format, profile?.fullName);
+      await storage.resumes.saveExport(exportItem);
       resumeExportsById.set(exportItem.id, exportItem);
 
       const resumeExports = resumeExportsByResumeId.get(resume.id) || [];
@@ -201,6 +208,7 @@ export function registerResumeRoutes(app: FastifyInstance, deps: ResumeRouteDeps
       }
 
       const softDeleted = softDeleteResumeExport(exportItem);
+      await storage.resumes.saveExport(softDeleted);
       resumeExportsById.set(softDeleted.id, softDeleted);
 
       // Update in list

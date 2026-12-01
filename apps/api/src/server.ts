@@ -3806,6 +3806,7 @@ export async function buildApp(
   }
 
   registerResumeRoutes(app, {
+    storage,
     extractUser,
     dispatchJob,
     resumesById,
@@ -4694,6 +4695,7 @@ export async function buildApp(
         aiMessagesByConversationId.delete(conversation.id);
       }
       aiConversationsByUserId.delete(session.userId);
+      await storage.resumes.eraseUser(session.userId);
       const resumes = resumesByUserId.get(session.userId) || [];
       for (const resume of resumes) {
         resumesById.delete(resume.id);
@@ -7376,6 +7378,20 @@ export async function buildApp(
       const list = portfolioProjectsByUserId.get(project.userId) || [];
       list.push(project);
       portfolioProjectsByUserId.set(project.userId, list);
+    }
+    // Résumés and their exports (F-13, T-007): oldest first, as created;
+    // each person's list is newest first, as the routes keep it.
+    const savedResumes = await storage.resumes.loadAll();
+    for (const resume of savedResumes.resumes) {
+      resumesById.set(resume.id, resume);
+      resumesByUserId.set(resume.userId, [resume, ...(resumesByUserId.get(resume.userId) || [])]);
+    }
+    for (const exported of savedResumes.exports) {
+      resumeExportsById.set(exported.id, exported);
+      resumeExportsByResumeId.set(exported.resumeId, [
+        exported,
+        ...(resumeExportsByResumeId.get(exported.resumeId) || []),
+      ]);
     }
     // Moderation reports and appeals (F-24, plan TS-03).
     const moderation = await storage.moderation.loadAll();

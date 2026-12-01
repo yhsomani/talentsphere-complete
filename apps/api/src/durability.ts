@@ -156,6 +156,14 @@ export const DURABLE_ROUTES: ReadonlySet<string> = new Set([
   'PATCH /api/v1/portfolio/projects/:id',
   'DELETE /api/v1/portfolio/projects/:id',
   'GET /api/v1/portfolio/showcase/:targetUserId',
+  // Résumés and their exports (migration 00009; T-007, ADR-038).
+  'POST /api/v1/resumes',
+  'GET /api/v1/resumes',
+  'GET /api/v1/resumes/:id',
+  'PATCH /api/v1/resumes/:id',
+  'POST /api/v1/resumes/:id/export',
+  'GET /api/v1/resumes/:id/exports',
+  'DELETE /api/v1/resumes/exports/:exportId',
   // Application drafts and version history (migrations 00019 and 00056).
   'PUT /api/v1/jobs/:jobId/draft',
   'GET /api/v1/jobs/:jobId/draft',
