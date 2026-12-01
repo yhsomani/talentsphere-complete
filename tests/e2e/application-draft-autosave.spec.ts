@@ -28,3 +28,26 @@ test('keeps the cover note across a reload and clears it after applying', async 
   });
   expect(draft.status()).toBe(404);
 });
+
+test('saves the last edit when the person leaves the job page at once', async ({
+  page,
+  request,
+}) => {
+  const { jobId } = await publishJob(request, {});
+  const candidate = await registerAccount(request, 'draft-flush');
+  await useSession(page, candidate);
+
+  await page.goto(`/jobs/${jobId}`);
+  await page.getByTestId('apply-cover-letter').fill('Typed just before leaving.');
+  await page.getByTestId('nav-jobs').first().click();
+  await expect(page).toHaveURL(/\/jobs$/);
+
+  await expect
+    .poll(async () => {
+      const res = await request.get(`${API_BASE}/jobs/${jobId}/draft`, {
+        headers: { authorization: `Bearer ${candidate.token}` },
+      });
+      return res.ok() ? (await res.json()).draft.coverLetter : null;
+    })
+    .toBe('Typed just before leaving.');
+});

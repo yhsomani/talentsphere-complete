@@ -487,7 +487,7 @@ export function registerInterviewRoutes(app: FastifyInstance, deps: InterviewRou
       // If linked to job application, update application notes/evaluation
       // Only along the ATS state machine: a scorecard must not resurrect a
       // rejected, withdrawn or hired application (it used to set the status
-      // directly, bypassing BR-03/BR-40 and the persisted record).
+      // directly, bypassing BR-03/BR-040 and the persisted record).
       if (assessment.applicationId) {
         const linked = applicationsById.get(assessment.applicationId);
         const linkedJob = linked ? jobsById.get(linked.jobId) : undefined;

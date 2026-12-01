@@ -147,7 +147,7 @@ describe('Job Marketplace & ATS Candidate Pipeline Integration Suite (F-04, F-05
     expect(body.error.code).toBe('FORBIDDEN');
   });
 
-  it('rejects candidate application to draft job (BR-16, BR-38)', async () => {
+  it('rejects candidate application to draft job (BR-16, BR-038)', async () => {
     const res = await app.inject({
       method: 'POST',
       url: `/api/v1/jobs/${jobId}/apply`,
@@ -232,7 +232,7 @@ describe('Job Marketplace & ATS Candidate Pipeline Integration Suite (F-04, F-05
     expect(body.error.message).toContain('Recruiters may not submit job applications');
   });
 
-  it('rejects duplicate active application for same job (BR-15, BR-39)', async () => {
+  it('rejects duplicate active application for same job (BR-15, BR-039)', async () => {
     const res = await app.inject({
       method: 'POST',
       url: `/api/v1/jobs/${jobId}/apply`,
@@ -248,7 +248,7 @@ describe('Job Marketplace & ATS Candidate Pipeline Integration Suite (F-04, F-05
     expect(body.error.message).toContain('An active application for this job already exists');
   });
 
-  it('enforces tenant privacy: other recruiter cannot access candidate applications (BR-40)', async () => {
+  it('enforces tenant privacy: other recruiter cannot access candidate applications (BR-040)', async () => {
     const res = await app.inject({
       method: 'GET',
       url: `/api/v1/jobs/${jobId}/applications`,
@@ -263,7 +263,7 @@ describe('Job Marketplace & ATS Candidate Pipeline Integration Suite (F-04, F-05
     );
   });
 
-  it('allows authorized recruiter to view candidate pipeline and advance stages (F-06, BR-41)', async () => {
+  it('allows authorized recruiter to view candidate pipeline and advance stages (F-06, BR-041)', async () => {
     // 1. Recruiter views candidate pipeline
     const listRes = await app.inject({
       method: 'GET',

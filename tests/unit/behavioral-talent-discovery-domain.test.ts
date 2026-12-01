@@ -12,7 +12,7 @@ import {
   BehavioralTalentProfile,
 } from '../../packages/domain/src/behavioral-talent-discovery.js';
 
-describe('Behavioral Talent Discovery Domain (F-159, F-146, F-130, F-150)', () => {
+describe('Behavioral Talent Discovery Domain (F-159, F-146, F-150)', () => {
   describe('validateBehavioralWeights', () => {
     it('accepts default weights summing to 1.0', () => {
       expect(() => validateBehavioralWeights(DEFAULT_BEHAVIORAL_WEIGHTS)).not.toThrow();

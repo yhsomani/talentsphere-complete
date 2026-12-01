@@ -29,7 +29,7 @@ interface Progress {
   enrollment?: { progressPercent: number; status: string };
   completedLessonIds?: string[];
   nextLessonId?: string | null;
-  /** lessonId -> why it cannot be completed yet (server-computed, BR-47 / BR-22). */
+  /** lessonId -> why it cannot be completed yet (server-computed, BR-047 / BR-22). */
   locked?: Record<string, string>;
   certificate?: { certificateNumber: string; verificationProofHash: string };
 }

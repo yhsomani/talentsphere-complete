@@ -181,7 +181,7 @@ export function levenshteinDistance(a: string, b: string): number {
 }
 
 /**
- * Calculates a relevance score for a search term match against a query with typo tolerance (BR-266).
+ * Calculates a relevance score for a search term match against a query with typo tolerance.
  * Exact match: 100
  * Prefix match: 85
  * Word match: 75
@@ -205,7 +205,7 @@ export function scoreSearchMatch(target: string, query: string): number {
 
   if (t.includes(q)) return 50;
 
-  // Typo tolerance (BR-266)
+  // Typo tolerance
   if (q.length >= 4) {
     for (const w of words) {
       const dist = levenshteinDistance(w, q);
@@ -224,7 +224,7 @@ export interface AutocompleteSuggestion {
 }
 
 /**
- * Generates autocomplete suggestions with sub-100ms response expectation (BR-265).
+ * Generates autocomplete suggestions with sub-100ms response expectation.
  */
 export function generateAutocompleteSuggestions(
   query: string,
@@ -270,7 +270,7 @@ export function rankSearchResults(items: SearchResultItem[]): SearchResultItem[]
  * Returns commands available to a user based on their active roles.
  */
 export function getAvailableCommands(roles: string[] = []): CommandItem[] {
-  const isPlatformAdmin = roles.includes('platform_admin') || roles.includes('admin');
+  const isPlatformAdmin = roles.includes('platform_admin');
   return BASE_COMMANDS.filter((cmd) => {
     if (!cmd.requiredRole) return true;
     if (isPlatformAdmin) return true;

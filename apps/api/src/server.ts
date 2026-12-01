@@ -2264,7 +2264,7 @@ export async function buildApp(
     salaryReportsByUserId,
   });
 
-  // Application Endpoints (F-06, BR-02, BR-15..BR-41)
+  // Application Endpoints (F-06, BR-02, BR-15..BR-041)
   app.post(
     '/api/v1/jobs/:id/apply',
     async (req: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
@@ -2428,7 +2428,7 @@ export async function buildApp(
       if (!isMember && !isAdmin) {
         throw new DomainError(
           'FORBIDDEN',
-          'Access to candidate applications is restricted to authorized recruiters for this organization (BR-40).'
+          'Access to candidate applications is restricted to authorized recruiters for this organization (BR-040).'
         );
       }
 
@@ -2597,7 +2597,7 @@ export async function buildApp(
     interviewAssessmentsByCandidateId,
   });
 
-  // Multi-Context Reputation Engine Endpoints (F-144, S-03, BR-247..BR-254)
+  // Multi-Context Reputation Engine Endpoints (F-144, S-03)
   // Routes: apps/api/src/reputation-routes.ts (ADR-022, plan TS-12).
   registerReputationRoutes(app, {
     extractUser,
@@ -2639,7 +2639,7 @@ export async function buildApp(
     reputationScoresByUserContextDomain,
   });
 
-  // Challenges Arena & Assessment Engine Repositories (F-08, BR-24, BR-25, BR-49..51)
+  // Challenges Arena & Assessment Engine Repositories (F-08, BR-24, BR-25, BR-049..051)
   const challengesById = new Map<string, Challenge>();
   const challengesBySlug = new Map<string, Challenge>();
   const assessmentSessionsById = new Map<string, AssessmentSession>();
@@ -2694,7 +2694,7 @@ export async function buildApp(
     });
   });
 
-  // LMS & Course Platform Repositories (F-07, BR-21..23, BR-46..48, BR-91..94, BR-150)
+  // LMS & Course Platform Repositories (F-07, BR-21..23, BR-046..048, BR-091..094, BR-150)
   const coursesById = new Map<string, Course>();
   const coursesBySlug = new Map<string, Course>();
   const courseModulesById = new Map<string, CourseModule>();
@@ -3137,7 +3137,7 @@ export async function buildApp(
       );
       const completedLessonIds = new Set<string>(completedProgressList.map((p) => p.lessonId));
 
-      // BR-47: Sequential module progress
+      // BR-047: Sequential module progress
       verifySequentialModuleProgress(courseModules, courseLessons, completedLessonIds, lesson);
 
       // BR-22: Direct prerequisite check
@@ -3165,7 +3165,7 @@ export async function buildApp(
       let certificate: CourseCertificate | undefined;
       let awardedXp = 0;
 
-      // Check course completion (BR-23, BR-48)
+      // Check course completion (BR-23, BR-048)
       const isCompleted = completedLessonIds.size === courseLessons.length;
       if (isCompleted && enrollment.status !== 'completed') {
         next.status = 'completed';
@@ -3981,7 +3981,7 @@ export async function buildApp(
   });
 
   // =========================================================================
-  // Behavioral Talent Discovery Repositories & Endpoints (F-159, F-146, F-130, F-150)
+  // Behavioral Talent Discovery Repositories & Endpoints (F-159, F-146, F-150)
   // =========================================================================
   const behavioralProfilesByCandidateId = new Map<string, BehavioralTalentProfile>();
 
@@ -5640,7 +5640,7 @@ export async function buildApp(
   });
 
   // =========================================================================
-  // Trust, Safety & Content Moderation Endpoints (F-24, BR-34, BR-68, BR-125, BR-154, WIT-008, WIT-013)
+  // Trust, Safety & Content Moderation Endpoints (F-24, BR-34, BR-068, BR-125, BR-154, WIT-008, WIT-013)
   // =========================================================================
 
   // 1. Scan content for abuse prior to publication (BR-125). Signed-in only
@@ -6668,8 +6668,7 @@ export async function buildApp(
     const seesUnverified =
       isOwnerOrAdmin ||
       appliedToViewer ||
-      (!!session &&
-        session.roles.some((r) => ['recruiter', 'employer', 'hiring_manager'].includes(r)));
+      (!!session && session.roles.some((r) => ['recruiter', 'hiring_manager'].includes(r)));
     return { profile, userId: profile.userId, isOwnerOrAdmin, seesUnverified };
   };
 

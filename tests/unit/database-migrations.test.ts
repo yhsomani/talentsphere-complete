@@ -651,3 +651,34 @@ describe('Notification types: database and domain agree (migration 00044)', () =
     expect(inDatabase).toEqual([...NOTIFICATION_TYPES].sort());
   });
 });
+
+describe('Generic per-migration RLS rule (GAP-085)', () => {
+  // Every table any migration creates must have row level security enabled by
+  // some migration. A table added without it is open to client roles.
+  // Exceptions go here with a reason; there are none today.
+  const rlsExceptions = new Set<string>();
+
+  it('enables RLS on every table created across all migrations', () => {
+    const dir = path.resolve('supabase/migrations');
+    const files = fs.readdirSync(dir).filter((name) => name.endsWith('.sql'));
+    expect(files.length).toBeGreaterThanOrEqual(66);
+    const created = new Map<string, string>();
+    const protectedTables = new Set<string>();
+    for (const name of files) {
+      const sql = fs.readFileSync(path.join(dir, name), 'utf8');
+      for (const m of sql.matchAll(/create table (?:if not exists )?(?:public\.)?"?(\w+)"?/gi)) {
+        if (!created.has(m[1].toLowerCase())) created.set(m[1].toLowerCase(), name);
+      }
+      for (const m of sql.matchAll(
+        /alter table (?:if exists )?(?:only )?(?:public\.)?"?(\w+)"?\s+enable row level security/gi
+      )) {
+        protectedTables.add(m[1].toLowerCase());
+      }
+    }
+    expect(created.size).toBeGreaterThan(100);
+    const missing = [...created]
+      .filter(([table]) => !protectedTables.has(table) && !rlsExceptions.has(table))
+      .map(([table, file]) => `${table} (${file})`);
+    expect(missing).toEqual([]);
+  });
+});

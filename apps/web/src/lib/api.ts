@@ -87,11 +87,6 @@ export class ApiError extends Error {
   }
 }
 
-/**
- * apiFetch + JSON in one step. Resolves with the parsed body on 2xx; throws
- * ApiError with the API's error-envelope message otherwise (or a plain,
- * honest fallback when the server sent none). Callers render `err.message`.
- */
 /** A 5xx says which request failed, so support can find it in the logs (GAP-063). */
 function withReference(message: string, requestId: unknown): string {
   return typeof requestId === 'string' && /^[A-Za-z0-9._:-]{1,128}$/.test(requestId)
@@ -99,6 +94,11 @@ function withReference(message: string, requestId: unknown): string {
     : message;
 }
 
+/**
+ * apiFetch + JSON in one step. Resolves with the parsed body on 2xx; throws
+ * ApiError with the API's error-envelope message otherwise (or a plain,
+ * honest fallback when the server sent none). Callers render `err.message`.
+ */
 export async function apiJson<T = unknown>(input: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
   if (init.body !== undefined && !headers.has('Content-Type')) {

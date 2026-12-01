@@ -48,7 +48,7 @@ export interface CreateChallengeParams {
 
 /**
  * Creates a new coding challenge for the Challenges Arena (F-08).
- * Enforces role restriction (admin / instructor only), non-empty test cases, and public/hidden test case split (BR-51).
+ * Enforces role restriction (admin / instructor only), non-empty test cases, and public/hidden test case split (BR-051).
  */
 export function createChallenge(params: CreateChallengeParams): Challenge {
   const isAuthorized =
@@ -75,14 +75,14 @@ export function createChallenge(params: CreateChallengeParams): Challenge {
     throw new DomainError('VALIDATION_FAILED', 'Challenge requires at least one test case.');
   }
 
-  // Ensure test cases have at least one public and one hidden test case (BR-51)
+  // Ensure test cases have at least one public and one hidden test case (BR-051)
   const hasPublic = params.testCases.some((tc) => !tc.isHidden);
   const hasHidden = params.testCases.some((tc) => tc.isHidden);
 
   if (!hasPublic || !hasHidden) {
     throw new DomainError(
       'VALIDATION_FAILED',
-      'Challenge test cases must be split between public and hidden (BR-51).'
+      'Challenge test cases must be split between public and hidden (BR-051).'
     );
   }
 
@@ -97,7 +97,7 @@ export function createChallenge(params: CreateChallengeParams): Challenge {
     skillIds: params.skillIds || [],
     testCases: params.testCases,
     timeLimitMs: params.timeLimitMs || 5000,
-    memoryLimitMb: Math.min(params.memoryLimitMb || 512, 512), // Max 512MB RAM per BR-50
+    memoryLimitMb: Math.min(params.memoryLimitMb || 512, 512), // Max 512MB RAM per BR-050
     policyMode: params.policyMode || 'AI_PROHIBITED',
     createdAt: now,
     updatedAt: now,
@@ -106,7 +106,7 @@ export function createChallenge(params: CreateChallengeParams): Challenge {
 
 /**
  * Filters challenge representation for candidate view.
- * BR-51: Hidden test cases are never returned to candidate client.
+ * BR-051: Hidden test cases are never returned to candidate client.
  */
 export function filterChallengeForCandidate(
   challenge: Challenge

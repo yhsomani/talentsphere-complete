@@ -3,7 +3,7 @@ import { createSessionToken } from '../../packages/domain/src/index.js';
 
 const API_BASE = 'http://127.0.0.1:4000/api/v1';
 
-test.describe('E2E: Trust, Safety & Content Moderation (F-24, BR-34, BR-68, BR-125, BR-154, WIT-008, WIT-013)', () => {
+test.describe('E2E: Trust, Safety & Content Moderation (F-24, BR-34, BR-068, BR-125, BR-154, WIT-008, WIT-013)', () => {
   let reporterToken: string;
   let reporterId: string;
 

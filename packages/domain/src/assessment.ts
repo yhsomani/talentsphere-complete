@@ -66,7 +66,7 @@ export function startAssessmentSession(params: {
 
 /**
  * Evaluates a candidate solution in the assessment sandbox.
- * Runs against public and hidden test cases (BR-49, BR-51).
+ * Runs against public and hidden test cases (BR-049, BR-051).
  * If all pass, mints verified Evidence item automatically.
  */
 export function evaluateChallengeSubmission(params: {

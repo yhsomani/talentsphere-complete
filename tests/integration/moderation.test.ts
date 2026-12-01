@@ -3,7 +3,7 @@ import type { FastifyInstance } from 'fastify';
 import { buildApp } from '../../apps/api/src/server.js';
 import { createSessionToken } from '../../packages/domain/src/index.js';
 
-describe('Trust, Safety & Moderation Integration Tests (F-24, BR-34, BR-68, BR-125, BR-154, WIT-008, WIT-013)', () => {
+describe('Trust, Safety & Moderation Integration Tests (F-24, BR-34, BR-068, BR-125, BR-154, WIT-008, WIT-013)', () => {
   let app: FastifyInstance;
 
   // Actors

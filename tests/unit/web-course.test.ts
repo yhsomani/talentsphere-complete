@@ -41,7 +41,7 @@ describe('computeCourseLockState locked map', () => {
     expect(state(['a']).locked.b).toBeUndefined();
   });
 
-  it('locks a module until every lesson of the earlier modules is done (BR-47)', () => {
+  it('locks a module until every lesson of the earlier modules is done (BR-047)', () => {
     expect(state(['a']).locked.c).toBe('Finish “First” first.');
     expect(state(['a', 'b']).locked.c).toBeUndefined();
   });

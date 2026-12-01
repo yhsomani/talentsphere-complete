@@ -103,7 +103,7 @@ describe('LMS Courses & Learning Management Integration (F-07)', () => {
     expect(course.lessonCount).toBe(3);
   });
 
-  it('enforces course publishing readiness rules (BR-91, BR-92)', async () => {
+  it('enforces course publishing readiness rules (BR-091, BR-092)', async () => {
     // 1. Create a draft course
     const createRes = await app.inject({
       method: 'POST',
@@ -243,7 +243,7 @@ describe('LMS Courses & Learning Management Integration (F-07)', () => {
     expect(res.statusCode).toBe(403);
   });
 
-  it('prevents duplicate active course enrollment (BR-46)', async () => {
+  it('prevents duplicate active course enrollment (BR-046)', async () => {
     // Enroll in the seeded course
     const seedCourseRes = await app.inject({
       method: 'GET',
@@ -269,7 +269,7 @@ describe('LMS Courses & Learning Management Integration (F-07)', () => {
     expect(enrollRes2.json().error.code).toBe('CONFLICT');
   });
 
-  it('enforces sequential module progression, prerequisites, idempotency, and certificate issuance (BR-21, BR-22, BR-23, BR-47, BR-150)', async () => {
+  it('enforces sequential module progression, prerequisites, idempotency, and certificate issuance (BR-21, BR-22, BR-23, BR-047, BR-150)', async () => {
     const courseRes = await app.inject({
       method: 'GET',
       url: '/api/v1/courses/typescript-fullstack-architecture',
@@ -281,7 +281,7 @@ describe('LMS Courses & Learning Management Integration (F-07)', () => {
     const lesson2 = mod1.lessons[1];
     const lesson3 = mod2.lessons[0];
 
-    // 1. Attempting Lesson 3 in Module 2 without finishing Module 1 -> 422 BR-47
+    // 1. Attempting Lesson 3 in Module 2 without finishing Module 1 -> 422 BR-047
     const invalidModuleStepRes = await app.inject({
       method: 'POST',
       url: `/api/v1/lessons/${lesson3.id}/complete`,

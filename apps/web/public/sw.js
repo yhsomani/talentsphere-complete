@@ -36,7 +36,13 @@ self.addEventListener('fetch', (event) => {
 
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request).catch(() => caches.match('/').then((shell) => shell || Response.error()))
+      fetch(request)
+        .then((response) => {
+          // Every page is the same shell: keep the newest one for offline use.
+          if (response.ok && isHtml(response)) event.waitUntil(refreshShell(response.clone()));
+          return response;
+        })
+        .catch(() => caches.match('/').then((shell) => shell || Response.error()))
     );
     return;
   }
@@ -47,7 +53,9 @@ self.addEventListener('fetch', (event) => {
         (cached) =>
           cached ||
           fetch(request).then((response) => {
-            if (response.ok) {
+            // The proxy answers a missing file with index.html and 200; never
+            // keep that under an asset address, or the chunk stays broken.
+            if (response.ok && !isHtml(response)) {
               const copy = response.clone();
               void caches.open(CACHE).then((cache) => cache.put(request, copy));
             }
@@ -57,3 +65,25 @@ self.addEventListener('fetch', (event) => {
     );
   }
 });
+
+function isHtml(response) {
+  return (response.headers.get('content-type') || '').includes('text/html');
+}
+
+/**
+ * Store the newest shell as '/', and drop cached assets it no longer names,
+ * so the offline page matches the current deploy and the cache does not grow.
+ * (The build emits one entry script and one stylesheet, both named in it.)
+ */
+async function refreshShell(response) {
+  const html = await response.clone().text();
+  const cache = await caches.open(CACHE);
+  await cache.put('/', response);
+  const current = new Set(html.match(/\/assets\/[^"'\s)]+/g) || []);
+  for (const request of await cache.keys()) {
+    const path = new URL(request.url).pathname;
+    if (path.startsWith('/assets/') && !current.has(path)) {
+      await cache.delete(request);
+    }
+  }
+}

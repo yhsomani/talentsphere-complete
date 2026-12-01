@@ -11,7 +11,7 @@ const adminToken = createSessionToken(
   ['platform_admin']
 );
 
-test.describe('E2E: Behavioral Talent Discovery & Anti-Gaming Engine (F-159, F-146, F-130, F-150)', () => {
+test.describe('E2E: Behavioral Talent Discovery & Anti-Gaming Engine (F-159, F-146, F-150)', () => {
   let recruiterToken: string;
   let candidateToken: string;
   let candidateId: string;

@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 const API_BASE = 'http://127.0.0.1:4000/api/v1';
 
-test.describe('E2E: Unified Multi-Entity Search & Autocomplete Discovery (F-147, BR-265, BR-266, BR-267)', () => {
+test.describe('E2E: Unified Multi-Entity Search & Autocomplete Discovery (F-147)', () => {
   let candidateToken: string;
   let candidateUserId: string;
   let recruiterToken: string;
@@ -132,7 +132,7 @@ test.describe('E2E: Unified Multi-Entity Search & Autocomplete Discovery (F-147,
     expect(allBody.categories.projects).toBeGreaterThanOrEqual(1);
   });
 
-  test('delivers sub-100ms autocomplete suggestions with prefix and typo tolerance (BR-265, BR-266)', async ({
+  test('delivers sub-100ms autocomplete suggestions with prefix and typo tolerance', async ({
     request,
   }) => {
     const tStart = Date.now();
@@ -150,7 +150,7 @@ test.describe('E2E: Unified Multi-Entity Search & Autocomplete Discovery (F-147,
     );
   });
 
-  test('applies multi-faceted filtering on location and minScore (BR-267)', async ({ request }) => {
+  test('applies multi-faceted filtering on location and minScore', async ({ request }) => {
     // Search with location matching Zurich
     const matchedLocRes = await request.get(
       `${API_BASE}/search?query=Architect&type=jobs&location=Zurich`

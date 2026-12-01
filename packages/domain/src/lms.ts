@@ -86,9 +86,9 @@ export interface CoursePublishValidationResult {
 }
 
 /**
- * Validates course publishing readiness per BR-91 and BR-92.
- * BR-91: Course submission requires ≥3 lessons (standard threshold) and ≥30 min total content.
- * BR-92: Course requires ≥1 video or text lesson (no quiz-only courses).
+ * Validates course publishing readiness per BR-091 and BR-092.
+ * BR-091: Course submission requires ≥3 lessons (standard threshold) and ≥30 min total content.
+ * BR-092: Course requires ≥1 video or text lesson (no quiz-only courses).
  */
 export function validateCoursePublishReadiness(
   course: Course,
@@ -107,14 +107,14 @@ export function validateCoursePublishReadiness(
 
   if (lessons.length < 3) {
     errors.push(
-      `Course must contain at least 3 lessons before publishing (BR-91). Found ${lessons.length}.`
+      `Course must contain at least 3 lessons before publishing (BR-091). Found ${lessons.length}.`
     );
   }
 
   const totalDuration = lessons.reduce((acc, l) => acc + (l.durationMinutes || 0), 0);
   if (totalDuration < 30) {
     errors.push(
-      `Course must contain at least 30 minutes of content before publishing (BR-91). Found ${totalDuration} min.`
+      `Course must contain at least 30 minutes of content before publishing (BR-091). Found ${totalDuration} min.`
     );
   }
 
@@ -123,7 +123,7 @@ export function validateCoursePublishReadiness(
   );
   if (!hasSubstantiveContent) {
     errors.push(
-      'Course must include at least 1 text or video lesson; quiz-only courses are prohibited (BR-92).'
+      'Course must include at least 1 text or video lesson; quiz-only courses are prohibited (BR-092).'
     );
   }
 
@@ -134,7 +134,7 @@ export function validateCoursePublishReadiness(
 }
 
 /**
- * Enrolls a user in a published course with duplicate prevention (BR-46).
+ * Enrolls a user in a published course with duplicate prevention (BR-046).
  */
 export function enrollUserInCourse(
   existingEnrollments: CourseEnrollment[],
@@ -176,7 +176,7 @@ export function enrollUserInCourse(
 }
 
 /**
- * Validates sequential module progression per BR-47.
+ * Validates sequential module progression per BR-047.
  * Cannot complete a lesson in module N until all lessons in prior modules (orderIndex < current) are completed.
  */
 export function verifySequentialModuleProgress(
@@ -217,7 +217,7 @@ export function verifyLessonPrerequisites(
     if (!completedLessonIds.has(targetLesson.prerequisiteLessonId)) {
       throw new DomainError(
         'INVALID_STATE_TRANSITION',
-        'Lesson prerequisite has not been completed yet (BR-022).'
+        'Lesson prerequisite has not been completed yet (BR-22).'
       );
     }
   }
@@ -232,7 +232,7 @@ export interface CourseLockState {
 
 /**
  * Lock state for every lesson from the rules the completion route enforces:
- * BR-47 (earlier modules finished), then BR-22 (direct prerequisite), plus where to continue.
+ * BR-047 (earlier modules finished), then BR-22 (direct prerequisite), plus where to continue.
  */
 export function computeCourseLockState(
   modules: CourseModule[],

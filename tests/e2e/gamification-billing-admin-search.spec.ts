@@ -4,7 +4,7 @@ import { signWebhook } from '../helpers/webhook.js';
 
 const API_BASE = 'http://127.0.0.1:4000/api/v1';
 
-test.describe('E2E: Gamification, Billing, Admin Governance & Search (F-16, F-18, F-17, F-35, F-20, F-34, BR-25, BR-29, WIT-016)', () => {
+test.describe('E2E: Gamification, Billing, Admin Governance & Search (F-16, F-17, F-35, F-20, F-34, BR-25, BR-29, WIT-016)', () => {
   let userToken: string;
   let userId: string;
   let userProfileId: string;

@@ -1,5 +1,5 @@
 /**
- * Multi-context reputation engine (F-144, S-03, BR-247..BR-254). Moved out of
+ * Multi-context reputation engine (F-144, S-03). Moved out of
  * server.ts with no behaviour change (ADR-022, plan TS-12). The signal, score
  * and recovery plan Maps stay owned by server.ts: endorsements, employer
  * reputation and account erasure read or write them too, so these routes
@@ -143,9 +143,7 @@ export function registerReputationRoutes(app: FastifyInstance, deps: ReputationR
       // (audit finding F-01).
       const isSelf = session.userId === userId;
       const isAdmin = isPlatformAdmin(session.roles);
-      const hiringAccount = session.roles.some((r) =>
-        ['recruiter', 'employer', 'hiring_manager'].includes(r)
-      );
+      const hiringAccount = session.roles.some((r) => ['recruiter', 'hiring_manager'].includes(r));
       const candidateProfile = profilesByUserId.get(userId);
       const appliedToMyOrg =
         hiringAccount && candidateProfile

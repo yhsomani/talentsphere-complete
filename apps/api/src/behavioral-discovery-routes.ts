@@ -1,5 +1,5 @@
 /**
- * Behavioral talent discovery (F-159, F-146, F-130, F-150). Moved out of
+ * Behavioral talent discovery (F-159, F-146, F-150). Moved out of
  * server.ts with no behaviour change (ADR-022, plan TS-12). The profile cache
  * stays owned by server.ts (account erasure clears it), and so do the access
  * checks, which candidate segmentation uses too. Activity events are read
@@ -212,7 +212,7 @@ export function registerBehavioralDiscoveryRoutes(
     }
   );
 
-  // 2. Discover & Rank Candidates by Behavioral Signals (F-159, F-146, F-130)
+  // 2. Discover & Rank Candidates by Behavioral Signals (F-159, F-146)
   app.get(
     '/api/v1/recruiter/discovery/behavioral',
     async (
@@ -232,7 +232,7 @@ export function registerBehavioralDiscoveryRoutes(
     ) => {
       const session = extractUser(req);
       const isPrivileged = session.roles.some((r) =>
-        ['recruiter', 'employer', 'hiring_manager', 'platform_admin'].includes(r)
+        ['recruiter', 'hiring_manager', 'platform_admin'].includes(r)
       );
       if (!isPrivileged) {
         throw new DomainError('FORBIDDEN', 'Access denied to recruiter talent discovery.');
@@ -275,7 +275,7 @@ export function registerBehavioralDiscoveryRoutes(
       const { candidateId } = req.params;
 
       const isPrivileged = session.roles.some((r) =>
-        ['recruiter', 'employer', 'hiring_manager', 'platform_admin'].includes(r)
+        ['recruiter', 'hiring_manager', 'platform_admin'].includes(r)
       );
       if (candidateId !== session.userId && !isPrivileged) {
         throw new DomainError('FORBIDDEN', 'Access denied to candidate behavioral profile.');

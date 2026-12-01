@@ -132,25 +132,55 @@ export const JobDetailPage: React.FC = () => {
     };
   }, [canApply, id]);
 
+  // One save at a time; edits made meanwhile are sent when it finishes, so an
+  // older text can never overwrite a newer one (the API refuses a stale version).
+  const draftSaving = useRef(false);
+  const draftPending = useRef<{ jobId: string; body: string } | null>(null);
+  const sendDraft = (keepalive = false) => {
+    const next = draftPending.current;
+    if (!next || draftSaving.current || inFlight.current) return;
+    draftPending.current = null;
+    draftSaving.current = true;
+    apiJson(`/api/v1/jobs/${encodeURIComponent(next.jobId)}/draft`, {
+      method: 'PUT',
+      body: next.body,
+      keepalive,
+    })
+      .then(() => currentJobId.current === next.jobId && setDraftStatus('saved'))
+      .catch(() => currentJobId.current === next.jobId && setDraftStatus('failed'))
+      .finally(() => {
+        draftSaving.current = false;
+        sendDraft();
+      });
+  };
+
   useEffect(() => {
     if (!canApply || !draftEdited.current || myApplication) return;
-    const forJob = id;
-    const timer = window.setTimeout(() => {
-      apiJson(`/api/v1/jobs/${encodeURIComponent(forJob)}/draft`, {
-        method: 'PUT',
-        body: JSON.stringify({ coverLetter, attachedEvidenceIds: attached }),
-      })
-        .then(() => currentJobId.current === forJob && setDraftStatus('saved'))
-        .catch(() => currentJobId.current === forJob && setDraftStatus('failed'));
-    }, 800);
+    draftPending.current = {
+      jobId: id,
+      body: JSON.stringify({ coverLetter, attachedEvidenceIds: attached }),
+    };
+    const timer = window.setTimeout(() => sendDraft(), 800);
     return () => window.clearTimeout(timer);
   }, [canApply, id, coverLetter, attached, myApplication]);
+
+  // Leaving the job or closing the tab sends the last unsaved edit.
+  useEffect(() => {
+    const flush = () => sendDraft(true);
+    window.addEventListener('pagehide', flush);
+    return () => {
+      window.removeEventListener('pagehide', flush);
+      flush();
+    };
+  }, [id]);
 
   const apply = async (e: React.FormEvent) => {
     e.preventDefault();
     // Re-entry guard: a double click must not send two submissions.
     if (inFlight.current) return;
     inFlight.current = true;
+    // Applying ends the draft: an edit not yet saved must not recreate it.
+    draftPending.current = null;
     const forJob = id;
     const stillHere = () => currentJobId.current === forJob;
     setSubmitting(true);
