@@ -17,11 +17,11 @@ This section states what the code enforces at `466ba74`, with evidence. The numb
 | Session ending | Password change and sign-out-others advance `sessions_valid_after`; single sign-out records a revoked session; roles and status re-read on every request | `server.ts` `resolveSession`; migrations 00045, 00046 | No idle timeout or MFA (GAP-013) |
 | Organisation roles | Every organisation action checks the member's role (`memberMay`, `ORG_ROLE_POLICY`) | `packages/domain/src/org-roles.ts`; ADR-032 | none known |
 | Files | Magic-byte type check, ClamAV scan that fails closed when deployed, private objects, 5-minute HMAC-signed read URLs, `nosniff` and `attachment`. Links are signed with a key derived from `TOKEN_SECRET` for that purpose only; request logs redact `signature` and `token` query values; a client `x-request-id` is kept only if it is 1 to 128 plain characters | `apps/api/src/file-routes.ts`, `file-storage/`, `log-safety.ts`; ADR-020 | No deployed scanner yet (GAP-054) |
-| Security headers | Helmet on API responses; CSP only when deployed. Caddy adds `nosniff`, `Referrer-Policy` and `X-Frame-Options: DENY` to the page | `server.ts` (helmet); `deploy/oracle/Caddyfile` | The web page itself has no CSP, HSTS or Permissions-Policy (GAP-001) |
-| Database privilege | The API and worker use the connection in `DATABASE_URL`; in the Oracle compose file that is the superuser, so RLS does not apply | `deploy/oracle/compose.yaml` | GAP-003 |
+| Security headers | Helmet on API responses; CSP only when deployed. Caddy gives the page `nosniff`, `Referrer-Policy`, `X-Frame-Options: DENY`, a same-origin Content-Security-Policy (`script-src 'self'`, no inline script; inline styles allowed), HSTS for one year (this host only) and a Permissions-Policy that turns off camera, microphone, geolocation, payment and USB. API responses keep Helmet's own CSP | `server.ts` (helmet); `deploy/oracle/Caddyfile`, `deploy/coolify/Caddyfile`; `tests/e2e/content-security-policy.spec.ts` runs the app under the production policy | none known (GAP-001 closed) |
+| Database privilege | In both compose files the API and worker log in as `talentsphere_app`: row read and write only, no DDL, no roles, no extensions, no server programs. It keeps `BYPASSRLS` because the API is the authorization layer; the schema owner runs migrations only | `deploy/oracle/app-role.sql`, `deploy/oracle/initdb/`, compose files | RLS is still not a defence on this path: it would need an app-specific policy set (GAP-003, partly fixed) |
 | Audit | Admin user and flag changes go to the durable `admin_audit_logs`; an admin change and its audit row commit in one transaction. Password change, reset and sign-out-others go to an in-memory list; logins are not audited | `server.ts` admin and auth routes; `tests/pg/admin-audit.test.ts` | GAP-005 |
 | Input firewall | `packages/domain/src/input-security.ts` (SQLi, XSS and SSRF checks) is a library only tests call, and its header now says so; the API fetches no user-supplied URL today. Any future URL fetch must call `validateOutboundUrl` | grep of `apps/` and `packages/` | none today (GAP-009 closed by relabel) |
-| Client bundle | CI scans `apps/web/dist` for the values of 5 server secrets (CI sentinels) and for the names of 10, including the Stripe, Brevo, S3 and BYO-AI keys | `scripts/check-client-secrets.mjs` | Sentinel values for the 5 newer keys need a CI env change (owner) |
+| Client bundle | CI scans `apps/web/dist` for the values and the names of 10 server secrets (CI sentinels), including the Stripe, Brevo, S3 and BYO-AI keys | `scripts/check-client-secrets.mjs` | none known (CI supplies sentinels for all 10 since GAP-010) |
 | Boot refusals | Deployed boot refuses a missing or short `TOKEN_SECRET`, published test secrets, `STORAGE=memory`, the local `DATABASE_URL`, a low PBKDF2 count, the transaction pooler, a wrong Supabase project ref or missing `sslmode=verify-full`, non-HTTPS `APP_URL` with email or Stripe on; production also refuses localhost CORS and simulated billing | `packages/config/src/env.ts` `productionConfigProblems` | `TRUST_PROXY` and rate-limit settings are not checked (GAP-072) |
 
 ### Accepted risks (pilot)
@@ -191,7 +191,7 @@ so the signing key remains a full privilege boundary there.
   production also refuses localhost CORS and `BILLING_MODE=simulated` —
   `productionConfigProblems()` in `packages/config`. Both deployed environments send a
   Content-Security-Policy on **API responses** and hide internal error messages from
-  clients (`isDeployed()`). The web page is served by Caddy without a CSP (GAP-001).
+  clients (`isDeployed()`). Caddy adds the page's own CSP, HSTS and Permissions-Policy (GAP-001).
 
 ### Ending sessions
 

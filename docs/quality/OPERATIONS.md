@@ -39,6 +39,9 @@ Alert on:
 
 ## 5. Backups/DR
 
+Built for the Oracle staging host (ADR-025, GAP-101): `deploy/oracle/backup.sh` makes a nightly `age`-encrypted dump, copies it to the object store (`daily/`, and `weekly/` on Sundays; retention by bucket lifecycle, 14 days and 8 weeks) and reports to a healthchecks.io check; `deploy/oracle/systemd/` holds the timer. Targets: RPO 24 hours, RTO 4 hours. Setup steps and the drill log are in `deploy/oracle/RECOVERY.md`; none has run on the VM yet.
+
+
 Prove:
 - restore;
 - point-in-time recovery where supported;

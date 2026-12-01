@@ -16,6 +16,10 @@ concurrency:
 env:
   CI: true
 
+
+permissions:
+  contents: read
+
 jobs:
   verify:
     name: Verify (lint, types, tests, build, E2E)
@@ -121,6 +125,11 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ci-only-supabase-service-role-sentinel-52cb9d8a
           API_AUTH_TOKEN: ci-only-api-auth-token-sentinel-974e15b3
           BILLING_WEBHOOK_SECRET: ci-only-billing-webhook-sentinel-731ae08d
+          STRIPE_SECRET_KEY: ci-only-stripe-secret-key-sentinel-4f1d29c7
+          STRIPE_WEBHOOK_SECRET: ci-only-stripe-webhook-sentinel-9b3e60a2
+          BREVO_API_KEY: ci-only-brevo-api-key-sentinel-27c8d5e1
+          S3_SECRET_ACCESS_KEY: ci-only-s3-secret-access-sentinel-e6a4b093
+          BYO_AI_KEY_ENCRYPTION_KEY: ci-only-byo-ai-encryption-sentinel-0d7f3a58
         run: |
           pnpm build
           node scripts/check-client-secrets.mjs

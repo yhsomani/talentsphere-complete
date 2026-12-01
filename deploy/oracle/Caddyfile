@@ -4,6 +4,12 @@
 {$SITE_DOMAIN} {
     encode zstd gzip
     root * /srv
+    # GAP-100: the API's own probes, so an uptime monitor on
+    # https://<domain>/ready sees the API, not the app's HTML.
+    @probe path /health /ready
+    handle @probe {
+        reverse_proxy api:4000
+    }
     handle /api/* {
         reverse_proxy api:4000
     }
@@ -15,5 +21,15 @@
         X-Content-Type-Options nosniff
         Referrer-Policy strict-origin-when-cross-origin
         X-Frame-Options DENY
+        # GAP-001: the page that holds the session gets a browser-enforced
+        # policy. Everything is same-origin (the API is under /api); React
+        # sets styles through the DOM, inline style attributes are allowed.
+        # "?" sets it only when the response has none, so API responses keep
+        # the stricter policy Helmet gives them.
+        ?Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+        # One year, this host only (no includeSubDomains, no preload list).
+        Strict-Transport-Security "max-age=31536000"
+        Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+        -Server
     }
 }
