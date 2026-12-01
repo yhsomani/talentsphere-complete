@@ -519,10 +519,10 @@ export const Layout: React.FC = () => {
         }
       />
       <main id="main-content" tabIndex={-1} className="site-main container">
-        <DurabilityNotice />
         <RouteErrorBoundary resetKey={location.pathname}>
           <Outlet />
         </RouteErrorBoundary>
+        <DurabilityNotice />
       </main>
 
       <footer className="site-footer">
