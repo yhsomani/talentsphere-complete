@@ -483,7 +483,7 @@ On 2026-11-26 the owner delegated every open decision in this repository to Clau
 
 ### ADR-036 — The candidate answers an offer; accepting records the hire (GAP-050, roadmap R-30)
 
-- **Status:** Accepted 2026-12-01 under the 2026-11-26 delegation (council audit), **awaiting owner ratification**: the roadmap row R-30 was marked for the owner, and the independent review (FE-01) asked for explicit approval before a beta. Reversible: one domain predicate and two buttons. Known limit: the hire a candidate sets is recorded on the application (`hiredAt`) but who set it is audited only in memory, like every pipeline move (FE-02).
+- **Status:** Accepted 2026-12-01 (council audit) and **ratified by the owner** on 2026-12-01 (decision card, "keep it as built"); the roadmap row R-30 was marked for the owner. Reversible: one domain predicate and two buttons. Known limit: the hire a candidate sets is recorded on the application (`hiredAt`) but who set it is audited only in memory, like every pipeline move (FE-02).
 - **Context:** J-02's terminal state is "Offer accepted", but only the hiring team could move an application past `offered` (BR-040). The candidate could withdraw, which reads as "withdrew", not "declined the offer", and could not accept at all. The roadmap row R-30 marked the transition rule for the owner; the owner delegated open product decisions on 2026-11-26.
 
 | Option | Pros | Cons |

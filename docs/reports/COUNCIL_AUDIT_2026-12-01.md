@@ -47,7 +47,7 @@ Findings new in this audit. Findings already in the gap register are not repeate
 | CA-10 | MAJOR | Release | ADR-025 open; `deploy/oracle/RECOVERY.md` drill log empty; issue #44, #45 | No deployed environment, restore drill, live email or approved legal text exists, so no beta can start | REQUIRES HUMAN APPROVAL (owner steps) | OPEN |
 | CA-11 | MINOR | Frontend | `ApplicationsPage.tsx` keeps a literal `#ffffff` list background | Token drift | DUPLICATE of GAP-066 | OPEN |
 | CA-12 | MINOR | Data model | Never set by any code: application `expired`; role `disputed`, `rejected`; reference `declined`, `flagged`; evidence `expired` (grep of `apps/` and `packages/`) | Readers and future code may assume expiry or dispute flows that do not exist | ACCEPT AND DEFER: documented in FLOWMINDMAP §F; removing the values needs CHECK-constraint migrations, not worth the risk now | OPEN, documented |
-| CA-14 | MAJOR | Governance | `GAP_REGISTER.md` R-30 marked "**Owner**: domain transition rule" | ADR-036 was taken under the general 2026-11-26 delegation; a candidate can set the terminal `hired` | REQUIRES HUMAN APPROVAL: ratify or reverse ADR-036 | OPEN |
+| CA-14 | MAJOR | Governance | `GAP_REGISTER.md` R-30 marked "**Owner**: domain transition rule" | ADR-036 was taken under the general 2026-11-26 delegation; a candidate can set the terminal `hired` | REQUIRES HUMAN APPROVAL: ratify or reverse ADR-036 | CLOSED: owner ratified 2026-12-01 |
 | CA-15 | MAJOR | Security | `server.ts` transition route pushes `application.status_changed` to the in-memory `auditLogs` | Who moved an application, including a candidate-set hire, is lost on restart | ACCEPT AND DEFER: next PR, durable pipeline audit; asked with CA-14 | OPEN |
 | CA-16 | MAJOR | Release | Transformation plan §15.1 P0 exit scenario | Resumes ephemeral (T-007), visible ephemeral screens (GAP-040), uploads 503 when deployed (GAP-054) | ACCEPT AND DEFER: these are the next code work before a beta | OPEN |
 | CA-13 | INFO | Process | CLAUDE.md requires Reticle; cloud sessions cannot run it | Verification method differs from the project rule | ACCEPTED RISK: Playwright browser tests used and named | RECORDED |
@@ -206,7 +206,6 @@ No Tier 1 subagent was used: every bounded mechanical task was done with tools, 
 | Live email (issue #44, ADR-018) | Blocker for beta | Brevo key and verified sender; password reset and work-email checks depend on it | Owner |
 | Legal text (issue #45, ADR-024) | Blocker for public launch | Counsel review of privacy and terms drafts | Owner |
 | GAP-041 jobs enqueued after commit | Medium (register) | A module-by-module refactor; the gap thread asked the owner for a go-ahead because it touches about 48 call sites | Owner go-ahead |
-| Ratify or reverse ADR-036 (CA-14) | Major | Decision card in the council thread | Owner decision |
 | Durable audit of pipeline moves (CA-15) | Major | Next PR | Next thread |
 | P0 code blockers: T-007 resumes, GAP-040, GAP-054 (CA-16) | Blocker for beta | Next PRs, in that order | Next thread |
 | GAP-062 pricing copy | High only when Stripe is on | Owner payment copy | Owner |
