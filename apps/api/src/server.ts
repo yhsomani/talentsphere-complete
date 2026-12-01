@@ -163,6 +163,7 @@ import {
   shouldDeliverNotification,
   createNotificationEntity,
   candidateApplicationUpdate,
+  hiringTeamApplicationUpdate,
   AIConversation,
   AIMessage,
   AIUsageMeter,
@@ -203,6 +204,7 @@ import {
   isParkedFeatureEnabled,
   type ParkedFeatureKey,
   createAdminAuditLog,
+  accountSecurityAudit,
   SystemDiagnostics,
   SearchHistoryItem,
   ModerationReport,
@@ -1149,25 +1151,23 @@ export async function buildApp(
       // returned below is minted at the cut-off itself.
       const cutoffMs = (Math.floor(Date.now() / 1000) + 1) * 1000;
       const cutoff = new Date(cutoffMs).toISOString();
-      await persist({
-        kind: 'user',
-        base: user,
-        value: {
-          ...user,
-          passwordHash: await hashPassword(input.newPassword),
-          sessionsValidAfter: cutoff,
+      // The change and its audit row commit together (GAP-005, as GAP-006).
+      await persist(
+        {
+          kind: 'user',
+          base: user,
+          value: {
+            ...user,
+            passwordHash: await hashPassword(input.newPassword),
+            sessionsValidAfter: cutoff,
+          },
         },
-      });
+        { kind: 'adminAudit', value: accountSecurityAudit('auth.password_changed', user.id) }
+      );
       // Guesses against the old password no longer count against the account,
       // and a reset link sent before the change no longer works.
       loginFailuresByEmail.delete(user.email.toLowerCase());
       await storage.passwordResets.invalidateUser(user.id, new Date().toISOString());
-      auditLogs.push({
-        event: 'auth.password_changed',
-        actorId: user.id,
-        targetId: user.id,
-        timestamp: new Date().toISOString(),
-      });
       const token = createSessionToken(user.id, user.email, user.roles, undefined, cutoffMs);
       reply.header('set-cookie', sessionCookie(token, secureCookie));
       return reply.status(200).send({
@@ -1265,23 +1265,20 @@ export async function buildApp(
         );
       }
       const cutoffMs = (Math.floor(Date.now() / 1000) + 1) * 1000;
-      await persist({
-        kind: 'user',
-        base: user,
-        value: {
-          ...user,
-          passwordHash: await hashPassword(input.newPassword),
-          sessionsValidAfter: new Date(cutoffMs).toISOString(),
+      await persist(
+        {
+          kind: 'user',
+          base: user,
+          value: {
+            ...user,
+            passwordHash: await hashPassword(input.newPassword),
+            sessionsValidAfter: new Date(cutoffMs).toISOString(),
+          },
         },
-      });
+        { kind: 'adminAudit', value: accountSecurityAudit('auth.password_reset', user.id) }
+      );
       await storage.passwordResets.invalidateUser(user.id, new Date().toISOString());
       loginFailuresByEmail.delete(user.email.toLowerCase());
-      auditLogs.push({
-        event: 'auth.password_reset',
-        actorId: user.id,
-        targetId: user.id,
-        timestamp: new Date().toISOString(),
-      });
       reply.header('set-cookie', clearedSessionCookie(secureCookie));
       return reply.status(200).send({
         message:
@@ -1329,17 +1326,17 @@ export async function buildApp(
       throw new DomainError('UNAUTHENTICATED', 'Sign in again to manage your sessions.');
     }
     const cutoffMs = (Math.floor(Date.now() / 1000) + 1) * 1000;
-    await persist({
-      kind: 'user',
-      base: user,
-      value: { ...user, sessionsValidAfter: new Date(cutoffMs).toISOString() },
-    });
-    auditLogs.push({
-      event: 'auth.signed_out_other_sessions',
-      actorId: user.id,
-      targetId: user.id,
-      timestamp: new Date().toISOString(),
-    });
+    await persist(
+      {
+        kind: 'user',
+        base: user,
+        value: { ...user, sessionsValidAfter: new Date(cutoffMs).toISOString() },
+      },
+      {
+        kind: 'adminAudit',
+        value: accountSecurityAudit('auth.signed_out_other_sessions', user.id),
+      }
+    );
     const token = createSessionToken(user.id, user.email, user.roles, undefined, cutoffMs);
     reply.header('set-cookie', sessionCookie(token, secureCookie));
     return reply.status(200).send({
@@ -2498,15 +2495,18 @@ export async function buildApp(
       );
 
       // Whoever did not make the move hears about it: the candidate when the
-      // hiring team moves them, the hiring team when the candidate withdraws.
+      // hiring team moves them, the hiring team when the candidate withdraws
+      // or answers an offer (GAP-050).
       const notices: Notification[] = [];
-      if (job && isCandidateOwner && updated.status === 'withdrawn') {
+      const teamMessage = isCandidateOwner
+        ? hiringTeamApplicationUpdate(application.status, updated.status, job?.title ?? '')
+        : null;
+      if (job && teamMessage) {
         for (const recipientId of orgMemberProfileIds(job.orgId, session.userId)) {
           const notice = notificationFor({
             recipientId,
             type: 'application_status',
-            title: `Application withdrawn: ${job.title}`,
-            body: `A candidate withdrew their application to ${job.title}.`,
+            ...teamMessage,
             referenceType: 'job',
             referenceId: job.id,
           });

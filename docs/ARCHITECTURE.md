@@ -3,7 +3,9 @@
 Source cross-check: `431c425a`, 2026-10-23; sections 2-4, 8, 10, 15, 18, 20 and 26
 re-checked against `d7e2610`, 2026-11-30; sections 4, 12, 20, 21, 23 and 27 and the
 system context and deployment diagrams against `466ba74`, 2026-11-30 (documentation
-audit; open problems are in the [gap register](governance/GAP_REGISTER.md)). Source inspection establishes code
+audit; open problems are in the [gap register](governance/GAP_REGISTER.md)); sections 4,
+12 and 21 against `442c50e`, 2026-12-01 (council audit; the integrated diagrams are in
+[FLOWMINDMAP](FLOWMINDMAP.md)). Source inspection establishes code
 behavior, not deployed behavior or production readiness. [SSOT.md](SSOT.md)
 remains the authority for intended product behavior and is preserved unchanged.
 This document owns implementation boundaries; [the index](INDEX.md) assigns
@@ -101,7 +103,7 @@ configured, which no compose file does yet (GAP-054).
 | `packages/domain/src/`                                      | State machines, scoring, policy and auth primitives; injected-query job store                                                                                    |
 | `packages/contracts/src/index.ts`                           | Zod request schemas, validation helpers and error envelope                                                                                                       |
 | `packages/config/src/env.ts`                                | Server environment schema and deployment/Stripe refusal checks                                                                                                   |
-| `packages/observability/src/`                               | Pino logger/redaction and separate audit interface, used by the worker only; the API builds its own Fastify logger and redact list and writes admin audit through `storage.adminAudit` (GAP-044) |
+| `packages/observability/src/`                               | Pino logger/redaction and separate audit interface, used by the worker; the API keeps Fastify's logger but shares the one redact list `LOG_REDACT_PATHS` from `packages/domain` (GAP-044 closed) and writes audit rows through `storage.adminAudit` |
 | `packages/ui/src/`                                          | Design tokens; components remain in the web app                                                                                                                  |
 | `packages/testing/src/`                                     | Shared mock factories                                                                                                                                            |
 | `supabase/`, `scripts/`, `tests/`                           | SQL, operational tools and executable checks                                                                                                                     |
@@ -224,9 +226,9 @@ emailed single-use link that works for 30 minutes and ends every session (ADR-01
 migration 00058). There is no refresh-token
 flow. Resource authorization is per handler, not global auth middleware.
 Organization actions check the member's role through `memberMay` and
-`packages/domain/src/org-roles.ts` (ADR-032, CF-45 fixed 2026-11-27). Register,
-login, password change and sign-out-others still return the token in the JSON
-body as well as the cookie, so page script can read it at that moment (GAP-002).
+`packages/domain/src/org-roles.ts` (ADR-032, CF-45 fixed 2026-11-27). A browser
+request (one carrying `Origin` or the CSRF header) never receives the token in a
+response body; plain API clients still do (ADR-035, GAP-002 closed).
 See [security](quality/SECURITY.md) and the route review.
 
 ## 13. Data architecture
@@ -334,9 +336,9 @@ sessions/revocation, deployed configuration refusals, request validation,
 role/resource checks, rate limiting, CORS/Helmet, hashed trust credentials and
 log redaction. Hashes do not prove credential delivery or employer identity.
 The API connection's privilege can bypass RLS; policies must be tested separately.
-In the Oracle compose file the API and worker connect as the database superuser
-(GAP-003). Helmet sends CSP only on API responses; the web page served by Caddy
-has no CSP or HSTS (GAP-001).
+In both compose files the API and worker connect as `talentsphere_app`, which keeps
+`BYPASSRLS` (GAP-003, partly fixed). Helmet sends CSP on API responses; Caddy sends
+the web page its own CSP, HSTS and Permissions-Policy (GAP-001 closed).
 Cohort suppression does not by itself establish differential privacy.
 
 Assessment submission does not execute code; it returns `submitted` with score 0
@@ -349,10 +351,11 @@ scaffold skips it; saved consent is not universally enforced. These are open gap
 ## 21. Observability and operations
 
 Pino logs (Fastify's logger in the API, `packages/observability` in the worker) and
-request IDs exist, as do SQL admin audit and admin health diagnostics. Auth events
-(password change, reset, sign-out-others) are audited only in memory (GAP-005).
-`/ready` checks the database, but Caddy routes only `/api/*` to the API, so the
-public `/ready` URL returns the web page (GAP-100).
+request IDs exist, as do SQL admin audit and admin health diagnostics. Password
+change, reset and sign-out-others are audited in `admin_audit_logs` in the same
+transaction as the change (ADR-037); sign-ins are not audited (GAP-005 part).
+`/ready` checks the database, and Caddy routes `/health` and `/ready` to the API
+(GAP-100 closed).
 Liveness alone does not prove database reachability or job completion. Worker
 heartbeat writes occur between claim cycles when ten seconds have elapsed;
 long batches can delay them. The API considers a heartbeat older than 45 seconds

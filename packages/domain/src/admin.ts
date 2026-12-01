@@ -179,3 +179,26 @@ export function createAdminAuditLog(params: {
     createdAt: now,
   };
 }
+
+/** Account-security events kept in the durable audit trail (GAP-005). */
+export type AccountSecurityEvent =
+  'auth.password_changed' | 'auth.password_reset' | 'auth.signed_out_other_sessions';
+
+/**
+ * The audit row for a change a person makes to their own account's security
+ * (GAP-005). It names the event and the account only: no password, hash,
+ * token, email address or IP address is recorded.
+ */
+export function accountSecurityAudit(
+  eventName: AccountSecurityEvent,
+  userId: string,
+  nowIso?: string
+): AdminAuditLog {
+  return createAdminAuditLog({
+    eventName,
+    actorId: userId,
+    targetId: userId,
+    targetType: 'user',
+    nowIso,
+  });
+}

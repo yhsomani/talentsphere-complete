@@ -22,12 +22,18 @@ const STATUS_EXPLANATION: Record<string, string> = {
   in_review: 'The hiring team is reviewing your application.',
   shortlisted: 'You are on the shortlist.',
   interviewing: 'You are in the interview stage.',
-  offered: 'You have an offer. The company will contact you with details.',
+  offered: 'You have an offer. Accept it here once you have agreed the details with the company.',
   hired: 'You were hired for this role.',
   rejected: 'The company decided not to move forward.',
   withdrawn: 'You withdrew this application.',
   expired: 'This application expired.',
 };
+
+/** "Title at Company. " for a confirmation, or nothing when the job is gone. */
+const jobLabel = (application: Application | null): string =>
+  application?.job
+    ? `${application.job.title}${application.job.organization ? ` at ${application.job.organization.name}` : ''}. `
+    : '';
 
 export const ApplicationsPage: React.FC = () => {
   usePageMeta('Your applications', 'Track every job you applied to and where each one stands.');
@@ -35,7 +41,17 @@ export const ApplicationsPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [withdrawing, setWithdrawing] = useState<Application | null>(null);
   const [busy, setBusy] = useState(false);
-  const [withdrawError, setWithdrawError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [accepting, setAccepting] = useState<Application | null>(null);
+  // After an answer the button that opened the dialog has moved to the closed
+  // list and is gone, so focus the closed list once it renders: keyboard and
+  // screen-reader users keep their place.
+  const [focusClosed, setFocusClosed] = useState(false);
+  useEffect(() => {
+    if (!focusClosed) return;
+    document.getElementById('closed-heading')?.focus();
+    setFocusClosed(false);
+  }, [focusClosed, applications]);
 
   const load = useCallback(async () => {
     try {
@@ -51,19 +67,23 @@ export const ApplicationsPage: React.FC = () => {
     void load();
   }, [load]);
 
-  const confirmWithdraw = async () => {
-    if (!withdrawing || busy) return;
+  // Withdrawing, declining an offer (a withdrawal) and accepting an offer
+  // (GAP-050) are the only moves a candidate makes on their own application.
+  const move = async (application: Application | null, targetState: 'withdrawn' | 'hired') => {
+    if (!application || busy) return;
     setBusy(true);
-    setWithdrawError(null);
+    setActionError(null);
     try {
-      await apiJson(`/api/v1/applications/${withdrawing.id}/transition`, {
+      await apiJson(`/api/v1/applications/${application.id}/transition`, {
         method: 'POST',
-        body: JSON.stringify({ applicationId: withdrawing.id, targetState: 'withdrawn' }),
+        body: JSON.stringify({ applicationId: application.id, targetState }),
       });
       setWithdrawing(null);
+      setAccepting(null);
       await load();
+      setFocusClosed(true);
     } catch (err) {
-      setWithdrawError(errorMessage(err));
+      setActionError(errorMessage(err));
     } finally {
       setBusy(false);
     }
@@ -125,17 +145,29 @@ export const ApplicationsPage: React.FC = () => {
               status={application.status}
               data-testid={`application-status-${application.id}`}
             />
+            {application.status === 'offered' && (
+              <Button
+                size="sm"
+                onClick={() => {
+                  setActionError(null);
+                  setAccepting(application);
+                }}
+                data-testid={`accept-offer-${application.id}`}
+              >
+                Accept offer
+              </Button>
+            )}
             {ACTIVE_APPLICATION_STATUSES.includes(application.status) && (
               <Button
                 size="sm"
                 variant="ghost"
                 onClick={() => {
-                  setWithdrawError(null);
+                  setActionError(null);
                   setWithdrawing(application);
                 }}
                 data-testid={`withdraw-${application.id}`}
               >
-                Withdraw
+                {application.status === 'offered' ? 'Decline offer' : 'Withdraw'}
               </Button>
             )}
           </div>
@@ -182,7 +214,11 @@ export const ApplicationsPage: React.FC = () => {
       )}
       {closed.length > 0 && (
         <section aria-labelledby="closed-heading">
-          <h2 id="closed-heading" style={{ fontSize: '1.125rem', marginBottom: spacing.sm }}>
+          <h2
+            id="closed-heading"
+            tabIndex={-1}
+            style={{ fontSize: '1.125rem', marginBottom: spacing.sm }}
+          >
             Closed ({closed.length})
           </h2>
           {renderList(closed, 'applications-closed')}
@@ -193,16 +229,18 @@ export const ApplicationsPage: React.FC = () => {
         isOpen={withdrawing !== null}
         onClose={() => setWithdrawing(null)}
         busy={busy}
-        title="Withdraw this application?"
+        title={
+          withdrawing?.status === 'offered' ? 'Decline this offer?' : 'Withdraw this application?'
+        }
         description={
-          withdrawing?.job
-            ? `${withdrawing.job.title}${withdrawing.job.organization ? ` at ${withdrawing.job.organization.name}` : ''}. The hiring team will see that you withdrew. You can apply again later.`
-            : 'The hiring team will see that you withdrew.'
+          withdrawing?.status === 'offered'
+            ? `${jobLabel(withdrawing)}The hiring team will see that you declined. This cannot be undone.`
+            : `${jobLabel(withdrawing)}The hiring team will see that you withdrew. You can apply again later.`
         }
       >
-        {withdrawError && (
+        {actionError && (
           <Notice tone="error" style={{ marginBottom: spacing.md }}>
-            {withdrawError}
+            {actionError}
           </Notice>
         )}
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: spacing.sm }}>
@@ -211,10 +249,36 @@ export const ApplicationsPage: React.FC = () => {
           </Button>
           <Button
             loading={busy}
-            onClick={() => void confirmWithdraw()}
+            onClick={() => void move(withdrawing, 'withdrawn')}
             data-testid="confirm-withdraw"
           >
-            Withdraw application
+            {withdrawing?.status === 'offered' ? 'Decline offer' : 'Withdraw application'}
+          </Button>
+        </div>
+      </Modal>
+
+      <Modal
+        isOpen={accepting !== null}
+        onClose={() => setAccepting(null)}
+        busy={busy}
+        title="Accept this offer?"
+        description={`${jobLabel(accepting)}The hiring team will see that you accepted, and the application closes as hired. This cannot be undone.`}
+      >
+        {actionError && (
+          <Notice tone="error" style={{ marginBottom: spacing.md }}>
+            {actionError}
+          </Notice>
+        )}
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: spacing.sm }}>
+          <Button variant="secondary" disabled={busy} onClick={() => setAccepting(null)}>
+            Not yet
+          </Button>
+          <Button
+            loading={busy}
+            onClick={() => void move(accepting, 'hired')}
+            data-testid="confirm-accept-offer"
+          >
+            Accept offer
           </Button>
         </div>
       </Modal>

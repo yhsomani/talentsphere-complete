@@ -77,6 +77,19 @@ export function submitJobApplication(params: SubmitApplicationParams): JobApplic
 }
 
 /**
+ * The candidate answers an offer (GAP-050, DEC-C01): accepting moves
+ * `offered` to `hired` and records the hire; declining is a withdrawal. Every
+ * other move after submission stays with the hiring team (BR-040).
+ */
+export function candidateAcceptsOffer(
+  from: ApplicationState,
+  to: ApplicationState,
+  isCandidateOwner: boolean
+): boolean {
+  return isCandidateOwner && from === 'offered' && to === 'hired';
+}
+
+/**
  * Transitions an application's state along the ATS candidate pipeline (BR-03, BR-040, BR-041).
  */
 export function transitionApplicationState(
@@ -102,7 +115,7 @@ export function transitionApplicationState(
     if (!actor.isCandidateOwner && !actor.roles.includes('platform_admin')) {
       throw new DomainError('FORBIDDEN', 'Only the candidate may withdraw their application.');
     }
-  } else {
+  } else if (!candidateAcceptsOffer(application.status, targetState, actor.isCandidateOwner)) {
     // ATS Pipeline transitions (in_review, shortlisted, interviewing, offered, hired, rejected)
     if (!actor.isRecruiterForJob && !actor.roles.includes('platform_admin')) {
       throw new DomainError(

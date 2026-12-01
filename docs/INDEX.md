@@ -39,6 +39,7 @@ The minimal documentation set, mapped onto the files that already hold each subj
 | Implementation tracker | [`governance/IMPLEMENTATION_TRACKER.md`](governance/IMPLEMENTATION_TRACKER.md) | GitHub issues and pull requests |
 | Gaps, roadmap and phase-2 handoff | [`governance/GAP_REGISTER.md`](governance/GAP_REGISTER.md) | [`reports/DOCS_AUDIT_2026-11-30.md`](reports/DOCS_AUDIT_2026-11-30.md) (evidence) |
 | Decisions | [Decisions](#decisions) below (an index: ADRs in [`engineering/DECISIONS.md`](engineering/DECISIONS.md), open conflicts in [`governance/GOVERNANCE.md`](governance/GOVERNANCE.md#documentation-conflicts-open-2026-10-21)) | |
+| Integrated product, journey, system, data and state flows (curated, one file) | [`FLOWMINDMAP.md`](FLOWMINDMAP.md) | the generated views below for full detail |
 | Project graph and mind map views | [`mindmap/README.md`](mindmap/README.md) (one machine-readable dataset, `master/MASTER_PROJECT_GRAPH.json`, and the views generated from it) | [`catalog/GRAPH_VALIDATION.md`](mindmap/catalog/GRAPH_VALIDATION.md), [`VALIDATION_REPORT.md`](mindmap/VALIDATION_REPORT.md), [`evidence/EVIDENCE_REGISTER.md`](mindmap/evidence/EVIDENCE_REGISTER.md) |
 
 The two product contradictions that waited on the owner were decided on 2026-11-26: **C-8** (privacy threshold) becomes k ≥ 10 distinct people (ADR-028), and **C-22** (rule text drift for BR-065, BR-066, BR-35 and BR-208) keeps the SSOT wording (ADR-029). See [`engineering/DECISIONS.md`](engineering/DECISIONS.md#owner-delegated-decisions-2026-11-26) and tracker row T-015.
@@ -61,6 +62,7 @@ docs/
   ARCHITECTURE.md              architecture as built (former root ARCHITECTURE.md)
   SSOT.md                      canonical intent (former root SSOT.md)
   PRICING.md                   plans and entitlements (read by a test)
+  FLOWMINDMAP.md               integrated flow map: personas, journeys, request, system, data, states
   product/ engineering/ experience/ quality/ registries/ governance/ system-model/
                                as-built references, requirements and registries
   reports/                     dated audits and status snapshots
@@ -180,6 +182,7 @@ Each report is a point-in-time record. Even reports dated the same day can descr
 | [`reports/IMPROVEMENT_PROGRAM_2026-10-10.md`](reports/IMPROVEMENT_PROGRAM_2026-10-10.md) | 2026-10-10 | Improvement program and open risks. |
 | [`reports/AUDITS_2026-10.md`](reports/AUDITS_2026-10.md) | 2026-10-03 to 10-23 | Every October audit, oldest first: production audit (verdict: not ready), final validation, maintenance audit, E2E audit, master repository audit, payment audit, Stripe and Supabase audit. |
 | [`reports/REPOSITORY_STATE_2026-10.md`](reports/REPOSITORY_STATE_2026-10.md) | 2026-10-22 to 10-23 | Architecture and durability review, git and issue reconciliation, release scope and backlog, and the second-pass re-audit with live Stripe/Supabase release gates. |
+| [`reports/COUNCIL_AUDIT_2026-12-01.md`](reports/COUNCIL_AUDIT_2026-12-01.md) | 2026-12-01 | Council audit at `442c50e`: new findings with dispositions, feature and release decisions, fixes for GAP-050 and GAP-005, independent reviews, release-readiness verdict. |
 | [`reports/DOCS_AUDIT_2026-11-30.md`](reports/DOCS_AUDIT_2026-11-30.md) | 2026-11-30 | Documentation-first audit at `466ba74`: inventory and disposition of every document, fresh test evidence, feature reconciliation, quality and change report. Gaps and roadmap are in [`governance/GAP_REGISTER.md`](governance/GAP_REGISTER.md). |
 | [`reports/DOC_DEDUP_2026-11-25.md`](reports/DOC_DEDUP_2026-11-25.md) | 2026-11-25 | Paragraph- and section-level duplicate scan of every Markdown file, the duplicate-resolution matrix, contradictions, and the doc-to-code sync edits. |
 | [`reports/AUDIT_EVIDENCE_2026-10-21.md`](reports/AUDIT_EVIDENCE_2026-10-21.md) | 2026-10-21 | Evidence ledger (173 features, 248 rules, 28 journeys, routes, migrations and dated tests), converted from JSON to tables; continues in [part 2](reports/AUDIT_EVIDENCE_2026-10-21_PART2.md). |
