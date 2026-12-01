@@ -202,3 +202,25 @@ export function accountSecurityAudit(
     nowIso,
   });
 }
+
+/**
+ * The audit row for one move of an application through the hiring pipeline
+ * (CA-15, ADR-038): who moved it, and from which state to which. Any reason
+ * text stays on the application only, so the audit trail holds no free text.
+ */
+export function applicationMoveAudit(
+  actorId: string,
+  applicationId: string,
+  fromStatus: string,
+  toStatus: string,
+  nowIso?: string
+): AdminAuditLog {
+  return createAdminAuditLog({
+    eventName: 'application.status_changed',
+    actorId,
+    targetId: applicationId,
+    targetType: 'application',
+    metadata: { fromStatus, toStatus },
+    nowIso,
+  });
+}

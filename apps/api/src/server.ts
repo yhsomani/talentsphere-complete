@@ -205,6 +205,7 @@ import {
   type ParkedFeatureKey,
   createAdminAuditLog,
   accountSecurityAudit,
+  applicationMoveAudit,
   SystemDiagnostics,
   SearchHistoryItem,
   ModerationReport,
@@ -2531,21 +2532,22 @@ export async function buildApp(
       }
       await persist(
         { kind: 'application', value: updated, base: application },
-        ...notices.map((value) => ({ kind: 'notification' as const, value }))
+        ...notices.map((value) => ({ kind: 'notification' as const, value })),
+        {
+          kind: 'adminAudit',
+          value: applicationMoveAudit(
+            session.userId,
+            updated.id,
+            application.status,
+            updated.status
+          ),
+        }
       );
 
       await dispatchJob({
         type: 'application.status_changed',
         payload: { applicationId: updated.id, status: updated.status },
         enqueuedAt: new Date().toISOString(),
-      });
-
-      auditLogs.push({
-        event: 'application.status_changed',
-        actorId: session.userId,
-        targetId: updated.id,
-        metadata: { targetState: input.targetState, reason: input.reason },
-        timestamp: new Date().toISOString(),
       });
 
       return reply.status(200).send({

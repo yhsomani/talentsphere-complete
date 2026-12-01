@@ -206,3 +206,25 @@ describe('accountSecurityAudit (GAP-005)', () => {
     });
   });
 });
+
+describe('applicationMoveAudit (CA-15)', () => {
+  it('records who moved which application from what to what, and no free text', async () => {
+    const { applicationMoveAudit } = await import('../../packages/domain/src/admin.js');
+    const row = applicationMoveAudit(
+      'recruiter-1',
+      'application-1',
+      'interviewing',
+      'rejected',
+      '2026-12-01T00:00:00.000Z'
+    );
+    expect(row).toMatchObject({
+      eventName: 'application.status_changed',
+      actorId: 'recruiter-1',
+      targetId: 'application-1',
+      targetType: 'application',
+      metadata: { fromStatus: 'interviewing', toStatus: 'rejected' },
+      createdAt: '2026-12-01T00:00:00.000Z',
+    });
+    expect(Object.keys(row.metadata).sort()).toEqual(['fromStatus', 'toStatus']);
+  });
+});
