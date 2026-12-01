@@ -10,7 +10,12 @@ export type FeedbackReasonCategory =
   | 'other';
 
 export type FeedbackStatus =
-  'pending' | 'provided' | 'viewed' | 'requested' | 'responded' | 'skipped';
+  | 'pending'
+  | 'provided'
+  | 'viewed'
+  | 'requested'
+  | 'responded'
+  | 'skipped';
 
 export interface ApplicationFeedback {
   id: string;

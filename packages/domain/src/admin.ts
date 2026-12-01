@@ -42,7 +42,8 @@ export interface SystemDiagnostics {
  * BR-06: Asserts that caller holds platform_admin credentials.
  */
 export function assertPlatformAdmin(roles: string[]): void {
-  if (!roles.includes('platform_admin') && !roles.includes('admin')) {
+  // 'admin' is not a platform role (ROLE_VALUES); only platform_admin passes (GAP-043).
+  if (!roles.includes('platform_admin')) {
     throw new DomainError(
       'FORBIDDEN',
       'Access denied. Platform Admin privileges required (BR-06).'

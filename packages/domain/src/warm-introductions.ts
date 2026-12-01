@@ -2,7 +2,11 @@ import crypto from 'node:crypto';
 import { DomainError } from './core.js';
 
 export type WarmIntroStatus =
-  'pending_introducer' | 'approved' | 'declined' | 'completed' | 'cancelled';
+  | 'pending_introducer'
+  | 'approved'
+  | 'declined'
+  | 'completed'
+  | 'cancelled';
 
 export interface WarmIntroPreferences {
   userId: string;

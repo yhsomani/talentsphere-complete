@@ -8,10 +8,18 @@ import crypto from 'node:crypto';
 import { DomainError } from './core.js';
 
 export type AlumniDegreeType =
-  'bachelors' | 'masters' | 'phd' | 'bootcamp' | 'certification' | 'other';
+  | 'bachelors'
+  | 'masters'
+  | 'phd'
+  | 'bootcamp'
+  | 'certification'
+  | 'other';
 
 export type AlumniVerificationMethod =
-  'email_domain' | 'institutional_seat' | 'manual_review' | 'unverified';
+  | 'email_domain'
+  | 'institutional_seat'
+  | 'manual_review'
+  | 'unverified';
 
 export type AlumniVerificationStatus = 'unverified' | 'pending' | 'verified' | 'rejected';
 

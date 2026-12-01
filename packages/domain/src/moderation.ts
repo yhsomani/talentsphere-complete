@@ -1,7 +1,12 @@
 import { DomainError } from './core.js';
 
 export type ModerationTargetType =
-  'user' | 'job' | 'message' | 'evidence' | 'review' | 'portfolio_project';
+  | 'user'
+  | 'job'
+  | 'message'
+  | 'evidence'
+  | 'review'
+  | 'portfolio_project';
 
 export type ModerationReason =
   | 'spam'
@@ -17,7 +22,12 @@ export type ModerationReportStatus = 'pending' | 'under_review' | 'resolved' | '
 export type ModerationSeverity = 'low' | 'medium' | 'high' | 'critical';
 
 export type ModerationAction =
-  'none' | 'warning' | 'content_removed' | 'user_suspended' | 'user_banned' | 'dismissed';
+  | 'none'
+  | 'warning'
+  | 'content_removed'
+  | 'user_suspended'
+  | 'user_banned'
+  | 'dismissed';
 
 export type ModerationAppealStatus = 'pending' | 'under_review' | 'upheld' | 'denied';
 

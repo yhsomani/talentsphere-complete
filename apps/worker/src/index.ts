@@ -1,6 +1,11 @@
 import pg from 'pg';
 import { createLogger } from '@talentsphere/observability';
-import { createPgJobStore, DISPATCH_EVENT_KINDS, type JobStore } from '@talentsphere/domain';
+import {
+  createPgJobStore,
+  DISPATCH_EVENT_KINDS,
+  LOG_REDACT_PATHS,
+  type JobStore,
+} from '@talentsphere/domain';
 import { PermanentJobError, type ClaimHandler } from './claim.js';
 import { createStopSignal, runLoop } from './loop.js';
 import { loadEmailConfig, emailConfigProblems } from './email/config.js';
@@ -22,7 +27,7 @@ for (const candidate of ['.env', '../../.env']) {
   }
 }
 
-const logger = createLogger({ name: 'talentsphere-worker' });
+const logger = createLogger({ name: 'talentsphere-worker', redact: [...LOG_REDACT_PATHS] });
 
 // Durable claim registry: one handler per kind the API dispatches.
 //

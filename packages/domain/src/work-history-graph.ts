@@ -10,7 +10,11 @@ import { DomainError } from './core.js';
 export type EmploymentType = 'full_time' | 'part_time' | 'contract' | 'internship' | 'freelance';
 
 export type VerificationStatus =
-  'unverified' | 'pending_verification' | 'verified' | 'disputed' | 'rejected';
+  | 'unverified'
+  | 'pending_verification'
+  | 'verified'
+  | 'disputed'
+  | 'rejected';
 
 export type BadgeTier = 'none' | 'bronze' | 'silver' | 'gold';
 

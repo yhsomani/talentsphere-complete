@@ -2,7 +2,12 @@ import crypto from 'node:crypto';
 import { DomainError } from './core.js';
 
 export type ReputationContext =
-  'candidate' | 'instructor' | 'employer' | 'peer' | 'community' | 'mentor';
+  | 'candidate'
+  | 'instructor'
+  | 'employer'
+  | 'peer'
+  | 'community'
+  | 'mentor';
 export type ReputationBand = 'exceptional' | 'high' | 'established' | 'developing' | 'emerging';
 export type ReputationSignalType =
   | 'credential'

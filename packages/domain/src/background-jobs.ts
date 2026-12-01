@@ -10,7 +10,12 @@ import crypto from 'node:crypto';
 // exist for durable, observable *dispatch*, never to defer user outcomes.
 
 export type BackgroundJobStatus =
-  'queued' | 'running' | 'succeeded' | 'failed' | 'dead' | 'canceled';
+  | 'queued'
+  | 'running'
+  | 'succeeded'
+  | 'failed'
+  | 'dead'
+  | 'canceled';
 
 export interface BackgroundJobRecord {
   id: string;

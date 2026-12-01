@@ -3,7 +3,11 @@ import { DomainError } from './core.js';
 export type SkillDecayCategory = 'fast_changing' | 'moderate' | 'stable' | 'foundational';
 export type SkillFreshnessBand = 'fresh' | 'current' | 'aging' | 'stale' | 'expired';
 export type ReverificationSource =
-  'challenge' | 'course' | 'certification' | 'evidence' | 'self_attestation';
+  | 'challenge'
+  | 'course'
+  | 'certification'
+  | 'evidence'
+  | 'self_attestation';
 
 export interface SkillFreshnessRecord {
   id: string;

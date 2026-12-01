@@ -49,7 +49,9 @@ const isLive = (s: Subscription): boolean =>
   s.planTier !== 'free' && ['active', 'trialing', 'past_due'].includes(s.status);
 
 export type StripeEventOutcome =
-  { status: 'processed' } | { status: 'replayed' } | { status: 'ignored'; reason: string };
+  | { status: 'processed' }
+  | { status: 'replayed' }
+  | { status: 'ignored'; reason: string };
 
 /**
  * Applies one verified, normalised Stripe event. Safe under retries, duplicate

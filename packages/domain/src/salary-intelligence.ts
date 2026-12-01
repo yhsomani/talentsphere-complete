@@ -1,7 +1,13 @@
 import { DomainError } from './core.js';
 
 export type SeniorityLevel =
-  'entry' | 'mid' | 'senior' | 'lead' | 'principal' | 'director' | 'executive';
+  | 'entry'
+  | 'mid'
+  | 'senior'
+  | 'lead'
+  | 'principal'
+  | 'director'
+  | 'executive';
 
 export type SalaryVerificationType = 'self_reported' | 'employment_verified';
 export type SalaryReportStatus = 'submitted' | 'verified' | 'flagged_outlier' | 'withdrawn';

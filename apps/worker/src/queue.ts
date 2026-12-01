@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { LOG_REDACT_PATHS } from '@talentsphere/domain';
 import { createLogger } from '@talentsphere/observability';
 
 export interface Job<T = unknown> {
@@ -21,7 +22,7 @@ export class JobQueueEngine {
   private deadLetterQueue: Job[] = [];
   private processedKeys = new Set<string>();
   private handlers = new Map<string, JobHandler<any>>();
-  private logger = createLogger({ name: 'talentsphere-worker' });
+  private logger = createLogger({ name: 'talentsphere-worker', redact: [...LOG_REDACT_PATHS] });
 
   registerHandler<T>(type: string, handler: JobHandler<T>): void {
     this.handlers.set(type, handler);

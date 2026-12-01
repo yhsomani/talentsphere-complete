@@ -6,6 +6,7 @@
  */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import {
+  countRecentReferralRequests,
   createReferralRequest,
   DomainError,
   respondToReferralRequest,
@@ -92,11 +93,8 @@ export function registerReferralRoutes(app: FastifyInstance, deps: ReferralRoute
     const userMemberships = orgMembershipsByUserId.get(referrerUserId) || [];
     const isReferrerEmployedAtOrg = userMemberships.some((m) => m.orgId === job.orgId);
 
-    const thirtyDaysAgo = Date.now() - 30 * 24 * 60 * 60 * 1000;
     const candRequests = referralRequestsByCandidateId.get(session.userId) || [];
-    const recentRequests30DaysCount = candRequests.filter(
-      (r) => new Date(r.createdAt).getTime() > thirtyDaysAgo
-    ).length;
+    const recentRequests30DaysCount = countRecentReferralRequests(candRequests);
 
     // Check blocked status (BR-238)
     const referrerPrefs = warmIntroPrefsByUserId.get(referrerUserId);

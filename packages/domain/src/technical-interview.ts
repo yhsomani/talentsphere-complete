@@ -4,7 +4,13 @@ import { DomainError } from './core.js';
 export type QuestionCategory = 'code' | 'design' | 'behavioral' | 'text';
 export type QuestionDifficulty = 'easy' | 'medium' | 'hard';
 export type InterviewAssessmentStatus =
-  'scheduled' | 'in_progress' | 'completed' | 'cancelled' | 'no_show' | 'scored' | 'reviewed';
+  | 'scheduled'
+  | 'in_progress'
+  | 'completed'
+  | 'cancelled'
+  | 'no_show'
+  | 'scored'
+  | 'reviewed';
 export type RecordingStatus = 'disabled' | 'consented' | 'active' | 'completed';
 export type InterviewRecommendation = 'strong_yes' | 'yes' | 'neutral' | 'no' | 'strong_no';
 

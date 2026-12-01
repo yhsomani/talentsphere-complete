@@ -8,7 +8,13 @@ export const EXPERIENCE_LEVELS = ['fresher', 'junior', 'mid', 'senior'] as const
 export type ExperienceLevel = (typeof EXPERIENCE_LEVELS)[number];
 
 export type JobStatus =
-  'draft' | 'pending_approval' | 'approved' | 'published' | 'paused' | 'closed' | 'archived';
+  | 'draft'
+  | 'pending_approval'
+  | 'approved'
+  | 'published'
+  | 'paused'
+  | 'closed'
+  | 'archived';
 
 export interface Job {
   id: string;

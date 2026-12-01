@@ -95,6 +95,7 @@ import {
   recentLoginFailures,
   loginAttemptsPerAddressMax,
   loginAddressKey,
+  LOG_REDACT_PATHS,
   loginFailureDecision,
   createSessionToken,
   verifySessionToken,
@@ -381,15 +382,7 @@ export async function buildApp(
     keepAliveTimeout: 5_000,
     logger: {
       level: env.LOG_LEVEL,
-      redact: [
-        'req.headers.authorization',
-        'headers.authorization',
-        'req.headers.cookie',
-        'headers.cookie',
-        'password',
-        'token',
-        'accessToken',
-      ],
+      redact: [...LOG_REDACT_PATHS],
       serializers: { req: serializeRequest },
     },
     // GAP-008: a client id is kept only when short and plain, so it cannot forge log lines.
@@ -3998,7 +3991,8 @@ export async function buildApp(
    * or chose to be visible to recruiters (profile visibility public or
    * recruiters-only, stealth mode off). `candidateId` is a user or profile id.
    */
-  const HIRING_ROLES = ['recruiter', 'employer', 'hiring_manager'];
+  // 'employer' is not a role (ROLE_VALUES), so it is not listed (GAP-043).
+  const HIRING_ROLES = ['recruiter', 'hiring_manager'];
   const candidateProfileFor = (candidateId: string) =>
     profilesByUserId.get(candidateId) ?? profilesById.get(candidateId);
   const mayProfileCandidate = (session: AuthPayload, candidateId: string): boolean => {
