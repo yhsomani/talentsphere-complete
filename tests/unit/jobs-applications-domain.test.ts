@@ -235,6 +235,55 @@ describe('Job Marketplace & ATS Domain Model (F-04, F-05, F-06, BR-01..41)', () 
       expect(withdrawn.withdrawnAt).toBeDefined();
     });
 
+    describe('candidate answers an offer (GAP-050, J-02 terminal "Offer accepted")', () => {
+      const offered: JobApplication = {
+        id: 'app-offer',
+        jobId,
+        candidateId: candidateProfileId,
+        status: 'offered',
+        attachedEvidenceIds: [],
+        createdAt: '2026-01-01',
+        updatedAt: '2026-01-01',
+      };
+      const ownerAuth = {
+        userId: candidateActor.userId,
+        roles: candidateActor.roles,
+        isCandidateOwner: true,
+        isRecruiterForJob: false,
+      };
+      const strangerAuth = { ...ownerAuth, userId: 'someone-else', isCandidateOwner: false };
+
+      it('lets the candidate accept an offer, which records the hire', () => {
+        const accepted = transitionApplicationState(offered, 'hired', ownerAuth);
+        expect(accepted.status).toBe('hired');
+        expect(accepted.hiredAt).toBeDefined();
+      });
+
+      it('lets the candidate decline an offer by withdrawing', () => {
+        expect(transitionApplicationState(offered, 'withdrawn', ownerAuth).status).toBe(
+          'withdrawn'
+        );
+      });
+
+      it('does not let the candidate mark themselves hired before an offer', () => {
+        expect(() =>
+          transitionApplicationState({ ...offered, status: 'interviewing' }, 'hired', ownerAuth)
+        ).toThrowError(/Cannot transition application from interviewing to hired/);
+      });
+
+      it('does not let the candidate make any other hiring-team move on an offer', () => {
+        expect(() => transitionApplicationState(offered, 'rejected', ownerAuth)).toThrowError(
+          /BR-040/
+        );
+      });
+
+      it('does not let anyone else accept on the candidate’s behalf', () => {
+        expect(() => transitionApplicationState(offered, 'hired', strangerAuth)).toThrowError(
+          /BR-040/
+        );
+      });
+    });
+
     describe('rejection reason (C-18)', () => {
       const submitted: JobApplication = {
         id: 'app-3',

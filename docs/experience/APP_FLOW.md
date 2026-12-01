@@ -24,10 +24,10 @@ permissions still decide every protected action. A missing marker redirects to
 | `/verify/:hash` | Public proof verification |
 | `/checkout`, `/privacy`, `/terms` | Public shells; purchase/account calls need a session; legal text is draft |
 | `/dashboard`, `/profile`, `/settings` | Guarded account workspaces |
-| `/applications`, `/evidence`, `/assessments` | Guarded application/evidence/challenge workflows. `/assessments` has no link anywhere in the UI (GAP-061) |
+| `/applications`, `/evidence`, `/assessments` | Guarded application/evidence/challenge workflows. The candidate accepts or declines an offer on `/applications` (ADR-036). `/assessments` is in the account menu (GAP-061 closed) |
 | `/import`, `/goal` | Guarded profile import (reached from Evidence, ADR-033) and career goal (reached from Profile → Skills, ADR-034); both durable |
-| `/portfolio`, `/resumes`, `/network` | Guarded. Portfolio and connections are durable; resumes and Network's people search are ephemeral. All three are reachable only through the Ctrl/Cmd+K palette (GAP-061) |
-| `/learning`, `/learning/:id`, `/career` | Guarded course and career views. Courses, enrolment, progress and certificates are durable; Career readiness reads ephemeral skill freshness without a notice (GAP-060). Learning is palette-only |
+| `/portfolio`, `/resumes`, `/network` | Guarded. Portfolio and connections are durable; resumes and Network's people search are ephemeral and show the shared preview notice (GAP-060). All three are in the account menu on laptop and the menu panel on phone (GAP-061 closed) |
+| `/learning`, `/learning/:id`, `/career` | Guarded course and career views. Courses, enrolment, progress and certificates are durable; Career readiness reads ephemeral skill freshness and shows the preview notice (GAP-060 closed). Learning is in the account menu |
 | `/notifications`, `/messages`, `/messages/:id` | Guarded messaging and notifications |
 | `/hiring`, `/hiring/jobs/:id`, `/admin` | Guarded shells; API role/ownership checks remain essential |
 | `*` | NotFoundPage |
@@ -38,7 +38,7 @@ permissions still decide every protected action. A missing marker redirects to
 browser routes, not mounted routes. Backend endpoints with similar names do not
 make those pages exist.
 
-### Journeys as wired (2026-11-30)
+### Journeys as wired (2026-12-01)
 
 These diagrams show what the screens actually connect today. Dotted lines are
 indirect (email, notification) or keyboard-palette-only paths.
@@ -54,18 +54,19 @@ flowchart TD
   RR -.->|"emailed link"| RF["/reference/:id (referee, public)"]
   EV --> IM["/import"]
   D --> J
+  D -->|"next steps incl. Set a career goal"| GO
   J --> JD["/jobs/:id (GET /jobs/:id/match)"]
   JD -->|"anonymous"| LG["/login?return=/jobs/:id"]
   LG --> JD
-  JD -->|"POST /jobs/:id/apply"| AP["/applications"]
-  AP -->|"withdraw only"| WD["withdrawn"]
+  JD -->|"draft autosaves; POST /jobs/:id/apply"| AP["/applications"]
+  AP -->|"withdraw, or decline an offer"| WD["withdrawn"]
+  AP -->|"accept an offer"| HI["hired"]
   AP -.->|"hiring team acts"| NT["/notifications (bell)"]
   NT --> MS["/messages/:id (reply)"]
   D --> PR["/profile (account menu)"]
   PR --> GO["/goal (link in Skills)"]
   PR --> CA["/career (link in Skills, ephemeral)"]
-  D -.->|"Ctrl+K only"| PF["/portfolio, /resumes, /network, /learning"]
-  AS["/assessments (no entry point)"]
+  D -->|"account menu"| PF["/portfolio, /resumes, /network, /learning, /assessments"]
 ```
 
 ```mermaid
@@ -78,15 +79,18 @@ flowchart TD
   JB -->|"PATCH /jobs/:id/status: published"| PUB["Published, visible on /jobs"]
   H --> HJ["/hiring/jobs/:id (GET /jobs/:id/applications)"]
   HJ -->|"POST /applications/:id/transition"| ST["in_review, shortlisted, interviewing, offered, hired or rejected"]
+  ST -.->|"candidate accepts or declines; notification"| AN["Offer accepted or declined"]
   HJ -->|"Message: POST /threads"| CV["/messages/:id"]
   HJ -->|"PATCH status"| PC["paused or closed"]
   D["/dashboard (org jobs summary)"] --> H
 ```
 
-Missing against the target journeys below: onboarding (GAP-052), candidate offer
-accept or decline (GAP-050), draft autosave although durable draft APIs exist
-(GAP-053), recruiter sourcing, interview scheduling and scorecards (GAP-051), and
-any institution or hiring-manager-specific screen (GAP-055).
+Closed since 2026-11-30: onboarding next step for the goal (GAP-052), draft
+autosave (GAP-053), menu entry points (GAP-061) and the candidate's offer answer
+(GAP-050, ADR-036). Still missing against the target journeys below: recruiter
+sourcing, interview scheduling and scorecards (GAP-051), and any institution or
+hiring-manager-specific screen (GAP-055). The integrated view of these flows is
+in [FLOWMINDMAP](../FLOWMINDMAP.md#b-user-journeys).
 
 ## 1. Navigation Model
 

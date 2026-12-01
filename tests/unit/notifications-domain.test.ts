@@ -168,3 +168,41 @@ describe('resolveMarkReadTargets (C-13)', () => {
     }
   });
 });
+
+describe('hiringTeamApplicationUpdate (GAP-050)', () => {
+  it('names an accepted or declined offer, and a plain withdrawal', async () => {
+    const { hiringTeamApplicationUpdate } =
+      await import('../../packages/domain/src/notifications.js');
+    expect(hiringTeamApplicationUpdate('offered', 'hired', 'SRE')?.title).toBe(
+      'Offer accepted: SRE'
+    );
+    expect(hiringTeamApplicationUpdate('offered', 'withdrawn', 'SRE')?.title).toBe(
+      'Offer declined: SRE'
+    );
+    expect(hiringTeamApplicationUpdate('interviewing', 'withdrawn', 'SRE')?.title).toBe(
+      'Application withdrawn: SRE'
+    );
+  });
+
+  it('says nothing for moves only the hiring team makes', async () => {
+    const { hiringTeamApplicationUpdate } =
+      await import('../../packages/domain/src/notifications.js');
+    expect(hiringTeamApplicationUpdate('interviewing', 'offered', 'SRE')).toBeNull();
+    expect(hiringTeamApplicationUpdate('submitted', 'rejected', 'SRE')).toBeNull();
+  });
+});
+
+describe('accountSecurityAudit (GAP-005)', () => {
+  it('records the event and the account only', async () => {
+    const { accountSecurityAudit } = await import('../../packages/domain/src/admin.js');
+    const row = accountSecurityAudit('auth.password_reset', 'user-1', '2026-12-01T00:00:00.000Z');
+    expect(row).toMatchObject({
+      eventName: 'auth.password_reset',
+      actorId: 'user-1',
+      targetId: 'user-1',
+      targetType: 'user',
+      metadata: {},
+      createdAt: '2026-12-01T00:00:00.000Z',
+    });
+  });
+});

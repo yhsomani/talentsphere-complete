@@ -187,6 +187,37 @@ export function markNotificationsAsRead(
 }
 
 /**
+ * What the hiring team is told when the candidate moves their own
+ * application: a withdrawal, or an answer to an offer (GAP-050). Null for
+ * moves the candidate cannot make.
+ */
+export function hiringTeamApplicationUpdate(
+  fromStatus: string,
+  toStatus: string,
+  jobTitle: string
+): { title: string; body: string } | null {
+  if (toStatus === 'hired' && fromStatus === 'offered') {
+    return {
+      title: `Offer accepted: ${jobTitle}`,
+      body: `A candidate accepted your offer for ${jobTitle}.`,
+    };
+  }
+  if (toStatus === 'withdrawn' && fromStatus === 'offered') {
+    return {
+      title: `Offer declined: ${jobTitle}`,
+      body: `A candidate declined your offer for ${jobTitle}.`,
+    };
+  }
+  if (toStatus === 'withdrawn') {
+    return {
+      title: `Application withdrawn: ${jobTitle}`,
+      body: `A candidate withdrew their application to ${jobTitle}.`,
+    };
+  }
+  return null;
+}
+
+/**
  * What a candidate is told when the hiring team moves their application.
  * Null for states the candidate caused (withdrawn) or that need no message.
  * Deliberately says nothing the candidate cannot already see on their

@@ -481,6 +481,35 @@ On 2026-11-26 the owner delegated every open decision in this repository to Clau
 - **Decision:** the third option, in `mayReturnTokenInBody` (`apps/api/src/session-cookie.ts`). The routes always set the cookie; they add `token` to the body only when neither header is present. The web sign-in and sign-up screens send the CSRF header and check for `user`, not `token`.
 - **Verification:** `tests/integration/session-cookie.test.ts` (each browser signal gets no token and a cookie; a plain API client, including Node's `fetch` over a real socket, still gets one; a Bearer call works with the cookie value).
 
+### ADR-036 — The candidate answers an offer; accepting records the hire (GAP-050, roadmap R-30)
+
+- **Status:** Accepted 2026-12-01 (council audit) and **ratified by the owner** on 2026-12-01 (decision card, "keep it as built"); the roadmap row R-30 was marked for the owner. Reversible: one domain predicate and two buttons. Known limit: the hire a candidate sets is recorded on the application (`hiredAt`) but who set it is audited only in memory, like every pipeline move (FE-02).
+- **Context:** J-02's terminal state is "Offer accepted", but only the hiring team could move an application past `offered` (BR-040). The candidate could withdraw, which reads as "withdrew", not "declined the offer", and could not accept at all. The roadmap row R-30 marked the transition rule for the owner; the owner delegated open product decisions on 2026-11-26.
+
+| Option | Pros | Cons |
+| --- | --- | --- |
+| A new `offer_accepted` state between `offered` and `hired` | Separates the candidate's yes from the employer's confirmation | A database enum change (migration), a new pipeline column and filter, and a second step for the hiring team with no screen asking for it |
+| The candidate's accept moves `offered` to `hired`; decline is the existing withdrawal | No migration; one rule (`candidateAcceptsOffer`); J-02 and J-03 both end; the team still sees and can act on every other step | "Hired" is set by the candidate's answer, so an offer the company wants to retract after acceptance needs a conversation, not a button |
+| Leave it to the hiring team (status quo) | Nothing to build | J-02 cannot end through the candidate; the candidate's answer happens off-platform |
+
+- **Decision:** the second option. Only the candidate who owns the application may accept, and only from `offered`; every other move after submission stays with the hiring team. The hiring team is notified "Offer accepted" or "Offer declined" (`hiringTeamApplicationUpdate` in `packages/domain/src/notifications.ts`). Revisit if employers ask for a confirmation step or onboarding after acceptance.
+- **Verification:** `tests/unit/jobs-applications-domain.test.ts` (accept, decline, no accept before an offer, no other moves, no one else), `tests/integration/offer-and-auth-audit.test.ts`, `tests/e2e/offer-to-hire.spec.ts` (both journeys driven to their end in the browser).
+
+### ADR-037 — Account-security changes share the durable admin audit table (GAP-005, part of roadmap R-05b)
+
+- **Status:** Accepted 2026-12-01 (delegated, council audit). Conservative on privacy: it records less than the roadmap's proposed table, and adds no table or migration.
+- **Context:** password change, password reset and signing out other devices were audited only to an in-memory list, lost on restart. R-05b proposed a new `security_audit_events` table with hashed email and IP, mainly so that failed sign-ins for unknown addresses (which have no account) can be recorded; its retention is an owner decision.
+
+| Option | Pros | Cons |
+| --- | --- | --- |
+| Build R-05b's new table now, including sign-ins | Covers sign-in success and failure | A migration plus retention rules for hashed email and IP, which is a privacy decision the owner has not taken; a public endpoint writing a row per failed attempt is a write-amplification path |
+| Write the three account changes to `admin_audit_logs`, in the same transaction as the change | No migration; same pattern as GAP-006; the admin audit screen and filters already read it; each event has an account id, so `actor_id NOT NULL` holds | Sign-ins stay unaudited; the table name says "admin" |
+| Keep the in-memory list | Nothing to build | No forensic trail after a restart |
+
+- **Decision:** the second option, through `accountSecurityAudit` in `packages/domain/src/admin.ts`. A row holds the event name, the account id (as actor and target) and the time; no password, hash, token, email or IP address. Rows are kept like the other admin audit rows and are not removed by erasure (they hold only the account id); a retention period for audit rows stays open with GAP-026.
+- **Open:** sign-in auditing and its retention remain R-05b, for the owner.
+- **Verification:** `tests/integration/offer-and-auth-audit.test.ts` reads the rows through `GET /api/v1/admin/audit-logs` and checks that the new password and hash are absent; the same-transaction write is the `adminAudit` core op proven by `tests/pg/admin-audit.test.ts` (GAP-006).
+
 ## ADR review (2026-11-30)
 
 A documentation audit re-read every ADR against the code at `main` `466ba74` (merge of PR #154). Nothing above was rewritten; this section records what each decision's status is now. Labels: **Valid** (text and code agree), **Valid, text stale** (the decision holds but a sentence in it is no longer true), **Open** (accepted but not yet built), **Proposed**. Gaps are in [`governance/GAP_REGISTER.md`](../governance/GAP_REGISTER.md).
@@ -508,6 +537,6 @@ A documentation audit re-read every ADR against the code at `main` `466ba74` (me
 
 **Decisions recorded elsewhere.**
 
-- **Numbering collision (conflict C-13, open).** `ARCHITECTURE.md` §26 uses ADR-001 to ADR-011 for the implemented system and `SSOT.md` uses ADR-001 to ADR-013 for intent, with different meanings (for example, ARCHITECTURE ADR-001 is the Fastify monolith, SSOT ADR-001 is Supabase Auth). Until the owner picks a scheme, cite those numbers with their file ("ARCHITECTURE ADR-004", "SSOT ADR-004"). New ADRs continue from ADR-036 in this file.
+- **Numbering collision (conflict C-13, open).** `ARCHITECTURE.md` §26 uses ADR-001 to ADR-011 for the implemented system and `SSOT.md` uses ADR-001 to ADR-013 for intent, with different meanings (for example, ARCHITECTURE ADR-001 is the Fastify monolith, SSOT ADR-001 is Supabase Auth). Until the owner picks a scheme, cite those numbers with their file ("ARCHITECTURE ADR-004", "SSOT ADR-004"). New ADRs continue from ADR-038 in this file (ADR-035 to ADR-037 are recorded above).
 - **SSOT intent overridden by accepted ADRs.** SSOT ADR-001 (Supabase Auth), ADR-005 (Stripe demo stubs) and ADR-009 / Amendment A.3 (Supabase Queues and Edge Functions) are contradicted by ADR-017, ADR-019 and TPD-06. The SSOT text is unchanged because amending it needs the owner.
 - **TPD-01 to TPD-10** are recorded as "Decided" only in [`product/TRANSFORMATION_PLAN.md`](../product/TRANSFORMATION_PLAN.md) §16, although code follows them (TPD-04 is `apps/api/src/parked.ts`; TPD-05 is why new stores read SQL). They were decided under the owner's delegated authority on 2026-11-26 and are cited here as decisions of record; TPD-10 is a recommendation only.
