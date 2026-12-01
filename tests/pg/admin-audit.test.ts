@@ -9,6 +9,7 @@ import crypto from 'node:crypto';
 import pg from 'pg';
 import type { AdminAuditLog } from '../../packages/domain/src/index.js';
 import { PgAdminAuditStore } from '../../apps/api/src/storage/admin-audit-store.js';
+import { PgCoreStore, type StoredUser } from '../../apps/api/src/storage/core-store.js';
 import { dropTestDatabase } from './test-db.js';
 
 const baseUrl = process.env.TEST_DATABASE_URL;
@@ -107,5 +108,38 @@ describe('admin audit log (pg)', () => {
 
   it('honours the limit', async () => {
     expect(await store.list({ limit: 1 })).toHaveLength(1);
+  });
+
+  // GAP-006: an admin change and its audit row commit in one transaction, so a
+  // failed audit write leaves the change unapplied.
+  it('rolls the change back when its audit row cannot be written', async () => {
+    const core = new PgCoreStore(pool);
+    const user: StoredUser = {
+      id: crypto.randomUUID(),
+      email: `audited-${crypto.randomBytes(3).toString('hex')}@example.com`,
+      roles: ['candidate'],
+      passwordHash: 'not-a-real-hash',
+      createdAt: new Date().toISOString(),
+      status: 'active',
+    };
+    await core.commit([{ kind: 'user', value: user }]);
+    await pool.query(
+      'ALTER TABLE public.admin_audit_logs ADD CONSTRAINT refuse_all CHECK (false) NOT VALID'
+    );
+    try {
+      await expect(
+        core.commit([
+          { kind: 'user', value: { ...user, status: 'suspended' }, base: user },
+          {
+            kind: 'adminAudit',
+            value: entry({ actorId: admin, targetId: user.id, eventName: 'USER_STATUS_UPDATED' }),
+          },
+        ])
+      ).rejects.toThrow();
+    } finally {
+      await pool.query('ALTER TABLE public.admin_audit_logs DROP CONSTRAINT refuse_all');
+    }
+    const row = await pool.query('SELECT status FROM public.users WHERE id = $1', [user.id]);
+    expect(row.rows[0].status).toBe('active');
   });
 });

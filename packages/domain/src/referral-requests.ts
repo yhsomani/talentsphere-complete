@@ -48,6 +48,18 @@ export interface RespondReferralRequestResult {
   outcome?: ReferralOutcome;
 }
 
+/** BR-233: the window a candidate's referral requests are counted in. */
+export const REFERRAL_REQUEST_WINDOW_DAYS = 30;
+
+/** How many of these requests fall inside the BR-233 window ending at `nowMs`. */
+export function countRecentReferralRequests(
+  requests: ReadonlyArray<{ createdAt: string }>,
+  nowMs: number = Date.now()
+): number {
+  const since = nowMs - REFERRAL_REQUEST_WINDOW_DAYS * 24 * 60 * 60 * 1000;
+  return requests.filter((r) => new Date(r.createdAt).getTime() > since).length;
+}
+
 /**
  * Creates a referral request under network limits and employment verification (BR-233, BR-237, BR-238).
  */

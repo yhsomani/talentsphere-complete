@@ -10,13 +10,14 @@ import {
   aggregateLearningImpactDashboard,
   computeLearningImpactMetrics,
   DomainError,
-  LEARNING_IMPACT_MIN_COHORT,
+  learningImpactCohortFloor,
   recordLearningOutcome,
   type AuthPayload,
   type Course,
   type CourseEnrollment,
   type LearningImpactMetrics,
   type LearningOutcome,
+  isPlatformAdmin,
 } from '@talentsphere/domain';
 import {
   ComputeLearningImpactInputSchema,
@@ -146,8 +147,7 @@ export function registerLearningImpactRoutes(
     async (req: FastifyRequest<{ Params: { courseId: string } }>, reply: FastifyReply) => {
       const { courseId } = req.params;
       const query = QueryLearningImpactInputSchema.parse(req.query);
-      // The caller may ask for a stricter threshold, never a looser one (G-27).
-      const minCohortSize = Math.max(LEARNING_IMPACT_MIN_COHORT, query.minCohortSize ?? 0);
+      const minCohortSize = learningImpactCohortFloor(query.minCohortSize);
 
       let metrics = learningImpactMetricsByCourseId.get(courseId);
       if (!metrics) {
@@ -188,7 +188,7 @@ export function registerLearningImpactRoutes(
       // BR-191: the course's instructor or a platform admin (review REV-01:
       // the comment said so, nothing checked it).
       const callerProfileId = profilesByUserId.get(session.userId)?.id;
-      if (!session.roles.includes('platform_admin') && course.instructorId !== callerProfileId) {
+      if (!isPlatformAdmin(session.roles) && course.instructorId !== callerProfileId) {
         throw new DomainError(
           'FORBIDDEN',
           "Only the course's instructor or a platform admin can recompute its impact metrics."

@@ -3,7 +3,7 @@ import type { FastifyInstance } from 'fastify';
 import { buildApp } from '../../apps/api/src/server.js';
 import { createSessionToken } from '../../packages/domain/src/index.js';
 
-describe('Behavioral Talent Discovery Integration (F-159, F-146, F-130, F-150)', () => {
+describe('Behavioral Talent Discovery Integration (F-159, F-146, F-150)', () => {
   let app: FastifyInstance;
   let recruiterToken: string;
   let candidate1Token: string;

@@ -3,7 +3,7 @@ import { FastifyInstance } from 'fastify';
 import { buildApp } from '../../apps/api/src/server.js';
 import { createSessionToken } from '../../packages/domain/src/index.js';
 
-describe('Integration: Multi-Context Reputation Engine (F-144, S-03, BR-247..BR-254)', () => {
+describe('Integration: Multi-Context Reputation Engine (F-144, S-03)', () => {
   let app: FastifyInstance;
   let candidateToken: string;
   let candidateUserId: string;
@@ -169,7 +169,7 @@ describe('Integration: Multi-Context Reputation Engine (F-144, S-03, BR-247..BR-
     expect(instQueryBody.scores[0].signalCount).toBe(1);
   });
 
-  it('refuses a recruiter with no application to the candidate, and never leaks signals (BR-167, BR-253)', async () => {
+  it('refuses a recruiter with no application to the candidate, and never leaks signals (BR-167)', async () => {
     // BR-167: reputation is private by default. A recruiter whose organization
     // has no application from this candidate is refused outright.
     const refused = await app.inject({

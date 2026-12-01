@@ -354,9 +354,10 @@ export const EvidencePage: React.FC = () => {
       );
       setEntries(data.workHistories ?? []);
       setNotice(null);
-    } catch {
-      // Never render an empty state for data we failed to fetch — say so.
-      setNotice('Could not load your work history. Please try again.');
+    } catch (err) {
+      // Never render an empty state for data we failed to fetch — say so, with
+      // the server's reason (GAP-063).
+      setNotice(`Could not load your work history. ${errorMessage(err)}`);
     } finally {
       setLoadingList(false);
     }

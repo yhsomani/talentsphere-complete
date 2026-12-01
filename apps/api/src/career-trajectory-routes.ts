@@ -16,6 +16,9 @@ import {
   type CareerMilestoneReadiness,
   type CareerTransition,
   type ProgressionBenchmark,
+  CAREER_BENCHMARK_MIN_SAMPLES,
+  DEFAULT_CURRENT_ROLE,
+  benchmarkSampleFloor,
 } from '@talentsphere/domain';
 import {
   CalculateTransitionProbabilityInputSchema,
@@ -133,14 +136,10 @@ export function registerCareerTrajectoryRoutes(
   });
 
   // 3. Query Progression Benchmarks (BR-160: requires sample count >= 20 to publish)
-  /** BR-160: progression figures are published for at least this many people. */
-  const CAREER_BENCHMARK_MIN_SAMPLES = 20;
 
   app.get('/api/v1/career/benchmarks', async (req: FastifyRequest, reply: FastifyReply) => {
     const query = QueryCareerBenchmarksQuerySchema.parse(req.query);
-    // The caller may ask for a stricter threshold, never a looser one: with
-    // ?minSamples=0 a rare role pair was one person's salary change (SEC-05).
-    const minSamples = Math.max(CAREER_BENCHMARK_MIN_SAMPLES, query.minSamples ?? 0);
+    const minSamples = benchmarkSampleFloor(query.minSamples);
 
     // Discover distinct pairs
     const pairs = new Set<string>();
@@ -249,7 +248,7 @@ export function registerCareerTrajectoryRoutes(
 
       const readiness = evaluateMilestoneReadiness({
         userId: profile.id,
-        currentRole: profile.headline || 'Software Engineer',
+        currentRole: profile.headline || DEFAULT_CURRENT_ROLE,
         targetRole: input.targetRole,
         candidateSkills: input.candidateSkills,
         requiredSkills: input.requiredSkills,

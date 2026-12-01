@@ -1,8 +1,8 @@
 # Data-Flow Graphs
 
-Generated from the graph at `032f241`. Each FLOW- node is one request the web app sends: UI, enclosing function, `apiFetch`, endpoint, validation, domain rules, persistence, background jobs, HTTP reply, state update. Grouped by API module. Back to the [feature catalog](FEATURE_CATALOG.md).
+Generated from the graph at `fb83870`. Each FLOW- node is one request the web app sends: UI, enclosing function, `apiFetch`, endpoint, validation, domain rules, persistence, background jobs, HTTP reply, state update. Grouped by API module. Back to the [feature catalog](FEATURE_CATALOG.md).
 
-110 flows; 15 end in process memory (ephemeral).
+110 flows; 12 end in process memory (ephemeral).
 
 ## admin
 
@@ -17,7 +17,7 @@ flowchart LR
   FLOW_021_2 --> FLOW_021_3
   FLOW_021_4["assertPlatformAdmin"]
   FLOW_021_3 --> FLOW_021_4
-  FLOW_021_5["memory"]
+  FLOW_021_5["DB store"]
   FLOW_021_4 --> FLOW_021_5
   FLOW_021_6["HTTP 200"]
   FLOW_021_5 --> FLOW_021_6
@@ -103,7 +103,7 @@ flowchart LR
 
 | Flow     | From                                 | Chain                                                                                                                                                                                                                                                                                     | Status      | Verification |
 | -------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ------------ |
-| FLOW-021 | apps/web/src/pages/AdminPage.tsx:98  | UI /admin -> loadUsers() -> apiFetch -> GET /api/v1/admin/users -> assertPlatformAdmin -> memory -> HTTP 200 -> state update + UI                                                                                                                                                         | IMPLEMENTED | VERIFIED     |
+| FLOW-021 | apps/web/src/pages/AdminPage.tsx:98  | UI /admin -> loadUsers() -> apiFetch -> GET /api/v1/admin/users -> assertPlatformAdmin -> DB (store) -> HTTP 200 -> state update + UI                                                                                                                                                     | IMPLEMENTED | VERIFIED     |
 | FLOW-022 | apps/web/src/pages/AdminPage.tsx:108 | UI /admin -> loadLogs() -> apiFetch -> GET /api/v1/admin/audit-logs -> validate AdminQueryAuditLogsSchema -> assertPlatformAdmin -> DB (store) -> HTTP 200 -> state update + UI                                                                                                           | IMPLEMENTED | VERIFIED     |
 | FLOW-023 | apps/web/src/pages/AdminPage.tsx:118 | UI /admin -> loadHealth() -> apiFetch -> GET /api/v1/admin/health-diagnostics -> assertPlatformAdmin -> computeSystemHealth -> memory -> HTTP 200 -> state update + UI                                                                                                                    | IMPLEMENTED | VERIFIED     |
 | FLOW-024 | apps/web/src/pages/AdminPage.tsx:144 | UI /admin -> changeStatus() -> apiFetch -> PATCH /api/v1/admin/users/:id/status -> validate AdminUpdateUserStatusInputSchema -> assertPlatformAdmin -> validateUserStatusTransition -> createAdminAuditLog -> DB users -> jobs admin.user.status_updated -> HTTP 200 -> state update + UI | IMPLEMENTED | VERIFIED     |
@@ -263,10 +263,10 @@ flowchart LR
 | -------- | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ------------ |
 | FLOW-026 | apps/web/src/pages/ApplicationsPage.tsx:42 | UI /applications -> load() -> apiFetch -> GET /api/v1/applications/my -> applicationForCandidate -> DB (store) -> HTTP 200 -> state update + UI                                                                                                                                                                                        | IMPLEMENTED | VERIFIED     |
 | FLOW-027 | apps/web/src/pages/ApplicationsPage.tsx:59 | UI /applications -> confirmWithdraw() -> apiFetch -> POST /api/v1/applications/:id/transition -> validate TransitionApplicationInputSchema -> transitionApplicationState -> candidateApplicationUpdate -> DB job_applications, application_evidence, notifications -> jobs application.status_changed -> HTTP 200 -> state update + UI | IMPLEMENTED | VERIFIED     |
-| FLOW-042 | apps/web/src/pages/DashboardPage.tsx:128   | UI /dashboard -> CandidateDashboard() -> apiFetch -> GET /api/v1/applications/my -> applicationForCandidate -> DB (store) -> HTTP 200 -> state update + UI                                                                                                                                                                             | IMPLEMENTED | VERIFIED     |
+| FLOW-042 | apps/web/src/pages/DashboardPage.tsx:131   | UI /dashboard -> CandidateDashboard() -> apiFetch -> GET /api/v1/applications/my -> applicationForCandidate -> DB (store) -> HTTP 200 -> state update + UI                                                                                                                                                                             | IMPLEMENTED | VERIFIED     |
 | FLOW-057 | apps/web/src/pages/HiringJobPage.tsx:102   | UI /hiring/jobs/:id -> move() -> apiFetch -> POST /api/v1/applications/:id/transition -> validate TransitionApplicationInputSchema -> transitionApplicationState -> candidateApplicationUpdate -> DB job_applications, application_evidence, notifications -> jobs application.status_changed -> HTTP 200 -> state update + UI         | IMPLEMENTED | VERIFIED     |
-| FLOW-068 | apps/web/src/pages/JobDetailPage.tsx:102   | UI /jobs/:id -> JobDetailPage() -> apiFetch -> GET /api/v1/applications/my -> applicationForCandidate -> DB (store) -> HTTP 200 -> state update + UI                                                                                                                                                                                   | IMPLEMENTED | VERIFIED     |
-| FLOW-071 | apps/web/src/pages/JobDetailPage.tsx:143   | UI /jobs/:id -> apply() -> apiFetch -> GET /api/v1/applications/my -> applicationForCandidate -> DB (store) -> HTTP 200 -> state update + UI                                                                                                                                                                                           | IMPLEMENTED | VERIFIED     |
+| FLOW-068 | apps/web/src/pages/JobDetailPage.tsx:108   | UI /jobs/:id -> JobDetailPage() -> apiFetch -> GET /api/v1/applications/my -> applicationForCandidate -> DB (store) -> HTTP 200 -> state update + UI                                                                                                                                                                                   | IMPLEMENTED | VERIFIED     |
+| FLOW-071 | apps/web/src/pages/JobDetailPage.tsx:203   | UI /jobs/:id -> apply() -> apiFetch -> GET /api/v1/applications/my -> applicationForCandidate -> DB (store) -> HTTP 200 -> state update + UI                                                                                                                                                                                           | IMPLEMENTED | VERIFIED     |
 | FLOW-073 | apps/web/src/pages/JobsPage.tsx:62         | UI /jobs -> JobsPage() -> apiFetch -> GET /api/v1/applications/my -> applicationForCandidate -> DB (store) -> HTTP 200 -> state update + UI                                                                                                                                                                                            | IMPLEMENTED | VERIFIED     |
 
 ## auth
@@ -505,19 +505,6 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  FLOW_002_0["UI CareerPaths"]
-  FLOW_002_1["load"]
-  FLOW_002_0 --> FLOW_002_1
-  FLOW_002_2["apiFetch"]
-  FLOW_002_1 --> FLOW_002_2
-  FLOW_002_3["GET /api/v1/candidates/:candidateId/work-history"]
-  FLOW_002_2 --> FLOW_002_3
-  FLOW_002_4["DB store"]
-  FLOW_002_3 --> FLOW_002_4
-  FLOW_002_5["HTTP 200"]
-  FLOW_002_4 --> FLOW_002_5
-  FLOW_002_6["state update + UI"]
-  FLOW_002_5 --> FLOW_002_6
   FLOW_033_0["UI /career"]
   FLOW_033_1["load"]
   FLOW_033_0 --> FLOW_033_1
@@ -650,12 +637,14 @@ flowchart LR
   FLOW_053_4 --> FLOW_053_5
   FLOW_053_6["requestEmploymentReference"]
   FLOW_053_5 --> FLOW_053_6
-  FLOW_053_7["DB employment_references"]
+  FLOW_053_7["isPlatformAdmin"]
   FLOW_053_6 --> FLOW_053_7
-  FLOW_053_8["HTTP 200, 201"]
+  FLOW_053_8["DB employment_references"]
   FLOW_053_7 --> FLOW_053_8
-  FLOW_053_9["state update + UI"]
+  FLOW_053_9["HTTP 200, 201"]
   FLOW_053_8 --> FLOW_053_9
+  FLOW_053_10["state update + UI"]
+  FLOW_053_9 --> FLOW_053_10
   FLOW_054_0["UI /evidence"]
   FLOW_054_1["handleRemove"]
   FLOW_054_0 --> FLOW_054_1
@@ -692,60 +681,23 @@ flowchart LR
   FLOW_090_9 --> FLOW_090_10
 ```
 
-| Flow     | From                                       | Chain                                                                                                                                                                                                                                                                                                                                            | Status      | Verification |
-| -------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- | ------------ |
-| FLOW-002 | apps/web/src/components/CareerPaths.tsx:44 | UI CareerPaths -> load() -> apiFetch -> GET /api/v1/candidates/:candidateId/work-history -> DB (store) -> HTTP 200 -> state update + UI                                                                                                                                                                                                          | IMPLEMENTED | VERIFIED     |
-| FLOW-033 | apps/web/src/pages/CareerPage.tsx:81       | UI /career -> load() -> apiFetch -> GET /api/v1/candidates/:candidateId/work-history -> DB (store) -> HTTP 200 -> state update + UI                                                                                                                                                                                                              | IMPLEMENTED | VERIFIED     |
-| FLOW-043 | apps/web/src/pages/DashboardPage.tsx:130   | UI /dashboard -> CandidateDashboard() -> apiFetch -> GET /api/v1/candidates/:candidateId/work-history -> DB (store) -> HTTP 200 -> state update + UI                                                                                                                                                                                             | IMPLEMENTED | VERIFIED     |
-| FLOW-048 | apps/web/src/pages/EvidencePage.tsx:136    | UI /evidence -> send() -> apiFetch -> POST /api/v1/candidates/work-history/:id/verify-email -> validate VerifyWorkHistoryEmailInputSchema -> assertCorporateEmailEligible -> assertEmailCodeIssuable -> verifyCorporateEmail -> DB verified_work_histories, work_history_email_challenges -> HTTP 200, 202 -> state update + UI                  | IMPLEMENTED | VERIFIED     |
-| FLOW-049 | apps/web/src/pages/EvidencePage.tsx:155    | UI /evidence -> confirm() -> apiFetch -> POST /api/v1/candidates/work-history/:id/verify-email -> validate VerifyWorkHistoryEmailInputSchema -> assertCorporateEmailEligible -> assertEmailCodeIssuable -> verifyCorporateEmail -> DB verified_work_histories, work_history_email_challenges -> HTTP 200, 202 -> state update + UI               | IMPLEMENTED | VERIFIED     |
-| FLOW-050 | apps/web/src/pages/EvidencePage.tsx:353    | UI /evidence -> loadEntries() -> apiFetch -> GET /api/v1/candidates/:candidateId/work-history -> DB (store) -> HTTP 200 -> state update + UI                                                                                                                                                                                                     | IMPLEMENTED | VERIFIED     |
-| FLOW-051 | apps/web/src/pages/EvidencePage.tsx:410    | UI /evidence -> handleAddSubmit() -> apiFetch -> POST /api/v1/candidates/work-history -> validate CreateWorkHistoryInputSchema -> createWorkHistory -> DB verified_work_histories -> HTTP 200, 201 -> state update + UI                                                                                                                          | IMPLEMENTED | VERIFIED     |
-| FLOW-052 | apps/web/src/pages/EvidencePage.tsx:422    | UI /evidence -> handleAddSubmit() -> apiFetch -> POST /api/v1/candidates/work-history/:id/verify-email -> validate VerifyWorkHistoryEmailInputSchema -> assertCorporateEmailEligible -> assertEmailCodeIssuable -> verifyCorporateEmail -> DB verified_work_histories, work_history_email_challenges -> HTTP 200, 202 -> state update + UI       | IMPLEMENTED | VERIFIED     |
-| FLOW-053 | apps/web/src/pages/EvidencePage.tsx:474    | UI /evidence -> handleReferenceSubmit() -> apiFetch -> POST /api/v1/candidates/work-history/:id/references/request -> validate RequestEmploymentReferenceInputSchema -> assertReferenceRequestAllowed -> requestEmploymentReference -> DB employment_references -> HTTP 200, 201 -> state update + UI                                            | IMPLEMENTED | VERIFIED     |
-| FLOW-054 | apps/web/src/pages/EvidencePage.tsx:517    | UI /evidence -> handleRemove() -> apiFetch -> DELETE /api/v1/candidates/work-history/:id -> DB verified_work_histories -> HTTP 200 -> state update + UI                                                                                                                                                                                          | IMPLEMENTED | VERIFIED     |
-| FLOW-090 | apps/web/src/pages/ReferencePage.tsx:108   | UI /reference/:id -> submit() -> apiFetch -> POST /api/v1/candidates/work-history/references/:refId/submit -> validate SubmitEmploymentReferenceInputSchema -> canViewProfile -> calculateVerificationScoreAndBadge -> referenceLinkExpired -> DB notifications, verified_work_histories, employment_references -> HTTP 200 -> state update + UI | IMPLEMENTED | VERIFIED     |
+| Flow     | From                                     | Chain                                                                                                                                                                                                                                                                                                                                            | Status      | Verification |
+| -------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- | ------------ |
+| FLOW-033 | apps/web/src/pages/CareerPage.tsx:81     | UI /career -> load() -> apiFetch -> GET /api/v1/candidates/:candidateId/work-history -> DB (store) -> HTTP 200 -> state update + UI                                                                                                                                                                                                              | IMPLEMENTED | VERIFIED     |
+| FLOW-043 | apps/web/src/pages/DashboardPage.tsx:133 | UI /dashboard -> CandidateDashboard() -> apiFetch -> GET /api/v1/candidates/:candidateId/work-history -> DB (store) -> HTTP 200 -> state update + UI                                                                                                                                                                                             | IMPLEMENTED | VERIFIED     |
+| FLOW-048 | apps/web/src/pages/EvidencePage.tsx:136  | UI /evidence -> send() -> apiFetch -> POST /api/v1/candidates/work-history/:id/verify-email -> validate VerifyWorkHistoryEmailInputSchema -> assertCorporateEmailEligible -> assertEmailCodeIssuable -> verifyCorporateEmail -> DB verified_work_histories, work_history_email_challenges -> HTTP 200, 202 -> state update + UI                  | IMPLEMENTED | VERIFIED     |
+| FLOW-049 | apps/web/src/pages/EvidencePage.tsx:155  | UI /evidence -> confirm() -> apiFetch -> POST /api/v1/candidates/work-history/:id/verify-email -> validate VerifyWorkHistoryEmailInputSchema -> assertCorporateEmailEligible -> assertEmailCodeIssuable -> verifyCorporateEmail -> DB verified_work_histories, work_history_email_challenges -> HTTP 200, 202 -> state update + UI               | IMPLEMENTED | VERIFIED     |
+| FLOW-050 | apps/web/src/pages/EvidencePage.tsx:353  | UI /evidence -> loadEntries() -> apiFetch -> GET /api/v1/candidates/:candidateId/work-history -> DB (store) -> HTTP 200 -> state update + UI                                                                                                                                                                                                     | IMPLEMENTED | VERIFIED     |
+| FLOW-051 | apps/web/src/pages/EvidencePage.tsx:411  | UI /evidence -> handleAddSubmit() -> apiFetch -> POST /api/v1/candidates/work-history -> validate CreateWorkHistoryInputSchema -> createWorkHistory -> DB verified_work_histories -> HTTP 200, 201 -> state update + UI                                                                                                                          | IMPLEMENTED | VERIFIED     |
+| FLOW-052 | apps/web/src/pages/EvidencePage.tsx:423  | UI /evidence -> handleAddSubmit() -> apiFetch -> POST /api/v1/candidates/work-history/:id/verify-email -> validate VerifyWorkHistoryEmailInputSchema -> assertCorporateEmailEligible -> assertEmailCodeIssuable -> verifyCorporateEmail -> DB verified_work_histories, work_history_email_challenges -> HTTP 200, 202 -> state update + UI       | IMPLEMENTED | VERIFIED     |
+| FLOW-053 | apps/web/src/pages/EvidencePage.tsx:475  | UI /evidence -> handleReferenceSubmit() -> apiFetch -> POST /api/v1/candidates/work-history/:id/references/request -> validate RequestEmploymentReferenceInputSchema -> assertReferenceRequestAllowed -> requestEmploymentReference -> isPlatformAdmin -> DB employment_references -> HTTP 200, 201 -> state update + UI                         | IMPLEMENTED | VERIFIED     |
+| FLOW-054 | apps/web/src/pages/EvidencePage.tsx:518  | UI /evidence -> handleRemove() -> apiFetch -> DELETE /api/v1/candidates/work-history/:id -> DB verified_work_histories -> HTTP 200 -> state update + UI                                                                                                                                                                                          | IMPLEMENTED | VERIFIED     |
+| FLOW-090 | apps/web/src/pages/ReferencePage.tsx:108 | UI /reference/:id -> submit() -> apiFetch -> POST /api/v1/candidates/work-history/references/:refId/submit -> validate SubmitEmploymentReferenceInputSchema -> canViewProfile -> calculateVerificationScoreAndBadge -> referenceLinkExpired -> DB notifications, verified_work_histories, employment_references -> HTTP 200 -> state update + UI | IMPLEMENTED | VERIFIED     |
 
 ## career
 
 ```mermaid
 flowchart LR
-  FLOW_001_0["UI CareerPaths"]
-  FLOW_001_1["load"]
-  FLOW_001_0 --> FLOW_001_1
-  FLOW_001_2["apiFetch"]
-  FLOW_001_1 --> FLOW_001_2
-  FLOW_001_3["GET /api/v1/career/benchmarks"]
-  FLOW_001_2 --> FLOW_001_3
-  FLOW_001_4["validate QueryCareerBenchmarksQuerySchema"]
-  FLOW_001_3 --> FLOW_001_4
-  FLOW_001_5["calculateCareerTransitionProbability"]
-  FLOW_001_4 --> FLOW_001_5
-  FLOW_001_6["memory"]
-  FLOW_001_5 --> FLOW_001_6
-  FLOW_001_7["HTTP 200"]
-  FLOW_001_6 --> FLOW_001_7
-  FLOW_001_8["state update + UI"]
-  FLOW_001_7 --> FLOW_001_8
-  FLOW_003_0["UI CareerPaths"]
-  FLOW_003_1["show"]
-  FLOW_003_0 --> FLOW_003_1
-  FLOW_003_2["apiFetch"]
-  FLOW_003_1 --> FLOW_003_2
-  FLOW_003_3["GET /api/v1/career/pathways"]
-  FLOW_003_2 --> FLOW_003_3
-  FLOW_003_4["validate CareerProgressionPathwaysQuerySchema"]
-  FLOW_003_3 --> FLOW_003_4
-  FLOW_003_5["generateProgressionPathways"]
-  FLOW_003_4 --> FLOW_003_5
-  FLOW_003_6["projectSalaryTrajectory"]
-  FLOW_003_5 --> FLOW_003_6
-  FLOW_003_7["memory"]
-  FLOW_003_6 --> FLOW_003_7
-  FLOW_003_8["HTTP 200"]
-  FLOW_003_7 --> FLOW_003_8
-  FLOW_003_9["state update + UI"]
-  FLOW_003_8 --> FLOW_003_9
   FLOW_034_0["UI /career"]
   FLOW_034_1["check"]
   FLOW_034_0 --> FLOW_034_1
@@ -765,11 +717,9 @@ flowchart LR
   FLOW_034_7 --> FLOW_034_8
 ```
 
-| Flow     | From                                       | Chain                                                                                                                                                                                                                     | Status      | Verification |
-| -------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ------------ |
-| FLOW-001 | apps/web/src/components/CareerPaths.tsx:42 | UI CareerPaths -> load() -> apiFetch -> GET /api/v1/career/benchmarks -> validate QueryCareerBenchmarksQuerySchema -> calculateCareerTransitionProbability -> memory -> HTTP 200 -> state update + UI                     | IMPLEMENTED | VERIFIED     |
-| FLOW-003 | apps/web/src/components/CareerPaths.tsx:76 | UI CareerPaths -> show() -> apiFetch -> GET /api/v1/career/pathways -> validate CareerProgressionPathwaysQuerySchema -> generateProgressionPathways -> projectSalaryTrajectory -> memory -> HTTP 200 -> state update + UI | IMPLEMENTED | VERIFIED     |
-| FLOW-034 | apps/web/src/pages/CareerPage.tsx:107      | UI /career -> check() -> apiFetch -> POST /api/v1/career/milestones/readiness -> validate EvaluateMilestoneReadinessInputSchema -> evaluateMilestoneReadiness -> memory -> HTTP 200 -> state update + UI                  | IMPLEMENTED | VERIFIED     |
+| Flow     | From                                  | Chain                                                                                                                                                                                                    | Status      | Verification |
+| -------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ------------ |
+| FLOW-034 | apps/web/src/pages/CareerPage.tsx:107 | UI /career -> check() -> apiFetch -> POST /api/v1/career/milestones/readiness -> validate EvaluateMilestoneReadinessInputSchema -> evaluateMilestoneReadiness -> memory -> HTTP 200 -> state update + UI | IMPLEMENTED | VERIFIED     |
 
 ## certificates
 
@@ -853,9 +803,9 @@ flowchart LR
 
 | Flow     | From                                       | Chain                                                                                                                                                                                                                                                                        | Status      | Verification |
 | -------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ------------ |
-| FLOW-028 | apps/web/src/pages/AssessmentsPage.tsx:74  | UI /assessments -> load() -> apiFetch -> GET /api/v1/challenges -> filterChallengeForCandidate -> DB (store) -> HTTP 200 -> state update + UI                                                                                                                                | IMPLEMENTED | VERIFIED     |
-| FLOW-029 | apps/web/src/pages/AssessmentsPage.tsx:92  | UI /assessments -> start() -> apiFetch -> POST /api/v1/challenges/:id/start-session -> startAssessmentSession -> DB (store) -> HTTP 201 -> state update + UI                                                                                                                 | IMPLEMENTED | VERIFIED     |
-| FLOW-030 | apps/web/src/pages/AssessmentsPage.tsx:115 | UI /assessments -> submit() -> apiFetch -> POST /api/v1/challenges/:id/submit -> validate SubmitChallengeSolutionInputSchema -> evaluateChallengeSubmission -> calculateCappedXp -> DB evidence, evidence_skills -> jobs evidence.propagate -> HTTP 200 -> state update + UI | IMPLEMENTED | VERIFIED     |
+| FLOW-028 | apps/web/src/pages/AssessmentsPage.tsx:75  | UI /assessments -> load() -> apiFetch -> GET /api/v1/challenges -> filterChallengeForCandidate -> DB (store) -> HTTP 200 -> state update + UI                                                                                                                                | IMPLEMENTED | VERIFIED     |
+| FLOW-029 | apps/web/src/pages/AssessmentsPage.tsx:93  | UI /assessments -> start() -> apiFetch -> POST /api/v1/challenges/:id/start-session -> startAssessmentSession -> DB (store) -> HTTP 201 -> state update + UI                                                                                                                 | IMPLEMENTED | VERIFIED     |
+| FLOW-030 | apps/web/src/pages/AssessmentsPage.tsx:116 | UI /assessments -> submit() -> apiFetch -> POST /api/v1/challenges/:id/submit -> validate SubmitChallengeSolutionInputSchema -> evaluateChallengeSubmission -> calculateCappedXp -> DB evidence, evidence_skills -> jobs evidence.propagate -> HTTP 200 -> state update + UI | IMPLEMENTED | VERIFIED     |
 
 ## connections
 
@@ -933,12 +883,14 @@ flowchart LR
   FLOW_037_1 --> FLOW_037_2
   FLOW_037_3["GET /api/v1/courses/:id"]
   FLOW_037_2 --> FLOW_037_3
-  FLOW_037_4["DB store"]
+  FLOW_037_4["isPlatformAdmin"]
   FLOW_037_3 --> FLOW_037_4
-  FLOW_037_5["HTTP 200"]
+  FLOW_037_5["DB store"]
   FLOW_037_4 --> FLOW_037_5
-  FLOW_037_6["state update + UI"]
+  FLOW_037_6["HTTP 200"]
   FLOW_037_5 --> FLOW_037_6
+  FLOW_037_7["state update + UI"]
+  FLOW_037_6 --> FLOW_037_7
   FLOW_038_0["UI /learning/:id"]
   FLOW_038_1["load"]
   FLOW_038_0 --> FLOW_038_1
@@ -1020,12 +972,12 @@ flowchart LR
 
 | Flow     | From                                   | Chain                                                                                                                                                                                                   | Status      | Verification |
 | -------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ------------ |
-| FLOW-037 | apps/web/src/pages/CoursePage.tsx:57   | UI /learning/:id -> load() -> apiFetch -> GET /api/v1/courses/:id -> DB (store) -> HTTP 200 -> state update + UI                                                                                        | IMPLEMENTED | VERIFIED     |
+| FLOW-037 | apps/web/src/pages/CoursePage.tsx:57   | UI /learning/:id -> load() -> apiFetch -> GET /api/v1/courses/:id -> isPlatformAdmin -> DB (store) -> HTTP 200 -> state update + UI                                                                     | IMPLEMENTED | VERIFIED     |
 | FLOW-038 | apps/web/src/pages/CoursePage.tsx:58   | UI /learning/:id -> load() -> apiFetch -> GET /api/v1/courses/:id/progress -> validate CourseProgressResponseSchema -> computeCourseLockState -> DB (store) -> HTTP 200 -> state update + UI            | IMPLEMENTED | VERIFIED     |
 | FLOW-039 | apps/web/src/pages/CoursePage.tsx:79   | UI /learning/:id -> refreshProgress() -> apiFetch -> GET /api/v1/courses/:id/progress -> validate CourseProgressResponseSchema -> computeCourseLockState -> DB (store) -> HTTP 200 -> state update + UI | IMPLEMENTED | VERIFIED     |
 | FLOW-040 | apps/web/src/pages/CoursePage.tsx:89   | UI /learning/:id -> enroll() -> apiFetch -> POST /api/v1/courses/:id/enroll -> enrollUserInCourse -> DB (store) -> HTTP 201 -> state update + UI                                                        | IMPLEMENTED | VERIFIED     |
-| FLOW-074 | apps/web/src/pages/LearningPage.tsx:54 | UI /learning -> LearningPage() -> apiFetch -> GET /api/v1/courses -> DB (store) -> HTTP 200 -> state update + UI                                                                                        | IMPLEMENTED | VERIFIED     |
-| FLOW-075 | apps/web/src/pages/LearningPage.tsx:72 | UI /learning -> enroll() -> apiFetch -> POST /api/v1/courses/:id/enroll -> enrollUserInCourse -> DB (store) -> HTTP 201 -> state update + UI                                                            | IMPLEMENTED | VERIFIED     |
+| FLOW-074 | apps/web/src/pages/LearningPage.tsx:55 | UI /learning -> LearningPage() -> apiFetch -> GET /api/v1/courses -> DB (store) -> HTTP 200 -> state update + UI                                                                                        | IMPLEMENTED | VERIFIED     |
+| FLOW-075 | apps/web/src/pages/LearningPage.tsx:73 | UI /learning -> enroll() -> apiFetch -> POST /api/v1/courses/:id/enroll -> enrollUserInCourse -> DB (store) -> HTTP 201 -> state update + UI                                                            | IMPLEMENTED | VERIFIED     |
 
 ## evidence
 
@@ -1091,13 +1043,26 @@ flowchart LR
 | -------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ------------ |
 | FLOW-006 | apps/web/src/components/CredentialsSection.tsx:52 | UI CredentialsSection -> load() -> apiFetch -> GET /api/v1/evidence/mine -> DB (store) -> HTTP 200 -> state update + UI                                     | IMPLEMENTED | VERIFIED     |
 | FLOW-007 | apps/web/src/components/CredentialsSection.tsx:62 | UI CredentialsSection -> load() -> apiFetch -> GET /api/v1/evidence/:id/verify-public -> generatePublicProof -> DB (store) -> HTTP 200 -> state update + UI | IMPLEMENTED | VERIFIED     |
-| FLOW-044 | apps/web/src/pages/DashboardPage.tsx:132          | UI /dashboard -> CandidateDashboard() -> apiFetch -> GET /api/v1/evidence/mine -> DB (store) -> HTTP 200 -> state update + UI                               | IMPLEMENTED | VERIFIED     |
-| FLOW-069 | apps/web/src/pages/JobDetailPage.tsx:108          | UI /jobs/:id -> JobDetailPage() -> apiFetch -> GET /api/v1/evidence/mine -> DB (store) -> HTTP 200 -> state update + UI                                     | IMPLEMENTED | VERIFIED     |
+| FLOW-044 | apps/web/src/pages/DashboardPage.tsx:135          | UI /dashboard -> CandidateDashboard() -> apiFetch -> GET /api/v1/evidence/mine -> DB (store) -> HTTP 200 -> state update + UI                               | IMPLEMENTED | VERIFIED     |
+| FLOW-069 | apps/web/src/pages/JobDetailPage.tsx:114          | UI /jobs/:id -> JobDetailPage() -> apiFetch -> GET /api/v1/evidence/mine -> DB (store) -> HTTP 200 -> state update + UI                                     | IMPLEMENTED | VERIFIED     |
 
 ## goals
 
 ```mermaid
 flowchart LR
+  FLOW_111_0["UI /dashboard"]
+  FLOW_111_1["CandidateDashboard"]
+  FLOW_111_0 --> FLOW_111_1
+  FLOW_111_2["apiFetch"]
+  FLOW_111_1 --> FLOW_111_2
+  FLOW_111_3["GET /api/v1/goals/mine"]
+  FLOW_111_2 --> FLOW_111_3
+  FLOW_111_4["DB store"]
+  FLOW_111_3 --> FLOW_111_4
+  FLOW_111_5["HTTP 200"]
+  FLOW_111_4 --> FLOW_111_5
+  FLOW_111_6["state update + UI"]
+  FLOW_111_5 --> FLOW_111_6
   FLOW_098_0["UI /goal"]
   FLOW_098_1["load"]
   FLOW_098_0 --> FLOW_098_1
@@ -1143,11 +1108,12 @@ flowchart LR
   FLOW_100_5 --> FLOW_100_6
 ```
 
-| Flow     | From                               | Chain                                                                                                                                                              | Status      | Verification |
-| -------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- | ------------ |
-| FLOW-098 | apps/web/src/pages/GoalPage.tsx:53 | UI /goal -> load() -> apiFetch -> GET /api/v1/goals/mine -> DB (store) -> HTTP 200 -> state update + UI                                                            | UNKNOWN     | VERIFIED     |
-| FLOW-099 | apps/web/src/pages/GoalPage.tsx:71 | UI /goal -> save() -> apiFetch -> PUT /api/v1/goals/mine -> validate SetCareerGoalInputSchema -> normalizeGoalTitle -> DB (store) -> HTTP 200 -> state update + UI | IMPLEMENTED | VERIFIED     |
-| FLOW-100 | apps/web/src/pages/GoalPage.tsx:88 | UI /goal -> clear() -> apiFetch -> DELETE /api/v1/goals/mine -> DB (store) -> HTTP 204 -> state update + UI                                                        | IMPLEMENTED | VERIFIED     |
+| Flow     | From                                     | Chain                                                                                                                                                              | Status      | Verification |
+| -------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- | ------------ |
+| FLOW-111 | apps/web/src/pages/DashboardPage.tsx:138 | UI /dashboard -> CandidateDashboard() -> apiFetch -> GET /api/v1/goals/mine -> DB (store) -> HTTP 200 -> state update + UI                                         | UNKNOWN     | VERIFIED     |
+| FLOW-098 | apps/web/src/pages/GoalPage.tsx:53       | UI /goal -> load() -> apiFetch -> GET /api/v1/goals/mine -> DB (store) -> HTTP 200 -> state update + UI                                                            | UNKNOWN     | VERIFIED     |
+| FLOW-099 | apps/web/src/pages/GoalPage.tsx:71       | UI /goal -> save() -> apiFetch -> PUT /api/v1/goals/mine -> validate SetCareerGoalInputSchema -> normalizeGoalTitle -> DB (store) -> HTTP 200 -> state update + UI | IMPLEMENTED | VERIFIED     |
+| FLOW-100 | apps/web/src/pages/GoalPage.tsx:88       | UI /goal -> clear() -> apiFetch -> DELETE /api/v1/goals/mine -> DB (store) -> HTTP 204 -> state update + UI                                                        | IMPLEMENTED | VERIFIED     |
 
 ## imports
 
@@ -1331,12 +1297,14 @@ flowchart LR
   FLOW_056_1 --> FLOW_056_2
   FLOW_056_3["GET /api/v1/jobs/:id/applications"]
   FLOW_056_2 --> FLOW_056_3
-  FLOW_056_4["DB store"]
+  FLOW_056_4["isPlatformAdmin"]
   FLOW_056_3 --> FLOW_056_4
-  FLOW_056_5["HTTP 200"]
+  FLOW_056_5["DB store"]
   FLOW_056_4 --> FLOW_056_5
-  FLOW_056_6["state update + UI"]
+  FLOW_056_6["HTTP 200"]
   FLOW_056_5 --> FLOW_056_6
+  FLOW_056_7["state update + UI"]
+  FLOW_056_6 --> FLOW_056_7
   FLOW_059_0["UI /hiring/jobs/:id"]
   FLOW_059_1["changeJobStatus"]
   FLOW_059_0 --> FLOW_059_1
@@ -1369,12 +1337,14 @@ flowchart LR
   FLOW_061_4 --> FLOW_061_5
   FLOW_061_6["evaluateJobAlertsForPublishedJob"]
   FLOW_061_5 --> FLOW_061_6
-  FLOW_061_7["DB jobs, job_skills"]
+  FLOW_061_7["isPlatformAdmin"]
   FLOW_061_6 --> FLOW_061_7
-  FLOW_061_8["HTTP 201"]
+  FLOW_061_8["DB jobs, job_skills"]
   FLOW_061_7 --> FLOW_061_8
-  FLOW_061_9["state update + UI"]
+  FLOW_061_9["HTTP 201"]
   FLOW_061_8 --> FLOW_061_9
+  FLOW_061_10["state update + UI"]
+  FLOW_061_9 --> FLOW_061_10
   FLOW_062_0["UI /hiring"]
   FLOW_062_1["submit"]
   FLOW_062_0 --> FLOW_062_1
@@ -1441,6 +1411,36 @@ flowchart LR
   FLOW_109_5 --> FLOW_109_6
   FLOW_109_7["state update + UI"]
   FLOW_109_6 --> FLOW_109_7
+  FLOW_112_0["UI /jobs/:id"]
+  FLOW_112_1["JobDetailPage"]
+  FLOW_112_0 --> FLOW_112_1
+  FLOW_112_2["apiFetch"]
+  FLOW_112_1 --> FLOW_112_2
+  FLOW_112_3["GET /api/v1/jobs/:jobId/draft"]
+  FLOW_112_2 --> FLOW_112_3
+  FLOW_112_4["DB store"]
+  FLOW_112_3 --> FLOW_112_4
+  FLOW_112_5["HTTP 200"]
+  FLOW_112_4 --> FLOW_112_5
+  FLOW_112_6["state update + UI"]
+  FLOW_112_5 --> FLOW_112_6
+  FLOW_113_0["UI /jobs/:id"]
+  FLOW_113_1["sendDraft"]
+  FLOW_113_0 --> FLOW_113_1
+  FLOW_113_2["apiFetch"]
+  FLOW_113_1 --> FLOW_113_2
+  FLOW_113_3["PUT /api/v1/jobs/:jobId/draft"]
+  FLOW_113_2 --> FLOW_113_3
+  FLOW_113_4["validate SaveApplicationDraftInputSchema"]
+  FLOW_113_3 --> FLOW_113_4
+  FLOW_113_5["saveApplicationDraft"]
+  FLOW_113_4 --> FLOW_113_5
+  FLOW_113_6["DB store"]
+  FLOW_113_5 --> FLOW_113_6
+  FLOW_113_7["HTTP 200"]
+  FLOW_113_6 --> FLOW_113_7
+  FLOW_113_8["state update + UI"]
+  FLOW_113_7 --> FLOW_113_8
   FLOW_070_0["UI /jobs/:id"]
   FLOW_070_1["stillHere"]
   FLOW_070_0 --> FLOW_070_1
@@ -1481,16 +1481,18 @@ flowchart LR
 
 | Flow     | From                                     | Chain                                                                                                                                                                                                                                                                                                                | Status      | Verification |
 | -------- | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ------------ |
-| FLOW-045 | apps/web/src/pages/DashboardPage.tsx:133 | UI /dashboard -> CandidateDashboard() -> apiFetch -> GET /api/v1/jobs -> DB (store) -> HTTP 200 -> state update + UI                                                                                                                                                                                                 | IMPLEMENTED | VERIFIED     |
+| FLOW-045 | apps/web/src/pages/DashboardPage.tsx:136 | UI /dashboard -> CandidateDashboard() -> apiFetch -> GET /api/v1/jobs -> DB (store) -> HTTP 200 -> state update + UI                                                                                                                                                                                                 | IMPLEMENTED | VERIFIED     |
 | FLOW-055 | apps/web/src/pages/HiringJobPage.tsx:76  | UI /hiring/jobs/:id -> load() -> apiFetch -> GET /api/v1/jobs/:id -> DB (store) -> HTTP 200 -> state update + UI                                                                                                                                                                                                     | IMPLEMENTED | VERIFIED     |
-| FLOW-056 | apps/web/src/pages/HiringJobPage.tsx:78  | UI /hiring/jobs/:id -> load() -> apiFetch -> GET /api/v1/jobs/:id/applications -> DB (store) -> HTTP 200 -> state update + UI                                                                                                                                                                                        | IMPLEMENTED | VERIFIED     |
+| FLOW-056 | apps/web/src/pages/HiringJobPage.tsx:78  | UI /hiring/jobs/:id -> load() -> apiFetch -> GET /api/v1/jobs/:id/applications -> isPlatformAdmin -> DB (store) -> HTTP 200 -> state update + UI                                                                                                                                                                     | IMPLEMENTED | VERIFIED     |
 | FLOW-059 | apps/web/src/pages/HiringJobPage.tsx:152 | UI /hiring/jobs/:id -> changeJobStatus() -> apiFetch -> PATCH /api/v1/jobs/:id/status -> validate UpdateJobStatusInputSchema -> transitionJobStatus -> evaluateJobAlertsForPublishedJob -> DB jobs, job_skills -> HTTP 200 -> state update + UI                                                                      | IMPLEMENTED | VERIFIED     |
-| FLOW-061 | apps/web/src/pages/HiringPage.tsx:221    | UI /hiring -> submit() -> apiFetch -> POST /api/v1/jobs -> validate CreateJobInputSchema -> createJobPosting -> evaluateJobAlertsForPublishedJob -> DB jobs, job_skills -> HTTP 201 -> state update + UI                                                                                                             | IMPLEMENTED | VERIFIED     |
+| FLOW-061 | apps/web/src/pages/HiringPage.tsx:221    | UI /hiring -> submit() -> apiFetch -> POST /api/v1/jobs -> validate CreateJobInputSchema -> createJobPosting -> evaluateJobAlertsForPublishedJob -> isPlatformAdmin -> DB jobs, job_skills -> HTTP 201 -> state update + UI                                                                                          | IMPLEMENTED | VERIFIED     |
 | FLOW-062 | apps/web/src/pages/HiringPage.tsx:241    | UI /hiring -> submit() -> apiFetch -> PATCH /api/v1/jobs/:id/status -> validate UpdateJobStatusInputSchema -> transitionJobStatus -> evaluateJobAlertsForPublishedJob -> DB jobs, job_skills -> HTTP 200 -> state update + UI                                                                                        | IMPLEMENTED | VERIFIED     |
 | FLOW-066 | apps/web/src/pages/HiringPage.tsx:476    | UI /hiring -> changeStatus() -> apiFetch -> PATCH /api/v1/jobs/:id/status -> validate UpdateJobStatusInputSchema -> transitionJobStatus -> evaluateJobAlertsForPublishedJob -> DB jobs, job_skills -> HTTP 200 -> state update + UI                                                                                  | IMPLEMENTED | VERIFIED     |
-| FLOW-067 | apps/web/src/pages/JobDetailPage.tsx:82  | UI /jobs/:id -> JobDetailPage() -> apiFetch -> GET /api/v1/jobs/:id -> DB (store) -> HTTP 200 -> state update + UI                                                                                                                                                                                                   | IMPLEMENTED | VERIFIED     |
-| FLOW-109 | apps/web/src/pages/JobDetailPage.tsx:111 | UI /jobs/:id -> JobDetailPage() -> apiFetch -> GET /api/v1/jobs/:id/match -> explainSkillMatch -> DB (store) -> HTTP 200 -> state update + UI                                                                                                                                                                        | IMPLEMENTED | VERIFIED     |
-| FLOW-070 | apps/web/src/pages/JobDetailPage.tsx:130 | UI /jobs/:id -> stillHere() -> apiFetch -> POST /api/v1/jobs/:id/apply -> validate SubmitApplicationInputSchema -> markDraftSubmitted -> submitJobApplication -> assertAttachableEvidence -> DB job_applications, application_evidence, notifications -> jobs application.submitted -> HTTP 201 -> state update + UI | IMPLEMENTED | VERIFIED     |
+| FLOW-067 | apps/web/src/pages/JobDetailPage.tsx:88  | UI /jobs/:id -> JobDetailPage() -> apiFetch -> GET /api/v1/jobs/:id -> DB (store) -> HTTP 200 -> state update + UI                                                                                                                                                                                                   | IMPLEMENTED | VERIFIED     |
+| FLOW-109 | apps/web/src/pages/JobDetailPage.tsx:117 | UI /jobs/:id -> JobDetailPage() -> apiFetch -> GET /api/v1/jobs/:id/match -> explainSkillMatch -> DB (store) -> HTTP 200 -> state update + UI                                                                                                                                                                        | IMPLEMENTED | VERIFIED     |
+| FLOW-112 | apps/web/src/pages/JobDetailPage.tsx:122 | UI /jobs/:id -> JobDetailPage() -> apiFetch -> GET /api/v1/jobs/:jobId/draft -> DB (store) -> HTTP 200 -> state update + UI                                                                                                                                                                                          | IMPLEMENTED | VERIFIED     |
+| FLOW-113 | apps/web/src/pages/JobDetailPage.tsx:144 | UI /jobs/:id -> sendDraft() -> apiFetch -> PUT /api/v1/jobs/:jobId/draft -> validate SaveApplicationDraftInputSchema -> saveApplicationDraft -> DB (store) -> HTTP 200 -> state update + UI                                                                                                                          | IMPLEMENTED | VERIFIED     |
+| FLOW-070 | apps/web/src/pages/JobDetailPage.tsx:190 | UI /jobs/:id -> stillHere() -> apiFetch -> POST /api/v1/jobs/:id/apply -> validate SubmitApplicationInputSchema -> markDraftSubmitted -> submitJobApplication -> assertAttachableEvidence -> DB job_applications, application_evidence, notifications -> jobs application.submitted -> HTTP 201 -> state update + UI | IMPLEMENTED | VERIFIED     |
 | FLOW-072 | apps/web/src/pages/JobsPage.tsx:50       | UI /jobs -> JobsPage() -> apiFetch -> GET /api/v1/jobs -> DB (store) -> HTTP 200 -> state update + UI                                                                                                                                                                                                                | IMPLEMENTED | VERIFIED     |
 
 ## lessons
@@ -1577,7 +1579,7 @@ flowchart LR
 
 | Flow     | From                                        | Chain                                                                                                                                                                                                                                      | Status      | Verification |
 | -------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- | ------------ |
-| FLOW-008 | apps/web/src/components/Layout.tsx:125      | UI Layout -> refresh() -> apiFetch -> GET /api/v1/notifications/summary -> DB (store) -> HTTP 200 -> state update + UI                                                                                                                     | IMPLEMENTED | VERIFIED     |
+| FLOW-008 | apps/web/src/components/Layout.tsx:137      | UI Layout -> refresh() -> apiFetch -> GET /api/v1/notifications/summary -> DB (store) -> HTTP 200 -> state update + UI                                                                                                                     | IMPLEMENTED | VERIFIED     |
 | FLOW-082 | apps/web/src/pages/NotificationsPage.tsx:26 | UI /notifications -> load() -> apiFetch -> GET /api/v1/notifications -> DB (store) -> HTTP 200 -> state update + UI                                                                                                                        | IMPLEMENTED | VERIFIED     |
 | FLOW-083 | apps/web/src/pages/NotificationsPage.tsx:39 | UI /notifications -> markRead() -> apiFetch -> POST /api/v1/notifications/mark-read -> validate MarkNotificationsReadInputSchema -> resolveMarkReadTargets -> markNotificationsAsRead -> DB notifications -> HTTP 200 -> state update + UI | IMPLEMENTED | VERIFIED     |
 
@@ -1660,8 +1662,8 @@ flowchart LR
 
 | Flow     | From                                     | Chain                                                                                                                                                                            | Status      | Verification |
 | -------- | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ------------ |
-| FLOW-046 | apps/web/src/pages/DashboardPage.tsx:306 | UI /dashboard -> RecruiterDashboard() -> apiFetch -> GET /api/v1/organizations/mine -> orgRoleAllows -> DB (store) -> HTTP 200 -> state update + UI                              | IMPLEMENTED | VERIFIED     |
-| FLOW-047 | apps/web/src/pages/DashboardPage.tsx:312 | UI /dashboard -> RecruiterDashboard() -> apiFetch -> GET /api/v1/organizations/:id/jobs -> DB (store) -> HTTP 200 -> state update + UI                                           | IMPLEMENTED | VERIFIED     |
+| FLOW-046 | apps/web/src/pages/DashboardPage.tsx:326 | UI /dashboard -> RecruiterDashboard() -> apiFetch -> GET /api/v1/organizations/mine -> orgRoleAllows -> DB (store) -> HTTP 200 -> state update + UI                              | IMPLEMENTED | VERIFIED     |
+| FLOW-047 | apps/web/src/pages/DashboardPage.tsx:332 | UI /dashboard -> RecruiterDashboard() -> apiFetch -> GET /api/v1/organizations/:id/jobs -> DB (store) -> HTTP 200 -> state update + UI                                           | IMPLEMENTED | VERIFIED     |
 | FLOW-060 | apps/web/src/pages/HiringPage.tsx:88     | UI /hiring -> submit() -> apiFetch -> POST /api/v1/organizations -> validate CreateOrganizationInputSchema -> DB organizations, org_memberships -> HTTP 201 -> state update + UI | IMPLEMENTED | VERIFIED     |
 | FLOW-063 | apps/web/src/pages/HiringPage.tsx:442    | UI /hiring -> loadOrgs() -> apiFetch -> GET /api/v1/organizations/mine -> orgRoleAllows -> DB (store) -> HTTP 200 -> state update + UI                                           | IMPLEMENTED | VERIFIED     |
 | FLOW-064 | apps/web/src/pages/HiringPage.tsx:453    | UI /hiring -> loadJobs() -> apiFetch -> GET /api/v1/organizations/:id/jobs -> DB (store) -> HTTP 200 -> state update + UI                                                        | IMPLEMENTED | VERIFIED     |

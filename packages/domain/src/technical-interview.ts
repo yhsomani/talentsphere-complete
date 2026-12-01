@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import { DomainError } from './core.js';
+import { isPlatformAdmin } from './admin.js';
 
 export type QuestionCategory = 'code' | 'design' | 'behavioral' | 'text';
 export type QuestionDifficulty = 'easy' | 'medium' | 'hard';
@@ -545,4 +546,17 @@ export function executeInterviewCode(
     total: runs.length,
     runs,
   };
+}
+
+/**
+ * BR-173: a candidate cannot view a company's interview question bank. A
+ * candidate who also holds the recruiter role, or a platform admin, may.
+ */
+export function assertMayViewQuestionBank(roles: readonly string[]): void {
+  if (roles.includes('candidate') && !roles.includes('recruiter') && !isPlatformAdmin(roles)) {
+    throw new DomainError(
+      'FORBIDDEN',
+      'Interview question bank is company-scoped and not accessible to candidates (BR-173).'
+    );
+  }
 }

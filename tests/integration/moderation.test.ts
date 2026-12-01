@@ -3,7 +3,7 @@ import type { FastifyInstance } from 'fastify';
 import { buildApp } from '../../apps/api/src/server.js';
 import { createSessionToken } from '../../packages/domain/src/index.js';
 
-describe('Trust, Safety & Moderation Integration Tests (F-24, BR-34, BR-68, BR-125, BR-154, WIT-008, WIT-013)', () => {
+describe('Trust, Safety & Moderation Integration Tests (F-24, BR-34, BR-068, BR-125, BR-154, WIT-008, WIT-013)', () => {
   let app: FastifyInstance;
 
   // Actors
@@ -139,10 +139,20 @@ describe('Trust, Safety & Moderation Integration Tests (F-24, BR-34, BR-68, BR-1
   });
 
   describe('POST /api/v1/moderation/scan (BR-125 Automated Abuse Screening)', () => {
+    it('refuses an anonymous scan (GAP-011)', async () => {
+      const res = await app.inject({
+        method: 'POST',
+        url: '/api/v1/moderation/scan',
+        payload: { text: 'hello' },
+      });
+      expect(res.statusCode).toBe(401);
+    });
+
     it('returns allow for safe professional description', async () => {
       const res = await app.inject({
         method: 'POST',
         url: '/api/v1/moderation/scan',
+        headers: { authorization: `Bearer ${bystanderToken}` },
         payload: {
           text: 'Passionate frontend developer experienced with Vue, React, and Accessible Web Design.',
         },
@@ -158,6 +168,7 @@ describe('Trust, Safety & Moderation Integration Tests (F-24, BR-34, BR-68, BR-1
       const res = await app.inject({
         method: 'POST',
         url: '/api/v1/moderation/scan',
+        headers: { authorization: `Bearer ${bystanderToken}` },
         payload: {
           text: 'Send eth to get guaranteed returns in our 100x crypto investment pool!',
         },

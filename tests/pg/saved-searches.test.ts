@@ -78,6 +78,23 @@ describe('Saved-search persistence and isolation', () => {
     await dropTestDatabase(withDb(baseUrl, 'postgres'), dbName);
   });
 
+  it('answers 404 for a malformed saved-search id instead of a database error (GAP-014)', async () => {
+    const res = await call(app, 'POST', '/api/v1/auth/register', undefined, {
+      email: 'saved-malformed@example.org',
+      fullName: 'Malformed Id',
+      password: 'long-saved-search-test-passphrase',
+      role: 'candidate',
+    });
+    expect(res.status).toBe(201);
+    const token = res.data.token as string;
+    for (const method of ['GET', 'PATCH', 'DELETE'] as const) {
+      const r = await call(app, method, '/api/v1/jobs/saved-searches/not-a-uuid', token, {
+        title: 'x',
+      });
+      expect(r.status).toBe(404);
+    }
+  });
+
   it("persists real CRUD after restart without exposing a different user's searches", async () => {
     const password = 'long-saved-search-test-passphrase';
     const register = async (email: string) => {

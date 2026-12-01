@@ -1,6 +1,6 @@
 # Database Relationship Graph
 
-Generated from the graph at `032f241` (118 tables, 155 foreign-key relationships, from `supabase/migrations`). Back to the [feature catalog](FEATURE_CATALOG.md). Columns, RLS and indexes are in [`data/DATABASE_ENTITY_MAP.md`](../data/DATABASE_ENTITY_MAP.md).
+Generated from the graph at `fb83870` (118 tables, 155 foreign-key relationships, from `supabase/migrations`). Back to the [feature catalog](FEATURE_CATALOG.md). Columns, RLS and indexes are in [`data/DATABASE_ENTITY_MAP.md`](../data/DATABASE_ENTITY_MAP.md).
 
 ```mermaid
 erDiagram
@@ -189,7 +189,7 @@ erDiagram
 | DB-118 | career_goals                    | 00066_career_goals.sql                          | yes | IMPLEMENTED     | no endpoint writes it                                                                    |
 | DB-098 | career_milestone_evaluations    | 00036_career_trajectory_schema.sql              | yes | NOT_IMPLEMENTED | no endpoint writes it                                                                    |
 | DB-096 | career_transitions              | 00036_career_trajectory_schema.sql              | yes | NOT_IMPLEMENTED | no endpoint writes it                                                                    |
-| DB-062 | certificate_revocations         | 00021_certificate_verification_schema.sql       | yes | NOT_IMPLEMENTED | no endpoint writes it                                                                    |
+| DB-062 | certificate_revocations         | 00021_certificate_verification_schema.sql       | yes | IMPLEMENTED     | no endpoint writes it                                                                    |
 | DB-116 | challenge_skills                | 00063_challenge_skills_and_submitted_status.sql | yes | IMPLEMENTED     | no endpoint writes it                                                                    |
 | DB-017 | challenge_submissions           | 00004_challenges_assessment_schema.sql          | yes | IMPLEMENTED     | no endpoint writes it                                                                    |
 | DB-015 | challenges                      | 00004_challenges_assessment_schema.sql          | yes | IMPLEMENTED     | no endpoint writes it                                                                    |

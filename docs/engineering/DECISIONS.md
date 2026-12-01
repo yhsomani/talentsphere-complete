@@ -467,6 +467,20 @@ On 2026-11-26 the owner delegated every open decision in this repository to Clau
 - **Not in v1:** editing the plan (§6.5 "user edits plan"), several goals, role templates, aliases or seniority handling in title matching, and recommendations of courses or challenges for a step.
 - **Verification:** `tests/unit/career-goals-domain.test.ts`, `tests/integration/career-goals.test.ts` (ranking by demand, a step moving on when evidence lands, is verified and is revoked, privacy, validation, clear), `tests/pg/career-goals.test.ts` (restarts, replace keeps the first-set time, clear, erasure), the unit migration test for 00066, `tests/e2e/career-goal.spec.ts`, and Reticle runs on real Postgres of setting a goal and of the goal and gap list after an API restart.
 
+### ADR-035 — Browsers never receive the session token in a response body (amends ADR-019, GAP-002)
+
+- **Status:** Accepted 2026-12-01 (delegated). Conservative on security: it removes exposure and weakens no check.
+- **Context:** ADR-019 moved the browser session into the httpOnly `ts_session` cookie, but register, login, password change and sign-out-others still returned the token in the JSON body. A script injected into the page could read a 24-hour bearer token there. Scripts, tests and other API clients still need a token for the `Authorization: Bearer` header.
+
+| Option | Pros | Cons |
+| --- | --- | --- |
+| A separate `POST /api/v1/auth/token` route | Explicit | A second credential route to rate-limit and keep in step; a browser script can call it too unless it carries the same browser check |
+| Content negotiation (`Accept` header) on the existing routes | No new route | Page script sets `Accept` freely, so it protects nothing |
+| Omit the token when the request carries a signal page script cannot remove: `Origin` (set by the browser on every POST, forbidden to script) or the app's own `X-TalentSphere-CSRF` header | No new route; the web app is covered by the CSRF header it already sends, and any browser `fetch` by `Origin`. `Sec-Fetch-Mode` is not used: Node's built-in `fetch` sends it too | A non-browser client that copies browser headers gets no token, which is the intended answer |
+
+- **Decision:** the third option, in `mayReturnTokenInBody` (`apps/api/src/session-cookie.ts`). The routes always set the cookie; they add `token` to the body only when neither header is present. The web sign-in and sign-up screens send the CSRF header and check for `user`, not `token`.
+- **Verification:** `tests/integration/session-cookie.test.ts` (each browser signal gets no token and a cookie; a plain API client, including Node's `fetch` over a real socket, still gets one; a Bearer call works with the cookie value).
+
 ## ADR review (2026-11-30)
 
 A documentation audit re-read every ADR against the code at `main` `466ba74` (merge of PR #154). Nothing above was rewritten; this section records what each decision's status is now. Labels: **Valid** (text and code agree), **Valid, text stale** (the decision holds but a sentence in it is no longer true), **Open** (accepted but not yet built), **Proposed**. Gaps are in [`governance/GAP_REGISTER.md`](../governance/GAP_REGISTER.md).
@@ -477,7 +491,7 @@ A documentation audit re-read every ADR against the code at `main` `466ba74` (me
 | ADR-016 | **Proposed** | Its own status line says Proposed, while `ARCHITECTURE.md` §26 lists it in the register and INDEX called that register approved. Treat it as Proposed until the owner accepts it. The browser suites it describes do run in CI. |
 | ADR-017 | Valid | |
 | ADR-018 | Valid, owner steps open | Brevo adapter built; live delivery is not established (issue #44). |
-| ADR-019 | Valid | Cookie `ts_session` plus `X-TalentSphere-CSRF` header are built. The login response still returns the token in its body as well (GAP register, security section). |
+| ADR-019 | Valid | Cookie `ts_session` plus `X-TalentSphere-CSRF` header are built. The token-in-body gap is closed by ADR-035. |
 | ADR-020 | Valid, text stale | "The import slice (TS-08) is the first" screen is no longer true: import v1 (ADR-033) parses pasted text and does not use the files service. No web screen uploads files yet. The `clamd` service is not in `deploy/`. |
 | ADR-021 | Open | No code runner exists; submissions stay `executed: false`. |
 | ADR-022 | Valid, text stale | "Scheduled after the P0 items" no longer describes what happened: 34 route modules moved (PRs #121 to #154) while P0 items T-001, T-003 and T-004 wait on the owner. 105 route registrations remain in `server.ts`. |
@@ -494,6 +508,6 @@ A documentation audit re-read every ADR against the code at `main` `466ba74` (me
 
 **Decisions recorded elsewhere.**
 
-- **Numbering collision (conflict C-13, open).** `ARCHITECTURE.md` §26 uses ADR-001 to ADR-011 for the implemented system and `SSOT.md` uses ADR-001 to ADR-013 for intent, with different meanings (for example, ARCHITECTURE ADR-001 is the Fastify monolith, SSOT ADR-001 is Supabase Auth). Until the owner picks a scheme, cite those numbers with their file ("ARCHITECTURE ADR-004", "SSOT ADR-004"). New ADRs continue from ADR-035 in this file.
+- **Numbering collision (conflict C-13, open).** `ARCHITECTURE.md` §26 uses ADR-001 to ADR-011 for the implemented system and `SSOT.md` uses ADR-001 to ADR-013 for intent, with different meanings (for example, ARCHITECTURE ADR-001 is the Fastify monolith, SSOT ADR-001 is Supabase Auth). Until the owner picks a scheme, cite those numbers with their file ("ARCHITECTURE ADR-004", "SSOT ADR-004"). New ADRs continue from ADR-036 in this file.
 - **SSOT intent overridden by accepted ADRs.** SSOT ADR-001 (Supabase Auth), ADR-005 (Stripe demo stubs) and ADR-009 / Amendment A.3 (Supabase Queues and Edge Functions) are contradicted by ADR-017, ADR-019 and TPD-06. The SSOT text is unchanged because amending it needs the owner.
 - **TPD-01 to TPD-10** are recorded as "Decided" only in [`product/TRANSFORMATION_PLAN.md`](../product/TRANSFORMATION_PLAN.md) §16, although code follows them (TPD-04 is `apps/api/src/parked.ts`; TPD-05 is why new stores read SQL). They were decided under the owner's delegated authority on 2026-11-26 and are cited here as decisions of record; TPD-10 is a recommendation only.

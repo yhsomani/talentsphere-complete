@@ -17,6 +17,7 @@ import { PARKED_ROUTES } from './parked.js';
 import {
   clearedSessionCookie,
   cookieCsrfProblem,
+  mayReturnTokenInBody,
   sessionCookie,
   sessionTokenOf,
 } from './session-cookie.js';
@@ -27,6 +28,7 @@ import {
 } from './billing-stripe.js';
 import { createStripeGateway, type StripeGateway } from './stripe-gateway.js';
 import { eraseUserFiles, registerFileRoutes } from './file-routes.js';
+import { deriveFileUrlKey, requestIdFrom, serializeRequest } from './log-safety.js';
 import { registerSkillRoutes } from './skill-routes.js';
 import { registerImportRoutes } from './import-routes.js';
 import { registerSavedJobRoutes } from './saved-job-routes.js';
@@ -91,6 +93,9 @@ import {
   passwordResetTokenUsable,
   PASSWORD_RESET_WINDOW_MS,
   recentLoginFailures,
+  loginAttemptsPerAddressMax,
+  loginAddressKey,
+  LOG_REDACT_PATHS,
   loginFailureDecision,
   createSessionToken,
   verifySessionToken,
@@ -192,6 +197,7 @@ import {
   assertPlatformAdmin,
   computeSystemHealth,
   validateUserStatusTransition,
+  validateAdminRoleChange,
   updateFeatureFlagState,
   PARKED_FEATURES,
   isParkedFeatureEnabled,
@@ -252,6 +258,7 @@ import {
   type ImportBatch,
   type ImportSource,
   isImportReviewExpired,
+  isPlatformAdmin,
 } from '@talentsphere/domain';
 import {
   RegisterInputSchema,
@@ -369,25 +376,19 @@ export async function buildApp(
 
   const app = Fastify({
     trustProxy: parseTrustProxy(env.TRUST_PROXY),
+    // GAP-070: a client that stops sending is dropped after 10 s of silence; a
+    // whole request must arrive within 60 s (a 5 MB upload at about 1 Mbit/s);
+    // idle keep-alive sockets close after 5 s.
+    connectionTimeout: 10_000,
+    requestTimeout: 60_000,
+    keepAliveTimeout: 5_000,
     logger: {
       level: env.LOG_LEVEL,
-      redact: [
-        'req.headers.authorization',
-        'headers.authorization',
-        'req.headers.cookie',
-        'headers.cookie',
-        'password',
-        'token',
-        'accessToken',
-      ],
+      redact: [...LOG_REDACT_PATHS],
+      serializers: { req: serializeRequest },
     },
-    genReqId: (req) => {
-      const existing = req.headers['x-request-id'];
-      if (typeof existing === 'string' && existing.length > 0) {
-        return existing;
-      }
-      return `req_${crypto.randomUUID()}`;
-    },
+    // GAP-008: a client id is kept only when short and plain, so it cannot forge log lines.
+    genReqId: (req) => requestIdFrom(req.headers['x-request-id']),
   });
 
   // Phase 1 (production audit): persistence goes through createStorage().
@@ -503,6 +504,9 @@ export async function buildApp(
   await app.register(cors, {
     origin: env.CORS_ALLOWED_ORIGINS.split(',').map((o) => o.trim()),
     credentials: true,
+    // The web app reads the durability label (GAP-060); a cross-origin
+    // deployment would hide it without this.
+    exposedHeaders: ['x-talentsphere-durability', 'x-request-id'],
   });
 
   await app.register(rateLimit, {
@@ -894,7 +898,7 @@ export async function buildApp(
     action: OrgAction
   ): boolean => {
     if (!session) return false;
-    if (session.roles.includes('platform_admin')) return true;
+    if (isPlatformAdmin(session.roles)) return true;
     return memberMay(session.userId, orgId, action);
   };
 
@@ -951,6 +955,36 @@ export async function buildApp(
     }
   };
 
+  // Sign-in attempts per client address, whatever email they name (GAP-007).
+  // Refused before any password hash is computed. In memory, per process,
+  // like the limiter store.
+  const loginAttemptsByAddress = new Map<string, number[]>();
+  const loginAddressMax = loginAttemptsPerAddressMax(env.AUTH_RATE_LIMIT_MAX_REQUESTS);
+  let lastLoginAddressSweepMs = 0;
+  const loginAddressRefused = (ip: string): boolean => {
+    const address = loginAddressKey(ip);
+    const now = Date.now();
+    const recent = recentLoginFailures(loginAttemptsByAddress.get(address) || [], now);
+    if (loginFailureDecision(recent.length, loginAddressMax) === 'refuse') return true;
+    loginAttemptsByAddress.set(address, [...recent, now]);
+    // Sweep at most once a minute, so a spread-out attack cannot make every
+    // sign-in walk the whole map.
+    if (loginAttemptsByAddress.size > 10_000 && now - lastLoginAddressSweepMs >= 60_000) {
+      lastLoginAddressSweepMs = now;
+      for (const [key, times] of loginAttemptsByAddress) {
+        if (recentLoginFailures(times, now).length === 0) loginAttemptsByAddress.delete(key);
+      }
+    }
+    return false;
+  };
+  // A successful sign-in does not count against its address (offices and
+  // campuses share one), but it clears only its own attempt: a valid account
+  // must not reset the window for guesses at other accounts.
+  const forgetLoginAttempt = (ip: string): void => {
+    const times = loginAttemptsByAddress.get(loginAddressKey(ip));
+    if (times && times.length > 0) times.pop();
+  };
+
   app.post(
     '/api/v1/auth/register',
     { config: registerRateLimit },
@@ -981,7 +1015,7 @@ export async function buildApp(
       reply.header('set-cookie', sessionCookie(token, secureCookie));
       return reply.status(201).send({
         message: 'Registration successful',
-        token,
+        ...(mayReturnTokenInBody(req.headers) ? { token } : {}),
         user: {
           id: userId,
           email: storedUser.email,
@@ -997,6 +1031,13 @@ export async function buildApp(
     { config: loginRateLimit },
     async (req: FastifyRequest, reply: FastifyReply) => {
       const input = LoginInputSchema.parse(req.body);
+      if (loginAddressRefused(req.ip)) {
+        req.log.warn({ event: 'auth.login_address_refused' }, 'sign-in refused for this address');
+        throw new DomainError(
+          'RATE_LIMIT_EXCEEDED',
+          'Too many sign-in attempts from this network. Wait 15 minutes, then try again.'
+        );
+      }
       const emailKey = input.email.toLowerCase();
       const failures = recentLoginFailures(loginFailuresByEmail.get(emailKey) || [], Date.now());
       if (loginFailureDecision(failures.length, env.AUTH_ACCOUNT_FAILURE_MAX) === 'refuse') {
@@ -1022,6 +1063,7 @@ export async function buildApp(
         throw new DomainError('UNAUTHENTICATED', 'Invalid email or password.');
       }
       loginFailuresByEmail.delete(emailKey);
+      forgetLoginAttempt(req.ip);
 
       // Transparent upgrade: hashes written at the old work factor (10k
       // iterations) are re-hashed at the current one while the plaintext is in
@@ -1051,7 +1093,7 @@ export async function buildApp(
       reply.header('set-cookie', sessionCookie(token, secureCookie));
       return reply.status(200).send({
         message: 'Login successful',
-        token,
+        ...(mayReturnTokenInBody(req.headers) ? { token } : {}),
         user: {
           id: user.id,
           email: user.email,
@@ -1130,7 +1172,7 @@ export async function buildApp(
       reply.header('set-cookie', sessionCookie(token, secureCookie));
       return reply.status(200).send({
         message: 'Password changed. You have been signed out everywhere else.',
-        token,
+        ...(mayReturnTokenInBody(req.headers) ? { token } : {}),
       });
     }
   );
@@ -1156,7 +1198,20 @@ export async function buildApp(
     async (req: FastifyRequest, reply: FastifyReply) => {
       const input = PasswordResetRequestInputSchema.parse(req.body);
       const user = usersByEmail.get(input.email.toLowerCase());
-      if (user) {
+      // Without a mail provider a deployed API would store a reset token and
+      // queue a job that can only fail (GAP-004). It answers the same 202, so
+      // the response never says whether delivery or the account exists, and
+      // stores and queues nothing.
+      const deliveryOff =
+        (env.NODE_ENV === 'production' || env.NODE_ENV === 'staging') &&
+        !emailDeliveryConfigured(env);
+      if (deliveryOff) {
+        req.log.warn(
+          { event: 'auth.password_reset_unavailable' },
+          'Password reset requested but email delivery is not configured; nothing was sent.'
+        );
+      }
+      if (user && !deliveryOff) {
         const nowMs = Date.now();
         const sent = await storage.passwordResets.countSince(
           user.id,
@@ -1289,7 +1344,7 @@ export async function buildApp(
     reply.header('set-cookie', sessionCookie(token, secureCookie));
     return reply.status(200).send({
       message: 'Signed out of every other device. This one stays signed in.',
-      token,
+      ...(mayReturnTokenInBody(req.headers) ? { token } : {}),
     });
   });
 
@@ -1787,7 +1842,7 @@ export async function buildApp(
 
   app.post('/api/v1/skills', async (req: FastifyRequest, reply: FastifyReply) => {
     const session = extractUser(req);
-    if (!session.roles.includes('platform_admin')) {
+    if (!isPlatformAdmin(session.roles)) {
       throw new DomainError(
         'UNAUTHORIZED',
         'Skills taxonomy is curated by Platform Admin only (BR-141).'
@@ -1817,7 +1872,7 @@ export async function buildApp(
 
   app.post('/api/v1/skills/relationships', async (req: FastifyRequest, reply: FastifyReply) => {
     const session = extractUser(req);
-    if (!session.roles.includes('platform_admin')) {
+    if (!isPlatformAdmin(session.roles)) {
       throw new DomainError(
         'UNAUTHORIZED',
         'Only Platform Admins may define skill relationships (BR-141).'
@@ -1973,8 +2028,8 @@ export async function buildApp(
       }
 
       const isOwnerOrAdmin = memberMay(session.userId, id, 'manage_organization');
-      const isPlatformAdmin = session.roles.includes('platform_admin');
-      if (!isOwnerOrAdmin && !isPlatformAdmin) {
+      const isAdmin = isPlatformAdmin(session.roles);
+      if (!isOwnerOrAdmin && !isAdmin) {
         throw new DomainError('FORBIDDEN', 'Only organization owner or admin can add members.');
       }
 
@@ -2038,7 +2093,7 @@ export async function buildApp(
     const input = CreateJobInputSchema.parse(req.body);
 
     const isMember = memberMay(session.userId, input.orgId, 'manage_jobs');
-    const isAdmin = session.roles.includes('platform_admin');
+    const isAdmin = isPlatformAdmin(session.roles);
 
     if (!isMember && !isAdmin) {
       throw new DomainError(
@@ -2210,7 +2265,7 @@ export async function buildApp(
     salaryReportsByUserId,
   });
 
-  // Application Endpoints (F-06, BR-02, BR-15..BR-41)
+  // Application Endpoints (F-06, BR-02, BR-15..BR-041)
   app.post(
     '/api/v1/jobs/:id/apply',
     async (req: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
@@ -2342,7 +2397,7 @@ export async function buildApp(
       const isCandidate = userProfile && userProfile.id === application.candidateId;
       const job = jobsById.get(application.jobId);
       const isOrgMember = job && memberMay(session.userId, job.orgId, 'review_candidates');
-      const isAdmin = session.roles.includes('platform_admin');
+      const isAdmin = isPlatformAdmin(session.roles);
 
       if (!isCandidate && !isOrgMember && !isAdmin) {
         throw new DomainError('FORBIDDEN', 'Access to application is restricted.');
@@ -2369,12 +2424,12 @@ export async function buildApp(
       }
 
       const isMember = memberMay(session.userId, job.orgId, 'review_candidates');
-      const isAdmin = session.roles.includes('platform_admin');
+      const isAdmin = isPlatformAdmin(session.roles);
 
       if (!isMember && !isAdmin) {
         throw new DomainError(
           'FORBIDDEN',
-          'Access to candidate applications is restricted to authorized recruiters for this organization (BR-40).'
+          'Access to candidate applications is restricted to authorized recruiters for this organization (BR-040).'
         );
       }
 
@@ -2543,7 +2598,7 @@ export async function buildApp(
     interviewAssessmentsByCandidateId,
   });
 
-  // Multi-Context Reputation Engine Endpoints (F-144, S-03, BR-247..BR-254)
+  // Multi-Context Reputation Engine Endpoints (F-144, S-03)
   // Routes: apps/api/src/reputation-routes.ts (ADR-022, plan TS-12).
   registerReputationRoutes(app, {
     extractUser,
@@ -2585,7 +2640,7 @@ export async function buildApp(
     reputationScoresByUserContextDomain,
   });
 
-  // Challenges Arena & Assessment Engine Repositories (F-08, BR-24, BR-25, BR-49..51)
+  // Challenges Arena & Assessment Engine Repositories (F-08, BR-24, BR-25, BR-049..051)
   const challengesById = new Map<string, Challenge>();
   const challengesBySlug = new Map<string, Challenge>();
   const assessmentSessionsById = new Map<string, AssessmentSession>();
@@ -2640,7 +2695,7 @@ export async function buildApp(
     });
   });
 
-  // LMS & Course Platform Repositories (F-07, BR-21..23, BR-46..48, BR-91..94, BR-150)
+  // LMS & Course Platform Repositories (F-07, BR-21..23, BR-046..048, BR-091..094, BR-150)
   const coursesById = new Map<string, Course>();
   const coursesBySlug = new Map<string, Course>();
   const courseModulesById = new Map<string, CourseModule>();
@@ -2757,7 +2812,7 @@ export async function buildApp(
         const viewer = maybeExtractUser(req);
         const isInstructor =
           !!viewer && profilesByUserId.get(viewer.userId)?.id === course.instructorId;
-        if (!isInstructor && !viewer?.roles.includes('platform_admin')) {
+        if (!isInstructor && !isPlatformAdmin(viewer?.roles)) {
           throw new DomainError('NOT_FOUND', `Course with ID or slug "${id}" not found.`);
         }
       }
@@ -3083,7 +3138,7 @@ export async function buildApp(
       );
       const completedLessonIds = new Set<string>(completedProgressList.map((p) => p.lessonId));
 
-      // BR-47: Sequential module progress
+      // BR-047: Sequential module progress
       verifySequentialModuleProgress(courseModules, courseLessons, completedLessonIds, lesson);
 
       // BR-22: Direct prerequisite check
@@ -3111,7 +3166,7 @@ export async function buildApp(
       let certificate: CourseCertificate | undefined;
       let awardedXp = 0;
 
-      // Check course completion (BR-23, BR-48)
+      // Check course completion (BR-23, BR-048)
       const isCompleted = completedLessonIds.size === courseLessons.length;
       if (isCompleted && enrollment.status !== 'completed') {
         next.status = 'completed';
@@ -3331,7 +3386,7 @@ export async function buildApp(
         coursesById.get(cert.courseId)
       );
 
-      await storage.lms.saveCertificate(revoked);
+      await storage.lms.revokeCertificate(revoked, session.userId);
       certificatesByNumber.set(revoked.certificateNumber, revoked);
       certificatesByProofHash.set(revoked.verificationProofHash, revoked);
       if (revoked.enrollmentId) certificatesByEnrollmentId.set(revoked.enrollmentId, revoked);
@@ -3927,7 +3982,7 @@ export async function buildApp(
   });
 
   // =========================================================================
-  // Behavioral Talent Discovery Repositories & Endpoints (F-159, F-146, F-130, F-150)
+  // Behavioral Talent Discovery Repositories & Endpoints (F-159, F-146, F-150)
   // =========================================================================
   const behavioralProfilesByCandidateId = new Map<string, BehavioralTalentProfile>();
 
@@ -3938,13 +3993,14 @@ export async function buildApp(
    * or chose to be visible to recruiters (profile visibility public or
    * recruiters-only, stealth mode off). `candidateId` is a user or profile id.
    */
-  const HIRING_ROLES = ['recruiter', 'employer', 'hiring_manager'];
+  // 'employer' is not a role (ROLE_VALUES), so it is not listed (GAP-043).
+  const HIRING_ROLES = ['recruiter', 'hiring_manager'];
   const candidateProfileFor = (candidateId: string) =>
     profilesByUserId.get(candidateId) ?? profilesById.get(candidateId);
   const mayProfileCandidate = (session: AuthPayload, candidateId: string): boolean => {
     const profile = candidateProfileFor(candidateId);
     if (session.userId === (profile?.userId ?? candidateId)) return true;
-    if (session.roles.includes('platform_admin')) return true;
+    if (isPlatformAdmin(session.roles)) return true;
     if (!profile || !session.roles.some((r) => HIRING_ROLES.includes(r))) return false;
     const orgIds = orgIdsWhere(session.userId, 'review_candidates');
     const appliedHere = (applicationsByCandidateId.get(profile.id) || []).some((a) => {
@@ -4877,7 +4933,7 @@ export async function buildApp(
           ? new ClamdScanner(env.CLAMAV_HOST, env.CLAMAV_PORT)
           : null,
     deployed: isDeployed(env),
-    urlSecret: env.TOKEN_SECRET ?? crypto.randomBytes(32).toString('hex'),
+    urlSecret: deriveFileUrlKey(env.TOKEN_SECRET ?? crypto.randomBytes(32).toString('hex')),
     extractUser,
     log: app.log,
   };
@@ -5314,8 +5370,6 @@ export async function buildApp(
       validateUserStatusTransition(oldStatus, input.status, session.userId, targetUser.id);
 
       const savedUser: StoredUser = { ...targetUser, status: input.status };
-      await persist({ kind: 'user', value: savedUser, base: targetUser });
-
       const auditLog = createAdminAuditLog({
         eventName: 'USER_STATUS_UPDATED',
         actorId: session.userId,
@@ -5327,7 +5381,11 @@ export async function buildApp(
           reason: input.reason,
         },
       });
-      await storage.adminAudit.append(auditLog);
+      // The change and its audit row commit together (GAP-006).
+      await persist(
+        { kind: 'user', value: savedUser, base: targetUser },
+        { kind: 'adminAudit', value: auditLog }
+      );
 
       await dispatchJob({
         type: 'admin.user.status_updated',
@@ -5366,22 +5424,9 @@ export async function buildApp(
       }
 
       const input = AdminUpdateUserRolesInputSchema.parse(req.body);
-      // Same anti-lockout rule as status changes (BR-29): an administrator
-      // cannot strip their own administrative role.
-      if (
-        targetUser.id === session.userId &&
-        targetUser.roles.includes('platform_admin') &&
-        !input.roles.includes('platform_admin')
-      ) {
-        throw new DomainError(
-          'POLICY_VIOLATION',
-          'Administrators cannot remove their own platform_admin role (governance lockout).'
-        );
-      }
+      validateAdminRoleChange(session.userId, targetUser, input.roles);
       const oldRoles = [...targetUser.roles];
       const savedUser: StoredUser = { ...targetUser, roles: input.roles as Role[] };
-      await persist({ kind: 'user', value: savedUser, base: targetUser });
-
       const auditLog = createAdminAuditLog({
         eventName: 'USER_ROLES_UPDATED',
         actorId: session.userId,
@@ -5392,7 +5437,11 @@ export async function buildApp(
           newRoles: input.roles,
         },
       });
-      await storage.adminAudit.append(auditLog);
+      // The change and its audit row commit together (GAP-006).
+      await persist(
+        { kind: 'user', value: savedUser, base: targetUser },
+        { kind: 'adminAudit', value: auditLog }
+      );
 
       return reply.status(200).send({
         message: 'User roles updated successfully.',
@@ -5581,11 +5630,14 @@ export async function buildApp(
   });
 
   // =========================================================================
-  // Trust, Safety & Content Moderation Endpoints (F-24, BR-34, BR-68, BR-125, BR-154, WIT-008, WIT-013)
+  // Trust, Safety & Content Moderation Endpoints (F-24, BR-34, BR-068, BR-125, BR-154, WIT-008, WIT-013)
   // =========================================================================
 
-  // 1. Scan content for abuse prior to publication (BR-125)
+  // 1. Scan content for abuse prior to publication (BR-125). Signed-in only
+  // (GAP-011): an anonymous scan is free compute and lets anyone tune spam
+  // against the filter without an account.
   app.post('/api/v1/moderation/scan', async (req: FastifyRequest, reply: FastifyReply) => {
+    extractUser(req);
     const input = ScanContentInputSchema.parse(req.body);
     const scanResult = scanContentForAbuse(input.text);
     return reply.status(200).send({ scanResult });
@@ -5718,8 +5770,7 @@ export async function buildApp(
         throw new DomainError('NOT_FOUND', `Moderation report with ID "${id}" not found.`);
       }
 
-      const isModerator =
-        session.roles.includes('moderator') || session.roles.includes('platform_admin');
+      const isModerator = session.roles.includes('moderator') || isPlatformAdmin(session.roles);
       if (!isModerator && report.reporterId !== session.userId) {
         throw new DomainError('FORBIDDEN', 'Access denied to this moderation report.');
       }
@@ -5774,8 +5825,8 @@ export async function buildApp(
       if (
         report.targetType === 'user' &&
         (input.action === 'user_suspended' || input.action === 'user_banned') &&
-        usersById.get(report.targetId)?.roles.includes('platform_admin') &&
-        !session.roles.includes('platform_admin')
+        isPlatformAdmin(usersById.get(report.targetId)?.roles) &&
+        !isPlatformAdmin(session.roles)
       ) {
         throw new DomainError(
           'FORBIDDEN',
@@ -5806,15 +5857,15 @@ export async function buildApp(
           // Every real session has an account; test-mode tokens may not, and
           // then the roles recorded with the proposal stand.
           const stillAdmin = proposer
-            ? proposer.status === 'active' && proposer.roles.includes('platform_admin')
-            : proposal.roles.includes('platform_admin');
+            ? proposer.status === 'active' && isPlatformAdmin(proposer.roles)
+            : isPlatformAdmin(proposal.roles);
           if (!stillAdmin || Date.now() - proposal.proposedAt > BAN_PROPOSAL_TTL_MS) {
             pendingBanProposals.delete(report.id);
             proposal = undefined;
           }
         }
         if (!proposal || proposal.userId === session.userId) {
-          if (!session.roles.includes('platform_admin')) {
+          if (!isPlatformAdmin(session.roles)) {
             throw new DomainError(
               'FORBIDDEN',
               'Permanent account termination requires Platform Admin authority (BR-068).'
@@ -6173,7 +6224,7 @@ export async function buildApp(
         throw new DomainError('NOT_FOUND', `Work history record "${id}" not found.`);
       }
 
-      if (workHistory.candidateId !== session.userId && !session.roles.includes('platform_admin')) {
+      if (workHistory.candidateId !== session.userId && !isPlatformAdmin(session.roles)) {
         throw new DomainError('FORBIDDEN', 'Access denied to verify this work history record.');
       }
 
@@ -6332,7 +6383,7 @@ export async function buildApp(
         throw new DomainError('NOT_FOUND', `Work history record "${id}" not found.`);
       }
 
-      if (workHistory.candidateId !== session.userId && !session.roles.includes('platform_admin')) {
+      if (workHistory.candidateId !== session.userId && !isPlatformAdmin(session.roles)) {
         throw new DomainError('FORBIDDEN', 'Access denied to request reference for this record.');
       }
 
@@ -6601,14 +6652,13 @@ export async function buildApp(
       );
     }
     const isOwnerOrAdmin =
-      !!session && (session.userId === profile.userId || session.roles.includes('platform_admin'));
+      !!session && (session.userId === profile.userId || isPlatformAdmin(session.roles));
     // Hiring accounts see every role a visible profile lists, with its status;
     // everyone else sees only roles that were verified.
     const seesUnverified =
       isOwnerOrAdmin ||
       appliedToViewer ||
-      (!!session &&
-        session.roles.some((r) => ['recruiter', 'employer', 'hiring_manager'].includes(r)));
+      (!!session && session.roles.some((r) => ['recruiter', 'hiring_manager'].includes(r)));
     return { profile, userId: profile.userId, isOwnerOrAdmin, seesUnverified };
   };
 
@@ -6828,6 +6878,11 @@ export async function buildApp(
 
   function applyToReadModel(op: CoreOp): void {
     switch (op.kind) {
+      case 'adminAudit': {
+        // PostgreSQL wrote the row in the commit; memory mode keeps its trail here.
+        if (!storage.core.durable) void storage.adminAudit.append(op.value);
+        return;
+      }
       case 'user': {
         const previous = usersById.get(op.value.id);
         if (previous && usersByEmail.get(previous.email.toLowerCase())?.id === previous.id) {

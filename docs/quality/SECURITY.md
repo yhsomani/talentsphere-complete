@@ -10,18 +10,18 @@ This section states what the code enforces at `466ba74`, with evidence. The numb
 
 | Control | As built | Evidence | Open gap |
 |---|---|---|---|
-| Browser session | Signed HMAC token in the httpOnly `ts_session` cookie (`SameSite=Lax`, `Path=/api`, `Secure` when deployed, 24 h). API clients may send `Authorization: Bearer`; Bearer wins over the cookie | `apps/api/src/session-cookie.ts`; ADR-019 | Register, login, password change and sign-out-others also return the token in the JSON body (GAP-002) |
+| Browser session | Signed HMAC token in the httpOnly `ts_session` cookie (`SameSite=Lax`, `Path=/api`, `Secure` when deployed, 24 h). API clients may send `Authorization: Bearer`; Bearer wins over the cookie. A browser call (one carrying `Origin` or the CSRF header) never gets the token in a response body; a plain API client does | `apps/api/src/session-cookie.ts` `mayReturnTokenInBody`; ADR-019, ADR-035 | none known (GAP-002 closed) |
 | CSRF | A cookie-authenticated unsafe request must carry `X-TalentSphere-CSRF: 1` and, when the browser sends `Origin`, an allowed origin | `session-cookie.ts`; `apps/web/src/lib/api.ts` | No CSRF-specific test suite (GAP-082) |
-| Password hashing | PBKDF2-SHA512, 210,000 iterations (deployed floor enforced), older hashes upgraded at login, decoy hash for unknown emails | `packages/domain/src/auth.ts`; `packages/config/src/env.ts` | Per-IP login limit is keyed with the email (GAP-007) |
-| Password reset | Hashed single-use token, 30 minutes, at most 3 emails per account per hour; confirm ends every session | ADR-019; migration 00058 | Does not fail closed without email delivery (GAP-004) |
+| Password hashing | PBKDF2-SHA512, 210,000 iterations (deployed floor enforced), older hashes upgraded at login, decoy hash for unknown emails. Sign-in is limited per address and email, and per address alone at twice that budget (20 unsuccessful sign-ins from one address in 15 minutes by default; IPv6 addresses count by their /64; successful sign-ins do not count), checked before any hashing | `packages/domain/src/auth.ts` (`loginAttemptsPerAddressMax`); `packages/config/src/env.ts` | No load test of hashing under attack (GAP-007 follow-up) |
+| Password reset | Hashed single-use token, 30 minutes, at most 3 emails per account per hour; confirm ends every session. When deployed without email delivery, a request creates no token and no job, logs a warning, and answers the same 202 | ADR-019; migration 00058; `tests/integration/password-reset.test.ts` | none known (GAP-004 closed) |
 | Session ending | Password change and sign-out-others advance `sessions_valid_after`; single sign-out records a revoked session; roles and status re-read on every request | `server.ts` `resolveSession`; migrations 00045, 00046 | No idle timeout or MFA (GAP-013) |
 | Organisation roles | Every organisation action checks the member's role (`memberMay`, `ORG_ROLE_POLICY`) | `packages/domain/src/org-roles.ts`; ADR-032 | none known |
-| Files | Magic-byte type check, ClamAV scan that fails closed when deployed, private objects, 5-minute HMAC-signed read URLs, `nosniff` and `attachment` | `apps/api/src/file-routes.ts`, `file-storage/`; ADR-020 | Signing key reuses `TOKEN_SECRET` and signed URLs reach logs (GAP-008); no deployed scanner yet (GAP-054) |
+| Files | Magic-byte type check, ClamAV scan that fails closed when deployed, private objects, 5-minute HMAC-signed read URLs, `nosniff` and `attachment`. Links are signed with a key derived from `TOKEN_SECRET` for that purpose only; request logs redact `signature` and `token` query values; a client `x-request-id` is kept only if it is 1 to 128 plain characters | `apps/api/src/file-routes.ts`, `file-storage/`, `log-safety.ts`; ADR-020 | No deployed scanner yet (GAP-054) |
 | Security headers | Helmet on API responses; CSP only when deployed. Caddy adds `nosniff`, `Referrer-Policy` and `X-Frame-Options: DENY` to the page | `server.ts` (helmet); `deploy/oracle/Caddyfile` | The web page itself has no CSP, HSTS or Permissions-Policy (GAP-001) |
 | Database privilege | The API and worker use the connection in `DATABASE_URL`; in the Oracle compose file that is the superuser, so RLS does not apply | `deploy/oracle/compose.yaml` | GAP-003 |
-| Audit | Admin user and flag changes go to the durable `admin_audit_logs`; password change, reset and sign-out-others go to an in-memory list; logins are not audited | `server.ts` admin and auth routes | GAP-005, GAP-006 |
-| Input firewall | `packages/domain/src/input-security.ts` (SQLi, XSS and SSRF checks) is a library only tests call; the API fetches no user-supplied URL today | grep of `apps/` and `packages/` | GAP-009 |
-| Client bundle | CI scans `apps/web/dist` for 5 secret names | `scripts/check-client-secrets.mjs` | Misses the Stripe, Brevo, S3 and BYO-AI key names (GAP-010) |
+| Audit | Admin user and flag changes go to the durable `admin_audit_logs`; an admin change and its audit row commit in one transaction. Password change, reset and sign-out-others go to an in-memory list; logins are not audited | `server.ts` admin and auth routes; `tests/pg/admin-audit.test.ts` | GAP-005 |
+| Input firewall | `packages/domain/src/input-security.ts` (SQLi, XSS and SSRF checks) is a library only tests call, and its header now says so; the API fetches no user-supplied URL today. Any future URL fetch must call `validateOutboundUrl` | grep of `apps/` and `packages/` | none today (GAP-009 closed by relabel) |
+| Client bundle | CI scans `apps/web/dist` for the values of 5 server secrets (CI sentinels) and for the names of 10, including the Stripe, Brevo, S3 and BYO-AI keys | `scripts/check-client-secrets.mjs` | Sentinel values for the 5 newer keys need a CI env change (owner) |
 | Boot refusals | Deployed boot refuses a missing or short `TOKEN_SECRET`, published test secrets, `STORAGE=memory`, the local `DATABASE_URL`, a low PBKDF2 count, the transaction pooler, a wrong Supabase project ref or missing `sslmode=verify-full`, non-HTTPS `APP_URL` with email or Stripe on; production also refuses localhost CORS and simulated billing | `packages/config/src/env.ts` `productionConfigProblems` | `TRUST_PROXY` and rate-limit settings are not checked (GAP-072) |
 
 ### Accepted risks (pilot)
@@ -30,6 +30,9 @@ Recorded so that they are decisions, not omissions. Review before real users; ow
 
 - No MFA, no idle timeout (24-hour fixed sessions), no sign-up email verification (GAP-013).
 - Rate-limit and login-failure counters live in one process and reset on restart; acceptable while the single-writer lease keeps one API process (GAP-091).
+- `GET /feedback/aggregate-insights` stays anonymous: it returns category counts across organisations, suppressed below the ADR-028 threshold of 10. `POST /moderation/scan` requires sign-in since 2026-12-01, so the abuse filter cannot be tuned against anonymously (GAP-011).
+
+Next review of this list: before the first real users, and no later than 2027-03-01.
 
 ## 1. Security Objective
 

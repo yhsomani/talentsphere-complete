@@ -262,7 +262,7 @@ export function registerSearchRoutes(app: FastifyInstance, deps: SearchRouteDeps
       categories.commands = matchedCommands.length;
     }
 
-    // Multi-faceted filtering (BR-267)
+    // Multi-faceted filtering
     let filteredResults = matchedResults;
     if (input.location) {
       const locQ = input.location.toLowerCase();
@@ -318,7 +318,7 @@ export function registerSearchRoutes(app: FastifyInstance, deps: SearchRouteDeps
     });
   });
 
-  // 1b. Search Autocomplete (F-147, BR-265)
+  // 1b. Search Autocomplete (F-147)
   app.get('/api/v1/search/autocomplete', async (req: FastifyRequest, reply: FastifyReply) => {
     const input = AutocompleteQueryInputSchema.parse(req.query);
     const session = maybeExtractUser(req);

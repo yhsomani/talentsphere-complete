@@ -19,6 +19,7 @@ import {
   type EmployerReview,
   type OrgAction,
   type ReputationScore,
+  isPlatformAdmin,
 } from '@talentsphere/domain';
 import {
   SubmitEmployerMetricsInputSchema,
@@ -180,8 +181,8 @@ export function registerEmployerReputationRoutes(
       }
 
       const isMember = memberMay(session.userId, organizationId, 'manage_organization');
-      const isPlatformAdmin = session.roles.includes('platform_admin');
-      if (!isMember && !isPlatformAdmin) {
+      const isAdmin = isPlatformAdmin(session.roles);
+      if (!isMember && !isAdmin) {
         throw new DomainError(
           'FORBIDDEN',
           'Access denied to submit operational metrics for this employer.'

@@ -6,6 +6,7 @@
  */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import {
+  countRecentReferralRequests,
   createReferralRequest,
   DomainError,
   respondToReferralRequest,
@@ -17,6 +18,7 @@ import {
   type ReferralOutcome,
   type ReferralRequest,
   type WarmIntroPreferences,
+  isPlatformAdmin,
 } from '@talentsphere/domain';
 import {
   CreateReferralRequestInputSchema,
@@ -92,11 +94,8 @@ export function registerReferralRoutes(app: FastifyInstance, deps: ReferralRoute
     const userMemberships = orgMembershipsByUserId.get(referrerUserId) || [];
     const isReferrerEmployedAtOrg = userMemberships.some((m) => m.orgId === job.orgId);
 
-    const thirtyDaysAgo = Date.now() - 30 * 24 * 60 * 60 * 1000;
     const candRequests = referralRequestsByCandidateId.get(session.userId) || [];
-    const recentRequests30DaysCount = candRequests.filter(
-      (r) => new Date(r.createdAt).getTime() > thirtyDaysAgo
-    ).length;
+    const recentRequests30DaysCount = countRecentReferralRequests(candRequests);
 
     // Check blocked status (BR-238)
     const referrerPrefs = warmIntroPrefsByUserId.get(referrerUserId);
@@ -186,7 +185,7 @@ export function registerReferralRoutes(app: FastifyInstance, deps: ReferralRoute
       const isCandidate = request.candidateId === session.userId;
       const isReferrer = request.referrerId === session.userId;
       const isOrgMember = memberMay(session.userId, request.orgId, 'review_candidates');
-      const isAdmin = session.roles.includes('platform_admin');
+      const isAdmin = isPlatformAdmin(session.roles);
 
       if (!isCandidate && !isReferrer && !isOrgMember && !isAdmin) {
         throw new DomainError('FORBIDDEN', 'Access denied to this referral request.');
@@ -319,7 +318,7 @@ export function registerReferralRoutes(app: FastifyInstance, deps: ReferralRoute
       const isMemberOfQueryOrg = orgId
         ? memberMay(session.userId, orgId, 'review_candidates')
         : false;
-      const isAdmin = session.roles.includes('platform_admin');
+      const isAdmin = isPlatformAdmin(session.roles);
 
       let list = Array.from(referralOutcomesById.values());
       if (orgId) {

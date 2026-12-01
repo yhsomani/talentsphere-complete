@@ -58,9 +58,9 @@ test.describe('E2E: Skills and related skills on the profile (F-84)', () => {
     await signIn(page, account);
     await page.goto('/profile');
     await expect(page.getByTestId('skills-empty')).toBeVisible();
-    // K-19: skills are kept in server memory; the page says so.
-    await expect(page.getByTestId('skills-ephemeral-notice')).toHaveText(
-      'Skills are not saved permanently yet. A server restart clears them.'
+    // K-19: skills are kept in server memory; the shared notice says so (GAP-060).
+    await expect(page.getByTestId('durability-notice')).toHaveText(
+      'Part of this page is a preview: some of what you enter here is not saved yet.'
     );
 
     // No relationships defined yet: the skill is listed and the page says so.

@@ -27,6 +27,7 @@ import {
   type SkillFreshnessRecord,
   type TalentSpecialization,
   type UserSettings,
+  isPlatformAdmin,
 } from '@talentsphere/domain';
 import {
   ClassifyCandidateInputSchema,
@@ -163,7 +164,7 @@ export function registerTalentSegmentationRoutes(
       const targetCandidateId = input.candidateId || session.userId;
 
       const isPrivileged = session.roles.some((r) =>
-        ['recruiter', 'employer', 'hiring_manager', 'platform_admin'].includes(r)
+        ['recruiter', 'hiring_manager', 'platform_admin'].includes(r)
       );
       if (targetCandidateId !== session.userId && !isPrivileged) {
         throw new DomainError(
@@ -191,7 +192,7 @@ export function registerTalentSegmentationRoutes(
         'skillDecayRiskCount',
         'milestoneReadinessScore',
       ]);
-      const isAdmin = session.roles.includes('platform_admin');
+      const isAdmin = isPlatformAdmin(session.roles);
       const isSelf = targetCandidateId === session.userId;
       if (measured.length > 0 && !isAdmin) {
         throw new DomainError(
@@ -238,7 +239,7 @@ export function registerTalentSegmentationRoutes(
     ) => {
       const session = extractUser(req);
       const isPrivileged = session.roles.some((r) =>
-        ['recruiter', 'employer', 'hiring_manager', 'platform_admin'].includes(r)
+        ['recruiter', 'hiring_manager', 'platform_admin'].includes(r)
       );
       if (!isPrivileged) {
         throw new DomainError('FORBIDDEN', 'Access denied to recruiter talent segmentation.');
@@ -273,7 +274,7 @@ export function registerTalentSegmentationRoutes(
     ) => {
       const session = extractUser(req);
       const isPrivileged = session.roles.some((r) =>
-        ['recruiter', 'employer', 'hiring_manager', 'platform_admin'].includes(r)
+        ['recruiter', 'hiring_manager', 'platform_admin'].includes(r)
       );
       if (!isPrivileged) {
         throw new DomainError('FORBIDDEN', 'Access denied to recruiter talent segmentation.');
@@ -323,7 +324,7 @@ export function registerTalentSegmentationRoutes(
       const { candidateId } = req.params;
 
       const isPrivileged = session.roles.some((r) =>
-        ['recruiter', 'employer', 'hiring_manager', 'platform_admin'].includes(r)
+        ['recruiter', 'hiring_manager', 'platform_admin'].includes(r)
       );
       if (candidateId !== session.userId && !isPrivileged) {
         throw new DomainError('FORBIDDEN', 'Access denied to candidate segmentation profile.');

@@ -17,6 +17,16 @@ const serverOnly = [
   'API_AUTH_TOKEN',
   'BILLING_WEBHOOK_SECRET',
 ];
+// Provider secrets added after the CI sentinels were set (GAP-010). Their
+// NAMES must never appear in the bundle (a browser bundle has no reason to
+// read them); their values are checked too whenever CI supplies a sentinel.
+const serverOnlyNamesOnly = [
+  'STRIPE_SECRET_KEY',
+  'STRIPE_WEBHOOK_SECRET',
+  'BREVO_API_KEY',
+  'S3_SECRET_ACCESS_KEY',
+  'BYO_AI_KEY_ENCRYPTION_KEY',
+];
 
 if (!fs.existsSync(browserDist)) {
   console.error('Browser dist directory missing; build the web app before scanning.');
@@ -28,6 +38,11 @@ if (sentinels.some(({ value }) => !value || value.length < 20)) {
   console.error('Missing or short CI secret-scan sentinels; refusing an unverified pass.');
   process.exit(1);
 }
+for (const key of serverOnlyNamesOnly) {
+  const value = process.env[key];
+  if (value && value.length >= 20) sentinels.push({ key, value });
+}
+const nameChecks = [...serverOnly, ...serverOnlyNamesOnly];
 
 const textExtensions = new Set(['.js', '.css', '.html', '.json', '.map', '.txt']);
 const findings = [];
@@ -50,6 +65,11 @@ function scanDirectory(directory) {
         findings.push(`${path.relative(browserDist, fullPath)} contains ${key}`);
       }
     }
+    for (const key of nameChecks) {
+      if (content.includes(key)) {
+        findings.push(`${path.relative(browserDist, fullPath)} names ${key}`);
+      }
+    }
   }
 }
 
@@ -63,4 +83,6 @@ if (findings.length > 0) {
   findings.forEach((finding) => console.error(`  ${finding}`));
   process.exit(1);
 }
-console.log(`Client bundle secret-sentinel scan passed (${scanned} files, ${sentinels.length} values).`);
+console.log(
+  `Client bundle secret-sentinel scan passed (${scanned} files, ${sentinels.length} values).`
+);

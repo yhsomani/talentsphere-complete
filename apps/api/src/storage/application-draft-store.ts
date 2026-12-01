@@ -1,4 +1,5 @@
 import type pg from 'pg';
+import { isUuid } from '@talentsphere/contracts';
 import {
   DomainError,
   type ApplicationDraft,
@@ -143,6 +144,7 @@ export class PgApplicationDraftStore implements ApplicationDraftStore {
   constructor(private readonly pool: pg.Pool) {}
 
   async get(candidateId: string, jobId: string): Promise<ApplicationDraft | null> {
+    if (!isUuid(jobId)) return null;
     const rows = await this.pool.query<DraftRow>(
       'SELECT * FROM public.application_drafts WHERE candidate_id = $1 AND job_id = $2',
       [candidateId, jobId]
@@ -247,6 +249,7 @@ export class PgApplicationDraftStore implements ApplicationDraftStore {
   }
 
   async remove(candidateId: string, jobId: string): Promise<boolean> {
+    if (!isUuid(jobId)) return false;
     // ON DELETE CASCADE removes the version history.
     const rows = await this.pool.query(
       'DELETE FROM public.application_drafts WHERE candidate_id = $1 AND job_id = $2',

@@ -1,5 +1,5 @@
 /**
- * Multi-context reputation engine (F-144, S-03, BR-247..BR-254). Moved out of
+ * Multi-context reputation engine (F-144, S-03). Moved out of
  * server.ts with no behaviour change (ADR-022, plan TS-12). The signal, score
  * and recovery plan Maps stay owned by server.ts: endorsements, employer
  * reputation and account erasure read or write them too, so these routes
@@ -20,6 +20,7 @@ import {
   type ReputationRecoveryPlan,
   type ReputationScore,
   type ReputationSignal,
+  isPlatformAdmin,
 } from '@talentsphere/domain';
 import {
   AddReputationSignalInputSchema,
@@ -141,10 +142,8 @@ export function registerReputationRoutes(app: FastifyInstance, deps: ReputationR
       // route is not modelled and a recruiter without an application is refused
       // (audit finding F-01).
       const isSelf = session.userId === userId;
-      const isAdmin = session.roles.includes('platform_admin');
-      const hiringAccount = session.roles.some((r) =>
-        ['recruiter', 'employer', 'hiring_manager'].includes(r)
-      );
+      const isAdmin = isPlatformAdmin(session.roles);
+      const hiringAccount = session.roles.some((r) => ['recruiter', 'hiring_manager'].includes(r));
       const candidateProfile = profilesByUserId.get(userId);
       const appliedToMyOrg =
         hiringAccount && candidateProfile
@@ -295,7 +294,7 @@ export function registerReputationRoutes(app: FastifyInstance, deps: ReputationR
       // Recomputes every person's reputation: an operator action, not an
       // open endpoint (gap G-04).
       const session = extractUser(req);
-      if (!session.roles.includes('platform_admin')) {
+      if (!isPlatformAdmin(session.roles)) {
         throw new DomainError(
           'FORBIDDEN',
           'Only a platform admin can recompute every reputation score.'

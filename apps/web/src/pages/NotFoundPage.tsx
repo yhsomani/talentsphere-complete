@@ -3,6 +3,9 @@ import { colors, spacing, typography } from '@talentsphere/ui';
 import { ButtonLink, SearchXIcon, ShieldCheckIcon } from '../components/ui/index.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 
+/** Same rule as the layout footer: no contact unless one is configured (GAP-067). */
+const SUPPORT_EMAIL: string | undefined = import.meta.env.VITE_SUPPORT_EMAIL || undefined;
+
 /**
  * 404 Not Found page.
  *
@@ -99,15 +102,17 @@ export const NotFoundPage: React.FC = () => {
         </ButtonLink>
       </div>
 
-      <p style={{ fontSize: typography.fontSize.sm, color: colors.neutral[600] }}>
-        Need help?{' '}
-        <a
-          href="mailto:support@talentsphere.io"
-          style={{ color: colors.primary[700], fontWeight: 600 }}
-        >
-          support@talentsphere.io
-        </a>
-      </p>
+      {SUPPORT_EMAIL && (
+        <p style={{ fontSize: typography.fontSize.sm, color: colors.neutral[600] }}>
+          Need help?{' '}
+          <a
+            href={`mailto:${SUPPORT_EMAIL}`}
+            style={{ color: colors.primary[700], fontWeight: 600 }}
+          >
+            {SUPPORT_EMAIL}
+          </a>
+        </p>
+      )}
     </div>
   );
 };

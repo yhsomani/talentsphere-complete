@@ -802,3 +802,72 @@ describe('SEC: per-account sign-in failure throttle (C-23, CWE-307)', () => {
     vi.useRealTimers();
   });
 });
+
+describe('SEC: per-address sign-in throttle (GAP-007)', () => {
+  let app: FastifyInstance;
+
+  beforeAll(async () => {
+    app = await buildApp({
+      NODE_ENV: 'test',
+      LOG_LEVEL: 'error',
+      CORS_ALLOWED_ORIGINS: ALLOWED_ORIGIN,
+      RATE_LIMIT_MAX_REQUESTS: '10000',
+      AUTH_RATE_LIMIT_MAX_REQUESTS: '3',
+      TRUST_PROXY: 'true',
+    });
+    await app.ready();
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  const login = (email: string, ip: string) =>
+    app.inject({
+      method: 'POST',
+      url: '/api/v1/auth/login',
+      headers: { 'x-forwarded-for': ip },
+      payload: { email, password: 'wrong-guess-here' },
+    });
+
+  it('refuses one address that names a new email on every attempt, and spares other addresses', async () => {
+    const statuses: number[] = [];
+    // The per-address cap is twice the per-(address, email) cap: 6 here.
+    for (let i = 0; i < 7; i++) {
+      statuses.push((await login(`spray-${i}@example.com`, '198.51.100.7')).statusCode);
+    }
+    expect(statuses.slice(0, 6).every((s) => s === 401)).toBe(true);
+    expect(statuses[6]).toBe(429);
+    const refused = await login('spray-final@example.com', '198.51.100.7');
+    expect(refused.json().error.code).toBe('RATE_LIMIT_EXCEEDED');
+    expect((await login('spray-0@example.com', '198.51.100.8')).statusCode).toBe(401);
+  });
+
+  it('does not count successful sign-ins, so a shared office address is not locked out', async () => {
+    const email = `office-${Date.now()}@example.com`;
+    const password = 'StrongPassword123!';
+    const registered = await app.inject({
+      method: 'POST',
+      url: '/api/v1/auth/register',
+      headers: { 'x-forwarded-for': '203.0.113.50' },
+      payload: { email, password, fullName: 'Office Worker', role: 'candidate' },
+    });
+    expect(registered.statusCode).toBe(201);
+    // 3 is the per-(address, email) limit; without this rule these would use
+    // half of the address's 6-attempt budget.
+    for (let i = 0; i < 3; i++) {
+      const ok = await app.inject({
+        method: 'POST',
+        url: '/api/v1/auth/login',
+        headers: { 'x-forwarded-for': '203.0.113.9' },
+        payload: { email, password },
+      });
+      expect(ok.statusCode).toBe(200);
+    }
+    // The 6-attempt budget is still whole for failures.
+    for (let i = 0; i < 6; i++) {
+      expect((await login(`office-guess-${i}@example.com`, '203.0.113.9')).statusCode).toBe(401);
+    }
+    expect((await login('office-guess-x@example.com', '203.0.113.9')).statusCode).toBe(429);
+  });
+});

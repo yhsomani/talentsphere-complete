@@ -59,3 +59,4 @@ export * from './talent-segmentation.js';
 export * from './core.js';
 
 export * from './work-history-graph.js';
+export * from './log-redaction.js';

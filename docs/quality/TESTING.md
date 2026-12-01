@@ -1,6 +1,10 @@
 # TalentSphere — TESTING.md v6.0
 
-## Latest measured run (2026-11-30)
+## Latest measured run (2026-12-01, branch of PR #156)
+
+At commit `fb83870` on `claude/project-thread-uz0s91`, in a throwaway copy: `pnpm build`, `pnpm typecheck` and `pnpm lint` passed; Vitest 1,714/1,714; the PostgreSQL suite 88/88; `node --test scripts/tests/migration-integrity.test.mjs` 5/5; Playwright 279/279 (Chromium). The generated mind map and [`EXECUTION_RESULTS.json`](../mindmap/quality/EXECUTION_RESULTS.json) describe this commit. Main's figures below stay the baseline until the PR merges.
+
+## Measured run on main (2026-11-30)
 
 At `main` commit `466ba74` (merge of PR #154), in a throwaway copy of the tracked files (dependencies installed there, never in the repository): `pnpm build`, `pnpm typecheck` (`tsc -b && tsc -p tests`) and `pnpm lint` passed; Vitest 1,675/1,675 tests; the PostgreSQL suite 85/85 against a local PostgreSQL 16; `node --test scripts/tests/migration-integrity.test.mjs` 5/5; Playwright 273/273 (Chromium). The same figures are the baseline in [`governance/IMPLEMENTATION_TRACKER.md`](../governance/IMPLEMENTATION_TRACKER.md#baseline-2026-11-30-main-466ba74); update both together. Per-file results are in [`docs/mindmap/quality/EXECUTION_RESULTS.json`](../mindmap/quality/EXECUTION_RESULTS.json) and the [test coverage map](../mindmap/quality/TEST_COVERAGE_MAP.md). This is execution evidence for that commit, not deployment or live-provider acceptance; email and Stripe ran against their test doubles.
 

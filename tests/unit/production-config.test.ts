@@ -16,11 +16,28 @@ const SAFE_PRODUCTION = {
   DATABASE_URL: 'postgresql://app:s3cret@db.internal:5432/talentsphere',
   CORS_ALLOWED_ORIGINS: 'https://app.talentsphere.example',
   STORAGE: 'pg',
+  TRUST_PROXY: '1',
 };
 
 describe('Production configuration guard (apps/api/src/index.ts refuses to start)', () => {
   it('accepts a complete production configuration', () => {
     expect(productionConfigProblems(validateServerEnv(SAFE_PRODUCTION))).toEqual([]);
+  });
+
+  it('refuses a deployed boot that does not say whether a proxy is in front (GAP-072)', () => {
+    const { TRUST_PROXY: _unset, ...withoutProxy } = SAFE_PRODUCTION;
+    expect(productionConfigProblems(validateServerEnv(withoutProxy)).join(' | ')).toMatch(
+      /TRUST_PROXY must be set/
+    );
+    expect(
+      productionConfigProblems(validateServerEnv({ ...SAFE_PRODUCTION, TRUST_PROXY: 'false' }))
+    ).toEqual([]);
+  });
+
+  it('refuses a zero or negative sign-in rate limit', () => {
+    expect(() =>
+      validateServerEnv({ ...SAFE_PRODUCTION, AUTH_RATE_LIMIT_MAX_REQUESTS: '0' })
+    ).toThrow(/AUTH_RATE_LIMIT_MAX_REQUESTS/);
   });
 
   it('only accepts the configured Mumbai Supabase project with verified TLS', () => {
@@ -220,7 +237,10 @@ describe('Empty optional variables (C-14, A07-001)', () => {
     expect(env.SUPABASE_PROJECT_REF).toBeUndefined();
     expect(env.STRIPE_SECRET_KEY).toBeUndefined();
     expect(env.TRUST_PROXY).toBeUndefined();
-    expect(productionConfigProblems(env)).toEqual([]);
+    // An empty TRUST_PROXY is unset, which a deployed boot refuses (GAP-072).
+    expect(productionConfigProblems(env)).toEqual([
+      expect.stringMatching(/^TRUST_PROXY must be set in staging/),
+    ]);
   });
 
   it('reports an empty TOKEN_SECRET as missing instead of a schema crash', () => {

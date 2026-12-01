@@ -145,7 +145,7 @@ describe('Integration: Technical Interview Assessment Platform (F-88, S-06, BR-1
     expect(appRes.statusCode).toBe(201);
     applicationId = JSON.parse(appRes.payload).application.id;
 
-    // Advance through the ATS state machine (BR-03/BR-40) to the stage where
+    // Advance through the ATS state machine (BR-03/BR-040) to the stage where
     // an interview scorecard may move it to 'interviewing'.
     for (const targetState of ['in_review', 'shortlisted']) {
       const t = await app.inject({

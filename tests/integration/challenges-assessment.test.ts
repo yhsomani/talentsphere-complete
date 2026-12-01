@@ -49,7 +49,7 @@ describe('Challenges Arena & Assessment Engine Integration Suite (F-08, SSOT Sec
     await app.close();
   });
 
-  it('filters challenge representation to hide hidden test cases from candidates (BR-51)', async () => {
+  it('filters challenge representation to hide hidden test cases from candidates (BR-051)', async () => {
     const res = await app.inject({
       method: 'GET',
       url: `/api/v1/challenges/${challengeId}`,
@@ -108,7 +108,7 @@ describe('Challenges Arena & Assessment Engine Integration Suite (F-08, SSOT Sec
     );
   });
 
-  it('records an unscored submission, closes session, stores unverified evidence, and unlocks AI (F-08, BR-49, D-01)', async () => {
+  it('records an unscored submission, closes session, stores unverified evidence, and unlocks AI (F-08, BR-049, D-01)', async () => {
     // 1. Submit solution
     const submitRes = await app.inject({
       method: 'POST',
@@ -168,7 +168,7 @@ describe('Challenges Arena & Assessment Engine Integration Suite (F-08, SSOT Sec
     expect(postRes.statusCode).toBe(200);
   });
 
-  it('allows admin to create challenge with split test cases (BR-51)', async () => {
+  it('allows admin to create challenge with split test cases (BR-051)', async () => {
     const res = await app.inject({
       method: 'POST',
       url: '/api/v1/challenges',

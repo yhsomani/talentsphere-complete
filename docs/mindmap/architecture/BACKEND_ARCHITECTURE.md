@@ -4,10 +4,10 @@ Evidence-based description of what the code does. For the _intended_ architectur
 
 ## 1. Shape
 
-- Fastify 5 modular monolith: `buildApp` in `apps/api/src/server.ts` (7,396 lines) wires hooks and storage, keeps the remaining routes and registers one route module per feature (`apps/api/src/*-routes.ts`, 33 files, ADR-022); domain rules are pure functions in `packages/domain/src` (53 modules, 318 exported functions/classes); request/response schemas in `packages/contracts/src/index.ts` (149 schemas).
+- Fastify 5 modular monolith: `buildApp` in `apps/api/src/server.ts` (7,451 lines) wires hooks and storage, keeps the remaining routes and registers one route module per feature (`apps/api/src/*-routes.ts`, 33 files, ADR-022); domain rules are pure functions in `packages/domain/src` (54 modules, 326 exported functions/classes); request/response schemas in `packages/contracts/src/index.ts` (149 schemas).
 - Controllers/handlers/services are not separate layers: a handler parses with a contract schema, calls domain functions, then persists. There is no `controller/service/repository` directory structure.
 - **Persistence boundary** `apps/api/src/storage/index.ts`: mode `pg` (default) or `memory`; no automatic fallback. Core loop entities persist through `persist(...)` → `core-store.ts`; other stores: account metadata, erasure requests, saved searches, saved jobs, admin audit, feature flags, billing, background jobs.
-- **Durable vs ephemeral**: 151 of 301 endpoints are in `DURABLE_ROUTES`; the other 150 keep state in process memory and are labelled `ephemeral` in a response header (ADR-015).
+- **Durable vs ephemeral**: 155 of 301 endpoints are in `DURABLE_ROUTES`; the other 146 keep state in process memory and are labelled `ephemeral` in a response header (ADR-015).
 - Auth: self-issued HMAC session tokens (`packages/domain/src/auth.ts`); Supabase Auth is not used.
 
 ## 2. Domain modules (business-rule host)
@@ -15,7 +15,7 @@ Evidence-based description of what the code does. For the _intended_ architectur
 | ID      | Module                             | Exported functions/classes | Called directly by an endpoint | No non-test reference |
 | ------- | ---------------------------------- | -------------------------- | ------------------------------ | --------------------- |
 | MOD-004 | domain/activity-contributions      | 4                          | 3                              | 0                     |
-| MOD-005 | domain/admin                       | 6                          | 6                              | 0                     |
+| MOD-005 | domain/admin                       | 8                          | 8                              | 0                     |
 | MOD-006 | domain/ai-gateway                  | 7                          | 7                              | 0                     |
 | MOD-007 | domain/alumni-networks             | 10                         | 8                              | 1                     |
 | MOD-008 | domain/analytics                   | 6                          | 4                              | 0                     |
@@ -23,12 +23,12 @@ Evidence-based description of what the code does. For the _intended_ architectur
 | MOD-010 | domain/application-feedback        | 5                          | 5                              | 0                     |
 | MOD-011 | domain/applications                | 3                          | 3                              | 0                     |
 | MOD-012 | domain/assessment                  | 4                          | 4                              | 0                     |
-| MOD-013 | domain/auth                        | 12                         | 11                             | 0                     |
+| MOD-013 | domain/auth                        | 14                         | 13                             | 0                     |
 | MOD-014 | domain/background-jobs             | 7                          | 0                              | 0                     |
 | MOD-015 | domain/behavioral-talent-discovery | 7                          | 2                              | 0                     |
 | MOD-016 | domain/billing                     | 8                          | 5                              | 2                     |
 | MOD-252 | domain/career-goals                | 3                          | 2                              | 0                     |
-| MOD-017 | domain/career-trajectory           | 6                          | 5                              | 0                     |
+| MOD-017 | domain/career-trajectory           | 7                          | 6                              | 0                     |
 | MOD-018 | domain/challenges                  | 2                          | 2                              | 0                     |
 | MOD-019 | domain/core                        | 3                          | 2                              | 1                     |
 | MOD-020 | domain/employer-reputation         | 6                          | 3                              | 0                     |
@@ -36,12 +36,13 @@ Evidence-based description of what the code does. For the _intended_ architectur
 | MOD-253 | domain/files                       | 4                          | 1                              | 0                     |
 | MOD-022 | domain/gamification                | 5                          | 4                              | 0                     |
 | MOD-254 | domain/imports                     | 19                         | 10                             | 0                     |
-| MOD-023 | domain/input-security              | 6                          | 0                              | 4                     |
+| MOD-023 | domain/input-security              | 6                          | 0                              | 3                     |
 | MOD-024 | domain/instructor-reputation       | 8                          | 2                              | 0                     |
 | MOD-025 | domain/job-templates               | 4                          | 4                              | 0                     |
 | MOD-026 | domain/jobs                        | 3                          | 2                              | 0                     |
-| MOD-027 | domain/learning-impact             | 3                          | 3                              | 0                     |
+| MOD-027 | domain/learning-impact             | 4                          | 4                              | 0                     |
 | MOD-028 | domain/lms                         | 10                         | 9                              | 0                     |
+| MOD-274 | domain/log-redaction               | 0                          | 0                              | 0                     |
 | MOD-029 | domain/messaging                   | 4                          | 4                              | 0                     |
 | MOD-030 | domain/moderation                  | 7                          | 7                              | 0                     |
 | MOD-031 | domain/networking                  | 6                          | 6                              | 0                     |
@@ -50,7 +51,7 @@ Evidence-based description of what the code does. For the _intended_ architectur
 | MOD-033 | domain/peer-credibility            | 7                          | 3                              | 0                     |
 | MOD-034 | domain/portfolio                   | 4                          | 4                              | 0                     |
 | MOD-035 | domain/profile                     | 4                          | 4                              | 0                     |
-| MOD-036 | domain/referral-requests           | 2                          | 2                              | 0                     |
+| MOD-036 | domain/referral-requests           | 3                          | 3                              | 0                     |
 | MOD-037 | domain/reputation-engine           | 5                          | 5                              | 0                     |
 | MOD-038 | domain/resumes                     | 5                          | 4                              | 0                     |
 | MOD-039 | domain/salary-intelligence         | 8                          | 4                              | 1                     |
@@ -64,7 +65,7 @@ Evidence-based description of what the code does. For the _intended_ architectur
 | MOD-046 | domain/stripe-billing              | 6                          | 2                              | 0                     |
 | MOD-047 | domain/talent-pool-intelligence    | 10                         | 4                              | 0                     |
 | MOD-048 | domain/talent-segmentation         | 7                          | 3                              | 0                     |
-| MOD-049 | domain/technical-interview         | 10                         | 10                             | 0                     |
+| MOD-049 | domain/technical-interview         | 11                         | 11                             | 0                     |
 | MOD-050 | domain/warm-introductions          | 3                          | 3                              | 0                     |
 | MOD-051 | domain/work-history-graph          | 15                         | 10                             | 0                     |
 
@@ -85,7 +86,7 @@ Evidence-based description of what the code does. For the _intended_ architectur
 | SVC-121 | apps/api/src/storage/file-store.ts              | files                                                                                                                                                                                                    |
 | SVC-052 | apps/api/src/storage/index.ts                   | worker_health                                                                                                                                                                                            |
 | SVC-117 | apps/api/src/storage/job-alert-store.ts         | job_alerts, saved_searches                                                                                                                                                                               |
-| SVC-122 | apps/api/src/storage/lms-store.ts               | course_certificates, course_enrollments, course_modules, course_skills, courses, lesson_progress, lessons                                                                                                |
+| SVC-122 | apps/api/src/storage/lms-store.ts               | certificate_revocations, course_certificates, course_enrollments, course_modules, course_skills, courses, lesson_progress, lessons                                                                       |
 | SVC-123 | apps/api/src/storage/moderation-store.ts        | moderation_appeals, moderation_reports                                                                                                                                                                   |
 | SVC-124 | apps/api/src/storage/password-reset-store.ts    | password_reset_tokens                                                                                                                                                                                    |
 | SVC-125 | apps/api/src/storage/portfolio-store.ts         | portfolio_project_evidence, portfolio_project_media, portfolio_project_skills, portfolio_projects                                                                                                        |
@@ -99,14 +100,17 @@ Evidence-based description of what the code does. For the _intended_ architectur
 | SVC-058 | apps/api/src/index.ts                           |                                                                                                                                                                                                          |
 | SVC-059 | apps/api/src/lifecycle.ts                       |                                                                                                                                                                                                          |
 | SVC-060 | apps/api/src/load-env.ts                        |                                                                                                                                                                                                          |
+| SVC-130 | apps/api/src/log-safety.ts                      |                                                                                                                                                                                                          |
 | SVC-128 | apps/api/src/parked.ts                          |                                                                                                                                                                                                          |
 | SVC-129 | apps/api/src/session-cookie.ts                  |                                                                                                                                                                                                          |
+| SVC-131 | apps/web/public/sw.js                           |                                                                                                                                                                                                          |
 | SVC-061 | apps/web/src/components/RouteErrorBoundary.tsx  |                                                                                                                                                                                                          |
 | SVC-062 | apps/web/src/components/ui/index.ts             |                                                                                                                                                                                                          |
 | SVC-063 | apps/web/src/hooks/usePageMeta.ts               |                                                                                                                                                                                                          |
 | SVC-064 | apps/web/src/lib/api.ts                         |                                                                                                                                                                                                          |
 | SVC-065 | apps/web/src/lib/career.ts                      |                                                                                                                                                                                                          |
 | SVC-066 | apps/web/src/lib/course.ts                      |                                                                                                                                                                                                          |
+| SVC-132 | apps/web/src/lib/durability.ts                  |                                                                                                                                                                                                          |
 | SVC-067 | apps/web/src/lib/format.ts                      |                                                                                                                                                                                                          |
 | SVC-068 | apps/web/src/lib/idempotency.ts                 |                                                                                                                                                                                                          |
 | SVC-069 | apps/web/src/lib/messages.ts                    |                                                                                                                                                                                                          |

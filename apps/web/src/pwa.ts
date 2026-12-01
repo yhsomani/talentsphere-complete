@@ -67,6 +67,13 @@ export function describePwaCapability(capability: PwaCapability): {
   if (capability.installed) {
     return { label: 'Installed', tone: 'active', detail: 'Running as an installed app' };
   }
+  if (capability.manifest && capability.offlineReady) {
+    return {
+      label: 'Installable',
+      tone: 'pending',
+      detail: 'This app can be installed, and it opens offline',
+    };
+  }
   if (capability.manifest) {
     return {
       label: 'Installable',

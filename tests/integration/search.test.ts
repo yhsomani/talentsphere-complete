@@ -309,7 +309,7 @@ describe('Multi-Entity Backend Search & Command Palette Integration (F-20, F-34,
     expect(ownerBody.results.some((r: any) => r.title.includes('Confidential Quantum'))).toBe(true);
   });
 
-  it('tolerates typos with Levenshtein fuzzy scoring (F-147, BR-266)', async () => {
+  it('tolerates typos with Levenshtein fuzzy scoring (F-147)', async () => {
     // "typescrit" is typo of "TypeScript" (single deletion)
     const typoRes = await app.inject({
       method: 'GET',
@@ -321,7 +321,7 @@ describe('Multi-Entity Backend Search & Command Palette Integration (F-20, F-34,
     expect(body.results.some((r: any) => r.title === 'TypeScript')).toBe(true);
   });
 
-  it('supports multi-faceted filtering by location and minScore (F-147, BR-267)', async () => {
+  it('supports multi-faceted filtering by location and minScore (F-147)', async () => {
     // Post published jobs in different locations
     const recruiterToken = createSessionToken(
       '00000000-0000-4000-a000-000000000088',
@@ -402,7 +402,7 @@ describe('Multi-Entity Backend Search & Command Palette Integration (F-20, F-34,
     expect(scoreBody.results.every((r: any) => r.score >= 90)).toBe(true);
   });
 
-  it('delivers fast autocomplete suggestions with prefix and typo matching (F-147, BR-265)', async () => {
+  it('delivers fast autocomplete suggestions with prefix and typo matching (F-147)', async () => {
     const start = Date.now();
     const res = await app.inject({
       method: 'GET',
@@ -411,7 +411,7 @@ describe('Multi-Entity Backend Search & Command Palette Integration (F-20, F-34,
     const duration = Date.now() - start;
 
     expect(res.statusCode).toBe(200);
-    expect(duration).toBeLessThan(100); // Sub-100ms response expectation (BR-265)
+    expect(duration).toBeLessThan(100); // Sub-100ms response expectation
 
     const body = JSON.parse(res.body);
     expect(body.query).toBe('type');

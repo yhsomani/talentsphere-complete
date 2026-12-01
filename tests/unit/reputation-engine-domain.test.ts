@@ -8,7 +8,7 @@ import {
   DomainError,
 } from '../../packages/domain/src/index.js';
 
-describe('Domain: Multi-Context Reputation Engine (F-144, S-03, BR-247..BR-254)', () => {
+describe('Domain: Multi-Context Reputation Engine (F-144, S-03)', () => {
   const userId = '11111111-2222-3333-4444-555555555555';
 
   describe('createReputationSignal', () => {

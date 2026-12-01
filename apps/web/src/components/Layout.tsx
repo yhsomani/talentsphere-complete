@@ -10,6 +10,7 @@ import { apiJson } from '../lib/api.js';
 import { NOTIFICATIONS_EVENT } from '../lib/notifications.js';
 import { CommandPalette } from './CommandPalette.js';
 import { RouteErrorBoundary } from './RouteErrorBoundary.js';
+import { DurabilityNotice } from './DurabilityNotice.js';
 
 /**
  * Support contact is configuration, not copy: an address that nobody reads
@@ -44,6 +45,17 @@ const HIRING_NAV: NavItem[] = [
   { label: 'Hiring', path: '/hiring', testId: 'nav-hiring' },
   { label: 'Jobs', path: '/jobs', testId: 'nav-jobs' },
   { label: 'Messages', path: '/messages', testId: 'nav-messages' },
+];
+
+// Secondary destinations (GAP-061): reachable by pointer from the account
+// menu on a laptop and from the menu panel on a phone, not only through the
+// Ctrl/Cmd+K palette.
+const MORE_NAV: NavItem[] = [
+  { label: 'Portfolio', path: '/portfolio', testId: 'nav-portfolio' },
+  { label: 'Resumes', path: '/resumes', testId: 'nav-resumes' },
+  { label: 'Network', path: '/network', testId: 'nav-network' },
+  { label: 'Learning', path: '/learning', testId: 'nav-learning' },
+  { label: 'Assessments', path: '/assessments', testId: 'nav-assessments' },
 ];
 
 // A restricted account (suspended or banned) can reach only its own profile:
@@ -355,6 +367,20 @@ export const Layout: React.FC = () => {
                       >
                         Profile
                       </Link>
+                      {!restricted &&
+                        MORE_NAV.map((item) => (
+                          <Link
+                            key={item.path}
+                            to={item.path}
+                            className="menu-item"
+                            data-testid={item.testId}
+                            aria-current={
+                              isActivePath(location.pathname, item.path) ? 'page' : undefined
+                            }
+                          >
+                            {item.label}
+                          </Link>
+                        ))}
                       {!restricted && (
                         <Link
                           to="/settings"
@@ -428,6 +454,19 @@ export const Layout: React.FC = () => {
                     Profile
                   </Link>
                 )}
+                {signedIn &&
+                  !restricted &&
+                  MORE_NAV.map((item) => (
+                    <Link
+                      key={item.path}
+                      to={item.path}
+                      className="menu-item"
+                      data-testid={`mobile-${item.testId}`}
+                      aria-current={isActivePath(location.pathname, item.path) ? 'page' : undefined}
+                    >
+                      {item.label}
+                    </Link>
+                  ))}
                 {signedIn && !restricted && (
                   <Link
                     to="/settings"
@@ -473,10 +512,7 @@ export const Layout: React.FC = () => {
                 ...navLinks,
                 { label: 'Notifications', path: '/notifications' },
                 { label: 'Profile', path: '/profile' },
-                { label: 'Portfolio', path: '/portfolio' },
-                { label: 'Resumes', path: '/resumes' },
-                { label: 'Network', path: '/network' },
-                { label: 'Learning', path: '/learning' },
+                ...MORE_NAV,
                 { label: 'Settings', path: '/settings' },
               ]
             : navLinks
@@ -486,6 +522,7 @@ export const Layout: React.FC = () => {
         <RouteErrorBoundary resetKey={location.pathname}>
           <Outlet />
         </RouteErrorBoundary>
+        <DurabilityNotice />
       </main>
 
       <footer className="site-footer">
@@ -526,8 +563,8 @@ export const Layout: React.FC = () => {
           </div>
           <div className="site-footer__meta">
             <span>© 2026 TalentSphere</span>
-            {/* Measured, not claimed (manifest present; offline support is
-                not shipped, so this never says "active"). */}
+            {/* Measured, not claimed: installable from the manifest, offline
+                only once the service worker controls the page. */}
             <span
               data-testid="pwa-status"
               title={pwaStatus.detail}

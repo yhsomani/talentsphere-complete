@@ -5,6 +5,7 @@ import {
   peekSessionEnded,
   rememberSessionEnded,
 } from './session.js';
+import { reportDurability } from './durability.js';
 
 /**
  * fetch for authenticated API calls: the browser sends the httpOnly session
@@ -28,7 +29,9 @@ export async function apiFetch(input: string, init: RequestInit = {}): Promise<R
   const headers = new Headers(init.headers);
   headers.set(CSRF_HEADER, '1');
 
+  const pathname = typeof window === 'undefined' ? '' : window.location.pathname;
   const res = await fetch(input, { credentials: 'same-origin', ...init, headers });
+  reportDurability(res, pathname);
 
   if (res.status === 401 && signedIn) {
     // Say why on the sign-in page (another device ended it, it expired, the
@@ -82,6 +85,13 @@ export class ApiError extends Error {
     super(message);
     this.name = 'ApiError';
   }
+}
+
+/** A 5xx says which request failed, so support can find it in the logs (GAP-063). */
+function withReference(message: string, requestId: unknown): string {
+  return typeof requestId === 'string' && /^[A-Za-z0-9._:-]{1,128}$/.test(requestId)
+    ? `${message} (Reference: ${requestId})`
+    : message;
 }
 
 /**
@@ -142,7 +152,10 @@ export async function apiJson<T = unknown>(input: string, init: RequestInit = {}
     throw new ApiError(
       res.status,
       masked
-        ? 'TalentSphere had a problem on its side. Try again in a moment.'
+        ? withReference(
+            'TalentSphere had a problem on its side. Try again in a moment.',
+            body?.error?.request_id ?? res.headers.get('x-request-id')
+          )
         : (body?.error?.code === 'VALIDATION_FAILED' && validationMessage(body.error.details)) ||
             body?.error?.message ||
             (res.status >= 500

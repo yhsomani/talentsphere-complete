@@ -1,4 +1,5 @@
 import type pg from 'pg';
+import { isUuid } from '@talentsphere/contracts';
 import { DomainError, type JobAlert } from '@talentsphere/domain';
 
 /**
@@ -22,8 +23,6 @@ const newestFirst = (a: JobAlert, b: JobAlert) =>
 const notFound = (id: string) =>
   new DomainError('NOT_FOUND', `Job alert with ID "${id}" not found.`);
 const forbidden = () => new DomainError('FORBIDDEN', 'Access denied to this alert.');
-// Alert ids come from the URL; a malformed one names no row (404, not a SQL error).
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export class MemoryJobAlertStore implements JobAlertStore {
   private readonly records = new Map<string, JobAlert>();
@@ -114,7 +113,8 @@ export class PgJobAlertStore implements JobAlertStore {
   }
 
   async markRead(id: string, userId: string): Promise<JobAlert> {
-    if (!UUID.test(id)) throw notFound(id);
+    // Alert ids come from the URL; a malformed one names no row (404, not a SQL error).
+    if (!isUuid(id)) throw notFound(id);
     const updated = await this.pool.query<Row>(
       'UPDATE public.job_alerts SET is_read = true WHERE id = $1 AND user_id = $2 RETURNING *',
       [id, userId]

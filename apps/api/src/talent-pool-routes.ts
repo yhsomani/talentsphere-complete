@@ -19,6 +19,7 @@ import {
   type Skill,
   type TalentPool,
   type TalentPoolMember,
+  isPlatformAdmin,
 } from '@talentsphere/domain';
 import {
   AddPoolMemberInputSchema,
@@ -69,15 +70,15 @@ export function registerTalentPoolRoutes(app: FastifyInstance, deps: TalentPoolR
     if (!targetOrgId) {
       if (userMemberships.length > 0) {
         targetOrgId = userMemberships[0].orgId;
-      } else if (session.roles.includes('platform_admin')) {
+      } else if (isPlatformAdmin(session.roles)) {
         targetOrgId = '00000000-0000-0000-0000-000000000001';
       } else {
         throw new DomainError('FORBIDDEN', 'User does not belong to any organization.');
       }
     } else {
       const isMember = memberMay(session.userId, targetOrgId, 'review_candidates');
-      const isPlatformAdmin = session.roles.includes('platform_admin');
-      if (!isMember && !isPlatformAdmin) {
+      const isAdmin = isPlatformAdmin(session.roles);
+      if (!isMember && !isAdmin) {
         throw new DomainError('FORBIDDEN', 'Access denied to organization talent pools.');
       }
     }
@@ -120,15 +121,15 @@ export function registerTalentPoolRoutes(app: FastifyInstance, deps: TalentPoolR
       if (!targetOrgId) {
         if (userMemberships.length > 0) {
           targetOrgId = userMemberships[0].orgId;
-        } else if (session.roles.includes('platform_admin')) {
+        } else if (isPlatformAdmin(session.roles)) {
           targetOrgId = '00000000-0000-0000-0000-000000000001';
         } else {
           throw new DomainError('FORBIDDEN', 'User does not belong to any organization.');
         }
       } else {
         const isMember = memberMay(session.userId, targetOrgId, 'review_candidates');
-        const isPlatformAdmin = session.roles.includes('platform_admin');
-        if (!isMember && !isPlatformAdmin) {
+        const isAdmin = isPlatformAdmin(session.roles);
+        if (!isMember && !isAdmin) {
           throw new DomainError('FORBIDDEN', 'Access denied to organization talent pools.');
         }
       }
@@ -161,8 +162,8 @@ export function registerTalentPoolRoutes(app: FastifyInstance, deps: TalentPoolR
       }
 
       const isMember = memberMay(session.userId, pool.orgId, 'review_candidates');
-      const isPlatformAdmin = session.roles.includes('platform_admin');
-      if (!isMember && !isPlatformAdmin) {
+      const isAdmin = isPlatformAdmin(session.roles);
+      if (!isMember && !isAdmin) {
         throw new DomainError('FORBIDDEN', 'Access denied to this talent pool.');
       }
 
@@ -187,8 +188,8 @@ export function registerTalentPoolRoutes(app: FastifyInstance, deps: TalentPoolR
       }
 
       const isMember = memberMay(session.userId, pool.orgId, 'review_candidates');
-      const isPlatformAdmin = session.roles.includes('platform_admin');
-      if (!isMember && !isPlatformAdmin) {
+      const isAdmin = isPlatformAdmin(session.roles);
+      if (!isMember && !isAdmin) {
         throw new DomainError('FORBIDDEN', 'Access denied to this talent pool.');
       }
 
@@ -281,8 +282,8 @@ export function registerTalentPoolRoutes(app: FastifyInstance, deps: TalentPoolR
       }
 
       const isMember = memberMay(session.userId, pool.orgId, 'review_candidates');
-      const isPlatformAdmin = session.roles.includes('platform_admin');
-      if (!isMember && !isPlatformAdmin) {
+      const isAdmin = isPlatformAdmin(session.roles);
+      if (!isMember && !isAdmin) {
         throw new DomainError('FORBIDDEN', 'Access denied to this talent pool.');
       }
 
@@ -330,8 +331,8 @@ export function registerTalentPoolRoutes(app: FastifyInstance, deps: TalentPoolR
       }
 
       const isMember = memberMay(session.userId, pool.orgId, 'review_candidates');
-      const isPlatformAdmin = session.roles.includes('platform_admin');
-      if (!isMember && !isPlatformAdmin) {
+      const isAdmin = isPlatformAdmin(session.roles);
+      if (!isMember && !isAdmin) {
         throw new DomainError('FORBIDDEN', 'Access denied to this talent pool.');
       }
 

@@ -86,7 +86,7 @@ describe('LMS Domain & Business Rules (F-07)', () => {
     updatedAt: new Date().toISOString(),
   };
 
-  it('validates course publish readiness rules (BR-91, BR-92)', () => {
+  it('validates course publish readiness rules (BR-091, BR-092)', () => {
     // Fails with < 3 lessons and < 30 mins
     const invalidRes = validateCoursePublishReadiness(mockCourse, [module1], [lesson1]);
     expect(invalidRes.valid).toBe(false);
@@ -102,7 +102,7 @@ describe('LMS Domain & Business Rules (F-07)', () => {
     expect(validRes.errors).toHaveLength(0);
   });
 
-  it('prevents enrollment in draft course and prevents duplicate active enrollment (BR-46)', () => {
+  it('prevents enrollment in draft course and prevents duplicate active enrollment (BR-046)', () => {
     const draftCourse: Course = { ...mockCourse, status: 'draft' };
     expect(() => enrollUserInCourse([], 'user-1', draftCourse)).toThrowError(/not published/);
 
@@ -117,7 +117,7 @@ describe('LMS Domain & Business Rules (F-07)', () => {
     );
   });
 
-  it('enforces sequential module progression (BR-47)', () => {
+  it('enforces sequential module progression (BR-047)', () => {
     const modules = [module1, module2];
     const lessons = [lesson1, lesson2, lesson3];
     const completedLessonIds = new Set<string>(['les-1']); // Only lesson 1 completed in module 1

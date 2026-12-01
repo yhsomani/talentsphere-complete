@@ -45,6 +45,14 @@ export const httpUrl = (max = 2048) =>
       'Use a link that starts with http:// or https://'
     );
 
+const uuidSchema = z.string().uuid();
+/**
+ * Whether a path id can name a row in a `uuid` column. Stores call it before
+ * querying, so a malformed id from the URL is "not found" (404), never a
+ * database error (GAP-014).
+ */
+export const isUuid = (value: string): boolean => uuidSchema.safeParse(value).success;
+
 /** Minor units (cents); 1e12 is ten billion in the major unit — far above any salary. */
 export const MAX_SALARY_MINOR = 1_000_000_000_000;
 const salaryMinor = () => z.number().int().nonnegative().max(MAX_SALARY_MINOR);
@@ -347,7 +355,7 @@ export const UpdateJobStatusInputSchema = z.object({
 export type UpdateJobStatusInput = z.infer<typeof UpdateJobStatusInputSchema>;
 
 /**
- * Job Application & ATS Pipeline Contracts (F-06, BR-02, BR-15..BR-41)
+ * Job Application & ATS Pipeline Contracts (F-06, BR-02, BR-15..BR-041)
  */
 export const SubmitApplicationInputSchema = z.object({
   coverLetter: z.string().max(3000).optional(),
@@ -375,7 +383,7 @@ export const TransitionApplicationInputSchema = z.object({
 export type TransitionApplicationInput = z.infer<typeof TransitionApplicationInputSchema>;
 
 /**
- * Challenges Arena & Assessment Contracts (F-08, BR-24..BR-51)
+ * Challenges Arena & Assessment Contracts (F-08, BR-24..BR-051)
  */
 export const CreateChallengeInputSchema = z.object({
   slug: z
@@ -425,7 +433,7 @@ export const AIAssistantQueryInputSchema = z.object({
 export type AIAssistantQueryInput = z.infer<typeof AIAssistantQueryInputSchema>;
 
 /**
- * LMS & Course Contracts (F-07, BR-21..BR-48, BR-91, BR-92)
+ * LMS & Course Contracts (F-07, BR-21..BR-048, BR-091, BR-092)
  */
 export const CreateCourseInputSchema = z.object({
   title: z.string().min(3).max(200),
@@ -464,7 +472,7 @@ export const CreateLessonInputSchema = z.object({
 
 export type CreateLessonInput = z.infer<typeof CreateLessonInputSchema>;
 
-/** GET /courses/:id/progress. The server owns lock state (BR-47, BR-22); clients only display it. */
+/** GET /courses/:id/progress. The server owns lock state (BR-047, BR-22); clients only display it. */
 export const CourseProgressResponseSchema = z
   .object({
     enrolled: z.boolean(),
@@ -888,7 +896,7 @@ export const ClearSearchHistoryInputSchema = z.object({
 export type ClearSearchHistoryInput = z.infer<typeof ClearSearchHistoryInputSchema>;
 
 /**
- * Trust, Safety & Moderation Contracts (F-24, BR-34, BR-68, BR-125, BR-154, WIT-008, WIT-013)
+ * Trust, Safety & Moderation Contracts (F-24, BR-34, BR-068, BR-125, BR-154, WIT-008, WIT-013)
  */
 export const ScanContentInputSchema = z.object({
   text: z.string().min(1).max(10000),
@@ -1295,7 +1303,7 @@ export const ExecuteInterviewCodeInputSchema = z.object({
 export type ExecuteInterviewCodeInput = z.infer<typeof ExecuteInterviewCodeInputSchema>;
 
 /**
- * Multi-Context Reputation Engine Contracts (F-144, S-03, BR-247..BR-254)
+ * Multi-Context Reputation Engine Contracts (F-144, S-03)
  */
 export const AddReputationSignalInputSchema = z.object({
   targetUserId: z.string().uuid().optional(),
@@ -1723,7 +1731,7 @@ export const QueryPoolIntelligenceInputSchema = z.object({
 export type QueryPoolIntelligenceInput = z.infer<typeof QueryPoolIntelligenceInputSchema>;
 
 /**
- * Behavioral Talent Discovery Contracts (F-159, F-146, F-130, F-150)
+ * Behavioral Talent Discovery Contracts (F-159, F-146, F-150)
  */
 export const DiscoverBehavioralTalentQuerySchema = z.object({
   skills: z.string().optional(),

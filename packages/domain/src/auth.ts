@@ -108,6 +108,36 @@ export function loginFailureDecision(failuresInWindow: number, max: number): 'al
 }
 
 /**
+ * Sign-in attempts one client address may make per window, whichever emails
+ * they name (GAP-007). The per-(address, email) limit alone let one address
+ * try a new email on every request, each costing a full password hash. Twice
+ * the per-pair limit, like sign-up, so a shared office address still works.
+ */
+export function loginAttemptsPerAddressMax(perPairMax: number): number {
+  return perPairMax * 2;
+}
+
+/**
+ * The bucket a client address is counted in (GAP-007). One IPv6 holder
+ * usually has a whole /64, so counting each address separately would let it
+ * use a fresh one per attempt; IPv6 addresses are counted by their /64.
+ */
+export function loginAddressKey(ip: string): string {
+  const address = ip.startsWith('::ffff:') ? ip.slice(7) : ip;
+  if (!address.includes(':')) return address;
+  const [head, tail = ''] = address.toLowerCase().split('::');
+  const left = head ? head.split(':') : [];
+  const right = tail ? tail.split(':') : [];
+  const groups = address.includes('::')
+    ? [...left, ...Array(Math.max(0, 8 - left.length - right.length)).fill('0'), ...right]
+    : left;
+  return `${groups
+    .slice(0, 4)
+    .map((g) => g.replace(/^0+(?=.)/, '') || '0')
+    .join(':')}::/64`;
+}
+
+/**
  * Token payload structure
  */
 export interface AuthPayload {

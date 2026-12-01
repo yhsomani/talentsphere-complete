@@ -100,11 +100,11 @@ describe('Job Marketplace & ATS Domain Model (F-04, F-05, F-06, BR-01..41)', () 
     });
   });
 
-  describe('ATS Application Pipeline (F-06, BR-02, BR-15, BR-16, BR-41)', () => {
+  describe('ATS Application Pipeline (F-06, BR-02, BR-15, BR-16, BR-041)', () => {
     const candidateProfileId = 'p0000000-0000-4000-a000-000000000002';
     const jobId = 'j0000000-0000-4000-a000-000000000001';
 
-    it('submits application by candidate to published job (BR-02, BR-38)', () => {
+    it('submits application by candidate to published job (BR-02, BR-038)', () => {
       const app = submitJobApplication({
         jobId,
         jobStatus: 'published',
@@ -145,7 +145,7 @@ describe('Job Marketplace & ATS Domain Model (F-04, F-05, F-06, BR-01..41)', () 
       }).toThrowError(/Applications are only accepted for published jobs/);
     });
 
-    it('rejects duplicate active application for same job (BR-15, BR-39)', () => {
+    it('rejects duplicate active application for same job (BR-15, BR-039)', () => {
       const existing: JobApplication = {
         id: 'app-existing',
         jobId,
@@ -167,7 +167,7 @@ describe('Job Marketplace & ATS Domain Model (F-04, F-05, F-06, BR-01..41)', () 
       }).toThrowError(/An active application for this job already exists/);
     });
 
-    it('advances candidate through strict ATS stages (BR-41)', () => {
+    it('advances candidate through strict ATS stages (BR-041)', () => {
       const app: JobApplication = {
         id: 'app-1',
         jobId,

@@ -89,6 +89,19 @@ describe('Uploaded file persistence', () => {
     fs.rmSync(fileDir, { recursive: true, force: true });
   });
 
+  it('answers 404 for a malformed file id instead of a database error (GAP-014)', async () => {
+    const registered = await call(app, 'POST', '/api/v1/auth/register', undefined, {
+      email: 'files-malformed@example.com',
+      password: 'long-file-test-passphrase',
+      fullName: 'Malformed Id',
+      role: 'candidate',
+    });
+    expect(registered.status).toBe(201);
+    const token = registered.data.token as string;
+    expect((await call(app, 'GET', '/api/v1/files/not-a-uuid/url', token)).status).toBe(404);
+    expect((await call(app, 'DELETE', '/api/v1/files/not-a-uuid', token)).status).toBe(404);
+  });
+
   it('keeps a file across a restart, and erasure removes the row and the bytes', async () => {
     const registered = await call(app, 'POST', '/api/v1/auth/register', undefined, {
       email,

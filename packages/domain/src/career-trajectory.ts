@@ -197,6 +197,18 @@ const DEFAULT_RISK_FACTORS: Record<string, string[]> = {
   ],
 };
 
+/** BR-160: progression figures are published for at least this many people. */
+export const CAREER_BENCHMARK_MIN_SAMPLES = 20;
+
+/**
+ * BR-160 floor for a request: a caller may ask for a stricter threshold, never
+ * a looser one (with ?minSamples=0 a rare role pair was one person's salary
+ * change, SEC-05).
+ */
+export function benchmarkSampleFloor(requested?: number): number {
+  return Math.max(CAREER_BENCHMARK_MIN_SAMPLES, requested ?? 0);
+}
+
 /**
  * Validates and records an individual career transition with explicit consent (F-85, BR-157, BR-159, BR-161).
  */
@@ -356,7 +368,7 @@ export function calculateCareerTransitionProbability(
     baselineSalary > 0 ? Math.round((medianSalaryDelta / baselineSalary) * 10000) / 100 : 0;
 
   // BR-160: Progression benchmarks by role require >= 20 data points to publish
-  const isPublishable = sampleCount >= 20;
+  const isPublishable = sampleCount >= CAREER_BENCHMARK_MIN_SAMPLES;
 
   const successFactors = options.successFactors ||
     DEFAULT_SUCCESS_FACTORS[toRole] || [
@@ -433,7 +445,7 @@ export function generateProgressionPathways(
 
   for (const [destRole, targetList] of destRoleMap.entries()) {
     const sampleCount = new Set(targetList.map((t) => t.userId)).size;
-    const isPublishable = sampleCount >= 20;
+    const isPublishable = sampleCount >= CAREER_BENCHMARK_MIN_SAMPLES;
 
     if (!isPublishable) {
       allMeetK = false;
@@ -527,6 +539,11 @@ export function projectSalaryTrajectory(
 
   return projections;
 }
+
+/**
+ * The role assumed for readiness when the candidate's profile names none.
+ */
+export const DEFAULT_CURRENT_ROLE = 'Software Engineer';
 
 /**
  * Evaluates candidate readiness against target role requirements and benchmarks (F-85, F-152).

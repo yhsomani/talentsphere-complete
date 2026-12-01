@@ -9,7 +9,7 @@ import {
   type XpTransaction,
 } from '../../packages/domain/src/index.js';
 
-describe('Challenges Arena & Assessment Domain Model (F-08, BR-24, BR-25, BR-49..51, SSOT Section D)', () => {
+describe('Challenges Arena & Assessment Domain Model (F-08, BR-24, BR-25, BR-049..051, SSOT Section D)', () => {
   const adminActor = {
     userId: 'u0000000-0000-4000-a000-000000000001',
     roles: ['platform_admin' as const],
@@ -24,7 +24,7 @@ describe('Challenges Arena & Assessment Domain Model (F-08, BR-24, BR-25, BR-49.
     { id: 'tc2', input: '10, -5', expectedOutput: '5', isHidden: true },
   ];
 
-  it('creates challenge with public and hidden test case split (BR-51)', () => {
+  it('creates challenge with public and hidden test case split (BR-051)', () => {
     const challenge = createChallenge({
       slug: 'sum-two-integers',
       title: 'Sum of Two Integers',
@@ -41,7 +41,7 @@ describe('Challenges Arena & Assessment Domain Model (F-08, BR-24, BR-25, BR-49.
     expect(challenge.policyMode).toBe('AI_PROHIBITED');
   });
 
-  it('rejects challenge creation without hidden test cases (BR-51)', () => {
+  it('rejects challenge creation without hidden test cases (BR-051)', () => {
     expect(() => {
       createChallenge({
         slug: 'only-public-tests',
@@ -69,7 +69,7 @@ describe('Challenges Arena & Assessment Domain Model (F-08, BR-24, BR-25, BR-49.
     }).toThrowError(/Only instructors or administrators may create challenges/);
   });
 
-  it('filters challenge representation to hide hidden test cases from candidates (BR-51)', () => {
+  it('filters challenge representation to hide hidden test cases from candidates (BR-051)', () => {
     const challenge = createChallenge({
       slug: 'reverse-string',
       title: 'Reverse String',

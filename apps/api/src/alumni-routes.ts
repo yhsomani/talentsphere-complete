@@ -22,6 +22,7 @@ import {
   type AlumniMentorshipRequest,
   type AuthPayload,
   type UserSettings,
+  isPlatformAdmin,
 } from '@talentsphere/domain';
 import {
   CreateAlumniAffiliationInputSchema,
@@ -93,7 +94,7 @@ export function registerAlumniRoutes(app: FastifyInstance, deps: AlumniRouteDeps
     session: { userId: string; roles: string[] },
     institutionId: string
   ): boolean =>
-    session.roles.includes('platform_admin') ||
+    isPlatformAdmin(session.roles) ||
     (session.roles.includes('institution_admin') &&
       (orgMembershipsByUserId.get(session.userId) || []).some(
         (m) => m.orgId === institutionId && (m.role === 'owner' || m.role === 'admin')
@@ -496,7 +497,7 @@ export function registerAlumniRoutes(app: FastifyInstance, deps: AlumniRouteDeps
 
       const menteeInsts = getUserVerifiedInstitutions(session.userId);
       const mentorInsts = getUserVerifiedInstitutions(input.mentorId);
-      const isPrivileged = session.roles.includes('platform_admin');
+      const isPrivileged = isPlatformAdmin(session.roles);
       const effectiveMenteeInsts =
         isPrivileged && !menteeInsts.includes(input.institutionId)
           ? [input.institutionId, ...menteeInsts]

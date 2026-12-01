@@ -1,4 +1,5 @@
 import type pg from 'pg';
+import { isUuid } from '@talentsphere/contracts';
 import type {
   FileContentType,
   FilePurpose,
@@ -102,6 +103,7 @@ export class PgFileStore implements FileStore {
   }
 
   async get(id: string): Promise<StoredFile | null> {
+    if (!isUuid(id)) return null;
     const result = await this.pool.query<FileRow>('SELECT * FROM public.files WHERE id = $1', [id]);
     return result.rows[0] ? toFile(result.rows[0]) : null;
   }
@@ -123,6 +125,7 @@ export class PgFileStore implements FileStore {
   }
 
   async delete(id: string): Promise<void> {
+    if (!isUuid(id)) return;
     await this.pool.query('DELETE FROM public.files WHERE id = $1', [id]);
   }
 

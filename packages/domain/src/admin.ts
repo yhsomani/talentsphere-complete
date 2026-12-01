@@ -38,14 +38,37 @@ export interface SystemDiagnostics {
   evaluatedAt: string;
 }
 
+/** BR-06: whether these roles include platform_admin (the one admin role, GAP-043). */
+export function isPlatformAdmin(roles: readonly string[] | undefined): boolean {
+  return roles?.includes('platform_admin') ?? false;
+}
+
 /**
  * BR-06: Asserts that caller holds platform_admin credentials.
  */
 export function assertPlatformAdmin(roles: string[]): void {
-  if (!roles.includes('platform_admin') && !roles.includes('admin')) {
+  // 'admin' is not a platform role (ROLE_VALUES); only platform_admin passes (GAP-043).
+  if (!isPlatformAdmin(roles)) {
     throw new DomainError(
       'FORBIDDEN',
       'Access denied. Platform Admin privileges required (BR-06).'
+    );
+  }
+}
+
+/**
+ * BR-29: an administrator cannot remove their own platform_admin role
+ * (governance lockout), the same anti-lockout rule as status changes.
+ */
+export function validateAdminRoleChange(
+  actorId: string,
+  target: { id: string; roles: readonly string[] },
+  newRoles: readonly string[]
+): void {
+  if (target.id === actorId && isPlatformAdmin(target.roles) && !isPlatformAdmin(newRoles)) {
+    throw new DomainError(
+      'POLICY_VIOLATION',
+      'Administrators cannot remove their own platform_admin role (governance lockout).'
     );
   }
 }

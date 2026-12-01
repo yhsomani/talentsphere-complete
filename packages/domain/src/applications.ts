@@ -42,7 +42,7 @@ export function submitJobApplication(params: SubmitApplicationParams): JobApplic
     throw new DomainError('FORBIDDEN', 'Recruiters may not submit job applications (BR-02).');
   }
 
-  // BR-16 & BR-38: Candidates may apply only to published jobs
+  // BR-16 & BR-038: Candidates may apply only to published jobs
   if (params.jobStatus !== 'published') {
     throw new DomainError(
       'VALIDATION_FAILED',
@@ -50,7 +50,7 @@ export function submitJobApplication(params: SubmitApplicationParams): JobApplic
     );
   }
 
-  // BR-15 & BR-39: Duplicate active application check
+  // BR-15 & BR-039: Duplicate active application check
   const activeExisting = params.existingApplications.find(
     (app) =>
       app.jobId === params.jobId &&
@@ -77,7 +77,7 @@ export function submitJobApplication(params: SubmitApplicationParams): JobApplic
 }
 
 /**
- * Transitions an application's state along the ATS candidate pipeline (BR-03, BR-40, BR-41).
+ * Transitions an application's state along the ATS candidate pipeline (BR-03, BR-040, BR-041).
  */
 export function transitionApplicationState(
   application: JobApplication,
@@ -93,7 +93,7 @@ export function transitionApplicationState(
   if (!canTransitionApplication(application.status, targetState)) {
     throw new DomainError(
       'INVALID_STATE_TRANSITION',
-      `Cannot transition application from ${application.status} to ${targetState} (BR-41).`
+      `Cannot transition application from ${application.status} to ${targetState} (BR-041).`
     );
   }
 
@@ -107,7 +107,7 @@ export function transitionApplicationState(
     if (!actor.isRecruiterForJob && !actor.roles.includes('platform_admin')) {
       throw new DomainError(
         'FORBIDDEN',
-        'Only authorized recruiters for this job may advance candidates (BR-40).'
+        'Only authorized recruiters for this job may advance candidates (BR-040).'
       );
     }
   }

@@ -39,6 +39,8 @@ export interface LmsStore {
     certificate?: CourseCertificate
   ): Promise<void>;
   saveCertificate(certificate: CourseCertificate): Promise<void>;
+  /** One transaction: the revoked certificate and its `certificate_revocations` audit row (GAP-024). */
+  revokeCertificate(certificate: CourseCertificate, revokedBy: string): Promise<void>;
   /** Erasure: the learner's enrolments and lesson progress. Certificates stay (owner #5). */
   eraseLearner(profileId: string): Promise<void>;
 }
@@ -62,6 +64,7 @@ export class MemoryLmsStore implements LmsStore {
   async saveEnrollment(): Promise<void> {}
   async recordLessonCompletion(): Promise<void> {}
   async saveCertificate(): Promise<void> {}
+  async revokeCertificate(): Promise<void> {}
   async eraseLearner(): Promise<void> {}
 }
 
@@ -304,6 +307,17 @@ export class PgLmsStore implements LmsStore {
 
   async saveCertificate(c: CourseCertificate): Promise<void> {
     await this.pool.query(CERTIFICATE_UPSERT, certificateParams(c));
+  }
+
+  async revokeCertificate(c: CourseCertificate, revokedBy: string): Promise<void> {
+    await this.inTransaction(async (db) => {
+      await db.query(CERTIFICATE_UPSERT, certificateParams(c));
+      await db.query(
+        `INSERT INTO public.certificate_revocations (certificate_id, revoked_by, reason, revoked_at)
+         VALUES ($1, $2, $3, $4)`,
+        [c.id, revokedBy, c.revocationReason ?? '', c.revokedAt ?? new Date().toISOString()]
+      );
+    });
   }
 
   async eraseLearner(profileId: string): Promise<void> {

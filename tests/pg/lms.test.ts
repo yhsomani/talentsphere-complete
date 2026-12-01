@@ -204,6 +204,16 @@ describe('Course and learning progress persistence', () => {
       { reason: 'Issued in error during a test.' }
     );
     expect(revoked.status).toBe(200);
+    // GAP-024: every revocation leaves an audit row naming who revoked it.
+    const audit = await pool.query(
+      `SELECT r.revoked_by, r.reason FROM public.certificate_revocations r
+         JOIN public.course_certificates c ON c.id = r.certificate_id
+        WHERE c.certificate_number = $1`,
+      [certificateNumber]
+    );
+    expect(audit.rows).toHaveLength(1);
+    expect(audit.rows[0].reason).toBe('Issued in error during a test.');
+    expect(audit.rows[0].revoked_by).toMatch(/^[0-9a-f-]{36}$/);
 
     await restart();
 

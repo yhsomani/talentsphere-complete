@@ -5,9 +5,14 @@
 // The in-memory JobQueueEngine in queue.ts keeps its unit-tested standalone
 // queue; this runner is the durable path the API's dispatch events travel.
 import { createLogger } from '@talentsphere/observability';
-import { truncateError, type BackgroundJobRecord, type JobStore } from '@talentsphere/domain';
+import {
+  LOG_REDACT_PATHS,
+  truncateError,
+  type BackgroundJobRecord,
+  type JobStore,
+} from '@talentsphere/domain';
 
-const logger = createLogger({ name: 'talentsphere-worker' });
+const logger = createLogger({ name: 'talentsphere-worker', redact: [...LOG_REDACT_PATHS] });
 
 /** Thrown by a handler when the failure is non-retryable (validation, bad input). */
 export class PermanentJobError extends Error {

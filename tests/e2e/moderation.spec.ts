@@ -3,7 +3,7 @@ import { createSessionToken } from '../../packages/domain/src/index.js';
 
 const API_BASE = 'http://127.0.0.1:4000/api/v1';
 
-test.describe('E2E: Trust, Safety & Content Moderation (F-24, BR-34, BR-68, BR-125, BR-154, WIT-008, WIT-013)', () => {
+test.describe('E2E: Trust, Safety & Content Moderation (F-24, BR-34, BR-068, BR-125, BR-154, WIT-008, WIT-013)', () => {
   let reporterToken: string;
   let reporterId: string;
 
@@ -87,6 +87,7 @@ test.describe('E2E: Trust, Safety & Content Moderation (F-24, BR-34, BR-68, BR-1
   test('scans user content for abuse prior to publication (BR-125)', async ({ request }) => {
     // 1. Safe text passes
     const safeRes = await request.post(`${API_BASE}/moderation/scan`, {
+      headers: { Authorization: `Bearer ${moderatorToken}` },
       data: {
         text: 'Staff Software Architect specializing in distributed event streams and TypeScript microservices.',
       },
@@ -98,6 +99,7 @@ test.describe('E2E: Trust, Safety & Content Moderation (F-24, BR-34, BR-68, BR-1
 
     // 2. Abusive financial scam text is blocked
     const scamRes = await request.post(`${API_BASE}/moderation/scan`, {
+      headers: { Authorization: `Bearer ${moderatorToken}` },
       data: {
         text: 'Join our telegram channel now! Guaranteed returns and send eth to get 10x multiplier!',
       },

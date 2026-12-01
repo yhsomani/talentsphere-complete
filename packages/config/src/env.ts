@@ -29,13 +29,16 @@ export const ServerEnvSchema = z.object({
   APP_NAME: z.string().default('TalentSphere'),
   APP_VERSION: z.string().default('0.1.0'),
   APP_URL: z.string().url().default('http://localhost:5173'),
+  // Reserved, not read by any code yet (GAP-071).
   API_URL: z.string().url().default('http://localhost:4000'),
   PORT: z.coerce.number().default(4000),
   HOST: z.string().default('0.0.0.0'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
+  // Reserved, not read: logs are always JSON (GAP-071).
   LOG_FORMAT: z.enum(['json', 'pretty']).default('json'),
 
-  // Supabase
+  // Supabase. Reserved, not read: the app uses its own auth (ADR-019) and
+  // reaches Postgres only through DATABASE_URL (GAP-071).
   SUPABASE_URL: z.string().url().default('https://localhost.supabase.co'),
   SUPABASE_ANON_KEY: z.string().default('dev-anon-key'),
   SUPABASE_SERVICE_ROLE_KEY: z.string().default('dev-service-role-key'),
@@ -43,6 +46,7 @@ export const ServerEnvSchema = z.object({
 
   // Database
   DATABASE_URL: z.string().default('postgresql://postgres:postgres@localhost:5432/postgres'),
+  // Reserved, not read: migrations use DATABASE_URL (GAP-071).
   DIRECT_URL: optional(z.string()),
   // Identifies the expected hosted Supabase tenant; no credentials live here.
   SUPABASE_PROJECT_REF: optional(z.string().regex(/^[a-z0-9]{20}$/)),
@@ -72,7 +76,7 @@ export const ServerEnvSchema = z.object({
   // five API calls — and behind a load balancer every user shared one bucket.
   RATE_LIMIT_MAX_REQUESTS: z.coerce.number().int().positive().default(300),
   RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(60000),
-  AUTH_RATE_LIMIT_MAX_REQUESTS: z.coerce.number().default(10),
+  AUTH_RATE_LIMIT_MAX_REQUESTS: z.coerce.number().int().positive().default(10),
   // Failed sign-ins per account (email), from any client address, per 15
   // minutes. Successful sign-ins are not counted and clear the count.
   AUTH_ACCOUNT_FAILURE_MAX: z.coerce.number().int().positive().default(50),
@@ -83,7 +87,7 @@ export const ServerEnvSchema = z.object({
   // proxy key everyone to the proxy's address.
   TRUST_PROXY: optional(z.string()),
 
-  // Storage
+  // Storage. Reserved, not read: files use FILE_STORAGE (GAP-071).
   SUPABASE_BUCKET_AVATARS: z.string().default('avatars'),
   SUPABASE_BUCKET_RESUMES: z.string().default('resumes'),
   SUPABASE_BUCKET_COURSE_CONTENT: z.string().default('course-content'),
@@ -142,7 +146,8 @@ export const ServerEnvSchema = z.object({
   STRIPE_PRICE_RECRUITER_ENTERPRISE_MONTHLY: optional(z.string().regex(/^price_\w+$/)),
   STRIPE_PRICE_RECRUITER_ENTERPRISE_YEARLY: optional(z.string().regex(/^price_\w+$/)),
 
-  // AI Policy Invariants
+  // AI policy. Reserved, not read: no code checks these yet, so AI_ENABLED=false
+  // does NOT turn AI features off today (GAP-071).
   AI_ENABLED: envBoolean.default(true),
   AI_FREE_USER_PAID_INFERENCE: envBoolean.default(false),
   AI_CLOUD_FALLBACK_ENABLED: envBoolean.default(false),
@@ -260,6 +265,14 @@ export function productionConfigProblems(env: ServerEnv): string[] {
   }
   if (env.STORAGE === 'memory') {
     problems.push(`STORAGE=memory is not allowed in ${where} (data would be lost on restart)`);
+  }
+  // GAP-072: behind a proxy, an unset TRUST_PROXY puts every anonymous caller
+  // in the proxy's rate-limit bucket. Deployed hosts must say which it is:
+  // the number of proxy hops (e.g. 1), or "false" when clients connect directly.
+  if (env.TRUST_PROXY === undefined || env.TRUST_PROXY.trim() === '') {
+    problems.push(
+      `TRUST_PROXY must be set in ${where}: the number of proxy hops in front of the API (e.g. 1), or false when clients connect directly`
+    );
   }
   if (
     env.PASSWORD_PBKDF2_ITERATIONS !== undefined &&

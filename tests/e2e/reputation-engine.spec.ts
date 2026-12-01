@@ -10,7 +10,7 @@ const moderatorToken = createSessionToken(
   ['moderator']
 );
 
-test.describe('E2E: Multi-Context Reputation Engine (F-144, S-03, BR-247..BR-254, P-02)', () => {
+test.describe('E2E: Multi-Context Reputation Engine (F-144, S-03, P-02)', () => {
   let candidateToken: string;
   let candidateUserId: string;
   let recruiterToken: string;
@@ -138,7 +138,7 @@ test.describe('E2E: Multi-Context Reputation Engine (F-144, S-03, BR-247..BR-254
     expect(mentorQueryBody.scores[0].context).toBe('mentor');
   });
 
-  test('guarantees zero individual signal leakage on public profile query (BR-253)', async ({
+  test('guarantees zero individual signal leakage on public profile query (BR-167)', async ({
     request,
   }) => {
     // Recruiter view: only aggregate scores

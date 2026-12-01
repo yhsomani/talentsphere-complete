@@ -16,6 +16,7 @@ import {
   type OrgAction,
   type Skill,
   type SkillFreshnessRecord,
+  isPlatformAdmin,
 } from '@talentsphere/domain';
 import {
   RegisterSkillFreshnessInputSchema,
@@ -117,7 +118,7 @@ export function registerSkillFreshnessRoutes(
       }
 
       const isOwner = targetProfile.userId === session.userId;
-      const isAdmin = session.roles.includes('platform_admin');
+      const isAdmin = isPlatformAdmin(session.roles);
 
       const recruiterOrgIds = orgIdsWhere(session.userId, 'review_candidates');
       const candidateApps = applicationsByCandidateId.get(candidateProfileId) || [];
@@ -199,7 +200,7 @@ export function registerSkillFreshnessRoutes(
       // Recomputes every candidate's scores: an operator action, not an
       // open endpoint (gap G-04).
       const session = extractUser(req);
-      if (!session.roles.includes('platform_admin')) {
+      if (!isPlatformAdmin(session.roles)) {
         throw new DomainError(
           'FORBIDDEN',
           'Only a platform admin can recompute every freshness score.'

@@ -27,6 +27,8 @@ import {
   type Job,
   type JobApplication,
   type OrgAction,
+  isPlatformAdmin,
+  assertMayViewQuestionBank,
 } from '@talentsphere/domain';
 import {
   CompensateInterviewScorecardInputSchema,
@@ -79,7 +81,7 @@ export function registerInterviewRoutes(app: FastifyInstance, deps: InterviewRou
     const input = CreateInterviewQuestionInputSchema.parse(req.body);
 
     const isMember = memberMay(session.userId, input.orgId, 'review_candidates');
-    const isAdmin = session.roles.includes('platform_admin');
+    const isAdmin = isPlatformAdmin(session.roles);
     if (!isMember && !isAdmin) {
       throw new DomainError(
         'FORBIDDEN',
@@ -124,20 +126,10 @@ export function registerInterviewRoutes(app: FastifyInstance, deps: InterviewRou
         throw new DomainError('VALIDATION_FAILED', 'orgId query parameter is required.');
       }
 
-      // BR-173: Candidate cannot view company question bank
-      if (
-        session.roles.includes('candidate') &&
-        !session.roles.includes('recruiter') &&
-        !session.roles.includes('platform_admin')
-      ) {
-        throw new DomainError(
-          'FORBIDDEN',
-          'Interview question bank is company-scoped and not accessible to candidates (BR-173).'
-        );
-      }
+      assertMayViewQuestionBank(session.roles);
 
       const isMember = memberMay(session.userId, orgId, 'review_candidates');
-      const isAdmin = session.roles.includes('platform_admin');
+      const isAdmin = isPlatformAdmin(session.roles);
       if (!isMember && !isAdmin) {
         throw new DomainError('FORBIDDEN', 'User is not a member of the requested organization.');
       }
@@ -159,9 +151,7 @@ export function registerInterviewRoutes(app: FastifyInstance, deps: InterviewRou
     const isOrgMember = memberMay(session.userId, a.orgId, 'review_candidates');
     const isPanel =
       !isCandidate &&
-      (isOrgMember ||
-        session.userId === a.interviewerUserId ||
-        session.roles.includes('platform_admin'));
+      (isOrgMember || session.userId === a.interviewerUserId || isPlatformAdmin(session.roles));
     return { isCandidate, isPanel, isParticipant: isCandidate || isPanel };
   }
 
@@ -190,7 +180,7 @@ export function registerInterviewRoutes(app: FastifyInstance, deps: InterviewRou
     const input = ScheduleInterviewAssessmentInputSchema.parse(req.body);
 
     const isMember = memberMay(session.userId, input.orgId, 'review_candidates');
-    const isAdmin = session.roles.includes('platform_admin');
+    const isAdmin = isPlatformAdmin(session.roles);
     if (!isMember && !isAdmin) {
       throw new DomainError(
         'FORBIDDEN',
@@ -488,7 +478,7 @@ export function registerInterviewRoutes(app: FastifyInstance, deps: InterviewRou
       // If linked to job application, update application notes/evaluation
       // Only along the ATS state machine: a scorecard must not resurrect a
       // rejected, withdrawn or hired application (it used to set the status
-      // directly, bypassing BR-03/BR-40 and the persisted record).
+      // directly, bypassing BR-03/BR-040 and the persisted record).
       if (assessment.applicationId) {
         const linked = applicationsById.get(assessment.applicationId);
         const linkedJob = linked ? jobsById.get(linked.jobId) : undefined;

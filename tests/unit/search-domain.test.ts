@@ -149,7 +149,7 @@ describe('Multi-Entity Search & Command Palette Domain (F-20, F-34, F-32)', () =
     });
   });
 
-  describe('Typo Tolerance in scoreSearchMatch (BR-266)', () => {
+  describe('Typo Tolerance in scoreSearchMatch', () => {
     it('matches target with 1 edit distance when query is >= 4 chars', () => {
       expect(scoreSearchMatch('TypeScript', 'typescrit')).toBe(45);
       expect(scoreSearchMatch('Python Web', 'pythn')).toBe(45);
@@ -167,7 +167,7 @@ describe('Multi-Entity Search & Command Palette Domain (F-20, F-34, F-32)', () =
     });
   });
 
-  describe('generateAutocompleteSuggestions (BR-265)', () => {
+  describe('generateAutocompleteSuggestions', () => {
     const catalog: SearchResultItem[] = [
       { id: '1', type: 'skill', title: 'TypeScript', url: '/skills/typescript', score: 0 },
       { id: '2', type: 'job', title: 'TypeScript Lead Engineer', url: '/jobs/1', score: 0 },

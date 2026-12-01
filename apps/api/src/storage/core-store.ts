@@ -1,4 +1,6 @@
 import type pg from 'pg';
+import type { AdminAuditLog } from '@talentsphere/domain';
+import { insertAdminAuditLog } from './admin-audit-store.js';
 import {
   DomainError,
   type EmploymentReference,
@@ -155,7 +157,9 @@ export type CoreOp =
   /** Discard an unconfirmed import, or one whose review window passed. */
   | { kind: 'importBatchDelete'; id: string }
   /** Erasure: every import of this account. */
-  | { kind: 'importBatchesDeleteForOwner'; ownerId: string };
+  | { kind: 'importBatchesDeleteForOwner'; ownerId: string }
+  /** An administrator action, written in the same transaction as the change it records (GAP-006). */
+  | { kind: 'adminAudit'; value: AdminAuditLog };
 
 export interface CoreSnapshot {
   users: StoredUser[];
@@ -854,6 +858,10 @@ async function writeOp(db: Queryable, op: CoreOp): Promise<void> {
       await db.query('DELETE FROM public.import_batches WHERE owner_id = $1', [op.ownerId]);
       return;
     }
+    case 'adminAudit': {
+      await insertAdminAuditLog(db, op.value);
+      return;
+    }
     case 'messagesDeleteForProfile': {
       await db.query('DELETE FROM public.messages WHERE sender_id = $1', [op.profileId]);
       await db.query('DELETE FROM public.thread_participants WHERE user_id = $1', [op.profileId]);
@@ -899,6 +907,8 @@ const WRITE_ORDER: Record<CoreOp['kind'], number> = {
   importBatch: 9,
   importBatchDelete: 11,
   importBatchesDeleteForOwner: 11,
+  // The audit row names the changed user; it follows the change.
+  adminAudit: 10,
 };
 
 export class PgCoreStore implements CoreStore {

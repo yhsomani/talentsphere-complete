@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
+  countRecentReferralRequests,
   createReferralRequest,
   respondToReferralRequest,
   ReferralRequest,
@@ -221,5 +222,14 @@ describe('Domain: Referral Request System (F-142, S-11, BR-233..BR-240)', () => 
         /Cannot respond to referral request in 'approved' status/
       );
     });
+  });
+});
+
+describe('countRecentReferralRequests (BR-233 window, GAP-042)', () => {
+  it('counts only requests inside the 30-day window', () => {
+    const now = Date.parse('2026-12-01T00:00:00Z');
+    const day = 24 * 60 * 60 * 1000;
+    const at = (daysAgo: number) => ({ createdAt: new Date(now - daysAgo * day).toISOString() });
+    expect(countRecentReferralRequests([at(1), at(29), at(30), at(45)], now)).toBe(2);
   });
 });

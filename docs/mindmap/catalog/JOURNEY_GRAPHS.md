@@ -1,6 +1,6 @@
 # Journey Graphs
 
-Generated from the graph at `032f241`. One flowchart per e2e spec: each journey (JOUR-) points to the screens (FEAT-) and endpoint capabilities (MIN-) it exercises, found from its `goto` targets and request paths. Documented target journeys (J-) are in [`journeys/USER_JOURNEYS.md`](../journeys/USER_JOURNEYS.md). Back to the [feature catalog](FEATURE_CATALOG.md).
+Generated from the graph at `fb83870`. One flowchart per e2e spec: each journey (JOUR-) points to the screens (FEAT-) and endpoint capabilities (MIN-) it exercises, found from its `goto` targets and request paths. Documented target journeys (J-) are in [`journeys/USER_JOURNEYS.md`](../journeys/USER_JOURNEYS.md). Back to the [feature catalog](FEATURE_CATALOG.md).
 
 ## tests/e2e/accessibility.spec.ts
 
@@ -93,9 +93,27 @@ flowchart LR
 | JOUR-012 | signing out ends the session on the server, not only in this browser   | passed  | FEAT-162, MIN-174, MIN-033            |
 | JOUR-013 | signing out of other devices ends the other session and keeps this one | passed  | FEAT-162, FEAT-177, MIN-174           |
 
-## tests/e2e/career-goal.spec.ts
+## tests/e2e/application-draft-autosave.spec.ts
 
 2 journeys.
+
+```mermaid
+flowchart LR
+  JOUR_118["JOUR-118 keeps the cover note across a reload and clears it after a... - passed"]
+  FEAT_167("FEAT-167 Screen /jobs/:id")
+  JOUR_118 --> FEAT_167
+  JOUR_119["JOUR-119 saves the last edit when the person leaves the job page at... - passed"]
+  JOUR_119 --> FEAT_167
+```
+
+| Journey  | Title                                                             | Outcome | Exercises |
+| -------- | ----------------------------------------------------------------- | ------- | --------- |
+| JOUR-118 | keeps the cover note across a reload and clears it after applying | passed  | FEAT-167  |
+| JOUR-119 | saves the last edit when the person leaves the job page at once   | passed  | FEAT-167  |
+
+## tests/e2e/career-goal.spec.ts
+
+3 journeys.
 
 ```mermaid
 flowchart LR
@@ -107,12 +125,17 @@ flowchart LR
   JOUR_111["JOUR-111 says so when no open posting matches the goal - passed"]
   FEAT_254("FEAT-254 Screen /goal")
   JOUR_111 --> FEAT_254
+  JOUR_120["JOUR-120 the dashboard lists setting a goal as a next step until on... - passed"]
+  FEAT_162("FEAT-162 Screen /dashboard")
+  JOUR_120 --> FEAT_162
+  JOUR_120 --> FEAT_162
 ```
 
-| Journey  | Title                                                      | Outcome | Exercises         |
-| -------- | ---------------------------------------------------------- | ------- | ----------------- |
-| JOUR-110 | sets a goal, shows the gaps with next steps, and clears it | passed  | FEAT-177, MIN-206 |
-| JOUR-111 | says so when no open posting matches the goal              | passed  | FEAT-254          |
+| Journey  | Title                                                                        | Outcome | Exercises          |
+| -------- | ---------------------------------------------------------------------------- | ------- | ------------------ |
+| JOUR-110 | sets a goal, shows the gaps with next steps, and clears it                   | passed  | FEAT-177, MIN-206  |
+| JOUR-111 | says so when no open posting matches the goal                                | passed  | FEAT-254           |
+| JOUR-120 | the dashboard lists setting a goal as a next step until one is set (GAP-052) | passed  | FEAT-162, FEAT-162 |
 
 ## tests/e2e/career-readiness.spec.ts
 
@@ -465,7 +488,7 @@ flowchart LR
 
 ## tests/e2e/navigation.spec.ts
 
-9 journeys.
+11 journeys.
 
 ```mermaid
 flowchart LR
@@ -497,6 +520,10 @@ flowchart LR
   JOUR_074 --> FEAT_155
   JOUR_074 --> FEAT_162
   JOUR_074 --> MIN_176
+  JOUR_121["JOUR-121 from the menu panel at 375 px - passed"]
+  JOUR_121 --> FEAT_162
+  JOUR_122["JOUR-122 from the account menu at 1280 px - passed"]
+  JOUR_122 --> FEAT_162
 ```
 
 | Journey  | Title                                                                     | Outcome | Exercises                                       |
@@ -510,6 +537,8 @@ flowchart LR
 | JOUR-072 | mobile menu is a dismissable disclosure with focus handoff                | passed  | FEAT-155                                        |
 | JOUR-073 | modal traps Tab, closes on Escape and restores focus to its opener        | passed  | FEAT-163                                        |
 | JOUR-074 | signed out, candidate and hiring accounts each get their own destinations | passed  | FEAT-155, FEAT-162, FEAT-155, FEAT-162, MIN-176 |
+| JOUR-121 | from the menu panel at 375 px                                             | passed  | FEAT-162                                        |
+| JOUR-122 | from the account menu at 1280 px                                          | passed  | FEAT-162                                        |
 
 ## tests/e2e/network-page.spec.ts
 
@@ -554,6 +583,21 @@ flowchart LR
 | JOUR-079 | a recruiter is told about a new applicant and lands on that job’s pipeline | passed  | FEAT-164  |
 | JOUR-080 | a candidate sees their application move and marks everything read          | passed  | FEAT-162  |
 | JOUR-081 | someone with no notifications sees what will appear there                  | passed  | FEAT-174  |
+
+## tests/e2e/offline-shell.spec.ts
+
+1 journeys.
+
+```mermaid
+flowchart LR
+  JOUR_123["JOUR-123 reloads into the app shell when the network is gone - passed"]
+  FEAT_166("FEAT-166 Screen /jobs")
+  JOUR_123 --> FEAT_166
+```
+
+| Journey  | Title                                               | Outcome | Exercises |
+| -------- | --------------------------------------------------- | ------- | --------- |
+| JOUR-123 | reloads into the app shell when the network is gone | passed  | FEAT-166  |
 
 ## tests/e2e/password-reset.spec.ts
 

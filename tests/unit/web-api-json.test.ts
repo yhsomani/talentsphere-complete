@@ -60,6 +60,19 @@ describe('apiJson error messages (audit findings G01, G03, E19b, E23b, N06)', ()
     expect(err.message).not.toContain('server.js');
   });
 
+  it('adds the request id to a 5xx message so support can find it (GAP-063)', async () => {
+    respond(500, {
+      error: {
+        code: 'INTERNAL',
+        message: 'boom',
+        request_id: 'req_0b5f7c2e-1d1e-4c51-9a1d-5a7c0f9d2e11',
+      },
+    });
+    expect((await failure()).message).toBe(
+      'TalentSphere had a problem on its side. Try again in a moment. (Reference: req_0b5f7c2e-1d1e-4c51-9a1d-5a7c0f9d2e11)'
+    );
+  });
+
   it('lets an explicit 503 speak for itself', async () => {
     respond(503, {
       error: { code: 'SERVICE_UNAVAILABLE', message: 'Down for maintenance until 10:00.' },

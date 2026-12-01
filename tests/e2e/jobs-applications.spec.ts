@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 const API_BASE = 'http://127.0.0.1:4000/api/v1';
 
-test.describe('E2E: Organizations, Jobs & Applications Lifecycle (F-04, F-05, F-06, BR-039, BR-40)', () => {
+test.describe('E2E: Organizations, Jobs & Applications Lifecycle (F-04, F-05, F-06, BR-039, BR-040)', () => {
   let recruiterToken: string;
   let recruiterId: string;
   let candidateToken: string;

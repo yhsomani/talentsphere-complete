@@ -9,6 +9,12 @@
  *    URLs are validated against a scheme/host allow-list and private address
  *    ranges are blocked before any fetch is attempted.
  * 3. Output escaping is explicit so templating layers can be audited.
+ *
+ * Status (GAP-009, checked 2026-12-01): no production route calls this module
+ * yet. The API runs parameterised SQL through `pg`, React escapes output, and
+ * no route fetches a user-supplied URL, so nothing depends on it today. Any
+ * future feature that fetches a URL a user supplied MUST call
+ * `validateOutboundUrl` first; that is the rule this module exists to enforce.
  */
 import { DomainError } from './core.js';
 

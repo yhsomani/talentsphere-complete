@@ -174,6 +174,15 @@ export const DURABLE_ROUTES: ReadonlySet<string> = new Set([
   'PUT /api/v1/admin/feature-flags/:key',
   'GET /api/v1/admin/audit-logs',
   'POST /api/v1/settings/erasure/cancel',
+  // Durable but missing from this list until GAP-046: erasure execution
+  // (erasure_requests plus the durable deletes) and admin account changes
+  // (users plus admin_audit_logs); the admin user list reads the users read
+  // model hydrated from PostgreSQL. POST /settings/export stays labelled on
+  // purpose: its snapshot includes modules that are still in memory.
+  'POST /api/v1/settings/erasure/execute',
+  'GET /api/v1/admin/users',
+  'PATCH /api/v1/admin/users/:id/status',
+  'PATCH /api/v1/admin/users/:id/roles',
   // Billing (migrations 00014 and 00052): subscriptions, invoices, entitlements,
   // Stripe customer mapping and provider events. The Stripe routes always exist;
   // outside BILLING_MODE=stripe they refuse with 503.
