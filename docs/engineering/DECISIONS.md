@@ -529,7 +529,7 @@ On 2026-11-26 the owner delegated every open decision in this repository to Clau
 
 ### ADR-039 — Deployed uploads: clamd and a files volume in compose; résumé files on the Résumés page (GAP-054, R-33)
 
-- **Status:** DECIDED — AGENT AUTHORITY, 2026-12-01, under the owner's approval of protected-file changes in draft PRs (2026-12-01). Changes `deploy/` and the Dockerfile; nothing is deployed by this record.
+- **Status:** DECIDED — AGENT AUTHORITY, 2026-12-01, under the owner's approval of protected-file changes, given in the project thread on 2026-12-01 at 13:45 UTC and limited to draft PRs. Changes `deploy/` and the Dockerfile; nothing is deployed by this record.
 - **Context:** a deployed API with no scanner answers 503 to every upload (ADR-020), and neither compose file ran ClamAV or kept files anywhere durable; no screen uploaded files.
 - **Decision:** both compose variants add a `clamav` service (`clamav/clamav-debian:1.4`, internal and egress networks, no published port, signatures on a `clamav_db` volume) and point the API at it with `CLAMAV_HOST`. Files default to `FILE_STORAGE=local` on a `files_data` volume at `/var/lib/talentsphere/files`, which the Dockerfile creates owned by `node`; setting `FILE_STORAGE=s3` and the `S3_*` values moves them to Oracle Object Storage as ADR-020 and ADR-030 chose. The Résumés page gains a "Résumé files" section: upload a PDF or Word file, download it through the signed link, delete it.
 - **Alternatives rejected:** requiring S3 settings before the stack boots (staging could not start until the owner creates a bucket); a scanner-less "trusted staging" mode (stores unscanned files, which ADR-020 forbids when deployed).

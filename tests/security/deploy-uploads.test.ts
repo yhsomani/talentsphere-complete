@@ -1,7 +1,7 @@
 /**
  * GAP-054 (ADR-020): every deployed compose variant can accept uploads. The
- * API is told where clamd is, a clamav service exists on the internal
- * network only, and uploaded files live on a named volume (or S3) so they
+ * API is told where clamd is, a clamav service exists with no published
+ * port (internal network, plus egress for signature updates), and uploaded files live on a named volume (or S3) so they
  * outlive a container recreate. A deployed API with no scanner answers 503,
  * so a compose file without these lines ships a broken upload feature.
  */
@@ -28,7 +28,7 @@ describe.each(variants)('%s accepts scanned, persistent uploads', (file) => {
     expect(api).toMatch(/clamav:\n\s+condition: service_started/);
   });
 
-  it('runs clamd on the internal network with no published port', () => {
+  it('runs clamd with no published port, on the internal and egress networks', () => {
     const clamav = service(source, 'clamav');
     expect(clamav).toMatch(/image: clamav\/clamav-debian:\d+\.\d+/);
     expect(clamav).toMatch(/networks: \[internal, egress\]/);

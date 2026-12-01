@@ -241,7 +241,16 @@ No Tier 1 subagent was used: every bounded mechanical task was done with tools, 
 
 ### 14.1 Executive verdict
 
-**Release readiness: NOT READY — BLOCKING ISSUES REMAIN.** The four code blockers named in §12 are handled. Pipeline moves are audited durably (CA-15, ADR-038). Résumés are durable (T-007, ADR-038). Uploads can run when deployed, and the Résumés page uploads files (GAP-054, ADR-039, proven in code and in the browser suite, not on a host). The 25 screens the browser sweep opens load only stored or stateless data (GAP-040, ADR-040).
+**Release readiness: NOT READY — BLOCKING ISSUES REMAIN.** Of the code items in §1 and §12:
+- **CA-15, fixed.** Pipeline moves are audited durably (ADR-038).
+- **T-007, fixed.** Résumés are durable (ADR-038).
+- **GAP-054, fixed in code.** The Résumés page uploads files, and both compose files run a scanner (ADR-039). Proof so far:
+  - The browser suite proves the screen and the file API, but runs without a scanner.
+  - `tests/integration/files.test.ts` covers the scan path with a fake scanner.
+  - The compose wiring is checked as text.
+  - A real clamd is unproven.
+- **GAP-040, fixed in part.** The 25 screens the browser sweep opens call only routes classified durable or stateless when they load (ADR-040). That those routes keep their data is proven by `tests/pg`. Residue remains behind actions.
+- **GAP-041, not touched.** §1 named it a code blocker. It waits on the owner's go-ahead (about 48 call sites).
 
 What still blocks a controlled beta is outside this branch's reach:
 - No environment is deployed (ADR-025).
@@ -254,7 +263,7 @@ What still blocks a controlled beta is outside this branch's reach:
 
 ### 14.2 Audit summary
 
-Round-2 issues are the four blockers from §12 plus 33 findings from the two fresh reviewers (15 code, `GF-C-01` to `GF-C-15`; 18 documentation, `GF-D-01` to `GF-D-18`). "Fixed" means changed in this PR and checked by a test or by re-reading the code. "Remaining" items are in the gap register (§2.14 residue, GAP-209 to GAP-216).
+Round-2 issues are four code items from §1 and §12 (CA-15, T-007, GAP-054, GAP-040; GAP-041 waits on the owner and is not counted) plus 33 findings from the two fresh reviewers (15 code, `GF-C-01` to `GF-C-15`; 18 documentation, `GF-D-01` to `GF-D-18`; each is listed with its disposition in §14.12). "Fixed" means changed in this PR and checked by a test or by re-reading the code. "Remaining" items are in the gap register (§2.14 residue, GAP-209 to GAP-216).
 
 | Area | Issues discovered | Fixed | Remaining |
 | --- | --- | --- | --- |
@@ -267,9 +276,9 @@ Round-2 issues are the four blockers from §12 plus 33 findings from the two fre
 | Database | 2 (GF-C-02, GF-C-15) | 0 | 2 (GAP-210, GAP-214) |
 | Security | 3 (CA-15, GF-C-04, GF-C-13) | 2 | 1 (GAP-213) |
 | Testing | 2 (GF-C-03, GF-C-11) | 0 in full (sweep tightened) | 2 (GAP-211, GAP-215) |
-| Documentation | 10 (GF-D-01, -04, -05, -12 to -18) | 9 | 1 (part of GF-D-17: generated test catalog not regenerated) |
+| Documentation | 10 (GF-D-01, -04, -05, -12 to -18) | 7 | 3 (GF-D-04 sweep scope, GAP-215; GF-D-15 clamd checks, GAP-216; part of GF-D-17, generated test catalog not regenerated) |
 | FlowMindmap | 8 (GF-D-02, -03, -06 to -11) | 8 | 0 |
-| **Total** | **37** | **26** | **11** |
+| **Total** | **37** | **24** | **13** |
 
 ### 14.3 Final product decisions
 
@@ -278,7 +287,7 @@ Round-2 issues are the four blockers from §12 plus 33 findings from the two fre
 | Pipeline-move audit (CA-15) | One `application.status_changed` row per move through API-051, in the move's transaction, from and to states only | Beta | Same pattern as ADR-037; no free text about a person | DECIDED — AGENT AUTHORITY (ADR-038) |
 | Withdrawals made by account erasure | Not audited | Beta | An audit row would keep the erased person's id; conservative for privacy | DECIDED — AGENT AUTHORITY (ADR-038) |
 | Résumés and exports (T-007) | Write-through store to the 00009 tables | Beta | No migration; keeps synchronous ownership checks | DECIDED — AGENT AUTHORITY (ADR-038) |
-| Uploads when deployed (GAP-054) | ClamAV and a files volume in both compose files; S3 optional | Beta | Upload refused without a scanner, as ADR-020 requires | DECIDED — AGENT AUTHORITY (ADR-039, protected files approved for draft PRs) |
+| Uploads when deployed (GAP-054) | ClamAV and a files volume in both compose files; S3 optional | Beta | Upload refused without a scanner, as ADR-020 requires | DECIDED — AGENT AUTHORITY (ADR-039; protected-file edits under the owner's approval in the project thread, 2026-12-01 13:45 UTC, limited to draft PRs) |
 | Résumé files screen | Upload, download, delete on `/resumes` | Beta | First user of the files service | DECIDED — AGENT AUTHORITY (ADR-039) |
 | Listed skills and skill graph | Durable through write-through stores | Beta | Core to the wedge; tables exist | DECIDED — AGENT AUTHORITY (ADR-040) |
 | Pricing page AI meter | Hidden while no paid plan is offered | Beta | ADR-027 free-only launch; TPD-03 real or hidden | DECIDED — AGENT AUTHORITY (ADR-040) |
@@ -321,8 +330,8 @@ Review fixes in code:
 - weights are rounded to two places (GF-C-09);
 - the diagnostics note no longer lists durable modules by hand (GF-C-10);
 - the résumé-file screen infers the type of an untyped `.docx`, allows 120 seconds for an upload, and guards delete against double clicks (GF-C-12);
-- the sweep attributes each request to the screen that sent it, closes its browser contexts and opens 25 screens (GF-C-11, GF-D-04);
-- the compose comment no longer says clamd is internal-only (GF-C-14);
+- partly, GF-C-11 and GF-D-04: the sweep attributes each request to the screen that sent it, closes its browser contexts and opens 25 screens; it still drives page loads only (GAP-215);
+- partly, GF-C-14: the compose comments and the deploy test no longer say clamd is internal-only or that the image is proven on arm64; memory limit and health check remain (GAP-216);
 - the audit helper comment says which reasons are kept (GF-C-05).
 
 ### 14.8 Verification results
@@ -335,7 +344,7 @@ Review fixes in code:
 - Full PostgreSQL suite before the review fixes: 31 files, 93 tests. After the fixes: 31 files, 93 tests.
 - Full browser suite before the review fixes: 287 tests. After the fixes: 287 tests, 0 failed.
 - Mermaid: 19 of 19 blocks in `FLOWMINDMAP.md` and `APP_FLOW.md` parse with Mermaid 11.4.1.
-- New tests fail without their change (checked for `pg/resumes`, `pg/skill-freshness`, `security/deploy-uploads`).
+- New tests fail without their change: checked by the author for `pg/resumes`, `pg/skill-freshness` and `security/deploy-uploads`, by running each against the code before its change; not re-checked by the evaluator.
 
 **FAILED**: none.
 
@@ -346,7 +355,7 @@ Review fixes in code:
 - Live email.
 
 **NOT RUN**
-- Reticle: no Reticle tools in this session. The résumé-file screen was checked by the Playwright tests instead.
+- Reticle: the app is instrumented and the CLI runs (`npx @reticlehq/server` 3.11.1), but a verdict needs a running Reticle daemon attached to a dev-mode tab. Only an MCP client starts that daemon, and this session has no Reticle tools. So by CLAUDE.md's own standard, the user-visible changes (`ResumeFiles`, the `PaidPlans` request change) are not verified with Reticle. The Playwright tests cover the résumé-file screen instead. This is one reason the result is PARTIAL.
 - A test that a failed move rolls back its audit row (GAP-211).
 - Regeneration of the generated mind-map catalogs.
 
@@ -382,6 +391,72 @@ Review fixes in code:
 
 ### 14.11 Final evaluator and verdict
 
-Pending: the final independent evaluator runs on this commit; its result replaces this line.
+An independent final evaluator (a fresh subagent, read-only, given the report, the diff range and the standards) re-checked this section against the code, the git history and its own runs on commit `cca9bf2`. Its runs:
+- Vitest: 174 files and 1,741 tests passed.
+- PostgreSQL suite: 31 files and 93 tests passed.
+- The new and changed test files passed.
+- Prettier is clean on the changed files.
+- `docker compose config` is valid for both variants.
 
-**Final verdict: NOT READY — BLOCKING ISSUES REMAIN.** The remaining blockers are owner operations (deploy, restore drill with file backups, email, legal) and the GAP-041 decision. Of the §12 code blockers, CA-15, T-007 and GAP-054 are fixed in code; GAP-040 is fixed for the 25 swept screens, and its residue sits behind actions. This verdict is not deployment authorization. **Assignment result: PARTIAL.**
+It confirmed:
+- the 14 durable and 2 stateless routes;
+- GAP-209 to GAP-216 and ADR-038 to ADR-040;
+- the five commits and the new files;
+- that no migration was added;
+- the 25-screen sweep and the 19 Mermaid blocks.
+
+It found ten overstatements. All are corrected in this section and in the tracker:
+- "four blockers handled": GAP-040 is fixed only in part, and GAP-041 is untouched.
+- The meaning of the sweep.
+- The browser upload test runs without a scanner.
+- GF-D-04 and GF-D-15 were counted as fixed while GAP-215 and GAP-216 hold them open. The strict count is now 37 found, 24 fixed, 13 remaining.
+- The reviewer findings were not recorded in the repo. They are now in §14.12.
+- The protected-file approval was not cited.
+- Who checked that the new tests fail without their change.
+- Why Reticle did not run.
+- A compose comment claimed the image was published for arm64.
+- Drift in the tracker.
+
+It agreed with the verdict. CONTROLLED BETA is not supported because there is no deployment, no restore drill or file backup, no proven live email and no final legal text. PRODUCT DECISIONS REQUIRED is the wrong category, because the blockers are operations, not open product questions.
+
+**Final verdict: NOT READY — BLOCKING ISSUES REMAIN.** The remaining blockers are owner operations (deploy, restore drill with file backups, email, legal) and the GAP-041 decision, which §1 named a code blocker and which is untouched. CA-15, T-007 and GAP-054 are fixed in code; GAP-040 is fixed for the 25 swept screens, and its residue sits behind actions. This verdict is not deployment authorization. **Assignment result: PARTIAL.**
+
+### 14.12 Reviewer findings and their disposition
+
+Short form of each finding the two fresh reviewers reported. "Fixed" means changed in PR #159; a GAP ID means it is open in the gap register.
+
+| ID | Finding | Disposition |
+| --- | --- | --- |
+| GF-C-01 | `files_data` volume is not backed up | Open, GAP-209 |
+| GF-C-02 | Pipeline rows in `admin_audit_logs` without filter indexes or retention | Open, GAP-210 |
+| GF-C-03 | Audit-row rollback with a failed move is untested | Open, GAP-211 |
+| GF-C-04 | Erasure withdrawals not audited, so "every transition" overclaimed | Fixed: claim narrowed to API-051, privacy reason recorded (ADR-038) |
+| GF-C-05 | Audit helper comment wrong about where reasons are kept | Fixed |
+| GF-C-06 | Refresh-all writes row by row and can race reverify | Open, GAP-212 |
+| GF-C-07 | Write-through stores have no per-record write guard | Open, GAP-212 |
+| GF-C-08 | Concurrent duplicate relationship gives 500, not 409 | Fixed, with a unit test |
+| GF-C-09 | Weight kept with more places than the table stores | Fixed, with a unit test |
+| GF-C-10 | Diagnostics note lists durable modules wrongly; readiness writes to the in-memory trail | Fixed (note); the trail write kept and documented (ADR-040) |
+| GF-C-11 | Sweep covers page loads only, misattributes late requests, leaks contexts | Partly fixed; rest GAP-215 |
+| GF-C-12 | Untyped .docx refused; 20 s upload timeout; delete double-click | Fixed |
+| GF-C-13 | Data export omits skill freshness and résumé exports | Open, GAP-213 |
+| GF-C-14 | clamd "internal only" comment wrong; no memory limit; arm64 unproven | Partly fixed (comments); rest GAP-216 |
+| GF-C-15 | `skill_freshness` RLS compares a user id with a profile id | Open, GAP-214 |
+| GF-D-01 | Docs cite a report §14 that did not exist | Fixed (this section) |
+| GF-D-02 | Boot-failure branch in FlowMindmap H wrong | Fixed |
+| GF-D-03 | Upload failure branches incomplete | Fixed |
+| GF-D-04 | "Every screen" overclaims the sweep | Wording fixed; coverage gap GAP-215 |
+| GF-D-05 | OPERATIONS, APP_FLOW, GAP-030 and GAP-060 contradict the new ADRs | Fixed |
+| GF-D-06 | Broken APP_FLOW anchor | Fixed |
+| GF-D-07 | Email fails closed only in staging and production | Fixed |
+| GF-D-08 | Queue recovery misses the 7-day purge and the `failed` branch | Fixed |
+| GF-D-09 | Two READS edges point the wrong way | Fixed |
+| GF-D-10 | clamd network wording | Fixed |
+| GF-D-11 | Résumé files marked CURRENT without deployed proof | Fixed (node annotated) |
+| GF-D-12 | BR-040 cited for the wrong rule | Fixed (BR-03, BR-040, BR-041) |
+| GF-D-13 | Stale route counts; no PR number | Fixed |
+| GF-D-14 | ADR-040 silent on the duplicate race | Fixed (code and ADR) |
+| GF-D-15 | ADR-039 not actionable for an operator | Owner checklist added; clamd checks open, GAP-216 |
+| GF-D-16 | "Rows 1 and 3" ambiguous | Fixed |
+| GF-D-17 | Validator command, hand-added ledger IDs, BR-091 unexplained | Fixed in part; generated test catalog not regenerated |
+| GF-D-18 | GAP-030 still said 58 tables | Fixed |

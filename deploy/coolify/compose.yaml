@@ -113,10 +113,11 @@ services:
         condition: service_healthy
     networks: [internal, egress]
 
-  # Malware scanning for uploads (ADR-020). The Debian image is published
-  # for linux/arm64 (Oracle Ampere A1). freshclam updates signatures over
-  # the egress network; clamd listens on 3310 with no port published to the host.
-  # It needs about 1.5 GB of memory once signatures are loaded.
+  # Malware scanning for uploads (ADR-020). That this image runs on the
+  # Oracle Ampere A1 (arm64) host, and its memory use there, are checked on
+  # staging (GAP-216).
+  # freshclam updates signatures over the egress network; clamd listens on
+  # 3310 with no port published to the host.
   clamav:
     image: clamav/clamav-debian:1.4
     restart: unless-stopped
