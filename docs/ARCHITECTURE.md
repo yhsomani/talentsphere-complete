@@ -58,7 +58,7 @@ store/table relationships and migration inventory. Do not duplicate their counts
 | Billing     | Stripe Checkout/Portal/SDK callback, durable subscription/invoice/event records                | Disabled by default; live acceptance unverified                          |
 | Import      | JSON Resume and CSV text parsed in the API; confirmed entries become unverified claims, with 7-day undo (ADR-033, migration 00065) | No PDF, DOCX, LinkedIn ZIP or GitHub import yet; raw file not kept       |
 | Goals       | One private career goal per person; gaps and next steps computed on read from published postings (ADR-034, migration 00066) | Plan not editable; no course or challenge recommendations                |
-| Files       | Private uploads behind an `ObjectStore` (local disk, or S3-compatible signed with SigV4), ClamAV scanning, 5-minute signed reads (ADR-020) | API only; deployed uploads refused until `clamd` is configured; no screen yet |
+| Files       | Private uploads behind an `ObjectStore` (local disk, or S3-compatible signed with SigV4), ClamAV scanning, 5-minute signed reads (ADR-020) | Both compose files run `clamd` and keep files on a volume or in S3 (ADR-039); the Résumés page uploads résumé files; profile-photo and import uploads have no screen |
 | Email       | Opt-in Brevo (provider-independent service) for work-email verification, reference requests and password reset | Provider acceptance is not mailbox delivery; no push/SMS                 |
 | AI          | Local heuristic and simpler assistant scaffold                                                 | No remote model execution; saved BYO keys are not integration            |
 | Search      | In-process matching/ranking over available data                                                | No PostgreSQL FTS runtime integration                                    |
@@ -81,13 +81,14 @@ flowchart LR
   Stripe -->|signed webhook| Proxy
   Worker -->|"transactional email (opt-in)"| Brevo["Brevo"]
   API -->|"files: local disk or S3-compatible, SigV4"| Obj["Object storage"]
-  API -->|"INSTREAM scan"| ClamAV["ClamAV (required for deployed uploads)"]
+  API -->|"INSTREAM scan"| ClamAV["clamd service in compose (ADR-039)"]
 ```
 
 Not shown because they do not exist in code: an identity provider, a remote AI
 model, push or SMS, search infrastructure, metrics or tracing backends. Uploads
-are refused in deployed environments until ClamAV and persistent storage are
-configured, which no compose file does yet (GAP-054).
+are refused in a deployed environment with no scanner; both compose files now
+run `clamd` and a `files_data` volume (ADR-039), not yet proven on a deployed
+host.
 
 ## 4. Components
 
@@ -402,9 +403,10 @@ flowchart TB
 ```
 
 `compose.supabase.yaml` replaces `db` with a hosted Supabase connection, and
-`deploy/coolify/` holds a Coolify variant of the same three services. None of
-the files adds ClamAV, persistent file storage, log rotation or scheduled
-backups (GAP-054, GAP-101, GAP-102).
+`deploy/coolify/` holds a Coolify variant of the same three services. Since
+ADR-039 both compose files also run a `clamav` service and keep uploads on a
+`files_data` volume (or S3); that volume is not in `backup.sh`. Log rotation
+and backups are covered by GAP-101 and GAP-102.
 
 ## 24. Risks and unresolved decisions
 

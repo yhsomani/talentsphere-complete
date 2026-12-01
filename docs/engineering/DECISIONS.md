@@ -535,6 +535,18 @@ On 2026-11-26 the owner delegated every open decision in this repository to Clau
 - **Risks and owner steps:** clamd needs about 1.5 GB of memory and a few minutes after start to load signatures, so uploads answer 503 until it is ready. The `files_data` volume is not in `backup.sh`, which backs up the database only; use `FILE_STORAGE=s3` for files that must survive a host loss. The arm64 image and memory use are not proven until the staging deploy (ADR-025).
 - **Verification:** `tests/security/deploy-uploads.test.ts` (both compose files and the Dockerfile; fails without the change), `docker compose config` on both files, `tests/e2e/portfolio-resumes.spec.ts` (upload, reload, download, delete, and a fake PDF refused).
 
+### ADR-040 — Screens load only stored data: skills and the skill graph made durable; stateless reads named (GAP-040, TPD-03)
+
+- **Status:** DECIDED — AGENT AUTHORITY, 2026-12-01 (council round 2). Applies TPD-03 ("real or hidden"), already decided; no migration, no data changed.
+- **Context:** a browser sweep of every screen (TEST-275) found four memory-only calls on page load: listed skills on Profile and Career (`skill_freshness`), the related-skills graph (`skill_relationships`), admin health diagnostics, and the pricing page's AI usage meter; and, behind buttons, career readiness, people search, the admin maintenance switch and the data-export snapshot.
+- **Decision:**
+  - Make durable, using tables that already exist: listed skills (00025) and the skill graph (00002), through write-through stores like ADR-038. A duplicate relationship is now refused in the domain (`CONFLICT`), matching the table's unique key.
+  - Name as stateless: admin health diagnostics (reads live health) and career readiness, whose in-memory history had no reader and was removed.
+  - Hide: the pricing page no longer asks for the plan or the AI usage meter when no paid plan is offered (ADR-027: free-only launch), so nothing it shows is lost.
+  - Keep labelled, recorded as GAP-040 residue: people search (its history needs a migration, because `search_history` references `auth.users`), the display-only maintenance switch, and the export snapshot (labelled because it is incomplete, not because it is lost).
+- **Alternatives rejected:** labelling everything and leaving the notice (fails the P0 exit clause); parking the skills section (it is the candidate's own skill list, core to the wedge).
+- **Verification:** TEST-273 `tests/pg/skill-freshness.test.ts` (restart, privacy, erasure, graph, duplicate; fails without the change), TEST-276, TEST-275 `tests/e2e/durability-sweep.spec.ts`.
+
 ## ADR review (2026-11-30)
 
 A documentation audit re-read every ADR against the code at `main` `466ba74` (merge of PR #154). Nothing above was rewritten; this section records what each decision's status is now. Labels: **Valid** (text and code agree), **Valid, text stale** (the decision holds but a sentence in it is no longer true), **Open** (accepted but not yet built), **Proposed**. Gaps are in [`governance/GAP_REGISTER.md`](../governance/GAP_REGISTER.md).
@@ -562,6 +574,6 @@ A documentation audit re-read every ADR against the code at `main` `466ba74` (me
 
 **Decisions recorded elsewhere.**
 
-- **Numbering collision (conflict C-13, open).** `ARCHITECTURE.md` §26 uses ADR-001 to ADR-011 for the implemented system and `SSOT.md` uses ADR-001 to ADR-013 for intent, with different meanings (for example, ARCHITECTURE ADR-001 is the Fastify monolith, SSOT ADR-001 is Supabase Auth). Until the owner picks a scheme, cite those numbers with their file ("ARCHITECTURE ADR-004", "SSOT ADR-004"). New ADRs continue from ADR-040 in this file (ADR-035 to ADR-039 are recorded above).
+- **Numbering collision (conflict C-13, open).** `ARCHITECTURE.md` §26 uses ADR-001 to ADR-011 for the implemented system and `SSOT.md` uses ADR-001 to ADR-013 for intent, with different meanings (for example, ARCHITECTURE ADR-001 is the Fastify monolith, SSOT ADR-001 is Supabase Auth). Until the owner picks a scheme, cite those numbers with their file ("ARCHITECTURE ADR-004", "SSOT ADR-004"). New ADRs continue from ADR-041 in this file (ADR-035 to ADR-040 are recorded above).
 - **SSOT intent overridden by accepted ADRs.** SSOT ADR-001 (Supabase Auth), ADR-005 (Stripe demo stubs) and ADR-009 / Amendment A.3 (Supabase Queues and Edge Functions) are contradicted by ADR-017, ADR-019 and TPD-06. The SSOT text is unchanged because amending it needs the owner.
 - **TPD-01 to TPD-10** are recorded as "Decided" only in [`product/TRANSFORMATION_PLAN.md`](../product/TRANSFORMATION_PLAN.md) §16, although code follows them (TPD-04 is `apps/api/src/parked.ts`; TPD-05 is why new stores read SQL). They were decided under the owner's delegated authority on 2026-11-26 and are cited here as decisions of record; TPD-10 is a recommendation only.
