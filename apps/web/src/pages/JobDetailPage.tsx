@@ -60,6 +60,10 @@ export const JobDetailPage: React.FC = () => {
   const [submitting, setSubmitting] = useState(false);
   const [applyError, setApplyError] = useState<string | null>(null);
   const inFlight = useRef(false);
+  // Application draft autosave (GAP-053): the note and attached evidence are
+  // saved to the durable draft API as the person types, and restored on load.
+  const draftEdited = useRef(false);
+  const [draftStatus, setDraftStatus] = useState<'idle' | 'saved' | 'failed'>('idle');
   // The job this page is showing right now. A submission started on one job
   // must never land on another if the user navigates while it is in flight.
   const currentJobId = useRef(id);
@@ -79,6 +83,8 @@ export const JobDetailPage: React.FC = () => {
     setCoverLetter('');
     setAttached([]);
     setMatch(null);
+    draftEdited.current = false;
+    setDraftStatus('idle');
     apiJson<JobResponse>(`/api/v1/jobs/${encodeURIComponent(id)}`)
       .then((res) => !cancelled && setData(res))
       .catch((err) => {
@@ -111,10 +117,34 @@ export const JobDetailPage: React.FC = () => {
     apiJson<SkillMatch>(`/api/v1/jobs/${encodeURIComponent(id)}/match`)
       .then((res) => !cancelled && setMatch(res))
       .catch(() => undefined);
+    // No draft answers 404; nothing to restore then.
+    apiJson<{ draft: { coverLetter?: string; attachedEvidenceIds?: string[] } }>(
+      `/api/v1/jobs/${encodeURIComponent(id)}/draft`
+    )
+      .then((res) => {
+        if (cancelled || draftEdited.current) return;
+        setCoverLetter(res.draft.coverLetter ?? '');
+        setAttached(res.draft.attachedEvidenceIds ?? []);
+      })
+      .catch(() => undefined);
     return () => {
       cancelled = true;
     };
   }, [canApply, id]);
+
+  useEffect(() => {
+    if (!canApply || !draftEdited.current || myApplication) return;
+    const forJob = id;
+    const timer = window.setTimeout(() => {
+      apiJson(`/api/v1/jobs/${encodeURIComponent(forJob)}/draft`, {
+        method: 'PUT',
+        body: JSON.stringify({ coverLetter, attachedEvidenceIds: attached }),
+      })
+        .then(() => currentJobId.current === forJob && setDraftStatus('saved'))
+        .catch(() => currentJobId.current === forJob && setDraftStatus('failed'));
+    }, 800);
+    return () => window.clearTimeout(timer);
+  }, [canApply, id, coverLetter, attached, myApplication]);
 
   const apply = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -416,10 +446,24 @@ export const JobDetailPage: React.FC = () => {
                   maxLength={COVER_LETTER_MAX}
                   rows={6}
                   value={coverLetter}
-                  onChange={(e) => setCoverLetter(e.target.value)}
+                  onChange={(e) => {
+                    draftEdited.current = true;
+                    setCoverLetter(e.target.value);
+                  }}
                   helperText={`${coverLetter.length}/${COVER_LETTER_MAX} characters`}
                   data-testid="apply-cover-letter"
                 />
+                {draftStatus !== 'idle' && (
+                  <p
+                    role="status"
+                    data-testid="apply-draft-status"
+                    style={{ fontSize: '0.8125rem', color: colors.neutral[600], margin: 0 }}
+                  >
+                    {draftStatus === 'saved'
+                      ? 'Draft saved.'
+                      : 'Your draft could not be saved; it is kept on this page.'}
+                  </p>
+                )}
                 {evidence.length > 0 && (
                   <fieldset style={{ border: 'none', padding: 0, margin: `0 0 ${spacing.md}` }}>
                     <legend
@@ -440,13 +484,14 @@ export const JobDetailPage: React.FC = () => {
                         <input
                           type="checkbox"
                           checked={attached.includes(item.id)}
-                          onChange={(e) =>
+                          onChange={(e) => {
+                            draftEdited.current = true;
                             setAttached((current) =>
                               e.target.checked
                                 ? [...current, item.id]
                                 : current.filter((x) => x !== item.id)
-                            )
-                          }
+                            );
+                          }}
                         />
                         {item.title}
                       </label>

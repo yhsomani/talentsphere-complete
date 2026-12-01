@@ -280,3 +280,31 @@ test.describe('NAV: the header follows the account, not a fixed list', () => {
     await recruiter.close();
   });
 });
+
+// GAP-061: secondary destinations are reachable by pointer at phone and
+// laptop widths, not only through the Ctrl/Cmd+K palette.
+test.describe('secondary destinations are reachable by pointer (GAP-061)', () => {
+  const destinations = ['portfolio', 'resumes', 'network', 'learning', 'assessments'];
+
+  test('from the menu panel at 375 px', async ({ page, request }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await mintSession(page, request, 'more-mobile');
+    for (const path of destinations) {
+      await page.goto('/dashboard');
+      await page.getByTestId('mobile-menu-toggle').click();
+      await page.getByTestId(`mobile-nav-${path}`).click();
+      await expect(page).toHaveURL(new RegExp(`/${path}$`));
+    }
+  });
+
+  test('from the account menu at 1280 px', async ({ page, request }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await mintSession(page, request, 'more-desktop');
+    for (const path of destinations) {
+      await page.goto('/dashboard');
+      await page.getByTestId('account-menu-toggle').click();
+      await page.getByTestId(`nav-${path}`).click();
+      await expect(page).toHaveURL(new RegExp(`/${path}$`));
+    }
+  });
+});

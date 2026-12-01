@@ -47,6 +47,17 @@ const HIRING_NAV: NavItem[] = [
   { label: 'Messages', path: '/messages', testId: 'nav-messages' },
 ];
 
+// Secondary destinations (GAP-061): reachable by pointer from the account
+// menu on a laptop and from the menu panel on a phone, not only through the
+// Ctrl/Cmd+K palette.
+const MORE_NAV: NavItem[] = [
+  { label: 'Portfolio', path: '/portfolio', testId: 'nav-portfolio' },
+  { label: 'Resumes', path: '/resumes', testId: 'nav-resumes' },
+  { label: 'Network', path: '/network', testId: 'nav-network' },
+  { label: 'Learning', path: '/learning', testId: 'nav-learning' },
+  { label: 'Assessments', path: '/assessments', testId: 'nav-assessments' },
+];
+
 // A restricted account (suspended or banned) can reach only its own profile:
 // password, other devices, export and deletion (K-14). Every other page would
 // answer 403.
@@ -356,6 +367,20 @@ export const Layout: React.FC = () => {
                       >
                         Profile
                       </Link>
+                      {!restricted &&
+                        MORE_NAV.map((item) => (
+                          <Link
+                            key={item.path}
+                            to={item.path}
+                            className="menu-item"
+                            data-testid={item.testId}
+                            aria-current={
+                              isActivePath(location.pathname, item.path) ? 'page' : undefined
+                            }
+                          >
+                            {item.label}
+                          </Link>
+                        ))}
                       {!restricted && (
                         <Link
                           to="/settings"
@@ -429,6 +454,19 @@ export const Layout: React.FC = () => {
                     Profile
                   </Link>
                 )}
+                {signedIn &&
+                  !restricted &&
+                  MORE_NAV.map((item) => (
+                    <Link
+                      key={item.path}
+                      to={item.path}
+                      className="menu-item"
+                      data-testid={`mobile-${item.testId}`}
+                      aria-current={isActivePath(location.pathname, item.path) ? 'page' : undefined}
+                    >
+                      {item.label}
+                    </Link>
+                  ))}
                 {signedIn && !restricted && (
                   <Link
                     to="/settings"
@@ -474,10 +512,7 @@ export const Layout: React.FC = () => {
                 ...navLinks,
                 { label: 'Notifications', path: '/notifications' },
                 { label: 'Profile', path: '/profile' },
-                { label: 'Portfolio', path: '/portfolio' },
-                { label: 'Resumes', path: '/resumes' },
-                { label: 'Network', path: '/network' },
-                { label: 'Learning', path: '/learning' },
+                ...MORE_NAV,
                 { label: 'Settings', path: '/settings' },
               ]
             : navLinks
