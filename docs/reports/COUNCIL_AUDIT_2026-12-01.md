@@ -1,6 +1,6 @@
 # Council audit and release-readiness verdict, 2026-12-01
 
-> **Status.** Dated report. Measured on `main` at `442c50e` (merge of PR #157) plus the changes in this report's pull request. Living state moves to the canonical files it names: open problems to the [gap register](../governance/GAP_REGISTER.md), work state to the [tracker](../governance/IMPLEMENTATION_TRACKER.md) (T-037), decisions to [DECISIONS](../engineering/DECISIONS.md) (ADR-036, ADR-037), the integrated picture to [FLOWMINDMAP](../FLOWMINDMAP.md). Labels: VERIFIED (checked in code or by a run in this audit), INFERRED, PROPOSED, UNKNOWN, APPROVAL REQUIRED.
+> **Status.** Dated report. Measured on `main` at `442c50e` (merge of PR #157) plus the changes in this report's pull request (PR #158). §14 adds round 2 (PR #159, base `c880845`), which closes CA-15, T-007 and GAP-054 in code and re-issues the verdict; §1 to §13 are kept as measured. Living state moves to the canonical files it names: open problems to the [gap register](../governance/GAP_REGISTER.md), work state to the [tracker](../governance/IMPLEMENTATION_TRACKER.md) (T-037), decisions to [DECISIONS](../engineering/DECISIONS.md) (ADR-036, ADR-037), the integrated picture to [FLOWMINDMAP](../FLOWMINDMAP.md). Labels: VERIFIED (checked in code or by a run in this audit), INFERRED, PROPOSED, UNKNOWN, APPROVAL REQUIRED.
 
 ## 1. Executive verdict
 
@@ -48,7 +48,7 @@ Findings new in this audit. Findings already in the gap register are not repeate
 | CA-11 | MINOR | Frontend | `ApplicationsPage.tsx` keeps a literal `#ffffff` list background | Token drift | DUPLICATE of GAP-066 | OPEN |
 | CA-12 | MINOR | Data model | Never set by any code: application `expired`; role `disputed`, `rejected`; reference `declined`, `flagged`; evidence `expired` (grep of `apps/` and `packages/`) | Readers and future code may assume expiry or dispute flows that do not exist | ACCEPT AND DEFER: documented in FLOWMINDMAP §F; removing the values needs CHECK-constraint migrations, not worth the risk now | OPEN, documented |
 | CA-14 | MAJOR | Governance | `GAP_REGISTER.md` R-30 marked "**Owner**: domain transition rule" | ADR-036 was taken under the general 2026-11-26 delegation; a candidate can set the terminal `hired` | REQUIRES HUMAN APPROVAL: ratify or reverse ADR-036 | CLOSED: owner ratified 2026-12-01 |
-| CA-15 | MAJOR | Security | `server.ts` transition route pushes `application.status_changed` to the in-memory `auditLogs` | Who moved an application, including a candidate-set hire, is lost on restart | ACCEPT AND DEFER: next PR, durable pipeline audit; asked with CA-14 | OPEN |
+| CA-15 | MAJOR | Security | `server.ts` transition route pushes `application.status_changed` to the in-memory `auditLogs` | Who moved an application, including a candidate-set hire, is lost on restart | ACCEPT AND DEFER: next PR, durable pipeline audit; asked with CA-14 | CLOSED in round 2 (§14, ADR-038) |
 | CA-16 | MAJOR | Release | Transformation plan §15.1 P0 exit scenario | Resumes ephemeral (T-007), visible ephemeral screens (GAP-040), uploads 503 when deployed (GAP-054) | ACCEPT AND DEFER: these are the next code work before a beta | OPEN |
 | CA-13 | INFO | Process | CLAUDE.md requires Reticle; cloud sessions cannot run it | Verification method differs from the project rule | ACCEPTED RISK: Playwright browser tests used and named | RECORDED |
 
@@ -206,8 +206,8 @@ No Tier 1 subagent was used: every bounded mechanical task was done with tools, 
 | Live email (issue #44, ADR-018) | Blocker for beta | Brevo key and verified sender; password reset and work-email checks depend on it | Owner |
 | Legal text (issue #45, ADR-024) | Blocker for public launch | Counsel review of privacy and terms drafts | Owner |
 | GAP-041 jobs enqueued after commit | Medium (register) | A module-by-module refactor; the gap thread asked the owner for a go-ahead because it touches about 48 call sites | Owner go-ahead |
-| Durable audit of pipeline moves (CA-15) | Major | Next PR | Next thread |
-| P0 code blockers: T-007 resumes, GAP-040, GAP-054 (CA-16) | Blocker for beta | Next PRs, in that order | Next thread |
+| Durable audit of pipeline moves (CA-15) | Major | Done in round 2 (§14, ADR-038) | — |
+| P0 code blockers: T-007 resumes, GAP-040, GAP-054 (CA-16) | Blocker for beta | Round 2 (§14): T-007 and GAP-054 done in code, GAP-040 partly | — |
 | GAP-062 pricing copy | High only when Stripe is on | Owner payment copy | Owner |
 | BR-091 course length | Low | Pick 5 or 3 lessons | Owner decision |
 | Sign-in audit and audit retention (CA-08, CA-09, GAP-026) | Medium | Decide retention, then build R-05b | Owner decision |
@@ -234,3 +234,154 @@ No Tier 1 subagent was used: every bounded mechanical task was done with tools, 
 | FlowMindmap | Good | Checked claim by claim by an independent reviewer |
 
 **Final verdict: NOT READY — BLOCKING ISSUES.** This verdict is not deployment authorization. **Assignment result: PARTIAL**: every step this audit could take alone is done and verified; the release gates in §12 remain.
+
+## 14. Round 2: code blockers, re-review and re-issued verdict
+
+> Measured on branch `claude/project-thread-w5da8y` (draft PR #159), base `main` `c880845` (merge of PR #158). It covers what the owner's second brief asked for: fix the §12 code blockers, review the change with fresh reviewers, and re-issue the verdict. Counts are from runs and files in this round only.
+
+### 14.1 Executive verdict
+
+**Release readiness: NOT READY — BLOCKING ISSUES REMAIN.** The four code blockers named in §12 are handled. Pipeline moves are audited durably (CA-15, ADR-038). Résumés are durable (T-007, ADR-038). Uploads can run when deployed, and the Résumés page uploads files (GAP-054, ADR-039, proven in code and in the browser suite, not on a host). The 25 screens the browser sweep opens load only stored or stateless data (GAP-040, ADR-040).
+
+What still blocks a controlled beta is outside this branch's reach:
+- No environment is deployed (ADR-025).
+- No backup has been restored, and uploaded files are now a second thing to back up (GAP-101, GAP-209).
+- Live email is unproven (issue #44).
+- The legal pages are drafts (issue #45).
+- GAP-041 (a committed write can lose its event) waits on the owner's go-ahead.
+
+**Overall result: PARTIAL.**
+
+### 14.2 Audit summary
+
+Round-2 issues are the four blockers from §12 plus 33 findings from the two fresh reviewers (15 code, `GF-C-01` to `GF-C-15`; 18 documentation, `GF-D-01` to `GF-D-18`). "Fixed" means changed in this PR and checked by a test or by re-reading the code. "Remaining" items are in the gap register (§2.14 residue, GAP-209 to GAP-216).
+
+| Area | Issues discovered | Fixed | Remaining |
+| --- | --- | --- | --- |
+| Product | 0 | 0 | 0 |
+| Features | 2 (T-007, GAP-054) | 2 | 0 (GAP-054 still needs a host to prove it) |
+| User journeys | 1 (GAP-040 screens on memory) | 0 in full | 1 (GAP-040 residue: people search, maintenance switch, AI usage meter with billing on, export snapshot) |
+| Architecture | 2 (GF-C-01, GF-C-14) | 0 in full (compose comment corrected) | 2 (GAP-209, GAP-216) |
+| Backend | 6 (GF-C-05, -06, -07, -08, -09, -10) | 4 | 2 (GAP-212) |
+| Frontend | 1 (GF-C-12) | 1 | 0 |
+| Database | 2 (GF-C-02, GF-C-15) | 0 | 2 (GAP-210, GAP-214) |
+| Security | 3 (CA-15, GF-C-04, GF-C-13) | 2 | 1 (GAP-213) |
+| Testing | 2 (GF-C-03, GF-C-11) | 0 in full (sweep tightened) | 2 (GAP-211, GAP-215) |
+| Documentation | 10 (GF-D-01, -04, -05, -12 to -18) | 9 | 1 (part of GF-D-17: generated test catalog not regenerated) |
+| FlowMindmap | 8 (GF-D-02, -03, -06 to -11) | 8 | 0 |
+| **Total** | **37** | **26** | **11** |
+
+### 14.3 Final product decisions
+
+| Feature | Decision | Release | Rationale | Status |
+| --- | --- | --- | --- | --- |
+| Pipeline-move audit (CA-15) | One `application.status_changed` row per move through API-051, in the move's transaction, from and to states only | Beta | Same pattern as ADR-037; no free text about a person | DECIDED — AGENT AUTHORITY (ADR-038) |
+| Withdrawals made by account erasure | Not audited | Beta | An audit row would keep the erased person's id; conservative for privacy | DECIDED — AGENT AUTHORITY (ADR-038) |
+| Résumés and exports (T-007) | Write-through store to the 00009 tables | Beta | No migration; keeps synchronous ownership checks | DECIDED — AGENT AUTHORITY (ADR-038) |
+| Uploads when deployed (GAP-054) | ClamAV and a files volume in both compose files; S3 optional | Beta | Upload refused without a scanner, as ADR-020 requires | DECIDED — AGENT AUTHORITY (ADR-039, protected files approved for draft PRs) |
+| Résumé files screen | Upload, download, delete on `/resumes` | Beta | First user of the files service | DECIDED — AGENT AUTHORITY (ADR-039) |
+| Listed skills and skill graph | Durable through write-through stores | Beta | Core to the wedge; tables exist | DECIDED — AGENT AUTHORITY (ADR-040) |
+| Pricing page AI meter | Hidden while no paid plan is offered | Beta | ADR-027 free-only launch; TPD-03 real or hidden | DECIDED — AGENT AUTHORITY (ADR-040) |
+| Course minimum length (BR-091) | Not touched | — | Product rule | APPROVAL REQUIRED |
+| Events after commit (GAP-041) | Not touched | — | About 48 call sites; owner asked for a go-ahead | APPROVAL REQUIRED |
+| Backing up uploaded files (GAP-209) | Owner chooses S3 or adding the volume to backups | Beta | Backups and the restore drill are owner operations | APPROVAL REQUIRED |
+
+### 14.4 Major architecture decisions
+
+- **ADR-038.** Pipeline moves are audited in `admin_audit_logs` in the same `persist()` transaction. Résumés follow the write-through store pattern already used for portfolio: SQL first, then the in-process Maps, which are rebuilt at boot.
+- **ADR-039.** A `clamav` service and a `files_data` volume are added to both compose variants. The API still refuses uploads when deployed without a scanner.
+- **ADR-040.** Seven more routes are durable (skills and graph), two are named stateless, the AI meter is hidden, and the residue is recorded. The skill-graph store answers a unique-key race as `CONFLICT`.
+- No new layer, service or framework was added. Business rules stay in `packages/domain` (`applicationMoveAudit`, the duplicate check and the weight rounding in `createSkillRelationship`).
+
+### 14.5 Documentation changes
+
+| File | Action | Purpose | Validation |
+| --- | --- | --- | --- |
+| `engineering/DECISIONS.md` | ADR-038 to ADR-040 added; ADR-020 and ADR-026 review rows updated | Record round-2 decisions, limits and the owner checklist for clamd | Each claim re-read against code by the docs reviewer; fixes for GF-D-14 to GF-D-16 |
+| `FLOWMINDMAP.md` | Stable-ID crosswalk, A2 master flow, A3 hierarchy, H failure and recovery flows; review fixes | Integrated picture with relationship labels | 80 IDs checked against the ledger by the reviewer; Mermaid blocks parse |
+| `governance/GAP_REGISTER.md` | GAP-040 and GAP-054 relabelled; §2.14 closure notes; §2.15 GAP-209 to GAP-216 | Living list of what is still wrong | Rows cite files and tests |
+| `governance/IMPLEMENTATION_TRACKER.md` | T-007 IMPLEMENTED, T-010 recounted, T-038 added | Work state | Counts from `durability.ts` diff (14 durable, 2 stateless) |
+| `engineering/DATABASE.md` | Three new stores; unused-table list now 54 | Which tables production code uses | Matches `apps/api/src/storage/` |
+| `ARCHITECTURE.md` | Files row, ClamAV in the diagram, hosting text | What is built | Matches compose files |
+| `quality/OPERATIONS.md` | Upload settings now set by compose; readiness check | Operator guide | Matches compose files |
+| `experience/APP_FLOW.md` | Résumés and Career readiness no longer called ephemeral | Per-screen behaviour | Matches `durability.ts` |
+| `mindmap/master/ID_LEDGER.json` | TEST-269 to TEST-276 added by hand; note says so | Stable test IDs | IDs unique; `tools/enrich.py` keeps existing IDs |
+| `reports/COUNCIL_AUDIT_2026-12-01.md` | This section; CA-15 and §12 rows marked | Round-2 report | — |
+
+### 14.6 FlowMindmap coverage
+
+`docs/FLOWMINDMAP.md` holds a master mindmap (A), a master end-to-end flowchart with labelled edges (A2), the core-wedge feature hierarchy (A3), three journeys (B1 to B3) plus account security (B4), one request end to end (C), system architecture with clamd and the files volume (D), data flow and retention (E), six state machines (F1 to F6), a traceability index from journeys to code and TEST- IDs (G), and failure and recovery flows for restart, write errors, the queue, uploads, session expiry and email (H). Status markers in use: CURRENT, PREVIEW, PARKED, PLANNED, DEFERRED, REMOVED, UNKNOWN. Journeys J-04 to J-28 have no end-to-end screen path and are not drawn.
+
+### 14.7 Implementation results
+
+Five commits on the branch: CA-15 audit; résumé store; skill stores, stateless routes, AI meter, résumé-file screen and deploy files; documentation; review fixes. New code files: `storage/resume-store.ts`, `storage/skill-freshness-store.ts`, `storage/skill-relationship-store.ts`, `components/ResumeFiles.tsx`. New test files: `tests/pg/resumes.test.ts`, `tests/pg/skill-freshness.test.ts`, `tests/security/deploy-uploads.test.ts`, `tests/e2e/durability-sweep.spec.ts`, `tests/unit/skill-relationship-duplicate.test.ts`. No migration was added; no data was changed.
+
+Review fixes in code:
+- the skill-graph store maps a unique-key violation to `CONFLICT` (GF-C-08);
+- weights are rounded to two places (GF-C-09);
+- the diagnostics note no longer lists durable modules by hand (GF-C-10);
+- the résumé-file screen infers the type of an untyped `.docx`, allows 120 seconds for an upload, and guards delete against double clicks (GF-C-12);
+- the sweep attributes each request to the screen that sent it, closes its browser contexts and opens 25 screens (GF-C-11, GF-D-04);
+- the compose comment no longer says clamd is internal-only (GF-C-14);
+- the audit helper comment says which reasons are kept (GF-C-05).
+
+### 14.8 Verification results
+
+**PASSED**
+- `pnpm typecheck`: 0 errors. `pnpm lint`: all files formatted.
+- `pnpm test`: 174 files, 1,741 tests.
+- `pnpm build`.
+- `docker compose config` on `deploy/oracle` and `deploy/coolify`, with placeholder values for the required settings.
+- Full PostgreSQL suite before the review fixes: 31 files, 93 tests. After the fixes: 31 files, 93 tests.
+- Full browser suite before the review fixes: 287 tests. After the fixes: 287 tests, 0 failed.
+- Mermaid: 19 of 19 blocks in `FLOWMINDMAP.md` and `APP_FLOW.md` parse with Mermaid 11.4.1.
+- New tests fail without their change (checked for `pg/resumes`, `pg/skill-freshness`, `security/deploy-uploads`).
+
+**FAILED**: none.
+
+**BLOCKED** (needs the owner or a host)
+- clamd on the arm64 staging host.
+- Upload end to end on a deployed stack.
+- Restore drill.
+- Live email.
+
+**NOT RUN**
+- Reticle: no Reticle tools in this session. The résumé-file screen was checked by the Playwright tests instead.
+- A test that a failed move rolls back its audit row (GAP-211).
+- Regeneration of the generated mind-map catalogs.
+
+### 14.9 Remaining problems
+
+| ID | Issue | Severity | Reason | Next action |
+| --- | --- | --- | --- | --- |
+| ADR-025 | No deployed environment | Blocker | Owner operation | Deploy staging; run the ADR-039 checklist |
+| GAP-101, GAP-209 | No restore drill; uploaded files not backed up | Blocker for beta | Owner operation | Set up backups, or `FILE_STORAGE=s3`; record a drill |
+| Issue #44 | Live email unproven | Blocker for beta | Brevo key and sender | Owner |
+| Issue #45 | Legal pages are drafts | Blocker for public launch | Counsel | Owner |
+| GAP-041 | Event lost if enqueue fails after commit | Medium | About 48 call sites; owner go-ahead | Owner decision, then module-by-module PRs |
+| GAP-040 residue | People search, maintenance switch, AI meter with billing on, export snapshot in memory | High before public launch | Search history needs a migration | Migration PR, then durable search |
+| GAP-212 | Write-through stores lack a per-record write guard | Medium | Rare divergence of Map and SQL | Reuse the `persist()` guard |
+| GAP-213 | Data export omits skill freshness and résumé exports | Medium | Privacy completeness | Add both to the export |
+| GAP-210 | Audit table noisy and unindexed for filters | Medium | Additive migration | Index migration or default filter |
+| GAP-216 | clamd has no memory limit or health check | Medium | Host sizing unknown | Measure on staging |
+| GAP-211, GAP-214, GAP-215 | Rollback untested; stale RLS policy; sweep covers page loads only | Low | — | Tests and a policy fix |
+| BR-091 | Course minimum 5 lessons (registry) or 3 (code) | Low | Product rule | Owner decision |
+
+### 14.10 AI council results
+
+- **Reviewers actually run in round 2:** two fresh-context subagents, each given only the files, the diff range and the standards (CLAUDE.md, AGENTS.md, the persona text), with no conclusions from the author.
+  - A code reviewer used the Design Critic persona in REVIEW mode. It ran 7 test files and reported 15 findings.
+  - A documentation reviewer used the Comprehension and Implementation Readiness personas. It reported 18 findings.
+  - A final independent evaluator then checked this section's claims and verdict (§14.11).
+- **Findings challenged:**
+  - GF-C-04 offered two fixes: audit the erasure withdrawals, or narrow the claim. The claim was narrowed, because an audit row would keep the erased person's id.
+  - GF-C-10 also asked to drop the readiness route's write to the in-memory security trail. It was kept and documented: the trail is bounded and write-only, and no screen reads it (A05-005).
+  - GF-C-12 asked for a delete confirmation. A busy guard was added instead, to avoid a browser modal.
+  - GF-D-11 offered two fixes: widen the CURRENT label or annotate the node. The node was annotated.
+- **Unresolved concerns:** GAP-209 (file backups) and GAP-212 (write guards) are the most material, and neither is fixed here.
+
+### 14.11 Final evaluator and verdict
+
+Pending: the final independent evaluator runs on this commit; its result replaces this line.
+
+**Final verdict: NOT READY — BLOCKING ISSUES REMAIN.** The remaining blockers are owner operations (deploy, restore drill with file backups, email, legal) and the GAP-041 decision. Of the §12 code blockers, CA-15, T-007 and GAP-054 are fixed in code; GAP-040 is fixed for the 25 swept screens, and its residue sits behind actions. This verdict is not deployment authorization. **Assignment result: PARTIAL.**

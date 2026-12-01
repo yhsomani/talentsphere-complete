@@ -5579,9 +5579,8 @@ export async function buildApp(
         coreLoop: storage.core.durable ? 'postgres' : 'memory (not durable)',
         durableRouteCount: storage.core.durable ? DURABLE_ROUTES.size : 0,
         note: storage.core.durable
-          ? 'Identity, organizations, jobs, applications, evidence and work history are durable. ' +
-            'All other modules keep state in process memory and lose it on restart; their ' +
-            'responses carry x-talentsphere-durability: ephemeral.'
+          ? 'Routes in durableRouteCount keep their data in PostgreSQL. Any other response ' +
+            'carries x-talentsphere-durability: ephemeral, and what it holds is lost on restart.'
           : 'STORAGE=memory: nothing is durable.',
       },
     });

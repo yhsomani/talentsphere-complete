@@ -1,5 +1,5 @@
 import type pg from 'pg';
-import type { SkillRelationship } from '@talentsphere/domain';
+import { DomainError, type SkillRelationship } from '@talentsphere/domain';
 
 /**
  * The skill graph platform admins curate (F-84, BR-141..BR-147, migration
@@ -47,11 +47,20 @@ export class PgSkillRelationshipStore implements SkillRelationshipStore {
   }
 
   async insert(r: SkillRelationship): Promise<void> {
-    await this.pool.query(
-      `INSERT INTO public.skill_relationships
+    // The domain check reads the in-memory list, so two identical requests at
+    // once can both pass it; the table's unique key then decides, as a 409.
+    try {
+      await this.pool.query(
+        `INSERT INTO public.skill_relationships
          (id, source_skill_id, target_skill_id, relationship_type, weight, created_at)
        VALUES ($1, $2, $3, $4, $5, $6)`,
-      [r.id, r.sourceSkillId, r.targetSkillId, r.relationshipType, r.weight, r.createdAt]
-    );
+        [r.id, r.sourceSkillId, r.targetSkillId, r.relationshipType, r.weight, r.createdAt]
+      );
+    } catch (error) {
+      if ((error as { code?: string }).code === '23505') {
+        throw new DomainError('CONFLICT', 'These two skills already have this relationship.');
+      }
+      throw error;
+    }
   }
 }

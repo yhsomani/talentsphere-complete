@@ -205,8 +205,11 @@ export function accountSecurityAudit(
 
 /**
  * The audit row for one move of an application through the hiring pipeline
- * (CA-15, ADR-038): who moved it, and from which state to which. Any reason
- * text stays on the application only, so the audit trail holds no free text.
+ * (CA-15, ADR-038): who moved it, and from which state to which. The audit
+ * row holds no free text. Only a rejection reason is kept, on the application
+ * (`rejectionReason`); a note sent with any other move is not stored. The
+ * withdrawals made by account erasure write no row, so that the erased
+ * person's id is not kept in the trail.
  */
 export function applicationMoveAudit(
   actorId: string,

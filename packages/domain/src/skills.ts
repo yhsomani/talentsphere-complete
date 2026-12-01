@@ -126,7 +126,8 @@ export function createSkillRelationship(
     sourceSkillId: params.sourceSkillId,
     targetSkillId: params.targetSkillId,
     relationshipType: params.relationshipType,
-    weight: params.weight !== undefined ? params.weight : 1.0,
+    // Stored as NUMERIC(3,2): round here so the answer matches what is kept.
+    weight: params.weight !== undefined ? Math.round(params.weight * 100) / 100 : 1.0,
     createdAt: new Date().toISOString(),
   };
 }

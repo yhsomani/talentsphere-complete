@@ -16,6 +16,17 @@ interface StoredFile {
 const ACCEPT =
   '.pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 
+// Some browsers report no type for a .docx (Windows without Office), and the
+// API refuses application/octet-stream, so the extension decides then.
+const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+const contentTypeOf = (f: File) =>
+  f.type ||
+  (/\.pdf$/i.test(f.name) ? 'application/pdf' : /\.docx$/i.test(f.name) ? DOCX : '') ||
+  'application/octet-stream';
+
+// Up to 5 MB plus a malware scan: the 20 s default is too short on a slow link.
+const UPLOAD_TIMEOUT_MS = 120_000;
+
 const size = (bytes: number) =>
   bytes < 1024 * 1024
     ? `${Math.max(1, Math.round(bytes / 1024))} KB`
@@ -34,6 +45,7 @@ export const ResumeFiles: React.FC = () => {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
+  const [removing, setRemoving] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -63,8 +75,9 @@ export const ResumeFiles: React.FC = () => {
       const query = new URLSearchParams({ purpose: 'resume', name: file.name });
       const { file: stored } = await apiJson<{ file: StoredFile }>(`/api/v1/files?${query}`, {
         method: 'POST',
-        headers: { 'Content-Type': file.type || 'application/octet-stream' },
+        headers: { 'Content-Type': contentTypeOf(file) },
         body: file,
+        signal: AbortSignal.timeout(UPLOAD_TIMEOUT_MS),
       });
       setFiles((current) => [stored, ...(current ?? [])]);
       setFile(null);
@@ -88,14 +101,18 @@ export const ResumeFiles: React.FC = () => {
   };
 
   const remove = async (stored: StoredFile) => {
+    if (removing) return;
     setError(null);
     setDone(null);
+    setRemoving(stored.id);
     try {
       await apiJson(`/api/v1/files/${stored.id}`, { method: 'DELETE' });
       setFiles((current) => (current ?? []).filter((f) => f.id !== stored.id));
       setDone(`Deleted "${stored.name}".`);
     } catch (err) {
       setError(errorMessage(err));
+    } finally {
+      setRemoving(null);
     }
   };
 
@@ -187,6 +204,8 @@ export const ResumeFiles: React.FC = () => {
                     variant="ghost"
                     size="sm"
                     onClick={() => remove(stored)}
+                    loading={removing === stored.id}
+                    disabled={removing !== null}
                     aria-label={`Delete ${stored.name}`}
                   >
                     Delete

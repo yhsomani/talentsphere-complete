@@ -1,6 +1,6 @@
 # TalentSphere FlowMindmap
 
-> **Status.** Living document, created 2026-12-01 by the council audit ([report](reports/COUNCIL_AUDIT_2026-12-01.md)) and updated the same day by council round 2 (§14 of the report). Every diagram describes code on the round-2 branch (base `main` `c880845`), checked by reading the files named under each diagram. Product intent stays in [SSOT](SSOT.md) and the [transformation plan](product/TRANSFORMATION_PLAN.md); what is broken stays in the [gap register](governance/GAP_REGISTER.md).
+> **Status.** Living document, created 2026-12-01 by the council audit ([report](reports/COUNCIL_AUDIT_2026-12-01.md)) and updated the same day by council round 2 ([report §14](reports/COUNCIL_AUDIT_2026-12-01.md#14-round-2-code-blockers-re-review-and-re-issued-verdict)). Every diagram describes code on the round-2 branch (base `main` `c880845`), checked by reading the files named under each diagram. Product intent stays in [SSOT](SSOT.md) and the [transformation plan](product/TRANSFORMATION_PLAN.md); what is broken stays in the [gap register](governance/GAP_REGISTER.md).
 >
 > **What this file holds.** One integrated picture of the product: who uses it, what they can do, how a click travels to the database and back, what data goes where, and the lifecycle of each important record. **What it does not hold:** the full generated graph of every route, rule and test (that is the [generated mind map](mindmap/README.md), with 301 routes and 326 rules), the intended-product maps ([blueprint 10](blueprint/10_MINDMAPS.md)) or per-screen behaviour ([APP_FLOW](experience/APP_FLOW.md)).
 
@@ -24,7 +24,7 @@
 | `REQ-` requirement | `BR-` business rule (and `RULE-` in the ledger) | [rule registry](registries/BUSINESS_RULE_REGISTRY.md) | BR-040 |
 | `TEST-` | `TEST-` (one per test file) | ledger; TEST-269 to TEST-276 added by round 2 | TEST-272 `pg/resumes.test.ts` |
 
-**Verification.** Every Mermaid block below parses with Mermaid 11.4.1 (the validator in `mindmap/tools/validate-mermaid.mjs`). Each section ends with the files it was checked against.
+**Verification.** Every Mermaid block below parses with Mermaid 11.4.1 under jsdom, using `mindmap/tools/validate-mermaid.mjs` (run as `node validate-mermaid.mjs <folder of .md files>` from a scratch folder where `mermaid@11.4.1` and `jsdom` are installed; neither is a project dependency). Each section ends with the files it was checked against.
 
 ## Contents
 
@@ -81,7 +81,7 @@ mindmap
       Career goal and gaps ADR-034 CURRENT
       Portfolio F-26 CURRENT
       Resumes F-13 CURRENT ADR-038
-      Resume files upload CURRENT ADR-039
+      Resume files upload CURRENT in code ADR-039, deployed proof pending ADR-025
       Skills list and skill graph F-84 F-123 CURRENT
     Hiring
       Organizations and member roles ADR-032 CURRENT
@@ -156,12 +156,12 @@ flowchart TD
   WK -- "EMITS email" --> MAIL["Brevo or dev outbox"]
   MAIL -- RECEIVES --> REF["Referee: /reference/:id"]
   REF -- CALLS --> GATE
-  TX -- "READS on next screen" --> HIRE["Recruiter /hiring/jobs/:id<br/>API-050, API-051"]
+  HIRE["Recruiter /hiring/jobs/:id<br/>API-050, API-051"] -- "READS on load" --> PG
   HIRE -- "TRIGGERS move" --> GATE
   HIRE -- "EMITS notification" --> NOTE["/notifications<br/>candidate or hiring team"]
   NOTE -- NAVIGATES --> APPS["/applications:<br/>accept or decline the offer"]
   APPS -- "TRIGGERS transition" --> GATE
-  PG -- "READS at boot: Maps rebuilt" --> RESTART["API restart RECOVERS<br/>every CURRENT module"]
+  RESTART["API restart RECOVERS<br/>every CURRENT module"] -- "READS at boot: Maps rebuilt" --> PG
 ```
 
 Checked against: `apps/web/src/App.tsx`, `apps/web/src/lib/api.ts`, `apps/api/src/server.ts` (`persist`, `dispatchJob`, boot hydration), `apps/api/src/durability.ts`, `apps/worker/src/index.ts`.
@@ -205,7 +205,7 @@ Checked against: `apps/api/src/resume-routes.ts`, `file-routes.ts`, `skill-fresh
 
 ## B. User journeys
 
-Each journey shows the screens (`/path`), the API call (with its ledger ID), the decision points and what happens on failure. Journeys not drawn here (J-04 to J-28) have no end-to-end screen path yet; their status is in [APP_FLOW](experience/APP_FLOW.md#journeys-as-wired-2026-11-30) and the [journey registry](experience/JOURNEY_REGISTRY.md).
+Each journey shows the screens (`/path`), the API call (with its ledger ID), the decision points and what happens on failure. Journeys not drawn here (J-04 to J-28) have no end-to-end screen path yet; their status is in [APP_FLOW](experience/APP_FLOW.md#journeys-as-wired-2026-12-01) and the [journey registry](experience/JOURNEY_REGISTRY.md).
 
 ### B1. J-02 Apply → Track → Hire (candidate) — CURRENT end to end
 
@@ -230,7 +230,7 @@ flowchart TD
   G -- "Withdraw (any active status)" --> W
 ```
 
-Failure and recovery: an expired session on any step sends the person to `/login?return=…` and the draft survives (GAP-053); a server error shows the masked message with a request reference (GAP-063). Rules: BR-02 candidates only, BR-15/BR-039 one active application per job, BR-040 only the hiring team moves an application forward, except that the candidate accepts their own offer (`candidateAcceptsOffer`).
+Failure and recovery: an expired session on any step sends the person to `/login?return=…` and the draft survives (GAP-053); a server error shows the masked message with a request reference (GAP-063). Rules: BR-02 candidates only, BR-15/BR-039 one active application per job, BR-03 and BR-040 only the hiring team of the job's company sees and moves an application, BR-041 the strict state machine, except that the candidate accepts their own offer (`candidateAcceptsOffer`).
 
 Checked against: `apps/web/src/pages/JobDetailPage.tsx`, `ApplicationsPage.tsx`, `apps/api/src/server.ts` (route `POST /api/v1/applications/:id/transition`), `packages/domain/src/applications.ts`, `packages/domain/src/notifications.ts`.
 
@@ -288,7 +288,7 @@ flowchart TD
   SP --> GO["/goal: gaps against published jobs, API-298, API-299"]
 ```
 
-Email fails closed: with no provider configured the API refuses the verification and reference routes rather than queueing mail that never leaves (GAP-004).
+Email fails closed: in staging and production, with no provider configured, the API refuses the verification and reference routes rather than queueing mail that never leaves (GAP-004).
 
 Checked against: `apps/web/src/pages/EvidencePage.tsx`, `ImportPage.tsx`, `GoalPage.tsx`, `ReferencePage.tsx`, `apps/api/src/import-routes.ts`, `packages/domain/src/work-history-graph.ts`, `skill-signals.ts`.
 
@@ -370,7 +370,7 @@ flowchart LR
     API["Fastify API, single writer<br/>route modules, ADR-022"]
     MAPS["Core read model in Maps<br/>hydrated at boot, ADR-015/017"]
     EPH["Preview modules in Maps<br/>PREVIEW, lost on restart"]
-    AV["clamd (clamav-debian 1.4)<br/>internal network only"]
+    AV["clamd (clamav-debian 1.4)<br/>no published port;<br/>internal and egress networks"]
     FV[("files_data volume<br/>FILE_STORAGE=local")]
     WK["Worker: leased claims"]
     PG[("PostgreSQL 16<br/>66 migrations, app role")]
@@ -619,8 +619,12 @@ flowchart TD
   subgraph Restart["API restart or crash"]
     R1["Process stops"] -- TRIGGERS --> R2["Boot: READS every durable table"]
     R2 -- RECOVERS --> R3["Maps rebuilt: CURRENT data back"]
-    R2 -- "BLOCKS: database unreachable" --> R4["/ready reports not ready;<br/>the compose health check fails"]
-    R1 -. "PREVIEW data lost" .-> R5["Search history, maintenance switch, AI usage meter"]
+    R2 -- "BLOCKS: database unreachable at boot" --> R4["Process exits 1; nothing listens;<br/>compose restart: unless-stopped retries"]
+    R4 -- RECOVERS --> R2
+    R6["Database lost while running"] -- BLOCKS --> R7["/ready answers 503;<br/>the compose health check fails"]
+    R8["Writer lease lost"] -- "BLOCKS 503: Restart the service" --> R9["API shuts down; compose restarts it"]
+    R9 -- RECOVERS --> R2
+    R1 -. "PREVIEW data lost" .-> R5["Search history, maintenance switch,<br/>AI usage meter (only with billing on)"]
   end
   subgraph Write["Database error during a write"]
     W1["persist(): BEGIN ... error"] -- "ROLLBACK, Maps untouched" --> W2["500 with request id GAP-063"]
@@ -631,25 +635,32 @@ flowchart TD
     Q2 -- "no: logged, swallowed" --> Q3["Event lost GAP-041 (owner)"]
     Q2 -- yes --> Q4["Worker RECEIVES"]
     Q4 -- "transient error" --> Q5["Backoff, retry"] --> Q4
-    Q4 -- "attempts exhausted" --> Q6["dead: row kept in background_jobs"]
+    Q4 -- "attempts exhausted" --> Q6["dead STATE-006: row kept 7 days,<br/>then purged with other finished rows"]
+    Q4 -- "permanent error" --> Q7["failed STATE-006: no retry"]
   end
   subgraph Upload["File upload"]
-    U1["POST /files API-285"] -- VALIDATES --> U2{"Type, size, magic bytes"}
-    U2 -- "BLOCKS 422" --> U7["Message on the Résumés page"]
-    U2 --> U3{"clamd reachable?"}
+    U0["POST /files API-285"] -- "body over 5 MB: BLOCKS 413 (Fastify body limit)" --> U7["Message on the Résumés page"]
+    U0 -- AUTHORIZES --> U1{"Deployed with no scanner?"}
+    U1 -- "BLOCKS 503: uploads unavailable" --> U7
+    U1 -- no --> U2{"Type, size, magic bytes"}
+    U2 -- "BLOCKS 422" --> U7
+    U2 -- "50 files already: BLOCKS 409" --> U7
+    U2 --> U3{"clamd answers?"}
     U3 -- "BLOCKS 503: try again" --> U7
     U3 -- "infected: BLOCKS 422" --> U7
-    U3 -- clean --> U4["WRITES object, then row"]
-    U4 -- "row write fails: object removed" --> U7
+    U3 -- clean --> U4["WRITES object"]
+    U4 -- "store fails: BLOCKS 503" --> U7
+    U4 --> U5["WRITES row DB-114"]
+    U5 -- "row write fails: object removed,<br/>500 with request id" --> U7
   end
   subgraph Session["Session ends mid-task"]
     S1["Any call answers 401"] -- NAVIGATES --> S2["/login?return=…, reason shown"]
     S2 -- RECOVERS --> S3["Back on the same screen; apply drafts kept GAP-053"]
   end
   subgraph Mail["Email not configured"]
-    M1["Verify work email or ask for a reference"] -- "BLOCKS 503: fails closed GAP-004" --> M2["Screen says email is unavailable"]
+    M1["Staging or production: verify work email<br/>or ask for a reference"] -- "BLOCKS 503: fails closed GAP-004" --> M2["Screen says email is unavailable"]
   end
 ```
 
-Checked against: `apps/api/src/server.ts` (boot hydration, `persist`, `dispatchJob`, `/ready`), `apps/api/src/file-routes.ts` (scan and store order), `apps/worker/src/claim.ts`, `apps/web/src/lib/api.ts` (401 handling), `packages/domain/src/files.ts`.
+Checked against: `apps/api/src/server.ts` (boot hydration, `persist`, `dispatchJob` and its 7-day purge, `/ready`, the writer-lease hook), `apps/api/src/index.ts` (exit on boot failure), `deploy/oracle/compose.yaml` (`restart`), `apps/api/src/file-routes.ts` (scan and store order), `apps/worker/src/claim.ts`, `apps/web/src/lib/api.ts` (401 handling), `packages/domain/src/files.ts`.
 

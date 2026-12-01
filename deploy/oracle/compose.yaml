@@ -108,7 +108,7 @@ services:
 
   # Malware scanning for uploads (ADR-020). The Debian image is published
   # for linux/arm64 (Oracle Ampere A1). freshclam updates signatures over
-  # the egress network; clamd listens on 3310 on the internal network only.
+  # the egress network; clamd listens on 3310 with no port published to the host.
   # It needs about 1.5 GB of memory once signatures are loaded.
   clamav:
     image: clamav/clamav-debian:1.4
