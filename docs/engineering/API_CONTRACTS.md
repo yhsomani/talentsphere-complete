@@ -2,13 +2,19 @@
 
 Source cross-check: `431c425a`, 2026-10-23; error table, status codes, billing
 retry rules and the endpoint index re-checked against `50d9861` plus the pass-2
-fixes K-01…K-12, 2026-11-22. This document describes the checked-in HTTP
+fixes K-01…K-12, 2026-11-22; route ownership, the import rows, the 429 table and
+the index table syntax re-checked against `466ba74`, 2026-11-30 (documentation
+audit, [gap register](../governance/GAP_REGISTER.md) GAP-201). This document describes the checked-in HTTP
 implementation; it is not a live API or production acceptance result.
 
 ## Contract ownership
 
-- Routes: [server.ts](../../apps/api/src/server.ts), with Stripe routes in
-  [billing-stripe.ts](../../apps/api/src/billing-stripe.ts).
+- Routes: `buildApp` in [server.ts](../../apps/api/src/server.ts) keeps the
+  remaining routes and registers one module per feature,
+  `apps/api/src/*-routes.ts` (33 files at `466ba74`, ADR-022); Stripe routes are in
+  [billing-stripe.ts](../../apps/api/src/billing-stripe.ts). Parked routes
+  ([parked.ts](../../apps/api/src/parked.ts)) answer 404 in deployed
+  environments unless their flag is on.
 - Request fields, defaults and bounds: [contracts](../../packages/contracts/src/index.ts).
 - Business transitions: [domain modules](../../packages/domain/src/index.ts).
 - Roles, ownership and known exceptions: [route authorization](../system-model/06-route-authorization.md).
@@ -70,6 +76,11 @@ Limits that answer 429, besides the global limiter:
 | Sign-in attempts | `AUTH_RATE_LIMIT_MAX_REQUESTS` per 15 min per address + email | plugin |
 | Failed sign-ins for one account, from any address | `AUTH_ACCOUNT_FAILURE_MAX` (default 50) per 15 min; unknown emails behave identically. Each attempt is counted before the password check, so parallel guesses count against each other; a success clears the window | domain |
 | Erasure password checks | `AUTH_RATE_LIMIT_MAX_REQUESTS` per 15 min per account | plugin |
+| Sign-up | twice `AUTH_RATE_LIMIT_MAX_REQUESTS` per 15 min per address | plugin |
+| Password change (`POST /auth/password`) | `AUTH_RATE_LIMIT_MAX_REQUESTS` per 15 min per account (per address without a session) | plugin |
+| Password reset request | the sign-in limit, keyed separately per address + email | plugin |
+| Password reset confirm | `AUTH_RATE_LIMIT_MAX_REQUESTS` per 15 min per address | plugin |
+| Password reset emails for one account | 3 per hour (ADR-019) | domain |
 | Analytics ingest | 60 requests per minute per caller | plugin |
 | Activity ingest | 60 requests per minute per account | plugin |
 | Work-email codes | 1 per role per 60 s; 5 per account per hour; 10 per address per day | domain |
@@ -193,8 +204,9 @@ in-memory records (K-12). Neither changes a status code.
 The table below is a source-registration index, not an OpenAPI specification or
 proof that every branch ran. It was generated from the literal
 `app.<method>('<path>'` and `scope.<method>('<path>'` registrations in
-[server.ts](../../apps/api/src/server.ts) and
-[billing-stripe.ts](../../apps/api/src/billing-stripe.ts); source line numbers
+[server.ts](../../apps/api/src/server.ts),
+[billing-stripe.ts](../../apps/api/src/billing-stripe.ts) and the
+`apps/api/src/*-routes.ts` modules (rows are not grouped by file); source line numbers
 are no longer listed because they went stale on every change. Schemas are the
 named `.parse` calls inside each registration span; `handler` means inspect
 inline validation or the callback adapter. Response formats remain owned by the
@@ -253,8 +265,15 @@ Measured: 301 literal registrations, 298 unique method/path pairs; 144 of them i
 | `GET /api/v1/jobs/:id` | handler | P |
 | `GET /api/v1/jobs/:id/match` | handler | P |
 | `GET /api/v1/goals/mine` | handler | P |
-| `PUT /api/v1/goals/mine` | handler | P |
+| `PUT /api/v1/goals/mine` | `SetCareerGoalInputSchema` | P |
 | `DELETE /api/v1/goals/mine` | handler | P |
+| `POST /api/v1/imports` | `CreateImportInputSchema` | P |
+| `GET /api/v1/imports` | handler | P |
+| `GET /api/v1/imports/templates/:source` | `ImportTemplateParamsSchema` (params) | P |
+| `GET /api/v1/imports/:id` | handler | P |
+| `POST /api/v1/imports/:id/commit` | `CommitImportInputSchema` | P |
+| `POST /api/v1/imports/:id/undo` | handler | P |
+| `DELETE /api/v1/imports/:id` | handler | P |
 | `PATCH /api/v1/jobs/:id/status` | `UpdateJobStatusInputSchema` | P |
 | `POST /api/v1/job-templates` | `CreateJobTemplateInputSchema` | E |
 | `GET /api/v1/job-templates` | handler | E |
@@ -319,20 +338,20 @@ Measured: 301 literal registrations, 298 unique method/path pairs; 144 of them i
 | `POST /api/v1/challenges/:id/submit` | `SubmitChallengeSolutionInputSchema` | P |
 | `POST /api/v1/ai/assistant/query` | `AIAssistantQueryInputSchema` | E |
 | `GET /api/v1/xp/ledger` | handler | E |
-| `GET /api/v1/courses` | handler || P |
-| `POST /api/v1/courses` | `CreateCourseInputSchema` || P |
-| `GET /api/v1/courses/:id` | handler || P |
-| `POST /api/v1/courses/:id/modules` | `CreateCourseModuleInputSchema` || P |
-| `POST /api/v1/modules/:id/lessons` | `CreateLessonInputSchema` || P |
-| `POST /api/v1/courses/:id/publish` | handler || P |
-| `POST /api/v1/courses/:id/enroll` | handler || P |
-| `GET /api/v1/courses/:id/progress` | `CourseProgressResponseSchema` || P |
-| `POST /api/v1/lessons/:id/complete` | handler || P |
-| `GET /api/v1/certificates/:certificateNumber` | handler || P |
-| `GET /api/v1/verify/:hash` | handler || P |
-| `GET /api/v1/certificates/verify/:hash` | handler || P |
-| `GET /api/v1/certificates/my` | handler || P |
-| `POST /api/v1/certificates/:certificateNumber/revoke` | `RevokeCertificateInputSchema` || P |
+| `GET /api/v1/courses` | handler | P |
+| `POST /api/v1/courses` | `CreateCourseInputSchema` | P |
+| `GET /api/v1/courses/:id` | handler | P |
+| `POST /api/v1/courses/:id/modules` | `CreateCourseModuleInputSchema` | P |
+| `POST /api/v1/modules/:id/lessons` | `CreateLessonInputSchema` | P |
+| `POST /api/v1/courses/:id/publish` | handler | P |
+| `POST /api/v1/courses/:id/enroll` | handler | P |
+| `GET /api/v1/courses/:id/progress` | `CourseProgressResponseSchema` | P |
+| `POST /api/v1/lessons/:id/complete` | handler | P |
+| `GET /api/v1/certificates/:certificateNumber` | handler | P |
+| `GET /api/v1/verify/:hash` | handler | P |
+| `GET /api/v1/certificates/verify/:hash` | handler | P |
+| `GET /api/v1/certificates/my` | handler | P |
+| `POST /api/v1/certificates/:certificateNumber/revoke` | `RevokeCertificateInputSchema` | P |
 | `GET /api/v1/threads` | handler | P |
 | `POST /api/v1/threads` | `CreateThreadInputSchema` | P |
 | `GET /api/v1/threads/:id` | handler | P |
@@ -464,15 +483,15 @@ Measured: 301 literal registrations, 298 unique method/path pairs; 144 of them i
 | `GET /api/v1/search/history` | handler | E |
 | `DELETE /api/v1/search/history` | `ClearSearchHistoryInputSchema` | E |
 | `POST /api/v1/moderation/scan` | `ScanContentInputSchema` | E |
-| `POST /api/v1/moderation/reports` | `CreateModerationReportInputSchema` || P |
-| `GET /api/v1/moderation/reports/my` | handler || P |
-| `GET /api/v1/moderation/reports` | handler || P |
-| `GET /api/v1/moderation/reports/:id` | handler || P |
-| `PATCH /api/v1/moderation/reports/:id/status` | `UpdateModerationReportStatusInputSchema` || P |
-| `POST /api/v1/moderation/reports/:id/resolve` | `ResolveModerationReportInputSchema` || P |
-| `POST /api/v1/moderation/reports/:id/appeal` | `CreateModerationAppealInputSchema` || P |
-| `GET /api/v1/moderation/appeals` | handler || P |
-| `POST /api/v1/moderation/appeals/:id/review` | `ReviewModerationAppealInputSchema` || P |
+| `POST /api/v1/moderation/reports` | `CreateModerationReportInputSchema` | P |
+| `GET /api/v1/moderation/reports/my` | handler | P |
+| `GET /api/v1/moderation/reports` | handler | P |
+| `GET /api/v1/moderation/reports/:id` | handler | P |
+| `PATCH /api/v1/moderation/reports/:id/status` | `UpdateModerationReportStatusInputSchema` | P |
+| `POST /api/v1/moderation/reports/:id/resolve` | `ResolveModerationReportInputSchema` | P |
+| `POST /api/v1/moderation/reports/:id/appeal` | `CreateModerationAppealInputSchema` | P |
+| `GET /api/v1/moderation/appeals` | handler | P |
+| `POST /api/v1/moderation/appeals/:id/review` | `ReviewModerationAppealInputSchema` | P |
 | `POST /api/v1/jobs/saved-searches` | `CreateSavedSearchInputSchema` | P |
 | `GET /api/v1/jobs/saved-searches` | handler | P |
 | `GET /api/v1/jobs/saved-searches/:id` | handler | P |

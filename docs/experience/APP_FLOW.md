@@ -1,27 +1,33 @@
 # TalentSphere — APP_FLOW.md v6.0
 
-Source cross-check: `431c425a`, 2026-10-23. The table below is the current
-router; numbered sections retain the intended journey model and are not acceptance
+Source cross-check: `431c425a`, 2026-10-23; the route table, durability labels and
+the as-wired journey diagrams re-checked against `466ba74`, 2026-11-30 (documentation
+audit; UX gaps are in the [gap register](../governance/GAP_REGISTER.md) §2.4 and §2.5).
+The table below is the current router; numbered sections retain the intended journey model and are not acceptance
 claims. Request/error behavior is owned by [API_CONTRACTS.md](../engineering/API_CONTRACTS.md).
 
 ## Current browser routes
 
-`App.tsx` wraps authenticated workspaces with `RequireAuth` (token presence only).
-`SessionProvider` loads current user/profile/memberships from the API. Server
-permissions still decide every protected action. A missing token redirects to
+`App.tsx` mounts 33 child routes under one `Layout`; 20 are wrapped with `RequireAuth`,
+which checks only the non-secret signed-in marker (the session itself is the httpOnly
+cookie, ADR-019). No route has a role guard: Admin and Hiring check the role inside the
+page. `SessionProvider` loads current user/profile/memberships from the API. Server
+permissions still decide every protected action. A missing marker redirects to
 `/login?return=...`; the login helper validates local return paths.
 
 | Routes | UI access / purpose |
 | --- | --- |
 | `/`, `/login`, `/signup` | Public landing and credentials |
+| `/forgot-password`, `/reset-password` | Public password reset by emailed link (ADR-019) |
 | `/jobs`, `/jobs/:id` | Public browsing; application requires authentication |
 | `/reference/:id` | Public shell; emailed token authorizes reference access/submission |
 | `/verify/:hash` | Public proof verification |
 | `/checkout`, `/privacy`, `/terms` | Public shells; purchase/account calls need a session; legal text is draft |
 | `/dashboard`, `/profile`, `/settings` | Guarded account workspaces |
-| `/applications`, `/evidence`, `/assessments` | Guarded application/evidence/challenge workflows |
-| `/portfolio`, `/resumes`, `/network` | Guarded, with ephemeral feature state |
-| `/learning`, `/learning/:id`, `/career` | Guarded course and career views; incomplete durable journey |
+| `/applications`, `/evidence`, `/assessments` | Guarded application/evidence/challenge workflows. `/assessments` has no link anywhere in the UI (GAP-061) |
+| `/import`, `/goal` | Guarded profile import (reached from Evidence, ADR-033) and career goal (reached from Profile → Skills, ADR-034); both durable |
+| `/portfolio`, `/resumes`, `/network` | Guarded. Portfolio and connections are durable; resumes and Network's people search are ephemeral. All three are reachable only through the Ctrl/Cmd+K palette (GAP-061) |
+| `/learning`, `/learning/:id`, `/career` | Guarded course and career views. Courses, enrolment, progress and certificates are durable; Career readiness reads ephemeral skill freshness without a notice (GAP-060). Learning is palette-only |
 | `/notifications`, `/messages`, `/messages/:id` | Guarded messaging and notifications |
 | `/hiring`, `/hiring/jobs/:id`, `/admin` | Guarded shells; API role/ownership checks remain essential |
 | `*` | NotFoundPage |
@@ -31,6 +37,56 @@ permissions still decide every protected action. A missing token redirects to
 `/articles/:id`, `/communities`, `/events` and `/institution/*` below are planned
 browser routes, not mounted routes. Backend endpoints with similar names do not
 make those pages exist.
+
+### Journeys as wired (2026-11-30)
+
+These diagrams show what the screens actually connect today. Dotted lines are
+indirect (email, notification) or keyboard-palette-only paths.
+
+```mermaid
+flowchart TD
+  L["/ Landing"] --> SU["/signup (POST /auth/register)"]
+  L --> J["/jobs (GET /jobs)"]
+  SU --> D["/dashboard"]
+  D --> EV["/evidence: add role (POST /candidates/work-history)"]
+  EV --> VE["Verify work email (POST .../verify-email)"]
+  EV --> RR["Request reference (POST .../references/request)"]
+  RR -.->|"emailed link"| RF["/reference/:id (referee, public)"]
+  EV --> IM["/import"]
+  D --> J
+  J --> JD["/jobs/:id (GET /jobs/:id/match)"]
+  JD -->|"anonymous"| LG["/login?return=/jobs/:id"]
+  LG --> JD
+  JD -->|"POST /jobs/:id/apply"| AP["/applications"]
+  AP -->|"withdraw only"| WD["withdrawn"]
+  AP -.->|"hiring team acts"| NT["/notifications (bell)"]
+  NT --> MS["/messages/:id (reply)"]
+  D --> PR["/profile (account menu)"]
+  PR --> GO["/goal (link in Skills)"]
+  PR --> CA["/career (link in Skills, ephemeral)"]
+  D -.->|"Ctrl+K only"| PF["/portfolio, /resumes, /network, /learning"]
+  AS["/assessments (no entry point)"]
+```
+
+```mermaid
+flowchart TD
+  L["/ Landing: Start hiring"] --> SU["/signup?role=recruiter"]
+  SU --> H["/hiring"]
+  H -->|"no org yet"| ORG["Create organization (POST /organizations)"]
+  ORG --> H
+  H -->|"POST /jobs (draft)"| JB["Job draft"]
+  JB -->|"PATCH /jobs/:id/status: published"| PUB["Published, visible on /jobs"]
+  H --> HJ["/hiring/jobs/:id (GET /jobs/:id/applications)"]
+  HJ -->|"POST /applications/:id/transition"| ST["in_review, shortlisted, interviewing, offered, hired or rejected"]
+  HJ -->|"Message: POST /threads"| CV["/messages/:id"]
+  HJ -->|"PATCH status"| PC["paused or closed"]
+  D["/dashboard (org jobs summary)"] --> H
+```
+
+Missing against the target journeys below: onboarding (GAP-052), candidate offer
+accept or decline (GAP-050), draft autosave although durable draft APIs exist
+(GAP-053), recruiter sourcing, interview scheduling and scorecards (GAP-051), and
+any institution or hiring-manager-specific screen (GAP-055).
 
 ## 1. Navigation Model
 

@@ -1,6 +1,8 @@
 # TalentSphere — UI_UX_DESIGN_SYSTEM.md v6.0
 
 > **Status: design target.** Sections 1 to 9 and the screen families are intended. The built screens are the files in `apps/web/src/pages/`, and the built tokens are in `packages/ui`. The state list (section 5) and micro-interactions (section 6) are not verified against the running app.
+>
+> **Built versus target (checked against `466ba74`, 2026-11-30).** Not built: dark mode, bottom navigation and bottom sheets on mobile, a sidebar on desktop (the app has a one-row header and an overlay menu at every width), the SYNCING state, and the onboarding, skill-explorer, recruiter-search, interview, community and institution screen families. `packages/ui/src/tokens.ts` has no radius, z-index or focus tokens; its motion durations are 150/250/400 ms, not the 120/200/320 ms below; `apps/web/src/styles/layout.css` repeats the palette as literal hex. Built and working: skip link, route announcer, focus trap in dialogs, labelled inputs, alert and status roles, the RESTRICTED state, and an OFFLINE banner. See GAP-066 in the [gap register](../governance/GAP_REGISTER.md).
 
 ## 1. Design Intent
 

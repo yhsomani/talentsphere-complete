@@ -32,7 +32,8 @@ Read `docs/ARCHITECTURE.md` (what is built) before changing code. `docs/SSOT.md`
 - Build files are read-only for AI agents: `package.json`, lockfiles, `tsconfig*`, `vite*`/`vitest*`/`playwright.config.*`, `.github/`, `deploy/`, Dockerfiles, and the Prettier and git ignore files. Ask first (see `AGENTS.md`).
 - Business rules live only in `packages/domain`. Routes call them and never restate them.
 - Do not weaken auth, RLS, rate limits, or the honesty and migration tests (`persistence-honesty`, `database-migrations`).
-- Do not call a feature "implemented" from documentation. Check `docs/reports/FEATURE_STATUS_2026-10-21.md`.
+- Do not call a feature "implemented" from documentation. Check the code, then the status read order in `docs/INDEX.md` ("Is feature X built?"): `docs/reports/DOCS_AUDIT_2026-11-30.md` §3, the generated `docs/mindmap/quality/DOC_CODE_RECONCILIATION.md`, and only then the dated `docs/reports/FEATURE_STATUS_2026-10-21.md`.
+- Before starting work, check `docs/governance/GAP_REGISTER.md` and `docs/governance/IMPLEMENTATION_TRACKER.md` for the item; update them, and the canonical doc that owns the subject (`docs/INDEX.md`, "Canonical set"), in the same change.
 - Verify user-visible changes in the running app with Reticle before reporting them done (block below).
 - Do not commit or push unless asked.
 

@@ -100,10 +100,16 @@ dur_txt = read('apps/api/src/durability.ts')
 durable = set(re.findall(r"'((?:GET|POST|PUT|PATCH|DELETE) /[^']+)'", dur_txt))
 
 # ------------------------------------------------------------------ API routes
-srv_files = ['apps/api/src/server.ts', 'apps/api/src/billing-stripe.ts']
+# server.ts keeps the remaining routes; ADR-022 moves one feature per file into
+# apps/api/src/*-routes.ts, so every route module is scanned.
+srv_files = ['apps/api/src/server.ts', 'apps/api/src/billing-stripe.ts'] + sorted(
+    'apps/api/src/' + n for n in os.listdir(os.path.join(ROOT, 'apps/api/src')) if n.endswith('-routes.ts'))
 server_txt = read('apps/api/src/server.ts')
-imp_block = re.search(r"import \{(.*?)\} from '@talentsphere/domain';", server_txt, re.S)
-domain_imports = set(re.findall(r"\b(\w+)\b", imp_block.group(1))) if imp_block else set()
+domain_imports = set()
+for _f in srv_files:
+    imp_block = re.search(r"import \{(.*?)\} from '@talentsphere/domain';", read(_f), re.S)
+    if imp_block:
+        domain_imports |= set(re.findall(r"\b(\w+)\b", imp_block.group(1)))
 
 route_re = re.compile(r"^[ \t]*(?:app|scope)\.(get|post|put|patch|delete)(?:<[^>]*>)?\(\s*(?:\n\s*)?(['\"`])(/[^'\"`]*)\2", re.M)
 

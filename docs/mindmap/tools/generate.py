@@ -832,8 +832,8 @@ w('architecture/API_ARCHITECTURE.md', f"""# API Architecture and Endpoint Invent
 
 | Concern | Behaviour | Evidence |
 | --- | --- | --- |
-| Authentication | Bearer token verified by `verifySessionToken`; `extractUser` throws UNAUTHENTICATED; `resolveSession` re-checks account state, revocation and password-change cut-off | server.ts `extractUser`, `resolveSession` |
-| Authorization | Mostly per-handler: ownership checks and guard functions (`canViewProfile`, `canManageJobs`, ...); explicit role check `platform_admin` in {sum(1 for n in apis if 'platform_admin' in n['roles'])} endpoints | server.ts handlers |
+| Authentication | Signed session token from the httpOnly `ts_session` cookie (browser; state-changing cookie requests also need `X-TalentSphere-CSRF: 1` and an allowed Origin) or an `Authorization: Bearer` header (API clients), verified by `verifySessionToken` (`session-cookie.ts`, ADR-019); `extractUser` throws UNAUTHENTICATED; `resolveSession` re-checks account state, revocation and password-change cut-off | server.ts `extractUser`, `resolveSession` |
+| Authorization | Mostly per-handler: ownership checks and guard functions (`canViewProfile`, `canManageJobs`, ...); explicit role check `platform_admin` in {sum(1 for n in apis if 'platform_admin' in n['roles'])} endpoints; organization roles in `packages/domain/src/org-roles.ts` (ADR-032) | server.ts and `*-routes.ts` handlers |
 | Rate limiting | Global `@fastify/rate-limit`, keyed per user id or IP; per-route overrides on auth routes; health routes exempt | server.ts `app.register(rateLimit)` |
 | Security headers / CORS | helmet (CSP only when deployed); CORS from `CORS_ALLOWED_ORIGINS` | server.ts |
 | Error envelope | `{{ error: {{ code, message, request_id, details? }} }}`; ZodError → VALIDATION_FAILED with issue list | server.ts `setErrorHandler` |
@@ -877,7 +877,7 @@ Evidence-based description of what the code does. For the *intended* architectur
 
 ## 1. Shape
 
-- Fastify 5 modular monolith in one file group: `apps/api/src/server.ts` ({len(read('apps/api/src/server.ts').splitlines()):,} lines) registers every route; domain rules are pure functions in `packages/domain/src` ({len(mods_dom)} modules, {len(rules)} exported functions/classes); request/response schemas in `packages/contracts/src/index.ts` ({types['SCH']} schemas).
+- Fastify 5 modular monolith: `buildApp` in `apps/api/src/server.ts` ({len(read('apps/api/src/server.ts').splitlines()):,} lines) wires hooks and storage, keeps the remaining routes and registers one route module per feature (`apps/api/src/*-routes.ts`, {len(glob.glob('apps/api/src/*-routes.ts'))} files, ADR-022); domain rules are pure functions in `packages/domain/src` ({len(mods_dom)} modules, {len(rules)} exported functions/classes); request/response schemas in `packages/contracts/src/index.ts` ({types['SCH']} schemas).
 - Controllers/handlers/services are not separate layers: a handler parses with a contract schema, calls domain functions, then persists. There is no `controller/service/repository` directory structure.
 - **Persistence boundary** `apps/api/src/storage/index.ts`: mode `pg` (default) or `memory`; no automatic fallback. Core loop entities persist through `persist(...)` → `core-store.ts`; other stores: account metadata, erasure requests, saved searches, saved jobs, admin audit, feature flags, billing, background jobs.
 - **Durable vs ephemeral**: {n_dur} of {len(apis)} endpoints are in `DURABLE_ROUTES`; the other {len(apis) - n_dur} keep state in process memory and are labelled `ephemeral` in a response header (ADR-015).
@@ -925,8 +925,8 @@ React 19 + TypeScript + Vite, `react-router-dom`. Server state is a small `fetch
 | Routing | {len(A['routes_web'])} route entries under a single `Layout` route; {sum(1 for n in scrs if n['guarded'])} guarded with `RequireAuth`; `*` → NotFoundPage | `App.tsx` |
 | Global state | One React context (`SessionContext`): `status` anonymous/loading/ready/error, user, profile, memberships, `isRecruiter`, `isRestricted` | `lib/SessionContext.tsx` |
 | Local state | `useState`/`useEffect` per page; no shared cache layer | pages |
-| API client | `apiFetch` (adds Bearer token; one 401 policy) and `apiJson` (JSON, 20 s timeout, `ApiError` with server message) | `lib/api.ts` |
-| Storage | `localStorage` keys `talentsphere_token`, `talentsphere_user`; `sessionStorage` `talentsphere_session_ended`; no IndexedDB use found | `lib/session.ts` |
+| API client | `apiFetch` (sends the `ts_session` cookie with `credentials: 'same-origin'` and the `X-TalentSphere-CSRF` header, ADR-019; one 401 policy) and `apiJson` (JSON, 20 s timeout, `ApiError` with server message) | `lib/api.ts` |
+| Storage | `localStorage` key `talentsphere_user` (non-secret signed-in marker; the legacy `talentsphere_token` key is only removed); `sessionStorage` `talentsphere_session_ended`; no IndexedDB use found | `lib/session.ts` |
 | Offline / PWA | web manifest {'present' if has_manifest else 'absent'}; `usePwaCapability` only *detects* display mode and a controlling service worker. Service-worker registration in `apps/web`: {', '.join(sw_registration) or '**none**'}, so there is no offline cache, sync or queue | `pwa.ts`, `public/manifest.webmanifest` |
 | Hooks | `usePageMeta` (title/description) and `usePwaCapability`; no data-fetching hooks | `hooks/usePageMeta.ts`, `pwa.ts` |
 | Client libraries | `api` (fetch helpers), `session` (storage + `talentsphere:session` event), `notifications` (`talentsphere:notifications-changed` event, link targets), `format` (dates, money, status labels, `safeHref`), `idempotency`, `career`, `course`, `messages`, `types` | `lib/*.ts` |
@@ -1427,7 +1427,7 @@ checks.append(('Every feature-like node has a status', not nostatus, f'{len(nost
 dup_logical = collections.Counter((n['type'], n['name']) for n in nodes.values() if n['type'] in ('API', 'SCR', 'DB', 'RULE', 'COMP', 'EXT', 'ROLE', 'SCH'))
 dups = [k for k, c in dup_logical.items() if c > 1]
 checks.append(('No duplicate logical entities (type+name)', not dups, f'{len(dups)} duplicates: {dups[:5]}'))
-routes_in_src = sum(len(re.findall(r"^[ \t]*(?:app|scope)\.(?:get|post|put|patch|delete)(?:<[^>]*>)?\(", read(f), re.M)) for f in ('apps/api/src/server.ts', 'apps/api/src/billing-stripe.ts'))
+routes_in_src = sum(len(re.findall(r"^[ \t]*(?:app|scope)\.(?:get|post|put|patch|delete)(?:<[^>]*>)?\(", read(f), re.M)) for f in ['apps/api/src/server.ts', 'apps/api/src/billing-stripe.ts'] + sorted(glob.glob('apps/api/src/*-routes.ts')))
 checks.append(('Endpoint inventory reconciles with a separate grep of registrations', routes_in_src == len(apis), f'grep {routes_in_src} vs inventory {len(apis)}'))
 checks.append(('Screens reconcile with <Route> elements that render a *Page', len(scrs) == len([r for r in A['routes_web'] if r['comp']]), f'{len(scrs)} vs {len([r for r in A["routes_web"] if r["comp"]])}'))
 mig_tables = sum(len(re.findall(r"CREATE TABLE(?: IF NOT EXISTS)?\s+(?:public\.)?(\w+)", read(f), re.I)) for f in glob.glob('supabase/migrations/*.sql'))

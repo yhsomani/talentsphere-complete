@@ -1,6 +1,6 @@
 # API and Dependency Graph
 
-Generated from the graph at `eb166ea`. Back to the [feature catalog](FEATURE_CATALOG.md). Per-endpoint detail is in each module file and in [`architecture/API_ARCHITECTURE.md`](../architecture/API_ARCHITECTURE.md).
+Generated from the graph at `032f241`. Back to the [feature catalog](FEATURE_CATALOG.md). Per-endpoint detail is in each module file and in [`architecture/API_ARCHITECTURE.md`](../architecture/API_ARCHITECTURE.md).
 
 ## API module to domain module (edge label = calls from endpoints)
 
@@ -16,7 +16,7 @@ flowchart LR
   api_ai["api/ai"]
   api_ai -->|10| domain_ai_gateway["domain/ai-gateway"]
   api_ai -->|2| domain_assessment["domain/assessment"]
-  api_ai -->|3| domain_core["domain/core"]
+  api_ai -->|2| domain_core["domain/core"]
   api_alumni["api/alumni"]
   api_alumni -->|8| domain_alumni_networks["domain/alumni-networks"]
   api_alumni -->|9| domain_core["domain/core"]
@@ -29,8 +29,8 @@ flowchart LR
   api_applications -->|7| domain_core["domain/core"]
   api_applications -->|1| domain_notifications["domain/notifications"]
   api_auth["api/auth"]
-  api_auth -->|13| domain_auth["domain/auth"]
-  api_auth -->|4| domain_core["domain/core"]
+  api_auth -->|18| domain_auth["domain/auth"]
+  api_auth -->|5| domain_core["domain/core"]
   api_auth -->|1| domain_profile["domain/profile"]
   api_billing["api/billing"]
   api_billing -->|6| domain_billing["domain/billing"]
@@ -60,14 +60,25 @@ flowchart LR
   api_evidence -->|8| domain_evidence["domain/evidence"]
   api_evidence -->|2| domain_profile["domain/profile"]
   api_feature_flags["api/feature-flags"]
+  api_feature_flags -->|1| domain_admin["domain/admin"]
   api_feature_flags -->|3| domain_auth["domain/auth"]
   api_feature_flags -->|1| domain_core["domain/core"]
+  api_feature_flags -->|1| domain_org_roles["domain/org-roles"]
   api_feedback["api/feedback"]
   api_feedback -->|1| domain_application_feedback["domain/application-feedback"]
+  api_files["api/files"]
+  api_files -->|2| domain_core["domain/core"]
+  api_files -->|1| domain_files["domain/files"]
   api_gamification["api/gamification"]
   api_gamification -->|4| domain_gamification["domain/gamification"]
-  api_gamification -->|2| domain_settings["domain/settings"]
+  api_goals["api/goals"]
+  api_goals -->|1| domain_career_goals["domain/career-goals"]
   api_health["api/health"]
+  api_imports["api/imports"]
+  api_imports -->|2| domain_core["domain/core"]
+  api_imports -->|1| domain_evidence["domain/evidence"]
+  api_imports -->|10| domain_imports["domain/imports"]
+  api_imports -->|1| domain_work_history_graph["domain/work-history-graph"]
   api_internal["api/internal"]
   api_interviews["api/interviews"]
   api_interviews -->|14| domain_core["domain/core"]
@@ -78,11 +89,12 @@ flowchart LR
   api_jobs["api/jobs"]
   api_jobs -->|3| domain_application_drafts["domain/application-drafts"]
   api_jobs -->|1| domain_applications["domain/applications"]
-  api_jobs -->|15| domain_core["domain/core"]
+  api_jobs -->|16| domain_core["domain/core"]
   api_jobs -->|1| domain_evidence["domain/evidence"]
   api_jobs -->|1| domain_job_templates["domain/job-templates"]
   api_jobs -->|2| domain_jobs["domain/jobs"]
   api_jobs -->|5| domain_saved_searches["domain/saved-searches"]
+  api_jobs -->|1| domain_skill_signals["domain/skill-signals"]
   api_learning["api/learning"]
   api_learning -->|2| domain_core["domain/core"]
   api_learning -->|5| domain_learning_impact["domain/learning-impact"]
@@ -106,22 +118,22 @@ flowchart LR
   api_organizations -->|1| domain_application_feedback["domain/application-feedback"]
   api_organizations -->|1| domain_billing["domain/billing"]
   api_organizations -->|6| domain_core["domain/core"]
+  api_organizations -->|1| domain_org_roles["domain/org-roles"]
   api_organizations -->|1| domain_stripe_billing["domain/stripe-billing"]
   api_portfolio["api/portfolio"]
   api_portfolio -->|3| domain_core["domain/core"]
-  api_portfolio -->|1| domain_gamification["domain/gamification"]
   api_portfolio -->|2| domain_networking["domain/networking"]
-  api_portfolio -->|4| domain_portfolio["domain/portfolio"]
+  api_portfolio -->|6| domain_portfolio["domain/portfolio"]
   api_profile["api/profile"]
   api_profile -->|1| domain_analytics["domain/analytics"]
   api_profile -->|3| domain_core["domain/core"]
   api_profile -->|2| domain_notifications["domain/notifications"]
+  api_profile -->|1| domain_org_roles["domain/org-roles"]
   api_profile -->|2| domain_profile["domain/profile"]
   api_ready["api/ready"]
   api_recruiter["api/recruiter"]
   api_recruiter -->|3| domain_behavioral_talent_discovery["domain/behavioral-talent-discovery"]
   api_recruiter -->|13| domain_core["domain/core"]
-  api_recruiter -->|1| domain_profile["domain/profile"]
   api_recruiter -->|4| domain_talent_pool_intelligence["domain/talent-pool-intelligence"]
   api_recruiter -->|4| domain_talent_segmentation["domain/talent-segmentation"]
   api_references["api/references"]
@@ -138,7 +150,6 @@ flowchart LR
   api_reputation -->|8| domain_reputation_engine["domain/reputation-engine"]
   api_resumes["api/resumes"]
   api_resumes -->|5| domain_core["domain/core"]
-  api_resumes -->|1| domain_networking["domain/networking"]
   api_resumes -->|4| domain_resumes["domain/resumes"]
   api_salaries["api/salaries"]
   api_salaries -->|2| domain_core["domain/core"]
@@ -149,10 +160,11 @@ flowchart LR
   api_settings["api/settings"]
   api_settings -->|2| domain_auth["domain/auth"]
   api_settings -->|3| domain_core["domain/core"]
-  api_settings -->|5| domain_settings["domain/settings"]
+  api_settings -->|6| domain_settings["domain/settings"]
   api_settings -->|1| domain_stripe_billing["domain/stripe-billing"]
   api_skills["api/skills"]
   api_skills -->|1| domain_admin["domain/admin"]
+  api_skills -->|1| domain_career_goals["domain/career-goals"]
   api_skills -->|12| domain_core["domain/core"]
   api_skills -->|3| domain_peer_credibility["domain/peer-credibility"]
   api_skills -->|4| domain_skill_decay["domain/skill-decay"]
@@ -160,7 +172,11 @@ flowchart LR
   api_skills -->|2| domain_skills["domain/skills"]
   api_threads["api/threads"]
   api_threads -->|5| domain_core["domain/core"]
+  api_threads -->|1| domain_gamification["domain/gamification"]
   api_threads -->|8| domain_messaging["domain/messaging"]
+  api_threads -->|1| domain_networking["domain/networking"]
+  api_threads -->|1| domain_profile["domain/profile"]
+  api_threads -->|2| domain_settings["domain/settings"]
   api_verify["api/verify"]
   api_verify -->|1| domain_core["domain/core"]
   api_verify -->|1| domain_evidence["domain/evidence"]
@@ -184,14 +200,17 @@ flowchart LR
   web_dashboard["web/dashboard"] -->|1| api_jobs["api/jobs"]
   web_dashboard["web/dashboard"] -->|2| api_organizations["api/organizations"]
   web_evidence["web/evidence"] -->|17| api_candidates["api/candidates"]
+  web_forgot_password["web/forgot-password"] -->|2| api_auth["api/auth"]
+  web_goal["web/goal"] -->|6| api_goals["api/goals"]
   web_hiring["web/hiring"] -->|3| api_applications["api/applications"]
   web_hiring["web/hiring"] -->|16| api_jobs["api/jobs"]
   web_hiring["web/hiring"] -->|5| api_organizations["api/organizations"]
   web_hiring["web/hiring"] -->|1| api_skills["api/skills"]
   web_hiring["web/hiring"] -->|2| api_threads["api/threads"]
+  web_import["web/import"] -->|19| api_imports["api/imports"]
   web_jobs["web/jobs"] -->|4| api_applications["api/applications"]
   web_jobs["web/jobs"] -->|1| api_evidence["api/evidence"]
-  web_jobs["web/jobs"] -->|4| api_jobs["api/jobs"]
+  web_jobs["web/jobs"] -->|5| api_jobs["api/jobs"]
   web_learning["web/learning"] -->|10| api_courses["api/courses"]
   web_learning["web/learning"] -->|2| api_lessons["api/lessons"]
   web_login["web/login"] -->|2| api_auth["api/auth"]
@@ -204,6 +223,7 @@ flowchart LR
   web_profile["web/profile"] -->|4| api_settings["api/settings"]
   web_reference["web/reference"] -->|2| api_candidates["api/candidates"]
   web_reference["web/reference"] -->|1| api_references["api/references"]
+  web_reset_password["web/reset-password"] -->|2| api_auth["api/auth"]
   web_resumes["web/resumes"] -->|3| api_resumes["api/resumes"]
   web_settings["web/settings"] -->|3| api_settings["api/settings"]
   web_shared_components["web/shared-components"] -->|2| api_auth["api/auth"]
@@ -219,50 +239,53 @@ flowchart LR
 
 ## API module to tables written
 
-| Module            | Tables (writing endpoints)                                                                                                                                                   |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| api/activity      | none (ephemeral or read-only)                                                                                                                                                |
-| api/admin         | users (2)                                                                                                                                                                    |
-| api/ai            | none (ephemeral or read-only)                                                                                                                                                |
-| api/alumni        | none (ephemeral or read-only)                                                                                                                                                |
-| api/analytics     | none (ephemeral or read-only)                                                                                                                                                |
-| api/applications  | application_evidence (1), job_applications (1), notifications (1)                                                                                                            |
-| api/auth          | profiles (1), revoked_sessions (1), users (4)                                                                                                                                |
-| api/billing       | none (ephemeral or read-only)                                                                                                                                                |
-| api/candidates    | employment_references (3), notifications (1), verified_work_histories (4), work_history_email_challenges (2)                                                                 |
-| api/career        | none (ephemeral or read-only)                                                                                                                                                |
-| api/certificates  | messages (1), notifications (1), thread_participants (1)                                                                                                                     |
-| api/challenges    | evidence (1), evidence_skills (1)                                                                                                                                            |
-| api/connections   | none (ephemeral or read-only)                                                                                                                                                |
-| api/courses       | none (ephemeral or read-only)                                                                                                                                                |
-| api/evidence      | evidence (4), evidence_skills (4)                                                                                                                                            |
-| api/feature-flags | none (ephemeral or read-only)                                                                                                                                                |
-| api/feedback      | none (ephemeral or read-only)                                                                                                                                                |
-| api/gamification  | none (ephemeral or read-only)                                                                                                                                                |
-| api/health        | none (ephemeral or read-only)                                                                                                                                                |
-| api/internal      | none (ephemeral or read-only)                                                                                                                                                |
-| api/interviews    | application_evidence (1), job_applications (1)                                                                                                                               |
-| api/job-templates | job_skills (1), jobs (1)                                                                                                                                                     |
-| api/jobs          | application_evidence (1), job_applications (1), job_skills (2), jobs (2), notifications (1)                                                                                  |
-| api/learning      | none (ephemeral or read-only)                                                                                                                                                |
-| api/lessons       | evidence (1), evidence_skills (1)                                                                                                                                            |
-| api/moderation    | job_skills (1), jobs (1), users (2)                                                                                                                                          |
-| api/modules       | none (ephemeral or read-only)                                                                                                                                                |
-| api/networking    | none (ephemeral or read-only)                                                                                                                                                |
-| api/notifications | notification_preferences (1), notifications (1)                                                                                                                              |
-| api/organizations | org_memberships (2), organizations (1)                                                                                                                                       |
-| api/portfolio     | none (ephemeral or read-only)                                                                                                                                                |
-| api/profile       | notifications (1), profiles (1)                                                                                                                                              |
-| api/ready         | none (ephemeral or read-only)                                                                                                                                                |
-| api/recruiter     | none (ephemeral or read-only)                                                                                                                                                |
-| api/references    | none (ephemeral or read-only)                                                                                                                                                |
-| api/referrals     | application_evidence (1), job_applications (1)                                                                                                                               |
-| api/reputation    | none (ephemeral or read-only)                                                                                                                                                |
-| api/resumes       | none (ephemeral or read-only)                                                                                                                                                |
-| api/salaries      | none (ephemeral or read-only)                                                                                                                                                |
-| api/search        | none (ephemeral or read-only)                                                                                                                                                |
-| api/settings      | application_evidence (1), evidence (1), job_applications (1), messages (1), notifications (1), profiles (2), thread_participants (1), users (1), verified_work_histories (1) |
-| api/skills        | skills (1)                                                                                                                                                                   |
-| api/threads       | message_threads (2), notifications (1), thread_participants (4)                                                                                                              |
-| api/verify        | none (ephemeral or read-only)                                                                                                                                                |
-| api/xp            | none (ephemeral or read-only)                                                                                                                                                |
+| Module            | Tables (writing endpoints)                                                                                                                                                                       |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| api/activity      | none (ephemeral or read-only)                                                                                                                                                                    |
+| api/admin         | users (2)                                                                                                                                                                                        |
+| api/ai            | none (ephemeral or read-only)                                                                                                                                                                    |
+| api/alumni        | none (ephemeral or read-only)                                                                                                                                                                    |
+| api/analytics     | none (ephemeral or read-only)                                                                                                                                                                    |
+| api/applications  | application_evidence (1), job_applications (1), notifications (1)                                                                                                                                |
+| api/auth          | profiles (1), revoked_sessions (1), users (5)                                                                                                                                                    |
+| api/billing       | none (ephemeral or read-only)                                                                                                                                                                    |
+| api/candidates    | employment_references (3), notifications (1), verified_work_histories (4), work_history_email_challenges (2)                                                                                     |
+| api/career        | none (ephemeral or read-only)                                                                                                                                                                    |
+| api/certificates  | messages (1), notifications (1), thread_participants (1)                                                                                                                                         |
+| api/challenges    | evidence (1), evidence_skills (1)                                                                                                                                                                |
+| api/connections   | none (ephemeral or read-only)                                                                                                                                                                    |
+| api/courses       | none (ephemeral or read-only)                                                                                                                                                                    |
+| api/evidence      | evidence (4), evidence_skills (4)                                                                                                                                                                |
+| api/feature-flags | none (ephemeral or read-only)                                                                                                                                                                    |
+| api/feedback      | none (ephemeral or read-only)                                                                                                                                                                    |
+| api/files         | none (ephemeral or read-only)                                                                                                                                                                    |
+| api/gamification  | none (ephemeral or read-only)                                                                                                                                                                    |
+| api/goals         | none (ephemeral or read-only)                                                                                                                                                                    |
+| api/health        | none (ephemeral or read-only)                                                                                                                                                                    |
+| api/imports       | evidence (3), evidence_skills (2), import_batches (4), verified_work_histories (3)                                                                                                               |
+| api/internal      | none (ephemeral or read-only)                                                                                                                                                                    |
+| api/interviews    | application_evidence (1), job_applications (1)                                                                                                                                                   |
+| api/job-templates | job_skills (1), jobs (1)                                                                                                                                                                         |
+| api/jobs          | application_evidence (1), job_applications (1), job_skills (2), jobs (2), notifications (1)                                                                                                      |
+| api/learning      | none (ephemeral or read-only)                                                                                                                                                                    |
+| api/lessons       | evidence (1), evidence_skills (1)                                                                                                                                                                |
+| api/moderation    | job_skills (1), jobs (1), users (2)                                                                                                                                                              |
+| api/modules       | none (ephemeral or read-only)                                                                                                                                                                    |
+| api/networking    | none (ephemeral or read-only)                                                                                                                                                                    |
+| api/notifications | notification_preferences (1), notifications (1)                                                                                                                                                  |
+| api/organizations | org_memberships (2), organizations (1)                                                                                                                                                           |
+| api/portfolio     | none (ephemeral or read-only)                                                                                                                                                                    |
+| api/profile       | notifications (1), profiles (1)                                                                                                                                                                  |
+| api/ready         | none (ephemeral or read-only)                                                                                                                                                                    |
+| api/recruiter     | none (ephemeral or read-only)                                                                                                                                                                    |
+| api/references    | none (ephemeral or read-only)                                                                                                                                                                    |
+| api/referrals     | application_evidence (1), job_applications (1)                                                                                                                                                   |
+| api/reputation    | none (ephemeral or read-only)                                                                                                                                                                    |
+| api/resumes       | none (ephemeral or read-only)                                                                                                                                                                    |
+| api/salaries      | none (ephemeral or read-only)                                                                                                                                                                    |
+| api/search        | none (ephemeral or read-only)                                                                                                                                                                    |
+| api/settings      | application_evidence (1), evidence (1), import_batches (1), job_applications (1), messages (1), notifications (1), profiles (2), thread_participants (1), users (1), verified_work_histories (1) |
+| api/skills        | skills (1)                                                                                                                                                                                       |
+| api/threads       | message_threads (2), notifications (1), thread_participants (4)                                                                                                                                  |
+| api/verify        | none (ephemeral or read-only)                                                                                                                                                                    |
+| api/xp            | none (ephemeral or read-only)                                                                                                                                                                    |

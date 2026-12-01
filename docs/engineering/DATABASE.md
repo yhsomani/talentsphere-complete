@@ -1,7 +1,10 @@
 
 # Database and persistence
 
-Source cross-check: `431c425a`, 2026-10-23. This is a source/storage reference,
+Source cross-check: `431c425a`, 2026-10-23; counts, the relationship row, the
+durability and erasure sentences, the ER diagram, unused tables and identity keys
+re-checked against `466ba74`, 2026-11-30 (documentation audit; open database
+problems are in the [gap register](../governance/GAP_REGISTER.md) §2.2). This is a source/storage reference,
 not a claim about an applied database. The schema is the ordered SQL in
 [supabase/migrations](../../supabase/migrations); the API does not use every table.
 
@@ -16,7 +19,7 @@ pooling cannot be assumed compatible with this session-scoped lease.
 
 | Store | Persisted records / relationship | Read/write behavior |
 | --- | --- | --- |
-| [core-store.ts](../../apps/api/src/storage/core-store.ts) | `users` ? `profiles`; organizations ? `org_memberships`; jobs ? `job_skills`; applications ? `application_evidence`; evidence ? `evidence_skills`, `skill_signals`; `import_batches` (00065, TS-08); work histories ? references/email challenges; threads ? participants/messages; notifications/preferences; revoked sessions | Boot-hydrated Maps; `persist` commits operations then updates read model |
+| [core-store.ts](../../apps/api/src/storage/core-store.ts) | `users` → `profiles`; organizations → `org_memberships`; jobs → `job_skills`; applications → `application_evidence`; evidence → `evidence_skills`, `skill_signals`; `import_batches` (00065, TS-08); work histories → references/email challenges; threads → participants/messages; notifications/preferences; revoked sessions | Boot-hydrated Maps; `persist` commits operations then updates read model |
 | [account-store.ts](../../apps/api/src/storage/account-store.ts) | `user_settings`, `data_export_requests`, keyed by account | SQL-backed settings/export history; BYO credentials encrypted with separate AES-GCM key |
 | [erasure-store.ts](../../apps/api/src/storage/erasure-store.ts) | `data_erasure_requests`, account relationship | Request/status/cancel/complete; account-row locking serializes requests |
 | [saved-search-store.ts](../../apps/api/src/storage/saved-search-store.ts) | `saved_searches` owned by user | Owner-scoped CRUD |
@@ -60,10 +63,167 @@ transactional outbox guaranteeing delivery of every committed event.
 
 Long-tail modules (resumes, XP, learning impact,
 analytics, reputation and intelligence) retain Maps even
-where SQL tables exist. Course/challenge routes may persist evidence while their
-originating records disappear on restart. See the
+where SQL tables exist. Courses, enrolments, progress, certificates, challenges,
+sessions and submissions are durable through `lms-store.ts` and `challenge-store.ts`
+(plan TS-03); XP awarded by those flows is still in memory. See the
 [route inventory](API_CONTRACTS.md#complete-static-endpoint-index) and
 [authorization review](../system-model/06-route-authorization.md).
+
+## Core schema (ER diagram, as built at `466ba74`)
+
+Solid lines are foreign keys; dotted lines are references with **no** foreign key.
+Columns named `user_id` that hold a profile id are labelled `=profile`. Lessons,
+modules, challenges, portfolio, moderation and the unused tables are left out for
+readability; read the SQL for them.
+
+```mermaid
+erDiagram
+  users ||..o| profiles : "profiles.user_id UNIQUE (no FK)"
+  users ||..o{ org_memberships : "user_id (no FK)"
+  organizations ||--o{ org_memberships : "org_id CASCADE"
+  organizations ||--o{ jobs : "org_id CASCADE"
+  jobs ||--o{ job_skills : "job_id CASCADE"
+  skills ||--o{ job_skills : "skill_id CASCADE"
+  jobs ||--o{ job_applications : "job_id CASCADE"
+  profiles ||--o{ job_applications : "candidate_id CASCADE"
+  job_applications ||--o{ application_evidence : "CASCADE"
+  evidence ||--o{ application_evidence : "CASCADE"
+  profiles ||--o{ evidence : "subject_id CASCADE"
+  evidence ||--o{ evidence_skills : "CASCADE"
+  skills ||--o{ evidence_skills : "CASCADE"
+  profiles ||--o{ skill_signals : "subject_id CASCADE"
+  skills ||--o{ skill_signals : "skill_id NO ACTION"
+  evidence ||..o{ skill_signals : "source_ref text (no FK)"
+  users ||--o{ verified_work_histories : "candidate_id CASCADE (00043)"
+  organizations |o--o{ verified_work_histories : "company_id SET NULL"
+  verified_work_histories ||--o{ employment_references : "CASCADE"
+  users ||--o{ employment_references : "candidate_id CASCADE"
+  users |o--o{ employment_references : "referee_id SET NULL"
+  verified_work_histories ||--o| work_history_email_challenges : "PK=FK CASCADE"
+  profiles ||--o{ application_drafts : "candidate_id CASCADE"
+  jobs ||--o{ application_drafts : "job_id CASCADE"
+  users ||--o{ connections : "sender_id CASCADE"
+  users ||--o{ connections : "recipient_id CASCADE"
+  message_threads ||--o{ thread_participants : "CASCADE"
+  profiles ||--o{ thread_participants : "user_id=profile CASCADE"
+  message_threads ||--o{ messages : "CASCADE"
+  profiles ||--o{ messages : "sender_id RESTRICT"
+  profiles ||--o{ notifications : "recipient_id CASCADE"
+  users ||--o| subscriptions : "user_id CASCADE, uq_subscriptions_user"
+  users ||--o{ invoices : "user_id CASCADE"
+  subscriptions |o--o{ invoices : "SET NULL"
+  users ||--o| entitlements : "PK=FK CASCADE"
+  users |o--o{ billing_events : "user_id CASCADE (nullable)"
+  users ||--o| stripe_customers : "PK=FK CASCADE"
+  users ||--o{ files : "owner_id CASCADE"
+  users ||--o{ import_batches : "owner_id CASCADE"
+  users ||--o| career_goals : "PK=FK CASCADE"
+  users ||--o{ saved_searches : "CASCADE (00054)"
+  saved_searches ||--o{ job_alerts : "CASCADE"
+  jobs ||--o{ job_alerts : "CASCADE"
+  users ||--o{ saved_jobs : "CASCADE (00054)"
+  jobs ||--o{ saved_jobs : "CASCADE"
+  users ||--o{ data_erasure_requests : "CASCADE"
+  profiles ||--o{ courses : "instructor_id RESTRICT"
+  courses ||--o{ course_enrollments : "CASCADE"
+  profiles ||--o{ course_enrollments : "user_id=profile CASCADE"
+  course_enrollments |o--o{ course_certificates : "SET NULL (00062)"
+  courses ||--o{ course_certificates : "CASCADE"
+  evidence |o--o{ course_certificates : "evidence_id SET NULL"
+  users {
+    uuid id PK
+    varchar email UK
+    text password_hash
+    text_array roles
+    timestamptz sessions_valid_after
+  }
+  profiles {
+    uuid id PK
+    uuid user_id UK
+    profile_privacy privacy
+  }
+  jobs {
+    uuid id PK
+    uuid org_id FK
+    text status
+    bigint salary_min_minor
+    bigint salary_max_minor
+    char salary_currency
+  }
+  job_applications {
+    uuid id PK
+    uuid job_id FK
+    uuid candidate_id FK
+    application_status status
+    uuid referral_id
+  }
+  evidence {
+    uuid id PK
+    uuid subject_id FK
+    verification_level verification_level
+    uuid verified_by
+  }
+  invoices {
+    uuid id PK
+    uuid user_id FK
+    int amount_cents
+    varchar currency
+  }
+  background_jobs {
+    uuid id PK
+    varchar kind
+    varchar status
+    varchar idempotency_key
+    timestamptz lock_expires_at
+  }
+```
+
+### Identity keys
+
+Two id spaces exist: account ids (`users.id`) and profile ids (`profiles.id`), joined
+by `profiles.user_id`, which has **no foreign key** (GAP-022). Tables keyed by
+account: `verified_work_histories`, `employment_references`, moderation reports and
+appeals (00043, 00064), billing, settings, erasure, saved searches and jobs, job
+alerts, connections, `files`, `import_batches`, `career_goals`. Tables keyed by
+profile, including several whose column is named `user_id`: `job_applications`,
+`evidence`, `skill_signals`, `application_drafts`, `course_enrollments`,
+`course_certificates`, `thread_participants`, `messages`, `notifications`,
+`notification_preferences` (GAP-023). Check which space a column uses before
+joining.
+
+### Objects the runner creates outside the migrations
+
+`scripts/migrate.mjs` and `scripts/lib/pg.mjs` create `schema_migrations`, the `auth`
+schema shim (`auth.users`, `auth.uid()`, `auth.jwt()`), the `anon` and
+`authenticated` roles, the views `organization_members`, `organization_memberships`
+and `memberships`, and the `users_mirror_sync` trigger. Migrations 00022, 00026,
+00029 and 00038 to 00041 depend on them, so the migration files cannot be replayed
+by another tool without these prerequisites (GAP-020).
+
+### Tables no production code uses
+
+58 of the 118 tables are not named by any production SQL at `466ba74`, because the
+module keeps its state in process memory or the table has no consumer (GAP-030):
+
+| Owning module | Unused tables |
+| --- | --- |
+| Resumes | `resumes`, `resume_exports` |
+| AI gateway | `ai_conversations`, `ai_messages`, `ai_usage_meters` |
+| Gamification and XP | `xp_transactions`, `user_gamification_profiles`, `gamification_badges`, `user_badges` |
+| Activity, analytics, search history | `activity_events`, `contribution_scores`, `analytics_events`, `analytics_daily_kpis`, `search_history` |
+| Salary | `salary_reports`, `salary_aggregates` |
+| Job templates and application feedback | `job_templates`, `feedback_templates`, `application_feedback` |
+| Skill freshness and forecasting | `skill_freshness`, `skill_freshness_history`, `skill_market_signals`, `skill_forecasts`, `skill_relationships`, `skill_endorsements`, `endorsement_weights` |
+| Interviews | `interview_questions`, `interview_assessments`, `interview_scorecards`, `interview_ai_feedbacks` |
+| Reputation family | `reputation_scores`, `reputation_signals`, `reputation_history`, `reputation_recovery_plans`, `instructor_reputation_breakdown`, `instructor_endorsements`, `employer_reputation_breakdown`, `employer_reviews` |
+| Networking extras | `warm_introduction_preferences`, `warm_introduction_requests`, `referral_requests`, `referral_outcomes`, `alumni_affiliations`, `alumni_groups`, `alumni_group_members`, `alumni_mentorship` |
+| Intelligence | `career_transitions`, `progression_benchmarks`, `career_milestone_evaluations`, `learning_outcomes`, `learning_impact_metrics`, `talent_pools`, `talent_pool_members`, `behavioral_talent_profiles`, `candidate_segmentations` |
+| No consumer | `audit_logs` (superseded by `admin_audit_logs`, 00050), `certificate_revocations` (revocation is stored on `course_certificates`, so `revoked_by` is never recorded, GAP-024), `platform_config` |
+
+Every table has RLS enabled and none forces it, so the API's owner connection
+bypasses RLS. 19 tables have RLS with no policy (deny-all to client roles), including
+`files`, `import_batches`, `career_goals`, `skill_signals`, `password_reset_tokens`,
+`organizations` and `org_memberships`.
 
 ## Data lifecycle and privacy
 
@@ -78,7 +238,8 @@ Erasure request history is durable, but there is no scheduled grace-period
 executor. `/settings/erasure/execute` performs immediate deletion without checking
 that grace period: billing/customer cleanup first, then one core anonymization
 transaction, then queued-email cancellation and additional store/Map cleanup.
-Failure after account deactivation can prevent the caller retrying later steps.
+Each run writes a durable `processing` marker before any destructive step, and a
+closed account's session may resume an interrupted erasure (`erasure-store.ts`).
 Retained multi-party records require a retention/redaction policy. Full erasure,
 legal-hold behavior and recovery are not established by the core transaction.
 Export compiles the available account data; it is not proof of an exhaustive
@@ -133,7 +294,10 @@ are extracted from `CREATE TABLE` statements; alterations/policies are not table
 creation, and presence does not establish applied state or runtime use. For column
 bounds, foreign keys and indexes, read the linked SQL rather than a duplicate DDL.
 
-56 numbered migrations; 112 distinct table names in CREATE TABLE statements (not a live schema count).
+66 numbered migrations; 118 distinct table names in 119 CREATE TABLE statements
+(`feature_flags` is created in both 00001 and 00051 with `IF NOT EXISTS`, so the
+00051 definition and its defaults are ignored). No migration drops or renames a
+table. This is not a live schema count.
 
 | Migration | Created tables |
 | --- | --- |

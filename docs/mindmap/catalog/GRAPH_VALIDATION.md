@@ -1,18 +1,18 @@
 # Graph Validation
 
-Checks run by `docs/mindmap/tools/catalog.py` on the merged graph at `eb166ea`. The script exits with an error and writes nothing if any check fails, so this file only exists for a passing graph. Back to the [feature catalog](FEATURE_CATALOG.md).
+Checks run by `docs/mindmap/tools/catalog.py` on the merged graph at `032f241`. The script exits with an error and writes nothing if any check fails, so this file only exists for a passing graph. Back to the [feature catalog](FEATURE_CATALOG.md).
 
 | Check                                                                                     | Result                                             |
 | ----------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| Node IDs unique                                                                           | pass (8962 nodes)                                  |
-| Every edge has a relationship type                                                        | pass (18833 edges, 20 types)                       |
+| Node IDs unique                                                                           | pass (9552 nodes)                                  |
+| Every edge has a relationship type                                                        | pass (20093 edges, 20 types)                       |
 | No dangling edges (both ends exist)                                                       | pass                                               |
-| Every hierarchy node has an existing parent of a shallower level                          | pass (6607 hierarchy nodes)                        |
+| Every hierarchy node has an existing parent of a shallower level                          | pass (7009 hierarchy nodes)                        |
 | Every hierarchy node is reachable from PROJ-001                                           | pass                                               |
-| Every new node has a description and source evidence; every evidence file exists          | pass (6327 new nodes)                              |
+| Every new node has a description and source evidence; every evidence file exists          | pass (6729 new nodes)                              |
 | Every API resource group (FEAT-) and registry feature (F-) is placed in the hierarchy     | pass                                               |
-| Every endpoint has a MINOR node; every screen a MAJOR node; every interaction a TINY node | pass (282 endpoints, 29 screens, 211 interactions) |
-| IDs stable: new IDs recorded in master/ID_LEDGER.json under catalog: keys, never reused   | pass (6327 catalog keys)                           |
+| Every endpoint has a MINOR node; every screen a MAJOR node; every interaction a TINY node | pass (301 endpoints, 33 screens, 233 interactions) |
+| IDs stable: new IDs recorded in master/ID_LEDGER.json under catalog: keys, never reused   | pass (6759 catalog keys)                           |
 
 ## Counts (computed from the data)
 
@@ -20,67 +20,67 @@ Checks run by `docs/mindmap/tools/catalog.py` on the merged graph at `eb166ea`. 
 | ----------- | ----- |
 | PROJECT     | 1     |
 | APPLICATION | 4     |
-| MODULE      | 137   |
-| MAJOR       | 414   |
-| MINOR       | 431   |
-| SUB         | 1208  |
-| SMALL       | 1006  |
-| TINY        | 824   |
-| NANO        | 2582  |
+| MODULE      | 145   |
+| MAJOR       | 430   |
+| MINOR       | 474   |
+| SUB         | 1286  |
+| SMALL       | 1079  |
+| TINY        | 871   |
+| NANO        | 2719  |
 
 | Node type | Nodes |
 | --------- | ----- |
-| API       | 282   |
+| API       | 301   |
 | APP       | 1     |
 | COMP      | 44    |
-| DB        | 112   |
+| DB        | 118   |
 | DOCBR     | 248   |
 | DOCF      | 173   |
 | DOCJ      | 28    |
-| ERR       | 254   |
+| ERR       | 262   |
 | EXT       | 6     |
-| FEAT      | 241   |
-| FLOW      | 96    |
+| FEAT      | 257   |
+| FLOW      | 110   |
 | INFRA     | 14    |
-| INT       | 211   |
-| JOUR      | 100   |
-| MIN       | 431   |
-| MOD       | 251   |
-| NANO      | 2582  |
+| INT       | 233   |
+| JOUR      | 108   |
+| MIN       | 474   |
+| MOD       | 273   |
+| NANO      | 2719  |
 | PROJ      | 1     |
 | ROLE      | 12    |
-| RULE      | 279   |
-| SCH       | 141   |
-| SCR       | 29    |
-| SML       | 1006  |
-| STATE     | 45    |
-| SUB       | 1208  |
-| SVC       | 117   |
-| TEST      | 226   |
-| TNY       | 824   |
+| RULE      | 318   |
+| SCH       | 149   |
+| SCR       | 33    |
+| SML       | 1079  |
+| STATE     | 47    |
+| SUB       | 1286  |
+| SVC       | 129   |
+| TEST      | 258   |
+| TNY       | 871   |
 
 | Relationship   | Edges |
 | -------------- | ----- |
-| AUTHORIZES     | 247   |
-| BLOCKED_BY     | 18    |
-| CALLS          | 824   |
-| CONTAINS       | 7859  |
-| CREATES        | 112   |
-| DEPENDS_ON     | 413   |
-| EXERCISES      | 143   |
+| AUTHORIZES     | 276   |
+| BLOCKED_BY     | 20    |
+| CALLS          | 906   |
+| CONTAINS       | 8380  |
+| CREATES        | 118   |
+| DEPENDS_ON     | 448   |
+| EXERCISES      | 161   |
 | FALLBACK_TO    | 2     |
-| IMPLEMENTED_BY | 3342  |
-| IMPLEMENTS     | 807   |
-| NAVIGATES_TO   | 167   |
-| PRODUCES       | 368   |
-| READS          | 40    |
-| REQUIRES       | 52    |
-| STARTS_AT      | 94    |
-| TESTED_BY      | 3710  |
-| TRIGGERS       | 378   |
-| UPDATES        | 9     |
-| VALIDATES      | 132   |
-| WRITES         | 116   |
+| IMPLEMENTED_BY | 3701  |
+| IMPLEMENTS     | 409   |
+| NAVIGATES_TO   | 188   |
+| PRODUCES       | 379   |
+| READS          | 61    |
+| REQUIRES       | 51    |
+| STARTS_AT      | 108   |
+| TESTED_BY      | 4150  |
+| TRIGGERS       | 432   |
+| UPDATES        | 11    |
+| VALIDATES      | 140   |
+| WRITES         | 152   |
 
 ## Not checked here
 

@@ -8,6 +8,8 @@ Read-only on the repository except for docs/mindmap/master/ID_LEDGER.json.
    entities get the next free number for their prefix; entities that disappear keep their number
    reserved (the ledger never reuses an ID). The ledger is seeded from the committed graph the
    first time, so adopting it renumbers nothing.
+   A route, module or feature that moved from server.ts into an apps/api/src/*-routes.ts module
+   keeps its ID (the ledger key is re-pointed to the new file).
 2. Documentation nodes. The project's own canonical IDs become nodes: F-01..F-173 (feature
    registry), J-01..J-28 (journey registry), BR-01..BR-248 (business-rule registry). Code and
    test files that cite those IDs are linked with IMPLEMENTS / TESTED_BY edges carrying file:line.
@@ -71,6 +73,19 @@ for n in G['nodes']:
     if k in ledger['ids'] and ledger['ids'][k] not in taken:
         remap[n['id']] = ledger['ids'][k]
         taken.add(remap[n['id']])
+# Routes that moved out of server.ts into an apps/api/src/*-routes.ts module (ADR-022) keep their ID:
+# an unmatched key whose file is a route module takes over the server.ts key of the same entity.
+ROUTE_MODULE = re.compile(r'\|apps/api/src/[a-z0-9-]+-routes\.ts(\||$)')
+for n in G['nodes']:
+    if n['id'] in remap:
+        continue
+    k = key_of[n['id']]
+    old_k = ROUTE_MODULE.sub(lambda m: '|apps/api/src/server.ts' + m.group(1), k, count=1)
+    if old_k != k and old_k in ledger['ids'] and ledger['ids'][old_k] not in taken:
+        nid = ledger['ids'].pop(old_k)
+        ledger['ids'][k] = nid
+        remap[n['id']] = nid
+        taken.add(nid)
 new_keys = []
 for n in G['nodes']:
     if n['id'] in remap:
@@ -192,7 +207,7 @@ for f, t in sorted(code_text.items()):
             did = br_by_num.get(int(raw[3:])) if raw.startswith('BR-') else raw
             if did and did in nodes and did not in first:
                 first[did] = i
-    if f == 'apps/api/src/server.ts' or f == 'apps/api/src/billing-stripe.ts':
+    if f in ('apps/api/src/server.ts', 'apps/api/src/billing-stripe.ts') or (f.startswith('apps/api/src/') and f.endswith('-routes.ts')):
         continue  # route-level edges above are more precise than a file-level edge
     for did, line in first.items():
         if f in test_node:
