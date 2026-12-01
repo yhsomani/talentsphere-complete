@@ -20,6 +20,7 @@ import {
   type ReputationRecoveryPlan,
   type ReputationScore,
   type ReputationSignal,
+  isPlatformAdmin,
 } from '@talentsphere/domain';
 import {
   AddReputationSignalInputSchema,
@@ -141,7 +142,7 @@ export function registerReputationRoutes(app: FastifyInstance, deps: ReputationR
       // route is not modelled and a recruiter without an application is refused
       // (audit finding F-01).
       const isSelf = session.userId === userId;
-      const isAdmin = session.roles.includes('platform_admin');
+      const isAdmin = isPlatformAdmin(session.roles);
       const hiringAccount = session.roles.some((r) =>
         ['recruiter', 'employer', 'hiring_manager'].includes(r)
       );
@@ -295,7 +296,7 @@ export function registerReputationRoutes(app: FastifyInstance, deps: ReputationR
       // Recomputes every person's reputation: an operator action, not an
       // open endpoint (gap G-04).
       const session = extractUser(req);
-      if (!session.roles.includes('platform_admin')) {
+      if (!isPlatformAdmin(session.roles)) {
         throw new DomainError(
           'FORBIDDEN',
           'Only a platform admin can recompute every reputation score.'

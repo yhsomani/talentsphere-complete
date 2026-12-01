@@ -49,9 +49,7 @@ export function postingMatchesGoal(goalTitle: string, postingTitle: string): boo
 
 /** What the person should do next for one skill, and the signal it produces. */
 export type GoalStep =
-  | { kind: 'show'; produces: 'unverified' }
-  | { kind: 'verify'; produces: 'peer_reviewed' }
-  | null;
+  { kind: 'show'; produces: 'unverified' } | { kind: 'verify'; produces: 'peer_reviewed' } | null;
 
 export interface GoalSkill extends SkillMatchEntry {
   /** How many of the matching postings require this skill. */

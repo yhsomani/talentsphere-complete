@@ -18,6 +18,7 @@ import {
   type ReferralOutcome,
   type ReferralRequest,
   type WarmIntroPreferences,
+  isPlatformAdmin,
 } from '@talentsphere/domain';
 import {
   CreateReferralRequestInputSchema,
@@ -184,7 +185,7 @@ export function registerReferralRoutes(app: FastifyInstance, deps: ReferralRoute
       const isCandidate = request.candidateId === session.userId;
       const isReferrer = request.referrerId === session.userId;
       const isOrgMember = memberMay(session.userId, request.orgId, 'review_candidates');
-      const isAdmin = session.roles.includes('platform_admin');
+      const isAdmin = isPlatformAdmin(session.roles);
 
       if (!isCandidate && !isReferrer && !isOrgMember && !isAdmin) {
         throw new DomainError('FORBIDDEN', 'Access denied to this referral request.');
@@ -317,7 +318,7 @@ export function registerReferralRoutes(app: FastifyInstance, deps: ReferralRoute
       const isMemberOfQueryOrg = orgId
         ? memberMay(session.userId, orgId, 'review_candidates')
         : false;
-      const isAdmin = session.roles.includes('platform_admin');
+      const isAdmin = isPlatformAdmin(session.roles);
 
       let list = Array.from(referralOutcomesById.values());
       if (orgId) {

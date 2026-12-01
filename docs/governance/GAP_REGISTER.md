@@ -148,7 +148,7 @@ Gaps marked CLOSED above were fixed in PR #156. Where the fix differs from the r
 - **GAP-071 (R-51):** unused settings are marked "Reserved, not read" in `env.ts`; none was removed.
 - **GAP-041 (R-21), still open:** about 48 `dispatchJob` call sites enqueue after their write commits. Moving them into the core transaction (a `job` core op) is a module-by-module change; it is left for the next PR rather than done in bulk.
 - **GAP-042 (R-22), partly fixed:** the BR-233 referral window now lives in `packages/domain` (`countRecentReferralRequests`). The other restated rules listed in the gap are still in their route files.
-- **GAP-043 (R-22), partly fixed:** `assertPlatformAdmin` no longer accepts `admin` and `HIRING_ROLES` no longer lists `employer`; neither is in `ROLE_VALUES`. The inline `roles.includes('platform_admin')` checks remain.
+- **GAP-043 (R-22), partly fixed:** `assertPlatformAdmin` no longer accepts `admin` and `HIRING_ROLES` no longer lists `employer`; neither is in `ROLE_VALUES`. All 58 inline `roles.includes('platform_admin')` checks in `apps/api/src` now call the domain's `isPlatformAdmin`. Inline checks in `packages/domain` and the web app remain.
 - **GAP-044 (R-24):** one redact list, `LOG_REDACT_PATHS` in `packages/domain`, used by the API logger and every worker logger. The API keeps Fastify's logger (no new dependency in `apps/api/package.json`, a protected file).
 - **GAP-010 (R-11):** the scan now fails on any of 10 server secret names in the bundle. Sentinel values for the 5 newer keys need a CI env change (owner).
 

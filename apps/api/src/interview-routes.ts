@@ -27,6 +27,7 @@ import {
   type Job,
   type JobApplication,
   type OrgAction,
+  isPlatformAdmin,
 } from '@talentsphere/domain';
 import {
   CompensateInterviewScorecardInputSchema,
@@ -79,7 +80,7 @@ export function registerInterviewRoutes(app: FastifyInstance, deps: InterviewRou
     const input = CreateInterviewQuestionInputSchema.parse(req.body);
 
     const isMember = memberMay(session.userId, input.orgId, 'review_candidates');
-    const isAdmin = session.roles.includes('platform_admin');
+    const isAdmin = isPlatformAdmin(session.roles);
     if (!isMember && !isAdmin) {
       throw new DomainError(
         'FORBIDDEN',
@@ -128,7 +129,7 @@ export function registerInterviewRoutes(app: FastifyInstance, deps: InterviewRou
       if (
         session.roles.includes('candidate') &&
         !session.roles.includes('recruiter') &&
-        !session.roles.includes('platform_admin')
+        !isPlatformAdmin(session.roles)
       ) {
         throw new DomainError(
           'FORBIDDEN',
@@ -137,7 +138,7 @@ export function registerInterviewRoutes(app: FastifyInstance, deps: InterviewRou
       }
 
       const isMember = memberMay(session.userId, orgId, 'review_candidates');
-      const isAdmin = session.roles.includes('platform_admin');
+      const isAdmin = isPlatformAdmin(session.roles);
       if (!isMember && !isAdmin) {
         throw new DomainError('FORBIDDEN', 'User is not a member of the requested organization.');
       }
@@ -159,9 +160,7 @@ export function registerInterviewRoutes(app: FastifyInstance, deps: InterviewRou
     const isOrgMember = memberMay(session.userId, a.orgId, 'review_candidates');
     const isPanel =
       !isCandidate &&
-      (isOrgMember ||
-        session.userId === a.interviewerUserId ||
-        session.roles.includes('platform_admin'));
+      (isOrgMember || session.userId === a.interviewerUserId || isPlatformAdmin(session.roles));
     return { isCandidate, isPanel, isParticipant: isCandidate || isPanel };
   }
 
@@ -190,7 +189,7 @@ export function registerInterviewRoutes(app: FastifyInstance, deps: InterviewRou
     const input = ScheduleInterviewAssessmentInputSchema.parse(req.body);
 
     const isMember = memberMay(session.userId, input.orgId, 'review_candidates');
-    const isAdmin = session.roles.includes('platform_admin');
+    const isAdmin = isPlatformAdmin(session.roles);
     if (!isMember && !isAdmin) {
       throw new DomainError(
         'FORBIDDEN',

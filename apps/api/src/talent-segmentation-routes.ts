@@ -27,6 +27,7 @@ import {
   type SkillFreshnessRecord,
   type TalentSpecialization,
   type UserSettings,
+  isPlatformAdmin,
 } from '@talentsphere/domain';
 import {
   ClassifyCandidateInputSchema,
@@ -191,7 +192,7 @@ export function registerTalentSegmentationRoutes(
         'skillDecayRiskCount',
         'milestoneReadinessScore',
       ]);
-      const isAdmin = session.roles.includes('platform_admin');
+      const isAdmin = isPlatformAdmin(session.roles);
       const isSelf = targetCandidateId === session.userId;
       if (measured.length > 0 && !isAdmin) {
         throw new DomainError(

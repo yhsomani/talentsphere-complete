@@ -257,6 +257,7 @@ import {
   type ImportBatch,
   type ImportSource,
   isImportReviewExpired,
+  isPlatformAdmin,
 } from '@talentsphere/domain';
 import {
   RegisterInputSchema,
@@ -896,7 +897,7 @@ export async function buildApp(
     action: OrgAction
   ): boolean => {
     if (!session) return false;
-    if (session.roles.includes('platform_admin')) return true;
+    if (isPlatformAdmin(session.roles)) return true;
     return memberMay(session.userId, orgId, action);
   };
 
@@ -1840,7 +1841,7 @@ export async function buildApp(
 
   app.post('/api/v1/skills', async (req: FastifyRequest, reply: FastifyReply) => {
     const session = extractUser(req);
-    if (!session.roles.includes('platform_admin')) {
+    if (!isPlatformAdmin(session.roles)) {
       throw new DomainError(
         'UNAUTHORIZED',
         'Skills taxonomy is curated by Platform Admin only (BR-141).'
@@ -1870,7 +1871,7 @@ export async function buildApp(
 
   app.post('/api/v1/skills/relationships', async (req: FastifyRequest, reply: FastifyReply) => {
     const session = extractUser(req);
-    if (!session.roles.includes('platform_admin')) {
+    if (!isPlatformAdmin(session.roles)) {
       throw new DomainError(
         'UNAUTHORIZED',
         'Only Platform Admins may define skill relationships (BR-141).'
@@ -2026,8 +2027,8 @@ export async function buildApp(
       }
 
       const isOwnerOrAdmin = memberMay(session.userId, id, 'manage_organization');
-      const isPlatformAdmin = session.roles.includes('platform_admin');
-      if (!isOwnerOrAdmin && !isPlatformAdmin) {
+      const isAdmin = isPlatformAdmin(session.roles);
+      if (!isOwnerOrAdmin && !isAdmin) {
         throw new DomainError('FORBIDDEN', 'Only organization owner or admin can add members.');
       }
 
@@ -2091,7 +2092,7 @@ export async function buildApp(
     const input = CreateJobInputSchema.parse(req.body);
 
     const isMember = memberMay(session.userId, input.orgId, 'manage_jobs');
-    const isAdmin = session.roles.includes('platform_admin');
+    const isAdmin = isPlatformAdmin(session.roles);
 
     if (!isMember && !isAdmin) {
       throw new DomainError(
@@ -2395,7 +2396,7 @@ export async function buildApp(
       const isCandidate = userProfile && userProfile.id === application.candidateId;
       const job = jobsById.get(application.jobId);
       const isOrgMember = job && memberMay(session.userId, job.orgId, 'review_candidates');
-      const isAdmin = session.roles.includes('platform_admin');
+      const isAdmin = isPlatformAdmin(session.roles);
 
       if (!isCandidate && !isOrgMember && !isAdmin) {
         throw new DomainError('FORBIDDEN', 'Access to application is restricted.');
@@ -2422,7 +2423,7 @@ export async function buildApp(
       }
 
       const isMember = memberMay(session.userId, job.orgId, 'review_candidates');
-      const isAdmin = session.roles.includes('platform_admin');
+      const isAdmin = isPlatformAdmin(session.roles);
 
       if (!isMember && !isAdmin) {
         throw new DomainError(
@@ -2810,7 +2811,7 @@ export async function buildApp(
         const viewer = maybeExtractUser(req);
         const isInstructor =
           !!viewer && profilesByUserId.get(viewer.userId)?.id === course.instructorId;
-        if (!isInstructor && !viewer?.roles.includes('platform_admin')) {
+        if (!isInstructor && !isPlatformAdmin(viewer?.roles)) {
           throw new DomainError('NOT_FOUND', `Course with ID or slug "${id}" not found.`);
         }
       }
@@ -3998,7 +3999,7 @@ export async function buildApp(
   const mayProfileCandidate = (session: AuthPayload, candidateId: string): boolean => {
     const profile = candidateProfileFor(candidateId);
     if (session.userId === (profile?.userId ?? candidateId)) return true;
-    if (session.roles.includes('platform_admin')) return true;
+    if (isPlatformAdmin(session.roles)) return true;
     if (!profile || !session.roles.some((r) => HIRING_ROLES.includes(r))) return false;
     const orgIds = orgIdsWhere(session.userId, 'review_candidates');
     const appliedHere = (applicationsByCandidateId.get(profile.id) || []).some((a) => {
@@ -5426,8 +5427,8 @@ export async function buildApp(
       // cannot strip their own administrative role.
       if (
         targetUser.id === session.userId &&
-        targetUser.roles.includes('platform_admin') &&
-        !input.roles.includes('platform_admin')
+        isPlatformAdmin(targetUser.roles) &&
+        !isPlatformAdmin(input.roles)
       ) {
         throw new DomainError(
           'POLICY_VIOLATION',
@@ -5752,8 +5753,7 @@ export async function buildApp(
     assertModeratorAuthority(session.roles);
 
     const query = req.query as
-      | { status?: string; targetType?: string; severity?: string }
-      | undefined;
+      { status?: string; targetType?: string; severity?: string } | undefined;
     let list = Array.from(moderationReportsById.values());
 
     if (query?.status) {
@@ -5780,8 +5780,7 @@ export async function buildApp(
         throw new DomainError('NOT_FOUND', `Moderation report with ID "${id}" not found.`);
       }
 
-      const isModerator =
-        session.roles.includes('moderator') || session.roles.includes('platform_admin');
+      const isModerator = session.roles.includes('moderator') || isPlatformAdmin(session.roles);
       if (!isModerator && report.reporterId !== session.userId) {
         throw new DomainError('FORBIDDEN', 'Access denied to this moderation report.');
       }
@@ -5836,8 +5835,8 @@ export async function buildApp(
       if (
         report.targetType === 'user' &&
         (input.action === 'user_suspended' || input.action === 'user_banned') &&
-        usersById.get(report.targetId)?.roles.includes('platform_admin') &&
-        !session.roles.includes('platform_admin')
+        isPlatformAdmin(usersById.get(report.targetId)?.roles) &&
+        !isPlatformAdmin(session.roles)
       ) {
         throw new DomainError(
           'FORBIDDEN',
@@ -5868,15 +5867,15 @@ export async function buildApp(
           // Every real session has an account; test-mode tokens may not, and
           // then the roles recorded with the proposal stand.
           const stillAdmin = proposer
-            ? proposer.status === 'active' && proposer.roles.includes('platform_admin')
-            : proposal.roles.includes('platform_admin');
+            ? proposer.status === 'active' && isPlatformAdmin(proposer.roles)
+            : isPlatformAdmin(proposal.roles);
           if (!stillAdmin || Date.now() - proposal.proposedAt > BAN_PROPOSAL_TTL_MS) {
             pendingBanProposals.delete(report.id);
             proposal = undefined;
           }
         }
         if (!proposal || proposal.userId === session.userId) {
-          if (!session.roles.includes('platform_admin')) {
+          if (!isPlatformAdmin(session.roles)) {
             throw new DomainError(
               'FORBIDDEN',
               'Permanent account termination requires Platform Admin authority (BR-068).'
@@ -6235,7 +6234,7 @@ export async function buildApp(
         throw new DomainError('NOT_FOUND', `Work history record "${id}" not found.`);
       }
 
-      if (workHistory.candidateId !== session.userId && !session.roles.includes('platform_admin')) {
+      if (workHistory.candidateId !== session.userId && !isPlatformAdmin(session.roles)) {
         throw new DomainError('FORBIDDEN', 'Access denied to verify this work history record.');
       }
 
@@ -6394,7 +6393,7 @@ export async function buildApp(
         throw new DomainError('NOT_FOUND', `Work history record "${id}" not found.`);
       }
 
-      if (workHistory.candidateId !== session.userId && !session.roles.includes('platform_admin')) {
+      if (workHistory.candidateId !== session.userId && !isPlatformAdmin(session.roles)) {
         throw new DomainError('FORBIDDEN', 'Access denied to request reference for this record.');
       }
 
@@ -6663,7 +6662,7 @@ export async function buildApp(
       );
     }
     const isOwnerOrAdmin =
-      !!session && (session.userId === profile.userId || session.roles.includes('platform_admin'));
+      !!session && (session.userId === profile.userId || isPlatformAdmin(session.roles));
     // Hiring accounts see every role a visible profile lists, with its status;
     // everyone else sees only roles that were verified.
     const seesUnverified =

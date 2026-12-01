@@ -38,12 +38,17 @@ export interface SystemDiagnostics {
   evaluatedAt: string;
 }
 
+/** BR-06: whether these roles include platform_admin (the one admin role, GAP-043). */
+export function isPlatformAdmin(roles: readonly string[] | undefined): boolean {
+  return roles?.includes('platform_admin') ?? false;
+}
+
 /**
  * BR-06: Asserts that caller holds platform_admin credentials.
  */
 export function assertPlatformAdmin(roles: string[]): void {
   // 'admin' is not a platform role (ROLE_VALUES); only platform_admin passes (GAP-043).
-  if (!roles.includes('platform_admin')) {
+  if (!isPlatformAdmin(roles)) {
     throw new DomainError(
       'FORBIDDEN',
       'Access denied. Platform Admin privileges required (BR-06).'

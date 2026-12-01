@@ -11,10 +11,7 @@ export interface Skill {
 }
 
 export type SkillRelationshipType =
-  | 'prerequisite_of'
-  | 'subskill_of'
-  | 'supersedes'
-  | 'correlates_with';
+  'prerequisite_of' | 'subskill_of' | 'supersedes' | 'correlates_with';
 
 export interface SkillRelationship {
   id: string;

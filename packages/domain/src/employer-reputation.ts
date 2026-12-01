@@ -8,10 +8,7 @@ import crypto from 'node:crypto';
 import { DomainError, type Role } from './core.js';
 
 export type EmployerReputationBand =
-  | 'top_employer'
-  | 'strong_reputation'
-  | 'developing'
-  | 'needs_improvement';
+  'top_employer' | 'strong_reputation' | 'developing' | 'needs_improvement';
 
 export interface EmployerFactorBreakdown {
   hiringScore: number; // 0 to 100 (25% weight)

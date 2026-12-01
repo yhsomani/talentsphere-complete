@@ -18,6 +18,7 @@ import {
   type JobApplication,
   type OrgAction,
   type Skill,
+  isPlatformAdmin,
 } from '@talentsphere/domain';
 import {
   CreateApplicationFeedbackInputSchema,
@@ -75,7 +76,7 @@ export function registerApplicationFeedbackRoutes(
       }
 
       const isRecruiterForJob = memberMay(session.userId, job.orgId, 'review_candidates');
-      const isAdmin = session.roles.includes('platform_admin');
+      const isAdmin = isPlatformAdmin(session.roles);
 
       if (!isRecruiterForJob && !isAdmin) {
         throw new DomainError(
@@ -164,7 +165,7 @@ export function registerApplicationFeedbackRoutes(
       const isRecruiterForJob = job
         ? memberMay(session.userId, job.orgId, 'review_candidates')
         : false;
-      const isAdmin = session.roles.includes('platform_admin');
+      const isAdmin = isPlatformAdmin(session.roles);
 
       if (!isCandidateOwner && !isRecruiterForJob && !isAdmin) {
         throw new DomainError(
@@ -243,7 +244,7 @@ export function registerApplicationFeedbackRoutes(
       const input = CreateFeedbackTemplateInputSchema.parse(req.body);
 
       const isMember = memberMay(session.userId, orgId, 'manage_jobs');
-      const isAdmin = session.roles.includes('platform_admin');
+      const isAdmin = isPlatformAdmin(session.roles);
 
       if (!isMember && !isAdmin) {
         throw new DomainError(
@@ -285,7 +286,7 @@ export function registerApplicationFeedbackRoutes(
       const { orgId } = req.params;
 
       const isMember = memberMay(session.userId, orgId, 'review_candidates');
-      const isAdmin = session.roles.includes('platform_admin');
+      const isAdmin = isPlatformAdmin(session.roles);
 
       if (!isMember && !isAdmin) {
         throw new DomainError(

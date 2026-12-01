@@ -15,6 +15,7 @@ import {
   type JobTemplate,
   type OrgAction,
   type Skill,
+  isPlatformAdmin,
 } from '@talentsphere/domain';
 import {
   CreateJobTemplateInputSchema,
@@ -53,7 +54,7 @@ export function registerJobTemplateRoutes(app: FastifyInstance, deps: JobTemplat
     const input = CreateJobTemplateInputSchema.parse(req.body);
 
     const isMember = memberMay(session.userId, input.orgId, 'manage_jobs');
-    const isAdmin = session.roles.includes('platform_admin');
+    const isAdmin = isPlatformAdmin(session.roles);
 
     if (!isMember && !isAdmin) {
       throw new DomainError(
@@ -122,7 +123,7 @@ export function registerJobTemplateRoutes(app: FastifyInstance, deps: JobTemplat
     ) => {
       const session = extractUser(req);
       const { orgId, includeArchived } = req.query;
-      const isAdmin = session.roles.includes('platform_admin');
+      const isAdmin = isPlatformAdmin(session.roles);
       const userMemberships = orgMembershipsByUserId.get(session.userId) || [];
 
       let templates: JobTemplate[] = [];
@@ -167,7 +168,7 @@ export function registerJobTemplateRoutes(app: FastifyInstance, deps: JobTemplat
       }
 
       const isMember = memberMay(session.userId, template.orgId, 'view_jobs');
-      const isAdmin = session.roles.includes('platform_admin');
+      const isAdmin = isPlatformAdmin(session.roles);
 
       if (!isMember && !isAdmin) {
         throw new DomainError(
@@ -193,7 +194,7 @@ export function registerJobTemplateRoutes(app: FastifyInstance, deps: JobTemplat
       }
 
       const isMember = memberMay(session.userId, template.orgId, 'manage_jobs');
-      const isAdmin = session.roles.includes('platform_admin');
+      const isAdmin = isPlatformAdmin(session.roles);
 
       if (!isMember && !isAdmin) {
         throw new DomainError(
@@ -275,7 +276,7 @@ export function registerJobTemplateRoutes(app: FastifyInstance, deps: JobTemplat
       }
 
       const isMember = memberMay(session.userId, template.orgId, 'manage_jobs');
-      const isAdmin = session.roles.includes('platform_admin');
+      const isAdmin = isPlatformAdmin(session.roles);
 
       if (!isMember && !isAdmin) {
         throw new DomainError(
@@ -322,7 +323,7 @@ export function registerJobTemplateRoutes(app: FastifyInstance, deps: JobTemplat
       }
 
       const isMember = memberMay(session.userId, template.orgId, 'manage_jobs');
-      const isAdmin = session.roles.includes('platform_admin');
+      const isAdmin = isPlatformAdmin(session.roles);
 
       if (!isMember && !isAdmin) {
         throw new DomainError(
@@ -399,7 +400,7 @@ export function registerJobTemplateRoutes(app: FastifyInstance, deps: JobTemplat
       }
 
       const isMember = memberMay(session.userId, job.orgId, 'manage_jobs');
-      const isAdmin = session.roles.includes('platform_admin');
+      const isAdmin = isPlatformAdmin(session.roles);
 
       if (!isMember && !isAdmin) {
         throw new DomainError(

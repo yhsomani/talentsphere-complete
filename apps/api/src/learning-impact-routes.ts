@@ -17,6 +17,7 @@ import {
   type CourseEnrollment,
   type LearningImpactMetrics,
   type LearningOutcome,
+  isPlatformAdmin,
 } from '@talentsphere/domain';
 import {
   ComputeLearningImpactInputSchema,
@@ -188,7 +189,7 @@ export function registerLearningImpactRoutes(
       // BR-191: the course's instructor or a platform admin (review REV-01:
       // the comment said so, nothing checked it).
       const callerProfileId = profilesByUserId.get(session.userId)?.id;
-      if (!session.roles.includes('platform_admin') && course.instructorId !== callerProfileId) {
+      if (!isPlatformAdmin(session.roles) && course.instructorId !== callerProfileId) {
         throw new DomainError(
           'FORBIDDEN',
           "Only the course's instructor or a platform admin can recompute its impact metrics."

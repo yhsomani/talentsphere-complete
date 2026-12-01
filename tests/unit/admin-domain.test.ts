@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   assertPlatformAdmin,
+  isPlatformAdmin,
   computeSystemHealth,
   validateUserStatusTransition,
   updateFeatureFlagState,
@@ -17,6 +18,12 @@ describe('Platform Administration & Governance Domain (F-17, F-35, BR-06, BR-28,
     it('allows access when user possesses platform_admin role', () => {
       expect(() => assertPlatformAdmin(['platform_admin'])).not.toThrow();
       expect(() => assertPlatformAdmin(['candidate', 'platform_admin'])).not.toThrow();
+    });
+
+    it('isPlatformAdmin is the one predicate routes use (GAP-043)', () => {
+      expect(isPlatformAdmin(['candidate', 'platform_admin'])).toBe(true);
+      expect(isPlatformAdmin(['admin'])).toBe(false);
+      expect(isPlatformAdmin(undefined)).toBe(false);
     });
 
     it("refuses 'admin', which is not a platform role (GAP-043)", () => {

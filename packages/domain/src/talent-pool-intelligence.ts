@@ -1,20 +1,10 @@
 import { DomainError } from './core.js';
 
 export type TalentPoolSource =
-  | 'search'
-  | 'referral'
-  | 'inbound_application'
-  | 'alumni'
-  | 'outreach';
+  'search' | 'referral' | 'inbound_application' | 'alumni' | 'outreach';
 
 export type TalentPoolStatus =
-  | 'sourced'
-  | 'contacted'
-  | 'screening'
-  | 'interviewing'
-  | 'offered'
-  | 'hired'
-  | 'archived';
+  'sourced' | 'contacted' | 'screening' | 'interviewing' | 'offered' | 'hired' | 'archived';
 
 export interface TalentPool {
   id: string;

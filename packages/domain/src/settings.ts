@@ -34,11 +34,7 @@ export interface UserSettings {
 }
 
 export type ErasureRequestStatus =
-  | 'pending'
-  | 'grace_period'
-  | 'processing'
-  | 'completed'
-  | 'cancelled';
+  'pending' | 'grace_period' | 'processing' | 'completed' | 'cancelled';
 
 export interface DataErasureRequest {
   id: string;

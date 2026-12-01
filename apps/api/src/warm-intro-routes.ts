@@ -15,6 +15,7 @@ import {
   type NotificationType,
   type WarmIntroPreferences,
   type WarmIntroRequest,
+  isPlatformAdmin,
 } from '@talentsphere/domain';
 import {
   CreateWarmIntroRequestInputSchema,
@@ -239,7 +240,7 @@ export function registerWarmIntroRoutes(app: FastifyInstance, deps: WarmIntroRou
       const isTargetApproved =
         request.targetUserId === session.userId &&
         (request.status === 'approved' || request.status === 'completed');
-      const isAdmin = session.roles.includes('platform_admin');
+      const isAdmin = isPlatformAdmin(session.roles);
 
       if (!isRequester && !isIntroducer && !isTargetApproved && !isAdmin) {
         throw new DomainError('FORBIDDEN', 'Access denied to this introduction request.');

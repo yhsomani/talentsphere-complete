@@ -18,6 +18,7 @@ import {
   type InstructorEndorsement,
   type InstructorOperationalMetrics,
   type InstructorReputationProfile,
+  isPlatformAdmin,
 } from '@talentsphere/domain';
 import {
   CreateInstructorEndorsementInputSchema,
@@ -102,7 +103,7 @@ export function registerInstructorReputationRoutes(
       const input = SubmitInstructorMetricsInputSchema.parse(req.body);
 
       const isSelf = session.userId === instructorId;
-      const isAdmin = session.roles.includes('platform_admin');
+      const isAdmin = isPlatformAdmin(session.roles);
       if (!isSelf && !isAdmin) {
         throw new DomainError(
           'FORBIDDEN',

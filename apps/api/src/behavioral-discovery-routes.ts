@@ -21,6 +21,7 @@ import {
   type Skill,
   type SkillEndorsement,
   type UserSettings,
+  isPlatformAdmin,
 } from '@talentsphere/domain';
 import {
   ComputeBehavioralProfileInputSchema,
@@ -180,7 +181,7 @@ export function registerBehavioralDiscoveryRoutes(
       assertMayProfileCandidate(session, targetCandidateId);
       // Activity figures are measured, not declared: a profile built from
       // supplied numbers could rank anyone anywhere (gap G-28).
-      if (input.rawSignals && !session.roles.includes('platform_admin')) {
+      if (input.rawSignals && !isPlatformAdmin(session.roles)) {
         throw new DomainError(
           'FORBIDDEN',
           'Behavioral profiles are computed from recorded activity; supplied signals are accepted from platform admins only.'
