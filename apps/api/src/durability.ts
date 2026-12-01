@@ -164,6 +164,15 @@ export const DURABLE_ROUTES: ReadonlySet<string> = new Set([
   'POST /api/v1/resumes/:id/export',
   'GET /api/v1/resumes/:id/exports',
   'DELETE /api/v1/resumes/exports/:exportId',
+  // The curated skill graph (migration 00002; GAP-040, ADR-040).
+  'POST /api/v1/skills/relationships',
+  'GET /api/v1/skills/:id/graph',
+  // Listed skills and their freshness (migration 00025; GAP-040, ADR-040).
+  'POST /api/v1/skills/freshness',
+  'GET /api/v1/skills/freshness/my',
+  'GET /api/v1/candidates/:candidateProfileId/skills/freshness',
+  'POST /api/v1/skills/:skillId/reverify',
+  'POST /api/v1/skills/freshness/refresh-all',
   // Application drafts and version history (migrations 00019 and 00056).
   'PUT /api/v1/jobs/:jobId/draft',
   'GET /api/v1/jobs/:jobId/draft',
@@ -210,6 +219,12 @@ export const STATELESS_ROUTES: ReadonlySet<string> = new Set([
   'GET /ready',
   'GET /api/v1/health',
   'GET /api/v1/billing/plans',
+  // Computes a readiness score from the request and the caller's profile
+  // and keeps nothing (its unread in-memory history was removed, GAP-040).
+  'POST /api/v1/career/milestones/readiness',
+  // Reads live health (database round trip, worker heartbeat, queue counts)
+  // and stores nothing (GAP-040 sweep, 2026-12-01).
+  'GET /api/v1/admin/health-diagnostics',
 ]);
 
 export function routeKey(method: string, url: string | undefined): string {

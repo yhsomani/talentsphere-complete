@@ -241,7 +241,6 @@ import {
   AlumniMentorshipRequest,
   EmployerReview,
   CareerTransition,
-  CareerMilestoneReadiness,
   LearningOutcome,
   LearningImpactMetrics,
   BehavioralTalentProfile,
@@ -1892,6 +1891,7 @@ export async function buildApp(
       weight: input.weight,
     });
 
+    await storage.skillRelationships.insert(relationship);
     skillRelationships.push(relationship);
 
     return reply.status(201).send({ relationship });
@@ -2573,6 +2573,7 @@ export async function buildApp(
   // Skill Decay & Freshness Tracking Endpoints (F-123, BR-225..BR-232)
   // Routes: apps/api/src/skill-freshness-routes.ts (ADR-022, plan TS-12).
   registerSkillFreshnessRoutes(app, {
+    storage,
     extractUser,
     orgIdsWhere,
     auditLogs,
@@ -3934,7 +3935,6 @@ export async function buildApp(
   const careerTransitionsById = new Map<string, CareerTransition>();
   const careerTransitionsByUserId = new Map<string, CareerTransition[]>();
   const allCareerTransitions: CareerTransition[] = [];
-  const careerMilestoneEvaluationsByUserId = new Map<string, CareerMilestoneReadiness[]>();
 
   // Routes: apps/api/src/career-trajectory-routes.ts (ADR-022, plan TS-12).
   registerCareerTrajectoryRoutes(app, {
@@ -3945,7 +3945,6 @@ export async function buildApp(
     careerTransitionsById,
     careerTransitionsByUserId,
     allCareerTransitions,
-    careerMilestoneEvaluationsByUserId,
   });
 
   // =========================================================================
@@ -4727,7 +4726,6 @@ export async function buildApp(
         if (erasedTransitionIds.has(allCareerTransitions[i].id)) allCareerTransitions.splice(i, 1);
       }
       careerTransitionsByUserId.delete(profile.id);
-      careerMilestoneEvaluationsByUserId.delete(profile.id);
       for (const o of learningOutcomesByUserId.get(profile.id) || []) {
         learningOutcomesById.delete(o.id);
         dropFromIndex(learningOutcomesByCourseId, o.courseId, o.id);
@@ -4756,6 +4754,7 @@ export async function buildApp(
         );
       }
       connectionsByUserId.delete(session.userId);
+      await storage.skillFreshness.eraseCandidate(profile.id);
       skillFreshnessByCandidateId.delete(profile.id);
       // Written under either id by the two behavioral-profile routes.
       behavioralProfilesByCandidateId.delete(profile.id);
@@ -7378,6 +7377,14 @@ export async function buildApp(
       const list = portfolioProjectsByUserId.get(project.userId) || [];
       list.push(project);
       portfolioProjectsByUserId.set(project.userId, list);
+    }
+    // The curated skill graph (F-84, GAP-040), oldest first.
+    skillRelationships.push(...(await storage.skillRelationships.loadAll()));
+    // Listed skills and their freshness (F-123, GAP-040).
+    for (const record of await storage.skillFreshness.loadAll()) {
+      const forCandidate = skillFreshnessByCandidateId.get(record.candidateId) ?? new Map();
+      forCandidate.set(record.skillId, record);
+      skillFreshnessByCandidateId.set(record.candidateId, forCandidate);
     }
     // Résumés and their exports (F-13, T-007): oldest first, as created;
     // each person's list is newest first, as the routes keep it.

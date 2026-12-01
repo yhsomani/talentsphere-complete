@@ -10,6 +10,9 @@ WORKDIR /app
 RUN corepack enable
 COPY --from=build /app /app
 ENV NODE_ENV=staging
+# Upload storage when FILE_STORAGE=local (GAP-054): owned by node, so a new
+# named volume mounted here starts writable by the API.
+RUN mkdir -p /var/lib/talentsphere/files && chown node:node /var/lib/talentsphere/files
 USER node
 
 FROM runtime AS api

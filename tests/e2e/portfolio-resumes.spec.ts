@@ -45,11 +45,53 @@ test.describe('E2E: Portfolio and resumes (F-26, F-13)', () => {
     await page.getByLabel('Headline (optional)').fill('Headline from the resume check');
     await page.getByTestId('resume-create').click();
     await expect(page.getByTestId('resume-created')).toBeVisible();
-    // Résumés are stored in the database now (T-007, ADR-038): no
-    // "kept in memory" notice on this screen any more (GAP-060).
-    await expect(page.getByTestId('durability-notice')).toHaveCount(0);
+    // Résumés are stored in the database since T-007 (ADR-038). This API runs
+    // without PostgreSQL, so it labels every answer in-memory; that résumé
+    // routes are durable is checked by tests/e2e/durability-sweep.spec.ts and
+    // tests/pg/resumes.test.ts instead.
 
     await page.reload();
     await expect(page.getByTestId('resume-list')).toContainText(resumeTitle);
+  });
+
+  test('uploads a résumé file, keeps it after reload, downloads and deletes it (GAP-054)', async ({
+    page,
+  }) => {
+    await page.goto('/resumes');
+    const name = `cv-${Date.now()}.pdf`;
+    await page.getByLabel('Upload a résumé you already have').setInputFiles({
+      name,
+      mimeType: 'application/pdf',
+      buffer: Buffer.from('%PDF-1.4\n1 0 obj << >> endobj\ntrailer << >>\n%%EOF\n'),
+    });
+    await page.getByTestId('resume-file-upload').click();
+    await expect(page.getByTestId('resume-file-done')).toContainText(name);
+
+    await page.reload();
+    const row = page.getByTestId('resume-files').locator('li', { hasText: name });
+    await expect(row).toBeVisible();
+
+    const download = page.waitForEvent('download');
+    await row.getByRole('button', { name: `Download ${name}` }).click();
+    expect((await download).suggestedFilename()).toBe(name);
+
+    await row.getByRole('button', { name: `Delete ${name}` }).click();
+    await expect(page.getByTestId('resume-file-done')).toContainText(`Deleted "${name}"`);
+    await page.reload();
+    await expect(page.getByTestId('resume-files').locator('li', { hasText: name })).toHaveCount(0);
+  });
+
+  test('refuses a file that is not a PDF or Word document', async ({ page }) => {
+    await page.goto('/resumes');
+    await page.getByLabel('Upload a résumé you already have').setInputFiles({
+      name: 'notes.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from('just text pretending to be a PDF'),
+    });
+    await page.getByTestId('resume-file-upload').click();
+    await expect(page.getByTestId('resume-file-error')).toBeVisible();
+    await expect(
+      page.getByTestId('resume-files').locator('li', { hasText: 'notes.pdf' })
+    ).toHaveCount(0);
   });
 });

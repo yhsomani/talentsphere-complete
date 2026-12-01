@@ -95,6 +95,17 @@ export function createSkillRelationship(
     throw new DomainError('VALIDATION_FAILED', 'Skill cannot have a relationship with itself.');
   }
 
+  if (
+    existingRelationships.some(
+      (r) =>
+        r.sourceSkillId === params.sourceSkillId &&
+        r.targetSkillId === params.targetSkillId &&
+        r.relationshipType === params.relationshipType
+    )
+  ) {
+    throw new DomainError('CONFLICT', 'These two skills already have this relationship.');
+  }
+
   if (params.relationshipType === 'prerequisite_of') {
     if (
       wouldCreatePrerequisiteCycle(

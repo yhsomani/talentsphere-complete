@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { colors, spacing } from '@talentsphere/ui';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { apiJson, errorMessage } from '../lib/api.js';
+import { ResumeFiles } from '../components/ResumeFiles.js';
 import {
   Button,
   Card,
@@ -201,6 +202,8 @@ export const ResumesPage: React.FC = () => {
           ))}
         </ul>
       </section>
+
+      <ResumeFiles />
     </div>
   );
 };

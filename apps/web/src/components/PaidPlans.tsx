@@ -66,9 +66,12 @@ export const PaidPlans: React.FC<{ signedIn: boolean }> = ({ signedIn }) => {
     return () => controller.abort();
   }, []);
 
-  // Display only: the server decides the plan and the limits.
+  // Display only: the server decides the plan and the limits. Asked only
+  // when paid plans are on offer, because nothing here is shown otherwise
+  // (the AI usage meter is kept in memory, GAP-040).
+  const offered = plans.length > 0;
   useEffect(() => {
-    if (!signedIn) return;
+    if (!signedIn || !offered) return;
     const controller = new AbortController();
     // Independent calls: one failing must not hide the other.
     setSubscription(null);
@@ -105,9 +108,9 @@ export const PaidPlans: React.FC<{ signedIn: boolean }> = ({ signedIn }) => {
         if (!controller.signal.aborted) setUsageFailed(true);
       });
     return () => controller.abort();
-  }, [signedIn]);
+  }, [signedIn, offered]);
 
-  if (plans.length === 0) return null;
+  if (!offered) return null;
 
   const allFeatures = Array.from(new Set(plans.flatMap((p) => p.features)));
   const cellStyle: React.CSSProperties = {
