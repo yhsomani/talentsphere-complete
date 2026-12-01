@@ -120,6 +120,9 @@ const CandidateDashboard: React.FC = () => {
   const [evidence, setEvidence] = useState<EvidenceItem[] | null>(null);
   const [jobs, setJobs] = useState<Job[] | null>(null);
   const [failed, setFailed] = useState(false);
+  // Whether a career goal is set (GAP-052). A failed read leaves it unknown and
+  // hides that step rather than failing the whole dashboard.
+  const [hasGoal, setHasGoal] = useState<boolean | null>(null);
 
   useEffect(() => {
     if (!session.user) return;
@@ -131,9 +134,15 @@ const CandidateDashboard: React.FC = () => {
       ),
       apiJson<{ evidence: EvidenceItem[] }>('/api/v1/evidence/mine'),
       apiJson<{ jobs: Job[] }>('/api/v1/jobs'),
+      // Loaded with the rest so the step does not appear late and shift the list.
+      apiJson<{ goal: unknown }>('/api/v1/goals/mine').then(
+        (res) => Boolean(res.goal),
+        () => null
+      ),
     ])
-      .then(([a, h, e, j]) => {
+      .then(([a, h, e, j, goal]) => {
         if (cancelled) return;
+        setHasGoal(goal);
         setApplications(a.applications);
         setHistory(h.workHistories);
         setEvidence(e.evidence);
@@ -178,6 +187,17 @@ const CandidateDashboard: React.FC = () => {
       to: '/evidence',
       action: 'Add a role',
     },
+    ...(hasGoal === null
+      ? []
+      : [
+          {
+            done: hasGoal,
+            title: 'Set a career goal',
+            detail: 'Name the role you want next and see which skills its postings ask for.',
+            to: '/goal',
+            action: 'Set a goal',
+          },
+        ]),
     {
       done: verifiedRoles > 0,
       title: 'Verify a role',

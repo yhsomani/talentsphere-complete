@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import React, { useCallback, useEffect, useState } from 'react';
 import { colors, spacing } from '@talentsphere/ui';
 import { usePageMeta } from '../hooks/usePageMeta.js';
@@ -209,7 +210,12 @@ export const AssessmentsPage: React.FC = () => {
         <>
           {loadError && <LoadError message={loadError} onRetry={() => void load()} />}
           {!loadError && challenges === null && <p role="status">Loading challenges.</p>}
-          {challenges?.length === 0 && <p data-testid="challenges-empty">No challenges yet.</p>}
+          {challenges?.length === 0 && (
+            <p data-testid="challenges-empty">
+              No challenges are published yet. Meanwhile, add evidence of your skills on your{' '}
+              <Link to="/profile">profile</Link>.
+            </p>
+          )}
           <ul style={{ listStyle: 'none', padding: 0, margin: 0 }} data-testid="challenge-list">
             {challenges?.map((c) => (
               <li

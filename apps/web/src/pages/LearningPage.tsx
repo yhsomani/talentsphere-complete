@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { colors, spacing } from '@talentsphere/ui';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { apiJson, errorMessage } from '../lib/api.js';
@@ -117,7 +118,15 @@ export const LearningPage: React.FC = () => {
       {!loadError && courses === null && <p role="status">Loading courses.</p>}
       {courses?.length === 0 && (
         <p style={{ color: colors.neutral[700] }} data-testid="learning-empty">
-          No courses match these filters.
+          {search.trim() || level
+            ? 'No courses match these filters.'
+            : 'No courses are published yet. Add a skill to your profile while you wait.'}
+          {!search.trim() && !level && (
+            <>
+              {' '}
+              <Link to="/profile">Go to your profile</Link>
+            </>
+          )}
         </p>
       )}
 

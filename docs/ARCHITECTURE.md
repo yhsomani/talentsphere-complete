@@ -60,7 +60,7 @@ store/table relationships and migration inventory. Do not duplicate their counts
 | Email       | Opt-in Brevo (provider-independent service) for work-email verification, reference requests and password reset | Provider acceptance is not mailbox delivery; no push/SMS                 |
 | AI          | Local heuristic and simpler assistant scaffold                                                 | No remote model execution; saved BYO keys are not integration            |
 | Search      | In-process matching/ranking over available data                                                | No PostgreSQL FTS runtime integration                                    |
-| Browser     | React routes, API fetch helpers, PWA manifest/capability detection                             | No implemented offline synchronization/service-worker installation       |
+| Browser     | React routes, API fetch helpers, PWA manifest/capability detection                             | Offline app shell only; no offline synchronization                        |
 | Hosting     | Oracle container/Compose/proxy/backup assets exist                                             | Configuration is not proof of deployment or restore                      |
 | Supabase    | SQL history and hosted adapter assets                                                          | Custom API identity remains distinct; live applied state unverified here |
 
@@ -264,9 +264,13 @@ signed in; 403 retains the session. Login handles bad credentials separately.
 `apiJson` adds a default 20-second timeout, JSON/error parsing, throttle timing and
 server-error masking. `RouteErrorBoundary` handles render failures.
 
-The PWA manifest and `pwa.ts` report capabilities; offline readiness is detected
-from an existing service-worker controller, not implemented by installing one.
-No durable offline mutation/sync system was found. Design/accessibility targets
+The PWA manifest and `pwa.ts` report capabilities. Production builds register
+`apps/web/public/sw.js` (GAP-065): pages are network first with the cached app
+shell as the offline fallback, hashed `/assets/` are cached on first use, and
+`/api` is never cached. `tests/e2e/offline-shell.spec.ts` reloads offline into the
+shell. There is still no offline mutation or sync: changes need the network.
+`apiJson` adds the request id to a masked 5xx message (GAP-063), and a shared
+notice below the page reports responses labelled ephemeral (GAP-060). Design/accessibility targets
 remain distinct from measured browser conformance.
 
 ## 16. Backend startup

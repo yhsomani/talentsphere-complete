@@ -505,7 +505,7 @@ export async function buildApp(
     credentials: true,
     // The web app reads the durability label (GAP-060); a cross-origin
     // deployment would hide it without this.
-    exposedHeaders: ['x-talentsphere-durability'],
+    exposedHeaders: ['x-talentsphere-durability', 'x-request-id'],
   });
 
   await app.register(rateLimit, {

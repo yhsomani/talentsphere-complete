@@ -92,6 +92,13 @@ export class ApiError extends Error {
  * ApiError with the API's error-envelope message otherwise (or a plain,
  * honest fallback when the server sent none). Callers render `err.message`.
  */
+/** A 5xx says which request failed, so support can find it in the logs (GAP-063). */
+function withReference(message: string, requestId: unknown): string {
+  return typeof requestId === 'string' && /^[A-Za-z0-9._:-]{1,128}$/.test(requestId)
+    ? `${message} (Reference: ${requestId})`
+    : message;
+}
+
 export async function apiJson<T = unknown>(input: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
   if (init.body !== undefined && !headers.has('Content-Type')) {
@@ -145,7 +152,10 @@ export async function apiJson<T = unknown>(input: string, init: RequestInit = {}
     throw new ApiError(
       res.status,
       masked
-        ? 'TalentSphere had a problem on its side. Try again in a moment.'
+        ? withReference(
+            'TalentSphere had a problem on its side. Try again in a moment.',
+            body?.error?.request_id ?? res.headers.get('x-request-id')
+          )
         : (body?.error?.code === 'VALIDATION_FAILED' && validationMessage(body.error.details)) ||
             body?.error?.message ||
             (res.status >= 500

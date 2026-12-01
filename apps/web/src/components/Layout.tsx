@@ -563,8 +563,8 @@ export const Layout: React.FC = () => {
           </div>
           <div className="site-footer__meta">
             <span>© 2026 TalentSphere</span>
-            {/* Measured, not claimed (manifest present; offline support is
-                not shipped, so this never says "active"). */}
+            {/* Measured, not claimed: installable from the manifest, offline
+                only once the service worker controls the page. */}
             <span
               data-testid="pwa-status"
               title={pwaStatus.detail}

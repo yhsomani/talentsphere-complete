@@ -20,8 +20,8 @@ test.describe('TalentSphere Web Shell & UI Experience (E-09, E-10, F-01, F-16)',
     await expect(heading).toHaveText('Work history that’s checked, not just claimed.');
 
     // 3. PWA status must report MEASURED capability, not a hard-coded claim.
-    //    A web app manifest is declared, so the app is installable, but no
-    //    service worker is shipped, so it must NOT claim to be active/installed.
+    //    A web app manifest is declared, so the app is installable; it is not
+    //    running installed, so it must NOT claim to be active/installed.
     const manifestResponse = await page.request.get('/manifest.webmanifest');
     expect(manifestResponse.status()).toBe(200);
     const manifest = await manifestResponse.json();
@@ -33,9 +33,16 @@ test.describe('TalentSphere Web Shell & UI Experience (E-09, E-10, F-01, F-16)',
     await expect(pwaBadge).toHaveText('PWA Installable');
     await expect(page.getByTestId('pwa-status-tone-pending')).toBeAttached();
 
-    // Offline support is NOT implemented, so nothing may claim a controller.
-    const controlled = await page.evaluate(() => navigator.serviceWorker?.controller ?? null);
-    expect(controlled).toBeNull();
+    // The offline shell (GAP-065) is a real worker; the badge's detail must
+    // match whether it controls the page right now.
+    expect((await page.request.get('/sw.js')).status()).toBe(200);
+    await expect
+      .poll(() => page.evaluate(() => navigator.serviceWorker?.controller != null))
+      .toBe(true);
+    await expect(pwaBadge).toHaveAttribute(
+      'title',
+      'This app can be installed, and it opens offline'
+    );
 
     // 4. Who it is for, and what "verified" means — no unbacked claims
     await expect(page.locator('h2', { hasText: 'Looking for work' })).toBeVisible();

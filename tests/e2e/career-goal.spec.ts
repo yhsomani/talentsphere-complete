@@ -66,3 +66,22 @@ test('says so when no open posting matches the goal', async ({ page, request }) 
   await page.getByTestId('goal-save').click();
   await expect(page.getByTestId('goal-no-postings')).toContainText('No open postings match');
 });
+
+test('the dashboard lists setting a goal as a next step until one is set (GAP-052)', async ({
+  page,
+  request,
+}) => {
+  const candidate = await registerAccount(request, 'goal-step');
+  await useSession(page, candidate);
+  await page.goto('/dashboard');
+  const step = page.getByTestId('next-steps').locator('li', { hasText: 'Set a career goal' });
+  await expect(step).toHaveAttribute('data-done', 'false');
+  await step.getByRole('link', { name: 'Set a goal' }).click();
+  await expect(page).toHaveURL(/\/goal$/);
+  await page.getByTestId('goal-title').fill('Data Engineer');
+  await page.getByTestId('goal-save').click();
+  await page.goto('/dashboard');
+  await expect(
+    page.getByTestId('next-steps').locator('li', { hasText: 'Set a career goal' })
+  ).toHaveAttribute('data-done', 'true');
+});
