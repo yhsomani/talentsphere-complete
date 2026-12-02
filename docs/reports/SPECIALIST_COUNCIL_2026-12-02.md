@@ -1,0 +1,83 @@
+# Specialist council review, 2026-12-02
+
+> **Status.** Dated report. Measured on `main` at `7e524a9` (merge of PR #167). It checks a second external static review the owner pasted on 2026-12-02 (the "fresh full-codebase audit") against the code and the existing registers, using four specialist reviewers (security, release and operations, test strategy, privacy and product) that read the repository and edited nothing. It does not repeat [`ENGINEERING_AUDIT_2026-12-02.md`](ENGINEERING_AUDIT_2026-12-02.md), the [council audit of 2026-12-01](COUNCIL_AUDIT_2026-12-01.md) or the [gap register](../governance/GAP_REGISTER.md): a finding already there is cited by its ID. New findings are `GAP-227` to `GAP-232` in the register (§2.18) and tracker row T-046. Labels: VERIFIED (read in code, file and line given), UNVERIFIED (reported, not confirmed), PROPOSED, OWNER (needs Yash's decision under the standing rules).
+
+## 1. Summary
+
+**Result.** The external review's headline ("FAIL, do not launch publicly") matches the standing verdict (NOT READY for public launch; private staging acceptable). Most of its findings were already tracked. Six items are new to the register, one of them closed in the same change (PR #167).
+
+**Method and limits.** Four reviewers worked read-only. Nothing was installed or run (AGENTS.md treats dependency installation as a protected-file change), so no test result is claimed here. The advisory facts for pnpm and Fastify could not be confirmed offline.
+
+## 2. The external review, checked
+
+| Claim | Check | Result |
+| --- | --- | --- |
+| `packageManager` is `pnpm@11.7.0`, inside advisory GHSA-vhr2-359g-qgjm | `package.json:8` pins it | Pin correct. Advisory and range UNVERIFIED: no reviewer could read it, and one did not recognise the ID (GAP-232) |
+| Lockfile resolves `fastify@5.12.5`, fixed in 5.12.6 (GHSA-389g-gv7q-r4x8) | `pnpm-lock.yaml` resolves 5.12.5; `^5.12.5` in `package.json` and `apps/api/package.json` | Pin correct. Advisory UNVERIFIED. The report itself rates it Low and shows no affected route (GAP-232) |
+| The API role has `BYPASSRLS`, so RLS does not protect API queries | `deploy/oracle/app-role.sql`, `deploy/oracle/README.md` | Correct and deliberate. Already GAP-003 and recorded in [SECURITY.md](../quality/SECURITY.md) |
+| No CAPTCHA | No match in `apps/` or `packages/` | Correct, and a decision, not an omission: SSOT HDN-008 says never to gate on one (§4, D6) |
+| No dependency scan in CI | `.github/workflows` has none; no `dependabot.yml` | Correct. Already part of GAP-082; split out as GAP-232 so it has an owner step |
+| Debug logging not enforced in production | `LOG_LEVEL` defaulted to `info` and nothing refused `debug` or `trace` | Correct. **Closed** by PR #167 (GAP-227) |
+| Erasure scheduler not implemented | ADR-044 and GAP-026 | Stale: an hourly sweep is built (ADR-044). It is "built", not "operating" until observed on the staging VM |
+| Several modules keep process-local state | GAP-040, ADR-042 | Stale: every module outside the beta loop is parked and answers 404 when deployed; two in-memory routes stay reachable and labelled |
+| Authentication is not object-level authorization | `tests/security/route-authz-sweep.test.ts` | Correct: that sweep proves private routes refuse anonymous callers and nothing about another user's objects (GAP-231) |
+| Restore procedure never executed | `deploy/oracle/RECOVERY.md` drill log is empty | Correct. Already GAP-101 and T-004 (owner operation) |
+
+## 3. New findings
+
+| ID | Finding | Evidence | Severity | Status |
+| --- | --- | --- | --- | --- |
+| GAP-227 | A deployed boot accepted `LOG_LEVEL=debug` or `trace` | `packages/config/src/env.ts` (`productionConfigProblems`); `tests/unit/production-config.test.ts` | Low | CLOSED (PR #167). The test is verified by CI only: it was not run locally |
+| GAP-228 | Resume routes answer `403` for another person's resume and `404` for a missing one, so resume ids can be enumerated. `file-routes.ts` already answers `404` for both | `apps/api/src/resume-routes.ts:84-88`, `:103-107`, `:144-148`, `:189-193`, `:214-218` | Low | VERIFIED, open |
+| GAP-229 | A talent pool created or listed without `orgId` uses the user's first membership, and a platform admin without one is mapped to the fixed organization `00000000-0000-0000-0000-000000000001` | `apps/api/src/talent-pool-routes.ts:75-81`, `:126-132` | Low | VERIFIED, open. A person in several organizations can act in the wrong one |
+| GAP-230 | Erasure deletes the file row first, then deletes the stored object and only logs a failure. The row is gone, so nothing retries and a private file can outlive the erasure | `apps/api/src/file-routes.ts:193-203` | Medium | VERIFIED, open. No test found that asserts the object is removed |
+| GAP-231 | Test gaps behind the "tested" claims: no object-level authorization sweep (the route sweep covers anonymous callers only); no check that a new table holding a user id is classified for erasure (the migration test lists 9 of the 118 tables); no test that a redelivered email job reuses its idempotency key; Stripe and Brevo erasure untested | `tests/security/route-authz-sweep.test.ts`; `tests/unit/database-migrations.test.ts:17-30`; `apps/worker/src/index.ts:87` | Medium | PROPOSED, plan in §5 |
+| GAP-232 | Dependency exposure: the two reported advisories (pnpm 11.7.0, Fastify 5.12.5) are unconfirmed, and nothing scans dependencies in CI | `package.json:8`; `pnpm-lock.yaml`; `.github/workflows/ci.yml` | Medium until the advisories are read | OWNER: every fix edits a protected file |
+
+**Reported, not new.** `GET /feedback/aggregate-insights` answers anonymously. It is listed in the route sweep's public allowlist and in the SECURITY.md accepted risks (CF-36, GAP-011, suppressed below 10, parked unless a flag is on). A reviewer called it a vulnerability; it is a recorded owner decision. The stealth-mode cast in `talent-pool-routes.ts` is GAP-220, closed. `GAP-228` and `GAP-229` were found by the security reviewer's spot check of four route files; about 28 route modules were not reviewed.
+
+## 4. Decisions
+
+Which decisions are the owner's, which engineering's, and what is already settled.
+
+| # | Decision | Recommended | Decider | Driver |
+| --- | --- | --- | --- | --- |
+| D1 | Invoices and billing events on erasure (GAP-025: both are hard-deleted) | Keep the financial rows, strip identifying fields, keep the Stripe ids the tax record needs. Acceptable as is while `BILLING_MODE=disabled`; record an ADR before billing is enabled | Owner with a legal or accounting adviser | First live Stripe charge |
+| D2 | Backups after erasure | A stated backup window (for example 30 days) and a stored list of erased user ids replayed after any restore; privacy text says so | Owner picks the window; engineering builds the replay | Privacy text, first real users |
+| D3 | Audit log retention | Fixed period, actor anonymised on erasure | Owner | Real users |
+| D4 | Retention for moderation records, applied imports and billing events (R-09b) | One table of periods from the owner | Owner | Real users |
+| D5 | Sign-in auditing (GAP-005, R-05b) | Log failures with hashed email and IP, about 90 days; needs its own table | Owner (privacy and retention) | Before MFA or abuse response |
+| D6 | CAPTCHA | Not now: rate limits and the existing limits stay. If abuse appears on registration, password reset or a public form, use a non-interactive challenge (Cloudflare Turnstile). A new subprocessor needs the owner | Engineering for the mechanism, owner for the subprocessor | First observed abuse |
+| D7 | Launch gate on parked-module durability | Do not block; ADR-026 and ADR-042 already decide it. Un-parking a module requires making it durable first (R-20) | Already decided | None |
+
+**Acceptance criteria for "erasure is complete".** All must hold, otherwise the claim is "partial". (1) A PostgreSQL test shows an execute inside the 14-day window is refused and the sweep completes a request by day 30. (2) A store inventory maps every durable table, in-memory read model, stored object, Stripe customer, mail contact and notification to delete, anonymise or retain-with-reason, and a test fails when a new user-keyed table is missing from it. (3) After erasure an export returns nothing, old sessions are refused and the Stripe customer is deleted or anonymised per D1. (4) Retained rows carry only opaque ids. (5) D2 is recorded and the restore drill replays the erased-user list. (6) A failed erasure alerts before day 30, and the sweep needs exactly one API instance (ADR-044). (7) The privacy page matches shipped behaviour; legal text stays a labelled draft (ADR-024).
+
+## 5. Test plan (GAP-231, PROPOSED)
+
+None of this has been written, because the suites cannot be run without an install.
+
+| Priority | Test | File | Notes |
+| --- | --- | --- | --- |
+| P0 | Object-level authorization sweep: every non-public route with an object id is classified in a manifest (owner, expected foreign status); an unclassified route or a stale manifest key fails; a foreign id and a missing id answer the same status; a foreign write leaves the record unchanged | `tests/security/route-ownership-sweep.test.ts`, route collector shared with `route-authz-sweep.test.ts` | Closes GAP-228 by test. Fixtures: two candidates, two recruiters in different organizations, an admin |
+| P0 | Erasure inventory: parse the migrations for tables with a user id column and compare with a classification map; fails on an unclassified table | `tests/unit/erasure-inventory.test.ts` | No database needed |
+| P0 | Erasure completeness: seed a user, erase, assert no rows remain in any user-keyed table, no canary string in any text or json column (include `background_jobs.payload`, `audit_logs`, notifications) and the stored objects are gone | `tests/pg/erasure-completeness.test.ts` | Covers GAP-230 |
+| P1 | Worker redelivery: a crash after the send and before the acknowledgement re-sends with the same idempotency key; a permanent email error dead-letters without retry; a replayed Stripe webhook leaves the entitlement unchanged | `tests/integration/worker-email-redelivery.test.ts`, `tests/pg/job-claim-fencing.test.ts` | Whether Brevo honours the key is unverified in `brevo.ts` |
+
+## 6. Release and operations
+
+Verdict: **go with conditions for private staging; no-go for a public beta until the P0 items below are done.**
+
+| Priority | Item | Who |
+| --- | --- | --- |
+| P0 | Restore drill (T-004, GAP-101): key pair, bucket and lifecycle, healthcheck, systemd timer, spare machine, first timed recovery, recorded in `RECOVERY.md`. `verify-restore.sh` checks only the migration ledger and file rows; add row-count checks and a check that `talentsphere_app` grants exist | Owner for the drill; protected files for the script |
+| P0 | Pin `LOG_LEVEL` for `api` and `worker` in `deploy/*/compose.yaml`. The code refuses `debug` and `trace` since PR #167, so this only makes the default explicit | Owner (compose is protected) |
+| P0 | The single-writer lease does not block a beta: a second instance fails closed. It means no zero-downtime deploy, so state a brief restart window in the runbook. Do not change the lease | None |
+| P1 | CI dependency scan: add `.github/dependabot.yml` and a `pnpm audit --prod --audit-level=high` job; make it a required check only once the baseline is clean (GAP-232) | Owner |
+| P1 | Read both advisories, then bump `packageManager` (and the version in `ci.yml`) and `fastify` (in both `package.json` files) together; review the lockfile diff and run the CI gate (GAP-232) | Owner, on a branch the owner authorizes |
+| P2 | Dockerfile hardening and image scanning (GAP-102); a quarterly drill cadence | Owner |
+
+Staging checklist: CI green with the scan job; compose validated; `.env` mode 600 with distinct secrets; `talentsphere_app` role verified; migrations run as the owner role; `smoke.sh` passes; one backup run with the object and the healthcheck ping seen; drill recorded; `docker compose up -d` after a host reboot; rollback written down.
+
+## 7. What changed with this report
+
+Code: PR #167 (GAP-227). Documents: this report, register §2.18, tracker T-046, [SECURITY.md](../quality/SECURITY.md) (controls and accepted risks), [INDEX.md](../INDEX.md). No build, deploy or CI file was touched.
