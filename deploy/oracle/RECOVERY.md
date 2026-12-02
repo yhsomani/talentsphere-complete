@@ -1,4 +1,4 @@
-# PostgreSQL backup and restore checks
+# Backup, restore and disaster recovery
 
 Policy (ADR-025): a nightly `pg_dump`, kept 14 days, plus a weekly copy kept 8 weeks, stored encrypted in the ADR-020 object store; a restore drill every month. Targets: **RPO 24 hours** (one nightly dump) and **RTO 4 hours** (new VM, restore, smoke test). Record each drill below.
 
@@ -16,11 +16,27 @@ One-time setup on the staging host (owner):
 
 `BACKUP_LOCAL_ONLY=1` skips the upload (for a drill); the file is still encrypted.
 
+**Uploaded files (GAP-209).** With `FILE_STORAGE=local` (the default) the same run archives the `files_data` volume from the `api` container (`tar`, streamed through `age`) as `talentsphere-files-<stamp>.tar.age`, after the dump, and uploads it beside it. With `FILE_STORAGE=s3` the files already live in the object store and are not copied: turn on object versioning (or cross-region replication) on that bucket, or a deleted or overwritten object cannot be recovered.
+
 ## Monthly restore drill (`verify-restore.sh`)
 
-On a machine that holds the private key, download a recent `daily/` file and run `BACKUP_AGE_IDENTITY=/path/to/talentsphere-backup.key bash deploy/oracle/verify-restore.sh talentsphere-....dump.age`. It restores into a temporary database, checks the migration ledger and drops the database; the live `talentsphere` database is not replaced. Ensure adequate disk space, then verify application data and workflows on the restored copy.
+On a machine that holds the private key, download a recent `daily/` dump and the files archive of the same night, and run `BACKUP_AGE_IDENTITY=/path/to/talentsphere-backup.key bash deploy/oracle/verify-restore.sh talentsphere-<stamp>.dump.age talentsphere-files-<stamp>.tar.age`. It restores into a temporary database, checks the migration ledger, checks that every `files` row has its object in the archive, and drops the database; the live `talentsphere` database is not replaced. Ensure adequate disk space, then verify application data and workflows on the restored copy.
 
 After a real restore into a new database, run `app-role.sql` again (see the README, "Database roles"): the dump is restored without grants.
+
+## Full recovery after losing the host (RTO 4 hours)
+
+Run this as the first drill on a spare VM, timing each step, and then once a quarter. Record the times in the table below.
+
+1. **New host (about 1 hour).** Follow the README "Host preparation" and "Initial deployment" up to `up -d db`, with the same `.env` values from the password manager (not from the lost host). Do not start `api` or `worker` yet.
+2. **Database (about 1 hour).** Download the newest `daily/` dump. On the machine with the private key: `age -d -i talentsphere-backup.key talentsphere-<stamp>.dump.age > restore.dump`, copy it to the host over SSH, then `docker compose ... exec -T db pg_restore --clean --if-exists --no-owner --no-acl -U talentsphere -d talentsphere < restore.dump`. Delete `restore.dump` from both machines afterwards. Run `app-role.sql` again (README, "Database roles").
+3. **Uploaded files (FILE_STORAGE=local).** `docker compose ... up -d --no-deps api`, then decrypt the files archive of the same night and stream it in: `age -d -i talentsphere-backup.key talentsphere-files-<stamp>.tar.age | ssh <host> 'cd <checkout> && docker compose --env-file deploy/oracle/.env -f deploy/oracle/compose.yaml exec -T api tar -C /var/lib/talentsphere/files -xf -'`.
+4. **Migrations.** Run `scripts/migrate.mjs` as in the README. It applies only migrations newer than the dump; a restored ledger means nothing else runs.
+5. **Start and check.** `docker compose ... up -d`, then `bash deploy/oracle/smoke.sh`. Every line must say PASS (the backup lines pass after the next nightly run).
+6. **DNS.** Point `SITE_DOMAIN` at the new IP; Caddy fetches a new certificate.
+7. **Tell people.** Anything written after the dump (up to 24 hours, the RPO) is lost; post that in the status channel.
+
+What a restore brings back: accounts, the career loop, every durable store, the queue and uploaded files. What it does not: in-memory modules (parked when deployed, ADR-042) and sessions revoked after the dump. An erasure carried out after the dump comes back as a request still `grace_period` or `processing`; the hourly sweep carries it out again (ADR-044).
 
 | Date       | Backup file | Time to restore | Result | By  |
 | ---------- | ----------- | --------------- | ------ | --- |

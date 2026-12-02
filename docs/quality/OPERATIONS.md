@@ -39,7 +39,19 @@ Alert on:
 
 ## 5. Backups/DR
 
-Built for the Oracle staging host (ADR-025, GAP-101): `deploy/oracle/backup.sh` makes a nightly `age`-encrypted dump, copies it to the object store (`daily/`, and `weekly/` on Sundays; retention by bucket lifecycle, 14 days and 8 weeks) and reports to a healthchecks.io check; `deploy/oracle/systemd/` holds the timer. Targets: RPO 24 hours, RTO 4 hours. Setup steps and the drill log are in `deploy/oracle/RECOVERY.md`; none has run on the VM yet.
+Built for the Oracle staging host (ADR-025, GAP-101): `deploy/oracle/backup.sh` makes a nightly `age`-encrypted dump, copies it to the object store (`daily/`, and `weekly/` on Sundays; retention by bucket lifecycle, 14 days and 8 weeks) and reports to a healthchecks.io check; `deploy/oracle/systemd/` holds the timer. Targets: RPO 24 hours, RTO 4 hours. With local file storage the same run archives the uploaded files (GAP-209); with `FILE_STORAGE=s3` the bucket needs versioning. Setup steps, the monthly drill (`verify-restore.sh` now also checks every file row against the files archive), the full host-loss procedure and the drill log are in `deploy/oracle/RECOVERY.md`; none has run on the VM yet.
+
+### Staging go-live checklist (owner, in order)
+
+Each step needs an account or a secret only the owner holds; the scripts are ready.
+
+1. **Host and secrets.** Oracle VM, DNS, `deploy/oracle/.env` from `.env.example` (`POSTGRES_PASSWORD`, `APP_DB_PASSWORD`, `TOKEN_SECRET`, `SITE_DOMAIN`), README "Initial deployment", `app-role.sql`.
+2. **Smoke check.** `bash deploy/oracle/smoke.sh` after every deploy: HTTPS health, readiness, worker heartbeat, migration count, ClamAV ping and EICAR detection, email settings, backup age. It reads only.
+3. **Virus scanner.** First start takes minutes while signatures load; uploads answer 503 until the smoke check's two ClamAV lines pass. Then upload one real PDF through Résumés and confirm it downloads.
+4. **Email.** Authenticate the sender domain in Brevo (SPF, DKIM, DMARC), set `EMAIL_PROVIDER=brevo`, `BREVO_API_KEY`, `EMAIL_FROM`, then `docker compose ... exec worker node apps/worker/dist/email/send-test.js <your mailbox>` and confirm both messages arrive outside spam. Then run a real work-email verification and a reference request between two staging accounts. Record dates, not message contents.
+5. **Backups.** RECOVERY.md one-time setup (age key off the host, bucket with lifecycle rules, healthchecks.io), run the service once, then the monthly drill with both archives.
+6. **Restore drill.** The full host-loss procedure in RECOVERY.md on a spare VM; record the time against the 4-hour RTO.
+7. **Privacy sweep.** After the first day, check the API log has no `scheduled erasure failed` lines (ADR-044).
 
 
 Prove:
@@ -235,7 +247,11 @@ approved full erasure/retention inventory.
 and applications are selected by the candidate **profile** ID; no fabricated
 user/profile fallback is emitted. The snapshot includes skill freshness
 records and every résumé export of the person's résumés, including deleted
-ones, so an access request answers what erasure would remove (GAP-213;
+ones, and since ADR-043 a section for every other durable store that erasure
+clears (saved jobs and searches, alerts, career goal, connections, uploaded
+file metadata, drafts, enrolments and certificates, assessments, imports,
+organization memberships, billing, erasure requests), so an access request
+answers what erasure would remove (GAP-213;
 `tests/integration/data-export-coverage.test.ts`). CSV is refused with 503 until genuinely
 implemented; no dead `downloadUrl` is returned. This is a partial snapshot:
 data in non-durable modules is not a complete statutory export. Full export

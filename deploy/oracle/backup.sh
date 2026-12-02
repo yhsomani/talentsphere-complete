@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Nightly PostgreSQL backup (ADR-025, GAP-101): dump, encrypt, copy off-host,
-# then report success to a dead-man's-switch check. Scheduled by
+# Nightly backup (ADR-025, GAP-101): dump PostgreSQL and, with local file
+# storage, archive the uploaded files (GAP-209); encrypt both, copy them
+# off-host, then report success to a dead-man's-switch check. Scheduled by
 # deploy/oracle/systemd/talentsphere-backup.timer.
 #
 # Settings (deploy/oracle/.env):
@@ -11,6 +12,8 @@
 #   BACKUP_S3_ENDPOINT     S3-compatible endpoint URL (Oracle Object Storage).
 #   BACKUP_HEALTHCHECK_URL healthchecks.io ping URL (ADR-030); alerts when a
 #                          night is missed or this script fails.
+# With FILE_STORAGE=s3 the uploads already live in the object store; give that
+# bucket versioning or replication (RECOVERY.md), they are not copied here.
 # Retention (14 daily, 8 weekly) is a lifecycle rule on the bucket's daily/
 # and weekly/ prefixes, so this host holds no delete permission.
 set -euo pipefail
@@ -43,17 +46,34 @@ docker compose --env-file "$envfile" -f "$compose" exec -T db \
 test -s "$out.partial"
 mv "$out.partial" "$out"
 trap - EXIT
+outputs=("$out")
+
+# Uploaded files on the files_data volume (GAP-209), taken after the dump so
+# every file row in it has its object; an object uploaded since is harmless.
+if [[ "${FILE_STORAGE:-local}" != s3 ]]; then
+  files_out="$outdir/talentsphere-files-$stamp.tar.age"
+  trap 'rm -f "$files_out.partial"' EXIT
+  docker compose --env-file "$envfile" -f "$compose" exec -T api \
+    tar -C /var/lib/talentsphere/files -cf - . | age -r "$BACKUP_AGE_RECIPIENT" > "$files_out.partial"
+  test -s "$files_out.partial"
+  mv "$files_out.partial" "$files_out"
+  trap - EXIT
+  outputs+=("$files_out")
+fi
 
 if [[ "${BACKUP_LOCAL_ONLY:-0}" != 1 ]]; then
   endpoint=(); [[ -n "${BACKUP_S3_ENDPOINT:-}" ]] && endpoint=(--endpoint-url "$BACKUP_S3_ENDPOINT")
-  aws s3 cp "${endpoint[@]}" --only-show-errors "$out" "${BACKUP_S3_URI%/}/daily/$(basename "$out")"
-  # Sundays (UTC) also go to weekly/, kept 8 weeks by the bucket rule.
-  if [[ "$(date -u +%u)" == 7 ]]; then
-    aws s3 cp "${endpoint[@]}" --only-show-errors "$out" "${BACKUP_S3_URI%/}/weekly/$(basename "$out")"
-  fi
-  # The off-host copy is the backup; keep only the last 3 local files.
+  for file in "${outputs[@]}"; do
+    aws s3 cp "${endpoint[@]}" --only-show-errors "$file" "${BACKUP_S3_URI%/}/daily/$(basename "$file")"
+    # Sundays (UTC) also go to weekly/, kept 8 weeks by the bucket rule.
+    if [[ "$(date -u +%u)" == 7 ]]; then
+      aws s3 cp "${endpoint[@]}" --only-show-errors "$file" "${BACKUP_S3_URI%/}/weekly/$(basename "$file")"
+    fi
+  done
+  # The off-host copy is the backup; keep only the last 3 local files of each kind.
   ls -1t "$outdir"/talentsphere-*.dump.age | tail -n +4 | xargs -r rm -f
+  ls -1t "$outdir"/talentsphere-files-*.tar.age 2>/dev/null | tail -n +4 | xargs -r rm -f
 fi
 
-echo "Encrypted backup: $out"
+printf 'Encrypted backup: %s\n' "${outputs[@]}"
 hc_ping ""
