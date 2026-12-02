@@ -81,6 +81,16 @@ describe('background_jobs attempts fencing (pg)', () => {
     expect(await statusOf(id)).toBe('succeeded');
   });
 
+  it('releases an unstarted claim with its attempt given back, fenced (GAP-226)', async () => {
+    const id = await reclaimed('fence.release');
+    expect(await store.release(id, 1)).toBe(false);
+    expect(await store.release(id, 2)).toBe(true);
+    const record = (await store.list()).find((j) => j.id === id);
+    expect(record?.status).toBe('queued');
+    expect(record?.attempts).toBe(1);
+    expect(record?.lockExpiresAt).toBeNull();
+  });
+
   it('refuses a stale fail and accepts the current holder', async () => {
     const id = await reclaimed('fence.fail');
     expect(await store.fail(id, outcome(1))).toBeNull();

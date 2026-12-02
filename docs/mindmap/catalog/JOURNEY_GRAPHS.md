@@ -1,6 +1,6 @@
 # Journey Graphs
 
-Generated from the graph at `fb83870`. One flowchart per e2e spec: each journey (JOUR-) points to the screens (FEAT-) and endpoint capabilities (MIN-) it exercises, found from its `goto` targets and request paths. Documented target journeys (J-) are in [`journeys/USER_JOURNEYS.md`](../journeys/USER_JOURNEYS.md). Back to the [feature catalog](FEATURE_CATALOG.md).
+Generated from the graph at `6078e2e`. One flowchart per e2e spec: each journey (JOUR-) points to the screens (FEAT-) and endpoint capabilities (MIN-) it exercises, found from its `goto` targets and request paths. Documented target journeys (J-) are in [`journeys/USER_JOURNEYS.md`](../journeys/USER_JOURNEYS.md). Back to the [feature catalog](FEATURE_CATALOG.md).
 
 ## tests/e2e/accessibility.spec.ts
 
@@ -196,6 +196,21 @@ flowchart LR
 | Journey  | Title                                                                                          | Outcome | Exercises                  |
 | -------- | ---------------------------------------------------------------------------------------------- | ------- | -------------------------- |
 | JOUR-021 | checkout keys: reused after a network failure, new after an answered failure or a cycle change | passed  | FEAT-161, MIN-180, MIN-035 |
+
+## tests/e2e/content-security-policy.spec.ts
+
+1 journeys.
+
+```mermaid
+flowchart LR
+  JOUR_124["JOUR-124 the policy is in force: an injected inline script does not... - passed"]
+  FEAT_155("FEAT-155 Screen /")
+  JOUR_124 --> FEAT_155
+```
+
+| Journey  | Title                                                          | Outcome | Exercises |
+| -------- | -------------------------------------------------------------- | ------- | --------- |
+| JOUR-124 | the policy is in force: an injected inline script does not run | passed  | FEAT-155  |
 
 ## tests/e2e/core-loop.spec.ts
 
@@ -584,6 +599,27 @@ flowchart LR
 | JOUR-080 | a candidate sees their application move and marks everything read          | passed  | FEAT-162  |
 | JOUR-081 | someone with no notifications sees what will appear there                  | passed  | FEAT-174  |
 
+## tests/e2e/offer-to-hire.spec.ts
+
+2 journeys.
+
+```mermaid
+flowchart LR
+  JOUR_125["JOUR-125 the candidate accepts an offer and the hiring team sees th... - passed"]
+  FEAT_158("FEAT-158 Screen /applications")
+  JOUR_125 --> FEAT_158
+  FEAT_174("FEAT-174 Screen /notifications")
+  JOUR_125 --> FEAT_174
+  JOUR_126["JOUR-126 the candidate declines an offer and the hiring team is told - passed"]
+  JOUR_126 --> FEAT_158
+  JOUR_126 --> FEAT_174
+```
+
+| Journey  | Title                                                            | Outcome | Exercises          |
+| -------- | ---------------------------------------------------------------- | ------- | ------------------ |
+| JOUR-125 | the candidate accepts an offer and the hiring team sees the hire | passed  | FEAT-158, FEAT-174 |
+| JOUR-126 | the candidate declines an offer and the hiring team is told      | passed  | FEAT-158, FEAT-174 |
+
 ## tests/e2e/offline-shell.spec.ts
 
 1 journeys.
@@ -645,7 +681,7 @@ flowchart LR
 
 ## tests/e2e/portfolio-resumes.spec.ts
 
-2 journeys.
+4 journeys.
 
 ```mermaid
 flowchart LR
@@ -655,12 +691,18 @@ flowchart LR
   JOUR_086["JOUR-086 creates a resume and shows it after reload F-13 - passed"]
   FEAT_179("FEAT-179 Screen /resumes")
   JOUR_086 --> FEAT_179
+  JOUR_127["JOUR-127 uploads a r sum file, keeps it after reload, downloads and... - passed"]
+  JOUR_127 --> FEAT_179
+  JOUR_128["JOUR-128 refuses a file that is not a PDF or Word document - passed"]
+  JOUR_128 --> FEAT_179
 ```
 
-| Journey  | Title                                                     | Outcome | Exercises |
-| -------- | --------------------------------------------------------- | ------- | --------- |
-| JOUR-085 | adds a portfolio project and shows it after reload (F-26) | passed  | FEAT-175  |
-| JOUR-086 | creates a resume and shows it after reload (F-13)         | passed  | FEAT-179  |
+| Journey  | Title                                                                            | Outcome | Exercises |
+| -------- | -------------------------------------------------------------------------------- | ------- | --------- |
+| JOUR-085 | adds a portfolio project and shows it after reload (F-26)                        | passed  | FEAT-175  |
+| JOUR-086 | creates a resume and shows it after reload (F-13)                                | passed  | FEAT-179  |
+| JOUR-127 | uploads a résumé file, keeps it after reload, downloads and deletes it (GAP-054) | passed  | FEAT-179  |
+| JOUR-128 | refuses a file that is not a PDF or Word document                                | passed  | FEAT-179  |
 
 ## tests/e2e/privacy-contact.spec.ts
 

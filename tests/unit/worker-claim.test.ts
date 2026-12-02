@@ -275,6 +275,22 @@ describe('Claim cycle: worker safety', () => {
     });
     expect(runs).toBe(0);
     expect(result).toMatchObject({ claimed: 1, succeeded: 0, lapsed: 1 });
+    // GAP-226: the unstarted job goes back to the queue without spending an
+    // attempt, so the next cycle runs it at once.
+    const [record] = await store.list();
+    expect(record).toMatchObject({ status: 'queued', attempts: 0, lockExpiresAt: null });
+    const next = await runClaimCycle({
+      store,
+      leaseMs: 60_000,
+      handlerTimeoutMs: 30_000,
+      handlers: handlers({
+        'slow.job': async () => {
+          runs += 1;
+        },
+      }),
+    });
+    expect(runs).toBe(1);
+    expect(next).toMatchObject({ claimed: 1, succeeded: 1, lapsed: 0 });
   });
 
   it('dead-letters a job whose lease expired on its last allowed attempt', async () => {

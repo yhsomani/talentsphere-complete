@@ -234,6 +234,26 @@ Found by the [engineering audit of 2026-12-02](../reports/ENGINEERING_AUDIT_2026
 
 FA-09 (199 of 298 routes have no web caller; 20 route modules none at all) is input to the GAP-040 triage and has no row of its own.
 
+### 2.17 Verification of `main` at `6078e2e`, 2026-12-02
+
+A clean install of `main` after PR #164 (fresh worktree, `pnpm install --frozen-lockfile`, local PostgreSQL 16), run because an external review said the latest results on `main` were unconfirmed. All green:
+
+| Check | Result |
+|---|---|
+| `pnpm lint`, `pnpm typecheck` (`tsc -b` and `tsc -p tests`), `pnpm build` | pass |
+| `pnpm test` (unit, integration, security) | 1,775 of 1,775 |
+| `pnpm test:pg` (real PostgreSQL) | 99 of 99 on `main`; 101 of 101 with `tests/pg/privacy-sweep.test.ts` added here (ADR-044's `listDue` and `purgeExpired` queries, which PR #164 had not run against PostgreSQL) |
+| `node --test scripts/tests/migration-integrity.test.mjs` | 5 of 5 |
+| `pnpm test:e2e` (Playwright, Chromium) | 287 of 287 |
+| GitHub CI on the merge commit | Verify and validate-compose green |
+
+Also reviewed, with no new gap: the app database role (GAP-003 stands as recorded: `talentsphere_app` keeps `BYPASSRLS`, so the API is the only authorization layer; every SQL statement in `apps/api/src/storage/` and `packages/domain/src/background-jobs.ts` is parameterised, the one interpolated identifier being a constant table list in `portfolio-store.ts`), and lost jobs after a commit (GAP-041 stands: a crash between the write and the enqueue loses that email; the person can ask again once the re-send cooldown passes). Traceability, regenerated in [`DOC_CODE_RECONCILIATION.md`](../mindmap/quality/DOC_CODE_RECONCILIATION.md): features cited by source 58 of 173 (56 on 2026-11-30), by a passing test 66 of 173, business rules cited by source 93 of 248, journeys 3 of 28, endpoints citing no registry ID 201 of 301 (GAP-113 unchanged).
+
+| ID | Gap | Evidence | Impact | Sev | Label | Found by |
+|---|---|---|---|---|---|---|
+| GAP-225 | The worker's stop deadline (8 s, under Docker's 10 s grace) is shorter than the email send timeout (20 s) and the handler timeout (30 s). A send in flight during a deploy or restart is cut, the job is redelivered after its 60 s lease, and Brevo has no idempotency key. | `apps/worker/src/index.ts:186-194`; `apps/worker/src/email/config.ts:11`; no `stop_grace_period` in `deploy/*/compose.yaml` | A duplicate verification or reference email at each deploy that lands mid-send | Low | OPEN, needs the owner: the fix changes `deploy/*/compose.yaml` (`stop_grace_period: 40s` on the worker), a protected build file, together with a 35 s stop deadline in `apps/worker/src/index.ts`. The code change alone would be killed by Docker at 10 s | verification 2026-12-02 |
+| GAP-226 | A job claimed but not started because its lease is nearly over ("lapsed") still used an attempt; enough lapses mark it `dead` without the handler ever running. With the defaults (60 s lease, 30 s timeout) a batch is one job, so this needs a claim slower than 30 s. | `apps/worker/src/claim.ts:141-152`; claim SQL `attempts = attempts + 1` in `packages/domain/src/background-jobs.ts` | An email that is never sent, visible only as a dead job | Low | FIXED 2026-12-02 (PR #165): the worker releases an unstarted claim with `JobStore.release`, which puts the job back in the queue and gives the attempt back, fenced like `complete` (`tests/unit/worker-claim.test.ts`, `tests/pg/job-claim-fencing.test.ts`) | verification 2026-12-02 |
+
 ## 3. Roadmap
 
 Ordered by area, then by priority inside each area. Each item names the gaps it closes, its dependencies, the modules it touches, the tests it needs and its acceptance criteria. Items marked **Owner** need Yash's approval before work starts (protected files, payments, legal, destructive migrations or production). Items without that mark can start under the standing owner authority as small draft PRs, one concern each.

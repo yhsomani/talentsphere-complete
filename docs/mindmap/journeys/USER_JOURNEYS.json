@@ -24,7 +24,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-002",
@@ -46,7 +46,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-003",
@@ -69,7 +69,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-004",
@@ -91,7 +91,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-005",
@@ -110,7 +110,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-006",
@@ -136,7 +136,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-007",
@@ -161,7 +161,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-008",
@@ -191,7 +191,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-009",
@@ -236,7 +236,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-010",
@@ -265,7 +265,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-011",
@@ -309,7 +309,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-012",
@@ -340,7 +340,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-013",
@@ -375,7 +375,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-118",
@@ -403,7 +403,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-119",
@@ -428,7 +428,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-110",
@@ -467,7 +467,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-111",
@@ -491,7 +491,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-120",
@@ -520,7 +520,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-015",
@@ -543,7 +543,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-016",
@@ -577,7 +577,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-017",
@@ -602,7 +602,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-019",
@@ -627,7 +627,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-020",
@@ -662,7 +662,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-021",
@@ -699,7 +699,26 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
+  },
+  {
+    "id": "JOUR-124",
+    "title": "the policy is in force: an injected inline script does not run",
+    "spec": "tests/e2e/content-security-policy.spec.ts",
+    "line": 81,
+    "personas": ["unspecified"],
+    "entry_point": "/",
+    "screens_visited": ["/"],
+    "steps": ["goto('/'", "expect("],
+    "api_paths_referenced": [],
+    "execution": {
+      "runner": "playwright",
+      "outcome": "passed",
+      "instances": 1
+    },
+    "status": "IMPLEMENTED",
+    "confidence": "HIGH",
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-022",
@@ -732,7 +751,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-023",
@@ -762,7 +781,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-024",
@@ -800,7 +819,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-025",
@@ -827,7 +846,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-026",
@@ -857,7 +876,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-027",
@@ -892,7 +911,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-028",
@@ -920,7 +939,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-030",
@@ -939,7 +958,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-031",
@@ -972,7 +991,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-032",
@@ -1003,7 +1022,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-033",
@@ -1028,7 +1047,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-034",
@@ -1051,7 +1070,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-035",
@@ -1070,7 +1089,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-036",
@@ -1100,7 +1119,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-037",
@@ -1130,7 +1149,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-038",
@@ -1158,7 +1177,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-039",
@@ -1182,7 +1201,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-040",
@@ -1208,7 +1227,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-041",
@@ -1227,7 +1246,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-042",
@@ -1251,7 +1270,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-043",
@@ -1274,7 +1293,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-044",
@@ -1298,7 +1317,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-045",
@@ -1322,7 +1341,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-112",
@@ -1363,7 +1382,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-113",
@@ -1394,7 +1413,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-114",
@@ -1417,7 +1436,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-047",
@@ -1446,7 +1465,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-049",
@@ -1491,7 +1510,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-050",
@@ -1514,7 +1533,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-051",
@@ -1559,7 +1578,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-052",
@@ -1589,7 +1608,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-053",
@@ -1627,7 +1646,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-054",
@@ -1659,7 +1678,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-055",
@@ -1684,7 +1703,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-056",
@@ -1710,7 +1729,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-057",
@@ -1734,7 +1753,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-058",
@@ -1760,7 +1779,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-059",
@@ -1790,7 +1809,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-060",
@@ -1820,7 +1839,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-061",
@@ -1846,7 +1865,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-062",
@@ -1876,7 +1895,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-063",
@@ -1900,7 +1919,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-064",
@@ -1928,7 +1947,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-065",
@@ -1956,7 +1975,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-066",
@@ -1986,7 +2005,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-067",
@@ -2015,7 +2034,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-068",
@@ -2042,7 +2061,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-069",
@@ -2061,7 +2080,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-070",
@@ -2085,7 +2104,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-071",
@@ -2104,7 +2123,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-072",
@@ -2137,7 +2156,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-073",
@@ -2163,7 +2182,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-074",
@@ -2202,7 +2221,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-121",
@@ -2226,7 +2245,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-122",
@@ -2250,7 +2269,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-076",
@@ -2279,7 +2298,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-077",
@@ -2306,7 +2325,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-078",
@@ -2331,7 +2350,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-079",
@@ -2365,7 +2384,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-080",
@@ -2400,7 +2419,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-081",
@@ -2423,7 +2442,66 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
+  },
+  {
+    "id": "JOUR-125",
+    "title": "the candidate accepts an offer and the hiring team sees the hire",
+    "spec": "tests/e2e/offer-to-hire.spec.ts",
+    "line": 40,
+    "personas": ["unspecified"],
+    "entry_point": "/applications",
+    "screens_visited": ["/applications", "/notifications"],
+    "steps": [
+      "goto('/applications'",
+      "expect(row).toContainText('Offer made');",
+      "getByRole('button', { name: 'Accept offer' })",
+      ".click(",
+      ".click(",
+      "expect(",
+      "expect(candidatePage.locator('#closed-heading')).toBeFocused();",
+      ".click(",
+      "expect(",
+      "goto('/notifications'",
+      "expect(recruiterPage.getByText(`Offer accepted: ${job.title}`)).toBeVisible();"
+    ],
+    "api_paths_referenced": [],
+    "execution": {
+      "runner": "playwright",
+      "outcome": "passed",
+      "instances": 1
+    },
+    "status": "IMPLEMENTED",
+    "confidence": "HIGH",
+    "notes": ["e2e test passed (2026-12-02)"]
+  },
+  {
+    "id": "JOUR-126",
+    "title": "the candidate declines an offer and the hiring team is told",
+    "spec": "tests/e2e/offer-to-hire.spec.ts",
+    "line": 70,
+    "personas": ["unspecified"],
+    "entry_point": "/applications",
+    "screens_visited": ["/applications", "/notifications"],
+    "steps": [
+      "goto('/applications'",
+      "getByRole('button', { name: 'Decline offer' })",
+      ".click(",
+      "expect(candidatePage.getByRole('dialog')).toContainText('Decline this offer?');",
+      ".click(",
+      "expect(",
+      "goto('/notifications'",
+      "expect(recruiterPage.getByText(`Offer declined: ${job.title}`)).toBeVisible();"
+    ],
+    "api_paths_referenced": [],
+    "execution": {
+      "runner": "playwright",
+      "outcome": "passed",
+      "instances": 1
+    },
+    "status": "IMPLEMENTED",
+    "confidence": "HIGH",
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-123",
@@ -2447,7 +2525,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-115",
@@ -2492,7 +2570,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-116",
@@ -2514,7 +2592,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-082",
@@ -2544,7 +2622,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-083",
@@ -2563,7 +2641,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-085",
@@ -2590,7 +2668,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-086",
@@ -2606,7 +2684,6 @@
       ".fill('Headline from the resume check')",
       ".click(",
       "expect(page.getByTestId('resume-created')).toBeVisible();",
-      "expect(page.getByTestId('durability-notice')).toBeVisible();",
       "expect(page.getByTestId('resume-list')).toContainText(resumeTitle);"
     ],
     "api_paths_referenced": [],
@@ -2617,7 +2694,62 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
+  },
+  {
+    "id": "JOUR-127",
+    "title": "uploads a r\u00e9sum\u00e9 file, keeps it after reload, downloads and deletes it (GAP-054)",
+    "spec": "tests/e2e/portfolio-resumes.spec.ts",
+    "line": 56,
+    "personas": ["unspecified"],
+    "entry_point": "/resumes",
+    "screens_visited": ["/resumes"],
+    "steps": [
+      "goto('/resumes'",
+      ".click(",
+      "expect(page.getByTestId('resume-file-done')).toContainText(name);",
+      "expect(row).toBeVisible();",
+      "getByRole('button', { name: `Download ${name}` })",
+      ".click(",
+      "expect((await download).suggestedFilename()).toBe(name);",
+      "getByRole('button', { name: `Delete ${name}` })",
+      ".click(",
+      "expect(page.getByTestId('resume-file-done')).toContainText(`Deleted \"${name}\"`);",
+      "expect(page.getByTestId('resume-files').locator('li', { hasText: name })).toHaveCount(0);"
+    ],
+    "api_paths_referenced": [],
+    "execution": {
+      "runner": "playwright",
+      "outcome": "passed",
+      "instances": 1
+    },
+    "status": "IMPLEMENTED",
+    "confidence": "HIGH",
+    "notes": ["e2e test passed (2026-12-02)"]
+  },
+  {
+    "id": "JOUR-128",
+    "title": "refuses a file that is not a PDF or Word document",
+    "spec": "tests/e2e/portfolio-resumes.spec.ts",
+    "line": 83,
+    "personas": ["unspecified"],
+    "entry_point": "/resumes",
+    "screens_visited": ["/resumes"],
+    "steps": [
+      "goto('/resumes'",
+      ".click(",
+      "expect(page.getByTestId('resume-file-error')).toBeVisible();",
+      "expect("
+    ],
+    "api_paths_referenced": [],
+    "execution": {
+      "runner": "playwright",
+      "outcome": "passed",
+      "instances": 1
+    },
+    "status": "IMPLEMENTED",
+    "confidence": "HIGH",
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-087",
@@ -2643,7 +2775,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-117",
@@ -2687,7 +2819,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-088",
@@ -2725,7 +2857,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-089",
@@ -2758,7 +2890,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-090",
@@ -2802,7 +2934,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-091",
@@ -2829,7 +2961,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-093",
@@ -2858,7 +2990,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-094",
@@ -2881,7 +3013,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-095",
@@ -2906,7 +3038,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-096",
@@ -2934,7 +3066,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-097",
@@ -2959,7 +3091,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-099",
@@ -2989,7 +3121,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-100",
@@ -3015,7 +3147,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-101",
@@ -3052,7 +3184,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-102",
@@ -3094,7 +3226,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-103",
@@ -3133,7 +3265,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-104",
@@ -3162,7 +3294,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-105",
@@ -3207,7 +3339,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-106",
@@ -3245,7 +3377,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-107",
@@ -3283,7 +3415,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-108",
@@ -3315,7 +3447,7 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   },
   {
     "id": "JOUR-109",
@@ -3360,6 +3492,6 @@
     },
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
-    "notes": ["e2e test passed (2026-12-01)"]
+    "notes": ["e2e test passed (2026-12-02)"]
   }
 ]
