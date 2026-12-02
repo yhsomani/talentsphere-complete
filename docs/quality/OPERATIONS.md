@@ -226,7 +226,10 @@ approved full erasure/retention inventory.
 
 `POST /api/v1/settings/export` returns a JSON snapshot inline. Evidence
 and applications are selected by the candidate **profile** ID; no fabricated
-user/profile fallback is emitted. CSV is refused with 503 until genuinely
+user/profile fallback is emitted. The snapshot includes skill freshness
+records and every résumé export of the person's résumés, including deleted
+ones, so an access request answers what erasure would remove (GAP-213;
+`tests/integration/data-export-coverage.test.ts`). CSV is refused with 503 until genuinely
 implemented; no dead `downloadUrl` is returned. This is a partial snapshot:
 data in non-durable modules is not a complete statutory export. Full export
 coverage, retention and downloadable archive policy remain release gates.
