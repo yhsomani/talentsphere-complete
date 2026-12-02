@@ -198,10 +198,25 @@ describe('Résumé persistence', () => {
     expect(created.status).toBe(201);
     const id = created.data.resume.id as string;
 
-    const [a, b] = await Promise.all([
-      call(app, 'PATCH', `/api/v1/resumes/${id}`, token, { title: 'Edit A' }),
-      call(app, 'PATCH', `/api/v1/resumes/${id}`, token, { title: 'Edit B' }),
-    ]);
+    // Hold the first write inside the database for half a second, so the second
+    // request is certain to arrive while the guard is still held. Without this
+    // the two requests could finish one after the other and the test would
+    // pass or fail by timing, not by the guard.
+    await pool.query(`CREATE FUNCTION public.slow_resume_write() RETURNS trigger
+      LANGUAGE plpgsql AS $$ BEGIN PERFORM pg_sleep(0.5); RETURN NEW; END $$`);
+    await pool.query(`CREATE TRIGGER slow_resume_write BEFORE UPDATE ON public.resumes
+      FOR EACH ROW EXECUTE FUNCTION public.slow_resume_write()`);
+    let a: Awaited<ReturnType<typeof call>>;
+    let b: Awaited<ReturnType<typeof call>>;
+    try {
+      [a, b] = await Promise.all([
+        call(app, 'PATCH', `/api/v1/resumes/${id}`, token, { title: 'Edit A' }),
+        call(app, 'PATCH', `/api/v1/resumes/${id}`, token, { title: 'Edit B' }),
+      ]);
+    } finally {
+      await pool.query('DROP TRIGGER slow_resume_write ON public.resumes');
+      await pool.query('DROP FUNCTION public.slow_resume_write()');
+    }
     expect([a.status, b.status].sort()).toEqual([200, 409]);
     const winner = a.status === 200 ? 'Edit A' : 'Edit B';
 
@@ -212,5 +227,46 @@ describe('Résumé persistence', () => {
     ).title;
     expect(stored).toBe(winner);
     expect(served).toBe(winner);
+  });
+
+  // GAP-212: two deletes of one export used to both succeed. The second is
+  // refused while the first is writing, and the row ends up deleted once.
+  it('refuses an overlapping delete of one export (GAP-212)', async () => {
+    const reg = await call(app, 'POST', '/api/v1/auth/register', undefined, {
+      email: 'export-racer@resume-pg.example',
+      password,
+      fullName: 'Export racer',
+      role: 'candidate',
+    });
+    expect(reg.status).toBe(201);
+    const token = reg.data.token as string;
+    const created = await call(app, 'POST', '/api/v1/resumes', token, { title: 'Export me' });
+    const resumeId = created.data.resume.id as string;
+    const exported = await call(app, 'POST', `/api/v1/resumes/${resumeId}/export`, token, {
+      format: 'markdown',
+    });
+    expect(exported.status).toBe(201);
+    const exportId = exported.data.export.id as string;
+
+    await pool.query(`CREATE FUNCTION public.slow_export_write() RETURNS trigger
+      LANGUAGE plpgsql AS $$ BEGIN PERFORM pg_sleep(0.5); RETURN NEW; END $$`);
+    await pool.query(`CREATE TRIGGER slow_export_write BEFORE UPDATE ON public.resume_exports
+      FOR EACH ROW EXECUTE FUNCTION public.slow_export_write()`);
+    let a: Awaited<ReturnType<typeof call>>;
+    let b: Awaited<ReturnType<typeof call>>;
+    try {
+      [a, b] = await Promise.all([
+        call(app, 'DELETE', `/api/v1/resumes/exports/${exportId}`, token),
+        call(app, 'DELETE', `/api/v1/resumes/exports/${exportId}`, token),
+      ]);
+    } finally {
+      await pool.query('DROP TRIGGER slow_export_write ON public.resume_exports');
+      await pool.query('DROP FUNCTION public.slow_export_write()');
+    }
+    expect([a.status, b.status].sort()).toEqual([200, 409]);
+    const row = await pool.query('SELECT status FROM public.resume_exports WHERE id = $1', [
+      exportId,
+    ]);
+    expect(row.rows[0].status).toBe('deleted');
   });
 });
