@@ -1,6 +1,6 @@
 # API and Dependency Graph
 
-Generated from the graph at `fb83870`. Back to the [feature catalog](FEATURE_CATALOG.md). Per-endpoint detail is in each module file and in [`architecture/API_ARCHITECTURE.md`](../architecture/API_ARCHITECTURE.md).
+Generated from the graph at `6078e2e`. Back to the [feature catalog](FEATURE_CATALOG.md). Per-endpoint detail is in each module file and in [`architecture/API_ARCHITECTURE.md`](../architecture/API_ARCHITECTURE.md).
 
 ## API module to domain module (edge label = calls from endpoints)
 
@@ -11,7 +11,7 @@ flowchart LR
   api_activity -->|1| domain_core["domain/core"]
   api_activity -->|1| domain_profile["domain/profile"]
   api_admin["api/admin"]
-  api_admin -->|16| domain_admin["domain/admin"]
+  api_admin -->|17| domain_admin["domain/admin"]
   api_admin -->|2| domain_core["domain/core"]
   api_ai["api/ai"]
   api_ai -->|10| domain_ai_gateway["domain/ai-gateway"]
@@ -25,12 +25,13 @@ flowchart LR
   api_analytics -->|2| domain_admin["domain/admin"]
   api_analytics -->|4| domain_analytics["domain/analytics"]
   api_applications["api/applications"]
-  api_applications -->|3| domain_admin["domain/admin"]
+  api_applications -->|4| domain_admin["domain/admin"]
   api_applications -->|3| domain_application_feedback["domain/application-feedback"]
   api_applications -->|3| domain_applications["domain/applications"]
   api_applications -->|7| domain_core["domain/core"]
-  api_applications -->|1| domain_notifications["domain/notifications"]
+  api_applications -->|2| domain_notifications["domain/notifications"]
   api_auth["api/auth"]
+  api_auth -->|3| domain_admin["domain/admin"]
   api_auth -->|18| domain_auth["domain/auth"]
   api_auth -->|5| domain_core["domain/core"]
   api_auth -->|1| domain_profile["domain/profile"]
@@ -40,7 +41,7 @@ flowchart LR
   api_candidates["api/candidates"]
   api_candidates -->|4| domain_admin["domain/admin"]
   api_candidates -->|6| domain_core["domain/core"]
-  api_candidates -->|1| domain_profile["domain/profile"]
+  api_candidates -->|2| domain_profile["domain/profile"]
   api_candidates -->|10| domain_work_history_graph["domain/work-history-graph"]
   api_career["api/career"]
   api_career -->|7| domain_career_trajectory["domain/career-trajectory"]
@@ -129,7 +130,7 @@ flowchart LR
   api_organizations -->|1| domain_application_feedback["domain/application-feedback"]
   api_organizations -->|1| domain_billing["domain/billing"]
   api_organizations -->|6| domain_core["domain/core"]
-  api_organizations -->|1| domain_org_roles["domain/org-roles"]
+  api_organizations -->|2| domain_org_roles["domain/org-roles"]
   api_organizations -->|1| domain_stripe_billing["domain/stripe-billing"]
   api_portfolio["api/portfolio"]
   api_portfolio -->|3| domain_core["domain/core"]
@@ -146,6 +147,7 @@ flowchart LR
   api_recruiter -->|8| domain_admin["domain/admin"]
   api_recruiter -->|3| domain_behavioral_talent_discovery["domain/behavioral-talent-discovery"]
   api_recruiter -->|13| domain_core["domain/core"]
+  api_recruiter -->|1| domain_profile["domain/profile"]
   api_recruiter -->|4| domain_talent_pool_intelligence["domain/talent-pool-intelligence"]
   api_recruiter -->|4| domain_talent_segmentation["domain/talent-segmentation"]
   api_references["api/references"]
@@ -168,18 +170,21 @@ flowchart LR
   api_salaries -->|2| domain_core["domain/core"]
   api_salaries -->|4| domain_salary_intelligence["domain/salary-intelligence"]
   api_search["api/search"]
+  api_search -->|1| domain_portfolio["domain/portfolio"]
   api_search -->|2| domain_profile["domain/profile"]
   api_search -->|7| domain_search["domain/search"]
   api_settings["api/settings"]
-  api_settings -->|2| domain_auth["domain/auth"]
+  api_settings -->|3| domain_auth["domain/auth"]
   api_settings -->|3| domain_core["domain/core"]
+  api_settings -->|1| domain_imports["domain/imports"]
   api_settings -->|6| domain_settings["domain/settings"]
   api_settings -->|1| domain_stripe_billing["domain/stripe-billing"]
   api_skills["api/skills"]
-  api_skills -->|4| domain_admin["domain/admin"]
+  api_skills -->|5| domain_admin["domain/admin"]
   api_skills -->|1| domain_career_goals["domain/career-goals"]
-  api_skills -->|12| domain_core["domain/core"]
+  api_skills -->|13| domain_core["domain/core"]
   api_skills -->|3| domain_peer_credibility["domain/peer-credibility"]
+  api_skills -->|1| domain_profile["domain/profile"]
   api_skills -->|4| domain_skill_decay["domain/skill-decay"]
   api_skills -->|5| domain_skill_forecasting["domain/skill-forecasting"]
   api_skills -->|2| domain_skills["domain/skills"]
@@ -203,7 +208,7 @@ flowchart LR
 ```mermaid
 flowchart LR
   web_admin["web/admin"] -->|8| api_admin["api/admin"]
-  web_applications["web/applications"] -->|4| api_applications["api/applications"]
+  web_applications["web/applications"] -->|5| api_applications["api/applications"]
   web_assessments["web/assessments"] -->|6| api_challenges["api/challenges"]
   web_career["web/career"] -->|2| api_candidates["api/candidates"]
   web_career["web/career"] -->|2| api_career["api/career"]
@@ -245,6 +250,7 @@ flowchart LR
   web_shared_components["web/shared-components"] -->|2| api_billing["api/billing"]
   web_shared_components["web/shared-components"] -->|1| api_certificates["api/certificates"]
   web_shared_components["web/shared-components"] -->|2| api_evidence["api/evidence"]
+  web_shared_components["web/shared-components"] -->|3| api_files["api/files"]
   web_shared_components["web/shared-components"] -->|7| api_skills["api/skills"]
   web_signup["web/signup"] -->|2| api_auth["api/auth"]
   web_verify["web/verify"] -->|2| api_verify["api/verify"]
@@ -297,7 +303,7 @@ flowchart LR
 | api/resumes       | none (ephemeral or read-only)                                                                                                                                                                    |
 | api/salaries      | none (ephemeral or read-only)                                                                                                                                                                    |
 | api/search        | none (ephemeral or read-only)                                                                                                                                                                    |
-| api/settings      | application_evidence (1), evidence (1), import_batches (1), job_applications (1), messages (1), notifications (1), profiles (2), thread_participants (1), users (1), verified_work_histories (1) |
+| api/settings      | application_evidence (1), evidence (1), import_batches (2), job_applications (1), messages (1), notifications (1), profiles (2), thread_participants (1), users (1), verified_work_histories (1) |
 | api/skills        | skills (1)                                                                                                                                                                                       |
 | api/threads       | message_threads (2), notifications (1), thread_participants (4)                                                                                                                                  |
 | api/verify        | none (ephemeral or read-only)                                                                                                                                                                    |

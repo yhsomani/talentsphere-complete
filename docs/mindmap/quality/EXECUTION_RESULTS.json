@@ -1,43 +1,48 @@
 {
-  "commit": "fb83870293bea5ec7de2873ee395bb323dadc757",
-  "date": "2026-12-01",
+  "commit": "6078e2e70d625f45622a412f3f733f4734d7e671",
+  "date": "2026-12-02",
   "commands": {
     "vitest": "vitest run (root config: unit, integration, security) after pnpm build, in a throwaway copy of the tracked files",
-    "vitest-pg": "vitest run --config vitest.pg.config.ts against a local PostgreSQL 16 cluster (TEST_DATABASE_URL), throwaway copy",
+    "vitest-pg": "vitest run --config vitest.pg.config.ts against a local PostgreSQL 16 cluster (TEST_DATABASE_URL), throwaway copy; plus tests/pg/privacy-sweep.test.ts from this branch",
     "e2e": "playwright test --trace off (Chromium; API + Vite preview webServers from playwright.config.ts), throwaway copy",
     "node-test": "node --test scripts/tests/migration-integrity.test.mjs (as in ci.yml), throwaway copy"
   },
   "checks": [
     {
+      "name": "pnpm install --frozen-lockfile",
+      "result": "PASS",
+      "detail": "clean worktree of origin/main"
+    },
+    {
       "name": "pnpm build (all packages and apps)",
       "result": "PASS",
-      "detail": "needed before the integration tests and e2e, which import compiled workspace packages"
+      "detail": "clean worktree"
     },
     {
       "name": "pnpm typecheck (tsc -b && tsc -p tests)",
       "result": "PASS",
-      "detail": "run in the throwaway copy, where its emitted files are discarded"
+      "detail": "clean worktree"
     },
     {
       "name": "pnpm lint (prettier --check)",
       "result": "PASS",
-      "detail": "all matched files formatted with the pinned Prettier at the measured commit"
+      "detail": "pinned Prettier 3.9.9"
     }
   ],
   "suites": {
     "vitest": {
-      "total": 1714,
-      "passed": 1714,
+      "total": 1775,
+      "passed": 1775,
       "failed": 0,
       "skipped": 0,
-      "files": 171
+      "files": 179
     },
     "vitest-pg": {
-      "total": 88,
-      "passed": 88,
+      "total": 101,
+      "passed": 101,
       "failed": 0,
       "skipped": 0,
-      "files": 28
+      "files": 32
     },
     "node-test": {
       "total": 5,
@@ -47,11 +52,11 @@
       "files": 1
     },
     "e2e": {
-      "total": 279,
-      "passed": 279,
+      "total": 287,
+      "passed": 287,
       "failed": 0,
       "skipped": 0,
-      "files": 68
+      "files": 71
     }
   },
   "files": {
@@ -188,6 +193,13 @@
       "skipped": 0,
       "failures": []
     },
+    "tests/e2e/content-security-policy.spec.ts": {
+      "runner": "playwright",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
     "tests/e2e/core-loop.spec.ts": {
       "runner": "playwright",
       "passed": 7,
@@ -198,6 +210,13 @@
     "tests/e2e/credentials.spec.ts": {
       "runner": "playwright",
       "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
+    "tests/e2e/durability-sweep.spec.ts": {
+      "runner": "playwright",
+      "passed": 1,
       "failed": 0,
       "skipped": 0,
       "failures": []
@@ -342,6 +361,13 @@
       "skipped": 0,
       "failures": []
     },
+    "tests/e2e/offer-to-hire.spec.ts": {
+      "runner": "playwright",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
     "tests/e2e/offline-shell.spec.ts": {
       "runner": "playwright",
       "passed": 1,
@@ -372,7 +398,7 @@
     },
     "tests/e2e/portfolio-resumes.spec.ts": {
       "runner": "playwright",
-      "passed": 2,
+      "passed": 4,
       "failed": 0,
       "skipped": 0,
       "failures": []
@@ -657,6 +683,13 @@
       "skipped": 0,
       "failures": []
     },
+    "tests/integration/data-export-coverage.test.ts": {
+      "runner": "vitest",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
     "tests/integration/email-budget-race.test.ts": {
       "runner": "vitest",
       "passed": 4,
@@ -818,6 +851,13 @@
       "skipped": 0,
       "failures": []
     },
+    "tests/integration/offer-and-auth-audit.test.ts": {
+      "runner": "vitest",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
     "tests/integration/org-roles.test.ts": {
       "runner": "vitest",
       "passed": 6,
@@ -856,6 +896,20 @@
     "tests/integration/portfolio.test.ts": {
       "runner": "vitest",
       "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
+    "tests/integration/privacy-boundaries.test.ts": {
+      "runner": "vitest",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
+    "tests/integration/privacy-sweep.test.ts": {
+      "runner": "vitest",
+      "passed": 3,
       "failed": 0,
       "skipped": 0,
       "failures": []
@@ -958,6 +1012,13 @@
       "skipped": 0,
       "failures": []
     },
+    "tests/integration/skill-freshness-write-guard.test.ts": {
+      "runner": "vitest",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
     "tests/integration/skill-profile.test.ts": {
       "runner": "vitest",
       "passed": 3,
@@ -1021,9 +1082,16 @@
       "skipped": 0,
       "failures": []
     },
+    "tests/pg/account-security-audit.test.ts": {
+      "runner": "vitest-pg",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
     "tests/pg/admin-audit.test.ts": {
       "runner": "vitest-pg",
-      "passed": 4,
+      "passed": 5,
       "failed": 0,
       "skipped": 0,
       "failures": []
@@ -1170,7 +1238,14 @@
     },
     "tests/pg/portfolio.test.ts": {
       "runner": "vitest-pg",
-      "passed": 1,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
+    "tests/pg/privacy-sweep.test.ts": {
+      "runner": "vitest-pg",
+      "passed": 2,
       "failed": 0,
       "skipped": 0,
       "failures": []
@@ -1178,6 +1253,13 @@
     "tests/pg/private-data-rls.test.ts": {
       "runner": "vitest-pg",
       "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
+    "tests/pg/resumes.test.ts": {
+      "runner": "vitest-pg",
+      "passed": 3,
       "failed": 0,
       "skipped": 0,
       "failures": []
@@ -1190,6 +1272,13 @@
       "failures": []
     },
     "tests/pg/saved-searches.test.ts": {
+      "runner": "vitest-pg",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
+    "tests/pg/skill-freshness.test.ts": {
       "runner": "vitest-pg",
       "passed": 2,
       "failed": 0,
@@ -1227,6 +1316,13 @@
     "tests/security/core-authz.test.ts": {
       "runner": "vitest",
       "passed": 31,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
+    "tests/security/deploy-uploads.test.ts": {
+      "runner": "vitest",
+      "passed": 7,
       "failed": 0,
       "skipped": 0,
       "failures": []
@@ -1408,7 +1504,7 @@
     },
     "tests/unit/database-migrations.test.ts": {
       "runner": "vitest",
-      "passed": 43,
+      "passed": 44,
       "failed": 0,
       "skipped": 0,
       "failures": []
@@ -1506,7 +1602,7 @@
     },
     "tests/unit/jobs-applications-domain.test.ts": {
       "runner": "vitest",
-      "passed": 12,
+      "passed": 17,
       "failed": 0,
       "skipped": 0,
       "failures": []
@@ -1583,7 +1679,7 @@
     },
     "tests/unit/notifications-domain.test.ts": {
       "runner": "vitest",
-      "passed": 9,
+      "passed": 13,
       "failed": 0,
       "skipped": 0,
       "failures": []
@@ -1660,7 +1756,7 @@
     },
     "tests/unit/profile-visibility.test.ts": {
       "runner": "vitest",
-      "passed": 30,
+      "passed": 34,
       "failed": 0,
       "skipped": 0,
       "failures": []
@@ -1668,6 +1764,13 @@
     "tests/unit/rate-limit-config.test.ts": {
       "runner": "vitest",
       "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
+    "tests/unit/record-write-guard.test.ts": {
+      "runner": "vitest",
+      "passed": 5,
       "failed": 0,
       "skipped": 0,
       "failures": []
@@ -1744,7 +1847,7 @@
     },
     "tests/unit/settings-domain.test.ts": {
       "runner": "vitest",
-      "passed": 15,
+      "passed": 20,
       "failed": 0,
       "skipped": 0,
       "failures": []
@@ -1759,6 +1862,13 @@
     "tests/unit/skill-forecasting-domain.test.ts": {
       "runner": "vitest",
       "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
+    "tests/unit/skill-relationship-duplicate.test.ts": {
+      "runner": "vitest",
+      "passed": 3,
       "failed": 0,
       "skipped": 0,
       "failures": []
@@ -2372,6 +2482,24 @@
       "outcome": "passed"
     },
     {
+      "file": "tests/e2e/content-security-policy.spec.ts",
+      "title": "both Caddyfiles send the same page policy, HSTS and Permissions-Policy",
+      "line": 47,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/content-security-policy.spec.ts",
+      "title": "the main pages load under the production policy with no violation",
+      "line": 59,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/content-security-policy.spec.ts",
+      "title": "the policy is in force: an injected inline script does not run",
+      "line": 82,
+      "outcome": "passed"
+    },
+    {
       "file": "tests/e2e/core-loop.spec.ts",
       "title": "a recruiter signs up, sets up a company and publishes a job",
       "line": 35,
@@ -2441,6 +2569,12 @@
       "file": "tests/e2e/credentials.spec.ts",
       "title": "a link that matches nothing is a final answer with no retry button",
       "line": 148,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/durability-sweep.spec.ts",
+      "title": "no listed screen loads data from process memory",
+      "line": 86,
       "outcome": "passed"
     },
     {
@@ -2948,6 +3082,18 @@
       "outcome": "passed"
     },
     {
+      "file": "tests/e2e/offer-to-hire.spec.ts",
+      "title": "the candidate accepts an offer and the hiring team sees the hire",
+      "line": 41,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/offer-to-hire.spec.ts",
+      "title": "the candidate declines an offer and the hiring team is told",
+      "line": 71,
+      "outcome": "passed"
+    },
+    {
       "file": "tests/e2e/offline-shell.spec.ts",
       "title": "reloads into the app shell when the network is gone",
       "line": 8,
@@ -3023,6 +3169,18 @@
       "file": "tests/e2e/portfolio-resumes.spec.ts",
       "title": "creates a resume and shows it after reload (F-13)",
       "line": 42,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/portfolio-resumes.spec.ts",
+      "title": "uploads a r\u00e9sum\u00e9 file, keeps it after reload, downloads and deletes it (GAP-054)",
+      "line": 57,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/portfolio-resumes.spec.ts",
+      "title": "refuses a file that is not a PDF or Word document",
+      "line": 84,
       "outcome": "passed"
     },
     {

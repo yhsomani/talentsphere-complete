@@ -1,21 +1,22 @@
 # Test Coverage Map (Branch 18)
 
-> **A test file referencing a route or function is not evidence that the feature works.** Matching is textual: a test is linked to an endpoint when its source contains the endpoint path (with `:param` as a wildcard) near a matching HTTP-method marker; it is linked to a rule when it names the function. The suites were **executed on 2026-12-01** at commit `fb83870` in a throwaway copy of the tracked files (so no protected file in the repository was written); results are in [EXECUTION_RESULTS.json](EXECUTION_RESULTS.json). A passing linked test raises a node to `HIGH` confidence, but the link itself stays path-level.
+> **A test file referencing a route or function is not evidence that the feature works.** Matching is textual: a test is linked to an endpoint when its source contains the endpoint path (with `:param` as a wildcard) near a matching HTTP-method marker; it is linked to a rule when it names the function. The suites were **executed on 2026-12-02** at commit `6078e2e` in a throwaway copy of the tracked files (so no protected file in the repository was written); results are in [EXECUTION_RESULTS.json](EXECUTION_RESULTS.json). A passing linked test raises a node to `HIGH` confidence, but the link itself stays path-level.
 
 ## 0. Execution results
 
-| Suite     | Files | Tests | Passed | Failed | Skipped | Command                                                                                                           |
-| --------- | ----- | ----- | ------ | ------ | ------- | ----------------------------------------------------------------------------------------------------------------- |
-| vitest    | 171   | 1714  | 1714   | 0      | 0       | vitest run (root config: unit, integration, security) after pnpm build, in a throwaway copy of the tracked files  |
-| vitest-pg | 28    | 88    | 88     | 0      | 0       | vitest run --config vitest.pg.config.ts against a local PostgreSQL 16 cluster (TEST_DATABASE_URL), throwaway copy |
-| node-test | 1     | 5     | 5      | 0      | 0       | node --test scripts/tests/migration-integrity.test.mjs (as in ci.yml), throwaway copy                             |
-| e2e       | 68    | 279   | 279    | 0      | 0       | playwright test --trace off (Chromium; API + Vite preview webServers from playwright.config.ts), throwaway copy   |
+| Suite     | Files | Tests | Passed | Failed | Skipped | Command                                                                                                                                                                 |
+| --------- | ----- | ----- | ------ | ------ | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| vitest    | 179   | 1775  | 1775   | 0      | 0       | vitest run (root config: unit, integration, security) after pnpm build, in a throwaway copy of the tracked files                                                        |
+| vitest-pg | 32    | 101   | 101    | 0      | 0       | vitest run --config vitest.pg.config.ts against a local PostgreSQL 16 cluster (TEST_DATABASE_URL), throwaway copy; plus tests/pg/privacy-sweep.test.ts from this branch |
+| node-test | 1     | 5     | 5      | 0      | 0       | node --test scripts/tests/migration-integrity.test.mjs (as in ci.yml), throwaway copy                                                                                   |
+| e2e       | 71    | 287   | 287    | 0      | 0       | playwright test --trace off (Chromium; API + Vite preview webServers from playwright.config.ts), throwaway copy                                                         |
 
-| Other check                             | Result | Detail                                                                                |
-| --------------------------------------- | ------ | ------------------------------------------------------------------------------------- |
-| pnpm build (all packages and apps)      | PASS   | needed before the integration tests and e2e, which import compiled workspace packages |
-| pnpm typecheck (tsc -b && tsc -p tests) | PASS   | run in the throwaway copy, where its emitted files are discarded                      |
-| pnpm lint (prettier --check)            | PASS   | all matched files formatted with the pinned Prettier at the measured commit           |
+| Other check                             | Result | Detail                        |
+| --------------------------------------- | ------ | ----------------------------- |
+| pnpm install --frozen-lockfile          | PASS   | clean worktree of origin/main |
+| pnpm build (all packages and apps)      | PASS   | clean worktree                |
+| pnpm typecheck (tsc -b && tsc -p tests) | PASS   | clean worktree                |
+| pnpm lint (prettier --check)            | PASS   | pinned Prettier 3.9.9         |
 
 Failing test files: none. Test files in the repository with no result: none. Static `it/test` counts differ from executed counts where a test is generated in a loop or a file is excluded by the runner's config.
 
@@ -42,7 +43,7 @@ Failing test files: none. Test files in the repository with no result: none. Sta
 | tests/unit/certificate-verification-domain.test.ts       | vitest     | 8      | 0      | 0       | 8                 |
 | tests/unit/challenges-assessment-domain.test.ts          | vitest     | 8      | 0      | 0       | 8                 |
 | tests/unit/contracts-url.test.ts                         | vitest     | 16     | 0      | 0       | 5                 |
-| tests/unit/database-migrations.test.ts                   | vitest     | 43     | 0      | 0       | 43                |
+| tests/unit/database-migrations.test.ts                   | vitest     | 44     | 0      | 0       | 44                |
 | tests/unit/email/architecture.test.ts                    | vitest     | 2      | 0      | 0       | 2                 |
 | tests/unit/email/brevo.test.ts                           | vitest     | 9      | 0      | 0       | 1                 |
 | tests/unit/email/service.test.ts                         | vitest     | 14     | 0      | 0       | 14                |
@@ -53,7 +54,7 @@ Failing test files: none. Test files in the repository with no result: none. Sta
 | tests/unit/gamification-domain.test.ts                   | vitest     | 15     | 0      | 0       | 15                |
 | tests/unit/instructor-reputation-domain.test.ts          | vitest     | 13     | 0      | 0       | 13                |
 | tests/unit/job-templates-domain.test.ts                  | vitest     | 6      | 0      | 0       | 6                 |
-| tests/unit/jobs-applications-domain.test.ts              | vitest     | 12     | 0      | 0       | 12                |
+| tests/unit/jobs-applications-domain.test.ts              | vitest     | 17     | 0      | 0       | 17                |
 | tests/unit/learning-impact-domain.test.ts                | vitest     | 9      | 0      | 0       | 9                 |
 | tests/unit/lms-domain.test.ts                            | vitest     | 6      | 0      | 0       | 6                 |
 | tests/unit/login-throttle-domain.test.ts                 | vitest     | 2      | 0      | 0       | 2                 |
@@ -61,7 +62,7 @@ Failing test files: none. Test files in the repository with no result: none. Sta
 | tests/unit/migration-references.test.ts                  | vitest     | 2      | 0      | 0       | 2                 |
 | tests/unit/moderation-domain.test.ts                     | vitest     | 23     | 0      | 0       | 23                |
 | tests/unit/networking-domain.test.ts                     | vitest     | 13     | 0      | 0       | 13                |
-| tests/unit/notifications-domain.test.ts                  | vitest     | 9      | 0      | 0       | 9                 |
+| tests/unit/notifications-domain.test.ts                  | vitest     | 13     | 0      | 0       | 13                |
 | tests/unit/password-hashing.test.ts                      | vitest     | 6      | 0      | 0       | 6                 |
 | tests/unit/peer-credibility-domain.test.ts               | vitest     | 13     | 0      | 0       | 13                |
 | tests/unit/persistence-honesty.test.ts                   | vitest     | 12     | 0      | 0       | 12                |
@@ -70,7 +71,7 @@ Failing test files: none. Test files in the repository with no result: none. Sta
 | tests/unit/pricing-consistency.test.ts                   | vitest     | 5      | 0      | 0       | 5                 |
 | tests/unit/private-data-rls-hardening.test.ts            | vitest     | 6      | 0      | 0       | 6                 |
 | tests/unit/production-config.test.ts                     | vitest     | 29     | 0      | 0       | 25                |
-| tests/unit/profile-visibility.test.ts                    | vitest     | 30     | 0      | 0       | 3                 |
+| tests/unit/profile-visibility.test.ts                    | vitest     | 34     | 0      | 0       | 3                 |
 | tests/unit/rate-limit-config.test.ts                     | vitest     | 4      | 0      | 0       | 4                 |
 | tests/unit/referral-requests-domain.test.ts              | vitest     | 13     | 0      | 0       | 13                |
 | tests/unit/reputation-engine-domain.test.ts              | vitest     | 8      | 0      | 0       | 8                 |
@@ -80,7 +81,7 @@ Failing test files: none. Test files in the repository with no result: none. Sta
 | tests/unit/search-domain.test.ts                         | vitest     | 26     | 0      | 0       | 26                |
 | tests/unit/session-ended-reason.test.ts                  | vitest     | 3      | 0      | 0       | 3                 |
 | tests/unit/settings-contract.test.ts                     | vitest     | 17     | 0      | 0       | 1                 |
-| tests/unit/settings-domain.test.ts                       | vitest     | 15     | 0      | 0       | 15                |
+| tests/unit/settings-domain.test.ts                       | vitest     | 20     | 0      | 0       | 20                |
 | tests/unit/skill-decay-domain.test.ts                    | vitest     | 5      | 0      | 0       | 5                 |
 | tests/unit/skill-forecasting-domain.test.ts              | vitest     | 12     | 0      | 0       | 12                |
 | tests/unit/stripe-billing-domain.test.ts                 | vitest     | 23     | 0      | 0       | 15                |
@@ -169,7 +170,7 @@ Failing test files: none. Test files in the repository with no result: none. Sta
 | tests/security/private-data-rls.test.ts                  | vitest     | 5      | 0      | 0       | 5                 |
 | tests/security/route-authz-sweep.test.ts                 | vitest     | 8      | 0      | 0       | 8                 |
 | tests/security/session-sign-out.test.ts                  | vitest     | 7      | 0      | 0       | 7                 |
-| tests/pg/admin-audit.test.ts                             | vitest-pg  | 4      | 0      | 0       | 4                 |
+| tests/pg/admin-audit.test.ts                             | vitest-pg  | 5      | 0      | 0       | 5                 |
 | tests/pg/analytics-consent.test.ts                       | vitest-pg  | 2      | 0      | 0       | 2                 |
 | tests/pg/billing.test.ts                                 | vitest-pg  | 8      | 0      | 0       | 8                 |
 | tests/pg/concurrency.test.ts                             | vitest-pg  | 8      | 0      | 0       | 8                 |
@@ -222,7 +223,7 @@ Failing test files: none. Test files in the repository with no result: none. Sta
 | tests/e2e/notifications.spec.ts                          | playwright | 3      | 0      | 0       | 3                 |
 | tests/e2e/peer-credibility.spec.ts                       | playwright | 4      | 0      | 0       | 5                 |
 | tests/e2e/performance.spec.ts                            | playwright | 4      | 0      | 0       | 8                 |
-| tests/e2e/portfolio-resumes.spec.ts                      | playwright | 2      | 0      | 0       | 3                 |
+| tests/e2e/portfolio-resumes.spec.ts                      | playwright | 4      | 0      | 0       | 5                 |
 | tests/e2e/privacy-contact.spec.ts                        | playwright | 1      | 0      | 0       | 1                 |
 | tests/e2e/referral-requests.spec.ts                      | playwright | 5      | 0      | 0       | 6                 |
 | tests/e2e/reputation-engine.spec.ts                      | playwright | 4      | 0      | 0       | 5                 |
@@ -274,7 +275,7 @@ Failing test files: none. Test files in the repository with no result: none. Sta
 | tests/pg/moderation.test.ts                              | vitest-pg  | 1      | 0      | 0       | 1                 |
 | tests/pg/org-roles.test.ts                               | vitest-pg  | 1      | 0      | 0       | 1                 |
 | tests/pg/password-reset.test.ts                          | vitest-pg  | 1      | 0      | 0       | 1                 |
-| tests/pg/portfolio.test.ts                               | vitest-pg  | 1      | 0      | 0       | 1                 |
+| tests/pg/portfolio.test.ts                               | vitest-pg  | 3      | 0      | 0       | 3                 |
 | tests/pg/skill-signals.test.ts                           | vitest-pg  | 2      | 0      | 0       | 2                 |
 | tests/e2e/career-goal.spec.ts                            | playwright | 3      | 0      | 0       | 3                 |
 | tests/e2e/job-filters.spec.ts                            | playwright | 1      | 0      | 0       | 1                 |
@@ -291,6 +292,21 @@ Failing test files: none. Test files in the repository with no result: none. Sta
 | tests/unit/web-durability.test.ts                        | vitest     | 2      | 0      | 0       | 2                 |
 | tests/e2e/application-draft-autosave.spec.ts             | playwright | 2      | 0      | 0       | 2                 |
 | tests/e2e/offline-shell.spec.ts                          | playwright | 1      | 0      | 0       | 1                 |
+| tests/e2e/offer-to-hire.spec.ts                          | playwright | 2      | 0      | 0       | 2                 |
+| tests/integration/offer-and-auth-audit.test.ts           | vitest     | 8      | 0      | 0       | 8                 |
+| tests/pg/account-security-audit.test.ts                  | vitest-pg  | 3      | 0      | 0       | 3                 |
+| tests/pg/resumes.test.ts                                 | vitest-pg  | 3      | 0      | 0       | 3                 |
+| tests/pg/skill-freshness.test.ts                         | vitest-pg  | 2      | 0      | 0       | 2                 |
+| tests/security/deploy-uploads.test.ts                    | vitest     | 7      | 0      | 0       | 4                 |
+| tests/e2e/durability-sweep.spec.ts                       | playwright | 1      | 0      | 0       | 1                 |
+| tests/unit/skill-relationship-duplicate.test.ts          | vitest     | 3      | 0      | 0       | 3                 |
+| tests/unit/record-write-guard.test.ts                    | vitest     | 5      | 0      | 0       | 5                 |
+| tests/integration/data-export-coverage.test.ts           | vitest     | 3      | 0      | 0       | 3                 |
+| tests/integration/privacy-boundaries.test.ts             | vitest     | 8      | 0      | 0       | 8                 |
+| tests/integration/privacy-sweep.test.ts                  | vitest     | 3      | 0      | 0       | 3                 |
+| tests/integration/skill-freshness-write-guard.test.ts    | vitest     | 5      | 0      | 0       | 5                 |
+| tests/pg/privacy-sweep.test.ts                           | vitest-pg  | 2      | 0      | 0       | 2                 |
+| tests/e2e/content-security-policy.spec.ts                | playwright | 3      | 0      | 0       | 3                 |
 
 </details>
 
@@ -299,13 +315,13 @@ Failing test files: none. Test files in the repository with no result: none. Sta
 | Category          | Files | Test cases (it/test) |
 | ----------------- | ----- | -------------------- |
 | scripts/tests     | 1     | 5                    |
-| tests/e2e         | 68    | 342                  |
-| tests/integration | 69    | 578                  |
-| tests/pg          | 28    | 88                   |
-| tests/security    | 6     | 117                  |
-| tests/unit        | 96    | 931                  |
+| tests/e2e         | 71    | 350                  |
+| tests/integration | 74    | 605                  |
+| tests/pg          | 32    | 101                  |
+| tests/security    | 7     | 121                  |
+| tests/unit        | 98    | 954                  |
 
-Total: 268 files, 2061 cases. Skipped/fixme markers: 1 (tests/e2e/hostile-user.spec.ts×1).
+Total: 283 files, 2136 cases. Skipped/fixme markers: 1 (tests/e2e/hostile-user.spec.ts×1).
 
 CI (`.github/workflows/ci.yml`): steps — Set up pnpm; Set up Node; Install dependencies; Install Playwright Chromium; Lint (Prettier); Typecheck; Unit, integration and security tests; Verify migration history guard; Detect unsafe hosted Supabase migration dependencies; Migrations on a clean database; Verify schema and migration ledger after upgrade; Persistence tests (real PostgreSQL); Build and scan browser bundle for server-only values; End-to-end, accessibility and performance.
 
@@ -317,59 +333,59 @@ CI (`.github/workflows/ci.yml`): steps — Set up pnpm; Set up Node; Install dep
 | API module    | Endpoints | With a test reference | Web-called | Test-file links |
 | ------------- | --------- | --------------------- | ---------- | --------------- |
 | activity      | 5         | 5                     | 0          | 10              |
-| admin         | 8         | 8                     | 5          | 33              |
+| admin         | 8         | 8                     | 5          | 35              |
 | ai            | 6         | 6                     | 1          | 15              |
 | alumni        | 11        | 11                    | 0          | 30              |
 | analytics     | 3         | 3                     | 0          | 11              |
-| applications  | 7         | 7                     | 2          | 36              |
-| auth          | 8         | 8                     | 8          | 194             |
+| applications  | 7         | 7                     | 2          | 38              |
+| auth          | 8         | 8                     | 8          | 215             |
 | billing       | 12        | 10                    | 4          | 33              |
-| candidates    | 8         | 8                     | 6          | 53              |
+| candidates    | 8         | 8                     | 6          | 55              |
 | career        | 6         | 6                     | 1          | 18              |
 | certificates  | 4         | 4                     | 1          | 17              |
 | challenges    | 5         | 5                     | 3          | 18              |
 | connections   | 6         | 6                     | 3          | 36              |
 | courses       | 7         | 7                     | 4          | 33              |
-| evidence      | 8         | 8                     | 2          | 58              |
+| evidence      | 8         | 8                     | 2          | 61              |
 | feature-flags | 1         | 1                     | 0          | 5               |
 | feedback      | 1         | 1                     | 0          | 2               |
-| files         | 5         | 5                     | 0          | 9               |
+| files         | 5         | 5                     | 4          | 9               |
 | gamification  | 5         | 5                     | 0          | 11              |
-| goals         | 3         | 3                     | 3          | 6               |
+| goals         | 3         | 3                     | 3          | 7               |
 | health        | 2         | 2                     | 0          | 12              |
 | imports       | 7         | 7                     | 7          | 12              |
-| internal      | 1         | 1                     | 0          | 22              |
+| internal      | 1         | 1                     | 0          | 24              |
 | interviews    | 13        | 13                    | 0          | 32              |
 | job-templates | 6         | 6                     | 0          | 11              |
-| jobs          | 23        | 23                    | 9          | 207             |
+| jobs          | 23        | 23                    | 9          | 220             |
 | learning      | 4         | 4                     | 0          | 10              |
 | lessons       | 1         | 1                     | 1          | 7               |
 | moderation    | 10        | 10                    | 0          | 43              |
 | modules       | 1         | 1                     | 0          | 1               |
 | networking    | 8         | 8                     | 0          | 14              |
-| notifications | 5         | 5                     | 3          | 26              |
-| organizations | 7         | 7                     | 3          | 70              |
-| portfolio     | 6         | 6                     | 2          | 18              |
-| profile       | 3         | 3                     | 1          | 37              |
+| notifications | 5         | 5                     | 3          | 29              |
+| organizations | 7         | 7                     | 3          | 77              |
+| portfolio     | 6         | 6                     | 2          | 21              |
+| profile       | 3         | 3                     | 1          | 40              |
 | ready         | 1         | 1                     | 0          | 2               |
-| recruiter     | 13        | 13                    | 0          | 28              |
+| recruiter     | 13        | 13                    | 0          | 30              |
 | references    | 1         | 1                     | 1          | 9               |
 | referrals     | 6         | 6                     | 0          | 16              |
 | reputation    | 15        | 15                    | 0          | 35              |
-| resumes       | 7         | 7                     | 2          | 22              |
+| resumes       | 7         | 7                     | 2          | 32              |
 | salaries      | 5         | 5                     | 0          | 13              |
-| search        | 5         | 5                     | 1          | 13              |
-| settings      | 8         | 8                     | 4          | 53              |
-| skills        | 17        | 17                    | 4          | 56              |
+| search        | 5         | 5                     | 1          | 14              |
+| settings      | 8         | 8                     | 4          | 61              |
+| skills        | 17        | 17                    | 4          | 70              |
 | threads       | 5         | 5                     | 4          | 21              |
 | verify        | 1         | 1                     | 1          | 6               |
 | xp            | 1         | 1                     | 0          | 1               |
 
 ## 3. Business-rule coverage (symbol-level)
 
-Domain functions with **no test file naming them** (12/326): this is a name search; a function exercised only through an endpoint test is listed here too.
+Domain functions with **no test file naming them** (15/334): this is a name search; a function exercised only through an endpoint test is listed here too.
 
-`loginAttemptsPerAddressMax`, `leaseExpiredError`, `activeJobPostingLimit`, `importItemProblem`, `reviewImportItems`, `importProvenance`, `importedWorkHistoryFields`, `importedEvidenceFields`, `assertPortfolioLinks`, `updateProfileEntity`, `assertCorporateEmailEligible`, `referenceLinkExpired`
+`candidateAcceptsOffer`, `loginAttemptsPerAddressMax`, `leaseExpiredError`, `activeJobPostingLimit`, `importItemProblem`, `reviewImportItems`, `importProvenance`, `importedWorkHistoryFields`, `importedEvidenceFields`, `canCreateOrganization`, `assertPortfolioLinks`, `updateProfileEntity`, `isVerifiedHiringViewer`, `assertCorporateEmailEligible`, `referenceLinkExpired`
 
 ## 4. Screens without an e2e `goto`
 
@@ -387,6 +403,7 @@ Domain functions with **no test file naming them** (12/326): this is a name sear
 | career-readiness           | 3        |
 | challenges                 | 2        |
 | checkout-idempotency       | 1        |
+| content-security-policy    | 1        |
 | core-loop                  | 7        |
 | credentials                | 5        |
 | frontend-fixes             | 6        |
@@ -400,10 +417,11 @@ Domain functions with **no test file naming them** (12/326): this is a name sear
 | navigation                 | 11       |
 | network-page               | 3        |
 | notifications              | 3        |
+| offer-to-hire              | 2        |
 | offline-shell              | 1        |
 | password-reset             | 2        |
 | performance                | 2        |
-| portfolio-resumes          | 2        |
+| portfolio-resumes          | 4        |
 | privacy-contact            | 1        |
 | profile-import             | 1        |
 | responsive                 | 2        |
