@@ -179,4 +179,84 @@ describe('Account-security audit persistence', () => {
     ]);
     expect(JSON.stringify(rows)).not.toContain('Reason text kept off the audit row');
   });
+
+  it('rolls the move and its notice back when the audit row cannot be written (GAP-211)', async () => {
+    const reg = async (email: string, role: string) => {
+      const r = await call(app, 'POST', '/api/v1/auth/register', undefined, {
+        email,
+        password: 'Password123!Secure',
+        fullName: `Rollback ${role}`,
+        role,
+      });
+      expect(r.status).toBe(201);
+      return r.data;
+    };
+    const recruiter = await reg('rollback-recruiter-pg@example.org', 'recruiter');
+    const candidate = await reg('rollback-candidate-pg@example.org', 'candidate');
+    const org = await call(app, 'POST', '/api/v1/organizations', recruiter.token, {
+      name: 'Rollback Audit Org',
+      slug: 'rollback-audit-org',
+    });
+    const job = await call(app, 'POST', '/api/v1/jobs', recruiter.token, {
+      orgId: org.data.organization.id,
+      title: 'Rollback Engineer',
+      description: 'Build and run the hiring API for a growing team.',
+      location: 'Remote',
+      requiredSkillIds: [],
+    });
+    const jobId = job.data.job.id as string;
+    await call(app, 'PATCH', `/api/v1/jobs/${jobId}/status`, recruiter.token, {
+      status: 'published',
+    });
+    const applied = await call(app, 'POST', `/api/v1/jobs/${jobId}/apply`, candidate.token, {
+      attachedEvidenceIds: [],
+    });
+    expect(applied.status).toBe(201);
+    const id = applied.data.application.id as string;
+    const move = () =>
+      call(app, 'POST', `/api/v1/applications/${id}/transition`, recruiter.token, {
+        applicationId: id,
+        targetState: 'in_review',
+      });
+    const state = async () => ({
+      status: (await pool.query('SELECT status FROM public.job_applications WHERE id = $1', [id]))
+        .rows[0].status,
+      audits: (
+        await pool.query(
+          `SELECT count(*)::int AS n FROM public.admin_audit_logs
+            WHERE event_name = 'application.status_changed' AND target_id = $1`,
+          [id]
+        )
+      ).rows[0].n,
+      notices: (
+        await pool.query(
+          'SELECT count(*)::int AS n FROM public.notifications WHERE reference_id = $1',
+          [id]
+        )
+      ).rows[0].n,
+    });
+
+    // The audit insert is the last write of the move; making it fail inside
+    // the database proves the earlier writes are in the same transaction.
+    await pool.query(`
+      CREATE FUNCTION public.fail_pipeline_audit() RETURNS trigger LANGUAGE plpgsql AS $$
+      BEGIN RAISE EXCEPTION 'forced audit failure'; END $$`);
+    await pool.query(`
+      CREATE TRIGGER fail_pipeline_audit BEFORE INSERT ON public.admin_audit_logs
+      FOR EACH ROW WHEN (NEW.event_name = 'application.status_changed')
+      EXECUTE FUNCTION public.fail_pipeline_audit()`);
+    try {
+      const failed = await move();
+      expect(failed.status).toBeGreaterThanOrEqual(500);
+      expect(await state()).toEqual({ status: 'submitted', audits: 0, notices: 0 });
+    } finally {
+      await pool.query('DROP TRIGGER fail_pipeline_audit ON public.admin_audit_logs');
+      await pool.query('DROP FUNCTION public.fail_pipeline_audit()');
+    }
+
+    // Control: with the failure removed the same move succeeds and all three
+    // writes land, so the zeros above were the rollback and not a broken test.
+    expect((await move()).status).toBe(200);
+    expect(await state()).toEqual({ status: 'in_review', audits: 1, notices: 1 });
+  });
 });
