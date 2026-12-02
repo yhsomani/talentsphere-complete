@@ -127,6 +127,73 @@ describe('Account erasure removes the person from every user-keyed table it can 
     });
     expect(reg.statusCode).toBe(201);
     userId = JSON.parse(reg.body).user.id;
+    const token = JSON.parse(reg.body).token as string;
+
+    // Rows the generic seed cannot build are made through the real routes first.
+    const api = async (
+      method: 'POST',
+      url: string,
+      bearer: string | undefined,
+      payload: object
+    ) => {
+      const res = await app.inject({
+        method,
+        url,
+        headers: bearer ? { authorization: `Bearer ${bearer}` } : {},
+        payload,
+      });
+      expect(res.statusCode, `${method} ${url}: ${res.body}`).toBeLessThan(300);
+      return JSON.parse(res.body);
+    };
+    const friendReg = await api('POST', '/api/v1/auth/register', undefined, {
+      email: 'erasure-friend@example.org',
+      password: PASSWORD,
+      fullName: 'Erasure Friend',
+      role: 'candidate',
+    });
+    await api('POST', '/api/v1/evidence', token, {
+      type: 'project',
+      title: 'Zero-downtime deploy pipeline',
+      description: 'Blue/green rollout with automated rollback.',
+      source: 'github',
+      provenance: 'https://example.com/repo',
+      recencyDate: '2026-06-01',
+      skillIds: ['10000000-0000-4000-a000-000000000001'],
+    });
+    const resume = await api('POST', '/api/v1/resumes', token, {
+      title: 'Backend résumé',
+      template: 'technical',
+      headline: 'Backend engineer',
+      contactEmail: EMAIL,
+      experience: [
+        {
+          company: 'Ledger Co',
+          title: 'Engineer',
+          startDate: '2024-01',
+          isCurrent: true,
+          highlights: ['Cut payment errors by half'],
+        },
+      ],
+      education: [{ institution: 'City University', degree: 'BSc', startDate: '2019-09' }],
+      skills: [{ name: 'TypeScript', level: 'advanced' }],
+    });
+    await api('POST', `/api/v1/resumes/${resume.resume.id}/export`, token, { format: 'markdown' });
+    await api('POST', '/api/v1/auth/password-reset/request', undefined, { email: EMAIL });
+    await api('POST', '/api/v1/imports', token, {
+      source: 'csv_positions',
+      content: 'company,title,start_date\nAcme,Engineer,2021-04\n',
+    });
+    await api('POST', '/api/v1/moderation/reports', token, {
+      targetType: 'user',
+      targetId: friendReg.user.id,
+      reason: 'harassment',
+      details: 'Repeated abusive messages after being asked to stop.',
+    });
+    // The friend asks to connect, so the person owns a connection and a notification.
+    await api('POST', '/api/v1/connections/request', friendReg.token, {
+      recipientId: userId,
+      note: 'Met at the meetup.',
+    });
     await app.close();
     profileId = (await admin.query('SELECT id FROM public.profiles WHERE user_id = $1', [userId]))
       .rows[0].id;
