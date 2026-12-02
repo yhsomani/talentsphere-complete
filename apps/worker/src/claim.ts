@@ -49,7 +49,7 @@ export interface ClaimCycleResult {
   dead: number;
   /** Finished after a concurrent cancel, or record left terminal by cancel — no double-write. */
   superseded: number;
-  /** Not started because its lease could expire mid-run; redelivered after the lease lapses. */
+  /** Not started because its lease could expire mid-run; released back to the queue unspent. */
   lapsed: number;
 }
 
@@ -141,13 +141,16 @@ export async function runClaimCycle(options: ClaimCycleOptions): Promise<ClaimCy
     // Handlers run one after another, so a later job in the batch may have
     // waited out most of its lease. Starting it now could outlive the lease and
     // let another worker claim and run it too (duplicate side effects such as a
-    // second email). Leave it: it is redelivered once its lease lapses.
+    // second email). Release it with its attempt given back, so jobs that are
+    // never started cannot use up their attempts and die unrun (GAP-226). If
+    // the release fails, the job is redelivered once its lease lapses.
     const leaseEnd = claimStartedAt + leaseMs;
     if (now() + handlerTimeoutMs >= leaseEnd) {
       result.lapsed += 1;
+      await store.release(record.id, record.attempts).catch(() => false);
       logger.warn(
         { jobId: record.id, kind: record.kind },
-        'lease too short to finish safely; not started, will be redelivered'
+        'lease too short to finish safely; not started, released to the queue'
       );
       continue;
     }

@@ -95,6 +95,12 @@ export interface JobStore {
    * is refused. Omitted = legacy behaviour, any running row.
    */
   complete(id: string, attempts?: number): Promise<boolean>;
+  /**
+   * running → queued, giving back the attempt the claim took: the worker
+   * claimed the job but did not start it (its lease was too short to finish
+   * safely), so no attempt was used (GAP-226). Fenced like complete().
+   */
+  release(id: string, attempts: number): Promise<boolean>;
   /** running → retry/failed/dead; fenced by `outcome.fence` like complete(). */
   fail(id: string, outcome: FailOutcome): Promise<BackgroundJobRecord | null>;
   /** Retention: purges terminal rows older than the cutoff; active rows are kept. */
@@ -342,6 +348,17 @@ export class MemoryJobStore implements JobStore {
     return true;
   }
 
+  async release(id: string, attempts: number): Promise<boolean> {
+    const job = this.jobs.find((j) => j.id === id);
+    if (!job || job.status !== 'running' || job.attempts !== attempts) return false;
+    job.status = 'queued';
+    job.attempts -= 1;
+    job.lockExpiresAt = null;
+    job.runAfter = new Date().toISOString();
+    job.updatedAt = job.runAfter;
+    return true;
+  }
+
   async fail(id: string, outcome: FailOutcome): Promise<BackgroundJobRecord | null> {
     const job = this.jobs.find((j) => j.id === id);
     if (!job || job.status !== 'running') return null;
@@ -528,6 +545,17 @@ export function createPgJobStore(query: PgQueryFn): JobStore {
          WHERE id = $1 AND status = 'running'
            AND ($3::int IS NULL OR attempts = $3::int)`,
         [id, SECRET_PAYLOAD_KEYS, attempts ?? null]
+      );
+      return (result.rowCount ?? 0) > 0;
+    },
+
+    async release(id: string, attempts: number): Promise<boolean> {
+      const result = await query(
+        `UPDATE public.background_jobs
+         SET status = 'queued', attempts = attempts - 1, lock_expires_at = NULL,
+             run_after = NOW(), updated_at = NOW()
+         WHERE id = $1 AND status = 'running' AND attempts = $2::int`,
+        [id, attempts]
       );
       return (result.rowCount ?? 0) > 0;
     },
