@@ -142,7 +142,7 @@ sockets close after 5 s.
 | `CLAMAV_HOST`, `CLAMAV_PORT` (default 3310) | ClamAV daemon. Unset: deployed environments refuse every upload with 503; development and tests store files marked `not_scanned` |
 | (no setting) | Size limits are per purpose in `FILE_PURPOSE_RULES` (`packages/domain/src/files.ts`); the route body limit is the largest of them |
 
-No compose file under `deploy/` sets these yet, so uploads are refused in staging (GAP-054).
+Both compose files (`deploy/oracle`, `deploy/coolify`) set these: a `clamav` service (`clamav/clamav-debian:1.4`, no published port, `internal` and `egress` networks so it can fetch signatures), `CLAMAV_HOST=clamav`, and `FILE_STORAGE_DIR=/var/lib/talentsphere/files` on the `files_data` volume. `FILE_STORAGE` defaults to `local`; set it and the five `S3_*` values to use object storage (ADR-039). clamd takes a few minutes to load its signatures on first start, and uploads answer 503 until it does; check with `docker compose exec clamav clamdscan --ping 1` (the image ships `clamdscan`; not run here). Proven only on a running staging host (ADR-025, GAP-054).
 
 ### Settings declared but not read
 

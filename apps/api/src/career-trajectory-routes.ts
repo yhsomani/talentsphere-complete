@@ -13,7 +13,6 @@ import {
   projectSalaryTrajectory,
   recordCareerTransition,
   type AuthPayload,
-  type CareerMilestoneReadiness,
   type CareerTransition,
   type ProgressionBenchmark,
   CAREER_BENCHMARK_MIN_SAMPLES,
@@ -40,7 +39,6 @@ export interface CareerTrajectoryRouteDeps {
   careerTransitionsById: Map<string, CareerTransition>;
   careerTransitionsByUserId: Map<string, CareerTransition[]>;
   allCareerTransitions: CareerTransition[];
-  careerMilestoneEvaluationsByUserId: Map<string, CareerMilestoneReadiness[]>;
 }
 
 export function registerCareerTrajectoryRoutes(
@@ -55,7 +53,6 @@ export function registerCareerTrajectoryRoutes(
     careerTransitionsById,
     careerTransitionsByUserId,
     allCareerTransitions,
-    careerMilestoneEvaluationsByUserId,
   } = deps;
 
   // No transitions are pre-loaded. Benchmarks are built only from people who
@@ -257,10 +254,6 @@ export function registerCareerTrajectoryRoutes(
         educationLevel: input.educationLevel,
         requiredEducationLevel: input.requiredEducationLevel,
       });
-
-      const list = careerMilestoneEvaluationsByUserId.get(profile.id) || [];
-      list.push(readiness);
-      careerMilestoneEvaluationsByUserId.set(profile.id, list);
 
       auditLogs.push({
         event: 'career.milestone_readiness_evaluated',

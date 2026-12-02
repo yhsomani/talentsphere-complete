@@ -202,3 +202,28 @@ export function accountSecurityAudit(
     nowIso,
   });
 }
+
+/**
+ * The audit row for one move of an application through the hiring pipeline
+ * (CA-15, ADR-038): who moved it, and from which state to which. The audit
+ * row holds no free text. Only a rejection reason is kept, on the application
+ * (`rejectionReason`); a note sent with any other move is not stored. The
+ * withdrawals made by account erasure write no row, so that the erased
+ * person's id is not kept in the trail.
+ */
+export function applicationMoveAudit(
+  actorId: string,
+  applicationId: string,
+  fromStatus: string,
+  toStatus: string,
+  nowIso?: string
+): AdminAuditLog {
+  return createAdminAuditLog({
+    eventName: 'application.status_changed',
+    actorId,
+    targetId: applicationId,
+    targetType: 'application',
+    metadata: { fromStatus, toStatus },
+    nowIso,
+  });
+}

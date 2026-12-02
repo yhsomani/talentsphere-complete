@@ -95,6 +95,17 @@ export function createSkillRelationship(
     throw new DomainError('VALIDATION_FAILED', 'Skill cannot have a relationship with itself.');
   }
 
+  if (
+    existingRelationships.some(
+      (r) =>
+        r.sourceSkillId === params.sourceSkillId &&
+        r.targetSkillId === params.targetSkillId &&
+        r.relationshipType === params.relationshipType
+    )
+  ) {
+    throw new DomainError('CONFLICT', 'These two skills already have this relationship.');
+  }
+
   if (params.relationshipType === 'prerequisite_of') {
     if (
       wouldCreatePrerequisiteCycle(
@@ -115,7 +126,8 @@ export function createSkillRelationship(
     sourceSkillId: params.sourceSkillId,
     targetSkillId: params.targetSkillId,
     relationshipType: params.relationshipType,
-    weight: params.weight !== undefined ? params.weight : 1.0,
+    // Stored as NUMERIC(3,2): round here so the answer matches what is kept.
+    weight: params.weight !== undefined ? Math.round(params.weight * 100) / 100 : 1.0,
     createdAt: new Date().toISOString(),
   };
 }

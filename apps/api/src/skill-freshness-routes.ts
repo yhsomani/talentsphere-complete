@@ -1,8 +1,9 @@
 /**
  * Skill decay and freshness tracking (F-123, BR-225..BR-232). Moved out of
  * server.ts with no behaviour change (ADR-022, plan TS-12). The freshness Map
- * stays owned by server.ts (talent segmentation and account erasure read it);
- * these routes update it in place, as before.
+ * stays owned by server.ts (talent segmentation and account erasure read it).
+ * Every write goes to storage.skillFreshness first (GAP-040, ADR-040), then
+ * to the Map, which is rebuilt from Postgres at boot.
  */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import {
@@ -22,8 +23,10 @@ import {
   RegisterSkillFreshnessInputSchema,
   ReverifySkillInputSchema,
 } from '@talentsphere/contracts';
+import type { SkillFreshnessStore } from './storage/skill-freshness-store.js';
 
 export interface SkillFreshnessRouteDeps {
+  storage: { skillFreshness: SkillFreshnessStore };
   extractUser(req: FastifyRequest): AuthPayload;
   orgIdsWhere(userId: string, action: OrgAction): Set<string>;
   auditLogs: { push(entry: unknown): void };
@@ -40,6 +43,7 @@ export function registerSkillFreshnessRoutes(
   deps: SkillFreshnessRouteDeps
 ): void {
   const {
+    storage,
     extractUser,
     orgIdsWhere,
     auditLogs,
@@ -74,6 +78,7 @@ export function registerSkillFreshnessRoutes(
       verificationSource: input.verificationSource,
     });
 
+    await storage.skillFreshness.save(record);
     let userMap = skillFreshnessByCandidateId.get(profile.id);
     if (!userMap) {
       userMap = new Map();
@@ -177,6 +182,7 @@ export function registerSkillFreshnessRoutes(
       }
 
       const updated = reverifySkill(existing, input.source);
+      await storage.skillFreshness.save(updated);
       userMap.set(skillId, updated);
 
       auditLogs.push({
@@ -219,6 +225,7 @@ export function registerSkillFreshnessRoutes(
             isDemoted,
             updatedAt: new Date().toISOString(),
           };
+          await storage.skillFreshness.save(refreshed);
           userMap.set(skillId, refreshed);
         }
       }

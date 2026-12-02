@@ -111,4 +111,72 @@ describe('Account-security audit persistence', () => {
     }
     expect(JSON.stringify(rows)).not.toContain('sec-audit-pg@example.org');
   });
+
+  it('writes one row per pipeline move in the same transaction (CA-15, ADR-038)', async () => {
+    const reg = async (email: string, role: string) => {
+      const r = await call(app, 'POST', '/api/v1/auth/register', undefined, {
+        email,
+        password: 'Password123!Secure',
+        fullName: `Pipeline ${role}`,
+        role,
+      });
+      expect(r.status).toBe(201);
+      return r.data;
+    };
+    const recruiter = await reg('pipeline-recruiter-pg@example.org', 'recruiter');
+    const candidate = await reg('pipeline-candidate-pg@example.org', 'candidate');
+    const org = await call(app, 'POST', '/api/v1/organizations', recruiter.token, {
+      name: 'Pipeline Audit Org',
+      slug: 'pipeline-audit-org',
+    });
+    const job = await call(app, 'POST', '/api/v1/jobs', recruiter.token, {
+      orgId: org.data.organization.id,
+      title: 'Pipeline Engineer',
+      description: 'Build and run the hiring API for a growing team.',
+      location: 'Remote',
+      requiredSkillIds: [],
+    });
+    const jobId = job.data.job.id as string;
+    await call(app, 'PATCH', `/api/v1/jobs/${jobId}/status`, recruiter.token, {
+      status: 'published',
+    });
+    const applied = await call(app, 'POST', `/api/v1/jobs/${jobId}/apply`, candidate.token, {
+      attachedEvidenceIds: [],
+    });
+    expect(applied.status).toBe(201);
+    const id = applied.data.application.id as string;
+    for (const targetState of ['in_review', 'rejected']) {
+      const moved = await call(
+        app,
+        'POST',
+        `/api/v1/applications/${id}/transition`,
+        recruiter.token,
+        {
+          applicationId: id,
+          targetState,
+          reason: targetState === 'rejected' ? 'Reason text kept off the audit row' : undefined,
+        }
+      );
+      expect(moved.status).toBe(200);
+    }
+
+    const { rows } = await pool.query(
+      `SELECT actor_id, target_type, metadata FROM public.admin_audit_logs
+        WHERE event_name = 'application.status_changed' AND target_id = $1 ORDER BY created_at`,
+      [id]
+    );
+    expect(rows).toEqual([
+      {
+        actor_id: recruiter.user.id,
+        target_type: 'application',
+        metadata: { fromStatus: 'submitted', toStatus: 'in_review' },
+      },
+      {
+        actor_id: recruiter.user.id,
+        target_type: 'application',
+        metadata: { fromStatus: 'in_review', toStatus: 'rejected' },
+      },
+    ]);
+    expect(JSON.stringify(rows)).not.toContain('Reason text kept off the audit row');
+  });
 });

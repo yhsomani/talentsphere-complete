@@ -205,6 +205,7 @@ import {
   type ParkedFeatureKey,
   createAdminAuditLog,
   accountSecurityAudit,
+  applicationMoveAudit,
   SystemDiagnostics,
   SearchHistoryItem,
   ModerationReport,
@@ -240,7 +241,6 @@ import {
   AlumniMentorshipRequest,
   EmployerReview,
   CareerTransition,
-  CareerMilestoneReadiness,
   LearningOutcome,
   LearningImpactMetrics,
   BehavioralTalentProfile,
@@ -1891,6 +1891,7 @@ export async function buildApp(
       weight: input.weight,
     });
 
+    await storage.skillRelationships.insert(relationship);
     skillRelationships.push(relationship);
 
     return reply.status(201).send({ relationship });
@@ -2531,21 +2532,22 @@ export async function buildApp(
       }
       await persist(
         { kind: 'application', value: updated, base: application },
-        ...notices.map((value) => ({ kind: 'notification' as const, value }))
+        ...notices.map((value) => ({ kind: 'notification' as const, value })),
+        {
+          kind: 'adminAudit',
+          value: applicationMoveAudit(
+            session.userId,
+            updated.id,
+            application.status,
+            updated.status
+          ),
+        }
       );
 
       await dispatchJob({
         type: 'application.status_changed',
         payload: { applicationId: updated.id, status: updated.status },
         enqueuedAt: new Date().toISOString(),
-      });
-
-      auditLogs.push({
-        event: 'application.status_changed',
-        actorId: session.userId,
-        targetId: updated.id,
-        metadata: { targetState: input.targetState, reason: input.reason },
-        timestamp: new Date().toISOString(),
       });
 
       return reply.status(200).send({
@@ -2571,6 +2573,7 @@ export async function buildApp(
   // Skill Decay & Freshness Tracking Endpoints (F-123, BR-225..BR-232)
   // Routes: apps/api/src/skill-freshness-routes.ts (ADR-022, plan TS-12).
   registerSkillFreshnessRoutes(app, {
+    storage,
     extractUser,
     orgIdsWhere,
     auditLogs,
@@ -3804,6 +3807,7 @@ export async function buildApp(
   }
 
   registerResumeRoutes(app, {
+    storage,
     extractUser,
     dispatchJob,
     resumesById,
@@ -3931,7 +3935,6 @@ export async function buildApp(
   const careerTransitionsById = new Map<string, CareerTransition>();
   const careerTransitionsByUserId = new Map<string, CareerTransition[]>();
   const allCareerTransitions: CareerTransition[] = [];
-  const careerMilestoneEvaluationsByUserId = new Map<string, CareerMilestoneReadiness[]>();
 
   // Routes: apps/api/src/career-trajectory-routes.ts (ADR-022, plan TS-12).
   registerCareerTrajectoryRoutes(app, {
@@ -3942,7 +3945,6 @@ export async function buildApp(
     careerTransitionsById,
     careerTransitionsByUserId,
     allCareerTransitions,
-    careerMilestoneEvaluationsByUserId,
   });
 
   // =========================================================================
@@ -4692,6 +4694,7 @@ export async function buildApp(
         aiMessagesByConversationId.delete(conversation.id);
       }
       aiConversationsByUserId.delete(session.userId);
+      await storage.resumes.eraseUser(session.userId);
       const resumes = resumesByUserId.get(session.userId) || [];
       for (const resume of resumes) {
         resumesById.delete(resume.id);
@@ -4723,7 +4726,6 @@ export async function buildApp(
         if (erasedTransitionIds.has(allCareerTransitions[i].id)) allCareerTransitions.splice(i, 1);
       }
       careerTransitionsByUserId.delete(profile.id);
-      careerMilestoneEvaluationsByUserId.delete(profile.id);
       for (const o of learningOutcomesByUserId.get(profile.id) || []) {
         learningOutcomesById.delete(o.id);
         dropFromIndex(learningOutcomesByCourseId, o.courseId, o.id);
@@ -4752,6 +4754,7 @@ export async function buildApp(
         );
       }
       connectionsByUserId.delete(session.userId);
+      await storage.skillFreshness.eraseCandidate(profile.id);
       skillFreshnessByCandidateId.delete(profile.id);
       // Written under either id by the two behavioral-profile routes.
       behavioralProfilesByCandidateId.delete(profile.id);
@@ -5576,9 +5579,8 @@ export async function buildApp(
         coreLoop: storage.core.durable ? 'postgres' : 'memory (not durable)',
         durableRouteCount: storage.core.durable ? DURABLE_ROUTES.size : 0,
         note: storage.core.durable
-          ? 'Identity, organizations, jobs, applications, evidence and work history are durable. ' +
-            'All other modules keep state in process memory and lose it on restart; their ' +
-            'responses carry x-talentsphere-durability: ephemeral.'
+          ? 'Routes in durableRouteCount keep their data in PostgreSQL. Any other response ' +
+            'carries x-talentsphere-durability: ephemeral, and what it holds is lost on restart.'
           : 'STORAGE=memory: nothing is durable.',
       },
     });
@@ -7374,6 +7376,28 @@ export async function buildApp(
       const list = portfolioProjectsByUserId.get(project.userId) || [];
       list.push(project);
       portfolioProjectsByUserId.set(project.userId, list);
+    }
+    // The curated skill graph (F-84, GAP-040), oldest first.
+    skillRelationships.push(...(await storage.skillRelationships.loadAll()));
+    // Listed skills and their freshness (F-123, GAP-040).
+    for (const record of await storage.skillFreshness.loadAll()) {
+      const forCandidate = skillFreshnessByCandidateId.get(record.candidateId) ?? new Map();
+      forCandidate.set(record.skillId, record);
+      skillFreshnessByCandidateId.set(record.candidateId, forCandidate);
+    }
+    // Résumés and their exports (F-13, T-007): oldest first, as created;
+    // each person's list is newest first, as the routes keep it.
+    const savedResumes = await storage.resumes.loadAll();
+    for (const resume of savedResumes.resumes) {
+      resumesById.set(resume.id, resume);
+      resumesByUserId.set(resume.userId, [resume, ...(resumesByUserId.get(resume.userId) || [])]);
+    }
+    for (const exported of savedResumes.exports) {
+      resumeExportsById.set(exported.id, exported);
+      resumeExportsByResumeId.set(exported.resumeId, [
+        exported,
+        ...(resumeExportsByResumeId.get(exported.resumeId) || []),
+      ]);
     }
     // Moderation reports and appeals (F-24, plan TS-03).
     const moderation = await storage.moderation.loadAll();

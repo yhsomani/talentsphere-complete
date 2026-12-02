@@ -510,6 +510,49 @@ On 2026-11-26 the owner delegated every open decision in this repository to Clau
 - **Open:** sign-in auditing and its retention remain R-05b, for the owner.
 - **Verification:** `tests/integration/offer-and-auth-audit.test.ts` reads the rows through `GET /api/v1/admin/audit-logs` and checks that the new password and hash are absent; the same-transaction write is the `adminAudit` core op proven by `tests/pg/admin-audit.test.ts` (GAP-006).
 
+### ADR-038 — Pipeline moves are audited durably; résumés use the existing tables (CA-15, T-007)
+
+- **Status:** DECIDED — AGENT AUTHORITY, 2026-12-01 (council round 2). Reversible: no migration, no data changed.
+- **Context:** every hiring-pipeline move was audited only to the in-memory list (CA-15), and résumés lived in four process Maps although `public.resumes` and `public.resume_exports` exist since migration 00009 (T-007, ADR-026 text stale).
+
+| Option | Pros | Cons |
+| --- | --- | --- |
+| Pipeline audit row in `admin_audit_logs`, same transaction as the move, from/to states only | Same pattern as ADR-037; no migration; the admin audit screen reads it | The table name says "admin" |
+| Copy the rejection reason into the audit row | Full context in one place | Free text about a person duplicated into a table erasure does not clear (GAP-026 retention open) |
+| Résumés through a write-through store into the 00009 tables, Maps rebuilt at boot (the portfolio pattern) | No migration; application drafts and referrals keep their synchronous ownership check | Two copies in memory and SQL, like portfolio |
+| Résumés read straight from SQL (TPD-05, as career goals) | One source | Every caller of `assertOwnedResume` becomes async, a wider change across three route modules |
+
+- **Decision:** the pipeline audit row in `admin_audit_logs` (first option) and the write-through résumé store (third option). `applicationMoveAudit` in `packages/domain/src/admin.ts` builds `application.status_changed` with actor, application id and `{ fromStatus, toStatus }` for every move through the transition route (API-051). Only a rejection reason is kept, on the application; a note sent with any other move is not stored. The withdrawals that account erasure makes are not audited, so the erased person's id is not kept in the trail. `apps/api/src/storage/resume-store.ts` writes résumés and exports first, then the Maps; erasure deletes the rows; exports stay append-only (only `status` and `deleted_at` change). The seven résumé routes joined `DURABLE_ROUTES`.
+- **Known limits (round-2 review):** the audit rows share `admin_audit_logs` with security events and the table has no index on `event_name` or `actor_id` (GAP-210); no test forces a failed move to show the audit row rolls back with it (GAP-211); the résumé store has no per-record write guard (GAP-212).
+- **Not done:** the application-draft foreign key to `resumes` dropped by migration 00056 is not restored, because a restored constraint could fail on existing draft rows; the API's ownership check stays the guard.
+- **Verification:** `tests/integration/offer-and-auth-audit.test.ts` (five moves, no reason text), `tests/pg/account-security-audit.test.ts` (rows in SQL), `tests/pg/resumes.test.ts` (restart, privacy, soft delete, erasure; fails without the change), `tests/e2e/portfolio-resumes.spec.ts` (no in-memory notice on the screen).
+
+### ADR-039 — Deployed uploads: clamd and a files volume in compose; résumé files on the Résumés page (GAP-054, R-33)
+
+- **Status:** DECIDED — AGENT AUTHORITY, 2026-12-01, under the owner's approval of protected-file changes, given in the project thread on 2026-12-01 at 13:45 UTC and limited to draft PRs. Changes `deploy/` and the Dockerfile; nothing is deployed by this record.
+- **Context:** a deployed API with no scanner answers 503 to every upload (ADR-020), and neither compose file ran ClamAV or kept files anywhere durable; no screen uploaded files.
+- **Decision:** both compose variants add a `clamav` service (`clamav/clamav-debian:1.4`, internal and egress networks, no published port, signatures on a `clamav_db` volume) and point the API at it with `CLAMAV_HOST`. Files default to `FILE_STORAGE=local` on a `files_data` volume at `/var/lib/talentsphere/files`, which the Dockerfile creates owned by `node`; setting `FILE_STORAGE=s3` and the `S3_*` values moves them to Oracle Object Storage as ADR-020 and ADR-030 chose. The Résumés page gains a "Résumé files" section: upload a PDF or Word file, download it through the signed link, delete it.
+- **Alternatives rejected:** requiring S3 settings before the stack boots (staging could not start until the owner creates a bucket); a scanner-less "trusted staging" mode (stores unscanned files, which ADR-020 forbids when deployed).
+- **Risks:** clamd loads its signatures for a few minutes after start, and uploads answer 503 until it is ready; the compose file has no health check or memory limit for it (GAP-216). The `files_data` volume is not in `backup.sh`, which backs up the database only (GAP-209). Whether the image runs on the arm64 host, and how much memory it takes there, is not proven until the staging deploy (ADR-025).
+- **Owner checklist (staging host):**
+  1. Deploy the stack and wait for clamd: `docker compose exec clamav clamdscan --ping 1` exits 0 once clamd answers (not run here).
+  2. Upload a PDF on `/resumes`; the file shows "checked for malware".
+  3. Watch `docker stats` for the `clamav` container and set a memory limit that fits the host.
+  4. For files that must survive a host loss, either set `FILE_STORAGE=s3` with all five of `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` (a partial set is refused at boot), or add the `files_data` volume to the backup and the restore drill (GAP-209).
+- **Verification:** `tests/security/deploy-uploads.test.ts` (both compose files and the Dockerfile; fails without the change), `docker compose config` on both files, `tests/e2e/portfolio-resumes.spec.ts` (upload, reload, download, delete, and a fake PDF refused).
+
+### ADR-040 — Screens load only stored data: skills and the skill graph made durable; stateless reads named (GAP-040, TPD-03)
+
+- **Status:** DECIDED — AGENT AUTHORITY, 2026-12-01 (council round 2). Applies TPD-03 ("real or hidden"), already decided; no migration, no data changed.
+- **Context:** a browser sweep of 25 screens on page load (TEST-275) found four memory-only calls on page load: listed skills on Profile and Career (`skill_freshness`), the related-skills graph (`skill_relationships`), admin health diagnostics, and the pricing page's AI usage meter; and, behind buttons, career readiness, people search, the admin maintenance switch and the data-export snapshot.
+- **Decision:**
+  - Make durable, using tables that already exist: listed skills (00025) and the skill graph (00002), through write-through stores like ADR-038. A duplicate relationship is now refused in the domain (`CONFLICT`); two identical requests at once both pass that in-memory check, so the store also answers the table's unique-key error as `CONFLICT`. The weight is rounded to the two places the table keeps.
+  - Name as stateless: admin health diagnostics (reads live health; its `persistence.note` no longer lists durable modules by hand) and career readiness, whose in-memory history had no reader and was removed. Readiness still appends to the bounded, write-only in-memory security trail that no screen reads (A05-005).
+  - Hide: the pricing page no longer asks for the plan or the AI usage meter when no paid plan is offered (ADR-027: free-only launch), so nothing it shows is lost. With billing on, the AI usage meter is still in memory (residue).
+  - Keep labelled, recorded as GAP-040 residue: people search (its history needs a migration, because `search_history` references `auth.users`), the display-only maintenance switch, and the export snapshot (labelled because it is incomplete, not because it is lost).
+- **Alternatives rejected:** labelling everything and leaving the notice (fails the P0 exit clause); parking the skills section (it is the candidate's own skill list, core to the wedge).
+- **Verification:** TEST-273 `tests/pg/skill-freshness.test.ts` (restart, privacy, erasure, graph, duplicate; fails without the change), TEST-276 (duplicate, unique-key race, weight rounding), TEST-275 `tests/e2e/durability-sweep.spec.ts` (page loads only; GAP-215). Known limit: refresh-all and reverify can race (GAP-212).
+
 ## ADR review (2026-11-30)
 
 A documentation audit re-read every ADR against the code at `main` `466ba74` (merge of PR #154). Nothing above was rewritten; this section records what each decision's status is now. Labels: **Valid** (text and code agree), **Valid, text stale** (the decision holds but a sentence in it is no longer true), **Open** (accepted but not yet built), **Proposed**. Gaps are in [`governance/GAP_REGISTER.md`](../governance/GAP_REGISTER.md).
@@ -521,13 +564,13 @@ A documentation audit re-read every ADR against the code at `main` `466ba74` (me
 | ADR-017 | Valid | |
 | ADR-018 | Valid, owner steps open | Brevo adapter built; live delivery is not established (issue #44). |
 | ADR-019 | Valid | Cookie `ts_session` plus `X-TalentSphere-CSRF` header are built. The token-in-body gap is closed by ADR-035. |
-| ADR-020 | Valid, text stale | "The import slice (TS-08) is the first" screen is no longer true: import v1 (ADR-033) parses pasted text and does not use the files service. No web screen uploads files yet. The `clamd` service is not in `deploy/`. |
+| ADR-020 | Valid, text stale | "The import slice (TS-08) is the first" screen is no longer true: import v1 (ADR-033) parses pasted text and does not use the files service. Since ADR-039 (2026-12-01) the Résumés page uploads files and both compose files run `clamd`. |
 | ADR-021 | Open | No code runner exists; submissions stay `executed: false`. |
 | ADR-022 | Valid, text stale | "Scheduled after the P0 items" no longer describes what happened: 34 route modules moved (PRs #121 to #154) while P0 items T-001, T-003 and T-004 wait on the owner. 105 route registrations remain in `server.ts`. |
 | ADR-023 | Valid | |
 | ADR-024 | Valid, owner steps open | Legal text is still the owner's (issue #45). |
 | ADR-025 | Open | No staging deployment or restore drill is recorded. |
-| ADR-026 | Valid, text stale | "Resumes (built, T-007)" is false on `main`: `apps/api/src/resume-routes.ts` serves four Maps owned by `server.ts`, there is no resume store or migration, and T-007 is PLANNED in the tracker. Portfolio, course progress, challenges and moderation are durable (migrations 00062 to 00064). |
+| ADR-026 | Valid | "Resumes (built, T-007)" became true with ADR-038 (2026-12-01): `apps/api/src/storage/resume-store.ts` writes the 00009 tables. Portfolio, course progress, challenges and moderation are durable (migrations 00062 to 00064). |
 | ADR-027 | Valid | |
 | ADR-028, ADR-029 | Valid | Approved product rules (conflicts C-8, C-22); not reviewed for change. |
 | ADR-030, ADR-031 | Valid, docs only | Service picks; no code or `deploy/` change was made by these records. |
@@ -537,6 +580,6 @@ A documentation audit re-read every ADR against the code at `main` `466ba74` (me
 
 **Decisions recorded elsewhere.**
 
-- **Numbering collision (conflict C-13, open).** `ARCHITECTURE.md` §26 uses ADR-001 to ADR-011 for the implemented system and `SSOT.md` uses ADR-001 to ADR-013 for intent, with different meanings (for example, ARCHITECTURE ADR-001 is the Fastify monolith, SSOT ADR-001 is Supabase Auth). Until the owner picks a scheme, cite those numbers with their file ("ARCHITECTURE ADR-004", "SSOT ADR-004"). New ADRs continue from ADR-038 in this file (ADR-035 to ADR-037 are recorded above).
+- **Numbering collision (conflict C-13, open).** `ARCHITECTURE.md` §26 uses ADR-001 to ADR-011 for the implemented system and `SSOT.md` uses ADR-001 to ADR-013 for intent, with different meanings (for example, ARCHITECTURE ADR-001 is the Fastify monolith, SSOT ADR-001 is Supabase Auth). Until the owner picks a scheme, cite those numbers with their file ("ARCHITECTURE ADR-004", "SSOT ADR-004"). New ADRs continue from ADR-041 in this file (ADR-035 to ADR-040 are recorded above).
 - **SSOT intent overridden by accepted ADRs.** SSOT ADR-001 (Supabase Auth), ADR-005 (Stripe demo stubs) and ADR-009 / Amendment A.3 (Supabase Queues and Edge Functions) are contradicted by ADR-017, ADR-019 and TPD-06. The SSOT text is unchanged because amending it needs the owner.
 - **TPD-01 to TPD-10** are recorded as "Decided" only in [`product/TRANSFORMATION_PLAN.md`](../product/TRANSFORMATION_PLAN.md) §16, although code follows them (TPD-04 is `apps/api/src/parked.ts`; TPD-05 is why new stores read SQL). They were decided under the owner's delegated authority on 2026-11-26 and are cited here as decisions of record; TPD-10 is a recommendation only.

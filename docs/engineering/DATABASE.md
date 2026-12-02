@@ -28,13 +28,16 @@ pooling cannot be assumed compatible with this session-scoped lease.
 | [file-store.ts](../../apps/api/src/storage/file-store.ts) | `files` owned by user (cascade on account delete) | Metadata only; the bytes are in the `ObjectStore` under `storage_key`. Erasure deletes the rows and then the objects (ADR-020) |
 | [password-reset-store.ts](../../apps/api/src/storage/password-reset-store.ts) | `password_reset_tokens` owned by user (cascade on account delete) | Only token hashes. `claim` marks a token used in one statement, so a link works once; erasure deletes the rows (ADR-019) |
 | [saved-job-store.ts](../../apps/api/src/storage/saved-job-store.ts) | `saved_jobs` joins user/job | Database uniqueness prevents duplicate bookmarks |
-| [application-draft-store.ts](../../apps/api/src/storage/application-draft-store.ts) | `application_drafts`, `application_draft_versions` keyed by candidate profile and job | Draft write and version snapshot in one transaction; a stale `previousVersion` is a `CONFLICT`. The `resume_id` foreign key is dropped (00056) because resumes are still in memory; the API checks resume ownership instead |
+| [application-draft-store.ts](../../apps/api/src/storage/application-draft-store.ts) | `application_drafts`, `application_draft_versions` keyed by candidate profile and job | Draft write and version snapshot in one transaction; a stale `previousVersion` is a `CONFLICT`. The `resume_id` foreign key was dropped (00056) while resumes were in memory; resumes are durable since ADR-038 but the key is not restored (existing draft rows are unchecked), so the API's ownership check stays the guard |
 | [connection-store.ts](../../apps/api/src/storage/connection-store.ts) | `connections` between two users | Write-through: SQL first, then the in-memory read model, which is rebuilt from the table at boot. Respond and withdraw are optimistic on `updated_at` (stale write is a `CONFLICT`). One open (pending or accepted) row per unordered pair (00057); closed rows stay as history. Erasure deletes rows the person sent or received |
 | [portfolio-store.ts](../../apps/api/src/storage/portfolio-store.ts) | `portfolio_projects` with their skills, evidence links and media (00011) | Write-through: one transaction saves the project and replaces its child rows, then the in-memory read model, which is rebuilt from the tables at boot. A project may link only canonical skills and its owner's own evidence; media ids are issued by the server. Delete cascades; erasure deletes the owner's projects |
 | [lms-store.ts](../../apps/api/src/storage/lms-store.ts) | `courses`, `course_skills`, `course_modules`, `lessons`, `course_enrollments`, `lesson_progress`, `course_certificates` (00005, 00021, 00062) | Write-through: SQL first, then the in-memory read model, which is rebuilt from the tables at boot. A lesson's progress, the enrolment it updates and any certificate it earns are written in one transaction; the completion evidence is written just before through `persist()`. A course may link only canonical skills. Erasure deletes the learner's enrolments and progress; their certificates stay verifiable with the enrolment link set to NULL (00062). XP and learning-impact records are still in memory |
 | [challenge-store.ts](../../apps/api/src/storage/challenge-store.ts) | `challenges` with `challenge_skills`, `assessment_sessions`, `challenge_submissions` (00004, 00063) | Write-through: SQL first, then the in-memory read model, which is rebuilt from the tables at boot, so an open AI_PROHIBITED session still blocks AI assistance after a restart. A submission and the session it closes are written in one transaction; submissions are write-only (the evidence cites their id). A challenge may link only canonical skills. Erasure deletes the candidate's sessions and submitted code. XP awards are still in memory |
 | [moderation-store.ts](../../apps/api/src/storage/moderation-store.ts) | `moderation_reports`, `moderation_appeals` (00017, 00064) | Write-through: SQL first, then the in-memory read model, which is rebuilt from the tables at boot. People on both tables are user ids (00064, matching the RLS policies). An upheld appeal and the report it reverses are written in one transaction. Pending permanent-ban proposals (BR-068) stay in memory, so after a restart a ban must be proposed again. Erasure keeps the records, as before: they are trust-and-safety history |
-| [admin-audit-store.ts](../../apps/api/src/storage/admin-audit-store.ts) | `admin_audit_logs` | Append and filtered list; distinct from observability's in-memory sink |
+| [resume-store.ts](../../apps/api/src/storage/resume-store.ts) | `resumes`, `resume_exports` (00009) | Write-through (ADR-038): SQL first, then the read model rebuilt at boot. A resume row is replaced only by its owner; exports are append-only, and a delete only sets `status` and `deleted_at`. Erasure deletes the owner's résumés; exports cascade |
+| [skill-freshness-store.ts](../../apps/api/src/storage/skill-freshness-store.ts) | `skill_freshness` (00025), one row per candidate profile and skill | Write-through (ADR-040); upsert on the unique pair. Erasure deletes the candidate's rows and their `skill_freshness_history` |
+| [skill-relationship-store.ts](../../apps/api/src/storage/skill-relationship-store.ts) | `skill_relationships` (00002) between canonical skills | Write-through insert (ADR-040); a duplicate source, target and kind is refused in the domain before the unique key is reached |
+| [admin-audit-store.ts](../../apps/api/src/storage/admin-audit-store.ts) | `admin_audit_logs` | Append and filtered list; distinct from observability's in-memory sink. Admin actions, account-security changes (ADR-037) and every application move (ADR-038) are rows here, the last two written inside the core transaction |
 | [feature-flag-store.ts](../../apps/api/src/storage/feature-flag-store.ts) | `feature_flags` | SQL list/get/upsert; maintenance-mode state is separate |
 | [billing-store.ts](../../apps/api/src/storage/billing-store.ts) | `subscriptions`, `invoices`, `entitlements`, `billing_events`, `stripe_customers` | Transactional state/event writes and customer ownership mapping |
 | [background-jobs.ts](../../packages/domain/src/background-jobs.ts) | `background_jobs` | Injected query boundary; enqueue, leased claim, completion/failure, cancellation and retention |
@@ -61,7 +64,7 @@ does not automatically include dedicated stores, Stripe calls or queued jobs.
 `dispatchJob` follows committed effects and logs enqueue failures. There is no
 transactional outbox guaranteeing delivery of every committed event.
 
-Long-tail modules (resumes, XP, learning impact,
+Long-tail modules (XP, learning impact,
 analytics, reputation and intelligence) retain Maps even
 where SQL tables exist. Courses, enrolments, progress, certificates, challenges,
 sessions and submissions are durable through `lms-store.ts` and `challenge-store.ts`
@@ -202,18 +205,17 @@ by another tool without these prerequisites (GAP-020).
 
 ### Tables no production code uses
 
-58 of the 118 tables are not named by any production SQL at `466ba74`, because the
+58 of the 118 tables were not named by any production SQL at `466ba74` (54 after ADR-038 and ADR-040 put `resumes`, `resume_exports`, `skill_freshness` and `skill_relationships` to use), because the
 module keeps its state in process memory or the table has no consumer (GAP-030):
 
 | Owning module | Unused tables |
 | --- | --- |
-| Resumes | `resumes`, `resume_exports` |
 | AI gateway | `ai_conversations`, `ai_messages`, `ai_usage_meters` |
 | Gamification and XP | `xp_transactions`, `user_gamification_profiles`, `gamification_badges`, `user_badges` |
 | Activity, analytics, search history | `activity_events`, `contribution_scores`, `analytics_events`, `analytics_daily_kpis`, `search_history` |
 | Salary | `salary_reports`, `salary_aggregates` |
 | Job templates and application feedback | `job_templates`, `feedback_templates`, `application_feedback` |
-| Skill freshness and forecasting | `skill_freshness`, `skill_freshness_history`, `skill_market_signals`, `skill_forecasts`, `skill_relationships`, `skill_endorsements`, `endorsement_weights` |
+| Skill freshness and forecasting | `skill_freshness_history` (only deleted by erasure), `skill_market_signals`, `skill_forecasts`, `skill_endorsements`, `endorsement_weights` |
 | Interviews | `interview_questions`, `interview_assessments`, `interview_scorecards`, `interview_ai_feedbacks` |
 | Reputation family | `reputation_scores`, `reputation_signals`, `reputation_history`, `reputation_recovery_plans`, `instructor_reputation_breakdown`, `instructor_endorsements`, `employer_reputation_breakdown`, `employer_reviews` |
 | Networking extras | `warm_introduction_preferences`, `warm_introduction_requests`, `referral_requests`, `referral_outcomes`, `alumni_affiliations`, `alumni_groups`, `alumni_group_members`, `alumni_mentorship` |

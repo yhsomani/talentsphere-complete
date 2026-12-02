@@ -175,6 +175,43 @@ describe('Offer response and durable account-security audit (GAP-050, GAP-005)',
     ).toContain('Application withdrawn: Backend Engineer plain');
   });
 
+  it('audits every pipeline move durably, with no rejection reason text (CA-15)', async () => {
+    const id = await offeredApplication('offer-audit', otherCandidateToken);
+    expect(
+      (
+        await call('POST', `/api/v1/applications/${id}/transition`, recruiterToken, {
+          applicationId: id,
+          targetState: 'rejected',
+          reason: 'Private note about the candidate',
+        })
+      ).statusCode
+    ).toBe(200);
+    const res = await call(
+      'GET',
+      '/api/v1/admin/audit-logs?eventName=application.status_changed&limit=100',
+      adminToken
+    );
+    expect(res.statusCode).toBe(200);
+    const moves = (
+      JSON.parse(res.body).logs as {
+        targetId: string;
+        targetType: string;
+        metadata: { fromStatus: string; toStatus: string };
+      }[]
+    ).filter((l) => l.targetId === id);
+    expect(moves.map((m) => `${m.metadata.fromStatus}>${m.metadata.toStatus}`).sort()).toEqual(
+      [
+        'submitted>in_review',
+        'in_review>shortlisted',
+        'interviewing>offered',
+        'offered>rejected',
+        'shortlisted>interviewing',
+      ].sort()
+    );
+    for (const m of moves) expect(m.targetType).toBe('application');
+    expect(res.body).not.toContain('Private note about the candidate');
+  });
+
   it('audits a password change and sign-out-others durably, without secrets', async () => {
     const changed = await call('POST', '/api/v1/auth/password', candidateToken, {
       currentPassword: 'Password123!Secure',
@@ -196,7 +233,12 @@ describe('Offer response and durable account-security audit (GAP-050, GAP-005)',
     expect(raw.body).not.toContain('AnotherPassword456!');
     expect(raw.body).not.toContain('passwordHash');
     expect(raw.body).not.toContain('offer.candidate@example.com');
-    for (const row of JSON.parse(raw.body).logs as Record<string, unknown>[]) {
+    // This candidate also answered offers above; those rows are pipeline moves.
+    const securityRows = (JSON.parse(raw.body).logs as Record<string, unknown>[]).filter((row) =>
+      String(row.eventName).startsWith('auth.')
+    );
+    expect(securityRows.length).toBeGreaterThanOrEqual(2);
+    for (const row of securityRows) {
       expect(row).toMatchObject({
         actorId: candidateUserId,
         targetId: candidateUserId,

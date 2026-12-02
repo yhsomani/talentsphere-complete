@@ -26,6 +26,17 @@ import {
 } from './password-reset-store.js';
 import { MemoryFileStore, PgFileStore, type FileStore } from './file-store.js';
 import { MemoryPortfolioStore, PgPortfolioStore, type PortfolioStore } from './portfolio-store.js';
+import { MemoryResumeStore, PgResumeStore, type ResumeStore } from './resume-store.js';
+import {
+  MemorySkillFreshnessStore,
+  PgSkillFreshnessStore,
+  type SkillFreshnessStore,
+} from './skill-freshness-store.js';
+import {
+  MemorySkillRelationshipStore,
+  PgSkillRelationshipStore,
+  type SkillRelationshipStore,
+} from './skill-relationship-store.js';
 import { MemoryLmsStore, PgLmsStore, type LmsStore } from './lms-store.js';
 import { MemoryChallengeStore, PgChallengeStore, type ChallengeStore } from './challenge-store.js';
 import {
@@ -116,6 +127,12 @@ export interface Storage {
   readonly files: FileStore;
   /** Portfolio projects (F-26, migration 00011; plan TS-03). */
   readonly portfolio: PortfolioStore;
+  /** Résumés and exports (F-13, migration 00009; T-007, ADR-038). */
+  readonly resumes: ResumeStore;
+  /** Listed skills and their freshness (F-123, migration 00025; GAP-040, ADR-040). */
+  readonly skillFreshness: SkillFreshnessStore;
+  /** The curated skill graph (F-84, migration 00002; GAP-040, ADR-040). */
+  readonly skillRelationships: SkillRelationshipStore;
   /** Courses, enrolments, lesson progress and certificates (F-07, 00005/00021/00062; plan TS-03). */
   readonly lms: LmsStore;
   /** Coding challenges, assessment sessions and submissions (F-08, 00004/00063; plan TS-03). */
@@ -163,6 +180,9 @@ class PgStorage implements Storage {
   readonly passwordResets: PasswordResetStore;
   readonly files: FileStore;
   readonly portfolio: PortfolioStore;
+  readonly resumes: ResumeStore;
+  readonly skillFreshness: SkillFreshnessStore;
+  readonly skillRelationships: SkillRelationshipStore;
   readonly lms: LmsStore;
   readonly challenges: ChallengeStore;
   readonly moderation: ModerationStore;
@@ -212,6 +232,9 @@ class PgStorage implements Storage {
     this.passwordResets = new PgPasswordResetStore(this.pool);
     this.files = new PgFileStore(this.pool);
     this.portfolio = new PgPortfolioStore(this.pool);
+    this.resumes = new PgResumeStore(this.pool);
+    this.skillFreshness = new PgSkillFreshnessStore(this.pool);
+    this.skillRelationships = new PgSkillRelationshipStore(this.pool);
     this.lms = new PgLmsStore(this.pool);
     this.challenges = new PgChallengeStore(this.pool);
     this.moderation = new PgModerationStore(this.pool);
@@ -340,6 +363,9 @@ class MemoryStorage implements Storage {
   readonly passwordResets: PasswordResetStore = new MemoryPasswordResetStore();
   readonly files: FileStore = new MemoryFileStore();
   readonly portfolio: PortfolioStore = new MemoryPortfolioStore();
+  readonly resumes: ResumeStore = new MemoryResumeStore();
+  readonly skillFreshness: SkillFreshnessStore = new MemorySkillFreshnessStore();
+  readonly skillRelationships: SkillRelationshipStore = new MemorySkillRelationshipStore();
   readonly lms: LmsStore = new MemoryLmsStore();
   readonly challenges: ChallengeStore = new MemoryChallengeStore();
   readonly moderation: ModerationStore = new MemoryModerationStore();

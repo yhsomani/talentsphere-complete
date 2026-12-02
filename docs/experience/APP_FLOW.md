@@ -26,8 +26,8 @@ permissions still decide every protected action. A missing marker redirects to
 | `/dashboard`, `/profile`, `/settings` | Guarded account workspaces |
 | `/applications`, `/evidence`, `/assessments` | Guarded application/evidence/challenge workflows. The candidate accepts or declines an offer on `/applications` (ADR-036). `/assessments` is in the account menu (GAP-061 closed) |
 | `/import`, `/goal` | Guarded profile import (reached from Evidence, ADR-033) and career goal (reached from Profile → Skills, ADR-034); both durable |
-| `/portfolio`, `/resumes`, `/network` | Guarded. Portfolio and connections are durable; resumes and Network's people search are ephemeral and show the shared preview notice (GAP-060). All three are in the account menu on laptop and the menu panel on phone (GAP-061 closed) |
-| `/learning`, `/learning/:id`, `/career` | Guarded course and career views. Courses, enrolment, progress and certificates are durable; Career readiness reads ephemeral skill freshness and shows the preview notice (GAP-060 closed). Learning is in the account menu |
+| `/portfolio`, `/resumes`, `/network` | Guarded. Portfolio, connections, résumés, résumé exports and uploaded résumé files are durable (ADR-038, ADR-039); Network's people search is ephemeral and shows the shared preview notice (GAP-060, GAP-040 residue). All three are in the account menu on laptop and the menu panel on phone (GAP-061 closed) |
+| `/learning`, `/learning/:id`, `/career` | Guarded course and career views. Courses, enrolment, progress and certificates are durable; Career readiness reads skill freshness, which is durable since ADR-040; the readiness check itself is stateless. Learning is in the account menu |
 | `/notifications`, `/messages`, `/messages/:id` | Guarded messaging and notifications |
 | `/hiring`, `/hiring/jobs/:id`, `/admin` | Guarded shells; API role/ownership checks remain essential |
 | `*` | NotFoundPage |
@@ -65,7 +65,7 @@ flowchart TD
   NT --> MS["/messages/:id (reply)"]
   D --> PR["/profile (account menu)"]
   PR --> GO["/goal (link in Skills)"]
-  PR --> CA["/career (link in Skills, ephemeral)"]
+  PR --> CA["/career (link in Skills)"]
   D -->|"account menu"| PF["/portfolio, /resumes, /network, /learning, /assessments"]
 ```
 
