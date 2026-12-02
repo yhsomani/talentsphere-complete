@@ -34,6 +34,22 @@ describe('Production configuration guard (apps/api/src/index.ts refuses to start
     ).toEqual([]);
   });
 
+  it('refuses debug and trace logging on a deployed boot, but allows them in development', () => {
+    for (const level of ['debug', 'trace']) {
+      expect(
+        productionConfigProblems(validateServerEnv({ ...SAFE_PRODUCTION, LOG_LEVEL: level })).join(
+          ' | '
+        )
+      ).toMatch(/LOG_LEVEL/);
+    }
+    for (const level of ['fatal', 'error', 'warn', 'info']) {
+      expect(
+        productionConfigProblems(validateServerEnv({ ...SAFE_PRODUCTION, LOG_LEVEL: level }))
+      ).toEqual([]);
+    }
+    expect(productionConfigProblems(validateServerEnv({ LOG_LEVEL: 'debug' }))).toEqual([]);
+  });
+
   it('refuses a zero or negative sign-in rate limit', () => {
     expect(() =>
       validateServerEnv({ ...SAFE_PRODUCTION, AUTH_RATE_LIMIT_MAX_REQUESTS: '0' })
