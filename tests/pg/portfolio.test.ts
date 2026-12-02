@@ -229,10 +229,22 @@ describe('Portfolio persistence', () => {
     expect(created.status).toBe(201);
     const id = created.data.project.id as string;
 
-    const [a, b] = await Promise.all([
-      call(app, 'PATCH', `/api/v1/portfolio/projects/${id}`, token, { title: 'Edit A' }),
-      call(app, 'PATCH', `/api/v1/portfolio/projects/${id}`, token, { title: 'Edit B' }),
-    ]);
+    // See the résumé test: hold the first write so the overlap is certain.
+    await pool.query(`CREATE FUNCTION public.slow_project_write() RETURNS trigger
+      LANGUAGE plpgsql AS $$ BEGIN PERFORM pg_sleep(0.5); RETURN NEW; END $$`);
+    await pool.query(`CREATE TRIGGER slow_project_write BEFORE UPDATE ON public.portfolio_projects
+      FOR EACH ROW EXECUTE FUNCTION public.slow_project_write()`);
+    let a: Awaited<ReturnType<typeof call>>;
+    let b: Awaited<ReturnType<typeof call>>;
+    try {
+      [a, b] = await Promise.all([
+        call(app, 'PATCH', `/api/v1/portfolio/projects/${id}`, token, { title: 'Edit A' }),
+        call(app, 'PATCH', `/api/v1/portfolio/projects/${id}`, token, { title: 'Edit B' }),
+      ]);
+    } finally {
+      await pool.query('DROP TRIGGER slow_project_write ON public.portfolio_projects');
+      await pool.query('DROP FUNCTION public.slow_project_write()');
+    }
     expect([a.status, b.status].sort()).toEqual([200, 409]);
     const winner = a.status === 200 ? 'Edit A' : 'Edit B';
 
@@ -244,5 +256,53 @@ describe('Portfolio persistence', () => {
     ).title;
     expect(stored).toBe(winner);
     expect(served).toBe(winner);
+  });
+
+  // GAP-212: an edit and a delete of one project overlap. The guard lets one
+  // through and answers the other 409; SQL holds whichever won, and the API
+  // serves the same thing.
+  it('refuses an edit that overlaps a delete of one project (GAP-212)', async () => {
+    const reg = await call(app, 'POST', '/api/v1/auth/register', undefined, {
+      email: 'delete-racer@portfolio-pg.example',
+      password,
+      fullName: 'Delete racer',
+      role: 'candidate',
+    });
+    expect(reg.status).toBe(201);
+    const token = reg.data.token as string;
+    const created = await call(app, 'POST', '/api/v1/portfolio/projects', token, {
+      title: 'Contested',
+      description: 'Edited and deleted at the same moment.',
+    });
+    const id = created.data.project.id as string;
+
+    // Both UPDATE and DELETE sleep in the database, so whichever request enters
+    // the guard first is held long enough for the other to arrive.
+    await pool.query(`CREATE FUNCTION public.slow_project_mutation() RETURNS trigger
+      LANGUAGE plpgsql AS $$ BEGIN PERFORM pg_sleep(0.5);
+        IF TG_OP = 'DELETE' THEN RETURN OLD; END IF; RETURN NEW; END $$`);
+    await pool.query(`CREATE TRIGGER slow_project_mutation BEFORE UPDATE OR DELETE ON public.portfolio_projects
+      FOR EACH ROW EXECUTE FUNCTION public.slow_project_mutation()`);
+    let edit: Awaited<ReturnType<typeof call>>;
+    let remove: Awaited<ReturnType<typeof call>>;
+    try {
+      [edit, remove] = await Promise.all([
+        call(app, 'PATCH', `/api/v1/portfolio/projects/${id}`, token, { title: 'Edited' }),
+        call(app, 'DELETE', `/api/v1/portfolio/projects/${id}`, token),
+      ]);
+    } finally {
+      await pool.query('DROP TRIGGER slow_project_mutation ON public.portfolio_projects');
+      await pool.query('DROP FUNCTION public.slow_project_mutation()');
+    }
+    expect([edit.status, remove.status].sort()).toEqual([200, 409]);
+
+    const rows = (
+      await pool.query('SELECT title FROM public.portfolio_projects WHERE id = $1', [id])
+    ).rows;
+    if (edit.status === 200) {
+      expect(rows.map((r) => r.title)).toEqual(['Edited']);
+    } else {
+      expect(rows).toEqual([]);
+    }
   });
 });

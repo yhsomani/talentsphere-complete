@@ -225,17 +225,23 @@ export function registerSkillFreshnessRoutes(
       }
       // A record being written right now was just computed by that write, so it
       // is skipped and counted, never overwritten with an older copy (GAP-212).
+      // An erased candidate's map is removed from the live index. A write that
+      // was already under way when that happened must not leave its row behind
+      // (account erasure, server.ts): the row is erased again after the write.
+      const stillHeld = (candidateId: string, userMap: Map<string, SkillFreshnessRecord>) =>
+        skillFreshnessByCandidateId.get(candidateId) === userMap;
       let skipped = 0;
-      for (const userMap of skillFreshnessByCandidateId.values()) {
-        for (const [skillId, snapshot] of [...userMap.entries()]) {
-          const key = `freshness:${snapshot.candidateId}:${skillId}`;
+      for (const [candidateId, userMap] of [...skillFreshnessByCandidateId.entries()]) {
+        for (const [skillId] of [...userMap.entries()]) {
+          const key = `freshness:${candidateId}:${skillId}`;
           if (guard.isBusy(key)) {
             skipped += 1;
             continue;
           }
+          if (!stillHeld(candidateId, userMap)) break;
           await guard.run(key, async () => {
             const record = userMap.get(skillId);
-            if (!record) return;
+            if (!record || !stillHeld(candidateId, userMap)) return;
             const { score, band, isDemoted } = calculateFreshnessScore(
               record.lastVerifiedAt,
               record.category
@@ -248,6 +254,10 @@ export function registerSkillFreshnessRoutes(
               updatedAt: new Date().toISOString(),
             };
             await storage.skillFreshness.save(refreshed);
+            if (!stillHeld(candidateId, userMap)) {
+              await storage.skillFreshness.eraseCandidate(candidateId);
+              return;
+            }
             userMap.set(skillId, refreshed);
           });
         }

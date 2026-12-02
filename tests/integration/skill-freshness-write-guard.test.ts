@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import Fastify from 'fastify';
+import { afterEach, describe, expect, it } from 'vitest';
+import Fastify, { type FastifyInstance } from 'fastify';
 import type { SkillFreshnessRecord } from '../../packages/domain/src/index.js';
 import { registerSkillFreshnessRoutes } from '../../apps/api/src/skill-freshness-routes.js';
 
@@ -16,6 +16,17 @@ const deferred = () => {
   const promise = new Promise<void>((resolve) => (release = resolve));
   return { promise, release };
 };
+
+const opened: Array<{ app: FastifyInstance; gates: Array<{ release(): void }> }> = [];
+
+afterEach(async () => {
+  // Release every gate even when an assertion failed, so a failure reports
+  // the assertion and not a five-second timeout; then close the app.
+  for (const entry of opened.splice(0)) {
+    for (const gate of entry.gates) gate.release();
+    await entry.app.close();
+  }
+});
 
 function build() {
   const old = new Date(Date.now() - 2 * 365 * 24 * 3600 * 1000).toISOString();
@@ -35,19 +46,24 @@ function build() {
   const byCandidate = new Map<string, Map<string, SkillFreshnessRecord>>([
     [PROFILE_ID, new Map([[SKILL_ID, record]])],
   ]);
+  // What the database holds: one row per candidate and skill, as the store keeps it.
+  const rows = new Map<string, SkillFreshnessRecord>();
   const saves: SkillFreshnessRecord[] = [];
-  const entered = deferred(); // resolves when a write has reached the store
+  const gates: Array<{ release(): void }> = [];
   const store = {
     gate: undefined as Promise<void> | undefined,
-    entered,
+    entered: deferred(), // resolves when a write has reached the store
     async loadAll() {
       return [];
     },
-    async eraseCandidate() {},
+    async eraseCandidate(candidateId: string) {
+      for (const [key, row] of rows) if (row.candidateId === candidateId) rows.delete(key);
+    },
     async save(r: SkillFreshnessRecord) {
-      entered.release();
+      store.entered.release();
       if (store.gate) await store.gate;
       saves.push(r);
+      rows.set(`${r.candidateId}:${r.skillId}`, r);
     },
   };
   const app = Fastify();
@@ -75,10 +91,19 @@ function build() {
     applicationsByCandidateId: new Map(),
     jobsById: new Map(),
   });
-  return { app, store, byCandidate, saves, startedAt: Date.now() };
+  opened.push({ app, gates });
+  return { app, store, gates, byCandidate, rows, saves, startedAt: Date.now() };
 }
 
-const reverify = (app: ReturnType<typeof build>['app']) =>
+/** Holds the store's next write until the returned gate is released. */
+function holdWrites(store: { gate: Promise<void> | undefined }, gates: Array<{ release(): void }>) {
+  const gate = deferred();
+  gates.push(gate);
+  store.gate = gate.promise;
+  return gate;
+}
+
+const reverify = (app: FastifyInstance) =>
   app.inject({
     method: 'POST',
     url: `/api/v1/skills/${SKILL_ID}/reverify`,
@@ -86,20 +111,30 @@ const reverify = (app: ReturnType<typeof build>['app']) =>
     payload: { source: 'certification' },
   });
 
+const register = (app: FastifyInstance) =>
+  app.inject({
+    method: 'POST',
+    url: '/api/v1/skills/freshness',
+    headers: { 'x-user': USER_ID },
+    payload: { skillId: SKILL_ID, category: 'fast_changing' },
+  });
+
+const refreshAll = (app: FastifyInstance) =>
+  app.inject({
+    method: 'POST',
+    url: '/api/v1/skills/freshness/refresh-all',
+    headers: { 'x-user': 'admin-1', 'x-roles': 'platform_admin' },
+  });
+
 describe('Skill freshness writes are one at a time per record (GAP-212)', () => {
   it('refresh-all skips a record whose write is in flight instead of overwriting it', async () => {
-    const { app, store, byCandidate, saves, startedAt } = build();
-    const gate = deferred();
-    store.gate = gate.promise;
+    const { app, store, gates, byCandidate, saves, startedAt } = build();
+    const gate = holdWrites(store, gates);
 
     const reverifying = reverify(app); // takes the record, then waits in the store
     await store.entered.promise;
 
-    const refreshed = await app.inject({
-      method: 'POST',
-      url: '/api/v1/skills/freshness/refresh-all',
-      headers: { 'x-user': 'admin-1', 'x-roles': 'platform_admin' },
-    });
+    const refreshed = await refreshAll(app);
     expect(refreshed.statusCode).toBe(200);
     expect(JSON.parse(refreshed.body).skipped).toBe(1);
 
@@ -113,9 +148,8 @@ describe('Skill freshness writes are one at a time per record (GAP-212)', () => 
   });
 
   it('refuses a second re-verify of the same skill while the first is writing', async () => {
-    const { app, store, byCandidate, saves } = build();
-    const gate = deferred();
-    store.gate = gate.promise;
+    const { app, store, gates, byCandidate, saves } = build();
+    const gate = holdWrites(store, gates);
 
     const first = reverify(app);
     await store.entered.promise;
@@ -128,15 +162,47 @@ describe('Skill freshness writes are one at a time per record (GAP-212)', () => 
     expect(byCandidate.get(PROFILE_ID)!.get(SKILL_ID)).toEqual(saves[0]);
   });
 
+  it('refuses a second register of the same skill while the first is writing', async () => {
+    const { app, store, gates, saves } = build();
+    const gate = holdWrites(store, gates);
+
+    const first = register(app);
+    await store.entered.promise;
+    const second = await register(app);
+    expect(second.statusCode).toBe(409);
+
+    gate.release();
+    expect((await first).statusCode).toBe(201);
+    expect(saves).toHaveLength(1);
+  });
+
   it('refresh-all still recomputes records nobody is writing', async () => {
     const { app, saves } = build();
-    const refreshed = await app.inject({
-      method: 'POST',
-      url: '/api/v1/skills/freshness/refresh-all',
-      headers: { 'x-user': 'admin-1', 'x-roles': 'platform_admin' },
-    });
+    const refreshed = await refreshAll(app);
     expect(refreshed.statusCode).toBe(200);
     expect(JSON.parse(refreshed.body).skipped).toBe(0);
     expect(saves).toHaveLength(1);
+  });
+
+  // Account erasure deletes the candidate's rows, then their Map entry. A
+  // refresh-all that had already started its write used to put the row back,
+  // so an erased person's freshness data reappeared in the database.
+  it('does not leave an erased candidate’s freshness row behind after a racing refresh-all', async () => {
+    const { app, store, gates, byCandidate, rows } = build();
+    // Seed the row the way a real save would have left it.
+    rows.set(`${PROFILE_ID}:${SKILL_ID}`, byCandidate.get(PROFILE_ID)!.get(SKILL_ID)!);
+    const gate = holdWrites(store, gates);
+
+    const refreshing = refreshAll(app);
+    await store.entered.promise; // refresh-all is now inside its write
+
+    // Erasure, in the order server.ts runs it: store first, then the Map.
+    await store.eraseCandidate(PROFILE_ID);
+    byCandidate.delete(PROFILE_ID);
+
+    gate.release();
+    expect((await refreshing).statusCode).toBe(200);
+    expect(rows.size).toBe(0);
+    expect(byCandidate.has(PROFILE_ID)).toBe(false);
   });
 });
