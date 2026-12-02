@@ -596,6 +596,17 @@ On 2026-11-26 the owner delegated every open decision in this repository to Clau
 - **Consequences:** a running API is now required for erasures to complete; more than one API instance would each run the sweep (the durable `processing` marker makes a second run resume rather than repeat, but the read models of other instances go stale until restart, as for every write today). Retention for applied imports, audit logs, moderation records, billing events and backups is still R-09b (owner: legal and money).
 - **Verification:** `tests/integration/privacy-sweep.test.ts`, `tests/unit/settings-domain.test.ts`; the existing erasure suites pass unchanged.
 
+### ADR-045 — Foreign object ids answer 404, pool requests name their organization, erasure keeps a file row until its object is gone (GAP-228, GAP-229, GAP-230)
+
+- **Status:** IMPLEMENTED 2026-12-02 as an engineering decision after the specialist council review; the owner has not reviewed it. Reverting any part is a small change.
+- **Context:** the council review found three small defects on the authorization and erasure boundaries. Resume routes told a stranger whether a resume id existed (403 against 404). A talent-pool request without `orgId` acted in the person's first organization whatever their role there. Erasure removed a file row before its stored object, so a failed object delete could not be retried.
+- **Decision:**
+  - Every resume route, and the resume check for drafts and referrals, answers 404 with the missing-id body when the resume is not the caller's, as `file-routes.ts` already did.
+  - A pool request with `orgId` needs `review_candidates` there. Without it, only organizations where the person holds `review_candidates` count: one is used, several answer 422 until `orgId` is named, none answers 403. A platform admin with no membership keeps the existing fixed organization.
+  - Erasure deletes each stored object, then its row. A failed object delete keeps the row, fails the erasure with 503, and the resumed run or the hourly sweep (ADR-044) tries again. The single-file delete route is unchanged.
+- **Consequences:** a client that relied on a 403 for resumes must treat 404 the same way (no web code does). A person in several organizations must send `orgId` to the pool routes (the web app does not call them). An erasure can now fail until the object store is reachable, which is the intent.
+- **Verification:** `tests/integration/resumes.test.ts`, `tests/integration/route-trust-flags.test.ts`, `tests/security/api-security.test.ts`, `tests/pg/resumes.test.ts`, `tests/integration/talent-pool-org-resolution.test.ts`, `tests/integration/erasure-file-failure.test.ts` (fails on the old order). The erasure ledger, `tests/pg/erasure-completeness.test.ts`, found the retention gaps recorded as GAP-233 and GAP-234.
+
 ## ADR review (2026-11-30)
 
 A documentation audit re-read every ADR against the code at `main` `466ba74` (merge of PR #154). Nothing above was rewritten; this section records what each decision's status is now. Labels: **Valid** (text and code agree), **Valid, text stale** (the decision holds but a sentence in it is no longer true), **Open** (accepted but not yet built), **Proposed**. Gaps are in [`governance/GAP_REGISTER.md`](../governance/GAP_REGISTER.md).
@@ -623,6 +634,6 @@ A documentation audit re-read every ADR against the code at `main` `466ba74` (me
 
 **Decisions recorded elsewhere.**
 
-- **Numbering collision (conflict C-13, open).** `ARCHITECTURE.md` §26 uses ADR-001 to ADR-011 for the implemented system and `SSOT.md` uses ADR-001 to ADR-013 for intent, with different meanings (for example, ARCHITECTURE ADR-001 is the Fastify monolith, SSOT ADR-001 is Supabase Auth). Until the owner picks a scheme, cite those numbers with their file ("ARCHITECTURE ADR-004", "SSOT ADR-004"). New ADRs continue from ADR-045 in this file (ADR-035 to ADR-044 are recorded above).
+- **Numbering collision (conflict C-13, open).** `ARCHITECTURE.md` §26 uses ADR-001 to ADR-011 for the implemented system and `SSOT.md` uses ADR-001 to ADR-013 for intent, with different meanings (for example, ARCHITECTURE ADR-001 is the Fastify monolith, SSOT ADR-001 is Supabase Auth). Until the owner picks a scheme, cite those numbers with their file ("ARCHITECTURE ADR-004", "SSOT ADR-004"). New ADRs continue from ADR-046 in this file (ADR-035 to ADR-045 are recorded above).
 - **SSOT intent overridden by accepted ADRs.** SSOT ADR-001 (Supabase Auth), ADR-005 (Stripe demo stubs) and ADR-009 / Amendment A.3 (Supabase Queues and Edge Functions) are contradicted by ADR-017, ADR-019 and TPD-06. The SSOT text is unchanged because amending it needs the owner.
 - **TPD-01 to TPD-10** are recorded as "Decided" only in [`product/TRANSFORMATION_PLAN.md`](../product/TRANSFORMATION_PLAN.md) §16, although code follows them (TPD-04 is `apps/api/src/parked.ts`; TPD-05 is why new stores read SQL). They were decided under the owner's delegated authority on 2026-11-26 and are cited here as decisions of record; TPD-10 is a recommendation only.

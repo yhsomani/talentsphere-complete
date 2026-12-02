@@ -217,37 +217,72 @@ describe('Resume Builder & Export Engine Integration (F-13, BR-26)', () => {
   });
 
   it('enforces strict privacy isolation across users', async () => {
-    // Charlie tries to view Alice's resume -> 403 FORBIDDEN
+    // Charlie tries to view Alice's resume -> 404, the same as a missing id (GAP-228)
     const outsiderGetRes = await app.inject({
       method: 'GET',
       url: `/api/v1/resumes/${resumeId}`,
       headers: { authorization: `Bearer ${charlieToken}` },
     });
-    expect(outsiderGetRes.statusCode).toBe(403);
+    expect(outsiderGetRes.statusCode).toBe(404);
 
-    // Charlie tries to update Alice's resume -> 403 FORBIDDEN
+    // Charlie tries to update Alice's resume -> 404, the same as a missing id (GAP-228)
     const outsiderPatchRes = await app.inject({
       method: 'PATCH',
       url: `/api/v1/resumes/${resumeId}`,
       headers: { authorization: `Bearer ${charlieToken}` },
       payload: { title: 'Hacked Title' },
     });
-    expect(outsiderPatchRes.statusCode).toBe(403);
+    expect(outsiderPatchRes.statusCode).toBe(404);
 
-    // Charlie tries to export Alice's resume -> 403 FORBIDDEN
+    // Charlie tries to export Alice's resume -> 404, the same as a missing id (GAP-228)
     const outsiderExportRes = await app.inject({
       method: 'POST',
       url: `/api/v1/resumes/${resumeId}/export`,
       headers: { authorization: `Bearer ${charlieToken}` },
     });
-    expect(outsiderExportRes.statusCode).toBe(403);
+    expect(outsiderExportRes.statusCode).toBe(404);
 
-    // Charlie tries to delete Alice's export -> 403 FORBIDDEN
+    // Charlie tries to delete Alice's export -> 404, the same as a missing id (GAP-228)
     const outsiderDeleteRes = await app.inject({
       method: 'DELETE',
       url: `/api/v1/resumes/exports/${exportId}`,
       headers: { authorization: `Bearer ${charlieToken}` },
     });
-    expect(outsiderDeleteRes.statusCode).toBe(403);
+    expect(outsiderDeleteRes.statusCode).toBe(404);
+  });
+
+  it('answers a foreign resume id exactly like a missing one, so ids cannot be probed (GAP-228)', async () => {
+    const missingId = '00000000-0000-4000-8000-000000000000';
+    const shape = (body: string, id: string) =>
+      body
+        .split(id)
+        .join('<id>')
+        .replace(/"request_id":"[^"]*"/, '"request_id":"<req>"');
+
+    const foreign = await app.inject({
+      method: 'GET',
+      url: `/api/v1/resumes/${resumeId}`,
+      headers: { authorization: `Bearer ${charlieToken}` },
+    });
+    const missing = await app.inject({
+      method: 'GET',
+      url: `/api/v1/resumes/${missingId}`,
+      headers: { authorization: `Bearer ${charlieToken}` },
+    });
+    expect(foreign.statusCode).toBe(missing.statusCode);
+    expect(shape(foreign.body, resumeId)).toBe(shape(missing.body, missingId));
+
+    const foreignExport = await app.inject({
+      method: 'DELETE',
+      url: `/api/v1/resumes/exports/${exportId}`,
+      headers: { authorization: `Bearer ${charlieToken}` },
+    });
+    const missingExport = await app.inject({
+      method: 'DELETE',
+      url: `/api/v1/resumes/exports/${missingId}`,
+      headers: { authorization: `Bearer ${charlieToken}` },
+    });
+    expect(foreignExport.statusCode).toBe(missingExport.statusCode);
+    expect(shape(foreignExport.body, exportId)).toBe(shape(missingExport.body, missingId));
   });
 });

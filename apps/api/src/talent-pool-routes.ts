@@ -66,28 +66,39 @@ export function registerTalentPoolRoutes(app: FastifyInstance, deps: TalentPoolR
   const talentPoolMembersById = new Map<string, TalentPoolMember>();
   const talentPoolMembersByPoolId = new Map<string, TalentPoolMember[]>();
 
+  // Which organization a pool request acts on (GAP-229). An explicit orgId needs
+  // the review_candidates permission. Without one, only organizations where the
+  // person holds that permission count: exactly one is used, several are
+  // ambiguous and must be named, none is refused (a platform admin keeps the
+  // fixed organization, as before).
+  function resolvePoolOrgId(session: AuthPayload, requestedOrgId: string | undefined): string {
+    if (requestedOrgId) {
+      const isMember = memberMay(session.userId, requestedOrgId, 'review_candidates');
+      if (!isMember && !isPlatformAdmin(session.roles)) {
+        throw new DomainError('FORBIDDEN', 'Access denied to organization talent pools.');
+      }
+      return requestedOrgId;
+    }
+    const eligible = (orgMembershipsByUserId.get(session.userId) || []).filter((m) =>
+      memberMay(session.userId, m.orgId, 'review_candidates')
+    );
+    if (eligible.length === 1) return eligible[0].orgId;
+    if (eligible.length > 1) {
+      throw new DomainError(
+        'VALIDATION_FAILED',
+        'orgId is required when you can manage talent pools in more than one organization.'
+      );
+    }
+    if (isPlatformAdmin(session.roles)) return '00000000-0000-0000-0000-000000000001';
+    throw new DomainError('FORBIDDEN', 'User does not belong to any organization.');
+  }
+
   // 1. Create Talent Pool (F-158, F-92)
   app.post('/api/v1/recruiter/talent-pools', async (req: FastifyRequest, reply: FastifyReply) => {
     const session = extractUser(req);
     const input = CreateTalentPoolInputSchema.parse(req.body);
 
-    const userMemberships = orgMembershipsByUserId.get(session.userId) || [];
-    let targetOrgId = input.orgId;
-    if (!targetOrgId) {
-      if (userMemberships.length > 0) {
-        targetOrgId = userMemberships[0].orgId;
-      } else if (isPlatformAdmin(session.roles)) {
-        targetOrgId = '00000000-0000-0000-0000-000000000001';
-      } else {
-        throw new DomainError('FORBIDDEN', 'User does not belong to any organization.');
-      }
-    } else {
-      const isMember = memberMay(session.userId, targetOrgId, 'review_candidates');
-      const isAdmin = isPlatformAdmin(session.roles);
-      if (!isMember && !isAdmin) {
-        throw new DomainError('FORBIDDEN', 'Access denied to organization talent pools.');
-      }
-    }
+    const targetOrgId = resolvePoolOrgId(session, input.orgId);
 
     const pool = createTalentPool({
       orgId: targetOrgId,
@@ -121,24 +132,7 @@ export function registerTalentPoolRoutes(app: FastifyInstance, deps: TalentPoolR
     '/api/v1/recruiter/talent-pools',
     async (req: FastifyRequest<{ Querystring: { orgId?: string } }>, reply: FastifyReply) => {
       const session = extractUser(req);
-      const userMemberships = orgMembershipsByUserId.get(session.userId) || [];
-      let targetOrgId = req.query.orgId;
-
-      if (!targetOrgId) {
-        if (userMemberships.length > 0) {
-          targetOrgId = userMemberships[0].orgId;
-        } else if (isPlatformAdmin(session.roles)) {
-          targetOrgId = '00000000-0000-0000-0000-000000000001';
-        } else {
-          throw new DomainError('FORBIDDEN', 'User does not belong to any organization.');
-        }
-      } else {
-        const isMember = memberMay(session.userId, targetOrgId, 'review_candidates');
-        const isAdmin = isPlatformAdmin(session.roles);
-        if (!isMember && !isAdmin) {
-          throw new DomainError('FORBIDDEN', 'Access denied to organization talent pools.');
-        }
-      }
+      const targetOrgId = resolvePoolOrgId(session, req.query.orgId);
 
       const pools = talentPoolsByOrgId.get(targetOrgId) || [];
       const poolsWithCounts = pools.map((p) => {

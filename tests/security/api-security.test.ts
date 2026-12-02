@@ -358,7 +358,8 @@ describe('SEC: Object-level authorization (threat: broken object-level authz)', 
       headers: bearer(attackerToken),
     });
 
-    expect(res.statusCode).toBe(403);
+    // 404, not 403: a foreign id answers like a missing one (GAP-228).
+    expect(res.statusCode).toBe(404);
   });
 
   it('denies a different principal write access to that resume', async () => {
@@ -369,7 +370,7 @@ describe('SEC: Object-level authorization (threat: broken object-level authz)', 
       payload: { title: 'Tampered' },
     });
 
-    expect(res.statusCode).toBe(403);
+    expect(res.statusCode).toBe(404);
   });
 
   it('does not disclose another principal resume through the list endpoint', async () => {

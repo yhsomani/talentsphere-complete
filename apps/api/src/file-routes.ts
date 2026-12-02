@@ -194,10 +194,25 @@ export async function eraseUserFiles(
   deps: Pick<FileRouteDeps, 'storage' | 'objectStore' | 'log'>,
   userId: string
 ): Promise<void> {
-  const removed = await deps.storage.files.eraseOwner(userId);
-  for (const file of removed) {
-    await deps.objectStore.delete(file.storageKey).catch((err) => {
-      deps.log.error({ err, fileId: file.id }, 'object delete failed during erasure');
-    });
+  // Delete the stored object first and the row only once that worked. The row
+  // holds the storage key, so a row removed before its object would leave the
+  // object with nothing to find it by (GAP-230). A failure keeps that row, fails
+  // the erasure, and the resumed run (or the hourly sweep) tries again.
+  let failed = 0;
+  for (const file of await deps.storage.files.listByOwner(userId)) {
+    try {
+      await deps.objectStore.delete(file.storageKey);
+    } catch (err) {
+      failed += 1;
+      deps.log.error({ err, fileId: file.id }, 'object delete failed during erasure; will retry');
+      continue;
+    }
+    await deps.storage.files.delete(file.id);
+  }
+  if (failed > 0) {
+    throw new DomainError(
+      'SERVICE_UNAVAILABLE',
+      `${failed} stored file(s) could not be deleted yet. Try the erasure again.`
+    );
   }
 }

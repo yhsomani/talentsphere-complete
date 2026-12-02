@@ -1,10 +1,10 @@
 # Specialist council review, 2026-12-02
 
-> **Status.** Dated report. Measured on `main` at `7e524a9` (merge of PR #167). It checks a second external static review the owner pasted on 2026-12-02 (the "fresh full-codebase audit") against the code and the existing registers, using four specialist reviewers (security, release and operations, test strategy, privacy and product) that read the repository and edited nothing. It does not repeat [`ENGINEERING_AUDIT_2026-12-02.md`](ENGINEERING_AUDIT_2026-12-02.md), the [council audit of 2026-12-01](COUNCIL_AUDIT_2026-12-01.md) or the [gap register](../governance/GAP_REGISTER.md): a finding already there is cited by its ID. New findings are `GAP-227` to `GAP-232` in the register (§2.18) and tracker row T-046. Labels: VERIFIED (read in code, file and line given), UNVERIFIED (reported, not confirmed), PROPOSED, OWNER (needs Yash's decision under the standing rules).
+> **Status.** Dated report. Measured on `main` at `7e524a9` (merge of PR #167). It checks a second external static review the owner pasted on 2026-12-02 (the "fresh full-codebase audit") against the code and the existing registers, using four specialist reviewers (security, release and operations, test strategy, privacy and product) that read the repository and edited nothing. It does not repeat [`ENGINEERING_AUDIT_2026-12-02.md`](ENGINEERING_AUDIT_2026-12-02.md), the [council audit of 2026-12-01](COUNCIL_AUDIT_2026-12-01.md) or the [gap register](../governance/GAP_REGISTER.md): a finding already there is cited by its ID. New findings are `GAP-227` to `GAP-234` in the register (§2.18) and tracker row T-046. The follow-up that fixed GAP-227 to GAP-230 and built the erasure ledger is §8. Labels: VERIFIED (read in code, file and line given), UNVERIFIED (reported, not confirmed), PROPOSED, OWNER (needs Yash's decision under the standing rules).
 
 ## 1. Summary
 
-**Result.** The external review's headline ("FAIL, do not launch publicly") matches the standing verdict (NOT READY for public launch; private staging acceptable). Most of its findings were already tracked. Six items are new to the register, one of them closed in the same change (PR #167).
+**Result.** The external review's headline ("FAIL, do not launch publicly") matches the standing verdict (NOT READY for public launch; private staging acceptable). Most of its findings were already tracked. Six items were new to the register when the review was written; §8 records what was fixed afterwards (GAP-227 to GAP-230) and two more gaps the fix found (GAP-233, GAP-234).
 
 **Method and limits.** Four reviewers worked read-only. Nothing was installed or run (AGENTS.md treats dependency installation as a protected-file change), so no test result is claimed here. The advisory facts for pnpm and Fastify could not be confirmed offline.
 
@@ -27,11 +27,11 @@
 
 | ID | Finding | Evidence | Severity | Status |
 | --- | --- | --- | --- | --- |
-| GAP-227 | A deployed boot accepted `LOG_LEVEL=debug` or `trace` | `packages/config/src/env.ts` (`productionConfigProblems`); `tests/unit/production-config.test.ts` | Low | CLOSED (PR #167). The test is verified by CI only: it was not run locally |
-| GAP-228 | Resume routes answer `403` for another person's resume and `404` for a missing one, so resume ids can be enumerated. `file-routes.ts` already answers `404` for both | `apps/api/src/resume-routes.ts:84-88`, `:103-107`, `:144-148`, `:189-193`, `:214-218` | Low | VERIFIED, open |
-| GAP-229 | A talent pool created or listed without `orgId` uses the user's first membership, and a platform admin without one is mapped to the fixed organization `00000000-0000-0000-0000-000000000001` | `apps/api/src/talent-pool-routes.ts:75-81`, `:126-132` | Low | VERIFIED, open. A person in several organizations can act in the wrong one |
-| GAP-230 | Erasure deletes the file row first, then deletes the stored object and only logs a failure. The row is gone, so nothing retries and a private file can outlive the erasure | `apps/api/src/file-routes.ts:193-203` | Medium | VERIFIED, open. No test found that asserts the object is removed |
-| GAP-231 | Test gaps behind the "tested" claims: no object-level authorization sweep (the route sweep covers anonymous callers only); no check that a new table holding a user id is classified for erasure (the migration test lists 9 of the 118 tables); no test that a redelivered email job reuses its idempotency key; Stripe and Brevo erasure untested | `tests/security/route-authz-sweep.test.ts`; `tests/unit/database-migrations.test.ts:17-30`; `apps/worker/src/index.ts:87` | Medium | PROPOSED, plan in §5 |
+| GAP-227 | A deployed boot accepted `LOG_LEVEL=debug` or `trace` | `packages/config/src/env.ts` (`productionConfigProblems`); `tests/unit/production-config.test.ts` | Low | CLOSED (PR #167); the test passes 30 of 30 |
+| GAP-228 | Resume routes answered `403` for another person's resume and `404` for a missing one, so resume ids could be enumerated. `file-routes.ts` already answered `404` for both | `apps/api/src/resume-routes.ts:84-88`, `:103-107`, `:144-148`, `:189-193`, `:214-218` | Low | CLOSED (ADR-045) |
+| GAP-229 | A talent pool created or listed without `orgId` used the user's first membership, and a platform admin without one is mapped to the fixed organization `00000000-0000-0000-0000-000000000001`. The review missed that this path also skipped the `review_candidates` check | `apps/api/src/talent-pool-routes.ts:75-81`, `:126-132` | Low, Medium for the missing check | CLOSED (ADR-045); the admin fallback is unchanged |
+| GAP-230 | Erasure deleted the file row first, then deleted the stored object and only logged a failure. The row was gone, so nothing retried and a private file could outlive the erasure. The review said no test checked removal; `tests/pg/files.test.ts:143-148` covers the success path, and the failure path was untested | `apps/api/src/file-routes.ts:193-203` | Medium | CLOSED (ADR-045) |
+| GAP-231 | Test gaps behind the "tested" claims: no object-level authorization sweep (the route sweep covers anonymous callers only); no check that a new table holding a person id is classified for erasure (the migration test lists 9 of the 118 tables); Stripe and Brevo erasure untested | `tests/security/route-authz-sweep.test.ts`; `tests/unit/database-migrations.test.ts:17-30` | Medium | PARTLY CLOSED: the erasure ledger exists (§8); the ownership sweep does not |
 | GAP-232 | Dependency exposure: the two reported advisories (pnpm 11.7.0, Fastify 5.12.5) are unconfirmed, and nothing scans dependencies in CI | `package.json:8`; `pnpm-lock.yaml`; `.github/workflows/ci.yml` | Medium until the advisories are read | OWNER: every fix edits a protected file |
 
 **Reported, not new.** `GET /feedback/aggregate-insights` answers anonymously. It is listed in the route sweep's public allowlist and in the SECURITY.md accepted risks (CF-36, GAP-011, suppressed below 10, parked unless a flag is on). A reviewer called it a vulnerability; it is a recorded owner decision. The stealth-mode cast in `talent-pool-routes.ts` is GAP-220, closed. `GAP-228` and `GAP-229` were found by the security reviewer's spot check of four route files; about 28 route modules were not reviewed.
@@ -52,9 +52,9 @@ Which decisions are the owner's, which engineering's, and what is already settle
 
 **Acceptance criteria for "erasure is complete".** All must hold, otherwise the claim is "partial". (1) A PostgreSQL test shows an execute inside the 14-day window is refused and the sweep completes a request by day 30. (2) A store inventory maps every durable table, in-memory read model, stored object, Stripe customer, mail contact and notification to delete, anonymise or retain-with-reason, and a test fails when a new user-keyed table is missing from it. (3) After erasure an export returns nothing, old sessions are refused and the Stripe customer is deleted or anonymised per D1. (4) Retained rows carry only opaque ids. (5) D2 is recorded and the restore drill replays the erased-user list. (6) A failed erasure alerts before day 30, and the sweep needs exactly one API instance (ADR-044). (7) The privacy page matches shipped behaviour; legal text stays a labelled draft (ADR-024).
 
-## 5. Test plan (GAP-231, PROPOSED)
+## 5. Test plan (GAP-231)
 
-None of this has been written, because the suites cannot be run without an install.
+**Status 2026-12-02.** The erasure inventory and completeness tests are built as one ledger plus a pg test (§8). The ownership sweep and the worker redelivery test are not: a route manifest without per-route fixtures would be labels with no proof, and the Brevo adapter does not deduplicate on the idempotency key, so a redelivery test would prove nothing the provider honours (§8). The plan below is the original proposal.
 
 | Priority | Test | File | Notes |
 | --- | --- | --- | --- |
@@ -80,4 +80,21 @@ Staging checklist: CI green with the scan job; compose validated; `.env` mode 60
 
 ## 7. What changed with this report
 
-Code: PR #167 (GAP-227). Documents: this report, register §2.18, tracker T-046, [SECURITY.md](../quality/SECURITY.md) (controls and accepted risks), [INDEX.md](../INDEX.md). No build, deploy or CI file was touched.
+Code: PR #167 (GAP-227), and the follow-up in §8. Documents: this report, register §2.18, tracker T-046, [ADR-045](../engineering/DECISIONS.md), [SECURITY.md](../quality/SECURITY.md) (controls and accepted risks), [TESTING.md](../quality/TESTING.md), [INDEX.md](../INDEX.md). No build, deploy or CI file was touched.
+
+## 8. Follow-up implementation (2026-12-02)
+
+Done in a throwaway copy of `main` (dependencies installed there, not in the repository, as AGENTS.md requires) and committed as source and test changes only.
+
+| Gap | Change | Proof |
+| --- | --- | --- |
+| GAP-228 | Foreign resume ids answer `404`, with the missing-id body | Updated assertions in four existing suites; a new test compares the status and body for a foreign id and a missing one |
+| GAP-229 | `resolvePoolOrgId`: an explicit `orgId` needs `review_candidates`; without one, only organizations where the person holds it count (one is used, several answer `422`, none `403`) | `tests/integration/talent-pool-org-resolution.test.ts` (plain member refused, and not shadowing the organization where they can manage pools) |
+| GAP-230 | Erasure deletes each object and then its row; a failure keeps the row and the resumed run retries | `tests/integration/erasure-file-failure.test.ts` fails on the old order and passes now |
+| GAP-231 | Erasure ledger, `tests/helpers/erasure-inventory.ts`, checked by `tests/pg/erasure-completeness.test.ts` against the migrated schema | Removing one entry fails the test and names the table |
+
+**What the ledger found.** 86 tables hold a person id: 18 erased, 12 retained (6 for a documented reason, 6 with none: GAP-233), 43 that no code reads or writes, and 13 the app writes but the test could not seed (GAP-234). The test seeds one generic row per table from its own column metadata, boots the API so it hydrates from the rows, erases through the API and counts what is left. Its limit: a person id stored under another name or type is not found.
+
+**Verification.** `tsc -b` and `tsc -p tests` clean; `pnpm lint` clean; Vitest 1,784 of 1,784 (182 files); the PostgreSQL suite 105 of 105 (33 files); `node --test scripts/tests/migration-integrity.test.mjs` 5 of 5. Playwright was not run: no screen changed, the web app never calls the pool routes and the e2e pool spec passes `orgId`.
+
+**Not done, and why.** The ownership sweep (needs real fixtures per route, so the open part of GAP-231). The worker redelivery test: Brevo receives the key only as a message header (`apps/worker/src/email/brevo.ts:44`), so a crash between a send and its acknowledgement can still send twice (GAP-225). Every protected-file item in §6, and every owner decision in §4, because AGENTS.md says a general request does not authorize them.
