@@ -30,6 +30,7 @@ export interface PortfolioRouteDeps {
   storage: Pick<Storage, 'portfolio'>;
   extractUser(req: FastifyRequest): AuthPayload;
   maybeExtractUser(req: FastifyRequest): AuthPayload | null;
+  hasHiringMembership(userId: string | undefined): boolean;
   dispatchJob(event: {
     type: string;
     payload: Record<string, unknown>;
@@ -48,6 +49,7 @@ export function registerPortfolioRoutes(app: FastifyInstance, deps: PortfolioRou
   const {
     storage,
     extractUser,
+    hasHiringMembership,
     maybeExtractUser,
     dispatchJob,
     portfolioProjectsById,
@@ -121,7 +123,12 @@ export function registerPortfolioRoutes(app: FastifyInstance, deps: PortfolioRou
         : false;
 
       if (
-        !canViewPortfolioProject(project, { userId: viewerUserId, roles: viewerRoles, isConnected })
+        !canViewPortfolioProject(project, {
+          userId: viewerUserId,
+          roles: viewerRoles,
+          isConnected,
+          hasHiringMembership: hasHiringMembership(viewerUserId),
+        })
       ) {
         throw new DomainError('FORBIDDEN', 'Access denied to portfolio project.');
       }
@@ -250,7 +257,12 @@ export function registerPortfolioRoutes(app: FastifyInstance, deps: PortfolioRou
 
       const allProjects = portfolioProjectsByUserId.get(targetUserId) || [];
       const visibleProjects = allProjects.filter((p) =>
-        canViewPortfolioProject(p, { userId: viewerUserId, roles: viewerRoles, isConnected })
+        canViewPortfolioProject(p, {
+          userId: viewerUserId,
+          roles: viewerRoles,
+          isConnected,
+          hasHiringMembership: hasHiringMembership(viewerUserId),
+        })
       );
 
       visibleProjects.sort((a, b) => {

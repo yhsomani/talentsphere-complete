@@ -104,8 +104,8 @@ const PUBLIC_ROUTES: Record<string, PublicRoute> = {
     doc: '`GET /skills/forecast/top-growth`, `/skills/:id/forecast` | anonymous',
   },
   'GET /api/v1/skills/endorsements/recipients/:recipientId': {
-    why: 'endorsements a person received, readable by anyone',
-    doc: null, // MISMATCH: 06 says `/skills/endorsements*` is "any signed-in"
+    why: 'endorsements a person received, under their profile privacy (GAP-219)',
+    doc: null, // 06 says `/skills/endorsements*` is "any signed-in"; anonymous reads follow canViewProfile
   },
   // --- Jobs and organizations (06 defers this group to 02-flows.md) ---
   'GET /api/v1/jobs': { why: 'public job board', doc: null },

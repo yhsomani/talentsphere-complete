@@ -4,6 +4,7 @@
  */
 
 import { DomainError, Role } from './core.js';
+import { isVerifiedHiringViewer } from './profile.js';
 
 export type PortfolioVisibility = 'public' | 'connections_only' | 'recruiters_only' | 'private';
 export type PortfolioMediaType = 'image' | 'video' | 'document';
@@ -88,6 +89,8 @@ export interface ViewerContext {
   userId?: string;
   roles?: Role[];
   isConnected?: boolean;
+  /** See canViewProfile: recruiter-only needs a hiring membership (GAP-217). */
+  hasHiringMembership?: boolean;
 }
 
 export function createPortfolioProject(
@@ -232,9 +235,7 @@ export function canViewPortfolioProject(project: PortfolioProject, viewer: Viewe
   if (project.visibility === 'recruiters_only') {
     const roles = viewer.roles || [];
     return (
-      roles.includes('recruiter') ||
-      roles.includes('hiring_manager') ||
-      roles.includes('platform_admin')
+      isVerifiedHiringViewer(roles, viewer.hasHiringMembership) || roles.includes('platform_admin')
     );
   }
 

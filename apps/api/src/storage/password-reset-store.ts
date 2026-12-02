@@ -15,6 +15,8 @@ export interface PasswordResetStore {
   /** Marks every unused token of the user used (after a reset or password change). */
   invalidateUser(userId: string, nowIso: string): Promise<void>;
   eraseUser(userId: string): Promise<void>;
+  /** Removes one record: a token whose email could not be queued (GAP-222). */
+  delete(id: string): Promise<void>;
 }
 
 export class MemoryPasswordResetStore implements PasswordResetStore {
@@ -47,6 +49,12 @@ export class MemoryPasswordResetStore implements PasswordResetStore {
   async eraseUser(userId: string): Promise<void> {
     for (const [hash, record] of this.byHash) {
       if (record.userId === userId) this.byHash.delete(hash);
+    }
+  }
+
+  async delete(id: string): Promise<void> {
+    for (const [hash, record] of this.byHash) {
+      if (record.id === id) this.byHash.delete(hash);
     }
   }
 }
@@ -116,5 +124,9 @@ export class PgPasswordResetStore implements PasswordResetStore {
 
   async eraseUser(userId: string): Promise<void> {
     await this.pool.query('DELETE FROM public.password_reset_tokens WHERE user_id = $1', [userId]);
+  }
+
+  async delete(id: string): Promise<void> {
+    await this.pool.query('DELETE FROM public.password_reset_tokens WHERE id = $1', [id]);
   }
 }

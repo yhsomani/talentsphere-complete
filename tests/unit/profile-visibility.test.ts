@@ -12,13 +12,16 @@ const profileFor = (privacy: Profile['privacy']): Profile => ({
   updatedAt: '2026-01-01T00:00:00.000Z',
 });
 
-type Viewer = { name: string; id?: string; roles: Role[] };
+// `member` marks a viewer who belongs to an organization with a role that may
+// review candidates (GAP-217, ADR-041).
+type Viewer = { name: string; id?: string; roles: Role[]; member?: boolean };
 const viewers: Viewer[] = [
   { name: 'owner', id: ownerUserId, roles: ['candidate'] },
   { name: 'platform_admin', id: 'v-admin', roles: ['platform_admin'] },
   { name: 'moderator', id: 'v-mod', roles: ['moderator'] },
-  { name: 'recruiter', id: 'v-rec', roles: ['recruiter'] },
-  { name: 'hiring_manager', id: 'v-hm', roles: ['hiring_manager'] },
+  { name: 'recruiter', id: 'v-rec', roles: ['recruiter'], member: true },
+  { name: 'hiring_manager', id: 'v-hm', roles: ['hiring_manager'], member: true },
+  { name: 'recruiter without organization', id: 'v-lone', roles: ['recruiter'] },
   { name: 'candidate stranger', id: 'v-cand', roles: ['candidate'] },
   { name: 'anonymous', id: undefined, roles: [] },
 ];
@@ -36,7 +39,11 @@ describe('canViewProfile visibility matrix', () => {
     for (const viewer of viewers) {
       const allowed = expected[privacy].includes(viewer.name);
       it(`${privacy}: ${viewer.name} ${allowed ? 'can' : 'cannot'} view`, () => {
-        expect(canViewProfile(profileFor(privacy), viewer.id, viewer.roles)).toBe(allowed);
+        expect(
+          canViewProfile(profileFor(privacy), viewer.id, viewer.roles, {
+            hasHiringMembership: viewer.member,
+          })
+        ).toBe(allowed);
       });
     }
   }

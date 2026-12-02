@@ -87,6 +87,15 @@ describe('Portfolio Showcase Integration (F-26)', () => {
     });
     recruiterToken = resRecruiter.json().token;
     recruiterUserId = resRecruiter.json().user.id;
+    // A recruiter sees recruiter-only data as a hiring member of an
+    // organization, not by the self-chosen role alone (GAP-217, ADR-041).
+    const orgRes = await app.inject({
+      method: 'POST',
+      url: '/api/v1/organizations',
+      headers: { authorization: `Bearer ${recruiterToken}` },
+      payload: { name: 'portfolio-hiring', slug: 'portfolio-hiring' },
+    });
+    expect(orgRes.statusCode).toBe(201);
 
     // 5. Establish accepted connection between Owner and Connected Peer
     const reqRes = await app.inject({

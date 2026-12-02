@@ -6,6 +6,7 @@ import crypto from 'node:crypto';
 import { ZodError } from 'zod';
 import {
   isDeployed,
+  organizationCreationPolicy,
   stripeConfigProblems,
   fileStorageConfigProblems,
   emailDeliveryConfigured,
@@ -105,6 +106,8 @@ import {
   createProfileEntity,
   updateProfileEntity,
   canViewProfile,
+  isVerifiedHiringViewer,
+  canCreateOrganization,
   createEvidence,
   courseCompletionEvidence,
   assertAttachableEvidence,
@@ -892,6 +895,13 @@ export async function buildApp(
         .filter((m) => orgRoleAllows(m.role, action))
         .map((m) => m.orgId)
     );
+  // A member, with a role that may review candidates, of at least one
+  // organization: what recruiter-only privacy needs besides the role (GAP-217).
+  const hasHiringMembership = (userId: string | undefined): boolean =>
+    !!userId &&
+    (orgMembershipsByUserId.get(userId) || []).some((m) =>
+      orgRoleAllows(m.role, 'review_candidates')
+    );
 
   /** May this session take this action in the organization? Platform admins may. (BR-12) */
   const canInOrg = (
@@ -1220,10 +1230,22 @@ export async function buildApp(
         if (passwordResetSendDecision(sent) === 'send') {
           const { token, record } = issuePasswordResetToken(user.id, nowMs);
           await storage.passwordResets.create(record);
-          await dispatchJob({
-            type: 'auth.password_reset_requested',
-            payload: { to: user.email, token, expiresAt: record.expiresAt },
-          });
+          // The email is the only way the token reaches the person, so the
+          // job is queued directly, like the other two emails, not through
+          // dispatchJob, which swallows a failure (GAP-222). If it cannot be
+          // queued, the token is removed so it does not count against the
+          // hourly limit; the answer stays the same 202 (no account oracle).
+          try {
+            await storage.jobs.enqueue({
+              kind: 'auth.password_reset_requested',
+              payload: { to: user.email, token, expiresAt: record.expiresAt },
+            });
+          } catch (err) {
+            req.log.error({ err }, 'password reset email could not be queued');
+            await storage.passwordResets.delete(record.id).catch((cleanupErr) => {
+              req.log.error({ err: cleanupErr }, 'unqueued password reset token not removed');
+            });
+          }
         }
       }
       return reply.status(202).send({
@@ -1408,6 +1430,7 @@ export async function buildApp(
 
       const allowed = canViewProfile(profile, viewerId, viewerRoles, {
         isConnected: viewerIsConnected(viewerId, profile),
+        hasHiringMembership: hasHiringMembership(viewerId),
       });
       if (!allowed) {
         throw new DomainError(
@@ -1604,6 +1627,7 @@ export async function buildApp(
         profile &&
         !canViewProfile(profile, viewerId, viewerRoles, {
           isConnected: viewerIsConnected(viewerId, profile),
+          hasHiringMembership: hasHiringMembership(viewerId),
         })
       ) {
         throw new DomainError(
@@ -1652,6 +1676,7 @@ export async function buildApp(
       if (
         !canViewProfile(profile, viewerId, viewerRoles, {
           isConnected: viewerIsConnected(viewerId, profile),
+          hasHiringMembership: hasHiringMembership(viewerId),
         })
       ) {
         throw new DomainError(
@@ -1932,6 +1957,12 @@ export async function buildApp(
   // Organization Endpoints
   app.post('/api/v1/organizations', async (req: FastifyRequest, reply: FastifyReply) => {
     const session = extractUser(req);
+    if (!canCreateOrganization(session.roles, organizationCreationPolicy(env))) {
+      throw new DomainError(
+        'FORBIDDEN',
+        'During the closed beta, companies are set up by the TalentSphere team. Contact support to have your company added.'
+      );
+    }
     const input = CreateOrganizationInputSchema.parse(req.body);
 
     if (organizationsBySlug.has(input.slug)) {
@@ -3914,6 +3945,10 @@ export async function buildApp(
   // Routes: apps/api/src/endorsement-routes.ts (ADR-022, plan TS-12).
   registerEndorsementRoutes(app, {
     extractUser,
+    hasHiringMembership,
+    maybeExtractUser,
+    viewerIsConnected,
+    profilesByUserId,
     dispatchJob,
     getAcceptedConnectionsGraph,
     skillEndorsementsById,
@@ -3972,10 +4007,12 @@ export async function buildApp(
   // Routes: apps/api/src/talent-pool-routes.ts (ADR-022, plan TS-12).
   registerTalentPoolRoutes(app, {
     extractUser,
+    hasHiringMembership,
     memberMay,
     auditLogs,
     orgMembershipsByUserId,
     profilesByUserId,
+    viewerIsConnected,
     jobsByOrgId,
     applicationsByCandidateId,
     evidenceBySubjectId,
@@ -4022,6 +4059,7 @@ export async function buildApp(
       !stealth &&
       canViewProfile(profile, session.userId, session.roles, {
         isConnected: viewerIsConnected(session.userId, profile),
+        hasHiringMembership: hasHiringMembership(session.userId),
       })
     );
   };
@@ -4119,6 +4157,7 @@ export async function buildApp(
 
   registerActivityRoutes(app, {
     extractUser,
+    hasHiringMembership,
     // Declared further down with the settings routes; read at request time.
     readSettings: (userId) => readSettings(userId),
     viewerIsConnected,
@@ -4138,6 +4177,7 @@ export async function buildApp(
   registerPortfolioRoutes(app, {
     storage,
     extractUser,
+    hasHiringMembership,
     maybeExtractUser,
     dispatchJob,
     portfolioProjectsById,
@@ -5624,6 +5664,7 @@ export async function buildApp(
   // Routes: apps/api/src/search-routes.ts (ADR-022, plan TS-12).
   registerSearchRoutes(app, {
     extractUser,
+    hasHiringMembership,
     maybeExtractUser,
     dispatchJob,
     viewerIsConnected,
@@ -6652,6 +6693,7 @@ export async function buildApp(
       !appliedToViewer &&
       !canViewProfile(profile, session?.userId, (session?.roles ?? []) as Role[], {
         isConnected: viewerIsConnected(session?.userId, profile),
+        hasHiringMembership: hasHiringMembership(session?.userId),
       })
     ) {
       throw new DomainError(
@@ -6666,7 +6708,7 @@ export async function buildApp(
     const seesUnverified =
       isOwnerOrAdmin ||
       appliedToViewer ||
-      (!!session && session.roles.some((r) => ['recruiter', 'hiring_manager'].includes(r)));
+      (!!session && isVerifiedHiringViewer(session.roles, hasHiringMembership(session.userId)));
     return { profile, userId: profile.userId, isOwnerOrAdmin, seesUnverified };
   };
 

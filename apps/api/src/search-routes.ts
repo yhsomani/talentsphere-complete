@@ -6,6 +6,7 @@
  */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import {
+  canViewPortfolioProject,
   canViewProfile,
   createSearchHistoryRecord,
   filterCommandsByQuery,
@@ -33,6 +34,7 @@ import type { StoredOrganization } from './storage/index.js';
 
 export interface SearchRouteDeps {
   extractUser(req: FastifyRequest): AuthPayload;
+  hasHiringMembership(userId: string | undefined): boolean;
   maybeExtractUser(req: FastifyRequest): AuthPayload | null;
   dispatchJob(event: {
     type: string;
@@ -53,6 +55,7 @@ export interface SearchRouteDeps {
 export function registerSearchRoutes(app: FastifyInstance, deps: SearchRouteDeps): void {
   const {
     extractUser,
+    hasHiringMembership,
     maybeExtractUser,
     dispatchJob,
     viewerIsConnected,
@@ -189,6 +192,7 @@ export function registerSearchRoutes(app: FastifyInstance, deps: SearchRouteDeps
         if (
           !canViewProfile(profile, viewerId, viewerRoles, {
             isConnected: viewerIsConnected(viewerId, profile),
+            hasHiringMembership: hasHiringMembership(viewerId),
           })
         ) {
           continue;
@@ -235,7 +239,17 @@ export function registerSearchRoutes(app: FastifyInstance, deps: SearchRouteDeps
     // 1g. Portfolio Projects Search (F-147)
     if (type === 'all' || type === 'projects') {
       for (const proj of portfolioProjectsById.values()) {
-        if (proj.visibility === 'private' && proj.userId !== viewerId) continue;
+        // The same visibility rule as a direct read of the project (GAP-218).
+        if (
+          !canViewPortfolioProject(proj, {
+            userId: viewerId,
+            roles: viewerRoles,
+            isConnected: viewerIsConnected(viewerId, { userId: proj.userId }),
+            hasHiringMembership: hasHiringMembership(viewerId),
+          })
+        ) {
+          continue;
+        }
         const titleScore = scoreSearchMatch(proj.title, query);
         const descScore = scoreSearchMatch(proj.description, query);
         const maxScore = Math.max(titleScore, descScore);
@@ -381,6 +395,7 @@ export function registerSearchRoutes(app: FastifyInstance, deps: SearchRouteDeps
       if (
         canViewProfile(profile, viewerId, viewerRoles, {
           isConnected: viewerIsConnected(viewerId, profile),
+          hasHiringMembership: hasHiringMembership(viewerId),
         })
       ) {
         candidateItems.push({

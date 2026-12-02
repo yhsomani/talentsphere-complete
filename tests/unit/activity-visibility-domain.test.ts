@@ -24,8 +24,16 @@ describe('canViewActivity (C-26)', () => {
         profile: profile('recruiters_only'),
         viewerUserId: viewerId,
         viewerRoles: ['recruiter'],
+        hasHiringMembership: true,
       })
     ).toBe('allowed');
+    expect(
+      canViewActivity({
+        profile: profile('recruiters_only'),
+        viewerUserId: viewerId,
+        viewerRoles: ['recruiter'],
+      })
+    ).toBe('profile_restricted');
     expect(canViewActivity({ profile: profile('private'), viewerUserId: viewerId })).toBe(
       'profile_restricted'
     );

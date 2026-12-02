@@ -20,6 +20,7 @@ import { RecordActivityEventInputSchema } from '@talentsphere/contracts';
 
 export interface ActivityRouteDeps {
   extractUser(req: FastifyRequest): AuthPayload;
+  hasHiringMembership(userId: string | undefined): boolean;
   readSettings(userId: string): Promise<{ showActivity?: boolean } | undefined>;
   viewerIsConnected(viewerId: string | undefined, profile: { userId: string }): boolean;
   activityEventsById: Map<string, ActivityEvent>;
@@ -32,6 +33,7 @@ export interface ActivityRouteDeps {
 export function registerActivityRoutes(app: FastifyInstance, deps: ActivityRouteDeps): void {
   const {
     extractUser,
+    hasHiringMembership,
     readSettings,
     viewerIsConnected,
     activityEventsById,
@@ -134,6 +136,7 @@ export function registerActivityRoutes(app: FastifyInstance, deps: ActivityRoute
         viewerUserId: session.userId,
         viewerRoles: session.roles,
         isConnected: viewerIsConnected(session.userId, profile),
+        hasHiringMembership: hasHiringMembership(session.userId),
       });
       if (visibility === 'profile_restricted') {
         throw new DomainError(

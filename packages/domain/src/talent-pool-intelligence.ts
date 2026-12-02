@@ -47,6 +47,12 @@ export interface CandidateSkillProfile {
   isStealthMode?: boolean;
   privacyLevel?: 'public' | 'recruiters_only' | 'private';
   hasAppliedOrConsented?: boolean;
+  /**
+   * Whether the recruiter adding the candidate may see their profile under its
+   * privacy setting. `false` refuses the add unless the candidate applied or
+   * consented (GAP-220); omitted means the caller did not check.
+   */
+  visibleToRecruiter?: boolean;
 }
 
 export interface SkillCompositionItem {
@@ -135,6 +141,7 @@ export function validateCandidatePoolEligibility(candidate: {
   isStealthMode?: boolean;
   privacyLevel?: string;
   hasAppliedOrConsented?: boolean;
+  visibleToRecruiter?: boolean;
 }): void {
   if (candidate.isStealthMode && !candidate.hasAppliedOrConsented) {
     throw new DomainError(
@@ -146,6 +153,12 @@ export function validateCandidatePoolEligibility(candidate: {
     throw new DomainError(
       'FORBIDDEN',
       'Private candidate profiles cannot be added to talent pools without active application or consent.'
+    );
+  }
+  if (candidate.visibleToRecruiter === false && !candidate.hasAppliedOrConsented) {
+    throw new DomainError(
+      'FORBIDDEN',
+      'You cannot add a candidate whose profile you are not allowed to see, unless they applied to your organization.'
     );
   }
 }

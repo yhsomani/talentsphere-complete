@@ -37,3 +37,18 @@ export const ORG_ROLE_POLICY: Record<OrgAction, readonly OrgRole[]> = {
 export function orgRoleAllows(role: string | undefined, action: OrgAction): boolean {
   return role !== undefined && (ORG_ROLE_POLICY[action] as readonly string[]).includes(role);
 }
+
+/**
+ * Who may create an organization (GAP-221, ADR-041). `admins_only` is the
+ * closed-beta rule: organizations are not verified, so letting any account
+ * create one under any company name would let it post jobs as that company.
+ * A platform admin sets the organization up and adds the employer's people.
+ */
+export type OrganizationCreationPolicy = 'admins_only' | 'self_serve';
+
+export function canCreateOrganization(
+  roles: readonly string[],
+  policy: OrganizationCreationPolicy
+): boolean {
+  return policy === 'self_serve' || roles.includes('platform_admin');
+}

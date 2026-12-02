@@ -134,8 +134,11 @@ test.describe('E2E: Peer Credibility Networks & Endorsement Weighting (F-150, F-
   test('displays aggregated endorsement strength on candidate profile and supports 30-day revocation', async ({
     request,
   }) => {
-    // 1. Query recipient endorsements
-    const queryRes = await request.get(`${API_BASE}/skills/endorsements/recipients/${user2Id}`);
+    // 1. Query recipient endorsements. Who endorsed is shown to the recipient,
+    // admins and the endorser only (GAP-219), so Alice reads her own.
+    const queryRes = await request.get(`${API_BASE}/skills/endorsements/recipients/${user2Id}`, {
+      headers: { authorization: `Bearer ${user1Token}` },
+    });
     expect(queryRes.status()).toBe(200);
     const queryBody = await queryRes.json();
 

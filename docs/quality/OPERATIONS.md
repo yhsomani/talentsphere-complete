@@ -110,6 +110,7 @@ repository actually requires today.
 | `STORAGE`                      | `pg` (default). `memory` is refused in production and staging.                |
 | `CORS_ALLOWED_ORIGINS`         | The web origin(s); localhost is refused in production.                        |
 | `BILLING_MODE`                 | `disabled` (default), `simulated` (no payment; refused in production), or `stripe` (configured provider). |
+| `ORGANIZATION_CREATION`        | `admins_only` or `self_serve`. Unset: `admins_only` in staging and production, `self_serve` in development and test (ADR-041). Under `admins_only` a platform admin creates each employer's organization and adds its people. |
 | `BILLING_WEBHOOK_SECRET`       | Unset ⇒ the billing webhook answers 503 to everything.                        |
 | `AUTH_RATE_LIMIT_MAX_REQUESTS` | Login attempts per IP+email and sign-ups per IP per window (default 10). Unsuccessful sign-ins from one IP (an IPv6 /64), whatever the email, are capped at twice this (default 20 per 15 minutes, GAP-007); successful ones do not count. |
 | `AUTH_ACCOUNT_FAILURE_MAX`     | Failed sign-ins per account (any address) per 15 minutes before 429 (default 50). |
