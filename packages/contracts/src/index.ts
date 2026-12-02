@@ -45,7 +45,7 @@ export const httpUrl = (max = 2048) =>
       'Use a link that starts with http:// or https://'
     );
 
-const uuidSchema = z.string().uuid();
+const uuidSchema = z.guid();
 /**
  * Whether a path id can name a row in a `uuid` column. Stores call it before
  * querying, so a malformed id from the URL is "not found" (404), never a
@@ -58,11 +58,30 @@ export const MAX_SALARY_MINOR = 1_000_000_000_000;
 const salaryMinor = () => z.number().int().nonnegative().max(MAX_SALARY_MINOR);
 
 /** A bounded id list with duplicates removed (duplicates violated join-table keys). */
-const uniqueIdList = (item: z.ZodString, max = 50) =>
+const uniqueIdList = (item: z.ZodType<string>, max = 50) =>
   z
     .array(item)
     .max(max)
     .transform((ids) => Array.from(new Set(ids)));
+
+type WithoutDefault<F> = F extends z.ZodDefault<infer Inner extends z.ZodType> ? Inner : F;
+
+/**
+ * A partial of an object schema that does NOT apply defaults. Zod 4 applies a
+ * field's default inside `.partial()`, so a PATCH that left a field out would
+ * reset it to its default: a portfolio project's visibility back to "public",
+ * a resume's evidence links to none. Each field here is optional and, when
+ * absent, stays absent.
+ */
+const partialWithoutDefaults = <T extends z.ZodRawShape>(schema: z.ZodObject<T>) =>
+  z.object(
+    Object.fromEntries(
+      Object.entries(schema.shape).map(([key, field]) => [
+        key,
+        ((field instanceof z.ZodDefault ? field.unwrap() : field) as z.ZodType).optional(),
+      ])
+    )
+  ) as unknown as z.ZodObject<{ [K in keyof T]: z.ZodOptional<WithoutDefault<T[K]>> }>;
 
 /**
  * Standard Canonical Error Envelope
@@ -175,7 +194,7 @@ export const CommitImportInputSchema = z.object({
   accept: z
     .array(
       z.object({
-        itemId: z.string().uuid(),
+        itemId: z.guid(),
         edit: z
           .record(z.string(), z.union([z.string().max(3000), z.boolean(), z.null()]))
           .optional(),
@@ -244,7 +263,7 @@ export const CreateEvidenceInputSchema = z.object({
   source: z.string().max(500),
   provenance: z.string().max(500),
   recencyDate: calendarDate('recencyDate'),
-  skillIds: uniqueIdList(z.string().uuid()).optional(),
+  skillIds: uniqueIdList(z.guid()).optional(),
 });
 
 export type CreateEvidenceInput = z.infer<typeof CreateEvidenceInputSchema>;
@@ -285,8 +304,8 @@ export const CreateSkillInputSchema = z.object({
 export type CreateSkillInput = z.infer<typeof CreateSkillInputSchema>;
 
 export const CreateSkillRelationshipInputSchema = z.object({
-  sourceSkillId: z.string().uuid(),
-  targetSkillId: z.string().uuid(),
+  sourceSkillId: z.guid(),
+  targetSkillId: z.guid(),
   relationshipType: z.enum(['prerequisite_of', 'subskill_of', 'supersedes', 'correlates_with']),
   weight: z.number().min(0).max(1).default(1.0),
 });
@@ -314,7 +333,7 @@ export type CreateOrganizationInput = z.infer<typeof CreateOrganizationInputSche
  * pipeline. Ownership is deliberately not grantable here.
  */
 export const AddOrganizationMemberInputSchema = z.object({
-  userId: z.string().uuid(),
+  userId: z.guid(),
   role: z.enum(['admin', 'recruiter', 'hiring_manager', 'member']).default('recruiter'),
 });
 
@@ -324,7 +343,7 @@ export type AddOrganizationMemberInput = z.infer<typeof AddOrganizationMemberInp
  * Job Marketplace Contracts (F-04, F-05, BR-01..BR-12)
  */
 export const CreateJobInputSchema = z.object({
-  orgId: z.string().uuid(),
+  orgId: z.guid(),
   title: z.string().min(3).max(150),
   description: z.string().min(10).max(10000),
   location: z.string().min(2).max(100),
@@ -332,7 +351,7 @@ export const CreateJobInputSchema = z.object({
   jobType: z.enum(['full_time', 'part_time', 'contract', 'internship']).optional(),
   /** Matches EXPERIENCE_LEVELS in packages/domain/src/jobs.ts (TS-09). */
   experienceLevel: z.enum(['fresher', 'junior', 'mid', 'senior']).optional(),
-  requiredSkillIds: uniqueIdList(z.string().uuid()).optional(),
+  requiredSkillIds: uniqueIdList(z.guid()).optional(),
   salaryMinMinor: salaryMinor().optional(),
   salaryMaxMinor: salaryMinor().optional(),
   currency: z.string().length(3).default('USD'),
@@ -359,13 +378,13 @@ export type UpdateJobStatusInput = z.infer<typeof UpdateJobStatusInputSchema>;
  */
 export const SubmitApplicationInputSchema = z.object({
   coverLetter: z.string().max(3000).optional(),
-  attachedEvidenceIds: uniqueIdList(z.string().uuid()).optional(),
+  attachedEvidenceIds: uniqueIdList(z.guid()).optional(),
 });
 
 export type SubmitApplicationInput = z.infer<typeof SubmitApplicationInputSchema>;
 
 export const TransitionApplicationInputSchema = z.object({
-  applicationId: z.string().uuid(),
+  applicationId: z.guid(),
   targetState: z.enum([
     'draft',
     'submitted',
@@ -395,7 +414,7 @@ export const CreateChallengeInputSchema = z.object({
   description: z.string().min(10).max(10000),
   difficulty: z.enum(['easy', 'medium', 'hard']),
   category: z.string().min(2).max(100),
-  skillIds: z.array(z.string().uuid()).optional(),
+  skillIds: z.array(z.guid()).optional(),
   testCases: z
     .array(
       z.object({
@@ -416,7 +435,7 @@ export const CreateChallengeInputSchema = z.object({
 export type CreateChallengeInput = z.infer<typeof CreateChallengeInputSchema>;
 
 export const SubmitChallengeSolutionInputSchema = z.object({
-  sessionId: z.string().uuid().optional(),
+  sessionId: z.guid().optional(),
   language: z.enum(['typescript', 'javascript', 'python', 'rust', 'go']),
   code: z.string().min(1).max(50000),
 });
@@ -447,7 +466,7 @@ export const CreateCourseInputSchema = z.object({
   estimatedDurationMinutes: z.number().int().min(10).max(10000).default(60),
   passingScorePercent: z.number().int().min(1).max(100).default(70),
   xpReward: z.number().int().min(0).max(200).default(50),
-  skillIds: z.array(z.string().uuid()).optional(),
+  skillIds: z.array(z.guid()).optional(),
 });
 
 export type CreateCourseInput = z.infer<typeof CreateCourseInputSchema>;
@@ -466,7 +485,7 @@ export const CreateLessonInputSchema = z.object({
   contentBody: z.string().min(5).max(100000),
   durationMinutes: z.number().int().min(1).max(300).default(10),
   orderIndex: z.number().int().min(0),
-  prerequisiteLessonId: z.string().uuid().optional(),
+  prerequisiteLessonId: z.guid().optional(),
   isFreePreview: z.boolean().default(false),
 });
 
@@ -488,7 +507,7 @@ export type CourseProgressResponse = z.infer<typeof CourseProgressResponseSchema
  * Direct Messaging Contracts (F-10, WF-10, BR-214)
  */
 export const CreateThreadInputSchema = z.object({
-  recipientId: z.string().uuid(),
+  recipientId: z.guid(),
   initialMessage: z.string().min(1).max(5000),
   subject: z.string().max(200).optional(),
   clientMessageId: z.string().max(100).optional(),
@@ -507,7 +526,7 @@ export type SendMessageInput = z.infer<typeof SendMessageInputSchema>;
  * Notification Center Contracts (F-14, BR-120)
  */
 export const MarkNotificationsReadInputSchema = z.object({
-  notificationIds: z.array(z.string().uuid()).max(200).optional(),
+  notificationIds: z.array(z.guid()).max(200).optional(),
   all: z.boolean().optional(),
 });
 
@@ -536,7 +555,7 @@ export const CreateAIConversationInputSchema = z.object({
 export type CreateAIConversationInput = z.infer<typeof CreateAIConversationInputSchema>;
 
 export const AIChatInputSchema = z.object({
-  conversationId: z.string().uuid().optional(),
+  conversationId: z.guid().optional(),
   prompt: z.string().min(1).max(2000),
 });
 
@@ -571,7 +590,7 @@ export const ResumeSkillItemSchema = z.object({
   name: z.string().min(1).max(100),
   category: z.string().max(100).optional(),
   level: z.string().max(50).optional(),
-  evidenceId: z.string().uuid().optional(),
+  evidenceId: z.guid().optional(),
 });
 
 export const CreateResumeInputSchema = z.object({
@@ -586,13 +605,13 @@ export const CreateResumeInputSchema = z.object({
   experience: z.array(ResumeExperienceSchema).default([]),
   education: z.array(ResumeEducationSchema).default([]),
   skills: z.array(ResumeSkillItemSchema).default([]),
-  evidenceIds: z.array(z.string().uuid()).default([]),
+  evidenceIds: z.array(z.guid()).default([]),
   isPrimary: z.boolean().default(false),
 });
 
 export type CreateResumeInput = z.infer<typeof CreateResumeInputSchema>;
 
-export const UpdateResumeInputSchema = CreateResumeInputSchema.partial();
+export const UpdateResumeInputSchema = partialWithoutDefaults(CreateResumeInputSchema);
 export type UpdateResumeInput = z.infer<typeof UpdateResumeInputSchema>;
 
 export const ExportResumeInputSchema = z.object({
@@ -605,7 +624,7 @@ export type ExportResumeInput = z.infer<typeof ExportResumeInputSchema>;
  * Professional Networking Contracts (F-09)
  */
 export const RequestConnectionInputSchema = z.object({
-  recipientId: z.string().uuid(),
+  recipientId: z.guid(),
   note: z.string().max(500).optional(),
 });
 
@@ -640,14 +659,16 @@ export const CreatePortfolioProjectInputSchema = z.object({
     .default('public'),
   featured: z.boolean().default(false),
   orderIndex: z.number().int().min(0).default(0),
-  skillIds: z.array(z.string().uuid()).default([]),
-  evidenceIds: z.array(z.string().uuid()).default([]),
+  skillIds: z.array(z.guid()).default([]),
+  evidenceIds: z.array(z.guid()).default([]),
   media: z.array(PortfolioProjectMediaSchema).default([]),
 });
 
 export type CreatePortfolioProjectInput = z.infer<typeof CreatePortfolioProjectInputSchema>;
 
-export const UpdatePortfolioProjectInputSchema = CreatePortfolioProjectInputSchema.partial();
+export const UpdatePortfolioProjectInputSchema = partialWithoutDefaults(
+  CreatePortfolioProjectInputSchema
+);
 export type UpdatePortfolioProjectInput = z.infer<typeof UpdatePortfolioProjectInputSchema>;
 
 /**
@@ -718,7 +739,7 @@ export const UpdateUserSettingsInputSchema = z.object({
   // Two-factor sign-in is not built (GAP-013): the switch may only be off, so
   // no client can show an account as protected when it is not (GAP-224).
   twoFactorEnabled: z
-    .literal(false, { errorMap: () => ({ message: 'Two-factor sign-in is not available yet.' }) })
+    .literal(false, { error: 'Two-factor sign-in is not available yet.' })
     .optional(),
   byoAiKey: z.string().max(256).nullable().optional(),
   aiDataUsageConsent: z.boolean().optional(),
@@ -729,16 +750,14 @@ export type UpdateUserSettingsInput = z.infer<typeof UpdateUserSettingsInputSche
 export const RequestErasureInputSchema = z.object({
   reason: z.string().max(1000).optional(),
   confirm: z.literal(true, {
-    errorMap: () => ({
-      message: 'You must explicitly confirm account deletion to initiate the 30-day grace period.',
-    }),
+    error: 'You must explicitly confirm account deletion to initiate the 30-day grace period.',
   }),
 });
 
 export type RequestErasureInput = z.infer<typeof RequestErasureInputSchema>;
 
 export const CancelErasureInputSchema = z.object({
-  requestId: z.string().uuid(),
+  requestId: z.guid(),
 });
 
 export type CancelErasureInput = z.infer<typeof CancelErasureInputSchema>;
@@ -796,8 +815,8 @@ export type CancelSubscriptionInput = z.infer<typeof CancelSubscriptionInputSche
 export const ProcessPaymentWebhookInputSchema = z.object({
   eventType: z.string().min(1).max(64),
   idempotencyKey: z.string().min(1).max(128),
-  subscriptionId: z.string().uuid().optional(),
-  userId: z.string().uuid(),
+  subscriptionId: z.guid().optional(),
+  userId: z.guid(),
   amountCents: z.number().int().min(0),
   currency: z.string().length(3).default('USD'),
 });
@@ -853,7 +872,7 @@ export const AdminSetMaintenanceModeInputSchema = z.object({
 export type AdminSetMaintenanceModeInput = z.infer<typeof AdminSetMaintenanceModeInputSchema>;
 
 export const AdminQueryAuditLogsSchema = z.object({
-  actorId: z.string().uuid().optional(),
+  actorId: z.guid().optional(),
   eventName: z.string().optional(),
   limit: z.coerce.number().int().min(1).max(100).default(50),
 });
@@ -943,7 +962,7 @@ export const ResolveModerationReportInputSchema = z.object({
     'dismissed',
   ]),
   resolutionNotes: z.string().min(3).max(2000),
-  secondApproverId: z.string().uuid().optional(),
+  secondApproverId: z.guid().optional(),
 });
 
 export type ResolveModerationReportInput = z.infer<typeof ResolveModerationReportInputSchema>;
@@ -996,10 +1015,10 @@ export type UpdateSavedSearchInput = z.infer<typeof UpdateSavedSearchInputSchema
  * Application Draft Autosave Contracts (F-36, BR-18, SSOT 1015)
  */
 export const SaveApplicationDraftInputSchema = z.object({
-  resumeId: z.string().uuid().optional(),
+  resumeId: z.guid().optional(),
   coverLetter: z.string().max(5000).optional(),
-  answers: z.record(z.unknown()).default({}),
-  attachedEvidenceIds: z.array(z.string().uuid()).default([]),
+  answers: z.record(z.string(), z.unknown()).default({}),
+  attachedEvidenceIds: z.array(z.guid()).default([]),
   stepIndex: z.number().int().min(0).max(50).default(0),
   // Optimistic concurrency (SSOT M-66): when provided, the save is rejected
   // with 409 CONFLICT if another writer advanced the draft since this version.
@@ -1023,7 +1042,7 @@ export type RestoreApplicationDraftVersionInput = z.infer<
 export const RecordAnalyticsEventInputSchema = z.object({
   eventType: z.string().min(2).max(100),
   anonymousId: z.string().max(100).optional(),
-  metadata: z.record(z.unknown()).default({}),
+  metadata: z.record(z.string(), z.unknown()).default({}),
 });
 
 export type RecordAnalyticsEventInput = z.infer<typeof RecordAnalyticsEventInputSchema>;
@@ -1056,7 +1075,7 @@ export const ScreeningQuestionSchema = z.object({
 export type ScreeningQuestion = z.infer<typeof ScreeningQuestionSchema>;
 
 export const CreateJobTemplateInputSchema = z.object({
-  orgId: z.string().uuid(),
+  orgId: z.guid(),
   templateName: z.string().min(2).max(150),
   title: z.string().min(3).max(255),
   description: z.string().min(10).max(20000),
@@ -1218,7 +1237,7 @@ export type ReverifySkillInput = z.infer<typeof ReverifySkillInputSchema>;
  * Technical Interview Assessment Platform Contracts (F-88, S-06, BR-169..BR-176)
  */
 export const CreateInterviewQuestionInputSchema = z.object({
-  orgId: z.string().uuid(),
+  orgId: z.guid(),
   title: z.string().min(1).max(200),
   statement: z.string().min(1).max(10000),
   category: z.enum(['code', 'design', 'behavioral', 'text']),
@@ -1239,15 +1258,15 @@ export const CreateInterviewQuestionInputSchema = z.object({
 export type CreateInterviewQuestionInput = z.infer<typeof CreateInterviewQuestionInputSchema>;
 
 export const ScheduleInterviewAssessmentInputSchema = z.object({
-  orgId: z.string().uuid(),
-  applicationId: z.string().uuid().optional(),
-  candidateProfileId: z.string().uuid(),
-  interviewerUserId: z.string().uuid(),
+  orgId: z.guid(),
+  applicationId: z.guid().optional(),
+  candidateProfileId: z.guid(),
+  interviewerUserId: z.guid(),
   title: z.string().min(1).max(200),
   scheduledAt: z.string().datetime(),
   durationMinutes: z.number().int().min(15).max(240).default(60),
   meetingUrl: httpUrl().optional(),
-  questionIds: z.array(z.string().uuid()).default([]),
+  questionIds: z.array(z.guid()).default([]),
 });
 
 export type ScheduleInterviewAssessmentInput = z.infer<
@@ -1292,7 +1311,7 @@ export type CompensateInterviewScorecardInput = z.infer<
 export const ExecuteInterviewCodeInputSchema = z.object({
   code: z.string().min(1).max(50000),
   language: z.enum(['javascript', 'typescript', 'python']).default('javascript'),
-  questionId: z.string().uuid().optional(),
+  questionId: z.guid().optional(),
   customTestCases: z
     .array(
       z.object({
@@ -1310,7 +1329,7 @@ export type ExecuteInterviewCodeInput = z.infer<typeof ExecuteInterviewCodeInput
  * Multi-Context Reputation Engine Contracts (F-144, S-03)
  */
 export const AddReputationSignalInputSchema = z.object({
-  targetUserId: z.string().uuid().optional(),
+  targetUserId: z.guid().optional(),
   context: z.enum(['candidate', 'instructor', 'employer', 'peer', 'community', 'mentor']),
   domain: z.string().min(1).max(100).default('general'),
   signalType: z.enum([
@@ -1325,7 +1344,7 @@ export const AddReputationSignalInputSchema = z.object({
   rawValue: z.number().min(-100).max(100),
   weight: z.number().min(0).max(5).default(1.0),
   decayHalfLifeDays: z.number().int().min(30).max(3650).default(365),
-  evidenceReferenceId: z.string().uuid().optional(),
+  evidenceReferenceId: z.guid().optional(),
   notes: z.string().max(2000).optional(),
 });
 
@@ -1333,7 +1352,7 @@ export type AddReputationSignalInput = z.infer<typeof AddReputationSignalInputSc
 
 export const StartRecoveryPlanInputSchema = z.object({
   context: z.enum(['candidate', 'instructor', 'employer', 'peer', 'community', 'mentor']),
-  penaltySignalId: z.string().uuid(),
+  penaltySignalId: z.guid(),
   targetReboundPoints: z.number().positive(),
   tasks: z
     .array(
@@ -1353,14 +1372,14 @@ export type StartRecoveryPlanInput = z.infer<typeof StartRecoveryPlanInputSchema
 export const UpdateWarmIntroPreferencesInputSchema = z.object({
   optOutIntroducer: z.boolean().optional(),
   blockAllIncomingIntros: z.boolean().optional(),
-  blockedUserIds: z.array(z.string().uuid()).optional(),
+  blockedUserIds: z.array(z.guid()).optional(),
 });
 
 export type UpdateWarmIntroPreferencesInput = z.infer<typeof UpdateWarmIntroPreferencesInputSchema>;
 
 export const CreateWarmIntroRequestInputSchema = z.object({
-  targetUserId: z.string().uuid(),
-  introducerUserId: z.string().uuid(),
+  targetUserId: z.guid(),
+  introducerUserId: z.guid(),
   purpose: z.string().min(1).max(200),
   note: z.string().min(1).max(500),
 });
@@ -1378,10 +1397,10 @@ export type RespondWarmIntroRequestInput = z.infer<typeof RespondWarmIntroReques
  * Referral Request System Contracts (F-142, S-11, BR-233..BR-240)
  */
 export const CreateReferralRequestInputSchema = z.object({
-  referrerId: z.string().uuid(),
-  jobId: z.string().uuid(),
+  referrerId: z.guid(),
+  jobId: z.guid(),
   pitch: z.string().min(1).max(300),
-  resumeId: z.string().uuid().optional(),
+  resumeId: z.guid().optional(),
 });
 
 export type CreateReferralRequestInput = z.infer<typeof CreateReferralRequestInputSchema>;
@@ -1389,7 +1408,7 @@ export type CreateReferralRequestInput = z.infer<typeof CreateReferralRequestInp
 export const RespondReferralRequestInputSchema = z.object({
   action: z.enum(['refer', 'forward', 'decline']),
   declineReason: z.string().max(500).optional(),
-  forwardedToUserId: z.string().uuid().optional(),
+  forwardedToUserId: z.guid().optional(),
 });
 
 export type RespondReferralRequestInput = z.infer<typeof RespondReferralRequestInputSchema>;
@@ -1401,7 +1420,7 @@ export const RecordActivityEventInputSchema = z.object({
   category: z.enum(['learning', 'creation', 'collaboration', 'social']),
   activityType: z.string().min(1).max(100),
   weight: z.number().positive().max(10).optional(),
-  metadata: z.record(z.unknown()).optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
   occurredAt: z.string().datetime().optional(),
 });
 
@@ -1452,7 +1471,7 @@ export type SubmitInstructorReviewInput = z.infer<typeof SubmitInstructorReviewI
  * Peer Credibility Networks & Skill Endorsement Contracts (F-150, F-110, F-144)
  */
 export const CreateSkillEndorsementInputSchema = z.object({
-  recipientId: z.string().uuid(),
+  recipientId: z.guid(),
   skillId: z.string().min(1).max(128),
   notes: z.string().max(1000).optional(),
 });
@@ -1463,7 +1482,7 @@ export type CreateSkillEndorsementInput = z.infer<typeof CreateSkillEndorsementI
  * Alumni Networks Contracts (F-125, F-12, F-09, F-40)
  */
 export const CreateAlumniAffiliationInputSchema = z.object({
-  institutionId: z.string().uuid(),
+  institutionId: z.guid(),
   degreeType: z.enum(['bachelors', 'masters', 'phd', 'bootcamp', 'certification', 'other']),
   fieldOfStudy: z.string().min(1).max(200),
   graduationYear: z.number().int().min(1950).max(2050),
@@ -1509,8 +1528,8 @@ export const JoinAlumniGroupInputSchema = z.object({
 export type JoinAlumniGroupInput = z.infer<typeof JoinAlumniGroupInputSchema>;
 
 export const RequestAlumniMentorshipInputSchema = z.object({
-  mentorId: z.string().uuid(),
-  institutionId: z.string().uuid(),
+  mentorId: z.guid(),
+  institutionId: z.guid(),
   focusAreas: z.array(z.string().min(1).max(100)).max(10).optional(),
 });
 
@@ -1588,8 +1607,8 @@ export type TopEmergingSkillsQuery = z.infer<typeof TopEmergingSkillsQuerySchema
 export const RecordCareerTransitionInputSchema = z.object({
   fromRole: z.string().min(1).max(100),
   toRole: z.string().min(1).max(100),
-  fromCompanyId: z.string().uuid().optional(),
-  toCompanyId: z.string().uuid().optional(),
+  fromCompanyId: z.guid().optional(),
+  toCompanyId: z.guid().optional(),
   transitionDate: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/)
@@ -1659,7 +1678,7 @@ export type EvaluateMilestoneReadinessInput = z.infer<typeof EvaluateMilestoneRe
  * Learning Impact Dashboard & Outcome Correlation Contracts (F-153, F-114, BR-189..BR-193, OD-51)
  */
 export const RecordLearningOutcomeInputSchema = z.object({
-  courseId: z.string().uuid(),
+  courseId: z.guid(),
   hiredWithin12m: z.boolean().default(false),
   salaryGrowthPct: z.number().optional(),
   jobSatisfactionScore: z.number().min(1.0).max(5.0).optional(),
@@ -1694,7 +1713,7 @@ export type LearningImpactDashboardQuery = z.infer<typeof LearningImpactDashboar
  * Talent Pool Intelligence & Analytics Contracts (F-158, F-92, BR-200, BR-201)
  */
 export const CreateTalentPoolInputSchema = z.object({
-  orgId: z.string().uuid().optional(),
+  orgId: z.guid().optional(),
   name: z.string().min(1).max(120),
   description: z.string().max(500).optional(),
   targetRole: z.string().max(120).optional(),
@@ -1704,7 +1723,7 @@ export const CreateTalentPoolInputSchema = z.object({
 export type CreateTalentPoolInput = z.infer<typeof CreateTalentPoolInputSchema>;
 
 export const AddPoolMemberInputSchema = z.object({
-  candidateId: z.string().uuid(),
+  candidateId: z.guid(),
   source: z
     .enum(['search', 'referral', 'inbound_application', 'alumni', 'outreach'])
     .default('search'),
@@ -1751,7 +1770,7 @@ export const DiscoverBehavioralTalentQuerySchema = z.object({
 export type DiscoverBehavioralTalentQuery = z.infer<typeof DiscoverBehavioralTalentQuerySchema>;
 
 export const ComputeBehavioralProfileInputSchema = z.object({
-  candidateId: z.string().uuid().optional(),
+  candidateId: z.guid().optional(),
   weights: z
     .object({
       activity: z.number().min(0).max(1),
@@ -1788,7 +1807,7 @@ export type ComputeBehavioralProfileInput = z.infer<typeof ComputeBehavioralProf
  * Talent Segmentation & Classification Contracts (F-160, F-84, F-85, BR-200)
  */
 export const ClassifyCandidateInputSchema = z.object({
-  candidateId: z.string().uuid().optional(),
+  candidateId: z.guid().optional(),
   skills: z.array(z.string().min(1).max(100)).optional(),
   yearsOfExperience: z.number().min(0).max(60).optional(),
   lastActiveDays: z.number().int().min(0).max(1000).optional(),
@@ -1827,7 +1846,7 @@ export type FilterSegmentedTalentQuery = z.infer<typeof FilterSegmentedTalentQue
  */
 export const CreateWorkHistoryInputSchema = z.object({
   companyName: z.string().min(1, 'Company name is required').max(150),
-  companyId: z.string().uuid().optional(),
+  companyId: z.guid().optional(),
   title: z.string().min(1, 'Job title is required').max(150),
   employmentType: z
     .enum(['full_time', 'part_time', 'contract', 'internship', 'freelance'])
