@@ -263,6 +263,17 @@ export function requestAccountErasure(
 }
 
 /**
+ * ADR-024: a request whose 14-day cancel window has ended is carried out by
+ * the scheduled sweep, which has until day 30. A 'processing' request is an
+ * interrupted run and is always due, so it is resumed.
+ */
+export function isErasureDue(request: DataErasureRequest, nowIso: string): boolean {
+  if (request.status === 'processing') return true;
+  if (request.status !== 'grace_period' && request.status !== 'pending') return false;
+  return Date.parse(request.gracePeriodEndsAt) <= Date.parse(nowIso);
+}
+
+/**
  * Cancels a pending account erasure request if still within the 14-day cancel window.
  */
 export function cancelAccountErasure(

@@ -184,11 +184,17 @@ Erasure request creation, status history and cancellation now use the existing
 `public.data_erasure_requests` PostgreSQL table through
 `apps/api/src/storage/erasure-store.ts`. A database account-row lock
 serializes concurrent erasure requests. The immediate erasure operation is
-still separate. **No scheduled deletion executor exists yet.** The clocks are
+still separate. The clocks are
 decided ([ADR-024](../engineering/DECISIONS.md#adr-024--erasure-clocks-and-legal-text-issue-45-ssot-dor-017)):
 a request can be cancelled for 14 days (`GDPR_GRACE_PERIOD_DAYS`) and must be
 complete within 30 days of the request (`ERASURE_COMPLETION_DAYS`, returned as
-`completeBy`). Do not claim due-date deletion is automatic.
+`completeBy`). Since ADR-044 an hourly sweep inside the API process carries
+out every request whose window has ended and finishes interrupted runs; a
+failure is logged as `scheduled erasure failed; will retry`. The same sweep
+purges password-reset records a day after expiry and unconfirmed imports.
+Watch the API log for that message; a request still `grace_period` or
+`processing` more than a day after its window is an incident. The sweep runs
+only while the API runs, and not with `NODE_ENV=test`.
 
 
 The core loop — accounts, profiles, organizations and members, skills, jobs,

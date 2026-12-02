@@ -4,7 +4,12 @@
  * An automatic retention/deletion scheduler is NOT implemented here.
  */
 import pg from 'pg';
-import { DomainError, cancelAccountErasure, type DataErasureRequest } from '@talentsphere/domain';
+import {
+  DomainError,
+  cancelAccountErasure,
+  isErasureDue,
+  type DataErasureRequest,
+} from '@talentsphere/domain';
 
 export interface ErasureRequestStore {
   list(userId: string): Promise<DataErasureRequest[]>;
@@ -24,6 +29,8 @@ export interface ErasureRequestStore {
     anonymizedHash: string
   ): Promise<DataErasureRequest>;
   completeActive(userId: string, completedAt: string, anonymizedHash: string): Promise<void>;
+  /** Open requests the scheduled sweep must carry out now (`isErasureDue`). */
+  listDue(nowIso: string): Promise<DataErasureRequest[]>;
 }
 
 const isActive = (r: DataErasureRequest) => r.status === 'pending' || r.status === 'grace_period';
@@ -31,6 +38,10 @@ const isOpen = (r: DataErasureRequest) => isActive(r) || r.status === 'processin
 
 export class MemoryErasureRequestStore implements ErasureRequestStore {
   private readonly requests = new Map<string, DataErasureRequest>();
+
+  async listDue(nowIso: string): Promise<DataErasureRequest[]> {
+    return [...this.requests.values()].filter((r) => isErasureDue(r, nowIso));
+  }
 
   async list(userId: string): Promise<DataErasureRequest[]> {
     return [...this.requests.values()]
@@ -127,6 +138,14 @@ function toRequest(r: Row): DataErasureRequest {
 
 export class PgErasureRequestStore implements ErasureRequestStore {
   constructor(private readonly pool: pg.Pool) {}
+
+  async listDue(nowIso: string): Promise<DataErasureRequest[]> {
+    const result = await this.pool.query<Row>(
+      "SELECT * FROM public.data_erasure_requests WHERE status IN ('pending', 'grace_period', 'processing') ORDER BY created_at, id"
+    );
+    // The rule stays in the domain; the query only narrows to open requests.
+    return result.rows.map(toRequest).filter((r) => isErasureDue(r, nowIso));
+  }
 
   async list(userId: string): Promise<DataErasureRequest[]> {
     const result = await this.pool.query<Row>(

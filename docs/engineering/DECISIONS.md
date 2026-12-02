@@ -585,6 +585,17 @@ On 2026-11-26 the owner delegated every open decision in this repository to Clau
 - **Consequences:** the export is larger; `POST /settings/export` stays labelled `ephemeral` while parked in-memory modules can still hold data when an admin turns them on.
 - **Verification:** `tests/integration/data-export-coverage.test.ts`.
 
+### ADR-044 — An hourly privacy sweep carries out erasure requests and purges expired records (ADR-024, GAP-026)
+
+- **Status:** DECIDED — OWNER DELEGATION, 2026-12-02 (privacy, conservative). Builds the executor ADR-024 decided; closes R-09 apart from pg verification.
+- **Context:** an erasure request waited forever unless the person came back and erased at once; nothing enforced "complete by day 30". Expired password-reset records and unconfirmed imports stayed in the database (imports were deleted only at the next restart).
+- **Decision:**
+  - The destructive part of `POST /settings/erasure/execute` is one function, `eraseAccount`, used by the route and by `runDueErasures`. A request is due when its 14-day window has ended, or when an earlier run was interrupted (`isErasureDue` in `packages/domain/src/settings.ts`). No password is asked: the person confirmed at request time and had 14 days to cancel.
+  - `runRetentionPurge` deletes reset records a day after expiry (`passwordResetPurgeBefore`, `packages/domain/src/auth.ts`) and imports whose 7-day review ended unconfirmed (§10.1 rule 5).
+  - Both run every hour inside the API process (it owns the read model the erasure clears), not in tests. A failed erasure is logged and retried next hour, leaving about 15 days before the day-30 deadline.
+- **Consequences:** a running API is now required for erasures to complete; more than one API instance would each run the sweep (the durable `processing` marker makes a second run resume rather than repeat, but the read models of other instances go stale until restart, as for every write today). Retention for applied imports, audit logs, moderation records, billing events and backups is still R-09b (owner: legal and money).
+- **Verification:** `tests/integration/privacy-sweep.test.ts`, `tests/unit/settings-domain.test.ts`; the existing erasure suites pass unchanged.
+
 ## ADR review (2026-11-30)
 
 A documentation audit re-read every ADR against the code at `main` `466ba74` (merge of PR #154). Nothing above was rewritten; this section records what each decision's status is now. Labels: **Valid** (text and code agree), **Valid, text stale** (the decision holds but a sentence in it is no longer true), **Open** (accepted but not yet built), **Proposed**. Gaps are in [`governance/GAP_REGISTER.md`](../governance/GAP_REGISTER.md).
@@ -612,6 +623,6 @@ A documentation audit re-read every ADR against the code at `main` `466ba74` (me
 
 **Decisions recorded elsewhere.**
 
-- **Numbering collision (conflict C-13, open).** `ARCHITECTURE.md` §26 uses ADR-001 to ADR-011 for the implemented system and `SSOT.md` uses ADR-001 to ADR-013 for intent, with different meanings (for example, ARCHITECTURE ADR-001 is the Fastify monolith, SSOT ADR-001 is Supabase Auth). Until the owner picks a scheme, cite those numbers with their file ("ARCHITECTURE ADR-004", "SSOT ADR-004"). New ADRs continue from ADR-044 in this file (ADR-035 to ADR-043 are recorded above).
+- **Numbering collision (conflict C-13, open).** `ARCHITECTURE.md` §26 uses ADR-001 to ADR-011 for the implemented system and `SSOT.md` uses ADR-001 to ADR-013 for intent, with different meanings (for example, ARCHITECTURE ADR-001 is the Fastify monolith, SSOT ADR-001 is Supabase Auth). Until the owner picks a scheme, cite those numbers with their file ("ARCHITECTURE ADR-004", "SSOT ADR-004"). New ADRs continue from ADR-045 in this file (ADR-035 to ADR-044 are recorded above).
 - **SSOT intent overridden by accepted ADRs.** SSOT ADR-001 (Supabase Auth), ADR-005 (Stripe demo stubs) and ADR-009 / Amendment A.3 (Supabase Queues and Edge Functions) are contradicted by ADR-017, ADR-019 and TPD-06. The SSOT text is unchanged because amending it needs the owner.
 - **TPD-01 to TPD-10** are recorded as "Decided" only in [`product/TRANSFORMATION_PLAN.md`](../product/TRANSFORMATION_PLAN.md) §16, although code follows them (TPD-04 is `apps/api/src/parked.ts`; TPD-05 is why new stores read SQL). They were decided under the owner's delegated authority on 2026-11-26 and are cited here as decisions of record; TPD-10 is a recommendation only.
