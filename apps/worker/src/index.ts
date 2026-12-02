@@ -6,7 +6,7 @@ import {
   LOG_REDACT_PATHS,
   type JobStore,
 } from '@talentsphere/domain';
-import { PermanentJobError, type ClaimHandler } from './claim.js';
+import { PermanentJobError, WORKER_STOP_DEADLINE_MS, type ClaimHandler } from './claim.js';
 import { createStopSignal, runLoop } from './loop.js';
 import { loadEmailConfig, emailConfigProblems } from './email/config.js';
 import { createEmailService } from './email/service.js';
@@ -184,15 +184,17 @@ async function runWorker(): Promise<void> {
     }
   }
   // Graceful SIGTERM/SIGINT (C-08): stop claiming, let the current cycle
-  // finish, release the pool and exit 0. The hard deadline (8 s) stays under
-  // Docker's default 10 s stop grace period; a handler still running then is
-  // cut and its job redelivered after its lease, as on any crash.
+  // finish, release the pool and exit 0. The hard deadline (35 s) outlasts the
+  // 30 s handler timeout, so a send in flight finishes and is acknowledged
+  // instead of being cut and sent again (GAP-225). It stays under the 40 s
+  // `stop_grace_period` the compose files give the worker; a handler still
+  // running then is cut and its job redelivered after its lease, as on any crash.
   const signal = createStopSignal();
   const onSignal = (name: NodeJS.Signals) => {
     if (signal.stopping) return;
     logger.info({ signal: name }, 'stop requested; finishing the current cycle');
     signal.stop();
-    setTimeout(() => process.exit(0), 8000).unref();
+    setTimeout(() => process.exit(0), WORKER_STOP_DEADLINE_MS).unref();
   };
   process.once('SIGTERM', onSignal);
   process.once('SIGINT', onSignal);

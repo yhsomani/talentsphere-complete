@@ -96,6 +96,9 @@ services:
       dockerfile: deploy/oracle/Dockerfile
       target: worker
     restart: unless-stopped
+    # Longer than the worker's 35 s stop deadline, which outlasts one email
+    # send, so a deploy does not cut a send and deliver it twice (GAP-225).
+    stop_grace_period: 40s
     logging: *logging
     init: true
     environment:
