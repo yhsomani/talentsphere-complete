@@ -39,7 +39,19 @@ Alert on:
 
 ## 5. Backups/DR
 
-Built for the Oracle staging host (ADR-025, GAP-101): `deploy/oracle/backup.sh` makes a nightly `age`-encrypted dump, copies it to the object store (`daily/`, and `weekly/` on Sundays; retention by bucket lifecycle, 14 days and 8 weeks) and reports to a healthchecks.io check; `deploy/oracle/systemd/` holds the timer. Targets: RPO 24 hours, RTO 4 hours. Setup steps and the drill log are in `deploy/oracle/RECOVERY.md`; none has run on the VM yet.
+Built for the Oracle staging host (ADR-025, GAP-101): `deploy/oracle/backup.sh` makes a nightly `age`-encrypted dump, copies it to the object store (`daily/`, and `weekly/` on Sundays; retention by bucket lifecycle, 14 days and 8 weeks) and reports to a healthchecks.io check; `deploy/oracle/systemd/` holds the timer. Targets: RPO 24 hours, RTO 4 hours. With local file storage the same run archives the uploaded files (GAP-209); with `FILE_STORAGE=s3` the bucket needs versioning. Setup steps, the monthly drill (`verify-restore.sh` now also checks every file row against the files archive), the full host-loss procedure and the drill log are in `deploy/oracle/RECOVERY.md`; none has run on the VM yet.
+
+### Staging go-live checklist (owner, in order)
+
+Each step needs an account or a secret only the owner holds; the scripts are ready.
+
+1. **Host and secrets.** Oracle VM, DNS, `deploy/oracle/.env` from `.env.example` (`POSTGRES_PASSWORD`, `APP_DB_PASSWORD`, `TOKEN_SECRET`, `SITE_DOMAIN`), README "Initial deployment", `app-role.sql`.
+2. **Smoke check.** `bash deploy/oracle/smoke.sh` after every deploy: HTTPS health, readiness, worker heartbeat, migration count, ClamAV ping and EICAR detection, email settings, backup age. It reads only.
+3. **Virus scanner.** First start takes minutes while signatures load; uploads answer 503 until the smoke check's two ClamAV lines pass. Then upload one real PDF through Résumés and confirm it downloads.
+4. **Email.** Authenticate the sender domain in Brevo (SPF, DKIM, DMARC), set `EMAIL_PROVIDER=brevo`, `BREVO_API_KEY`, `EMAIL_FROM`, then `docker compose ... exec worker node apps/worker/dist/email/send-test.js <your mailbox>` and confirm both messages arrive outside spam. Then run a real work-email verification and a reference request between two staging accounts. Record dates, not message contents.
+5. **Backups.** RECOVERY.md one-time setup (age key off the host, bucket with lifecycle rules, healthchecks.io), run the service once, then the monthly drill with both archives.
+6. **Restore drill.** The full host-loss procedure in RECOVERY.md on a spare VM; record the time against the 4-hour RTO.
+7. **Privacy sweep.** After the first day, check the API log has no `scheduled erasure failed` lines (ADR-044).
 
 
 Prove:
@@ -110,6 +122,7 @@ repository actually requires today.
 | `STORAGE`                      | `pg` (default). `memory` is refused in production and staging.                |
 | `CORS_ALLOWED_ORIGINS`         | The web origin(s); localhost is refused in production.                        |
 | `BILLING_MODE`                 | `disabled` (default), `simulated` (no payment; refused in production), or `stripe` (configured provider). |
+| `ORGANIZATION_CREATION`        | `admins_only` or `self_serve`. Unset: `admins_only` in staging and production, `self_serve` in development and test (ADR-041). Under `admins_only` a platform admin creates each employer's organization and adds its people. |
 | `BILLING_WEBHOOK_SECRET`       | Unset ⇒ the billing webhook answers 503 to everything.                        |
 | `AUTH_RATE_LIMIT_MAX_REQUESTS` | Login attempts per IP+email and sign-ups per IP per window (default 10). Unsuccessful sign-ins from one IP (an IPv6 /64), whatever the email, are capped at twice this (default 20 per 15 minutes, GAP-007); successful ones do not count. |
 | `AUTH_ACCOUNT_FAILURE_MAX`     | Failed sign-ins per account (any address) per 15 minutes before 429 (default 50). |
@@ -183,11 +196,17 @@ Erasure request creation, status history and cancellation now use the existing
 `public.data_erasure_requests` PostgreSQL table through
 `apps/api/src/storage/erasure-store.ts`. A database account-row lock
 serializes concurrent erasure requests. The immediate erasure operation is
-still separate. **No scheduled deletion executor exists yet.** The clocks are
+still separate. The clocks are
 decided ([ADR-024](../engineering/DECISIONS.md#adr-024--erasure-clocks-and-legal-text-issue-45-ssot-dor-017)):
 a request can be cancelled for 14 days (`GDPR_GRACE_PERIOD_DAYS`) and must be
 complete within 30 days of the request (`ERASURE_COMPLETION_DAYS`, returned as
-`completeBy`). Do not claim due-date deletion is automatic.
+`completeBy`). Since ADR-044 an hourly sweep inside the API process carries
+out every request whose window has ended and finishes interrupted runs; a
+failure is logged as `scheduled erasure failed; will retry`. The same sweep
+purges password-reset records a day after expiry and unconfirmed imports.
+Watch the API log for that message; a request still `grace_period` or
+`processing` more than a day after its window is an incident. The sweep runs
+only while the API runs, and not with `NODE_ENV=test`.
 
 
 The core loop — accounts, profiles, organizations and members, skills, jobs,
@@ -228,7 +247,11 @@ approved full erasure/retention inventory.
 and applications are selected by the candidate **profile** ID; no fabricated
 user/profile fallback is emitted. The snapshot includes skill freshness
 records and every résumé export of the person's résumés, including deleted
-ones, so an access request answers what erasure would remove (GAP-213;
+ones, and since ADR-043 a section for every other durable store that erasure
+clears (saved jobs and searches, alerts, career goal, connections, uploaded
+file metadata, drafts, enrolments and certificates, assessments, imports,
+organization memberships, billing, erasure requests), so an access request
+answers what erasure would remove (GAP-213;
 `tests/integration/data-export-coverage.test.ts`). CSV is refused with 503 until genuinely
 implemented; no dead `downloadUrl` is returned. This is a partial snapshot:
 data in non-durable modules is not a complete statutory export. Full export

@@ -140,7 +140,17 @@ export const PARKED_FEATURES = {
   FEATURE_REPUTATION: 'Reputation engine and activity contribution scores',
   FEATURE_GAMIFICATION: 'XP ledger, badges and leaderboard',
   FEATURE_MARKET_INSIGHTS:
-    'Salary benchmarks, skill forecasts and learning impact computed from in-memory data',
+    'Salary benchmarks and reports, career benchmarks and pathways, skill forecasts and learning impact computed from in-memory data',
+  // Parked on 2026-12-02 (GAP-040, TPD-03 "real or hidden"): in-memory
+  // modules with no screen. Each returns when it is durable and has one.
+  FEATURE_HIRING_EXTRAS:
+    'Interviews, job templates, talent pools, application feedback, referrals and warm introductions (in memory, no screen)',
+  FEATURE_COMMUNITY: 'Alumni networks and peer skill endorsements (in memory, no screen)',
+  FEATURE_AI_ASSISTANT:
+    'Career assistant chat and conversations, a local heuristic with no model provider (in memory, no screen)',
+  FEATURE_PRODUCT_ANALYTICS: 'Product analytics events and KPIs (in memory, no screen)',
+  FEATURE_SEARCH_HISTORY:
+    'Saved search history; while parked, searches are not recorded (in memory, no screen)',
 } as const;
 
 export type ParkedFeatureKey = keyof typeof PARKED_FEATURES;

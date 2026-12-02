@@ -715,7 +715,11 @@ export const UpdateUserSettingsInputSchema = z.object({
   pushNotifications: z.boolean().optional(),
   marketingEmails: z.boolean().optional(),
   digestFrequency: z.enum(['realtime', 'daily', 'weekly', 'none']).optional(),
-  twoFactorEnabled: z.boolean().optional(),
+  // Two-factor sign-in is not built (GAP-013): the switch may only be off, so
+  // no client can show an account as protected when it is not (GAP-224).
+  twoFactorEnabled: z
+    .literal(false, { errorMap: () => ({ message: 'Two-factor sign-in is not available yet.' }) })
+    .optional(),
   byoAiKey: z.string().max(256).nullable().optional(),
   aiDataUsageConsent: z.boolean().optional(),
 });

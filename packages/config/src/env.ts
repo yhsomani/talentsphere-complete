@@ -124,6 +124,10 @@ export const ServerEnvSchema = z.object({
   // through Stripe Checkout and mirrors Stripe's subscription state (needs the
   // STRIPE_* settings below; stripeConfigProblems refuses a half-configured one).
   BILLING_MODE: z.enum(['disabled', 'simulated', 'stripe']).default('disabled'),
+  // Who may create an organization (GAP-221, ADR-041). Unset: 'admins_only'
+  // in staging and production (closed beta, organizations are not verified),
+  // 'self_serve' in development and test. See organizationCreationPolicy().
+  ORGANIZATION_CREATION: optional(z.enum(['admins_only', 'self_serve'])),
   // HMAC-SHA256 secret for /api/v1/billing/webhook. Unset = the webhook is
   // not configured and refuses every call (it never accepts unsigned events).
   BILLING_WEBHOOK_SECRET: optional(z.string().min(16)),
@@ -163,6 +167,13 @@ export type ServerEnv = z.infer<typeof ServerEnvSchema>;
  */
 export function isDeployed(env: Pick<ServerEnv, 'NODE_ENV'>): boolean {
   return env.NODE_ENV === 'production' || env.NODE_ENV === 'staging';
+}
+
+/** The effective organization-creation policy (GAP-221): admins only when deployed, unless set. */
+export function organizationCreationPolicy(
+  env: Pick<ServerEnv, 'NODE_ENV' | 'ORGANIZATION_CREATION'>
+): 'admins_only' | 'self_serve' {
+  return env.ORGANIZATION_CREATION ?? (isDeployed(env) ? 'admins_only' : 'self_serve');
 }
 
 /**

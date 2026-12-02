@@ -37,7 +37,15 @@ export function canViewProfile(
   targetProfile: Profile,
   viewerUserId?: string,
   viewerRoles: Role[] = [],
-  opts: { isConnected?: boolean } = {}
+  opts: {
+    isConnected?: boolean;
+    /**
+     * The viewer belongs to an organization with a role that may review
+     * candidates (ADR-032 `review_candidates`). A self-chosen `recruiter`
+     * role alone does not open `recruiters_only` profiles (GAP-217, ADR-041).
+     */
+    hasHiringMembership?: boolean;
+  } = {}
 ): boolean {
   // 1. Owner can always view own profile
   if (viewerUserId && viewerUserId === targetProfile.userId) {
@@ -54,7 +62,7 @@ export function canViewProfile(
     case 'public':
       return true;
     case 'recruiters_only':
-      return viewerRoles.includes('recruiter') || viewerRoles.includes('hiring_manager');
+      return isVerifiedHiringViewer(viewerRoles, opts.hasHiringMembership);
     case 'connections_only':
       // An accepted connection, as for connections-only portfolio projects (C-29).
       return Boolean(opts.isConnected);
@@ -63,6 +71,21 @@ export function canViewProfile(
     default:
       return false;
   }
+}
+
+/**
+ * A hiring account that may see recruiter-only data: the account has a hiring
+ * role AND a membership with `review_candidates` in some organization
+ * (GAP-217, ADR-041). Used by every recruiter-only privacy check.
+ */
+export function isVerifiedHiringViewer(
+  viewerRoles: readonly string[],
+  hasHiringMembership: boolean | undefined
+): boolean {
+  return (
+    hasHiringMembership === true &&
+    (viewerRoles.includes('recruiter') || viewerRoles.includes('hiring_manager'))
+  );
 }
 
 export type ActivityVisibility = 'allowed' | 'profile_restricted' | 'activity_hidden';
@@ -80,9 +103,16 @@ export function canViewActivity(params: {
   viewerRoles?: Role[];
   /** The viewer has an accepted connection with the profile owner (K-07). */
   isConnected?: boolean;
+  /** See canViewProfile (GAP-217). */
+  hasHiringMembership?: boolean;
 }): ActivityVisibility {
   const { profile, settings, viewerUserId, viewerRoles = [] } = params;
-  if (!canViewProfile(profile, viewerUserId, viewerRoles, { isConnected: params.isConnected }))
+  if (
+    !canViewProfile(profile, viewerUserId, viewerRoles, {
+      isConnected: params.isConnected,
+      hasHiringMembership: params.hasHiringMembership,
+    })
+  )
     return 'profile_restricted';
   const privileged =
     viewerUserId === profile.userId ||

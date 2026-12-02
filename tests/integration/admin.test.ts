@@ -304,6 +304,17 @@ describe('Platform Administration & Governance Integration (F-17, F-35, BR-06, B
     expect(updatedHealthBody.diagnostics.status).toBe('maintenance');
     expect(updatedHealthBody.diagnostics.inMaintenance).toBe(true);
 
+    // The switch lives in the feature-flag store, so it survives a restart (ADR-042).
+    const flagsRes = await app.inject({
+      method: 'GET',
+      url: '/api/v1/admin/feature-flags',
+      headers: { authorization: `Bearer ${adminToken}` },
+    });
+    const stored = JSON.parse(flagsRes.body).flags.find(
+      (f: { key: string }) => f.key === 'SYSTEM_MAINTENANCE'
+    );
+    expect(stored?.enabled).toBe(true);
+
     // 4. Disable maintenance mode
     const disableMaintRes = await app.inject({
       method: 'POST',

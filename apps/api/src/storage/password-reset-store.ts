@@ -15,10 +15,25 @@ export interface PasswordResetStore {
   /** Marks every unused token of the user used (after a reset or password change). */
   invalidateUser(userId: string, nowIso: string): Promise<void>;
   eraseUser(userId: string): Promise<void>;
+  /** Removes one record: a token whose email could not be queued (GAP-222). */
+  delete(id: string): Promise<void>;
+  /** Retention: removes every record that expired before `beforeIso`; returns how many. */
+  purgeExpired(beforeIso: string): Promise<number>;
 }
 
 export class MemoryPasswordResetStore implements PasswordResetStore {
   private readonly byHash = new Map<string, PasswordResetToken>();
+
+  async purgeExpired(beforeIso: string): Promise<number> {
+    let removed = 0;
+    for (const [hash, record] of this.byHash) {
+      if (record.expiresAt < beforeIso) {
+        this.byHash.delete(hash);
+        removed += 1;
+      }
+    }
+    return removed;
+  }
 
   async create(record: PasswordResetToken): Promise<void> {
     this.byHash.set(record.tokenHash, { ...record });
@@ -47,6 +62,12 @@ export class MemoryPasswordResetStore implements PasswordResetStore {
   async eraseUser(userId: string): Promise<void> {
     for (const [hash, record] of this.byHash) {
       if (record.userId === userId) this.byHash.delete(hash);
+    }
+  }
+
+  async delete(id: string): Promise<void> {
+    for (const [hash, record] of this.byHash) {
+      if (record.id === id) this.byHash.delete(hash);
     }
   }
 }
@@ -116,5 +137,17 @@ export class PgPasswordResetStore implements PasswordResetStore {
 
   async eraseUser(userId: string): Promise<void> {
     await this.pool.query('DELETE FROM public.password_reset_tokens WHERE user_id = $1', [userId]);
+  }
+
+  async purgeExpired(beforeIso: string): Promise<number> {
+    const result = await this.pool.query(
+      'DELETE FROM public.password_reset_tokens WHERE expires_at < $1',
+      [beforeIso]
+    );
+    return result.rowCount ?? 0;
+  }
+
+  async delete(id: string): Promise<void> {
+    await this.pool.query('DELETE FROM public.password_reset_tokens WHERE id = $1', [id]);
   }
 }

@@ -70,6 +70,12 @@ describe('GET /api/v1/evidence/subject/:subjectId honours profile visibility (A1
     owner = await register(app, 'owner');
     stranger = await register(app, 'stranger');
     recruiter = await register(app, 'recruiter', 'recruiter');
+    // Recruiter-only data needs a hiring membership, not only the role (GAP-217).
+    const org = await call(app, 'POST', '/api/v1/organizations', recruiter.token, {
+      name: 'Evidence visibility hiring',
+      slug: 'evidence-visibility-hiring',
+    });
+    expect(org.status).toBe(201);
     adminToken = createSessionToken(crypto.randomUUID(), 'admin@talentsphere.io', [
       'platform_admin',
     ]);

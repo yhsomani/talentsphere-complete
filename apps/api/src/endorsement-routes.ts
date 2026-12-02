@@ -8,10 +8,13 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import {
   aggregateSkillEndorsements,
   createSkillEndorsement,
+  canViewProfile,
   DomainError,
+  isPlatformAdmin,
   revokeSkillEndorsement,
   type AuthPayload,
   type Evidence,
+  type Profile,
   type ReputationScore,
   type Skill,
   type SkillEndorsement,
@@ -20,6 +23,10 @@ import { CreateSkillEndorsementInputSchema } from '@talentsphere/contracts';
 
 export interface EndorsementRouteDeps {
   extractUser(req: FastifyRequest): AuthPayload;
+  hasHiringMembership(userId: string | undefined): boolean;
+  maybeExtractUser(req: FastifyRequest): AuthPayload | null;
+  viewerIsConnected(viewerId: string | undefined, profile: { userId: string }): boolean;
+  profilesByUserId: ReadonlyMap<string, Profile>;
   dispatchJob(event: {
     type: string;
     payload: Record<string, unknown>;
@@ -39,6 +46,10 @@ export interface EndorsementRouteDeps {
 export function registerEndorsementRoutes(app: FastifyInstance, deps: EndorsementRouteDeps): void {
   const {
     extractUser,
+    hasHiringMembership,
+    maybeExtractUser,
+    viewerIsConnected,
+    profilesByUserId,
     dispatchJob,
     getAcceptedConnectionsGraph,
     skillEndorsementsById,
@@ -110,8 +121,11 @@ export function registerEndorsementRoutes(app: FastifyInstance, deps: Endorsemen
       reputationScoresByUserContextDomain.get(`${session.userId}:candidate:general`);
     const endorserReputationScore = endorserScoreObj?.score ?? 50.0;
 
-    // Check domain specialization
-    const endorserEvidence = evidenceBySubjectId.get(session.userId) || [];
+    // Check domain specialization. Evidence is keyed by profile id, not user id (GAP-223).
+    const endorserProfileId = profilesByUserId.get(session.userId)?.id;
+    const endorserEvidence = endorserProfileId
+      ? evidenceBySubjectId.get(endorserProfileId) || []
+      : [];
     const hasSpecialization = endorserEvidence.some(
       (ev) => ev.status === 'verified' && (evidenceSkills.get(ev.id)?.has(input.skillId) ?? false)
     );
@@ -173,6 +187,28 @@ export function registerEndorsementRoutes(app: FastifyInstance, deps: Endorsemen
       const { recipientId } = req.params;
       const { skillId } = req.query;
 
+      // The recipient's profile privacy decides who may read their
+      // endorsements, as for their profile and evidence (GAP-219).
+      const recipientProfile = profilesByUserId.get(recipientId);
+      if (!recipientProfile) {
+        throw new DomainError('NOT_FOUND', 'The person was not found.');
+      }
+      const viewer = maybeExtractUser(req);
+      const viewerId = viewer?.userId;
+      const viewerRoles = viewer?.roles ?? [];
+      if (
+        !canViewProfile(recipientProfile, viewerId, viewerRoles, {
+          isConnected: viewerIsConnected(viewerId, recipientProfile),
+          hasHiringMembership: hasHiringMembership(viewerId),
+        })
+      ) {
+        throw new DomainError(
+          'FORBIDDEN',
+          'This profile is private or restricted to authorized roles.'
+        );
+      }
+      const seesAll = viewerId === recipientId || isPlatformAdmin(viewerRoles);
+
       let list = skillEndorsementsByRecipientId.get(recipientId) || [];
       if (skillId) {
         list = list.filter((e) => e.skillId === skillId);
@@ -185,7 +221,13 @@ export function registerEndorsementRoutes(app: FastifyInstance, deps: Endorsemen
         recipientId,
         skillId,
         aggregate,
-        endorsements: activeList,
+        // Who endorsed and their note are shown to the recipient, admins and
+        // the endorser of that endorsement only.
+        endorsements: activeList.map((e) => {
+          if (seesAll || e.endorserId === viewerId) return e;
+          const { endorserId: _endorser, notes: _notes, ...rest } = e;
+          return rest;
+        }),
       });
     }
   );

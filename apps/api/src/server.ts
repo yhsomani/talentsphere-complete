@@ -6,6 +6,7 @@ import crypto from 'node:crypto';
 import { ZodError } from 'zod';
 import {
   isDeployed,
+  organizationCreationPolicy,
   stripeConfigProblems,
   fileStorageConfigProblems,
   emailDeliveryConfigured,
@@ -105,6 +106,8 @@ import {
   createProfileEntity,
   updateProfileEntity,
   canViewProfile,
+  isVerifiedHiringViewer,
+  canCreateOrganization,
   createEvidence,
   courseCompletionEvidence,
   assertAttachableEvidence,
@@ -260,6 +263,7 @@ import {
   type ImportBatch,
   type ImportSource,
   isImportReviewExpired,
+  passwordResetPurgeBefore,
   isPlatformAdmin,
 } from '@talentsphere/domain';
 import {
@@ -718,8 +722,11 @@ export async function buildApp(
   // Application drafts live in storage.applicationDrafts (F-36, migration 00019).
   const analyticsEvents: AnalyticsEvent[] = [];
 
-  // Feature flags live in storage.featureFlags (F-35).
-  let systemInMaintenance = false;
+  // Feature flags live in storage.featureFlags (F-35). The maintenance switch
+  // is stored as one of them, so it survives a restart (GAP-040 residue).
+  const MAINTENANCE_FLAG = 'SYSTEM_MAINTENANCE';
+  const systemInMaintenance = async (): Promise<boolean> =>
+    (await storage.featureFlags.get(MAINTENANCE_FLAG))?.enabled === true;
 
   // Public Feature Flags Route
   app.get('/api/v1/feature-flags', async () => {
@@ -891,6 +898,13 @@ export async function buildApp(
       (orgMembershipsByUserId.get(userId) || [])
         .filter((m) => orgRoleAllows(m.role, action))
         .map((m) => m.orgId)
+    );
+  // A member, with a role that may review candidates, of at least one
+  // organization: what recruiter-only privacy needs besides the role (GAP-217).
+  const hasHiringMembership = (userId: string | undefined): boolean =>
+    !!userId &&
+    (orgMembershipsByUserId.get(userId) || []).some((m) =>
+      orgRoleAllows(m.role, 'review_candidates')
     );
 
   /** May this session take this action in the organization? Platform admins may. (BR-12) */
@@ -1220,10 +1234,22 @@ export async function buildApp(
         if (passwordResetSendDecision(sent) === 'send') {
           const { token, record } = issuePasswordResetToken(user.id, nowMs);
           await storage.passwordResets.create(record);
-          await dispatchJob({
-            type: 'auth.password_reset_requested',
-            payload: { to: user.email, token, expiresAt: record.expiresAt },
-          });
+          // The email is the only way the token reaches the person, so the
+          // job is queued directly, like the other two emails, not through
+          // dispatchJob, which swallows a failure (GAP-222). If it cannot be
+          // queued, the token is removed so it does not count against the
+          // hourly limit; the answer stays the same 202 (no account oracle).
+          try {
+            await storage.jobs.enqueue({
+              kind: 'auth.password_reset_requested',
+              payload: { to: user.email, token, expiresAt: record.expiresAt },
+            });
+          } catch (err) {
+            req.log.error({ err }, 'password reset email could not be queued');
+            await storage.passwordResets.delete(record.id).catch((cleanupErr) => {
+              req.log.error({ err: cleanupErr }, 'unqueued password reset token not removed');
+            });
+          }
         }
       }
       return reply.status(202).send({
@@ -1408,6 +1434,7 @@ export async function buildApp(
 
       const allowed = canViewProfile(profile, viewerId, viewerRoles, {
         isConnected: viewerIsConnected(viewerId, profile),
+        hasHiringMembership: hasHiringMembership(viewerId),
       });
       if (!allowed) {
         throw new DomainError(
@@ -1604,6 +1631,7 @@ export async function buildApp(
         profile &&
         !canViewProfile(profile, viewerId, viewerRoles, {
           isConnected: viewerIsConnected(viewerId, profile),
+          hasHiringMembership: hasHiringMembership(viewerId),
         })
       ) {
         throw new DomainError(
@@ -1652,6 +1680,7 @@ export async function buildApp(
       if (
         !canViewProfile(profile, viewerId, viewerRoles, {
           isConnected: viewerIsConnected(viewerId, profile),
+          hasHiringMembership: hasHiringMembership(viewerId),
         })
       ) {
         throw new DomainError(
@@ -1932,6 +1961,12 @@ export async function buildApp(
   // Organization Endpoints
   app.post('/api/v1/organizations', async (req: FastifyRequest, reply: FastifyReply) => {
     const session = extractUser(req);
+    if (!canCreateOrganization(session.roles, organizationCreationPolicy(env))) {
+      throw new DomainError(
+        'FORBIDDEN',
+        'During the closed beta, companies are set up by the TalentSphere team. Contact support to have your company added.'
+      );
+    }
     const input = CreateOrganizationInputSchema.parse(req.body);
 
     if (organizationsBySlug.has(input.slug)) {
@@ -3914,6 +3949,10 @@ export async function buildApp(
   // Routes: apps/api/src/endorsement-routes.ts (ADR-022, plan TS-12).
   registerEndorsementRoutes(app, {
     extractUser,
+    hasHiringMembership,
+    maybeExtractUser,
+    viewerIsConnected,
+    profilesByUserId,
     dispatchJob,
     getAcceptedConnectionsGraph,
     skillEndorsementsById,
@@ -3972,10 +4011,12 @@ export async function buildApp(
   // Routes: apps/api/src/talent-pool-routes.ts (ADR-022, plan TS-12).
   registerTalentPoolRoutes(app, {
     extractUser,
+    hasHiringMembership,
     memberMay,
     auditLogs,
     orgMembershipsByUserId,
     profilesByUserId,
+    viewerIsConnected,
     jobsByOrgId,
     applicationsByCandidateId,
     evidenceBySubjectId,
@@ -4022,6 +4063,7 @@ export async function buildApp(
       !stealth &&
       canViewProfile(profile, session.userId, session.roles, {
         isConnected: viewerIsConnected(session.userId, profile),
+        hasHiringMembership: hasHiringMembership(session.userId),
       })
     );
   };
@@ -4119,6 +4161,7 @@ export async function buildApp(
 
   registerActivityRoutes(app, {
     extractUser,
+    hasHiringMembership,
     // Declared further down with the settings routes; read at request time.
     readSettings: (userId) => readSettings(userId),
     viewerIsConnected,
@@ -4138,6 +4181,7 @@ export async function buildApp(
   registerPortfolioRoutes(app, {
     storage,
     extractUser,
+    hasHiringMembership,
     maybeExtractUser,
     dispatchJob,
     portfolioProjectsById,
@@ -4336,6 +4380,21 @@ export async function buildApp(
     const skillFreshness = Array.from(skillFreshnessByCandidateId.get(profile.id)?.values() ?? []);
     // Résumé exports are keyed by résumé id; include every export of the person's résumés.
     const resumeExports = resumes.flatMap((resume) => resumeExportsByResumeId.get(resume.id) || []);
+    // Every other durable store that erasure clears (ADR-043): an access
+    // request answers for all of it, not only the career loop.
+    const careerGoal = await storage.careerGoals.get(session.userId);
+    const enrollments = [...enrollmentsByUserAndCourse.entries()]
+      .filter(([key]) => key.startsWith(`${profile.id}:`))
+      .map(([, enrollment]) => ({
+        ...enrollment,
+        certificate: certificatesByEnrollmentId.get(enrollment.id) ?? null,
+      }));
+    const subscription = await storage.billing.getSubscription(session.userId);
+    const invoices = await storage.billing.listInvoices(session.userId);
+    const files = (await storage.files.listByOwner(session.userId)).map(
+      ({ storageKey: _key, ...rest }) => rest
+    );
+    const imports = [...importBatchesById.values()].filter((b) => b.ownerId === session.userId);
 
     const now = new Date().toISOString();
     const exportBundle = compileDataExportArchive({
@@ -4361,6 +4420,19 @@ export async function buildApp(
       notifications: notifications as any,
       skillFreshness: skillFreshness as any,
       resumeExports: resumeExports as any,
+      savedJobs: (await storage.savedJobs.list(session.userId)) as any,
+      savedSearches: (await storage.savedSearches.listByUser(session.userId)) as any,
+      jobAlerts: (await storage.jobAlerts.listByUser(session.userId)) as any,
+      careerGoals: careerGoal ? [careerGoal as any] : [],
+      connections: (connectionsByUserId.get(session.userId) || []) as any,
+      files: files as any,
+      applicationDrafts: (await storage.applicationDrafts.listActive(profile.id)) as any,
+      courseEnrollments: enrollments as any,
+      assessments: (assessmentSessionsByCandidateId.get(profile.id) || []) as any,
+      imports: imports as any,
+      organizationMemberships: (orgMembershipsByUserId.get(session.userId) || []) as any,
+      billing: subscription || invoices.length ? [{ subscription, invoices } as any] : [],
+      erasureRequests: (await storage.erasureRequests.list(session.userId)) as any,
       nowIso: now,
     });
 
@@ -4473,6 +4545,333 @@ export async function buildApp(
     });
   });
 
+  // The irreversible part of account erasure (§31.4), shared by the person's own
+  // "erase now" call and the scheduled sweep that carries out a request once
+  // its 14-day cancel window has ended (ADR-024, ADR-044). The caller has
+  // already authorised it; `resumed` is an interrupted run being finished.
+  async function eraseAccount(
+    session: { userId: string },
+    user: StoredUser,
+    profile: Profile,
+    resumed: DataErasureRequest | undefined
+  ): Promise<{ anonymizedHash: string; completedAt: string }> {
+    const result = executeLogicalAnonymization(
+      {
+        id: user.id,
+        email: user.email,
+        roles: user.roles as any,
+        status: (user.status as any) || 'active',
+        createdAt: user.createdAt,
+        updatedAt: user.createdAt,
+      },
+      profile
+    );
+    // A resumed run keeps the hash and request recorded before the first
+    // attempt: the original email it was derived from is already gone.
+    const anonymizedHash = resumed?.anonymizedHash ?? result.anonymizedHash;
+    const completedAt = result.completedAt;
+
+    // Durable 'executing' marker, written BEFORE any destructive step so a
+    // process that dies part-way leaves a request that the next call resumes.
+    if (!resumed) {
+      await storage.erasureRequests.beginExecution(
+        session.userId,
+        crypto.randomUUID(),
+        completedAt,
+        anonymizedHash
+      );
+    }
+
+    // Limiter keys name the person's addresses; read them before the core
+    // step anonymises the account and deletes its work histories (K-12).
+    const erasedLimiterEmail = user.email.toLowerCase();
+    const erasedWorkAddresses = new Set<string>();
+    for (const history of verifiedWorkHistoriesByCandidateId.get(user.id) || []) {
+      if (history.corporateEmail) erasedWorkAddresses.add(history.corporateEmail);
+      const pending = emailChallengesByHistoryId.get(history.id)?.email;
+      if (pending) erasedWorkAddresses.add(pending);
+    }
+
+    // Billing first: ends the Stripe customer (and its subscriptions) and
+    // removes local billing records. If Stripe is unreachable this throws
+    // before anything else is changed, so the request is safe to retry.
+    await eraseBillingData(session.userId);
+
+    // Persist the anonymized state in ONE transaction. Now that this data is
+    // durable, erasure has to remove personal data rather than rely on a
+    // restart to forget it:
+    //  - the account can never sign in again (credential destroyed);
+    //  - work history, references and evidence (employer names, titles,
+    //    corporate emails, referee contacts, free text) are deleted;
+    //  - open applications are withdrawn and cover letters blanked, keeping
+    //    only the minimal record an employer's pipeline still points at.
+    // Skipped on resume: the account is already anonymized and its credential
+    // destroyed, so the core transaction is not repeated.
+    if (!resumed) {
+      const erasedAt = completedAt;
+      const erasureOps: CoreOp[] = [
+        {
+          kind: 'user',
+          base: user,
+          value: {
+            ...user,
+            email: result.anonymizedUser.email,
+            status: 'deactivated',
+            passwordHash: ERASED_CREDENTIAL,
+          },
+        },
+        { kind: 'profile', value: result.anonymizedProfile },
+        // Notifications addressed to the person name their applications,
+        // employers and referees.
+        { kind: 'notificationsDeleteForRecipient', recipientId: profile.id },
+        // What they wrote, and their place in every conversation.
+        { kind: 'messagesDeleteForProfile', profileId: profile.id },
+        // Imports hold the person's parsed file.
+        { kind: 'importBatchesDeleteForOwner', ownerId: user.id },
+      ];
+      const erasedHistoryIds: string[] = [];
+      const erasedReferenceIds: string[] = [];
+      for (const history of verifiedWorkHistoriesByCandidateId.get(user.id) || []) {
+        erasureOps.push({ kind: 'workHistoryDelete', id: history.id });
+        erasedHistoryIds.push(history.id);
+        for (const ref of employmentReferencesByHistoryId.get(history.id) || []) {
+          erasedReferenceIds.push(ref.id);
+        }
+      }
+      for (const item of evidenceBySubjectId.get(profile.id) || []) {
+        erasureOps.push({ kind: 'evidenceDelete', id: item.id });
+      }
+      for (const application of applicationsByCandidateId.get(profile.id) || []) {
+        const terminal = ['hired', 'rejected', 'withdrawn', 'expired'].includes(application.status);
+        erasureOps.push({
+          kind: 'application',
+          base: application,
+          value: {
+            ...application,
+            status: terminal ? application.status : 'withdrawn',
+            withdrawnAt: terminal ? application.withdrawnAt : erasedAt,
+            coverLetter: undefined,
+            attachedEvidenceIds: [],
+            updatedAt: erasedAt,
+          },
+        });
+      }
+      // Queued referee emails name the work history being deleted, so they are
+      // cancelled while those ids are still known (best effort, idempotent).
+      await cancelQueuedWorkHistoryEmails(erasedHistoryIds, erasedReferenceIds);
+      await persist(...erasureOps);
+    }
+    await storage.accountMetadata.erase(session.userId);
+
+    // Remove the subject's remaining ephemeral private state while this process
+    // is still alive; database persistence for these preview modules remains
+    // an independent release gate. Records indexed in several maps are
+    // removed from every one of them (C-05): deleting only the by-user index
+    // left them served by the by-id and secondary indexes.
+    const dropFromIndex = <T extends { id: string }>(
+      index: Map<string, T[]>,
+      key: string | undefined,
+      id: string
+    ) => {
+      if (!key) return;
+      const list = (index.get(key) || []).filter((x) => x.id !== id);
+      if (list.length) index.set(key, list);
+      else index.delete(key);
+    };
+    userSettingsByUserId.delete(session.userId);
+    exportRequestsByUserId.delete(session.userId);
+    searchHistoryByUserId.delete(session.userId);
+    await storage.savedJobs.eraseUser(session.userId);
+    await storage.passwordResets.eraseUser(session.userId);
+    await eraseUserFiles(fileDeps, session.userId);
+    for (const r of salaryReportsByUserId.get(session.userId) || []) {
+      salaryReportsById.delete(r.id);
+    }
+    salaryReportsByUserId.delete(session.userId);
+    reputationSignalsByUserId.delete(session.userId);
+    xpTransactionsByUserId.delete(session.userId);
+    aiUsageMetersByUserAndDate.forEach((_meter, key) => {
+      if (key.startsWith(`${session.userId}:`)) aiUsageMetersByUserAndDate.delete(key);
+    });
+    const conversations = aiConversationsByUserId.get(session.userId) || [];
+    for (const conversation of conversations) {
+      aiConversationsById.delete(conversation.id);
+      aiMessagesByConversationId.delete(conversation.id);
+    }
+    aiConversationsByUserId.delete(session.userId);
+    await storage.resumes.eraseUser(session.userId);
+    const resumes = resumesByUserId.get(session.userId) || [];
+    for (const resume of resumes) {
+      resumesById.delete(resume.id);
+      for (const exported of resumeExportsByResumeId.get(resume.id) || []) {
+        resumeExportsById.delete(exported.id);
+      }
+      resumeExportsByResumeId.delete(resume.id);
+    }
+    resumesByUserId.delete(session.userId);
+    await storage.portfolio.eraseUser(session.userId);
+    const projects = portfolioProjectsByUserId.get(session.userId) || [];
+    for (const project of projects) portfolioProjectsById.delete(project.id);
+    portfolioProjectsByUserId.delete(session.userId);
+    gamificationProfilesByUserId.delete(session.userId);
+    userBadgesByUserId.delete(session.userId);
+    for (const e of activityEventsByUserId.get(session.userId) || []) {
+      activityEventsById.delete(e.id);
+    }
+    activityEventsByUserId.delete(session.userId);
+    contributionScoresByUserId.delete(session.userId);
+    // Career transitions, milestone evaluations and learning outcomes are
+    // keyed by PROFILE id (the deletes by user id were no-ops). Transitions
+    // also feed the shared benchmark list, outcomes the per-course metrics.
+    const erasedTransitionIds = new Set(
+      (careerTransitionsByUserId.get(profile.id) || []).map((t) => t.id)
+    );
+    for (const id of erasedTransitionIds) careerTransitionsById.delete(id);
+    for (let i = allCareerTransitions.length - 1; i >= 0; i--) {
+      if (erasedTransitionIds.has(allCareerTransitions[i].id)) allCareerTransitions.splice(i, 1);
+    }
+    careerTransitionsByUserId.delete(profile.id);
+    for (const o of learningOutcomesByUserId.get(profile.id) || []) {
+      learningOutcomesById.delete(o.id);
+      dropFromIndex(learningOutcomesByCourseId, o.courseId, o.id);
+      learningImpactMetricsByCourseId.delete(o.courseId);
+    }
+    learningOutcomesByUserId.delete(profile.id);
+    for (const a of alumniAffiliationsByUserId.get(session.userId) || []) {
+      alumniAffiliationsById.delete(a.id);
+      dropFromIndex(alumniAffiliationsByInstitutionId, a.institutionId, a.id);
+    }
+    alumniAffiliationsByUserId.delete(session.userId);
+    warmIntroPrefsByUserId.delete(session.userId);
+    for (const w of warmIntroRequestsByRequesterId.get(session.userId) || []) {
+      warmIntroRequestsById.delete(w.id);
+      dropFromIndex(warmIntroRequestsByIntroducerId, w.introducerUserId, w.id);
+      dropFromIndex(warmIntroRequestsByTargetId, w.targetUserId, w.id);
+    }
+    warmIntroRequestsByRequesterId.delete(session.userId);
+    await storage.connections.eraseUser(session.userId);
+    for (const c of connectionsByUserId.get(session.userId) || []) {
+      connectionsById.delete(c.id);
+      dropFromIndex(
+        connectionsByUserId,
+        c.senderId === session.userId ? c.recipientId : c.senderId,
+        c.id
+      );
+    }
+    connectionsByUserId.delete(session.userId);
+    await storage.skillFreshness.eraseCandidate(profile.id);
+    skillFreshnessByCandidateId.delete(profile.id);
+    // Written under either id by the two behavioral-profile routes.
+    behavioralProfilesByCandidateId.delete(profile.id);
+    behavioralProfilesByCandidateId.delete(session.userId);
+    interviewAssessmentsByCandidateId.delete(profile.id);
+    await storage.challenges.eraseCandidate(profile.id);
+    for (const a of assessmentSessionsByCandidateId.get(profile.id) || []) {
+      assessmentSessionsById.delete(a.id);
+    }
+    assessmentSessionsByCandidateId.delete(profile.id);
+    // Referral requests and received endorsements are keyed by USER id (the
+    // former deletes by profile id were no-ops). A forwarded referral is
+    // also listed under the forwardee, so every referrer list is filtered.
+    const erasedReferralIds = new Set(
+      (referralRequestsByCandidateId.get(session.userId) || []).map((r) => r.id)
+    );
+    for (const id of erasedReferralIds) referralRequestsById.delete(id);
+    referralRequestsByReferrerId.forEach((list, key) => {
+      const kept = list.filter((r) => !erasedReferralIds.has(r.id));
+      if (kept.length === list.length) return;
+      if (kept.length) referralRequestsByReferrerId.set(key, kept);
+      else referralRequestsByReferrerId.delete(key);
+    });
+    referralRequestsByCandidateId.delete(session.userId);
+    for (const e of skillEndorsementsByRecipientId.get(session.userId) || []) {
+      skillEndorsementsById.delete(e.id);
+      dropFromIndex(skillEndorsementsByEndorserId, e.endorserId, e.id);
+    }
+    skillEndorsementsByRecipientId.delete(session.userId);
+    await storage.savedSearches.eraseUser(session.userId);
+    await storage.jobAlerts.eraseUser(session.userId);
+    await storage.careerGoals.eraseUser(session.userId);
+    // The person's own records in the remaining in-memory stores (K-12).
+    // Application drafts are keyed by PROFILE id and read only by their owner.
+    await storage.applicationDrafts.eraseCandidate(profile.id);
+    // Course enrolments (keyed `${profileId}:${courseId}`) and their lesson
+    // progress. Issued certificates stay: public verification (owner #5),
+    // no longer linked to an enrolment (00062).
+    await storage.lms.eraseLearner(profile.id);
+    for (const [key, enrollment] of enrollmentsByUserAndCourse) {
+      if (!key.startsWith(`${profile.id}:`)) continue;
+      enrollmentsById.delete(enrollment.id);
+      enrollmentsByUserAndCourse.delete(key);
+      const certificate = certificatesByEnrollmentId.get(enrollment.id);
+      if (certificate) {
+        certificate.enrollmentId = null;
+        certificatesByEnrollmentId.delete(enrollment.id);
+      }
+      for (const progressKey of lessonProgressByEnrollmentAndLesson.keys()) {
+        if (progressKey.startsWith(`${enrollment.id}:`)) {
+          lessonProgressByEnrollmentAndLesson.delete(progressKey);
+        }
+      }
+    }
+    // Alumni group memberships (a group they created stays for its other
+    // members, possibly without an admin) and mentorship they asked for.
+    // Requests where they are the mentor are the mentee's record (owner #5).
+    for (const [groupId, members] of alumniGroupMembersByGroupId) {
+      const kept = members.filter((m) => m.userId !== session.userId);
+      if (kept.length === members.length) continue;
+      if (kept.length) alumniGroupMembersByGroupId.set(groupId, kept);
+      else alumniGroupMembersByGroupId.delete(groupId);
+    }
+    for (const [requestId, request] of alumniMentorshipRequestsById) {
+      if (request.menteeId !== session.userId) continue;
+      alumniMentorshipRequestsById.delete(requestId);
+      dropFromIndex(alumniMentorshipByInstitutionId, request.institutionId, requestId);
+    }
+    // Scores and recovery plans derived from the reputation signals erased above.
+    for (const key of reputationScoresByUserContextDomain.keys()) {
+      if (key.startsWith(`${session.userId}:`)) reputationScoresByUserContextDomain.delete(key);
+    }
+    for (const [planId, plan] of reputationRecoveryPlansById) {
+      if (plan.userId === session.userId) reputationRecoveryPlansById.delete(planId);
+    }
+    // Written under whichever id the caller passed.
+    candidateSegmentationsById.delete(profile.id);
+    candidateSegmentationsById.delete(session.userId);
+    // In place: appendBounded holds this array.
+    for (let i = analyticsEvents.length - 1; i >= 0; i--) {
+      if (analyticsEvents[i].userId === session.userId) analyticsEvents.splice(i, 1);
+    }
+    // Sign-in and sending budgets keyed by the person's ids and addresses.
+    loginFailuresByEmail.delete(erasedLimiterEmail);
+    sendLog.delete(`code-user:${session.userId}`);
+    sendLog.delete(`ref-user:${session.userId}`);
+    for (const address of erasedWorkAddresses) sendLog.delete(`code-addr:${address}`);
+
+    // Retained multi-party records (reviews, chat, organizational activity)
+    // need an approved per-domain redaction/retention policy before release.
+    // Kept deliberately until then (owner scope): interview assessments and
+    // scorecards (org-owned hiring records; only the candidate index is
+    // dropped above), endorsements the person gave, moderation reports,
+    // reviews, talent-pool memberships, course certificates, mentorship
+    // requests where the person is the mentor, alumni groups they created,
+    // auditLogs.
+
+    // Mark the durable request history only after core erasure commits.
+    // If this write fails, do not claim the lifecycle was updated.
+    await storage.erasureRequests.completeActive(session.userId, completedAt, anonymizedHash);
+
+    await dispatchJob({
+      type: 'gdpr.erasure.completed',
+      payload: {
+        userId: session.userId,
+        anonymizedHash,
+      },
+      enqueuedAt: completedAt,
+    });
+    return { anonymizedHash, completedAt };
+  }
+
   // 8. Execute Immediate Account Erasure / Logical Anonymization (§31.4)
   app.post(
     '/api/v1/settings/erasure/execute',
@@ -4554,322 +4953,7 @@ export async function buildApp(
         }
       }
 
-      const result = executeLogicalAnonymization(
-        {
-          id: user.id,
-          email: user.email,
-          roles: user.roles as any,
-          status: (user.status as any) || 'active',
-          createdAt: user.createdAt,
-          updatedAt: user.createdAt,
-        },
-        profile
-      );
-      // A resumed run keeps the hash and request recorded before the first
-      // attempt: the original email it was derived from is already gone.
-      const anonymizedHash = resumed?.anonymizedHash ?? result.anonymizedHash;
-      const completedAt = result.completedAt;
-
-      // Durable 'executing' marker, written BEFORE any destructive step so a
-      // process that dies part-way leaves a request that the next call resumes.
-      if (!resumed) {
-        await storage.erasureRequests.beginExecution(
-          session.userId,
-          crypto.randomUUID(),
-          completedAt,
-          anonymizedHash
-        );
-      }
-
-      // Limiter keys name the person's addresses; read them before the core
-      // step anonymises the account and deletes its work histories (K-12).
-      const erasedLimiterEmail = user.email.toLowerCase();
-      const erasedWorkAddresses = new Set<string>();
-      for (const history of verifiedWorkHistoriesByCandidateId.get(user.id) || []) {
-        if (history.corporateEmail) erasedWorkAddresses.add(history.corporateEmail);
-        const pending = emailChallengesByHistoryId.get(history.id)?.email;
-        if (pending) erasedWorkAddresses.add(pending);
-      }
-
-      // Billing first: ends the Stripe customer (and its subscriptions) and
-      // removes local billing records. If Stripe is unreachable this throws
-      // before anything else is changed, so the request is safe to retry.
-      await eraseBillingData(session.userId);
-
-      // Persist the anonymized state in ONE transaction. Now that this data is
-      // durable, erasure has to remove personal data rather than rely on a
-      // restart to forget it:
-      //  - the account can never sign in again (credential destroyed);
-      //  - work history, references and evidence (employer names, titles,
-      //    corporate emails, referee contacts, free text) are deleted;
-      //  - open applications are withdrawn and cover letters blanked, keeping
-      //    only the minimal record an employer's pipeline still points at.
-      // Skipped on resume: the account is already anonymized and its credential
-      // destroyed, so the core transaction is not repeated.
-      if (!resumed) {
-        const erasedAt = completedAt;
-        const erasureOps: CoreOp[] = [
-          {
-            kind: 'user',
-            base: user,
-            value: {
-              ...user,
-              email: result.anonymizedUser.email,
-              status: 'deactivated',
-              passwordHash: ERASED_CREDENTIAL,
-            },
-          },
-          { kind: 'profile', value: result.anonymizedProfile },
-          // Notifications addressed to the person name their applications,
-          // employers and referees.
-          { kind: 'notificationsDeleteForRecipient', recipientId: profile.id },
-          // What they wrote, and their place in every conversation.
-          { kind: 'messagesDeleteForProfile', profileId: profile.id },
-          // Imports hold the person's parsed file.
-          { kind: 'importBatchesDeleteForOwner', ownerId: user.id },
-        ];
-        const erasedHistoryIds: string[] = [];
-        const erasedReferenceIds: string[] = [];
-        for (const history of verifiedWorkHistoriesByCandidateId.get(user.id) || []) {
-          erasureOps.push({ kind: 'workHistoryDelete', id: history.id });
-          erasedHistoryIds.push(history.id);
-          for (const ref of employmentReferencesByHistoryId.get(history.id) || []) {
-            erasedReferenceIds.push(ref.id);
-          }
-        }
-        for (const item of evidenceBySubjectId.get(profile.id) || []) {
-          erasureOps.push({ kind: 'evidenceDelete', id: item.id });
-        }
-        for (const application of applicationsByCandidateId.get(profile.id) || []) {
-          const terminal = ['hired', 'rejected', 'withdrawn', 'expired'].includes(
-            application.status
-          );
-          erasureOps.push({
-            kind: 'application',
-            base: application,
-            value: {
-              ...application,
-              status: terminal ? application.status : 'withdrawn',
-              withdrawnAt: terminal ? application.withdrawnAt : erasedAt,
-              coverLetter: undefined,
-              attachedEvidenceIds: [],
-              updatedAt: erasedAt,
-            },
-          });
-        }
-        // Queued referee emails name the work history being deleted, so they are
-        // cancelled while those ids are still known (best effort, idempotent).
-        await cancelQueuedWorkHistoryEmails(erasedHistoryIds, erasedReferenceIds);
-        await persist(...erasureOps);
-      }
-      await storage.accountMetadata.erase(session.userId);
-
-      // Remove the subject's remaining ephemeral private state while this process
-      // is still alive; database persistence for these preview modules remains
-      // an independent release gate. Records indexed in several maps are
-      // removed from every one of them (C-05): deleting only the by-user index
-      // left them served by the by-id and secondary indexes.
-      const dropFromIndex = <T extends { id: string }>(
-        index: Map<string, T[]>,
-        key: string | undefined,
-        id: string
-      ) => {
-        if (!key) return;
-        const list = (index.get(key) || []).filter((x) => x.id !== id);
-        if (list.length) index.set(key, list);
-        else index.delete(key);
-      };
-      userSettingsByUserId.delete(session.userId);
-      exportRequestsByUserId.delete(session.userId);
-      searchHistoryByUserId.delete(session.userId);
-      await storage.savedJobs.eraseUser(session.userId);
-      await storage.passwordResets.eraseUser(session.userId);
-      await eraseUserFiles(fileDeps, session.userId);
-      for (const r of salaryReportsByUserId.get(session.userId) || []) {
-        salaryReportsById.delete(r.id);
-      }
-      salaryReportsByUserId.delete(session.userId);
-      reputationSignalsByUserId.delete(session.userId);
-      xpTransactionsByUserId.delete(session.userId);
-      aiUsageMetersByUserAndDate.forEach((_meter, key) => {
-        if (key.startsWith(`${session.userId}:`)) aiUsageMetersByUserAndDate.delete(key);
-      });
-      const conversations = aiConversationsByUserId.get(session.userId) || [];
-      for (const conversation of conversations) {
-        aiConversationsById.delete(conversation.id);
-        aiMessagesByConversationId.delete(conversation.id);
-      }
-      aiConversationsByUserId.delete(session.userId);
-      await storage.resumes.eraseUser(session.userId);
-      const resumes = resumesByUserId.get(session.userId) || [];
-      for (const resume of resumes) {
-        resumesById.delete(resume.id);
-        for (const exported of resumeExportsByResumeId.get(resume.id) || []) {
-          resumeExportsById.delete(exported.id);
-        }
-        resumeExportsByResumeId.delete(resume.id);
-      }
-      resumesByUserId.delete(session.userId);
-      await storage.portfolio.eraseUser(session.userId);
-      const projects = portfolioProjectsByUserId.get(session.userId) || [];
-      for (const project of projects) portfolioProjectsById.delete(project.id);
-      portfolioProjectsByUserId.delete(session.userId);
-      gamificationProfilesByUserId.delete(session.userId);
-      userBadgesByUserId.delete(session.userId);
-      for (const e of activityEventsByUserId.get(session.userId) || []) {
-        activityEventsById.delete(e.id);
-      }
-      activityEventsByUserId.delete(session.userId);
-      contributionScoresByUserId.delete(session.userId);
-      // Career transitions, milestone evaluations and learning outcomes are
-      // keyed by PROFILE id (the deletes by user id were no-ops). Transitions
-      // also feed the shared benchmark list, outcomes the per-course metrics.
-      const erasedTransitionIds = new Set(
-        (careerTransitionsByUserId.get(profile.id) || []).map((t) => t.id)
-      );
-      for (const id of erasedTransitionIds) careerTransitionsById.delete(id);
-      for (let i = allCareerTransitions.length - 1; i >= 0; i--) {
-        if (erasedTransitionIds.has(allCareerTransitions[i].id)) allCareerTransitions.splice(i, 1);
-      }
-      careerTransitionsByUserId.delete(profile.id);
-      for (const o of learningOutcomesByUserId.get(profile.id) || []) {
-        learningOutcomesById.delete(o.id);
-        dropFromIndex(learningOutcomesByCourseId, o.courseId, o.id);
-        learningImpactMetricsByCourseId.delete(o.courseId);
-      }
-      learningOutcomesByUserId.delete(profile.id);
-      for (const a of alumniAffiliationsByUserId.get(session.userId) || []) {
-        alumniAffiliationsById.delete(a.id);
-        dropFromIndex(alumniAffiliationsByInstitutionId, a.institutionId, a.id);
-      }
-      alumniAffiliationsByUserId.delete(session.userId);
-      warmIntroPrefsByUserId.delete(session.userId);
-      for (const w of warmIntroRequestsByRequesterId.get(session.userId) || []) {
-        warmIntroRequestsById.delete(w.id);
-        dropFromIndex(warmIntroRequestsByIntroducerId, w.introducerUserId, w.id);
-        dropFromIndex(warmIntroRequestsByTargetId, w.targetUserId, w.id);
-      }
-      warmIntroRequestsByRequesterId.delete(session.userId);
-      await storage.connections.eraseUser(session.userId);
-      for (const c of connectionsByUserId.get(session.userId) || []) {
-        connectionsById.delete(c.id);
-        dropFromIndex(
-          connectionsByUserId,
-          c.senderId === session.userId ? c.recipientId : c.senderId,
-          c.id
-        );
-      }
-      connectionsByUserId.delete(session.userId);
-      await storage.skillFreshness.eraseCandidate(profile.id);
-      skillFreshnessByCandidateId.delete(profile.id);
-      // Written under either id by the two behavioral-profile routes.
-      behavioralProfilesByCandidateId.delete(profile.id);
-      behavioralProfilesByCandidateId.delete(session.userId);
-      interviewAssessmentsByCandidateId.delete(profile.id);
-      await storage.challenges.eraseCandidate(profile.id);
-      for (const a of assessmentSessionsByCandidateId.get(profile.id) || []) {
-        assessmentSessionsById.delete(a.id);
-      }
-      assessmentSessionsByCandidateId.delete(profile.id);
-      // Referral requests and received endorsements are keyed by USER id (the
-      // former deletes by profile id were no-ops). A forwarded referral is
-      // also listed under the forwardee, so every referrer list is filtered.
-      const erasedReferralIds = new Set(
-        (referralRequestsByCandidateId.get(session.userId) || []).map((r) => r.id)
-      );
-      for (const id of erasedReferralIds) referralRequestsById.delete(id);
-      referralRequestsByReferrerId.forEach((list, key) => {
-        const kept = list.filter((r) => !erasedReferralIds.has(r.id));
-        if (kept.length === list.length) return;
-        if (kept.length) referralRequestsByReferrerId.set(key, kept);
-        else referralRequestsByReferrerId.delete(key);
-      });
-      referralRequestsByCandidateId.delete(session.userId);
-      for (const e of skillEndorsementsByRecipientId.get(session.userId) || []) {
-        skillEndorsementsById.delete(e.id);
-        dropFromIndex(skillEndorsementsByEndorserId, e.endorserId, e.id);
-      }
-      skillEndorsementsByRecipientId.delete(session.userId);
-      await storage.savedSearches.eraseUser(session.userId);
-      await storage.jobAlerts.eraseUser(session.userId);
-      await storage.careerGoals.eraseUser(session.userId);
-      // The person's own records in the remaining in-memory stores (K-12).
-      // Application drafts are keyed by PROFILE id and read only by their owner.
-      await storage.applicationDrafts.eraseCandidate(profile.id);
-      // Course enrolments (keyed `${profileId}:${courseId}`) and their lesson
-      // progress. Issued certificates stay: public verification (owner #5),
-      // no longer linked to an enrolment (00062).
-      await storage.lms.eraseLearner(profile.id);
-      for (const [key, enrollment] of enrollmentsByUserAndCourse) {
-        if (!key.startsWith(`${profile.id}:`)) continue;
-        enrollmentsById.delete(enrollment.id);
-        enrollmentsByUserAndCourse.delete(key);
-        const certificate = certificatesByEnrollmentId.get(enrollment.id);
-        if (certificate) {
-          certificate.enrollmentId = null;
-          certificatesByEnrollmentId.delete(enrollment.id);
-        }
-        for (const progressKey of lessonProgressByEnrollmentAndLesson.keys()) {
-          if (progressKey.startsWith(`${enrollment.id}:`)) {
-            lessonProgressByEnrollmentAndLesson.delete(progressKey);
-          }
-        }
-      }
-      // Alumni group memberships (a group they created stays for its other
-      // members, possibly without an admin) and mentorship they asked for.
-      // Requests where they are the mentor are the mentee's record (owner #5).
-      for (const [groupId, members] of alumniGroupMembersByGroupId) {
-        const kept = members.filter((m) => m.userId !== session.userId);
-        if (kept.length === members.length) continue;
-        if (kept.length) alumniGroupMembersByGroupId.set(groupId, kept);
-        else alumniGroupMembersByGroupId.delete(groupId);
-      }
-      for (const [requestId, request] of alumniMentorshipRequestsById) {
-        if (request.menteeId !== session.userId) continue;
-        alumniMentorshipRequestsById.delete(requestId);
-        dropFromIndex(alumniMentorshipByInstitutionId, request.institutionId, requestId);
-      }
-      // Scores and recovery plans derived from the reputation signals erased above.
-      for (const key of reputationScoresByUserContextDomain.keys()) {
-        if (key.startsWith(`${session.userId}:`)) reputationScoresByUserContextDomain.delete(key);
-      }
-      for (const [planId, plan] of reputationRecoveryPlansById) {
-        if (plan.userId === session.userId) reputationRecoveryPlansById.delete(planId);
-      }
-      // Written under whichever id the caller passed.
-      candidateSegmentationsById.delete(profile.id);
-      candidateSegmentationsById.delete(session.userId);
-      // In place: appendBounded holds this array.
-      for (let i = analyticsEvents.length - 1; i >= 0; i--) {
-        if (analyticsEvents[i].userId === session.userId) analyticsEvents.splice(i, 1);
-      }
-      // Sign-in and sending budgets keyed by the person's ids and addresses.
-      loginFailuresByEmail.delete(erasedLimiterEmail);
-      sendLog.delete(`code-user:${session.userId}`);
-      sendLog.delete(`ref-user:${session.userId}`);
-      for (const address of erasedWorkAddresses) sendLog.delete(`code-addr:${address}`);
-
-      // Retained multi-party records (reviews, chat, organizational activity)
-      // need an approved per-domain redaction/retention policy before release.
-      // Kept deliberately until then (owner scope): interview assessments and
-      // scorecards (org-owned hiring records; only the candidate index is
-      // dropped above), endorsements the person gave, moderation reports,
-      // reviews, talent-pool memberships, course certificates, mentorship
-      // requests where the person is the mentor, alumni groups they created,
-      // auditLogs.
-
-      // Mark the durable request history only after core erasure commits.
-      // If this write fails, do not claim the lifecycle was updated.
-      await storage.erasureRequests.completeActive(session.userId, completedAt, anonymizedHash);
-
-      await dispatchJob({
-        type: 'gdpr.erasure.completed',
-        payload: {
-          userId: session.userId,
-          anonymizedHash,
-        },
-        enqueuedAt: completedAt,
-      });
+      const { anonymizedHash, completedAt } = await eraseAccount(session, user, profile, resumed);
 
       return reply.status(200).send({
         message:
@@ -4880,6 +4964,62 @@ export async function buildApp(
       });
     }
   );
+
+  // Scheduled erasure (ADR-024, ADR-044): a request whose 14-day cancel window
+  // has ended is carried out without the person signing in again, well inside
+  // the 30-day deadline. An interrupted run ('processing') is finished. A
+  // failure is logged and retried on the next sweep.
+  async function runDueErasures(nowIso = new Date().toISOString()): Promise<number> {
+    let completed = 0;
+    for (const request of await storage.erasureRequests.listDue(nowIso)) {
+      const user = usersById.get(request.userId);
+      const profile = profilesByUserId.get(request.userId);
+      if (!user || !profile) {
+        app.log.error({ requestId: request.id }, 'due erasure has no account to erase');
+        continue;
+      }
+      const resumed =
+        request.status === 'processing' && user.passwordHash === ERASED_CREDENTIAL
+          ? request
+          : undefined;
+      try {
+        await eraseAccount({ userId: request.userId }, user, profile, resumed);
+        completed += 1;
+      } catch (err) {
+        app.log.error({ err, requestId: request.id }, 'scheduled erasure failed; will retry');
+      }
+    }
+    return completed;
+  }
+  // Retention (GAP-026, ADR-044): reset records a day after they expired, and
+  // imports nobody confirmed once their 7-day review ended (§10.1 rule 5).
+  async function runRetentionPurge(nowIso = new Date().toISOString()) {
+    const resetTokens = await storage.passwordResets.purgeExpired(passwordResetPurgeBefore(nowIso));
+    let imports = 0;
+    for (const batch of [...importBatchesById.values()]) {
+      if (!isImportReviewExpired(batch, nowIso)) continue;
+      await persist({ kind: 'importBatchDelete', id: batch.id });
+      imports += 1;
+    }
+    return { resetTokens, imports };
+  }
+  app.decorate('runDueErasures', runDueErasures);
+  app.decorate('runRetentionPurge', runRetentionPurge);
+  if (env.NODE_ENV !== 'test') {
+    let sweep: NodeJS.Timeout | undefined;
+    const privacySweep = async () => {
+      await runDueErasures();
+      await runRetentionPurge();
+    };
+    app.addHook('onReady', async () => {
+      sweep = setInterval(
+        () => void privacySweep().catch((err) => app.log.error({ err }, 'privacy sweep failed')),
+        60 * 60 * 1000
+      );
+      sweep.unref();
+    });
+    app.addHook('onClose', async () => clearInterval(sweep));
+  }
 
   // ============================================================================
   // Billing & Subscriptions Routes (F-16, Section 64, WF-16, WIT-016)
@@ -5554,17 +5694,18 @@ export async function buildApp(
     const worker = await storage.workerHeartbeat();
     const queueOperational = storage.mode === 'pg' && dbHealth.ok && worker.alive;
 
+    const inMaintenance = await systemInMaintenance();
     const status = computeSystemHealth({
       dbConnected: dbHealth.ok,
       queueOperational,
-      inMaintenance: systemInMaintenance,
+      inMaintenance,
     });
 
     const diagnostics: SystemDiagnostics = {
       status,
       database: dbHealth.ok ? 'connected' : 'disconnected',
       queue: queueOperational ? 'operational' : 'degraded',
-      inMaintenance: systemInMaintenance,
+      inMaintenance,
       uptimeSeconds: Math.floor(process.uptime()),
       // Phase 1 (users → pg): switch to a COUNT query when users leave the Map.
       registeredUsersCount: usersById.size,
@@ -5598,7 +5739,15 @@ export async function buildApp(
     assertPlatformAdmin(session.roles);
 
     const input = AdminSetMaintenanceModeInputSchema.parse(req.body);
-    systemInMaintenance = input.inMaintenance;
+    const now = new Date().toISOString();
+    const previous = await storage.featureFlags.get(MAINTENANCE_FLAG);
+    await storage.featureFlags.upsert({
+      key: MAINTENANCE_FLAG,
+      enabled: input.inMaintenance,
+      description: 'Maintenance notice shown in admin health diagnostics',
+      createdAt: previous?.createdAt ?? now,
+      updatedAt: now,
+    });
 
     const auditLog = createAdminAuditLog({
       eventName: 'MAINTENANCE_MODE_TOGGLED',
@@ -5612,7 +5761,7 @@ export async function buildApp(
 
     return reply.status(200).send({
       message: `System maintenance mode ${input.inMaintenance ? 'enabled' : 'disabled'}.`,
-      inMaintenance: systemInMaintenance,
+      inMaintenance: input.inMaintenance,
       auditLog,
     });
   });
@@ -5624,9 +5773,15 @@ export async function buildApp(
   // Routes: apps/api/src/search-routes.ts (ADR-022, plan TS-12).
   registerSearchRoutes(app, {
     extractUser,
+    hasHiringMembership,
     maybeExtractUser,
     dispatchJob,
     viewerIsConnected,
+    recordsSearchHistory: async () =>
+      isParkedFeatureEnabled(
+        await storage.featureFlags.get('FEATURE_SEARCH_HISTORY'),
+        isDeployed(env)
+      ),
     searchHistoryByUserId,
     jobsById,
     skillsById,
@@ -6652,6 +6807,7 @@ export async function buildApp(
       !appliedToViewer &&
       !canViewProfile(profile, session?.userId, (session?.roles ?? []) as Role[], {
         isConnected: viewerIsConnected(session?.userId, profile),
+        hasHiringMembership: hasHiringMembership(session?.userId),
       })
     ) {
       throw new DomainError(
@@ -6666,7 +6822,7 @@ export async function buildApp(
     const seesUnverified =
       isOwnerOrAdmin ||
       appliedToViewer ||
-      (!!session && session.roles.some((r) => ['recruiter', 'hiring_manager'].includes(r)));
+      (!!session && isVerifiedHiringViewer(session.roles, hasHiringMembership(session.userId)));
     return { profile, userId: profile.userId, isOwnerOrAdmin, seesUnverified };
   };
 

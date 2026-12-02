@@ -164,8 +164,10 @@ describe('Erasure removes the person from in-memory modules (C-05)', () => {
 
     await erase(u.token);
     const received = await call('GET', `/api/v1/skills/endorsements/recipients/${u.userId}`);
+    // An erased person's profile is gone or no longer readable (GAP-219 applies
+    // profile privacy here); either way nothing they received is listed.
     if (received.status === 200) expect(received.body.endorsements).toHaveLength(0);
-    else expect(received.status).toBe(404);
+    else expect([403, 404]).toContain(received.status);
     const history = await call('GET', '/api/v1/skills/endorsements/my/given', v.token);
     expect(history.status).toBe(200);
     expect(

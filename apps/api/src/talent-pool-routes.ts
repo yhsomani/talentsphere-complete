@@ -6,6 +6,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import {
   addCandidateToPool,
+  canViewProfile,
   createTalentPool,
   DomainError,
   generateTalentPoolIntelligence,
@@ -16,6 +17,7 @@ import {
   type Job,
   type JobApplication,
   type OrgAction,
+  type Profile,
   type Skill,
   type TalentPool,
   type TalentPoolMember,
@@ -31,10 +33,12 @@ import type { StoredOrgMembership } from './storage/index.js';
 
 export interface TalentPoolRouteDeps {
   extractUser(req: FastifyRequest): AuthPayload;
+  hasHiringMembership(userId: string | undefined): boolean;
   memberMay(userId: string, orgId: string, action: OrgAction): boolean;
   auditLogs: { push(entry: unknown): void };
   orgMembershipsByUserId: ReadonlyMap<string, StoredOrgMembership[]>;
-  profilesByUserId: ReadonlyMap<string, { id: string; userId: string; privacy?: string }>;
+  profilesByUserId: ReadonlyMap<string, Profile>;
+  viewerIsConnected(viewerId: string | undefined, profile: { userId: string }): boolean;
   jobsByOrgId: ReadonlyMap<string, Job[]>;
   applicationsByCandidateId: ReadonlyMap<string, JobApplication[]>;
   evidenceBySubjectId: ReadonlyMap<string, Evidence[]>;
@@ -45,10 +49,12 @@ export interface TalentPoolRouteDeps {
 export function registerTalentPoolRoutes(app: FastifyInstance, deps: TalentPoolRouteDeps): void {
   const {
     extractUser,
+    hasHiringMembership,
     memberMay,
     auditLogs,
     orgMembershipsByUserId,
     profilesByUserId,
+    viewerIsConnected,
     jobsByOrgId,
     applicationsByCandidateId,
     evidenceBySubjectId,
@@ -203,6 +209,9 @@ export function registerTalentPoolRoutes(app: FastifyInstance, deps: TalentPoolR
       const candidateProfile =
         profilesByUserId.get(input.candidateId) ||
         Array.from(profilesByUserId.values()).find((p) => p.id === input.candidateId);
+      if (!candidateProfile) {
+        throw new DomainError('NOT_FOUND', 'Candidate not found.');
+      }
 
       // Check if candidate has applied to any jobs of this organization
       const orgJobs = jobsByOrgId.get(pool.orgId) || [];
@@ -239,6 +248,10 @@ export function registerTalentPoolRoutes(app: FastifyInstance, deps: TalentPoolR
         privacyLevel:
           (candidateProfile?.privacy as 'public' | 'recruiters_only' | 'private') || 'public',
         hasAppliedOrConsented: hasAppliedToOrg,
+        visibleToRecruiter: canViewProfile(candidateProfile, session.userId, session.roles, {
+          isConnected: viewerIsConnected(session.userId, candidateProfile),
+          hasHiringMembership: hasHiringMembership(session.userId),
+        }),
       };
 
       const member = addCandidateToPool(

@@ -175,18 +175,28 @@ describe('Portfolio Showcase Domain (F-26)', () => {
         canViewPortfolioProject(recruitersProject, { userId: strangerId, roles: ['candidate'] })
       ).toBe(false);
 
-      // Recruiter can view
+      // A recruiter who is a hiring member of an organization can view
       expect(
-        canViewPortfolioProject(recruitersProject, { userId: recruiterId, roles: ['recruiter'] })
+        canViewPortfolioProject(recruitersProject, {
+          userId: recruiterId,
+          roles: ['recruiter'],
+          hasHiringMembership: true,
+        })
       ).toBe(true);
 
-      // Hiring manager can view
+      // Hiring manager with a hiring membership can view
       expect(
         canViewPortfolioProject(recruitersProject, {
           userId: recruiterId,
           roles: ['hiring_manager'],
+          hasHiringMembership: true,
         })
       ).toBe(true);
+
+      // The self-chosen role alone is not enough (GAP-217)
+      expect(
+        canViewPortfolioProject(recruitersProject, { userId: recruiterId, roles: ['recruiter'] })
+      ).toBe(false);
     });
 
     it('enforces private visibility strictly to owner only', () => {

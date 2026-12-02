@@ -124,6 +124,15 @@ describe('Authentication & Profile Domain Integration (F-01, F-12)', () => {
       });
       const bobData = JSON.parse(bobRes.body);
       recruiterToken = bobData.token;
+      // A recruiter sees recruiter-only data as a hiring member of an
+      // organization, not by the self-chosen role alone (GAP-217, ADR-041).
+      const orgRes = await app.inject({
+        method: 'POST',
+        url: '/api/v1/organizations',
+        headers: { authorization: `Bearer ${recruiterToken}` },
+        payload: { name: 'auth-profile-hiring', slug: 'auth-profile-hiring' },
+      });
+      expect(orgRes.statusCode).toBe(201);
     });
 
     it('rejects /api/v1/profile/me without Authorization header', async () => {

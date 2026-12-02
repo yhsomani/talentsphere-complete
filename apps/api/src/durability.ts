@@ -189,6 +189,8 @@ export const DURABLE_ROUTES: ReadonlySet<string> = new Set([
   'GET /api/v1/feature-flags',
   'GET /api/v1/admin/feature-flags',
   'PUT /api/v1/admin/feature-flags/:key',
+  // Stored as the SYSTEM_MAINTENANCE feature flag.
+  'POST /api/v1/admin/maintenance',
   'GET /api/v1/admin/audit-logs',
   'POST /api/v1/settings/erasure/cancel',
   // Durable but missing from this list until GAP-046: erasure execution
@@ -225,6 +227,16 @@ export const STATELESS_ROUTES: ReadonlySet<string> = new Set([
   // Reads live health (database round trip, worker heartbeat, queue counts)
   // and stores nothing (GAP-040 sweep, 2026-12-01).
   'GET /api/v1/admin/health-diagnostics',
+  // Search reads live entities. It records history only where the parked
+  // FEATURE_SEARCH_HISTORY is on, which by default is never when deployed
+  // (GAP-040 residue, 2026-12-02); autocomplete and the command list keep nothing.
+  'GET /api/v1/search',
+  'GET /api/v1/search/autocomplete',
+  'GET /api/v1/search/commands',
+  // Moderation scan checks the submitted text and keeps nothing.
+  'POST /api/v1/moderation/scan',
+  // Development and test only (404 when deployed); reads the job queue.
+  'GET /api/v1/internal/worker-jobs',
 ]);
 
 export function routeKey(method: string, url: string | undefined): string {

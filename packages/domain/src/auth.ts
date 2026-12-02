@@ -234,6 +234,14 @@ export const PASSWORD_RESET_TTL_MS = 30 * 60 * 1000;
 /** Reset emails one account may be sent per hour; more requests are answered the same way but send nothing. */
 export const PASSWORD_RESET_MAX_PER_HOUR = 3;
 export const PASSWORD_RESET_WINDOW_MS = 60 * 60 * 1000;
+/**
+ * Retention (GAP-026, ADR-044): a reset record is deleted a day after it
+ * expired. By then it can neither be used nor count toward the hourly limit.
+ */
+export const PASSWORD_RESET_RETAIN_AFTER_EXPIRY_MS = 24 * 60 * 60 * 1000;
+export function passwordResetPurgeBefore(nowIso: string): string {
+  return new Date(Date.parse(nowIso) - PASSWORD_RESET_RETAIN_AFTER_EXPIRY_MS).toISOString();
+}
 
 export interface PasswordResetToken {
   id: string;

@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
+  isErasureDue,
+  passwordResetPurgeBefore,
   createDefaultUserSettings,
   updateUserSettings,
   requestAccountErasure,
@@ -273,5 +275,34 @@ describe('withProfileVisibility (C-25)', () => {
   });
   it('falls back to the stored value when there is no profile', () => {
     expect(withProfileVisibility(settings, undefined).profileVisibility).toBe('public');
+  });
+});
+
+describe('Scheduled erasure and retention (ADR-044)', () => {
+  const base = {
+    id: 'r1',
+    userId: 'u1',
+    gracePeriodEndsAt: '2026-12-15T00:00:00.000Z',
+    createdAt: '2026-12-01T00:00:00.000Z',
+    updatedAt: '2026-12-01T00:00:00.000Z',
+  };
+
+  it('is due only once the cancel window has ended', () => {
+    const open = { ...base, status: 'grace_period' as const };
+    expect(isErasureDue(open, '2026-12-14T23:59:59.000Z')).toBe(false);
+    expect(isErasureDue(open, '2026-12-15T00:00:00.000Z')).toBe(true);
+  });
+
+  it('resumes an interrupted run and ignores closed requests', () => {
+    expect(
+      isErasureDue({ ...base, status: 'processing' as const }, '2026-12-02T00:00:00.000Z')
+    ).toBe(true);
+    for (const status of ['cancelled', 'completed'] as const) {
+      expect(isErasureDue({ ...base, status }, '2027-01-30T00:00:00.000Z')).toBe(false);
+    }
+  });
+
+  it('keeps reset records for a day after they expire', () => {
+    expect(passwordResetPurgeBefore('2026-12-02T12:00:00.000Z')).toBe('2026-12-01T12:00:00.000Z');
   });
 });

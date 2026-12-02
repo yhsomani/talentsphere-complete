@@ -267,7 +267,12 @@ describe('Integration: activity score visibility (C-26, CF-34)', () => {
     ['platform_admin']
   );
 
-  const inject = async (method: 'GET' | 'PATCH', url: string, token: string, payload?: object) =>
+  const inject = async (
+    method: 'GET' | 'PATCH' | 'POST',
+    url: string,
+    token: string,
+    payload?: object
+  ) =>
     app.inject({
       method,
       url,
@@ -299,6 +304,12 @@ describe('Integration: activity score visibility (C-26, CF-34)', () => {
       const body = JSON.parse(res.payload);
       users[name] = { token: body.token, userId: body.user.id };
     }
+    // Recruiter-only data needs a hiring membership, not only the role (GAP-217).
+    const org = await inject('POST', '/api/v1/organizations', users.recruiter.token, {
+      name: 'Activity visibility hiring',
+      slug: 'activity-visibility-hiring',
+    });
+    expect(org.statusCode).toBe(201);
   });
 
   it('refuses another candidate when the profile is recruiters-only, and still serves a recruiter', async () => {
