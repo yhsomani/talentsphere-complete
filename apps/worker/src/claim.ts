@@ -55,6 +55,13 @@ export interface ClaimCycleResult {
 
 /** Default per-handler timeout; the claim lease must exceed it. */
 export const DEFAULT_HANDLER_TIMEOUT_MS = 30_000;
+/**
+ * How long a stopping worker waits for its current cycle (GAP-225): longer
+ * than one handler, so a send in flight is finished and acknowledged rather
+ * than cut and sent again, and shorter than the compose `stop_grace_period`
+ * (40 s), so the worker exits before Docker kills it.
+ */
+export const WORKER_STOP_DEADLINE_MS = 35_000;
 
 // The timer does not cancel the handler: it only stops waiting for it. Handlers
 // with external side effects must bound themselves below handlerTimeoutMs
