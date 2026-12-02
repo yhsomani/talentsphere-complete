@@ -53,12 +53,9 @@ export const ERASURE_LEDGER: Record<string, ErasureEntry> = {
   },
   challenge_submissions: {
     state: 'unverified',
-    note: 'Generic seed refused (check constraint); not exercised.',
+    note: 'Not seeded: the generic row is refused by a check constraint and no API flow was added; not exercised.',
   },
-  connections: {
-    state: 'unverified',
-    note: 'Generic seed refused (no-self-connection check); erasure removes them via storage.connections.eraseUser (read in code), not exercised here.',
-  },
+  connections: { state: 'erased' },
   contribution_scores: { state: 'not-written' },
   course_certificates: {
     state: 'retained',
@@ -80,21 +77,15 @@ export const ERASURE_LEDGER: Record<string, ErasureEntry> = {
   employer_reviews: { state: 'not-written' },
   employment_references: {
     state: 'unverified',
-    note: 'Generic seed refused (check constraint); deleted with the work history (read in code), not exercised here.',
+    note: 'Not seeded: the generic row is refused by a check constraint; deleted with the work history (read in code), not exercised here.',
   },
   entitlements: { state: 'erased' },
-  evidence: {
-    state: 'unverified',
-    note: 'Generic seed refused (not-null column); deleted by the core erasure step (read in code), not exercised here.',
-  },
+  evidence: { state: 'erased' },
   files: {
     state: 'unverified',
-    note: 'Generic seed refused (not-null column); covered by tests/pg/files.test.ts and tests/integration/erasure-file-failure.test.ts.',
+    note: 'Not seeded here: covered by tests/pg/files.test.ts and tests/integration/erasure-file-failure.test.ts.',
   },
-  import_batches: {
-    state: 'unverified',
-    note: 'Generic seed refused (check constraint); erased through importBatchesDeleteForOwner (read in code), not exercised here.',
-  },
+  import_batches: { state: 'erased' },
   instructor_endorsements: { state: 'not-written' },
   instructor_reputation_breakdown: { state: 'not-written' },
   interview_assessments: { state: 'not-written' },
@@ -117,18 +108,16 @@ export const ERASURE_LEDGER: Record<string, ErasureEntry> = {
     note: 'Observed kept: records which moderator reviewed an appeal. No decision recorded; owner to confirm (R-09b).',
   },
   moderation_reports: {
-    state: 'unverified',
-    note: 'Generic seed refused (check constraint); not exercised.',
+    state: 'retained',
+    decided: false,
+    note: "Observed kept: the reporter's row stays with their user id and the free text they wrote (details). No decision recorded; owner to confirm (R-09b), and consider clearing the free text on erasure.",
   },
   notification_preferences: {
     state: 'retained',
     decided: false,
     note: 'Observed kept: delivery preferences keyed by user id, no free text. No decision recorded; owner to confirm.',
   },
-  notifications: {
-    state: 'unverified',
-    note: 'Generic seed refused (check constraint); erased through notificationsDeleteForRecipient (read in code), not exercised here.',
-  },
+  notifications: { state: 'erased' },
   org_memberships: {
     state: 'retained',
     decided: false,
@@ -136,10 +125,7 @@ export const ERASURE_LEDGER: Record<string, ErasureEntry> = {
   },
   organization_members: { state: 'not-written' },
   organization_memberships: { state: 'not-written' },
-  password_reset_tokens: {
-    state: 'unverified',
-    note: 'Generic seed refused (check constraint); erased through passwordResets.eraseUser (read in code), not exercised here.',
-  },
+  password_reset_tokens: { state: 'erased' },
   platform_config: { state: 'not-written' },
   portfolio_projects: { state: 'erased' },
   profiles: {
@@ -153,10 +139,7 @@ export const ERASURE_LEDGER: Record<string, ErasureEntry> = {
   reputation_recovery_plans: { state: 'not-written' },
   reputation_scores: { state: 'not-written' },
   reputation_signals: { state: 'not-written' },
-  resume_exports: {
-    state: 'unverified',
-    note: 'Generic seed refused (check constraint); erased with the resumes (read in code), not exercised here.',
-  },
+  resume_exports: { state: 'erased' },
   resumes: { state: 'erased' },
   revoked_sessions: {
     state: 'retained',
@@ -170,21 +153,18 @@ export const ERASURE_LEDGER: Record<string, ErasureEntry> = {
   skill_endorsements: { state: 'not-written' },
   skill_freshness: {
     state: 'unverified',
-    note: 'Generic seed refused (check constraint); not exercised.',
+    note: 'Not seeded: the generic row is refused by a check constraint; not exercised.',
   },
   skill_freshness_history: {
     state: 'retained',
     decided: false,
     note: 'Observed kept: freshness scores and dates keyed to the person. No decision recorded; owner to confirm (R-09b).',
   },
-  skill_signals: {
-    state: 'unverified',
-    note: 'Generic seed refused (check constraint); not exercised.',
-  },
+  skill_signals: { state: 'erased' },
   stripe_customers: { state: 'erased' },
   subscriptions: {
     state: 'unverified',
-    note: 'Generic seed refused (check constraint); billing erasure removes them (read in code), not exercised here.',
+    note: 'Not seeded: needs Stripe billing; billing erasure removes them (read in code), not exercised here.',
   },
   talent_pool_members: { state: 'not-written' },
   talent_pools: { state: 'not-written' },

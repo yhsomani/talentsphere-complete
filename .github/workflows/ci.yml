@@ -158,16 +158,15 @@ jobs:
           path: test-results/performance/
           retention-days: 30
 
-  # Known advisories in production dependencies (GAP-232). Informational for
-  # now: zod and react-router (high) are open, so a failing result would only
-  # hide real regressions. Once those are bumped and `pnpm audit --prod
-  # --audit-level=high` is clean, drop continue-on-error and make this job a
-  # required check in the branch protection rules.
+  # Known advisories in production dependencies (GAP-232, ADR-046). The
+  # production baseline is clean, so this fails the check when a high or
+  # critical advisory appears, whether from a new dependency or a newly
+  # published advisory. Make it a required check in the branch protection rules
+  # to block merges on it. Dev and test tooling is not audited here.
   audit:
-    name: Dependency audit (informational)
+    name: Dependency audit
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
 
