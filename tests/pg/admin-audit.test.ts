@@ -142,4 +142,36 @@ describe('admin audit log (pg)', () => {
     const row = await pool.query('SELECT status FROM public.users WHERE id = $1', [user.id]);
     expect(row.rows[0].status).toBe('active');
   });
+
+  // GAP-210 (migration 00067): pipeline moves made this table large, and the
+  // only index served the unfiltered newest-first view. The query below is the
+  // one `PgAdminAuditStore.list` runs.
+  it('serves the actor and event filters from an index on a larger table', async () => {
+    await pool.query(`
+      INSERT INTO public.admin_audit_logs (id, event_name, actor_id, metadata, created_at)
+      SELECT gen_random_uuid(),
+             CASE WHEN g % 500 = 0 THEN 'auth.password_changed' ELSE 'application.status_changed' END,
+             'actor-' || (g % 200),
+             '{}'::jsonb,
+             now() - (g || ' seconds')::interval
+      FROM generate_series(1, 5000) AS g`);
+    await pool.query('ANALYZE public.admin_audit_logs');
+
+    const plan = async (actorId: string | null, eventName: string | null) => {
+      const { rows } = await pool.query(
+        `EXPLAIN (FORMAT JSON) SELECT * FROM public.admin_audit_logs
+          WHERE ($1::text IS NULL OR actor_id = $1)
+            AND ($2::text IS NULL OR event_name = $2)
+          ORDER BY created_at DESC, id DESC
+          LIMIT $3`,
+        [actorId, eventName, 50]
+      );
+      return JSON.stringify(rows[0]['QUERY PLAN']);
+    };
+
+    expect(await plan('actor-7', null)).toContain('idx_admin_audit_logs_actor_created');
+    expect(await plan(null, 'auth.password_changed')).toContain(
+      'idx_admin_audit_logs_event_created'
+    );
+  });
 });
