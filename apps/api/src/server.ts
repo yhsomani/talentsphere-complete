@@ -4332,6 +4332,10 @@ export async function buildApp(
     const resumes = resumesByUserId.get(session.userId) || [];
     const portfolio = portfolioProjectsByUserId.get(session.userId) || [];
     const gamification = gamificationProfilesByUserId.get(session.userId);
+    // Freshness records are keyed by profile id (GAP-213: they were not exported).
+    const skillFreshness = Array.from(skillFreshnessByCandidateId.get(profile.id)?.values() ?? []);
+    // Résumé exports are keyed by résumé id; include every export of the person's résumés.
+    const resumeExports = resumes.flatMap((resume) => resumeExportsByResumeId.get(resume.id) || []);
 
     const now = new Date().toISOString();
     const exportBundle = compileDataExportArchive({
@@ -4355,6 +4359,8 @@ export async function buildApp(
       referencesGiven: referencesGiven as any,
       messagesSent: messagesSent as any,
       notifications: notifications as any,
+      skillFreshness: skillFreshness as any,
+      resumeExports: resumeExports as any,
       nowIso: now,
     });
 

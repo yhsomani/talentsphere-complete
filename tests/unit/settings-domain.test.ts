@@ -215,6 +215,34 @@ describe('Account Settings, Privacy & GDPR Erasure Domain (F-15, §31, BR-06)', 
       expect(exportBundle.portfolio).toHaveLength(1);
       expect(exportBundle.gamification?.totalXp).toBe(350);
     });
+
+    it('includes skill freshness records and résumé exports (GAP-213)', () => {
+      const exportBundle = compileDataExportArchive({
+        user: mockUser,
+        profile: mockProfile,
+        settings: createDefaultUserSettings(userId),
+        skillFreshness: [{ id: 'sf-1', skillId: 'skill-ts', freshnessBand: 'fresh' }],
+        resumeExports: [{ id: 'rx-1', resumeId: 'res-1', format: 'markdown' }],
+      });
+
+      expect(exportBundle.skillFreshness).toEqual([
+        { id: 'sf-1', skillId: 'skill-ts', freshnessBand: 'fresh' },
+      ]);
+      expect(exportBundle.resumeExports).toEqual([
+        { id: 'rx-1', resumeId: 'res-1', format: 'markdown' },
+      ]);
+    });
+
+    it('leaves both new sections empty when none were passed', () => {
+      const exportBundle = compileDataExportArchive({
+        user: mockUser,
+        profile: mockProfile,
+        settings: createDefaultUserSettings(userId),
+      });
+
+      expect(exportBundle.skillFreshness).toEqual([]);
+      expect(exportBundle.resumeExports).toEqual([]);
+    });
   });
 });
 
