@@ -607,6 +607,18 @@ On 2026-11-26 the owner delegated every open decision in this repository to Clau
 - **Consequences:** a client that relied on a 403 for resumes must treat 404 the same way (no web code does). A person in several organizations must send `orgId` to the pool routes (the web app does not call them). An erasure can now fail until the object store is reachable, which is the intent.
 - **Verification:** `tests/integration/resumes.test.ts`, `tests/integration/route-trust-flags.test.ts`, `tests/security/api-security.test.ts`, `tests/pg/resumes.test.ts`, `tests/integration/talent-pool-org-resolution.test.ts`, `tests/integration/erasure-file-failure.test.ts` (fails on the old order). The erasure ledger, `tests/pg/erasure-completeness.test.ts`, found the retention gaps recorded as GAP-233 and GAP-234.
 
+### ADR-046 — Dependency scanning is informational until the baseline is clean; Fastify and pnpm bumped; log level pinned (GAP-227, GAP-232, GAP-235)
+
+- **Status:** IMPLEMENTED 2026-12-02 with the owner's approval of each protected-file change, given in the session.
+- **Context:** the council review asked for a dependency scan, a Fastify bump and a pnpm bump. `pnpm audit` showed a larger baseline than the review named, including high advisories in `zod` and `react-router`, so a blocking scan would fail every pull request at once.
+- **Decision:**
+  - CI has a separate `audit` job running `pnpm audit --prod --audit-level=high` with `continue-on-error: true`. It becomes a required check, and `continue-on-error` is removed, once the production baseline is clean.
+  - Dependabot opens weekly pull requests for npm and GitHub Actions, minor and patch updates grouped. It never merges.
+  - Fastify moves to 5.12.8 (fixes the confirmed Low advisory). pnpm moves to 11.29.0 inside the same major, because the pnpm advisory could not be confirmed and a major upgrade of the package manager is not justified by an unconfirmed advisory.
+  - The compose files default `LOG_LEVEL` to `info`; the code already refuses `debug` and `trace` when deployed.
+- **Consequences:** the baseline is visible on every pull request but does not block. `zod`, `react-router` and the `vitest` major are still open (GAP-235) and each needs its own approval.
+- **Verification:** frozen install, typechecks, lint, Vitest, the PostgreSQL suite and the migration test on the new lockfile; `docker compose config` on all three compose files.
+
 ## ADR review (2026-11-30)
 
 A documentation audit re-read every ADR against the code at `main` `466ba74` (merge of PR #154). Nothing above was rewritten; this section records what each decision's status is now. Labels: **Valid** (text and code agree), **Valid, text stale** (the decision holds but a sentence in it is no longer true), **Open** (accepted but not yet built), **Proposed**. Gaps are in [`governance/GAP_REGISTER.md`](../governance/GAP_REGISTER.md).
@@ -634,6 +646,6 @@ A documentation audit re-read every ADR against the code at `main` `466ba74` (me
 
 **Decisions recorded elsewhere.**
 
-- **Numbering collision (conflict C-13, open).** `ARCHITECTURE.md` §26 uses ADR-001 to ADR-011 for the implemented system and `SSOT.md` uses ADR-001 to ADR-013 for intent, with different meanings (for example, ARCHITECTURE ADR-001 is the Fastify monolith, SSOT ADR-001 is Supabase Auth). Until the owner picks a scheme, cite those numbers with their file ("ARCHITECTURE ADR-004", "SSOT ADR-004"). New ADRs continue from ADR-046 in this file (ADR-035 to ADR-045 are recorded above).
+- **Numbering collision (conflict C-13, open).** `ARCHITECTURE.md` §26 uses ADR-001 to ADR-011 for the implemented system and `SSOT.md` uses ADR-001 to ADR-013 for intent, with different meanings (for example, ARCHITECTURE ADR-001 is the Fastify monolith, SSOT ADR-001 is Supabase Auth). Until the owner picks a scheme, cite those numbers with their file ("ARCHITECTURE ADR-004", "SSOT ADR-004"). New ADRs continue from ADR-047 in this file (ADR-035 to ADR-046 are recorded above).
 - **SSOT intent overridden by accepted ADRs.** SSOT ADR-001 (Supabase Auth), ADR-005 (Stripe demo stubs) and ADR-009 / Amendment A.3 (Supabase Queues and Edge Functions) are contradicted by ADR-017, ADR-019 and TPD-06. The SSOT text is unchanged because amending it needs the owner.
 - **TPD-01 to TPD-10** are recorded as "Decided" only in [`product/TRANSFORMATION_PLAN.md`](../product/TRANSFORMATION_PLAN.md) §16, although code follows them (TPD-04 is `apps/api/src/parked.ts`; TPD-05 is why new stores read SQL). They were decided under the owner's delegated authority on 2026-11-26 and are cited here as decisions of record; TPD-10 is a recommendation only.

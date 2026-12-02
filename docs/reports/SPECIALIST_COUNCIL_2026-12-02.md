@@ -70,7 +70,7 @@ Verdict: **go with conditions for private staging; no-go for a public beta until
 | Priority | Item | Who |
 | --- | --- | --- |
 | P0 | Restore drill (T-004, GAP-101): key pair, bucket and lifecycle, healthcheck, systemd timer, spare machine, first timed recovery, recorded in `RECOVERY.md`. `verify-restore.sh` checks only the migration ledger and file rows; add row-count checks and a check that `talentsphere_app` grants exist | Owner for the drill; protected files for the script |
-| P0 | Pin `LOG_LEVEL` for `api` and `worker` in `deploy/*/compose.yaml`. The code refuses `debug` and `trace` since PR #167, so this only makes the default explicit | Owner (compose is protected) |
+| P0 (done, §9) | Pin `LOG_LEVEL` for `api` and `worker` in `deploy/*/compose.yaml`. The code refuses `debug` and `trace` since PR #167, so this only makes the default explicit | Owner (compose is protected) |
 | P0 | The single-writer lease does not block a beta: a second instance fails closed. It means no zero-downtime deploy, so state a brief restart window in the runbook. Do not change the lease | None |
 | P1 | CI dependency scan: add `.github/dependabot.yml` and a `pnpm audit --prod --audit-level=high` job; make it a required check only once the baseline is clean (GAP-232) | Owner |
 | P1 | Read both advisories, then bump `packageManager` (and the version in `ci.yml`) and `fastify` (in both `package.json` files) together; review the lockfile diff and run the CI gate (GAP-232) | Owner, on a branch the owner authorizes |
@@ -98,3 +98,18 @@ Done in a throwaway copy of `main` (dependencies installed there, not in the rep
 **Verification.** `tsc -b` and `tsc -p tests` clean; `pnpm lint` clean; Vitest 1,784 of 1,784 (182 files); the PostgreSQL suite 105 of 105 (33 files); `node --test scripts/tests/migration-integrity.test.mjs` 5 of 5. Playwright was not run: no screen changed, the web app never calls the pool routes and the e2e pool spec passes `orgId`.
 
 **Not done, and why.** The ownership sweep (needs real fixtures per route, so the open part of GAP-231). The worker redelivery test: Brevo receives the key only as a message header (`apps/worker/src/email/brevo.ts:44`), so a crash between a send and its acknowledgement can still send twice (GAP-225). Every protected-file item in §6, and every owner decision in §4, because AGENTS.md says a general request does not authorize them.
+
+## 9. Protected-file follow-up (2026-12-02, owner-approved)
+
+You approved three protected-file items in the session (the pnpm and Fastify bump, dependency scanning, the compose `LOG_LEVEL` pin), so they were changed. Everything else in §6 stays untouched.
+
+| Change | Files | Result |
+| --- | --- | --- |
+| Fastify `^5.12.5` to `^5.12.8` | `package.json`, `apps/api/package.json`, `pnpm-lock.yaml` | The advisory `GHSA-389g-gv7q-r4x8` is confirmed by `pnpm audit` (affects 5.12.2 to 5.12.5, Low) and no longer reported. The lockfile also moved `find-my-way` 9.9.0 to 9.10.2 |
+| pnpm 11.7.0 to 11.29.0 | `package.json`, `.github/workflows/ci.yml` (and `README.md`, `CLAUDE.md` text) | `GHSA-vhr2-359g-qgjm` is UNVERIFIED: GitHub answers 404 and no reviewer recognised the ID. The bump stays inside the 11 line, so a claimed affected range of 11.5.3 to 11.28.0 would be cleared; if the advisory is not real the bump is harmless |
+| `LOG_LEVEL: ${LOG_LEVEL:-info}` for `api` and `worker` | `deploy/oracle/compose.yaml`, `compose.supabase.yaml`, `deploy/coolify/compose.yaml` | `docker compose config` resolves `info` in all three |
+| Dependabot and an informational audit job | `.github/dependabot.yml`, `.github/workflows/ci.yml` | The job runs `pnpm audit --prod --audit-level=high` with `continue-on-error: true`, because the baseline is not clean (below) |
+
+**The audit found more than the review named (GAP-235).** After the Fastify bump `pnpm audit` still reports 27 advisories: 2 critical and 3 high in test and dev tooling, 3 high in production dependencies (`zod` and `react-router`), the rest moderate or low. The `zod` one matters most, since every API route parses its input with it. None of these was bumped: they were not among the approved items, and `vitest` 3 to 4 is a major upgrade. They need their own approval.
+
+**Verification** on the new lockfile, in a throwaway copy: `pnpm install --frozen-lockfile`, `tsc -b`, `tsc -p tests`, `pnpm lint`, Vitest 1,784 of 1,784, the PostgreSQL suite 105 of 105, the migration test 5 of 5. The new CI jobs themselves run for the first time on the pull request.

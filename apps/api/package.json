@@ -19,7 +19,7 @@
     "@talentsphere/config": "workspace:*",
     "@talentsphere/contracts": "workspace:*",
     "@talentsphere/domain": "workspace:*",
-    "fastify": "^5.12.5",
+    "fastify": "^5.12.8",
     "pg": "^8.23.1",
     "stripe": "^23.0.1",
     "zod": "^3.25.76"

@@ -128,7 +128,7 @@ repository actually requires today.
 | `AUTH_ACCOUNT_FAILURE_MAX`     | Failed sign-ins per account (any address) per 15 minutes before 429 (default 50). |
 | `RATE_LIMIT_MAX_REQUESTS` / `RATE_LIMIT_WINDOW_MS` | Global limiter per signed-in account (per address when anonymous); default 300 per minute. |
 | `TRUST_PROXY`                  | **Required behind a load balancer** (e.g. `1`): otherwise every anonymous client shares the proxy's address and one rate-limit bucket. |
-| `LOG_LEVEL`                    | `info` (default). `debug` and `trace` are refused in production and staging (GAP-227): verbose logs can carry personal data. The compose files do not pin it yet. |
+| `LOG_LEVEL`                    | `info` (default). `debug` and `trace` are refused in production and staging (GAP-227): verbose logs can carry personal data. The compose files set it to `info` unless `LOG_LEVEL` is exported (GAP-227). |
 
 `apps/api/src/index.ts` refuses to start in a deployed environment when a **checked**
 rule is broken and prints which ones (`productionConfigProblems()` in

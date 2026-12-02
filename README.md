@@ -42,7 +42,7 @@ batch leases and multi-store erasure have unresolved recovery risks. See the
 
 ## Local development
 
-Use Node 24 (the CI runtime), pnpm 11.7.0 (the root `packageManager`), and a local
+Use Node 24 (the CI runtime), pnpm 11.29.0 (the root `packageManager`), and a local
 PostgreSQL database. The commands below are operator setup instructions. **Agents
 must follow [AGENTS.md](AGENTS.md): installs, builds, emitting typechecks and cache
 writes require explicit authorization because build files are read-only.**

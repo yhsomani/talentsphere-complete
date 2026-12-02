@@ -11,6 +11,7 @@ services:
     init: true
     environment:
       NODE_ENV: staging
+      LOG_LEVEL: ${LOG_LEVEL:-info}
       PORT: "4000"
       HOST: "0.0.0.0"
       STORAGE: pg
@@ -36,6 +37,7 @@ services:
     init: true
     environment:
       NODE_ENV: staging
+      LOG_LEVEL: ${LOG_LEVEL:-info}
       STORAGE: pg
       DATABASE_URL: ${DATABASE_URL:?Required server-only Supabase Postgres connection string}
       SUPABASE_PROJECT_REF: qidckctwrkxyiwworchd
