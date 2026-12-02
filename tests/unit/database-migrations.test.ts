@@ -638,6 +638,22 @@ describe('Career goals (migration 00066, TS-13)', () => {
     expect(sql).not.toMatch(/DROP TABLE|DROP COLUMN|DELETE FROM|TRUNCATE|UPDATE public/i);
   });
 });
+describe('Admin audit filter indexes (migration 00067, GAP-210)', () => {
+  it('adds the two filter indexes and changes nothing else', () => {
+    const sql = fs.readFileSync(
+      path.resolve('supabase/migrations/00067_admin_audit_log_filter_indexes.sql'),
+      'utf8'
+    );
+    expect(sql).toContain(
+      'CREATE INDEX IF NOT EXISTS idx_admin_audit_logs_actor_created ON public.admin_audit_logs (actor_id, created_at DESC, id DESC)'
+    );
+    expect(sql).toContain(
+      'CREATE INDEX IF NOT EXISTS idx_admin_audit_logs_event_created ON public.admin_audit_logs (event_name, created_at DESC, id DESC)'
+    );
+    expect(sql).not.toMatch(/DROP |DELETE FROM|TRUNCATE|UPDATE public|ALTER TABLE/i);
+  });
+});
+
 describe('Notification types: database and domain agree (migration 00044)', () => {
   it('the CHECK constraint lists exactly the domain NotificationType values', async () => {
     const { NOTIFICATION_TYPES } = await import('../../packages/domain/src/notifications.js');

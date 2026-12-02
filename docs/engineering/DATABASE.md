@@ -296,7 +296,7 @@ are extracted from `CREATE TABLE` statements; alterations/policies are not table
 creation, and presence does not establish applied state or runtime use. For column
 bounds, foreign keys and indexes, read the linked SQL rather than a duplicate DDL.
 
-66 numbered migrations; 118 distinct table names in 119 CREATE TABLE statements
+67 numbered migrations; 118 distinct table names in 119 CREATE TABLE statements
 (`feature_flags` is created in both 00001 and 00051 with `IF NOT EXISTS`, so the
 00051 definition and its defaults are ignored). No migration drops or renames a
 table. This is not a live schema count.
@@ -369,6 +369,7 @@ table. This is not a live schema count.
 | [00064_moderation_people_are_users.sql](../../supabase/migrations/00064_moderation_people_are_users.sql) | Re-points `moderation_reports.reporter_id`/`resolved_by` and `moderation_appeals.appellant_id`/`reviewed_by` from `profiles` to `users`, as the API writes and the 00017 RLS policies assume (as 00043 did for work history; TS-03) |
 | [00065_import_batches.sql](../../supabase/migrations/00065_import_batches.sql) | Creates `import_batches` (owner user, source, status `ready_for_review`/`applied`/`undone`, parsed entries as JSONB, review and undo windows; `owner_id` cascades); RLS enabled with no client policy; revokes `anon`/`authenticated`. The raw file is not stored (ADR-033, TS-08) |
 | [00066_career_goals.sql](../../supabase/migrations/00066_career_goals.sql) | Creates `career_goals` (one row per user, the target role title; `user_id` is the key and cascades); RLS enabled with no client policy; revokes `anon`/`authenticated`. The gap list and steps are computed on read and not stored (ADR-034, TS-13) |
+| [00067_admin_audit_log_filter_indexes.sql](../../supabase/migrations/00067_admin_audit_log_filter_indexes.sql) | Adds `idx_admin_audit_logs_actor_created` and `idx_admin_audit_logs_event_created` on `admin_audit_logs` so the admin view's actor and event filters stop scanning the table (GAP-210). Indexes only; no data read or changed. The table has no retention yet |
 
 ---
 

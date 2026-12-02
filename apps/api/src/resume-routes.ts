@@ -17,6 +17,7 @@ import {
   type ResumeExport,
 } from '@talentsphere/domain';
 import type { ResumeStore } from './storage/resume-store.js';
+import { RecordWriteGuard } from './storage/write-guard.js';
 import {
   CreateResumeInputSchema,
   ExportResumeInputSchema,
@@ -49,6 +50,7 @@ export function registerResumeRoutes(app: FastifyInstance, deps: ResumeRouteDeps
     resumeExportsByResumeId,
     profilesByUserId,
   } = deps;
+  const guard = new RecordWriteGuard();
 
   app.post('/api/v1/resumes', async (req: FastifyRequest, reply: FastifyReply) => {
     const session = extractUser(req);
@@ -106,17 +108,26 @@ export function registerResumeRoutes(app: FastifyInstance, deps: ResumeRouteDeps
       }
 
       const input = UpdateResumeInputSchema.parse(req.body || {});
-      const updated = updateResumeEntity(resume, input);
-      await storage.resumes.save(updated);
-      resumesById.set(updated.id, updated);
+      // One edit at a time per résumé: an overlapping one is a 409, so SQL and
+      // the Map cannot end up holding different versions (GAP-212).
+      const updated = await guard.run(`resume:${id}`, async () => {
+        const current = resumesById.get(id);
+        if (!current) {
+          throw new DomainError('NOT_FOUND', `Resume with ID "${id}" not found.`);
+        }
+        const next = updateResumeEntity(current, input);
+        await storage.resumes.save(next);
+        resumesById.set(next.id, next);
 
-      // Update in user list
-      const userResumes = resumesByUserId.get(session.userId) || [];
-      const idx = userResumes.findIndex((r) => r.id === updated.id);
-      if (idx !== -1) {
-        userResumes[idx] = updated;
-        resumesByUserId.set(session.userId, userResumes);
-      }
+        // Update in user list
+        const userResumes = resumesByUserId.get(session.userId) || [];
+        const idx = userResumes.findIndex((r) => r.id === next.id);
+        if (idx !== -1) {
+          userResumes[idx] = next;
+          resumesByUserId.set(session.userId, userResumes);
+        }
+        return next;
+      });
 
       return reply.status(200).send({ resume: updated });
     }
@@ -207,17 +218,25 @@ export function registerResumeRoutes(app: FastifyInstance, deps: ResumeRouteDeps
         throw new DomainError('FORBIDDEN', 'Access denied to resume export.');
       }
 
-      const softDeleted = softDeleteResumeExport(exportItem);
-      await storage.resumes.saveExport(softDeleted);
-      resumeExportsById.set(softDeleted.id, softDeleted);
+      // One write at a time per export, as for résumé edits (GAP-212).
+      const softDeleted = await guard.run(`resumeExport:${exportId}`, async () => {
+        const current = resumeExportsById.get(exportId);
+        if (!current) {
+          throw new DomainError('NOT_FOUND', `Resume export with ID "${exportId}" not found.`);
+        }
+        const next = softDeleteResumeExport(current);
+        await storage.resumes.saveExport(next);
+        resumeExportsById.set(next.id, next);
 
-      // Update in list
-      const resumeExports = resumeExportsByResumeId.get(softDeleted.resumeId) || [];
-      const idx = resumeExports.findIndex((e) => e.id === softDeleted.id);
-      if (idx !== -1) {
-        resumeExports[idx] = softDeleted;
-        resumeExportsByResumeId.set(softDeleted.resumeId, resumeExports);
-      }
+        // Update in list
+        const resumeExports = resumeExportsByResumeId.get(next.resumeId) || [];
+        const idx = resumeExports.findIndex((e) => e.id === next.id);
+        if (idx !== -1) {
+          resumeExports[idx] = next;
+          resumeExportsByResumeId.set(next.resumeId, resumeExports);
+        }
+        return next;
+      });
 
       return reply.status(200).send({
         message: 'Resume export soft-deleted (BR-26)',

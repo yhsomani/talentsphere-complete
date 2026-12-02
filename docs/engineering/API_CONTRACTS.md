@@ -179,6 +179,8 @@ Paths have the `/api/v1` prefix. Each row names the requirement it comes from.
 | `POST /settings/erasure/execute` | 400 / 422 / 409 / 429 | See the table above (AMD-01) |
 | `POST /evidence/:id/dispute` | 409 `CONFLICT`; 422 `INVALID_STATE_TRANSITION` | Already disputed and awaiting review; the record is revoked (AMD-19) |
 | `POST /evidence/:id/revoke` | 409 `CONFLICT` | Already revoked (AMD-19) |
+| `PATCH /resumes/:id`, `DELETE /resumes/exports/:exportId`, `PATCH` and `DELETE /portfolio/projects/:id`, `POST /skills/freshness`, `POST /skills/:skillId/reverify` | 409 `CONFLICT` (`reason: concurrent_modification`) | Another write to the same record is in flight; reload and retry (GAP-212, `RecordWriteGuard`) |
+| `POST /skills/freshness/refresh-all` | 200 `{ message, skipped }` | `skipped` counts records left alone because a write to them was in flight; run it again to include them (GAP-212) |
 | `POST /jobs/:id/apply` | 422 `INVALID_STATE_TRANSITION` | An attached evidence record is revoked or expired (AMD-19) |
 | `GET /evidence/:id`, `GET /evidence/subject/:subjectId` | 200 / 403 / 404 unchanged | Non-owners other than admins get the record without its internal metadata (K-03) |
 | `POST /notifications/mark-read` | 422 `VALIDATION_FAILED` | Neither `"all": true` nor a non-empty `notificationIds` (e.g. `{}`) (AMD-20) |

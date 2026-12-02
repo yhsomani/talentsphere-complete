@@ -209,4 +209,40 @@ describe('Portfolio persistence', () => {
       expect(await count(table)).toBe(0);
     }
   });
+
+  // GAP-212: two overlapping edits of one project used to both succeed and
+  // could leave SQL and the API holding different titles. The second is now a
+  // 409, and the survivor is the same in both.
+  it('refuses an overlapping edit and keeps SQL and the API in step (GAP-212)', async () => {
+    const reg = await call(app, 'POST', '/api/v1/auth/register', undefined, {
+      email: 'racer@portfolio-pg.example',
+      password,
+      fullName: 'Portfolio racer',
+      role: 'candidate',
+    });
+    expect(reg.status).toBe(201);
+    const token = reg.data.token as string;
+    const created = await call(app, 'POST', '/api/v1/portfolio/projects', token, {
+      title: 'Start',
+      description: 'A project to edit twice at once.',
+    });
+    expect(created.status).toBe(201);
+    const id = created.data.project.id as string;
+
+    const [a, b] = await Promise.all([
+      call(app, 'PATCH', `/api/v1/portfolio/projects/${id}`, token, { title: 'Edit A' }),
+      call(app, 'PATCH', `/api/v1/portfolio/projects/${id}`, token, { title: 'Edit B' }),
+    ]);
+    expect([a.status, b.status].sort()).toEqual([200, 409]);
+    const winner = a.status === 200 ? 'Edit A' : 'Edit B';
+
+    const stored = (
+      await pool.query('SELECT title FROM public.portfolio_projects WHERE id = $1', [id])
+    ).rows[0].title;
+    const served = (await call(app, 'GET', '/api/v1/portfolio/projects', token)).data.projects.find(
+      (p: Json) => p.id === id
+    ).title;
+    expect(stored).toBe(winner);
+    expect(served).toBe(winner);
+  });
 });

@@ -180,4 +180,37 @@ describe('Résumé persistence', () => {
     expect(await count('resumes')).toBe(0);
     expect(await count('resume_exports')).toBe(0);
   });
+
+  // GAP-212: the résumé store writes SQL then the Map. Two overlapping edits of
+  // one résumé used to both succeed and could leave them holding different
+  // versions. The second is now refused (409, as persist() does) and the
+  // survivor is the same in SQL and in what the API serves.
+  it('refuses an overlapping edit and keeps SQL and the API in step (GAP-212)', async () => {
+    const reg = await call(app, 'POST', '/api/v1/auth/register', undefined, {
+      email: 'racer@resume-pg.example',
+      password,
+      fullName: 'Resume racer',
+      role: 'candidate',
+    });
+    expect(reg.status).toBe(201);
+    const token = reg.data.token as string;
+    const created = await call(app, 'POST', '/api/v1/resumes', token, { title: 'Start' });
+    expect(created.status).toBe(201);
+    const id = created.data.resume.id as string;
+
+    const [a, b] = await Promise.all([
+      call(app, 'PATCH', `/api/v1/resumes/${id}`, token, { title: 'Edit A' }),
+      call(app, 'PATCH', `/api/v1/resumes/${id}`, token, { title: 'Edit B' }),
+    ]);
+    expect([a.status, b.status].sort()).toEqual([200, 409]);
+    const winner = a.status === 200 ? 'Edit A' : 'Edit B';
+
+    const stored = (await pool.query('SELECT title FROM public.resumes WHERE id = $1', [id]))
+      .rows[0].title;
+    const served = (await call(app, 'GET', '/api/v1/resumes', token)).data.resumes.find(
+      (r: Json) => r.id === id
+    ).title;
+    expect(stored).toBe(winner);
+    expect(served).toBe(winner);
+  });
 });
