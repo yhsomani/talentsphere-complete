@@ -40,7 +40,7 @@ Recorded so that they are decisions, not omissions. Review before real users; ow
 - `GET /feedback/aggregate-insights` stays anonymous: it returns category counts across organisations, suppressed below the ADR-028 threshold of 10. `POST /moderation/scan` requires sign-in since 2026-12-01, so the abuse filter cannot be tuned against anonymously (GAP-011).
 
 - No CAPTCHA, by decision: SSOT HDN-008 says never to gate on one. Rate limits and the lockout counters are the control. If abuse appears on registration, password reset or a public form, use a non-interactive challenge (Cloudflare Turnstile); a new subprocessor needs the owner (council review D6).
-- Dependency advisories (GAP-232, GAP-235, ADR-047): `pnpm audit --prod` reports no known vulnerabilities, and the `Dependency audit` CI job fails on a high or critical advisory in a production dependency (making it a required check is a branch-protection setting). One high remains in a `zod` 3 copy that comes only with the Reticle dev tooling. The pnpm advisory `GHSA-vhr2-359g-qgjm` could not be confirmed (GitHub answers 404); pnpm is on 11.29.0 as a precaution.
+- Dependency advisories (GAP-232, GAP-235, ADR-047): `pnpm audit --prod` reports no known vulnerabilities, and the `Dependency audit` CI job fails on a high or critical advisory in a production dependency (making it a required check is a branch-protection setting). The full `pnpm audit`, dev tooling included, also reports none since Reticle moved to 3.11.1. The pnpm advisory `GHSA-vhr2-359g-qgjm` could not be confirmed (GitHub answers 404); pnpm is on 11.29.0 as a precaution.
 
 Next review of this list: before the first real users, and no later than 2027-03-01.
 
