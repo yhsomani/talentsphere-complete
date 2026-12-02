@@ -128,14 +128,15 @@ repository actually requires today.
 | `AUTH_ACCOUNT_FAILURE_MAX`     | Failed sign-ins per account (any address) per 15 minutes before 429 (default 50). |
 | `RATE_LIMIT_MAX_REQUESTS` / `RATE_LIMIT_WINDOW_MS` | Global limiter per signed-in account (per address when anonymous); default 300 per minute. |
 | `TRUST_PROXY`                  | **Required behind a load balancer** (e.g. `1`): otherwise every anonymous client shares the proxy's address and one rate-limit bucket. |
+| `LOG_LEVEL`                    | `info` (default). `debug` and `trace` are refused in production and staging (GAP-227): verbose logs can carry personal data. The compose files do not pin it yet. |
 
 `apps/api/src/index.ts` refuses to start in a deployed environment when a **checked**
 rule is broken and prints which ones (`productionConfigProblems()` in
 `packages/config/src/env.ts`). Checked at boot: `TOKEN_SECRET` (present, at least 32
 characters, not a published test secret), `DATABASE_URL` (not the local default, not the
 transaction pooler, Supabase project ref and `sslmode=verify-full` when hosted), `STORAGE`
-(not `memory`), the PBKDF2 iteration floor, HTTPS `APP_URL` when email or Stripe is on, and,
-in production only, localhost CORS and `BILLING_MODE=simulated`. Staging may simulate
+(not `memory`), the PBKDF2 iteration floor, HTTPS `APP_URL` when email or Stripe is on, `LOG_LEVEL`
+(not `debug` or `trace`) and, in production only, localhost CORS and `BILLING_MODE=simulated`. Staging may simulate
 billing and allow a localhost origin. Deployed boot also refuses an unset `TRUST_PROXY`
 (set the proxy hop count, or `false` when clients connect directly), and every environment
 refuses a zero or negative `AUTH_RATE_LIMIT_MAX_REQUESTS` or `RATE_LIMIT_*` value (GAP-072).
