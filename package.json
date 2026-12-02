@@ -5,7 +5,7 @@
   "description": "TalentSphere — PWA-first Career Operating System with verified Talent & Evidence Graph",
   "author": "TalentSphere Engineering",
   "license": "UNLICENSED",
-  "packageManager": "pnpm@11.7.0",
+  "packageManager": "pnpm@11.29.0",
   "scripts": {
     "dev": "pnpm --parallel --filter \"./apps/*\" dev",
     "build": "pnpm --recursive --filter \"./packages/*\" build && pnpm --recursive --filter \"./apps/*\" build",
@@ -29,7 +29,7 @@
     "@playwright/test": "^1.63.0",
     "@types/node": "^22.20.4",
     "@types/pg": "^8.23.1",
-    "fastify": "^5.12.5",
+    "fastify": "^5.12.8",
     "pg": "^8.23.1",
     "prettier": "^3.9.9",
     "typescript": "^5.9.3",

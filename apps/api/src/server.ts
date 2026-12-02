@@ -3837,7 +3837,8 @@ export async function buildApp(
       throw new DomainError('NOT_FOUND', `Resume with ID "${resumeId}" not found.`);
     }
     if (resume.userId !== userId) {
-      throw new DomainError('FORBIDDEN', 'Access denied to resume.');
+      // Same answer as a missing id, so resume ids cannot be probed (GAP-228).
+      throw new DomainError('NOT_FOUND', `Resume with ID "${resumeId}" not found.`);
     }
   }
 

@@ -85,7 +85,7 @@ export function registerResumeRoutes(app: FastifyInstance, deps: ResumeRouteDeps
       }
 
       if (resume.userId !== session.userId) {
-        throw new DomainError('FORBIDDEN', 'Access denied to resume.');
+        throw new DomainError('NOT_FOUND', `Resume with ID "${id}" not found.`);
       }
 
       return reply.status(200).send({ resume });
@@ -104,7 +104,7 @@ export function registerResumeRoutes(app: FastifyInstance, deps: ResumeRouteDeps
       }
 
       if (resume.userId !== session.userId) {
-        throw new DomainError('FORBIDDEN', 'Access denied to resume.');
+        throw new DomainError('NOT_FOUND', `Resume with ID "${id}" not found.`);
       }
 
       const input = UpdateResumeInputSchema.parse(req.body || {});
@@ -145,7 +145,7 @@ export function registerResumeRoutes(app: FastifyInstance, deps: ResumeRouteDeps
       }
 
       if (resume.userId !== session.userId) {
-        throw new DomainError('FORBIDDEN', 'Access denied to resume.');
+        throw new DomainError('NOT_FOUND', `Resume with ID "${id}" not found.`);
       }
 
       const input = ExportResumeInputSchema.parse(req.body || {});
@@ -190,7 +190,7 @@ export function registerResumeRoutes(app: FastifyInstance, deps: ResumeRouteDeps
       }
 
       if (resume.userId !== session.userId) {
-        throw new DomainError('FORBIDDEN', 'Access denied to resume.');
+        throw new DomainError('NOT_FOUND', `Resume with ID "${id}" not found.`);
       }
 
       const allExports = resumeExportsByResumeId.get(id) || [];
@@ -215,7 +215,7 @@ export function registerResumeRoutes(app: FastifyInstance, deps: ResumeRouteDeps
       }
 
       if (exportItem.userId !== session.userId) {
-        throw new DomainError('FORBIDDEN', 'Access denied to resume export.');
+        throw new DomainError('NOT_FOUND', `Resume export with ID "${exportId}" not found.`);
       }
 
       // One write at a time per export, as for résumé edits (GAP-212).

@@ -47,6 +47,7 @@ services:
     init: true
     environment:
       NODE_ENV: staging
+      LOG_LEVEL: ${LOG_LEVEL:-info}
       PORT: "4000"
       HOST: "0.0.0.0"
       STORAGE: pg
@@ -96,6 +97,7 @@ services:
     init: true
     environment:
       NODE_ENV: staging
+      LOG_LEVEL: ${LOG_LEVEL:-info}
       STORAGE: pg
       DATABASE_URL: postgresql://talentsphere_app:${APP_DB_PASSWORD:?Required}@db:5432/talentsphere
       APP_URL: https://${SITE_DOMAIN:?Required}

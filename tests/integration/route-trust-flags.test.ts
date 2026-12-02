@@ -178,9 +178,10 @@ describe('Route trust flags: review verification and resume ownership', () => {
         payload: { resumeId, coverLetter: 'Hello' },
       });
 
-    expect((await referral(outsiderResumeId)).statusCode).toBe(403);
+    // A foreign resume id answers like a missing one (GAP-228).
+    expect((await referral(outsiderResumeId)).statusCode).toBe(404);
     expect((await referral(crypto.randomUUID())).statusCode).toBe(404);
-    expect((await draft(other, outsiderResumeId)).statusCode).toBe(403);
+    expect((await draft(other, outsiderResumeId)).statusCode).toBe(404);
     expect((await draft(other, crypto.randomUUID())).statusCode).toBe(404);
 
     expect((await draft(other, ownResumeId)).statusCode).toBe(200);

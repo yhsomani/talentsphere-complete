@@ -1,5 +1,9 @@
 # TalentSphere — TESTING.md v6.0
 
+## Measured run after the specialist council follow-up (2026-12-02)
+
+On `main` at `4993bf2` plus the GAP-228 to GAP-231 change, in a throwaway copy (AGENTS.md forbids installs in the repository): `tsc -b` and `tsc -p tests` clean; `pnpm lint` clean; Vitest 1,784/1,784 (182 files); the PostgreSQL suite 105/105 (33 files, local PostgreSQL 16 with `TEST_DATABASE_URL`); `node --test scripts/tests/migration-integrity.test.mjs` 5/5. `pnpm build` and Playwright were not run: no screen changed. New suites: `tests/integration/talent-pool-org-resolution.test.ts`, `tests/integration/erasure-file-failure.test.ts` and `tests/pg/erasure-completeness.test.ts` (with the ledger in `tests/helpers/erasure-inventory.ts`). The older runs below remain the baseline for the end-to-end counts.
+
 ## Latest measured run (2026-12-01, branch of PR #156)
 
 At commit `fb83870` on `claude/project-thread-uz0s91`, in a throwaway copy: `pnpm build`, `pnpm typecheck` and `pnpm lint` passed; Vitest 1,714/1,714; the PostgreSQL suite 88/88; `node --test scripts/tests/migration-integrity.test.mjs` 5/5; Playwright 279/279 (Chromium). The generated mind map and [`EXECUTION_RESULTS.json`](../mindmap/quality/EXECUTION_RESULTS.json) describe this commit. Main's figures below stay the baseline until the PR merges.

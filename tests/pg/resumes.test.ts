@@ -167,11 +167,12 @@ describe('Résumé persistence', () => {
       status: 'deleted',
     });
 
-    expect((await call(app, 'GET', `/api/v1/resumes/${id}`, tokens.stranger)).status).toBe(403);
+    // A foreign id answers like a missing one (GAP-228).
+    expect((await call(app, 'GET', `/api/v1/resumes/${id}`, tokens.stranger)).status).toBe(404);
     expect(
       (await call(app, 'PATCH', `/api/v1/resumes/${id}`, tokens.stranger, { title: 'Mine now' }))
         .status
-    ).toBe(403);
+    ).toBe(404);
 
     const erased = await call(app, 'POST', '/api/v1/settings/erasure/execute', tokens.owner, {
       currentPassword: password,

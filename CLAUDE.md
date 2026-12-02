@@ -19,7 +19,7 @@ Read `docs/ARCHITECTURE.md` (what is built) before changing code. `docs/SSOT.md`
 
 ## Commands
 
-- Install: `pnpm install` (pnpm 11.7, pinned in `package.json`)
+- Install: `pnpm install` (pnpm 11.29, pinned in `package.json`)
 - Dev: `pnpm dev` (web, API and worker in parallel; API/worker require existing compiled output)
 - Test: `pnpm test` (Vitest: unit, integration, security). `pnpm test:pg` needs `TEST_DATABASE_URL`. `pnpm test:e2e` runs Playwright.
 - Lint: `pnpm lint` (Prettier check). Typecheck: `pnpm typecheck`. Build: `pnpm build`.

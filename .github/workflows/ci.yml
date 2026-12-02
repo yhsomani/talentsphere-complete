@@ -48,7 +48,7 @@ jobs:
       - name: Set up pnpm
         uses: pnpm/action-setup@v4
         with:
-          version: 11.7.0
+          version: 11.29.0
 
       - name: Set up Node
         uses: actions/setup-node@v4
@@ -157,3 +157,24 @@ jobs:
           name: performance-baseline
           path: test-results/performance/
           retention-days: 30
+
+  # Known advisories in production dependencies (GAP-232). Informational for
+  # now: zod and react-router (high) are open, so a failing result would only
+  # hide real regressions. Once those are bumped and `pnpm audit --prod
+  # --audit-level=high` is clean, drop continue-on-error and make this job a
+  # required check in the branch protection rules.
+  audit:
+    name: Dependency audit (informational)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.29.0
+
+      - name: Audit production dependencies
+        run: pnpm audit --prod --audit-level=high
