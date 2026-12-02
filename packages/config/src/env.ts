@@ -277,6 +277,11 @@ export function productionConfigProblems(env: ServerEnv): string[] {
   if (env.STORAGE === 'memory') {
     problems.push(`STORAGE=memory is not allowed in ${where} (data would be lost on restart)`);
   }
+  if (env.LOG_LEVEL === 'debug' || env.LOG_LEVEL === 'trace') {
+    problems.push(
+      `LOG_LEVEL=${env.LOG_LEVEL} is not allowed in ${where}; use info, warn or error (verbose logs can leak personal data)`
+    );
+  }
   // GAP-072: behind a proxy, an unset TRUST_PROXY puts every anonymous caller
   // in the proxy's rate-limit bucket. Deployed hosts must say which it is:
   // the number of proxy hops (e.g. 1), or "false" when clients connect directly.
