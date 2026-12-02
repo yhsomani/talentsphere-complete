@@ -13,7 +13,7 @@
     "clean": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\""
   },
   "dependencies": {
-    "@fastify/cors": "^10.1.0",
+    "@fastify/cors": "^11.4.3",
     "@fastify/helmet": "^13.1.1",
     "@fastify/rate-limit": "^11.3.0",
     "@talentsphere/config": "workspace:*",
