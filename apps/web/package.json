@@ -14,7 +14,7 @@
     "@talentsphere/ui": "workspace:*",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
-    "react-router-dom": "^7.18.4"
+    "react-router-dom": "^7.18.7"
   },
   "devDependencies": {
     "@reticlehq/react": "3.2.0",
@@ -24,6 +24,6 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^4.7.0",
     "typescript": "^5.9.3",
-    "vite": "^6.4.3"
+    "vite": "^6.4.6"
   }
 }
