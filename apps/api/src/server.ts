@@ -721,8 +721,11 @@ export async function buildApp(
   // Application drafts live in storage.applicationDrafts (F-36, migration 00019).
   const analyticsEvents: AnalyticsEvent[] = [];
 
-  // Feature flags live in storage.featureFlags (F-35).
-  let systemInMaintenance = false;
+  // Feature flags live in storage.featureFlags (F-35). The maintenance switch
+  // is stored as one of them, so it survives a restart (GAP-040 residue).
+  const MAINTENANCE_FLAG = 'SYSTEM_MAINTENANCE';
+  const systemInMaintenance = async (): Promise<boolean> =>
+    (await storage.featureFlags.get(MAINTENANCE_FLAG))?.enabled === true;
 
   // Public Feature Flags Route
   app.get('/api/v1/feature-flags', async () => {
@@ -4376,6 +4379,21 @@ export async function buildApp(
     const skillFreshness = Array.from(skillFreshnessByCandidateId.get(profile.id)?.values() ?? []);
     // Résumé exports are keyed by résumé id; include every export of the person's résumés.
     const resumeExports = resumes.flatMap((resume) => resumeExportsByResumeId.get(resume.id) || []);
+    // Every other durable store that erasure clears (ADR-043): an access
+    // request answers for all of it, not only the career loop.
+    const careerGoal = await storage.careerGoals.get(session.userId);
+    const enrollments = [...enrollmentsByUserAndCourse.entries()]
+      .filter(([key]) => key.startsWith(`${profile.id}:`))
+      .map(([, enrollment]) => ({
+        ...enrollment,
+        certificate: certificatesByEnrollmentId.get(enrollment.id) ?? null,
+      }));
+    const subscription = await storage.billing.getSubscription(session.userId);
+    const invoices = await storage.billing.listInvoices(session.userId);
+    const files = (await storage.files.listByOwner(session.userId)).map(
+      ({ storageKey: _key, ...rest }) => rest
+    );
+    const imports = [...importBatchesById.values()].filter((b) => b.ownerId === session.userId);
 
     const now = new Date().toISOString();
     const exportBundle = compileDataExportArchive({
@@ -4401,6 +4419,19 @@ export async function buildApp(
       notifications: notifications as any,
       skillFreshness: skillFreshness as any,
       resumeExports: resumeExports as any,
+      savedJobs: (await storage.savedJobs.list(session.userId)) as any,
+      savedSearches: (await storage.savedSearches.listByUser(session.userId)) as any,
+      jobAlerts: (await storage.jobAlerts.listByUser(session.userId)) as any,
+      careerGoals: careerGoal ? [careerGoal as any] : [],
+      connections: (connectionsByUserId.get(session.userId) || []) as any,
+      files: files as any,
+      applicationDrafts: (await storage.applicationDrafts.listActive(profile.id)) as any,
+      courseEnrollments: enrollments as any,
+      assessments: (assessmentSessionsByCandidateId.get(profile.id) || []) as any,
+      imports: imports as any,
+      organizationMemberships: (orgMembershipsByUserId.get(session.userId) || []) as any,
+      billing: subscription || invoices.length ? [{ subscription, invoices } as any] : [],
+      erasureRequests: (await storage.erasureRequests.list(session.userId)) as any,
       nowIso: now,
     });
 
@@ -5594,17 +5625,18 @@ export async function buildApp(
     const worker = await storage.workerHeartbeat();
     const queueOperational = storage.mode === 'pg' && dbHealth.ok && worker.alive;
 
+    const inMaintenance = await systemInMaintenance();
     const status = computeSystemHealth({
       dbConnected: dbHealth.ok,
       queueOperational,
-      inMaintenance: systemInMaintenance,
+      inMaintenance,
     });
 
     const diagnostics: SystemDiagnostics = {
       status,
       database: dbHealth.ok ? 'connected' : 'disconnected',
       queue: queueOperational ? 'operational' : 'degraded',
-      inMaintenance: systemInMaintenance,
+      inMaintenance,
       uptimeSeconds: Math.floor(process.uptime()),
       // Phase 1 (users → pg): switch to a COUNT query when users leave the Map.
       registeredUsersCount: usersById.size,
@@ -5638,7 +5670,15 @@ export async function buildApp(
     assertPlatformAdmin(session.roles);
 
     const input = AdminSetMaintenanceModeInputSchema.parse(req.body);
-    systemInMaintenance = input.inMaintenance;
+    const now = new Date().toISOString();
+    const previous = await storage.featureFlags.get(MAINTENANCE_FLAG);
+    await storage.featureFlags.upsert({
+      key: MAINTENANCE_FLAG,
+      enabled: input.inMaintenance,
+      description: 'Maintenance notice shown in admin health diagnostics',
+      createdAt: previous?.createdAt ?? now,
+      updatedAt: now,
+    });
 
     const auditLog = createAdminAuditLog({
       eventName: 'MAINTENANCE_MODE_TOGGLED',
@@ -5652,7 +5692,7 @@ export async function buildApp(
 
     return reply.status(200).send({
       message: `System maintenance mode ${input.inMaintenance ? 'enabled' : 'disabled'}.`,
-      inMaintenance: systemInMaintenance,
+      inMaintenance: input.inMaintenance,
       auditLog,
     });
   });
@@ -5668,6 +5708,11 @@ export async function buildApp(
     maybeExtractUser,
     dispatchJob,
     viewerIsConnected,
+    recordsSearchHistory: async () =>
+      isParkedFeatureEnabled(
+        await storage.featureFlags.get('FEATURE_SEARCH_HISTORY'),
+        isDeployed(env)
+      ),
     searchHistoryByUserId,
     jobsById,
     skillsById,

@@ -100,4 +100,47 @@ describe('Integration: data export covers skill freshness and résumé exports (
     expect(data.resumeExports[0].userId).toBe(userId);
     expect(data.resumeExports[0].format).toBe('markdown');
   });
+
+  // ADR-043: the export also answers for the other durable stores erasure clears.
+  it('includes the career goal and saved searches the person set', async () => {
+    const goal = await app.inject({
+      method: 'PUT',
+      url: '/api/v1/goals/mine',
+      headers: { authorization: `Bearer ${token}` },
+      payload: { title: 'Staff engineer' },
+    });
+    expect(goal.statusCode).toBe(200);
+    const search = await app.inject({
+      method: 'POST',
+      url: '/api/v1/jobs/saved-searches',
+      headers: { authorization: `Bearer ${token}` },
+      payload: { title: 'Remote TypeScript', criteria: { query: 'typescript' } },
+    });
+    expect(search.statusCode).toBe(201);
+
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/v1/settings/export',
+      headers: { authorization: `Bearer ${token}` },
+      payload: { format: 'json' },
+    });
+    const { data } = JSON.parse(res.body);
+    expect(data.careerGoals).toHaveLength(1);
+    expect(data.savedSearches).toHaveLength(1);
+    expect(data.savedSearches[0].title).toBe('Remote TypeScript');
+    for (const key of [
+      'savedJobs',
+      'connections',
+      'files',
+      'applicationDrafts',
+      'courseEnrollments',
+      'assessments',
+      'imports',
+      'organizationMemberships',
+      'billing',
+      'erasureRequests',
+    ]) {
+      expect(Array.isArray(data[key]), key).toBe(true);
+    }
+  });
 });

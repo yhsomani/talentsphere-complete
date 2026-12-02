@@ -42,6 +42,8 @@ export interface SearchRouteDeps {
     enqueuedAt?: string;
   }): Promise<void>;
   viewerIsConnected(viewerId: string | undefined, profile: { userId: string }): boolean;
+  /** Whether search history is kept (parked FEATURE_SEARCH_HISTORY, GAP-040). */
+  recordsSearchHistory(): Promise<boolean>;
   searchHistoryByUserId: Map<string, SearchHistoryItem[]>;
   jobsById: ReadonlyMap<string, Job>;
   skillsById: ReadonlyMap<string, Skill>;
@@ -59,6 +61,7 @@ export function registerSearchRoutes(app: FastifyInstance, deps: SearchRouteDeps
     maybeExtractUser,
     dispatchJob,
     viewerIsConnected,
+    recordsSearchHistory,
     searchHistoryByUserId,
     jobsById,
     skillsById,
@@ -298,8 +301,9 @@ export function registerSearchRoutes(app: FastifyInstance, deps: SearchRouteDeps
     const rankedResults = rankSearchResults(filteredResults);
     const slicedResults = rankedResults.slice(0, limit);
 
-    // Save search history for authenticated users
-    if (session) {
+    // Save search history for authenticated users, only where the history
+    // feature is on: while it is parked nobody can read it back (GAP-040).
+    if (session && (await recordsSearchHistory())) {
       const historyRecord = createSearchHistoryRecord(
         session.userId,
         query,

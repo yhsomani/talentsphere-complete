@@ -553,6 +553,38 @@ On 2026-11-26 the owner delegated every open decision in this repository to Clau
 - **Alternatives rejected:** labelling everything and leaving the notice (fails the P0 exit clause); parking the skills section (it is the candidate's own skill list, core to the wedge).
 - **Verification:** TEST-273 `tests/pg/skill-freshness.test.ts` (restart, privacy, erasure, graph, duplicate; fails without the change), TEST-276 (duplicate, unique-key race, weight rounding), TEST-275 `tests/e2e/durability-sweep.spec.ts` (page loads only; GAP-215). Known limit: refresh-all and reverify can race (GAP-212).
 
+### ADR-041 — Recruiter-only data needs a hiring membership; organizations are created by admins during the closed beta (GAP-217, GAP-221)
+
+- **Status:** DECIDED — OWNER DELEGATION, 2026-12-02. Yash asked on 2026-12-02 to fix the security findings of the [engineering audit](../reports/ENGINEERING_AUDIT_2026-12-02.md); the options were taken under the 2026-11-26 delegation (conservative on privacy). Closes SSOT §27.8 item 8 for the code; item 7 (employer verification) is narrowed to the beta rule below.
+- **Context:** anyone could register with `role: 'recruiter'` and at once read every `recruiters_only` profile, its evidence, unverified work-history roles and recruiter-only portfolio projects (GAP-217). Any account could also create an organization under any company name and post jobs as it (GAP-221). Organizations have no verified state.
+- **Decision:**
+  - Recruiter-only data opens to a viewer with a hiring role **and** a membership in some organization whose role allows `review_candidates` (ADR-032). One domain rule, `isVerifiedHiringViewer` in `packages/domain/src/profile.ts`, is used by `canViewProfile`, `canViewActivity`, `canViewPortfolioProject` and the work-history "sees unverified roles" check. Callers pass `hasHiringMembership`; leaving it out fails closed.
+  - Organization creation follows `ORGANIZATION_CREATION` (`admins_only` or `self_serve`). Unset, it is `admins_only` in staging and production and `self_serve` in development and test. Under `admins_only` only a platform admin creates an organization, then adds the employer's people (`POST /organizations/:id/members`). The rule is `canCreateOrganization` in `packages/domain/src/org-roles.ts`; the web form shows the server's message.
+- **Consequences:** during the beta an employer cannot self-onboard; an admin sets them up. A recruiter with no organization sees what a signed-in candidate sees. Self-serve onboarding returns when organizations can be verified (domain email or manual review), which is a later decision.
+- **Alternatives rejected:** treating `recruiters_only` as "any signed-in account" (empties the setting); requiring a verified organization now (no verification exists to build on); keeping self-serve organizations with a label (fake employers could still collect applications).
+- **Verification:** `tests/integration/privacy-boundaries.test.ts` (fails without the change), updated matrices in `tests/unit/profile-visibility.test.ts`, `tests/unit/portfolio-domain.test.ts`, `tests/unit/activity-visibility-domain.test.ts`.
+
+### ADR-042 — Park every remaining in-memory module that is not part of the beta loop (GAP-040)
+
+- **Status:** DECIDED — OWNER DELEGATION, 2026-12-02. Yash asked on 2026-12-02 to fix data persistence ("make durable or remove from the production experience"). Applies ADR-026 and TPD-04.
+- **Context:** after council round 2, 90 routes still kept state in process memory and 44 more were parked. A restart in staging or production silently loses anything written through them. Most have no web screen; the rest are hiring extras, community and analytics modules outside the beta wedge (TPD-01).
+- **Decision:**
+  - Five new parked groups in `PARKED_FEATURES` (`packages/domain/src/admin.ts`) and `PARKED_ROUTES` (`apps/api/src/parked.ts`): `FEATURE_HIRING_EXTRAS` (interviews, job templates, talent pools, application feedback, referrals, warm introductions), `FEATURE_COMMUNITY` (alumni, endorsements), `FEATURE_AI_ASSISTANT` (AI conversations and the career assistant chat), `FEATURE_PRODUCT_ANALYTICS` and `FEATURE_SEARCH_HISTORY`. `FEATURE_MARKET_INSIGHTS` also takes career transitions, benchmarks, pathways and salary reports. As before, a parked route answers 404 when deployed unless an admin turns its flag on, and stays on in development and test.
+  - People search keeps answering; it saves search history only when `FEATURE_SEARCH_HISTORY` is on, so a deployed search writes nothing to memory.
+  - The admin maintenance switch is stored as the `SYSTEM_MAINTENANCE` feature flag and survives a restart.
+  - Search, autocomplete, the command palette and moderation scan keep nothing and are listed as stateless.
+- **Consequences:** with the flags off, only two routes outside the durable and stateless lists can be reached when deployed: `GET /ai/usage` (read only when billing is on) and `POST /settings/export` (labelled, until the export covers every record). An admin who turns a parked flag on gets the in-memory behaviour back, with the `ephemeral` header. Making any parked module durable is a migration and a later PR per module (R-20).
+- **Alternatives rejected:** writing migrations for all 22 modules now (large, untestable against real data here, and most have no screen); deleting the modules (Owner call per retirement, and tests document their rules).
+- **Verification:** `tests/integration/parked-features.test.ts` and `tests/security/persistence-honesty.test.ts` stay green; the route inventory finds no other reachable in-memory route.
+
+### ADR-043 — The data export answers for every durable store that erasure clears
+
+- **Status:** DECIDED — OWNER DELEGATION, 2026-12-02 (privacy, conservative). Extends GAP-213.
+- **Context:** the JSON export covered the career loop (profile, evidence, applications, work history, references, messages, résumés, portfolio, skill freshness) but not saved jobs and searches, job alerts, the career goal, connections, uploaded files, application drafts, course enrolments and certificates, assessments, imports, organization memberships, billing, or erasure requests. Erasure removes all of them, so an access request (GDPR Art 15 and 20) answered for less than is stored.
+- **Decision:** `compileDataExportArchive` (`packages/domain/src/settings.ts`) has one named section for each of those stores, and `POST /settings/export` fills them. Uploaded files are listed without their internal storage key; the bytes stay downloadable from the Files screen. A new durable store adds its section in the same PR (checklist in `docs/quality/SECURITY.md`).
+- **Consequences:** the export is larger; `POST /settings/export` stays labelled `ephemeral` while parked in-memory modules can still hold data when an admin turns them on.
+- **Verification:** `tests/integration/data-export-coverage.test.ts`.
+
 ## ADR review (2026-11-30)
 
 A documentation audit re-read every ADR against the code at `main` `466ba74` (merge of PR #154). Nothing above was rewritten; this section records what each decision's status is now. Labels: **Valid** (text and code agree), **Valid, text stale** (the decision holds but a sentence in it is no longer true), **Open** (accepted but not yet built), **Proposed**. Gaps are in [`governance/GAP_REGISTER.md`](../governance/GAP_REGISTER.md).
@@ -580,6 +612,6 @@ A documentation audit re-read every ADR against the code at `main` `466ba74` (me
 
 **Decisions recorded elsewhere.**
 
-- **Numbering collision (conflict C-13, open).** `ARCHITECTURE.md` §26 uses ADR-001 to ADR-011 for the implemented system and `SSOT.md` uses ADR-001 to ADR-013 for intent, with different meanings (for example, ARCHITECTURE ADR-001 is the Fastify monolith, SSOT ADR-001 is Supabase Auth). Until the owner picks a scheme, cite those numbers with their file ("ARCHITECTURE ADR-004", "SSOT ADR-004"). New ADRs continue from ADR-041 in this file (ADR-035 to ADR-040 are recorded above).
+- **Numbering collision (conflict C-13, open).** `ARCHITECTURE.md` §26 uses ADR-001 to ADR-011 for the implemented system and `SSOT.md` uses ADR-001 to ADR-013 for intent, with different meanings (for example, ARCHITECTURE ADR-001 is the Fastify monolith, SSOT ADR-001 is Supabase Auth). Until the owner picks a scheme, cite those numbers with their file ("ARCHITECTURE ADR-004", "SSOT ADR-004"). New ADRs continue from ADR-044 in this file (ADR-035 to ADR-043 are recorded above).
 - **SSOT intent overridden by accepted ADRs.** SSOT ADR-001 (Supabase Auth), ADR-005 (Stripe demo stubs) and ADR-009 / Amendment A.3 (Supabase Queues and Edge Functions) are contradicted by ADR-017, ADR-019 and TPD-06. The SSOT text is unchanged because amending it needs the owner.
 - **TPD-01 to TPD-10** are recorded as "Decided" only in [`product/TRANSFORMATION_PLAN.md`](../product/TRANSFORMATION_PLAN.md) §16, although code follows them (TPD-04 is `apps/api/src/parked.ts`; TPD-05 is why new stores read SQL). They were decided under the owner's delegated authority on 2026-11-26 and are cited here as decisions of record; TPD-10 is a recommendation only.

@@ -98,6 +98,32 @@ export interface DataExportPayload {
   skillFreshness: Array<Record<string, unknown>>;
   /** Résumé exports made from the person's résumés, including deleted ones (GAP-213). */
   resumeExports: Array<Record<string, unknown>>;
+  /** Jobs the person saved. (export completeness, ADR-043) */
+  savedJobs: Array<Record<string, unknown>>;
+  /** Searches the person saved. (export completeness, ADR-043) */
+  savedSearches: Array<Record<string, unknown>>;
+  /** Job alerts sent to the person. (export completeness, ADR-043) */
+  jobAlerts: Array<Record<string, unknown>>;
+  /** The career goal the person set. (export completeness, ADR-043) */
+  careerGoals: Array<Record<string, unknown>>;
+  /** Connection requests sent or received. (export completeness, ADR-043) */
+  connections: Array<Record<string, unknown>>;
+  /** Files the person uploaded (metadata; the bytes are downloaded from Files). (export completeness, ADR-043) */
+  files: Array<Record<string, unknown>>;
+  /** Unsent application drafts. (export completeness, ADR-043) */
+  applicationDrafts: Array<Record<string, unknown>>;
+  /** Course enrolments and the certificates issued for them. (export completeness, ADR-043) */
+  courseEnrollments: Array<Record<string, unknown>>;
+  /** Challenge and assessment sessions. (export completeness, ADR-043) */
+  assessments: Array<Record<string, unknown>>;
+  /** Imports of the person's data from other services. (export completeness, ADR-043) */
+  imports: Array<Record<string, unknown>>;
+  /** Organizations the person belongs to, with their role. (export completeness, ADR-043) */
+  organizationMemberships: Array<Record<string, unknown>>;
+  /** Subscription and invoices. (export completeness, ADR-043) */
+  billing: Array<Record<string, unknown>>;
+  /** Erasure requests and their state. (export completeness, ADR-043) */
+  erasureRequests: Array<Record<string, unknown>>;
 }
 
 /**
@@ -353,6 +379,19 @@ export function compileDataExportArchive(params: {
   notifications?: Array<Record<string, unknown>>;
   skillFreshness?: Array<Record<string, unknown>>;
   resumeExports?: Array<Record<string, unknown>>;
+  savedJobs?: Array<Record<string, unknown>>;
+  savedSearches?: Array<Record<string, unknown>>;
+  jobAlerts?: Array<Record<string, unknown>>;
+  careerGoals?: Array<Record<string, unknown>>;
+  connections?: Array<Record<string, unknown>>;
+  files?: Array<Record<string, unknown>>;
+  applicationDrafts?: Array<Record<string, unknown>>;
+  courseEnrollments?: Array<Record<string, unknown>>;
+  assessments?: Array<Record<string, unknown>>;
+  imports?: Array<Record<string, unknown>>;
+  organizationMemberships?: Array<Record<string, unknown>>;
+  billing?: Array<Record<string, unknown>>;
+  erasureRequests?: Array<Record<string, unknown>>;
   nowIso?: string;
 }): DataExportPayload {
   const now = params.nowIso || new Date().toISOString();
@@ -400,5 +439,18 @@ export function compileDataExportArchive(params: {
     notifications: params.notifications || [],
     skillFreshness: params.skillFreshness || [],
     resumeExports: params.resumeExports || [],
+    savedJobs: params.savedJobs || [],
+    savedSearches: params.savedSearches || [],
+    jobAlerts: params.jobAlerts || [],
+    careerGoals: params.careerGoals || [],
+    connections: params.connections || [],
+    files: params.files || [],
+    applicationDrafts: params.applicationDrafts || [],
+    courseEnrollments: params.courseEnrollments || [],
+    assessments: params.assessments || [],
+    imports: params.imports || [],
+    organizationMemberships: params.organizationMemberships || [],
+    billing: params.billing || [],
+    erasureRequests: params.erasureRequests || [],
   };
 }
