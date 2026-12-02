@@ -93,7 +93,7 @@ Done in a throwaway copy of `main` (dependencies installed there, not in the rep
 | GAP-230 | Erasure deletes each object and then its row; a failure keeps the row and the resumed run retries | `tests/integration/erasure-file-failure.test.ts` fails on the old order and passes now |
 | GAP-231 | Erasure ledger, `tests/helpers/erasure-inventory.ts`, checked by `tests/pg/erasure-completeness.test.ts` against the migrated schema | Removing one entry fails the test and names the table |
 
-**What the ledger found.** 86 tables hold a person id: 18 erased, 12 retained (6 for a documented reason, 6 with none: GAP-233), 43 that no code reads or writes, and 13 the app writes but the test could not seed (GAP-234). The test seeds one generic row per table from its own column metadata, boots the API so it hydrates from the rows, erases through the API and counts what is left. Its limit: a person id stored under another name or type is not found.
+**What the ledger found.** 86 tables hold a person id. In the first version: 18 erased, 12 retained, 43 that no code reads or writes, and 13 the app writes but the test could not seed. Seeding seven of those through the real routes (§10) moved them to erased and added one retained table, so the current ledger is 25 erased, 13 retained (6 for a documented reason, 7 with none: GAP-233), 43 not written and 5 not exercised (GAP-234). The test seeds one generic row per table from its own column metadata, boots the API so it hydrates from the rows, erases through the API and counts what is left. Its limit: a person id stored under another name or type is not found.
 
 **Verification.** `tsc -b` and `tsc -p tests` clean; `pnpm lint` clean; Vitest 1,784 of 1,784 (182 files); the PostgreSQL suite 105 of 105 (33 files); `node --test scripts/tests/migration-integrity.test.mjs` 5 of 5. Playwright was not run: no screen changed, the web app never calls the pool routes and the e2e pool spec passes `orgId`.
 
@@ -113,3 +113,22 @@ You approved three protected-file items in the session (the pnpm and Fastify bum
 **The audit found more than the review named (GAP-235).** After the Fastify bump `pnpm audit` still reports 27 advisories: 2 critical and 3 high in test and dev tooling, 3 high in production dependencies (`zod` and `react-router`), the rest moderate or low. The `zod` one matters most, since every API route parses its input with it. None of these was bumped: they were not among the approved items, and `vitest` 3 to 4 is a major upgrade. They need their own approval.
 
 **Verification** on the new lockfile, in a throwaway copy: `pnpm install --frozen-lockfile`, `tsc -b`, `tsc -p tests`, `pnpm lint`, Vitest 1,784 of 1,784, the PostgreSQL suite 105 of 105, the migration test 5 of 5. The new CI jobs themselves run for the first time on the pull request.
+
+## 10. Dependency bumps, the zod 4 migration and UI verification (2026-12-02, owner-approved)
+
+You approved all four dependency bumps in the session, so they were done as separate commits, each verified in a throwaway copy before it was committed.
+
+| Step | Change | Result |
+| --- | --- | --- |
+| A | `react-router-dom` 7.18.4 to 7.18.7; the web app's `vite` 6.4.3 to 6.4.6 | Clears the two `react-router` advisories and the vite 6 path, including the one through the Reticle plugin (it takes vite as a peer). Playwright 287/287 |
+| B | `zod` 3.25.76 to 4.6.7 in the contracts, config and API packages | Clears `GHSA-mrhx-c7xc-m3w5`. Needed: `errorMap` to `error`, an explicit key schema for `z.record`, `z.guid()` in place of `z.string().uuid()` (59 uses), and `partialWithoutDefaults` for the two update schemas. Playwright 287/287 |
+| C | `vitest` 3.2.7 to 4.1.12, plus a lockfile refresh of `fast-uri` and `source-map-js` | Clears the critical `tinypool` advisories and the vitest and mocker ones. No config change was needed |
+| D | The `Dependency audit` job loses `continue-on-error` | `pnpm audit --prod` is clean, so the job can fail a build |
+
+**The finding that mattered.** The zod 4 bump looked like a version change plus a handful of type fixes (6 type errors). The real change was behavioural: zod 4 applies a field's default inside `.partial()`, so a PATCH that named only a title reset a private portfolio project's visibility to public and a resume's template, primary flag and evidence links. The suite caught the resume case by accident; nothing covered portfolios. Two regression tests now cover both, and they fail with plain `.partial()`: the API test shows `visibility` turning from `"private"` to `"public"`. Strict `uuid()` was the other silent change: it would have refused ids the app already uses, so it was replaced by `z.guid()` to keep zod 3's behaviour.
+
+**What remains.** `pnpm audit` still reports one high advisory, in a `zod` 3.25.76 copy that arrives only with the Reticle dev tooling (`@reticlehq/core`, web devDependencies); it is outside the API and the shipped bundle and was not in scope. `pnpm audit --prod` reports no known vulnerabilities.
+
+**UI verification.** The existing end-to-end suite (287 tests) passed on the final tree. A new `tests/e2e/route-smoke.spec.ts` visits all 33 routes at 1280 and 390 pixels wide (6 of 6 pass) and was shown to fail when the dashboard is made to throw. Screenshots of the main screens at both widths were reviewed by hand: layouts are intact, the phone width collapses to a menu without sideways scrolling, and unfinished features keep their "preview" label. Reticle, which `CLAUDE.md` names for this, was not available here, so Playwright and screenshots stood in; the accessibility spec still covers only 9 routes (GAP-082).
+
+**Erasure test, second pass.** Seeding evidence, a resume and its export, a password-reset token, an import, a moderation report and a connection through the real routes moved seven tables from unverified to erased. It also found that `moderation_reports` keeps the reporter's user id and the free text they wrote after erasure (GAP-233).
