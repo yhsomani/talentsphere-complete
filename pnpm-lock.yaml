@@ -9,8 +9,8 @@ importers:
   .:
     devDependencies:
       '@playwright/test':
-        specifier: ^1.63.0
-        version: 1.63.0
+        specifier: ^1.65.1
+        version: 1.65.1
       '@types/node':
         specifier: ^22.20.4
         version: 22.20.4
@@ -24,8 +24,8 @@ importers:
         specifier: ^8.23.1
         version: 8.23.1
       prettier:
-        specifier: ^3.9.9
-        version: 3.9.9
+        specifier: ^3.10.1
+        version: 3.10.1
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
@@ -39,8 +39,8 @@ importers:
         specifier: ^10.1.0
         version: 10.1.0
       '@fastify/helmet':
-        specifier: ^13.1.1
-        version: 13.1.1
+        specifier: ^13.2.0
+        version: 13.2.0
       '@fastify/rate-limit':
         specifier: ^11.3.0
         version: 11.3.0
@@ -60,8 +60,8 @@ importers:
         specifier: ^8.23.1
         version: 8.23.1
       stripe:
-        specifier: ^23.0.1
-        version: 23.0.1(@types/node@22.20.4)
+        specifier: ^23.2.0
+        version: 23.2.0(@types/node@22.20.4)
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -82,30 +82,30 @@ importers:
         specifier: workspace:*
         version: link:../../packages/ui
       react:
-        specifier: ^19.3.0
-        version: 19.3.0
+        specifier: ^19.3.1
+        version: 19.3.1
       react-dom:
-        specifier: ^19.3.0
-        version: 19.3.0(react@19.3.0)
+        specifier: ^19.3.1
+        version: 19.3.1(react@19.3.1)
       react-router-dom:
         specifier: ^7.18.7
-        version: 7.18.7(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+        version: 7.18.7(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
     devDependencies:
       '@reticlehq/react':
-        specifier: 3.2.0
-        version: 3.2.0(react@19.3.0)
+        specifier: 3.11.1
+        version: 3.11.1(react@19.3.1)
       '@reticlehq/vite-plugin':
-        specifier: 3.2.0
-        version: 3.2.0(vite@6.4.6(@types/node@22.20.4))
+        specifier: 3.11.1
+        version: 3.11.1(vite@6.4.6(@types/node@22.20.4))
       '@types/node':
         specifier: ^22.20.4
         version: 22.20.4
       '@types/react':
-        specifier: ^19.3.0
-        version: 19.3.0
+        specifier: ^19.3.3
+        version: 19.3.3
       '@types/react-dom':
         specifier: ^19.3.0
-        version: 19.3.0(@types/react@19.3.0)
+        version: 19.3.0(@types/react@19.3.3)
       '@vitejs/plugin-react':
         specifier: ^4.7.0
         version: 4.7.0(vite@6.4.6(@types/node@22.20.4))
@@ -176,8 +176,8 @@ importers:
   packages/observability:
     dependencies:
       pino:
-        specifier: ^10.3.1
-        version: 10.3.1
+        specifier: ^10.4.0
+        version: 10.4.0
     devDependencies:
       '@types/node':
         specifier: ^22.20.4
@@ -464,8 +464,8 @@ packages:
   '@fastify/forwarded@3.0.2':
     resolution: {integrity: sha512-NE8HgKLgYejV9lDpqkEFaDKMLYelJBVfHekhB0UKvX0ghagXRJqg68feg8er1NPXxG4N9i6vPxzt8E+3wHfcmA==}
 
-  '@fastify/helmet@13.1.1':
-    resolution: {integrity: sha512-bSat5DTq8geASv8G6P0KW1UbltZ+xGD/zyd9S72pT7ogAHehcsWL85GdjMRCjDsExJvaEvgEZ52qU/2HXirVCw==}
+  '@fastify/helmet@13.2.0':
+    resolution: {integrity: sha512-2u41U5hR9o1u3HUHLT3Njp7vWuWw+XXw8qCBwVY17pRQAN179YYKiU9f7/qEn1ITabgNTkq/Yk6gmrYPSraagA==}
 
   '@fastify/merge-json-schemas@0.2.1':
     resolution: {integrity: sha512-OA3KGBCy6KtIvLf8DINC5880o5iBlDX4SxzLQS8HorJAbqluzLRn80UXU0bxZn7UOFhFgpRJDasfwn9nG4FG4A==}
@@ -506,33 +506,33 @@ packages:
   '@pinojs/redact@0.4.0':
     resolution: {integrity: sha512-k2ENnmBugE/rzQfEcdWHcCY+/FM3VLzH9cYEsbdsoqrvzAKRhUZeRNhAZvB8OitQJ1TBed3yqWtdjzS6wJKBwg==}
 
-  '@playwright/test@1.63.0':
-    resolution: {integrity: sha512-oxMK4vllB9RK5NQ2l1pq1IfOf2AvnEuj/vYGDj0H2nMtmtZpKtCwt/l00GEO6xjGfpBNAvjovvYdCm50dRQkpQ==}
+  '@playwright/test@1.65.1':
+    resolution: {integrity: sha512-y+NCIRm2LvY4slUVWvGh1nujJ8RF/hEisIsq2mtUPgdQC4L701bq5hZGMhrpeXjACvwvO9tj5dJqhvM6TP9lbw==}
     engines: {node: '>=20'}
     hasBin: true
 
-  '@reticlehq/babel-plugin@3.2.0':
-    resolution: {integrity: sha512-ga1AXtGIRtStbOBY80eNZHTOFsh+PNlgbeewAnNHoxKhAikSZIlQf+26n4LSJYuMrmMaSY3ssvwDNuAjJC5FWg==}
+  '@reticlehq/babel-plugin@3.11.1':
+    resolution: {integrity: sha512-sMRrOHltXXGmwq8X6VOwLQ3+aCSdjqfLBIX8w/QODMYVFaD1pYDMqRx190thP4eKF8bT9t6uUiddvvceoulOcQ==}
     engines: {node: '>=20.0.0'}
     peerDependencies:
       '@babel/core': ^7
 
-  '@reticlehq/browser@3.2.0':
-    resolution: {integrity: sha512-dS2lbtxlP8FVh1Mk2qYBzAIXiquUMZ+xblksoHxDYpGQd+Q2wvDl6Vdj24oAO/QGehqpyhIG3Bu9MBRmmlFIfg==}
+  '@reticlehq/browser@3.11.1':
+    resolution: {integrity: sha512-oIZ8xVanOGWYPHULB9UJigTowEFUKCzWiQC8BYL/ku0ecsuW7lA226KwcyARBj/PdaYc233Gs+vMVe3iEMvvFA==}
     engines: {node: '>=20.0.0'}
 
-  '@reticlehq/core@3.2.0':
-    resolution: {integrity: sha512-AiNjpNSi8zU6vzuJyXmMsL1vZcVrOZjpxKXcZEyqaT28oKYifSub5Ryt09LKGgmD4XZtmrYwzYyZDxF1OxXt0g==}
+  '@reticlehq/core@3.11.1':
+    resolution: {integrity: sha512-mJTKNz8gvuuJXeYJ1mZ8xKOWsQNau27N36onWCe6G4d6P46/hrp/9gtoT9b0TVDAd6yYLrA1NoeIhJvEaSSkwA==}
     engines: {node: '>=20.0.0'}
 
-  '@reticlehq/react@3.2.0':
-    resolution: {integrity: sha512-2gVS7l4d/9+0JWTrG7VTG2Jor2pLbbldnI1E/ULZcjPqHjBvsndMBXyifhAJSYSL7m4+9dTS+UekNydlCnYK3w==}
+  '@reticlehq/react@3.11.1':
+    resolution: {integrity: sha512-6Q+MYdTSJpTpROA9E4tvJa431luMIP1jYe30BAxXPeoEA7XfDBsAKSCdBfJ/2Vx7aL50B2a+7ZKfhx1wjEBqVw==}
     engines: {node: '>=20.0.0'}
     peerDependencies:
       react: '>=18'
 
-  '@reticlehq/vite-plugin@3.2.0':
-    resolution: {integrity: sha512-dLLT3IFvELqQXmfFGVWjzeXf7hFLP7WstIN/HLpj8FTnI5prj2x+D2CUZwe9Shx+p13ZJxSaIp5piym5IH3R9w==}
+  '@reticlehq/vite-plugin@3.11.1':
+    resolution: {integrity: sha512-N9rYUzt7rRzQXIkKpRMqeArOLOi5Nf7qP7h2xNQZBlUe1GSsASyhDHkqaviQCLwx+mMuh7gbYTuwrrPXmf+fEg==}
     engines: {node: '>=20.0.0'}
     peerDependencies:
       vite: '>=4'
@@ -716,8 +716,8 @@ packages:
     peerDependencies:
       '@types/react': ^19.3.0
 
-  '@types/react@19.3.0':
-    resolution: {integrity: sha512-N0rFCuH9YoxG9/m61l9MfpJKfmLOVU0em7ipIz6TRgSSkvReLB9vL85GB+yr8Bs5leqpvg96JSwF4ZS1s4viQg==}
+  '@types/react@19.3.3':
+    resolution: {integrity: sha512-K8uWpJc4teiuOPdiP1umjeA9rGMgVPiXuoL66fcS1QlwBT1WMqY8PORmub9FadopIs+RCW6siYEs7Lpq+vDlog==}
 
   '@vitejs/plugin-react@4.7.0':
     resolution: {integrity: sha512-gUu9hwfWvvEDBBmgtAowQCojwZmJ5mcLn3aufeCsitijs3+f2NsrPtlAWIR6OPiqljl96GVCUbLe0HyqIpVaoA==}
@@ -959,8 +959,8 @@ packages:
     resolution: {integrity: sha512-0eJJY6hXLGf1udHwfNftBqH+g73EU4B504nZeKpz1sYRKafAghwxEJunB2O7rDZkL4PGfsMVnTXZ2EjibbqcsA==}
     engines: {node: '>=14.0.0'}
 
-  open-verification@1.0.0:
-    resolution: {integrity: sha512-f6m79eT2xfDdEYlIEBxKyo+GPI47a95IgVmy4S9xQ2yVtdCl7Oz5bp30NBR5ITo16VV00Cpyui0k+jSPHbgVHw==}
+  open-verification@1.2.0:
+    resolution: {integrity: sha512-UI7CDvxk0e+SyEfhdcDhRjZZPjtyeVO/4itsgxoqdhsWgxhO+ikAKYktptdQM7UaeUSB/W/JZOqqpFBR1czExw==}
     engines: {node: '>=20.0.0'}
 
   pathe@2.0.3:
@@ -1013,17 +1013,17 @@ packages:
   pino-std-serializers@7.1.0:
     resolution: {integrity: sha512-BndPH67/JxGExRgiX1dX0w1FvZck5Wa4aal9198SrRhZjH3GxKQUKIBnYJTdj2HDN3UQAS06HlfcSbQj2OHmaw==}
 
-  pino@10.3.1:
-    resolution: {integrity: sha512-r34yH/GlQpKZbU1BvFFqOjhISRo1MNx1tWYsYvmj6KIRHSPMT2+yHOEb1SG6NMvRoHRF0a07kCOox/9yakl1vg==}
+  pino@10.4.0:
+    resolution: {integrity: sha512-bk1ZMTwG/Vymx+zPoa28MhNzucFvXJWp3csrSuxuHPSMeUettaCoQ5Jvg07mtC4JGNpcfTwz41oVCnNgBK9+vA==}
     hasBin: true
 
-  playwright-core@1.63.0:
-    resolution: {integrity: sha512-rYCsBF/M5HjUch52bbtVONEFjv6Xu8sm8h72dNlR5bzIE1fvC/bxgspzkjSfU+MweEMmPM8KJebG6nnyxo5mCg==}
+  playwright-core@1.65.1:
+    resolution: {integrity: sha512-hqPpz7blSMPxWVdoeE1yiBSzXsKiVOd2k+kjCvmUywD2GPO2Dd9HfcWnq9NN0GHbNZDFgZ9JfBFr+X5/BLo0qw==}
     engines: {node: '>=20'}
     hasBin: true
 
-  playwright@1.63.0:
-    resolution: {integrity: sha512-+7ziBLidS4NaNCdt57SUDT+wYmmd5fmiQejUic/kb+YsYSCPyOOE9sebzMjNmQrsnNpDJqd4WHvV/8lfKfUDUg==}
+  playwright@1.65.1:
+    resolution: {integrity: sha512-vJ1FuoOrNwOKHUIVEvSt3jT1L+wjjDpwhwIstKtfvTh8XIG4FG4bIFuvNdMxi81LGfAhUgUZleVFaOLY4RIUUw==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -1047,8 +1047,8 @@ packages:
     resolution: {integrity: sha512-9ZhXKM/rw350N1ovuWHbGxnGh/SNJ4cnxHiM0rxE4VN41wsg8P8zWn9hv/buK00RP4WvlOyr/RBDiptyxVbkZQ==}
     engines: {node: '>=0.10.0'}
 
-  prettier@3.9.9:
-    resolution: {integrity: sha512-Z/CJHIkdujO/OtN7nXUii0Rf3VT5SRuhjBA82Xvu2XhBUgX3nhP67T0LHceBdQLex7OOFGTox+Q5Yg8Jk2Qivg==}
+  prettier@3.10.1:
+    resolution: {integrity: sha512-70vp3ZUYoPlFbF9uiTdXHUUCGEIp7d4+6p+8DYbkm2jP7x/3i/paXVF6dopSI3zd/CEitrZN1rc4i85xWmmXlg==}
     engines: {node: '>=14'}
     hasBin: true
 
@@ -1061,10 +1061,10 @@ packages:
   quick-format-unescaped@4.0.4:
     resolution: {integrity: sha512-tYC1Q1hgyRuHgloV/YXs2w15unPVh8qfu/qCTfhTYamaw7fyhumKa2yGpdSo87vY32rIclj+4fWYQXUMs9EHvg==}
 
-  react-dom@19.3.0:
-    resolution: {integrity: sha512-JDk8dgif51OjFoDE70+OT9ICyYr+69HlmihNwp1+Nsfbna3t5sIiCa9ZJktDmQ4/1b/rn26hIAR2uYXDMr5r0Q==}
+  react-dom@19.3.1:
+    resolution: {integrity: sha512-Y0bARz53lhEC1NMCASs0/j+faB/zqt3R8hpvg1e8+61ZVJ4UL0UdC4cBbXfZMcIuhrfgeILTLe+ZeBCavQPtKQ==}
     peerDependencies:
-      react: ^19.3.0
+      react: ^19.3.1
 
   react-refresh@0.17.0:
     resolution: {integrity: sha512-z6F7K9bV85EfseRCp2bzrpyQ0Gkw1uLoCel9XBVWPg/TjRj94SkJzUTGfOa4bs7iJvBWtQG0Wq7wnI0syw3EBQ==}
@@ -1090,13 +1090,9 @@ packages:
       react-dom:
         optional: true
 
-  react@19.3.0:
-    resolution: {integrity: sha512-E8LUcbtBWt20bbl2YoHfx4ZDBdxVTfOKtCZn9cDSJ4l6/nuoApcpIBcj47t2wZoVX8g2ZHuMHbiShgCR1T5Sog==}
+  react@19.3.1:
+    resolution: {integrity: sha512-QNhWdt7nrgVWWQG58QuGsAR3jv3Hbe4mb4vz7w2csnHavciZJgda1CPNaldF6eVxv90ud3jUXpKlHL69gO38yw==}
     engines: {node: '>=0.10.0'}
-
-  real-require@0.2.0:
-    resolution: {integrity: sha512-57frrGM/OCTLqLOAh0mhVA9VBMHd+9U7Zb2THMGdBUoZVOtGbJzjxsYGDJ3A9AYYCP4hn6y1TVbaOfzWtm5GFg==}
-    engines: {node: '>= 12.13.0'}
 
   real-require@1.0.0:
     resolution: {integrity: sha512-P4nbQYQfePJxRSmY+v/KINxVucm4NF3p3s7pJveMTtom52FR4YGltUQLB8idDXwDDWW+eYrWDFbuzUnjoWHF7g==}
@@ -1167,8 +1163,8 @@ packages:
   std-env@4.3.0:
     resolution: {integrity: sha512-OtU/EgQ1kIm5KwqQpBC6ZEMXrZRui11w8zgfTWp8cdO9B8OaPsbA8bTHO2P+HNo1VlUTGMVBwPhydu6poeXiag==}
 
-  stripe@23.0.1:
-    resolution: {integrity: sha512-VFLs9IAzSZ8GIm6/vqhjqOL0fbYrSNYCpgZ3LS3YkSi/i5RnyMpu/Hf9YxPTOCYwc3mZKU3IJvuvKffQH2NLMg==}
+  stripe@23.2.0:
+    resolution: {integrity: sha512-0W0J4yA9qFO2rnF61v8Y62OiO2SmAR+Cv04VJaFUMpCxiq8lG5bxEYbeSMSpMDR9ofFZGd+Z/iUIgSFbOolmUw==}
     engines: {node: '>=20'}
     peerDependencies:
       '@types/node': '>=20'
@@ -1305,9 +1301,6 @@ packages:
 
   yallist@3.1.1:
     resolution: {integrity: sha512-a4UGQaWPH59mOXUYnAG2ewncQS4i4F43Tv3JoAM+s2VDAmS9NsK8GpDMLrCHPksFT7h3K6TOoUNn2pb7RoXx4g==}
-
-  zod@3.25.76:
-    resolution: {integrity: sha512-gzUt/qt81nXsFGKIFcC3YnfEAx5NkunCfnDlvuBSSFS02bcXu4Lmea0AFIUwbLWxWPx3d9p8S5QoaujKcNQxcQ==}
 
   zod@4.6.7:
     resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
@@ -1523,7 +1516,7 @@ snapshots:
 
   '@fastify/forwarded@3.0.2': {}
 
-  '@fastify/helmet@13.1.1':
+  '@fastify/helmet@13.2.0':
     dependencies:
       fastify-plugin: 6.0.0
       helmet: 8.3.0
@@ -1570,35 +1563,35 @@ snapshots:
 
   '@pinojs/redact@0.4.0': {}
 
-  '@playwright/test@1.63.0':
+  '@playwright/test@1.65.1':
     dependencies:
-      playwright: 1.63.0
+      playwright: 1.65.1
 
-  '@reticlehq/babel-plugin@3.2.0(@babel/core@7.29.7)':
+  '@reticlehq/babel-plugin@3.11.1(@babel/core@7.29.7)':
     dependencies:
       '@babel/core': 7.29.7
-      '@reticlehq/core': 3.2.0
+      '@reticlehq/core': 3.11.1
 
-  '@reticlehq/browser@3.2.0':
+  '@reticlehq/browser@3.11.1':
     dependencies:
-      '@reticlehq/core': 3.2.0
+      '@reticlehq/core': 3.11.1
 
-  '@reticlehq/core@3.2.0':
+  '@reticlehq/core@3.11.1':
     dependencies:
-      open-verification: 1.0.0
-      zod: 3.25.76
+      open-verification: 1.2.0
+      zod: 4.6.7
 
-  '@reticlehq/react@3.2.0(react@19.3.0)':
+  '@reticlehq/react@3.11.1(react@19.3.1)':
     dependencies:
-      '@reticlehq/browser': 3.2.0
-      '@reticlehq/core': 3.2.0
-      react: 19.3.0
+      '@reticlehq/browser': 3.11.1
+      '@reticlehq/core': 3.11.1
+      react: 19.3.1
 
-  '@reticlehq/vite-plugin@3.2.0(vite@6.4.6(@types/node@22.20.4))':
+  '@reticlehq/vite-plugin@3.11.1(vite@6.4.6(@types/node@22.20.4))':
     dependencies:
       '@babel/core': 7.29.7
-      '@reticlehq/babel-plugin': 3.2.0(@babel/core@7.29.7)
-      '@reticlehq/core': 3.2.0
+      '@reticlehq/babel-plugin': 3.11.1(@babel/core@7.29.7)
+      '@reticlehq/core': 3.11.1
     optionalDependencies:
       vite: 6.4.6(@types/node@22.20.4)
     transitivePeerDependencies:
@@ -1723,11 +1716,11 @@ snapshots:
       pg-protocol: 1.16.1
       pg-types: 2.2.0
 
-  '@types/react-dom@19.3.0(@types/react@19.3.0)':
+  '@types/react-dom@19.3.0(@types/react@19.3.3)':
     dependencies:
-      '@types/react': 19.3.0
+      '@types/react': 19.3.3
 
-  '@types/react@19.3.0':
+  '@types/react@19.3.3':
     dependencies:
       csstype: 3.2.3
 
@@ -1909,7 +1902,7 @@ snapshots:
       fast-json-stringify: 7.0.1
       find-my-way: 9.10.2
       light-my-request: 6.6.0
-      pino: 10.3.1
+      pino: 10.4.0
       process-warning: 5.1.0
       rfdc: 1.4.1
       secure-json-parse: 4.1.0
@@ -1983,9 +1976,9 @@ snapshots:
 
   on-exit-leak-free@2.1.2: {}
 
-  open-verification@1.0.0:
+  open-verification@1.2.0:
     dependencies:
-      zod: 3.25.76
+      zod: 4.6.7
 
   pathe@2.0.3: {}
 
@@ -2034,7 +2027,7 @@ snapshots:
 
   pino-std-serializers@7.1.0: {}
 
-  pino@10.3.1:
+  pino@10.4.0:
     dependencies:
       '@pinojs/redact': 0.4.0
       atomic-sleep: 1.0.0
@@ -2043,16 +2036,16 @@ snapshots:
       pino-std-serializers: 7.1.0
       process-warning: 5.1.0
       quick-format-unescaped: 4.0.4
-      real-require: 0.2.0
+      real-require: 1.0.0
       safe-stable-stringify: 2.5.0
       sonic-boom: 4.2.1
       thread-stream: 4.2.0
 
-  playwright-core@1.63.0: {}
+  playwright-core@1.65.1: {}
 
-  playwright@1.63.0:
+  playwright@1.65.1:
     dependencies:
-      playwright-core: 1.63.0
+      playwright-core: 1.65.1
 
   postcss@8.5.28:
     dependencies:
@@ -2070,7 +2063,7 @@ snapshots:
     dependencies:
       xtend: 4.0.2
 
-  prettier@3.9.9: {}
+  prettier@3.10.1: {}
 
   process-warning@4.0.1: {}
 
@@ -2078,33 +2071,31 @@ snapshots:
 
   quick-format-unescaped@4.0.4: {}
 
-  react-dom@19.3.0(react@19.3.0):
+  react-dom@19.3.1(react@19.3.1):
     dependencies:
-      react: 19.3.0
+      react: 19.3.1
       scheduler: 0.28.0
 
   react-refresh@0.17.0: {}
 
-  react-router-dom@7.18.7(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0):
+  react-router-dom@7.18.7(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
-      react: 19.3.0
-      react-dom: 19.3.0(react@19.3.0)
-      react-router: 7.18.7(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
+      react-router: 7.18.7(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
     transitivePeerDependencies:
       - '@types/react'
 
-  react-router@7.18.7(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0):
+  react-router@7.18.7(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       cookie: 1.1.1
-      react: 19.3.0
+      react: 19.3.1
       set-cookie-parser: 2.7.2
     optionalDependencies:
-      '@types/react': 19.3.0
-      react-dom: 19.3.0(react@19.3.0)
+      '@types/react': 19.3.3
+      react-dom: 19.3.1(react@19.3.1)
 
-  react@19.3.0: {}
-
-  real-require@0.2.0: {}
+  react@19.3.1: {}
 
   real-require@1.0.0: {}
 
@@ -2178,7 +2169,7 @@ snapshots:
 
   std-env@4.3.0: {}
 
-  stripe@23.0.1(@types/node@22.20.4):
+  stripe@23.2.0(@types/node@22.20.4):
     optionalDependencies:
       '@types/node': 22.20.4
 
@@ -2256,7 +2247,5 @@ snapshots:
   xtend@4.0.2: {}
 
   yallist@3.1.1: {}
-
-  zod@3.25.76: {}
 
   zod@4.6.7: {}
