@@ -24,6 +24,7 @@ import {
   UpdatePortfolioProjectInputSchema,
 } from '@talentsphere/contracts';
 import type { Storage } from './storage/index.js';
+import { RecordWriteGuard } from './storage/write-guard.js';
 
 export interface PortfolioRouteDeps {
   storage: Pick<Storage, 'portfolio'>;
@@ -57,6 +58,7 @@ export function registerPortfolioRoutes(app: FastifyInstance, deps: PortfolioRou
     evidenceById,
     skillsById,
   } = deps;
+  const guard = new RecordWriteGuard();
 
   const portfolioLinkCheck = (userId: string) => {
     const profileId = profilesByUserId.get(userId)?.id;
@@ -144,21 +146,34 @@ export function registerPortfolioRoutes(app: FastifyInstance, deps: PortfolioRou
       }
 
       const input = UpdatePortfolioProjectInputSchema.parse(req.body || {});
-      // Update a copy: the read model changes only after the write is stored.
-      const updated = updatePortfolioProject(
-        { ...project, skillIds: [...project.skillIds], evidenceIds: [...project.evidenceIds] },
-        input
-      );
-      assertPortfolioLinks(updated, portfolioLinkCheck(session.userId));
-      await storage.portfolio.save(updated);
-      portfolioProjectsById.set(updated.id, updated);
+      // One write at a time per project: an overlapping edit or delete is a 409,
+      // so SQL and the Maps cannot diverge (GAP-212).
+      const updated = await guard.run(`portfolio:${id}`, async () => {
+        const current = portfolioProjectsById.get(id);
+        if (!current) {
+          throw new DomainError('NOT_FOUND', `Portfolio project with ID "${id}" not found.`);
+        }
+        // Update a copy: the read model changes only after the write is stored.
+        const next = updatePortfolioProject(
+          {
+            ...current,
+            skillIds: [...current.skillIds],
+            evidenceIds: [...current.evidenceIds],
+          },
+          input
+        );
+        assertPortfolioLinks(next, portfolioLinkCheck(session.userId));
+        await storage.portfolio.save(next);
+        portfolioProjectsById.set(next.id, next);
 
-      const userProjects = portfolioProjectsByUserId.get(session.userId) || [];
-      const idx = userProjects.findIndex((p) => p.id === updated.id);
-      if (idx !== -1) {
-        userProjects[idx] = updated;
-        portfolioProjectsByUserId.set(session.userId, userProjects);
-      }
+        const userProjects = portfolioProjectsByUserId.get(session.userId) || [];
+        const idx = userProjects.findIndex((p) => p.id === next.id);
+        if (idx !== -1) {
+          userProjects[idx] = next;
+          portfolioProjectsByUserId.set(session.userId, userProjects);
+        }
+        return next;
+      });
 
       await dispatchJob({
         type: 'portfolio.project.updated',
@@ -188,14 +203,16 @@ export function registerPortfolioRoutes(app: FastifyInstance, deps: PortfolioRou
         throw new DomainError('FORBIDDEN', 'Access denied to portfolio project.');
       }
 
-      await storage.portfolio.remove(id);
-      portfolioProjectsById.delete(id);
+      await guard.run(`portfolio:${id}`, async () => {
+        await storage.portfolio.remove(id);
+        portfolioProjectsById.delete(id);
 
-      const userProjects = portfolioProjectsByUserId.get(session.userId) || [];
-      portfolioProjectsByUserId.set(
-        session.userId,
-        userProjects.filter((p) => p.id !== id)
-      );
+        const userProjects = portfolioProjectsByUserId.get(session.userId) || [];
+        portfolioProjectsByUserId.set(
+          session.userId,
+          userProjects.filter((p) => p.id !== id)
+        );
+      });
 
       await dispatchJob({
         type: 'portfolio.project.removed',

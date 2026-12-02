@@ -24,6 +24,7 @@ import {
   ReverifySkillInputSchema,
 } from '@talentsphere/contracts';
 import type { SkillFreshnessStore } from './storage/skill-freshness-store.js';
+import { RecordWriteGuard } from './storage/write-guard.js';
 
 export interface SkillFreshnessRouteDeps {
   storage: { skillFreshness: SkillFreshnessStore };
@@ -54,6 +55,7 @@ export function registerSkillFreshnessRoutes(
     applicationsByCandidateId,
     jobsById,
   } = deps;
+  const guard = new RecordWriteGuard();
 
   app.post('/api/v1/skills/freshness', async (req: FastifyRequest, reply: FastifyReply) => {
     const session = extractUser(req);
@@ -70,21 +72,25 @@ export function registerSkillFreshnessRoutes(
       );
     }
 
-    const record = createSkillFreshnessRecord({
-      candidateId: profile.id,
-      skillId: input.skillId,
-      category: input.category,
-      lastVerifiedAt: input.lastVerifiedAt,
-      verificationSource: input.verificationSource,
-    });
+    // One write at a time per candidate and skill (GAP-212).
+    const record = await guard.run(`freshness:${profile.id}:${input.skillId}`, async () => {
+      const created = createSkillFreshnessRecord({
+        candidateId: profile.id,
+        skillId: input.skillId,
+        category: input.category,
+        lastVerifiedAt: input.lastVerifiedAt,
+        verificationSource: input.verificationSource,
+      });
 
-    await storage.skillFreshness.save(record);
-    let userMap = skillFreshnessByCandidateId.get(profile.id);
-    if (!userMap) {
-      userMap = new Map();
-      skillFreshnessByCandidateId.set(profile.id, userMap);
-    }
-    userMap.set(record.skillId, record);
+      await storage.skillFreshness.save(created);
+      let userMap = skillFreshnessByCandidateId.get(profile.id);
+      if (!userMap) {
+        userMap = new Map();
+        skillFreshnessByCandidateId.set(profile.id, userMap);
+      }
+      userMap.set(created.skillId, created);
+      return created;
+    });
 
     auditLogs.push({
       event: 'skill_freshness.registered',
@@ -165,25 +171,30 @@ export function registerSkillFreshnessRoutes(
 
       const input = ReverifySkillInputSchema.parse(req.body || {});
 
-      let userMap = skillFreshnessByCandidateId.get(profile.id);
-      if (!userMap) {
-        userMap = new Map();
-        skillFreshnessByCandidateId.set(profile.id, userMap);
-      }
+      // One write at a time per candidate and skill, so refresh-all and another
+      // re-verify cannot overwrite this one (GAP-212).
+      const updated = await guard.run(`freshness:${profile.id}:${skillId}`, async () => {
+        let userMap = skillFreshnessByCandidateId.get(profile.id);
+        if (!userMap) {
+          userMap = new Map();
+          skillFreshnessByCandidateId.set(profile.id, userMap);
+        }
 
-      let existing = userMap.get(skillId);
-      if (!existing) {
-        existing = createSkillFreshnessRecord({
-          candidateId: profile.id,
-          skillId,
-          category: 'moderate',
-          verificationSource: input.source,
-        });
-      }
+        let existing = userMap.get(skillId);
+        if (!existing) {
+          existing = createSkillFreshnessRecord({
+            candidateId: profile.id,
+            skillId,
+            category: 'moderate',
+            verificationSource: input.source,
+          });
+        }
 
-      const updated = reverifySkill(existing, input.source);
-      await storage.skillFreshness.save(updated);
-      userMap.set(skillId, updated);
+        const next = reverifySkill(existing, input.source);
+        await storage.skillFreshness.save(next);
+        userMap.set(skillId, next);
+        return next;
+      });
 
       auditLogs.push({
         event: 'skill_freshness.reverified',
@@ -212,27 +223,40 @@ export function registerSkillFreshnessRoutes(
           'Only a platform admin can recompute every freshness score.'
         );
       }
+      // A record being written right now was just computed by that write, so it
+      // is skipped and counted, never overwritten with an older copy (GAP-212).
+      let skipped = 0;
       for (const userMap of skillFreshnessByCandidateId.values()) {
-        for (const [skillId, record] of userMap.entries()) {
-          const { score, band, isDemoted } = calculateFreshnessScore(
-            record.lastVerifiedAt,
-            record.category
-          );
-          const refreshed: SkillFreshnessRecord = {
-            ...record,
-            freshnessScore: score,
-            freshnessBand: band,
-            isDemoted,
-            updatedAt: new Date().toISOString(),
-          };
-          await storage.skillFreshness.save(refreshed);
-          userMap.set(skillId, refreshed);
+        for (const [skillId, snapshot] of [...userMap.entries()]) {
+          const key = `freshness:${snapshot.candidateId}:${skillId}`;
+          if (guard.isBusy(key)) {
+            skipped += 1;
+            continue;
+          }
+          await guard.run(key, async () => {
+            const record = userMap.get(skillId);
+            if (!record) return;
+            const { score, band, isDemoted } = calculateFreshnessScore(
+              record.lastVerifiedAt,
+              record.category
+            );
+            const refreshed: SkillFreshnessRecord = {
+              ...record,
+              freshnessScore: score,
+              freshnessBand: band,
+              isDemoted,
+              updatedAt: new Date().toISOString(),
+            };
+            await storage.skillFreshness.save(refreshed);
+            userMap.set(skillId, refreshed);
+          });
         }
       }
 
-      return reply
-        .status(200)
-        .send({ message: 'Skill freshness scores updated successfully (BR-225).' });
+      return reply.status(200).send({
+        message: 'Skill freshness scores updated successfully (BR-225).',
+        skipped,
+      });
     }
   );
 }
