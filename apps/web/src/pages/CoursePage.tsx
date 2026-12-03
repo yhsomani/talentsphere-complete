@@ -112,7 +112,7 @@ export const CoursePage: React.FC = () => {
 
   if (notFound) {
     return (
-      <div style={{ maxWidth: '760px', margin: '0 auto' }}>
+      <div style={{ maxWidth: '760px' }}>
         <PageHeader title="Course not available" />
         <Notice tone="error" data-testid="course-notfound" style={{ marginBottom: spacing.md }}>
           This course does not exist or is no longer available.
@@ -136,7 +136,7 @@ export const CoursePage: React.FC = () => {
   const videoLink = selected?.contentType === 'video' ? safeHref(selected.contentBody) : undefined;
 
   return (
-    <div style={{ maxWidth: '900px', margin: '0 auto' }} data-testid="course-page">
+    <div style={{ maxWidth: '900px' }} data-testid="course-page">
       <p>
         <Link to="/learning">All courses</Link>
       </p>

@@ -491,7 +491,7 @@ export const HiringPage: React.FC = () => {
 
   if (session.status === 'ready' && !session.isRecruiter) {
     return (
-      <div style={{ maxWidth: '640px', margin: '0 auto' }}>
+      <div style={{ maxWidth: '640px' }}>
         <PageHeader title="Hiring" />
         <Notice tone="info">
           Hiring tools are for hiring accounts. Your account is set up to find work —{' '}

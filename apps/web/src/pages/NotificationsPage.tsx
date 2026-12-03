@@ -69,7 +69,7 @@ export const NotificationsPage: React.FC = () => {
   const unread = (items ?? []).filter((n) => !n.isRead).length;
 
   return (
-    <div style={{ maxWidth: '760px', margin: '0 auto' }}>
+    <div style={{ maxWidth: '760px' }}>
       <PageHeader
         title="Notifications"
         intro={

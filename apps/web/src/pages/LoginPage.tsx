@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { colors, spacing } from '@talentsphere/ui';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { CSRF_HEADER, forgetSessionEnded, peekSessionEnded, storeSession } from '../lib/session.js';
-import { Notice } from '../components/ui/index.js';
+import { Button, Input, Notice } from '../components/ui/index.js';
 
 // Resume only same-origin in-app paths from ?return=. This rejects absolute
 // URLs (https://evil.example) and protocol-relative ones (//evil.example),
@@ -15,7 +15,7 @@ type LoginError = { message: string; field?: 'email' | 'password' };
 
 export const LoginPage: React.FC = () => {
   usePageMeta(
-    'Sign In',
+    'Sign in',
     'Sign in to TalentSphere to manage your work history, applications and hiring.'
   );
 
@@ -97,32 +97,13 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div
-      style={{
-        maxWidth: '440px',
-        margin: `${spacing['2xl']} auto`,
-        backgroundColor: colors.surface.card,
-        borderRadius: '4px',
-        border: `1px solid ${colors.neutral[200]}`,
-        padding: spacing['2xl'],
-        boxShadow: 'none',
-      }}
-    >
-      <div style={{ textAlign: 'center', marginBottom: spacing.lg }}>
-        <h1
-          style={{
-            fontSize: '1.75rem',
-            fontWeight: 800,
-            color: colors.neutral[900],
-            marginBottom: spacing.xs,
-          }}
-        >
-          Sign In to TalentSphere
-        </h1>
-        <p style={{ color: colors.neutral[600], fontSize: '0.875rem' }}>
-          Pick up where you left off: your work history, applications and hiring.
-        </p>
-      </div>
+    <div style={{ maxWidth: '480px', margin: `${spacing.xl} auto` }}>
+      <h1 className="serif-display" style={{ fontSize: '2.25rem', fontWeight: 500 }}>
+        Sign in to TalentSphere
+      </h1>
+      <p style={{ color: colors.neutral[600], margin: `${spacing.sm} 0 ${spacing.lg}` }}>
+        Pick up where you left off: your work history, applications and hiring.
+      </p>
 
       {sessionEnded && (
         <Notice tone="info" data-testid="login-session-ended" style={{ marginBottom: spacing.md }}>
@@ -131,154 +112,69 @@ export const LoginPage: React.FC = () => {
       )}
 
       {error && (
-        <div
-          role="alert"
+        <Notice
+          tone="error"
           id="login-error"
           data-testid="login-error"
-          style={{
-            backgroundColor: '#fef2f2',
-            color: colors.semantic.errorText,
-            border: `1px solid ${colors.semantic.error}`,
-            padding: `${spacing.sm} ${spacing.md}`,
-            borderRadius: '4px',
-            marginBottom: spacing.md,
-            fontSize: '0.875rem',
-            fontWeight: 500,
-          }}
+          style={{ marginBottom: spacing.md }}
         >
           {error.message}
-        </div>
+        </Notice>
       )}
 
       {success && (
-        <div
-          role="status"
-          data-testid="login-success"
-          style={{
-            backgroundColor: '#ecfdf5',
-            color: colors.semantic.successText,
-            border: `1px solid ${colors.semantic.success}`,
-            padding: `${spacing.sm} ${spacing.md}`,
-            borderRadius: '4px',
-            marginBottom: spacing.md,
-            fontSize: '0.875rem',
-            fontWeight: 600,
-            textAlign: 'center',
-          }}
-        >
-          Authentication successful. Redirecting...
-        </div>
+        <Notice tone="success" data-testid="login-success" style={{ marginBottom: spacing.md }}>
+          Authentication successful. Redirecting…
+        </Notice>
       )}
 
       <form onSubmit={handleSubmit} data-testid="login-form">
-        <div style={{ marginBottom: spacing.md }}>
-          <label
-            htmlFor="login-email"
-            style={{
-              display: 'block',
-              fontSize: '0.875rem',
-              fontWeight: 600,
-              color: colors.neutral[700],
-              marginBottom: spacing.xs,
-            }}
+        <Input
+          id="login-email"
+          label="Email address"
+          type="email"
+          name="email"
+          required
+          data-testid="login-email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="you@example.com"
+          autoComplete="email"
+          aria-invalid={error?.field === 'email' || undefined}
+          aria-describedby={error?.field === 'email' ? 'login-error' : undefined}
+        />
+        <Input
+          id="login-password"
+          label="Password"
+          type="password"
+          name="password"
+          required
+          data-testid="login-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          autoComplete="current-password"
+          aria-invalid={error?.field === 'password' || undefined}
+          aria-describedby={error?.field === 'password' ? 'login-error' : undefined}
+        />
+        <p style={{ margin: `0 0 ${spacing.lg}`, fontSize: '0.875rem' }}>
+          <Link
+            to="/forgot-password"
+            data-testid="login-forgot-link"
+            style={{ color: colors.primary[700], fontWeight: 600 }}
           >
-            Email Address
-          </label>
-          <input
-            id="login-email"
-            type="email"
-            name="email"
-            required
-            data-testid="login-email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@example.com"
-            autoComplete="email"
-            aria-invalid={error?.field === 'email' || undefined}
-            aria-describedby={error?.field === 'email' ? 'login-error' : undefined}
-            style={{
-              width: '100%',
-              padding: `${spacing.sm} ${spacing.md}`,
-              borderRadius: '4px',
-              border: `1px solid ${error?.field === 'email' ? colors.semantic.error : colors.neutral[300]}`,
-              fontSize: '0.875rem',
-              boxSizing: 'border-box',
-            }}
-          />
-        </div>
-
-        <div style={{ marginBottom: spacing.lg }}>
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              marginBottom: spacing.xs,
-            }}
-          >
-            <label
-              htmlFor="login-password"
-              style={{
-                fontSize: '0.875rem',
-                fontWeight: 600,
-                color: colors.neutral[700],
-              }}
-            >
-              Password
-            </label>
-            <Link
-              to="/forgot-password"
-              data-testid="login-forgot-link"
-              style={{ fontSize: '0.8125rem', color: colors.primary[700], fontWeight: 600 }}
-            >
-              Forgot password?
-            </Link>
-          </div>
-          <input
-            id="login-password"
-            type="password"
-            name="password"
-            required
-            data-testid="login-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="••••••••"
-            autoComplete="current-password"
-            aria-invalid={error?.field === 'password' || undefined}
-            aria-describedby={error?.field === 'password' ? 'login-error' : undefined}
-            style={{
-              width: '100%',
-              padding: `${spacing.sm} ${spacing.md}`,
-              borderRadius: '4px',
-              border: `1px solid ${error?.field === 'password' ? colors.semantic.error : colors.neutral[300]}`,
-              fontSize: '0.875rem',
-              boxSizing: 'border-box',
-            }}
-          />
-        </div>
-
-        <button
+            Forgot password?
+          </Link>
+        </p>
+        <Button
           type="submit"
+          loading={loading}
+          style={{ width: '100%' }}
           data-testid="login-submit"
-          disabled={loading}
-          style={{
-            width: '100%',
-            backgroundColor: colors.primary[600],
-            color: '#ffffff',
-            padding: `${spacing.sm} ${spacing.md}`,
-            border: 'none',
-            borderRadius: '4px',
-            fontSize: '1rem',
-            fontWeight: 600,
-            cursor: loading ? 'not-allowed' : 'pointer',
-            opacity: loading ? 0.7 : 1,
-            marginBottom: spacing.md,
-          }}
         >
-          {loading ? 'Signing In...' : 'Sign In'}
-        </button>
+          {loading ? 'Signing in…' : 'Sign in'}
+        </Button>
       </form>
-      <p style={{ textAlign: 'center', fontSize: '0.875rem', color: colors.neutral[600] }}>
+      <p style={{ marginTop: spacing.lg, color: colors.neutral[600] }}>
         New to TalentSphere?{' '}
         <Link
           to="/signup"

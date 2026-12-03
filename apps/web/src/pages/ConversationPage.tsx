@@ -117,7 +117,7 @@ export const ConversationPage: React.FC = () => {
         'Deleted account');
 
   return (
-    <div style={{ maxWidth: '760px', margin: '0 auto' }}>
+    <div style={{ maxWidth: '760px' }}>
       <p style={{ margin: `0 0 ${spacing.sm}` }}>
         <Link className="back-link" to="/messages" data-testid="conversation-back">
           All messages

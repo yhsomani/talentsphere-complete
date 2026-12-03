@@ -129,7 +129,7 @@ export const AssessmentsPage: React.FC = () => {
   };
 
   return (
-    <div style={{ maxWidth: '900px', margin: '0 auto', paddingBottom: spacing['3xl'] }}>
+    <div style={{ maxWidth: '900px', paddingBottom: spacing['3xl'] }}>
       <PageHeader title="Challenges" intro="Coding challenges you can take in a timed session." />
       <Notice tone="info" style={{ marginBottom: spacing.lg }} data-testid="challenges-notice">
         Submitted code is not run yet. Your solution is saved as unverified evidence and is not

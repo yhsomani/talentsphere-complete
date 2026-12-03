@@ -176,7 +176,7 @@ export const ProfilePage: React.FC = () => {
 
   if (!profile) {
     return session.status === 'error' ? (
-      <div style={{ maxWidth: '760px', margin: '0 auto' }}>
+      <div style={{ maxWidth: '760px' }}>
         <SessionErrorNotice />
       </div>
     ) : (
@@ -185,7 +185,7 @@ export const ProfilePage: React.FC = () => {
   }
 
   return (
-    <div style={{ maxWidth: '760px', margin: '0 auto' }}>
+    <div style={{ maxWidth: '760px' }}>
       <PageHeader
         title="Your profile"
         intro="This is what recruiters and other members see about you."

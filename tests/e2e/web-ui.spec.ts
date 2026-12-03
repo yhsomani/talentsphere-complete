@@ -116,7 +116,7 @@ test.describe('TalentSphere Web Shell & UI Experience (E-09, E-10, F-01, F-16)',
     await page.goto('/login');
 
     // Verify login heading and elements
-    await expect(page.locator('h1')).toHaveText('Sign In to TalentSphere');
+    await expect(page.locator('h1')).toHaveText('Sign in to TalentSphere');
     await expect(page.getByTestId('login-email')).toBeVisible();
     await expect(page.getByTestId('login-password')).toBeVisible();
     await expect(page.getByTestId('login-submit')).toBeVisible();

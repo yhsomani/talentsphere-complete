@@ -168,7 +168,7 @@ export const HiringJobPage: React.FC = () => {
 
   if (error) {
     return (
-      <div style={{ maxWidth: '760px', margin: '0 auto' }}>
+      <div style={{ maxWidth: '760px' }}>
         <PageHeader title="Applicants" />
         <LoadError message={error} data-testid="hiring-job-error" onRetry={() => void load()} />
         <p style={{ marginTop: spacing.md }}>

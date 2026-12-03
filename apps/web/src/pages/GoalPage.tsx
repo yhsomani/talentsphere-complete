@@ -97,7 +97,7 @@ export const GoalPage: React.FC = () => {
 
   const plan = view?.plan;
   return (
-    <div style={{ maxWidth: '760px', margin: '0 auto' }}>
+    <div style={{ maxWidth: '760px' }}>
       <PageHeader
         title="Your goal"
         intro="Name the role you are aiming for. We look at the open postings for it, list the skills they ask for, and show how your evidence meets each one. Only you see your goal."
