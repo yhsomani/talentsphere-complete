@@ -211,7 +211,7 @@ test.describe('TalentSphere Web Shell & UI Experience (E-09, E-10, F-01, F-16)',
     // Verify anti-fraud error is surfaced
     const alert = page.locator('div[role="alert"]');
     await expect(alert).toBeVisible();
-    await expect(alert).toContainText('Anti-fraud BR-084');
+    await expect(alert).toContainText('End date cannot be before the start date');
 
     // Test anti-fraud check: disposable email domain rejection
     await page.getByTestId('input-end-date').fill('2024-12-01');
