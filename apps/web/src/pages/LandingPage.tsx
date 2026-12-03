@@ -116,7 +116,10 @@ export const LandingPage: React.FC = () => {
             the people you worked with to vouch for you. Companies hiring here see exactly how every
             role was verified.
           </p>
-          <div style={{ display: 'flex', gap: spacing.md, flexWrap: 'wrap', alignItems: 'center' }}>
+          <div
+            className="hero-actions"
+            style={{ display: 'flex', gap: spacing.md, flexWrap: 'wrap', alignItems: 'center' }}
+          >
             {signedIn ? (
               <ButtonLink to="/dashboard" size="lg" data-testid="cta-dashboard">
                 Go to your dashboard
