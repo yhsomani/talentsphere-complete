@@ -385,7 +385,7 @@ export const EvidencePage: React.FC = () => {
       return;
     }
     if (!isCurrent && endDate && new Date(endDate) < new Date(startDate)) {
-      setAddError('End date cannot precede employment start date (Anti-fraud BR-084).');
+      setAddError('End date cannot be before the start date.');
       return;
     }
     const domain = email.includes('@') ? email.split('@')[1].toLowerCase() : '';
@@ -453,7 +453,7 @@ export const EvidencePage: React.FC = () => {
     }
     const domain = refEmail.split('@')[1]?.toLowerCase();
     if (domain && DISPOSABLE_DOMAINS.includes(domain)) {
-      setRefError('Disposable email addresses are not accepted for references (BR-084).');
+      setRefError('Disposable email addresses are not accepted for references.');
       return;
     }
     if (!selectedEntryId) {
