@@ -103,7 +103,7 @@ export const ResumesPage: React.FC = () => {
         intro="Create a resume. You can change the details later, and each one keeps its own template."
       />
 
-      <Card style={{ marginBottom: spacing.lg }}>
+      <Card style={{ marginBottom: spacing.lg, maxWidth: '640px' }}>
         <CardContent style={{ padding: spacing.lg }}>
           <h2 style={{ fontSize: '1.125rem', marginBottom: spacing.md }}>New resume</h2>
           {error && (

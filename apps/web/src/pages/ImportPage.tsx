@@ -230,7 +230,7 @@ export const ImportPage: React.FC = () => {
   const csvSource = source.startsWith('csv_');
 
   return (
-    <div style={{ maxWidth: '820px', margin: '0 auto' }}>
+    <div style={{ maxWidth: '820px' }}>
       <PageHeader
         title="Import your history"
         intro="Bring roles, education, skills and certifications in from a file you made or exported yourself. You review every entry first, and each one is added as an unverified claim that you can then prove."

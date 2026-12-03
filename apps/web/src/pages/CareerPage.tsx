@@ -128,7 +128,7 @@ export const CareerPage: React.FC = () => {
   );
 
   return (
-    <div style={{ maxWidth: '760px', margin: '0 auto' }} data-testid="career-page">
+    <div style={{ maxWidth: '760px' }} data-testid="career-page">
       <PageHeader
         title="Career readiness"
         intro="Pick a role you are aiming for and see how close you are."

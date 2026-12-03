@@ -108,7 +108,7 @@ export const JobsPage: React.FC = () => {
         role="search"
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(min(240px, 100%), 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(160px, 100%), 1fr))',
           gap: spacing.md,
           marginBottom: spacing.md,
         }}

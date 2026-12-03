@@ -37,7 +37,7 @@ export const MessagesPage: React.FC = () => {
   }, [load]);
 
   return (
-    <div style={{ maxWidth: '760px', margin: '0 auto' }}>
+    <div style={{ maxWidth: '760px' }}>
       <PageHeader
         title="Messages"
         intro={

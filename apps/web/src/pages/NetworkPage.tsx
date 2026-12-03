@@ -186,7 +186,7 @@ export const NetworkPage: React.FC = () => {
         </Notice>
       )}
 
-      <Card style={{ marginBottom: spacing.lg }}>
+      <Card style={{ marginBottom: spacing.lg, maxWidth: '640px' }}>
         <CardContent style={{ padding: spacing.lg }}>
           <h2 style={{ fontSize: '1.125rem', marginBottom: spacing.md }}>Find a member</h2>
           <form onSubmit={search} noValidate role="search">
