@@ -328,6 +328,7 @@ export const ProfilePage: React.FC = () => {
           </p>
           <Button
             variant="outline"
+            style={{ color: colors.semantic.errorText, borderColor: colors.semantic.errorText }}
             onClick={() => setDeleteOpen(true)}
             data-testid="delete-account"
           >
