@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { colors, spacing } from '@talentsphere/ui';
+import { colors, spacing, radius } from '@talentsphere/ui';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { ApiError, apiJson, errorMessage } from '../lib/api.js';
 import { useSession } from '../lib/SessionContext.js';
@@ -578,7 +578,7 @@ export const HiringPage: React.FC = () => {
             margin: 0,
             backgroundColor: colors.surface.raised,
             border: `1px solid ${colors.neutral[200]}`,
-            borderRadius: '4px',
+            borderRadius: radius.base,
           }}
         >
           {jobs.map((job, index) => {

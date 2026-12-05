@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { colors, spacing } from '@talentsphere/ui';
+import { colors, spacing, radius } from '@talentsphere/ui';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { ApiError, apiJson, errorMessage } from '../lib/api.js';
 import { useSession } from '../lib/SessionContext.js';
@@ -379,7 +379,7 @@ export const JobDetailPage: React.FC = () => {
                     key={skill.id}
                     style={{
                       padding: '4px 12px',
-                      borderRadius: '999px',
+                      borderRadius: radius.pill,
                       border: `1px solid ${colors.neutral[300]}`,
                       fontSize: '0.875rem',
                     }}

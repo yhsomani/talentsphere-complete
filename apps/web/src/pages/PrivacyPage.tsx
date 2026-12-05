@@ -1,5 +1,5 @@
 import React from 'react';
-import { colors, spacing } from '@talentsphere/ui';
+import { colors, spacing, radius } from '@talentsphere/ui';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { Card, CardHeader, CardTitle, CardContent, LockIcon } from '../components/ui/index.js';
 
@@ -41,7 +41,7 @@ export const PrivacyPage: React.FC = () => {
             backgroundColor: colors.semantic.warningSurface,
             color: colors.semantic.warningText,
             border: `1px solid ${colors.semantic.warning}`,
-            borderRadius: '4px',
+            borderRadius: radius.base,
             padding: `${spacing.sm} ${spacing.md}`,
             fontSize: '0.875rem',
             marginBottom: spacing.md,
@@ -148,7 +148,7 @@ export const PrivacyPage: React.FC = () => {
             style={{
               backgroundColor: colors.surface.raised,
               border: `1px solid ${colors.neutral[200]}`,
-              borderRadius: '4px',
+              borderRadius: radius.base,
               overflow: 'hidden',
             }}
           >
@@ -364,7 +364,7 @@ export const PrivacyPage: React.FC = () => {
               style={{
                 backgroundColor: colors.surface.raised,
                 padding: spacing.md,
-                borderRadius: '4px',
+                borderRadius: radius.base,
                 border: `1px solid ${colors.neutral[200]}`,
               }}
             >
@@ -394,7 +394,7 @@ export const PrivacyPage: React.FC = () => {
               style={{
                 backgroundColor: colors.surface.raised,
                 padding: spacing.md,
-                borderRadius: '4px',
+                borderRadius: radius.base,
                 border: `1px solid ${colors.neutral[200]}`,
               }}
             >
@@ -424,7 +424,7 @@ export const PrivacyPage: React.FC = () => {
               style={{
                 backgroundColor: colors.surface.raised,
                 padding: spacing.md,
-                borderRadius: '4px',
+                borderRadius: radius.base,
                 border: `1px solid ${colors.neutral[200]}`,
               }}
             >
@@ -471,7 +471,7 @@ export const PrivacyPage: React.FC = () => {
             style={{
               backgroundColor: colors.neutral[100],
               padding: spacing.md,
-              borderRadius: '4px',
+              borderRadius: radius.base,
               fontSize: '0.875rem',
               color: colors.neutral[800],
             }}

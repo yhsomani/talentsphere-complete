@@ -72,6 +72,17 @@ export const colors = {
   },
 } as const;
 
+/**
+ * Corner radii. One 4px radius for cards, fields, buttons and notices; pills
+ * and circles for counts, dots and avatars. A few components still use their
+ * own radius (GAP-066).
+ */
+export const radius = {
+  base: '4px',
+  pill: '999px',
+  circle: '50%',
+} as const;
+
 export const spacing = {
   none: '0px',
   xs: '4px',

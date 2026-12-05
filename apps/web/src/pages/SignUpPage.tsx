@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { colors, spacing } from '@talentsphere/ui';
+import { colors, spacing, radius } from '@talentsphere/ui';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { CSRF_HEADER, storeSession } from '../lib/session.js';
 import { Button, Input, Notice } from '../components/ui/index.js';
@@ -136,7 +136,7 @@ export const SignUpPage: React.FC = () => {
                   style={{
                     display: 'block',
                     padding: spacing.md,
-                    borderRadius: '4px',
+                    borderRadius: radius.base,
                     border: `2px solid ${selected ? colors.primary[600] : colors.neutral[200]}`,
                     backgroundColor: selected ? colors.primary[50] : colors.surface.raised,
                     cursor: 'pointer',

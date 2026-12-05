@@ -1,5 +1,5 @@
 import React from 'react';
-import { colors, spacing } from '@talentsphere/ui';
+import { colors, spacing, radius } from '@talentsphere/ui';
 
 export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
   elevated?: boolean;
@@ -9,7 +9,7 @@ export const Card: React.FC<CardProps> = ({ children, elevated = false, style, .
   <div
     style={{
       backgroundColor: colors.surface.raised,
-      borderRadius: '4px',
+      borderRadius: radius.base,
       border: `1px solid ${colors.neutral[200]}`,
       boxShadow: 'none',
       overflow: 'hidden',

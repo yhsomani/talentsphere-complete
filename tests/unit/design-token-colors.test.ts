@@ -28,4 +28,16 @@ describe('web source uses colour tokens, not hex literals (GAP-066)', () => {
     );
     expect(found).toEqual([]);
   });
+
+  it('uses radius tokens for the 4px, pill and circle radii', () => {
+    const RADIUS = /borderRadius: ?('4px'|'999px'|999\b|'50%')/g;
+    const found = sourceFiles(webSrc).flatMap((file) =>
+      readFileSync(file, 'utf8')
+        .split('\n')
+        .flatMap((line, i) =>
+          (line.match(RADIUS) ?? []).map((m) => `${relative(webSrc, file)}:${i + 1} ${m}`)
+        )
+    );
+    expect(found).toEqual([]);
+  });
 });

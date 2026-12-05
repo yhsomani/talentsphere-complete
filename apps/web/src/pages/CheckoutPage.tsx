@@ -1,5 +1,5 @@
 import React from 'react';
-import { colors, spacing } from '@talentsphere/ui';
+import { colors, spacing, radius } from '@talentsphere/ui';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { useSession } from '../lib/SessionContext.js';
 import { ButtonLink, CheckIcon, PageHeader } from '../components/ui/index.js';
@@ -73,7 +73,7 @@ export const CheckoutPage: React.FC = () => {
             style={{
               backgroundColor: colors.surface.raised,
               border: `1px solid ${colors.neutral[200]}`,
-              borderRadius: '4px',
+              borderRadius: radius.base,
               padding: spacing.xl,
               display: 'flex',
               flexDirection: 'column',

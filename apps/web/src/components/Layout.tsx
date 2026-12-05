@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, Outlet, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
-import { colors } from '@talentsphere/ui';
+import { colors, radius } from '@talentsphere/ui';
 import { BellIcon, ChevronDownIcon, MenuIcon, XIcon } from './ui/Icons.js';
 import { VerificationSeal } from './ui/VerificationSeal.js';
 import { describePwaCapability, usePwaCapability } from '../pwa.js';
@@ -263,7 +263,7 @@ export const Layout: React.FC = () => {
           color: colors.onPrimary,
           padding: '8px 16px',
           fontWeight: 600,
-          borderRadius: '4px',
+          borderRadius: radius.base,
           textDecoration: 'none',
         }}
       >
@@ -582,7 +582,7 @@ export const Layout: React.FC = () => {
                 style={{
                   width: '6px',
                   height: '6px',
-                  borderRadius: '50%',
+                  borderRadius: radius.circle,
                   backgroundColor:
                     pwaStatus.tone === 'active'
                       ? colors.semantic.success

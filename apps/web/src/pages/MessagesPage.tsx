@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { colors, spacing } from '@talentsphere/ui';
+import { colors, spacing, radius } from '@talentsphere/ui';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { apiJson, errorMessage } from '../lib/api.js';
 import { formatDateTime } from '../lib/format.js';
@@ -77,7 +77,7 @@ export const MessagesPage: React.FC = () => {
             margin: 0,
             backgroundColor: colors.surface.raised,
             border: `1px solid ${colors.neutral[200]}`,
-            borderRadius: '4px',
+            borderRadius: radius.base,
           }}
         >
           {threads.map((t, index) => {
@@ -163,7 +163,7 @@ export const MessagesPage: React.FC = () => {
                         display: 'inline-block',
                         marginTop: 4,
                         padding: '0 8px',
-                        borderRadius: 999,
+                        borderRadius: radius.pill,
                         backgroundColor: colors.primary[700],
                         color: colors.onPrimary,
                         fontSize: '0.75rem',

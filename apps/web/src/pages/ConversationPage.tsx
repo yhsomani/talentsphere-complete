@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { colors, spacing } from '@talentsphere/ui';
+import { colors, spacing, radius } from '@talentsphere/ui';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { ApiError, apiJson, errorMessage } from '../lib/api.js';
 import { formatDateTime } from '../lib/format.js';
@@ -169,7 +169,7 @@ export const ConversationPage: React.FC = () => {
                       alignSelf: mine ? 'flex-end' : 'flex-start',
                       maxWidth: 'min(85%, 560px)',
                       padding: `${spacing.sm} ${spacing.md}`,
-                      borderRadius: '4px',
+                      borderRadius: radius.base,
                       backgroundColor: mine ? colors.primary[50] : colors.surface.raised,
                       border: `1px solid ${mine ? colors.primary[200] : colors.neutral[200]}`,
                     }}

@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { colors, spacing } from '@talentsphere/ui';
+import { colors, spacing, radius } from '@talentsphere/ui';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { apiJson, errorMessage } from '../lib/api.js';
 import { useSession } from '../lib/SessionContext.js';
@@ -190,7 +190,7 @@ export const JobsPage: React.FC = () => {
               margin: `${spacing.sm} 0 0`,
               backgroundColor: colors.surface.raised,
               border: `1px solid ${colors.neutral[200]}`,
-              borderRadius: '4px',
+              borderRadius: radius.base,
             }}
           >
             {visible.map((job, index) => {

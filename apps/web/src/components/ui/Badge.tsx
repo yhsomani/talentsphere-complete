@@ -1,5 +1,5 @@
 import React from 'react';
-import { colors } from '@talentsphere/ui';
+import { colors, radius } from '@talentsphere/ui';
 
 export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
   variant?: 'verified' | 'gold' | 'silver' | 'bronze' | 'neutral' | 'info';
@@ -53,7 +53,7 @@ export const Badge: React.FC<BadgeProps> = ({
         alignItems: 'center',
         gap: '4px',
         padding: '2px 6px',
-        borderRadius: '4px', // Crisp, non-pill geometry
+        borderRadius: radius.base, // Crisp, non-pill geometry
         fontSize: '0.75rem',
         fontWeight: 600,
         fontFamily: mono

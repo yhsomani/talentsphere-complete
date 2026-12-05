@@ -1,5 +1,5 @@
 import React from 'react';
-import { colors, spacing, typography } from '@talentsphere/ui';
+import { colors, spacing, typography, radius } from '@talentsphere/ui';
 import { ButtonLink, SearchXIcon, ShieldCheckIcon } from '../components/ui/index.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 
@@ -36,7 +36,7 @@ export const NotFoundPage: React.FC = () => {
         style={{
           width: '72px',
           height: '72px',
-          borderRadius: '50%',
+          borderRadius: radius.circle,
           backgroundColor: colors.neutral[100],
           color: colors.neutral[500],
           display: 'flex',

@@ -1,5 +1,5 @@
 import React from 'react';
-import { colors, spacing } from '@talentsphere/ui';
+import { colors, spacing, radius } from '@talentsphere/ui';
 
 export type NoticeTone = 'error' | 'success' | 'info' | 'warning';
 
@@ -42,7 +42,7 @@ export const Notice: React.FC<NoticeProps> = ({ tone = 'info', children, style, 
         color: t.fg,
         border: `1px solid ${t.border}`,
         padding: `${spacing.sm} ${spacing.md}`,
-        borderRadius: '4px',
+        borderRadius: radius.base,
         fontSize: '0.875rem',
         lineHeight: 1.5,
         ...style,

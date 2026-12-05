@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { colors, spacing, motion } from '@talentsphere/ui';
+import { colors, spacing, motion, radius } from '@talentsphere/ui';
 
 export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
@@ -53,7 +53,7 @@ export const Input: React.FC<InputProps> = ({
         style={{
           width: '100%',
           padding: '8px 12px',
-          borderRadius: '4px',
+          borderRadius: radius.base,
           border: `1px solid ${
             focused
               ? error
