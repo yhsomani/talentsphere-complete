@@ -51,7 +51,9 @@ const SIGNED_OUT_SCREENS = [
   '/privacy',
   '/terms',
   '/checkout',
-  `/reference/${UNKNOWN}`,
+  // Without a #token fragment the page makes no request at all; any token
+  // makes it call the lookup route.
+  `/reference/${UNKNOWN}#token=sweep`,
   `/verify/${'0'.repeat(64)}`,
 ];
 
