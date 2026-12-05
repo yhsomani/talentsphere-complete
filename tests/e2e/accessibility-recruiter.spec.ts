@@ -31,16 +31,17 @@ test('recruiter screens pass the per-route accessibility checks', async ({ page,
   await useSession(page, recruiter);
 
   const findings: string[] = [];
-  for (const path of [
-    '/dashboard',
-    '/hiring',
-    `/hiring/jobs/${job.jobId}`,
-    '/messages',
-    `/messages/${threadId}`,
-    '/notifications',
-    '/settings',
+  // Detail pages name the record they must show, so an error state fails.
+  for (const [path, mustShow] of [
+    ['/dashboard'],
+    ['/hiring'],
+    [`/hiring/jobs/${job.jobId}`, job.title],
+    ['/messages'],
+    [`/messages/${threadId}`, 'Platform role'],
+    ['/notifications'],
+    ['/settings'],
   ]) {
-    findings.push(...(await routeFindings(page, path)));
+    findings.push(...(await routeFindings(page, path!, mustShow)));
   }
   expect(findings).toEqual([]);
 });

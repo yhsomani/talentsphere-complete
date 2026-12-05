@@ -90,11 +90,16 @@ export async function contrastFailures(page: Page): Promise<string[]> {
 
 /**
  * The per-route checks for pages audited one at a time (detail pages, the
- * recruiter screens): the page stays on its route, has one h1 and no skipped
+ * recruiter screens): the page stays on its route, is not the 404 page, shows
+ * `mustShow` when given, has one h1 and no skipped
  * heading level, names every visible control, meets text contrast and does
  * not scroll sideways at 320px. Returns one line per finding.
  */
-export async function routeFindings(page: Page, path: string): Promise<string[]> {
+export async function routeFindings(
+  page: Page,
+  path: string,
+  mustShow?: string
+): Promise<string[]> {
   await page.goto(path);
   // A bounce to /login would still show one h1 and audit the wrong page.
   await expect(page).toHaveURL((url) => url.pathname === path);
@@ -103,6 +108,11 @@ export async function routeFindings(page: Page, path: string): Promise<string[]>
   // The catch-all route keeps the requested path, so a removed or misspelt
   // route would otherwise audit the 404 page.
   await expect(page.getByTestId('not-found-home'), `${path} rendered the 404 page`).toHaveCount(0);
+  // A detail page has its own "not available" state: require the record it was
+  // seeded with, so an error screen is never the page audited.
+  if (mustShow) {
+    await expect(page.getByText(mustShow).first(), `${path} must show "${mustShow}"`).toBeVisible();
+  }
   const findings: string[] = [];
   if (!(await page.locator('h1').innerText()).trim()) findings.push('the h1 is empty');
 

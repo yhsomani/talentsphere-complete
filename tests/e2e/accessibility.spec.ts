@@ -296,8 +296,14 @@ test.describe('A11Y: Detail pages', () => {
     const job = await publishJob(request);
     const course = await ensureCourse(request);
     const findings: string[] = [];
-    for (const path of [`/jobs/${job.jobId}`, `/learning/${course.id}`]) {
-      findings.push(...(await routeFindings(page, path)));
+    const courseRes = await request.get(`${API_BASE}/courses/${course.id}`);
+    expect(courseRes.ok()).toBeTruthy();
+    const courseTitle = (await courseRes.json()).course.title as string;
+    for (const [path, mustShow] of [
+      [`/jobs/${job.jobId}`, job.title],
+      [`/learning/${course.id}`, courseTitle],
+    ]) {
+      findings.push(...(await routeFindings(page, path!, mustShow)));
     }
     expect(findings).toEqual([]);
   });
