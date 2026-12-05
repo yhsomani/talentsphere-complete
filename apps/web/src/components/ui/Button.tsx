@@ -31,7 +31,7 @@ const variantStyles: Record<string, { base: React.CSSProperties; hover: React.CS
   primary: {
     base: {
       backgroundColor: colors.primary[700],
-      color: '#ffffff',
+      color: colors.onPrimary,
       borderWidth: '1px',
       borderStyle: 'solid',
       borderColor: 'transparent',
@@ -59,7 +59,7 @@ const variantStyles: Record<string, { base: React.CSSProperties; hover: React.CS
   },
   outline: {
     base: {
-      backgroundColor: '#ffffff',
+      backgroundColor: colors.surface.raised,
       color: colors.primary[700],
       borderWidth: '1.5px',
       borderStyle: 'solid',
@@ -113,7 +113,7 @@ const useButtonSurface = (
   const stateOverlay = interactive && hovered ? v.hover : {};
   const focusRing =
     interactive && focused
-      ? { boxShadow: `0 0 0 2px #ffffff, 0 0 0 4px ${colors.primary[600]}` }
+      ? { boxShadow: `0 0 0 2px ${colors.surface.raised}, 0 0 0 4px ${colors.primary[600]}` }
       : {};
 
   const handlers = {

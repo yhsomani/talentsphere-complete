@@ -246,7 +246,7 @@ export const HiringJobPage: React.FC = () => {
                 padding: '6px 14px',
                 borderRadius: '999px',
                 border: `1px solid ${selected ? colors.primary[600] : colors.neutral[300]}`,
-                backgroundColor: selected ? colors.primary[50] : '#ffffff',
+                backgroundColor: selected ? colors.primary[50] : colors.surface.raised,
                 color: selected ? colors.primary[800] : colors.neutral[700],
                 fontWeight: 600,
                 fontSize: '0.875rem',
@@ -276,7 +276,7 @@ export const HiringJobPage: React.FC = () => {
             listStyle: 'none',
             padding: 0,
             margin: 0,
-            backgroundColor: '#ffffff',
+            backgroundColor: colors.surface.raised,
             border: `1px solid ${colors.neutral[200]}`,
             borderRadius: '4px',
           }}

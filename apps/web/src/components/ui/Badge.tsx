@@ -15,24 +15,24 @@ export const Badge: React.FC<BadgeProps> = ({
 }) => {
   const styles: Record<string, React.CSSProperties> = {
     verified: {
-      backgroundColor: '#ecfdf5',
-      color: '#065f46',
-      border: '1px solid #a7f3d0',
+      backgroundColor: colors.tier.verified.surface,
+      color: colors.tier.verified.text,
+      border: `1px solid ${colors.tier.verified.border}`,
     },
     gold: {
-      backgroundColor: '#fefce8',
-      color: '#854d0e',
-      border: '1px solid #fde047',
+      backgroundColor: colors.tier.gold.surface,
+      color: colors.tier.gold.text,
+      border: `1px solid ${colors.tier.gold.border}`,
     },
     silver: {
-      backgroundColor: '#f4f5f1',
-      color: '#3f4a44',
-      border: '1px solid #c9cfc8',
+      backgroundColor: colors.neutral[100],
+      color: colors.neutral[700],
+      border: `1px solid ${colors.neutral[300]}`,
     },
     bronze: {
-      backgroundColor: '#fff7ed',
-      color: '#9a3412',
-      border: '1px solid #fed7aa',
+      backgroundColor: colors.tier.bronze.surface,
+      color: colors.tier.bronze.text,
+      border: `1px solid ${colors.tier.bronze.border}`,
     },
     neutral: {
       backgroundColor: colors.neutral[100],

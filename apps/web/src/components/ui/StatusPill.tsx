@@ -7,8 +7,8 @@ type Tone = 'neutral' | 'progress' | 'good' | 'bad' | 'muted';
 const TONE_STYLE: Record<Tone, React.CSSProperties> = {
   neutral: { backgroundColor: colors.neutral[100], color: colors.neutral[800] },
   progress: { backgroundColor: colors.primary[50], color: colors.primary[800] },
-  good: { backgroundColor: '#ecfdf5', color: colors.semantic.successText },
-  bad: { backgroundColor: '#fef2f2', color: colors.semantic.errorText },
+  good: { backgroundColor: colors.semantic.successSurface, color: colors.semantic.successText },
+  bad: { backgroundColor: colors.semantic.errorSurface, color: colors.semantic.errorText },
   muted: { backgroundColor: colors.neutral[100], color: colors.neutral[600] },
 };
 
