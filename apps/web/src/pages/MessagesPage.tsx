@@ -75,7 +75,7 @@ export const MessagesPage: React.FC = () => {
             listStyle: 'none',
             padding: 0,
             margin: 0,
-            backgroundColor: '#ffffff',
+            backgroundColor: colors.surface.raised,
             border: `1px solid ${colors.neutral[200]}`,
             borderRadius: '4px',
           }}
@@ -165,7 +165,7 @@ export const MessagesPage: React.FC = () => {
                         padding: '0 8px',
                         borderRadius: 999,
                         backgroundColor: colors.primary[700],
-                        color: '#ffffff',
+                        color: colors.onPrimary,
                         fontSize: '0.75rem',
                         fontWeight: 700,
                       }}

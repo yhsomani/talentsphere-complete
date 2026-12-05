@@ -138,7 +138,7 @@ export const SignUpPage: React.FC = () => {
                     padding: spacing.md,
                     borderRadius: '4px',
                     border: `2px solid ${selected ? colors.primary[600] : colors.neutral[200]}`,
-                    backgroundColor: selected ? colors.primary[50] : '#ffffff',
+                    backgroundColor: selected ? colors.primary[50] : colors.surface.raised,
                     cursor: 'pointer',
                   }}
                 >

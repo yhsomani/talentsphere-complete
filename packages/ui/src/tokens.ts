@@ -45,11 +45,29 @@ export const colors = {
     warningText: '#8a5a12',
     errorText: '#a8360a',
     infoText: '#3d5a75',
+    // Tinted surfaces behind semantic text (notices, pills) and the error
+    // focus ring.
+    successSurface: '#ecfdf5',
+    errorSurface: '#fef2f2',
+    warningSurface: '#fffbeb',
+    errorRing: '#fee2e2',
+  },
+  // Text and icons drawn on a primary or semantic fill (buttons, the skip
+  // link, unread counts). The offline banner sits on the warning fill.
+  onPrimary: '#ffffff',
+  onWarning: '#000000',
+  // Verification tier badges. Silver uses the neutral scale.
+  tier: {
+    verified: { surface: '#ecfdf5', text: '#065f46', border: '#a7f3d0' },
+    gold: { surface: '#fefce8', text: '#854d0e', border: '#fde047' },
+    bronze: { surface: '#fff7ed', text: '#9a3412', border: '#fed7aa' },
   },
   surface: {
     background: '#f4f5f1',
     card: '#fafbf8',
     subtle: '#eceee8',
+    // White: cards, inputs, modals and panels raised above the paper page.
+    raised: '#ffffff',
     overlay: 'rgba(23, 32, 28, 0.55)',
   },
 } as const;
