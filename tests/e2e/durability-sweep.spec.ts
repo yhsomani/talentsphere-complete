@@ -40,6 +40,23 @@ const SCREENS = [
   '/jobs',
 ];
 
+const UNKNOWN = '00000000-0000-4000-8000-000000000000';
+
+const SIGNED_OUT_SCREENS = [
+  '/',
+  '/login',
+  '/signup',
+  '/forgot-password',
+  '/reset-password',
+  '/privacy',
+  '/terms',
+  '/checkout',
+  // Without a #token fragment the page makes no request at all; any token
+  // makes it call the lookup route.
+  `/reference/${UNKNOWN}#token=sweep`,
+  `/verify/${'0'.repeat(64)}`,
+];
+
 const templates = [...DURABLE_ROUTES, ...STATELESS_ROUTES].map((key) => {
   const [method, path] = key.split(' ');
   return { method, pattern: new RegExp(`^${path!.replace(/:[^/]+/g, '[^/]+')}$`) };
@@ -90,16 +107,40 @@ test('no listed screen loads data from process memory', async ({ browser, reques
   const candidate = await registerAccount(request, 'sweep.candidate');
   const admin = await makeAdmin(request);
 
+  // A hiring team may message only an applicant, so the conversation needs one.
+  const applied = await request.post(`${API_BASE}/jobs/${job.jobId}/apply`, {
+    headers: { authorization: `Bearer ${candidate.token}` },
+    data: { coverLetter: 'I have run production platforms for six years.' },
+  });
+  expect(applied.status()).toBe(201);
+  const thread = await request.post(`${API_BASE}/threads`, {
+    headers: { authorization: `Bearer ${job.recruiter.token}` },
+    data: {
+      recipientId: candidate.profile.id,
+      subject: 'Platform role',
+      initialMessage: 'Are you free for a call on Thursday?',
+    },
+  });
+  expect(thread.status()).toBe(201);
+  const conversation = `/messages/${(await thread.json()).thread.id}`;
+
   const found: string[] = [];
-  for (const [who, account, extra] of [
-    ['candidate', candidate, [`/jobs/${job.jobId}`, `/learning/${course.id}`]],
-    ['recruiter', job.recruiter, [`/hiring/jobs/${job.jobId}`]],
-    ['admin', admin, ['/admin']],
+  for (const [who, account, screens] of [
+    // Signed out: the sign-in pages, and the pages a referee or a verifier
+    // opens from a link. An unknown id calls the same API route as a real one.
+    ['visitor', null, [...SIGNED_OUT_SCREENS, '/jobs', `/jobs/${job.jobId}`]],
+    [
+      'candidate',
+      candidate,
+      [...SCREENS, `/jobs/${job.jobId}`, `/learning/${course.id}`, conversation],
+    ],
+    ['recruiter', job.recruiter, [...SCREENS, `/hiring/jobs/${job.jobId}`, conversation]],
+    ['admin', admin, [...SCREENS, '/admin']],
   ] as const) {
     const context = await browser.newContext();
     const page = await context.newPage();
-    await useSession(page, account);
-    for (const line of await sweep(page, [...SCREENS, ...extra])) found.push(`${who}: ${line}`);
+    if (account) await useSession(page, account);
+    for (const line of await sweep(page, [...screens])) found.push(`${who}: ${line}`);
     await context.close();
   }
   expect(found, found.join('\n')).toEqual([]);
