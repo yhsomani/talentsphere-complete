@@ -64,10 +64,12 @@ export const Input: React.FC<InputProps> = ({
                 : // 4.76:1 against white (WCAG 1.4.11, audit FE-07).
                   colors.neutral[500]
           }`,
-          boxShadow: focused ? `0 0 0 3px ${error ? '#fee2e2' : colors.primary[100]}` : 'none',
+          boxShadow: focused
+            ? `0 0 0 3px ${error ? colors.semantic.errorRing : colors.primary[100]}`
+            : 'none',
           fontSize: '0.875rem',
           color: colors.neutral[900],
-          backgroundColor: '#ffffff',
+          backgroundColor: colors.surface.raised,
           boxSizing: 'border-box',
           outline: 'none',
           transition: `border-color ${motion.duration.fast} ${motion.easing.easeOut}, box-shadow ${motion.duration.fast} ${motion.easing.easeOut}`,

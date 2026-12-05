@@ -109,7 +109,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ items }) => {
         data-testid="command-palette"
         style={{
           width: 'min(560px, calc(100vw - 32px))',
-          background: '#ffffff',
+          background: colors.surface.raised,
           borderRadius: 12,
           boxShadow: '0 16px 48px rgba(0, 0, 0, 0.25)',
           overflow: 'hidden',

@@ -19,7 +19,7 @@ const controlStyle: React.CSSProperties = {
   border: `1px solid ${colors.neutral[500]}`,
   fontSize: '0.875rem',
   color: colors.neutral[900],
-  backgroundColor: '#ffffff',
+  backgroundColor: colors.surface.raised,
   boxSizing: 'border-box',
 };
 
