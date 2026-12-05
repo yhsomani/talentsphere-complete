@@ -102,13 +102,26 @@ const EmailVerification: React.FC<{ item: WorkHistoryEntry; onChanged: () => Pro
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [newCodeLocked, setNewCodeLocked] = useState(false);
+  // The address form starts closed: one open form per role card stacked
+  // into a wall of inputs on a page with several roles (GAP-239).
+  const [formOpen, setFormOpen] = useState(false);
+  const [returnFocus, setReturnFocus] = useState(false);
   const pending = item.emailVerificationPending;
+  const openButtonId = `verify-email-open-${item.id}`;
 
   useEffect(() => {
     if (!newCodeLocked) return;
     const timer = window.setTimeout(() => setNewCodeLocked(false), NEW_CODE_COOLDOWN_MS);
     return () => window.clearTimeout(timer);
   }, [newCodeLocked]);
+
+  // After Cancel, focus goes back to the button that opened the form, not to
+  // the top of the page.
+  useEffect(() => {
+    if (!returnFocus || formOpen) return;
+    document.getElementById(openButtonId)?.focus();
+    setReturnFocus(false);
+  }, [returnFocus, formOpen, openButtonId]);
 
   if (item.emailVerifiedAt) {
     return (
@@ -225,38 +238,72 @@ const EmailVerification: React.FC<{ item: WorkHistoryEntry; onChanged: () => Pro
           )}
         </form>
       ) : (
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            void send(email.trim());
-          }}
-        >
+        <>
           <p
             style={{ fontSize: '0.8125rem', color: colors.neutral[600], marginBottom: spacing.sm }}
           >
             <AlertCircleIcon size={14} style={{ verticalAlign: '-2px', marginRight: 4 }} />
             Not verified yet. Confirm an email address at this employer.
           </p>
-          <Input
-            id={`verify-email-${item.id}`}
-            label="Work email"
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@company.com"
-            data-testid={`verify-email-input-${item.id}`}
-          />
-          <Button
-            type="submit"
-            size="sm"
-            variant="outline"
-            loading={busy}
-            data-testid={`verify-email-send-${item.id}`}
-          >
-            Send code
-          </Button>
-        </form>
+          {formOpen ? (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                void send(email.trim());
+              }}
+              data-testid={`verify-email-form-${item.id}`}
+            >
+              <Input
+                id={`verify-email-${item.id}`}
+                label="Work email"
+                type="email"
+                required
+                autoFocus
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@company.com"
+                data-testid={`verify-email-input-${item.id}`}
+              />
+              <div style={{ display: 'flex', gap: spacing.sm, flexWrap: 'wrap' }}>
+                <Button
+                  type="submit"
+                  size="sm"
+                  variant="outline"
+                  loading={busy}
+                  data-testid={`verify-email-send-${item.id}`}
+                >
+                  Send code
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  disabled={busy}
+                  onClick={() => {
+                    setError(null);
+                    setFormOpen(false);
+                    setReturnFocus(true);
+                  }}
+                  data-testid={`verify-email-cancel-${item.id}`}
+                >
+                  Cancel
+                </Button>
+              </div>
+            </form>
+          ) : (
+            <Button
+              id={openButtonId}
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => setFormOpen(true)}
+              aria-label={`Verify work email — ${item.companyName}`}
+              data-testid={openButtonId}
+            >
+              Verify work email
+            </Button>
+          )}
+        </>
       )}
     </div>
   );

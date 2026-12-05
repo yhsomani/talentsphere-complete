@@ -548,6 +548,10 @@ test.describe('MUT: email code resend waits out the server cooldown (AMD-06, K-1
 
     await page.goto('/evidence');
     const id = sampleEntry.id;
+    // The address form starts closed and opens with its field focused.
+    await expect(page.getByTestId(`verify-email-input-${id}`)).toHaveCount(0);
+    await page.getByTestId(`verify-email-open-${id}`).click();
+    await expect(page.getByTestId(`verify-email-input-${id}`)).toBeFocused();
     await page.getByTestId(`verify-email-input-${id}`).fill(email);
     await page.getByTestId(`verify-email-send-${id}`).click();
 
@@ -560,5 +564,30 @@ test.describe('MUT: email code resend waits out the server cooldown (AMD-06, K-1
     await page.clock.fastForward(61_000);
     await expect(page.getByTestId(`verify-code-new-${id}`)).toBeEnabled();
     await expect(page.getByTestId(`verify-code-new-wait-${id}`)).toHaveCount(0);
+  });
+
+  test('Cancel closes the work email form, sends nothing and returns focus', async ({
+    page,
+    request,
+  }) => {
+    await mintSession(page, request, 'verify-cancel');
+    let sends = 0;
+    await page.route('**/api/v1/candidates/*/work-history', (route) =>
+      route.fulfill(json({ workHistories: [sampleEntry] }))
+    );
+    await page.route('**/verify-email', (route) => {
+      sends += 1;
+      return route.fulfill(json({ ok: true }));
+    });
+
+    await page.goto('/evidence');
+    const id = sampleEntry.id;
+    await page.getByTestId(`verify-email-open-${id}`).click();
+    await page.getByTestId(`verify-email-input-${id}`).fill('hr@replay-corp.test');
+    await page.getByTestId(`verify-email-cancel-${id}`).click();
+
+    await expect(page.getByTestId(`verify-email-form-${id}`)).toHaveCount(0);
+    await expect(page.getByTestId(`verify-email-open-${id}`)).toBeFocused();
+    expect(sends).toBe(0);
   });
 });
