@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { colors, spacing } from '@talentsphere/ui';
+import { colors, spacing, radius } from '@talentsphere/ui';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { apiJson, errorMessage } from '../lib/api.js';
 import { formatDate } from '../lib/format.js';
@@ -118,7 +118,7 @@ export const NotificationsPage: React.FC = () => {
             margin: 0,
             backgroundColor: colors.surface.raised,
             border: `1px solid ${colors.neutral[200]}`,
-            borderRadius: '4px',
+            borderRadius: radius.base,
           }}
         >
           {items.map((n, index) => {
@@ -142,7 +142,7 @@ export const NotificationsPage: React.FC = () => {
                     flex: '0 0 8px',
                     height: '8px',
                     marginTop: '7px',
-                    borderRadius: '50%',
+                    borderRadius: radius.circle,
                     backgroundColor: n.isRead ? 'transparent' : colors.primary[700],
                   }}
                 />

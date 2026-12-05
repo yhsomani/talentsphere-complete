@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { colors, spacing } from '@talentsphere/ui';
+import { colors, spacing, radius } from '@talentsphere/ui';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { ApiError, apiJson, errorMessage } from '../lib/api.js';
 import { createStableKeyer } from '../lib/idempotency.js';
@@ -631,7 +631,7 @@ export const EvidencePage: React.FC = () => {
             data-testid="evidence-empty"
             style={{
               border: `1px dashed ${colors.neutral[300]}`,
-              borderRadius: '4px',
+              borderRadius: radius.base,
               padding: `${spacing.xl} ${spacing.lg}`,
               textAlign: 'center',
               color: colors.neutral[600],
@@ -773,7 +773,7 @@ export const EvidencePage: React.FC = () => {
                           flex: 1,
                           height: '8px',
                           backgroundColor: colors.neutral[200],
-                          borderRadius: '4px',
+                          borderRadius: radius.base,
                           overflow: 'hidden',
                         }}
                       >

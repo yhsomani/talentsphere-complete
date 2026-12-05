@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { colors, spacing } from '@talentsphere/ui';
+import { colors, spacing, radius } from '@talentsphere/ui';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { apiJson, errorMessage } from '../lib/api.js';
 import { Button, Input, Notice } from '../components/ui/index.js';
@@ -9,7 +9,7 @@ export const authCardStyle: React.CSSProperties = {
   maxWidth: '440px',
   margin: `${spacing['2xl']} auto`,
   backgroundColor: colors.surface.card,
-  borderRadius: '4px',
+  borderRadius: radius.base,
   border: `1px solid ${colors.neutral[200]}`,
   padding: spacing['2xl'],
 };

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { colors, spacing, motion } from '@talentsphere/ui';
+import { colors, spacing, motion, radius } from '@talentsphere/ui';
 import { XIcon } from './Icons.js';
 
 export interface ModalProps {
@@ -122,7 +122,7 @@ export const Modal: React.FC<ModalProps> = ({
           width: '100%',
           maxWidth,
           backgroundColor: colors.surface.raised,
-          borderRadius: '4px',
+          borderRadius: radius.base,
           border: `1px solid ${colors.neutral[300]}`,
           boxShadow: '0 16px 40px rgba(23, 32, 28, 0.18)',
           overflow: 'hidden',
@@ -184,7 +184,7 @@ export const Modal: React.FC<ModalProps> = ({
               height: '44px',
               margin: '-10px -12px -10px 8px',
               flex: 'none',
-              borderRadius: '4px',
+              borderRadius: radius.base,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { colors, spacing } from '@talentsphere/ui';
+import { colors, spacing, radius } from '@talentsphere/ui';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { ApiError, apiJson, errorMessage } from '../lib/api.js';
 import type { CourseLesson, CourseModule } from '../lib/course.js';
@@ -169,14 +169,14 @@ export const CoursePage: React.FC = () => {
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={percent}
-            style={{ height: '8px', background: colors.neutral[200], borderRadius: '4px' }}
+            style={{ height: '8px', background: colors.neutral[200], borderRadius: radius.base }}
           >
             <div
               style={{
                 width: `${percent}%`,
                 height: '100%',
                 background: colors.primary[700],
-                borderRadius: '4px',
+                borderRadius: radius.base,
               }}
             />
           </div>

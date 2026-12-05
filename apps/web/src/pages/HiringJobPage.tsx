@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { colors, spacing } from '@talentsphere/ui';
+import { colors, spacing, radius } from '@talentsphere/ui';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { ApiError, apiJson, errorMessage } from '../lib/api.js';
 import { applicationStatusLabel, evidenceStatusLabel, formatDate } from '../lib/format.js';
@@ -244,7 +244,7 @@ export const HiringJobPage: React.FC = () => {
               data-testid={`pipeline-filter-${f.key}`}
               style={{
                 padding: '6px 14px',
-                borderRadius: '999px',
+                borderRadius: radius.pill,
                 border: `1px solid ${selected ? colors.primary[600] : colors.neutral[300]}`,
                 backgroundColor: selected ? colors.primary[50] : colors.surface.raised,
                 color: selected ? colors.primary[800] : colors.neutral[700],
@@ -278,7 +278,7 @@ export const HiringJobPage: React.FC = () => {
             margin: 0,
             backgroundColor: colors.surface.raised,
             border: `1px solid ${colors.neutral[200]}`,
-            borderRadius: '4px',
+            borderRadius: radius.base,
           }}
         >
           {shown.map((applicant, index) => {
@@ -411,7 +411,7 @@ export const HiringJobPage: React.FC = () => {
                           marginTop: spacing.sm,
                           padding: spacing.md,
                           backgroundColor: colors.neutral[50],
-                          borderRadius: '4px',
+                          borderRadius: radius.base,
                         }}
                       >
                         {applicant.coverLetter && (

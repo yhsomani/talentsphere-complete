@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { colors, motion } from '@talentsphere/ui';
+import { colors, motion, radius } from '@talentsphere/ui';
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'secondary' | 'outline' | 'ghost';
@@ -149,7 +149,7 @@ const useButtonSurface = (
     alignItems: 'center',
     justifyContent: 'center',
     gap: '8px',
-    borderRadius: '4px',
+    borderRadius: radius.base,
     cursor: isDisabled ? 'not-allowed' : 'pointer',
     opacity: isDisabled ? 0.65 : 1,
     transition: `background-color ${motion.duration.fast} ${motion.easing.easeOut}, border-color ${motion.duration.fast} ${motion.easing.easeOut}, box-shadow ${motion.duration.fast} ${motion.easing.easeOut}, transform ${motion.duration.fast} ${motion.easing.easeOut}, color ${motion.duration.fast} ${motion.easing.easeOut}`,
@@ -195,7 +195,7 @@ export const Button: React.FC<ButtonProps> = ({
             height: '14px',
             border: '2px solid currentColor',
             borderRightColor: 'transparent',
-            borderRadius: '50%',
+            borderRadius: radius.circle,
             animation: 'spin 0.75s linear infinite',
             display: 'inline-block',
           }}

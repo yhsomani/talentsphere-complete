@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { colors, spacing } from '@talentsphere/ui';
+import { colors, spacing, radius } from '@talentsphere/ui';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { apiJson } from '../lib/api.js';
 import { useSession } from '../lib/SessionContext.js';
@@ -74,7 +74,7 @@ const NextSteps: React.FC<{ steps: Step[] }> = ({ steps }) => {
                 flex: '0 0 14px',
                 width: '14px',
                 height: '14px',
-                borderRadius: '50%',
+                borderRadius: radius.circle,
                 boxSizing: 'border-box',
                 border: `2px solid ${step.done ? colors.primary[700] : colors.semantic.warningText}`,
                 backgroundColor: step.done ? colors.primary[700] : 'transparent',

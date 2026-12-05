@@ -1,5 +1,5 @@
 import React from 'react';
-import { colors, spacing } from '@talentsphere/ui';
+import { colors, spacing, radius } from '@talentsphere/ui';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import {
   Card,
@@ -52,7 +52,7 @@ export const TermsPage: React.FC = () => {
             backgroundColor: colors.semantic.warningSurface,
             color: colors.semantic.warningText,
             border: `1px solid ${colors.semantic.warning}`,
-            borderRadius: '4px',
+            borderRadius: radius.base,
             padding: `${spacing.sm} ${spacing.md}`,
             fontSize: '0.875rem',
             margin: `${spacing.sm} 0`,
