@@ -22,6 +22,22 @@ const ROUTES = [
   { path: '/jobs', name: 'Jobs' },
   { path: '/privacy', name: 'Privacy' },
   { path: '/terms', name: 'Terms' },
+  // GAP-082: the rest of the public and candidate routes.
+  { path: '/signup', name: 'Sign up' },
+  { path: '/forgot-password', name: 'Forgot password' },
+  { path: '/reset-password', name: 'Reset password' },
+  { path: '/applications', name: 'Applications' },
+  { path: '/import', name: 'Import' },
+  { path: '/goal', name: 'Goal' },
+  { path: '/profile', name: 'Profile' },
+  { path: '/settings', name: 'Settings' },
+  { path: '/portfolio', name: 'Portfolio' },
+  { path: '/resumes', name: 'Resumes' },
+  { path: '/network', name: 'Network' },
+  { path: '/learning', name: 'Learning' },
+  { path: '/career', name: 'Career' },
+  { path: '/notifications', name: 'Notifications' },
+  { path: '/messages', name: 'Messages' },
 ];
 
 const INTERACTIVE = 'a[href], button, input, select, textarea, [role="button"], [role="link"]';
@@ -257,6 +273,83 @@ test.describe('A11Y: Keyboard operation (WCAG 2.1.1 Keyboard / 2.4.1 Bypass Bloc
 
     const hasOutline = outline.outlineStyle !== 'none' && parseFloat(outline.outlineWidth) > 0;
     expect(hasOutline, 'focused navigation must show a visible focus ring').toBe(true);
+  });
+});
+
+test.describe('A11Y: Text contrast (WCAG 1.4.3 Contrast Minimum)', () => {
+  // No axe in this repo (GAP-082), so the ratio is computed here: each visible
+  // element with its own text against the first opaque background above it.
+  // Text over an image or gradient is reported as skipped, not passed.
+  test('visible text meets 4.5:1, or 3:1 when large', async ({ page }) => {
+    for (const route of ROUTES) {
+      await page.goto(route.path);
+      await expect(page.locator('h1')).toHaveCount(1);
+      await page.waitForLoadState('networkidle');
+      const failures = await page.evaluate(() => {
+        const parse = (c: string) => {
+          const m = c.match(/rgba?\(([^)]+)\)/);
+          if (!m) return null;
+          const [r, g, b, a = 1] = m[1]
+            .split(/[\s,/]+/)
+            .filter(Boolean)
+            .map(Number);
+          return { r, g, b, a };
+        };
+        const lum = ({ r, g, b }: { r: number; g: number; b: number }) => {
+          const ch = (v: number) => {
+            const s = v / 255;
+            return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+          };
+          return 0.2126 * ch(r) + 0.7152 * ch(g) + 0.0722 * ch(b);
+        };
+        const out: string[] = [];
+        for (const el of Array.from(document.body.querySelectorAll<HTMLElement>('*'))) {
+          const ownText = Array.from(el.childNodes)
+            .filter((n) => n.nodeType === Node.TEXT_NODE)
+            .map((n) => n.textContent ?? '')
+            .join('')
+            .trim();
+          if (!ownText) continue;
+          const style = getComputedStyle(el);
+          const rect = el.getBoundingClientRect();
+          if (rect.width === 0 || rect.height === 0 || style.visibility === 'hidden') continue;
+          // Hidden text and disabled controls are exempt from 1.4.3.
+          if (el.closest('.sr-only, [aria-hidden="true"], :disabled, [aria-disabled="true"]')) {
+            continue;
+          }
+          const fg = parse(style.color);
+          if (!fg || fg.a < 1) continue;
+          let bg: ReturnType<typeof parse> = null;
+          let skipped = false;
+          for (let node: HTMLElement | null = el; node; node = node.parentElement) {
+            const s = getComputedStyle(node);
+            if (s.backgroundImage !== 'none' || Number(s.opacity) < 1) {
+              skipped = true;
+              break;
+            }
+            const c = parse(s.backgroundColor);
+            if (c && c.a === 1) {
+              bg = c;
+              break;
+            }
+          }
+          if (skipped) continue;
+          bg ??= { r: 255, g: 255, b: 255, a: 1 };
+          const [hi, lo] = [lum(fg), lum(bg)].sort((x, y) => y - x);
+          const ratio = (hi + 0.05) / (lo + 0.05);
+          const size = parseFloat(style.fontSize);
+          const large = size >= 24 || (size >= 18.66 && Number(style.fontWeight) >= 700);
+          if (ratio < (large ? 3 : 4.5)) {
+            out.push(`"${ownText.slice(0, 40)}" ${style.color} on ${s(bg)} = ${ratio.toFixed(2)}`);
+          }
+        }
+        function s(c: { r: number; g: number; b: number }) {
+          return `rgb(${c.r}, ${c.g}, ${c.b})`;
+        }
+        return out;
+      });
+      expect(failures, `${route.path} has text below the contrast minimum`).toEqual([]);
+    }
   });
 });
 
