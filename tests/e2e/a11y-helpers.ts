@@ -100,7 +100,11 @@ export async function routeFindings(page: Page, path: string): Promise<string[]>
   await expect(page).toHaveURL((url) => url.pathname === path);
   await expect(page.locator('h1'), `${path} must have exactly one h1`).toHaveCount(1);
   await page.waitForLoadState('networkidle');
+  // The catch-all route keeps the requested path, so a removed or misspelt
+  // route would otherwise audit the 404 page.
+  await expect(page.getByTestId('not-found-home'), `${path} rendered the 404 page`).toHaveCount(0);
   const findings: string[] = [];
+  if (!(await page.locator('h1').innerText()).trim()) findings.push('the h1 is empty');
 
   const levels = await page
     .locator('h1, h2, h3, h4, h5, h6')
@@ -124,10 +128,18 @@ export async function routeFindings(page: Page, path: string): Promise<string[]>
         const rect = el.getBoundingClientRect();
         if (rect.width === 0 || rect.height === 0) return;
         const id = el.getAttribute('id');
+        // aria-labelledby names a control only through elements that exist
+        // and have text.
+        const labelledBy = (el.getAttribute('aria-labelledby') ?? '')
+          .split(/\s+/)
+          .filter(Boolean)
+          .map((ref) => document.getElementById(ref)?.textContent?.trim() ?? '')
+          .join(' ')
+          .trim();
         const named =
           (el.textContent ?? '').trim() ||
           el.getAttribute('aria-label')?.trim() ||
-          el.getAttribute('aria-labelledby')?.trim() ||
+          labelledBy ||
           el.getAttribute('title')?.trim() ||
           (el.matches('input, select, textarea') &&
             ((id && document.querySelector(`label[for="${id}"]`)) || el.closest('label')));
