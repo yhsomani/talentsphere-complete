@@ -8,7 +8,8 @@
  * order, keyboard reachability, skip link, focus order, reflow, reduced motion.
  */
 import { test, expect } from '@playwright/test';
-import { contrastFailures } from './a11y-helpers.js';
+import { contrastFailures, routeFindings } from './a11y-helpers.js';
+import { ensureCourse } from './content.js';
 import { publishJob, sessionCookie } from './fixtures.js';
 
 const API_BASE = 'http://127.0.0.1:4000/api/v1';
@@ -286,6 +287,19 @@ test.describe('A11Y: Text contrast (WCAG 1.4.3 Contrast Minimum)', () => {
       const failures = await contrastFailures(page);
       expect(failures, `${route.path} has text below the contrast minimum`).toEqual([]);
     }
+  });
+});
+
+test.describe('A11Y: Detail pages', () => {
+  // ROUTES holds fixed paths; these templates need a real record to render.
+  test('a job and a course pass the per-route checks', async ({ page, request }) => {
+    const job = await publishJob(request);
+    const course = await ensureCourse(request);
+    const findings: string[] = [];
+    for (const path of [`/jobs/${job.jobId}`, `/learning/${course.id}`]) {
+      findings.push(...(await routeFindings(page, path)));
+    }
+    expect(findings).toEqual([]);
   });
 });
 
