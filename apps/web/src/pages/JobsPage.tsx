@@ -188,7 +188,7 @@ export const JobsPage: React.FC = () => {
               listStyle: 'none',
               padding: 0,
               margin: `${spacing.sm} 0 0`,
-              backgroundColor: '#ffffff',
+              backgroundColor: colors.surface.raised,
               border: `1px solid ${colors.neutral[200]}`,
               borderRadius: '4px',
             }}

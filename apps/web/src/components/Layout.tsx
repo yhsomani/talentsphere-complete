@@ -260,7 +260,7 @@ export const Layout: React.FC = () => {
         style={{
           zIndex: 9999,
           background: colors.primary[700],
-          color: '#ffffff',
+          color: colors.onPrimary,
           padding: '8px 16px',
           fontWeight: 600,
           borderRadius: '4px',
@@ -281,7 +281,7 @@ export const Layout: React.FC = () => {
           aria-live="polite"
           style={{
             backgroundColor: colors.semantic.warning,
-            color: '#000000',
+            color: colors.onWarning,
             textAlign: 'center',
             padding: '4px 16px',
             fontSize: '0.8125rem',

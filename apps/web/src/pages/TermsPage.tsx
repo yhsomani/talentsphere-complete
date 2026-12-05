@@ -49,7 +49,7 @@ export const TermsPage: React.FC = () => {
           role="note"
           data-testid="legal-draft-notice"
           style={{
-            backgroundColor: '#fffbeb',
+            backgroundColor: colors.semantic.warningSurface,
             color: colors.semantic.warningText,
             border: `1px solid ${colors.semantic.warning}`,
             borderRadius: '4px',

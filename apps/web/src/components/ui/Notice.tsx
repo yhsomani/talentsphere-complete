@@ -4,10 +4,22 @@ import { colors, spacing } from '@talentsphere/ui';
 export type NoticeTone = 'error' | 'success' | 'info' | 'warning';
 
 const TONES: Record<NoticeTone, { bg: string; fg: string; border: string }> = {
-  error: { bg: '#fef2f2', fg: colors.semantic.errorText, border: colors.semantic.error },
-  success: { bg: '#ecfdf5', fg: colors.semantic.successText, border: colors.semantic.success },
+  error: {
+    bg: colors.semantic.errorSurface,
+    fg: colors.semantic.errorText,
+    border: colors.semantic.error,
+  },
+  success: {
+    bg: colors.semantic.successSurface,
+    fg: colors.semantic.successText,
+    border: colors.semantic.success,
+  },
   info: { bg: colors.primary[50], fg: colors.semantic.infoText, border: colors.primary[200] },
-  warning: { bg: '#fffbeb', fg: colors.semantic.warningText, border: colors.semantic.warning },
+  warning: {
+    bg: colors.semantic.warningSurface,
+    fg: colors.semantic.warningText,
+    border: colors.semantic.warning,
+  },
 };
 
 export interface NoticeProps extends React.HTMLAttributes<HTMLDivElement> {

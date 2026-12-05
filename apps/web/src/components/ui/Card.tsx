@@ -8,7 +8,7 @@ export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
 export const Card: React.FC<CardProps> = ({ children, elevated = false, style, ...props }) => (
   <div
     style={{
-      backgroundColor: '#ffffff',
+      backgroundColor: colors.surface.raised,
       borderRadius: '4px',
       border: `1px solid ${colors.neutral[200]}`,
       boxShadow: 'none',

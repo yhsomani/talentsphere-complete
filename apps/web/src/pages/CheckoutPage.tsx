@@ -71,7 +71,7 @@ export const CheckoutPage: React.FC = () => {
             data-testid={`plan-${plan.id}`}
             aria-labelledby={`plan-${plan.id}-title`}
             style={{
-              backgroundColor: '#ffffff',
+              backgroundColor: colors.surface.raised,
               border: `1px solid ${colors.neutral[200]}`,
               borderRadius: '4px',
               padding: spacing.xl,

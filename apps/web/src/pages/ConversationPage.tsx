@@ -170,7 +170,7 @@ export const ConversationPage: React.FC = () => {
                       maxWidth: 'min(85%, 560px)',
                       padding: `${spacing.sm} ${spacing.md}`,
                       borderRadius: '4px',
-                      backgroundColor: mine ? colors.primary[50] : '#ffffff',
+                      backgroundColor: mine ? colors.primary[50] : colors.surface.raised,
                       border: `1px solid ${mine ? colors.primary[200] : colors.neutral[200]}`,
                     }}
                   >

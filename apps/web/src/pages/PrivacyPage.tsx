@@ -38,7 +38,7 @@ export const PrivacyPage: React.FC = () => {
           role="note"
           data-testid="legal-draft-notice"
           style={{
-            backgroundColor: '#fffbeb',
+            backgroundColor: colors.semantic.warningSurface,
             color: colors.semantic.warningText,
             border: `1px solid ${colors.semantic.warning}`,
             borderRadius: '4px',
@@ -146,7 +146,7 @@ export const PrivacyPage: React.FC = () => {
           </p>
           <div
             style={{
-              backgroundColor: '#ffffff',
+              backgroundColor: colors.surface.raised,
               border: `1px solid ${colors.neutral[200]}`,
               borderRadius: '4px',
               overflow: 'hidden',
@@ -362,7 +362,7 @@ export const PrivacyPage: React.FC = () => {
           >
             <div
               style={{
-                backgroundColor: '#ffffff',
+                backgroundColor: colors.surface.raised,
                 padding: spacing.md,
                 borderRadius: '4px',
                 border: `1px solid ${colors.neutral[200]}`,
@@ -392,7 +392,7 @@ export const PrivacyPage: React.FC = () => {
             </div>
             <div
               style={{
-                backgroundColor: '#ffffff',
+                backgroundColor: colors.surface.raised,
                 padding: spacing.md,
                 borderRadius: '4px',
                 border: `1px solid ${colors.neutral[200]}`,
@@ -422,7 +422,7 @@ export const PrivacyPage: React.FC = () => {
             </div>
             <div
               style={{
-                backgroundColor: '#ffffff',
+                backgroundColor: colors.surface.raised,
                 padding: spacing.md,
                 borderRadius: '4px',
                 border: `1px solid ${colors.neutral[200]}`,

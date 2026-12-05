@@ -121,7 +121,7 @@ export const Modal: React.FC<ModalProps> = ({
         style={{
           width: '100%',
           maxWidth,
-          backgroundColor: '#ffffff',
+          backgroundColor: colors.surface.raised,
           borderRadius: '4px',
           border: `1px solid ${colors.neutral[300]}`,
           boxShadow: '0 16px 40px rgba(23, 32, 28, 0.18)',
