@@ -101,9 +101,11 @@ export async function routeFindings(
   mustShow?: string
 ): Promise<string[]> {
   await page.goto(path);
-  // A bounce to /login would still show one h1 and audit the wrong page.
-  await expect(page).toHaveURL((url) => url.pathname === path);
-  await expect(page.locator('h1'), `${path} must have exactly one h1`).toHaveCount(1);
+  // A bounce to /login would still show one h1 and audit the wrong page. A
+  // fragment (the reference link's #token) is not part of the pathname.
+  const pathname = path.split('#')[0];
+  await expect(page).toHaveURL((url) => url.pathname === pathname);
+  await expect(page.locator('h1'), `${pathname} must have exactly one h1`).toHaveCount(1);
   await page.waitForLoadState('networkidle');
   // The catch-all route keeps the requested path, so a removed or misspelt
   // route would otherwise audit the 404 page.
@@ -168,5 +170,5 @@ export async function routeFindings(
   if (overflow > 1) findings.push(`overflows by ${overflow}px at 320px wide`);
   await page.setViewportSize({ width: 1280, height: 720 });
 
-  return findings.map((f) => `${path}: ${f}`);
+  return findings.map((f) => `${pathname}: ${f}`);
 }
