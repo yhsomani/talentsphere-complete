@@ -74,6 +74,9 @@ export const colors = {
   },
   // Drop shadow under floating panels (menus, the account panel).
   shadow: 'rgba(23, 32, 28, 0.12)',
+  // Deeper shadow under dialogs (the modal, the command palette), which sit
+  // above surface.overlay.
+  dialogShadow: 'rgba(23, 32, 28, 0.18)',
 } as const;
 
 /**
