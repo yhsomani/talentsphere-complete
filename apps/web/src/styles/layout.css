@@ -6,6 +6,11 @@
  * small tablet, 768 tablet, 1024 laptop / tablet landscape, 1280 desktop.
  * Header, page and footer share --container so their edges line up at every
  * width (they used to be full-bleed, 1200 and 1100 px respectively).
+ *
+ * Colours: this :root block is the only place a colour value (hex, or rgb,
+ * rgba, hsl and hsla notation) may appear in the web app's CSS, and each one
+ * must equal a value in packages/ui/src/tokens.ts
+ * (enforced by tests/unit/design-token-colors.test.ts, GAP-066).
  */
 :root {
   --container: 1200px;
@@ -19,7 +24,12 @@
   --ink-muted: #55605a;
   --brand: #1e5b45;
   --brand-strong: #17493a;
-  --brand-wash: #e4ebe5;
+  --brand-wash: #d9e9e0;
+  --raised: #ffffff;
+  --on-primary: #ffffff;
+  --alert: #c2410c;
+  --header-scrim: rgba(244, 245, 241, 0.96);
+  --shadow: rgba(23, 32, 28, 0.12);
 }
 
 @media (min-width: 640px) {
@@ -53,7 +63,7 @@ html {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(244, 245, 241, 0.96);
+  background: var(--header-scrim);
   border-bottom: 1px solid var(--line);
 }
 
@@ -144,8 +154,8 @@ html {
 }
 
 .icon-button--outlined {
-  border-color: #c9cfc8;
-  background: #ffffff;
+  border-color: var(--line);
+  background: var(--raised);
 }
 
 .count-badge {
@@ -156,8 +166,8 @@ html {
   height: 18px;
   padding: 0 5px;
   border-radius: 9px;
-  background: #dc2626;
-  color: #ffffff;
+  background: var(--alert);
+  color: var(--on-primary);
   font-size: 0.75rem;
   font-weight: 700;
   line-height: 18px;
@@ -183,7 +193,7 @@ html {
   padding: 0 16px;
   border-radius: 6px;
   background: var(--brand);
-  color: #ffffff;
+  color: var(--on-primary);
   font-size: 0.875rem;
   font-weight: 700;
   text-decoration: none;
@@ -254,7 +264,7 @@ html {
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: #d9e9e0;
+  background: var(--brand-wash);
   color: var(--brand-strong);
   font-size: 0.8125rem;
   font-weight: 700;
@@ -286,8 +296,8 @@ html {
   padding: 8px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: #ffffff;
-  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
+  background: var(--raised);
+  box-shadow: 0 12px 32px var(--shadow);
 }
 
 .account-menu__who {
@@ -348,8 +358,8 @@ html {
   overflow-y: auto;
   overscroll-behavior: contain;
   border-bottom: 1px solid var(--line);
-  background: #ffffff;
-  box-shadow: 0 16px 32px rgba(15, 23, 42, 0.12);
+  background: var(--raised);
+  box-shadow: 0 16px 32px var(--shadow);
 }
 
 .mobile-panel__inner {
@@ -396,7 +406,7 @@ html {
 .site-footer {
   margin-top: auto;
   border-top: 1px solid var(--line);
-  background: #ffffff;
+  background: var(--raised);
   color: var(--ink-muted);
   font-size: 0.875rem;
 }
@@ -472,7 +482,7 @@ input[type='checkbox'] {
   height: 20px;
   margin: 0;
   flex: none;
-  accent-color: #1e5b45;
+  accent-color: var(--brand);
   cursor: pointer;
 }
 
@@ -505,7 +515,7 @@ input[type='checkbox'] {
   .menu-item:not([aria-current='page']):hover,
   .icon-button:not([aria-current='page']):not([aria-expanded='true']):hover,
   .account-menu__toggle:hover {
-    background: #f4f5f1;
+    background: var(--page);
   }
   .header-cta:hover {
     background: var(--brand-strong);

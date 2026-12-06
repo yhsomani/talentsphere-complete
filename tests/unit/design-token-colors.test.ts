@@ -1,18 +1,24 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { colors } from '../../packages/ui/src/index.js';
 
 // GAP-066: colours in the web app come from packages/ui/src/tokens.ts. A raw
 // hex value in feature code drifts from the palette the next time it changes.
 const webSrc = join(__dirname, '../../apps/web/src');
 const HEX = /#[0-9a-fA-F]{3,8}\b/g;
 
-function sourceFiles(dir: string): string[] {
+function sourceFiles(dir: string, ext = /\.(ts|tsx)$/): string[] {
   return readdirSync(dir).flatMap((name) => {
     const path = join(dir, name);
-    if (statSync(path).isDirectory()) return sourceFiles(path);
-    return /\.(ts|tsx)$/.test(name) ? [path] : [];
+    if (statSync(path).isDirectory()) return sourceFiles(path, ext);
+    return ext.test(name) ? [path] : [];
   });
+}
+
+function tokenValues(node: unknown): string[] {
+  if (typeof node === 'string') return [node.toLowerCase()];
+  return Object.values(node as Record<string, unknown>).flatMap(tokenValues);
 }
 
 describe('web source uses colour tokens, not hex literals (GAP-066)', () => {
@@ -39,5 +45,74 @@ describe('web source uses colour tokens, not hex literals (GAP-066)', () => {
         )
     );
     expect(found).toEqual([]);
+  });
+
+  it('keeps CSS colours in the layout.css :root block, each equal to a token', () => {
+    const layout = join(webSrc, 'styles/layout.css');
+    const root = /^:root \{\n([\s\S]*?)\n\}/m.exec(readFileSync(layout, 'utf8'));
+    expect(root).not.toBeNull();
+    const normalise = (value: string) => value.toLowerCase().replace(/\s+/g, '');
+    const palette = new Set(tokenValues(colors).map(normalise));
+
+    // Inside :root, every custom property that is not a size is a colour, and
+    // must be a token value (hex, rgba(), a named colour or oklch() alike).
+    const declared = [...root![1].matchAll(/^\s*(--[\w-]+):\s*([^;]+);/gm)];
+    expect(declared.length).toBeGreaterThan(5);
+    const SIZE = /^-?[\d.]+(px|rem|em|%|vh|vw)?$/;
+    const offPalette = declared
+      .filter(([, , value]) => !SIZE.test(value!.trim()) && !palette.has(normalise(value!)))
+      .map(([, name, value]) => `${name}: ${value}`);
+    expect(offPalette).toEqual([]);
+
+    // Outside it, a colour-bearing declaration or a custom property may hold
+    // only var(--...), sizes, border styles and CSS keywords: any colour
+    // syntax (red, #fff, rgba(), oklch(), color()) fails.
+    const PROPERTY = new RegExp(
+      '(?:^|[\\s;{])(' +
+        [
+          'background(?:-color)?',
+          'border(?:-(?:top|right|bottom|left|block|inline)(?:-(?:start|end))?)?(?:-color)?',
+          'outline(?:-color)?',
+          '(?:box|text)-shadow',
+          'column-rule(?:-color)?',
+          '(?:[\\w-]+-)?color',
+          'fill',
+          'stroke',
+          '--[\\w-]+',
+        ].join('|') +
+        '):\\s*([^;}]+)',
+      'g'
+    );
+    const ALLOWED = new Set([
+      'transparent',
+      'currentcolor',
+      'inherit',
+      'initial',
+      'unset',
+      'none',
+      'solid',
+      'dashed',
+      'dotted',
+      'double',
+      'inset',
+      '!important',
+    ]);
+    const cssFiles = sourceFiles(webSrc, /\.css$/);
+    expect(cssFiles.length).toBeGreaterThan(1);
+    let checked = 0;
+    const outside = cssFiles.flatMap((file) => {
+      const text = readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+      const body = file === layout ? text.replace(root![0], '') : text;
+      return [...body.matchAll(PROPERTY)].flatMap(([, property, value]) => {
+        checked += 1;
+        const rest = value!
+          .replace(/var\(--[\w-]+\)/g, ' ')
+          .split(/[\s,]+/)
+          .filter((word) => word && !SIZE.test(word) && !ALLOWED.has(word.toLowerCase()));
+        return rest.length ? [`${relative(webSrc, file)} ${property}: ${value!.trim()}`] : [];
+      });
+    });
+    expect(checked).toBeGreaterThan(30);
+    expect(outside).toEqual([]);
   });
 });
