@@ -4,9 +4,11 @@ import { describe, expect, it } from 'vitest';
 import { colors } from '../../packages/ui/src/index.js';
 
 // GAP-066: colours in the web app come from packages/ui/src/tokens.ts. A raw
-// hex value in feature code drifts from the palette the next time it changes.
+// colour in feature code drifts from the palette the next time it changes.
 const webSrc = join(__dirname, '../../apps/web/src');
-const HEX = /#[0-9a-fA-F]{3,8}\b/g;
+// Hex, and every CSS colour function: rgb(), hsl(), hwb(), lab(), lch(),
+// oklab(), oklch(), color() and color-mix().
+const COLOUR = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|color-mix)\(/g;
 
 function sourceFiles(dir: string, ext = /\.(ts|tsx)$/): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -22,14 +24,14 @@ function tokenValues(node: unknown): string[] {
 }
 
 describe('web source uses colour tokens, not hex literals (GAP-066)', () => {
-  it('has no hex colour literal in any .ts or .tsx file', () => {
+  it('has no hex or functional colour literal in any .ts or .tsx file', () => {
     const files = sourceFiles(webSrc);
     expect(files.length).toBeGreaterThan(20);
     const found = files.flatMap((file) =>
       readFileSync(file, 'utf8')
         .split('\n')
         .flatMap((line, i) =>
-          (line.match(HEX) ?? []).map((hex) => `${relative(webSrc, file)}:${i + 1} ${hex}`)
+          (line.match(COLOUR) ?? []).map((hit) => `${relative(webSrc, file)}:${i + 1} ${hit}`)
         )
     );
     expect(found).toEqual([]);
@@ -70,7 +72,9 @@ describe('web source uses colour tokens, not hex literals (GAP-066)', () => {
     const PROPERTY = new RegExp(
       '(?:^|[\\s;{])(' +
         [
-          'background(?:-color)?',
+          'background(?:-color|-image)?',
+          'mask(?:-image)?',
+          'border-image(?:-source)?',
           'border(?:-(?:top|right|bottom|left|block|inline)(?:-(?:start|end))?)?(?:-color)?',
           'outline(?:-color)?',
           '(?:box|text)-shadow',
