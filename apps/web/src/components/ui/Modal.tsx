@@ -107,7 +107,7 @@ export const Modal: React.FC<ModalProps> = ({
         alignItems: 'center',
         justifyContent: 'center',
         padding: spacing.md,
-        backgroundColor: 'rgba(23, 32, 28, 0.6)',
+        backgroundColor: colors.surface.overlay,
         animation: `modal-backdrop-in ${motion.duration.fast} ${motion.easing.easeOut} both`,
       }}
       onClick={(e) => {
@@ -124,7 +124,7 @@ export const Modal: React.FC<ModalProps> = ({
           backgroundColor: colors.surface.raised,
           borderRadius: radius.base,
           border: `1px solid ${colors.neutral[300]}`,
-          boxShadow: '0 16px 40px rgba(23, 32, 28, 0.18)',
+          boxShadow: `0 16px 40px ${colors.dialogShadow}`,
           overflow: 'hidden',
           display: 'flex',
           flexDirection: 'column',

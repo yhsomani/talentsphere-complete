@@ -94,7 +94,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ items }) => {
       style={{
         position: 'fixed',
         inset: 0,
-        background: 'rgba(0, 0, 0, 0.35)',
+        background: colors.surface.overlay,
         display: 'flex',
         justifyContent: 'center',
         alignItems: 'flex-start',
@@ -111,7 +111,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ items }) => {
           width: 'min(560px, calc(100vw - 32px))',
           background: colors.surface.raised,
           borderRadius: 12,
-          boxShadow: '0 16px 48px rgba(0, 0, 0, 0.25)',
+          boxShadow: `0 16px 48px ${colors.dialogShadow}`,
           overflow: 'hidden',
         }}
       >
