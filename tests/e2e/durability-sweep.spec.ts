@@ -1,8 +1,9 @@
 /**
  * P0 exit, second clause (transformation plan §15.1; GAP-040, R-20): no
  * listed screen, as it loads, calls a route that keeps its data in process
- * memory. Requests made by later clicks (submit, export, upload) are not
- * driven here. The check is that each route is classified; that a durable
+ * memory, and the everyday writes (profile, goal, apply, work history,
+ * portfolio, resume, settings, a lesson, a message) do not either. Export,
+ * upload and billing clicks are not driven. The check is that each route is classified; that a durable
  * route really keeps its data is proven by the tests in tests/pg. Every page is opened as a candidate, a recruiter with a published
  * job and an administrator, and every API request it makes is matched to its
  * route template. A template outside DURABLE_ROUTES and STATELESS_ROUTES
@@ -66,7 +67,8 @@ const templates = [...DURABLE_ROUTES, ...STATELESS_ROUTES].map((key) => {
 const kept = (method: string, pathname: string) =>
   templates.some((t) => t.method === method && t.pattern.test(pathname));
 
-async function sweep(page: Page, paths: string[]): Promise<string[]> {
+/** Records every API request on the page that hits an unclassified route. */
+function unclassified(page: Page): Set<string> {
   const seen = new Set<string>();
   page.on('request', (req) => {
     const url = new URL(req.url());
@@ -77,6 +79,11 @@ async function sweep(page: Page, paths: string[]): Promise<string[]> {
       seen.add(`${screen} -> ${req.method()} ${url.pathname}`);
     }
   });
+  return seen;
+}
+
+async function sweep(page: Page, paths: string[]): Promise<string[]> {
+  const seen = unclassified(page);
   for (const path of paths) {
     await page.goto(path);
     // Some screens poll (the notification count), so "idle" may never come.
@@ -143,5 +150,101 @@ test('no listed screen loads data from process memory', async ({ browser, reques
     for (const line of await sweep(page, [...screens])) found.push(`${who}: ${line}`);
     await context.close();
   }
+  expect(found, found.join('\n')).toEqual([]);
+});
+
+// The everyday writes, driven through the UI: each request a click makes must
+// hit a classified route too (GAP-215).
+test('no everyday click writes to process memory', async ({ browser, request }) => {
+  test.setTimeout(300_000);
+  const course = await ensureCourse(request);
+  const job = await publishJob(request, {});
+  const candidate = await registerAccount(request, 'sweep.clicks');
+  const applied = await request.post(`${API_BASE}/jobs/${job.jobId}/apply`, {
+    headers: { authorization: `Bearer ${candidate.token}` },
+    data: { coverLetter: 'I have run production platforms for six years.' },
+  });
+  expect(applied.status()).toBe(201);
+  const thread = await request.post(`${API_BASE}/threads`, {
+    headers: { authorization: `Bearer ${job.recruiter.token}` },
+    data: {
+      recipientId: candidate.profile.id,
+      subject: 'Platform role',
+      initialMessage: 'Are you free for a call on Thursday?',
+    },
+  });
+  expect(thread.status()).toBe(201);
+  const conversation = `/messages/${(await thread.json()).thread.id}`;
+  const second = await publishJob(request, {});
+
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await useSession(page, candidate);
+  const seen = unclassified(page);
+
+  await page.goto('/profile');
+  await page.getByTestId('profile-headline').fill('Platform engineer');
+  await page.getByTestId('profile-save').click();
+  await expect(page.getByTestId('profile-saved')).toBeVisible();
+
+  await page.goto('/goal');
+  await page.getByTestId('goal-title').fill('Staff Platform Engineer');
+  await page.getByTestId('goal-save').click();
+  await expect(page.getByTestId('goal-plan')).toBeVisible();
+
+  await page.goto(`/jobs/${second.jobId}`);
+  await page.getByTestId('apply-cover-letter').fill('Ten years building distributed systems.');
+  await page.getByTestId(`apply-btn-${second.jobId}`).click();
+  await expect(page.getByTestId('apply-done')).toBeVisible();
+
+  await page.goto('/evidence');
+  await page.getByTestId('add-work-history-btn').click();
+  await page.getByTestId('input-company').fill('Contoso');
+  await page.getByTestId('input-title').fill('Site Reliability Engineer');
+  await page.getByTestId('input-start-date').fill('2021-03-01');
+  await page.getByTestId('submit-employment-btn').click();
+  await expect(page.getByText('Site Reliability Engineer').first()).toBeVisible();
+
+  await page.goto('/portfolio');
+  await page.getByLabel('Project title').fill('Sweep project');
+  await page
+    .getByLabel('What you built and what you did')
+    .fill('A project added by the durability sweep to drive the portfolio form.');
+  await page.getByTestId('portfolio-add').click();
+  await expect(page.getByTestId('portfolio-created')).toBeVisible();
+
+  await page.goto('/resumes');
+  await page.getByLabel('Resume title (optional)').fill('Sweep resume');
+  await page.getByTestId('resume-create').click();
+  await expect(page.getByTestId('resume-created')).toBeVisible();
+
+  await page.goto('/settings');
+  const activity = page.getByLabel('Show my activity');
+  await activity.setChecked(!(await activity.isChecked()));
+  await page.getByTestId('settings-save').click();
+  await expect(page.getByTestId('settings-saved')).toBeVisible();
+
+  await page.goto(`/learning/${course.id}`);
+  await page.getByTestId('course-enroll').click();
+  await page.getByTestId('lesson-item').first().click();
+  await page.getByTestId('lesson-complete').click();
+  await expect(page.getByTestId('course-progress')).toContainText('1 of ');
+
+  await page.goto(conversation);
+  await page.getByTestId('message-input').fill('Thursday works for me.');
+  await page.getByTestId('message-send').click();
+  await expect(page.getByText('Thursday works for me.')).toBeVisible();
+
+  await page.goto('/notifications');
+  await page.waitForLoadState('networkidle', { timeout: 5_000 }).catch(() => undefined);
+  // Shown only while something is unread.
+  const markAll = page.getByTestId('notifications-mark-all');
+  if (await markAll.count()) {
+    await markAll.click();
+    await page.waitForLoadState('networkidle', { timeout: 5_000 }).catch(() => undefined);
+  }
+
+  await context.close();
+  const found = [...seen].sort();
   expect(found, found.join('\n')).toEqual([]);
 });
