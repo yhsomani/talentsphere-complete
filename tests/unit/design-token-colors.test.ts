@@ -47,22 +47,25 @@ describe('web source uses colour tokens, not hex literals (GAP-066)', () => {
     expect(found).toEqual([]);
   });
 
-  it('keeps CSS hex colours in the layout.css :root block, each equal to a token', () => {
+  it('keeps CSS colours in the layout.css :root block, each equal to a token', () => {
+    // Hex and functional notation alike: an rgba() shadow is a colour too.
+    const COLOUR = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\([^)]*\)/g;
+    const normalise = (value: string) => value.toLowerCase().replace(/\s+/g, '');
     const cssFiles = sourceFiles(webSrc, /\.css$/);
     expect(cssFiles.length).toBeGreaterThan(1);
     const layout = join(webSrc, 'styles/layout.css');
     const root = /^:root \{\n([\s\S]*?)\n\}/m.exec(readFileSync(layout, 'utf8'));
     expect(root).not.toBeNull();
-    const palette = new Set(tokenValues(colors));
+    const palette = new Set(tokenValues(colors).map(normalise));
 
-    const declared = root![1].match(HEX) ?? [];
+    const declared = root![1].match(COLOUR) ?? [];
     expect(declared.length).toBeGreaterThan(5);
-    expect(declared.filter((hex) => !palette.has(hex.toLowerCase()))).toEqual([]);
+    expect(declared.filter((value) => !palette.has(normalise(value)))).toEqual([]);
 
     const outside = cssFiles.flatMap((file) => {
       const text = readFileSync(file, 'utf8');
       const body = file === layout ? text.replace(root![0], '') : text;
-      return (body.match(HEX) ?? []).map((hex) => `${relative(webSrc, file)} ${hex}`);
+      return (body.match(COLOUR) ?? []).map((value) => `${relative(webSrc, file)} ${value}`);
     });
     expect(outside).toEqual([]);
   });

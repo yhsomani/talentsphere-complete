@@ -69,7 +69,11 @@ export const colors = {
     // White: cards, inputs, modals and panels raised above the paper page.
     raised: '#ffffff',
     overlay: 'rgba(23, 32, 28, 0.55)',
+    // The sticky header: paper, slightly see-through over scrolled content.
+    headerScrim: 'rgba(244, 245, 241, 0.96)',
   },
+  // Drop shadow under floating panels (menus, the account panel).
+  shadow: 'rgba(23, 32, 28, 0.12)',
 } as const;
 
 /**

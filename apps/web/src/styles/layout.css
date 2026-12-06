@@ -7,8 +7,9 @@
  * Header, page and footer share --container so their edges line up at every
  * width (they used to be full-bleed, 1200 and 1100 px respectively).
  *
- * Colours: this :root block is the only place a hex value may appear in the
- * web app's CSS, and each one must equal a value in packages/ui/src/tokens.ts
+ * Colours: this :root block is the only place a colour value (hex, or rgb,
+ * rgba, hsl and hsla notation) may appear in the web app's CSS, and each one
+ * must equal a value in packages/ui/src/tokens.ts
  * (enforced by tests/unit/design-token-colors.test.ts, GAP-066).
  */
 :root {
@@ -27,6 +28,8 @@
   --raised: #ffffff;
   --on-primary: #ffffff;
   --alert: #c2410c;
+  --header-scrim: rgba(244, 245, 241, 0.96);
+  --shadow: rgba(23, 32, 28, 0.12);
 }
 
 @media (min-width: 640px) {
@@ -60,7 +63,7 @@ html {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(244, 245, 241, 0.96);
+  background: var(--header-scrim);
   border-bottom: 1px solid var(--line);
 }
 
@@ -294,7 +297,7 @@ html {
   border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--raised);
-  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
+  box-shadow: 0 12px 32px var(--shadow);
 }
 
 .account-menu__who {
@@ -356,7 +359,7 @@ html {
   overscroll-behavior: contain;
   border-bottom: 1px solid var(--line);
   background: var(--raised);
-  box-shadow: 0 16px 32px rgba(15, 23, 42, 0.12);
+  box-shadow: 0 16px 32px var(--shadow);
 }
 
 .mobile-panel__inner {
