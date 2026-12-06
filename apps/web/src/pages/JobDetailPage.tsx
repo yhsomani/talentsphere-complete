@@ -45,6 +45,10 @@ interface SkillMatch {
 
 const COVER_LETTER_MAX = 3000;
 
+/** "a", "a and b", "a, b and c". */
+const listOf = (items: string[]) =>
+  items.length < 2 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
+
 export const JobDetailPage: React.FC = () => {
   const { id = '' } = useParams();
   const session = useSession();
@@ -55,6 +59,10 @@ export const JobDetailPage: React.FC = () => {
   const [myApplication, setMyApplication] = useState<Application | null>(null);
   const [evidence, setEvidence] = useState<EvidenceItem[]>([]);
   const [match, setMatch] = useState<SkillMatch | null>(null);
+  // Your own details for this job load beside it; a failure is named, not
+  // shown as "nothing there" (GAP-063). Retry re-runs only those loads.
+  const [panelErrors, setPanelErrors] = useState<string[]>([]);
+  const [panelLoad, setPanelLoad] = useState(0);
   const [attached, setAttached] = useState<string[]>([]);
   const [coverLetter, setCoverLetter] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -105,18 +113,22 @@ export const JobDetailPage: React.FC = () => {
   useEffect(() => {
     if (!canApply) return;
     let cancelled = false;
+    setPanelErrors([]);
+    const failed = (what: string) => () => {
+      if (!cancelled) setPanelErrors((current) => [...current.filter((w) => w !== what), what]);
+    };
     apiJson<{ applications: Application[] }>('/api/v1/applications/my')
       .then((res) => {
         if (cancelled) return;
         setMyApplication(res.applications.find((a) => a.jobId === id) ?? null);
       })
-      .catch(() => undefined);
+      .catch(failed('whether you have applied'));
     apiJson<{ evidence: EvidenceItem[] }>('/api/v1/evidence/mine')
       .then((res) => !cancelled && setEvidence(res.evidence))
-      .catch(() => undefined);
+      .catch(failed('your evidence'));
     apiJson<SkillMatch>(`/api/v1/jobs/${encodeURIComponent(id)}/match`)
       .then((res) => !cancelled && setMatch(res))
-      .catch(() => undefined);
+      .catch(failed('how your skills match'));
     // No draft answers 404; nothing to restore then.
     apiJson<{ draft: { coverLetter?: string; attachedEvidenceIds?: string[] } }>(
       `/api/v1/jobs/${encodeURIComponent(id)}/draft`
@@ -130,7 +142,7 @@ export const JobDetailPage: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [canApply, id]);
+  }, [canApply, id, panelLoad]);
 
   // One save at a time; edits made meanwhile are sent when it finishes, so an
   // older text can never overwrite a newer one (the API refuses a stale version).
@@ -294,6 +306,14 @@ export const JobDetailPage: React.FC = () => {
           <Notice tone="warning" style={{ marginTop: spacing.md }}>
             This posting is {job.status} and is not accepting applications.
           </Notice>
+        )}
+        {panelErrors.length > 0 && (
+          <LoadError
+            message={`We could not load ${listOf(panelErrors)}. The job itself is shown below.`}
+            onRetry={() => setPanelLoad((n) => n + 1)}
+            style={{ marginTop: spacing.md }}
+            data-testid="job-panels-error"
+          />
         )}
 
         <h2 style={{ fontSize: '1.125rem', marginTop: spacing.xl }}>About the role</h2>
