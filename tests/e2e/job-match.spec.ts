@@ -48,3 +48,39 @@ test('signed-out visitors see the plain skill list', async ({ page, request }) =
   await expect(page.getByRole('heading', { name: 'Skills they’re looking for' })).toBeVisible();
   await expect(page.getByTestId('job-match')).toHaveCount(0);
 });
+
+test('names the details that failed to load, and Retry loads them (GAP-063)', async ({
+  page,
+  request,
+}) => {
+  const { jobId } = await publishJob(request, { requiredSkillIds: [TYPESCRIPT, SQL] });
+  const candidate = await registerAccount(request, 'job-match-error');
+  const applied = await request.post(`${API_BASE}/jobs/${jobId}/apply`, {
+    headers: { authorization: `Bearer ${candidate.token}` },
+    data: { coverLetter: 'Six years of typed services.' },
+  });
+  expect(applied.status()).toBe(201);
+
+  await useSession(page, candidate);
+  const failing = ['**/api/v1/applications/my', `**/api/v1/jobs/${jobId}/match`];
+  for (const url of failing) {
+    await page.route(url, (route) =>
+      route.fulfill({ status: 500, json: { error: 'Internal Server Error' } })
+    );
+  }
+  await page.goto(`/jobs/${jobId}`);
+
+  // Without the notice, a failed check reads as "not applied" and "no match".
+  const notice = page.getByTestId('job-panels-error');
+  await expect(notice).toContainText(
+    'We could not load whether you have applied and how your skills match.'
+  );
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.getByTestId('job-match')).toHaveCount(0);
+
+  for (const url of failing) await page.unroute(url);
+  await notice.getByTestId('load-error-retry').click();
+  await expect(notice).toHaveCount(0);
+  await expect(page.getByTestId('job-match-summary')).toHaveText('You’ve shown 0 of 2.');
+  await expect(page.getByTestId(`apply-status-${jobId}`)).toBeVisible();
+});
