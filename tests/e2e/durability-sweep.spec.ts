@@ -2,8 +2,10 @@
  * P0 exit, second clause (transformation plan §15.1; GAP-040, R-20): no
  * listed screen, as it loads, calls a route that keeps its data in process
  * memory, and the everyday writes (profile, goal, apply, work history,
- * portfolio, resume, settings, a lesson, a message) do not either. Export,
- * upload and billing clicks are not driven. The check is that each route is classified; that a durable
+ * portfolio, resume, a résumé upload, an import, the data export, settings, a
+ * lesson, a message) do not either, apart from the data export, which stays
+ * labelled on purpose. Billing clicks are not driven: checkout
+ * leaves for Stripe and is off in the browser tests. The check is that each route is classified; that a durable
  * route really keeps its data is proven by the tests in tests/pg. Every page is opened as a candidate, a recruiter with a published
  * job and an administrator, and every API request it makes is matched to its
  * route template. A template outside DURABLE_ROUTES and STATELESS_ROUTES
@@ -218,6 +220,33 @@ test('no everyday click writes to process memory', async ({ browser, request }) 
   await page.getByTestId('resume-create').click();
   await expect(page.getByTestId('resume-created')).toBeVisible();
 
+  await page.getByLabel('Upload a résumé you already have').setInputFiles({
+    name: 'sweep.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.from('%PDF-1.4\n1 0 obj << >> endobj\ntrailer << >>\n%%EOF\n'),
+  });
+  await page.getByTestId('resume-file-upload').click();
+  await expect(page.getByTestId('resume-file-done')).toBeVisible();
+
+  await page.goto('/import');
+  await page.getByTestId('import-file').setInputFiles({
+    name: 'resume.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(
+      JSON.stringify({ work: [{ name: 'Fabrikam', position: 'Analyst', startDate: '2019-01' }] })
+    ),
+  });
+  await page.getByTestId('import-start').click();
+  await expect(page.getByTestId('import-review')).toBeVisible();
+  await page.getByTestId('import-confirm').click();
+  await expect(page.getByTestId('import-done')).toBeVisible();
+
+  await page.goto('/profile');
+  const download = page.waitForEvent('download');
+  await page.getByTestId('export-data').click();
+  expect((await download).suggestedFilename()).toBe('talentsphere-export.json');
+  await expect(page.getByTestId('export-done')).toBeVisible();
+
   await page.goto('/settings');
   const activity = page.getByLabel('Show my activity');
   await activity.setChecked(!(await activity.isChecked()));
@@ -246,5 +275,8 @@ test('no everyday click writes to process memory', async ({ browser, request }) 
 
   await context.close();
   const found = [...seen].sort();
-  expect(found, found.join('\n')).toEqual([]);
+  // The one write that stays labelled on purpose (GAP-040, durability.ts): the
+  // export snapshot includes modules that are still in memory. Pinned here so
+  // that a new labelled write, or the export becoming durable, fails the test.
+  expect(found, found.join('\n')).toEqual(['/profile -> POST /api/v1/settings/export']);
 });
