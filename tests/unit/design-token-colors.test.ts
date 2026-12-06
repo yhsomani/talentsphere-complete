@@ -48,25 +48,71 @@ describe('web source uses colour tokens, not hex literals (GAP-066)', () => {
   });
 
   it('keeps CSS colours in the layout.css :root block, each equal to a token', () => {
-    // Hex and functional notation alike: an rgba() shadow is a colour too.
-    const COLOUR = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\([^)]*\)/g;
-    const normalise = (value: string) => value.toLowerCase().replace(/\s+/g, '');
-    const cssFiles = sourceFiles(webSrc, /\.css$/);
-    expect(cssFiles.length).toBeGreaterThan(1);
     const layout = join(webSrc, 'styles/layout.css');
     const root = /^:root \{\n([\s\S]*?)\n\}/m.exec(readFileSync(layout, 'utf8'));
     expect(root).not.toBeNull();
+    const normalise = (value: string) => value.toLowerCase().replace(/\s+/g, '');
     const palette = new Set(tokenValues(colors).map(normalise));
 
-    const declared = root![1].match(COLOUR) ?? [];
+    // Inside :root, every custom property that is not a size is a colour, and
+    // must be a token value (hex, rgba(), a named colour or oklch() alike).
+    const declared = [...root![1].matchAll(/^\s*(--[\w-]+):\s*([^;]+);/gm)];
     expect(declared.length).toBeGreaterThan(5);
-    expect(declared.filter((value) => !palette.has(normalise(value)))).toEqual([]);
+    const SIZE = /^-?[\d.]+(px|rem|em|%|vh|vw)?$/;
+    const offPalette = declared
+      .filter(([, , value]) => !SIZE.test(value!.trim()) && !palette.has(normalise(value!)))
+      .map(([, name, value]) => `${name}: ${value}`);
+    expect(offPalette).toEqual([]);
 
+    // Outside it, a colour-bearing declaration or a custom property may hold
+    // only var(--...), sizes, border styles and CSS keywords: any colour
+    // syntax (red, #fff, rgba(), oklch(), color()) fails.
+    const PROPERTY = new RegExp(
+      '(?:^|[\\s;{])(' +
+        [
+          'background(?:-color)?',
+          'border(?:-(?:top|right|bottom|left|block|inline)(?:-(?:start|end))?)?(?:-color)?',
+          'outline(?:-color)?',
+          '(?:box|text)-shadow',
+          'column-rule(?:-color)?',
+          '(?:[\\w-]+-)?color',
+          'fill',
+          'stroke',
+          '--[\\w-]+',
+        ].join('|') +
+        '):\\s*([^;}]+)',
+      'g'
+    );
+    const ALLOWED = new Set([
+      'transparent',
+      'currentcolor',
+      'inherit',
+      'initial',
+      'unset',
+      'none',
+      'solid',
+      'dashed',
+      'dotted',
+      'double',
+      'inset',
+      '!important',
+    ]);
+    const cssFiles = sourceFiles(webSrc, /\.css$/);
+    expect(cssFiles.length).toBeGreaterThan(1);
+    let checked = 0;
     const outside = cssFiles.flatMap((file) => {
-      const text = readFileSync(file, 'utf8');
+      const text = readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
       const body = file === layout ? text.replace(root![0], '') : text;
-      return (body.match(COLOUR) ?? []).map((value) => `${relative(webSrc, file)} ${value}`);
+      return [...body.matchAll(PROPERTY)].flatMap(([, property, value]) => {
+        checked += 1;
+        const rest = value!
+          .replace(/var\(--[\w-]+\)/g, ' ')
+          .split(/[\s,]+/)
+          .filter((word) => word && !SIZE.test(word) && !ALLOWED.has(word.toLowerCase()));
+        return rest.length ? [`${relative(webSrc, file)} ${property}: ${value!.trim()}`] : [];
+      });
     });
+    expect(checked).toBeGreaterThan(30);
     expect(outside).toEqual([]);
   });
 });
