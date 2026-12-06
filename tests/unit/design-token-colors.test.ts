@@ -1,18 +1,24 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { colors } from '../../packages/ui/src/index.js';
 
 // GAP-066: colours in the web app come from packages/ui/src/tokens.ts. A raw
 // hex value in feature code drifts from the palette the next time it changes.
 const webSrc = join(__dirname, '../../apps/web/src');
 const HEX = /#[0-9a-fA-F]{3,8}\b/g;
 
-function sourceFiles(dir: string): string[] {
+function sourceFiles(dir: string, ext = /\.(ts|tsx)$/): string[] {
   return readdirSync(dir).flatMap((name) => {
     const path = join(dir, name);
-    if (statSync(path).isDirectory()) return sourceFiles(path);
-    return /\.(ts|tsx)$/.test(name) ? [path] : [];
+    if (statSync(path).isDirectory()) return sourceFiles(path, ext);
+    return ext.test(name) ? [path] : [];
   });
+}
+
+function tokenValues(node: unknown): string[] {
+  if (typeof node === 'string') return [node.toLowerCase()];
+  return Object.values(node as Record<string, unknown>).flatMap(tokenValues);
 }
 
 describe('web source uses colour tokens, not hex literals (GAP-066)', () => {
@@ -39,5 +45,25 @@ describe('web source uses colour tokens, not hex literals (GAP-066)', () => {
         )
     );
     expect(found).toEqual([]);
+  });
+
+  it('keeps CSS hex colours in the layout.css :root block, each equal to a token', () => {
+    const cssFiles = sourceFiles(webSrc, /\.css$/);
+    expect(cssFiles.length).toBeGreaterThan(1);
+    const layout = join(webSrc, 'styles/layout.css');
+    const root = /^:root \{\n([\s\S]*?)\n\}/m.exec(readFileSync(layout, 'utf8'));
+    expect(root).not.toBeNull();
+    const palette = new Set(tokenValues(colors));
+
+    const declared = root![1].match(HEX) ?? [];
+    expect(declared.length).toBeGreaterThan(5);
+    expect(declared.filter((hex) => !palette.has(hex.toLowerCase()))).toEqual([]);
+
+    const outside = cssFiles.flatMap((file) => {
+      const text = readFileSync(file, 'utf8');
+      const body = file === layout ? text.replace(root![0], '') : text;
+      return (body.match(HEX) ?? []).map((hex) => `${relative(webSrc, file)} ${hex}`);
+    });
+    expect(outside).toEqual([]);
   });
 });
