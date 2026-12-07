@@ -17,6 +17,14 @@ export const NotFoundPage: React.FC = () => {
     'Page Not Found',
     'The page you are looking for on TalentSphere could not be found. Return to the dashboard, browse verified opportunities, or contact support.'
   );
+  // The static host answers unknown URLs with index.html (HTTP 200), so tell crawlers this is not a page.
+  React.useEffect(() => {
+    const meta = document.createElement('meta');
+    meta.name = 'robots';
+    meta.content = 'noindex';
+    document.head.appendChild(meta);
+    return () => meta.remove();
+  }, []);
 
   return (
     <div
