@@ -7,7 +7,8 @@
  */
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect, type Page } from '@playwright/test';
-import { sessionCookie } from './fixtures.js';
+import { ensureCourse } from './content.js';
+import { publishJob, sessionCookie } from './fixtures.js';
 
 const API_BASE = 'http://127.0.0.1:4000/api/v1';
 
@@ -52,11 +53,16 @@ const PUBLIC_ROUTES = [
   '/checkout',
 ];
 
-async function scan(page: Page, path: string) {
+async function scan(page: Page, path: string, options: { openAccountMenu?: boolean } = {}) {
   await page.goto(path);
   await expect(page.locator('h1')).toHaveCount(1);
   // Data-backed routes render the h1 before their fetch settles; scan the loaded DOM.
   await page.waitForLoadState('networkidle');
+  if (options.openAccountMenu) {
+    // Axe skips what is not rendered, so open the menu to scan its panel too.
+    await page.getByTestId('account-menu-toggle').click();
+    await expect(page.locator('#account-menu-panel')).toBeVisible();
+  }
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze();
@@ -100,6 +106,24 @@ test.describe('signed in', () => {
       await scan(page, path);
     });
   }
+
+  test('axe: the open account menu has no WCAG 2.x A or AA violations', async ({ page }) => {
+    await scan(page, '/dashboard', { openAccountMenu: true });
+  });
+
+  // The detail pages are separate templates; they need a real job and course.
+  test('axe: a job detail page has no WCAG 2.x A or AA violations', async ({ page, request }) => {
+    const job = await publishJob(request);
+    await scan(page, `/jobs/${job.jobId}`);
+  });
+
+  test('axe: a course detail page has no WCAG 2.x A or AA violations', async ({
+    page,
+    request,
+  }) => {
+    const course = await ensureCourse(request);
+    await scan(page, `/learning/${course.id}`);
+  });
 
   // 1024-1279px: the account name is visually hidden, but must still name the button.
   test('axe: /dashboard at 1100px keeps an accessible name on the account menu', async ({
