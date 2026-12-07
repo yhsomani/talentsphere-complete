@@ -47,6 +47,8 @@ const PUBLIC_ROUTES = [
   '/signup',
   '/forgot-password',
   '/reset-password',
+  // The form a valid emailed link opens; the token is never submitted here.
+  '/reset-password#token=axe-probe',
   '/privacy',
   '/terms',
   '/jobs',
