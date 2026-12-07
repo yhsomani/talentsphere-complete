@@ -332,7 +332,8 @@ export const Layout: React.FC = () => {
                     data-testid="account-menu-toggle"
                     aria-expanded={isAccountMenuOpen}
                     aria-controls={isAccountMenuOpen ? 'account-menu-panel' : undefined}
-                    aria-label={`Account: ${accountName ?? 'signed in'}`}
+                    // The visible name is the accessible name (WCAG 2.5.3); label only when there is none.
+                    aria-label={accountName ? undefined : 'Account menu'}
                     onClick={() => setIsAccountMenuOpen((open) => !open)}
                   >
                     <span className="avatar" aria-hidden="true">

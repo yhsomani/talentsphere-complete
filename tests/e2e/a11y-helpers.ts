@@ -1,7 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 
 /**
- * WCAG 1.4.3 contrast, computed in the browser (no axe in this repo, GAP-082):
+ * WCAG 1.4.3 contrast, computed in the browser (axe's own check runs in accessibility-axe.spec.ts; this one also covers placeholders and translucent text):
  * each visible element with its own text against the first opaque background
  * above it, 4.5:1 or 3:1 for large text. Text over an image or gradient, or
  * inside a translucent ancestor, is skipped rather than passed; so are hidden
