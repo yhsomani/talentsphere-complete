@@ -17,9 +17,24 @@
     handle /api/* {
         reverse_proxy api:4000
     }
-    handle {
-        try_files {path} /index.html
+    # The web app's own routes (apps/web/src/App.tsx) get index.html with
+    # 200. A real file is served as is. Any other URL still gets index.html,
+    # so the app's "not found" page renders, but with status 404 (not a 200
+    # "soft 404"). Add a route to App.tsx -> add it to @app_route here.
+    @app_route path / /login /signup /forgot-password /reset-password /checkout /privacy /terms /jobs /jobs/* /reference/* /verify/* /dashboard /applications /evidence /import /goal /profile /settings /portfolio /resumes /network /learning /learning/* /career /notifications /messages /messages/* /hiring /hiring/jobs/* /assessments /admin
+    @asset file
+    handle @asset {
         file_server
+    }
+    handle @app_route {
+        rewrite * /index.html
+        file_server
+    }
+    handle {
+        rewrite * /index.html
+        file_server {
+            status 404
+        }
     }
     header {
         X-Content-Type-Options nosniff
