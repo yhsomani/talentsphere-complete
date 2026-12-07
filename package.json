@@ -15,7 +15,7 @@
     "test:e2e": "playwright test",
     "test:playwright": "playwright test",
     "test:security": "vitest run --dir tests/security",
-    "test:a11y": "playwright test tests/e2e/accessibility.spec.ts",
+    "test:a11y": "playwright test tests/e2e/accessibility.spec.ts tests/e2e/accessibility-axe.spec.ts",
     "test:performance": "playwright test tests/e2e/performance.spec.ts",
     "typecheck": "tsc -b && tsc -p tests",
     "lint": "prettier --check \"**/*.{ts,tsx,js,json,md}\"",

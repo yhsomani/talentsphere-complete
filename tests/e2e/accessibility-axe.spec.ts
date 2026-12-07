@@ -6,7 +6,7 @@
  * rule, the help link and the selectors in the message.
  */
 import AxeBuilder from '@axe-core/playwright';
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import { sessionCookie } from './fixtures.js';
 
 const API_BASE = 'http://127.0.0.1:4000/api/v1';
@@ -38,38 +38,65 @@ const ROUTES = [
   '/assessments',
 ];
 
-test.beforeEach(async ({ page, request }) => {
-  const registered = await request.post(`${API_BASE}/auth/register`, {
-    data: {
-      email: `e2e.axe.${Date.now()}.${Math.random().toString(36).slice(2, 8)}@example.com`,
-      password: 'Password123!Secure',
-      fullName: 'Axe Probe',
-      role: 'candidate',
-    },
-  });
-  expect(registered.ok()).toBeTruthy();
-  const { token, user } = await registered.json();
-  await page.context().addCookies(sessionCookie(token));
-  await page.addInitScript(
-    (session: { user: unknown }) => {
-      localStorage.setItem('talentsphere_user', JSON.stringify(session.user));
-    },
-    { user }
-  );
-});
+// Routes that render for a signed-out visitor. They get a second pass without a
+// session, because the anonymous header and sign-in controls differ from the signed-in one.
+const PUBLIC_ROUTES = [
+  '/',
+  '/login',
+  '/signup',
+  '/forgot-password',
+  '/reset-password',
+  '/privacy',
+  '/terms',
+  '/jobs',
+];
 
-for (const path of ROUTES) {
-  test(`axe: ${path} has no WCAG 2.x A or AA violations`, async ({ page }) => {
-    await page.goto(path);
-    await expect(page.locator('h1')).toHaveCount(1);
-    const { violations } = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-      .analyze();
-    const report = violations.map(
-      (v) =>
-        `${v.id} (${v.impact}): ${v.help}\n  ${v.helpUrl}\n` +
-        v.nodes.map((n) => `  - ${n.target.join(' ')}`).join('\n')
-    );
-    expect(report, `${path}\n${report.join('\n')}`).toEqual([]);
+async function scan(page: Page, path: string) {
+  await page.goto(path);
+  await expect(page.locator('h1')).toHaveCount(1);
+  // Data-backed routes render the h1 before their fetch settles; scan the loaded DOM.
+  await page.waitForLoadState('networkidle');
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  const report = violations.map(
+    (v) =>
+      `${v.id} (${v.impact}): ${v.help}\n  ${v.helpUrl}\n` +
+      v.nodes.map((n) => `  - ${n.target.join(' ')}`).join('\n')
+  );
+  expect(report, `${path}\n${report.join('\n')}`).toEqual([]);
+}
+
+for (const path of PUBLIC_ROUTES) {
+  test(`axe (signed out): ${path} has no WCAG 2.x A or AA violations`, async ({ page }) => {
+    await scan(page, path);
   });
 }
+
+test.describe('signed in', () => {
+  test.beforeEach(async ({ page, request }) => {
+    const registered = await request.post(`${API_BASE}/auth/register`, {
+      data: {
+        email: `e2e.axe.${Date.now()}.${Math.random().toString(36).slice(2, 8)}@example.com`,
+        password: 'Password123!Secure',
+        fullName: 'Axe Probe',
+        role: 'candidate',
+      },
+    });
+    expect(registered.ok()).toBeTruthy();
+    const { token, user } = await registered.json();
+    await page.context().addCookies(sessionCookie(token));
+    await page.addInitScript(
+      (session: { user: unknown }) => {
+        localStorage.setItem('talentsphere_user', JSON.stringify(session.user));
+      },
+      { user }
+    );
+  });
+
+  for (const path of ROUTES) {
+    test(`axe: ${path} has no WCAG 2.x A or AA violations`, async ({ page }) => {
+      await scan(page, path);
+    });
+  }
+});
