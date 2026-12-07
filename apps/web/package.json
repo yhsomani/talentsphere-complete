@@ -18,7 +18,7 @@
   },
   "devDependencies": {
     "@reticlehq/react": "3.11.1",
-    "@reticlehq/vite-plugin": "3.11.1",
+    "@reticlehq/vite-plugin": "4.0.0",
     "@types/node": "^22.20.4",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",

@@ -98,8 +98,8 @@ importers:
         specifier: 3.11.1
         version: 3.11.1(react@19.3.1)
       '@reticlehq/vite-plugin':
-        specifier: 3.11.1
-        version: 3.11.1(vite@6.4.6(@types/node@22.20.4))
+        specifier: 4.0.0
+        version: 4.0.0(vite@6.4.6(@types/node@22.20.4))
       '@types/node':
         specifier: ^22.20.4
         version: 22.20.4
@@ -520,8 +520,8 @@ packages:
     engines: {node: '>=20'}
     hasBin: true
 
-  '@reticlehq/babel-plugin@3.11.1':
-    resolution: {integrity: sha512-sMRrOHltXXGmwq8X6VOwLQ3+aCSdjqfLBIX8w/QODMYVFaD1pYDMqRx190thP4eKF8bT9t6uUiddvvceoulOcQ==}
+  '@reticlehq/babel-plugin@4.0.0':
+    resolution: {integrity: sha512-7J0ducrWh/Ti0xdvmWQZYE8gPjg7/BPB1OLAl5UHYpjsKahtd5sIhkuk3qYGC6g50o4Bd8Wet40dnCS1sQlGiQ==}
     engines: {node: '>=20.0.0'}
     peerDependencies:
       '@babel/core': ^7
@@ -534,14 +534,18 @@ packages:
     resolution: {integrity: sha512-mJTKNz8gvuuJXeYJ1mZ8xKOWsQNau27N36onWCe6G4d6P46/hrp/9gtoT9b0TVDAd6yYLrA1NoeIhJvEaSSkwA==}
     engines: {node: '>=20.0.0'}
 
+  '@reticlehq/core@4.0.0':
+    resolution: {integrity: sha512-CA6PEQigvAtmM1LMGbCJqVBpaiswy0wo+qXxeeHU8hFPIVSqXrMzykwCEVrDt7xuyCCtFbT3ov9LXodrong3Zg==}
+    engines: {node: '>=20.0.0'}
+
   '@reticlehq/react@3.11.1':
     resolution: {integrity: sha512-6Q+MYdTSJpTpROA9E4tvJa431luMIP1jYe30BAxXPeoEA7XfDBsAKSCdBfJ/2Vx7aL50B2a+7ZKfhx1wjEBqVw==}
     engines: {node: '>=20.0.0'}
     peerDependencies:
       react: '>=18'
 
-  '@reticlehq/vite-plugin@3.11.1':
-    resolution: {integrity: sha512-N9rYUzt7rRzQXIkKpRMqeArOLOi5Nf7qP7h2xNQZBlUe1GSsASyhDHkqaviQCLwx+mMuh7gbYTuwrrPXmf+fEg==}
+  '@reticlehq/vite-plugin@4.0.0':
+    resolution: {integrity: sha512-6y6CTC+pva7DMFrECK1VzQyKBko+EeQBbb+Bl03FTmUwcxafSYqLN9PS5NNr6K7CACyIx/NOnoBwcovdJ7oruA==}
     engines: {node: '>=20.0.0'}
     peerDependencies:
       vite: '>=4'
@@ -1704,10 +1708,10 @@ snapshots:
     dependencies:
       playwright: 1.65.2
 
-  '@reticlehq/babel-plugin@3.11.1(@babel/core@7.29.7)':
+  '@reticlehq/babel-plugin@4.0.0(@babel/core@7.29.7)':
     dependencies:
       '@babel/core': 7.29.7
-      '@reticlehq/core': 3.11.1
+      '@reticlehq/core': 4.0.0
 
   '@reticlehq/browser@3.11.1':
     dependencies:
@@ -1718,17 +1722,22 @@ snapshots:
       open-verification: 1.2.0
       zod: 4.6.7
 
+  '@reticlehq/core@4.0.0':
+    dependencies:
+      open-verification: 1.2.0
+      zod: 4.6.7
+
   '@reticlehq/react@3.11.1(react@19.3.1)':
     dependencies:
       '@reticlehq/browser': 3.11.1
       '@reticlehq/core': 3.11.1
       react: 19.3.1
 
-  '@reticlehq/vite-plugin@3.11.1(vite@6.4.6(@types/node@22.20.4))':
+  '@reticlehq/vite-plugin@4.0.0(vite@6.4.6(@types/node@22.20.4))':
     dependencies:
       '@babel/core': 7.29.7
-      '@reticlehq/babel-plugin': 3.11.1(@babel/core@7.29.7)
-      '@reticlehq/core': 3.11.1
+      '@reticlehq/babel-plugin': 4.0.0(@babel/core@7.29.7)
+      '@reticlehq/core': 4.0.0
     optionalDependencies:
       vite: 6.4.6(@types/node@22.20.4)
     transitivePeerDependencies:
