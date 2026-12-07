@@ -5,6 +5,7 @@
  * The per-route checks are in a11y-helpers.ts; each page must show the
  * record it was seeded with, so a "not found" or "forbidden" state fails.
  */
+import AxeBuilder from '@axe-core/playwright';
 import { test, expect } from '@playwright/test';
 import { createSessionToken } from '../../packages/domain/src/index.js';
 import { routeFindings } from './a11y-helpers.js';
@@ -84,6 +85,18 @@ test('verification, reference and admin pages pass the per-route checks', async 
       'listed you'
     ))
   );
+  // Axe over the same two signed-out pages (GAP-082).
+  for (const url of [
+    `/verify/${certificate!.verificationProofHash}`,
+    `/reference/${invite.referenceId}#token=${invite.token}`,
+  ]) {
+    await page.goto(url);
+    await page.waitForLoadState('networkidle');
+    const { violations } = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    findings.push(...violations.map((v) => `${url.split('#')[0]}: axe ${v.id} (${v.impact})`));
+  }
   await useSession(page, admin);
   findings.push(
     ...(await routeFindings(page, '/admin', 'Every change here is written to the audit log.'))
