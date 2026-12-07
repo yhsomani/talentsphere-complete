@@ -15,7 +15,7 @@
     "test:e2e": "playwright test",
     "test:playwright": "playwright test",
     "test:security": "vitest run --dir tests/security",
-    "test:a11y": "playwright test tests/e2e/accessibility.spec.ts",
+    "test:a11y": "playwright test tests/e2e/accessibility.spec.ts tests/e2e/accessibility-axe.spec.ts",
     "test:performance": "playwright test tests/e2e/performance.spec.ts",
     "typecheck": "tsc -b && tsc -p tests",
     "lint": "prettier --check \"**/*.{ts,tsx,js,json,md}\"",
@@ -26,6 +26,7 @@
     "test:pg": "vitest run --config vitest.pg.config.ts"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@playwright/test": "^1.65.1",
     "@types/node": "^22.20.4",
     "@types/pg": "^8.23.1",

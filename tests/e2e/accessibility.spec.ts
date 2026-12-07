@@ -1,7 +1,7 @@
 /**
  * Accessibility verification suite (docs/quality/TESTING.md §3 "Accessibility").
  *
- * Runs against the real built app in Chromium — jsdom/axe are not available in
+ * Runs against the real built app in Chromium — jsdom is not available in
  * this repo, and a11y claims are only worth anything when measured in a browser.
  *
  * Covered: semantics/landmarks, accessible names, form labelling, heading
