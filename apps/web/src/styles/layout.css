@@ -271,20 +271,28 @@ html {
   letter-spacing: 0.02em;
 }
 
-/* The name only where there is room; a fixed width so the label changing
-   from the stored email to the profile name does not move the header (CLS). */
+/* The name is shown only where there is room; below that it is visually hidden
+   (not display: none) so it stays the button's accessible name. A fixed width so
+   the label changing from the stored email to the profile name does not move the
+   header (CLS). */
 .account-menu__name {
-  display: none;
-  width: 132px;
+  position: absolute;
+  width: 1px;
+  height: 1px;
   overflow: hidden;
-  text-overflow: ellipsis;
+  clip-path: inset(50%);
   white-space: nowrap;
   text-align: left;
 }
 
 @media (min-width: 1280px) {
   .account-menu__name {
+    position: static;
     display: inline;
+    width: 132px;
+    height: auto;
+    clip-path: none;
+    text-overflow: ellipsis;
   }
 }
 

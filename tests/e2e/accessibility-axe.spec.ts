@@ -49,6 +49,7 @@ const PUBLIC_ROUTES = [
   '/privacy',
   '/terms',
   '/jobs',
+  '/checkout',
 ];
 
 async function scan(page: Page, path: string) {
@@ -99,4 +100,13 @@ test.describe('signed in', () => {
       await scan(page, path);
     });
   }
+
+  // 1024-1279px: the account name is visually hidden, but must still name the button.
+  test('axe: /dashboard at 1100px keeps an accessible name on the account menu', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1100, height: 800 });
+    await scan(page, '/dashboard');
+    await expect(page.getByTestId('account-menu-toggle')).toHaveAccessibleName(/\S/);
+  });
 });
