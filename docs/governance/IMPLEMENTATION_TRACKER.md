@@ -1,6 +1,6 @@
 # Implementation Tracker
 
-> **Status.** Living document. Update it at the end of every work session so the next session resumes from here instead of re-discovering. Last updated 2026-12-02 (main at `7e524a9`, merge of PR #167; rows T-039 to T-046 were added after the baseline below; baseline below measured at that commit by the documentation audit). Known problems and the ordered roadmap are in the [gap register](GAP_REGISTER.md); rows T-034 to T-036 link to it.
+> **Status.** Living document. Updated 2026-12-08 against `main` at `22313efb0f1aa850eee360a03414e520f3b0e804` (PR #221 and subsequent main changes included). T-082 records this documentation rebaseline. The test baseline below remains a historical measurement at `466ba74`, not a fresh test run for this commit. Known problems and the ordered roadmap are in the [gap register](GAP_REGISTER.md).
 >
 > **What this file holds.** Work items, their state and the next action. It does not restate features, rules or decisions: features are in the generated [feature catalog](../mindmap/catalog/FEATURE_CATALOG.md), rules in the [business-rule registry](../registries/BUSINESS_RULE_REGISTRY.md), decisions in the places listed under [Decisions](../INDEX.md#decisions). GitHub issues and pull requests are the source of truth for their own state; re-check them before acting on a row here.
 
@@ -101,7 +101,7 @@ Gaps computed from the regenerated [feature catalog](../mindmap/catalog/FEATURE_
 | T-079 | Read privacy settings from the durable row on every check (GAP-253) | P2 | GAP-253 | IMPLEMENTED | `readSettings` in `server.ts`; behaviour covered by `ai-gateway`, `connection-block-list` and `privacy-boundaries` tests. |
 | T-080 | Server-issued XP; remove self-claim route (GAP-254, CF-31, CF-32) | P2 | GAP-254 | IMPLEMENTED | `createXpAwarder` in `gamification-routes.ts`; `xp-awarder` unit and `gamification` integration tests. |
 | T-081 | Durable technical interviews, CF-43 module 1 (GAP-255) | P2 | GAP-255 | IMPLEMENTED | `PgInterviewStore` (`storage/interview-store.ts`), write-through in `interview-routes.ts`, boot hydration and erasure in `server.ts`; `tests/pg/interviews.test.ts` and the `interview_*` rows of the erasure ledger. |
-
+| T-082 | Reconcile the remediation audit and current documentation baseline against `main` at `22313ef` | P2 | this PR; `docs/reports/REMEDIATION_AUDIT_2026-12-08.md` | IN_PROGRESS | Documentation-only reconciliation: correct stale status claims, refresh the tracker/index/security erasure counts from current source, distinguish closed UX gaps from still-open capability and production gates. No product code or test results are changed by this row. |
 ## Documentation work completed
 
 | PR | Merged | What |
@@ -119,6 +119,7 @@ Gaps computed from the regenerated [feature catalog](../mindmap/catalog/FEATURE_
 
 ## How to resume
 
-1. Check the open issues and pull requests on GitHub; update any row here whose state changed.
-2. If code changed since the commit above, regenerate the map and catalog ([`docs/mindmap/README.md`](../mindmap/README.md)) and copy the new gap counts into the baseline.
-3. Take the highest-priority row that is not waiting on the owner. Rows marked `REQUIRES_APPROVAL` wait for the owner; do not start them on assumption.
+1. Read [`reports/REMEDIATION_AUDIT_2026-12-08.md`](../reports/REMEDIATION_AUDIT_2026-12-08.md) and reconcile T-082 when its PR merges.
+2. Check open issues and pull requests on GitHub; update rows whose state changed.
+3. Regenerate the mind map and feature catalog from current code before claiming complete feature/API counts; do not reuse the November 30 baseline as current.
+4. Take the highest-priority row that is not waiting on the owner. Rows marked `REQUIRES_APPROVAL` wait for the owner; do not start them on assumption.
