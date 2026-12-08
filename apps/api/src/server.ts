@@ -515,6 +515,39 @@ export async function buildApp(
     exposedHeaders: ['x-talentsphere-durability', 'x-request-id'],
   });
 
+  // Expensive or abuse-prone routes get a tighter per-account budget than the
+  // global one (search ranking, AI, imports, recruiter analytics). Registered
+  // before the rate-limit plugin so its own onRoute hook sees the config. A
+  // route that sets its own config.rateLimit keeps it.
+  const HEAVY_ROUTE_BUDGETS: Array<{ group: string; max: number; match: RegExp }> = [
+    { group: 'ai', max: 20, match: /^\/api\/v1\/ai\/(?!usage)/ },
+    { group: 'imports', max: 20, match: /^\/api\/v1\/imports(\/|$)/ },
+    { group: 'search', max: 60, match: /^\/api\/v1\/search$/ },
+    {
+      group: 'recruiter-analytics',
+      max: 60,
+      match: /^\/api\/v1\/recruiter\/(talent-segmentation|discovery)\//,
+    },
+  ];
+  app.addHook('onRoute', (route) => {
+    const config = (route.config ?? {}) as { rateLimit?: unknown };
+    if (config.rateLimit !== undefined) return;
+    const budget = HEAVY_ROUTE_BUDGETS.find((b) => b.match.test(route.url));
+    if (!budget) return;
+    route.config = {
+      ...config,
+      rateLimit: {
+        max: budget.max,
+        timeWindow: env.RATE_LIMIT_WINDOW_MS,
+        keyGenerator: (req: FastifyRequest) => {
+          const source = sessionTokenOf(req.headers);
+          const session = source ? verifySessionToken(source.token) : null;
+          return session ? `${budget.group}:${session.userId}` : `${budget.group}-ip:${req.ip}`;
+        },
+      },
+    };
+  });
+
   await app.register(rateLimit, {
     max: env.RATE_LIMIT_MAX_REQUESTS,
     timeWindow: env.RATE_LIMIT_WINDOW_MS,

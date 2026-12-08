@@ -200,6 +200,37 @@ describe('Talent Segmentation & Classification Integration (F-160, F-84, F-85, B
     }
   });
 
+  it('4b. Aggregate queries have their own per-account budget (60 a minute), not the global 300', async () => {
+    // Its own account, so exhausting the budget does not throttle the other tests.
+    const reg = await app.inject({
+      method: 'POST',
+      url: '/api/v1/auth/register',
+      payload: {
+        email: 'budget.segmentation@talentsphere.test',
+        password: 'Password123!Secure',
+        fullName: 'Budget Recruiter',
+        role: 'recruiter',
+      },
+    });
+    const budgetToken = JSON.parse(reg.body).token as string;
+    const call = () =>
+      app.inject({
+        method: 'GET',
+        url: '/api/v1/recruiter/talent-segmentation/segments',
+        headers: { authorization: `Bearer ${budgetToken}` },
+      });
+    let limitedAt = 0;
+    for (let i = 1; i <= 70; i++) {
+      const res = await call();
+      if (res.statusCode === 429) {
+        limitedAt = i;
+        break;
+      }
+      expect(res.statusCode).toBe(200);
+    }
+    expect(limitedAt).toBe(61);
+  });
+
   it('5. Regular candidate cannot access recruiter talent segmentation directory (FORBIDDEN)', async () => {
     const res = await app.inject({
       method: 'GET',
