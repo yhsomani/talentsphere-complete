@@ -253,7 +253,7 @@ export class PgInterviewStore implements InterviewStore {
       ]);
       if (scorecard.parentScorecardId) {
         const latest = await client.query<Row>(
-          'SELECT id FROM public.interview_scorecards WHERE assessment_id = $1 ORDER BY revision_number DESC, created_at DESC LIMIT 1',
+          'SELECT id FROM public.interview_scorecards WHERE assessment_id = $1 ORDER BY revision_number DESC, created_at DESC, id DESC LIMIT 1',
           [assessment.id]
         );
         if (latest.rows[0]?.id !== scorecard.parentScorecardId) {
