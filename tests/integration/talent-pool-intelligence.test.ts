@@ -236,6 +236,36 @@ describe('Talent Pool Intelligence & Analytics Integration (F-158, F-92, BR-200,
       expect(res.statusCode).toBe(201);
     });
 
+    it('refuses a candidate who declared stealth and has not applied (CF-44)', async () => {
+      const reg = await app.inject({
+        method: 'POST',
+        url: '/api/v1/auth/register',
+        payload: {
+          email: 'candidate.tp.stealth@talentsphere.test',
+          password: 'Password123!Secure',
+          fullName: 'Stealth Candidate',
+          role: 'candidate',
+        },
+      });
+      const stealth = JSON.parse(reg.body);
+      const classified = await app.inject({
+        method: 'POST',
+        url: '/api/v1/recruiter/talent-segmentation/classify',
+        headers: { authorization: `Bearer ${stealth.token}` },
+        payload: { skills: ['React'], yearsOfExperience: 3, isStealthMode: true },
+      });
+      expect(JSON.parse(classified.body).segmentation.engagementSegment).toBe('stealth');
+
+      const res = await app.inject({
+        method: 'POST',
+        url: `/api/v1/recruiter/talent-pools/${poolId}/members`,
+        headers: { authorization: `Bearer ${recruiterToken}` },
+        payload: { candidateId: stealth.user.id, source: 'search' },
+      });
+      expect(res.statusCode).toBe(422);
+      expect(JSON.parse(res.body).error.code).toBe('POLICY_VIOLATION');
+    });
+
     it('rejects adding duplicate candidate to the same talent pool (409 Conflict)', async () => {
       const res = await app.inject({
         method: 'POST',

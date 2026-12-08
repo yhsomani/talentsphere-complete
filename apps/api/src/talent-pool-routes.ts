@@ -39,6 +39,8 @@ export interface TalentPoolRouteDeps {
   orgMembershipsByUserId: ReadonlyMap<string, StoredOrgMembership[]>;
   profilesByUserId: ReadonlyMap<string, Profile>;
   viewerIsConnected(viewerId: string | undefined, profile: { userId: string }): boolean;
+  /** Has the candidate declared stealth (segment or setting)? Same rule as mayProfileCandidate. */
+  candidateInStealth(profile: { id: string; userId: string }): boolean;
   jobsByOrgId: ReadonlyMap<string, Job[]>;
   applicationsByCandidateId: ReadonlyMap<string, JobApplication[]>;
   evidenceBySubjectId: ReadonlyMap<string, Evidence[]>;
@@ -238,7 +240,7 @@ export function registerTalentPoolRoutes(app: FastifyInstance, deps: TalentPoolR
       const candidateSkills: CandidateSkillProfile = {
         candidateId: input.candidateId,
         skills,
-        isStealthMode: (candidateProfile as any)?.isStealthMode || false,
+        isStealthMode: deps.candidateInStealth(candidateProfile),
         privacyLevel:
           (candidateProfile?.privacy as 'public' | 'recruiters_only' | 'private') || 'public',
         hasAppliedOrConsented: hasAppliedToOrg,
