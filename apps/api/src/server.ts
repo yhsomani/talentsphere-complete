@@ -13,7 +13,7 @@ import {
   validateServerEnv,
   ServerEnv,
 } from '@talentsphere/config';
-import { DURABLE_ROUTES, isEphemeralRoute, routeKey } from './durability.js';
+import { DURABLE_ROUTES, STATELESS_ROUTES, isEphemeralRoute, routeKey } from './durability.js';
 import { PARKED_ROUTES } from './parked.js';
 import {
   clearedSessionCookie,
@@ -834,6 +834,8 @@ export async function buildApp(
     if (req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS') return;
     const path = req.url.split('?')[0] ?? '';
     if (MAINTENANCE_OPEN_WRITES.test(path)) return;
+    // Stateless POSTs only compute a result (moderation scan, readiness).
+    if (STATELESS_ROUTES.has(routeKey(req.method, req.routeOptions?.url))) return;
     if (!(await systemInMaintenance())) return;
     reply.header('retry-after', '300');
     throw new DomainError(

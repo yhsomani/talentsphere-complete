@@ -71,6 +71,14 @@ describe('Maintenance mode (CF-42)', () => {
       payload: { email: 'maintenance.candidate@example.com', password: 'a-long-enough-passphrase' },
     });
     expect(login.statusCode).toBe(200);
+    // Stateless POSTs compute a result and keep nothing, so they stay open.
+    const scan = await app.inject({
+      method: 'POST',
+      url: '/api/v1/moderation/scan',
+      headers: { authorization: `Bearer ${candidateToken}` },
+      payload: { content: 'hello there' },
+    });
+    expect(scan.statusCode).not.toBe(503);
 
     expect((await setMaintenance(false)).statusCode).toBe(200);
     expect((await writeAsCandidate()).statusCode).toBe(404);
