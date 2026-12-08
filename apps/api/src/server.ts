@@ -825,6 +825,23 @@ export async function buildApp(
   const systemInMaintenance = async (): Promise<boolean> =>
     (await storage.featureFlags.get(MAINTENANCE_FLAG))?.enabled === true;
 
+  // Maintenance mode (CF-42): while it is on, writes are refused with 503 and
+  // reads keep working. Admin routes stay open so the switch can be turned
+  // off, and so do sign-in, sign-out and the signed Stripe webhook.
+  const MAINTENANCE_OPEN_WRITES =
+    /^\/api\/v1\/(admin\/|auth\/(login|sign-out)$|billing\/stripe-webhook$)/;
+  app.addHook('onRequest', async (req, reply) => {
+    if (req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS') return;
+    const path = req.url.split('?')[0] ?? '';
+    if (MAINTENANCE_OPEN_WRITES.test(path)) return;
+    if (!(await systemInMaintenance())) return;
+    reply.header('retry-after', '300');
+    throw new DomainError(
+      'SERVICE_UNAVAILABLE',
+      'TalentSphere is in maintenance. Reading still works; try again shortly.'
+    );
+  });
+
   // Public Feature Flags Route
   app.get('/api/v1/feature-flags', async () => {
     const flagsObj: Record<string, boolean> = {};
@@ -5890,7 +5907,8 @@ export async function buildApp(
     const flag = {
       key: MAINTENANCE_FLAG,
       enabled: input.inMaintenance,
-      description: 'Maintenance notice shown in admin health diagnostics',
+      description:
+        'Maintenance mode: writes answer 503 outside admin, sign-in and the Stripe webhook',
       createdAt: previous?.createdAt ?? now,
       updatedAt: now,
     };
