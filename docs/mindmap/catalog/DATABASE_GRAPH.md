@@ -1,6 +1,6 @@
 # Database Relationship Graph
 
-Generated from the graph at `6078e2e` (118 tables, 155 foreign-key relationships, from `supabase/migrations`). Back to the [feature catalog](FEATURE_CATALOG.md). Columns, RLS and indexes are in [`data/DATABASE_ENTITY_MAP.md`](../data/DATABASE_ENTITY_MAP.md).
+Generated from the graph at `3229d24` (118 tables, 155 foreign-key relationships, from `supabase/migrations`). Back to the [feature catalog](FEATURE_CATALOG.md). Columns, RLS and indexes are in [`data/DATABASE_ENTITY_MAP.md`](../data/DATABASE_ENTITY_MAP.md).
 
 ```mermaid
 erDiagram
@@ -207,8 +207,8 @@ erDiagram
 | DB-106 | employment_references           | 00041_verified_work_history_schema.sql          | yes | IMPLEMENTED     | MIN-189, MIN-191                                                                         |
 | DB-087 | endorsement_weights             | 00032_peer_credibility_schema.sql               | yes | NOT_IMPLEMENTED | no endpoint writes it                                                                    |
 | DB-049 | entitlements                    | 00014_billing_subscriptions_schema.sql          | yes | IMPLEMENTED     | no endpoint writes it                                                                    |
-| DB-003 | evidence                        | 00001_core_schema.sql                           | yes | IMPLEMENTED     | MIN-206, MIN-209, MIN-207, MIN-208, MIN-232, MIN-266, MIN-198, MIN-448, MIN-449          |
-| DB-012 | evidence_skills                 | 00002_evidence_skills_schema.sql                | yes | IMPLEMENTED     | MIN-206, MIN-209, MIN-207, MIN-208, MIN-232, MIN-198, MIN-448, MIN-449                   |
+| DB-003 | evidence                        | 00001_core_schema.sql                           | yes | IMPLEMENTED     | MIN-206, MIN-209, MIN-207, MIN-208, MIN-232, MIN-195, MIN-266, MIN-198, MIN-448, MIN-449 |
+| DB-012 | evidence_skills                 | 00002_evidence_skills_schema.sql                | yes | IMPLEMENTED     | MIN-206, MIN-209, MIN-207, MIN-208, MIN-232, MIN-195, MIN-198, MIN-448, MIN-449          |
 | DB-009 | feature_flags                   | 00001_core_schema.sql                           | yes | IMPLEMENTED     | no endpoint writes it                                                                    |
 | DB-066 | feedback_templates              | 00024_application_feedback_schema.sql           | yes | NOT_IMPLEMENTED | no endpoint writes it                                                                    |
 | DB-114 | files                           | 00059_files.sql                                 | yes | IMPLEMENTED     | no endpoint writes it                                                                    |
@@ -216,10 +216,10 @@ erDiagram
 | DB-117 | import_batches                  | 00065_import_batches.sql                        | yes | IMPLEMENTED     | MIN-266, MIN-267, MIN-447, MIN-448, MIN-449, MIN-434                                     |
 | DB-085 | instructor_endorsements         | 00031_instructor_reputation_schema.sql          | yes | NOT_IMPLEMENTED | no endpoint writes it                                                                    |
 | DB-084 | instructor_reputation_breakdown | 00031_instructor_reputation_schema.sql          | yes | NOT_IMPLEMENTED | no endpoint writes it                                                                    |
-| DB-073 | interview_ai_feedbacks          | 00026_technical_interview_platform_schema.sql   | yes | NOT_IMPLEMENTED | no endpoint writes it                                                                    |
-| DB-071 | interview_assessments           | 00026_technical_interview_platform_schema.sql   | yes | NOT_IMPLEMENTED | no endpoint writes it                                                                    |
-| DB-070 | interview_questions             | 00026_technical_interview_platform_schema.sql   | yes | NOT_IMPLEMENTED | no endpoint writes it                                                                    |
-| DB-072 | interview_scorecards            | 00026_technical_interview_platform_schema.sql   | yes | NOT_IMPLEMENTED | no endpoint writes it                                                                    |
+| DB-073 | interview_ai_feedbacks          | 00026_technical_interview_platform_schema.sql   | yes | IMPLEMENTED     | no endpoint writes it                                                                    |
+| DB-071 | interview_assessments           | 00026_technical_interview_platform_schema.sql   | yes | IMPLEMENTED     | no endpoint writes it                                                                    |
+| DB-070 | interview_questions             | 00026_technical_interview_platform_schema.sql   | yes | IMPLEMENTED     | no endpoint writes it                                                                    |
+| DB-072 | interview_scorecards            | 00026_technical_interview_platform_schema.sql   | yes | IMPLEMENTED     | no endpoint writes it                                                                    |
 | DB-048 | invoices                        | 00014_billing_subscriptions_schema.sql          | yes | IMPLEMENTED     | no endpoint writes it                                                                    |
 | DB-056 | job_alerts                      | 00018_saved_searches_job_alerts_schema.sql      | yes | IMPLEMENTED     | no endpoint writes it                                                                    |
 | DB-007 | job_applications                | 00001_core_schema.sql                           | yes | IMPLEMENTED     | MIN-224, MIN-173, MIN-266, MIN-218, MIN-252                                              |
@@ -256,7 +256,7 @@ erDiagram
 | DB-034 | resumes                         | 00009_resumes_schema.sql                        | yes | IMPLEMENTED     | no endpoint writes it                                                                    |
 | DB-109 | revoked_sessions                | 00046_session_sign_out.sql                      | yes | IMPLEMENTED     | MIN-177                                                                                  |
 | DB-065 | salary_aggregates               | 00023_salary_intelligence_schema.sql            | yes | NOT_IMPLEMENTED | no endpoint writes it                                                                    |
-| DB-064 | salary_reports                  | 00023_salary_intelligence_schema.sql            | yes | NOT_IMPLEMENTED | no endpoint writes it                                                                    |
+| DB-064 | salary_reports                  | 00023_salary_intelligence_schema.sql            | yes | IMPLEMENTED     | no endpoint writes it                                                                    |
 | DB-057 | saved_jobs                      | 00018_saved_searches_job_alerts_schema.sql      | yes | IMPLEMENTED     | no endpoint writes it                                                                    |
 | DB-055 | saved_searches                  | 00018_saved_searches_job_alerts_schema.sql      | yes | IMPLEMENTED     | no endpoint writes it                                                                    |
 | DB-052 | search_history                  | 00016_search_discovery_schema.sql               | yes | NOT_IMPLEMENTED | no endpoint writes it                                                                    |

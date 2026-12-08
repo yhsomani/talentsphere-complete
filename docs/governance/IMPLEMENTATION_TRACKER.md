@@ -125,5 +125,5 @@ Gaps computed from the regenerated [feature catalog](../mindmap/catalog/FEATURE_
 
 1. Read [`reports/REMEDIATION_AUDIT_2026-12-08.md`](../reports/REMEDIATION_AUDIT_2026-12-08.md) as the dated source-and-document snapshot; T-082 is implemented by merged PR #227. The security sweep covers `organization-routes.ts` since PRs #230 and #231 (`tests/security/route-authz-sweep.test.ts`); continue T-031 with the next module.
 2. Check open issues and pull requests on GitHub; update rows whose state changed.
-3. Regenerate the mind map and feature catalog from current code before claiming complete feature/API counts; do not reuse the November 30 baseline as current.
+3. The mind map and feature catalog were regenerated from `main` at `3229d24` on 2026-12-08 (`docs/mindmap/README.md` "Regenerating"); regenerate again after code changes before claiming complete feature or API counts. Their test evidence is still the 2026-12-02 run (GAP-258); run the suites in a throwaway copy to refresh it.
 4. Take the highest-priority row that is not waiting on the owner. Rows marked `REQUIRES_APPROVAL` wait for the owner; do not start them on assumption.

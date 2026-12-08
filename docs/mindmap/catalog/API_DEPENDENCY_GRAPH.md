@@ -1,6 +1,6 @@
 # API and Dependency Graph
 
-Generated from the graph at `6078e2e`. Back to the [feature catalog](FEATURE_CATALOG.md). Per-endpoint detail is in each module file and in [`architecture/API_ARCHITECTURE.md`](../architecture/API_ARCHITECTURE.md).
+Generated from the graph at `3229d24`. Back to the [feature catalog](FEATURE_CATALOG.md). Per-endpoint detail is in each module file and in [`architecture/API_ARCHITECTURE.md`](../architecture/API_ARCHITECTURE.md).
 
 ## API module to domain module (edge label = calls from endpoints)
 
@@ -48,9 +48,10 @@ flowchart LR
   api_career -->|3| domain_core["domain/core"]
   api_certificates["api/certificates"]
   api_certificates -->|4| domain_core["domain/core"]
+  api_certificates -->|1| domain_evidence["domain/evidence"]
   api_certificates -->|2| domain_lms["domain/lms"]
   api_challenges["api/challenges"]
-  api_challenges -->|3| domain_assessment["domain/assessment"]
+  api_challenges -->|2| domain_assessment["domain/assessment"]
   api_challenges -->|3| domain_challenges["domain/challenges"]
   api_challenges -->|4| domain_core["domain/core"]
   api_connections["api/connections"]
@@ -72,13 +73,14 @@ flowchart LR
   api_feedback["api/feedback"]
   api_feedback -->|1| domain_application_feedback["domain/application-feedback"]
   api_files["api/files"]
-  api_files -->|2| domain_core["domain/core"]
+  api_files -->|3| domain_core["domain/core"]
   api_files -->|1| domain_files["domain/files"]
   api_gamification["api/gamification"]
   api_gamification -->|4| domain_gamification["domain/gamification"]
   api_goals["api/goals"]
   api_goals -->|1| domain_career_goals["domain/career-goals"]
   api_health["api/health"]
+  api_health -->|1| domain_core["domain/core"]
   api_imports["api/imports"]
   api_imports -->|2| domain_core["domain/core"]
   api_imports -->|1| domain_evidence["domain/evidence"]
@@ -108,7 +110,6 @@ flowchart LR
   api_learning -->|2| domain_core["domain/core"]
   api_learning -->|6| domain_learning_impact["domain/learning-impact"]
   api_lessons["api/lessons"]
-  api_lessons -->|1| domain_assessment["domain/assessment"]
   api_lessons -->|1| domain_core["domain/core"]
   api_lessons -->|1| domain_evidence["domain/evidence"]
   api_lessons -->|4| domain_lms["domain/lms"]
@@ -128,10 +129,8 @@ flowchart LR
   api_organizations["api/organizations"]
   api_organizations -->|3| domain_admin["domain/admin"]
   api_organizations -->|1| domain_application_feedback["domain/application-feedback"]
-  api_organizations -->|1| domain_billing["domain/billing"]
   api_organizations -->|6| domain_core["domain/core"]
   api_organizations -->|2| domain_org_roles["domain/org-roles"]
-  api_organizations -->|1| domain_stripe_billing["domain/stripe-billing"]
   api_portfolio["api/portfolio"]
   api_portfolio -->|3| domain_core["domain/core"]
   api_portfolio -->|2| domain_networking["domain/networking"]
@@ -144,9 +143,9 @@ flowchart LR
   api_profile -->|2| domain_profile["domain/profile"]
   api_ready["api/ready"]
   api_recruiter["api/recruiter"]
-  api_recruiter -->|8| domain_admin["domain/admin"]
+  api_recruiter -->|6| domain_admin["domain/admin"]
   api_recruiter -->|3| domain_behavioral_talent_discovery["domain/behavioral-talent-discovery"]
-  api_recruiter -->|13| domain_core["domain/core"]
+  api_recruiter -->|11| domain_core["domain/core"]
   api_recruiter -->|1| domain_profile["domain/profile"]
   api_recruiter -->|4| domain_talent_pool_intelligence["domain/talent-pool-intelligence"]
   api_recruiter -->|4| domain_talent_segmentation["domain/talent-segmentation"]
@@ -181,13 +180,16 @@ flowchart LR
   api_settings -->|1| domain_stripe_billing["domain/stripe-billing"]
   api_skills["api/skills"]
   api_skills -->|5| domain_admin["domain/admin"]
+  api_skills -->|1| domain_billing["domain/billing"]
   api_skills -->|1| domain_career_goals["domain/career-goals"]
   api_skills -->|13| domain_core["domain/core"]
+  api_skills -->|1| domain_org_roles["domain/org-roles"]
   api_skills -->|3| domain_peer_credibility["domain/peer-credibility"]
   api_skills -->|1| domain_profile["domain/profile"]
   api_skills -->|4| domain_skill_decay["domain/skill-decay"]
   api_skills -->|5| domain_skill_forecasting["domain/skill-forecasting"]
   api_skills -->|2| domain_skills["domain/skills"]
+  api_skills -->|1| domain_stripe_billing["domain/stripe-billing"]
   api_threads["api/threads"]
   api_threads -->|1| domain_admin["domain/admin"]
   api_threads -->|5| domain_core["domain/core"]
@@ -270,7 +272,7 @@ flowchart LR
 | api/billing       | none (ephemeral or read-only)                                                                                                                                                                    |
 | api/candidates    | employment_references (3), notifications (1), verified_work_histories (4), work_history_email_challenges (2)                                                                                     |
 | api/career        | none (ephemeral or read-only)                                                                                                                                                                    |
-| api/certificates  | messages (1), notifications (1), thread_participants (1)                                                                                                                                         |
+| api/certificates  | evidence (1), evidence_skills (1), messages (1), notifications (1), thread_participants (1)                                                                                                      |
 | api/challenges    | evidence (1), evidence_skills (1)                                                                                                                                                                |
 | api/connections   | none (ephemeral or read-only)                                                                                                                                                                    |
 | api/courses       | none (ephemeral or read-only)                                                                                                                                                                    |

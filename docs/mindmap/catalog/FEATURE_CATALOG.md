@@ -1,6 +1,6 @@
 # Feature Catalog
 
-The complete feature hierarchy of TalentSphere, generated from source by `docs/mindmap/tools/catalog.py` at commit `6078e2e` (test results measured at `6078e2e`). Every row below is a node in the one canonical dataset, [`master/MASTER_PROJECT_GRAPH.json`](../master/MASTER_PROJECT_GRAPH.json); every view in this folder is generated from it. Do not edit by hand: change the code or the docs and regenerate.
+The complete feature hierarchy of TalentSphere, generated from source by `docs/mindmap/tools/catalog.py` at commit `3229d24` (test results measured at `6078e2e`). Every row below is a node in the one canonical dataset, [`master/MASTER_PROJECT_GRAPH.json`](../master/MASTER_PROJECT_GRAPH.json); every view in this folder is generated from it. Do not edit by hand: change the code or the docs and regenerate.
 
 ## Levels
 
@@ -9,12 +9,12 @@ The complete feature hierarchy of TalentSphere, generated from source by `docs/m
 | PROJECT     | The whole repository                                                                                        | PROJ-      | 1     |
 | APPLICATION | apps/api, apps/web, apps/worker; documented-only scope                                                      | MOD-, APP- | 4     |
 | MODULE      | API module (first path segment under /api/v1), web route group, worker job family, registry category        | MOD-       | 145   |
-| MAJOR       | API resource group, screen, shared component with interactions, job kind, registry feature                  | FEAT-, F-  | 431   |
+| MAJOR       | API resource group, screen, shared component with interactions, job kind, registry feature                  | FEAT-, F-  | 430   |
 | MINOR       | One endpoint capability; one screen concern (states, data, navigation, an event kind)                       | MIN-       | 478   |
-| SUB         | Endpoint stage: access control, request validation, business rules, persistence, background work, responses | SUB-       | 1300  |
-| SMALL       | One schema, domain call, table written, job dispatched, success or failure set                              | SML-       | 1149  |
-| TINY        | One schema field, one screen state, one UI event binding                                                    | TNY-       | 877   |
-| NANO        | One constraint, role, guard, error branch, status code, state setter, API request or navigation target      | NANO-      | 2692  |
+| SUB         | Endpoint stage: access control, request validation, business rules, persistence, background work, responses | SUB-       | 1295  |
+| SMALL       | One schema, domain call, table written, job dispatched, success or failure set                              | SML-       | 1148  |
+| TINY        | One schema field, one screen state, one UI event binding                                                    | TNY-       | 876   |
+| NANO        | One constraint, role, guard, error branch, status code, state setter, API request or navigation target      | NANO-      | 2644  |
 
 A level is used only where the source shows something at that level, so some branches go from SUB straight to NANO (an access rule has no small or tiny parts). Actions, screens, components, rules, APIs, tables, tests and journeys stay technical nodes; feature nodes point to them with `IMPLEMENTED_BY`, `TRIGGERS`, `TESTED_BY` and `EXERCISES` edges.
 
@@ -22,11 +22,11 @@ A level is used only where the source shows something at that level, so some bra
 
 | Value      | Meaning                                                                                                                                     | Nodes |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
-| VERIFIED   | A passing executed test contains this behaviour's own marker (error or validation message), or for an endpoint/screen, a linked test passed | 709   |
-| PATH_LEVEL | Only the parent endpoint or screen has a passing linked test; the branch itself was not matched to an assertion                             | 5054  |
+| VERIFIED   | A passing executed test contains this behaviour's own marker (error or validation message), or for an endpoint/screen, a linked test passed | 705   |
+| PATH_LEVEL | Only the parent endpoint or screen has a passing linked test; the branch itself was not matched to an assertion                             | 5005  |
 | NOT_RUN    | A test mentions it but no execution result exists for that file                                                                             | 0     |
 | FAILING    | The matching test file has failures                                                                                                         | 0     |
-| UNKNOWN    | No test evidence found                                                                                                                      | 924   |
+| UNKNOWN    | No test evidence found                                                                                                                      | 922   |
 
 Statuses are implementation statuses from source (IMPLEMENTED, PARTIALLY_IMPLEMENTED, NOT_IMPLEMENTED, BROKEN, DEPRECATED, UNKNOWN). Test results come from `quality/EXECUTION_RESULTS.json` (commit `6078e2e`); a test added after that commit counts as NOT_RUN or UNKNOWN.
 
@@ -191,67 +191,67 @@ mindmap
 | Application                          | Module                                                                                | ID      | Status                | Major | Minor | Sub | Small | Tiny | Nano | Verified | Unknown |
 | ------------------------------------ | ------------------------------------------------------------------------------------- | ------- | --------------------- | ----- | ----- | --- | ----- | ---- | ---- | -------- | ------- |
 | apps/api                             | [api/activity](modules/api-1.md#apiactivity-mod-086)                                  | MOD-086 | IMPLEMENTED           | 4     | 5     | 20  | 14    | 5    | 23   | 12       | 0       |
-| apps/api                             | [api/admin](modules/api-1.md#apiadmin-mod-091)                                        | MOD-091 | IMPLEMENTED           | 5     | 8     | 38  | 35    | 10   | 35   | 25       | 1       |
-| apps/api                             | [api/ai](modules/api-1.md#apiai-mod-069)                                              | MOD-069 | PARTIALLY_IMPLEMENTED | 4     | 6     | 26  | 24    | 5    | 28   | 19       | 1       |
-| apps/api                             | [api/alumni](modules/api-1.md#apialumni-mod-085)                                      | MOD-085 | IMPLEMENTED           | 4     | 11    | 50  | 39    | 21   | 82   | 20       | 3       |
+| apps/api                             | [api/admin](modules/api-1.md#apiadmin-mod-091)                                        | MOD-091 | IMPLEMENTED           | 5     | 8     | 38  | 35    | 10   | 34   | 25       | 1       |
+| apps/api                             | [api/ai](modules/api-1.md#apiai-mod-069)                                              | MOD-069 | PARTIALLY_IMPLEMENTED | 4     | 6     | 26  | 24    | 5    | 27   | 19       | 1       |
+| apps/api                             | [api/alumni](modules/api-1.md#apialumni-mod-085)                                      | MOD-085 | IMPLEMENTED           | 4     | 11    | 50  | 39    | 21   | 79   | 20       | 3       |
 | apps/api                             | [api/analytics](modules/api-1.md#apianalytics-mod-094)                                | MOD-094 | IMPLEMENTED           | 2     | 3     | 13  | 11    | 4    | 14   | 9        | 0       |
-| apps/api                             | [api/applications](modules/api-1.md#apiapplications-mod-063)                          | MOD-063 | IMPLEMENTED           | 5     | 7     | 31  | 33    | 11   | 46   | 19       | 2       |
+| apps/api                             | [api/applications](modules/api-1.md#apiapplications-mod-063)                          | MOD-063 | IMPLEMENTED           | 5     | 7     | 31  | 33    | 11   | 45   | 19       | 2       |
 | apps/api                             | [api/auth](modules/api-1.md#apiauth-mod-055)                                          | MOD-055 | IMPLEMENTED           | 7     | 8     | 35  | 47    | 11   | 42   | 31       | 0       |
-| apps/api                             | [api/billing](modules/api-1.md#apibilling-mod-090)                                    | MOD-090 | PARTIALLY_IMPLEMENTED | 9     | 12    | 47  | 30    | 15   | 72   | 16       | 19      |
-| apps/api                             | [api/candidates](modules/api-2.md#apicandidates-mod-065)                              | MOD-065 | IMPLEMENTED           | 3     | 8     | 35  | 43    | 27   | 89   | 21       | 3       |
-| apps/api                             | [api/career](modules/api-2.md#apicareer-mod-082)                                      | MOD-082 | IMPLEMENTED           | 5     | 6     | 29  | 22    | 27   | 70   | 13       | 1       |
-| apps/api                             | [api/certificates](modules/api-2.md#apicertificates-mod-074)                          | MOD-074 | IMPLEMENTED           | 4     | 4     | 15  | 14    | 1    | 14   | 6        | 0       |
-| apps/api                             | [api/challenges](modules/api-2.md#apichallenges-mod-068)                              | MOD-068 | IMPLEMENTED           | 3     | 5     | 23  | 20    | 13   | 47   | 12       | 1       |
-| apps/api                             | [api/connections](modules/api-2.md#apiconnections-mod-079)                            | MOD-079 | IMPLEMENTED           | 5     | 6     | 28  | 22    | 3    | 21   | 11       | 5       |
+| apps/api                             | [api/billing](modules/api-1.md#apibilling-mod-090)                                    | MOD-090 | PARTIALLY_IMPLEMENTED | 9     | 12    | 47  | 30    | 15   | 70   | 16       | 19      |
+| apps/api                             | [api/candidates](modules/api-2.md#apicandidates-mod-065)                              | MOD-065 | IMPLEMENTED           | 3     | 8     | 35  | 43    | 27   | 88   | 21       | 3       |
+| apps/api                             | [api/career](modules/api-2.md#apicareer-mod-082)                                      | MOD-082 | IMPLEMENTED           | 5     | 6     | 29  | 22    | 27   | 68   | 13       | 1       |
+| apps/api                             | [api/certificates](modules/api-2.md#apicertificates-mod-074)                          | MOD-074 | IMPLEMENTED           | 4     | 4     | 16  | 18    | 1    | 14   | 6        | 2       |
+| apps/api                             | [api/challenges](modules/api-2.md#apichallenges-mod-068)                              | MOD-068 | IMPLEMENTED           | 3     | 5     | 23  | 19    | 13   | 46   | 11       | 1       |
+| apps/api                             | [api/connections](modules/api-2.md#apiconnections-mod-079)                            | MOD-079 | IMPLEMENTED           | 5     | 6     | 28  | 22    | 3    | 20   | 11       | 5       |
 | apps/api                             | [api/courses](modules/api-2.md#apicourses-mod-071)                                    | MOD-071 | IMPLEMENTED           | 5     | 7     | 28  | 20    | 15   | 65   | 11       | 0       |
 | apps/api                             | [api/evidence](modules/api-2.md#apievidence-mod-057)                                  | MOD-057 | IMPLEMENTED           | 7     | 8     | 38  | 40    | 11   | 44   | 18       | 3       |
 | apps/api                             | [api/feature-flags](modules/api-2.md#apifeature-flags-mod-054)                        | MOD-054 | IMPLEMENTED           | 1     | 1     | 4   | 11    | 0    | 9    | 12       | 1       |
 | apps/api                             | [api/feedback](modules/api-2.md#apifeedback-mod-064)                                  | MOD-064 | IMPLEMENTED           | 1     | 1     | 4   | 2     | 0    | 2    | 2        | 0       |
-| apps/api                             | [api/files](modules/api-2.md#apifiles-mod-257)                                        | MOD-257 | PARTIALLY_IMPLEMENTED | 3     | 5     | 18  | 10    | 4    | 22   | 7        | 0       |
-| apps/api                             | [api/gamification](modules/api-2.md#apigamification-mod-088)                          | MOD-088 | PARTIALLY_IMPLEMENTED | 5     | 5     | 21  | 13    | 6    | 25   | 9        | 2       |
+| apps/api                             | [api/files](modules/api-2.md#apifiles-mod-257)                                        | MOD-257 | PARTIALLY_IMPLEMENTED | 3     | 5     | 18  | 11    | 4    | 23   | 7        | 0       |
+| apps/api                             | [api/gamification](modules/api-2.md#apigamification-mod-088)                          | MOD-088 | PARTIALLY_IMPLEMENTED | 4     | 4     | 16  | 11    | 2    | 14   | 8        | 2       |
 | apps/api                             | [api/goals](modules/api-2.md#apigoals-mod-259)                                        | MOD-259 | PARTIALLY_IMPLEMENTED | 1     | 3     | 11  | 5     | 1    | 9    | 4        | 0       |
-| apps/api                             | [api/health](modules/api-3.md#apihealth-mod-052)                                      | MOD-052 | IMPLEMENTED           | 1     | 2     | 6   | 2     | 0    | 6    | 2        | 0       |
+| apps/api                             | [api/health](modules/api-2.md#apihealth-mod-052)                                      | MOD-052 | IMPLEMENTED           | 1     | 2     | 6   | 3     | 0    | 7    | 2        | 0       |
 | apps/api                             | [api/imports](modules/api-3.md#apiimports-mod-258)                                    | MOD-258 | PARTIALLY_IMPLEMENTED | 4     | 7     | 29  | 34    | 4    | 22   | 17       | 2       |
 | apps/api                             | [api/internal](modules/api-3.md#apiinternal-mod-096)                                  | MOD-096 | IMPLEMENTED           | 1     | 1     | 3   | 1     | 0    | 2    | 1        | 0       |
-| apps/api                             | [api/interviews](modules/api-3.md#apiinterviews-mod-066)                              | MOD-066 | IMPLEMENTED           | 2     | 13    | 56  | 49    | 39   | 143  | 28       | 0       |
-| apps/api                             | [api/job-templates](modules/api-3.md#apijob-templates-mod-061)                        | MOD-061 | IMPLEMENTED           | 2     | 6     | 27  | 27    | 35   | 93   | 16       | 0       |
-| apps/api                             | [api/jobs](modules/api-3.md#apijobs-mod-060)                                          | MOD-060 | IMPLEMENTED           | 11    | 23    | 89  | 72    | 30   | 130  | 40       | 1       |
-| apps/api                             | [api/learning](modules/api-3.md#apilearning-mod-083)                                  | MOD-083 | IMPLEMENTED           | 1     | 4     | 21  | 18    | 11   | 37   | 11       | 1       |
-| apps/api                             | [api/lessons](modules/api-3.md#apilessons-mod-073)                                    | MOD-073 | IMPLEMENTED           | 1     | 1     | 5   | 12    | 0    | 7    | 7        | 2       |
-| apps/api                             | [api/moderation](modules/api-4.md#apimoderation-mod-093)                              | MOD-093 | IMPLEMENTED           | 3     | 10    | 49  | 39    | 12   | 52   | 21       | 4       |
-| apps/api                             | [api/modules](modules/api-4.md#apimodules-mod-072)                                    | MOD-072 | IMPLEMENTED           | 1     | 1     | 4   | 3     | 7    | 21   | 1        | 0       |
-| apps/api                             | [api/networking](modules/api-4.md#apinetworking-mod-080)                              | MOD-080 | IMPLEMENTED           | 1     | 8     | 31  | 18    | 9    | 33   | 12       | 0       |
+| apps/api                             | [api/interviews](modules/api-3.md#apiinterviews-mod-066)                              | MOD-066 | IMPLEMENTED           | 2     | 13    | 56  | 49    | 39   | 137  | 28       | 0       |
+| apps/api                             | [api/job-templates](modules/api-3.md#apijob-templates-mod-061)                        | MOD-061 | IMPLEMENTED           | 2     | 6     | 27  | 27    | 35   | 92   | 16       | 0       |
+| apps/api                             | [api/jobs](modules/api-3.md#apijobs-mod-060)                                          | MOD-060 | IMPLEMENTED           | 11    | 23    | 89  | 72    | 30   | 128  | 40       | 1       |
+| apps/api                             | [api/learning](modules/api-3.md#apilearning-mod-083)                                  | MOD-083 | IMPLEMENTED           | 1     | 4     | 21  | 18    | 11   | 36   | 11       | 1       |
+| apps/api                             | [api/lessons](modules/api-3.md#apilessons-mod-073)                                    | MOD-073 | IMPLEMENTED           | 1     | 1     | 5   | 11    | 0    | 7    | 6        | 2       |
+| apps/api                             | [api/moderation](modules/api-4.md#apimoderation-mod-093)                              | MOD-093 | IMPLEMENTED           | 3     | 10    | 49  | 39    | 12   | 53   | 21       | 4       |
+| apps/api                             | [api/modules](modules/api-4.md#apimodules-mod-072)                                    | MOD-072 | IMPLEMENTED           | 1     | 1     | 4   | 3     | 7    | 20   | 1        | 0       |
+| apps/api                             | [api/networking](modules/api-4.md#apinetworking-mod-080)                              | MOD-080 | IMPLEMENTED           | 1     | 8     | 31  | 18    | 9    | 31   | 12       | 0       |
 | apps/api                             | [api/notifications](modules/api-4.md#apinotifications-mod-077)                        | MOD-077 | IMPLEMENTED           | 4     | 5     | 20  | 17    | 7    | 24   | 9        | 0       |
-| apps/api                             | [api/organizations](modules/api-4.md#apiorganizations-mod-059)                        | MOD-059 | IMPLEMENTED           | 5     | 7     | 29  | 27    | 12   | 47   | 14       | 1       |
+| apps/api                             | [api/organizations](modules/api-4.md#apiorganizations-mod-059)                        | MOD-059 | IMPLEMENTED           | 5     | 7     | 29  | 25    | 12   | 46   | 12       | 1       |
 | apps/api                             | [api/portfolio](modules/api-4.md#apiportfolio-mod-087)                                | MOD-087 | PARTIALLY_IMPLEMENTED | 2     | 6     | 27  | 22    | 10   | 39   | 12       | 5       |
 | apps/api                             | [api/profile](modules/api-4.md#apiprofile-mod-056)                                    | MOD-056 | IMPLEMENTED           | 2     | 3     | 12  | 15    | 5    | 21   | 8        | 1       |
 | apps/api                             | [api/ready](modules/api-4.md#apiready-mod-053)                                        | MOD-053 | IMPLEMENTED           | 1     | 1     | 3   | 1     | 0    | 3    | 1        | 0       |
-| apps/api                             | [api/recruiter](modules/api-4.md#apirecruiter-mod-084)                                | MOD-084 | IMPLEMENTED           | 3     | 13    | 61  | 55    | 42   | 159  | 33       | 0       |
+| apps/api                             | [api/recruiter](modules/api-4.md#apirecruiter-mod-084)                                | MOD-084 | IMPLEMENTED           | 3     | 13    | 60  | 51    | 42   | 151  | 31       | 0       |
 | apps/api                             | [api/references](modules/api-4.md#apireferences-mod-095)                              | MOD-095 | IMPLEMENTED           | 1     | 1     | 4   | 3     | 0    | 3    | 1        | 1       |
-| apps/api                             | [api/referrals](modules/api-5.md#apireferrals-mod-081)                                | MOD-081 | IMPLEMENTED           | 2     | 6     | 24  | 19    | 7    | 28   | 11       | 0       |
-| apps/api                             | [api/reputation](modules/api-5.md#apireputation-mod-067)                              | MOD-067 | PARTIALLY_IMPLEMENTED | 7     | 15    | 68  | 60    | 38   | 125  | 39       | 2       |
+| apps/api                             | [api/referrals](modules/api-4.md#apireferrals-mod-081)                                | MOD-081 | IMPLEMENTED           | 2     | 6     | 24  | 19    | 7    | 24   | 11       | 0       |
+| apps/api                             | [api/reputation](modules/api-5.md#apireputation-mod-067)                              | MOD-067 | PARTIALLY_IMPLEMENTED | 7     | 15    | 68  | 60    | 38   | 122  | 39       | 2       |
 | apps/api                             | [api/resumes](modules/api-5.md#apiresumes-mod-078)                                    | MOD-078 | PARTIALLY_IMPLEMENTED | 3     | 7     | 29  | 20    | 14   | 54   | 11       | 1       |
-| apps/api                             | [api/salaries](modules/api-5.md#apisalaries-mod-062)                                  | MOD-062 | PARTIALLY_IMPLEMENTED | 3     | 5     | 21  | 13    | 20   | 52   | 10       | 0       |
+| apps/api                             | [api/salaries](modules/api-5.md#apisalaries-mod-062)                                  | MOD-062 | PARTIALLY_IMPLEMENTED | 3     | 5     | 21  | 13    | 20   | 54   | 10       | 0       |
 | apps/api                             | [api/search](modules/api-5.md#apisearch-mod-092)                                      | MOD-092 | IMPLEMENTED           | 4     | 5     | 22  | 19    | 9    | 37   | 15       | 1       |
-| apps/api                             | [api/settings](modules/api-5.md#apisettings-mod-089)                                  | MOD-089 | IMPLEMENTED           | 3     | 8     | 38  | 44    | 20   | 59   | 20       | 5       |
-| apps/api                             | [api/skills](modules/api-6.md#apiskills-mod-058)                                      | MOD-058 | PARTIALLY_IMPLEMENTED | 9     | 17    | 77  | 64    | 26   | 119  | 39       | 3       |
-| apps/api                             | [api/threads](modules/api-6.md#apithreads-mod-076)                                    | MOD-076 | IMPLEMENTED           | 3     | 5     | 24  | 35    | 6    | 38   | 19       | 2       |
+| apps/api                             | [api/settings](modules/api-5.md#apisettings-mod-089)                                  | MOD-089 | IMPLEMENTED           | 3     | 8     | 38  | 44    | 20   | 58   | 20       | 5       |
+| apps/api                             | [api/skills](modules/api-6.md#apiskills-mod-058)                                      | MOD-058 | PARTIALLY_IMPLEMENTED | 9     | 17    | 77  | 67    | 26   | 116  | 41       | 4       |
+| apps/api                             | [api/threads](modules/api-6.md#apithreads-mod-076)                                    | MOD-076 | IMPLEMENTED           | 3     | 5     | 24  | 35    | 6    | 37   | 19       | 2       |
 | apps/api                             | [api/verify](modules/api-6.md#apiverify-mod-075)                                      | MOD-075 | IMPLEMENTED           | 1     | 1     | 4   | 4     | 0    | 3    | 3        | 0       |
 | apps/api                             | [api/xp](modules/api-6.md#apixp-mod-070)                                              | MOD-070 | IMPLEMENTED           | 1     | 1     | 3   | 1     | 0    | 2    | 1        | 0       |
 | apps/web                             | [web/landing](modules/web-1.md#weblanding-mod-160)                                    | MOD-160 | IMPLEMENTED           | 1     | 1     | 0   | 0     | 0    | 1    | 1        | 2       |
-| apps/web                             | [web/*](modules/web-1.md#web-mod-161)                                                 | MOD-161 | IMPLEMENTED           | 1     | 0     | 0   | 0     | 0    | 0    | 0        | 2       |
+| apps/web                             | [web/\*](modules/web-1.md#web-mod-161)                                                | MOD-161 | IMPLEMENTED           | 1     | 0     | 0   | 0     | 0    | 0    | 0        | 2       |
 | apps/web                             | [web/admin](modules/web-1.md#webadmin-mod-162)                                        | MOD-162 | IMPLEMENTED           | 1     | 4     | 0   | 0     | 10   | 12   | 1        | 13      |
 | apps/web                             | [web/applications](modules/web-1.md#webapplications-mod-163)                          | MOD-163 | IMPLEMENTED           | 1     | 6     | 0   | 0     | 12   | 14   | 1        | 15      |
 | apps/web                             | [web/assessments](modules/web-1.md#webassessments-mod-164)                            | MOD-164 | IMPLEMENTED           | 1     | 7     | 0   | 0     | 9    | 15   | 1        | 17      |
 | apps/web                             | [web/career](modules/web-1.md#webcareer-mod-165)                                      | MOD-165 | IMPLEMENTED           | 1     | 6     | 0   | 0     | 7    | 15   | 1        | 17      |
 | apps/web                             | [web/checkout](modules/web-1.md#webcheckout-mod-166)                                  | MOD-166 | IMPLEMENTED           | 1     | 0     | 0   | 0     | 0    | 0    | 1        | 1       |
 | apps/web                             | [web/dashboard](modules/web-1.md#webdashboard-mod-167)                                | MOD-167 | IMPLEMENTED           | 1     | 3     | 0   | 0     | 3    | 9    | 1        | 11      |
-| apps/web                             | [web/evidence](modules/web-1.md#webevidence-mod-168)                                  | MOD-168 | IMPLEMENTED           | 1     | 6     | 0   | 0     | 29   | 76   | 1        | 78      |
-| apps/web                             | [web/forgot-password](modules/web-1.md#webforgot-password-mod-269)                    | MOD-269 | IMPLEMENTED           | 1     | 5     | 0   | 0     | 5    | 8    | 0        | 20      |
+| apps/web                             | [web/evidence](modules/web-1.md#webevidence-mod-168)                                  | MOD-168 | IMPLEMENTED           | 1     | 6     | 0   | 0     | 31   | 80   | 1        | 82      |
+| apps/web                             | [web/forgot-password](modules/web-1.md#webforgot-password-mod-269)                    | MOD-269 | IMPLEMENTED           | 1     | 5     | 0   | 0     | 5    | 8    | 1        | 10      |
 | apps/web                             | [web/goal](modules/web-1.md#webgoal-mod-270)                                          | MOD-270 | IMPLEMENTED           | 1     | 7     | 0   | 0     | 7    | 12   | 1        | 15      |
 | apps/web                             | [web/hiring](modules/web-1.md#webhiring-mod-169)                                      | MOD-169 | IMPLEMENTED           | 2     | 15    | 0   | 0     | 51   | 87   | 2        | 89      |
 | apps/web                             | [web/import](modules/web-1.md#webimport-mod-271)                                      | MOD-271 | IMPLEMENTED           | 1     | 7     | 0   | 0     | 13   | 36   | 1        | 38      |
-| apps/web                             | [web/jobs](modules/web-1.md#webjobs-mod-170)                                          | MOD-170 | IMPLEMENTED           | 2     | 10    | 0   | 0     | 14   | 26   | 2        | 28      |
+| apps/web                             | [web/jobs](modules/web-1.md#webjobs-mod-170)                                          | MOD-170 | IMPLEMENTED           | 2     | 11    | 0   | 0     | 15   | 27   | 2        | 29      |
 | apps/web                             | [web/learning](modules/web-1.md#weblearning-mod-171)                                  | MOD-171 | IMPLEMENTED           | 2     | 10    | 0   | 0     | 13   | 17   | 2        | 20      |
 | apps/web                             | [web/login](modules/web-1.md#weblogin-mod-172)                                        | MOD-172 | IMPLEMENTED           | 1     | 5     | 0   | 0     | 6    | 12   | 1        | 14      |
 | apps/web                             | [web/messages](modules/web-1.md#webmessages-mod-173)                                  | MOD-173 | IMPLEMENTED           | 2     | 12    | 0   | 0     | 12   | 14   | 1        | 30      |

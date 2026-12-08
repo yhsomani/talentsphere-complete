@@ -2,7 +2,7 @@
 
 Screens come from `apps/web/src/App.tsx` route entries; controls, states and API calls are counted from each page file. `loading/empty/error` mean the page source contains the corresponding pattern (`loading|isLoading|pending`, `EmptyState`, `LoadError|Notice|setError`): they show a state is _handled in source_, not that it renders correctly.
 
-33 routed screens · 45 shared components · 240 interactions · web API call sites: 114 (all 114 match a server route; 0 do not).
+33 routed screens · 45 shared components · 243 interactions · web API call sites: 114 (all 114 match a server route; 0 do not).
 
 ## 1. Route table (Branch 07)
 
@@ -10,42 +10,42 @@ Screens come from `apps/web/src/App.tsx` route entries; controls, states and API
 | ------- | ---------------- | ------- | ----------------------------------------- | ----------------- | ------------ | --------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | SCR-001 | /                | public  | apps/web/src/pages/LandingPage.tsx        | 1                 | 1            | 6         | IMPLEMENTED/HIGH   | no API call found in this screen file (static or composed); 6 linked test file(s) executed and passed (2026-12-02); link is path-level       |
 | SCR-002 | /login           | public  | apps/web/src/pages/LoginPage.tsx          | 5                 | 2            | 14        | IMPLEMENTED/HIGH   | 14 linked test file(s) executed and passed (2026-12-02); link is path-level                                                                  |
-| SCR-003 | /signup          | public  | apps/web/src/pages/SignUpPage.tsx         | 4                 | 3            | 2         | IMPLEMENTED/HIGH   | 2 linked test file(s) executed and passed (2026-12-02); link is path-level                                                                   |
-| SCR-030 | /forgot-password | public  | apps/web/src/pages/ForgotPasswordPage.tsx | 2                 | 1            | 0         | IMPLEMENTED/MEDIUM | no e2e page.goto to this route found                                                                                                         |
-| SCR-031 | /reset-password  | public  | apps/web/src/pages/ResetPasswordPage.tsx  | 0                 | 2            | 1         | IMPLEMENTED/HIGH   | no inbound navigation link found in source; 1 linked test file(s) executed and passed (2026-12-02); link is path-level                       |
+| SCR-003 | /signup          | public  | apps/web/src/pages/SignUpPage.tsx         | 4                 | 3            | 3         | IMPLEMENTED/HIGH   | 3 linked test file(s) executed and passed (2026-12-02); link is path-level                                                                   |
+| SCR-030 | /forgot-password | public  | apps/web/src/pages/ForgotPasswordPage.tsx | 2                 | 1            | 1         | IMPLEMENTED/HIGH   | 1 linked test file(s) executed and passed (2026-12-02); link is path-level                                                                   |
+| SCR-031 | /reset-password  | public  | apps/web/src/pages/ResetPasswordPage.tsx  | 0                 | 2            | 2         | IMPLEMENTED/HIGH   | no inbound navigation link found in source; 2 linked test file(s) executed and passed (2026-12-02); link is path-level                       |
 | SCR-004 | /checkout        | public  | apps/web/src/pages/CheckoutPage.tsx       | 3                 | 0            | 4         | IMPLEMENTED/HIGH   | no API call found in this screen file (static or composed); 4 linked test file(s) executed and passed (2026-12-02); link is path-level       |
 | SCR-005 | /privacy         | public  | apps/web/src/pages/PrivacyPage.tsx        | 3                 | 0            | 5         | IMPLEMENTED/HIGH   | no API call found in this screen file (static or composed); 5 linked test file(s) executed and passed (2026-12-02); link is path-level       |
 | SCR-006 | /terms           | public  | apps/web/src/pages/TermsPage.tsx          | 3                 | 0            | 2         | IMPLEMENTED/HIGH   | no API call found in this screen file (static or composed); 2 linked test file(s) executed and passed (2026-12-02); link is path-level       |
-| SCR-007 | /jobs            | public  | apps/web/src/pages/JobsPage.tsx           | 12                | 1            | 11        | IMPLEMENTED/HIGH   | 11 linked test file(s) executed and passed (2026-12-02); link is path-level                                                                  |
-| SCR-008 | /jobs/:id        | public  | apps/web/src/pages/JobDetailPage.tsx      | 0                 | 3            | 5         | IMPLEMENTED/HIGH   | no inbound navigation link found in source; 5 linked test file(s) executed and passed (2026-12-02); link is path-level                       |
+| SCR-007 | /jobs            | public  | apps/web/src/pages/JobsPage.tsx           | 12                | 1            | 12        | IMPLEMENTED/HIGH   | 12 linked test file(s) executed and passed (2026-12-02); link is path-level                                                                  |
+| SCR-008 | /jobs/:id        | public  | apps/web/src/pages/JobDetailPage.tsx      | 0                 | 3            | 6         | IMPLEMENTED/HIGH   | no inbound navigation link found in source; 6 linked test file(s) executed and passed (2026-12-02); link is path-level                       |
 | SCR-009 | /reference/:id   | public  | apps/web/src/pages/ReferencePage.tsx      | 0                 | 0            | 1         | IMPLEMENTED/HIGH   | no inbound navigation link found in source; 1 linked test file(s) executed and passed (2026-12-02); link is path-level                       |
 | SCR-010 | /verify/:hash    | public  | apps/web/src/pages/VerifyPage.tsx         | 0                 | 1            | 1         | IMPLEMENTED/HIGH   | no inbound navigation link found in source; 1 linked test file(s) executed and passed (2026-12-02); link is path-level                       |
 | SCR-011 | /dashboard       | guarded | apps/web/src/pages/DashboardPage.tsx      | 3                 | 2            | 13        | IMPLEMENTED/HIGH   | 13 linked test file(s) executed and passed (2026-12-02); link is path-level                                                                  |
-| SCR-012 | /applications    | guarded | apps/web/src/pages/ApplicationsPage.tsx   | 3                 | 1            | 3         | IMPLEMENTED/HIGH   | 3 linked test file(s) executed and passed (2026-12-02); link is path-level                                                                   |
-| SCR-013 | /evidence        | guarded | apps/web/src/pages/EvidencePage.tsx       | 4                 | 0            | 7         | IMPLEMENTED/HIGH   | 7 linked test file(s) executed and passed (2026-12-02); link is path-level                                                                   |
-| SCR-032 | /import          | guarded | apps/web/src/pages/ImportPage.tsx         | 0                 | 1            | 1         | IMPLEMENTED/HIGH   | no inbound navigation link found in source; 1 linked test file(s) executed and passed (2026-12-02); link is path-level                       |
-| SCR-033 | /goal            | guarded | apps/web/src/pages/GoalPage.tsx           | 1                 | 1            | 1         | IMPLEMENTED/HIGH   | 1 linked test file(s) executed and passed (2026-12-02); link is path-level                                                                   |
-| SCR-014 | /profile         | guarded | apps/web/src/pages/ProfilePage.tsx        | 6                 | 1            | 6         | IMPLEMENTED/HIGH   | 6 linked test file(s) executed and passed (2026-12-02); link is path-level                                                                   |
-| SCR-015 | /settings        | guarded | apps/web/src/pages/SettingsPage.tsx       | 2                 | 0            | 1         | IMPLEMENTED/HIGH   | 1 linked test file(s) executed and passed (2026-12-02); link is path-level                                                                   |
-| SCR-016 | /portfolio       | guarded | apps/web/src/pages/PortfolioPage.tsx      | 1                 | 0            | 1         | IMPLEMENTED/HIGH   | 1 linked test file(s) executed and passed (2026-12-02); link is path-level                                                                   |
-| SCR-017 | /resumes         | guarded | apps/web/src/pages/ResumesPage.tsx        | 1                 | 0            | 1         | IMPLEMENTED/HIGH   | 1 linked test file(s) executed and passed (2026-12-02); link is path-level                                                                   |
-| SCR-018 | /network         | guarded | apps/web/src/pages/NetworkPage.tsx        | 1                 | 0            | 1         | IMPLEMENTED/HIGH   | 1 linked test file(s) executed and passed (2026-12-02); link is path-level                                                                   |
-| SCR-019 | /learning        | guarded | apps/web/src/pages/LearningPage.tsx       | 2                 | 1            | 2         | IMPLEMENTED/HIGH   | 2 linked test file(s) executed and passed (2026-12-02); link is path-level                                                                   |
-| SCR-020 | /learning/:id    | guarded | apps/web/src/pages/CoursePage.tsx         | 0                 | 1            | 1         | IMPLEMENTED/HIGH   | no inbound navigation link found in source; 1 linked test file(s) executed and passed (2026-12-02); link is path-level                       |
-| SCR-021 | /career          | guarded | apps/web/src/pages/CareerPage.tsx         | 1                 | 1            | 1         | IMPLEMENTED/HIGH   | 1 linked test file(s) executed and passed (2026-12-02); link is path-level                                                                   |
-| SCR-022 | /notifications   | guarded | apps/web/src/pages/NotificationsPage.tsx  | 2                 | 0            | 2         | IMPLEMENTED/HIGH   | 2 linked test file(s) executed and passed (2026-12-02); link is path-level                                                                   |
-| SCR-023 | /messages        | guarded | apps/web/src/pages/MessagesPage.tsx       | 5                 | 1            | 1         | IMPLEMENTED/HIGH   | 1 linked test file(s) executed and passed (2026-12-02); link is path-level                                                                   |
+| SCR-012 | /applications    | guarded | apps/web/src/pages/ApplicationsPage.tsx   | 3                 | 1            | 4         | IMPLEMENTED/HIGH   | 4 linked test file(s) executed and passed (2026-12-02); link is path-level                                                                   |
+| SCR-013 | /evidence        | guarded | apps/web/src/pages/EvidencePage.tsx       | 4                 | 0            | 8         | IMPLEMENTED/HIGH   | 8 linked test file(s) executed and passed (2026-12-02); link is path-level                                                                   |
+| SCR-032 | /import          | guarded | apps/web/src/pages/ImportPage.tsx         | 0                 | 1            | 3         | IMPLEMENTED/HIGH   | no inbound navigation link found in source; 3 linked test file(s) executed and passed (2026-12-02); link is path-level                       |
+| SCR-033 | /goal            | guarded | apps/web/src/pages/GoalPage.tsx           | 1                 | 1            | 3         | IMPLEMENTED/HIGH   | 3 linked test file(s) executed and passed (2026-12-02); link is path-level                                                                   |
+| SCR-014 | /profile         | guarded | apps/web/src/pages/ProfilePage.tsx        | 6                 | 1            | 8         | IMPLEMENTED/HIGH   | 8 linked test file(s) executed and passed (2026-12-02); link is path-level                                                                   |
+| SCR-015 | /settings        | guarded | apps/web/src/pages/SettingsPage.tsx       | 2                 | 0            | 3         | IMPLEMENTED/HIGH   | 3 linked test file(s) executed and passed (2026-12-02); link is path-level                                                                   |
+| SCR-016 | /portfolio       | guarded | apps/web/src/pages/PortfolioPage.tsx      | 1                 | 0            | 3         | IMPLEMENTED/HIGH   | 3 linked test file(s) executed and passed (2026-12-02); link is path-level                                                                   |
+| SCR-017 | /resumes         | guarded | apps/web/src/pages/ResumesPage.tsx        | 1                 | 0            | 3         | IMPLEMENTED/HIGH   | 3 linked test file(s) executed and passed (2026-12-02); link is path-level                                                                   |
+| SCR-018 | /network         | guarded | apps/web/src/pages/NetworkPage.tsx        | 1                 | 0            | 2         | IMPLEMENTED/HIGH   | 2 linked test file(s) executed and passed (2026-12-02); link is path-level                                                                   |
+| SCR-019 | /learning        | guarded | apps/web/src/pages/LearningPage.tsx       | 2                 | 1            | 4         | IMPLEMENTED/HIGH   | 4 linked test file(s) executed and passed (2026-12-02); link is path-level                                                                   |
+| SCR-020 | /learning/:id    | guarded | apps/web/src/pages/CoursePage.tsx         | 0                 | 1            | 2         | IMPLEMENTED/HIGH   | no inbound navigation link found in source; 2 linked test file(s) executed and passed (2026-12-02); link is path-level                       |
+| SCR-021 | /career          | guarded | apps/web/src/pages/CareerPage.tsx         | 1                 | 1            | 2         | IMPLEMENTED/HIGH   | 2 linked test file(s) executed and passed (2026-12-02); link is path-level                                                                   |
+| SCR-022 | /notifications   | guarded | apps/web/src/pages/NotificationsPage.tsx  | 2                 | 0            | 4         | IMPLEMENTED/HIGH   | 4 linked test file(s) executed and passed (2026-12-02); link is path-level                                                                   |
+| SCR-023 | /messages        | guarded | apps/web/src/pages/MessagesPage.tsx       | 5                 | 1            | 2         | IMPLEMENTED/HIGH   | 2 linked test file(s) executed and passed (2026-12-02); link is path-level                                                                   |
 | SCR-024 | /messages/:id    | guarded | apps/web/src/pages/ConversationPage.tsx   | 0                 | 1            | 0         | IMPLEMENTED/MEDIUM | no inbound navigation link found in source; no e2e page.goto to this route found                                                             |
 | SCR-025 | /hiring          | guarded | apps/web/src/pages/HiringPage.tsx         | 2                 | 1            | 6         | IMPLEMENTED/HIGH   | 6 linked test file(s) executed and passed (2026-12-02); link is path-level                                                                   |
 | SCR-026 | /hiring/jobs/:id | guarded | apps/web/src/pages/HiringJobPage.tsx      | 0                 | 3            | 3         | IMPLEMENTED/HIGH   | no inbound navigation link found in source; 3 linked test file(s) executed and passed (2026-12-02); link is path-level                       |
 | SCR-027 | /assessments     | guarded | apps/web/src/pages/AssessmentsPage.tsx    | 1                 | 1            | 3         | IMPLEMENTED/HIGH   | 3 linked test file(s) executed and passed (2026-12-02); link is path-level                                                                   |
 | SCR-028 | /admin           | guarded | apps/web/src/pages/AdminPage.tsx          | 1                 | 0            | 1         | IMPLEMENTED/HIGH   | 1 linked test file(s) executed and passed (2026-12-02); link is path-level                                                                   |
-| SCR-029 | /*               | public  | apps/web/src/pages/NotFoundPage.tsx       | 0                 | 0            | 0         | IMPLEMENTED/LOW    | no API call found in this screen file (static or composed); no inbound navigation link found in source; no e2e page.goto to this route found |
+| SCR-029 | /\*              | public  | apps/web/src/pages/NotFoundPage.tsx       | 0                 | 0            | 0         | IMPLEMENTED/LOW    | no API call found in this screen file (static or composed); no inbound navigation link found in source; no e2e page.goto to this route found |
 
 ### Navigation analysis
 
-- Screens with **no inbound navigation link** in source (reachable only by URL, redirect or `navigate`): /reset-password, /jobs/:id, /reference/:id, /verify/:hash, /import, /learning/:id, /messages/:id, /hiring/jobs/:id, /*.
-- Screens with **no outbound link to another routed screen** from their own file (they rely on the shared Layout nav): /checkout, /privacy, /terms, /reference/:id, /evidence, /settings, /portfolio, /resumes, /network, /notifications, /admin, /*. Layout supplies header/footer links to every screen, so none are true dead ends for a user with the matching nav set.
+- Screens with **no inbound navigation link** in source (reachable only by URL, redirect or `navigate`): /reset-password, /jobs/:id, /reference/:id, /verify/:hash, /import, /learning/:id, /messages/:id, /hiring/jobs/:id, /\*.
+- Screens with **no outbound link to another routed screen** from their own file (they rely on the shared Layout nav): /checkout, /privacy, /terms, /reference/:id, /evidence, /settings, /portfolio, /resumes, /network, /notifications, /admin, /\*. Layout supplies header/footer links to every screen, so none are true dead ends for a user with the matching nav set.
 - Unresolved navigation targets (link to a path that is not a route entry as written): /hiring/jobs/, /verify/ (template-built paths such as `/verify/${hash}` truncate in the static scan and are not defects by themselves).
 - Catch-all `*` renders `NotFoundPage`.
 
@@ -67,7 +67,7 @@ Screens come from `apps/web/src/App.tsx` route entries; controls, states and API
 - Gate: public · File: `apps/web/src/pages/LoginPage.tsx` · Status: IMPLEMENTED/HIGH
 - Controls (source counts): buttons 1, forms 1, inputs 2, modals 0
 - States handled in source: loading=True, empty=False, error=True
-- Shared components: Notice
+- Shared components: Button, Input, Notice
 - APIs: API-006 POST /api/v1/auth/login
 - Navigates to: /signup, /forgot-password
 - Interactions: 3 (change×2, submit×1), 1 api-backed
@@ -82,18 +82,18 @@ Screens come from `apps/web/src/App.tsx` route entries; controls, states and API
 - APIs: API-005 POST /api/v1/auth/register
 - Navigates to: /login, /privacy, /terms
 - Interactions: 5 (change×4, submit×1), 1 api-backed
-- E2E specs: frontend-fixes.spec.ts, hostile-user.spec.ts
+- E2E specs: accessibility.spec.ts, frontend-fixes.spec.ts, hostile-user.spec.ts
 
 ### SCR-030 `/forgot-password` — ForgotPasswordPage
 
-- Gate: public · File: `apps/web/src/pages/ForgotPasswordPage.tsx` · Status: IMPLEMENTED/MEDIUM
+- Gate: public · File: `apps/web/src/pages/ForgotPasswordPage.tsx` · Status: IMPLEMENTED/HIGH
 - Controls (source counts): buttons 1, forms 1, inputs 1, modals 0
 - States handled in source: loading=True, empty=False, error=True
 - Shared components: Button, Input, Notice
 - APIs: API-283 POST /api/v1/auth/password-reset/request
 - Navigates to: /login
 - Interactions: 2 (submit×1, change×1), 1 api-backed
-- E2E specs: none
+- E2E specs: accessibility.spec.ts
 
 ### SCR-031 `/reset-password` — ResetPasswordPage
 
@@ -104,7 +104,7 @@ Screens come from `apps/web/src/App.tsx` route entries; controls, states and API
 - APIs: API-284 POST /api/v1/auth/password-reset/confirm
 - Navigates to: /login, /forgot-password
 - Interactions: 3 (change×2, submit×1), 1 api-backed
-- E2E specs: password-reset.spec.ts
+- E2E specs: accessibility.spec.ts, password-reset.spec.ts
 
 ### SCR-004 `/checkout` — CheckoutPage
 
@@ -148,7 +148,7 @@ Screens come from `apps/web/src/App.tsx` route entries; controls, states and API
 - APIs: API-032 GET /api/v1/jobs, API-048 GET /api/v1/applications/my
 - Navigates to: /jobs
 - Interactions: 4 (change×4), 0 api-backed
-- E2E specs: accessibility.spec.ts, analytics.spec.ts, core-loop.spec.ts, mutation-feedback.spec.ts, navigation.spec.ts, web-ui.spec.ts, job-filters.spec.ts, job-match.spec.ts, application-draft-autosave.spec.ts, offline-shell.spec.ts, offer-to-hire.spec.ts
+- E2E specs: accessibility.spec.ts, analytics.spec.ts, core-loop.spec.ts, mutation-feedback.spec.ts, navigation.spec.ts, web-ui.spec.ts, job-filters.spec.ts, job-match.spec.ts, application-draft-autosave.spec.ts, offline-shell.spec.ts, offer-to-hire.spec.ts, durability-sweep.spec.ts
 
 ### SCR-008 `/jobs/:id` — JobDetailPage
 
@@ -158,8 +158,8 @@ Screens come from `apps/web/src/App.tsx` route entries; controls, states and API
 - Shared components: Button, ButtonLink, Card, CardContent, TextArea, LoadError, Notice, StatusPill
 - APIs: API-016 GET /api/v1/evidence/mine, API-033 GET /api/v1/jobs/:id, API-047 POST /api/v1/jobs/:id/apply, API-048 GET /api/v1/applications/my, API-263 PUT /api/v1/jobs/:jobId/draft, API-264 GET /api/v1/jobs/:jobId/draft, API-301 GET /api/v1/jobs/:id/match
 - Navigates to: /jobs, /applications, /evidence
-- Interactions: 4 (change×2, listener:pagehide×1, submit×1), 1 api-backed
-- E2E specs: mutation-feedback.spec.ts, web-ui.spec.ts, job-match.spec.ts, application-draft-autosave.spec.ts, offer-to-hire.spec.ts
+- Interactions: 5 (change×2, listener:pagehide×1, retry×1, submit×1), 1 api-backed
+- E2E specs: mutation-feedback.spec.ts, web-ui.spec.ts, job-match.spec.ts, application-draft-autosave.spec.ts, offer-to-hire.spec.ts, durability-sweep.spec.ts
 
 ### SCR-009 `/reference/:id` — ReferencePage
 
@@ -203,18 +203,18 @@ Screens come from `apps/web/src/App.tsx` route entries; controls, states and API
 - APIs: API-048 GET /api/v1/applications/my, API-051 POST /api/v1/applications/:id/transition
 - Navigates to: /jobs
 - Interactions: 9 (click×6, close×2, retry×1), 3 api-backed
-- E2E specs: core-loop.spec.ts, web-ui.spec.ts, offer-to-hire.spec.ts
+- E2E specs: accessibility.spec.ts, core-loop.spec.ts, web-ui.spec.ts, offer-to-hire.spec.ts
 
 ### SCR-013 `/evidence` — EvidencePage
 
 - Gate: RequireAuth · File: `apps/web/src/pages/EvidencePage.tsx` · Status: IMPLEMENTED/HIGH
-- Controls (source counts): buttons 12, forms 4, inputs 10, modals 3
+- Controls (source counts): buttons 14, forms 4, inputs 10, modals 3
 - States handled in source: loading=True, empty=False, error=True
 - Shared components: SessionErrorNotice, Badge, Button, ButtonLink, Card, CardHeader, CardTitle, CardDescription, CardContent, Select, CheckIcon, AlertCircleIcon, Input, Modal, Notice, PageHeader, VerificationSeal
 - APIs: API-271 POST /api/v1/candidates/work-history, API-272 POST /api/v1/candidates/work-history/:id/verify-email, API-273 POST /api/v1/candidates/work-history/:id/references/request, API-276 GET /api/v1/candidates/:candidateId/work-history, API-278 DELETE /api/v1/candidates/work-history/:id
 - Navigates to: none from page file
-- Interactions: 26 (change×11, click×8, submit×4, close×3), 6 api-backed
-- E2E specs: accessibility.spec.ts, core-loop.spec.ts, mutation-feedback.spec.ts, navigation.spec.ts, web-ui.spec.ts, work-history-removal.spec.ts, profile-import.spec.ts
+- Interactions: 28 (change×11, click×10, submit×4, close×3), 6 api-backed
+- E2E specs: accessibility.spec.ts, core-loop.spec.ts, mutation-feedback.spec.ts, navigation.spec.ts, web-ui.spec.ts, work-history-removal.spec.ts, profile-import.spec.ts, durability-sweep.spec.ts
 
 ### SCR-032 `/import` — ImportPage
 
@@ -225,7 +225,7 @@ Screens come from `apps/web/src/App.tsx` route entries; controls, states and API
 - APIs: API-290 POST /api/v1/imports, API-291 GET /api/v1/imports, API-292 GET /api/v1/imports/templates/:source, API-293 GET /api/v1/imports/:id, API-294 POST /api/v1/imports/:id/commit, API-295 POST /api/v1/imports/:id/undo, API-296 DELETE /api/v1/imports/:id
 - Navigates to: /evidence
 - Interactions: 10 (change×4, click×4, submit×1, retry×1), 7 api-backed
-- E2E specs: profile-import.spec.ts
+- E2E specs: accessibility.spec.ts, profile-import.spec.ts, durability-sweep.spec.ts
 
 ### SCR-033 `/goal` — GoalPage
 
@@ -236,7 +236,7 @@ Screens come from `apps/web/src/App.tsx` route entries; controls, states and API
 - APIs: API-298 GET /api/v1/goals/mine, API-299 PUT /api/v1/goals/mine, API-300 DELETE /api/v1/goals/mine
 - Navigates to: /evidence
 - Interactions: 4 (retry×1, submit×1, change×1, click×1), 3 api-backed
-- E2E specs: career-goal.spec.ts
+- E2E specs: accessibility.spec.ts, career-goal.spec.ts, durability-sweep.spec.ts
 
 ### SCR-014 `/profile` — ProfilePage
 
@@ -247,7 +247,7 @@ Screens come from `apps/web/src/App.tsx` route entries; controls, states and API
 - APIs: API-012 PATCH /api/v1/profile/me, API-214 POST /api/v1/settings/export, API-219 POST /api/v1/settings/erasure/execute
 - Navigates to: /
 - Interactions: 13 (change×7, click×4, submit×1, close×1), 3 api-backed
-- E2E specs: account-deletion.spec.ts, account-security.spec.ts, credentials.spec.ts, settings-page.spec.ts, skills-graph.spec.ts, career-goal.spec.ts
+- E2E specs: accessibility.spec.ts, account-deletion.spec.ts, account-security.spec.ts, credentials.spec.ts, settings-page.spec.ts, skills-graph.spec.ts, career-goal.spec.ts, durability-sweep.spec.ts
 
 ### SCR-015 `/settings` — SettingsPage
 
@@ -258,7 +258,7 @@ Screens come from `apps/web/src/App.tsx` route entries; controls, states and API
 - APIs: API-212 GET /api/v1/settings, API-213 PATCH /api/v1/settings
 - Navigates to: none from page file
 - Interactions: 6 (change×5, submit×1), 1 api-backed
-- E2E specs: settings-page.spec.ts
+- E2E specs: accessibility.spec.ts, settings-page.spec.ts, durability-sweep.spec.ts
 
 ### SCR-016 `/portfolio` — PortfolioPage
 
@@ -269,7 +269,7 @@ Screens come from `apps/web/src/App.tsx` route entries; controls, states and API
 - APIs: API-201 POST /api/v1/portfolio/projects, API-202 GET /api/v1/portfolio/projects
 - Navigates to: none from page file
 - Interactions: 7 (change×6, submit×1), 1 api-backed
-- E2E specs: portfolio-resumes.spec.ts
+- E2E specs: accessibility.spec.ts, portfolio-resumes.spec.ts, durability-sweep.spec.ts
 
 ### SCR-017 `/resumes` — ResumesPage
 
@@ -280,7 +280,7 @@ Screens come from `apps/web/src/App.tsx` route entries; controls, states and API
 - APIs: API-127 POST /api/v1/resumes, API-128 GET /api/v1/resumes
 - Navigates to: none from page file
 - Interactions: 6 (change×5, submit×1), 1 api-backed
-- E2E specs: portfolio-resumes.spec.ts
+- E2E specs: accessibility.spec.ts, portfolio-resumes.spec.ts, durability-sweep.spec.ts
 
 ### SCR-018 `/network` — NetworkPage
 
@@ -291,7 +291,7 @@ Screens come from `apps/web/src/App.tsx` route entries; controls, states and API
 - APIs: API-134 POST /api/v1/connections/request, API-135 GET /api/v1/connections, API-137 POST /api/v1/connections/:id/respond, API-237 GET /api/v1/search
 - Navigates to: none from page file
 - Interactions: 10 (click×4, change×3, submit×2, retry×1), 7 api-backed
-- E2E specs: network-page.spec.ts
+- E2E specs: accessibility.spec.ts, network-page.spec.ts
 
 ### SCR-019 `/learning` — LearningPage
 
@@ -302,7 +302,7 @@ Screens come from `apps/web/src/App.tsx` route entries; controls, states and API
 - APIs: API-098 GET /api/v1/courses, API-104 POST /api/v1/courses/:id/enroll
 - Navigates to: /profile
 - Interactions: 3 (change×2, click×1), 1 api-backed
-- E2E specs: learning-page.spec.ts, lesson-player.spec.ts
+- E2E specs: accessibility.spec.ts, learning-page.spec.ts, lesson-player.spec.ts, durability-sweep.spec.ts
 
 ### SCR-020 `/learning/:id` — CoursePage
 
@@ -313,7 +313,7 @@ Screens come from `apps/web/src/App.tsx` route entries; controls, states and API
 - APIs: API-100 GET /api/v1/courses/:id, API-104 POST /api/v1/courses/:id/enroll, API-105 GET /api/v1/courses/:id/progress, API-106 POST /api/v1/lessons/:id/complete
 - Navigates to: /learning
 - Interactions: 4 (click×3, retry×1), 3 api-backed
-- E2E specs: lesson-player.spec.ts
+- E2E specs: lesson-player.spec.ts, durability-sweep.spec.ts
 
 ### SCR-021 `/career` — CareerPage
 
@@ -324,7 +324,7 @@ Screens come from `apps/web/src/App.tsx` route entries; controls, states and API
 - APIs: API-022 GET /api/v1/skills, API-059 GET /api/v1/skills/freshness/my, API-167 POST /api/v1/career/milestones/readiness, API-276 GET /api/v1/candidates/:candidateId/work-history
 - Navigates to: /profile
 - Interactions: 4 (change×2, retry×1, submit×1), 2 api-backed
-- E2E specs: career-readiness.spec.ts
+- E2E specs: accessibility.spec.ts, career-readiness.spec.ts
 
 ### SCR-022 `/notifications` — NotificationsPage
 
@@ -335,7 +335,7 @@ Screens come from `apps/web/src/App.tsx` route entries; controls, states and API
 - APIs: API-117 GET /api/v1/notifications, API-119 POST /api/v1/notifications/mark-read
 - Navigates to: none from page file
 - Interactions: 3 (click×2, retry×1), 1 api-backed
-- E2E specs: notifications.spec.ts, offer-to-hire.spec.ts
+- E2E specs: accessibility.spec.ts, notifications.spec.ts, offer-to-hire.spec.ts, durability-sweep.spec.ts
 
 ### SCR-023 `/messages` — MessagesPage
 
@@ -346,7 +346,7 @@ Screens come from `apps/web/src/App.tsx` route entries; controls, states and API
 - APIs: API-112 GET /api/v1/threads
 - Navigates to: /messages
 - Interactions: 2 (listener:focus×1, retry×1), 1 api-backed
-- E2E specs: messaging.spec.ts
+- E2E specs: accessibility.spec.ts, messaging.spec.ts
 
 ### SCR-024 `/messages/:id` — ConversationPage
 
@@ -435,7 +435,7 @@ Screens come from `apps/web/src/App.tsx` route entries; controls, states and API
 | COMP-014 | SignOutOtherDevices | apps/web/src/components/SignOutOtherDevices.tsx | 1                        | IMPLEMENTED/MEDIUM |
 | COMP-015 | SkillsSection       | apps/web/src/components/SkillsSection.tsx       | 1                        | IMPLEMENTED/MEDIUM |
 | COMP-016 | Badge               | apps/web/src/components/ui/Badge.tsx            | 8                        | IMPLEMENTED/MEDIUM |
-| COMP-017 | Button              | apps/web/src/components/ui/Button.tsx           | 33                       | IMPLEMENTED/MEDIUM |
+| COMP-017 | Button              | apps/web/src/components/ui/Button.tsx           | 34                       | IMPLEMENTED/MEDIUM |
 | COMP-018 | ButtonLink          | apps/web/src/components/ui/Button.tsx           | 11                       | IMPLEMENTED/MEDIUM |
 | COMP-019 | Card                | apps/web/src/components/ui/Card.tsx             | 22                       | IMPLEMENTED/MEDIUM |
 | COMP-020 | CardHeader          | apps/web/src/components/ui/Card.tsx             | 3                        | IMPLEMENTED/MEDIUM |
@@ -455,7 +455,7 @@ Screens come from `apps/web/src/App.tsx` route entries; controls, states and API
 | COMP-034 | SearchXIcon         | apps/web/src/components/ui/Icons.tsx            | 1                        | IMPLEMENTED/MEDIUM |
 | COMP-035 | BellIcon            | apps/web/src/components/ui/Icons.tsx            | 1                        | IMPLEMENTED/MEDIUM |
 | COMP-036 | ChevronDownIcon     | apps/web/src/components/ui/Icons.tsx            | 1                        | IMPLEMENTED/MEDIUM |
-| COMP-037 | Input               | apps/web/src/components/ui/Input.tsx            | 20                       | IMPLEMENTED/MEDIUM |
+| COMP-037 | Input               | apps/web/src/components/ui/Input.tsx            | 21                       | IMPLEMENTED/MEDIUM |
 | COMP-038 | LoadError           | apps/web/src/components/ui/LoadError.tsx        | 24                       | IMPLEMENTED/MEDIUM |
 | COMP-039 | Modal               | apps/web/src/components/ui/Modal.tsx            | 6                        | IMPLEMENTED/MEDIUM |
 | COMP-040 | Notice              | apps/web/src/components/ui/Notice.tsx           | 36                       | IMPLEMENTED/MEDIUM |
@@ -488,10 +488,10 @@ Trigger → handler → API. `api-backed` = the body of the handler (`Link` = `d
 | INT-018 | Layout              | listener:offline                  | (inline)              | global-listener | none    |                                                                                                                                               | apps/web/src/components/Layout.tsx:161             |
 | INT-019 | Layout              | listener:keydown                  | (inline)              | global-listener | none    |                                                                                                                                               | apps/web/src/components/Layout.tsx:207             |
 | INT-020 | Layout              | listener:pointerdown              | (inline)              | global-listener | none    |                                                                                                                                               | apps/web/src/components/Layout.tsx:217             |
-| INT-021 | Layout              | click                             | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/components/Layout.tsx:336             |
-| INT-022 | Layout              | click                             | signOut               | local-handler   | none    |                                                                                                                                               | apps/web/src/components/Layout.tsx:396             |
-| INT-023 | Layout              | click                             | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/components/Layout.tsx:420             |
-| INT-024 | Layout              | click                             | signOut               | local-handler   | none    |                                                                                                                                               | apps/web/src/components/Layout.tsx:488             |
+| INT-021 | Layout              | click                             | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/components/Layout.tsx:337             |
+| INT-022 | Layout              | click                             | signOut               | local-handler   | none    |                                                                                                                                               | apps/web/src/components/Layout.tsx:397             |
+| INT-023 | Layout              | click                             | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/components/Layout.tsx:421             |
+| INT-024 | Layout              | click                             | signOut               | local-handler   | none    |                                                                                                                                               | apps/web/src/components/Layout.tsx:489             |
 | INT-025 | PaidPlans           | click                             | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/components/PaidPlans.tsx:164          |
 | INT-026 | PaidPlans           | click                             | (inline)              | api-backed      | direct  | POST /api/v1/billing/checkout                                                                                                                 | apps/web/src/components/PaidPlans.tsx:257          |
 | INT-027 | PaidPlans           | click                             | (inline)              | api-backed      | direct  | POST /api/v1/billing/portal                                                                                                                   | apps/web/src/components/PaidPlans.tsx:341          |
@@ -504,8 +504,8 @@ Trigger → handler → API. `api-backed` = the body of the handler (`Link` = `d
 | INT-030 | SkillsSection       | retry                             | (inline)              | api-backed      | one-hop | GET /api/v1/skills, GET /api/v1/skills/freshness/my, GET /api/v1/skills/:id/graph                                                             | apps/web/src/components/SkillsSection.tsx:129      |
 | INT-031 | SkillsSection       | submit                            | addSkill              | api-backed      | direct  | POST /api/v1/skills/freshness, GET /api/v1/skills, GET /api/v1/skills/freshness/my, GET /api/v1/skills/:id/graph                              | apps/web/src/components/SkillsSection.tsx:189      |
 | INT-032 | SkillsSection       | change                            | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/components/SkillsSection.tsx:202      |
-| INT-033 | Input               | focus                             | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/components/ui/Input.tsx:76            |
-| INT-034 | Input               | blur                              | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/components/ui/Input.tsx:80            |
+| INT-033 | Input               | focus                             | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/components/ui/Input.tsx:78            |
+| INT-034 | Input               | blur                              | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/components/ui/Input.tsx:82            |
 | INT-035 | LoadError           | click                             | onRetry               | local-handler   | none    |                                                                                                                                               | apps/web/src/components/ui/LoadError.tsx:23        |
 | INT-036 | Modal               | listener:keydown                  | (inline)              | global-listener | none    |                                                                                                                                               | apps/web/src/components/ui/Modal.tsx:75            |
 | INT-037 | Modal               | click                             | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/components/ui/Modal.tsx:113           |
@@ -547,32 +547,34 @@ Trigger → handler → API. `api-backed` = the body of the handler (`Link` = `d
 | INT-069 | /learning/:id       | click                             | (inline)              | api-backed      | one-hop | POST /api/v1/courses/:id/enroll                                                                                                               | apps/web/src/pages/CoursePage.tsx:157              |
 | INT-070 | /learning/:id       | click                             | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/CoursePage.tsx:220              |
 | INT-071 | /learning/:id       | click                             | (inline)              | api-backed      | one-hop | POST /api/v1/lessons/:id/complete                                                                                                             | apps/web/src/pages/CoursePage.tsx:292              |
-| INT-072 | /evidence           | submit                            | confirm               | api-backed      | direct  | POST /api/v1/candidates/work-history/:id/verify-email                                                                                         | apps/web/src/pages/EvidencePage.tsx:176            |
-| INT-073 | /evidence           | change                            | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/EvidencePage.tsx:195            |
-| INT-074 | /evidence           | click                             | (inline)              | api-backed      | one-hop | POST /api/v1/candidates/work-history/:id/verify-email                                                                                         | apps/web/src/pages/EvidencePage.tsx:212            |
-| INT-075 | /evidence           | submit                            | (inline)              | api-backed      | one-hop | POST /api/v1/candidates/work-history/:id/verify-email                                                                                         | apps/web/src/pages/EvidencePage.tsx:229            |
-| INT-076 | /evidence           | change                            | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/EvidencePage.tsx:246            |
-| INT-077 | /evidence           | click                             | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/EvidencePage.tsx:548            |
-| INT-078 | /evidence           | click                             | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/EvidencePage.tsx:706            |
-| INT-079 | /evidence           | click                             | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/EvidencePage.tsx:770            |
-| INT-080 | /evidence           | close                             | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/EvidencePage.tsx:783            |
-| INT-081 | /evidence           | submit                            | handleAddSubmit       | api-backed      | direct  | POST /api/v1/candidates/work-history, POST /api/v1/candidates/work-history/:id/verify-email, GET /api/v1/candidates/:candidateId/work-history | apps/web/src/pages/EvidencePage.tsx:793            |
-| INT-082 | /evidence           | change                            | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/EvidencePage.tsx:800            |
-| INT-083 | /evidence           | change                            | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/EvidencePage.tsx:809            |
-| INT-084 | /evidence           | change                            | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/EvidencePage.tsx:825            |
-| INT-085 | /evidence           | change                            | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/EvidencePage.tsx:834            |
-| INT-086 | /evidence           | change                            | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/EvidencePage.tsx:850            |
-| INT-087 | /evidence           | change                            | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/EvidencePage.tsx:862            |
-| INT-088 | /evidence           | click                             | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/EvidencePage.tsx:870            |
-| INT-089 | /evidence           | close                             | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/EvidencePage.tsx:883            |
-| INT-090 | /evidence           | submit                            | handleReferenceSubmit | api-backed      | direct  | POST /api/v1/candidates/work-history/:id/references/request, GET /api/v1/candidates/:candidateId/work-history                                 | apps/web/src/pages/EvidencePage.tsx:898            |
-| INT-091 | /evidence           | change                            | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/EvidencePage.tsx:904            |
-| INT-092 | /evidence           | change                            | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/EvidencePage.tsx:914            |
-| INT-093 | /evidence           | change                            | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/EvidencePage.tsx:921            |
-| INT-094 | /evidence           | click                             | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/EvidencePage.tsx:930            |
-| INT-095 | /evidence           | close                             | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/EvidencePage.tsx:943            |
-| INT-096 | /evidence           | click                             | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/EvidencePage.tsx:989            |
-| INT-097 | /evidence           | click                             | (inline)              | api-backed      | one-hop | DELETE /api/v1/candidates/work-history/:id                                                                                                    | apps/web/src/pages/EvidencePage.tsx:997            |
+| INT-072 | /evidence           | submit                            | confirm               | api-backed      | direct  | POST /api/v1/candidates/work-history/:id/verify-email                                                                                         | apps/web/src/pages/EvidencePage.tsx:189            |
+| INT-073 | /evidence           | change                            | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/EvidencePage.tsx:208            |
+| INT-074 | /evidence           | click                             | (inline)              | api-backed      | one-hop | POST /api/v1/candidates/work-history/:id/verify-email                                                                                         | apps/web/src/pages/EvidencePage.tsx:225            |
+| INT-075 | /evidence           | submit                            | (inline)              | api-backed      | one-hop | POST /api/v1/candidates/work-history/:id/verify-email                                                                                         | apps/web/src/pages/EvidencePage.tsx:250            |
+| INT-076 | /evidence           | change                            | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/EvidencePage.tsx:263            |
+| INT-077 | /evidence           | click                             | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/EvidencePage.tsx:282            |
+| INT-078 | /evidence           | click                             | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/EvidencePage.tsx:299            |
+| INT-079 | /evidence           | click                             | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/EvidencePage.tsx:595            |
+| INT-088 | /evidence           | click                             | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/EvidencePage.tsx:753            |
+| INT-094 | /evidence           | click                             | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/EvidencePage.tsx:817            |
+| INT-080 | /evidence           | close                             | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/EvidencePage.tsx:830            |
+| INT-081 | /evidence           | submit                            | handleAddSubmit       | api-backed      | direct  | POST /api/v1/candidates/work-history, POST /api/v1/candidates/work-history/:id/verify-email, GET /api/v1/candidates/:candidateId/work-history | apps/web/src/pages/EvidencePage.tsx:840            |
+| INT-082 | /evidence           | change                            | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/EvidencePage.tsx:847            |
+| INT-083 | /evidence           | change                            | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/EvidencePage.tsx:856            |
+| INT-084 | /evidence           | change                            | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/EvidencePage.tsx:872            |
+| INT-085 | /evidence           | change                            | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/EvidencePage.tsx:881            |
+| INT-086 | /evidence           | change                            | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/EvidencePage.tsx:897            |
+| INT-087 | /evidence           | change                            | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/EvidencePage.tsx:909            |
+| INT-096 | /evidence           | click                             | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/EvidencePage.tsx:917            |
+| INT-089 | /evidence           | close                             | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/EvidencePage.tsx:930            |
+| INT-090 | /evidence           | submit                            | handleReferenceSubmit | api-backed      | direct  | POST /api/v1/candidates/work-history/:id/references/request, GET /api/v1/candidates/:candidateId/work-history                                 | apps/web/src/pages/EvidencePage.tsx:945            |
+| INT-091 | /evidence           | change                            | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/EvidencePage.tsx:951            |
+| INT-092 | /evidence           | change                            | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/EvidencePage.tsx:961            |
+| INT-093 | /evidence           | change                            | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/EvidencePage.tsx:968            |
+| INT-097 | /evidence           | click                             | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/EvidencePage.tsx:977            |
+| INT-095 | /evidence           | close                             | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/EvidencePage.tsx:990            |
+| INT-245 | /evidence           | click                             | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/EvidencePage.tsx:1036           |
+| INT-246 | /evidence           | click                             | (inline)              | api-backed      | one-hop | DELETE /api/v1/candidates/work-history/:id                                                                                                    | apps/web/src/pages/EvidencePage.tsx:1044           |
 | INT-212 | /forgot-password    | submit                            | submit                | api-backed      | direct  | POST /api/v1/auth/password-reset/request                                                                                                      | apps/web/src/pages/ForgotPasswordPage.tsx:64       |
 | INT-213 | /forgot-password    | change                            | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/ForgotPasswordPage.tsx:76       |
 | INT-214 | /goal               | retry                             | (inline)              | api-backed      | one-hop | GET /api/v1/goals/mine                                                                                                                        | apps/web/src/pages/GoalPage.tsx:105                |
@@ -634,10 +636,11 @@ Trigger → handler → API. `api-backed` = the body of the handler (`Link` = `d
 | INT-226 | /import             | retry                             | loadHistory           | api-backed      | direct  | GET /api/v1/imports                                                                                                                           | apps/web/src/pages/ImportPage.tsx:407              |
 | INT-227 | /import             | click                             | (inline)              | api-backed      | direct  | GET /api/v1/imports/:id                                                                                                                       | apps/web/src/pages/ImportPage.tsx:445              |
 | INT-228 | /import             | click                             | (inline)              | api-backed      | one-hop | POST /api/v1/imports/:id/undo                                                                                                                 | apps/web/src/pages/ImportPage.tsx:465              |
-| INT-235 | /jobs/:id           | listener:pagehide                 | (inline)              | global-listener | none    |                                                                                                                                               | apps/web/src/pages/JobDetailPage.tsx:170           |
-| INT-142 | /jobs/:id           | submit                            | apply                 | api-backed      | direct  | POST /api/v1/jobs/:id/apply, GET /api/v1/applications/my                                                                                      | apps/web/src/pages/JobDetailPage.tsx:460           |
-| INT-143 | /jobs/:id           | change                            | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/JobDetailPage.tsx:479           |
-| INT-144 | /jobs/:id           | change                            | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/JobDetailPage.tsx:517           |
+| INT-235 | /jobs/:id           | listener:pagehide                 | (inline)              | global-listener | none    |                                                                                                                                               | apps/web/src/pages/JobDetailPage.tsx:182           |
+| INT-247 | /jobs/:id           | retry                             | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/JobDetailPage.tsx:313           |
+| INT-142 | /jobs/:id           | submit                            | apply                 | api-backed      | direct  | POST /api/v1/jobs/:id/apply, GET /api/v1/applications/my                                                                                      | apps/web/src/pages/JobDetailPage.tsx:480           |
+| INT-143 | /jobs/:id           | change                            | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/JobDetailPage.tsx:499           |
+| INT-144 | /jobs/:id           | change                            | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/JobDetailPage.tsx:537           |
 | INT-145 | /jobs               | change                            | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/JobsPage.tsx:122                |
 | INT-146 | /jobs               | change                            | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/JobsPage.tsx:129                |
 | INT-229 | /jobs               | change                            | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/JobsPage.tsx:136                |
@@ -645,9 +648,9 @@ Trigger → handler → API. `api-backed` = the body of the handler (`Link` = `d
 | INT-147 | /learning           | change                            | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/LearningPage.tsx:93             |
 | INT-148 | /learning           | change                            | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/LearningPage.tsx:100            |
 | INT-149 | /learning           | click                             | (inline)              | api-backed      | one-hop | POST /api/v1/courses/:id/enroll                                                                                                               | apps/web/src/pages/LearningPage.tsx:172            |
-| INT-150 | /login              | submit                            | handleSubmit          | api-backed      | direct  | POST /api/v1/auth/login                                                                                                                       | apps/web/src/pages/LoginPage.tsx:173               |
-| INT-151 | /login              | change                            | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/LoginPage.tsx:194               |
-| INT-152 | /login              | change                            | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/LoginPage.tsx:244               |
+| INT-150 | /login              | submit                            | handleSubmit          | api-backed      | direct  | POST /api/v1/auth/login                                                                                                                       | apps/web/src/pages/LoginPage.tsx:131               |
+| INT-151 | /login              | change                            | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/LoginPage.tsx:140               |
+| INT-152 | /login              | change                            | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/LoginPage.tsx:154               |
 | INT-153 | /messages           | listener:focus                    | (inline)              | global-listener | none    |                                                                                                                                               | apps/web/src/pages/MessagesPage.tsx:35             |
 | INT-154 | /messages           | retry                             | (inline)              | api-backed      | one-hop | GET /api/v1/threads                                                                                                                           | apps/web/src/pages/MessagesPage.tsx:51             |
 | INT-155 | /network            | retry                             | (inline)              | api-backed      | one-hop | GET /api/v1/connections                                                                                                                       | apps/web/src/pages/NetworkPage.tsx:175             |
@@ -677,12 +680,12 @@ Trigger → handler → API. `api-backed` = the body of the handler (`Link` = `d
 | INT-179 | /profile            | change                            | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/ProfilePage.tsx:256             |
 | INT-180 | /profile            | change                            | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/ProfilePage.tsx:266             |
 | INT-181 | /profile            | click                             | (inline)              | api-backed      | one-hop | POST /api/v1/settings/export                                                                                                                  | apps/web/src/pages/ProfilePage.tsx:319             |
-| INT-182 | /profile            | click                             | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/ProfilePage.tsx:331             |
-| INT-183 | /profile            | close                             | closeDelete           | local-handler   | none    |                                                                                                                                               | apps/web/src/pages/ProfilePage.tsx:341             |
-| INT-184 | /profile            | change                            | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/ProfilePage.tsx:355             |
-| INT-185 | /profile            | change                            | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/ProfilePage.tsx:365             |
-| INT-186 | /profile            | click                             | closeDelete           | local-handler   | none    |                                                                                                                                               | apps/web/src/pages/ProfilePage.tsx:372             |
-| INT-187 | /profile            | click                             | (inline)              | api-backed      | one-hop | POST /api/v1/settings/erasure/execute                                                                                                         | apps/web/src/pages/ProfilePage.tsx:378             |
+| INT-182 | /profile            | click                             | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/ProfilePage.tsx:332             |
+| INT-183 | /profile            | close                             | closeDelete           | local-handler   | none    |                                                                                                                                               | apps/web/src/pages/ProfilePage.tsx:342             |
+| INT-184 | /profile            | change                            | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/ProfilePage.tsx:356             |
+| INT-185 | /profile            | change                            | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/ProfilePage.tsx:366             |
+| INT-186 | /profile            | click                             | closeDelete           | local-handler   | none    |                                                                                                                                               | apps/web/src/pages/ProfilePage.tsx:373             |
+| INT-187 | /profile            | click                             | (inline)              | api-backed      | one-hop | POST /api/v1/settings/erasure/execute                                                                                                         | apps/web/src/pages/ProfilePage.tsx:379             |
 | INT-188 | /reference/:id      | change                            | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/ReferencePage.tsx:139           |
 | INT-189 | /reference/:id      | click                             | (inline)              | inline-handler  | none    |                                                                                                                                               | apps/web/src/pages/ReferencePage.tsx:177           |
 | INT-190 | /reference/:id      | submit                            | submit                | api-backed      | direct  | POST /api/v1/candidates/work-history/references/:refId/submit                                                                                 | apps/web/src/pages/ReferencePage.tsx:210           |
@@ -716,9 +719,9 @@ Trigger → handler → API. `api-backed` = the body of the handler (`Link` = `d
 | Event                             | Count |
 | --------------------------------- | ----- |
 | change                            | 95    |
-| click                             | 71    |
+| click                             | 73    |
 | submit                            | 27    |
-| retry                             | 14    |
+| retry                             | 15    |
 | close                             | 12    |
 | listener:keydown                  | 3     |
 | listener:focus                    | 3     |
