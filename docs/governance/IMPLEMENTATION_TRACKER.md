@@ -94,6 +94,7 @@ Gaps computed from the regenerated [feature catalog](../mindmap/catalog/FEATURE_
 | T-072 | Re-verify CF-31 to CF-45; fix stealth pooling and certificate-evidence revocation (GAP-245, GAP-246) | P2 | GAP-245, GAP-246 | IMPLEMENTED | CF-34, CF-38, CF-44 found already fixed and marked in `06-route-authorization.md`; CF-41 and the stealth part of CF-44 fixed here. CF-31, 32, 33, 35, 36, 37, 39, 40, 42, 43 need owner decisions and are unchanged. |
 | T-073 | Per-account rate limits on connection requests and warm-intro path queries (GAP-247, CF-39) | P2 | GAP-247 | IMPLEMENTED | Two groups added to `HEAVY_ROUTE_BUDGETS`; test in `networking-rate-limits.test.ts`. Path-visibility and block-list policy stay with the owner. |
 | T-074 | Enforce BR-131 on skill endorsements (GAP-248, CF-40) | P2 | GAP-248 | IMPLEMENTED | Rule in `createSkillEndorsement`; route passes the connection result; four fixtures that endorsed strangers now connect first. |
+| T-075 | Honour the block list on connection requests; record the CF-36 and CF-39 owner decisions (GAP-249) | P3 | GAP-249 | IMPLEMENTED | `isBlockedBy` dependency on `registerConnectionRoutes`; test `connection-block-list.test.ts`. |
 | T-076 | Make maintenance mode refuse writes (GAP-250, CF-42) | P3 | GAP-250 | IMPLEMENTED | `onRequest` hook in `server.ts`; test `maintenance-mode.test.ts`. |
 
 ## Documentation work completed
