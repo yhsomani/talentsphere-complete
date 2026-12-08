@@ -143,6 +143,34 @@ describe('admin audit log (pg)', () => {
     expect(row.rows[0].status).toBe('active');
   });
 
+  // GAP-006: the feature-flag and maintenance writes use the same transaction.
+  it('rolls a feature flag change back when its audit row cannot be written', async () => {
+    const core = new PgCoreStore(pool);
+    const now = new Date().toISOString();
+    const flag = { key: 'FEATURE_ATOMIC_AUDIT', enabled: false, createdAt: now, updatedAt: now };
+    await core.commit([{ kind: 'featureFlag', value: flag }]);
+    await pool.query(
+      'ALTER TABLE public.admin_audit_logs ADD CONSTRAINT refuse_all CHECK (false) NOT VALID'
+    );
+    try {
+      await expect(
+        core.commit([
+          { kind: 'featureFlag', value: { ...flag, enabled: true } },
+          {
+            kind: 'adminAudit',
+            value: entry({ actorId: admin, targetId: flag.key, eventName: 'FEATURE_FLAG_UPDATED' }),
+          },
+        ])
+      ).rejects.toThrow();
+    } finally {
+      await pool.query('ALTER TABLE public.admin_audit_logs DROP CONSTRAINT refuse_all');
+    }
+    const row = await pool.query('SELECT enabled FROM public.feature_flags WHERE key = $1', [
+      flag.key,
+    ]);
+    expect(row.rows[0].enabled).toBe(false);
+  });
+
   // GAP-210 (migration 00067): pipeline moves made this table large, and the
   // only index served the unfiltered newest-first view. The query below is the
   // one `PgAdminAuditStore.list` runs.
