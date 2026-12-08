@@ -486,28 +486,115 @@ flowchart LR
 
 ### 5.8 Master Permission Matrix
 
-> v6.1 amendment: see Appendix E, item V61-05
+> v6.1 amendment: see Appendix E, item V61-05. This matrix replaces the former illustrative 10-role / 12-capability table.
+>
+> **Document-only reconciliation, 2026-12-08.** Derived from this SSOT, the IDN role/permission matrix, security/privacy blueprint, module blueprints, PRD, pricing, journeys, registries, governance and dated audits. This is policy intent, not an implementation or compliance assertion. No source code or runtime behavior was used to infer a permission. Blueprint material marked intent, proposed or not ratified is not silently promoted to an approved grant.
 
-This matrix is **illustrative for the capabilities it lists only**. It covers 10 of the Tier-2 roles and 12 course, content and review capabilities; it does not define permissions for other roles (for example Candidate or Recruiter) or other capabilities. Anything not granted here or elsewhere is denied (§5.4).
+#### 5.8.1 Interpretation and precedence
 
-Legend: ✅ full · ✅* consent/context-scoped · ⛔ denied.
+1. A permission exists only where a document explicitly grants it. Blank, ambiguous, unmapped or conflicting cells are **UNSPECIFIED / DENY** until an owner decision is recorded.
+2. Authorization chain: identity → active role/context → capability → resource ownership → tenant/workspace → purpose/consent → policy decision. A role name alone never grants global access.
+3. A multi-role account acts in one active context at a time. Permissions do not union across contexts. Context switching is explicit and auditable.
+4. Scope labels: **SELF** = own account/resource; **ASSIGNED** = explicitly assigned record, class, batch, course or review; **ORG** = active organization only; **INST** = active institution only; **APPLICATION** = relevant applicant who applied to the acting recruiter's organization; **GRANT** = time-boxed, ticketed grant; **PLATFORM** = platform-wide, audited authority.
+5. **Consent** means applicable purpose-specific consent and visibility settings; it does not override law, tenant boundaries or a more restrictive policy. Human review applies to consequential hiring, moderation, verification and assessment outcomes where specified.
+6. Tier-1 JWT roles (ROLE_USER, ROLE_RECRUITER, ROLE_ADMIN) are coarse authentication/compatibility claims, not substitutes for Tier-2 contextual grants. The legacy “highest wins” wording is not permission inheritance. IDN's active-context model is proposed; its reconciliation with SSOT V61-05 / OPEN-44 remains an owner decision.
+7. Symbols: **Y** = explicitly allowed within stated scope; **C** = conditional on scope, consent, assignment or purpose; **G** = grant-bound; **—** = denied by source policy; **U** = unspecified in documents and therefore denied. A conditional cell is never a blanket grant.
 
-| Capability                     | Student | Instructor   | Course Author | Peer Reviewer | Content Author | Company Reviewer | Faculty      | Inst Admin  | Moderator | Platform Admin      |
-| ------------------------------ | ------- | ------------ | ------------- | ------------- | -------------- | ---------------- | ------------ | ----------- | --------- | ------------------- |
-| Publish own course             | ⛔      | ✅(assigned) | ✅            | ⛔            | ⛔             | ⛔               | ⛔           | ✅(inst)    | ⛔        | ✅                  |
-| Approve course for marketplace | ⛔      | ⛔           | ⛔            | ⛔            | ⛔             | ⛔               | ⛔           | ⛔          | ✅        | ✅                  |
-| Grade assignments              | ⛔      | ✅(own)      | ✅(own)       | ✅(rubric)    | ⛔             | ⛔               | ✅(assigned) | ⛔          | ⛔        | ✅                  |
-| Peer-review submissions        | ⛔      | ⛔           | ⛔            | ✅(assigned)  | ⛔             | ⛔               | ⛔           | ⛔          | ⛔        | ✅                  |
-| Create posts/articles          | ✅      | ✅           | ✅            | ✅            | ✅             | ⛔               | ✅           | ✅          | ✅        | ✅                  |
-| Moderate UGC                   | ⛔      | own          | own           | ⛔            | own            | ⛔               | ⛔           | inst-scoped | ✅        | ✅                  |
-| Write company review           | ✅      | ✅           | ✅            | ✅            | ✅             | ✅               | ✅           | ⛔(own org) | ✅        | ✅                  |
-| Submit salary report           | ✅      | ✅           | ✅            | ✅            | ✅             | ✅               | ✅           | ⛔          | ⛔        | ✅                  |
-| Create/grade contest           | ⛔      | ✅(own)      | ✅(own)       | ⛔            | ⛔             | ⛔               | ⛔           | ✅(inst)    | ⛔        | ✅                  |
-| Manage coupons/pricing         | ⛔      | ⛔           | ✅(bounded)   | ⛔            | ⛔             | ⛔               | ⛔           | ✅(inst)    | ⛔        | ✅                  |
-| View instructor earnings       | ⛔      | ⛔           | ✅(own)       | ⛔            | ⛔             | ⛔               | ⛔           | ⛔          | ⛔        | ✅                  |
-| Refunds                        | ⛔      | ⛔           | ⛔            | ⛔            | ⛔             | ⛔               | ⛔           | ⛔          | ⛔        | ✅ (+Finance Admin) |
+#### 5.8.2 Canonical role vocabulary and reconciliation
 
-Open: the Instructor column denies "View instructor earnings", although BR-101 defines instructor earnings and J-18 pays creators. The legend's ✅* is used by no cell, and the cell values `own` and `inst-scoped` are not in the legend.
+| SSOT Tier-2 role | IDN / blueprint code or nearest documented term | Policy scope |
+| --- | --- | --- |
+| Candidate | CAN | Own career profile, evidence, applications and settings; visibility/consent controls apply |
+| Recruiter | REC | Hiring actions for active organization; candidate access is application-scoped |
+| Hiring Manager | HMG | Assigned requisitions, applicants, interviews and scorecards in active organization |
+| Interviewer | No distinct IDN code | Assigned interview/scorecard only; broader grant unspecified |
+| Org Admin | EAD | Own organization membership, invitations and organization configuration |
+| Agency Recruiter | No distinct IDN code; REC is nearest | Client/agency boundary and delegated client access unspecified; do not assume equivalence |
+| Finance Admin | FIN | Finance operations only; no general candidate or hiring access |
+| Support Agent | SUP | Ticket/grant-bound support; no credential-secret access |
+| Moderator | MOD | Moderation cases/actions under policy; no general account access |
+| Platform Admin | PAD | Audited platform operations; no credential-secret access |
+| Service Account | API | Machine identity and explicitly scoped API permissions only |
+| Instructor | INS | Own/assigned courses, learners and grading |
+| Mentor | MNT | Consented mentorship relationship and assigned mentees |
+| Course Author | No distinct IDN code | Own authored course/content; exact mapping to INS unresolved |
+| Institution Admin | IAD | Own institution, members and institution-scoped configuration |
+| Department Admin | No distinct IDN code; PLO is not equivalent by default | Department/batch scope not fully mapped |
+| Faculty/Proctor | No distinct IDN code | Assigned class, batch, assessment or proctoring scope |
+| Managed Learner | No distinct IDN code; STD is nearest | Institution/license-managed learner; no independent entitlement beyond assigned program |
+| Billing/Procurement Manager | FIN is nearest but not equivalent by default | Organization billing/procurement scope unresolved |
+| Student | STD | Own learning record and enrolled/assigned learning resources |
+| Peer Reviewer | No distinct IDN code | Assigned submission only; double-blind identity protection |
+| Contest Participant | No distinct IDN code | Own registration, submission and results; no contest administration |
+| Content Author | No distinct IDN code | Own content; publishing/moderation authority not implied |
+| Company Reviewer | No distinct IDN code | Submit own eligible company review; own-organization conflict restrictions apply |
+
+IDN also defines GUE (Guest), FRL (Freelancer mode of CAN), PLO (Placement Officer), EXA (Enterprise Talent/L&D Admin), SAD (Super Admin/Security Officer) and API (Integration/Service Principal). The SSOT 24-role list and IDN code list are not one-to-one. Interviewer, Agency Recruiter, Course Author, Department Admin, Faculty/Proctor, Managed Learner, Billing/Procurement Manager, Peer Reviewer, Contest Participant, Content Author and Company Reviewer lack approved one-to-one mappings. Do not infer equivalence from similar titles. Analyst, Exam Administrator and Employer also appear as feature actors without an SSOT Tier-2 role; they have no defined permissions until mapped (V61-05).
+
+#### 5.8.3 Capability matrix
+
+| Capability / resource | Candidate / Student / Managed Learner | Recruiter / Hiring Manager / Interviewer | Org Admin / Agency Recruiter | Instructor / Mentor / Course Author / Faculty / Peer Reviewer | Institution Admin / Dept Admin / Placement Officer / Enterprise L&D | Finance roles | Moderator / Support | Platform Admin / Security Officer | Service Account / Guest |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Register, verify and authenticate | Y (own) | Y (own) | Y (own) | Y (own) | Y (own) | Y (own) | Y (own) | Y (own) | GUE: register/sign-in; API: machine auth only |
+| Manage own credentials, MFA and sessions | Y (SELF) | Y (SELF) | Y (SELF) | Y (SELF) | Y (SELF) | Y (SELF) | Y (SELF) | Y (SELF) | — |
+| Read/edit own profile and career data | Y (SELF) | Y (SELF) | Y (SELF) | Y (SELF) | Y (SELF) | Y (SELF) | Y (SELF) | Y (SELF) | — |
+| Read another person's profile | C (public-safe fields / visibility) | C (APPLICATION or consented recruiter discovery) | C (delegated client scope undefined) | C (consented mentorship / assigned learning) | C (assigned learner / institution purpose) | — | G (support ticket; minimum necessary) | G (audited operational/legal purpose) | — |
+| Read published jobs | Y (public) | Y | Y (public) | Y (public) | Y (public) | Y (public) | Y (public) | Y (public) | C (public only) |
+| Post/manage jobs | — | C (active org; authorized hiring role) | C (active org/client grant) | — | — | — | — | Y (audited platform administration) | — |
+| Apply to job / manage own application | Y (own) | — | — | — | — | — | — | G (audited support only) | — |
+| Read/manage applicants and pipeline | — (own status only) | C (APPLICATION; assigned requisition) | C (client authorization not fully specified) | — | — | — | — | G (audited support/incident purpose) | — |
+| Interview, evaluate or score candidate | — | C (assigned interview; accountable human decision) | U | — | — | — | — | G (incident/appeal only) | — |
+| Create/author course | — | — | — | C (own/assigned author role) | C (institution-approved scope) | — | — | Y (audited administrative override) | — |
+| Publish own course | — | — | — | C (assigned/approved author; instructor rules) | C (own institution; approved course) | — | — | Y (audited) | — |
+| Approve course for marketplace | — | — | — | — | — | — | C (moderation/review role only) | Y (audited) | — |
+| Enrol, learn and complete course | Y (own/enrolled) | Y (own/enrolled) | Y (own/enrolled) | Y (own/enrolled) | C (assigned cohort) | — | — | G (support only) | — |
+| Grade assignments / assessments | — | — | — | C (own/assigned learners; rubric) | C (assigned batch; authorized faculty) | — | — | G (exception handling; not routine grading) | — |
+| Peer-review submission | — | — | — | C (assigned submission; double-blind) | C (only with assigned reviewer role) | — | — | G (audited dispute/appeal only) | — |
+| Create posts/articles/content | C (own account; platform rules) | C (own account; platform rules) | C (own account; platform rules) | C (own content) | C (own content) | C (own content) | C (own content) | Y (platform account) | — |
+| Moderate user-generated content | — | — | — | C (own content only; no independent moderation grant) | C (institution scope only if explicitly assigned) | — | C (MOD cases; SUP has no moderation grant by default) | Y (audited) | — |
+| Submit company review | C (eligible reviewer; anti-conflict rules) | C (eligible reviewer; not on behalf of employer) | C (not own organization; identity protection) | C (eligible reviewer) | C (eligible reviewer; no own-institution review by admin) | — | — | G (audit/legal review, not ordinary submission) | — |
+| Submit salary report | C (own experience; cohort privacy rules) | C (own experience; cohort privacy rules) | C (own experience; cohort privacy rules) | C (own experience; cohort privacy rules) | C (own experience; cohort privacy rules) | — | — | G (audit/aggregate governance) | — |
+| View instructor earnings / creator payouts | — | — | — | C (own earnings only) | — | C (finance processing; minimum necessary) | — | G (audited) | — |
+| Manage billing, plans, coupons or pricing | C (own subscription) | C (own subscription) | C (own org subscription if designated billing owner) | C (own creator plan only) | C (institution/enterprise plan if designated) | C (assigned finance/procurement scope) | — | Y (platform-wide, audited) | — |
+| Issue refunds | — | — | — | — | — | C (assigned finance authority; dual control where required) | — | C (platform authority; audited and approval-controlled) | — |
+| Manage organization invitations and membership | — | — | C (own organization; role-limited) | — | C (own institution/enterprise; role-limited) | — | — | G (platform role administration; audited) | — |
+| Manage institution learners, batches and courses | — | — | — | C (assigned teaching scope) | C (own institution; department/batch boundaries) | — | — | G (audited) | — |
+| Manage credentials / verification evidence | C (create/view/export own) | C (verify only where authorized and relevant to hiring/application) | — | C (peer/instructor verification within assigned level) | C (institution verification within own institution) | — | — | G (revoke/administer under policy; audited) | — |
+| Manage contest / challenge participation | C (own participation/submission) | — | — | C (author/grade only when assigned) | C (institution contest scope) | — | C (moderation only) | G (platform configuration; audited) | — |
+| Manage global taxonomy, feature flags and settings | — | — | — | — | — | — | — | Y (PAD/SAD separation and change control) | — |
+| Read security/audit records | C (own security log) | C (own security log) | C (own org audit scope) | C (own security log) | C (own institution/enterprise scope) | C (finance audit scope) | G (SUP ticket-bound; MOD case-bound) | Y (PAD/SAD audited) | C (own machine events only) |
+| Suspend accounts / impersonate users | — | — | — | — | — | — | G (SUP assistance cannot bypass recovery hold; no general suspension) | C (PAD audited; SAD break-glass/dual control) | — |
+| Read authentication secrets (password hashes, TOTP seeds, recovery codes, passkey private material, refresh tokens) | — | — | — | — | — | — | — | — | — |
+
+**Reading rule for grouped columns:** a grouped cell is a summary, not role inheritance. It applies only where that member role's own source explicitly grants the action. If the source grants it to one role but is silent for another, the silent role is U / DENY. In particular, FIN is not automatically Billing/Procurement Manager; PLO is not automatically Department Admin; INS is not automatically Course Author or Faculty/Proctor; REC is not automatically Agency Recruiter.
+
+The matrix intentionally does not grant general access to AI, analytics, exports, erasure, private messages, talent pools, referrals, alumni groups or enterprise workforce data. Those remain purpose-, consent-, tenant- and feature-specific. No role may read another person's authentication secrets. Support and platform staff use audited operations, not secret disclosure. Impersonation is grant-bound; platform break-glass is exceptional and audited. Consequential hiring, moderation, verification, grading and account enforcement remain subject to applicable human-review, appeal, evidence and audit rules. Guest/public access is limited to explicitly public resources. Authentication alone does not grant private-resource access.
+
+#### 5.8.4 Open decisions required before this matrix is complete
+
+| Decision | Why open | Required owner action |
+| --- | --- | --- |
+| Role taxonomy and mapping (V61-05 / OPEN-44) | 24 SSOT roles do not map one-to-one to IDN codes; feature actors are unmapped | Ratify canonical role registry and explicit migration/alias map |
+| Organization hiring authority | Membership alone is insufficient; role-specific hiring rights are incomplete | Define requisitions, applicants, interviews, scorecards, referrals and talent-pool grants by role |
+| Agency/client delegation | Agency Recruiter has no explicit IDN code or complete tenant/delegation model | Define client grant, candidate visibility, audit and revocation boundaries |
+| Learning role boundaries | Instructor, Course Author, Faculty/Proctor, Department Admin, Managed Learner, Student and Peer Reviewer overlap | Define authoring, publishing, grading, proctoring, cohort and review grants separately |
+| Enterprise and finance boundaries | Analyst, Employer, Exam Administrator and Billing/Procurement Manager are unmapped or ambiguous | Define roles, data domains, approval limits and separation of duties |
+| Platform privilege separation | PAD, SAD, MOD, SUP and FIN powers need one approved privilege catalogue | Ratify break-glass, suspension, refund, role-grant and audit-access rules |
+| Feature-level data permissions | AI, analytics, salary cohorts, reputation, exports, erasure, messaging and workforce insights have feature constraints | Add capabilities only from approved owning policies with purpose, consent, tenant and retention rules |
+
+#### 5.8.5 Source register
+
+Documentation sources used (not application code):
+
+- This SSOT — §§3, 5, 9, 10, 12, 14–16, 19 and Appendix E.
+- docs/blueprint/README.md — blueprint conventions and role-code vocabulary.
+- docs/blueprint/02_MODULES/IDN_Identity_Authentication_Account.md — §2 role/permission matrix; onboarding, context switching, membership, MFA, support and impersonation requirements.
+- docs/blueprint/05_SECURITY_PRIVACY.md — deny-by-default, least privilege, tenant isolation, consent, privileged authentication, break-glass, audit and human-accountability requirements.
+- docs/blueprint/02_MODULES/ — module actor, ownership, consent and scope rules; module documents remain intent unless ratified.
+- docs/product/PRD.md, docs/PRICING.md, docs/experience/ and docs/registries/ — product capabilities, entitlement boundaries, journeys and business rules.
+- docs/system-model/06-route-authorization.md, docs/quality/SECURITY.md, docs/ARCHITECTURE.md, docs/governance/GAP_REGISTER.md and dated audit reports — used only to record documented caveats and policy conflicts; no implementation behavior was used to grant a permission.
+
+Where sources disagree, use U / DENY and retain the conflict as an owner decision. Historical reports are snapshots and do not override the current SSOT or an approved decision record.
 
 ### 5.9 Boundary Principles
 
