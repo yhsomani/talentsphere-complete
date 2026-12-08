@@ -1,9 +1,10 @@
 import type pg from 'pg';
-import type {
-  InterviewAiFeedback,
-  InterviewAssessment,
-  InterviewQuestion,
-  InterviewScorecard,
+import {
+  DomainError,
+  type InterviewAiFeedback,
+  type InterviewAssessment,
+  type InterviewQuestion,
+  type InterviewScorecard,
 } from '@talentsphere/domain';
 
 /**
@@ -242,6 +243,24 @@ export class PgInterviewStore implements InterviewStore {
     const client = await this.pool.connect();
     try {
       await client.query('BEGIN');
+      // Serializes scorecard writes per assessment across API instances. A
+      // compensation must extend the latest revision; a stale parent means
+      // another request got there first.
+      await client.query('SELECT id FROM public.interview_assessments WHERE id = $1 FOR UPDATE', [
+        assessment.id,
+      ]);
+      if (scorecard.parentScorecardId) {
+        const latest = await client.query<Row>(
+          'SELECT id FROM public.interview_scorecards WHERE assessment_id = $1 ORDER BY revision_number DESC, created_at DESC LIMIT 1',
+          [assessment.id]
+        );
+        if (latest.rows[0]?.id !== scorecard.parentScorecardId) {
+          throw new DomainError(
+            'CONFLICT',
+            'The scorecard changed while you were compensating it; reload and try again.'
+          );
+        }
+      }
       await upsertAssessment(client, assessment);
       await insertScorecard(client, scorecard);
       await client.query('COMMIT');

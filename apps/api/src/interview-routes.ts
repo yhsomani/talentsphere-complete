@@ -100,6 +100,29 @@ export function registerInterviewRoutes(
     push(interviewAssessmentsByCandidateId, a.candidateProfileId, a);
   };
 
+  // Handlers read an assessment, await the store, then write a full snapshot
+  // back. Without this, two requests on one assessment (a consent grant and a
+  // withdrawal, two compensations) could both read the same state and the
+  // later write would undo the earlier one. One chain per assessment, in this
+  // process; the store's transaction guards the cross-replica case.
+  const assessmentLocks = new Map<string, Promise<unknown>>();
+  const locked =
+    <R>(
+      handler: (req: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => Promise<R>
+    ) =>
+    async (req: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply): Promise<R> => {
+      const id = req.params.id;
+      const previous = assessmentLocks.get(id) ?? Promise.resolve();
+      const run = previous.catch(() => undefined).then(() => handler(req, reply));
+      const tail = run.catch(() => undefined);
+      assessmentLocks.set(id, tail);
+      try {
+        return await run;
+      } finally {
+        if (assessmentLocks.get(id) === tail) assessmentLocks.delete(id);
+      }
+    };
+
   const handle: InterviewRoutes = {
     hydrate(state) {
       for (const q of state.questions) indexQuestion(q);
@@ -347,7 +370,7 @@ export function registerInterviewRoutes(
 
   app.post(
     '/api/v1/interviews/assessments/:id/join',
-    async (req: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
+    locked(async (req: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
       const session = extractUser(req);
       const { id } = req.params;
       const assessment = interviewAssessmentsById.get(id);
@@ -371,12 +394,12 @@ export function registerInterviewRoutes(
       });
 
       return reply.status(200).send({ assessment: updated, meetingUrl: updated.meetingUrl });
-    }
+    })
   );
 
   app.post(
     '/api/v1/interviews/assessments/:id/consent',
-    async (req: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
+    locked(async (req: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
       const session = extractUser(req);
       const { id } = req.params;
       const assessment = interviewAssessmentsById.get(id);
@@ -393,12 +416,12 @@ export function registerInterviewRoutes(
       interviewAssessmentsById.set(updated.id, updated);
 
       return reply.status(200).send({ assessment: updated });
-    }
+    })
   );
 
   app.post(
     '/api/v1/interviews/assessments/:id/end',
-    async (req: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
+    locked(async (req: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
       const session = extractUser(req);
       const { id } = req.params;
       const assessment = interviewAssessmentsById.get(id);
@@ -430,7 +453,7 @@ export function registerInterviewRoutes(
       });
 
       return reply.status(200).send({ assessment: updated });
-    }
+    })
   );
 
   app.post(
@@ -485,7 +508,7 @@ export function registerInterviewRoutes(
 
   app.post(
     '/api/v1/interviews/assessments/:id/scorecard',
-    async (req: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
+    locked(async (req: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
       const session = extractUser(req);
       const { id } = req.params;
       const assessment = interviewAssessmentsById.get(id);
@@ -555,12 +578,12 @@ export function registerInterviewRoutes(
       });
 
       return reply.status(201).send({ scorecard, assessment: scoredAssessment });
-    }
+    })
   );
 
   app.post(
     '/api/v1/interviews/assessments/:id/scorecard/compensate',
-    async (req: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
+    locked(async (req: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
       const session = extractUser(req);
       const { id } = req.params;
       const assessment = interviewAssessmentsById.get(id);
@@ -615,7 +638,7 @@ export function registerInterviewRoutes(
       });
 
       return reply.status(201).send({ scorecard: compensated, assessment: scoredAssessment });
-    }
+    })
   );
 
   app.get(
@@ -671,7 +694,7 @@ export function registerInterviewRoutes(
 
   app.post(
     '/api/v1/interviews/assessments/:id/review',
-    async (req: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
+    locked(async (req: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
       const session = extractUser(req);
       const { id } = req.params;
       const assessment = interviewAssessmentsById.get(id);
@@ -692,7 +715,7 @@ export function registerInterviewRoutes(
       });
 
       return reply.status(200).send({ assessment: reviewed });
-    }
+    })
   );
 
   return handle;
