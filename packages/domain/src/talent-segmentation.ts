@@ -46,7 +46,8 @@ export interface CandidateClassificationInput {
 
 export interface SegmentDistributionItem {
   segment: string;
-  count: number | '<10';
+  /** A suppressed cell shows only its bound: `<k` for the report's kThreshold (BR-200). */
+  count: number | `<${number}`;
   percentage: number | null;
   isSuppressed: boolean;
 }
@@ -332,7 +333,7 @@ function buildDistributionDimension<T extends string>(
       suppressedCount += 1;
       list.push({
         segment,
-        count: '<10',
+        count: `<${kThreshold}`,
         percentage: null,
         isSuppressed: true,
       });
