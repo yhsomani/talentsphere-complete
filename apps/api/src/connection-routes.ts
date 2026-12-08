@@ -50,6 +50,8 @@ export interface ConnectionRouteDeps {
   profilesByUserId: ReadonlyMap<string, NetworkProfile>;
   connectionsById: Map<string, Connection>;
   connectionsByUserId: Map<string, Connection[]>;
+  /** Both parties, after an acceptance is stored (the connection badge counts it). */
+  onConnectionAccepted(userIds: string[]): Promise<void>;
 }
 
 export function registerConnectionRoutes(app: FastifyInstance, deps: ConnectionRouteDeps): void {
@@ -272,6 +274,10 @@ export function registerConnectionRoutes(app: FastifyInstance, deps: ConnectionR
       const recipientList = connectionsByUserId.get(updated.recipientId) || [];
       const rIdx = recipientList.findIndex((c) => c.id === updated.id);
       if (rIdx !== -1) recipientList[rIdx] = updated;
+
+      if (updated.status === 'accepted') {
+        await deps.onConnectionAccepted([updated.senderId, updated.recipientId]);
+      }
 
       return reply.status(200).send({ connection: updated });
     }

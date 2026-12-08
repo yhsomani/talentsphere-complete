@@ -56,7 +56,7 @@ test.describe('E2E: Gamification, Billing, Admin Governance & Search (F-16, F-17
     adminToken = adminData.token;
   });
 
-  test('tracks gamification XP, enforces daily cap (200 XP/day BR-25), and views leaderboard (F-22, F-23)', async ({
+  test('shows the gamification summary, refuses self-claimed XP, and views leaderboard (F-22, F-23)', async ({
     request,
   }) => {
     // 1. Check initial gamification summary
@@ -68,33 +68,18 @@ test.describe('E2E: Gamification, Billing, Admin Governance & Search (F-16, F-17
     expect(summaryData.dailyCap).toBe(200);
     expect(summaryData.remainingDailyCap).toBe(200);
 
-    // 2. Claim activity: 150 XP
-    const claim1Res = await request.post(`${API_BASE}/gamification/claim-activity`, {
+    // 2. XP is server-issued only: a self-claim route no longer exists (CF-31)
+    const claimRes = await request.post(`${API_BASE}/gamification/claim-activity`, {
       headers: { authorization: `Bearer ${userToken}` },
-      data: {
-        amount: 150,
-        referenceType: 'daily_quest',
-        referenceId: `quest-1-${Date.now()}`,
-        description: 'Completed morning algorithmic problem',
-      },
+      data: { amount: 150, referenceType: 'daily_quest', referenceId: `quest-${Date.now()}` },
     });
-    expect(claim1Res.status()).toBe(200);
-    const claim1Data = await claim1Res.json();
-    expect(claim1Data.awarded).toBe(150);
+    expect(claimRes.status()).toBe(404);
 
-    // 3. Claim activity: 100 XP -> Must be capped at 50 XP to enforce 200 XP/day cap (BR-25)
-    const claim2Res = await request.post(`${API_BASE}/gamification/claim-activity`, {
+    // 3. Nothing was credited
+    const afterRes = await request.get(`${API_BASE}/gamification/summary`, {
       headers: { authorization: `Bearer ${userToken}` },
-      data: {
-        amount: 100,
-        referenceType: 'daily_quest',
-        referenceId: `quest-2-${Date.now()}`,
-        description: 'Completed afternoon system design review',
-      },
     });
-    expect(claim2Res.status()).toBe(200);
-    const claim2Data = await claim2Res.json();
-    expect(claim2Data.awarded).toBe(50); // Capped to reach exactly 200
+    expect((await afterRes.json()).profile.totalXp).toBe(0);
 
     // 4. View Leaderboard
     const lbRes = await request.get(`${API_BASE}/gamification/leaderboard`, {

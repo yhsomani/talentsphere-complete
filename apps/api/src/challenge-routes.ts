@@ -5,10 +5,8 @@
  * guard and the LMS XP award read them); these routes update them after each
  * write, as before.
  */
-import crypto from 'node:crypto';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import {
-  calculateCappedXp,
   createChallenge,
   DomainError,
   evaluateChallengeSubmission,
@@ -19,7 +17,6 @@ import {
   type Challenge,
   type Evidence,
   type Skill,
-  type XpTransaction,
 } from '@talentsphere/domain';
 import {
   CreateChallengeInputSchema,
@@ -40,7 +37,13 @@ export interface ChallengeRouteDeps {
   challengesBySlug: Map<string, Challenge>;
   assessmentSessionsById: Map<string, AssessmentSession>;
   assessmentSessionsByCandidateId: Map<string, AssessmentSession[]>;
-  xpTransactionsByUserId: Map<string, XpTransaction[]>;
+  awardXp(input: {
+    userId: string;
+    amount: number;
+    referenceType: string;
+    referenceId: string;
+    description?: string;
+  }): Promise<{ awarded: number }>;
   profilesByUserId: ReadonlyMap<string, { id: string }>;
   skillsById: ReadonlyMap<string, Skill>;
   evidenceBySubjectId: ReadonlyMap<string, Evidence[]>;
@@ -56,7 +59,7 @@ export function registerChallengeRoutes(app: FastifyInstance, deps: ChallengeRou
     challengesBySlug,
     assessmentSessionsById,
     assessmentSessionsByCandidateId,
-    xpTransactionsByUserId,
+    awardXp,
     profilesByUserId,
     skillsById,
     evidenceBySubjectId,
@@ -221,23 +224,16 @@ export function registerChallengeRoutes(app: FastifyInstance, deps: ChallengeRou
           });
         }
 
-        // 2. Calculate and award XP with 200 XP/day cap (BR-25)
-        const userTxs = xpTransactionsByUserId.get(session.userId) || [];
-        awardedXp = calculateCappedXp(evalResult.xpEarned, userTxs, 200);
-
-        if (awardedXp > 0) {
-          const tx: XpTransaction = {
-            id: crypto.randomUUID(),
+        // 2. Server-issued XP: once per challenge, 200 XP/day (BR-25, CF-32).
+        awardedXp = (
+          await awardXp({
             userId: session.userId,
-            amount: awardedXp,
+            amount: evalResult.xpEarned,
             referenceType: 'challenge',
             referenceId: challenge.id,
             description: `Passed challenge "${challenge.title}"`,
-            createdAt: new Date().toISOString(),
-          };
-          userTxs.push(tx);
-          xpTransactionsByUserId.set(session.userId, userTxs);
-        }
+          })
+        ).awarded;
       }
 
       // Store the submission (the evidence cites its id) and close the session
