@@ -555,11 +555,15 @@ export async function buildApp(
     const budget = HEAVY_ROUTE_BUDGETS.find((b) => b.match.test(route.url));
     if (!budget) return;
     const enforce = async (req: FastifyRequest, reply: FastifyReply) => {
-      // Only signed-in sessions spend the group budget. A caller without a valid
-      // token is refused with 401 by the handler, and the global limit (by
-      // address) still covers it, so it must not use up a shared address bucket.
-      const source = sessionTokenOf(req.headers);
-      if (!source || !verifySessionToken(source.token)) return;
+      // Only a live session spends the group budget: the same check the handler
+      // runs (signature, expiry, revocation, account status). A caller without
+      // one is refused with 401 there and still counted by the global limit, so
+      // a stale or revoked token cannot drain its owner's budget.
+      try {
+        extractUser(req);
+      } catch {
+        return;
+      }
       const result = await groupLimiter(budget)(req);
       // isAllowed is only true for allow-listed callers; isExceeded is the limit.
       if (result.isAllowed || !result.isExceeded) return;
