@@ -380,7 +380,7 @@ mindmap
       ▫️ setErrorHandler: canonical envelope
     Persistence boundary
       ▫️ storage mode pg or memory no silent fallback
-      ⚠️ 195 durable - 105 ephemeral endpoints
+      ⚠️ 183 durable - 12 stateless - 105 ephemeral endpoints
     Worker
       ⚠️ 46 job kinds - 3 deliver email
       ▫️ claim: FOR UPDATE SKIP LOCKED + lease fence
