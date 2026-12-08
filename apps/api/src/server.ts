@@ -3515,7 +3515,7 @@ export async function buildApp(
           roles: session.roles,
         });
       }
-      const revoked = revokeCourseCertificate(
+      const checked = revokeCourseCertificate(
         alreadyRevoked ? { ...cert, status: 'verified' } : cert,
         input.reason,
         {
@@ -3525,6 +3525,8 @@ export async function buildApp(
         },
         coursesById.get(cert.courseId)
       );
+      // A retry keeps the stored reason and timestamp, not the retry's.
+      const revoked = alreadyRevoked ? cert : checked;
 
       // The public proof reads the certificate status, so the certificate is
       // revoked first. A failure after this point leaves the evidence still
@@ -3540,7 +3542,11 @@ export async function buildApp(
       // A no-op when it is already revoked.
       const linked = revoked.evidenceId ? evidenceById.get(revoked.evidenceId) : undefined;
       if (linked && linked.status !== 'revoked') {
-        const withdrawn = revokeEvidenceOfCertificate(linked, input.reason, session.userId);
+        const withdrawn = revokeEvidenceOfCertificate(
+          linked,
+          revoked.revocationReason ?? input.reason,
+          session.userId
+        );
         await persist({ kind: 'evidence', value: withdrawn, base: linked });
         await dispatchJob({
           type: 'evidence.propagate',
