@@ -50,8 +50,9 @@ describe('Parked features (TPD-04)', () => {
   });
 
   it('lists only routes that exist, each under a known feature', () => {
-    // 44 at TPD-04, 122 since ADR-042 parked the remaining in-memory modules.
-    expect(PARKED_ROUTES.size).toBe(122);
+    // 44 at TPD-04, 122 since ADR-042 parked the remaining in-memory modules, 121 after
+    // the gamification self-claim route was removed (CF-31).
+    expect(PARKED_ROUTES.size).toBe(121);
     for (const [key, feature] of PARKED_ROUTES) {
       const [method, url] = key.split(' ');
       expect(app.hasRoute({ method: method as never, url }), key).toBe(true);

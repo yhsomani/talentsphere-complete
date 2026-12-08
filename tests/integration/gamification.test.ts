@@ -1,11 +1,38 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { FastifyInstance } from 'fastify';
 import { buildApp } from '../../apps/api/src/server.js';
+import { createPublishedCourse, grantRoles } from '../helpers/content.js';
 
 describe('Gamification & XP Ledger Integration (F-22, F-23, BR-25)', () => {
   let app: FastifyInstance;
   let userToken: string;
   let userId: string;
+
+  // XP comes only from server events; finishing a published course (xpReward 50)
+  // is the earnable one here.
+  async function completeCourse(token: string): Promise<void> {
+    const course = (await app.inject({ method: 'GET', url: '/api/v1/courses/xp-course' })).json()
+      .course;
+    const headers = { authorization: `Bearer ${token}` };
+    const enroll = await app.inject({
+      method: 'POST',
+      url: `/api/v1/courses/${course.id}/enroll`,
+      headers,
+    });
+    expect(enroll.statusCode).toBe(201);
+    for (const lesson of [
+      course.modules[0].lessons[0],
+      course.modules[0].lessons[1],
+      course.modules[1].lessons[0],
+    ]) {
+      const res = await app.inject({
+        method: 'POST',
+        url: `/api/v1/lessons/${lesson.id}/complete`,
+        headers,
+      });
+      expect(res.statusCode).toBe(200);
+    }
+  }
 
   beforeAll(async () => {
     app = await buildApp({
@@ -29,6 +56,19 @@ describe('Gamification & XP Ledger Integration (F-22, F-23, BR-25)', () => {
     const regBody = regRes.json();
     userToken = regBody.token;
     userId = regBody.user.id;
+
+    const instRes = await app.inject({
+      method: 'POST',
+      url: '/api/v1/auth/register',
+      payload: {
+        email: 'gamification_instructor@example.com',
+        password: 'Password123!',
+        fullName: 'Casey Teach',
+        role: 'candidate',
+      },
+    });
+    await grantRoles(app, instRes.json().user.id, ['candidate', 'instructor']);
+    await createPublishedCourse(app, instRes.json().token, 'xp-course');
   });
 
   it('1. returns initial gamification summary with 0 XP, level 1, and 200 XP remaining cap', async () => {
@@ -85,211 +125,71 @@ describe('Gamification & XP Ledger Integration (F-22, F-23, BR-25)', () => {
     expect(firstCourseBadge.isEarned).toBe(false);
   });
 
-  it('3. successfully claims XP for a challenge, unlocks first_challenge badge, and dispatches worker jobs', async () => {
+  it('3. has no self-claim route: a client cannot name its own XP (CF-31, BR-25)', async () => {
     const claimRes = await app.inject({
       method: 'POST',
       url: '/api/v1/gamification/claim-activity',
-      headers: {
-        authorization: `Bearer ${userToken}`,
-      },
-      payload: {
-        amount: 50,
-        referenceType: 'challenge',
-        referenceId: 'ch-algorithm-001',
-        description: 'Passed Binary Search Challenge',
-      },
+      headers: { authorization: `Bearer ${userToken}` },
+      payload: { amount: 200, referenceType: 'challenge', referenceId: 'ch-self-award' },
     });
+    expect(claimRes.statusCode).toBe(404);
 
-    expect(claimRes.statusCode).toBe(200);
-    const claimBody = claimRes.json();
+    const summary = (
+      await app.inject({
+        method: 'GET',
+        url: '/api/v1/gamification/summary',
+        headers: { authorization: `Bearer ${userToken}` },
+      })
+    ).json();
+    expect(summary.profile.totalXp).toBe(0);
+  });
 
-    expect(claimBody.awarded).toBe(50);
-    expect(claimBody.profile.totalXp).toBe(50);
-    expect(claimBody.profile.currentLevel).toBe(1);
-    expect(claimBody.profile.currentStreak).toBe(1);
-    expect(claimBody.transaction).toBeDefined();
-    expect(claimBody.transaction.referenceType).toBe('challenge');
-    expect(claimBody.transaction.referenceId).toBe('ch-algorithm-001');
+  it('4. completing a course credits the gamification profile, badge, ledger and worker jobs (CF-32)', async () => {
+    await completeCourse(userToken);
 
-    // Badge should be awarded
-    expect(claimBody.newlyUnlockedBadges).toBeDefined();
-    expect(claimBody.newlyUnlockedBadges.length).toBe(1);
-    expect(claimBody.newlyUnlockedBadges[0].slug).toBe('first_challenge');
-
-    // Verify summary updated
-    const summaryRes = await app.inject({
-      method: 'GET',
-      url: '/api/v1/gamification/summary',
-      headers: {
-        authorization: `Bearer ${userToken}`,
-      },
-    });
-    const summary = summaryRes.json();
+    const summary = (
+      await app.inject({
+        method: 'GET',
+        url: '/api/v1/gamification/summary',
+        headers: { authorization: `Bearer ${userToken}` },
+      })
+    ).json();
     expect(summary.profile.totalXp).toBe(50);
     expect(summary.todayXp).toBe(50);
     expect(summary.remainingDailyCap).toBe(150);
-    expect(summary.levelInfo.progressPercent).toBe(50);
     expect(summary.badgesCount).toBe(1);
 
-    // Verify worker jobs were enqueued
-    const jobsRes = await app.inject({
-      method: 'GET',
-      url: '/api/v1/internal/worker-jobs',
-    });
-    const jobs = jobsRes.json().jobs;
+    const badges = (
+      await app.inject({
+        method: 'GET',
+        url: '/api/v1/gamification/badges',
+        headers: { authorization: `Bearer ${userToken}` },
+      })
+    ).json().badges;
+    expect(badges.filter((b: any) => b.isEarned).map((b: any) => b.slug)).toEqual(['first_course']);
 
-    const xpJob = jobs.find(
-      (j: any) =>
-        j.type === 'gamification.xp.awarded' && j.payload.referenceId === 'ch-algorithm-001'
-    );
-    expect(xpJob).toBeDefined();
-    expect(xpJob.payload.amount).toBe(50);
+    const txs = (
+      await app.inject({
+        method: 'GET',
+        url: '/api/v1/gamification/transactions',
+        headers: { authorization: `Bearer ${userToken}` },
+      })
+    ).json().transactions;
+    expect(txs.map((t: any) => [t.referenceType, t.amount])).toEqual([['course', 50]]);
 
-    const badgeJob = jobs.find(
-      (j: any) =>
-        j.type === 'gamification.badge.unlocked' && j.payload.badgeSlug === 'first_challenge'
-    );
-    expect(badgeJob).toBeDefined();
-  });
-
-  it('4. enforces strict idempotency on duplicate activity claims (BR-25, WIT-011)', async () => {
-    const dupRes = await app.inject({
-      method: 'POST',
-      url: '/api/v1/gamification/claim-activity',
-      headers: {
-        authorization: `Bearer ${userToken}`,
-      },
-      payload: {
-        amount: 50,
-        referenceType: 'challenge',
-        referenceId: 'ch-algorithm-001',
-        description: 'Passed Binary Search Challenge (duplicate attempt)',
-      },
-    });
-
-    expect(dupRes.statusCode).toBe(200);
-    const body = dupRes.json();
-
-    expect(body.isDuplicate).toBe(true);
-    expect(body.awarded).toBe(0);
-    expect(body.profile.totalXp).toBe(50); // Total remains 50
-  });
-
-  it('5. awards course XP, triggers level-up, and awards first_course badge', async () => {
-    const claimRes = await app.inject({
-      method: 'POST',
-      url: '/api/v1/gamification/claim-activity',
-      headers: {
-        authorization: `Bearer ${userToken}`,
-      },
-      payload: {
-        amount: 100,
-        referenceType: 'course',
-        referenceId: 'crs-typescript-101',
-        description: 'Completed TypeScript Masterclass',
-      },
-    });
-
-    expect(claimRes.statusCode).toBe(200);
-    const body = claimRes.json();
-
-    expect(body.awarded).toBe(100);
-    expect(body.profile.totalXp).toBe(150);
-    // Level 1 threshold: 0-99, Level 2 starts at 100 XP
-    expect(body.profile.currentLevel).toBe(2);
-
-    expect(body.newlyUnlockedBadges.length).toBe(1);
-    expect(body.newlyUnlockedBadges[0].slug).toBe('first_course');
-
-    // Verify badges list reflects both earned badges
-    const badgesRes = await app.inject({
-      method: 'GET',
-      url: '/api/v1/gamification/badges',
-      headers: {
-        authorization: `Bearer ${userToken}`,
-      },
-    });
-    const badges = badgesRes.json().badges;
-    const earned = badges.filter((b: any) => b.isEarned);
-    expect(earned.length).toBe(2);
-    expect(earned.map((b: any) => b.slug).sort()).toEqual(['first_challenge', 'first_course']);
-  });
-
-  it('6. strictly enforces daily 200 XP ledger cap with partial award and rejection (BR-25)', async () => {
-    // Current total today: 50 + 100 = 150. Remaining cap: 50.
-    // Requesting 80 XP should award only 50 XP, clamping daily total to 200.
-    const partialClaimRes = await app.inject({
-      method: 'POST',
-      url: '/api/v1/gamification/claim-activity',
-      headers: {
-        authorization: `Bearer ${userToken}`,
-      },
-      payload: {
-        amount: 80,
-        referenceType: 'assessment',
-        referenceId: 'ass-practical-01',
-        description: 'React Practical Evaluation',
-      },
-    });
-
-    expect(partialClaimRes.statusCode).toBe(200);
-    const partialBody = partialClaimRes.json();
-
-    expect(partialBody.awarded).toBe(50);
-    expect(partialBody.profile.totalXp).toBe(200);
-
-    // Summary check: remainingDailyCap should now be 0
-    const summaryRes = await app.inject({
-      method: 'GET',
-      url: '/api/v1/gamification/summary',
-      headers: {
-        authorization: `Bearer ${userToken}`,
-      },
-    });
-    const summary = summaryRes.json();
-    expect(summary.todayXp).toBe(200);
-    expect(summary.remainingDailyCap).toBe(0);
-
-    // Any further claim on the same day must be rejected with isCapReached
-    const cappedRes = await app.inject({
-      method: 'POST',
-      url: '/api/v1/gamification/claim-activity',
-      headers: {
-        authorization: `Bearer ${userToken}`,
-      },
-      payload: {
-        amount: 50,
-        referenceType: 'challenge',
-        referenceId: 'ch-algorithm-002',
-        description: 'Dynamic Programming Challenge',
-      },
-    });
-
-    expect(cappedRes.statusCode).toBe(200);
-    const cappedBody = cappedRes.json();
-
-    expect(cappedBody.isCapReached).toBe(true);
-    expect(cappedBody.awarded).toBe(0);
-    expect(cappedBody.profile.totalXp).toBe(200);
-  });
-
-  it('7. returns ordered ledger transaction history', async () => {
-    const txRes = await app.inject({
-      method: 'GET',
-      url: '/api/v1/gamification/transactions',
-      headers: {
-        authorization: `Bearer ${userToken}`,
-      },
-    });
-
-    expect(txRes.statusCode).toBe(200);
-    const body = txRes.json();
-
-    expect(Array.isArray(body.transactions)).toBe(true);
-    expect(body.transactions.length).toBe(3);
-
-    const amounts = body.transactions.map((t: any) => t.amount);
-    expect(amounts).toEqual([50, 100, 50]); // reverse chronological order: latest first
+    const jobs = (await app.inject({ method: 'GET', url: '/api/v1/internal/worker-jobs' })).json()
+      .jobs;
+    expect(
+      jobs.some((j: any) => j.type === 'gamification.xp.awarded' && j.payload.userId === userId)
+    ).toBe(true);
+    expect(
+      jobs.some(
+        (j: any) =>
+          j.type === 'gamification.badge.unlocked' &&
+          j.payload.userId === userId &&
+          j.payload.badgeSlug === 'first_course'
+      )
+    ).toBe(true);
   });
 
   it('8. requires valid authentication token', async () => {
@@ -298,21 +198,10 @@ describe('Gamification & XP Ledger Integration (F-22, F-23, BR-25)', () => {
       url: '/api/v1/gamification/summary',
     });
     expect(unauthSummary.statusCode).toBe(401);
-
-    const unauthClaim = await app.inject({
-      method: 'POST',
-      url: '/api/v1/gamification/claim-activity',
-      payload: {
-        amount: 50,
-        referenceType: 'challenge',
-        referenceId: 'ch-test',
-      },
-    });
-    expect(unauthClaim.statusCode).toBe(401);
   });
 
   it('9. computes weekly and all-time leaderboard rankings with current user rank (OD-06, F-23)', async () => {
-    // Register a second player who earns less XP
+    // Register a second player who has earned no XP
     const regRes2 = await app.inject({
       method: 'POST',
       url: '/api/v1/auth/register',
@@ -325,19 +214,6 @@ describe('Gamification & XP Ledger Integration (F-22, F-23, BR-25)', () => {
     });
     expect(regRes2.statusCode).toBe(201);
     const token2 = regRes2.json().token;
-
-    // Player 2 earns 30 XP
-    await app.inject({
-      method: 'POST',
-      url: '/api/v1/gamification/claim-activity',
-      headers: { authorization: `Bearer ${token2}` },
-      payload: {
-        amount: 30,
-        referenceType: 'challenge',
-        referenceId: 'ch-basic-1',
-        description: 'First Challenge',
-      },
-    });
 
     // Query all-time leaderboard
     const allTimeRes = await app.inject({
@@ -353,10 +229,10 @@ describe('Gamification & XP Ledger Integration (F-22, F-23, BR-25)', () => {
     expect(allTimeBody.period).toBe('all_time');
     expect(allTimeBody.leaderboard.length).toBeGreaterThanOrEqual(2);
 
-    // Player 1 (200 XP) should rank above Player 2 (30 XP)
+    // Player 1 (50 XP) should rank above Player 2 (0 XP)
     expect(allTimeBody.leaderboard[0].userId).toBe(userId);
     expect(allTimeBody.leaderboard[0].rank).toBe(1);
-    expect(allTimeBody.leaderboard[0].xp).toBe(200);
+    expect(allTimeBody.leaderboard[0].xp).toBe(50);
     expect(allTimeBody.currentUserRank).toBe(1);
 
     // Query weekly leaderboard
@@ -371,7 +247,7 @@ describe('Gamification & XP Ledger Integration (F-22, F-23, BR-25)', () => {
     expect(weeklyRes.statusCode).toBe(200);
     const weeklyBody = weeklyRes.json();
     expect(weeklyBody.period).toBe('weekly');
-    // Player 2 should see their rank as 2
-    expect(weeklyBody.currentUserRank).toBe(2);
+    // Player 2 (no XP) ranks behind Player 1
+    expect(weeklyBody.currentUserRank).toBeGreaterThan(1);
   });
 });

@@ -1,6 +1,7 @@
 /**
  * Gamification: XP summary, transactions, badges, leaderboard and activity
- * claims (F-22, F-23, BR-25, WF-11). Moved out of server.ts with no behaviour
+ * claims (F-22, F-23, BR-25, WF-11). XP is issued only by server events through
+ * createXpAwarder (CF-31, CF-32); there is no self-claim route. Moved out of server.ts with no behaviour
  * change (ADR-022, plan TS-12). The gamification, badge and XP Maps stay owned
  * by server.ts (settings, account erasure and the challenge and LMS routes use
  * them); these routes update them in place, as before.
@@ -21,13 +22,9 @@ import {
   type UserBadge,
   type XpTransaction,
 } from '@talentsphere/domain';
-import {
-  ClaimGamificationActivityInputSchema,
-  GetLeaderboardQuerySchema,
-} from '@talentsphere/contracts';
+import { GetLeaderboardQuerySchema } from '@talentsphere/contracts';
 
-export interface GamificationRouteDeps {
-  extractUser(req: FastifyRequest): AuthPayload;
+export interface XpAwarderDeps {
   dispatchJob(event: {
     type: string;
     payload: Record<string, unknown>;
@@ -38,9 +35,16 @@ export interface GamificationRouteDeps {
   badgesById: ReadonlyMap<string, Badge>;
   userBadgesByUserId: Map<string, UserBadge[]>;
   xpTransactionsByUserId: Map<string, XpTransaction[]>;
+  connectionsByUserId: ReadonlyMap<string, Connection[]>;
+}
+
+export interface GamificationRouteDeps extends Pick<
+  XpAwarderDeps,
+  'getOrCreateGamificationProfile' | 'badgesById' | 'userBadgesByUserId' | 'xpTransactionsByUserId'
+> {
+  extractUser(req: FastifyRequest): AuthPayload;
   usersById: ReadonlyMap<string, { email: string }>;
   profilesByUserId: ReadonlyMap<string, { fullName?: string }>;
-  connectionsByUserId: ReadonlyMap<string, Connection[]>;
 }
 
 export function registerGamificationRoutes(
@@ -49,15 +53,12 @@ export function registerGamificationRoutes(
 ): void {
   const {
     extractUser,
-    dispatchJob,
     getOrCreateGamificationProfile,
-    gamificationProfilesByUserId,
     badgesById,
     userBadgesByUserId,
     xpTransactionsByUserId,
     usersById,
     profilesByUserId,
-    connectionsByUserId,
   } = deps;
 
   app.get('/api/v1/gamification/summary', async (req: FastifyRequest, reply: FastifyReply) => {
@@ -145,119 +146,120 @@ export function registerGamificationRoutes(
       totalParticipants: records.length,
     });
   });
+}
 
-  app.post(
-    '/api/v1/gamification/claim-activity',
-    async (req: FastifyRequest, reply: FastifyReply) => {
-      const session = extractUser(req);
-      const input = ClaimGamificationActivityInputSchema.parse(req.body || {});
+export interface XpAwardInput {
+  userId: string;
+  amount: number;
+  referenceType: string;
+  referenceId: string;
+  description?: string;
+}
 
-      const profile = getOrCreateGamificationProfile(session.userId);
-      const existingTxs = xpTransactionsByUserId.get(session.userId) || [];
+export interface XpAwardOutcome {
+  awarded: number;
+  isDuplicate: boolean;
+  isCapReached: boolean;
+}
 
-      const result = processXpAward({
-        userId: session.userId,
-        amount: input.amount,
-        referenceType: input.referenceType,
-        referenceId: input.referenceId,
-        description: input.description,
-        profile,
-        existingTransactions: existingTxs,
+/**
+ * The only way XP is issued (CF-31, CF-32, BR-25). Server events call it after
+ * the thing that earns XP has happened (a challenge submitted, a course
+ * completed); no client can name an amount. One award per (user, referenceType,
+ * referenceId), 200 XP a day, and the gamification profile, badges and jobs
+ * update together.
+ */
+export function createXpAwarder(
+  deps: XpAwarderDeps
+): (input: XpAwardInput) => Promise<XpAwardOutcome> {
+  const {
+    dispatchJob,
+    getOrCreateGamificationProfile,
+    gamificationProfilesByUserId,
+    badgesById,
+    userBadgesByUserId,
+    xpTransactionsByUserId,
+    connectionsByUserId,
+  } = deps;
+
+  return async (input) => {
+    const profile = getOrCreateGamificationProfile(input.userId);
+    const existingTxs = xpTransactionsByUserId.get(input.userId) || [];
+
+    const result = processXpAward({
+      userId: input.userId,
+      amount: input.amount,
+      referenceType: input.referenceType,
+      referenceId: input.referenceId,
+      description: input.description,
+      profile,
+      existingTransactions: existingTxs,
+    });
+    if (result.isDuplicate || result.isCapReached || !result.transaction) {
+      return {
+        awarded: 0,
+        isDuplicate: result.isDuplicate,
+        isCapReached: result.isCapReached,
+      };
+    }
+
+    existingTxs.unshift(result.transaction);
+    xpTransactionsByUserId.set(input.userId, existingTxs);
+    gamificationProfilesByUserId.set(input.userId, result.updatedProfile);
+
+    const userBadges = userBadgesByUserId.get(input.userId) || [];
+    const completedChallengesCount = existingTxs.filter(
+      (t) => t.referenceType === 'challenge'
+    ).length;
+    const completedCoursesCount = existingTxs.filter((t) => t.referenceType === 'course').length;
+    const connectionsCount = (connectionsByUserId.get(input.userId) || []).filter(
+      (c) => c.status === 'accepted'
+    ).length;
+
+    const newlyEligible = evaluateEligibleBadges(
+      {
+        totalXp: result.updatedProfile.totalXp,
+        completedChallengesCount,
+        completedCoursesCount,
+        currentStreak: result.updatedProfile.currentStreak,
+        connectionsCount,
+      },
+      Array.from(badgesById.values()),
+      userBadges.map((b) => b.badgeId)
+    );
+
+    const now = new Date().toISOString();
+    for (const badge of newlyEligible) {
+      userBadges.push({
+        id: crypto.randomUUID(),
+        userId: input.userId,
+        badgeId: badge.id,
+        awardedAt: now,
       });
-
-      if (result.isDuplicate) {
-        return reply.status(200).send({
-          message: 'XP already credited for this activity.',
-          awarded: 0,
-          isDuplicate: true,
-          transaction: result.transaction,
-          profile,
-        });
-      }
-
-      if (result.isCapReached) {
-        return reply.status(200).send({
-          message: `Daily XP cap reached (${DAILY_XP_CAP} XP/day). No additional XP awarded.`,
-          awarded: 0,
-          isCapReached: true,
-          profile,
-        });
-      }
-
-      // Persist transaction
-      if (result.transaction) {
-        existingTxs.unshift(result.transaction);
-        xpTransactionsByUserId.set(session.userId, existingTxs);
-      }
-      gamificationProfilesByUserId.set(session.userId, result.updatedProfile);
-
-      // Check eligible badges
-      const userBadges = userBadgesByUserId.get(session.userId) || [];
-      const alreadyAwardedIds = userBadges.map((b) => b.badgeId);
-
-      const completedChallengesCount = existingTxs.filter(
-        (t) => t.referenceType === 'challenge' || t.referenceType === 'challenge_completion'
-      ).length;
-      const completedCoursesCount = existingTxs.filter(
-        (t) => t.referenceType === 'course' || t.referenceType === 'course_completion'
-      ).length;
-      const connectionsCount = (connectionsByUserId.get(session.userId) || []).filter(
-        (c) => c.status === 'accepted'
-      ).length;
-
-      const newlyEligible = evaluateEligibleBadges(
-        {
-          totalXp: result.updatedProfile.totalXp,
-          completedChallengesCount,
-          completedCoursesCount,
-          currentStreak: result.updatedProfile.currentStreak,
-          connectionsCount,
-        },
-        Array.from(badgesById.values()),
-        alreadyAwardedIds
-      );
-
-      const now = new Date().toISOString();
-      for (const badge of newlyEligible) {
-        const ub: UserBadge = {
-          id: crypto.randomUUID(),
-          userId: session.userId,
-          badgeId: badge.id,
-          awardedAt: now,
-        };
-        userBadges.push(ub);
-
-        await dispatchJob({
-          type: 'gamification.badge.unlocked',
-          payload: {
-            userId: session.userId,
-            badgeId: badge.id,
-            badgeSlug: badge.slug,
-            badgeName: badge.name,
-          },
-          enqueuedAt: now,
-        });
-      }
-      userBadgesByUserId.set(session.userId, userBadges);
-
       await dispatchJob({
-        type: 'gamification.xp.awarded',
+        type: 'gamification.badge.unlocked',
         payload: {
-          userId: session.userId,
-          amount: result.awardedAmount,
-          referenceType: input.referenceType,
-          referenceId: input.referenceId,
+          userId: input.userId,
+          badgeId: badge.id,
+          badgeSlug: badge.slug,
+          badgeName: badge.name,
         },
         enqueuedAt: now,
       });
-
-      return reply.status(200).send({
-        message: `Successfully awarded ${result.awardedAmount} XP`,
-        awarded: result.awardedAmount,
-        transaction: result.transaction,
-        profile: result.updatedProfile,
-        newlyUnlockedBadges: newlyEligible,
-      });
     }
-  );
+    userBadgesByUserId.set(input.userId, userBadges);
+
+    await dispatchJob({
+      type: 'gamification.xp.awarded',
+      payload: {
+        userId: input.userId,
+        amount: result.awardedAmount,
+        referenceType: input.referenceType,
+        referenceId: input.referenceId,
+      },
+      enqueuedAt: now,
+    });
+
+    return { awarded: result.awardedAmount, isDuplicate: false, isCapReached: false };
+  };
 }

@@ -46,7 +46,6 @@ const routes: Record<ParkedFeatureKey, readonly string[]> = {
     'GET /api/v1/gamification/transactions',
     'GET /api/v1/gamification/badges',
     'GET /api/v1/gamification/leaderboard',
-    'POST /api/v1/gamification/claim-activity',
   ],
   FEATURE_MARKET_INSIGHTS: [
     'GET /api/v1/salaries/benchmarks',

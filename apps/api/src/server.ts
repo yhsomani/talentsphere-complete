@@ -38,7 +38,7 @@ import { registerResumeRoutes } from './resume-routes.js';
 import { registerNotificationRoutes } from './notification-routes.js';
 import { registerChallengeRoutes } from './challenge-routes.js';
 import { registerSalaryRoutes } from './salary-routes.js';
-import { registerGamificationRoutes } from './gamification-routes.js';
+import { createXpAwarder, registerGamificationRoutes } from './gamification-routes.js';
 import { registerActivityRoutes } from './activity-routes.js';
 import { registerAnalyticsRoutes } from './analytics-routes.js';
 import { registerReferralRoutes } from './referral-routes.js';
@@ -138,7 +138,6 @@ import {
   AssessmentSession,
   XpTransaction,
   assertAIAssistanceAllowed,
-  calculateCappedXp,
   Course,
   CourseModule,
   Lesson,
@@ -2800,6 +2799,8 @@ export async function buildApp(
   const assessmentSessionsById = new Map<string, AssessmentSession>();
   const assessmentSessionsByCandidateId = new Map<string, AssessmentSession[]>();
   const xpTransactionsByUserId = new Map<string, XpTransaction[]>();
+  // Set once the gamification state below exists; handlers run after boot.
+  let awardXp: ReturnType<typeof createXpAwarder>;
 
   // No challenge is pre-loaded: the arena lists only challenges an admin created.
 
@@ -2813,7 +2814,7 @@ export async function buildApp(
     challengesBySlug,
     assessmentSessionsById,
     assessmentSessionsByCandidateId,
-    xpTransactionsByUserId,
+    awardXp: (input) => awardXp(input),
     profilesByUserId,
     skillsById,
     evidenceBySubjectId,
@@ -3360,23 +3361,16 @@ export async function buildApp(
         certificatesByEnrollmentId.set(enrollment.id, certificate);
         certificatesByProofHash.set(certificate.verificationProofHash, certificate);
 
-        // Award XP bonus capped by 200 XP/day (BR-25)
-        const userTxs = xpTransactionsByUserId.get(session.userId) || [];
-        awardedXp = calculateCappedXp(course.xpReward, userTxs, 200);
-
-        if (awardedXp > 0) {
-          const tx: XpTransaction = {
-            id: crypto.randomUUID(),
+        // Server-issued XP: once per course, 200 XP/day (BR-25, CF-32).
+        awardedXp = (
+          await awardXp({
             userId: session.userId,
-            amount: awardedXp,
+            amount: course.xpReward,
             referenceType: 'course',
             referenceId: course.id,
             description: `Completed course "${course.title}"`,
-            createdAt: now,
-          };
-          userTxs.push(tx);
-          xpTransactionsByUserId.set(session.userId, userTxs);
-        }
+          })
+        ).awarded;
 
         await dispatchJob({
           type: 'lms.course.completed',
@@ -4394,14 +4388,20 @@ export async function buildApp(
 
   registerGamificationRoutes(app, {
     extractUser,
+    getOrCreateGamificationProfile,
+    badgesById,
+    userBadgesByUserId,
+    xpTransactionsByUserId,
+    usersById,
+    profilesByUserId,
+  });
+  awardXp = createXpAwarder({
     dispatchJob,
     getOrCreateGamificationProfile,
     gamificationProfilesByUserId,
     badgesById,
     userBadgesByUserId,
     xpTransactionsByUserId,
-    usersById,
-    profilesByUserId,
     connectionsByUserId,
   });
 

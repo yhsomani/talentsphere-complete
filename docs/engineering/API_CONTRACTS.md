@@ -453,7 +453,6 @@ Measured at `6078e2e` (2026-12-02): 301 literal registrations, 298 unique method
 | `GET /api/v1/gamification/transactions` | handler | E |
 | `GET /api/v1/gamification/badges` | handler | E |
 | `GET /api/v1/gamification/leaderboard` | `GetLeaderboardQuerySchema` | E |
-| `POST /api/v1/gamification/claim-activity` | `ClaimGamificationActivityInputSchema` | E |
 | `GET /api/v1/settings` | handler | P |
 | `PATCH /api/v1/settings` | `UpdateUserSettingsInputSchema` | P |
 | `POST /api/v1/settings/export` | `RequestDataExportInputSchema` | E |
