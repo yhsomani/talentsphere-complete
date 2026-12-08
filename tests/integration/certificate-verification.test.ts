@@ -185,4 +185,24 @@ describe('Integration: Certificate Verification & Public Proofs (F-52, S-02, BR-
       'Irregularity identified in module progress evaluation.'
     );
   });
+
+  it('also withdraws the evidence the certificate was minted with (CF-41)', async () => {
+    const res = await app.inject({
+      method: 'GET',
+      url: `/api/v1/evidence/subject/${candidateProfileId}`,
+      headers: { authorization: `Bearer ${candidateToken}` },
+    });
+    expect(res.statusCode).toBe(200);
+    const items = JSON.parse(res.payload).evidence as Array<{
+      type: string;
+      status: string;
+      metadata?: { revocationReason?: string };
+    }>;
+    const completion = items.filter((e) => e.type === 'course_completion');
+    expect(completion.length).toBeGreaterThan(0);
+    for (const e of completion) {
+      expect(e.status).toBe('revoked');
+      expect(e.metadata?.revocationReason).toContain('Certificate revoked');
+    }
+  });
 });

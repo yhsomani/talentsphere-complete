@@ -91,6 +91,7 @@ Gaps computed from the regenerated [feature catalog](../mindmap/catalog/FEATURE_
 | T-069 | Atomic audit for feature-flag and maintenance changes (GAP-242) | P2 | GAP-242 | IMPLEMENTED | New `featureFlag` core op commits with the `adminAudit` row. Pg test added; run against local PostgreSQL 16 (6/6). Unit, integration and security suites pass (1793), lint and types clean. |
 | T-070 | Per-account budgets for heavy routes and a true k label on suppressed cells (GAP-243) | P3 | GAP-243 | IMPLEMENTED | One `onRoute` hook in `buildApp`, registered before the rate-limit plugin. Budgets are fixed constants, not env settings. Unit, integration and security suites pass (1795), lint and types clean. |
 | T-071 | Limits on moderation scan and report submission (GAP-244) | P3 | GAP-244 | IMPLEMENTED | Route budgets plus a domain cap of 25 open reports per reporter. Suites pass, lint and types clean. |
+| T-072 | Re-verify CF-31 to CF-45; fix stealth pooling and certificate-evidence revocation (GAP-245, GAP-246) | P2 | GAP-245, GAP-246 | IMPLEMENTED | CF-34, CF-38, CF-44 found already fixed and marked in `06-route-authorization.md`; CF-41 and the stealth part of CF-44 fixed here. CF-31, 32, 33, 35, 36, 37, 39, 40, 42, 43 need owner decisions and are unchanged. |
 
 ## Documentation work completed
 

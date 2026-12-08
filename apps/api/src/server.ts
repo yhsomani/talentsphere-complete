@@ -123,6 +123,7 @@ import {
   type SkillSignal,
   disputeEvidence,
   revokeEvidence,
+  revokeEvidenceOfCertificate,
   generatePublicProof,
   createSkillRelationship,
   traverseSkillGraph,
@@ -3501,8 +3502,21 @@ export async function buildApp(
 
       const input = RevokeCertificateInputSchema.parse(req.body);
 
-      const revoked = revokeCourseCertificate(
-        cert,
+      // A certificate already revoked reaches here only to finish the
+      // evidence step a failed earlier attempt left undone (CF-41). The
+      // authorisation and reason checks still run, on a copy that is not yet
+      // revoked.
+      const alreadyRevoked = cert.status === 'revoked';
+      const pendingEvidence = cert.evidenceId ? evidenceById.get(cert.evidenceId) : undefined;
+      if (alreadyRevoked && (!pendingEvidence || pendingEvidence.status === 'revoked')) {
+        // Nothing left to finish: the domain rule rejects the repeat.
+        revokeCourseCertificate(cert, input.reason, {
+          userId: session.userId,
+          roles: session.roles,
+        });
+      }
+      const checked = revokeCourseCertificate(
+        alreadyRevoked ? { ...cert, status: 'verified' } : cert,
         input.reason,
         {
           userId: session.userId,
@@ -3511,11 +3525,35 @@ export async function buildApp(
         },
         coursesById.get(cert.courseId)
       );
+      // A retry keeps the stored reason and timestamp, not the retry's.
+      const revoked = alreadyRevoked ? cert : checked;
 
-      await storage.lms.revokeCertificate(revoked, session.userId);
-      certificatesByNumber.set(revoked.certificateNumber, revoked);
-      certificatesByProofHash.set(revoked.verificationProofHash, revoked);
-      if (revoked.enrollmentId) certificatesByEnrollmentId.set(revoked.enrollmentId, revoked);
+      // The public proof reads the certificate status, so the certificate is
+      // revoked first. A failure after this point leaves the evidence still
+      // standing, which a retry of this route finishes (CF-41).
+      if (!alreadyRevoked) {
+        await storage.lms.revokeCertificate(revoked, session.userId);
+        certificatesByNumber.set(revoked.certificateNumber, revoked);
+        certificatesByProofHash.set(revoked.verificationProofHash, revoked);
+        if (revoked.enrollmentId) certificatesByEnrollmentId.set(revoked.enrollmentId, revoked);
+      }
+
+      // The evidence the certificate was minted with stops vouching for it.
+      // A no-op when it is already revoked.
+      const linked = revoked.evidenceId ? evidenceById.get(revoked.evidenceId) : undefined;
+      if (linked && linked.status !== 'revoked') {
+        const withdrawn = revokeEvidenceOfCertificate(
+          linked,
+          revoked.revocationReason ?? input.reason,
+          session.userId
+        );
+        await persist({ kind: 'evidence', value: withdrawn, base: linked });
+        await dispatchJob({
+          type: 'evidence.propagate',
+          payload: { evidenceId: withdrawn.id, status: withdrawn.status },
+          enqueuedAt: new Date().toISOString(),
+        });
+      }
 
       auditLogs.push({
         event: 'certificate.revoked',
@@ -4106,6 +4144,7 @@ export async function buildApp(
     orgMembershipsByUserId,
     profilesByUserId,
     viewerIsConnected,
+    candidateInStealth,
     jobsByOrgId,
     applicationsByCandidateId,
     evidenceBySubjectId,
@@ -4129,6 +4168,21 @@ export async function buildApp(
   const HIRING_ROLES = ['recruiter', 'hiring_manager'];
   const candidateProfileFor = (candidateId: string) =>
     profilesByUserId.get(candidateId) ?? profilesById.get(candidateId);
+  /**
+   * Stealth is declared by the candidate when they classify themselves
+   * (segment "stealth"); the settings flag is read too, for when it exists.
+   * Nothing wrote the settings flag, so checking it alone hid no one (review R2-2).
+   * A function declaration so the talent-pool routes, registered above, can
+   * take it as a dependency; it only runs while serving a request.
+   */
+  function candidateInStealth(profile: { id: string; userId: string }): boolean {
+    const declared =
+      candidateSegmentationsById.get(profile.userId) ?? candidateSegmentationsById.get(profile.id);
+    return (
+      (userSettingsByUserId.get(profile.userId) as any)?.stealthMode === true ||
+      declared?.engagementSegment === 'stealth'
+    );
+  }
   const mayProfileCandidate = (session: AuthPayload, candidateId: string): boolean => {
     const profile = candidateProfileFor(candidateId);
     if (session.userId === (profile?.userId ?? candidateId)) return true;
@@ -4140,16 +4194,8 @@ export async function buildApp(
       return !!job && orgIds.has(job.orgId);
     });
     if (appliedHere) return true;
-    // Stealth is declared by the candidate when they classify themselves
-    // (segment "stealth"); the settings flag is read too, for when it exists.
-    // Nothing wrote the settings flag, so checking it alone hid no one (review R2-2).
-    const declared =
-      candidateSegmentationsById.get(profile.userId) ?? candidateSegmentationsById.get(profile.id);
-    const stealth =
-      (userSettingsByUserId.get(profile.userId) as any)?.stealthMode === true ||
-      declared?.engagementSegment === 'stealth';
     return (
-      !stealth &&
+      !candidateInStealth(profile) &&
       canViewProfile(profile, session.userId, session.roles, {
         isConnected: viewerIsConnected(session.userId, profile),
         hasHiringMembership: hasHiringMembership(session.userId),

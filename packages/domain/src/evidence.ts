@@ -338,6 +338,33 @@ export function revokeEvidence(
 }
 
 /**
+ * Withdraws the evidence a revoked certificate was minted with (CF-41), so the
+ * record cannot keep vouching for a credential that no longer stands. The
+ * caller has already passed the certificate's own authorisation
+ * (`revokeCourseCertificate`), so no second actor check runs here. Returns the
+ * record unchanged when it is already revoked, which makes a retry safe.
+ */
+export function revokeEvidenceOfCertificate(
+  evidence: Evidence,
+  reason: string,
+  revokedBy: string
+): Evidence {
+  if (evidence.status === 'revoked') return evidence;
+  const now = new Date().toISOString();
+  return {
+    ...evidence,
+    status: 'revoked',
+    metadata: {
+      ...evidence.metadata,
+      revocationReason: `Certificate revoked: ${reason.trim()}`,
+      revokedBy,
+      revokedAt: now,
+    },
+    updatedAt: now,
+  };
+}
+
+/**
  * Refuses evidence that can no longer support an application: a revoked or
  * expired record (C-12). Pending and disputed records stay attachable; a
  * dispute is unresolved, not a finding that the record is false.
