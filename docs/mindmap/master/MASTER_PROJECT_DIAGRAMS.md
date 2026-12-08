@@ -20,7 +20,7 @@ The master mind map as Mermaid only, generated from the graph by `tools/mermaid_
 
 ```mermaid
 flowchart LR
-  HUB(("COMPLETE PROJECT ECOSYSTEM<br/>TalentSphere<br/>2,894 nodes - 7,498 edges")):::hub
+  HUB(("COMPLETE PROJECT ECOSYSTEM<br/>TalentSphere<br/>2,920 nodes - 7,686 edges")):::hub
   ZA["PRODUCT and EXPERIENCE"]:::grpA
   HUB ==> ZA
   B01["01 PROJECT OVERVIEW<br/>architecture/BACKEND_ARCHITECTURE.md"]:::grpA
@@ -79,17 +79,17 @@ flowchart LR
 ```mermaid
 flowchart LR
   R["ROLE (12)"]:::grpA -->|"AUTHORIZES 233"| S["SCR (33)"]:::grpA
-  S -->|"CALLS 112"| P["API (301)"]:::api
-  I["INT (240)"]:::grpA -->|"TRIGGERS 99"| P
-  J["JOUR (119)"]:::grpA -->|"NAVIGATES_TO 140"| S
-  P -->|"VALIDATES 140"| SC["SCH (149)"]:::grpB
-  P -->|"CALLS 572"| RU["RULE (334)"]:::grpB
-  P -->|"CALLS 94"| SV["SVC (137)"]:::grpB
-  P -->|"TRIGGERS 47"| JB["job kinds"]:::grpB
-  SV -->|"READS/WRITES 142"| D["DB (118)"]:::grpC
-  P -->|"WRITES via persist kind 93"| D
-  P -->|"PRODUCES 385"| E["ERR (263)"]:::bad
-  P -->|"TESTED_BY 1,522"| T["TEST (283)"]:::grpC
+  S -->|"CALLS 112"| P["API (300)"]:::api
+  I["INT (243)"]:::grpA -->|"TRIGGERS 99"| P
+  J["JOUR (122)"]:::grpA -->|"NAVIGATES_TO 153"| S
+  P -->|"VALIDATES 139"| SC["SCH (148)"]:::grpB
+  P -->|"CALLS 570"| RU["RULE (335)"]:::grpB
+  P -->|"CALLS 94"| SV["SVC (142)"]:::grpB
+  P -->|"TRIGGERS 48"| JB["job kinds"]:::grpB
+  SV -->|"READS/WRITES 152"| D["DB (118)"]:::grpC
+  P -->|"WRITES via persist kind 95"| D
+  P -->|"PRODUCES 385"| E["ERR (262)"]:::bad
+  P -->|"TESTED_BY 1,632"| T["TEST (301)"]:::grpC
   classDef grpA fill:#e8f1fd,stroke:#1565c0,color:#1b2733,stroke-width:2px;
   classDef grpB fill:#f3eafa,stroke:#6a1b9a,color:#1b2733,stroke-width:2px;
   classDef grpC fill:#e3f5f2,stroke:#00796b,color:#1b2733,stroke-width:2px;
@@ -112,8 +112,8 @@ mindmap
       ✅ apps/web - React 19 + Vite PWA
       ✅ apps/worker - Background-job worker FOR UPDATE SKIP LOCKED
     Stack package.json
-      ▫️ React 19.3.0 - Vite 6.4.3 - router 7.18.4
-      ▫️ Fastify 5.12.5 - pg 8.23.1 - zod 3.25.76
+      ▫️ React 19.3.1 - Vite 8.4.1 - router 7.18.7
+      ▫️ Fastify 5.12.8 - pg 8.23.1 - zod 4.6.7
       ▫️ Modular monolith + durable job worker
     Workspace packages 6
       ▫️ config, contracts, domain, observability, testing, ui
@@ -154,7 +154,7 @@ mindmap
       ▫️ RESTRICTED: Dashboard, Profile
       ▫️ ADMIN+: Admin
     Endpoint auth levels
-      ▫️ session-required - 247
+      ▫️ session-required - 246
       ▫️ public - 39
       ▫️ session-optional - 13
       ▫️ public-signed-webhook - 2
@@ -167,8 +167,8 @@ Detail file: [`journeys/USER_JOURNEYS.md`](../journeys/USER_JOURNEYS.md)
 ```mermaid
 mindmap
   root(("BRANCH 03<br/>COMPLETE USER JOURNEYS"))
-    119 e2e-derived journeys - 37 specs
-      ✅ mutation-feedback - 14
+    122 e2e-derived journeys - 38 specs
+      ✅ mutation-feedback - 15
       ✅ navigation - 11
       ✅ web-ui - 8
       ✅ accessibility - 7
@@ -180,9 +180,10 @@ mindmap
       ✅ portfolio-resumes - 4
       ✅ account-deletion - 3
       ✅ account-security - 3
-      + 25 more to journeys/USER_JOURNEYS.md
+      + 26 more to journeys/USER_JOURNEYS.md
     Run results e2e
       ✅ passed - 119
+      ⚪ not-matched - 3
     Documented target journeys J-01..J-28
       ⚠️ cited by code or tests - 3
       ⚪ named by nothing - 25
@@ -203,16 +204,16 @@ mindmap
     Levels inventory
       ▫️ APPLICATION - 3
       ▫️ MODULE - 48
-      ▫️ FEATURE - 256
-      ▫️ SUB-FEATURE - 334
-      ▫️ MICRO-FEATURE - 240
-      ▫️ NANO-FEATURE - 263
+      ▫️ FEATURE - 255
+      ▫️ SUB-FEATURE - 333
+      ▫️ MICRO-FEATURE - 243
+      ▫️ NANO-FEATURE - 262
     API modules 48 by endpoints
       ⚠️ jobs - 23
       ⚠️ skills - 17
       ⚠️ reputation - 15
       ⚠️ recruiter - 13
-      ⚠️ interviews - 13
+      ✅ interviews - 13
       ✅ billing - 12
       ⚠️ alumni - 11
       ✅ moderation - 10
@@ -221,7 +222,7 @@ mindmap
       ⚠️ settings - 8
       + 37 more to master/MASTER_PROJECT_MINDMAP.md 6
     Business rules
-      ▫️ 334 exported domain functions RULE- nodes
+      ▫️ 335 exported domain functions RULE- nodes
     Documented features F-01..F-173
       ⚠️ cited by source - 58
       ⚠️ documented status Partially implemented - 87
@@ -267,11 +268,11 @@ Detail file: [`ui/SCREEN_INTERACTION_INVENTORY.md`](../ui/SCREEN_INTERACTION_INV
 ```mermaid
 mindmap
   root(("BRANCH 06<br/>ACTIONS and INTERACTIONS"))
-    240 event bindings by kind
+    243 event bindings by kind
       ✅ change - 95
-      ✅ click - 71
+      ✅ click - 73
       ✅ submit - 27
-      ✅ retry - 14
+      ✅ retry - 15
       ✅ close - 12
       ✅ listener:keydown - 3
       ✅ listener:focus - 3
@@ -279,7 +280,7 @@ mindmap
       ✅ press - 1
       ✅ keyboard - 1
     Traced to a request
-      ▫️ inline-handler - 141
+      ▫️ inline-handler - 144
       ▫️ api-backed - 75
       ▫️ global-listener - 16
       ▫️ local-handler - 8
@@ -315,16 +316,16 @@ Detail file: [`data/END_TO_END_DATA_FLOWS.md`](../data/END_TO_END_DATA_FLOWS.md)
 ```mermaid
 mindmap
   root(("BRANCH 08<br/>BUSINESS LOGIC and DECISION TREES"))
-    54 domain modules - 334 rules
+    54 domain modules - 335 rules
       ✅ imports - 19
       ✅ auth - 15
       ✅ work-history-graph - 15
       ✅ technical-interview - 11
       ✅ admin - 10
       ✅ alumni-networks - 10
+      ✅ evidence - 10
       ✅ lms - 10
       ✅ talent-pool-intelligence - 10
-      ✅ evidence - 9
       ✅ settings - 9
       ✅ billing - 8
       ✅ instructor-reputation - 8
@@ -379,7 +380,7 @@ mindmap
       ▫️ setErrorHandler: canonical envelope
     Persistence boundary
       ▫️ storage mode pg or memory no silent fallback
-      ⚠️ 177 durable - 124 ephemeral endpoints
+      ⚠️ 183 durable - 12 stateless - 105 ephemeral endpoints
     Worker
       ⚠️ 46 job kinds - 3 deliver email
       ▫️ claim: FOR UPDATE SKIP LOCKED + lease fence
@@ -392,12 +393,12 @@ Detail file: [`architecture/API_ARCHITECTURE.md`](../architecture/API_ARCHITECTU
 ```mermaid
 mindmap
   root(("BRANCH 11<br/>API ECOSYSTEM"))
-    301 REST endpoints - 0 GraphQL/WS/RPC
+    300 REST endpoints - 0 GraphQL/WS/RPC
       ⚠️ jobs - 23 endpoints - 22 durable
       ⚠️ skills - 17 endpoints - 9 durable
       ⚠️ reputation - 15 endpoints - 0 durable
       ⚠️ recruiter - 13 endpoints - 0 durable
-      ⚠️ interviews - 13 endpoints - 0 durable
+      ✅ interviews - 13 endpoints - 13 durable
       ✅ billing - 12 endpoints - 12 durable
       ⚠️ alumni - 11 endpoints - 0 durable
       ✅ moderation - 10 endpoints - 10 durable
@@ -408,12 +409,12 @@ mindmap
       + 36 more to architecture/API_ARCHITECTURE.md
     Verbs
       ▫️ GET - 142
-      ▫️ POST - 129
+      ▫️ POST - 128
       ▫️ DELETE - 14
       ▫️ PATCH - 13
       ▫️ PUT - 3
     Contracts
-      ▫️ 149 Zod schemas - 139 endpoints parse one
+      ▫️ 148 Zod schemas - 138 endpoints parse one
 ```
 
 ### Branch 12: Database & Data Architecture
@@ -436,8 +437,8 @@ mindmap
       ✅ evidence - 4
       ✅ challenges - 3
     Persistence reality
-      ✅ 66 tables have a SQL consumer
-      ❌ 52 schema-only tables
+      ✅ 71 tables have a SQL consumer
+      ❌ 47 schema-only tables
 ```
 
 ### Branch 13: Complete Data Flow
@@ -450,10 +451,10 @@ mindmap
     Request path counted edges
       ▫️ INT to API - 99 triggers
       ▫️ SCR/COMP to API - 112 calls
-      ▫️ API to SCH - 140 validations
-      ▫️ API to RULE - 572 calls
+      ▫️ API to SCH - 139 validations
+      ▫️ API to RULE - 570 calls
       ▫️ API to store - 94 calls
-      ▫️ API to table - 93 persist writes
+      ▫️ API to table - 95 persist writes
     Async path
       ▫️ route to background_jobs to worker to Brevo
       ⚠️ only 3 job kinds deliver 43 record only
@@ -511,7 +512,7 @@ mindmap
       ▫️ login throttle per account + IP
       ▫️ Supabase Auth not used
     Access control
-      ▫️ 247 session-required - 39 public - 13 optional
+      ▫️ 246 session-required - 39 public - 13 optional
       ▫️ 1 endpoints with role checks
       ✅ 118/118 tables with RLS
     Privacy lifecycle
@@ -526,12 +527,12 @@ Detail file: [`architecture/API_ARCHITECTURE.md`](../architecture/API_ARCHITECTU
 ```mermaid
 mindmap
   root(("BRANCH 17<br/>ERROR HANDLING and EDGE CASES"))
-    263 error branches by code
+    262 error branches by code
       ▫️ NOT_FOUND - 99
-      ▫️ FORBIDDEN - 85
+      ▫️ FORBIDDEN - 82
       ▫️ VALIDATION_FAILED - 21
       ▫️ CONFLICT - 20
-      ▫️ SERVICE_UNAVAILABLE - 15
+      ▫️ SERVICE_UNAVAILABLE - 17
       ▫️ UNAUTHENTICATED - 10
       ▫️ RATE_LIMIT_EXCEEDED - 4
       ▫️ UNAUTHORIZED - 3
@@ -551,13 +552,13 @@ Detail file: [`quality/TEST_COVERAGE_MAP.md`](../quality/TEST_COVERAGE_MAP.md)
 ```mermaid
 mindmap
   root(("BRANCH 18<br/>TESTING and QUALITY"))
-    283 files - 2136 static cases
+    301 files - 2212 static cases
       ▫️ scripts/tests - 1 files - 5 cases
-      ▫️ tests/e2e - 71 files - 350 cases
-      ▫️ tests/integration - 74 files - 605 cases
-      ▫️ tests/pg - 32 files - 101 cases
-      ▫️ tests/security - 7 files - 121 cases
-      ▫️ tests/unit - 98 files - 954 cases
+      ▫️ tests/e2e - 75 files - 370 cases
+      ▫️ tests/integration - 81 files - 626 cases
+      ▫️ tests/pg - 35 files - 116 cases
+      ▫️ tests/security - 8 files - 122 cases
+      ▫️ tests/unit - 101 files - 973 cases
     Executed 2026-12-02
       ✅ vitest - 1775/1775 passed
       ✅ vitest-pg - 101/101 passed
@@ -568,8 +569,8 @@ mindmap
       ✅ pnpm typecheck tsc -b and and tsc -p tests - PASS
       ✅ pnpm lint prettier --check - PASS
     Link coverage textual
-      ▫️ endpoints referenced by a test - 299/301
-      ▫️ screens with an e2e goto - 30/33
+      ▫️ endpoints referenced by a test - 298/300
+      ▫️ screens with an e2e goto - 31/33
       ✅ HIGH confidence = passing linked test path-level
 ```
 
@@ -581,7 +582,7 @@ Detail file: [`architecture/BACKEND_ARCHITECTURE.md`](../architecture/BACKEND_AR
 mindmap
   root(("BRANCH 19<br/>INFRASTRUCTURE and DEPLOYMENT"))
     CI workflows
-      ⚠️ ci.yml - 16 steps
+      ⚠️ ci.yml - 18 steps
       ✅ hosted-supabase-audit.yml - 2 steps
       ✅ oracle-staging.yml - 2 steps
     Deploy targets
@@ -601,20 +602,20 @@ Detail file: [`quality/IMPLEMENTATION_GAPS.md`](../quality/IMPLEMENTATION_GAPS.m
 mindmap
   root(("BRANCH 20<br/>IMPLEMENTATION GAPS and DEBT"))
     Status distribution capabilities
-      ✅ IMPLEMENTED - 1226
-      ❌ NOT_IMPLEMENTED - 52
+      ✅ IMPLEMENTED - 1241
+      ❌ NOT_IMPLEMENTED - 47
       ⚠️ PARTIALLY_IMPLEMENTED - 46
-      ⚪ UNKNOWN - 22
+      ⚪ UNKNOWN - 23
       🟠 MOCKED - 1
     Gaps with evidence
-      ⚠️ 124 ephemeral endpoints
-      ❌ 52 schema-only tables
-      ⚪ 208 endpoints with no web caller
+      ⚠️ 105 ephemeral endpoints
+      ❌ 47 schema-only tables
+      ⚪ 207 endpoints with no web caller
       ⚠️ 43 no-op job kinds
       🟠 interview meeting link: fixed template
       ❌ no service-worker registration
     Documentation vs code
       ⚪ features documented as built but cited nowhere - 30
       ⚠️ features documented as missing but cited by handlers - 0
-      ⚪ endpoints citing no documented ID - 204
+      ⚪ endpoints citing no documented ID - 203
 ```

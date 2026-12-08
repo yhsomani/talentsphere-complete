@@ -1,6 +1,6 @@
 # Journey Graphs
 
-Generated from the graph at `6078e2e`. One flowchart per e2e spec: each journey (JOUR-) points to the screens (FEAT-) and endpoint capabilities (MIN-) it exercises, found from its `goto` targets and request paths. Documented target journeys (J-) are in [`journeys/USER_JOURNEYS.md`](../journeys/USER_JOURNEYS.md). Back to the [feature catalog](FEATURE_CATALOG.md).
+Generated from the graph at `3229d24`. One flowchart per e2e spec: each journey (JOUR-) points to the screens (FEAT-) and endpoint capabilities (MIN-) it exercises, found from its `goto` targets and request paths. Documented target journeys (J-) are in [`journeys/USER_JOURNEYS.md`](../journeys/USER_JOURNEYS.md). Back to the [feature catalog](FEATURE_CATALOG.md).
 
 ## tests/e2e/accessibility.spec.ts
 
@@ -279,6 +279,44 @@ flowchart LR
 | JOUR-033 | a revoked certificate is shown as not valid, with the reason                      | passed  | FEAT-183           |
 | JOUR-034 | a link that matches nothing is a final answer with no retry button                | passed  | FEAT-183           |
 
+## tests/e2e/durability-sweep.spec.ts
+
+1 journeys.
+
+```mermaid
+flowchart LR
+  JOUR_129["JOUR-129 no everyday click writes to process memory - not-matched"]
+  FEAT_177("FEAT-177 Screen /profile")
+  JOUR_129 --> FEAT_177
+  FEAT_254("FEAT-254 Screen /goal")
+  JOUR_129 --> FEAT_254
+  FEAT_167("FEAT-167 Screen /jobs/:id")
+  JOUR_129 --> FEAT_167
+  FEAT_163("FEAT-163 Screen /evidence")
+  JOUR_129 --> FEAT_163
+  FEAT_175("FEAT-175 Screen /portfolio")
+  JOUR_129 --> FEAT_175
+  FEAT_179("FEAT-179 Screen /resumes")
+  JOUR_129 --> FEAT_179
+  FEAT_255("FEAT-255 Screen /import")
+  JOUR_129 --> FEAT_255
+  JOUR_129 --> FEAT_177
+  FEAT_180("FEAT-180 Screen /settings")
+  JOUR_129 --> FEAT_180
+  FEAT_169("FEAT-169 Screen /learning/:id")
+  JOUR_129 --> FEAT_169
+  FEAT_174("FEAT-174 Screen /notifications")
+  JOUR_129 --> FEAT_174
+  MIN_269("MIN-269 Submit settings/export")
+  JOUR_129 --> MIN_269
+  MIN_139("MIN-139 Read threads")
+  JOUR_129 --> MIN_139
+```
+
+| Journey  | Title                                      | Outcome     | Exercises                                                                                                                      |
+| -------- | ------------------------------------------ | ----------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| JOUR-129 | no everyday click writes to process memory | not-matched | FEAT-177, FEAT-254, FEAT-167, FEAT-163, FEAT-175, FEAT-179, FEAT-255, FEAT-177, FEAT-180, FEAT-169, FEAT-174, MIN-269, MIN-139 |
+
 ## tests/e2e/frontend-fixes.spec.ts
 
 6 journeys.
@@ -367,7 +405,7 @@ flowchart LR
 
 ## tests/e2e/job-match.spec.ts
 
-2 journeys.
+3 journeys.
 
 ```mermaid
 flowchart LR
@@ -378,12 +416,17 @@ flowchart LR
   JOUR_113 --> MIN_206
   JOUR_114["JOUR-114 signed-out visitors see the plain skill list - passed"]
   JOUR_114 --> FEAT_167
+  JOUR_130["JOUR-130 names the details that failed to load, and Retry loads the... - not-matched"]
+  JOUR_130 --> FEAT_167
+  MIN_032("MIN-032 Read applications/my")
+  JOUR_130 --> MIN_032
 ```
 
-| Journey  | Title                                                              | Outcome | Exercises         |
-| -------- | ------------------------------------------------------------------ | ------- | ----------------- |
-| JOUR-113 | shows which required skills the candidate has shown, and from what | passed  | FEAT-167, MIN-206 |
-| JOUR-114 | signed-out visitors see the plain skill list                       | passed  | FEAT-167          |
+| Journey  | Title                                                                 | Outcome     | Exercises         |
+| -------- | --------------------------------------------------------------------- | ----------- | ----------------- |
+| JOUR-113 | shows which required skills the candidate has shown, and from what    | passed      | FEAT-167, MIN-206 |
+| JOUR-114 | signed-out visitors see the plain skill list                          | passed      | FEAT-167          |
+| JOUR-130 | names the details that failed to load, and Retry loads them (GAP-063) | not-matched | FEAT-167, MIN-032 |
 
 ## tests/e2e/learning-page.spec.ts
 
@@ -440,7 +483,7 @@ flowchart LR
 
 ## tests/e2e/mutation-feedback.spec.ts
 
-14 journeys.
+15 journeys.
 
 ```mermaid
 flowchart LR
@@ -482,24 +525,27 @@ flowchart LR
   JOUR_064 --> FEAT_166
   JOUR_065["JOUR-065 Send a new code is locked for a minute after a send, then... - passed"]
   JOUR_065 --> FEAT_163
+  JOUR_131["JOUR-131 Cancel closes the work email form, sends nothing and retur... - not-matched"]
+  JOUR_131 --> FEAT_163
 ```
 
-| Journey  | Title                                                                               | Outcome | Exercises          |
-| -------- | ----------------------------------------------------------------------------------- | ------- | ------------------ |
-| JOUR-052 | apply shows pending state before any response exists, then reconciles on 201        | passed  | FEAT-167           |
-| JOUR-053 | employment attestation shows pending state, blocks dismissal, and survives retry    | passed  | FEAT-163, MIN-188  |
-| JOUR-054 | apply failure rolls back to idle with a safe error message, then retry succeeds     | passed  | FEAT-167           |
-| JOUR-055 | apply conflict (409) reconciles to the server record instead of a dead Apply        | passed  | FEAT-167, MIN-032  |
-| JOUR-056 | every rejected status (403, 404, 429) surfaces its message and stays idle           | passed  | FEAT-167           |
-| JOUR-057 | rapid double activation sends exactly one request                                   | passed  | FEAT-167           |
-| JOUR-058 | a response for one job never lands on another job the user moved to                 | passed  | FEAT-167           |
-| JOUR-059 | a verify-email rejection is still shown after the list refetch (regression)         | passed  | FEAT-163, MIN-188  |
-| JOUR-060 | reference request shows pending feedback and confirms only from the server          | passed  | FEAT-163           |
-| JOUR-061 | the pricing page asks for no card and never starts a purchase                       | passed  | FEAT-161           |
-| JOUR-062 | offline submission fails truthfully and succeeds after reconnect                    | passed  | FEAT-167           |
-| JOUR-063 | a dead session (401) mid-mutation clears state and returns to sign-in with ?return= | passed  | FEAT-167           |
-| JOUR-064 | applied state is restored from the server after a reload (hydration)                | passed  | FEAT-167, FEAT-166 |
-| JOUR-065 | "Send a new code" is locked for a minute after a send, then unlocks                 | passed  | FEAT-163           |
+| Journey  | Title                                                                               | Outcome     | Exercises          |
+| -------- | ----------------------------------------------------------------------------------- | ----------- | ------------------ |
+| JOUR-052 | apply shows pending state before any response exists, then reconciles on 201        | passed      | FEAT-167           |
+| JOUR-053 | employment attestation shows pending state, blocks dismissal, and survives retry    | passed      | FEAT-163, MIN-188  |
+| JOUR-054 | apply failure rolls back to idle with a safe error message, then retry succeeds     | passed      | FEAT-167           |
+| JOUR-055 | apply conflict (409) reconciles to the server record instead of a dead Apply        | passed      | FEAT-167, MIN-032  |
+| JOUR-056 | every rejected status (403, 404, 429) surfaces its message and stays idle           | passed      | FEAT-167           |
+| JOUR-057 | rapid double activation sends exactly one request                                   | passed      | FEAT-167           |
+| JOUR-058 | a response for one job never lands on another job the user moved to                 | passed      | FEAT-167           |
+| JOUR-059 | a verify-email rejection is still shown after the list refetch (regression)         | passed      | FEAT-163, MIN-188  |
+| JOUR-060 | reference request shows pending feedback and confirms only from the server          | passed      | FEAT-163           |
+| JOUR-061 | the pricing page asks for no card and never starts a purchase                       | passed      | FEAT-161           |
+| JOUR-062 | offline submission fails truthfully and succeeds after reconnect                    | passed      | FEAT-167           |
+| JOUR-063 | a dead session (401) mid-mutation clears state and returns to sign-in with ?return= | passed      | FEAT-167           |
+| JOUR-064 | applied state is restored from the server after a reload (hydration)                | passed      | FEAT-167, FEAT-166 |
+| JOUR-065 | "Send a new code" is locked for a minute after a send, then unlocks                 | passed      | FEAT-163           |
+| JOUR-131 | Cancel closes the work email form, sends nothing and returns focus                  | not-matched | FEAT-163           |
 
 ## tests/e2e/navigation.spec.ts
 
