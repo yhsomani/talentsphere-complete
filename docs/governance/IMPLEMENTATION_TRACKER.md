@@ -98,6 +98,7 @@ Gaps computed from the regenerated [feature catalog](../mindmap/catalog/FEATURE_
 | T-076 | Make maintenance mode refuse writes (GAP-250, CF-42) | P3 | GAP-250 | IMPLEMENTED | `onRequest` hook in `server.ts`; test `maintenance-mode.test.ts`. |
 | T-077 | Gate the career assistant's profile data on the user's consent (GAP-251, CF-35) | P2 | GAP-251 | IMPLEMENTED | `readSettings` dependency on `registerAiRoutes`; test extended in `ai-gateway.test.ts`. |
 | T-078 | Count distinct people toward the company salary floor; record the CF-31/32/33/37/43 owner decisions (GAP-252) | P3 | GAP-252 | IMPLEMENTED | `queryCompanySalarySummary` keeps each account's latest report; unit test added. |
+| T-079 | Read privacy settings from the durable row on every check (GAP-253) | P2 | GAP-253 | IMPLEMENTED | `readSettings` in `server.ts`; behaviour covered by `ai-gateway`, `connection-block-list` and `privacy-boundaries` tests. |
 
 ## Documentation work completed
 

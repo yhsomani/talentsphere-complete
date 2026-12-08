@@ -3966,10 +3966,7 @@ export async function buildApp(
     extractUser,
     dispatchJob,
     currentEntitlements,
-    // Consent is read from the durable row every time, never from this
-    // process's cache: another replica may have just withdrawn it (CF-35).
-    readSettings: async (userId) =>
-      (await storage.accountMetadata.getSettings(userId)) ?? undefined,
+    readSettings: (userId) => readSettings(userId),
     profilesByUserId,
     assessmentSessionsByCandidateId,
     skillFreshnessByCandidateId,
@@ -4426,11 +4423,13 @@ export async function buildApp(
   // Settings are read from PostgreSQL on first access, not reset on restart.
   // Another user's settings, or the caller's outside the Settings page: cache,
   // then the durable row; a hit is cached, a miss is NOT created (K-11).
+  // Privacy checks (consent, block list, inbox, activity) read the durable row
+  // every time and refresh the cache: another replica may have just changed
+  // the setting, and a stale "true" would keep sharing after a withdrawal.
   const readSettings = async (userId: string): Promise<UserSettings | undefined> => {
-    const cached = userSettingsByUserId.get(userId);
-    if (cached) return cached;
     const stored = (await storage.accountMetadata.getSettings(userId)) ?? undefined;
     if (stored) userSettingsByUserId.set(userId, stored);
+    else userSettingsByUserId.delete(userId);
     return stored;
   };
 
