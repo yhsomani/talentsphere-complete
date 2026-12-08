@@ -515,6 +515,17 @@ export async function buildApp(
     exposedHeaders: ['x-talentsphere-durability', 'x-request-id'],
   });
 
+  /** A per-account budget for one named route (anonymous callers share an address bucket). */
+  const accountBudget = (group: string, max: number) => ({
+    max,
+    timeWindow: env.RATE_LIMIT_WINDOW_MS,
+    keyGenerator: (req: FastifyRequest) => {
+      const source = sessionTokenOf(req.headers);
+      const session = source ? verifySessionToken(source.token) : null;
+      return session ? `${group}:${session.userId}` : `${group}-ip:${req.ip}`;
+    },
+  });
+
   await app.register(rateLimit, {
     max: env.RATE_LIMIT_MAX_REQUESTS,
     timeWindow: env.RATE_LIMIT_WINDOW_MS,
@@ -5800,44 +5811,52 @@ export async function buildApp(
   // 1. Scan content for abuse prior to publication (BR-125). Signed-in only
   // (GAP-011): an anonymous scan is free compute and lets anyone tune spam
   // against the filter without an account.
-  app.post('/api/v1/moderation/scan', async (req: FastifyRequest, reply: FastifyReply) => {
-    extractUser(req);
-    const input = ScanContentInputSchema.parse(req.body);
-    const scanResult = scanContentForAbuse(input.text);
-    return reply.status(200).send({ scanResult });
-  });
+  app.post(
+    '/api/v1/moderation/scan',
+    { config: { rateLimit: accountBudget('moderation-scan', 30) } },
+    async (req: FastifyRequest, reply: FastifyReply) => {
+      extractUser(req);
+      const input = ScanContentInputSchema.parse(req.body);
+      const scanResult = scanContentForAbuse(input.text);
+      return reply.status(200).send({ scanResult });
+    }
+  );
 
   // 2. Submit a moderation report
-  app.post('/api/v1/moderation/reports', async (req: FastifyRequest, reply: FastifyReply) => {
-    const session = extractUser(req);
-    const input = CreateModerationReportInputSchema.parse(req.body);
-    const existingReports = Array.from(moderationReportsById.values());
+  app.post(
+    '/api/v1/moderation/reports',
+    { config: { rateLimit: accountBudget('moderation-report', 10) } },
+    async (req: FastifyRequest, reply: FastifyReply) => {
+      const session = extractUser(req);
+      const input = CreateModerationReportInputSchema.parse(req.body);
+      const existingReports = Array.from(moderationReportsById.values());
 
-    const report = createModerationReport({
-      reporterId: session.userId,
-      targetType: input.targetType,
-      targetId: input.targetId,
-      reason: input.reason,
-      details: input.details,
-      existingReports,
-    });
+      const report = createModerationReport({
+        reporterId: session.userId,
+        targetType: input.targetType,
+        targetId: input.targetId,
+        reason: input.reason,
+        details: input.details,
+        existingReports,
+      });
 
-    await storage.moderation.saveReport(report);
-    moderationReportsById.set(report.id, report);
+      await storage.moderation.saveReport(report);
+      moderationReportsById.set(report.id, report);
 
-    await dispatchJob({
-      type: 'moderation.report_created',
-      payload: {
-        reportId: report.id,
-        targetType: report.targetType,
-        targetId: report.targetId,
-        severity: report.severity,
-      },
-      enqueuedAt: new Date().toISOString(),
-    });
+      await dispatchJob({
+        type: 'moderation.report_created',
+        payload: {
+          reportId: report.id,
+          targetType: report.targetType,
+          targetId: report.targetId,
+          severity: report.severity,
+        },
+        enqueuedAt: new Date().toISOString(),
+      });
 
-    return reply.status(201).send({ report });
-  });
+      return reply.status(201).send({ report });
+    }
+  );
 
   // 3. Get reporter's own submitted reports
   /** Pending permanent bans: report id → the admin who proposed it (BR-068). */

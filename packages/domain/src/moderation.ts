@@ -155,6 +155,9 @@ export interface CreateModerationReportParams {
  * Creates a new Trust & Safety report.
  * Enforces anti-self reporting and duplicate active report constraints.
  */
+/** Reports one account may have awaiting a decision at once. */
+export const MAX_OPEN_REPORTS_PER_REPORTER = 25;
+
 export function createModerationReport(params: CreateModerationReportParams): ModerationReport {
   // Anti-self reporting invariant: user cannot report themselves
   if (params.targetType === 'user' && params.reporterId === params.targetId) {
@@ -174,6 +177,18 @@ export function createModerationReport(params: CreateModerationReportParams): Mo
     throw new DomainError(
       'CONFLICT',
       'You already have an active report under review for this entity.'
+    );
+  }
+
+  // One account cannot bury the moderator queue: a cap on reports still open.
+  const open = params.existingReports.filter(
+    (r) =>
+      r.reporterId === params.reporterId && (r.status === 'pending' || r.status === 'under_review')
+  ).length;
+  if (open >= MAX_OPEN_REPORTS_PER_REPORTER) {
+    throw new DomainError(
+      'RATE_LIMIT_EXCEEDED',
+      `You have ${MAX_OPEN_REPORTS_PER_REPORTER} reports waiting for review. Wait for a decision before reporting more.`
     );
   }
 

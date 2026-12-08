@@ -659,4 +659,54 @@ describe('Trust, Safety & Moderation Integration Tests (F-24, BR-34, BR-068, BR-
       expect(body.appeal.reviewedBy).toBe(moderatorId);
     });
   });
+  describe('Abuse limits on scan and report submission', () => {
+    const register = async (email: string) => {
+      const res = await app.inject({
+        method: 'POST',
+        url: '/api/v1/auth/register',
+        payload: {
+          email,
+          password: 'Password123!Secure',
+          fullName: 'Limit Probe',
+          role: 'candidate',
+        },
+      });
+      return JSON.parse(res.body).token as string;
+    };
+
+    it('limits the content scan to 30 a minute per account', async () => {
+      const token = await register('scan.budget@example.com');
+      let limitedAt = 0;
+      for (let i = 1; i <= 40; i++) {
+        const res = await app.inject({
+          method: 'POST',
+          url: '/api/v1/moderation/scan',
+          headers: { authorization: `Bearer ${token}` },
+          payload: { text: 'Looking for a senior backend role.' },
+        });
+        if (res.statusCode === 429) {
+          limitedAt = i;
+          break;
+        }
+        expect(res.statusCode).toBe(200);
+      }
+      expect(limitedAt).toBe(31);
+    });
+
+    it('limits report submission to 10 a minute per account', async () => {
+      const token = await register('open.reports@example.com');
+      const submit = (n: number) =>
+        app.inject({
+          method: 'POST',
+          url: '/api/v1/moderation/reports',
+          headers: { authorization: `Bearer ${token}` },
+          payload: { targetType: 'job', targetId: `job-open-${n}`, reason: 'spam' },
+        });
+      const statuses: number[] = [];
+      for (let n = 1; n <= 10; n++) statuses.push((await submit(n)).statusCode);
+      expect(statuses.every((c) => c === 201)).toBe(true);
+      // The 11th inside the same minute meets the route budget.
+      expect((await submit(11)).statusCode).toBe(429);
+    });
+  });
 });
