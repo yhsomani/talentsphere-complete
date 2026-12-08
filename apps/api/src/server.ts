@@ -4004,6 +4004,8 @@ export async function buildApp(
     dispatchJob,
     sendNotification,
     readSettings: (userId) => readSettings(userId),
+    isBlockedBy: (recipientId, senderId) =>
+      warmIntroPrefsByUserId.get(recipientId)?.blockedUserIds.includes(senderId) ?? false,
     storage,
     usersById,
     profilesById,
