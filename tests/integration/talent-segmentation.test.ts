@@ -200,7 +200,7 @@ describe('Talent Segmentation & Classification Integration (F-160, F-84, F-85, B
     }
   });
 
-  it('4b. Aggregate queries have their own per-account budget (60 a minute), not the global 300', async () => {
+  it('4b. Recruiter analytics routes share one per-account budget (60 a minute), not the global 300', async () => {
     // Its own account, so exhausting the budget does not throttle the other tests.
     const reg = await app.inject({
       method: 'POST',
@@ -213,10 +213,16 @@ describe('Talent Segmentation & Classification Integration (F-160, F-84, F-85, B
       },
     });
     const budgetToken = JSON.parse(reg.body).token as string;
+    // Two different routes of the group: they must draw on ONE shared budget,
+    // not one counter each.
+    let n = 0;
     const call = () =>
       app.inject({
         method: 'GET',
-        url: '/api/v1/recruiter/talent-segmentation/segments',
+        url:
+          n++ % 2 === 0
+            ? '/api/v1/recruiter/talent-segmentation/segments'
+            : '/api/v1/recruiter/talent-segmentation/candidates',
         headers: { authorization: `Bearer ${budgetToken}` },
       });
     let limitedAt = 0;
