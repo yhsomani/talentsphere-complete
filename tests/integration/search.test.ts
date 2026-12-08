@@ -419,4 +419,31 @@ describe('Multi-Entity Backend Search & Command Palette Integration (F-20, F-34,
     expect(body.suggestions.length).toBeLessThanOrEqual(5);
     expect(body.suggestions.some((s: any) => s.text.toLowerCase().includes('type'))).toBe(true);
   });
+  it('limits anonymous search per address (60 a minute) without touching signed-in users', async () => {
+    const anonymous = () =>
+      app.inject({
+        method: 'GET',
+        url: '/api/v1/search?query=devon',
+        remoteAddress: '203.0.113.77',
+      });
+    let limitedAt = 0;
+    for (let i = 1; i <= 70; i++) {
+      const res = await anonymous();
+      if (res.statusCode === 429) {
+        limitedAt = i;
+        break;
+      }
+      expect(res.statusCode).toBe(200);
+    }
+    expect(limitedAt).toBe(61);
+
+    // Same address, signed in: the account has its own bucket.
+    const signedIn = await app.inject({
+      method: 'GET',
+      url: '/api/v1/search?query=devon',
+      remoteAddress: '203.0.113.77',
+      headers: { authorization: `Bearer ${candidateToken}` },
+    });
+    expect(signedIn.statusCode).toBe(200);
+  });
 });

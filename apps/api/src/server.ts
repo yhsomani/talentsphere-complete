@@ -521,16 +521,33 @@ export async function buildApp(
   // counter in @fastify/rate-limit, so each group builds a single limiter with
   // createRateLimit and every matching route calls it from an onRequest hook.
   // A route that sets its own config.rateLimit keeps it.
-  const HEAVY_ROUTE_BUDGETS: Array<{ group: string; max: number; match: RegExp }> = [
+  // `anonymous`: the route also serves callers without a session, so they spend
+  // an address-keyed bucket of the same group instead of skipping it.
+  const HEAVY_ROUTE_BUDGETS: Array<{
+    group: string;
+    max: number;
+    match: RegExp;
+    anonymous?: boolean;
+  }> = [
     { group: 'ai', max: 20, match: /^\/api\/v1\/ai\/(?!usage)/ },
     { group: 'imports', max: 20, match: /^\/api\/v1\/imports(\/|$)/ },
-    { group: 'search', max: 60, match: /^\/api\/v1\/search$/ },
+    { group: 'search', max: 60, match: /^\/api\/v1\/search$/, anonymous: true },
     {
       group: 'recruiter-analytics',
       max: 60,
       match: /^\/api\/v1\/recruiter\/(talent-segmentation|discovery)\//,
     },
   ];
+  // The account behind a live session: the check the handlers run (signature,
+  // expiry, revocation, account status). A stale or revoked token has none, so it
+  // can never be charged to its owner's bucket.
+  const liveUserId = (req: FastifyRequest): string | undefined => {
+    try {
+      return extractUser(req).userId;
+    } catch {
+      return undefined;
+    }
+  };
   type GroupLimiter = ReturnType<typeof app.createRateLimit>;
   const groupLimiters = new Map<string, GroupLimiter>();
   const groupLimiter = (budget: { group: string; max: number }): GroupLimiter => {
@@ -540,9 +557,8 @@ export async function buildApp(
         max: budget.max,
         timeWindow: env.RATE_LIMIT_WINDOW_MS,
         keyGenerator: (req: FastifyRequest) => {
-          const source = sessionTokenOf(req.headers);
-          const session = source ? verifySessionToken(source.token) : null;
-          return `${budget.group}:${session ? session.userId : req.ip}`;
+          const userId = liveUserId(req);
+          return userId ? `${budget.group}:${userId}` : `${budget.group}-ip:${req.ip}`;
         },
       });
       groupLimiters.set(budget.group, limiter);
@@ -555,15 +571,9 @@ export async function buildApp(
     const budget = HEAVY_ROUTE_BUDGETS.find((b) => b.match.test(route.url));
     if (!budget) return;
     const enforce = async (req: FastifyRequest, reply: FastifyReply) => {
-      // Only a live session spends the group budget: the same check the handler
-      // runs (signature, expiry, revocation, account status). A caller without
-      // one is refused with 401 there and still counted by the global limit, so
-      // a stale or revoked token cannot drain its owner's budget.
-      try {
-        extractUser(req);
-      } catch {
-        return;
-      }
+      // Without a live session the handler answers 401 (the global limit still
+      // counts it), unless the route serves anonymous callers.
+      if (!budget.anonymous && !liveUserId(req)) return;
       const result = await groupLimiter(budget)(req);
       // isAllowed is only true for allow-listed callers; isExceeded is the limit.
       if (result.isAllowed || !result.isExceeded) return;
