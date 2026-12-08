@@ -1,9 +1,9 @@
 /**
  * Technical interview assessments (F-88, S-06, BR-169..BR-176). Moved out of
- * server.ts with no behaviour change (ADR-022, plan TS-12). The by-candidate
- * assessment index stays owned by server.ts because account erasure clears
- * it; the question, assessment, scorecard and AI feedback Maps are read only
- * here, so this module owns them.
+ * server.ts with no behaviour change (ADR-022, plan TS-12). Durable (CF-43,
+ * migration 00026): every write goes to `storage.interviews` first, then the
+ * Maps below, which this module owns and which `hydrate` rebuilds at boot.
+ * Account erasure calls `eraseCandidate` on the returned handle.
  */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import {
@@ -38,9 +38,18 @@ import {
   SetRecordingConsentInputSchema,
   SubmitInterviewScorecardInputSchema,
 } from '@talentsphere/contracts';
-import type { CoreOp, StoredOrgMembership } from './storage/index.js';
+import type { CoreOp, Storage, StoredOrgMembership } from './storage/index.js';
+import type { InterviewState } from './storage/interview-store.js';
+
+export interface InterviewRoutes {
+  /** Rebuilds the read model from the durable store at boot. */
+  hydrate(state: InterviewState): void;
+  /** Account erasure: drops a candidate's assessments, scorecards and feedback. */
+  eraseCandidate(candidateProfileId: string): Promise<void>;
+}
 
 export interface InterviewRouteDeps {
+  storage: Pick<Storage, 'interviews'>;
   extractUser(req: FastifyRequest): AuthPayload;
   memberMay(userId: string, orgId: string, action: OrgAction): boolean;
   persist(...ops: CoreOp[]): Promise<void>;
@@ -51,11 +60,14 @@ export interface InterviewRouteDeps {
   orgMembershipsByUserId: ReadonlyMap<string, StoredOrgMembership[]>;
   applicationsById: ReadonlyMap<string, JobApplication>;
   jobsById: ReadonlyMap<string, Job>;
-  interviewAssessmentsByCandidateId: Map<string, InterviewAssessment[]>;
 }
 
-export function registerInterviewRoutes(app: FastifyInstance, deps: InterviewRouteDeps): void {
+export function registerInterviewRoutes(
+  app: FastifyInstance,
+  deps: InterviewRouteDeps
+): InterviewRoutes {
   const {
+    storage,
     extractUser,
     memberMay,
     persist,
@@ -66,15 +78,54 @@ export function registerInterviewRoutes(app: FastifyInstance, deps: InterviewRou
     orgMembershipsByUserId,
     applicationsById,
     jobsById,
-    interviewAssessmentsByCandidateId,
   } = deps;
 
   const interviewQuestionsById = new Map<string, InterviewQuestion>();
   const interviewQuestionsByOrgId = new Map<string, InterviewQuestion[]>();
   const interviewAssessmentsById = new Map<string, InterviewAssessment>();
   const interviewAssessmentsByOrgId = new Map<string, InterviewAssessment[]>();
+  const interviewAssessmentsByCandidateId = new Map<string, InterviewAssessment[]>();
   const interviewScorecardsByAssessmentId = new Map<string, InterviewScorecard[]>();
   const interviewAiFeedbacksByAssessmentId = new Map<string, InterviewAiFeedback[]>();
+
+  const push = <T>(map: Map<string, T[]>, key: string, value: T) =>
+    map.set(key, [...(map.get(key) || []), value]);
+  const indexQuestion = (q: InterviewQuestion) => {
+    interviewQuestionsById.set(q.id, q);
+    push(interviewQuestionsByOrgId, q.orgId, q);
+  };
+  const indexAssessment = (a: InterviewAssessment) => {
+    interviewAssessmentsById.set(a.id, a);
+    push(interviewAssessmentsByOrgId, a.orgId, a);
+    push(interviewAssessmentsByCandidateId, a.candidateProfileId, a);
+  };
+
+  const handle: InterviewRoutes = {
+    hydrate(state) {
+      for (const q of state.questions) indexQuestion(q);
+      for (const a of state.assessments) indexAssessment(a);
+      for (const s of state.scorecards) push(interviewScorecardsByAssessmentId, s.assessmentId, s);
+      for (const f of state.aiFeedbacks)
+        push(interviewAiFeedbacksByAssessmentId, f.assessmentId, f);
+    },
+    async eraseCandidate(candidateProfileId) {
+      await storage.interviews.eraseCandidate(candidateProfileId);
+      const gone = interviewAssessmentsByCandidateId.get(candidateProfileId) || [];
+      for (const a of gone) {
+        interviewAssessmentsById.delete(a.id);
+        interviewScorecardsByAssessmentId.delete(a.id);
+        interviewAiFeedbacksByAssessmentId.delete(a.id);
+      }
+      const goneIds = new Set(gone.map((a) => a.id));
+      for (const orgId of new Set(gone.map((a) => a.orgId))) {
+        interviewAssessmentsByOrgId.set(
+          orgId,
+          (interviewAssessmentsByOrgId.get(orgId) || []).filter((a) => !goneIds.has(a.id))
+        );
+      }
+      interviewAssessmentsByCandidateId.delete(candidateProfileId);
+    },
+  };
 
   app.post('/api/v1/interviews/questions', async (req: FastifyRequest, reply: FastifyReply) => {
     const session = extractUser(req);
@@ -101,10 +152,8 @@ export function registerInterviewRoutes(app: FastifyInstance, deps: InterviewRou
       testCases: input.testCases,
     });
 
-    interviewQuestionsById.set(question.id, question);
-    const orgQuestions = interviewQuestionsByOrgId.get(question.orgId) || [];
-    orgQuestions.push(question);
-    interviewQuestionsByOrgId.set(question.orgId, orgQuestions);
+    await storage.interviews.saveQuestion(question);
+    indexQuestion(question);
 
     auditLogs.push({
       event: 'interview_question.created',
@@ -250,14 +299,8 @@ export function registerInterviewRoutes(app: FastifyInstance, deps: InterviewRou
       questionIds: input.questionIds,
     });
 
-    interviewAssessmentsById.set(assessment.id, assessment);
-    const orgList = interviewAssessmentsByOrgId.get(assessment.orgId) || [];
-    orgList.push(assessment);
-    interviewAssessmentsByOrgId.set(assessment.orgId, orgList);
-
-    const candList = interviewAssessmentsByCandidateId.get(assessment.candidateProfileId) || [];
-    candList.push(assessment);
-    interviewAssessmentsByCandidateId.set(assessment.candidateProfileId, candList);
+    await storage.interviews.saveAssessment(assessment);
+    indexAssessment(assessment);
 
     auditLogs.push({
       event: 'interview_assessment.scheduled',
@@ -316,6 +359,7 @@ export function registerInterviewRoutes(app: FastifyInstance, deps: InterviewRou
       const role: 'candidate' | 'interviewer' = isCandidate ? 'candidate' : 'interviewer';
 
       const updated = joinInterviewAssessment(assessment, role);
+      await storage.interviews.saveAssessment(updated);
       interviewAssessmentsById.set(updated.id, updated);
 
       auditLogs.push({
@@ -345,6 +389,7 @@ export function registerInterviewRoutes(app: FastifyInstance, deps: InterviewRou
       const role: 'candidate' | 'interviewer' = isCandidate ? 'candidate' : 'interviewer';
 
       const updated = updateRecordingConsent(assessment, role, input.consent);
+      await storage.interviews.saveAssessment(updated);
       interviewAssessmentsById.set(updated.id, updated);
 
       return reply.status(200).send({ assessment: updated });
@@ -373,6 +418,7 @@ export function registerInterviewRoutes(app: FastifyInstance, deps: InterviewRou
       }
 
       const updated = endInterviewAssessment(assessment, resolution);
+      await storage.interviews.saveAssessment(updated);
       interviewAssessmentsById.set(updated.id, updated);
 
       auditLogs.push({
@@ -470,10 +516,9 @@ export function registerInterviewRoutes(app: FastifyInstance, deps: InterviewRou
         privateNotes: input.privateNotes,
       });
 
+      await storage.interviews.saveScorecard(scoredAssessment, scorecard);
       interviewAssessmentsById.set(scoredAssessment.id, scoredAssessment);
-      const cards = interviewScorecardsByAssessmentId.get(id) || [];
-      cards.push(scorecard);
-      interviewScorecardsByAssessmentId.set(id, cards);
+      push(interviewScorecardsByAssessmentId, id, scorecard);
 
       // If linked to job application, update application notes/evaluation
       // Only along the ATS state machine: a scorecard must not resurrect a
@@ -557,9 +602,9 @@ export function registerInterviewRoutes(app: FastifyInstance, deps: InterviewRou
         }
       );
 
+      await storage.interviews.saveScorecard(scoredAssessment, compensated);
       interviewAssessmentsById.set(scoredAssessment.id, scoredAssessment);
-      cards.push(compensated);
-      interviewScorecardsByAssessmentId.set(id, cards);
+      push(interviewScorecardsByAssessmentId, id, compensated);
 
       auditLogs.push({
         event: 'interview.scorecard_compensated',
@@ -617,9 +662,8 @@ export function registerInterviewRoutes(app: FastifyInstance, deps: InterviewRou
       requireInterviewPanel(session, assessment);
 
       const feedback = generateAdvisoryAiFeedback(assessment);
-      const list = interviewAiFeedbacksByAssessmentId.get(id) || [];
-      list.push(feedback);
-      interviewAiFeedbacksByAssessmentId.set(id, list);
+      await storage.interviews.saveAiFeedback(feedback);
+      push(interviewAiFeedbacksByAssessmentId, id, feedback);
 
       return reply.status(200).send({ feedback });
     }
@@ -637,6 +681,7 @@ export function registerInterviewRoutes(app: FastifyInstance, deps: InterviewRou
 
       requireInterviewPanel(session, assessment);
       const reviewed = reviewInterviewAssessment(assessment);
+      await storage.interviews.saveAssessment(reviewed);
       interviewAssessmentsById.set(reviewed.id, reviewed);
 
       auditLogs.push({
@@ -649,4 +694,6 @@ export function registerInterviewRoutes(app: FastifyInstance, deps: InterviewRou
       return reply.status(200).send({ assessment: reviewed });
     }
   );
+
+  return handle;
 }

@@ -227,7 +227,6 @@ import {
   AUDIT_LOG_RETENTION,
   SalaryReport,
   SkillFreshnessRecord,
-  InterviewAssessment,
   ReputationSignal,
   ReputationScore,
   ReputationRecoveryPlan,
@@ -2068,7 +2067,6 @@ export async function buildApp(
   const applicationsByJobId = new Map<string, JobApplication[]>();
   const applicationsByCandidateId = new Map<string, JobApplication[]>();
   const skillFreshnessByCandidateId = new Map<string, Map<string, SkillFreshnessRecord>>();
-  const interviewAssessmentsByCandidateId = new Map<string, InterviewAssessment[]>();
   const reputationSignalsByUserId = new Map<string, ReputationSignal[]>();
   const reputationScoresByUserContextDomain = new Map<string, ReputationScore>();
   const reputationRecoveryPlansById = new Map<string, ReputationRecoveryPlan>();
@@ -2737,7 +2735,8 @@ export async function buildApp(
 
   // Technical Interview Assessment Platform Endpoints (F-88, S-06, BR-169..BR-176)
   // Routes: apps/api/src/interview-routes.ts (ADR-022, plan TS-12).
-  registerInterviewRoutes(app, {
+  const interviewRoutes = registerInterviewRoutes(app, {
+    storage,
     extractUser,
     memberMay,
     persist,
@@ -2748,7 +2747,6 @@ export async function buildApp(
     orgMembershipsByUserId,
     applicationsById,
     jobsById,
-    interviewAssessmentsByCandidateId,
   });
 
   // Multi-Context Reputation Engine Endpoints (F-144, S-03)
@@ -4938,7 +4936,7 @@ export async function buildApp(
     // Written under either id by the two behavioral-profile routes.
     behavioralProfilesByCandidateId.delete(profile.id);
     behavioralProfilesByCandidateId.delete(session.userId);
-    interviewAssessmentsByCandidateId.delete(profile.id);
+    await interviewRoutes.eraseCandidate(profile.id);
     await storage.challenges.eraseCandidate(profile.id);
     for (const a of assessmentSessionsByCandidateId.get(profile.id) || []) {
       assessmentSessionsById.delete(a.id);
@@ -7766,6 +7764,8 @@ export async function buildApp(
     const moderation = await storage.moderation.loadAll();
     for (const report of moderation.reports) moderationReportsById.set(report.id, report);
     for (const appeal of moderation.appeals) moderationAppealsById.set(appeal.id, appeal);
+    // Technical interviews (F-88, CF-43).
+    interviewRoutes.hydrate(await storage.interviews.loadAll());
     // Coding challenges and assessment sessions (F-08, plan TS-03): sessions
     // oldest first, as started.
     const arena = await storage.challenges.loadAll();
