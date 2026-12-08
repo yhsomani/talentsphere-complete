@@ -74,7 +74,7 @@ describe('Salary report persistence', () => {
   let pool: pg.Pool;
   const password = 'long-enough-salary-password';
   const email = (who: string) => `${who}@salaries-pg.example`;
-  const WHO = ['alice', 'bob'] as const;
+  const WHO = ['alice', 'bob', 'carol'] as const;
   const tokens: Record<string, string> = {};
   const ids: Record<string, string> = {};
   let firstId = '';
@@ -192,6 +192,25 @@ describe('Salary report persistence', () => {
     expect(mine.data.reports.find((r: Json) => r.id === firstId).status).toBe('withdrawn');
     const again = await call(app, 'DELETE', `/api/v1/salaries/reports/${firstId}`, tokens.alice);
     expect(again.status).toBe(409);
+  });
+
+  it('leaves nothing behind when erasure overlaps in-flight submissions', async () => {
+    const results = await Promise.all([
+      call(app, 'POST', '/api/v1/salaries/reports', tokens.carol, report(7000001)),
+      call(app, 'POST', '/api/v1/salaries/reports', tokens.carol, report(7000002)),
+      call(app, 'POST', '/api/v1/settings/erasure/execute', tokens.carol, {
+        currentPassword: password,
+      }),
+      call(app, 'POST', '/api/v1/salaries/reports', tokens.carol, report(7000003)),
+      call(app, 'POST', '/api/v1/salaries/reports', tokens.carol, report(7000004)),
+    ]);
+    expect(results[2].status).toBe(200);
+    // Whatever order they ran in, no report may outlive the erasure.
+    expect(await countFor(ids.carol)).toBe(0);
+    await app.close();
+    app = await boot();
+    expect(await countFor(ids.carol)).toBe(0);
+    await login().catch(() => undefined);
   });
 
   it('deletes only the erased user’s reports', async () => {

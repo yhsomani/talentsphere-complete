@@ -38,6 +38,7 @@ export function registerSalaryRoutes(app: FastifyInstance, deps: SalaryRouteDeps
   // update, so two submissions could both pass the check. One chain per user,
   // in this process, keeps check and write together.
   const userLocks = new Map<string, Promise<unknown>>();
+  const erasedUserIds = new Set<string>();
   const lockedByUser = async <R>(userId: string, fn: () => Promise<R>): Promise<R> => {
     const previous = userLocks.get(userId) ?? Promise.resolve();
     const run = previous.catch(() => undefined).then(fn);
@@ -55,6 +56,9 @@ export function registerSalaryRoutes(app: FastifyInstance, deps: SalaryRouteDeps
     const input = SubmitSalaryReportInputSchema.parse(req.body);
 
     const report = await lockedByUser(session.userId, async () => {
+      if (erasedUserIds.has(session.userId)) {
+        throw new DomainError('FORBIDDEN', 'This account has been erased.');
+      }
       const userReports = salaryReportsByUserId.get(session.userId) || [];
       const today = new Date().toISOString().slice(0, 10);
       const reportsToday = userReports.filter((r) => r.createdAt.startsWith(today));
@@ -134,8 +138,9 @@ export function registerSalaryRoutes(app: FastifyInstance, deps: SalaryRouteDeps
       }
 
       const withdrawn = await lockedByUser(session.userId, async () => {
-        // Re-read inside the lock: a concurrent withdrawal may have won.
-        const current = salaryReportsById.get(id) ?? report;
+        // Re-read inside the lock: a concurrent withdrawal or erasure may have won.
+        const current = salaryReportsById.get(id);
+        if (!current) throw new DomainError('NOT_FOUND', `Salary report with ID ${id} not found.`);
         const next = withdrawSalaryReport(current, session.userId);
         await storage.salaries.saveReport(next);
         salaryReportsById.set(next.id, next);
@@ -198,9 +203,14 @@ export function registerSalaryRoutes(app: FastifyInstance, deps: SalaryRouteDeps
       }
     },
     async eraseUser(userId) {
-      await storage.salaries.eraseUser(userId);
-      for (const r of salaryReportsByUserId.get(userId) || []) salaryReportsById.delete(r.id);
-      salaryReportsByUserId.delete(userId);
+      // Same lock as the writes: an in-flight submit finishes first and is then
+      // deleted; one queued behind us is refused by the erased-user check.
+      await lockedByUser(userId, async () => {
+        erasedUserIds.add(userId);
+        await storage.salaries.eraseUser(userId);
+        for (const r of salaryReportsByUserId.get(userId) || []) salaryReportsById.delete(r.id);
+        salaryReportsByUserId.delete(userId);
+      });
     },
   };
 }
