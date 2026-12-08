@@ -732,6 +732,22 @@ describe('Trust, Safety & Moderation Integration Tests (F-24, BR-34, BR-068, BR-
       expect(ok.statusCode).toBe(201);
     });
 
+    it('lets only one of several simultaneous identical reports through', async () => {
+      const token = await register('race.reports@example.com');
+      const results = await Promise.all(
+        Array.from({ length: 5 }, () =>
+          app.inject({
+            method: 'POST',
+            url: '/api/v1/moderation/reports',
+            headers: { authorization: `Bearer ${token}` },
+            payload: { targetType: 'job', targetId: 'job-race', reason: 'spam' },
+          })
+        )
+      );
+      const codes = results.map((r) => r.statusCode).sort();
+      expect(codes).toEqual([201, 409, 409, 409, 409]);
+    });
+
     it('limits report submission to 10 a minute per account', async () => {
       const token = await register('open.reports@example.com');
       const submit = (n: number) =>

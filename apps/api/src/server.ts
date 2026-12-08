@@ -5921,8 +5921,17 @@ export async function buildApp(
         existingReports,
       });
 
-      await storage.moderation.saveReport(report);
+      // The duplicate and open-report checks read this map, so the new report
+      // takes its place in the same synchronous step as the check: concurrent
+      // requests from one account cannot all pass against the same snapshot.
+      // A failed save gives the slot back.
       moderationReportsById.set(report.id, report);
+      try {
+        await storage.moderation.saveReport(report);
+      } catch (err) {
+        moderationReportsById.delete(report.id);
+        throw err;
+      }
 
       await dispatchJob({
         type: 'moderation.report_created',
