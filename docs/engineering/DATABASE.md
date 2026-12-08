@@ -3,7 +3,7 @@
 
 Source cross-check: `431c425a`, 2026-10-23; counts, the relationship row, the
 durability and erasure sentences, the ER diagram, unused tables and identity keys
-re-checked against `466ba74`, 2026-11-30 (documentation audit; open database
+re-checked against `466ba74`, 2026-11-30 (documentation audit; the unused-table list and the erasure paragraph were re-checked against `0a73fc6` on 2026-12-08; open database
 problems are in the [gap register](../governance/GAP_REGISTER.md) §2.2). This is a source/storage reference,
 not a claim about an applied database. The schema is the ordered SQL in
 [supabase/migrations](../../supabase/migrations); the API does not use every table.
@@ -205,7 +205,7 @@ by another tool without these prerequisites (GAP-020).
 
 ### Tables no production code uses
 
-58 of the 118 tables were not named by any production SQL at `466ba74` (54 after ADR-038 and ADR-040 put `resumes`, `resume_exports`, `skill_freshness` and `skill_relationships` to use), because the
+58 of the 118 tables were not named by any production SQL at `466ba74`. A mechanical re-scan at `main` `0a73fc6` (2026-12-08) finds 48 listed below: 47 that no production TypeScript names in a `FROM`, `INTO`, `UPDATE`, `JOIN` or `TABLE` clause, plus `skill_freshness_history`, which erasure only deletes from. The drop from 58 comes from ADR-038 and ADR-040 (`resumes`, `resume_exports`, `skill_freshness`, `skill_relationships`), the interview store (T-081, PR #225 and #226), the salary store (T-083, PR #232) and the certificate revocation writes (GAP-024, PR #156); the scan is a text match, not a runtime trace, and dynamic SQL would not appear in it. The tables are unused because the
 module keeps its state in process memory or the table has no consumer (GAP-030):
 
 | Owning module | Unused tables |
@@ -213,14 +213,13 @@ module keeps its state in process memory or the table has no consumer (GAP-030):
 | AI gateway | `ai_conversations`, `ai_messages`, `ai_usage_meters` |
 | Gamification and XP | `xp_transactions`, `user_gamification_profiles`, `gamification_badges`, `user_badges` |
 | Activity, analytics, search history | `activity_events`, `contribution_scores`, `analytics_events`, `analytics_daily_kpis`, `search_history` |
-| Salary | `salary_reports`, `salary_aggregates` |
+| Salary | `salary_aggregates` (`salary_reports` is durable since PR #232, T-083) |
 | Job templates and application feedback | `job_templates`, `feedback_templates`, `application_feedback` |
 | Skill freshness and forecasting | `skill_freshness_history` (only deleted by erasure), `skill_market_signals`, `skill_forecasts`, `skill_endorsements`, `endorsement_weights` |
-| Interviews | `interview_questions`, `interview_assessments`, `interview_scorecards`, `interview_ai_feedbacks` |
 | Reputation family | `reputation_scores`, `reputation_signals`, `reputation_history`, `reputation_recovery_plans`, `instructor_reputation_breakdown`, `instructor_endorsements`, `employer_reputation_breakdown`, `employer_reviews` |
 | Networking extras | `warm_introduction_preferences`, `warm_introduction_requests`, `referral_requests`, `referral_outcomes`, `alumni_affiliations`, `alumni_groups`, `alumni_group_members`, `alumni_mentorship` |
 | Intelligence | `career_transitions`, `progression_benchmarks`, `career_milestone_evaluations`, `learning_outcomes`, `learning_impact_metrics`, `talent_pools`, `talent_pool_members`, `behavioral_talent_profiles`, `candidate_segmentations` |
-| No consumer | `audit_logs` (superseded by `admin_audit_logs`, 00050), `certificate_revocations` (revocation is stored on `course_certificates`, so `revoked_by` is never recorded, GAP-024), `platform_config` |
+| No consumer | `audit_logs` (superseded by `admin_audit_logs`, 00050), `platform_config` |
 
 Every table has RLS enabled and none forces it, so the API's owner connection
 bypasses RLS. 19 tables have RLS with no policy (deny-all to client roles), including
@@ -236,9 +235,13 @@ logs contain delivery text. Treat these logs as sensitive. BYO-key encryption
 uses `BYO_AI_KEY_ENCRYPTION_KEY`, not the session signing secret; rotating it needs
 re-encryption of existing ciphertext.
 
-Erasure request history is durable, but there is no scheduled grace-period
-executor. `/settings/erasure/execute` performs immediate deletion without checking
-that grace period: billing/customer cleanup first, then one core anonymization
+Erasure request history is durable. A request starts a 14-day cancel window
+(ADR-024). An hourly sweep inside the API process carries out requests whose window
+has ended, or whose earlier run was interrupted, and purges expired reset records
+and unconfirmed imports (ADR-044, `runDueErasures`, `runRetentionPurge`).
+`/settings/erasure/execute` is the person's own "erase now" call and is allowed
+before the window ends by design (ADR-024, GAP-012). Both paths share
+`eraseAccount`: billing/customer cleanup first, then one core anonymization
 transaction, then queued-email cancellation and additional store/Map cleanup.
 Each run writes a durable `processing` marker before any destructive step, and a
 closed account's session may resume an interrupted erasure (`erasure-store.ts`).
