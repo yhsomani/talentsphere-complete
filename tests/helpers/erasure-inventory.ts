@@ -88,9 +88,15 @@ export const ERASURE_LEDGER: Record<string, ErasureEntry> = {
   import_batches: { state: 'erased' },
   instructor_endorsements: { state: 'not-written' },
   instructor_reputation_breakdown: { state: 'not-written' },
-  interview_assessments: { state: 'not-written' },
-  interview_questions: { state: 'not-written' },
-  interview_scorecards: { state: 'not-written' },
+  interview_assessments: { state: 'erased' },
+  interview_questions: {
+    state: 'unverified',
+    note: "Not seeded: the generic row is refused by a check constraint. tests/pg/interviews.test.ts shows the organisation's question bank is kept (author id anonymised with the account).",
+  },
+  interview_scorecards: {
+    state: 'unverified',
+    note: "Not seeded: the generic row is refused by a check constraint. tests/pg/interviews.test.ts shows a candidate's scorecards go with their assessment (cascade).",
+  },
   invoices: { state: 'erased' },
   job_alerts: { state: 'erased' },
   job_applications: {

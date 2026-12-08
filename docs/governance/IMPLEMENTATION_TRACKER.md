@@ -100,6 +100,7 @@ Gaps computed from the regenerated [feature catalog](../mindmap/catalog/FEATURE_
 | T-078 | Count distinct people toward the company salary floor; record the CF-31/32/33/37/43 owner decisions (GAP-252) | P3 | GAP-252 | IMPLEMENTED | `queryCompanySalarySummary` keeps each account's latest report; unit test added. |
 | T-079 | Read privacy settings from the durable row on every check (GAP-253) | P2 | GAP-253 | IMPLEMENTED | `readSettings` in `server.ts`; behaviour covered by `ai-gateway`, `connection-block-list` and `privacy-boundaries` tests. |
 | T-080 | Server-issued XP; remove self-claim route (GAP-254, CF-31, CF-32) | P2 | GAP-254 | IMPLEMENTED | `createXpAwarder` in `gamification-routes.ts`; `xp-awarder` unit and `gamification` integration tests. |
+| T-081 | Durable technical interviews, CF-43 module 1 (GAP-255) | P2 | GAP-255 | IMPLEMENTED | `PgInterviewStore` (`storage/interview-store.ts`), write-through in `interview-routes.ts`, boot hydration and erasure in `server.ts`; `tests/pg/interviews.test.ts` and the `interview_*` rows of the erasure ledger. |
 
 ## Documentation work completed
 

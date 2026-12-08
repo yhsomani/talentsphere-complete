@@ -149,6 +149,20 @@ export const DURABLE_ROUTES: ReadonlySet<string> = new Set([
   'POST /api/v1/moderation/reports/:id/appeal',
   'GET /api/v1/moderation/appeals',
   'POST /api/v1/moderation/appeals/:id/review',
+  // Technical interviews: questions, assessments, scorecards, AI feedback
+  // (migration 00026; CF-43).
+  'POST /api/v1/interviews/questions',
+  'GET /api/v1/interviews/questions',
+  'POST /api/v1/interviews/assessments',
+  'GET /api/v1/interviews/assessments/:id',
+  'POST /api/v1/interviews/assessments/:id/join',
+  'POST /api/v1/interviews/assessments/:id/consent',
+  'POST /api/v1/interviews/assessments/:id/end',
+  'POST /api/v1/interviews/assessments/:id/scorecard',
+  'POST /api/v1/interviews/assessments/:id/scorecard/compensate',
+  'GET /api/v1/interviews/assessments/:id/scorecards',
+  'POST /api/v1/interviews/assessments/:id/ai-feedback',
+  'POST /api/v1/interviews/assessments/:id/review',
   // Portfolio projects (migration 00011; plan TS-03).
   'POST /api/v1/portfolio/projects',
   'GET /api/v1/portfolio/projects',
@@ -235,6 +249,8 @@ export const STATELESS_ROUTES: ReadonlySet<string> = new Set([
   'GET /api/v1/search/commands',
   // Moderation scan checks the submitted text and keeps nothing.
   'POST /api/v1/moderation/scan',
+  // Interview code run: tests the submitted code and keeps nothing.
+  'POST /api/v1/interviews/assessments/:id/code',
   // Development and test only (404 when deployed); reads the job queue.
   'GET /api/v1/internal/worker-jobs',
 ]);
