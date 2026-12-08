@@ -36,6 +36,8 @@ export interface AiRouteDeps {
     enqueuedAt?: string;
   }): Promise<void>;
   currentEntitlements(userId: string): Promise<Entitlements>;
+  /** The user's settings, read through the durable store; `undefined` when none were saved. */
+  readSettings(userId: string): Promise<{ aiDataUsageConsent: boolean } | undefined>;
   profilesByUserId: ReadonlyMap<string, { id: string }>;
   assessmentSessionsByCandidateId: ReadonlyMap<string, AssessmentSession[]>;
   skillFreshnessByCandidateId: ReadonlyMap<string, Map<string, SkillFreshnessRecord>>;
@@ -51,6 +53,7 @@ export function registerAiRoutes(app: FastifyInstance, deps: AiRouteDeps): void 
     extractUser,
     dispatchJob,
     currentEntitlements,
+    readSettings,
     profilesByUserId,
     assessmentSessionsByCandidateId,
     skillFreshnessByCandidateId,
@@ -185,12 +188,15 @@ export function registerAiRoutes(app: FastifyInstance, deps: AiRouteDeps): void 
 
     // 6. Generate AI response with advisory provenance
     // The user's real skills: the freshness records keyed by profile id (C-19).
+    // Profile data reaches the assistant only with the user's consent
+    // ("Allow TalentSphere AI to use my profile data", default off; CF-35).
     const ownProfileId = profilesByUserId.get(session.userId)?.id;
-    const candidateSkills = [
-      ...(skillFreshnessByCandidateId.get(ownProfileId ?? '')?.values() ?? []),
-    ]
-      .map((record) => skillsById.get(record.skillId)?.name)
-      .filter((name): name is string => Boolean(name));
+    const consented = (await readSettings(session.userId))?.aiDataUsageConsent === true;
+    const candidateSkills = consented
+      ? [...(skillFreshnessByCandidateId.get(ownProfileId ?? '')?.values() ?? [])]
+          .map((record) => skillsById.get(record.skillId)?.name)
+          .filter((name): name is string => Boolean(name))
+      : undefined; // no consent: the assistant must not claim the profile is empty
     const aiResult = generateCareerAssistantResponse({
       conversationId: conversation.id,
       prompt: input.prompt,

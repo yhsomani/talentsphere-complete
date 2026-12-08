@@ -146,9 +146,19 @@ describe('Central AI Gateway Domain (F-11, SSOT Section 16)', () => {
       const response = generateCareerAssistantResponse({
         conversationId: 'conv-123',
         prompt: 'What skills should I learn?',
+        candidateSkills: [],
       });
       expect(response.message.content).not.toContain('TypeScript, SQL');
       expect(response.message.content).toContain('You have not added skills to your profile yet.');
+    });
+
+    it('makes no claim about the profile when skills were not read (CF-35)', () => {
+      const response = generateCareerAssistantResponse({
+        conversationId: 'conv-123',
+        prompt: 'What skills should I learn?',
+      });
+      expect(response.message.content).not.toContain('You have not added skills');
+      expect(response.message.content).toContain('High-impact learning paths include:');
     });
 
     it("names the user's real skills when it has them (C-19)", () => {
