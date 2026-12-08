@@ -31,6 +31,7 @@ import { createStripeGateway, type StripeGateway } from './stripe-gateway.js';
 import { eraseUserFiles, registerFileRoutes } from './file-routes.js';
 import { deriveFileUrlKey, requestIdFrom, serializeRequest } from './log-safety.js';
 import { registerSkillRoutes } from './skill-routes.js';
+import { registerOrganizationRoutes } from './organization-routes.js';
 import { registerImportRoutes } from './import-routes.js';
 import { registerSavedJobRoutes } from './saved-job-routes.js';
 import { registerPortfolioRoutes } from './portfolio-routes.js';
@@ -115,7 +116,6 @@ import {
   canSeeEvidenceInternals,
   verifyEvidence,
   deriveEvidenceSignals,
-  ORG_ACTIONS,
   orgRoleAllows,
   type OrgAction,
   recordSkillSignals,
@@ -278,8 +278,6 @@ import {
   RevokeEvidenceInputSchema,
   CreateSkillInputSchema,
   CreateSkillRelationshipInputSchema,
-  CreateOrganizationInputSchema,
-  AddOrganizationMemberInputSchema,
   CreateJobInputSchema,
   UpdateJobStatusInputSchema,
   SubmitApplicationInputSchema,
@@ -2071,140 +2069,21 @@ export async function buildApp(
   const reputationScoresByUserContextDomain = new Map<string, ReputationScore>();
   const reputationRecoveryPlansById = new Map<string, ReputationRecoveryPlan>();
 
-  // Organization Endpoints
-  app.post('/api/v1/organizations', async (req: FastifyRequest, reply: FastifyReply) => {
-    const session = extractUser(req);
-    if (!canCreateOrganization(session.roles, organizationCreationPolicy(env))) {
-      throw new DomainError(
-        'FORBIDDEN',
-        'During the closed beta, companies are set up by the TalentSphere team. Contact support to have your company added.'
-      );
-    }
-    const input = CreateOrganizationInputSchema.parse(req.body);
-
-    if (organizationsBySlug.has(input.slug)) {
-      throw new DomainError('CONFLICT', `Organization with slug "${input.slug}" already exists.`);
-    }
-
-    const orgId = crypto.randomUUID();
-    const now = new Date().toISOString();
-    const org: StoredOrganization = {
-      id: orgId,
-      name: input.name,
-      slug: input.slug,
-      website: input.website,
-      description: input.description,
-      createdAt: now,
-    };
-
-    const membership: StoredOrgMembership = {
-      id: crypto.randomUUID(),
-      orgId,
-      userId: session.userId,
-      role: 'owner',
-      createdAt: now,
-    };
-
-    // One transaction: an organization never exists without its owner.
-    await persist({ kind: 'organization', value: org }, { kind: 'membership', value: membership });
-
-    return reply.status(201).send({ organization: org, membership });
+  // Organization endpoints (ADR-022, plan TS-12).
+  registerOrganizationRoutes(app, {
+    extractUser,
+    canCreateOrganization: (roles) => canCreateOrganization(roles, organizationCreationPolicy(env)),
+    canInOrg,
+    memberMay,
+    organizationsById,
+    organizationsBySlug,
+    orgMembershipsByOrgId,
+    orgMembershipsByUserId,
+    jobsByOrgId,
+    applicationsByJobId,
+    usersById,
+    persist,
   });
-
-  // Organizations the signed-in user belongs to, with their role in each.
-  app.get('/api/v1/organizations/mine', async (req: FastifyRequest, reply: FastifyReply) => {
-    const session = extractUser(req);
-    const organizations = (orgMembershipsByUserId.get(session.userId) || [])
-      .map((m) => {
-        const org = organizationsById.get(m.orgId);
-        // What the role allows here, so screens offer only actions that will work.
-        const permissions = ORG_ACTIONS.filter((action) => orgRoleAllows(m.role, action));
-        return org ? { ...org, membershipRole: m.role, permissions } : null;
-      })
-      .filter(Boolean);
-    return reply.status(200).send({ organizations });
-  });
-
-  // Every posting of an organization, in any status — the hiring team's view.
-  // Includes per-job application counts by status for the pipeline overview.
-  app.get(
-    '/api/v1/organizations/:id/jobs',
-    async (req: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
-      const session = extractUser(req);
-      const { id } = req.params;
-      if (!organizationsById.has(id)) {
-        throw new DomainError('NOT_FOUND', `Organization with ID ${id} not found.`);
-      }
-      if (!canInOrg(session, id, 'view_jobs')) {
-        throw new DomainError('FORBIDDEN', 'Only members of this organization can see its jobs.');
-      }
-      const jobs = [...(jobsByOrgId.get(id) || [])]
-        .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-        .map((job) => {
-          const counts: Record<string, number> = {};
-          for (const application of applicationsByJobId.get(job.id) || []) {
-            counts[application.status] = (counts[application.status] ?? 0) + 1;
-          }
-          return { ...job, applicationCounts: counts };
-        });
-      return reply.status(200).send({ jobs });
-    }
-  );
-
-  app.get(
-    '/api/v1/organizations/:id',
-    async (req: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
-      const { id } = req.params;
-      const org = organizationsById.get(id);
-      if (!org) {
-        throw new DomainError('NOT_FOUND', `Organization with ID ${id} not found.`);
-      }
-      return reply.status(200).send({ organization: org });
-    }
-  );
-
-  app.post(
-    '/api/v1/organizations/:id/members',
-    async (req: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
-      const session = extractUser(req);
-      const { id } = req.params;
-      const org = organizationsById.get(id);
-      if (!org) {
-        throw new DomainError('NOT_FOUND', `Organization with ID ${id} not found.`);
-      }
-
-      const isOwnerOrAdmin = memberMay(session.userId, id, 'manage_organization');
-      const isAdmin = isPlatformAdmin(session.roles);
-      if (!isOwnerOrAdmin && !isAdmin) {
-        throw new DomainError('FORBIDDEN', 'Only organization owner or admin can add members.');
-      }
-
-      const body = AddOrganizationMemberInputSchema.parse(req.body ?? {});
-      const targetUserId = body.userId;
-      if (!usersById.has(targetUserId)) {
-        throw new DomainError('NOT_FOUND', 'No account exists for that user id.');
-      }
-      // Ownership is not grantable through this endpoint: an admin could
-      // otherwise mint co-owners and an owner could not be told apart from
-      // someone who merely added themselves (privilege escalation).
-      const existing = (orgMembershipsByOrgId.get(id) || []).find((m) => m.userId === targetUserId);
-      if (existing) {
-        throw new DomainError('CONFLICT', 'That user is already a member of this organization.');
-      }
-
-      const membership: StoredOrgMembership = {
-        id: crypto.randomUUID(),
-        orgId: id,
-        userId: targetUserId,
-        role: body.role,
-        createdAt: new Date().toISOString(),
-      };
-
-      await persist({ kind: 'membership', value: membership });
-
-      return reply.status(201).send({ membership });
-    }
-  );
 
   // Jobs Endpoints (F-04, F-05, BR-01..BR-12)
   /** Entitlements from the stored subscription (elapsed cancellations settled first). */
