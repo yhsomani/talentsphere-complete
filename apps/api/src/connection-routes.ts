@@ -42,6 +42,8 @@ export interface ConnectionRouteDeps {
     referenceId?: string;
   }): Promise<unknown>;
   readSettings(userId: string): Promise<UserSettings | undefined>;
+  /** True when `recipientId` has blocked `senderId` (CF-39); answered like a closed inbox. */
+  isBlockedBy(recipientId: string, senderId: string): boolean;
   storage: Pick<Storage, 'connections'>;
   usersById: ReadonlyMap<string, StoredUser>;
   profilesById: ReadonlyMap<string, NetworkProfile>;
@@ -56,6 +58,7 @@ export function registerConnectionRoutes(app: FastifyInstance, deps: ConnectionR
     dispatchJob,
     sendNotification,
     readSettings,
+    isBlockedBy,
     storage,
     usersById,
     profilesById,
@@ -90,7 +93,8 @@ export function registerConnectionRoutes(app: FastifyInstance, deps: ConnectionR
         note: input.note,
       },
       userConnections,
-      recipientSettings?.allowConnectionRequests ?? true
+      (recipientSettings?.allowConnectionRequests ?? true) &&
+        !isBlockedBy(targetUserId, session.userId)
     );
 
     await storage.connections.insert(connection);
