@@ -283,4 +283,41 @@ describe('Domain: Salary Intelligence & Compensation Benchmarks (F-86, BR-177..B
       expect(available.medianBaseMinor).toBe(16000000);
     }
   });
+  it('counts people, not reports, toward the company floor (CF-37, BR-180)', () => {
+    const one = (userId: string, base: number, createdAt: string) => ({
+      ...createSalaryReport({
+        userId,
+        jobTitle: 'SWE',
+        standardizedRole: 'swe',
+        seniorityLevel: 'mid',
+        location: 'Austin, TX',
+        baseSalaryMinor: base,
+        yearsOfExperience: 3,
+        companyName: 'OnePerson Inc',
+      }),
+      createdAt,
+    });
+    // Three reports from one account are one person: below the floor of 3.
+    const single = [
+      one('solo', 10000000, '2026-01-01T00:00:00Z'),
+      one('solo', 11000000, '2026-01-02T00:00:00Z'),
+      one('solo', 12000000, '2026-01-03T00:00:00Z'),
+    ];
+    const hidden = queryCompanySalarySummary(single, 'OnePerson Inc', 3);
+    expect(hidden.status).toBe('insufficient_reports');
+    if (hidden.status === 'insufficient_reports') expect(hidden.reportCount).toBe(1);
+
+    // Three people, one of whom filed twice: the latest report of each counts.
+    const three = [
+      ...single,
+      one('b', 20000000, '2026-01-04T00:00:00Z'),
+      one('c', 30000000, '2026-01-05T00:00:00Z'),
+    ];
+    const shown = queryCompanySalarySummary(three, 'OnePerson Inc', 3);
+    expect(shown.status).toBe('available');
+    if (shown.status === 'available') {
+      expect(shown.reportCount).toBe(3);
+      expect(shown.medianBaseMinor).toBe(20000000);
+    }
+  });
 });
