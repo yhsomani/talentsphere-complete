@@ -302,6 +302,23 @@ describe('Technical interview persistence', () => {
     expect(cards.map((c) => c.revisionNumber)).toEqual([1, 2, 3]);
     expect(cards[1].parentScorecardId).toBe(cards[0].id);
     expect(cards[2].parentScorecardId).toBe(cards[1].id);
+
+    // Revisions written in the same instant still load in revision order, so
+    // the next compensation extends the true latest card after a restart.
+    await pool.query(
+      "UPDATE public.interview_scorecards SET created_at = '2026-01-01T00:00:00Z' WHERE assessment_id = $1",
+      [scheduled.data.assessment.id]
+    );
+    await restart();
+    const tied = (await call(app, 'GET', `${path}/scorecards`, tokens.interviewer)).data
+      .scorecards as Json[];
+    expect(tied.map((c) => c.revisionNumber)).toEqual([1, 2, 3]);
+    const next = await call(app, 'POST', `${path}/scorecard/compensate`, tokens.interviewer, {
+      ...card,
+      compensationReason: 'Final adjustment after the tie.',
+    });
+    expect(next.status).toBe(201);
+    expect(next.data.scorecard.revisionNumber).toBe(4);
   });
 
   it('removes the candidate’s assessments, scorecards and feedback on account erasure', async () => {

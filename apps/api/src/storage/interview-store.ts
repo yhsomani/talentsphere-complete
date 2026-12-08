@@ -132,7 +132,9 @@ export class PgInterviewStore implements InterviewStore {
     const [questions, assessments, scorecards, feedbacks] = await Promise.all([
       q('SELECT * FROM public.interview_questions ORDER BY created_at, id'),
       q('SELECT * FROM public.interview_assessments ORDER BY created_at, id'),
-      q('SELECT * FROM public.interview_scorecards ORDER BY created_at, id'),
+      // Revision order, not time: the routes treat the last card as the latest
+      // revision, and a compensation can share its parent's timestamp.
+      q('SELECT * FROM public.interview_scorecards ORDER BY revision_number, created_at, id'),
       q('SELECT * FROM public.interview_ai_feedbacks ORDER BY created_at, id'),
     ]);
     return {
