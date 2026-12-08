@@ -222,6 +222,8 @@ implementations; they are listed once.
 
 Measured at `6078e2e` (2026-12-02): 301 literal registrations, 298 unique method/path pairs; 163 of them in `DURABLE_ROUTES` and 11 in `STATELESS_ROUTES`, and 122 parked behind feature flags (ADR-042), so with the flags off only `GET /ai/usage` and `POST /settings/export` keep state in memory. The per-route labels below were last updated route by route and may lag these totals. The five application-draft routes moved from `E` to `P` with migration 00056 (PR #87, 2026-11-25), the two job-alert routes with `job-alert-store.ts` (PR #92, 2026-11-25, no new migration), the six connection routes with migration 00057 (2026-11-25), the two password reset routes were added as `P` with migration 00058, the five file routes (in `apps/api/src/file-routes.ts`) with migration 00059 (2026-11-27), the skill profile route with migration 00060 (2026-11-27), and the six portfolio routes with `portfolio-store.ts` over the 00011 tables (plan TS-03, 2026-11-27, no new migration), and the fourteen course, progress and certificate routes with `lms-store.ts` over the 00005 tables and migration 00062 (plan TS-03, 2026-11-27), and the five challenge routes with `challenge-store.ts` over the 00004 tables and migration 00063 (plan TS-03, 2026-11-27), and nine moderation report and appeal routes with `moderation-store.ts` over the 00017 tables and migration 00064 (plan TS-03, 2026-11-27; `POST /api/v1/moderation/scan` keeps no data and stays `E`), and the seven import routes were added as `P` with migration 00065 (plan TS-08, ADR-033, 2026-11-27), and the explained job match route was added as `P`, reading only durable jobs and skill signals (plan TS-13, 2026-11-27), and the three career goal routes were added as `P` with migration 00066 (plan TS-13, ADR-034, 2026-11-27); re-counted from `apps/api/src/durability.ts` on 2026-11-27.
 
+Re-measured at `0a73fc6` (2026-12-08): the labels in the index below were re-derived from `durability.ts`, which lists 180 routes in `DURABLE_ROUTES` and 12 in `STATELESS_ROUTES` (10 API routes plus `GET /health` and `GET /ready`). Of the 297 rows, 180 are `P`, 12 `S` (every `STATELESS_ROUTES` entry) and 105 `E`. The interview, resume, salary, skill-freshness, admin-user and erasure routes that had stayed `E` are now `P`, and the search, moderation scan, diagnostics, worker-jobs, milestone-readiness and interview-code routes that keep no state are now `S`. The count of parked routes was not re-measured and the 122 above is the ADR-042 figure; `E` rows still include parked routes that answer 404 when deployed.
+
 | Method and path | Request schema | Registry |
 | --- | --- | --- |
 | `GET /health` | handler | S |
@@ -255,8 +257,8 @@ Measured at `6078e2e` (2026-12-02): 301 literal registrations, 298 unique method
 | `GET /api/v1/skills` | handler | P |
 | `GET /api/v1/skills/profile/me` | handler | P |
 | `POST /api/v1/skills` | `CreateSkillInputSchema` | P |
-| `POST /api/v1/skills/relationships` | `CreateSkillRelationshipInputSchema` | E |
-| `GET /api/v1/skills/:id/graph` | handler | E |
+| `POST /api/v1/skills/relationships` | `CreateSkillRelationshipInputSchema` | P |
+| `GET /api/v1/skills/:id/graph` | handler | P |
 | `POST /api/v1/organizations` | `CreateOrganizationInputSchema` | P |
 | `GET /api/v1/organizations/mine` | handler | P |
 | `GET /api/v1/organizations/:id/jobs` | handler | P |
@@ -284,11 +286,11 @@ Measured at `6078e2e` (2026-12-02): 301 literal registrations, 298 unique method
 | `DELETE /api/v1/job-templates/:id` | handler | E |
 | `POST /api/v1/job-templates/:id/instantiate` | `InstantiateJobFromTemplateInputSchema` | E |
 | `POST /api/v1/jobs/:id/save-as-template` | `SaveJobAsTemplateInputSchema` | E |
-| `POST /api/v1/salaries/reports` | `SubmitSalaryReportInputSchema` | E |
-| `GET /api/v1/salaries/reports/my` | handler | E |
-| `DELETE /api/v1/salaries/reports/:id` | handler | E |
-| `GET /api/v1/salaries/benchmarks` | `SalaryBenchmarkQuerySchema` | E |
-| `GET /api/v1/salaries/company/:companyName` | handler | E |
+| `POST /api/v1/salaries/reports` | `SubmitSalaryReportInputSchema` | P |
+| `GET /api/v1/salaries/reports/my` | handler | P |
+| `DELETE /api/v1/salaries/reports/:id` | handler | P |
+| `GET /api/v1/salaries/benchmarks` | `SalaryBenchmarkQuerySchema` | P |
+| `GET /api/v1/salaries/company/:companyName` | handler | P |
 | `POST /api/v1/jobs/:id/apply` | `SubmitApplicationInputSchema` | P |
 | `GET /api/v1/applications/my` | handler | P |
 | `GET /api/v1/applications/:id` | handler | P |
@@ -300,24 +302,24 @@ Measured at `6078e2e` (2026-12-02): 301 literal registrations, 298 unique method
 | `POST /api/v1/organizations/:orgId/feedback-templates` | `CreateFeedbackTemplateInputSchema` | E |
 | `GET /api/v1/organizations/:orgId/feedback-templates` | handler | E |
 | `GET /api/v1/feedback/aggregate-insights` | handler | E |
-| `POST /api/v1/skills/freshness` | `RegisterSkillFreshnessInputSchema` | E |
-| `GET /api/v1/skills/freshness/my` | handler | E |
-| `GET /api/v1/candidates/:candidateProfileId/skills/freshness` | handler | E |
-| `POST /api/v1/skills/:skillId/reverify` | `ReverifySkillInputSchema` | E |
-| `POST /api/v1/skills/freshness/refresh-all` | handler | E |
-| `POST /api/v1/interviews/questions` | `CreateInterviewQuestionInputSchema` | E |
-| `GET /api/v1/interviews/questions` | handler | E |
-| `POST /api/v1/interviews/assessments` | `ScheduleInterviewAssessmentInputSchema` | E |
-| `GET /api/v1/interviews/assessments/:id` | handler | E |
-| `POST /api/v1/interviews/assessments/:id/join` | handler | E |
-| `POST /api/v1/interviews/assessments/:id/consent` | `SetRecordingConsentInputSchema` | E |
-| `POST /api/v1/interviews/assessments/:id/end` | handler | E |
-| `POST /api/v1/interviews/assessments/:id/code` | `ExecuteInterviewCodeInputSchema` | E |
-| `POST /api/v1/interviews/assessments/:id/scorecard` | `SubmitInterviewScorecardInputSchema` | E |
-| `POST /api/v1/interviews/assessments/:id/scorecard/compensate` | `CompensateInterviewScorecardInputSchema` | E |
-| `GET /api/v1/interviews/assessments/:id/scorecards` | handler | E |
-| `POST /api/v1/interviews/assessments/:id/ai-feedback` | handler | E |
-| `POST /api/v1/interviews/assessments/:id/review` | handler | E |
+| `POST /api/v1/skills/freshness` | `RegisterSkillFreshnessInputSchema` | P |
+| `GET /api/v1/skills/freshness/my` | handler | P |
+| `GET /api/v1/candidates/:candidateProfileId/skills/freshness` | handler | P |
+| `POST /api/v1/skills/:skillId/reverify` | `ReverifySkillInputSchema` | P |
+| `POST /api/v1/skills/freshness/refresh-all` | handler | P |
+| `POST /api/v1/interviews/questions` | `CreateInterviewQuestionInputSchema` | P |
+| `GET /api/v1/interviews/questions` | handler | P |
+| `POST /api/v1/interviews/assessments` | `ScheduleInterviewAssessmentInputSchema` | P |
+| `GET /api/v1/interviews/assessments/:id` | handler | P |
+| `POST /api/v1/interviews/assessments/:id/join` | handler | P |
+| `POST /api/v1/interviews/assessments/:id/consent` | `SetRecordingConsentInputSchema` | P |
+| `POST /api/v1/interviews/assessments/:id/end` | handler | P |
+| `POST /api/v1/interviews/assessments/:id/code` | `ExecuteInterviewCodeInputSchema` | S |
+| `POST /api/v1/interviews/assessments/:id/scorecard` | `SubmitInterviewScorecardInputSchema` | P |
+| `POST /api/v1/interviews/assessments/:id/scorecard/compensate` | `CompensateInterviewScorecardInputSchema` | P |
+| `GET /api/v1/interviews/assessments/:id/scorecards` | handler | P |
+| `POST /api/v1/interviews/assessments/:id/ai-feedback` | handler | P |
+| `POST /api/v1/interviews/assessments/:id/review` | handler | P |
 | `POST /api/v1/reputation/signals` | `AddReputationSignalInputSchema` | E |
 | `GET /api/v1/reputation/users/:userId` | handler | E |
 | `GET /api/v1/reputation/my/signals` | handler | E |
@@ -369,13 +371,13 @@ Measured at `6078e2e` (2026-12-02): 301 literal registrations, 298 unique method
 | `GET /api/v1/ai/conversations/:id` | handler | E |
 | `POST /api/v1/ai/career-assistant/chat` | `AIChatInputSchema` | E |
 | `GET /api/v1/ai/usage` | handler | E |
-| `POST /api/v1/resumes` | `CreateResumeInputSchema` | E |
-| `GET /api/v1/resumes` | handler | E |
-| `GET /api/v1/resumes/:id` | handler | E |
-| `PATCH /api/v1/resumes/:id` | `UpdateResumeInputSchema` | E |
-| `POST /api/v1/resumes/:id/export` | `ExportResumeInputSchema` | E |
-| `GET /api/v1/resumes/:id/exports` | handler | E |
-| `DELETE /api/v1/resumes/exports/:exportId` | handler | E |
+| `POST /api/v1/resumes` | `CreateResumeInputSchema` | P |
+| `GET /api/v1/resumes` | handler | P |
+| `GET /api/v1/resumes/:id` | handler | P |
+| `PATCH /api/v1/resumes/:id` | `UpdateResumeInputSchema` | P |
+| `POST /api/v1/resumes/:id/export` | `ExportResumeInputSchema` | P |
+| `GET /api/v1/resumes/:id/exports` | handler | P |
+| `DELETE /api/v1/resumes/exports/:exportId` | handler | P |
 | `POST /api/v1/connections/request` | `RequestConnectionInputSchema` | P |
 | `GET /api/v1/connections` | handler | P |
 | `GET /api/v1/connections/status/:targetUserId` | handler | P |
@@ -409,7 +411,7 @@ Measured at `6078e2e` (2026-12-02): 301 literal registrations, 298 unique method
 | `GET /api/v1/career/benchmarks` | `QueryCareerBenchmarksQuerySchema` | E |
 | `POST /api/v1/career/transition-probability` | `CalculateTransitionProbabilityInputSchema` | E |
 | `GET /api/v1/career/pathways` | `CareerProgressionPathwaysQuerySchema` | E |
-| `POST /api/v1/career/milestones/readiness` | `EvaluateMilestoneReadinessInputSchema` | E |
+| `POST /api/v1/career/milestones/readiness` | `EvaluateMilestoneReadinessInputSchema` | S |
 | `POST /api/v1/learning/impact/outcomes` | `RecordLearningOutcomeInputSchema` | E |
 | `GET /api/v1/learning/impact/courses/:courseId` | `QueryLearningImpactInputSchema` | E |
 | `POST /api/v1/learning/impact/courses/:courseId/compute` | `ComputeLearningImpactInputSchema` | E |
@@ -460,7 +462,7 @@ Measured at `6078e2e` (2026-12-02): 301 literal registrations, 298 unique method
 | `POST /api/v1/settings/erasure/request` | `RequestErasureInputSchema` | P |
 | `GET /api/v1/settings/erasure/status` | handler | P |
 | `POST /api/v1/settings/erasure/cancel` | `CancelErasureInputSchema` | P |
-| `POST /api/v1/settings/erasure/execute` | `ExecuteErasureInputSchema` | E |
+| `POST /api/v1/settings/erasure/execute` | `ExecuteErasureInputSchema` | P |
 | `POST /api/v1/billing/checkout` | `CreateCheckoutSessionInputSchema` | P |
 | `POST /api/v1/billing/portal` | handler | P |
 | `POST /api/v1/billing/stripe-webhook` | handler | P |
@@ -470,20 +472,20 @@ Measured at `6078e2e` (2026-12-02): 301 literal registrations, 298 unique method
 | `POST /api/v1/billing/cancel` | `CancelSubscriptionInputSchema` | P |
 | `GET /api/v1/billing/invoices` | handler | P |
 | `POST /api/v1/billing/webhook` | `ProcessPaymentWebhookInputSchema` | P |
-| `GET /api/v1/admin/users` | handler | E |
-| `PATCH /api/v1/admin/users/:id/status` | `AdminUpdateUserStatusInputSchema` | E |
-| `PATCH /api/v1/admin/users/:id/roles` | `AdminUpdateUserRolesInputSchema` | E |
+| `GET /api/v1/admin/users` | handler | P |
+| `PATCH /api/v1/admin/users/:id/status` | `AdminUpdateUserStatusInputSchema` | P |
+| `PATCH /api/v1/admin/users/:id/roles` | `AdminUpdateUserRolesInputSchema` | P |
 | `GET /api/v1/admin/feature-flags` | handler | P |
 | `PUT /api/v1/admin/feature-flags/:key` | `AdminToggleFeatureFlagInputSchema` | P |
 | `GET /api/v1/admin/audit-logs` | `AdminQueryAuditLogsSchema` | P |
-| `GET /api/v1/admin/health-diagnostics` | handler | E |
-| `POST /api/v1/admin/maintenance` | `AdminSetMaintenanceModeInputSchema` | E |
-| `GET /api/v1/search` | `SearchQueryInputSchema` | E |
-| `GET /api/v1/search/autocomplete` | `AutocompleteQueryInputSchema` | E |
-| `GET /api/v1/search/commands` | handler | E |
+| `GET /api/v1/admin/health-diagnostics` | handler | S |
+| `POST /api/v1/admin/maintenance` | `AdminSetMaintenanceModeInputSchema` | P |
+| `GET /api/v1/search` | `SearchQueryInputSchema` | S |
+| `GET /api/v1/search/autocomplete` | `AutocompleteQueryInputSchema` | S |
+| `GET /api/v1/search/commands` | handler | S |
 | `GET /api/v1/search/history` | handler | E |
 | `DELETE /api/v1/search/history` | `ClearSearchHistoryInputSchema` | E |
-| `POST /api/v1/moderation/scan` | `ScanContentInputSchema` | E |
+| `POST /api/v1/moderation/scan` | `ScanContentInputSchema` | S |
 | `POST /api/v1/moderation/reports` | `CreateModerationReportInputSchema` | P |
 | `GET /api/v1/moderation/reports/my` | handler | P |
 | `GET /api/v1/moderation/reports` | handler | P |
@@ -520,4 +522,4 @@ Measured at `6078e2e` (2026-12-02): 301 literal registrations, 298 unique method
 | `GET /api/v1/candidates/:candidateId/work-history` | handler | P |
 | `GET /api/v1/candidates/:candidateId/work-history-graph` | `QueryWorkHistoryGraphSchema` | P |
 | `DELETE /api/v1/candidates/work-history/:id` | handler | P |
-| `GET /api/v1/internal/worker-jobs` | handler | E |
+| `GET /api/v1/internal/worker-jobs` | handler | S |
