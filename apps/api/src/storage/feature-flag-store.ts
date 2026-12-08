@@ -94,14 +94,22 @@ export class PgFeatureFlagStore implements FeatureFlagStore {
   }
 
   async upsert(flag: FeatureFlag): Promise<void> {
-    await this.pool.query(
-      `INSERT INTO public.feature_flags (key, enabled, description, created_at, updated_at)
-       VALUES ($1, $2, $3, $4, $5)
-       ON CONFLICT (key) DO UPDATE SET
-         enabled = EXCLUDED.enabled,
-         description = EXCLUDED.description,
-         updated_at = EXCLUDED.updated_at`,
-      [flag.key, flag.enabled, flag.description ?? null, flag.createdAt, flag.updatedAt]
-    );
+    await upsertFeatureFlag(this.pool, flag);
   }
+}
+
+/** Shared by the store and the core transaction (GAP-006: flag and audit row commit together). */
+export async function upsertFeatureFlag(
+  db: Pick<pg.PoolClient, 'query'>,
+  flag: FeatureFlag
+): Promise<void> {
+  await db.query(
+    `INSERT INTO public.feature_flags (key, enabled, description, created_at, updated_at)
+     VALUES ($1, $2, $3, $4, $5)
+     ON CONFLICT (key) DO UPDATE SET
+       enabled = EXCLUDED.enabled,
+       description = EXCLUDED.description,
+       updated_at = EXCLUDED.updated_at`,
+    [flag.key, flag.enabled, flag.description ?? null, flag.createdAt, flag.updatedAt]
+  );
 }

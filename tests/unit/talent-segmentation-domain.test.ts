@@ -223,6 +223,28 @@ describe('Talent Segmentation & Classification Domain (F-160, F-84, F-85, BR-200
       expect(mobileSpec?.percentage).toBeNull();
       expect(report.suppressedCellCount).toBeGreaterThan(0);
     });
+
+    it('labels a suppressed cell with the k that suppressed it, not a fixed 10', () => {
+      const cell = (i: number): CandidateSegmentation => ({
+        id: `seg_${i}`,
+        candidateId: `cand_${i}`,
+        specialization: 'backend',
+        seniorityTier: 'senior',
+        engagementSegment: 'active',
+        readinessBand: 'ready_now',
+        confidenceScore: 80,
+        primarySkills: ['go'],
+        yearsOfExperience: 7,
+        classifiedAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      });
+      // 15 candidates: shown at k=10, suppressed at k=25 (and must not read "<10").
+      const list = Array.from({ length: 15 }, (_, i) => cell(i));
+      expect(aggregateSegmentDistribution(list, 10).bySpecialization[0].count).toBe(15);
+      const suppressed = aggregateSegmentDistribution(list, 25).bySpecialization[0];
+      expect(suppressed.isSuppressed).toBe(true);
+      expect(suppressed.count).toBe('<25');
+    });
   });
 
   describe('Segment Filtering', () => {

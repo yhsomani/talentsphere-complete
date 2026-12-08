@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   scanContentForAbuse,
   createModerationReport,
+  MAX_OPEN_REPORTS_PER_REPORTER,
   assertModeratorAuthority,
   transitionReportStatus,
   resolveModerationReport,
@@ -85,6 +86,33 @@ describe('Trust, Safety & Moderation Domain Unit Tests (F-24, BR-34, BR-068, BR-
       expect(report.status).toBe('pending');
       expect(report.severity).toBe('high');
       expect(report.actionTaken).toBe('none');
+    });
+
+    it('refuses a new report once the reporter has the maximum open, and counts only open ones', () => {
+      const open = (i: number, status: ModerationReport['status']): ModerationReport => ({
+        ...createModerationReport({
+          reporterId,
+          targetType: 'job',
+          targetId: `job-${i}`,
+          reason: 'spam',
+          existingReports: [],
+        }),
+        status,
+      });
+      const full = Array.from({ length: MAX_OPEN_REPORTS_PER_REPORTER }, (_, i) =>
+        open(i, i % 2 ? 'under_review' : 'pending')
+      );
+      const attempt = (existingReports: ModerationReport[]) =>
+        createModerationReport({
+          reporterId,
+          targetType: 'job',
+          targetId: 'job-new',
+          reason: 'spam',
+          existingReports,
+        });
+      expect(() => attempt(full)).toThrow(/waiting for review/);
+      // A decided report frees a slot.
+      expect(() => attempt([...full.slice(1), open(99, 'resolved')])).not.toThrow();
     });
 
     it('prohibits self-reporting (anti-self reporting invariant)', () => {

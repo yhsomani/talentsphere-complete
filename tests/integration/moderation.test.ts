@@ -659,4 +659,109 @@ describe('Trust, Safety & Moderation Integration Tests (F-24, BR-34, BR-068, BR-
       expect(body.appeal.reviewedBy).toBe(moderatorId);
     });
   });
+  describe('Abuse limits on scan and report submission', () => {
+    const register = async (email: string) => {
+      const res = await app.inject({
+        method: 'POST',
+        url: '/api/v1/auth/register',
+        payload: {
+          email,
+          password: 'Password123!Secure',
+          fullName: 'Limit Probe',
+          role: 'candidate',
+        },
+      });
+      return JSON.parse(res.body).token as string;
+    };
+
+    it('limits the content scan to 30 a minute per account', async () => {
+      const token = await register('scan.budget@example.com');
+      let limitedAt = 0;
+      for (let i = 1; i <= 40; i++) {
+        const res = await app.inject({
+          method: 'POST',
+          url: '/api/v1/moderation/scan',
+          headers: { authorization: `Bearer ${token}` },
+          payload: { text: 'Looking for a senior backend role.' },
+        });
+        if (res.statusCode === 429) {
+          limitedAt = i;
+          break;
+        }
+        expect(res.statusCode).toBe(200);
+      }
+      expect(limitedAt).toBe(31);
+    });
+
+    it('does not charge a signed-out token to the account it belonged to', async () => {
+      const email = 'revoked.moderation@example.com';
+      const reg = await app.inject({
+        method: 'POST',
+        url: '/api/v1/auth/register',
+        payload: { email, password: 'Password123!Secure', fullName: 'Revoked', role: 'candidate' },
+      });
+      const stale = JSON.parse(reg.body).token as string;
+      await app.inject({
+        method: 'POST',
+        url: '/api/v1/auth/sign-out',
+        headers: { authorization: `Bearer ${stale}` },
+        remoteAddress: '198.51.100.9',
+      });
+      for (let i = 0; i < 12; i++) {
+        const res = await app.inject({
+          method: 'POST',
+          url: '/api/v1/moderation/reports',
+          headers: { authorization: `Bearer ${stale}` },
+          remoteAddress: '198.51.100.9',
+          payload: { targetType: 'job', targetId: `job-stale-${i}`, reason: 'spam' },
+        });
+        expect([401, 429]).toContain(res.statusCode);
+      }
+      const login = await app.inject({
+        method: 'POST',
+        url: '/api/v1/auth/login',
+        payload: { email, password: 'Password123!Secure' },
+      });
+      const fresh = JSON.parse(login.body).token as string;
+      const ok = await app.inject({
+        method: 'POST',
+        url: '/api/v1/moderation/reports',
+        headers: { authorization: `Bearer ${fresh}` },
+        payload: { targetType: 'job', targetId: 'job-fresh', reason: 'spam' },
+      });
+      expect(ok.statusCode).toBe(201);
+    });
+
+    it('lets only one of several simultaneous identical reports through', async () => {
+      const token = await register('race.reports@example.com');
+      const results = await Promise.all(
+        Array.from({ length: 5 }, () =>
+          app.inject({
+            method: 'POST',
+            url: '/api/v1/moderation/reports',
+            headers: { authorization: `Bearer ${token}` },
+            payload: { targetType: 'job', targetId: 'job-race', reason: 'spam' },
+          })
+        )
+      );
+      const codes = results.map((r) => r.statusCode).sort();
+      expect(codes).toEqual([201, 409, 409, 409, 409]);
+    });
+
+    it('limits report submission to 10 a minute per account', async () => {
+      const token = await register('open.reports@example.com');
+      const submit = (n: number) =>
+        app.inject({
+          method: 'POST',
+          url: '/api/v1/moderation/reports',
+          headers: { authorization: `Bearer ${token}` },
+          payload: { targetType: 'job', targetId: `job-open-${n}`, reason: 'spam' },
+        });
+      const statuses: number[] = [];
+      for (let n = 1; n <= 10; n++) statuses.push((await submit(n)).statusCode);
+      expect(statuses.every((c) => c === 201)).toBe(true);
+      // The 11th inside the same minute meets the route budget.
+      expect((await submit(11)).statusCode).toBe(429);
+    });
+  });
 });
