@@ -515,14 +515,91 @@ export async function buildApp(
     exposedHeaders: ['x-talentsphere-durability', 'x-request-id'],
   });
 
-  /** A per-account budget for one named route (anonymous callers share an address bucket). */
+  // Expensive or abuse-prone routes share ONE tighter per-account budget per
+  // group (search ranking, AI, imports, recruiter analytics), on top of the
+  // global one. A route-level config.rateLimit would give every route its own
+  // counter in @fastify/rate-limit, so each group builds a single limiter with
+  // createRateLimit and every matching route calls it from an onRequest hook.
+  // A route that sets its own config.rateLimit keeps it.
+  // `anonymous`: the route also serves callers without a session, so they spend
+  // an address-keyed bucket of the same group instead of skipping it.
+  const HEAVY_ROUTE_BUDGETS: Array<{
+    group: string;
+    max: number;
+    match: RegExp;
+    anonymous?: boolean;
+  }> = [
+    { group: 'ai', max: 20, match: /^\/api\/v1\/ai\/(?!usage)/ },
+    { group: 'imports', max: 20, match: /^\/api\/v1\/imports(\/|$)/ },
+    { group: 'search', max: 60, match: /^\/api\/v1\/search$/, anonymous: true },
+    {
+      group: 'recruiter-analytics',
+      max: 60,
+      match: /^\/api\/v1\/recruiter\/(talent-segmentation|discovery)\//,
+    },
+  ];
+  // The account behind a live session: the check the handlers run (signature,
+  // expiry, revocation, account status). A stale or revoked token has none, so it
+  // can never be charged to its owner's bucket.
+  const liveUserId = (req: FastifyRequest): string | undefined => {
+    try {
+      return extractUser(req).userId;
+    } catch {
+      return undefined;
+    }
+  };
+  type GroupLimiter = ReturnType<typeof app.createRateLimit>;
+  const groupLimiters = new Map<string, GroupLimiter>();
+  const groupLimiter = (budget: { group: string; max: number }): GroupLimiter => {
+    let limiter = groupLimiters.get(budget.group);
+    if (!limiter) {
+      limiter = app.createRateLimit({
+        max: budget.max,
+        timeWindow: env.RATE_LIMIT_WINDOW_MS,
+        keyGenerator: (req: FastifyRequest) => {
+          const userId = liveUserId(req);
+          return userId ? `${budget.group}:${userId}` : `${budget.group}-ip:${req.ip}`;
+        },
+      });
+      groupLimiters.set(budget.group, limiter);
+    }
+    return limiter;
+  };
+  app.addHook('onRoute', (route) => {
+    const config = (route.config ?? {}) as { rateLimit?: unknown };
+    if (config.rateLimit !== undefined) return;
+    const budget = HEAVY_ROUTE_BUDGETS.find((b) => b.match.test(route.url));
+    if (!budget) return;
+    const enforce = async (req: FastifyRequest, reply: FastifyReply) => {
+      // Without a live session the handler answers 401 (the global limit still
+      // counts it), unless the route serves anonymous callers.
+      if (!budget.anonymous && !liveUserId(req)) return;
+      const result = await groupLimiter(budget)(req);
+      // isAllowed is only true for allow-listed callers; isExceeded is the limit.
+      if (result.isAllowed || !result.isExceeded) return;
+      const retryAfterSeconds = Math.max(1, result.ttlInSeconds);
+      void reply.header('retry-after', String(retryAfterSeconds));
+      throw new DomainError(
+        'RATE_LIMIT_EXCEEDED',
+        `Too many requests. Try again in ${retryAfterSeconds} seconds.`
+      );
+    };
+    const existing = route.onRequest;
+    route.onRequest = [
+      ...(existing ? (Array.isArray(existing) ? existing : [existing]) : []),
+      enforce,
+    ];
+  });
+
+  /** A per-account budget for one named route (callers without a live session share an address bucket). */
   const accountBudget = (group: string, max: number) => ({
     max,
     timeWindow: env.RATE_LIMIT_WINDOW_MS,
+    // Live session only (liveUserId): a revoked token is charged to its address,
+    // never to the account it once belonged to.
     keyGenerator: (req: FastifyRequest) => {
-      const source = sessionTokenOf(req.headers);
-      const session = source ? verifySessionToken(source.token) : null;
-      return session ? `${group}:${session.userId}` : `${group}-ip:${req.ip}`;
+      const userId = liveUserId(req);
+      return userId ? `${group}:${userId}` : `${group}-ip:${req.ip}`;
     },
   });
 
@@ -5648,7 +5725,6 @@ export async function buildApp(
       };
 
       const updated = updateFeatureFlagState(existingFlag, input.enabled, input.description);
-      await storage.featureFlags.upsert(updated);
 
       const auditLog = createAdminAuditLog({
         eventName: 'FEATURE_FLAG_UPDATED',
@@ -5661,7 +5737,11 @@ export async function buildApp(
           description: updated.description,
         },
       });
-      await storage.adminAudit.append(auditLog);
+      // The flag and its audit row commit together (GAP-006).
+      await persist(
+        { kind: 'featureFlag', value: updated },
+        { kind: 'adminAudit', value: auditLog }
+      );
 
       return reply.status(200).send({
         message: 'Feature flag updated successfully.',
@@ -5753,13 +5833,13 @@ export async function buildApp(
     const input = AdminSetMaintenanceModeInputSchema.parse(req.body);
     const now = new Date().toISOString();
     const previous = await storage.featureFlags.get(MAINTENANCE_FLAG);
-    await storage.featureFlags.upsert({
+    const flag = {
       key: MAINTENANCE_FLAG,
       enabled: input.inMaintenance,
       description: 'Maintenance notice shown in admin health diagnostics',
       createdAt: previous?.createdAt ?? now,
       updatedAt: now,
-    });
+    };
 
     const auditLog = createAdminAuditLog({
       eventName: 'MAINTENANCE_MODE_TOGGLED',
@@ -5769,7 +5849,8 @@ export async function buildApp(
         reason: input.reason,
       },
     });
-    await storage.adminAudit.append(auditLog);
+    // The flag and its audit row commit together (GAP-006).
+    await persist({ kind: 'featureFlag', value: flag }, { kind: 'adminAudit', value: auditLog });
 
     return reply.status(200).send({
       message: `System maintenance mode ${input.inMaintenance ? 'enabled' : 'disabled'}.`,
@@ -7065,6 +7146,11 @@ export async function buildApp(
       case 'adminAudit': {
         // PostgreSQL wrote the row in the commit; memory mode keeps its trail here.
         if (!storage.core.durable) void storage.adminAudit.append(op.value);
+        return;
+      }
+      case 'featureFlag': {
+        // PostgreSQL wrote the row in the commit; memory mode keeps the flag in its store.
+        if (!storage.core.durable) void storage.featureFlags.upsert(op.value);
         return;
       }
       case 'user': {

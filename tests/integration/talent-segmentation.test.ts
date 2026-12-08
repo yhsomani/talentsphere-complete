@@ -200,6 +200,80 @@ describe('Talent Segmentation & Classification Integration (F-160, F-84, F-85, B
     }
   });
 
+  it('4b. Recruiter analytics routes share one per-account budget (60 a minute), not the global 300', async () => {
+    // Its own account, so exhausting the budget does not throttle the other tests.
+    const reg = await app.inject({
+      method: 'POST',
+      url: '/api/v1/auth/register',
+      payload: {
+        email: 'budget.segmentation@talentsphere.test',
+        password: 'Password123!Secure',
+        fullName: 'Budget Recruiter',
+        role: 'recruiter',
+      },
+    });
+    const budgetToken = JSON.parse(reg.body).token as string;
+    // Two different routes of the group: they must draw on ONE shared budget,
+    // not one counter each.
+    let n = 0;
+    const call = () =>
+      app.inject({
+        method: 'GET',
+        url:
+          n++ % 2 === 0
+            ? '/api/v1/recruiter/talent-segmentation/segments'
+            : '/api/v1/recruiter/talent-segmentation/candidates',
+        headers: { authorization: `Bearer ${budgetToken}` },
+      });
+    let limitedAt = 0;
+    for (let i = 1; i <= 70; i++) {
+      const res = await call();
+      if (res.statusCode === 429) {
+        limitedAt = i;
+        break;
+      }
+      expect(res.statusCode).toBe(200);
+    }
+    expect(limitedAt).toBe(61);
+  });
+
+  it('4c. A signed-out token cannot drain its owner budget on the group', async () => {
+    const email = 'revoked.budget@talentsphere.test';
+    const password = 'Password123!Secure';
+    const reg = await app.inject({
+      method: 'POST',
+      url: '/api/v1/auth/register',
+      payload: { email, password, fullName: 'Revoked Budget', role: 'recruiter' },
+    });
+    const stale = JSON.parse(reg.body).token as string;
+    const out = await app.inject({
+      method: 'POST',
+      url: '/api/v1/auth/sign-out',
+      headers: { authorization: `Bearer ${stale}` },
+    });
+    expect(out.statusCode).toBe(200);
+    for (let i = 0; i < 70; i++) {
+      const res = await app.inject({
+        method: 'GET',
+        url: '/api/v1/recruiter/talent-segmentation/segments',
+        headers: { authorization: `Bearer ${stale}` },
+      });
+      expect(res.statusCode).toBe(401);
+    }
+    const login = await app.inject({
+      method: 'POST',
+      url: '/api/v1/auth/login',
+      payload: { email, password },
+    });
+    const fresh = JSON.parse(login.body).token as string;
+    const ok = await app.inject({
+      method: 'GET',
+      url: '/api/v1/recruiter/talent-segmentation/segments',
+      headers: { authorization: `Bearer ${fresh}` },
+    });
+    expect(ok.statusCode).toBe(200);
+  });
+
   it('5. Regular candidate cannot access recruiter talent segmentation directory (FORBIDDEN)', async () => {
     const res = await app.inject({
       method: 'GET',

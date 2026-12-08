@@ -693,6 +693,45 @@ describe('Trust, Safety & Moderation Integration Tests (F-24, BR-34, BR-068, BR-
       expect(limitedAt).toBe(31);
     });
 
+    it('does not charge a signed-out token to the account it belonged to', async () => {
+      const email = 'revoked.moderation@example.com';
+      const reg = await app.inject({
+        method: 'POST',
+        url: '/api/v1/auth/register',
+        payload: { email, password: 'Password123!Secure', fullName: 'Revoked', role: 'candidate' },
+      });
+      const stale = JSON.parse(reg.body).token as string;
+      await app.inject({
+        method: 'POST',
+        url: '/api/v1/auth/sign-out',
+        headers: { authorization: `Bearer ${stale}` },
+        remoteAddress: '198.51.100.9',
+      });
+      for (let i = 0; i < 12; i++) {
+        const res = await app.inject({
+          method: 'POST',
+          url: '/api/v1/moderation/reports',
+          headers: { authorization: `Bearer ${stale}` },
+          remoteAddress: '198.51.100.9',
+          payload: { targetType: 'job', targetId: `job-stale-${i}`, reason: 'spam' },
+        });
+        expect([401, 429]).toContain(res.statusCode);
+      }
+      const login = await app.inject({
+        method: 'POST',
+        url: '/api/v1/auth/login',
+        payload: { email, password: 'Password123!Secure' },
+      });
+      const fresh = JSON.parse(login.body).token as string;
+      const ok = await app.inject({
+        method: 'POST',
+        url: '/api/v1/moderation/reports',
+        headers: { authorization: `Bearer ${fresh}` },
+        payload: { targetType: 'job', targetId: 'job-fresh', reason: 'spam' },
+      });
+      expect(ok.statusCode).toBe(201);
+    });
+
     it('limits report submission to 10 a minute per account', async () => {
       const token = await register('open.reports@example.com');
       const submit = (n: number) =>
