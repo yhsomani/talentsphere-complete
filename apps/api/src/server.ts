@@ -542,7 +542,7 @@ export async function buildApp(
         keyGenerator: (req: FastifyRequest) => {
           const source = sessionTokenOf(req.headers);
           const session = source ? verifySessionToken(source.token) : null;
-          return session ? `${budget.group}:${session.userId}` : `${budget.group}-ip:${req.ip}`;
+          return `${budget.group}:${session ? session.userId : req.ip}`;
         },
       });
       groupLimiters.set(budget.group, limiter);
@@ -555,6 +555,11 @@ export async function buildApp(
     const budget = HEAVY_ROUTE_BUDGETS.find((b) => b.match.test(route.url));
     if (!budget) return;
     const enforce = async (req: FastifyRequest, reply: FastifyReply) => {
+      // Only signed-in sessions spend the group budget. A caller without a valid
+      // token is refused with 401 by the handler, and the global limit (by
+      // address) still covers it, so it must not use up a shared address bucket.
+      const source = sessionTokenOf(req.headers);
+      if (!source || !verifySessionToken(source.token)) return;
       const result = await groupLimiter(budget)(req);
       // isAllowed is only true for allow-listed callers; isExceeded is the limit.
       if (result.isAllowed || !result.isExceeded) return;
