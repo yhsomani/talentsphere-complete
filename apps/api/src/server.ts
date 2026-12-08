@@ -3966,6 +3966,10 @@ export async function buildApp(
     extractUser,
     dispatchJob,
     currentEntitlements,
+    // Consent is read from the durable row every time, never from this
+    // process's cache: another replica may have just withdrawn it (CF-35).
+    readSettings: async (userId) =>
+      (await storage.accountMetadata.getSettings(userId)) ?? undefined,
     profilesByUserId,
     assessmentSessionsByCandidateId,
     skillFreshnessByCandidateId,
