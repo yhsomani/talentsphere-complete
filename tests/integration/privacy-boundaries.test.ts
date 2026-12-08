@@ -36,6 +36,21 @@ describe('Privacy boundaries (GAP-217 to GAP-223)', () => {
     });
     return { status: res.statusCode, body: res.body ? JSON.parse(res.body) : null };
   };
+  // BR-131: endorsements need an accepted connection.
+  const connect = async (from: Account, to: Account) => {
+    const request = await call('POST', '/api/v1/connections/request', from.token, {
+      recipientId: to.userId,
+    });
+    expect(request.status).toBe(201);
+    const accepted = await call(
+      'POST',
+      `/api/v1/connections/${request.body.connection.id}/respond`,
+      to.token,
+      { action: 'accept' }
+    );
+    expect(accepted.status).toBe(200);
+  };
+
   const register = async (role: 'candidate' | 'recruiter'): Promise<Account> => {
     seq += 1;
     const res = await call('POST', '/api/v1/auth/register', undefined, {
@@ -152,6 +167,7 @@ describe('Privacy boundaries (GAP-217 to GAP-223)', () => {
       const open = await register('candidate');
       await setPrivacy(hidden, 'private');
       for (const recipient of [hidden, open]) {
+        await connect(giver, recipient);
         const res = await call('POST', '/api/v1/skills/endorsements', giver.token, {
           recipientId: recipient.userId,
           skillId,
@@ -243,6 +259,7 @@ describe('Privacy boundaries (GAP-217 to GAP-223)', () => {
       expect(verified.status).toBe(200);
 
       const weightOf = async (endorser: Account) => {
+        await connect(endorser, recipient);
         const res = await call('POST', '/api/v1/skills/endorsements', endorser.token, {
           recipientId: recipient.userId,
           skillId,

@@ -121,6 +121,18 @@ describe('Peer Credibility Networks & Skill Endorsements Domain (F-150, F-110, F
       expect(endorsement.weight.specializationMultiplier).toBe(1.3);
       expect(endorsement.weight.finalWeight).toBeGreaterThan(0.5);
     });
+
+    it('refuses an endorser who is not connected to the recipient (BR-131)', () => {
+      expect(() =>
+        createSkillEndorsement({
+          recipientId: 'user-123',
+          endorserId: 'user-456',
+          skillId: 'skill-ts',
+          networkDistance: 3,
+          isConnected: false,
+        })
+      ).toThrowError(/connected/i);
+    });
   });
 
   describe('revokeSkillEndorsement', () => {
