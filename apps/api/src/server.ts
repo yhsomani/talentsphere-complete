@@ -225,7 +225,6 @@ import {
   AnalyticsEvent,
   appendBounded,
   AUDIT_LOG_RETENTION,
-  SalaryReport,
   SkillFreshnessRecord,
   ReputationSignal,
   ReputationScore,
@@ -2059,8 +2058,6 @@ export async function buildApp(
   const orgMembershipsByUserId = new Map<string, StoredOrgMembership[]>();
   const jobsById = new Map<string, Job>();
   const jobsByOrgId = new Map<string, Job[]>();
-  const salaryReportsById = new Map<string, SalaryReport>();
-  const salaryReportsByUserId = new Map<string, SalaryReport[]>();
   const applicationsById = new Map<string, JobApplication>();
   const applicationsByJobId = new Map<string, JobApplication[]>();
   const applicationsByCandidateId = new Map<string, JobApplication[]>();
@@ -2283,11 +2280,10 @@ export async function buildApp(
   });
 
   // Salary Intelligence & Compensation Benchmarks Endpoints (F-86, BR-177..BR-183)
-  registerSalaryRoutes(app, {
+  const salaryRoutes = registerSalaryRoutes(app, {
     extractUser,
     auditLogs,
-    salaryReportsById,
-    salaryReportsByUserId,
+    storage,
   });
 
   // Application Endpoints (F-06, BR-02, BR-15..BR-041)
@@ -4734,10 +4730,7 @@ export async function buildApp(
     await storage.savedJobs.eraseUser(session.userId);
     await storage.passwordResets.eraseUser(session.userId);
     await eraseUserFiles(fileDeps, session.userId);
-    for (const r of salaryReportsByUserId.get(session.userId) || []) {
-      salaryReportsById.delete(r.id);
-    }
-    salaryReportsByUserId.delete(session.userId);
+    await salaryRoutes.eraseUser(session.userId);
     reputationSignalsByUserId.delete(session.userId);
     xpTransactionsByUserId.delete(session.userId);
     completionsByUserId.delete(session.userId);
@@ -7645,6 +7638,8 @@ export async function buildApp(
     for (const appeal of moderation.appeals) moderationAppealsById.set(appeal.id, appeal);
     // Technical interviews (F-88, CF-43).
     interviewRoutes.hydrate(await storage.interviews.loadAll());
+    // Salary reports (F-86, CF-43).
+    salaryRoutes.hydrate(await storage.salaries.loadAll());
     // Coding challenges and assessment sessions (F-08, plan TS-03): sessions
     // oldest first, as started.
     const arena = await storage.challenges.loadAll();
