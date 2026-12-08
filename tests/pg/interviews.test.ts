@@ -243,8 +243,69 @@ describe('Technical interview persistence', () => {
     expect(await count('interview_ai_feedbacks')).toBe(1);
   });
 
+  it('serializes overlapping consent changes and compensations on one assessment', async () => {
+    const scheduled = await call(app, 'POST', '/api/v1/interviews/assessments', tokens.recruiter, {
+      orgId,
+      candidateProfileId: profileId,
+      interviewerUserId: ids.interviewer,
+      title: 'Round 2',
+      scheduledAt: new Date(Date.now() + 7_200_000).toISOString(),
+      durationMinutes: 30,
+      questionIds: [questionId],
+    });
+    expect(scheduled.status).toBe(201);
+    const path = `/api/v1/interviews/assessments/${scheduled.data.assessment.id}`;
+    await call(app, 'POST', `${path}/join`, tokens.candidate);
+    await call(app, 'POST', `${path}/join`, tokens.interviewer);
+    await call(app, 'POST', `${path}/consent`, tokens.candidate, { consent: true });
+    await call(app, 'POST', `${path}/consent`, tokens.interviewer, { consent: true });
+
+    // The interviewer withdraws while the candidate re-confirms: the
+    // withdrawal must survive whichever request lands last.
+    const [grant, withdraw] = await Promise.all([
+      call(app, 'POST', `${path}/consent`, tokens.candidate, { consent: true }),
+      call(app, 'POST', `${path}/consent`, tokens.interviewer, { consent: false }),
+    ]);
+    expect([grant.status, withdraw.status]).toEqual([200, 200]);
+    await restart();
+    const afterConsent = await call(app, 'GET', path, tokens.interviewer);
+    expect(afterConsent.data.assessment.recordingConsentInterviewer).toBe(false);
+
+    await call(app, 'POST', `${path}/end`, tokens.interviewer, { resolution: 'completed' });
+    const card = {
+      technicalCorrectness: 4,
+      communication: 4,
+      problemSolving: 4,
+      codeQuality: 4,
+      recommendation: 'yes',
+      strengths: 'Solid fundamentals and clear explanations.',
+      areasForImprovement: 'Test more edge cases.',
+    };
+    expect((await call(app, 'POST', `${path}/scorecard`, tokens.interviewer, card)).status).toBe(
+      201
+    );
+    const [a, b] = await Promise.all(
+      [1, 2].map((n) =>
+        call(app, 'POST', `${path}/scorecard/compensate`, tokens.interviewer, {
+          ...card,
+          communication: 4 + (n % 2),
+          compensationReason: `Second look number ${n} at the recording.`,
+        })
+      )
+    );
+    expect([a.status, b.status]).toEqual([201, 201]);
+
+    await restart();
+    const cards = (await call(app, 'GET', `${path}/scorecards`, tokens.interviewer)).data
+      .scorecards as Json[];
+    // One linear history, no sibling revisions with the same parent.
+    expect(cards.map((c) => c.revisionNumber)).toEqual([1, 2, 3]);
+    expect(cards[1].parentScorecardId).toBe(cards[0].id);
+    expect(cards[2].parentScorecardId).toBe(cards[1].id);
+  });
+
   it('removes the candidate’s assessments, scorecards and feedback on account erasure', async () => {
-    expect(await count('interview_assessments')).toBe(1);
+    expect(await count('interview_assessments')).toBe(2);
     const erased = await call(app, 'POST', '/api/v1/settings/erasure/execute', tokens.candidate, {
       currentPassword: password,
     });
