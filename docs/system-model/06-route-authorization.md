@@ -19,11 +19,11 @@ Legend: Auth = anonymous (anon), signed in (any), or a role. Check = the role or
 | `POST /recruiter/talent-pools/:poolId/members` | The stealth check read `profile.isStealthMode`, a field nothing sets, so a candidate who declared stealth could be pooled without applying (CF-44). | Uses the same stealth rule as `mayProfileCandidate` (declared segment or setting). Tested in `talent-pool-intelligence.test.ts`. |
 | `POST /certificates/:certificateNumber/revoke` | The linked course-completion evidence stayed on the record after revocation (CF-41). | It is revoked with the certificate (`revokeEvidenceOfCertificate`); repeat-safe. Tested in `certificate-verification.test.ts`. |
 
-## Open findings from this pass (not fixed: each needs a product or policy decision)
+## Findings from this pass (each is fixed or has an owner decision; none is open)
 
-Re-verified against the code on 2026-12-08: CF-34, CF-38, CF-41, CF-44 and CF-45 are fixed and marked below; CF-39 has its rate limit (the privacy decision is open); CF-40 is fixed; the rest are unchanged.
+Disposition on 2026-12-08: CF-34, CF-38, CF-41, CF-44 and CF-45 are fixed; CF-35, CF-36, CF-39, CF-40, CF-42 and CF-37 are fixed or closed by owner decision (GAP-247 to GAP-252); CF-31, CF-32, CF-33 and CF-43 carry an owner decision in their last column, with CF-31's follow-up (server-issued XP) and CF-43's durability backlog still to build.
 
-| ID | Finding | Evidence | Why not fixed |
+| ID | Finding | Evidence | Disposition |
 | -- | ------- | -------- | ------------- |
 | CF-31 | `POST /gamification/claim-activity` lets any account award itself XP and badges: arbitrary `referenceType`, `referenceId` and amount 1 to 200, deduplicated per pair and capped at 200 per day. A fresh reference id each time still counts toward badges and the leaderboard. | `gamification-routes.ts`; `packages/domain/src/gamification.ts` | **Owner decision 2026-12-08:** accepted as self-reported leaderboard XP. It is capped, deduplicated, and feeds nothing else (no pay, ranking of candidates for recruiters, or credential). Follow-up: emit XP from server events, then lock this route. |
 | CF-32 | Challenge and course XP follow a different rule from the documented per-reference idempotent cap (BR-25): repeat passes earn XP until a lifetime cap of 200, and neither path updates the gamification profile that `/summary` and the leaderboard read. | `challenge-routes.ts`, `server.ts` (lesson completion); `packages/domain/src/assessment.ts` | **Owner decision 2026-12-08:** the lifetime cap of 200 for challenge and course XP stands; the two XP paths stay separate until the follow-up in CF-31 unifies them on server events. |
