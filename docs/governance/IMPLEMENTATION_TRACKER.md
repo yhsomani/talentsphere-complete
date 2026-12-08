@@ -90,6 +90,7 @@ Gaps computed from the regenerated [feature catalog](../mindmap/catalog/FEATURE_
 | T-068 | Toolchain bumps to current stable: vite 8.4.1 (PR #210), vitest 5.1.2, `@vitejs/plugin-react` 6.3.1, `@reticlehq/vite-plugin` 4, `actions/setup-node` 7 | P3 | none | IMPLEMENTED | Owner asked for one current version of each and no conflicts, so vitest and plugin-react were bumped together on one branch (a single lockfile) instead of as separate Dependabot PRs. The lockfile holds one vite (8.4.1) and one vitest (5.1.2). Lint, types, build and the unit suite pass locally. |
 | T-069 | Atomic audit for feature-flag and maintenance changes (GAP-242) | P2 | GAP-242 | IMPLEMENTED | New `featureFlag` core op commits with the `adminAudit` row. Pg test added; run against local PostgreSQL 16 (6/6). Unit, integration and security suites pass (1793), lint and types clean. |
 | T-070 | Per-account budgets for heavy routes and a true k label on suppressed cells (GAP-243) | P3 | GAP-243 | IMPLEMENTED | One `onRoute` hook in `buildApp`, registered before the rate-limit plugin. Budgets are fixed constants, not env settings. Unit, integration and security suites pass (1795), lint and types clean. |
+| T-071 | Limits on moderation scan and report submission (GAP-244) | P3 | GAP-244 | IMPLEMENTED | Route budgets plus a domain cap of 25 open reports per reporter. Suites pass, lint and types clean. |
 
 ## Documentation work completed
 
