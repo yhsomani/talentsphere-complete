@@ -2800,7 +2800,8 @@ export async function buildApp(
   const assessmentSessionsByCandidateId = new Map<string, AssessmentSession[]>();
   const xpTransactionsByUserId = new Map<string, XpTransaction[]>();
   // Set once the gamification state below exists; handlers run after boot.
-  let awardXp: ReturnType<typeof createXpAwarder>;
+  let xp: ReturnType<typeof createXpAwarder>;
+  const completionsByUserId = new Map<string, Set<string>>();
 
   // No challenge is pre-loaded: the arena lists only challenges an admin created.
 
@@ -2814,7 +2815,7 @@ export async function buildApp(
     challengesBySlug,
     assessmentSessionsById,
     assessmentSessionsByCandidateId,
-    awardXp: (input) => awardXp(input),
+    awardXp: (input) => xp.awardXp(input),
     profilesByUserId,
     skillsById,
     evidenceBySubjectId,
@@ -3363,8 +3364,9 @@ export async function buildApp(
 
         // Server-issued XP: once per course, 200 XP/day (BR-25, CF-32).
         awardedXp = (
-          await awardXp({
+          await xp.awardXp({
             userId: session.userId,
+            completion: true,
             amount: course.xpReward,
             referenceType: 'course',
             referenceId: course.id,
@@ -4025,6 +4027,9 @@ export async function buildApp(
     profilesByUserId,
     connectionsById,
     connectionsByUserId,
+    onConnectionAccepted: async (userIds) => {
+      for (const id of userIds) await xp.evaluateBadges(id);
+    },
   });
 
   // Warm Introduction Paths Repositories & Endpoints (F-121, S-11, BR-209..BR-216)
@@ -4395,13 +4400,14 @@ export async function buildApp(
     usersById,
     profilesByUserId,
   });
-  awardXp = createXpAwarder({
+  xp = createXpAwarder({
     dispatchJob,
     getOrCreateGamificationProfile,
     gamificationProfilesByUserId,
     badgesById,
     userBadgesByUserId,
     xpTransactionsByUserId,
+    completionsByUserId,
     connectionsByUserId,
   });
 
@@ -4857,6 +4863,7 @@ export async function buildApp(
     salaryReportsByUserId.delete(session.userId);
     reputationSignalsByUserId.delete(session.userId);
     xpTransactionsByUserId.delete(session.userId);
+    completionsByUserId.delete(session.userId);
     aiUsageMetersByUserAndDate.forEach((_meter, key) => {
       if (key.startsWith(`${session.userId}:`)) aiUsageMetersByUserAndDate.delete(key);
     });

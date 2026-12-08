@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   DEFAULT_PLATFORM_BADGES,
   type Badge,
+  type Connection,
   type GamificationProfile,
 } from '../../packages/domain/src/index.js';
 import { createXpAwarder } from '../../apps/api/src/gamification-routes.js';
@@ -37,9 +38,11 @@ function setup() {
     badgesById,
     userBadgesByUserId: new Map(),
     xpTransactionsByUserId: new Map(),
-    connectionsByUserId: new Map(),
+    completionsByUserId: new Map<string, Set<string>>(),
+    connectionsByUserId: new Map<string, Connection[]>(),
   };
-  return { award: createXpAwarder(deps), profiles, jobs, deps };
+  const awarder = createXpAwarder(deps);
+  return { award: awarder.awardXp, evaluateBadges: awarder.evaluateBadges, profiles, jobs, deps };
 }
 
 describe('createXpAwarder (CF-31, CF-32, BR-25)', () => {
@@ -50,6 +53,7 @@ describe('createXpAwarder (CF-31, CF-32, BR-25)', () => {
       amount: 50,
       referenceType: 'course',
       referenceId: 'c1',
+      completion: true,
     });
     expect(first).toEqual({ awarded: 50, isDuplicate: false, isCapReached: false });
     expect(profiles.get('u1')?.totalXp).toBe(50);
@@ -85,5 +89,47 @@ describe('createXpAwarder (CF-31, CF-32, BR-25)', () => {
     });
     expect(capped).toEqual({ awarded: 0, isDuplicate: false, isCapReached: true });
     expect(profiles.get('u1')?.totalXp).toBe(200);
+  });
+
+  it('awards the course badge for a completion that pays no XP', async () => {
+    const { award, deps } = setup();
+    await award({
+      userId: 'u1',
+      amount: 0,
+      referenceType: 'course',
+      referenceId: 'free',
+      completion: true,
+    });
+    const slugs = (deps.userBadgesByUserId.get('u1') ?? []).map(
+      (b: { badgeId: string }) => deps.badgesById.get(b.badgeId)?.slug
+    );
+    expect(slugs).toEqual(['first_course']);
+  });
+
+  it('awards the course badge once the daily cap is spent', async () => {
+    const { award, deps } = setup();
+    await award({ userId: 'u1', amount: 200, referenceType: 'daily', referenceId: 'x' });
+    const capped = await award({
+      userId: 'u1',
+      amount: 50,
+      referenceType: 'course',
+      referenceId: 'c1',
+      completion: true,
+    });
+    expect(capped.isCapReached).toBe(true);
+    const slugs = (deps.userBadgesByUserId.get('u1') ?? []).map(
+      (b: { badgeId: string }) => deps.badgesById.get(b.badgeId)?.slug
+    );
+    expect(slugs).toContain('first_course');
+  });
+
+  it('awards the connection badge from evaluateBadges without any XP', async () => {
+    const { evaluateBadges, deps } = setup();
+    deps.connectionsByUserId.set('u1', [{ status: 'accepted' } as Connection]);
+    await evaluateBadges('u1');
+    const slugs = (deps.userBadgesByUserId.get('u1') ?? []).map(
+      (b: { badgeId: string }) => deps.badgesById.get(b.badgeId)?.slug
+    );
+    expect(slugs).toEqual(['first_connection']);
   });
 });

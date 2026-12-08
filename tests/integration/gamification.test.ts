@@ -250,4 +250,45 @@ describe('Gamification & XP Ledger Integration (F-22, F-23, BR-25)', () => {
     // Player 2 (no XP) ranks behind Player 1
     expect(weeklyBody.currentUserRank).toBeGreaterThan(1);
   });
+
+  it('10. accepting a connection awards the connection badge without any XP (CF-31)', async () => {
+    const reg = await app.inject({
+      method: 'POST',
+      url: '/api/v1/auth/register',
+      payload: {
+        email: 'gamification_peer@example.com',
+        password: 'Password123!',
+        fullName: 'Riley Peer',
+        role: 'candidate',
+      },
+    });
+    const peerToken = reg.json().token;
+
+    const request = await app.inject({
+      method: 'POST',
+      url: '/api/v1/connections/request',
+      headers: { authorization: `Bearer ${peerToken}` },
+      payload: { recipientId: userId },
+    });
+    expect(request.statusCode).toBe(201);
+    const accept = await app.inject({
+      method: 'POST',
+      url: `/api/v1/connections/${request.json().connection.id}/respond`,
+      headers: { authorization: `Bearer ${userToken}` },
+      payload: { action: 'accept' },
+    });
+    expect(accept.statusCode).toBe(200);
+
+    const earned = (
+      await app.inject({
+        method: 'GET',
+        url: '/api/v1/gamification/badges',
+        headers: { authorization: `Bearer ${peerToken}` },
+      })
+    )
+      .json()
+      .badges.filter((b: any) => b.isEarned)
+      .map((b: any) => b.slug);
+    expect(earned).toEqual(['first_connection']);
+  });
 });
