@@ -3502,8 +3502,21 @@ export async function buildApp(
 
       const input = RevokeCertificateInputSchema.parse(req.body);
 
+      // A certificate already revoked reaches here only to finish the
+      // evidence step a failed earlier attempt left undone (CF-41). The
+      // authorisation and reason checks still run, on a copy that is not yet
+      // revoked.
+      const alreadyRevoked = cert.status === 'revoked';
+      const pendingEvidence = cert.evidenceId ? evidenceById.get(cert.evidenceId) : undefined;
+      if (alreadyRevoked && (!pendingEvidence || pendingEvidence.status === 'revoked')) {
+        // Nothing left to finish: the domain rule rejects the repeat.
+        revokeCourseCertificate(cert, input.reason, {
+          userId: session.userId,
+          roles: session.roles,
+        });
+      }
       const revoked = revokeCourseCertificate(
-        cert,
+        alreadyRevoked ? { ...cert, status: 'verified' } : cert,
         input.reason,
         {
           userId: session.userId,
@@ -3513,10 +3526,18 @@ export async function buildApp(
         coursesById.get(cert.courseId)
       );
 
-      // The evidence the certificate was minted with stops vouching for it
-      // (CF-41). It runs after the authorisation above and before the
-      // certificate write, and is a no-op on a repeat, so a retry after a
-      // failure finishes the job.
+      // The public proof reads the certificate status, so the certificate is
+      // revoked first. A failure after this point leaves the evidence still
+      // standing, which a retry of this route finishes (CF-41).
+      if (!alreadyRevoked) {
+        await storage.lms.revokeCertificate(revoked, session.userId);
+        certificatesByNumber.set(revoked.certificateNumber, revoked);
+        certificatesByProofHash.set(revoked.verificationProofHash, revoked);
+        if (revoked.enrollmentId) certificatesByEnrollmentId.set(revoked.enrollmentId, revoked);
+      }
+
+      // The evidence the certificate was minted with stops vouching for it.
+      // A no-op when it is already revoked.
       const linked = revoked.evidenceId ? evidenceById.get(revoked.evidenceId) : undefined;
       if (linked && linked.status !== 'revoked') {
         const withdrawn = revokeEvidenceOfCertificate(linked, input.reason, session.userId);
@@ -3527,11 +3548,6 @@ export async function buildApp(
           enqueuedAt: new Date().toISOString(),
         });
       }
-
-      await storage.lms.revokeCertificate(revoked, session.userId);
-      certificatesByNumber.set(revoked.certificateNumber, revoked);
-      certificatesByProofHash.set(revoked.verificationProofHash, revoked);
-      if (revoked.enrollmentId) certificatesByEnrollmentId.set(revoked.enrollmentId, revoked);
 
       auditLogs.push({
         event: 'certificate.revoked',
