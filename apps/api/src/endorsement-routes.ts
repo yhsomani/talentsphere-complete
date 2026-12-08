@@ -146,6 +146,7 @@ export function registerEndorsementRoutes(app: FastifyInstance, deps: Endorsemen
       skillId: input.skillId,
       notes: input.notes,
       networkDistance,
+      isConnected: networkDistance === 1,
       endorserReputationScore,
       hasSpecializationInSkill: hasSpecialization,
       isReciprocalEndorsement: isReciprocal,

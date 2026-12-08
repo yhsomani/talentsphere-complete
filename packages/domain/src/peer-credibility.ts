@@ -44,6 +44,8 @@ export interface CreateSkillEndorsementParams {
   skillId: string;
   notes?: string;
   networkDistance: number;
+  /** BR-131: false when the endorser has no accepted connection with the recipient. */
+  isConnected?: boolean;
   endorserReputationScore?: number;
   hasSpecializationInSkill?: boolean;
   endorserAccuracyScore?: number;
@@ -132,6 +134,12 @@ export function createSkillEndorsement(params: CreateSkillEndorsementParams): Sk
 
   if (!params.skillId || params.skillId.trim().length === 0) {
     throw new DomainError('VALIDATION_FAILED', 'Skill ID is required.');
+  }
+
+  // BR-131: endorsements need an existing connection. `undefined` means the
+  // caller did not look; the route always does.
+  if (params.isConnected === false) {
+    throw new DomainError('FORBIDDEN', 'You can only endorse people you are connected with.');
   }
 
   // Rate limiting to prevent endorsement farming (max 5 endorsements/week)

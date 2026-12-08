@@ -155,6 +155,13 @@ describe('Erasure removes the person from in-memory modules (C-05)', () => {
     const v = await register('endorse-v');
     const skills = await call('GET', '/api/v1/skills');
     const skillId = skills.body.skills[0].id as string;
+    // BR-131: endorsements need an accepted connection.
+    const request = await call('POST', '/api/v1/connections/request', v.token, {
+      recipientId: u.userId,
+    });
+    await call('POST', `/api/v1/connections/${request.body.connection.id}/respond`, u.token, {
+      action: 'accept',
+    });
     const given = await call('POST', '/api/v1/skills/endorsements', v.token, {
       recipientId: u.userId,
       skillId,

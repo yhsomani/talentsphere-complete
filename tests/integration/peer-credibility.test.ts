@@ -190,8 +190,40 @@ describe('Peer Credibility Networks Integration (F-150, F-110, F-144)', () => {
     expect(body.endorsements.length).toBeGreaterThanOrEqual(1);
   });
 
+  it('refuses an endorsement from someone who is not connected to the recipient (BR-131)', async () => {
+    const stranger = await app.inject({
+      method: 'POST',
+      url: '/api/v1/auth/register',
+      payload: {
+        email: 'stranger.br131@talentsphere.test',
+        password: 'Password123!Secure',
+        fullName: 'Stranger Peer',
+        role: 'candidate',
+      },
+    });
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/v1/skills/endorsements',
+      headers: { authorization: `Bearer ${JSON.parse(stranger.body).token}` },
+      payload: { recipientId: user2Id, skillId },
+    });
+    expect(res.statusCode).toBe(403);
+  });
+
   it('allows endorser to revoke endorsement within 30 days', async () => {
-    // 1. Create an endorsement from User 3 to User 2
+    // 1. Connect User 3 and User 2 (BR-131), then endorse
+    const connReq32 = await app.inject({
+      method: 'POST',
+      url: '/api/v1/connections/request',
+      headers: { authorization: `Bearer ${user3Token}` },
+      payload: { recipientId: user2Id },
+    });
+    await app.inject({
+      method: 'POST',
+      url: `/api/v1/connections/${JSON.parse(connReq32.body).connection.id}/respond`,
+      headers: { authorization: `Bearer ${user2Token}` },
+      payload: { action: 'accept' },
+    });
     const createRes = await app.inject({
       method: 'POST',
       url: '/api/v1/skills/endorsements',
