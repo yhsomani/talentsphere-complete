@@ -531,6 +531,14 @@ export async function buildApp(
     anonymous?: boolean;
   }> = [
     { group: 'ai', max: 20, match: /^\/api\/v1\/ai\/(?!usage)/ },
+    // Graph probing (CF-39): path queries and warm-intro requests share one
+    // budget; connection requests have their own.
+    {
+      group: 'warm-intro',
+      max: 30,
+      match: /^\/api\/v1\/networking\/warm-intros\/(paths|requests)$/,
+    },
+    { group: 'connection-request', max: 30, match: /^\/api\/v1\/connections\/request$/ },
     { group: 'imports', max: 20, match: /^\/api\/v1\/imports(\/|$)/ },
     { group: 'search', max: 60, match: /^\/api\/v1\/search$/, anonymous: true },
     {
