@@ -1,6 +1,7 @@
 import type pg from 'pg';
-import type { AdminAuditLog } from '@talentsphere/domain';
+import type { AdminAuditLog, FeatureFlag } from '@talentsphere/domain';
 import { insertAdminAuditLog } from './admin-audit-store.js';
+import { upsertFeatureFlag } from './feature-flag-store.js';
 import {
   DomainError,
   type EmploymentReference,
@@ -159,7 +160,9 @@ export type CoreOp =
   /** Erasure: every import of this account. */
   | { kind: 'importBatchesDeleteForOwner'; ownerId: string }
   /** An administrator action, written in the same transaction as the change it records (GAP-006). */
-  | { kind: 'adminAudit'; value: AdminAuditLog };
+  | { kind: 'adminAudit'; value: AdminAuditLog }
+  /** A feature flag change, so the flag and its audit row commit or fail together. */
+  | { kind: 'featureFlag'; value: FeatureFlag };
 
 export interface CoreSnapshot {
   users: StoredUser[];
@@ -862,6 +865,10 @@ async function writeOp(db: Queryable, op: CoreOp): Promise<void> {
       await insertAdminAuditLog(db, op.value);
       return;
     }
+    case 'featureFlag': {
+      await upsertFeatureFlag(db, op.value);
+      return;
+    }
     case 'messagesDeleteForProfile': {
       await db.query('DELETE FROM public.messages WHERE sender_id = $1', [op.profileId]);
       await db.query('DELETE FROM public.thread_participants WHERE user_id = $1', [op.profileId]);
@@ -909,6 +916,7 @@ const WRITE_ORDER: Record<CoreOp['kind'], number> = {
   importBatchesDeleteForOwner: 11,
   // The audit row names the changed user; it follows the change.
   adminAudit: 10,
+  featureFlag: 10,
 };
 
 export class PgCoreStore implements CoreStore {

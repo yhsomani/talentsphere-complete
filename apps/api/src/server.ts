@@ -5670,7 +5670,6 @@ export async function buildApp(
       };
 
       const updated = updateFeatureFlagState(existingFlag, input.enabled, input.description);
-      await storage.featureFlags.upsert(updated);
 
       const auditLog = createAdminAuditLog({
         eventName: 'FEATURE_FLAG_UPDATED',
@@ -5683,7 +5682,11 @@ export async function buildApp(
           description: updated.description,
         },
       });
-      await storage.adminAudit.append(auditLog);
+      // The flag and its audit row commit together (GAP-006).
+      await persist(
+        { kind: 'featureFlag', value: updated },
+        { kind: 'adminAudit', value: auditLog }
+      );
 
       return reply.status(200).send({
         message: 'Feature flag updated successfully.',
@@ -5775,13 +5778,13 @@ export async function buildApp(
     const input = AdminSetMaintenanceModeInputSchema.parse(req.body);
     const now = new Date().toISOString();
     const previous = await storage.featureFlags.get(MAINTENANCE_FLAG);
-    await storage.featureFlags.upsert({
+    const flag = {
       key: MAINTENANCE_FLAG,
       enabled: input.inMaintenance,
       description: 'Maintenance notice shown in admin health diagnostics',
       createdAt: previous?.createdAt ?? now,
       updatedAt: now,
-    });
+    };
 
     const auditLog = createAdminAuditLog({
       eventName: 'MAINTENANCE_MODE_TOGGLED',
@@ -5791,7 +5794,8 @@ export async function buildApp(
         reason: input.reason,
       },
     });
-    await storage.adminAudit.append(auditLog);
+    // The flag and its audit row commit together (GAP-006).
+    await persist({ kind: 'featureFlag', value: flag }, { kind: 'adminAudit', value: auditLog });
 
     return reply.status(200).send({
       message: `System maintenance mode ${input.inMaintenance ? 'enabled' : 'disabled'}.`,
@@ -7079,6 +7083,11 @@ export async function buildApp(
       case 'adminAudit': {
         // PostgreSQL wrote the row in the commit; memory mode keeps its trail here.
         if (!storage.core.durable) void storage.adminAudit.append(op.value);
+        return;
+      }
+      case 'featureFlag': {
+        // PostgreSQL wrote the row in the commit; memory mode keeps the flag in its store.
+        if (!storage.core.durable) void storage.featureFlags.upsert(op.value);
         return;
       }
       case 'user': {
