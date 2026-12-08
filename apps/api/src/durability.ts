@@ -163,6 +163,12 @@ export const DURABLE_ROUTES: ReadonlySet<string> = new Set([
   'GET /api/v1/interviews/assessments/:id/scorecards',
   'POST /api/v1/interviews/assessments/:id/ai-feedback',
   'POST /api/v1/interviews/assessments/:id/review',
+  // Salary reports (migration 00023; CF-43). Benchmarks are computed from the durable reports.
+  'POST /api/v1/salaries/reports',
+  'GET /api/v1/salaries/reports/my',
+  'DELETE /api/v1/salaries/reports/:id',
+  'GET /api/v1/salaries/benchmarks',
+  'GET /api/v1/salaries/company/:companyName',
   // Portfolio projects (migration 00011; plan TS-03).
   'POST /api/v1/portfolio/projects',
   'GET /api/v1/portfolio/projects',

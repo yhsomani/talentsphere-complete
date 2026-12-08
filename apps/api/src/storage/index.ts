@@ -45,6 +45,7 @@ import {
   type ModerationStore,
 } from './moderation-store.js';
 import { MemoryInterviewStore, PgInterviewStore, type InterviewStore } from './interview-store.js';
+import { MemorySalaryStore, PgSalaryStore, type SalaryStore } from './salary-store.js';
 import {
   MemoryAdminAuditStore,
   PgAdminAuditStore,
@@ -142,6 +143,8 @@ export interface Storage {
   readonly moderation: ModerationStore;
   /** Technical interviews: questions, assessments, scorecards, AI feedback (00026; CF-43). */
   readonly interviews: InterviewStore;
+  /** Salary reports (00023; CF-43). */
+  readonly salaries: SalaryStore;
   /** Live round-trip check against the backing store — never cached, never assumed. */
   health(): Promise<StorageHealth>;
   /** Claim a session-level advisory lease before hydrating the in-memory read model. */
@@ -190,6 +193,7 @@ class PgStorage implements Storage {
   readonly challenges: ChallengeStore;
   readonly moderation: ModerationStore;
   readonly interviews: InterviewStore;
+  readonly salaries: SalaryStore;
   private readonly pool: pg.Pool;
   private readonly target: string;
   private writerLease: pg.PoolClient | null = null;
@@ -243,6 +247,7 @@ class PgStorage implements Storage {
     this.challenges = new PgChallengeStore(this.pool);
     this.moderation = new PgModerationStore(this.pool);
     this.interviews = new PgInterviewStore(this.pool);
+    this.salaries = new PgSalaryStore(this.pool);
   }
 
   async acquireWriterLease(): Promise<void> {
@@ -375,6 +380,7 @@ class MemoryStorage implements Storage {
   readonly challenges: ChallengeStore = new MemoryChallengeStore();
   readonly moderation: ModerationStore = new MemoryModerationStore();
   readonly interviews: InterviewStore = new MemoryInterviewStore();
+  readonly salaries: SalaryStore = new MemorySalaryStore();
 
   health(): Promise<StorageHealth> {
     return Promise.resolve({

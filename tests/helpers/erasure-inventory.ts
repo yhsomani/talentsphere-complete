@@ -152,7 +152,10 @@ export const ERASURE_LEDGER: Record<string, ErasureEntry> = {
     decided: true,
     note: "Keeps the erased account's old session tokens revoked.",
   },
-  salary_reports: { state: 'not-written' },
+  salary_reports: {
+    state: 'unverified',
+    note: "Not seeded: the generic row is refused by check constraints. The API deletes the user's reports by user id on erasure (salaryRoutes.eraseUser); tests/pg/salaries.test.ts proves it, and that other users' reports stay.",
+  },
   saved_jobs: { state: 'erased' },
   saved_searches: { state: 'erased' },
   search_history: { state: 'not-written' },
