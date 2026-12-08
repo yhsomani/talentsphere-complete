@@ -95,6 +95,7 @@ Gaps computed from the regenerated [feature catalog](../mindmap/catalog/FEATURE_
 | T-073 | Per-account rate limits on connection requests and warm-intro path queries (GAP-247, CF-39) | P2 | GAP-247 | IMPLEMENTED | Two groups added to `HEAVY_ROUTE_BUDGETS`; test in `networking-rate-limits.test.ts`. Path-visibility and block-list policy stay with the owner. |
 | T-074 | Enforce BR-131 on skill endorsements (GAP-248, CF-40) | P2 | GAP-248 | IMPLEMENTED | Rule in `createSkillEndorsement`; route passes the connection result; four fixtures that endorsed strangers now connect first. |
 | T-075 | Honour the block list on connection requests; record the CF-36 and CF-39 owner decisions (GAP-249) | P3 | GAP-249 | IMPLEMENTED | `isBlockedBy` dependency on `registerConnectionRoutes`; test `connection-block-list.test.ts`. |
+| T-076 | Make maintenance mode refuse writes (GAP-250, CF-42) | P3 | GAP-250 | IMPLEMENTED | `onRequest` hook in `server.ts`; test `maintenance-mode.test.ts`. |
 | T-078 | Count distinct people toward the company salary floor; record the CF-31/32/33/37/43 owner decisions (GAP-252) | P3 | GAP-252 | IMPLEMENTED | `queryCompanySalarySummary` keeps each account's latest report; unit test added. |
 
 ## Documentation work completed
