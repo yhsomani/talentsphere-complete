@@ -390,10 +390,22 @@ export function queryCompanySalarySummary(
   minThreshold: number = 3
 ): CompanyBenchmarkResult {
   const normTarget = companyName.trim().toLowerCase();
-  const matching = reports.filter(
-    (r) =>
-      r.status === 'verified' && r.companyName && r.companyName.trim().toLowerCase() === normTarget
-  );
+  // One report per person, the latest: a company summary built from one
+  // account's several reports would show that person's pay (CF-37). The floor
+  // stays BR-180's, now counted in people.
+  const latestByPerson = new Map<string, SalaryReport>();
+  for (const r of reports) {
+    if (
+      r.status !== 'verified' ||
+      !r.companyName ||
+      r.companyName.trim().toLowerCase() !== normTarget
+    ) {
+      continue;
+    }
+    const kept = latestByPerson.get(r.userId);
+    if (!kept || r.createdAt > kept.createdAt) latestByPerson.set(r.userId, r);
+  }
+  const matching = [...latestByPerson.values()];
 
   if (matching.length < minThreshold) {
     return {
