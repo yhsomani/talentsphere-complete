@@ -102,7 +102,25 @@ describe('Central AI Gateway & Career Assistant Integration (F-11, SSOT Section 
       payload: { skillId: skill.id, category: 'fast_changing', verificationSource: 'challenge' },
     });
     expect(added.statusCode).toBe(201);
+    // Without the data-use consent (default off) the assistant does not read the
+    // profile, even though Alice now has a skill (CF-35).
+    expect(await ask(aliceToken)).not.toContain(skill.name);
+    const consent = await app.inject({
+      method: 'PATCH',
+      url: '/api/v1/settings',
+      headers: { authorization: `Bearer ${aliceToken}` },
+      payload: { aiDataUsageConsent: true },
+    });
+    expect(consent.statusCode).toBe(200);
     expect(await ask(aliceToken)).toContain(`Based on your current competencies (${skill.name})`);
+    // Withdrawing the consent takes effect on the next question.
+    await app.inject({
+      method: 'PATCH',
+      url: '/api/v1/settings',
+      headers: { authorization: `Bearer ${aliceToken}` },
+      payload: { aiDataUsageConsent: false },
+    });
+    expect(await ask(aliceToken)).not.toContain(skill.name);
   });
 
   it('persists conversation history and isolates access across users', async () => {

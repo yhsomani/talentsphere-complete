@@ -3947,6 +3947,7 @@ export async function buildApp(
     extractUser,
     dispatchJob,
     currentEntitlements,
+    readSettings: (userId) => readSettings(userId),
     profilesByUserId,
     assessmentSessionsByCandidateId,
     skillFreshnessByCandidateId,
