@@ -196,7 +196,7 @@ export function registerAiRoutes(app: FastifyInstance, deps: AiRouteDeps): void 
       ? [...(skillFreshnessByCandidateId.get(ownProfileId ?? '')?.values() ?? [])]
           .map((record) => skillsById.get(record.skillId)?.name)
           .filter((name): name is string => Boolean(name))
-      : [];
+      : undefined; // no consent: the assistant must not claim the profile is empty
     const aiResult = generateCareerAssistantResponse({
       conversationId: conversation.id,
       prompt: input.prompt,

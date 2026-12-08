@@ -214,7 +214,7 @@ export function generateCareerAssistantResponse(params: {
   candidateSkills?: string[];
   careerInterests?: string[];
 }): AIEngineResponse {
-  const { conversationId, prompt, requestId, candidateSkills = [] } = params;
+  const { conversationId, prompt, requestId, candidateSkills } = params;
 
   const { sanitized } = sanitizePromptInput(prompt);
   const inputTokens = estimateTokens(prompt);
@@ -238,9 +238,11 @@ export function generateCareerAssistantResponse(params: {
   } else if (lower.includes('skill') || lower.includes('learn') || lower.includes('gap')) {
     // Name only skills the user actually has; never invent any (C-19).
     const opening =
-      candidateSkills.length > 0
-        ? `Based on your current competencies (${candidateSkills.join(', ')}), high-impact learning paths include:\n`
-        : 'You have not added skills to your profile yet. High-impact learning paths include:\n';
+      candidateSkills === undefined
+        ? 'High-impact learning paths include:\n'
+        : candidateSkills.length > 0
+          ? `Based on your current competencies (${candidateSkills.join(', ')}), high-impact learning paths include:\n`
+          : 'You have not added skills to your profile yet. High-impact learning paths include:\n';
     responseText =
       opening +
       '1. Distributed event streaming and transactional worker queues.\n' +

@@ -89,7 +89,13 @@ describe('Central AI Gateway & Career Assistant Integration (F-11, SSOT Section 
         })
       ).json().message.content as string;
 
-    // Charlie has no skills: the assistant says so instead of inventing some.
+    // Charlie has no skills and consents: the assistant says so instead of inventing some.
+    await app.inject({
+      method: 'PATCH',
+      url: '/api/v1/settings',
+      headers: { authorization: `Bearer ${charlieToken}` },
+      payload: { aiDataUsageConsent: true },
+    });
     const none = await ask(charlieToken);
     expect(none).not.toContain('TypeScript, SQL');
     expect(none).toContain('You have not added skills to your profile yet.');
@@ -104,7 +110,10 @@ describe('Central AI Gateway & Career Assistant Integration (F-11, SSOT Section 
     expect(added.statusCode).toBe(201);
     // Without the data-use consent (default off) the assistant does not read the
     // profile, even though Alice now has a skill (CF-35).
-    expect(await ask(aliceToken)).not.toContain(skill.name);
+    const unconsented = await ask(aliceToken);
+    expect(unconsented).not.toContain(skill.name);
+    // It also must not claim the profile is empty when it simply was not read.
+    expect(unconsented).not.toContain('You have not added skills');
     const consent = await app.inject({
       method: 'PATCH',
       url: '/api/v1/settings',
