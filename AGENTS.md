@@ -117,7 +117,7 @@ These guidelines apply to every automated pull-request review, including the Cha
 
 1. Read this file, `docs/ARCHITECTURE.md` and the `docs/governance/GAP_REGISTER.md` row for the area before judging the diff.
 2. Review the change in context, not only the diff: trace the affected path through UI, API route, `packages/domain`, persistence and tests, and check the shared callers.
-3. Report only confirmed, actionable problems the PR introduces or exposes. Do not comment on style, on unrelated pre-existing debt, or on guesses. Separate pre-existing issues from PR-introduced ones.
+3. The scope of a review is the whole repository, not the diff. Follow any lead into any file, package, migration, workflow, test or document, however far from the changed lines, and report real problems found there too, including pre-existing ones, security and data-integrity issues, and docs that contradict the code. Label every finding as PR-INTRODUCED, EXPOSED BY THIS PR or PRE-EXISTING so the author can tell what blocks the merge. Only PR-introduced and exposed findings request changes; pre-existing ones are reported without blocking. Do not report guesses or pure style preferences.
 4. Priorities: P0 data loss, auth or RLS bypass, secret exposure; P1 broken critical journey, wrong business rule, unsafe migration; P2 incorrect behavior with a limited blast radius, missing regression test, docs that contradict the code.
 5. Check, where they apply: server-side authorization (never only a hidden button), Zod validation at the route, business rules only in `packages/domain`, idempotency and retries, concurrent writes, migrations against existing data, and that a documentation claim matches the code.
 6. A bug fix needs a test that fails without the change. A documentation change must not call a feature "implemented" without checking the code.
@@ -127,7 +127,7 @@ These guidelines apply to every automated pull-request review, including the Cha
 
 **Think like a skeptic, not a linter**
 
-- Try to disprove each suspected bug before reporting it: look for the guard, caller, test or migration that already prevents it, and cite what you checked. Report few, high-confidence findings, ranked by impact, each with a minimal failing scenario or test.
+- Try to disprove each suspected bug before reporting it: look for the guard, caller, test or migration that already prevents it, and cite what you checked. Report every finding that survives that check, with no cap on the number, ranked by impact, each with a minimal failing scenario or test. Do not stop at the first problem or at the files the diff touches.
 - Second pass over the diff: removed or weakened checks, deleted or loosened tests, widened regexes and allowlists, changed defaults, swallowed errors (`.catch(() => undefined)`), missing `await`, a new write path with no ownership check, and a PR description that claims more than the diff does.
 - Ask what happens on retry, double submit, two tabs, an expired session, a request that times out, and two writers at once. Trace the failure path, not only the happy path.
 - Separate what you verified in the code from what you inferred. Do not say a test passes unless you saw CI run it on the head commit.
@@ -152,7 +152,7 @@ Codex Review Summary
 - Scope: files reviewed, areas traced, areas not inspected
 - Verdict: NO ISSUES FOUND / CHANGES REQUESTED / COMMENT ONLY
 - Findings: count by P0 / P1 / P2, each with file:line, evidence, failure scenario, suggested fix
-- Pre-existing issues noticed (not caused by this PR)
+- Pre-existing issues found anywhere in the repository (not caused by this PR), each with file:line and evidence
 - Regression risk: callers and journeys affected, migration or compatibility concerns
 - Tests: regression test present? commands seen in CI; anything NOT RUN
 - Docs: GAP_REGISTER / IMPLEMENTATION_TRACKER / canonical docs updated, or what is missing
