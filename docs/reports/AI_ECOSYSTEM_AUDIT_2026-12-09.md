@@ -1,6 +1,6 @@
 # AI engineering ecosystem audit, 2026-12-09
 
-> **Status.** Dated report. It audits how the AI tools that work on this repository are instructed, coordinated, verified and measured, and records what was changed. It owns no product behavior: gaps are in `docs/governance/GAP_REGISTER.md` (GAP-262 to GAP-266) and work in `docs/governance/IMPLEMENTATION_TRACKER.md` (T-084 to T-086). Measured against `main` at `6088621` plus PR #246.
+> **Status.** Dated report. It audits how the AI tools that work on this repository are instructed, coordinated, verified and measured, and records what was changed. It owns no product behavior: gaps are in `docs/governance/GAP_REGISTER.md` (GAP-262 to GAP-266) and work in `docs/governance/IMPLEMENTATION_TRACKER.md` (T-084 to T-086). Measured against `main` at `6088621` plus PR #246. An earlier draft of the baseline (59 findings over "40 PRs") could not be reproduced and was corrected after Codex's review of `7c1cf8b`.
 
 ## 1. What this can and cannot change
 
@@ -29,19 +29,18 @@ AI models cannot be changed from this repository. What can be controlled is what
 
 ## 3. Measured baseline
 
-Method: `gh api repos/yhsomani/talentsphere-complete/pulls?state=all&per_page=40` for the last 40 PRs, then `pulls/N/comments` and `issues/N/comments` for each; findings are inline comments by `chatgpt-codex-connector[bot]` with a `P0` to `P3` badge. Counts are findings, not adjudicated true or false positives, except where stated.
+Method: `pulls/N/comments` for every PR number from #205 to #245 (41 PRs; the range ends before PR #246, which this report is part of); findings are inline comments by `chatgpt-codex-connector[bot]` with a `P0` to `P3` badge. Counts are findings, not adjudicated true or false positives, except where stated.
 
 | Measure                                                  | Value                                                      |
 | -------------------------------------------------------- | ---------------------------------------------------------- |
-| PRs scanned                                              | 40 (#212 to #247)                                          |
-| PRs with any Codex activity                              | 36                                                         |
-| PRs with at least one inline finding                     | 23 of the 36                                               |
-| Inline findings                                          | 59: P2 55, P3 3, P1 1, P0 0                                |
-| Findings on documentation files / on code                | 35 / 24                                                    |
-| Findings per PR scanned                                  | 1.5                                                        |
-| Codex findings adjudicated against the code (PR #244, #246) | 8 of 8 were valid (two on code, six on documentation)   |
+| PRs in the range                                         | 41 (#205 to #245)                                          |
+| PRs with at least one inline finding                     | 21                                                         |
+| Inline findings                                          | 50: P2 46, P3 3, P1 1, P0 0                                |
+| Findings on documentation files (`.md`) / on code        | 26 / 24                                                    |
+| Findings per PR in the range                             | 1.2                                                        |
+| Codex findings adjudicated against the code (PR #244, #246) | 8 of 8 were valid (two on code, six on documentation); the later three on `7c1cf8b` were also valid |
 
-Not measured: false-positive rate over all 59, first-pass success, time to complete, human correction frequency, tool-call success, context-retrieval accuracy. No data source exists for these yet, and none are estimated here.
+Not measured: false-positive rate over all 50, first-pass success, time to complete, human correction frequency, tool-call success, context-retrieval accuracy. No data source exists for these yet, and none are estimated here.
 
 ## 4. Root causes, evidence and level of fix
 
@@ -49,7 +48,7 @@ Not measured: false-positive rate over all 59, first-pass success, time to compl
 | - | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
 | 1 | PR #244 merged before Codex started                                               | PR opened as draft 16:45:14Z, marked ready 16:56:10Z, merged 16:56:16Z, Codex began 16:56:20Z. A private memory note already said to comment `@codex review` after opening a PR                                          | Workflow gap: Codex skips drafts, and the lesson lived in one tool's private memory. Fix in shared instructions and automation | Rule added to AGENTS.md. Automation blocked (needs owner approval, GAP-266)        |
 | 2 | Memory index was in context but its notes were not opened at the start            | Two notes listed; neither read until the audit                                                                                                                                                                         | Agent behavior                                                                                                                | AGENTS.md working-method rule 1                                                     |
-| 3 | Documents and guidelines stated claims broader than the code                      | 35 of 59 findings are on documentation. All six findings on the first review guidelines were overbroad claims (persist(), 404 rule, CAS, apiJson, scope, P2 reporting)                                                  | Authors wrote universal claims without searching for exceptions. Fix at the authoring step, with the reviewer as backstop     | AGENTS.md rule 2; review guidelines corrected                                       |
+| 3 | Documents and guidelines stated claims broader than the code                      | 26 of 50 findings are on documentation. All six findings on the first review guidelines were overbroad claims (persist(), 404 rule, CAS, apiJson, scope, P2 reporting)                                                  | Authors wrote universal claims without searching for exceptions. Fix at the authoring step, with the reviewer as backstop     | AGENTS.md rule 2; review guidelines corrected                                       |
 | 4 | A fix was certified by its author and was wrong                                   | PR #244 retried on a version conflict. Codex, after the merge, found that the loser of the check wins and that a retry can recreate a discarded draft. Both reproduced against the old code                             | The test covered one ordering only. Independent review caught it, after the merge                                             | Fixed in PR #246 with a per-draft write queue; AGENTS.md rules 3 and 4              |
 | 5 | Nothing technical stops a merge before review                                     | Ruleset disabled; Codex is not a check run                                                                                                                                                                             | Missing control. Cannot be fixed by a prompt                                                                                  | Owner action (GAP-263)                                                              |
 | 6 | Instructions conflict                                                             | `CLAUDE.md` says "Do not commit or push unless asked"; the session's stop hook and platform rules say to commit, push and open a draft PR. Commit and push were denied twice until explicitly asked                    | Two authorities disagree and nothing says which wins                                                                          | Reported (GAP-265). Owner decides; not edited                                       |
@@ -74,9 +73,9 @@ Re-measure after the next 20 PRs under the new rules, with the same queries as s
 
 | Metric                                                      | Source                                                                  | Baseline          |
 | ----------------------------------------------------------- | ----------------------------------------------------------------------- | ----------------- |
-| Inline findings per PR                                      | `pulls/N/comments`, Codex author                                        | 1.5               |
-| Share of findings on documentation                          | `path` of each comment                                                  | 35 of 59          |
-| PRs with at least one finding                               | same                                                                    | 23 of 36          |
+| Inline findings per PR                                      | `pulls/N/comments`, Codex author                                        | 1.2               |
+| Share of findings on documentation                          | `path` of each comment                                                  | 26 of 50          |
+| PRs with at least one finding                               | same                                                                    | 21 of 41          |
 | PRs merged before a Completed Codex summary on the head     | `issues/N/comments` summary `commit_sha` and `status`, against `merged_at` | not measured; PR #244 was one |
 | Findings later found valid on merged code                   | Codex comments created after `merged_at`                                | 2 (PR #244)       |
 | Rework: commits pushed after the first Codex review         | `pulls/N/commits`                                                       | not measured      |
