@@ -1,6 +1,6 @@
 # Implementation Tracker
 
-> **Status.** Living document. Updated 2026-12-08 against `main` at `0a73fc6035c733d167e357bb9cb34cf965f2d41c` (merge of PR #233). T-031 remains in progress; PR #229 extracted organization routes, its CI exposed a route-source inventory omission in the authorization sweep, and PRs #230 and #231 corrected it (CI on `main` at `8c165eb` passed). The test baseline below remains a historical measurement at `466ba74`, not a fresh test run for this commit. Known problems and the ordered roadmap are in the [gap register](GAP_REGISTER.md).
+> **Status.** Living document. Updated 2026-12-09 against `main` at `73d264d` (merge of PR #236); earlier text below was last confirmed at `0a73fc6` (PR #233). T-031 remains in progress; PR #229 extracted organization routes, its CI exposed a route-source inventory omission in the authorization sweep, and PRs #230 and #231 corrected it (CI on `main` at `8c165eb` passed). The test baseline below remains a historical measurement at `466ba74`, not a fresh test run for this commit. Known problems and the ordered roadmap are in the [gap register](GAP_REGISTER.md).
 >
 > **What this file holds.** Work items, their state and the next action. It does not restate features, rules or decisions: features are in the generated [feature catalog](../mindmap/catalog/FEATURE_CATALOG.md), rules in the [business-rule registry](../registries/BUSINESS_RULE_REGISTRY.md), decisions in the places listed under [Decisions](../INDEX.md#decisions). GitHub issues and pull requests are the source of truth for their own state; re-check them before acting on a row here.
 
@@ -121,6 +121,10 @@ Gaps computed from the regenerated [feature catalog](../mindmap/catalog/FEATURE_
 | #227 | 2026-12-08 | Remediation audit and current-state documentation rebaseline                                                     |
 | #229 | 2026-12-08 | Extract five organization API routes; follow-up security-sweep source inventory corrections in PRs #230 and #231 |
 | #233 | 2026-12-08 | Route module list in `CLAUDE.md` synced with `apps/api/src/*-routes.ts`                                          |
+| #234 | 2026-12-09 | `DATABASE.md` unused-table, erasure and salary text re-derived; `API_CONTRACTS.md` route labels and counts re-measured |
+| #235 | 2026-12-09 | Generated mind map regenerated; stateless routes and journey counts hand-corrected (GAP-258, GAP-259 open) |
+| #236 | 2026-12-09 | `GAP-` ID namespace rule (GOVERNANCE C-23, GAP-260): bare ID is the governance register, `SSOT GAP-nnn` is the SSOT |
+| (this change) | 2026-12-09 | Module count in `API_CONTRACTS.md` corrected to 34; GAP-261 (no machine-checkable route-authorization matrix) recorded |
 
 ## How to resume
 
