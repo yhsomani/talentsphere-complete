@@ -17,8 +17,8 @@ Checks executed by the generator against the graph just written. A PASS means th
 | Mind map text is structurally valid (indent tree, sanitised labels)           | PASS   | syntax only; not rendered by mermaid                                               |
 | ID ledger: every generated node ID is recorded, no ID is assigned to two keys | PASS   | 9491 ledger keys, 2471 generated nodes; new this run 0, retired (kept reserved) 26 |
 | Documented IDs (F-, J-, BR-) are graph nodes with their registry IDs          | PASS   | 173 F, 28 J, 248 BR                                                                |
-| Every executed test file maps to a TEST node                                  | PASS   | 283 executed files, 0 unmatched []                                                 |
-| Every e2e-derived journey matches an executed test                            | FAIL   | 119/122 matched                                                                    |
+| Every executed test file maps to a TEST node                                  | PASS   | 301 executed files, 0 unmatched []                                                 |
+| Every e2e-derived journey matches an executed test                            | PASS   | 122/122 matched                                                                    |
 | Graph JSON contains every node and edge (no truncation)                       | PASS   | 2920 nodes, 7686 edges written                                                     |
 
 ## Repository coverage

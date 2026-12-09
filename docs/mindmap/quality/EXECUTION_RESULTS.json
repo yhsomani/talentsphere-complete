@@ -1,48 +1,48 @@
 {
-  "commit": "6078e2e70d625f45622a412f3f733f4734d7e671",
-  "date": "2026-12-02",
+  "commit": "e2fac96d8384bb65171e7fdc480813f8a49d7533",
+  "date": "2026-12-09",
   "commands": {
     "vitest": "vitest run (root config: unit, integration, security) after pnpm build, in a throwaway copy of the tracked files",
-    "vitest-pg": "vitest run --config vitest.pg.config.ts against a local PostgreSQL 16 cluster (TEST_DATABASE_URL), throwaway copy; plus tests/pg/privacy-sweep.test.ts from this branch",
-    "e2e": "playwright test --trace off (Chromium; API + Vite preview webServers from playwright.config.ts), throwaway copy",
-    "node-test": "node --test scripts/tests/migration-integrity.test.mjs (as in ci.yml), throwaway copy"
+    "vitest-pg": "vitest run --config vitest.pg.config.ts against a local PostgreSQL 16 cluster (TEST_DATABASE_URL), throwaway copy",
+    "e2e": "playwright test --trace off (Chromium 1243 via executablePath and --no-sandbox in the throwaway copy's config only; API + Vite preview webServers from playwright.config.ts), throwaway copy",
+    "node-test": "node --test scripts/tests/migration-integrity.test.mjs, throwaway copy"
   },
   "checks": [
     {
       "name": "pnpm install --frozen-lockfile",
       "result": "PASS",
-      "detail": "clean worktree of origin/main"
+      "detail": "throwaway copy of git archive HEAD"
     },
     {
       "name": "pnpm build (all packages and apps)",
       "result": "PASS",
-      "detail": "clean worktree"
+      "detail": "throwaway copy"
     },
     {
-      "name": "pnpm typecheck (tsc -b && tsc -p tests)",
+      "name": "pnpm typecheck",
       "result": "PASS",
-      "detail": "clean worktree"
+      "detail": "throwaway copy"
     },
     {
       "name": "pnpm lint (prettier --check)",
       "result": "PASS",
-      "detail": "pinned Prettier 3.9.9"
+      "detail": "throwaway copy"
     }
   ],
   "suites": {
     "vitest": {
-      "total": 1775,
-      "passed": 1775,
+      "total": 1818,
+      "passed": 1818,
       "failed": 0,
       "skipped": 0,
-      "files": 179
+      "files": 190
     },
     "vitest-pg": {
-      "total": 101,
-      "passed": 101,
+      "total": 116,
+      "passed": 116,
       "failed": 0,
       "skipped": 0,
-      "files": 32
+      "files": 35
     },
     "node-test": {
       "total": 5,
@@ -52,11 +52,11 @@
       "files": 1
     },
     "e2e": {
-      "total": 287,
-      "passed": 287,
+      "total": 338,
+      "passed": 338,
       "failed": 0,
       "skipped": 0,
-      "files": 71
+      "files": 75
     }
   },
   "files": {
@@ -67,9 +67,30 @@
       "skipped": 0,
       "failures": []
     },
+    "tests/e2e/accessibility-axe.spec.ts": {
+      "runner": "playwright",
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
+    "tests/e2e/accessibility-public.spec.ts": {
+      "runner": "playwright",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
+    "tests/e2e/accessibility-recruiter.spec.ts": {
+      "runner": "playwright",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
     "tests/e2e/accessibility.spec.ts": {
       "runner": "playwright",
-      "passed": 17,
+      "passed": 19,
       "failed": 0,
       "skipped": 0,
       "failures": []
@@ -216,7 +237,7 @@
     },
     "tests/e2e/durability-sweep.spec.ts": {
       "runner": "playwright",
-      "passed": 1,
+      "passed": 2,
       "failed": 0,
       "skipped": 0,
       "failures": []
@@ -272,7 +293,7 @@
     },
     "tests/e2e/job-match.spec.ts": {
       "runner": "playwright",
-      "passed": 2,
+      "passed": 3,
       "failed": 0,
       "skipped": 0,
       "failures": []
@@ -335,7 +356,7 @@
     },
     "tests/e2e/mutation-feedback.spec.ts": {
       "runner": "playwright",
-      "passed": 14,
+      "passed": 15,
       "failed": 0,
       "skipped": 0,
       "failures": []
@@ -448,6 +469,13 @@
     "tests/e2e/resumes-networking-portfolio.spec.ts": {
       "runner": "playwright",
       "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
+    "tests/e2e/route-smoke.spec.ts": {
+      "runner": "playwright",
+      "passed": 6,
       "failed": 0,
       "skipped": 0,
       "failures": []
@@ -657,7 +685,7 @@
     },
     "tests/integration/certificate-verification.test.ts": {
       "runner": "vitest",
-      "passed": 6,
+      "passed": 7,
       "failed": 0,
       "skipped": 0,
       "failures": []
@@ -665,6 +693,13 @@
     "tests/integration/challenges-assessment.test.ts": {
       "runner": "vitest",
       "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
+    "tests/integration/connection-block-list.test.ts": {
+      "runner": "vitest",
+      "passed": 1,
       "failed": 0,
       "skipped": 0,
       "failures": []
@@ -718,6 +753,13 @@
       "skipped": 0,
       "failures": []
     },
+    "tests/integration/erasure-file-failure.test.ts": {
+      "runner": "vitest",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
     "tests/integration/erasure-resume.test.ts": {
       "runner": "vitest",
       "passed": 6,
@@ -748,7 +790,7 @@
     },
     "tests/integration/gamification.test.ts": {
       "runner": "vitest",
-      "passed": 9,
+      "passed": 7,
       "failed": 0,
       "skipped": 0,
       "failures": []
@@ -816,6 +858,13 @@
       "skipped": 0,
       "failures": []
     },
+    "tests/integration/maintenance-mode.test.ts": {
+      "runner": "vitest",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
     "tests/integration/messaging-rules.test.ts": {
       "runner": "vitest",
       "passed": 6,
@@ -832,7 +881,14 @@
     },
     "tests/integration/moderation.test.ts": {
       "runner": "vitest",
-      "passed": 22,
+      "passed": 26,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
+    "tests/integration/networking-rate-limits.test.ts": {
+      "runner": "vitest",
+      "passed": 2,
       "failed": 0,
       "skipped": 0,
       "failures": []
@@ -872,6 +928,13 @@
       "skipped": 0,
       "failures": []
     },
+    "tests/integration/partial-updates-keep-fields.test.ts": {
+      "runner": "vitest",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
     "tests/integration/password-reset.test.ts": {
       "runner": "vitest",
       "passed": 6,
@@ -881,7 +944,7 @@
     },
     "tests/integration/peer-credibility.test.ts": {
       "runner": "vitest",
-      "passed": 7,
+      "passed": 8,
       "failed": 0,
       "skipped": 0,
       "failures": []
@@ -937,7 +1000,7 @@
     },
     "tests/integration/resumes.test.ts": {
       "runner": "vitest",
-      "passed": 6,
+      "passed": 7,
       "failed": 0,
       "skipped": 0,
       "failures": []
@@ -963,6 +1026,13 @@
       "skipped": 0,
       "failures": []
     },
+    "tests/integration/salary-erasure-race.test.ts": {
+      "runner": "vitest",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
     "tests/integration/salary-intelligence.test.ts": {
       "runner": "vitest",
       "passed": 10,
@@ -979,7 +1049,7 @@
     },
     "tests/integration/search.test.ts": {
       "runner": "vitest",
-      "passed": 11,
+      "passed": 12,
       "failed": 0,
       "skipped": 0,
       "failures": []
@@ -1042,14 +1112,21 @@
     },
     "tests/integration/talent-pool-intelligence.test.ts": {
       "runner": "vitest",
-      "passed": 11,
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
+    "tests/integration/talent-pool-org-resolution.test.ts": {
+      "runner": "vitest",
+      "passed": 3,
       "failed": 0,
       "skipped": 0,
       "failures": []
     },
     "tests/integration/talent-segmentation.test.ts": {
       "runner": "vitest",
-      "passed": 14,
+      "passed": 16,
       "failed": 0,
       "skipped": 0,
       "failures": []
@@ -1091,7 +1168,7 @@
     },
     "tests/pg/admin-audit.test.ts": {
       "runner": "vitest-pg",
-      "passed": 5,
+      "passed": 6,
       "failed": 0,
       "skipped": 0,
       "failures": []
@@ -1152,6 +1229,13 @@
       "skipped": 0,
       "failures": []
     },
+    "tests/pg/erasure-completeness.test.ts": {
+      "runner": "vitest-pg",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
     "tests/pg/erasure-concurrency.test.ts": {
       "runner": "vitest-pg",
       "passed": 5,
@@ -1180,6 +1264,13 @@
       "skipped": 0,
       "failures": []
     },
+    "tests/pg/interviews.test.ts": {
+      "runner": "vitest-pg",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
     "tests/pg/job-alerts.test.ts": {
       "runner": "vitest-pg",
       "passed": 2,
@@ -1189,7 +1280,7 @@
     },
     "tests/pg/job-claim-fencing.test.ts": {
       "runner": "vitest-pg",
-      "passed": 4,
+      "passed": 5,
       "failed": 0,
       "skipped": 0,
       "failures": []
@@ -1260,6 +1351,13 @@
     "tests/pg/resumes.test.ts": {
       "runner": "vitest-pg",
       "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
+    "tests/pg/salaries.test.ts": {
+      "runner": "vitest-pg",
+      "passed": 6,
       "failed": 0,
       "skipped": 0,
       "failures": []
@@ -1355,6 +1453,13 @@
       "skipped": 0,
       "failures": []
     },
+    "tests/security/worker-shutdown.test.ts": {
+      "runner": "vitest",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
     "tests/unit/access-predicates.test.ts": {
       "runner": "vitest",
       "passed": 5,
@@ -1385,7 +1490,7 @@
     },
     "tests/unit/ai-gateway-domain.test.ts": {
       "runner": "vitest",
-      "passed": 13,
+      "passed": 14,
       "failed": 0,
       "skipped": 0,
       "failures": []
@@ -1495,6 +1600,13 @@
       "skipped": 0,
       "failures": []
     },
+    "tests/unit/contract-partial-updates.test.ts": {
+      "runner": "vitest",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
     "tests/unit/contracts-url.test.ts": {
       "runner": "vitest",
       "passed": 16,
@@ -1505,6 +1617,13 @@
     "tests/unit/database-migrations.test.ts": {
       "runner": "vitest",
       "passed": 44,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
+    "tests/unit/design-token-colors.test.ts": {
+      "runner": "vitest",
+      "passed": 3,
       "failed": 0,
       "skipped": 0,
       "failures": []
@@ -1665,7 +1784,7 @@
     },
     "tests/unit/moderation-domain.test.ts": {
       "runner": "vitest",
-      "passed": 23,
+      "passed": 24,
       "failed": 0,
       "skipped": 0,
       "failures": []
@@ -1707,7 +1826,7 @@
     },
     "tests/unit/peer-credibility-domain.test.ts": {
       "runner": "vitest",
-      "passed": 13,
+      "passed": 14,
       "failed": 0,
       "skipped": 0,
       "failures": []
@@ -1749,7 +1868,7 @@
     },
     "tests/unit/production-config.test.ts": {
       "runner": "vitest",
-      "passed": 29,
+      "passed": 30,
       "failed": 0,
       "skipped": 0,
       "failures": []
@@ -1812,7 +1931,7 @@
     },
     "tests/unit/salary-intelligence-domain.test.ts": {
       "runner": "vitest",
-      "passed": 9,
+      "passed": 10,
       "failed": 0,
       "skipped": 0,
       "failures": []
@@ -1917,7 +2036,7 @@
     },
     "tests/unit/talent-segmentation-domain.test.ts": {
       "runner": "vitest",
-      "passed": 31,
+      "passed": 32,
       "failed": 0,
       "skipped": 0,
       "failures": []
@@ -2040,109 +2159,368 @@
       "failed": 0,
       "skipped": 0,
       "failures": []
+    },
+    "tests/unit/xp-awarder.test.ts": {
+      "runner": "vitest",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
     }
   },
   "e2e": [
     {
+      "file": "tests/e2e/accessibility-axe.spec.ts",
+      "title": "axe (signed out): / has no WCAG 2.x A or AA violations",
+      "line": 80,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/accessibility-axe.spec.ts",
+      "title": "axe (signed out): /login has no WCAG 2.x A or AA violations",
+      "line": 80,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/accessibility-axe.spec.ts",
+      "title": "axe (signed out): /signup has no WCAG 2.x A or AA violations",
+      "line": 80,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/accessibility-axe.spec.ts",
+      "title": "axe (signed out): /forgot-password has no WCAG 2.x A or AA violations",
+      "line": 80,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/accessibility-axe.spec.ts",
+      "title": "axe (signed out): /reset-password has no WCAG 2.x A or AA violations",
+      "line": 80,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/accessibility-axe.spec.ts",
+      "title": "axe (signed out): /reset-password#token=axe-probe has no WCAG 2.x A or AA violations",
+      "line": 80,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/accessibility-axe.spec.ts",
+      "title": "axe (signed out): /privacy has no WCAG 2.x A or AA violations",
+      "line": 80,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/accessibility-axe.spec.ts",
+      "title": "axe (signed out): /terms has no WCAG 2.x A or AA violations",
+      "line": 80,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/accessibility-axe.spec.ts",
+      "title": "axe (signed out): /jobs has no WCAG 2.x A or AA violations",
+      "line": 80,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/accessibility-axe.spec.ts",
+      "title": "axe (signed out): /checkout has no WCAG 2.x A or AA violations",
+      "line": 80,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/accessibility-axe.spec.ts",
+      "title": "axe: / has no WCAG 2.x A or AA violations",
+      "line": 107,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/accessibility-axe.spec.ts",
+      "title": "axe: /login has no WCAG 2.x A or AA violations",
+      "line": 107,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/accessibility-axe.spec.ts",
+      "title": "axe: /signup has no WCAG 2.x A or AA violations",
+      "line": 107,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/accessibility-axe.spec.ts",
+      "title": "axe: /forgot-password has no WCAG 2.x A or AA violations",
+      "line": 107,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/accessibility-axe.spec.ts",
+      "title": "axe: /reset-password has no WCAG 2.x A or AA violations",
+      "line": 107,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/accessibility-axe.spec.ts",
+      "title": "axe: /privacy has no WCAG 2.x A or AA violations",
+      "line": 107,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/accessibility-axe.spec.ts",
+      "title": "axe: /terms has no WCAG 2.x A or AA violations",
+      "line": 107,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/accessibility-axe.spec.ts",
+      "title": "axe: /jobs has no WCAG 2.x A or AA violations",
+      "line": 107,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/accessibility-axe.spec.ts",
+      "title": "axe: /checkout has no WCAG 2.x A or AA violations",
+      "line": 107,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/accessibility-axe.spec.ts",
+      "title": "axe: /dashboard has no WCAG 2.x A or AA violations",
+      "line": 107,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/accessibility-axe.spec.ts",
+      "title": "axe: /applications has no WCAG 2.x A or AA violations",
+      "line": 107,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/accessibility-axe.spec.ts",
+      "title": "axe: /evidence has no WCAG 2.x A or AA violations",
+      "line": 107,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/accessibility-axe.spec.ts",
+      "title": "axe: /import has no WCAG 2.x A or AA violations",
+      "line": 107,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/accessibility-axe.spec.ts",
+      "title": "axe: /goal has no WCAG 2.x A or AA violations",
+      "line": 107,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/accessibility-axe.spec.ts",
+      "title": "axe: /profile has no WCAG 2.x A or AA violations",
+      "line": 107,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/accessibility-axe.spec.ts",
+      "title": "axe: /settings has no WCAG 2.x A or AA violations",
+      "line": 107,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/accessibility-axe.spec.ts",
+      "title": "axe: /portfolio has no WCAG 2.x A or AA violations",
+      "line": 107,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/accessibility-axe.spec.ts",
+      "title": "axe: /resumes has no WCAG 2.x A or AA violations",
+      "line": 107,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/accessibility-axe.spec.ts",
+      "title": "axe: /network has no WCAG 2.x A or AA violations",
+      "line": 107,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/accessibility-axe.spec.ts",
+      "title": "axe: /learning has no WCAG 2.x A or AA violations",
+      "line": 107,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/accessibility-axe.spec.ts",
+      "title": "axe: /career has no WCAG 2.x A or AA violations",
+      "line": 107,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/accessibility-axe.spec.ts",
+      "title": "axe: /notifications has no WCAG 2.x A or AA violations",
+      "line": 107,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/accessibility-axe.spec.ts",
+      "title": "axe: /messages has no WCAG 2.x A or AA violations",
+      "line": 107,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/accessibility-axe.spec.ts",
+      "title": "axe: /assessments has no WCAG 2.x A or AA violations",
+      "line": 107,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/accessibility-axe.spec.ts",
+      "title": "axe: the open account menu has no WCAG 2.x A or AA violations",
+      "line": 112,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/accessibility-axe.spec.ts",
+      "title": "axe: a job detail page has no WCAG 2.x A or AA violations",
+      "line": 117,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/accessibility-axe.spec.ts",
+      "title": "axe: a course detail page has no WCAG 2.x A or AA violations",
+      "line": 122,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/accessibility-axe.spec.ts",
+      "title": "axe: /dashboard at 1100px keeps an accessible name on the account menu",
+      "line": 131,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/accessibility-public.spec.ts",
+      "title": "verification, reference and admin pages pass the per-route checks",
+      "line": 15,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/accessibility-recruiter.spec.ts",
+      "title": "recruiter screens pass the per-route accessibility checks",
+      "line": 11,
+      "outcome": "passed"
+    },
+    {
       "file": "tests/e2e/accessibility.spec.ts",
       "title": "every route declares a language and a descriptive title",
-      "line": 56,
+      "line": 74,
       "outcome": "passed"
     },
     {
       "file": "tests/e2e/accessibility.spec.ts",
       "title": "every route exposes banner, main and contentinfo landmarks",
-      "line": 67,
+      "line": 85,
       "outcome": "passed"
     },
     {
       "file": "tests/e2e/accessibility.spec.ts",
       "title": "every route has exactly one h1",
-      "line": 77,
+      "line": 95,
       "outcome": "passed"
     },
     {
       "file": "tests/e2e/accessibility.spec.ts",
       "title": "heading levels never skip a level",
-      "line": 87,
+      "line": 105,
       "outcome": "passed"
     },
     {
       "file": "tests/e2e/accessibility.spec.ts",
       "title": "every interactive control has an accessible name",
-      "line": 113,
+      "line": 131,
       "outcome": "passed"
     },
     {
       "file": "tests/e2e/accessibility.spec.ts",
       "title": "every form input has a programmatic label",
-      "line": 144,
+      "line": 162,
       "outcome": "passed"
     },
     {
       "file": "tests/e2e/accessibility.spec.ts",
       "title": "every image carries an alt attribute",
-      "line": 171,
+      "line": 189,
       "outcome": "passed"
     },
     {
       "file": "tests/e2e/accessibility.spec.ts",
       "title": "no element uses a positive tabindex",
-      "line": 184,
+      "line": 202,
       "outcome": "passed"
     },
     {
       "file": "tests/e2e/accessibility.spec.ts",
       "title": "the skip link is revealed on focus and moves focus to main content",
-      "line": 198,
-      "outcome": "passed"
-    },
-    {
-      "file": "tests/e2e/accessibility.spec.ts",
-      "title": "primary navigation is reachable by keyboard alone",
       "line": 216,
       "outcome": "passed"
     },
     {
       "file": "tests/e2e/accessibility.spec.ts",
+      "title": "primary navigation is reachable by keyboard alone",
+      "line": 234,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/accessibility.spec.ts",
       "title": "every interactive control on the login form is operable by keyboard",
-      "line": 230,
+      "line": 248,
       "outcome": "passed"
     },
     {
       "file": "tests/e2e/accessibility.spec.ts",
       "title": "focused controls render a visible focus indicator",
-      "line": 249,
+      "line": 267,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/accessibility.spec.ts",
+      "title": "visible text meets 4.5:1, or 3:1 when large",
+      "line": 282,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/accessibility.spec.ts",
+      "title": "a job and a course pass the per-route checks",
+      "line": 295,
       "outcome": "passed"
     },
     {
       "file": "tests/e2e/accessibility.spec.ts",
       "title": "no route requires horizontal scrolling at a 320px viewport",
-      "line": 264,
+      "line": 313,
       "outcome": "passed"
     },
     {
       "file": "tests/e2e/accessibility.spec.ts",
       "title": "content is not hidden when text is zoomed to 200%",
-      "line": 279,
+      "line": 328,
       "outcome": "passed"
     },
     {
       "file": "tests/e2e/accessibility.spec.ts",
       "title": "honours the reduced-motion preference",
-      "line": 298,
+      "line": 347,
       "outcome": "passed"
     },
     {
       "file": "tests/e2e/accessibility.spec.ts",
       "title": "every vacancy on the jobs page is named and actionable by keyboard",
-      "line": 331,
+      "line": 380,
       "outcome": "passed"
     },
     {
       "file": "tests/e2e/accessibility.spec.ts",
       "title": "each pricing option is a labelled region whose action is keyboard reachable",
-      "line": 357,
+      "line": 406,
       "outcome": "passed"
     },
     {
@@ -2574,7 +2952,13 @@
     {
       "file": "tests/e2e/durability-sweep.spec.ts",
       "title": "no listed screen loads data from process memory",
-      "line": 86,
+      "line": 112,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/durability-sweep.spec.ts",
+      "title": "no everyday click writes to process memory",
+      "line": 160,
       "outcome": "passed"
     },
     {
@@ -2651,20 +3035,20 @@
     },
     {
       "file": "tests/e2e/gamification-billing-admin-search.spec.ts",
-      "title": "tracks gamification XP, enforces daily cap (200 XP/day BR-25), and views leaderboard (F-22, F-23)",
+      "title": "shows the gamification summary, refuses self-claimed XP, and views leaderboard (F-22, F-23)",
       "line": 59,
       "outcome": "passed"
     },
     {
       "file": "tests/e2e/gamification-billing-admin-search.spec.ts",
       "title": "subscribes to platform plan and verifies webhook replay idempotency (F-16, WIT-016)",
-      "line": 109,
+      "line": 94,
       "outcome": "passed"
     },
     {
       "file": "tests/e2e/gamification-billing-admin-search.spec.ts",
       "title": "enforces admin governance, feature flags, anti-lockout (BR-29, BR-068), and executes multi-entity search (F-17, F-35, F-20, F-34)",
-      "line": 167,
+      "line": 152,
       "outcome": "passed"
     },
     {
@@ -2749,6 +3133,12 @@
       "file": "tests/e2e/job-match.spec.ts",
       "title": "signed-out visitors see the plain skill list",
       "line": 45,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/job-match.spec.ts",
+      "title": "names the details that failed to load, and Retry loads them (GAP-063)",
+      "line": 52,
       "outcome": "passed"
     },
     {
@@ -2971,6 +3361,12 @@
       "file": "tests/e2e/mutation-feedback.spec.ts",
       "title": "\"Send a new code\" is locked for a minute after a send, then unlocks",
       "line": 517,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/mutation-feedback.spec.ts",
+      "title": "Cancel closes the work email form, sends nothing and returns focus",
+      "line": 569,
       "outcome": "passed"
     },
     {
@@ -3295,6 +3691,42 @@
       "file": "tests/e2e/resumes-networking-portfolio.spec.ts",
       "title": "performs professional connection handshake and creates portfolio project (F-09, F-30)",
       "line": 109,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/route-smoke.spec.ts",
+      "title": "every public route renders cleanly",
+      "line": 123,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/route-smoke.spec.ts",
+      "title": "every signed-in route renders cleanly",
+      "line": 130,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/route-smoke.spec.ts",
+      "title": "routes with an unknown id say so instead of crashing",
+      "line": 138,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/route-smoke.spec.ts",
+      "title": "every public route renders cleanly",
+      "line": 123,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/route-smoke.spec.ts",
+      "title": "every signed-in route renders cleanly",
+      "line": 130,
+      "outcome": "passed"
+    },
+    {
+      "file": "tests/e2e/route-smoke.spec.ts",
+      "title": "routes with an unknown id say so instead of crashing",
+      "line": 138,
       "outcome": "passed"
     },
     {

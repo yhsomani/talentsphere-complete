@@ -1,6 +1,6 @@
 # Data-Flow Graphs
 
-Generated from the graph at `3229d24`. Each FLOW- node is one request the web app sends: UI, enclosing function, `apiFetch`, endpoint, validation, domain rules, persistence, background jobs, HTTP reply, state update. Grouped by API module. Back to the [feature catalog](FEATURE_CATALOG.md).
+Generated from the graph at `e2fac96`. Each FLOW- node is one request the web app sends: UI, enclosing function, `apiFetch`, endpoint, validation, domain rules, persistence, background jobs, HTTP reply, state update. Grouped by API module. Back to the [feature catalog](FEATURE_CATALOG.md).
 
 114 flows; 2 end in process memory (ephemeral).
 

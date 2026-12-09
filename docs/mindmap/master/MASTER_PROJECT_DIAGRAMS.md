@@ -182,8 +182,7 @@ mindmap
       ✅ account-security - 3
       + 26 more to journeys/USER_JOURNEYS.md
     Run results e2e
-      ✅ passed - 119
-      ⚪ not-matched - 3
+      ✅ passed - 122
     Documented target journeys J-01..J-28
       ⚠️ cited by code or tests - 3
       ⚪ named by nothing - 25
@@ -559,14 +558,14 @@ mindmap
       ▫️ tests/pg - 35 files - 116 cases
       ▫️ tests/security - 8 files - 122 cases
       ▫️ tests/unit - 101 files - 973 cases
-    Executed 2026-12-02
-      ✅ vitest - 1775/1775 passed
-      ✅ vitest-pg - 101/101 passed
-      ✅ e2e - 287/287 passed
+    Executed 2026-12-09
+      ✅ vitest - 1818/1818 passed
+      ✅ vitest-pg - 116/116 passed
+      ✅ e2e - 338/338 passed
       ✅ node-test - 5/5 passed
       ✅ pnpm install --frozen-lockfile - PASS
       ✅ pnpm build all packages and apps - PASS
-      ✅ pnpm typecheck tsc -b and and tsc -p tests - PASS
+      ✅ pnpm typecheck - PASS
       ✅ pnpm lint prettier --check - PASS
     Link coverage textual
       ▫️ endpoints referenced by a test - 298/300
