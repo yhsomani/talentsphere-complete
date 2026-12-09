@@ -198,7 +198,7 @@ Failure
 
 Refresh/back/forward/mobile interruption must not cause silent data loss.
 
-**Built today (read from `apps/web/src` on 2026-12-09, `8867927`):** only the job application form keeps work. `JobDetailPage.tsx` autosaves the cover letter and attached evidence to `PUT /api/v1/jobs/:id/draft` 800 ms after an edit and flushes on leaving the page or `pagehide`. No other form is saved or guarded: the web app has no `beforeunload` or router-blocker prompt, and its only `localStorage`/`sessionStorage` use is the session marker (`lib/session.ts`, `lib/SessionContext.tsx`). A refresh or back navigation on any other form discards what was typed. The rule above is therefore a target for every form except job applications.
+**Built today (read from `apps/web/src` on 2026-12-09, `8867927`):** only the job application form keeps work. `JobDetailPage.tsx` autosaves the cover letter and attached evidence to `PUT /api/v1/jobs/:id/draft` 800 ms after an edit and tries to send the last edit on leaving the page or `pagehide` (with `keepalive`). Only one save runs at a time: if an earlier save is still in flight, or an application submit is, the newest edit waits until that settles and is then sent without `keepalive`, so closing the tab in that window can lose it. No other form is saved or guarded: the web app has no `beforeunload` or router-blocker prompt, and its only `localStorage`/`sessionStorage` use is the session marker (`lib/session.ts`, `lib/SessionContext.tsx`). A refresh or back navigation on any other form discards what was typed. The rule above is therefore a target for every form except job applications.
 
 ## 8. Critical Error Screens
 
@@ -220,7 +220,7 @@ Refresh/back/forward/mobile interruption must not cause silent data loss.
 | 409 | Per page only: `JobDetailPage`, `HiringPage` (slug taken) and `SignUpPage`. There is no shared "show current state and recover" view. |
 | 429 | Done. The message gives the `Retry-After` wait in seconds or minutes, or the server's own text. |
 | 5xx | Done. A masked "problem on its side" message with the request reference (`Reference: <id>`) is shown (GAP-063); a 503 speaks for itself. Failed loads render the shared `LoadError` (`components/ui/LoadError.tsx`: message plus one "Try again" button, which reloads the page unless the page passes its own retry), used in 26 places; a render crash lands in `RouteErrorBoundary`. Mutations (saves, sends) show the message inline and have no automatic retry. |
-| Network failure, timeout | Done. `apiJson` ends a request after 20 s and says whether it timed out or could not connect. |
+| Network failure, timeout | Done. `apiJson` ends a request after 20 s by default and says whether it timed out or could not connect. A caller can replace that limit: résumé uploads (`ResumeFiles`) allow 120 s, and `PaidPlans` passes its own abort signal with no deadline, so those requests can wait longer. |
 | Maintenance | The API refuses writes with 503 and "Reading still works; try again shortly" while the `SYSTEM_MAINTENANCE` flag is on (`server.ts`, CF-42). The web app shows that message where a write fails; there is no site-wide maintenance banner. |
 
 ## 9. Assessment Flow
