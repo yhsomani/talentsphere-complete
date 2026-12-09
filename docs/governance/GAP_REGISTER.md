@@ -8,7 +8,7 @@
 
 ## 1. How to read a gap
 
-**ID namespace.** A bare `GAP-nnn` in this repository means a row in this register. `SSOT.md` §24 has its own `GAP-` series with 25 overlapping IDs and different meanings; cite those as `SSOT GAP-nnn` (conflict C-23 in [GOVERNANCE](GOVERNANCE.md#documentation-conflicts-open-2026-10-21)).
+**ID namespace.** Outside `docs/SSOT.md` (where a bare ID is an SSOT gap), a bare `GAP-nnn` means a row in this register. `SSOT.md` §24 has its own `GAP-` series with 25 overlapping IDs and different meanings; cite those as `SSOT GAP-nnn` (conflict C-23 in [GOVERNANCE](GOVERNANCE.md#documentation-conflicts-open-2026-10-21)).
 
 Each gap gives: evidence (repo-relative `file:line` at `466ba74`; `server.ts` is still being split, so when a line number no longer matches, search for the route or function named next to it), impact, severity, root cause, the recommended fix (PROPOSED), acceptance criteria and how to verify it. The `Found by` column names the audit workstream finding it consolidates (`API-GAP-nn`, `DB-GAP-nn`, `SEC-GAP-nn`, `OPS-GAP-nn`, `UX-GAP-nn`, `TEST-GAP-nn`, `DOC-GAP-nn`); the full workstream notes are summarised in the [audit report](../reports/DOCS_AUDIT_2026-11-30.md#5-workstream-findings).
 

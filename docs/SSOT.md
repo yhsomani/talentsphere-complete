@@ -4796,7 +4796,7 @@ Measured: VER-002, VER-006, VER-008, VER-010, VER-013, VER-017 and VER-023 are c
 | PROD-018 | Post-launch verification          | Hypercare plan                                                                                    |
 | PROD-019 | Institutional tenant isolation    | VER-017                                                                                           |
 | PROD-020 | Media provider allowlist verified | CSP scan + config review                                                                          |
-| PROD-021 | Course commerce production proof  | GAP-021 cutover + VER-023 + refund drill + coupon abuse suite                                     |
+| PROD-021 | Course commerce production proof  | SSOT GAP-021 cutover + VER-023 + refund drill + coupon abuse suite                                     |
 | PROD-022 | UGC moderation live               | SLA dashboard                                                                                     |
 | PROD-023 | Contest infra load-proven         | Load test report                                                                                  |
 | PROD-024 | Migration engine privacy-proven   | Privacy scan + TTL purge proof                                                                    |
@@ -4890,7 +4890,7 @@ Every material problem follows: **identify → understand → validate → class
 
 ### 24.1 Resolved Gaps
 
-> **ID namespace.** The `GAP-` numbers in this section are the SSOT's own product-gap series. `docs/governance/GAP_REGISTER.md` uses the same prefix for audit findings, and 25 IDs (`GAP-001` to `GAP-014`, `GAP-020` to `GAP-030`) exist in both with different meanings. Cite these as `SSOT GAP-nnn`; a bare `GAP-nnn` means the governance register ([conflict C-23](governance/GOVERNANCE.md#documentation-conflicts-open-2026-10-21)).
+> **ID namespace.** The `GAP-` numbers in this section are the SSOT's own product-gap series. `docs/governance/GAP_REGISTER.md` uses the same prefix for audit findings, and 25 IDs (`GAP-001` to `GAP-014`, `GAP-020` to `GAP-030`) exist in both with different meanings. Cite these as `SSOT GAP-nnn`; outside this file, a bare `GAP-nnn` means the governance register; inside this file a bare ID is an SSOT gap ([conflict C-23](governance/GOVERNANCE.md#documentation-conflicts-open-2026-10-21)).
 
 > v6.1 amendment: see Appendix E, items V61-06, V61-08 and V61-09
 
