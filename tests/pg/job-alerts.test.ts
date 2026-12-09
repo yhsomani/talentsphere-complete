@@ -219,4 +219,47 @@ describe('Job-alert persistence and isolation', () => {
     await store.createMany([kept, alert(crypto.randomUUID())]);
     expect((await store.listByUser(userId)).map((a) => a.id)).toEqual([kept.id]);
   });
+
+  it('keeps one alert per saved search and job, and the database refuses a second row (GAP-028)', async () => {
+    const store = new PgJobAlertStore(pool);
+    const reg = await call(app, 'POST', '/api/v1/auth/register', undefined, {
+      email: 'alert-dedupe@example.org',
+      fullName: 'Dedupe Tester',
+      password: 'long-job-alert-dedupe-passphrase',
+      role: 'candidate',
+    });
+    expect(reg.status).toBe(201);
+    const userId = reg.data.user.id as string;
+    const search = await call(app, 'POST', '/api/v1/jobs/saved-searches', reg.data.token, {
+      title: 'Dedupe',
+      criteria: { query: 'Engineer' },
+      alertFrequency: 'instant',
+    });
+    const searchId = search.data.savedSearch.id as string;
+    const jobId = (await pool.query<{ id: string }>('SELECT id FROM public.jobs LIMIT 1')).rows[0]
+      .id;
+    const now = new Date().toISOString();
+    const alert = () => ({
+      id: crypto.randomUUID(),
+      userId,
+      savedSearchId: searchId,
+      jobId,
+      isRead: false,
+      deliveredAt: now,
+      createdAt: now,
+    });
+    const first = alert();
+    // A job paused and published again produces the same match a second time,
+    // and one batch must not collide with itself either.
+    await store.createMany([first]);
+    await store.createMany([alert(), alert()]);
+    expect((await store.listByUser(userId)).map((a) => a.id)).toEqual([first.id]);
+    // The guard is in the schema, not only in the store.
+    await expect(
+      pool.query(
+        'INSERT INTO public.job_alerts (id, user_id, saved_search_id, job_id) VALUES ($1, $2, $3, $4)',
+        [crypto.randomUUID(), userId, searchId, jobId]
+      )
+    ).rejects.toMatchObject({ code: '23505' });
+  });
 });

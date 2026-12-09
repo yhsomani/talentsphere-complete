@@ -35,7 +35,18 @@ export class MemoryJobAlertStore implements JobAlertStore {
   }
 
   async createMany(alerts: JobAlert[]): Promise<void> {
-    for (const alert of alerts) this.records.set(alert.id, { ...alert });
+    // One alert per saved search and job: a job paused and published again
+    // matches the same search a second time (GAP-028; the database has the same
+    // guard as a unique index).
+    const seen = new Set(
+      [...this.records.values()].map((a) => `${a.savedSearchId}:${a.jobId}`)
+    );
+    for (const alert of alerts) {
+      const pair = `${alert.savedSearchId}:${alert.jobId}`;
+      if (seen.has(pair)) continue;
+      seen.add(pair);
+      this.records.set(alert.id, { ...alert });
+    }
   }
 
   async markRead(id: string, userId: string): Promise<JobAlert> {
@@ -91,7 +102,8 @@ export class PgJobAlertStore implements JobAlertStore {
     // One statement, so a publish never stores half its alerts. The join keeps
     // only alerts whose saved search still exists for that owner: a search
     // deleted (or an account erased) after matching drops its alert instead of
-    // failing everyone else's with a foreign-key error.
+    // failing everyone else's with a foreign-key error. A repeat of a search and
+    // job pair (the job was paused and published again) is skipped, not an error.
     await this.pool.query(
       `INSERT INTO public.job_alerts
          (id, user_id, saved_search_id, job_id, is_read, delivered_at, created_at)
@@ -99,7 +111,8 @@ export class PgJobAlertStore implements JobAlertStore {
        FROM unnest($1::uuid[], $2::uuid[], $3::uuid[], $4::uuid[], $5::boolean[],
                    $6::timestamptz[], $7::timestamptz[])
             AS a(id, user_id, saved_search_id, job_id, is_read, delivered_at, created_at)
-       JOIN public.saved_searches s ON s.id = a.saved_search_id AND s.user_id = a.user_id`,
+       JOIN public.saved_searches s ON s.id = a.saved_search_id AND s.user_id = a.user_id
+       ON CONFLICT (saved_search_id, job_id) DO NOTHING`,
       [
         alerts.map((a) => a.id),
         alerts.map((a) => a.userId),

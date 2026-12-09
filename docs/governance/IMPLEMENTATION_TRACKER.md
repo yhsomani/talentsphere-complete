@@ -125,6 +125,8 @@ Gaps computed from the regenerated [feature catalog](../mindmap/catalog/FEATURE_
 | #235 | 2026-12-09 | Generated mind map regenerated; stateless routes and journey counts hand-corrected (GAP-258, GAP-259 open) |
 | #236 | 2026-12-09 | `GAP-` ID namespace rule (GOVERNANCE C-23, GAP-260): bare ID is the governance register, `SSOT GAP-nnn` is the SSOT |
 | #237 | 2026-12-09 | Module count in `API_CONTRACTS.md` corrected to 34; GAP-261 (no machine-checkable route-authorization matrix) recorded |
+| #238 | 2026-12-09 | Full green test run recorded in `TESTING.md`; mind map regenerated; GAP-258 closed |
+| (this PR) | 2026-12-09 | GAP-028 part 1: migration 00068 (`job_alerts` unique `(saved_search_id, job_id)`, index on `job_id`), `ON CONFLICT DO NOTHING` in `PgJobAlertStore`, dedupe in `MemoryJobAlertStore`; tests written first and seen failing. Mind map counts (67 migrations) are generated and still say 67 until the next regeneration |
 | (this change) | 2026-12-09 | Full test run at `e2fac96` in a throwaway copy (Vitest, PostgreSQL, node, Playwright all green); mind map regenerated with the results; GAP-258 closed |
 
 ## How to resume
