@@ -144,13 +144,15 @@ export const JobDetailPage: React.FC = () => {
     };
   }, [canApply, id, panelLoad]);
 
-  // One save at a time; edits made meanwhile are sent when it finishes, so an
-  // older text can never overwrite a newer one (the API refuses a stale version).
+  // One save at a time; edits made meanwhile are sent when it finishes. Leaving
+  // the page (keepalive) skips that wait: the browser may cancel the later
+  // retry, so the newest edit goes out at once and the API keeps the latest
+  // write when it overlaps the save already in flight.
   const draftSaving = useRef(false);
   const draftPending = useRef<{ jobId: string; body: string } | null>(null);
   const sendDraft = (keepalive = false) => {
     const next = draftPending.current;
-    if (!next || draftSaving.current || inFlight.current) return;
+    if (!next || (draftSaving.current && !keepalive) || inFlight.current) return;
     draftPending.current = null;
     draftSaving.current = true;
     apiJson(`/api/v1/jobs/${encodeURIComponent(next.jobId)}/draft`, {
