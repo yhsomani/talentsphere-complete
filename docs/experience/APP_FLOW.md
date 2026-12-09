@@ -183,6 +183,18 @@ Create tenant
 → Graduation / independence
 ```
 
+**Built today (each step searched in `apps/web/src`, `apps/api/src`, `packages/domain/src` and `supabase/migrations` on 2026-12-09, `0351bd6`; a read of the source, not a test result):**
+
+| Step | State | Evidence |
+| ---- | ----- | -------- |
+| Create tenant | Partly | There is no institution type. An institution is an ordinary organisation, which a platform admin creates (`ORGANIZATION_CREATION` defaults to `admins_only`, ADR-041); the `institution_admin` role exists and counts only for an owner or admin of that organisation (`administersInstitution`, `alumni-routes.ts`) |
+| Configure programs, manage seats/users | Not built | No program, cohort or seat model exists in the API, domain or migrations. The alumni code says seat codes "are not issued or checked by anything yet", so a seat is confirmed by an administrator |
+| Assign learning | Not built | Learners enrol themselves (`POST /api/v1/courses/:id/enroll`, `LearningPage.tsx`); nothing assigns a course to a person or batch |
+| Track progress | Learner side only | `GET /api/v1/courses/:id/progress` serves the learner (`CoursePage.tsx`). No institution-facing progress view exists. `/api/v1/learning/impact/dashboard` aggregates outcomes that learners record themselves and publishes only past a cohort floor (BR-189) |
+| Assess | Built (candidate side) | `AssessmentsPage.tsx` and `/api/v1/challenges` |
+| Credential | Built for course completion | Finishing a course mints a certificate (`mintCourseCertificate`, `packages/domain/src/lms.ts`), listed for the learner by `GET /api/v1/certificates/my` and `CredentialsSection.tsx`, publicly verifiable by number or hash (`/api/v1/certificates/:certificateNumber`, `/certificates/verify/:hash`) and revocable by an admin or instructor (BR-154, GAP-024). Verifying an evidence item as an institution accepts an actor holding `institution_admin`, `instructor` or `platform_admin` (`evidence.ts`). Nothing issues a credential on behalf of an institution's own program, because no program model exists |
+| Employer transition, graduation / independence | Parked | Only alumni affiliation with a graduation year exists (`alumni-routes.ts`, migration 00033). Those routes belong to `FEATURE_COMMUNITY`, which is off in staging and production unless a stored flag turns it on, runs in memory and has no web screen (`parked.ts`, `PARKED_FEATURES`) |
+
 ## 6. Recovery
 
 ```text
