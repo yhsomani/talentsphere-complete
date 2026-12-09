@@ -153,6 +153,29 @@ Landing
 → Next action
 ```
 
+### Built today (checked against the code, 2026-12-09)
+
+The sequence above is the target journey. Status of each step in the code:
+
+| Step | Status | Evidence |
+| --- | --- | --- |
+| Landing, sign up / sign in | Built | `LandingPage.tsx`, `SignUpPage.tsx`, `LoginPage.tsx`; password reset by emailed link |
+| Onboarding | Partial | No onboarding screen or wizard. `DashboardPage.tsx` shows a numbered "Next steps" list derived from the account's data: complete profile, add work history, set a career goal, verify a role, apply to a job |
+| Career goal | Built | `GoalPage.tsx` at `/goal`, `GET/PUT/DELETE /api/v1/goals/mine`, durable; reached from the dashboard step and Profile → Skills |
+| Skill profile | Partial | No standalone skills route. The Skills section of `/profile` (`SkillsSection.tsx`) lets the candidate list catalogue skills (recorded as self-attestation through `POST /api/v1/skills/freshness`, durable) and shows the skills that go with each. Proof of a skill comes through evidence (`/evidence`) and is shown per goal skill on `/goal` ("Shown" or "Not shown yet", strongest rung, sources) |
+| Gap analysis | Partial | `/goal` lists the skills postings for the target role ask for (only the 15 most in-demand, `GOAL_MAX_SKILLS` in `packages/domain/src/career-goals.ts`, so the list is not exhaustive), how many postings ask for each, whether you have shown it, and one next step per skill. It is a per-skill list, not a scored gap analysis |
+| Learning | Built, not linked from the goal | `/learning` and `/learning/:id`: courses, enrolment, lesson completion, certificate number on completion (`LearningPage.tsx`, `CoursePage.tsx`). The `/goal` next step points only to `/evidence`, never to a course |
+| Practice | Built | `/assessments` (`AssessmentsPage.tsx`): `/api/v1/challenges`, start-session, submit; durable. The evaluator never runs the submitted code (`challenge-routes.ts`) |
+| Evidence | Built | `/evidence`; a challenge submission is also stored once per challenge as unverified evidence (`challenge-routes.ts`) |
+| Career profile | Partial | `/profile`, `/portfolio`, `/resumes`, and the `/career` readiness check (stateless). There is no single career-profile page |
+| Job discovery | Built | `/jobs` (public) and `/jobs/:id` |
+| Match explanation | Built | `JobDetailPage.tsx` calls `GET /api/v1/jobs/:id/match` and shows "You’ve shown X of Y" required skills, with how many are verified by someone else; hidden when the job lists no required skills |
+| Application | Built | `POST /api/v1/jobs/:id/apply` with draft autosave, `/applications` to track, withdraw, accept or decline an offer |
+| Interview | Status text only | The candidate sees "You are in the interview stage." on `/applications`. Scheduling, assessments and scorecards are `FEATURE_HIRING_EXTRAS` routes, parked and API only |
+| Outcome | Built | `/applications` shows offered, hired, rejected and withdrawn with a plain explanation; the candidate is notified when the hiring team moves the application (`candidateApplicationUpdate` in `server.ts`) |
+| Feedback | Not built for candidates | The recorded rejection reason is deliberately never shown to the candidate (BR-19, `applicationForCandidate` in `packages/domain/src/applications.ts`); it appears only to the hiring team on `HiringJobPage.tsx`, and the candidate sees "The company decided not to move forward." Application feedback routes (`/api/v1/applications/:id/feedback`) are parked and API only |
+| Next action | Partial | The dashboard "Next steps" checklist ends at "Apply to a job"; once it is complete the dashboard says "You’re all set", reminds the candidate to keep work history current and lists new jobs. There is no follow-up tied to an application outcome (offer, hire or rejection) |
+
 ## 4. Recruiter Flow
 
 ```text
