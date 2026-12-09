@@ -35,7 +35,7 @@ Read `docs/ARCHITECTURE.md` (what is built) before changing code. `docs/SSOT.md`
 - Do not call a feature "implemented" from documentation. Check the code, then the status read order in `docs/INDEX.md` ("Is feature X built?"): `docs/reports/DOCS_AUDIT_2026-11-30.md` §3, the generated `docs/mindmap/quality/DOC_CODE_RECONCILIATION.md`, and only then the dated `docs/reports/FEATURE_STATUS_2026-10-21.md`.
 - Before starting work, check `docs/governance/GAP_REGISTER.md` and `docs/governance/IMPLEMENTATION_TRACKER.md` for the item; update them, and the canonical doc that owns the subject (`docs/INDEX.md`, "Canonical set"), in the same change.
 - Verify user-visible changes in the running app with Reticle before reporting them done (block below).
-- Do not commit or push unless asked.
+- Commit and push only on the branch the session or the user names, never on `main` or another branch. In a cloud session whose rules name a development branch, commit there, push, and open a draft pull request after pushing; that is the instruction, not something to ask about. Elsewhere, do not commit or push unless asked. Never merge or approve a pull request, and comment on GitHub only when asked or when `AGENTS.md` requires it.
 
 ## Style
 
