@@ -67,6 +67,22 @@ journey
       Hire recorded: 5: System
 ```
 
+**As built today (each step read from `apps/web/src`, `apps/api/src` and `packages/domain/src` on 2026-12-09, `9385608`; not an end-to-end test result):**
+
+| Step | State | Evidence |
+| ---- | ----- | -------- |
+| Browse jobs, filter results, view detail | Built | `JobsPage.tsx` (text search; work-mode, job-type and experience filters), `JobDetailPage.tsx` |
+| Click Apply | Built | Apply form on `JobDetailPage.tsx` |
+| Completeness gate | Not built | `submitJobApplication` (`packages/domain/src/applications.ts`) enforces only BR-02 (recruiters cannot apply), BR-16 (published jobs only) and BR-15 (no duplicate active application); no profile-completeness check exists in the domain, API or web app |
+| Autosave draft | Built, with a gap | `PUT /api/v1/jobs/:id/draft`; the newest edit can be lost if the tab closes while an earlier save is in flight (see `APP_FLOW.md` §7) |
+| Submit | Built | `POST /api/v1/jobs/:id/apply` |
+| Recruiter notified | Built | The same request creates an in-app `application_received` notice for the organisation's members; no email or push (`server.ts`) |
+| Recruiter screens, shortlist | Built | Status moves in `HiringJobPage.tsx` (`in_review`, `shortlisted`, `interviewing`, `offered`) |
+| Schedule interview, interview, scorecard | API only | `interview-routes.ts` and `technical-interview.ts` (F-88) expose assessment scheduling and scorecards under `/api/v1/interviews/*`; `HiringJobPage.tsx` offers only the "Move to interviews" status change and the web app has no screen that schedules an interview or records a scorecard |
+| HM review | No distinct stage | The organisation role `hiring_manager` can see jobs and review candidates (move them through the pipeline, give feedback, run interviews) but cannot create, edit, publish or close jobs (`ORG_ROLE_POLICY` in `packages/domain/src/org-roles.ts`). The pipeline has no separate hiring-manager approval status, so "HM review" is the same status moves a recruiter makes |
+| Offer | Status only | `offered` is a status move by the hiring team. A search of `apps`, `packages` and `supabase` for offer terms, letter or expiry fields found none (only market-level `avgSalaryOffered` in skill forecasts), so no offer document, terms or expiry is stored |
+| Accept, hire recorded | Built | `ApplicationsPage.tsx` "Accept offer" moves `offered` to `hired` (GAP-050, DEC-C01); declining is a withdrawal |
+
 ### 16.3 J-26 Career Switcher (Detailed)
 
 ```mermaid
