@@ -4890,6 +4890,8 @@ Every material problem follows: **identify → understand → validate → class
 
 ### 24.1 Resolved Gaps
 
+> **ID namespace.** The `GAP-` numbers in this section are the SSOT's own product-gap series. `docs/governance/GAP_REGISTER.md` uses the same prefix for audit findings, and 25 IDs (`GAP-001` to `GAP-014`, `GAP-020` to `GAP-030`) exist in both with different meanings. Cite these as `SSOT GAP-nnn`; a bare `GAP-nnn` means the governance register ([conflict C-23](governance/GOVERNANCE.md#documentation-conflicts-open-2026-10-21)).
+
 > v6.1 amendment: see Appendix E, items V61-06, V61-08 and V61-09
 
 The Class letters (A–R) in §24.1 and §24.2 have no legend in this file. FC, TD and MVD decision texts are not in this file (V61-06): a gap recorded as resolved or closed by one of those ids stays open until its decision text is recovered or re-decided. No price, AI quota, allowance or cap is decided by these rows (V61-09).
