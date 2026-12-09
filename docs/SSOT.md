@@ -4890,7 +4890,7 @@ Every material problem follows: **identify → understand → validate → class
 
 ### 24.1 Resolved Gaps
 
-> **ID namespace.** The `GAP-` numbers in this section are the SSOT's own product-gap series. `docs/governance/GAP_REGISTER.md` uses the same prefix for audit findings, and 25 IDs (`GAP-001` to `GAP-014`, `GAP-020` to `GAP-030`) exist in both with different meanings. Cite these as `SSOT GAP-nnn`; outside this file, a bare `GAP-nnn` means the governance register; inside this file a bare ID is an SSOT gap ([conflict C-23](governance/GOVERNANCE.md#documentation-conflicts-open-2026-10-21)).
+> **ID namespace.** The `GAP-` numbers in this section are the SSOT's own product-gap series. `docs/governance/GAP_REGISTER.md` uses the same prefix for audit findings, and 25 IDs (numbers `001` to `014` and `020` to `030`) exist in both with different meanings. Cite these as `SSOT GAP-nnn`; outside this file, a bare `GAP-nnn` means the governance register; inside this file a bare ID is an SSOT gap ([conflict C-23](governance/GOVERNANCE.md#documentation-conflicts-open-2026-10-21)).
 
 > v6.1 amendment: see Appendix E, items V61-06, V61-08 and V61-09
 
