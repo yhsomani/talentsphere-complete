@@ -91,6 +91,9 @@ jobs:
           # The repository token is passed in so the action needs no OIDC token
           # (id-token: write is not granted).
           github_token: ${{ secrets.GITHUB_TOKEN }}
+          # The trigger is the Codex bot's comment; the action refuses bot-initiated
+          # runs unless that bot is named. Only this one bot is allowed.
+          allowed_bots: chatgpt-codex-connector
           prompt: |
             REPO: ${{ github.repository }}
             PR NUMBER: ${{ github.event.issue.number }}
