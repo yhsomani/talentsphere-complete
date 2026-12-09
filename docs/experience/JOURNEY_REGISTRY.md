@@ -39,6 +39,19 @@ Canonical user journeys are J-01 through J-28. These are target journeys, not a 
 | J-27 | Hiring Manager: Define → Assess → Hire → Track | P-S | Post-hire outcome recorded |
 | J-28 | Skills Analyst: Analyze → Recommend → Measure | P-T | Learning program impact reported |
 
+### Built today: J-01, J-03 to J-06 and J-26 (checked against the code, 2026-12-09)
+
+The register above is the target. This table records what the code supports for six journeys; the other journeys (J-07 to J-25, J-27, J-28) have not been audited here and must not be read as built.
+
+| ID | Status | What exists | What is missing or parked |
+| --- | --- | --- | --- |
+| J-01 | Partial | Learn: `/learning` courses, lessons, certificate. Prove: `/assessments` challenges and `/evidence`. Showcase: `/portfolio` projects with a visibility setting, and the public `/verify/:hash` page for certificates and evidence proofs | `PortfolioPage.tsx` never mentions evidence, so the web app does not attach evidence to a portfolio project (the API accepts `evidenceIds`); no reached "portfolio with verified signals" screen |
+| J-03 | Partial | Post: `/hiring` job creation and publishing. Hire: stage actions through "Make offer" (the terminal state) and "Mark hired" on `/hiring/jobs/:id` | Source is parked: talent pools (`FEATURE_HIRING_EXTRAS`) and recruiter discovery (`FEATURE_BEHAVIORAL_SCORING`), no web screen; see [APP_FLOW §4](APP_FLOW.md) |
+| J-04 | Partial | Org creation (`POST /organizations`, `/hiring`); publishing a job; marking a hire | Team: adding members is `POST /api/v1/organizations/:id/members` for an owner or admin only, and no web page calls it. Whether org creation is open to every account depends on the deployed setting, so check `APP_FLOW.md` §4 |
+| J-05 | Partial | Profile and `/network` connections (request, respond, withdraw) | Referral requests and warm-introduction paths are API only and parked under `FEATURE_HIRING_EXTRAS`; no web page references either, so "referred hire" is not reachable from the web app |
+| J-06 | Partial | Gap: `/goal` (the 15 most in-demand skills for the target role). Plan and execute: learning and evidence steps as links the candidate follows | Career transition plans (`/api/v1/career/transitions`), pathways and benchmarks are parked under `FEATURE_MARKET_INSIGHTS`; the career assistant is parked under `FEATURE_AI_ASSISTANT`; there is no generated plan or "gaps addressed" tracking |
+| J-26 | Partial | F-91: `/career` readiness check (stateless) and skill freshness. F-07 enrol: `/learning`. F-08 challenges: `/assessments`. Apply: F-04 on `/jobs/:id` | F-95 (transition plan), F-85 (career pathways and benchmarks) are `FEATURE_MARKET_INSIGHTS` routes, parked, no web screen; F-88 interviews are parked and API only; "role transition confirmed" has no screen or record |
+
 ### 16.2 J-02 Apply → Track → Hire (Detailed)
 
 ```mermaid
