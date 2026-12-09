@@ -81,4 +81,38 @@ describe('application draft: overlapping writes', () => {
     expect(stale.statusCode).toBe(409);
     await app.close();
   });
+
+  it('applies a save that arrives during a restore after the restore', async () => {
+    const { app, store, put, delays } = await build();
+    expect((await put({ coverLetter: 'A' })).statusCode).toBe(200);
+    expect((await put({ coverLetter: 'B' })).statusCode).toBe(200);
+    delays.push(40); // the restore reads the draft, then is held up
+    const restore = app.inject({
+      method: 'POST',
+      url: `/api/v1/jobs/${JOB_ID}/draft/restore`,
+      payload: { targetVersion: 1 },
+    });
+    await sleep(5);
+    const save = put({ coverLetter: 'Typed during restore' });
+    const [restored, saved] = await Promise.all([restore, save]);
+    expect(restored.statusCode).toBe(200);
+    expect(saved.statusCode).toBe(200);
+    const draft = await store.get('cand-1', JOB_ID);
+    expect(draft?.coverLetter).toBe('Typed during restore');
+    expect(draft?.version).toBe(4);
+    await app.close();
+  });
+
+  it('keeps accepting writes after a queued write fails', async () => {
+    const { app, store, put } = await build();
+    expect((await put({ coverLetter: 'v1' })).statusCode).toBe(200);
+    const [stale, next] = await Promise.all([
+      put({ coverLetter: 'stale', expectedVersion: 5 }),
+      put({ coverLetter: 'after the failure' }),
+    ]);
+    expect(stale.statusCode).toBe(409);
+    expect(next.statusCode).toBe(200);
+    expect((await store.get('cand-1', JOB_ID))?.coverLetter).toBe('after the failure');
+    await app.close();
+  });
 });

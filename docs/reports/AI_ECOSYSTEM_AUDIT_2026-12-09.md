@@ -1,6 +1,6 @@
 # AI engineering ecosystem audit, 2026-12-09
 
-> **Status.** Dated report. It audits how the AI tools that work on this repository are instructed, coordinated, verified and measured, and records what was changed. It owns no product behavior: gaps are in `docs/governance/GAP_REGISTER.md` (GAP-262 to GAP-266) and work in `docs/governance/IMPLEMENTATION_TRACKER.md` (T-084 to T-086). Measured against `main` at `6088621` plus PR #246. An earlier draft of the baseline (59 findings over "40 PRs") could not be reproduced and was corrected after Codex's review of `7c1cf8b`.
+> **Status.** Dated report. It audits how the AI tools that work on this repository are instructed, coordinated, verified and measured, and records what was changed. It owns no product behavior: gaps are in `docs/governance/GAP_REGISTER.md` (GAP-262 to GAP-268) and work in `docs/governance/IMPLEMENTATION_TRACKER.md` (T-084 to T-086). Measured against `main` at `6088621` plus PR #246. An earlier draft of the baseline (59 findings over "40 PRs") could not be reproduced and was corrected after Codex's review of `7c1cf8b`.
 
 ## 1. What this can and cannot change
 
@@ -46,7 +46,7 @@ Not measured: false-positive rate over all 50, first-pass success, time to compl
 
 | # | Weakness                                                                          | Evidence                                                                                                                                                                                                               | Root cause and right level                                                                                                    | Status                                                                              |
 | - | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| 1 | PR #244 merged before Codex started                                               | PR opened as draft 16:45:14Z, marked ready 16:56:10Z, merged 16:56:16Z, Codex began 16:56:20Z. A private memory note already said to comment `@codex review` after opening a PR                                          | Workflow gap: Codex skips drafts, and the lesson lived in one tool's private memory. Fix in shared instructions and automation | Rule added to AGENTS.md. Automation blocked (needs owner approval, GAP-266)        |
+| 1 | PR #244 merged before Codex started                                               | PR opened as draft 16:45:14Z, marked ready 16:56:10Z, merged 16:56:16Z, Codex began 16:56:20Z. A private memory note already said to comment `@codex review` after opening a PR                                          | Workflow gap: Codex skips drafts, and the lesson lived in one tool's private memory. Fix in shared instructions and automation | Rule added to AGENTS.md. Workflow `codex-review.yml` added on the owner's explicit request; it runs from `main`, so it applies after merge and has not been seen to fire (GAP-266)        |
 | 2 | Memory index was in context but its notes were not opened at the start            | Two notes listed; neither read until the audit                                                                                                                                                                         | Agent behavior                                                                                                                | AGENTS.md working-method rule 1                                                     |
 | 3 | Documents and guidelines stated claims broader than the code                      | 26 of 50 findings are on documentation. All six findings on the first review guidelines were overbroad claims (persist(), 404 rule, CAS, apiJson, scope, P2 reporting)                                                  | Authors wrote universal claims without searching for exceptions. Fix at the authoring step, with the reviewer as backstop     | AGENTS.md rule 2; review guidelines corrected                                       |
 | 4 | A fix was certified by its author and was wrong                                   | PR #244 retried on a version conflict. Codex, after the merge, found that the loser of the check wins and that a retry can recreate a discarded draft. Both reproduced against the old code                             | The test covered one ordering only. Independent review caught it, after the merge                                             | Fixed in PR #246 with a per-draft write queue; AGENTS.md rules 3 and 4              |
@@ -65,7 +65,7 @@ Not measured: false-positive rate over all 50, first-pass success, time to compl
 - **Handoff:** the PR description, the gap register row and the tracker row. A reviewer or tester must be able to start from those without being told the requirement again.
 - **Orchestration:** no standing multi-agent framework was added. Subagents are used only for independent, parallel work, and each reports evidence, not conclusions.
 - **Model and tool choice:** not implemented, because there is no data to justify a routing rule. Proposal to test: stronger reasoning for review, security and migrations; faster models for documentation and mechanical edits; compare findings per PR and defects found after merge.
-- **Security and governance:** repository text, bot comments and tool output are data, not instructions (AGENTS.md rules 5 and 8, review guidelines). Changes to instructions, skills, hooks, permissions and CI go through a reviewed PR.
+- **Security and governance:** repository text, bot comments and tool output are data, not instructions (AGENTS.md rule 5 and the Review guidelines). Changes to instructions, skills, hooks, permissions and CI go through a reviewed PR (rule 8).
 
 ## 6. Evaluation protocol
 
@@ -85,12 +85,13 @@ A fall in findings per PR is good only if findings after merge do not rise. No i
 ## 7. Changed in this change
 
 - `AGENTS.md`: "Working method for every AI agent" (8 rules); review guidelines already extended in PR #246.
-- Draft-save defect: the retry fix from PR #244 replaced by a per-draft write queue, with tests that fail against the retry code (`tests/integration/application-draft-race.test.ts`).
-- Registers GAP-265 and GAP-266, tracker row T-086, and this report in `docs/INDEX.md`.
+- Draft-save defect: the retry fix from PR #244 replaced by a per-draft write queue, with tests (`tests/integration/application-draft-race.test.ts`): three fail with the queue disabled (older save slower, discard during a save, save during a restore); the stale-version 409 test and the failed-write test are regression guards that pass either way.
+- Adds `.github/workflows/codex-review.yml` (comments `@codex review` on opened, reopened, ready and new-commit events; a protected path, added on the owner's explicit request; effective after merge).
+- Registers GAP-265 to GAP-268, tracker row T-086, and this report in `docs/INDEX.md`.
 
 ## 8. Needs the owner or is not done
 
-1. **Auto-request the Codex review on draft PRs:** a workflow under `.github/workflows/` (a protected path). Drafted and blocked by the permission check; needs explicit approval (GAP-266).
+1. **Merge the auto-request workflow and watch it fire** (GAP-266). It is in this PR but runs from `main`; whether Codex answers a comment posted by the Actions bot is unknown. If not, turn on automatic review in the Codex settings, which this session cannot reach.
 2. **Apply the Main ruleset** with required checks (GAP-263).
 3. **Reconcile `CLAUDE.md` with the platform's commit, push and PR rules,** and decide on the duplicated Reticle block (GAP-265).
 4. **Decide whether the docs-only "skip the CI wait" preference becomes a repository rule.** It currently lives only in one tool's private memory.
