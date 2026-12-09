@@ -38,9 +38,7 @@ export class MemoryJobAlertStore implements JobAlertStore {
     // One alert per saved search and job: a job paused and published again
     // matches the same search a second time (GAP-028; the database has the same
     // guard as a unique index).
-    const seen = new Set(
-      [...this.records.values()].map((a) => `${a.savedSearchId}:${a.jobId}`)
-    );
+    const seen = new Set([...this.records.values()].map((a) => `${a.savedSearchId}:${a.jobId}`));
     for (const alert of alerts) {
       const pair = `${alert.savedSearchId}:${alert.jobId}`;
       if (seen.has(pair)) continue;
