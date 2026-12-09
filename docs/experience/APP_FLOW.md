@@ -169,6 +169,21 @@ Organization setup
 → Outcome record
 ```
 
+**Built today (each step read from `apps/web/src`, `apps/api/src`, `packages/domain/src` on 2026-12-09, `955bbe4`; a read of the source, not a test result):**
+
+| Step | State | Evidence |
+| ---- | ----- | -------- |
+| Organization setup | Built, restricted when deployed | `HiringPage.tsx` lists `GET /api/v1/organizations/mine` and creates one with `POST /api/v1/organizations`. `ORGANIZATION_CREATION` defaults to `admins_only` in staging and production (a platform admin creates the organisation and adds its people, ADR-041) |
+| Job creation | Built | `POST /api/v1/jobs` from `HiringPage.tsx` |
+| Publish readiness | Partly | Publishing is `PATCH /api/v1/jobs/:id/status`: `transitionJobStatus` enforces who may act and which moves are legal (BR-11, BR-12), and `assertJobPlanAllowsPublishing` enforces the plan limit. There is no check that a job's content is complete; the readiness validator in the domain (`validateCoursePublishReadiness`) covers courses only. Publishing also creates job alerts for matching saved searches |
+| Candidate discovery | Parked | Talent pools (`FEATURE_HIRING_EXTRAS`) and recruiter discovery routes (`FEATURE_BEHAVIORAL_SCORING`) are parked: both are off in staging and production unless a stored flag turns them on, and no web screen calls them (`parked.ts`). The `FEATURE_HIRING_EXTRAS` description adds that its routes run in memory. The recruiter talent-segmentation routes (`/api/v1/recruiter/talent-segmentation/*`) are in `FEATURE_BEHAVIORAL_SCORING`, also parked |
+| Evidence-aware review | Built | `HiringJobPage.tsx` shows each applicant's cover letter and attached evidence with its verification status |
+| Shortlist | Built | "Start review" and "Shortlist" in `STAGE_ACTIONS` |
+| Communication | Built | `HiringJobPage.tsx` opens a thread with `POST /api/v1/threads`; `MessagesPage.tsx` and `ConversationPage.tsx` carry the messages |
+| Interview, Scorecard | Parked, API only | `/api/v1/interviews/*` (assessments, scorecards, review) are in `FEATURE_HIRING_EXTRAS`: off when deployed unless a stored flag enables them, in memory, no web screen. The web app offers only "Move to interviews" |
+| Decision | Built | "Make offer", "Mark hired" and a confirmed reject (with an optional reason, recorded only if given) in `HiringJobPage.tsx`. The hiring team may mark an offered application hired itself; the candidate can also accept (`candidateAcceptsOffer`, GAP-050) |
+| Outcome record | Partly | `hiredAt`, `rejectedAt` and the optional rejection reason are stored on the application. No post-hire outcome (retention, performance) is recorded |
+
 ## 5. Institution Flow
 
 ```text
