@@ -1,6 +1,6 @@
 # AI engineering ecosystem audit, 2026-12-09
 
-> **Status.** Dated report. It audits how the AI tools that work on this repository are instructed, coordinated, verified and measured, and records what was changed. It owns no product behavior: gaps are in `docs/governance/GAP_REGISTER.md` (GAP-262 to GAP-268) and work in `docs/governance/IMPLEMENTATION_TRACKER.md` (T-084 to T-086). Measured against `main` at `6088621` plus PR #246. An earlier draft of the baseline (59 findings over "40 PRs") could not be reproduced and was corrected after Codex's review of `7c1cf8b`.
+> **Status.** Dated report. It audits how the AI tools that work on this repository are instructed, coordinated, verified and measured, and records what was changed. It owns no product behavior: gaps are in `docs/governance/GAP_REGISTER.md` (GAP-262 to GAP-269) and work in `docs/governance/IMPLEMENTATION_TRACKER.md` (T-084 to T-086). Measured against `main` at `6088621` plus PR #246. An earlier draft of the baseline (59 findings over "40 PRs") could not be reproduced and was corrected after Codex's review of `7c1cf8b`.
 
 ## 1. What this can and cannot change
 
@@ -87,7 +87,8 @@ A fall in findings per PR is good only if findings after merge do not rise. No i
 - `AGENTS.md`: "Working method for every AI agent" (8 rules); review guidelines already extended in PR #246.
 - Draft-save defect: the retry fix from PR #244 replaced by a per-draft write queue, with tests (`tests/integration/application-draft-race.test.ts`): three fail with the queue disabled (older save slower, discard during a save, save during a restore); the stale-version 409 test and the failed-write test are regression guards that pass either way.
 - Adds `.github/workflows/codex-review.yml` (comments `@codex review` on opened, reopened, ready and new-commit events; a protected path, added on the owner's explicit request; effective after merge).
-- Registers GAP-265 to GAP-268, tracker row T-086, and this report in `docs/INDEX.md`.
+- Adds `.github/workflows/claude-fallback-review.yml`: a read-only Claude review, run only when the Codex bot comments that its usage limit is reached (GAP-269). Not yet run; needs the repository secret `ANTHROPIC_API_KEY`.
+- Registers GAP-265 to GAP-269, tracker row T-086, and this report in `docs/INDEX.md`.
 
 ## 8. Needs the owner or is not done
 
