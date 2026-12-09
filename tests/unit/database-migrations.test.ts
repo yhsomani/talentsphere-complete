@@ -654,6 +654,33 @@ describe('Admin audit filter indexes (migration 00067, GAP-210)', () => {
   });
 });
 
+describe('Job-alert uniqueness and cascade indexes (migration 00068, GAP-028)', () => {
+  const sql = () =>
+    fs.readFileSync(
+      path.resolve('supabase/migrations/00068_job_alert_uniqueness_and_cascade_indexes.sql'),
+      'utf8'
+    );
+
+  it('removes repeat alerts, then guards the pair and indexes the cascade paths', () => {
+    expect(sql()).toContain(
+      'CREATE UNIQUE INDEX IF NOT EXISTS uq_job_alerts_search_job ON public.job_alerts (saved_search_id, job_id)'
+    );
+    expect(sql()).toContain(
+      'CREATE INDEX IF NOT EXISTS idx_job_alerts_job_id ON public.job_alerts (job_id)'
+    );
+    // The repeats go before the unique index is built, or it would fail.
+    expect(sql().indexOf('DELETE FROM public.job_alerts')).toBeGreaterThan(-1);
+    expect(sql().indexOf('DELETE FROM public.job_alerts')).toBeLessThan(
+      sql().indexOf('CREATE UNIQUE INDEX')
+    );
+  });
+
+  it('touches nothing but job_alerts', () => {
+    expect(sql()).not.toMatch(/DROP |TRUNCATE|ALTER TABLE|UPDATE public/i);
+    expect(sql().match(/DELETE FROM public\.\w+/g)).toEqual(['DELETE FROM public.job_alerts']);
+  });
+});
+
 describe('Notification types: database and domain agree (migration 00044)', () => {
   it('the CHECK constraint lists exactly the domain NotificationType values', async () => {
     const { NOTIFICATION_TYPES } = await import('../../packages/domain/src/notifications.js');
