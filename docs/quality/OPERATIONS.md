@@ -140,7 +140,7 @@ transaction pooler, Supabase project ref and `sslmode=verify-full` when hosted),
 billing and allow a localhost origin. Deployed boot also refuses an unset `TRUST_PROXY`
 (set the proxy hop count, or `false` when clients connect directly), and every environment
 refuses a zero or negative `AUTH_RATE_LIMIT_MAX_REQUESTS` or `RATE_LIMIT_*` value (GAP-072).
-**Not checked at boot:** `BILLING_WEBHOOK_SECRET`; set it deliberately.
+Also checked: `EMAIL_PROVIDER=brevo` needs `BREVO_API_KEY` and `EMAIL_FROM`; `BILLING_MODE=stripe` needs `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` and at least one `STRIPE_PRICE_*` id, all distinct (`stripeConfigProblems()`, which `apps/api/src/server.ts` also runs outside deployed environments), and in production a test-mode (`sk_test_`/`rk_test_`) key is refused; a `BILLING_WEBHOOK_SECRET` that is the published test secret is refused. **Not checked at boot:** that `BILLING_WEBHOOK_SECRET` is set at all (unset means the billing webhook answers 503); set it deliberately (source re-read at `1cc36ca`, 2026-12-09).
 
 **Server timeouts** (GAP-070, fixed in code): a connection silent for 10 s is closed, a whole
 request must arrive within 60 s (a 5 MB upload at about 1 Mbit/s), and idle keep-alive
@@ -162,7 +162,7 @@ Both compose files (`deploy/oracle`, `deploy/coolify`) set these: a `clamav` ser
 
 `API_URL`, `LOG_FORMAT`, `DIRECT_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`,
 `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_JWKS_URL`, the `SUPABASE_BUCKET_*` names and the
-`AI_*` flags are in the schema but no code reads them at `466ba74`. Setting them has no
+`AI_*` flags (`AI_ENABLED`, `AI_FREE_USER_PAID_INFERENCE`, `AI_CLOUD_FALLBACK_ENABLED`, `AI_REQUEST_TIMEOUT_MS`) are in the schema but no code reads them (15 names; re-counted at `1cc36ca`, 2026-12-09). `SUPABASE_SERVICE_ROLE_KEY` is mentioned only by the client-secret scan (`scripts/check-client-secrets.mjs`) and CI, never as configuration. Setting them has no
 effect; in particular `AI_ENABLED=false` does not disable AI routes (GAP-071).
 
 ### Database
