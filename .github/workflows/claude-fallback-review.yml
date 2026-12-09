@@ -6,7 +6,8 @@ name: Claude fallback review
 # quota guess: no Codex limit message, no Claude review.
 #
 # issue_comment runs the workflow from the default branch. The review is
-# read-only: the agent may read the PR and post one comment, nothing else. It
+# read-only: the agent may read the PR and return one review, which a later step
+# posts; it cannot post or edit anything itself. It
 # is a less independent review than Codex (same model family as the author) and
 # says so; Codex must still review the head once it is available.
 #
@@ -83,6 +84,7 @@ jobs:
           persist-credentials: false
 
       - name: Claude review
+        id: claude
         if: steps.pr.outputs.run == 'true'
         uses: anthropics/claude-code-action@v1
         with:
@@ -107,14 +109,37 @@ jobs:
             Review the whole change against the base branch and follow callers and
             callees; do not look only at changed lines. Do not edit files.
 
-            Post ONE comment with `gh pr comment ${{ github.event.issue.number }}`.
-            Its first line must be exactly:
-            <!-- claude-fallback-review:${{ steps.pr.outputs.sha }} -->
-            Then the heading "Claude fallback review (less independent than Codex)"
-            and the head commit. For each finding give an ID (R-001...), severity
+            Do not post anything yourself and do not run `gh pr comment`: a later
+            step posts your final answer as the PR comment. Your final answer is
+            the whole review and nothing else, with no preamble.
+            Start it with the heading
+            "## Claude fallback review (less independent than Codex)", then the
+            head commit. For each finding give an ID (R-001...), severity
             (P0 to P3), origin (PR-INTRODUCED, EXPOSED or PRE-EXISTING), file and
             line, why it is a defect, and how you verified it. Report only findings
             you verified. End with what you checked and found fine, what you could
             not check, and the line "Codex still needs to review this head."
           claude_args: >-
-            --allowedTools "Read,Grep,Glob,Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*)" --disallowedTools "Read(//proc/**),Read(//etc/**),Read(//sys/**),Read(//home/runner/work/_temp/**),Read(//home/runner/.config/**)"
+            --allowedTools "Read,Grep,Glob,Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(gh pr view:*),Bash(gh pr diff:*)" --disallowedTools "Read(//proc/**),Read(//etc/**),Read(//sys/**),Read(//home/runner/work/_temp/**),Read(//home/runner/.config/**)"
+
+      # The agent's Bash allow-list cannot reliably run a multi-line `gh pr
+      # comment` (a run on #253 ended "success" with 5 permission denials and no
+      # comment). So the agent only writes the review as its final answer, and
+      # this step, which holds no secret, posts it. Empty output fails the job
+      # instead of passing silently.
+      - name: Post the review
+        if: steps.pr.outputs.run == 'true' && steps.claude.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.issue.number }}
+          SHA: ${{ steps.pr.outputs.sha }}
+          EXEC_FILE: ${{ steps.claude.outputs.execution_file }}
+        run: |
+          body=$(jq -r '(if type=="array" then . else [.] end) | map(select(.type=="result")) | last | .result // empty' "$EXEC_FILE")
+          if [ -z "$body" ]; then
+            echo "::error::The Claude review produced no text, so nothing was posted."
+            exit 1
+          fi
+          printf '%s\n%s\n' "<!-- claude-fallback-review:${SHA} -->" "$body" > "$RUNNER_TEMP/review.md"
+          gh pr comment "$PR" --repo "$REPO" --body-file "$RUNNER_TEMP/review.md"
