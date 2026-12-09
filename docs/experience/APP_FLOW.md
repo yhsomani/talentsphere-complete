@@ -174,7 +174,7 @@ The sequence above is the target journey. Status of each step in the code:
 | Interview | Status text only | The candidate sees "You are in the interview stage." on `/applications`. Scheduling, assessments and scorecards are `FEATURE_HIRING_EXTRAS` routes, parked and API only |
 | Outcome | Built | `/applications` shows offered, hired, rejected and withdrawn with a plain explanation; the candidate is notified when the hiring team moves the application (`candidateApplicationUpdate` in `server.ts`) |
 | Feedback | Not built for candidates | The recorded rejection reason is deliberately never shown to the candidate (BR-19, `applicationForCandidate` in `packages/domain/src/applications.ts`); it appears only to the hiring team on `HiringJobPage.tsx`, and the candidate sees "The company decided not to move forward." Application feedback routes (`/api/v1/applications/:id/feedback`) are parked and API only |
-| Next action | Partial | The dashboard "Next steps" list stops at "Apply to a job"; nothing is suggested after an application, an offer or a hire |
+| Next action | Partial | The dashboard "Next steps" checklist ends at "Apply to a job"; once it is complete the dashboard says "You’re all set", reminds the candidate to keep work history current and lists new jobs. There is no follow-up tied to an application outcome (offer, hire or rejection) |
 
 ## 4. Recruiter Flow
 
