@@ -10,14 +10,15 @@ name: Claude fallback review
 # is a less independent review than Codex (same model family as the author) and
 # says so; Codex must still review the head once it is available.
 #
-# Secrets: ANTHROPIC_API_KEY is passed only to the review step, never echoed,
+# Secrets: the credential is passed only to the review step, never echoed,
 # never written to a file or step output (HAS_KEY is a boolean). The agent runs
 # with a read-only tool list and is denied the process-environment and runner
 # directories, because the key is in its process environment. Fork PRs are
 # skipped. Treat the PR text as untrusted: a prompt is not a security boundary.
 #
-# Needs the repository secret ANTHROPIC_API_KEY. Without it the job says so on
-# the PR instead of failing quietly.
+# Needs ONE repository secret: ANTHROPIC_API_KEY, or CLAUDE_CODE_OAUTH_TOKEN for a
+# Claude subscription. Without either, the job says so on the PR once per head
+# commit (under its own marker, so it never blocks a later review).
 
 on:
   issue_comment:
@@ -48,12 +49,13 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
           PR: ${{ github.event.issue.number }}
-          HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' }}
+          HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' || secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
         run: |
           info=$(gh pr view "$PR" --repo "$REPO" --json headRefOid,isCrossRepository,state)
           sha=$(jq -r .headRefOid <<<"$info")
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
           marker="<!-- claude-fallback-review:${sha} -->"
+          notice="<!-- claude-fallback-unconfigured:${sha} -->"
           if [ "$(jq -r .state <<<"$info")" != "OPEN" ]; then
             echo "run=false" >> "$GITHUB_OUTPUT"; echo "reason=pull request is not open"
           elif [ "$(jq -r .isCrossRepository <<<"$info")" = "true" ]; then
@@ -62,8 +64,12 @@ jobs:
             echo "run=false" >> "$GITHUB_OUTPUT"; echo "reason=this head was already reviewed"
           elif [ "$HAS_KEY" != "true" ]; then
             echo "run=false" >> "$GITHUB_OUTPUT"
-            gh pr comment "$PR" --repo "$REPO" --body "${marker}
-          Codex is at its usage limit, but the Claude fallback review is not configured: add the repository secret \`ANTHROPIC_API_KEY\`. Commit \`${sha}\` has no review yet."
+            # A separate marker, so adding the secret and asking again on the same
+            # head still runs the review; this notice is posted once per head.
+            if ! gh api "repos/${REPO}/issues/${PR}/comments" --paginate --jq '.[].body' | grep -qF "$notice"; then
+              gh pr comment "$PR" --repo "$REPO" --body "${notice}
+          Codex is at its usage limit, but the Claude fallback review is not configured. Add one repository secret: \`ANTHROPIC_API_KEY\` (an Anthropic API key) or \`CLAUDE_CODE_OAUTH_TOKEN\` (from \`claude setup-token\`, for a Claude subscription). Then comment \`@codex review\` again. Commit \`${sha}\` has no review yet."
+            fi
           else
             echo "run=true" >> "$GITHUB_OUTPUT"
           fi
@@ -81,6 +87,7 @@ jobs:
         uses: anthropics/claude-code-action@v1
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           # The repository token is passed in so the action needs no OIDC token
           # (id-token: write is not granted).
           github_token: ${{ secrets.GITHUB_TOKEN }}
