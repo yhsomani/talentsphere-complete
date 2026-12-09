@@ -91,7 +91,7 @@ A fall in findings per PR is good only if findings after merge do not rise. No i
 
 ## 8. Needs the owner or is not done
 
-1. **Merge the auto-request workflow and watch it fire** (GAP-266). It is in this PR but runs from `main`; whether Codex answers a comment posted by the Actions bot is unknown. If not, turn on automatic review in the Codex settings, which this session cannot reach.
+1. **Find out why the auto-request workflow fails to start** (GAP-266). It is on `main` and triggered on PR #249, but the run ended in `startup_failure` (run 48373651859); the cause is not visible from the agent session. Whether Codex answers a comment posted by the Actions bot is also unknown. If not, turn on automatic review in the Codex settings, which this session cannot reach.
 2. **Apply the Main ruleset** with required checks (GAP-263).
 3. **Reconcile `CLAUDE.md` with the platform's commit, push and PR rules,** and decide on the duplicated Reticle block (GAP-265).
 4. **Decide whether the docs-only "skip the CI wait" preference becomes a repository rule.** It currently lives only in one tool's private memory.
