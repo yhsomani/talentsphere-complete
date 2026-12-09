@@ -129,6 +129,7 @@ These guidelines apply to every automated pull-request review, including the Cha
 
 ```text
 Codex Review Summary
+- Steps: numbered list of what was done, in order (context read, diff read, paths traced, callers checked, tests and docs checked), each marked DONE, SKIPPED or BLOCKED
 - Scope: files reviewed, areas traced, areas not inspected
 - Verdict: NO ISSUES FOUND / CHANGES REQUESTED / COMMENT ONLY
 - Findings: count by P0 / P1 / P2, each with file:line, evidence, failure scenario, suggested fix
