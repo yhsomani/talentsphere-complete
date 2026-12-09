@@ -8,7 +8,6 @@ import {
   DomainError,
   restoreApplicationDraftVersion,
   saveApplicationDraft,
-  type ApplicationDraft,
   type AuthPayload,
   type Job,
 } from '@talentsphere/domain';
@@ -32,6 +31,26 @@ export function registerApplicationDraftRoutes(
 ): void {
   const { storage, extractUser, assertOwnedResume, profilesByUserId, jobsById } = deps;
 
+  // The API is the only writer (exclusive writer lease), so writes to one draft
+  // are queued here, in arrival order. A save, a discard and a restore for the
+  // same candidate and job never interleave: a late retry cannot replay an older
+  // payload over a newer one, and a discard cannot be undone by a save that read
+  // the draft before it. The store's version check stays as the backstop.
+  const queues = new Map<string, Promise<void>>();
+  async function serialized<T>(key: string, work: () => Promise<T>): Promise<T> {
+    const run = (queues.get(key) ?? Promise.resolve()).then(work);
+    const tail = run.then(
+      () => undefined,
+      () => undefined
+    );
+    queues.set(key, tail);
+    try {
+      return await run;
+    } finally {
+      if (queues.get(key) === tail) queues.delete(key);
+    }
+  }
+
   app.put(
     '/api/v1/jobs/:jobId/draft',
     async (req: FastifyRequest<{ Params: { jobId: string } }>, reply: FastifyReply) => {
@@ -50,13 +69,7 @@ export function registerApplicationDraftRoutes(
       const input = SaveApplicationDraftInputSchema.parse(req.body);
       assertOwnedResume(input.resumeId, session.userId);
 
-      // A save that names no version is "latest wins": when a concurrent save
-      // advances the draft between our read and write (the page-close flush
-      // overlaps an earlier autosave), read again and retry instead of dropping
-      // the newer text. A save that names a version still gets the CONFLICT.
-      const maxAttempts = input.expectedVersion === undefined ? 3 : 1;
-      let draft: ApplicationDraft | undefined;
-      for (let attempt = 1; draft === undefined; attempt++) {
+      const draft = await serialized(`${profile.id}:${jobId}`, async () => {
         const existingDraft = (await storage.applicationDrafts.get(profile.id, jobId)) ?? undefined;
 
         // Optimistic concurrency (SSOT M-66): if the caller names the version it
@@ -87,20 +100,15 @@ export function registerApplicationDraftRoutes(
           existingDraft,
         });
 
-        try {
-          // The store re-checks the version it was read at, so a concurrent save
-          // that advanced the draft in between is a CONFLICT, not a lost write.
-          await storage.applicationDrafts.save(
-            saved.draft,
-            saved.versionSnapshot,
-            existingDraft?.version ?? null
-          );
-          draft = saved.draft;
-        } catch (err) {
-          const raced = err instanceof DomainError && err.code === 'CONFLICT';
-          if (!raced || attempt >= maxAttempts) throw err;
-        }
-      }
+        // The store re-checks the version it was read at, so a writer outside
+        // this queue that advanced the draft is a CONFLICT, not a lost write.
+        await storage.applicationDrafts.save(
+          saved.draft,
+          saved.versionSnapshot,
+          existingDraft?.version ?? null
+        );
+        return saved.draft;
+      });
 
       return reply.status(200).send({
         message: 'Application draft saved successfully.',
@@ -144,7 +152,10 @@ export function registerApplicationDraftRoutes(
       }
 
       const { jobId } = req.params;
-      if (!(await storage.applicationDrafts.remove(profile.id, jobId))) {
+      const removed = await serialized(`${profile.id}:${jobId}`, () =>
+        storage.applicationDrafts.remove(profile.id, jobId)
+      );
+      if (!removed) {
         throw new DomainError('NOT_FOUND', 'No active application draft found for this job.');
       }
 
@@ -164,20 +175,20 @@ export function registerApplicationDraftRoutes(
       }
 
       const { jobId } = req.params;
-      const draft = await storage.applicationDrafts.get(profile.id, jobId);
-      if (!draft || draft.isSubmitted) {
-        throw new DomainError('NOT_FOUND', 'No active application draft found for this job.');
-      }
-
       const input = RestoreApplicationDraftVersionInputSchema.parse(req.body);
-      const versions = await storage.applicationDrafts.listVersions(draft.id);
-
-      const restored = restoreApplicationDraftVersion(draft, input.targetVersion, versions, {
-        userId: session.userId,
-        candidateProfileId: profile.id,
+      const restored = await serialized(`${profile.id}:${jobId}`, async () => {
+        const draft = await storage.applicationDrafts.get(profile.id, jobId);
+        if (!draft || draft.isSubmitted) {
+          throw new DomainError('NOT_FOUND', 'No active application draft found for this job.');
+        }
+        const versions = await storage.applicationDrafts.listVersions(draft.id);
+        const result = restoreApplicationDraftVersion(draft, input.targetVersion, versions, {
+          userId: session.userId,
+          candidateProfileId: profile.id,
+        });
+        await storage.applicationDrafts.save(result.draft, result.versionSnapshot, draft.version);
+        return result;
       });
-
-      await storage.applicationDrafts.save(restored.draft, restored.versionSnapshot, draft.version);
 
       return reply.status(200).send({
         message: `Application draft restored to version ${input.targetVersion}.`,
