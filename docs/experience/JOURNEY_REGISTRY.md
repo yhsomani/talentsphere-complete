@@ -39,9 +39,9 @@ Canonical user journeys are J-01 through J-28. These are target journeys, not a 
 | J-27 | Hiring Manager: Define → Assess → Hire → Track | P-S | Post-hire outcome recorded |
 | J-28 | Skills Analyst: Analyze → Recommend → Measure | P-T | Learning program impact reported |
 
-### Built today: J-01, J-03 to J-06 and J-26 (checked against the code, 2026-12-09)
+### Built today: J-01, J-03 to J-06, J-09, J-12, J-17, J-26 and J-27 (checked against the code, 2026-12-09)
 
-The register above is the target. This table records what the code supports for six journeys; the other journeys (J-07 to J-25, J-27, J-28) have not been audited here and must not be read as built.
+The register above is the target. This table records what the code supports for the journeys listed; the other journeys (J-07, J-08, J-10, J-11, J-13 to J-16, J-18 to J-25 and J-28) have not been audited here and must not be read as built.
 
 | ID | Status | What exists | What is missing or parked |
 | --- | --- | --- | --- |
@@ -51,6 +51,10 @@ The register above is the target. This table records what the code supports for 
 | J-05 | Partial | Profile and `/network` connections (request, respond, withdraw) | Referral requests and warm-introduction paths are API only and parked under `FEATURE_HIRING_EXTRAS`; no web page references either, so "referred hire" is not reachable from the web app |
 | J-06 | Partial | Gap: `/goal` (the 15 most in-demand skills for the target role). Plan and execute: `/goal` gives one next step per skill and links only to `/evidence`; learning (`/learning`) and challenges (`/assessments`) are separate screens with no link from the goal | Career transition plans (`/api/v1/career/transitions`), pathways and benchmarks are parked under `FEATURE_MARKET_INSIGHTS`; the career assistant is parked under `FEATURE_AI_ASSISTANT`; there is no generated plan or "gaps addressed" tracking |
 | J-26 | Partial | F-91: `/career` readiness check (stateless) and skill freshness. F-07 enrol: `/learning`. F-08 challenges: `/assessments`. Apply: F-04 on `/jobs/:id` | F-95 (transition plan), F-85 (career pathways and benchmarks) are `FEATURE_MARKET_INSIGHTS` routes, parked, no web screen; F-88 interviews are parked and API only; "role transition confirmed" has no screen or record |
+| J-09 | Not built | Institutions are ordinary organisations created by a platform admin; see [APP_FLOW §5](APP_FLOW.md) | No cohort, program or placement-reporting model, and no institution screen |
+| J-12 | Not built | Alumni affiliation with a graduation year exists as API routes (`alumni-routes.ts`) | Parked under `FEATURE_COMMUNITY`, no web screen, and nothing moves a graduate to an independent candidate account |
+| J-17 | Partial | `/import` (`ImportPage.tsx`): upload a JSON Resume file or one of four TalentSphere CSV templates (roles, education, skills, certifications), review each item, commit, and undo; durable (`/api/v1/imports`) | There is no LinkedIn source or connection. The only sources are `json_resume` and the `csv_*` templates (`packages/domain/src/imports.ts`), so a LinkedIn export would have to be converted first |
+| J-27 | Partial | A `hiring_manager` member can view jobs and review candidates but not manage jobs (`ORG_ROLE_POLICY`); the hiring team moves applications and records hired or rejected | Define and assess: interview and scorecard routes are parked and API only. Track: the outcome record holds only `hiredAt`, `rejectedAt` and a rejection reason, with no post-hire outcome |
 
 ### 16.2 J-02 Apply → Track → Hire (Detailed)
 
