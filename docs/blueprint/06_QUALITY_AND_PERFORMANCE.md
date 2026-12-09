@@ -1398,7 +1398,7 @@ CODEOWNERS is maintained per path; reviewer count minimums are parameters (`OD-E
 #### 6.2 Commits
 
 - Conventional commit style `[PROP]`: `type(scope): summary` with module code as scope, for example `feat(job): add application withdrawal`. Body explains why; footer links ids. Attribution lines follow the session policy when an agent commits.
-- Agents and developers do not commit or push unless asked. [SRC: CLAUDE.md Rules]
+- Agents commit and push only on the branch the session or the user names, never on `main`; otherwise they do not commit or push unless asked. They never merge or approve a pull request. [SRC: CLAUDE.md Rules]
 
 #### 6.3 Versioning
 
@@ -1622,7 +1622,7 @@ A change is done only when every item is true (this is the engineering view of t
 
 ### 18. Working agreements for AI agents in the repository
 
-- Follow AGENTS.md and CLAUDE.md. Keep changes small; ask before a big refactor; do not touch build files; do not commit or push unless asked; do not claim a feature implemented from documentation. [SRC: CLAUDE.md]
+- Follow AGENTS.md and CLAUDE.md. Keep changes small; ask before a big refactor; do not touch build files; commit and push only on the branch the session or user names, never on `main`, and otherwise only when asked; do not claim a feature implemented from documentation. [SRC: CLAUDE.md]
 - Verify user-visible changes in the running app; report `unknown` and `no-fault` honestly.
 - Document, don't silently resolve: conflicts between sources become `OD-` entries.
 
