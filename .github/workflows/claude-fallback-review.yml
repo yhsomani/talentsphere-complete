@@ -10,6 +10,12 @@ name: Claude fallback review
 # is a less independent review than Codex (same model family as the author) and
 # says so; Codex must still review the head once it is available.
 #
+# Secrets: ANTHROPIC_API_KEY is passed only to the review step, never echoed,
+# never written to a file or step output (HAS_KEY is a boolean). The agent runs
+# with a read-only tool list and is denied the process-environment and runner
+# directories, because the key is in its process environment. Fork PRs are
+# skipped. Treat the PR text as untrusted: a prompt is not a security boundary.
+#
 # Needs the repository secret ANTHROPIC_API_KEY. Without it the job says so on
 # the PR instead of failing quietly.
 
@@ -25,7 +31,6 @@ permissions:
   contents: read
   pull-requests: write
   issues: write
-  id-token: write
 
 jobs:
   review:
@@ -76,6 +81,9 @@ jobs:
         uses: anthropics/claude-code-action@v1
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          # The repository token is passed in so the action needs no OIDC token
+          # (id-token: write is not granted).
+          github_token: ${{ secrets.GITHUB_TOKEN }}
           prompt: |
             REPO: ${{ github.repository }}
             PR NUMBER: ${{ github.event.issue.number }}
@@ -99,4 +107,4 @@ jobs:
             you verified. End with what you checked and found fine, what you could
             not check, and the line "Codex still needs to review this head."
           claude_args: >-
-            --allowedTools "Read,Grep,Glob,Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*)"
+            --allowedTools "Read,Grep,Glob,Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*)" --disallowedTools "Read(//proc/**),Read(//etc/**),Read(//sys/**),Read(//home/runner/work/_temp/**),Read(//home/runner/.config/**)"
