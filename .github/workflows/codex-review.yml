@@ -4,12 +4,16 @@ name: Request Codex review
 # requests and reviews a commit only when asked, so this asks on every PR event:
 # opened, reopened, marked ready, and each new commit (synchronize).
 #
-# pull_request_target runs the workflow from the base branch with a token that
-# can comment even on fork PRs. It never checks out or runs PR code: the only
-# step posts one comment through the GitHub API.
+# Trigger: pull_request, not pull_request_target. A pull_request_target version
+# of this file ended in startup_failure on every PR (GAP-266) for a reason GitHub
+# does not show; copies identical in every other respect started and ran under
+# pull_request, so that trigger is used. It runs from the PR branch, so it works
+# the moment it is pushed. The token can comment on same-repository PRs only, so
+# fork PRs are skipped. It never checks out or runs PR code: the only step posts
+# one comment through the GitHub API.
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, reopened, ready_for_review, synchronize]
 
 concurrency:
@@ -23,6 +27,7 @@ permissions:
 jobs:
   request:
     name: Request Codex review
+    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
