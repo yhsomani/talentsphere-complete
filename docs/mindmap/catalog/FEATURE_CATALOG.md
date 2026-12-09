@@ -1,6 +1,6 @@
 # Feature Catalog
 
-The complete feature hierarchy of TalentSphere, generated from source by `docs/mindmap/tools/catalog.py` at commit `3229d24` (test results measured at `6078e2e`). Every row below is a node in the one canonical dataset, [`master/MASTER_PROJECT_GRAPH.json`](../master/MASTER_PROJECT_GRAPH.json); every view in this folder is generated from it. Do not edit by hand: change the code or the docs and regenerate.
+The complete feature hierarchy of TalentSphere, generated from source by `docs/mindmap/tools/catalog.py` at commit `e2fac96` (test results measured at `e2fac96`). Every row below is a node in the one canonical dataset, [`master/MASTER_PROJECT_GRAPH.json`](../master/MASTER_PROJECT_GRAPH.json); every view in this folder is generated from it. Do not edit by hand: change the code or the docs and regenerate.
 
 ## Levels
 
@@ -28,7 +28,7 @@ A level is used only where the source shows something at that level, so some bra
 | FAILING    | The matching test file has failures                                                                                                         | 0     |
 | UNKNOWN    | No test evidence found                                                                                                                      | 922   |
 
-Statuses are implementation statuses from source (IMPLEMENTED, PARTIALLY_IMPLEMENTED, NOT_IMPLEMENTED, BROKEN, DEPRECATED, UNKNOWN). Test results come from `quality/EXECUTION_RESULTS.json` (commit `6078e2e`); a test added after that commit counts as NOT_RUN or UNKNOWN.
+Statuses are implementation statuses from source (IMPLEMENTED, PARTIALLY_IMPLEMENTED, NOT_IMPLEMENTED, BROKEN, DEPRECATED, UNKNOWN). Test results come from `quality/EXECUTION_RESULTS.json` (commit `e2fac96`); a test added after that commit counts as NOT_RUN or UNKNOWN.
 
 ## Map (to module level)
 

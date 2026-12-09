@@ -1,6 +1,6 @@
 # Database Relationship Graph
 
-Generated from the graph at `3229d24` (118 tables, 155 foreign-key relationships, from `supabase/migrations`). Back to the [feature catalog](FEATURE_CATALOG.md). Columns, RLS and indexes are in [`data/DATABASE_ENTITY_MAP.md`](../data/DATABASE_ENTITY_MAP.md).
+Generated from the graph at `e2fac96` (118 tables, 155 foreign-key relationships, from `supabase/migrations`). Back to the [feature catalog](FEATURE_CATALOG.md). Columns, RLS and indexes are in [`data/DATABASE_ENTITY_MAP.md`](../data/DATABASE_ENTITY_MAP.md).
 
 ```mermaid
 erDiagram

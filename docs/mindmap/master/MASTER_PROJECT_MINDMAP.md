@@ -2,7 +2,7 @@
 
 **Mermaid only (no images).** The master mind map below is generated from the graph. Detail mind maps for every branch, the hub/zone overview flowchart and the cross-connection chain are in [MASTER_PROJECT_DIAGRAMS.md](MASTER_PROJECT_DIAGRAMS.md).
 
-> Generated from the repository by read-only static analysis, then cross-checked against a test run on 2026-12-02 (commit `6078e2e`; vitest 1775/1775 passed, vitest-pg 101/101 passed, node-test 5/5 passed, e2e 287/287 passed; results in [EXECUTION_RESULTS.json](../quality/EXECUTION_RESULTS.json)). Every node has a stable ID, evidence (file, line, symbol), an implementation status and a confidence.
+> Generated from the repository by read-only static analysis, then cross-checked against a test run on 2026-12-09 (commit `e2fac96`; vitest 1818/1818 passed, vitest-pg 116/116 passed, node-test 5/5 passed, e2e 338/338 passed; results in [EXECUTION_RESULTS.json](../quality/EXECUTION_RESULTS.json)). Every node has a stable ID, evidence (file, line, symbol), an implementation status and a confidence.
 
 ## 1. How to read this map
 
@@ -118,7 +118,7 @@ mindmap
         Gap
       BRANCH 18 TESTING and QUALITY
         301 files - 2212 static cases
-        Executed 2026-12-02
+        Executed 2026-12-09
         Link coverage textual
       BRANCH 19 INFRASTRUCTURE and DEPLOYMENT
         CI workflows
@@ -269,7 +269,7 @@ Relationship types requested but with **zero** edges because no evidence exists:
 
 Totals: IMPLEMENTED 1241, NOT_IMPLEMENTED 47, PARTIALLY_IMPLEMENTED 46, UNKNOWN 23, MOCKED 1. MOD and FEAT roll up their children; ERR/TEST/SCH/STATE/ROLE nodes carry no status because "implemented" is not meaningful for them.
 
-Confidence (same node types): HIGH 746, MEDIUM 541, LOW 71. `HIGH` = source evidence plus a passing executed test: the journey's own e2e test passed, or every executed test file linked to the node passed (the link is path-level: a test that names the route or function, not an assertion-level trace). `MEDIUM` = supported by source. `LOW` = inferred.
+Confidence (same node types): HIGH 749, MEDIUM 538, LOW 71. `HIGH` = source evidence plus a passing executed test: the journey's own e2e test passed, or every executed test file linked to the node passed (the link is path-level: a test that names the route or function, not an assertion-level trace). `MEDIUM` = supported by source. `LOW` = inferred.
 
 ## 5. Legend
 

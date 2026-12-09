@@ -1,24 +1,24 @@
 # Test Coverage Map (Branch 18)
 
-> **A test file referencing a route or function is not evidence that the feature works.** Matching is textual: a test is linked to an endpoint when its source contains the endpoint path (with `:param` as a wildcard) near a matching HTTP-method marker; it is linked to a rule when it names the function. The suites were **executed on 2026-12-02** at commit `6078e2e` in a throwaway copy of the tracked files (so no protected file in the repository was written); results are in [EXECUTION_RESULTS.json](EXECUTION_RESULTS.json). A passing linked test raises a node to `HIGH` confidence, but the link itself stays path-level.
+> **A test file referencing a route or function is not evidence that the feature works.** Matching is textual: a test is linked to an endpoint when its source contains the endpoint path (with `:param` as a wildcard) near a matching HTTP-method marker; it is linked to a rule when it names the function. The suites were **executed on 2026-12-09** at commit `e2fac96` in a throwaway copy of the tracked files (so no protected file in the repository was written); results are in [EXECUTION_RESULTS.json](EXECUTION_RESULTS.json). A passing linked test raises a node to `HIGH` confidence, but the link itself stays path-level.
 
 ## 0. Execution results
 
-| Suite     | Files | Tests | Passed | Failed | Skipped | Command                                                                                                                                                                 |
-| --------- | ----- | ----- | ------ | ------ | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| vitest    | 179   | 1775  | 1775   | 0      | 0       | vitest run (root config: unit, integration, security) after pnpm build, in a throwaway copy of the tracked files                                                        |
-| vitest-pg | 32    | 101   | 101    | 0      | 0       | vitest run --config vitest.pg.config.ts against a local PostgreSQL 16 cluster (TEST_DATABASE_URL), throwaway copy; plus tests/pg/privacy-sweep.test.ts from this branch |
-| node-test | 1     | 5     | 5      | 0      | 0       | node --test scripts/tests/migration-integrity.test.mjs (as in ci.yml), throwaway copy                                                                                   |
-| e2e       | 71    | 287   | 287    | 0      | 0       | playwright test --trace off (Chromium; API + Vite preview webServers from playwright.config.ts), throwaway copy                                                         |
+| Suite     | Files | Tests | Passed | Failed | Skipped | Command                                                                                                                                                                                      |
+| --------- | ----- | ----- | ------ | ------ | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| vitest    | 190   | 1818  | 1818   | 0      | 0       | vitest run (root config: unit, integration, security) after pnpm build, in a throwaway copy of the tracked files                                                                             |
+| vitest-pg | 35    | 116   | 116    | 0      | 0       | vitest run --config vitest.pg.config.ts against a local PostgreSQL 16 cluster (TEST_DATABASE_URL), throwaway copy                                                                            |
+| node-test | 1     | 5     | 5      | 0      | 0       | node --test scripts/tests/migration-integrity.test.mjs, throwaway copy                                                                                                                       |
+| e2e       | 75    | 338   | 338    | 0      | 0       | playwright test --trace off (Chromium 1243 via executablePath and --no-sandbox in the throwaway copy's config only; API + Vite preview webServers from playwright.config.ts), throwaway copy |
 
-| Other check                             | Result | Detail                        |
-| --------------------------------------- | ------ | ----------------------------- |
-| pnpm install --frozen-lockfile          | PASS   | clean worktree of origin/main |
-| pnpm build (all packages and apps)      | PASS   | clean worktree                |
-| pnpm typecheck (tsc -b && tsc -p tests) | PASS   | clean worktree                |
-| pnpm lint (prettier --check)            | PASS   | pinned Prettier 3.9.9         |
+| Other check                        | Result | Detail                             |
+| ---------------------------------- | ------ | ---------------------------------- |
+| pnpm install --frozen-lockfile     | PASS   | throwaway copy of git archive HEAD |
+| pnpm build (all packages and apps) | PASS   | throwaway copy                     |
+| pnpm typecheck                     | PASS   | throwaway copy                     |
+| pnpm lint (prettier --check)       | PASS   | throwaway copy                     |
 
-Failing test files: none. Test files in the repository with no result: tests/unit/contract-partial-updates.test.ts, tests/unit/design-token-colors.test.ts, tests/unit/xp-awarder.test.ts, tests/integration/connection-block-list.test.ts, tests/integration/erasure-file-failure.test.ts, tests/integration/maintenance-mode.test.ts, tests/integration/networking-rate-limits.test.ts, tests/integration/partial-updates-keep-fields.test.ts, tests/integration/salary-erasure-race.test.ts, tests/integration/talent-pool-org-resolution.test.ts, tests/security/worker-shutdown.test.ts, tests/pg/erasure-completeness.test.ts, tests/pg/interviews.test.ts, tests/pg/salaries.test.ts, tests/e2e/accessibility-axe.spec.ts, tests/e2e/accessibility-public.spec.ts, tests/e2e/accessibility-recruiter.spec.ts, tests/e2e/route-smoke.spec.ts. Static `it/test` counts differ from executed counts where a test is generated in a loop or a file is excluded by the runner's config.
+Failing test files: none. Test files in the repository with no result: none. Static `it/test` counts differ from executed counts where a test is generated in a loop or a file is excluded by the runner's config.
 
 <details><summary>Per-file results</summary>
 
@@ -27,7 +27,7 @@ Failing test files: none. Test files in the repository with no result: tests/uni
 | tests/unit/activity-contributions-domain.test.ts         | vitest     | 8      | 0      | 0       | 8                 |
 | tests/unit/activity-visibility-domain.test.ts            | vitest     | 4      | 0      | 0       | 4                 |
 | tests/unit/admin-domain.test.ts                          | vitest     | 18     | 0      | 0       | 18                |
-| tests/unit/ai-gateway-domain.test.ts                     | vitest     | 13     | 0      | 0       | 14                |
+| tests/unit/ai-gateway-domain.test.ts                     | vitest     | 14     | 0      | 0       | 14                |
 | tests/unit/alumni-networks-domain.test.ts                | vitest     | 21     | 0      | 0       | 21                |
 | tests/unit/analytics-domain.test.ts                      | vitest     | 19     | 0      | 0       | 19                |
 | tests/unit/api-entry-order.test.ts                       | vitest     | 3      | 0      | 0       | 3                 |
@@ -60,23 +60,23 @@ Failing test files: none. Test files in the repository with no result: tests/uni
 | tests/unit/login-throttle-domain.test.ts                 | vitest     | 2      | 0      | 0       | 2                 |
 | tests/unit/messaging-domain.test.ts                      | vitest     | 4      | 0      | 0       | 4                 |
 | tests/unit/migration-references.test.ts                  | vitest     | 2      | 0      | 0       | 2                 |
-| tests/unit/moderation-domain.test.ts                     | vitest     | 23     | 0      | 0       | 24                |
+| tests/unit/moderation-domain.test.ts                     | vitest     | 24     | 0      | 0       | 24                |
 | tests/unit/networking-domain.test.ts                     | vitest     | 13     | 0      | 0       | 13                |
 | tests/unit/notifications-domain.test.ts                  | vitest     | 13     | 0      | 0       | 13                |
 | tests/unit/password-hashing.test.ts                      | vitest     | 6      | 0      | 0       | 6                 |
-| tests/unit/peer-credibility-domain.test.ts               | vitest     | 13     | 0      | 0       | 14                |
+| tests/unit/peer-credibility-domain.test.ts               | vitest     | 14     | 0      | 0       | 14                |
 | tests/unit/persistence-honesty.test.ts                   | vitest     | 12     | 0      | 0       | 12                |
 | tests/unit/plan-limits-domain.test.ts                    | vitest     | 12     | 0      | 0       | 9                 |
 | tests/unit/portfolio-domain.test.ts                      | vitest     | 10     | 0      | 0       | 10                |
 | tests/unit/pricing-consistency.test.ts                   | vitest     | 5      | 0      | 0       | 5                 |
 | tests/unit/private-data-rls-hardening.test.ts            | vitest     | 6      | 0      | 0       | 6                 |
-| tests/unit/production-config.test.ts                     | vitest     | 29     | 0      | 0       | 26                |
+| tests/unit/production-config.test.ts                     | vitest     | 30     | 0      | 0       | 26                |
 | tests/unit/profile-visibility.test.ts                    | vitest     | 34     | 0      | 0       | 3                 |
 | tests/unit/rate-limit-config.test.ts                     | vitest     | 4      | 0      | 0       | 4                 |
 | tests/unit/referral-requests-domain.test.ts              | vitest     | 13     | 0      | 0       | 13                |
 | tests/unit/reputation-engine-domain.test.ts              | vitest     | 8      | 0      | 0       | 8                 |
 | tests/unit/resumes-domain.test.ts                        | vitest     | 6      | 0      | 0       | 6                 |
-| tests/unit/salary-intelligence-domain.test.ts            | vitest     | 9      | 0      | 0       | 10                |
+| tests/unit/salary-intelligence-domain.test.ts            | vitest     | 10     | 0      | 0       | 10                |
 | tests/unit/saved-searches-domain.test.ts                 | vitest     | 13     | 0      | 0       | 13                |
 | tests/unit/search-domain.test.ts                         | vitest     | 26     | 0      | 0       | 26                |
 | tests/unit/session-ended-reason.test.ts                  | vitest     | 3      | 0      | 0       | 3                 |
@@ -89,7 +89,7 @@ Failing test files: none. Test files in the repository with no result: tests/uni
 | tests/unit/stripe-gateway.test.ts                        | vitest     | 4      | 0      | 0       | 4                 |
 | tests/unit/subscription-lifecycle-edge.test.ts           | vitest     | 19     | 0      | 0       | 19                |
 | tests/unit/talent-pool-intelligence-domain.test.ts       | vitest     | 18     | 0      | 0       | 18                |
-| tests/unit/talent-segmentation-domain.test.ts            | vitest     | 31     | 0      | 0       | 32                |
+| tests/unit/talent-segmentation-domain.test.ts            | vitest     | 32     | 0      | 0       | 32                |
 | tests/unit/technical-interview-domain.test.ts            | vitest     | 13     | 0      | 0       | 13                |
 | tests/unit/warm-introductions-domain.test.ts             | vitest     | 16     | 0      | 0       | 16                |
 | tests/unit/web-api-json.test.ts                          | vitest     | 12     | 0      | 0       | 12                |
@@ -117,7 +117,7 @@ Failing test files: none. Test files in the repository with no result: tests/uni
 | tests/integration/behavioral-talent-discovery.test.ts    | vitest     | 14     | 0      | 0       | 14                |
 | tests/integration/billing.test.ts                        | vitest     | 11     | 0      | 0       | 11                |
 | tests/integration/career-trajectory.test.ts              | vitest     | 13     | 0      | 0       | 13                |
-| tests/integration/certificate-verification.test.ts       | vitest     | 6      | 0      | 0       | 7                 |
+| tests/integration/certificate-verification.test.ts       | vitest     | 7      | 0      | 0       | 7                 |
 | tests/integration/challenges-assessment.test.ts          | vitest     | 4      | 0      | 0       | 4                 |
 | tests/integration/connection-privacy.test.ts             | vitest     | 2      | 0      | 0       | 2                 |
 | tests/integration/core-notifications.test.ts             | vitest     | 8      | 0      | 0       | 8                 |
@@ -128,7 +128,7 @@ Failing test files: none. Test files in the repository with no result: tests/uni
 | tests/integration/erasure-resume.test.ts                 | vitest     | 6      | 0      | 0       | 6                 |
 | tests/integration/evidence-skills.test.ts                | vitest     | 10     | 0      | 0       | 10                |
 | tests/integration/evidence-visibility.test.ts            | vitest     | 8      | 0      | 0       | 8                 |
-| tests/integration/gamification.test.ts                   | vitest     | 9      | 0      | 0       | 7                 |
+| tests/integration/gamification.test.ts                   | vitest     | 7      | 0      | 0       | 7                 |
 | tests/integration/instructor-reputation.test.ts          | vitest     | 7      | 0      | 0       | 7                 |
 | tests/integration/job-observability.test.ts              | vitest     | 3      | 0      | 0       | 3                 |
 | tests/integration/job-templates.test.ts                  | vitest     | 10     | 0      | 0       | 10                |
@@ -137,29 +137,29 @@ Failing test files: none. Test files in the repository with no result: tests/uni
 | tests/integration/lms-courses.test.ts                    | vitest     | 7      | 0      | 0       | 7                 |
 | tests/integration/messaging-rules.test.ts                | vitest     | 6      | 0      | 0       | 6                 |
 | tests/integration/messaging.test.ts                      | vitest     | 4      | 0      | 0       | 4                 |
-| tests/integration/moderation.test.ts                     | vitest     | 22     | 0      | 0       | 26                |
+| tests/integration/moderation.test.ts                     | vitest     | 26     | 0      | 0       | 26                |
 | tests/integration/networking.test.ts                     | vitest     | 9      | 0      | 0       | 9                 |
 | tests/integration/notifications.test.ts                  | vitest     | 5      | 0      | 0       | 5                 |
-| tests/integration/peer-credibility.test.ts               | vitest     | 7      | 0      | 0       | 8                 |
+| tests/integration/peer-credibility.test.ts               | vitest     | 8      | 0      | 0       | 8                 |
 | tests/integration/plan-enforcement.test.ts               | vitest     | 4      | 0      | 0       | 4                 |
 | tests/integration/portfolio.test.ts                      | vitest     | 8      | 0      | 0       | 8                 |
 | tests/integration/referral-requests.test.ts              | vitest     | 6      | 0      | 0       | 6                 |
 | tests/integration/reputation-engine.test.ts              | vitest     | 7      | 0      | 0       | 7                 |
 | tests/integration/reputation-visibility.test.ts          | vitest     | 4      | 0      | 0       | 4                 |
-| tests/integration/resumes.test.ts                        | vitest     | 6      | 0      | 0       | 7                 |
+| tests/integration/resumes.test.ts                        | vitest     | 7      | 0      | 0       | 7                 |
 | tests/integration/review-r2-regressions.test.ts          | vitest     | 4      | 0      | 0       | 4                 |
 | tests/integration/route-coverage-gaps.test.ts            | vitest     | 8      | 0      | 0       | 8                 |
 | tests/integration/route-trust-flags.test.ts              | vitest     | 3      | 0      | 0       | 3                 |
 | tests/integration/salary-intelligence.test.ts            | vitest     | 10     | 0      | 0       | 10                |
 | tests/integration/saved-searches.test.ts                 | vitest     | 13     | 0      | 0       | 13                |
-| tests/integration/search.test.ts                         | vitest     | 11     | 0      | 0       | 12                |
+| tests/integration/search.test.ts                         | vitest     | 12     | 0      | 0       | 12                |
 | tests/integration/settings.test.ts                       | vitest     | 10     | 0      | 0       | 10                |
 | tests/integration/skill-decay.test.ts                    | vitest     | 6      | 0      | 0       | 6                 |
 | tests/integration/skill-forecasting.test.ts              | vitest     | 10     | 0      | 0       | 10                |
 | tests/integration/storage-boot.test.ts                   | vitest     | 2      | 0      | 0       | 2                 |
 | tests/integration/stripe-billing.test.ts                 | vitest     | 27     | 0      | 0       | 27                |
-| tests/integration/talent-pool-intelligence.test.ts       | vitest     | 11     | 0      | 0       | 12                |
-| tests/integration/talent-segmentation.test.ts            | vitest     | 14     | 0      | 0       | 16                |
+| tests/integration/talent-pool-intelligence.test.ts       | vitest     | 12     | 0      | 0       | 12                |
+| tests/integration/talent-segmentation.test.ts            | vitest     | 16     | 0      | 0       | 16                |
 | tests/integration/technical-interview.test.ts            | vitest     | 7      | 0      | 0       | 7                 |
 | tests/integration/warm-introductions.test.ts             | vitest     | 8      | 0      | 0       | 8                 |
 | tests/integration/work-history-graph.test.ts             | vitest     | 39     | 0      | 0       | 39                |
@@ -170,14 +170,14 @@ Failing test files: none. Test files in the repository with no result: tests/uni
 | tests/security/private-data-rls.test.ts                  | vitest     | 5      | 0      | 0       | 5                 |
 | tests/security/route-authz-sweep.test.ts                 | vitest     | 8      | 0      | 0       | 8                 |
 | tests/security/session-sign-out.test.ts                  | vitest     | 7      | 0      | 0       | 7                 |
-| tests/pg/admin-audit.test.ts                             | vitest-pg  | 5      | 0      | 0       | 6                 |
+| tests/pg/admin-audit.test.ts                             | vitest-pg  | 6      | 0      | 0       | 6                 |
 | tests/pg/analytics-consent.test.ts                       | vitest-pg  | 2      | 0      | 0       | 2                 |
 | tests/pg/billing.test.ts                                 | vitest-pg  | 8      | 0      | 0       | 8                 |
 | tests/pg/concurrency.test.ts                             | vitest-pg  | 8      | 0      | 0       | 8                 |
 | tests/pg/core-persistence.test.ts                        | vitest-pg  | 11     | 0      | 0       | 11                |
 | tests/pg/erasure-concurrency.test.ts                     | vitest-pg  | 5      | 0      | 0       | 5                 |
 | tests/pg/feature-flags.test.ts                           | vitest-pg  | 3      | 0      | 0       | 3                 |
-| tests/pg/job-claim-fencing.test.ts                       | vitest-pg  | 4      | 0      | 0       | 5                 |
+| tests/pg/job-claim-fencing.test.ts                       | vitest-pg  | 5      | 0      | 0       | 5                 |
 | tests/pg/messaging.test.ts                               | vitest-pg  | 5      | 0      | 0       | 5                 |
 | tests/pg/notifications.test.ts                           | vitest-pg  | 4      | 0      | 0       | 4                 |
 | tests/pg/private-data-rls.test.ts                        | vitest-pg  | 5      | 0      | 0       | 5                 |
@@ -185,7 +185,7 @@ Failing test files: none. Test files in the repository with no result: tests/uni
 | tests/pg/saved-searches.test.ts                          | vitest-pg  | 2      | 0      | 0       | 2                 |
 | tests/pg/work-history-removal.test.ts                    | vitest-pg  | 3      | 0      | 0       | 3                 |
 | tests/pg/writer-lease.test.ts                            | vitest-pg  | 3      | 0      | 0       | 3                 |
-| tests/e2e/accessibility.spec.ts                          | playwright | 17     | 0      | 0       | 26                |
+| tests/e2e/accessibility.spec.ts                          | playwright | 19     | 0      | 0       | 26                |
 | tests/e2e/account-deletion.spec.ts                       | playwright | 3      | 0      | 0       | 4                 |
 | tests/e2e/account-security.spec.ts                       | playwright | 3      | 0      | 0       | 3                 |
 | tests/e2e/activity-contributions.spec.ts                 | playwright | 4      | 0      | 0       | 5                 |
@@ -217,7 +217,7 @@ Failing test files: none. Test files in the repository with no result: tests/uni
 | tests/e2e/messaging-notifications-ai.spec.ts             | playwright | 2      | 0      | 0       | 3                 |
 | tests/e2e/messaging.spec.ts                              | playwright | 1      | 0      | 0       | 1                 |
 | tests/e2e/moderation.spec.ts                             | playwright | 5      | 0      | 0       | 6                 |
-| tests/e2e/mutation-feedback.spec.ts                      | playwright | 14     | 0      | 0       | 19                |
+| tests/e2e/mutation-feedback.spec.ts                      | playwright | 15     | 0      | 0       | 19                |
 | tests/e2e/navigation.spec.ts                             | playwright | 12     | 0      | 0       | 17                |
 | tests/e2e/network-page.spec.ts                           | playwright | 3      | 0      | 0       | 4                 |
 | tests/e2e/notifications.spec.ts                          | playwright | 3      | 0      | 0       | 3                 |
@@ -279,7 +279,7 @@ Failing test files: none. Test files in the repository with no result: tests/uni
 | tests/pg/skill-signals.test.ts                           | vitest-pg  | 2      | 0      | 0       | 2                 |
 | tests/e2e/career-goal.spec.ts                            | playwright | 3      | 0      | 0       | 3                 |
 | tests/e2e/job-filters.spec.ts                            | playwright | 1      | 0      | 0       | 1                 |
-| tests/e2e/job-match.spec.ts                              | playwright | 2      | 0      | 0       | 3                 |
+| tests/e2e/job-match.spec.ts                              | playwright | 3      | 0      | 0       | 3                 |
 | tests/e2e/password-reset.spec.ts                         | playwright | 2      | 0      | 0       | 2                 |
 | tests/e2e/profile-import.spec.ts                         | playwright | 1      | 0      | 0       | 1                 |
 | tests/unit/access-predicates.test.ts                     | vitest     | 5      | 0      | 0       | 5                 |
@@ -298,7 +298,7 @@ Failing test files: none. Test files in the repository with no result: tests/uni
 | tests/pg/resumes.test.ts                                 | vitest-pg  | 3      | 0      | 0       | 3                 |
 | tests/pg/skill-freshness.test.ts                         | vitest-pg  | 2      | 0      | 0       | 2                 |
 | tests/security/deploy-uploads.test.ts                    | vitest     | 7      | 0      | 0       | 4                 |
-| tests/e2e/durability-sweep.spec.ts                       | playwright | 1      | 0      | 0       | 2                 |
+| tests/e2e/durability-sweep.spec.ts                       | playwright | 2      | 0      | 0       | 2                 |
 | tests/unit/skill-relationship-duplicate.test.ts          | vitest     | 3      | 0      | 0       | 3                 |
 | tests/unit/record-write-guard.test.ts                    | vitest     | 5      | 0      | 0       | 5                 |
 | tests/integration/data-export-coverage.test.ts           | vitest     | 3      | 0      | 0       | 3                 |
@@ -307,24 +307,24 @@ Failing test files: none. Test files in the repository with no result: tests/uni
 | tests/integration/skill-freshness-write-guard.test.ts    | vitest     | 5      | 0      | 0       | 5                 |
 | tests/pg/privacy-sweep.test.ts                           | vitest-pg  | 2      | 0      | 0       | 2                 |
 | tests/e2e/content-security-policy.spec.ts                | playwright | 3      | 0      | 0       | 3                 |
-| tests/unit/contract-partial-updates.test.ts              | not run    |        |        |         | 5                 |
-| tests/unit/design-token-colors.test.ts                   | not run    |        |        |         | 3                 |
-| tests/unit/xp-awarder.test.ts                            | not run    |        |        |         | 5                 |
-| tests/integration/connection-block-list.test.ts          | not run    |        |        |         | 1                 |
-| tests/integration/erasure-file-failure.test.ts           | not run    |        |        |         | 1                 |
-| tests/integration/maintenance-mode.test.ts               | not run    |        |        |         | 1                 |
-| tests/integration/networking-rate-limits.test.ts         | not run    |        |        |         | 2                 |
-| tests/integration/partial-updates-keep-fields.test.ts    | not run    |        |        |         | 2                 |
-| tests/integration/salary-erasure-race.test.ts            | not run    |        |        |         | 2                 |
-| tests/integration/talent-pool-org-resolution.test.ts     | not run    |        |        |         | 3                 |
-| tests/security/worker-shutdown.test.ts                   | not run    |        |        |         | 1                 |
-| tests/pg/erasure-completeness.test.ts                    | not run    |        |        |         | 3                 |
-| tests/pg/interviews.test.ts                              | not run    |        |        |         | 4                 |
-| tests/pg/salaries.test.ts                                | not run    |        |        |         | 6                 |
-| tests/e2e/accessibility-axe.spec.ts                      | not run    |        |        |         | 7                 |
-| tests/e2e/accessibility-public.spec.ts                   | not run    |        |        |         | 1                 |
-| tests/e2e/accessibility-recruiter.spec.ts                | not run    |        |        |         | 1                 |
-| tests/e2e/route-smoke.spec.ts                            | not run    |        |        |         | 4                 |
+| tests/unit/contract-partial-updates.test.ts              | vitest     | 5      | 0      | 0       | 5                 |
+| tests/unit/design-token-colors.test.ts                   | vitest     | 3      | 0      | 0       | 3                 |
+| tests/unit/xp-awarder.test.ts                            | vitest     | 5      | 0      | 0       | 5                 |
+| tests/integration/connection-block-list.test.ts          | vitest     | 1      | 0      | 0       | 1                 |
+| tests/integration/erasure-file-failure.test.ts           | vitest     | 1      | 0      | 0       | 1                 |
+| tests/integration/maintenance-mode.test.ts               | vitest     | 1      | 0      | 0       | 1                 |
+| tests/integration/networking-rate-limits.test.ts         | vitest     | 2      | 0      | 0       | 2                 |
+| tests/integration/partial-updates-keep-fields.test.ts    | vitest     | 2      | 0      | 0       | 2                 |
+| tests/integration/salary-erasure-race.test.ts            | vitest     | 2      | 0      | 0       | 2                 |
+| tests/integration/talent-pool-org-resolution.test.ts     | vitest     | 3      | 0      | 0       | 3                 |
+| tests/security/worker-shutdown.test.ts                   | vitest     | 3      | 0      | 0       | 1                 |
+| tests/pg/erasure-completeness.test.ts                    | vitest-pg  | 3      | 0      | 0       | 3                 |
+| tests/pg/interviews.test.ts                              | vitest-pg  | 4      | 0      | 0       | 4                 |
+| tests/pg/salaries.test.ts                                | vitest-pg  | 6      | 0      | 0       | 6                 |
+| tests/e2e/accessibility-axe.spec.ts                      | playwright | 38     | 0      | 0       | 7                 |
+| tests/e2e/accessibility-public.spec.ts                   | playwright | 1      | 0      | 0       | 1                 |
+| tests/e2e/accessibility-recruiter.spec.ts                | playwright | 1      | 0      | 0       | 1                 |
+| tests/e2e/route-smoke.spec.ts                            | playwright | 6      | 0      | 0       | 4                 |
 
 </details>
 

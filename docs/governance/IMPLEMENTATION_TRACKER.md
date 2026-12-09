@@ -124,7 +124,8 @@ Gaps computed from the regenerated [feature catalog](../mindmap/catalog/FEATURE_
 | #234 | 2026-12-09 | `DATABASE.md` unused-table, erasure and salary text re-derived; `API_CONTRACTS.md` route labels and counts re-measured |
 | #235 | 2026-12-09 | Generated mind map regenerated; stateless routes and journey counts hand-corrected (GAP-258, GAP-259 open) |
 | #236 | 2026-12-09 | `GAP-` ID namespace rule (GOVERNANCE C-23, GAP-260): bare ID is the governance register, `SSOT GAP-nnn` is the SSOT |
-| (this change) | 2026-12-09 | Module count in `API_CONTRACTS.md` corrected to 34; GAP-261 (no machine-checkable route-authorization matrix) recorded |
+| #237 | 2026-12-09 | Module count in `API_CONTRACTS.md` corrected to 34; GAP-261 (no machine-checkable route-authorization matrix) recorded |
+| (this change) | 2026-12-09 | Full test run at `e2fac96` in a throwaway copy (Vitest, PostgreSQL, node, Playwright all green); mind map regenerated with the results; GAP-258 closed |
 
 ## How to resume
 
