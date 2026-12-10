@@ -120,6 +120,9 @@ repository actually requires today.
 | `TOKEN_SECRET`                 | Required, ≥ 32 random characters. Rotating it signs everyone out.            |
 | `DATABASE_URL`                 | Required; not the local default.                                              |
 | `STORAGE`                      | `pg` (default). `memory` is refused in production and staging.                |
+| `PORT`, `HOST`                 | Listen port (default 4000) and bind address (default `0.0.0.0`) of the API (`apps/api/src/index.ts`). |
+| `APP_VERSION`                  | Version string returned by the health endpoints (default `0.1.0`); set it per release if you want it to be meaningful. |
+| `PASSWORD_PBKDF2_ITERATIONS`   | Optional. PBKDF2-SHA512 work factor; unset uses the 210,000 default (`packages/domain/src/auth.ts`). The schema rejects values under 1000, and deployed boot refuses any value under 210,000. |
 | `CORS_ALLOWED_ORIGINS`         | The web origin(s); localhost is refused in production.                        |
 | `BILLING_MODE`                 | `disabled` (default), `simulated` (no payment; refused in production), or `stripe` (configured provider). |
 | `ORGANIZATION_CREATION`        | `admins_only` or `self_serve`. Unset: `admins_only` in staging and production, `self_serve` in development and test (ADR-041). Under `admins_only` a platform admin creates each employer's organization and adds its people. |
@@ -160,9 +163,9 @@ Both compose files (`deploy/oracle`, `deploy/coolify`) set these: a `clamav` ser
 
 ### Settings declared but not read
 
-`API_URL`, `LOG_FORMAT`, `DIRECT_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`,
+`APP_NAME`, `API_URL`, `LOG_FORMAT`, `DIRECT_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`,
 `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_JWKS_URL`, the `SUPABASE_BUCKET_*` names and the
-`AI_*` flags (`AI_ENABLED`, `AI_FREE_USER_PAID_INFERENCE`, `AI_CLOUD_FALLBACK_ENABLED`, `AI_REQUEST_TIMEOUT_MS`) are in the schema but no code reads them (15 names; re-counted at `1cc36ca`, 2026-12-09). `SUPABASE_SERVICE_ROLE_KEY` is mentioned only by the client-secret scan (`scripts/check-client-secrets.mjs`) and CI, never as configuration. Setting them has no
+`AI_*` flags (`AI_ENABLED`, `AI_FREE_USER_PAID_INFERENCE`, `AI_CLOUD_FALLBACK_ENABLED`, `AI_REQUEST_TIMEOUT_MS`) are in the schema but no code reads them (16 names; re-counted by code search at `c851b64`, 2026-12-10, when `APP_NAME` was found missing from the earlier count of 15). `SUPABASE_SERVICE_ROLE_KEY` is mentioned only by the client-secret scan (`scripts/check-client-secrets.mjs`) and CI, never as configuration. Setting them has no
 effect; in particular `AI_ENABLED=false` does not disable AI routes (GAP-071).
 
 ### Database
