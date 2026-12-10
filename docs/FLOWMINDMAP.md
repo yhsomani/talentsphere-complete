@@ -373,7 +373,7 @@ flowchart LR
     AV["clamd (clamav-debian 1.4)<br/>no published port;<br/>internal and egress networks"]
     FV[("files_data volume<br/>FILE_STORAGE=local")]
     WK["Worker: leased claims"]
-    PG[("PostgreSQL 16<br/>66 migrations, app role")]
+    PG[("PostgreSQL 16<br/>68 migrations, app role")]
     BK["Nightly age-encrypted backup<br/>systemd timer"]
   end
   STR["Stripe (BILLING_MODE=stripe)"]
