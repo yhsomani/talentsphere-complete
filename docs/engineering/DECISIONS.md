@@ -660,7 +660,7 @@ A documentation audit re-read every ADR against the code at `main` `466ba74` (me
 | ADR-027 | Valid | |
 | ADR-028, ADR-029 | Valid | Approved product rules (conflicts C-8, C-22); not reviewed for change. |
 | ADR-030, ADR-031 | Valid, docs only | Service picks; no code or `deploy/` change was made by these records. |
-| ADR-032 | Valid | `apps/api/src/org-roles.ts`. |
+| ADR-032 | Valid | `packages/domain/src/org-roles.ts`. |
 | ADR-033 | Valid | Import v1 for JSON Resume and CSV text (migration 00065); no LinkedIn import. |
 | ADR-034 | Valid | Career goal store reads SQL directly (migration 00066). |
 
