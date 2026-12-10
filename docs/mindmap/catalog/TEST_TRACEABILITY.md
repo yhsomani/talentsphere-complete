@@ -1,6 +1,6 @@
 # Test Traceability and Gaps
 
-Generated from the graph at `e2fac96`; test results from `e2fac96`. Back to the [feature catalog](FEATURE_CATALOG.md). Path-level test links are described in [`quality/TEST_COVERAGE_MAP.md`](../quality/TEST_COVERAGE_MAP.md).
+Generated from the graph at `c8548cb`; test results from `e2fac96`. Back to the [feature catalog](FEATURE_CATALOG.md). Path-level test links are described in [`quality/TEST_COVERAGE_MAP.md`](../quality/TEST_COVERAGE_MAP.md).
 
 ## Verification by module
 

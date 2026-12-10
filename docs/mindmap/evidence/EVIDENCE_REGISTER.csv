@@ -791,13 +791,13 @@ API-268,API,POST /api/v1/analytics/events,apps/api/src/analytics-routes.ts,42,PO
 API-269,API,GET /api/v1/analytics/events,apps/api/src/analytics-routes.ts,107,GET /api/v1/analytics/events,IMPLEMENTED,HIGH,TEST-086;TEST-101;TEST-145;TEST-167,ephemeral: state held in process memory; no first-party web caller found; 4 linked test file(s) executed and passed (2026-12-09); link is path-level
 FEAT-150,FEAT,api/analytics/kpis,apps/api/src/analytics-routes.ts,126,,IMPLEMENTED,MEDIUM,,1/1 endpoints ephemeral
 API-270,API,GET /api/v1/analytics/kpis,apps/api/src/analytics-routes.ts,126,GET /api/v1/analytics/kpis,IMPLEMENTED,HIGH,TEST-086;TEST-167,ephemeral: state held in process memory; no first-party web caller found; 2 linked test file(s) executed and passed (2026-12-09); link is path-level
-FEAT-147,FEAT,api/jobs/draft,apps/api/src/application-draft-routes.ts,34,,IMPLEMENTED,MEDIUM,,
-API-263,API,PUT /api/v1/jobs/:jobId/draft,apps/api/src/application-draft-routes.ts,34,PUT /api/v1/jobs/:jobId/draft,IMPLEMENTED,HIGH,TEST-088;TEST-126;TEST-168;TEST-224,4 linked test file(s) executed and passed (2026-12-09); link is path-level
-API-264,API,GET /api/v1/jobs/:jobId/draft,apps/api/src/application-draft-routes.ts,94,GET /api/v1/jobs/:jobId/draft,IMPLEMENTED,HIGH,TEST-088;TEST-168;TEST-224;TEST-267,4 linked test file(s) executed and passed (2026-12-09); link is path-level
-API-265,API,DELETE /api/v1/jobs/:jobId/draft,apps/api/src/application-draft-routes.ts,118,DELETE /api/v1/jobs/:jobId/draft,IMPLEMENTED,HIGH,TEST-088;TEST-168;TEST-224,no first-party web caller found; 3 linked test file(s) executed and passed (2026-12-09); link is path-level
-API-266,API,POST /api/v1/jobs/:jobId/draft/restore,apps/api/src/application-draft-routes.ts,138,POST /api/v1/jobs/:jobId/draft/restore,IMPLEMENTED,HIGH,TEST-088;TEST-168;TEST-224,no first-party web caller found; 3 linked test file(s) executed and passed (2026-12-09); link is path-level
-FEAT-148,FEAT,api/applications/drafts,apps/api/src/application-draft-routes.ts,171,,IMPLEMENTED,MEDIUM,,
-API-267,API,GET /api/v1/applications/drafts,apps/api/src/application-draft-routes.ts,171,GET /api/v1/applications/drafts,IMPLEMENTED,HIGH,TEST-088;TEST-168;TEST-224,no first-party web caller found; 3 linked test file(s) executed and passed (2026-12-09); link is path-level
+FEAT-147,FEAT,api/jobs/draft,apps/api/src/application-draft-routes.ts,54,,IMPLEMENTED,MEDIUM,,
+API-263,API,PUT /api/v1/jobs/:jobId/draft,apps/api/src/application-draft-routes.ts,54,PUT /api/v1/jobs/:jobId/draft,IMPLEMENTED,HIGH,TEST-088;TEST-126;TEST-168;TEST-224,4 linked test file(s) executed and passed (2026-12-09); link is path-level
+API-264,API,GET /api/v1/jobs/:jobId/draft,apps/api/src/application-draft-routes.ts,121,GET /api/v1/jobs/:jobId/draft,IMPLEMENTED,HIGH,TEST-088;TEST-168;TEST-224;TEST-267,4 linked test file(s) executed and passed (2026-12-09); link is path-level
+API-265,API,DELETE /api/v1/jobs/:jobId/draft,apps/api/src/application-draft-routes.ts,145,DELETE /api/v1/jobs/:jobId/draft,IMPLEMENTED,HIGH,TEST-088;TEST-168;TEST-224,no first-party web caller found; 3 linked test file(s) executed and passed (2026-12-09); link is path-level
+API-266,API,POST /api/v1/jobs/:jobId/draft/restore,apps/api/src/application-draft-routes.ts,168,POST /api/v1/jobs/:jobId/draft/restore,IMPLEMENTED,HIGH,TEST-088;TEST-168;TEST-224;TEST-303,no first-party web caller found; 3 linked test file(s) executed and passed (2026-12-09); link is path-level
+FEAT-148,FEAT,api/applications/drafts,apps/api/src/application-draft-routes.ts,201,,IMPLEMENTED,MEDIUM,,
+API-267,API,GET /api/v1/applications/drafts,apps/api/src/application-draft-routes.ts,201,GET /api/v1/applications/drafts,IMPLEMENTED,HIGH,TEST-088;TEST-168;TEST-224,no first-party web caller found; 3 linked test file(s) executed and passed (2026-12-09); link is path-level
 FEAT-039,FEAT,api/applications/feedback,apps/api/src/application-feedback-routes.ts,61,,IMPLEMENTED,MEDIUM,,3/3 endpoints ephemeral
 API-052,API,POST /api/v1/applications/:id/feedback,apps/api/src/application-feedback-routes.ts,61,POST /api/v1/applications/:id/feedback,IMPLEMENTED,HIGH,TEST-089;TEST-169,ephemeral: state held in process memory; no first-party web caller found; 2 linked test file(s) executed and passed (2026-12-09); link is path-level
 API-053,API,GET /api/v1/applications/:id/feedback,apps/api/src/application-feedback-routes.ts,145,GET /api/v1/applications/:id/feedback,IMPLEMENTED,HIGH,TEST-089;TEST-169,ephemeral: state held in process memory; no first-party web caller found; 2 linked test file(s) executed and passed (2026-12-09); link is path-level
@@ -1202,10 +1202,10 @@ ERR-195,ERR,FORBIDDEN: Only an institution administrator can join a group as a m
 ERR-196,ERR,TENANT_ISOLATION_VIOLATION: Access denied to group members.,apps/api/src/alumni-routes.ts,475,,,,,
 ERR-197,ERR,FORBIDDEN: Cannot request mentorship from oneself,apps/api/src/alumni-routes.ts,495,,,,,
 ERR-198,ERR,NOT_FOUND: Mentorship request not found.,apps/api/src/alumni-routes.ts,548,,,,,
-ERR-158,ERR,NOT_FOUND: Candidate profile not found.,apps/api/src/application-draft-routes.ts,40,,,,,
-ERR-231,ERR,"NOT_FOUND: Job with ID ""${jobId}"" not found.",apps/api/src/application-draft-routes.ts,46,,,,,
-ERR-232,ERR,"CONFLICT: Draft has changed (version ${existingDraft.version}, expected ${input.",apps/api/src/application-draft-routes.ts,61,,,,,
-ERR-233,ERR,NOT_FOUND: No active application draft found for this job.,apps/api/src/application-draft-routes.ts,106,,,,,
+ERR-158,ERR,NOT_FOUND: Candidate profile not found.,apps/api/src/application-draft-routes.ts,60,,,,,
+ERR-231,ERR,"NOT_FOUND: Job with ID ""${jobId}"" not found.",apps/api/src/application-draft-routes.ts,66,,,,,
+ERR-232,ERR,"CONFLICT: Draft has changed (version ${existingDraft.version}, expected ${input.",apps/api/src/application-draft-routes.ts,82,,,,,
+ERR-233,ERR,NOT_FOUND: No active application draft found for this job.,apps/api/src/application-draft-routes.ts,133,,,,,
 ERR-055,ERR,NOT_FOUND: Associated job for application ${id} not found.,apps/api/src/application-feedback-routes.ts,75,,,,,
 ERR-056,ERR,FORBIDDEN: Only recruiters of the hiring organization can provide feedback (BR-12,apps/api/src/application-feedback-routes.ts,82,,,,,
 ERR-039,ERR,VALIDATION_FAILED: Skill ID ${skillId} is not a valid canonical skill (BR-144).,apps/api/src/application-feedback-routes.ts,91,,,,,
@@ -1604,11 +1604,11 @@ INT-225,INT,click:cancel,apps/web/src/pages/ImportPage.tsx,396,onClick,IMPLEMENT
 INT-226,INT,retry:loadHistory,apps/web/src/pages/ImportPage.tsx,407,onRetry,IMPLEMENTED,MEDIUM,,
 INT-227,INT,click:inline,apps/web/src/pages/ImportPage.tsx,445,onClick,IMPLEMENTED,MEDIUM,,
 INT-228,INT,click:inline,apps/web/src/pages/ImportPage.tsx,465,onClick,IMPLEMENTED,MEDIUM,,
-INT-235,INT,listener:pagehide:inline,apps/web/src/pages/JobDetailPage.tsx,182,addEventListener,IMPLEMENTED,MEDIUM,,
-INT-247,INT,retry:inline,apps/web/src/pages/JobDetailPage.tsx,313,onRetry,IMPLEMENTED,MEDIUM,,
-INT-142,INT,submit:apply,apps/web/src/pages/JobDetailPage.tsx,480,onSubmit,IMPLEMENTED,MEDIUM,,
-INT-143,INT,change:inline,apps/web/src/pages/JobDetailPage.tsx,499,onChange,IMPLEMENTED,MEDIUM,,
-INT-144,INT,change:inline,apps/web/src/pages/JobDetailPage.tsx,537,onChange,IMPLEMENTED,MEDIUM,,
+INT-235,INT,listener:pagehide:inline,apps/web/src/pages/JobDetailPage.tsx,184,addEventListener,IMPLEMENTED,MEDIUM,,
+INT-247,INT,retry:inline,apps/web/src/pages/JobDetailPage.tsx,315,onRetry,IMPLEMENTED,MEDIUM,,
+INT-142,INT,submit:apply,apps/web/src/pages/JobDetailPage.tsx,482,onSubmit,IMPLEMENTED,MEDIUM,,
+INT-143,INT,change:inline,apps/web/src/pages/JobDetailPage.tsx,501,onChange,IMPLEMENTED,MEDIUM,,
+INT-144,INT,change:inline,apps/web/src/pages/JobDetailPage.tsx,539,onChange,IMPLEMENTED,MEDIUM,,
 INT-145,INT,change:inline,apps/web/src/pages/JobsPage.tsx,122,onChange,IMPLEMENTED,MEDIUM,,
 INT-146,INT,change:inline,apps/web/src/pages/JobsPage.tsx,129,onChange,IMPLEMENTED,MEDIUM,,
 INT-229,INT,change:inline,apps/web/src/pages/JobsPage.tsx,136,onChange,IMPLEMENTED,MEDIUM,,
@@ -1958,6 +1958,7 @@ DB-117,DB,import_batches,supabase/migrations/00065_import_batches.sql,16,import_
 MOD-268,MOD,migration/00066_career_goals,supabase/migrations/00066_career_goals.sql,,,IMPLEMENTED,MEDIUM,,
 DB-118,DB,career_goals,supabase/migrations/00066_career_goals.sql,13,career_goals,IMPLEMENTED,MEDIUM,,
 MOD-275,MOD,migration/00067_admin_audit_log_filter_indexes,supabase/migrations/00067_admin_audit_log_filter_indexes.sql,,,IMPLEMENTED,MEDIUM,,
+MOD-276,MOD,migration/00068_job_alert_uniqueness_and_cascade_indexes,supabase/migrations/00068_job_alert_uniqueness_and_cascade_indexes.sql,,,IMPLEMENTED,MEDIUM,,
 SVC-046,SVC,apps/api/src/storage/account-store.ts,apps/api/src/storage/account-store.ts,,,IMPLEMENTED,MEDIUM,,
 SVC-047,SVC,apps/api/src/storage/admin-audit-store.ts,apps/api/src/storage/admin-audit-store.ts,,,IMPLEMENTED,MEDIUM,,
 SVC-114,SVC,apps/api/src/storage/application-draft-store.ts,apps/api/src/storage/application-draft-store.ts,,,IMPLEMENTED,MEDIUM,,
@@ -2067,6 +2068,7 @@ TEST-028,TEST,tests/unit/gamification-domain.test.ts,tests/unit/gamification-dom
 TEST-260,TEST,tests/unit/hosted-migration-guard.test.ts,tests/unit/hosted-migration-guard.test.ts,1,,,,,
 TEST-229,TEST,tests/unit/imports-domain.test.ts,tests/unit/imports-domain.test.ts,1,,,,,
 TEST-029,TEST,tests/unit/instructor-reputation-domain.test.ts,tests/unit/instructor-reputation-domain.test.ts,1,,,,,
+TEST-302,TEST,tests/unit/job-alert-store-dedupe.test.ts,tests/unit/job-alert-store-dedupe.test.ts,1,,,,,
 TEST-030,TEST,tests/unit/job-templates-domain.test.ts,tests/unit/job-templates-domain.test.ts,1,,,,,
 TEST-031,TEST,tests/unit/jobs-applications-domain.test.ts,tests/unit/jobs-applications-domain.test.ts,1,,,,,
 TEST-032,TEST,tests/unit/learning-impact-domain.test.ts,tests/unit/learning-impact-domain.test.ts,1,,,,,
@@ -2138,6 +2140,7 @@ TEST-084,TEST,tests/integration/ai-gateway.test.ts,tests/integration/ai-gateway.
 TEST-085,TEST,tests/integration/alumni-networks.test.ts,tests/integration/alumni-networks.test.ts,1,,,,,
 TEST-086,TEST,tests/integration/analytics.test.ts,tests/integration/analytics.test.ts,1,,,,,
 TEST-087,TEST,tests/integration/api-server.test.ts,tests/integration/api-server.test.ts,1,,,,,
+TEST-303,TEST,tests/integration/application-draft-race.test.ts,tests/integration/application-draft-race.test.ts,1,,,,,
 TEST-088,TEST,tests/integration/application-drafts.test.ts,tests/integration/application-drafts.test.ts,1,,,,,
 TEST-089,TEST,tests/integration/application-feedback.test.ts,tests/integration/application-feedback.test.ts,1,,,,,
 TEST-090,TEST,tests/integration/auth-profile.test.ts,tests/integration/auth-profile.test.ts,1,,,,,
@@ -2465,8 +2468,11 @@ EXT-005,EXT,Supabase (hosted Postgres tenancy),scripts/hosted-supabase-preflight
 EXT-005,EXT,Supabase (hosted Postgres tenancy),supabase/hosted,,,PARTIALLY_IMPLEMENTED,MEDIUM,,
 EXT-006,EXT,Meeting links (technical interview),packages/domain/src/technical-interview.ts,,,MOCKED,MEDIUM,,
 INFRA-001,INFRA,.github/workflows/ci.yml,.github/workflows/ci.yml,,,IMPLEMENTED,MEDIUM,,"workflow exists; CI on main has failed at the Prettier lint step since 2026-10-26, so later steps do not run there"
+INFRA-015,INFRA,.github/workflows/claude-fallback-review.yml,.github/workflows/claude-fallback-review.yml,,,IMPLEMENTED,MEDIUM,,"workflow exists; CI on main has failed at the Prettier lint step since 2026-10-26, so later steps do not run there"
+INFRA-016,INFRA,.github/workflows/codex-review.yml,.github/workflows/codex-review.yml,,,IMPLEMENTED,MEDIUM,,"workflow exists; CI on main has failed at the Prettier lint step since 2026-10-26, so later steps do not run there"
 INFRA-002,INFRA,.github/workflows/hosted-supabase-audit.yml,.github/workflows/hosted-supabase-audit.yml,,,IMPLEMENTED,MEDIUM,,"workflow exists; CI on main has failed at the Prettier lint step since 2026-10-26, so later steps do not run there"
 INFRA-003,INFRA,.github/workflows/oracle-staging.yml,.github/workflows/oracle-staging.yml,,,IMPLEMENTED,MEDIUM,,"workflow exists; CI on main has failed at the Prettier lint step since 2026-10-26, so later steps do not run there"
+INFRA-017,INFRA,.github/workflows/ready-after-ci.yml,.github/workflows/ready-after-ci.yml,,,IMPLEMENTED,MEDIUM,,"workflow exists; CI on main has failed at the Prettier lint step since 2026-10-26, so later steps do not run there"
 INFRA-004,INFRA,deploy/coolify,deploy/coolify,,,IMPLEMENTED,MEDIUM,,
 INFRA-005,INFRA,deploy/oracle,deploy/oracle,,,IMPLEMENTED,MEDIUM,,
 INFRA-006,INFRA,scripts/audit-hosted-supabase-migrations.mjs,scripts/audit-hosted-supabase-migrations.mjs,,,IMPLEMENTED,MEDIUM,,

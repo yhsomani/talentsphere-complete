@@ -21,7 +21,7 @@ flowchart TB
     UI["ui tokens"]
   end
   subgraph DATA["Postgres"]
-    TBL[("118 tables / 67 migrations")]
+    TBL[("118 tables / 68 migrations")]
   end
   subgraph EXTS["External"]
     STR["Stripe (BILLING_MODE=stripe)"]

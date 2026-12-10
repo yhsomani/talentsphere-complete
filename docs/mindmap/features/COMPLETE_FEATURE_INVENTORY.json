@@ -2188,7 +2188,7 @@
       "evidence": [
         {
           "file": "apps/api/src/application-draft-routes.ts",
-          "line": 34,
+          "line": 54,
           "symbol": null
         }
       ]
@@ -2204,7 +2204,7 @@
       "evidence": [
         {
           "file": "apps/api/src/application-draft-routes.ts",
-          "line": 171,
+          "line": 201,
           "symbol": null
         }
       ]
@@ -9151,7 +9151,7 @@
       "evidence": [
         {
           "file": "apps/api/src/application-draft-routes.ts",
-          "line": 34,
+          "line": 54,
           "symbol": "PUT /api/v1/jobs/:jobId/draft"
         }
       ],
@@ -9187,7 +9187,7 @@
       "evidence": [
         {
           "file": "apps/api/src/application-draft-routes.ts",
-          "line": 94,
+          "line": 121,
           "symbol": "GET /api/v1/jobs/:jobId/draft"
         }
       ],
@@ -9226,7 +9226,7 @@
       "evidence": [
         {
           "file": "apps/api/src/application-draft-routes.ts",
-          "line": 118,
+          "line": 145,
           "symbol": "DELETE /api/v1/jobs/:jobId/draft"
         }
       ],
@@ -9265,7 +9265,7 @@
       "evidence": [
         {
           "file": "apps/api/src/application-draft-routes.ts",
-          "line": 138,
+          "line": 168,
           "symbol": "POST /api/v1/jobs/:jobId/draft/restore"
         }
       ],
@@ -9286,7 +9286,7 @@
       "permissions": [],
       "state_transitions": [],
       "error_ids": ["ERR-158", "ERR-233"],
-      "tests": ["TEST-088", "TEST-168", "TEST-224"],
+      "tests": ["TEST-088", "TEST-168", "TEST-224", "TEST-303"],
       "durability": "durable",
       "rate_limit_override": false
     },
@@ -9304,7 +9304,7 @@
       "evidence": [
         {
           "file": "apps/api/src/application-draft-routes.ts",
-          "line": 171,
+          "line": 201,
           "symbol": "GET /api/v1/applications/drafts"
         }
       ],
@@ -19649,7 +19649,7 @@
       "evidence": [
         {
           "file": "apps/api/src/application-draft-routes.ts",
-          "line": 40,
+          "line": 60,
           "symbol": null
         }
       ],
@@ -19659,23 +19659,23 @@
       "sites": [
         {
           "route": "PUT /api/v1/jobs/:jobId/draft",
-          "line": 40
+          "line": 60
         },
         {
           "route": "GET /api/v1/jobs/:jobId/draft",
-          "line": 100
+          "line": 127
         },
         {
           "route": "DELETE /api/v1/jobs/:jobId/draft",
-          "line": 124
+          "line": 151
         },
         {
           "route": "POST /api/v1/jobs/:jobId/draft/restore",
-          "line": 144
+          "line": 174
         },
         {
           "route": "GET /api/v1/applications/drafts",
-          "line": 175
+          "line": 205
         },
         {
           "route": "GET /api/v1/career/transitions/my",
@@ -19694,7 +19694,7 @@
       "evidence": [
         {
           "file": "apps/api/src/application-draft-routes.ts",
-          "line": 46,
+          "line": 66,
           "symbol": null
         }
       ],
@@ -19704,7 +19704,7 @@
       "sites": [
         {
           "route": "PUT /api/v1/jobs/:jobId/draft",
-          "line": 46
+          "line": 66
         },
         {
           "route": "POST /api/v1/jobs/:id/save",
@@ -19723,7 +19723,7 @@
       "evidence": [
         {
           "file": "apps/api/src/application-draft-routes.ts",
-          "line": 61,
+          "line": 82,
           "symbol": null
         }
       ],
@@ -19733,7 +19733,7 @@
       "sites": [
         {
           "route": "PUT /api/v1/jobs/:jobId/draft",
-          "line": 61
+          "line": 82
         }
       ]
     },
@@ -19748,7 +19748,7 @@
       "evidence": [
         {
           "file": "apps/api/src/application-draft-routes.ts",
-          "line": 106,
+          "line": 133,
           "symbol": null
         }
       ],
@@ -19758,15 +19758,15 @@
       "sites": [
         {
           "route": "GET /api/v1/jobs/:jobId/draft",
-          "line": 106
+          "line": 133
         },
         {
           "route": "DELETE /api/v1/jobs/:jobId/draft",
-          "line": 129
+          "line": 159
         },
         {
           "route": "POST /api/v1/jobs/:jobId/draft/restore",
-          "line": 150
+          "line": 182
         }
       ]
     },
@@ -28916,7 +28916,7 @@
       "evidence": [
         {
           "file": "apps/web/src/pages/JobDetailPage.tsx",
-          "line": 182,
+          "line": 184,
           "symbol": "addEventListener"
         }
       ],
@@ -28937,7 +28937,7 @@
       "evidence": [
         {
           "file": "apps/web/src/pages/JobDetailPage.tsx",
-          "line": 313,
+          "line": 315,
           "symbol": "onRetry"
         }
       ],
@@ -28958,7 +28958,7 @@
       "evidence": [
         {
           "file": "apps/web/src/pages/JobDetailPage.tsx",
-          "line": 480,
+          "line": 482,
           "symbol": "onSubmit"
         }
       ],
@@ -28979,7 +28979,7 @@
       "evidence": [
         {
           "file": "apps/web/src/pages/JobDetailPage.tsx",
-          "line": 499,
+          "line": 501,
           "symbol": "onChange"
         }
       ],
@@ -29000,7 +29000,7 @@
       "evidence": [
         {
           "file": "apps/web/src/pages/JobDetailPage.tsx",
-          "line": 537,
+          "line": 539,
           "symbol": "onChange"
         }
       ],

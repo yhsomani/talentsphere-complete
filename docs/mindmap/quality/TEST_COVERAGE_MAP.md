@@ -18,7 +18,7 @@
 | pnpm typecheck                     | PASS   | throwaway copy                     |
 | pnpm lint (prettier --check)       | PASS   | throwaway copy                     |
 
-Failing test files: none. Test files in the repository with no result: none. Static `it/test` counts differ from executed counts where a test is generated in a loop or a file is excluded by the runner's config.
+Failing test files: none. Test files in the repository with no result: tests/unit/job-alert-store-dedupe.test.ts, tests/integration/application-draft-race.test.ts. Static `it/test` counts differ from executed counts where a test is generated in a loop or a file is excluded by the runner's config.
 
 <details><summary>Per-file results</summary>
 
@@ -43,7 +43,7 @@ Failing test files: none. Test files in the repository with no result: none. Sta
 | tests/unit/certificate-verification-domain.test.ts       | vitest     | 8      | 0      | 0       | 8                 |
 | tests/unit/challenges-assessment-domain.test.ts          | vitest     | 8      | 0      | 0       | 8                 |
 | tests/unit/contracts-url.test.ts                         | vitest     | 16     | 0      | 0       | 5                 |
-| tests/unit/database-migrations.test.ts                   | vitest     | 44     | 0      | 0       | 44                |
+| tests/unit/database-migrations.test.ts                   | vitest     | 44     | 0      | 0       | 46                |
 | tests/unit/email/architecture.test.ts                    | vitest     | 2      | 0      | 0       | 2                 |
 | tests/unit/email/brevo.test.ts                           | vitest     | 9      | 0      | 0       | 1                 |
 | tests/unit/email/service.test.ts                         | vitest     | 14     | 0      | 0       | 14                |
@@ -249,7 +249,7 @@ Failing test files: none. Test files in the repository with no result: none. Sta
 | scripts/tests/migration-integrity.test.mjs               | node-test  | 5      | 0      | 0       | 5                 |
 | tests/pg/application-drafts.test.ts                      | vitest-pg  | 1      | 0      | 0       | 1                 |
 | tests/pg/connections.test.ts                             | vitest-pg  | 2      | 0      | 0       | 2                 |
-| tests/pg/job-alerts.test.ts                              | vitest-pg  | 2      | 0      | 0       | 2                 |
+| tests/pg/job-alerts.test.ts                              | vitest-pg  | 2      | 0      | 0       | 3                 |
 | tests/unit/career-goals-domain.test.ts                   | vitest     | 4      | 0      | 0       | 4                 |
 | tests/unit/files-domain.test.ts                          | vitest     | 8      | 0      | 0       | 8                 |
 | tests/unit/imports-domain.test.ts                        | vitest     | 11     | 0      | 0       | 11                |
@@ -325,6 +325,8 @@ Failing test files: none. Test files in the repository with no result: none. Sta
 | tests/e2e/accessibility-public.spec.ts                   | playwright | 1      | 0      | 0       | 1                 |
 | tests/e2e/accessibility-recruiter.spec.ts                | playwright | 1      | 0      | 0       | 1                 |
 | tests/e2e/route-smoke.spec.ts                            | playwright | 6      | 0      | 0       | 4                 |
+| tests/unit/job-alert-store-dedupe.test.ts                | not run    |        |        |         | 2                 |
+| tests/integration/application-draft-race.test.ts         | not run    |        |        |         | 5                 |
 
 </details>
 
@@ -334,12 +336,12 @@ Failing test files: none. Test files in the repository with no result: none. Sta
 | ----------------- | ----- | -------------------- |
 | scripts/tests     | 1     | 5                    |
 | tests/e2e         | 75    | 370                  |
-| tests/integration | 81    | 626                  |
-| tests/pg          | 35    | 116                  |
+| tests/integration | 82    | 631                  |
+| tests/pg          | 35    | 117                  |
 | tests/security    | 8     | 122                  |
-| tests/unit        | 101   | 973                  |
+| tests/unit        | 102   | 977                  |
 
-Total: 301 files, 2212 cases. Skipped/fixme markers: 1 (tests/e2e/hostile-user.spec.ts×1).
+Total: 303 files, 2222 cases. Skipped/fixme markers: 1 (tests/e2e/hostile-user.spec.ts×1).
 
 CI (`.github/workflows/ci.yml`): steps — Set up pnpm; Set up Node; Install dependencies; Install Playwright Chromium; Lint (Prettier); Typecheck; Unit, integration and security tests; Verify migration history guard; Detect unsafe hosted Supabase migration dependencies; Migrations on a clean database; Verify schema and migration ledger after upgrade; Persistence tests (real PostgreSQL); Build and scan browser bundle for server-only values; End-to-end, accessibility and performance.
 
@@ -375,7 +377,7 @@ CI (`.github/workflows/ci.yml`): steps — Set up pnpm; Set up Node; Install dep
 | internal      | 1         | 1                     | 0          | 24              |
 | interviews    | 13        | 13                    | 0          | 36              |
 | job-templates | 6         | 6                     | 0          | 11              |
-| jobs          | 23        | 23                    | 9          | 230             |
+| jobs          | 23        | 23                    | 9          | 231             |
 | learning      | 4         | 4                     | 0          | 10              |
 | lessons       | 1         | 1                     | 1          | 9               |
 | moderation    | 10        | 10                    | 0          | 46              |

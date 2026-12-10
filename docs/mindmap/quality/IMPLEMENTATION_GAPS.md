@@ -15,9 +15,9 @@ Every item names its evidence. Classification uses the requested vocabulary. `ep
 | EXT       | 2           | 3                     | 0               | 0      | 1      | 0           | 0          | 0       |
 | JOUR      | 122         | 0                     | 0               | 0      | 0      | 0           | 0          | 0       |
 | SVC       | 99          | 43                    | 0               | 0      | 0      | 0           | 0          | 0       |
-| INFRA     | 14          | 0                     | 0               | 0      | 0      | 0           | 0          | 0       |
+| INFRA     | 17          | 0                     | 0               | 0      | 0      | 0           | 0          | 0       |
 
-Totals: IMPLEMENTED 1241, NOT_IMPLEMENTED 47, PARTIALLY_IMPLEMENTED 46, UNKNOWN 23, MOCKED 1. Confidence: HIGH 749, MEDIUM 538, LOW 71. `HIGH` = source evidence plus a passing executed test: the journey's own e2e test passed, or every executed test file linked to the node passed (the link is path-level: a test that names the route or function, not an assertion-level trace). `MEDIUM` = supported by source. `LOW` = inferred.
+Totals: IMPLEMENTED 1244, NOT_IMPLEMENTED 47, PARTIALLY_IMPLEMENTED 46, UNKNOWN 23, MOCKED 1. Confidence: HIGH 749, MEDIUM 541, LOW 71. `HIGH` = source evidence plus a passing executed test: the journey's own e2e test passed, or every executed test file linked to the node passed (the link is path-level: a test that names the route or function, not an assertion-level trace). `MEDIUM` = supported by source. `LOW` = inferred.
 
 ## 2. Ephemeral (non-durable) endpoints — 105 of 300
 
