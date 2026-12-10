@@ -31,7 +31,7 @@ jobs:
     name: Request Codex review
     if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 55
     steps:
       # Draft pull requests should be reviewed like any other PR, but Codex skips
       # drafts and GitHub refuses to merge them. A PR opened or reopened as a draft
@@ -88,7 +88,7 @@ jobs:
           SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           since=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-          for attempt in 1 2; do
+          for attempt in 1 2 3; do
             deadline=$((SECONDS + 900))
             while [ "$SECONDS" -lt "$deadline" ]; do
               sleep 30
@@ -101,7 +101,10 @@ jobs:
                 echo "Codex answered." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0
               fi
             done
-            echo "No Codex reply after 15 minutes (retry ${attempt} of 2)." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "No Codex reply after 15 minutes (wait ${attempt} of 3)." | tee -a "$GITHUB_STEP_SUMMARY"
+            # Retries 1 and 2 are each followed by their own 15-minute wait; after
+            # the third wait nothing more is posted.
+            if [ "$attempt" -eq 3 ]; then break; fi
             since=$(date -u +%Y-%m-%dT%H:%M:%SZ)
             gh api -X POST "repos/${REPO}/issues/${PR}/comments" \
               -f body="@codex review
