@@ -31,7 +31,7 @@ jobs:
     name: Request Codex review
     if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 25
     steps:
       # Draft pull requests should be reviewed like any other PR, but Codex skips
       # drafts and GitHub refuses to merge them. A PR opened or reopened as a draft
@@ -76,7 +76,7 @@ jobs:
           echo "Posted @codex review for commit ${SHA}." | tee -a "$GITHUB_STEP_SUMMARY"
 
       # Codex sometimes does not answer a request (GAP-270). Ask again, Codex only:
-      # if no Codex comment appears within 15 minutes, post the request again, up
+      # if no Codex comment appears within 5 minutes, post the request again, up
       # to two retries. Claude is never started from here; it runs only on Codex's
       # usage-limit comment. A new push cancels this wait (see concurrency) and
       # gets its own request. Stops early if the PR is closed or is a draft.
@@ -89,7 +89,7 @@ jobs:
         run: |
           since=$(date -u +%Y-%m-%dT%H:%M:%SZ)
           for attempt in 1 2 3; do
-            deadline=$((SECONDS + 900))
+            deadline=$((SECONDS + 300))
             while [ "$SECONDS" -lt "$deadline" ]; do
               sleep 30
               if [ "$(gh pr view "$PR" --repo "$REPO" --json state,isDraft --jq '.state == "OPEN" and (.isDraft | not)')" != "true" ]; then
@@ -101,8 +101,8 @@ jobs:
                 echo "Codex answered." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0
               fi
             done
-            echo "No Codex reply after 15 minutes (wait ${attempt} of 3)." | tee -a "$GITHUB_STEP_SUMMARY"
-            # Retries 1 and 2 are each followed by their own 15-minute wait; after
+            echo "No Codex reply after 5 minutes (wait ${attempt} of 3)." | tee -a "$GITHUB_STEP_SUMMARY"
+            # Retries 1 and 2 are each followed by their own 5-minute wait; after
             # the third wait nothing more is posted.
             if [ "$attempt" -eq 3 ]; then break; fi
             since=$(date -u +%Y-%m-%dT%H:%M:%SZ)
