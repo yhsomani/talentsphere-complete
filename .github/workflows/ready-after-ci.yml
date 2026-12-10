@@ -7,8 +7,11 @@ name: Ready for review after CI
 # so it takes effect only after it is merged. It never checks out or runs PR
 # code. Same-repository PRs only (a fork run carries no pull request here).
 #
-# A ready_for_review event raised with GITHUB_TOKEN does not start
-# codex-review.yml, so this job posts the "@codex review" request itself.
+# Marking ready needs the repository secret READY_PR_TOKEN (a fine-grained PAT,
+# Pull requests: write): GITHUB_TOKEN is refused (GAP-266). The PAT is used only
+# here because this file runs from main, never from a PR branch. An event raised
+# with a PAT starts codex-review.yml (ready_for_review), which posts the
+# "@codex review" request, so this job does not post a second one.
 
 on:
   workflow_run:
@@ -31,7 +34,9 @@ jobs:
     steps:
       - name: Mark ready and ask Codex
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Optional READY_PR_TOKEN: a fine-grained PAT with Pull requests: write.
+          # GITHUB_TOKEN is refused for the ready call (GAP-266).
+          GH_TOKEN: ${{ secrets.READY_PR_TOKEN || secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
           PR: ${{ github.event.workflow_run.pull_requests[0].number }}
           SHA: ${{ github.event.workflow_run.head_sha }}
@@ -41,11 +46,7 @@ jobs:
           if [ "$STATE" != "open" ] || [ "$DRAFT" != "true" ]; then echo "PR ${PR} is not an open draft: nothing to do." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; fi
           if [ "$HEAD" != "$SHA" ]; then echo "CI ran for an older commit than the PR head: nothing to do." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; fi
           if ! gh pr ready "$PR" --repo "$REPO"; then
-            echo "::error::GITHUB_TOKEN could not mark PR ${PR} ready (GAP-266). A PAT or GitHub App token is needed; the PR stays a draft and no request is posted."
+            echo "::error::the ready call for PR ${PR} was refused (GAP-266). Add or renew the READY_PR_TOKEN secret (fine-grained PAT, Pull requests: write); without a PAT that works, GITHUB_TOKEN is refused. The PR stays a draft."
             exit 1
           fi
-          gh api -X POST "repos/${REPO}/issues/${PR}/comments" \
-            -f body="@codex review
-
-          Automatic request for commit \`${SHA}\`: CI is green and the PR was marked ready for review. Please report each finding with its severity, the file and line, why it is a defect, and how to reproduce or verify it, and finish with the Codex Review Summary."
-          echo "CI is green: PR ${PR} marked ready and @codex review posted for ${SHA}." | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "CI is green: PR ${PR} marked ready for ${SHA}; codex-review.yml posts the review request on the ready event." | tee -a "$GITHUB_STEP_SUMMARY"
