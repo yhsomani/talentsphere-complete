@@ -233,7 +233,9 @@ Enforced by `.github/workflows/ci.yml` on every push and pull request, in order 
 11. `pnpm test:e2e` — E2E, accessibility and performance (Chromium only)
 12. Upload Playwright artifacts on failure, and the performance baseline on every run
 
-Not run by CI: the PowerShell scripts in `tests/*.ps1` (they exercise the root `clean-reinstall.ps1`, not the product), coverage measurement, dependency or image scanning, and browsers other than Chromium (GAP-082, GAP-103).
+A second job in the same workflow, `Dependency audit`, runs `pnpm audit --prod --audit-level=high` and fails on a high or critical advisory in a production dependency (checked against `ci.yml` at `80b7833`, 2026-12-10; the workflow lists 12 verify steps plus this job).
+
+Not run by CI: the PowerShell scripts in `tests/*.ps1` (they exercise the root `clean-reinstall.ps1`, not the product), coverage measurement, container image scanning, and browsers other than Chromium (GAP-082, GAP-103). Production dependencies are audited by the separate job above.
 
 `noUnusedLocals` and `noUnusedParameters` are enabled in every project
 tsconfig, so step 3 fails the build on dead imports, dead locals and unused
