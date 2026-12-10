@@ -36,6 +36,7 @@ Read `docs/ARCHITECTURE.md` (what is built) before changing code. `docs/SSOT.md`
 - Before starting work, check `docs/governance/GAP_REGISTER.md` and `docs/governance/IMPLEMENTATION_TRACKER.md` for the item; update them, and the canonical doc that owns the subject (`docs/INDEX.md`, "Canonical set"), in the same change.
 - Verify user-visible changes in the running app with Reticle before reporting them done (block below).
 - Commit and push only on the branch the session or the user names, never on `main` or another branch. In a cloud session whose rules name a development branch, commit there, push, and open a draft pull request after pushing; that is the instruction, not something to ask about. Elsewhere, do not commit or push unless asked. Never merge or approve a pull request, and comment on GitHub only when asked or when `AGENTS.md` requires it.
+- Review chain: `codex-review.yml` marks a PR opened as a draft ready for review and asks `@codex review` on every PR event; Codex is the reviewer. A Claude review (`claude-fallback-review.yml`) runs only when Codex posts its usage-limit comment, never otherwise (GAP-269). Do not merge, and tell the user not to, before a completed review of the PR's current head; a head Codex stays silent on is unreviewed (GAP-270). A docs-only PR does not wait for CI; any other PR waits for green CI.
 
 ## Style
 
