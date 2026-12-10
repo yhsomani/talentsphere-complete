@@ -16,7 +16,7 @@ One agent has done discovery, authorship and verification, working through the r
 | G1 | Inventory sufficiently complete | Partly met | 197 Markdown files in the repository, 176 under `docs/`, were listed. No per-file verification table exists; coverage is in the table below. |
 | G2 | Implementation evidence collected | Partly met | Routes, migrations, tables, pages, durability list, pricing constants and CI steps were counted against docs. Not every service, worker job or workflow was read. |
 | G3 | Independent product discovery | Started | [`../product/IDEAL_STATE_GAP_ANALYSIS.md`](../product/IDEAL_STATE_GAP_ANALYSIS.md), ten capabilities, all Proposed. |
-| G4 | Conflicts and omissions classified | Partly met | Findings are in `GAP_REGISTER.md` (through GAP-272) and `GOVERNANCE.md` conflicts C-xx. Not every register row has been re-verified. |
+| G4 | Conflicts and omissions classified | Partly met | Findings are in `GAP_REGISTER.md` (through GAP-274) and `GOVERNANCE.md` conflicts C-xx. Not every register row has been re-verified. |
 | G5 to G6 | Requirements and architecture reconstructed | Not met | Needs owner decisions on the Proposed rows. |
 | G7 | SSOT and authority hierarchy | Exists, not re-validated | [`../INDEX.md`](../INDEX.md) canonical set and status read order. Duplicate authorities such as the two ADR numbering schemes (C-13) remain open. |
 | G8 | Remediation complete | Not met | See "Not yet audited". |
@@ -55,4 +55,4 @@ No new parallel register files were created on purpose: a second copy of the sam
 
 ## Known open items needing the owner
 
-GAP-271 (moderation appeal window), GAP-272 (deploy README), BR-091 versus lessons rule (GAP-083), ADR numbering scheme (C-13), and the decision status of every row in the ideal-state analysis.
+GAP-271 (moderation appeal window), GAP-272 (deploy README), GAP-273 (feature register phase order), GAP-274 (status read order wording), BR-091 versus lessons rule (GAP-083), ADR numbering scheme (C-13), and the decision status of every row in the ideal-state analysis.
