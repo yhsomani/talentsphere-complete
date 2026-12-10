@@ -1,6 +1,6 @@
 # Architecture decision records
 
-> **Status.** As-built decisions (ADR-015, ADR-016), the decisions the owner delegated on 2026-11-26 (ADR-017 to ADR-029), the free-tier service picks (ADR-030 and ADR-031, 2026-11-27) and the slice decisions ADR-032 to ADR-034 (2026-11-27). ADR-015 is ratified by ADR-017. The [ADR review of 2026-11-30](#adr-review-2026-11-30) at the end of this file says which records are still accurate against the code at `466ba74`; where an ADR's own text and the review differ, the review is newer.
+> **Status.** As-built decisions (ADR-015, ADR-016), the decisions the owner delegated on 2026-11-26 (ADR-017 to ADR-029), the free-tier service picks (ADR-030 and ADR-031, 2026-11-27) and the slice decisions ADR-032 to ADR-034 (2026-11-27). ADR-035 to ADR-048 were added from 2026-12-01; the review below was written at `466ba74` and mentions them only where it was later amended. ADR-015 is ratified by ADR-017. The [ADR review of 2026-11-30](#adr-review-2026-11-30) at the end of this file says which records are still accurate against the code at `466ba74`; where an ADR's own text and the review differ, the review is newer.
 >
 > **What this file holds.** Decisions about built behaviour. `ARCHITECTURE.md` holds the decision register; this file keeps the full ADR text.
 >
@@ -660,7 +660,7 @@ A documentation audit re-read every ADR against the code at `main` `466ba74` (me
 | ADR-027 | Valid | |
 | ADR-028, ADR-029 | Valid | Approved product rules (conflicts C-8, C-22); not reviewed for change. |
 | ADR-030, ADR-031 | Valid, docs only | Service picks; no code or `deploy/` change was made by these records. |
-| ADR-032 | Valid | `apps/api/src/org-roles.ts`. |
+| ADR-032 | Valid | `packages/domain/src/org-roles.ts`. |
 | ADR-033 | Valid | Import v1 for JSON Resume and CSV text (migration 00065); no LinkedIn import. |
 | ADR-034 | Valid | Career goal store reads SQL directly (migration 00066). |
 
