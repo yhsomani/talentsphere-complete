@@ -216,7 +216,7 @@ mindmap
 
 Phases are defined in [§15](#15-roadmap-priorities-and-dependencies). "Blueprint" links to the full specification.
 
-| Code | Module | Brief area | State today | Phase | Why this phase |
+| Code | Module | Brief area | State at plan date (2026-11-26) | Phase | Why this phase |
 | --- | --- | --- | --- | --- | --- |
 | IDN | Identity, authentication, account | Identity | **EXISTS, durable** (no reset, no OAuth) | P0 to P1 | Password reset needs email (P0); GitHub and Google sign-in in P1 for import |
 | SET | Settings, privacy, consent, data rights | Admin, privacy | **EXISTS, durable** (export, erasure) | P0 | Consent ledger must exist before imports and AI |
@@ -253,6 +253,8 @@ Phases are defined in [§15](#15-roadmap-priorities-and-dependencies). "Blueprin
 | REP | Gamification, reputation | Engagement | **PARTIAL, ephemeral** | **PARKED** | See §4.3 |
 | GIG | Freelance and project work | Projects | Not built | Later | Money-flow compliance; `OD-PRD-03` |
 | ENT | Enterprise talent, internal mobility | Employer | Not built | Later | Needs SSO, SCIM, `OD-PRD-20` |
+
+Rows that have changed since the plan date (checked 2026-12-10 against `apps/api/src/durability.ts`, the route files and the worker; routes named by prefix): **IDN** now has password reset (`/auth/password-reset/*`, durable; ADR-019); **PRF** résumés, résumé exports and uploaded files are durable (`/resumes`, `/files`); **IMP** import exists and is durable (`/imports`, `apps/api/src/import-routes.ts`); **GOL** the career goal is durable (`/goals/mine`); **LRN** the course catalogue, enrolment and progress routes are durable (`/courses`); **TSF** moderation reports and appeals are durable (`/moderation`, 9 routes); **NTF** email delivery exists but is opt-in, through Brevo (`apps/worker/src/email/`), with live delivery not established; **PWA** a service worker exists (`apps/web/public/sw.js`). The remaining rows were not re-checked. Current status is decided by the code and the read order in [`INDEX.md`](../INDEX.md), not by this table.
 
 ### 4.3 What to park, and why
 
@@ -837,7 +839,7 @@ Today the navigation lists modules (Jobs, Learning, Assessments, Evidence, Portf
 2. **Every skill shows why:** a chip with the rung and a tap-through list of signals.
 3. **Every match shows why and what is missing.**
 4. **One honest state language:** verified, link provided, claimed, not yet executed. Reuse `VerificationSeal` and `StatusPill`.
-5. **Loading, empty and error states on every screen that calls the API** (19 missing today, tracker baseline).
+5. **Loading, empty and error states on every screen that calls the API** (the earlier count of 19 missing has no source in the tracker. A keyword scan of `apps/web/src/pages` on 2026-12-10 finds 28 of 33 pages call the API and 6 of those show no loading, error or empty marker: `ForgotPasswordPage`, `JobDetailPage`, `LoginPage`, `ReferencePage`, `ResetPasswordPage` and `VerifyPage`. The scan is a heuristic, not a per-screen audit, and most of the six are forms where an empty state does not apply).
 6. **Mobile first:** the wedge uses phones; every flow passes at 360 px width.
 7. **No dark patterns:** no fake urgency, no pre-ticked sharing, unsubscribe in one tap.
 
