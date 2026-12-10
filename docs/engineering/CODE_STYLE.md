@@ -19,6 +19,8 @@
 
 ## 3. Structure
 
+> **State at 2026-12-10 (checked against the code).** There is no use-case layer: route modules (`apps/api/src/*-routes.ts` and `server.ts`) call `packages/domain` rules and the stores in `apps/api/src/storage/` directly, and `server.ts` is still large while ADR-022 moves routes out one PR at a time. "Routes are thin" is a target, not a description. Persistence sits behind the stores; provider adapters (email, billing, files) are the adapters named below. The "avoid `any`" rule in section 1 is not met everywhere: a search of `apps` and `packages` source (excluding `dist` and `node_modules`) finds 45 `: any`, `as any` or `<any>` sites, 37 of them in `apps/api/src/server.ts`.
+
 - Routes are thin.
 - Use cases contain application orchestration.
 - Domain contains business rules.
