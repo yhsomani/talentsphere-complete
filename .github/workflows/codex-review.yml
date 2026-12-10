@@ -2,7 +2,9 @@ name: Request Codex review
 
 # GAP-266 / AGENTS.md "Review guidelines". The Codex connector skips draft pull
 # requests and reviews a commit only when asked, so this asks on every PR event:
-# opened, reopened, marked ready, and each new commit (synchronize).
+# opened, reopened, marked ready, and each new commit (synchronize). A PR
+# opened as a draft is marked ready (mark-ready below) so drafts are treated
+# like every other PR.
 #
 # Trigger: pull_request, not pull_request_target. A pull_request_target version
 # of this file ended in startup_failure on every PR (GAP-266) for a reason GitHub
@@ -81,3 +83,26 @@ jobs:
           done
           echo "Codex did not answer this draft in 4 minutes; asking the fallback reviewer."
           gh workflow run claude-fallback-review.yml --repo "$REPO" -f pr="$PR"
+
+  # Draft pull requests should be reviewed like any other PR, but Codex skips
+  # drafts and GitHub refuses to merge them. When a PR is opened or reopened as a
+  # draft, mark it ready for review so the normal path (Codex, then the Claude
+  # fallback on Codex's usage-limit message) applies. Only opened and reopened:
+  # a PR the author later converts back to a draft on purpose stays a draft, and
+  # draft-watch above still gets it a review.
+  mark-ready:
+    name: Treat a new draft like any other PR
+    needs: request
+    if: >-
+      github.event.pull_request.draft &&
+      (github.event.action == 'opened' || github.event.action == 'reopened') &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Mark the pull request ready for review
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: gh pr ready "$PR" --repo "$REPO"
