@@ -48,6 +48,9 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
+        # GITHUB_TOKEN may be refused by GraphQL ("Resource not accessible by
+        # integration", seen on PR 257). Do not let that block the request below.
+        continue-on-error: true
         run: gh pr ready "$PR" --repo "$REPO"
 
       - name: Comment "@codex review"
