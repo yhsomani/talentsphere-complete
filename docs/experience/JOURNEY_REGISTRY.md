@@ -39,9 +39,9 @@ Canonical user journeys are J-01 through J-28. These are target journeys, not a 
 | J-27 | Hiring Manager: Define → Assess → Hire → Track | P-S | Post-hire outcome recorded |
 | J-28 | Skills Analyst: Analyze → Recommend → Measure | P-T | Learning program impact reported |
 
-### Built today: J-01, J-03 to J-06, J-09, J-12, J-17, J-26 and J-27 (checked against the code, 2026-12-09)
+### Built today: every journey except J-02 (checked against the code, 2026-12-09 and 2026-12-10)
 
-The register above is the target. This table records what the code supports for the journeys listed; the other journeys (J-07, J-08, J-10, J-11, J-13 to J-16, J-18 to J-25 and J-28) have not been audited here and must not be read as built.
+The register above is the target. This table records what the code supports for every journey except J-02, which has its own table below. "Not found" means a search of `apps/`, `packages/` and `supabase/migrations` found no route, table or screen for it, not that a design exists elsewhere.
 
 | ID | Status | What exists | What is missing or parked |
 | --- | --- | --- | --- |
@@ -55,6 +55,19 @@ The register above is the target. This table records what the code supports for 
 | J-12 | Not built | Alumni affiliation with a graduation year exists as API routes (`alumni-routes.ts`) | Parked under `FEATURE_COMMUNITY`, no web screen, and nothing moves a graduate to an independent candidate account |
 | J-17 | Partial | `/import` (`ImportPage.tsx`): upload a JSON Resume file or one of four TalentSphere CSV templates (roles, education, skills, certifications), review each item, commit, and undo; durable (`/api/v1/imports`) | There is no LinkedIn source or connection. The only sources are `json_resume` and the `csv_*` templates (`packages/domain/src/imports.ts`), so a LinkedIn export would have to be converted first |
 | J-27 | Partial | A `hiring_manager` member can view jobs and review candidates but not manage jobs (`ORG_ROLE_POLICY`); the hiring team moves applications and records hired or rejected | Define and assess: interview and scorecard routes are parked and API only. Track: the outcome record holds only `hiredAt`, `rejectedAt` and a rejection reason, with no post-hire outcome |
+| J-07, J-18 | Partial | Authoring: `POST /api/v1/courses`, modules and publish, durable, and creation is limited to the `instructor`, `course_author` and `platform_admin` roles (`server.ts`) | No web authoring screen (`LearningPage.tsx` and `CoursePage.tsx` only enrol and learn). No course price, order, payout or settlement code was found; `/api/v1/billing/*` and `/checkout` are the employer plans, not creator sales. Revenue and monthly settlement are not built |
+| J-08 | Not built | Alumni mentorship request and respond routes (`/api/v1/alumni/mentorship/*`) | Parked under `FEATURE_COMMUNITY`, no web screen, no impact measurement |
+| J-10 | Not built | A user can belong to several organizations (`/api/v1/organizations/mine`) | No agency or client model, no pipeline sharing and no client invoice was found |
+| J-11 | Not built | None | No browser extension exists in the repository (`apps/` holds `api`, `web` and `worker` only), and no local-first sync or profile-diff code was found |
+| J-13, J-15 | Not built | Courses and enrolment are individual | No cohort, batch, class or faculty model; the "cohort" matches in the code are statistics in salary, talent-pool and learning-impact code. The learning-impact routes are parked under `FEATURE_MARKET_INSIGHTS` |
+| J-14 | Not built | A paid-plan description mentions team seats (`packages/domain/src/billing.ts`) | No procurement, licence or seat provisioning code was found; the description is plan text only |
+| J-16 | Partial | Course completion issues a certificate with a number and a public proof (`/verify/:hash`) | No mandate, assignment or L&D tracking, and no HRIS integration code was found |
+| J-19, J-20 | Partial | Courses, enrolment, progress and certificates are durable (`/learning`) | No learning path, program, capstone or program certificate; `/paths` is a planned route, not a mounted one |
+| J-21 | Partial | Challenges: list, start a session, submit; a submission becomes unverified evidence (`/assessments`) | No contest registration, ranking or certification badge; the leaderboard routes are parked under `FEATURE_GAMIFICATION` |
+| J-22, J-24 | Not built | Organization and instructor review routes exist (`/api/v1/reputation/*/reviews`); moderation report and appeal routes are durable (no web page calls them) | The review routes are parked under `FEATURE_REPUTATION` and have no web screen; no company comparison screen; "published review" is not reachable from the web app |
+| J-23 | Not built | None | No post, article, feed or newsletter code was found |
+| J-25 | Not built | "peer_reviewed" is one label on a skill signal (`packages/domain/src/skill-signals.ts`) | No peer-review assignment, rubric or grade finalization flow |
+| J-28 | Not built | Learning-impact routes (`/api/v1/learning/impact/*`) | Parked under `FEATURE_MARKET_INSIGHTS`, no web screen |
 
 ### 16.2 J-02 Apply → Track → Hire (Detailed)
 
