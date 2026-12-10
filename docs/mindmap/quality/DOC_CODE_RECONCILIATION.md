@@ -28,24 +28,24 @@ Each row is a number a document states, found by a fixed pattern, against the sa
 
 | Document                                       | Line | Kind   | Quantity                               | Document says | Source today | Result             |
 | ---------------------------------------------- | ---- | ------ | -------------------------------------- | ------------- | ------------ | ------------------ |
-| CLAUDE.md                                      | 13   | living | migration files                        | 67            | 67           | matches            |
-| docs/INDEX.md                                  | 125  | living | migration files                        | 67            | 67           | matches            |
-| docs/INDEX.md                                  | 126  | living | unique method/path pairs               | 297           | 297          | matches            |
+| CLAUDE.md                                      | 13   | living | migration files                        | 68            | 68           | matches            |
+| docs/INDEX.md                                  | 125  | living | migration files                        | 68            | 68           | matches            |
+| docs/INDEX.md                                  | 127  | living | unique method/path pairs               | 297           | 297          | matches            |
 | docs/INDEX.md                                  | 95   | living | documented features                    | 173           | 173          | matches            |
 | docs/INDEX.md                                  | 96   | living | documented business rules              | 248           | 248          | matches            |
 | docs/INDEX.md                                  | 97   | living | documented journeys                    | 28            | 28           | matches            |
-| docs/INDEX.md                                  | 167  | living | documented journeys                    | 28            | 28           | matches            |
+| docs/INDEX.md                                  | 169  | living | documented journeys                    | 28            | 28           | matches            |
 | docs/engineering/API_CONTRACTS.md              | 223  | living | unique method/path pairs               | 298           | 297          | differs from today |
 | docs/engineering/API_CONTRACTS.md              | 223  | living | DURABLE_ROUTES size                    | 163           | 180          | differs from today |
 | docs/system-model/01-inventory-and-coverage.md | 3    | living | route registrations                    | 301           | 300          | differs from today |
 | docs/system-model/01-inventory-and-coverage.md | 449  | living | route registrations                    | 281           | 300          | differs from today |
 | docs/system-model/01-inventory-and-coverage.md | 449  | living | unique method/path pairs               | 278           | 297          | differs from today |
-| docs/system-model/01-inventory-and-coverage.md | 441  | living | migration files                        | 53            | 67           | differs from today |
+| docs/system-model/01-inventory-and-coverage.md | 441  | living | migration files                        | 53            | 68           | differs from today |
 | docs/system-model/01-inventory-and-coverage.md | 450  | living | DURABLE_ROUTES + STATELESS_ROUTES size | 80            | 192          | differs from today |
 | docs/system-model/01-inventory-and-coverage.md | 451  | living | page components                        | 29            | 33           | differs from today |
-| docs/SSOT.md                                   | 6530 | living | migration files                        | 55            | 67           | differs from today |
+| docs/SSOT.md                                   | 6530 | living | migration files                        | 55            | 68           | differs from today |
 
-Measured today: migration files 67, route registrations 300, unique method/path pairs 297, DURABLE_ROUTES size 180, DURABLE_ROUTES + STATELESS_ROUTES size 192, page components 33, documented features 173, documented journeys 28, documented business rules 248.
+Measured today: migration files 68, route registrations 300, unique method/path pairs 297, DURABLE_ROUTES size 180, DURABLE_ROUTES + STATELESS_ROUTES size 192, page components 33, documented features 173, documented journeys 28, documented business rules 248.
 
 ## 3. Features (F-01..F-173)
 

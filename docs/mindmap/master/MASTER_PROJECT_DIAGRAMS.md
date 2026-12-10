@@ -20,7 +20,7 @@ The master mind map as Mermaid only, generated from the graph by `tools/mermaid_
 
 ```mermaid
 flowchart LR
-  HUB(("COMPLETE PROJECT ECOSYSTEM<br/>TalentSphere<br/>2,920 nodes - 7,686 edges")):::hub
+  HUB(("COMPLETE PROJECT ECOSYSTEM<br/>TalentSphere<br/>2,926 nodes - 7,691 edges")):::hub
   ZA["PRODUCT and EXPERIENCE"]:::grpA
   HUB ==> ZA
   B01["01 PROJECT OVERVIEW<br/>architecture/BACKEND_ARCHITECTURE.md"]:::grpA
@@ -89,7 +89,7 @@ flowchart LR
   SV -->|"READS/WRITES 152"| D["DB (118)"]:::grpC
   P -->|"WRITES via persist kind 95"| D
   P -->|"PRODUCES 385"| E["ERR (262)"]:::bad
-  P -->|"TESTED_BY 1,632"| T["TEST (301)"]:::grpC
+  P -->|"TESTED_BY 1,633"| T["TEST (303)"]:::grpC
   classDef grpA fill:#e8f1fd,stroke:#1565c0,color:#1b2733,stroke-width:2px;
   classDef grpB fill:#f3eafa,stroke:#6a1b9a,color:#1b2733,stroke-width:2px;
   classDef grpC fill:#e3f5f2,stroke:#00796b,color:#1b2733,stroke-width:2px;
@@ -379,7 +379,7 @@ mindmap
       ▫️ setErrorHandler: canonical envelope
     Persistence boundary
       ▫️ storage mode pg or memory no silent fallback
-      ⚠️ 183 durable - 12 stateless - 105 ephemeral endpoints
+      ⚠️ 195 durable - 105 ephemeral endpoints
     Worker
       ⚠️ 46 job kinds - 3 deliver email
       ▫️ claim: FOR UPDATE SKIP LOCKED + lease fence
@@ -424,7 +424,7 @@ Detail file: [`data/DATABASE_ENTITY_MAP.md`](../data/DATABASE_ENTITY_MAP.md)
 mindmap
   root(("BRANCH 12<br/>DATABASE and DATA ARCHITECTURE"))
     Postgres
-      ▫️ 118 tables - 118 with RLS - 67 migrations
+      ▫️ 118 tables - 118 with RLS - 68 migrations
       ▫️ 6 enums - 1 view - 1 function
     Most-referenced tables FK in
       ✅ users - 51
@@ -551,13 +551,13 @@ Detail file: [`quality/TEST_COVERAGE_MAP.md`](../quality/TEST_COVERAGE_MAP.md)
 ```mermaid
 mindmap
   root(("BRANCH 18<br/>TESTING and QUALITY"))
-    301 files - 2212 static cases
+    303 files - 2222 static cases
       ▫️ scripts/tests - 1 files - 5 cases
       ▫️ tests/e2e - 75 files - 370 cases
-      ▫️ tests/integration - 81 files - 626 cases
-      ▫️ tests/pg - 35 files - 116 cases
+      ▫️ tests/integration - 82 files - 631 cases
+      ▫️ tests/pg - 35 files - 117 cases
       ▫️ tests/security - 8 files - 122 cases
-      ▫️ tests/unit - 101 files - 973 cases
+      ▫️ tests/unit - 102 files - 977 cases
     Executed 2026-12-09
       ✅ vitest - 1818/1818 passed
       ✅ vitest-pg - 116/116 passed
@@ -582,14 +582,17 @@ mindmap
   root(("BRANCH 19<br/>INFRASTRUCTURE and DEPLOYMENT"))
     CI workflows
       ⚠️ ci.yml - 18 steps
+      ✅ claude-fallback-review.yml - 5 steps
+      ✅ codex-review.yml - 4 steps
       ✅ hosted-supabase-audit.yml - 2 steps
       ✅ oracle-staging.yml - 2 steps
+      ⚠️ ready-after-ci.yml - 1 steps
     Deploy targets
       ▫️ deploy/coolify - Caddyfile, compose.yaml
       ▫️ deploy/oracle - .env.example, Caddyfile, Dockerfile, NEW
     Config
       ▫️ 59 env vars validated zod
-      ▫️ 9 scripts - 67 SQL migrations
+      ▫️ 9 scripts - 68 SQL migrations
       ✅ CI on main green since 2026-11-25 Prettier step fixed
 ```
 
@@ -601,7 +604,7 @@ Detail file: [`quality/IMPLEMENTATION_GAPS.md`](../quality/IMPLEMENTATION_GAPS.m
 mindmap
   root(("BRANCH 20<br/>IMPLEMENTATION GAPS and DEBT"))
     Status distribution capabilities
-      ✅ IMPLEMENTED - 1241
+      ✅ IMPLEMENTED - 1244
       ❌ NOT_IMPLEMENTED - 47
       ⚠️ PARTIALLY_IMPLEMENTED - 46
       ⚪ UNKNOWN - 23

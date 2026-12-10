@@ -1,6 +1,6 @@
 # Evidence Register
 
-The full register is [`EVIDENCE_REGISTER.csv`](EVIDENCE_REGISTER.csv): **3,004 rows** for 2,920 nodes (id, type, name, file, line, symbol, status, confidence, linked test files, notes). Machine-readable with full properties: [`../master/MASTER_PROJECT_GRAPH.json`](../master/MASTER_PROJECT_GRAPH.json).
+The full register is [`EVIDENCE_REGISTER.csv`](EVIDENCE_REGISTER.csv): **3,010 rows** for 2,926 nodes (id, type, name, file, line, symbol, status, confidence, linked test files, notes). Machine-readable with full properties: [`../master/MASTER_PROJECT_GRAPH.json`](../master/MASTER_PROJECT_GRAPH.json).
 
 ## Evidence rules
 

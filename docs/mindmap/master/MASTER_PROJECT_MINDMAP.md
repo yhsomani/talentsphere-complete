@@ -7,7 +7,7 @@
 ## 1. How to read this map
 
 - The **mind map** (section 2) shows the 20 required branches with counts computed from the graph.
-- The **interconnected graph** is `MASTER_PROJECT_GRAPH.json` (all 2,920 nodes and 7,686 typed edges, nothing truncated) and `MASTER_PROJECT_GRAPH.dot` (the same graph for Graphviz). Section 3 summarises it by node type; per-module subgraphs are in [MODULE_GRAPHS](../architecture/MODULE_GRAPHS.md).
+- The **interconnected graph** is `MASTER_PROJECT_GRAPH.json` (all 2,926 nodes and 7,691 typed edges, nothing truncated) and `MASTER_PROJECT_GRAPH.dot` (the same graph for Graphviz). Section 3 summarises it by node type; per-module subgraphs are in [MODULE_GRAPHS](../architecture/MODULE_GRAPHS.md).
 - IDs are stable across every artifact. The prefix says what the node is.
 
 | Prefix | Meaning                                                                        | Count |
@@ -15,7 +15,7 @@
 | PROJ-  | Project                                                                        | 1     |
 | ROLE-  | Role / identity                                                                | 12    |
 | JOUR-  | User journey (one Playwright e2e test)                                         | 122   |
-| MOD-   | Module (application, API module, domain module, migration)                     | 178   |
+| MOD-   | Module (application, API module, domain module, migration)                     | 179   |
 | FEAT-  | Feature group (API resource group)                                             | 164   |
 | API-   | API endpoint (sub-feature)                                                     | 300   |
 | SCR-   | Screen (routed page)                                                           | 33    |
@@ -27,9 +27,9 @@
 | SVC-   | Service or data-access file, background job kind                               | 142   |
 | DB-    | Database table                                                                 | 118   |
 | STATE- | State definition or transition table                                           | 47    |
-| TEST-  | Test file                                                                      | 301   |
+| TEST-  | Test file                                                                      | 303   |
 | EXT-   | External integration                                                           | 6     |
-| INFRA- | CI workflow, deploy target, script                                             | 14    |
+| INFRA- | CI workflow, deploy target, script                                             | 17    |
 | F-     | Documented feature (docs/registries/FEATURE_REGISTRY.md); the project's own ID | 173   |
 | J-     | Documented target journey (docs/experience/JOURNEY_REGISTRY.md)                | 28    |
 | BR-    | Documented business rule (docs/registries/BUSINESS_RULE_REGISTRY.md)           | 248   |
@@ -117,7 +117,7 @@ mindmap
         Transition tables
         Gap
       BRANCH 18 TESTING and QUALITY
-        301 files - 2212 static cases
+        303 files - 2222 static cases
         Executed 2026-12-09
         Link coverage textual
       BRANCH 19 INFRASTRUCTURE and DEPLOYMENT
@@ -169,20 +169,20 @@ flowchart LR
   EXT["EXT<br/>6 nodes"]:::api
   INT["INT<br/>243 nodes"]:::journey
   JOUR["JOUR<br/>122 nodes"]:::journey
-  MOD["MOD<br/>178 nodes"]:::infra
+  MOD["MOD<br/>179 nodes"]:::infra
   PROJ["PROJ<br/>1 nodes"]:::infra
   ROLE["ROLE<br/>12 nodes"]:::journey
   RULE["RULE<br/>335 nodes"]:::logic
   SCH["SCH<br/>148 nodes"]:::api
   SCR["SCR<br/>33 nodes"]:::journey
   SVC["SVC<br/>142 nodes"]:::logic
-  TEST["TEST<br/>301 nodes"]:::infra
+  TEST["TEST<br/>303 nodes"]:::infra
   API -->|"CALLS 570"| RULE
   API -->|"CALLS 94"| SVC
   API -->|"IMPLEMENTS 220"| DOCF
   API -->|"PRODUCES 385"| ERR
   API -->|"REQUIRES 1"| ROLE
-  API -->|"TESTED_BY 1632"| TEST
+  API -->|"TESTED_BY 1633"| TEST
   API -->|"TRIGGERS 48"| SVC
   API -->|"VALIDATES 139"| SCH
   API -->|"WRITES 95"| DB
@@ -232,8 +232,8 @@ flowchart LR
 
 | Relationship | Edges | Meaning in this repository                                                            |
 | ------------ | ----- | ------------------------------------------------------------------------------------- |
-| TESTED_BY    | 2915  | test source references the item (or cites its F-/J-/BR- ID)                           |
-| CONTAINS     | 1412  | hierarchy                                                                             |
+| TESTED_BY    | 2916  | test source references the item (or cites its F-/J-/BR- ID)                           |
+| CONTAINS     | 1416  | hierarchy                                                                             |
 | CALLS        | 875   | screen/interaction calls an API; route calls a rule or store                          |
 | DEPENDS_ON   | 452   | package, FK or component dependency                                                   |
 | IMPLEMENTS   | 423   | source cites a documented F-/J-/BR- ID (route block or file)                          |
@@ -265,11 +265,11 @@ Relationship types requested but with **zero** edges because no evidence exists:
 | EXT       | 2           | 3                     | 0               | 0      | 1      | 0           | 0          | 0       |
 | JOUR      | 122         | 0                     | 0               | 0      | 0      | 0           | 0          | 0       |
 | SVC       | 99          | 43                    | 0               | 0      | 0      | 0           | 0          | 0       |
-| INFRA     | 14          | 0                     | 0               | 0      | 0      | 0           | 0          | 0       |
+| INFRA     | 17          | 0                     | 0               | 0      | 0      | 0           | 0          | 0       |
 
-Totals: IMPLEMENTED 1241, NOT_IMPLEMENTED 47, PARTIALLY_IMPLEMENTED 46, UNKNOWN 23, MOCKED 1. MOD and FEAT roll up their children; ERR/TEST/SCH/STATE/ROLE nodes carry no status because "implemented" is not meaningful for them.
+Totals: IMPLEMENTED 1244, NOT_IMPLEMENTED 47, PARTIALLY_IMPLEMENTED 46, UNKNOWN 23, MOCKED 1. MOD and FEAT roll up their children; ERR/TEST/SCH/STATE/ROLE nodes carry no status because "implemented" is not meaningful for them.
 
-Confidence (same node types): HIGH 749, MEDIUM 538, LOW 71. `HIGH` = source evidence plus a passing executed test: the journey's own e2e test passed, or every executed test file linked to the node passed (the link is path-level: a test that names the route or function, not an assertion-level trace). `MEDIUM` = supported by source. `LOW` = inferred.
+Confidence (same node types): HIGH 749, MEDIUM 541, LOW 71. `HIGH` = source evidence plus a passing executed test: the journey's own e2e test passed, or every executed test file linked to the node passed (the link is path-level: a test that names the route or function, not an assertion-level trace). `MEDIUM` = supported by source. `LOW` = inferred.
 
 ## 5. Legend
 

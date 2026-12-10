@@ -1,8 +1,8 @@
 # Database Entity Map (Branch 12)
 
-Source: `supabase/migrations/*.sql` (67 files) plus SQL strings in application source. Static scan: columns counted from `CREATE TABLE` bodies and `ADD COLUMN`; constraints, defaults and types are not reproduced here (see the migration at the evidence location).
+Source: `supabase/migrations/*.sql` (68 files) plus SQL strings in application source. Static scan: columns counted from `CREATE TABLE` bodies and `ADD COLUMN`; constraints, defaults and types are not reproduced here (see the migration at the evidence location).
 
-- Tables: **118** · with RLS enabled: **118** · policies: **159** · indexes: **207** · enums: **6** · functions: **1** · triggers: **0** · views: **1**.
+- Tables: **118** · with RLS enabled: **118** · policies: **159** · indexes: **209** · enums: **6** · functions: **1** · triggers: **0** · views: **1**.
 - Tables with **no SQL consumer found in source** (schema only): **47** of 118. This matches ADR-015: only the core career loop is persisted; most other modules run in process memory.
 - Tables **without RLS enabled** in any migration: 0.
 
@@ -67,7 +67,7 @@ Columns: ID, table, columns, FKs out, FKs in, RLS, policies, indexes, migration,
 | DB-053 | moderation_reports              | 15   | 1      | 1     | Y   | 0   | 4   | 00017 |                                                                   | READS, WRITES          | 0              | moderation-store.ts                                    | IMPLEMENTED/MEDIUM  |
 | DB-054 | moderation_appeals              | 10   | 2      | 0     | Y   | 0   | 3   | 00017 |                                                                   | READS, WRITES          | 0              | moderation-store.ts                                    | IMPLEMENTED/MEDIUM  |
 | DB-055 | saved_searches                  | 13   | 1      | 1     | Y   | 0   | 2   | 00018 |                                                                   | READS, UPDATES, WRITES | 0              | job-alert-store.ts, saved-search-store.ts              | IMPLEMENTED/MEDIUM  |
-| DB-056 | job_alerts                      | 7    | 3      | 0     | Y   | 0   | 2   | 00018 |                                                                   | READS, UPDATES, WRITES | 0              | job-alert-store.ts                                     | IMPLEMENTED/MEDIUM  |
+| DB-056 | job_alerts                      | 7    | 3      | 0     | Y   | 0   | 4   | 00018 |                                                                   | READS, UPDATES, WRITES | 0              | job-alert-store.ts                                     | IMPLEMENTED/MEDIUM  |
 | DB-057 | saved_jobs                      | 4    | 2      | 0     | Y   | 0   | 1   | 00018 |                                                                   | READS, WRITES          | 0              | saved-job-store.ts                                     | IMPLEMENTED/MEDIUM  |
 | DB-058 | application_drafts              | 12   | 3      | 1     | Y   | 0   | 2   | 00019 |                                                                   | READS, UPDATES, WRITES | 0              | application-draft-store.ts                             | IMPLEMENTED/MEDIUM  |
 | DB-059 | application_draft_versions      | 8    | 1      | 0     | Y   | 0   | 1   | 00019 |                                                                   | READS, WRITES          | 0              | application-draft-store.ts                             | IMPLEMENTED/MEDIUM  |
