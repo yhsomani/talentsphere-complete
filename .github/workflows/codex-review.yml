@@ -23,7 +23,9 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: read
+  # contents: write is an experiment: GITHUB_TOKEN was refused for
+  # markPullRequestReadyForReview with contents: read (PR 257).
+  contents: write
   pull-requests: write
 
 jobs:
