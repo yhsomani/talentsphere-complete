@@ -40,17 +40,16 @@ jobs:
       # draft ready after green CI, including one converted back to draft.) This
       # is the owner's request (2026-12-10); it overrides the author's choice of
       # draft status on every same-repository PR when it is opened.
-      # READY_PR_TOKEN (optional repository secret): a fine-grained personal access
-      # token with Pull requests: write. GITHUB_TOKEN is refused for this call
-      # (GAP-266); a PAT is accepted, and its ready_for_review event also starts
-      # this workflow again.
+      # This step uses GITHUB_TOKEN only. This file runs from the PR branch, so
+      # a personal access token must not be exposed to it. The PAT lives in
+      # ready-after-ci.yml, which runs from main.
       - name: Mark a new draft ready for review
         id: ready
         if: >-
           github.event.pull_request.draft &&
           (github.event.action == 'opened' || github.event.action == 'reopened')
         env:
-          GH_TOKEN: ${{ secrets.READY_PR_TOKEN || secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
         # GITHUB_TOKEN may be refused by GraphQL ("Resource not accessible by
