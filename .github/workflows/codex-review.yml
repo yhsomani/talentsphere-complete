@@ -41,6 +41,7 @@ jobs:
       # is the owner's request (2026-12-10); it overrides the author's choice of
       # draft status on every same-repository PR when it is opened.
       - name: Mark a new draft ready for review
+        id: ready
         if: >-
           github.event.pull_request.draft &&
           (github.event.action == 'opened' || github.event.action == 'reopened')
@@ -53,6 +54,11 @@ jobs:
         continue-on-error: true
         run: gh pr ready "$PR" --repo "$REPO"
 
+      - name: Say when marking ready was refused
+        if: steps.ready.outcome == 'failure'
+        run: |
+          echo "::warning::GITHUB_TOKEN could not mark the draft ready. Codex skips drafts, so nothing will review it until it is marked ready (GAP-266)." | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Comment "@codex review"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -64,6 +70,7 @@ jobs:
             -f body="@codex review
 
           Automatic request for commit \`${SHA}\`. Please report each finding with its severity, the file and line, why it is a defect, and how to reproduce or verify it, and finish with the Codex Review Summary."
+          echo "Posted @codex review for commit ${SHA}." | tee -a "$GITHUB_STEP_SUMMARY"
 
       # Codex sometimes does not answer a request (GAP-270). Ask again, Codex only:
       # if no Codex comment appears within 15 minutes, post the request again, up
@@ -83,19 +90,21 @@ jobs:
             while [ "$SECONDS" -lt "$deadline" ]; do
               sleep 30
               if [ "$(gh pr view "$PR" --repo "$REPO" --json state,isDraft --jq '.state == "OPEN" and (.isDraft | not)')" != "true" ]; then
-                echo "PR is closed or a draft: no retry."; exit 0
+                echo "PR is closed or a draft: no retry." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0
               fi
               n=$(gh api "repos/${REPO}/issues/${PR}/comments?per_page=100" \
                 | jq --arg s "$since" '[.[] | select(.user.login == "chatgpt-codex-connector[bot]" and .created_at > $s)] | length')
               if [ "$n" -gt 0 ]; then
-                echo "Codex answered."; exit 0
+                echo "Codex answered." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0
               fi
             done
-            echo "No Codex reply after 15 minutes (retry ${attempt} of 2)."
+            echo "No Codex reply after 15 minutes (retry ${attempt} of 2)." | tee -a "$GITHUB_STEP_SUMMARY"
             since=$(date -u +%Y-%m-%dT%H:%M:%SZ)
             gh api -X POST "repos/${REPO}/issues/${PR}/comments" \
               -f body="@codex review
 
           Retry ${attempt} of 2: no Codex reply to the earlier request for commit \`${SHA}\`. Please report each finding with its severity, the file and line, why it is a defect, and how to reproduce or verify it, and finish with the Codex Review Summary."
           done
-          echo "Codex did not answer after two retries; this head stays unreviewed (GAP-270)."
+          echo "::warning::Codex did not answer after two retries; commit ${SHA} is unreviewed (GAP-270)." | tee -a "$GITHUB_STEP_SUMMARY"
+          gh api -X POST "repos/${REPO}/issues/${PR}/comments" \
+            -f body="Codex did not answer the review request after two retries for commit \`${SHA}\`. This head is **unreviewed**; do not merge it on the strength of a review (GAP-270). Claude is not started by silence; it runs only after Codex posts its usage-limit comment."

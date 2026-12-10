@@ -58,11 +58,11 @@ jobs:
           marker="<!-- claude-fallback-review:${sha} -->"
           notice="<!-- claude-fallback-unconfigured:${sha} -->"
           if [ "$(jq -r .state <<<"$info")" != "OPEN" ]; then
-            echo "run=false" >> "$GITHUB_OUTPUT"; echo "reason=pull request is not open"
+            echo "run=false" >> "$GITHUB_OUTPUT"; echo "::notice::Claude fallback skipped: pull request is not open" | tee -a "$GITHUB_STEP_SUMMARY"
           elif [ "$(jq -r .isCrossRepository <<<"$info")" = "true" ]; then
-            echo "run=false" >> "$GITHUB_OUTPUT"; echo "reason=fork pull request: not reviewed with a secret"
+            echo "run=false" >> "$GITHUB_OUTPUT"; echo "::notice::Claude fallback skipped: fork pull request: not reviewed with a secret" | tee -a "$GITHUB_STEP_SUMMARY"
           elif gh api "repos/${REPO}/issues/${PR}/comments" --paginate --jq '.[].body' | grep -qF "$marker"; then
-            echo "run=false" >> "$GITHUB_OUTPUT"; echo "reason=this head was already reviewed"
+            echo "run=false" >> "$GITHUB_OUTPUT"; echo "::notice::Claude fallback skipped: this head was already reviewed" | tee -a "$GITHUB_STEP_SUMMARY"
           elif [ "$HAS_KEY" != "true" ]; then
             echo "run=false" >> "$GITHUB_OUTPUT"
             # A separate marker, so adding the secret and asking again on the same
@@ -71,8 +71,10 @@ jobs:
               gh pr comment "$PR" --repo "$REPO" --body "${notice}
           Codex is at its usage limit, but the Claude fallback review is not configured. Add one repository secret: \`ANTHROPIC_API_KEY\` (an Anthropic API key) or \`CLAUDE_CODE_OAUTH_TOKEN\` (from \`claude setup-token\`, for a Claude subscription). Then comment \`@codex review\` again. Commit \`${sha}\` has no review yet."
             fi
+            echo "::warning::Claude fallback not configured: no ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN secret, so commit ${sha} has no review." | tee -a "$GITHUB_STEP_SUMMARY"
           else
             echo "run=true" >> "$GITHUB_OUTPUT"
+            echo "Codex reported its usage limit; Claude reviews commit ${sha}." | tee -a "$GITHUB_STEP_SUMMARY"
           fi
 
       - name: Check out the pull request head
@@ -143,3 +145,14 @@ jobs:
           fi
           printf '%s\n%s\n' "<!-- claude-fallback-review:${SHA} -->" "$body" > "$RUNNER_TEMP/review.md"
           gh pr comment "$PR" --repo "$REPO" --body-file "$RUNNER_TEMP/review.md"
+          echo "Posted the Claude review of commit ${SHA}." | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # Always say how the run ended, so a silent success or a skipped step is
+      # visible in the job summary and not only in the raw log.
+      - name: Summarise this run
+        if: always()
+        env:
+          RUN: ${{ steps.pr.outputs.run }}
+          REVIEW: ${{ steps.claude.outcome }}
+        run: |
+          echo "Run summary: fallback ran=${RUN:-unknown}, Claude step=${REVIEW:-not run}." | tee -a "$GITHUB_STEP_SUMMARY"
