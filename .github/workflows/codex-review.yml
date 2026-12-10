@@ -31,7 +31,7 @@ jobs:
     name: Request Codex review
     if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 40
     steps:
       # Draft pull requests should be reviewed like any other PR, but Codex skips
       # drafts and GitHub refuses to merge them. A PR opened or reopened as a draft
@@ -61,3 +61,38 @@ jobs:
             -f body="@codex review
 
           Automatic request for commit \`${SHA}\`. Please report each finding with its severity, the file and line, why it is a defect, and how to reproduce or verify it, and finish with the Codex Review Summary."
+
+      # Codex sometimes does not answer a request (GAP-270). Ask again, Codex only:
+      # if no Codex comment appears within 15 minutes, post the request again, up
+      # to two retries. Claude is never started from here; it runs only on Codex's
+      # usage-limit comment. A new push cancels this wait (see concurrency) and
+      # gets its own request. Stops early if the PR is closed or is a draft.
+      - name: Ask Codex again if it stays silent
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          since=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          for attempt in 1 2; do
+            deadline=$((SECONDS + 900))
+            while [ "$SECONDS" -lt "$deadline" ]; do
+              sleep 30
+              if [ "$(gh pr view "$PR" --repo "$REPO" --json state,isDraft --jq '.state == "OPEN" and (.isDraft | not)')" != "true" ]; then
+                echo "PR is closed or a draft: no retry."; exit 0
+              fi
+              n=$(gh api "repos/${REPO}/issues/${PR}/comments?per_page=100" \
+                | jq --arg s "$since" '[.[] | select(.user.login == "chatgpt-codex-connector[bot]" and .created_at > $s)] | length')
+              if [ "$n" -gt 0 ]; then
+                echo "Codex answered."; exit 0
+              fi
+            done
+            echo "No Codex reply after 15 minutes (retry ${attempt} of 2)."
+            since=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+            gh api -X POST "repos/${REPO}/issues/${PR}/comments" \
+              -f body="@codex review
+
+          Retry ${attempt} of 2: no Codex reply to the earlier request for commit \`${SHA}\`. Please report each finding with its severity, the file and line, why it is a defect, and how to reproduce or verify it, and finish with the Codex Review Summary."
+          done
+          echo "Codex did not answer after two retries; this head stays unreviewed (GAP-270)."
