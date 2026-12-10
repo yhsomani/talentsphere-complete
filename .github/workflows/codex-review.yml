@@ -23,9 +23,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  # contents: write is an experiment: GITHUB_TOKEN was refused for
-  # markPullRequestReadyForReview with contents: read (PR 257).
-  contents: write
+  contents: read
   pull-requests: write
 
 jobs:
@@ -38,8 +36,8 @@ jobs:
       # Draft pull requests should be reviewed like any other PR, but Codex skips
       # drafts and GitHub refuses to merge them. A PR opened or reopened as a draft
       # is marked ready first, then the request below is posted, so the request
-      # is not made while the PR is still a draft. Only opened and reopened: a PR
-      # the author later converts back to a draft on purpose stays a draft. This
+      # is not made while the PR is still a draft. Only opened and reopened here. (ready-after-ci.yml also marks any open
+      # draft ready after green CI, including one converted back to draft.) This
       # is the owner's request (2026-12-10); it overrides the author's choice of
       # draft status on every same-repository PR when it is opened.
       - name: Mark a new draft ready for review

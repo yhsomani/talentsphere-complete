@@ -16,7 +16,7 @@ on:
     types: [completed]
 
 permissions:
-  contents: write
+  contents: read
   pull-requests: write
 
 jobs:
@@ -40,7 +40,10 @@ jobs:
           read -r STATE DRAFT HEAD < <(gh api "repos/${REPO}/pulls/${PR}" --jq '[.state,.draft,.head.sha]|@tsv')
           if [ "$STATE" != "open" ] || [ "$DRAFT" != "true" ]; then echo "PR is not an open draft."; exit 0; fi
           if [ "$HEAD" != "$SHA" ]; then echo "CI ran for an older commit."; exit 0; fi
-          gh pr ready "$PR" --repo "$REPO"
+          if ! gh pr ready "$PR" --repo "$REPO"; then
+            echo "::error::GITHUB_TOKEN could not mark PR ${PR} ready (GAP-266). A PAT or GitHub App token is needed; the PR stays a draft and no request is posted."
+            exit 1
+          fi
           gh api -X POST "repos/${REPO}/issues/${PR}/comments" \
             -f body="@codex review
 
