@@ -575,7 +575,7 @@ On 2026-11-26 the owner delegated every open decision in this repository to Clau
   - Search, autocomplete, the command palette and moderation scan keep nothing and are listed as stateless.
 - **Consequences:** with the flags off, only two routes outside the durable and stateless lists can be reached when deployed: `GET /ai/usage` (read only when billing is on) and `POST /settings/export` (labelled, until the export covers every record). An admin who turns a parked flag on gets the in-memory behaviour back, with the `ephemeral` header. Making any parked module durable is a migration and a later PR per module (R-20).
 - **Alternatives rejected:** writing migrations for all 22 modules now (large, untestable against real data here, and most have no screen); deleting the modules (Owner call per retirement, and tests document their rules).
-- **Verification:** `tests/integration/parked-features.test.ts` and `tests/security/persistence-honesty.test.ts` stay green; the route inventory finds no other reachable in-memory route.
+- **Verification:** `tests/integration/parked-features.test.ts` and `tests/unit/persistence-honesty.test.ts` stay green; the route inventory finds no other reachable in-memory route.
 
 ### ADR-043 — The data export answers for every durable store that erasure clears
 
