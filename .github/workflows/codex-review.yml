@@ -33,6 +33,23 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      # Draft pull requests should be reviewed like any other PR, but Codex skips
+      # drafts and GitHub refuses to merge them. A PR opened or reopened as a draft
+      # is marked ready first, then the request below is posted, so the request
+      # is not made while the PR is still a draft. Only opened and reopened: a PR
+      # the author later converts back to a draft on purpose stays a draft. This
+      # is the owner's request (2026-12-10); it overrides the author's choice of
+      # draft status on every same-repository PR when it is opened.
+      - name: Mark a new draft ready for review
+        if: >-
+          github.event.pull_request.draft &&
+          (github.event.action == 'opened' || github.event.action == 'reopened')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: gh pr ready "$PR" --repo "$REPO"
+
       - name: Comment "@codex review"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -44,26 +61,3 @@ jobs:
             -f body="@codex review
 
           Automatic request for commit \`${SHA}\`. Please report each finding with its severity, the file and line, why it is a defect, and how to reproduce or verify it, and finish with the Codex Review Summary."
-
-  # Draft pull requests should be reviewed like any other PR, but Codex skips
-  # drafts and GitHub refuses to merge them. When a PR is opened or reopened as a
-  # draft, mark it ready for review so the normal path (Codex, then the Claude
-  # fallback on Codex's usage-limit message) applies. Only opened and reopened:
-  # a PR the author later converts back to a draft on purpose stays a draft, and
-  # Codex skips it until it is marked ready.
-  mark-ready:
-    name: Treat a new draft like any other PR
-    needs: request
-    if: >-
-      github.event.pull_request.draft &&
-      (github.event.action == 'opened' || github.event.action == 'reopened') &&
-      github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: Mark the pull request ready for review
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REPO: ${{ github.repository }}
-          PR: ${{ github.event.pull_request.number }}
-        run: gh pr ready "$PR" --repo "$REPO"
