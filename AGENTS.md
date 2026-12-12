@@ -96,6 +96,10 @@ Agents must escalate:
 - major API versioning;
 - consequential decision logic.
 
+## Autonomous engineering workflow
+
+For substantial, multi-step or cross-module work, use the reusable autonomous engineering skill in `.agents/skills/autonomous-engineering/SKILL.md` (mirrored for Claude Code at `.claude/skills/autonomous-engineering/SKILL.md`) and follow [the operating system design](docs/engineering/AUTONOMOUS_ENGINEERING_SYSTEM.md). The skill operationalizes the existing UNDERSTAND → SEARCH → PLAN → MODIFY → TEST → VERIFY → REVIEW → DOCUMENT → REPORT workflow; it does not override this file, protected-file restrictions, approval boundaries, or the independent-review requirement. Use only specialist roles needed for the task, keep one implementation owner per overlapping area, and batch genuine owner decisions rather than asking for routine check-ins.
+
 ## Completion report
 
 Every task reports:
