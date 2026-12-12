@@ -79,13 +79,13 @@ Documents that stay outside `docs/` because a tool or host reads them from a fix
 | Path                                                                | Why it stays                                                                                                                                           |
 | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `README.md`                                                         | GitHub shows it as the repository front page                                                                                                           |
-| `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`                               | Coding agents (Codex and others, Claude Code, Gemini CLI) load them from the repository root                                                           |
-| `RETICLE.md`                                                        | Reticle's own reference file, linked from the block `reticle init` writes into `CLAUDE.md`                                                             |
-| `COMPANY.md`                                                        | An `agentcompanies/v1` stub; no file in the repository reads or links it. Kept until the owner says what uses it (GAP register, documentation section) |
-| `.github/copilot-instructions.md`                                   | GitHub Copilot reads it there; `.github/` is a protected build path                                                                                    |
-| `.cursor/rules/repository.mdc`                                      | Cursor reads rules from `.cursor/rules/`                                                                                                               |
-| `.claude/commands/`, `.claude/skills/`, `.agents/skills/`           | Claude Code and other agents load commands and skills from these folders                                                                               |
-| `deploy/oracle/README.md`, `RECOVERY.md`, `NEW_SUPABASE_PROJECT.md` | Deployment runbooks beside the files they operate; `deploy/` is a protected build path that agents may not change                                      |
+| `AGENTS.md`                                                         | Shared repository policy; Codex and compatible tools discover applicable root/nested files through their documented AGENTS mechanism                    |
+| `CLAUDE.md`                                                         | Claude Code native entrypoint; explicitly imports the shared policy with `@AGENTS.md`                                                                  |
+| `GEMINI.md`, `.gemini/settings.json`                                | Gemini CLI context entrypoint and discovery configuration; loads root and nested `AGENTS.md` plus `GEMINI.md` files                                   |
+| `.github/copilot-instructions.md`                                   | GitHub Copilot repository instruction entrypoint; delegates shared policy to `AGENTS.md`                                                               |
+| `.cursor/rules/repository.mdc`                                      | Cursor always-applied repository adapter; delegates policy to `AGENTS.md`                                                                              |
+| `.claude/commands/`, `.claude/skills/`, `.agents/skills/`           | Tool-native command and skill locations; `.agents/skills/` is canonical and `.claude/skills/` is its checked mirror                                   |
+| `deploy/oracle/README.md`, `RECOVERY.md`, `NEW_SUPABASE_PROJECT.md` | Deployment runbooks beside the files they operate; changes follow the R0–R4 risk and authorization rules in `AGENTS.md`                                |
 
 ## 1. Requirements
 
@@ -208,12 +208,14 @@ Each report is a point-in-time record. Even reports dated the same day can descr
 
 | Document                                                           | Purpose                                                                                                        |
 | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
-| [`../AGENTS.md`](../AGENTS.md)                                     | Coding-agent rules and workflow.                                                                               |
-| [`../CLAUDE.md`](../CLAUDE.md)                                     | Project instructions loaded into Claude Code, including the Reticle verification block.                        |
-| [`../GEMINI.md`](../GEMINI.md)                                     | Pointer to `AGENTS.md` for Gemini.                                                                             |
-| [`../RETICLE.md`](../RETICLE.md)                                   | Full Reticle verification rules.                                                                               |
-| [`../.claude/commands/reticle.md`](../.claude/commands/reticle.md) | `/reticle` skill: detect, connect, drive one flow, report.                                                     |
-| `../.claude/skills/` and `../.agents/skills/`                      | CodeRabbit review skills. The two folders are byte-identical on purpose: each agent tool reads its own folder. |
+| [`../AGENTS.md`](../AGENTS.md)                                     | Shared repository policy and authority for scope, permissions, risk, review and reporting.                     |
+| [`../CLAUDE.md`](../CLAUDE.md)                                     | Claude Code adapter; imports `AGENTS.md` and adds Claude-specific context and tool behavior.                    |
+| [`../GEMINI.md`](../GEMINI.md) and [`../.gemini/settings.json`](../.gemini/settings.json) | Gemini CLI adapter and context discovery; `context.fileName` loads root and nested `AGENTS.md` plus `GEMINI.md`. |
+| [`../.github/copilot-instructions.md`](../.github/copilot-instructions.md) | GitHub Copilot adapter; delegates shared policy to `AGENTS.md`.                                          |
+| [`../.cursor/rules/repository.mdc`](../.cursor/rules/repository.mdc) | Cursor always-applied adapter; delegates shared policy to `AGENTS.md`.                                         |
+| [`../.github/workflows/agent-review-gate.yml`](../.github/workflows/agent-review-gate.yml) | Verifies a completed independent review for the exact current PR head; must be required by repository branch protection. |
+| [`../.claude/commands/reticle.md`](../.claude/commands/reticle.md) | Optional `/reticle` procedure for relevant browser verification; setup remains optional and risk-gated.       |
+| `../.claude/skills/` and `../.agents/skills/`                      | Tool-native skill locations; `.agents/skills/` is canonical and `.claude/skills/` is a checked mirror.          |
 
 ## Conventions
 

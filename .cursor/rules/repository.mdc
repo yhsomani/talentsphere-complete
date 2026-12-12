@@ -1,6 +1,6 @@
 ---
-description: Repository-wide agent instructions and build-file protection
+description: Repository-wide agent instruction adapter
 alwaysApply: true
 ---
 
-Read and follow [AGENTS.md](../../AGENTS.md) before making changes. Its "Build files are read-only for AI agents" rule applies repository-wide, including setup and verification commands.
+Read and follow [AGENTS.md](../../AGENTS.md) before making changes. This file is a Cursor entrypoint only; the root policy owns permissions, R0–R4 risk classification, security boundaries, review requirements and completion reporting. Apply the relevant nested `AGENTS.md` for the files being changed. Do not add independent restrictions or override the canonical policy.

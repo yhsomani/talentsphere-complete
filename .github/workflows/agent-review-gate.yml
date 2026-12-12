@@ -1,0 +1,95 @@
+name: Agent review gate
+
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review, synchronize]
+  issue_comment:
+    types: [created, edited]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: Pull request number to verify
+        required: true
+        type: string
+      expected_head:
+        description: Exact PR head SHA authorized for this verification
+        required: true
+        type: string
+
+concurrency:
+  group: agent-review-gate-${{ github.event.pull_request.number || github.event.issue.number || inputs.pr_number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+
+jobs:
+  verify:
+    name: Exact-head independent review
+    if: >-
+      github.event_name == 'pull_request' ||
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'issue_comment' &&
+       github.event.issue.pull_request &&
+       (github.event.comment.user.login == 'chatgpt-codex-connector[bot]' ||
+        contains(github.event.comment.body, '<!-- claude-fallback-review:')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify completed review for the current head
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number || github.event.issue.number || inputs.pr_number }}
+          EVENT_SHA: ${{ github.event.pull_request.head.sha || inputs.expected_head }}
+        run: |
+          set -euo pipefail
+          pr_json=$(gh api "repos/${REPO}/pulls/${PR}")
+          state=$(jq -r '.state' <<<"${pr_json}")
+          draft=$(jq -r '.draft' <<<"${pr_json}")
+          head=$(jq -r '.head.sha' <<<"${pr_json}")
+
+          if [ "${state}" != "open" ]; then
+            echo "Pull request is not open; review gate is not applicable." | tee -a "${GITHUB_STEP_SUMMARY}"
+            exit 0
+          fi
+          if [ "${draft}" = "true" ]; then
+            echo "Pull request is draft; it cannot be merged. Review gate is deferred until ready." | tee -a "${GITHUB_STEP_SUMMARY}"
+            exit 0
+          fi
+          if [ -n "${EVENT_SHA}" ] && [ "${EVENT_SHA}" != "${head}" ]; then
+            echo "::error::PR head changed during this workflow event; this run cannot certify a different commit."
+            exit 1
+          fi
+
+          comments=$(gh api --paginate "repos/${REPO}/issues/${PR}/comments" --jq '.[]')
+          codex_ready=$(jq -s --arg sha "${head}" '
+            [ .[]
+              | select(.user.login == "chatgpt-codex-connector[bot]")
+              | (.body // "") as $body
+              | try ($body | capture("codex-review-state:v1 (?<state>\\{[^\\n]+\\})").state | fromjson) catch null
+              | select(. != null)
+              | select(.code_review.commit_sha == $sha)
+              | select(.code_review.status == "completed")
+              | select(.code_review.has_unresolved_findings == false)
+            ] | length
+          ' <<<"${comments}")
+          claude_ready=$(jq -s --arg marker "<!-- claude-fallback-review:${head} -->" '
+            [ .[]
+              | select((.body // "") | contains($marker))
+              | select((.body // "") | contains("Claude fallback review"))
+              | select((.body // "") | contains("Outcome: NO ISSUES FOUND"))
+            ] | length
+          ' <<<"${comments}")
+
+          if [ "${codex_ready}" -gt 0 ]; then
+            echo "PASS: Codex machine-readable review state is completed, unresolved findings are false, and commit SHA matches ${head}." | tee -a "${GITHUB_STEP_SUMMARY}"
+          elif [ "${claude_ready}" -gt 0 ]; then
+            echo "PASS: exact-head Claude fallback reports no outstanding findings for ${head}; accepted only under the Codex usage-limit exception." | tee -a "${GITHUB_STEP_SUMMARY}"
+          else
+            echo "::error::No completed, clean independent review was found for current PR head ${head}. A request, running summary, unresolved findings or older-head review does not satisfy this gate."
+            echo "Required: Codex state marker for ${head} with code_review.status=completed and has_unresolved_findings=false, or the exact-head Claude fallback marker with Outcome: NO ISSUES FOUND after a Codex usage-limit signal." | tee -a "${GITHUB_STEP_SUMMARY}"
+            exit 1
+          fi

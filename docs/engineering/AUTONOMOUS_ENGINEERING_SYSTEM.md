@@ -28,7 +28,7 @@ The following baseline was checked against the repository tree on main at commit
 | Product AI | apps/api/src/ai-routes.ts uses process-local conversation and usage Maps and calls generateCareerAssistantResponse; packages/domain/src/ai-gateway.ts implements deterministic local heuristics | It is not an external model gateway or autonomous engineering runtime |
 | Governance | GAP_REGISTER, IMPLEMENTATION_TRACKER, DECISIONS and docs/INDEX are established owners | New work must update these existing records, not create another backlog |
 | Build safety | AGENTS.md uses risk-based permissions: cross-module build, dependency and workflow configuration changes are R2; production credentials, security controls and destructive operations remain R3/R4 | Changes must be task-authorized, impact-analysed, minimally scoped and independently reviewed at the required risk level |
-| Delivery gates | Main ruleset id 25351558 is disabled; the current ready-after-CI run failed because GitHub rejected the GITHUB_TOKEN call to mark a PR ready | Prompts cannot enforce branch protection; owner-level GitHub configuration remains necessary |
+| Delivery gates | CI, Codex review request, Claude usage-limit fallback, and an exact-head review-gate workflow are present; the main ruleset was observed disabled in the 2026-12-13 audit | The review-gate workflow verifies a completed Codex summary or exact-head Claude fallback, but GitHub must separately require its check in an enabled ruleset; repository settings could not be changed through the available integration |
 
 The repository contains 1,141 tracked tree entries at the inspected tree SHA. This is an inventory count, not evidence that every file or every feature was functionally audited.
 
