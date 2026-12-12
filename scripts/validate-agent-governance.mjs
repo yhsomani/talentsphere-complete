@@ -36,8 +36,18 @@ for (const target of walk(mirror)) {
   }
 }
 
-const trackedRuntime = execFileSync("git", ["ls-files", ".omc"], { encoding: "utf8" }).trim();
-if (trackedRuntime) failures.push("Machine-local .omc runtime state is tracked by Git.");
+const trackedPaths = execFileSync("git", ["ls-files", "-z"], {
+  encoding: "utf8",
+});
+const trackedRuntime = trackedPaths
+  .split("\0")
+  .filter(Boolean)
+  .filter((path) => path.split(/[\\/]/).includes(".omc"));
+if (trackedRuntime.length) {
+  failures.push(
+    `Machine-local .omc runtime state is tracked by Git: ${trackedRuntime.join(", ")}`,
+  );
+}
 
 const agents = readFileSync("AGENTS.md", "utf8");
 if (/Build files are read-only for AI agents/i.test(agents)) {
@@ -51,12 +61,16 @@ const claude = readFileSync("CLAUDE.md", "utf8");
 if ((claude.match(/^# Claude Code instructions/gm) ?? []).length !== 1) {
   failures.push("CLAUDE.md must contain one canonical adapter heading.");
 }
-if (!claude.includes("Read AGENTS.md first")) failures.push("CLAUDE.md does not delegate policy to AGENTS.md.");
+if (!claude.includes("Read AGENTS.md first")) {
+  failures.push("CLAUDE.md does not delegate policy to AGENTS.md.");
+}
 
 if (failures.length) {
   console.error("Agent governance validation failed:");
   for (const failure of failures) console.error(`- ${failure}`);
   process.exitCode = 1;
 } else {
-  console.log("Agent governance validation passed: skill mirrors, runtime-state hygiene and policy adapters are consistent.");
+  console.log(
+    "Agent governance validation passed: skill mirrors, nested runtime-state hygiene and policy adapters are consistent.",
+  );
 }
