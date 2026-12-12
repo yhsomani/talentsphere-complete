@@ -5,11 +5,13 @@ name: Claude fallback review
 # Codex can review. The trigger is the connector's own comment, so there is no
 # quota guess: no Codex limit message, no Claude review.
 #
-# issue_comment runs the workflow from the default branch. The review is
-# read-only: the agent may read the PR and return one review, which a later step
-# posts; it cannot post or edit anything itself. It
-# is a less independent review than Codex (same model family as the author) and
-# says so; Codex must still review the head once it is available.
+# issue_comment runs the workflow from the default branch. A fallback is allowed
+# only when the triggering Codex comment contains exactly one full 40-character
+# commit SHA and that SHA is still the PR's current head. The workflow checks out
+# that immutable SHA and rechecks the PR head before posting the review.
+# The review is read-only and is less independent than Codex (same model family
+# as the author); under the documented usage-limit exception, this same-head
+# Claude review satisfies the required review gate.
 #
 # Secrets: the credential is passed only to the review step, never echoed,
 # never written to a file or step output (HAS_KEY is a boolean). The agent runs
@@ -50,11 +52,28 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
           PR: ${{ github.event.issue.number }}
+          COMMENT_ID: ${{ github.event.comment.id }}
           HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' || secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
         run: |
+          # Fetch the comment body through the API rather than interpolating
+          # untrusted multiline comment text into a shell script or environment.
+          comment_body=$(gh api "repos/${REPO}/issues/comments/${COMMENT_ID}" --jq .body)
+          mapfile -t signal_shas < <(grep -Eo '[0-9a-fA-F]{40}' <<<"$comment_body" | tr '[:upper:]' '[:lower:]' | sort -u)
+          if [ "${#signal_shas[@]}" -ne 1 ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Claude fallback skipped: Codex usage-limit comment must contain exactly one full 40-character commit SHA." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          signal_sha="${signal_shas[0]}"
           info=$(gh pr view "$PR" --repo "$REPO" --json headRefOid,isCrossRepository,state)
-          sha=$(jq -r .headRefOid <<<"$info")
+          sha=$(jq -r .headRefOid <<<"$info" | tr '[:upper:]' '[:lower:]')
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "signal_sha=$signal_sha" >> "$GITHUB_OUTPUT"
+          if [ "$signal_sha" != "$sha" ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Claude fallback skipped: Codex usage-limit signal is for $signal_sha but current PR head is $sha." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           marker="<!-- claude-fallback-review:${sha} -->"
           notice="<!-- claude-fallback-unconfigured:${sha} -->"
           if [ "$(jq -r .state <<<"$info")" != "OPEN" ]; then
@@ -81,7 +100,7 @@ jobs:
         if: steps.pr.outputs.run == 'true'
         uses: actions/checkout@v7
         with:
-          ref: refs/pull/${{ github.event.issue.number }}/head
+          ref: ${{ steps.pr.outputs.sha }}
           fetch-depth: 0
           persist-credentials: false
 
@@ -138,6 +157,12 @@ jobs:
           SHA: ${{ steps.pr.outputs.sha }}
           EXEC_FILE: ${{ steps.claude.outputs.execution_file }}
         run: |
+          current_sha=$(gh pr view "$PR" --repo "$REPO" --json headRefOid --jq .headRefOid | tr '[:upper:]' '[:lower:]')
+          expected_sha=$(tr '[:upper:]' '[:lower:]' <<<"$SHA")
+          if [ "$current_sha" != "$expected_sha" ]; then
+            echo "::error::Claude fallback review not posted: PR head changed from $expected_sha to $current_sha during review." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
           body=$(jq -r '(if type=="array" then . else [.] end) | map(select(.type=="result")) | last | .result // empty' "$EXEC_FILE")
           if [ -z "$body" ]; then
             echo "::error::The Claude review produced no text, so nothing was posted."
