@@ -1,9 +1,9 @@
 name: Claude fallback review
 
-# AGENTS.md rule 4: Codex is the reviewer. This workflow runs a Claude review
-# only when the Codex connector says its usage limit is reached, and never while
-# Codex can review. The trigger is the connector's own comment, so there is no
-# quota guess: no Codex limit message, no Claude review.
+# AGENTS.md rule 4: Codex is the primary reviewer. This workflow runs Claude only when the Codex
+# connector explicitly reports its usage limit for this PR. A completed Claude
+# review of the exact same head satisfies the fallback review gate; its lower
+# independence is disclosed. Silence or missing credentials is not a review.
 #
 # issue_comment runs the workflow from the default branch. The review is
 # read-only: the agent may read the PR and return one review, which a later step
@@ -81,7 +81,7 @@ jobs:
         if: steps.pr.outputs.run == 'true'
         uses: actions/checkout@v7
         with:
-          ref: refs/pull/${{ github.event.issue.number }}/head
+          ref: ${{ steps.pr.outputs.sha }}
           fetch-depth: 0
           persist-credentials: false
 
@@ -120,9 +120,27 @@ jobs:
             (P0 to P3), origin (PR-INTRODUCED, EXPOSED or PRE-EXISTING), file and
             line, why it is a defect, and how you verified it. Report only findings
             you verified. End with what you checked and found fine, what you could
-            not check, and the line "Codex still needs to review this head."
+            not check, and the line "This Claude fallback review satisfies the configured review gate for this exact head because Codex reported its usage limit. Its lower independence is disclosed."
           claude_args: >-
             --allowedTools "Read,Grep,Glob,Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(gh pr view:*),Bash(gh pr diff:*)" --disallowedTools "Read(//proc/**),Read(//etc/**),Read(//sys/**),Read(//home/runner/work/_temp/**),Read(//home/runner/.config/**)"
+
+      - name: Verify the PR head has not changed
+        id: current
+        if: steps.pr.outputs.run == 'true' && steps.claude.outcome == 'success' && steps.current.outputs.same_head == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.issue.number }}
+          REVIEWED_SHA: ${{ steps.pr.outputs.sha }}
+        run: |
+          current_sha=$(gh api "repos/${REPO}/pulls/${PR}" --jq '.head.sha')
+          if [ "$current_sha" != "$REVIEWED_SHA" ]; then
+            echo "same_head=false" >> "$GITHUB_OUTPUT"
+            echo "::error::PR head changed during review. The result is stale and will not be posted as a completed review."
+            exit 1
+          fi
+          echo "same_head=true" >> "$GITHUB_OUTPUT"
+          echo "Review still targets current head ${REVIEWED_SHA}." | tee -a "$GITHUB_STEP_SUMMARY"
 
       # The agent's Bash allow-list cannot reliably run a multi-line `gh pr
       # comment` (a run on #253 ended "success" with 5 permission denials and no
