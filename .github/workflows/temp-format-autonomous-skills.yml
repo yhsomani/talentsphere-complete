@@ -1,0 +1,50 @@
+name: Temporary autonomous skill formatter
+
+on:
+  push:
+    branches:
+      - fix/review-fallback-policy-and-prettier
+
+permissions:
+  contents: read
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 11.29.0
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install locked dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Format exactly the mirrored autonomous-engineering skills
+        run: |
+          test "$(pnpm exec prettier --version)" = "3.10.2"
+          pnpm exec prettier --write \
+            .agents/skills/autonomous-engineering/SKILL.md \
+            .claude/skills/autonomous-engineering/SKILL.md
+          cmp --silent \
+            .agents/skills/autonomous-engineering/SKILL.md \
+            .claude/skills/autonomous-engineering/SKILL.md
+
+      - name: Upload formatted files
+        uses: actions/upload-artifact@v7
+        with:
+          name: formatted-autonomous-engineering-skills
+          path: |
+            .agents/skills/autonomous-engineering/SKILL.md
+            .claude/skills/autonomous-engineering/SKILL.md
+          if-no-files-found: error
+          retention-days: 1
