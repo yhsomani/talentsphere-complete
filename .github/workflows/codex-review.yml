@@ -60,9 +60,10 @@ jobs:
       - name: Say when marking ready was refused
         if: steps.ready.outcome == 'failure'
         run: |
-          echo "::warning::GITHUB_TOKEN could not mark the draft ready. Codex skips drafts, so nothing will review it until it is marked ready (GAP-266)." | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "::warning::GITHUB_TOKEN could not mark the draft ready. Codex skips drafts. The PR remains unreviewed; no review request or retry will be sent until it is marked ready (GAP-266)." | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Comment "@codex review"
+        if: steps.ready.outcome != 'failure'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
@@ -81,6 +82,7 @@ jobs:
       # usage-limit comment. A new push cancels this wait (see concurrency) and
       # gets its own request. Stops early if the PR is closed or is a draft.
       - name: Ask Codex again if it stays silent
+        if: steps.ready.outcome != 'failure'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
