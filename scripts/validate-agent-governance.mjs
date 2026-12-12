@@ -57,6 +57,19 @@ if (!agents.includes("R0 — trivial") || !agents.includes("R4 — production/de
   failures.push("AGENTS.md risk classification is missing or incomplete.");
 }
 
+const codexWorkflow = readFileSync(".github/workflows/codex-review.yml", "utf8");
+if (!codexWorkflow.includes('gh pr view "$PR" --repo "$REPO" --json isDraft --jq')) {
+  failures.push("Codex review workflow must inspect the live pull-request draft state.");
+}
+const readyGate = "steps.pr_state.outputs.is_draft == 'false'";
+const readyGateCount = codexWorkflow.split(readyGate).length - 1;
+if (readyGateCount !== 2) {
+  failures.push("Both the Codex review request and retry must be gated on the live PR being ready.");
+}
+if (!codexWorkflow.includes('gh pr view "$PR" --repo "$REPO" --json state,isDraft')) {
+  failures.push("Codex review retries must stop when the PR is closed or converted to draft.");
+}
+
 const claude = readFileSync("CLAUDE.md", "utf8");
 if ((claude.match(/^# Claude Code instructions/gm) ?? []).length !== 1) {
   failures.push("CLAUDE.md must contain one canonical adapter heading.");
