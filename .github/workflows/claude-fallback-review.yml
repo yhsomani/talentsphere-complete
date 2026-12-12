@@ -39,10 +39,6 @@ permissions:
 jobs:
   review:
     name: Claude fallback review
-    outputs:
-      run: ${{ steps.pr.outputs.run }}
-      pr_number: ${{ steps.pr.outputs.pr_number }}
-      sha: ${{ steps.pr.outputs.sha }}
     if: >-
       github.event.issue.pull_request &&
       github.event.comment.user.login == 'chatgpt-codex-connector[bot]' &&
@@ -61,7 +57,6 @@ jobs:
         run: |
           # Fetch the comment body through the API rather than interpolating
           # untrusted multiline comment text into a shell script or environment.
-          echo "pr_number=$PR" >> "$GITHUB_OUTPUT"
           comment_body=$(gh api "repos/${REPO}/issues/comments/${COMMENT_ID}" --jq .body)
           mapfile -t signal_shas < <(grep -Eo '[0-9a-fA-F]{40}' <<<"$comment_body" | tr '[:upper:]' '[:lower:]' | sort -u)
           if [ "${#signal_shas[@]}" -ne 1 ]; then
@@ -201,25 +196,3 @@ jobs:
           REVIEW: ${{ steps.claude.outcome }}
         run: |
           echo "Run summary: fallback ran=${RUN:-unknown}, Claude step=${REVIEW:-not run}." | tee -a "$GITHUB_STEP_SUMMARY"
-
-  dispatch-review-gate:
-    name: Dispatch exact-head review gate
-    needs: review
-    if: needs.review.result == 'success' && needs.review.outputs.run == 'true'
-    permissions:
-      actions: write
-      contents: read
-    runs-on: ubuntu-latest
-    timeout-minutes: 3
-    steps:
-      - name: Dispatch exact-head review gate
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REPO: ${{ github.repository }}
-          PR: ${{ needs.review.outputs.pr_number }}
-          SHA: ${{ needs.review.outputs.sha }}
-        run: |
-          gh workflow run agent-review-gate.yml --repo "$REPO" --ref main \
-            -f pr_number="$PR" -f expected_head="$SHA"
-          echo "Dispatched exact-head review gate for PR #$PR at $SHA."
-
