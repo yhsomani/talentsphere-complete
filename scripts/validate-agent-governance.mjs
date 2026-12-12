@@ -195,7 +195,7 @@ if (!codexWorkflow.includes("Reviewed head: ${SHA}")) {
 }
 
 const reviewGate = readFileSync(".github/workflows/agent-review-gate.yml", "utf8");
-for (const required of ["codex-review-state:v1", "has_unresolved_findings", "completed", "claude-fallback-review:", "Outcome: NO ISSUES FOUND", "pull_request", "issue_comment", "workflow_dispatch", "inputs.expected_head"]) {
+for (const required of ["codex-review-state:v1", "has_unresolved_findings", "completed", "claude-fallback-review:", "github-actions[bot]", "Outcome: NO ISSUES FOUND", "pull_request", "issue_comment", "workflow_dispatch", "inputs.expected_head"]) {
   if (!reviewGate.includes(required)) {
     fail(`Exact-head review gate is missing required marker: ${required}`);
   }
