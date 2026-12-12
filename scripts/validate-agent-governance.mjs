@@ -61,8 +61,9 @@ const codexWorkflow = readFileSync(".github/workflows/codex-review.yml", "utf8")
 if (!codexWorkflow.includes('gh pr view "$PR" --repo "$REPO" --json isDraft --jq')) {
   failures.push("Codex review workflow must inspect the live pull-request draft state.");
 }
-const readyGates = codexWorkflow.match(/steps\\.pr_state\\.outputs\\.is_draft == 'false'/g) ?? [];
-if (readyGates.length !== 2) {
+const readyGate = "steps.pr_state.outputs.is_draft == 'false'";
+const readyGateCount = codexWorkflow.split(readyGate).length - 1;
+if (readyGateCount !== 2) {
   failures.push("Both the Codex review request and retry must be gated on the live PR being ready.");
 }
 if (!codexWorkflow.includes('gh pr view "$PR" --repo "$REPO" --json state,isDraft')) {
