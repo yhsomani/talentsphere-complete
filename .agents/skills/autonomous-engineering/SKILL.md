@@ -108,13 +108,13 @@ Do not silently broaden scope. Do not weaken tests, security controls, access ru
 
 ### 6. Risk gates
 
-| Risk                                                                                             | Default authority                                                                |
-| ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
-| R0 trivial and fully reversible                                                                  | Execute and verify                                                               |
-| R1 localized and reversible                                                                      | Execute and verify                                                               |
-| R2 cross-module but backward-compatible and reversible                                           | Execute only when the task clearly authorizes it; otherwise request approval. Require impact analysis and independent review                  |
-| R3 authentication, authorization, payments, sensitive data, schema migration, or public contract | Stop before the consequential change; present the decision and required approval |
-| R4 production, destructive, irreversible, or externally consequential                            | Never execute without explicit, specific authorization                           |
+| Risk                                                                                             | Default authority                                                                                                            |
+| ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| R0 trivial and fully reversible                                                                  | Execute and verify                                                                                                           |
+| R1 localized and reversible                                                                      | Execute and verify                                                                                                           |
+| R2 cross-module but backward-compatible and reversible                                           | Execute only when the task clearly authorizes it; otherwise request approval. Require impact analysis and independent review |
+| R3 authentication, authorization, payments, sensitive data, schema migration, or public contract | Stop before the consequential change; present the decision and required approval                                             |
+| R4 production, destructive, irreversible, or externally consequential                            | Never execute without explicit, specific authorization                                                                       |
 
 The AGENTS.md risk-based permission policy is authoritative. The user's task may authorize changes reasonably necessary to its scope, but does not authorize production actions, destructive data operations, secret access or unrelated scope expansion.
 
