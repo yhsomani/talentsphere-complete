@@ -173,10 +173,8 @@ if (/Build files are read-only|build-file protection|protected build files/i.tes
 }
 
 const governanceWorkflow = readFileSync(".github/workflows/agent-governance.yml", "utf8");
-for (const required of ['"**/AGENTS.md"', '".cursor/rules/**"', '".gemini/**"', '"skills-lock.json"', '".github/workflows/**"']) {
-  if (!governanceWorkflow.includes(required)) {
-    fail(`Agent governance workflow path filters are missing ${required}.`);
-  }
+if (!governanceWorkflow.includes("pull_request:") || governanceWorkflow.includes("paths:")) {
+  fail("Agent governance validation must run on every pull request so it can be required by branch protection.");
 }
 
 const codexWorkflow = readFileSync(".github/workflows/codex-review.yml", "utf8");
