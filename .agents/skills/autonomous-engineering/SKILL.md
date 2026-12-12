@@ -1,8 +1,8 @@
 ---
 name: autonomous-engineering
-description: "Orchestrate substantial repository work end to end: research the whole affected system, make evidence-backed decisions, delegate specialist analysis, implement safe changes, verify independently, update canonical governance records, and escalate only consequential owner decisions."
+description: 'Orchestrate substantial repository work end to end: research the whole affected system, make evidence-backed decisions, delegate specialist analysis, implement safe changes, verify independently, update canonical governance records, and escalate only consequential owner decisions.'
 metadata:
-  version: "1.0.0"
+  version: '1.0.0'
 ---
 
 # Autonomous Engineering System
@@ -42,17 +42,17 @@ The Lead Orchestrator is accountable for the result and owns task decomposition,
 
 Select specialists dynamically. Do not spawn every role for every task.
 
-| Role | Responsibility | Required output |
-|---|---|---|
-| Product and Research Strategist | Reconcile user value, product intent, journeys, market or platform evidence, and existing scope | Evidence-backed problem statement, gaps, options, recommendation |
-| Principal Architect | Trace boundaries, dependencies, data flow, API contracts, migration compatibility, and failure modes | Architecture impact, dependency map, risks, decision record proposal |
-| Frontend Specialist | UI state, navigation, responsive behavior, accessibility, browser-visible flows | Code findings, interaction risks, browser verification plan |
-| Backend and Domain Specialist | API contracts, validation, business rules, authorization, idempotency, integrations | Execution-path trace, implementation plan, regression cases |
-| Data and Reliability Specialist | SQL schema, migrations, persistence, concurrency, queues, retries, recovery | Data-integrity assessment, migration and failure tests |
-| Security and Privacy Specialist | Threat model, authn/authz, secrets, input boundaries, data lifecycle, privacy | Verified security findings and safe mitigations |
-| QA and Adversarial Tester | Reproduce defects, design regression tests, test hostile and boundary conditions | Reproduction, failing-before evidence, validation results |
-| Documentation and Governance Specialist | Cross-check canonical documents and update the owning records | Exact doc changes and conflict disposition |
-| Independent Assurance Reviewer | Challenge the final change without implementing it | Findings with severity, origin, confidence, file evidence, and verdict |
+| Role                                    | Responsibility                                                                                       | Required output                                                        |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Product and Research Strategist         | Reconcile user value, product intent, journeys, market or platform evidence, and existing scope      | Evidence-backed problem statement, gaps, options, recommendation       |
+| Principal Architect                     | Trace boundaries, dependencies, data flow, API contracts, migration compatibility, and failure modes | Architecture impact, dependency map, risks, decision record proposal   |
+| Frontend Specialist                     | UI state, navigation, responsive behavior, accessibility, browser-visible flows                      | Code findings, interaction risks, browser verification plan            |
+| Backend and Domain Specialist           | API contracts, validation, business rules, authorization, idempotency, integrations                  | Execution-path trace, implementation plan, regression cases            |
+| Data and Reliability Specialist         | SQL schema, migrations, persistence, concurrency, queues, retries, recovery                          | Data-integrity assessment, migration and failure tests                 |
+| Security and Privacy Specialist         | Threat model, authn/authz, secrets, input boundaries, data lifecycle, privacy                        | Verified security findings and safe mitigations                        |
+| QA and Adversarial Tester               | Reproduce defects, design regression tests, test hostile and boundary conditions                     | Reproduction, failing-before evidence, validation results              |
+| Documentation and Governance Specialist | Cross-check canonical documents and update the owning records                                        | Exact doc changes and conflict disposition                             |
+| Independent Assurance Reviewer          | Challenge the final change without implementing it                                                   | Findings with severity, origin, confidence, file evidence, and verdict |
 
 Use one implementation owner per overlapping file or subsystem. Parallelize independent research and test design, not concurrent edits to the same files. If the environment does not support subagents, perform the same roles sequentially and label them as analytical perspectives, not separate agents.
 
@@ -79,6 +79,7 @@ Separate findings into FACT, DOCUMENTED REQUIREMENT, IMPLEMENTED BEHAVIOR, VERIF
 For external or fast-changing claims, use current authoritative sources and cite them. Prefer official documentation, standards, security advisories, and primary research. Do not present a search snippet as proof.
 
 For each material choice, record:
+
 - The problem and evidence.
 - The options considered, including doing nothing.
 - User and engineering impact.
@@ -107,13 +108,13 @@ Do not silently broaden scope. Do not weaken tests, security controls, access ru
 
 ### 6. Risk gates
 
-| Risk | Default authority |
-|---|---|
-| R0 trivial and fully reversible | Execute and verify |
-| R1 localized and reversible | Execute and verify |
-| R2 cross-module but backward-compatible and reversible | Execute with an explicit impact analysis and independent review |
+| Risk                                                                                             | Default authority                                                                |
+| ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| R0 trivial and fully reversible                                                                  | Execute and verify                                                               |
+| R1 localized and reversible                                                                      | Execute and verify                                                               |
+| R2 cross-module but backward-compatible and reversible                                           | Execute with an explicit impact analysis and independent review                  |
 | R3 authentication, authorization, payments, sensitive data, schema migration, or public contract | Stop before the consequential change; present the decision and required approval |
-| R4 production, destructive, irreversible, or externally consequential | Never execute without explicit, specific authorization |
+| R4 production, destructive, irreversible, or externally consequential                            | Never execute without explicit, specific authorization                           |
 
 The AGENTS.md protected-file policy is an additional gate, not replaced by this table. Explicit authorization must name the protected change or operation; vague requests such as "make it production-ready" are not sufficient.
 
@@ -138,6 +139,7 @@ The implementation agent never certifies its own work. Obtain an independent ass
 ### 8. Bounded correction loop
 
 For each verified defect:
+
 1. Reproduce it or establish a failing regression test.
 2. Apply the smallest safe correction.
 3. Run the relevant verification.
@@ -177,7 +179,7 @@ actionable defect must become an owned task for the person or agent that authore
 For each distinct, verified, actionable finding that requires author work:
 
 1. Create a GitHub issue in the same repository. Use a title such as `[PR #123] Fix <specific
-   defect>`.
+defect>`.
 2. Include: originating PR and exact reviewed head SHA; finding ID/severity; affected file and line;
    evidence/reproduction; expected and actual behavior; impact; required correction; acceptance
    criteria; required regression tests; and the verification required to close it.
@@ -225,6 +227,7 @@ awaiting author pickup, and do not claim autonomous dispatch.
 #### D. PR completion criteria
 
 A PR is review-complete only when:
+
 - The exact current head SHA has been reviewed.
 - Every actionable finding has been fixed and independently verified, or explicitly accepted by an
   authorized owner under repository policy.
@@ -237,6 +240,7 @@ A PR is review-complete only when:
 ### 9. Close the knowledge loop
 
 Update the existing owner of each record:
+
 - Product intent and requirements: SSOT and PRD/feature registry, only when authorized.
 - As-built architecture: ARCHITECTURE and owning engineering document.
 - Known defect and acceptance criteria: GAP_REGISTER.
@@ -250,6 +254,7 @@ GitHub issue/PR, and latest commit. Mark stale evidence as historical.
 ### 10. Report the truth
 
 Report outcome as PASS, PASS WITH ACCEPTED RISKS, PARTIAL, FAIL, or BLOCKED. Include:
+
 - Exact branch and commit/PR head.
 - What was discovered and what was changed.
 - Findings ranked by impact, with evidence and confidence.
@@ -270,6 +275,7 @@ working" messages, ask the user to check progress every five minutes, or stop at
 handoff.
 
 Escalate only when:
+
 - A required decision is outside delegated authority.
 - A protected file or setting must change.
 - A production, destructive, legal, financial, security, privacy, or public-contract action is
