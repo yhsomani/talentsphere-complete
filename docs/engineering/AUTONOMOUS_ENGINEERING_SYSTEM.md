@@ -7,6 +7,8 @@
 **Implementation skill:** autonomous-engineering  
 **Review specification:** CODE_REVIEW_SPEC.md
 
+This document owns the target operating architecture, role model, governance rationale and capability boundaries. The executable task workflow belongs to `.agents/skills/autonomous-engineering/SKILL.md`; detailed review procedure belongs to `docs/engineering/CODE_REVIEW_SPEC.md`; permissions and approval authority remain in `AGENTS.md`. Do not copy this design document wholesale into agent context.
+
 ## 1. Objective
 
 TalentSphere needs an engineering system that can take a substantial task from incomplete request to a verified outcome with minimal owner interruption. The system must research the actual product and repository, make explicit decisions, coordinate specialist work, implement within delegated authority, challenge its own assumptions, verify behavior, and keep project knowledge current.
