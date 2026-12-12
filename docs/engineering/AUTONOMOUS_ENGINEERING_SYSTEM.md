@@ -145,7 +145,7 @@ Every validation result must be one of PASSED, FAILED, NOT RUN, BLOCKED or PARTI
 
 Regression tests must fail without the fix. Concurrent flows must test both orderings. Persistence work must include real PostgreSQL roundtrip/restart/isolation tests where relevant. UI changes require real browser verification and Reticle as directed by repository policy.
 
-The implementation agent is not the reviewer. Follow the existing review order: Codex is the primary independent reviewer; Claude is the fallback only after Codex explicitly reports its usage limit. A review request or a workflow success does not prove a review was completed. Review evidence must identify the current PR head SHA.
+The implementation agent is not the reviewer. Codex is the mandatory primary independent reviewer and must complete a review of the exact current PR head. Claude is the fallback reviewer only after Codex explicitly reports its usage limit. Specialist agents and human assurance passes are supplemental only: they may add evidence but cannot replace or satisfy the Codex review gate. A review request or workflow success does not prove a review was completed. Review evidence must identify the current PR head SHA. Automated and agent reviewers must never submit an `APPROVE` review for any pull request; a clean review is recorded with a non-approving comment or status.
 
 The pipeline must not remove or soften failing tests, relax security controls, relabel a simulated behavior as real, or turn a blocked check into a pass.
 
@@ -164,7 +164,7 @@ Do not create issues for speculative concerns, personal style preferences or dup
 
 **Author ownership is mandatory.** The reviewer identifies, documents and verifies; the PR author implements. Do not silently reassign the implementation to the reviewer. If the author is an agent, invoke the same originating agent through a supported dispatch mechanism. An issue assignment or `@mention` alone does not prove agent execution. If no dispatch mechanism exists, leave the task assigned to the author and report it as awaiting pickup.
 
-A review is anchored to a commit SHA. Any new commit requires re-review of the latest head; previous approval does not carry forward. Never merge automatically. A clean review only makes the PR eligible for the repository's normal merge policy.
+A review is anchored to a commit SHA. Any new commit requires re-review of the latest head; previous review evidence does not carry forward.
 
 ## 7. Memory and single source of truth
 
