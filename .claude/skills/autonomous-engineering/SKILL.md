@@ -148,7 +148,7 @@ Default to no more than two repair rounds per issue. If a finding survives, a ch
 
 ### 8A. Pull-request author remediation loop
 
-This remediation loop applies to every PR, but it does not change the mandatory independent-review gate: Codex is the primary reviewer and must complete a review of the exact current PR head. Claude may act as the fallback reviewer only after Codex explicitly reports that its usage limit has been reached. Specialist agents and human assurance passes are supplemental only; they may provide additional evidence, but they must never replace or satisfy the required Codex review. A review request is not a completed review. The goal is not merely to report defects: every verified, actionable defect must become an owned task for the person or agent that authored the PR.
+This remediation loop applies to every PR, but it does not change the mandatory independent-review gate. Codex is the primary reviewer and must review the exact current PR head. If Codex explicitly reports its usage limit for that head, the Claude fallback review of the same head satisfies the review gate; do not wait for Codex. Otherwise, Codex must complete the review. Specialist agents and human assurance passes are supplemental only and cannot replace the required reviewer. A review request is not a completed review. The goal is not merely to report defects: every verified, actionable defect must become an owned task for the person or agent that authored the PR.
 
 #### A. Review the exact PR head
 
