@@ -117,7 +117,7 @@ Use the R0-R4 definitions in AGENTS.md and CODE_REVIEW_SPEC.md. The following su
 | R3 | Owner approval before changes to auth/authz, payment, sensitive data, schema migrations or public contracts |
 | R4 | Explicit authorization required before production, destructive, irreversible or externally consequential action |
 
-The protected-file rule remains independent and mandatory. Protected files include package manifests and lockfiles, compiler/bundler/test configs, CI workflows, deployment infrastructure, build scripts and generated outputs. This general system implementation does not authorize editing them.
+There is no independent blanket protected-file prohibition. Classify each proposed change using the R0-R4 model in AGENTS.md. Workflow, build, dependency and deployment configuration changes are R2 when cross-module and backward-compatible; they may proceed when the user's task clearly authorizes that scope, with impact analysis, a minimal diff, affected-consumer validation and independent review. If the task does not clearly authorize the change class, obtain approval before editing. Security-sensitive deployment controls, production credentials, destructive migrations and other critical boundaries remain R3 or R4 and require the corresponding explicit authorization. Generated outputs and machine-local runtime state must not be committed.
 
 ### 5.3 No-five-minute-check-in behavior
 
