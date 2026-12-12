@@ -62,8 +62,25 @@ jobs:
         run: |
           echo "::warning::GITHUB_TOKEN could not mark the draft ready. Codex skips drafts. The PR remains unreviewed; no review request or retry will be sent until it is marked ready (GAP-266)." | tee -a "$GITHUB_STEP_SUMMARY"
 
-      - name: Comment "@codex review"
+      # The event payload can describe a draft even after a successful ready
+      # transition, and synchronize events can arrive while a PR remains draft.
+      # Read the live PR state before requesting review on every event.
+      - name: Confirm the pull request is ready
+        id: pr_state
         if: steps.ready.outcome != 'failure'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          is_draft=$(gh pr view "$PR" --repo "$REPO" --json isDraft --jq '.isDraft')
+          echo "is_draft=$is_draft" >> "$GITHUB_OUTPUT"
+          if [ "$is_draft" = "true" ]; then
+            echo "::warning::PR is still a draft; no Codex request or retry will be sent." | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Comment "@codex review"
+        if: steps.ready.outcome != 'failure' && steps.pr_state.outputs.is_draft == 'false'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
@@ -82,7 +99,7 @@ jobs:
       # usage-limit comment. A new push cancels this wait (see concurrency) and
       # gets its own request. Stops early if the PR is closed or is a draft.
       - name: Ask Codex again if it stays silent
-        if: steps.ready.outcome != 'failure'
+        if: steps.ready.outcome != 'failure' && steps.pr_state.outputs.is_draft == 'false'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
