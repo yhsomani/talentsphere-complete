@@ -1,3 +1,3 @@
-# Repository instructions
+# GitHub Copilot instructions
 
-Read and follow [AGENTS.md](../AGENTS.md) before making changes. Its "Build files are read-only for AI agents" rule applies repository-wide, including setup and verification commands.
+Read and follow the repository-root AGENTS.md before acting. It is the canonical policy for scope, permissions, security, risk classification, independent review, validation and reporting. Do not duplicate or override it here.
