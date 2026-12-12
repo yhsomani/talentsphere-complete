@@ -148,7 +148,7 @@ Default to no more than two repair rounds per issue. If a finding survives, a ch
 
 ### 8A. Pull-request author remediation loop
 
-This loop is mandatory for every PR review, whether the reviewer is Codex, Claude fallback, a specialist agent, or a human-requested assurance pass. The goal is not merely to report defects: every verified, actionable defect must become an owned task for the person or agent that authored the PR.
+This remediation loop applies to every PR, but it does not change the mandatory independent-review gate: Codex is the primary reviewer and must complete a review of the exact current PR head. Claude may act as the fallback reviewer only after Codex explicitly reports that its usage limit has been reached. Specialist agents and human assurance passes are supplemental only; they may provide additional evidence, but they must never replace or satisfy the required Codex review. A review request is not a completed review. The goal is not merely to report defects: every verified, actionable defect must become an owned task for the person or agent that authored the PR.
 
 #### A. Review the exact PR head
 
@@ -167,7 +167,7 @@ For each distinct, verified, actionable finding that requires author work:
 3. Assign the issue to the PR author login returned by GitHub. Do not assign to a guessed username, reviewer, or repository owner merely because the author cannot be assigned.
 4. Link the issue from the PR review and from a PR conversation comment that explicitly mentions the author. Group related findings only when one implementation and one verification can close them without hiding distinct defects. Otherwise create separate issues.
 5. If GitHub refuses issue creation or assignment, report the exact failure. Still submit a `REQUEST_CHANGES` review with the finding details and mention the PR author in the PR conversation. Never claim that an unassigned task is owned.
-6. Submit `REQUEST_CHANGES` when any blocking or required correction remains. A clean review may use the repository's approved review action, but do not approve or merge your own work.
+6. Submit `REQUEST_CHANGES` when any blocking or required correction remains. When no changes are required, publish a non-approving review comment or status only. Automated and agent reviewers must never submit an `APPROVE` review for any pull request, including another author's PR. Never approve or merge a PR.
 
 The issue assignee is the PR author, not automatically the reviewer. If the PR author is an agent identity, route the task back through that same originating agent/session using a supported dispatch or wake-up mechanism. A GitHub issue assignment or mention alone is not proof that an agent was invoked. If no supported callback exists, leave the issue assigned, clearly mark execution as awaiting author pickup, and do not claim autonomous dispatch.
 
