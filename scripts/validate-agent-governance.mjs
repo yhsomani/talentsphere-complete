@@ -195,22 +195,17 @@ if (!codexWorkflow.includes("Reviewed head: ${SHA}")) {
 }
 
 const reviewGate = readFileSync(".github/workflows/agent-review-gate.yml", "utf8");
-for (const required of ["codex-review-state:v1", "has_unresolved_findings", "completed", "claude-fallback-review:", "github-actions[bot]", "Outcome: NO ISSUES FOUND", "pull_request", "issue_comment", "workflow_dispatch", "inputs.expected_head"]) {
+for (const required of ["codex-review-state:v1", "has_unresolved_findings", "completed", "claude-fallback-review:", "github-actions[bot]", "Outcome: NO ISSUES FOUND", "pull_request", "sleep 30"]) {
   if (!reviewGate.includes(required)) {
     fail(`Exact-head review gate is missing required marker: ${required}`);
   }
 }
 
 const fallbackWorkflow = readFileSync(".github/workflows/claude-fallback-review.yml", "utf8");
-const fallbackWorkflowPermissions = fallbackWorkflow.split("jobs:", 1)[0];
-if (fallbackWorkflowPermissions.includes("actions: write") ||
-    !fallbackWorkflow.includes("dispatch-review-gate:") ||
-    !fallbackWorkflow.includes("needs: review") ||
-    !fallbackWorkflow.includes("actions: write") ||
-    !fallbackWorkflow.includes("gh workflow run agent-review-gate.yml") ||
-    !fallbackWorkflow.includes("expected_head=\"$SHA\"") ||
+if (fallbackWorkflow.includes("actions: write") ||
+    fallbackWorkflow.includes("dispatch-review-gate:") ||
     !fallbackWorkflow.includes("Outcome: NO ISSUES FOUND")) {
-  fail("Claude fallback must keep workflow-dispatch permission isolated to its dispatch job and provide a machine-verifiable clean-review outcome.");
+  fail("Claude fallback must remain read-only and provide a machine-verifiable clean-review outcome; the polling gate must not require extra workflow-dispatch permissions.");
 }
 
 const migrationRules = readFileSync("supabase/migrations/AGENTS.md", "utf8");
