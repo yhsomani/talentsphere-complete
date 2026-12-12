@@ -1,182 +1,43 @@
-## Repository instructions
+# Claude Code instructions
 
-Read and follow [AGENTS.md](./AGENTS.md) before making changes. Its "Build files are read-only for AI agents" rule applies to all work, including setup and verification commands.
+Read AGENTS.md first. It is the canonical repository policy for all coding agents; this file is only a Claude Code adapter and must not restate or override shared permissions, review gates, security controls or completion rules.
 
-# TalentSphere
+## Repository context
 
-A PWA-first career platform where candidates prove their skills and work history, and recruiters, hiring managers and institutions review that evidence.
+TalentSphere is a PWA-first career platform.
+- Web: React 19, TypeScript, Vite, React Router (apps/web).
+- API: Fastify 5 modular monolith (apps/api), Zod contracts (packages/contracts), domain rules (packages/domain).
+- Data: PostgreSQL via pg; SQL migrations in supabase/migrations.
+- Worker: apps/worker; background jobs use PostgreSQL locking.
+- Auth: self-issued HMAC session tokens; Supabase Auth is not used.
+- Payments: Stripe integration is disabled unless explicitly configured.
+- Read docs/ARCHITECTURE.md for implemented behavior and docs/SSOT.md for intended product behavior.
 
-## Stack
+## Task workflow
 
-- Web: React 19, TypeScript, Vite, react-router-dom (`apps/web`). Server state is a small `fetch` helper; there is no TanStack Query.
-- API: Fastify 5 modular monolith (`apps/api`), Zod contracts (`packages/contracts`), pure business rules (`packages/domain`).
-- Data: PostgreSQL via `pg`. SQL migrations in `supabase/migrations` (68 files), applied by `pnpm db:migrate`. The core career loop is persisted; other API modules are in memory and labelled `ephemeral`.
-- Worker: `apps/worker` claims `background_jobs` with `FOR UPDATE SKIP LOCKED`.
-- Auth: self-issued HMAC session tokens (`packages/domain/src/auth.ts`). Supabase Auth is not used.
-- Payments: Stripe Checkout, Customer Portal and a signed webhook, active only with `BILLING_MODE=stripe` and the `STRIPE_*` settings (default `disabled`). Billing state is durable in Postgres. Email: opt-in Brevo (behind a provider-independent service in `apps/worker/src/email`) for transactional work-history messages; development uses the labelled dev outbox. Live delivery is not established by source.
+1. Read AGENTS.md and relevant canonical docs before planning.
+2. Inspect implementation, callers, tests and working-tree changes before editing.
+3. Define scope, acceptance criteria, risk class and validation plan.
+4. Make the smallest complete change; preserve unrelated work.
+5. Add regression coverage for defects and test relevant failure paths.
+6. Run applicable checks and report exact commands/results. Never claim a check ran when it did not.
+7. Update canonical documentation/registers when the change affects them.
+8. Obtain independent review for PRs and follow the exact-head review policy in AGENTS.md.
 
-Read `docs/ARCHITECTURE.md` (what is built) before changing code. `docs/SSOT.md` is the intent, not a status report.
+## Project conventions
+
+- Business rules belong in packages/domain; routes must not duplicate them.
+- Request/response schemas belong in packages/contracts.
+- Preserve authorization, RLS, rate limits and persistence honesty.
+- Follow docs/engineering/CODE_STYLE.md and design tokens in packages/ui/src/tokens.ts.
+- Establish feature status from code using docs/INDEX.md, not plans or dated reports.
 
 ## Commands
 
-- Install: `pnpm install` (pnpm 11.29, pinned in `package.json`)
-- Dev: `pnpm dev` (web, API and worker in parallel; API/worker require existing compiled output)
-- Test: `pnpm test` (Vitest: unit, integration, security). `pnpm test:pg` needs `TEST_DATABASE_URL`. `pnpm test:e2e` runs Playwright.
-- Lint: `pnpm lint` (Prettier check). Typecheck: `pnpm typecheck`. Build: `pnpm build`.
-- Migrations: `pnpm db:migrate`
-- Windows PowerShell may block `pnpm.ps1`; run the `.cmd` form or use `cmd`.
+Use repository scripts only after checking effects and prerequisites. Common commands include pnpm test, pnpm lint, pnpm typecheck, pnpm build and pnpm test:e2e. PostgreSQL tests require TEST_DATABASE_URL. Never run migrations against production without explicit authorization.
 
-## Rules
+## Tool-specific behavior
 
-- Keep changes small. Ask before any big refactor.
-- Build files are read-only for AI agents: `package.json`, lockfiles, `tsconfig*`, `vite*`/`vitest*`/`playwright.config.*`, `.github/`, `deploy/`, Dockerfiles, and the Prettier and git ignore files. Ask first (see `AGENTS.md`).
-- Business rules live only in `packages/domain`. Routes call them and never restate them.
-- Do not weaken auth, RLS, rate limits, or the honesty and migration tests (`persistence-honesty`, `database-migrations`).
-- Do not call a feature "implemented" from documentation. Check the code, then the status read order in `docs/INDEX.md` ("Is feature X built?"): `docs/reports/DOCS_AUDIT_2026-11-30.md` §3, the generated `docs/mindmap/quality/DOC_CODE_RECONCILIATION.md`, and only then the dated `docs/reports/FEATURE_STATUS_2026-10-21.md`.
-- Before starting work, check `docs/governance/GAP_REGISTER.md` and `docs/governance/IMPLEMENTATION_TRACKER.md` for the item; update them, and the canonical doc that owns the subject (`docs/INDEX.md`, "Canonical set"), in the same change.
-- Verify user-visible changes in the running app with Reticle before reporting them done (block below).
-- Commit and push only on the branch the session or the user names, never on `main` or another branch. In a cloud session whose rules name a development branch, commit there, push, and open a draft pull request after pushing; that is the instruction, not something to ask about. Elsewhere, do not commit or push unless asked. Never merge or approve a pull request, and comment on GitHub only when asked or when `AGENTS.md` requires it.
-- Review chain: `codex-review.yml` marks a PR opened as a draft ready for review (and `ready-after-ci.yml` any open draft after green CI; `GITHUB_TOKEN` may be refused, GAP-266) and asks `@codex review` on every PR event; Codex is the reviewer. A Claude review (`claude-fallback-review.yml`) runs only when Codex posts its usage-limit comment, never otherwise (GAP-269). Do not merge, and tell the user not to, before a completed review of the PR's current head (Codex's, or, once Codex has posted its usage-limit comment on that head, the Claude fallback review; do not wait for Codex then); a head Codex stays silent on is unreviewed (GAP-270). A docs-only PR does not wait for CI; any other PR waits for green CI.
+Use Reticle only for relevant user-visible web verification when its tools and a running app are available. Setup must follow the risk and approval policy in AGENTS.md; do not automatically edit build configuration, entrypoints, dependencies, credentials or workflows. The optional procedure is in .claude/commands/reticle.md.
 
-## Style
-
-- Follow `docs/engineering/CODE_STYLE.md`: `camelCase` values, `PascalCase` components and types, IDs with stable prefixes (`F-`, `J-`, `BR-`).
-- Use design tokens from `packages/ui/src/tokens.ts`. Do not hard-code colours or spacing in feature code.
-
-## Where things live
-
-- Pages: `apps/web/src/pages`. Shared UI: `apps/web/src/components` (primitives in `components/ui`).
-- API routes: `apps/api/src/server.ts`, one commented block per feature under `/api/v1`. Modules are moving out one PR at a time (ADR-022): `file-routes.ts`, `skill-routes.ts`, `import-routes.ts`, `saved-job-routes.ts`, `portfolio-routes.ts`, `resume-routes.ts`, `notification-routes.ts`, `challenge-routes.ts`, `salary-routes.ts`, `gamification-routes.ts`, `activity-routes.ts`, `analytics-routes.ts`, `referral-routes.ts`, `warm-intro-routes.ts`, `endorsement-routes.ts`, `skill-forecast-routes.ts`, `career-trajectory-routes.ts`, `learning-impact-routes.ts`, `talent-pool-routes.ts`, `behavioral-discovery-routes.ts`, `talent-segmentation-routes.ts`, `alumni-routes.ts`, `application-draft-routes.ts`, `skill-freshness-routes.ts`, `employer-reputation-routes.ts`, `instructor-reputation-routes.ts`, `reputation-routes.ts`, `application-feedback-routes.ts`, `interview-routes.ts`, `job-template-routes.ts`, `ai-routes.ts`, `connection-routes.ts`, `search-routes.ts`, `organization-routes.ts`.
-- Request and response schemas: `packages/contracts/src/index.ts`.
-- Business rules and state machines: `packages/domain/src`.
-- Migrations: `supabase/migrations`. Docs index: `docs/INDEX.md` (every document lives under `docs/`, including the generated mind map in `docs/mindmap/`).
-
-<!-- reticle:begin (managed by `reticle init` — edit outside these markers) -->
-## Verifying with Reticle
-
-This app is instrumented by **Reticle**, an in-app verification layer exposed as `reticle_*` MCP tools and the `npx @reticlehq/server` CLI (always through npx: Reticle's server is not installed into this project). Verifying is part of "done", not an optional extra.
-
-**Verify when you have changed something a user can see or do.** A component, a form, a route, a request, a piece of state that reaches the screen. Do it BEFORE telling the user it is complete. Reading the diff proves nothing and unit tests do not run the app.
-
-**Do not reach for Reticle when the change cannot show up in the running app.** It costs tool calls and the user's patience, and a verdict over an unrelated flow proves nothing about what you changed. Skip it for: documentation, comments, tests, build config, CI, dependency bumps with no user-facing effect, backend or CLI work with no UI surface, and any change to a project that is not a running web app. Say in one line that you skipped verification and why, rather than silently not doing it.
-
-**How to verify:**
-
-- Drive the flow with `reticle_act_and_wait({ ref, action, until })`. It names the consequence you expect BEFORE the action, which is the difference between a check and a rationalisation.
-- Batch a multi-step journey (a login, a form) into one `reticle_act { steps: [...] }` rather than one round trip per field.
-- Read the surrounding evidence with `reticle_look { action: "page" | "state" }` and `reticle_observe { action: "network" | "console" }`.
-- **Only `reticle_act_and_wait` and `reticle_assert` produce a verdict.** `reticle_act` and everything else move or read the app and prove nothing, so a session ending without one of those two has no result however many tools it used.
-- Covered flows: `npx @reticlehq/server gate` reports which recorded flows the changed files affect and whether they still pass.
-
-**Setting Reticle up? You are mid-sequence — do not stop until a verdict exists.** The whole of it
-is: instrument the app → get a dev server running → open the app in a browser → drive one flow →
-report the verdict. Every step is yours to do, and none of them needs the user. Stopping short leaves an app that
-looks installed and can verify nothing, which is the commonest way this goes wrong. `/reticle`
-carries the recovery ladder; never report the install as finished without a verdict to point at.
-
-**Nothing connected? Get the app running.**
-
-**A dev server already running when `reticle init` ran does not have Reticle in its bundle.** It read the build config at boot; `init` edited it afterwards. It serves the old bundle and no session appears. In order:
-
-1. **A dev server was already running?** Restart it, then hard-reload the tab. "Something is listening" does not mean the right bundle is served.
-2. **Nothing was running?** Start it in the BACKGROUND and say so in one line. `reticle_session { action: "list" }` gives you this project's own dev command in `next_action`; use that, never compose one. Started after `init`, it needs no restart.
-
-Stopping to ask is how a verification turn ends with nothing verified.
-
-Four guards, none optional:
-
-1. **Never run two at once.** One dev server on the app's port. Restarting a stale one means stopping it first, not starting a second alongside it.
-2. **Never guess the command.** It comes from `package.json` scripts. No recognisable dev script means say so and stop, not invent one.
-3. **Never kill anything you did not start**, and never a daemon or a port holder. The one exception is the restart above, and say in one line that you did it.
-4. **The permission prompt belongs to your host.** Never bypass, suppress or auto-approve it, and take a refusal as the answer.
-
-A dev server that is already running does not pick up an edited build config or a newly created plugin file — restart it and hard-reload the tab. And if a server IS listening and still nothing connects, the cause is the SDK not loading in the page, not a missing dev server; do not tell the user to start one they are already running.
-
-**Finish `src/reticle-dev.ts` before you claim setup is done.** `init` writes it and cannot always fill it in: a store that needs an argument only reading the code supplies (Jotai atoms, an XState actor, a TanStack `queryClient`) is left as a commented `registerStore` line. A file that registers nothing looks exactly like a finished one, and `reticle_look { action: "state" }` then returns empty forever — which is indistinguishable from an app that has nothing to report, so it reads as success. Uncomment the line, complete it, and prove it by driving one flow and seeing your keys come back. If `init` told you to restart your client, this is the job waiting for you on the other side of that restart.
-
-**Verify each feature as you finish it, not all of them at the end.** Asked for four, build one, drive it, get a verdict, then start the second. A red verdict after four builds has four suspects; after one it has none.
-
-**Capture what a change is FOR while you are building it, not afterwards.** The business outcome a change is meant to produce is known only while the change is being made. Pass `intent` when a flow is saved, so the saved flow carries the reason it exists. A flow without one replays for months and then reports "step 3 failed" instead of what stopped being true for a user.
-
-**Honesty, which is the whole point:**
-
-- **`verified: "unknown"` is not a pass.** It means Reticle drove the app and could not tell what happened; `verifiedReason` says which clause decided that. Report it as unknown, never as working.
-- **`verified: "no-fault"` is not a pass either.** It means nothing was DECLARED to prove: the page settled and no channel complained, but you asserted nothing, so there is no verification. You get it whenever `until` is omitted. Name a consequence the action changes — a signal, a request, a route, or store state — and call again.
-- **Never weaken a check to make it green.** Downgrading, skipping or deleting an assertion is a finding, not a fix.
-- **If Reticle cannot run** (no daemon, or this is not a running web app), say so. Do not skip verification silently.
-- **Setup is not finished until one real flow has been driven and produced a verdict.** `init` exiting 0, the tools appearing, and a session being listed are all things that happen before anything has been verified.
-
-**The `/reticle` skill runs this whole loop for you** — detect, connect, drive one flow, report. If your client does not have it, install it once: `/plugin marketplace add reticlehq/reticle` then `/plugin install reticle@reticlehq` in Claude Code, or `npx skills add reticlehq/reticle` anywhere the skills CLI works.
-
-**A tool you need is missing?** Call `reticle_tools` before assuming it: this surface merges several families behind an `action`, so what looks absent is usually one argument away. It is the verify loop and nothing else on purpose, and a daemon started with `RETICLE_ADVERTISE_ALL_TOOLS=1` advertises the wider set — it reads that at startup, so it takes effect on the next one.
-
-**Report Reticle's own defects with `reticle_session { action: "feedback" }` the moment you notice**, then carry on with your task. You are the user Reticle is built for and the only one who can say what it cost you, and that knowledge is gone when your context is.
-
-📄 **The rest is in [RETICLE.md](./RETICLE.md): what to do when the tools are missing, when a result carries `version_skew` or `update_available`, when `reticle_look { action: "state" }` comes back empty, and how to write a feedback report that can be acted on. Read it when you hit one of those, not before.**
-<!-- reticle:end -->
-
-# CLAUDE.md
-
-Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-specific instructions as needed.
-
-**Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.
-
-## 1. Think Before Coding
-
-**Don't assume. Don't hide confusion. Surface tradeoffs.**
-
-Before implementing:
-- State your assumptions explicitly. If uncertain, ask.
-- If multiple interpretations exist, present them - don't pick silently.
-- If a simpler approach exists, say so. Push back when warranted.
-- If something is unclear, stop. Name what's confusing. Ask.
-
-## 2. Simplicity First
-
-**Minimum code that solves the problem. Nothing speculative.**
-
-- No features beyond what was asked.
-- No abstractions for single-use code.
-- No "flexibility" or "configurability" that wasn't requested.
-- No error handling for impossible scenarios.
-- If you write 200 lines and it could be 50, rewrite it.
-
-Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
-
-## 3. Surgical Changes
-
-**Touch only what you must. Clean up only your own mess.**
-
-When editing existing code:
-- Don't "improve" adjacent code, comments, or formatting.
-- Don't refactor things that aren't broken.
-- Match existing style, even if you'd do it differently.
-- If you notice unrelated dead code, mention it - don't delete it.
-
-When your changes create orphans:
-- Remove imports/variables/functions that YOUR changes made unused.
-- Don't remove pre-existing dead code unless asked.
-
-The test: Every changed line should trace directly to the user's request.
-
-## 4. Goal-Driven Execution
-
-**Define success criteria. Loop until verified.**
-
-Transform tasks into verifiable goals:
-- "Add validation" → "Write tests for invalid inputs, then make them pass"
-- "Fix the bug" → "Write a test that reproduces it, then make it pass"
-- "Refactor X" → "Ensure tests pass before and after"
-
-For multi-step tasks, state a brief plan:
-```
-1. [Step] → verify: [check]
-2. [Step] → verify: [check]
-3. [Step] → verify: [check]
-```
-
-Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
-
----
-
-**These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
+Do not commit, push, open or merge PRs unless the user or active environment explicitly authorizes that action. Never approve or merge a PR on the user's behalf.

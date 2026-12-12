@@ -1,0 +1,45 @@
+name: Agent governance validation
+
+on:
+  pull_request:
+    paths:
+      - "AGENTS.md"
+      - "CLAUDE.md"
+      - "GEMINI.md"
+      - "RETICLE.md"
+      - ".agents/**"
+      - ".claude/**"
+      - ".omc/**"
+      - "**/.omc/**"
+      - ".github/copilot-instructions.md"
+      - ".github/workflows/agent-governance.yml"
+      - "scripts/validate-agent-governance.mjs"
+  push:
+    branches: [main]
+    paths:
+      - "AGENTS.md"
+      - "CLAUDE.md"
+      - "GEMINI.md"
+      - "RETICLE.md"
+      - ".agents/**"
+      - ".claude/**"
+      - ".omc/**"
+      - "**/.omc/**"
+      - ".github/copilot-instructions.md"
+      - ".github/workflows/agent-governance.yml"
+      - "scripts/validate-agent-governance.mjs"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Validate agent governance
+        run: node scripts/validate-agent-governance.mjs
