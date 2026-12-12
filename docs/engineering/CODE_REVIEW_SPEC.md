@@ -31,7 +31,7 @@ The goal is that the company builds the right product, implements it correctly, 
 15. Never silently ignore failed checks or environment limits.
 16. Never expose credentials, secrets, personal or confidential data.
 17. Never merge, deploy, destroy data or change production without authorization.
-18. Automated and agent reviewers must never submit an `APPROVE` review for any pull request, including another author's PR. A clean review must use a non-approving comment or status. The repository's mandatory independent-review gate is Codex-first; Claude is permitted only after Codex explicitly reports its usage limit, and specialist or human assurance is supplemental only.
+18. Automated and agent reviewers must never submit an `APPROVE` review for any pull request, including another author's PR. A clean review must use a non-approving comment or status. The repository's mandatory independent-review gate is Codex-first. If Codex explicitly reports its usage limit for the current head, the Claude fallback review of that same head satisfies the gate; do not wait for Codex. Otherwise, Codex must complete the review. Specialist or human assurance is supplemental only.
 19. Do not accept another AI agent's conclusions automatically.
 20. Do not close a finding merely because code changed.
 21. Verify the actual outcome of every fix.
