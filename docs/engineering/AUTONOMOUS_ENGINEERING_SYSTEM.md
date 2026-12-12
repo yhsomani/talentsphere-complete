@@ -149,6 +149,23 @@ The implementation agent is not the reviewer. Follow the existing review order: 
 
 The pipeline must not remove or soften failing tests, relax security controls, relabel a simulated behavior as real, or turn a blocked check into a pass.
 
+## 6A. Pull-request review-to-author remediation loop
+
+Every PR review must result in a closed feedback loop, not a report that leaves the author guessing who should act.
+
+1. The reviewer inspects the exact current PR head and full affected paths, then verifies and deduplicates findings.
+2. Each actionable defect becomes a GitHub issue in the same repository. The issue includes the PR/head SHA, severity, evidence, reproduction, impact, expected behavior, correction request, acceptance criteria and regression-test requirements.
+3. The issue is assigned to the PR's actual GitHub author. The PR receives a `REQUEST_CHANGES` review and a conversation comment mentioning that author and linking every remediation task.
+4. The originating author fixes the defects on the same PR branch, adds regression coverage and reports the commit/check evidence.
+5. The independent reviewer re-reviews the entire changed surface against the new head SHA. Issues are closed only after independent verification.
+6. The cycle repeats until the current head has no actionable findings and all required checks pass. After two failed correction rounds on the same finding, stop and escalate rather than retry forever.
+
+Do not create issues for speculative concerns, personal style preferences or duplicate findings. Related defects may share a task only when they have one coherent fix and one acceptance test. Otherwise create separate tasks.
+
+**Author ownership is mandatory.** The reviewer identifies, documents and verifies; the PR author implements. Do not silently reassign the implementation to the reviewer. If the author is an agent, invoke the same originating agent through a supported dispatch mechanism. An issue assignment or `@mention` alone does not prove agent execution. If no dispatch mechanism exists, leave the task assigned to the author and report it as awaiting pickup.
+
+A review is anchored to a commit SHA. Any new commit requires re-review of the latest head; previous approval does not carry forward. Never merge automatically. A clean review only makes the PR eligible for the repository's normal merge policy.
+
 ## 7. Memory and single source of truth
 
 Do not add a second task database or another gap register.
