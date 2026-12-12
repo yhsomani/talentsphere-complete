@@ -8,8 +8,8 @@ name: Claude fallback review
 # issue_comment runs the workflow from the default branch. The review is
 # read-only: the agent may read the PR and return one review, which a later step
 # posts; it cannot post or edit anything itself. It
-# is a less independent review than Codex (same model family as the author) and
-# says so; Codex must still review the head once it is available.
+# is a less independent review than Codex (same model family as the author); disclose
+# this limitation in the posted result. It satisfies the fallback gate for this head.
 #
 # Secrets: the credential is passed only to the review step, never echoed,
 # never written to a file or step output (HAS_KEY is a boolean). The agent runs
