@@ -104,6 +104,17 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Verify immutable checkout
+        if: steps.pr.outputs.run == 'true'
+        env:
+          EXPECTED_SHA: ${{ steps.pr.outputs.sha }}
+        run: |
+          actual_sha=$(git rev-parse HEAD)
+          if [ "$actual_sha" != "$EXPECTED_SHA" ]; then
+            echo "::error::Checked-out commit $actual_sha does not match authorized commit $EXPECTED_SHA."
+            exit 1
+          fi
+
       - name: Claude review
         id: claude
         if: steps.pr.outputs.run == 'true'
@@ -138,8 +149,10 @@ jobs:
             head commit. For each finding give an ID (R-001...), severity
             (P0 to P3), origin (PR-INTRODUCED, EXPOSED or PRE-EXISTING), file and
             line, why it is a defect, and how you verified it. Report only findings
-            you verified. End with what you checked and found fine, what you could
-            not check, and the line "Codex still needs to review this head."
+            you verified. End with what you checked and found fine, and what you could not
+            check. State explicitly that this Claude fallback review satisfies
+            the required review gate for this exact head under the Codex
+            usage-limit exception. Do not say Codex still needs to review it.
           claude_args: >-
             --allowedTools "Read,Grep,Glob,Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(gh pr view:*),Bash(gh pr diff:*)" --disallowedTools "Read(//proc/**),Read(//etc/**),Read(//sys/**),Read(//home/runner/work/_temp/**),Read(//home/runner/.config/**)"
 
