@@ -502,11 +502,6 @@ def audit(root: Path, strict_graph: bool = False) -> dict[str, Any]:
         "scope": "read-only source-derived inventory; no ID allocation or application verification",
         "inventory": {
             "counts": counts, "gap_overlap": gap_overlap, "adr_overlap": adr_overlap,
-            "business_rule_legacy_two_digit": legacy_br,
-            "business_rule_three_digit": modern_br,
-        },
-        "inventory": {
-            "counts": counts, "gap_overlap": gap_overlap, "adr_overlap": adr_overlap,
             "detailed_decisions": decisions,
             "business_rule_legacy_two_digit": legacy_br,
             "business_rule_three_digit": modern_br,
