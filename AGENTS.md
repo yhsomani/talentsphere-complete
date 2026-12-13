@@ -14,7 +14,7 @@ Classify before editing:
 - R3: authentication, authorization, RLS, payments, personal data, secrets handling, production configuration, every SQL migration (including additive), public contracts and security controls. Explicit owner approval before implementation and independent review. A broad repository-improvement request does not authorize a migration.
 - R4: production deployment/data mutation/deletion, credential rotation or irreversible operations. Never execute without specific authorization and safeguards.
 
-Ask if authorization is unclear. Ask one focused question when missing facts change correctness or scope; otherwise state a reversible assumption and continue. Preserve others' work; never overwrite, reset or delete it, or expose/commit secrets or personal data.
+Ask if authorization is unclear. Ask one focused question when missing facts change correctness or scope; otherwise state a reversible assumption and continue. Preserve others' work; never stage, overwrite, reset or delete it, or expose/commit secrets or personal data. Do not commit generated output, caches or machine-local state.
 
 ## Repository map
 
