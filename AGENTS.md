@@ -14,7 +14,7 @@ Classify before editing:
 - R3: authentication, authorization, RLS, payments, personal data, secrets handling, production configuration, every SQL migration (including additive), public contracts and security controls. Explicit owner approval before implementation and independent review. A broad repository-improvement request does not authorize a migration.
 - R4: production deployment/data mutation/deletion, credential rotation or irreversible operations. Never execute without specific authorization and safeguards.
 
-Ask if authorization is unclear. Ask one focused question when missing facts change correctness or scope; otherwise state a reversible assumption. Preserve other work; never stage, overwrite, reset or delete it, or expose/commit secrets or personal data. Do not commit generated output, caches or machine-local state.
+Ask one focused question when authorization is unclear or missing facts change correctness; otherwise state a reversible assumption. Preserve others' work; never reset/delete it or expose/commit secrets. Do not commit generated output, caches or machine-local state.
 
 ## Repository map
 
@@ -79,7 +79,7 @@ docs/engineering/CODE_REVIEW_SPEC.md owns detailed review method and finding for
 - Silence is not a clean review. Workflows retry Codex and fail closed.
 - Never approve or merge. CI success, old reviews and unverified bot comments are not review evidence.
 - Keep actionable findings in PR threads; create issues only for durable follow-up work with distinct ownership/scope.
-- The trusted workflow_run gate executes from the default branch after CI, reads exact head/base from the completed CI event and checks out only the base revision; it never executes PR code. Branch protection must require its check; PRs cannot replace it. See .github/workflows/agent-review-gate.yml.
+- The trusted workflow_run gate runs after CI from the trusted default-branch workflow, checks exact head/base, and accepts Claude only via a trusted fallback artifact. The trusted workflow must publish a matching clean result artifact. A bot comment alone is not gate evidence. It never executes PR workflow code. Branch protection must require it. See .github/workflows/agent-review-gate.yml.
 
 ## Definition of done
 

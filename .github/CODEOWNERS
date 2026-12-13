@@ -14,3 +14,5 @@
 /docs/engineering/CODE_REVIEW_SPEC.md @yhsomani
 /scripts/validate-agent-governance.mjs @yhsomani
 /skills-lock.json @yhsomani
+/scripts/verify-claude-fallback-artifact.sh @yhsomani
+/scripts/tests/verify-claude-fallback-artifact.test.mjs @yhsomani
