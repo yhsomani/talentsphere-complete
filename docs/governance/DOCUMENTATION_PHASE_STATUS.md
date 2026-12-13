@@ -1,7 +1,7 @@
 # Documentation remediation specification and file-by-file plan
 
 > **Status: DRAFT PLAN — not ratified and not implementation authorization.**
-> **Assessment baseline:** `main` at `3bf6b671077d72fe9815f3cb1af55f0a329c76f4`, inspected 2026-12-13 (includes the owner-merged PR #297).
+> **Assessment baseline:** `main` at `96b5308620e417df97b28b84422935b516c94899`, inspected 2026-12-13 (includes owner-merged PRs #297–#301).
 > **Scope:** documentation governance and documentation content only. This plan does not authorize product changes, application-code changes, SQL migrations, tests, dependencies, build configuration, CI/workflow changes, deployment changes or repository settings.
 > **Document role:** this is the existing control document for the documentation-remediation programme. It is not a product requirements source, feature register, gap register, implementation tracker or second SSOT.
 
@@ -41,11 +41,11 @@ Commit comparisons show that current main has advanced substantially beyond thes
 
 | Finding | Current record | Disposition for this programme |
 |---|---|---|
-| ADR identity collision | C-13; SSOT `ADR-001..013` and ARCHITECTURE `ADR-001..011` reuse 11 numbers for different decisions. The detailed records `ADR-015..048` remain in DECISIONS.md. | Source-qualified inventory is recorded in [IDENTIFIER_CROSSWALK.md](IDENTIFIER_CROSSWALK.md). Keep C-13 open; do not rename or create new prefixes without an owner decision. |
+| ADR identity collision | C-13; SSOT `ADR-001..013` and ARCHITECTURE `ADR-001..011` reuse 11 numbers for different decisions. The detailed records `ADR-015..049` remain in DECISIONS.md; ADR-049 is recorded as accepted in the current source. | Source-qualified inventory is recorded in [IDENTIFIER_CROSSWALK.md](IDENTIFIER_CROSSWALK.md). Keep C-13 open; do not rename or create new prefixes without an owner decision. |
 | GAP identity collision | C-23; current row scan confirms 38 SSOT gap rows, 143 governance gap rows and 25 exact numeric overlaps (`001..014`, `020..030`). | Preserve IDs and source-qualified citation rules. The crosswalk inventories rows; it does not create aliases or resolve semantic conflicts. |
 | Feature dependency ordering | Recomputed from all 173 current FEATURE_REGISTRY rows: all dependency IDs resolve; one cycle (`F-45 ↔ F-115`) and 24 phase-order inversions remain. Two rows lack a single parseable phase and compound phase labels need interpretation. | GAP-273 remains open. The owner must decide which phase/dependency is wrong; this programme does not alter the feature roadmap. |
 | Feature/business-rule/journey identity | Recomputed: 173 unique feature rows, 248 business-rule rows, and 28 journey rows. BR-01..BR-35 are displayed with two digits although the registry prose says BR-001..BR-248. | Preserve current spellings. C-9 and any semantic mismatch between SSOT rule summaries and canonical BR text remain owner/reconciliation work. |
-| Requirement traceability | Existing canonical sources provide partial chains; generated catalogue states distinguish `VERIFIED` from `PATH_LEVEL`, `NOT_RUN`, `FAILING` and `UNKNOWN`. Generated evidence is stale relative to current main. | Do not create a manual second feature/requirements matrix. Derive a report from the source owners and qualify every verification claim by exact revision and assertion scope. |
+| Requirement traceability | `TRACEABILITY_MATRIX.csv` has 305 technical-association rows and 3,787 ID references that resolve through `ID_LEDGER.json` to 9,497 unique IDs, but it has no functional-requirement or acceptance-criterion fields. Linked execution evidence is dated 2026-12-09 at `e2fac96`. | Structural referential integrity is testable; requirement-to-acceptance-to-test assertion coverage is not represented. Keep it open until an owner approves the source model and evidence contract. |
 | Feature status | Feature lifecycle, tracker task status and generated implementation/verification labels are distinct. | Retain current vocabularies while mapping them to four independent dimensions; do not bulk-convert existing records. |
 | Generated evidence freshness | Mindmap, tracker, test and security documents still refer to older source commits. | Regenerate/retest against one exact commit and label every snapshot with its evidence revision. |
 | Documentation automation | Existing generators are not build/test/CI gates; documentation metadata and traceability are not currently mechanically enforced. | Add validators only in a separate engineering change. Tests for each claimed rule must land before the validator, and the workflow must demonstrate positive and negative cases before being called enforced. |
@@ -317,7 +317,7 @@ A green Markdown formatting or link check does not establish correct product int
 
 ## 9. Current execution status
 
-**Current documentation reconciliation update:** the source-qualified identifier inventory has been added at `docs/governance/IDENTIFIER_CROSSWALK.md`, and GOVERNANCE.md now references the same existing owners. This is inventory and policy clarification, not identifier migration or owner ratification.
+**Current documentation reconciliation update:** the source-qualified identifier inventory is in `docs/governance/IDENTIFIER_CROSSWALK.md`; this baseline refresh records ADR-049 and the generated traceability-matrix limitations. GOVERNANCE.md points to the same existing owners. This is inventory and policy clarification, not identifier migration or additional owner ratification.
 
 **Completed in this documentation batch:** rechecked the canonical feature, business-rule, journey, ADR and GAP source rows at `main` `3bf6b671077d72fe9815f3cb1af55f0a329c76f4`; recorded 173 feature IDs, 248 business-rule rows, 28 journeys, 38 SSOT gap rows, 143 governance gap rows and 25 exact GAP-number overlaps; reproduced the 11-number ADR overlap and preserved the source-qualified citation convention.
 
