@@ -30,7 +30,7 @@ for run_id in "${run_ids[@]}"; do
     --argjson workflow_id "${workflow_id}" \
     --arg default_branch "${default_branch}" '
       .workflow_id == $workflow_id and
-      .event == "issue_comment" and
+      (.event == "issue_comment" or .event == "workflow_run") and
       .head_branch == $default_branch and
       .conclusion == "success"
     ' <<<"${run_json}" >/dev/null; then
