@@ -8,6 +8,7 @@ on:
   pull_request_target:
     types: [opened, reopened, ready_for_review, synchronize, edited]
   push:
+    branches: [main]
 
 concurrency:
   group: agent-review-gate-${{ github.event.pull_request.number || github.ref }}
