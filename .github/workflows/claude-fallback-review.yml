@@ -56,7 +56,22 @@ jobs:
           HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' || secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
         run: |
           set -euo pipefail
-          signal=$(gh api "repos/${REPO}/issues/comments/${COMMENT_ID}")
+          if [ "$TRIGGER" = "issue_comment" ]; then
+            signal=$(gh api "repos/${REPO}/issues/comments/${COMMENT_ID}")
+          else
+            all_comments=$(gh api --paginate "repos/${REPO}/issues/${PR}/comments" --jq '.[]')
+            signal=$(jq -s '
+              [ .[]
+                | select(.user.login == "chatgpt-codex-connector[bot]")
+                | select((.body // "") | test("usage limits"; "i"))
+              ] | last // null
+            ' <<<"$all_comments")
+          fi
+          if [ -z "$signal" ] || [ "$signal" = "null" ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Claude fallback skipped: no Codex usage-limit comment was found for this PR." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           signal_user=$(jq -r '.user.login' <<<"$signal")
           signal_body=$(jq -r '.body // ""' <<<"$signal")
           signal_time=$(jq -r '.created_at' <<<"$signal")
@@ -70,8 +85,11 @@ jobs:
           sha=$(jq -r .head.sha <<<"$info" | tr '[:upper:]' '[:lower:]')
           base_sha=$(jq -r .base.sha <<<"$info" | tr '[:upper:]' '[:lower:]')
           base_ref=$(jq -r .base.ref <<<"$info")
+          echo "pr_number=$PR" >> "$GITHUB_OUTPUT"
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
           echo "base_sha=$base_sha" >> "$GITHUB_OUTPUT"
+          echo "signal_sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "signal_base_sha=$base_sha" >> "$GITHUB_OUTPUT"
 
           if [ "$(jq -r .state <<<"$info")" != "open" ] || [ "$(jq -r .draft <<<"$info")" = "true" ]; then
             echo "run=false" >> "$GITHUB_OUTPUT"
@@ -271,7 +289,7 @@ jobs:
         if: steps.pr.outputs.run == 'true' && steps.post_review.outcome == 'success'
         env:
           REPO: ${{ github.repository }}
-          PR: ${{ github.event.issue.number }}
+          PR: ${{ steps.pr.outputs.pr_number }}
           SHA: ${{ steps.pr.outputs.sha }}
           BASE_SHA: ${{ steps.pr.outputs.base_sha }}
           OUTCOME: ${{ steps.post_review.outputs.outcome }}
