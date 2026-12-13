@@ -15,6 +15,7 @@ from docs_governance import (  # noqa: E402
     feature_rows,
     overlap,
     phase_inversions,
+    phase_order_ambiguities,
     section,
     table_ids,
     traceability_reference_report,
@@ -70,6 +71,28 @@ class DocumentationGovernanceTests(unittest.TestCase):
     def test_compound_phase_range_is_used_for_ordering(self):
         rows = feature_rows("| F-01 | A | Core | 1 | Ph2-3 | F-02 |\n| F-02 | B | Core | 1 | Ph4 | – |\n")
         self.assertEqual(phase_inversions(rows), [("F-01", "F-02")])
+
+    def test_dependency_order_uses_earliest_phase_in_a_range(self):
+        rows = feature_rows(
+            "| F-01 | Dependent | Core | 1 | Ph2–3 | F-02 |\\n"
+            "| F-02 | Prerequisite | Core | 1 | Ph3 | – |\\n"
+        )
+        self.assertEqual(rows[0]["phase_kind"], "range")
+        self.assertEqual(phase_inversions(rows), [("F-01", "F-02")])
+
+    def test_slash_multi_phase_edges_are_marked_ambiguous_not_guessed(self):
+        rows = feature_rows(
+            "| F-01 | Dependent | Core | 1 | Ph1/Ph4 | F-02 |\\n"
+            "| F-02 | Prerequisite | Core | 1 | Ph2 | – |\\n"
+        )
+        self.assertEqual(rows[0]["phase_kind"], "slash_multi")
+        self.assertEqual(phase_inversions(rows), [])
+        self.assertEqual(phase_order_ambiguities(rows), [("F-01", "F-02")])
+
+    def test_open_ended_phase_is_classified(self):
+        rows = feature_rows("| F-01 | Platform | Core | 1 | Ph2+ | – |\\n")
+        self.assertEqual(rows[0]["phase_kind"], "open_ended")
+        self.assertEqual(rows[0]["phase_numbers"], [2])
 
     def test_unknown_dependencies_are_reported(self):
         rows = feature_rows("| F-01 | A | Core | 1 | Ph0 | F-99 |\n")
@@ -168,6 +191,13 @@ class DocumentationGovernanceTests(unittest.TestCase):
         })
         self.assertEqual(report["feature_graph"]["cycles"], [["F-45", "F-115", "F-45"]])
         self.assertEqual(len(report["feature_graph"]["phase_inversions"]), 24)
+        self.assertEqual(report["feature_graph"]["phase_missing"], ["F-38", "F-39"])
+        self.assertEqual(report["feature_graph"]["phase_ranges"], ["F-06", "F-84", "F-145", "F-156", "F-161"])
+        self.assertEqual(report["feature_graph"]["phase_slash_multi"], ["F-11", "F-64", "F-65", "F-80"])
+        self.assertEqual(report["feature_graph"]["phase_open_ended"], ["F-48", "F-49", "F-61", "F-62", "F-63"])
+        self.assertEqual(report["feature_graph"]["phase_order_ambiguities"], [
+            ["F-11", "F-12"], ["F-64", "F-12"], ["F-65", "F-64"], ["F-80", "F-12"]
+        ])
         self.assertEqual(report["traceability"]["rows"], 305)
         self.assertEqual(report["traceability"]["reference_count"], 3787)
         self.assertEqual(report["traceability"]["ledger_id_count"], 9497)
