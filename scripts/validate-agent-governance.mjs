@@ -225,7 +225,7 @@ try {
 }
 const claudeDeny = claudeSettings?.permissions?.deny ?? [];
 const claudeAsk = claudeSettings?.permissions?.ask ?? [];
-for (const rule of ["Read(./.env)", "Read(./.env.production)", "Read(./.env.*.local)", "Read(./**/.env.*.local)", "Read(./secrets/**)", "Bash(gh pr merge *)", "Bash(ssh *)"]) {
+for (const rule of ["Read(./.env)", "Read(./.env.production)", "Read(./.env.*.local)", "Read(./**/.env.*.local)", "Read(./.env.*)", "Read(./**/.env.*)", "Read(./secrets/**)", "Bash(gh pr merge *)", "Bash(ssh *)"]) {
   if (!claudeDeny.includes(rule)) fail(`.claude/settings.json must deny ${rule}`);
 }
 for (const rule of ["Bash(git push *)", "Bash(pnpm db:migrate *)", "Bash(node scripts/release-preflight.mjs *)"]) {
