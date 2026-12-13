@@ -105,7 +105,7 @@ jobs:
               # signal with the latest failed Codex state for this exact head.
               limit_time=$(jq -r '[.[] | select(.user.login == "chatgpt-codex-connector[bot]") | select((.body // "") | contains("usage limits"))] | last | .created_at // ""' <<<"$comments")
               if [ -n "$limit_time" ]; then
-                codex_state_comment=$(jq -s --arg sha "$SHA" '
+                codex_state_comment=$(jq --arg sha "$SHA" '
                   [ .[]
                     | select(.user.login == "chatgpt-codex-connector[bot]")
                     | . as $comment
