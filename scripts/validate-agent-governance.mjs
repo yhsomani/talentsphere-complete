@@ -305,6 +305,30 @@ if (fallbackWorkflow.includes("actions: write") ||
   fail("Claude fallback must remain read-only and provide a machine-verifiable clean-review outcome; the polling gate must not require extra workflow-dispatch permissions.");
 }
 
+const apiRules = readFileSync("apps/api/AGENTS.md", "utf8");
+if (!apiRules.includes("apps/api/src/durability.ts") || !apiRules.includes("one API process per database") || !apiRules.includes("pnpm test:integration")) {
+  fail("API instructions must name the durability classification, single-process constraint and focused integration suite.");
+}
+const webRules = readFileSync("apps/web/AGENTS.md", "utf8");
+if (!webRules.includes("packages/ui/src/tokens.ts") || !webRules.includes("pnpm test:a11y") || /loaders\/actions.*exist/i.test(webRules) || /Shared UI primitives/i.test(webRules)) {
+  fail("Web instructions must describe the token-only UI package and valid browser/accessibility checks without obsolete router or component claims.");
+}
+const workerRules = readFileSync("apps/worker/AGENTS.md", "utf8");
+if (!workerRules.includes("apps/worker/src/claim.ts") || !workerRules.includes("apps/worker/src/loop.ts") || !workerRules.includes("pnpm test:pg")) {
+  fail("Worker instructions must name the claim/loop implementation and database validation.");
+}
+const contractRules = readFileSync("packages/contracts/AGENTS.md", "utf8");
+if (!contractRules.includes("tests/unit") || !contractRules.includes("pnpm test:unit")) {
+  fail("Contract instructions must name the actual contract test location and command.");
+}
+const domainRules = readFileSync("packages/domain/AGENTS.md", "utf8");
+if (!domainRules.includes("auth.ts") || !domainRules.includes("process.env")) {
+  fail("Domain instructions must document the isolated auth configuration exception.");
+}
+const testRules = readFileSync("tests/AGENTS.md", "utf8");
+for (const suite of ["tests/unit", "tests/integration", "tests/security", "tests/e2e", "tests/pg", "tests/*.ps1", "manual PowerShell helpers"]) {
+  if (!testRules.includes(suite)) fail(`Test instructions must classify the actual suite or runner: ${suite}`);
+}
 const migrationRules = readFileSync("supabase/migrations/AGENTS.md", "utf8");
 if (!migrationRules.includes("Every SQL migration is R3") || !agents.includes("every SQL migration")) {
   fail("Root and nested migration policy must consistently classify every migration as R3.");
