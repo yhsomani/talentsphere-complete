@@ -102,6 +102,40 @@ jobs:
           git cat-file -e "${BASE_SHA}:docs/engineering/CODE_REVIEW_SPEC.md"
           echo "Trusted review policy will be read from base commit ${BASE_SHA}." | tee -a "$GITHUB_STEP_SUMMARY"
 
+      - name: Replace PR-authored agent context with trusted base context
+        if: steps.pr.outputs.run == 'true'
+        env:
+          BASE_SHA: ${{ steps.pr.outputs.base_sha }}
+        run: |
+          set -euo pipefail
+          # Claude automatically discovers CLAUDE.md and AGENTS.md files.
+          # Restore every such context source from the immutable PR base before
+          # the Claude action starts. If a path did not exist at base, remove
+          # the PR-introduced version so it cannot inject instructions.
+          paths=(
+            AGENTS.md CLAUDE.md GEMINI.md
+            .gemini .claude .cursor
+            .github/copilot-instructions.md
+            apps/api/AGENTS.md apps/api/CLAUDE.md
+            apps/web/AGENTS.md apps/web/CLAUDE.md
+            apps/worker/AGENTS.md apps/worker/CLAUDE.md
+            packages/contracts/AGENTS.md packages/contracts/CLAUDE.md
+            packages/domain/AGENTS.md packages/domain/CLAUDE.md
+            tests/AGENTS.md tests/CLAUDE.md
+            supabase/migrations/AGENTS.md supabase/migrations/CLAUDE.md
+          )
+          for path in "${paths[@]}"; do
+            if git cat-file -e "${BASE_SHA}:${path}" 2>/dev/null; then
+              git checkout "${BASE_SHA}" -- "$path"
+            else
+              rm -rf -- "$path"
+            fi
+          done
+          cmp -s AGENTS.md <(git show "${BASE_SHA}:AGENTS.md")
+          cmp -s CLAUDE.md <(git show "${BASE_SHA}:CLAUDE.md")
+          echo "Claude auto-discovered policy files now match the immutable base commit." | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "PR versions remain reviewable via git diff BASE_SHA HEAD_SHA and git show HEAD_SHA:path." | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Claude review
         id: claude
         if: steps.pr.outputs.run == 'true'
