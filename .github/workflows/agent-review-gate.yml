@@ -15,6 +15,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
+  actions: read
   checks: write
   contents: read
   issues: read
@@ -30,6 +31,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
+      - name: Check out trusted base scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: trusted
+          persist-credentials: false
+
       - name: Verify review evidence from trusted workflow code
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -113,23 +121,19 @@ jobs:
                 | select(.code_review.has_unresolved_findings == false)
               ] | length
             ' <<<"${comments}")
-            claude_ready=$(jq -s --arg marker "<!-- claude-fallback-review:${head}:${base_sha} -->" --arg since "${request_time}" '
-              [ .[]
-                | select(.user.login == "github-actions[bot]")
-                | select((.created_at // "") >= $since)
-                | select((.body // "") | contains($marker))
-                | select((.body // "") | contains("Claude fallback review"))
-                | select((.body // "") | contains("Outcome: NO ISSUES FOUND"))
-              ] | length
-            ' <<<"${comments}")
+            claude_outcome=$(bash trusted/scripts/verify-claude-fallback-artifact.sh "${REPO}" "${PR}" "${head}" "${base_sha}" 2>/dev/null || true)
 
             if [ "${codex_ready}" -gt 0 ]; then
               finish_check success "Clean Codex review verified" "Codex completed a review of exact head ${head} after this PR event and reported no unresolved findings. Base: ${base_ref} at ${base_sha}."
               exit 0
             fi
-            if [ "${claude_ready}" -gt 0 ]; then
-              finish_check success "Clean Claude fallback review verified" "The exact-head Claude fallback reported no required corrections under the explicit Codex usage-limit exception. Head: ${head}. Base: ${base_ref} at ${base_sha}."
+            if [ "${claude_outcome}" = "NO ISSUES FOUND" ]; then
+              finish_check success "Clean Claude fallback review verified" "A successful run of the trusted base-branch Claude fallback workflow produced an artifact for exact head ${head} and base ${base_sha}, with no unresolved findings."
               exit 0
+            fi
+            if [ "${claude_outcome}" = "CHANGES REQUESTED" ]; then
+              finish_check failure "Claude fallback found issues" "The trusted fallback artifact for exact head ${head} and base ${base_sha} reports changes requested."
+              exit 1
             fi
 
             echo "Review not yet complete for head ${head}, base ${base_ref}@${base_sha} (poll ${attempt}/110)." | tee -a "${GITHUB_STEP_SUMMARY}"
@@ -185,11 +189,19 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
+      actions: read
       checks: write
       contents: read
       issues: read
       pull-requests: read
     steps:
+      - name: Check out trusted base scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ matrix.base_sha }}
+          path: trusted
+          persist-credentials: false
+
       - name: Invalidate prior success and verify fresh review for exact head/base
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -285,22 +297,14 @@ jobs:
               break
             fi
 
-            marker="<!-- claude-fallback-review:${head}:${base_sha} -->"
-            claude_comment=$(jq -s --arg marker "${marker}" --arg since "${request_time}" '
-              [ .[]
-                | select(.user.login == "github-actions[bot]")
-                | select((.created_at // "") >= $since)
-                | select((.body // "") | contains($marker))
-                | select((.body // "") | contains("Claude fallback review"))
-              ] | last // null
-            ' <<<"${comments}")
-            if [ "${claude_comment}" != "null" ]; then
-              body=$(jq -r '.body' <<<"${claude_comment}")
-              if [[ "${body}" == *"Outcome: NO ISSUES FOUND"* ]]; then
-                finish_check success "Clean Claude fallback verified" "The exact-head/base Claude fallback review was clean after Codex explicitly reported its usage limit."
-              else
-                finish_check failure "Claude fallback found issues" "The exact-head/base Claude fallback did not report a clean outcome."
-              fi
+            claude_outcome=$(bash trusted/scripts/verify-claude-fallback-artifact.sh "${REPO}" "${PR}" "${head}" "${base_sha}" 2>/dev/null || true)
+            if [ "${claude_outcome}" = "NO ISSUES FOUND" ]; then
+              finish_check success "Clean Claude fallback verified" "A successful trusted fallback workflow produced an artifact for exact head ${head} and base ${base_sha}, with no unresolved findings."
+              completed=true
+              break
+            fi
+            if [ "${claude_outcome}" = "CHANGES REQUESTED" ]; then
+              finish_check failure "Claude fallback found issues" "The trusted fallback artifact for exact head ${head} and base ${base_sha} reports changes requested."
               completed=true
               break
             fi
