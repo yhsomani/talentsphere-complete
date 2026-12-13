@@ -236,6 +236,9 @@ const codeowners = readFileSync(".github/CODEOWNERS", "utf8");
 for (const path of ["/AGENTS.md", "/.github/workflows/", "/supabase/migrations/"]) {
   if (!codeowners.includes(path) || !codeowners.includes("@yhsomani")) fail(`.github/CODEOWNERS must assign owner review for ${path}`);
 }
+if (!codeowners.split("\\n").includes("/.github/CODEOWNERS @yhsomani")) {
+  fail(".github/CODEOWNERS must assign owner review for itself.");
+}
 const prTemplate = readFileSync(".github/pull_request_template.md", "utf8");
 for (const heading of ["## Scope and risk", "## Validation", "## Security, data and operations", "## Review and readiness"]) {
   if (!prTemplate.includes(heading)) fail(`Pull request template is missing ${heading}`);
@@ -260,17 +263,20 @@ if (!codexWorkflow.includes('repos/${REPO}/pulls/${PR}') || !codexWorkflow.inclu
 if (!codexWorkflow.includes("edited") || !codexWorkflow.includes("changes.base")) {
   fail("Codex review must be requested again when the PR base branch is edited.");
 }
+if (!codexWorkflow.includes("push:") || !codexWorkflow.includes("request-after-base-advance") || !codexWorkflow.includes("Reviewed base:")) {
+  fail("Codex must be re-requested when a target branch advances, with exact head and base revisions.");
+}
 if (!codexWorkflow.includes("Reviewed head: ${SHA}")) {
   fail("Codex review request must require an exact Reviewed head declaration.");
 }
 
 const reviewGate = readFileSync(".github/workflows/agent-review-gate.yml", "utf8");
-for (const required of ["codex-review-state:v1", "has_unresolved_findings", "completed", "claude-fallback-review:", "github-actions[bot]", "Outcome: NO ISSUES FOUND", "pull_request_target", "checks: write", "check-runs", "EVENT_BASE_SHA", "EVENT_BASE_REF", "edited", "sleep 30"]) {
+for (const required of ["codex-review-state:v1", "has_unresolved_findings", "completed", "claude-fallback-review:", "github-actions[bot]", "Outcome: NO ISSUES FOUND", "pull_request_target", "push:", "checks: write", "check-runs", "EVENT_BASE_SHA", "EVENT_BASE_REF", "edited", "verify-open-prs-after-base-advance", "conclusion:\"stale\"", "sleep 30"]) {
   if (!reviewGate.includes(required)) {
     fail(`Exact-head review gate is missing required marker: ${required}`);
   }
 }
-if (!reviewGate.includes("head_sha") || !reviewGate.includes("github.event.pull_request.base.sha") || reviewGate.includes("actions/checkout")) {
+if (!reviewGate.includes("head_sha") || !reviewGate.includes("github.event.pull_request.base.sha") || !reviewGate.includes("github.event.head_commit.timestamp") || reviewGate.includes("actions/checkout")) {
   fail("Trusted review gate must publish against the PR head, validate the base snapshot and never check out PR code.");
 }
 if (reviewGate.includes("\n  pull_request:")) {
@@ -278,7 +284,7 @@ if (reviewGate.includes("\n  pull_request:")) {
 }
 
 const fallbackWorkflow = readFileSync(".github/workflows/claude-fallback-review.yml", "utf8");
-for (const required of ["BASE_SHA", "git show", "EAEIAS-NNNN", "P0 to P2", "Outcome: NO ISSUES FOUND", "claude-fallback-review:${SHA}:${BASE_SHA}"]) {
+for (const required of ["BASE_SHA", "git show", "EAEIAS-NNNN", "P0 to P2", "Outcome: NO ISSUES FOUND", "claude-fallback-review:${SHA}:${BASE_SHA}", "Read(./.env)", "Read(./**/secrets/**)"]) {
   if (!fallbackWorkflow.includes(required)) fail(`Claude fallback is missing trusted-base or review-spec requirement: ${required}`);
 }
 if (fallbackWorkflow.includes("AGENTS.md (\"Review guidelines\")")) {
