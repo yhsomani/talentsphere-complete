@@ -2,7 +2,7 @@
 
 ## Mission and authority
 
-Agents implement the user's authorized work under docs/SSOT.md. They do not invent product policy, certify their own work, approve PRs, merge, deploy or perform production operations. Code establishes what is implemented; SSOT establishes intended behavior. docs/INDEX.md owns document reading order and status reconciliation.
+Agents implement authorized work under docs/SSOT.md; they do not invent policy, certify their work, approve/merge PRs, deploy or perform production operations. Code is evidence of implementation; SSOT defines intent. docs/INDEX.md owns document reading order and status.
 
 ## Risk and approval
 
@@ -29,7 +29,7 @@ Ask if authorization is unclear. Ask one focused question when missing facts cha
 
 ## Before coding
 
-Use docs/INDEX.md; read only relevant sections/rows:
+Use docs/INDEX.md; read relevant sections only:
 1. Relevant SSOT sections and approved feature contract.
 2. docs/ARCHITECTURE.md and relevant architecture decisions.
 3. Applicable docs/quality/SECURITY.md, docs/quality/TESTING.md, docs/engineering/CODE_STYLE.md and docs/quality/OPERATIONS.md.
@@ -44,13 +44,13 @@ Reproduce bugs and identify root cause before fixing. Add a failing regression t
 - Inspect all consumers before changing public schemas. Breaking changes need owner approval and a coordinated plan.
 - Every SQL migration is R3 and needs explicit owner approval before authoring. Inspect schema/history, consumers, policies, indexes, locks, backfills, rollback and mixed-version behavior. Never edit an applied migration; add a numbered file. Review RLS and grants for new tables.
 - Use typed errors, preserve request IDs, return safe client errors and never expose raw database/provider errors.
-- Use structured logs and redaction helpers. Never log secrets, tokens or full personal-data payloads.
-- Use bounded timeouts/retries, idempotent retried side effects, cancellation and safe shutdown. Process-local state is non-durable and does not coordinate replicas.
+- Use structured redacted logs; never log secrets, tokens or full personal-data payloads.
+- Bound timeouts/retries; make retried side effects idempotent; support cancellation and safe shutdown. Process-local state is non-durable and cannot coordinate replicas.
 - Preserve tests/e2e/performance.spec.ts gross-regression guards. No service SLO is ratified; report measurements, not invented targets.
 - Add dependencies only after checking existing code; assess maintenance, license, security, transitive dependencies and runtime/bundle impact. Dependency changes are R2 unless R3.
-- Update owning docs, indexes, decisions and relevant tracker/gap rows when behavior changes. Plans/tests/docs do not prove implementation.
-- One implementation owner per overlapping path/area. Claim scope in the existing tracker; other agents may review but must not edit the same area.
-- Operations: follow docs/quality/OPERATIONS.md; production readiness is not established.
+- Update owning docs/indexes/decisions and relevant tracker/gap rows when behavior changes; plans/tests/docs do not prove implementation.
+- One implementation owner per area; claim it in the tracker. Others may review but must not edit the same paths.
+- Follow docs/quality/OPERATIONS.md for incidents/releases. Run release preflight only against an owner-authorized target. Production readiness is not established.
 
 ## Commands and side effects
 
@@ -63,7 +63,7 @@ Report exact commands/results. Run only relevant checks:
 - Browser subsets: pnpm test:a11y and pnpm test:performance.
 - Build: pnpm build (writes output); typecheck first for tests importing built workspace packages.
 - pnpm db:migrate and pnpm db:seed mutate DB state; disposable local/test DB only. Never use the local runner against hosted Supabase.
-- Read-only release preflight (owner-authorized target only): `node scripts/release-preflight.mjs --mode=schema`, `node scripts/release-preflight.mjs --mode=operational`, or `node scripts/release-preflight.mjs --mode=pre-00043`.
+- Release preflight (read-only): run one command at a time: `node scripts/release-preflight.mjs --mode=schema`, `node scripts/release-preflight.mjs --mode=operational` or `node scripts/release-preflight.mjs --mode=pre-00043`. Each connects to the configured DB; use only an owner-authorized target.
 - pnpm format writes files; scope formatting narrowly.
 
 Inspect effects before installs, builds, migrations, seeds, deploys or target-DB checks.
@@ -75,11 +75,11 @@ docs/engineering/CODE_REVIEW_SPEC.md owns detailed review method and finding for
 - Use a topic branch; never push directly to main. Keep one coherent outcome per PR; split unrelated changes and explain unusually large diffs.
 - Evidence must match exact head and base; either changing invalidates it. A push to the target branch also invalidates prior review: stale the previous check, request fresh Codex review and revalidate.
 - Codex is primary. Require machine-readable state for the exact head: completed and has_unresolved_findings=false. A request or generic receipt is not completion.
-- Claude fallback is allowed only after Codex explicitly reports its usage limit for that head. It reads policy from the immutable PR base, reviews that exact head/base pair and ends with Outcome: NO ISSUES FOUND to satisfy the clean gate.
+- Claude fallback is allowed only after Codex explicitly reports its usage limit for that head. It reads base policy and reviews the exact head/base; its trusted workflow must publish a matching clean result artifact. A bot comment alone is not gate evidence.
 - Silence is not a clean review. Workflows retry Codex and fail closed.
 - Never approve or merge. CI success, old reviews and unverified bot comments are not review evidence.
 - Keep actionable findings in PR threads; create issues only for durable follow-up work with distinct ownership/scope.
-- The trusted gate loads from the default branch via workflow_run after successful CI, never checks out PR code, and publishes the exact-head Agent review gate check while validating base ref/SHA. A main-branch push also invalidates and re-reviews open PRs. Branch protection must require that check; a PR must not replace the trusted workflow. See .github/workflows/agent-review-gate.yml.
+- The trusted pull_request_target gate runs base code, never checks out PR code and verifies exact head/base evidence. Branch protection must require it; PRs cannot replace it. See .github/workflows/agent-review-gate.yml.
 
 ## Definition of done
 

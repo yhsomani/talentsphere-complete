@@ -9,7 +9,7 @@ on:
     branches: [main]
 
 concurrency:
-  group: codex-review-${{ github.event.pull_request.number || github.ref }}
+  group: codex-review-${{ github.event.pull_request.number || github.ref }}-${{ github.event.action == 'edited' && github.event.changes.base == null && github.run_id || 'revision' }}
   cancel-in-progress: true
 
 permissions:
@@ -95,10 +95,38 @@ jobs:
                 echo "PR closed, drafted, or its head/base changed: stop retrying." | tee -a "$GITHUB_STEP_SUMMARY"
                 exit 0
               fi
-              n=$(gh api "repos/${REPO}/issues/${PR}/comments?per_page=100" \
-                | jq --arg s "$since" --arg sha "$SHA" '[.[] | select(.user.login == "chatgpt-codex-connector[bot]" and ((.created_at // "") >= $s or (.updated_at // "") >= $s) and (.body | contains($sha)))] | length')
+              comments=$(gh api --paginate "repos/${REPO}/issues/${PR}/comments?per_page=100" | jq -s 'add')
+              n=$(jq --arg s "$since" --arg sha "$SHA" '[.[] | select(.user.login == "chatgpt-codex-connector[bot]" and ((.created_at // "") >= $s or (.updated_at // "") >= $s) and (.body | contains($sha)))] | length' <<<"$comments")
               if [ "$n" -gt 0 ]; then
                 echo "Codex answered for the requested head." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0
+              fi
+
+              # Usage-limit comments omit the SHA. Correlate the latest limit
+              # signal with the latest failed Codex state for this exact head.
+              limit_time=$(jq -r '[.[] | select(.user.login == "chatgpt-codex-connector[bot]") | select((.body // "") | contains("usage limits"))] | last | .created_at // ""' <<<"$comments")
+              if [ -n "$limit_time" ]; then
+                codex_state_comment=$(jq --arg sha "$SHA" '
+                  [ .[]
+                    | select(.user.login == "chatgpt-codex-connector[bot]")
+                    | . as $comment
+                    | (.body // "") as $body
+                    | try ($body | capture("codex-review-state:v1 (?<state>\\{[^\\n]+\\})").state | fromjson) catch null
+                    | select(. != null)
+                    | select(.code_review.commit_sha == $sha)
+                    | {state: ., comment_time: ($comment.updated_at // $comment.created_at)}
+                  ] | sort_by(.comment_time) | last // null
+                ' <<<"$comments")
+                if [ "$codex_state_comment" != "null" ] && [ "$(jq -r .state.code_review.status <<<"$codex_state_comment")" = "failed" ]; then
+                  state_time=$(jq -r .comment_time <<<"$codex_state_comment")
+                  limit_epoch=$(date -u -d "$limit_time" +%s)
+                  state_epoch=$(date -u -d "$state_time" +%s)
+                  state_delta=$((state_epoch - limit_epoch))
+                  if [ "$state_delta" -lt 0 ]; then state_delta=$((-state_delta)); fi
+                  if [ "$state_delta" -le 300 ]; then
+                    echo "Codex hit its usage limit for exact head $SHA; the Claude fallback workflow handles this signal." | tee -a "$GITHUB_STEP_SUMMARY"
+                    exit 0
+                  fi
+                fi
               fi
             done
             echo "No Codex reply after 5 minutes (wait ${attempt} of 3)." | tee -a "$GITHUB_STEP_SUMMARY"
