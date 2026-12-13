@@ -19,7 +19,9 @@
       "Bash(gh pr merge *)",
       "Bash(gh release create *)",
       "Bash(ssh *)",
-      "Bash(scp *)"
+      "Bash(scp *)",
+      "Read(./.env.*.local)",
+      "Read(./**/.env.*.local)"
     ],
     "ask": [
       "Bash(git push *)",
