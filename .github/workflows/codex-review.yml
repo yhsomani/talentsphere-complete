@@ -95,7 +95,7 @@ jobs:
                 echo "PR closed, drafted, or its head/base changed: stop retrying." | tee -a "$GITHUB_STEP_SUMMARY"
                 exit 0
               fi
-              comments=$(gh api "repos/${REPO}/issues/${PR}/comments?per_page=100")
+              comments=$(gh api --paginate "repos/${REPO}/issues/${PR}/comments?per_page=100" | jq -s 'add')
               n=$(jq --arg s "$since" --arg sha "$SHA" '[.[] | select(.user.login == "chatgpt-codex-connector[bot]" and ((.created_at // "") >= $s or (.updated_at // "") >= $s) and (.body | contains($sha)))] | length' <<<"$comments")
               if [ "$n" -gt 0 ]; then
                 echo "Codex answered for the requested head." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0
