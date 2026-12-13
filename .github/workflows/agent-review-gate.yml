@@ -1,18 +1,16 @@
 name: Agent review gate
 
-# This workflow is triggered by a completed CI workflow_run. GitHub loads
-# this workflow from the default branch, not the PR head. It never checks out
-# or executes PR content. It creates the required check run against the exact
-# PR head SHA, while validating the base SHA/ref as part of the review identity.
+# pull_request_target loads this workflow from the trusted base branch, not the
+# PR head. It never checks out or executes PR code. The check is attached to the
+# exact PR head SHA and validates both head and base identity.
 on:
-  workflow_run:
-    workflows: ["CI"]
-    types: [completed]
+  pull_request_target:
+    types: [opened, reopened, ready_for_review, synchronize, edited]
   push:
     branches: [main]
 
 concurrency:
-  group: agent-review-gate-${{ github.event.workflow_run.pull_requests[0].number || github.ref }}
+  group: agent-review-gate-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: false
 
 permissions:
