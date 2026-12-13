@@ -1,3 +1,4 @@
+# Informational validation workflow; GitHub branch protection remains a separate owner setting.
 name: docs-governance
 
 on:
