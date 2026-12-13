@@ -290,11 +290,14 @@ if (reviewGate.includes("\n  pull_request:")) {
 }
 
 const fallbackWorkflow = readFileSync(".github/workflows/claude-fallback-review.yml", "utf8");
-for (const required of ["BASE_SHA", "git show", "EAEIAS-NNNN", "P0 to P2", "Outcome: NO ISSUES FOUND", "claude-fallback-review:${SHA}:${BASE_SHA}", "Read(./.env)", "Read(./**/secrets/**)"]) {
+for (const required of ["BASE_SHA", "git show", "EAEIAS-NNNN", "P0 to P2", "Outcome: NO ISSUES FOUND", "claude-fallback-review:${SHA}:${BASE_SHA}", "Read(./.env)", "Read(./**/secrets/**)", "codex-review-request:${sha}:${base_sha}", "select(.code_review.status == \"failed\")", "codex_findings", "CODEX FAILED STATE", "CURRENT-HEAD CODEX INLINE FINDINGS", "no current-head Codex"]) {
   if (!fallbackWorkflow.includes(required)) fail(`Claude fallback is missing trusted-base or review-spec requirement: ${required}`);
 }
 if (fallbackWorkflow.includes("AGENTS.md (\"Review guidelines\")")) {
   fail("Claude fallback must not read policy from the untrusted PR head.");
+}
+if (fallbackWorkflow.includes("signal_sha") || fallbackWorkflow.includes("must contain exactly one full 40-character commit SHA")) {
+  fail("Claude fallback must bind the limit signal to the current PR request/state, not require a SHA in the bot comment.");
 }
 for (const required of ["Replace PR-authored agent context with trusted base context", 'git checkout "${BASE_SHA}" -- "$path"', "cmp -s CLAUDE.md", "git show HEAD_SHA:path", "git ls-tree -r --name-only", "AGENTS|CLAUDE|GEMINI", "head_instruction_paths", "base_instruction_paths", "reviewer workspace instruction inventory", "expected_instruction_paths", "LC_ALL=C sort"]) {
   if (!fallbackWorkflow.includes(required)) fail(`Claude fallback must neutralize PR-authored auto-loaded context: missing ${required}`);
