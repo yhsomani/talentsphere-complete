@@ -295,7 +295,7 @@ if (!reviewGate.includes("head_sha") || !reviewGate.includes("github.event.pull_
   fail("Trusted review gate must validate the exact PR head/base and check out only trusted base commits, never PR code.");
 }
 if (!reviewGate.includes("bash trusted/scripts/verify-claude-fallback-artifact.sh") ||
-    (reviewGate.match(/bash trusted\\/scripts\\/verify-claude-fallback-artifact\\.sh/g) ?? []).length < 2 ||
+    (reviewGate.split("bash trusted/scripts/verify-claude-fallback-artifact.sh").length - 1) < 2 ||
     (reviewGate.match(/actions: read/g) ?? []).length < 2 ||
     reviewGate.includes('marker="<!-- claude-fallback-review:') ||
     reviewGate.includes("Outcome: NO ISSUES FOUND")) {
