@@ -172,7 +172,7 @@ if (!agents.includes("Definition of done") || !agents.includes("docs/quality/OPE
   fail("AGENTS.md must define completion criteria and link the operational runbook.");
 }
 const operations = readFileSync("docs/quality/OPERATIONS.md", "utf8");
-for (const required of ["## 6. Incident lifecycle", "### Agent and operator handling", "### Agent release preflight", "--mode=pre-00043", "--mode=schema", "--mode=operational", "production containment or recovery"]) {
+for (const required of ["## 6. Incident lifecycle", "### Agent and operator handling", "### Agent release preflight", "--mode=pre-00043", "--mode=schema", "--mode=operational", "Stop the affected automated write/retry path", "Do not access production data"]) {
   if (!operations.includes(required)) fail(`Operations runbook is missing incident or release guidance: ${required}`);
 }
 if (/Build files are read-only for AI agents/i.test(agents)) {
