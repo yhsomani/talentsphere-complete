@@ -162,7 +162,7 @@ if (Buffer.byteLength(agents, "utf8") > 8192) {
 for (const command of ["pnpm install --frozen-lockfile", "pnpm typecheck", "pnpm lint", "pnpm test:unit", "pnpm test:integration", "pnpm test:security", "pnpm test:e2e", "pnpm test:pg"]) {
   if (!agents.includes(command)) fail(`AGENTS.md is missing the shared command: ${command}`);
 }
-if (!agents.includes("Definition of done") || !agents.includes("docs/quality/OPERATIONS.md") || !agents.includes("Use a topic branch; never push directly to main") || !agents.includes("one coherent outcome per PR")) {
+if (!agents.includes("Definition of done") || !agents.includes("docs/quality/OPERATIONS.md") || !agents.includes("Use a topic branch; never push directly to main") || !agents.includes("one coherent outcome per PR") || !agents.includes("Ask one focused question") || !agents.includes("reversible assumption")) {
   fail("AGENTS.md must define completion criteria and link the operational runbook.");
 }
 if (/Build files are read-only for AI agents/i.test(agents)) {
