@@ -306,7 +306,7 @@ if (fallbackWorkflow.includes("AGENTS.md (\"Review guidelines\")")) {
 if (!fallbackWorkflow.includes("jq -r .draft") || fallbackWorkflow.includes("signal_sha") || fallbackWorkflow.includes("must contain exactly one full 40-character commit SHA")) {
   fail("Claude fallback must bind the limit signal to the current PR request/state, not require a SHA in the bot comment.");
 }
-for (const required of ["Replace PR-authored agent context with trusted base context", 'git checkout "${BASE_SHA}" -- "$path"', "cmp -s CLAUDE.md", "git show HEAD_SHA:path", "git ls-tree -r --name-only", "AGENTS|CLAUDE(\\\\.local)?|GEMINI", "head_instruction_paths", "base_instruction_paths", "reviewer workspace instruction inventory", "expected_instruction_paths", "LC_ALL=C sort"]) {
+for (const required of ["Replace PR-authored agent context with trusted base context", 'git checkout "${BASE_SHA}" -- "$path"', "cmp -s CLAUDE.md", "git show HEAD_SHA:path", "git ls-tree -r --name-only", "AGENTS|CLAUDE(\.local)?|GEMINI", "head_instruction_paths", "base_instruction_paths", "CLAUDE.local.md", "reviewer workspace instruction inventory", "expected_instruction_paths", "LC_ALL=C sort"]) {
   if (!fallbackWorkflow.includes(required)) fail(`Claude fallback must neutralize PR-authored auto-loaded context: missing ${required}`);
 }
 if (fallbackWorkflow.includes("actions: write") ||
