@@ -3752,7 +3752,7 @@ _(See §13.1 for the complete service contract register.)_
 
 ---
 
-### 12.19 Selected architecture composition (ADR-049)
+### 12.22 Selected architecture composition (ADR-049)
 
 TalentSphere uses a **modular monolith** as its system and deployment topology. The following styles complement one another; none replaces the topology:
 
