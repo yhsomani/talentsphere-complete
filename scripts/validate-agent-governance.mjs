@@ -288,7 +288,7 @@ if (reviewGate.includes("\n  pull_request:")) {
 }
 
 const fallbackWorkflow = readFileSync(".github/workflows/claude-fallback-review.yml", "utf8");
-for (const required of ["BASE_SHA", "git show", "EAEIAS-NNNN", "P0 to P2", "Outcome: NO ISSUES FOUND", "claude-fallback-review:${SHA}:${BASE_SHA}", "codex-review-request:[0-9a-fA-F]{40}:[0-9a-fA-F]{40}", "comment_created", "signal_base_sha", "SIGNAL_BASE_SHA", "Read(./.env)", "Read(./**/secrets/**)"]) {
+for (const required of ["BASE_SHA", "git show", "EAEIAS-NNNN", "P0 to P2", "Outcome: NO ISSUES FOUND", "claude-fallback-review:${SHA}:${BASE_SHA}", "codex-review-request:[0-9a-fA-F]{40}:[0-9a-fA-F]{40}", "comment_id", "--argjson comment_id", "select((.id // 0) < $comment_id)", "signal_base_sha", "SIGNAL_BASE_SHA", "Read(./.env)", "Read(./**/secrets/**)"]) {
   if (!fallbackWorkflow.includes(required)) fail(`Claude fallback is missing trusted-base or exact-request binding: ${required}`);
 }
 if (fallbackWorkflow.includes("grep -Eo '[0-9a-fA-F]{40}' <<<\"$comment_body\"")) {
