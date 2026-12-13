@@ -168,6 +168,10 @@ if (agents.includes("--mode=schema|operational|pre-00043")) {
 if (!agents.includes("Definition of done") || !agents.includes("docs/quality/OPERATIONS.md") || !agents.includes("Use a topic branch; never push directly to main") || !agents.includes("one coherent outcome per PR")) {
   fail("AGENTS.md must define completion criteria and link the operational runbook.");
 }
+const operations = readFileSync("docs/quality/OPERATIONS.md", "utf8");
+for (const required of ["## 6. Incident lifecycle", "### Agent and operator handling", "### Agent release preflight", "--mode=schema", "--mode=operational", "--mode=pre-00043"]) {
+  if (!operations.includes(required)) fail(`Operations runbook is missing incident or release guidance: ${required}`);
+}
 if (/Build files are read-only for AI agents/i.test(agents)) {
   fail("AGENTS.md still contains the obsolete blanket build-file prohibition.");
 }
