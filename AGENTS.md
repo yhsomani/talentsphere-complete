@@ -50,7 +50,7 @@ Reproduce bugs and name the root cause before fixing. A regression test should f
 - Add dependencies only after checking existing code; assess maintenance, license, security, transitive dependencies and runtime/bundle impact. Dependency changes are R2 unless R3.
 - Update owning docs, indexes, decisions and relevant tracker/gap rows when behavior changes. Plans/tests/docs do not prove implementation.
 - One implementation owner per overlapping path/area. Claim scope in the existing tracker; other agents may review but must not edit the same area.
-- Follow docs/quality/OPERATIONS.md for incidents/releases. Run release preflight only against an owner-authorized target. Production readiness is not established.
+- Operations: follow docs/quality/OPERATIONS.md; production readiness is not established.
 
 ## Commands and side effects
 
