@@ -3752,6 +3752,27 @@ _(See §13.1 for the complete service contract register.)_
 
 ---
 
+### 12.22 Selected architecture composition (ADR-049)
+
+TalentSphere uses a **modular monolith** as its system and deployment topology. The following styles complement one another; none replaces the topology:
+
+| Concern | Selected pattern | Application rule |
+| --- | --- | --- |
+| Overall topology | Modular monolith | Keep the React/Vite client, Fastify API, PostgreSQL and existing worker as a coherent system. Extract a service only for a measured deployment, scaling, fault-isolation or team-ownership need. |
+| Internal organization | Layered architecture | Separate presentation, API/application orchestration, domain rules and infrastructure/adapters. Dependencies point inward; UI checks never replace server authorization. |
+| Business-rule isolation | Hexagonal architecture | Keep domain rules independent of Fastify, database clients and provider SDKs. Use ports/adapters where a real boundary, test seam or provider substitution requires them; avoid speculative interfaces. |
+| Asynchronous work | Event-driven processing | Use durable persisted dispatch and the existing PostgreSQL-backed worker for background effects. Require idempotency, bounded retries, observability and recovery. In-process events alone are not durable. |
+| Read/write responsibilities | Selective CQRS | Separate command and query paths only where workload, query complexity or read-model needs justify it. One authoritative write model remains; separate databases and eventual consistency are not defaults. |
+| Request/response boundary | Client-server | Browser requests go through the Fastify API; server-side authentication, authorization and persistence are authoritative. |
+| Local code organization | MVC where useful | Controllers/handlers coordinate; they do not own or duplicate domain rules. MVC is not the system topology. |
+
+**Deferred:** microservices, peer-to-peer, a platform-wide serverless rewrite, Kubernetes/service mesh, a new message broker, database-per-service and universal CQRS. Reconsider only with measurements and an incremental migration/rollback plan.
+
+**Evolution order:** fix durability, transaction, authorization, worker recovery and erasure gaps; move core Map-backed reads to SQL before a second API replica; strengthen operations and observability; then consider measured read-model optimization and, only if justified, service extraction.
+
+This section records intended architecture direction. It does not claim that every module is durable, every domain event has an outbox, every adapter is implemented, or production readiness is established. The as-built record is [ARCHITECTURE.md](ARCHITECTURE.md); the full decision and rationale are [ADR-049](engineering/DECISIONS.md#adr-049--keep-a-modular-monolith-apply-layered-and-hexagonal-boundaries-durable-event-processing-and-selective-cqrs).
+
+
 ## 13. API, Event, Integration, Queue, Realtime & Media Contracts
 
 All external and cross-domain interfaces are contract-first. Public API behavior must not accidentally mirror internal tables. Every mutation specifies authorization, validation, idempotency, rate limits, errors, audit, and observability.

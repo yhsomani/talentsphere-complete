@@ -470,6 +470,21 @@ numbering namespace. This reconciliation does not approve new architecture.
 | ADR-017 to ADR-029 | [Owner-delegated decisions, 2026-11-26](engineering/DECISIONS.md#owner-delegated-decisions-2026-11-26): email (Brevo), cookie session and password reset, object storage and scanning, code runner, `server.ts` split, course evidence, erasure clocks, staging and backups, beta durability scope, free-only launch, `min_cohort_k` = 10, AI quality rules | Each record lists what is built, what follows as code, and the steps only the owner can run |
 | ADR-030 to ADR-034 | [Free-tier services](engineering/DECISIONS.md#adr-030--free-tier-services-for-the-pilot-free-for-developers-list), [free security and launch checks](engineering/DECISIONS.md#adr-031--free-security-and-launch-checks-from-the-free-for-developers-review), [organization roles](engineering/DECISIONS.md#adr-032--organization-roles-decide-what-a-member-may-do-cf-14-cf-45-plan-ts-04), [profile import v1](engineering/DECISIONS.md#adr-033--profile-import-v1-text-files-parsed-in-the-api-entries-as-unverified-claims-plan-ts-08), [career goal v1](engineering/DECISIONS.md#adr-034--career-goal-v1-a-target-role-whose-skills-come-from-live-postings-plan-ts-13) | Each record lists what is built and what remains |
 | ADR-016 | [Browser UI quality gates](engineering/DECISIONS.md#adr-016--measure-ui-quality-in-a-real-browser-and-test-it-adversarially)                                 | Browser evidence, with its documented coverage limits                                        |
+| ADR-049 | [Modular monolith with layered and hexagonal boundaries, durable async processing and selective CQRS](engineering/DECISIONS.md#adr-049--keep-a-modular-monolith-apply-layered-and-hexagonal-boundaries-durable-event-processing-and-selective-cqrs) | Accepted architecture direction; no topology or runtime change. Microservices and universal CQRS remain deferred |
+
+### 26.1 Architecture composition and evolution guardrails
+
+ADR-049 is the current owner-approved direction for how the existing styles fit together. It does not claim that every boundary is fully enforced today.
+
+- **System topology:** modular monolith, one React/Vite client, Fastify API, PostgreSQL and the existing worker.
+- **Default code organization:** layered boundaries; application orchestration calls domain rules and infrastructure adapters.
+- **Domain isolation:** hexagonal ports/adapters where they protect business logic or create a real test/substitution seam. Avoid speculative abstractions.
+- **Asynchronous work:** the existing PostgreSQL-backed worker is the durable execution mechanism. Do not infer that every state change is an event or that every event has an outbox guarantee.
+- **Read/write separation:** CQRS is optional and workload-driven. It does not imply separate databases or eventual consistency by default.
+- **Not selected:** microservices, peer-to-peer, a platform-wide serverless rewrite, a new broker, Kubernetes/service mesh and universal CQRS.
+- **Priority:** fix durability, transaction, authorization, worker recovery and erasure correctness before scaling topology. Move core Map-backed reads to SQL before adding an API replica, per ADR-015/017.
+
+The current topology and gaps remain described in §§2–24. ADR-049 is a direction record, not implementation evidence.
 
 ## 27. Agent quick reference
 
