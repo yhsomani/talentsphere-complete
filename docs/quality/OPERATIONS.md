@@ -97,6 +97,16 @@ No release without:
 
 ---
 
+### Agent release preflight
+
+The repository includes a read-only target-database preflight at scripts/release-preflight.mjs. An owner-authorized operator may run it from the repository root with DATABASE_URL set to the intended target:
+
+- --mode=pre-00043 checks known data collisions/orphans before that migration.
+- --mode=schema checks migration-ledger integrity, required schema objects and RLS.
+- --mode=operational adds worker heartbeat and queued/failed job checks.
+
+The script uses a read-only transaction; it is not a migration runner, backup/restore proof, deployment check or release approval. Never point it at an unapproved target or treat a passing schema check as proof of production readiness. Record the target environment, mode, commit and exact result without recording the connection string or sensitive query data.
+
 ## 9. Operating the current build (source checked 2026-10-23)
 
 Sections 1–8 are the target operating model. This section is what the code in this
