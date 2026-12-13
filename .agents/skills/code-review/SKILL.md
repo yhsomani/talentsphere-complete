@@ -18,13 +18,7 @@ AI-powered code review using CodeRabbit. Enables developers to implement feature
 
 ## When to Use
 
-When user asks to:
-
-- Review code changes / Review my code
-- Check code quality / Find bugs or security issues
-- Get PR feedback / Pull request review
-- What's wrong with my code / my changes
-- Run coderabbit / Use coderabbit
+Use this skill only when the user explicitly names CodeRabbit or asks to run, configure, troubleshoot or interpret the CodeRabbit CLI. Do not trigger it for generic code-review requests, pull-request review requests or requests to find bugs. The repository's Codex-first / Claude usage-limit fallback gate remains the authoritative PR review process.
 
 ## How to Review
 
