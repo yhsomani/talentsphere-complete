@@ -11,9 +11,12 @@ name: Claude fallback review
 on:
   issue_comment:
     types: [created]
+  workflow_run:
+    workflows: ["Request Codex review"]
+    types: [completed]
 
 concurrency:
-  group: claude-fallback-review-${{ github.event.issue.number }}
+  group: claude-fallback-review-${{ github.event.issue.number || github.event.workflow_run.pull_requests[0].number }}
   cancel-in-progress: true
 
 permissions:
@@ -25,9 +28,18 @@ jobs:
   review:
     name: Claude fallback review
     if: >-
-      github.event.issue.pull_request &&
-      github.event.comment.user.login == 'chatgpt-codex-connector[bot]' &&
-      contains(github.event.comment.body, 'usage limits')
+      (
+        github.event_name == 'issue_comment' &&
+        github.event.issue.pull_request != null &&
+        github.event.comment.user.login == 'chatgpt-codex-connector[bot]' &&
+        contains(github.event.comment.body, 'usage limits')
+      ) ||
+      (
+        github.event_name == 'workflow_run' &&
+        github.event.workflow_run.name == 'Request Codex review' &&
+        github.event.workflow_run.event == 'pull_request' &&
+        github.event.workflow_run.pull_requests[0] != null
+      )
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -36,28 +48,57 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
-          PR: ${{ github.event.issue.number }}
-          COMMENT_ID: ${{ github.event.comment.id }}
+          PR: ${{ github.event.issue.number || github.event.workflow_run.pull_requests[0].number }}
+          COMMENT_ID: ${{ github.event.comment.id || '' }}
+          TRIGGER: ${{ github.event_name }}
+          WORKFLOW_HEAD_SHA: ${{ github.event.workflow_run.head_sha || '' }}
           HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' || secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
         run: |
-          signal_comment=$(gh api "repos/${REPO}/issues/comments/${COMMENT_ID}")
-          comment_body=$(jq -r '.body // ""' <<<"$signal_comment")
-          comment_id=$(jq -r '.id // 0' <<<"$signal_comment")
-          if ! grep -qi "usage limits" <<<"$comment_body" || ! [[ "$comment_id" =~ ^[0-9]+$ ]] || [ "$comment_id" -le 0 ]; then
-            echo "run=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Claude fallback skipped: the triggering comment is not a valid Codex usage-limit signal." | tee -a "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-
           info=$(gh api "repos/${REPO}/pulls/${PR}")
           sha=$(jq -r .head.sha <<<"$info" | tr '[:upper:]' '[:lower:]')
           base_sha=$(jq -r .base.sha <<<"$info" | tr '[:upper:]' '[:lower:]')
           comments=$(gh api --paginate "repos/${REPO}/issues/${PR}/comments" --jq '.[]')
 
-          # The Codex connector can emit its limit notice before the workflow's
-          # @codex request comment. Bind the notice to the preceding Codex state
-          # marker (which carries the reviewed head SHA), then bind the current
-          # base using the latest trusted GitHub Actions request marker.
+          if [ "$TRIGGER" = "issue_comment" ]; then
+            signal_comment=$(gh api "repos/${REPO}/issues/comments/${COMMENT_ID}")
+            event_user=$(jq -r '.user.login // ""' <<<"$signal_comment")
+            comment_body=$(jq -r '.body // ""' <<<"$signal_comment")
+            if [ "$event_user" != "chatgpt-codex-connector[bot]" ] || ! grep -qi "usage limits" <<<"$comment_body"; then
+              echo "run=false" >> "$GITHUB_OUTPUT"
+              echo "::warning::Claude fallback skipped: triggering issue comment is not a Codex usage-limit signal." | tee -a "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+          else
+            workflow_head_sha=$(tr '[:upper:]' '[:lower:]' <<<"$WORKFLOW_HEAD_SHA")
+            if [ "$workflow_head_sha" != "$sha" ]; then
+              echo "run=false" >> "$GITHUB_OUTPUT"
+              echo "::notice::Claude fallback skipped: Codex request workflow completed for stale head $workflow_head_sha; current head is $sha." | tee -a "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            signal_comment=$(jq -s '
+              [ .[]
+                | select(.user.login == "chatgpt-codex-connector[bot]")
+                | select((.body // "") | test("usage limits"; "i"))
+              ] | sort_by(.id) | last // null
+            ' <<<"$comments")
+            if [ "$signal_comment" = "null" ]; then
+              echo "run=false" >> "$GITHUB_OUTPUT"
+              echo "::notice::Claude fallback skipped: Codex completed its request workflow without an explicit usage-limit comment." | tee -a "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+          fi
+
+          comment_id=$(jq -r '.id // 0' <<<"$signal_comment")
+          if ! [[ "$comment_id" =~ ^[0-9]+$ ]] || [ "$comment_id" -le 0 ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Claude fallback skipped: invalid Codex usage-limit comment ID." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          # The connector can emit its limit notice before the workflow's
+          # @codex request comment. Bind the notice to Codex's state marker
+          # (which carries the reviewed head SHA), then bind the base using
+          # the trusted GitHub Actions request marker.
           summary_comment=$(jq -s --argjson comment_id "$comment_id" '
             [ .[]
               | select(.user.login == "chatgpt-codex-connector[bot]")
