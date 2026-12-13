@@ -40,27 +40,43 @@ jobs:
           COMMENT_ID: ${{ github.event.comment.id }}
           HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' || secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
         run: |
+          set -euo pipefail
           comment=$(gh api "repos/${REPO}/issues/comments/${COMMENT_ID}")
+          comment_body=$(jq -r .body <<<"$comment")
+          if [[ "$comment_body" != *"usage limits"* ]]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Claude fallback skipped: triggering comment is not a Codex usage-limit signal." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
           info=$(gh api "repos/${REPO}/pulls/${PR}")
+          if [ "$(jq -r .state <<<"$info")" != "open" ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Claude fallback skipped: pull request is not open." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if [ "$(jq -r .head.repo.full_name <<<"$info")" != "$REPO" ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Claude fallback skipped: fork pull request is not reviewed with a repository secret." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
           sha=$(jq -r .head.sha <<<"$info" | tr '[:upper:]' '[:lower:]')
           base_sha=$(jq -r .base.sha <<<"$info" | tr '[:upper:]' '[:lower:]')
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
           echo "base_sha=$base_sha" >> "$GITHUB_OUTPUT"
 
-          # The Codex usage-limit notice does not include a commit SHA. Bind it
-          # to the live PR revision using the exact head/base request marker.
+          # The usage-limit comment has no SHA. Bind it to the live PR head/base
+          # through the exact Codex request marker and failed Codex state.
           comments=$(gh api "repos/${REPO}/issues/${PR}/comments" --paginate --jq '.[]')
           request_marker="<!-- codex-review-request:${sha}:${base_sha} -->"
           request_comment=$(jq -s --arg marker "$request_marker" '[ .[] | select(.user.login == "github-actions[bot]") | select((.body // "") | contains($marker)) ] | last // null' <<<"$comments")
           if [ "$request_comment" = "null" ]; then
             echo "run=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Claude fallback skipped: no earlier Codex request exists for the current exact head/base." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "::warning::Claude fallback skipped: no Codex request exists for the current exact head/base." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
 
-          # Require Codex to have published a failed review state for this exact
-          # head after the request. The usage-limit comment itself need not carry
-          # a SHA; the state and request marker provide the revision binding.
           codex_state=$(jq -s --arg sha "$sha" '
             [ .[]
               | select(.user.login == "chatgpt-codex-connector[bot]")
@@ -81,19 +97,11 @@ jobs:
           echo "codex_state=$(jq -c . <<<"$codex_state")" >> "$GITHUB_OUTPUT"
           echo "codex_findings=$codex_findings" >> "$GITHUB_OUTPUT"
 
-          if [ "$(jq -r .state <<<"$info")" != "open" ]; then
-            echo "run=false" >> "$GITHUB_OUTPUT"; echo "::notice::Claude fallback skipped: pull request is not open" | tee -a "$GITHUB_STEP_SUMMARY"
-          elif [ "$(jq -r .head.repo.full_name <<<"$info")" != "$REPO" ]; then
-            echo "run=false" >> "$GITHUB_OUTPUT"; echo "::notice::Claude fallback skipped: fork pull request: not reviewed with a secret" | tee -a "$GITHUB_STEP_SUMMARY"
-          fi
           marker="<!-- claude-fallback-review:${sha}:${base_sha} -->"
           notice="<!-- claude-fallback-unconfigured:${sha} -->"
-          if [ "$(jq -r .state <<<"$info")" != "open" ]; then
-            echo "run=false" >> "$GITHUB_OUTPUT"; echo "::notice::Claude fallback skipped: pull request is not open" | tee -a "$GITHUB_STEP_SUMMARY"
-          elif [ "$(jq -r .head.repo.full_name <<<"$info")" != "$REPO" ]; then
-            echo "run=false" >> "$GITHUB_OUTPUT"; echo "::notice::Claude fallback skipped: fork pull request: not reviewed with a secret" | tee -a "$GITHUB_STEP_SUMMARY"
-          elif gh api "repos/${REPO}/issues/${PR}/comments" --paginate --jq '.[].body' | grep -qF "$marker"; then
-            echo "run=false" >> "$GITHUB_OUTPUT"; echo "::notice::Claude fallback skipped: this head was already reviewed" | tee -a "$GITHUB_STEP_SUMMARY"
+          if gh api "repos/${REPO}/issues/${PR}/comments" --paginate --jq '.[].body' | grep -qF "$marker"; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Claude fallback skipped: this exact head/base pair was already reviewed." | tee -a "$GITHUB_STEP_SUMMARY"
           elif [ "$HAS_KEY" != "true" ]; then
             echo "run=false" >> "$GITHUB_OUTPUT"
             if ! gh api "repos/${REPO}/issues/${PR}/comments" --paginate --jq '.[].body' | grep -qF "$notice"; then
