@@ -301,6 +301,7 @@ if (!reviewGate.includes("codex-review-request:") ||
     (reviewGate.match(/actions: read/g) ?? []).length < 2) {
   fail("Trusted gate must fail closed on CI errors, use only trusted base code, and accept Claude solely through verified workflow artifacts.");
 }
+const fallbackVerifier = readFileSync("scripts/verify-claude-fallback-artifact.sh", "utf8");
 if (!fallbackVerifier.includes('.event == "issue_comment" or .event == "workflow_run"') ||
     !fallbackVerifier.includes('.head_branch == $default_branch') ||
     !fallbackVerifier.includes('.workflow_id == $workflow_id')) {
@@ -310,7 +311,6 @@ if (reviewGate.includes("\n  pull_request:")) {
   fail("The required review gate must not run from PR-supplied pull_request workflow code.");
 }
 
-const fallbackVerifier = readFileSync("scripts/verify-claude-fallback-artifact.sh", "utf8");
 for (const required of ["actions/workflows/claude-fallback-review.yml", "issue_comment", "workflow_run", "workflow_id", "head_branch", "claude-fallback-review.yml", "conclusion", "claude-fallback-review-result:v1", "NO ISSUES FOUND", "CHANGES REQUESTED", "gh run download"]) {
   if (!fallbackVerifier.includes(required)) fail(`Trusted fallback artifact verifier is missing: ${required}`);
 }
