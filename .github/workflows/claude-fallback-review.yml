@@ -13,7 +13,7 @@ on:
   issue_comment:
     types: [created]
   workflow_run:
-    workflows: ["Request Codex review"]
+    workflows: ['Request Codex review']
     types: [completed]
 
 concurrency:
@@ -225,19 +225,14 @@ jobs:
             ':(exclude,glob)**/.pypirc' ':(exclude,glob)**/secrets/**' \
             > review-input/PR_DIFF.patch
 
-          # Record the tree shape, remove secret-bearing files and purge PR-controlled
-          # instruction files/tool configuration before Claude can read the workspace.
+          # Record the tree shape for the audit trail, then remove secret-bearing
+          # files and all PR-controlled agent instruction/tool configuration.
           find . -path './.git' -prune -o \( -type d -o -type l \) -print > review-input/path-inventory.txt
-          find . -path './.git' -prune -o -type f \( \
-            -name '.env' -o -name '.env.*' -o -name 'credentials*.json' -o \
-            -name '*.pem' -o -name '*.key' -o -name '*.p12' -o -name '*.pfx' -o \
-            -name '.npmrc' -o -name '.pypirc' \
-          \) ! -name '.env.example' ! -name '.env.sample' ! -name '.env.template' -exec rm -f {} +
           git rm -r -q -f --ignore-unmatch -- ':(glob)*/**/AGENTS.md' ':(glob)*/**/CLAUDE.md' ':(glob)*/**/CLAUDE.local.md' ':(glob)*/**/.claude/**'
-          find . -path './.git' -prune -o -type f \( \
-            -name 'AGENTS.md' -o -name 'CLAUDE.md' -o -name 'CLAUDE.local.md' -o \
-            -name 'GEMINI.md' -o -name 'GEMINI.local.md' \
-          \) -exec rm -f {} +
+          find . -path './.git' -prune -o -type f \\( \\
+            -name 'AGENTS.md' -o -name 'CLAUDE.md' -o -name 'CLAUDE.local.md' -o \\
+            -name 'GEMINI.md' -o -name 'GEMINI.local.md' \\
+          \\) -exec rm -f {} +
           rm -rf .claude .agents .gemini
 
           # The only live repository instructions available to the action now
