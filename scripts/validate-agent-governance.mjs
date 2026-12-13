@@ -305,6 +305,11 @@ const fallbackVerifier = readFileSync("scripts/verify-claude-fallback-artifact.s
 for (const required of ["actions/workflows/claude-fallback-review.yml", "issue_comment", "workflow_id", "head_branch", "claude-fallback-review-result:v1", "NO ISSUES FOUND", "CHANGES REQUESTED", "gh run download"]) {
   if (!fallbackVerifier.includes(required)) fail(`Trusted fallback artifact verifier is missing: ${required}`);
 }
+if (!fallbackVerifier.includes('.event == "issue_comment" or .event == "workflow_run"') ||
+    !fallbackVerifier.includes('.head_branch == $default_branch') ||
+    !fallbackVerifier.includes('.workflow_id == $workflow_id')) {
+  fail("Trusted fallback artifact verifier must accept only successful runs of the default-branch fallback workflow, including its workflow_run route.");
+}
 if (reviewGate.includes("\n  pull_request:")) {
   fail("The required review gate must not run from PR-supplied pull_request workflow code.");
 }
@@ -314,6 +319,9 @@ for (const required of ["BASE_SHA", "git show", "EAEIAS-NNNN", "P0 to P2", "Outc
   if (!fallbackWorkflow.includes(required)) fail(`Claude fallback is missing trusted-base or review-spec requirement: ${required}`);
 }
 if (!fallbackWorkflow.includes("codex-review-request:${sha}:${base_sha}") ||
+    !fallbackWorkflow.includes("WORKFLOW_BASE_SHA") ||
+    !fallbackWorkflow.includes("WORKFLOW_HEAD_SHA") ||
+    !fallbackWorkflow.includes('name: claude-fallback-review-${{ steps.pr.outputs.pr_number }}-${{ steps.pr.outputs.sha }}-${{ steps.pr.outputs.base_sha }}') ||
     !fallbackWorkflow.includes("codex-review-state:v1") ||
     !fallbackWorkflow.includes(".code_review.commit_sha == $sha") ||
     !fallbackWorkflow.includes('.code_review.status == "failed"') ||
