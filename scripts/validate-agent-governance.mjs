@@ -59,7 +59,7 @@ const trackedRuntime = trackedPaths.filter((path) =>
 if (trackedRuntime.length) {
   fail(`Machine-local .omc runtime state is tracked by Git: ${trackedRuntime.join(", ")}`);
 }
-const trackedCaptures = trackedPaths.filter((path) => /^(?:\\.playwright-cli|\\.playwright-mcp|\\.audit)\\//.test(path));
+const trackedCaptures = trackedPaths.filter((path) => /^(?:\.playwright-cli|\.playwright-mcp|\.audit)\//.test(path));
 if (trackedCaptures.length) {
   fail(`Generated browser/audit captures must not be tracked: ${trackedCaptures.join(", ")}`);
 }
@@ -301,7 +301,7 @@ if (!codeReviewSkill.includes("only when the user explicitly names CodeRabbit") 
   fail("CodeRabbit CLI skill must not trigger for generic code-review requests.");
 }
 const autonomousSkill = readFileSync(".agents/skills/autonomous-engineering/SKILL.md", "utf8");
-if (autonomousSkill.split("\\n").length > 150 ||
+if (autonomousSkill.split("\n").length > 150 ||
     !autonomousSkill.includes("Do not create a GitHub issue for every finding") ||
     !autonomousSkill.includes("originating agent/session")) {
   fail("Autonomous engineering skill must stay concise and keep issue creation opt-in with exact-author dispatch semantics.");
@@ -314,14 +314,14 @@ if (autonomousDesign.length > 7000 ||
 }
 const ignore = readFileSync(".gitignore", "utf8");
 for (const path of [".playwright-cli/", ".playwright-mcp/", ".audit/"]) {
-  if (!ignore.split("\\n").includes(path)) fail(`.gitignore must ignore generated captures: ${path}`);
+  if (!ignore.split("\n").includes(path)) fail(`.gitignore must ignore generated captures: ${path}`);
 }
 const launch = JSON.parse(readFileSync(".claude/launch.json", "utf8"));
 if (launch?.preview?.port !== 5173) {
   fail(".claude/launch.json preview port must match the Vite port 5173.");
 }
 const readme = readFileSync("README.md", "utf8");
-if (!readme.includes("Reticle is optional") || /RETICLE\\.md/.test(readme)) {
+if (!readme.includes("Reticle is optional") || /RETICLE\.md/.test(readme)) {
   fail("README must require browser evidence without making Reticle mandatory or linking to a deleted file.");
 }
 
