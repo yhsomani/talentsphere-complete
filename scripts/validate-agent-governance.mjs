@@ -236,7 +236,7 @@ for (const rule of ["Bash(git push *)", "Bash(pnpm db:migrate *)", "Bash(node sc
 }
 
 const codeowners = readFileSync(".github/CODEOWNERS", "utf8");
-for (const path of ["/AGENTS.md", "/.github/workflows/", "/supabase/migrations/"]) {
+for (const path of ["/AGENTS.md", "**/AGENTS.md", "**/CLAUDE.md", "**/GEMINI.md", "/.github/workflows/", "/supabase/migrations/", "/docs/engineering/CODE_REVIEW_SPEC.md", "/scripts/validate-agent-governance.mjs", "/skills-lock.json"]) {
   if (!codeowners.includes(path) || !codeowners.includes("@yhsomani")) fail(`.github/CODEOWNERS must assign owner review for ${path}`);
 }
 if (!codeowners.split("\n").includes("/.github/CODEOWNERS @yhsomani")) {
