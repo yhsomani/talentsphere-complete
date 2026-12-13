@@ -40,23 +40,46 @@ jobs:
           COMMENT_ID: ${{ github.event.comment.id }}
           HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' || secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
         run: |
-          comment_body=$(gh api "repos/${REPO}/issues/comments/${COMMENT_ID}" --jq .body)
-          mapfile -t signal_shas < <(grep -Eo '[0-9a-fA-F]{40}' <<<"$comment_body" | tr '[:upper:]' '[:lower:]' | sort -u)
-          if [ "${#signal_shas[@]}" -ne 1 ]; then
+          signal_comment=$(gh api "repos/${REPO}/issues/comments/${COMMENT_ID}")
+          comment_body=$(jq -r '.body // ""' <<<"$signal_comment")
+          comment_created=$(jq -r '.created_at // ""' <<<"$signal_comment")
+          if ! grep -qi "usage limits" <<<"$comment_body" || [ -z "$comment_created" ]; then
             echo "run=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Claude fallback skipped: Codex usage-limit comment must contain exactly one full 40-character commit SHA." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "::warning::Claude fallback skipped: the triggering comment is not a valid Codex usage-limit signal." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          signal_sha="${signal_shas[0]}"
+
+          # Codex's real usage-limit notice may contain no SHA. Bind it to the
+          # latest trusted request marker posted before that notice instead.
+          comments=$(gh api --paginate "repos/${REPO}/issues/${PR}/comments" --jq '.[]')
+          request_comment=$(jq -s --arg created "$comment_created" '
+            [ .[]
+              | select(.user.login == "github-actions[bot]")
+              | select((.created_at // "") <= $created)
+              | select((.body // "") | test("<!-- codex-review-request:[0-9a-fA-F]{40}:[0-9a-fA-F]{40} -->"))
+            ] | sort_by(.created_at) | last // null
+          ' <<<"$comments")
+          request_body=$(jq -r '.body // ""' <<<"$request_comment")
+          request_created=$(jq -r '.created_at // ""' <<<"$request_comment")
+          request_marker=$(grep -Eo '<!-- codex-review-request:[0-9a-fA-F]{40}:[0-9a-fA-F]{40} -->' <<<"$request_body" | tail -n 1 || true)
+          if [ "$request_comment" = "null" ] || [ -z "$request_marker" ] || [ -z "$request_created" ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Claude fallback skipped: no preceding trusted exact-head/base Codex request marker was found." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          mapfile -t requested_revisions < <(sed -E 's/<!-- codex-review-request:([0-9a-fA-F]{40}):([0-9a-fA-F]{40}) -->/\1\n\2/' <<<"$request_marker")
+          signal_sha=$(tr '[:upper:]' '[:lower:]' <<<"${requested_revisions[0]}")
+          signal_base_sha=$(tr '[:upper:]' '[:lower:]' <<<"${requested_revisions[1]}")
           info=$(gh api "repos/${REPO}/pulls/${PR}")
           sha=$(jq -r .head.sha <<<"$info" | tr '[:upper:]' '[:lower:]')
           base_sha=$(jq -r .base.sha <<<"$info" | tr '[:upper:]' '[:lower:]')
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
           echo "base_sha=$base_sha" >> "$GITHUB_OUTPUT"
           echo "signal_sha=$signal_sha" >> "$GITHUB_OUTPUT"
-          if [ "$signal_sha" != "$sha" ]; then
+          echo "signal_base_sha=$signal_base_sha" >> "$GITHUB_OUTPUT"
+          if [ "$signal_sha" != "$sha" ] || [ "$signal_base_sha" != "$base_sha" ]; then
             echo "run=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Claude fallback skipped: Codex usage-limit signal is for $signal_sha but current PR head is $sha." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "::warning::Claude fallback skipped: latest trusted request was for ${signal_sha} against ${signal_base_sha}, but current PR is ${sha} against ${base_sha}." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           marker="<!-- claude-fallback-review:${sha}:${base_sha} -->"
@@ -150,11 +173,13 @@ jobs:
           PR: ${{ github.event.issue.number }}
           SHA: ${{ steps.pr.outputs.sha }}
           BASE_SHA: ${{ steps.pr.outputs.base_sha }}
+          SIGNAL_SHA: ${{ steps.pr.outputs.signal_sha }}
+          SIGNAL_BASE_SHA: ${{ steps.pr.outputs.signal_base_sha }}
           EXEC_FILE: ${{ steps.claude.outputs.execution_file }}
         run: |
           current=$(gh api "repos/${REPO}/pulls/${PR}" --jq '[.head.sha,.base.sha] | join(" ")')
           expected="${SHA} ${BASE_SHA}"
-          if [ "$current" != "$expected" ]; then
+          if [ "$current" != "$expected" ] || [ "${SIGNAL_SHA}" != "${SHA}" ] || [ "${SIGNAL_BASE_SHA}" != "${BASE_SHA}" ]; then
             echo "::error::Claude fallback review not posted: PR head/base changed during review (expected $expected, got $current)." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
