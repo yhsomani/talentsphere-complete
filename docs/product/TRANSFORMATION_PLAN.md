@@ -994,7 +994,8 @@ The owner gave product-owner authority for reversible product decisions. These a
 | Session cookie and password reset (TS-10) | httpOnly cookie with CSRF header; reset by hashed single-use email token | ADR-019 |
 | File storage and scanning (TS-06) | S3-compatible adapter (Oracle Object Storage), ClamAV | ADR-020 |
 | `server.ts` split (TS-12) | One module per PR, no behaviour change | ADR-022 |
-| Architecture composition (2026-12-14) | Modular monolith; layered and hexagonal boundaries; durable asynchronous processing; selective CQRS; microservices deferred | ADR-049 |
+
+**Architecture decision (2026-12-14):** The owner selected the modular-monolith composition recorded in ADR-049: layered and hexagonal boundaries, durable asynchronous processing, selective CQRS, and microservices deferred. This is architecture direction; it does not mean all target boundaries or reliability properties are implemented.
 
 **Still open:** the AI provider, funding and quotas (`OD-PRD-21`, ADR-007), which matter only once an AI feature is built (P1 or later); the OpenAPI generator dependency (A-08); and ratifying this plan's vision wording and wedge into `SSOT.md` (T-021).
 
