@@ -82,5 +82,5 @@ recorded source revisions, not this checkout.
 Keep domain rules in `packages/domain`, request validation in `packages/contracts`,
 and persistence/provider code behind the API or worker boundaries. Update the
 owning document and relevant tests when behavior changes. UI changes require a
-real browser verdict under [Reticle](RETICLE.md). Never promote documented,
+real browser evidence using any available authorized browser tool; Reticle is optional (see [.claude/commands/reticle.md](.claude/commands/reticle.md)). Never promote documented,
 implemented, verified and production-ready to equivalent statuses.
