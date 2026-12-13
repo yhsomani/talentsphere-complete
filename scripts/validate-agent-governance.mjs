@@ -295,9 +295,11 @@ if (!reviewGate.includes("head_sha") || !reviewGate.includes("github.event.pull_
   fail("Trusted review gate must validate the exact PR head/base and check out only trusted base commits, never PR code.");
 }
 if (!reviewGate.includes("bash trusted/scripts/verify-claude-fallback-artifact.sh") ||
+    (reviewGate.match(/bash trusted\\/scripts\\/verify-claude-fallback-artifact\\.sh/g) ?? []).length < 2 ||
+    (reviewGate.match(/actions: read/g) ?? []).length < 2 ||
     reviewGate.includes('marker="<!-- claude-fallback-review:') ||
     reviewGate.includes("Outcome: NO ISSUES FOUND")) {
-  fail("The review gate must verify a trusted fallback workflow artifact, not accept a github-actions issue comment as proof.");
+  fail("Both exact-head and base-advance gate jobs must verify trusted fallback artifacts, not github-actions issue comments.");
 }
 const fallbackVerifier = readFileSync("scripts/verify-claude-fallback-artifact.sh", "utf8");
 for (const required of ["actions/workflows/claude-fallback-review.yml", "issue_comment", "workflow_id", "head_branch", "claude-fallback-review-result:v1", "NO ISSUES FOUND", "CHANGES REQUESTED", "gh run download"]) {
