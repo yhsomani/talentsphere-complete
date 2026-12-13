@@ -63,13 +63,6 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium
 
       # TESTING.md §1: code style is enforced, not advisory.
-      # TEMPORARY: expose the canonical Prettier output for the three new Markdown files.
-      # Remove this diagnostic step after applying its diff to the branch.
-      - name: Preview Prettier formatting for agent documentation
-        run: |
-          pnpm exec prettier --write .agents/skills/autonomous-engineering/SKILL.md .claude/skills/autonomous-engineering/SKILL.md .github/pull_request_template.md
-          git diff -- .agents/skills/autonomous-engineering/SKILL.md .claude/skills/autonomous-engineering/SKILL.md .github/pull_request_template.md
-
       - name: Lint (Prettier)
         run: pnpm lint
 
