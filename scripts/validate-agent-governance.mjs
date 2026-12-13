@@ -236,7 +236,7 @@ const codeowners = readFileSync(".github/CODEOWNERS", "utf8");
 for (const path of ["/AGENTS.md", "/.github/workflows/", "/supabase/migrations/"]) {
   if (!codeowners.includes(path) || !codeowners.includes("@yhsomani")) fail(`.github/CODEOWNERS must assign owner review for ${path}`);
 }
-if (!codeowners.split("\\n").includes("/.github/CODEOWNERS @yhsomani")) {
+if (!codeowners.split("\n").includes("/.github/CODEOWNERS @yhsomani")) {
   fail(".github/CODEOWNERS must assign owner review for itself.");
 }
 const prTemplate = readFileSync(".github/pull_request_template.md", "utf8");
