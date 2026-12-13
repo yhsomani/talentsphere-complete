@@ -26,7 +26,9 @@ mapfile -t run_ids < <(
 
 for run_id in "${run_ids[@]}"; do
   run_json=$(gh api "repos/${REPO}/actions/runs/${run_id}" 2>/dev/null || true)
-  if [ -z "${run_json}" ] || ! jq -e     --argjson workflow_id "${workflow_id}"     --arg default_branch "${default_branch}" '
+  if [ -z "${run_json}" ] || ! jq -e \
+    --argjson workflow_id "${workflow_id}" \
+    --arg default_branch "${default_branch}" '
       .workflow_id == $workflow_id and
       .event == "issue_comment" and
       .head_branch == $default_branch and
@@ -42,7 +44,12 @@ for run_id in "${run_ids[@]}"; do
   fi
 
   result_file="${result_dir}/claude-fallback-result.json"
-  if [ ! -f "${result_file}" ] || ! jq -e     --arg repo "${REPO}"     --arg pr "${PR}"     --arg head "${HEAD_SHA}"     --arg base "${BASE_SHA}"     --arg run_id "${run_id}" '
+  if [ ! -f "${result_file}" ] || ! jq -e \
+    --arg repo "${REPO}" \
+    --arg pr "${PR}" \
+    --arg head "${HEAD_SHA}" \
+    --arg base "${BASE_SHA}" \
+    --arg run_id "${run_id}" '
       .schema == "claude-fallback-review-result:v1" and
       .repo == $repo and
       (.pr | tostring) == $pr and
