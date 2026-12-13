@@ -70,7 +70,7 @@ jobs:
           gh api -X POST "repos/${REPO}/issues/${PR}/comments" \
             -f body="@codex review
 
-          Automatic request for head ${SHA} against base ${BASE_SHA}. Review the complete PR diff against that base. Report verified findings with severity, file and line, defect rationale and verification evidence. Finish with the Codex Review Summary and include the exact line Reviewed head: ${SHA}.\n\n          <!-- codex-review-request:${SHA}:${BASE_SHA} -->"
+          Automatic request for head ${SHA} against base ${BASE_SHA}. Review the complete PR diff against that base. Report verified findings with severity, file and line, defect rationale and verification evidence. Finish with the Codex Review Summary and include the exact line Reviewed head: ${SHA}. <!-- codex-review-request:${SHA}:${BASE_SHA} -->"
           echo "requested_at=${requested_at}" >> "$GITHUB_OUTPUT"
           echo "Posted @codex review for head ${SHA} against base ${BASE_SHA}." | tee -a "$GITHUB_STEP_SUMMARY"
 
