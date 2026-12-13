@@ -162,6 +162,9 @@ if (Buffer.byteLength(agents, "utf8") > 8192) {
 for (const command of ["pnpm install --frozen-lockfile", "pnpm typecheck", "pnpm lint", "pnpm test:unit", "pnpm test:integration", "pnpm test:security", "pnpm test:e2e", "pnpm test:pg"]) {
   if (!agents.includes(command)) fail(`AGENTS.md is missing the shared command: ${command}`);
 }
+if (agents.includes("--mode=schema|operational|pre-00043")) {
+  fail("AGENTS.md must list release preflight modes as separate executable commands, not a shell pipe expression.");
+}
 if (!agents.includes("Definition of done") || !agents.includes("docs/quality/OPERATIONS.md") || !agents.includes("Use a topic branch; never push directly to main") || !agents.includes("one coherent outcome per PR")) {
   fail("AGENTS.md must define completion criteria and link the operational runbook.");
 }
