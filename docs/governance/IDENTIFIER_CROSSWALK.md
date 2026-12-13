@@ -1,7 +1,7 @@
 # Identifier crosswalk and source qualification
 
 > **Status: DRAFT INVENTORY — not an owner-approved renumbering or namespace decision.**
-> **Inventory baseline:** `main` at `3bf6b671077d72fe9815f3cb1af55f0a329c76f4`, inspected 2026-12-13.
+> **Inventory baseline:** `main` at `96b5308620e417df97b28b84422935b516c94899`, inspected 2026-12-13.
 > **Purpose:** identify the existing IDs, their canonical source, and collisions so references can be interpreted without changing their meaning.
 
 ## 1. Rules
@@ -25,7 +25,7 @@ Counts and ranges below were recomputed from the register rows at the inventory 
 | `J-*` | [JOURNEY_REGISTRY.md](../experience/JOURNEY_REGISTRY.md) | 28 rows: `J-01` through `J-28` | Canonical target-journey identities. A journey row is not proof that its terminal outcome is implemented or verified. |
 | SSOT `ADR-*` | [SSOT.md](../SSOT.md), §12.12 | 13 records: `ADR-001` through `ADR-013` | Intended architecture decisions in the SSOT. Cite with the `SSOT` source qualifier. |
 | As-built `ADR-*` | [ARCHITECTURE.md](../ARCHITECTURE.md), §26 | 11 original register records: `ADR-001` through `ADR-011` | Implemented-architecture decision identities. Cite with the `ARCHITECTURE` source qualifier. The table also points to detailed decisions held in DECISIONS.md. |
-| Detailed decision records | [DECISIONS.md](../engineering/DECISIONS.md) | `ADR-015` through `ADR-048` | Full decision text and status live here. `ADR-014` is explicitly unassigned; `ADR-049` is stated as the next number, not as an existing record. |
+| Detailed decision records | [DECISIONS.md](../engineering/DECISIONS.md) | `ADR-015` through `ADR-049` | Full decision text and status live here. `ADR-014` remains explicitly unassigned. ADR-049 is recorded as accepted by the owner in the current source; ADR-050 is the next stated number. |
 
 ## 3. ADR collision map
 
@@ -38,7 +38,7 @@ The following identifiers have different meanings in the SSOT intent register an
 | `SSOT ADR-001` … `SSOT ADR-011` | `docs/SSOT.md` | Intended-architecture decisions. |
 | `ARCHITECTURE ADR-001` … `ARCHITECTURE ADR-011` | `docs/ARCHITECTURE.md` §26 | Decisions about the implemented architecture. |
 | `ADR-012` … `ADR-013` | `docs/SSOT.md` | Additional SSOT intent decisions; no same-numbered original as-built register entry. |
-| `ADR-015` … `ADR-048` | `docs/engineering/DECISIONS.md` | Detailed owner-approved or explicitly proposed records, each with its own status. |
+| `ADR-015` … `ADR-049` | `docs/engineering/DECISIONS.md` | Detailed records, each with its own status; the current file records ADR-049 as accepted by the owner. |
 
 The two early ADR ranges are not aliases. For example, SSOT ADR-001 concerns Supabase Auth as the initial identity/session authority; ARCHITECTURE ADR-001 concerns the Fastify modular monolith. Keep C-13 open until the owner decides whether source-qualified identifiers remain the permanent convention or a namespaced migration is warranted. Do not use bare `ADR-001` in new cross-document prose.
 
@@ -88,10 +88,23 @@ At the inventory baseline:
 - Business-rule register: 248 unique rows; first 35 use two-digit labels and the rest use three-digit labels.
 - Journey register: 28 unique rows.
 - SSOT gap rows: 38. Governance gap rows: 143. Exact overlapping IDs: 25.
-- ADR identities: SSOT `ADR-001..013`; as-built `ADR-001..011`; detailed decisions `ADR-015..048`; `ADR-014` remains unassigned and `ADR-049` is the next stated number.
+- ADR identities: SSOT `ADR-001..013`; as-built `ADR-001..011`; detailed decisions `ADR-015..049`; `ADR-014` remains unassigned and `ADR-050` is the next stated number.
 
 This is a documentation inventory, not a verification of application behavior, requirement completeness, gap closure, test coverage, blueprint ratification, or release readiness. The dependency findings require owner disposition before the graph can be treated as valid for sequencing.
 
-## 8. Change control
+## 8. Existing generated traceability inventory
+
+The existing generated [TRACEABILITY_MATRIX.csv](../mindmap/quality/TRACEABILITY_MATRIX.csv) is a technical association view, not a requirements/acceptance register. At the inventory baseline it contains:
+
+- 305 data rows and these columns: `journey_ids`, `feature_id`, `screen_ids`, `component_ids`, `interaction_ids`, `api_id`, `api`, `rule_ids`, `service_ids`, `db_ids`, `test_ids`, `status`, `confidence`, and `durability`.
+- 3,787 identifier references across the ID-bearing columns. Each reference resolves to one of the 9,497 unique IDs in [ID_LEDGER.json](../mindmap/master/ID_LEDGER.json), and the ID prefix agrees with its column type.
+- No functional-requirement (`FR-*`) or acceptance-criterion (`AC-*`) columns or IDs. The matrix therefore cannot prove requirement-to-criterion coverage or that a linked test asserts a criterion.
+- Execution evidence in [EXECUTION_RESULTS.json](../mindmap/quality/EXECUTION_RESULTS.json) is tied to `e2fac96d8384bb65171e7fdc480813f8a49d7533` (2026-12-09). This is historical evidence, not a pass on the current source revision.
+
+The graph generator's evidence convention creates implementation/test links when source files cite documented `F-*`, `J-*` or `BR-*` IDs. This is useful technical linkage, but it is not semantic proof that every relevant behavior or acceptance criterion is covered. A generated relation must never be promoted to criterion-level `ASSERTION_VERIFIED` without evidence that the test asserts the criterion on the exact source revision.
+
+This inventory is a reproducibility check only. Do not add manual requirement/acceptance columns to the generated CSV or edit generated artifacts by hand. A future source model for atomic requirements and acceptance criteria requires a documented owner decision and a generator change in a separate engineering scope.
+
+## 9. Change control
 
 Update this crosswalk only when a canonical source register changes. Record the exact source commit, recompute each affected source set and overlap, preserve prior IDs, and review the diff against the owning documents. A count change is a signal to reconcile, not permission to rename or delete an identifier.
