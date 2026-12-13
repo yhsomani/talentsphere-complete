@@ -67,11 +67,16 @@ jobs:
           ' <<<"$comments")
           summary_body=$(jq -r '.body // ""' <<<"$summary_comment")
           state_marker=$(grep -Eo '<!-- codex-review-state:v1 \{[^>]*\} -->' <<<"$summary_body" | tail -n 1 || true)
+          if [ "$summary_comment" = "null" ] || [ -z "$state_marker" ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Claude fallback skipped: no preceding Codex review state marker was found for the usage-limit notice." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           state_json=$(sed -E 's/^<!-- codex-review-state:v1 (.*) -->$/\1/' <<<"$state_marker")
           signal_sha=$(jq -r '.code_review.commit_sha // ""' <<<"$state_json" | tr '[:upper:]' '[:lower:]')
-          if [ "$summary_comment" = "null" ] || [ -z "$state_marker" ] || [ "$signal_sha" != "$sha" ]; then
+          if [ "$signal_sha" != "$sha" ]; then
             echo "run=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Claude fallback skipped: the Codex usage-limit notice is not bound to a preceding Codex review state for current head $sha." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "::warning::Claude fallback skipped: Codex usage-limit state is for head $signal_sha, but current PR head is $sha." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
 
