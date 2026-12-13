@@ -225,7 +225,7 @@ try {
 }
 const claudeDeny = claudeSettings?.permissions?.deny ?? [];
 const claudeAsk = claudeSettings?.permissions?.ask ?? [];
-for (const rule of ["Read(./.env)", "Read(./.env.production)", "Read(./secrets/**)", "Bash(gh pr merge *)", "Bash(ssh *)"]) {
+for (const rule of ["Read(./.env)", "Read(./.env.production)", "Read(./.env.*.local)", "Read(./**/.env.*.local)", "Read(./secrets/**)", "Bash(gh pr merge *)", "Bash(ssh *)"]) {
   if (!claudeDeny.includes(rule)) fail(`.claude/settings.json must deny ${rule}`);
 }
 for (const rule of ["Bash(git push *)", "Bash(pnpm db:migrate *)", "Bash(node scripts/release-preflight.mjs *)"]) {
@@ -288,8 +288,11 @@ if (reviewGate.includes("\n  pull_request:")) {
 }
 
 const fallbackWorkflow = readFileSync(".github/workflows/claude-fallback-review.yml", "utf8");
-for (const required of ["BASE_SHA", "git show", "EAEIAS-NNNN", "P0 to P2", "Outcome: NO ISSUES FOUND", "claude-fallback-review:${SHA}:${BASE_SHA}", "Read(./.env)", "Read(./**/secrets/**)"]) {
-  if (!fallbackWorkflow.includes(required)) fail(`Claude fallback is missing trusted-base or review-spec requirement: ${required}`);
+for (const required of ["BASE_SHA", "git show", "EAEIAS-NNNN", "P0 to P2", "Outcome: NO ISSUES FOUND", "claude-fallback-review:${SHA}:${BASE_SHA}", "codex-review-request:[0-9a-fA-F]{40}:[0-9a-fA-F]{40}", "comment_created", "signal_base_sha", "SIGNAL_BASE_SHA", "Read(./.env)", "Read(./**/secrets/**)"]) {
+  if (!fallbackWorkflow.includes(required)) fail(`Claude fallback is missing trusted-base or exact-request binding: ${required}`);
+}
+if (fallbackWorkflow.includes("grep -Eo '[0-9a-fA-F]{40}' <<<\"$comment_body\"")) {
+  fail("Claude fallback must not require a SHA in Codex's usage-limit notice; bind the signal to the preceding trusted request marker.");
 }
 if (fallbackWorkflow.includes("AGENTS.md (\"Review guidelines\")")) {
   fail("Claude fallback must not read policy from the untrusted PR head.");
