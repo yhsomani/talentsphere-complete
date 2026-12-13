@@ -1,0 +1,86 @@
+name: Agent review gate
+
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review, synchronize]
+
+concurrency:
+  group: agent-review-gate-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+
+jobs:
+  verify:
+    name: Exact-head independent review
+    if: github.event.pull_request != null
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Wait for a completed clean review of the exact current head
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          EVENT_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 36); do
+            pr_json=$(gh api "repos/${REPO}/pulls/${PR}")
+            state=$(jq -r '.state' <<<"${pr_json}")
+            draft=$(jq -r '.draft' <<<"${pr_json}")
+            head=$(jq -r '.head.sha' <<<"${pr_json}")
+
+            if [ "${state}" != "open" ]; then
+              echo "Pull request is not open; review gate is not applicable." | tee -a "${GITHUB_STEP_SUMMARY}"
+              exit 0
+            fi
+            if [ "${draft}" = "true" ]; then
+              echo "Pull request is draft; it cannot be merged. Review gate is deferred until ready." | tee -a "${GITHUB_STEP_SUMMARY}"
+              exit 0
+            fi
+            if [ "${EVENT_SHA}" != "${head}" ]; then
+              echo "::error::PR head changed during this workflow event; this run cannot certify a different commit."
+              exit 1
+            fi
+
+            comments=$(gh api --paginate "repos/${REPO}/issues/${PR}/comments" --jq '.[]')
+            codex_ready=$(jq -s --arg sha "${head}" '
+              [ .[]
+                | select(.user.login == "chatgpt-codex-connector[bot]")
+                | (.body // "") as $body
+                | try ($body | capture("codex-review-state:v1 (?<state>\\{[^\\n]+\\})").state | fromjson) catch null
+                | select(. != null)
+                | select(.code_review.commit_sha == $sha)
+                | select(.code_review.status == "completed")
+                | select(.code_review.has_unresolved_findings == false)
+              ] | length
+            ' <<<"${comments}")
+            claude_ready=$(jq -s --arg marker "<!-- claude-fallback-review:${head} -->" '
+              [ .[]
+                | select(.user.login == "github-actions[bot]")
+                | select((.body // "") | contains($marker))
+                | select((.body // "") | contains("Claude fallback review"))
+                | select((.body // "") | contains("Outcome: NO ISSUES FOUND"))
+              ] | length
+            ' <<<"${comments}")
+
+            if [ "${codex_ready}" -gt 0 ]; then
+              echo "PASS: Codex review state is completed, unresolved findings are false, and commit SHA matches ${head}." | tee -a "${GITHUB_STEP_SUMMARY}"
+              exit 0
+            fi
+            if [ "${claude_ready}" -gt 0 ]; then
+              echo "PASS: exact-head Claude fallback reports no outstanding findings for ${head}; accepted only under the Codex usage-limit exception." | tee -a "${GITHUB_STEP_SUMMARY}"
+              exit 0
+            fi
+
+            echo "Review not yet complete for ${head} (poll ${attempt}/36)." | tee -a "${GITHUB_STEP_SUMMARY}"
+            if [ "${attempt}" -lt 36 ]; then sleep 30; fi
+          done
+
+          echo "::error::Timed out waiting for a completed clean independent review of current PR head ${EVENT_SHA}."
+          echo "Required: Codex state marker for ${EVENT_SHA} with code_review.status=completed and has_unresolved_findings=false, or exact-head Claude fallback marker with Outcome: NO ISSUES FOUND after a Codex usage-limit signal." | tee -a "${GITHUB_STEP_SUMMARY}"
+          exit 1

@@ -174,33 +174,19 @@ actionable defect must become an owned task for the person or agent that authore
 5. Do not create tasks for preferences, speculative concerns, unsupported assumptions, or low-value
    style suggestions. Put non-blocking observations in review comments only.
 
-#### B. Turn actionable findings into owned GitHub tasks
+#### B. Create owned GitHub tasks only for durable follow-up work
 
-For each distinct, verified, actionable finding that requires author work:
+Do not create a GitHub issue automatically for every actionable PR finding. Keep a contained correction that can be implemented and verified within the current PR in its review thread and the PR's review summary. Create a separate issue only when the work needs distinct ownership, tracking across PRs, a separate release, or scope that cannot reasonably be completed in the current PR.
 
-1. Create a GitHub issue in the same repository. Use a title such as `[PR #123] Fix <specific
-defect>`.
-2. Include: originating PR and exact reviewed head SHA; finding ID/severity; affected file and line;
-   evidence/reproduction; expected and actual behavior; impact; required correction; acceptance
-   criteria; required regression tests; and the verification required to close it.
-3. Assign the issue to the PR author login returned by GitHub. Do not assign to a guessed username,
-   reviewer, or repository owner merely because the author cannot be assigned.
-4. Link the issue from the PR review and from a PR conversation comment that explicitly mentions the
-   author. Group related findings only when one implementation and one verification can close them
-   without hiding distinct defects. Otherwise create separate issues.
-5. If GitHub refuses issue creation or assignment, report the exact failure. Still submit a
-   `REQUEST_CHANGES` review with the finding details and mention the PR author in the PR
-   conversation. Never claim that an unassigned task is owned.
-6. Submit `REQUEST_CHANGES` when any blocking or required correction remains. When no changes are
-   required, publish a non-approving review comment or status only. Automated and agent reviewers
-   must never submit an `APPROVE` review for any pull request, including another author's PR. Never
-   approve or merge a PR.
+For each finding that meets that threshold:
 
-The issue assignee is the PR author, not automatically the reviewer. If the PR author is an agent
-identity, route the task back through that same originating agent/session using a supported dispatch
-or wake-up mechanism. A GitHub issue assignment or mention alone is not proof that an agent was
-invoked. If no supported callback exists, leave the issue assigned, clearly mark execution as
-awaiting author pickup, and do not claim autonomous dispatch.
+1. Create one GitHub issue in the same repository. Use a title such as `[PR #123] Follow up: <specific defect>`.
+2. Include: originating PR and exact reviewed head SHA; finding ID/severity; affected file and line; evidence/reproduction; expected and actual behavior; impact; required correction; acceptance criteria; required regression tests; and verification required to close it.
+3. Assign the issue to the PR author login returned by GitHub. Do not assign to a guessed username, reviewer, or repository owner merely because the author cannot be assigned.
+4. Link the issue from the PR review and from a PR conversation comment that explicitly mentions the author. Group related findings only when one implementation and one verification can close them without hiding distinct defects.
+5. If GitHub refuses issue creation or assignment, report the exact failure. Keep the finding visible in the PR review and conversation; never claim that an unassigned task is owned.
+
+The issue assignee is the PR author, not automatically the reviewer. If the PR author is an agent identity, route the task back through that same originating agent/session using a supported dispatch or wake-up mechanism. A GitHub issue assignment or mention alone is not proof that an agent was invoked. If no supported callback exists, leave the issue assigned, clearly mark execution as awaiting author pickup, and do not claim autonomous dispatch.
 
 #### C. Author-owned correction and re-review
 

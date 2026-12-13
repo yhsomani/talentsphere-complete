@@ -1,6 +1,8 @@
 # Claude Code instructions
 
-Read AGENTS.md first. It is the canonical repository policy for all coding agents; this file is only a Claude Code adapter and must not restate or override shared permissions, review gates, security controls or completion rules.
+@AGENTS.md
+
+This file is a Claude Code adapter. The imported `AGENTS.md` is the canonical repository policy; this file adds only Claude-specific context and tool behavior. It is the canonical repository policy for all coding agents; this file is only a Claude Code adapter and must not restate or override shared permissions, review gates, security controls or completion rules.
 
 ## Repository context
 
@@ -15,7 +17,7 @@ TalentSphere is a PWA-first career platform.
 
 ## Task workflow
 
-1. Read AGENTS.md and relevant canonical docs before planning.
+1. The imported `AGENTS.md` and relevant canonical docs are the governing context; open task-specific references before planning.
 2. Inspect implementation, callers, tests and working-tree changes before editing.
 3. Define scope, acceptance criteria, risk class and validation plan.
 4. Make the smallest complete change; preserve unrelated work.

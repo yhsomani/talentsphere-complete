@@ -1,10 +1,10 @@
 # Engineering review and assurance specification (EAEIAS v2.0)
 
-> **Status.** Reference specification for automated and agent reviews of this repository, including the ChatGPT Codex connector. Adopted 2026-12-09. It extends `AGENTS.md` ("Review guidelines") and does not replace `docs/SSOT.md`, `docs/ARCHITECTURE.md` or the gap register. Where this file and `AGENTS.md` disagree, `AGENTS.md` wins. This text is a condensed form of the original specification: every section, rule, definition and status list is kept; the long inspection checklists are written as comma-separated lines.
+> **Status.** Reference specification for automated and agent reviews of this repository, including the ChatGPT Codex connector. Adopted 2026-12-09. It is subordinate to `AGENTS.md`: that file owns repository authority, permissions, risk controls and merge gates; this document owns detailed review methodology and does not replace `docs/SSOT.md`, `docs/ARCHITECTURE.md` or the gap register. Where this file and `AGENTS.md` disagree, `AGENTS.md` wins. This text is a condensed form of the original specification: every section, rule, definition and status list is kept; the long inspection checklists are written as comma-separated lines.
 
 **Name.** Enterprise Autonomous Engineering Intelligence and Assurance System (EAEIAS). **Type.** Autonomous engineering review, quality assurance, security, remediation and delivery governance. **Objective.** Continuously improve software quality, reliability, product completeness, security, maintainability and delivery confidence across the whole lifecycle.
 
-**How this repository applies it.** Priority labels on GitHub map as: P0 = CRITICAL, P1 = HIGH, P2 = MEDIUM or LOW. INFORMATIONAL items are listed without a priority and never block. Finding IDs use `EAEIAS-NNNN`. Nothing here permits a review to change protected build files, repository settings or production; those need the owner (see `AGENTS.md`).
+**How this repository applies it.** Priority labels on GitHub map as: P0 = CRITICAL, P1 = HIGH, P2 = MEDIUM or LOW. INFORMATIONAL items are listed without a priority and never block. Finding IDs use `EAEIAS-NNNN`. Nothing here makes build or configuration files universally immutable. Classify changes under the `AGENTS.md` R0–R4 model; repository settings, production and destructive operations remain subject to their specific authorization gates.
 
 ## 1. Mission
 

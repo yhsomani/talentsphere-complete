@@ -1,33 +1,11 @@
 name: Agent governance validation
 
+# Run on every PR so this workflow can be selected as a stable required check.
 on:
   pull_request:
-    paths:
-      - "AGENTS.md"
-      - "CLAUDE.md"
-      - "GEMINI.md"
-      - "RETICLE.md"
-      - ".agents/**"
-      - ".claude/**"
-      - ".omc/**"
-      - "**/.omc/**"
-      - ".github/copilot-instructions.md"
-      - ".github/workflows/agent-governance.yml"
-      - "scripts/validate-agent-governance.mjs"
+    types: [opened, reopened, synchronize, ready_for_review]
   push:
     branches: [main]
-    paths:
-      - "AGENTS.md"
-      - "CLAUDE.md"
-      - "GEMINI.md"
-      - "RETICLE.md"
-      - ".agents/**"
-      - ".claude/**"
-      - ".omc/**"
-      - "**/.omc/**"
-      - ".github/copilot-instructions.md"
-      - ".github/workflows/agent-governance.yml"
-      - "scripts/validate-agent-governance.mjs"
 
 permissions:
   contents: read
@@ -37,8 +15,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: 24
       - name: Validate agent governance

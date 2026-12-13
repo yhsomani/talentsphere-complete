@@ -90,7 +90,7 @@ jobs:
           gh api -X POST "repos/${REPO}/issues/${PR}/comments" \
             -f body="@codex review
 
-          Automatic request for commit \`${SHA}\`. Please report each finding with its severity, the file and line, why it is a defect, and how to reproduce or verify it, and finish with the Codex Review Summary."
+          Automatic request for commit \`${SHA}\`. Please report each finding with its severity, the file and line, why it is a defect, and how to reproduce or verify it, and finish with the Codex Review Summary. Include the exact line Reviewed head: ${SHA} in that summary."
           echo "Posted @codex review for commit ${SHA}." | tee -a "$GITHUB_STEP_SUMMARY"
 
       # Codex sometimes does not answer a request (GAP-270). Ask again, Codex only:
@@ -128,7 +128,7 @@ jobs:
             gh api -X POST "repos/${REPO}/issues/${PR}/comments" \
               -f body="@codex review
 
-          Retry ${attempt} of 2: no Codex reply to the earlier request for commit \`${SHA}\`. Please report each finding with its severity, the file and line, why it is a defect, and how to reproduce or verify it, and finish with the Codex Review Summary."
+          Retry ${attempt} of 2: no Codex reply to the earlier request for commit \`${SHA}\`. Please report each finding with its severity, the file and line, why it is a defect, and how to reproduce or verify it, and finish with the Codex Review Summary. Include the exact line Reviewed head: ${SHA} in that summary."
           done
           echo "::warning::Codex did not answer after two retries; commit ${SHA} is unreviewed (GAP-270)." | tee -a "$GITHUB_STEP_SUMMARY"
           gh api -X POST "repos/${REPO}/issues/${PR}/comments" \
