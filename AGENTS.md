@@ -91,4 +91,4 @@ Report files, behavior, commands/results, security/migration impacts, documentat
 
 ## Browser verification
 
-For changed user-visible web flows, obtain browser evidence using an authorized browser tool. Reticle is optional; its procedure is in .claude/commands/reticle.md. Setup must not silently change dependencies, build configuration, workflows or credentials.
+For changed web flows, obtain authorized browser evidence; Reticle is optional (.claude/commands/reticle.md). Do not silently change setup, dependencies or credentials.
