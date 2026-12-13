@@ -41,7 +41,6 @@ jobs:
           HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' || secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
         run: |
           comment=$(gh api "repos/${REPO}/issues/comments/${COMMENT_ID}")
-          limit_time=$(jq -r .created_at <<<"$comment")
           info=$(gh api "repos/${REPO}/pulls/${PR}")
           sha=$(jq -r .head.sha <<<"$info" | tr '[:upper:]' '[:lower:]')
           base_sha=$(jq -r .base.sha <<<"$info" | tr '[:upper:]' '[:lower:]')
@@ -53,8 +52,7 @@ jobs:
           comments=$(gh api "repos/${REPO}/issues/${PR}/comments" --paginate --jq '.[]')
           request_marker="<!-- codex-review-request:${sha}:${base_sha} -->"
           request_comment=$(jq -s --arg marker "$request_marker" '[ .[] | select(.user.login == "github-actions[bot]") | select((.body // "") | contains($marker)) ] | last // null' <<<"$comments")
-          request_time=$(jq -r '.created_at // ""' <<<"$request_comment")
-          if [ "$request_comment" = "null" ] || [ -z "$request_time" ] || [[ "$request_time" > "$limit_time" ]]; then
+          if [ "$request_comment" = "null" ]; then
             echo "run=false" >> "$GITHUB_OUTPUT"
             echo "::warning::Claude fallback skipped: no earlier Codex request exists for the current exact head/base." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
@@ -63,10 +61,9 @@ jobs:
           # Require Codex to have published a failed review state for this exact
           # head after the request. The usage-limit comment itself need not carry
           # a SHA; the state and request marker provide the revision binding.
-          codex_state=$(jq -s --arg sha "$sha" --arg since "$request_time" '
+          codex_state=$(jq -s --arg sha "$sha" '
             [ .[]
               | select(.user.login == "chatgpt-codex-connector[bot]")
-              | select((.created_at // "") >= $since or (.updated_at // "") >= $since)
               | (.body // "") as $body
               | try ($body | capture("codex-review-state:v1 (?<state>\\{[^\\n]+\\})").state | fromjson) catch null
               | select(. != null)
