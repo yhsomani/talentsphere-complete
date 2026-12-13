@@ -297,7 +297,7 @@ const fallbackWorkflow = readFileSync(".github/workflows/claude-fallback-review.
 if (!/workflows:\s*\[\s*["']?Request Codex review["']?\s*\]/.test(fallbackWorkflow)) {
   fail("Claude fallback must also run after the Codex request workflow completes, to handle issue-comment ordering.");
 }
-for (const required of ["BASE_SHA", "git show", "workflow_run:", "workflow_run.head_sha", "github.event_name == 'workflow_run'", "TRIGGER", "WORKFLOW_HEAD_SHA", "EAEIAS-NNNN", "P0 to P2", "Outcome: NO ISSUES FOUND", "claude-fallback-review:${SHA}:${BASE_SHA}", "codex-review-request:[0-9a-fA-F]{40}:[0-9a-fA-F]{40}", "codex-review-state:v1", "code_review.commit_sha", "state_marker", "comment_id", "--argjson comment_id", "select((.id // 0) < $comment_id)", "signal_base_sha", "SIGNAL_BASE_SHA", "Read(./.env)", "Read(./.env.*.local)", "Read(./**/.env.*.local)", "Read(./**/secrets/**)"]) {
+for (const required of ["BASE_SHA", "git show", "workflow_run:", "workflow_run.head_sha", "github.event_name == 'workflow_run'", "TRIGGER", "WORKFLOW_HEAD_SHA", "steps.pr.outputs.pr_number", "PR NUMBER: ${{ steps.pr.outputs.pr_number }}", "EAEIAS-NNNN", "P0 to P2", "Outcome: NO ISSUES FOUND", "claude-fallback-review:${SHA}:${BASE_SHA}", "codex-review-request:[0-9a-fA-F]{40}:[0-9a-fA-F]{40}", "codex-review-state:v1", "code_review.commit_sha", "state_marker", "comment_id", "--argjson comment_id", "select((.id // 0) < $comment_id)", "signal_base_sha", "SIGNAL_BASE_SHA", "Read(./.env)", "Read(./.env.*.local)", "Read(./**/.env.*.local)", "Read(./**/secrets/**)"]) {
   if (!fallbackWorkflow.includes(required)) fail(`Claude fallback is missing trusted-base or exact-request binding: ${required}`);
 }
 if (fallbackWorkflow.includes("grep -Eo '[0-9a-fA-F]{40}' <<<\"$comment_body\"")) {
