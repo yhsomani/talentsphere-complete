@@ -183,8 +183,8 @@ jobs:
           # Discover all instruction files at every depth in both trees. This
           # catches PR-added paths such as apps/api/src/CLAUDE.md, not only the
           # currently known subsystem roots.
-          head_instruction_paths=$(git ls-tree -r --name-only "${EXPECTED_SHA}" | grep -E '(^|/)(AGENTS|CLAUDE(\\.local)?|GEMINI)\.md$' || true)
-          base_instruction_paths=$(git ls-tree -r --name-only "${BASE_SHA}" | grep -E '(^|/)(AGENTS|CLAUDE(\\.local)?|GEMINI)\.md$' || true)
+          head_instruction_paths=$(git ls-tree -r --name-only "${EXPECTED_SHA}" | grep -E '(^|/)(AGENTS|CLAUDE(\.local)?|GEMINI)\.md$' || true)
+          base_instruction_paths=$(git ls-tree -r --name-only "${BASE_SHA}" | grep -E '(^|/)(AGENTS|CLAUDE(\.local)?|GEMINI)\.md$' || true)
 
           while IFS= read -r path; do
             [ -n "$path" ] || continue
