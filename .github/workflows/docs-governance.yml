@@ -1,0 +1,60 @@
+# Informational validation workflow; GitHub branch protection remains a separate owner setting.
+name: docs-governance
+
+on:
+  pull_request:
+    paths:
+      - "docs/INDEX.md"
+      - "docs/governance/**"
+      - "docs/registries/**"
+      - "docs/experience/JOURNEY_REGISTRY.md"
+      - "docs/engineering/DECISIONS.md"
+      - "docs/SSOT.md"
+      - "docs/ARCHITECTURE.md"
+      - "scripts/docs_governance.py"
+      - "scripts/tests/test_docs_governance.py"
+      - ".github/workflows/docs-governance.yml"
+  push:
+    branches: [main]
+    paths:
+      - "docs/INDEX.md"
+      - "docs/governance/**"
+      - "docs/registries/**"
+      - "docs/experience/JOURNEY_REGISTRY.md"
+      - "docs/engineering/DECISIONS.md"
+      - "docs/SSOT.md"
+      - "docs/ARCHITECTURE.md"
+      - "scripts/docs_governance.py"
+      - "scripts/tests/test_docs_governance.py"
+      - ".github/workflows/docs-governance.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate documentation governance
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run governance validator unit and source-integration tests
+        run: python -m unittest discover -s scripts/tests -p "test_docs_governance.py" -v
+
+      - name: Validate canonical document inventories and dependency graph
+        run: python scripts/docs_governance.py --json docs-governance-report.json
+
+      - name: Upload derived governance report
+        if: always() && hashFiles('docs-governance-report.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: docs-governance-report
+          path: docs-governance-report.json
+          if-no-files-found: error
