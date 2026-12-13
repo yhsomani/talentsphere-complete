@@ -490,3 +490,8 @@ flowchart LR
 | Server split continues in parallel         | Line numbers in this register drift                      | Cite by function name when line numbers move; regenerate the mind map after each batch of merges |
 | Ephemeral modules grow before T-010 closes | More data loss surfaces                                  | TPD-03: no new visible screen on an ephemeral endpoint                                           |
 | Hosted database state is unknown           | Booting against it may fail                              | Treat hosted as not ready until R-13                                                             |
+
+
+## Agent review gate follow-up (2026-12-13)
+
+The trusted default-branch workflow owns the required exact-head review check. It uses `pull_request_target` and checks out only the PR base commit for its verifier; it must never execute PR-supplied workflow code. Public-repository Actions policy must explicitly allow this event. Claude fallback must publish a result artifact bound to the exact PR, head and base; a bot comment alone is not evidence. Keep this follow-up open until the workflow, fallback path, validator and CI pass on a new PR head and an owner verifies required-check branch protection.
