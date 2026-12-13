@@ -171,7 +171,7 @@ if (/Build files are read-only for AI agents/i.test(agents)) {
 if (!/R0:/.test(agents) || !/R4:/.test(agents)) {
   fail("AGENTS.md risk classification is missing or incomplete.");
 }
-if (!agents.includes("CODE_REVIEW_SPEC.md") || !agents.includes("agent-review-gate.yml")) {
+if (!agents.includes("CODE_REVIEW_SPEC.md") || !agents.includes("agent-review-gate.yml") || !agents.includes("Public-repository Actions policy must explicitly allow this event")) {
   fail("AGENTS.md must delegate detailed review procedure and identify the exact-head review gate.");
 }
 if (/RETICLE\.md/.test(agents)) {
