@@ -21,7 +21,9 @@
       "Bash(ssh *)",
       "Bash(scp *)",
       "Read(./.env.*.local)",
-      "Read(./**/.env.*.local)"
+      "Read(./**/.env.*.local)",
+      "Read(./.env.*)",
+      "Read(./**/.env.*)"
     ],
     "ask": [
       "Bash(git push *)",
