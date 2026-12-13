@@ -266,6 +266,9 @@ if (!codexWorkflow.includes('repos/${REPO}/pulls/${PR}') || !codexWorkflow.inclu
 if (!codexWorkflow.includes("edited") || !codexWorkflow.includes("changes.base")) {
   fail("Codex review must be requested again when the PR base branch is edited.");
 }
+for (const required of ['contains("usage limits")', "codex-review-state:v1", "sort_by(.comment_time)", "state_delta", "Codex hit its usage limit for exact head"]) {
+  if (!codexWorkflow.includes(required)) fail(`Codex retry loop must stop on a SHA-less usage-limit signal correlated to the exact failed head: missing ${required}`);
+}
 if (!codexWorkflow.includes("push:") || !codexWorkflow.includes("request-after-base-advance") || !codexWorkflow.includes("Reviewed base:") || !codexWorkflow.includes("codex-review-request:") || !codexWorkflow.includes("REQUESTED_AT")) {
   fail("Codex must be re-requested when a target branch advances, with exact head and base revisions.");
 }
