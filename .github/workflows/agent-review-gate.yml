@@ -69,7 +69,6 @@ jobs:
             gh api -X PATCH "repos/${REPO}/check-runs/${check_id}" --input - <<<"$payload"
           }
 
-          completed=false
           for attempt in $(seq 1 110); do
             pr_json=$(gh api "repos/${REPO}/pulls/${PR}")
             state=$(jq -r '.state' <<<"${pr_json}")
@@ -126,13 +125,6 @@ jobs:
             echo "Review not yet complete for head ${head}, base ${base_ref}@${base_sha} (poll ${attempt}/110)." | tee -a "${GITHUB_STEP_SUMMARY}"
             if [ "${attempt}" -lt 110 ]; then sleep 30; fi
           done
-
-          if [ "${completed}" != "true" ]; then
-            summary="Timed out after 55 minutes waiting for a clean independent review of ${EVENT_SHA} against ${EVENT_BASE_REF}@${EVENT_BASE_SHA} after the target branch advanced."
-            finish_check failure "Independent review incomplete" "${summary}"
-            echo "::error::${summary}" | tee -a "${GITHUB_STEP_SUMMARY}"
-            exit 1
-          fi
 
           summary="Timed out after 55 minutes waiting for clean independent review of head ${EVENT_SHA} against base ${EVENT_BASE_REF}@${EVENT_BASE_SHA}. A Codex exact-head clean state or a clean exact-head Claude fallback after a Codex usage-limit signal is required."
           finish_check failure "Independent review incomplete" "${summary}"
@@ -232,6 +224,7 @@ jobs:
             gh api -X PATCH "repos/${REPO}/check-runs/${check_id}" --input - <<<"${payload}"
           }
 
+          completed=false
           for attempt in $(seq 1 110); do
             pr_json=$(gh api "repos/${REPO}/pulls/${PR}")
             state=$(jq -r '.state' <<<"${pr_json}")
@@ -296,3 +289,10 @@ jobs:
             echo "Waiting for fresh review of ${head} against ${base_ref}@${base_sha} (${attempt}/110)." | tee -a "${GITHUB_STEP_SUMMARY}"
             if [ "${attempt}" -lt 110 ]; then sleep 30; fi
           done
+
+          if [ "${completed}" != "true" ]; then
+            summary="Timed out after 55 minutes waiting for clean independent review of ${EVENT_SHA} against ${EVENT_BASE_REF}@${EVENT_BASE_SHA} after the target branch advanced."
+            finish_check failure "Independent review incomplete" "${summary}"
+            echo "::error::${summary}" | tee -a "${GITHUB_STEP_SUMMARY}"
+            exit 1
+          fi
