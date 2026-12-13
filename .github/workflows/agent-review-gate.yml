@@ -37,7 +37,6 @@ jobs:
           EVENT_SHA: ${{ github.event.pull_request.head.sha }}
           EVENT_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           EVENT_BASE_REF: ${{ github.event.pull_request.base.ref }}
-          EVENT_UPDATED_AT: ${{ github.event.pull_request.updated_at }}
         run: |
           set -euo pipefail
 
@@ -196,7 +195,6 @@ jobs:
           EVENT_SHA: ${{ matrix.head_sha }}
           EVENT_BASE_SHA: ${{ matrix.base_sha }}
           EVENT_BASE_REF: ${{ matrix.base_ref }}
-          EVENT_UPDATED_AT: ${{ github.event.head_commit.timestamp }}
         run: |
           set -euo pipefail
 
