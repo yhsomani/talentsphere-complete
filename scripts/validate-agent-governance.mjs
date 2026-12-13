@@ -288,10 +288,17 @@ for (const required of ["codex-review-state:v1", "has_unresolved_findings", "com
     fail(`Exact-head review gate is missing required marker: ${required}`);
   }
 }
-if (!reviewGate.includes("head_sha") || !reviewGate.includes("github.event.workflow_name") && !reviewGate.includes("github.event.workflow_run.name == 'CI'") || !reviewGate.includes("if: github.event_name == 'workflow_run'") || !reviewGate.includes("github.event.workflow_run.pull_requests[0].base.sha") || !reviewGate.includes("codex-review-request:") || !reviewGate.includes("request_time") || !reviewGate.includes("Reviewed base:") ||
+if (!reviewGate.includes("head_sha") ||
+    !reviewGate.includes("github.event.workflow_run.name == 'CI'") ||
+    !reviewGate.includes("if: github.event_name == 'workflow_run'") ||
+    !reviewGate.includes("github.event.workflow_run.pull_requests[0].base.sha") ||
+    !reviewGate.includes("codex-review-request:") ||
+    !reviewGate.includes("request_time") ||
+    !reviewGate.includes("Reviewed base:") ||
     !reviewGate.includes("ref: ${{ github.event.workflow_run.pull_requests[0].base.sha }}") ||
     !reviewGate.includes("ref: ${{ matrix.base_sha }}") ||
-    reviewGate.includes("ref: ${{ github.event.pull_request.head.sha }}")) {
+    reviewGate.includes("github.event.pull_request.") ||
+    reviewGate.includes("pull_request_target:")) {
   fail("Trusted review gate must validate the exact PR head/base and check out only trusted base commits, never PR code.");
 }
 if (!reviewGate.includes("bash trusted/scripts/verify-claude-fallback-artifact.sh") ||
