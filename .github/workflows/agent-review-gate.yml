@@ -98,11 +98,13 @@ jobs:
               if [ "${attempt}" -lt 110 ]; then sleep 30; fi
               continue
             fi
-            codex_ready=$(jq -s --arg sha "${head}" --arg since "${request_time}" '
+            codex_ready=$(jq -s --arg sha "${head}" --arg base "${base_sha}" --arg since "${request_time}" '
               [ .[]
                 | select(.user.login == "chatgpt-codex-connector[bot]")
                 | select((.created_at // "") >= $since or (.updated_at // "") >= $since)
                 | (.body // "") as $body
+                | select($body | contains("Reviewed head: " + $sha))
+                | select($body | contains("Reviewed base: " + $base))
                 | try ($body | capture("codex-review-state:v1 (?<state>\\{[^\\n]+\\})").state | fromjson) catch null
                 | select(. != null)
                 | select(.code_review.commit_sha == $sha)
@@ -259,11 +261,13 @@ jobs:
               if [ "${attempt}" -lt 110 ]; then sleep 30; fi
               continue
             fi
-            codex_state=$(jq -s --arg sha "${head}" --arg since "${request_time}" '
+            codex_state=$(jq -s --arg sha "${head}" --arg base "${base_sha}" --arg since "${request_time}" '
               [ .[]
                 | select(.user.login == "chatgpt-codex-connector[bot]")
                 | select((.created_at // "") >= $since or (.updated_at // "") >= $since)
                 | (.body // "") as $body
+                | select($body | contains("Reviewed head: " + $sha))
+                | select($body | contains("Reviewed base: " + $base))
                 | try ($body | capture("codex-review-state:v1 (?<state>\\{[^\\n]+\\})").state | fromjson) catch null
                 | select(. != null)
                 | select(.code_review.commit_sha == $sha and .code_review.status == "completed")
