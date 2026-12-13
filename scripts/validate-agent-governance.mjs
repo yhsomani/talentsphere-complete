@@ -260,7 +260,7 @@ if (codexWorkflow.split(readyGate).length - 1 !== 2) {
 if (!codexWorkflow.includes('repos/${REPO}/pulls/${PR}') || !codexWorkflow.includes(".base.sha")) {
   fail("Codex review retries must stop when the PR is closed, drafted, or its head/base revision changes.");
 }
-if (!codexWorkflow.includes("edited") || !codexWorkflow.includes("changes.base")) {
+if (!codexWorkflow.includes("edited") || !codexWorkflow.includes("changes.base") || !codexWorkflow.includes("github.run_id")) {
   fail("Codex review must be requested again when the PR base branch is edited.");
 }
 if (!codexWorkflow.includes("push:") || !codexWorkflow.includes("request-after-base-advance") || !codexWorkflow.includes("Reviewed base:") || !codexWorkflow.includes("codex-review-request:") || !codexWorkflow.includes("REQUESTED_AT")) {
