@@ -93,7 +93,7 @@ jobs:
                 | select(.code_review.has_unresolved_findings == false)
               ] | length
             ' <<<"${comments}")
-            claude_ready=$(jq -s --arg marker "<!-- claude-fallback-review:${head} -->" --arg since "${EVENT_UPDATED_AT}" '
+            claude_ready=$(jq -s --arg marker "<!-- claude-fallback-review:${head}:${base_sha} -->" --arg since "${EVENT_UPDATED_AT}" '
               [ .[]
                 | select(.user.login == "github-actions[bot]")
                 | select((.created_at // "") >= $since)
