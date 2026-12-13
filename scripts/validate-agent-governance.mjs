@@ -279,6 +279,9 @@ for (const required of ["codex-review-state:v1", "has_unresolved_findings", "com
 if (!reviewGate.includes("head_sha") || !reviewGate.includes("github.event.pull_request.base.sha") || !reviewGate.includes("codex-review-request:") || !reviewGate.includes("request_time") || !reviewGate.includes("Reviewed base:") || reviewGate.includes("actions/checkout")) {
   fail("Trusted review gate must publish against the PR head, validate the base snapshot and never check out PR code.");
 }
+if (!reviewGate.includes("if: github.event_name == 'pull_request_target'") || !reviewGate.includes("EVENT_ACTION:") || !reviewGate.includes("BASE_CHANGED:") || !reviewGate.includes("Ignoring PR metadata edit")) {
+  fail("Trusted review gate must use a simple PR event admission condition and filter non-base metadata edits inside the job.");
+}
 if (reviewGate.includes("\n  pull_request:")) {
   fail("The required review gate must not run from PR-supplied pull_request workflow code.");
 }
