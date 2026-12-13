@@ -178,8 +178,8 @@ if (!agents.includes("CODE_REVIEW_SPEC.md") || !agents.includes("agent-review-ga
 if (!agents.includes("trusted workflow must publish a matching clean result artifact") || !agents.includes("A bot comment alone is not gate evidence.")) {
   fail("AGENTS.md must require trusted fallback evidence and reject comment-only gate signals.");
 }
-const reviewSpec = readFileSync("docs/engineering/CODE_REVIEW_SPEC.md", "utf8");
-if (!reviewSpec.includes("result artifact bound to the exact PR, head and base") || !reviewSpec.includes("A comment alone is not evidence.")) {
+const trustedReviewSpecText = readFileSync("docs/engineering/CODE_REVIEW_SPEC.md", "utf8");
+if (!trustedReviewSpecText.includes("result artifact bound to the exact PR, head and base") || !trustedReviewSpecText.includes("A comment alone is not evidence.")) {
   fail("CODE_REVIEW_SPEC.md must require exact-head/base trusted fallback artifact evidence.");
 }
 const gapRegister = readFileSync("docs/governance/GAP_REGISTER.md", "utf8");
