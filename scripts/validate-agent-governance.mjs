@@ -82,6 +82,7 @@ const requiredFiles = [
   "tests/CLAUDE.md",
   "supabase/migrations/CLAUDE.md",
   "scripts/verify-claude-fallback-artifact.sh",
+  "scripts/tests/verify-claude-fallback-artifact.test.mjs",
   ".github/workflows/agent-governance.yml",
   ".github/workflows/agent-review-gate.yml",
   ".github/workflows/codex-review.yml",
@@ -172,8 +173,8 @@ if (/Build files are read-only for AI agents/i.test(agents)) {
 if (!/R0:/.test(agents) || !/R4:/.test(agents)) {
   fail("AGENTS.md risk classification is missing or incomplete.");
 }
-if (!agents.includes("CODE_REVIEW_SPEC.md") || !agents.includes("agent-review-gate.yml") || !agents.includes("Public-repository Actions policy must explicitly allow this event")) {
-  fail("AGENTS.md must delegate detailed review procedure and identify the exact-head review gate.");
+if (!agents.includes("CODE_REVIEW_SPEC.md") || !agents.includes("agent-review-gate.yml") || !agents.includes("workflow_run") || !agents.includes("trusted fallback artifact")) {
+  fail("AGENTS.md must delegate detailed review procedure and identify the trusted workflow_run/artifact review gate.");
 }
 if (!agents.includes("trusted workflow must publish a matching clean result artifact") || !agents.includes("A bot comment alone is not gate evidence.")) {
   fail("AGENTS.md must require trusted fallback evidence and reject comment-only gate signals.");
@@ -237,7 +238,7 @@ try {
 }
 const claudeDeny = claudeSettings?.permissions?.deny ?? [];
 const claudeAsk = claudeSettings?.permissions?.ask ?? [];
-for (const rule of ["Read(./.env)", "Read(./.env.production)", "Read(./.env.*.local)", "Read(./**/.env.*.local)", "Read(./.env.*)", "Read(./**/.env.*)", "Read(./secrets/**)", "Bash(gh pr merge *)", "Bash(ssh *)"]) {
+for (const rule of ["Read(./.env)", "Read(./.env.production)", "Read(./.env.*.local)", "Read(./**/.env.*.local)", "Read(./.env.*)", "Read(./**/.env.*)", "Read(./secrets/**)", "Bash(gh pr merge *)", "Bash(gh pr review *)", "Bash(ssh *)"]) {
   if (!claudeDeny.includes(rule)) fail(`.claude/settings.json must deny ${rule}`);
 }
 for (const rule of ["Bash(git push *)", "Bash(pnpm db:migrate *)", "Bash(node scripts/release-preflight.mjs *)"]) {
@@ -245,7 +246,7 @@ for (const rule of ["Bash(git push *)", "Bash(pnpm db:migrate *)", "Bash(node sc
 }
 
 const codeowners = readFileSync(".github/CODEOWNERS", "utf8");
-for (const path of ["/AGENTS.md", "/.github/CODEOWNERS", "/.github/workflows/", "/scripts/validate-agent-governance.mjs", "/docs/engineering/CODE_REVIEW_SPEC.md", "/supabase/migrations/"]) {
+for (const path of ["/AGENTS.md", "/.github/CODEOWNERS", "/.github/workflows/", "/scripts/validate-agent-governance.mjs", "/scripts/verify-claude-fallback-artifact.sh", "/scripts/tests/verify-claude-fallback-artifact.test.mjs", "/docs/engineering/CODE_REVIEW_SPEC.md", "/supabase/migrations/"]) {
   if (!codeowners.includes(path) || !codeowners.includes("@yhsomani")) fail(`.github/CODEOWNERS must assign owner review for ${path}`);
 }
 if (!codeowners.split("\n").includes("/.github/CODEOWNERS @yhsomani")) {
@@ -283,34 +284,34 @@ if (!codexWorkflow.includes("Reviewed head: ${SHA}")) {
 }
 
 const reviewGate = readFileSync(".github/workflows/agent-review-gate.yml", "utf8");
-for (const required of ["codex-review-state:v1", "has_unresolved_findings", "completed", "verify-claude-fallback-artifact.sh", "actions: read", "github-actions[bot]", "pull_request_target", "push:", "checks: write", "check-runs", "EVENT_BASE_SHA", "EVENT_BASE_REF", "edited", "verify-open-prs-after-base-advance", "conclusion:\"stale\"", "sleep 30"]) {
-  if (!reviewGate.includes(required)) {
-    fail(`Exact-head review gate is missing required marker: ${required}`);
-  }
+for (const required of ["workflow_run:", 'workflows: ["CI"]', "workflow_run.event == 'pull_request'", "workflow_run.pull_requests[0].head.sha", "workflow_run.pull_requests[0].base.sha", "CI_CONCLUSION", "CI_RUN_ID", "actions/workflows/ci.yml", "actions/runs/", ".workflow_id", ".path", "codex-review-state:v1", "has_unresolved_findings", "completed", "verify-claude-fallback-artifact.sh", "actions: read", "github-actions[bot]", "push:", "checks: write", "check-runs", "EVENT_BASE_SHA", "EVENT_BASE_REF", "verify-open-prs-after-base-advance", "conclusion:\"stale\"", "sleep 30"]) {
+  if (!reviewGate.includes(required)) fail(`Exact-head review gate is missing required marker: ${required}`);
 }
-if (!reviewGate.includes("head_sha") || !reviewGate.includes("github.event.pull_request.base.sha") || !reviewGate.includes("codex-review-request:") || !reviewGate.includes("request_time") || !reviewGate.includes("Reviewed base:") ||
-    !reviewGate.includes("ref: ${{ github.event.pull_request.base.sha }}") ||
+if (!reviewGate.includes("codex-review-request:") ||
+    !reviewGate.includes("request_time") ||
+    !reviewGate.includes("Reviewed base:") ||
+    !reviewGate.includes("ref: ${{ github.event.workflow_run.pull_requests[0].base.sha }}") ||
     !reviewGate.includes("ref: ${{ matrix.base_sha }}") ||
-    reviewGate.includes("ref: ${{ github.event.pull_request.head.sha }}")) {
-  fail("Trusted review gate must validate the exact PR head/base and check out only trusted base commits, never PR code.");
-}
-if (!reviewGate.includes("bash trusted/scripts/verify-claude-fallback-artifact.sh") ||
-    (reviewGate.split("bash trusted/scripts/verify-claude-fallback-artifact.sh").length - 1) < 2 ||
-    (reviewGate.match(/actions: read/g) ?? []).length < 2 ||
+    !reviewGate.includes("CI did not pass") ||
+    reviewGate.includes("pull_request_target") ||
+    reviewGate.includes("github.event.pull_request") ||
     reviewGate.includes('marker="<!-- claude-fallback-review:') ||
-    reviewGate.includes("Outcome: NO ISSUES FOUND")) {
-  fail("Both exact-head and base-advance gate jobs must verify trusted fallback artifacts, not github-actions issue comments.");
-}
-const fallbackVerifier = readFileSync("scripts/verify-claude-fallback-artifact.sh", "utf8");
-for (const required of ["actions/workflows/claude-fallback-review.yml", "issue_comment", "workflow_id", "head_branch", "claude-fallback-review-result:v1", "NO ISSUES FOUND", "CHANGES REQUESTED", "gh run download"]) {
-  if (!fallbackVerifier.includes(required)) fail(`Trusted fallback artifact verifier is missing: ${required}`);
+    reviewGate.includes("Outcome: NO ISSUES FOUND") ||
+    (reviewGate.split("bash trusted/scripts/verify-claude-fallback-artifact.sh").length - 1) < 2 ||
+    (reviewGate.match(/actions: read/g) ?? []).length < 2) {
+  fail("Trusted gate must fail closed on CI errors, use only trusted base code, and accept Claude solely through verified workflow artifacts.");
 }
 if (reviewGate.includes("\n  pull_request:")) {
   fail("The required review gate must not run from PR-supplied pull_request workflow code.");
 }
 
+const fallbackVerifier = readFileSync("scripts/verify-claude-fallback-artifact.sh", "utf8");
+for (const required of ["actions/workflows/claude-fallback-review.yml", "issue_comment", "workflow_run", "workflow_id", "head_branch", "claude-fallback-review.yml", "conclusion", "claude-fallback-review-result:v1", "NO ISSUES FOUND", "CHANGES REQUESTED", "gh run download"]) {
+  if (!fallbackVerifier.includes(required)) fail(`Trusted fallback artifact verifier is missing: ${required}`);
+}
+
 const fallbackWorkflow = readFileSync(".github/workflows/claude-fallback-review.yml", "utf8");
-for (const required of ["BASE_SHA", "git show", "EAEIAS-NNNN", "P0 to P2", "Outcome: NO ISSUES FOUND", "claude-fallback-review:${SHA}:${BASE_SHA}", "claude-fallback-result.json", "actions/upload-artifact@", "GITHUB_RUN_ID", "claude-fallback-review-result:v1", "Read(./.env)", "Read(./.env.*.local)", "Read(./**/.env.*.local)", "Read(./.env.*)", "Read(./**/.env.*)", "Read(./.git/**)", "Read(./**/secrets/**)", "Prepare sanitized read-only review workspace", "TRUSTED_AGENTS.md", "TRUSTED_CODE_REVIEW_SPEC.md", "PR_DIFF.patch", "changed-files.txt", "git diff --no-renames", "-name '.env.*'", "-name 'credentials*.json'", "-name '*.pem'", "-name '*.key'", "-exec rm -f {} +", "rm -rf .claude .agents .gemini", "find . -path './.git' -prune -o", "find . -path './.git' -prune -o \\( -type d -o -type l \\)"]) {
+for (const required of ["issue_comment:", "workflow_run:", "BASE_SHA", "git show", "EAEIAS-NNNN", "P0 to P2", "Outcome: NO ISSUES FOUND", "claude-fallback-review:${SHA}:${BASE_SHA}", "claude-fallback-result.json", "actions/upload-artifact@", "GITHUB_RUN_ID", "claude-fallback-review-result:v1", "Read(./.env)", "Read(./.env.*.local)", "Read(./**/.env.*.local)", "Read(./.env.*)", "Read(./**/.env.*)", "Read(./.git/**)", "Read(./**/secrets/**)", "Restore trusted instructions and sanitize the review workspace", "TRUSTED_AGENTS.md", "TRUSTED_CODE_REVIEW_SPEC.md", "PR_DIFF.patch", "changed-files.txt", "git diff --no-ext-diff --no-renames", "-name '.env.*'", "-name 'credentials*.json'", "-name '*.pem'", "-name '*.key'", "-delete", "git rm -r -q -f --ignore-unmatch", "git checkout -q", "CLAUDE.local.md", "type l -delete"]) {
   if (!fallbackWorkflow.includes(required)) fail(`Claude fallback is missing trusted-base or review-spec requirement: ${required}`);
 }
 if (!fallbackWorkflow.includes("codex-review-request:${sha}:${base_sha}") ||
@@ -325,10 +326,12 @@ if (!fallbackWorkflow.includes("codex-review-request:${sha}:${base_sha}") ||
 if (fallbackWorkflow.includes("signal_shas") || fallbackWorkflow.includes("exactly one full 40-character commit SHA")) {
   fail("Claude fallback must not require a usage-limit comment to contain a commit SHA.");
 }
-if (!fallbackWorkflow.includes("':(glob)*/**/AGENTS.md'") || !fallbackWorkflow.includes("':(glob)*/**/CLAUDE.md'")) {
-  fail("Claude fallback must replace nested PR-head instruction files with the base versions.");
+if (!fallbackWorkflow.includes("':(glob)**/AGENTS.md'") ||
+    !fallbackWorkflow.includes("':(glob)**/CLAUDE.md'") ||
+    !fallbackWorkflow.includes("':(glob)**/CLAUDE.local.md'")) {
+  fail("Claude fallback must restore nested PR-head instruction files from the base version.");
 }
-if (fallbackWorkflow.includes("AGENTS.md (\"Review guidelines\")")) {
+if (fallbackWorkflow.includes("AGENTS.md (\\\"Review guidelines\\\")")) {
   fail("Claude fallback must not read policy from the untrusted PR head.");
 }
 const claudeArgsLine = fallbackWorkflow.split("\n").find((line) => line.includes("--allowedTools"));
@@ -338,7 +341,14 @@ if (!claudeArgsLine || !claudeArgsLine.includes('--allowedTools "Read,Grep,Glob"
 if (fallbackWorkflow.includes("actions: write") ||
     fallbackWorkflow.includes("dispatch-review-gate:") ||
     !fallbackWorkflow.includes("Outcome: NO ISSUES FOUND")) {
-  fail("Claude fallback must remain read-only and provide a machine-verifiable clean-review outcome; the polling gate must not require extra workflow-dispatch permissions.");
+  fail("Claude fallback must remain read-only and provide a machine-verifiable outcome; the polling gate must not require extra workflow-dispatch permissions.");
+}
+
+const ciWorkflow = readFileSync(".github/workflows/ci.yml", "utf8");
+if (!ciWorkflow.includes("types: [opened, reopened, ready_for_review, synchronize, edited]") ||
+    !ciWorkflow.includes("node --test scripts/tests/verify-claude-fallback-artifact.test.mjs") ||
+    !ciWorkflow.includes("YAML.parse_file")) {
+  fail("CI must run on PR base edits and execute the trusted fallback artifact verifier tests.");
 }
 
 const migrationRules = readFileSync("supabase/migrations/AGENTS.md", "utf8");
