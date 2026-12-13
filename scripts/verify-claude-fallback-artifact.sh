@@ -30,9 +30,12 @@ for run_id in "${run_ids[@]}"; do
     --argjson workflow_id "${workflow_id}" \
     --arg default_branch "${default_branch}" '
       .workflow_id == $workflow_id and
-      (.event == "issue_comment" or .event == "workflow_run") and
-      .head_branch == $default_branch and
-      .conclusion == "success"
+      .path == ".github/workflows/claude-fallback-review.yml" and
+      .conclusion == "success" and
+      (
+        (.event == "issue_comment" and .head_branch == $default_branch) or
+        .event == "workflow_run"
+      )
     ' <<<"${run_json}" >/dev/null; then
     continue
   fi
