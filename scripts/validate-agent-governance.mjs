@@ -302,6 +302,13 @@ if (!reviewGate.includes("codex-review-request:") ||
   fail("Trusted gate must fail closed on CI errors, use only trusted base code, and accept Claude solely through verified workflow artifacts.");
 }
 const fallbackVerifier = readFileSync("scripts/verify-claude-fallback-artifact.sh", "utf8");
+const fallbackVerifierDeclaration = "const fallbackVerifier = readFileSync";
+const fallbackVerifierUse = 'if (!fallbackVerifier.includes(\'.event == "issue_comment" or .event == "workflow_run"\')';
+if (s.indexOf(fallbackVerifierDeclaration) < 0 ||
+    s.indexOf(fallbackVerifierUse) < 0 ||
+    s.indexOf(fallbackVerifierDeclaration) > s.indexOf(fallbackVerifierUse)) {
+  fail("Governance validator must initialize the fallback verifier before its first assertion.");
+}
 if (!fallbackVerifier.includes('.event == "issue_comment" or .event == "workflow_run"') ||
     !fallbackVerifier.includes('.head_branch == $default_branch') ||
     !fallbackVerifier.includes('.workflow_id == $workflow_id')) {
