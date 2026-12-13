@@ -84,10 +84,13 @@ class DocumentationGovernanceTests(unittest.TestCase):
 
 
     def test_traceability_matrix_references_resolve_to_unique_stable_ids(self):
-        matrix = (
-            "journey_ids,feature_id,screen_ids,component_ids,interaction_ids,api_id,api,rule_ids,service_ids,db_ids,test_ids,status,confidence,durability\\n"
-            "JOUR-001,FEAT-001,SCR-001,COMP-001,INT-001,API-001,GET /health,RULE-001,SVC-001,DB-001,TEST-001,IMPLEMENTED,HIGH,durable\\n"
-        )
+        header = TRACEABILITY_HEADER + ",api,status,confidence,durability"
+        row = [
+            "JOUR-001", "FEAT-001", "SCR-001", "COMP-001", "INT-001",
+            "API-001", "GET /health", "RULE-001", "SVC-001", "DB-001",
+            "TEST-001", "IMPLEMENTED", "HIGH", "durable",
+        ]
+        matrix = header + chr(10) + ",".join(row) + chr(10)
         ledger = {"ids": {f"key-{prefix}": f"{prefix}-001" for prefix in (
             "JOUR", "FEAT", "SCR", "COMP", "INT", "API", "RULE", "SVC", "DB", "TEST"
         )}}
@@ -100,13 +103,17 @@ class DocumentationGovernanceTests(unittest.TestCase):
         self.assertFalse(report["has_requirement_acceptance_columns"])
 
     def test_traceability_matrix_rejects_unknown_ledger_reference(self):
-        matrix = TRACEABILITY_HEADER + "\\n,FEAT-404,,,,,,, ,TEST-001\\n"
+        matrix = TRACEABILITY_HEADER + chr(10) + ",".join(
+            ["", "FEAT-404", "", "", "", "", "", "", "", "TEST-001"]
+        ) + chr(10)
         ledger = {"ids": {"feature": "FEAT-001", "test": "TEST-001"}}
         report = traceability_reference_report(matrix, ledger)
         self.assertEqual(report["missing"], [{"row": 2, "field": "feature_id", "id": "FEAT-404"}])
 
     def test_traceability_matrix_rejects_wrong_identifier_type(self):
-        matrix = TRACEABILITY_HEADER + "\\n,TEST-001,,,,,,, ,FEAT-001\\n"
+        matrix = TRACEABILITY_HEADER + chr(10) + ",".join(
+            ["", "TEST-001", "", "", "", "", "", "", "", "FEAT-001"]
+        ) + chr(10)
         ledger = {"ids": {"test": "TEST-001", "feature": "FEAT-001"}}
         report = traceability_reference_report(matrix, ledger)
         self.assertEqual(report["type_mismatches"], [
@@ -115,13 +122,17 @@ class DocumentationGovernanceTests(unittest.TestCase):
         ])
 
     def test_traceability_matrix_flags_duplicate_id_ledger_entries(self):
-        matrix = TRACEABILITY_HEADER + "\\n,FEAT-001,,,,,,,,\\n"
+        matrix = TRACEABILITY_HEADER + chr(10) + ",".join(
+            ["", "FEAT-001", "", "", "", "", "", "", "", ""]
+        ) + chr(10)
         ledger = {"ids": {"first": "FEAT-001", "second": "FEAT-001"}}
         report = traceability_reference_report(matrix, ledger)
         self.assertEqual(report["ledger_duplicate_ids"], ["FEAT-001"])
 
     def test_traceability_matrix_does_not_claim_acceptance_coverage(self):
-        matrix = TRACEABILITY_HEADER + "\\n,FEAT-001,,,,,,, ,TEST-001\\n"
+        matrix = TRACEABILITY_HEADER + chr(10) + ",".join(
+            ["", "FEAT-001", "", "", "", "", "", "", "", "TEST-001"]
+        ) + chr(10)
         ledger = {"ids": {"feature": "FEAT-001", "test": "TEST-001"}}
         report = traceability_reference_report(matrix, ledger)
         self.assertFalse(report["has_requirement_acceptance_columns"])
