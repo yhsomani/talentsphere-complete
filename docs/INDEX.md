@@ -215,7 +215,10 @@ Each report is a point-in-time record. Even reports dated the same day can descr
 | [`../GEMINI.md`](../GEMINI.md) and [`../.gemini/settings.json`](../.gemini/settings.json) | Gemini CLI adapter and context discovery; `context.fileName` loads root and nested `AGENTS.md` plus `GEMINI.md`. |
 | [`../.github/copilot-instructions.md`](../.github/copilot-instructions.md) | GitHub Copilot adapter; delegates shared policy to `AGENTS.md`.                                          |
 | [`../.cursor/rules/repository.mdc`](../.cursor/rules/repository.mdc) | Cursor always-applied adapter; delegates shared policy to `AGENTS.md`.                                         |
-| [`../.github/workflows/agent-review-gate.yml`](../.github/workflows/agent-review-gate.yml) | Verifies a completed independent review for the exact current PR head; must be required by repository branch protection. |
+| [`../.github/workflows/codex-review.yml`](../.github/workflows/codex-review.yml) | Requests Codex review and retries on silence; exact-head state is verified separately by the trusted gate. |
+| [`../.github/workflows/claude-fallback-review.yml`](../.github/workflows/claude-fallback-review.yml) | Read-only Claude fallback only after an explicit Codex usage-limit signal; uploads an exact PR/head/base result artifact. |
+| [`../scripts/verify-claude-fallback-artifact.sh`](../scripts/verify-claude-fallback-artifact.sh) | Verifies the artifact belongs to a successful run of the trusted default-branch fallback workflow. |
+| [`../.github/workflows/agent-review-gate.yml`](../.github/workflows/agent-review-gate.yml) | Verifies Codex or trusted fallback evidence for the exact PR head/base; requires the `pull_request_target` event policy and branch protection. |
 | [`../.claude/commands/reticle.md`](../.claude/commands/reticle.md) | Optional `/reticle` procedure for relevant browser verification; setup remains optional and risk-gated.       |
 | `../.claude/skills/` and `../.agents/skills/`                      | Tool-native skill locations; `.agents/skills/` is canonical and `.claude/skills/` is a checked mirror.          |
 
