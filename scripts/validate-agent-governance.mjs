@@ -284,7 +284,7 @@ if (!codexWorkflow.includes("Reviewed head: ${SHA}")) {
 }
 
 const reviewGate = readFileSync(".github/workflows/agent-review-gate.yml", "utf8");
-for (const required of ["workflow_run:", 'workflows: ["CI"]', "workflow_run.event == 'pull_request'", "workflow_run.pull_requests[0].head.sha", "workflow_run.pull_requests[0].base.sha", "CI_CONCLUSION", "CI_RUN_ID", "actions/workflows/ci.yml", "actions/runs/", ".workflow_id", ".path", "codex-review-state:v1", "has_unresolved_findings", "completed", "verify-claude-fallback-artifact.sh", "actions: read", "github-actions[bot]", "push:", "checks: write", "check-runs", "EVENT_BASE_SHA", "EVENT_BASE_REF", "verify-open-prs-after-base-advance", "conclusion:\"stale\"", "sleep 30"]) {
+for (const required of ["workflow_run:", "workflows: ['CI']", "workflow_run.event == 'pull_request'", "workflow_run.pull_requests[0].head.sha", "workflow_run.pull_requests[0].base.sha", "CI_CONCLUSION", "CI_RUN_ID", "actions/workflows/ci.yml", "actions/runs/", ".workflow_id", ".path", "codex-review-state:v1", "has_unresolved_findings", "completed", "verify-claude-fallback-artifact.sh", "actions: read", "github-actions[bot]", "push:", "checks: write", "check-runs", "EVENT_BASE_SHA", "EVENT_BASE_REF", "verify-open-prs-after-base-advance", "conclusion:\"stale\"", "sleep 30"]) {
   if (!reviewGate.includes(required)) fail(`Exact-head review gate is missing required marker: ${required}`);
 }
 if (!reviewGate.includes("codex-review-request:") ||
@@ -310,7 +310,8 @@ if (fallbackVerifierDeclarationIndex < 0 ||
     fallbackVerifierDeclarationIndex > fallbackVerifierFirstUseIndex) {
   fail("Governance validator must initialize the fallback verifier before its first assertion.");
 }
-if (!fallbackVerifier.includes('.event == "issue_comment" or .event == "workflow_run"') ||
+if (!fallbackVerifier.includes('.event == "issue_comment" and .head_branch == $default_branch') ||
+    !fallbackVerifier.includes('.event == "workflow_run"') ||
     !fallbackVerifier.includes('.head_branch == $default_branch') ||
     !fallbackVerifier.includes('.workflow_id == $workflow_id')) {
   fail("Trusted fallback artifact verifier must accept only successful runs of the default-branch fallback workflow, including its workflow_run route.");
@@ -358,9 +359,9 @@ if (!fallbackWorkflow.includes("WORKFLOW_BASE_SHA:")) {
   fail("Claude fallback must capture the workflow-run base SHA before comparing the exact head/base pair.");
 }
 if (!restorePatternLine ||
-    !restorePatternLine.includes("CLAUDE\\\\.local") ||
-    restorePatternLine.includes("CLAUDE\\\\\\\\.local") ||
-    !restorePatternLine.includes(")\\\\.md")) {
+    !restorePatternLine.includes("CLAUDE\\.local") ||
+    restorePatternLine.includes("CLAUDE\\\\.local") ||
+    !restorePatternLine.includes(")\\.md")) {
   fail("Claude fallback must restore trusted instruction files using correctly escaped extended regular expressions.");
 }
 const restoreExpectedShaCount = restoreStep.split("\n").filter((line) => line.trim().startsWith("EXPECTED_SHA:")).length;
