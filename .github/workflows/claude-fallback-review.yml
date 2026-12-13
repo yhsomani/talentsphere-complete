@@ -43,6 +43,7 @@ jobs:
           set -euo pipefail
           comment=$(gh api "repos/${REPO}/issues/comments/${COMMENT_ID}")
           comment_body=$(jq -r .body <<<"$comment")
+          limit_time=$(jq -r .created_at <<<"$comment")
           if [[ "$comment_body" != *"usage limits"* ]]; then
             echo "run=false" >> "$GITHUB_OUTPUT"
             echo "::warning::Claude fallback skipped: triggering comment is not a Codex usage-limit signal." | tee -a "$GITHUB_STEP_SUMMARY"
@@ -82,23 +83,36 @@ jobs:
             exit 0
           fi
 
-          codex_state=$(jq -s --arg sha "$sha" '
+          codex_state_comment=$(jq -s --arg sha "$sha" '
             [ .[]
               | select(.user.login == "chatgpt-codex-connector[bot]")
+              | . as $comment
               | (.body // "") as $body
               | try ($body | capture("codex-review-state:v1 (?<state>\\{[^\\n]+\\})").state | fromjson) catch null
               | select(. != null)
               | select(.code_review.commit_sha == $sha)
-            ] | sort_by(.updated_at // .created_at) | last // null
+              | {state: ., comment_time: ($comment.updated_at // $comment.created_at)}
+            ] | sort_by(.comment_time) | last // null
           ' <<<"$comments")
-          if [ "$codex_state" = "null" ] || [ "$(jq -r .code_review.status <<<"$codex_state")" != "failed" ]; then
+          if [ "$codex_state_comment" = "null" ] || [ "$(jq -r .state.code_review.status <<<"$codex_state_comment")" != "failed" ]; then
             echo "run=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Claude fallback skipped: no failed Codex state is recorded for the current exact head." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "::warning::Claude fallback skipped: latest Codex state is not failed for the current exact head." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          state_time=$(jq -r .comment_time <<<"$codex_state_comment")
+          limit_epoch=$(date -u -d "$limit_time" +%s)
+          state_epoch=$(date -u -d "$state_time" +%s)
+          state_delta=$((state_epoch - limit_epoch))
+          if [ "$state_delta" -lt 0 ]; then state_delta=$((-state_delta)); fi
+          if [ "$state_delta" -gt 300 ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Claude fallback skipped: Codex failed state is not contemporaneous with the usage-limit signal." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
 
           codex_findings=$(gh api --paginate "repos/${REPO}/pulls/${PR}/comments" | jq -sc --arg sha "$sha" '[add[] | select(.commit_id == $sha) | select(.user.login == "chatgpt-codex-connector[bot]") | {path,line,body}] | @json')
-          echo "codex_state=$(jq -c . <<<"$codex_state")" >> "$GITHUB_OUTPUT"
+          echo "codex_state=$(jq -c .state <<<"$codex_state_comment")" >> "$GITHUB_OUTPUT"
           echo "codex_findings=$codex_findings" >> "$GITHUB_OUTPUT"
 
           marker="<!-- claude-fallback-review:${sha}:${base_sha} -->"
