@@ -13,7 +13,7 @@ on:
   issue_comment:
     types: [created]
   workflow_run:
-    workflows: ["Request Codex review"]
+    workflows: ['Request Codex review']
     types: [completed]
 
 concurrency:
@@ -63,6 +63,14 @@ jobs:
           echo "pr_number=$PR" >> "$GITHUB_OUTPUT"
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
           echo "base_sha=$base_sha" >> "$GITHUB_OUTPUT"
+          echo "signal_sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "signal_base_sha=$base_sha" >> "$GITHUB_OUTPUT"
+
+          if [ "$TRIGGER" = "workflow_run" ] && { [ "$WORKFLOW_HEAD_SHA" != "$sha" ] || [ "$WORKFLOW_BASE_SHA" != "$base_sha" ]; }; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Claude fallback skipped: the completed Codex request belongs to a different PR head/base pair." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
 
           if [ "$(jq -r .state <<<"$info")" != "open" ] || [ "$(jq -r .draft <<<"$info")" = "true" ]; then
             echo "run=false" >> "$GITHUB_OUTPUT"
@@ -186,6 +194,7 @@ jobs:
       - name: Restore trusted instructions and sanitize the review workspace
         if: steps.pr.outputs.run == 'true'
         env:
+          EXPECTED_SHA: ${{ steps.pr.outputs.sha }}
           BASE_SHA: ${{ steps.pr.outputs.base_sha }}
           EXPECTED_SHA: ${{ steps.pr.outputs.sha }}
         run: |
