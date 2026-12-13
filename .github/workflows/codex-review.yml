@@ -6,6 +6,7 @@ on:
   pull_request:
     types: [opened, reopened, ready_for_review, synchronize, edited]
   push:
+    branches: [main]
 
 concurrency:
   group: codex-review-${{ github.event.pull_request.number || github.ref }}
