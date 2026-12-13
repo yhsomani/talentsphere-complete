@@ -1,48 +1,31 @@
 name: Request Codex review
 
-# GAP-266 / AGENTS.md "Review guidelines". The Codex connector skips draft pull
-# requests and reviews a commit only when asked, so this asks on every PR event:
-# opened, reopened, marked ready, and each new commit (synchronize). A PR
-# opened as a draft is marked ready (mark-ready below) so drafts are treated
-# like every other PR.
-#
-# Trigger: pull_request, not pull_request_target. A pull_request_target version
-# of this file ended in startup_failure on every PR (GAP-266) for a reason GitHub
-# does not show; copies identical in every other respect started and ran under
-# pull_request, so that trigger is used. It runs from the PR branch, so it works
-# the moment it is pushed. The token can comment on same-repository PRs only, so
-# fork PRs are skipped. It never checks out or runs PR code: the only step posts
-# one comment through the GitHub API.
-
+# Request an independent review for each PR revision and whenever its base
+# branch changes. The review gate validates both the exact head and base.
 on:
   pull_request:
-    types: [opened, reopened, ready_for_review, synchronize]
+    types: [opened, reopened, ready_for_review, synchronize, edited]
+  push:
+    branches: [main]
 
 concurrency:
-  group: codex-review-${{ github.event.pull_request.number }}
+  group: codex-review-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 permissions:
   contents: read
+  issues: write
   pull-requests: write
 
 jobs:
   request:
     name: Request Codex review
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      (github.event.action != 'edited' || github.event.changes.base != null)
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      # Draft pull requests should be reviewed like any other PR, but Codex skips
-      # drafts and GitHub refuses to merge them. A PR opened or reopened as a draft
-      # is marked ready first, then the request below is posted, so the request
-      # is not made while the PR is still a draft. Only opened and reopened here. (ready-after-ci.yml also marks any open
-      # draft ready after green CI, including one converted back to draft.) This
-      # is the owner's request (2026-12-10); it overrides the author's choice of
-      # draft status on every same-repository PR when it is opened.
-      # This step uses GITHUB_TOKEN only. This file runs from the PR branch, so
-      # a personal access token must not be exposed to it. The PAT lives in
-      # ready-after-ci.yml, which runs from main.
       - name: Mark a new draft ready for review
         id: ready
         if: >-
@@ -52,19 +35,14 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
-        # GITHUB_TOKEN may be refused by GraphQL ("Resource not accessible by
-        # integration", seen on PR 257). Do not let that block the request below.
         continue-on-error: true
         run: gh pr ready "$PR" --repo "$REPO"
 
       - name: Say when marking ready was refused
         if: steps.ready.outcome == 'failure'
         run: |
-          echo "::warning::GITHUB_TOKEN could not mark the draft ready. Codex skips drafts. The PR remains unreviewed; no review request or retry will be sent until it is marked ready (GAP-266)." | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "::warning::GITHUB_TOKEN could not mark the draft ready. Codex skips drafts. The PR remains unreviewed; no review request or retry will be sent until it is marked ready." | tee -a "$GITHUB_STEP_SUMMARY"
 
-      # The event payload can describe a draft even after a successful ready
-      # transition, and synchronize events can arrive while a PR remains draft.
-      # Read the live PR state before requesting review on every event.
       - name: Confirm the pull request is ready
         id: pr_state
         if: steps.ready.outcome != 'failure'
@@ -80,56 +58,94 @@ jobs:
           fi
 
       - name: Comment "@codex review"
+        id: request
         if: steps.ready.outcome != 'failure' && steps.pr_state.outputs.is_draft == 'false'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
           SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
+          requested_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)
           gh api -X POST "repos/${REPO}/issues/${PR}/comments" \
             -f body="@codex review
 
-          Automatic request for commit \`${SHA}\`. Please report each finding with its severity, the file and line, why it is a defect, and how to reproduce or verify it, and finish with the Codex Review Summary. Include the exact line Reviewed head: ${SHA} in that summary."
-          echo "Posted @codex review for commit ${SHA}." | tee -a "$GITHUB_STEP_SUMMARY"
+          Automatic request for head ${SHA} against base ${BASE_SHA}. Review the complete PR diff against that base. Report verified findings with severity, file and line, defect rationale and verification evidence. Finish with the Codex Review Summary and include the exact lines Reviewed head: ${SHA} and Reviewed base: ${BASE_SHA}. <!-- codex-review-request:${SHA}:${BASE_SHA} -->"
+          echo "requested_at=${requested_at}" >> "$GITHUB_OUTPUT"
+          echo "Posted @codex review for head ${SHA} against base ${BASE_SHA}." | tee -a "$GITHUB_STEP_SUMMARY"
 
-      # Codex sometimes does not answer a request (GAP-270). Ask again, Codex only:
-      # if no Codex comment appears within 5 minutes, post the request again, up
-      # to two retries. Claude is never started from here; it runs only on Codex's
-      # usage-limit comment. A new push cancels this wait (see concurrency) and
-      # gets its own request. Stops early if the PR is closed or is a draft.
       - name: Ask Codex again if it stays silent
-        if: steps.ready.outcome != 'failure' && steps.pr_state.outputs.is_draft == 'false'
+        if: steps.request.outcome == 'success' && steps.ready.outcome != 'failure' && steps.pr_state.outputs.is_draft == 'false'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
           SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          REQUESTED_AT: ${{ steps.request.outputs.requested_at }}
         run: |
-          since=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          since="${REQUESTED_AT}"
           for attempt in 1 2 3; do
             deadline=$((SECONDS + 300))
             while [ "$SECONDS" -lt "$deadline" ]; do
               sleep 30
-              if [ "$(gh pr view "$PR" --repo "$REPO" --json state,isDraft --jq '.state == "OPEN" and (.isDraft | not)')" != "true" ]; then
-                echo "PR is closed or a draft: no retry." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0
+              current=$(gh api "repos/${REPO}/pulls/${PR}" --jq '[.state,.draft,.head.sha,.base.sha] | @tsv')
+              if [ "$current" != "$(printf 'open\tfalse\t%s\t%s' "$SHA" "$BASE_SHA")" ]; then
+                echo "PR closed, drafted, or its head/base changed: stop retrying." | tee -a "$GITHUB_STEP_SUMMARY"
+                exit 0
               fi
               n=$(gh api "repos/${REPO}/issues/${PR}/comments?per_page=100" \
-                | jq --arg s "$since" '[.[] | select(.user.login == "chatgpt-codex-connector[bot]" and .created_at > $s)] | length')
+                | jq --arg s "$since" --arg sha "$SHA" '[.[] | select(.user.login == "chatgpt-codex-connector[bot]" and ((.created_at // "") >= $s or (.updated_at // "") >= $s) and (.body | contains($sha)))] | length')
               if [ "$n" -gt 0 ]; then
-                echo "Codex answered." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0
+                echo "Codex answered for the requested head." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0
               fi
             done
             echo "No Codex reply after 5 minutes (wait ${attempt} of 3)." | tee -a "$GITHUB_STEP_SUMMARY"
-            # Retries 1 and 2 are each followed by their own 5-minute wait; after
-            # the third wait nothing more is posted.
             if [ "$attempt" -eq 3 ]; then break; fi
             since=$(date -u +%Y-%m-%dT%H:%M:%SZ)
             gh api -X POST "repos/${REPO}/issues/${PR}/comments" \
               -f body="@codex review
 
-          Retry ${attempt} of 2: no Codex reply to the earlier request for commit \`${SHA}\`. Please report each finding with its severity, the file and line, why it is a defect, and how to reproduce or verify it, and finish with the Codex Review Summary. Include the exact line Reviewed head: ${SHA} in that summary."
+          Retry ${attempt} of 2: no Codex reply for head ${SHA} against base ${BASE_SHA}. Review the complete PR diff against that base. Include the exact lines Reviewed head: ${SHA} and Reviewed base: ${BASE_SHA} in the Codex Review Summary. <!-- codex-review-request:${SHA}:${BASE_SHA} -->"
           done
-          echo "::warning::Codex did not answer after two retries; commit ${SHA} is unreviewed (GAP-270)." | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "::warning::Codex did not answer after two retries; this PR revision is unreviewed." | tee -a "$GITHUB_STEP_SUMMARY"
           gh api -X POST "repos/${REPO}/issues/${PR}/comments" \
-            -f body="Codex did not answer the review request after two retries for commit \`${SHA}\`. This head is **unreviewed**; do not merge it on the strength of a review (GAP-270). Claude is not started by silence; it runs only after Codex posts its usage-limit comment."
+            -f body="Codex did not answer after two retries for head ${SHA} against base ${BASE_SHA}. This revision is **unreviewed**; do not merge it. Claude is not started by silence; it runs only after Codex posts its usage-limit comment."
+
+  request-after-base-advance:
+    name: Request Codex review after target branch advances
+    if: github.event_name == 'push' && github.ref_type == 'branch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: read
+    steps:
+      - name: Request a fresh exact-head/base review for each affected PR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          BASE_REF: ${{ github.ref_name }}
+          BASE_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          prs=$(gh api --paginate "repos/${REPO}/pulls?state=open&base=${BASE_REF}&per_page=100" | jq -s 'add')
+          while IFS= read -r pr_json; do
+            number=$(jq -r '.number' <<<"${pr_json}")
+            draft=$(jq -r '.draft' <<<"${pr_json}")
+            head_repo=$(jq -r '.head.repo.full_name // ""' <<<"${pr_json}")
+            head_sha=$(jq -r '.head.sha' <<<"${pr_json}")
+            base_sha=$(jq -r '.base.sha' <<<"${pr_json}")
+            base_ref=$(jq -r '.base.ref' <<<"${pr_json}")
+
+            if [ "${draft}" = "true" ] || [ "${head_repo}" != "${REPO}" ] || [ "${base_ref}" != "${BASE_REF}" ] || [ "${base_sha}" != "${BASE_SHA}" ]; then
+              continue
+            fi
+
+            gh api -X POST "repos/${REPO}/issues/${number}/comments" \
+              -f body="@codex review
+
+          The target branch advanced. Review the complete current PR diff for exact head ${head_sha} against base ${base_ref} at ${base_sha}. Re-evaluate all affected callers and compatibility. Report verified findings with the repository's CODE_REVIEW_SPEC format. Include exact Reviewed head: ${head_sha} and Reviewed base: ${base_sha} in the review summary. <!-- codex-review-request:${head_sha}:${base_sha} -->"
+            echo "Requested Codex re-review for PR #${number}, head ${head_sha}, base ${base_sha}." | tee -a "${GITHUB_STEP_SUMMARY}"
+          done < <(jq -c '.[]' <<<"${prs}")

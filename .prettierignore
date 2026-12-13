@@ -13,7 +13,6 @@ pnpm-lock.yaml
 *.tsbuildinfo
 SSOT.md
 docs/
-FINAL_DOCUMENT_INDEX.md
 .reticle/
 apps/web/.reticle/
 
