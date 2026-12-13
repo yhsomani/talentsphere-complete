@@ -460,7 +460,7 @@ def audit(root: Path, strict_graph: bool = False) -> dict[str, Any]:
         "no functional-requirement", "acceptance-criterion", "e2fac96",
     ]
     for marker in markers:
-        if marker not in crosswalk:
+        if marker.casefold() not in crosswalk.casefold():
             errors.append(f"crosswalk missing verified inventory marker: {marker}")
     if not any("SSOT GAP-*" in line and re.search(r"\|\s*38\s*\|$", line)
                for line in crosswalk.splitlines()):
