@@ -67,6 +67,16 @@ const requiredFiles = [
   ".gemini/settings.json",
   ".github/copilot-instructions.md",
   ".cursor/rules/repository.mdc",
+  ".claude/settings.json",
+  ".github/CODEOWNERS",
+  ".github/pull_request_template.md",
+  "apps/api/CLAUDE.md",
+  "apps/web/CLAUDE.md",
+  "apps/worker/CLAUDE.md",
+  "packages/contracts/CLAUDE.md",
+  "packages/domain/CLAUDE.md",
+  "tests/CLAUDE.md",
+  "supabase/migrations/CLAUDE.md",
   ".github/workflows/agent-governance.yml",
   ".github/workflows/agent-review-gate.yml",
   ".github/workflows/codex-review.yml",
@@ -84,6 +94,16 @@ const agentFiles = trackedPaths.filter((path) => path === "AGENTS.md" || path.en
 if (!agentFiles.includes("AGENTS.md")) fail("Root AGENTS.md is missing from the tracked instruction inventory.");
 for (const path of agentFiles) {
   if (!trackedSet.has(path)) fail(`Instruction file is not tracked: ${path}`);
+}
+const localClaudeFiles = agentFiles.map((path) => path === "AGENTS.md" ? "CLAUDE.md" : join(dirname(path), "CLAUDE.md"));
+for (let i = 0; i < agentFiles.length; i++) {
+  const path = agentFiles[i];
+  const claudePath = localClaudeFiles[i];
+  if (!trackedSet.has(claudePath)) {
+    fail(`Claude Code scoped adapter is missing beside ${path}: ${claudePath}`);
+  } else if (!readFileSync(claudePath, "utf8").includes("@AGENTS.md")) {
+    fail(`Claude Code scoped adapter must import its sibling AGENTS.md: ${claudePath}`);
+  }
 }
 
 function checkLocalMarkdownLinks(path) {
@@ -108,6 +128,7 @@ function checkLocalMarkdownLinks(path) {
 }
 const linkCheckFiles = [
   ...agentFiles,
+  ...localClaudeFiles,
   "CLAUDE.md",
   "GEMINI.md",
   ".github/copilot-instructions.md",
@@ -120,6 +141,15 @@ for (const path of linkCheckFiles) {
 }
 
 const agents = readFileSync("AGENTS.md", "utf8");
+if (Buffer.byteLength(agents, "utf8") > 8192) {
+  fail(`AGENTS.md exceeds the 8 KB shared-policy budget: ${Buffer.byteLength(agents, "utf8")} bytes.`);
+}
+for (const command of ["pnpm install --frozen-lockfile", "pnpm typecheck", "pnpm lint", "pnpm test:unit", "pnpm test:integration", "pnpm test:security", "pnpm test:e2e", "pnpm test:pg"]) {
+  if (!agents.includes(command)) fail(`AGENTS.md is missing the shared command: ${command}`);
+}
+if (!agents.includes("Definition of done") || !agents.includes("docs/quality/OPERATIONS.md")) {
+  fail("AGENTS.md must define completion criteria and link the operational runbook.");
+}
 if (/Build files are read-only for AI agents/i.test(agents)) {
   fail("AGENTS.md still contains the obsolete blanket build-file prohibition.");
 }
@@ -140,8 +170,8 @@ if (agents.includes("## Review guidelines")) {
 }
 
 const claude = readFileSync("CLAUDE.md", "utf8");
-if ((claude.match(/^# Claude Code instructions/gm) ?? []).length !== 1) {
-  fail("CLAUDE.md must contain one canonical adapter heading.");
+if (!claude.startsWith("# Claude Code adapter") || claude.length > 1200) {
+  fail("CLAUDE.md must remain a short Claude-specific adapter.");
 }
 if (!claude.includes("@AGENTS.md")) {
   fail("CLAUDE.md must explicitly import the canonical AGENTS.md policy.");
@@ -172,6 +202,30 @@ if (/Build files are read-only|build-file protection|protected build files/i.tes
   fail("Cursor rule contains a stale blanket build-file restriction.");
 }
 
+let claudeSettings;
+try {
+  claudeSettings = JSON.parse(readFileSync(".claude/settings.json", "utf8"));
+} catch (error) {
+  fail(`.claude/settings.json is not valid JSON: ${error.message}`);
+}
+const claudeDeny = claudeSettings?.permissions?.deny ?? [];
+const claudeAsk = claudeSettings?.permissions?.ask ?? [];
+for (const rule of ["Read(./.env)", "Read(./.env.production)", "Read(./secrets/**)", "Bash(gh pr merge *)", "Bash(ssh *)"]) {
+  if (!claudeDeny.includes(rule)) fail(`.claude/settings.json must deny ${rule}`);
+}
+for (const rule of ["Bash(git push *)", "Bash(pnpm db:migrate *)", "Bash(node scripts/release-preflight.mjs *)"]) {
+  if (!claudeAsk.includes(rule)) fail(`.claude/settings.json must require confirmation for ${rule}`);
+}
+
+const codeowners = readFileSync(".github/CODEOWNERS", "utf8");
+for (const path of ["/AGENTS.md", "/.github/workflows/", "/supabase/migrations/"]) {
+  if (!codeowners.includes(path) || !codeowners.includes("@yhsomani")) fail(`.github/CODEOWNERS must assign owner review for ${path}`);
+}
+const prTemplate = readFileSync(".github/pull_request_template.md", "utf8");
+for (const heading of ["## Scope and risk", "## Validation", "## Security, data and operations", "## Review and readiness"]) {
+  if (!prTemplate.includes(heading)) fail(`Pull request template is missing ${heading}`);
+}
+
 const governanceWorkflow = readFileSync(".github/workflows/agent-governance.yml", "utf8");
 if (!governanceWorkflow.includes("pull_request:") || governanceWorkflow.includes("paths:")) {
   fail("Agent governance validation must run on every pull request so it can be required by branch protection.");
@@ -185,21 +239,36 @@ const readyGate = "steps.pr_state.outputs.is_draft == 'false'";
 if (codexWorkflow.split(readyGate).length - 1 !== 2) {
   fail("Both the Codex review request and retry must be gated on the live PR being ready.");
 }
-if (!codexWorkflow.includes('gh pr view "$PR" --repo "$REPO" --json state,isDraft')) {
-  fail("Codex review retries must stop when the PR is closed or converted back to draft.");
+if (!codexWorkflow.includes('repos/${REPO}/pulls/${PR}') || !codexWorkflow.includes(".base.sha")) {
+  fail("Codex review retries must stop when the PR is closed, drafted, or its head/base revision changes.");
+}
+if (!codexWorkflow.includes("edited") || !codexWorkflow.includes("changes.base")) {
+  fail("Codex review must be requested again when the PR base branch is edited.");
 }
 if (!codexWorkflow.includes("Reviewed head: ${SHA}")) {
   fail("Codex review request must require an exact Reviewed head declaration.");
 }
 
 const reviewGate = readFileSync(".github/workflows/agent-review-gate.yml", "utf8");
-for (const required of ["codex-review-state:v1", "has_unresolved_findings", "completed", "claude-fallback-review:", "github-actions[bot]", "Outcome: NO ISSUES FOUND", "pull_request", "sleep 30"]) {
+for (const required of ["codex-review-state:v1", "has_unresolved_findings", "completed", "claude-fallback-review:", "github-actions[bot]", "Outcome: NO ISSUES FOUND", "pull_request_target", "checks: write", "check-runs", "EVENT_BASE_SHA", "EVENT_BASE_REF", "edited", "sleep 30"]) {
   if (!reviewGate.includes(required)) {
     fail(`Exact-head review gate is missing required marker: ${required}`);
   }
 }
+if (!reviewGate.includes("head_sha") || !reviewGate.includes("github.event.pull_request.base.sha") || reviewGate.includes("actions/checkout")) {
+  fail("Trusted review gate must publish against the PR head, validate the base snapshot and never check out PR code.");
+}
+if (reviewGate.includes("\n  pull_request:")) {
+  fail("The required review gate must not run from PR-supplied pull_request workflow code.");
+}
 
 const fallbackWorkflow = readFileSync(".github/workflows/claude-fallback-review.yml", "utf8");
+for (const required of ["BASE_SHA", "git show", "EAEIAS-NNNN", "P0 to P2", "Outcome: NO ISSUES FOUND"]) {
+  if (!fallbackWorkflow.includes(required)) fail(`Claude fallback is missing trusted-base or review-spec requirement: ${required}`);
+}
+if (fallbackWorkflow.includes("AGENTS.md (\"Review guidelines\")")) {
+  fail("Claude fallback must not read policy from the untrusted PR head.");
+}
 if (fallbackWorkflow.includes("actions: write") ||
     fallbackWorkflow.includes("dispatch-review-gate:") ||
     !fallbackWorkflow.includes("Outcome: NO ISSUES FOUND")) {
@@ -207,9 +276,8 @@ if (fallbackWorkflow.includes("actions: write") ||
 }
 
 const migrationRules = readFileSync("supabase/migrations/AGENTS.md", "utf8");
-if (/Treat migrations as R3 by default/i.test(migrationRules) ||
-    !migrationRules.includes("Routine additive, backward-compatible schema changes are generally R2")) {
-  fail("Migration instructions must classify by actual data/security impact rather than blanket R3.");
+if (!migrationRules.includes("Every SQL migration is R3") || !agents.includes("every SQL migration")) {
+  fail("Root and nested migration policy must consistently classify every migration as R3.");
 }
 
 const index = readFileSync("docs/INDEX.md", "utf8");
