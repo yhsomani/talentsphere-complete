@@ -5106,15 +5106,19 @@ This inventory is locked (§24.8.3) and is not edited. Where a table elsewhere i
 
 #### 24.8.2 Change Classes (C1–C7)
 
-| Class            | Examples               | Approval                               |
-| ---------------- | ---------------------- | -------------------------------------- |
-| C1 Trivial       | Typo, copy             | Auto-merge on CI green                 |
-| C2 Code change   | Feature PR, fix        | One approving review                   |
-| C3 Schema/data   | Migration, RLS policy  | Two approvals; Founder for destructive |
-| C4 Dependency    | New dep, major upgrade | Two approvals                          |
-| C5 Config/secret | Env var, provider key  | Founder for secrets                    |
-| C6 Architecture  | Stack, provider        | Founder sign-off (formal ADR)          |
-| C7 Commercial    | Pricing, entitlement   | Founder sign-off only                  |
+The C1–C7 labels are legacy governance categories. For coding-agent execution, map them to the repository's authoritative R0–R4 risk policy in AGENTS.md. The R class depends on the actual impact and scope, not only the label.
+
+| Class | Examples | R mapping | Agent approval and execution boundary |
+|---|---|---|---|
+| C1 Trivial | Typo, copy | R0 | May proceed within task scope. CI does not authorize agent approval or auto-merge. |
+| C2 Code change | Feature PR, localized fix | R1 or R2 | R1 may proceed with regression coverage; cross-module/shared changes are R2 and need impact analysis and owner approval when not clearly authorized. |
+| C3 Schema/data | Migration, RLS policy | R3; production data operations R4 | Every SQL migration is R3, including additive migrations. Explicit owner approval before authoring; production/destructive execution follows R4. |
+| C4 Dependency | New dependency, major upgrade | R2; R3 if security-sensitive or affecting a critical boundary | Assess maintenance, license, transitive/security/runtime impact. Obtain approval under AGENTS.md; do not infer a fixed number of reviews here. |
+| C5 Config/secret | Environment variable, provider key | R2 for ordinary configuration; R3 for secrets or production configuration | Never expose secret values. Owner approval and host controls apply to secret/production changes. |
+| C6 Architecture | Stack, provider, system boundary | R2; R3 for security, identity, payment or sensitive-data boundaries | Record material decisions in DECISIONS.md. Obtain owner approval under AGENTS.md. |
+| C7 Commercial | Pricing, entitlement | R3; production execution may be R4 | Owner decides product/commercial policy. Agents do not change pricing or entitlement behavior without explicit approval. |
+
+This mapping does not define a numeric count of human approvals. Required reviewers and merge rules are set by the repository owner through GitHub rulesets and branch protection. No C class authorizes an agent to approve or merge a pull request.
 
 #### 24.8.3 Register-Integrity Invariant
 
