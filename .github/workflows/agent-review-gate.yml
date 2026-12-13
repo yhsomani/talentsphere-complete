@@ -1,16 +1,17 @@
 name: Agent review gate
 
-# pull_request_target loads this workflow from the trusted base branch, not the
-# PR head. It never checks out or executes PR code. The check is attached to the
-# exact PR head SHA and validates both head and base identity.
+# workflow_run executes this workflow from the default branch after CI completes.
+# It never checks out or executes PR code. The check is attached to the exact PR
+# head SHA and validates the head/base pair carried by the completed CI event.
 on:
-  pull_request_target:
-    types: [opened, reopened, ready_for_review, synchronize, edited]
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
   push:
     branches: [main]
 
 concurrency:
-  group: agent-review-gate-${{ github.event.pull_request.number || github.ref }}
+  group: agent-review-gate-${{ github.event.workflow_run.pull_requests[0].number || github.ref }}
   cancel-in-progress: false
 
 permissions:
@@ -23,14 +24,14 @@ permissions:
 jobs:
   verify:
     name: Publish trusted exact-head review check
-    if: github.event_name == 'pull_request_target'
+    if: github.event_name == 'workflow_run' && github.event.workflow_run.name == 'CI' && github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.pull_requests[0] != null
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
       - name: Check out trusted base scripts
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          ref: ${{ github.event.workflow_run.pull_requests[0].base.sha }}
           path: trusted
           persist-credentials: false
 
@@ -38,21 +39,12 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
-          PR: ${{ github.event.pull_request.number }}
-          EVENT_SHA: ${{ github.event.pull_request.head.sha }}
-          EVENT_BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          EVENT_BASE_REF: ${{ github.event.pull_request.base.ref }}
-          EVENT_ACTION: ${{ github.event.action }}
-          BASE_CHANGED: ${{ github.event.changes.base != null }}
+          PR: ${{ github.event.workflow_run.pull_requests[0].number }}
+          EVENT_SHA: ${{ github.event.workflow_run.pull_requests[0].head.sha }}
+          EVENT_BASE_SHA: ${{ github.event.workflow_run.pull_requests[0].base.sha }}
+          EVENT_BASE_REF: ${{ github.event.workflow_run.pull_requests[0].base.ref }}
         run: |
           set -euo pipefail
-
-          # Keep the job graph independent of optional event payload fields.
-          # A title/body edit does not change review identity; a base edit does.
-          if [ "${EVENT_ACTION}" = "edited" ] && [ "${BASE_CHANGED}" != "true" ]; then
-            echo "Ignoring PR metadata edit; head and base review identity are unchanged." | tee -a "${GITHUB_STEP_SUMMARY}"
-            exit 0
-          fi
 
           # Invalidate any earlier green result for this head before checking a new base snapshot.
           old_runs=$(gh api "repos/${REPO}/commits/${EVENT_SHA}/check-runs?check_name=Agent%20review%20gate" \
