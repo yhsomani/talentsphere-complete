@@ -14,7 +14,7 @@ Classify before editing:
 - R3: authentication, authorization, RLS, payments, personal data, secrets handling, production configuration, every SQL migration (including additive), public contracts and security controls. Explicit owner approval before implementation and independent review. A broad repository-improvement request does not authorize a migration.
 - R4: production deployment/data mutation/deletion, credential rotation or irreversible operations. Never execute without specific authorization and safeguards.
 
-Ask if authorization is unclear. Preserve pre-existing/untracked work. Inspect write effects before commands. Never stage, overwrite, reset or delete another contributor's work. Never print, copy or commit credentials, personal data, generated output, caches or machine-local runtime state.
+Ask if authorization is unclear. Preserve pre-existing/untracked work. Inspect write effects before commands. Never stage, overwrite, reset or delete another contributor's work. Never expose or commit secrets, personal data, generated output, caches or machine-local state.
 
 ## Repository map
 
@@ -29,7 +29,7 @@ Ask if authorization is unclear. Preserve pre-existing/untracked work. Inspect w
 
 ## Before coding
 
-Use docs/INDEX.md. Read relevant sections/rows, not whole large documents:
+Use docs/INDEX.md; read only relevant sections/rows:
 1. Relevant SSOT sections and approved feature contract.
 2. docs/ARCHITECTURE.md and relevant architecture decisions.
 3. Applicable docs/quality/SECURITY.md, docs/quality/TESTING.md, docs/engineering/CODE_STYLE.md and docs/quality/OPERATIONS.md.
@@ -46,7 +46,7 @@ Reproduce bugs and name the root cause before fixing. A regression test should f
 - Use typed errors, preserve request IDs, return safe client errors and never expose raw database/provider errors.
 - Use structured logs and redaction helpers. Never log secrets, tokens or full personal-data payloads.
 - Use bounded timeouts/retries, idempotent retried side effects, cancellation and safe shutdown. Process-local state is non-durable and does not coordinate replicas.
-- Preserve tests/e2e/performance.spec.ts gross-regression guards. No numeric service SLO is ratified; report measurements, not invented targets.
+- Preserve tests/e2e/performance.spec.ts gross-regression guards. No service SLO is ratified; report measurements, not invented targets.
 - Add dependencies only after checking existing code; assess maintenance, license, security, transitive dependencies and runtime/bundle impact. Dependency changes are R2 unless R3.
 - Update owning docs, indexes, decisions and relevant tracker/gap rows when behavior changes. Plans/tests/docs do not prove implementation.
 - One implementation owner per overlapping path/area. Claim scope in the existing tracker; other agents may review but must not edit the same area.
@@ -72,7 +72,7 @@ Inspect effects before installs, builds, migrations, seeds, deploys or target-DB
 
 docs/engineering/CODE_REVIEW_SPEC.md owns detailed review method and finding format; this file owns authority, risk and merge rules.
 
-- Keep one coherent outcome per PR; split unrelated changes and explain unusually large diffs. Review the diff and affected callers.
+- Use a topic branch; never push directly to main. Keep one coherent outcome per PR; split unrelated changes and explain unusually large diffs.
 - Evidence must match exact head and base; either changing invalidates it. A push to the target branch also invalidates prior review: stale the previous check, request fresh Codex review and revalidate.
 - Codex is primary. Require machine-readable state for the exact head: completed and has_unresolved_findings=false. A request or generic receipt is not completion.
 - Claude fallback is allowed only after Codex explicitly reports its usage limit for that head. It reads policy from the immutable PR base, reviews that exact head/base pair and ends with Outcome: NO ISSUES FOUND to satisfy the clean gate.
