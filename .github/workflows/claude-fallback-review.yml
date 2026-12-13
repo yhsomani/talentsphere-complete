@@ -106,8 +106,10 @@ jobs:
         if: steps.pr.outputs.run == 'true'
         env:
           BASE_SHA: ${{ steps.pr.outputs.base_sha }}
+          EXPECTED_SHA: ${{ steps.pr.outputs.sha }}
         run: |
           set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
           # Claude automatically discovers CLAUDE.md and AGENTS.md files.
           # Restore each context source from the immutable PR base before the
           # Claude action starts. If a path did not exist at base, remove the
@@ -125,12 +127,15 @@ jobs:
             supabase/migrations/AGENTS.md supabase/migrations/CLAUDE.md
           )
           for path in "${paths[@]}"; do
+            # Remove the PR version first so files introduced only by the PR
+            # cannot survive a directory restore from the trusted base.
+            rm -rf -- "$path"
             if git cat-file -e "${BASE_SHA}:${path}" 2>/dev/null; then
               git checkout "${BASE_SHA}" -- "$path"
-            else
-              rm -rf -- "$path"
+              git diff --quiet "${BASE_SHA}" -- "$path"
             fi
           done
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
           cmp -s AGENTS.md <(git show "${BASE_SHA}:AGENTS.md")
           cmp -s CLAUDE.md <(git show "${BASE_SHA}:CLAUDE.md")
           echo "Claude auto-discovered policy files now match the immutable base commit." | tee -a "$GITHUB_STEP_SUMMARY"
