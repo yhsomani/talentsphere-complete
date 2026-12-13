@@ -59,7 +59,7 @@ jobs:
             echo "::warning::Claude fallback skipped: Codex usage-limit signal is for $signal_sha but current PR head is $sha." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          marker="<!-- claude-fallback-review:${sha} -->"
+          marker="<!-- claude-fallback-review:${sha}:${base_sha} -->"
           notice="<!-- claude-fallback-unconfigured:${sha} -->"
           if [ "$(jq -r .state <<<"$info")" != "open" ]; then
             echo "run=false" >> "$GITHUB_OUTPUT"; echo "::notice::Claude fallback skipped: pull request is not open" | tee -a "$GITHUB_STEP_SUMMARY"
@@ -131,7 +131,7 @@ jobs:
             the whole review and nothing else, with no preamble.
             Start with the heading "## Claude fallback review (less independent than Codex)"
             and identify both exact head and base commits. For each finding give an ID
-            (R-001...), severity (P0 to P3), origin (PR-INTRODUCED, EXPOSED or PRE-EXISTING),
+            (EAEIAS-NNNN), severity (P0 to P2; use INFORMATIONAL without a priority), origin (PR-INTRODUCED, EXPOSED or PRE-EXISTING),
             file and line, why it is a defect, and how you verified it. Report only
             findings you verified. End with what you checked and found fine, and what
             you could not check. State explicitly that this fallback satisfies the
@@ -163,7 +163,7 @@ jobs:
             echo "::error::The Claude review produced no text, so nothing was posted."
             exit 1
           fi
-          printf '%s\n%s\n' "<!-- claude-fallback-review:${SHA} -->" "$body" > "$RUNNER_TEMP/review.md"
+          printf '%s\n%s\n' "<!-- claude-fallback-review:${SHA}:${BASE_SHA} -->" "$body" > "$RUNNER_TEMP/review.md"
           gh pr comment "$PR" --repo "$REPO" --body-file "$RUNNER_TEMP/review.md"
           echo "Posted the Claude review of head ${SHA} against base ${BASE_SHA}." | tee -a "$GITHUB_STEP_SUMMARY"
 
