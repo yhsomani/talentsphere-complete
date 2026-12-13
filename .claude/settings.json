@@ -16,6 +16,8 @@
       "Read(./secrets/**)",
       "Read(./**/secrets/**)",
       "Read(./**/credentials*.json)",
+      "Read(./.env.*.local)",
+      "Read(./**/.env.*.local)",
       "Bash(gh pr merge *)",
       "Bash(gh release create *)",
       "Bash(ssh *)",
