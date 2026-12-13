@@ -310,7 +310,7 @@ if (!apiRules.includes("apps/api/src/durability.ts") || !apiRules.includes("one 
   fail("API instructions must name the durability classification, single-process constraint and focused integration suite.");
 }
 const webRules = readFileSync("apps/web/AGENTS.md", "utf8");
-if (!webRules.includes("packages/ui/src/tokens.ts") || !webRules.includes("pnpm test:a11y") || /loaders\/actions.*exist/i.test(webRules) || /Shared UI primitives/i.test(webRules)) {
+if (!webRules.includes("packages/ui/src/tokens.ts") || !webRules.includes("pnpm test:a11y") || /loaders\/actions|shared (?:ui )?(?:primitives|component library)/i.test(webRules)) {
   fail("Web instructions must describe the token-only UI package and valid browser/accessibility checks without obsolete router or component claims.");
 }
 const workerRules = readFileSync("apps/worker/AGENTS.md", "utf8");
