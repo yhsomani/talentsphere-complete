@@ -9,7 +9,7 @@ on:
     branches: [main]
 
 concurrency:
-  group: codex-review-${{ github.event.pull_request.number || github.ref }}
+  group: codex-review-${{ github.event.pull_request.number || github.ref }}-${{ github.event.action == 'edited' && github.event.changes.base == null && github.run_id || 'revision' }}
   cancel-in-progress: true
 
 permissions:
