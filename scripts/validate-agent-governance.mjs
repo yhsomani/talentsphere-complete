@@ -283,13 +283,13 @@ if (!codexWorkflow.includes("Reviewed head: ${SHA}")) {
 }
 
 const reviewGate = readFileSync(".github/workflows/agent-review-gate.yml", "utf8");
-for (const required of ["codex-review-state:v1", "has_unresolved_findings", "completed", "verify-claude-fallback-artifact.sh", "actions: read", "github-actions[bot]", "pull_request_target", "push:", "checks: write", "check-runs", "EVENT_BASE_SHA", "EVENT_BASE_REF", "edited", "verify-open-prs-after-base-advance", "conclusion:\"stale\"", "sleep 30"]) {
+for (const required of ["codex-review-state:v1", "has_unresolved_findings", "completed", "verify-claude-fallback-artifact.sh", "actions: read", "github-actions[bot]", "workflow_run", "github.event.workflow_run.event == 'pull_request'", "push:", "checks: write", "check-runs", "EVENT_BASE_SHA", "EVENT_BASE_REF", "verify-open-prs-after-base-advance", "conclusion:\"stale\"", "sleep 30"]) {
   if (!reviewGate.includes(required)) {
     fail(`Exact-head review gate is missing required marker: ${required}`);
   }
 }
-if (!reviewGate.includes("head_sha") || !reviewGate.includes("github.event.pull_request.base.sha") || !reviewGate.includes("codex-review-request:") || !reviewGate.includes("request_time") || !reviewGate.includes("Reviewed base:") ||
-    !reviewGate.includes("ref: ${{ github.event.pull_request.base.sha }}") ||
+if (!reviewGate.includes("head_sha") || !reviewGate.includes("github.event.workflow_run.pull_requests[0].base.sha") || !reviewGate.includes("github.event.workflow_run.pull_requests[0].head.sha") || !reviewGate.includes("codex-review-request:") || !reviewGate.includes("request_time") || !reviewGate.includes("Reviewed base:") ||
+    !reviewGate.includes("ref: ${{ github.event.workflow_run.pull_requests[0].base.sha }}") ||
     !reviewGate.includes("ref: ${{ matrix.base_sha }}") ||
     reviewGate.includes("ref: ${{ github.event.pull_request.head.sha }}")) {
   fail("Trusted review gate must validate the exact PR head/base and check out only trusted base commits, never PR code.");
@@ -331,6 +331,8 @@ if (!fallbackWorkflow.includes("Prepare sanitized read-only review workspace") |
     !fallbackWorkflow.includes("PR_DIFF.patch") ||
     !fallbackWorkflow.includes("changed-files.txt") ||
     !fallbackWorkflow.includes("name AGENTS.md -o -name CLAUDE.md") ||
+    !fallbackWorkflow.includes("name CLAUDE.local.md") ||
+    !fallbackWorkflow.includes("name GEMINI.md") ||
     !fallbackWorkflow.includes("rm -rf .claude .agents .gemini") ||
     !fallbackWorkflow.includes("find . -path './.git' -prune -o -type l -print0")) {
   fail("Claude fallback must use base-trusted policy snapshots and a sanitized read-only diff, excluding PR-authored instructions, settings, secrets and symlinks.");
