@@ -7,9 +7,10 @@ name: Agent review gate
 on:
   pull_request_target:
     types: [opened, reopened, ready_for_review, synchronize, edited]
+  push:
 
 concurrency:
-  group: agent-review-gate-${{ github.event.pull_request.number }}
+  group: agent-review-gate-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -22,6 +23,7 @@ jobs:
   verify:
     name: Publish trusted exact-head review check
     if: >-
+      github.event_name == 'pull_request_target' &&
       github.event.pull_request != null &&
       (github.event.action != 'edited' || github.event.changes.base != null)
     runs-on: ubuntu-latest
@@ -121,3 +123,156 @@ jobs:
           echo "::error::${summary}"
           echo "${summary}" | tee -a "${GITHUB_STEP_SUMMARY}"
           exit 1
+
+  list-open-prs-after-base-advance:
+    name: Find open PRs affected by a base-branch push
+    if: github.event_name == 'push' && github.ref_type == 'branch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      matrix: ${{ steps.build.outputs.matrix }}
+    steps:
+      - name: Build matrix for open PRs using this base snapshot
+        id: build
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          BASE_REF: ${{ github.ref_name }}
+          BASE_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          prs=$(gh api --paginate "repos/${REPO}/pulls?state=open&base=${BASE_REF}&per_page=100" | jq -s 'add')
+          matrix=$(jq -c --arg repo "${REPO}" --arg ref "${BASE_REF}" --arg sha "${BASE_SHA}" '
+            [ .[]
+              | select(.head.repo.full_name == $repo)
+              | select(.draft == false)
+              | select(.base.ref == $ref and .base.sha == $sha)
+              | {number:.number, head_sha:.head.sha, base_sha:.base.sha, base_ref:.base.ref}
+            ]
+          ' <<<"${prs}")
+          echo "matrix=${matrix}" >> "${GITHUB_OUTPUT}"
+          echo "Open PRs requiring fresh review: ${matrix}" | tee -a "${GITHUB_STEP_SUMMARY}"
+
+  verify-open-prs-after-base-advance:
+    name: Revalidate open PRs after target branch advances
+    needs: list-open-prs-after-base-advance
+    if: needs.list-open-prs-after-base-advance.outputs.matrix != '[]'
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        include: ${{ fromJSON(needs.list-open-prs-after-base-advance.outputs.matrix) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      checks: write
+      contents: read
+      issues: read
+      pull-requests: read
+    steps:
+      - name: Invalidate prior success and verify fresh review for exact head/base
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR: ${{ matrix.number }}
+          EVENT_SHA: ${{ matrix.head_sha }}
+          EVENT_BASE_SHA: ${{ matrix.base_sha }}
+          EVENT_BASE_REF: ${{ matrix.base_ref }}
+          EVENT_UPDATED_AT: ${{ github.event.head_commit.timestamp }}
+        run: |
+          set -euo pipefail
+
+          # A successful check for the same head but an older base is not valid.
+          old_runs=$(gh api "repos/${REPO}/commits/${EVENT_SHA}/check-runs?check_name=Agent%20review%20gate" \
+            --jq '.check_runs[] | select(.status == "completed" and (.conclusion == "success" or .conclusion == "neutral" or .conclusion == "skipped")) | .id')
+          for old_id in ${old_runs}; do
+            stale_payload=$(jq -n '{
+              status:"completed",
+              conclusion:"stale",
+              completed_at:(now|todateiso8601),
+              output:{
+                title:"Review invalidated by base update",
+                summary:"The target branch advanced. A fresh exact-head/base review is required."
+              }
+            }')
+            gh api -X PATCH "repos/${REPO}/check-runs/${old_id}" --input - <<<"${stale_payload}"
+          done
+
+          check_id=$(gh api -X POST "repos/${REPO}/check-runs" \
+            -f name="Agent review gate" \
+            -f head_sha="${EVENT_SHA}" \
+            -f status="in_progress" \
+            -f external_id="pr:${PR}:base:${EVENT_BASE_SHA}" --jq '.id')
+
+          finish_check() {
+            local conclusion="$1"
+            local title="$2"
+            local summary="$3"
+            local payload
+            payload=$(jq -n --arg conclusion "${conclusion}" --arg title "${title}" --arg summary "${summary}" \
+              '{status:"completed",conclusion:$conclusion,completed_at:(now|todateiso8601),output:{title:$title,summary:$summary}}')
+            gh api -X PATCH "repos/${REPO}/check-runs/${check_id}" --input - <<<"${payload}"
+          }
+
+          for attempt in $(seq 1 110); do
+            pr_json=$(gh api "repos/${REPO}/pulls/${PR}")
+            state=$(jq -r '.state' <<<"${pr_json}")
+            draft=$(jq -r '.draft' <<<"${pr_json}")
+            head=$(jq -r '.head.sha' <<<"${pr_json}")
+            base_sha=$(jq -r '.base.sha' <<<"${pr_json}")
+            base_ref=$(jq -r '.base.ref' <<<"${pr_json}")
+
+            if [ "${state}" != "open" ] || [ "${draft}" = "true" ]; then
+              finish_check neutral "Review not applicable" "The PR is closed or a draft."
+              break
+            fi
+            if [ "${head}" != "${EVENT_SHA}" ] || [ "${base_sha}" != "${EVENT_BASE_SHA}" ] || [ "${base_ref}" != "${EVENT_BASE_REF}" ]; then
+              finish_check failure "PR revision changed" "The PR head or base changed during this base-update review. A new gate run is required."
+              break
+            fi
+
+            comments=$(gh api --paginate "repos/${REPO}/issues/${PR}/comments" --jq '.[]')
+            codex_state=$(jq -s --arg sha "${head}" --arg since "${EVENT_UPDATED_AT}" '
+              [ .[]
+                | select(.user.login == "chatgpt-codex-connector[bot]")
+                | select((.created_at // "") >= $since or (.updated_at // "") >= $since)
+                | (.body // "") as $body
+                | try ($body | capture("codex-review-state:v1 (?<state>\\\\{[^\\\\n]+\\\\})").state | fromjson) catch null
+                | select(. != null)
+                | select(.code_review.commit_sha == $sha and .code_review.status == "completed")
+              ] | last // null
+            ' <<<"${comments}")
+            if [ "${codex_state}" != "null" ]; then
+              unresolved=$(jq -r '.code_review.has_unresolved_findings' <<<"${codex_state}")
+              if [ "${unresolved}" = "false" ]; then
+                finish_check success "Clean Codex review verified" "Codex reviewed exact head ${head} after base advanced to ${base_ref}@${base_sha} and reported no unresolved findings."
+              else
+                finish_check failure "Codex findings remain" "Codex completed the review for ${head} against ${base_ref}@${base_sha} with unresolved findings. Correct them and request a fresh review."
+              fi
+              break
+            fi
+
+            marker="<!-- claude-fallback-review:${head}:${base_sha} -->"
+            claude_comment=$(jq -s --arg marker "${marker}" --arg since "${EVENT_UPDATED_AT}" '
+              [ .[]
+                | select(.user.login == "github-actions[bot]")
+                | select((.created_at // "") >= $since)
+                | select((.body // "") | contains($marker))
+                | select((.body // "") | contains("Claude fallback review"))
+              ] | last // null
+            ' <<<"${comments}")
+            if [ "${claude_comment}" != "null" ]; then
+              body=$(jq -r '.body' <<<"${claude_comment}")
+              if [[ "${body}" == *"Outcome: NO ISSUES FOUND"* ]]; then
+                finish_check success "Clean Claude fallback verified" "The exact-head/base Claude fallback review was clean after Codex explicitly reported its usage limit."
+              else
+                finish_check failure "Claude fallback found issues" "The exact-head/base Claude fallback did not report a clean outcome."
+              fi
+              break
+            fi
+
+            echo "Waiting for fresh review of ${head} against ${base_ref}@${base_sha} (${attempt}/110)." | tee -a "${GITHUB_STEP_SUMMARY}"
+            if [ "${attempt}" -lt 110 ]; then sleep 30; fi
+          done
