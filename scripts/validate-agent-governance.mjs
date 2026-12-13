@@ -162,7 +162,7 @@ if (Buffer.byteLength(agents, "utf8") > 8192) {
 for (const command of ["pnpm install --frozen-lockfile", "pnpm typecheck", "pnpm lint", "pnpm test:unit", "pnpm test:integration", "pnpm test:security", "pnpm test:e2e", "pnpm test:pg"]) {
   if (!agents.includes(command)) fail(`AGENTS.md is missing the shared command: ${command}`);
 }
-if (!agents.includes("Definition of done") || !agents.includes("docs/quality/OPERATIONS.md")) {
+if (!agents.includes("Definition of done") || !agents.includes("docs/quality/OPERATIONS.md") || !agents.includes("Use a topic branch; never push directly to main") || !agents.includes("one coherent outcome per PR")) {
   fail("AGENTS.md must define completion criteria and link the operational runbook.");
 }
 if (/Build files are read-only for AI agents/i.test(agents)) {
@@ -276,7 +276,7 @@ for (const required of ["codex-review-state:v1", "has_unresolved_findings", "com
     fail(`Exact-head review gate is missing required marker: ${required}`);
   }
 }
-if (!reviewGate.includes("head_sha") || !reviewGate.includes("github.event.pull_request.base.sha") || !reviewGate.includes("codex-review-request:") || !reviewGate.includes("request_time") || reviewGate.includes("actions/checkout")) {
+if (!reviewGate.includes("head_sha") || !reviewGate.includes("github.event.pull_request.base.sha") || !reviewGate.includes("codex-review-request:") || !reviewGate.includes("request_time") || !reviewGate.includes("Reviewed base:") || reviewGate.includes("actions/checkout")) {
   fail("Trusted review gate must publish against the PR head, validate the base snapshot and never check out PR code.");
 }
 if (reviewGate.includes("\n  pull_request:")) {
