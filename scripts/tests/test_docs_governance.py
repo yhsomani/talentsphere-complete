@@ -21,6 +21,8 @@ from docs_governance import (  # noqa: E402
     unknown_dependencies,
 )
 
+TRACEABILITY_HEADER = "journey_ids,feature_id,screen_ids,component_ids,interaction_ids,api_id,rule_ids,service_ids,db_ids,test_ids"
+
 FEATURE_FIXTURE = """\
 | ID | Feature | Category | P | Phase | Key dependencies |
 |---|---|---|---|---|---|
