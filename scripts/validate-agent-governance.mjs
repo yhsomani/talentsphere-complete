@@ -283,8 +283,9 @@ if (!reviewGate.includes("head_sha") || !reviewGate.includes("github.event.workf
   fail("Trusted review gate must run from default-branch workflow_run code, validate exact head/base and never check out PR code.");
 }
 const ciWorkflow = readFileSync(".github/workflows/ci.yml", "utf8");
-if (!ciWorkflow.includes("types: [opened, reopened, ready_for_review, synchronize, edited]") || !ciWorkflow.includes("github.event.changes.base != null")) {
-  fail("CI must run on PR base edits so the trusted workflow_run review gate revalidates the new diff.");
+if (!ciWorkflow.includes("types: [opened, reopened, ready_for_review, synchronize, edited]") ||
+    (ciWorkflow.match(/github\.event\.changes\.base != null/g) ?? []).length < 2) {
+  fail("CI must run full validation on PR base edits while skipping expensive suites for title/body-only edits.");
 }
 if (!ciWorkflow.includes("Validate governance workflow YAML syntax and formatting") || !ciWorkflow.includes("pnpm exec prettier --check") || !ciWorkflow.includes(".github/workflows/agent-review-gate.yml")) {
   fail("CI must parse and format-check the trusted gate and related governance workflow YAML before merge.");
