@@ -287,6 +287,9 @@ const fallbackWorkflow = readFileSync(".github/workflows/claude-fallback-review.
 for (const required of ["BASE_SHA", "git show", "EAEIAS-NNNN", "P0 to P2", "Outcome: NO ISSUES FOUND", "claude-fallback-review:${SHA}:${BASE_SHA}", "Read(./.env)", "Read(./**/secrets/**)"]) {
   if (!fallbackWorkflow.includes(required)) fail(`Claude fallback is missing trusted-base or review-spec requirement: ${required}`);
 }
+if (!fallbackWorkflow.includes("':(glob)*/**/AGENTS.md'") || !fallbackWorkflow.includes("':(glob)*/**/CLAUDE.md'")) {
+  fail("Claude fallback must replace nested PR-head instruction files with the base versions.");
+}
 if (fallbackWorkflow.includes("AGENTS.md (\"Review guidelines\")")) {
   fail("Claude fallback must not read policy from the untrusted PR head.");
 }
