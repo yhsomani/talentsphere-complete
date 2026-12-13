@@ -49,13 +49,35 @@ jobs:
             exit 0
           fi
 
-          # Codex's real usage-limit notice may contain no SHA. Bind it to the
-          # latest trusted request marker created before that exact comment ID.
+          info=$(gh api "repos/${REPO}/pulls/${PR}")
+          sha=$(jq -r .head.sha <<<"$info" | tr '[:upper:]' '[:lower:]')
+          base_sha=$(jq -r .base.sha <<<"$info" | tr '[:upper:]' '[:lower:]')
           comments=$(gh api --paginate "repos/${REPO}/issues/${PR}/comments" --jq '.[]')
-          request_comment=$(jq -s --argjson comment_id "$comment_id" '
+
+          # The Codex connector can emit its limit notice before the workflow's
+          # @codex request comment. Bind the notice to the preceding Codex state
+          # marker (which carries the reviewed head SHA), then bind the current
+          # base using the latest trusted GitHub Actions request marker.
+          summary_comment=$(jq -s --argjson comment_id "$comment_id" '
+            [ .[]
+              | select(.user.login == "chatgpt-codex-connector[bot]")
+              | select((.id // 0) < $comment_id)
+              | select((.body // "") | contains("<!-- codex-review-state:v1"))
+            ] | sort_by(.id) | last // null
+          ' <<<"$comments")
+          summary_body=$(jq -r '.body // ""' <<<"$summary_comment")
+          state_marker=$(grep -Eo '<!-- codex-review-state:v1 \{[^>]*\} -->' <<<"$summary_body" | tail -n 1 || true)
+          state_json=$(sed -E 's/^<!-- codex-review-state:v1 (.*) -->$/\1/' <<<"$state_marker")
+          signal_sha=$(jq -r '.code_review.commit_sha // ""' <<<"$state_json" | tr '[:upper:]' '[:lower:]')
+          if [ "$summary_comment" = "null" ] || [ -z "$state_marker" ] || [ "$signal_sha" != "$sha" ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Claude fallback skipped: the Codex usage-limit notice is not bound to a preceding Codex review state for current head $sha." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          request_comment=$(jq -s '
             [ .[]
               | select(.user.login == "github-actions[bot]")
-              | select((.id // 0) < $comment_id)
               | select((.body // "") | test("<!-- codex-review-request:[0-9a-fA-F]{40}:[0-9a-fA-F]{40} -->"))
             ] | sort_by(.id) | last // null
           ' <<<"$comments")
@@ -63,22 +85,19 @@ jobs:
           request_marker=$(grep -Eo '<!-- codex-review-request:[0-9a-fA-F]{40}:[0-9a-fA-F]{40} -->' <<<"$request_body" | tail -n 1 || true)
           if [ "$request_comment" = "null" ] || [ -z "$request_marker" ]; then
             echo "run=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Claude fallback skipped: no preceding trusted exact-head/base Codex request marker was found." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "::warning::Claude fallback skipped: no trusted exact-head/base Codex request marker was found." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           mapfile -t requested_revisions < <(sed -E 's/<!-- codex-review-request:([0-9a-fA-F]{40}):([0-9a-fA-F]{40}) -->/\1\n\2/' <<<"$request_marker")
-          signal_sha=$(tr '[:upper:]' '[:lower:]' <<<"${requested_revisions[0]}")
+          request_sha=$(tr '[:upper:]' '[:lower:]' <<<"${requested_revisions[0]}")
           signal_base_sha=$(tr '[:upper:]' '[:lower:]' <<<"${requested_revisions[1]}")
-          info=$(gh api "repos/${REPO}/pulls/${PR}")
-          sha=$(jq -r .head.sha <<<"$info" | tr '[:upper:]' '[:lower:]')
-          base_sha=$(jq -r .base.sha <<<"$info" | tr '[:upper:]' '[:lower:]')
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
           echo "base_sha=$base_sha" >> "$GITHUB_OUTPUT"
           echo "signal_sha=$signal_sha" >> "$GITHUB_OUTPUT"
           echo "signal_base_sha=$signal_base_sha" >> "$GITHUB_OUTPUT"
-          if [ "$signal_sha" != "$sha" ] || [ "$signal_base_sha" != "$base_sha" ]; then
+          if [ "$request_sha" != "$sha" ] || [ "$signal_base_sha" != "$base_sha" ]; then
             echo "run=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Claude fallback skipped: latest trusted request was for ${signal_sha} against ${signal_base_sha}, but current PR is ${sha} against ${base_sha}." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "::warning::Claude fallback skipped: latest trusted request was for ${request_sha} against ${signal_base_sha}, but current PR is ${sha} against ${base_sha}." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           marker="<!-- claude-fallback-review:${sha}:${base_sha} -->"
