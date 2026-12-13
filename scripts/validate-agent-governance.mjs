@@ -162,24 +162,17 @@ if (Buffer.byteLength(agents, "utf8") > 8192) {
 for (const command of ["pnpm install --frozen-lockfile", "pnpm typecheck", "pnpm lint", "pnpm test:unit", "pnpm test:integration", "pnpm test:security", "pnpm test:e2e", "pnpm test:pg"]) {
   if (!agents.includes(command)) fail(`AGENTS.md is missing the shared command: ${command}`);
 }
-if (agents.includes("--mode=schema|operational|pre-00043")) {
-  fail("AGENTS.md must list release preflight modes as separate executable commands, not a shell pipe expression.");
-}
 if (agents.includes("--mode=schema|operational|pre-00043") ||
     !agents.includes("node scripts/release-preflight.mjs --mode=schema") ||
     !agents.includes("node scripts/release-preflight.mjs --mode=operational") ||
     !agents.includes("node scripts/release-preflight.mjs --mode=pre-00043")) {
   fail("AGENTS.md must document the three release-preflight modes as separate executable commands, not a shell pipe expression.");
 }
-const operations = readFileSync("docs/quality/OPERATIONS.md", "utf8");
-for (const required of ["### Agent and operator handling", "### Agent release preflight", "--mode=pre-00043", "--mode=schema", "--mode=operational", "production containment or recovery"]) {
-  if (!operations.includes(required)) fail(`Operations runbook is missing agent incident or release guidance: ${required}`);
-}
 if (!agents.includes("Definition of done") || !agents.includes("docs/quality/OPERATIONS.md") || !agents.includes("Use a topic branch; never push directly to main") || !agents.includes("one coherent outcome per PR")) {
   fail("AGENTS.md must define completion criteria and link the operational runbook.");
 }
 const operations = readFileSync("docs/quality/OPERATIONS.md", "utf8");
-for (const required of ["## 6. Incident lifecycle", "### Agent and operator handling", "### Agent release preflight", "--mode=schema", "--mode=operational", "--mode=pre-00043"]) {
+for (const required of ["## 6. Incident lifecycle", "### Agent and operator handling", "### Agent release preflight", "--mode=pre-00043", "--mode=schema", "--mode=operational", "production containment or recovery"]) {
   if (!operations.includes(required)) fail(`Operations runbook is missing incident or release guidance: ${required}`);
 }
 if (/Build files are read-only for AI agents/i.test(agents)) {
