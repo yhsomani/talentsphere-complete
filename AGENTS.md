@@ -19,10 +19,10 @@ Ask if authorization is unclear. Preserve pre-existing/untracked work. Inspect w
 ## Repository map
 
 - apps/web: React 19/Vite browser app; UI visibility is not authorization.
-- apps/api: Fastify modular monolith; one API process per database; core read model is process-local.
-- apps/worker: PostgreSQL job processing; inspect src/claim.ts and src/loop.ts.
+- apps/api: Fastify; one process per database; core read model is process-local.
+- apps/worker: PostgreSQL jobs; inspect src/claim.ts and src/loop.ts.
 - packages/contracts: shared Zod request/response contracts.
-- packages/domain: business rules; auth.ts has a narrow process-environment read for password-work-factor config.
+- packages/domain: business rules; auth.ts narrowly reads the password work factor from process.env.
 - packages/ui: design tokens; do not assume shared UI components exist.
 - supabase/migrations: immutable, checksummed SQL; every new migration is R3.
 - tests: unit, integration, security, browser E2E and PostgreSQL suites.
@@ -66,14 +66,14 @@ Report exact commands/results. Run only relevant checks:
 - node scripts/release-preflight.mjs --mode=schema|operational|pre-00043 connects to the configured DB read-only; run only against an owner-authorized target.
 - pnpm format writes files; scope formatting narrowly.
 
-Inspect effects before installs, builds, migrations, seeds, deploys or target-DB checks. Never run them merely to discover what they do.
+Inspect effects before installs, builds, migrations, seeds, deploys or target-DB checks.
 
 ## Code review rules
 
 docs/engineering/CODE_REVIEW_SPEC.md owns detailed review method and finding format; this file owns authority, risk and merge rules.
 
-- Review the PR diff and affected callers.
-- Evidence must match exact head and base; either changing invalidates it.
+- Keep one coherent outcome per PR; split unrelated changes and explain unusually large diffs. Review the diff and affected callers.
+- Evidence must match exact head and base; either changing invalidates it. A push to the target branch also invalidates prior review: stale the previous check, request fresh Codex review and revalidate.
 - Codex is primary. Require machine-readable state for the exact head: completed and has_unresolved_findings=false. A request or generic receipt is not completion.
 - Claude fallback is allowed only after Codex explicitly reports its usage limit for that head. It reads policy from the immutable PR base, reviews that exact head/base pair and ends with Outcome: NO ISSUES FOUND to satisfy the clean gate.
 - Silence is not a clean review. Workflows retry Codex and fail closed.
