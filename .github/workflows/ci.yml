@@ -70,6 +70,14 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
+      - name: Validate governance workflow YAML syntax and formatting
+        run: >-
+          pnpm exec prettier --check
+          .github/workflows/agent-review-gate.yml
+          .github/workflows/ci.yml
+          .github/workflows/agent-governance.yml
+          .github/workflows/claude-fallback-review.yml
+
       # Runs unit, integration and the API security suite together.
       - name: Unit, integration and security tests
         run: pnpm test
