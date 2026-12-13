@@ -20,7 +20,7 @@
       "Bash(gh release create *)",
       "Bash(ssh *)",
       "Bash(scp *)",
-      "Bash(gh pr review *--approve*)"
+      "Bash(gh pr review *)"
     ],
     "ask": [
       "Bash(git push *)",
