@@ -153,7 +153,7 @@ if (!agents.includes("Definition of done") || !agents.includes("docs/quality/OPE
 if (/Build files are read-only for AI agents/i.test(agents)) {
   fail("AGENTS.md still contains the obsolete blanket build-file prohibition.");
 }
-if (!agents.includes("R0 — trivial") || !agents.includes("R4 — production/destructive")) {
+if (!/R0:/.test(agents) || !/R4:/.test(agents)) {
   fail("AGENTS.md risk classification is missing or incomplete.");
 }
 if (!agents.includes("CODE_REVIEW_SPEC.md") || !agents.includes("agent-review-gate.yml")) {
@@ -263,7 +263,7 @@ if (reviewGate.includes("\n  pull_request:")) {
 }
 
 const fallbackWorkflow = readFileSync(".github/workflows/claude-fallback-review.yml", "utf8");
-for (const required of ["BASE_SHA", "git show", "EAEIAS-NNNN", "P0 to P2", "Outcome: NO ISSUES FOUND"]) {
+for (const required of ["BASE_SHA", "git show", "EAEIAS-NNNN", "P0 to P2", "Outcome: NO ISSUES FOUND", "claude-fallback-review:${SHA}:${BASE_SHA}"]) {
   if (!fallbackWorkflow.includes(required)) fail(`Claude fallback is missing trusted-base or review-spec requirement: ${required}`);
 }
 if (fallbackWorkflow.includes("AGENTS.md (\"Review guidelines\")")) {
