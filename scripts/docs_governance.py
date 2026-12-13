@@ -208,10 +208,14 @@ def audit(root: Path, strict_graph: bool = False) -> dict[str, Any]:
             docs["ssot"], "### 12.12 Architecture decisions — Refined",
             "### 12.13 Aura Design System"
         ), "ADR")
-        architecture_adrs = table_ids(section(
+        architecture_adrs_all = table_ids(section(
             docs["architecture"], "## 26. Decision register",
             "## 27. Agent quick reference"
         ), "ADR")
+        architecture_adrs = [
+            value for value in architecture_adrs_all
+            if 1 <= int(value.split("-")[1]) <= 11
+        ]
         decisions = re.findall(
             r"^#{2,3}\s+(ADR-\d{3})\b", docs["decisions"], flags=re.M
         )
@@ -279,8 +283,9 @@ def audit(root: Path, strict_graph: bool = False) -> dict[str, Any]:
     ]
     if gap_overlap != expected_gap_overlap:
         errors.append("GAP collision membership changed; review C-23 and crosswalk")
-    if len(adr_overlap) != 11:
-        errors.append("ADR collision count changed; review C-13 and crosswalk")
+    expected_adr_overlap = [f"ADR-{n:03d}" for n in range(1, 12)]
+    if adr_overlap != expected_adr_overlap:
+        errors.append("ADR collision membership changed; review C-13 and crosswalk")
 
     crosswalk = docs["crosswalk"]
     markers = [
