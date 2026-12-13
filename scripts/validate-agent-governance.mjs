@@ -284,7 +284,7 @@ if (!codexWorkflow.includes("Reviewed head: ${SHA}")) {
 }
 
 const reviewGate = readFileSync(".github/workflows/agent-review-gate.yml", "utf8");
-for (const required of ["workflow_run:", 'workflows: ["CI"]', "workflow_run.event == 'pull_request'", "workflow_run.pull_requests[0].head.sha", "workflow_run.pull_requests[0].base.sha", "CI_CONCLUSION", "CI_RUN_ID", "actions/workflows/ci.yml", "actions/runs/", ".workflow_id", ".path", "codex-review-state:v1", "has_unresolved_findings", "completed", "verify-claude-fallback-artifact.sh", "actions: read", "github-actions[bot]", "push:", "checks: write", "check-runs", "EVENT_BASE_SHA", "EVENT_BASE_REF", "verify-open-prs-after-base-advance", "conclusion:\"stale\"", "sleep 30"]) {
+for (const required of ["workflow_run:", "workflow_run:", "workflow_run.event == 'pull_request'", "workflow_run.pull_requests[0].head.sha", "workflow_run.pull_requests[0].base.sha", "CI_CONCLUSION", "CI_RUN_ID", "actions/workflows/ci.yml", "actions/runs/", ".workflow_id", ".path", "codex-review-state:v1", "has_unresolved_findings", "completed", "verify-claude-fallback-artifact.sh", "actions: read", "github-actions[bot]", "push:", "checks: write", "check-runs", "EVENT_BASE_SHA", "EVENT_BASE_REF", "verify-open-prs-after-base-advance", "conclusion:\"stale\"", "sleep 30"]) {
   if (!reviewGate.includes(required)) fail(`Exact-head review gate is missing required marker: ${required}`);
 }
 if (!reviewGate.includes("codex-review-request:") ||
@@ -302,9 +302,11 @@ if (!reviewGate.includes("codex-review-request:") ||
   fail("Trusted gate must fail closed on CI errors, use only trusted base code, and accept Claude solely through verified workflow artifacts.");
 }
 const fallbackVerifier = readFileSync("scripts/verify-claude-fallback-artifact.sh", "utf8");
-if (!fallbackVerifier.includes('.event == "issue_comment" or .event == "workflow_run"') ||
-    !fallbackVerifier.includes('.head_branch == $default_branch') ||
-    !fallbackVerifier.includes('.workflow_id == $workflow_id')) {
+if (!fallbackVerifier.includes('.event == "issue_comment" and .head_branch == $default_branch') ||
+    !fallbackVerifier.includes('.event == "workflow_run"') ||
+    !fallbackVerifier.includes('.workflow_id == $workflow_id') ||
+    !fallbackVerifier.includes('.path == ".github/workflows/claude-fallback-review.yml"') ||
+    !fallbackVerifier.includes('.conclusion == "success"')) {
   fail("Trusted fallback artifact verifier must accept only successful runs of the default-branch fallback workflow, including its workflow_run route.");
 }
 if (reviewGate.includes("\n  pull_request:")) {
