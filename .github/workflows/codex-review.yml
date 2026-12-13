@@ -5,13 +5,15 @@ name: Request Codex review
 on:
   pull_request:
     types: [opened, reopened, ready_for_review, synchronize, edited]
+  push:
 
 concurrency:
-  group: codex-review-${{ github.event.pull_request.number }}
+  group: codex-review-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 permissions:
   contents: read
+  issues: write
   pull-requests: write
 
 jobs:
@@ -105,3 +107,40 @@ jobs:
           echo "::warning::Codex did not answer after two retries; this PR revision is unreviewed." | tee -a "$GITHUB_STEP_SUMMARY"
           gh api -X POST "repos/${REPO}/issues/${PR}/comments" \
             -f body="Codex did not answer after two retries for head ${SHA} against base ${BASE_SHA}. This revision is **unreviewed**; do not merge it. Claude is not started by silence; it runs only after Codex posts its usage-limit comment."
+
+  request-after-base-advance:
+    name: Request Codex review after target branch advances
+    if: github.event_name == 'push' && github.ref_type == 'branch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: read
+    steps:
+      - name: Request a fresh exact-head/base review for each affected PR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          BASE_REF: ${{ github.ref_name }}
+          BASE_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          prs=$(gh api --paginate "repos/${REPO}/pulls?state=open&base=${BASE_REF}&per_page=100" | jq -s 'add')
+          while IFS= read -r pr_json; do
+            number=$(jq -r '.number' <<<"${pr_json}")
+            draft=$(jq -r '.draft' <<<"${pr_json}")
+            head_repo=$(jq -r '.head.repo.full_name // ""' <<<"${pr_json}")
+            head_sha=$(jq -r '.head.sha' <<<"${pr_json}")
+            base_sha=$(jq -r '.base.sha' <<<"${pr_json}")
+            base_ref=$(jq -r '.base.ref' <<<"${pr_json}")
+
+            if [ "${draft}" = "true" ] || [ "${head_repo}" != "${REPO}" ] || [ "${base_ref}" != "${BASE_REF}" ] || [ "${base_sha}" != "${BASE_SHA}" ]; then
+              continue
+            fi
+
+            gh api -X POST "repos/${REPO}/issues/${number}/comments" \
+              -f body="@codex review
+
+          The target branch advanced. Review the complete current PR diff for exact head ${head_sha} against base ${base_ref} at ${base_sha}. Re-evaluate all affected callers and compatibility. Report verified findings with the repository's CODE_REVIEW_SPEC format. Include exact Reviewed head: ${head_sha} and Reviewed base: ${base_sha} in the review summary."
+            echo "Requested Codex re-review for PR #${number}, head ${head_sha}, base ${base_sha}." | tee -a "${GITHUB_STEP_SUMMARY}"
+          done < <(jq -c '.[]' <<<"${prs}")
