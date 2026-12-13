@@ -290,7 +290,7 @@ if (reviewGate.includes("\n  pull_request:")) {
 }
 
 const fallbackWorkflow = readFileSync(".github/workflows/claude-fallback-review.yml", "utf8");
-for (const required of ["BASE_SHA", "git show", "EAEIAS-NNNN", "P0 to P2", "Outcome: NO ISSUES FOUND", "claude-fallback-review:${SHA}:${BASE_SHA}", "Read(./.env)", "Read(./**/secrets/**)", "codex-review-request:${sha}:${base_sha}", "sort_by(.updated_at // .created_at)", "jq -r .code_review.status", "codex_findings", "CODEX FAILED STATE", "CURRENT-HEAD CODEX INLINE FINDINGS", "no current-head Codex"]) {
+for (const required of ["BASE_SHA", "git show", "EAEIAS-NNNN", "P0 to P2", "Outcome: NO ISSUES FOUND", "claude-fallback-review:${SHA}:${BASE_SHA}", "Read(./.env)", "Read(./**/secrets/**)", "codex-review-request:${sha}:${base_sha}", "sort_by(.comment_time)", "jq -r .state.code_review.status", "limit_time", "date -u -d", "state_delta", "not contemporaneous", "codex_findings", "CODEX FAILED STATE", "CURRENT-HEAD CODEX INLINE FINDINGS", "no current-head Codex"]) {
   if (!fallbackWorkflow.includes(required)) fail(`Claude fallback is missing trusted-base or review-spec requirement: ${required}`);
 }
 if (fallbackWorkflow.includes("AGENTS.md (\"Review guidelines\")")) {
