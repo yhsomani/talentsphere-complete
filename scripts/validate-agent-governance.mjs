@@ -271,7 +271,10 @@ if (!codexWorkflow.includes("Reviewed head: ${SHA}")) {
 }
 
 const reviewGate = readFileSync(".github/workflows/agent-review-gate.yml", "utf8");
-for (const required of ["codex-review-state:v1", "has_unresolved_findings", "completed", "claude-fallback-review:", "github-actions[bot]", "Outcome: NO ISSUES FOUND", "workflow_run:", "workflows: [\"CI\"]", "workflow_run.event == 'pull_request'", "workflow_run.conclusion == 'success'", "push:", "checks: write", "check-runs", "EVENT_BASE_SHA", "EVENT_BASE_REF", "workflow_run.head_sha", "workflow_run.pull_requests[0].base.sha", "verify-open-prs-after-base-advance", "conclusion:\"stale\"", "sleep 30"]) {
+if (!/workflows:\s*\[\s*["']?CI["']?\s*\]/.test(reviewGate)) {
+  fail("Trusted review gate must subscribe to the completed CI workflow.");
+}
+for (const required of ["codex-review-state:v1", "has_unresolved_findings", "completed", "claude-fallback-review:", "github-actions[bot]", "Outcome: NO ISSUES FOUND", "workflow_run:", "workflow_run.event == 'pull_request'", "workflow_run.conclusion == 'success'", "push:", "checks: write", "check-runs", "EVENT_BASE_SHA", "EVENT_BASE_REF", "workflow_run.head_sha", "workflow_run.pull_requests[0].base.sha", "verify-open-prs-after-base-advance", "conclusion:\"stale\"", "sleep 30"]) {
   if (!reviewGate.includes(required)) {
     fail(`Exact-head review gate is missing required marker: ${required}`);
   }
