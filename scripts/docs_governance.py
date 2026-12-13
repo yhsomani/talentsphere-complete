@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import argparse
+import csv
+import io
 import json
 import re
 import subprocess
@@ -22,6 +24,10 @@ SOURCES = {
     "business_rules": "docs/registries/BUSINESS_RULE_REGISTRY.md",
     "journeys": "docs/experience/JOURNEY_REGISTRY.md",
     "gaps": "docs/governance/GAP_REGISTER.md",
+    "id_ledger": "docs/mindmap/master/ID_LEDGER.json",
+    "traceability_matrix": "docs/mindmap/quality/TRACEABILITY_MATRIX.csv",
+    "execution_results": "docs/mindmap/quality/EXECUTION_RESULTS.json",
+    "feature_catalog": "docs/mindmap/catalog/FEATURE_CATALOG.md",
 }
 EXPECTED_COUNTS = {
     "features": 173, "business_rules": 248, "journeys": 28,
@@ -146,6 +152,78 @@ def phase_inversions(rows: list[dict[str, Any]]) -> list[tuple[str, str]]:
                 if min(prereq["phase_numbers"]) > max(own):
                     result.add((row["id"], dep))
     return sorted(result, key=lambda pair: (id_key(pair[0]), id_key(pair[1])))
+
+
+TRACEABILITY_ID_FIELDS = {
+    "journey_ids": "JOUR",
+    "feature_id": "FEAT",
+    "screen_ids": "SCR",
+    "component_ids": "COMP",
+    "interaction_ids": "INT",
+    "api_id": "API",
+    "rule_ids": "RULE",
+    "service_ids": "SVC",
+    "db_ids": "DB",
+    "test_ids": "TEST",
+}
+
+
+def traceability_reference_report(matrix_text: str, ledger_data: dict[str, Any]) -> dict[str, Any]:
+    """Check generated matrix references against the existing stable ID ledger."""
+    reader = csv.DictReader(io.StringIO(matrix_text))
+    fields = reader.fieldnames or []
+    required = set(TRACEABILITY_ID_FIELDS)
+    missing_columns = sorted(required - set(fields))
+    if missing_columns:
+        return {
+            "rows": 0, "reference_count": 0, "field_counts": {},
+            "missing_columns": missing_columns, "missing": [],
+            "type_mismatches": [], "ledger_duplicate_ids": [],
+            "ledger_id_count": 0, "has_requirement_acceptance_columns": False,
+        }
+
+    ids_object = ledger_data.get("ids")
+    if not isinstance(ids_object, dict):
+        raise ValueError("ID_LEDGER.json must contain an 'ids' object")
+    ledger_values = [value for value in ids_object.values() if isinstance(value, str)]
+    ledger_set = set(ledger_values)
+    ledger_duplicate_ids = duplicates(ledger_values)
+    field_counts = {field: 0 for field in TRACEABILITY_ID_FIELDS}
+    missing, type_mismatches = [], []
+    rows = 0
+    for row_number, row in enumerate(reader, start=2):
+        rows += 1
+        for field, expected_prefix in TRACEABILITY_ID_FIELDS.items():
+            value = row.get(field) or ""
+            for token in (part.strip() for part in value.split(";")):
+                if not token:
+                    continue
+                # Non-ID labels such as "(no API call)" are annotations, not links.
+                if not re.fullmatch(r"[A-Z]+-\\d+", token):
+                    continue
+                field_counts[field] += 1
+                if token not in ledger_set:
+                    missing.append({"row": row_number, "field": field, "id": token})
+                actual_prefix = token.split("-", 1)[0]
+                if actual_prefix != expected_prefix:
+                    type_mismatches.append({
+                        "row": row_number, "field": field, "id": token,
+                        "expected_prefix": expected_prefix,
+                    })
+    has_requirement_acceptance_columns = any(
+        re.search(r"requirement|acceptance", field, re.I) for field in fields
+    )
+    return {
+        "rows": rows,
+        "reference_count": sum(field_counts.values()),
+        "field_counts": field_counts,
+        "missing_columns": missing_columns,
+        "missing": missing,
+        "type_mismatches": type_mismatches,
+        "ledger_duplicate_ids": ledger_duplicate_ids,
+        "ledger_id_count": len(ledger_set),
+        "has_requirement_acceptance_columns": has_requirement_acceptance_columns,
+    }
 
 
 def local_links(markdown_path: Path, markdown: str, root: Path) -> list[str]:
@@ -287,11 +365,67 @@ def audit(root: Path, strict_graph: bool = False) -> dict[str, Any]:
     if adr_overlap != expected_adr_overlap:
         errors.append("ADR collision membership changed; review C-13 and crosswalk")
 
+    try:
+        ledger_data = json.loads(docs["id_ledger"])
+        traceability_report = traceability_reference_report(
+            docs["traceability_matrix"], ledger_data
+        )
+        execution_data = json.loads(docs["execution_results"])
+    except (json.JSONDecodeError, ValueError) as exc:
+        errors.append(f"invalid generated traceability input: {exc}")
+        ledger_data = {"ids": {}}
+        traceability_report = {
+            "rows": 0, "reference_count": 0, "field_counts": {},
+            "missing_columns": [], "missing": [], "type_mismatches": [],
+            "ledger_duplicate_ids": [], "ledger_id_count": 0,
+            "has_requirement_acceptance_columns": False,
+        }
+        execution_data = {}
+
+    if traceability_report["missing_columns"]:
+        errors.append(
+            "traceability matrix is missing ID-bearing columns: "
+            + ", ".join(traceability_report["missing_columns"])
+        )
+    if traceability_report["missing"]:
+        errors.append(
+            f"traceability matrix contains IDs absent from ID_LEDGER.json: "
+            f"{traceability_report['missing'][:20]}"
+        )
+    if traceability_report["type_mismatches"]:
+        errors.append(
+            f"traceability matrix has identifier-type mismatches: "
+            f"{traceability_report['type_mismatches'][:20]}"
+        )
+    if traceability_report["ledger_duplicate_ids"]:
+        errors.append(
+            f"ID_LEDGER.json assigns duplicate stable IDs: "
+            f"{traceability_report['ledger_duplicate_ids'][:20]}"
+        )
+    if traceability_report["rows"] != 305 or traceability_report["reference_count"] != 3787 or traceability_report["ledger_id_count"] != 9497:
+        errors.append(
+            "generated traceability inventory changed; refresh its documented snapshot "
+            "and crosswalk after checking the generator"
+        )
+    if not traceability_report["has_requirement_acceptance_columns"]:
+        warnings.append(
+            "generated traceability matrix has no functional-requirement or acceptance-criterion columns; "
+            "it cannot prove requirement-to-acceptance coverage"
+        )
+    current_commit = git_head(root)
+    execution_commit = execution_data.get("commit")
+    if execution_commit and current_commit != execution_commit:
+        warnings.append(
+            f"generated execution evidence is historical at {execution_commit}; "
+            f"it does not certify current source {current_commit}"
+        )
+
     crosswalk = docs["crosswalk"]
     markers = [
         "173 rows", "248 rows", "28 rows", "GAP-038", "GAP-014",
         "GAP-030", "25 exact numeric overlaps", "F-45 → F-115 → F-45",
-        "24 dependency/phase inversions",
+        "24 dependency/phase inversions", "305 data rows", "3,787 identifier references",
+        "9,497 unique IDs", "no functional-requirement", "acceptance-criterion",
     ]
     for marker in markers:
         if marker not in crosswalk:
@@ -344,6 +478,11 @@ def audit(root: Path, strict_graph: bool = False) -> dict[str, Any]:
             "cycles": cycles, "phase_inversions": [list(pair) for pair in inversions],
             "phase_missing": phase_missing, "phase_compound": phase_compound,
         },
+        "traceability": {
+            **traceability_report,
+            "execution_commit": execution_commit,
+            "execution_date": execution_data.get("date"),
+        },
         "warnings": warnings, "errors": errors,
     }
     if strict_graph and (cycles or inversions):
@@ -366,6 +505,15 @@ def main() -> int:
         "counts": report.get("inventory", {}).get("counts", {}),
         "cycles": report.get("feature_graph", {}).get("cycles", []),
         "phase_inversion_count": len(report.get("feature_graph", {}).get("phase_inversions", [])),
+        "traceability": {
+            "rows": report.get("traceability", {}).get("rows"),
+            "references": report.get("traceability", {}).get("reference_count"),
+            "ledger_ids": report.get("traceability", {}).get("ledger_id_count"),
+            "missing": len(report.get("traceability", {}).get("missing", [])),
+            "type_mismatches": len(report.get("traceability", {}).get("type_mismatches", [])),
+            "has_requirement_acceptance_columns": report.get("traceability", {}).get("has_requirement_acceptance_columns"),
+            "execution_commit": report.get("traceability", {}).get("execution_commit"),
+        },
         "warnings": report.get("warnings", []), "errors": report.get("errors", []),
     }, indent=2))
     return 1 if report.get("errors") else 0
