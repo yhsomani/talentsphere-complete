@@ -173,6 +173,8 @@ jobs:
           PR: ${{ github.event.issue.number }}
           SHA: ${{ steps.pr.outputs.sha }}
           BASE_SHA: ${{ steps.pr.outputs.base_sha }}
+          SIGNAL_SHA: ${{ steps.pr.outputs.signal_sha }}
+          SIGNAL_BASE_SHA: ${{ steps.pr.outputs.signal_base_sha }}
           EXEC_FILE: ${{ steps.claude.outputs.execution_file }}
         run: |
           current=$(gh api "repos/${REPO}/pulls/${PR}" --jq '[.head.sha,.base.sha] | join(" ")')
