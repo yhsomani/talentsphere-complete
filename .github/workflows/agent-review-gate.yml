@@ -23,10 +23,7 @@ permissions:
 jobs:
   verify:
     name: Publish trusted exact-head review check
-    if: >-
-      github.event_name == 'pull_request_target' &&
-      github.event.pull_request != null &&
-      (github.event.action != 'edited' || github.event.changes.base != null)
+    if: github.event_name == 'pull_request_target'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -38,8 +35,17 @@ jobs:
           EVENT_SHA: ${{ github.event.pull_request.head.sha }}
           EVENT_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           EVENT_BASE_REF: ${{ github.event.pull_request.base.ref }}
+          EVENT_ACTION: ${{ github.event.action }}
+          BASE_CHANGED: ${{ github.event.changes.base != null }}
         run: |
           set -euo pipefail
+
+          # Keep the job graph independent of optional event payload fields.
+          # A title/body edit does not change review identity; a base edit does.
+          if [ "${EVENT_ACTION}" = "edited" ] && [ "${BASE_CHANGED}" != "true" ]; then
+            echo "Ignoring PR metadata edit; head and base review identity are unchanged." | tee -a "${GITHUB_STEP_SUMMARY}"
+            exit 0
+          fi
 
           # Invalidate any earlier green result for this head before checking a new base snapshot.
           old_runs=$(gh api "repos/${REPO}/commits/${EVENT_SHA}/check-runs?check_name=Agent%20review%20gate" \
