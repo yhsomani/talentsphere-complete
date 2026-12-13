@@ -132,7 +132,7 @@ jobs:
                 | . as $comment
                 | select($comment.id < $signal_id)
                 | ($comment.body // "") as $body
-                | (try ($body | capture("codex-review-state:v1 (?<state>\\\\{[^\\\\n]+\\\\})").state | fromjson) catch null) as $state
+                | (try ($body | capture("codex-review-state:v1 (?<state>\\{[^\\n]+\\})").state | fromjson) catch null) as $state
                 | select($state != null)
                 | select($state.code_review.commit_sha == $sha)
                 | select($state.code_review.status == "failed")
@@ -251,7 +251,6 @@ jobs:
             End with exactly "Outcome: NO ISSUES FOUND" if no correction is required,
             or "Outcome: CHANGES REQUESTED" if any finding needs work.
           claude_args: >-
-            --allowedTools "Read,Grep,Glob" --disallowedTools "Read(./.env),Read(./.env.local),Read(./.env.development),Read(./.env.test),Read(./.env.staging),Read(./.env.production),Read(./**/.env),Read(./**/.env.local),Read(./**/.env.development),Read(./**/.env.test),Read(.          claude_args: >-
             --allowedTools "Read,Grep,Glob" --disallowedTools "Read(./.env),Read(./.env.local),Read(./.env.development),Read(./.env.test),Read(./.env.staging),Read(./.env.production),Read(./**/.env),Read(./**/.env.local),Read(./**/.env.development),Read(./**/.env.test),Read(./**/.env.staging),Read(./**/.env.production),Read(./.env.*.local),Read(./**/.env.*.local),Read(./.env.*),Read(./**/.env.*),Read(./.git/**),Read(./**/.git/**),Read(./secrets/**),Read(./**/secrets/**),Read(./**/credentials*.json),Read(//proc/**),Read(//etc/**),Read(//sys/**),Read(//home/runner/work/_temp/**),Read(//home/runner/.config/**)"
 
       - name: Post the review
