@@ -199,7 +199,7 @@ def traceability_reference_report(matrix_text: str, ledger_data: dict[str, Any])
                 if not token:
                     continue
                 # Non-ID labels such as "(no API call)" are annotations, not links.
-                if not re.fullmatch(r"[A-Z]+-\\d+", token):
+                if not re.fullmatch(r"[A-Z]+-\d+", token):
                     continue
                 field_counts[field] += 1
                 if token not in ledger_set:
