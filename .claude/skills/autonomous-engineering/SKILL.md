@@ -79,6 +79,7 @@ For each verified finding: reproduce it, fix the root cause, add regression cove
 ## Knowledge and handoff
 
 Update existing canonical owners only:
+
 - product intent: SSOT/PRD and feature contract, when authorized;
 - as-built architecture: ARCHITECTURE and owning engineering docs;
 - known defects: GAP_REGISTER;
@@ -95,6 +96,7 @@ State PASS, PASS WITH ACCEPTED RISKS, PARTIAL, FAIL or BLOCKED. Include exact br
 ## Stop conditions
 
 Stop the affected action when:
+
 - R3/R4 approval is missing;
 - the change would alter product policy, pricing, legal commitments, production data or irreversible state without authority;
 - a safe implementation cannot be distinguished from an unsafe one;
