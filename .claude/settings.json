@@ -19,7 +19,8 @@
       "Bash(gh pr merge *)",
       "Bash(gh release create *)",
       "Bash(ssh *)",
-      "Bash(scp *)"
+      "Bash(scp *)",
+      "Bash(gh pr review *)"
     ],
     "ask": [
       "Bash(git push *)",
