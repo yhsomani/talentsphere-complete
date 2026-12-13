@@ -84,6 +84,8 @@ A relationship that does not apply must be marked `NOT_APPLICABLE` with a reason
 
 A generated traceability view may join these sources, but must identify its inputs and exact source commit. It is an output, not a new manually maintained feature, rule, requirement, or evidence register.
 
+The existing generated `docs/mindmap/quality/TRACEABILITY_MATRIX.csv` links journeys, generated feature/screen/component/interaction/API/rule/service/database/test IDs. It has no functional-requirement or acceptance-criterion IDs; its rows are technical associations, not proof of requirement coverage. Its execution data is separately sourced from the dated `EXECUTION_RESULTS.json` snapshot, not a live test run. Preserve this limitation until a requirement/acceptance owner and source model are approved.
+
 ## 5. Status
 
 Feature status is four independent dimensions. The model below is the target interpretation; existing labels and owners remain in place until each record has been mapped without losing its history.
