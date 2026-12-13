@@ -1,8 +1,9 @@
 name: Claude fallback review
 
 # Codex is the primary reviewer. Claude runs only after an explicit Codex
-# usage-limit comment for the exact current PR head. This is a read-only,
-# lower-independence fallback and never edits the PR.
+# usage-limit comment for the exact current PR head. It listens for the limit
+# comment and for completion of the Codex request workflow to handle event
+# ordering. This is a read-only, lower-independence fallback and never edits.
 #
 # The review policy is read from the immutable PR base commit, not from the
 # untrusted PR head. The code under review is checked out at the exact head SHA.
