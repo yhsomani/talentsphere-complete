@@ -342,6 +342,26 @@ if (!fallbackWorkflow.includes("':(glob)**/AGENTS.md'") ||
 if (fallbackWorkflow.includes("AGENTS.md (\\\"Review guidelines\\\")")) {
   fail("Claude fallback must not read policy from the untrusted PR head.");
 }
+const restoreStepStart = fallbackWorkflow.indexOf("Restore trusted instructions and sanitize the review workspace");
+const restoreStepEnd = fallbackWorkflow.indexOf("\\n      - name:", restoreStepStart + 1);
+const restoreStep = restoreStepStart >= 0 ? fallbackWorkflow.slice(restoreStepStart, restoreStepEnd > restoreStepStart ? restoreStepEnd : undefined) : "";
+const restorePatternLine = restoreStep.split("\\n").find((line) => line.includes("grep -zE"));
+if (!fallbackWorkflow.includes("WORKFLOW_BASE_SHA:")) {
+  fail("Claude fallback must capture the workflow-run base SHA before comparing the exact head/base pair.");
+}
+if (!restorePatternLine ||
+    !restorePatternLine.includes("CLAUDE\\\\.local") ||
+    restorePatternLine.includes("CLAUDE\\\\\\\\.local") ||
+    !restorePatternLine.includes(")\\\\.md")) {
+  fail("Claude fallback must restore trusted instruction files using correctly escaped extended regular expressions.");
+}
+const restoreExpectedShaCount = restoreStep.split("\\n").filter((line) => line.trim().startsWith("EXPECTED_SHA:")).length;
+const restoreFindLines = restoreStep.split("\\n").filter((line) => line.trim().startsWith("find ."));
+if (restoreExpectedShaCount !== 1 || restoreFindLines.length !== 3 ||
+    !restoreFindLines[0].includes(" \\( ") || !restoreFindLines[0].includes(" \\) -delete") ||
+    !restoreFindLines[1].includes(" \\( ") || !restoreFindLines[1].includes(" \\) -prune")) {
+  fail("Claude fallback restore/sanitization step must define one expected SHA and valid find-expression grouping.");
+}
 const claudeArgsLine = fallbackWorkflow.split("\n").find((line) => line.includes("--allowedTools"));
 if (!claudeArgsLine || !claudeArgsLine.includes('--allowedTools "Read,Grep,Glob"') || /Bash\(/.test(claudeArgsLine)) {
   fail("Claude fallback must not have shell-command access that can bypass file-read restrictions.");
