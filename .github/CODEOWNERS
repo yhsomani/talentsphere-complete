@@ -3,8 +3,14 @@
 /AGENTS.md @yhsomani
 /CLAUDE.md @yhsomani
 /GEMINI.md @yhsomani
+**/AGENTS.md @yhsomani
+**/CLAUDE.md @yhsomani
+**/GEMINI.md @yhsomani
 /.claude/ @yhsomani
 /.gemini/ @yhsomani
 /.cursor/ @yhsomani
 /.github/workflows/ @yhsomani
 /supabase/migrations/ @yhsomani
+/docs/engineering/CODE_REVIEW_SPEC.md @yhsomani
+/scripts/validate-agent-governance.mjs @yhsomani
+/skills-lock.json @yhsomani
