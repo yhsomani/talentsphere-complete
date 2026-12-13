@@ -21,7 +21,7 @@ from docs_governance import (  # noqa: E402
     unknown_dependencies,
 )
 
-TRACEABILITY_HEADER = "journey_ids,feature_id,screen_ids,component_ids,interaction_ids,api_id,rule_ids,service_ids,db_ids,test_ids"
+TRACEABILITY_HEADER = "journey_ids,feature_id,screen_ids,component_ids,interaction_ids,api_id,api,rule_ids,service_ids,db_ids,test_ids"
 
 FEATURE_FIXTURE = """\
 | ID | Feature | Category | P | Phase | Key dependencies |
@@ -85,7 +85,7 @@ class DocumentationGovernanceTests(unittest.TestCase):
         self.assertNotEqual("SSOT GAP-001", "GAP_REGISTER GAP-001")
 
     def test_traceability_matrix_references_resolve_to_unique_stable_ids(self):
-        header = TRACEABILITY_HEADER + ",api,status,confidence,durability"
+        header = TRACEABILITY_HEADER + ",status,confidence,durability"
         row = [
             "JOUR-001", "FEAT-001", "SCR-001", "COMP-001", "INT-001",
             "API-001", "GET /health", "RULE-001", "SVC-001", "DB-001",
@@ -98,6 +98,7 @@ class DocumentationGovernanceTests(unittest.TestCase):
         report = traceability_reference_report(matrix, ledger)
         self.assertEqual(report["rows"], 1)
         self.assertEqual(report["reference_count"], 10)
+        self.assertEqual(report["invalid_tokens"], [])
         self.assertEqual(report["missing"], [])
         self.assertEqual(report["type_mismatches"], [])
         self.assertEqual(report["ledger_duplicate_ids"], [])
@@ -105,7 +106,7 @@ class DocumentationGovernanceTests(unittest.TestCase):
 
     def test_traceability_matrix_rejects_unknown_ledger_reference(self):
         matrix = TRACEABILITY_HEADER + chr(10) + ",".join(
-            ["", "FEAT-404", "", "", "", "", "", "", "", "TEST-001"]
+            ["", "FEAT-404", "", "", "", "", "", "", "", "", "TEST-001"]
         ) + chr(10)
         ledger = {"ids": {"feature": "FEAT-001", "test": "TEST-001"}}
         report = traceability_reference_report(matrix, ledger)
@@ -113,7 +114,7 @@ class DocumentationGovernanceTests(unittest.TestCase):
 
     def test_traceability_matrix_rejects_wrong_identifier_type(self):
         matrix = TRACEABILITY_HEADER + chr(10) + ",".join(
-            ["", "TEST-001", "", "", "", "", "", "", "", "FEAT-001"]
+            ["", "TEST-001", "", "", "", "", "", "", "", "", "FEAT-001"]
         ) + chr(10)
         ledger = {"ids": {"test": "TEST-001", "feature": "FEAT-001"}}
         report = traceability_reference_report(matrix, ledger)
@@ -124,7 +125,7 @@ class DocumentationGovernanceTests(unittest.TestCase):
 
     def test_traceability_matrix_flags_duplicate_id_ledger_entries(self):
         matrix = TRACEABILITY_HEADER + chr(10) + ",".join(
-            ["", "FEAT-001", "", "", "", "", "", "", "", ""]
+            ["", "FEAT-001", "", "", "", "", "", "", "", "", ""]
         ) + chr(10)
         ledger = {"ids": {"first": "FEAT-001", "second": "FEAT-001"}}
         report = traceability_reference_report(matrix, ledger)
@@ -132,7 +133,7 @@ class DocumentationGovernanceTests(unittest.TestCase):
 
     def test_traceability_matrix_rejects_malformed_id_field_values(self):
         matrix = TRACEABILITY_HEADER + chr(10) + ",".join(
-            ["", "FEAT-ABC", "", "", "", "", "", "", "", ""]
+            ["", "FEAT-ABC", "", "", "", "", "", "", "", "", ""]
         ) + chr(10)
         ledger = {"ids": {}}
         report = traceability_reference_report(matrix, ledger)
@@ -142,7 +143,7 @@ class DocumentationGovernanceTests(unittest.TestCase):
 
     def test_traceability_matrix_detects_requirement_acceptance_columns(self):
         header = TRACEABILITY_HEADER + ",acceptance_criteria_ids"
-        row = ",".join(["", "FEAT-001", "", "", "", "", "", "", "", "", "AC-001"])
+        row = ",".join(["", "FEAT-001", "", "", "", "", "", "", "", "", "", "AC-001"])
         matrix = header + chr(10) + row + chr(10)
         ledger = {"ids": {"feature": "FEAT-001", "criterion": "AC-001"}}
         report = traceability_reference_report(matrix, ledger)
@@ -150,7 +151,7 @@ class DocumentationGovernanceTests(unittest.TestCase):
 
     def test_traceability_matrix_does_not_claim_acceptance_coverage(self):
         matrix = TRACEABILITY_HEADER + chr(10) + ",".join(
-            ["", "FEAT-001", "", "", "", "", "", "", "", "TEST-001"]
+            ["", "FEAT-001", "", "", "", "", "", "", "", "", "TEST-001"]
         ) + chr(10)
         ledger = {"ids": {"feature": "FEAT-001", "test": "TEST-001"}}
         report = traceability_reference_report(matrix, ledger)
