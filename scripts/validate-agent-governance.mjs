@@ -296,7 +296,7 @@ for (const required of ["BASE_SHA", "git show", "EAEIAS-NNNN", "P0 to P2", "Outc
 if (fallbackWorkflow.includes("AGENTS.md (\"Review guidelines\")")) {
   fail("Claude fallback must not read policy from the untrusted PR head.");
 }
-if (fallbackWorkflow.includes("signal_sha") || fallbackWorkflow.includes("must contain exactly one full 40-character commit SHA")) {
+if (!fallbackWorkflow.includes("jq -r .draft") || fallbackWorkflow.includes("signal_sha") || fallbackWorkflow.includes("must contain exactly one full 40-character commit SHA")) {
   fail("Claude fallback must bind the limit signal to the current PR request/state, not require a SHA in the bot comment.");
 }
 for (const required of ["Replace PR-authored agent context with trusted base context", 'git checkout "${BASE_SHA}" -- "$path"', "cmp -s CLAUDE.md", "git show HEAD_SHA:path", "git ls-tree -r --name-only", "AGENTS|CLAUDE|GEMINI", "head_instruction_paths", "base_instruction_paths", "reviewer workspace instruction inventory", "expected_instruction_paths", "LC_ALL=C sort"]) {
