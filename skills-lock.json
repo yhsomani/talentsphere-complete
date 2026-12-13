@@ -5,13 +5,19 @@
       "source": "coderabbitai/skills",
       "sourceType": "github",
       "skillPath": "skills/autofix/SKILL.md",
-      "computedHash": "c0f57fe308d32aeb186a8bddc8cf0dcea04ca87132e2d4b3fcfdc9117db8ca76"
+      "computedHash": "c0f57fe308d32aeb186a8bddc8cf0dcea04ca87132e2d4b3fcfdc9117db8ca76",
+      "localFork": true,
+      "upstreamComputedHash": "c0f57fe308d32aeb186a8bddc8cf0dcea04ca87132e2d4b3fcfdc9117db8ca76",
+      "forkReason": "Repository-specific authorization, risk and review-gate safeguards are maintained locally; do not overwrite with the upstream skill without a reviewed reconciliation."
     },
     "code-review": {
       "source": "coderabbitai/skills",
       "sourceType": "github",
       "skillPath": "skills/code-review/SKILL.md",
-      "computedHash": "3e9e785ab5b98285e195b7d0ead9bd60617791b3b898b87e98c20d713cf6b5c5"
+      "computedHash": "3e9e785ab5b98285e195b7d0ead9bd60617791b3b898b87e98c20d713cf6b5c5",
+      "localFork": true,
+      "upstreamComputedHash": "3e9e785ab5b98285e195b7d0ead9bd60617791b3b898b87e98c20d713cf6b5c5",
+      "forkReason": "Repository-specific authorization, risk and review-gate safeguards are maintained locally; do not overwrite with the upstream skill without a reviewed reconciliation."
     }
   }
 }

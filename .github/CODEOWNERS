@@ -1,0 +1,9 @@
+# Owner review is required for repository policy, automation and database changes.
+/AGENTS.md @yhsomani
+/CLAUDE.md @yhsomani
+/GEMINI.md @yhsomani
+/.claude/ @yhsomani
+/.gemini/ @yhsomani
+/.cursor/ @yhsomani
+/.github/workflows/ @yhsomani
+/supabase/migrations/ @yhsomani
