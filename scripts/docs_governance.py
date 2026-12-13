@@ -252,7 +252,7 @@ def audit(root: Path, strict_graph: bool = False) -> dict[str, Any]:
         "detailed_decisions": [f"ADR-{n:03d}" for n in range(15, 49)],
     }
     for name, target in expected.items():
-        if inventories[name] != target:
+        if sorted(inventories[name], key=id_key) != target:
             errors.append(f"{name} ID membership changed; reconcile its owner and crosswalk")
 
     unknown = unknown_dependencies(features)
@@ -289,9 +289,9 @@ def audit(root: Path, strict_graph: bool = False) -> dict[str, Any]:
 
     crosswalk = docs["crosswalk"]
     markers = [
-        "173 rows", "248 rows", "28 rows", "through GAP-038", "GAP-014",
+        "173 rows", "248 rows", "28 rows", "GAP-038", "GAP-014",
         "GAP-030", "25 exact numeric overlaps", "F-45 → F-115 → F-45",
-        "24 phase-order inversions",
+        "24 dependency/phase inversions",
     ]
     for marker in markers:
         if marker not in crosswalk:
