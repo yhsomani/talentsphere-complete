@@ -1,4 +1,341 @@
-# Documentation phase: gates, registers and resume point
+# Documentation remediation specification and file-by-file plan
+
+> **Status: DRAFT PLAN — not ratified and not implementation authorization.**
+> **Assessment baseline:** `main` at `6726c8105ea15435ab683fc2a5122cbb4b31422d`, inspected 2026-12-13.
+> **Scope:** documentation governance and documentation content only. This plan does not authorize product changes, application-code changes, SQL migrations, tests, dependencies, build configuration, CI/workflow changes, deployment changes or repository settings.
+> **Document role:** this is the existing control document for the documentation-remediation programme. It is not a product requirements source, feature register, gap register, implementation tracker or second SSOT.
+
+## 1. Purpose and governing decision
+
+TalentSphere already has a large documentation corpus and several useful controls. The remediation objective is not to add more documents. It is to make the existing canonical documents trustworthy as a system by establishing:
+
+1. One declared owner and authority class for each subject.
+2. Stable, unambiguous identifiers and a preserved legacy-ID crosswalk.
+3. Complete, reviewable links from approved requirements to acceptance criteria, implementation and verification evidence.
+4. Separate requirement, implementation, verification and release-readiness states.
+5. A dependency model that cannot silently contain cycles or impossible delivery ordering.
+6. Evidence whose source commit, test run, environment and outcome can be checked.
+7. A documented validation contract that can later be enforced mechanically.
+
+The current change only records this specification and its file-by-file plan. It does not claim that any of the remediation workstreams below are complete.
+
+## 2. Reconciled baseline
+
+### 2.1 Inventory and provenance
+
+The repository tree at the assessment baseline contains **194 files under `docs/`, of which 178 are Markdown files**. This count is explicitly scoped to tracked files under `docs/`; it excludes root-level instructions, tool-specific adapters, source comments and other repository files. The earlier 216-document / 38,071,071-byte inventory is a historical inventory with a different scope and must not be presented as a current count without reproducing its inclusion rules.
+
+The following evidence references are dated snapshots, not fresh verification of current application behavior:
+
+| Evidence | Recorded baseline | Current interpretation |
+|---|---|---|
+| `docs/quality/TESTING.md` | `e2fac96` (2026-12-09) | Historical test execution record; not a fresh run on the current main commit. |
+| `docs/governance/IMPLEMENTATION_TRACKER.md` | `73d264d` (2026-12-09) | Tracker claims and statuses require re-checking before execution. |
+| `docs/mindmap/catalog/FEATURE_CATALOG.md` | Generator/test evidence references `c8548cb` / `e2fac96` | Generated discovery and test-link evidence are not proof for current main. |
+| `docs/mindmap/quality/DOC_CODE_RECONCILIATION.md` | `466ba74` | Historical source reconciliation. |
+| `docs/quality/SECURITY.md` | Main controls section re-checked at `466ba74` | Control descriptions require current-source revalidation before release decisions. |
+
+Commit comparisons show that current main has advanced substantially beyond these recorded baselines. That establishes evidence age, not that every documented statement is wrong. Re-run the relevant extraction, build and test procedures before updating a claim or closing a gap.
+
+### 2.2 Confirmed documentation-control issues
+
+| Finding | Current record | Disposition for this programme |
+|---|---|---|
+| ADR identity collision | `GOVERNANCE.md` C-13; distinct meanings reuse early ADR numbers across SSOT and the as-built architecture register. | Keep open until an owner approves a namespace and migration map. Do not rename references by assumption. |
+| GAP identity collision | `GOVERNANCE.md` C-23 records 25 overlapping numeric IDs between SSOT intent gaps and governance findings. A contextual citation rule is already documented. | Preserve existing IDs; verify the contextual rule and all references. An alternative namespace requires owner approval. |
+| Feature dependency ordering | `GAP_REGISTER.md` GAP-273 records one cycle (F-45 ↔ F-115) and 24 phase-order violations from its 2026-12-10 register scan. | Treat these as recorded findings, not a newly rerun measurement. Recalculate from the current canonical registry, then obtain owner dispositions before changing phases or dependencies. |
+| Requirement traceability | The generated catalog distinguishes `VERIFIED` from `PATH_LEVEL`; the latter is not assertion-level proof of an individual behavior. | Define acceptance-criterion-level evidence. Never count path-level linkage as proof that every criterion passed. |
+| Feature status | Feature, work-item and generated verification vocabularies are separate but are not one orthogonal status model. | Define a mapping before changing existing labels or status ownership. |
+| Generated evidence freshness | Mindmap, tracker, test and security documents refer to older source commits. | Regenerate/retest against one exact commit and label every snapshot with its evidence revision. |
+| Documentation CI | The mindmap README says its generators are not part of build, test or CI; `docs/` is excluded from `.prettierignore`. | Specify future automated checks here; workflow and validator implementation is a separate authorization and review scope. |
+| Blueprint readiness | The blueprint explicitly remains unratified and records substantial unresolved decisions and unverified audit limits. | Keep it proposed. No blueprint item enters the active approved roadmap until its ratification gate is satisfied. |
+
+### 2.3 Existing canonical homes
+
+Continue using the existing owners. Do not create parallel copies of these registers:
+
+| Subject | Existing owner |
+|---|---|
+| Navigation and authority order | `docs/INDEX.md` |
+| Approved product intent | `docs/SSOT.md` and its approved requirement sources |
+| As-built architecture | `docs/ARCHITECTURE.md` |
+| Full decision records | `docs/engineering/DECISIONS.md`, with the as-built and intent summaries linked from their owning documents |
+| Feature identity and dependencies | `docs/registries/FEATURE_REGISTRY.md` |
+| Business-rule identity and canonical text | `docs/registries/BUSINESS_RULE_REGISTRY.md` |
+| User journeys | `docs/experience/JOURNEY_REGISTRY.md` |
+| Known gaps and roadmap hygiene | `docs/governance/GAP_REGISTER.md` |
+| Work execution state | `docs/governance/IMPLEMENTATION_TRACKER.md` |
+| Documentation conflicts and policy | `docs/governance/GOVERNANCE.md` |
+| Test method and execution snapshots | `docs/quality/TESTING.md` |
+| Security controls and gaps | `docs/quality/SECURITY.md` |
+| Operational controls and runbooks | `docs/quality/OPERATIONS.md` |
+| Generated code/documentation map | `docs/mindmap/` and its existing generators |
+| Unratified target product proposal | `docs/blueprint/` |
+| Historical evidence | `docs/reports/`, `docs/history/`, and `docs/archive/` |
+
+## 3. Target documentation governance contract
+
+### 3.1 Authority classes
+
+Every actively governed document must declare one primary class. Use the existing authority separation; do not infer approval from a filename, folder, detail level or generated count.
+
+| Class | Meaning | Can independently authorize implementation? |
+|---|---|---|
+| `AS_BUILT_EVIDENCE` | What source, migrations, checked-in configuration or a measured environment demonstrates. | No; it describes reality, not product intent. |
+| `APPROVED_REQUIREMENT` | Ratified product requirement, business rule or acceptance contract. | Yes, within its approved scope and repository risk policy. |
+| `DECISION_RECORD` | Owner-approved decision with rationale, alternatives, consequences and status. | Only for the decision and scope explicitly approved. |
+| `EXECUTION_STATE` | Implementation tracker and work progress. | No; it reports work state. |
+| `GAP_OR_RISK` | Verified or qualified deficiency, uncertainty or risk. | No; closure requires evidence and the owning approval where applicable. |
+| `PROPOSAL` | Draft, target design, unratified blueprint or recommendation. | No. |
+| `HISTORICAL` | Dated report, superseded decision, prior audit or retained source material. | No. |
+| `GENERATED` | Reproducible output derived from canonical documents, code or evidence. | No; source inputs own the meaning. |
+
+A document may contain several subjects, but it must have one primary authority class and explicitly link to the other canonical owners. Split content only when ownership is genuinely different and a reviewed move preserves all unique information.
+
+### 3.2 Metadata schema
+
+Pilot the following metadata on active canonical documents and generated evidence first. Do not mass-edit every archive file. Fields are required where applicable; a field must not be fabricated merely to satisfy a template.
+
+```yaml
+document_id: DOC-<stable-id>
+owner: <accountable role or team>
+authority_class: <class from section 3.1>
+approval_status: <draft|proposed|pending-approval|approved|rejected|superseded>
+version: <document version or revision>
+last_reviewed: YYYY-MM-DD
+source_commit: <40-character SHA when claims are source-bound>
+supersedes: <document ID or legacy path, if applicable>
+canonical_location: <repository path>
+```
+
+Rules:
+
+- `document_id` identifies the document, not a feature or decision contained in it.
+- `owner` identifies an accountable role/team, not an assumed reviewer.
+- `approval_status` must be supported by an explicit owner decision or approved review record. A green CI run is not product ratification.
+- `source_commit` is mandatory for source-derived assessments and generated outputs. For pure policy/intent documents without a source snapshot, omit it or state the applicable source of authority; do not use an arbitrary current SHA.
+- Generated records also identify their generator version/commit and evidence run ID when those exist.
+- `last_reviewed` means substantive content review, not last file modification.
+- Superseded material remains retained and linked; it is not silently deleted.
+
+### 3.3 Identifier policy and migration safety
+
+Proposed namespaces for future records:
+
+| Namespace | Intended identity |
+|---|---|
+| `ADR-CUR-###` | Current/as-built architecture decision |
+| `ADR-PROD-###` | Approved product decision |
+| `ADR-TGT-###` | Proposed target architecture decision |
+| `GAP-REPO-###` | Repository implementation/documentation gap |
+| `GAP-REQ-###` | Product requirement gap |
+| `FR-###` | Atomic functional requirement |
+| `BR-###` | Business rule |
+| `AC-###` | Acceptance criterion |
+| `TEST-###` | Stable test case or verification scenario |
+| `RISK-###` | Risk record |
+| `OPEN-###` | Unresolved owner decision |
+
+These are candidate namespaces, not current IDs and not approved renaming instructions.
+
+Migration rules:
+
+1. Inventory each existing identifier, its canonical owner, meaning, references and status.
+2. Produce an explicit old-ID → canonical-ID mapping, including collisions and ambiguous references.
+3. Obtain owner approval for the ADR and GAP namespace decisions before changing existing references.
+4. Preserve old IDs as aliases in a searchable crosswalk. Never reuse a retired ID.
+5. Do not renumber BR IDs or feature IDs as a formatting cleanup.
+6. Until C-23 is decided, preserve the existing citation convention: bare governance `GAP-nnn` outside SSOT, and `SSOT GAP-nnn` for SSOT intent gaps. Validate every external reference against the intended owner.
+7. Do not cite an ADR by number alone while C-13 remains open; include its owning document or the approved future namespace.
+
+### 3.4 Requirement-to-evidence traceability
+
+The target relationship is:
+
+`Business outcome → user need/journey → approved feature → functional requirement → business rule → acceptance criterion → API/data/permission boundary → implementation → test → exact-run evidence → release decision`
+
+Not every requirement needs every technical artifact. Where a relationship does not apply, record `NOT_APPLICABLE` with a short reason; never leave it blank or fabricate a link.
+
+Minimum contract:
+
+- Every approved functional requirement has a stable ID, a source/authority, one accountable owner and an owning feature or an explicit cross-cutting scope.
+- Every requirement has atomic, observable acceptance criteria. Criteria include positive behavior and relevant negative/failure cases, authorization and data-integrity conditions where applicable.
+- Every applicable acceptance criterion links to at least one verification method. A test filename or route reference alone is not sufficient.
+- Tests link to the criteria they assert. A test that only visits a route or renders a screen is journey/path evidence, not proof of all business rules on that path.
+- Implementation references identify current symbols/paths or generated source locations; they are not hand-maintained claims of completion.
+- Generated traceability views derive from existing canonical registries and source/test evidence. Do not create a manually maintained second feature/requirements matrix.
+- Coverage reports distinguish `ASSERTION_VERIFIED`, `PATH_LEVEL`, `NOT_RUN`, `FAILING`, `UNKNOWN` and `NOT_APPLICABLE`. Only criterion-level assertions that pass on the exact source revision can satisfy criterion verification.
+
+### 3.5 Evidence record
+
+Every verification claim that affects status or release eligibility records, where applicable:
+
+- requirement and acceptance-criterion IDs;
+- test-case ID and test file/symbol;
+- exact source commit SHA;
+- CI workflow name, run ID and job;
+- environment and relevant version/configuration identifiers (without secrets);
+- execution timestamp and final conclusion;
+- artifact/report reference;
+- reviewer or approver where independent review is required;
+- superseded evidence reference when a newer run replaces it.
+
+Evidence is stale when the tested head differs from the current target revision, the relevant base/contract changed, a dependent requirement changed, or the environment/fixture no longer represents the claim. A stale result remains historical evidence and cannot certify the newer revision.
+
+### 3.6 Four independent status dimensions
+
+Adopt this as the target model; do not immediately replace existing labels. First map the current feature, tracker and catalog vocabularies.
+
+| Dimension | Target values |
+|---|---|
+| Requirement maturity | `PROPOSED`, `DRAFT`, `APPROVED`, `REJECTED`, `SUPERSEDED` |
+| Implementation | `NOT_STARTED`, `IN_PROGRESS`, `PARTIAL`, `IMPLEMENTED`, `NOT_APPLICABLE` |
+| Verification | `UNTESTED`, `PARTIALLY_VERIFIED`, `VERIFIED`, `FAILED`, `BLOCKED` |
+| Release readiness | `BLOCKED`, `ELIGIBLE`, `RELEASED`, `WITHDRAWN` |
+
+Status invariants:
+
+- `APPROVED` does not mean implemented.
+- `IMPLEMENTED` does not mean verified.
+- `VERIFIED` requires passing evidence for all applicable acceptance criteria on the current revision.
+- `ELIGIBLE` requires all release criteria, required approvals and independent reviews; it is not a deployment record.
+- `RELEASED` requires deployment/release evidence for the stated environment.
+- A deprecated or rejected requirement cannot be reported as an active verified capability.
+- Existing status values remain in place until a reviewed mapping preserves their meaning and historical records.
+
+### 3.7 Dependency governance
+
+The feature register remains the canonical owner of feature dependencies and phase labels. A derived validator must check:
+
+1. Every dependency ID resolves to exactly one feature.
+2. No self-dependency or directed cycle exists.
+3. Mandatory prerequisites are not deprecated/rejected without an explicit approved exception.
+4. A prerequisite is scheduled no later than its dependent feature, or the pair has an explicit owner-approved sequencing exception.
+5. Cross-phase dependencies are visible in the roadmap and acceptance plans.
+6. Every change to a dependency or phase preserves the prior value and decision evidence.
+
+GAP-273 is not closed by documenting these rules. F-45/F-115 and each recorded phase-order pair need a current source-derived report and owner disposition. The auditor must not choose which feature phase is wrong.
+
+## 4. File-by-file remediation plan
+
+The file paths below identify existing owners. This plan deliberately creates no new feature register, ADR register, gap register, risk register, evidence ledger or second SSOT. Any new structured view must be generated from the source owner or placed inside the existing owner document after approval.
+
+| File or file group | Planned documentation change | Dependency / approval |
+|---|---|---|
+| `docs/INDEX.md` | Own the navigation and authority order; list each canonical owner once; clarify which reports are snapshots and link this remediation control document. | Documentation-only; no product decision. |
+| `docs/governance/DOCUMENTATION_PHASE_STATUS.md` | Own the remediation specification, workstream sequence, gates, open decisions and resume point. Preserve prior audit checkpoints as dated history. | This document. |
+| `docs/governance/GOVERNANCE.md` | Resolve C-13/C-23 only after owner decisions; define authority classes, legacy-ID policy, status mapping and conflict closure evidence. Keep historical conflicts visible. | Owner approval for namespace and semantic changes. |
+| `docs/engineering/DECISIONS.md` | Build a single decision index/crosswalk that distinguishes current, product and target decisions; each full decision remains in one canonical text location with status, owner, rationale, alternatives and consequences. | Owner approval for ADR identity migration; no decision is inferred. |
+| `docs/ARCHITECTURE.md` | Keep only the as-built decision summary and link to the canonical decision entries; distinguish implemented architectural facts from intended target choices. | Follow approved ADR crosswalk. |
+| `docs/SSOT.md` | Preserve approved founder intent and its existing SSOT ADR/GAP identities; add links to the approved ID crosswalk and remove ambiguity only after the owner decision. Do not bulk-rewrite the 697 KB file before a semantic diff. | Owner approval for any intent or identifier changes. |
+| `docs/engineering/TARGET_ARCHITECTURE.md` | Make superseded historical sections unmistakable; remove stale active-looking ADR descriptions only after the ADR crosswalk is approved. Keep genuinely proposed architecture as proposal. | Owner approval for target decisions. |
+| `docs/registries/FEATURE_REGISTRY.md` | Remain the feature identity/dependency register; add stable requirement/acceptance references and explicit dependency type where approved. Do not own implementation status. Reconcile GAP-273 from the current 173-row register. | Owner disposition for phase/dependency contradictions. |
+| `docs/registries/BUSINESS_RULE_REGISTRY.md` | Remain the sole owner of canonical BR identity and rule text; reconcile stale feature references by semantic meaning, not numeric similarity. | Preserve existing BR identities; owner review for semantic rule changes. |
+| `docs/experience/JOURNEY_REGISTRY.md` | Link user outcome, persona, entry/exit conditions, feature and acceptance criteria; distinguish observed application journeys from proposed journeys. | Approved product intent for new behavior. |
+| `docs/experience/APP_FLOW.md` | Label routes as observed/as-built, planned or retired; link observed routes to source evidence and journeys. | Source inspection; no route implementation. |
+| `docs/engineering/API_CONTRACTS.md` | Link each documented endpoint to contract/schema, authorization rule, feature/requirement and relevant test; clearly date all source-derived endpoint inventories. | Current-source revalidation. |
+| `docs/engineering/DATABASE.md` and `docs/system-model/` | Distinguish target schema from migrated schema; link tables, migrations, retention, RLS and authorization to their canonical rules and tests. | No SQL migration edits in this programme. |
+| `docs/governance/GAP_REGISTER.md` | Keep one gap owner; strengthen each active row with source, requirement/decision, severity, acceptance, validation and closure evidence. Recheck GAP-273; add new IDs only for independently verified findings. | Product phase choices require owner decisions. |
+| `docs/governance/IMPLEMENTATION_TRACKER.md` | Keep work status only; align status definitions to the approved mapping; require PR/commit/CI evidence for completed rows; mark stale snapshots as historical. | Reconcile live GitHub issue/PR state before changing statuses. |
+| `docs/product/TRANSFORMATION_PLAN.md` | Reconcile the feature dependency graph and sequence against owner-approved decisions; do not represent a proposed slice as an approved commitment. | Owner ratification of roadmap decisions. |
+| `docs/quality/TESTING.md` | Separate execution procedure from dated run records; use the evidence schema; state exact commit, environment and suite outcomes; never reuse a historical result as current. | Fresh validation runs in the appropriate engineering scope. |
+| `docs/quality/SECURITY.md` | Give each critical security requirement a requirement ID, implementation evidence, tests and operational runbook. Record ASVS 5.0 and obtain an owner decision on the target verification level; do not imply certification. | Owner/security approval of target level and policy. |
+| `docs/quality/OPERATIONS.md` | Link each operational control to deployed configuration, owner, alert, runbook and latest drill/verification evidence. Separate designed targets from demonstrated operational outcomes. | Operational evidence; production actions are excluded here. |
+| `docs/mindmap/` | Regenerate existing graph, catalog, reconciliation and evidence outputs only after canonical inputs and execution results are current. Label generator/input/test commits and retain generated-output ownership. | Generated output only; do not hand-edit. Generator/validator code changes require a separate scope review. |
+| `docs/blueprint/` and `docs/archive/target-blueprint/` | Keep unratified proposal labels and decision gates; reconcile counts and acceptance reports; do not promote any proposal into the active roadmap before ratification. | Explicit owner ratification. |
+| `docs/reports/`, `docs/history/`, `docs/archive/` | Preserve all historical information; add or correct as-of date, source commit, scope, known limitations and superseding report references. Never relabel an old snapshot as current. | No archive deletion in this programme. |
+| `docs/engineering/CODE_REVIEW_SPEC.md` and agent skill documentation | Link documentation changes to existing review/authority rules; avoid copying policy or creating more agents. Generated mirrors remain generated/synchronized from one canonical source. | Agent instruction edits need separate focused review. |
+
+### 4.1 Explicitly excluded from the current documentation-only change
+
+The following are not changed by this plan or by the planning PR:
+
+- application code, tests, schemas, contracts and database migrations;
+- `.github/workflows/*`, branch protection, rulesets, repository settings and secrets;
+- scripts under `scripts/` or generator implementation code under `docs/mindmap/tools/`;
+- deployment infrastructure, operational environments or production data;
+- feature phase assignments, business rules, pricing, product scope or blueprint ratification;
+- deletion or relocation of archive/history material.
+
+A future documentation quality gate will require workflow/validator changes and therefore must be proposed as a separate engineering change with its own approval, risk assessment and validation.
+
+## 5. Execution phases and exit criteria
+
+| Phase | Work | Exit criteria |
+|---|---|---|
+| D0 — Baseline and owner decisions | Confirm source commit, inventory scope, canonical owners and outstanding decisions C-13, C-23, GAP-273 and blueprint ratification. | Baseline reproducible; every owner decision is recorded as approved, rejected or still open. |
+| D1 — Authority and metadata | Pilot metadata on active canonical documents; correct INDEX and authority links; classify proposals, generated material and snapshots. | No active canonical document has ambiguous authority or missing accountable owner; proposals cannot be mistaken for approval. |
+| D2 — Identifier reconciliation | Inventory ADR, GAP, FR, BR, AC, TEST, RISK and OPEN IDs; approve namespaces; create legacy crosswalk; validate references. | No unresolved active collision; all old IDs retained as aliases; every active reference resolves to one intended owner. |
+| D3 — Requirements and traceability | Link outcomes, journeys, features, requirements, business rules, acceptance criteria, technical boundaries, tests and evidence. | Every approved in-scope requirement has complete criterion-level traceability or explicit `NOT_APPLICABLE` rationale. |
+| D4 — Dependency and roadmap | Recompute the feature DAG from the canonical register; resolve cycles and phase-order exceptions through owner decisions. | No unresolved dependency cycle; every phase inversion has an approved exception or corrected source record. |
+| D5 — Status and evidence | Migrate status semantics; re-run applicable validation; refresh tracker, test, security and generated evidence against exact commits. | Status dimensions are independent; every `VERIFIED`/ `RELEASED` claim has qualifying current evidence. |
+| D6 — Automated documentation gate proposal | Specify and implement inventory, ID, link, authority, traceability, DAG, generated-output and evidence checks. | Separate approved engineering PR; required checks are observed to run and fail correctly on controlled negative cases before they are called enforced. |
+| D7 — Independent audit and acceptance | Independent reviewer samples every canonical domain, conflicts, negative cases and evidence links; owner accepts remaining risks. | Independent review complete; all gates have evidence; unresolved items remain explicitly BLOCKED or accepted by the owner. |
+
+Phases may overlap only where their inputs are stable. Identifier migration cannot precede owner decisions; dependency correction cannot precede owner disposition; generated outputs cannot be treated as fresh before their source evidence is refreshed.
+
+## 6. Documentation acceptance gates
+
+Each gate is recorded as `PASS`, `FAIL`, `PARTIAL`, `NOT RUN`, `BLOCKED` or `WAIVED BY OWNER`. A gate cannot be passed by the author merely because a document says it passed.
+
+| Gate | Objective acceptance condition |
+|---|---|
+| DG-01 Inventory | A reproducible tracked-file inventory records scope, inclusion/exclusion rules, counts, bytes, source SHA and timestamp. |
+| DG-02 Authority | Every active canonical subject has one owner; authority class and approval state are explicit; proposals and historical snapshots are visibly non-authoritative. |
+| DG-03 Metadata | Required metadata is valid on the agreed active-document scope; values are not fabricated; generated evidence includes provenance. |
+| DG-04 Identifiers | Duplicate active IDs are absent; legacy IDs resolve through a reviewed crosswalk; unqualified ambiguous references are absent from active canonical docs. |
+| DG-05 Links | Local links and anchors in the governed scope resolve; excluded legacy links are listed with disposition rather than silently ignored. |
+| DG-06 Traceability | Every approved requirement maps to acceptance criteria and each applicable criterion maps to implementation and a criterion-level verification method. |
+| DG-07 Evidence freshness | Every verification claim used for status includes an exact source SHA and run evidence; old evidence is visibly historical. |
+| DG-08 Status integrity | Requirement, implementation, verification and release states are independent and obey the invariants in §3.6. |
+| DG-09 Dependency graph | The canonical feature graph is acyclic; all referenced nodes exist; phase inversions are resolved or carry owner-approved exceptions. |
+| DG-10 Generated documents | Outputs reproduce deterministically from their declared inputs; generated files are not hand-edited; input and generator commits are recorded. |
+| DG-11 Security/operations | Critical controls link to approved requirements, source/config evidence, tests and operating runbooks; unverified operational claims remain open. |
+| DG-12 Independent review | A reviewer other than the author verifies conflicts, representative requirement chains, generated outputs, archive preservation and negative validation cases. |
+| DG-13 Owner acceptance | Required owner decisions, remaining risks, exceptions and ratification states are explicit. |
+
+The first documentation-only planning PR can pass only the narrow checks relevant to these two Markdown changes. It cannot pass DG-01 through DG-13 as programme-completion claims.
+
+## 7. Owner decisions that must remain open
+
+| Decision | Current record | What the owner must decide |
+|---|---|---|
+| ADR namespaces | GOVERNANCE C-13 | Approve the separation of current/as-built, product and target decisions and the legacy-ID mapping approach. |
+| GAP namespaces | GOVERNANCE C-23 | Keep contextual qualification (`GAP-nnn` vs `SSOT GAP-nnn`) or approve a fully namespaced migration. |
+| Feature ordering | GAP-273 | Resolve F-45/F-115 cycle and each verified phase-order inversion; choose whether the phase, dependency or scope is wrong. |
+| Status migration | Existing governance, tracker and generated catalog vocabularies | Approve the orthogonal four-dimension model and legacy mapping. |
+| Document ownership | INDEX canonical set | Confirm accountable roles/teams for active canonical documents. |
+| Blueprint ratification | `docs/blueprint/README.md`, DEC-001 / OD-PRD-31 | Ratify a specific version or explicitly keep it proposed. No implicit ratification. |
+| Security verification target | `docs/quality/SECURITY.md` (ASVS 5.0 referenced) | Approve target ASVS verification level and scope, or leave the decision open. |
+
+No owner decision is inferred from this plan, from previous audit recommendations or from an automated check.
+
+## 8. Completion and reporting rules
+
+The programme is complete only when the relevant DG gates have evidence on the same declared baseline, all owner decisions are recorded, independent review is complete and the owner has accepted the residual-risk statement.
+
+Every remediation batch must report:
+
+- exact branch, head SHA and base SHA;
+- files changed and why each file owns the change;
+- IDs and links added/changed with legacy mapping;
+- commands, validators and test suites actually run;
+- exact results, including expected failures and NOT RUN/BLOCKED checks;
+- generated artifacts and their input/generator/evidence SHAs;
+- owner decisions required and decisions received;
+- independent review result and unresolved findings.
+
+A green Markdown formatting or link check does not establish correct product intent, complete traceability, security, production readiness or blueprint ratification.
+
+## 9. Current execution status
+
+**This planning update only:** the remediation specification and file-by-file sequence are being recorded in this existing control document and linked from `docs/INDEX.md`. No other remediation phase is claimed complete. No application files, test files, configuration, workflows, scripts, migrations, generated maps or archives are changed by this planning update. No tests or application builds are claimed.
+
+The previous 2026-12-10 phase record is retained below as historical context. Its old counts, open-item list and resume point are not current status unless revalidated against the assessment baseline above.
+
+---
+
+## Historical checkpoint — 2026-12-10
 
 > **Status: working record (2026-12-10).** It says honestly how far the documentation-only audit has got, which existing document plays the role of each register, and where to resume. It is not a requirements source and no gate below has been signed off by the owner.
 >
