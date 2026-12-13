@@ -74,15 +74,25 @@ def feature_rows(markdown: str) -> list[dict[str, Any]]:
         cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
         if len(cells) < 6 or not re.fullmatch(r"F-\d{2,3}", cells[0]):
             continue
-        phases = []
-        for match in re.finditer(r"Ph(\d+)(?:\s*[-–]\s*(\d+))?", cells[4], re.I):
-            phases.append(int(match.group(1)))
-            if match.group(2):
-                phases.append(int(match.group(2)))
+        phase = cells[4]
+        phases = [int(value) for value in re.findall(r"\d+", phase)]
+        if not phases:
+            phase_kind = "missing"
+        elif "/" in phase:
+            phase_kind = "slash_multi"
+        elif "+" in phase:
+            phase_kind = "open_ended"
+        elif re.search(r"[-–]", phase):
+            phase_kind = "range"
+        elif len(phases) == 1:
+            phase_kind = "single"
+        else:
+            phase_kind = "compound_unknown"
         rows.append({
             "id": cells[0],
-            "phase": cells[4],
+            "phase": phase,
             "phase_numbers": phases,
+            "phase_kind": phase_kind,
             "dependencies": re.findall(r"F-\d{2,3}", cells[5]),
         })
     return rows
@@ -140,17 +150,40 @@ def dependency_cycles(rows: list[dict[str, Any]]) -> list[list[str]]:
 
 
 def phase_inversions(rows: list[dict[str, Any]]) -> list[tuple[str, str]]:
+    """Find prerequisites scheduled later than the dependent's earliest phase.
+
+    Slash-separated phase labels are ambiguous (alternative vs. multi-stage)
+    and are excluded from automatic ordering judgments until their meaning is
+    owner-defined. Ranges and open-ended labels use their earliest phase.
+    """
     by_id = {row["id"]: row for row in rows}
     result = set()
     for row in rows:
         own = row["phase_numbers"]
-        if not own:
+        if not own or row["phase_kind"] == "slash_multi":
             continue
         for dep in row["dependencies"]:
             prereq = by_id.get(dep)
-            if prereq and prereq["phase_numbers"]:
-                if min(prereq["phase_numbers"]) > max(own):
-                    result.add((row["id"], dep))
+            if not prereq or not prereq["phase_numbers"]:
+                continue
+            if prereq["phase_kind"] == "slash_multi":
+                continue
+            if min(prereq["phase_numbers"]) > min(own):
+                result.add((row["id"], dep))
+    return sorted(result, key=lambda pair: (id_key(pair[0]), id_key(pair[1])))
+
+
+def phase_order_ambiguities(rows: list[dict[str, Any]]) -> list[tuple[str, str]]:
+    """Return dependency edges whose slash-multi phase semantics need owner clarification."""
+    by_id = {row["id"]: row for row in rows}
+    result = set()
+    for row in rows:
+        for dep in row["dependencies"]:
+            prereq = by_id.get(dep)
+            if row["phase_kind"] == "slash_multi" or (
+                prereq and prereq["phase_kind"] == "slash_multi"
+            ):
+                result.add((row["id"], dep))
     return sorted(result, key=lambda pair: (id_key(pair[0]), id_key(pair[1])))
 
 
@@ -356,12 +389,24 @@ def audit(root: Path, strict_graph: bool = False) -> dict[str, Any]:
         warnings.append(f"known owner-gated cycle remains: {cycles}")
     if inversions:
         warnings.append(f"known owner-gated phase inversions remain: {len(inversions)}")
-    phase_missing = [row["id"] for row in features if not row["phase_numbers"]]
-    phase_compound = [row["id"] for row in features if len(row["phase_numbers"]) > 1]
+    phase_missing = [row["id"] for row in features if row["phase_kind"] == "missing"]
+    phase_ranges = [row["id"] for row in features if row["phase_kind"] == "range"]
+    phase_slash_multi = [row["id"] for row in features if row["phase_kind"] == "slash_multi"]
+    phase_open_ended = [row["id"] for row in features if row["phase_kind"] == "open_ended"]
+    phase_unknown_compound = [row["id"] for row in features if row["phase_kind"] == "compound_unknown"]
+    phase_ambiguities = phase_order_ambiguities(features)
     if phase_missing:
         warnings.append(f"features without a parseable phase: {phase_missing}")
-    if phase_compound:
-        warnings.append(f"features with compound phase labels: {phase_compound}")
+    if phase_ranges:
+        warnings.append(f"features with phase ranges; earliest phase used for dependency ordering: {phase_ranges}")
+    if phase_slash_multi:
+        warnings.append(f"features with slash-separated phase labels; dependency ordering is not inferred: {phase_slash_multi}")
+    if phase_open_ended:
+        warnings.append(f"features with open-ended phase labels; earliest phase used for dependency ordering: {phase_open_ended}")
+    if phase_unknown_compound:
+        warnings.append(f"features with unclassified compound phase labels: {phase_unknown_compound}")
+    if phase_ambiguities:
+        warnings.append(f"dependency edges with slash-phase ordering ambiguity: {phase_ambiguities}")
 
     gap_overlap = overlap(ssot_gaps, governance_gaps)
     adr_overlap = overlap(ssot_adrs, architecture_adrs)
@@ -509,7 +554,10 @@ def audit(root: Path, strict_graph: bool = False) -> dict[str, Any]:
         "feature_graph": {
             "count": len(features), "unknown_dependencies": unknown,
             "cycles": cycles, "phase_inversions": [list(pair) for pair in inversions],
-            "phase_missing": phase_missing, "phase_compound": phase_compound,
+            "phase_missing": phase_missing, "phase_ranges": phase_ranges,
+            "phase_slash_multi": phase_slash_multi, "phase_open_ended": phase_open_ended,
+            "phase_unknown_compound": phase_unknown_compound,
+            "phase_order_ambiguities": [list(pair) for pair in phase_ambiguities],
         },
         "traceability": {
             **traceability_report,
