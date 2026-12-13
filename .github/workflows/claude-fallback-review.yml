@@ -42,27 +42,26 @@ jobs:
         run: |
           signal_comment=$(gh api "repos/${REPO}/issues/comments/${COMMENT_ID}")
           comment_body=$(jq -r '.body // ""' <<<"$signal_comment")
-          comment_created=$(jq -r '.created_at // ""' <<<"$signal_comment")
-          if ! grep -qi "usage limits" <<<"$comment_body" || [ -z "$comment_created" ]; then
+          comment_id=$(jq -r '.id // 0' <<<"$signal_comment")
+          if ! grep -qi "usage limits" <<<"$comment_body" || ! [[ "$comment_id" =~ ^[0-9]+$ ]] || [ "$comment_id" -le 0 ]; then
             echo "run=false" >> "$GITHUB_OUTPUT"
             echo "::warning::Claude fallback skipped: the triggering comment is not a valid Codex usage-limit signal." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
 
           # Codex's real usage-limit notice may contain no SHA. Bind it to the
-          # latest trusted request marker posted before that notice instead.
+          # latest trusted request marker created before that exact comment ID.
           comments=$(gh api --paginate "repos/${REPO}/issues/${PR}/comments" --jq '.[]')
-          request_comment=$(jq -s --arg created "$comment_created" '
+          request_comment=$(jq -s --argjson comment_id "$comment_id" '
             [ .[]
               | select(.user.login == "github-actions[bot]")
-              | select((.created_at // "") <= $created)
+              | select((.id // 0) < $comment_id)
               | select((.body // "") | test("<!-- codex-review-request:[0-9a-fA-F]{40}:[0-9a-fA-F]{40} -->"))
-            ] | sort_by(.created_at) | last // null
+            ] | sort_by(.id) | last // null
           ' <<<"$comments")
           request_body=$(jq -r '.body // ""' <<<"$request_comment")
-          request_created=$(jq -r '.created_at // ""' <<<"$request_comment")
           request_marker=$(grep -Eo '<!-- codex-review-request:[0-9a-fA-F]{40}:[0-9a-fA-F]{40} -->' <<<"$request_body" | tail -n 1 || true)
-          if [ "$request_comment" = "null" ] || [ -z "$request_marker" ] || [ -z "$request_created" ]; then
+          if [ "$request_comment" = "null" ] || [ -z "$request_marker" ]; then
             echo "run=false" >> "$GITHUB_OUTPUT"
             echo "::warning::Claude fallback skipped: no preceding trusted exact-head/base Codex request marker was found." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
