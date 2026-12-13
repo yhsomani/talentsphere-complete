@@ -285,7 +285,7 @@ if (!codexWorkflow.includes("Reviewed head: ${SHA}")) {
 
 const reviewGate = readFileSync(".github/workflows/agent-review-gate.yml", "utf8");
 for (const required of ["workflow_run:", 'workflows: ["CI"]', "workflow_run.event == 'pull_request'", "workflow_run.pull_requests[0].head.sha", "workflow_run.pull_requests[0].base.sha", "CI_CONCLUSION", "CI_RUN_ID", "actions/workflows/ci.yml", "actions/runs/", ".workflow_id", ".path", "codex-review-state:v1", "has_unresolved_findings", "completed", "verify-claude-fallback-artifact.sh", "actions: read", "github-actions[bot]", "push:", "checks: write", "check-runs", "EVENT_BASE_SHA", "EVENT_BASE_REF", "verify-open-prs-after-base-advance", "conclusion:\"stale\"", "sleep 30"]) {
-  if (!reviewGate.includes(required)) fail(\`Exact-head review gate is missing required marker: ${required}\`);
+  if (!reviewGate.includes(required)) fail(`Exact-head review gate is missing required marker: ${required}`);
 }
 if (!reviewGate.includes("codex-review-request:") ||
     !reviewGate.includes("request_time") ||
@@ -307,12 +307,12 @@ if (reviewGate.includes("\n  pull_request:")) {
 
 const fallbackVerifier = readFileSync("scripts/verify-claude-fallback-artifact.sh", "utf8");
 for (const required of ["actions/workflows/claude-fallback-review.yml", "issue_comment", "workflow_run", "workflow_id", "head_branch", "claude-fallback-review.yml", "conclusion", "claude-fallback-review-result:v1", "NO ISSUES FOUND", "CHANGES REQUESTED", "gh run download"]) {
-  if (!fallbackVerifier.includes(required)) fail(\`Trusted fallback artifact verifier is missing: ${required}\`);
+  if (!fallbackVerifier.includes(required)) fail(`Trusted fallback artifact verifier is missing: ${required}`);
 }
 
 const fallbackWorkflow = readFileSync(".github/workflows/claude-fallback-review.yml", "utf8");
 for (const required of ["issue_comment:", "workflow_run:", "BASE_SHA", "git show", "EAEIAS-NNNN", "P0 to P2", "Outcome: NO ISSUES FOUND", "claude-fallback-review:${SHA}:${BASE_SHA}", "claude-fallback-result.json", "actions/upload-artifact@", "GITHUB_RUN_ID", "claude-fallback-review-result:v1", "Read(./.env)", "Read(./.env.*.local)", "Read(./**/.env.*.local)", "Read(./.env.*)", "Read(./**/.env.*)", "Read(./.git/**)", "Read(./**/secrets/**)", "Restore trusted instructions and sanitize the review workspace", "TRUSTED_AGENTS.md", "TRUSTED_CODE_REVIEW_SPEC.md", "PR_DIFF.patch", "changed-files.txt", "git diff --no-ext-diff --no-renames", "-name '.env.*'", "-name 'credentials*.json'", "-name '*.pem'", "-name '*.key'", "-delete", "git rm -r -q -f --ignore-unmatch", "git checkout -q", "CLAUDE.local.md", "type l -delete"]) {
-  if (!fallbackWorkflow.includes(required)) fail(\`Claude fallback is missing trusted-base or review-spec requirement: ${required}\`);
+  if (!fallbackWorkflow.includes(required)) fail(`Claude fallback is missing trusted-base or review-spec requirement: ${required}`);
 }
 if (!fallbackWorkflow.includes("codex-review-request:${sha}:${base_sha}") ||
     !fallbackWorkflow.includes("codex-review-state:v1") ||
