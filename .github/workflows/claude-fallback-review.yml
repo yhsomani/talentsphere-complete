@@ -224,7 +224,7 @@ jobs:
           fi
 
           # Read/Grep must not follow symlinks or inspect credential-bearing paths.
-          find . -path './.git' -prune -o \( -type f -o -type l \) \( -name '.env' -o -name '.env.*' -o -name 'credentials*.json' -o -name '*.pem' -o -name '*.key' \) -delete
+          find . -path './.git' -prune -o \( -type f -o -type l \) \( -name '.env' -o -name '.env.*' -o -name 'credentials*.json' -o -name '*.pem' -o -name '*.key' \) -exec rm -f {} +
           find . -path './.git' -prune -o \( -type d -o -type l \) \( -name secrets -o -name .ssh \) -prune -exec rm -rf {} +
           find . -path './.git' -prune -o -type l -print0 | xargs -0 -r rm -f --
           # PR-authored agent instructions/settings are reviewed as diff content only.
