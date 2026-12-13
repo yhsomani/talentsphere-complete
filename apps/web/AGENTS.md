@@ -2,8 +2,8 @@
 
 Follow the repository-root AGENTS.md; this file adds only web-specific constraints.
 
-- Inspect route definitions, component tree, API clients and all callers before changing behavior. Do not assume React Router data loaders/actions exist.
-- packages/ui currently provides design tokens, not a general shared component library. Use tokens from packages/ui/src/tokens.ts; do not invent shared primitives.
+- Inspect route definitions, component tree, API clients and all callers before changing behavior; follow only routes and data flows that are present in source.
+- packages/ui/src/tokens.ts contains design tokens. Use those tokens and verify component exports in source before relying on them.
 - Cover loading, empty, error, success, disabled and permission-denied states as applicable.
 - Preserve keyboard navigation, semantic HTML, accessible names, focus management, screen-reader announcements and reduced-motion behavior.
 - Authenticated JSON requests follow established API client conventions in apps/web/src/lib/api.ts; inspect documented exceptions before changing them.

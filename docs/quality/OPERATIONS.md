@@ -68,6 +68,16 @@ Prove:
 detect → contain → assess → recover → communicate → postmortem
 ```
 
+### Agent and operator handling
+
+1. Stop the affected automated write/retry path; do not retry blindly or widen the blast radius.
+2. Preserve the exact commit, environment, timestamps, correlation/request IDs and relevant redacted logs. Never copy credentials or full personal-data payloads into tickets or chat.
+3. Establish scope and impact with read-only evidence first. Treat suspected auth/RLS/tenant-isolation, privacy, payment, credential or production incidents as owner-escalation events.
+4. Do not access production data, rotate credentials, disable security controls, communicate externally or mutate production state without the specific owner authorization required by AGENTS.md.
+5. Recover only through the applicable runbook and authorized operational procedure. Verify service health, data integrity and affected user flows after recovery.
+6. Record cause, impact, timeline, containment, recovery evidence and prevention work. Add regression coverage and update the owning runbook, gap register and tracker.
+
+
 ## 7. Runbooks
 
 At minimum:

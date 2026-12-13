@@ -313,6 +313,21 @@ const fallbackWorkflow = readFileSync(".github/workflows/claude-fallback-review.
 for (const required of ["BASE_SHA", "git show", "EAEIAS-NNNN", "P0 to P2", "Outcome: NO ISSUES FOUND", "claude-fallback-review:${SHA}:${BASE_SHA}", "claude-fallback-result.json", "actions/upload-artifact@", "GITHUB_RUN_ID", "claude-fallback-review-result:v1", "Read(./.env)", "Read(./.env.*.local)", "Read(./**/.env.*.local)", "Read(./.env.*)", "Read(./**/.env.*)", "Read(./.git/**)", "Read(./**/secrets/**)", "Prepare sanitized read-only review workspace", "TRUSTED_AGENTS.md", "TRUSTED_CODE_REVIEW_SPEC.md", "PR_DIFF.patch", "changed-files.txt", "git diff --no-renames", "-name '.env.*'", "-name 'credentials*.json'", "-name '*.pem'", "-name '*.key'", "-exec rm -f {} +", "rm -rf .claude .agents .gemini", "find . -path './.git' -prune -o", "find . -path './.git' -prune -o \\( -type d -o -type l \\)"]) {
   if (!fallbackWorkflow.includes(required)) fail(`Claude fallback is missing trusted-base or review-spec requirement: ${required}`);
 }
+if (!fallbackWorkflow.includes("codex-review-request:${sha}:${base_sha}") ||
+    !fallbackWorkflow.includes("codex-review-state:v1") ||
+    !fallbackWorkflow.includes(".code_review.commit_sha == $sha") ||
+    !fallbackWorkflow.includes('.code_review.status == "failed"') ||
+    !fallbackWorkflow.includes("usage limits") ||
+    !fallbackWorkflow.includes("date -u -d") ||
+    !fallbackWorkflow.includes("900")) {
+  fail("Claude fallback must resolve a SHA-less Codex limit notice to a recent failed state and exact head/base request marker.");
+}
+if (fallbackWorkflow.includes("signal_shas") || fallbackWorkflow.includes("exactly one full 40-character commit SHA")) {
+  fail("Claude fallback must not require a usage-limit comment to contain a commit SHA.");
+}
+if (!fallbackWorkflow.includes("':(glob)*/**/AGENTS.md'") || !fallbackWorkflow.includes("':(glob)*/**/CLAUDE.md'")) {
+  fail("Claude fallback must replace nested PR-head instruction files with the base versions.");
+}
 if (fallbackWorkflow.includes("AGENTS.md (\"Review guidelines\")")) {
   fail("Claude fallback must not read policy from the untrusted PR head.");
 }
