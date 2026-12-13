@@ -14,7 +14,7 @@ Classify before editing:
 - R3: authentication, authorization, RLS, payments, personal data, secrets handling, production configuration, every SQL migration (including additive), public contracts and security controls. Explicit owner approval before implementation and independent review. A broad repository-improvement request does not authorize a migration.
 - R4: production deployment/data mutation/deletion, credential rotation or irreversible operations. Never execute without specific authorization and safeguards.
 
-Ask if authorization is unclear. Ask one focused question when missing facts change correctness or scope; otherwise state a reversible assumption and continue. Preserve others' work; never stage, overwrite, reset or delete it, or expose/commit secrets or personal data. Do not commit generated output, caches or machine-local state.
+Ask when authorization is unclear or missing facts change correctness. Otherwise state a reversible assumption. Preserve others' work; never reset/delete it or expose/commit secrets. Do not commit generated output, caches or machine-local state.
 
 ## Repository map
 
@@ -79,7 +79,7 @@ docs/engineering/CODE_REVIEW_SPEC.md owns detailed review method and finding for
 - Silence is not a clean review. Workflows retry Codex and fail closed.
 - Never approve or merge. CI success, old reviews and unverified bot comments are not review evidence.
 - Keep actionable findings in PR threads; create issues only for durable follow-up work with distinct ownership/scope.
-- The trusted default-branch review gate runs after CI through `workflow_run`, checks out only trusted base scripts, never executes PR code and verifies exact head/base evidence. Public-repository Actions policy must explicitly allow this event (`workflow_run`); do not assume repository defaults permit it. The historical `pull_request_target` trigger is not the active event path because public-repository Actions event policies can block it; repository administrators must explicitly permit the configured trusted event path in Settings → Actions → Policies. Branch protection must require the named check; PRs cannot replace the trusted default-branch workflow. See .github/workflows/agent-review-gate.yml.
+- Trusted gate: default-branch `workflow_run` after CI; base code only; exact head/base and artifact verification. Public-repository Actions policy must explicitly allow `workflow_run`. `pull_request_target` is not the active path. Branch protection must require the check; PRs cannot replace this workflow. See .github/workflows/agent-review-gate.yml.
 
 ## Definition of done
 
