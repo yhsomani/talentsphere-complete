@@ -133,7 +133,7 @@ jobs:
 
           # Grep and Read can only inspect the sanitized workspace; remove sensitive paths first.
           find . -path './.git' -prune -o \( -type f -o -type l \) \( -name '.env' -o -name '.env.*' -o -name 'credentials*.json' -o -name '*.pem' -o -name '*.key' \) -exec rm -f {} +
-          find . -type d \( -name secrets -o -name .ssh \) -prune -exec rm -rf {} +
+          find . -path './.git' -prune -o \( -type d -o -type l \) \( -name secrets -o -name .ssh \) -prune -exec rm -rf {} +
           # Do not auto-load PR-controlled agent instructions, settings, agents or skills.
           find . -path './.git' -prune -o -type f \( -name AGENTS.md -o -name CLAUDE.md -o -name GEMINI.md \) -exec rm -f {} +
           rm -rf .claude .agents .gemini
