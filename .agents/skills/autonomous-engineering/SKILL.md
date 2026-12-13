@@ -1,8 +1,11 @@
 ---
 name: autonomous-engineering
-description: "Execute substantial repository work with evidence-led discovery, risk-aware decisions, scoped implementation, independent verification and durable handoff. Follow AGENTS.md and CODE_REVIEW_SPEC.md."
+description: >-
+  Execute substantial repository work with evidence-led discovery, risk-aware decisions, scoped
+  implementation, independent verification and durable handoff. Follow AGENTS.md and
+  CODE_REVIEW_SPEC.md.
 metadata:
-  version: "2.0.0"
+  version: '2.0.0'
 ---
 
 # Autonomous Engineering
