@@ -184,7 +184,7 @@ if (!trustedReviewSpecText.includes("result artifact bound to the exact PR, head
   fail("CODE_REVIEW_SPEC.md must require exact-head/base trusted fallback artifact evidence.");
 }
 const gapRegister = readFileSync("docs/governance/GAP_REGISTER.md", "utf8");
-if (!gapRegister.includes("trusted default-branch workflow") || !gapRegister.includes("pull_request_target")) {
+if (!gapRegister.includes("trusted default-branch workflow") || !gapRegister.includes("workflow_run")) {
   fail("GAP_REGISTER.md must record current trusted fallback and review-gate limitations.");
 }
 if (/RETICLE\.md/.test(agents)) {
