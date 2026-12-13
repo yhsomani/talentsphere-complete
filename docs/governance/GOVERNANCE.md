@@ -28,15 +28,9 @@ A definition belongs in one canonical place. Other documents reference it.
 
 ## 3. Change classes
 
-- C1 text/copy
-- C2 code/behavior
-- C3 schema/security-policy
-- C4 dependency
-- C5 secret/config
-- C6 architecture
-- C7 commercial/entitlement
+C1–C7 are retained as legacy categories for traceability. For coding-agent work, use the mapping in SSOT §24.8.2 and the authoritative R0–R4 permission/approval policy in the repository-root AGENTS.md. The actual risk depends on the change's impact, not its label alone.
 
-C3+ require expanded review; C6/C7 require founder approval.
+Do not infer a fixed number of human approvals from C1–C7. The owner sets required reviewers and merge rules through GitHub rulesets and branch protection. No category authorizes an agent to approve or merge. Every SQL migration is R3; production/destructive execution is R4.
 
 ## 4. Traceability
 
