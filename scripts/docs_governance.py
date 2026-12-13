@@ -502,6 +502,8 @@ def audit(root: Path, strict_graph: bool = False) -> dict[str, Any]:
         "GAP-030", "25 exact numeric overlaps", "F-45 → F-115 → F-45",
         "24 dependency/phase inversions", "ADR-049", "ADR-050",
         "305 data rows", "3,787 identifier references", "9,497 unique IDs",
+        "five bounded ranges", "four slash-multi labels", "five open-ended labels",
+        "F-11 → F-12", "F-44 → F-11", "F-64 → F-12", "F-65 → F-64", "F-80 → F-12",
         "no functional-requirement", "acceptance-criterion", "e2fac96",
     ]
     for marker in markers:
