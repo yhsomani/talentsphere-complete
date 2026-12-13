@@ -609,6 +609,10 @@ flowchart TD
 
 ### 8.2 Target architecture
 
+**Architecture decision:** ADR-049 records the owner's selected composition: modular monolith as the deployment topology; layered organization by default; hexagonal boundaries around domain and infrastructure; the existing durable PostgreSQL worker for asynchronous effects; and selective CQRS only where measured read/write needs justify it. The diagram below is a proposed logical target, not a claim that every worker, outbox, projector, provider or adapter shown is implemented. The as-built topology and limitations remain in [ARCHITECTURE.md](../ARCHITECTURE.md).
+
+### 8.2.1 Target topology
+
 ```mermaid
 flowchart LR
     subgraph Client
@@ -971,6 +975,7 @@ The owner gave product-owner authority for reversible product decisions. These a
 | TPD-08 | Import only through user exports, official OAuth APIs and open verification standards; ignore contacts | Terms of service, privacy, SSOT §3.3 | Yes | Decided |
 | TPD-09 | One skill-signal ledger is the only way modules share what a person can do | Decoupling; makes the brief's cross-module examples true | Yes | Decided |
 | TPD-10 | Candidates free for the core loop; employers pay first | Marketplace balance; blueprint `BR-XCT-027` | Yes | Recommended; prices and launch policy stay with the owner (#50) |
+| TPD-11 | Keep the modular monolith; use layered and hexagonal boundaries, durable async processing, and selective CQRS; defer microservices | Confirms ADR-001/015/017 and TPD-01/05/06 while avoiding premature distributed-system costs | Yes, by a later owner-approved ADR | Decided 2026-12-14; ADR-049. Direction only; implementation gaps remain |
 
 **Decided on 2026-11-26 under the owner's delegated authority.** Each item has a full record (options, pros and cons, decision, and the steps only the owner can run) in [`engineering/DECISIONS.md`](../engineering/DECISIONS.md#owner-delegated-decisions-2026-11-26):
 
@@ -1037,8 +1042,8 @@ The honesty and migration tests (`persistence-honesty`, `database-migrations`) a
 
 | Document | Relationship |
 | --- | --- |
-| [`SSOT.md`](../SSOT.md) | Intent of record; unchanged. This plan proposes wording (vision, wedge) and one text change (A.3) for the owner to ratify (T-021) |
-| [`ARCHITECTURE.md`](../ARCHITECTURE.md) | As-built; unchanged. When a slice ships, it updates ARCHITECTURE in the same PR |
+| [`SSOT.md`](../SSOT.md) | Intent of record; §12.19 records the owner-approved architecture composition from ADR-049; remaining vendor and historical intent conflicts are not silently rewritten |
+| [`ARCHITECTURE.md`](../ARCHITECTURE.md) | As-built topology and constraints; ADR-049 records the selected architecture composition. Update it when implementation boundaries change |
 | [`blueprint/`](../blueprint/README.md) | Full intended specification; unchanged and still unratified. This plan chooses an order through it, adds five modules it lacks (SKG, IMP, GOL, PREP, COM), and parks parts of REP |
 | [`mindmap/`](../mindmap/README.md) | Generated as-built hierarchy; regenerated after code changes. The audit numbers in §2 come from it |
 | [`governance/IMPLEMENTATION_TRACKER.md`](../governance/IMPLEMENTATION_TRACKER.md) | Holds the work items (T-021 to T-033) and their state. This plan holds the reasoning |
