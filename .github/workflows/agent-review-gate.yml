@@ -6,7 +6,7 @@ name: Agent review gate
 # PR head SHA, while validating the base SHA/ref as part of the review identity.
 on:
   workflow_run:
-    workflows: ["CI"]
+    workflows: ['CI']
     types: [completed]
   push:
     branches: [main]
