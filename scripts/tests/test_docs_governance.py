@@ -150,6 +150,10 @@ class DocumentationGovernanceTests(unittest.TestCase):
         })
         self.assertEqual(report["feature_graph"]["cycles"], [["F-45", "F-115", "F-45"]])
         self.assertEqual(len(report["feature_graph"]["phase_inversions"]), 24)
+        self.assertEqual(report["traceability"]["rows"], 305)
+        self.assertEqual(report["traceability"]["reference_count"], 3787)
+        self.assertEqual(report["traceability"]["ledger_id_count"], 9497)
+        self.assertFalse(report["traceability"]["has_requirement_acceptance_columns"])
 
 
 if __name__ == "__main__":
