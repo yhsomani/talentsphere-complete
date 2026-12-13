@@ -257,6 +257,11 @@ if (!governanceWorkflow.includes("pull_request:") || governanceWorkflow.includes
 }
 
 const codexWorkflow = readFileSync(".github/workflows/codex-review.yml", "utf8");
+if (!codexWorkflow.includes('comments=$(gh api --paginate') ||
+    !codexWorkflow.includes('codex_state_comment=$(jq --arg sha "$SHA"') ||
+    codexWorkflow.includes('codex_state_comment=$(jq -s --arg sha "$SHA"')) {
+  fail("Codex retry must parse the flattened paginated comments array as one JSON value, not as a stream of arrays.");
+}
 if (!codexWorkflow.includes('gh pr view "$PR" --repo "$REPO" --json isDraft --jq')) {
   fail("Codex review workflow must inspect the live pull-request draft state.");
 }
