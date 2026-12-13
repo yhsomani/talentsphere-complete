@@ -263,7 +263,7 @@ if (!codexWorkflow.includes('repos/${REPO}/pulls/${PR}') || !codexWorkflow.inclu
 if (!codexWorkflow.includes("edited") || !codexWorkflow.includes("changes.base")) {
   fail("Codex review must be requested again when the PR base branch is edited.");
 }
-if (!codexWorkflow.includes("push:") || !codexWorkflow.includes("request-after-base-advance") || !codexWorkflow.includes("Reviewed base:")) {
+if (!codexWorkflow.includes("push:") || !codexWorkflow.includes("request-after-base-advance") || !codexWorkflow.includes("Reviewed base:") || !codexWorkflow.includes("codex-review-request:") || !codexWorkflow.includes("REQUESTED_AT")) {
   fail("Codex must be re-requested when a target branch advances, with exact head and base revisions.");
 }
 if (!codexWorkflow.includes("Reviewed head: ${SHA}")) {
@@ -276,7 +276,7 @@ for (const required of ["codex-review-state:v1", "has_unresolved_findings", "com
     fail(`Exact-head review gate is missing required marker: ${required}`);
   }
 }
-if (!reviewGate.includes("head_sha") || !reviewGate.includes("github.event.pull_request.base.sha") || !reviewGate.includes("github.event.head_commit.timestamp") || reviewGate.includes("actions/checkout")) {
+if (!reviewGate.includes("head_sha") || !reviewGate.includes("github.event.pull_request.base.sha") || !reviewGate.includes("codex-review-request:") || !reviewGate.includes("request_time") || reviewGate.includes("actions/checkout")) {
   fail("Trusted review gate must publish against the PR head, validate the base snapshot and never check out PR code.");
 }
 if (reviewGate.includes("\n  pull_request:")) {
