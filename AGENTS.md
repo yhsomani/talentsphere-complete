@@ -14,7 +14,7 @@ Classify before editing:
 - R3: authentication, authorization, RLS, payments, personal data, secrets handling, production configuration, every SQL migration (including additive), public contracts and security controls. Explicit owner approval before implementation and independent review. A broad repository-improvement request does not authorize a migration.
 - R4: production deployment/data mutation/deletion, credential rotation or irreversible operations. Never execute without specific authorization and safeguards.
 
-Ask if authorization is unclear. Ask one focused question when missing facts change correctness or scope; otherwise state a reversible assumption and continue. Preserve others' work; never stage, overwrite, reset or delete it, or expose/commit secrets or personal data. Do not commit generated output, caches or machine-local state.
+Ask if authorization is unclear. Ask one focused question when missing facts change correctness or scope; otherwise state a reversible assumption. Preserve other work; never stage, overwrite, reset or delete it, or expose/commit secrets or personal data. Do not commit generated output, caches or machine-local state.
 
 ## Repository map
 
@@ -79,7 +79,7 @@ docs/engineering/CODE_REVIEW_SPEC.md owns detailed review method and finding for
 - Silence is not a clean review. Workflows retry Codex and fail closed.
 - Never approve or merge. CI success, old reviews and unverified bot comments are not review evidence.
 - Keep actionable findings in PR threads; create issues only for durable follow-up work with distinct ownership/scope.
-- The trusted pull_request_target gate runs base code, never checks out PR code and verifies exact head/base evidence. Branch protection must require it; PRs cannot replace it. See .github/workflows/agent-review-gate.yml.
+- The trusted pull_request_target gate runs base code, never checks out PR code and verifies exact head/base evidence. The Public-repository Actions policy must explicitly allow this event. Branch protection must require its check; PRs cannot replace it. See .github/workflows/agent-review-gate.yml.
 
 ## Definition of done
 
