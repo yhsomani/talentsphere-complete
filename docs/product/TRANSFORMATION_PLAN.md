@@ -1044,7 +1044,7 @@ The honesty and migration tests (`persistence-honesty`, `database-migrations`) a
 
 | Document | Relationship |
 | --- | --- |
-| [`SSOT.md`](../SSOT.md) | Intent of record; §12.19 records the owner-approved architecture composition from ADR-049; remaining vendor and historical intent conflicts are not silently rewritten |
+| [`SSOT.md`](../SSOT.md) | Intent of record; §12.22 records the owner-approved architecture composition from ADR-049; remaining vendor and historical intent conflicts are not silently rewritten |
 | [`ARCHITECTURE.md`](../ARCHITECTURE.md) | As-built topology and constraints; ADR-049 records the selected architecture composition. Update it when implementation boundaries change |
 | [`blueprint/`](../blueprint/README.md) | Full intended specification; unchanged and still unratified. This plan chooses an order through it, adds five modules it lacks (SKG, IMP, GOL, PREP, COM), and parks parts of REP |
 | [`mindmap/`](../mindmap/README.md) | Generated as-built hierarchy; regenerated after code changes. The audit numbers in §2 come from it |
