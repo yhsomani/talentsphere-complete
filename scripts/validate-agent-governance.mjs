@@ -290,6 +290,9 @@ for (const required of ["BASE_SHA", "git show", "EAEIAS-NNNN", "P0 to P2", "Outc
 if (fallbackWorkflow.includes("AGENTS.md (\"Review guidelines\")")) {
   fail("Claude fallback must not read policy from the untrusted PR head.");
 }
+for (const required of ["Replace PR-authored agent context with trusted base context", 'git checkout "${BASE_SHA}" -- "$path"', "cmp -s CLAUDE.md", "git show HEAD_SHA:path"]) {
+  if (!fallbackWorkflow.includes(required)) fail(`Claude fallback must neutralize PR-authored auto-loaded context: missing ${required}`);
+}
 if (fallbackWorkflow.includes("actions: write") ||
     fallbackWorkflow.includes("dispatch-review-gate:") ||
     !fallbackWorkflow.includes("Outcome: NO ISSUES FOUND")) {
