@@ -284,7 +284,7 @@ if (!codexWorkflow.includes("Reviewed head: ${SHA}")) {
 }
 
 const reviewGate = readFileSync(".github/workflows/agent-review-gate.yml", "utf8");
-for (const required of ["workflow_run:", 'workflows: ["CI"]', "workflow_run.event == 'pull_request'", "workflow_run.pull_requests[0].head.sha", "workflow_run.pull_requests[0].base.sha", "CI_CONCLUSION", "CI_RUN_ID", "actions/workflows/ci.yml", "actions/runs/", ".workflow_id", ".path", "codex-review-state:v1", "has_unresolved_findings", "completed", "verify-claude-fallback-artifact.sh", "actions: read", "github-actions[bot]", "push:", "checks: write", "check-runs", "EVENT_BASE_SHA", "EVENT_BASE_REF", "verify-open-prs-after-base-advance", "conclusion:\"stale\"", "sleep 30"]) {
+for (const required of ["workflow_run:", "workflows: ['CI']", "workflow_run.event == 'pull_request'", "workflow_run.pull_requests[0].head.sha", "workflow_run.pull_requests[0].base.sha", "CI_CONCLUSION", "CI_RUN_ID", "actions/workflows/ci.yml", "actions/runs/", ".workflow_id", ".path", "codex-review-state:v1", "has_unresolved_findings", "completed", "verify-claude-fallback-artifact.sh", "actions: read", "github-actions[bot]", "push:", "checks: write", "check-runs", "EVENT_BASE_SHA", "EVENT_BASE_REF", "verify-open-prs-after-base-advance", "conclusion:\"stale\"", "sleep 30"]) {
   if (!reviewGate.includes(required)) fail(`Exact-head review gate is missing required marker: ${required}`);
 }
 if (!reviewGate.includes("codex-review-request:") ||
@@ -301,7 +301,17 @@ if (!reviewGate.includes("codex-review-request:") ||
     (reviewGate.match(/actions: read/g) ?? []).length < 2) {
   fail("Trusted gate must fail closed on CI errors, use only trusted base code, and accept Claude solely through verified workflow artifacts.");
 }
-if (!fallbackVerifier.includes('.event == "issue_comment" or .event == "workflow_run"') ||
+const fallbackVerifier = readFileSync("scripts/verify-claude-fallback-artifact.sh", "utf8");
+const validatorSource = readFileSync("scripts/validate-agent-governance.mjs", "utf8");
+const fallbackVerifierDeclarationIndex = validatorSource.indexOf("\nconst fallbackVerifier = readFileSync");
+const fallbackVerifierFirstUseIndex = validatorSource.indexOf("\nif (!fallbackVerifier.includes");
+if (fallbackVerifierDeclarationIndex < 0 ||
+    fallbackVerifierFirstUseIndex < 0 ||
+    fallbackVerifierDeclarationIndex > fallbackVerifierFirstUseIndex) {
+  fail("Governance validator must initialize the fallback verifier before its first assertion.");
+}
+if (!fallbackVerifier.includes('.event == "issue_comment" and .head_branch == $default_branch') ||
+    !fallbackVerifier.includes('.event == "workflow_run"') ||
     !fallbackVerifier.includes('.head_branch == $default_branch') ||
     !fallbackVerifier.includes('.workflow_id == $workflow_id')) {
   fail("Trusted fallback artifact verifier must accept only successful runs of the default-branch fallback workflow, including its workflow_run route.");
@@ -310,7 +320,6 @@ if (reviewGate.includes("\n  pull_request:")) {
   fail("The required review gate must not run from PR-supplied pull_request workflow code.");
 }
 
-const fallbackVerifier = readFileSync("scripts/verify-claude-fallback-artifact.sh", "utf8");
 for (const required of ["actions/workflows/claude-fallback-review.yml", "issue_comment", "workflow_run", "workflow_id", "head_branch", "claude-fallback-review.yml", "conclusion", "claude-fallback-review-result:v1", "NO ISSUES FOUND", "CHANGES REQUESTED", "gh run download"]) {
   if (!fallbackVerifier.includes(required)) fail(`Trusted fallback artifact verifier is missing: ${required}`);
 }
@@ -341,6 +350,26 @@ if (!fallbackWorkflow.includes("':(glob)**/AGENTS.md'") ||
 }
 if (fallbackWorkflow.includes("AGENTS.md (\\\"Review guidelines\\\")")) {
   fail("Claude fallback must not read policy from the untrusted PR head.");
+}
+const restoreStepStart = fallbackWorkflow.indexOf("Restore trusted instructions and sanitize the review workspace");
+const restoreStepEnd = fallbackWorkflow.indexOf("\n      - name:", restoreStepStart + 1);
+const restoreStep = restoreStepStart >= 0 ? fallbackWorkflow.slice(restoreStepStart, restoreStepEnd > restoreStepStart ? restoreStepEnd : undefined) : "";
+const restorePatternLine = restoreStep.split("\n").find((line) => line.includes("grep -zE"));
+if (!fallbackWorkflow.includes("WORKFLOW_BASE_SHA:")) {
+  fail("Claude fallback must capture the workflow-run base SHA before comparing the exact head/base pair.");
+}
+if (!restorePatternLine ||
+    !restorePatternLine.includes("CLAUDE\\.local") ||
+    restorePatternLine.includes("CLAUDE\\\\.local") ||
+    !restorePatternLine.includes(")\\.md")) {
+  fail("Claude fallback must restore trusted instruction files using correctly escaped extended regular expressions.");
+}
+const restoreExpectedShaCount = restoreStep.split("\n").filter((line) => line.trim().startsWith("EXPECTED_SHA:")).length;
+const restoreFindLines = restoreStep.split("\n").filter((line) => line.trim().startsWith("find ."));
+if (restoreExpectedShaCount !== 1 || restoreFindLines.length !== 3 ||
+    !restoreFindLines[0].includes(" \\( ") || !restoreFindLines[0].includes(" \\) -delete") ||
+    !restoreFindLines[1].includes(" \\( ") || !restoreFindLines[1].includes(" \\) -prune")) {
+  fail("Claude fallback restore/sanitization step must define one expected SHA and valid find-expression grouping.");
 }
 const claudeArgsLine = fallbackWorkflow.split("\n").find((line) => line.includes("--allowedTools"));
 if (!claudeArgsLine || !claudeArgsLine.includes('--allowedTools "Read,Grep,Glob"') || /Bash\(/.test(claudeArgsLine)) {

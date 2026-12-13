@@ -53,6 +53,7 @@ jobs:
           COMMENT_ID: ${{ github.event.comment.id || '' }}
           TRIGGER: ${{ github.event_name }}
           WORKFLOW_HEAD_SHA: ${{ github.event.workflow_run.pull_requests[0].head.sha || '' }}
+          WORKFLOW_BASE_SHA: ${{ github.event.workflow_run.pull_requests[0].base.sha || '' }}
           HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' || secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
         run: |
           set -euo pipefail
@@ -196,7 +197,6 @@ jobs:
         env:
           EXPECTED_SHA: ${{ steps.pr.outputs.sha }}
           BASE_SHA: ${{ steps.pr.outputs.base_sha }}
-          EXPECTED_SHA: ${{ steps.pr.outputs.sha }}
         run: |
           set -euo pipefail
           git rm -r -q -f --ignore-unmatch -- \
@@ -204,7 +204,7 @@ jobs:
             ':(glob)**/AGENTS.md' ':(glob)**/CLAUDE.md' ':(glob)**/CLAUDE.local.md' ':(glob)**/GEMINI.md' \
             ':(glob)**/.claude/**' ':(glob)**/.agents/**' ':(glob)**/.gemini/**'
           git ls-tree -r -z --name-only "$BASE_SHA" |
-            { grep -zE '(^|/)(AGENTS|CLAUDE|CLAUDE\\.local|GEMINI)\\.md$|(^|/)\\.claude/|(^|/)\\.agents/|(^|/)\\.gemini/|(^|/)\\.mcp\\.json$' || true; } |
+            { grep -zE '(^|/)(AGENTS|CLAUDE|CLAUDE\.local|GEMINI)\.md$|(^|/)\.claude/|(^|/)\.agents/|(^|/)\.gemini/|(^|/)\.mcp\.json$' || true; } |
             xargs -0 -r git checkout -q "$BASE_SHA" --
 
           mkdir -p .review-input
@@ -215,8 +215,8 @@ jobs:
             ':(exclude)**/credentials*.json' ':(exclude)**/*.pem' ':(exclude)**/*.key' \
             > .review-input/PR_DIFF.patch
           git diff --name-only "${BASE_SHA}" "${EXPECTED_SHA}" -- . > .review-input/changed-files.txt
-          find . -path './.git' -prune -o -type f \\( -name '.env' -o \\( -name '.env.*' ! -name '.env.example' ! -name '.env.sample' \\) -o -name 'credentials*.json' -o -name '*.pem' -o -name '*.key' -o -name '*.p12' -o -name '*.pfx' \\) -delete
-          find . -path './.git' -prune -o -type d \\( -name secrets -o -name .ssh \\) -prune -exec rm -rf {} +
+          find . -path './.git' -prune -o -type f \( -name '.env' -o \( -name '.env.*' ! -name '.env.example' ! -name '.env.sample' \) -o -name 'credentials*.json' -o -name '*.pem' -o -name '*.key' -o -name '*.p12' -o -name '*.pfx' \) -delete
+          find . -path './.git' -prune -o -type d \( -name secrets -o -name .ssh \) -prune -exec rm -rf {} +
           find . -path './.git' -prune -o -type l -delete
       - name: Claude review
         id: claude
