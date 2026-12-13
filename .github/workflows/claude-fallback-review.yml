@@ -57,6 +57,7 @@ jobs:
           info=$(gh api "repos/${REPO}/pulls/${PR}")
           sha=$(jq -r .head.sha <<<"$info" | tr '[:upper:]' '[:lower:]')
           base_sha=$(jq -r .base.sha <<<"$info" | tr '[:upper:]' '[:lower:]')
+          echo "pr_number=$PR" >> "$GITHUB_OUTPUT"
           comments=$(gh api --paginate "repos/${REPO}/issues/${PR}/comments" --jq '.[]')
 
           if [ "$TRIGGER" = "issue_comment" ]; then
@@ -200,7 +201,7 @@ jobs:
           allowed_bots: chatgpt-codex-connector
           prompt: |
             REPO: ${{ github.repository }}
-            PR NUMBER: ${{ github.event.issue.number }}
+            PR NUMBER: ${{ steps.pr.outputs.pr_number }}
             HEAD COMMIT: ${{ steps.pr.outputs.sha }}
             TRUSTED BASE COMMIT: ${{ steps.pr.outputs.base_sha }}
 
@@ -234,7 +235,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
-          PR: ${{ github.event.issue.number }}
+          PR: ${{ steps.pr.outputs.pr_number }}
           SHA: ${{ steps.pr.outputs.sha }}
           BASE_SHA: ${{ steps.pr.outputs.base_sha }}
           SIGNAL_SHA: ${{ steps.pr.outputs.signal_sha }}
