@@ -271,13 +271,17 @@ if (!codexWorkflow.includes("Reviewed head: ${SHA}")) {
 }
 
 const reviewGate = readFileSync(".github/workflows/agent-review-gate.yml", "utf8");
-for (const required of ["codex-review-state:v1", "has_unresolved_findings", "completed", "claude-fallback-review:", "github-actions[bot]", "Outcome: NO ISSUES FOUND", "pull_request_target", "push:", "checks: write", "check-runs", "EVENT_BASE_SHA", "EVENT_BASE_REF", "edited", "verify-open-prs-after-base-advance", "conclusion:\"stale\"", "sleep 30"]) {
+for (const required of ["codex-review-state:v1", "has_unresolved_findings", "completed", "claude-fallback-review:", "github-actions[bot]", "Outcome: NO ISSUES FOUND", "workflow_run:", "workflows: [\"CI\"]", "workflow_run.event == 'pull_request'", "workflow_run.conclusion == 'success'", "push:", "checks: write", "check-runs", "EVENT_BASE_SHA", "EVENT_BASE_REF", "workflow_run.head_sha", "workflow_run.pull_requests[0].base.sha", "verify-open-prs-after-base-advance", "conclusion:\"stale\"", "sleep 30"]) {
   if (!reviewGate.includes(required)) {
     fail(`Exact-head review gate is missing required marker: ${required}`);
   }
 }
-if (!reviewGate.includes("head_sha") || !reviewGate.includes("github.event.pull_request.base.sha") || !reviewGate.includes("codex-review-request:") || !reviewGate.includes("request_time") || !reviewGate.includes("Reviewed base:") || reviewGate.includes("actions/checkout")) {
-  fail("Trusted review gate must publish against the PR head, validate the base snapshot and never check out PR code.");
+if (!reviewGate.includes("head_sha") || !reviewGate.includes("github.event.workflow_run.pull_requests[0].base.sha") || !reviewGate.includes("github.event.workflow_run.head_sha") || !reviewGate.includes("codex-review-request:") || !reviewGate.includes("request_time") || !reviewGate.includes("Reviewed base:") || reviewGate.includes("actions/checkout") || reviewGate.includes("pull_request_target")) {
+  fail("Trusted review gate must run from default-branch workflow_run code, validate exact head/base and never check out PR code.");
+}
+const ciWorkflow = readFileSync(".github/workflows/ci.yml", "utf8");
+if (!ciWorkflow.includes("types: [opened, reopened, ready_for_review, synchronize, edited]")) {
+  fail("CI must run on PR base edits so the trusted workflow_run review gate revalidates the new diff.");
 }
 if (reviewGate.includes("\n  pull_request:")) {
   fail("The required review gate must not run from PR-supplied pull_request workflow code.");
