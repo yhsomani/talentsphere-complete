@@ -175,6 +175,17 @@ if (!/R0:/.test(agents) || !/R4:/.test(agents)) {
 if (!agents.includes("CODE_REVIEW_SPEC.md") || !agents.includes("agent-review-gate.yml") || !agents.includes("Public-repository Actions policy must explicitly allow this event")) {
   fail("AGENTS.md must delegate detailed review procedure and identify the exact-head review gate.");
 }
+if (!agents.includes("trusted workflow must publish a matching clean result artifact") || !agents.includes("A bot comment alone is not gate evidence.")) {
+  fail("AGENTS.md must require trusted fallback evidence and reject comment-only gate signals.");
+}
+const reviewSpec = readFileSync("docs/engineering/CODE_REVIEW_SPEC.md", "utf8");
+if (!reviewSpec.includes("result artifact bound to the exact PR, head and base") || !reviewSpec.includes("A comment alone is not evidence.")) {
+  fail("CODE_REVIEW_SPEC.md must require exact-head/base trusted fallback artifact evidence.");
+}
+const gapRegister = readFileSync("docs/governance/GAP_REGISTER.md", "utf8");
+if (!gapRegister.includes("trusted default-branch workflow") || !gapRegister.includes("pull_request_target")) {
+  fail("GAP_REGISTER.md must record current trusted fallback and review-gate limitations.");
+}
 if (/RETICLE\.md/.test(agents)) {
   fail("AGENTS.md references the absent RETICLE.md file; use the tracked Claude command instead.");
 }
