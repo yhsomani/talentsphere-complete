@@ -115,26 +115,42 @@ jobs:
           # Claude action starts. If a path did not exist at base, remove the
           # PR-introduced version so it cannot inject instructions.
           paths=(
-            AGENTS.md CLAUDE.md GEMINI.md
             .gemini .claude .cursor
             .github/copilot-instructions.md
-            apps/api/AGENTS.md apps/api/CLAUDE.md
-            apps/web/AGENTS.md apps/web/CLAUDE.md
-            apps/worker/AGENTS.md apps/worker/CLAUDE.md
-            packages/contracts/AGENTS.md packages/contracts/CLAUDE.md
-            packages/domain/AGENTS.md packages/domain/CLAUDE.md
-            tests/AGENTS.md tests/CLAUDE.md
-            supabase/migrations/AGENTS.md supabase/migrations/CLAUDE.md
+            docs/engineering/CODE_REVIEW_SPEC.md
           )
           for path in "${paths[@]}"; do
-            # Remove the PR version first so files introduced only by the PR
-            # cannot survive a directory restore from the trusted base.
             rm -rf -- "$path"
             if git cat-file -e "${BASE_SHA}:${path}" 2>/dev/null; then
               git checkout "${BASE_SHA}" -- "$path"
               git diff --quiet "${BASE_SHA}" -- "$path"
             fi
           done
+
+          # Discover all instruction files at every depth in both trees. This
+          # catches PR-added paths such as apps/api/src/CLAUDE.md, not only the
+          # currently known subsystem roots.
+          head_instruction_paths=$(git ls-tree -r --name-only "${EXPECTED_SHA}" | grep -E '(^|/)(AGENTS|CLAUDE|GEMINI)\.md$' || true)
+          base_instruction_paths=$(git ls-tree -r --name-only "${BASE_SHA}" | grep -E '(^|/)(AGENTS|CLAUDE|GEMINI)\.md$' || true)
+
+          while IFS= read -r path; do
+            [ -n "$path" ] || continue
+            if ! grep -Fxq -- "$path" <<<"${base_instruction_paths}"; then
+              rm -f -- "$path"
+            fi
+          done <<<"${head_instruction_paths}"
+
+          while IFS= read -r path; do
+            [ -n "$path" ] || continue
+            git checkout "${BASE_SHA}" -- "$path"
+            cmp -s "$path" <(git show "${BASE_SHA}:$path")
+          done <<<"${base_instruction_paths}"
+
+          worktree_instruction_paths=$(find . -type f \( -name AGENTS.md -o -name CLAUDE.md -o -name GEMINI.md \) -not -path './.git/*' | sed 's#^\./##' | sort)
+          if [ "${worktree_instruction_paths}" != "$(printf '%s\n' "${base_instruction_paths}" | sed '/^$/d' | sort)" ]; then
+            echo "::error::The reviewer workspace instruction inventory does not match the trusted base."
+            exit 1
+          fi
           test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
           cmp -s AGENTS.md <(git show "${BASE_SHA}:AGENTS.md")
           cmp -s CLAUDE.md <(git show "${BASE_SHA}:CLAUDE.md")
