@@ -146,8 +146,9 @@ jobs:
             cmp -s "$path" <(git show "${BASE_SHA}:$path")
           done <<<"${base_instruction_paths}"
 
-          worktree_instruction_paths=$(find . -type f \( -name AGENTS.md -o -name CLAUDE.md -o -name GEMINI.md \) -not -path './.git/*' | sed 's#^\./##' | sort)
-          if [ "${worktree_instruction_paths}" != "$(printf '%s\n' "${base_instruction_paths}" | sed '/^$/d' | sort)" ]; then
+          worktree_instruction_paths=$(find . -type f \( -name AGENTS.md -o -name CLAUDE.md -o -name GEMINI.md \) -not -path './.git/*' | sed 's#^\./##' | LC_ALL=C sort)
+          expected_instruction_paths=$(printf '%s\n' "${base_instruction_paths}" | sed '/^$/d' | LC_ALL=C sort)
+          if [ "${worktree_instruction_paths}" != "${expected_instruction_paths}" ]; then
             echo "::error::The reviewer workspace instruction inventory does not match the trusted base."
             exit 1
           fi
