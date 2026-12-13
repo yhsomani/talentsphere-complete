@@ -15,15 +15,15 @@
 
 ## Validation
 
-| Check | Result | Exact command / run |
-|---|---|---|
-| Typecheck | NOT RUN | |
-| Lint | NOT RUN | |
-| Unit | NOT RUN | |
-| Integration | NOT RUN | |
-| Security | NOT RUN | |
-| PostgreSQL | NOT RUN | |
-| E2E / accessibility / performance | NOT RUN | |
+| Check                              | Result  | Exact command / run |
+| ---------------------------------- | ------- | ------------------- |
+| Typecheck                          | NOT RUN |                     |
+| Lint                               | NOT RUN |                     |
+| Unit                               | NOT RUN |                     |
+| Integration                        | NOT RUN |                     |
+| Security                           | NOT RUN |                     |
+| PostgreSQL                         | NOT RUN |                     |
+| E2E / accessibility / performance | NOT RUN |                     |
 
 ## Security, data and operations
 
