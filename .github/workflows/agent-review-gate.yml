@@ -91,7 +91,15 @@ jobs:
             fi
 
             comments=$(gh api --paginate "repos/${REPO}/issues/${PR}/comments" --jq '.[]')
-            codex_ready=$(jq -s --arg sha "${head}" --arg since "${EVENT_UPDATED_AT}" '
+            request_marker="<!-- codex-review-request:${EVENT_SHA}:${EVENT_BASE_SHA} -->"
+            request_comment=$(jq -s --arg marker "${request_marker}" '[ .[] | select(.user.login == "github-actions[bot]") | select((.body // "") | contains($marker)) ] | last // null' <<<"${comments}")
+            request_time=$(jq -r '.created_at // .updated_at // ""' <<<"${request_comment}")
+            if [ "${request_comment}" = "null" ] || [ -z "${request_time}" ]; then
+              echo "Waiting for exact head/base Codex request marker." | tee -a "${GITHUB_STEP_SUMMARY}"
+              if [ "${attempt}" -lt 110 ]; then sleep 30; fi
+              continue
+            fi
+            codex_ready=$(jq -s --arg sha "${head}" --arg since "${request_time}" '
               [ .[]
                 | select(.user.login == "chatgpt-codex-connector[bot]")
                 | select((.created_at // "") >= $since or (.updated_at // "") >= $since)
@@ -103,7 +111,7 @@ jobs:
                 | select(.code_review.has_unresolved_findings == false)
               ] | length
             ' <<<"${comments}")
-            claude_ready=$(jq -s --arg marker "<!-- claude-fallback-review:${head}:${base_sha} -->" --arg since "${EVENT_UPDATED_AT}" '
+            claude_ready=$(jq -s --arg marker "<!-- claude-fallback-review:${head}:${base_sha} -->" --arg since "${request_time}" '
               [ .[]
                 | select(.user.login == "github-actions[bot]")
                 | select((.created_at // "") >= $since)
@@ -245,7 +253,15 @@ jobs:
             fi
 
             comments=$(gh api --paginate "repos/${REPO}/issues/${PR}/comments" --jq '.[]')
-            codex_state=$(jq -s --arg sha "${head}" --arg since "${EVENT_UPDATED_AT}" '
+            request_marker="<!-- codex-review-request:${EVENT_SHA}:${EVENT_BASE_SHA} -->"
+            request_comment=$(jq -s --arg marker "${request_marker}" '[ .[] | select(.user.login == "github-actions[bot]") | select((.body // "") | contains($marker)) ] | last // null' <<<"${comments}")
+            request_time=$(jq -r '.created_at // .updated_at // ""' <<<"${request_comment}")
+            if [ "${request_comment}" = "null" ] || [ -z "${request_time}" ]; then
+              echo "Waiting for exact head/base Codex request marker." | tee -a "${GITHUB_STEP_SUMMARY}"
+              if [ "${attempt}" -lt 110 ]; then sleep 30; fi
+              continue
+            fi
+            codex_state=$(jq -s --arg sha "${head}" --arg since "${request_time}" '
               [ .[]
                 | select(.user.login == "chatgpt-codex-connector[bot]")
                 | select((.created_at // "") >= $since or (.updated_at // "") >= $since)
@@ -267,7 +283,7 @@ jobs:
             fi
 
             marker="<!-- claude-fallback-review:${head}:${base_sha} -->"
-            claude_comment=$(jq -s --arg marker "${marker}" --arg since "${EVENT_UPDATED_AT}" '
+            claude_comment=$(jq -s --arg marker "${marker}" --arg since "${request_time}" '
               [ .[]
                 | select(.user.login == "github-actions[bot]")
                 | select((.created_at // "") >= $since)
