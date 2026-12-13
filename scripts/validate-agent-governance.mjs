@@ -346,7 +346,8 @@ if (fallbackWorkflow.includes("actions: write") ||
 
 const ciWorkflow = readFileSync(".github/workflows/ci.yml", "utf8");
 if (!ciWorkflow.includes("types: [opened, reopened, ready_for_review, synchronize, edited]") ||
-    !ciWorkflow.includes("node --test scripts/tests/verify-claude-fallback-artifact.test.mjs")) {
+    !ciWorkflow.includes("node --test scripts/tests/verify-claude-fallback-artifact.test.mjs") ||
+    !ciWorkflow.includes("YAML.parse_file")) {
   fail("CI must run on PR base edits and execute the trusted fallback artifact verifier tests.");
 }
 
