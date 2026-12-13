@@ -130,6 +130,24 @@ class DocumentationGovernanceTests(unittest.TestCase):
         report = traceability_reference_report(matrix, ledger)
         self.assertEqual(report["ledger_duplicate_ids"], ["FEAT-001"])
 
+    def test_traceability_matrix_rejects_malformed_id_field_values(self):
+        matrix = TRACEABILITY_HEADER + chr(10) + ",".join(
+            ["", "FEAT-ABC", "", "", "", "", "", "", "", ""]
+        ) + chr(10)
+        ledger = {"ids": {}}
+        report = traceability_reference_report(matrix, ledger)
+        self.assertEqual(report["invalid_tokens"], [
+            {"row": 2, "field": "feature_id", "value": "FEAT-ABC"}
+        ])
+
+    def test_traceability_matrix_detects_requirement_acceptance_columns(self):
+        header = TRACEABILITY_HEADER + ",acceptance_criteria_ids"
+        row = ",".join(["", "FEAT-001", "", "", "", "", "", "", "", "", "AC-001"])
+        matrix = header + chr(10) + row + chr(10)
+        ledger = {"ids": {"feature": "FEAT-001", "criterion": "AC-001"}}
+        report = traceability_reference_report(matrix, ledger)
+        self.assertTrue(report["has_requirement_acceptance_columns"])
+
     def test_traceability_matrix_does_not_claim_acceptance_coverage(self):
         matrix = TRACEABILITY_HEADER + chr(10) + ",".join(
             ["", "FEAT-001", "", "", "", "", "", "", "", "TEST-001"]
