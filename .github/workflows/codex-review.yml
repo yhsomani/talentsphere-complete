@@ -70,7 +70,7 @@ jobs:
           gh api -X POST "repos/${REPO}/issues/${PR}/comments" \
             -f body="@codex review
 
-          Automatic request for head ${SHA} against base ${BASE_SHA}. Review the complete PR diff against that base. Report verified findings with severity, file and line, defect rationale and verification evidence. Finish with the Codex Review Summary and include the exact line Reviewed head: ${SHA}. <!-- codex-review-request:${SHA}:${BASE_SHA} -->"
+          Automatic request for head ${SHA} against base ${BASE_SHA}. Review the complete PR diff against that base. Report verified findings with severity, file and line, defect rationale and verification evidence. Finish with the Codex Review Summary and include the exact lines Reviewed head: ${SHA} and Reviewed base: ${BASE_SHA}. <!-- codex-review-request:${SHA}:${BASE_SHA} -->"
           echo "requested_at=${requested_at}" >> "$GITHUB_OUTPUT"
           echo "Posted @codex review for head ${SHA} against base ${BASE_SHA}." | tee -a "$GITHUB_STEP_SUMMARY"
 
@@ -106,7 +106,7 @@ jobs:
             gh api -X POST "repos/${REPO}/issues/${PR}/comments" \
               -f body="@codex review
 
-          Retry ${attempt} of 2: no Codex reply for head ${SHA} against base ${BASE_SHA}. Review the complete PR diff against that base. Include the exact line Reviewed head: ${SHA} in the Codex Review Summary. <!-- codex-review-request:${SHA}:${BASE_SHA} -->"
+          Retry ${attempt} of 2: no Codex reply for head ${SHA} against base ${BASE_SHA}. Review the complete PR diff against that base. Include the exact lines Reviewed head: ${SHA} and Reviewed base: ${BASE_SHA} in the Codex Review Summary. <!-- codex-review-request:${SHA}:${BASE_SHA} -->"
           done
           echo "::warning::Codex did not answer after two retries; this PR revision is unreviewed." | tee -a "$GITHUB_STEP_SUMMARY"
           gh api -X POST "repos/${REPO}/issues/${PR}/comments" \
