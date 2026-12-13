@@ -84,7 +84,7 @@ At the inventory baseline:
 
 - Feature register: 173 unique feature rows; all dependency references resolve to a feature ID.
 - Feature dependency graph: one cycle, `F-45 → F-115 → F-45`.
-- Feature phase-order scan: 24 dependency/phase inversions remain when prerequisites are compared with the dependent feature's earliest declared phase. Phase metadata is not uniform: five bounded ranges (`Ph2–3` etc.), four slash-multi labels (`Ph1/2` or `Ph1/Ph4`), five open-ended labels (`PhN+`), and two missing phase values (`F-38`, `F-39`). Four dependency edges touch slash-multi labels and are reported as ambiguous rather than assigned an inferred order. No phase or dependency has been changed by this inventory.
+- Feature phase-order scan: 24 dependency/phase inversions remain when prerequisites are compared with the dependent feature's earliest declared phase. Phase metadata is not uniform: five bounded ranges (`Ph2–3` etc.), four slash-multi labels (`Ph1/2` or `Ph1/Ph4`), five open-ended labels (`PhN+`), and two missing phase values (`F-38`, `F-39`). Five dependency edges touch slash-multi labels and are reported as ambiguous rather than assigned an inferred order. No phase or dependency has been changed by this inventory.
 - Business-rule register: 248 unique rows; first 35 use two-digit labels and the rest use three-digit labels.
 - Journey register: 28 unique rows.
 - SSOT gap rows: 38. Governance gap rows: 143. Exact overlapping IDs: 25.
