@@ -92,6 +92,19 @@ At the inventory baseline:
 
 This is a documentation inventory, not a verification of application behavior, requirement completeness, gap closure, test coverage, blueprint ratification, or release readiness. The dependency findings require owner disposition before the graph can be treated as valid for sequencing.
 
+## 8. Existing generated traceability inventory
+
+The existing generated [TRACEABILITY_MATRIX.csv](../mindmap/quality/TRACEABILITY_MATRIX.csv) is a technical association view, not a requirements/acceptance register. At the assessment baseline it contains:
+
+- 305 data rows and these columns: `journey_ids`, `feature_id`, `screen_ids`, `component_ids`, `interaction_ids`, `api_id`, `api`, `rule_ids`, `service_ids`, `db_ids`, `test_ids`, `status`, `confidence`, and `durability`.
+- 3,787 identifier references across the ID-bearing columns. Each reference resolves to one of the 9,497 unique IDs in [ID_LEDGER.json](../mindmap/master/ID_LEDGER.json), and the ID prefix agrees with its column type.
+- No functional-requirement (`FR-*`) or acceptance-criterion (`AC-*`) columns or IDs. The matrix therefore cannot prove requirement-to-criterion coverage or that a linked test asserts a criterion.
+- Execution evidence in [EXECUTION_RESULTS.json](../mindmap/quality/EXECUTION_RESULTS.json) is tied to `e2fac96d8384bb65171e7fdc480813f8a49d7533` (2026-12-09). This is historical evidence, not a pass on the current source revision.
+
+The graph generator documents its evidence convention: source files must cite a documented `F-*`, `J-*` or `BR-*` ID to create an implementation/test edge. That is useful linkage, but it is not semantic proof that every relevant behavior or acceptance criterion is covered. A generated relation must never be promoted to `ASSERTION_VERIFIED` without criterion-level evidence on the exact source revision.
+
+This inventory is a reproducibility check only. Do not add manual requirement/acceptance columns to the generated CSV or edit the generated artifacts by hand. A future source model for atomic requirements and acceptance criteria requires a documented owner decision and a generator change in a separate engineering scope.
+
 ## 8. Change control
 
 Update this crosswalk only when a canonical source register changes. Record the exact source commit, recompute each affected source set and overlap, preserve prior IDs, and review the diff against the owning documents. A count change is a signal to reconcile, not permission to rename or delete an identifier.
