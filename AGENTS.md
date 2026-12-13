@@ -63,7 +63,7 @@ Report exact commands/results. Run only relevant checks:
 - Browser subsets: pnpm test:a11y and pnpm test:performance.
 - Build: pnpm build (writes output); typecheck first for tests importing built workspace packages.
 - pnpm db:migrate and pnpm db:seed mutate DB state; disposable local/test DB only. Never use the local runner against hosted Supabase.
-- node scripts/release-preflight.mjs --mode=schema|operational|pre-00043 connects to the configured DB read-only; run only against an owner-authorized target.
+- Release preflight (read-only): run one command at a time: `node scripts/release-preflight.mjs --mode=schema`, `node scripts/release-preflight.mjs --mode=operational` or `node scripts/release-preflight.mjs --mode=pre-00043`. Each connects to the configured DB; use only an owner-authorized target.
 - pnpm format writes files; scope formatting narrowly.
 
 Inspect effects before installs, builds, migrations, seeds, deploys or target-DB checks.
