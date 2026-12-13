@@ -283,6 +283,9 @@ const ciWorkflow = readFileSync(".github/workflows/ci.yml", "utf8");
 if (!ciWorkflow.includes("types: [opened, reopened, ready_for_review, synchronize, edited]")) {
   fail("CI must run on PR base edits so the trusted workflow_run review gate revalidates the new diff.");
 }
+if (!ciWorkflow.includes("Validate governance workflow YAML syntax and formatting") || !ciWorkflow.includes("pnpm exec prettier --check") || !ciWorkflow.includes(".github/workflows/agent-review-gate.yml")) {
+  fail("CI must parse and format-check the trusted gate and related governance workflow YAML before merge.");
+}
 if (reviewGate.includes("\n  pull_request:")) {
   fail("The required review gate must not run from PR-supplied pull_request workflow code.");
 }
