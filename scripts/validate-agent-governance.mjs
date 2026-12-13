@@ -325,8 +325,15 @@ if (!fallbackWorkflow.includes("codex-review-request:${sha}:${base_sha}") ||
 if (fallbackWorkflow.includes("signal_shas") || fallbackWorkflow.includes("exactly one full 40-character commit SHA")) {
   fail("Claude fallback must not require a usage-limit comment to contain a commit SHA.");
 }
-if (!fallbackWorkflow.includes("':(glob)*/**/AGENTS.md'") || !fallbackWorkflow.includes("':(glob)*/**/CLAUDE.md'")) {
-  fail("Claude fallback must replace nested PR-head instruction files with the base versions.");
+if (!fallbackWorkflow.includes("Prepare sanitized read-only review workspace") ||
+    !fallbackWorkflow.includes("TRUSTED_AGENTS.md") ||
+    !fallbackWorkflow.includes("TRUSTED_CODE_REVIEW_SPEC.md") ||
+    !fallbackWorkflow.includes("PR_DIFF.patch") ||
+    !fallbackWorkflow.includes("changed-files.txt") ||
+    !fallbackWorkflow.includes("name AGENTS.md -o -name CLAUDE.md") ||
+    !fallbackWorkflow.includes("rm -rf .claude .agents .gemini") ||
+    !fallbackWorkflow.includes("find . -path './.git' -prune -o -type l -print0")) {
+  fail("Claude fallback must use base-trusted policy snapshots and a sanitized read-only diff, excluding PR-authored instructions, settings, secrets and symlinks.");
 }
 if (fallbackWorkflow.includes("AGENTS.md (\"Review guidelines\")")) {
   fail("Claude fallback must not read policy from the untrusted PR head.");
