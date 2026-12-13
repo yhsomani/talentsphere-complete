@@ -59,6 +59,10 @@ const trackedRuntime = trackedPaths.filter((path) =>
 if (trackedRuntime.length) {
   fail(`Machine-local .omc runtime state is tracked by Git: ${trackedRuntime.join(", ")}`);
 }
+const trackedCaptures = trackedPaths.filter((path) => /^(?:\\.playwright-cli|\\.playwright-mcp|\\.audit)\\//.test(path));
+if (trackedCaptures.length) {
+  fail(`Generated browser/audit captures must not be tracked: ${trackedCaptures.join(", ")}`);
+}
 
 const requiredFiles = [
   "AGENTS.md",
@@ -103,6 +107,17 @@ for (let i = 0; i < agentFiles.length; i++) {
     fail(`Claude Code scoped adapter is missing beside ${path}: ${claudePath}`);
   } else if (!readFileSync(claudePath, "utf8").includes("@AGENTS.md")) {
     fail(`Claude Code scoped adapter must import its sibling AGENTS.md: ${claudePath}`);
+  }
+}
+const subagentFiles = trackedPaths.filter((path) => path.startsWith(".claude/agents/") && path.endsWith(".md")).sort();
+const expectedSubagents = [".claude/agents/qa-reviewer.md", ".claude/agents/security-reviewer.md"];
+if (JSON.stringify(subagentFiles) !== JSON.stringify(expectedSubagents)) {
+  fail(`Only the read-only QA and security reviewers should remain; found: ${subagentFiles.join(", ")}`);
+}
+for (const path of subagentFiles) {
+  const content = readFileSync(path, "utf8");
+  if (!content.includes("tools: Read, Grep, Glob") || !content.includes("May not:")) {
+    fail(`Subagent must have a read-only tool allowlist and explicit limits: ${path}`);
   }
 }
 
@@ -280,6 +295,50 @@ if (!migrationRules.includes("Every SQL migration is R3") || !agents.includes("e
   fail("Root and nested migration policy must consistently classify every migration as R3.");
 }
 
+const codeReviewSkill = readFileSync(".agents/skills/code-review/SKILL.md", "utf8");
+if (!codeReviewSkill.includes("only when the user explicitly names CodeRabbit") ||
+    codeReviewSkill.includes("- Review code changes / Review my code")) {
+  fail("CodeRabbit CLI skill must not trigger for generic code-review requests.");
+}
+const autonomousSkill = readFileSync(".agents/skills/autonomous-engineering/SKILL.md", "utf8");
+if (autonomousSkill.split("\\n").length > 150 ||
+    !autonomousSkill.includes("Do not create a GitHub issue for every finding") ||
+    !autonomousSkill.includes("originating agent/session")) {
+  fail("Autonomous engineering skill must stay concise and keep issue creation opt-in with exact-author dispatch semantics.");
+}
+const autonomousDesign = readFileSync("docs/engineering/AUTONOMOUS_ENGINEERING_SYSTEM.md", "utf8");
+if (autonomousDesign.length > 7000 ||
+    !autonomousDesign.includes("not an execution manual") ||
+    !autonomousDesign.includes("Known limits and owner controls")) {
+  fail("Autonomous engineering design doc must remain rationale/limits only, not duplicate the execution skill.");
+}
+const ignore = readFileSync(".gitignore", "utf8");
+for (const path of [".playwright-cli/", ".playwright-mcp/", ".audit/"]) {
+  if (!ignore.split("\\n").includes(path)) fail(`.gitignore must ignore generated captures: ${path}`);
+}
+const launch = JSON.parse(readFileSync(".claude/launch.json", "utf8"));
+if (launch?.preview?.port !== 5173) {
+  fail(".claude/launch.json preview port must match the Vite port 5173.");
+}
+const readme = readFileSync("README.md", "utf8");
+if (!readme.includes("Reticle is optional") || /RETICLE\\.md/.test(readme)) {
+  fail("README must require browser evidence without making Reticle mandatory or linking to a deleted file.");
+}
+
+const governance = readFileSync("docs/governance/GOVERNANCE.md", "utf8");
+if (!governance.includes("SSOT §24.8.2") || !governance.includes("R0–R4")) {
+  fail("GOVERNANCE.md must map legacy change classes to the R0-R4 policy.");
+}
+const ssot = readFileSync("docs/SSOT.md", "utf8");
+const classesStart = ssot.indexOf("#### 24.8.2 Change Classes");
+const classesEnd = ssot.indexOf("#### 24.8.3 Register-Integrity Invariant", classesStart);
+const classesSection = classesStart >= 0 && classesEnd > classesStart ? ssot.slice(classesStart, classesEnd) : "";
+if (!classesSection.includes("R0") || !classesSection.includes("R4") ||
+    !classesSection.includes("does not define a numeric count") ||
+    /Auto-merge on CI green|Two approvals/.test(classesSection)) {
+  fail("SSOT §24.8.2 must map C1-C7 to R0-R4 without agent auto-merge or invented approval counts.");
+}
+
 const index = readFileSync("docs/INDEX.md", "utf8");
 if (/RETICLE\.md|COMPANY\.md|protected build path/.test(index)) {
   fail("docs/INDEX.md contains stale file references or blanket build-path restrictions.");
@@ -321,6 +380,9 @@ try {
       if (!skill.source || !skill.sourceType || !skill.skillPath ||
           !/^[a-f0-9]{64}$/i.test(skill.computedHash ?? "")) {
         fail(`skills-lock.json entry '${name}' has incomplete source metadata or an invalid SHA-256 hash.`);
+      }
+      if (["autofix", "code-review"].includes(name) && skill.localFork !== true) {
+        fail(`skills-lock.json must identify locally modified upstream skill '${name}' as a fork.`);
       }
     }
   }
