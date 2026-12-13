@@ -284,7 +284,7 @@ if (reviewGate.includes("\n  pull_request:")) {
 }
 
 const fallbackWorkflow = readFileSync(".github/workflows/claude-fallback-review.yml", "utf8");
-for (const required of ["BASE_SHA", "git show", "EAEIAS-NNNN", "P0 to P2", "Outcome: NO ISSUES FOUND", "claude-fallback-review:${SHA}:${BASE_SHA}", "Read(./.env)", "Read(./.env.*.local)", "Read(./**/.env.*.local)", "Read(./.env.*)", "Read(./**/.env.*)", "Read(./.git/**)", "Read(./**/secrets/**)", "Prepare sanitized read-only review workspace", "TRUSTED_AGENTS.md", "TRUSTED_CODE_REVIEW_SPEC.md", "PR_DIFF.patch", "changed-files.txt", "git diff --no-renames", "rm -rf .claude .agents .gemini"]) {
+for (const required of ["BASE_SHA", "git show", "EAEIAS-NNNN", "P0 to P2", "Outcome: NO ISSUES FOUND", "claude-fallback-review:${SHA}:${BASE_SHA}", "Read(./.env)", "Read(./.env.*.local)", "Read(./**/.env.*.local)", "Read(./.env.*)", "Read(./**/.env.*)", "Read(./.git/**)", "Read(./**/secrets/**)", "Prepare sanitized read-only review workspace", "TRUSTED_AGENTS.md", "TRUSTED_CODE_REVIEW_SPEC.md", "PR_DIFF.patch", "changed-files.txt", "git diff --no-renames", "-exec rm -f {} +", "rm -rf .claude .agents .gemini"]) {
   if (!fallbackWorkflow.includes(required)) fail(`Claude fallback is missing trusted-base or review-spec requirement: ${required}`);
 }
 if (fallbackWorkflow.includes("AGENTS.md (\"Review guidelines\")")) {
