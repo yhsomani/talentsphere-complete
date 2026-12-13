@@ -172,7 +172,7 @@ if (/Build files are read-only for AI agents/i.test(agents)) {
 if (!/R0:/.test(agents) || !/R4:/.test(agents)) {
   fail("AGENTS.md risk classification is missing or incomplete.");
 }
-if (!agents.includes("CODE_REVIEW_SPEC.md") || !agents.includes("agent-review-gate.yml") || !agents.includes("Public-repository Actions policy must explicitly allow this event")) {
+if (!agents.includes("CODE_REVIEW_SPEC.md") || !agents.includes("agent-review-gate.yml") || !agents.includes("trusted workflow_run gate executes from the default branch")) {
   fail("AGENTS.md must delegate detailed review procedure and identify the exact-head review gate.");
 }
 if (!agents.includes("trusted workflow must publish a matching clean result artifact") || !agents.includes("A bot comment alone is not gate evidence.")) {
@@ -183,7 +183,7 @@ if (!trustedReviewSpecText.includes("result artifact bound to the exact PR, head
   fail("CODE_REVIEW_SPEC.md must require exact-head/base trusted fallback artifact evidence.");
 }
 const gapRegister = readFileSync("docs/governance/GAP_REGISTER.md", "utf8");
-if (!gapRegister.includes("trusted default-branch workflow") || !gapRegister.includes("pull_request_target")) {
+if (!gapRegister.includes("trusted default-branch workflow") || !gapRegister.includes("workflow_run")) {
   fail("GAP_REGISTER.md must record current trusted fallback and review-gate limitations.");
 }
 if (/RETICLE\.md/.test(agents)) {
@@ -283,13 +283,13 @@ if (!codexWorkflow.includes("Reviewed head: ${SHA}")) {
 }
 
 const reviewGate = readFileSync(".github/workflows/agent-review-gate.yml", "utf8");
-for (const required of ["codex-review-state:v1", "has_unresolved_findings", "completed", "verify-claude-fallback-artifact.sh", "actions: read", "github-actions[bot]", "pull_request_target", "push:", "checks: write", "check-runs", "EVENT_BASE_SHA", "EVENT_BASE_REF", "edited", "verify-open-prs-after-base-advance", "conclusion:\"stale\"", "sleep 30"]) {
+for (const required of ["codex-review-state:v1", "has_unresolved_findings", "completed", "verify-claude-fallback-artifact.sh", "actions: read", "github-actions[bot]", "workflow_run", "push:", "checks: write", "check-runs", "EVENT_BASE_SHA", "EVENT_BASE_REF", "github.event.workflow_run.pull_requests[0]", "workflow_run.event == 'pull_request'", "verify-open-prs-after-base-advance", "conclusion:\"stale\"", "sleep 30"]) {
   if (!reviewGate.includes(required)) {
     fail(`Exact-head review gate is missing required marker: ${required}`);
   }
 }
-if (!reviewGate.includes("head_sha") || !reviewGate.includes("github.event.pull_request.base.sha") || !reviewGate.includes("codex-review-request:") || !reviewGate.includes("request_time") || !reviewGate.includes("Reviewed base:") ||
-    !reviewGate.includes("ref: ${{ github.event.pull_request.base.sha }}") ||
+if (!reviewGate.includes("head_sha") || !reviewGate.includes("github.event.workflow_name") && !reviewGate.includes("github.event.workflow_run.name == 'CI'") || !reviewGate.includes("if: github.event_name == 'workflow_run'") || !reviewGate.includes("github.event.workflow_run.pull_requests[0].base.sha") || !reviewGate.includes("codex-review-request:") || !reviewGate.includes("request_time") || !reviewGate.includes("Reviewed base:") ||
+    !reviewGate.includes("ref: ${{ github.event.workflow_run.pull_requests[0].base.sha }}") ||
     !reviewGate.includes("ref: ${{ matrix.base_sha }}") ||
     reviewGate.includes("ref: ${{ github.event.pull_request.head.sha }}")) {
   fail("Trusted review gate must validate the exact PR head/base and check out only trusted base commits, never PR code.");
