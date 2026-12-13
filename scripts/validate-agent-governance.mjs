@@ -317,7 +317,7 @@ for (const path of [".playwright-cli/", ".playwright-mcp/", ".audit/"]) {
   if (!ignore.split("\n").includes(path)) fail(`.gitignore must ignore generated captures: ${path}`);
 }
 const launch = JSON.parse(readFileSync(".claude/launch.json", "utf8"));
-if (launch?.preview?.port !== 5173) {
+if (launch?.configurations?.[0]?.port !== 5173) {
   fail(".claude/launch.json preview port must match the Vite port 5173.");
 }
 const readme = readFileSync("README.md", "utf8");
