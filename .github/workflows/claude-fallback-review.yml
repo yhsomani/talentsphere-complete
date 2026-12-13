@@ -55,6 +55,11 @@ jobs:
             echo "::notice::Claude fallback skipped: pull request is not open." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
+          if [ "$(jq -r .draft <<<"$info")" = "true" ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Claude fallback skipped: pull request is still a draft." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           if [ "$(jq -r .head.repo.full_name <<<"$info")" != "$REPO" ]; then
             echo "run=false" >> "$GITHUB_OUTPUT"
             echo "::notice::Claude fallback skipped: fork pull request is not reviewed with a repository secret." | tee -a "$GITHUB_STEP_SUMMARY"
