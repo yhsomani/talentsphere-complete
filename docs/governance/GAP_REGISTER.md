@@ -494,4 +494,4 @@ flowchart LR
 
 ## Agent review gate follow-up (2026-12-13)
 
-The trusted default-branch workflow owns the required exact-head review check. It uses `pull_request_target` and checks out only the PR base commit for its verifier; it must never execute PR-supplied workflow code. Public-repository Actions policy must explicitly allow this event. Claude fallback must publish a result artifact bound to the exact PR, head and base; a bot comment alone is not evidence. Keep this follow-up open until the workflow, fallback path, validator and CI pass on a new PR head and an owner verifies required-check branch protection.
+The trusted default-branch workflow owns the required exact-head review check. It runs from the default branch on `workflow_run` after CI completes for a PR and checks out only the PR base commit for its verifier; it must never execute PR-supplied workflow code. Claude fallback must publish a result artifact bound to the exact PR, head and base; a bot comment alone is not evidence. Keep this follow-up open until the workflow, fallback path, validator and CI pass on a new PR head and an owner verifies required-check branch protection.
