@@ -35,7 +35,7 @@ jobs:
       - name: Check out trusted base scripts
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: ${{ github.event.repository.default_branch }}
+          ref: ${{ github.event.workflow_run.pull_requests[0].base.sha }}
           path: trusted
           persist-credentials: false
 
@@ -209,7 +209,7 @@ jobs:
       - name: Check out trusted base scripts
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: ${{ github.event.repository.default_branch }}
+          ref: ${{ matrix.base_sha }}
           path: trusted
           persist-credentials: false
 
