@@ -14,7 +14,7 @@ Classify before editing:
 - R3: authentication, authorization, RLS, payments, personal data, secrets handling, production configuration, every SQL migration (including additive), public contracts and security controls. Explicit owner approval before implementation and independent review. A broad repository-improvement request does not authorize a migration.
 - R4: production deployment/data mutation/deletion, credential rotation or irreversible operations. Never execute without specific authorization and safeguards.
 
-Ask if authorization is unclear. Preserve pre-existing/untracked work. Inspect write effects before commands. Never stage, overwrite, reset or delete another contributor's work. Never expose or commit secrets, personal data, generated output, caches or machine-local state.
+Ask if authorization is unclear. Ask one focused question when missing facts change correctness or scope; otherwise state a reversible assumption and continue. Preserve others' work; never stage, overwrite, reset or delete it, or expose/commit secrets or personal data. Do not commit generated output, caches or machine-local state.
 
 ## Repository map
 
@@ -36,7 +36,7 @@ Use docs/INDEX.md; read relevant sections only:
 4. Relevant rows in docs/governance/GAP_REGISTER.md and docs/governance/IMPLEMENTATION_TRACKER.md.
 5. Verify implementation status in code; dated reports are snapshots, not current truth.
 
-Reproduce bugs and name the root cause before fixing. A regression test should fail on unfixed behavior when feasible. Do not create duplicate systems or new agents to compensate for missing context.
+Reproduce bugs and identify root cause before fixing. Add a failing regression test when feasible; do not create duplicate systems or agents.
 
 ## Engineering requirements
 
@@ -91,4 +91,4 @@ Report files, behavior, commands/results, security/migration impacts, documentat
 
 ## Browser verification
 
-For changed user-visible web flows, obtain browser evidence using an authorized browser tool. Reticle is optional; its procedure is in .claude/commands/reticle.md. Setup must not silently change dependencies, build configuration, workflows or credentials.
+For changed web flows, obtain authorized browser evidence; Reticle is optional (.claude/commands/reticle.md). Do not silently change setup, dependencies or credentials.

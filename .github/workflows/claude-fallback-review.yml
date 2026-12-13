@@ -1,8 +1,9 @@
 name: Claude fallback review
 
 # Codex is the primary reviewer. Claude runs only after an explicit Codex
-# usage-limit comment for the exact current PR head. This is a read-only,
-# lower-independence fallback and never edits the PR.
+# usage-limit comment for the exact current PR head. It listens for the limit
+# comment and for completion of the Codex request workflow to handle event
+# ordering. This is a read-only, lower-independence fallback and never edits.
 #
 # The review policy is read from the immutable PR base commit, not from the
 # untrusted PR head. The code under review is checked out at the exact head SHA.
@@ -11,9 +12,12 @@ name: Claude fallback review
 on:
   issue_comment:
     types: [created]
+  workflow_run:
+    workflows: ["Request Codex review"]
+    types: [completed]
 
 concurrency:
-  group: claude-fallback-review-${{ github.event.issue.number }}
+  group: claude-fallback-review-${{ github.event.issue.number || github.event.workflow_run.pull_requests[0].number }}
   cancel-in-progress: true
 
 permissions:
@@ -25,9 +29,18 @@ jobs:
   review:
     name: Claude fallback review
     if: >-
-      github.event.issue.pull_request &&
-      github.event.comment.user.login == 'chatgpt-codex-connector[bot]' &&
-      contains(github.event.comment.body, 'usage limits')
+      (
+        github.event_name == 'issue_comment' &&
+        github.event.issue.pull_request != null &&
+        github.event.comment.user.login == 'chatgpt-codex-connector[bot]' &&
+        contains(github.event.comment.body, 'usage limits')
+      ) ||
+      (
+        github.event_name == 'workflow_run' &&
+        github.event.workflow_run.name == 'Request Codex review' &&
+        github.event.workflow_run.event == 'pull_request' &&
+        github.event.workflow_run.pull_requests[0] != null
+      )
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -36,8 +49,10 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
-          PR: ${{ github.event.issue.number }}
-          COMMENT_ID: ${{ github.event.comment.id }}
+          PR: ${{ github.event.issue.number || github.event.workflow_run.pull_requests[0].number }}
+          COMMENT_ID: ${{ github.event.comment.id || '' }}
+          TRIGGER: ${{ github.event_name }}
+          WORKFLOW_HEAD_SHA: ${{ github.event.workflow_run.head_sha || '' }}
           HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' || secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
         run: |
           set -euo pipefail
@@ -185,7 +200,7 @@ jobs:
           allowed_bots: chatgpt-codex-connector
           prompt: |
             REPO: ${{ github.repository }}
-            PR NUMBER: ${{ github.event.issue.number }}
+            PR NUMBER: ${{ steps.pr.outputs.pr_number }}
             HEAD COMMIT: ${{ steps.pr.outputs.sha }}
             TRUSTED BASE COMMIT: ${{ steps.pr.outputs.base_sha }}
 
@@ -224,14 +239,16 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
-          PR: ${{ github.event.issue.number }}
+          PR: ${{ steps.pr.outputs.pr_number }}
           SHA: ${{ steps.pr.outputs.sha }}
           BASE_SHA: ${{ steps.pr.outputs.base_sha }}
+          SIGNAL_SHA: ${{ steps.pr.outputs.signal_sha }}
+          SIGNAL_BASE_SHA: ${{ steps.pr.outputs.signal_base_sha }}
           EXEC_FILE: ${{ steps.claude.outputs.execution_file }}
         run: |
           current=$(gh api "repos/${REPO}/pulls/${PR}" --jq '[.head.sha,.base.sha] | join(" ")')
           expected="${SHA} ${BASE_SHA}"
-          if [ "$current" != "$expected" ]; then
+          if [ "$current" != "$expected" ] || [ "${SIGNAL_SHA}" != "${SHA}" ] || [ "${SIGNAL_BASE_SHA}" != "${BASE_SHA}" ]; then
             echo "::error::Claude fallback review not posted: PR head/base changed during review (expected $expected, got $current)." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
