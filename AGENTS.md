@@ -79,7 +79,7 @@ docs/engineering/CODE_REVIEW_SPEC.md owns detailed review method and finding for
 - Silence is not a clean review. Workflows retry Codex and fail closed.
 - Never approve or merge. CI success, old reviews and unverified bot comments are not review evidence.
 - Keep actionable findings in PR threads; create issues only for durable follow-up work with distinct ownership/scope.
-- The trusted gate loads from the base branch via pull_request_target, never checks out PR code, and publishes the exact-head Agent review gate check while validating base ref/SHA. Branch protection must require that check; a PR must not replace the trusted workflow.
+- The trusted gate loads from the base branch via pull_request_target, never checks out PR code, and publishes the exact-head Agent review gate check while validating base ref/SHA. Branch protection must require that check; a PR must not replace the trusted workflow. See .github/workflows/agent-review-gate.yml.
 
 ## Definition of done
 
