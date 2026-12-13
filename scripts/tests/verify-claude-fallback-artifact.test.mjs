@@ -49,39 +49,39 @@ function runVerifier({
     }));
 
     const fakeGh = join(bin, "gh");
-    writeFileSync(fakeGh, String.raw\`#!/usr/bin/env bash
+    writeFileSync(fakeGh, String.raw`#!/usr/bin/env bash
 set -euo pipefail
-joined="\$*"
-if [ "\$1" = "api" ]; then
-  if [[ "\$joined" == *"actions/workflows/claude-fallback-review.yml"* ]]; then
-    printf '%s\\n' "\$WORKFLOW_ID"
-  elif [[ "\$joined" == *"actions/artifacts?name="* ]]; then
-    printf '%s\\n' "\$ARTIFACT_ROW"
-  elif [[ "\$joined" == *"actions/runs/"* ]]; then
-    cat "\$RUN_JSON"
-  elif [[ "\$joined" == *"repos/\$REPO"* ]]; then
-    printf '%s\\n' "\$DEFAULT_BRANCH"
+joined="$*"
+if [ "$1" = "api" ]; then
+  if [[ "$joined" == *"actions/workflows/claude-fallback-review.yml"* ]]; then
+    printf '%s\n' "$WORKFLOW_ID"
+  elif [[ "$joined" == *"actions/artifacts?name="* ]]; then
+    printf '%s\n' "$ARTIFACT_ROW"
+  elif [[ "$joined" == *"actions/runs/"* ]]; then
+    cat "$RUN_JSON"
+  elif [[ "$joined" == *"repos/$REPO"* ]]; then
+    printf '%s\n' "$DEFAULT_BRANCH"
   else
-    echo "Unexpected gh api request: \$joined" >&2
+    echo "Unexpected gh api request: $joined" >&2
     exit 3
   fi
-elif [ "\$1" = "run" ] && [ "\$2" = "download" ]; then
+elif [ "$1" = "run" ] && [ "$2" = "download" ]; then
   destination=""
-  while [ "\$#" -gt 0 ]; do
-    if [ "\$1" = "--dir" ]; then
-      destination="\$2"
+  while [ "$#" -gt 0 ]; do
+    if [ "$1" = "--dir" ]; then
+      destination="$2"
       shift 2
     else
       shift
     fi
   done
-  mkdir -p "\$destination"
-  cp "\$ARTIFACT_JSON" "\$destination/claude-fallback-result.json"
+  mkdir -p "$destination"
+  cp "$ARTIFACT_JSON" "$destination/claude-fallback-result.json"
 else
-  echo "Unexpected gh command: \$joined" >&2
+  echo "Unexpected gh command: $joined" >&2
   exit 4
 fi
-\`);
+`);
     chmodSync(fakeGh, 0o755);
 
     const artifactRow = {
