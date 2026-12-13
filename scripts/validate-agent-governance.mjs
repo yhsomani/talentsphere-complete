@@ -301,7 +301,7 @@ if (!reviewGate.includes("codex-review-request:") ||
     (reviewGate.match(/actions: read/g) ?? []).length < 2) {
   fail("Trusted gate must fail closed on CI errors, use only trusted base code, and accept Claude solely through verified workflow artifacts.");
 }
-if (reviewGate.includes("\\n  pull_request:")) {
+if (reviewGate.includes("\n  pull_request:")) {
   fail("The required review gate must not run from PR-supplied pull_request workflow code.");
 }
 
@@ -334,8 +334,8 @@ if (!fallbackWorkflow.includes("':(glob)**/AGENTS.md'") ||
 if (fallbackWorkflow.includes("AGENTS.md (\\\"Review guidelines\\\")")) {
   fail("Claude fallback must not read policy from the untrusted PR head.");
 }
-const claudeArgsLine = fallbackWorkflow.split("\\n").find((line) => line.includes("--allowedTools"));
-if (!claudeArgsLine || !claudeArgsLine.includes('--allowedTools "Read,Grep,Glob"') || /Bash\\(/.test(claudeArgsLine)) {
+const claudeArgsLine = fallbackWorkflow.split("\n").find((line) => line.includes("--allowedTools"));
+if (!claudeArgsLine || !claudeArgsLine.includes('--allowedTools "Read,Grep,Glob"') || /Bash\(/.test(claudeArgsLine)) {
   fail("Claude fallback must not have shell-command access that can bypass file-read restrictions.");
 }
 if (fallbackWorkflow.includes("actions: write") ||
