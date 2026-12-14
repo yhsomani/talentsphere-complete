@@ -20,6 +20,8 @@ import {
   StatusPill,
   TextArea,
   LoadError,
+  VerificationSeal,
+  sealStateFor,
 } from '../components/ui/index.js';
 
 /** Pipeline moves offered to the hiring team, in the order they happen. */
@@ -337,12 +339,25 @@ export const HiringJobPage: React.FC = () => {
                         ? 'No work history added.'
                         : `${summary.roles} role${summary.roles === 1 ? '' : 's'} in work history, ${summary.emailVerifiedRoles} with a confirmed work email.`}
                     </div>
-                    {summary.bestTier !== 'none' && (
-                      <div style={{ marginTop: 6 }}>
-                        <Badge variant={summary.bestTier}>
-                          Best verified role:{' '}
-                          {summary.bestTier[0].toUpperCase() + summary.bestTier.slice(1)}
-                        </Badge>
+                    {summary.roles > 0 && (
+                      // The seal is the product's own proof signal (the landing page shows it
+                      // on every applicant): dashed = nothing confirmed, single ring = work
+                      // email, double ring = also vouched for by a manager.
+                      <div
+                        style={{
+                          marginTop: 6,
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: spacing.sm,
+                        }}
+                      >
+                        <VerificationSeal state={sealStateFor(summary.bestTier)} size={22} />
+                        {summary.bestTier !== 'none' && (
+                          <Badge variant={summary.bestTier}>
+                            Best verified role:{' '}
+                            {summary.bestTier[0].toUpperCase() + summary.bestTier.slice(1)}
+                          </Badge>
+                        )}
                       </div>
                     )}
                   </div>
