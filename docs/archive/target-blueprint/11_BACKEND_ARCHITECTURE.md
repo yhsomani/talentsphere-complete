@@ -150,7 +150,7 @@ sequenceDiagram
   H->>I: reserve (principal,key,request_hash)
   I-->>H: new | replay stored response | 409 in-flight | 422 key reuse
   H->>A: execute(actor, input)
-  A->>DB: BEGIN; set_config(app.*) ; load resource FOR UPDATE (if mutating)
+  A->>DB: BEGIN#59; set_config(app.*) #59; load resource FOR UPDATE (if mutating)
   A->>P: can(principal, action, resource)
   P-->>A: Decision{allow|deny, obligations}
   A->>D: apply rule / SM transition

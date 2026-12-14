@@ -1011,7 +1011,7 @@ sequenceDiagram
   SW2-->>S: statechange: installed (waiting)
   S->>S: UpdateManager classifies (normal | critical)
   alt normal
-    S-->>S: show non-blocking "Update ready"; apply at idle navigation boundary when no dirty forms and outbox not mid-flush, or on user tap
+    S-->>S: show non-blocking "Update ready"#59; apply at idle navigation boundary when no dirty forms and outbox not mid-flush, or on user tap
     S->>SW2: postMessage SKIP_WAITING
   else critical (security / incompatible API: min-client flag)
     S->>S: autosave drafts to IDB, then apply at next navigation
