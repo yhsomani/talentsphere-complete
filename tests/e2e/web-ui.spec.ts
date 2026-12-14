@@ -343,3 +343,40 @@ test.describe('TalentSphere Web Shell & UI Experience (E-09, E-10, F-01, F-16)',
     await expect(page.getByText('Prohibition of AI Proxy Agents')).toBeVisible();
   });
 });
+
+// Two visual defects found by looking at the screens (2026-12-14). Neither is a
+// WCAG failure, so axe cannot catch them: a wrapped display heading that kept
+// the body's 1.6 line height, and the browser's own grey button inside a file
+// field, which clashed with every other button in the app.
+test.describe('Visual consistency', () => {
+  test('a wrapped price heading keeps a display line height', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/checkout');
+    const price = page.getByTestId('plan-employers-price');
+    await expect(price).toBeVisible();
+    const ratio = await price.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return parseFloat(style.lineHeight) / parseFloat(style.fontSize);
+    });
+    expect(ratio, 'display text must not inherit the 1.6 body line height').toBeLessThanOrEqual(
+      1.3
+    );
+  });
+
+  test('the file field button looks like the rest of the buttons', async ({ page, request }) => {
+    const account = await registerAccount(request, 'file-field', 'candidate', 'Fiona File');
+    await useSession(page, account);
+    await page.goto('/import');
+    const button = await page.getByTestId('import-file').evaluate((el) => {
+      const style = getComputedStyle(el, '::file-selector-button');
+      return {
+        radius: style.borderTopLeftRadius,
+        weight: style.fontWeight,
+        border: style.borderTopWidth,
+      };
+    });
+    expect(button.radius, 'same corner radius as the other buttons').toBe('6px');
+    expect(Number(button.weight), 'same weight as the other buttons').toBeGreaterThanOrEqual(600);
+    expect(button.border).toBe('1px');
+  });
+});

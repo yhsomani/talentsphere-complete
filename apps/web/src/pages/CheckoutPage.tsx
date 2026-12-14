@@ -1,5 +1,5 @@
 import React from 'react';
-import { colors, spacing, radius } from '@talentsphere/ui';
+import { colors, spacing, radius, typography } from '@talentsphere/ui';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { useSession } from '../lib/SessionContext.js';
 import { ButtonLink, CheckIcon, PageHeader } from '../components/ui/index.js';
@@ -88,7 +88,11 @@ export const CheckoutPage: React.FC = () => {
             </h2>
             <p
               className="serif-display"
-              style={{ fontSize: '2.25rem', color: colors.neutral[900] }}
+              style={{
+                fontSize: '2.25rem',
+                lineHeight: typography.lineHeight.tight,
+                color: colors.neutral[900],
+              }}
               data-testid={`plan-${plan.id}-price`}
             >
               {plan.price}
