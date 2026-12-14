@@ -95,8 +95,8 @@ importers:
         version: 7.18.7(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
     devDependencies:
       '@reticlehq/react':
-        specifier: 3.11.1
-        version: 3.11.1(react@19.3.1)
+        specifier: 4.2.0
+        version: 4.2.0(react@19.3.1)
       '@reticlehq/vite-plugin':
         specifier: 4.2.0
         version: 4.2.0(vite@8.4.2(@types/node@24.19.5))
@@ -350,20 +350,16 @@ packages:
     peerDependencies:
       '@babel/core': ^7
 
-  '@reticlehq/browser@3.11.1':
-    resolution: {integrity: sha512-oIZ8xVanOGWYPHULB9UJigTowEFUKCzWiQC8BYL/ku0ecsuW7lA226KwcyARBj/PdaYc233Gs+vMVe3iEMvvFA==}
-    engines: {node: '>=20.0.0'}
-
-  '@reticlehq/core@3.11.1':
-    resolution: {integrity: sha512-mJTKNz8gvuuJXeYJ1mZ8xKOWsQNau27N36onWCe6G4d6P46/hrp/9gtoT9b0TVDAd6yYLrA1NoeIhJvEaSSkwA==}
+  '@reticlehq/browser@4.2.0':
+    resolution: {integrity: sha512-+Jht5X4Hief1Q1qZzN3GCIPFuIPBQOqPpj/VReVOXmHhOQTvbvs34MHV5XZQdWRwFZbjuKompZk/9M+uERZ0kA==}
     engines: {node: '>=20.0.0'}
 
   '@reticlehq/core@4.2.0':
     resolution: {integrity: sha512-DWJecoO35alNe4+Ty+IjmEYO7Cu6J6MOtaLWG2kQ2RJk/pES8IKdIxK1kYXxnXhpfKHmD55Tt03lj41jdVBIuA==}
     engines: {node: '>=20.0.0'}
 
-  '@reticlehq/react@3.11.1':
-    resolution: {integrity: sha512-6Q+MYdTSJpTpROA9E4tvJa431luMIP1jYe30BAxXPeoEA7XfDBsAKSCdBfJ/2Vx7aL50B2a+7ZKfhx1wjEBqVw==}
+  '@reticlehq/react@4.2.0':
+    resolution: {integrity: sha512-KFf0Pvyv/nQMeKskGGmBPWjbRoOF+5iFuSQLuGiQPn/6+/xJulFmVHPxsz1Dsf5H21lDzKeDEI62Kei3RzWqyQ==}
     engines: {node: '>=20.0.0'}
     peerDependencies:
       react: '>=18'
@@ -1447,24 +1443,19 @@ snapshots:
       '@babel/core': 7.29.7
       '@reticlehq/core': 4.2.0
 
-  '@reticlehq/browser@3.11.1':
+  '@reticlehq/browser@4.2.0':
     dependencies:
-      '@reticlehq/core': 3.11.1
-
-  '@reticlehq/core@3.11.1':
-    dependencies:
-      open-verification: 1.2.0
-      zod: 4.6.7
+      '@reticlehq/core': 4.2.0
 
   '@reticlehq/core@4.2.0':
     dependencies:
       open-verification: 1.2.0
       zod: 4.6.7
 
-  '@reticlehq/react@3.11.1(react@19.3.1)':
+  '@reticlehq/react@4.2.0(react@19.3.1)':
     dependencies:
-      '@reticlehq/browser': 3.11.1
-      '@reticlehq/core': 3.11.1
+      '@reticlehq/browser': 4.2.0
+      '@reticlehq/core': 4.2.0
       react: 19.3.1
 
   '@reticlehq/vite-plugin@4.2.0(vite@8.4.2(@types/node@24.19.5))':
