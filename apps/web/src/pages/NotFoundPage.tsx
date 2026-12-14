@@ -14,7 +14,7 @@ const SUPPORT_EMAIL: string | undefined = import.meta.env.VITE_SUPPORT_EMAIL || 
  */
 export const NotFoundPage: React.FC = () => {
   usePageMeta(
-    'Page Not Found',
+    'Page not found',
     'The page you are looking for on TalentSphere could not be found. Return to the dashboard, browse verified opportunities, or contact support.'
   );
   // The static host answers unknown URLs with index.html (HTTP 200), so tell crawlers this is not a page.
@@ -75,7 +75,7 @@ export const NotFoundPage: React.FC = () => {
           letterSpacing: typography.letterSpacing.tight,
         }}
       >
-        Page Not Found
+        Page not found
       </h1>
 
       <p
@@ -100,13 +100,13 @@ export const NotFoundPage: React.FC = () => {
         }}
       >
         <ButtonLink to="/" variant="outline" data-testid="not-found-home">
-          Back to Home
+          Back to home
         </ButtonLink>
         <ButtonLink to="/dashboard" data-testid="not-found-dashboard">
           <ShieldCheckIcon size={16} /> Dashboard
         </ButtonLink>
         <ButtonLink to="/jobs" variant="ghost" data-testid="not-found-jobs">
-          Browse Opportunities
+          Browse jobs
         </ButtonLink>
       </div>
 

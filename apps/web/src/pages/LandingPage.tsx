@@ -101,7 +101,7 @@ export const LandingPage: React.FC = () => {
               color: colors.neutral[900],
             }}
           >
-            Work history that’s checked, not just claimed.
+            Work history that employers can check.
           </h1>
           <p
             style={{
@@ -166,8 +166,7 @@ export const LandingPage: React.FC = () => {
             marginTop: spacing.sm,
           }}
         >
-          Each step adds points to that one role. Recruiters see which steps were done, not just a
-          total.
+          Each step adds points to that one role, and recruiters see which steps were done.
         </p>
         <ol
           style={{
@@ -270,9 +269,9 @@ export const LandingPage: React.FC = () => {
             Hiring
           </h2>
           <ul style={ROW_LIST}>
-            <li style={ROW}>Post a job for your company in a few minutes.</li>
+            <li style={ROW}>Post a job for your company.</li>
             <li style={ROW}>See which of an applicant’s roles are confirmed, and by what.</li>
-            <li style={ROW}>Move people from review to offer in one place.</li>
+            <li style={ROW}>Move applicants from review to offer.</li>
           </ul>
           <div style={{ marginTop: spacing.lg }}>
             <ButtonLink to="/signup?role=recruiter" variant="outline">
@@ -329,7 +328,7 @@ export const LandingPage: React.FC = () => {
             Start with one role
           </h2>
           <p style={{ margin: `${spacing.sm} 0 0`, color: colors.neutral[800], lineHeight: 1.6 }}>
-            Add your current job and confirm it with your work email. It takes a few minutes.
+            Add your current job and confirm it with your work email.
           </p>
         </div>
         <ButtonLink to={signedIn ? '/dashboard' : '/signup'} size="lg">
