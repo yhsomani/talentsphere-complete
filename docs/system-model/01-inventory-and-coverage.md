@@ -196,7 +196,7 @@ provenance; their assertions require source/runtime re-check before reuse.
 | `TEST_READY.md` | Consolidated: historical test evidence retained in maintenance archive |
 | `docs/engineering/HOSTED_SUPABASE_DEPENDENCY_AUDIT.md` | Consolidated: hosted migration gate owns dependency audit |
 | [.agents/skills/autofix/SKILL.md](../../.agents/skills/autofix/SKILL.md) | Tooling/agent instruction; retained for distinct consumer, not feature status |
-| [.agents/skills/autofix/github.md](../../.agents/skills/autofix/github.md) | Tooling/agent instruction; retained for distinct consumer, not feature status |
+| `.agents/skills/autofix/github.md` (removed after this snapshot, commits `53e59ee` (.agents) and `5117f88` (.claude); no longer in the tree) | Tooling/agent instruction at snapshot time; not feature status |
 | [.agents/skills/code-review/SKILL.md](../../.agents/skills/code-review/SKILL.md) | Tooling/agent instruction; retained for distinct consumer, not feature status |
 | [.agents/skills/code-review/references/auth-recovery.md](../../.agents/skills/code-review/references/auth-recovery.md) | Tooling/agent instruction; retained for distinct consumer, not feature status |
 | [.agents/skills/code-review/references/cli-workflows.md](../../.agents/skills/code-review/references/cli-workflows.md) | Tooling/agent instruction; retained for distinct consumer, not feature status |
@@ -318,7 +318,7 @@ provenance; their assertions require source/runtime re-check before reuse.
 | [.agents/teamwork/worker_synthesis_1/progress.md](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkworker_synthesis_1progressmd) | Historical agent briefing/plan/evidence; retained for provenance |
 | [.claude/commands/reticle.md](../../.claude/commands/reticle.md) | Tooling/agent instruction; retained for distinct consumer, not feature status |
 | [.claude/skills/autofix/SKILL.md](../../.claude/skills/autofix/SKILL.md) | Tooling/agent instruction; retained for distinct consumer, not feature status |
-| [.claude/skills/autofix/github.md](../../.claude/skills/autofix/github.md) | Tooling/agent instruction; retained for distinct consumer, not feature status |
+| `.claude/skills/autofix/github.md` (removed after this snapshot, commits `53e59ee` (.agents) and `5117f88` (.claude); no longer in the tree) | Tooling/agent instruction at snapshot time; not feature status |
 | [.claude/skills/code-review/SKILL.md](../../.claude/skills/code-review/SKILL.md) | Tooling/agent instruction; retained for distinct consumer, not feature status |
 | [.claude/skills/code-review/references/auth-recovery.md](../../.claude/skills/code-review/references/auth-recovery.md) | Tooling/agent instruction; retained for distinct consumer, not feature status |
 | [.claude/skills/code-review/references/cli-workflows.md](../../.claude/skills/code-review/references/cli-workflows.md) | Tooling/agent instruction; retained for distinct consumer, not feature status |

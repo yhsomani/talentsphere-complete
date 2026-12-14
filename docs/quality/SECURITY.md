@@ -372,7 +372,7 @@ AI restrictions must be inherited by all AI routes. Protected answers are never 
 
 ## 12. Security Testing Baseline
 
-Use OWASP ASVS 5.0 and OWASP API Security Top 10 as the verification frameworks. [OWASP ASVS](https://asvs.owasp.org/) and [OWASP security projects](https://devguide.owasp.org/en/02-foundations/05-top-ten/)
+Use OWASP ASVS 5.0 and OWASP API Security Top 10 as the verification frameworks. **Status:** this names the reference frameworks only. No ASVS verification level or scope has been approved by the owner (open decision, [`DOCUMENTATION_PHASE_STATUS.md`](../governance/DOCUMENTATION_PHASE_STATUS.md) §7), no per-requirement ASVS mapping exists in the documentation (a few source comments and security tests cite ASVS items, which is not a mapping), and no assessment or certification has been performed. Do not describe the application as ASVS-compliant or as meeting any level. [OWASP ASVS](https://asvs.owasp.org/) and [OWASP security projects](https://devguide.owasp.org/en/02-foundations/05-top-ten/)
 
 ## 13. Incident Response
 

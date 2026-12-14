@@ -1,5 +1,11 @@
 # TalentSphere — TESTING.md v6.0
 
+## Evidence status (read first)
+
+Every figure in the run records below is a dated snapshot of the commit it names; none is a result for the current `main`. The most recent recorded run is the one at `e2fac96` (2026-12-09). No test, typecheck, lint or build was run for the documentation review of 2026-12-14, so the current head's results are **NOT RUN** here. A passing record is not evidence for a later commit (see [`DOCUMENTATION_PHASE_STATUS.md`](../governance/DOCUMENTATION_PHASE_STATUS.md) §3.5).
+
+Static file counts at `3bf6b67` (2026-12-14, files on disk only; this says nothing about how many tests ran or passed): Vitest 192 files (`tests/unit` 102, `tests/integration` 82, `tests/security` 8), PostgreSQL 35 files, Playwright 75 spec files. The `e2fac96` record below reports 190 Vitest files, 35 PostgreSQL files and 75 Playwright files, so the Vitest file count differs by two; the cause (files added since, or a counting difference) was not investigated.
+
 ## Latest measured run (2026-12-09, `main` at `e2fac96`)
 
 In a throwaway copy of `git archive HEAD` outside the repository (AGENTS.md forbids installs in it): `pnpm install --frozen-lockfile`, `pnpm build`, `pnpm typecheck` and `pnpm lint` passed. Vitest 1,817 passed and 1 expected failure (the existing `it.fails` test) in 190 files, 1,818 tests (the JSON report counts all 1,818 as passed); the PostgreSQL suite 116/116 in 35 files (local PostgreSQL 16, all 67 migrations applied to an empty database first); `node --test scripts/tests/migration-integrity.test.mjs` 5/5; Playwright 338/338 in 75 files (Chromium, `--trace off`, 8 minutes). The preinstalled Chromium is build 1243 while the pinned Playwright asks for 1255, so the throwaway copy's `playwright.config.ts` pointed `executablePath` at `/opt/pw-browsers/chromium` with `--no-sandbox`; the repository's config was not changed. A first Playwright run without that change failed all 188 browser tests with "Executable doesn't exist", which is an environment mismatch, not a product failure. The generated mind map and [`EXECUTION_RESULTS.json`](../mindmap/quality/EXECUTION_RESULTS.json) describe this commit. This is a measurement of one commit on one machine, not a CI result.
@@ -10,7 +16,7 @@ On branch `claude/gracious-ritchie-0izkbx` (PR #170), in a throwaway copy (AGENT
 
 New suites: `tests/integration/talent-pool-org-resolution.test.ts`, `tests/integration/erasure-file-failure.test.ts`, `tests/pg/erasure-completeness.test.ts` (with the ledger in `tests/helpers/erasure-inventory.ts`), `tests/unit/contract-partial-updates.test.ts`, `tests/integration/partial-updates-keep-fields.test.ts` and `tests/e2e/route-smoke.spec.ts`. The route smoke spec visits every route; it does not replace the accessibility spec, which still audits 9 routes (GAP-082). Reticle was not available in this session, so the running app was checked with Playwright and screenshots instead.
 
-## Latest measured run (2026-12-01, branch of PR #156)
+## Measured run (2026-12-01, branch of PR #156; superseded by the 2026-12-09 run above)
 
 At commit `fb83870` on `claude/project-thread-uz0s91`, in a throwaway copy: `pnpm build`, `pnpm typecheck` and `pnpm lint` passed; Vitest 1,714/1,714; the PostgreSQL suite 88/88; `node --test scripts/tests/migration-integrity.test.mjs` 5/5; Playwright 279/279 (Chromium). The generated mind map and [`EXECUTION_RESULTS.json`](../mindmap/quality/EXECUTION_RESULTS.json) describe this commit. Main's figures below stay the baseline until the PR merges.
 

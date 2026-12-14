@@ -789,7 +789,7 @@ The owner approved both cuts ("both"). Commit before the change: `eb166ea`. See 
 | `mindmap/catalog/modules/api-feature-flags.md` | [`mindmap/catalog/modules/api-2.md#apifeature-flags-mod-054`](../mindmap/catalog/modules/api-2.md#apifeature-flags-mod-054) |
 | `mindmap/catalog/modules/api-feedback.md` | [`mindmap/catalog/modules/api-2.md#apifeedback-mod-064`](../mindmap/catalog/modules/api-2.md#apifeedback-mod-064) |
 | `mindmap/catalog/modules/api-gamification.md` | [`mindmap/catalog/modules/api-2.md#apigamification-mod-088`](../mindmap/catalog/modules/api-2.md#apigamification-mod-088) |
-| `mindmap/catalog/modules/api-health.md` | [`mindmap/catalog/modules/api-3.md#apihealth-mod-052`](../mindmap/catalog/modules/api-3.md#apihealth-mod-052) |
+| `mindmap/catalog/modules/api-health.md` | [`mindmap/catalog/modules/api-2.md#apihealth-mod-052`](../mindmap/catalog/modules/api-2.md#apihealth-mod-052) |
 | `mindmap/catalog/modules/api-internal.md` | [`mindmap/catalog/modules/api-3.md#apiinternal-mod-096`](../mindmap/catalog/modules/api-3.md#apiinternal-mod-096) |
 | `mindmap/catalog/modules/api-interviews.md` | [`mindmap/catalog/modules/api-3.md#apiinterviews-mod-066`](../mindmap/catalog/modules/api-3.md#apiinterviews-mod-066) |
 | `mindmap/catalog/modules/api-job-templates.md` | [`mindmap/catalog/modules/api-3.md#apijob-templates-mod-061`](../mindmap/catalog/modules/api-3.md#apijob-templates-mod-061) |
