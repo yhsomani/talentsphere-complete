@@ -75,3 +75,30 @@ test('a recruiter messages an applicant, the candidate replies, both see the con
   await expect(rita.getByTestId('conversation-messages')).toContainText('Thursday works for me.');
   await expect(rita.locator('[data-mine="false"]')).toContainText('Casey Candidate');
 });
+
+// A conversation or an applicant list that does not exist, or that belongs to
+// someone else, will not exist on a second try. Offering "Try again" there is a
+// button that cannot work; the job and course pages already send the person
+// back instead.
+test('a missing conversation or hiring job says so and offers no retry', async ({
+  page,
+  request,
+}) => {
+  const { recruiter } = await publishJob(request);
+  const unknownId = '00000000-0000-4000-8000-000000000123';
+
+  await useSession(page, recruiter);
+  await page.goto(`/messages/${unknownId}`);
+  await expect(page.getByTestId('conversation-error')).toContainText(
+    'does not exist, or you are not part of it'
+  );
+  await expect(page.getByTestId('load-error-retry')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'All messages' })).toBeVisible();
+
+  await page.goto(`/hiring/jobs/${unknownId}`);
+  await expect(page.getByTestId('hiring-job-error')).toContainText(
+    'does not exist or belongs to another company'
+  );
+  await expect(page.getByTestId('load-error-retry')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Back to hiring' })).toBeVisible();
+});
