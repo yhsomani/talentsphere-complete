@@ -407,6 +407,10 @@ html {
   padding-top: 32px;
   padding-bottom: 48px;
   outline: none;
+  /* A name, company or URL with no spaces would otherwise run past the right
+     edge and be clipped (the page hides sideways scrolling). `anywhere` breaks
+     inside such a word only when it cannot fit; normal wrapping is unchanged. */
+  overflow-wrap: anywhere;
 }
 
 @media (max-width: 639px) {

@@ -10,7 +10,7 @@
 import { test, expect } from '@playwright/test';
 import { contrastFailures, routeFindings } from './a11y-helpers.js';
 import { ensureCourse } from './content.js';
-import { publishJob, sessionCookie } from './fixtures.js';
+import { publishJob, registerAccount, sessionCookie, useSession } from './fixtures.js';
 
 const API_BASE = 'http://127.0.0.1:4000/api/v1';
 
@@ -361,6 +361,76 @@ test.describe('A11Y: Reflow and motion preferences (WCAG 1.4.10 / 2.3.3)', () =>
         `${route.path} overflows horizontally by ${overflow}px at 320px wide`
       ).toBeLessThanOrEqual(1);
     }
+    await page.setViewportSize({ width: 1280, height: 720 });
+  });
+
+  // The page hides sideways scrolling, so text that runs past the right edge is
+  // clipped and cannot be reached; scrollWidth stays within the viewport and the
+  // test above cannot see it. A name, company or URL with no spaces is the
+  // trigger, so seed one and measure where each element actually ends.
+  test('long unbroken names stay inside the viewport at 360px', async ({ page, request }) => {
+    const unbroken = 'Averyveryveryveryveryveryverylongunbrokencompanynamewithoutanyspaces'; // 67 characters
+    const recruiter = await registerAccount(request, 'long.rec', 'recruiter', `Rita ${unbroken}`);
+    const auth = { authorization: `Bearer ${recruiter.token}` };
+    const org = await request.post(`${API_BASE}/organizations`, {
+      headers: auth,
+      data: { name: unbroken, slug: `long-${Date.now()}` },
+    });
+    expect(org.status(), 'create organization').toBe(201);
+    const job = await request.post(`${API_BASE}/jobs`, {
+      headers: auth,
+      data: {
+        orgId: (await org.json()).organization.id,
+        title: 'Senior Principal Staff Distributed Systems Reliability Engineer',
+        description: 'Own the platform.',
+        location: 'Remote',
+        workMode: 'remote',
+        jobType: 'full_time',
+      },
+    });
+    const jobId = (await job.json()).job.id;
+    await request.patch(`${API_BASE}/jobs/${jobId}/status`, {
+      headers: auth,
+      data: { status: 'published' },
+    });
+    const candidate = await registerAccount(request, 'long.cand', 'candidate', `Asha ${unbroken}`);
+    const applied = await request.post(`${API_BASE}/jobs/${jobId}/apply`, {
+      headers: { authorization: `Bearer ${candidate.token}` },
+      data: { coverLetter: 'Interested.' },
+    });
+    expect(applied.ok(), 'apply').toBeTruthy();
+
+    const pastEdge = () =>
+      page.evaluate(() => {
+        const width = document.documentElement.clientWidth;
+        return [...document.querySelectorAll<HTMLElement>('body *')]
+          .filter((el) => {
+            const box = el.getBoundingClientRect();
+            const style = getComputedStyle(el);
+            return (
+              box.width > 0 &&
+              box.right > width + 1 &&
+              style.position !== 'fixed' &&
+              style.visibility !== 'hidden' &&
+              !el.closest('.sr-only')
+            );
+          })
+          .map((el) => `${el.tagName.toLowerCase()} "${(el.textContent ?? '').slice(0, 40)}"`)
+          .slice(0, 3);
+      });
+
+    await page.setViewportSize({ width: 360, height: 800 });
+    await useSession(page, candidate);
+    await page.goto('/dashboard');
+    await expect(page.getByText(/Senior Principal/).first()).toBeVisible();
+    expect(await pastEdge(), 'dashboard (applicant view) runs past the right edge').toEqual([]);
+
+    await useSession(page, recruiter);
+    await page.goto(`/hiring/jobs/${jobId}`);
+    await expect(page.getByText(/Asha/).first()).toBeVisible();
+    expect(await pastEdge(), 'applicant list (recruiter view) runs past the right edge').toEqual(
+      []
+    );
     await page.setViewportSize({ width: 1280, height: 720 });
   });
 
