@@ -2,6 +2,8 @@
 
 > **Status.** Living document, created 2026-12-01 by the council audit ([report](reports/COUNCIL_AUDIT_2026-12-01.md)) and updated the same day by council round 2 ([report §14](reports/COUNCIL_AUDIT_2026-12-01.md#14-round-2-code-blockers-re-review-and-re-issued-verdict)). Every diagram describes code on the round-2 branch (base `main` `c880845`), checked by reading the files named under each diagram. Product intent stays in [SSOT](SSOT.md) and the [transformation plan](product/TRANSFORMATION_PLAN.md); what is broken stays in the [gap register](governance/GAP_REGISTER.md).
 >
+> **Currency note (2026-12-14, documentation audit).** The diagrams were last checked against code on 2026-12-01. Later decisions (ADR-041..049: parked modules, the stored maintenance switch, the data export, the hourly privacy sweep, deployed backups of uploaded files) are reflected only where marked *Since …* in the tables; the diagrams themselves were not redrawn. Where this file and the code or a later ADR differ, the code and [DECISIONS.md](engineering/DECISIONS.md) win.
+>
 > **What this file holds.** One integrated picture of the product: who uses it, what they can do, how a click travels to the database and back, what data goes where, and the lifecycle of each important record. **What it does not hold:** the full generated graph of every route, rule and test (that is the [generated mind map](mindmap/README.md), with 301 routes and 326 rules), the intended-product maps ([blueprint 10](blueprint/10_MINDMAPS.md)) or per-screen behaviour ([APP_FLOW](experience/APP_FLOW.md)).
 
 ## How to read this map
@@ -454,8 +456,8 @@ flowchart LR
 | Invoices, billing events | Kept | Hard-deleted | GAP-025 may conflict with accounting law (owner, legal) |
 | Backups | 3 local, daily and weekly off-host | Not purged after erasure | GAP-026 (owner) |
 | Résumés, résumé exports, listed skills, skill graph | Until the person erases (skill graph: until an admin changes it) | Yes, except the skill graph, which holds no personal data | — (made durable by round 2, ADR-038, ADR-040) |
-| Uploaded files | Until the person deletes or erases | Yes (rows and objects) | Files volume not backed up (ADR-039) |
-| Preview modules (search history, maintenance switch, AI usage meter, parked modules) | Process memory only | Lost on restart | GAP-040 residue, see the council report §14 |
+| Uploaded files | Until the person deletes or erases | Yes (rows and objects) | Files volume not backed up (ADR-039, 2026-12-01). *Since 2026-12-02 `deploy/oracle/backup.sh` also archives it (GAP-209, T-044); restore is not yet drilled.* |
+| Preview modules (search history, maintenance switch, AI usage meter, parked modules) | Process memory only | Lost on restart | GAP-040 residue, see the council report §14. *Since ADR-042 (2026-12-02) the maintenance switch is stored (`SYSTEM_MAINTENANCE` flag) and search history is parked behind `FEATURE_SEARCH_HISTORY`; this row is the 2026-12-01 state for those two.* |
 
 Checked against: `apps/api/src/storage/core-store.ts` (erasure ops), `billing-store.ts`, `password-reset-store.ts`, `deploy/oracle/backup.sh`, the gap register §2.2.
 
