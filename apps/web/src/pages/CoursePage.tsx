@@ -153,10 +153,19 @@ export const CoursePage: React.FC = () => {
 
       {!enrolled ? (
         <Notice tone="info" style={{ marginBottom: spacing.md }}>
-          Enroll to work through the lessons and track your progress.{' '}
-          <Button loading={busy} onClick={() => void enroll()} data-testid="course-enroll">
-            Enroll
-          </Button>
+          <div
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              gap: spacing.md,
+            }}
+          >
+            <span>Enroll to work through the lessons and track your progress.</span>
+            <Button loading={busy} onClick={() => void enroll()} data-testid="course-enroll">
+              Enroll
+            </Button>
+          </div>
         </Notice>
       ) : (
         <div style={{ marginBottom: spacing.lg }}>
@@ -206,7 +215,7 @@ export const CoursePage: React.FC = () => {
         <nav aria-label="Course outline">
           {course.modules.map((m) => (
             <section key={m.id} style={{ marginBottom: spacing.md }}>
-              <h2 style={{ fontSize: '1rem' }}>{m.title}</h2>
+              <h2 style={{ fontSize: '1rem', fontWeight: 700 }}>{m.title}</h2>
               <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
                 {m.lessons.map((l) => {
                   const done = completed.has(l.id);
@@ -219,12 +228,21 @@ export const CoursePage: React.FC = () => {
                         aria-current={l.id === selectedId ? 'true' : undefined}
                         onClick={() => setSelectedId(l.id)}
                         style={{
-                          all: 'unset',
+                          // Plain resets, not `all: unset`: that also removed the
+                          // keyboard focus outline.
+                          appearance: 'none',
+                          background: 'none',
+                          border: 'none',
+                          borderLeft: `3px solid ${l.id === selectedId ? colors.primary[700] : 'transparent'}`,
+                          color: 'inherit',
+                          font: 'inherit',
+                          textAlign: 'left',
                           cursor: 'pointer',
                           display: 'block',
                           width: '100%',
-                          padding: `${spacing.xs} 0`,
-                          fontWeight: l.id === selectedId ? 700 : 400,
+                          boxSizing: 'border-box',
+                          padding: `${spacing.xs} ${spacing.sm} ${spacing.xs} ${spacing.md}`,
+                          fontWeight: l.id === selectedId ? 600 : 400,
                         }}
                       >
                         {l.title}{' '}

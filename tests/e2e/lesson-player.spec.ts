@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { API_BASE, registerAccount, type TestAccount } from './fixtures.js';
+import { API_BASE, registerAccount, useSession, type TestAccount } from './fixtures.js';
 import { ensureCourse } from './content.js';
 
 // Lesson player (F-07): open a course, enroll, read lessons in order, mark them complete,
@@ -12,6 +12,68 @@ test.describe('E2E: Lesson player (F-07)', () => {
     await page.getByRole('button', { name: 'Sign In' }).click();
     await expect(page).toHaveURL(/\/dashboard/);
   }
+
+  // Found by looking at the screen at phone width (2026-12-14); axe cannot see
+  // any of the three: the Enroll button sat in the middle of a sentence, modules
+  // and the open lesson shared one bold style with no indent, and `all: unset`
+  // on the lesson buttons removed their keyboard focus ring.
+  test('the course page reads as a hierarchy and its lessons show keyboard focus', async ({
+    page,
+    request,
+  }) => {
+    const courseId: string = (await ensureCourse(request)).id;
+    const account = await registerAccount(request, 'lesson.layout', 'candidate', 'Lena Layout');
+    await useSession(page, account);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`/learning/${courseId}`);
+
+    // The Enroll button starts its own line instead of sitting inside the sentence.
+    const notice = page.getByTestId('course-enroll').locator('xpath=ancestor::*[@role][1]');
+    const enroll = await page.getByTestId('course-enroll').boundingBox();
+    const box = await notice.boundingBox();
+    expect(enroll && box, 'the enroll notice and button are laid out').toBeTruthy();
+    expect(
+      enroll!.x - box!.x,
+      'the Enroll button must not sit mid-sentence (it should line up with the notice text)'
+    ).toBeLessThanOrEqual(24);
+
+    // Lessons are indented under their module heading (measured where the text
+    // starts, since the indent is padding inside the button), and the open one is
+    // not styled like a heading.
+    const textStart = (selector: string) =>
+      page.evaluate((sel) => {
+        const el = document.querySelector(sel)!;
+        const node = document.createTreeWalker(el, NodeFilter.SHOW_TEXT).nextNode()!;
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        return range.getBoundingClientRect().left;
+      }, selector);
+    const moduleX = await textStart('nav h2');
+    const lessonX = await textStart('[data-testid="lesson-item"]');
+    expect(lessonX, 'lessons are indented under the module title').toBeGreaterThan(moduleX + 8);
+    const weights = await page.evaluate(() => ({
+      module: getComputedStyle(document.querySelector('nav h2')!).fontWeight,
+      open: getComputedStyle(document.querySelector('[data-testid="lesson-item"][aria-current]')!)
+        .fontWeight,
+    }));
+    expect(Number(weights.open), 'the open lesson is not as heavy as a module title').toBeLessThan(
+      Number(weights.module)
+    );
+
+    // Keyboard focus on a lesson is visible.
+    await page.getByTestId('lesson-item').nth(1).focus();
+    const outline = await page
+      .getByTestId('lesson-item')
+      .nth(1)
+      .evaluate((el) => {
+        const style = getComputedStyle(el);
+        return { style: style.outlineStyle, width: parseFloat(style.outlineWidth) };
+      });
+    expect(
+      outline.style !== 'none' && outline.width >= 2,
+      'a focused lesson needs a visible outline'
+    ).toBe(true);
+  });
 
   test('a learner works through a course to a certificate', async ({ page, request }) => {
     const courseId: string = (await ensureCourse(request)).id;
