@@ -215,7 +215,7 @@ jobs:
             ':(exclude)**/credentials*.json' ':(exclude)**/*.pem' ':(exclude)**/*.key' \
             > .review-input/PR_DIFF.patch
           git diff --name-only "${BASE_SHA}" "${EXPECTED_SHA}" -- . > .review-input/changed-files.txt
-          find . -path './.git' -prune -o -type f \( -name '.env' -o \( -name '.env.*' ! -name '.env.example' ! -name '.env.sample' \) -o -name 'credentials*.json' -o -name '*.pem' -o -name '*.key' -o -name '*.p12' -o -name '*.pfx' \) -delete
+          find . -path './.git' -prune -o -type f \( -name '.env' -o \( -name '.env.*' ! -name '.env.example' ! -name '.env.sample' \) -o -name 'credentials*.json' -o -name '*.pem' -o -name '*.key' -o -name '*.p12' -o -name '*.pfx' \) -exec rm -f {} +
           find . -path './.git' -prune -o -type d \( -name secrets -o -name .ssh \) -prune -exec rm -rf {} +
           find . -path './.git' -prune -o -type l -exec rm -f {} +
       - name: Claude review
