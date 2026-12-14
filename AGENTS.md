@@ -24,6 +24,7 @@ Ask one focused question when authorization is unclear or missing facts change c
 - packages/contracts: shared Zod request/response contracts.
 - packages/domain: business rules; auth.ts narrowly reads the password work factor from process.env.
 - packages/ui: design tokens; do not assume shared UI components exist.
+- packages/{config,observability,testing}: see ARCHITECTURE.md.
 - supabase/migrations: immutable, checksummed SQL; every new migration is R3.
 - tests: unit, integration, security, browser E2E and PostgreSQL suites.
 
