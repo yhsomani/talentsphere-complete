@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { colors, spacing, zIndex } from '@talentsphere/ui';
+import { colors, radius, spacing, zIndex } from '@talentsphere/ui';
 
 export interface CommandItem {
   label: string;
@@ -110,7 +110,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ items }) => {
         style={{
           width: 'min(560px, calc(100vw - 32px))',
           background: colors.surface.raised,
-          borderRadius: 12,
+          borderRadius: radius.xl,
           boxShadow: `0 16px 48px ${colors.dialogShadow}`,
           overflow: 'hidden',
         }}
@@ -171,7 +171,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ items }) => {
                 onClick={() => choose(item)}
                 style={{
                   padding: `${spacing.sm} ${spacing.md}`,
-                  borderRadius: 8,
+                  borderRadius: radius.lg,
                   cursor: 'pointer',
                   background: selected ? colors.neutral[100] : 'transparent',
                 }}

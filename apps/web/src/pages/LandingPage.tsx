@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { colors, spacing } from '@talentsphere/ui';
+import { colors, radius, spacing } from '@talentsphere/ui';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { useSession } from '../lib/SessionContext.js';
 import { ButtonLink } from '../components/ui/index.js';
@@ -74,7 +74,7 @@ const PICTURE: React.CSSProperties = {
   margin: 0,
   minWidth: 0,
   border: `1px solid ${colors.neutral[300]}`,
-  borderRadius: '6px',
+  borderRadius: radius.md,
   overflow: 'hidden',
 };
 
@@ -316,7 +316,7 @@ export const LandingPage: React.FC = () => {
           padding: `${spacing['2xl']} ${spacing.xl}`,
           backgroundColor: colors.primary[50],
           border: `1px solid ${colors.primary[200]}`,
-          borderRadius: '6px',
+          borderRadius: radius.md,
           display: 'flex',
           flexWrap: 'wrap',
           gap: spacing.lg,

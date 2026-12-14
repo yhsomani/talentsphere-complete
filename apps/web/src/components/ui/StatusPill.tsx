@@ -1,5 +1,5 @@
 import React from 'react';
-import { colors } from '@talentsphere/ui';
+import { colors, radius } from '@talentsphere/ui';
 import { applicationStatusLabel, jobStatusLabel } from '../../lib/format.js';
 
 type Tone = 'neutral' | 'progress' | 'good' | 'bad' | 'muted';
@@ -47,7 +47,7 @@ export const StatusPill: React.FC<{
         ...TONE_STYLE[tone],
         display: 'inline-block',
         padding: '2px 10px',
-        borderRadius: '3px',
+        borderRadius: radius.base,
         fontSize: '0.8125rem',
         fontWeight: 600,
         whiteSpace: 'nowrap',

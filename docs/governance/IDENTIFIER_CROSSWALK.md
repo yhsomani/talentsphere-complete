@@ -49,7 +49,7 @@ The two canonical row inventories are:
 | Source-qualified family | Verified row IDs | Count |
 |---|---|---:|
 | `SSOT GAP-*` | `GAP-001` through `GAP-038` | 38 |
-| `GAP_REGISTER GAP-*` | `GAP-001`–`GAP-014`, `GAP-020`–`GAP-030`, `GAP-040`–`GAP-046`, `GAP-050`–`GAP-055`, `GAP-060`–`GAP-067`, `GAP-070`–`GAP-072`, `GAP-080`–`GAP-085`, `GAP-090`–`GAP-091`, `GAP-100`–`GAP-104`, `GAP-110`–`GAP-113`, `GAP-200`–`GAP-279` | 146 |
+| `GAP_REGISTER GAP-*` | `GAP-001`–`GAP-014`, `GAP-020`–`GAP-030`, `GAP-040`–`GAP-046`, `GAP-050`–`GAP-055`, `GAP-060`–`GAP-067`, `GAP-070`–`GAP-072`, `GAP-080`–`GAP-085`, `GAP-090`–`GAP-091`, `GAP-100`–`GAP-104`, `GAP-110`–`GAP-113`, `GAP-200`–`GAP-280` | 147 |
 
 There are **25 exact numeric overlaps** between the two row inventories:
 
@@ -87,7 +87,7 @@ At the inventory baseline:
 - Feature phase-order scan: 24 dependency/phase inversions remain when prerequisites are compared with the dependent feature's earliest declared phase. Phase metadata is not uniform: five bounded ranges (`Ph2–3` etc.), four slash-multi labels (`Ph1/2` or `Ph1/Ph4`), five open-ended labels (`PhN+`), and two missing phase values (`F-38`, `F-39`). Five dependency edges touch slash-multi labels and are reported as ambiguous rather than assigned an inferred order: `F-11 → F-12`, `F-44 → F-11`, `F-64 → F-12`, `F-65 → F-64`, and `F-80 → F-12`. No phase or dependency has been changed by this inventory.
 - Business-rule register: 248 unique rows; first 35 use two-digit labels and the rest use three-digit labels.
 - Journey register: 28 unique rows.
-- SSOT gap rows: 38. Governance gap rows: 146. Exact overlapping IDs: 25.
+- SSOT gap rows: 38. Governance gap rows: 147. Exact overlapping IDs: 25.
 - ADR identities: SSOT `ADR-001..013`; as-built `ADR-001..011`; detailed decisions `ADR-015..049`; `ADR-014` remains unassigned and `ADR-050` is the next stated number.
 
 ### 7.1 Unallocated numbers and neighbouring series (2026-12-14)
@@ -96,7 +96,7 @@ Read-only enumeration at `3bf6b67`; nothing was renumbered or aliased. A number 
 
 | Series (owner) | Rows | Observed range | Numbers with no row | Note |
 |---|---|---|---|---|
-| `GAP-nnn` ([`GAP_REGISTER.md`](GAP_REGISTER.md)) | 146 | 001–279 | 133: 15–19, 31–39, 47–49, 56–59, 68–69, 73–79, 86–89, 92–99, 105–109, 114–199 | `GAP-038` is cited but has no row. `git log -S` finds no row for `GAP-114` in any commit. |
+| `GAP-nnn` ([`GAP_REGISTER.md`](GAP_REGISTER.md)) | 147 | 001–280 | 133: 15–19, 31–39, 47–49, 56–59, 68–69, 73–79, 86–89, 92–99, 105–109, 114–199 | `GAP-038` is cited but has no row. `git log -S` finds no row for `GAP-114` in any commit. |
 | `T-nnn` ([`IMPLEMENTATION_TRACKER.md`](IMPLEMENTATION_TRACKER.md)) | 90 | 001–090 | none | No duplicate rows; every `T-nnn` cited in active documents resolves. |
 | `C-n` ([`GOVERNANCE.md`](GOVERNANCE.md)) | 22 | C-1–C-23 | C-19 | Documentation conflicts. |
 | `CF-nn` ([`03-conflicts-conditions-audit.md`](../system-model/03-conflicts-conditions-audit.md)) | 28 | CF-01–CF-30 | CF-08, CF-09 | A separate series from `C-n`: code-versus-document conflicts. CF-01 to CF-07 resolved, CF-10 to CF-30 open. |
