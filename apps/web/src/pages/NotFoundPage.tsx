@@ -86,8 +86,8 @@ export const NotFoundPage: React.FC = () => {
           maxWidth: '48ch',
         }}
       >
-        The page you are looking for doesn&rsquo;t exist or may have moved. Your verified evidence
-        and credentials are safe — pick a destination below to get back on track.
+        The page you are looking for doesn&rsquo;t exist or may have moved. Pick a destination
+        below.
       </p>
 
       <div

@@ -113,15 +113,18 @@ export const JobsPage: React.FC = () => {
           marginBottom: spacing.md,
         }}
       >
-        <Input
-          id="jobs-search"
-          label="Search"
-          type="search"
-          placeholder="Title, company or location"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          data-testid="jobs-search"
-        />
+        {/* Its own row: in a filter-sized cell the placeholder is cut off on a phone. */}
+        <div style={{ gridColumn: '1 / -1' }}>
+          <Input
+            id="jobs-search"
+            label="Search"
+            type="search"
+            placeholder="Title, company or location"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            data-testid="jobs-search"
+          />
+        </div>
         <Select
           id="jobs-work-mode"
           label="Work mode"

@@ -533,9 +533,7 @@ export const Layout: React.FC = () => {
               <div style={{ fontWeight: 800, color: colors.neutral[900], marginBottom: 4 }}>
                 <span className="wordmark-serif">Talent</span>Sphere
               </div>
-              <p style={{ margin: 0, lineHeight: 1.6 }}>
-                Work history that is checked, not just claimed — and the jobs to use it on.
-              </p>
+              <p style={{ margin: 0, lineHeight: 1.6 }}>Verified work history and jobs.</p>
             </div>
             <nav aria-label="Footer" className="site-footer__nav">
               <Link to="/jobs" className="footer-link" style={{ color: colors.neutral[600] }}>
