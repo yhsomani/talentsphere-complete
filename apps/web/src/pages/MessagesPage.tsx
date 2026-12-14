@@ -61,9 +61,7 @@ export const MessagesPage: React.FC = () => {
         <EmptyState
           title="No conversations yet"
           description={
-            session.isRecruiter
-              ? 'Open a job, find an applicant and choose Message.'
-              : 'When a hiring team writes to you about an application, the conversation appears here.'
+            session.isRecruiter ? 'Open a job, find an applicant and choose Message.' : undefined
           }
         />
       )}

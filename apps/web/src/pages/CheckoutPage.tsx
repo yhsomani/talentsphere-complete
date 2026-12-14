@@ -142,8 +142,8 @@ export const CheckoutPage: React.FC = () => {
           lineHeight: 1.6,
         }}
       >
-        When paid plans arrive they will add capacity, not credibility: verification will never be
-        for sale. A role is verified by the mailbox and the people who can vouch for it.
+        When paid plans arrive they will add capacity. Verification will never be for sale; a role
+        is verified by its work email and the people who vouch for it.
       </p>
     </div>
   );

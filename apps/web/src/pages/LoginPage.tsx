@@ -98,12 +98,12 @@ export const LoginPage: React.FC = () => {
 
   return (
     <div style={{ maxWidth: '480px', margin: `${spacing.xl} auto` }}>
-      <h1 className="serif-display" style={{ fontSize: '2.25rem', fontWeight: 500 }}>
+      <h1
+        className="serif-display"
+        style={{ fontSize: '2.25rem', fontWeight: 500, marginBottom: spacing.lg }}
+      >
         Sign in to TalentSphere
       </h1>
-      <p style={{ color: colors.neutral[600], margin: `${spacing.sm} 0 ${spacing.lg}` }}>
-        Pick up where you left off: your work history, applications and hiring.
-      </p>
 
       {sessionEnded && (
         <Notice tone="info" data-testid="login-session-ended" style={{ marginBottom: spacing.md }}>

@@ -588,7 +588,7 @@ export const EvidencePage: React.FC = () => {
     <div style={{ paddingBottom: spacing['3xl'] }}>
       <PageHeader
         title="Work history"
-        intro="Each role you add gets stronger as you prove it: confirm a work email at that employer, then ask a manager or colleague to vouch for you. Recruiters see how a role was verified — never your private email address."
+        intro="Each role starts as a claim. Confirm a work email at that employer, then ask a manager or colleague to vouch for you. Recruiters see how a role was verified — never your private email address."
         actions={
           <div style={{ display: 'flex', gap: spacing.sm, flexWrap: 'wrap' }}>
             <ButtonLink to="/import" variant="outline" data-testid="import-link">

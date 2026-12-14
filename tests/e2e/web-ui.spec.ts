@@ -17,7 +17,7 @@ test.describe('TalentSphere Web Shell & UI Experience (E-09, E-10, F-01, F-16)',
 
     // 2. Main heading states what the product does
     const heading = page.locator('h1');
-    await expect(heading).toHaveText('Work history that’s checked, not just claimed.');
+    await expect(heading).toHaveText('Work history that employers can check.');
 
     // 3. PWA status must report MEASURED capability, not a hard-coded claim.
     //    A web app manifest is declared, so the app is installable; it is not

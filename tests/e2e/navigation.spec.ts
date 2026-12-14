@@ -81,7 +81,7 @@ test.describe('NAV: deep links and session transitions', () => {
 
   test('an unknown path renders the 404 page with working destinations', async ({ page }) => {
     await page.goto('/no-such-page');
-    await expect(page.locator('h1')).toHaveText('Page Not Found');
+    await expect(page.locator('h1')).toHaveText('Page not found');
     await expect(page.getByTestId('not-found-home')).toBeVisible();
     await expect(page.getByTestId('not-found-dashboard')).toBeVisible();
     await expect(page.getByTestId('not-found-jobs')).toBeVisible();

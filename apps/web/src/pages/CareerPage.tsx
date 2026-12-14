@@ -232,7 +232,7 @@ export const CareerPage: React.FC = () => {
             )}
             <p style={{ color: colors.neutral[700], fontSize: '0.875rem', marginTop: spacing.md }}>
               This compares what you have listed on your profile with TalentSphere’s default
-              requirements for the role. Nothing here is verified, and it is a guide, not a promise.
+              requirements for the role. Nothing here is verified, and it guarantees nothing.
             </p>
           </CardContent>
         </Card>

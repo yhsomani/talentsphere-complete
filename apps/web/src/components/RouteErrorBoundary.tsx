@@ -36,8 +36,7 @@ export class RouteErrorBoundary extends React.Component<Props, State> {
       <div data-testid="route-error">
         <PageHeader title="This page could not be shown" />
         <Notice tone="error" style={{ marginBottom: spacing.md }}>
-          Something went wrong while drawing this page. Your data is safe. Try again, or go back and
-          continue.
+          Something went wrong. Try again, or go back.
         </Notice>
         <Button variant="outline" onClick={() => this.setState({ failed: false })}>
           Try again
