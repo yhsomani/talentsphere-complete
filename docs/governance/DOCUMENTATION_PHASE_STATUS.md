@@ -317,6 +317,71 @@ A green Markdown formatting or link check does not establish correct product int
 
 ## 9. Current execution status
 
+### 9.1 Planning record (2026-12-13)
+
+The remediation specification and file-by-file sequence were recorded in this document and linked from `docs/INDEX.md` by the planning change (PR #297). That change altered no other file and claimed no test or build.
+
+### 9.2 Batch 1 — evidence reconciliation and safe corrections (2026-12-14)
+
+**Scope:** documentation only. Base `3bf6b671077d72fe9815f3cb1af55f0a329c76f4` (`main`, merge of PR #297); working branch `claude/modest-mendel-re8hlc`. No application code, test, schema, migration, configuration, workflow, script, generator or archive file was edited, and no document was deleted. Every correction below preserves the prior information or records it as history. Only the read-only commands listed were run; no install, build, typecheck, lint or test suite was run (all **NOT RUN**).
+
+**Checks run and results (at `3bf6b67`, before the edits in this batch unless stated):**
+
+| Check | Method | Result |
+|---|---|---|
+| Inventory (DG-01 input) | `git ls-files docs` | 194 files, 178 Markdown, 52,189,105 bytes. The remediation brief's 216-source / 38,071,071-byte inventory is a different scope and was not reproduced. |
+| Reachability | Followed relative links transitively from `docs/INDEX.md` | 178 of 178 Markdown files reachable; no orphan. 14 files are not linked directly from INDEX (INDEX itself and 13 generated mind-map pages, excluding archive, history, blueprint and generated module pages); the 13 are reached through `mindmap/README.md`. |
+| Local links and heading anchors | Script over every tracked `*.md` (5,078 relative links before the edits, 5,091 after; fenced code and inline code skipped; GitHub-style heading slugs) | Before: 635 reported, which fell to 12 after correcting the checker's own slug rule (underscores are kept). Of the 12: 2 were live broken links (`system-model/01-inventory-and-coverage.md` to the removed `autofix/github.md`), 1 a moved generated anchor (`archive/REMOVED_FILES.md`), 9 are `#L5-L10` line-range anchors in `archive/target-blueprint/28_TRACEABILITY_AND_COVERAGE_PART4.md` that never were heading anchors. After the edits: 9 remain, all those line-range anchors in the archived file, left as retained history. External `https://` URLs were not checked (network allow-list). |
+| Feature dependency graph (GAP-273) | Parsed the 173 rows of `registries/FEATURE_REGISTRY.md` | Reproduced: 173 unique IDs, all dependencies resolve, no self-dependency, one cycle (F-45 ↔ F-115), 24 phase-order inversions. Recorded in GAP-273; still OPEN for the owner. |
+| Identifier series | Enumerated rows in the GAP register, tracker, BR registry, feature registry, GOVERNANCE and `system-model/03` | C-23 confirmed (the same 25 GAP numbers 001–014 and 020–030 in two files). The GAP register has 143 rows over 001–276, so 133 numbers have no row (114–199 is one block). C-19, CF-08, CF-09 and ADR-012 to ADR-014 have no rows. No duplicate row ID and no unresolved `GAP-`, `T-` or `F-` reference was found in active documents. Written up in `governance/IDENTIFIER_CROSSWALK.md` §7.1; `GOVERNANCE.md` keeps a pointer. |
+| ADR register completeness | Compared `ARCHITECTURE.md` §26 with `engineering/DECISIONS.md` | §26 did not list ADR-035 to ADR-048 (14 decisions) and listed ADR-016, which its own record calls Proposed, without that status. Corrected. |
+| Count claims in active documents | Counted from the tree | Agree with the tree: 68 SQL migrations (`00001`–`00068`); 300 route registrations and 297 unique method and path pairs (regex over `apps/api/src`); 173 features; BR-001 to BR-248 (248 unique IDs); journeys J-01 to J-28; 30 blueprint modules; 1,144 blueprint `FR-` headings. |
+| Blueprint acceptance form | Parsed every `### FR-` section in `docs/blueprint/02_MODULES/` | All 1,144 are unique, carry 19 labelled fields and at least three `Given` acceptance cases. The earlier "137 specifications lacking acceptance criteria" review note describes an older checkpoint. Form only; correctness and ratification are untouched. |
+| Agent instruction mirror | `node scripts/validate-agent-governance.mjs` | **FAILED**: `Exact-head review gate is missing required marker: workflow_run.pull_requests[0].head.sha`. The skill-mirror comparison did not fail. The failing check concerns a `.github/workflows` file and the validator script, which are outside this documentation-only scope; reported, not changed. |
+| Live issue state | `gh api repos/yhsomani/talentsphere-complete/issues/44` to `/50` | All seven open on 2026-12-14, consistent with INDEX ("Open product decisions awaiting the owner"). |
+
+**Corrections made in this batch:**
+
+| File | Change |
+|---|---|
+| `docs/INDEX.md` | Added the current inventory beside the historical consolidation counts; repaired a table row that contained a literal `\n` (the Specialist-council report row was fused into the Remediation-audit row); added the identifier-series warning and pointer. |
+| `docs/ARCHITECTURE.md` §26 | Added the ADR-035 to ADR-048 row; marked ADR-016 as Proposed and moved it into numeric order; stated that ADR-012 to ADR-014 are unused here. No decision was changed or approved. |
+| `docs/governance/IDENTIFIER_CROSSWALK.md`, `docs/governance/GOVERNANCE.md` | Added §7.1 (unallocated numbers; `C-`, `CF-`, `T-` series) to the crosswalk after merging `main`; `GOVERNANCE.md` points to it. C-13 and C-23 remain open. |
+| `docs/governance/GAP_REGISTER.md` | Added the 2026-12-14 recomputation to GAP-273 (status unchanged) and a note that GAP numbering is non-consecutive. |
+| `docs/quality/TESTING.md` | Added an evidence-status box (no current-head run; static file counts at `3bf6b67`) and retitled a superseded run that was headed "Latest". |
+| `docs/quality/SECURITY.md` §12 | States that ASVS 5.0 is a named framework only: no approved level, no mapping, no assessment, no compliance claim. |
+| `docs/blueprint/README.md` | Dated the 106-file count as pre-merge (49 today) and recorded the 2026-12-14 acceptance-form recount. The blueprint stays unratified. |
+| `docs/system-model/01-inventory-and-coverage.md` | The two links to the removed `autofix/github.md` now name the commits that removed it. The file stays a dated snapshot. |
+| `docs/archive/REMOVED_FILES.md` | One redirect target updated to the current generated module page. |
+
+**Gate status after Batch 1** (an author's assertion; DG-12 needs a reviewer other than the author):
+
+| Gate | Status | Basis |
+|---|---|---|
+| DG-01 Inventory | PARTIAL | Counts reproducible from `git ls-files`; no committed generator, inclusion rules or timestamped artifact. |
+| DG-02 Authority | PARTIAL | INDEX authority order and canonical-owner table exist; no per-document class or accountable owner is recorded (owner decision). |
+| DG-03 Metadata | NOT RUN | The pilot needs owner-confirmed owners; none were invented. |
+| DG-04 Identifiers | PARTIAL | Series enumerated and no duplicate IDs found; C-13 and C-23 decisions and the legacy crosswalk are open. |
+| DG-05 Links | PARTIAL | Local links verified as above; checker is a scratch script and is not enforced; external URLs unchecked; 9 archived line-range anchors excepted. |
+| DG-06 Traceability | NOT RUN | No requirement-to-criterion-to-test mapping was built or verified. |
+| DG-07 Evidence freshness | PARTIAL | TESTING.md now states that all recorded runs are historical. Tracker, security, catalog and reconciliation evidence still name older commits. |
+| DG-08 Status integrity | NOT RUN | The four-dimension mapping is not approved. |
+| DG-09 Dependency graph | FAIL | The graph has a cycle and 24 inversions (reproduced). Owner dispositions are required before correction. |
+| DG-10 Generated documents | NOT RUN | No generator was run; generated files were not edited. |
+| DG-11 Security/operations | NOT RUN | Controls were not re-verified; only a claim boundary was added to SECURITY.md. |
+| DG-12 Independent review | NOT RUN | No independent reviewer. |
+| DG-13 Owner acceptance | NOT RUN | No owner decision was received. |
+
+**Not done in this batch, with the reason:** identifier migration and namespace adoption (owner decision C-13/C-23); phase or dependency edits (GAP-273, owner); metadata pilot (owners unassigned); status-model migration (owner approval); regeneration of `docs/mindmap/` (needs fresh test evidence and generator-scope review); tracker row re-verification against GitHub pull requests (88 rows; only issues #44 to #50 were checked); security, operations and API-contract claim revalidation against current source (large; the endpoint and migration counts agree, individual statements were not re-read); `SSOT.md` and `TRANSFORMATION_PLAN.md` semantic review (697 KB and proposal respectively; no intent was changed); the automated documentation gate (D6): `main` now has `scripts/docs_governance.py` and a workflow, which this batch did not author or change.
+
+**CI defects found and fixed after the owner asked for CI fixes (2026-12-14, R2, scoped to three files):** (1) `scripts/validate-agent-governance.mjs` required the literal marker `workflow_run.pull_requests[0].head.sha`, which commit `ed52e72` removed when the review gate was bound to the CI-tested SHA (`workflow_run.head_sha`, compared with the PR head and base before any review is accepted). The validator now requires `workflow_run.head_sha` and `EVENT_SHA`, the markers the gate actually uses. (2) `.github/workflows/docs-governance.yml` used tag-pinned actions, which the same validator forbids; checkout and upload-artifact are now pinned to the full SHAs already used by `ci.yml`, and `actions/setup-python` was dropped because the runner image provides `python3` (its SHA could not be resolved from this session). (3) `scripts/docs_governance.py` expected decisions ADR-015..048; ADR-049 (PR #301) is now in range. After the fixes, `node scripts/validate-agent-governance.mjs` passes, `python3 scripts/docs_governance.py` reports no errors (warnings for the owner-gated cycle and 24 inversions remain, by design), the 12 `test_docs_governance.py` tests pass and the 11 Node script tests pass locally. The GitHub Actions run on the pushed head is the authoritative result.
+
+**Review-gate mechanics documented (2026-12-14):** `engineering/CODE_REVIEW_SPEC.md` §27 now describes, from the workflow files, why `Agent review gate` stays in progress (it polls up to 55 minutes for a clean exact-head review), when it fails, goes stale or neutral, and when the Claude fallback may run. No workflow was changed for this.
+
+**Further read-only checks (2026-12-14), all consistent with the documents:** every one of the 297 unique API routes in code appears in `API_CONTRACTS.md`, and the only documented route absent from code (`POST /gamification/claim-activity`) is documented as removed by the GAP-254 remediation; all 33 web routes in `App.tsx` are named in `APP_FLOW.md`; all 68 migration numbers are named in `DATABASE.md` with no duplicate numbers; 118 distinct tables in 119 `CREATE TABLE` statements match `DATABASE.md`; nested `AGENTS.md` files agree with the root policy and the real scripts. One gap fixed: the root `AGENTS.md` repository map omitted `packages/config`, `packages/observability` and `packages/testing` (documented in `ARCHITECTURE.md`); a one-line pointer was added within the 8 KB policy budget enforced by `validate-agent-governance.mjs`. Out-of-range `BR-249`..`BR-268` citations in `SSOT.md` remain under C-9 (locator added; no rule IDs created).
+
+### 9.3 Reconciliation update merged from `main` (PRs #298, #299, #301, #302)
+
 **Current documentation reconciliation update:** the source-qualified identifier inventory is in `docs/governance/IDENTIFIER_CROSSWALK.md`; this baseline refresh records ADR-049 and the generated traceability-matrix limitations. GOVERNANCE.md points to the same existing owners. This is inventory and policy clarification, not identifier migration or additional owner ratification.
 
 **Completed in this documentation batch:** rechecked the canonical feature, business-rule, journey, ADR and GAP source rows at `main` `3bf6b671077d72fe9815f3cb1af55f0a329c76f4`; recorded 173 feature IDs, 248 business-rule rows, 28 journeys, 38 SSOT gap rows, 143 governance gap rows and 25 exact GAP-number overlaps; reproduced the 11-number ADR overlap and preserved the source-qualified citation convention.

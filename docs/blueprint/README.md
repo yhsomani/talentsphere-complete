@@ -369,7 +369,7 @@ Documentation only. No application source, configuration, dependency, migration,
 | Mind maps (master plus 17 domain and technical maps, Mermaid)   | `10_MINDMAPS`                | 19 files   |
 | Legacy disposition and coverage                                 | `11_LEGACY_DISPOSITION`      | 2 files    |
 
-Totals (from the generated registers): 1,144 features, 1,273 business rules, 707 data entities, 900 events, 930 screens, 224 state machines, 511 NFRs, 428 risks, 598 open decisions, 27 recorded decisions, 78 user journeys. The set is 106 Markdown files and about 78,000 lines.
+Totals (from the generated registers): 1,144 features, 1,273 business rules, 707 data entities, 900 events, 930 screens, 224 state machines, 511 NFRs, 428 risks, 598 open decisions, 27 recorded decisions, 78 user journeys. The set is 106 Markdown files and about 78,000 lines. (That count is from the pre-merge `PRODUCT_BLUEPRINT/` tree. After the 2026-11-25 consolidation `docs/blueprint/` holds 49 Markdown files, counted 2026-12-14.)
 
 ### 3. What was checked in this audit
 
@@ -378,6 +378,7 @@ Totals (from the generated registers): 1,144 features, 1,273 business rules, 707
 | Blueprint present on `main`                              | Yes. `main` and the working branch were identical at commit `a048509`.                                                                                                          |
 | Integrity report                                         | 6,821 defined ids, 0 duplicates, 2 dangling references; both are the placeholder examples `BR-XXX-000` and `SCR-XXX-000` in the conventions and screen checklist, not real ids. |
 | Acceptance coverage                                      | Every one of the 1,144 features has at least three acceptance cases and 17 or more complete fields, per the generated coverage table.                                           |
+| Re-count at `3bf6b67` (2026-12-14, not part of the original audit) | Counted directly in `02_MODULES/`: 1,144 unique `### FR-` headings, each with the same 19 labelled fields and at least three `Given` acceptance cases (899 have three, 244 four, 1 five). This supports completeness of the *form* of the acceptance criteria only; it does not show the criteria are correct, consistent with `SSOT.md`, or ratified. Earlier review notes that reported features without acceptance criteria describe an older checkpoint and are not current. |
 | Legacy features `F-01…F-173` accounted for               | 173 of 173: 143 covered, 12 merged, 14 gap-closed, 4 deprecated-dropped (`LEGACY_FEATURE_COVERAGE.md`).                                                                         |
 | Journey register                                         | **Defect found and fixed in this audit.** The generator matched `J-` headings while the journeys use `JRN-` ids, so the register said 0. It now lists all 78 journeys.          |
 | Application code or config modified by blueprint commits | None.                                                                                                                                                                           |

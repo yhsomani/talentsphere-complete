@@ -90,6 +90,20 @@ At the inventory baseline:
 - SSOT gap rows: 38. Governance gap rows: 143. Exact overlapping IDs: 25.
 - ADR identities: SSOT `ADR-001..013`; as-built `ADR-001..011`; detailed decisions `ADR-015..049`; `ADR-014` remains unassigned and `ADR-050` is the next stated number.
 
+### 7.1 Unallocated numbers and neighbouring series (2026-12-14)
+
+Read-only enumeration at `3bf6b67`; nothing was renumbered or aliased. A number with no row is unallocated or retired and **must not be reused**; the repository does not record why each is empty.
+
+| Series (owner) | Rows | Observed range | Numbers with no row | Note |
+|---|---|---|---|---|
+| `GAP-nnn` ([`GAP_REGISTER.md`](GAP_REGISTER.md)) | 143 | 001–276 | 133: 15–19, 31–39, 47–49, 56–59, 68–69, 73–79, 86–89, 92–99, 105–109, 114–199 | `GAP-038` is cited but has no row. `git log -S` finds no row for `GAP-114` in any commit. |
+| `T-nnn` ([`IMPLEMENTATION_TRACKER.md`](IMPLEMENTATION_TRACKER.md)) | 88 | 001–088 | none | No duplicate rows; every `T-nnn` cited in active documents resolves. |
+| `C-n` ([`GOVERNANCE.md`](GOVERNANCE.md)) | 22 | C-1–C-23 | C-19 | Documentation conflicts. |
+| `CF-nn` ([`03-conflicts-conditions-audit.md`](../system-model/03-conflicts-conditions-audit.md)) | 28 | CF-01–CF-30 | CF-08, CF-09 | A separate series from `C-n`: code-versus-document conflicts. CF-01 to CF-07 resolved, CF-10 to CF-30 open. |
+| `ADR-nnn` as-built register | see §3 | ADR-001–ADR-011, 015–049 | ADR-012 to ADR-014 | SSOT uses 012 and 013; 014 is unassigned. |
+
+No active document cites an `F-` number above 173 or a `GAP-`, `T-` or `F-` ID without a row (SSOT, archive, history and blueprint excluded).
+
 This is a documentation inventory, not a verification of application behavior, requirement completeness, gap closure, test coverage, blueprint ratification, or release readiness. The dependency findings require owner disposition before the graph can be treated as valid for sequencing.
 
 ## 8. Existing generated traceability inventory
