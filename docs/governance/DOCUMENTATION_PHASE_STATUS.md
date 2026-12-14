@@ -391,6 +391,34 @@ The remediation specification and file-by-file sequence were recorded in this do
 
 **Automation is a separate engineering change:** tests must be written first, then validators implemented against existing source documents, then a workflow exercised with positive and controlled-negative cases. No validator, script, workflow or branch-protection setting is included in this documentation batch.
 
+### 9.4 Knowledge-graph baseline (2026-12-14, measured at `c76cd19`)
+
+**Request.** A documentation knowledge-graph transformation (document structure, semantic, authority/evidence and agent-context layers) was requested on 2026-12-14. It is documentation-only: no scripts, generators, workflows, manifests or generated graph outputs may change. This section is the single progress record for it; no second register is created. Coverage is reported on four separate axes and none is inferred from another.
+
+**Measured baseline** (read-only; `docs/mindmap/master/MASTER_PROJECT_GRAPH.json`, `git ls-files`):
+
+| Axis | Measurement | Reading |
+|---|---|---|
+| Structural, files | 219 tracked Markdown files; 181 under `docs/`. `docs/INDEX.md` names 72 of the 181 by path (the rest are reached through folder links or other documents; reachability from the index was checked earlier and holds). | Every file is reachable; no per-file authority/owner/lifecycle table exists outside the groups in `INDEX.md` and the classes in section 3.1. |
+| Structural, sections | The master graph has 9,672 nodes and 21,164 edges. Its node types are code, test, API, rule and feature-hierarchy types plus 449 documented-ID nodes (`DOCF` 173, `DOCBR` 248, `DOCJ` 28). It has **no** document, section, table or diagram node type. | Layer 1 (document structure) does not exist in the graph. |
+| Evidence | 4 of the 181 `docs/` Markdown files are cited as evidence by any node or edge. 6,745 of 21,164 edges carry a file and 4,145 a line; 7,518 of 9,672 nodes have no confidence value. | The graph traces code and tests well and documentation hardly at all. |
+| Semantic | 20 relation types in use: `CONTAINS` 8,436, `TESTED_BY` 4,713, `IMPLEMENTED_BY` 3,998 and 17 smaller ones. Absent: `DEFINES`, `DESCRIBES`, `GOVERNS`, `EVIDENCED_BY`, `CONFLICTS_WITH`, `SUPERSEDES`, `PROPOSES`, `DERIVED_FROM`, `APPLIES_TO`. | Authority, conflict and supersession are recorded only in prose (`GOVERNANCE.md`, `IDENTIFIER_CROSSWALK.md`, `GAP_REGISTER.md`). |
+| Agent usability | `AGENTS.md` (8,189 of its 8,192-byte budget, enforced by `scripts/validate-agent-governance.mjs`) points to `docs/INDEX.md`. `CLAUDE.md` imports it; `GEMINI.md` and `.gemini/settings.json` load it; `.github/copilot-instructions.md` and `.cursor/rules/repository.mdc` direct to it. | Every supported agent reaches `INDEX.md` through one route. The root file cannot grow. |
+
+**What this means.** The generated graph is the single graph and must be extended, not duplicated. Adding document and section nodes or new relation types means changing `docs/mindmap/tools/*.py`, which is code and therefore outside this documentation-only authorisation. Hand-editing the generated JSON is forbidden. Both are recorded as owner-blocked below. Everything that can be done in Markdown goes into the existing owners: `INDEX.md` (document groups and the agent entry route), `mindmap/DOCUMENTATION_MAP.md` (which tree wins), `GOVERNANCE.md` and this document (authority, lifecycle, conflicts), `GAP_REGISTER.md` and `IMPLEMENTATION_TRACKER.md` (defects and work).
+
+**Ownership for the writing batches** (one writer per file; others review only): `INDEX.md` and `DOCUMENTATION_MAP.md` — one writer per batch; `GAP_REGISTER.md`, `IMPLEMENTATION_TRACKER.md`, `IDENTIFIER_CROSSWALK.md` and `scripts/docs_governance.py` counts move together, so one writer per batch; this document — the integrating agent.
+
+**Owner-blocked (not disguised as done):**
+
+| Item | Why blocked | Needed |
+|---|---|---|
+| Document and section nodes, the missing relation types, and edge provenance in `MASTER_PROJECT_GRAPH.json` | Needs a change to the generator under `docs/mindmap/tools/`, which is executable code; the generated JSON must not be edited by hand. | Owner authorisation of a separate code change with tests written first. |
+| Per-document owner column | Document ownership is an open owner decision (section 7). | Owner names the accountable roles. |
+| Semantic and evidence coverage | The graph already holds feature, module, API, rule, test and journey nodes (generated from code), but it records no requirement, decision, gap, risk, security-control, proposal or historical-claim nodes, and none of the missing relations; this baseline measures the gap and does not close it. | Later batches below, each reported on its own axis. |
+
+**Next batches** (documentation only, each its own PR): (1) ontology and document-class table placed in `INDEX.md`/`DOCUMENTATION_MAP.md`, extending section 3.1; (2) per-group inventory with authority and lifecycle; (3) task context paths for the 17 task kinds, as pointers to existing sources with no copied requirements; (4) maintenance ownership; (5) independent review and re-measurement. No axis is reported complete until it is re-measured.
+
 ---
 
 ## Historical checkpoint — 2026-12-10
