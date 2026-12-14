@@ -264,6 +264,26 @@ test.describe('A11Y: Keyboard operation (WCAG 2.1.1 Keyboard / 2.4.1 Bypass Bloc
     }
   });
 
+  // A button that goes `disabled` while its request runs makes the browser drop
+  // focus to <body>, and nothing gives it back: after a failed sign-in a keyboard
+  // user has to Tab through the whole page again. The shared Button now marks the
+  // loading state with aria-disabled and ignores clicks, so focus stays put.
+  test('focus stays on the submit button while a request runs and after it fails', async ({
+    page,
+  }) => {
+    await page.goto('/login');
+    await page.getByLabel(/email/i).fill('nobody@example.com');
+    await page.getByLabel(/password/i).fill('wrong-password-1');
+    const submit = page.getByRole('button', { name: /^sign in$/i });
+    await submit.focus();
+    await page.keyboard.press('Enter');
+
+    await expect(
+      page.getByRole('alert').filter({ hasText: /invalid email or password/i })
+    ).toBeVisible();
+    await expect(submit).toBeFocused();
+  });
+
   test('focused controls render a visible focus indicator', async ({ page }) => {
     await page.goto('/');
 
