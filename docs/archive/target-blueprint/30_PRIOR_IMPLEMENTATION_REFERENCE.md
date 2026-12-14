@@ -779,8 +779,8 @@ sequenceDiagram
   H->>P: ops (each update carries base = the Map value it derived from)
   P->>P: refuse if same record is being written (writesInFlight) or base is stale -> 409
   P->>S: commit(ops)
-  S->>DB: BEGIN; writes in FK order (WRITE_ORDER); guarded UPDATE ... WHERE; COMMIT
-  S-->>P: ok (or rollback; 23505 -> 409, 23503/23514/class 22 -> 422)
+  S->>DB: BEGIN#59; writes in FK order (WRITE_ORDER)#59; guarded UPDATE ... WHERE#59; COMMIT
+  S-->>P: ok (or rollback#59; 23505 -> 409, 23503/23514/class 22 -> 422)
   P->>R: applyToReadModel(op) for each op (only after COMMIT)
   H->>DB: dispatchJob -> INSERT background_jobs (separate statement, after commit, errors logged and swallowed)
   H-->>H: reply
