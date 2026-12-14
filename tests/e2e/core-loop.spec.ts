@@ -156,6 +156,9 @@ test('the recruiter sees how the applicant is verified and moves them forward', 
   const applicant = recruiter.locator('[data-testid^="applicant-"]', { hasText: candidateName });
   await expect(applicant).toContainText('1 with a confirmed work email');
   await expect(applicant).toContainText('Best verified role: Gold');
+  // The same seal the landing page promises: a gold role was also vouched for by a
+  // manager, which the double ring shows at a glance (a text badge alone does not).
+  await expect(applicant.getByRole('img', { name: 'Vouched for by a manager' })).toBeVisible();
   // The candidate's private work email is not shown to the recruiter.
   await expect(recruiter.getByText(`casey.${run}@contoso.example`)).toHaveCount(0);
 
