@@ -181,13 +181,28 @@ export const Button: React.FC<ButtonProps> = ({
   loading = false,
   disabled,
   style,
+  onClick,
   ...props
 }) => {
   const isDisabled = disabled || loading;
   const { surfaceStyle, handlers } = useButtonSurface(variant, size, isDisabled, style);
 
+  // A button that goes natively `disabled` while its request runs makes the
+  // browser drop focus to <body>, and nothing gives it back: after a failed
+  // sign-in a keyboard user must Tab through the page again. So the loading
+  // state is `aria-disabled` + `aria-busy` and clicks are ignored (which also
+  // blocks a double submit, including Enter in a field of the form). Only a
+  // button that is truly `disabled` keeps the native attribute.
   return (
-    <button disabled={isDisabled} {...handlers} {...props} style={surfaceStyle}>
+    <button
+      disabled={disabled}
+      aria-disabled={loading && !disabled ? true : undefined}
+      aria-busy={loading || undefined}
+      {...handlers}
+      {...props}
+      onClick={loading ? (event) => event.preventDefault() : onClick}
+      style={surfaceStyle}
+    >
       {loading && (
         <span
           style={{

@@ -34,6 +34,8 @@ export const ConversationPage: React.FC = () => {
   const me = session.profile?.id;
   const [conversation, setConversation] = useState<Conversation | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  // A missing or foreign conversation will not appear on a second try.
+  const [loadErrorFinal, setLoadErrorFinal] = useState(false);
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
@@ -52,13 +54,14 @@ export const ConversationPage: React.FC = () => {
       const res = await apiJson<Conversation>(`/api/v1/threads/${encodeURIComponent(id)}`);
       setConversation(res);
       setLoadError(null);
+      setLoadErrorFinal(false);
       // Opening it read it: let the header's notification count catch up.
       window.dispatchEvent(new Event(NOTIFICATIONS_EVENT));
     } catch (err) {
+      const final = err instanceof ApiError && (err.status === 403 || err.status === 404);
+      setLoadErrorFinal(final);
       setLoadError(
-        err instanceof ApiError && (err.status === 403 || err.status === 404)
-          ? 'This conversation does not exist, or you are not part of it.'
-          : errorMessage(err)
+        final ? 'This conversation does not exist, or you are not part of it.' : errorMessage(err)
       );
     }
   }, [id]);
@@ -129,6 +132,7 @@ export const ConversationPage: React.FC = () => {
         <LoadError
           message={loadError}
           data-testid="conversation-error"
+          retryable={!loadErrorFinal}
           onRetry={() => void load()}
         />
       )}

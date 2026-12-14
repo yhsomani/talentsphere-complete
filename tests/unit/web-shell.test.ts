@@ -34,6 +34,29 @@ describe('PWA Frontend Shell & Design System (E-13, E-14, F-02, F-03)', () => {
     });
   });
 
+  describe('Fallback description', () => {
+    // GAP-238 (owner decision, 2026-12-14): the description a crawler or the
+    // install prompt sees is the landing page's own. One sentence, four places;
+    // this keeps them equal so the shell cannot drift back to vision wording.
+    it('is the same sentence in the landing page, the HTML shell, the page-meta hook and the manifest', () => {
+      const read = (file: string) => fs.readFileSync(path.join(webDir, file), 'utf8');
+      const landing = /usePageMeta\(\s*'[^']*',\s*'([^']+)'/.exec(
+        read('src/pages/LandingPage.tsx')
+      )?.[1];
+      expect(landing, 'the landing page sets a description').toBeTruthy();
+
+      const html = /<meta\s+name="description"\s+content="([^"]+)"/.exec(read('index.html'))?.[1];
+      const hook = /const BASE_DESCRIPTION =\s*'([^']+)'/.exec(
+        read('src/hooks/usePageMeta.ts')
+      )?.[1];
+      const manifest = JSON.parse(read('public/manifest.webmanifest')).description;
+
+      expect(html).toBe(landing);
+      expect(hook).toBe(landing);
+      expect(manifest).toBe(landing);
+    });
+  });
+
   describe('Design Tokens & Responsive Breakpoints', () => {
     it('defines accessible color scales with primary brand palette', () => {
       expect(colors.primary[600]).toBe('#25634a');

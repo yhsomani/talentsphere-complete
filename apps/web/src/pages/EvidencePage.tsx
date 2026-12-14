@@ -16,6 +16,7 @@ import {
   CardDescription,
   CardContent,
   Input,
+  LoadError,
   Modal,
   Notice,
   PageHeader,
@@ -356,6 +357,8 @@ export const EvidencePage: React.FC = () => {
   const [entries, setEntries] = useState<WorkHistoryEntry[]>([]);
   const [loadingList, setLoadingList] = useState(true);
   const [notice, setNotice] = useState<string | null>(null);
+  // The list failed to load: shown with the shared retry, never as an empty list.
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isRefModalOpen, setIsRefModalOpen] = useState(false);
   const [selectedEntryId, setSelectedEntryId] = useState<string | null>(null);
@@ -401,10 +404,11 @@ export const EvidencePage: React.FC = () => {
       );
       setEntries(data.workHistories ?? []);
       setNotice(null);
+      setLoadError(null);
     } catch (err) {
       // Never render an empty state for data we failed to fetch — say so, with
-      // the server's reason (GAP-063).
-      setNotice(`Could not load your work history. ${errorMessage(err)}`);
+      // the server's reason (GAP-063), and let the person try again in place.
+      setLoadError(`Could not load your work history. ${errorMessage(err)}`);
     } finally {
       setLoadingList(false);
     }
@@ -603,6 +607,14 @@ export const EvidencePage: React.FC = () => {
         }
       />
 
+      {loadError && (
+        <LoadError
+          message={loadError}
+          data-testid="evidence-load-error"
+          onRetry={() => void loadEntries()}
+          style={{ marginBottom: spacing.lg }}
+        />
+      )}
       {notice && (
         <Notice tone="error" data-testid="evidence-notice" style={{ marginBottom: spacing.lg }}>
           {notice}
@@ -626,7 +638,7 @@ export const EvidencePage: React.FC = () => {
           <div data-testid="evidence-loading" style={{ color: colors.neutral[600] }}>
             Loading your work history…
           </div>
-        ) : entries.length === 0 && !notice ? (
+        ) : entries.length === 0 && !notice && !loadError ? (
           <div
             data-testid="evidence-empty"
             style={{

@@ -30,6 +30,12 @@
   --alert: #c2410c;
   --header-scrim: rgba(244, 245, 241, 0.96);
   --shadow: rgba(23, 32, 28, 0.12);
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-pill: 999px;
+  --z-header: 50;
+  --z-skip-link: 10000;
 }
 
 @media (min-width: 640px) {
@@ -62,7 +68,7 @@ html {
 .site-header {
   position: sticky;
   top: 0;
-  z-index: 50;
+  z-index: var(--z-header);
   background: var(--header-scrim);
   border-bottom: 1px solid var(--line);
 }
@@ -110,7 +116,7 @@ html {
   align-items: center;
   min-height: 40px;
   padding: 0 12px;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   color: var(--ink-soft);
   font-size: 0.875rem;
   font-weight: 500;
@@ -141,7 +147,7 @@ html {
   justify-content: center;
   padding: 0;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: var(--radius-lg);
   background: transparent;
   color: var(--ink-soft);
   cursor: pointer;
@@ -165,7 +171,7 @@ html {
   min-width: 18px;
   height: 18px;
   padding: 0 5px;
-  border-radius: 9px;
+  border-radius: var(--radius-pill);
   background: var(--alert);
   color: var(--on-primary);
   font-size: 0.75rem;
@@ -191,7 +197,7 @@ html {
   align-items: center;
   min-height: 40px;
   padding: 0 16px;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   background: var(--brand);
   color: var(--on-primary);
   font-size: 0.875rem;
@@ -244,7 +250,7 @@ html {
   min-height: 44px;
   padding: 0 8px 0 4px;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: var(--radius-lg);
   background: transparent;
   color: var(--ink-soft);
   font-size: 0.875rem;
@@ -303,7 +309,7 @@ html {
   width: 260px;
   padding: 8px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   background: var(--raised);
   box-shadow: 0 12px 32px var(--shadow);
 }
@@ -338,7 +344,7 @@ html {
   min-height: 44px;
   padding: 0 10px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--ink);
   font-size: 0.9375rem;
@@ -401,6 +407,10 @@ html {
   padding-top: 32px;
   padding-bottom: 48px;
   outline: none;
+  /* A name, company or URL with no spaces would otherwise run past the right
+     edge and be clipped (the page hides sideways scrolling). `anywhere` breaks
+     inside such a word only when it cannot fit; normal wrapping is unchanged. */
+  overflow-wrap: anywhere;
 }
 
 @media (max-width: 639px) {
@@ -504,7 +514,7 @@ input[type='checkbox'] {
   }
   .modal-panel {
     max-width: none !important;
-    border-radius: 14px 14px 0 0 !important;
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0 !important;
     border-bottom: 0 !important;
     max-height: 92vh !important;
     max-height: 92dvh !important;

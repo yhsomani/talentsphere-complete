@@ -11,7 +11,7 @@ import { useEffect } from 'react';
 
 const BASE_TITLE = 'TalentSphere — Career Operating System';
 const BASE_DESCRIPTION =
-  'TalentSphere — PWA-first Career Operating System with verified Talent Graph and Evidence Graph';
+  'Add your work history, prove it with your work email and references from people you worked with, and apply to jobs with it.';
 
 function setMetaDescription(content: string) {
   let el = document.querySelector<HTMLMetaElement>('meta[name="description"]');

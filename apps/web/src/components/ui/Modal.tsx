@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { colors, spacing, motion, radius } from '@talentsphere/ui';
+import { colors, spacing, motion, radius, zIndex } from '@talentsphere/ui';
 import { XIcon } from './Icons.js';
 
 export interface ModalProps {
@@ -102,7 +102,7 @@ export const Modal: React.FC<ModalProps> = ({
       style={{
         position: 'fixed',
         inset: 0,
-        zIndex: 999,
+        zIndex: zIndex.dialog,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',

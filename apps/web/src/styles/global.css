@@ -139,6 +139,23 @@ pre,
 }
 
 /*
+ * Forced-colors mode (Windows High Contrast) removes box-shadow and author
+ * border colours. Buttons and fields set `outline: none` inline and draw their
+ * ring with a shadow, so in this mode they would show no keyboard focus at
+ * all. `!important` is needed to beat those inline styles. Programmatic focus
+ * targets (the skip link's main region, dialog containers) are left out.
+ */
+@media (forced-colors: active) {
+  :focus-visible:not([tabindex='-1']),
+  input:focus,
+  select:focus,
+  textarea:focus {
+    outline: 2px solid currentcolor !important;
+    outline-offset: 2px !important;
+  }
+}
+
+/*
  * Header, page container and footer layout live in layout.css (one
  * container and one set of breakpoints for the whole site).
  */
@@ -200,7 +217,7 @@ pre,
   left: 12px;
   width: auto;
   height: auto;
-  z-index: 10000;
+  z-index: var(--z-skip-link);
 }
 
 /*

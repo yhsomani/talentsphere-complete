@@ -80,14 +80,33 @@ export const colors = {
 } as const;
 
 /**
- * Corner radii. One 4px radius for cards, fields, buttons and notices; pills
- * and circles for counts, dots and avatars. A few components still use their
- * own radius (GAP-066).
+ * Corner radii. `base` (4px) for cards, fields, buttons and notices; `md` for
+ * navigation links and call-to-action buttons; `lg` for icon buttons, toggles
+ * and floating panels; `xl` for dialogs, sheets and the command palette; pills
+ * and circles for counts, dots and avatars. CSS cannot import this file, so
+ * layout.css mirrors md, lg, xl and pill as --radius-* custom properties
+ * (tests/unit/design-token-colors.test.ts keeps them equal).
  */
 export const radius = {
   base: '4px',
+  md: '6px',
+  lg: '8px',
+  xl: '12px',
   pill: '999px',
   circle: '50%',
+} as const;
+
+/**
+ * Stacking order, lowest to highest: sticky header, dialog, command palette,
+ * skip link. CSS cannot import this file, so layout.css mirrors the two values
+ * it needs as --z-header and --z-skip-link (tests/unit/design-token-colors.test.ts
+ * keeps them equal).
+ */
+export const zIndex = {
+  header: 50,
+  dialog: 999,
+  palette: 1000,
+  skipLink: 10000,
 } as const;
 
 export const spacing = {

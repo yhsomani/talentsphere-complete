@@ -1,7 +1,7 @@
 {
   "name": "TalentSphere Career OS",
   "short_name": "TalentSphere",
-  "description": "PWA-first Career Operating System built around a verified Talent & Evidence Graph",
+  "description": "Add your work history, prove it with your work email and references from people you worked with, and apply to jobs with it.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",

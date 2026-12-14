@@ -52,6 +52,8 @@ export const HiringJobPage: React.FC = () => {
   const [job, setJob] = useState<Job | null>(null);
   const [applicants, setApplicants] = useState<Applicant[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // A missing job, or one that belongs to another company, will not appear on a second try.
+  const [errorFinal, setErrorFinal] = useState(false);
   const [filter, setFilter] = useState('active');
   const [busyId, setBusyId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -81,11 +83,12 @@ export const HiringJobPage: React.FC = () => {
       setJob(jobRes.job);
       setApplicants(appsRes.applications);
       setError(null);
+      setErrorFinal(false);
     } catch (err) {
+      const final = err instanceof ApiError && (err.status === 403 || err.status === 404);
+      setErrorFinal(final);
       setError(
-        err instanceof ApiError && (err.status === 403 || err.status === 404)
-          ? 'This job does not exist or belongs to another company.'
-          : errorMessage(err)
+        final ? 'This job does not exist or belongs to another company.' : errorMessage(err)
       );
     }
   }, [id]);
@@ -170,7 +173,12 @@ export const HiringJobPage: React.FC = () => {
     return (
       <div style={{ maxWidth: '760px' }}>
         <PageHeader title="Applicants" />
-        <LoadError message={error} data-testid="hiring-job-error" onRetry={() => void load()} />
+        <LoadError
+          message={error}
+          data-testid="hiring-job-error"
+          retryable={!errorFinal}
+          onRetry={() => void load()}
+        />
         <p style={{ marginTop: spacing.md }}>
           <Link to="/hiring">Back to hiring</Link>
         </p>
