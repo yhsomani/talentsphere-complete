@@ -30,6 +30,8 @@
   --alert: #c2410c;
   --header-scrim: rgba(244, 245, 241, 0.96);
   --shadow: rgba(23, 32, 28, 0.12);
+  --z-header: 50;
+  --z-skip-link: 10000;
 }
 
 @media (min-width: 640px) {
@@ -62,7 +64,7 @@ html {
 .site-header {
   position: sticky;
   top: 0;
-  z-index: 50;
+  z-index: var(--z-header);
   background: var(--header-scrim);
   border-bottom: 1px solid var(--line);
 }

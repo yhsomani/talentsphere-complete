@@ -276,6 +276,45 @@ test.describe('A11Y: Keyboard operation (WCAG 2.1.1 Keyboard / 2.4.1 Bypass Bloc
     const hasOutline = outline.outlineStyle !== 'none' && parseFloat(outline.outlineWidth) > 0;
     expect(hasOutline, 'focused navigation must show a visible focus ring').toBe(true);
   });
+
+  // Forced-colors mode (Windows High Contrast) removes box-shadow and author
+  // border colours, so a ring drawn with box-shadow alone disappears. Buttons
+  // and fields set `outline: none` inline and draw their ring with a shadow;
+  // without a forced-colors outline their keyboard focus is invisible there.
+  test('form controls keep a visible focus indicator in forced-colors mode', async ({ page }) => {
+    await page.emulateMedia({ forcedColors: 'active' });
+    await page.goto('/jobs');
+    expect(await page.evaluate(() => matchMedia('(forced-colors: active)').matches)).toBe(true);
+
+    const controls = [
+      ['search field', page.locator('#jobs-search')],
+      ['select', page.locator('#jobs-work-mode')],
+      ['button or link', page.getByTestId('nav-jobs')],
+    ] as const;
+    for (const [name, control] of controls) {
+      await control.focus();
+      const outline = await control.evaluate((el) => {
+        const style = window.getComputedStyle(el);
+        return { style: style.outlineStyle, width: parseFloat(style.outlineWidth) };
+      });
+      expect(
+        outline.style !== 'none' && outline.width >= 2,
+        `the focused ${name} needs an outline of at least 2px in forced-colors mode`
+      ).toBe(true);
+    }
+
+    await page.goto('/login');
+    for (const control of [
+      page.locator('input[type="email"]'),
+      page.locator('button[type="submit"]'),
+    ]) {
+      await control.focus();
+      const style = await control.evaluate((el) => window.getComputedStyle(el).outlineStyle);
+      expect(style, 'a focused login control needs an outline in forced-colors mode').not.toBe(
+        'none'
+      );
+    }
+  });
 });
 
 test.describe('A11Y: Text contrast (WCAG 1.4.3 Contrast Minimum)', () => {

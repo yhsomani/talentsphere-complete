@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { colors, spacing } from '@talentsphere/ui';
+import { colors, spacing, zIndex } from '@talentsphere/ui';
 
 export interface CommandItem {
   label: string;
@@ -99,7 +99,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ items }) => {
         justifyContent: 'center',
         alignItems: 'flex-start',
         paddingTop: '12vh',
-        zIndex: 1000,
+        zIndex: zIndex.palette,
       }}
     >
       <div

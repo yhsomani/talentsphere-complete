@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { colors } from '../../packages/ui/src/index.js';
+import { colors, zIndex } from '../../packages/ui/src/index.js';
 
 // GAP-066: colours in the web app come from packages/ui/src/tokens.ts. A raw
 // colour in feature code drifts from the palette the next time it changes.
@@ -47,6 +47,40 @@ describe('web source uses colour tokens, not hex literals (GAP-066)', () => {
         )
     );
     expect(found).toEqual([]);
+  });
+
+  it('takes every stacking value from the zIndex tokens (GAP-066)', () => {
+    // TypeScript: no numeric zIndex literal.
+    const literal = /\bzIndex: ?-?\d/;
+    const inCode = sourceFiles(webSrc).flatMap((file) =>
+      readFileSync(file, 'utf8')
+        .split('\n')
+        .flatMap((line, i) => (literal.test(line) ? [`${relative(webSrc, file)}:${i + 1}`] : []))
+    );
+    expect(inCode).toEqual([]);
+
+    // CSS: z-index is a var(--z-*) whose :root value equals the token.
+    const layout = readFileSync(join(webSrc, 'styles/layout.css'), 'utf8');
+    const mirrored = {
+      '--z-header': zIndex.header,
+      '--z-skip-link': zIndex.skipLink,
+    };
+    for (const [name, value] of Object.entries(mirrored)) {
+      expect(layout, `${name} must equal the zIndex token`).toMatch(
+        new RegExp(`^\\s*${name}:\\s*${value};`, 'm')
+      );
+    }
+    const inCss = sourceFiles(webSrc, /\.css$/).flatMap((file) =>
+      readFileSync(file, 'utf8')
+        .replace(/\/\*[\s\S]*?\*\//g, '')
+        .split('\n')
+        .flatMap((line, i) =>
+          /^\s*z-index:/.test(line) && !/z-index:\s*var\(--z-[\w-]+\);/.test(line)
+            ? [`${relative(webSrc, file)}:${i + 1} ${line.trim()}`]
+            : []
+        )
+    );
+    expect(inCss).toEqual([]);
   });
 
   it('keeps CSS colours in the layout.css :root block, each equal to a token', () => {

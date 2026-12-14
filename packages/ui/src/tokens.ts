@@ -90,6 +90,19 @@ export const radius = {
   circle: '50%',
 } as const;
 
+/**
+ * Stacking order, lowest to highest: sticky header, dialog, command palette,
+ * skip link. CSS cannot import this file, so layout.css mirrors the two values
+ * it needs as --z-header and --z-skip-link (tests/unit/design-token-colors.test.ts
+ * keeps them equal).
+ */
+export const zIndex = {
+  header: 50,
+  dialog: 999,
+  palette: 1000,
+  skipLink: 10000,
+} as const;
+
 export const spacing = {
   none: '0px',
   xs: '4px',

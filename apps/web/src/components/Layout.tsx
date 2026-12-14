@@ -258,7 +258,6 @@ export const Layout: React.FC = () => {
         href="#main-content"
         className="skip-link"
         style={{
-          zIndex: 9999,
           background: colors.primary[700],
           color: colors.onPrimary,
           padding: '8px 16px',
