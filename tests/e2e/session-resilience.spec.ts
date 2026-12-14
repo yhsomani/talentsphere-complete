@@ -41,3 +41,29 @@ test('a throttled session check explains itself and recovers with Try again', as
   await expect(page.locator('h1')).toHaveText('Tara Throttled');
   await expect(notice).toHaveCount(0);
 });
+
+// Every other page puts a failed load behind "Try again". Work history showed
+// the reason in a plain notice with no way to retry, so the person had to
+// reload the whole page. It must also never fall back to the "No roles yet"
+// empty state, which would read as "you have nothing" instead of "we failed".
+test('a failed work-history load offers Try again and never shows the empty state', async ({
+  page,
+  request,
+}) => {
+  const account = await registerAccount(request, 'wh-load', 'candidate', 'Wanda Work');
+  await useSession(page, account);
+
+  await page.route('**/api/v1/candidates/*/work-history', (route) =>
+    route.fulfill({ status: 500, json: { error: 'Internal Server Error' } })
+  );
+  await page.goto('/evidence');
+
+  const failure = page.getByTestId('evidence-load-error');
+  await expect(failure).toContainText('Could not load your work history.');
+  await expect(page.getByTestId('evidence-empty')).toHaveCount(0);
+
+  await page.unroute('**/api/v1/candidates/*/work-history');
+  await failure.getByTestId('load-error-retry').click();
+  await expect(failure).toHaveCount(0);
+  await expect(page.getByTestId('evidence-empty')).toBeVisible();
+});

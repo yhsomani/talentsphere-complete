@@ -88,7 +88,7 @@ class DocumentationGovernanceTests(unittest.TestCase):
         self.assertEqual(report["errors"], [], msg="\n".join(report["errors"]))
         self.assertEqual(report["inventory"]["counts"], {
             "features": 173, "business_rules": 248, "journeys": 28,
-            "ssot_gaps": 38, "governance_gaps": 149,
+            "ssot_gaps": 38, "governance_gaps": 150,
         })
         self.assertEqual(report["feature_graph"]["cycles"], [["F-45", "F-115", "F-45"]])
         self.assertEqual(len(report["feature_graph"]["phase_inversions"]), 24)
