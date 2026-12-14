@@ -295,6 +295,7 @@ The first documentation-only planning PR can pass only the narrow checks relevan
 | Document ownership | INDEX canonical set | Confirm accountable roles/teams for active canonical documents. |
 | Blueprint ratification | `docs/blueprint/README.md`, DEC-001 / OD-PRD-31 | Ratify a specific version or explicitly keep it proposed. No implicit ratification. |
 | Security verification target | `docs/quality/SECURITY.md` (ASVS 5.0 referenced) | Approve target ASVS verification level and scope, or leave the decision open. |
+| SSOT evidence classes | `SSOT.md` "Evidence classes" defines seven classes (`FACT`, `DOCUMENTED REQUIREMENT`, `IMPLEMENTED BEHAVIOR`, `EXTERNAL RESEARCH`, `FOUNDER DECISION`, `INFERENCE`, `OPEN QUESTION`). Counted 2026-12-14, each appears once or twice in the whole file (mostly in the definition and the Part 27 header), so the statements are not tagged. | Decide whether existing claims should be tagged, whether the classes apply only to new claims, or whether the vocabulary should be dropped. `SSOT.md` is preserved unchanged until then. |
 
 No owner decision is inferred from this plan, from previous audit recommendations or from an automated check.
 
