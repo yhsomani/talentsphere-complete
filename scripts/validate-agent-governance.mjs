@@ -325,7 +325,7 @@ for (const required of ["actions/workflows/claude-fallback-review.yml", "issue_c
 }
 
 const fallbackWorkflow = readFileSync(".github/workflows/claude-fallback-review.yml", "utf8");
-for (const required of ["issue_comment:", "workflow_run:", "BASE_SHA", "git show", "EAEIAS-NNNN", "P0 to P2", "Outcome: NO ISSUES FOUND", "claude-fallback-review:${SHA}:${BASE_SHA}", "claude-fallback-result.json", "actions/upload-artifact@", "GITHUB_RUN_ID", "claude-fallback-review-result:v1", "Read(./.env)", "Read(./.env.*.local)", "Read(./**/.env.*.local)", "Read(./.env.*)", "Read(./**/.env.*)", "Read(./.git/**)", "Read(./**/secrets/**)", "Restore trusted instructions and sanitize the review workspace", "TRUSTED_AGENTS.md", "TRUSTED_CODE_REVIEW_SPEC.md", "PR_DIFF.patch", "changed-files.txt", "git diff --no-ext-diff --no-renames", "-name '.env.*'", "-name 'credentials*.json'", "-name '*.pem'", "-name '*.key'", "-delete", "git rm -r -q -f --ignore-unmatch", "git checkout -q", "CLAUDE.local.md", "type l -exec rm -f {} +"]) {
+for (const required of ["issue_comment:", "workflow_run:", "BASE_SHA", "git show", "EAEIAS-NNNN", "P0 to P2", "Outcome: NO ISSUES FOUND", "claude-fallback-review:${SHA}:${BASE_SHA}", "claude-fallback-result.json", "actions/upload-artifact@", "GITHUB_RUN_ID", "claude-fallback-review-result:v1", "Read(./.env)", "Read(./.env.*.local)", "Read(./**/.env.*.local)", "Read(./.env.*)", "Read(./**/.env.*)", "Read(./.git/**)", "Read(./**/secrets/**)", "Restore trusted instructions and sanitize the review workspace", "TRUSTED_AGENTS.md", "TRUSTED_CODE_REVIEW_SPEC.md", "PR_DIFF.patch", "changed-files.txt", "git diff --no-ext-diff --no-renames", "-name '.env.*'", "-name 'credentials*.json'", "-name '*.pem'", "-name '*.key'", "\\) -exec rm -f {} +", "git rm -r -q -f --ignore-unmatch", "git checkout -q", "CLAUDE.local.md", "type l -exec rm -f {} +"]) {
   if (!fallbackWorkflow.includes(required)) fail(`Claude fallback is missing trusted-base or review-spec requirement: ${required}`);
 }
 if (!fallbackWorkflow.includes("codex-review-request:${sha}:${base_sha}") ||
@@ -367,7 +367,7 @@ if (!restorePatternLine ||
 const restoreExpectedShaCount = restoreStep.split("\n").filter((line) => line.trim().startsWith("EXPECTED_SHA:")).length;
 const restoreFindLines = restoreStep.split("\n").filter((line) => line.trim().startsWith("find ."));
 if (restoreExpectedShaCount !== 1 || restoreFindLines.length !== 3 ||
-    !restoreFindLines[0].includes(" \\( ") || !restoreFindLines[0].includes(" \\) -delete") ||
+    !restoreFindLines[0].includes(" \\( ") || !restoreFindLines[0].includes(" \\) -exec rm -f {} +") ||
     !restoreFindLines[1].includes(" \\( ") || !restoreFindLines[1].includes(" \\) -prune")) {
   fail("Claude fallback restore/sanitization step must define one expected SHA and valid find-expression grouping.");
 }
