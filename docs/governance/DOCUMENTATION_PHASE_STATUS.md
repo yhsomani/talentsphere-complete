@@ -1,7 +1,7 @@
 # Documentation remediation specification and file-by-file plan
 
 > **Status: DRAFT PLAN — not ratified and not implementation authorization.**
-> **Assessment baseline:** `main` at `6726c8105ea15435ab683fc2a5122cbb4b31422d`, inspected 2026-12-13.
+> **Assessment baseline:** `main` at `96b5308620e417df97b28b84422935b516c94899`, inspected 2026-12-13 (includes owner-merged PRs #297–#301).
 > **Scope:** documentation governance and documentation content only. This plan does not authorize product changes, application-code changes, SQL migrations, tests, dependencies, build configuration, CI/workflow changes, deployment changes or repository settings.
 > **Document role:** this is the existing control document for the documentation-remediation programme. It is not a product requirements source, feature register, gap register, implementation tracker or second SSOT.
 
@@ -41,13 +41,14 @@ Commit comparisons show that current main has advanced substantially beyond thes
 
 | Finding | Current record | Disposition for this programme |
 |---|---|---|
-| ADR identity collision | `GOVERNANCE.md` C-13; distinct meanings reuse early ADR numbers across SSOT and the as-built architecture register. | Keep open until an owner approves a namespace and migration map. Do not rename references by assumption. |
-| GAP identity collision | `GOVERNANCE.md` C-23 records 25 overlapping numeric IDs between SSOT intent gaps and governance findings. A contextual citation rule is already documented. | Preserve existing IDs; verify the contextual rule and all references. An alternative namespace requires owner approval. |
-| Feature dependency ordering | `GAP_REGISTER.md` GAP-273 records one cycle (F-45 ↔ F-115) and 24 phase-order violations from its 2026-12-10 register scan. | Treat these as recorded findings, not a newly rerun measurement. Recalculate from the current canonical registry, then obtain owner dispositions before changing phases or dependencies. |
-| Requirement traceability | The generated catalog distinguishes `VERIFIED` from `PATH_LEVEL`; the latter is not assertion-level proof of an individual behavior. | Define acceptance-criterion-level evidence. Never count path-level linkage as proof that every criterion passed. |
-| Feature status | Feature, work-item and generated verification vocabularies are separate but are not one orthogonal status model. | Define a mapping before changing existing labels or status ownership. |
-| Generated evidence freshness | Mindmap, tracker, test and security documents refer to older source commits. | Regenerate/retest against one exact commit and label every snapshot with its evidence revision. |
-| Documentation CI | The mindmap README says its generators are not part of build, test or CI; `docs/` is excluded from `.prettierignore`. | Specify future automated checks here; workflow and validator implementation is a separate authorization and review scope. |
+| ADR identity collision | C-13; SSOT `ADR-001..013` and ARCHITECTURE `ADR-001..011` reuse 11 numbers for different decisions. The detailed records `ADR-015..049` remain in DECISIONS.md; ADR-049 is recorded as accepted in the current source. | Source-qualified inventory is recorded in [IDENTIFIER_CROSSWALK.md](IDENTIFIER_CROSSWALK.md). Keep C-13 open; do not rename or create new prefixes without an owner decision. |
+| GAP identity collision | C-23; current row scan confirms 38 SSOT gap rows, 143 governance gap rows and 25 exact numeric overlaps (`001..014`, `020..030`). | Preserve IDs and source-qualified citation rules. The crosswalk inventories rows; it does not create aliases or resolve semantic conflicts. |
+| Feature dependency ordering | Recomputed from all 173 FEATURE_REGISTRY rows: all dependency IDs resolve; one cycle (`F-45 ↔ F-115`) and 24 prerequisite-later-than-dependent findings remain. Five rows use bounded phase ranges, four use slash-multi labels, five use open-ended `PhN+` labels and F-38/F-39 have no phase. Five dependency edges touch slash-multi labels and remain sequencing-ambiguous. | GAP-273 remains open. The owner must decide which phase/dependency is wrong; this programme does not alter the feature roadmap. |
+| Feature/business-rule/journey identity | Recomputed: 173 unique feature rows, 248 business-rule rows, and 28 journey rows. BR-01..BR-35 are displayed with two digits although the registry prose says BR-001..BR-248. | Preserve current spellings. C-9 and any semantic mismatch between SSOT rule summaries and canonical BR text remain owner/reconciliation work. |
+| Requirement traceability | `TRACEABILITY_MATRIX.csv` has 305 technical-association rows and 3,787 ID references that resolve through `ID_LEDGER.json` to 9,497 unique IDs, but it has no functional-requirement or acceptance-criterion fields. Linked execution evidence is dated 2026-12-09 at `e2fac96`. | Structural referential integrity is testable; requirement-to-acceptance-to-test assertion coverage is not represented. Keep it open until an owner approves the source model and evidence contract. |
+| Feature status | Feature lifecycle, tracker task status and generated implementation/verification labels are distinct. | Retain current vocabularies while mapping them to four independent dimensions; do not bulk-convert existing records. |
+| Generated evidence freshness | Mindmap, tracker, test and security documents still refer to older source commits. | Regenerate/retest against one exact commit and label every snapshot with its evidence revision. |
+| Documentation automation | Existing generators are not build/test/CI gates; documentation metadata and traceability are not currently mechanically enforced. | Add validators only in a separate engineering change. Tests for each claimed rule must land before the validator, and the workflow must demonstrate positive and negative cases before being called enforced. |
 | Blueprint readiness | The blueprint explicitly remains unratified and records substantial unresolved decisions and unverified audit limits. | Keep it proposed. No blueprint item enters the active approved roadmap until its ratification gate is satisfied. |
 
 ### 2.3 Existing canonical homes
@@ -66,6 +67,7 @@ Continue using the existing owners. Do not create parallel copies of these regis
 | Known gaps and roadmap hygiene | `docs/governance/GAP_REGISTER.md` |
 | Work execution state | `docs/governance/IMPLEMENTATION_TRACKER.md` |
 | Documentation conflicts and policy | `docs/governance/GOVERNANCE.md` |
+| Source-qualified identifier inventory (not an allocation registry) | `docs/governance/IDENTIFIER_CROSSWALK.md` |
 | Test method and execution snapshots | `docs/quality/TESTING.md` |
 | Security controls and gaps | `docs/quality/SECURITY.md` |
 | Operational controls and runbooks | `docs/quality/OPERATIONS.md` |
@@ -120,33 +122,17 @@ Rules:
 
 ### 3.3 Identifier policy and migration safety
 
-Proposed namespaces for future records:
+No new global namespaces are adopted by this programme. The current source-qualified inventory is in [IDENTIFIER_CROSSWALK.md](IDENTIFIER_CROSSWALK.md), recomputed from the canonical owner documents at the assessment baseline.
 
-| Namespace | Intended identity |
-|---|---|
-| `ADR-CUR-###` | Current/as-built architecture decision |
-| `ADR-PROD-###` | Approved product decision |
-| `ADR-TGT-###` | Proposed target architecture decision |
-| `GAP-REPO-###` | Repository implementation/documentation gap |
-| `GAP-REQ-###` | Product requirement gap |
-| `FR-###` | Atomic functional requirement |
-| `BR-###` | Business rule |
-| `AC-###` | Acceptance criterion |
-| `TEST-###` | Stable test case or verification scenario |
-| `RISK-###` | Risk record |
-| `OPEN-###` | Unresolved owner decision |
+Migration and citation rules:
 
-These are candidate namespaces, not current IDs and not approved renaming instructions.
-
-Migration rules:
-
-1. Inventory each existing identifier, its canonical owner, meaning, references and status.
-2. Produce an explicit old-ID → canonical-ID mapping, including collisions and ambiguous references.
-3. Obtain owner approval for the ADR and GAP namespace decisions before changing existing references.
-4. Preserve old IDs as aliases in a searchable crosswalk. Never reuse a retired ID.
-5. Do not renumber BR IDs or feature IDs as a formatting cleanup.
-6. Until C-23 is decided, preserve the existing citation convention: bare governance `GAP-nnn` outside SSOT, and `SSOT GAP-nnn` for SSOT intent gaps. Validate every external reference against the intended owner.
-7. Do not cite an ADR by number alone while C-13 remains open; include its owning document or the approved future namespace.
+1. The existing owner documents remain authoritative for their own IDs and meanings: FEATURE_REGISTRY, BUSINESS_RULE_REGISTRY, JOURNEY_REGISTRY, SSOT, ARCHITECTURE, DECISIONS and GAP_REGISTER.
+2. Preserve every current spelling and source boundary. In particular, do not zero-pad BR-01..BR-35, merge the two ADR-001..011 families, or treat overlapping SSOT/GAP_REGISTER numbers as aliases.
+3. Cite ADRs with their source (`SSOT ADR-nnn` or `ARCHITECTURE ADR-nnn`) and conflicting gaps with their source (`SSOT GAP-nnn` or `GAP_REGISTER GAP-nnn`).
+4. Candidate target-blueprint families in SSOT V61-30 (`CAP-*`, `FEAT-*`, `BR-T*`, `INV-T*`, `ADR-T*`, `SM-*`, `OPEN-*`, `REVW-*`) remain separate and unratified. They must not be equated with active SSOT/as-built identities.
+5. Any future namespaced migration needs an owner-approved target scheme, complete source-to-target mapping, reference inventory, collision disposition, alias/redirect policy and reversible migration plan before references are rewritten.
+6. Do not introduce the uploaded package's `DOC-CONTROL`, `ADR-CUR`, `ADR-PROD`, `ADR-TGT`, `GAP-REPO`, `GAP-REQ`, `FR`, `AC`, `TEST` or `RISK` prefixes without an explicit owner decision.
+7. A machine-readable report may derive identifier sets from these source owners. It must not become a second manually maintained ID or feature registry.
 
 ### 3.4 Requirement-to-evidence traceability
 
@@ -163,7 +149,7 @@ Minimum contract:
 - Every applicable acceptance criterion links to at least one verification method. A test filename or route reference alone is not sufficient.
 - Tests link to the criteria they assert. A test that only visits a route or renders a screen is journey/path evidence, not proof of all business rules on that path.
 - Implementation references identify current symbols/paths or generated source locations; they are not hand-maintained claims of completion.
-- Generated traceability views derive from existing canonical registries and source/test evidence. Do not create a manually maintained second feature/requirements matrix.
+- Generated traceability views derive from existing canonical registries and source/test evidence. Do not create a manually maintained second feature/requirements matrix. The existing mindmap/catalog is stale at the baseline recorded in its own header, so it is not a current traceability certificate; regenerate only after its inputs and generator are checked.
 - Coverage reports distinguish `ASSERTION_VERIFIED`, `PATH_LEVEL`, `NOT_RUN`, `FAILING`, `UNKNOWN` and `NOT_APPLICABLE`. Only criterion-level assertions that pass on the exact source revision can satisfy criterion verification.
 
 ### 3.5 Evidence record
@@ -214,7 +200,7 @@ The feature register remains the canonical owner of feature dependencies and pha
 5. Cross-phase dependencies are visible in the roadmap and acceptance plans.
 6. Every change to a dependency or phase preserves the prior value and decision evidence.
 
-GAP-273 is not closed by documenting these rules. F-45/F-115 and each recorded phase-order pair need a current source-derived report and owner disposition. The auditor must not choose which feature phase is wrong.
+A fresh table scan at the assessment baseline reproduces the GAP-273 cycle `F-45 → F-115 → F-45` and 24 prerequisite-later-than-dependent findings, with no unknown dependency IDs. Ordering compares the prerequisite's earliest phase with the dependent's earliest phase. Five features use bounded ranges, four use slash-multi labels, five use open-ended `PhN+` labels, and F-38/F-39 have no phase. The five dependency edges touching slash-multi labels are excluded from automated ordering judgments and reported as ambiguous. GAP-273 is not closed by documenting these rules. Every cycle and phase-order pair needs a source-derived report and owner disposition. The auditor must not choose which feature phase or dependency is wrong.
 
 ## 4. File-by-file remediation plan
 
@@ -224,8 +210,8 @@ The file paths below identify existing owners. This plan deliberately creates no
 |---|---|---|
 | `docs/INDEX.md` | Own the navigation and authority order; list each canonical owner once; clarify which reports are snapshots and link this remediation control document. | Documentation-only; no product decision. |
 | `docs/governance/DOCUMENTATION_PHASE_STATUS.md` | Own the remediation specification, workstream sequence, gates, open decisions and resume point. Preserve prior audit checkpoints as dated history. | This document. |
-| `docs/governance/GOVERNANCE.md` | Resolve C-13/C-23 only after owner decisions; define authority classes, legacy-ID policy, status mapping and conflict closure evidence. Keep historical conflicts visible. | Owner approval for namespace and semantic changes. |
-| `docs/engineering/DECISIONS.md` | Build a single decision index/crosswalk that distinguishes current, product and target decisions; each full decision remains in one canonical text location with status, owner, rationale, alternatives and consequences. | Owner approval for ADR identity migration; no decision is inferred. |
+| `docs/governance/GOVERNANCE.md` | Own authority classes, source-qualified citation rules, no-duplication policy, traceability chain and four-dimension status semantics. Keep C-13/C-23 open pending owner decisions. | Documentation policy only; no identifier or semantic migration without owner approval. |
+| `docs/engineering/DECISIONS.md` | Retain full ADR/decision text and status in its current home; keep ARCHITECTURE and SSOT summaries linked to their own source families. Do not duplicate the crosswalk here. | Owner approval for ADR identity migration; no decision is inferred. |
 | `docs/ARCHITECTURE.md` | Keep only the as-built decision summary and link to the canonical decision entries; distinguish implemented architectural facts from intended target choices. | Follow approved ADR crosswalk. |
 | `docs/SSOT.md` | Preserve approved founder intent and its existing SSOT ADR/GAP identities; add links to the approved ID crosswalk and remove ambiguity only after the owner decision. Do not bulk-rewrite the 697 KB file before a semantic diff. | Owner approval for any intent or identifier changes. |
 | `docs/engineering/TARGET_ARCHITECTURE.md` | Make superseded historical sections unmistakable; remove stale active-looking ADR descriptions only after the ADR crosswalk is approved. Keep genuinely proposed architecture as proposal. | Owner approval for target decisions. |
@@ -235,6 +221,7 @@ The file paths below identify existing owners. This plan deliberately creates no
 | `docs/experience/APP_FLOW.md` | Label routes as observed/as-built, planned or retired; link observed routes to source evidence and journeys. | Source inspection; no route implementation. |
 | `docs/engineering/API_CONTRACTS.md` | Link each documented endpoint to contract/schema, authorization rule, feature/requirement and relevant test; clearly date all source-derived endpoint inventories. | Current-source revalidation. |
 | `docs/engineering/DATABASE.md` and `docs/system-model/` | Distinguish target schema from migrated schema; link tables, migrations, retention, RLS and authorization to their canonical rules and tests. | No SQL migration edits in this programme. |
+| `docs/governance/IDENTIFIER_CROSSWALK.md` | Maintain the source-qualified inventory of existing ADR, GAP, feature, business-rule and journey IDs. It is a citation map only; source documents remain the owners. Recompute on canonical register changes. | Inventory only; no renaming, aliasing or namespace adoption. |
 | `docs/governance/GAP_REGISTER.md` | Keep one gap owner; strengthen each active row with source, requirement/decision, severity, acceptance, validation and closure evidence. Recheck GAP-273; add new IDs only for independently verified findings. | Product phase choices require owner decisions. |
 | `docs/governance/IMPLEMENTATION_TRACKER.md` | Keep work status only; align status definitions to the approved mapping; require PR/commit/CI evidence for completed rows; mark stale snapshots as historical. | Reconcile live GitHub issue/PR state before changing statuses. |
 | `docs/product/TRANSFORMATION_PLAN.md` | Reconcile the feature dependency graph and sequence against owner-approved decisions; do not represent a proposed slice as an approved commitment. | Owner ratification of roadmap decisions. |
@@ -300,8 +287,9 @@ The first documentation-only planning PR can pass only the narrow checks relevan
 
 | Decision | Current record | What the owner must decide |
 |---|---|---|
-| ADR namespaces | GOVERNANCE C-13 | Approve the separation of current/as-built, product and target decisions and the legacy-ID mapping approach. |
-| GAP namespaces | GOVERNANCE C-23 | Keep contextual qualification (`GAP-nnn` vs `SSOT GAP-nnn`) or approve a fully namespaced migration. |
+| ADR identity policy | GOVERNANCE C-13 | Decide whether source-qualified citations remain the permanent policy or a new namespaced scheme is needed; approve any complete migration map before changing existing references. |
+| GAP identity policy | GOVERNANCE C-23 | Decide whether source-qualified citation remains permanent or a namespaced migration is needed. The verified inventory shows 25 collisions; no mapping is inferred. |
+| BR identifier formatting | GOVERNANCE C-9 / BUSINESS_RULE_REGISTRY.md | Decide whether the BR-01..BR-35 two-digit labels should remain as recorded or be migrated with a complete alias/reference plan. No padding is performed by this programme. |
 | Feature ordering | GAP-273 | Resolve F-45/F-115 cycle and each verified phase-order inversion; choose whether the phase, dependency or scope is wrong. |
 | Status migration | Existing governance, tracker and generated catalog vocabularies | Approve the orthogonal four-dimension model and legacy mapping. |
 | Document ownership | INDEX canonical set | Confirm accountable roles/teams for active canonical documents. |
@@ -345,7 +333,7 @@ The remediation specification and file-by-file sequence were recorded in this do
 | Reachability | Followed relative links transitively from `docs/INDEX.md` | 178 of 178 Markdown files reachable; no orphan. 14 files are not linked directly from INDEX (INDEX itself and 13 generated mind-map pages, excluding archive, history, blueprint and generated module pages); the 13 are reached through `mindmap/README.md`. |
 | Local links and heading anchors | Script over every tracked `*.md` (5,078 relative links before the edits, 5,091 after; fenced code and inline code skipped; GitHub-style heading slugs) | Before: 635 reported, which fell to 12 after correcting the checker's own slug rule (underscores are kept). Of the 12: 2 were live broken links (`system-model/01-inventory-and-coverage.md` to the removed `autofix/github.md`), 1 a moved generated anchor (`archive/REMOVED_FILES.md`), 9 are `#L5-L10` line-range anchors in `archive/target-blueprint/28_TRACEABILITY_AND_COVERAGE_PART4.md` that never were heading anchors. After the edits: 9 remain, all those line-range anchors in the archived file, left as retained history. External `https://` URLs were not checked (network allow-list). |
 | Feature dependency graph (GAP-273) | Parsed the 173 rows of `registries/FEATURE_REGISTRY.md` | Reproduced: 173 unique IDs, all dependencies resolve, no self-dependency, one cycle (F-45 ↔ F-115), 24 phase-order inversions. Recorded in GAP-273; still OPEN for the owner. |
-| Identifier series | Enumerated rows in the GAP register, tracker, BR registry, feature registry, GOVERNANCE and `system-model/03` | C-23 confirmed (the same 25 GAP numbers 001–014 and 020–030 in two files). The GAP register has 143 rows over 001–276, so 133 numbers have no row (114–199 is one block). C-19, CF-08, CF-09 and ADR-012 to ADR-014 have no rows. No duplicate row ID and no unresolved `GAP-`, `T-` or `F-` reference was found in active documents. Written up in `governance/GOVERNANCE.md` (Identifier allocation observations). |
+| Identifier series | Enumerated rows in the GAP register, tracker, BR registry, feature registry, GOVERNANCE and `system-model/03` | C-23 confirmed (the same 25 GAP numbers 001–014 and 020–030 in two files). The GAP register has 143 rows over 001–276, so 133 numbers have no row (114–199 is one block). C-19, CF-08, CF-09 and ADR-012 to ADR-014 have no rows. No duplicate row ID and no unresolved `GAP-`, `T-` or `F-` reference was found in active documents. Written up in `governance/IDENTIFIER_CROSSWALK.md` §7.1; `GOVERNANCE.md` keeps a pointer. |
 | ADR register completeness | Compared `ARCHITECTURE.md` §26 with `engineering/DECISIONS.md` | §26 did not list ADR-035 to ADR-048 (14 decisions) and listed ADR-016, which its own record calls Proposed, without that status. Corrected. |
 | Count claims in active documents | Counted from the tree | Agree with the tree: 68 SQL migrations (`00001`–`00068`); 300 route registrations and 297 unique method and path pairs (regex over `apps/api/src`); 173 features; BR-001 to BR-248 (248 unique IDs); journeys J-01 to J-28; 30 blueprint modules; 1,144 blueprint `FR-` headings. |
 | Blueprint acceptance form | Parsed every `### FR-` section in `docs/blueprint/02_MODULES/` | All 1,144 are unique, carry 19 labelled fields and at least three `Given` acceptance cases. The earlier "137 specifications lacking acceptance criteria" review note describes an older checkpoint. Form only; correctness and ratification are untouched. |
@@ -358,7 +346,7 @@ The remediation specification and file-by-file sequence were recorded in this do
 |---|---|
 | `docs/INDEX.md` | Added the current inventory beside the historical consolidation counts; repaired a table row that contained a literal `\n` (the Specialist-council report row was fused into the Remediation-audit row); added the identifier-series warning and pointer. |
 | `docs/ARCHITECTURE.md` §26 | Added the ADR-035 to ADR-048 row; marked ADR-016 as Proposed and moved it into numeric order; stated that ADR-012 to ADR-014 are unused here. No decision was changed or approved. |
-| `docs/governance/GOVERNANCE.md` | Added "Identifier allocation observations (2026-12-14)". C-13 and C-23 remain open. |
+| `docs/governance/IDENTIFIER_CROSSWALK.md`, `docs/governance/GOVERNANCE.md` | Added §7.1 (unallocated numbers; `C-`, `CF-`, `T-` series) to the crosswalk after merging `main`; `GOVERNANCE.md` points to it. C-13 and C-23 remain open. |
 | `docs/governance/GAP_REGISTER.md` | Added the 2026-12-14 recomputation to GAP-273 (status unchanged) and a note that GAP numbering is non-consecutive. |
 | `docs/quality/TESTING.md` | Added an evidence-status box (no current-head run; static file counts at `3bf6b67`) and retitled a superseded run that was headed "Latest". |
 | `docs/quality/SECURITY.md` §12 | States that ASVS 5.0 is a named framework only: no approved level, no mapping, no assessment, no compliance claim. |
@@ -384,9 +372,19 @@ The remediation specification and file-by-file sequence were recorded in this do
 | DG-12 Independent review | NOT RUN | No independent reviewer. |
 | DG-13 Owner acceptance | NOT RUN | No owner decision was received. |
 
-**Not done in this batch, with the reason:** identifier migration and namespace adoption (owner decision C-13/C-23); phase or dependency edits (GAP-273, owner); metadata pilot (owners unassigned); status-model migration (owner approval); regeneration of `docs/mindmap/` (needs fresh test evidence and generator-scope review); tracker row re-verification against GitHub pull requests (88 rows; only issues #44 to #50 were checked); security, operations and API-contract claim revalidation against current source (large; the endpoint and migration counts agree, individual statements were not re-read); `SSOT.md` and `TRANSFORMATION_PLAN.md` semantic review (697 KB and proposal respectively; no intent was changed); the automated documentation gate (D6, separate engineering change).
+**Not done in this batch, with the reason:** identifier migration and namespace adoption (owner decision C-13/C-23); phase or dependency edits (GAP-273, owner); metadata pilot (owners unassigned); status-model migration (owner approval); regeneration of `docs/mindmap/` (needs fresh test evidence and generator-scope review); tracker row re-verification against GitHub pull requests (88 rows; only issues #44 to #50 were checked); security, operations and API-contract claim revalidation against current source (large; the endpoint and migration counts agree, individual statements were not re-read); `SSOT.md` and `TRANSFORMATION_PLAN.md` semantic review (697 KB and proposal respectively; no intent was changed); the automated documentation gate (D6): `main` now has `scripts/docs_governance.py` and a workflow, which this batch did not author or change.
 
-**Defect reported outside this scope:** `scripts/validate-agent-governance.mjs` fails on `main` (see the check above). It is a CI/script matter and needs its own authorized change.
+**Defects reported outside this scope** (CI/script matters needing their own authorized change): (1) `scripts/validate-agent-governance.mjs` fails as described above; (2) after merging `main` at `0c8e2f4`, `python3 scripts/docs_governance.py --root .` reports `detailed_decisions ID membership changed`, and the same error appears on a clean checkout of `main`, because the script expects ADR-015..048 while `DECISIONS.md` now also holds ADR-049 (PR #301). Its expected list needs updating; this batch did not edit it.
+
+### 9.3 Reconciliation update merged from `main` (PRs #298, #299, #301, #302)
+
+**Current documentation reconciliation update:** the source-qualified identifier inventory is in `docs/governance/IDENTIFIER_CROSSWALK.md`; this baseline refresh records ADR-049 and the generated traceability-matrix limitations. GOVERNANCE.md points to the same existing owners. This is inventory and policy clarification, not identifier migration or additional owner ratification.
+
+**Completed in this documentation batch:** rechecked the canonical feature, business-rule, journey, ADR and GAP source rows at `main` `3bf6b671077d72fe9815f3cb1af55f0a329c76f4`; recorded 173 feature IDs, 248 business-rule rows, 28 journeys, 38 SSOT gap rows, 143 governance gap rows and 25 exact GAP-number overlaps; reproduced the 11-number ADR overlap and preserved the source-qualified citation convention.
+
+**Still open:** C-9, C-13 and C-23 owner decisions; the F-45/F-115 cycle; 24 phase-order findings; five slash-phase dependency edges whose sequencing needs owner clarification; complete acceptance-criterion traceability; four-axis status mapping at individual feature level; refresh of stale generated/test/security evidence; blueprint ratification. No feature phase, dependency, business rule, target ID or approval state has been changed.
+
+**Automation is a separate engineering change:** tests must be written first, then validators implemented against existing source documents, then a workflow exercised with positive and controlled-negative cases. No validator, script, workflow or branch-protection setting is included in this documentation batch.
 
 ---
 

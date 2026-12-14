@@ -22,9 +22,38 @@ Supporting documents specialize (current homes; see the [canonical set](../INDEX
 - DATABASE/API = current storage and HTTP references; target registers remain in SSOT;
 - BRAIN = conceptual model, now `docs/history/PROJECT_HISTORY.md`.
 
+### Authority classification
+
+The ownership list above determines where a subject is defined. Its authority class determines how the material may be used; a class does not create a second owner.
+
+| Class | Use | Governing source / limit |
+|---|---|---|
+| `APPROVED_REQUIREMENT` | Ratified product requirements, business rules and acceptance contracts. | SSOT and its approved specialist sources; approval must be explicit for the relevant scope. |
+| `AS_BUILT_EVIDENCE` | What checked-in source, migrations, configuration or measured environments demonstrate. | ARCHITECTURE and exact-source/test/deployment evidence; it describes reality and does not silently amend product intent. |
+| `DECISION_RECORD` | A decision with rationale, alternatives, consequences, owner and status. | The owning ADR/decision record; only an accepted decision authorizes the scope it states. Proposed records do not authorize implementation. |
+| `EXECUTION_STATE` | Work-item state, next action and completion evidence. | IMPLEMENTATION_TRACKER and the live GitHub issue/PR; execution state is not product approval. |
+| `GAP_OR_RISK` | A verified or qualified deficiency, uncertainty or risk. | GAP_REGISTER / SECURITY / relevant risk owner; a finding does not itself authorize a product or phase change. |
+| `PROPOSAL` | Unratified target architecture, blueprint, roadmap option or recommendation. | Target documents and blueprint; no implementation authority until an explicit owner decision ratifies the exact scope. |
+| `GENERATED` | Reproducible catalogues, maps, summaries and machine-generated views. | Generator and input sources own the meaning; generated output cannot override its inputs. |
+| `HISTORICAL` | Dated audit, report, previous decision or retained source record. | Provenance only; it cannot be presented as current verified state without revalidation. |
+
+A document may contain material with different statuses. Do not infer approval from its location, version, size, apparent completeness or a green CI run. The metadata pilot and approval rules are specified in [DOCUMENTATION_PHASE_STATUS.md](DOCUMENTATION_PHASE_STATUS.md); metadata is not a substitute for an explicit owner decision.
+
 ## 2. No Duplication
 
 A definition belongs in one canonical place. Other documents reference it.
+
+### Identifier ownership and citation
+
+Identifiers remain owned by their existing canonical registers. The [identifier crosswalk](IDENTIFIER_CROSSWALK.md) inventories the current source-qualified families and numeric collisions; it does not allocate IDs or authorize renumbering.
+
+- Use `F-*` from FEATURE_REGISTRY, `BR-*` from BUSINESS_RULE_REGISTRY, and `J-*` from JOURNEY_REGISTRY.
+- Qualify colliding decision IDs as `SSOT ADR-nnn` or `ARCHITECTURE ADR-nnn`. Full decision text remains in DECISIONS.md where indexed.
+- Inside SSOT, qualify intent gaps as `SSOT GAP-nnn`. Outside SSOT, bare `GAP-nnn` refers to GAP_REGISTER.md; use `GAP_REGISTER GAP-nnn` where the source could be unclear.
+- Preserve the existing BR-01..BR-35 display format and all other legacy spellings until the owner resolves C-9. Do not zero-pad, alias, merge, reuse or globally renumber identifiers by automation.
+- Target-blueprint IDs such as `FEAT-*`, `BR-T*` and `ADR-T*` remain distinct, unratified proposal identities. They are not aliases for current registry IDs.
+
+The ADR and GAP collisions remain open owner decisions (C-13 and C-23). Source qualification makes a citation interpretable; it does not resolve the underlying policy or semantic conflict.
 
 ## 3. Change classes
 
@@ -36,34 +65,55 @@ Do not infer a fixed number of human approvals from C1–C7. The owner sets requ
 
 ```text
 Business outcome
-→ User need
+→ User need / persona
 → Journey
 → Feature
-→ Requirement
-→ Data/API/Event
-→ Implementation
-→ Test
-→ Release gate
+→ Approved requirement or canonical feature contract
+→ Business rule (when applicable)
+→ Acceptance criterion
+→ Data / API / event / permission boundary
+→ Implementation reference
+→ Test assertion
+→ Exact-run evidence
+→ Release decision
 ```
+
+The existing owners supply these links: SSOT/PRD and detailed feature contracts for intent; FEATURE_REGISTRY for feature identity and dependencies; BUSINESS_RULE_REGISTRY for rule identity and text; JOURNEY_REGISTRY for journeys; API/DATABASE and security documents for technical boundaries; source symbols for implementation; TESTING and the test suite for verification; and dated CI/deployment evidence for outcomes.
+
+A relationship that does not apply must be marked `NOT_APPLICABLE` with a reason. Do not invent a requirement, acceptance, or test ID to fill a blank. A route, screen, test filename or passing parent journey is not evidence that every business rule on that path passed. Generated catalog values such as `PATH_LEVEL` remain distinct from criterion-level `VERIFIED`.
+
+A generated traceability view may join these sources, but must identify its inputs and exact source commit. It is an output, not a new manually maintained feature, rule, requirement, or evidence register.
+
+The current generated `docs/mindmap/quality/TRACEABILITY_MATRIX.csv` links journeys, generated feature/screen/component/interaction/API/rule/service/database/test IDs. It has no functional-requirement or acceptance-criterion IDs; its rows are technical associations, not proof of requirement coverage. Its execution data is sourced from the dated `EXECUTION_RESULTS.json` snapshot (`e2fac96`, 2026-12-09), not a live test run. Preserve this limitation until a requirement/acceptance owner and source model are approved.
 
 ## 5. Status
 
-```text
-PLANNED
-IN DEVELOPMENT
-IMPLEMENTED
-VERIFIED
-RELEASED
-```
+Feature status is four independent dimensions. The model below is the target interpretation; existing labels and owners remain in place until each record has been mapped without losing its history.
 
-Side states:
-`BLOCKED`, `DEPRECATED`, `REJECTED`.
+| Dimension | Target values | Existing source and limitation |
+|---|---|---|
+| Requirement maturity | `PROPOSED`, `DRAFT`, `APPROVED`, `REJECTED`, `SUPERSEDED` | SSOT and approved product/feature contracts. Approval is scoped and explicit; there is not yet one normalized field on every feature. |
+| Implementation | `NOT_STARTED`, `IN_PROGRESS`, `PARTIAL`, `IMPLEMENTED`, `NOT_APPLICABLE` | As-built source evidence and the generated feature catalogue. FEATURE_REGISTRY owns identity/dependencies, not implementation status. |
+| Verification | `UNTESTED`, `PARTIALLY_VERIFIED`, `VERIFIED`, `FAILED`, `BLOCKED` | TESTING and generated catalog classifications. Preserve `ASSERTION_VERIFIED` / `VERIFIED`, `PATH_LEVEL`, `NOT_RUN`, `FAILING`, and `UNKNOWN` as distinct evidence states. |
+| Release readiness | `BLOCKED`, `ELIGIBLE`, `RELEASED`, `WITHDRAWN` | Requires explicit release criteria, approvals, and environment-specific deployment evidence. No current document is a complete normalized per-feature release register. |
 
-These are feature statuses. Work items in [`IMPLEMENTATION_TRACKER.md`](IMPLEMENTATION_TRACKER.md) use their own task statuses (`DISCOVERED` to `REQUIRES_APPROVAL`), and the generated catalog reports verification as `VERIFIED`, `PATH_LEVEL`, `NOT_RUN`, `FAILING` or `UNKNOWN`.
+Existing feature lifecycle labels (`PLANNED`, `IN DEVELOPMENT`, `IMPLEMENTED`, `VERIFIED`, `RELEASED`) and side states (`BLOCKED`, `DEPRECATED`, `REJECTED`) are retained. IMPLEMENTATION_TRACKER has task statuses (`DISCOVERED` through `REQUIRES_APPROVAL`); the generated catalogue separately reports implementation and verification. These vocabularies must not be conflated or bulk-replaced.
+
+Status invariants:
+
+- `APPROVED` does not mean implemented; `IMPLEMENTED` does not mean verified.
+- `IMPLEMENTED` requires a current source reference, not documentation prose alone.
+- `VERIFIED` requires passing assertion-level evidence for every applicable acceptance criterion on the exact source revision. `PATH_LEVEL` is not criterion-level verification.
+- `ELIGIBLE` requires the applicable release criteria and required approvals. It is not a deployment claim.
+- `RELEASED` requires a deployment/release record for the named environment and version.
+- A rejected, superseded, deprecated or withdrawn item cannot be reported as an active verified capability.
+- Do not create a second feature-status JSON registry. A generated report may project the four dimensions only from the canonical source records and evidence.
 
 ## 6. Documentation Sync
 
 Any change that alters canonical behavior must update the relevant artifact in the same change set.
+
+For source-derived claims, record the exact source commit and the relevant test/CI/deployment run. A historical run may be retained as provenance but cannot certify a newer revision. Metadata fields such as `approval_status` and `source_commit` are evidence labels, not automatic approvals; do not mass-require YAML frontmatter on legacy documents before the metadata pilot and migration rules are approved.
 
 ## 7. Historical Material
 
@@ -169,20 +219,7 @@ Found during the documentation consolidation. Each needs an owner decision; none
 
 ### Identifier allocation observations (2026-12-14)
 
-Read-only enumeration at `3bf6b67` of the identifier series in the active canonical documents. Nothing was renumbered, aliased or reassigned; the owner decisions for C-13 and C-23 remain open. A number without a row is unallocated or retired and **must not be reused**; the repository does not record why each one is empty.
-
-| Series (owner) | Defined rows | Observed range | Numbers with no row | Note |
-|---|---|---|---|---|
-| `GAP-nnn` ([`GAP_REGISTER.md`](GAP_REGISTER.md)) | 143 | 001 to 276 | 133: 15–19, 31–39, 47–49, 56–59, 68–69, 73–79, 86–89, 92–99, 105–109, 114–199 | No duplicate rows. `GAP-038` is cited in the register but has no row of its own. `git log -S` finds no row for `GAP-114` in any commit, so the 114–199 block was never a register row. |
-| `SSOT GAP-nnn` (`SSOT.md` §24) | 38 | 001 to 038 | none | The same 25 numbers (001–014, 020–030) also name different register rows: C-23, confirmed by enumeration. |
-| `T-nnn` ([`IMPLEMENTATION_TRACKER.md`](IMPLEMENTATION_TRACKER.md)) | 88 | 001 to 088 | none | No duplicate rows; every `T-nnn` cited in active documents resolves. |
-| `BR-nn` / `BR-nnn` ([`BUSINESS_RULE_REGISTRY.md`](../registries/BUSINESS_RULE_REGISTRY.md)) | 248 | BR-01 to BR-35, BR-036 to BR-248 | none | Two-digit and three-digit forms coexist (C-9); `BR-35` is `SUPERSEDED`. Do not rewrite either form as a formatting cleanup. |
-| `F-nn` / `F-nnn` ([`FEATURE_REGISTRY.md`](../registries/FEATURE_REGISTRY.md)) | 173 | F-01 to F-173 | none | No active document cites an `F-` number above 173. |
-| `C-n` (this file) | 22 | C-1 to C-23 | C-19 | |
-| `CF-nn` ([`03-conflicts-conditions-audit.md`](../system-model/03-conflicts-conditions-audit.md)) | 28 | CF-01 to CF-30 | CF-08, CF-09 | CF-01 to CF-07 resolved, CF-10 to CF-30 open. |
-| `ADR-nnn` | see [`DECISIONS.md`](../engineering/DECISIONS.md) and [`ARCHITECTURE.md`](../ARCHITECTURE.md) §26 | ADR-001 to ADR-048 | ADR-012 to ADR-014 in the as-built register (SSOT uses 012 and 013; 014 is unassigned) | C-13 stays open until the owner decides a namespace. |
-
-How to cite until the owner decides: write `GAP-nnn` for this repository's gap register, `SSOT GAP-nnn` for the SSOT series, and name the owning document next to any `ADR-001` to `ADR-013`. The candidate namespaces in [`DOCUMENTATION_PHASE_STATUS.md`](DOCUMENTATION_PHASE_STATUS.md) §3.3 are proposals, not approved identifiers.
+Moved to the single identifier owner: see [`IDENTIFIER_CROSSWALK.md` §7.1](IDENTIFIER_CROSSWALK.md#71-unallocated-numbers-and-neighbouring-series-2026-12-14). It records which numbers have no row, the `C-`, `CF-` and `T-` series, and the rule that an unallocated number is never reused.
 
 ### Source reconciliation, 2026-10-23
 
