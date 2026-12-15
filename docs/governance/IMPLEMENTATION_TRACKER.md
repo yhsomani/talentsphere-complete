@@ -4,6 +4,39 @@
 >
 > **What this file holds.** Work items, their state and the next action. It does not restate features, rules or decisions: features are in the generated [feature catalog](../mindmap/catalog/FEATURE_CATALOG.md), rules in the [business-rule registry](../registries/BUSINESS_RULE_REGISTRY.md), decisions in the places listed under [Decisions](../INDEX.md#decisions). GitHub issues and pull requests are the source of truth for their own state; re-check them before acting on a row here.
 
+## Status summary (derived snapshot, 2026-12-15)
+
+> **Navigation aid, not a new tracker.** Counts were derived from the `T-` rows below at `main` `d41b9df` by each row's Status cell. The rows remain the authority; recount after any status change.
+
+92 work items: IMPLEMENTED 72, IN_PROGRESS 7, APPROVED 5, REQUIRES_APPROVAL 2, PARTIAL 2, BLOCKED 1, DEFERRED 1, DISCOVERED 1, PLANNED 1. No row is VERIFIED: IMPLEMENTED means merged and checked by CI only (see Statuses). `PARTIAL` is used by two rows but is not in the status list below.
+
+The 20 items that are not IMPLEMENTED:
+
+| Priority | Task  | Status            | Item                                                                  |
+| -------- | ----- | ----------------- | --------------------------------------------------------------------- |
+| P0       | T-001 | APPROVED          | Transactional email delivery                                          |
+| P0       | T-002 | IN_PROGRESS       | Privacy and deletion policy, contacts, legal agreement                |
+| P0       | T-003 | APPROVED          | Ratify ADR-015 and validate migrations against the target database    |
+| P0       | T-004 | APPROVED          | Prove deployment, single-writer enforcement, worker detection, restore |
+| P0       | T-036 | IN_PROGRESS       | Phase-2 roadmap items that need the owner                             |
+| P1       | T-010 | IN_PROGRESS       | Remaining ephemeral beta modules                                      |
+| P1       | T-013 | APPROVED          | Real interview executor, scoring trust rules, token storage           |
+| P1       | T-014 | APPROVED          | Free-only launch versus payment provider and entitlement policy       |
+| P1       | T-030 | PLANNED           | Import v2                                                             |
+| P1       | T-035 | IN_PROGRESS       | Phase-2 roadmap items that need no owner step                         |
+| P1       | T-085 | BLOCKED           | Enforce the Main ruleset and required CI checks (GAP-263)             |
+| P1       | T-088 | IN_PROGRESS       | PR review findings as author-owned remediation tasks                  |
+| P2       | T-008 | REQUIRES_APPROVAL | Remove the web copy of job and application transition rules           |
+| P2       | T-012 | REQUIRES_APPROVAL | Decide the 105 registry features with no code or test                 |
+| P2       | T-084 | PARTIAL           | Application draft: keep the newest edit when the tab closes           |
+| P2       | T-086 | PARTIAL           | AI ecosystem audit follow-up                                          |
+| P2       | T-087 | IN_PROGRESS       | First-party autonomous engineering operating system                   |
+| P3       | T-011 | DISCOVERED        | Assert failure branches by message or code in tests                   |
+| P3       | T-031 | IN_PROGRESS       | Split `server.ts` into per-module plugins                             |
+| P3       | T-065 | DEFERRED          | Sign-up duplicate-email answer (GAP-241)                              |
+
+Owner step pending: T-001, T-002, T-003 and T-004 name an owner action in their Next action cell (account and DNS, counsel review, migration rehearsal, staging bring-up); T-036 is the roadmap bundle that needs the owner; T-008 and T-012 are REQUIRES_APPROVAL; T-085 is BLOCKED on repository settings. The item descriptions above are shortened; the row is the source.
+
 ## Statuses
 
 `DISCOVERED`, `PLANNED`, `APPROVED`, `IN_PROGRESS`, `IMPLEMENTED` (merged, not yet verified beyond CI), `VERIFIED` (merged and checked by tests or in the running app), `BLOCKED`, `DEFERRED`, `REQUIRES_APPROVAL`.
