@@ -76,7 +76,7 @@ docs/engineering/CODE_REVIEW_SPEC.md owns detailed review method and finding for
 - Use a topic branch; never push directly to main. Keep one coherent outcome per PR; split unrelated changes and explain unusually large diffs.
 - Evidence must match exact head and base; either changing invalidates it. A push to the target branch also invalidates prior review: stale the previous check, request fresh Codex review and revalidate.
 - Codex is primary. Require machine-readable state for the exact head: completed and has_unresolved_findings=false. A request or generic receipt is not completion.
-- Claude fallback is allowed only after Codex explicitly reports its usage limit for that head. It reads base policy and reviews the exact head/base; its trusted workflow must publish a matching clean result artifact. A bot comment alone is not gate evidence.
+- Claude/Gemini fallback is allowed only after Codex explicitly reports its usage limit for that head. It reads base policy and reviews the exact head/base; its trusted workflow must publish a matching clean result artifact. A bot comment alone is not gate evidence.
 - Silence is not a clean review. Workflows retry Codex and fail closed.
 - Never approve. Merge only under CODE_REVIEW_SPEC.md §Merge gates. CI success, old reviews and unverified bot comments are not review evidence.
 - Keep actionable findings in PR threads; create issues only for durable follow-up work with distinct ownership/scope.

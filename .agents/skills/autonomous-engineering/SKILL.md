@@ -62,7 +62,7 @@ Before commands that write files or state, inspect effects and preserve user cha
 
 ### 7. Review and bounded correction
 
-The implementing agent does not certify its own work. Follow docs/engineering/CODE_REVIEW_SPEC.md for review method and finding format. The required PR gate is Codex-first for the exact current head/base. Claude fallback is permitted only after Codex explicitly reports its usage limit for that same revision; a clean fallback review then satisfies the gate. Specialist or human assurance passes are supplemental only and never replace or satisfy the required Codex review. Silence is not a clean review. A review request, generic receipt or old-head review is not completion.
+The implementing agent does not certify its own work. Follow docs/engineering/CODE_REVIEW_SPEC.md for review method and finding format. The required PR gate is Codex-first for the exact current head/base. Claude or Gemini fallback is permitted only after Codex explicitly reports its usage limit for that same revision; a clean fallback review then satisfies the gate. Specialist or human assurance passes are supplemental only and never replace or satisfy the required Codex review. Silence is not a clean review. A review request, generic receipt or old-head review is not completion.
 
 For each verified finding: reproduce it, fix the root cause, add regression coverage, rerun affected checks and obtain independent re-review. Limit correction to two rounds per issue; if it persists or evidence conflicts, stop and report the blocker.
 

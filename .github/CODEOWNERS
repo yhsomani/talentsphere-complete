@@ -16,3 +16,5 @@
 /skills-lock.json @yhsomani
 /scripts/verify-claude-fallback-artifact.sh @yhsomani
 /scripts/tests/verify-claude-fallback-artifact.test.mjs @yhsomani
+/scripts/verify-gemini-fallback-artifact.sh @yhsomani
+/scripts/tests/verify-gemini-fallback-artifact.test.mjs @yhsomani
