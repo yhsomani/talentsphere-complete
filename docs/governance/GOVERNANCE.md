@@ -119,7 +119,7 @@ For source-derived claims, record the exact source commit and the relevant test/
 
 This subsection extends section 6; it creates no new process or register.
 
-**Owners that are on record.** `.github/CODEOWNERS` assigns `@yhsomani` to `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` and every nested copy, `.claude/`, `.gemini/`, `.cursor/`, `.github/workflows/`, `supabase/migrations/`, `docs/engineering/CODE_REVIEW_SPEC.md`, `scripts/validate-agent-governance.mjs` and the Claude-fallback verifier. No other document path has a CODEOWNERS entry. Accountable roles for the remaining canonical documents are an open owner decision ([`DOCUMENTATION_PHASE_STATUS.md` section 7](DOCUMENTATION_PHASE_STATUS.md#7-owner-decisions-that-must-remain-open)); none is assumed here.
+**Owners that are on record.** `.github/CODEOWNERS` assigns `@yhsomani` to `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` and every nested copy, `.claude/`, `.gemini/`, `.cursor/`, `.github/workflows/`, `supabase/migrations/`, `docs/engineering/CODE_REVIEW_SPEC.md`, `scripts/validate-agent-governance.mjs`, the Claude-fallback verifier and its test, `skills-lock.json` and `.github/CODEOWNERS` itself. No other document path has a CODEOWNERS entry. Accountable roles for the remaining canonical documents are an open owner decision ([`DOCUMENTATION_PHASE_STATUS.md` section 7](DOCUMENTATION_PHASE_STATUS.md#7-owner-decisions-that-must-remain-open)); none is assumed here.
 
 **What an agent or author must update with the change** (each row is an existing rule restated as a trigger; the owning document keeps the detail):
 
@@ -129,11 +129,11 @@ This subsection extends section 6; it creates no new process or register.
 | A tracker (`T-nnn`) row is added | The T-row count lines in `IDENTIFIER_CROSSWALK.md`. Whether the validator enforces this was not checked; earlier changes updated both. | `IDENTIFIER_CROSSWALK.md` |
 | Behaviour a canonical document describes | That document, the relevant tracker or gap rows, and the index entry if the document set changes. | Section 6 above; `AGENTS.md` "Engineering requirements" |
 | A route, migration or other counted fact | Re-measure and add a dated measurement; do not overwrite the earlier dated figure. Counts are dated snapshots. | `docs/mindmap/quality/DOC_CODE_RECONCILIATION.md` numeric-claims check |
-| A document is superseded, merged or moved | Keep it, link the replacement, and record the path in `archive/REMOVED_FILES.md`. Nothing is deleted because it was mapped. | Section 7; `INDEX.md` Conventions |
+| A document is superseded, merged or moved | Keep it, link the replacement, and record the path in `archive/REMOVED_FILES.md`. Nothing is deleted because it was mapped. | `INDEX.md` Conventions (merged files keep a status block and an entry in `archive/REMOVED_FILES.md`); section 7 only says prior editions cannot override canonical decisions. "Nothing is deleted because it was mapped" is this programme's own rule, not an existing one. |
 | Two sources disagree | Add or extend a conflict row in the open-conflicts list; do not choose a side. The owner decides. | Section 1; `INDEX.md` "Authority order" |
 | A relationship or claim has no source | Label it as an inference or open question, not a fact, using the SSOT evidence classes. | `SSOT.md` "Evidence classes" |
 | A generated file is wrong | Fix the source or the generator through its own change and regenerate. Do not edit the generated file by hand. | `mindmap/DOCUMENTATION_MAP.md` section 5 |
-| An agent entry file or adapter changes | Owner approval (CODEOWNERS), and keep `AGENTS.md` within the 8 KB budget that `scripts/validate-agent-governance.mjs` enforces. | `.github/CODEOWNERS`; `AGENTS.md` |
+| An agent entry file or adapter changes | Owner approval where CODEOWNERS covers the path (`.claude/`, `.gemini/`, `.cursor/`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, nested copies; `.github/copilot-instructions.md` and `.agents/` have no entry), and keep `AGENTS.md` within the 8 KB budget that `scripts/validate-agent-governance.mjs` enforces. | `.github/CODEOWNERS`; `AGENTS.md` |
 
 **Review cadence.** None is ratified, so none is stated. A relationship is reviewed when the row above that covers it fires; a calendar cadence needs an owner decision.
 
