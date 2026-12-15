@@ -123,7 +123,7 @@ jobs:
                   state_delta=$((state_epoch - limit_epoch))
                   if [ "$state_delta" -lt 0 ]; then state_delta=$((-state_delta)); fi
                   if [ "$state_delta" -le 300 ]; then
-                    echo "Codex hit its usage limit for exact head $SHA; the Claude and Gemini fallback workflows handle this signal." | tee -a "$GITHUB_STEP_SUMMARY"
+                    echo "Codex hit its usage limit for exact head $SHA; the Claude and AI Gateway fallback workflows handle this signal." | tee -a "$GITHUB_STEP_SUMMARY"
                     exit 0
                   fi
                 fi
@@ -139,7 +139,7 @@ jobs:
           done
           echo "::warning::Codex did not answer after two retries; this PR revision is unreviewed." | tee -a "$GITHUB_STEP_SUMMARY"
           gh api -X POST "repos/${REPO}/issues/${PR}/comments" \
-            -f body="Codex did not answer after two retries for head ${SHA} against base ${BASE_SHA}. This revision is **unreviewed**; do not merge it. Claude and Gemini are not started by silence; they run only after Codex posts its usage-limit comment."
+            -f body="Codex did not answer after two retries for head ${SHA} against base ${BASE_SHA}. This revision is **unreviewed**; do not merge it. Claude and AI Gateway are not started by silence; they run only after Codex posts its usage-limit comment."
 
   request-after-base-advance:
     name: Request Codex review after target branch advances

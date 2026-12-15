@@ -79,8 +79,8 @@ jobs:
       - name: Verify trusted Claude fallback artifact binding
         run: node --test scripts/tests/verify-claude-fallback-artifact.test.mjs
 
-      - name: Verify trusted Gemini fallback artifact binding
-        run: node --test scripts/tests/verify-gemini-fallback-artifact.test.mjs
+      - name: Verify trusted AI Gateway fallback artifact binding
+        run: node --test scripts/tests/verify-gateway-fallback-artifact.test.mjs
 
       # Runs unit, integration and the API security suite together.
       - name: Unit, integration and security tests

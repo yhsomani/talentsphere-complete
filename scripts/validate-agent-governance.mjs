@@ -83,8 +83,8 @@ const requiredFiles = [
   "supabase/migrations/CLAUDE.md",
   "scripts/verify-claude-fallback-artifact.sh",
   "scripts/tests/verify-claude-fallback-artifact.test.mjs",
-  "scripts/verify-gemini-fallback-artifact.sh",
-  "scripts/tests/verify-gemini-fallback-artifact.test.mjs",
+  "scripts/verify-gateway-fallback-artifact.sh",
+  "scripts/tests/verify-gateway-fallback-artifact.test.mjs",
   ".github/workflows/agent-governance.yml",
   ".github/workflows/agent-review-gate.yml",
   ".github/workflows/codex-review.yml",
@@ -248,7 +248,7 @@ for (const rule of ["Bash(git push *)", "Bash(pnpm db:migrate *)", "Bash(node sc
 }
 
 const codeowners = readFileSync(".github/CODEOWNERS", "utf8");
-for (const path of ["/AGENTS.md", "/.github/CODEOWNERS", "/.github/workflows/", "/scripts/validate-agent-governance.mjs", "/scripts/verify-claude-fallback-artifact.sh", "/scripts/tests/verify-claude-fallback-artifact.test.mjs", "/scripts/verify-gemini-fallback-artifact.sh", "/scripts/tests/verify-gemini-fallback-artifact.test.mjs", "/docs/engineering/CODE_REVIEW_SPEC.md", "/supabase/migrations/"]) {
+for (const path of ["/AGENTS.md", "/.github/CODEOWNERS", "/.github/workflows/", "/scripts/validate-agent-governance.mjs", "/scripts/verify-claude-fallback-artifact.sh", "/scripts/tests/verify-claude-fallback-artifact.test.mjs", "/scripts/verify-gateway-fallback-artifact.sh", "/scripts/tests/verify-gateway-fallback-artifact.test.mjs", "/docs/engineering/CODE_REVIEW_SPEC.md", "/supabase/migrations/"]) {
   if (!codeowners.includes(path) || !codeowners.includes("@yhsomani")) fail(`.github/CODEOWNERS must assign owner review for ${path}`);
 }
 if (!codeowners.split("\n").includes("/.github/CODEOWNERS @yhsomani")) {
@@ -383,26 +383,26 @@ if (fallbackWorkflow.includes("actions: write") ||
   fail("Claude fallback must remain read-only and provide a machine-verifiable outcome; the polling gate must not require extra workflow-dispatch permissions.");
 }
 
-const geminiVerifier = readFileSync("scripts/verify-gemini-fallback-artifact.sh", "utf8");
-for (const required of ["actions/workflows/gemini-fallback-review.yml", ".workflow_id == $workflow_id", ".head_branch == $default_branch", "gemini-fallback-review-result:v1", ".head == $head", ".base == $base", "NO ISSUES FOUND", "CHANGES REQUESTED"]) {
-  if (!geminiVerifier.includes(required)) fail(`Trusted Gemini fallback artifact verifier is missing: ${required}`);
+const gatewayVerifier = readFileSync("scripts/verify-gateway-fallback-artifact.sh", "utf8");
+for (const required of ["actions/workflows/gateway-fallback-review.yml", ".workflow_id == $workflow_id", ".head_branch == $default_branch", "gateway-fallback-review-result:v1", ".head == $head", ".base == $base", "NO ISSUES FOUND", "CHANGES REQUESTED"]) {
+  if (!gatewayVerifier.includes(required)) fail(`Trusted AI Gateway fallback artifact verifier is missing: ${required}`);
 }
-const geminiWorkflow = readFileSync(".github/workflows/gemini-fallback-review.yml", "utf8");
-for (const required of ["GEMINI_API_KEY", "codex-review-request:${sha}:${base_sha}", "codex-review-state:v1", ".code_review.commit_sha == $sha", '.code_review.status == "failed"', "usage limits", "WORKFLOW_BASE_SHA", "WORKFLOW_HEAD_SHA", "git show", "EAEIAS-NNNN", "Outcome: NO ISSUES FOUND", "gemini-fallback-result.json", "x-goog-api-key", "finishReason"]) {
-  if (!geminiWorkflow.includes(required)) fail(`Gemini fallback is missing a trust or review requirement: ${required}`);
+const gatewayWorkflow = readFileSync(".github/workflows/gateway-fallback-review.yml", "utf8");
+for (const required of ["AI_GATEWAY_API_KEY", "codex-review-request:${sha}:${base_sha}", "codex-review-state:v1", ".code_review.commit_sha == $sha", '.code_review.status == "failed"', "usage limits", "WORKFLOW_BASE_SHA", "WORKFLOW_HEAD_SHA", "git show", "EAEIAS-NNNN", "Outcome: NO ISSUES FOUND", "gateway-fallback-result.json", "Authorization: Bearer ${AI_GATEWAY_API_KEY}", "finish_reason", "ai-gateway.vercel.sh/v1/chat/completions"]) {
+  if (!gatewayWorkflow.includes(required)) fail(`AI Gateway fallback is missing a trust or review requirement: ${required}`);
 }
-if (geminiWorkflow.includes("actions: write") || /generativelanguage\.googleapis\.com[^\n]*key=/.test(geminiWorkflow) || /uses:\s*[^\n]*gemini/i.test(geminiWorkflow)) {
-  fail("Gemini fallback must stay read-only, send the key only in a header and use no third-party Gemini action.");
+if (gatewayWorkflow.includes("actions: write") || /ai-gateway\.vercel\.sh[^\n]*[?&]key=/.test(gatewayWorkflow) || /uses:\s*[^\n]*(gateway|vercel)/i.test(gatewayWorkflow)) {
+  fail("AI Gateway fallback must stay read-only, send the key only in a header and use no third-party gateway action.");
 }
-if (!reviewGate.includes("bash trusted/scripts/verify-gemini-fallback-artifact.sh") ||
-    (reviewGate.split("bash trusted/scripts/verify-gemini-fallback-artifact.sh").length - 1) < 2) {
-  fail("Trusted gate must verify Gemini fallback results through the trusted artifact verifier in both review paths.");
+if (!reviewGate.includes("bash trusted/scripts/verify-gateway-fallback-artifact.sh") ||
+    (reviewGate.split("bash trusted/scripts/verify-gateway-fallback-artifact.sh").length - 1) < 2) {
+  fail("Trusted gate must verify AI Gateway fallback results through the trusted artifact verifier in both review paths.");
 }
 
 const ciWorkflow = readFileSync(".github/workflows/ci.yml", "utf8");
 if (!ciWorkflow.includes("types: [opened, reopened, ready_for_review, synchronize, edited]") ||
     !ciWorkflow.includes("node --test scripts/tests/verify-claude-fallback-artifact.test.mjs") ||
-    !ciWorkflow.includes("node --test scripts/tests/verify-gemini-fallback-artifact.test.mjs") ||
+    !ciWorkflow.includes("node --test scripts/tests/verify-gateway-fallback-artifact.test.mjs") ||
     !ciWorkflow.includes("YAML.parse_file")) {
   fail("CI must run on PR base edits and execute the trusted fallback artifact verifier tests.");
 }

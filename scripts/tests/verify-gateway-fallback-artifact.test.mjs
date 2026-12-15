@@ -12,20 +12,20 @@ const head = "a".repeat(40);
 const base = "b".repeat(40);
 const runId = "456";
 const workflowId = "123";
-const artifactName = "gemini-fallback-review-" + pr + "-" + head + "-" + base;
-const verifier = fileURLToPath(new URL("../verify-gemini-fallback-artifact.sh", import.meta.url));
+const artifactName = "gateway-fallback-review-" + pr + "-" + head + "-" + base;
+const verifier = fileURLToPath(new URL("../verify-gateway-fallback-artifact.sh", import.meta.url));
 
 function runVerifier({
   event = "issue_comment",
   returnedWorkflowId = workflowId,
-  path = ".github/workflows/gemini-fallback-review.yml",
+  path = ".github/workflows/gateway-fallback-review.yml",
   headBranch = "main",
   conclusion = "success",
   artifactHead = head,
   artifactBase = base,
   artifactOutcome = "NO ISSUES FOUND"
 } = {}) {
-  const root = mkdtempSync(join(tmpdir(), "gemini-artifact-test-"));
+  const root = mkdtempSync(join(tmpdir(), "gateway-artifact-test-"));
   try {
     const bin = join(root, "bin");
     mkdirSync(bin);
@@ -39,7 +39,7 @@ function runVerifier({
       conclusion
     }));
     writeFileSync(artifactJson, JSON.stringify({
-      schema: "gemini-fallback-review-result:v1",
+      schema: "gateway-fallback-review-result:v1",
       repo,
       pr: Number(pr),
       head: artifactHead,
@@ -53,7 +53,7 @@ function runVerifier({
 set -euo pipefail
 joined="$*"
 if [ "$1" = "api" ]; then
-  if [[ "$joined" == *"actions/workflows/gemini-fallback-review.yml"* ]]; then
+  if [[ "$joined" == *"actions/workflows/gateway-fallback-review.yml"* ]]; then
     printf '%s\n' "$WORKFLOW_ID"
   elif [[ "$joined" == *"actions/artifacts?name="* ]]; then
     printf '%s\n' "$ARTIFACT_ROW"
@@ -76,7 +76,7 @@ elif [ "$1" = "run" ] && [ "$2" = "download" ]; then
     fi
   done
   mkdir -p "$destination"
-  cp "$ARTIFACT_JSON" "$destination/gemini-fallback-result.json"
+  cp "$ARTIFACT_JSON" "$destination/gateway-fallback-result.json"
 else
   echo "Unexpected gh command: $joined" >&2
   exit 4
