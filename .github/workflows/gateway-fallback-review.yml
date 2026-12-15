@@ -229,6 +229,7 @@ jobs:
         env:
           AI_GATEWAY_API_KEY: ${{ secrets.AI_GATEWAY_API_KEY }}
           AI_GATEWAY_MODEL: ${{ vars.AI_GATEWAY_MODEL }}
+          VISIBLE_VARS: ${{ toJSON(vars) }}
           REPO: ${{ github.repository }}
           PR: ${{ steps.pr.outputs.pr_number }}
           SHA: ${{ steps.pr.outputs.sha }}
@@ -237,6 +238,8 @@ jobs:
           set -euo pipefail
           # The model gets text only: no tools, no shell, no repository access.
           if [ -z "$AI_GATEWAY_MODEL" ]; then
+            # Names only, never values: helps spot a typo, the Secrets tab, or an environment-scoped variable.
+            echo "Repository variable names visible to this workflow: $(jq -r 'keys | join(", ") | if . == "" then "(none)" else . end' <<<"$VISIBLE_VARS")"
             echo "::error::Set the AI_GATEWAY_MODEL repository variable to a model ID in provider/model form (list them with GET https://ai-gateway.vercel.sh/v1/models). No default is used because model IDs are retired over time."
             exit 1
           fi
