@@ -431,6 +431,18 @@ The remediation specification and file-by-file sequence were recorded in this do
 
 **Not complete, by axis:** structural coverage of sections, semantic coverage and evidence coverage are not started in the graph; they need the owner-blocked generator change. Per-file ownership needs the owner decision in section 7. No acceptance criterion is reported as satisfied by this re-measurement alone.
 
+**After the document-structure layer (T-092, owner-authorized 2026-12-15; measured on the regenerated graph, each axis separate).** The step `docs/mindmap/tools/docgraph.py` was added with its tests first (`scripts/tests/test_docgraph.py`, 22 tests, red before the tool existed) and run once against the committed graph. The earlier rows above stay as the dated baseline.
+
+| Axis | Result | Limit |
+|---|---|---|
+| Structural, files | 219 `DOC` nodes, one per tracked Markdown file (the set equals `git ls-files '*.md'`). | None for files. |
+| Structural, sections | 10,865 `SEC` nodes, one per ATX heading outside fenced code; the count equals an independent recount. Anchors follow GitHub rules and agree with every anchor the live documents link to (204 unresolved anchors, all under `docs/archive/`). | Tables, diagrams and setext headings are not nodes. |
+| Semantic | New sourced relations: `NEXT_SECTION` 9,206, `LINKS_TO` 4,865, `DEFINES` 449 (every F-, BR- and J- row), `REFERENCES` 11,716, plus `CONTAINS` 10,865. The graph now uses 24 relation types. | `GOVERNS`, `SUPERSEDES`, `CONFLICTS_WITH`, `PROPOSES`, `APPLIES_TO`, `EVIDENCED_BY` and `DESCRIBES` are not produced: they need an owner's judgement and the tool does not infer them. Authority class and lifecycle are not attached. |
+| Evidence | All 37,101 new edges carry a source file and line. 799 citations of F-, BR- or J- identifiers match no node and are counted, not linked. | This is provenance of where a relation was read from, not verification that the relation is correct. |
+| Agent usability | Unchanged from the re-measurement above: the graph is machine-readable but no agent navigation was run against it. | Not measured. |
+
+`MASTER_PROJECT_GRAPH.json` grew from about 10 MB to 25 MB and `ID_LEDGER.json` from 0.9 MB to 2.1 MB. Wiring the new test into `.github/workflows/docs-governance.yml` is a protected-path change and is left to the owner; until then the test runs locally (`python3 -m unittest scripts/tests/test_docgraph.py`). Generated files that print graph totals (`mindmap/catalog/GRAPH_VALIDATION.md`, `mindmap/master/MASTER_PROJECT_MINDMAP.md`) still show the pre-layer totals until the whole pipeline is regenerated.
+
 ---
 
 ## Historical checkpoint — 2026-12-10
