@@ -30,7 +30,9 @@ The goal is that the company builds the right product, implements it correctly, 
 14. No fake implementations, dummy data or misleading success states.
 15. Never silently ignore failed checks or environment limits.
 16. Never expose credentials, secrets, personal or confidential data.
-17. Never merge, deploy, destroy data or change production without authorization.
+17. Never deploy, destroy data or change production without authorization. Merging is permitted only under the Merge gates below; reviewers never merge.
+
+**Merge gates.** The implementing agent that owns a PR may merge it, preferably by enabling GitHub auto-merge so branch protection enforces the gates, only when all hold on the exact current head and base: the PR is ready (not draft) and conflict-free; CI and every required check pass; the independent review gate passes (Codex completed with has_unresolved_findings=false, or the trusted Claude fallback artifact after Codex's explicit usage-limit report); no review thread is unresolved; and no R3/R4 change lacks explicit owner approval. Any push, base change or failing check cancels it. Approval remains prohibited.
 18. Automated and agent reviewers must never submit an `APPROVE` review for any pull request, including another author's PR. A clean review must use a non-approving comment or status. The repository's mandatory independent-review gate is Codex-first. If Codex explicitly reports its usage limit for the current head, the trusted Claude fallback workflow may satisfy the gate only after publishing a result artifact bound to the exact PR, head and base, and the gate verifies the successful run belongs to the trusted default-branch workflow. A comment alone is not evidence. Do not use Claude on silence. Otherwise, Codex must complete the review. Specialist or human assurance is supplemental only.
 19. Do not accept another AI agent's conclusions automatically.
 20. Do not close a finding merely because code changed.

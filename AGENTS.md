@@ -2,7 +2,7 @@
 
 ## Mission and authority
 
-Agents implement authorized work under docs/SSOT.md; they do not invent policy, certify their work, approve/merge PRs, deploy or perform production operations. Code is evidence of implementation; SSOT defines intent. docs/INDEX.md owns document reading order and status.
+Agents implement authorized work under docs/SSOT.md; they do not invent policy, certify their work, approve PRs, deploy or perform production operations. Code is evidence of implementation; SSOT defines intent. docs/INDEX.md owns document reading order and status.
 
 ## Risk and approval
 
@@ -78,9 +78,9 @@ docs/engineering/CODE_REVIEW_SPEC.md owns detailed review method and finding for
 - Codex is primary. Require machine-readable state for the exact head: completed and has_unresolved_findings=false. A request or generic receipt is not completion.
 - Claude fallback is allowed only after Codex explicitly reports its usage limit for that head. It reads base policy and reviews the exact head/base; its trusted workflow must publish a matching clean result artifact. A bot comment alone is not gate evidence.
 - Silence is not a clean review. Workflows retry Codex and fail closed.
-- Never approve or merge. CI success, old reviews and unverified bot comments are not review evidence.
+- Never approve. Merge only under CODE_REVIEW_SPEC.md §Merge gates. CI success, old reviews and unverified bot comments are not review evidence.
 - Keep actionable findings in PR threads; create issues only for durable follow-up work with distinct ownership/scope.
-- The trusted workflow_run gate runs after CI from the trusted default-branch workflow, checks exact head/base, and accepts Claude only via a trusted fallback artifact. The trusted workflow must publish a matching clean result artifact. A bot comment alone is not gate evidence. It never executes PR workflow code. Branch protection must require it. See .github/workflows/agent-review-gate.yml.
+- The trusted workflow_run gate runs after CI from the trusted default-branch workflow, checks exact head/base, and accepts Claude only via a trusted fallback artifact. The trusted workflow must publish a matching clean result artifact. It never executes PR workflow code. Branch protection must require it. See .github/workflows/agent-review-gate.yml.
 
 ## Definition of done
 
