@@ -1,6 +1,6 @@
 # TalentSphere product blueprint
 
-> **Status.** Intent, not ratified. Nothing here claims anything is built; what is built is in `docs/ARCHITECTURE.md` and `docs/mindmap/`. Decision `DEC-001`: this blueprint does not supersede `docs/SSOT.md` until `OD-PRD-31` defines ratification.
+> **Status.** Intent, not ratified, and not a description of the current system. Do not load it by default (the files run to hundreds of kilobytes); open a section only when a task, registry row or decision points at it. Nothing here claims anything is built; what is built is in `docs/ARCHITECTURE.md` and `docs/mindmap/`. Decision `DEC-001`: this blueprint does not supersede `docs/SSOT.md` until `OD-PRD-31` defines ratification.
 >
 > **What this file holds.** Entry point, conventions, glossary and final audit of the blueprint.
 >

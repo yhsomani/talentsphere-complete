@@ -1,6 +1,6 @@
 # Target blueprint (archive)
 
-> **Status.** Archive: proposal, not ratified. A greenfield redesign blueprint written in October 2026. Every area was Draft, Under Review or Revision Required (its own document status) and no test was run against it. Its content was mined into `docs/blueprint/`; `SSOT.md` remains the source of intent. Module federation described here was not adopted: the built system is a modular monolith (`ARCHITECTURE.md`).
+> **Status.** Archive: frozen, not current, and not to be edited or loaded by default (see [`../README.md`](../README.md)). Proposal, not ratified. A greenfield redesign blueprint written in October 2026. Every area was Draft, Under Review or Revision Required (its own document status) and no test was run against it. Its content was mined into `docs/blueprint/`; `SSOT.md` remains the source of intent. Module federation described here was not adopted: the built system is a modular monolith (`ARCHITECTURE.md`).
 >
 > **What this file holds.** Archive of the former `Yash_Final_Project_Document/` folder: one file per numbered section. Start with section 99 (final master blueprint) and section 00 (control centre).
 >
