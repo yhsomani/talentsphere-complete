@@ -419,6 +419,18 @@ The remediation specification and file-by-file sequence were recorded in this do
 
 **Next batches** (documentation only, each its own PR): (1) ontology and document-class table placed in `INDEX.md`/`DOCUMENTATION_MAP.md`, extending section 3.1; (2) per-group inventory with authority and lifecycle; (3) task context paths for the 17 task kinds, as pointers to existing sources with no copied requirements (done, PR #330); (4) maintenance ownership and review triggers (done, PR #331); (5) independent review (done 2026-12-14; ten findings by a read-only reviewer on a non-Opus model, none high and four medium; nine corrected in the follow-up change, and the remark that the ownership trigger table works as a de facto checklist stays open as a design caveat) and re-measurement (open). No axis is reported complete until it is re-measured.
 
+**Re-measurement after PRs #328 to #332 (2026-12-15, `main` at `916c427`; read-only script, each axis separate):**
+
+| Axis | Result | Change since the baseline |
+|---|---|---|
+| Structural, files | 181 of 181 `docs/` Markdown files are reached from `docs/INDEX.md` by following relative Markdown links (and a folder's `README.md`); 199 of 219 tracked Markdown files overall. The 20 outside the index's reach are nested agent instructions and adapters outside `docs/`. `INDEX.md` names 72 of the 181 by relative path. Every group of the 219 has a proposed authority class or is explicitly unclassified (`DOCUMENTATION_MAP.md` section 6); no class is ratified. | Reachability is now measured here, not only stated by `INDEX.md`. Classes by group are new. No per-file owner, authority or lifecycle exists. |
+| Structural, sections | Unchanged: the generated graph still has no document or section nodes. | None; blocked on the generator change. |
+| Semantic | Unchanged: 9,672 nodes, 21,164 edges, the same 20 relation types and none of the nine absent ones. The only semantic additions are in prose: 17 task paths in `INDEX.md` and a trigger table in `GOVERNANCE.md`. | No graph coverage added. |
+| Evidence | Unchanged: 4 of 181 `docs/` files cited as graph evidence. | None. |
+| Agent usability | 17 task paths, every path in them exists; an independent reviewer opened 9 or more rows and found two with wrong tests, since corrected. Not measured: whether an agent given a real task reaches the right sources using them. `AGENTS.md` is 8,189 of 8,192 bytes. | Paths verified; navigation outcome not tested. |
+
+**Not complete, by axis:** structural coverage of sections, semantic coverage and evidence coverage are not started in the graph; they need the owner-blocked generator change. Per-file ownership needs the owner decision in section 7. No acceptance criterion is reported as satisfied by this re-measurement alone.
+
 ---
 
 ## Historical checkpoint — 2026-12-10
