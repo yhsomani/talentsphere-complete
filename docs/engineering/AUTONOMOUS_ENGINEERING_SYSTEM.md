@@ -17,7 +17,7 @@ The objective is risk reduction and verified delivery, not agent count, token vo
 3. **Local context:** nested AGENTS.md files hold subsystem facts; Claude sibling CLAUDE.md files import them.
 4. **Specialist analysis:** only bounded, task-relevant review perspectives are used. Current Claude specialist subagents are read-only QA and security reviewers; other roles are analytical perspectives, not separate agents.
 5. **Procedure:** the autonomous-engineering skill defines the execution lifecycle. It cannot grant authority.
-6. **Review:** CODE_REVIEW_SPEC.md defines detailed review methodology. Codex is primary; Claude is only the explicit usage-limit fallback for the same exact revision. The gate accepts fallback only through an artifact from the trusted default-branch workflow, bound to the exact PR/head/base; a bot comment alone is not proof.
+6. **Review:** CODE_REVIEW_SPEC.md defines detailed review methodology. Codex is primary; Claude is only the explicit usage-limit fallback for the same exact revision. The gate accepts fallback only through an artifact from the trusted default-branch workflow, bound to the exact PR/head/base; a bot comment alone is not proof. Specialist or human assurance passes are supplemental only and never replace or satisfy the required Codex review.
 7. **Enforcement:** CI, the trusted review check, repository settings, CODEOWNERS and owner-managed branch rules are separate controls. Prose is not a permission boundary.
 
 ## Responsibility boundaries
