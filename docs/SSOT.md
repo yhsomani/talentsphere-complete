@@ -5131,7 +5131,7 @@ The C1–C7 labels are legacy governance categories. For coding-agent execution,
 
 | Class | Examples | R mapping | Agent approval and execution boundary |
 |---|---|---|---|
-| C1 Trivial | Typo, copy | R0 | May proceed within task scope. CI does not authorize agent approval or auto-merge. |
+| C1 Trivial | Typo, copy | R0 | May proceed within task scope. CI alone does not authorize agent approval or merge; merging also needs the independent review gate (CODE_REVIEW_SPEC.md Merge gates). |
 | C2 Code change | Feature PR, localized fix | R1 or R2 | R1 may proceed with regression coverage; cross-module/shared changes are R2 and need impact analysis and owner approval when not clearly authorized. |
 | C3 Schema/data | Migration, RLS policy | R3; production data operations R4 | Every SQL migration is R3, including additive migrations. Explicit owner approval before authoring; production/destructive execution follows R4. |
 | C4 Dependency | New dependency, major upgrade | R2; R3 if security-sensitive or affecting a critical boundary | Assess maintenance, license, transitive/security/runtime impact. Obtain approval under AGENTS.md; do not infer a fixed number of reviews here. |

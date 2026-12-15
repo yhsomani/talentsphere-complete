@@ -74,7 +74,7 @@ For each verified finding: reproduce it, fix the root cause, add regression cove
 - Assign the issue to the actual PR author returned by GitHub, not a guessed user or reviewer.
 - If the author is an agent identity, route the task to that exact originating agent/session only through a supported dispatch or wake-up mechanism. Assignment or mention is not proof of invocation. If no callback exists, state that author pickup is pending; do not claim autonomous dispatch.
 - The author owns the fix on the same PR branch where possible. Re-review the full affected diff on the new exact head/base. Close an issue only after the reviewer verifies its acceptance criteria.
-- Never approve or merge. Passing review makes a PR eligible for normal owner merge policy; it does not authorize the merge.
+- Never approve any PR. Merge only under CODE_REVIEW_SPEC.md Merge gates: implementing agent only, ready PR, CI and required checks green, independent review gate passed, no unresolved threads, no R3/R4 change lacking owner approval, all on the exact head and base. Reviewers never merge.
 
 ## Knowledge and handoff
 
