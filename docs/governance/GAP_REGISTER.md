@@ -6,6 +6,26 @@
 >
 > **Labels.** VERIFIED, PARTIALLY VERIFIED, PROPOSED, PLANNED, ASSUMPTION, UNVERIFIED, BLOCKED, as defined in the audit report. Severity: Critical, High, Medium, Low. `Owner` means the step needs Yash's approval under the standing rules (protected build or deploy files, payments, legal text, destructive migrations, production).
 
+## Status summary (derived snapshot, 2026-12-15)
+
+> **Navigation aid, not a new register.** Counts below were derived from the rows in this file at `main` `d41b9df` by the leading word of each row's Label cell (tables in §2.1 to §2.10 and §2.14 to §2.18). The rows remain the authority; if a count and a row disagree, the row wins and this summary is stale. Recount after any status change.
+
+| Recorded status (leading word of the Label cell) | Rows | Meaning                                                                      |
+| ------------------------------------------------ | ---: | ---------------------------------------------------------------------------- |
+| CLOSED or FIXED                                  |   81 | Fixed, with the evidence in the row or its closure note                      |
+| PARTLY CLOSED, PARTLY FIXED, PARTIAL, MOSTLY     |   23 | Part of the gap remains; read the row                                        |
+| OPEN, OWNER, PROPOSED, IMPLEMENTATION GAP        |   15 | Not fixed (listed below)                                                     |
+| ACCEPTED or BY DESIGN                            |    3 | Recorded as an accepted risk or a design decision                            |
+| VERIFIED or PARTIALLY VERIFIED                   |   22 | Original audit rows: the label records evidence level, not closure (see below) |
+
+144 rows were classified. Six rows have an irregular cell layout and were not counted: GAP-040 (two continuation rows in §2.14), GAP-054, GAP-062, GAP-274 and GAP-284. Read them in place.
+
+- **The 22 VERIFIED rows are not "open".** They were labelled by the 2026-11-30 audit, before the fixes. Several were closed later and the closure is recorded in the closure notes (§2.11 to §2.14) rather than in the row. Treat their status as unknown until you read the closure notes for that ID.
+- **Highest severity still not closed.** GAP-263 is High and OPEN (owner: repository ruleset; tracker T-085, BLOCKED). GAP-040, GAP-080 and GAP-101 are High and only partly fixed.
+- **Open and waiting on the owner (9):** GAP-214, GAP-216, GAP-233, GAP-237, GAP-263, GAP-264, GAP-272, GAP-273, GAP-280. Under `AGENTS.md` these need approval before an agent changes them.
+- **Open with no owner step recorded (6):** GAP-215, GAP-258, GAP-259, GAP-261, GAP-267, GAP-268.
+- **Not shown here:** the roadmap (§3) and the §4 table of documentation-only fixes; GAP IDs that exist only in `SSOT.md` §24 (cite those as `SSOT GAP-nnn`).
+
 ## 1. How to read a gap
 
 **ID namespace.** Outside `docs/SSOT.md` (where a bare ID is an SSOT gap), a bare `GAP-nnn` means a row in this register. `SSOT.md` §24 has its own `GAP-` series with 25 overlapping IDs and different meanings; cite those as `SSOT GAP-nnn` (conflict C-23 in [GOVERNANCE](GOVERNANCE.md#documentation-conflicts-open-2026-10-21)). **Numbering.** IDs are not consecutive: 156 rows exist between GAP-001 and GAP-289 and 133 numbers have no row (for example 114 to 199). They are unallocated or retired, not lost content, and must not be reused; the list is in [GOVERNANCE](IDENTIFIER_CROSSWALK.md#71-unallocated-numbers-and-neighbouring-series-2026-12-14).
