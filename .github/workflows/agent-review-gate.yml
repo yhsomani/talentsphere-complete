@@ -146,7 +146,7 @@ jobs:
               ] | last // null
             ' <<< "${comments}")
             claude_outcome=$(bash trusted/scripts/verify-claude-fallback-artifact.sh "${REPO}" "${PR}" "${head}" "${base_sha}" 2>/dev/null || true)
-            gemini_outcome=$(bash trusted/scripts/verify-gemini-fallback-artifact.sh "${REPO}" "${PR}" "${head}" "${base_sha}" 2>/dev/null || true)
+            gateway_outcome=$(bash trusted/scripts/verify-gateway-fallback-artifact.sh "${REPO}" "${PR}" "${head}" "${base_sha}" 2>/dev/null || true)
 
             if [ "${codex_state}" != "null" ]; then
               unresolved=$(jq -r '.code_review.has_unresolved_findings // "unknown"' <<< "${codex_state}")
@@ -157,8 +157,8 @@ jobs:
               finish_check failure "Codex findings remain" "Codex completed the review for ${head} against ${base_ref}@${base_sha} with unresolved or unverified findings."
               exit 1
             fi
-            if [ "${gemini_outcome}" = "CHANGES REQUESTED" ]; then
-              finish_check failure "Gemini fallback found issues" "The trusted Gemini fallback artifact for exact head ${head} and base ${base_sha} reports changes requested."
+            if [ "${gateway_outcome}" = "CHANGES REQUESTED" ]; then
+              finish_check failure "AI Gateway fallback found issues" "The trusted AI Gateway fallback artifact for exact head ${head} and base ${base_sha} reports changes requested."
               exit 1
             fi
             if [ "${claude_outcome}" = "NO ISSUES FOUND" ]; then
@@ -169,8 +169,8 @@ jobs:
               finish_check failure "Claude fallback found issues" "The trusted fallback artifact for exact head ${head} and base ${base_sha} reports changes requested."
               exit 1
             fi
-            if [ "${gemini_outcome}" = "NO ISSUES FOUND" ]; then
-              finish_check success "Clean Gemini fallback review verified" "A successful run of the trusted base-branch Gemini fallback workflow produced an artifact for exact head ${head} and base ${base_sha}, with no unresolved findings."
+            if [ "${gateway_outcome}" = "NO ISSUES FOUND" ]; then
+              finish_check success "Clean AI Gateway fallback review verified" "A successful run of the trusted base-branch AI Gateway fallback workflow produced an artifact for exact head ${head} and base ${base_sha}, with no unresolved findings."
               exit 0
             fi
 
@@ -178,7 +178,7 @@ jobs:
             if [ "${attempt}" -lt 110 ]; then sleep 30; fi
           done
 
-          summary="Timed out after 55 minutes waiting for clean independent review of head ${EVENT_SHA} against base ${EVENT_BASE_REF}@${EVENT_BASE_SHA}. A Codex exact-head clean state or a clean exact-head Claude or Gemini fallback after a Codex usage-limit signal is required."
+          summary="Timed out after 55 minutes waiting for clean independent review of head ${EVENT_SHA} against base ${EVENT_BASE_REF}@${EVENT_BASE_SHA}. A Codex exact-head clean state or a clean exact-head Claude or AI Gateway fallback after a Codex usage-limit signal is required."
           finish_check failure "Independent review incomplete" "${summary}"
           echo "::error::${summary}"
           echo "${summary}" | tee -a "${GITHUB_STEP_SUMMARY}"
@@ -335,9 +335,9 @@ jobs:
             fi
 
             claude_outcome=$(bash trusted/scripts/verify-claude-fallback-artifact.sh "${REPO}" "${PR}" "${head}" "${base_sha}" 2>/dev/null || true)
-            gemini_outcome=$(bash trusted/scripts/verify-gemini-fallback-artifact.sh "${REPO}" "${PR}" "${head}" "${base_sha}" 2>/dev/null || true)
-            if [ "${gemini_outcome}" = "CHANGES REQUESTED" ]; then
-              finish_check failure "Gemini fallback found issues" "The trusted Gemini fallback artifact for exact head ${head} and base ${base_sha} reports changes requested."
+            gateway_outcome=$(bash trusted/scripts/verify-gateway-fallback-artifact.sh "${REPO}" "${PR}" "${head}" "${base_sha}" 2>/dev/null || true)
+            if [ "${gateway_outcome}" = "CHANGES REQUESTED" ]; then
+              finish_check failure "AI Gateway fallback found issues" "The trusted AI Gateway fallback artifact for exact head ${head} and base ${base_sha} reports changes requested."
               completed=true
               break
             fi
@@ -351,8 +351,8 @@ jobs:
               completed=true
               break
             fi
-            if [ "${gemini_outcome}" = "NO ISSUES FOUND" ]; then
-              finish_check success "Clean Gemini fallback verified" "A successful trusted Gemini fallback workflow produced an artifact for exact head ${head} and base ${base_sha}, with no unresolved findings."
+            if [ "${gateway_outcome}" = "NO ISSUES FOUND" ]; then
+              finish_check success "Clean AI Gateway fallback verified" "A successful trusted AI Gateway fallback workflow produced an artifact for exact head ${head} and base ${base_sha}, with no unresolved findings."
               completed=true
               break
             fi
