@@ -228,6 +228,8 @@ Documented target journeys: [`experience/JOURNEY_REGISTRY.md`](experience/JOURNE
 
 Each report is a point-in-time record. Even reports dated the same day can describe different source revisions; current code and the implementation inventory govern factual conflicts.
 
+Reading and editing rules for this folder: [`reports/README.md`](reports/README.md).
+
 | Document                                                                                 | Date                | Contents                                                                                                                                                                                                                                         |
 | ---------------------------------------------------------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --- | -------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [`reports/FEATURE_STATUS_2026-10-21.md`](reports/FEATURE_STATUS_2026-10-21.md)           | 2026-10-21          | **Historical.** Provisional inventory of 173 features; semantic acceptance and runtime coverage limits are explicit. Read by the mind map generator.                                                                                             |
@@ -246,6 +248,8 @@ Each report is a point-in-time record. Even reports dated the same day can descr
 | [`reports/AUDIT_EVIDENCE_2026-10-21.md`](reports/AUDIT_EVIDENCE_2026-10-21.md)           | 2026-10-21          | Evidence ledger (173 features, 248 rules, 28 journeys, routes, migrations and dated tests), converted from JSON to tables; continues in [part 2](reports/AUDIT_EVIDENCE_2026-10-21_PART2.md).                                                    |
 
 ## 8. Archive
+
+The archive is frozen and not current; rules and contents: [`archive/README.md`](archive/README.md).
 
 | Document                                                                   | Contents                                                                                                                                                                                                                                        |
 | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
