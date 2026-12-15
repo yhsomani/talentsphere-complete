@@ -4,6 +4,25 @@ The single entry point to the project's documentation. Every project document li
 
 The documentation was consolidated on 2026-11-25: about 580 files in eight folders became about 150 Markdown files, and a third round the same day merged the 130 agent working files from `.agents/teamwork/`. That is the history of one consolidation, not the current size: at `c76cd19` (2026-12-14) `git ls-files docs` lists 197 files, 181 of them Markdown, about 51 MB, and every Markdown file is reachable by links from this index (checked by following links transitively from this file). Earlier documentation inventories used other scopes, such as the 203-document 2026-11-30 audit and the 216-source consolidated inventory in the remediation brief; counts are comparable only for the same scope and commit (see [`governance/DOCUMENTATION_PHASE_STATUS.md`](governance/DOCUMENTATION_PHASE_STATUS.md) §2.1). Every old path, and where its content went, is listed in [`archive/REMOVED_FILES.md`](archive/REMOVED_FILES.md).
 
+## Reading guide (priority and what not to load)
+
+Priority is a discovery aid, not an authority level: [Authority order](#authority-order) still decides conflicts, and `../AGENTS.md` owns risk and approval. Load the smallest set that fits the task; use [Task context paths](#task-context-paths) for the feature-specific files.
+
+| Priority | Read when | Documents |
+| -------- | --------- | --------- |
+| P0 | Every task | [`../AGENTS.md`](../AGENTS.md); [`ARCHITECTURE.md`](ARCHITECTURE.md) (what is built, and its limits); the relevant section of [`SSOT.md`](SSOT.md) (intent) |
+| P1 | Changing or reviewing a feature | [`registries/FEATURE_REGISTRY.md`](registries/FEATURE_REGISTRY.md), [`registries/BUSINESS_RULE_REGISTRY.md`](registries/BUSINESS_RULE_REGISTRY.md), [`experience/JOURNEY_REGISTRY.md`](experience/JOURNEY_REGISTRY.md) |
+| P2 | Touching APIs, data, security, tests or operations | [`engineering/API_CONTRACTS.md`](engineering/API_CONTRACTS.md), [`engineering/DATABASE.md`](engineering/DATABASE.md), [`quality/SECURITY.md`](quality/SECURITY.md), [`quality/TESTING.md`](quality/TESTING.md), [`quality/OPERATIONS.md`](quality/OPERATIONS.md) |
+| P3 | Planning, review, or deciding what is open | [`engineering/DECISIONS.md`](engineering/DECISIONS.md), [`governance/IDENTIFIER_CROSSWALK.md`](governance/IDENTIFIER_CROSSWALK.md); only the relevant rows of [`governance/GAP_REGISTER.md`](governance/GAP_REGISTER.md) and [`governance/IMPLEMENTATION_TRACKER.md`](governance/IMPLEMENTATION_TRACKER.md) |
+| P4 | Investigation only | [`reports/`](#7-reports-dated-snapshots), [`history/`](history/PROJECT_HISTORY.md), [`archive/`](#8-archive) |
+
+Do not load by default (large, generated, proposed or historical; open one only when a task points at it):
+
+- `SSOT.md`, `governance/GAP_REGISTER.md` and `governance/IMPLEMENTATION_TRACKER.md` are 300 KB to 700 KB each. Search for the identifier or heading, then read that section.
+- [`blueprint/`](blueprint/README.md) and [`archive/target-blueprint/`](archive/target-blueprint/README.md) are unratified proposals, not current intent.
+- [`mindmap/catalog/modules/`](mindmap/README.md) is generated output, not hand-written documentation.
+- Dated files in `reports/` are snapshots; a finding in one is current only if a register row, code or test confirms it.
+
 ## Start here
 
 | Need                                                                                                                                                      | Read                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
