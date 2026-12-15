@@ -228,7 +228,7 @@ jobs:
         if: steps.pr.outputs.run == 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-2.5-pro' }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
           REPO: ${{ github.repository }}
           PR: ${{ steps.pr.outputs.pr_number }}
           SHA: ${{ steps.pr.outputs.sha }}
@@ -236,6 +236,10 @@ jobs:
         run: |
           set -euo pipefail
           # The model gets text only: no tools, no shell, no repository access.
+          if [ -z "$GEMINI_MODEL" ]; then
+            echo "::error::Set the GEMINI_MODEL repository variable to a current Gemini model ID that supports generateContent. No default is used because model IDs are retired over time."
+            exit 1
+          fi
           if ! printf '%s' "$GEMINI_MODEL" | grep -Eq '^[A-Za-z0-9._-]+$'; then
             echo "::error::GEMINI_MODEL contains unexpected characters."
             exit 1
@@ -289,7 +293,14 @@ jobs:
             -d @"$RUNNER_TEMP/gemini-request.json" \
             "https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent")
           if [ "$http" != "200" ]; then
-            echo "::error::Gemini API returned HTTP ${http}; no review was produced."
+            echo "::error::Gemini API returned HTTP ${http} for model '${GEMINI_MODEL}'; no review was produced."
+            if [ "$http" = "404" ]; then
+              # The model ID is probably retired or misspelled. List what this key can use.
+              echo "Models available to this key that support generateContent:"
+              curl -sS --max-time 60 -H "x-goog-api-key: ${GEMINI_API_KEY}" \
+                "https://generativelanguage.googleapis.com/v1beta/models?pageSize=200" |
+                jq -r '.models[]? | select((.supportedGenerationMethods // []) | index("generateContent")) | .name' || true
+            fi
             exit 1
           fi
           finish=$(jq -r '.candidates[0].finishReason // ""' "$RUNNER_TEMP/gemini-response.json")
