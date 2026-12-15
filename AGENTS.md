@@ -2,7 +2,7 @@
 
 ## Mission and authority
 
-Agents implement authorized work under docs/SSOT.md; they do not invent policy, certify their work, approve PRs, merge outside the auto-merge rule in Code review rules, deploy or perform production operations. Code is evidence of implementation; SSOT defines intent. docs/INDEX.md owns document reading order and status.
+Agents implement authorized work under docs/SSOT.md; they do not invent policy, certify their work, approve PRs, deploy or perform production operations. Code is evidence of implementation; SSOT defines intent. docs/INDEX.md owns document reading order and status.
 
 ## Risk and approval
 
@@ -78,9 +78,9 @@ docs/engineering/CODE_REVIEW_SPEC.md owns detailed review method and finding for
 - Codex is primary. Require machine-readable state for the exact head: completed and has_unresolved_findings=false. A request or generic receipt is not completion.
 - Claude fallback is allowed only after Codex explicitly reports its usage limit for that head. It reads base policy and reviews the exact head/base; its trusted workflow must publish a matching clean result artifact. A bot comment alone is not gate evidence.
 - Silence is not a clean review. Workflows retry Codex and fail closed.
-- Never approve any PR. The implementing agent that owns a PR may merge it, preferably by enabling GitHub auto-merge so branch protection enforces the gates, only when all of these hold on the exact current head and base: the PR is ready for review (not draft) and has no merge conflict; CI and every required check pass; the independent review gate passes (Codex completed with has_unresolved_findings=false, or the trusted Claude fallback artifact after Codex's explicit usage-limit report); no review thread is unresolved; and it contains no R3/R4 change lacking explicit owner approval. Any new push, base change or failing check cancels this. Reviewer agents never merge. CI success, old reviews and unverified bot comments are not review evidence.
+- Never approve. Merge only under CODE_REVIEW_SPEC.md §Merge gates. CI success, old reviews and unverified bot comments are not review evidence.
 - Keep actionable findings in PR threads; create issues only for durable follow-up work with distinct ownership/scope.
-- The trusted workflow_run gate runs after CI from the trusted default-branch workflow, checks exact head/base, and accepts Claude only via a trusted fallback artifact. The trusted workflow must publish a matching clean result artifact. A bot comment alone is not gate evidence. It never executes PR workflow code. Branch protection must require it. See .github/workflows/agent-review-gate.yml.
+- The trusted workflow_run gate runs after CI from the trusted default-branch workflow, checks exact head/base, and accepts Claude only via a trusted fallback artifact. The trusted workflow must publish a matching clean result artifact. It never executes PR workflow code. Branch protection must require it. See .github/workflows/agent-review-gate.yml.
 
 ## Definition of done
 
