@@ -9,7 +9,7 @@ Legend: Auth = anonymous (anon), signed in (any), or a role. Check = the role or
 ## Fixed in this pass (each has a test)
 
 | Route | Defect | Fix |
-| ----- | ------ | --- |
+| --- | --- | --- |
 | `GET /courses/:id` | Returned unpublished courses, including lesson text, to anyone. | Visible only to the course's instructor and platform admins; everyone else gets 404. Tested in `lms-courses.test.ts`. |
 | `POST /skills/:skillId/forecast/generate` | Route comment says "Admin / Recruiter" but any signed-in account could replace the cached forecast everyone reads. | Requires `recruiter`, `hiring_manager` or `platform_admin`; 403 otherwise. Tested in `skill-forecasting.test.ts`. |
 | `POST /alumni/groups/:id/join` | A joiner could ask for `role: moderator` and receive it. | 403 unless the caller administers the institution. Tested in `alumni-networks.test.ts`. |
@@ -24,7 +24,7 @@ Legend: Auth = anonymous (anon), signed in (any), or a role. Check = the role or
 Disposition on 2026-12-08: CF-34, CF-38, CF-41, CF-44 and CF-45 are fixed; CF-35, CF-36, CF-39, CF-40 and CF-42 are fixed or closed by owner decision (GAP-247 to GAP-251); CF-37's single-account hole is fixed (GAP-252) but the k = 3 counsel decision is still open; CF-31 and CF-32 are fixed by server-issued XP (GAP-254); CF-33 and CF-43 carry an owner decision in their last column, with CF-43's durability backlog in progress (interviews and salaries are durable, GAP-255 and GAP-256).
 
 | ID | Finding | Evidence | Disposition |
-| -- | ------- | -------- | ------------- |
+| --- | --- | --- | --- |
 | CF-31 | `POST /gamification/claim-activity` lets any account award itself XP and badges: arbitrary `referenceType`, `referenceId` and amount 1 to 200, deduplicated per pair and capped at 200 per day. A fresh reference id each time still counts toward badges and the leaderboard. | `gamification-routes.ts`; `packages/domain/src/gamification.ts` | **Fixed 2026-12-08 (GAP-254):** the route is removed. XP is issued only by server events through `createXpAwarder` (course completion, challenge submission), once per reference, 200 XP a day. |
 | CF-32 | Challenge and course XP follow a different rule from the documented per-reference idempotent cap (BR-25): repeat passes earn XP until a lifetime cap of 200, and neither path updates the gamification profile that `/summary` and the leaderboard read. | `challenge-routes.ts`, `server.ts` (lesson completion); `packages/domain/src/assessment.ts` | **Fixed 2026-12-08 (GAP-254):** challenge and course XP now go through the same awarder as every other XP, so BR-25 holds (one award per reference, 200 XP a day) and the gamification profile, badges and leaderboard update with them. |
 | CF-33 | `POST /settings/erasure/execute` never checks the 30-day grace period the UI and `SSOT.md:3706` promise; any signed-in account can anonymise immediately. The request, status and cancel routes are cosmetic once execute is called. | `server.ts` (`POST /settings/erasure/execute`) | By design since ADR-024: execute is the immediate path and needs the current password; the 14-day window applies to the request flow (GAP-012). The scheduled executor is tracker T-002. **Owner decision 2026-12-08:** unchanged; ADR-024 stands. |
@@ -49,7 +49,7 @@ See `02-flows.md` (F2 to F5) and the [condition matrix](03-conflicts-conditions-
 ### Messaging, notifications, AI, resumes, portfolio, connections, warm intros, saved searches (all signed in unless noted)
 
 | Routes | Check | P/M |
-| ------ | ----- | --- |
+| --- | --- | --- |
 | `GET/POST /threads`, `/threads/:id`, `/threads/:id/messages`, `/threads/:id/read` | participant check on every by-id route; starting a conversation needs an accepted connection or an application link (`mayStartConversation`) | P |
 | `GET /notifications`, `/summary`, `POST /mark-read`, `GET/PATCH /preferences` | own records only | P (a default preference is created in memory on first read) |
 | `POST /ai/assistant/query` | any signed-in; assessment prohibition only | M |
@@ -64,7 +64,7 @@ See `02-flows.md` (F2 to F5) and the [condition matrix](03-conflicts-conditions-
 ### Evidence, skills, courses, learning, challenges, gamification, certificates
 
 | Routes | Check | P/M |
-| ------ | ----- | --- |
+| --- | --- | --- |
 | `POST /evidence`, `GET /evidence/mine`, `/:id`, `/subject/:id`, `POST /:id/verify`, `/dispute`, `/revoke`, `GET /:id/verify-public` | create: own profile; verify needs the role for the target level (peer: staff or confirmed referee; institution: institution admin, instructor or admin; authority: admin or verification staff); public proof is anonymous and carries no personal data | P |
 | `GET /skills`, `POST /skills`, `/skills/relationships` | list anonymous; writes platform admin | P (relationships M) |
 | `/skills/freshness*`, `/skills/:id/reverify` | own record; `refresh-all` platform admin | M |
@@ -83,7 +83,7 @@ See `02-flows.md` (F2 to F5) and the [condition matrix](03-conflicts-conditions-
 ### Admin, moderation, settings, search, analytics, activity
 
 | Routes | Check | P/M |
-| ------ | ----- | --- |
+| --- | --- | --- |
 | `GET /health`, `/feature-flags` | anonymous | stateless / P |
 | `GET/PATCH /profile/me`, `GET /profile/:id` | own; `canViewProfile` for others | P |
 | `GET/PATCH /settings`, `POST /settings/export`, `/erasure/*` | own (see CF-33); execute needs the current password | P (`POST /settings/export` stays labelled M on purpose: its snapshot includes in-memory modules) |
@@ -98,7 +98,7 @@ See `02-flows.md` (F2 to F5) and the [condition matrix](03-conflicts-conditions-
 ### Interviews, reputation, recruiter, alumni, referrals, salaries, career, job templates
 
 | Routes | Check | P/M |
-| ------ | ----- | --- |
+| --- | --- | --- |
 | `/job-templates*` | organization member (any role) and domain role for writes | M (instantiate writes a job) |
 | `/interviews/*` | organization member for create and list; participants for read; panel only for end, score and review; the candidate view strips private notes and hidden tests; code execution is simulated and returns 503 in production and staging | P (code run is stateless; a scorecard may move an application) |
 | `POST /reputation/signals`, `/recovery/.../complete`, `/recalculate-all`, `/instructors/recompute` | admin or moderator | M |

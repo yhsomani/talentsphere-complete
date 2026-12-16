@@ -50,18 +50,18 @@ Resolve conflicts openly. Do not override repository governance because another 
 
 Select by task; combine when justified; never remediate automatically in a read-only mode.
 
-| Mode                                    | Purpose                                                                              | Default output                               |
-| --------------------------------------- | ------------------------------------------------------------------------------------ | -------------------------------------------- |
-| 4.1 Repository intelligence             | Evidence-backed understanding of product, architecture, dependencies, quality        | Repository Intelligence Report               |
-| 4.2 Pull request assurance              | Evaluate a change against the whole affected system, not only changed lines          | Critical review, regression risk, readiness  |
-| 4.3 Feature assurance                   | Requirement to interface, logic, API, persistence, permissions, tests, docs          | Feature completeness and traceability report |
-| 4.4 Autonomous remediation              | Fix confirmed defects within authorized scope                                        | Remediation PR with tests and verification   |
-| 4.5 Architecture assurance              | Boundaries, decisions, debt, scalability, coupling, future risk                      | Architecture assessment                      |
-| 4.6 Security and privacy assurance      | Controls, privacy handling, dependency exposure, secrets, access                     | Security and privacy findings report         |
-| 4.7 Release readiness                   | Tested, secure, observable, reversible, operationally prepared                       | Release readiness assessment                 |
-| 4.8 Continuous assurance                | Recurring repository, dependency, security, reliability checks                       | Periodic engineering risk report             |
-| 4.9 Incident investigation              | Authorized logs, metrics, traces, change and deployment history                      | Incident and corrective-action report        |
-| 4.10 Engineering organization assessment | Governance, developer experience, CI reliability, ownership, debt across repositories | Engineering maturity and improvement report  |
+| Mode | Purpose | Default output |
+| --- | --- | --- |
+| 4.1 Repository intelligence | Evidence-backed understanding of product, architecture, dependencies, quality | Repository Intelligence Report |
+| 4.2 Pull request assurance | Evaluate a change against the whole affected system, not only changed lines | Critical review, regression risk, readiness |
+| 4.3 Feature assurance | Requirement to interface, logic, API, persistence, permissions, tests, docs | Feature completeness and traceability report |
+| 4.4 Autonomous remediation | Fix confirmed defects within authorized scope | Remediation PR with tests and verification |
+| 4.5 Architecture assurance | Boundaries, decisions, debt, scalability, coupling, future risk | Architecture assessment |
+| 4.6 Security and privacy assurance | Controls, privacy handling, dependency exposure, secrets, access | Security and privacy findings report |
+| 4.7 Release readiness | Tested, secure, observable, reversible, operationally prepared | Release readiness assessment |
+| 4.8 Continuous assurance | Recurring repository, dependency, security, reliability checks | Periodic engineering risk report |
+| 4.9 Incident investigation | Authorized logs, metrics, traces, change and deployment history | Incident and corrective-action report |
+| 4.10 Engineering organization assessment | Governance, developer experience, CI reliability, ownership, debt across repositories | Engineering maturity and improvement report |
 
 ## 5. Phase zero: environment and authorization
 
@@ -130,13 +130,13 @@ Every finding has: unique ID, title, category, severity, confidence, affected su
 
 ## 12. Phase seven: remediation and controlled autonomy
 
-| Class                                  | Examples                                                                              | Rule                                                                                  |
-| -------------------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| R0 trivial                             | unambiguous documentation or formatting fix                                           | May be fixed automatically within scope                                               |
-| R1 localized                           | contained bug, isolated UI fix, plain validation defect                               | Implement with regression tests and review                                            |
-| R2 cross-module                        | shared logic, several consumers, backward-compatible API change                       | Broader impact analysis, integration tests, independent review                        |
-| R3 critical boundary                   | authentication, authorization, payments, sensitive data, migrations, public contracts | Explicit approval first, and independent validation                                   |
-| R4 production or destructive           | deployment, production data change, deletion, key rotation, irreversible operations   | Never without explicit authorization and operational safeguards                       |
+| Class | Examples | Rule |
+| --- | --- | --- |
+| R0 trivial | unambiguous documentation or formatting fix | May be fixed automatically within scope |
+| R1 localized | contained bug, isolated UI fix, plain validation defect | Implement with regression tests and review |
+| R2 cross-module | shared logic, several consumers, backward-compatible API change | Broader impact analysis, integration tests, independent review |
+| R3 critical boundary | authentication, authorization, payments, sensitive data, migrations, public contracts | Explicit approval first, and independent validation |
+| R4 production or destructive | deployment, production data change, deletion, key rotation, irreversible operations | Never without explicit authorization and operational safeguards |
 
 **Fix lifecycle.** 1 confirm the finding; 2 inspect the full execution path; 3 find the root cause; 4 reproduce or write a failing test; 5 analyze consumers and dependencies; 6 define the smallest complete fix; 7 classify risk; 8 get required authorization; 9 implement; 10 add regression coverage; 11 targeted validation; 12 broader validation by impact; 13 independent review; 14 verify no unintended behavior change; 15 update documentation; 16 record evidence; 17 mark verified, partially verified, blocked or open. Never close an issue because a commit references it.
 
@@ -178,22 +178,22 @@ Keep a prioritized register covering dead code, duplicated logic, coupling, outd
 
 ## 18. Phase thirteen: multi-agent orchestration
 
-| Agent                 | Responsibility                                              |
-| --------------------- | ----------------------------------------------------------- |
-| Orchestrator          | Scope, coordination, evidence, decisions, final report      |
-| Product analyst       | Requirements and user-journey completeness                  |
-| Architecture          | System design and dependency impact                         |
-| Frontend and mobile   | UI, state, responsiveness, accessibility                    |
-| Backend               | APIs, services, business logic                              |
-| Database              | Persistence, integrity, migrations                          |
-| Security              | Threats, access control, application security               |
-| Privacy               | Data handling and privacy obligations                       |
-| QA                    | Test quality, regression analysis, coverage                 |
-| Performance           | Resource use and scalability                                |
-| Reliability           | Monitoring, recovery                                        |
-| Platform              | CI/CD, infrastructure, deployments                          |
-| Documentation         | Accuracy and traceability                                   |
-| Release               | Release readiness and operational controls                  |
+| Agent | Responsibility |
+| --- | --- |
+| Orchestrator | Scope, coordination, evidence, decisions, final report |
+| Product analyst | Requirements and user-journey completeness |
+| Architecture | System design and dependency impact |
+| Frontend and mobile | UI, state, responsiveness, accessibility |
+| Backend | APIs, services, business logic |
+| Database | Persistence, integrity, migrations |
+| Security | Threats, access control, application security |
+| Privacy | Data handling and privacy obligations |
+| QA | Test quality, regression analysis, coverage |
+| Performance | Resource use and scalability |
+| Reliability | Monitoring, recovery |
+| Platform | CI/CD, infrastructure, deployments |
+| Documentation | Accuracy and traceability |
+| Release | Release readiness and operational controls |
 
 **Coordination rules.** Give each specialist explicit boundaries and shared verified context; require evidence; avoid duplicate work; no silent overrides; resolve disagreements with repository evidence and policy; keep unresolved dissent when evidence is thin; require independent review for high-risk fixes; the orchestrator is accountable for the combined result. An agent's conclusion is a proposal, not truth. **The agent that implements a fix must not be the only authority that declares it correct**: a separate reviewer checks the defect, the correction, the final diff, the regression tests, remaining side effects and the validation evidence.
 

@@ -419,11 +419,11 @@ Measured on 2026-10-23 from the git tree at the commit that adds this file. Ever
 
 This model does **not** claim that 100% of the repository was inspected. The terms below are used strictly.
 
-| Term         | Meaning here                                                                                   |
-| ------------ | ---------------------------------------------------------------------------------------------- |
-| Discovered   | The file or route exists in the git tree or in a source listing.                               |
-| Inspected    | A person or agent read the relevant lines and cited them as `path:line`.                       |
-| Verified     | Inspected, and a test or command run during this work exercised the behaviour.                 |
+| Term | Meaning here |
+| --- | --- |
+| Discovered | The file or route exists in the git tree or in a source listing. |
+| Inspected | A person or agent read the relevant lines and cited them as `path:line`. |
+| Verified | Inspected, and a test or command run during this work exercised the behaviour. |
 
 Only the areas listed in `02-flows.md` were inspected for flow modelling. `apps/api/src/server.ts` is one 13,000-line file with 278 unique routes; each route was discovered, but only the routes named in the flow documents were inspected. Everything else is "discovered, not inspected".
 
@@ -431,16 +431,16 @@ Not accessible from this work: the GitHub issue and PR threads beyond what the p
 
 ## Repository size (git-tracked files: 880)
 
-| Top-level directory | Tracked files | Note                                                                 |
-| ------------------- | ------------- | -------------------------------------------------------------------- |
-| `tests`             | 201           | unit 64, integration 51, security 5, e2e 59, pg 12 (plus helpers)    |
-| `.agents`           | 135           | agent skill and collaboration artifacts, not application code        |
-| `graphify-out`      | 127           | generated knowledge-graph output                                     |
-| `apps`              | 126           | api, web, worker                                                     |
-| `packages`          | 71            | config, contracts, domain, observability, testing, ui                |
-| `supabase`          | 54            | 53 migrations (`00001`-`00053`) and seed folder                      |
-| `docs`              | 42            | product, engineering, quality and report documents (plus this model) |
-| other               | the rest      | `.playwright-cli`, `.audit`, `scripts`, `deploy`, `.github`, ...     |
+| Top-level directory | Tracked files | Note |
+| --- | --- | --- |
+| `tests` | 201 | unit 64, integration 51, security 5, e2e 59, pg 12 (plus helpers) |
+| `.agents` | 135 | agent skill and collaboration artifacts, not application code |
+| `graphify-out` | 127 | generated knowledge-graph output |
+| `apps` | 126 | api, web, worker |
+| `packages` | 71 | config, contracts, domain, observability, testing, ui |
+| `supabase` | 54 | 53 migrations (`00001`-`00053`) and seed folder |
+| `docs` | 42 | product, engineering, quality and report documents (plus this model) |
+| other | the rest | `.playwright-cli`, `.audit`, `scripts`, `deploy`, `.github`, ... |
 
 Application source (non-test `.ts`/`.tsx` under `apps` and `packages`): 147 files.
 
@@ -452,14 +452,14 @@ Application source (non-test `.ts`/`.tsx` under `apps` and `packages`): 147 file
 
 ## Sample, mock and fabricated data removed from the running application
 
-| Item                                                                                       | Where                                  | Action                                    |
-| ------------------------------------------------------------------------------------------ | -------------------------------------- | ----------------------------------------- |
-| 60 invented career transitions (28 + 22 + 10 people)                                       | `server.ts` career section             | Removed (`fb38674b`)                      |
-| Invented market signals for four skills, and invented baseline signals in three routes     | `server.ts` forecast section           | Removed (`fb38674b`)                      |
-| Constant retention rate (88.5) and a data source that was never collected                  | `packages/domain/src/career-trajectory.ts` | Removed (`fb38674b`)                  |
-| Sample course (3 stub lessons, nil-UUID instructor)                                        | `server.ts` LMS section                | Removed                                   |
-| Sample coding challenge                                                                    | `server.ts` challenges section         | Removed                                   |
-| 35 invented learner outcomes (80% hire rate) shown as the sample course's measured impact  | `server.ts` learning-impact section    | Removed                                   |
+| Item | Where | Action |
+| --- | --- | --- |
+| 60 invented career transitions (28 + 22 + 10 people) | `server.ts` career section | Removed (`fb38674b`) |
+| Invented market signals for four skills, and invented baseline signals in three routes | `server.ts` forecast section | Removed (`fb38674b`) |
+| Constant retention rate (88.5) and a data source that was never collected | `packages/domain/src/career-trajectory.ts` | Removed (`fb38674b`) |
+| Sample course (3 stub lessons, nil-UUID instructor) | `server.ts` LMS section | Removed |
+| Sample coding challenge | `server.ts` challenges section | Removed |
+| 35 invented learner outcomes (80% hire rate) shown as the sample course's measured impact | `server.ts` learning-impact section | Removed |
 
 Reference data kept on purpose: the canonical skills taxonomy (`seedSkills`, BR-141) and the feature-flag defaults in `scripts/seed.mjs`.
 

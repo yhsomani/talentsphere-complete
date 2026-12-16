@@ -127,16 +127,16 @@ Route startup, interaction latency, API p95/p99, DB queries, queue age.
 Only layers with executable coverage are listed. A layer named in §2 but absent
 below has **no** dedicated suite yet and must not be reported as covered.
 
-| Layer         | Command                     | Runner               | Status                            |
-| ------------- | --------------------------- | -------------------- | --------------------------------- |
-| Unit          | `pnpm test:unit`            | Vitest               | Executable                        |
-| Integration   | `pnpm test:integration`     | Vitest + `app.inject`| Executable                        |
-| API/Contract  | `pnpm test`                 | Vitest + `app.inject`| Executable                        |
-| Security      | `pnpm test:security`        | Vitest + `app.inject`| Executable                        |
-| E2E           | `pnpm test:e2e`             | Playwright (Chromium)| Executable                        |
-| Accessibility | `pnpm test:a11y`            | Playwright (Chromium)| Executable (see limits below)     |
-| Performance   | `pnpm test:performance`     | Playwright (Chromium)| Baseline + regression guards only |
-| Durability    | `pnpm test:pg`              | Vitest + real PostgreSQL | Executable when `TEST_DATABASE_URL` is set (`vitest.pg.config.ts`) |
+| Layer | Command | Runner | Status |
+| --- | --- | --- | --- |
+| Unit | `pnpm test:unit` | Vitest | Executable |
+| Integration | `pnpm test:integration` | Vitest + `app.inject`| Executable |
+| API/Contract | `pnpm test` | Vitest + `app.inject`| Executable |
+| Security | `pnpm test:security` | Vitest + `app.inject`| Executable |
+| E2E | `pnpm test:e2e` | Playwright (Chromium)| Executable |
+| Accessibility | `pnpm test:a11y` | Playwright (Chromium)| Executable (see limits below) |
+| Performance | `pnpm test:performance` | Playwright (Chromium)| Baseline + regression guards only |
+| Durability | `pnpm test:pg` | Vitest + real PostgreSQL | Executable when `TEST_DATABASE_URL` is set (`vitest.pg.config.ts`) |
 
 Accessibility and performance run inside the full `pnpm test:e2e` gate, so
 neither can be skipped by merging.

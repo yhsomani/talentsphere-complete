@@ -18,7 +18,7 @@
 Counts and ranges below were recomputed from the register rows at the inventory baseline, not copied from historical report counts.
 
 | ID family | Canonical owner | Verified inventory | Identity rule |
-|---|---|---:|---|
+| --- | --- | ---: | --- |
 | `F-*` | [FEATURE_REGISTRY.md](../registries/FEATURE_REGISTRY.md) | 173 rows: `F-01` through `F-173` | This is the canonical feature identity and dependency register. Keep it distinct from target-blueprint `FEAT-*` IDs. |
 | `BR-*` | [BUSINESS_RULE_REGISTRY.md](../registries/BUSINESS_RULE_REGISTRY.md) | 248 rows: table labels `BR-01` through `BR-35`, then `BR-036` through `BR-248` | Preserve the recorded spelling. The prose says `BR-001` through `BR-248`, while the first 35 table labels use two digits; see governance conflict C-9. Do not normalize without an owner decision. |
 | `MIG-*` | [BUSINESS_RULE_REGISTRY.md](../registries/BUSINESS_RULE_REGISTRY.md) | 8 rows: `MIG-01` through `MIG-08` | Separate migration-rule family; not part of the 248 BR rows. |
@@ -34,7 +34,7 @@ The following identifiers have different meanings in the SSOT intent register an
 `ADR-001` through `ADR-011` — 11 numeric collisions.
 
 | Source-qualified identifier | Owner | Meaning |
-|---|---|---|
+| --- | --- | --- |
 | `SSOT ADR-001` … `SSOT ADR-011` | `docs/SSOT.md` | Intended-architecture decisions. |
 | `ARCHITECTURE ADR-001` … `ARCHITECTURE ADR-011` | `docs/ARCHITECTURE.md` §26 | Decisions about the implemented architecture. |
 | `ADR-012` … `ADR-013` | `docs/SSOT.md` | Additional SSOT intent decisions; no same-numbered original as-built register entry. |
@@ -47,7 +47,7 @@ The two early ADR ranges are not aliases. For example, SSOT ADR-001 concerns Sup
 The two canonical row inventories are:
 
 | Source-qualified family | Verified row IDs | Count |
-|---|---|---:|
+| --- | --- | ---: |
 | `SSOT GAP-*` | `GAP-001` through `GAP-038` | 38 |
 | `GAP_REGISTER GAP-*` | `GAP-001`–`GAP-014`, `GAP-020`–`GAP-030`, `GAP-040`–`GAP-046`, `GAP-050`–`GAP-055`, `GAP-060`–`GAP-067`, `GAP-070`–`GAP-072`, `GAP-080`–`GAP-085`, `GAP-090`–`GAP-091`, `GAP-100`–`GAP-104`, `GAP-110`–`GAP-113`, `GAP-200`–`GAP-291` | 158 |
 
@@ -95,7 +95,7 @@ At the inventory baseline:
 Read-only enumeration at `3bf6b67`; nothing was renumbered or aliased. A number with no row is unallocated or retired and **must not be reused**; the repository does not record why each is empty.
 
 | Series (owner) | Rows | Observed range | Numbers with no row | Note |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | `GAP-nnn` ([`GAP_REGISTER.md`](GAP_REGISTER.md)) | 158 | 001–291 | 133: 15–19, 31–39, 47–49, 56–59, 68–69, 73–79, 86–89, 92–99, 105–109, 114–199 | `GAP-038` is cited but has no row. `git log -S` finds no row for `GAP-114` in any commit. |
 | `T-nnn` ([`IMPLEMENTATION_TRACKER.md`](IMPLEMENTATION_TRACKER.md)) | 92 | 001–092 | none | No duplicate rows; every `T-nnn` cited in active documents resolves. |
 | `C-n` ([`GOVERNANCE.md`](GOVERNANCE.md)) | 22 | C-1–C-23 | C-19 | Documentation conflicts. |

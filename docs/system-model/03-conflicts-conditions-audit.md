@@ -7,7 +7,7 @@
 > **Merged on 2026-11-25** from the files listed below; each one is a section under its original title. Nothing was removed; the originals are in git history at commit `08387ec`.
 
 | Section | Former file |
-|---|---|
+| --- | --- |
 | System model 03 — Conflict register and decision records | `docs/system-model/03-conflict-register.md` |
 | System model 04 — Condition and business-rule matrix | `docs/system-model/04-conditions.md` |
 | System model 05 — Audit, traceability sample and limits | `docs/system-model/05-audit.md` |
@@ -25,7 +25,7 @@ How the "council" was run: five read-only investigators (auth, jobs, work histor
 ### Resolved in this work
 
 | ID | Conflict | Evidence | Sev | Status | Fix and check |
-| -- | -------- | -------- | --- | ------ | ------------- |
+| --- | --- | --- | --- | --- | --- |
 | CF-01 | The API served invented people and demand: 60 career transitions, market signals for four skills, baseline signals made up in three forecast routes. Benchmarks and forecasts presented statistics about people who do not exist. | `fb38674b` removed `server.ts` seed blocks | P1 | Verified | Removed; forecast routes return no ranking or 404 until data is recorded. Tests record their own data. `pnpm test` and the two e2e specs pass. |
 | CF-02 | The benchmark "at least 20 people" rule counted rows, so one person posting 20 moves published their own salary change. | `packages/domain/src/career-trajectory.ts` | P1 | Verified | Counts distinct people. New unit tests (3). |
 | CF-03 | The benchmark carried a constant retention rate of 88.5 and cited a data source (`verified_ats_outcomes`) that is never collected. | same file | P2 | Verified | Field and claim removed. |
@@ -37,7 +37,7 @@ How the "council" was run: five read-only investigators (auth, jobs, work histor
 ### Open conflicts
 
 | ID | Conflict (claim A versus claim B) | Evidence | Sev | Status | Needed |
-| -- | ---------------------------------- | -------- | --- | ------ | ------ |
+| --- | --- | --- | --- | --- | --- |
 | CF-10 | The referee token never expired: only a hash was stored and compared, yet the error text said "Invalid or expired reference token" and `SECURITY.md` says the link dies on use. | `server.ts` referee view and submit routes | P2 | **Verified (fixed)**: the link stops working 30 days after the request (uses the stored `requestedAt`; no schema change). View returns 404, submit returns 403. Integration test with a moved clock. | Owner may change the 30-day limit. |
 | CF-11 | Email-ownership check is meant to prove the person works at the company, but the domain match runs only when the role has a company with a website. Otherwise any non-webmail address passes. A candidate can verify a mailbox they control. | `server.ts:12274-12281`; `ARCHITECTURE.md:332` | P1 | Confirmed, open - decision needed | Decide whether verification requires a company with a website. This changes product behaviour. |
 | CF-12 | Any signed-in account (including a candidate) could post a market signal, and signals feed the public forecasts. | `server.ts` market-signals route | P2 | **Verified (fixed)**: the route now requires a platform admin; 403 for anyone else. Integration and e2e tests cover the refusal. | Decide later whether a verified external source may also supply data. |
@@ -63,7 +63,7 @@ How the "council" was run: five read-only investigators (auth, jobs, work histor
 ### Decision records
 
 | Conflict | Options considered | Decision | Approval |
-| -------- | ------------------ | -------- | -------- |
+| --- | --- | --- | --- |
 | CF-01 to CF-04 | Keep the data as a demo; label it as sample; remove it | Remove. A figure about people shown without a source misstates the product; the `FEATURE_STATUS` rule is that nothing is called implemented without evidence. Honest empty states replace it. | Requested by the owner in the current goal ("only dummy, mock, sample, fake things ... remove all"). |
 | CF-02 | Count rows; count people | Count people. k-anonymity protects individuals, so the unit must be a person. | Within `AGENTS.md` authority (defect fix). |
 | CF-07 | Time window only; resolve the payment to its subscription | Resolve through invoice payments and fail safe when unresolved. | Owner chose "refund revokes access"; CodeRabbit finding fixed. |
@@ -95,7 +95,7 @@ Abbreviations: S = `apps/api/src/server.ts`, D = `packages/domain/src/work-histo
 ### Authentication and sessions (Read)
 
 | ID | Condition | True | False | Evidence | Conflict | Status |
-| -- | --------- | ---- | ----- | -------- | -------- | ------ |
+| --- | --- | --- | --- | --- | --- | --- |
 | AU-01 | Email already registered | 409 | account created, 201 | S:967 | | Read |
 | AU-02 | Sign-up role is candidate or recruiter | accepted | 400 | C:108 | CF-18 | Read |
 | AU-03 | Password length 8 to 256 | accepted | 400 | C:101,124 | | Read |
@@ -115,7 +115,7 @@ Abbreviations: S = `apps/api/src/server.ts`, D = `packages/domain/src/work-histo
 ### Jobs and applications (Read)
 
 | ID | Condition | True | False | Evidence | Conflict | Status |
-| -- | --------- | ---- | ----- | -------- | -------- | ------ |
+| --- | --- | --- | --- | --- | --- | --- |
 | JB-01 | Caller is a member of the organization or platform admin (BR-12) | continue | 403 | S:1881 | CF-14 | Read |
 | JB-02 | Caller has the recruiter or platform_admin role | job created as draft | 403 | jobs.ts:61 | CF-16 | Read |
 | JB-03 | Job transition is in the allowed table | continue | 409 | jobs.ts:28 | CF-15 | Read |
@@ -131,7 +131,7 @@ Abbreviations: S = `apps/api/src/server.ts`, D = `packages/domain/src/work-histo
 ### Verified work history (Read; WH-04, WH-05 Spot-checked)
 
 | ID | Condition | True | False | Evidence | Conflict | Status |
-| -- | --------- | ---- | ----- | -------- | -------- | ------ |
+| --- | --- | --- | --- | --- | --- | --- |
 | WH-01 | Dates valid, none in the future, end after start | role created | VALIDATION_FAILED | D:144-185 | | Read |
 | WH-02 | Production or staging and email delivery not fully configured (`emailDeliveryConfigured`: `EMAIL_PROVIDER=brevo`, `BREVO_API_KEY`, `EMAIL_FROM`, https `APP_URL`; was Resend at the time of this audit) | 503, nothing stored | continue | S:12286,12418 | | Read; `tests/integration/email-delivery-gate.test.ts` |
 | WH-03 | Address is not webmail or disposable | continue | VALIDATION_FAILED | D:427 | | Read |
@@ -149,7 +149,7 @@ Abbreviations: S = `apps/api/src/server.ts`, D = `packages/domain/src/work-histo
 ### Career benchmarks and forecasts (Verified: unit, integration and e2e tests)
 
 | ID | Condition | True | False | Evidence | Conflict | Status |
-| -- | --------- | ---- | ----- | -------- | -------- | ------ |
+| --- | --- | --- | --- | --- | --- | --- |
 | CB-01 | At least 20 different people made the move (BR-160) | benchmark published | `insufficient_data`; no figures | `career-trajectory.ts`; `tests/unit/career-trajectory-domain.test.ts` | CF-02 | Tested |
 | CB-02 | Caller asks for a lower threshold | ignored; floor stays 20 | n/a | S career benchmarks route | | Tested |
 | CB-03 | Skill has recorded market signals | forecast computed | 404 (single skill); skill omitted (ranking) | S forecast routes | CF-01 | Tested |
@@ -160,7 +160,7 @@ Abbreviations: S = `apps/api/src/server.ts`, D = `packages/domain/src/work-histo
 ### Billing and Stripe (Tested: `tests/integration/stripe-billing.test.ts`, `tests/unit/stripe-gateway.test.ts`)
 
 | ID | Condition | True | False | Evidence | Conflict | Status |
-| -- | --------- | ---- | ----- | -------- | -------- | ------ |
+| --- | --- | --- | --- | --- | --- | --- |
 | BL-01 | `BILLING_MODE` is stripe | Stripe routes active | routes answer 503 "not enabled" | S ~10240 | | Tested |
 | BL-02 | Signature valid over the raw body | event processed | 401, nothing changed | stripe-gateway.ts | | Tested |
 | BL-03 | Event id already recorded | replayed, no change | processed | migration 00052 unique index | | Tested |
@@ -174,7 +174,7 @@ Abbreviations: S = `apps/api/src/server.ts`, D = `packages/domain/src/work-histo
 ### Boot, storage and jobs (Read)
 
 | ID | Condition | True | False | Evidence | Conflict | Status |
-| -- | --------- | ---- | ----- | -------- | -------- | ------ |
+| --- | --- | --- | --- | --- | --- | --- |
 | ST-01 | `STORAGE`: explicit, else process env, else memory under test, else pg | n/a | n/a | storage/index.ts:275-276 | | Read |
 | ST-02 | pg and database unreachable | refuse to start | continue | S:523-530 | | Read |
 | ST-03 | Advisory lock (718201,1) acquired | continue | refuse: second writer | storage/index.ts:142-150 | | Read |
@@ -197,7 +197,7 @@ _Former file: `docs/system-model/05-audit.md`._
 ### Commands run and their results (2026-10-23)
 
 | Command | Result |
-| ------- | ------ |
+| --- | --- |
 | `pnpm test` (unit, integration, security) | 120 files, 1266 tests, all pass |
 | `pnpm lint` | passes |
 | `tsc -p apps/api --noEmit`, `tsc -p tests --noEmit` | no errors |
@@ -210,7 +210,7 @@ An earlier e2e run found 17 failures in 8 specs that depended on the removed sam
 ### Audits A to I
 
 | Audit | Result | Limit |
-| ----- | ------ | ----- |
+| --- | --- | --- |
 | A Code to flowchart | Five investigators read the code behind F2 to F7 and cited `path:line`. An independent reviewer re-checked 14 claims: 11 confirmed, 3 corrected in the documents (CF-21, CF-29, the CF-20 citation), 4 omissions added (full Resend requirements, the second simulated evaluator, order of the job-transition checks). | Each diagram was checked by one investigator plus, for some branches, the lead and the reviewer. No diagram was checked against a running system. |
 | B Requirements to flowchart | Not done as a full pass. `SSOT.md` and the PRD were only grepped for the topics in the conflict register (job approval, registration roles, token handling). | Most requirement IDs (F-xx, BR-xx) were not traced. |
 | C Documentation to code | 21 open discrepancies recorded in the [conflict register](#system-model-03--conflict-register-and-decision-records) (formerly `03-conflict-register.md`) (CF-10 to CF-30). `ARCHITECTURE.md` and `SECURITY.md` were compared for auth, storage, billing and work history only. | Other documents in `docs/` were not compared. |
@@ -226,7 +226,7 @@ An earlier e2e run found 17 failures in 8 specs that depended on the removed sam
 Complete traceability was not built. The rows below are the ones this work verified.
 
 | Requirement or rule | Code | Test | Flow | Status |
-| ------------------- | ---- | ---- | ---- | ------ |
+| --- | --- | --- | --- | --- |
 | BR-15 one active application per job and candidate | `applications.ts:56`; migration 00043 | `tests/integration/jobs-applications.test.ts` | F3 A5 | Test passes |
 | BR-160 benchmarks need at least 20 people | `career-trajectory.ts` | `tests/unit/career-trajectory-domain.test.ts`, integration and e2e career specs | CB-01 | Verified |
 | BR-189 learning impact needs a cohort of 30 | `learning-impact.ts` | `tests/integration/learning-impact.test.ts`, e2e spec | LI-02 | Verified |

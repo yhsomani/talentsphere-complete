@@ -28,7 +28,7 @@ The repository tree at the assessment baseline contains **194 files under `docs/
 The following evidence references are dated snapshots, not fresh verification of current application behavior:
 
 | Evidence | Recorded baseline | Current interpretation |
-|---|---|---|
+| --- | --- | --- |
 | `docs/quality/TESTING.md` | `e2fac96` (2026-12-09) | Historical test execution record; not a fresh run on the current main commit. |
 | `docs/governance/IMPLEMENTATION_TRACKER.md` | `73d264d` (2026-12-09) | Tracker claims and statuses require re-checking before execution. |
 | `docs/mindmap/catalog/FEATURE_CATALOG.md` | Generator/test evidence references `c8548cb` / `e2fac96` | Generated discovery and test-link evidence are not proof for current main. |
@@ -40,7 +40,7 @@ Commit comparisons show that current main has advanced substantially beyond thes
 ### 2.2 Confirmed documentation-control issues
 
 | Finding | Current record | Disposition for this programme |
-|---|---|---|
+| --- | --- | --- |
 | ADR identity collision | C-13; SSOT `ADR-001..013` and ARCHITECTURE `ADR-001..011` reuse 11 numbers for different decisions. The detailed records `ADR-015..049` remain in DECISIONS.md; ADR-049 is recorded as accepted in the current source. | Source-qualified inventory is recorded in [IDENTIFIER_CROSSWALK.md](IDENTIFIER_CROSSWALK.md). Keep C-13 open; do not rename or create new prefixes without an owner decision. |
 | GAP identity collision | C-23; current row scan confirms 38 SSOT gap rows, 143 governance gap rows and 25 exact numeric overlaps (`001..014`, `020..030`). | Preserve IDs and source-qualified citation rules. The crosswalk inventories rows; it does not create aliases or resolve semantic conflicts. |
 | Feature dependency ordering | Recomputed from all 173 FEATURE_REGISTRY rows: all dependency IDs resolve; one cycle (`F-45 ↔ F-115`) and 24 prerequisite-later-than-dependent findings remain. Five rows use bounded phase ranges, four use slash-multi labels, five use open-ended `PhN+` labels and F-38/F-39 have no phase. Five dependency edges touch slash-multi labels and remain sequencing-ambiguous. | GAP-273 remains open. The owner must decide which phase/dependency is wrong; this programme does not alter the feature roadmap. |
@@ -56,7 +56,7 @@ Commit comparisons show that current main has advanced substantially beyond thes
 Continue using the existing owners. Do not create parallel copies of these registers:
 
 | Subject | Existing owner |
-|---|---|
+| --- | --- |
 | Navigation and authority order | `docs/INDEX.md` |
 | Approved product intent | `docs/SSOT.md` and its approved requirement sources |
 | As-built architecture | `docs/ARCHITECTURE.md` |
@@ -82,7 +82,7 @@ Continue using the existing owners. Do not create parallel copies of these regis
 Every actively governed document must declare one primary class. Use the existing authority separation; do not infer approval from a filename, folder, detail level or generated count.
 
 | Class | Meaning | Can independently authorize implementation? |
-|---|---|---|
+| --- | --- | --- |
 | `AS_BUILT_EVIDENCE` | What source, migrations, checked-in configuration or a measured environment demonstrates. | No; it describes reality, not product intent. |
 | `APPROVED_REQUIREMENT` | Ratified product requirement, business rule or acceptance contract. | Yes, within its approved scope and repository risk policy. |
 | `DECISION_RECORD` | Owner-approved decision with rationale, alternatives, consequences and status. | Only for the decision and scope explicitly approved. |
@@ -173,7 +173,7 @@ Evidence is stale when the tested head differs from the current target revision,
 Adopt this as the target model; do not immediately replace existing labels. First map the current feature, tracker and catalog vocabularies.
 
 | Dimension | Target values |
-|---|---|
+| --- | --- |
 | Requirement maturity | `PROPOSED`, `DRAFT`, `APPROVED`, `REJECTED`, `SUPERSEDED` |
 | Implementation | `NOT_STARTED`, `IN_PROGRESS`, `PARTIAL`, `IMPLEMENTED`, `NOT_APPLICABLE` |
 | Verification | `UNTESTED`, `PARTIALLY_VERIFIED`, `VERIFIED`, `FAILED`, `BLOCKED` |
@@ -207,7 +207,7 @@ A fresh table scan at the assessment baseline reproduces the GAP-273 cycle `F-45
 The file paths below identify existing owners. This plan deliberately creates no new feature register, ADR register, gap register, risk register, evidence ledger or second SSOT. Any new structured view must be generated from the source owner or placed inside the existing owner document after approval.
 
 | File or file group | Planned documentation change | Dependency / approval |
-|---|---|---|
+| --- | --- | --- |
 | `docs/INDEX.md` | Own the navigation and authority order; list each canonical owner once; clarify which reports are snapshots and link this remediation control document. | Documentation-only; no product decision. |
 | `docs/governance/DOCUMENTATION_PHASE_STATUS.md` | Own the remediation specification, workstream sequence, gates, open decisions and resume point. Preserve prior audit checkpoints as dated history. | This document. |
 | `docs/governance/GOVERNANCE.md` | Own authority classes, source-qualified citation rules, no-duplication policy, traceability chain and four-dimension status semantics. Keep C-13/C-23 open pending owner decisions. | Documentation policy only; no identifier or semantic migration without owner approval. |
@@ -249,7 +249,7 @@ A future documentation quality gate will require workflow/validator changes and 
 ## 5. Execution phases and exit criteria
 
 | Phase | Work | Exit criteria |
-|---|---|---|
+| --- | --- | --- |
 | D0 — Baseline and owner decisions | Confirm source commit, inventory scope, canonical owners and outstanding decisions C-13, C-23, GAP-273 and blueprint ratification. | Baseline reproducible; every owner decision is recorded as approved, rejected or still open. |
 | D1 — Authority and metadata | Pilot metadata on active canonical documents; correct INDEX and authority links; classify proposals, generated material and snapshots. | No active canonical document has ambiguous authority or missing accountable owner; proposals cannot be mistaken for approval. |
 | D2 — Identifier reconciliation | Inventory ADR, GAP, FR, BR, AC, TEST, RISK and OPEN IDs; approve namespaces; create legacy crosswalk; validate references. | No unresolved active collision; all old IDs retained as aliases; every active reference resolves to one intended owner. |
@@ -266,7 +266,7 @@ Phases may overlap only where their inputs are stable. Identifier migration cann
 Each gate is recorded as `PASS`, `FAIL`, `PARTIAL`, `NOT RUN`, `BLOCKED` or `WAIVED BY OWNER`. A gate cannot be passed by the author merely because a document says it passed.
 
 | Gate | Objective acceptance condition |
-|---|---|
+| --- | --- |
 | DG-01 Inventory | A reproducible tracked-file inventory records scope, inclusion/exclusion rules, counts, bytes, source SHA and timestamp. |
 | DG-02 Authority | Every active canonical subject has one owner; authority class and approval state are explicit; proposals and historical snapshots are visibly non-authoritative. |
 | DG-03 Metadata | Required metadata is valid on the agreed active-document scope; values are not fabricated; generated evidence includes provenance. |
@@ -286,7 +286,7 @@ The first documentation-only planning PR can pass only the narrow checks relevan
 ## 7. Owner decisions that must remain open
 
 | Decision | Current record | What the owner must decide |
-|---|---|---|
+| --- | --- | --- |
 | ADR identity policy | GOVERNANCE C-13 | Decide whether source-qualified citations remain the permanent policy or a new namespaced scheme is needed; approve any complete migration map before changing existing references. |
 | GAP identity policy | GOVERNANCE C-23 | Decide whether source-qualified citation remains permanent or a namespaced migration is needed. The verified inventory shows 25 collisions; no mapping is inferred. |
 | BR identifier formatting | GOVERNANCE C-9 / BUSINESS_RULE_REGISTRY.md | Decide whether the BR-01..BR-35 two-digit labels should remain as recorded or be migrated with a complete alias/reference plan. No padding is performed by this programme. |
@@ -329,7 +329,7 @@ The remediation specification and file-by-file sequence were recorded in this do
 **Checks run and results (at `3bf6b67`, before the edits in this batch unless stated):**
 
 | Check | Method | Result |
-|---|---|---|
+| --- | --- | --- |
 | Inventory (DG-01 input) | `git ls-files docs` | 194 files, 178 Markdown, 52,189,105 bytes. The remediation brief's 216-source / 38,071,071-byte inventory is a different scope and was not reproduced. |
 | Reachability | Followed relative links transitively from `docs/INDEX.md` | 178 of 178 Markdown files reachable; no orphan. 14 files are not linked directly from INDEX (INDEX itself and 13 generated mind-map pages, excluding archive, history, blueprint and generated module pages); the 13 are reached through `mindmap/README.md`. |
 | Local links and heading anchors | Script over every tracked `*.md` (5,078 relative links before the edits, 5,091 after; fenced code and inline code skipped; GitHub-style heading slugs) | Before: 635 reported, which fell to 12 after correcting the checker's own slug rule (underscores are kept). Of the 12: 2 were live broken links (`system-model/01-inventory-and-coverage.md` to the removed `autofix/github.md`), 1 a moved generated anchor (`archive/REMOVED_FILES.md`), 9 are `#L5-L10` line-range anchors in `archive/target-blueprint/28_TRACEABILITY_AND_COVERAGE_PART4.md` that never were heading anchors. After the edits: 9 remain, all those line-range anchors in the archived file, left as retained history. External `https://` URLs were not checked (network allow-list). |
@@ -344,7 +344,7 @@ The remediation specification and file-by-file sequence were recorded in this do
 **Corrections made in this batch:**
 
 | File | Change |
-|---|---|
+| --- | --- |
 | `docs/INDEX.md` | Added the current inventory beside the historical consolidation counts; repaired a table row that contained a literal `\n` (the Specialist-council report row was fused into the Remediation-audit row); added the identifier-series warning and pointer. |
 | `docs/ARCHITECTURE.md` §26 | Added the ADR-035 to ADR-048 row; marked ADR-016 as Proposed and moved it into numeric order; stated that ADR-012 to ADR-014 are unused here. No decision was changed or approved. |
 | `docs/governance/IDENTIFIER_CROSSWALK.md`, `docs/governance/GOVERNANCE.md` | Added §7.1 (unallocated numbers; `C-`, `CF-`, `T-` series) to the crosswalk after merging `main`; `GOVERNANCE.md` points to it. C-13 and C-23 remain open. |
@@ -358,7 +358,7 @@ The remediation specification and file-by-file sequence were recorded in this do
 **Gate status after Batch 1** (an author's assertion; DG-12 needs a reviewer other than the author):
 
 | Gate | Status | Basis |
-|---|---|---|
+| --- | --- | --- |
 | DG-01 Inventory | PARTIAL | Counts reproducible from `git ls-files`; no committed generator, inclusion rules or timestamped artifact. |
 | DG-02 Authority | PARTIAL | INDEX authority order and canonical-owner table exist; no per-document class or accountable owner is recorded (owner decision). |
 | DG-03 Metadata | NOT RUN | The pilot needs owner-confirmed owners; none were invented. |
@@ -398,7 +398,7 @@ The remediation specification and file-by-file sequence were recorded in this do
 **Measured baseline** (read-only; `docs/mindmap/master/MASTER_PROJECT_GRAPH.json`, `git ls-files`):
 
 | Axis | Measurement | Reading |
-|---|---|---|
+| --- | --- | --- |
 | Structural, files | 219 tracked Markdown files; 181 under `docs/`. `docs/INDEX.md` names 72 of the 181 by relative path (0 by a `docs/`-prefixed path). `INDEX.md` itself states that every Markdown file is reachable by following links transitively; that was not re-run for this section. | Reachability rests on that statement; no per-file authority/owner/lifecycle table exists outside the groups in `INDEX.md` and the classes in section 3.1. |
 | Structural, sections | The master graph has 9,672 nodes and 21,164 edges. Its node types are code, test, API, rule and feature-hierarchy types plus 449 documented-ID nodes (`DOCF` 173, `DOCBR` 248, `DOCJ` 28). It has **no** document, section, table or diagram node type. | Layer 1 (document structure) does not exist in the graph. |
 | Evidence | 4 of the 181 `docs/` Markdown files are cited as evidence by any node or edge. 6,745 of 21,164 edges carry a file and 4,145 a line; 7,518 of 9,672 nodes have no confidence value. | The graph traces code and tests well and documentation hardly at all. |
@@ -412,7 +412,7 @@ The remediation specification and file-by-file sequence were recorded in this do
 **Owner-blocked (not disguised as done):**
 
 | Item | Why blocked | Needed |
-|---|---|---|
+| --- | --- | --- |
 | Document and section nodes, the missing relation types, and edge provenance in `MASTER_PROJECT_GRAPH.json` | Needs a change to the generator under `docs/mindmap/tools/`, which is executable code; the generated JSON must not be edited by hand. | Owner authorisation of a separate code change with tests written first. |
 | Per-document owner column | Document ownership is an open owner decision (section 7). | Owner names the accountable roles. |
 | Semantic and evidence coverage | The graph already holds feature, module, API, rule, test and journey nodes (generated from code), but it records no requirement, decision, gap, risk, security-control, proposal or historical-claim nodes, and none of the missing relations; this baseline measures the gap and does not close it. | Later batches below, each reported on its own axis. |
@@ -422,7 +422,7 @@ The remediation specification and file-by-file sequence were recorded in this do
 **Re-measurement after PRs #328 to #332 (2026-12-15, `main` at `916c427`; read-only script, each axis separate):**
 
 | Axis | Result | Change since the baseline |
-|---|---|---|
+| --- | --- | --- |
 | Structural, files | 181 of 181 `docs/` Markdown files are reached from `docs/INDEX.md` by following relative Markdown links (and a folder's `README.md`); 199 of 219 tracked Markdown files overall. The 20 outside the index's reach are nested agent instructions and adapters outside `docs/`. `INDEX.md` names 72 of the 181 by relative path. Every group of the 219 has a proposed authority class or is explicitly unclassified (`DOCUMENTATION_MAP.md` section 6); no class is ratified. | Reachability is now measured here, not only stated by `INDEX.md`. Classes by group are new. No per-file owner, authority or lifecycle exists. |
 | Structural, sections | Unchanged: the generated graph still has no document or section nodes. | None; blocked on the generator change. |
 | Semantic | Unchanged: 9,672 nodes, 21,164 edges, the same 20 relation types and none of the nine absent ones. The only semantic additions are in prose: 17 task paths in `INDEX.md` and a trigger table in `GOVERNANCE.md`. | No graph coverage added. |
@@ -434,7 +434,7 @@ The remediation specification and file-by-file sequence were recorded in this do
 **After the document-structure layer (T-092, owner-authorized 2026-12-15; measured on the regenerated graph, each axis separate).** The step `docs/mindmap/tools/docgraph.py` was added with its tests first (`scripts/tests/test_docgraph.py`, 22 tests, red before the tool existed) and run once against the committed graph. The earlier rows above stay as the dated baseline.
 
 | Axis | Result | Limit |
-|---|---|---|
+| --- | --- | --- |
 | Structural, files | 219 `DOC` nodes, one per tracked Markdown file (the set equals `git ls-files '*.md'`). | None for files. |
 | Structural, sections | 10,865 `SEC` nodes, one per ATX heading outside fenced code; the count equals an independent recount. Anchors follow GitHub rules and agree with every anchor the live documents link to (204 unresolved anchors, all under `docs/archive/`). | Tables, diagrams and setext headings are not nodes. |
 | Semantic | New sourced relations: `NEXT_SECTION` 9,206, `LINKS_TO` 4,865, `DEFINES` 449 (every F-, BR- and J- row), `REFERENCES` 11,716, plus `CONTAINS` 10,865. The graph now uses 24 relation types. | `GOVERNS`, `SUPERSEDES`, `CONFLICTS_WITH`, `PROPOSES`, `APPLIES_TO`, `EVIDENCED_BY` and `DESCRIBES` are not produced: they need an owner's judgement and the tool does not infer them. Authority class and lifecycle are not attached. |
@@ -458,7 +458,7 @@ One agent has done discovery, authorship and verification, working through the r
 ## Gates
 
 | Gate | Requirement | Status | Evidence or reason |
-| ---- | ----------- | ------ | ------------------ |
+| --- | --- | --- | --- |
 | G0 | Scope and instructions understood | Met | `CLAUDE.md`, `AGENTS.md` read; read-only build-file rule applied (it is why GAP-272 is a register row and `deploy/oracle/README.md` was not edited). |
 | G1 | Inventory sufficiently complete | Partly met | 197 Markdown files in the repository, 176 under `docs/`, were listed. No per-file verification table exists; coverage is in the table below. |
 | G2 | Implementation evidence collected | Partly met | Routes, migrations, tables, pages, durability list, pricing constants and CI steps were counted against docs. Not every service, worker job or workflow was read. |
@@ -474,7 +474,7 @@ One agent has done discovery, authorship and verification, working through the r
 ## Registers: where each one lives today
 
 | Requested register | Existing home | Gap |
-| ------------------ | ------------- | --- |
+| --- | --- | --- |
 | Document inventory and verification | [`../INDEX.md`](../INDEX.md) (canonical set); [`../mindmap/quality/DOC_CODE_RECONCILIATION.md`](../mindmap/quality/DOC_CODE_RECONCILIATION.md) (generated) | No per-file verification status table. |
 | Conflict register | [`GOVERNANCE.md`](GOVERNANCE.md) C-xx; [`../system-model/03-conflicts-conditions-audit.md`](../system-model/03-conflicts-conditions-audit.md) (dated 2026-10-23) | The system-model copy is a snapshot. |
 | Gap register | [`GAP_REGISTER.md`](GAP_REGISTER.md) | None for format. |
@@ -495,7 +495,7 @@ No new parallel register files were created on purpose: a second copy of the sam
 ## Three audits
 
 | Audit | State |
-| ----- | ----- |
+| --- | --- |
 | A, completeness | Partly done: missing deploy README content (GAP-272) and ten capability rows. |
 | B, correctness | Most of the work so far: counts, paths, ADR range, constants, pricing, security claims, links. |
 | C, ideal state | Started (ten rows). Separate findings, not yet reconciled by anyone other than the author. |

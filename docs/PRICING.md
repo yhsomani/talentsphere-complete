@@ -8,7 +8,7 @@ TBD"); no market research or cost model backs them yet.
 ## Where plans live (one source)
 
 | Concern | Location |
-|---|---|
+| --- | --- |
 | Plans, prices (USD minor units), marketing copy, per-plan limits | `packages/domain/src/billing.ts` (`PLATFORM_PLANS`, `getPlanEntitlements`) |
 | Effective access from stored subscription (active/trialing only) | `effectiveEntitlements` in `packages/domain/src/stripe-billing.ts` |
 | AI quota (derived from entitlements, no second table) | `AI_QUOTA_LIMITS`, `aiQuotaForEntitlements` in `ai-gateway.ts` |
@@ -19,7 +19,7 @@ TBD"); no market research or cost model backs them yet.
 ## Segments and plans (as coded)
 
 | Plan | Audience | Monthly | Yearly | AI chat/day | Active jobs |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | Free | Candidates | $0 | $0 | 5 req / 5,000 tokens | n/a |
 | Candidate Pro | Professionals | $19.99 | $199.90 | 50 req / 100,000 tokens | n/a |
 | Recruiter Starter | Small hiring teams | $99 | $990 | 25 req / 50,000 tokens | 5 |
@@ -32,7 +32,7 @@ rank, assessment bypass or private evidence.
 ## Enforcement status (verified by tests)
 
 | Rule | Status |
-|---|---|
+| --- | --- |
 | AI chat quota follows the stored subscription (402 when exceeded) | **Enforced** (`tests/integration/plan-enforcement.test.ts`) |
 | Recruiter Starter: max 5 published jobs per organisation, on create and on status change | **Enforced** (same test, direct API calls) |
 | Paid access only from verified Stripe state; failed/unpaid/canceled = free | **Enforced** (`effectiveEntitlements`, `stripe-billing` tests) |
@@ -46,7 +46,7 @@ Created 2026-10-24 in the account's test mode (`livemode:false`), prices carry
 `lookup_key` and `plan_tier` metadata. Test-mode ids (not secrets):
 
 | Env var | Stripe price id |
-|---|---|
+| --- | --- |
 | `STRIPE_PRICE_CANDIDATE_PRO_MONTHLY` | `price_1UU4BXQrKkHLd2iB9CO3UBKk` |
 | `STRIPE_PRICE_CANDIDATE_PRO_YEARLY` | `price_1UU4BYQrKkHLd2iBxM57fYMV` |
 | `STRIPE_PRICE_RECRUITER_STARTER_MONTHLY` | `price_1UU4BZQrKkHLd2iBd8RfXUF3` |

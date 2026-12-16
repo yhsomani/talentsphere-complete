@@ -7,7 +7,7 @@
 > **Merged on 2026-11-25** from the files listed below; each one is a section under its original title. Nothing was removed; the originals are in git history at commit `08387ec`.
 
 | Section | Former file |
-|---|---|
+| --- | --- |
 | Infrastructure and Deployment | `PRODUCT_BLUEPRINT/07_DEVOPS_AND_OPERATIONS/01_INFRASTRUCTURE_AND_DEPLOYMENT.md` |
 | Operations and Support | `PRODUCT_BLUEPRINT/07_DEVOPS_AND_OPERATIONS/02_OPERATIONS_AND_SUPPORT.md` |
 | Maintenance and Sustainability | `PRODUCT_BLUEPRINT/07_DEVOPS_AND_OPERATIONS/03_MAINTENANCE_AND_SUSTAINABILITY.md` |
@@ -40,13 +40,13 @@ flowchart LR
 
 [SRC: OPERATIONS §1 `local -> CI -> preview -> staging -> production`]
 
-| Environment | Purpose                                                     | Data                                 | Scale                                                    | Access                       | Lifetime                                     |
-| ----------- | ----------------------------------------------------------- | ------------------------------------ | -------------------------------------------------------- | ---------------------------- | -------------------------------------------- |
-| local       | developer loop with Postgres, API, worker, web dev server   | synthetic seeds                      | single instance                                          | developer                    | permanent per dev                            |
-| CI          | automated tests on ephemeral Postgres service container     | synthetic per job                    | minimal                                                  | pipeline                     | per job                                      |
-| preview     | full stack per pull request for review, e2e smoke, UAT-lite | `seed:standard`                      | minimal                                                  | team plus invited reviewers  | auto-destroyed on PR close, with idle expiry |
-| staging     | production-shaped release candidate soak, perf, chaos, UAT  | `seed:volume` plus synthetic traffic | same topology as production, scaled by ratio `OD-OPS-02` | team, UAT users              | permanent                                    |
-| production  | live                                                        | real                                 | autoscaled within limits                                 | least privilege, break-glass | permanent                                    |
+| Environment | Purpose | Data | Scale | Access | Lifetime |
+| --- | --- | --- | --- | --- | --- |
+| local | developer loop with Postgres, API, worker, web dev server | synthetic seeds | single instance | developer | permanent per dev |
+| CI | automated tests on ephemeral Postgres service container | synthetic per job | minimal | pipeline | per job |
+| preview | full stack per pull request for review, e2e smoke, UAT-lite | `seed:standard` | minimal | team plus invited reviewers | auto-destroyed on PR close, with idle expiry |
+| staging | production-shaped release candidate soak, perf, chaos, UAT | `seed:volume` plus synthetic traffic | same topology as production, scaled by ratio `OD-OPS-02` | team, UAT users | permanent |
+| production | live | real | autoscaled within limits | least privilege, break-glass | permanent |
 
 Rules:
 
@@ -87,30 +87,30 @@ The system stays a modular monolith: one API deployable and one worker deployabl
 
 ### 4. Infrastructure components
 
-| Component                                                     | Responsibility                                                                                                                                 | Requirements `[PROP]`                                                                                                                           | Failure behavior                                                     |
-| ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| Web hosting and CDN                                           | serve versioned immutable PWA assets, edge caching, TLS, HTTP/3, security headers, WAF and bot rules, edge rate limiting                       | static assets content-hashed with long cache; `index.html` and service worker short cache; CSP, HSTS, COOP/COEP as per security docs            | last good version served from edge; stale-while-revalidate           |
-| API                                                           | stateless Fastify instances behind load balancer; health, readiness endpoints                                                                  | horizontal autoscale on CPU and request concurrency; graceful shutdown draining; min 2 instances in production for availability                 | instance loss tolerated; readiness removes unhealthy                 |
-| Worker                                                        | claims `background_jobs` with `FOR UPDATE SKIP LOCKED`, runs email, webhooks, retention sweeps, backfills, scoring, indexing                   | horizontal; per-queue concurrency limits; lease with heartbeat; idempotent handlers                                                             | lease expiry re-queues; poison jobs go to `dead` with alert          |
-| Scheduler                                                     | triggers periodic jobs (sweeps, digests, reconciliation) by enqueueing rows once                                                               | single-leader or database advisory lock to avoid duplicate schedules                                                                            | missed ticks caught up idempotently                                  |
-| PostgreSQL                                                    | system of record                                                                                                                               | managed service, same major version across envs, point-in-time recovery, automated backups, TLS, private network only, extension allow-list     | failover per section 16; connection pool protects against saturation |
-| Connection pooler                                             | multiplex connections for many API and worker instances                                                                                        | transaction pooling compatible with `pg` usage; limits per service                                                                              | saturation alert; shed load with 503 + `Retry-After`                 |
-| Read replica(s)                                               | offload analytics and heavy reads when needed                                                                                                  | introduced only on measured need; replica lag metric and staleness-tolerant routes only                                                         | fall back to primary                                                 |
-| Object storage                                                | files: evidence, resumes, course media, attachments, exports                                                                                   | private buckets, signed short-lived URLs, server-side encryption, lifecycle rules, versioning on, malware scan on upload, per-tenant key prefix | resumable uploads; orphan cleanup job                                |
-| Media pipeline (module PLT/LRN)                               | transcoding, thumbnails, HLS packaging, captions                                                                                               | queue-driven, outputs to object storage, cost caps                                                                                              | job retry; original preserved                                        |
-| Search                                                        | full-text and faceted search for jobs, candidates, courses, people (module SRC)                                                                | start with Postgres full-text and trigram; dedicated engine only after ADR with measured need `OD-OPS-03`                                       | degrade to database search with label                                |
-| Cache                                                         | rate limit counters, short-lived computed data, session denylist                                                                               | ephemeral by design; never source of truth; TTL on every key                                                                                    | miss is safe; no correctness dependency                              |
-| Queues                                                        | durable work: Postgres `background_jobs` as the baseline; a broker only after ADR                                                              | at-least-once delivery, idempotent consumers, dead-letter, visibility metrics                                                                   | replay tooling                                                       |
-| Realtime                                                      | messaging, notifications, live interview presence (MSG, NTF, INT)                                                                              | websocket or SSE gateway, horizontally scalable, backed by pub/sub if multi-instance, auth on connect, reconnect with resume token              | falls back to polling                                                |
-| Email                                                         | transactional and notification email through the provider-independent service; development uses the labelled dev outbox [SRC: CLAUDE.md Stack] | SPF, DKIM, DMARC aligned; separate sending domains for transactional vs marketing; bounce and complaint webhooks; suppression list              | queue and retry; dead-letter                                         |
-| SMS/push                                                      | optional channels (NTF)                                                                                                                        | provider adapter, opt-in only, per-country rules                                                                                                | queue and retry                                                      |
-| Payments                                                      | Stripe Checkout, Customer Portal, signed webhook, active only with `BILLING_MODE=stripe` [SRC: CLAUDE.md Stack]                                | webhook endpoint isolated, verified, idempotent                                                                                                 | reconcile job compares provider and local state                      |
-| AI providers                                                  | model calls for AIC and others                                                                                                                 | adapter with timeout, cost cap, fallback, redaction, per-tenant quota                                                                           | non-AI fallback with label                                           |
-| Video / meeting, calendar, background-check, identity vendors | INT, BGV, LRN live sessions                                                                                                                    | adapters with sandbox in non-production                                                                                                         | graceful "unavailable" states                                        |
-| Observability                                                 | logs, metrics, traces, error tracking, RUM, uptime probes, alert routing, status page                                                          | per doc 03 section 11; retention parameters `OD-OPS-04`                                                                                         | telemetry loss never blocks requests (async, bounded buffers)        |
-| Secrets manager                                               | store and rotate secrets                                                                                                                       | per-environment, audit logged, no secrets in images or repository                                                                               | see section 9                                                        |
-| DNS and certificates                                          | domains, TLS automation, CAA, DNSSEC where supported                                                                                           | automated renewal with expiry alerts                                                                                                            | alert at expiry horizon                                              |
-| Backup store                                                  | backups in a separate account/region from primary                                                                                              | immutable retention window, encryption keys separate                                                                                            | restore drills (section 16)                                          |
+| Component | Responsibility | Requirements `[PROP]` | Failure behavior |
+| --- | --- | --- | --- |
+| Web hosting and CDN | serve versioned immutable PWA assets, edge caching, TLS, HTTP/3, security headers, WAF and bot rules, edge rate limiting | static assets content-hashed with long cache; `index.html` and service worker short cache; CSP, HSTS, COOP/COEP as per security docs | last good version served from edge; stale-while-revalidate |
+| API | stateless Fastify instances behind load balancer; health, readiness endpoints | horizontal autoscale on CPU and request concurrency; graceful shutdown draining; min 2 instances in production for availability | instance loss tolerated; readiness removes unhealthy |
+| Worker | claims `background_jobs` with `FOR UPDATE SKIP LOCKED`, runs email, webhooks, retention sweeps, backfills, scoring, indexing | horizontal; per-queue concurrency limits; lease with heartbeat; idempotent handlers | lease expiry re-queues; poison jobs go to `dead` with alert |
+| Scheduler | triggers periodic jobs (sweeps, digests, reconciliation) by enqueueing rows once | single-leader or database advisory lock to avoid duplicate schedules | missed ticks caught up idempotently |
+| PostgreSQL | system of record | managed service, same major version across envs, point-in-time recovery, automated backups, TLS, private network only, extension allow-list | failover per section 16; connection pool protects against saturation |
+| Connection pooler | multiplex connections for many API and worker instances | transaction pooling compatible with `pg` usage; limits per service | saturation alert; shed load with 503 + `Retry-After` |
+| Read replica(s) | offload analytics and heavy reads when needed | introduced only on measured need; replica lag metric and staleness-tolerant routes only | fall back to primary |
+| Object storage | files: evidence, resumes, course media, attachments, exports | private buckets, signed short-lived URLs, server-side encryption, lifecycle rules, versioning on, malware scan on upload, per-tenant key prefix | resumable uploads; orphan cleanup job |
+| Media pipeline (module PLT/LRN) | transcoding, thumbnails, HLS packaging, captions | queue-driven, outputs to object storage, cost caps | job retry; original preserved |
+| Search | full-text and faceted search for jobs, candidates, courses, people (module SRC) | start with Postgres full-text and trigram; dedicated engine only after ADR with measured need `OD-OPS-03` | degrade to database search with label |
+| Cache | rate limit counters, short-lived computed data, session denylist | ephemeral by design; never source of truth; TTL on every key | miss is safe; no correctness dependency |
+| Queues | durable work: Postgres `background_jobs` as the baseline; a broker only after ADR | at-least-once delivery, idempotent consumers, dead-letter, visibility metrics | replay tooling |
+| Realtime | messaging, notifications, live interview presence (MSG, NTF, INT) | websocket or SSE gateway, horizontally scalable, backed by pub/sub if multi-instance, auth on connect, reconnect with resume token | falls back to polling |
+| Email | transactional and notification email through the provider-independent service; development uses the labelled dev outbox [SRC: CLAUDE.md Stack] | SPF, DKIM, DMARC aligned; separate sending domains for transactional vs marketing; bounce and complaint webhooks; suppression list | queue and retry; dead-letter |
+| SMS/push | optional channels (NTF) | provider adapter, opt-in only, per-country rules | queue and retry |
+| Payments | Stripe Checkout, Customer Portal, signed webhook, active only with `BILLING_MODE=stripe` [SRC: CLAUDE.md Stack] | webhook endpoint isolated, verified, idempotent | reconcile job compares provider and local state |
+| AI providers | model calls for AIC and others | adapter with timeout, cost cap, fallback, redaction, per-tenant quota | non-AI fallback with label |
+| Video / meeting, calendar, background-check, identity vendors | INT, BGV, LRN live sessions | adapters with sandbox in non-production | graceful "unavailable" states |
+| Observability | logs, metrics, traces, error tracking, RUM, uptime probes, alert routing, status page | per doc 03 section 11; retention parameters `OD-OPS-04` | telemetry loss never blocks requests (async, bounded buffers) |
+| Secrets manager | store and rotate secrets | per-environment, audit logged, no secrets in images or repository | see section 9 |
+| DNS and certificates | domains, TLS automation, CAA, DNSSEC where supported | automated renewal with expiry alerts | alert at expiry horizon |
+| Backup store | backups in a separate account/region from primary | immutable retention window, encryption keys separate | restore drills (section 16) |
 
 ### 5. Infrastructure as code (IaC) principles
 
@@ -136,20 +136,20 @@ flowchart LR
   G --> H["8 Deploy staging"] --> I["9 Release gates"] --> J["10 Deploy production"] --> K["11 Post-deploy verify"] --> L["12 Observe and close"]
 ```
 
-| #   | Stage              | Actions                                                                                                                                          | Gate (see doc 06/02 section 13) | Failure action                  |
-| --- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------- | ------------------------------- |
-| 1   | Validate           | install with frozen lockfile, Prettier lint, typecheck, doc link check, generated-artifact freshness, import-boundary and dependency-cycle check | G1                              | fail PR                         |
-| 2   | Build              | build contracts, domain, api, worker, web; produce artifact with build id and SBOM                                                               | G1                              | fail                            |
-| 3   | Test               | unit, component, contract, in-memory API; Postgres integration with fresh DB; migration apply-from-empty and upgrade tests; RLS tests            | G1, G2                          | fail                            |
-| 4   | Security           | secret scan, SAST, dependency audit, license check, container image scan, IaC policy scan                                                        | G2                              | block on high/critical          |
-| 5   | Package            | build container images (API, worker), sign and attest provenance, push to registry with immutable tag = build id                                 | n/a                             | fail                            |
-| 6   | Deploy preview     | create per-PR environment, run migrations on its database, deploy artifacts                                                                      | n/a                             | comment link; teardown on close |
-| 7   | Verify preview     | Playwright smoke, axe, visual diff, DAST baseline                                                                                                | G3                              | fail PR                         |
-| 8   | Deploy staging     | on merge to `main` or release tag; run migrations (expand phase), deploy, flags mirrored                                                         | n/a                             | halt pipeline                   |
-| 9   | Release gates      | full regression, performance, chaos for changed areas, upgrade test on production-shaped data, UAT, traceability                                 | G4, G5, G6                      | block promotion                 |
-| 10  | Deploy production  | approval, migration, rollout strategy (section 13), flag settings                                                                                | approval                        | auto-halt                       |
-| 11  | Post-deploy verify | synthetic probes, canary metrics, smoke journeys                                                                                                 | G7                              | auto-rollback per section 14    |
-| 12  | Observe and close  | release record, changelog publish, status communication, error-budget check                                                                      | n/a                             | follow-up tasks                 |
+| # | Stage | Actions | Gate (see doc 06/02 section 13) | Failure action |
+| --- | --- | --- | --- | --- |
+| 1 | Validate | install with frozen lockfile, Prettier lint, typecheck, doc link check, generated-artifact freshness, import-boundary and dependency-cycle check | G1 | fail PR |
+| 2 | Build | build contracts, domain, api, worker, web; produce artifact with build id and SBOM | G1 | fail |
+| 3 | Test | unit, component, contract, in-memory API; Postgres integration with fresh DB; migration apply-from-empty and upgrade tests; RLS tests | G1, G2 | fail |
+| 4 | Security | secret scan, SAST, dependency audit, license check, container image scan, IaC policy scan | G2 | block on high/critical |
+| 5 | Package | build container images (API, worker), sign and attest provenance, push to registry with immutable tag = build id | n/a | fail |
+| 6 | Deploy preview | create per-PR environment, run migrations on its database, deploy artifacts | n/a | comment link; teardown on close |
+| 7 | Verify preview | Playwright smoke, axe, visual diff, DAST baseline | G3 | fail PR |
+| 8 | Deploy staging | on merge to `main` or release tag; run migrations (expand phase), deploy, flags mirrored | n/a | halt pipeline |
+| 9 | Release gates | full regression, performance, chaos for changed areas, upgrade test on production-shaped data, UAT, traceability | G4, G5, G6 | block promotion |
+| 10 | Deploy production | approval, migration, rollout strategy (section 13), flag settings | approval | auto-halt |
+| 11 | Post-deploy verify | synthetic probes, canary metrics, smoke journeys | G7 | auto-rollback per section 14 |
+| 12 | Observe and close | release record, changelog publish, status communication, error-budget check | n/a | follow-up tasks |
 
 #### 6.2 Pipeline rules
 
@@ -224,12 +224,12 @@ flowchart LR
 
 #### 11.1 Strategy by risk class
 
-| Risk class | Examples                                                                                   | Strategy                                                                   |
-| ---------- | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------- |
-| Low        | copy changes, internal tools, additive endpoints                                           | rolling deploy, post-deploy smoke                                          |
-| Medium     | new feature behind a flag, UI changes                                                      | rolling deploy, feature flag off, enable by cohort                         |
-| High       | auth, billing, tenant isolation, migrations with backfill, search ranking, AI model change | canary plus flag, staged exposure, extended observation, explicit approver |
-| Emergency  | security fix, outage fix                                                                   | hotfix path with reduced gates recorded (doc 03 section 6.5)               |
+| Risk class | Examples | Strategy |
+| --- | --- | --- |
+| Low | copy changes, internal tools, additive endpoints | rolling deploy, post-deploy smoke |
+| Medium | new feature behind a flag, UI changes | rolling deploy, feature flag off, enable by cohort |
+| High | auth, billing, tenant isolation, migrations with backfill, search ranking, AI model change | canary plus flag, staged exposure, extended observation, explicit approver |
+| Emergency | security fix, outage fix | hotfix path with reduced gates recorded (doc 03 section 6.5) |
 
 #### 11.2 Canary
 
@@ -260,13 +260,13 @@ Every production release produces a record: build id, commit range, FR ids shipp
 
 #### 13.1 Rollback levels (fastest first)
 
-| Level | Mechanism                                               | When                                | Time-to-effect target `[PROP]`      |
-| ----- | ------------------------------------------------------- | ----------------------------------- | ----------------------------------- |
-| L0    | turn off feature flag / kill switch                     | feature misbehaving                 | minutes (flag propagation budget)   |
-| L1    | route traffic back (canary abort or blue/green switch)  | bad deploy detected early           | minutes                             |
-| L2    | redeploy previous immutable artifact (N-1)              | regression found after full rollout | within the incident clock for Sev 1 |
-| L3    | forward fix                                             | data-shape changes already applied  | per fix                             |
-| L4    | restore data (point-in-time recovery or backup restore) | data corruption                     | per RTO (section 16)                |
+| Level | Mechanism | When | Time-to-effect target `[PROP]` |
+| --- | --- | --- | --- |
+| L0 | turn off feature flag / kill switch | feature misbehaving | minutes (flag propagation budget) |
+| L1 | route traffic back (canary abort or blue/green switch) | bad deploy detected early | minutes |
+| L2 | redeploy previous immutable artifact (N-1) | regression found after full rollout | within the incident clock for Sev 1 |
+| L3 | forward fix | data-shape changes already applied | per fix |
+| L4 | restore data (point-in-time recovery or backup restore) | data corruption | per RTO (section 16) |
 
 #### 13.2 Rules
 
@@ -280,17 +280,17 @@ Every production release produces a record: build id, commit range, FR ids shipp
 
 SLOs are set after baseline measurement. [SRC: OPERATIONS §3] Initial candidate SLIs and `[PROP]` targets as parameters, not commitments:
 
-| Capability                  | SLI                                       | Candidate target parameter | Window          |
-| --------------------------- | ----------------------------------------- | -------------------------- | --------------- |
-| Sign-in and session         | successful auth requests / valid attempts | `SLO_AUTH_AVAIL`           | rolling 30 days |
-| Core API availability       | non-5xx / total, excluding client errors  | `SLO_API_AVAIL`            | rolling 30 days |
-| Core API latency            | p95 under budget (doc 06/02 section 14)   | `SLO_API_LAT`              | rolling 30 days |
-| Application submit          | successful submits / attempts             | `SLO_APPLY_SUCCESS`        | rolling 30 days |
-| Search                      | p95 latency, availability                 | `SLO_SEARCH`               | rolling 30 days |
-| Messaging delivery          | message delivered within threshold        | `SLO_MSG_DELIV`            | rolling 30 days |
-| Transactional email         | queued-to-sent age                        | `SLO_EMAIL_AGE`            | rolling 30 days |
-| Webhook delivery (outbound) | delivered within retry policy             | `SLO_WEBHOOK`              | rolling 30 days |
-| Assessment taking           | session start success and timer integrity | `SLO_ASSESS`               | rolling 30 days |
+| Capability | SLI | Candidate target parameter | Window |
+| --- | --- | --- | --- |
+| Sign-in and session | successful auth requests / valid attempts | `SLO_AUTH_AVAIL` | rolling 30 days |
+| Core API availability | non-5xx / total, excluding client errors | `SLO_API_AVAIL` | rolling 30 days |
+| Core API latency | p95 under budget (doc 06/02 section 14) | `SLO_API_LAT` | rolling 30 days |
+| Application submit | successful submits / attempts | `SLO_APPLY_SUCCESS` | rolling 30 days |
+| Search | p95 latency, availability | `SLO_SEARCH` | rolling 30 days |
+| Messaging delivery | message delivered within threshold | `SLO_MSG_DELIV` | rolling 30 days |
+| Transactional email | queued-to-sent age | `SLO_EMAIL_AGE` | rolling 30 days |
+| Webhook delivery (outbound) | delivered within retry policy | `SLO_WEBHOOK` | rolling 30 days |
+| Assessment taking | session start success and timer integrity | `SLO_ASSESS` | rolling 30 days |
 
 Error budgets: burn-rate alerts (fast and slow window) page on-call; budget exhaustion pauses feature releases for the affected service until restored. Targets are decided in `OD-OPS-09` after baseline.
 
@@ -312,13 +312,13 @@ Error budgets: burn-rate alerts (fast and slow window) page on-call; budget exha
 
 RPO is the maximum acceptable data loss window; RTO is the maximum acceptable downtime. Both are open decisions with proposed defaults tied to data class. `OD-OPS-11`.
 
-| Tier | Data / service                                                                                        | `RPO` `[PROP]`                           | `RTO` `[PROP]` | Rationale                            |
-| ---- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------- | -------------- | ------------------------------------ |
-| T0   | Authentication, tenant data, applications, payments and entitlements, verification records, audit log | 5 minutes (point-in-time recovery)       | 1 hour         | integrity and legal/financial impact |
-| T1   | Profiles, evidence metadata, messaging, learning progress, assessment attempts                        | 15 minutes                               | 4 hours        | user-visible core, high trust cost   |
-| T2   | Object storage files (resumes, evidence, media originals)                                             | 24 hours via versioning plus replication | 8 hours        | recoverable, versioned               |
-| T3   | Search index, caches, analytics aggregates, recommendations                                           | rebuildable (no RPO)                     | 24 hours       | derived data                         |
-| T4   | Logs, metrics                                                                                         | per retention policy                     | best effort    | observability                        |
+| Tier | Data / service | `RPO` `[PROP]` | `RTO` `[PROP]` | Rationale |
+| --- | --- | --- | --- | --- |
+| T0 | Authentication, tenant data, applications, payments and entitlements, verification records, audit log | 5 minutes (point-in-time recovery) | 1 hour | integrity and legal/financial impact |
+| T1 | Profiles, evidence metadata, messaging, learning progress, assessment attempts | 15 minutes | 4 hours | user-visible core, high trust cost |
+| T2 | Object storage files (resumes, evidence, media originals) | 24 hours via versioning plus replication | 8 hours | recoverable, versioned |
+| T3 | Search index, caches, analytics aggregates, recommendations | rebuildable (no RPO) | 24 hours | derived data |
+| T4 | Logs, metrics | per retention policy | best effort | observability |
 
 Parameters in config catalogue: `DR_RPO_T0`, `DR_RTO_T0`, and so on. Values above are `[PROP]` placeholders pending stakeholder decision, not commitments.
 
@@ -340,15 +340,15 @@ Parameters in config catalogue: `DR_RPO_T0`, `DR_RTO_T0`, and so on. Values abov
 
 #### 16.4 Disaster scenarios
 
-| Scenario                                           | Response                                                                  |
-| -------------------------------------------------- | ------------------------------------------------------------------------- |
-| Primary database failure                           | automatic failover to standby within the platform; verify; RTO tier T0    |
+| Scenario | Response |
+| --- | --- |
+| Primary database failure | automatic failover to standby within the platform; verify; RTO tier T0 |
 | Data corruption / bad migration / malicious delete | point-in-time restore to before the event; replay safe writes if possible |
-| Region or zone outage                              | multi-zone resilience by default; cross-region recovery per section 16.6  |
-| Provider outage (email, payments, AI, video)       | degrade features with labelled states; queue and replay                   |
-| Credential compromise                              | rotate, revoke, audit (RB-SEC-01)                                         |
-| Ransomware or account takeover of cloud account    | restore from immutable separate-account backups; rebuild from IaC         |
-| Loss of key personnel or vendor lockout            | break-glass access and documented rebuild (doc 07/03 section 9)           |
+| Region or zone outage | multi-zone resilience by default; cross-region recovery per section 16.6 |
+| Provider outage (email, payments, AI, video) | degrade features with labelled states; queue and replay |
+| Credential compromise | rotate, revoke, audit (RB-SEC-01) |
+| Ransomware or account takeover of cloud account | restore from immutable separate-account backups; rebuild from IaC |
+| Loss of key personnel or vendor lockout | break-glass access and documented rebuild (doc 07/03 section 9) |
 
 #### 16.5 Drills
 
@@ -360,11 +360,11 @@ Parameters in config catalogue: `DR_RPO_T0`, `DR_RTO_T0`, and so on. Values abov
 
 Decision `OD-OPS-13` (`[DEC-REQ]`): single region with multi-zone vs active-passive multi-region vs active-active.
 
-| Option                                             | Pros                                         | Cons                                                                          |
-| -------------------------------------------------- | -------------------------------------------- | ----------------------------------------------------------------------------- |
-| A. Single region, multi-zone, cross-region backups | simplest, lowest cost, data residency simple | regional outage means restoring elsewhere (RTO hours)                         |
-| B. Active-passive (warm standby region)            | much lower RTO for regional loss             | doubled infrastructure cost, replication lag defines RPO, failover complexity |
-| C. Active-active                                   | lowest latency and RTO globally              | write conflicts, data residency complexity, highest cost and risk             |
+| Option | Pros | Cons |
+| --- | --- | --- |
+| A. Single region, multi-zone, cross-region backups | simplest, lowest cost, data residency simple | regional outage means restoring elsewhere (RTO hours) |
+| B. Active-passive (warm standby region) | much lower RTO for regional loss | doubled infrastructure cost, replication lag defines RPO, failover complexity |
+| C. Active-active | lowest latency and RTO globally | write conflicts, data residency complexity, highest cost and risk |
 
 Default proposal `[PROP]`: Option A for the first release tiers, with the architecture avoiding region-specific assumptions so B is possible. Data residency (candidate and institution data in specific jurisdictions) is a separate open decision `OD-OPS-14` owned with the privacy lead: options are single global region, regional deployments per jurisdiction, or tenant-pinned storage. Both decisions block infrastructure selection beyond staging.
 
@@ -409,35 +409,35 @@ Today's repository defines scripts for local dev (`pnpm dev`), tests, lint, type
 
 ### 21. Open decisions
 
-| Id        | Question                                           | Options                             | Default proposal `[PROP]`                                                                     | Decides                           | Blocks             |
-| --------- | -------------------------------------------------- | ----------------------------------- | --------------------------------------------------------------------------------------------- | --------------------------------- | ------------------ |
-| OD-OPS-01 | Cloud and vendor selection per component class     | single cloud / multi-vendor managed | managed Postgres, managed container platform, S3-compatible storage, one observability vendor | architecture owner, finance       | all infrastructure |
-| OD-OPS-02 | Staging scale ratio to production                  | 10 percent / 50 percent / full      | enough to run perf tests proportionally                                                       | SRE, finance                      | G4                 |
-| OD-OPS-03 | Dedicated search engine vs Postgres full-text      | Postgres first / dedicated          | Postgres first, ADR on measured need                                                          | architecture owner                | SRC module         |
-| OD-OPS-04 | Observability retention periods                    | per data class                      | logs short, metrics longer, audit per security policy                                         | SRE, security officer             | observability cost |
-| OD-OPS-05 | Pipeline duration budget                           | as measured                         | set after first baseline                                                                      | engineering lead                  | CI design          |
-| OD-OPS-06 | Dedicated single-tenant deployments for enterprise | not offered / offered               | not offered initially                                                                         | product owner                     | EMP, ENT modules   |
-| OD-OPS-07 | Change-freeze calendar                             | cadence rules                       | freeze around declared high-traffic periods, defined by cadence name                          | product owner, SRE                | release planning   |
-| OD-OPS-08 | Auto-rollback thresholds                           | tune after baseline                 | relative to baseline error and latency                                                        | SRE                               | G7                 |
-| OD-OPS-09 | SLO targets and error budget policy                | after baseline                      | per section 14 parameters                                                                     | product owner, SRE                | alerting           |
-| OD-OPS-10 | Capacity input values                              | stakeholder estimates               | relative multiples until supplied                                                             | product owner                     | capacity plan      |
-| OD-OPS-11 | RPO and RTO per tier                               | tiers as proposed / custom          | section 16.1                                                                                  | product owner, SRE, legal         | backup design      |
-| OD-OPS-12 | Backup retention and immutability window           | per regulation                      | set with privacy lead                                                                         | security officer, legal           | backup cost        |
-| OD-OPS-13 | Multi-region strategy                              | A / B / C                           | A                                                                                             | architecture owner, product owner | infrastructure     |
-| OD-OPS-14 | Data residency model                               | global / regional / tenant-pinned   | global initially, residency-aware design                                                      | legal, privacy lead               | database topology  |
-| OD-OPS-15 | Cost budgets per environment                       | stakeholder                         | supplied by finance                                                                           | finance                           | cost alerts        |
+| Id | Question | Options | Default proposal `[PROP]` | Decides | Blocks |
+| --- | --- | --- | --- | --- | --- |
+| OD-OPS-01 | Cloud and vendor selection per component class | single cloud / multi-vendor managed | managed Postgres, managed container platform, S3-compatible storage, one observability vendor | architecture owner, finance | all infrastructure |
+| OD-OPS-02 | Staging scale ratio to production | 10 percent / 50 percent / full | enough to run perf tests proportionally | SRE, finance | G4 |
+| OD-OPS-03 | Dedicated search engine vs Postgres full-text | Postgres first / dedicated | Postgres first, ADR on measured need | architecture owner | SRC module |
+| OD-OPS-04 | Observability retention periods | per data class | logs short, metrics longer, audit per security policy | SRE, security officer | observability cost |
+| OD-OPS-05 | Pipeline duration budget | as measured | set after first baseline | engineering lead | CI design |
+| OD-OPS-06 | Dedicated single-tenant deployments for enterprise | not offered / offered | not offered initially | product owner | EMP, ENT modules |
+| OD-OPS-07 | Change-freeze calendar | cadence rules | freeze around declared high-traffic periods, defined by cadence name | product owner, SRE | release planning |
+| OD-OPS-08 | Auto-rollback thresholds | tune after baseline | relative to baseline error and latency | SRE | G7 |
+| OD-OPS-09 | SLO targets and error budget policy | after baseline | per section 14 parameters | product owner, SRE | alerting |
+| OD-OPS-10 | Capacity input values | stakeholder estimates | relative multiples until supplied | product owner | capacity plan |
+| OD-OPS-11 | RPO and RTO per tier | tiers as proposed / custom | section 16.1 | product owner, SRE, legal | backup design |
+| OD-OPS-12 | Backup retention and immutability window | per regulation | set with privacy lead | security officer, legal | backup cost |
+| OD-OPS-13 | Multi-region strategy | A / B / C | A | architecture owner, product owner | infrastructure |
+| OD-OPS-14 | Data residency model | global / regional / tenant-pinned | global initially, residency-aware design | legal, privacy lead | database topology |
+| OD-OPS-15 | Cost budgets per environment | stakeholder | supplied by finance | finance | cost alerts |
 
 ### 22. Risks
 
-| Id         | Risk                                              | Mitigation                                                            |
-| ---------- | ------------------------------------------------- | --------------------------------------------------------------------- |
-| RSK-OPS-01 | Backups exist but restores fail                   | scheduled restore drills with recorded RPO/RTO                        |
-| RSK-OPS-02 | Long-locking migration causes outage              | lock timeouts, expand/contract, production-shaped upgrade test        |
+| Id | Risk | Mitigation |
+| --- | --- | --- |
+| RSK-OPS-01 | Backups exist but restores fail | scheduled restore drills with recorded RPO/RTO |
+| RSK-OPS-02 | Long-locking migration causes outage | lock timeouts, expand/contract, production-shaped upgrade test |
 | RSK-OPS-03 | Provider outage cascades into user-facing failure | adapters with timeouts, queues, degraded labelled states, chaos tests |
-| RSK-OPS-04 | Cost overrun from media or AI usage               | caps, budgets, anomaly alerts                                         |
-| RSK-OPS-05 | Staging not representative                        | parity register, volume seed                                          |
-| RSK-OPS-06 | Single operator knowledge                         | runbooks, rebuild-from-IaC drill, bus-factor controls (doc 07/03)     |
-| RSK-OPS-07 | Region lock-in or residency violations            | residency-aware design, OD-OPS-14                                     |
+| RSK-OPS-04 | Cost overrun from media or AI usage | caps, budgets, anomaly alerts |
+| RSK-OPS-05 | Staging not representative | parity register, volume seed |
+| RSK-OPS-06 | Single operator knowledge | runbooks, rebuild-from-IaC drill, bus-factor controls (doc 07/03) |
+| RSK-OPS-07 | Region lock-in or residency violations | residency-aware design, OD-OPS-14 |
 
 ### 23. Legacy trace
 
@@ -459,20 +459,20 @@ Status: intended operating model for the complete product. No on-call rotation, 
 
 ### 2. Operating roles
 
-| Role                                  | Operates                                                 | Notes                                                                       |
-| ------------------------------------- | -------------------------------------------------------- | --------------------------------------------------------------------------- |
-| On-call engineer (primary, secondary) | first response to pages                                  | one person may hold several roles; rotation size is a parameter `OD-SUP-01` |
-| Incident commander (IC)               | runs the incident, decides, delegates                    | assigned per incident from trained pool                                     |
-| Communications lead                   | status page, stakeholder and customer updates            | may be the IC in small incidents                                            |
-| Scribe                                | timeline                                                 | optional for Sev 3                                                          |
-| Subject-matter responder              | module expertise                                         | paged by IC                                                                 |
-| Release manager                       | release record, gate enforcement (doc 06/02 section 13)  | rotating                                                                    |
-| Support agent (`SUP`)                 | tiers 1 to 2                                             | product role in `ADM` module                                                |
-| Moderator (`MOD`)                     | trust and safety queue                                   | not an operations pager role unless abuse surge                             |
-| Platform admin (`PAD`)                | configuration, flags, tenant admin actions               | audited                                                                     |
-| Security officer (`SAD`)              | security incidents, access reviews, break-glass approver |                                                                             |
-| Finance operator (`FIN`)              | billing support, refunds, reconciliation                 |                                                                             |
-| Privacy lead                          | data subject requests, breach assessment                 | named role, parameter `OD-SUP-02`                                           |
+| Role | Operates | Notes |
+| --- | --- | --- |
+| On-call engineer (primary, secondary) | first response to pages | one person may hold several roles; rotation size is a parameter `OD-SUP-01` |
+| Incident commander (IC) | runs the incident, decides, delegates | assigned per incident from trained pool |
+| Communications lead | status page, stakeholder and customer updates | may be the IC in small incidents |
+| Scribe | timeline | optional for Sev 3 |
+| Subject-matter responder | module expertise | paged by IC |
+| Release manager | release record, gate enforcement (doc 06/02 section 13) | rotating |
+| Support agent (`SUP`) | tiers 1 to 2 | product role in `ADM` module |
+| Moderator (`MOD`) | trust and safety queue | not an operations pager role unless abuse surge |
+| Platform admin (`PAD`) | configuration, flags, tenant admin actions | audited |
+| Security officer (`SAD`) | security incidents, access reviews, break-glass approver | |
+| Finance operator (`FIN`) | billing support, refunds, reconciliation | |
+| Privacy lead | data subject requests, breach assessment | named role, parameter `OD-SUP-02` |
 
 ### 3. Runbook catalogue
 
@@ -480,70 +480,70 @@ Runbooks are Markdown in `docs/runbooks/` (proposed), one per id, using the temp
 
 #### 3.1 Catalogue
 
-| Id         | Runbook                                                   | Trigger / alert           | Severity default |
-| ---------- | --------------------------------------------------------- | ------------------------- | ---------------- |
-| RB-GEN-01  | Triage a page: first five minutes                         | any page                  | n/a              |
-| RB-GEN-02  | Declare, run and close an incident                        | Sev 1 to 3                | n/a              |
-| RB-GEN-03  | Rollback a release (levels L0 to L4)                      | failed canary, regression | Sev 2            |
-| RB-GEN-04  | Toggle kill switch / feature flag                         | feature incident          | Sev 2            |
-| RB-GEN-05  | Emergency change and hotfix                               | urgent fix                | Sev 1 to 2       |
-| RB-GEN-06  | Maintenance mode and graceful degradation                 | planned or emergency      | Sev 2            |
-| RB-API-01  | Elevated 5xx rate                                         | error-rate alert          | Sev 2            |
-| RB-API-02  | Latency SLO burn                                          | latency alert             | Sev 2            |
-| RB-API-03  | Rate-limit false positives or abuse surge                 | 429 spike                 | Sev 3            |
-| RB-API-04  | Instance crash loop or failed readiness                   | readiness alert           | Sev 2            |
-| RB-WEB-01  | Bad frontend release (white screen, service worker stuck) | RUM error spike           | Sev 2            |
-| RB-WEB-02  | CDN or WAF misconfiguration                               | edge errors               | Sev 2            |
-| RB-WEB-03  | Certificate or DNS problem                                | expiry/DNS alert          | Sev 1            |
-| RB-DB-01   | Database saturation (connections, CPU, locks)             | DB alert                  | Sev 1 to 2       |
-| RB-DB-02   | Point-in-time restore                                     | corruption, bad migration | Sev 1            |
-| RB-DB-03   | Partial restore of a tenant or record set                 | user data loss            | Sev 2            |
-| RB-DB-04   | Failed or slow migration                                  | deploy alert              | Sev 2            |
-| RB-DB-05   | Replica lag / replica failure                             | lag alert                 | Sev 3            |
-| RB-DB-06   | Disk growth, bloat, vacuum problems                       | storage alert             | Sev 3            |
-| RB-JOB-01  | Queue backlog or oldest-job age breach                    | queue age alert           | Sev 2            |
-| RB-JOB-02  | Dead-letter inspection and replay                         | dead-job alert            | Sev 3            |
-| RB-JOB-03  | Duplicate job execution suspicion (idempotency check)     | anomaly                   | Sev 2            |
-| RB-JOB-04  | Worker lease storm / stuck leases                         | lease alert               | Sev 2            |
-| RB-STO-01  | Object storage failure or restore by version              | storage errors            | Sev 2            |
-| RB-STO-02  | Malware scan backlog or false positive                    | scanner alert             | Sev 3            |
-| RB-EML-01  | Email provider outage or deliverability drop              | bounce/complaint spike    | Sev 2            |
-| RB-EML-02  | Domain reputation / blocklisting                          | deliverability            | Sev 2            |
-| RB-PAY-01  | Payment webhook failures or backlog                       | webhook alert             | Sev 1 to 2       |
-| RB-PAY-02  | Entitlement mismatch reconciliation                       | reconcile job             | Sev 2            |
-| RB-PAY-03  | Refund, dispute and chargeback handling                   | finance request           | Sev 3            |
-| RB-SEC-01  | Secret leak or credential compromise                      | scan or report            | Sev 1            |
-| RB-SEC-02  | Account takeover wave / credential stuffing               | auth anomaly              | Sev 1 to 2       |
-| RB-SEC-03  | Tenant isolation / RLS violation suspicion                | isolation signal          | Sev 1            |
-| RB-SEC-04  | Personal data breach assessment and notification          | suspected breach          | Sev 1            |
-| RB-SEC-05  | Vulnerability disclosure intake and fix                   | report                    | per severity     |
-| RB-SEC-06  | Impersonation or admin abuse investigation                | audit anomaly             | Sev 2            |
-| RB-AUTH-01 | Login or token failures, session key rotation             | auth alert                | Sev 1 to 2       |
-| RB-SRC-01  | Search degraded or index rebuild                          | search alert              | Sev 3            |
-| RB-RT-01   | Realtime gateway failure (messaging, live sessions)       | realtime alert            | Sev 2            |
-| RB-ASM-01  | Assessment platform incident during live cohort exam      | exam alert                | Sev 1            |
-| RB-ASM-02  | Integrity-signal anomaly (false flag wave)                | anomaly                   | Sev 2            |
-| RB-AI-01   | AI provider outage, cost spike or policy anomaly          | AI alert                  | Sev 3            |
-| RB-AI-02   | Harmful or biased AI output report                        | report                    | Sev 2            |
-| RB-INT-01  | Calendar or video provider failure during interviews      | provider alert            | Sev 2            |
-| RB-BGV-01  | Background-check vendor outage or wrong report            | vendor alert              | Sev 2            |
-| RB-TSF-01  | Abuse surge (spam, fake employers, scam jobs)             | moderation backlog        | Sev 2            |
-| RB-TSF-02  | Content removal and legal takedown                        | legal request             | Sev 2            |
-| RB-PRV-01  | Data subject access / export request                      | request                   | n/a              |
-| RB-PRV-02  | Erasure request and deletion-ledger handling              | request                   | n/a              |
-| RB-PRV-03  | Legal hold placement and release                          | legal                     | n/a              |
-| RB-DAT-01  | Run a backfill safely                                     | planned                   | n/a              |
-| RB-DAT-02  | Retention sweep failure or dry-run review                 | sweep alert               | Sev 3            |
-| RB-DAT-03  | Bulk data correction with approval                        | planned                   | n/a              |
-| RB-OPS-01  | Capacity scale-up before known burst                      | planned event             | n/a              |
-| RB-OPS-02  | Cost anomaly                                              | cost alert                | Sev 3            |
-| RB-OPS-03  | Region or zone loss                                       | cloud alert               | Sev 1            |
-| RB-OPS-04  | Full rebuild from IaC                                     | DR drill or disaster      | Sev 1            |
-| RB-OPS-05  | Status page publishing and templates                      | incident                  | n/a              |
-| RB-OPS-06  | Break-glass access procedure                              | emergency                 | n/a              |
-| RB-SUP-01  | Support escalation to engineering                         | ticket                    | n/a              |
-| RB-SUP-02  | Account recovery with identity checks                     | ticket                    | n/a              |
-| RB-SUP-03  | Mass-impact ticket surge handling                         | ticket spike              | Sev 2            |
+| Id | Runbook | Trigger / alert | Severity default |
+| --- | --- | --- | --- |
+| RB-GEN-01 | Triage a page: first five minutes | any page | n/a |
+| RB-GEN-02 | Declare, run and close an incident | Sev 1 to 3 | n/a |
+| RB-GEN-03 | Rollback a release (levels L0 to L4) | failed canary, regression | Sev 2 |
+| RB-GEN-04 | Toggle kill switch / feature flag | feature incident | Sev 2 |
+| RB-GEN-05 | Emergency change and hotfix | urgent fix | Sev 1 to 2 |
+| RB-GEN-06 | Maintenance mode and graceful degradation | planned or emergency | Sev 2 |
+| RB-API-01 | Elevated 5xx rate | error-rate alert | Sev 2 |
+| RB-API-02 | Latency SLO burn | latency alert | Sev 2 |
+| RB-API-03 | Rate-limit false positives or abuse surge | 429 spike | Sev 3 |
+| RB-API-04 | Instance crash loop or failed readiness | readiness alert | Sev 2 |
+| RB-WEB-01 | Bad frontend release (white screen, service worker stuck) | RUM error spike | Sev 2 |
+| RB-WEB-02 | CDN or WAF misconfiguration | edge errors | Sev 2 |
+| RB-WEB-03 | Certificate or DNS problem | expiry/DNS alert | Sev 1 |
+| RB-DB-01 | Database saturation (connections, CPU, locks) | DB alert | Sev 1 to 2 |
+| RB-DB-02 | Point-in-time restore | corruption, bad migration | Sev 1 |
+| RB-DB-03 | Partial restore of a tenant or record set | user data loss | Sev 2 |
+| RB-DB-04 | Failed or slow migration | deploy alert | Sev 2 |
+| RB-DB-05 | Replica lag / replica failure | lag alert | Sev 3 |
+| RB-DB-06 | Disk growth, bloat, vacuum problems | storage alert | Sev 3 |
+| RB-JOB-01 | Queue backlog or oldest-job age breach | queue age alert | Sev 2 |
+| RB-JOB-02 | Dead-letter inspection and replay | dead-job alert | Sev 3 |
+| RB-JOB-03 | Duplicate job execution suspicion (idempotency check) | anomaly | Sev 2 |
+| RB-JOB-04 | Worker lease storm / stuck leases | lease alert | Sev 2 |
+| RB-STO-01 | Object storage failure or restore by version | storage errors | Sev 2 |
+| RB-STO-02 | Malware scan backlog or false positive | scanner alert | Sev 3 |
+| RB-EML-01 | Email provider outage or deliverability drop | bounce/complaint spike | Sev 2 |
+| RB-EML-02 | Domain reputation / blocklisting | deliverability | Sev 2 |
+| RB-PAY-01 | Payment webhook failures or backlog | webhook alert | Sev 1 to 2 |
+| RB-PAY-02 | Entitlement mismatch reconciliation | reconcile job | Sev 2 |
+| RB-PAY-03 | Refund, dispute and chargeback handling | finance request | Sev 3 |
+| RB-SEC-01 | Secret leak or credential compromise | scan or report | Sev 1 |
+| RB-SEC-02 | Account takeover wave / credential stuffing | auth anomaly | Sev 1 to 2 |
+| RB-SEC-03 | Tenant isolation / RLS violation suspicion | isolation signal | Sev 1 |
+| RB-SEC-04 | Personal data breach assessment and notification | suspected breach | Sev 1 |
+| RB-SEC-05 | Vulnerability disclosure intake and fix | report | per severity |
+| RB-SEC-06 | Impersonation or admin abuse investigation | audit anomaly | Sev 2 |
+| RB-AUTH-01 | Login or token failures, session key rotation | auth alert | Sev 1 to 2 |
+| RB-SRC-01 | Search degraded or index rebuild | search alert | Sev 3 |
+| RB-RT-01 | Realtime gateway failure (messaging, live sessions) | realtime alert | Sev 2 |
+| RB-ASM-01 | Assessment platform incident during live cohort exam | exam alert | Sev 1 |
+| RB-ASM-02 | Integrity-signal anomaly (false flag wave) | anomaly | Sev 2 |
+| RB-AI-01 | AI provider outage, cost spike or policy anomaly | AI alert | Sev 3 |
+| RB-AI-02 | Harmful or biased AI output report | report | Sev 2 |
+| RB-INT-01 | Calendar or video provider failure during interviews | provider alert | Sev 2 |
+| RB-BGV-01 | Background-check vendor outage or wrong report | vendor alert | Sev 2 |
+| RB-TSF-01 | Abuse surge (spam, fake employers, scam jobs) | moderation backlog | Sev 2 |
+| RB-TSF-02 | Content removal and legal takedown | legal request | Sev 2 |
+| RB-PRV-01 | Data subject access / export request | request | n/a |
+| RB-PRV-02 | Erasure request and deletion-ledger handling | request | n/a |
+| RB-PRV-03 | Legal hold placement and release | legal | n/a |
+| RB-DAT-01 | Run a backfill safely | planned | n/a |
+| RB-DAT-02 | Retention sweep failure or dry-run review | sweep alert | Sev 3 |
+| RB-DAT-03 | Bulk data correction with approval | planned | n/a |
+| RB-OPS-01 | Capacity scale-up before known burst | planned event | n/a |
+| RB-OPS-02 | Cost anomaly | cost alert | Sev 3 |
+| RB-OPS-03 | Region or zone loss | cloud alert | Sev 1 |
+| RB-OPS-04 | Full rebuild from IaC | DR drill or disaster | Sev 1 |
+| RB-OPS-05 | Status page publishing and templates | incident | n/a |
+| RB-OPS-06 | Break-glass access procedure | emergency | n/a |
+| RB-SUP-01 | Support escalation to engineering | ticket | n/a |
+| RB-SUP-02 | Account recovery with identity checks | ticket | n/a |
+| RB-SUP-03 | Mass-impact ticket surge handling | ticket spike | Sev 2 |
 
 #### 3.2 Runbook template (MUST)
 
@@ -611,12 +611,12 @@ Recurring incidents (same signature twice) get a problem record, owned by a modu
 
 ### 6. Severity levels
 
-| Severity | Definition                                                                                                                                        | Examples                                                                                    | Response `[PROP]`                                                 | Comms                                                        |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------ |
-| Sev 1    | critical: widespread outage of core flows, data loss or corruption, security or privacy breach, cross-tenant exposure, payments wrongly processed | login down for all; applications not saving; database restore needed; leaked candidate data | page immediately, IC assigned, 24x7 response, all hands as needed | status page within the Sev 1 target; exec and legal informed |
-| Sev 2    | major: significant degradation or a core feature unavailable for a segment, no workaround                                                         | search down; email delayed hours; assessments failing for one institution                   | page, response within business and out-of-hours as parameter      | status page if user-visible; support briefed                 |
-| Sev 3    | moderate: partial impairment with workaround, non-core feature failure                                                                            | recommendations stale; one provider degraded with fallback                                  | ticket and next-business-cycle response; page only if worsening   | support note; status page optional                           |
-| Sev 4    | minor: cosmetic, single-user issues                                                                                                               | UI glitch                                                                                   | normal backlog                                                    | none                                                         |
+| Severity | Definition | Examples | Response `[PROP]` | Comms |
+| --- | --- | --- | --- | --- |
+| Sev 1 | critical: widespread outage of core flows, data loss or corruption, security or privacy breach, cross-tenant exposure, payments wrongly processed | login down for all; applications not saving; database restore needed; leaked candidate data | page immediately, IC assigned, 24x7 response, all hands as needed | status page within the Sev 1 target; exec and legal informed |
+| Sev 2 | major: significant degradation or a core feature unavailable for a segment, no workaround | search down; email delayed hours; assessments failing for one institution | page, response within business and out-of-hours as parameter | status page if user-visible; support briefed |
+| Sev 3 | moderate: partial impairment with workaround, non-core feature failure | recommendations stale; one provider degraded with fallback | ticket and next-business-cycle response; page only if worsening | support note; status page optional |
+| Sev 4 | minor: cosmetic, single-user issues | UI glitch | normal backlog | none |
 
 Rules:
 
@@ -640,13 +640,13 @@ Rules:
 
 ### 8. Support tiers
 
-| Tier                | Who                                                       | Handles                                                                                                               | Tools                                    | Escalates when                                       |
-| ------------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- | ---------------------------------------------------- |
-| Tier 0 self-service | users                                                     | help center, in-app guidance, status page, chatbot with honest AI label, account self-service (reset, export, delete) | knowledge base                           | no answer found                                      |
-| Tier 1              | support agents (`SUP`)                                    | how-to, account access, billing questions, known-issue handling, reports triage                                       | ticketing, macros, read-only admin view  | cannot resolve with playbook, or severity indicators |
-| Tier 2              | senior support / specialists (`SUP` senior, `FIN`, `MOD`) | complex account issues, refunds, verification disputes, moderation appeals, data corrections within policy            | admin console with scoped actions, audit | requires code or data fix                            |
-| Tier 3              | engineering on rotation (support engineer role)           | bugs, data repairs, performance issues, integration failures                                                          | logs by `requestId`, runbooks, scripts   | confirmed defect -> defect process                   |
-| Tier 4              | module owner, security officer, privacy lead, legal       | security, privacy, legal and compliance cases                                                                         |                                          | decision-level                                       |
+| Tier | Who | Handles | Tools | Escalates when |
+| --- | --- | --- | --- | --- |
+| Tier 0 self-service | users | help center, in-app guidance, status page, chatbot with honest AI label, account self-service (reset, export, delete) | knowledge base | no answer found |
+| Tier 1 | support agents (`SUP`) | how-to, account access, billing questions, known-issue handling, reports triage | ticketing, macros, read-only admin view | cannot resolve with playbook, or severity indicators |
+| Tier 2 | senior support / specialists (`SUP` senior, `FIN`, `MOD`) | complex account issues, refunds, verification disputes, moderation appeals, data corrections within policy | admin console with scoped actions, audit | requires code or data fix |
+| Tier 3 | engineering on rotation (support engineer role) | bugs, data repairs, performance issues, integration failures | logs by `requestId`, runbooks, scripts | confirmed defect -> defect process |
+| Tier 4 | module owner, security officer, privacy lead, legal | security, privacy, legal and compliance cases | | decision-level |
 
 Routing queues: Accounts and access, Billing, Jobs and applications (candidate), Employer and recruiter, Institutions, Learning and certificates, Assessments (with priority lane during scheduled exams), Verification and background checks, Trust and safety reports, Privacy requests, Integrations and API, Accessibility feedback.
 
@@ -670,19 +670,19 @@ In-app help and contact form (attaches `requestId`, app version, role, environme
 
 #### 9.3 Standard workflows
 
-| Workflow                | Steps and controls                                                                                                                                                                                                                |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Account recovery        | verify identity with allowed factors; never reveal whether an email exists; no password handling by agents; MFA reset requires stronger verification and notifies the account owner (RB-SUP-02)                                   |
+| Workflow | Steps and controls |
+| --- | --- |
+| Account recovery | verify identity with allowed factors; never reveal whether an email exists; no password handling by agents; MFA reset requires stronger verification and notifies the account owner (RB-SUP-02) |
 | Impersonation / view-as | agent requests with reason and ticket id; user consent where feasible; time-boxed read-only by default; every action audited; banner shown to user session; prohibited for sensitive classes unless consent (module ADM controls) |
-| Billing issue           | confirm entitlement state; refund or credit via `FIN` with approval threshold `OD-SUP-07`; reconcile with provider (RB-PAY-02)                                                                                                    |
-| Verification dispute    | route to verification queue with evidence; outcome recorded; employer verifier contact templates                                                                                                                                  |
-| Content report          | route to moderation (TSF); support updates reporter with outcome class only                                                                                                                                                       |
-| Privacy request         | identity verification, route to privacy lead, deadline tracked on the ticket per legal timeframe (`OD-SUP-04`), outcome logged (RB-PRV-01/02)                                                                                     |
-| Bug report              | reproduce, collect `requestId`, link to defect with severity (doc 06/02 section 7), tell the user the workaround and keep them updated at status changes                                                                          |
-| Feature request         | recorded with demand count; reviewed by product on cadence                                                                                                                                                                        |
-| Accessibility help      | priority queue; response by a trained agent; defects get an accessibility label                                                                                                                                                   |
-| Assessment-day support  | pre-registered institution contact, priority lane, incident runbook RB-ASM-01, accommodation questions to ASM owner                                                                                                               |
-| Mass issue              | create parent incident; macro; auto-link new tickets; proactive outreach after resolution                                                                                                                                         |
+| Billing issue | confirm entitlement state; refund or credit via `FIN` with approval threshold `OD-SUP-07`; reconcile with provider (RB-PAY-02) |
+| Verification dispute | route to verification queue with evidence; outcome recorded; employer verifier contact templates |
+| Content report | route to moderation (TSF); support updates reporter with outcome class only |
+| Privacy request | identity verification, route to privacy lead, deadline tracked on the ticket per legal timeframe (`OD-SUP-04`), outcome logged (RB-PRV-01/02) |
+| Bug report | reproduce, collect `requestId`, link to defect with severity (doc 06/02 section 7), tell the user the workaround and keep them updated at status changes |
+| Feature request | recorded with demand count; reviewed by product on cadence |
+| Accessibility help | priority queue; response by a trained agent; defects get an accessibility label |
+| Assessment-day support | pre-registered institution contact, priority lane, incident runbook RB-ASM-01, accommodation questions to ASM owner |
+| Mass issue | create parent incident; macro; auto-link new tickets; proactive outreach after resolution |
 
 #### 9.4 Knowledge base
 
@@ -723,14 +723,14 @@ Scheduled reconciliation jobs with alerting on mismatch: payments provider vs lo
 
 #### 10.5 Approvals for data operations
 
-| Operation                                          | Approver                                                        |
-| -------------------------------------------------- | --------------------------------------------------------------- |
-| Read-only analytics extraction with personal data  | privacy lead + data owner                                       |
-| Non-destructive backfill                           | module owner + SRE                                              |
-| Destructive backfill, bulk correction, bulk delete | module owner + SRE + `SAD` or privacy lead                      |
-| Retention policy change                            | privacy lead + legal                                            |
-| Production data copy to lower environment          | not permitted; synthetic or scrubbed only (doc 06/02 section 5) |
-| Tenant data export for a customer contract         | account owner + privacy lead + legal                            |
+| Operation | Approver |
+| --- | --- |
+| Read-only analytics extraction with personal data | privacy lead + data owner |
+| Non-destructive backfill | module owner + SRE |
+| Destructive backfill, bulk correction, bulk delete | module owner + SRE + `SAD` or privacy lead |
+| Retention policy change | privacy lead + legal |
+| Production data copy to lower environment | not permitted; synthetic or scrubbed only (doc 06/02 section 5) |
+| Tenant data export for a customer contract | account owner + privacy lead + legal |
 
 #### 10.6 Operational data hygiene
 
@@ -750,17 +750,17 @@ Orphan file cleanup; expired token and session purge; expired invitation cleanup
 
 ### 12. Operational reviews and cadences
 
-| Review                   | Cadence name                              | Inputs                                    | Outputs                        |
-| ------------------------ | ----------------------------------------- | ----------------------------------------- | ------------------------------ |
-| Alert review             | weekly                                    | page volume, noisy alerts                 | tuned or deleted alerts        |
-| Incident review          | after each Sev 1/2 plus monthly aggregate | postmortems                               | action tracking, trend         |
-| Error-budget review      | monthly                                   | SLO burn                                  | release pacing decisions       |
-| Capacity and cost review | monthly                                   | utilization and spend                     | scaling actions                |
-| Support review           | monthly                                   | ticket categories, SLA, CSAT, top defects | KB and product actions         |
-| Access review            | quarterly                                 | privileged roles, break-glass use         | revoke or recertify            |
-| Vendor review            | quarterly                                 | vendor health, cost, incidents            | continue, renegotiate, replace |
-| DR and restore drill     | quarterly                                 | drill results                             | RPO/RTO vs target              |
-| Quarterly health review  | quarterly                                 | doc 07/03 section 11 checklist            | health report                  |
+| Review | Cadence name | Inputs | Outputs |
+| --- | --- | --- | --- |
+| Alert review | weekly | page volume, noisy alerts | tuned or deleted alerts |
+| Incident review | after each Sev 1/2 plus monthly aggregate | postmortems | action tracking, trend |
+| Error-budget review | monthly | SLO burn | release pacing decisions |
+| Capacity and cost review | monthly | utilization and spend | scaling actions |
+| Support review | monthly | ticket categories, SLA, CSAT, top defects | KB and product actions |
+| Access review | quarterly | privileged roles, break-glass use | revoke or recertify |
+| Vendor review | quarterly | vendor health, cost, incidents | continue, renegotiate, replace |
+| DR and restore drill | quarterly | drill results | RPO/RTO vs target |
+| Quarterly health review | quarterly | doc 07/03 section 11 checklist | health report |
 
 ### 13. Postmortem learning loop
 
@@ -807,12 +807,12 @@ Treated as our incident if user impact exists: IC runs it, status page reference
 
 #### 16.1 Change types
 
-| Type      | Definition                                                  | Approval                                                                      | Examples                                                                                                     |
-| --------- | ----------------------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| Standard  | pre-approved, low risk, repeatable, with a runbook          | none beyond pipeline gates                                                    | normal deploys of reviewed low-risk code, flag ramp steps within an approved plan, scheduled retention sweep |
-| Normal    | requires review of risk and rollback                        | change approver per risk class                                                | new feature enablement, config change, infrastructure change, migration with backfill                        |
-| Major     | high blast radius or irreversible                           | change advisory group: engineering lead, SRE, security officer, product owner | database engine upgrade, auth model change, region move, vendor switch                                       |
-| Emergency | urgent to restore service or close a critical vulnerability | IC approval, retrospective review                                             | hotfix, emergency config                                                                                     |
+| Type | Definition | Approval | Examples |
+| --- | --- | --- | --- |
+| Standard | pre-approved, low risk, repeatable, with a runbook | none beyond pipeline gates | normal deploys of reviewed low-risk code, flag ramp steps within an approved plan, scheduled retention sweep |
+| Normal | requires review of risk and rollback | change approver per risk class | new feature enablement, config change, infrastructure change, migration with backfill |
+| Major | high blast radius or irreversible | change advisory group: engineering lead, SRE, security officer, product owner | database engine upgrade, auth model change, region move, vendor switch |
+| Emergency | urgent to restore service or close a critical vulnerability | IC approval, retrospective review | hotfix, emergency config |
 
 #### 16.2 Change record (MUST for Normal, Major, Emergency)
 
@@ -835,60 +835,60 @@ Description and reason; linked `FR-`/ADR/ticket; risk class and blast radius; te
 
 ### 18. Operations metrics
 
-| Metric                                     | Definition / formula                                      | Owner role       |
-| ------------------------------------------ | --------------------------------------------------------- | ---------------- |
-| Time to acknowledge                        | page time to ack, p50 and p90 by severity                 | on-call lead     |
-| Time to mitigate                           | incident start to containment                             | IC pool          |
-| Time to restore (MTTR)                     | detection to recovery for Sev 1/2                         | SRE              |
-| Incident count by severity and cause class | counts per period                                         | SRE              |
-| Repeat incident rate                       | incidents with an existing problem record / all incidents | engineering lead |
-| Postmortem completion                      | Sev 1/2 with published postmortem inside target / all     | engineering lead |
-| Action item closure                        | closed within target / opened                             | engineering lead |
-| Pages per on-call shift                    | pages received per rotation; share non-actionable         | SRE              |
-| Alert precision                            | actionable pages / total pages                            | SRE              |
-| Detection source mix                       | alerts vs customer-reported incidents                     | SRE              |
-| Status communication latency               | detection to first public update                          | comms lead       |
-| Support first-response                     | median and p90 per priority                               | support lead     |
-| Support resolution                         | median per priority; reopen rate                          | support lead     |
-| Backlog age                                | open tickets older than target                            | support lead     |
-| Customer satisfaction                      | survey score per ticket                                   | support lead     |
-| Escalation rate                            | tickets reaching Tier 3 / all                             | support lead     |
-| Runbook coverage                           | alerts with verified runbook / all paging alerts          | SRE              |
-| Restore drill result                       | achieved RPO and RTO vs targets                           | SRE              |
-| Change failure rate                        | failed or rolled-back changes / all changes               | release manager  |
-| Data operation success                     | operations completed and verified without rollback / all  | module owner     |
-| Vendor SLA attainment                      | per vendor                                                | vendor owner     |
+| Metric | Definition / formula | Owner role |
+| --- | --- | --- |
+| Time to acknowledge | page time to ack, p50 and p90 by severity | on-call lead |
+| Time to mitigate | incident start to containment | IC pool |
+| Time to restore (MTTR) | detection to recovery for Sev 1/2 | SRE |
+| Incident count by severity and cause class | counts per period | SRE |
+| Repeat incident rate | incidents with an existing problem record / all incidents | engineering lead |
+| Postmortem completion | Sev 1/2 with published postmortem inside target / all | engineering lead |
+| Action item closure | closed within target / opened | engineering lead |
+| Pages per on-call shift | pages received per rotation; share non-actionable | SRE |
+| Alert precision | actionable pages / total pages | SRE |
+| Detection source mix | alerts vs customer-reported incidents | SRE |
+| Status communication latency | detection to first public update | comms lead |
+| Support first-response | median and p90 per priority | support lead |
+| Support resolution | median per priority; reopen rate | support lead |
+| Backlog age | open tickets older than target | support lead |
+| Customer satisfaction | survey score per ticket | support lead |
+| Escalation rate | tickets reaching Tier 3 / all | support lead |
+| Runbook coverage | alerts with verified runbook / all paging alerts | SRE |
+| Restore drill result | achieved RPO and RTO vs targets | SRE |
+| Change failure rate | failed or rolled-back changes / all changes | release manager |
+| Data operation success | operations completed and verified without rollback / all | module owner |
+| Vendor SLA attainment | per vendor | vendor owner |
 
 Targets for these are proposed after baseline (`OD-SUP-10`), not invented here.
 
 ### 19. Open decisions
 
-| Id        | Question                                                   | Options                                      | Default proposal `[PROP]`                                                                                 | Decides                         | Blocks                         |
-| --------- | ---------------------------------------------------------- | -------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------- | ------------------------------ |
-| OD-SUP-01 | On-call rotation structure and sizing                      | follow-the-sun / single region / best-effort | primary plus secondary, size set by actual team                                                           | engineering lead, HR            | on-call launch                 |
-| OD-SUP-02 | Named privacy lead and security officer roles              | assign internal / external                   | internal named roles                                                                                      | leadership                      | incident and privacy workflows |
-| OD-SUP-03 | Acknowledgment, update and resolution targets per severity | as section 6 qualitative / numeric           | Sev 1 ack 5 minutes, first update within 30 minutes, then every 30; Sev 2 ack 15 minutes, update every 60 | engineering lead, product owner | incident process, status page  |
-| OD-SUP-04 | Breach notification and data-subject-request deadlines     | jurisdiction-specific                        | follow the strictest applicable legal timeframe, confirmed by legal                                       | legal, privacy lead             | RB-SEC-04, RB-PRV-\*           |
-| OD-SUP-05 | Maintenance notice lead time                               | hours / days                                 | days for user-impacting maintenance                                                                       | product owner                   | status policy                  |
-| OD-SUP-06 | Support channels, hours and per-plan SLAs                  | email only / plus chat and phone             | email and in-app first; chat for paid plans                                                               | product owner, finance          | support design                 |
-| OD-SUP-07 | Refund and credit approval thresholds                      | by amount                                    | agent up to a low threshold, `FIN` above                                                                  | finance                         | billing workflow               |
-| OD-SUP-08 | Release cadence and freeze criteria                        | continuous / scheduled                       | continuous for low risk, scheduled for high risk, freeze by declared conditions                           | product owner, SRE              | release plan                   |
-| OD-SUP-09 | Vendor security attestations required                      | none / specific reports                      | evidence of recognized security attestation or equivalent questionnaire                                   | security officer, legal         | vendor onboarding              |
-| OD-SUP-10 | Targets for operations metrics                             | after baseline                               | propose after two quarterly cycles                                                                        | engineering lead                | dashboards                     |
-| OD-SUP-11 | In-house support vs outsourced tier 1                      | in-house / outsourced                        | in-house initially                                                                                        | product owner                   | staffing                       |
+| Id | Question | Options | Default proposal `[PROP]` | Decides | Blocks |
+| --- | --- | --- | --- | --- | --- |
+| OD-SUP-01 | On-call rotation structure and sizing | follow-the-sun / single region / best-effort | primary plus secondary, size set by actual team | engineering lead, HR | on-call launch |
+| OD-SUP-02 | Named privacy lead and security officer roles | assign internal / external | internal named roles | leadership | incident and privacy workflows |
+| OD-SUP-03 | Acknowledgment, update and resolution targets per severity | as section 6 qualitative / numeric | Sev 1 ack 5 minutes, first update within 30 minutes, then every 30; Sev 2 ack 15 minutes, update every 60 | engineering lead, product owner | incident process, status page |
+| OD-SUP-04 | Breach notification and data-subject-request deadlines | jurisdiction-specific | follow the strictest applicable legal timeframe, confirmed by legal | legal, privacy lead | RB-SEC-04, RB-PRV-\* |
+| OD-SUP-05 | Maintenance notice lead time | hours / days | days for user-impacting maintenance | product owner | status policy |
+| OD-SUP-06 | Support channels, hours and per-plan SLAs | email only / plus chat and phone | email and in-app first; chat for paid plans | product owner, finance | support design |
+| OD-SUP-07 | Refund and credit approval thresholds | by amount | agent up to a low threshold, `FIN` above | finance | billing workflow |
+| OD-SUP-08 | Release cadence and freeze criteria | continuous / scheduled | continuous for low risk, scheduled for high risk, freeze by declared conditions | product owner, SRE | release plan |
+| OD-SUP-09 | Vendor security attestations required | none / specific reports | evidence of recognized security attestation or equivalent questionnaire | security officer, legal | vendor onboarding |
+| OD-SUP-10 | Targets for operations metrics | after baseline | propose after two quarterly cycles | engineering lead | dashboards |
+| OD-SUP-11 | In-house support vs outsourced tier 1 | in-house / outsourced | in-house initially | product owner | staffing |
 
 ### 20. Risks
 
-| Id         | Risk                                                    | Mitigation                                                   |
-| ---------- | ------------------------------------------------------- | ------------------------------------------------------------ |
-| RSK-SUP-01 | Alert fatigue leads to missed Sev 1                     | symptom-based paging, weekly alert review, precision metric  |
-| RSK-SUP-02 | Runbooks rot                                            | verification metadata, game days, postmortem checks          |
-| RSK-SUP-03 | Support access leaks personal data                      | role-scoped views, masking, audit, impersonation limits      |
-| RSK-SUP-04 | Single vendor outage cascades                           | concentration review, fallbacks, exit plans                  |
-| RSK-SUP-05 | Data operation damages production data                  | dry runs, approvals, restore point, idempotency, audit       |
-| RSK-SUP-06 | Status page unavailable during platform outage          | separate hosting and domain                                  |
+| Id | Risk | Mitigation |
+| --- | --- | --- |
+| RSK-SUP-01 | Alert fatigue leads to missed Sev 1 | symptom-based paging, weekly alert review, precision metric |
+| RSK-SUP-02 | Runbooks rot | verification metadata, game days, postmortem checks |
+| RSK-SUP-03 | Support access leaks personal data | role-scoped views, masking, audit, impersonation limits |
+| RSK-SUP-04 | Single vendor outage cascades | concentration review, fallbacks, exit plans |
+| RSK-SUP-05 | Data operation damages production data | dry runs, approvals, restore point, idempotency, audit |
+| RSK-SUP-06 | Status page unavailable during platform outage | separate hosting and domain |
 | RSK-SUP-07 | Support overwhelmed during assessment day or mass issue | priority lanes, pre-registered contacts, mass-issue workflow |
-| RSK-SUP-08 | Breach notification deadline missed                     | clock tracked from awareness, legal on-call, RB-SEC-04       |
+| RSK-SUP-08 | Breach notification deadline missed | clock tracked from awareness, legal on-call, RB-SEC-04 |
 
 ### 21. Acceptance criteria (testable)
 
@@ -920,25 +920,25 @@ Status: intended plan for keeping the complete product healthy over its life. No
 
 #### 2.1 Maintenance classes
 
-| Class       | Definition                       | Examples                                                                  | Planning                             |
-| ----------- | -------------------------------- | ------------------------------------------------------------------------- | ------------------------------------ |
-| Corrective  | fix defects                      | bug fixes, regressions                                                    | defect process (doc 06/02 section 7) |
-| Preventive  | reduce future failures           | refactors with tests, alert tuning, flaky test fixes, query tuning        | tech-debt backlog (section 5)        |
-| Adaptive    | respond to environment changes   | runtime/framework/browser/OS updates, provider API changes, legal changes | dependency and vendor calendars      |
-| Perfective  | improve non-functional qualities | performance, accessibility, usability polish                              | quarterly health review              |
-| Operational | keep running                     | certificate renewals, key rotation, capacity, backups, data operations    | runbooks and scheduled jobs          |
+| Class | Definition | Examples | Planning |
+| --- | --- | --- | --- |
+| Corrective | fix defects | bug fixes, regressions | defect process (doc 06/02 section 7) |
+| Preventive | reduce future failures | refactors with tests, alert tuning, flaky test fixes, query tuning | tech-debt backlog (section 5) |
+| Adaptive | respond to environment changes | runtime/framework/browser/OS updates, provider API changes, legal changes | dependency and vendor calendars |
+| Perfective | improve non-functional qualities | performance, accessibility, usability polish | quarterly health review |
+| Operational | keep running | certificate renewals, key rotation, capacity, backups, data operations | runbooks and scheduled jobs |
 
 #### 2.2 Maintenance calendar (cadence names, no dates)
 
-| Cadence     | Activities                                                                                                                                                                                                               | Owner role                                         |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------- |
-| continuous  | automated dependency alerts, vulnerability scanning, error tracking triage, secret scanning                                                                                                                              | engineering                                        |
-| weekly      | alert review, flaky-test review, dependency update batch merge window, support top-issues review, stale PR sweep                                                                                                         | tech lead / SRE                                    |
-| monthly     | error-budget review, capacity and cost review, incident aggregate review, vendor status review, documentation freshness report, defect aging review                                                                      | engineering lead, SRE                              |
-| per release | release record, changelog, flag cleanup check, migration contract-phase scheduling                                                                                                                                       | release manager                                    |
-| quarterly   | restore drill, access review, vendor review, FinOps review, quarterly health review (section 11), threat-model refresh for changed areas, performance baseline re-measure, suite health review, accessibility audit pass | engineering lead, SRE, security officer            |
-| semiannual  | full rebuild-from-IaC drill, game day, key and certificate inventory audit, license audit                                                                                                                                | SRE, security officer                              |
-| annual      | penetration test, architecture and ADR review, disaster recovery plan review, vendor exit tabletop, end-of-life review of the technology stack, policy review (privacy, retention, AI)                                   | architecture owner, security officer, privacy lead |
+| Cadence | Activities | Owner role |
+| --- | --- | --- |
+| continuous | automated dependency alerts, vulnerability scanning, error tracking triage, secret scanning | engineering |
+| weekly | alert review, flaky-test review, dependency update batch merge window, support top-issues review, stale PR sweep | tech lead / SRE |
+| monthly | error-budget review, capacity and cost review, incident aggregate review, vendor status review, documentation freshness report, defect aging review | engineering lead, SRE |
+| per release | release record, changelog, flag cleanup check, migration contract-phase scheduling | release manager |
+| quarterly | restore drill, access review, vendor review, FinOps review, quarterly health review (section 11), threat-model refresh for changed areas, performance baseline re-measure, suite health review, accessibility audit pass | engineering lead, SRE, security officer |
+| semiannual | full rebuild-from-IaC drill, game day, key and certificate inventory audit, license audit | SRE, security officer |
+| annual | penetration test, architecture and ADR review, disaster recovery plan review, vendor exit tabletop, end-of-life review of the technology stack, policy review (privacy, retention, AI) | architecture owner, security officer, privacy lead |
 
 #### 2.3 Maintenance work intake
 
@@ -960,14 +960,14 @@ Applies with doc 03 (engineering standards) section 9. Build files (`package.jso
 
 #### 4.1 Classes and handling
 
-| Class                                      | Handling                                                                                                                                    | Cadence                                                      |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| Security patch (exploitable high/critical) | out-of-band, fast path with targeted tests; severity targets in doc 03 section 9.2                                                          | continuous                                                   |
-| Patch and minor (non-security)             | automated PR batch, CI must be green, merged by reviewer in the weekly window; grouped by ecosystem to limit noise                          | weekly                                                       |
-| Major version                              | planned task with ADR if architectural effect: read changelog and migration guide, spike in a branch, update tests, canary rollout          | scheduled by currency matrix, at least before end-of-support |
-| Runtime (Node, PostgreSQL major, OS)       | project with staging soak, perf comparison, rollback plan; PostgreSQL major uses blue/green or logical replication (doc 07/01 section 11.4) | annual review, ahead of end-of-support                       |
-| Transitive-only vulnerability              | resolved via override or parent upgrade; exception recorded if no fix exists                                                                | continuous                                                   |
-| Provider SDK/API versions                  | tracked in vendor register; adapter tests against provider sandbox                                                                          | monthly review                                               |
+| Class | Handling | Cadence |
+| --- | --- | --- |
+| Security patch (exploitable high/critical) | out-of-band, fast path with targeted tests; severity targets in doc 03 section 9.2 | continuous |
+| Patch and minor (non-security) | automated PR batch, CI must be green, merged by reviewer in the weekly window; grouped by ecosystem to limit noise | weekly |
+| Major version | planned task with ADR if architectural effect: read changelog and migration guide, spike in a branch, update tests, canary rollout | scheduled by currency matrix, at least before end-of-support |
+| Runtime (Node, PostgreSQL major, OS) | project with staging soak, perf comparison, rollback plan; PostgreSQL major uses blue/green or logical replication (doc 07/01 section 11.4) | annual review, ahead of end-of-support |
+| Transitive-only vulnerability | resolved via override or parent upgrade; exception recorded if no fix exists | continuous |
+| Provider SDK/API versions | tracked in vendor register; adapter tests against provider sandbox | monthly review |
 
 #### 4.2 Upgrade procedure
 
@@ -1012,19 +1012,19 @@ Id, title, class, module, linked `FR-`/ADR, risk (S1 to S4 style), interest desc
 
 ### 6. Code and data hygiene tasks
 
-| Task                                        | Cadence                            | Notes                                                                                   |
-| ------------------------------------------- | ---------------------------------- | --------------------------------------------------------------------------------------- |
-| Remove stale feature flags                  | per release, reported quarterly    | flag lifecycle (doc 03 section 10)                                                      |
-| Remove dead code, unused exports and routes | quarterly                          | use coverage plus usage telemetry; unused public API versions follow deprecation policy |
-| Remove unused tables and columns            | quarterly                          | contract phase of expand/contract only                                                  |
-| Migrations squash/baseline                  | annual `[PROP]`, only with ADR     | history stays in repository; ledger helper still validates immutability                 |
-| Index and query review                      | quarterly                          | slow query log, unused index report, bloat report                                       |
-| Test suite health                           | quarterly                          | duplicates, slow tests, quarantined tests (doc 06/02 section 17)                        |
-| Seed data and fixtures refresh              | per release when schema changes    | synthetic data only                                                                     |
-| Content and taxonomy upkeep                 | per cadence in owning module       | skills taxonomy, job categories, countries, certificate definitions, translations       |
-| Generated registers and docs freshness      | per release                        | stale generated file fails CI (doc 03 section 8)                                        |
-| Secret and certificate rotation             | per cadence in doc 07/01 section 9 | inventory audit semiannual                                                              |
-| Access recertification                      | quarterly                          | doc 07/02 section 15                                                                    |
+| Task | Cadence | Notes |
+| --- | --- | --- |
+| Remove stale feature flags | per release, reported quarterly | flag lifecycle (doc 03 section 10) |
+| Remove dead code, unused exports and routes | quarterly | use coverage plus usage telemetry; unused public API versions follow deprecation policy |
+| Remove unused tables and columns | quarterly | contract phase of expand/contract only |
+| Migrations squash/baseline | annual `[PROP]`, only with ADR | history stays in repository; ledger helper still validates immutability |
+| Index and query review | quarterly | slow query log, unused index report, bloat report |
+| Test suite health | quarterly | duplicates, slow tests, quarantined tests (doc 06/02 section 17) |
+| Seed data and fixtures refresh | per release when schema changes | synthetic data only |
+| Content and taxonomy upkeep | per cadence in owning module | skills taxonomy, job categories, countries, certificate definitions, translations |
+| Generated registers and docs freshness | per release | stale generated file fails CI (doc 03 section 8) |
+| Secret and certificate rotation | per cadence in doc 07/01 section 9 | inventory audit semiannual |
+| Access recertification | quarterly | doc 07/02 section 15 |
 
 ### 7. Deprecation policy
 
@@ -1049,13 +1049,13 @@ stateDiagram-v2
   Deprecated --> Active: deprecation reversed with notice
 ```
 
-| Stage             | What happens                                                                                                                                              | Controls                                    |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| Announce          | changelog, in-app notice, email to affected users/integrators identified via usage telemetry, docs banner, status/developer announcement                  | announcement text reviewed by product owner |
-| Deprecated        | feature works; new use discouraged or blocked for new tenants; API returns `Deprecation` and `Sunset` headers and logs usage per caller; warnings in SDKs | usage dashboard by caller                   |
-| Migration support | migration guide, tooling or export, support macro, office hours for integrators                                                                           | tickets tagged `deprecation`                |
-| Sunset            | feature read-only or limited, final reminder, final export offered                                                                                        | blocked only after remaining-usage review   |
-| Removal           | code, routes, flags, jobs, tables or columns removed via contract phase; docs and KB redirected; data retained or deleted per retention policy            | removal PR links decision; export done      |
+| Stage | What happens | Controls |
+| --- | --- | --- |
+| Announce | changelog, in-app notice, email to affected users/integrators identified via usage telemetry, docs banner, status/developer announcement | announcement text reviewed by product owner |
+| Deprecated | feature works; new use discouraged or blocked for new tenants; API returns `Deprecation` and `Sunset` headers and logs usage per caller; warnings in SDKs | usage dashboard by caller |
+| Migration support | migration guide, tooling or export, support macro, office hours for integrators | tickets tagged `deprecation` |
+| Sunset | feature read-only or limited, final reminder, final export offered | blocked only after remaining-usage review |
+| Removal | code, routes, flags, jobs, tables or columns removed via contract phase; docs and KB redirected; data retained or deleted per retention policy | removal PR links decision; export done |
 
 #### 7.3 Minimum notice periods `[PROP]`
 
@@ -1228,67 +1228,67 @@ Build tooling, CI providers and package registries are on the horizon register; 
 
 ### 13. Sustainability metrics
 
-| Metric                                 | Definition / formula                                                     | Owner role       |
-| -------------------------------------- | ------------------------------------------------------------------------ | ---------------- |
-| Maintenance capacity share             | maintenance and debt effort / total engineering effort per cycle         | engineering lead |
-| Dependency lag                         | dependencies behind latest supported major / total                       | tech lead        |
-| Items past end-of-support              | EOL register entries beyond milestone without exception                  | tech lead        |
-| Mean time to patch (security)          | disclosure to production per severity                                    | security officer |
-| Debt backlog age                       | median and p90 age of open high-risk debt                                | engineering lead |
-| Debt interest trend                    | tickets labelled debt-slowdown per cycle                                 | tech lead        |
-| Docs freshness                         | docs within verification interval / total owned docs                     | doc owners       |
-| Runbook currency                       | runbooks verified within interval / total                                | SRE              |
-| Bus-factor coverage                    | critical areas with at least two qualified people / total critical areas | engineering lead |
-| Time to first merged PR (new joiner)   | join to first merged change                                              | engineering lead |
-| Flag debt                              | release flags past removal criteria / active release flags               | tech lead        |
-| Cost per MAU trend                     | monthly spend / MAU                                                      | finance, SRE     |
-| Waste ratio                            | identified waste spend / total spend                                     | SRE              |
-| Deprecation completion                 | deprecations reaching Removed on plan / total                            | product owner    |
-| Health review red items open > 1 cycle | count                                                                    | engineering lead |
+| Metric | Definition / formula | Owner role |
+| --- | --- | --- |
+| Maintenance capacity share | maintenance and debt effort / total engineering effort per cycle | engineering lead |
+| Dependency lag | dependencies behind latest supported major / total | tech lead |
+| Items past end-of-support | EOL register entries beyond milestone without exception | tech lead |
+| Mean time to patch (security) | disclosure to production per severity | security officer |
+| Debt backlog age | median and p90 age of open high-risk debt | engineering lead |
+| Debt interest trend | tickets labelled debt-slowdown per cycle | tech lead |
+| Docs freshness | docs within verification interval / total owned docs | doc owners |
+| Runbook currency | runbooks verified within interval / total | SRE |
+| Bus-factor coverage | critical areas with at least two qualified people / total critical areas | engineering lead |
+| Time to first merged PR (new joiner) | join to first merged change | engineering lead |
+| Flag debt | release flags past removal criteria / active release flags | tech lead |
+| Cost per MAU trend | monthly spend / MAU | finance, SRE |
+| Waste ratio | identified waste spend / total spend | SRE |
+| Deprecation completion | deprecations reaching Removed on plan / total | product owner |
+| Health review red items open > 1 cycle | count | engineering lead |
 
 Targets are set after baseline (`OD-MNT-08`).
 
 ### 14. Roles
 
-| Role                          | Responsibility                                                  |
-| ----------------------------- | --------------------------------------------------------------- |
-| Engineering lead              | owns maintenance capacity, debt policy, health review           |
-| Tech lead(s) per module group | dependency upgrades, debt register, flags, module docs          |
-| SRE                           | currency of platform, drills, capacity, FinOps data             |
-| Security officer (`SAD`)      | vulnerability policy, access review, pen test                   |
-| Privacy lead                  | retention, DPAs, data operations approvals                      |
-| Product owner                 | deprecation decisions, EOL of features, health review decisions |
-| Finance partner               | FinOps review, budgets                                          |
-| Doc owners                    | freshness of their documents                                    |
+| Role | Responsibility |
+| --- | --- |
+| Engineering lead | owns maintenance capacity, debt policy, health review |
+| Tech lead(s) per module group | dependency upgrades, debt register, flags, module docs |
+| SRE | currency of platform, drills, capacity, FinOps data |
+| Security officer (`SAD`) | vulnerability policy, access review, pen test |
+| Privacy lead | retention, DPAs, data operations approvals |
+| Product owner | deprecation decisions, EOL of features, health review decisions |
+| Finance partner | FinOps review, budgets |
+| Doc owners | freshness of their documents |
 
 One person may hold several roles; no headcount is implied.
 
 ### 15. Open decisions
 
-| Id        | Question                                                    | Options                             | Default proposal `[PROP]`                                    | Decides                         | Blocks              |
-| --------- | ----------------------------------------------------------- | ----------------------------------- | ------------------------------------------------------------ | ------------------------------- | ------------------- |
-| OD-MNT-01 | Reserved maintenance capacity share                         | fixed share / per-cycle negotiation | fixed minority share, reviewed quarterly                     | engineering lead, product owner | planning            |
-| OD-MNT-02 | Allowed dependency lag                                      | one major / two majors / n.a.       | one major behind latest supported                            | tech lead                       | health review       |
-| OD-MNT-03 | Debt ceiling thresholds                                     | numeric after baseline              | set after first quarterly review                             | engineering lead                | debt policy         |
-| OD-MNT-04 | Deprecation notice periods                                  | per class                           | section 7.3 defaults, contract terms override                | product owner, legal            | deprecation process |
-| OD-MNT-05 | Bus-factor target                                           | two / three for critical            | two for all, three for security and database                 | engineering lead                | continuity plan     |
-| OD-MNT-06 | EOL start threshold                                         | multiplier                          | 1.5 x lead time                                              | tech lead                       | horizon register    |
-| OD-MNT-07 | Maintain a platform wind-down template                      | yes / no                            | yes, annual review                                           | leadership                      | EOL planning        |
-| OD-MNT-08 | Targets for sustainability metrics                          | after baseline                      | propose after two quarterly cycles                           | engineering lead                | dashboards          |
-| OD-MNT-09 | Dependency update automation and its configuration location | tool choice                         | automated PR batches; config as an owner-approved build file | repository owner                | upgrade flow        |
+| Id | Question | Options | Default proposal `[PROP]` | Decides | Blocks |
+| --- | --- | --- | --- | --- | --- |
+| OD-MNT-01 | Reserved maintenance capacity share | fixed share / per-cycle negotiation | fixed minority share, reviewed quarterly | engineering lead, product owner | planning |
+| OD-MNT-02 | Allowed dependency lag | one major / two majors / n.a. | one major behind latest supported | tech lead | health review |
+| OD-MNT-03 | Debt ceiling thresholds | numeric after baseline | set after first quarterly review | engineering lead | debt policy |
+| OD-MNT-04 | Deprecation notice periods | per class | section 7.3 defaults, contract terms override | product owner, legal | deprecation process |
+| OD-MNT-05 | Bus-factor target | two / three for critical | two for all, three for security and database | engineering lead | continuity plan |
+| OD-MNT-06 | EOL start threshold | multiplier | 1.5 x lead time | tech lead | horizon register |
+| OD-MNT-07 | Maintain a platform wind-down template | yes / no | yes, annual review | leadership | EOL planning |
+| OD-MNT-08 | Targets for sustainability metrics | after baseline | propose after two quarterly cycles | engineering lead | dashboards |
+| OD-MNT-09 | Dependency update automation and its configuration location | tool choice | automated PR batches; config as an owner-approved build file | repository owner | upgrade flow |
 
 ### 16. Risks
 
-| Id         | Risk                                                  | Mitigation                                                         |
-| ---------- | ----------------------------------------------------- | ------------------------------------------------------------------ |
-| RSK-MNT-01 | Maintenance squeezed out by feature pressure          | reserved capacity, health review escalation of red items           |
-| RSK-MNT-02 | Unnoticed end-of-support of a runtime or provider API | horizon register with lead time rule, model/provider pinning       |
-| RSK-MNT-03 | Knowledge concentrated in few people                  | bus-factor register, pairing, key-person-out exercise              |
-| RSK-MNT-04 | Documentation drifts from intent and from code        | docs-as-code checks, freshness reports, divergence rule            |
-| RSK-MNT-05 | Deprecations break integrators                        | notice periods, usage telemetry, contract tests until removal      |
-| RSK-MNT-06 | Build-file restriction delays urgent upgrades         | owner-approved fast path for security patches, pre-agreed approver |
-| RSK-MNT-07 | Cost drift unnoticed in media and AI usage            | monthly review, unit economics, caps                               |
-| RSK-MNT-08 | Quarterly review becomes ritual without action        | red-item escalation rule, annual checklist review                  |
+| Id | Risk | Mitigation |
+| --- | --- | --- |
+| RSK-MNT-01 | Maintenance squeezed out by feature pressure | reserved capacity, health review escalation of red items |
+| RSK-MNT-02 | Unnoticed end-of-support of a runtime or provider API | horizon register with lead time rule, model/provider pinning |
+| RSK-MNT-03 | Knowledge concentrated in few people | bus-factor register, pairing, key-person-out exercise |
+| RSK-MNT-04 | Documentation drifts from intent and from code | docs-as-code checks, freshness reports, divergence rule |
+| RSK-MNT-05 | Deprecations break integrators | notice periods, usage telemetry, contract tests until removal |
+| RSK-MNT-06 | Build-file restriction delays urgent upgrades | owner-approved fast path for security patches, pre-agreed approver |
+| RSK-MNT-07 | Cost drift unnoticed in media and AI usage | monthly review, unit economics, caps |
+| RSK-MNT-08 | Quarterly review becomes ritual without action | red-item escalation rule, annual checklist review |
 
 ### 17. Acceptance criteria (testable)
 

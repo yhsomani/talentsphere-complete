@@ -195,7 +195,7 @@ Organization setup
 **Built today (each step read from `apps/web/src`, `apps/api/src`, `packages/domain/src` on 2026-12-09, `955bbe4`; a read of the source, not a test result):**
 
 | Step | State | Evidence |
-| ---- | ----- | -------- |
+| --- | --- | --- |
 | Organization setup | Built, restricted when deployed | `HiringPage.tsx` lists `GET /api/v1/organizations/mine` and creates one with `POST /api/v1/organizations`. `ORGANIZATION_CREATION` defaults to `admins_only` in staging and production (a platform admin creates the organisation and adds its people, ADR-041) |
 | Job creation | Built | `POST /api/v1/jobs` from `HiringPage.tsx` |
 | Publish readiness | Partly | Publishing is `PATCH /api/v1/jobs/:id/status`: `transitionJobStatus` enforces who may act and which moves are legal (BR-11, BR-12), and `assertJobPlanAllowsPublishing` enforces the plan limit. There is no check that a job's content is complete; the readiness validator in the domain (`validateCoursePublishReadiness`) covers courses only. Publishing also creates job alerts for matching saved searches |
@@ -224,7 +224,7 @@ Create tenant
 **Built today (each step searched in `apps/web/src`, `apps/api/src`, `packages/domain/src` and `supabase/migrations` on 2026-12-09, `0351bd6`; a read of the source, not a test result):**
 
 | Step | State | Evidence |
-| ---- | ----- | -------- |
+| --- | --- | --- |
 | Create tenant | Partly | There is no institution type. An institution is an ordinary organisation, which a platform admin creates (`ORGANIZATION_CREATION` defaults to `admins_only`, ADR-041); the `institution_admin` role exists and counts only for an owner or admin of that organisation (`administersInstitution`, `alumni-routes.ts`) |
 | Configure programs, manage seats/users | Not built | No program, cohort or seat model exists in the API, domain or migrations. The alumni code says seat codes "are not issued or checked by anything yet", so a seat is confirmed by an administrator |
 | Assign learning | Not built | Learners enrol themselves (`POST /api/v1/courses/:id/enroll`, `LearningPage.tsx`); nothing assigns a course to a person or batch |
@@ -263,7 +263,7 @@ Refresh/back/forward/mobile interruption must not cause silent data loss.
 **Built today (read from `apps/web/src/lib/api.ts` and `apps/api/src/server.ts` on 2026-12-09, `8867927`):**
 
 | Status | In the web app |
-| ------ | -------------- |
+| --- | --- |
 | 401 | Done. A 401 while signed in clears the session and redirects to `/login?return=<current path>`; the sign-in page says why. Login itself uses a plain `fetch`, so a wrong password is not a "session expired". |
 | 403 | No shared screen. `api.ts` deliberately leaves 403 to the caller; `HiringJobPage`, `ConversationPage` and `ReferencePage` treat 403 and 404 alike, and `ProfilePage` hides sections the role cannot use. |
 | 404 | Done for unknown routes (`NotFoundPage`, catch-all route in `App.tsx`). A missing record is handled per page. |

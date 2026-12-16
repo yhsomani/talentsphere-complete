@@ -9,7 +9,7 @@
 This section states what the code enforces at `466ba74`, with evidence. The numbered sections below remain requirements.
 
 | Control | As built | Evidence | Open gap |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Browser session | Signed HMAC token in the httpOnly `ts_session` cookie (`SameSite=Lax`, `Path=/api`, `Secure` when deployed, 24 h). API clients may send `Authorization: Bearer`; Bearer wins over the cookie. A browser call (one carrying `Origin` or the CSRF header) never gets the token in a response body; a plain API client does | `apps/api/src/session-cookie.ts` `mayReturnTokenInBody`; ADR-019, ADR-035 | none known (GAP-002 closed) |
 | CSRF | A cookie-authenticated unsafe request must carry `X-TalentSphere-CSRF: 1` and, when the browser sends `Origin`, an allowed origin | `session-cookie.ts`; `apps/web/src/lib/api.ts` | No CSRF-specific test suite (GAP-082) |
 | Password hashing | PBKDF2-SHA512, 210,000 iterations (deployed floor enforced), older hashes upgraded at login, decoy hash for unknown emails. Sign-in is limited per address and email, and per address alone at twice that budget (20 unsuccessful sign-ins from one address in 15 minutes by default; IPv6 addresses count by their /64; successful sign-ins do not count), checked before any hashing | `packages/domain/src/auth.ts` (`loginAttemptsPerAddressMax`); `packages/config/src/env.ts` | No load test of hashing under attack (GAP-007 follow-up) |

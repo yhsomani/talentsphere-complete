@@ -23,7 +23,7 @@ Rules are not duplicated inside feature prose. A feature references the relevant
 ## Canonical rules
 
 | ID | Rule |
-|---|---|
+| --- | --- |
 | BR-01 | Only `ROLE_RECRUITER`/`ROLE_ADMIN` may create/edit job postings |
 | BR-02 | Only `ROLE_USER` may submit applications; recruiters may not apply |
 | BR-03 | Candidates review own applications only; recruiters all for their companies |
@@ -276,7 +276,7 @@ Rules are not duplicated inside feature prose. A feature references the relevant
 ## Migration rules (MIG-01 to MIG-08)
 
 | ID | Rule |
-|---|---|
+| --- | --- |
 | MIG-01 | Imported data becomes project-owned; user may edit/delete/replace/export |
 | MIG-02 | Migration is one-way and user-initiated; no continuous sync by default |
 | MIG-03 | Migration never auto-publishes; imported posts land as drafts |
@@ -307,7 +307,7 @@ _Former file: `docs/registries/WORKFLOWS_AND_BUSINESS_RULES.md`._
 ### Where each topic lives
 
 | Topic | Canonical location |
-|---|---|
+| --- | --- |
 | Journeys J-01 to J-28, persona map, detailed J-02 and J-26 diagrams | [`../experience/JOURNEY_REGISTRY.md`](../experience/JOURNEY_REGISTRY.md) |
 | Workflow register WF-01 to WF-66 and integrity traces WIT-001 to WIT-025 | [`docs/SSOT.md`](../SSOT.md), Part V, §10 |
 | State machines and their invariants | [`docs/SSOT.md`](../SSOT.md), Part V, §10 (§18.1 to §18.3 of the source corpus) |

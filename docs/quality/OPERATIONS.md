@@ -135,23 +135,23 @@ repository actually requires today.
 
 ### Required configuration
 
-| Variable                       | Production rule                                                               |
-| ------------------------------ | ----------------------------------------------------------------------------- |
-| `TOKEN_SECRET`                 | Required, ≥ 32 random characters. Rotating it signs everyone out.            |
-| `DATABASE_URL`                 | Required; not the local default.                                              |
-| `STORAGE`                      | `pg` (default). `memory` is refused in production and staging.                |
-| `PORT`, `HOST`                 | Listen port (default 4000) and bind address (default `0.0.0.0`) of the API (`apps/api/src/index.ts`). |
-| `APP_VERSION`                  | Version string returned by the health endpoints (default `0.1.0`); set it per release if you want it to be meaningful. |
-| `PASSWORD_PBKDF2_ITERATIONS`   | Optional. PBKDF2-SHA512 work factor; unset uses the 210,000 default (`packages/domain/src/auth.ts`). The schema rejects values under 1000, and deployed boot refuses any value under 210,000. |
-| `CORS_ALLOWED_ORIGINS`         | The web origin(s); localhost is refused in production.                        |
-| `BILLING_MODE`                 | `disabled` (default), `simulated` (no payment; refused in production), or `stripe` (configured provider). |
-| `ORGANIZATION_CREATION`        | `admins_only` or `self_serve`. Unset: `admins_only` in staging and production, `self_serve` in development and test (ADR-041). Under `admins_only` a platform admin creates each employer's organization and adds its people. |
-| `BILLING_WEBHOOK_SECRET`       | Unset ⇒ the billing webhook answers 503 to everything.                        |
+| Variable | Production rule |
+| --- | --- |
+| `TOKEN_SECRET` | Required, ≥ 32 random characters. Rotating it signs everyone out. |
+| `DATABASE_URL` | Required; not the local default. |
+| `STORAGE` | `pg` (default). `memory` is refused in production and staging. |
+| `PORT`, `HOST` | Listen port (default 4000) and bind address (default `0.0.0.0`) of the API (`apps/api/src/index.ts`). |
+| `APP_VERSION` | Version string returned by the health endpoints (default `0.1.0`); set it per release if you want it to be meaningful. |
+| `PASSWORD_PBKDF2_ITERATIONS` | Optional. PBKDF2-SHA512 work factor; unset uses the 210,000 default (`packages/domain/src/auth.ts`). The schema rejects values under 1000, and deployed boot refuses any value under 210,000. |
+| `CORS_ALLOWED_ORIGINS` | The web origin(s); localhost is refused in production. |
+| `BILLING_MODE` | `disabled` (default), `simulated` (no payment; refused in production), or `stripe` (configured provider). |
+| `ORGANIZATION_CREATION` | `admins_only` or `self_serve`. Unset: `admins_only` in staging and production, `self_serve` in development and test (ADR-041). Under `admins_only` a platform admin creates each employer's organization and adds its people. |
+| `BILLING_WEBHOOK_SECRET` | Unset ⇒ the billing webhook answers 503 to everything. |
 | `AUTH_RATE_LIMIT_MAX_REQUESTS` | Login attempts per IP+email and sign-ups per IP per window (default 10). Unsuccessful sign-ins from one IP (an IPv6 /64), whatever the email, are capped at twice this (default 20 per 15 minutes, GAP-007); successful ones do not count. |
-| `AUTH_ACCOUNT_FAILURE_MAX`     | Failed sign-ins per account (any address) per 15 minutes before 429 (default 50). |
+| `AUTH_ACCOUNT_FAILURE_MAX` | Failed sign-ins per account (any address) per 15 minutes before 429 (default 50). |
 | `RATE_LIMIT_MAX_REQUESTS` / `RATE_LIMIT_WINDOW_MS` | Global limiter per signed-in account (per address when anonymous); default 300 per minute. |
-| `TRUST_PROXY`                  | **Required behind a load balancer** (e.g. `1`): otherwise every anonymous client shares the proxy's address and one rate-limit bucket. |
-| `LOG_LEVEL`                    | `info` (default). `debug` and `trace` are refused in production and staging (GAP-227): verbose logs can carry personal data. The compose files set it to `info` unless `LOG_LEVEL` is exported (GAP-227). |
+| `TRUST_PROXY` | **Required behind a load balancer** (e.g. `1`): otherwise every anonymous client shares the proxy's address and one rate-limit bucket. |
+| `LOG_LEVEL` | `info` (default). `debug` and `trace` are refused in production and staging (GAP-227): verbose logs can carry personal data. The compose files set it to `info` unless `LOG_LEVEL` is exported (GAP-227). |
 
 `apps/api/src/index.ts` refuses to start in a deployed environment when a **checked**
 rule is broken and prints which ones (`productionConfigProblems()` in
