@@ -91,6 +91,11 @@ jobs:
       - name: Verify migration history guard
         run: node --test scripts/tests/migration-integrity.test.mjs
 
+      # Unit tests for the import-boundary rules that `pnpm lint` enforces
+      # (docs/ARCHITECTURE.md §7, INVARIANT-003/005).
+      - name: Verify architecture boundary rules
+        run: node --test scripts/tests/architecture-rules.test.mjs
+
       # The historical migrations rely on Supabase Auth identity functions,
       # while TalentSphere currently issues Fastify-owned tokens. The scanner
       # must continue flagging these dependencies until an approved hosted
