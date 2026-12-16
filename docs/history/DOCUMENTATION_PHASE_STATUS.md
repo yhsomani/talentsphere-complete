@@ -1,5 +1,7 @@
 # Documentation remediation specification and file-by-file plan
 
+> **Moved to `docs/history/` on 2026-12-16 (owner decision D3).** The plan was never ratified. It is kept in full as a record of the 2026-12-13 to 2026-12-15 documentation programme; it is not current governance. Current rules are in [`../governance/GOVERNANCE.md`](../governance/GOVERNANCE.md) and [`../INDEX.md`](../INDEX.md). Former path: `docs/governance/DOCUMENTATION_PHASE_STATUS.md`.
+>
 > **Status: DRAFT PLAN — not ratified and not implementation authorization.**
 > **Assessment baseline:** `main` at `96b5308620e417df97b28b84422935b516c94899`, inspected 2026-12-13 (includes owner-merged PRs #297–#301).
 > **Scope:** documentation governance and documentation content only. This plan does not authorize product changes, application-code changes, SQL migrations, tests, dependencies, build configuration, CI/workflow changes, deployment changes or repository settings.
@@ -41,7 +43,7 @@ Commit comparisons show that current main has advanced substantially beyond thes
 
 | Finding | Current record | Disposition for this programme |
 | --- | --- | --- |
-| ADR identity collision | C-13; SSOT `ADR-001..013` and ARCHITECTURE `ADR-001..011` reuse 11 numbers for different decisions. The detailed records `ADR-015..049` remain in DECISIONS.md; ADR-049 is recorded as accepted in the current source. | Source-qualified inventory is recorded in [IDENTIFIER_CROSSWALK.md](IDENTIFIER_CROSSWALK.md). Keep C-13 open; do not rename or create new prefixes without an owner decision. |
+| ADR identity collision | C-13; SSOT `ADR-001..013` and ARCHITECTURE `ADR-001..011` reuse 11 numbers for different decisions. The detailed records `ADR-015..049` remain in DECISIONS.md; ADR-049 is recorded as accepted in the current source. | Source-qualified inventory is recorded in [IDENTIFIER_CROSSWALK.md](../governance/IDENTIFIER_CROSSWALK.md). Keep C-13 open; do not rename or create new prefixes without an owner decision. |
 | GAP identity collision | C-23; current row scan confirms 38 SSOT gap rows, 143 governance gap rows and 25 exact numeric overlaps (`001..014`, `020..030`). | Preserve IDs and source-qualified citation rules. The crosswalk inventories rows; it does not create aliases or resolve semantic conflicts. |
 | Feature dependency ordering | Recomputed from all 173 FEATURE_REGISTRY rows: all dependency IDs resolve; one cycle (`F-45 ↔ F-115`) and 24 prerequisite-later-than-dependent findings remain. Five rows use bounded phase ranges, four use slash-multi labels, five use open-ended `PhN+` labels and F-38/F-39 have no phase. Five dependency edges touch slash-multi labels and remain sequencing-ambiguous. | GAP-273 remains open. The owner must decide which phase/dependency is wrong; this programme does not alter the feature roadmap. |
 | Feature/business-rule/journey identity | Recomputed: 173 unique feature rows, 248 business-rule rows, and 28 journey rows. BR-01..BR-35 are displayed with two digits although the registry prose says BR-001..BR-248. | Preserve current spellings. C-9 and any semantic mismatch between SSOT rule summaries and canonical BR text remain owner/reconciliation work. |
@@ -122,7 +124,7 @@ Rules:
 
 ### 3.3 Identifier policy and migration safety
 
-No new global namespaces are adopted by this programme. The current source-qualified inventory is in [IDENTIFIER_CROSSWALK.md](IDENTIFIER_CROSSWALK.md), recomputed from the canonical owner documents at the assessment baseline.
+No new global namespaces are adopted by this programme. The current source-qualified inventory is in [IDENTIFIER_CROSSWALK.md](../governance/IDENTIFIER_CROSSWALK.md), recomputed from the canonical owner documents at the assessment baseline.
 
 Migration and citation rules:
 
@@ -449,7 +451,7 @@ The remediation specification and file-by-file sequence were recorded in this do
 
 > **Status: working record (2026-12-10).** It says honestly how far the documentation-only audit has got, which existing document plays the role of each register, and where to resume. It is not a requirements source and no gate below has been signed off by the owner.
 >
-> **Scope rule in force.** Documentation only. No application code, tests, configuration, workflows, `deploy/` or dependency files are changed; a finding that needs such a change becomes a row in [`GAP_REGISTER.md`](GAP_REGISTER.md). Existing documents are treated as evidence to check against code, not as authority.
+> **Scope rule in force.** Documentation only. No application code, tests, configuration, workflows, `deploy/` or dependency files are changed; a finding that needs such a change becomes a row in [`GAP_REGISTER.md`](../governance/GAP_REGISTER.md). Existing documents are treated as evidence to check against code, not as authority.
 
 ## How the work has been done, and its main limit
 
@@ -476,13 +478,13 @@ One agent has done discovery, authorship and verification, working through the r
 | Requested register | Existing home | Gap |
 | --- | --- | --- |
 | Document inventory and verification | [`../INDEX.md`](../INDEX.md) (canonical set); [`../mindmap/quality/DOC_CODE_RECONCILIATION.md`](../mindmap/quality/DOC_CODE_RECONCILIATION.md) (generated) | No per-file verification status table. |
-| Conflict register | [`GOVERNANCE.md`](GOVERNANCE.md) C-xx; [`../system-model/03-conflicts-conditions-audit.md`](../system-model/03-conflicts-conditions-audit.md) (dated 2026-10-23) | The system-model copy is a snapshot. |
-| Gap register | [`GAP_REGISTER.md`](GAP_REGISTER.md) | None for format. |
+| Conflict register | [`GOVERNANCE.md`](../governance/GOVERNANCE.md) C-xx; [`../system-model/03-conflicts-conditions-audit.md`](../system-model/03-conflicts-conditions-audit.md) (dated 2026-10-23) | The system-model copy is a snapshot. |
+| Gap register | [`GAP_REGISTER.md`](../governance/GAP_REGISTER.md) | None for format. |
 | Feature discovery | [`../product/IDEAL_STATE_GAP_ANALYSIS.md`](../product/IDEAL_STATE_GAP_ANALYSIS.md), [`../product/TRANSFORMATION_PLAN.md`](../product/TRANSFORMATION_PLAN.md) | First pass only. |
 | Requirements and traceability | [`../registries/FEATURE_REGISTRY.md`](../registries/FEATURE_REGISTRY.md), [`../registries/BUSINESS_RULE_REGISTRY.md`](../registries/BUSINESS_RULE_REGISTRY.md), [`../experience/JOURNEY_REGISTRY.md`](../experience/JOURNEY_REGISTRY.md) | No requirement-to-test matrix was checked end to end. |
 | Decisions and architecture | [`../engineering/DECISIONS.md`](../engineering/DECISIONS.md) (ADR-015 to ADR-048), [`../ARCHITECTURE.md`](../ARCHITECTURE.md) | ADR numbering collision C-13 open. |
 | Risk and technical debt | `GAP_REGISTER.md` severities; `TRANSFORMATION_PLAN.md` risk table | No separate risk register. |
-| Remediation | [`IMPLEMENTATION_TRACKER.md`](IMPLEMENTATION_TRACKER.md) | None for format. |
+| Remediation | [`IMPLEMENTATION_TRACKER.md`](../governance/IMPLEMENTATION_TRACKER.md) | None for format. |
 | Engineering backlog | `GAP_REGISTER.md` rows marked OPEN or PARTIAL; tracker T-rows | Rows are not all in the backlog template (finding, requirement, acceptance criteria, tests). |
 | Validation | [`../quality/TESTING.md`](../quality/TESTING.md) (code); this file (docs) | Validation results for the docs are recorded in pull request descriptions, not in one file. |
 

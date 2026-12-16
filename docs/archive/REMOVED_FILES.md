@@ -909,10 +909,12 @@ The owner approved both cuts ("both"). Commit before the change: `eb166ea`. See 
 | `mindmap/catalog/modules/worker-user.md` | [`mindmap/catalog/modules/worker.md#workeruser-mod-207`](../mindmap/catalog/modules/worker.md#workeruser-mod-207) |
 | `mindmap/catalog/modules/worker-work-history.md` | [`mindmap/catalog/modules/worker.md#workerwork_history-mod-208`](../mindmap/catalog/modules/worker.md#workerwork_history-mod-208) |
 
-## 8. Moved on 2026-12-16 (dated review into `reports/`)
+## 8. Moved or removed on 2026-12-16 (owner decisions D3, D4, D5)
 
-Moved with `git mv`, so `git log --follow` shows the file's history. Content is unchanged except for link paths that the move made wrong. Decision D4 in [`reports/DOC_DISPOSITION_2026-12-15.md`](../reports/DOC_DISPOSITION_2026-12-15.md#5-owner-decisions-before-any-later-change). Commit before the change: `2098660`.
+Moves were made with `git mv`, so `git log --follow` shows each file's history; content is unchanged except for link paths that a move made wrong and a dated status note at the top of the moved plan. Decisions D3 to D5 are in [`reports/DOC_DISPOSITION_2026-12-15.md`](../reports/DOC_DISPOSITION_2026-12-15.md#5-owner-decisions-before-any-later-change). Commit before the D4 move: `2098660`.
 
 | Former path | Now at |
 |---|---|
 | `docs/engineering/FREE_FOR_DEV_REVIEW.md` | [`docs/reports/FREE_FOR_DEV_REVIEW_2026-11-27.md`](../reports/FREE_FOR_DEV_REVIEW_2026-11-27.md) |
+| `docs/governance/DOCUMENTATION_PHASE_STATUS.md` | [`docs/history/DOCUMENTATION_PHASE_STATUS.md`](../history/DOCUMENTATION_PHASE_STATUS.md) (D3: unratified plan moved to history; commit before the change `be96400`) |
+| `COMPANY.md` | Deleted (D5: six lines of `agentcompanies/v1` front matter that nothing read; the owner chose removal). Restore with `git checkout be96400 -- COMPANY.md`. |

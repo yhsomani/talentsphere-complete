@@ -2,7 +2,7 @@
 
 ## Evidence status (read first)
 
-Every figure in the run records below is a dated snapshot of the commit it names; none is a result for the current `main`. The most recent recorded run is the one at `e2fac96` (2026-12-09). No test, typecheck, lint or build was run for the documentation review of 2026-12-14, so the current head's results are **NOT RUN** here. A passing record is not evidence for a later commit (see [`DOCUMENTATION_PHASE_STATUS.md`](../governance/DOCUMENTATION_PHASE_STATUS.md) §3.5).
+Every figure in the run records below is a dated snapshot of the commit it names; none is a result for the current `main`. The most recent recorded run is the one at `e2fac96` (2026-12-09). No test, typecheck, lint or build was run for the documentation review of 2026-12-14, so the current head's results are **NOT RUN** here. A passing record is not evidence for a later commit (see [`DOCUMENTATION_PHASE_STATUS.md`](../history/DOCUMENTATION_PHASE_STATUS.md) §3.5).
 
 Static file counts at `3bf6b67` (2026-12-14, files on disk only; this says nothing about how many tests ran or passed): Vitest 192 files (`tests/unit` 102, `tests/integration` 82, `tests/security` 8), PostgreSQL 35 files, Playwright 75 spec files. The `e2fac96` record below reports 190 Vitest files, 35 PostgreSQL files and 75 Playwright files, so the Vitest file count differs by two; the cause (files added since, or a counting difference) was not investigated.
 

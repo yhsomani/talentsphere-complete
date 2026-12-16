@@ -37,7 +37,7 @@ The ownership list above determines where a subject is defined. Its authority cl
 | `GENERATED` | Reproducible catalogues, maps, summaries and machine-generated views. | Generator and input sources own the meaning; generated output cannot override its inputs. |
 | `HISTORICAL` | Dated audit, report, previous decision or retained source record. | Provenance only; it cannot be presented as current verified state without revalidation. |
 
-A document may contain material with different statuses. Do not infer approval from its location, version, size, apparent completeness or a green CI run. The metadata pilot and approval rules are specified in [DOCUMENTATION_PHASE_STATUS.md](DOCUMENTATION_PHASE_STATUS.md); metadata is not a substitute for an explicit owner decision.
+A document may contain material with different statuses. Do not infer approval from its location, version, size, apparent completeness or a green CI run. A metadata pilot and approval rules were proposed in the unratified plan [DOCUMENTATION_PHASE_STATUS.md](../history/DOCUMENTATION_PHASE_STATUS.md) (moved to history on 2026-12-16, D3); none of it is adopted, and metadata is not a substitute for an explicit owner decision.
 
 ## 2. No Duplication
 
@@ -119,7 +119,7 @@ For source-derived claims, record the exact source commit and the relevant test/
 
 This subsection extends section 6; it creates no new process or register.
 
-**Owners that are on record.** `.github/CODEOWNERS` assigns `@yhsomani` to `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` and every nested copy, `.claude/`, `.gemini/`, `.cursor/`, `.github/workflows/`, `supabase/migrations/`, `docs/engineering/CODE_REVIEW_SPEC.md`, `scripts/validate-agent-governance.mjs`, the Claude-fallback verifier and its test, `skills-lock.json` and `.github/CODEOWNERS` itself. No other document path has a CODEOWNERS entry. Accountable roles for the remaining canonical documents are an open owner decision ([`DOCUMENTATION_PHASE_STATUS.md` section 7](DOCUMENTATION_PHASE_STATUS.md#7-owner-decisions-that-must-remain-open)); none is assumed here.
+**Owners that are on record.** `.github/CODEOWNERS` assigns `@yhsomani` to `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` and every nested copy, `.claude/`, `.gemini/`, `.cursor/`, `.github/workflows/`, `supabase/migrations/`, `docs/engineering/CODE_REVIEW_SPEC.md`, `scripts/validate-agent-governance.mjs`, the Claude-fallback verifier and its test, `skills-lock.json` and `.github/CODEOWNERS` itself. No other document path has a CODEOWNERS entry. Accountable roles for the remaining canonical documents are an open owner decision ([`DOCUMENTATION_PHASE_STATUS.md` section 7](../history/DOCUMENTATION_PHASE_STATUS.md#7-owner-decisions-that-must-remain-open)); none is assumed here.
 
 **What an agent or author must update with the change** (each row is an existing rule restated as a trigger; the owning document keeps the detail):
 
