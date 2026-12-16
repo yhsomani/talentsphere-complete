@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkSource, extractImports } from '../lib/architecture-rules.mjs';
+import { checkSource, extractImports, stripComments } from '../lib/architecture-rules.mjs';
 
 const rulesFor = (file, source) => checkSource(file, source).map((v) => v.rule);
 
@@ -86,6 +86,44 @@ test('comments and strings that merely mention imports are ignored; dynamic and 
   assert.deepEqual(rulesFor('apps/web/src/a.ts', "const f = require('fastify');"), [
     'web-no-server-code',
   ]);
+});
+
+test('comment markers inside strings do not hide a later import', () => {
+  // A glob in a string must not open a "block comment" that swallows the import.
+  const glob = "const g = 'src/*';\nconst p = await import('pg');\n/* done */\n";
+  assert.deepEqual(rulesFor('apps/web/src/a.ts', glob), [
+    'web-no-server-code',
+    'database-client-location',
+  ]);
+  // A URL or " //" inside a string must not blank the rest of its line.
+  const url = "const u = 'a //b'; const p = await import('pg');\n";
+  assert.deepEqual(rulesFor('apps/web/src/a.ts', url), [
+    'web-no-server-code',
+    'database-client-location',
+  ]);
+  // An apostrophe inside a real comment must not open a string.
+  const apostrophe = "// don't do this\nconst p = await import('pg');\n";
+  assert.deepEqual(rulesFor('apps/web/src/a.ts', apostrophe), [
+    'web-no-server-code',
+    'database-client-location',
+  ]);
+  // A stray quote (e.g. in a regex literal) only affects its own line.
+  const stray = "const r = /'/;\nconst p = await import('pg');\n";
+  assert.deepEqual(rulesFor('apps/web/src/a.ts', stray), [
+    'web-no-server-code',
+    'database-client-location',
+  ]);
+  // Mentions inside real comments and inside strings are still not imports.
+  assert.deepEqual(
+    rulesFor('apps/web/src/a.ts', "const s = \"import('pg')\"; // import 'pg'\n"),
+    []
+  );
+});
+
+test('stripComments keeps every character position', () => {
+  const src = "a /* x\ny */ b // c\n'it''s' \"q\" `t\nu`";
+  assert.equal(stripComments(src).length, src.length);
+  assert.equal(stripComments(src).split('\n').length, src.split('\n').length);
 });
 
 test('violations report the correct line number', () => {

@@ -14,19 +14,84 @@ import path from 'node:path';
 const SPECIFIER =
   /(?:\bfrom\s*|\bimport\s*\(\s*|\brequire\s*\(\s*|^\s*import\s+)(['"])([^'"\n]+)\1/gm;
 
-/** Replace comments with spaces, keeping newlines so line numbers stay true. */
+/**
+ * Scan source text once. Returns `text`, the source with comments replaced by
+ * spaces (every other character and every newline kept, so positions and line
+ * numbers do not move; strings stay intact because import specifiers live in
+ * them), and `inString`, a flag per character that is inside a string.
+ *
+ * A small scanner, not a regex, so a comment marker inside a string (a glob, a
+ * URL) is not read as a comment and a quote inside a comment is not read as a
+ * string. A quote left open (for example inside a regular-expression literal)
+ * ends at the end of its line, so it cannot hide the rest of the file; only an
+ * unclosed backtick can.
+ */
+export function scanSource(source) {
+  const inString = new Uint8Array(source.length);
+  let text = '';
+  let i = 0;
+  while (i < source.length) {
+    const ch = source[i];
+    const next = source[i + 1];
+    if (ch === '/' && next === '/') {
+      while (i < source.length && source[i] !== '\n') {
+        text += ' ';
+        i += 1;
+      }
+    } else if (ch === '/' && next === '*') {
+      text += '  ';
+      i += 2;
+      while (i < source.length && !(source[i] === '*' && source[i + 1] === '/')) {
+        text += source[i] === '\n' ? '\n' : ' ';
+        i += 1;
+      }
+      if (i < source.length) {
+        text += '  ';
+        i += 2;
+      }
+    } else if (ch === "'" || ch === '"' || ch === '`') {
+      text += ch;
+      i += 1;
+      while (i < source.length) {
+        const c = source[i];
+        if (c === '\\') {
+          text += source.slice(i, i + 2);
+          inString[i] = 1;
+          inString[i + 1] = 1;
+          i += 2;
+        } else if (c === ch) {
+          text += c;
+          i += 1;
+          break;
+        } else if (c === '\n' && ch !== '`') {
+          break;
+        } else {
+          text += c;
+          inString[i] = 1;
+          i += 1;
+        }
+      }
+    } else {
+      text += ch;
+      i += 1;
+    }
+  }
+  return { text, inString };
+}
+
+/** The source with comments blanked; see scanSource. */
 export function stripComments(source) {
-  const blank = (text) => text.replace(/[^\n]/g, ' ');
-  return source
-    .replace(/\/\*[\s\S]*?\*\//g, blank)
-    .replace(/(^|[\s;{}()])\/\/[^\n]*/g, (m, lead) => lead + blank(m.slice(lead.length)));
+  return scanSource(source).text;
 }
 
 export function extractImports(source) {
-  const clean = stripComments(source);
+  const { text, inString } = scanSource(source);
   const found = [];
-  for (const match of clean.matchAll(SPECIFIER)) {
-    const line = clean.slice(0, match.index).split('\n').length;
+  for (const match of text.matchAll(SPECIFIER)) {
+    // The keyword (`from`, `import`, `require`) must be code, not text inside a string.
+    const keywordAt = match.index + match[0].search(/\S/);
+    if (inString[keywordAt]) continue;
+    const line = text.slice(0, match.index).split('\n').length;
     found.push({ specifier: match[2], line });
   }
   return found;
