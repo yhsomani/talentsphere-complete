@@ -7,7 +7,7 @@
 > **Merged on 2026-11-25** from the files listed below; each one is a section under its original title. Nothing was removed; the originals are in git history at commit `08387ec`.
 
 | Section | Former file |
-|---|---|
+| --- | --- |
 | TalentSphere — BRAIN.md v6.0 | `BRAIN/BRAIN.md` |
 | TalentSphere — Project Memory | `BRAIN/MEMORY.md` |
 | Project Maintenance Implementation Plan | `docs/superpowers/plans/2026-10-21-project-maintenance.md` |
@@ -646,7 +646,7 @@ flowchart TB
 #### 20.2 Logical Architecture
 
 | Layer | Contents | Technology |
-|---|---|---|
+| --- | --- | --- |
 | Presentation | Web app, extension, PWA, admin | React + TypeScript + Vite PWA, React 18+, Tailwind, Radix |
 | Application | HTTP application APIs, route handlers, use cases | TypeScript strict |
 | Domain | Aggregates, entities, VOs, domain events, business rules | Pure TS |
@@ -702,7 +702,7 @@ flowchart TD
 #### 21.1 Bounded Contexts (7 + Shared Kernel)
 
 | Context | Contents | Aggregates |
-|---|---|---|
+| --- | --- | --- |
 | `identity` | Auth, profiles, orgs, tenancy, managed learners, instructor approval | User, Profile, Organization, Membership |
 | `marketplace` | Jobs, requisitions, applications, offers, interviews, employer insights | Job, Application, Offer, CompanyReview |
 | `learning` | Courses, lessons/content items, media, enrolments, progress, quizzes, assignments, paths, certificates, XP/gamification, contests, certifications | Course, Enrolment, Assessment, XPLedger, Contest |
@@ -726,7 +726,7 @@ flowchart TD
 #### 21.3 ADRs (Locked at 13)
 
 | ID | Decision |
-|---|---|
+| --- | --- |
 | ADR-001 | Supabase Auth sole session authority |
 | ADR-002 | Modular monolith (React/Vite + Supabase + managed hosting provider) |
 | ADR-003 | 50 canonical tables + RLS deny-by-default |
@@ -814,7 +814,7 @@ All 248 canonical rules are included as individual nodes in the diagram. Their c
 These conditions and their TRUE/FALSE outcomes are represented as separate decision and branch nodes in the diagram. The evidence matrix is a source-inspection record, not proof that every branch was freshly executed during this task.
 
 | ID | Condition | TRUE outcome | FALSE outcome |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | AU-01 | Email already registered | 409 | account created, 201 |
 | AU-02 | Sign-up role is candidate or recruiter | accepted | 400 |
 | AU-03 | Password length 8 to 256 | accepted | 400 |
@@ -1361,7 +1361,7 @@ Settings/export/erasure request → status → cancel or execute → delete/anon
 ### 12. Error and recovery contract
 
 | Condition | Runtime response / behavior |
-|---|---|
+| --- | --- |
 | Zod payload invalid | 400 VALIDATION_FAILED with field details |
 | Missing, invalid, expired or revoked session | 401 UNAUTHENTICATED |
 | Role, owner, participant or tenant denied | 403 FORBIDDEN (some read paths conceal as 404) |
@@ -1405,7 +1405,7 @@ Deployment assets include Coolify and Oracle compose/Docker/Caddy/backup/restore
 ### 15. Unresolved decisions and release blockers
 
 | Priority | Item | Required decision / evidence |
-|---|---|---|
+| --- | --- | --- |
 | P0 | #44 Email | Approve provider, sender domain, credentials, quota/cost; real mailbox E2E, retry/idempotency, alerting |
 | P0 | #45 Privacy/legal | Counsel-approved terms/privacy/retention, contact inboxes, erasure grace/scheduler/appeal/backup boundaries |
 | P0 | #46 Hosted DB / ADR-015 | Ratify Fastify/Postgres and ADR-015; resolve auth.users vs public.users FK/RLS mismatch; populated DB migration and rollback |

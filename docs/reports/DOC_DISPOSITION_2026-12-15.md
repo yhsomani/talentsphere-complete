@@ -2,6 +2,8 @@
 
 > **Status.** Dated report. Measured on `main` at `cd82ddb` (merge of PR #338). It is a proposal for owner decisions, not an authorization: **nothing was moved, merged, archived or deleted**, and no file below changes status because it appears here. It owns no requirement, rule or decision; the registers and the INDEX keep their roles.
 >
+> **Status update, 2026-12-16 (added; the measurements below are unchanged).** Acted on since this report: table alignment padding was removed from the living docs and the blueprint, and six broken tables were repaired (PR #358); for D2, the three blueprint registers whose every row was a verbatim copy of a module table (`BUSINESS_RULE_REGISTER.md`, `DATA_ENTITY_REGISTER.md`, `SCREEN_REGISTER.md`) became ID indexes that link to those tables, so the module specs own the rows; the event, NFR, risk, feature and open-decision registers were left as they are because their rows differ from their sources; D4 is done (`docs/reports/FREE_FOR_DEV_REVIEW_2026-11-27.md`). Owner answers of 2026-12-16: D1 keep, recorded in [`../archive/README.md`](../archive/README.md#retention-decision-d1); D3 moved to `docs/history/DOCUMENTATION_PHASE_STATUS.md`; D5 `COMPANY.md` removed; D6 stays out of scope (it needs validator code). D7 is not decided; the recommendation stands (keep the mirror).
+>
 > **What this file holds.** One disposition per tracked Markdown file (221), the measurements behind the grouped findings, the files other code reads by path, and the owner decisions that must be taken before any later change. Dispositions are file-level; see Limitations.
 
 ## 1. What the measurements show
@@ -15,7 +17,7 @@
 ## 2. Disposition vocabulary
 
 | Code | Meaning |
-| ---- | ------- |
+| --- | --- |
 | KEEP-CANONICAL | Authoritative for its subject; keep, improve navigation only |
 | KEEP-POLICY / KEEP-ADAPTER | Agent instruction files; policy lives in `AGENTS.md`, adapters only point to it |
 | KEEP-LIVING | Maintained document that is not the owner of a subject |
@@ -32,7 +34,7 @@ No row is marked DELETE. Section 5 says why.
 ## 3. Summary by tree
 
 | Tree | Files | MB | Share |
-| ---- | ----: | -: | ----: |
+| --- | ---: | ---: | ---: |
 | docs/archive/target-blueprint | 40 | 14.66 | 38.3% |
 | docs/blueprint | 49 | 11.38 | 29.7% |
 | docs/mindmap | 37 | 5.89 | 15.4% |
@@ -52,7 +54,7 @@ No row is marked DELETE. Section 5 says why.
 | root | 1 | 0.00 | 0.0% |
 
 | Disposition | Files |
-| ----------- | ----: |
+| --- | ---: |
 | KEEP-PROPOSED | 52 |
 | ARCHIVE-FROZEN | 40 |
 | KEEP-GENERATED | 35 |
@@ -82,7 +84,7 @@ These consumers pin documentation paths, so a move is never documentation-only. 
 Each is a separate documentation PR after the owner decides. None is started.
 
 | ID | Decision | Evidence | Precondition |
-| -- | -------- | -------- | ------------ |
+| --- | --- | --- | --- |
 | D1 | Keep or remove the `docs/archive/target-blueprint` tree (14.7 MB, 38% of Markdown bytes) | Its README says the content was mined into `docs/blueprint`, but only about 2% of its long paragraphs recur verbatim in any other file, so the claim is not shown by text match (reworded content would not match) | A preservation ledger mapping each archive section to where its unique facts live. Git history keeps removed files; `REMOVED_FILES.md` shows the pattern |
 | D2 | Which of `BUSINESS_RULE_REGISTER.md` and the `02_MODULES` specs is canonical inside the proposed blueprint | 89% of the register's long paragraphs also appear in the module specs | Decide the owner of each rule, then replace the copies with links. Rule IDs must not change |
 | D3 | Ratify or archive `docs/governance/DOCUMENTATION_PHASE_STATUS.md` | Its own status is "DRAFT PLAN, not ratified"; 74 KB in the governance folder | None beyond the decision |
@@ -107,7 +109,7 @@ Each is a separate documentation PR after the owner decides. None is started.
 Sorted by path. Size is in KB. Basis states why, then the inbound Markdown link count, code or CI consumers, and duplicate share where it is 50% or more of 20 KB or more of long paragraphs.
 
 | Path | KB | Disposition | Basis |
-| ---- | -: | ----------- | ----- |
+| --- | ---: | --- | --- |
 | `.agents/skills/autofix/SKILL.md` | 12 | KEEP-CANONICAL | Canonical skill source per INDEX §9 (1 inbound md link) |
 | `.agents/skills/autonomous-engineering/SKILL.md` | 8 | KEEP-CANONICAL | Canonical skill source per INDEX §9 (code/CI: validate-agent-governance.mjs; 0 inbound md links) |
 | `.agents/skills/code-review/SKILL.md` | 8 | KEEP-CANONICAL | Canonical skill source per INDEX §9 (code/CI: validate-agent-governance.mjs; 1 inbound md link) |

@@ -48,7 +48,7 @@ The complete, from-scratch definition of the intended product: a career operatin
 | [`06_QUALITY_AND_PERFORMANCE`](06_QUALITY_AND_PERFORMANCE.md) | Non-functional requirements, QA strategy, engineering standards |
 | [`07_DEVOPS_AND_OPERATIONS`](07_DEVOPS_AND_OPERATIONS.md) | Infrastructure and deployment, operations and support, maintenance |
 | [`08_ROADMAP`](08_ROADMAP.md) | Lifecycle roadmap, tier plan, decision gates and critical path |
-| [`09_REGISTERS`](09_REGISTERS/) | Generated registers: features, rules, decisions, risks, dependencies, screens, events, entities, NFRs |
+| [`09_REGISTERS`](09_REGISTERS/) | Generated registers: features, rules, decisions, risks, dependencies, screens, events, entities, NFRs. The business-rule, data-entity and screen registers are ID indexes that link to the module tables holding the full rows (2026-12-16) |
 | [`10_MINDMAPS`](10_MINDMAPS.md) | Master mind map and detailed maps per domain |
 | [`11_LEGACY_DISPOSITION`](11_LEGACY_DISPOSITION.md) | What happens to the older documents; legacy feature coverage |
 

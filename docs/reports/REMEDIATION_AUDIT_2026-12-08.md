@@ -17,7 +17,7 @@ This PR changes documentation only. It does not implement the product gaps below
 ## 2. Corrections to the previous audit
 
 | Previous statement | Current evidence | Correct disposition |
-|---|---|---|
+| --- | --- | --- |
 | Candidate offer acceptance/decline is missing | GAP-050 is marked CLOSED; APP_FLOW says the candidate accepts or declines on `/applications` under ADR-036 | Do not include as an open gap without reproducing a regression |
 | First-run onboarding is missing | GAP-052 is marked CLOSED by PR #156 | Closed in the gap register |
 | Application draft autosave is missing | GAP-053 is marked CLOSED by PR #156 | Closed in the gap register |
@@ -53,7 +53,7 @@ A closed gap is not a blanket certification of the entire related product journe
 ### 3.3 Release blockers recorded in GitHub
 
 | Issue | Gate | Why it blocks release |
-|---|---|---|
+| --- | --- | --- |
 | [#44](https://github.com/yhsomani/talentsphere-complete/issues/44) | Transactional email | Verification codes and referee links need real mailbox delivery and monitored failure handling |
 | [#45](https://github.com/yhsomani/talentsphere-complete/issues/45) | Privacy, erasure and legal | Counsel/owner decisions, real contacts, deletion lifecycle and retention boundaries remain unresolved |
 | [#46](https://github.com/yhsomani/talentsphere-complete/issues/46) | Architecture and schema | ADR-015 ratification and target-database migration rehearsal remain required |
@@ -68,7 +68,7 @@ A closed gap is not a blanket certification of the entire related product journe
 Counts computed directly from the 86 state entries in `tests/helpers/erasure-inventory.ts` at the inspected commit:
 
 | State | Count |
-|---|---:|
+| --- | ---: |
 | Erased | 26 |
 | Retained | 13 |
 | Not written by the app | 40 |

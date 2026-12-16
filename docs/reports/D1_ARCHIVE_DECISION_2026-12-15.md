@@ -17,7 +17,7 @@
 **"Mined into the blueprint" cannot be shown by text match.** Taking every run of 10 consecutive words in the archive (765,000 distinct runs):
 
 | Where the run also appears | Share |
-| -------------------------- | ----: |
+| --- | ---: |
 | `docs/blueprint/` | 0.1% |
 | Any other living document, report or mind map text | 7.5% |
 | Another file inside the archive | 7.3% |
@@ -40,7 +40,7 @@ This is expected, because the plan says the content was "re-expressed in the new
 ## 3. Options
 
 | Option | What it does | Bytes leaving the tree | Needs first | Risk |
-| ------ | ------------ | ---------------------: | ----------- | ---- |
+| --- | --- | ---: | --- | --- |
 | A. Retain | Keep as is, frozen | 0 | Nothing | None. Costs disk and search noise only |
 | B. Trim duplicates inside the archive | Remove only text shown to be repeated in other archive files | Under 1.1 MB, at most | A line-level verification that nothing unique is lost; edits a frozen tree | Low; small gain |
 | C. Staged, per the proposed plan | After `OD-PRD-31` and a `DEC-` entry, remove the classes it clears: `00_CONTROL_CENTRE` (0.74 MB), `27_INDEPENDENT_REVIEWS` (0.33 MB), `28_TRACEABILITY_AND_COVERAGE` (4 files, 2.80 MB) | 3.9 MB (26% of the tree) | Ratification; coverage matrix accepted; fix the links above; tag the last commit that contains the tree | Medium; touches REMOVED_FILES, SSOT and mind map references |
@@ -62,7 +62,7 @@ Choose A, B, C, D or E. For C or D, also say whether `OD-PRD-31` is to be closed
 Per file, sorted by name. Overlap columns are shares of the file's distinct 10-word runs. "Live links" counts Markdown links into that file from outside the archive tree and `REMOVED_FILES.md`; `REMOVED_FILES.md` has its own count in the last column.
 
 | File | KB | Plan class | Blueprint counterpart | In blueprint | In other living docs | In another archive file | Live links | From REMOVED_FILES |
-| ---- | -: | ---------- | --------------------- | -----------: | -------------------: | ----------------------: | ---------: | -----------------: |
+| --- | ---: | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | `00_CONTROL_CENTRE.md` | 726 | Drop after ratification | 00_START_HERE, 09_REGISTERS | 0.1% | 0.1% | 3.1% | 1 | 20 |
 | `01_EXECUTIVE_AND_STRATEGY.md` | 45 | Superseded after ratification | 01_PRODUCT/01 | 1.0% | 4.6% | 8.5% | 0 | 3 |
 | `02_STAKEHOLDERS_AND_USERS.md` | 146 | Superseded after ratification | 01_PRODUCT/03, 04 | 0.3% | 2.4% | 2.7% | 0 | 4 |

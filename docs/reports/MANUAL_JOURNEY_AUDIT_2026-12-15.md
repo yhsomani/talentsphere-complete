@@ -13,7 +13,7 @@
 ## 2. Actors
 
 | Actor | How created | Used for |
-| ----- | ----------- | -------- |
+| --- | --- | --- |
 | Candidate (owner of an application) | UI sign-up, "I'm looking for work" | Apply, track, notifications |
 | Recruiter with company | UI sign-up, "I'm hiring", then create company | Post job, review, move stages |
 | Unrelated candidate | UI sign-up | Negative access checks |
@@ -29,7 +29,7 @@ Result is PASS only where the behaviour was executed and observed. "Expected" is
 ### 3.1 Authentication (UI)
 
 | ID | Journey | Result | Observed |
-| -- | ------- | ------ | -------- |
+| --- | --- | --- | --- |
 | A-01 | Candidate sign-up | PASS | Account created, lands on `/dashboard` |
 | A-02 | Recruiter sign-up | PASS | Account created, lands on `/hiring` |
 | A-03 | Sign-up with an existing email | PASS (see OBS-1) | Stays on `/signup`; message "An account with this email already exists." |
@@ -46,7 +46,7 @@ Result is PASS only where the behaviour was executed and observed. "Expected" is
 ### 3.2 Application lifecycle across two users (UI)
 
 | ID | Journey | Result | Observed |
-| -- | ------- | ------ | -------- |
+| --- | --- | --- | --- |
 | B-01 | Recruiter opens `/hiring` with no company | PASS | Company set-up form shown |
 | B-02 | Recruiter creates a company | PASS | Hiring view for the new company |
 | B-03 | Recruiter posts and publishes a job | PASS | Job listed as Published with Pause and Close actions |
@@ -65,7 +65,7 @@ Result is PASS only where the behaviour was executed and observed. "Expected" is
 ### 3.3 Authorization (API, as each actor)
 
 | ID | Check | Result | Observed |
-| -- | ----- | ------ | -------- |
+| --- | --- | --- | --- |
 | I-01 | Who may list a job's applicants | PASS | Owner recruiter 200; other-company recruiter, unrelated candidate, applicant all 403; anonymous 401 |
 | I-02 | Who may read one application | PASS | Owner candidate and owner recruiter 200; unrelated candidate and other-company recruiter 403; anonymous 401 |
 | I-03a/b | Unrelated candidate and other-company recruiter move an application | PASS | 403 |
@@ -80,7 +80,7 @@ Result is PASS only where the behaviour was executed and observed. "Expected" is
 ### 3.4 Durability and integrity (PostgreSQL)
 
 | ID | Check | Result | Observed |
-| -- | ----- | ------ | -------- |
+| --- | --- | --- | --- |
 | P-01 | Journeys A, B and I rerun on PostgreSQL | PASS | Same outcomes as in-memory; the "Part of this page is a preview: some of what you enter here is not saved yet" notice is no longer shown |
 | D-01 | Five simultaneous applications from one candidate to one job | PASS | Statuses `201, 409, 409, 409, 409`; one database row |
 | D-02 | Sequential duplicate application | PASS | `409` `CONFLICT` "An active application for this job already exists (BR-15)." with a request ID |
@@ -97,7 +97,7 @@ Result is PASS only where the behaviour was executed and observed. "Expected" is
 ### 3.5 Connections between users (API, as each actor, with database checks)
 
 | ID | Check | Result | Observed |
-| -- | ----- | ------ | -------- |
+| --- | --- | --- | --- |
 | F-01 | Pat requests Quinn with a note | PASS | `201` |
 | F-02 | Duplicate request while pending | PASS | `409` |
 | F-03 | Reverse request while one is pending | OBSERVED | `409` (not auto-accepted) |
@@ -115,7 +115,7 @@ Result is PASS only where the behaviour was executed and observed. "Expected" is
 ### 3.6 Messaging (UI and database)
 
 | ID | Check | Result | Observed |
-| -- | ----- | ------ | -------- |
+| --- | --- | --- | --- |
 | G-01 to G-03 | Recruiter opens the first-message form on an applicant and sends | PASS | Conversation created and opened; one thread with two participants in the database |
 | G-04, G-05 | Candidate's message list and conversation | PASS | Unread marker; the recruiter's message is readable |
 | G-06, G-07 | Candidate replies; recruiter opens the thread | PASS | Both sides see the full conversation |
@@ -129,7 +129,7 @@ Result is PASS only where the behaviour was executed and observed. "Expected" is
 The oracle is `ORG_ROLE_POLICY` in `packages/domain/src/org-roles.ts`.
 
 | ID | Check | Result | Observed |
-| -- | ----- | ------ | -------- |
+| --- | --- | --- | --- |
 | H-01 | Owner adds an admin and a recruiter; admin adds a hiring manager and a member | PASS | `201` each |
 | H-02, H-03 | Add an existing member again; add a user that does not exist | PASS | `409`; `404` |
 | H-04 | Grant the `owner` role through the endpoint | PASS | `400`; not stored |
@@ -144,7 +144,7 @@ The oracle is `ORG_ROLE_POLICY` in `packages/domain/src/org-roles.ts`.
 Oracle: `ALLOWED_APPLICATION_TRANSITIONS` in `packages/domain/src/core.ts` and `transitionApplicationState` in `packages/domain/src/applications.ts` (only the candidate may withdraw; only the candidate owner may accept an offer, `offered` to `hired`; every other move is for a member with `review_candidates` or a platform admin, BR-040; the rejection reason is recruiter-private, BR-19). Run on a fresh database with all 68 migrations; the API was started with `AUTH_RATE_LIMIT_MAX_REQUESTS=5000` after the default limit locked the test client out (see OBS-6).
 
 | ID | Check | Result | Observed |
-| -- | ----- | ------ | -------- |
+| --- | --- | --- | --- |
 | K-00, K-01 | Recruiter creates a company and a published job; candidate applies through the UI | PASS | Status `submitted` |
 | K-02, K-03 | Recruiter walks the pipeline with the real buttons | PASS | At each state the UI offers exactly the next legal stage plus a reject control: `submitted` to `in_review` to `shortlisted` to `interviewing` to `offered`, and at `offered` a `hired` control |
 | K-04, K-05 | Candidate sees "Offer made" and accepts through the UI | PASS | Accept and Withdraw controls shown; after accepting the database has `hired` with `hired_at` set; the candidate sees "Hired" with no Accept or Withdraw control |
@@ -171,7 +171,7 @@ Oracle: `ALLOWED_APPLICATION_TRANSITIONS` in `packages/domain/src/core.ts` and `
 Actors: the owner; an unrelated candidate; an accepted connection; a hiring member of the organization whose job the owner applied to; a hiring member of an unrelated organization; a recruiter with no organization; and an anonymous caller. Oracles: `canViewProfile` (`packages/domain/src/profile.ts`), `canViewPortfolioProject` (`packages/domain/src/portfolio.ts`), `workHistoryReader` (`apps/api/src/server.ts`) and the file routes (`apps/api/src/file-routes.ts`). Each denial was paired with a positive control (the owner performing the same action, with the database change confirmed), because several first-draft checks passed only because the route, verb or request body was wrong (see section 4).
 
 | ID | Check | Result | Observed |
-| -- | ----- | ------ | -------- |
+| --- | --- | --- | --- |
 | L-01 | Default privacy of a new profile | OBSERVED | `public`; the profile response carries only `id`, `userId`, `fullName`, `privacy`, `createdAt`, `updatedAt` (no email or phone). SSOT open decision `OD-36` proposes a "semi-anonymous default" |
 | L-02 | Profile by id at each privacy level, seven viewers (28 checks) | PASS | `public`: all seven `200`. `recruiters_only`: owner and both verified hiring members `200`; unrelated user, connection, recruiter without an organization and anonymous `403`. `connections_only`: owner and the connection `200`, everyone else `403` (hiring members included). `private`: owner only |
 | L-11 | Work history of a public profile | PASS | The corporate mailbox is never shown to anyone but the owner; an unrelated user and an anonymous caller see neither the unverified entry nor the mailbox; the hiring team the owner applied to sees the unverified entry but not the mailbox |
@@ -190,7 +190,7 @@ Actors: the owner; an unrelated candidate; an accepted connection; a hiring memb
 **Two verified policy conflicts were found (F-01, GAP-290: no re-application cooldown; F-02, GAP-291: inconsistent `403` versus `404` for another person's private records). No code defects were found in the journeys above, so no code was changed.**
 
 | ID | Type | Severity | Statement |
-| -- | ---- | -------- | --------- |
+| --- | --- | --- | --- |
 | F-01 | Documentation conflict, needs an owner decision | P3 (Low) | SSOT and registry `BR-15` say a 90-day cooldown follows a withdrawal; the code and `DECISIONS.md` allow immediate re-application, and a PostgreSQL test asserts it. Recorded as GAP-290. Slice 3 found the same after a rejection (`201` at once); a hired or in-progress application blocks re-application (`409`). A fix would change application rules and possibly the schema, so it needs owner approval and was not attempted. |
 | OBS-1 | Known, accepted risk | n/a | Sign-up discloses whether an email is registered while sign-in does not (A-03 vs A-05b). This is already GAP-241, an accepted risk since 2026-12-07 to be revisited when email delivery exists. An earlier version of this report presented it as new and awaiting a decision; that was wrong. |
 | OBS-2 | Not a product issue | n/a | In development, the Reticle overlay opens a websocket to `localhost:4400` and logs console errors when it is not running. Dev-only (`reticle-dev.ts`). |
@@ -217,7 +217,7 @@ These were mistakes in the audit scripts, recorded so they are not mistaken for 
 ## 5. Not tested (explicit status)
 
 | Area | Status | Reason or next action |
-| ---- | ------ | --------------------- |
+| --- | --- | --- |
 | Separate worker process and the job queue | Not tested | Run the worker against the audit database; this includes `BR-058` (auto-archive after 90 days in `submitted`) and any time-based expiry |
 | Email verification, password reset delivery, referee links | BLOCKED | No email delivery (issue #44) |
 | Warm intros, endorsements, referrals, connection rate limit and block list | Not tested | Next slice |

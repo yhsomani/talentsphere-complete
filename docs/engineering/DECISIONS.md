@@ -350,7 +350,7 @@ On 2026-11-26 the owner delegated every open decision in this repository to Clau
 | Analytics | **No third-party analytics** for the pilot | — | The pilot metric (`ns.evidence_backed_conversations`) is counted from our own records. If page views are needed later, prefer Cloudflare Web Analytics (cookieless) or self-hosted Umami. Rejected: GoatCounter hosted (non-commercial only), PostHog and Amplitude (behavioural tracking of candidates needs consent and a policy update). |
 | Search | **PostgreSQL full-text search** when a search feature needs it | — | Candidate profiles stay in our database. Rejected: Algolia (1M documents, 10,000 searches a month), because profile data would be copied to a third party. |
 
-- **Full review:** every category of the list is judged in [`FREE_FOR_DEV_REVIEW.md`](FREE_FOR_DEV_REVIEW.md); further picks are in ADR-031.
+- **Full review:** every category of the list is judged in [`reports/FREE_FOR_DEV_REVIEW_2026-11-27.md`](../reports/FREE_FOR_DEV_REVIEW_2026-11-27.md); further picks are in ADR-031.
 - **What changes:** nothing in the running system. This record adds Cloudflare (DNS and email routing), UptimeRobot, healthchecks.io and, later and opt-in, Sentry. Everything else confirms an earlier ADR.
 - **Steps only the owner can run:**
   1. Oracle: decide whether to upgrade the account to pay-as-you-go. That removes idle reclamation and still bills nothing inside the Always Free limits, but it puts a card on the account. Without it, an uptime monitor alone may not prevent reclamation.
@@ -363,7 +363,7 @@ On 2026-11-26 the owner delegated every open decision in this repository to Clau
 
 ### ADR-031 — Free security and launch checks from the Free for Developers review
 
-- **Status:** Accepted 2026-11-27 (delegated). Documentation only. The full 56-category review is in [`FREE_FOR_DEV_REVIEW.md`](FREE_FOR_DEV_REVIEW.md).
+- **Status:** Accepted 2026-11-27 (delegated). Documentation only. The full 56-category review is in [`reports/FREE_FOR_DEV_REVIEW_2026-11-27.md`](../reports/FREE_FOR_DEV_REVIEW_2026-11-27.md).
 - **Context:** ADR-030 covered infrastructure. The owner asked whether the rest of the list holds anything TalentSphere should use. Most of it is either rejected (it would send candidate data to a third party, or it duplicates something we already have) or not relevant. Four free items are worth adopting, and none of them sends personal data out.
 
 | Option | Pros | Cons |

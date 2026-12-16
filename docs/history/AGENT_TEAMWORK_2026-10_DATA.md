@@ -5,7 +5,7 @@
 > **Merged on 2026-11-25** from 14 files in the former `.agents/teamwork/` folder. Each file is a section headed by its old path, and its text is kept byte for byte inside a fence of five or more `~`, so relative links inside it are no longer live. To restore a file exactly: `git show 2ca2ba8:<old path> > <old path>`. Removal record: [REMOVED_FILES.md](../archive/REMOVED_FILES.md#4-merged-on-2026-11-25-second-round). The Markdown notes are in [AGENT_TEAMWORK_2026-10.md](AGENT_TEAMWORK_2026-10.md).
 
 | Section | Bytes |
-|---|---|
+| --- | --- |
 | [.agents/teamwork/explorer_features_1/all_routes.txt](#agentsteamworkexplorer_features_1all_routestxt) | 9993 |
 | [.agents/teamwork/explorer_features_1/analyze_routes.cjs](#agentsteamworkexplorer_features_1analyze_routescjs) | 769 |
 | [.agents/teamwork/explorer_features_1/build_traceability_matrix.cjs](#agentsteamworkexplorer_features_1build_traceability_matrixcjs) | 69475 |

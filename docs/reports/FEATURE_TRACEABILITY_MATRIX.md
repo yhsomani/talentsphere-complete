@@ -63,7 +63,7 @@ VERIFIED ≠ PRODUCTION-READY
 ## 3. Comprehensive 173 Features Traceability Matrix
 
 | ID | Feature Name | Category | Domain Module | Fastify API Endpoint(s) | Durability | UI Route / Component | DB Table & Migration | Status | Engineering Notes |
-|---|---|---|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | F-01 | Authentication & Session | Identity | auth.ts, core.ts | POST /api/v1/auth/register, POST /api/v1/auth/login, GET /api/v1/auth/session, POST /api/v1/auth/password, POST /api/v1/auth/sign-out, POST /api/v1/auth/sign-out-others | Durable | LoginPage.tsx, SignUpPage.tsx, ChangePasswordForm.tsx, SignOutOtherDevices.tsx, SessionContext.tsx | 00001_core_schema.sql (users, profiles, audit_logs); 00045_session_revocation.sql; 00046_session_sign_out.sql (revoked_sessions) | **Full** | Complete end-to-end auth with PBKDF2 hashing, JWT/session cookies, session revocation in DB, and E2E coverage. |
 | F-02 | Landing Page | Shell | core.ts | GET /health, GET /api/v1/health | Stateless | LandingPage.tsx, Layout.tsx | None (Static/Shell) | **Full** | Responsive marketing landing page with hero, value propositions, navigation to login/signup/jobs. |
 | F-03 | Dashboard (Role-Adaptive) | Shell | core.ts, auth.ts | GET /api/v1/auth/session, GET /api/v1/profile/me, GET /api/v1/notifications/summary, GET /api/v1/applications/my, GET /api/v1/organizations/mine | Durable | DashboardPage.tsx | 00001_core_schema.sql | **Full** | Role-adaptive dashboard dynamically switching candidate vs recruiter views, showing live application status, metrics, and shortcuts. |
