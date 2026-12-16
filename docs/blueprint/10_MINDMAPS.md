@@ -7,7 +7,7 @@
 > **Merged on 2026-11-25** from the files listed below; each one is a section under its original title. Nothing was removed; the originals are in git history at commit `08387ec`.
 
 | Section | Former file |
-|---|---|
+| --- | --- |
 | Mind maps | `PRODUCT_BLUEPRINT/10_MINDMAPS/README.md` |
 | 00_MASTER_MINDMAP.md | `PRODUCT_BLUEPRINT/10_MINDMAPS/00_MASTER_MINDMAP.md` |
 | 01_FOUNDATION.md | `PRODUCT_BLUEPRINT/10_MINDMAPS/01_FOUNDATION.md` |
@@ -110,25 +110,25 @@ mindmap
 
 ### Detailed maps
 
-| Map                                                                           | Covers                                      |
-| ----------------------------------------------------------------------------- | ------------------------------------------- |
-| [Foundation](#01_foundationmd)                                                | 128 features across IDN, SET, NTF, REP      |
-| [Career identity and discovery](#02_career_identitymd)                        | 136 features across PRF, EVD, BGV, SRC      |
-| [Learning and assessment](#03_learningmd)                                     | 188 features across LRN, STU, ASM           |
-| [Hiring](#04_hiringmd)                                                        | 162 features across JOB, ATS, INT, EMP      |
-| [Social, intelligence and trust](#05_social_ai_trustmd)                       | 138 features across NET, MSG, AIC, TSF      |
-| [Institutions and commercial](#06_institutions_commercialmd)                  | 66 features across INS, BIL                 |
-| [OS expansion modules](#07_os_expansionmd)                                    | 167 features across MEN, GIG, EVT, MKT, ENT |
-| [Platform and operations](#08_platformmd)                                     | 159 features across ANL, ADM, PWA, PLT      |
-| [Vision, scope and business](#11_vision_businessmd)                           | Documents and section structure             |
-| [Users, roles, permissions and journeys](#12_roles_permissions_journeysmd)    | Documents and section structure             |
-| [UI/UX and navigation](#13_ux_navigationmd)                                   | Documents and section structure             |
-| [System architecture, database and API](#14_architecture_data_apimd)          | Documents and section structure             |
-| [Security, privacy, performance and NFRs](#15_security_privacy_performancemd) | Documents and section structure             |
-| [QA and engineering standards](#16_qa_engineeringmd)                          | Documents and section structure             |
-| [Deployment, infrastructure and maintenance](#17_devops_operationsmd)         | Documents and section structure             |
-| [Implementation roadmap](#18_roadmapmd)                                       | Documents and section structure             |
-| [Documentation, registers and traceability](#19_registers_traceabilitymd)     | Documents and section structure             |
+| Map | Covers |
+| --- | --- |
+| [Foundation](#01_foundationmd) | 128 features across IDN, SET, NTF, REP |
+| [Career identity and discovery](#02_career_identitymd) | 136 features across PRF, EVD, BGV, SRC |
+| [Learning and assessment](#03_learningmd) | 188 features across LRN, STU, ASM |
+| [Hiring](#04_hiringmd) | 162 features across JOB, ATS, INT, EMP |
+| [Social, intelligence and trust](#05_social_ai_trustmd) | 138 features across NET, MSG, AIC, TSF |
+| [Institutions and commercial](#06_institutions_commercialmd) | 66 features across INS, BIL |
+| [OS expansion modules](#07_os_expansionmd) | 167 features across MEN, GIG, EVT, MKT, ENT |
+| [Platform and operations](#08_platformmd) | 159 features across ANL, ADM, PWA, PLT |
+| [Vision, scope and business](#11_vision_businessmd) | Documents and section structure |
+| [Users, roles, permissions and journeys](#12_roles_permissions_journeysmd) | Documents and section structure |
+| [UI/UX and navigation](#13_ux_navigationmd) | Documents and section structure |
+| [System architecture, database and API](#14_architecture_data_apimd) | Documents and section structure |
+| [Security, privacy, performance and NFRs](#15_security_privacy_performancemd) | Documents and section structure |
+| [QA and engineering standards](#16_qa_engineeringmd) | Documents and section structure |
+| [Deployment, infrastructure and maintenance](#17_devops_operationsmd) | Documents and section structure |
+| [Implementation roadmap](#18_roadmapmd) | Documents and section structure |
+| [Documentation, registers and traceability](#19_registers_traceabilitymd) | Documents and section structure |
 
 ### Where the detail lives
 

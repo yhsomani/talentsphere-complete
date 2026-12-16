@@ -13,7 +13,7 @@ This file contains the canonical 173-feature identity/register and preserves the
 ### 6.1 Baseline & Core Features (F-01 … F-120)
 
 | ID | Feature | Category | P | Phase | Key dependencies |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | F-01 | Authentication & Session | Identity | 10 | Ph0 | – |
 | F-02 | Landing Page | Shell | 3 | Ph0 | – |
 | F-03 | Dashboard (Role-Adaptive) | Shell | 10 | Ph0 | F-01 |
@@ -138,7 +138,7 @@ This file contains the canonical 173-feature identity/register and preserves the
 ### 6.2 v2.1 Integration Family (F-121 … F-143) — preserved numbering
 
 | ID | Feature | Category | P | Phase | Key dependencies |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | F-121 | Warm Introduction Paths | Networking | 8 | Ph4 | F-09, F-12, F-56, F-125 |
 | F-122 | Application Feedback Loop | Jobs | 9 | Ph3 | F-06, F-04 |
 | F-123 | Skill Decay Tracking (Freshness Engine) | Verification | 9 | Ph3 | F-84, F-96 |
@@ -166,7 +166,7 @@ This file contains the canonical 173-feature identity/register and preserves the
 ### 6.3 Gap-Analysis Family (F-144 … F-173) — renumbered (former F-121 … F-150)
 
 | ID | Feature | Category | P | Phase | Key dependencies |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | F-144 | Reputation Engine (multi-context) | Platform | 9 | Ph2 | F-96, F-58, F-72 |
 | F-145 | Recommendation Engine Core | Platform | 8 | Ph2–3 | F-84, F-144 |
 | F-146 | Activity & Contribution Tracking | Platform | 7 | Ph3 | F-123, F-84, F-144 |

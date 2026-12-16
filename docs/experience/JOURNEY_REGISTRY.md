@@ -9,7 +9,7 @@ Canonical user journeys are J-01 through J-28. These are target journeys, not a 
 ### 16.1 Complete Journey Register (J-01..J-28)
 
 | ID | Name | Persona | Terminal |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | J-01 | Learn → Prove → Showcase | P-A, P-B | Portfolio with verified signals |
 | J-02 | Apply → Track → Hire | P-A, P-B | Offer accepted |
 | J-03 | Post → Source → Hire | P-C, P-E, P-S | Offer extended |
@@ -100,7 +100,7 @@ journey
 **As built today (each step read from `apps/web/src`, `apps/api/src` and `packages/domain/src` on 2026-12-09, `9385608`; not an end-to-end test result):**
 
 | Step | State | Evidence |
-| ---- | ----- | -------- |
+| --- | --- | --- |
 | Browse jobs, filter results, view detail | Built | `JobsPage.tsx` (text search; work-mode, job-type and experience filters), `JobDetailPage.tsx` |
 | Click Apply | Built | Apply form on `JobDetailPage.tsx` |
 | Completeness gate | Not built | `submitJobApplication` (`packages/domain/src/applications.ts`) enforces only BR-02 (recruiters cannot apply), BR-16 (published jobs only) and BR-15 (no duplicate active application); no profile-completeness check exists in the domain, API or web app |

@@ -7,7 +7,7 @@
 > **Merged on 2026-11-25** from the files listed below; each one is a section under its original title. Nothing was removed; the originals are in git history at commit `08387ec`.
 
 | Section | Former file |
-|---|---|
+| --- | --- |
 | ADR-015 — Persist the core career loop; keep the API's Maps as a read model | `docs/engineering/adr/ADR-015-core-loop-persistence.md` |
 | ADR-016 — Measure UI quality in a real browser, and test it adversarially | `docs/engineering/adr/ADR-016-browser-measured-ui-quality-gates.md` |
 
@@ -77,11 +77,11 @@ The web app (`apps/web`, React 19 + Vite) is verified by Vitest for logic and by
 
 ### Options considered
 
-| Option                                        | Complexity | Cost         | Verdict                                               |
-| --------------------------------------------- | ---------- | ------------ | ----------------------------------------------------- |
-| A. Browser-measured Playwright gates (chosen) | Low        | None extra   | Reuses fixtures and CI; catches what users see        |
-| B. jsdom component tests plus axe             | Medium     | New deps     | Needs protected `package.json` changes; misses layout |
-| C. Hosted visual-regression service           | Medium     | Subscription | Catches pixels, not behaviour; sends screenshots out  |
+| Option | Complexity | Cost | Verdict |
+| --- | --- | --- | --- |
+| A. Browser-measured Playwright gates (chosen) | Low | None extra | Reuses fixtures and CI; catches what users see |
+| B. jsdom component tests plus axe | Medium | New deps | Needs protected `package.json` changes; misses layout |
+| C. Hosted visual-regression service | Medium | Subscription | Catches pixels, not behaviour; sends screenshots out |
 
 ### Consequences
 

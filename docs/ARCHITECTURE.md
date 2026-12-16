@@ -50,21 +50,21 @@ store/table relationships and migration inventory. Do not duplicate their counts
 
 ## 3. System boundary
 
-| Area        | Implemented boundary                                                                           | Limit                                                                    |
-| ----------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| Identity    | Email/password, HMAC sessions in an httpOnly cookie, password change, emailed password reset and session revocation | No Supabase Auth, OAuth or refresh tokens                                |
-| Persistence | PostgreSQL core plus dedicated stores; explicit memory mode                                    | Many long-tail features are ephemeral                                    |
-| Skills      | Skill-signal ledger: evidence writes emit signals in the same transaction; the profile is computed from live signals (`GET /api/v1/skills/profile/me`, TS-07) | Evidence is the only source; matching does not read the profile yet |
-| Billing     | Stripe Checkout/Portal/SDK callback, durable subscription/invoice/event records                | Disabled by default; live acceptance unverified                          |
-| Import      | JSON Resume and CSV text parsed in the API; confirmed entries become unverified claims, with 7-day undo (ADR-033, migration 00065) | No PDF, DOCX, LinkedIn ZIP or GitHub import yet; raw file not kept       |
-| Goals       | One private career goal per person; gaps and next steps computed on read from published postings (ADR-034, migration 00066) | Plan not editable; no course or challenge recommendations                |
-| Files       | Private uploads behind an `ObjectStore` (local disk, or S3-compatible signed with SigV4), ClamAV scanning, 5-minute signed reads (ADR-020) | Both compose files run `clamd` and keep files on a volume or in S3 (ADR-039); the Résumés page uploads résumé files; profile-photo and import uploads have no screen |
-| Email       | Opt-in Brevo (provider-independent service) for work-email verification, reference requests and password reset | Provider acceptance is not mailbox delivery; no push/SMS                 |
-| AI          | Local heuristic and simpler assistant scaffold                                                 | No remote model execution; saved BYO keys are not integration            |
-| Search      | In-process matching/ranking over available data                                                | No PostgreSQL FTS runtime integration                                    |
-| Browser     | React routes, API fetch helpers, PWA manifest/capability detection                             | Offline app shell only; no offline synchronization                        |
-| Hosting     | Oracle container/Compose/proxy/backup assets exist                                             | Configuration is not proof of deployment or restore                      |
-| Supabase    | SQL history and hosted adapter assets                                                          | Custom API identity remains distinct; live applied state unverified here |
+| Area | Implemented boundary | Limit |
+| --- | --- | --- |
+| Identity | Email/password, HMAC sessions in an httpOnly cookie, password change, emailed password reset and session revocation | No Supabase Auth, OAuth or refresh tokens |
+| Persistence | PostgreSQL core plus dedicated stores; explicit memory mode | Many long-tail features are ephemeral |
+| Skills | Skill-signal ledger: evidence writes emit signals in the same transaction; the profile is computed from live signals (`GET /api/v1/skills/profile/me`, TS-07) | Evidence is the only source; matching does not read the profile yet |
+| Billing | Stripe Checkout/Portal/SDK callback, durable subscription/invoice/event records | Disabled by default; live acceptance unverified |
+| Import | JSON Resume and CSV text parsed in the API; confirmed entries become unverified claims, with 7-day undo (ADR-033, migration 00065) | No PDF, DOCX, LinkedIn ZIP or GitHub import yet; raw file not kept |
+| Goals | One private career goal per person; gaps and next steps computed on read from published postings (ADR-034, migration 00066) | Plan not editable; no course or challenge recommendations |
+| Files | Private uploads behind an `ObjectStore` (local disk, or S3-compatible signed with SigV4), ClamAV scanning, 5-minute signed reads (ADR-020) | Both compose files run `clamd` and keep files on a volume or in S3 (ADR-039); the Résumés page uploads résumé files; profile-photo and import uploads have no screen |
+| Email | Opt-in Brevo (provider-independent service) for work-email verification, reference requests and password reset | Provider acceptance is not mailbox delivery; no push/SMS |
+| AI | Local heuristic and simpler assistant scaffold | No remote model execution; saved BYO keys are not integration |
+| Search | In-process matching/ranking over available data | No PostgreSQL FTS runtime integration |
+| Browser | React routes, API fetch helpers, PWA manifest/capability detection | Offline app shell only; no offline synchronization |
+| Hosting | Oracle container/Compose/proxy/backup assets exist | Configuration is not proof of deployment or restore |
+| Supabase | SQL history and hosted adapter assets | Custom API identity remains distinct; live applied state unverified here |
 
 ### System context (as built)
 
@@ -92,22 +92,22 @@ host.
 
 ## 4. Components
 
-| Location                                                    | Responsibility                                                                                                                                                   |
-| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `apps/api/src/index.ts`                                     | Load environment, validate deployed configuration, build and listen                                                                                              |
-| `apps/api/src/server.ts`                                    | `buildApp`, hooks/errors, route orchestration, authorization, read models, `persist`                                                                             |
-| `apps/api/src/*-routes.ts`                                  | One route module per feature, registered from `buildApp` (ADR-022); moved out of `server.ts` one PR at a time                                                   |
-| `apps/api/src/storage/`                                     | Core and dedicated SQL/memory implementations                                                                                                                    |
-| `apps/api/src/billing-stripe.ts`, `stripe-gateway.ts`       | Billing orchestration and the only Stripe SDK boundary                                                                                                           |
+| Location | Responsibility |
+| --- | --- |
+| `apps/api/src/index.ts` | Load environment, validate deployed configuration, build and listen |
+| `apps/api/src/server.ts` | `buildApp`, hooks/errors, route orchestration, authorization, read models, `persist` |
+| `apps/api/src/*-routes.ts` | One route module per feature, registered from `buildApp` (ADR-022); moved out of `server.ts` one PR at a time |
+| `apps/api/src/storage/` | Core and dedicated SQL/memory implementations |
+| `apps/api/src/billing-stripe.ts`, `stripe-gateway.ts` | Billing orchestration and the only Stripe SDK boundary |
 | `apps/worker/src/index.ts`, `loop.ts`, `claim.ts`, `email/` | Durable claims, event acknowledgements and transactional email (provider-independent service, Brevo adapter). `queue.ts` holds the unused `JobQueueEngine` (§18) |
-| `apps/web/src/App.tsx`, `pages/`, `components/`, `lib/`     | Routes, UI, session state and HTTP helpers                                                                                                                       |
-| `packages/domain/src/`                                      | State machines, scoring, policy and auth primitives; injected-query job store                                                                                    |
-| `packages/contracts/src/index.ts`                           | Zod request schemas, validation helpers and error envelope                                                                                                       |
-| `packages/config/src/env.ts`                                | Server environment schema and deployment/Stripe refusal checks                                                                                                   |
-| `packages/observability/src/`                               | Pino logger/redaction and separate audit interface, used by the worker; the API keeps Fastify's logger but shares the one redact list `LOG_REDACT_PATHS` from `packages/domain` (GAP-044 closed) and writes audit rows through `storage.adminAudit` |
-| `packages/ui/src/`                                          | Design tokens; components remain in the web app                                                                                                                  |
-| `packages/testing/src/`                                     | Shared mock factories                                                                                                                                            |
-| `supabase/`, `scripts/`, `tests/`                           | SQL, operational tools and executable checks                                                                                                                     |
+| `apps/web/src/App.tsx`, `pages/`, `components/`, `lib/` | Routes, UI, session state and HTTP helpers |
+| `packages/domain/src/` | State machines, scoring, policy and auth primitives; injected-query job store |
+| `packages/contracts/src/index.ts` | Zod request schemas, validation helpers and error envelope |
+| `packages/config/src/env.ts` | Server environment schema and deployment/Stripe refusal checks |
+| `packages/observability/src/` | Pino logger/redaction and separate audit interface, used by the worker; the API keeps Fastify's logger but shares the one redact list `LOG_REDACT_PATHS` from `packages/domain` (GAP-044 closed) and writes audit rows through `storage.adminAudit` |
+| `packages/ui/src/` | Design tokens; components remain in the web app |
+| `packages/testing/src/` | Shared mock factories |
+| `supabase/`, `scripts/`, `tests/` | SQL, operational tools and executable checks |
 
 ## 5. Responsibility owners
 
@@ -186,18 +186,18 @@ Known violations stay visible in section 24 and the conflict register.
 
 ## 10. Extension points
 
-| Change                    | Existing home                                                                             |
-| ------------------------- | ----------------------------------------------------------------------------------------- |
-| Domain rule/state machine | Owning `packages/domain/src/<context>.ts` and unit tests                                  |
-| API route                 | The feature's `apps/api/src/*-routes.ts` module (ADR-022), or existing injected billing module |
-| Payload                   | Contracts schema and route parsing                                                        |
-| Persistent record         | Owning storage interface/implementation; additive migration if approved                   |
-| Async effect              | Dispatch-kind registry plus worker handler; do not acknowledge undelivered work           |
-| Notification              | Domain notification type/preferences; transactional core notification op where applicable |
-| Browser page/component    | `pages`, `App.tsx`, existing navigation and `components/ui`                               |
-| Session/data errors       | `SessionProvider`, `lib/session.ts`, `apiFetch`/`apiJson`                                 |
-| Environment               | `packages/config/src/env.ts` and documented example, subject to build-file restriction    |
-| Provider                  | Existing adapter boundary or an explicitly approved new integration                       |
+| Change | Existing home |
+| --- | --- |
+| Domain rule/state machine | Owning `packages/domain/src/<context>.ts` and unit tests |
+| API route | The feature's `apps/api/src/*-routes.ts` module (ADR-022), or existing injected billing module |
+| Payload | Contracts schema and route parsing |
+| Persistent record | Owning storage interface/implementation; additive migration if approved |
+| Async effect | Dispatch-kind registry plus worker handler; do not acknowledge undelivered work |
+| Notification | Domain notification type/preferences; transactional core notification op where applicable |
+| Browser page/component | `pages`, `App.tsx`, existing navigation and `components/ui` |
+| Session/data errors | `SessionProvider`, `lib/session.ts`, `apiFetch`/`apiJson` |
+| Environment | `packages/config/src/env.ts` and documented example, subject to build-file restriction |
+| Provider | Existing adapter boundary or an explicitly approved new integration |
 
 ## 11. Escalation
 
@@ -453,20 +453,20 @@ above are fixed. Invariant 007 has a known assistant-scaffold exception. Invaria
 These IDs belong to the implemented-architecture register; SSOT has a distinct
 numbering namespace. This reconciliation does not approve new architecture.
 
-| ID      | Decision / status                                                                                                                                                 | Reason and trade-off / revisit                                                               |
-| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| ADR-001 | Fastify modular monolith                                                                                                                                          | Shared domain boundaries; split only for measured ownership/scale needs                      |
-| ADR-002 | Pure domain business functions                                                                                                                                    | Testability and reuse; preserve framework independence                                       |
-| ADR-003 | Memory persistence, superseded for core by ADR-015                                                                                                                | Long tail still loses state; migrate deliberately                                            |
-| ADR-004 | Self-issued HMAC sessions                                                                                                                                         | No external IdP; stable secret/revocation required; provider adoption is a security decision |
-| ADR-005 | Shared Zod contracts                                                                                                                                              | One request-shape owner; large file can be split without duplicate schemas                   |
-| ADR-006 | Central error envelope                                                                                                                                            | Consistent clients/logs; extend mappings deliberately                                        |
-| ADR-007 | Local heuristic AI                                                                                                                                                | No external inference cost; remote provider needs explicit approval                          |
-| ADR-008 | Early memory queue engine, superseded at runtime                                                                                                                  | Durable claim loop now runs; unused engine retained pending removal decision                 |
-| ADR-009 | Early SQL-as-text migration guard, superseded                                                                                                                     | Runner now executes SQL; checksum/honesty controls remain                                    |
-| ADR-010 | pnpm, packages before apps                                                                                                                                        | Built workspace dependencies are required; toolchain changes respect build-file protection   |
-| ADR-011 | Reticle for visible changes                                                                                                                                       | Real flow verdict required; setup alone is not verification                                  |
-| ADR-015 | [Core persistence/read model](engineering/DECISIONS.md#adr-015--persist-the-core-career-loop-keep-the-apis-maps-as-a-read-model), ratified 2026-11-26 (ADR-017) | One writer and boot hydration; move reads to SQL before scaling                              |
+| ID | Decision / status | Reason and trade-off / revisit |
+| --- | --- | --- |
+| ADR-001 | Fastify modular monolith | Shared domain boundaries; split only for measured ownership/scale needs |
+| ADR-002 | Pure domain business functions | Testability and reuse; preserve framework independence |
+| ADR-003 | Memory persistence, superseded for core by ADR-015 | Long tail still loses state; migrate deliberately |
+| ADR-004 | Self-issued HMAC sessions | No external IdP; stable secret/revocation required; provider adoption is a security decision |
+| ADR-005 | Shared Zod contracts | One request-shape owner; large file can be split without duplicate schemas |
+| ADR-006 | Central error envelope | Consistent clients/logs; extend mappings deliberately |
+| ADR-007 | Local heuristic AI | No external inference cost; remote provider needs explicit approval |
+| ADR-008 | Early memory queue engine, superseded at runtime | Durable claim loop now runs; unused engine retained pending removal decision |
+| ADR-009 | Early SQL-as-text migration guard, superseded | Runner now executes SQL; checksum/honesty controls remain |
+| ADR-010 | pnpm, packages before apps | Built workspace dependencies are required; toolchain changes respect build-file protection |
+| ADR-011 | Reticle for visible changes | Real flow verdict required; setup alone is not verification |
+| ADR-015 | [Core persistence/read model](engineering/DECISIONS.md#adr-015--persist-the-core-career-loop-keep-the-apis-maps-as-a-read-model), ratified 2026-11-26 (ADR-017) | One writer and boot hydration; move reads to SQL before scaling |
 | ADR-016 | [Browser UI quality gates](engineering/DECISIONS.md#adr-016--measure-ui-quality-in-a-real-browser-and-test-it-adversarially). **Proposed**: its own status line says Proposed and no owner acceptance is recorded (see the [ADR review](engineering/DECISIONS.md#adr-review-2026-11-30)) | Browser evidence, with its documented coverage limits; the suites it describes do run in CI |
 | ADR-017 to ADR-029 | [Owner-delegated decisions, 2026-11-26](engineering/DECISIONS.md#owner-delegated-decisions-2026-11-26): email (Brevo), cookie session and password reset, object storage and scanning, code runner, `server.ts` split, course evidence, erasure clocks, staging and backups, beta durability scope, free-only launch, `min_cohort_k` = 10, AI quality rules | Each record lists what is built, what follows as code, and the steps only the owner can run |
 | ADR-030 to ADR-034 | [Free-tier services](engineering/DECISIONS.md#adr-030--free-tier-services-for-the-pilot-free-for-developers-list), [free security and launch checks](engineering/DECISIONS.md#adr-031--free-security-and-launch-checks-from-the-free-for-developers-review), [organization roles](engineering/DECISIONS.md#adr-032--organization-roles-decide-what-a-member-may-do-cf-14-cf-45-plan-ts-04), [profile import v1](engineering/DECISIONS.md#adr-033--profile-import-v1-text-files-parsed-in-the-api-entries-as-unverified-claims-plan-ts-08), [career goal v1](engineering/DECISIONS.md#adr-034--career-goal-v1-a-target-role-whose-skills-come-from-live-postings-plan-ts-13) | Each record lists what is built and what remains |

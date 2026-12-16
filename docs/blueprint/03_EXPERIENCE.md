@@ -7,7 +7,7 @@
 > **Merged on 2026-11-25** from the files listed below; each one is a section under its original title. Nothing was removed; the originals are in git history at commit `08387ec`.
 
 | Section | Former file |
-|---|---|
+| --- | --- |
 | 01 Information Architecture | `PRODUCT_BLUEPRINT/03_EXPERIENCE/01_INFORMATION_ARCHITECTURE.md` |
 | 02 Design System | `PRODUCT_BLUEPRINT/03_EXPERIENCE/02_DESIGN_SYSTEM.md` |
 | 03 Interaction Patterns | `PRODUCT_BLUEPRINT/03_EXPERIENCE/03_INTERACTION_PATTERNS.md` |
@@ -42,15 +42,15 @@ In scope: sitemap, per-role navigation, global navigation patterns at three widt
 
 [DER] A person has one account (IDN) and may hold several memberships. The shell organizes the product into **workspaces**. A workspace is a pair of (context, role set) that decides the navigation, the dashboard and the data in scope.
 
-| Workspace   | URL prefix            | Who enters                                                                                                 | What it is                                                                                                                                                                                        |
-| ----------- | --------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Public      | none                  | Everyone, signed in or not                                                                                 | Marketing, search, job, course, company, mentor, gig, event and profile pages that are publicly indexable                                                                                         |
-| Personal    | none (root paths)     | Every signed-in user                                                                                       | Candidate home. Carries optional capability sections: Student (campus), Instructor (studio), Mentor, Freelancer. Capabilities are sections inside the personal workspace, not separate workspaces |
-| Employer    | `/employer/{org}`     | REC, HMG, EAD with a membership in that employer organization                                              | Hiring workspace for one employer organization                                                                                                                                                    |
-| Institution | `/institution/{inst}` | IAD, PLO and institution-attached INS with a membership                                                    | Managed learning and placement workspace for one institution                                                                                                                                      |
-| Enterprise  | `/enterprise/{org}`   | EXA with a membership                                                                                      | Internal mobility, skills and L&D workspace for one enterprise customer                                                                                                                           |
-| Console     | `/console`            | MOD, SUP, FIN, PAD, SAD                                                                                    | Staff operations. Visually distinct (section 6.5)                                                                                                                                                 |
-| Developers  | `/developers`         | Anyone for docs; EAD, IAD, EXA for credentials, which live inside their own workspace under `integrations` | Public API documentation and sandbox                                                                                                                                                              |
+| Workspace | URL prefix | Who enters | What it is |
+| --- | --- | --- | --- |
+| Public | none | Everyone, signed in or not | Marketing, search, job, course, company, mentor, gig, event and profile pages that are publicly indexable |
+| Personal | none (root paths) | Every signed-in user | Candidate home. Carries optional capability sections: Student (campus), Instructor (studio), Mentor, Freelancer. Capabilities are sections inside the personal workspace, not separate workspaces |
+| Employer | `/employer/{org}` | REC, HMG, EAD with a membership in that employer organization | Hiring workspace for one employer organization |
+| Institution | `/institution/{inst}` | IAD, PLO and institution-attached INS with a membership | Managed learning and placement workspace for one institution |
+| Enterprise | `/enterprise/{org}` | EXA with a membership | Internal mobility, skills and L&D workspace for one enterprise customer |
+| Console | `/console` | MOD, SUP, FIN, PAD, SAD | Staff operations. Visually distinct (section 6.5) |
+| Developers | `/developers` | Anyone for docs; EAD, IAD, EXA for credentials, which live inside their own workspace under `integrations` | Public API documentation and sandbox |
 
 Rules:
 
@@ -76,26 +76,26 @@ flowchart LR
 
 #### 2.1 Role to workspace map
 
-| Role | Public | Personal                            | Employer      | Institution                      | Enterprise | Console                                                                                              |
-| ---- | ------ | ----------------------------------- | ------------- | -------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------- |
-| GUE  | yes    | no                                  | no            | no                               | no         | no                                                                                                   |
-| CAN  | yes    | yes                                 | no            | no                               | no         | no                                                                                                   |
-| STD  | yes    | yes plus Campus section             | no            | no                               | no         | no                                                                                                   |
-| INS  | yes    | yes plus Studio section             | no            | yes when attached (Faculty view) | no         | no                                                                                                   |
-| MNT  | yes    | yes plus Mentoring (mentor) section | no            | no                               | no         | no                                                                                                   |
-| FRL  | yes    | yes plus Gigs (freelancer) section  | no            | no                               | no         | no                                                                                                   |
-| REC  | yes    | yes                                 | yes           | no                               | no         | no                                                                                                   |
-| HMG  | yes    | yes                                 | yes (reduced) | no                               | no         | no                                                                                                   |
-| EAD  | yes    | yes                                 | yes (full)    | no                               | no         | no                                                                                                   |
-| IAD  | yes    | yes                                 | no            | yes (full)                       | no         | no                                                                                                   |
-| PLO  | yes    | yes                                 | no            | yes (placement and read scope)   | no         | no                                                                                                   |
-| EXA  | yes    | yes                                 | no            | no                               | yes        | no                                                                                                   |
-| MOD  | yes    | yes                                 | no            | no                               | no         | yes (moderation)                                                                                     |
-| SUP  | yes    | yes                                 | no            | no                               | no         | yes (support)                                                                                        |
-| FIN  | yes    | yes                                 | no            | no                               | no         | yes (finance)                                                                                        |
-| PAD  | yes    | yes                                 | no            | no                               | no         | yes (platform)                                                                                       |
-| SAD  | yes    | yes                                 | no            | no                               | no         | yes (security, all read)                                                                             |
-| API  | n/a    | n/a                                 | n/a           | n/a                              | n/a        | n/a: a service principal has no UI session; it is managed in the owning workspace under Integrations |
+| Role | Public | Personal | Employer | Institution | Enterprise | Console |
+| --- | --- | --- | --- | --- | --- | --- |
+| GUE | yes | no | no | no | no | no |
+| CAN | yes | yes | no | no | no | no |
+| STD | yes | yes plus Campus section | no | no | no | no |
+| INS | yes | yes plus Studio section | no | yes when attached (Faculty view) | no | no |
+| MNT | yes | yes plus Mentoring (mentor) section | no | no | no | no |
+| FRL | yes | yes plus Gigs (freelancer) section | no | no | no | no |
+| REC | yes | yes | yes | no | no | no |
+| HMG | yes | yes | yes (reduced) | no | no | no |
+| EAD | yes | yes | yes (full) | no | no | no |
+| IAD | yes | yes | no | yes (full) | no | no |
+| PLO | yes | yes | no | yes (placement and read scope) | no | no |
+| EXA | yes | yes | no | no | yes | no |
+| MOD | yes | yes | no | no | no | yes (moderation) |
+| SUP | yes | yes | no | no | no | yes (support) |
+| FIN | yes | yes | no | no | no | yes (finance) |
+| PAD | yes | yes | no | no | no | yes (platform) |
+| SAD | yes | yes | no | no | no | yes (security, all read) |
+| API | n/a | n/a | n/a | n/a | n/a | n/a: a service principal has no UI session; it is managed in the owning workspace under Integrations |
 
 [DER] Staff roles also have the Personal workspace so they can use the product as a user, but staff accounts are separate identities from their personal accounts by default (`OD-UX-04`).
 
@@ -105,12 +105,12 @@ flowchart LR
 
 The shell has three layouts. Breakpoints are the as-built values in `packages/ui/src/tokens.ts` (`sm` 640, `md` 768, `lg` 1024, `xl` 1280, `2xl` 1536).
 
-| Class   | Width       | Primary navigation                                               | Secondary                                                                     | Top bar                                                                                 |
-| ------- | ----------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| Phone   | 320 to 767  | Bottom tab bar, 5 slots                                          | Full-screen "More" or "Me" tab; section switch via top-of-page segmented tabs | App bar 56 px: back or logo, page title, search icon, bell                              |
-| Tablet  | 768 to 1023 | Navigation rail 72 px, icon above label, up to 7 items plus More | Group flyout on tap; two-pane layouts for list/detail                         | Bar 56 px: workspace switcher, search field (collapses to icon below 900), bell, avatar |
-| Desktop | 1024 and up | Sidebar 248 px, collapsible to 72 px rail                        | Sub-navigation as in-page tabs, never a second sidebar                        | Bar 64 px: breadcrumbs, search field (opens palette), "New" menu, help, bell, avatar    |
-| Wide    | 1280 and up | Same as desktop                                                  | Optional right context panel 320 px for inspector, AI assistant or preview    | Same                                                                                    |
+| Class | Width | Primary navigation | Secondary | Top bar |
+| --- | --- | --- | --- | --- |
+| Phone | 320 to 767 | Bottom tab bar, 5 slots | Full-screen "More" or "Me" tab; section switch via top-of-page segmented tabs | App bar 56 px: back or logo, page title, search icon, bell |
+| Tablet | 768 to 1023 | Navigation rail 72 px, icon above label, up to 7 items plus More | Group flyout on tap; two-pane layouts for list/detail | Bar 56 px: workspace switcher, search field (collapses to icon below 900), bell, avatar |
+| Desktop | 1024 and up | Sidebar 248 px, collapsible to 72 px rail | Sub-navigation as in-page tabs, never a second sidebar | Bar 64 px: breadcrumbs, search field (opens palette), "New" menu, help, bell, avatar |
+| Wide | 1280 and up | Same as desktop | Optional right context panel 320 px for inspector, AI assistant or preview | Same |
 
 - `NFR-IAX-005` Phone is below 768, not below 640. Between 640 and 767 the layout is the phone layout with wider gutters and two-column card grids. Rationale: a 700 px device in portrait cannot host a 248 px sidebar and 400 px of content. [DER]
 - `NFR-IAX-006` Public pages use a header (not a sidebar) at every width: logo, up to 5 text links, Sign in, Sign up. Below 1024 the links collapse into a menu button whose panel is a full-height drawer.
@@ -155,28 +155,28 @@ Behaviour:
 
 #### 3.5 Top bar contents (Desktop and Tablet)
 
-| Slot    | Content                                                                              | Rule                                                                                                      |
-| ------- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
-| Left    | Breadcrumbs (section 9), or page title only on root pages                            | Never both a breadcrumb and a duplicate title text                                                        |
-| Center  | Global search field, 360 px, placeholder "Search or jump to" with `Ctrl K` hint chip | Clicking or focusing opens the command palette (section 7); it is not a separate inline search            |
-| Right 1 | "New" menu button (context-sensitive create actions)                                 | Only when the workspace has at least 2 create actions; with one action, show that action's button instead |
-| Right 2 | Help (opens help popover: shortcuts, contact support, help center)                   | Always present                                                                                            |
-| Right 3 | Notifications bell with unread count badge                                           | Popover lists latest 8, "See all" goes to `/notifications`                                                |
-| Right 4 | Avatar button opening the account menu                                               | Contents below                                                                                            |
+| Slot | Content | Rule |
+| --- | --- | --- |
+| Left | Breadcrumbs (section 9), or page title only on root pages | Never both a breadcrumb and a duplicate title text |
+| Center | Global search field, 360 px, placeholder "Search or jump to" with `Ctrl K` hint chip | Clicking or focusing opens the command palette (section 7); it is not a separate inline search |
+| Right 1 | "New" menu button (context-sensitive create actions) | Only when the workspace has at least 2 create actions; with one action, show that action's button instead |
+| Right 2 | Help (opens help popover: shortcuts, contact support, help center) | Always present |
+| Right 3 | Notifications bell with unread count badge | Popover lists latest 8, "See all" goes to `/notifications` |
+| Right 4 | Avatar button opening the account menu | Contents below |
 
 Account menu items in order: name and email (non-interactive header), Profile (`/profile`), Settings, Switch workspace (if more than one, else hidden), Display (theme and density quick toggles), Keyboard shortcuts, Sign out. Staff: also "Exit staff mode" where applicable. The menu is a menu button pattern (section DS CMP-Menu).
 
 #### 3.6 "New" menu contents per workspace
 
-| Workspace                | Actions (in order)                                                                                                      |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
-| Personal                 | Add work history, Upload evidence, Start application draft (opens Jobs), Write post, Request mentor session, New resume |
-| Personal with Instructor | adds New course, New assessment                                                                                         |
-| Personal with Freelancer | adds New gig proposal                                                                                                   |
-| Employer                 | New job, Add candidate, Invite teammate (EAD), New talent pool, Schedule interview                                      |
-| Institution              | Invite students, New cohort, New placement drive, Assign course                                                         |
-| Enterprise               | New learning mandate, New internal job, Import people                                                                   |
-| Console                  | Context-sensitive: New announcement (PAD), New macro (SUP), New policy (MOD), New flag (PAD)                            |
+| Workspace | Actions (in order) |
+| --- | --- |
+| Personal | Add work history, Upload evidence, Start application draft (opens Jobs), Write post, Request mentor session, New resume |
+| Personal with Instructor | adds New course, New assessment |
+| Personal with Freelancer | adds New gig proposal |
+| Employer | New job, Add candidate, Invite teammate (EAD), New talent pool, Schedule interview |
+| Institution | Invite students, New cohort, New placement drive, Assign course |
+| Enterprise | New learning mandate, New internal job, Import people |
+| Console | Context-sensitive: New announcement (PAD), New macro (SUP), New policy (MOD), New flag (PAD) |
 
 Each action appears only if the user holds the permission and the entitlement. Keyboard shortcut `c` opens the menu when focus is not in a text field (shortcut disable setting per `NFR-IAX-021`).
 
@@ -197,30 +197,30 @@ Search: header contains a search icon button opening the palette in "public sear
 
 #### 4.2 Candidate (CAN), Personal workspace
 
-| Group       | Item             | Route                 | Module   | Visibility                                        | Badge                                                                                                  |
-| ----------- | ---------------- | --------------------- | -------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| (none)      | Home             | `/dashboard`          | shell    | always                                            | none                                                                                                   |
-| Jobs        | Find jobs        | `/jobs`               | JOB      | always                                            | none                                                                                                   |
-| Jobs        | Applications     | `/applications`       | JOB      | always                                            | Count of applications needing candidate action (interview to confirm, offer to answer, info requested) |
-| Jobs        | Interviews       | `/interviews`         | INT      | has at least one interview ever, or always [PROP] | Count of interviews to confirm                                                                         |
-| Jobs        | Saved and alerts | `/jobs/saved`         | JOB      | always                                            | none                                                                                                   |
-| Learn       | My learning      | `/learn`              | LRN      | always                                            | Count of overdue deadlines                                                                             |
-| Learn       | Course catalog   | `/courses`            | LRN      | always                                            | none                                                                                                   |
-| Learn       | Assessments      | `/assess`             | ASM      | always                                            | Count of invitations not started                                                                       |
-| Learn       | Certificates     | `/learn/certificates` | LRN      | has at least one                                  | none                                                                                                   |
-| Career      | Profile          | `/profile`            | PRF      | always                                            | none                                                                                                   |
-| Career      | Evidence         | `/evidence`           | EVD      | always                                            | Count of items needing action (rejected, expiring)                                                     |
-| Career      | Credentials      | `/credentials`        | EVD      | always                                            | Count expiring within 30 days [PROP]                                                                   |
-| Career      | Verification     | `/verification`       | BGV      | has at least one check or request                 | Count of pending requests needing candidate consent                                                    |
-| Career      | Career plan      | `/career`             | AIC, MKT | always                                            | none                                                                                                   |
-| Community   | Network          | `/network`            | NET      | always                                            | Count of connection requests                                                                           |
-| Community   | Mentors          | `/mentoring`          | MEN      | always                                            | Count of session requests or confirmations pending                                                     |
-| Community   | Events           | `/events`             | EVT      | always                                            | none                                                                                                   |
-| Community   | Reputation       | `/reputation`         | REP      | always                                            | none                                                                                                   |
-| (top-level) | Messages         | `/messages`           | MSG      | always                                            | Unread conversation count                                                                              |
-| Utility     | Billing          | `/billing`            | BIL      | always                                            | Dot when payment failed                                                                                |
-| Utility     | Settings         | `/settings`           | SET      | always                                            | Dot when a consent or security action is required                                                      |
-| Utility     | Help             | `/help`               | ADM      | always                                            | none                                                                                                   |
+| Group | Item | Route | Module | Visibility | Badge |
+| --- | --- | --- | --- | --- | --- |
+| (none) | Home | `/dashboard` | shell | always | none |
+| Jobs | Find jobs | `/jobs` | JOB | always | none |
+| Jobs | Applications | `/applications` | JOB | always | Count of applications needing candidate action (interview to confirm, offer to answer, info requested) |
+| Jobs | Interviews | `/interviews` | INT | has at least one interview ever, or always [PROP] | Count of interviews to confirm |
+| Jobs | Saved and alerts | `/jobs/saved` | JOB | always | none |
+| Learn | My learning | `/learn` | LRN | always | Count of overdue deadlines |
+| Learn | Course catalog | `/courses` | LRN | always | none |
+| Learn | Assessments | `/assess` | ASM | always | Count of invitations not started |
+| Learn | Certificates | `/learn/certificates` | LRN | has at least one | none |
+| Career | Profile | `/profile` | PRF | always | none |
+| Career | Evidence | `/evidence` | EVD | always | Count of items needing action (rejected, expiring) |
+| Career | Credentials | `/credentials` | EVD | always | Count expiring within 30 days [PROP] |
+| Career | Verification | `/verification` | BGV | has at least one check or request | Count of pending requests needing candidate consent |
+| Career | Career plan | `/career` | AIC, MKT | always | none |
+| Community | Network | `/network` | NET | always | Count of connection requests |
+| Community | Mentors | `/mentoring` | MEN | always | Count of session requests or confirmations pending |
+| Community | Events | `/events` | EVT | always | none |
+| Community | Reputation | `/reputation` | REP | always | none |
+| (top-level) | Messages | `/messages` | MSG | always | Unread conversation count |
+| Utility | Billing | `/billing` | BIL | always | Dot when payment failed |
+| Utility | Settings | `/settings` | SET | always | Dot when a consent or security action is required |
+| Utility | Help | `/help` | ADM | always | none |
 
 That is 22 items in 5 groups; it is within the limits. Notifications are not a sidebar item: they are the top-bar bell plus `/notifications`.
 
@@ -230,13 +230,13 @@ Phone tabs for CAN: Home, Jobs, Learn, Messages, Me. "Jobs" tab root is `/jobs` 
 
 Same as CAN, plus a leading group "Campus" (institution name shown as group heading):
 
-| Item                  | Route                 | Module   | Visibility                                | Badge                      |
-| --------------------- | --------------------- | -------- | ----------------------------------------- | -------------------------- |
-| Campus home           | `/campus`             | INS      | STD capability active                     | Count of new announcements |
-| My courses (assigned) | `/campus/courses`     | INS, LRN | STD                                       | Count overdue              |
-| My cohort             | `/campus/cohort`      | INS      | STD                                       | none                       |
-| Placement drives      | `/campus/drives`      | INS, JOB | STD and institution has placement enabled | Count of drives open to me |
-| Campus assessments    | `/campus/assessments` | INS, ASM | STD                                       | Count due                  |
+| Item | Route | Module | Visibility | Badge |
+| --- | --- | --- | --- | --- |
+| Campus home | `/campus` | INS | STD capability active | Count of new announcements |
+| My courses (assigned) | `/campus/courses` | INS, LRN | STD | Count overdue |
+| My cohort | `/campus/cohort` | INS | STD | none |
+| Placement drives | `/campus/drives` | INS, JOB | STD and institution has placement enabled | Count of drives open to me |
+| Campus assessments | `/campus/assessments` | INS, ASM | STD | Count due |
 
 Phone tabs for STD: Home, Campus, Learn, Jobs, Me. Messages opens from the app bar icon (third right-slot icon). Rule `NFR-IAX-008`: when a role's tab bar cannot hold Messages, Messages MUST appear in the app bar of every tab root.
 
@@ -246,16 +246,16 @@ A student who leaves the institution (membership ends) loses the Campus group on
 
 Adds group "Teach" at the top of the CAN sidebar:
 
-| Item        | Route                 | Module   | Visibility            | Badge                               |
-| ----------- | --------------------- | -------- | --------------------- | ----------------------------------- |
-| Studio home | `/studio`             | STU      | INS capability        | none                                |
-| My courses  | `/studio/courses`     | STU      | INS                   | Count of courses in review feedback |
-| Learners    | `/studio/learners`    | STU, LRN | INS                   | none                                |
-| Grading     | `/studio/grading`     | STU, ASM | INS                   | Count awaiting grade                |
-| Discussions | `/studio/discussions` | STU, LRN | INS                   | Count unanswered questions          |
-| Reviews     | `/studio/reviews`     | STU      | INS                   | none                                |
-| Earnings    | `/studio/earnings`    | STU, BIL | INS with paid courses | none                                |
-| Analytics   | `/studio/analytics`   | STU, ANL | INS                   | none                                |
+| Item | Route | Module | Visibility | Badge |
+| --- | --- | --- | --- | --- |
+| Studio home | `/studio` | STU | INS capability | none |
+| My courses | `/studio/courses` | STU | INS | Count of courses in review feedback |
+| Learners | `/studio/learners` | STU, LRN | INS | none |
+| Grading | `/studio/grading` | STU, ASM | INS | Count awaiting grade |
+| Discussions | `/studio/discussions` | STU, LRN | INS | Count unanswered questions |
+| Reviews | `/studio/reviews` | STU | INS | none |
+| Earnings | `/studio/earnings` | STU, BIL | INS with paid courses | none |
+| Analytics | `/studio/analytics` | STU, ANL | INS | none |
 
 Phone tabs for INS: Home, Studio, Grading, Messages, Me. Learn and Jobs are in Me. Rationale: an instructor's recurring work is grading and answering; learning is secondary. [DER]
 
@@ -265,16 +265,16 @@ Instructors attached to an institution additionally see the institution's Facult
 
 Adds group "Mentor":
 
-| Item               | Route                            | Module   | Visibility           | Badge                           |
-| ------------------ | -------------------------------- | -------- | -------------------- | ------------------------------- |
-| Mentor home        | `/mentoring/mentor`              | MEN      | MNT capability       | none                            |
-| Requests           | `/mentoring/mentor/requests`     | MEN      | MNT                  | Count pending                   |
-| Sessions           | `/mentoring/mentor/sessions`     | MEN      | MNT                  | Count today                     |
-| Mentees            | `/mentoring/mentor/mentees`      | MEN      | MNT                  | none                            |
-| Availability       | `/mentoring/mentor/availability` | MEN, INT | MNT                  | Dot when no future availability |
-| Offers and pricing | `/mentoring/mentor/offers`       | MEN, BIL | MNT                  | none                            |
-| Earnings           | `/mentoring/mentor/earnings`     | MEN, BIL | MNT with paid offers | none                            |
-| Reviews            | `/mentoring/mentor/reviews`      | MEN      | MNT                  | none                            |
+| Item | Route | Module | Visibility | Badge |
+| --- | --- | --- | --- | --- |
+| Mentor home | `/mentoring/mentor` | MEN | MNT capability | none |
+| Requests | `/mentoring/mentor/requests` | MEN | MNT | Count pending |
+| Sessions | `/mentoring/mentor/sessions` | MEN | MNT | Count today |
+| Mentees | `/mentoring/mentor/mentees` | MEN | MNT | none |
+| Availability | `/mentoring/mentor/availability` | MEN, INT | MNT | Dot when no future availability |
+| Offers and pricing | `/mentoring/mentor/offers` | MEN, BIL | MNT | none |
+| Earnings | `/mentoring/mentor/earnings` | MEN, BIL | MNT with paid offers | none |
+| Reviews | `/mentoring/mentor/reviews` | MEN | MNT | none |
 
 Phone tabs for MNT: Home, Sessions, Requests, Messages, Me.
 
@@ -282,13 +282,13 @@ Phone tabs for MNT: Home, Sessions, Requests, Messages, Me.
 
 Adds group "Freelance" (shown when gig mode is on in `/settings/account`):
 
-| Item         | Route                | Module   | Visibility | Badge                                      |
-| ------------ | -------------------- | -------- | ---------- | ------------------------------------------ |
-| Find gigs    | `/gigs`              | GIG      | FRL        | none                                       |
-| My proposals | `/gigs/my/proposals` | GIG      | FRL        | Count with client replies                  |
-| Contracts    | `/gigs/my/contracts` | GIG      | FRL        | Count needing action (milestone to submit) |
-| Earnings     | `/gigs/my/earnings`  | GIG, BIL | FRL        | none                                       |
-| Gig profile  | `/gigs/my/profile`   | GIG, PRF | FRL        | none                                       |
+| Item | Route | Module | Visibility | Badge |
+| --- | --- | --- | --- | --- |
+| Find gigs | `/gigs` | GIG | FRL | none |
+| My proposals | `/gigs/my/proposals` | GIG | FRL | Count with client replies |
+| Contracts | `/gigs/my/contracts` | GIG | FRL | Count needing action (milestone to submit) |
+| Earnings | `/gigs/my/earnings` | GIG, BIL | FRL | none |
+| Gig profile | `/gigs/my/profile` | GIG, PRF | FRL | none |
 
 Phone tabs for FRL: Home, Gigs, Contracts, Messages, Me.
 
@@ -296,38 +296,38 @@ Phone tabs for FRL: Home, Gigs, Contracts, Messages, Me.
 
 Prefix `/employer/{org}`.
 
-| Group    | Item                  | Route (after prefix) | Module     | Visibility                  | Badge                               |
-| -------- | --------------------- | -------------------- | ---------- | --------------------------- | ----------------------------------- |
-| (none)   | Home                  | `/dashboard`         | shell, ANL | always                      | none                                |
-| Hiring   | Jobs                  | `/jobs`              | ATS        | always                      | none                                |
-| Hiring   | Applications          | `/applications`      | ATS        | always                      | Count of new, unreviewed            |
-| Hiring   | Interviews            | `/interviews`        | INT        | always                      | Count to schedule                   |
-| Hiring   | Offers                | `/offers`            | ATS        | always                      | Count awaiting approval or response |
-| Sourcing | Candidate search      | `/candidates`        | SRC, ATS   | entitlement `talent_search` | none                                |
-| Sourcing | Talent pools          | `/pools`             | ATS        | always                      | none                                |
-| Sourcing | Outreach              | `/sourcing`          | ATS, MSG   | entitlement `outreach`      | Count of replies                    |
-| Hiring   | Assessments           | `/assessments`       | ASM        | always                      | none                                |
-| Insights | Reports               | `/reports`           | ANL        | always                      | none                                |
-| Insights | Referrals             | `/referrals`         | NET        | referral program on         | Count new                           |
-| Brand    | Company page          | `/brand`             | EMP        | always                      | none                                |
-| Brand    | Events and hackathons | `/events`            | EVT        | entitlement                 | none                                |
-| Brand    | Gigs                  | `/gigs`              | GIG        | entitlement                 | none                                |
-| Utility  | Messages              | `/messages`          | MSG        | always                      | Unread                              |
-| Utility  | Settings              | `/settings`          | EMP        | always                      | none                                |
+| Group | Item | Route (after prefix) | Module | Visibility | Badge |
+| --- | --- | --- | --- | --- | --- |
+| (none) | Home | `/dashboard` | shell, ANL | always | none |
+| Hiring | Jobs | `/jobs` | ATS | always | none |
+| Hiring | Applications | `/applications` | ATS | always | Count of new, unreviewed |
+| Hiring | Interviews | `/interviews` | INT | always | Count to schedule |
+| Hiring | Offers | `/offers` | ATS | always | Count awaiting approval or response |
+| Sourcing | Candidate search | `/candidates` | SRC, ATS | entitlement `talent_search` | none |
+| Sourcing | Talent pools | `/pools` | ATS | always | none |
+| Sourcing | Outreach | `/sourcing` | ATS, MSG | entitlement `outreach` | Count of replies |
+| Hiring | Assessments | `/assessments` | ASM | always | none |
+| Insights | Reports | `/reports` | ANL | always | none |
+| Insights | Referrals | `/referrals` | NET | referral program on | Count new |
+| Brand | Company page | `/brand` | EMP | always | none |
+| Brand | Events and hackathons | `/events` | EVT | entitlement | none |
+| Brand | Gigs | `/gigs` | GIG | entitlement | none |
+| Utility | Messages | `/messages` | MSG | always | Unread |
+| Utility | Settings | `/settings` | EMP | always | none |
 
 Phone tabs for REC: Home, Applications, Interviews, Messages, Me. Jobs and the pipeline are reached from Home cards and Applications filters; the pipeline board on phone is a column-per-screen view (see `07_SCREEN_STATE_CHECKLIST.md` REFSCR-07).
 
 #### 4.8 Hiring Manager (HMG), Employer workspace (reduced)
 
-| Group    | Item              | Route (after prefix)         | Visibility                              | Badge                        |
-| -------- | ----------------- | ---------------------------- | --------------------------------------- | ---------------------------- |
-| (none)   | Home              | `/dashboard`                 | always                                  | none                         |
-| Hiring   | My jobs           | `/jobs?scope=mine`           | HMG owns or is assigned to at least one | none                         |
-| Hiring   | To review         | `/applications?scope=review` | always                                  | Count assigned for my review |
-| Hiring   | Interviews        | `/interviews?scope=mine`     | always                                  | Count to prepare or score    |
-| Hiring   | Offers to approve | `/offers?scope=approvals`    | always                                  | Count pending my approval    |
-| Insights | Reports           | `/reports?scope=mine`        | always                                  | none                         |
-| Utility  | Messages          | `/messages`                  | always                                  | Unread                       |
+| Group | Item | Route (after prefix) | Visibility | Badge |
+| --- | --- | --- | --- | --- |
+| (none) | Home | `/dashboard` | always | none |
+| Hiring | My jobs | `/jobs?scope=mine` | HMG owns or is assigned to at least one | none |
+| Hiring | To review | `/applications?scope=review` | always | Count assigned for my review |
+| Hiring | Interviews | `/interviews?scope=mine` | always | Count to prepare or score |
+| Hiring | Offers to approve | `/offers?scope=approvals` | always | Count pending my approval |
+| Insights | Reports | `/reports?scope=mine` | always | none |
+| Utility | Messages | `/messages` | always | Unread |
 
 An HMG never sees candidate search, pools, outreach, brand, integrations, billing or team administration. Phone tabs: Home, To review, Interviews, Messages, Me.
 
@@ -335,15 +335,15 @@ An HMG never sees candidate search, pools, outreach, brand, integrations, billin
 
 All REC items plus group "Organization":
 
-| Item                      | Route (after prefix) | Module   | Badge                            |
-| ------------------------- | -------------------- | -------- | -------------------------------- |
-| Team and roles            | `/team`              | EMP      | Count pending invitations        |
-| Departments               | `/team/departments`  | EMP      | none                             |
-| Hiring plans and requests | `/jobs/requests`     | ATS, EMP | Count requests to approve [PROP] |
-| Integrations              | `/integrations`      | PLT      | Dot on failing integration       |
-| Billing and plan          | `/billing`           | BIL      | Dot on payment failure           |
-| Compliance                | `/compliance`        | EMP, SET | none                             |
-| Audit log                 | `/audit`             | EMP      | none                             |
+| Item | Route (after prefix) | Module | Badge |
+| --- | --- | --- | --- |
+| Team and roles | `/team` | EMP | Count pending invitations |
+| Departments | `/team/departments` | EMP | none |
+| Hiring plans and requests | `/jobs/requests` | ATS, EMP | Count requests to approve [PROP] |
+| Integrations | `/integrations` | PLT | Dot on failing integration |
+| Billing and plan | `/billing` | BIL | Dot on payment failure |
+| Compliance | `/compliance` | EMP, SET | none |
+| Audit log | `/audit` | EMP | none |
 
 Phone tabs for EAD: Home, Applications, Team, Messages, Me.
 
@@ -351,26 +351,26 @@ Phone tabs for EAD: Home, Applications, Team, Messages, Me.
 
 Prefix `/institution/{inst}`.
 
-| Group        | Item                       | Route (after prefix)  | Module   | Badge                              |
-| ------------ | -------------------------- | --------------------- | -------- | ---------------------------------- |
-| (none)       | Home                       | `/dashboard`          | INS, ANL | none                               |
-| People       | Students                   | `/students`           | INS      | Count pending enrollment approvals |
-| People       | Cohorts                    | `/cohorts`            | INS      | none                               |
-| People       | Faculty                    | `/faculty`            | INS      | Count pending invitations          |
-| Learning     | Courses                    | `/courses`            | INS, LRN | none                               |
-| Learning     | Programs                   | `/programs`           | INS      | none                               |
-| Learning     | Assessments                | `/assessments`        | INS, ASM | none                               |
-| Learning     | Progress and interventions | `/progress`           | INS, ANL | Count at-risk                      |
-| Placement    | Drives                     | `/placement/drives`   | INS, JOB | none                               |
-| Placement    | Partner employers          | `/placement/partners` | INS      | Count pending requests             |
-| Placement    | Outcomes                   | `/placement/outcomes` | INS, ANL | none                               |
-| Organization | Licensing and seats        | `/licensing`          | INS, BIL | Dot at 90 percent seat use [PROP]  |
-| Organization | Public page                | `/brand`              | INS      | none                               |
-| Organization | Integrations               | `/integrations`       | PLT      | Dot on failure                     |
-| Organization | Reports                    | `/reports`            | ANL      | none                               |
-| Utility      | Announcements              | `/announcements`      | INS, NTF | none                               |
-| Utility      | Messages                   | `/messages`           | MSG      | Unread                             |
-| Utility      | Settings and audit         | `/settings`           | INS      | none                               |
+| Group | Item | Route (after prefix) | Module | Badge |
+| --- | --- | --- | --- | --- |
+| (none) | Home | `/dashboard` | INS, ANL | none |
+| People | Students | `/students` | INS | Count pending enrollment approvals |
+| People | Cohorts | `/cohorts` | INS | none |
+| People | Faculty | `/faculty` | INS | Count pending invitations |
+| Learning | Courses | `/courses` | INS, LRN | none |
+| Learning | Programs | `/programs` | INS | none |
+| Learning | Assessments | `/assessments` | INS, ASM | none |
+| Learning | Progress and interventions | `/progress` | INS, ANL | Count at-risk |
+| Placement | Drives | `/placement/drives` | INS, JOB | none |
+| Placement | Partner employers | `/placement/partners` | INS | Count pending requests |
+| Placement | Outcomes | `/placement/outcomes` | INS, ANL | none |
+| Organization | Licensing and seats | `/licensing` | INS, BIL | Dot at 90 percent seat use [PROP] |
+| Organization | Public page | `/brand` | INS | none |
+| Organization | Integrations | `/integrations` | PLT | Dot on failure |
+| Organization | Reports | `/reports` | ANL | none |
+| Utility | Announcements | `/announcements` | INS, NTF | none |
+| Utility | Messages | `/messages` | MSG | Unread |
+| Utility | Settings and audit | `/settings` | INS | none |
 
 #### 4.11 Placement Officer (PLO)
 
@@ -384,23 +384,23 @@ Institution workspace subset: Home, My courses (`/courses?scope=mine`), Cohorts 
 
 Prefix `/enterprise/{org}`.
 
-| Group        | Item                | Route (after prefix)       | Module   | Badge                 |
-| ------------ | ------------------- | -------------------------- | -------- | --------------------- |
-| (none)       | Home                | `/dashboard`               | ENT, ANL | none                  |
-| Skills       | Skills inventory    | `/skills`                  | ENT      | none                  |
-| Skills       | Skill gaps          | `/skills/gaps`             | ENT, MKT | none                  |
-| Mobility     | Internal jobs       | `/mobility/jobs`           | ENT, JOB | Count of applications |
-| Mobility     | Talent matches      | `/mobility/matches`        | ENT, AIC | none                  |
-| Mobility     | Succession          | `/mobility/succession`     | ENT      | none                  |
-| Learning     | Mandates            | `/learning/mandates`       | ENT, LRN | Count overdue         |
-| Learning     | Programs            | `/learning/programs`       | ENT, LRN | none                  |
-| Learning     | Certifications      | `/learning/certifications` | ENT, LRN | Count expiring        |
-| People       | Directory           | `/people`                  | ENT      | none                  |
-| Organization | Reports and impact  | `/reports`                 | ANL      | none                  |
-| Organization | Integrations (HRIS) | `/integrations`            | PLT      | Dot on sync failure   |
-| Organization | Billing             | `/billing`                 | BIL      | none                  |
-| Organization | Settings and audit  | `/settings`                | ENT      | none                  |
-| Utility      | Messages            | `/messages`                | MSG      | Unread                |
+| Group | Item | Route (after prefix) | Module | Badge |
+| --- | --- | --- | --- | --- |
+| (none) | Home | `/dashboard` | ENT, ANL | none |
+| Skills | Skills inventory | `/skills` | ENT | none |
+| Skills | Skill gaps | `/skills/gaps` | ENT, MKT | none |
+| Mobility | Internal jobs | `/mobility/jobs` | ENT, JOB | Count of applications |
+| Mobility | Talent matches | `/mobility/matches` | ENT, AIC | none |
+| Mobility | Succession | `/mobility/succession` | ENT | none |
+| Learning | Mandates | `/learning/mandates` | ENT, LRN | Count overdue |
+| Learning | Programs | `/learning/programs` | ENT, LRN | none |
+| Learning | Certifications | `/learning/certifications` | ENT, LRN | Count expiring |
+| People | Directory | `/people` | ENT | none |
+| Organization | Reports and impact | `/reports` | ANL | none |
+| Organization | Integrations (HRIS) | `/integrations` | PLT | Dot on sync failure |
+| Organization | Billing | `/billing` | BIL | none |
+| Organization | Settings and audit | `/settings` | ENT | none |
+| Utility | Messages | `/messages` | MSG | Unread |
 
 Boundary: [SRC: SSOT §4.2] non-goal "not generic HR/payroll". The Directory is a read model of people and skills synced from an HRIS for skills and mobility purposes. It has no payroll, leave, time or performance-review functions (`OD-UX-05`).
 
@@ -408,35 +408,35 @@ Boundary: [SRC: SSOT §4.2] non-goal "not generic HR/payroll". The Directory is 
 
 Prefix `/console`. The sidebar groups are visible per permission; a user with several staff roles sees the union.
 
-| Group            | Item                    | Route (after prefix)      | Role            | Module   |
-| ---------------- | ----------------------- | ------------------------- | --------------- | -------- |
-| (none)           | Console home            | `/dashboard`              | all staff       | ADM      |
-| Trust and safety | Moderation queue        | `/moderation`             | MOD, PAD        | TSF      |
-| Trust and safety | Cases                   | `/moderation/cases`       | MOD, PAD        | TSF      |
-| Trust and safety | Appeals                 | `/moderation/appeals`     | MOD, PAD        | TSF      |
-| Trust and safety | Policies and rules      | `/moderation/policies`    | MOD (read), PAD | TSF      |
-| Support          | Tickets                 | `/support/tickets`        | SUP, PAD        | ADM      |
-| Support          | Account lookup          | `/support/users`          | SUP, PAD        | ADM      |
-| Support          | Organizations           | `/support/orgs`           | SUP, PAD        | ADM      |
-| Support          | Verification cases      | `/support/verification`   | SUP, PAD        | BGV      |
-| Support          | Macros and help center  | `/support/content`        | SUP, PAD        | ADM      |
-| Finance          | Payments and refunds    | `/finance/payments`       | FIN, PAD        | BIL      |
-| Finance          | Payouts                 | `/finance/payouts`        | FIN             | BIL      |
-| Finance          | Invoices and tax        | `/finance/invoices`       | FIN             | BIL      |
-| Finance          | Reconciliation          | `/finance/reconciliation` | FIN             | BIL      |
-| Platform         | Users and organizations | `/platform/accounts`      | PAD             | ADM      |
-| Platform         | Catalog and taxonomy    | `/platform/catalog`       | PAD             | LRN, MKT |
-| Platform         | Plans and entitlements  | `/platform/plans`         | PAD             | BIL      |
-| Platform         | Feature flags           | `/platform/flags`         | PAD             | ADM      |
-| Platform         | Announcements           | `/platform/announcements` | PAD             | NTF      |
-| Platform         | Templates               | `/platform/templates`     | PAD             | NTF      |
-| Platform         | Background jobs         | `/platform/jobs`          | PAD             | ADM      |
-| Platform         | Data requests           | `/platform/data-requests` | PAD, SAD        | SET      |
-| Security         | Audit log               | `/security/audit`         | SAD, PAD (read) | ADM      |
-| Security         | Access reviews          | `/security/access`        | SAD             | ADM      |
-| Security         | Sessions and devices    | `/security/sessions`      | SAD             | IDN      |
-| Security         | Incidents               | `/security/incidents`     | SAD             | ADM      |
-| Security         | Break-glass             | `/security/break-glass`   | SAD             | ADM      |
+| Group | Item | Route (after prefix) | Role | Module |
+| --- | --- | --- | --- | --- |
+| (none) | Console home | `/dashboard` | all staff | ADM |
+| Trust and safety | Moderation queue | `/moderation` | MOD, PAD | TSF |
+| Trust and safety | Cases | `/moderation/cases` | MOD, PAD | TSF |
+| Trust and safety | Appeals | `/moderation/appeals` | MOD, PAD | TSF |
+| Trust and safety | Policies and rules | `/moderation/policies` | MOD (read), PAD | TSF |
+| Support | Tickets | `/support/tickets` | SUP, PAD | ADM |
+| Support | Account lookup | `/support/users` | SUP, PAD | ADM |
+| Support | Organizations | `/support/orgs` | SUP, PAD | ADM |
+| Support | Verification cases | `/support/verification` | SUP, PAD | BGV |
+| Support | Macros and help center | `/support/content` | SUP, PAD | ADM |
+| Finance | Payments and refunds | `/finance/payments` | FIN, PAD | BIL |
+| Finance | Payouts | `/finance/payouts` | FIN | BIL |
+| Finance | Invoices and tax | `/finance/invoices` | FIN | BIL |
+| Finance | Reconciliation | `/finance/reconciliation` | FIN | BIL |
+| Platform | Users and organizations | `/platform/accounts` | PAD | ADM |
+| Platform | Catalog and taxonomy | `/platform/catalog` | PAD | LRN, MKT |
+| Platform | Plans and entitlements | `/platform/plans` | PAD | BIL |
+| Platform | Feature flags | `/platform/flags` | PAD | ADM |
+| Platform | Announcements | `/platform/announcements` | PAD | NTF |
+| Platform | Templates | `/platform/templates` | PAD | NTF |
+| Platform | Background jobs | `/platform/jobs` | PAD | ADM |
+| Platform | Data requests | `/platform/data-requests` | PAD, SAD | SET |
+| Security | Audit log | `/security/audit` | SAD, PAD (read) | ADM |
+| Security | Access reviews | `/security/access` | SAD | ADM |
+| Security | Sessions and devices | `/security/sessions` | SAD | IDN |
+| Security | Incidents | `/security/incidents` | SAD | ADM |
+| Security | Break-glass | `/security/break-glass` | SAD | ADM |
 
 Rules:
 
@@ -459,137 +459,137 @@ Dynamic segments: `{id}` is an opaque id, `{slug}` a human slug, `{slug}-{id}` a
 
 #### 5.1 Public and authentication
 
-| Route                                                                           | Screen                                                                                                       | Auth                                                              | Shell         | Module     |
-| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- | ------------- | ---------- |
-| `/`                                                                             | Landing                                                                                                      | P (signed-in users are offered "Go to dashboard", not redirected) | pub           | shell      |
-| `/jobs`                                                                         | Job search                                                                                                   | P                                                                 | pub or app    | JOB        |
-| `/jobs/{slug}-{id}`                                                             | Job detail                                                                                                   | P                                                                 | pub or app    | JOB        |
-| `/companies`, `/companies/{slug}`                                               | Company directory, company page                                                                              | P                                                                 | pub or app    | EMP        |
-| `/courses`, `/courses/{slug}-{id}`                                              | Course catalog, course landing page                                                                          | P                                                                 | pub or app    | LRN        |
-| `/paths/{slug}-{id}`                                                            | Learning path landing page                                                                                   | P                                                                 | pub or app    | LRN        |
-| `/mentors`, `/mentors/{handle}`                                                 | Mentor directory, mentor page                                                                                | P                                                                 | pub or app    | MEN        |
-| `/gigs`, `/gigs/{slug}-{id}`                                                    | Gig search, gig detail                                                                                       | P                                                                 | pub or app    | GIG        |
-| `/events`, `/events/{slug}-{id}`                                                | Event and hackathon list, detail                                                                             | P                                                                 | pub or app    | EVT        |
-| `/institutions/{slug}`                                                          | Institution public page                                                                                      | P                                                                 | pub or app    | INS        |
-| `/u/{handle}`                                                                   | Public profile                                                                                               | P (subject to profile visibility)                                 | pub or app    | PRF        |
-| `/u/{handle}/portfolio`                                                         | Public portfolio                                                                                             | P (subject to visibility)                                         | pub or app    | PRF        |
-| `/market/roles/{slug}`, `/market/skills/{slug}`                                 | Role and skill insight pages                                                                                 | P                                                                 | pub or app    | MKT        |
-| `/verify/{code}`                                                                | Credential and evidence verification result                                                                  | P                                                                 | pub           | EVD, BGV   |
-| `/search`                                                                       | Search results (`?q=&type=`)                                                                                 | P                                                                 | pub or app    | SRC        |
-| `/pricing`, `/for-employers`, `/for-institutions`, `/for-enterprise`            | Marketing pages                                                                                              | P                                                                 | pub           | BIL, shell |
-| `/about`, `/help`, `/help/{slug}`                                               | About, help center, article                                                                                  | P                                                                 | pub or app    | ADM        |
-| `/legal/terms`, `/legal/privacy`, `/legal/cookies`, `/legal/accessibility`      | Legal documents                                                                                              | P                                                                 | pub           | SET        |
-| `/developers`, `/developers/{slug}`                                             | API docs, guides                                                                                             | P                                                                 | pub           | PLT        |
-| `/status`                                                                       | Platform status (may redirect to a status host)                                                              | P                                                                 | pub           | ADM        |
-| `/login`                                                                        | Sign in                                                                                                      | P                                                                 | pub (minimal) | IDN        |
-| `/signup`, `/signup/{intent}`                                                   | Sign up; `intent` in `candidate`, `student`, `employer`, `institution`, `mentor`, `instructor`, `enterprise` | P                                                                 | pub (minimal) | IDN        |
-| `/auth/mfa`, `/auth/reset`, `/auth/reset/{token}`, `/auth/verify-email/{token}` | Authentication flows                                                                                         | P                                                                 | pub (minimal) | IDN        |
-| `/auth/sso/{provider}`, `/auth/sso/callback`                                    | SSO start and return                                                                                         | P                                                                 | none          | IDN        |
-| `/invite/{token}`                                                               | Accept an invitation (organization, institution, cohort, interview, mentor)                                  | P then S                                                          | pub (minimal) | IDN        |
-| `/signed-out`                                                                   | Confirmation after sign-out                                                                                  | P                                                                 | pub           | IDN        |
-| `/offline`                                                                      | Offline fallback page (served by the service worker)                                                         | P                                                                 | none          | PWA        |
-| `/maintenance`                                                                  | Maintenance page (served at the edge during planned work)                                                    | P                                                                 | none          | ADM        |
+| Route | Screen | Auth | Shell | Module |
+| --- | --- | --- | --- | --- |
+| `/` | Landing | P (signed-in users are offered "Go to dashboard", not redirected) | pub | shell |
+| `/jobs` | Job search | P | pub or app | JOB |
+| `/jobs/{slug}-{id}` | Job detail | P | pub or app | JOB |
+| `/companies`, `/companies/{slug}` | Company directory, company page | P | pub or app | EMP |
+| `/courses`, `/courses/{slug}-{id}` | Course catalog, course landing page | P | pub or app | LRN |
+| `/paths/{slug}-{id}` | Learning path landing page | P | pub or app | LRN |
+| `/mentors`, `/mentors/{handle}` | Mentor directory, mentor page | P | pub or app | MEN |
+| `/gigs`, `/gigs/{slug}-{id}` | Gig search, gig detail | P | pub or app | GIG |
+| `/events`, `/events/{slug}-{id}` | Event and hackathon list, detail | P | pub or app | EVT |
+| `/institutions/{slug}` | Institution public page | P | pub or app | INS |
+| `/u/{handle}` | Public profile | P (subject to profile visibility) | pub or app | PRF |
+| `/u/{handle}/portfolio` | Public portfolio | P (subject to visibility) | pub or app | PRF |
+| `/market/roles/{slug}`, `/market/skills/{slug}` | Role and skill insight pages | P | pub or app | MKT |
+| `/verify/{code}` | Credential and evidence verification result | P | pub | EVD, BGV |
+| `/search` | Search results (`?q=&type=`) | P | pub or app | SRC |
+| `/pricing`, `/for-employers`, `/for-institutions`, `/for-enterprise` | Marketing pages | P | pub | BIL, shell |
+| `/about`, `/help`, `/help/{slug}` | About, help center, article | P | pub or app | ADM |
+| `/legal/terms`, `/legal/privacy`, `/legal/cookies`, `/legal/accessibility` | Legal documents | P | pub | SET |
+| `/developers`, `/developers/{slug}` | API docs, guides | P | pub | PLT |
+| `/status` | Platform status (may redirect to a status host) | P | pub | ADM |
+| `/login` | Sign in | P | pub (minimal) | IDN |
+| `/signup`, `/signup/{intent}` | Sign up; `intent` in `candidate`, `student`, `employer`, `institution`, `mentor`, `instructor`, `enterprise` | P | pub (minimal) | IDN |
+| `/auth/mfa`, `/auth/reset`, `/auth/reset/{token}`, `/auth/verify-email/{token}` | Authentication flows | P | pub (minimal) | IDN |
+| `/auth/sso/{provider}`, `/auth/sso/callback` | SSO start and return | P | none | IDN |
+| `/invite/{token}` | Accept an invitation (organization, institution, cohort, interview, mentor) | P then S | pub (minimal) | IDN |
+| `/signed-out` | Confirmation after sign-out | P | pub | IDN |
+| `/offline` | Offline fallback page (served by the service worker) | P | none | PWA |
+| `/maintenance` | Maintenance page (served at the edge during planned work) | P | none | ADM |
 
 #### 5.2 Personal workspace (signed in)
 
-| Route                                                                                                                                                                                                                                         | Screen                                                                          | Auth | Module        |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ---- | ------------- |
-| `/dashboard`                                                                                                                                                                                                                                  | Home                                                                            | S    | shell         |
-| `/profile`, `/profile/edit/{section}`, `/profile/preview`                                                                                                                                                                                     | Own profile, section editor, preview as recruiter sees it                       | S    | PRF           |
-| `/profile/resumes`, `/profile/resumes/{id}`                                                                                                                                                                                                   | Resumes, resume editor                                                          | S    | PRF           |
-| `/profile/portfolio`, `/profile/portfolio/{id}`                                                                                                                                                                                               | Portfolio, project                                                              | S    | PRF           |
-| `/evidence`, `/evidence/{id}`, `/evidence/new/{step}`                                                                                                                                                                                         | Work history and evidence list, item, add wizard                                | S    | EVD           |
-| `/credentials`, `/credentials/{id}`                                                                                                                                                                                                           | Credentials wallet, credential                                                  | S    | EVD           |
-| `/verification`, `/verification/{id}`                                                                                                                                                                                                         | My verification and background checks                                           | S    | BGV           |
-| `/jobs/saved`, `/jobs/alerts`                                                                                                                                                                                                                 | Saved jobs, job alerts                                                          | S    | JOB           |
-| `/applications`, `/applications/{id}`, `/applications/new/{jobId}/{step}`                                                                                                                                                                     | Application tracker, application detail, apply wizard                           | S    | JOB           |
-| `/interviews`, `/interviews/{id}`, `/interviews/{id}/room`                                                                                                                                                                                    | Interviews, detail, live room                                                   | S    | INT           |
-| `/offers`, `/offers/{id}`                                                                                                                                                                                                                     | Offers received, offer detail                                                   | S    | ATS, JOB      |
-| `/learn`                                                                                                                                                                                                                                      | My learning home                                                                | S    | LRN           |
-| `/learn/courses/{id}`                                                                                                                                                                                                                         | Enrolled course home                                                            | S    | LRN           |
-| `/learn/courses/{id}/lessons/{lessonId}`                                                                                                                                                                                                      | Course player                                                                   | S    | LRN           |
-| `/learn/courses/{id}/assignments/{assignmentId}`                                                                                                                                                                                              | Assignment                                                                      | S    | LRN           |
-| `/learn/paths`, `/learn/paths/{id}`                                                                                                                                                                                                           | My paths, path progress                                                         | S    | LRN           |
-| `/learn/certificates`, `/learn/certificates/{id}`                                                                                                                                                                                             | Certificates                                                                    | S    | LRN           |
-| `/learn/notes`                                                                                                                                                                                                                                | My notes and bookmarks                                                          | S    | LRN           |
-| `/assess`, `/assess/invitations`                                                                                                                                                                                                              | Assessments hub, invitations                                                    | S    | ASM           |
-| `/assess/{attemptId}/start`, `/assess/{attemptId}/run`, `/assess/{attemptId}/results`                                                                                                                                                         | Pre-check, runner, results                                                      | S    | ASM           |
-| `/assess/challenges`, `/assess/challenges/{id}`                                                                                                                                                                                               | Challenges and contests                                                         | S    | ASM           |
-| `/assess/accommodations`                                                                                                                                                                                                                      | Request and manage accommodations                                               | S    | ASM, SET      |
-| `/career`, `/career/assistant`, `/career/goals`, `/career/readiness`, `/career/plan`, `/career/market`, `/career/recommendations`                                                                                                             | Career hub, AI assistant, goals, readiness, plan, market, recommendations       | S    | AIC, MKT      |
-| `/network`, `/network/connections`, `/network/invitations`, `/network/people`, `/network/groups`, `/network/groups/{slug}`, `/network/posts/{id}`, `/network/referrals`                                                                       | Feed, connections, invitations, discover people, groups, group, post, referrals | S    | NET           |
-| `/messages`, `/messages/{conversationId}`, `/messages/requests`                                                                                                                                                                               | Inbox, conversation, message requests                                           | S    | MSG           |
-| `/notifications`                                                                                                                                                                                                                              | Notification center                                                             | S    | NTF           |
-| `/events/my`, `/events/{slug}-{id}/team`                                                                                                                                                                                                      | My events, hackathon team space                                                 | S    | EVT           |
-| `/mentoring`, `/mentoring/sessions`, `/mentoring/sessions/{id}`, `/mentoring/my-mentors`                                                                                                                                                      | Mentee home, sessions, session, my mentors                                      | S    | MEN           |
-| `/mentoring/mentor/...`                                                                                                                                                                                                                       | Mentor sections (section 4.5)                                                   | MNT  | MEN           |
-| `/gigs/my/...`                                                                                                                                                                                                                                | Freelancer sections (section 4.6)                                               | FRL  | GIG           |
-| `/studio/...`                                                                                                                                                                                                                                 | Studio sections (section 4.4)                                                   | INS  | STU           |
-| `/studio/courses/{id}/edit`, `/studio/courses/{id}/edit/{step}`                                                                                                                                                                               | Course editor, step                                                             | INS  | STU           |
-| `/campus`, `/campus/courses`, `/campus/cohort`, `/campus/drives`, `/campus/assessments`                                                                                                                                                       | Student campus                                                                  | STD  | INS           |
-| `/reputation`, `/reputation/badges`, `/reputation/leaderboards`                                                                                                                                                                               | Reputation, badges, leaderboards                                                | S    | REP           |
-| `/settings/account`, `/settings/security`, `/settings/privacy`, `/settings/consent`, `/settings/notifications`, `/settings/connected-accounts`, `/settings/accessibility`, `/settings/language`, `/settings/data`, `/settings/accommodations` | Settings sections                                                               | S    | IDN, SET, NTF |
-| `/billing`, `/billing/invoices`, `/billing/payment-methods`, `/billing/plans`                                                                                                                                                                 | Billing                                                                         | S    | BIL           |
-| `/help/contact`, `/help/tickets`, `/help/tickets/{id}`                                                                                                                                                                                        | Contact support, my tickets                                                     | S    | ADM           |
+| Route | Screen | Auth | Module |
+| --- | --- | --- | --- |
+| `/dashboard` | Home | S | shell |
+| `/profile`, `/profile/edit/{section}`, `/profile/preview` | Own profile, section editor, preview as recruiter sees it | S | PRF |
+| `/profile/resumes`, `/profile/resumes/{id}` | Resumes, resume editor | S | PRF |
+| `/profile/portfolio`, `/profile/portfolio/{id}` | Portfolio, project | S | PRF |
+| `/evidence`, `/evidence/{id}`, `/evidence/new/{step}` | Work history and evidence list, item, add wizard | S | EVD |
+| `/credentials`, `/credentials/{id}` | Credentials wallet, credential | S | EVD |
+| `/verification`, `/verification/{id}` | My verification and background checks | S | BGV |
+| `/jobs/saved`, `/jobs/alerts` | Saved jobs, job alerts | S | JOB |
+| `/applications`, `/applications/{id}`, `/applications/new/{jobId}/{step}` | Application tracker, application detail, apply wizard | S | JOB |
+| `/interviews`, `/interviews/{id}`, `/interviews/{id}/room` | Interviews, detail, live room | S | INT |
+| `/offers`, `/offers/{id}` | Offers received, offer detail | S | ATS, JOB |
+| `/learn` | My learning home | S | LRN |
+| `/learn/courses/{id}` | Enrolled course home | S | LRN |
+| `/learn/courses/{id}/lessons/{lessonId}` | Course player | S | LRN |
+| `/learn/courses/{id}/assignments/{assignmentId}` | Assignment | S | LRN |
+| `/learn/paths`, `/learn/paths/{id}` | My paths, path progress | S | LRN |
+| `/learn/certificates`, `/learn/certificates/{id}` | Certificates | S | LRN |
+| `/learn/notes` | My notes and bookmarks | S | LRN |
+| `/assess`, `/assess/invitations` | Assessments hub, invitations | S | ASM |
+| `/assess/{attemptId}/start`, `/assess/{attemptId}/run`, `/assess/{attemptId}/results` | Pre-check, runner, results | S | ASM |
+| `/assess/challenges`, `/assess/challenges/{id}` | Challenges and contests | S | ASM |
+| `/assess/accommodations` | Request and manage accommodations | S | ASM, SET |
+| `/career`, `/career/assistant`, `/career/goals`, `/career/readiness`, `/career/plan`, `/career/market`, `/career/recommendations` | Career hub, AI assistant, goals, readiness, plan, market, recommendations | S | AIC, MKT |
+| `/network`, `/network/connections`, `/network/invitations`, `/network/people`, `/network/groups`, `/network/groups/{slug}`, `/network/posts/{id}`, `/network/referrals` | Feed, connections, invitations, discover people, groups, group, post, referrals | S | NET |
+| `/messages`, `/messages/{conversationId}`, `/messages/requests` | Inbox, conversation, message requests | S | MSG |
+| `/notifications` | Notification center | S | NTF |
+| `/events/my`, `/events/{slug}-{id}/team` | My events, hackathon team space | S | EVT |
+| `/mentoring`, `/mentoring/sessions`, `/mentoring/sessions/{id}`, `/mentoring/my-mentors` | Mentee home, sessions, session, my mentors | S | MEN |
+| `/mentoring/mentor/...` | Mentor sections (section 4.5) | MNT | MEN |
+| `/gigs/my/...` | Freelancer sections (section 4.6) | FRL | GIG |
+| `/studio/...` | Studio sections (section 4.4) | INS | STU |
+| `/studio/courses/{id}/edit`, `/studio/courses/{id}/edit/{step}` | Course editor, step | INS | STU |
+| `/campus`, `/campus/courses`, `/campus/cohort`, `/campus/drives`, `/campus/assessments` | Student campus | STD | INS |
+| `/reputation`, `/reputation/badges`, `/reputation/leaderboards` | Reputation, badges, leaderboards | S | REP |
+| `/settings/account`, `/settings/security`, `/settings/privacy`, `/settings/consent`, `/settings/notifications`, `/settings/connected-accounts`, `/settings/accessibility`, `/settings/language`, `/settings/data`, `/settings/accommodations` | Settings sections | S | IDN, SET, NTF |
+| `/billing`, `/billing/invoices`, `/billing/payment-methods`, `/billing/plans` | Billing | S | BIL |
+| `/help/contact`, `/help/tickets`, `/help/tickets/{id}` | Contact support, my tickets | S | ADM |
 
 #### 5.3 Employer workspace (prefix `/employer/{org}`)
 
-| Route (after prefix)                                                                                                           | Screen                                                                             | Roles                   | Module   |
-| ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- | ----------------------- | -------- |
-| `/dashboard`                                                                                                                   | Employer home                                                                      | REC, HMG, EAD           | ANL, ATS |
-| `/jobs`, `/jobs/new/{step}`, `/jobs/requests`                                                                                  | Jobs list, create wizard, hiring requests                                          | REC, EAD; HMG scoped    | ATS, JOB |
-| `/jobs/{id}`, `/jobs/{id}/pipeline`, `/jobs/{id}/applicants`, `/jobs/{id}/edit`, `/jobs/{id}/scorecard`, `/jobs/{id}/settings` | Job overview, pipeline board, applicant list, edit, scorecard design, job settings | REC, EAD; HMG scoped    | ATS      |
-| `/applications`, `/applications/{id}`                                                                                          | All applications, application review                                               | REC, EAD; HMG scoped    | ATS      |
-| `/candidates`, `/candidates/{profileId}`                                                                                       | Candidate search, candidate profile view                                           | REC, EAD                | SRC, ATS |
-| `/pools`, `/pools/{id}`, `/sourcing`, `/sourcing/{campaignId}`                                                                 | Talent pools, pool, outreach campaigns, campaign                                   | REC, EAD                | ATS      |
-| `/interviews`, `/interviews/{id}`, `/interviews/{id}/room`, `/interviews/availability`                                         | Interviews, interview, live room, interviewer availability                         | REC, HMG, EAD           | INT      |
-| `/offers`, `/offers/{id}`                                                                                                      | Offers, offer                                                                      | REC, EAD; HMG approvals | ATS      |
-| `/assessments`, `/assessments/{id}`, `/assessments/{id}/results/{attemptId}`                                                   | Assessment library, assessment, candidate result                                   | REC, EAD                | ASM      |
-| `/reports`, `/reports/{id}`                                                                                                    | Reports, report                                                                    | REC, HMG, EAD           | ANL      |
-| `/referrals`                                                                                                                   | Referrals                                                                          | REC, EAD                | NET      |
-| `/brand`, `/brand/careers-site`                                                                                                | Company page editor, careers site                                                  | EAD, REC                | EMP      |
-| `/events`, `/gigs`                                                                                                             | Employer events and hackathons, gigs                                               | REC, EAD                | EVT, GIG |
-| `/messages`, `/messages/{conversationId}`                                                                                      | Org inbox                                                                          | REC, HMG, EAD           | MSG      |
-| `/team`, `/team/roles`, `/team/departments`, `/team/invitations`                                                               | Team, role definitions, departments, invitations                                   | EAD                     | EMP      |
-| `/integrations`, `/integrations/api`, `/integrations/webhooks`                                                                 | Integrations, API keys, webhooks                                                   | EAD                     | PLT      |
-| `/billing`, `/billing/invoices`                                                                                                | Plan and invoices                                                                  | EAD                     | BIL      |
-| `/compliance`                                                                                                                  | EEO, retention, data requests                                                      | EAD                     | EMP, SET |
-| `/audit`                                                                                                                       | Org audit log                                                                      | EAD                     | EMP      |
-| `/settings`                                                                                                                    | Org settings                                                                       | EAD                     | EMP      |
+| Route (after prefix) | Screen | Roles | Module |
+| --- | --- | --- | --- |
+| `/dashboard` | Employer home | REC, HMG, EAD | ANL, ATS |
+| `/jobs`, `/jobs/new/{step}`, `/jobs/requests` | Jobs list, create wizard, hiring requests | REC, EAD; HMG scoped | ATS, JOB |
+| `/jobs/{id}`, `/jobs/{id}/pipeline`, `/jobs/{id}/applicants`, `/jobs/{id}/edit`, `/jobs/{id}/scorecard`, `/jobs/{id}/settings` | Job overview, pipeline board, applicant list, edit, scorecard design, job settings | REC, EAD; HMG scoped | ATS |
+| `/applications`, `/applications/{id}` | All applications, application review | REC, EAD; HMG scoped | ATS |
+| `/candidates`, `/candidates/{profileId}` | Candidate search, candidate profile view | REC, EAD | SRC, ATS |
+| `/pools`, `/pools/{id}`, `/sourcing`, `/sourcing/{campaignId}` | Talent pools, pool, outreach campaigns, campaign | REC, EAD | ATS |
+| `/interviews`, `/interviews/{id}`, `/interviews/{id}/room`, `/interviews/availability` | Interviews, interview, live room, interviewer availability | REC, HMG, EAD | INT |
+| `/offers`, `/offers/{id}` | Offers, offer | REC, EAD; HMG approvals | ATS |
+| `/assessments`, `/assessments/{id}`, `/assessments/{id}/results/{attemptId}` | Assessment library, assessment, candidate result | REC, EAD | ASM |
+| `/reports`, `/reports/{id}` | Reports, report | REC, HMG, EAD | ANL |
+| `/referrals` | Referrals | REC, EAD | NET |
+| `/brand`, `/brand/careers-site` | Company page editor, careers site | EAD, REC | EMP |
+| `/events`, `/gigs` | Employer events and hackathons, gigs | REC, EAD | EVT, GIG |
+| `/messages`, `/messages/{conversationId}` | Org inbox | REC, HMG, EAD | MSG |
+| `/team`, `/team/roles`, `/team/departments`, `/team/invitations` | Team, role definitions, departments, invitations | EAD | EMP |
+| `/integrations`, `/integrations/api`, `/integrations/webhooks` | Integrations, API keys, webhooks | EAD | PLT |
+| `/billing`, `/billing/invoices` | Plan and invoices | EAD | BIL |
+| `/compliance` | EEO, retention, data requests | EAD | EMP, SET |
+| `/audit` | Org audit log | EAD | EMP |
+| `/settings` | Org settings | EAD | EMP |
 
 #### 5.4 Institution workspace (prefix `/institution/{inst}`)
 
-| Route (after prefix)                                                                        | Screen                                     | Roles                | Module   |
-| ------------------------------------------------------------------------------------------- | ------------------------------------------ | -------------------- | -------- |
-| `/dashboard`                                                                                | Institution home                           | IAD, PLO, INS        | INS, ANL |
-| `/students`, `/students/{id}`, `/students/import`                                           | Students, student, bulk import             | IAD; PLO scoped read | INS      |
-| `/cohorts`, `/cohorts/{id}`                                                                 | Cohorts, cohort                            | IAD; INS scoped      | INS      |
-| `/faculty`, `/faculty/{id}`                                                                 | Faculty                                    | IAD                  | INS      |
-| `/courses`, `/courses/{id}`                                                                 | Institutional courses, course              | IAD; INS scoped      | INS, LRN |
-| `/programs`, `/programs/{id}`                                                               | Programs                                   | IAD                  | INS      |
-| `/assessments`, `/assessments/{id}`                                                         | Assessments                                | IAD; INS scoped      | INS, ASM |
-| `/progress`, `/progress/interventions`                                                      | Progress, at-risk and interventions        | IAD; INS scoped      | INS, ANL |
-| `/placement/drives`, `/placement/drives/{id}`, `/placement/partners`, `/placement/outcomes` | Drives, drive, partner employers, outcomes | IAD, PLO             | INS      |
-| `/licensing`, `/licensing/seats`                                                            | Licenses, seats                            | IAD                  | INS, BIL |
-| `/brand`                                                                                    | Public page editor                         | IAD                  | INS      |
-| `/integrations`                                                                             | SIS and LMS integrations                   | IAD                  | PLT      |
-| `/reports`, `/reports/{id}`                                                                 | Reports                                    | IAD, PLO scoped      | ANL      |
-| `/announcements`                                                                            | Announcements                              | IAD, INS scoped      | NTF      |
-| `/messages`                                                                                 | Institution inbox                          | IAD, PLO, INS        | MSG      |
-| `/settings`, `/audit`                                                                       | Settings, audit log                        | IAD                  | INS      |
+| Route (after prefix) | Screen | Roles | Module |
+| --- | --- | --- | --- |
+| `/dashboard` | Institution home | IAD, PLO, INS | INS, ANL |
+| `/students`, `/students/{id}`, `/students/import` | Students, student, bulk import | IAD; PLO scoped read | INS |
+| `/cohorts`, `/cohorts/{id}` | Cohorts, cohort | IAD; INS scoped | INS |
+| `/faculty`, `/faculty/{id}` | Faculty | IAD | INS |
+| `/courses`, `/courses/{id}` | Institutional courses, course | IAD; INS scoped | INS, LRN |
+| `/programs`, `/programs/{id}` | Programs | IAD | INS |
+| `/assessments`, `/assessments/{id}` | Assessments | IAD; INS scoped | INS, ASM |
+| `/progress`, `/progress/interventions` | Progress, at-risk and interventions | IAD; INS scoped | INS, ANL |
+| `/placement/drives`, `/placement/drives/{id}`, `/placement/partners`, `/placement/outcomes` | Drives, drive, partner employers, outcomes | IAD, PLO | INS |
+| `/licensing`, `/licensing/seats` | Licenses, seats | IAD | INS, BIL |
+| `/brand` | Public page editor | IAD | INS |
+| `/integrations` | SIS and LMS integrations | IAD | PLT |
+| `/reports`, `/reports/{id}` | Reports | IAD, PLO scoped | ANL |
+| `/announcements` | Announcements | IAD, INS scoped | NTF |
+| `/messages` | Institution inbox | IAD, PLO, INS | MSG |
+| `/settings`, `/audit` | Settings, audit log | IAD | INS |
 
 #### 5.5 Enterprise workspace (prefix `/enterprise/{org}`)
 
-| Route (after prefix)                                                                 | Screen                                   | Module        |
-| ------------------------------------------------------------------------------------ | ---------------------------------------- | ------------- |
-| `/dashboard`                                                                         | Enterprise home                          | ENT, ANL      |
-| `/skills`, `/skills/gaps`, `/skills/taxonomy`                                        | Skills inventory, gaps, taxonomy mapping | ENT           |
-| `/mobility/jobs`, `/mobility/jobs/{id}`, `/mobility/matches`, `/mobility/succession` | Internal jobs, job, matches, succession  | ENT           |
-| `/learning/mandates`, `/learning/programs`, `/learning/certifications`               | Mandates, programs, certifications       | ENT, LRN      |
-| `/people`, `/people/{id}`                                                            | Directory, person (skills view only)     | ENT           |
-| `/reports`                                                                           | Reports and impact                       | ANL           |
-| `/integrations`                                                                      | HRIS and SSO                             | PLT           |
-| `/billing`, `/settings`, `/audit`, `/messages`                                       | Billing, settings, audit, inbox          | BIL, ENT, MSG |
+| Route (after prefix) | Screen | Module |
+| --- | --- | --- |
+| `/dashboard` | Enterprise home | ENT, ANL |
+| `/skills`, `/skills/gaps`, `/skills/taxonomy` | Skills inventory, gaps, taxonomy mapping | ENT |
+| `/mobility/jobs`, `/mobility/jobs/{id}`, `/mobility/matches`, `/mobility/succession` | Internal jobs, job, matches, succession | ENT |
+| `/learning/mandates`, `/learning/programs`, `/learning/certifications` | Mandates, programs, certifications | ENT, LRN |
+| `/people`, `/people/{id}` | Directory, person (skills view only) | ENT |
+| `/reports` | Reports and impact | ANL |
+| `/integrations` | HRIS and SSO | PLT |
+| `/billing`, `/settings`, `/audit`, `/messages` | Billing, settings, audit, inbox | BIL, ENT, MSG |
 
 #### 5.6 Console (prefix `/console`)
 
@@ -673,11 +673,11 @@ When a membership, role, entitlement or flag changes while the user is signed in
 
 #### 7.1 Opening and closing
 
-| Action       | Input                                                                                                                                                                               |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Open         | `Ctrl K` (Windows, Linux) or `Cmd K` (macOS); activate the top-bar search field; activate the search icon on phone and tablet; the `/` key when focus is not in an editable element |
-| Close        | `Esc`; activating the scrim; selecting a result that navigates                                                                                                                      |
-| Toggle scope | `Tab` cycles the scope chips (All, Navigate, Commands, People, Jobs, Learning); `Shift Tab` reverses                                                                                |
+| Action | Input |
+| --- | --- |
+| Open | `Ctrl K` (Windows, Linux) or `Cmd K` (macOS); activate the top-bar search field; activate the search icon on phone and tablet; the `/` key when focus is not in an editable element |
+| Close | `Esc`; activating the scrim; selecting a result that navigates |
+| Toggle scope | `Tab` cycles the scope chips (All, Navigate, Commands, People, Jobs, Learning); `Shift Tab` reverses |
 
 On phone the palette opens as a full-screen sheet with a visible Cancel button. It is a modal dialog (`role="dialog"`, `aria-modal="true"`, label "Search and commands") with a combobox input (`role="combobox"`, `aria-expanded`, `aria-controls` the listbox, `aria-activedescendant` the highlighted option). Results are a `listbox` with `option` rows grouped by `role="group"` with `aria-labelledby` headings.
 
@@ -685,13 +685,13 @@ On phone the palette opens as a full-screen sheet with a visible Cancel button. 
 
 Order of groups when the query is empty: Recent (last 5 visited items and commands in this workspace), Suggested (up to 3 next-best-actions from the dashboard), Navigate (top 6 destinations). When the query has characters, groups: Commands, Navigate, then data groups subject to the workspace and permission scope below.
 
-| Workspace           | Data groups (each limited to 5 rows with "See all N results")                                                                          |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Workspace | Data groups (each limited to 5 rows with "See all N results") |
+| --- | --- |
 | Public and Personal | Jobs, Courses, Companies, People (connections and public profiles), Mentors, Messages (conversation titles only, local), Help articles |
-| Employer            | Jobs (org), Candidates (applicants and pool members the user can see), Applications, Interviews, Team members, Reports, Help           |
-| Institution         | Students (assigned scope), Cohorts, Courses, Drives, Reports, Help                                                                     |
-| Enterprise          | People (skills directory), Skills, Mandates, Reports, Help                                                                             |
-| Console             | Accounts by email or id (exact match only for SUP unless permitted), Organizations, Tickets, Cases, Flags, Help                        |
+| Employer | Jobs (org), Candidates (applicants and pool members the user can see), Applications, Interviews, Team members, Reports, Help |
+| Institution | Students (assigned scope), Cohorts, Courses, Drives, Reports, Help |
+| Enterprise | People (skills directory), Skills, Mandates, Reports, Help |
+| Console | Accounts by email or id (exact match only for SUP unless permitted), Organizations, Tickets, Cases, Flags, Help |
 
 Prefix operators: `>` commands only; `@` people; `#` skills and topics; `?` help articles; `/` navigation only. Operators are shown as hints in the empty state.
 
@@ -699,25 +699,25 @@ Prefix operators: `>` commands only; `@` people; `#` skills and topics; `?` help
 
 Commands appear only if permitted and relevant to the current route context. Core commands:
 
-| Command                 | Available to                    | Keywords                 | Effect                                             |
-| ----------------------- | ------------------------------- | ------------------------ | -------------------------------------------------- |
-| Go to {destination}     | all                             | the destination label    | Navigates                                          |
-| Switch workspace        | users with 2 or more workspaces | workspace, org, switch   | Opens switcher                                     |
-| Toggle theme            | all                             | dark, light, contrast    | Cycles light, dark, system                         |
-| Change density          | all                             | compact, comfortable     | Toggles density                                    |
-| Show keyboard shortcuts | all                             | shortcuts, keys          | Opens help dialog                                  |
-| Add work history        | CAN family                      | experience, job, history | Opens `/evidence/new/work`                         |
-| Upload evidence         | CAN family                      | certificate, file        | Opens `/evidence/new/upload`                       |
-| New resume              | CAN family                      | cv                       | Creates draft resume and opens it                  |
-| Update availability     | CAN family                      | open to work             | Opens availability dialog                          |
-| New job                 | REC, EAD                        | post, requisition        | Opens `/jobs/new/basics`                           |
-| Invite teammate         | EAD                             | team                     | Opens invite dialog                                |
-| Schedule interview      | REC                             | interview                | Opens scheduler for the focused application if any |
-| Invite students         | IAD                             | import                   | Opens `/students/import`                           |
-| New course              | INS                             | course                   | Opens Studio create                                |
-| Sign out                | all                             | logout                   | Signs out                                          |
-| Copy link to this page  | all                             | share                    | Copies canonical URL                               |
-| Report a problem        | all                             | feedback, bug            | Opens report dialog                                |
+| Command | Available to | Keywords | Effect |
+| --- | --- | --- | --- |
+| Go to {destination} | all | the destination label | Navigates |
+| Switch workspace | users with 2 or more workspaces | workspace, org, switch | Opens switcher |
+| Toggle theme | all | dark, light, contrast | Cycles light, dark, system |
+| Change density | all | compact, comfortable | Toggles density |
+| Show keyboard shortcuts | all | shortcuts, keys | Opens help dialog |
+| Add work history | CAN family | experience, job, history | Opens `/evidence/new/work` |
+| Upload evidence | CAN family | certificate, file | Opens `/evidence/new/upload` |
+| New resume | CAN family | cv | Creates draft resume and opens it |
+| Update availability | CAN family | open to work | Opens availability dialog |
+| New job | REC, EAD | post, requisition | Opens `/jobs/new/basics` |
+| Invite teammate | EAD | team | Opens invite dialog |
+| Schedule interview | REC | interview | Opens scheduler for the focused application if any |
+| Invite students | IAD | import | Opens `/students/import` |
+| New course | INS | course | Opens Studio create |
+| Sign out | all | logout | Signs out |
+| Copy link to this page | all | share | Copies canonical URL |
+| Report a problem | all | feedback, bug | Opens report dialog |
 
 Destructive commands (delete, remove, suspend) are never in the palette. Rule `NFR-IAX-017`.
 
@@ -748,17 +748,17 @@ Destructive commands (delete, remove, suspend) are never in the palette. Rule `N
 
 #### 8.2 Query parameters
 
-| Parameter  | Meaning                                                                                                                                                | Rules                                                                                                                                         |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `q`        | Free-text query                                                                                                                                        | URL-encoded, max 200 chars; stored in URL on submit and after 400 ms idle                                                                     |
-| `sort`     | Sort key, optionally `-key` for descending                                                                                                             | Only values from the screen's declared list; unknown values ignored with default and no error                                                 |
-| `cursor`   | Opaque pagination cursor                                                                                                                               | Never parsed by the client; `page` and `pageSize` used only where cursor pagination is not available (`03_INTERACTION_PATTERNS.md` section 7) |
-| `view`     | Presentation (`list`, `grid`, `board`, `calendar`)                                                                                                     | Persisted per user per screen as default; URL wins                                                                                            |
-| `tab`      | In-page tab                                                                                                                                            | Value equals the tab slug; default tab omits the parameter                                                                                    |
-| `scope`    | Ownership or assignment filter (`mine`, `team`, `all`, `review`)                                                                                       | Server enforces; unauthorized scope falls back to the permitted one                                                                           |
-| `open`     | Id of the entity shown in a side panel or dialog over the list                                                                                         | Makes the panel linkable and restorable on reload                                                                                             |
-| `returnTo` | Where to go after an interrupt flow (login, MFA, verification)                                                                                         | Relative path only, validated (section 10.1)                                                                                                  |
-| Filters    | Repeated key for multiple values (`skill=react&skill=go`), `min_`/`max_` prefixes for ranges, `from`/`to` for dates (ISO 8601 dates), `status`, `type` | Filter keys documented per list screen; unknown keys preserved but ignored                                                                    |
+| Parameter | Meaning | Rules |
+| --- | --- | --- |
+| `q` | Free-text query | URL-encoded, max 200 chars; stored in URL on submit and after 400 ms idle |
+| `sort` | Sort key, optionally `-key` for descending | Only values from the screen's declared list; unknown values ignored with default and no error |
+| `cursor` | Opaque pagination cursor | Never parsed by the client; `page` and `pageSize` used only where cursor pagination is not available (`03_INTERACTION_PATTERNS.md` section 7) |
+| `view` | Presentation (`list`, `grid`, `board`, `calendar`) | Persisted per user per screen as default; URL wins |
+| `tab` | In-page tab | Value equals the tab slug; default tab omits the parameter |
+| `scope` | Ownership or assignment filter (`mine`, `team`, `all`, `review`) | Server enforces; unauthorized scope falls back to the permitted one |
+| `open` | Id of the entity shown in a side panel or dialog over the list | Makes the panel linkable and restorable on reload |
+| `returnTo` | Where to go after an interrupt flow (login, MFA, verification) | Relative path only, validated (section 10.1) |
+| Filters | Repeated key for multiple values (`skill=react&skill=go`), `min_`/`max_` prefixes for ranges, `from`/`to` for dates (ISO 8601 dates), `status`, `type` | Filter keys documented per list screen; unknown keys preserved but ignored |
 
 Not in the URL: transient UI (menu open, hover), drafts, selections, scroll position (restored by the router), secrets, tokens, personal data (email, phone, name). Tokens in invitation and reset links are in the path and are single use, short lived, and stripped from the address bar after validation (history replace). `NFR-IAX-020`.
 
@@ -811,30 +811,30 @@ Every list or detail page has a header region: breadcrumb (if depth 3+), h1, opt
 
 #### 10.2 Link types
 
-| Link type                        | Format                                                                   | Behaviour                                                                                                                                                                                                                                                                                    |
-| -------------------------------- | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Public content                   | `/jobs/{slug}-{id}`                                                      | Works signed out; share cards use Open Graph metadata; signed-in users see the same URL in the app shell                                                                                                                                                                                     |
-| Private resource                 | `/applications/{id}`                                                     | Auth required; wrong workspace triggers 6.2; no access shows the unavailable state                                                                                                                                                                                                           |
-| Invitation                       | `/invite/{token}`                                                        | Single use; shows who invited, to what, expiry; signed-out users choose Sign in or Sign up with the invitation bound; expired token: "This invitation has expired. Ask {inviter} to send a new one." and a contact action                                                                    |
-| Email verification and reset     | `/auth/verify-email/{token}`, `/auth/reset/{token}`                      | Single use; token stripped from URL after load                                                                                                                                                                                                                                               |
-| Verification code                | `/verify/{code}`                                                         | Public, read-only, shows issuer, subject (as the subject permitted), status, issued and expiry dates, and a link to the issuer; invalid code returns the same page style with "We couldn't find this code" (does not distinguish revoked from never existed unless the subject permitted it) |
-| Notification and email deep link | Same canonical routes plus `?ref=notif` or `?ref=email` (analytics only) | Switches workspace if needed (6.2), scrolls and highlights the target element for 2 seconds (highlight is a 2 px outline plus background, honoring reduced motion)                                                                                                                           |
-| Calendar and meeting link        | `/interviews/{id}/room` and ICS files                                    | Room opens in focus shell; before the start window shows a waiting state                                                                                                                                                                                                                     |
-| Share target (PWA)               | `/share-target` (internal)                                               | Receives text, URL, files from the OS share sheet; routes to evidence upload, message composer or post composer by user choice                                                                                                                                                               |
-| Magic or SSO callback            | `/auth/sso/callback`                                                     | Not a page: processes then redirects to `returnTo`                                                                                                                                                                                                                                           |
+| Link type | Format | Behaviour |
+| --- | --- | --- |
+| Public content | `/jobs/{slug}-{id}` | Works signed out; share cards use Open Graph metadata; signed-in users see the same URL in the app shell |
+| Private resource | `/applications/{id}` | Auth required; wrong workspace triggers 6.2; no access shows the unavailable state |
+| Invitation | `/invite/{token}` | Single use; shows who invited, to what, expiry; signed-out users choose Sign in or Sign up with the invitation bound; expired token: "This invitation has expired. Ask {inviter} to send a new one." and a contact action |
+| Email verification and reset | `/auth/verify-email/{token}`, `/auth/reset/{token}` | Single use; token stripped from URL after load |
+| Verification code | `/verify/{code}` | Public, read-only, shows issuer, subject (as the subject permitted), status, issued and expiry dates, and a link to the issuer; invalid code returns the same page style with "We couldn't find this code" (does not distinguish revoked from never existed unless the subject permitted it) |
+| Notification and email deep link | Same canonical routes plus `?ref=notif` or `?ref=email` (analytics only) | Switches workspace if needed (6.2), scrolls and highlights the target element for 2 seconds (highlight is a 2 px outline plus background, honoring reduced motion) |
+| Calendar and meeting link | `/interviews/{id}/room` and ICS files | Room opens in focus shell; before the start window shows a waiting state |
+| Share target (PWA) | `/share-target` (internal) | Receives text, URL, files from the OS share sheet; routes to evidence upload, message composer or post composer by user choice |
+| Magic or SSO callback | `/auth/sso/callback` | Not a page: processes then redirects to `returnTo` |
 
 #### 10.3 Redirect and status behaviour
 
-| Situation                                         | Response                                                                                                     |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| Unknown route                                     | 404 page: heading "We can't find that page", search field, links to Home and Help; content carries `noindex` |
-| Anonymous on a signed-in route                    | 302 to `/login?returnTo=`                                                                                    |
-| Signed in, resource not found or hidden (private) | In-shell unavailable state (10.4), HTTP 404                                                                  |
-| Signed in, no permission, non-sensitive resource  | In-shell permission-denied state, HTTP 403                                                                   |
-| Moved content (slug, handle, org slug)            | 301 to canonical                                                                                             |
-| Removed public content                            | 410 with related items                                                                                       |
-| Maintenance                                       | 503 with `Retry-After`; static maintenance page from the edge                                                |
-| Server error                                      | Route error boundary state (section 10.5), HTTP 5xx on API only; the shell stays interactive                 |
+| Situation | Response |
+| --- | --- |
+| Unknown route | 404 page: heading "We can't find that page", search field, links to Home and Help; content carries `noindex` |
+| Anonymous on a signed-in route | 302 to `/login?returnTo=` |
+| Signed in, resource not found or hidden (private) | In-shell unavailable state (10.4), HTTP 404 |
+| Signed in, no permission, non-sensitive resource | In-shell permission-denied state, HTTP 403 |
+| Moved content (slug, handle, org slug) | 301 to canonical |
+| Removed public content | 410 with related items |
+| Maintenance | 503 with `Retry-After`; static maintenance page from the edge |
+| Server error | Route error boundary state (section 10.5), HTTP 5xx on API only; the shell stays interactive |
 
 #### 10.4 Unavailable and permission-denied states
 
@@ -878,92 +878,92 @@ Rules:
 
 [SRC: apps/web/src/App.tsx] Old paths remain valid as 301 redirects for at least one major release so bookmarks and email links continue to work.
 
-| As-built route                       | Blueprint route                                              | Note                                                                                |
-| ------------------------------------ | ------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
-| `/dashboard`                         | `/dashboard`                                                 | Unchanged for personal; employers redirected to `/employer/{org}/dashboard` by role |
-| `/jobs`, `/jobs/:id`                 | `/jobs`, `/jobs/{slug}-{id}`                                 | Id-only links redirect to canonical slug                                            |
-| `/applications`                      | `/applications`                                              | Unchanged                                                                           |
-| `/evidence`                          | `/evidence`                                                  | Unchanged (product copy says "Work history")                                        |
-| `/profile`, `/portfolio`, `/resumes` | `/profile`, `/profile/portfolio`, `/profile/resumes`         |                                                                                     |
-| `/learning`, `/learning/:id`         | `/learn`, `/learn/courses/{id}`                              |                                                                                     |
-| `/career`                            | `/career`                                                    |                                                                                     |
-| `/network`                           | `/network`                                                   |                                                                                     |
-| `/messages`, `/messages/:id`         | `/messages`, `/messages/{conversationId}`                    |                                                                                     |
-| `/notifications`                     | `/notifications`                                             |                                                                                     |
-| `/hiring`, `/hiring/jobs/:id`        | `/employer/{org}/jobs`, `/employer/{org}/jobs/{id}/pipeline` | Org resolved from the user's single membership, else chooser                        |
-| `/assessments`                       | `/assess`                                                    |                                                                                     |
-| `/admin`                             | `/console/dashboard`                                         |                                                                                     |
-| `/settings`                          | `/settings/account`                                          |                                                                                     |
-| `/checkout`                          | `/pricing` and `/billing/plans`                              | Checkout steps live in `focus` shell                                                |
-| `/verify/:hash`, `/reference/:id`    | `/verify/{code}`, `/invite/{token}` (reference request type) |                                                                                     |
-| `/privacy`, `/terms`                 | `/legal/privacy`, `/legal/terms`                             |                                                                                     |
-| `/login`, `/signup`                  | unchanged                                                    |                                                                                     |
+| As-built route | Blueprint route | Note |
+| --- | --- | --- |
+| `/dashboard` | `/dashboard` | Unchanged for personal; employers redirected to `/employer/{org}/dashboard` by role |
+| `/jobs`, `/jobs/:id` | `/jobs`, `/jobs/{slug}-{id}` | Id-only links redirect to canonical slug |
+| `/applications` | `/applications` | Unchanged |
+| `/evidence` | `/evidence` | Unchanged (product copy says "Work history") |
+| `/profile`, `/portfolio`, `/resumes` | `/profile`, `/profile/portfolio`, `/profile/resumes` | |
+| `/learning`, `/learning/:id` | `/learn`, `/learn/courses/{id}` | |
+| `/career` | `/career` | |
+| `/network` | `/network` | |
+| `/messages`, `/messages/:id` | `/messages`, `/messages/{conversationId}` | |
+| `/notifications` | `/notifications` | |
+| `/hiring`, `/hiring/jobs/:id` | `/employer/{org}/jobs`, `/employer/{org}/jobs/{id}/pipeline` | Org resolved from the user's single membership, else chooser |
+| `/assessments` | `/assess` | |
+| `/admin` | `/console/dashboard` | |
+| `/settings` | `/settings/account` | |
+| `/checkout` | `/pricing` and `/billing/plans` | Checkout steps live in `focus` shell |
+| `/verify/:hash`, `/reference/:id` | `/verify/{code}`, `/invite/{token}` (reference request type) | |
+| `/privacy`, `/terms` | `/legal/privacy`, `/legal/terms` | |
+| `/login`, `/signup` | unchanged | |
 
 ### 13. Information architecture rules (consolidated)
 
-| Id          | Rule                                                                                | Test                                                                        |
-| ----------- | ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| NFR-IAX-001 | Personal workspace always exists                                                    | Account with only an employer membership still has Personal in the switcher |
-| NFR-IAX-002 | Capabilities add groups to Personal, no second login or root                        | Enable gig mode: no new URL root, no new session                            |
-| NFR-IAX-003 | Organization workspaces are per membership                                          | User with two memberships sees two rows                                     |
-| NFR-IAX-004 | Every route belongs to one workspace                                                | Route table lint: no duplicate path across prefixes                         |
-| NFR-IAX-005 | Phone layout below 768 px                                                           | At 767 px bottom tabs; at 768 px rail                                       |
-| NFR-IAX-006 | Public pages use a header at all widths                                             | No sidebar on `/jobs` signed out                                            |
-| NFR-IAX-007 | Same route set at all widths                                                        | Playwright: every sidebar item reachable from phone Me screen               |
-| NFR-IAX-008 | Messages always reachable from every tab root                                       | On STD and INS phone layouts, app bar shows messages icon                   |
-| NFR-IAX-009 | Console shows stripe, "Staff" chip and title prefix                                 | Visual and DOM test on `/console/dashboard`                                 |
-| NFR-IAX-010 | Missing permission removes item; purchasable entitlement shows lock                 | DOM absent vs locked item assertion                                         |
-| NFR-IAX-011 | No "coming soon" items in navigation                                                | Manifest lint                                                               |
-| NFR-IAX-012 | Nav derives from one server manifest; server authorizes direct URLs                 | Request hidden route as unauthorized user returns 403 or 404                |
-| NFR-IAX-013 | Stable `data-testid` on every nav item                                              | Lint                                                                        |
-| NFR-IAX-014 | Workspace switch under 1 s warm, skeleton never blank                               | Performance test                                                            |
-| NFR-IAX-015 | Workspace name and role visible on tablet and desktop                               | Visual                                                                      |
-| NFR-IAX-016 | No URL reachable in two workspaces                                                  | Route table lint                                                            |
-| NFR-IAX-017 | No destructive commands in the palette                                              | Command registry lint                                                       |
-| NFR-IAX-018 | Palette results are authorized like destinations                                    | Security test with a user lacking access sees zero matches                  |
-| NFR-IAX-019 | Lowercase hyphenated paths, canonical redirects                                     | `/Jobs/` redirects 308 to `/jobs`                                           |
-| NFR-IAX-020 | No tokens or personal data in query strings; token path segments stripped after use | Network and history test                                                    |
-| NFR-IAX-021 | Private resource unauthorized equals not found                                      | Compare responses for existing and non-existing id as non-owner             |
-| NFR-IAX-022 | Single key shortcuts can be disabled or remapped                                    | Settings test, WCAG 2.1.4                                                   |
-| NFR-IAX-023 | Back control goes to the logical parent                                             | Deep link then Back lands on parent, not the previous site                  |
-| NFR-IAX-024 | `returnTo` validated as same-origin relative                                        | Fuzz: `//evil.com`, `/\evil`, `https://x`, encoded variants are rejected    |
-| NFR-IAX-025 | Session expiry resumes in place with state kept                                     | Expire token while form dirty; form retained after sign-in                  |
-| NFR-IAX-026 | Onboarding resumable and non-blocking beyond required steps                         | Abort at step 2, return, resumes at step 2                                  |
-| NFR-IAX-027 | Invitation binds the invited email                                                  | Mismatch shows message and blocks acceptance                                |
+| Id | Rule | Test |
+| --- | --- | --- |
+| NFR-IAX-001 | Personal workspace always exists | Account with only an employer membership still has Personal in the switcher |
+| NFR-IAX-002 | Capabilities add groups to Personal, no second login or root | Enable gig mode: no new URL root, no new session |
+| NFR-IAX-003 | Organization workspaces are per membership | User with two memberships sees two rows |
+| NFR-IAX-004 | Every route belongs to one workspace | Route table lint: no duplicate path across prefixes |
+| NFR-IAX-005 | Phone layout below 768 px | At 767 px bottom tabs; at 768 px rail |
+| NFR-IAX-006 | Public pages use a header at all widths | No sidebar on `/jobs` signed out |
+| NFR-IAX-007 | Same route set at all widths | Playwright: every sidebar item reachable from phone Me screen |
+| NFR-IAX-008 | Messages always reachable from every tab root | On STD and INS phone layouts, app bar shows messages icon |
+| NFR-IAX-009 | Console shows stripe, "Staff" chip and title prefix | Visual and DOM test on `/console/dashboard` |
+| NFR-IAX-010 | Missing permission removes item; purchasable entitlement shows lock | DOM absent vs locked item assertion |
+| NFR-IAX-011 | No "coming soon" items in navigation | Manifest lint |
+| NFR-IAX-012 | Nav derives from one server manifest; server authorizes direct URLs | Request hidden route as unauthorized user returns 403 or 404 |
+| NFR-IAX-013 | Stable `data-testid` on every nav item | Lint |
+| NFR-IAX-014 | Workspace switch under 1 s warm, skeleton never blank | Performance test |
+| NFR-IAX-015 | Workspace name and role visible on tablet and desktop | Visual |
+| NFR-IAX-016 | No URL reachable in two workspaces | Route table lint |
+| NFR-IAX-017 | No destructive commands in the palette | Command registry lint |
+| NFR-IAX-018 | Palette results are authorized like destinations | Security test with a user lacking access sees zero matches |
+| NFR-IAX-019 | Lowercase hyphenated paths, canonical redirects | `/Jobs/` redirects 308 to `/jobs` |
+| NFR-IAX-020 | No tokens or personal data in query strings; token path segments stripped after use | Network and history test |
+| NFR-IAX-021 | Private resource unauthorized equals not found | Compare responses for existing and non-existing id as non-owner |
+| NFR-IAX-022 | Single key shortcuts can be disabled or remapped | Settings test, WCAG 2.1.4 |
+| NFR-IAX-023 | Back control goes to the logical parent | Deep link then Back lands on parent, not the previous site |
+| NFR-IAX-024 | `returnTo` validated as same-origin relative | Fuzz: `//evil.com`, `/\evil`, `https://x`, encoded variants are rejected |
+| NFR-IAX-025 | Session expiry resumes in place with state kept | Expire token while form dirty; form retained after sign-in |
+| NFR-IAX-026 | Onboarding resumable and non-blocking beyond required steps | Abort at step 2, return, resumes at step 2 |
+| NFR-IAX-027 | Invitation binds the invited email | Mismatch shows message and blocks acceptance |
 
 ### 14. Conflicts, open decisions and risks
 
 #### 14.1 Conflicts recorded
 
-| Id       | Conflict                                                                                                                                                                         | Resolution in this file                                                                                                                                                  |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| C-IAX-01 | As-built shell is a single top navigation; the product needs 31 modules and 18 roles. Legacy `UI_UX_DESIGN_SYSTEM.md` says "Desktop: Sidebar navigation", the code is a top bar. | Blueprint adopts the sidebar, rail, tabs model (the legacy design target), not the as-built top bar. [SRC: docs/experience/UI_UX_DESIGN_SYSTEM.md §8]                    |
-| C-IAX-02 | As-built `/hiring` and `/learning` are unprefixed; the blueprint has organization workspaces.                                                                                    | Mapped in section 12.                                                                                                                                                    |
-| C-IAX-03 | SSOT §4.2 non-goals (not generic HR, not a social clone) versus Enterprise people directory and Network feed.                                                                    | Enterprise directory limited to skills and mobility; network feed specified as professional, evidence-linked, not a general social product (module decides). `OD-UX-05`. |
+| Id | Conflict | Resolution in this file |
+| --- | --- | --- |
+| C-IAX-01 | As-built shell is a single top navigation; the product needs 31 modules and 18 roles. Legacy `UI_UX_DESIGN_SYSTEM.md` says "Desktop: Sidebar navigation", the code is a top bar. | Blueprint adopts the sidebar, rail, tabs model (the legacy design target), not the as-built top bar. [SRC: docs/experience/UI_UX_DESIGN_SYSTEM.md §8] |
+| C-IAX-02 | As-built `/hiring` and `/learning` are unprefixed; the blueprint has organization workspaces. | Mapped in section 12. |
+| C-IAX-03 | SSOT §4.2 non-goals (not generic HR, not a social clone) versus Enterprise people directory and Network feed. | Enterprise directory limited to skills and mobility; network feed specified as professional, evidence-linked, not a general social product (module decides). `OD-UX-05`. |
 
 #### 14.2 Open decisions
 
-| Id       | Question                                                                                | Options                                  | Default proposal                                                                           | Decides                    | Blocks          |
-| -------- | --------------------------------------------------------------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------ | -------------------------- | --------------- |
-| OD-UX-01 | Should the console be on a separate host (for example `admin.`) rather than `/console`? | Same host path; separate host            | Same host path for IA, separate session cookie scope handled by IDN; revisit with security | Security officer           | Console routing |
-| OD-UX-02 | Sidebar shell versus keeping a top-nav shell with mega-menus                            | Sidebar; top nav                         | Sidebar (section 3)                                                                        | Product owner              | All shell work  |
-| OD-UX-03 | Is a "view as user" capability allowed for support?                                     | None; read-only view; full impersonation | Read-only "view account as support sees it", no impersonation                              | Security officer and legal | Section 6.5     |
-| OD-UX-04 | Are staff accounts separate identities from personal accounts?                          | Separate; same                           | Separate [PROP]                                                                            | Security officer           | Console login   |
-| OD-UX-05 | Scope of Enterprise people directory                                                    | Skills only; skills plus org chart       | Skills and reporting line only, no HR data                                                 | Product owner              | ENT module      |
-| OD-UX-06 | Step-up authentication window for sensitive console routes                              | 5, 15, 30 minutes                        | 15 minutes                                                                                 | Security officer           | Console         |
-| OD-UX-07 | Can any user self-create an employer or institution organization?                       | Self-serve; sales-assisted               | Employer self-serve with verification; institution request-and-approve                     | Product owner              | Onboarding      |
-| OD-UX-08 | "Preview as role" for EAD                                                               | Include; exclude                         | Include as read-only                                                                       | Product owner              | EMP             |
-| OD-UX-09 | Support impersonation                                                                   | See OD-UX-03                             | Not offered                                                                                | Security officer           | Console         |
-| OD-UX-10 | Locale in URL for localized public pages                                                | Prefix; domain; none                     | Prefix `/{locale}/` for public pages only once a second language ships                     | Product owner              | Localization    |
+| Id | Question | Options | Default proposal | Decides | Blocks |
+| --- | --- | --- | --- | --- | --- |
+| OD-UX-01 | Should the console be on a separate host (for example `admin.`) rather than `/console`? | Same host path; separate host | Same host path for IA, separate session cookie scope handled by IDN; revisit with security | Security officer | Console routing |
+| OD-UX-02 | Sidebar shell versus keeping a top-nav shell with mega-menus | Sidebar; top nav | Sidebar (section 3) | Product owner | All shell work |
+| OD-UX-03 | Is a "view as user" capability allowed for support? | None; read-only view; full impersonation | Read-only "view account as support sees it", no impersonation | Security officer and legal | Section 6.5 |
+| OD-UX-04 | Are staff accounts separate identities from personal accounts? | Separate; same | Separate [PROP] | Security officer | Console login |
+| OD-UX-05 | Scope of Enterprise people directory | Skills only; skills plus org chart | Skills and reporting line only, no HR data | Product owner | ENT module |
+| OD-UX-06 | Step-up authentication window for sensitive console routes | 5, 15, 30 minutes | 15 minutes | Security officer | Console |
+| OD-UX-07 | Can any user self-create an employer or institution organization? | Self-serve; sales-assisted | Employer self-serve with verification; institution request-and-approve | Product owner | Onboarding |
+| OD-UX-08 | "Preview as role" for EAD | Include; exclude | Include as read-only | Product owner | EMP |
+| OD-UX-09 | Support impersonation | See OD-UX-03 | Not offered | Security officer | Console |
+| OD-UX-10 | Locale in URL for localized public pages | Prefix; domain; none | Prefix `/{locale}/` for public pages only once a second language ships | Product owner | Localization |
 
 #### 14.3 Risks
 
-| Id        | Risk                                                                     | Mitigation                                                                                           |
-| --------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
-| RSK-UX-01 | Navigation grows by module without discipline, exceeding limits          | Manifest lint enforces the 7/7/24 limits; additions require an IA review                             |
-| RSK-UX-02 | Users with many memberships lose track of the active workspace           | Persistent workspace name in the top bar, document title, announcement on switch, last-used ordering |
-| RSK-UX-03 | Two modules propose clashing routes                                      | Namespace table in section 5 is the arbiter; route lint in CI (`NFR-IAX-004`, `NFR-IAX-016`)         |
-| RSK-UX-04 | Hiding items by permission confuses users who were told a feature exists | Locked items for purchasable entitlements; help articles state role requirements                     |
+| Id | Risk | Mitigation |
+| --- | --- | --- |
+| RSK-UX-01 | Navigation grows by module without discipline, exceeding limits | Manifest lint enforces the 7/7/24 limits; additions require an IA review |
+| RSK-UX-02 | Users with many memberships lose track of the active workspace | Persistent workspace name in the top bar, document title, announcement on switch, last-used ordering |
+| RSK-UX-03 | Two modules propose clashing routes | Namespace table in section 5 is the arbiter; route lint in CI (`NFR-IAX-004`, `NFR-IAX-016`) |
+| RSK-UX-04 | Hiding items by permission confuses users who were told a feature exists | Locked items for purchasable entitlements; help articles state role requirements |
 
 ## 02 Design System
 
@@ -975,20 +975,20 @@ Rule ids use area code `DSY` (`NFR-DSY-nnn`). Component ids use `CMP-<Name>`. Co
 
 ### 1. Principles
 
-| Id    | Principle                      | What it means in a screen                                                                                                                                                                                                   | Anti-pattern it forbids                                                                                                  |
-| ----- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| DP-01 | Evidence before assertion      | Anything the platform has verified shows a verification seal with source and date; anything self-declared is visibly self-declared. The two are never styled alike. [SRC: tokens.ts "spruce is the brand (verified state)"] | Showing a green check for a claim nobody checked                                                                         |
-| DP-02 | Calm density                   | Professional users scan many rows; use compact typography and tables, but keep one clear focal point per region and generous space between regions                                                                          | Walls of equal-weight text; decorative gradients                                                                         |
-| DP-03 | One primary action             | At most one `primary` button per region (page header, dialog footer, card). Secondary actions are `secondary` or `ghost`                                                                                                    | Two filled buttons side by side                                                                                          |
-| DP-04 | Honest state                   | Loading shows structure, not a fake bar; success is shown only after the server confirms; unbuilt or ephemeral features are labeled as such; no invented numbers                                                            | Optimistic "Saved" before the write returns (except where the optimistic rule in `03` section 8 allows it with rollback) |
-| DP-05 | Recoverable by default         | Prefer undo over confirm; confirm only when an action cannot be undone or affects others                                                                                                                                    | Confirmation dialogs for every delete                                                                                    |
-| DP-06 | Mobile-native, not scaled      | Phone layouts use bottom sheets, sticky action bars, tabs and thumb-reachable controls; desktop uses sidebars, tables and panels                                                                                            | Desktop layout in a narrow column                                                                                        |
-| DP-07 | Accessible by construction     | Every component ships with keyboard, focus, ARIA, contrast, reduced-motion and zoom behavior; the component is not done until the checklist in `04` section 12 passes                                                       | "Add accessibility later"                                                                                                |
-| DP-08 | Plain language                 | Words are short and concrete; labels name the outcome; see `06`                                                                                                                                                             | Jargon, internal status names, exclamation marks                                                                         |
-| DP-09 | Same thing, same look          | A concept (status, person, money, date, skill) renders the same everywhere through one component                                                                                                                            | Feature-local copies of a pill or a card                                                                                 |
-| DP-10 | Respect attention              | Notifications, badges, streaks and nudges are rate-limited, dismissible and honest; no countdown timers or scarcity messaging unless real                                                                                   | Dark patterns (confirm-shaming, fake urgency, hidden unsubscribe)                                                        |
-| DP-11 | Color is never the only signal | Every status, chart series, validation and selection state has an icon, text, shape or pattern in addition to color                                                                                                         | Red/green only status                                                                                                    |
-| DP-12 | Calm motion                    | Motion explains cause and effect, lasts at most 400 ms, and disappears under reduced motion                                                                                                                                 | Decorative animation; auto-playing loops                                                                                 |
+| Id | Principle | What it means in a screen | Anti-pattern it forbids |
+| --- | --- | --- | --- |
+| DP-01 | Evidence before assertion | Anything the platform has verified shows a verification seal with source and date; anything self-declared is visibly self-declared. The two are never styled alike. [SRC: tokens.ts "spruce is the brand (verified state)"] | Showing a green check for a claim nobody checked |
+| DP-02 | Calm density | Professional users scan many rows; use compact typography and tables, but keep one clear focal point per region and generous space between regions | Walls of equal-weight text; decorative gradients |
+| DP-03 | One primary action | At most one `primary` button per region (page header, dialog footer, card). Secondary actions are `secondary` or `ghost` | Two filled buttons side by side |
+| DP-04 | Honest state | Loading shows structure, not a fake bar; success is shown only after the server confirms; unbuilt or ephemeral features are labeled as such; no invented numbers | Optimistic "Saved" before the write returns (except where the optimistic rule in `03` section 8 allows it with rollback) |
+| DP-05 | Recoverable by default | Prefer undo over confirm; confirm only when an action cannot be undone or affects others | Confirmation dialogs for every delete |
+| DP-06 | Mobile-native, not scaled | Phone layouts use bottom sheets, sticky action bars, tabs and thumb-reachable controls; desktop uses sidebars, tables and panels | Desktop layout in a narrow column |
+| DP-07 | Accessible by construction | Every component ships with keyboard, focus, ARIA, contrast, reduced-motion and zoom behavior; the component is not done until the checklist in `04` section 12 passes | "Add accessibility later" |
+| DP-08 | Plain language | Words are short and concrete; labels name the outcome; see `06` | Jargon, internal status names, exclamation marks |
+| DP-09 | Same thing, same look | A concept (status, person, money, date, skill) renders the same everywhere through one component | Feature-local copies of a pill or a card |
+| DP-10 | Respect attention | Notifications, badges, streaks and nudges are rate-limited, dismissible and honest; no countdown timers or scarcity messaging unless real | Dark patterns (confirm-shaming, fake urgency, hidden unsubscribe) |
+| DP-11 | Color is never the only signal | Every status, chart series, validation and selection state has an icon, text, shape or pattern in addition to color | Red/green only status |
+| DP-12 | Calm motion | Motion explains cause and effect, lasts at most 400 ms, and disappears under reduced motion | Decorative animation; auto-playing loops |
 
 ### 2. Token architecture
 
@@ -1013,28 +1013,28 @@ Rule ids use area code `DSY` (`NFR-DSY-nnn`). Component ids use `CMP-<Name>`. Co
 
 #### 2.4 As-built input versus target (gaps)
 
-| Item                                             | As-built (`tokens.ts`)                   | Target                                                                                                                                                   | Reason                                                                |
-| ------------------------------------------------ | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| Radius                                           | Not defined in `tokens.ts`               | `--ts-radius-xs 4, sm 6, md 10, lg 16, full 9999` (legacy design doc lists 6/10/16/50%) [SRC: docs/experience/UI_UX_DESIGN_SYSTEM.md §3]                 | Needed by every component                                             |
-| Elevation                                        | Not defined                              | Five levels (section 7)                                                                                                                                  | Overlays need consistent depth                                        |
-| Z-index                                          | Not defined                              | Central scale (section 9)                                                                                                                                | Legacy doc requires central ownership                                 |
-| Dark theme                                       | Not defined                              | Full dark semantic set (section 4.3)                                                                                                                     | Legacy "Dark mode first-class"                                        |
-| High contrast                                    | Not defined                              | `data-contrast="more"` set (section 4.4)                                                                                                                 | WCAG and user need                                                    |
-| Spacing                                          | 4, 8, 16, 24, 32, 48, 64                 | Add 12 and 20 (`--ts-space-3`, `--ts-space-5`)                                                                                                           | Dense tables and chips need 12                                        |
-| Motion durations                                 | 0, 150, 250, 400 ms                      | Keep as-built. Legacy doc says 120/200/320                                                                                                               | Conflict C-DSY-01: as-built wins unless `OD-DSY-01` decides otherwise |
-| Semantic `success`                               | `#1e5b45`, identical to `primary.700`    | Keep value; document that success and brand action share hue, so success is always paired with a check icon and text                                     | Avoids a second green                                                 |
-| Semantic `warning` display `#c98a1b`             | 2.69:1 on paper (fails 3:1 for graphics) | Icons use `--ts-warning-icon` `#9a6410` (4.81:1 on card); `#c98a1b` retained only as a fill behind dark text, never as an icon or line on light surfaces | Non-text contrast 1.4.11                                              |
-| `neutral.400` `#9aa39c`, `neutral.300` `#c9cfc8` | Usable as borders                        | Forbidden as the boundary of an interactive control (2.37:1 and 1.45:1 on paper); decorative dividers only                                               | 1.4.11                                                                |
-| `textColors.faint` (`neutral.500`)               | 4.12:1 on paper, below 4.5:1             | Decorative or large text (24 px or 18.66 px bold) only, never for meaningful copy; documented as such in the as-built comment already                    | 1.4.3                                                                 |
-| Tokens for focus                                 | Not defined                              | `--ts-focus-ring` and `--ts-focus-offset` independent of brand (legacy doc requirement)                                                                  | 2.4.7, 2.4.13                                                         |
+| Item | As-built (`tokens.ts`) | Target | Reason |
+| --- | --- | --- | --- |
+| Radius | Not defined in `tokens.ts` | `--ts-radius-xs 4, sm 6, md 10, lg 16, full 9999` (legacy design doc lists 6/10/16/50%) [SRC: docs/experience/UI_UX_DESIGN_SYSTEM.md §3] | Needed by every component |
+| Elevation | Not defined | Five levels (section 7) | Overlays need consistent depth |
+| Z-index | Not defined | Central scale (section 9) | Legacy doc requires central ownership |
+| Dark theme | Not defined | Full dark semantic set (section 4.3) | Legacy "Dark mode first-class" |
+| High contrast | Not defined | `data-contrast="more"` set (section 4.4) | WCAG and user need |
+| Spacing | 4, 8, 16, 24, 32, 48, 64 | Add 12 and 20 (`--ts-space-3`, `--ts-space-5`) | Dense tables and chips need 12 |
+| Motion durations | 0, 150, 250, 400 ms | Keep as-built. Legacy doc says 120/200/320 | Conflict C-DSY-01: as-built wins unless `OD-DSY-01` decides otherwise |
+| Semantic `success` | `#1e5b45`, identical to `primary.700` | Keep value; document that success and brand action share hue, so success is always paired with a check icon and text | Avoids a second green |
+| Semantic `warning` display `#c98a1b` | 2.69:1 on paper (fails 3:1 for graphics) | Icons use `--ts-warning-icon` `#9a6410` (4.81:1 on card); `#c98a1b` retained only as a fill behind dark text, never as an icon or line on light surfaces | Non-text contrast 1.4.11 |
+| `neutral.400` `#9aa39c`, `neutral.300` `#c9cfc8` | Usable as borders | Forbidden as the boundary of an interactive control (2.37:1 and 1.45:1 on paper); decorative dividers only | 1.4.11 |
+| `textColors.faint` (`neutral.500`) | 4.12:1 on paper, below 4.5:1 | Decorative or large text (24 px or 18.66 px bold) only, never for meaningful copy; documented as such in the as-built comment already | 1.4.3 |
+| Tokens for focus | Not defined | `--ts-focus-ring` and `--ts-focus-offset` independent of brand (legacy doc requirement) | 2.4.7, 2.4.13 |
 
 ### 3. Foundations
 
 #### 3.1 Color primitives (as-built)
 
-| Scale                | 50        | 100       | 200       | 300       | 400       | 500       | 600       | 700       | 800       | 900       | 950       |
-| -------------------- | --------- | --------- | --------- | --------- | --------- | --------- | --------- | --------- | --------- | --------- | --------- |
-| primary (spruce)     | `#eef5f1` | `#d9e9e0` | `#b3d3c2` | `#7fb29a` | `#4f8f75` | `#2f7559` | `#25634a` | `#1e5b45` | `#17493a` | `#10342a` | n/a       |
+| Scale | 50 | 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900 | 950 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| primary (spruce) | `#eef5f1` | `#d9e9e0` | `#b3d3c2` | `#7fb29a` | `#4f8f75` | `#2f7559` | `#25634a` | `#1e5b45` | `#17493a` | `#10342a` | n/a |
 | neutral (green-grey) | `#fafbf8` | `#f4f5f1` | `#e4e7e1` | `#c9cfc8` | `#9aa39c` | `#6f7971` | `#55605a` | `#3f4a44` | `#2a342f` | `#17201c` | `#0c110e` |
 
 Added primitives [PROP]: neutral `150` `#eceee8` (= as-built `surface.subtle`), neutral `850` `#1e2823`, neutral `875` `#222d27`; status ramps in section 3.3; staff plum `#6b2c5e`.
@@ -1045,85 +1045,85 @@ All pairs below satisfy the stated contrast. "T" is text contrast (AA 4.5:1, lar
 
 **Surfaces**
 
-| Token              | Light                                              | Dark               | High contrast (light / dark) | Use                                                     |
-| ------------------ | -------------------------------------------------- | ------------------ | ---------------------------- | ------------------------------------------------------- |
-| `--ts-bg-page`     | `#f4f5f1`                                          | `#0c110e`          | `#ffffff` / `#000000`        | Page background                                         |
-| `--ts-bg-surface`  | `#fafbf8`                                          | `#17201c`          | `#ffffff` / `#000000`        | Cards, panels, table body                               |
-| `--ts-bg-subtle`   | `#eceee8`                                          | `#1e2823`          | `#f4f5f1` / `#17201c`        | Table header, code blocks, inset regions, skeleton base |
-| `--ts-bg-raised`   | `#ffffff`                                          | `#2a342f`          | `#ffffff` / `#17201c`        | Menus, popovers, dialogs, drawers                       |
-| `--ts-bg-hover`    | `#eef0ea`                                          | `#222d27`          | `#e4e7e1` / `#2a342f`        | Row and item hover                                      |
-| `--ts-bg-selected` | `#e6f1ec`                                          | `#173a2c`          | `#d9e9e0` / `#10342a`        | Selected row, current nav item                          |
-| `--ts-bg-inverse`  | `#17201c`                                          | `#f4f5f1`          | `#000000` / `#ffffff`        | Tooltip, toast                                          |
-| `--ts-bg-scrim`    | `rgba(23,32,28,0.55)` (as-built `surface.overlay`) | `rgba(0,0,0,0.65)` | `rgba(0,0,0,0.8)`            | Behind modals and drawers                               |
+| Token | Light | Dark | High contrast (light / dark) | Use |
+| --- | --- | --- | --- | --- |
+| `--ts-bg-page` | `#f4f5f1` | `#0c110e` | `#ffffff` / `#000000` | Page background |
+| `--ts-bg-surface` | `#fafbf8` | `#17201c` | `#ffffff` / `#000000` | Cards, panels, table body |
+| `--ts-bg-subtle` | `#eceee8` | `#1e2823` | `#f4f5f1` / `#17201c` | Table header, code blocks, inset regions, skeleton base |
+| `--ts-bg-raised` | `#ffffff` | `#2a342f` | `#ffffff` / `#17201c` | Menus, popovers, dialogs, drawers |
+| `--ts-bg-hover` | `#eef0ea` | `#222d27` | `#e4e7e1` / `#2a342f` | Row and item hover |
+| `--ts-bg-selected` | `#e6f1ec` | `#173a2c` | `#d9e9e0` / `#10342a` | Selected row, current nav item |
+| `--ts-bg-inverse` | `#17201c` | `#f4f5f1` | `#000000` / `#ffffff` | Tooltip, toast |
+| `--ts-bg-scrim` | `rgba(23,32,28,0.55)` (as-built `surface.overlay`) | `rgba(0,0,0,0.65)` | `rgba(0,0,0,0.8)` | Behind modals and drawers |
 
 **Text**
 
-| Token                 | Light     | on         | T                             | Dark      | on         | T                                             | Use                                              |
-| --------------------- | --------- | ---------- | ----------------------------- | --------- | ---------- | --------------------------------------------- | ------------------------------------------------ |
-| `--ts-text-heading`   | `#17201c` | page       | 15.22                         | `#f4f5f1` | `#0c110e`  | 17.40                                         | h1 to h4, key numbers                            |
-| `--ts-text-body`      | `#3f4a44` | page       | 8.43                          | `#c9cfc8` | `#0c110e`  | 12.02                                         | Default paragraph and table cell text            |
-| `--ts-text-muted`     | `#55605a` | page       | 5.98 (card 6.30, subtle 5.60) | `#9aa39c` | `#0c110e`  | 7.34 (surface 6.42, subtle 5.85, raised 4.96) | Secondary text, help text, captions, placeholder |
-| `--ts-text-faint`     | `#6f7971` | page       | 4.12                          | `#6f7971` | `#0c110e`  | 4.22                                          | Decorative or large text only                    |
-| `--ts-text-inverse`   | `#fafbf8` | inverse bg | 15.22                         | `#0c110e` | inverse bg | 17.40                                         | Text on `--ts-bg-inverse`                        |
-| `--ts-text-link`      | `#1e5b45` | page       | 7.27                          | `#7fb29a` | surface    | 6.94                                          | Inline links, always underlined (see below)      |
-| `--ts-text-on-action` | `#ffffff` | action bg  | 7.09                          | `#0c110e` | action bg  | 7.93                                          | Label on filled primary button                   |
+| Token | Light | on | T | Dark | on | T | Use |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `--ts-text-heading` | `#17201c` | page | 15.22 | `#f4f5f1` | `#0c110e` | 17.40 | h1 to h4, key numbers |
+| `--ts-text-body` | `#3f4a44` | page | 8.43 | `#c9cfc8` | `#0c110e` | 12.02 | Default paragraph and table cell text |
+| `--ts-text-muted` | `#55605a` | page | 5.98 (card 6.30, subtle 5.60) | `#9aa39c` | `#0c110e` | 7.34 (surface 6.42, subtle 5.85, raised 4.96) | Secondary text, help text, captions, placeholder |
+| `--ts-text-faint` | `#6f7971` | page | 4.12 | `#6f7971` | `#0c110e` | 4.22 | Decorative or large text only |
+| `--ts-text-inverse` | `#fafbf8` | inverse bg | 15.22 | `#0c110e` | inverse bg | 17.40 | Text on `--ts-bg-inverse` |
+| `--ts-text-link` | `#1e5b45` | page | 7.27 | `#7fb29a` | surface | 6.94 | Inline links, always underlined (see below) |
+| `--ts-text-on-action` | `#ffffff` | action bg | 7.09 | `#0c110e` | action bg | 7.93 | Label on filled primary button |
 
 Links: inline links in running text are underlined at all times (not color alone, 1.4.1); underline thickness 1 px, offset 2 px; hover thickens to 2 px. Navigation links and buttons are not underlined.
 
 **Borders**
 
-| Token                 | Light                                                 | Dark                                                      | High contrast         | Use                                                                         | Constraint                                                                                           |
-| --------------------- | ----------------------------------------------------- | --------------------------------------------------------- | --------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `--ts-border-subtle`  | `#e4e7e1`                                             | `#2a342f`                                                 | `#55605a`             | Dividers inside a surface                                                   | Decorative; may be below 3:1 only when content boundaries are also conveyed by spacing or background |
-| `--ts-border-default` | `#c9cfc8`                                             | `#3f4a44`                                                 | `#3f4a44`             | Card and panel outlines                                                     | Decorative                                                                                           |
-| `--ts-border-control` | `#6f7971` (4.52 on white, 4.12 on page, 4.35 on card) | `#8a948c` (5.31 on surface, 4.11 on raised, 6.07 on page) | `#17201c` / `#ffffff` | Inputs, checkbox, radio, switch outline, outlined buttons, unselected chips | Always at least 3:1 against the surface it sits on                                                   |
-| `--ts-border-strong`  | `#3f4a44`                                             | `#9aa39c`                                                 | `#000000` / `#ffffff` | Emphasis outlines, table header rule in HC                                  | none                                                                                                 |
+| Token | Light | Dark | High contrast | Use | Constraint |
+| --- | --- | --- | --- | --- | --- |
+| `--ts-border-subtle` | `#e4e7e1` | `#2a342f` | `#55605a` | Dividers inside a surface | Decorative; may be below 3:1 only when content boundaries are also conveyed by spacing or background |
+| `--ts-border-default` | `#c9cfc8` | `#3f4a44` | `#3f4a44` | Card and panel outlines | Decorative |
+| `--ts-border-control` | `#6f7971` (4.52 on white, 4.12 on page, 4.35 on card) | `#8a948c` (5.31 on surface, 4.11 on raised, 6.07 on page) | `#17201c` / `#ffffff` | Inputs, checkbox, radio, switch outline, outlined buttons, unselected chips | Always at least 3:1 against the surface it sits on |
+| `--ts-border-strong` | `#3f4a44` | `#9aa39c` | `#000000` / `#ffffff` | Emphasis outlines, table header rule in HC | none |
 
 **Action and focus**
 
-| Token                   | Light                                  | Dark                                         | HC                          | Notes                                                                           |
-| ----------------------- | -------------------------------------- | -------------------------------------------- | --------------------------- | ------------------------------------------------------------------------------- |
-| `--ts-action-bg`        | `#25634a` (primary.600)                | `#7fb29a` (primary.300)                      | `#10342a` / `#b3d3c2`       | Primary button fill. White on it: 7.09 light. `#0c110e` on `#7fb29a`: 7.93 dark |
-| `--ts-action-bg-hover`  | `#1e5b45` (primary.700; white 7.96)    | `#b3d3c2` (primary.200; 11.81)               | `#000000` / `#ffffff`       |                                                                                 |
-| `--ts-action-bg-active` | `#17493a` (primary.800; white 10.24)   | `#4f8f75` (primary.400; 5.01 with `#0c110e`) | n/a                         |                                                                                 |
-| `--ts-action-subtle-bg` | `#d9e9e0` (primary.100)                | `#173a2c`                                    | `#d9e9e0` / `#10342a`       | Tonal and secondary-brand fills; text on it `--ts-text-link`                    |
-| `--ts-focus-ring`       | `#1e5b45` (7.67 on card, 7.27 on page) | `#b3d3c2` (10.33 on surface)                 | `#000000` / `#ffffff`, 3 px | 2 px ring, 2 px offset in `--ts-bg-page` (see 3.8)                              |
+| Token | Light | Dark | HC | Notes |
+| --- | --- | --- | --- | --- |
+| `--ts-action-bg` | `#25634a` (primary.600) | `#7fb29a` (primary.300) | `#10342a` / `#b3d3c2` | Primary button fill. White on it: 7.09 light. `#0c110e` on `#7fb29a`: 7.93 dark |
+| `--ts-action-bg-hover` | `#1e5b45` (primary.700; white 7.96) | `#b3d3c2` (primary.200; 11.81) | `#000000` / `#ffffff` | |
+| `--ts-action-bg-active` | `#17493a` (primary.800; white 10.24) | `#4f8f75` (primary.400; 5.01 with `#0c110e`) | n/a | |
+| `--ts-action-subtle-bg` | `#d9e9e0` (primary.100) | `#173a2c` | `#d9e9e0` / `#10342a` | Tonal and secondary-brand fills; text on it `--ts-text-link` |
+| `--ts-focus-ring` | `#1e5b45` (7.67 on card, 7.27 on page) | `#b3d3c2` (10.33 on surface) | `#000000` / `#ffffff`, 3 px | 2 px ring, 2 px offset in `--ts-bg-page` (see 3.8) |
 
 **Status roles** (each has `bg`, `border`, `text`, `icon`)
 
-| Role      | Light bg  | Light text (on bg)   | Light icon (on bg)                   | Dark bg   | Dark text (on bg) | Meaning                            |
-| --------- | --------- | -------------------- | ------------------------------------ | --------- | ----------------- | ---------------------------------- |
-| `success` | `#e6f1ec` | `#1e5b45` (6.88)     | `#1e5b45` (6.88)                     | `#12291f` | `#8fd0b3` (8.69)  | Completed, verified, valid         |
-| `warning` | `#fbf2de` | `#8a5a12` (5.31)     | `#9a6410` (4.49 on bg, 4.81 on card) | `#33260a` | `#e8c06a` (8.56)  | Needs attention, expiring, partial |
-| `danger`  | `#fbece6` | `#a8360a` (5.71)     | `#c2410c` (4.50)                     | `#3a1a10` | `#f2a98a` (8.10)  | Error, blocked, destructive        |
-| `info`    | `#e8eff5` | `#3d5a75` (6.20)     | `#4a6b8a` (4.81)                     | `#15222e` | `#9dbbd6` (8.09)  | Neutral information, in progress   |
-| `neutral` | `#eceee8` | `#3f4a44` (see body) | `#55605a`                            | `#1e2823` | `#c9cfc8`         | Draft, archived, no status         |
+| Role | Light bg | Light text (on bg) | Light icon (on bg) | Dark bg | Dark text (on bg) | Meaning |
+| --- | --- | --- | --- | --- | --- | --- |
+| `success` | `#e6f1ec` | `#1e5b45` (6.88) | `#1e5b45` (6.88) | `#12291f` | `#8fd0b3` (8.69) | Completed, verified, valid |
+| `warning` | `#fbf2de` | `#8a5a12` (5.31) | `#9a6410` (4.49 on bg, 4.81 on card) | `#33260a` | `#e8c06a` (8.56) | Needs attention, expiring, partial |
+| `danger` | `#fbece6` | `#a8360a` (5.71) | `#c2410c` (4.50) | `#3a1a10` | `#f2a98a` (8.10) | Error, blocked, destructive |
+| `info` | `#e8eff5` | `#3d5a75` (6.20) | `#4a6b8a` (4.81) | `#15222e` | `#9dbbd6` (8.09) | Neutral information, in progress |
+| `neutral` | `#eceee8` | `#3f4a44` (see body) | `#55605a` | `#1e2823` | `#c9cfc8` | Draft, archived, no status |
 
 Status borders: `success` `#b3d3c2`, `warning` `#e6c98f`, `danger` `#f0b9a4`, `info` `#b8cde0` (light); dark borders are the status text color at 40 percent. Decorative.
 
 **Special roles**
 
-| Token        | Value                       | Use                                                                                                                                                                         |
-| ------------ | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--ts-staff` | `#6b2c5e` (white text 9.78) | Console top stripe and staff banner only                                                                                                                                    |
-| `--ts-ai`    | none (no hue)               | AI-generated content uses `neutral` tonal chip with the sparkle icon and the text "AI". A dedicated hue is deliberately not introduced, to keep one meaning per hue. [PROP] |
+| Token | Value | Use |
+| --- | --- | --- |
+| `--ts-staff` | `#6b2c5e` (white text 9.78) | Console top stripe and staff banner only |
+| `--ts-ai` | none (no hue) | AI-generated content uses `neutral` tonal chip with the sparkle icon and the text "AI". A dedicated hue is deliberately not introduced, to keep one meaning per hue. [PROP] |
 
 #### 3.3 Domain status mapping
 
 Domain lifecycle states from the legacy design doc map to roles. Each status renders as `StatusPill` with an icon, a text label, and the role colors. The label text is fixed here so all modules agree.
 
-| Domain state    | Role    | Icon                                       | Label         | Notes                                                            |
-| --------------- | ------- | ------------------------------------------ | ------------- | ---------------------------------------------------------------- |
-| `VERIFIED`      | success | shield-check                               | Verified      | Shows source and date in a tooltip and detail                    |
-| `PENDING`       | info    | clock                                      | Pending       | Awaiting someone else                                            |
-| `PROCESSING`    | info    | spinner (static icon under reduced motion) | Checking      | Active work by the system                                        |
-| `REJECTED`      | danger  | x-circle                                   | Not verified  | Candidate-facing copy avoids the word "rejected" for credentials |
-| `EXPIRED`       | warning | calendar-x                                 | Expired       | Date shown                                                       |
-| `REVOKED`       | danger  | ban                                        | Revoked       | Reason in detail where policy allows                             |
-| `DISPUTED`      | warning | flag                                       | Disputed      |                                                                  |
-| `ARCHIVED`      | neutral | archive                                    | Archived      |                                                                  |
-| `DRAFT`         | neutral | pencil                                     | Draft         |                                                                  |
-| `SELF_DECLARED` | neutral | user                                       | Self-reported | Never styled as success                                          |
+| Domain state | Role | Icon | Label | Notes |
+| --- | --- | --- | --- | --- |
+| `VERIFIED` | success | shield-check | Verified | Shows source and date in a tooltip and detail |
+| `PENDING` | info | clock | Pending | Awaiting someone else |
+| `PROCESSING` | info | spinner (static icon under reduced motion) | Checking | Active work by the system |
+| `REJECTED` | danger | x-circle | Not verified | Candidate-facing copy avoids the word "rejected" for credentials |
+| `EXPIRED` | warning | calendar-x | Expired | Date shown |
+| `REVOKED` | danger | ban | Revoked | Reason in detail where policy allows |
+| `DISPUTED` | warning | flag | Disputed | |
+| `ARCHIVED` | neutral | archive | Archived | |
+| `DRAFT` | neutral | pencil | Draft | |
+| `SELF_DECLARED` | neutral | user | Self-reported | Never styled as success |
 
 Application and pipeline stage names are owned by JOB and ATS. Rule `NFR-DSY-002`: a stage that is not an outcome renders `neutral` or `info`; only terminal positive outcomes (offer accepted, hired) render `success`; a candidate-facing rejection renders `neutral` with the label from `06`, not `danger`, because the candidate did not make an error. [PROP]
 
@@ -1132,13 +1132,13 @@ Application and pipeline stage names are owned by JOB and ATS. Rule `NFR-DSY-002
 Categorical (maximum 6 series; beyond that, group into "Other"):
 
 | Slot | Light (on `#fafbf8`) | Contrast | Dark (on `#17201c`) | Contrast | Marker shape |
-| ---- | -------------------- | -------- | ------------------- | -------- | ------------ |
-| 1    | `#2f7559`            | 5.31     | `#7fb29a`           | 6.94     | circle       |
-| 2    | `#4a6b8a`            | 5.38     | `#8fb0d0`           | 7.37     | square       |
-| 3    | `#9a6410`            | 4.81     | `#e0ab45`           | 8.00     | triangle     |
-| 4    | `#a8360a`            | 6.32     | `#f2a98a`           | 8.59     | diamond      |
-| 5    | `#7a5a9c`            | 5.36     | `#b79bd6`           | 6.88     | cross        |
-| 6    | `#3f4a44`            | 8.89     | `#c9cfc8`           | 10.51    | star         |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `#2f7559` | 5.31 | `#7fb29a` | 6.94 | circle |
+| 2 | `#4a6b8a` | 5.38 | `#8fb0d0` | 7.37 | square |
+| 3 | `#9a6410` | 4.81 | `#e0ab45` | 8.00 | triangle |
+| 4 | `#a8360a` | 6.32 | `#f2a98a` | 8.59 | diamond |
+| 5 | `#7a5a9c` | 5.36 | `#b79bd6` | 6.88 | cross |
+| 6 | `#3f4a44` | 8.89 | `#c9cfc8` | 10.51 | star |
 
 Sequential (one measure, low to high): `primary.100` to `primary.800` in 5 steps; Diverging: `#a8360a` ... `#e4e7e1` ... `#2f7559`. Rules in section 8.3.
 
@@ -1146,22 +1146,22 @@ Sequential (one measure, low to high): `primary.100` to `primary.800` in 5 steps
 
 Families (as-built): sans `"IBM Plex Sans"`, mono `"IBM Plex Mono"`, serif `Newsreader`. Sans is the UI face. Serif is used only for marketing display headings, certificates and long-form editorial (course descriptions, articles); never in controls, tables or navigation.
 
-| Role       | Token                   | Size and line height                                        | Weight         | Letter spacing | Use                                                    |
-| ---------- | ----------------------- | ----------------------------------------------------------- | -------------- | -------------- | ------------------------------------------------------ |
-| Display XL | `--ts-type-display-xl`  | `6xl` fluid `clamp(3rem, 1.9rem + 4.2vw, 4.5rem)` / 1.15    | 600 serif      | `tight`        | Marketing hero only                                    |
-| Display    | `--ts-type-display`     | `5xl` fluid `clamp(2.5rem, 1.6rem + 3.2vw, 3.75rem)` / 1.15 | 600 serif      | `tight`        | Marketing section heads, certificate titles            |
-| H1         | `--ts-type-h1`          | `3xl` 1.875rem / 1.35 desktop; `2xl` 1.5rem phone           | 600            | `tight`        | Page title, one per route                              |
-| H2         | `--ts-type-h2`          | `2xl` 1.5rem / 1.35; `xl` phone                             | 600            | `tight`        | Section                                                |
-| H3         | `--ts-type-h3`          | `xl` 1.25rem / 1.35                                         | 600            | normal         | Subsection, card group title                           |
-| H4         | `--ts-type-h4`          | `lg` 1.125rem / 1.35                                        | 600            | normal         | Card title, dialog title                               |
-| Body large | `--ts-type-body-lg`     | `lg` / 1.5 (reading 1.65)                                   | 400            | normal         | Lead paragraphs, long-form content                     |
-| Body       | `--ts-type-body`        | `base` 1rem / 1.5                                           | 400            | normal         | Default                                                |
-| Body small | `--ts-type-body-sm`     | `sm` 0.875rem / 1.43                                        | 400            | normal         | Table cells (comfortable), secondary info, helper text |
-| Caption    | `--ts-type-caption`     | `xs` 0.75rem / 1.33                                         | 400            | normal         | Timestamps, legal footnotes, chart axis                |
-| Label      | `--ts-type-label`       | `sm` / 1.43                                                 | 500            | normal         | Form labels, button text (md), tabs                    |
-| Overline   | `--ts-type-overline`    | `xs` / 1.33                                                 | 600, uppercase | `wide` 0.06em  | Group headings (sidebar), table column group           |
-| Code       | `--ts-type-code`        | mono `sm` / 1.5                                             | 400            | normal         | IDs, API keys, code editor                             |
-| Numeric    | `tabular-nums` modifier | inherits                                                    | inherits       | normal         | Tables, money, scores, timers                          |
+| Role | Token | Size and line height | Weight | Letter spacing | Use |
+| --- | --- | --- | --- | --- | --- |
+| Display XL | `--ts-type-display-xl` | `6xl` fluid `clamp(3rem, 1.9rem + 4.2vw, 4.5rem)` / 1.15 | 600 serif | `tight` | Marketing hero only |
+| Display | `--ts-type-display` | `5xl` fluid `clamp(2.5rem, 1.6rem + 3.2vw, 3.75rem)` / 1.15 | 600 serif | `tight` | Marketing section heads, certificate titles |
+| H1 | `--ts-type-h1` | `3xl` 1.875rem / 1.35 desktop; `2xl` 1.5rem phone | 600 | `tight` | Page title, one per route |
+| H2 | `--ts-type-h2` | `2xl` 1.5rem / 1.35; `xl` phone | 600 | `tight` | Section |
+| H3 | `--ts-type-h3` | `xl` 1.25rem / 1.35 | 600 | normal | Subsection, card group title |
+| H4 | `--ts-type-h4` | `lg` 1.125rem / 1.35 | 600 | normal | Card title, dialog title |
+| Body large | `--ts-type-body-lg` | `lg` / 1.5 (reading 1.65) | 400 | normal | Lead paragraphs, long-form content |
+| Body | `--ts-type-body` | `base` 1rem / 1.5 | 400 | normal | Default |
+| Body small | `--ts-type-body-sm` | `sm` 0.875rem / 1.43 | 400 | normal | Table cells (comfortable), secondary info, helper text |
+| Caption | `--ts-type-caption` | `xs` 0.75rem / 1.33 | 400 | normal | Timestamps, legal footnotes, chart axis |
+| Label | `--ts-type-label` | `sm` / 1.43 | 500 | normal | Form labels, button text (md), tabs |
+| Overline | `--ts-type-overline` | `xs` / 1.33 | 600, uppercase | `wide` 0.06em | Group headings (sidebar), table column group |
+| Code | `--ts-type-code` | mono `sm` / 1.5 | 400 | normal | IDs, API keys, code editor |
+| Numeric | `tabular-nums` modifier | inherits | inherits | normal | Tables, money, scores, timers |
 
 Rules:
 
@@ -1178,14 +1178,14 @@ Rules:
 
 Base unit 4 px. Token scale: `--ts-space-1` 4, `-2` 8, `-3` 12, `-4` 16, `-5` 20, `-6` 24, `-8` 32, `-12` 48, `-16` 64 (as-built names `xs`..`3xl` map to 1, 2, 4, 6, 8, 12, 16; `3` and `5` are additions).
 
-| Semantic spacing                   | Phone | Tablet | Desktop                            |
-| ---------------------------------- | ----- | ------ | ---------------------------------- |
-| Page gutter (side padding)         | 16    | 24     | 32                                 |
-| Card padding                       | 16    | 20     | 24 (compact density: 12 / 16 / 16) |
-| Section gap (between page regions) | 24    | 32     | 32 to 48                           |
-| Stack gap, related items           | 8     | 8      | 8                                  |
-| Stack gap, form fields             | 16    | 16     | 20                                 |
-| Inline gap, button groups          | 8     | 8      | 8                                  |
+| Semantic spacing | Phone | Tablet | Desktop |
+| --- | --- | --- | --- |
+| Page gutter (side padding) | 16 | 24 | 32 |
+| Card padding | 16 | 20 | 24 (compact density: 12 / 16 / 16) |
+| Section gap (between page regions) | 24 | 32 | 32 to 48 |
+| Stack gap, related items | 8 | 8 | 8 |
+| Stack gap, form fields | 16 | 16 | 20 |
+| Inline gap, button groups | 8 | 8 | 8 |
 
 Layout grid: 4 columns phone (gutter 16), 8 columns tablet (gutter 16), 12 columns desktop (gutter 24). Content max widths in the app shell content area: `--ts-content-max` 1280 px (lists, dashboards), `--ts-content-narrow` 960 px (detail with side panel), `--ts-content-form` 640 px (forms, settings), `--ts-content-reading` 720 px (long text). Pages center within the content area; tables may use the full area width.
 
@@ -1195,27 +1195,27 @@ Layout grid: 4 columns phone (gutter 16), 8 columns tablet (gutter 16), 12 colum
 
 #### 3.8 Elevation, focus and shadows
 
-| Level | Token         | Light                                                           | Dark                                                    | Use                                                    |
-| ----- | ------------- | --------------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------ |
-| 0     | `--ts-elev-0` | none                                                            | none                                                    | Page                                                   |
-| 1     | `--ts-elev-1` | `0 1px 2px rgba(23,32,28,0.06)` + 1 px `--ts-border-default`    | border only                                             | Cards, table container                                 |
-| 2     | `--ts-elev-2` | `0 4px 12px rgba(23,32,28,0.12), 0 1px 3px rgba(23,32,28,0.08)` | surface `--ts-bg-raised` + border `--ts-border-default` | Menus, popovers, dropdowns, sticky bars while scrolled |
-| 3     | `--ts-elev-3` | `0 8px 24px rgba(23,32,28,0.16)`                                | raised + border + `0 8px 24px rgba(0,0,0,0.4)`          | Drawers, bottom sheets, command palette                |
-| 4     | `--ts-elev-4` | `0 16px 48px rgba(23,32,28,0.24)`                               | raised + border + `0 16px 48px rgba(0,0,0,0.5)`         | Modal dialogs                                          |
+| Level | Token | Light | Dark | Use |
+| --- | --- | --- | --- | --- |
+| 0 | `--ts-elev-0` | none | none | Page |
+| 1 | `--ts-elev-1` | `0 1px 2px rgba(23,32,28,0.06)` + 1 px `--ts-border-default` | border only | Cards, table container |
+| 2 | `--ts-elev-2` | `0 4px 12px rgba(23,32,28,0.12), 0 1px 3px rgba(23,32,28,0.08)` | surface `--ts-bg-raised` + border `--ts-border-default` | Menus, popovers, dropdowns, sticky bars while scrolled |
+| 3 | `--ts-elev-3` | `0 8px 24px rgba(23,32,28,0.16)` | raised + border + `0 8px 24px rgba(0,0,0,0.4)` | Drawers, bottom sheets, command palette |
+| 4 | `--ts-elev-4` | `0 16px 48px rgba(23,32,28,0.24)` | raised + border + `0 16px 48px rgba(0,0,0,0.5)` | Modal dialogs |
 
 Focus ring (all focusable elements): `outline: 2px solid var(--ts-focus-ring); outline-offset: 2px;` on `:focus-visible`; high contrast mode 3 px. The offset gap shows the surface color so the ring is distinguishable against both the element and the background (target: contrast change at least 3:1 between focused and unfocused pixels, WCAG 2.4.13). Elements inside overflow-hidden containers use an inset ring (`outline-offset: -2px`) so they are never clipped. Mouse clicks do not show the ring (`:focus-visible` only); programmatic focus after keyboard actions does.
 
 #### 3.9 Motion
 
-| Token              | Value                               | Use                                                             |
-| ------------------ | ----------------------------------- | --------------------------------------------------------------- |
-| `--ts-dur-instant` | 0 ms                                | Reduced motion, immediate feedback                              |
-| `--ts-dur-fast`    | 150 ms                              | Hover, press, color change, tooltip, checkbox, switch           |
-| `--ts-dur-normal`  | 250 ms                              | Menus, accordions, toast in, tab indicator, skeleton to content |
-| `--ts-dur-slow`    | 400 ms                              | Dialog, drawer, bottom sheet, page element entrance             |
-| `--ts-ease-out`    | `cubic-bezier(0, 0, 0.2, 1)`        | Entering                                                        |
-| `--ts-ease-in-out` | `cubic-bezier(0.4, 0, 0.2, 1)`      | Moving and resizing                                             |
-| `--ts-ease-in`     | `cubic-bezier(0.4, 0, 1, 1)` [PROP] | Exiting (exit durations are 70 percent of entering)             |
+| Token | Value | Use |
+| --- | --- | --- |
+| `--ts-dur-instant` | 0 ms | Reduced motion, immediate feedback |
+| `--ts-dur-fast` | 150 ms | Hover, press, color change, tooltip, checkbox, switch |
+| `--ts-dur-normal` | 250 ms | Menus, accordions, toast in, tab indicator, skeleton to content |
+| `--ts-dur-slow` | 400 ms | Dialog, drawer, bottom sheet, page element entrance |
+| `--ts-ease-out` | `cubic-bezier(0, 0, 0.2, 1)` | Entering |
+| `--ts-ease-in-out` | `cubic-bezier(0.4, 0, 0.2, 1)` | Moving and resizing |
+| `--ts-ease-in` | `cubic-bezier(0.4, 0, 1, 1)` [PROP] | Exiting (exit durations are 70 percent of entering) |
 
 Rules:
 
@@ -1227,32 +1227,32 @@ Rules:
 
 #### 3.10 Z-index scale
 
-| Token             | Value | Layer                                                |
-| ----------------- | ----- | ---------------------------------------------------- |
-| `--ts-z-base`     | 0     | Content                                              |
-| `--ts-z-raised`   | 10    | Hover cards, sticky table cells                      |
-| `--ts-z-sticky`   | 100   | Sticky page header, table header, sticky action bars |
-| `--ts-z-nav`      | 200   | Sidebar, top bar, bottom tabs, staff stripe          |
-| `--ts-z-dropdown` | 300   | Menus, select lists, autocomplete lists              |
-| `--ts-z-drawer`   | 400   | Side panels and bottom sheets (scrim at 390)         |
-| `--ts-z-modal`    | 500   | Modal dialogs (scrim at 490)                         |
-| `--ts-z-popover`  | 600   | Popovers and menus opened from within modals         |
-| `--ts-z-toast`    | 700   | Toasts and live banners                              |
-| `--ts-z-tooltip`  | 800   | Tooltips                                             |
-| `--ts-z-skip`     | 1000  | Skip link, impersonation banner                      |
+| Token | Value | Layer |
+| --- | --- | --- |
+| `--ts-z-base` | 0 | Content |
+| `--ts-z-raised` | 10 | Hover cards, sticky table cells |
+| `--ts-z-sticky` | 100 | Sticky page header, table header, sticky action bars |
+| `--ts-z-nav` | 200 | Sidebar, top bar, bottom tabs, staff stripe |
+| `--ts-z-dropdown` | 300 | Menus, select lists, autocomplete lists |
+| `--ts-z-drawer` | 400 | Side panels and bottom sheets (scrim at 390) |
+| `--ts-z-modal` | 500 | Modal dialogs (scrim at 490) |
+| `--ts-z-popover` | 600 | Popovers and menus opened from within modals |
+| `--ts-z-toast` | 700 | Toasts and live banners |
+| `--ts-z-tooltip` | 800 | Tooltips |
+| `--ts-z-skip` | 1000 | Skip link, impersonation banner |
 
 All overlays render into one portal root appended to `<body>`; stacking order beyond these layers follows DOM order within the layer. Feature code never sets `z-index`. `NFR-DSY-013`.
 
 #### 3.11 Breakpoints and containers
 
-| Name   | Min width                 | Class       | Shell                                         |
-| ------ | ------------------------- | ----------- | --------------------------------------------- |
-| `base` | 0 (supported down to 320) | Phone       | Bottom tabs                                   |
-| `sm`   | 640                       | Phone, wide | Bottom tabs, 2-column card grids              |
-| `md`   | 768                       | Tablet      | Rail                                          |
-| `lg`   | 1024                      | Desktop     | Sidebar                                       |
-| `xl`   | 1280                      | Wide        | Sidebar plus optional context panel           |
-| `2xl`  | 1536                      | Extra wide  | Content max width centers; no further scaling |
+| Name | Min width | Class | Shell |
+| --- | --- | --- | --- |
+| `base` | 0 (supported down to 320) | Phone | Bottom tabs |
+| `sm` | 640 | Phone, wide | Bottom tabs, 2-column card grids |
+| `md` | 768 | Tablet | Rail |
+| `lg` | 1024 | Desktop | Sidebar |
+| `xl` | 1280 | Wide | Sidebar plus optional context panel |
+| `2xl` | 1536 | Extra wide | Content max width centers; no further scaling |
 
 Component queries (container queries) are preferred over viewport queries inside cards and panels so a component adapts to the space it gets, not the screen. Pointer and hover queries (`pointer: coarse`, `hover: hover`) decide touch sizing and hover affordances. Orientation changes never remove functionality (1.3.4).
 
@@ -1280,13 +1280,13 @@ Triggered by `prefers-contrast: more`, the in-app Contrast setting "More", and `
 
 #### 4.5 Density
 
-| Aspect                            | Comfortable (default)                 | Compact               |
-| --------------------------------- | ------------------------------------- | --------------------- |
-| Control height (button, input md) | 40 px                                 | 32 px                 |
-| Table row                         | 56 px (single line), 72 px (two line) | 40 px, 56 px          |
-| Card padding                      | 24                                    | 16                    |
-| List item                         | 56                                    | 44                    |
-| Body table text                   | 14 px                                 | 14 px (never smaller) |
+| Aspect | Comfortable (default) | Compact |
+| --- | --- | --- |
+| Control height (button, input md) | 40 px | 32 px |
+| Table row | 56 px (single line), 72 px (two line) | 40 px, 56 px |
+| Card padding | 24 | 16 |
+| List item | 56 | 44 |
+| Body table text | 14 px | 14 px (never smaller) |
 
 Coarse pointers ignore Compact for interactive target size: targets stay at least 44 by 44 px. Compact never reduces any target below 24 by 24 CSS px (2.5.8) on pointer devices. Density applies to tables, lists, forms and sidebars, not to dialogs or marketing pages. `NFR-DSY-015`.
 
@@ -1616,43 +1616,43 @@ For hierarchical structures (course outline, folder, department tree, skills tax
 
 #### 7.8 Domain composites
 
-| Component                              | Anatomy                                                                                                                                                                                                           | Rules                                                                                                                                                                                                                                                  |
-| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `CMP-EvidenceCard`                     | Title, type icon (work, project, certificate, assessment, recommendation), issuer or organization, dates, `VerificationSeal`, skills (up to 3 `SkillChip` then "+N"), actions menu                                | Verified and self-reported variants differ by seal presence and a text label "Self-reported" on unverified; owner view shows verification progress; viewer view hides private fields                                                                   |
-| `CMP-SkillChip`                        | Skill name, optional level text, optional evidence count with a verified tick                                                                                                                                     | Level is text ("Advanced"), not dots only; verified-by-evidence shows seal icon with `aria-label`; clicking opens skill detail popover                                                                                                                 |
-| `CMP-JobCard`                          | Title (link), company logo and name, location and work mode, salary (if disclosed; the text "Not disclosed" is not shown), posted date, match explanation chip (if AIC), bookmark button, status (Applied, Saved) | Card is one stretched link; bookmark is a separate toggle IconButton with `aria-pressed`; salary shows currency and period; "Easy apply" style labels are not used unless the apply path is genuinely short                                            |
-| `CMP-CourseCard`                       | Thumbnail 16:9, title, instructor, rating (value and count), duration, level, price or "Free" or "Included", progress bar when enrolled                                                                           | Price shows the currency and tax note per region; enrolled state replaces price with progress and "Continue"                                                                                                                                           |
-| `CMP-CandidateCard`                    | Avatar, name, headline, location, top skills, verification summary, stage, last activity, match explanation, quick actions                                                                                        | Blind-review mode (hide name, photo, school, graduation year) is a card variant driven by org setting; hidden fields show "Hidden for fair review"                                                                                                     |
-| `CMP-ApplicationTracker`               | Horizontal stepper of the stages the candidate may see, current stage, date entered, next action text                                                                                                             | Stage names are the employer's, mapped to candidate-facing names; rejection and withdrawal end states have their own compassionate copy                                                                                                                |
-| `CMP-ScoreBar` and Scorecard           | Criteria rows (label, rating control, notes), overall recommendation (Strong yes, Yes, No, Strong no) as radio group, submit                                                                                      | Scores shown with text; hidden from other interviewers until the viewer submits (per ATS rule); autosave drafts                                                                                                                                        |
-| `CMP-MessageThread` and `CMP-Composer` | Messages grouped by sender and day, timestamps, delivery and read state (text), attachments, typing indicator; composer with rich text light, attach, send                                                        | Section REFSCR-08; list is `role="log"` with polite live updates; new messages while scrolled up show a "New messages" pill; composer keeps drafts                                                                                                     |
-| `CMP-NotificationItem`                 | Icon (type), title, summary, time, unread dot plus bold, actions (mark read, mute type)                                                                                                                           | Read state by icon and text, not weight alone; click navigates and marks read                                                                                                                                                                          |
-| `CMP-MediaPlayer`                      | Video or audio surface, controls bar, captions, transcript panel, speed, quality, chapters, notes                                                                                                                 | Behavior in `03` section 14                                                                                                                                                                                                                            |
-| `CMP-QuestionRenderer`                 | Stem, media, answer controls (single choice, multi choice, short text, long text, code, file, matching, ordering, numeric), flag for review, question navigator                                                   | Used by ASM and LRN quizzes; ARIA and accommodations per `04` section 11                                                                                                                                                                               |
-| `CMP-Timer`                            | Remaining time (text), optional visual ring, warnings at configured thresholds                                                                                                                                    | Does not announce every second; announces at start, at 50 percent where set, at 10, 5, 1 minute and at 30 seconds, then at end; a "Hide timer" toggle exists (visual only, announcements remain); extra time accommodation adjusts the displayed total |
-| `CMP-FilterBar`                        | Search field, filter chips, "Filters" button (opens panel/sheet), applied filter summary, "Clear all", saved views menu, result count live region                                                                 | Section 4 of `03`                                                                                                                                                                                                                                      |
-| `CMP-BulkActionBar`                    | Selected count, actions, "Select all N", "Clear selection"                                                                                                                                                        | Section 5 of `03`                                                                                                                                                                                                                                      |
-| `CMP-ConsentBanner`                    | Plain-language purpose, category toggles (necessary always on, analytics, personalization), Accept all, Reject all (equal prominence), Customize                                                                  | Reject is as easy as accept (same size and styling weight); stored consent has a version; re-asked when purposes change; copy in `06` section 6                                                                                                        |
-| `CMP-MatchExplanation`                 | "Why this match" popover: top matching factors, each with evidence link, and missing factors; confidence in words ("Strong", "Good", "Partial"); AI marker                                                        | Always shows that the score is a suggestion, lists inputs used, never exposes protected attributes; "This isn't right" feedback action                                                                                                                 |
-| `CMP-EntitlementGate`                  | Lock icon, plan name needed, what you get, upgrade or contact admin button                                                                                                                                        | Inline in place of the feature, not a full-page wall when partial value can be shown                                                                                                                                                                   |
-| `CMP-AIMessage`                        | AI marker (sparkles plus "AI"), streaming text, sources/citations, actions (copy, regenerate, helpful, not helpful), "AI can be wrong" note on first use                                                          | See `03` section 16                                                                                                                                                                                                                                    |
-| `CMP-Rubric`                           | Criteria by level matrix with descriptors, selected cell, points                                                                                                                                                  | Grid semantics, keyboard cell selection, text for selected level                                                                                                                                                                                       |
-| `CMP-CertificateView`                  | Document-like surface (serif title), recipient, issuer, date, credential id, QR and URL for verification, download PDF, share                                                                                     | Always has the verification URL in text; PDF is accessible tagged PDF [PROP]                                                                                                                                                                           |
+| Component | Anatomy | Rules |
+| --- | --- | --- |
+| `CMP-EvidenceCard` | Title, type icon (work, project, certificate, assessment, recommendation), issuer or organization, dates, `VerificationSeal`, skills (up to 3 `SkillChip` then "+N"), actions menu | Verified and self-reported variants differ by seal presence and a text label "Self-reported" on unverified; owner view shows verification progress; viewer view hides private fields |
+| `CMP-SkillChip` | Skill name, optional level text, optional evidence count with a verified tick | Level is text ("Advanced"), not dots only; verified-by-evidence shows seal icon with `aria-label`; clicking opens skill detail popover |
+| `CMP-JobCard` | Title (link), company logo and name, location and work mode, salary (if disclosed; the text "Not disclosed" is not shown), posted date, match explanation chip (if AIC), bookmark button, status (Applied, Saved) | Card is one stretched link; bookmark is a separate toggle IconButton with `aria-pressed`; salary shows currency and period; "Easy apply" style labels are not used unless the apply path is genuinely short |
+| `CMP-CourseCard` | Thumbnail 16:9, title, instructor, rating (value and count), duration, level, price or "Free" or "Included", progress bar when enrolled | Price shows the currency and tax note per region; enrolled state replaces price with progress and "Continue" |
+| `CMP-CandidateCard` | Avatar, name, headline, location, top skills, verification summary, stage, last activity, match explanation, quick actions | Blind-review mode (hide name, photo, school, graduation year) is a card variant driven by org setting; hidden fields show "Hidden for fair review" |
+| `CMP-ApplicationTracker` | Horizontal stepper of the stages the candidate may see, current stage, date entered, next action text | Stage names are the employer's, mapped to candidate-facing names; rejection and withdrawal end states have their own compassionate copy |
+| `CMP-ScoreBar` and Scorecard | Criteria rows (label, rating control, notes), overall recommendation (Strong yes, Yes, No, Strong no) as radio group, submit | Scores shown with text; hidden from other interviewers until the viewer submits (per ATS rule); autosave drafts |
+| `CMP-MessageThread` and `CMP-Composer` | Messages grouped by sender and day, timestamps, delivery and read state (text), attachments, typing indicator; composer with rich text light, attach, send | Section REFSCR-08; list is `role="log"` with polite live updates; new messages while scrolled up show a "New messages" pill; composer keeps drafts |
+| `CMP-NotificationItem` | Icon (type), title, summary, time, unread dot plus bold, actions (mark read, mute type) | Read state by icon and text, not weight alone; click navigates and marks read |
+| `CMP-MediaPlayer` | Video or audio surface, controls bar, captions, transcript panel, speed, quality, chapters, notes | Behavior in `03` section 14 |
+| `CMP-QuestionRenderer` | Stem, media, answer controls (single choice, multi choice, short text, long text, code, file, matching, ordering, numeric), flag for review, question navigator | Used by ASM and LRN quizzes; ARIA and accommodations per `04` section 11 |
+| `CMP-Timer` | Remaining time (text), optional visual ring, warnings at configured thresholds | Does not announce every second; announces at start, at 50 percent where set, at 10, 5, 1 minute and at 30 seconds, then at end; a "Hide timer" toggle exists (visual only, announcements remain); extra time accommodation adjusts the displayed total |
+| `CMP-FilterBar` | Search field, filter chips, "Filters" button (opens panel/sheet), applied filter summary, "Clear all", saved views menu, result count live region | Section 4 of `03` |
+| `CMP-BulkActionBar` | Selected count, actions, "Select all N", "Clear selection" | Section 5 of `03` |
+| `CMP-ConsentBanner` | Plain-language purpose, category toggles (necessary always on, analytics, personalization), Accept all, Reject all (equal prominence), Customize | Reject is as easy as accept (same size and styling weight); stored consent has a version; re-asked when purposes change; copy in `06` section 6 |
+| `CMP-MatchExplanation` | "Why this match" popover: top matching factors, each with evidence link, and missing factors; confidence in words ("Strong", "Good", "Partial"); AI marker | Always shows that the score is a suggestion, lists inputs used, never exposes protected attributes; "This isn't right" feedback action |
+| `CMP-EntitlementGate` | Lock icon, plan name needed, what you get, upgrade or contact admin button | Inline in place of the feature, not a full-page wall when partial value can be shown |
+| `CMP-AIMessage` | AI marker (sparkles plus "AI"), streaming text, sources/citations, actions (copy, regenerate, helpful, not helpful), "AI can be wrong" note on first use | See `03` section 16 |
+| `CMP-Rubric` | Criteria by level matrix with descriptors, selected cell, points | Grid semantics, keyboard cell selection, text for selected level |
+| `CMP-CertificateView` | Document-like surface (serif title), recipient, issuer, date, credential id, QR and URL for verification, download PDF, share | Always has the verification URL in text; PDF is accessible tagged PDF [PROP] |
 
 ### 8. Data-display patterns
 
 #### 8.1 Choosing the pattern
 
-| Data shape                                                                               | Pattern                                    | Why                                                       |
-| ---------------------------------------------------------------------------------------- | ------------------------------------------ | --------------------------------------------------------- |
-| Many records, 4 or more comparable attributes, user sorts and filters, users act in bulk | `CMP-DataTable`                            | Scanning and comparing across rows                        |
-| Few records (under 12), rich per-item content (media, description)                       | Card grid                                  | Each item is a unit                                       |
-| Records with 1 to 3 attributes, mostly navigational                                      | `CMP-List`                                 | Fast scanning, works at every width                       |
-| One record with many attributes                                                          | `CMP-DescriptionList` in a card per topic  | Reading, not comparing                                    |
-| Process over time                                                                        | `CMP-Timeline` or `CMP-ApplicationTracker` | Sequence and dates                                        |
-| Records in stages the user moves                                                         | `CMP-KanbanBoard` with a table alternative | Workflow, with list view for access and bulk              |
-| Trend, composition, distribution, comparison                                             | `CMP-Chart`                                | Pattern recognition; always with a data table alternative |
-| Single number with context                                                               | `CMP-StatTile`                             | At-a-glance status                                        |
+| Data shape | Pattern | Why |
+| --- | --- | --- |
+| Many records, 4 or more comparable attributes, user sorts and filters, users act in bulk | `CMP-DataTable` | Scanning and comparing across rows |
+| Few records (under 12), rich per-item content (media, description) | Card grid | Each item is a unit |
+| Records with 1 to 3 attributes, mostly navigational | `CMP-List` | Fast scanning, works at every width |
+| One record with many attributes | `CMP-DescriptionList` in a card per topic | Reading, not comparing |
+| Process over time | `CMP-Timeline` or `CMP-ApplicationTracker` | Sequence and dates |
+| Records in stages the user moves | `CMP-KanbanBoard` with a table alternative | Workflow, with list view for access and bulk |
+| Trend, composition, distribution, comparison | `CMP-Chart` | Pattern recognition; always with a data table alternative |
+| Single number with context | `CMP-StatTile` | At-a-glance status |
 
 Rule `NFR-DSY-018`: every board, chart and calendar view has an equivalent list or table view reachable from the same screen (view switcher), because they are the accessible and the low-bandwidth path.
 
@@ -1703,34 +1703,34 @@ Behavioral timing for validation lives in `03` section 3. Visual and structural 
 
 ### 10. Feedback patterns
 
-| Need                                                        | Component                                         | Timing                                | Persistence                 | Announced as                     |
-| ----------------------------------------------------------- | ------------------------------------------------- | ------------------------------------- | --------------------------- | -------------------------------- |
-| Result of the user's own quick action (saved, copied, sent) | Toast                                             | Immediately after server confirmation | 6 s                         | Polite                           |
-| Result needing the user to act (failed save with retry)     | Notice inline near the object, plus SaveIndicator | Immediately                           | Until resolved              | Assertive if blocking            |
-| Form submission failed                                      | Error summary at top, field errors                | On submit                             | Until fixed                 | Assertive once, focus to summary |
-| Section or page level problem (cannot load)                 | `CMP-ErrorState` in the region                    | When request fails after retry policy | Until retried               | Polite                           |
-| System condition (offline, maintenance)                     | Banner                                            | Immediately                           | While condition holds       | Polite (critical: assertive)     |
-| New content arrived (messages, jobs)                        | Inline pill "N new"                               | On arrival                            | Until clicked               | Polite, rate-limited             |
-| Background task progress (upload, export, import)           | Progress in place and a task tray entry           | While running                         | Until dismissed or complete | Polite at 25 percent steps       |
-| Achievement and recognition (REP)                           | Inline celebration card, non-blocking             | On event                              | Dismissible                 | Polite                           |
+| Need | Component | Timing | Persistence | Announced as |
+| --- | --- | --- | --- | --- |
+| Result of the user's own quick action (saved, copied, sent) | Toast | Immediately after server confirmation | 6 s | Polite |
+| Result needing the user to act (failed save with retry) | Notice inline near the object, plus SaveIndicator | Immediately | Until resolved | Assertive if blocking |
+| Form submission failed | Error summary at top, field errors | On submit | Until fixed | Assertive once, focus to summary |
+| Section or page level problem (cannot load) | `CMP-ErrorState` in the region | When request fails after retry policy | Until retried | Polite |
+| System condition (offline, maintenance) | Banner | Immediately | While condition holds | Polite (critical: assertive) |
+| New content arrived (messages, jobs) | Inline pill "N new" | On arrival | Until clicked | Polite, rate-limited |
+| Background task progress (upload, export, import) | Progress in place and a task tray entry | While running | Until dismissed or complete | Polite at 25 percent steps |
+| Achievement and recognition (REP) | Inline celebration card, non-blocking | On event | Dismissible | Polite |
 
 Rules: no more than one toast at a time per event; no feedback that blocks the page except dialogs for decisions; success is shown only after confirmation unless the optimistic rule in `03` section 8.4 is met; every error has a retry or a path to help; feedback text follows `06`.
 
 ### 11. Overlay selection rules
 
-| Situation                                      | Use                                          | Never                                                       |
-| ---------------------------------------------- | -------------------------------------------- | ----------------------------------------------------------- |
-| Label for an icon or truncated text            | Tooltip                                      | Tooltip for essential information or on touch only elements |
-| Extra info, filters, mini-profile, help        | Popover                                      | Popover containing a long form                              |
-| List of actions                                | Menu                                         | Menu with more than 9 items, or navigation                  |
-| Choose one option from a short list on phone   | Bottom sheet list                            | Native-looking custom wheel                                 |
-| Decision or small task (rename, invite, share) | Dialog                                       | A dialog with more than one decision                        |
-| Destructive or irreversible confirm            | AlertDialog                                  | Confirmation for undoable actions                           |
-| View or edit a record next to a list           | Drawer (desktop), full page or sheet (phone) | Drawer over a drawer                                        |
-| Multi-step task (apply, create job, import)    | Full-page wizard (`focus` shell)             | A dialog wizard on phone                                    |
-| Transient result                               | Toast                                        | Toast for errors that need action                           |
-| Persistent page-level status                   | Banner or Notice                             | Toast                                                       |
-| Media or document preview                      | Lightbox                                     |                                                             |
+| Situation | Use | Never |
+| --- | --- | --- |
+| Label for an icon or truncated text | Tooltip | Tooltip for essential information or on touch only elements |
+| Extra info, filters, mini-profile, help | Popover | Popover containing a long form |
+| List of actions | Menu | Menu with more than 9 items, or navigation |
+| Choose one option from a short list on phone | Bottom sheet list | Native-looking custom wheel |
+| Decision or small task (rename, invite, share) | Dialog | A dialog with more than one decision |
+| Destructive or irreversible confirm | AlertDialog | Confirmation for undoable actions |
+| View or edit a record next to a list | Drawer (desktop), full page or sheet (phone) | Drawer over a drawer |
+| Multi-step task (apply, create job, import) | Full-page wizard (`focus` shell) | A dialog wizard on phone |
+| Transient result | Toast | Toast for errors that need action |
+| Persistent page-level status | Banner or Notice | Toast |
+| Media or document preview | Lightbox | |
 
 Stacking: at most one modal layer at a time; a destructive confirmation may appear over a modal; popovers inside a modal render at `--ts-z-popover`. Focus and scroll lock behavior as in `CMP-Dialog`. `NFR-DSY-024`.
 
@@ -1747,47 +1747,47 @@ Stacking: at most one modal layer at a time; a destructive confirmation may appe
 
 ### 13. Consolidated design-system rules
 
-| Id          | Rule                                                                                  | Test                |
-| ----------- | ------------------------------------------------------------------------------------- | ------------------- |
-| NFR-DSY-001 | No raw colors, spacing literals, z-index, durations or rgba in feature code           | Lint                |
-| NFR-DSY-002 | Non-outcome stages render neutral or info; candidate-facing rejection renders neutral | Visual review       |
-| NFR-DSY-003 | Font sizes in rem; usable at 200 percent text zoom and 400 percent reflow             | Browser zoom test   |
-| NFR-DSY-004 | Minimum text size 12 px; inputs 16 px on touch                                        | CSS audit           |
-| NFR-DSY-005 | Prose line length 45 to 80 characters                                                 | Visual              |
-| NFR-DSY-006 | Weight is never the sole emphasis between statuses                                    | Review              |
-| NFR-DSY-007 | Text spacing overrides do not clip content                                            | Bookmarklet test    |
-| NFR-DSY-008 | Self-hosted fonts with metric-adjusted fallbacks, CLS under 0.01 from swap            | Performance test    |
-| NFR-DSY-009 | Entrances and exits animate only opacity and transform                                | CSS lint            |
-| NFR-DSY-010 | Reduced motion removes transforms, shimmer, spinners, auto-advance                    | Emulated media test |
-| NFR-DSY-011 | No auto motion over 5 s without a control; no flashing over 3 per second              | Review              |
-| NFR-DSY-012 | Motion is tied to cause                                                               | Review              |
-| NFR-DSY-013 | z-index only via tokens; one portal root                                              | Lint                |
-| NFR-DSY-014 | Theme applied before first paint                                                      | No flash test       |
-| NFR-DSY-015 | Density never reduces targets below 24 px (pointer) or 44 px (coarse)                 | Target size test    |
-| NFR-DSY-016 | Directional icons mirror in RTL, others do not                                        | RTL visual test     |
-| NFR-DSY-017 | Icons follow the vocabulary; sparkles reserved for AI                                 | Review              |
-| NFR-DSY-018 | Every board, chart, calendar has a list or table equivalent                           | Screen spec check   |
-| NFR-DSY-019 | Charts: marker shape plus color plus direct label; legend toggles                     | Visual and keyboard |
-| NFR-DSY-020 | Chart marks and axes at least 3:1                                                     | Contrast tool       |
-| NFR-DSY-021 | Charts have summary text and a data table alternative                                 | Axe plus manual     |
-| NFR-DSY-022 | Bar charts start at zero; no 3D, dual-axis; pie at most 5 slices                      | Review              |
-| NFR-DSY-023 | Suppress small-sample percentages below threshold                                     | Data test           |
-| NFR-DSY-024 | One modal layer at a time (except destructive confirm)                                | Interaction test    |
+| Id | Rule | Test |
+| --- | --- | --- |
+| NFR-DSY-001 | No raw colors, spacing literals, z-index, durations or rgba in feature code | Lint |
+| NFR-DSY-002 | Non-outcome stages render neutral or info; candidate-facing rejection renders neutral | Visual review |
+| NFR-DSY-003 | Font sizes in rem; usable at 200 percent text zoom and 400 percent reflow | Browser zoom test |
+| NFR-DSY-004 | Minimum text size 12 px; inputs 16 px on touch | CSS audit |
+| NFR-DSY-005 | Prose line length 45 to 80 characters | Visual |
+| NFR-DSY-006 | Weight is never the sole emphasis between statuses | Review |
+| NFR-DSY-007 | Text spacing overrides do not clip content | Bookmarklet test |
+| NFR-DSY-008 | Self-hosted fonts with metric-adjusted fallbacks, CLS under 0.01 from swap | Performance test |
+| NFR-DSY-009 | Entrances and exits animate only opacity and transform | CSS lint |
+| NFR-DSY-010 | Reduced motion removes transforms, shimmer, spinners, auto-advance | Emulated media test |
+| NFR-DSY-011 | No auto motion over 5 s without a control; no flashing over 3 per second | Review |
+| NFR-DSY-012 | Motion is tied to cause | Review |
+| NFR-DSY-013 | z-index only via tokens; one portal root | Lint |
+| NFR-DSY-014 | Theme applied before first paint | No flash test |
+| NFR-DSY-015 | Density never reduces targets below 24 px (pointer) or 44 px (coarse) | Target size test |
+| NFR-DSY-016 | Directional icons mirror in RTL, others do not | RTL visual test |
+| NFR-DSY-017 | Icons follow the vocabulary; sparkles reserved for AI | Review |
+| NFR-DSY-018 | Every board, chart, calendar has a list or table equivalent | Screen spec check |
+| NFR-DSY-019 | Charts: marker shape plus color plus direct label; legend toggles | Visual and keyboard |
+| NFR-DSY-020 | Chart marks and axes at least 3:1 | Contrast tool |
+| NFR-DSY-021 | Charts have summary text and a data table alternative | Axe plus manual |
+| NFR-DSY-022 | Bar charts start at zero; no 3D, dual-axis; pie at most 5 slices | Review |
+| NFR-DSY-023 | Suppress small-sample percentages below threshold | Data test |
+| NFR-DSY-024 | One modal layer at a time (except destructive confirm) | Interaction test |
 
 ### 14. Conflicts, open decisions, risks
 
-| Id        | Item                                                                                   | Detail                                                                                                                                                                      |
-| --------- | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| C-DSY-01  | Motion durations                                                                       | Legacy design doc says 120/200/320 ms; `tokens.ts` has 150/250/400. As-built values retained. [SRC: docs/experience/UI_UX_DESIGN_SYSTEM.md §3 vs packages/ui/src/tokens.ts] |
-| C-DSY-02  | Radii                                                                                  | Legacy lists 6/10/16/50%; `tokens.ts` lacks radii. Legacy values adopted.                                                                                                   |
-| C-DSY-03  | Legacy doc says "typography scale xs to 4xl"; `tokens.ts` adds fluid 5xl and 6xl       | Both retained; 5xl and 6xl for marketing only                                                                                                                               |
-| OD-DSY-01 | Keep as-built motion durations or legacy ones?                                         | Default: as-built. Decides: design lead. Blocks: motion tokens                                                                                                              |
-| OD-DSY-02 | Icon library: continue custom `Icons.tsx` or adopt a Lucide-compatible set             | Default: adopt compatible set, keep custom for domain icons. Decides: design lead                                                                                           |
-| OD-DSY-03 | Dark mode image dimming default                                                        | Default on at 8 percent. Decides: design lead                                                                                                                               |
-| OD-UX-11  | Minimum group size for analytics breakdowns                                            | Default 5 [PROP]. Decides: privacy officer. Blocks: ANL, INS reports                                                                                                        |
-| RSK-UX-05 | Token drift between CSS and TypeScript                                                 | Generate both from one source (section 2.2)                                                                                                                                 |
-| RSK-UX-06 | Spruce brand green equals success green; users confuse "primary action" with "success" | Success always has check icon and text; primary actions never use the check icon                                                                                            |
-| RSK-UX-07 | Component catalogue grows faster than the team can maintain                            | Promotion rule: second meaningful reuse; each component entry owns tests                                                                                                    |
+| Id | Item | Detail |
+| --- | --- | --- |
+| C-DSY-01 | Motion durations | Legacy design doc says 120/200/320 ms; `tokens.ts` has 150/250/400. As-built values retained. [SRC: docs/experience/UI_UX_DESIGN_SYSTEM.md §3 vs packages/ui/src/tokens.ts] |
+| C-DSY-02 | Radii | Legacy lists 6/10/16/50%; `tokens.ts` lacks radii. Legacy values adopted. |
+| C-DSY-03 | Legacy doc says "typography scale xs to 4xl"; `tokens.ts` adds fluid 5xl and 6xl | Both retained; 5xl and 6xl for marketing only |
+| OD-DSY-01 | Keep as-built motion durations or legacy ones? | Default: as-built. Decides: design lead. Blocks: motion tokens |
+| OD-DSY-02 | Icon library: continue custom `Icons.tsx` or adopt a Lucide-compatible set | Default: adopt compatible set, keep custom for domain icons. Decides: design lead |
+| OD-DSY-03 | Dark mode image dimming default | Default on at 8 percent. Decides: design lead |
+| OD-UX-11 | Minimum group size for analytics breakdowns | Default 5 [PROP]. Decides: privacy officer. Blocks: ANL, INS reports |
+| RSK-UX-05 | Token drift between CSS and TypeScript | Generate both from one source (section 2.2) |
+| RSK-UX-06 | Spruce brand green equals success green; users confuse "primary action" with "success" | Success always has check icon and text; primary actions never use the check icon |
+| RSK-UX-07 | Component catalogue grows faster than the team can maintain | Promotion rule: second meaningful reuse; each component entry owns tests |
 
 ## 03 Interaction Patterns
 
@@ -1803,15 +1803,15 @@ Every interaction specification answers six questions: Trigger, User action, Sta
 
 #### 1.1 Response-time budgets
 
-| Time since user action                                                    | Required UI behavior                                                                                                                                    |
-| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0 to 100 ms                                                               | The control shows its pressed or toggled state. No spinner                                                                                              |
-| 100 to 300 ms                                                             | Nothing extra (avoid flicker). Optimistic update allowed where section 8.4 permits                                                                      |
-| 300 ms to 2 s                                                             | Show an in-place progress cue: button loading state, or skeleton for a region                                                                           |
-| 2 s to 10 s                                                               | Skeleton or progress bar plus a text status naming what is happening ("Checking your document")                                                         |
-| 10 s to 15 s                                                              | Add "This is taking longer than usual" and keep Cancel available where cancellation is possible                                                         |
-| Over 15 s (request timeout default)                                       | Stop waiting: show the error state with Retry; the operation may continue on the server, so the retry uses an idempotency key and the system reconciles |
-| Operations over 30 s by design (import, export, report, media processing) | Run as a background task: confirm start, show in the task tray, notify on completion (section 10)                                                       |
+| Time since user action | Required UI behavior |
+| --- | --- |
+| 0 to 100 ms | The control shows its pressed or toggled state. No spinner |
+| 100 to 300 ms | Nothing extra (avoid flicker). Optimistic update allowed where section 8.4 permits |
+| 300 ms to 2 s | Show an in-place progress cue: button loading state, or skeleton for a region |
+| 2 s to 10 s | Skeleton or progress bar plus a text status naming what is happening ("Checking your document") |
+| 10 s to 15 s | Add "This is taking longer than usual" and keep Cancel available where cancellation is possible |
+| Over 15 s (request timeout default) | Stop waiting: show the error state with Retry; the operation may continue on the server, so the retry uses an idempotency key and the system reconciles |
+| Operations over 30 s by design (import, export, report, media processing) | Run as a background task: confirm start, show in the task tray, notify on completion (section 10) |
 
 `NFR-IXP-001` Every user-initiated asynchronous action has exactly one visible pending state, one success outcome and one failure outcome that the user can see without navigating away. Test: for each action in a screen spec, simulate success, failure and 12 s latency.
 
@@ -1837,28 +1837,28 @@ Principles: value before paperwork; ask only what the next step needs (progressi
 
 #### 2.2 Candidate path
 
-| Step                   | Content                                                                                                                                  | Required                                                                               | Skip effect                          |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ------------------------------------ |
-| 1 Basics               | Name, headline (suggestions), location, work-mode preference                                                                             | Name, location                                                                         | None for headline                    |
-| 2 Import               | Upload resume (PDF, DOCX), import from LinkedIn export file, or start blank                                                              | No                                                                                     | Blank profile                        |
-| 3 Review imported data | Table of parsed roles, education, skills with per-item accept, edit, discard; confidence marks low-confidence fields ("Check this date") | Only if import done                                                                    | Nothing saved until accepted         |
-| 4 Skills               | Pick 5 or more skills (SkillPicker) with suggestions from step 3                                                                         | No (5 recommended: "Profiles with 5 skills get better matches" only if evidence-based) | Empty skills; checklist item remains |
-| 5 Goals                | Target roles, availability, salary expectation (optional, private by default), job types                                                 | No                                                                                     | Defaults: not set                    |
-| 6 Visibility           | Choose profile visibility (Private, Visible to recruiters, Public) with plain-language previews of what each shows                       | Yes: a choice is required, default Private                                             | Cannot skip; default selected        |
-| 7 Done                 | Summary and three next steps (Add evidence, Find jobs, Take a skill assessment)                                                          |                                                                                        |                                      |
+| Step | Content | Required | Skip effect |
+| --- | --- | --- | --- |
+| 1 Basics | Name, headline (suggestions), location, work-mode preference | Name, location | None for headline |
+| 2 Import | Upload resume (PDF, DOCX), import from LinkedIn export file, or start blank | No | Blank profile |
+| 3 Review imported data | Table of parsed roles, education, skills with per-item accept, edit, discard; confidence marks low-confidence fields ("Check this date") | Only if import done | Nothing saved until accepted |
+| 4 Skills | Pick 5 or more skills (SkillPicker) with suggestions from step 3 | No (5 recommended: "Profiles with 5 skills get better matches" only if evidence-based) | Empty skills; checklist item remains |
+| 5 Goals | Target roles, availability, salary expectation (optional, private by default), job types | No | Defaults: not set |
+| 6 Visibility | Choose profile visibility (Private, Visible to recruiters, Public) with plain-language previews of what each shows | Yes: a choice is required, default Private | Cannot skip; default selected |
+| 7 Done | Summary and three next steps (Add evidence, Find jobs, Take a skill assessment) | | |
 
 The checklist items afterward: Add one work-history item with evidence, Verify an email or credential, Set job alerts, Take one assessment, Connect with 3 people (shown only when NET enabled). Each item links to the screen and shows estimated time.
 
 #### 2.3 Employer path
 
-| Step           | Content                                                                                                                                                             | Required                         |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
-| 1 Account      | Work email (domain checked against free-mail list: free-mail addresses go to manual verification)                                                                   | Yes                              |
-| 2 Organization | Company name, website, size band, industry, country; match against existing organizations to avoid duplicates ("Is this your company? Request access")              | Yes                              |
+| Step | Content | Required |
+| --- | --- | --- |
+| 1 Account | Work email (domain checked against free-mail list: free-mail addresses go to manual verification) | Yes |
+| 2 Organization | Company name, website, size band, industry, country; match against existing organizations to avoid duplicates ("Is this your company? Request access") | Yes |
 | 3 Verification | Domain email verification or document upload; unverified orgs are labeled "Not yet verified" on job posts and have posting limits (limits set in `OD-UX-12` [PROP]) | Start required, completion later |
-| 4 Hiring need  | "Do you have an open role?" Yes starts the job wizard; No goes to Brand step                                                                                        | No                               |
-| 5 Team         | Invite colleagues (email list, role selection per invite), skip allowed                                                                                             | No                               |
-| 6 Brand        | Logo, banner, about, benefits                                                                                                                                       | No                               |
+| 4 Hiring need | "Do you have an open role?" Yes starts the job wizard; No goes to Brand step | No |
+| 5 Team | Invite colleagues (email list, role selection per invite), skip allowed | No |
+| 6 Brand | Logo, banner, about, benefits | No |
 
 Checklist afterward: Verify organization, Post first job, Invite a teammate, Set up hiring pipeline stages, Connect calendar, Complete company page.
 
@@ -1885,13 +1885,13 @@ Checklist afterward: Verify organization, Post first job, Invite a teammate, Set
 
 #### 2.7 Onboarding states
 
-| State                         | Behavior                                                                                                                                                     |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Loading import parse          | Progress with status ("Reading your resume", "Finding skills"), cancel allowed, 60 s limit then "We couldn't read this file. Try a PDF or fill in manually." |
-| Import partial                | Reviews screen with counts ("We found 4 roles and 12 skills. 2 items need a check.")                                                                         |
-| Email not verified            | Banner on dashboard with Resend (cooldown 60 s) and Change email; apply, message and publish actions open a dialog explaining verification is needed         |
-| Invitation invalid or expired | State per `01` section 10.2                                                                                                                                  |
-| Abandoned                     | After 3 days with incomplete required steps, one reminder email (opt-out class `onboarding`), none after                                                     |
+| State | Behavior |
+| --- | --- |
+| Loading import parse | Progress with status ("Reading your resume", "Finding skills"), cancel allowed, 60 s limit then "We couldn't read this file. Try a PDF or fill in manually." |
+| Import partial | Reviews screen with counts ("We found 4 roles and 12 skills. 2 items need a check.") |
+| Email not verified | Banner on dashboard with Resend (cooldown 60 s) and Change email; apply, message and publish actions open a dialog explaining verification is needed |
+| Invitation invalid or expired | State per `01` section 10.2 |
+| Abandoned | After 3 days with incomplete required steps, one reminder email (opt-out class `onboarding`), none after |
 
 ### 3. Forms and validation timing
 
@@ -1901,16 +1901,16 @@ Validate when the user can act on the message; never interrupt typing; never blo
 
 #### 3.2 Timing table
 
-| Event                                                                | Behavior                                                                                                                                                                                                                                                                      |
-| -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| While typing                                                         | No error is shown for the field being typed in. Exceptions: character counters; password rules that tick off as met (a checklist with text "Met"/"Not met", polite announce only on first met-all); username or handle availability after 500 ms idle                         |
-| On blur (leaving the field)                                          | Validate that field's format rules and show the error under it. A required field that was never entered is not flagged on blur (so tabbing through a form is not punished); it is flagged on submit. A required field the user typed into and then cleared is flagged on blur |
-| After first error is shown                                           | The field re-validates on every change. The error is removed the moment the value becomes valid (no announcement of the removal); if the value is still invalid the message updates silently and the field keeps `aria-invalid="true"`                                        |
-| On submit                                                            | Validate all fields client-side; if any invalid: do not send; show error summary; move focus to the summary; first invalid field is the second Tab stop                                                                                                                       |
-| Server validation                                                    | Returned errors map to fields by name; unmapped errors show in a notice above the action bar; focus goes to the summary                                                                                                                                                       |
-| Cross-field rules (end date after start, passwords match)            | Evaluated on blur of the later field and on submit; the error attaches to the later field and mentions the earlier                                                                                                                                                            |
-| Async checks (email taken, handle available, duplicate organization) | Run on blur or 500 ms idle; show "Checking" text with spinner inline; result never blocks typing; submit waits for pending checks up to 3 s then proceeds and lets the server decide                                                                                          |
-| Paste                                                                | Validate on paste as on blur; trim whitespace; never strip characters silently unless they are known invisible/formatting characters, in which case a note says "We removed extra spaces"                                                                                     |
+| Event | Behavior |
+| --- | --- |
+| While typing | No error is shown for the field being typed in. Exceptions: character counters; password rules that tick off as met (a checklist with text "Met"/"Not met", polite announce only on first met-all); username or handle availability after 500 ms idle |
+| On blur (leaving the field) | Validate that field's format rules and show the error under it. A required field that was never entered is not flagged on blur (so tabbing through a form is not punished); it is flagged on submit. A required field the user typed into and then cleared is flagged on blur |
+| After first error is shown | The field re-validates on every change. The error is removed the moment the value becomes valid (no announcement of the removal); if the value is still invalid the message updates silently and the field keeps `aria-invalid="true"` |
+| On submit | Validate all fields client-side; if any invalid: do not send; show error summary; move focus to the summary; first invalid field is the second Tab stop |
+| Server validation | Returned errors map to fields by name; unmapped errors show in a notice above the action bar; focus goes to the summary |
+| Cross-field rules (end date after start, passwords match) | Evaluated on blur of the later field and on submit; the error attaches to the later field and mentions the earlier |
+| Async checks (email taken, handle available, duplicate organization) | Run on blur or 500 ms idle; show "Checking" text with spinner inline; result never blocks typing; submit waits for pending checks up to 3 s then proceeds and lets the server decide |
+| Paste | Validate on paste as on blur; trim whitespace; never strip characters silently unless they are known invisible/formatting characters, in which case a note says "We removed extra spaces" |
 
 #### 3.3 Submit behavior
 
@@ -1932,19 +1932,19 @@ Validate when the user can act on the message; never interrupt typing; never blo
 
 #### 3.6 Field-specific rules
 
-| Field              | Rules                                                                                                                                                                                                                                                                           |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Email              | Syntactic check only (no regex over-strictness: one `@`, a dot in domain, max 254); typo hints for common domains ("Did you mean gmail.com?" as a suggestion button, never auto-corrected); lowercase for comparison, preserved for display; plus-addressing allowed            |
-| Password           | Min 12 characters, no composition rules (no forced symbols), blocked if in breach list or contains email local part, strength meter by length and entropy estimate; show/hide; paste allowed; messages say what to do ("Use at least 12 characters"). Final policy owned by IDN |
-| Phone              | Country selector plus number; format as typed using the country; stored E.164; accept spaces, dashes, parentheses; error "Enter a phone number for {Country}"                                                                                                                   |
-| Name               | Single "Full name" field plus optional "Preferred name"; no max beyond 100; no rejection of apostrophes, hyphens, single names, non-Latin scripts, titles; no "first/last" split unless a downstream system needs it (then derive with an "Edit" option)                        |
-| URL                | Accept missing scheme and add `https://`; show normalized form; reject non-http(s)                                                                                                                                                                                              |
-| Dates              | Typed in locale format; calendar optional; work history end can be "Present"; future dates allowed only for expected graduation or scheduled events; error text states the allowed range                                                                                        |
-| Money              | Currency selector, decimal by locale; min/max with currency; stores integer minor units; the input reformats by locale on blur (grouping separators are accepted when typed and removed from the stored value)                                                                  |
-| Free text          | Trim; max length with counter; no HTML; newlines preserved; emoji allowed                                                                                                                                                                                                       |
-| Address            | Structured with country-driven fields; autocomplete; optional second line; never require a state or postal code where the country has none                                                                                                                                      |
-| Uploads            | Section 13                                                                                                                                                                                                                                                                      |
-| Consent checkboxes | Unticked by default; required consent blocks only the feature that needs it, not the whole form; errors say "Tick the box to continue" only when the consent is truly required                                                                                                  |
+| Field | Rules |
+| --- | --- |
+| Email | Syntactic check only (no regex over-strictness: one `@`, a dot in domain, max 254); typo hints for common domains ("Did you mean gmail.com?" as a suggestion button, never auto-corrected); lowercase for comparison, preserved for display; plus-addressing allowed |
+| Password | Min 12 characters, no composition rules (no forced symbols), blocked if in breach list or contains email local part, strength meter by length and entropy estimate; show/hide; paste allowed; messages say what to do ("Use at least 12 characters"). Final policy owned by IDN |
+| Phone | Country selector plus number; format as typed using the country; stored E.164; accept spaces, dashes, parentheses; error "Enter a phone number for {Country}" |
+| Name | Single "Full name" field plus optional "Preferred name"; no max beyond 100; no rejection of apostrophes, hyphens, single names, non-Latin scripts, titles; no "first/last" split unless a downstream system needs it (then derive with an "Edit" option) |
+| URL | Accept missing scheme and add `https://`; show normalized form; reject non-http(s) |
+| Dates | Typed in locale format; calendar optional; work history end can be "Present"; future dates allowed only for expected graduation or scheduled events; error text states the allowed range |
+| Money | Currency selector, decimal by locale; min/max with currency; stores integer minor units; the input reformats by locale on blur (grouping separators are accepted when typed and removed from the stored value) |
+| Free text | Trim; max length with counter; no HTML; newlines preserved; emoji allowed |
+| Address | Structured with country-driven fields; autocomplete; optional second line; never require a state or postal code where the country has none |
+| Uploads | Section 13 |
+| Consent checkboxes | Unticked by default; required consent blocks only the feature that needs it, not the whole form; errors say "Tick the box to continue" only when the consent is truly required |
 
 #### 3.7 Prevent loss
 
@@ -1955,19 +1955,19 @@ Validate when the user can act on the message; never interrupt typing; never blo
 
 #### 4.1 Search
 
-| Aspect             | Rule                                                                                                                                                                                                                                        |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Entry              | Search field is `role="search"`; submit on `Enter`; live results (debounced 400 ms) only where results are cheap and the screen is a list of the same type; otherwise submit-on-enter                                                       |
-| Query in URL       | `q` updates on submit and after 400 ms idle; back button restores earlier queries                                                                                                                                                           |
-| Minimum characters | 1 for local filters, 2 for remote search; shorter shows nothing and no error                                                                                                                                                                |
-| Suggestions        | On focus with empty field: recent searches (up to 5, clearable) and popular or saved searches. While typing: up to 8 type-ahead suggestions (queries and entities), as Combobox                                                             |
-| Highlighting       | Matched terms highlighted with `<mark>` (also visible in HC) in titles and snippets                                                                                                                                                         |
-| Zero results       | "No results for "{query}"." plus: check spelling suggestion (did you mean), remove the most restrictive filter (button per filter, with the count it would return), broaden (related terms), and for jobs "Create an alert for this search" |
-| Typos and synonyms | Server-side fuzzy match and synonym expansion; the UI states when a synonym or corrected term was used ("Showing results for "javascript". Search instead for "javascipt"")                                                                 |
-| Result count       | Always shown, exact up to 1,000 and "1,000+" above; announced politely after update                                                                                                                                                         |
-| Saved searches     | "Save search" button after a query or filters are applied (names default to a summary, editable), manageable under the screen's "Saved" menu; alerts optional with frequency (instant, daily, weekly) and channel                           |
-| Search scope       | Visible chips for scope (All, Jobs, People...). Global palette rules in `01` section 7                                                                                                                                                      |
-| Privacy            | Search history is per user, deletable, and off by switch in `/settings/privacy`. Employer candidate searches are logged for audit (see ATS) and the user is told                                                                            |
+| Aspect | Rule |
+| --- | --- |
+| Entry | Search field is `role="search"`; submit on `Enter`; live results (debounced 400 ms) only where results are cheap and the screen is a list of the same type; otherwise submit-on-enter |
+| Query in URL | `q` updates on submit and after 400 ms idle; back button restores earlier queries |
+| Minimum characters | 1 for local filters, 2 for remote search; shorter shows nothing and no error |
+| Suggestions | On focus with empty field: recent searches (up to 5, clearable) and popular or saved searches. While typing: up to 8 type-ahead suggestions (queries and entities), as Combobox |
+| Highlighting | Matched terms highlighted with `<mark>` (also visible in HC) in titles and snippets |
+| Zero results | "No results for "{query}"." plus: check spelling suggestion (did you mean), remove the most restrictive filter (button per filter, with the count it would return), broaden (related terms), and for jobs "Create an alert for this search" |
+| Typos and synonyms | Server-side fuzzy match and synonym expansion; the UI states when a synonym or corrected term was used ("Showing results for "javascript". Search instead for "javascipt"") |
+| Result count | Always shown, exact up to 1,000 and "1,000+" above; announced politely after update |
+| Saved searches | "Save search" button after a query or filters are applied (names default to a summary, editable), manageable under the screen's "Saved" menu; alerts optional with frequency (instant, daily, weekly) and channel |
+| Search scope | Visible chips for scope (All, Jobs, People...). Global palette rules in `01` section 7 |
+| Privacy | Search history is per user, deletable, and off by switch in `/settings/privacy`. Employer candidate searches are logged for audit (see ATS) and the user is told |
 
 #### 4.2 Filters
 
@@ -2025,14 +2025,14 @@ Scope: reorder (lists, sections, lessons, questions, resume sections, pipeline s
 
 ### 7. Pagination versus infinite scroll
 
-| Content                                                                                      | Pattern                                                                                                                      | Reason                                                                       |
-| -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| Searchable catalogs where position matters and users share links (jobs, courses, candidates) | Pagination (numbered where total is known, else cursor Previous/Next) with page size 25 default (10, 25, 50, 100 for tables) | Place keeping, footer reachability, back-button restore                      |
-| Admin and operational tables (audit, tickets, users)                                         | Pagination with page size select; cursor above 10,000 rows                                                                   | Precision, export, counts                                                    |
-| Feeds and streams (network feed, notifications, activity)                                    | Infinite scroll with a "Load more" button after every 3 loads on desktop; automatic loading on phone                         | Low stakes browsing; the button guarantees footer access and keyboard access |
-| Messages                                                                                     | Reverse infinite scroll (older loaded on scroll up)                                                                          | Chat convention                                                              |
-| Short lists (under 50 items known)                                                           | No pagination: render all (virtualized above 200)                                                                            | Simplicity                                                                   |
-| Mobile job search results                                                                    | "Load more" button (not auto) with page size 20                                                                              | Predictable data usage, accessibility                                        |
+| Content | Pattern | Reason |
+| --- | --- | --- |
+| Searchable catalogs where position matters and users share links (jobs, courses, candidates) | Pagination (numbered where total is known, else cursor Previous/Next) with page size 25 default (10, 25, 50, 100 for tables) | Place keeping, footer reachability, back-button restore |
+| Admin and operational tables (audit, tickets, users) | Pagination with page size select; cursor above 10,000 rows | Precision, export, counts |
+| Feeds and streams (network feed, notifications, activity) | Infinite scroll with a "Load more" button after every 3 loads on desktop; automatic loading on phone | Low stakes browsing; the button guarantees footer access and keyboard access |
+| Messages | Reverse infinite scroll (older loaded on scroll up) | Chat convention |
+| Short lists (under 50 items known) | No pagination: render all (virtualized above 200) | Simplicity |
+| Mobile job search results | "Load more" button (not auto) with page size 20 | Predictable data usage, accessibility |
 
 Rules:
 
@@ -2046,13 +2046,13 @@ Rules:
 
 #### 8.1 What autosaves
 
-| Class                                     | Autosave                            | Examples                                                                                                      |
-| ----------------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Drafts of long-form creation              | Yes                                 | Job post, course lesson, resume, application answers, post, assignment submission draft, profile section edit |
-| Settings with immediate effect            | Yes, per control                    | Switches, theme, notification toggles                                                                         |
-| Transactional or irreversible submissions | No (explicit submit)                | Submit application, send offer, submit assessment, pay, publish course                                        |
-| Short forms                               | No                                  | Login, invite, report                                                                                         |
-| Messages                                  | Draft saved locally and server side | Composer                                                                                                      |
+| Class | Autosave | Examples |
+| --- | --- | --- |
+| Drafts of long-form creation | Yes | Job post, course lesson, resume, application answers, post, assignment submission draft, profile section edit |
+| Settings with immediate effect | Yes, per control | Switches, theme, notification toggles |
+| Transactional or irreversible submissions | No (explicit submit) | Submit application, send offer, submit assessment, pay, publish course |
+| Short forms | No | Login, invite, report |
+| Messages | Draft saved locally and server side | Composer |
 
 #### 8.2 Cadence
 
@@ -2091,13 +2091,13 @@ Edits made offline are queued in order with their base revisions and replayed on
 
 #### 9.2 Confirmation tiers
 
-| Tier             | When                                                              | Pattern                                                                                                                                               | Example                                                                                                  |
-| ---------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| 0 None           | Reversible, own data, undo available                              | Immediate with Undo toast                                                                                                                             | Remove a skill, archive a job                                                                            |
-| 1 Simple confirm | Irreversible, own data, low blast radius                          | AlertDialog: object named, consequence, Cancel (focused) and Verb-object button                                                                       | Delete an uploaded document with no dependents; withdraw an application                                  |
-| 2 Impact confirm | Affects other people, or many items, or has dependents            | AlertDialog listing the impact ("This job has 38 applicants. They will be told the job is closed.") with a checkbox "I understand" for counts over 50 | Close a job with applicants, remove a teammate, reject 20 candidates with email                          |
-| 3 Typed confirm  | Destroys a large or regulated body of data, or locks the user out | AlertDialog plus typed object name or word, plus re-authentication if the last strong authentication is older than the window                         | Delete account, delete organization, revoke API key in use, purge data, delete a course with enrollments |
-| 4 Two-person     | Operational high risk (admin)                                     | Request goes to a second approver with reason; first user sees "Awaiting approval"                                                                    | Platform-wide config change, bulk refund over a threshold, impersonation (if allowed), break-glass       |
+| Tier | When | Pattern | Example |
+| --- | --- | --- | --- |
+| 0 None | Reversible, own data, undo available | Immediate with Undo toast | Remove a skill, archive a job |
+| 1 Simple confirm | Irreversible, own data, low blast radius | AlertDialog: object named, consequence, Cancel (focused) and Verb-object button | Delete an uploaded document with no dependents; withdraw an application |
+| 2 Impact confirm | Affects other people, or many items, or has dependents | AlertDialog listing the impact ("This job has 38 applicants. They will be told the job is closed.") with a checkbox "I understand" for counts over 50 | Close a job with applicants, remove a teammate, reject 20 candidates with email |
+| 3 Typed confirm | Destroys a large or regulated body of data, or locks the user out | AlertDialog plus typed object name or word, plus re-authentication if the last strong authentication is older than the window | Delete account, delete organization, revoke API key in use, purge data, delete a course with enrollments |
+| 4 Two-person | Operational high risk (admin) | Request goes to a second approver with reason; first user sees "Awaiting approval" | Platform-wide config change, bulk refund over a threshold, impersonation (if allowed), break-glass |
 
 Rules:
 
@@ -2121,18 +2121,18 @@ Domain: NTF owns channels, templates and preferences. This section fixes the int
 
 #### 10.1 Surfaces
 
-| Surface                                   | Purpose                                                                              | Rules                                                                                               |
-| ----------------------------------------- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
-| Bell and unread badge                     | Ambient awareness                                                                    | Count of unread items (max 99+); updates in real time; cleared per item, not by opening the popover |
-| Bell popover                              | Latest 8 items, mark all read, Settings link, "See all"                              | Opens on click; items are links; `Esc` closes; focus returns to bell                                |
-| Notification center `/notifications`      | Full history (90 days default [PROP]), tabs All, Unread, Mentions and actions needed | Filters by type; bulk mark read; infinite scroll with Load more                                     |
-| Toast                                     | Result of own action only                                                            | Section 7.5 of the design system                                                                    |
-| Banner                                    | Account-level conditions                                                             | Priority rules in the design system                                                                 |
-| Inline pill                               | New content in the current view                                                      | "3 new applications. Show"                                                                          |
-| Push (web push, mobile PWA)               | Time-sensitive items                                                                 | Section 10.3                                                                                        |
-| Email                                     | Records, digests, off-platform reach                                                 | Opt-out classes in NTF                                                                              |
-| SMS                                       | Only security codes, interview day-of reminders where opted in                       | Opt-in explicit                                                                                     |
-| In-product message center (announcements) | Product news                                                                         | Separate "What's new"; never in the bell as unread count unless actionable                          |
+| Surface | Purpose | Rules |
+| --- | --- | --- |
+| Bell and unread badge | Ambient awareness | Count of unread items (max 99+); updates in real time; cleared per item, not by opening the popover |
+| Bell popover | Latest 8 items, mark all read, Settings link, "See all" | Opens on click; items are links; `Esc` closes; focus returns to bell |
+| Notification center `/notifications` | Full history (90 days default [PROP]), tabs All, Unread, Mentions and actions needed | Filters by type; bulk mark read; infinite scroll with Load more |
+| Toast | Result of own action only | Section 7.5 of the design system |
+| Banner | Account-level conditions | Priority rules in the design system |
+| Inline pill | New content in the current view | "3 new applications. Show" |
+| Push (web push, mobile PWA) | Time-sensitive items | Section 10.3 |
+| Email | Records, digests, off-platform reach | Opt-out classes in NTF |
+| SMS | Only security codes, interview day-of reminders where opted in | Opt-in explicit |
+| In-product message center (announcements) | Product news | Separate "What's new"; never in the bell as unread count unless actionable |
 
 #### 10.2 Item design
 
@@ -2158,19 +2158,19 @@ Each notification: type icon, title (who did what, max 90 chars), optional one-l
 
 ### 11. Real-time updates
 
-| Aspect                                                            | Rule                                                                                                                                                                                                                                                                                                                                                                             |
-| ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Transport states                                                  | Connected, Reconnecting (after 3 s of failure: subtle indicator in the footer of the thread or list "Reconnecting..."), Offline (banner). Exponential backoff with jitter: 1, 2, 4, 8, 15, 30 s cap; resync (fetch missed items since last id) on reconnect; page visible only (pause when hidden after 60 s)                                                                    |
-| Messages                                                          | New message appends at the bottom; if the user is within 80 px of the bottom, scroll follows; otherwise a "New messages" pill (count) appears and does not move the scroll; incoming messages announced politely with sender and the first 100 characters only if the thread is focused and the user enabled message announcements (default on in focused thread, off otherwise) |
-| Lists and tables                                                  | New items do not reorder or insert into the viewport unprompted; an inline pill "N new. Show" above the list inserts them on click; row updates (status change) update in place with a 2 s highlight (outline plus background, no animation under reduced motion)                                                                                                                |
-| Counters                                                          | Update silently except live-region summary every 30 s at most                                                                                                                                                                                                                                                                                                                    |
-| Presence                                                          | Shown only inside a conversation or a collaboration object, only to participants, with opt-out (`/settings/privacy`); text alternative "Online"/"Last seen {time}"; candidates' presence is never shown to employers                                                                                                                                                             |
-| Typing indicator                                                  | Text "{Name} is typing", shown within a conversation, expires after 5 s, not announced to screen readers                                                                                                                                                                                                                                                                         |
-| Live status (interview waiting room, assessment proctoring check) | A single status line with `role="status"`; transitions announced once                                                                                                                                                                                                                                                                                                            |
-| Stale data                                                        | Data older than the screen's freshness limit shows "Updated {time}. Refresh" instead of silently refreshing under the user's cursor                                                                                                                                                                                                                                              |
-| Collisions                                                        | Real-time updates never replace the content of a field the user is editing; they surface through the conflict flow (8.3)                                                                                                                                                                                                                                                         |
-| Throttle                                                          | UI updates coalesce to at most 1 per second per region; high-frequency feeds (leaderboards, live scores) update at most every 5 s                                                                                                                                                                                                                                                |
-| Battery and data                                                  | On `saveData` or low battery mode, real-time reduces to polling every 60 s                                                                                                                                                                                                                                                                                                       |
+| Aspect | Rule |
+| --- | --- |
+| Transport states | Connected, Reconnecting (after 3 s of failure: subtle indicator in the footer of the thread or list "Reconnecting..."), Offline (banner). Exponential backoff with jitter: 1, 2, 4, 8, 15, 30 s cap; resync (fetch missed items since last id) on reconnect; page visible only (pause when hidden after 60 s) |
+| Messages | New message appends at the bottom; if the user is within 80 px of the bottom, scroll follows; otherwise a "New messages" pill (count) appears and does not move the scroll; incoming messages announced politely with sender and the first 100 characters only if the thread is focused and the user enabled message announcements (default on in focused thread, off otherwise) |
+| Lists and tables | New items do not reorder or insert into the viewport unprompted; an inline pill "N new. Show" above the list inserts them on click; row updates (status change) update in place with a 2 s highlight (outline plus background, no animation under reduced motion) |
+| Counters | Update silently except live-region summary every 30 s at most |
+| Presence | Shown only inside a conversation or a collaboration object, only to participants, with opt-out (`/settings/privacy`); text alternative "Online"/"Last seen {time}"; candidates' presence is never shown to employers |
+| Typing indicator | Text "{Name} is typing", shown within a conversation, expires after 5 s, not announced to screen readers |
+| Live status (interview waiting room, assessment proctoring check) | A single status line with `role="status"`; transitions announced once |
+| Stale data | Data older than the screen's freshness limit shows "Updated {time}. Refresh" instead of silently refreshing under the user's cursor |
+| Collisions | Real-time updates never replace the content of a field the user is editing; they surface through the conflict flow (8.3) |
+| Throttle | UI updates coalesce to at most 1 per second per region; high-frequency feeds (leaderboards, live scores) update at most every 5 s |
+| Battery and data | On `saveData` or low battery mode, real-time reduces to polling every 60 s |
 
 `NFR-IXP-018` Real-time must degrade to correct behavior via polling or manual refresh; no feature depends on a socket being open to be correct.
 
@@ -2180,36 +2180,36 @@ Every screen declares which of these states apply (`07` checklist). Each state h
 
 #### 12.1 Catalogue
 
-| State                    | Trigger                                                         | Layout                                                                                                                                                             | Announcement                            | Copy pattern                                                                                                                                      | Actions                                                                             |
-| ------------------------ | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| Loading (initial)        | First request in flight                                         | Skeleton of the final layout (design system section 12)                                                                                                            | `aria-busy`, status "Loading {region}"  | none in skeleton                                                                                                                                  | none; Cancel only for long tasks                                                    |
-| Loading (refresh)        | Re-request with data present                                    | Existing content stays, thin top progress, "Updating"                                                                                                              | None                                    | none                                                                                                                                              | none                                                                                |
-| Empty, first use         | The user has never created any of this                          | `CMP-EmptyState` with illustration, heading, explanation of value, one primary action                                                                              | none                                    | Heading: what this is for ("Show your work"). Body: why it matters, one sentence. Action: verb plus object ("Add work history")                   | Primary; optional "Learn more"                                                      |
-| Empty, no results        | Filters or search return zero                                   | Compact empty state inside the results area, filters stay                                                                                                          | Count live region "0 results"           | "No {things} match your filters."                                                                                                                 | "Clear filters", remove-most-restrictive buttons, "Save this search" where relevant |
-| Empty, cleared           | User completed or cleared all (inbox zero)                      | Positive empty state                                                                                                                                               | none                                    | "You're all caught up." plus what is next                                                                                                         | Optional link                                                                       |
-| Empty, permission        | The list exists but the user may see none                       | As empty, no hint of hidden items                                                                                                                                  | none                                    | "No {things} to show."                                                                                                                            | Request access if applicable                                                        |
-| Success (inline)         | Action done, user still on screen                               | Notice success or inline confirmation card                                                                                                                         | Polite                                  | "{Object} {past tense verb}." ("Resume saved.")                                                                                                   | Next best action                                                                    |
-| Success (page)           | Wizard or large task completes                                  | Full success page: check icon, heading, summary, next steps                                                                                                        | Heading focus                           | "You've applied to {Job}."                                                                                                                        | Up to 2 next actions                                                                |
-| Partial                  | Some regions failed or part of an operation failed              | Working regions render; failed region shows compact error with Retry; operation summary lists failures                                                             | Polite                                  | "We couldn't load {region}." / "{n} of {m} {things} {verb}. {k} didn't."                                                                          | Retry; View failures                                                                |
-| Error, recoverable       | Network or server failure that retry can solve                  | `CMP-ErrorState` in region (or Notice in form)                                                                                                                     | Polite (assertive when blocking submit) | Formula `06` section 3                                                                                                                            | Retry; Report a problem after 2 failures                                            |
-| Error, not recoverable   | Object gone, invalid state                                      | Error state without Retry                                                                                                                                          | Polite                                  | What happened, what it means, where to go                                                                                                         | Go to {parent}; Contact support                                                     |
-| Offline                  | `navigator.onLine` false or requests failing with network error | Banner (global) plus per-screen indication: cached content marked "Saved on this device" with timestamp; actions that need network are `aria-disabled` with reason | Polite once on change                   | "You're offline. {What still works.}"                                                                                                             | Retry now; View saved items                                                         |
-| Permission denied        | 403                                                             | In-shell state (nav visible)                                                                                                                                       | Polite                                  | "You don't have access to this {object}." + why where safe + who can grant                                                                        | Request access; Switch workspace; Go home                                           |
-| Not found / unavailable  | 404, 410                                                        | In-shell state                                                                                                                                                     | Polite                                  | "We can't find that {object}. It may have been removed or you may not have access." (private resources use this single sentence by `NFR-IAX-021`) | Go home, Search                                                                     |
-| Session expired          | 401 mid-session                                                 | Modal "Sign in again" that preserves the page                                                                                                                      | Alert                                   | "Your session ended. Sign in to continue where you left off."                                                                                     | Sign in; Cancel (leaves, with unsaved prompt)                                       |
-| Rate limited             | 429                                                             | Notice (inline) near the control, or banner for global                                                                                                             | Polite                                  | "You're doing that a lot. Try again in {n} seconds." with a countdown text updated every 10 s (not per second)                                    | Retry becomes enabled at expiry; no auto retry loops                                |
-| Maintenance (planned)    | Scheduled window announced                                      | Banner 24 hours ahead with local time window                                                                                                                       | Polite                                  | "Planned maintenance on {date}, {start} to {end} ({time zone}). {What is unavailable}."                                                           | Details link                                                                        |
-| Maintenance (active)     | 503 or flag                                                     | Static maintenance page from edge; in-app read-only mode when partial                                                                                              | Heading focus                           | "We're updating TalentSphere. Back by {time}." (no time if unknown: "We'll be back soon.")                                                        | Status page link; Subscribe to updates                                              |
-| Degraded                 | Dependency down (payments, video)                               | Banner plus inline disabling of affected actions with reason                                                                                                       | Polite                                  | "{Feature} is temporarily unavailable. {Alternative}."                                                                                            | Status link                                                                         |
-| Restricted account       | Suspended or banned                                             | Shell with limited nav                                                                                                                                             | Polite                                  | "Your account is restricted. {Reason class}. You can still {allowed actions}."                                                                    | Appeal; Export data; Contact support                                                |
-| Entitlement locked       | Plan lacks feature                                              | `CMP-EntitlementGate` inline                                                                                                                                       | none                                    | "{Feature} is part of {Plan}." plus what it gives                                                                                                 | Upgrade; Ask your admin                                                             |
-| Region unavailable       | Legal or availability                                           | Inline notice                                                                                                                                                      | none                                    | "{Feature} isn't available in {Country} yet."                                                                                                     | Notify me                                                                           |
-| Conflict                 | Revision mismatch                                               | Dialog (8.3)                                                                                                                                                       | Alert                                   | "{User} changed this while you were editing."                                                                                                     | Keep mine; Use theirs; Compare                                                      |
-| Stale                    | Data older than freshness limit                                 | Inline "Updated {time}" with Refresh                                                                                                                               | none                                    | "Updated 12 minutes ago."                                                                                                                         | Refresh                                                                             |
-| In progress (async task) | Background task running                                         | Progress in place and tray entry                                                                                                                                   | Polite at steps                         | "Importing 240 students. 40 percent done."                                                                                                        | Cancel; Continue working                                                            |
-| Verification pending     | Waiting on third party                                          | Status pill and timeline                                                                                                                                           | none                                    | "Checking with {issuer}. Usually done within {time}." (time from observed data, not invented)                                                     | Resend; Cancel                                                                      |
-| Read-only                | Archived or locked object                                       | Banner in the object                                                                                                                                               | none                                    | "This {object} is archived. You can view it but not change it."                                                                                   | Restore (if permitted)                                                              |
-| Disabled feature (flag)  | Feature flag off                                                | Not shown                                                                                                                                                          | n/a                                     | n/a                                                                                                                                               | n/a                                                                                 |
+| State | Trigger | Layout | Announcement | Copy pattern | Actions |
+| --- | --- | --- | --- | --- | --- |
+| Loading (initial) | First request in flight | Skeleton of the final layout (design system section 12) | `aria-busy`, status "Loading {region}" | none in skeleton | none; Cancel only for long tasks |
+| Loading (refresh) | Re-request with data present | Existing content stays, thin top progress, "Updating" | None | none | none |
+| Empty, first use | The user has never created any of this | `CMP-EmptyState` with illustration, heading, explanation of value, one primary action | none | Heading: what this is for ("Show your work"). Body: why it matters, one sentence. Action: verb plus object ("Add work history") | Primary; optional "Learn more" |
+| Empty, no results | Filters or search return zero | Compact empty state inside the results area, filters stay | Count live region "0 results" | "No {things} match your filters." | "Clear filters", remove-most-restrictive buttons, "Save this search" where relevant |
+| Empty, cleared | User completed or cleared all (inbox zero) | Positive empty state | none | "You're all caught up." plus what is next | Optional link |
+| Empty, permission | The list exists but the user may see none | As empty, no hint of hidden items | none | "No {things} to show." | Request access if applicable |
+| Success (inline) | Action done, user still on screen | Notice success or inline confirmation card | Polite | "{Object} {past tense verb}." ("Resume saved.") | Next best action |
+| Success (page) | Wizard or large task completes | Full success page: check icon, heading, summary, next steps | Heading focus | "You've applied to {Job}." | Up to 2 next actions |
+| Partial | Some regions failed or part of an operation failed | Working regions render; failed region shows compact error with Retry; operation summary lists failures | Polite | "We couldn't load {region}." / "{n} of {m} {things} {verb}. {k} didn't." | Retry; View failures |
+| Error, recoverable | Network or server failure that retry can solve | `CMP-ErrorState` in region (or Notice in form) | Polite (assertive when blocking submit) | Formula `06` section 3 | Retry; Report a problem after 2 failures |
+| Error, not recoverable | Object gone, invalid state | Error state without Retry | Polite | What happened, what it means, where to go | Go to {parent}; Contact support |
+| Offline | `navigator.onLine` false or requests failing with network error | Banner (global) plus per-screen indication: cached content marked "Saved on this device" with timestamp; actions that need network are `aria-disabled` with reason | Polite once on change | "You're offline. {What still works.}" | Retry now; View saved items |
+| Permission denied | 403 | In-shell state (nav visible) | Polite | "You don't have access to this {object}." + why where safe + who can grant | Request access; Switch workspace; Go home |
+| Not found / unavailable | 404, 410 | In-shell state | Polite | "We can't find that {object}. It may have been removed or you may not have access." (private resources use this single sentence by `NFR-IAX-021`) | Go home, Search |
+| Session expired | 401 mid-session | Modal "Sign in again" that preserves the page | Alert | "Your session ended. Sign in to continue where you left off." | Sign in; Cancel (leaves, with unsaved prompt) |
+| Rate limited | 429 | Notice (inline) near the control, or banner for global | Polite | "You're doing that a lot. Try again in {n} seconds." with a countdown text updated every 10 s (not per second) | Retry becomes enabled at expiry; no auto retry loops |
+| Maintenance (planned) | Scheduled window announced | Banner 24 hours ahead with local time window | Polite | "Planned maintenance on {date}, {start} to {end} ({time zone}). {What is unavailable}." | Details link |
+| Maintenance (active) | 503 or flag | Static maintenance page from edge; in-app read-only mode when partial | Heading focus | "We're updating TalentSphere. Back by {time}." (no time if unknown: "We'll be back soon.") | Status page link; Subscribe to updates |
+| Degraded | Dependency down (payments, video) | Banner plus inline disabling of affected actions with reason | Polite | "{Feature} is temporarily unavailable. {Alternative}." | Status link |
+| Restricted account | Suspended or banned | Shell with limited nav | Polite | "Your account is restricted. {Reason class}. You can still {allowed actions}." | Appeal; Export data; Contact support |
+| Entitlement locked | Plan lacks feature | `CMP-EntitlementGate` inline | none | "{Feature} is part of {Plan}." plus what it gives | Upgrade; Ask your admin |
+| Region unavailable | Legal or availability | Inline notice | none | "{Feature} isn't available in {Country} yet." | Notify me |
+| Conflict | Revision mismatch | Dialog (8.3) | Alert | "{User} changed this while you were editing." | Keep mine; Use theirs; Compare |
+| Stale | Data older than freshness limit | Inline "Updated {time}" with Refresh | none | "Updated 12 minutes ago." | Refresh |
+| In progress (async task) | Background task running | Progress in place and tray entry | Polite at steps | "Importing 240 students. 40 percent done." | Cancel; Continue working |
+| Verification pending | Waiting on third party | Status pill and timeline | none | "Checking with {issuer}. Usually done within {time}." (time from observed data, not invented) | Resend; Cancel |
+| Read-only | Archived or locked object | Banner in the object | none | "This {object} is archived. You can view it but not change it." | Restore (if permitted) |
+| Disabled feature (flag) | Feature flag off | Not shown | n/a | n/a | n/a |
 
 #### 12.2 Copy rules for states
 
@@ -2237,30 +2237,30 @@ Automatic retries for idempotent GETs: 2 retries with 1 s and 3 s delay, invisib
 
 #### 13.2 Limits and types (defaults [PROP], owned by PLT)
 
-| Use                   | Types                                            | Max size       | Max count           |
-| --------------------- | ------------------------------------------------ | -------------- | ------------------- |
-| Resume                | PDF, DOCX                                        | 10 MB          | 1 per import        |
-| Evidence document     | PDF, PNG, JPG, DOCX                              | 20 MB          | 10 per item         |
-| Profile photo         | JPG, PNG, WebP                                   | 5 MB           | 1 (crop dialog 1:1) |
-| Company banner        | JPG, PNG, WebP                                   | 5 MB           | 1 (crop 4:1)        |
-| Message attachment    | Common docs, images, archives except executables | 25 MB          | 10                  |
-| Assignment submission | As set by instructor                             | up to 100 MB   | as set              |
-| Video (course, intro) | MP4, MOV, WebM                                   | 2 GB resumable | 1                   |
-| Bulk import           | CSV, XLSX                                        | 20 MB          | 1                   |
+| Use | Types | Max size | Max count |
+| --- | --- | --- | --- |
+| Resume | PDF, DOCX | 10 MB | 1 per import |
+| Evidence document | PDF, PNG, JPG, DOCX | 20 MB | 10 per item |
+| Profile photo | JPG, PNG, WebP | 5 MB | 1 (crop dialog 1:1) |
+| Company banner | JPG, PNG, WebP | 5 MB | 1 (crop 4:1) |
+| Message attachment | Common docs, images, archives except executables | 25 MB | 10 |
+| Assignment submission | As set by instructor | up to 100 MB | as set |
+| Video (course, intro) | MP4, MOV, WebM | 2 GB resumable | 1 |
+| Bulk import | CSV, XLSX | 20 MB | 1 |
 
 #### 13.3 States and copy
 
-| State              | Visual            | Text                                                             |
-| ------------------ | ----------------- | ---------------------------------------------------------------- |
-| Queued             | Neutral           | "Waiting"                                                        |
-| Uploading          | ProgressBar       | "Uploading, 42 percent"                                          |
-| Paused (offline)   | Warning icon      | "Paused. Resumes when you're online."                            |
-| Checking           | Info, static icon | "Checking file"                                                  |
-| Ready              | Success icon      | "Ready"                                                          |
-| Rejected: type     | Danger            | "This file type isn't supported. Use PDF, PNG or JPG."           |
-| Rejected: size     | Danger            | "This file is {size}. The limit is {limit}."                     |
-| Rejected: infected | Danger            | "We couldn't accept this file because it failed a safety check." |
-| Failed (network)   | Danger with Retry | "Upload failed. Retry"                                           |
+| State | Visual | Text |
+| --- | --- | --- |
+| Queued | Neutral | "Waiting" |
+| Uploading | ProgressBar | "Uploading, 42 percent" |
+| Paused (offline) | Warning icon | "Paused. Resumes when you're online." |
+| Checking | Info, static icon | "Checking file" |
+| Ready | Success icon | "Ready" |
+| Rejected: type | Danger | "This file type isn't supported. Use PDF, PNG or JPG." |
+| Rejected: size | Danger | "This file is {size}. The limit is {limit}." |
+| Rejected: infected | Danger | "We couldn't accept this file because it failed a safety check." |
+| Failed (network) | Danger with Retry | "Upload failed. Retry" |
 
 #### 13.4 Rules
 
@@ -2344,46 +2344,46 @@ Applies to assistants, recommendations, résumé suggestions, match explanations
 
 ### 17. Consolidated interaction rules
 
-| Id          | Rule                                                                   | Test                                      |
-| ----------- | ---------------------------------------------------------------------- | ----------------------------------------- |
-| NFR-IXP-001 | Every async action has one pending, one success, one failure state     | Latency and failure simulation per action |
-| NFR-IXP-002 | Mutations carry idempotency keys; double activation ignored            | Double click test                         |
-| NFR-IXP-003 | Required onboarding steps state why                                    | Review                                    |
-| NFR-IXP-004 | Onboarding collects only data used in session; no sensitive categories | Data inventory review                     |
-| NFR-IXP-005 | Onboarding progress saved each step and real step count                | Close and return test                     |
-| NFR-IXP-006 | Dismissed onboarding stays dismissed                                   | Persistence test                          |
-| NFR-IXP-007 | User's task completes before onboarding resumes                        | Journey test                              |
-| NFR-IXP-008 | Submit buttons are not disabled for invalid input                      | Form test                                 |
-| NFR-IXP-009 | Every drag has a non-drag equivalent                                   | Keyboard test                             |
-| NFR-IXP-010 | Infinite scroll meets the eight conditions                             | Keyboard and screen reader test           |
-| NFR-IXP-011 | Confirmation buttons name verb and object; Cancel focused first        | Dialog test                               |
-| NFR-IXP-012 | Confirmations state what, what not, undoability in 3 sentences         | Copy review                               |
-| NFR-IXP-013 | No confirmations for non-destructive actions; no double confirms       | Review                                    |
-| NFR-IXP-014 | No notification for the user's own action within 5 s                   | Event test                                |
-| NFR-IXP-015 | No badges for non-actionable counts                                    | Review                                    |
-| NFR-IXP-016 | Notification copy follows the guide and channel privacy                | Copy lint                                 |
-| NFR-IXP-017 | Notifications deduplicated and rate limited                            | Load test                                 |
-| NFR-IXP-018 | Real-time degrades to polling; correctness without sockets             | Disable sockets test                      |
-| NFR-IXP-019 | Uploads resumable without loss                                         | Network throttle test                     |
-| NFR-IXP-020 | No autoplay with sound; autoplay-next is pausable and off by default   | Player test                               |
-| NFR-IXP-021 | AI output labeled and never shown as verified                          | Visual review                             |
+| Id | Rule | Test |
+| --- | --- | --- |
+| NFR-IXP-001 | Every async action has one pending, one success, one failure state | Latency and failure simulation per action |
+| NFR-IXP-002 | Mutations carry idempotency keys; double activation ignored | Double click test |
+| NFR-IXP-003 | Required onboarding steps state why | Review |
+| NFR-IXP-004 | Onboarding collects only data used in session; no sensitive categories | Data inventory review |
+| NFR-IXP-005 | Onboarding progress saved each step and real step count | Close and return test |
+| NFR-IXP-006 | Dismissed onboarding stays dismissed | Persistence test |
+| NFR-IXP-007 | User's task completes before onboarding resumes | Journey test |
+| NFR-IXP-008 | Submit buttons are not disabled for invalid input | Form test |
+| NFR-IXP-009 | Every drag has a non-drag equivalent | Keyboard test |
+| NFR-IXP-010 | Infinite scroll meets the eight conditions | Keyboard and screen reader test |
+| NFR-IXP-011 | Confirmation buttons name verb and object; Cancel focused first | Dialog test |
+| NFR-IXP-012 | Confirmations state what, what not, undoability in 3 sentences | Copy review |
+| NFR-IXP-013 | No confirmations for non-destructive actions; no double confirms | Review |
+| NFR-IXP-014 | No notification for the user's own action within 5 s | Event test |
+| NFR-IXP-015 | No badges for non-actionable counts | Review |
+| NFR-IXP-016 | Notification copy follows the guide and channel privacy | Copy lint |
+| NFR-IXP-017 | Notifications deduplicated and rate limited | Load test |
+| NFR-IXP-018 | Real-time degrades to polling; correctness without sockets | Disable sockets test |
+| NFR-IXP-019 | Uploads resumable without loss | Network throttle test |
+| NFR-IXP-020 | No autoplay with sound; autoplay-next is pausable and off by default | Player test |
+| NFR-IXP-021 | AI output labeled and never shown as verified | Visual review |
 
 ### 18. Open decisions and risks
 
-| Id       | Question                                             | Options                            | Default proposal                             | Decides               | Blocks              |
-| -------- | ---------------------------------------------------- | ---------------------------------- | -------------------------------------------- | --------------------- | ------------------- |
-| OD-UX-12 | Posting limits for unverified employer organizations | None; low cap; manual approval     | Manual approval for first job, low cap after | Product owner and TSF | Employer onboarding |
-| OD-UX-13 | Mentor application response window                   | Parameter                          | Shown as a parameter, no number promised     | Product owner         | MEN                 |
-| OD-UX-14 | Real-time collaborative editing                      | Not offered; offered for documents | Not offered; soft locks only                 | Engineering           | STU, ATS            |
-| OD-UX-15 | Trash retention and undo-send window                 | 7, 30, 90 days; 10 s undo send     | 30 days; 10 s                                | Privacy officer       | SET                 |
+| Id | Question | Options | Default proposal | Decides | Blocks |
+| --- | --- | --- | --- | --- | --- |
+| OD-UX-12 | Posting limits for unverified employer organizations | None; low cap; manual approval | Manual approval for first job, low cap after | Product owner and TSF | Employer onboarding |
+| OD-UX-13 | Mentor application response window | Parameter | Shown as a parameter, no number promised | Product owner | MEN |
+| OD-UX-14 | Real-time collaborative editing | Not offered; offered for documents | Not offered; soft locks only | Engineering | STU, ATS |
+| OD-UX-15 | Trash retention and undo-send window | 7, 30, 90 days; 10 s undo send | 30 days; 10 s | Privacy officer | SET |
 
 #### 18.1 Risks
 
-| Id        | Risk                                          | Mitigation                                                           |
-| --------- | --------------------------------------------- | -------------------------------------------------------------------- |
+| Id | Risk | Mitigation |
+| --- | --- | --- |
 | RSK-UX-08 | Autosave and conflict rules differ per module | Section 8 is the single rule; module specs may only choose the class |
-| RSK-UX-09 | Notification fatigue                          | Frequency caps, quiet hours, digest defaults, preference matrix      |
-| RSK-UX-10 | Optimistic updates showing false state        | Section 8.4 allow-list; rollback within 150 ms                       |
+| RSK-UX-09 | Notification fatigue | Frequency caps, quiet hours, digest defaults, preference matrix |
+| RSK-UX-10 | Optimistic updates showing false state | Section 8.4 allow-list; rollback within 150 ms |
 
 ## 04 Accessibility and Inclusion
 
@@ -2395,15 +2395,15 @@ Inputs: [SRC: docs/experience/UI_UX_DESIGN_SYSTEM.md §7] (target WCAG 2.2 AA, r
 
 ### 1. Scope and conformance target
 
-| Item                            | Requirement                                                                                                                                                                                                                                                                                                                                                                               |
-| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Standard                        | WCAG 2.2 Level AA for every page, flow, document and email the product produces. Selected AAA criteria adopted: 2.4.13 Focus Appearance (via the focus ring spec), 2.5.5 Target Size Enhanced (44 px) on touch, 3.1.5 Reading Level (section 10), 2.2.4 Interruptions and 2.2.5 Re-authenticating (section 2.2). 1.4.6 Enhanced Contrast is not adopted except in the high-contrast theme |
-| Legal and regulatory references | EN 301 549 v3.2.1, European Accessibility Act (applies to e-commerce and certain services from June 2025), ADA Title III case law for web, Section 508 for US public-sector customers (institutions), AODA, Equality Act duties for employers using assessments; [DEC-REQ] `OD-AXS-01` target jurisdictions and which statutes the legal team confirms                                    |
-| Surfaces in scope               | Web app, public site, PWA (installed), emails, PDFs generated by the product (certificates, resumes, reports, invoices), embedded players, assessment runner, interview room, browser extension UI, Public API documentation site                                                                                                                                                         |
-| Third-party content             | Embedded third-party tools (payments, proctoring, video conferencing, identity verification) are selected only with a published conformance report (ACR/VPAT) at WCAG 2.2 AA or a documented accessible alternative path. Gap handling in `OD-AXS-02`                                                                                                                                     |
-| User-generated content          | The platform provides the means (alt text fields, caption upload, heading structure in editors, contrast-safe formatting) and requires them where specified; it cannot guarantee author content, but flags gaps (section 7)                                                                                                                                                               |
-| Conformance statement           | `/legal/accessibility`: conformance level, known limitations with dates and workarounds, contact, feedback and complaint process, last review date; updated at every release with new known issues                                                                                                                                                                                        |
-| Accessibility feedback          | A visible "Report an accessibility problem" link in the Help menu and footer opens a form pre-filled with page and environment; acknowledged in 2 business days and resolved or scheduled per severity in section 13.5 [PROP]                                                                                                                                                             |
+| Item | Requirement |
+| --- | --- |
+| Standard | WCAG 2.2 Level AA for every page, flow, document and email the product produces. Selected AAA criteria adopted: 2.4.13 Focus Appearance (via the focus ring spec), 2.5.5 Target Size Enhanced (44 px) on touch, 3.1.5 Reading Level (section 10), 2.2.4 Interruptions and 2.2.5 Re-authenticating (section 2.2). 1.4.6 Enhanced Contrast is not adopted except in the high-contrast theme |
+| Legal and regulatory references | EN 301 549 v3.2.1, European Accessibility Act (applies to e-commerce and certain services from June 2025), ADA Title III case law for web, Section 508 for US public-sector customers (institutions), AODA, Equality Act duties for employers using assessments; [DEC-REQ] `OD-AXS-01` target jurisdictions and which statutes the legal team confirms |
+| Surfaces in scope | Web app, public site, PWA (installed), emails, PDFs generated by the product (certificates, resumes, reports, invoices), embedded players, assessment runner, interview room, browser extension UI, Public API documentation site |
+| Third-party content | Embedded third-party tools (payments, proctoring, video conferencing, identity verification) are selected only with a published conformance report (ACR/VPAT) at WCAG 2.2 AA or a documented accessible alternative path. Gap handling in `OD-AXS-02` |
+| User-generated content | The platform provides the means (alt text fields, caption upload, heading structure in editors, contrast-safe formatting) and requires them where specified; it cannot guarantee author content, but flags gaps (section 7) |
+| Conformance statement | `/legal/accessibility`: conformance level, known limitations with dates and workarounds, contact, feedback and complaint process, last review date; updated at every release with new known issues |
+| Accessibility feedback | A visible "Report an accessibility problem" link in the Help menu and footer opens a form pre-filled with page and environment; acknowledged in 2 business days and resolved or scheduled per severity in section 13.5 [PROP] |
 
 ### 2. Testable rules
 
@@ -2411,140 +2411,140 @@ Each rule has an id, the requirement, the WCAG success criterion, and the test m
 
 #### 2.1 Perceivable
 
-| Id          | Requirement                                                                                                                                                                                                                           | SC           | Test |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | ---- |
-| NFR-AXS-001 | Every non-decorative image, icon-only control and chart has a text alternative; decorative images have `alt=""` or `aria-hidden`                                                                                                      | 1.1.1        | A, M |
-| NFR-AXS-002 | Prerecorded video has synchronized captions (human-verified for course content; auto captions allowed for user chat and interview recordings marked "auto-generated") and a transcript; prerecorded audio has a transcript            | 1.2.1, 1.2.2 | M    |
-| NFR-AXS-003 | Prerecorded video with meaningful visuals has audio description or a text alternative that conveys the same information                                                                                                               | 1.2.3, 1.2.5 | M    |
-| NFR-AXS-004 | Live events (webinars, live sessions) provide captions (live auto captions minimum; CART on request for institutional events)                                                                                                         | 1.2.4        | M    |
-| NFR-AXS-005 | Reading order and meaning survive CSS removal: headings, lists, tables, forms are native structures                                                                                                                                   | 1.3.1        | A, M |
-| NFR-AXS-006 | Exactly one `h1` per route; heading levels never skip downward (h2 then h4 is a failure); headings describe sections                                                                                                                  | 1.3.1, 2.4.6 | A, M |
-| NFR-AXS-007 | Landmarks: one `header` (banner), `nav` regions each with a unique `aria-label`, one `main`, `footer` (contentinfo), `aside` (complementary) labeled, `form`/`search` landmarks labeled; no content outside landmarks                 | 1.3.1, 2.4.1 | A, M |
-| NFR-AXS-008 | Layout works in portrait and landscape; no orientation lock except where essential (e.g., a proctoring camera check explains it)                                                                                                      | 1.3.4        | M    |
-| NFR-AXS-009 | Input purpose is exposed with `autocomplete` tokens on fields collecting user data                                                                                                                                                    | 1.3.5        | A    |
-| NFR-AXS-010 | Information is never conveyed by color alone (status, validation, selection, charts, links, required)                                                                                                                                 | 1.4.1        | M    |
-| NFR-AXS-011 | No audio plays automatically for more than 3 seconds; media has pause, stop and volume controls                                                                                                                                       | 1.4.2        | M    |
-| NFR-AXS-012 | Text contrast at least 4.5:1 (3:1 for large text 24 px or 18.66 px bold) in light, dark and high-contrast themes, including text over images and gradients (use scrims)                                                               | 1.4.3        | A, M |
-| NFR-AXS-013 | Text resizes to 200 percent without loss of content or function and without assistive tech; no `maximum-scale`/`user-scalable=no`                                                                                                     | 1.4.4        | M    |
-| NFR-AXS-014 | No text as images except logos                                                                                                                                                                                                        | 1.4.5        | A, M |
-| NFR-AXS-015 | Reflow: at 320 CSS px width (400 percent zoom of 1280) content scrolls in one direction only, except data tables, code editors, maps and charts which scroll horizontally inside a labeled container with a visible scroll affordance | 1.4.10       | M    |
-| NFR-AXS-016 | Non-text contrast at least 3:1 for UI component boundaries needed to identify the control (inputs, checkboxes, buttons with border), states (focus, selected), and meaningful graphics                                                | 1.4.11       | A, M |
-| NFR-AXS-017 | Text spacing overrides (1.5 line height, 2 em paragraph spacing, 0.12 em letter, 0.16 em word) cause no loss of content                                                                                                               | 1.4.12       | M    |
-| NFR-AXS-018 | Content on hover or focus (tooltips, popovers, hover cards) is dismissible (`Esc`), hoverable, and persistent until dismissed or invalid                                                                                              | 1.4.13       | M    |
+| Id | Requirement | SC | Test |
+| --- | --- | --- | --- |
+| NFR-AXS-001 | Every non-decorative image, icon-only control and chart has a text alternative; decorative images have `alt=""` or `aria-hidden` | 1.1.1 | A, M |
+| NFR-AXS-002 | Prerecorded video has synchronized captions (human-verified for course content; auto captions allowed for user chat and interview recordings marked "auto-generated") and a transcript; prerecorded audio has a transcript | 1.2.1, 1.2.2 | M |
+| NFR-AXS-003 | Prerecorded video with meaningful visuals has audio description or a text alternative that conveys the same information | 1.2.3, 1.2.5 | M |
+| NFR-AXS-004 | Live events (webinars, live sessions) provide captions (live auto captions minimum; CART on request for institutional events) | 1.2.4 | M |
+| NFR-AXS-005 | Reading order and meaning survive CSS removal: headings, lists, tables, forms are native structures | 1.3.1 | A, M |
+| NFR-AXS-006 | Exactly one `h1` per route; heading levels never skip downward (h2 then h4 is a failure); headings describe sections | 1.3.1, 2.4.6 | A, M |
+| NFR-AXS-007 | Landmarks: one `header` (banner), `nav` regions each with a unique `aria-label`, one `main`, `footer` (contentinfo), `aside` (complementary) labeled, `form`/`search` landmarks labeled; no content outside landmarks | 1.3.1, 2.4.1 | A, M |
+| NFR-AXS-008 | Layout works in portrait and landscape; no orientation lock except where essential (e.g., a proctoring camera check explains it) | 1.3.4 | M |
+| NFR-AXS-009 | Input purpose is exposed with `autocomplete` tokens on fields collecting user data | 1.3.5 | A |
+| NFR-AXS-010 | Information is never conveyed by color alone (status, validation, selection, charts, links, required) | 1.4.1 | M |
+| NFR-AXS-011 | No audio plays automatically for more than 3 seconds; media has pause, stop and volume controls | 1.4.2 | M |
+| NFR-AXS-012 | Text contrast at least 4.5:1 (3:1 for large text 24 px or 18.66 px bold) in light, dark and high-contrast themes, including text over images and gradients (use scrims) | 1.4.3 | A, M |
+| NFR-AXS-013 | Text resizes to 200 percent without loss of content or function and without assistive tech; no `maximum-scale`/`user-scalable=no` | 1.4.4 | M |
+| NFR-AXS-014 | No text as images except logos | 1.4.5 | A, M |
+| NFR-AXS-015 | Reflow: at 320 CSS px width (400 percent zoom of 1280) content scrolls in one direction only, except data tables, code editors, maps and charts which scroll horizontally inside a labeled container with a visible scroll affordance | 1.4.10 | M |
+| NFR-AXS-016 | Non-text contrast at least 3:1 for UI component boundaries needed to identify the control (inputs, checkboxes, buttons with border), states (focus, selected), and meaningful graphics | 1.4.11 | A, M |
+| NFR-AXS-017 | Text spacing overrides (1.5 line height, 2 em paragraph spacing, 0.12 em letter, 0.16 em word) cause no loss of content | 1.4.12 | M |
+| NFR-AXS-018 | Content on hover or focus (tooltips, popovers, hover cards) is dismissible (`Esc`), hoverable, and persistent until dismissed or invalid | 1.4.13 | M |
 
 #### 2.2 Operable
 
-| Id          | Requirement                                                                                                                                                                                                                                                 | SC                   | Test |
-| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | ---- |
-| NFR-AXS-019 | All functionality is operable by keyboard alone with no timing requirement on individual keystrokes; no keyboard traps (including embedded players and editors)                                                                                             | 2.1.1, 2.1.2         | M    |
-| NFR-AXS-020 | Single-character shortcuts can be turned off or remapped, or are active only on focus of the relevant component                                                                                                                                             | 2.1.4                | M    |
-| NFR-AXS-021 | Time limits (assessments, checkout, sessions, invitations) can be turned off, adjusted or extended, except where essential (assessment timers are handled by accommodations, section 11); users are warned 60 s before session timeout with a way to extend | 2.2.1                | M    |
-| NFR-AXS-022 | Moving, blinking or auto-updating content that starts automatically and lasts over 5 s can be paused, stopped or hidden; no flashing over 3 per second                                                                                                      | 2.2.2, 2.3.1         | M    |
-| NFR-AXS-023 | Interruptions (notifications, toasts, real-time updates) can be postponed or suppressed: notification preferences, quiet hours, and a "Pause live updates" control on feeds                                                                                 | 2.2.4 (AAA, adopted) | M    |
-| NFR-AXS-024 | Re-authentication after session expiry preserves entered data                                                                                                                                                                                               | 2.2.5 (AAA, adopted) | M    |
-| NFR-AXS-025 | Skip link and landmarks allow bypass of repeated blocks                                                                                                                                                                                                     | 2.4.1                | M    |
-| NFR-AXS-026 | Every page has a unique descriptive title (`01` section 9.2)                                                                                                                                                                                                | 2.4.2                | A    |
-| NFR-AXS-027 | Focus order is meaningful and follows visual order; no positive `tabindex`                                                                                                                                                                                  | 2.4.3                | A, M |
-| NFR-AXS-028 | Link purpose is clear from text or its context; no bare "click here" or "read more"                                                                                                                                                                         | 2.4.4                | A, M |
-| NFR-AXS-029 | Multiple ways to find a page: navigation, search, command palette, sitemap (footer link)                                                                                                                                                                    | 2.4.5                | M    |
-| NFR-AXS-030 | Visible focus on every interactive element, 2 px ring with 2 px offset and at least 3:1 change of contrast (the ring spec in `02` section 3.8)                                                                                                              | 2.4.7, 2.4.13        | A, M |
-| NFR-AXS-031 | Focus is not obscured by sticky headers, bars, cookie banners or the bottom tab bar: scroll-padding equals the sticky height plus 8 px; a focused element is at least partially visible (target: fully)                                                     | 2.4.11               | M    |
-| NFR-AXS-032 | Pointer gestures with paths (swipe, pinch, drag) have single-pointer alternatives (buttons)                                                                                                                                                                 | 2.5.1, 2.5.7         | M    |
-| NFR-AXS-033 | Pointer actions fire on `up` not `down`, and can be aborted by moving away before release                                                                                                                                                                   | 2.5.2                | M    |
-| NFR-AXS-034 | Visible label text is contained in the accessible name (voice control)                                                                                                                                                                                      | 2.5.3                | A, M |
-| NFR-AXS-035 | Motion actuation (shake, tilt) is never the only way; no such features are planned                                                                                                                                                                          | 2.5.4                | M    |
-| NFR-AXS-036 | Target size at least 24 by 24 CSS px (AA) and at least 44 by 44 on coarse pointers (product standard); inline links in text are exempt                                                                                                                      | 2.5.8, 2.5.5         | A, M |
+| Id | Requirement | SC | Test |
+| --- | --- | --- | --- |
+| NFR-AXS-019 | All functionality is operable by keyboard alone with no timing requirement on individual keystrokes; no keyboard traps (including embedded players and editors) | 2.1.1, 2.1.2 | M |
+| NFR-AXS-020 | Single-character shortcuts can be turned off or remapped, or are active only on focus of the relevant component | 2.1.4 | M |
+| NFR-AXS-021 | Time limits (assessments, checkout, sessions, invitations) can be turned off, adjusted or extended, except where essential (assessment timers are handled by accommodations, section 11); users are warned 60 s before session timeout with a way to extend | 2.2.1 | M |
+| NFR-AXS-022 | Moving, blinking or auto-updating content that starts automatically and lasts over 5 s can be paused, stopped or hidden; no flashing over 3 per second | 2.2.2, 2.3.1 | M |
+| NFR-AXS-023 | Interruptions (notifications, toasts, real-time updates) can be postponed or suppressed: notification preferences, quiet hours, and a "Pause live updates" control on feeds | 2.2.4 (AAA, adopted) | M |
+| NFR-AXS-024 | Re-authentication after session expiry preserves entered data | 2.2.5 (AAA, adopted) | M |
+| NFR-AXS-025 | Skip link and landmarks allow bypass of repeated blocks | 2.4.1 | M |
+| NFR-AXS-026 | Every page has a unique descriptive title (`01` section 9.2) | 2.4.2 | A |
+| NFR-AXS-027 | Focus order is meaningful and follows visual order; no positive `tabindex` | 2.4.3 | A, M |
+| NFR-AXS-028 | Link purpose is clear from text or its context; no bare "click here" or "read more" | 2.4.4 | A, M |
+| NFR-AXS-029 | Multiple ways to find a page: navigation, search, command palette, sitemap (footer link) | 2.4.5 | M |
+| NFR-AXS-030 | Visible focus on every interactive element, 2 px ring with 2 px offset and at least 3:1 change of contrast (the ring spec in `02` section 3.8) | 2.4.7, 2.4.13 | A, M |
+| NFR-AXS-031 | Focus is not obscured by sticky headers, bars, cookie banners or the bottom tab bar: scroll-padding equals the sticky height plus 8 px; a focused element is at least partially visible (target: fully) | 2.4.11 | M |
+| NFR-AXS-032 | Pointer gestures with paths (swipe, pinch, drag) have single-pointer alternatives (buttons) | 2.5.1, 2.5.7 | M |
+| NFR-AXS-033 | Pointer actions fire on `up` not `down`, and can be aborted by moving away before release | 2.5.2 | M |
+| NFR-AXS-034 | Visible label text is contained in the accessible name (voice control) | 2.5.3 | A, M |
+| NFR-AXS-035 | Motion actuation (shake, tilt) is never the only way; no such features are planned | 2.5.4 | M |
+| NFR-AXS-036 | Target size at least 24 by 24 CSS px (AA) and at least 44 by 44 on coarse pointers (product standard); inline links in text are exempt | 2.5.8, 2.5.5 | A, M |
 
 #### 2.3 Understandable
 
-| Id          | Requirement                                                                                                                                                                                                                                | SC           | Test |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------ | ---- |
-| NFR-AXS-037 | Page language set (`lang` on `html`), language of parts set (`lang` on foreign passages, names of courses in another language)                                                                                                             | 3.1.1, 3.1.2 | A    |
-| NFR-AXS-038 | Focus or input never causes an unexpected context change (no auto-submit on select, no auto-advance on OTP unless it can be reversed and is announced)                                                                                     | 3.2.1, 3.2.2 | M    |
-| NFR-AXS-039 | Navigation and identifying components are consistent across pages in a workspace                                                                                                                                                           | 3.2.3, 3.2.4 | M    |
-| NFR-AXS-040 | Help (Help menu, contact support, shortcuts) appears in the same relative location on every page                                                                                                                                           | 3.2.6        | M    |
-| NFR-AXS-041 | Errors are identified in text, associated with fields, with suggestions where known; error summary on submit (`03` section 3.5)                                                                                                            | 3.3.1, 3.3.3 | A, M |
-| NFR-AXS-042 | Labels or instructions provided for every input; format hints in text                                                                                                                                                                      | 3.3.2        | A, M |
-| NFR-AXS-043 | Legal, financial, data-submitting actions are reversible, checked or confirmed: submit application has Review step and Withdraw; payments have review and confirm; assessments have a review screen before submit                          | 3.3.4        | M    |
-| NFR-AXS-044 | Previously entered information is auto-populated or selectable, not requested again in the same process (shipping/billing same as, application answers reuse, profile data prefilled)                                                      | 3.3.7        | M    |
-| NFR-AXS-045 | Authentication has no cognitive function test: password managers and paste work, passkeys and email links supported; CAPTCHA, if ever used, offers a non-cognitive alternative; OTP fields accept paste and `autocomplete="one-time-code"` | 3.3.8        | M    |
+| Id | Requirement | SC | Test |
+| --- | --- | --- | --- |
+| NFR-AXS-037 | Page language set (`lang` on `html`), language of parts set (`lang` on foreign passages, names of courses in another language) | 3.1.1, 3.1.2 | A |
+| NFR-AXS-038 | Focus or input never causes an unexpected context change (no auto-submit on select, no auto-advance on OTP unless it can be reversed and is announced) | 3.2.1, 3.2.2 | M |
+| NFR-AXS-039 | Navigation and identifying components are consistent across pages in a workspace | 3.2.3, 3.2.4 | M |
+| NFR-AXS-040 | Help (Help menu, contact support, shortcuts) appears in the same relative location on every page | 3.2.6 | M |
+| NFR-AXS-041 | Errors are identified in text, associated with fields, with suggestions where known; error summary on submit (`03` section 3.5) | 3.3.1, 3.3.3 | A, M |
+| NFR-AXS-042 | Labels or instructions provided for every input; format hints in text | 3.3.2 | A, M |
+| NFR-AXS-043 | Legal, financial, data-submitting actions are reversible, checked or confirmed: submit application has Review step and Withdraw; payments have review and confirm; assessments have a review screen before submit | 3.3.4 | M |
+| NFR-AXS-044 | Previously entered information is auto-populated or selectable, not requested again in the same process (shipping/billing same as, application answers reuse, profile data prefilled) | 3.3.7 | M |
+| NFR-AXS-045 | Authentication has no cognitive function test: password managers and paste work, passkeys and email links supported; CAPTCHA, if ever used, offers a non-cognitive alternative; OTP fields accept paste and `autocomplete="one-time-code"` | 3.3.8 | M |
 
 #### 2.4 Robust
 
-| Id          | Requirement                                                                                                                                          | SC            | Test  |
-| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ----- |
-| NFR-AXS-046 | Valid, unique ids; no duplicate attributes; ARIA roles, states and properties valid for their element; accessible name for every interactive element | 4.1.2         | A     |
-| NFR-AXS-047 | Status messages (saved, results count, errors, new content) are exposed through live regions without moving focus                                    | 4.1.3         | A, AT |
-| NFR-AXS-048 | First rule of ARIA: use native elements; custom widgets follow WAI-ARIA Authoring Practices patterns (as listed in the component catalogue)          | 4.1.2         | M     |
-| NFR-AXS-049 | Pages work in forced-colors mode (Windows High Contrast) and with user stylesheets                                                                   | 1.4.3, 1.4.11 | M     |
+| Id | Requirement | SC | Test |
+| --- | --- | --- | --- |
+| NFR-AXS-046 | Valid, unique ids; no duplicate attributes; ARIA roles, states and properties valid for their element; accessible name for every interactive element | 4.1.2 | A |
+| NFR-AXS-047 | Status messages (saved, results count, errors, new content) are exposed through live regions without moving focus | 4.1.3 | A, AT |
+| NFR-AXS-048 | First rule of ARIA: use native elements; custom widgets follow WAI-ARIA Authoring Practices patterns (as listed in the component catalogue) | 4.1.2 | M |
+| NFR-AXS-049 | Pages work in forced-colors mode (Windows High Contrast) and with user stylesheets | 1.4.3, 1.4.11 | M |
 
 ### 3. Keyboard maps
 
 #### 3.1 Global
 
-| Keys                                                 | Action                                               | Context                                                                                      |
-| ---------------------------------------------------- | ---------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `Tab` / `Shift Tab`                                  | Next / previous focusable element                    | Everywhere                                                                                   |
-| `Ctrl K` / `Cmd K`                                   | Open command palette                                 | Not while the rich text editor has focus where `Ctrl K` is link (editor uses `Ctrl Shift K`) |
-| `/`                                                  | Open palette in search                               | Not in editable elements                                                                     |
-| `?`                                                  | Shortcut help                                        | Not in editable elements                                                                     |
-| `g` then `d`, `j`, `a`, `l`, `m`, `n`, `s`, `w`, `p` | Navigate (see `01` section 8.5)                      | Not in editable elements; disableable                                                        |
-| `c`                                                  | Open the New menu                                    | Not in editable elements; disableable                                                        |
-| `Esc`                                                | Close the topmost overlay, cancel drag, clear search | Everywhere                                                                                   |
-| `Alt T`                                              | Focus the toast stack                                | When a toast exists                                                                          |
-| `Alt F10`                                            | Focus the toolbar of the current editor              | Editors                                                                                      |
+| Keys | Action | Context |
+| --- | --- | --- |
+| `Tab` / `Shift Tab` | Next / previous focusable element | Everywhere |
+| `Ctrl K` / `Cmd K` | Open command palette | Not while the rich text editor has focus where `Ctrl K` is link (editor uses `Ctrl Shift K`) |
+| `/` | Open palette in search | Not in editable elements |
+| `?` | Shortcut help | Not in editable elements |
+| `g` then `d`, `j`, `a`, `l`, `m`, `n`, `s`, `w`, `p` | Navigate (see `01` section 8.5) | Not in editable elements; disableable |
+| `c` | Open the New menu | Not in editable elements; disableable |
+| `Esc` | Close the topmost overlay, cancel drag, clear search | Everywhere |
+| `Alt T` | Focus the toast stack | When a toast exists |
+| `Alt F10` | Focus the toolbar of the current editor | Editors |
 
 #### 3.2 Widgets
 
-| Widget                        | Keys                                                                                                                                                                    |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Button                        | `Enter`, `Space`                                                                                                                                                        |
-| Link                          | `Enter`                                                                                                                                                                 |
-| Checkbox                      | `Space` toggles                                                                                                                                                         |
-| Radio group                   | Arrows move and select; `Tab` enters on selected                                                                                                                        |
-| Switch                        | `Space` toggles                                                                                                                                                         |
-| Select (custom) / Combobox    | `Down`/`Up` open and move; `Alt Down` open; `Enter` choose; `Esc` close; `Home/End`; type-ahead; `Tab` leaves                                                           |
-| Menu                          | `Enter`/`Space`/`Down` open; arrows move; `Home/End`; type-ahead; `Esc` close; `Right` opens submenu, `Left` closes                                                     |
-| Tabs                          | `Left/Right` move; `Home/End`; `Enter/Space` activate (manual activation)                                                                                               |
-| Dialog                        | `Tab` cycles within; `Esc` closes (except forced decisions); focus returns to trigger                                                                                   |
-| Drawer (non-modal)            | `Esc` closes; `Tab` leaves drawer into the page naturally                                                                                                               |
-| Accordion                     | `Enter/Space` toggle; optional `Up/Down` between headers, `Home/End`                                                                                                    |
-| Tree                          | `Up/Down`; `Right` expand or enter; `Left` collapse or parent; `Home/End`; `*` expand siblings; type-ahead                                                              |
-| Table (plain)                 | `Tab` between interactive cells                                                                                                                                         |
-| Data grid (interactive cells) | Arrows move cell focus; `Home/End` row start/end; `Ctrl Home/End` grid start/end; `PageUp/PageDown`; `Enter` edit; `Esc` cancel edit; `Space` select row                |
-| Calendar grid                 | Arrows day/week; `PageUp/PageDown` month; `Shift PageUp/PageDown` year; `Home/End` week start/end; `Enter` select                                                       |
-| Slider                        | Arrows step; `PageUp/PageDown` big step; `Home/End` bounds                                                                                                              |
-| Kanban                        | `Space` pick up/drop; arrows move; `Esc` cancel                                                                                                                         |
-| Chat                          | `Enter` send (setting), `Shift Enter` newline, `Up` edit last message when composer empty, `Esc` clear reply                                                            |
-| Media player                  | See `03` section 14.2                                                                                                                                                   |
-| Code editor                   | `Esc` then `Tab` leaves editor; `Ctrl Enter` run; `Ctrl S` save draft; `F1` command help                                                                                |
-| Assessment runner             | `Alt N` next question, `Alt P` previous, `Alt F` flag for review, `Alt Q` question list, `Alt H` hide/show timer (visual) [PROP]; none conflict with screen reader keys |
+| Widget | Keys |
+| --- | --- |
+| Button | `Enter`, `Space` |
+| Link | `Enter` |
+| Checkbox | `Space` toggles |
+| Radio group | Arrows move and select; `Tab` enters on selected |
+| Switch | `Space` toggles |
+| Select (custom) / Combobox | `Down`/`Up` open and move; `Alt Down` open; `Enter` choose; `Esc` close; `Home/End`; type-ahead; `Tab` leaves |
+| Menu | `Enter`/`Space`/`Down` open; arrows move; `Home/End`; type-ahead; `Esc` close; `Right` opens submenu, `Left` closes |
+| Tabs | `Left/Right` move; `Home/End`; `Enter/Space` activate (manual activation) |
+| Dialog | `Tab` cycles within; `Esc` closes (except forced decisions); focus returns to trigger |
+| Drawer (non-modal) | `Esc` closes; `Tab` leaves drawer into the page naturally |
+| Accordion | `Enter/Space` toggle; optional `Up/Down` between headers, `Home/End` |
+| Tree | `Up/Down`; `Right` expand or enter; `Left` collapse or parent; `Home/End`; `*` expand siblings; type-ahead |
+| Table (plain) | `Tab` between interactive cells |
+| Data grid (interactive cells) | Arrows move cell focus; `Home/End` row start/end; `Ctrl Home/End` grid start/end; `PageUp/PageDown`; `Enter` edit; `Esc` cancel edit; `Space` select row |
+| Calendar grid | Arrows day/week; `PageUp/PageDown` month; `Shift PageUp/PageDown` year; `Home/End` week start/end; `Enter` select |
+| Slider | Arrows step; `PageUp/PageDown` big step; `Home/End` bounds |
+| Kanban | `Space` pick up/drop; arrows move; `Esc` cancel |
+| Chat | `Enter` send (setting), `Shift Enter` newline, `Up` edit last message when composer empty, `Esc` clear reply |
+| Media player | See `03` section 14.2 |
+| Code editor | `Esc` then `Tab` leaves editor; `Ctrl Enter` run; `Ctrl S` save draft; `F1` command help |
+| Assessment runner | `Alt N` next question, `Alt P` previous, `Alt F` flag for review, `Alt Q` question list, `Alt H` hide/show timer (visual) [PROP]; none conflict with screen reader keys |
 
 ### 4. Focus management
 
-| Situation                                           | Where focus goes                                                                          | Announcement                                      |
-| --------------------------------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| Route change (client navigation)                    | The route's `h1` (`tabindex="-1"`)                                                        | "{Page name}" polite (and document title updated) |
-| Query or tab change within a page                   | Stays on the control used                                                                 | Results count or tab panel label                  |
-| Dialog or alert dialog opens                        | First focusable element, or title when content is long or the first action is destructive | Dialog name via role                              |
-| Dialog closes                                       | The trigger; if removed, nearest logical element (list heading)                           | none                                              |
-| Drawer opens (non-modal)                            | The drawer's title (`tabindex="-1"`)                                                      | Label                                             |
-| Drawer closes                                       | The invoking row or button                                                                | none                                              |
-| Menu or popover closes                              | Its trigger                                                                               | none                                              |
-| Toast appears                                       | Not moved                                                                                 | Status/alert                                      |
-| Inline item added to a list                         | The new item (or its first control)                                                       | "{Item} added" polite                             |
-| Inline item deleted                                 | The next item, or the previous if last, or the list heading if empty                      | "{Item} deleted. Undo available"                  |
-| Item expands (accordion, details)                   | Stays on the toggle                                                                       | State by `aria-expanded`                          |
-| Form submit with errors                             | The error summary heading                                                                 | Alert                                             |
-| Form submit success (page)                          | Success heading or the next screen's `h1`                                                 | Polite                                            |
-| Wizard step change                                  | Step heading                                                                              | "Step 3 of 5: {name}"                             |
-| Pagination                                          | Results heading                                                                           | "Page N of M"                                     |
-| Infinite scroll load more                           | Stays; new items follow the last focused item in DOM order                                | "{n} more items loaded"                           |
-| Search palette opens/closes                         | Input / trigger                                                                           | Count of results                                  |
-| Session expiry modal                                | The Sign in button                                                                        | Alert                                             |
-| Workspace switch                                    | Page `h1`                                                                                 | "Switched to {Workspace}"                         |
-| Skip link used                                      | `main` (`tabindex="-1"`)                                                                  | none                                              |
-| Page with live update replacing the focused element | The nearest stable ancestor; never `body`                                                 | Polite                                            |
+| Situation | Where focus goes | Announcement |
+| --- | --- | --- |
+| Route change (client navigation) | The route's `h1` (`tabindex="-1"`) | "{Page name}" polite (and document title updated) |
+| Query or tab change within a page | Stays on the control used | Results count or tab panel label |
+| Dialog or alert dialog opens | First focusable element, or title when content is long or the first action is destructive | Dialog name via role |
+| Dialog closes | The trigger; if removed, nearest logical element (list heading) | none |
+| Drawer opens (non-modal) | The drawer's title (`tabindex="-1"`) | Label |
+| Drawer closes | The invoking row or button | none |
+| Menu or popover closes | Its trigger | none |
+| Toast appears | Not moved | Status/alert |
+| Inline item added to a list | The new item (or its first control) | "{Item} added" polite |
+| Inline item deleted | The next item, or the previous if last, or the list heading if empty | "{Item} deleted. Undo available" |
+| Item expands (accordion, details) | Stays on the toggle | State by `aria-expanded` |
+| Form submit with errors | The error summary heading | Alert |
+| Form submit success (page) | Success heading or the next screen's `h1` | Polite |
+| Wizard step change | Step heading | "Step 3 of 5: {name}" |
+| Pagination | Results heading | "Page N of M" |
+| Infinite scroll load more | Stays; new items follow the last focused item in DOM order | "{n} more items loaded" |
+| Search palette opens/closes | Input / trigger | Count of results |
+| Session expiry modal | The Sign in button | Alert |
+| Workspace switch | Page `h1` | "Switched to {Workspace}" |
+| Skip link used | `main` (`tabindex="-1"`) | none |
+| Page with live update replacing the focused element | The nearest stable ancestor; never `body` | Polite |
 
 Rules:
 
@@ -2579,15 +2579,15 @@ Rules:
 
 #### 5.4 Assistive technology matrix (supported and tested)
 
-| Platform | AT and browser                                                                                                    | Frequency                                            |
-| -------- | ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| Windows  | NVDA with Firefox and Chrome                                                                                      | Every release (critical flows), per component change |
-| Windows  | JAWS with Chrome                                                                                                  | Every release for critical flows                     |
-| macOS    | VoiceOver with Safari                                                                                             | Every release                                        |
-| iOS      | VoiceOver with Safari (and installed PWA)                                                                         | Every release                                        |
-| Android  | TalkBack with Chrome (and installed PWA)                                                                          | Every release                                        |
-| Cross    | Voice control: Dragon, iOS Voice Control, Android Voice Access                                                    | Quarterly spot checks on critical flows              |
-| Cross    | Switch access, keyboard-only, screen magnifiers (ZoomText, OS magnifier), Windows High Contrast, 200 percent text | Quarterly and per release for changed components     |
+| Platform | AT and browser | Frequency |
+| --- | --- | --- |
+| Windows | NVDA with Firefox and Chrome | Every release (critical flows), per component change |
+| Windows | JAWS with Chrome | Every release for critical flows |
+| macOS | VoiceOver with Safari | Every release |
+| iOS | VoiceOver with Safari (and installed PWA) | Every release |
+| Android | TalkBack with Chrome (and installed PWA) | Every release |
+| Cross | Voice control: Dragon, iOS Voice Control, Android Voice Access | Quarterly spot checks on critical flows |
+| Cross | Switch access, keyboard-only, screen magnifiers (ZoomText, OS magnifier), Windows High Contrast, 200 percent text | Quarterly and per release for changed components |
 
 Critical flows (must pass in the matrix every release): sign up and sign in with MFA, onboarding, profile edit, search and apply to a job, application tracking, add evidence, take a course lesson with video, take an assessment (timed, coding, quiz), join an interview, messaging, employer pipeline review (list view), post a job, settings including consent and accessibility, checkout.
 
@@ -2629,23 +2629,23 @@ Critical flows (must pass in the matrix every release): sign up and sign in with
 
 ### 9. Localization, RTL and internationalization
 
-| Topic                      | Requirement                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Locale model               | Locale = language + region (`en-US`, `en-GB`, `hi-IN`, `ar-AE`). Language, date, number, currency, time zone and first day of week are separate settings with defaults from the locale; guests: `Accept-Language`                                                                                                                                                                                                                                                                                                                            |
-| Initial language set       | `OD-AXS-03` decides launch languages; the system must support any left-to-right and right-to-left language without layout changes; `en-US` is source. [DEC-REQ]                                                                                                                                                                                                                                                                                                                                                                              |
-| Strings                    | No concatenated sentences; ICU MessageFormat for plurals, gender and select; no text in images; no hard-coded date, number or currency formats; keys have translator comments and context; maximum expansion budget 40 percent (German, Finnish) and 30 percent shrink tolerance (CJK) in layout tests                                                                                                                                                                                                                                       |
-| RTL                        | Logical CSS properties (`margin-inline-start`, `padding-inline`, `inset-inline`, `text-align: start`); `dir="rtl"` on `html`; mirror layout, nav, progress, carousels, breadcrumb separators, and directional icons (list in `02` section 5); do not mirror media controls (play, volume), logos, clocks, numerals or checkmarks; horizontal time axes in charts do mirror in RTL (time flows with the writing direction); embedded LTR text (emails, URLs, code, phone numbers) isolated with `<bdi>` or `dir="auto"`; test with pseudo-RTL |
-| Bidirectional text         | User-generated text uses `dir="auto"`; names with mixed scripts display correctly; truncation by logical end                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| Fonts                      | Fallback stacks per script (`02` section 3.5); line height 1.6 for scripts with tall glyphs (Devanagari, Thai, Arabic); no letter-spacing on Arabic and Indic scripts (breaks ligatures)                                                                                                                                                                                                                                                                                                                                                     |
-| Input                      | Name fields accept all scripts; no ASCII-only validation; IME composition respected (do not validate or transform during composition events); keyboard shortcuts documented per layout and avoiding conflicts (e.g., `/` and `?` need Shift on some layouts, so every shortcut has a menu equivalent)                                                                                                                                                                                                                                        |
-| Dates and time zones       | Store UTC (instants) or ISO dates (dates); display in user zone with explicit zone for events; relative times localized; calendar systems: Gregorian default, other calendars display optional [PROP]                                                                                                                                                                                                                                                                                                                                        |
-| Numbers and money          | Locale digits (Western or Eastern Arabic-Indic) by user choice; currency by listing currency; no conversions without labeling rates and date                                                                                                                                                                                                                                                                                                                                                                                                 |
-| Names and addresses        | Single full-name field plus optional preferred name; pronouns optional free text plus list; address formats by country; no required middle name, last name, state                                                                                                                                                                                                                                                                                                                                                                            |
-| Sorting and search         | Locale-aware collation (ICU) and accent-insensitive search where appropriate; transliteration-aware search for names [PROP]                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| Content localization       | Job posts, course content, profile content are authored in a language; each has a `language` attribute; the UI offers "Translate" machine translation labeled "Machine translated" with "Show original"; no silent translation                                                                                                                                                                                                                                                                                                               |
-| Legal text                 | Legal documents exist per jurisdiction; the version shown matches the user's region; translations marked as convenience unless legally binding                                                                                                                                                                                                                                                                                                                                                                                               |
-| Pseudo-localization        | CI runs pseudo-locale (expanded, accented) and pseudo-RTL snapshots; any hard-coded string appearing unaccented fails the build                                                                                                                                                                                                                                                                                                                                                                                                              |
-| Accessibility and language | `lang` attributes accurate; screen reader pronunciation of names supported by phonetic hints (optional "How to pronounce my name" field on profile, audio clip optional) [PROP]                                                                                                                                                                                                                                                                                                                                                              |
+| Topic | Requirement |
+| --- | --- |
+| Locale model | Locale = language + region (`en-US`, `en-GB`, `hi-IN`, `ar-AE`). Language, date, number, currency, time zone and first day of week are separate settings with defaults from the locale; guests: `Accept-Language` |
+| Initial language set | `OD-AXS-03` decides launch languages; the system must support any left-to-right and right-to-left language without layout changes; `en-US` is source. [DEC-REQ] |
+| Strings | No concatenated sentences; ICU MessageFormat for plurals, gender and select; no text in images; no hard-coded date, number or currency formats; keys have translator comments and context; maximum expansion budget 40 percent (German, Finnish) and 30 percent shrink tolerance (CJK) in layout tests |
+| RTL | Logical CSS properties (`margin-inline-start`, `padding-inline`, `inset-inline`, `text-align: start`); `dir="rtl"` on `html`; mirror layout, nav, progress, carousels, breadcrumb separators, and directional icons (list in `02` section 5); do not mirror media controls (play, volume), logos, clocks, numerals or checkmarks; horizontal time axes in charts do mirror in RTL (time flows with the writing direction); embedded LTR text (emails, URLs, code, phone numbers) isolated with `<bdi>` or `dir="auto"`; test with pseudo-RTL |
+| Bidirectional text | User-generated text uses `dir="auto"`; names with mixed scripts display correctly; truncation by logical end |
+| Fonts | Fallback stacks per script (`02` section 3.5); line height 1.6 for scripts with tall glyphs (Devanagari, Thai, Arabic); no letter-spacing on Arabic and Indic scripts (breaks ligatures) |
+| Input | Name fields accept all scripts; no ASCII-only validation; IME composition respected (do not validate or transform during composition events); keyboard shortcuts documented per layout and avoiding conflicts (e.g., `/` and `?` need Shift on some layouts, so every shortcut has a menu equivalent) |
+| Dates and time zones | Store UTC (instants) or ISO dates (dates); display in user zone with explicit zone for events; relative times localized; calendar systems: Gregorian default, other calendars display optional [PROP] |
+| Numbers and money | Locale digits (Western or Eastern Arabic-Indic) by user choice; currency by listing currency; no conversions without labeling rates and date |
+| Names and addresses | Single full-name field plus optional preferred name; pronouns optional free text plus list; address formats by country; no required middle name, last name, state |
+| Sorting and search | Locale-aware collation (ICU) and accent-insensitive search where appropriate; transliteration-aware search for names [PROP] |
+| Content localization | Job posts, course content, profile content are authored in a language; each has a `language` attribute; the UI offers "Translate" machine translation labeled "Machine translated" with "Show original"; no silent translation |
+| Legal text | Legal documents exist per jurisdiction; the version shown matches the user's region; translations marked as convenience unless legally binding |
+| Pseudo-localization | CI runs pseudo-locale (expanded, accented) and pseudo-RTL snapshots; any hard-coded string appearing unaccented fails the build |
+| Accessibility and language | `lang` attributes accurate; screen reader pronunciation of names supported by phonetic hints (optional "How to pronounce my name" field on profile, audio clip optional) [PROP] |
 
 ### 10. Plain language and readability
 
@@ -2669,28 +2669,28 @@ Owned jointly with ASM, INT, SET (accommodation profile) and TSF; defined here a
 
 #### 11.2 Assessment runner requirements
 
-| Area           | Requirement                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Time           | Total time and per-section time scale by the approved multiplier; timer displays the adjusted total; a pause feature for approved breaks (clock stops, audited); timer warnings are announced politely at configured thresholds; "Hide timer" hides the visual only; screen reader users can query remaining time on demand (`Alt R` or a "Time left" button announcing it)                                                                                                                                                                                                                                                                                                             |
-| Navigation     | All questions reachable by keyboard; question list landmark; flag-for-review; no content depends on hover; answer controls are native-semantic; previous/next never lose answers; save on every change                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| Area | Requirement |
+| --- | --- |
+| Time | Total time and per-section time scale by the approved multiplier; timer displays the adjusted total; a pause feature for approved breaks (clock stops, audited); timer warnings are announced politely at configured thresholds; "Hide timer" hides the visual only; screen reader users can query remaining time on demand (`Alt R` or a "Time left" button announcing it) |
+| Navigation | All questions reachable by keyboard; question list landmark; flag-for-review; no content depends on hover; answer controls are native-semantic; previous/next never lose answers; save on every change |
 | Question types | Multiple choice, multi-select: native radio and checkbox groups with `fieldset/legend`; short and long text: native fields, no paste restrictions unless integrity policy declares them (then disclosed up front and accommodations exempt screen reader users' paste needs); code: `CMP-CodeEditor` with plain-text mode; drag-ordering and matching questions have a keyboard and a select-based alternative; math: MathML or accessible LaTeX rendering with a text alternative; diagrams and images: required text alternative authored by the question writer, validated at publish; audio items: captions plus transcript; timed audio plays have replay allowed unless essential |
-| Proctoring     | Camera, microphone, screen share, lockdown browser, or AI flags are never a barrier without alternative: a human-proctored or integrity-by-design path is offered; proctoring software must work with screen readers and magnifiers or an alternative is provided; facial analysis is not used as a scoring or flagging input; lockdown tools that block assistive tech are not used for users with an approved screen reader accommodation                                                                                                                                                                                                                                             |
-| Environment    | Pre-check screen verifies keyboard, audio, camera, connection with clear instructions in text; no content flashing; can be taken on desktop or mobile where the format allows; the browser's zoom and text-size settings are honored; high contrast and dark theme available inside the runner                                                                                                                                                                                                                                                                                                                                                                                          |
-| Language       | Instructions and questions in plain language (grade 8 for instructions, content level as the test demands); one instruction per paragraph; examples for each answer format; glossary for test terms                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| Submission     | Review screen lists answered, unanswered, flagged; submit requires explicit confirmation; auto-submit at time end is announced assertively at 1 minute and at end; a technical failure grants a documented resume path (saved answers, restore session) without penalty; accidental close prompts (9.3)                                                                                                                                                                                                                                                                                                                                                                                 |
-| Results        | Results page is accessible, explains scores in text, and offers an alternative appeal or review path including a human review                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Proctoring | Camera, microphone, screen share, lockdown browser, or AI flags are never a barrier without alternative: a human-proctored or integrity-by-design path is offered; proctoring software must work with screen readers and magnifiers or an alternative is provided; facial analysis is not used as a scoring or flagging input; lockdown tools that block assistive tech are not used for users with an approved screen reader accommodation |
+| Environment | Pre-check screen verifies keyboard, audio, camera, connection with clear instructions in text; no content flashing; can be taken on desktop or mobile where the format allows; the browser's zoom and text-size settings are honored; high contrast and dark theme available inside the runner |
+| Language | Instructions and questions in plain language (grade 8 for instructions, content level as the test demands); one instruction per paragraph; examples for each answer format; glossary for test terms |
+| Submission | Review screen lists answered, unanswered, flagged; submit requires explicit confirmation; auto-submit at time end is announced assertively at 1 minute and at end; a technical failure grants a documented resume path (saved answers, restore session) without penalty; accidental close prompts (9.3) |
+| Results | Results page is accessible, explains scores in text, and offers an alternative appeal or review path including a human review |
 
 #### 11.3 Interview experience requirements
 
-| Area                          | Requirement                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Scheduling                    | Invitations include format (video, phone, in-person, text chat), expected duration, interviewer names and roles, and a one-click "Request accommodation or change format" action; format alternatives (audio-only, text-based chat, in-person) are available on request; time zones explicit; reschedule without penalty                                                                                                                                                            |
-| Pre-join                      | Test device screen with captions test; text description of what will happen; an option to join with camera off by default (camera is never required unless essential and declared)                                                                                                                                                                                                                                                                                                  |
-| Video room                    | Live captions (auto) toggle for all participants, visible and resizable; chat available and persisted for reference; raise hand; screen reader accessible controls (buttons labeled, state announced: "Microphone muted"); keyboard shortcuts documented (`Alt M` mute, `Alt V` video, `Alt C` captions, `Alt H` hand, `Alt L` leave with confirm); no auto-mute/unmute surprises; participants' names and roles shown in text; speaker highlighting is not conveyed by color alone |
-| Interpreters                  | Participants can add an interpreter (sign or spoken) as an additional guest with limited rights; interpreter video can be pinned; extra time buffer option                                                                                                                                                                                                                                                                                                                          |
-| Recording                     | Consent screen before recording and AI notes; refusal does not penalize the candidate; accessible consent text; accommodation-based requests to record for personal use are honored per policy                                                                                                                                                                                                                                                                                      |
-| Structured interview fairness | Interviewers see the same questions in a structured scorecard; scorecards display "Accommodations approved: extra time" as the effective adjustment only; guidance text reminds interviewers not to infer from disability disclosures; AI evaluation of voice, face, or video is not used for scoring                                                                                                                                                                               |
-| After                         | Transcript on request; feedback form accessible; candidate can submit comments on accessibility of the interview                                                                                                                                                                                                                                                                                                                                                                    |
+| Area | Requirement |
+| --- | --- |
+| Scheduling | Invitations include format (video, phone, in-person, text chat), expected duration, interviewer names and roles, and a one-click "Request accommodation or change format" action; format alternatives (audio-only, text-based chat, in-person) are available on request; time zones explicit; reschedule without penalty |
+| Pre-join | Test device screen with captions test; text description of what will happen; an option to join with camera off by default (camera is never required unless essential and declared) |
+| Video room | Live captions (auto) toggle for all participants, visible and resizable; chat available and persisted for reference; raise hand; screen reader accessible controls (buttons labeled, state announced: "Microphone muted"); keyboard shortcuts documented (`Alt M` mute, `Alt V` video, `Alt C` captions, `Alt H` hand, `Alt L` leave with confirm); no auto-mute/unmute surprises; participants' names and roles shown in text; speaker highlighting is not conveyed by color alone |
+| Interpreters | Participants can add an interpreter (sign or spoken) as an additional guest with limited rights; interpreter video can be pinned; extra time buffer option |
+| Recording | Consent screen before recording and AI notes; refusal does not penalize the candidate; accessible consent text; accommodation-based requests to record for personal use are honored per policy |
+| Structured interview fairness | Interviewers see the same questions in a structured scorecard; scorecards display "Accommodations approved: extra time" as the effective adjustment only; guidance text reminds interviewers not to infer from disability disclosures; AI evaluation of voice, face, or video is not used for scoring |
+| After | Transcript on request; feedback form accessible; candidate can submit comments on accessibility of the interview |
 
 #### 11.4 Rules
 
@@ -2703,23 +2703,23 @@ Owned jointly with ASM, INT, SET (accommodation profile) and TSF; defined here a
 
 A component or screen is not done until all apply. (Used by `07` and by the design system promotion rule.)
 
-| #   | Check                                                                                                                                   | Method |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| 1   | Operable with keyboard only; order and focus visible; keyboard map matches section 3.2                                                  | M      |
-| 2   | Focus managed per section 4 for open, close, add, remove                                                                                | M      |
-| 3   | Name, role, state, value exposed (inspect accessibility tree)                                                                           | M, A   |
-| 4   | Contrast: text 4.5:1, UI and graphics 3:1 in light, dark, HC                                                                            | A, M   |
-| 5   | Not color alone: status has icon or text                                                                                                | M      |
-| 6   | 200 percent text, 400 percent reflow at 320 px, text-spacing override: no loss                                                          | M      |
-| 7   | Targets 24 px minimum (44 on touch)                                                                                                     | A, M   |
-| 8   | Reduced motion respected; no flashing                                                                                                   | M      |
-| 9   | Screen reader pass (NVDA+Firefox, VoiceOver+Safari minimum): task completes, announcements correct, no duplicate or noisy announcements | AT     |
-| 10  | Forced colors pass                                                                                                                      | M      |
-| 11  | RTL pass (layout and icons)                                                                                                             | M      |
-| 12  | Touch: no hover-only function, gesture alternatives, tap targets                                                                        | M      |
-| 13  | States covered: loading, empty, error, disabled, readonly (as applicable) have accessible equivalents                                   | M      |
-| 14  | Copy: plain language, labels, errors with fixes, no color words ("click the red button")                                                | M      |
-| 15  | axe-core: zero violations in unit/integration test of the component and in each screen's e2e                                            | A      |
+| # | Check | Method |
+| --- | --- | --- |
+| 1 | Operable with keyboard only; order and focus visible; keyboard map matches section 3.2 | M |
+| 2 | Focus managed per section 4 for open, close, add, remove | M |
+| 3 | Name, role, state, value exposed (inspect accessibility tree) | M, A |
+| 4 | Contrast: text 4.5:1, UI and graphics 3:1 in light, dark, HC | A, M |
+| 5 | Not color alone: status has icon or text | M |
+| 6 | 200 percent text, 400 percent reflow at 320 px, text-spacing override: no loss | M |
+| 7 | Targets 24 px minimum (44 on touch) | A, M |
+| 8 | Reduced motion respected; no flashing | M |
+| 9 | Screen reader pass (NVDA+Firefox, VoiceOver+Safari minimum): task completes, announcements correct, no duplicate or noisy announcements | AT |
+| 10 | Forced colors pass | M |
+| 11 | RTL pass (layout and icons) | M |
+| 12 | Touch: no hover-only function, gesture alternatives, tap targets | M |
+| 13 | States covered: loading, empty, error, disabled, readonly (as applicable) have accessible equivalents | M |
+| 14 | Copy: plain language, labels, errors with fixes, no color words ("click the red button") | M |
+| 15 | axe-core: zero violations in unit/integration test of the component and in each screen's e2e | A |
 
 ### 13. Testing procedure
 
@@ -2758,31 +2758,31 @@ A component or screen is not done until all apply. (Used by `07` and by the desi
 
 #### 13.5 Defect severity and response
 
-| Severity    | Definition                                                                                            | Response target [PROP]                                                                                |
-| ----------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| S1 Blocker  | A user with a disability cannot complete a critical flow (apply, assessment, interview, sign in, pay) | Fix or provide an alternative within 2 business days; release stop for new releases touching the flow |
-| S2 Major    | A critical flow is possible but very hard, or a non-critical flow is blocked                          | Fix within the next release, at most 30 days                                                          |
-| S3 Moderate | Barrier with a workaround, or WCAG failure without blocking                                           | Within 90 days                                                                                        |
-| S4 Minor    | Best-practice issue, no barrier                                                                       | Backlog                                                                                               |
+| Severity | Definition | Response target [PROP] |
+| --- | --- | --- |
+| S1 Blocker | A user with a disability cannot complete a critical flow (apply, assessment, interview, sign in, pay) | Fix or provide an alternative within 2 business days; release stop for new releases touching the flow |
+| S2 Major | A critical flow is possible but very hard, or a non-critical flow is blocked | Fix within the next release, at most 30 days |
+| S3 Moderate | Barrier with a workaround, or WCAG failure without blocking | Within 90 days |
+| S4 Minor | Best-practice issue, no barrier | Backlog |
 
 ### 14. Open decisions and risks
 
-| Id        | Question                                                                                               | Options                                          | Default proposal                                              | Decides                 | Blocks         |
-| --------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------ | ------------------------------------------------------------- | ----------------------- | -------------- |
-| OD-AXS-01 | Target jurisdictions and statutes for the conformance statement                                        | List                                             | EU (EAA, EN 301 549), US (ADA, 508), UK (Equality Act)        | Legal                   | Statement, ACR |
-| OD-AXS-02 | Policy for a third-party component below AA (proctoring, video, payment)                               | Block; accept with alternative; accept with risk | Block unless an alternative path exists                       | Product owner and legal | ASM, INT, BIL  |
-| OD-AXS-03 | Launch languages and RTL support in first release                                                      | Set                                              | English first; RTL supported in code and tests from R0        | Product owner           | Localization   |
-| OD-AXS-04 | Default extra-time multiplier pre-approved without documentation                                       | 25, 50, 100 percent                              | 50 percent                                                    | Legal and institutions  | ASM            |
-| OD-AXS-05 | Human-reviewed captions for all course content, or authors' responsibility with auto captions fallback | Both                                             | Auto fallback labeled; human review required for paid courses | Product owner           | STU, LRN       |
+| Id | Question | Options | Default proposal | Decides | Blocks |
+| --- | --- | --- | --- | --- | --- |
+| OD-AXS-01 | Target jurisdictions and statutes for the conformance statement | List | EU (EAA, EN 301 549), US (ADA, 508), UK (Equality Act) | Legal | Statement, ACR |
+| OD-AXS-02 | Policy for a third-party component below AA (proctoring, video, payment) | Block; accept with alternative; accept with risk | Block unless an alternative path exists | Product owner and legal | ASM, INT, BIL |
+| OD-AXS-03 | Launch languages and RTL support in first release | Set | English first; RTL supported in code and tests from R0 | Product owner | Localization |
+| OD-AXS-04 | Default extra-time multiplier pre-approved without documentation | 25, 50, 100 percent | 50 percent | Legal and institutions | ASM |
+| OD-AXS-05 | Human-reviewed captions for all course content, or authors' responsibility with auto captions fallback | Both | Auto fallback labeled; human review required for paid courses | Product owner | STU, LRN |
 
 #### 14.1 Risks
 
-| Id         | Risk                                                                 | Mitigation                                                                            |
-| ---------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| RSK-AXS-01 | Third-party proctoring and video vendors are inaccessible            | Procurement rule; alternative paths; no facial analysis                               |
+| Id | Risk | Mitigation |
+| --- | --- | --- |
+| RSK-AXS-01 | Third-party proctoring and video vendors are inaccessible | Procurement rule; alternative paths; no facial analysis |
 | RSK-AXS-02 | Rich user-generated content (portfolio media, posts) is inaccessible | Required alt text and caption fields, nudges, reports, moderation of obvious failures |
-| RSK-AXS-03 | Custom widgets drift from APG patterns                               | Shared component library only; promotion rule; AT regression tests                    |
-| RSK-AXS-04 | Accessibility treated as late polish                                 | Release gate and definition-of-done checklist                                         |
+| RSK-AXS-03 | Custom widgets drift from APG patterns | Shared component library only; promotion rule; AT regression tests |
+| RSK-AXS-04 | Accessibility treated as late polish | Release gate and definition-of-done checklist |
 
 ## 05 Responsive, Mobile and PWA UX
 
@@ -2803,27 +2803,27 @@ Status: intended design. The product is PWA-first [SRC: CLAUDE.md "A PWA-first c
 
 Widths and class names are in `01` section 3.1 and `02` section 3.11. Below is how patterns change.
 
-| Pattern                  | Phone (0 to 767)                                                                                                                           | Tablet (768 to 1023)                                                | Desktop (1024 and up)                                   |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------- | ------------------------------------------------------- |
-| Primary navigation       | Bottom tab bar (5), Me screen                                                                                                              | Rail 72 px                                                          | Sidebar 248 px                                          |
-| Top bar                  | App bar 56: back or logo, title, search, bell                                                                                              | 56: switcher, search, bell, avatar                                  | 64: breadcrumbs, palette field, New, help, bell, avatar |
-| Page layout              | Single column; sections stack                                                                                                              | Single or two-pane (list and detail) where `md` panes fit 320 + 400 | Multi-column; optional right panel at 1280              |
-| Page header              | Title, status, primary action as full-width button below or sticky bottom bar; overflow menu                                               | Title and actions inline                                            | Title and actions inline                                |
-| Lists and cards          | 1 column (2 for compact thumbnails from 640)                                                                                               | 2 columns                                                           | 3 to 4 columns                                          |
-| Data tables              | Card list per row (default) or horizontal scroll with frozen first column                                                                  | Table with fewer columns (column priority)                          | Full table                                              |
-| Filters                  | Full-height sheet, "Show N results"                                                                                                        | Side sheet 360 px                                                   | Left panel 280 or filter bar                            |
-| Detail view next to list | Separate full screen (push)                                                                                                                | Two-pane (list 40 percent, detail 60 percent)                       | Two-pane or drawer                                      |
-| Dialogs                  | Bottom sheet or full screen for forms                                                                                                      | Centered dialog 480 to 640                                          | Centered dialog                                         |
-| Menus and popovers       | Bottom sheet list                                                                                                                          | Anchored                                                            | Anchored                                                |
-| Forms                    | Single column; sticky bottom primary; native input types                                                                                   | Single column max 640                                               | Single column max 640; optional section nav             |
-| Wizard                   | One stage per screen; compact stepper; sticky action bar                                                                                   | Stepper left or top                                                 | Stepper left                                            |
-| Kanban board             | One column per screen with a column switcher (tabs of stage names with counts) and swipe between columns; "Move to" menu; list alternative | Two to three columns visible, horizontal scroll                     | All columns, horizontal scroll if more than fit         |
-| Calendar                 | Agenda list by day with month strip                                                                                                        | Week view                                                           | Month, week, day                                        |
-| Charts                   | Simplified (fewer series, direct labels, tap for tooltip); table alternative one tap away                                                  | Standard                                                            | Standard                                                |
-| Command palette          | Full-screen sheet                                                                                                                          | Dialog                                                              | Dialog                                                  |
-| Toasts                   | Bottom, above tab bar and above the keyboard                                                                                               | Bottom start                                                        | Bottom start                                            |
-| Media player             | Pinned top, tabs below, fullscreen on rotate (opt-in)                                                                                      | Side panel at landscape                                             | Side panel                                              |
-| Rich text editor         | Reduced toolbar (bold, italic, list, link) scrollable; full toolbar behind "More"                                                          | Full                                                                | Full                                                    |
+| Pattern | Phone (0 to 767) | Tablet (768 to 1023) | Desktop (1024 and up) |
+| --- | --- | --- | --- |
+| Primary navigation | Bottom tab bar (5), Me screen | Rail 72 px | Sidebar 248 px |
+| Top bar | App bar 56: back or logo, title, search, bell | 56: switcher, search, bell, avatar | 64: breadcrumbs, palette field, New, help, bell, avatar |
+| Page layout | Single column; sections stack | Single or two-pane (list and detail) where `md` panes fit 320 + 400 | Multi-column; optional right panel at 1280 |
+| Page header | Title, status, primary action as full-width button below or sticky bottom bar; overflow menu | Title and actions inline | Title and actions inline |
+| Lists and cards | 1 column (2 for compact thumbnails from 640) | 2 columns | 3 to 4 columns |
+| Data tables | Card list per row (default) or horizontal scroll with frozen first column | Table with fewer columns (column priority) | Full table |
+| Filters | Full-height sheet, "Show N results" | Side sheet 360 px | Left panel 280 or filter bar |
+| Detail view next to list | Separate full screen (push) | Two-pane (list 40 percent, detail 60 percent) | Two-pane or drawer |
+| Dialogs | Bottom sheet or full screen for forms | Centered dialog 480 to 640 | Centered dialog |
+| Menus and popovers | Bottom sheet list | Anchored | Anchored |
+| Forms | Single column; sticky bottom primary; native input types | Single column max 640 | Single column max 640; optional section nav |
+| Wizard | One stage per screen; compact stepper; sticky action bar | Stepper left or top | Stepper left |
+| Kanban board | One column per screen with a column switcher (tabs of stage names with counts) and swipe between columns; "Move to" menu; list alternative | Two to three columns visible, horizontal scroll | All columns, horizontal scroll if more than fit |
+| Calendar | Agenda list by day with month strip | Week view | Month, week, day |
+| Charts | Simplified (fewer series, direct labels, tap for tooltip); table alternative one tap away | Standard | Standard |
+| Command palette | Full-screen sheet | Dialog | Dialog |
+| Toasts | Bottom, above tab bar and above the keyboard | Bottom start | Bottom start |
+| Media player | Pinned top, tabs below, fullscreen on rotate (opt-in) | Side panel at landscape | Side panel |
+| Rich text editor | Reduced toolbar (bold, italic, list, link) scrollable; full toolbar behind "More" | Full | Full |
 
 Rules:
 
@@ -2839,18 +2839,18 @@ Rules:
 
 ### 3. Touch targets and spacing
 
-| Element                                 | Minimum                                                                                           | Standard  |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------- | --------- |
-| Any interactive target (coarse pointer) | 44 by 44 CSS px (including padding), 8 px gap between adjacent targets                            | Same      |
-| Any interactive target (fine pointer)   | 24 by 24 CSS px (WCAG 2.5.8)                                                                      | 32 to 40  |
-| Bottom tab slot                         | 48 height, full width / 5                                                                         | 56 height |
-| List row                                | 44                                                                                                | 56        |
-| Icon button                             | 44 hit area even if icon is 20                                                                    | 44        |
-| Checkbox, radio, switch                 | Control 20 to 24, hit area 44 (with label)                                                        |           |
-| Inline text links                       | Exempt from size, but at least 8 px vertical separation in lists; link lists use full-row targets |           |
-| Table row actions                       | 44 button                                                                                         |           |
-| Slider thumb                            | 44                                                                                                |           |
-| Close button on sheets                  | 44, top end corner and also reachable at the bottom as "Close" action when content is long        |           |
+| Element | Minimum | Standard |
+| --- | --- | --- |
+| Any interactive target (coarse pointer) | 44 by 44 CSS px (including padding), 8 px gap between adjacent targets | Same |
+| Any interactive target (fine pointer) | 24 by 24 CSS px (WCAG 2.5.8) | 32 to 40 |
+| Bottom tab slot | 48 height, full width / 5 | 56 height |
+| List row | 44 | 56 |
+| Icon button | 44 hit area even if icon is 20 | 44 |
+| Checkbox, radio, switch | Control 20 to 24, hit area 44 (with label) | |
+| Inline text links | Exempt from size, but at least 8 px vertical separation in lists; link lists use full-row targets | |
+| Table row actions | 44 button | |
+| Slider thumb | 44 | |
+| Close button on sheets | 44, top end corner and also reachable at the bottom as "Close" action when content is long | |
 
 Rules:
 
@@ -2862,18 +2862,18 @@ Rules:
 
 ### 4. Gesture rules
 
-| Gesture                             | Use                                     | Rule                                                                                                                                                                            |
-| ----------------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Tap                                 | Primary activation                      |                                                                                                                                                                                 |
-| Long press                          | Enter selection mode, open context menu | Always paired with a visible alternative (checkbox, menu button); threshold 500 ms; haptic tick if enabled                                                                      |
-| Swipe horizontally on list rows     | Reveal actions (archive, mark read)     | Enhancement only: every action also exists in the row menu; actions are reversible (Undo) or confirm; swipe never deletes without Undo; threshold 40 percent width; RTL mirrors |
-| Swipe between board columns or tabs | Navigation within a view                | Does not conflict with system back swipe (do not capture edge gestures within 20 px of screen edges); visible tab controls remain                                               |
-| Pull to refresh                     | Refresh a list or feed                  | Optional; a Refresh button exists in the page menu; disabled where it conflicts with scroll in editors, chats (older messages load by scroll), maps                             |
-| Drag and drop                       | Reorder, move                           | Handle-initiated, long press start, `03` section 6 alternatives                                                                                                                 |
-| Pinch and double-tap zoom           | Images, documents, maps                 | Page zoom is never disabled; in-app image viewer allows pinch                                                                                                                   |
-| Edge swipe back                     | System navigation                       | Respected; in-app back is a visible control                                                                                                                                     |
-| Bottom sheet drag                   | Resize or dismiss                       | Close button visible; snap points; `Esc` and Close for non-touch                                                                                                                |
-| Shake, tilt                         | Not used                                | `04` `NFR-AXS-035`                                                                                                                                                              |
+| Gesture | Use | Rule |
+| --- | --- | --- |
+| Tap | Primary activation | |
+| Long press | Enter selection mode, open context menu | Always paired with a visible alternative (checkbox, menu button); threshold 500 ms; haptic tick if enabled |
+| Swipe horizontally on list rows | Reveal actions (archive, mark read) | Enhancement only: every action also exists in the row menu; actions are reversible (Undo) or confirm; swipe never deletes without Undo; threshold 40 percent width; RTL mirrors |
+| Swipe between board columns or tabs | Navigation within a view | Does not conflict with system back swipe (do not capture edge gestures within 20 px of screen edges); visible tab controls remain |
+| Pull to refresh | Refresh a list or feed | Optional; a Refresh button exists in the page menu; disabled where it conflicts with scroll in editors, chats (older messages load by scroll), maps |
+| Drag and drop | Reorder, move | Handle-initiated, long press start, `03` section 6 alternatives |
+| Pinch and double-tap zoom | Images, documents, maps | Page zoom is never disabled; in-app image viewer allows pinch |
+| Edge swipe back | System navigation | Respected; in-app back is a visible control |
+| Bottom sheet drag | Resize or dismiss | Close button visible; snap points; `Esc` and Close for non-touch |
+| Shake, tilt | Not used | `04` `NFR-AXS-035` |
 
 Rules:
 
@@ -2920,18 +2920,18 @@ Manifest: name "TalentSphere", short name "TalentSphere", `display: standalone`,
 
 #### 7.2 When to prompt
 
-| Rule           | Detail                                                                                                                                                                                                 |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Eligibility    | Browser fired `beforeinstallprompt` (Chromium) or platform is iOS Safari (manual instructions)                                                                                                         |
-| Timing         | After the user has visited at least twice, on different days, and completed one meaningful action (applied, saved a job, completed a lesson, sent a message)                                           |
-| Never during   | Forms in progress, assessments, interviews, checkout, onboarding steps, first minute of a session, and within 30 days after the user dismissed the prompt twice                                        |
-| Placement      | A small dismissible card in the dashboard region (not a modal) and a permanent "Install app" item in Help and the account menu                                                                         |
-| Copy           | "Install TalentSphere to open it from your home screen and keep your applications and lessons available offline." Buttons "Install" and "Not now". A "Never ask again" link under the Not now (stored) |
-| Dismiss memory | "Not now" snoozes 14 days; after two dismissals: 90 days; "Never ask again" is permanent for the account and device; Help menu item remains                                                            |
-| iOS            | Card with three steps and icons: Share, Add to Home Screen, Add; shown only in Safari; explains that notifications on iOS require the installed app                                                    |
-| Desktop        | Chromium shows install icon in the address bar; our card is offered at the same timing, within the page                                                                                                |
-| After install  | Standalone launch shows a one-time "You're using the app" tip: notifications opt-in soft ask, offline readiness status ("Your applications and 3 lessons are ready offline")                           |
-| Analytics      | Prompt shown, accepted, dismissed, installed, launched from standalone (no personal data)                                                                                                              |
+| Rule | Detail |
+| --- | --- |
+| Eligibility | Browser fired `beforeinstallprompt` (Chromium) or platform is iOS Safari (manual instructions) |
+| Timing | After the user has visited at least twice, on different days, and completed one meaningful action (applied, saved a job, completed a lesson, sent a message) |
+| Never during | Forms in progress, assessments, interviews, checkout, onboarding steps, first minute of a session, and within 30 days after the user dismissed the prompt twice |
+| Placement | A small dismissible card in the dashboard region (not a modal) and a permanent "Install app" item in Help and the account menu |
+| Copy | "Install TalentSphere to open it from your home screen and keep your applications and lessons available offline." Buttons "Install" and "Not now". A "Never ask again" link under the Not now (stored) |
+| Dismiss memory | "Not now" snoozes 14 days; after two dismissals: 90 days; "Never ask again" is permanent for the account and device; Help menu item remains |
+| iOS | Card with three steps and icons: Share, Add to Home Screen, Add; shown only in Safari; explains that notifications on iOS require the installed app |
+| Desktop | Chromium shows install icon in the address bar; our card is offered at the same timing, within the page |
+| After install | Standalone launch shows a one-time "You're using the app" tip: notifications opt-in soft ask, offline readiness status ("Your applications and 3 lessons are ready offline") |
+| Analytics | Prompt shown, accepted, dismissed, installed, launched from standalone (no personal data) |
 
 #### 7.3 Standalone behavior
 
@@ -2955,12 +2955,12 @@ Manifest: name "TalentSphere", short name "TalentSphere", `display: standalone`,
 
 #### 8.1 Offline capability classes
 
-| Class                   | Meaning                                                                             | Examples                                                                                                                                                                                                                                                                                                                                                                                               |
-| ----------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| R: Read offline         | Last-viewed data is cached and viewable, marked with "Saved on this device, {time}" | Dashboard summary, profile, evidence list, applications and statuses, saved jobs, job details viewed, enrolled course outline and notes, downloaded lessons, messages recently opened, interview details and schedule, certificates, upcoming events, mentor sessions                                                                                                                                  |
-| W: Queue writes         | Changes are stored locally and sent when online, in order, idempotent               | Draft edits (profile, evidence draft, application draft, resume), bookmarks, mark as read, notes, lesson progress, message drafts and sends ("Waiting to send"), settings toggles, checklist items                                                                                                                                                                                                     |
-| O: Online only          | Requires live server                                                                | Submitting an application (draft is saved, submission waits: "Ready to submit when you're online" with explicit manual submit after reconnect), payments, assessment start (an attempt in progress can continue offline only where the format allows and the module declares sync-on-submit), video interviews, search beyond cached, AI assistant, verifications, publishing, sensitive admin actions |
-| D: Download for offline | Explicit download by user                                                           | Course lessons (video, PDF, quizzes where permitted), reading materials, certificates PDFs                                                                                                                                                                                                                                                                                                             |
+| Class | Meaning | Examples |
+| --- | --- | --- |
+| R: Read offline | Last-viewed data is cached and viewable, marked with "Saved on this device, {time}" | Dashboard summary, profile, evidence list, applications and statuses, saved jobs, job details viewed, enrolled course outline and notes, downloaded lessons, messages recently opened, interview details and schedule, certificates, upcoming events, mentor sessions |
+| W: Queue writes | Changes are stored locally and sent when online, in order, idempotent | Draft edits (profile, evidence draft, application draft, resume), bookmarks, mark as read, notes, lesson progress, message drafts and sends ("Waiting to send"), settings toggles, checklist items |
+| O: Online only | Requires live server | Submitting an application (draft is saved, submission waits: "Ready to submit when you're online" with explicit manual submit after reconnect), payments, assessment start (an attempt in progress can continue offline only where the format allows and the module declares sync-on-submit), video interviews, search beyond cached, AI assistant, verifications, publishing, sensitive admin actions |
+| D: Download for offline | Explicit download by user | Course lessons (video, PDF, quizzes where permitted), reading materials, certificates PDFs |
 
 Rule `NFR-RWD-012` Each module's screen spec declares the class per action (R, W, O, D). An action in class O is `aria-disabled` offline with the reason; a class W action works and shows a queued state.
 
@@ -3076,43 +3076,43 @@ Defined with `03` section 10. Mobile specifics: Web Push on Android Chrome and i
 
 ### 12. Consolidated rules
 
-| Id          | Rule                                                                                     | Test                                   |
-| ----------- | ---------------------------------------------------------------------------------------- | -------------------------------------- |
-| NFR-RWD-001 | No horizontal page scroll at 320 px outside labeled containers                           | Playwright at 320 on every route       |
-| NFR-RWD-002 | DOM order equals reading order at all widths                                             | Keyboard and screen reader walkthrough |
-| NFR-RWD-003 | Primary data and actions are never removed on small screens                              | Spec review                            |
-| NFR-RWD-004 | Container queries for components; no UA sniffing                                         | Lint                                   |
-| NFR-RWD-005 | Supported 320 to 2560 px, any orientation, 200 percent text                              | Visual tests                           |
-| NFR-RWD-006 | 16 px between adjacent destructive and non-destructive targets                           | Target audit                           |
-| NFR-RWD-007 | No hover-only functionality                                                              | Touch emulation tests                  |
-| NFR-RWD-008 | Phone primary actions in a sticky bottom bar within the lower 60 percent                 | Visual test                            |
-| NFR-RWD-009 | No gesture-only functionality                                                            | Spec review and test                   |
-| NFR-RWD-010 | Destructive or outward actions need an explicit tap or confirm                           | Test                                   |
-| NFR-RWD-011 | No scroll hijacking                                                                      | Manual                                 |
-| NFR-RWD-012 | Each action declares offline class R, W, O or D                                          | Spec lint                              |
-| NFR-RWD-013 | No user data lost to connectivity failure                                                | Offline fault injection                |
-| NFR-RWD-014 | Offline state never silent; disabled actions explain why                                 | Offline run                            |
-| NFR-RWD-015 | Sensitive classes not cached without opt-in; assessments never cached beyond the attempt | Storage inspection                     |
-| NFR-RWD-016 | Data saver reduces fidelity, not function                                                | Feature parity test                    |
-| NFR-RWD-017 | Data saver status visible and changeable in one tap from the slow-network banner         | UI test                                |
+| Id | Rule | Test |
+| --- | --- | --- |
+| NFR-RWD-001 | No horizontal page scroll at 320 px outside labeled containers | Playwright at 320 on every route |
+| NFR-RWD-002 | DOM order equals reading order at all widths | Keyboard and screen reader walkthrough |
+| NFR-RWD-003 | Primary data and actions are never removed on small screens | Spec review |
+| NFR-RWD-004 | Container queries for components; no UA sniffing | Lint |
+| NFR-RWD-005 | Supported 320 to 2560 px, any orientation, 200 percent text | Visual tests |
+| NFR-RWD-006 | 16 px between adjacent destructive and non-destructive targets | Target audit |
+| NFR-RWD-007 | No hover-only functionality | Touch emulation tests |
+| NFR-RWD-008 | Phone primary actions in a sticky bottom bar within the lower 60 percent | Visual test |
+| NFR-RWD-009 | No gesture-only functionality | Spec review and test |
+| NFR-RWD-010 | Destructive or outward actions need an explicit tap or confirm | Test |
+| NFR-RWD-011 | No scroll hijacking | Manual |
+| NFR-RWD-012 | Each action declares offline class R, W, O or D | Spec lint |
+| NFR-RWD-013 | No user data lost to connectivity failure | Offline fault injection |
+| NFR-RWD-014 | Offline state never silent; disabled actions explain why | Offline run |
+| NFR-RWD-015 | Sensitive classes not cached without opt-in; assessments never cached beyond the attempt | Storage inspection |
+| NFR-RWD-016 | Data saver reduces fidelity, not function | Feature parity test |
+| NFR-RWD-017 | Data saver status visible and changeable in one tap from the slow-network banner | UI test |
 
 ### 13. Open decisions and risks
 
-| Id        | Question                                                           | Options                                 | Default proposal                                                                                          | Decides                 | Blocks        |
-| --------- | ------------------------------------------------------------------ | --------------------------------------- | --------------------------------------------------------------------------------------------------------- | ----------------------- | ------------- |
-| OD-RWD-01 | Browser and OS support matrix                                      | Last 2 versions; last 3; evergreen only | Last 2 major versions of Chrome, Edge, Firefox, Safari (macOS, iOS), Samsung Internet; iOS 16.4+ for push | Engineering and product | Build targets |
-| OD-RWD-02 | Offline validity of downloaded lessons                             | 7, 14, 30 days                          | 30 days, subject to license                                                                               | Product and legal       | LRN, PWA      |
-| OD-RWD-03 | Whether application submission may be queued offline and auto-sent | Manual only; auto                       | Manual confirm after reconnect                                                                            | Product owner           | JOB, PWA      |
-| OD-RWD-04 | Encrypting local caches                                            | Off; WebCrypto session-bound            | WebCrypto, session-bound                                                                                  | Security officer        | PWA           |
+| Id | Question | Options | Default proposal | Decides | Blocks |
+| --- | --- | --- | --- | --- | --- |
+| OD-RWD-01 | Browser and OS support matrix | Last 2 versions; last 3; evergreen only | Last 2 major versions of Chrome, Edge, Firefox, Safari (macOS, iOS), Samsung Internet; iOS 16.4+ for push | Engineering and product | Build targets |
+| OD-RWD-02 | Offline validity of downloaded lessons | 7, 14, 30 days | 30 days, subject to license | Product and legal | LRN, PWA |
+| OD-RWD-03 | Whether application submission may be queued offline and auto-sent | Manual only; auto | Manual confirm after reconnect | Product owner | JOB, PWA |
+| OD-RWD-04 | Encrypting local caches | Off; WebCrypto session-bound | WebCrypto, session-bound | Security officer | PWA |
 
 #### 13.1 Risks
 
-| Id         | Risk                                                          | Mitigation                                                                       |
-| ---------- | ------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Id | Risk | Mitigation |
+| --- | --- | --- |
 | RSK-RWD-01 | iOS PWA limits (push, storage eviction, background sync gaps) | Honest messaging, draft protection, server-side drafts as truth, email fallbacks |
-| RSK-RWD-02 | Offline conflict complexity                                   | One conflict model (`03` section 8.3), restricted queueable classes              |
-| RSK-RWD-03 | Install prompt annoyance                                      | Timing and dismissal memory rules in section 7.2                                 |
-| RSK-RWD-04 | Mobile assessments with weaker integrity and accessibility    | Device requirements stated up front; "Continue on a computer" path               |
+| RSK-RWD-02 | Offline conflict complexity | One conflict model (`03` section 8.3), restricted queueable classes |
+| RSK-RWD-03 | Install prompt annoyance | Timing and dismissal memory rules in section 7.2 |
+| RSK-RWD-04 | Mobile assessments with weaker integrity and accessibility | Device requirements stated up front; "Continue on a computer" path |
 
 ## 06 Content and Microcopy Guide
 
@@ -3126,31 +3126,31 @@ Legacy inputs: `SSOT.md` Appendix D micro-interaction register, the as-built cop
 
 #### 1.1 Voice (constant)
 
-| Trait      | Means                                                                                                                       | Does not mean                                              |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| Clear      | Short words, one idea per sentence, the point first                                                                         | Dumbed down; hiding detail (details are one click away)    |
-| Calm       | Steady, matter of fact, no exclamation marks except in rare celebration (max one per screen, never in errors)               | Cold or robotic                                            |
-| Respectful | Treats the reader as a capable adult with a goal; never scolds, never blames                                                | Overly formal or gushing                                   |
-| Honest     | Says what is known and unknown, what the system did and did not do; labels AI, estimates, sample data and unverified claims | Overpromising ("guaranteed", "best", "instantly")          |
-| Direct     | Active voice, imperative buttons, "you" and "your" for the user, "we" for TalentSphere only when taking responsibility      | Corporate we-speak, passive evasion ("mistakes were made") |
-| Inclusive  | Gender-neutral, culturally neutral, ability-neutral language; no idioms                                                     | Euphemism that obscures meaning                            |
+| Trait | Means | Does not mean |
+| --- | --- | --- |
+| Clear | Short words, one idea per sentence, the point first | Dumbed down; hiding detail (details are one click away) |
+| Calm | Steady, matter of fact, no exclamation marks except in rare celebration (max one per screen, never in errors) | Cold or robotic |
+| Respectful | Treats the reader as a capable adult with a goal; never scolds, never blames | Overly formal or gushing |
+| Honest | Says what is known and unknown, what the system did and did not do; labels AI, estimates, sample data and unverified claims | Overpromising ("guaranteed", "best", "instantly") |
+| Direct | Active voice, imperative buttons, "you" and "your" for the user, "we" for TalentSphere only when taking responsibility | Corporate we-speak, passive evasion ("mistakes were made") |
+| Inclusive | Gender-neutral, culturally neutral, ability-neutral language; no idioms | Euphemism that obscures meaning |
 
 #### 1.2 Tone (varies by moment)
 
-| Moment                                                              | Tone                                                  | Example                                                                                         |
-| ------------------------------------------------------------------- | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| First use, onboarding                                               | Welcoming, encouraging, specific                      | "Add your last role. It takes about two minutes."                                               |
-| Routine task                                                        | Neutral, efficient                                    | "Resume saved."                                                                                 |
-| Success after effort (applied, passed assessment, certified, hired) | Warm, brief celebration                               | "You've applied to Data Analyst at Northwind. We'll tell you when they respond."                |
-| Waiting or uncertainty                                              | Reassuring, factual                                   | "Checking your degree with Northfield University. We'll email you when it's done."              |
-| Error caused by system                                              | Accountable, plain, helpful                           | "We couldn't save your changes. Your work is still here. Try again."                            |
-| Error caused by user input                                          | Neutral, instructive                                  | "Enter a date after the start date."                                                            |
-| Rejection or negative outcome (candidate)                           | Compassionate, respectful, informative, no false hope | "Northwind chose to move forward with other candidates for this role. Thank you for your time." |
-| Legal, safety, security                                             | Precise, serious, plain                               | "We'll never ask for your password by message."                                                 |
-| Moderation actions                                                  | Neutral, specific, reversible where true              | "We removed your post because it breaks our rule on {rule}. You can appeal within {n} days."    |
-| Money                                                               | Exact, unambiguous, no urgency tricks                 | "You'll be charged $X on {date}. Cancel anytime before then." (amounts from the billing system) |
-| Hiring-side (recruiters, managers)                                  | Professional, concise, data forward                   | "12 applicants need review."                                                                    |
-| Staff console                                                       | Terse, precise, operational                           | "Case 4821 assigned to you."                                                                    |
+| Moment | Tone | Example |
+| --- | --- | --- |
+| First use, onboarding | Welcoming, encouraging, specific | "Add your last role. It takes about two minutes." |
+| Routine task | Neutral, efficient | "Resume saved." |
+| Success after effort (applied, passed assessment, certified, hired) | Warm, brief celebration | "You've applied to Data Analyst at Northwind. We'll tell you when they respond." |
+| Waiting or uncertainty | Reassuring, factual | "Checking your degree with Northfield University. We'll email you when it's done." |
+| Error caused by system | Accountable, plain, helpful | "We couldn't save your changes. Your work is still here. Try again." |
+| Error caused by user input | Neutral, instructive | "Enter a date after the start date." |
+| Rejection or negative outcome (candidate) | Compassionate, respectful, informative, no false hope | "Northwind chose to move forward with other candidates for this role. Thank you for your time." |
+| Legal, safety, security | Precise, serious, plain | "We'll never ask for your password by message." |
+| Moderation actions | Neutral, specific, reversible where true | "We removed your post because it breaks our rule on {rule}. You can appeal within {n} days." |
+| Money | Exact, unambiguous, no urgency tricks | "You'll be charged $X on {date}. Cancel anytime before then." (amounts from the billing system) |
+| Hiring-side (recruiters, managers) | Professional, concise, data forward | "12 applicants need review." |
+| Staff console | Terse, precise, operational | "Case 4821 assigned to you." |
 
 #### 1.3 Style rules
 
@@ -3174,71 +3174,71 @@ One term per concept, everywhere (UI, emails, help, API docs, marketing). The gl
 
 #### 2.1 Core vocabulary
 
-| Use                | Do not use                                                                 | Notes                                                                                                                                                                 |
-| ------------------ | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Work history       | Experience log, CV entries                                                 | The as-built UI uses "Work history" for the evidence area. [SRC: Layout.tsx nav]                                                                                      |
-| Evidence           | Proof, artifacts, documents                                                | A piece of supporting material for a claim (document, link, project, assessment result, reference)                                                                    |
-| Verified           | Approved, validated, certified (unless a certificate)                      | Checked by a named source; always with source and date                                                                                                                |
-| Self-reported      | Unverified, claimed                                                        | Neutral term for unchecked data; "Unverified" may appear as a filter label                                                                                            |
-| Credential         | Certificate (generic), badge (generic)                                     | Umbrella; "Certificate" only for course or program completion; "Badge" only for gamification (REP) or digital badges issued as such; "License" for regulated licenses |
-| Skill              | Competency (except in institutions where required), tag                    |                                                                                                                                                                       |
-| Resume             | CV                                                                         | US usage; locale packs may substitute "CV" (`OD-CPY-02`)                                                                                                              |
-| Profile            | Account (for the public persona)                                           | "Account" is login, email, password, billing                                                                                                                          |
-| Job                | Position, opening, vacancy (employer UI may say "job")                     | Recruiter UI: "Job"; the pre-approval request is "Hiring request"                                                                                                     |
-| Application        | Submission                                                                 | The candidate's application to a job                                                                                                                                  |
-| Applicant          | Candidate (in a specific job's context)                                    | "Candidate" is the broader term for a person in the hiring pipeline or talent pool; "Applicant" for someone who applied to a given job                                |
-| Pipeline           | Funnel, workflow                                                           | The ordered stages for a job; stage names are employer-defined                                                                                                        |
-| Stage              | Step (in pipelines), status                                                | "Step" is for wizards                                                                                                                                                 |
-| Offer              | Package                                                                    |                                                                                                                                                                       |
-| Interview          | Meeting, call                                                              | Type suffix: video interview, phone interview, on-site interview                                                                                                      |
-| Assessment         | Test, exam, quiz (for graded quizzes inside courses use "Quiz")            | Challenge: competitive or practice coding/problem item; Assignment: instructor-set coursework                                                                         |
-| Course             | Class, module (module is a section of a course)                            | Lesson: unit within a module; Program or Path: sequence of courses                                                                                                    |
-| Instructor         | Teacher, creator (creator may appear in studio marketing)                  | Faculty: institution staff who teach                                                                                                                                  |
-| Mentor             | Coach (unless the service is explicitly coaching)                          | Mentee: person receiving mentoring                                                                                                                                    |
-| Recruiter          | Talent partner, sourcer                                                    | Roles in an org are as defined in EMP                                                                                                                                 |
-| Hiring manager     | HM                                                                         |                                                                                                                                                                       |
-| Employer           | Company (when role-related); "Company" for the public page                 | Organization: any workspace entity                                                                                                                                    |
-| Institution        | School, college, university (generic)                                      | Use the specific word when naming a specific one                                                                                                                      |
-| Student            | Learner (generic in LRN; "Learner" used for non-institution course takers) | "Learner" in course contexts, "Student" for institution-attached users                                                                                                |
-| Cohort             | Batch, class (institution UI may display local term via setting [PROP])    |                                                                                                                                                                       |
-| Placement          | Campus recruitment                                                         | "Drive": a placement event with employers                                                                                                                             |
-| Message            | DM, chat                                                                   | "Conversation" for the thread                                                                                                                                         |
-| Connection         | Friend, contact                                                            | Two-way relationship; "Follow" is separate and one-way where offered                                                                                                  |
-| Referral           | Recommendation (reserved for reference letters)                            | "Reference" is a request to confirm work history                                                                                                                      |
-| Notification       | Alert                                                                      |                                                                                                                                                                       |
-| Plan               | Subscription (the product)                                                 | "Subscription" is the billing relationship; "Plan" the tier                                                                                                           |
-| Invoice            | Bill                                                                       |                                                                                                                                                                       |
-| Sign in / Sign out | Log in / Log out, Login                                                    | "Sign up" to create an account; "Create account" in headings                                                                                                          |
-| Settings           | Preferences (except "Notification preferences")                            |                                                                                                                                                                       |
-| Delete             | Remove (for permanent), Erase                                              | "Remove" for taking something out of a list without destroying it; "Archive" for reversible hide; "Close" for jobs and accounts' state changes                        |
-| Cancel             | Close (dialogs without a pending action)                                   | "Cancel" backs out of a task; "Close" dismisses information                                                                                                           |
-| Save               | Submit (for drafts), Update                                                | "Save changes" in forms; "Submit" only for formal submissions (application, assessment)                                                                               |
-| Match              | Score (when explaining recommendation)                                     | "Match" with reasons; never a bare percentage as the only explanation                                                                                                 |
-| AI                 | Artificial intelligence (spell out only in legal text), bot                | "AI assistant"                                                                                                                                                        |
-| Trust and safety   | Moderation (staff term)                                                    | User-facing "Report", "Appeal"                                                                                                                                        |
+| Use | Do not use | Notes |
+| --- | --- | --- |
+| Work history | Experience log, CV entries | The as-built UI uses "Work history" for the evidence area. [SRC: Layout.tsx nav] |
+| Evidence | Proof, artifacts, documents | A piece of supporting material for a claim (document, link, project, assessment result, reference) |
+| Verified | Approved, validated, certified (unless a certificate) | Checked by a named source; always with source and date |
+| Self-reported | Unverified, claimed | Neutral term for unchecked data; "Unverified" may appear as a filter label |
+| Credential | Certificate (generic), badge (generic) | Umbrella; "Certificate" only for course or program completion; "Badge" only for gamification (REP) or digital badges issued as such; "License" for regulated licenses |
+| Skill | Competency (except in institutions where required), tag | |
+| Resume | CV | US usage; locale packs may substitute "CV" (`OD-CPY-02`) |
+| Profile | Account (for the public persona) | "Account" is login, email, password, billing |
+| Job | Position, opening, vacancy (employer UI may say "job") | Recruiter UI: "Job"; the pre-approval request is "Hiring request" |
+| Application | Submission | The candidate's application to a job |
+| Applicant | Candidate (in a specific job's context) | "Candidate" is the broader term for a person in the hiring pipeline or talent pool; "Applicant" for someone who applied to a given job |
+| Pipeline | Funnel, workflow | The ordered stages for a job; stage names are employer-defined |
+| Stage | Step (in pipelines), status | "Step" is for wizards |
+| Offer | Package | |
+| Interview | Meeting, call | Type suffix: video interview, phone interview, on-site interview |
+| Assessment | Test, exam, quiz (for graded quizzes inside courses use "Quiz") | Challenge: competitive or practice coding/problem item; Assignment: instructor-set coursework |
+| Course | Class, module (module is a section of a course) | Lesson: unit within a module; Program or Path: sequence of courses |
+| Instructor | Teacher, creator (creator may appear in studio marketing) | Faculty: institution staff who teach |
+| Mentor | Coach (unless the service is explicitly coaching) | Mentee: person receiving mentoring |
+| Recruiter | Talent partner, sourcer | Roles in an org are as defined in EMP |
+| Hiring manager | HM | |
+| Employer | Company (when role-related); "Company" for the public page | Organization: any workspace entity |
+| Institution | School, college, university (generic) | Use the specific word when naming a specific one |
+| Student | Learner (generic in LRN; "Learner" used for non-institution course takers) | "Learner" in course contexts, "Student" for institution-attached users |
+| Cohort | Batch, class (institution UI may display local term via setting [PROP]) | |
+| Placement | Campus recruitment | "Drive": a placement event with employers |
+| Message | DM, chat | "Conversation" for the thread |
+| Connection | Friend, contact | Two-way relationship; "Follow" is separate and one-way where offered |
+| Referral | Recommendation (reserved for reference letters) | "Reference" is a request to confirm work history |
+| Notification | Alert | |
+| Plan | Subscription (the product) | "Subscription" is the billing relationship; "Plan" the tier |
+| Invoice | Bill | |
+| Sign in / Sign out | Log in / Log out, Login | "Sign up" to create an account; "Create account" in headings |
+| Settings | Preferences (except "Notification preferences") | |
+| Delete | Remove (for permanent), Erase | "Remove" for taking something out of a list without destroying it; "Archive" for reversible hide; "Close" for jobs and accounts' state changes |
+| Cancel | Close (dialogs without a pending action) | "Cancel" backs out of a task; "Close" dismisses information |
+| Save | Submit (for drafts), Update | "Save changes" in forms; "Submit" only for formal submissions (application, assessment) |
+| Match | Score (when explaining recommendation) | "Match" with reasons; never a bare percentage as the only explanation |
+| AI | Artificial intelligence (spell out only in legal text), bot | "AI assistant" |
+| Trust and safety | Moderation (staff term) | User-facing "Report", "Appeal" |
 
 #### 2.2 Banned or restricted words
 
-| Word or pattern                                                                     | Why                                | Instead                                                                     |
-| ----------------------------------------------------------------------------------- | ---------------------------------- | --------------------------------------------------------------------------- |
-| "Oops", "Whoops", "Uh oh", "Sorry!" repeated                                        | Trivializes problems               | State what happened                                                         |
-| "Please" in every instruction                                                       | Padding                            | Use only for a request that costs effort ("Please check your email")        |
-| "Simply", "just", "easily", "obviously"                                             | Condescending                      | Delete                                                                      |
-| "Invalid" alone                                                                     | Not actionable                     | "Enter a valid {thing}" with the rule                                       |
-| "Failed", "Error" as only message                                                   | Not actionable                     | What failed and what to do                                                  |
-| "Click"                                                                             | Not input-agnostic                 | "Select" (tap or click), "Choose" for options, "Go to", "Open"              |
-| "Submit" for non-formal actions                                                     | Unclear                            | Verb plus object                                                            |
-| "User" in UI                                                                        | Impersonal                         | "you", "people", "member", or the role                                      |
-| "Guest" for logged-out visitors in UI                                               |                                    | No label needed; use "Sign in"                                              |
-| "Fit", "culture fit"                                                                | Bias-prone in hiring               | "Skills match", "role match"                                                |
-| "Rockstar", "ninja", "young", "digital native", "energetic" (in suggested job copy) | Exclusionary                       | Flagged by the inclusive-language checker (`04` section 10)                 |
-| "Rejected" in candidate-facing text                                                 | Harsh                              | "Not selected", "Closed"                                                    |
-| "Blacklist/whitelist", "master/slave", "sanity check", "crazy" etc.                 | Exclusionary or ableist            | allowlist/blocklist, primary/replica, quick check                           |
-| "Disabled" for a person                                                             |                                    | "person with a disability" in policy text; "unavailable" for controls       |
-| "Free" without conditions                                                           | Misleading                         | "Free" only when no payment method is needed; otherwise state the condition |
-| "Best", "top", "#1", "guaranteed" claims                                            | Unsubstantiated                    | Verifiable statements only                                                  |
-| "Hurry", "last chance", "only N left"                                               | Dark pattern unless real and exact | Real deadlines with dates                                                   |
-| Protected-attribute words in matching explanations                                  | Fairness                           | Never display or infer                                                      |
+| Word or pattern | Why | Instead |
+| --- | --- | --- |
+| "Oops", "Whoops", "Uh oh", "Sorry!" repeated | Trivializes problems | State what happened |
+| "Please" in every instruction | Padding | Use only for a request that costs effort ("Please check your email") |
+| "Simply", "just", "easily", "obviously" | Condescending | Delete |
+| "Invalid" alone | Not actionable | "Enter a valid {thing}" with the rule |
+| "Failed", "Error" as only message | Not actionable | What failed and what to do |
+| "Click" | Not input-agnostic | "Select" (tap or click), "Choose" for options, "Go to", "Open" |
+| "Submit" for non-formal actions | Unclear | Verb plus object |
+| "User" in UI | Impersonal | "you", "people", "member", or the role |
+| "Guest" for logged-out visitors in UI | | No label needed; use "Sign in" |
+| "Fit", "culture fit" | Bias-prone in hiring | "Skills match", "role match" |
+| "Rockstar", "ninja", "young", "digital native", "energetic" (in suggested job copy) | Exclusionary | Flagged by the inclusive-language checker (`04` section 10) |
+| "Rejected" in candidate-facing text | Harsh | "Not selected", "Closed" |
+| "Blacklist/whitelist", "master/slave", "sanity check", "crazy" etc. | Exclusionary or ableist | allowlist/blocklist, primary/replica, quick check |
+| "Disabled" for a person | | "person with a disability" in policy text; "unavailable" for controls |
+| "Free" without conditions | Misleading | "Free" only when no payment method is needed; otherwise state the condition |
+| "Best", "top", "#1", "guaranteed" claims | Unsubstantiated | Verifiable statements only |
+| "Hurry", "last chance", "only N left" | Dark pattern unless real and exact | Real deadlines with dates |
+| Protected-attribute words in matching explanations | Fairness | Never display or infer |
 
 #### 2.3 Status labels
 
@@ -3263,31 +3263,31 @@ Rules: no codes in the sentence; no blame; no apology unless the fault is ours (
 
 #### 3.2 Patterns by cause
 
-| Cause                         | Pattern                                                                                                 | Example                                                                                                        |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| Required field empty          | "Enter {field name}." / "Select {field name}." / "Choose {field}."                                      | "Enter your email address."                                                                                    |
-| Wrong format                  | "Enter a {thing} in the format {example}."                                                              | "Enter a phone number for United States numbers, like (415) 555-0132."                                         |
-| Out of range                  | "{Field} must be between {min} and {max}."                                                              | "Salary must be between 0 and 1,000,000."                                                                      |
-| Too long or short             | "{Field} must be {n} characters or fewer." (show counter)                                               | "Headline must be 120 characters or fewer."                                                                    |
-| Cross-field                   | "{Field} must be after {other field}."                                                                  | "End date must be after the start date."                                                                       |
-| Not unique                    | "{Value} is already used. {Alternative}."                                                               | "That handle is taken. Try dana-kim-2."                                                                        |
-| Already exists                | "You've already {done X}. {link}"                                                                       | "You've already applied to this job. View your application."                                                   |
-| Not allowed (permission)      | "You don't have permission to {action}. {Who can}."                                                     | "You don't have permission to reject candidates. Ask an admin for access."                                     |
-| Not allowed (state)           | "You can't {action} because {state}."                                                                   | "You can't edit this job because it's closed. Reopen it first."                                                |
-| File too large                | "This file is {size}. The limit is {limit}."                                                            | "This file is 14 MB. The limit is 10 MB."                                                                      |
-| File type                     | "{Type} files aren't supported. Use {allowed}."                                                         | "DOCX files aren't supported here. Use PDF, PNG or JPG."                                                       |
-| Network                       | "We can't connect right now. {What is safe}. {Retry}"                                                   | "We can't connect right now. Your changes are saved on this device. Retry."                                    |
-| Server fault                  | "Sorry, something went wrong on our side. {What is safe}. {Retry}"                                      | "Sorry, something went wrong on our side. Your changes are not lost. Try again."                               |
-| Timeout                       | "This is taking longer than expected. {Retry}"                                                          |                                                                                                                |
-| Session                       | "Your session ended. Sign in to continue where you left off."                                           |                                                                                                                |
-| Rate limit                    | "You're trying that too often. Try again in {n} seconds."                                               |                                                                                                                |
-| Payment declined              | "Your card was declined. Check the details or use a different card." (never expose processor internals) |                                                                                                                |
-| Verification failed           | "We couldn't verify {object}. {Reason class}. {Next}"                                                   | "We couldn't verify your degree. The issuer couldn't find a match. Check the details or upload a certificate." |
-| Not found                     | "We can't find that {object}. It may have been removed, or you may not have access."                    |                                                                                                                |
-| Conflict                      | "{User} changed this while you were editing. Choose which version to keep."                             |                                                                                                                |
-| Integration failed            | "We couldn't connect to {service}. {Next}"                                                              | "We couldn't connect to Google Calendar. Reconnect in Settings."                                               |
-| Unsupported browser or device | "{Feature} isn't available on this device. {Alternative}"                                               |                                                                                                                |
-| Maintenance                   | See `03` section 12                                                                                     |                                                                                                                |
+| Cause | Pattern | Example |
+| --- | --- | --- |
+| Required field empty | "Enter {field name}." / "Select {field name}." / "Choose {field}." | "Enter your email address." |
+| Wrong format | "Enter a {thing} in the format {example}." | "Enter a phone number for United States numbers, like (415) 555-0132." |
+| Out of range | "{Field} must be between {min} and {max}." | "Salary must be between 0 and 1,000,000." |
+| Too long or short | "{Field} must be {n} characters or fewer." (show counter) | "Headline must be 120 characters or fewer." |
+| Cross-field | "{Field} must be after {other field}." | "End date must be after the start date." |
+| Not unique | "{Value} is already used. {Alternative}." | "That handle is taken. Try dana-kim-2." |
+| Already exists | "You've already {done X}. {link}" | "You've already applied to this job. View your application." |
+| Not allowed (permission) | "You don't have permission to {action}. {Who can}." | "You don't have permission to reject candidates. Ask an admin for access." |
+| Not allowed (state) | "You can't {action} because {state}." | "You can't edit this job because it's closed. Reopen it first." |
+| File too large | "This file is {size}. The limit is {limit}." | "This file is 14 MB. The limit is 10 MB." |
+| File type | "{Type} files aren't supported. Use {allowed}." | "DOCX files aren't supported here. Use PDF, PNG or JPG." |
+| Network | "We can't connect right now. {What is safe}. {Retry}" | "We can't connect right now. Your changes are saved on this device. Retry." |
+| Server fault | "Sorry, something went wrong on our side. {What is safe}. {Retry}" | "Sorry, something went wrong on our side. Your changes are not lost. Try again." |
+| Timeout | "This is taking longer than expected. {Retry}" | |
+| Session | "Your session ended. Sign in to continue where you left off." | |
+| Rate limit | "You're trying that too often. Try again in {n} seconds." | |
+| Payment declined | "Your card was declined. Check the details or use a different card." (never expose processor internals) | |
+| Verification failed | "We couldn't verify {object}. {Reason class}. {Next}" | "We couldn't verify your degree. The issuer couldn't find a match. Check the details or upload a certificate." |
+| Not found | "We can't find that {object}. It may have been removed, or you may not have access." | |
+| Conflict | "{User} changed this while you were editing. Choose which version to keep." | |
+| Integration failed | "We couldn't connect to {service}. {Next}" | "We couldn't connect to Google Calendar. Reconnect in Settings." |
+| Unsupported browser or device | "{Feature} isn't available on this device. {Alternative}" | |
+| Maintenance | See `03` section 12 | |
 
 #### 3.3 Where each error appears
 
@@ -3316,18 +3316,18 @@ Heading (what this place is or the state, 2 to 6 words) + body (why it's empty a
 
 #### 4.2 Variants and templates
 
-| Variant                        | Heading                            | Body                                                                          | Action                                  |
-| ------------------------------ | ---------------------------------- | ----------------------------------------------------------------------------- | --------------------------------------- |
-| First use                      | "Show your work" (feature purpose) | "Add roles, projects and credentials. Verified work stands out to employers." | "Add work history"                      |
-| No results from search         | "No jobs match your search"        | "Try fewer filters or a broader title."                                       | "Clear filters" and per-filter removers |
-| No results, saved search       | "Nothing new yet"                  | "We'll notify you when new jobs match this search."                           | "Edit alert"                            |
-| Nothing to do (queue cleared)  | "You're all caught up"             | "New applications will appear here."                                          | "View all applications"                 |
-| No access to items             | "Nothing to show here"             | "Items you can see will appear here."                                         | none or "Request access"                |
-| Filtered to zero in a table    | "No {things} match these filters"  | "{N} {things} are hidden by filters."                                         | "Clear filters"                         |
-| Not yet available (time based) | "Results aren't ready"             | "Results appear within {typical window} after the assessment closes."         | "Notify me"                             |
-| Feature off by plan            | See entitlement gate               |                                                                               | "See plans"                             |
-| Deleted or archived            | "This {object} is archived"        | "You can view it but not change it."                                          | "Restore"                               |
-| Error state replacing empty    | Use error states, not empty states |                                                                               |                                         |
+| Variant | Heading | Body | Action |
+| --- | --- | --- | --- |
+| First use | "Show your work" (feature purpose) | "Add roles, projects and credentials. Verified work stands out to employers." | "Add work history" |
+| No results from search | "No jobs match your search" | "Try fewer filters or a broader title." | "Clear filters" and per-filter removers |
+| No results, saved search | "Nothing new yet" | "We'll notify you when new jobs match this search." | "Edit alert" |
+| Nothing to do (queue cleared) | "You're all caught up" | "New applications will appear here." | "View all applications" |
+| No access to items | "Nothing to show here" | "Items you can see will appear here." | none or "Request access" |
+| Filtered to zero in a table | "No {things} match these filters" | "{N} {things} are hidden by filters." | "Clear filters" |
+| Not yet available (time based) | "Results aren't ready" | "Results appear within {typical window} after the assessment closes." | "Notify me" |
+| Feature off by plan | See entitlement gate | | "See plans" |
+| Deleted or archived | "This {object} is archived" | "You can view it but not change it." | "Restore" |
+| Error state replacing empty | Use error states, not empty states | | |
 
 #### 4.3 Rules
 
@@ -3345,33 +3345,33 @@ Verb + object in sentence case, 1 to 3 words: "Save changes", "Add skill", "Send
 
 #### 5.2 Standard labels
 
-| Intent                               | Label                                            | Not                              |
-| ------------------------------------ | ------------------------------------------------ | -------------------------------- |
-| Persist form edits                   | Save changes                                     | Submit, Update, OK               |
-| Persist a new object                 | Create {object} / Add {object}                   | Save                             |
-| Finish formal submission             | Submit application / Submit assessment           | Submit                           |
-| Continue in wizard                   | Continue (final step: the task verb)             | Next >>                          |
-| Go back in wizard                    | Back                                             | Previous                         |
-| Dismiss without effect               | Cancel (task) / Close (information)              | No, Exit                         |
-| Confirm destructive                  | Delete {object} / Remove {person}                | Yes, OK, Confirm                 |
-| Safe default in dialog               | Cancel / Keep {object}                           |                                  |
-| Undo                                 | Undo                                             |                                  |
-| Retry a failed request               | Try again                                        | Retry (acceptable in compact UI) |
-| Sign in                              | Sign in                                          | Login, Log in                    |
-| Create account                       | Create account                                   | Register                         |
-| Search                               | Search                                           | Go                               |
-| Download                             | Download {file type}                             |                                  |
-| Share                                | Share                                            |                                  |
-| Invite                               | Send invite                                      | Invite (when it sends)           |
-| Accept or decline offers/invitations | Accept offer / Decline offer / Accept invitation | Yes/No                           |
-| Enable a feature                     | Turn on {feature}                                | Enable                           |
-| See more                             | Show more (inline), See all {things} (navigates) | More, Read more                  |
-| Learn about                          | Learn how {x} works                              | Click here                       |
-| Contact                              | Contact support                                  | Help us                          |
-| Upgrade                              | See plans / Upgrade to {Plan}                    | Buy now                          |
-| Pay                                  | Pay {amount}                                     | Place order                      |
-| Join session                         | Join interview / Join session                    | Enter                            |
-| Start/resume learning                | Start course / Continue                          | Go                               |
+| Intent | Label | Not |
+| --- | --- | --- |
+| Persist form edits | Save changes | Submit, Update, OK |
+| Persist a new object | Create {object} / Add {object} | Save |
+| Finish formal submission | Submit application / Submit assessment | Submit |
+| Continue in wizard | Continue (final step: the task verb) | Next >> |
+| Go back in wizard | Back | Previous |
+| Dismiss without effect | Cancel (task) / Close (information) | No, Exit |
+| Confirm destructive | Delete {object} / Remove {person} | Yes, OK, Confirm |
+| Safe default in dialog | Cancel / Keep {object} | |
+| Undo | Undo | |
+| Retry a failed request | Try again | Retry (acceptable in compact UI) |
+| Sign in | Sign in | Login, Log in |
+| Create account | Create account | Register |
+| Search | Search | Go |
+| Download | Download {file type} | |
+| Share | Share | |
+| Invite | Send invite | Invite (when it sends) |
+| Accept or decline offers/invitations | Accept offer / Decline offer / Accept invitation | Yes/No |
+| Enable a feature | Turn on {feature} | Enable |
+| See more | Show more (inline), See all {things} (navigates) | More, Read more |
+| Learn about | Learn how {x} works | Click here |
+| Contact | Contact support | Help us |
+| Upgrade | See plans / Upgrade to {Plan} | Buy now |
+| Pay | Pay {amount} | Place order |
+| Join session | Join interview / Join session | Enter |
+| Start/resume learning | Start course / Continue | Go |
 
 #### 5.3 Rules
 
@@ -3395,25 +3395,25 @@ Standard for drafting consent screens, notices and microcopy; counsel owns the f
 
 #### 6.2 Templates
 
-| Context                                           | Copy template                                                                                                                                                                                                                                                                                                             |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cookie banner (non-essential)                     | Title: "Your privacy choices". Body: "We use necessary cookies to run TalentSphere. With your permission we also use cookies to understand how it's used and to personalize it. You can change this anytime." Buttons: "Accept all", "Reject all", "Customize" (equal prominence). Category list with plain purpose lines |
-| Profile visibility choice                         | "Private: only you can see your profile." / "Recruiters: employers on TalentSphere can find you based on your preferences." / "Public: anyone can see the parts you choose, including search engines." Each with "What others can see" preview                                                                            |
-| Sharing evidence with employers                   | "Visible to employers who view this item. You can change this anytime."                                                                                                                                                                                                                                                   |
-| Background check consent                          | "{Employer} asked us to run a {check type} check through {Provider}. They'll receive {what result} and not {what they will not see}. You'll see the result first{if law requires}. Your rights: {link}." Separate "I authorize" checkbox, name typed and date; right to a copy; link to dispute process                   |
-| Identity verification                             | "To confirm it's you, {Provider} will check your ID and a selfie. We keep the result, not the images, for {retention}. You can use {alternative path} instead."                                                                                                                                                           |
-| Recording an interview                            | "{Employer} would like to record this interview and create a transcript for the hiring team. You can say no, and it won't affect your application." Buttons "Allow recording" and "Don't record"                                                                                                                          |
-| AI note taking                                    | "An AI assistant will take notes for the interviewers. It does not score or rank you." (only if true); Accept and Decline equal                                                                                                                                                                                           |
-| Automated decision tools                          | "This job uses an automated tool to help rank applicants. {What it considers}. A person makes the final decision. You can ask for a human review." plus where required, bias audit summary link                                                                                                                           |
-| Data export                                       | "We'll prepare a file with the data we hold about you and email you when it's ready. This can take up to {n} days."                                                                                                                                                                                                       |
-| Account deletion                                  | "Deleting your account removes your profile and ends your sign in. Some records we must keep by law stay for {period}. You have 14 days to change your mind." (parameters from policy)                                                                                                                                    |
-| Sensitive categories (diversity data, disability) | "Optional. We use this only to {purpose} and show results in groups of {min group size} or more. It is never shown to employers who view your profile or used to rank you. Prefer not to say."                                                                                                                            |
-| Employer data processing (EEO)                    | "These questions are voluntary. Your answers are kept apart from your application and not seen by the hiring team." (if so designed)                                                                                                                                                                                      |
-| Marketing email                                   | "Send me product updates and tips." unchecked; separate from transactional email which the user cannot disable but can control by category except security                                                                                                                                                                |
-| Third-party sharing                               | "Share with {Partner}: {what} for {purpose}." Each partner separately                                                                                                                                                                                                                                                     |
-| Location                                          | "Use your location to show jobs nearby. We save your city, not your exact location."                                                                                                                                                                                                                                      |
-| Camera and microphone (browser prompt precursor)  | "TalentSphere needs your camera to {purpose}. We'll ask your browser for permission next."                                                                                                                                                                                                                                |
-| Push                                              | "Get notified about {specific things}. You can turn this off anytime in Settings."                                                                                                                                                                                                                                        |
+| Context | Copy template |
+| --- | --- |
+| Cookie banner (non-essential) | Title: "Your privacy choices". Body: "We use necessary cookies to run TalentSphere. With your permission we also use cookies to understand how it's used and to personalize it. You can change this anytime." Buttons: "Accept all", "Reject all", "Customize" (equal prominence). Category list with plain purpose lines |
+| Profile visibility choice | "Private: only you can see your profile." / "Recruiters: employers on TalentSphere can find you based on your preferences." / "Public: anyone can see the parts you choose, including search engines." Each with "What others can see" preview |
+| Sharing evidence with employers | "Visible to employers who view this item. You can change this anytime." |
+| Background check consent | "{Employer} asked us to run a {check type} check through {Provider}. They'll receive {what result} and not {what they will not see}. You'll see the result first{if law requires}. Your rights: {link}." Separate "I authorize" checkbox, name typed and date; right to a copy; link to dispute process |
+| Identity verification | "To confirm it's you, {Provider} will check your ID and a selfie. We keep the result, not the images, for {retention}. You can use {alternative path} instead." |
+| Recording an interview | "{Employer} would like to record this interview and create a transcript for the hiring team. You can say no, and it won't affect your application." Buttons "Allow recording" and "Don't record" |
+| AI note taking | "An AI assistant will take notes for the interviewers. It does not score or rank you." (only if true); Accept and Decline equal |
+| Automated decision tools | "This job uses an automated tool to help rank applicants. {What it considers}. A person makes the final decision. You can ask for a human review." plus where required, bias audit summary link |
+| Data export | "We'll prepare a file with the data we hold about you and email you when it's ready. This can take up to {n} days." |
+| Account deletion | "Deleting your account removes your profile and ends your sign in. Some records we must keep by law stay for {period}. You have 14 days to change your mind." (parameters from policy) |
+| Sensitive categories (diversity data, disability) | "Optional. We use this only to {purpose} and show results in groups of {min group size} or more. It is never shown to employers who view your profile or used to rank you. Prefer not to say." |
+| Employer data processing (EEO) | "These questions are voluntary. Your answers are kept apart from your application and not seen by the hiring team." (if so designed) |
+| Marketing email | "Send me product updates and tips." unchecked; separate from transactional email which the user cannot disable but can control by category except security |
+| Third-party sharing | "Share with {Partner}: {what} for {purpose}." Each partner separately |
+| Location | "Use your location to show jobs nearby. We save your city, not your exact location." |
+| Camera and microphone (browser prompt precursor) | "TalentSphere needs your camera to {purpose}. We'll ask your browser for permission next." |
+| Push | "Get notified about {specific things}. You can turn this off anytime in Settings." |
 
 #### 6.3 Legal documents UX copy
 
@@ -3439,37 +3439,37 @@ Title: who/what + event (under 40 characters for push, under 90 in app). Body: t
 
 #### 7.2 Templates (variables in braces)
 
-| Event                            | In-app title                                  | Body                                                                             | Push (detail hidden form) | Email subject                                  | Action label      |
-| -------------------------------- | --------------------------------------------- | -------------------------------------------------------------------------------- | ------------------------- | ---------------------------------------------- | ----------------- |
-| Application received (candidate) | "You applied to {Job title}"                  | "{Company} will review your application."                                        | "Application sent"        | "You applied to {Job title} at {Company}"      | View application  |
-| Application viewed               | "{Company} viewed your application"           | "They looked at it on {date}."                                                   | "Application viewed"      | none (in-app only by default)                  | View application  |
-| Stage change                     | "Your application moved to {Stage}"           | "{Job title} at {Company}"                                                       | "Application update"      | "Update on your application to {Company}"      | View application  |
-| Not selected                     | "Update on {Job title}"                       | "{Company} chose to move forward with other candidates. Thank you for applying." | "Application update"      | "Update on your application to {Job title}"    | See similar jobs  |
-| Interview invitation             | "{Company} invited you to interview"          | "{Date and time} {time zone}. Confirm or suggest another time."                  | "Interview invitation"    | "Interview invitation from {Company}"          | Choose a time     |
-| Interview reminder               | "Interview in {1 hour}"                       | "{Job title} with {Company} at {time}. Join from the app."                       | "Interview soon"          | "Reminder: interview with {Company} at {time}" | Join interview    |
-| Offer received                   | "You have an offer from {Company}"            | "Respond by {date}."                                                             | "You have an offer"       | "Offer from {Company}"                         | View offer        |
-| New message                      | "{Sender} sent you a message"                 | "{First 80 characters}" (if details shown)                                       | "New message"             | digest                                         | Reply             |
-| Connection request               | "{Name} wants to connect"                     | "{Headline}"                                                                     | "New connection request"  | digest                                         | View request      |
-| Job alert                        | "{N} new jobs match {Search name}"            | "{Top title} at {Company} and {N-1} more"                                        | "New jobs for you"        | "{N} new jobs for {Search name}"               | View jobs         |
-| Evidence verified                | "{Item} is verified"                          | "Confirmed by {Source} on {date}."                                               | "Verification complete"   | "Your {item} was verified"                     | View evidence     |
-| Verification needs action        | "We need one more thing for {Item}"           | "{Specific need}."                                                               | "Action needed"           | "Action needed: {Item}"                        | Fix now           |
-| Credential expiring              | "{Credential} expires on {date}"              | "Renew it to keep it on your profile."                                           | "Credential expiring"     | same                                           | Renew             |
-| Course deadline                  | "{Course} assignment is due {date}"           | "{Assignment}"                                                                   | "Assignment due soon"     | digest                                         | Open assignment   |
-| Assessment invitation            | "{Org} invited you to take {Assessment}"      | "Complete it by {date}. It takes about {duration}."                              | "Assessment invitation"   | "{Org} invited you to take an assessment"      | Start assessment  |
-| Assessment result                | "Your result for {Assessment} is ready"       | "{Short outcome sentence}"                                                       | "Result ready"            |                                                | View result       |
-| Certificate issued               | "You earned a certificate"                    | "{Course}. Share it or add it to your profile."                                  | "Certificate earned"      | "Your {Course} certificate"                    | View certificate  |
-| Mentor request                   | "{Name} asked to book a session"              | "{Date and time} {time zone}"                                                    | "New session request"     |                                                | Respond           |
-| Session reminder                 | "Session with {Name} in {1 hour}"             |                                                                                  | "Session soon"            |                                                | Join session      |
-| New applicant (employer)         | "{N} new applicants for {Job}"                | "{Top match name or 'Review them'}"                                              | "New applicants"          | digest                                         | Review applicants |
-| Review requested (HMG)           | "{Recruiter} asked you to review {Candidate}" | "For {Job}. Due {date}."                                                         | "Review requested"        |                                                | Review candidate  |
-| Scorecard overdue                | "Scorecard due for {Candidate}"               | "Interview was on {date}."                                                       | "Scorecard due"           |                                                | Add scorecard     |
-| Offer approval                   | "{Offer} needs your approval"                 | "{Job}, {candidate name hidden in push}"                                         | "Approval needed"         |                                                | Review offer      |
-| Team invite                      | "{Name} invited you to join {Org}"            | "Role: {Role}."                                                                  |                           | "Join {Org} on TalentSphere"                   | Accept invitation |
-| Moderation notice                | "We removed your {content type}"              | "It broke our rule on {rule}. You can appeal until {date}."                      | "Account notice"          | "About your {content type}"                    | Review decision   |
-| Security: new sign-in            | "New sign-in to your account"                 | "{Device} in {City} on {date}."                                                  | "New sign-in"             | "New sign-in to TalentSphere"                  | Secure account    |
-| Payment failed                   | "We couldn't process your payment"            | "Update your payment method to keep {Plan}."                                     | "Payment issue"           | "Action needed: payment failed"                | Update payment    |
-| Data export ready                | "Your data export is ready"                   | "Download it within {n} days."                                                   | "Export ready"            | same                                           | Download          |
-| Referral outcome                 | "Your referral {Name} {outcome}"              |                                                                                  |                           |                                                | View referral     |
+| Event | In-app title | Body | Push (detail hidden form) | Email subject | Action label |
+| --- | --- | --- | --- | --- | --- |
+| Application received (candidate) | "You applied to {Job title}" | "{Company} will review your application." | "Application sent" | "You applied to {Job title} at {Company}" | View application |
+| Application viewed | "{Company} viewed your application" | "They looked at it on {date}." | "Application viewed" | none (in-app only by default) | View application |
+| Stage change | "Your application moved to {Stage}" | "{Job title} at {Company}" | "Application update" | "Update on your application to {Company}" | View application |
+| Not selected | "Update on {Job title}" | "{Company} chose to move forward with other candidates. Thank you for applying." | "Application update" | "Update on your application to {Job title}" | See similar jobs |
+| Interview invitation | "{Company} invited you to interview" | "{Date and time} {time zone}. Confirm or suggest another time." | "Interview invitation" | "Interview invitation from {Company}" | Choose a time |
+| Interview reminder | "Interview in {1 hour}" | "{Job title} with {Company} at {time}. Join from the app." | "Interview soon" | "Reminder: interview with {Company} at {time}" | Join interview |
+| Offer received | "You have an offer from {Company}" | "Respond by {date}." | "You have an offer" | "Offer from {Company}" | View offer |
+| New message | "{Sender} sent you a message" | "{First 80 characters}" (if details shown) | "New message" | digest | Reply |
+| Connection request | "{Name} wants to connect" | "{Headline}" | "New connection request" | digest | View request |
+| Job alert | "{N} new jobs match {Search name}" | "{Top title} at {Company} and {N-1} more" | "New jobs for you" | "{N} new jobs for {Search name}" | View jobs |
+| Evidence verified | "{Item} is verified" | "Confirmed by {Source} on {date}." | "Verification complete" | "Your {item} was verified" | View evidence |
+| Verification needs action | "We need one more thing for {Item}" | "{Specific need}." | "Action needed" | "Action needed: {Item}" | Fix now |
+| Credential expiring | "{Credential} expires on {date}" | "Renew it to keep it on your profile." | "Credential expiring" | same | Renew |
+| Course deadline | "{Course} assignment is due {date}" | "{Assignment}" | "Assignment due soon" | digest | Open assignment |
+| Assessment invitation | "{Org} invited you to take {Assessment}" | "Complete it by {date}. It takes about {duration}." | "Assessment invitation" | "{Org} invited you to take an assessment" | Start assessment |
+| Assessment result | "Your result for {Assessment} is ready" | "{Short outcome sentence}" | "Result ready" | | View result |
+| Certificate issued | "You earned a certificate" | "{Course}. Share it or add it to your profile." | "Certificate earned" | "Your {Course} certificate" | View certificate |
+| Mentor request | "{Name} asked to book a session" | "{Date and time} {time zone}" | "New session request" | | Respond |
+| Session reminder | "Session with {Name} in {1 hour}" | | "Session soon" | | Join session |
+| New applicant (employer) | "{N} new applicants for {Job}" | "{Top match name or 'Review them'}" | "New applicants" | digest | Review applicants |
+| Review requested (HMG) | "{Recruiter} asked you to review {Candidate}" | "For {Job}. Due {date}." | "Review requested" | | Review candidate |
+| Scorecard overdue | "Scorecard due for {Candidate}" | "Interview was on {date}." | "Scorecard due" | | Add scorecard |
+| Offer approval | "{Offer} needs your approval" | "{Job}, {candidate name hidden in push}" | "Approval needed" | | Review offer |
+| Team invite | "{Name} invited you to join {Org}" | "Role: {Role}." | | "Join {Org} on TalentSphere" | Accept invitation |
+| Moderation notice | "We removed your {content type}" | "It broke our rule on {rule}. You can appeal until {date}." | "Account notice" | "About your {content type}" | Review decision |
+| Security: new sign-in | "New sign-in to your account" | "{Device} in {City} on {date}." | "New sign-in" | "New sign-in to TalentSphere" | Secure account |
+| Payment failed | "We couldn't process your payment" | "Update your payment method to keep {Plan}." | "Payment issue" | "Action needed: payment failed" | Update payment |
+| Data export ready | "Your data export is ready" | "Download it within {n} days." | "Export ready" | same | Download |
+| Referral outcome | "Your referral {Name} {outcome}" | | | | View referral |
 
 #### 7.3 Rules
 
@@ -3483,33 +3483,33 @@ Title: who/what + event (under 40 characters for push, under 90 in app). Body: t
 
 ### 8. Other microcopy patterns
 
-| Pattern                         | Formula                                                                                    | Examples                                                                                                                    |
-| ------------------------------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| Success toast                   | "{Object} {past participle}."                                                              | "Resume saved." "Invite sent." "Link copied."                                                                               |
-| Success page heading            | Statement of what the user achieved                                                        | "You've applied to {Job}."                                                                                                  |
-| Confirmation dialog title       | Verb + object? ("Delete resume?")                                                          | "Delete this resume?" body "This can't be undone. Applications that used it keep a copy." Buttons "Cancel", "Delete resume" |
-| Progress status                 | Present continuous + object                                                                | "Uploading 2 of 3 files", "Checking your document"                                                                          |
-| Loading text (only when needed) | "Loading {thing}"                                                                          |                                                                                                                             |
-| Tooltip                         | Name or short fact, no sentences with periods unless 2 sentences                           | "Bookmark job"                                                                                                              |
-| Placeholder                     | Example value                                                                              | "e.g. Product designer"                                                                                                     |
-| Search placeholder              | "Search {things}"                                                                          | "Search jobs, skills or companies"                                                                                          |
-| Character counter               | "{remaining} characters left"                                                              |                                                                                                                             |
-| Time                            | Relative within 7 days ("2 days ago"), absolute afterward ("12 Mar 2026")                  |                                                                                                                             |
-| Counts                          | "{n} {things}" with plural forms via ICU                                                   | "1 job", "2 jobs"                                                                                                           |
-| Date range                      | "12 Mar to 20 Apr 2026"                                                                    |                                                                                                                             |
-| Currency                        | "$85,000 per year" / "USD 85,000 a year" by locale; ranges "$80,000 to $95,000"            |                                                                                                                             |
-| Unknown or missing              | "Not provided"                                                                             | not "N/A", "-" alone                                                                                                        |
-| Permissions text                | "{Role} can {action}"                                                                      | "Hiring managers can view and score candidates."                                                                            |
-| Onboarding prompts              | Benefit then action                                                                        | "Verified roles get seen more. Add evidence"                                                                                |
-| Coachmark                       | Title: feature name; body: one benefit                                                     | "Saved searches. Get alerts when new jobs match."                                                                           |
-| AI disclosure                   | "AI-generated. Check for accuracy."                                                        |                                                                                                                             |
-| AI refusal                      | "I can't help with {topic}. {Alternative}."                                                |                                                                                                                             |
-| Match explanation               | "Matches your {skill} and {experience}. Missing: {skill}."                                 |                                                                                                                             |
-| Verification detail             | "Verified by {source} on {date}. We checked {what}."                                       |                                                                                                                             |
-| Offline                         | "You're offline. {What still works.}"                                                      |                                                                                                                             |
-| Beta labeled                    | "Beta" chip with explanation popover "This feature is new and may change."                 |                                                                                                                             |
-| Staff console actions           | Plain operational: "Suspend account", reason required: "Reason (visible in the audit log)" |                                                                                                                             |
-| Footers                         | "© {year} TalentSphere" and links                                                          |                                                                                                                             |
+| Pattern | Formula | Examples |
+| --- | --- | --- |
+| Success toast | "{Object} {past participle}." | "Resume saved." "Invite sent." "Link copied." |
+| Success page heading | Statement of what the user achieved | "You've applied to {Job}." |
+| Confirmation dialog title | Verb + object? ("Delete resume?") | "Delete this resume?" body "This can't be undone. Applications that used it keep a copy." Buttons "Cancel", "Delete resume" |
+| Progress status | Present continuous + object | "Uploading 2 of 3 files", "Checking your document" |
+| Loading text (only when needed) | "Loading {thing}" | |
+| Tooltip | Name or short fact, no sentences with periods unless 2 sentences | "Bookmark job" |
+| Placeholder | Example value | "e.g. Product designer" |
+| Search placeholder | "Search {things}" | "Search jobs, skills or companies" |
+| Character counter | "{remaining} characters left" | |
+| Time | Relative within 7 days ("2 days ago"), absolute afterward ("12 Mar 2026") | |
+| Counts | "{n} {things}" with plural forms via ICU | "1 job", "2 jobs" |
+| Date range | "12 Mar to 20 Apr 2026" | |
+| Currency | "$85,000 per year" / "USD 85,000 a year" by locale; ranges "$80,000 to $95,000" | |
+| Unknown or missing | "Not provided" | not "N/A", "-" alone |
+| Permissions text | "{Role} can {action}" | "Hiring managers can view and score candidates." |
+| Onboarding prompts | Benefit then action | "Verified roles get seen more. Add evidence" |
+| Coachmark | Title: feature name; body: one benefit | "Saved searches. Get alerts when new jobs match." |
+| AI disclosure | "AI-generated. Check for accuracy." | |
+| AI refusal | "I can't help with {topic}. {Alternative}." | |
+| Match explanation | "Matches your {skill} and {experience}. Missing: {skill}." | |
+| Verification detail | "Verified by {source} on {date}. We checked {what}." | |
+| Offline | "You're offline. {What still works.}" | |
+| Beta labeled | "Beta" chip with explanation popover "This feature is new and may change." | |
+| Staff console actions | Plain operational: "Suspend account", reason required: "Reason (visible in the audit log)" | |
+| Footers | "© {year} TalentSphere" and links | |
 
 #### 8.1 Writing for specific contexts
 
@@ -3540,62 +3540,62 @@ Title: who/what + event (under 40 characters for push, under 90 in app). Body: t
 
 ### 10. Copy governance and linting
 
-| Control         | Rule                                                                                                                                                                                                                                                                              |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Copy lint (CI)  | Flags banned words (section 2.2), exclamation marks in error/legal text, all caps, "click", "please" density, readability above grade 11, empty alt text on informative images, braces in rendered strings, strings over length targets (section 1.3), non-sentence-case headings |
-| Review          | Every new or changed user-facing string needs review by the content designer (or designated reviewer) in the PR; legal strings need counsel sign-off                                                                                                                              |
-| Source of truth | Message catalogs per module; shared strings (buttons, errors, statuses) in a common catalog consumed by components so wording cannot drift                                                                                                                                        |
-| Change log      | Copy changes to consent, billing, security and moderation strings are logged with version and date                                                                                                                                                                                |
-| Research        | Copy tested in usability tests for onboarding, assessments, offers and rejection; comprehension test for consent copy at grade 8 target                                                                                                                                           |
+| Control | Rule |
+| --- | --- |
+| Copy lint (CI) | Flags banned words (section 2.2), exclamation marks in error/legal text, all caps, "click", "please" density, readability above grade 11, empty alt text on informative images, braces in rendered strings, strings over length targets (section 1.3), non-sentence-case headings |
+| Review | Every new or changed user-facing string needs review by the content designer (or designated reviewer) in the PR; legal strings need counsel sign-off |
+| Source of truth | Message catalogs per module; shared strings (buttons, errors, statuses) in a common catalog consumed by components so wording cannot drift |
+| Change log | Copy changes to consent, billing, security and moderation strings are logged with version and date |
+| Research | Copy tested in usability tests for onboarding, assessments, offers and rejection; comprehension test for consent copy at grade 8 target |
 
 ### 11. Rules summary
 
-| Id          | Rule                                                                                |
-| ----------- | ----------------------------------------------------------------------------------- |
-| NFR-CPY-001 | Sentence case for all UI text                                                       |
+| Id | Rule |
+| --- | --- |
+| NFR-CPY-001 | Sentence case for all UI text |
 | NFR-CPY-002 | No exclamation marks in errors, warnings, legal, money, security or permission text |
-| NFR-CPY-003 | No emoji in product UI or system emails                                             |
-| NFR-CPY-004 | No ALL CAPS source text                                                             |
-| NFR-CPY-005 | Numerals, unambiguous dates, time zones on events                                   |
-| NFR-CPY-006 | Contractions in friendly text; not in legal or security-critical sentences          |
-| NFR-CPY-007 | Present tense and active voice                                                      |
-| NFR-CPY-008 | No color or position words as sole identifiers                                      |
-| NFR-CPY-009 | No implementation jargon in UI                                                      |
-| NFR-CPY-010 | No first-name use in errors and warnings                                            |
-| NFR-CPY-011 | Write for translation                                                               |
-| NFR-CPY-012 | Grade 8 reading level                                                               |
-| NFR-CPY-013 | One primary action per empty state                                                  |
-| NFR-CPY-014 | Distinguish never-had, filtered, cannot-see empties                                 |
-| NFR-CPY-015 | Accessible name equals visible label plus object in repeated lists                  |
-| NFR-CPY-016 | Descriptive link text                                                               |
-| NFR-CPY-017 | Opposite-verb dialog buttons                                                        |
-| NFR-CPY-018 | No "Please" or "Now" in labels                                                      |
-| NFR-CPY-019 | Notifications without urgency inflation                                             |
-| NFR-CPY-020 | Specific subject lines; transactional emails not promotional                        |
-| NFR-CPY-021 | Plain-text part and descriptive links in emails                                     |
-| NFR-CPY-022 | Hidden-detail variants contain no names                                             |
-| NFR-CPY-023 | Templates versioned; no unrendered variables                                        |
-| NFR-CPY-024 | All strings in catalogs with keys and translator notes                              |
-| NFR-CPY-025 | ICU MessageFormat, named variables, no fragment assembly                            |
-| NFR-CPY-026 | 40 percent expansion tolerance and short alternates                                 |
-| NFR-CPY-027 | Fixed translated glossary terms                                                     |
+| NFR-CPY-003 | No emoji in product UI or system emails |
+| NFR-CPY-004 | No ALL CAPS source text |
+| NFR-CPY-005 | Numerals, unambiguous dates, time zones on events |
+| NFR-CPY-006 | Contractions in friendly text; not in legal or security-critical sentences |
+| NFR-CPY-007 | Present tense and active voice |
+| NFR-CPY-008 | No color or position words as sole identifiers |
+| NFR-CPY-009 | No implementation jargon in UI |
+| NFR-CPY-010 | No first-name use in errors and warnings |
+| NFR-CPY-011 | Write for translation |
+| NFR-CPY-012 | Grade 8 reading level |
+| NFR-CPY-013 | One primary action per empty state |
+| NFR-CPY-014 | Distinguish never-had, filtered, cannot-see empties |
+| NFR-CPY-015 | Accessible name equals visible label plus object in repeated lists |
+| NFR-CPY-016 | Descriptive link text |
+| NFR-CPY-017 | Opposite-verb dialog buttons |
+| NFR-CPY-018 | No "Please" or "Now" in labels |
+| NFR-CPY-019 | Notifications without urgency inflation |
+| NFR-CPY-020 | Specific subject lines; transactional emails not promotional |
+| NFR-CPY-021 | Plain-text part and descriptive links in emails |
+| NFR-CPY-022 | Hidden-detail variants contain no names |
+| NFR-CPY-023 | Templates versioned; no unrendered variables |
+| NFR-CPY-024 | All strings in catalogs with keys and translator notes |
+| NFR-CPY-025 | ICU MessageFormat, named variables, no fragment assembly |
+| NFR-CPY-026 | 40 percent expansion tolerance and short alternates |
+| NFR-CPY-027 | Fixed translated glossary terms |
 
 ### 12. Open decisions and risks
 
-| Id        | Question                                              | Options                   | Default proposal                                 | Decides       | Blocks         |
-| --------- | ----------------------------------------------------- | ------------------------- | ------------------------------------------------ | ------------- | -------------- |
-| OD-CPY-01 | Jurisdictions the legal copy is drafted for           | List                      | GDPR/UK GDPR, CCPA/CPRA, DPDP, NYC LL144 first   | Counsel       | Section 6      |
-| OD-CPY-02 | "Resume" or "CV" default by locale                    | US resume; UK/EU/India CV | By locale setting                                | Content lead  | Terminology    |
-| OD-CPY-03 | Minimum age and age gate pattern                      | 13, 16, 18 by region      | 16 in EU, 13 US, hiring features 18              | Counsel       | IDN onboarding |
-| OD-CPY-04 | Institution local term overrides ("batch" for cohort) | Allow; disallow           | Allow display override in institution workspaces | Product owner | INS            |
+| Id | Question | Options | Default proposal | Decides | Blocks |
+| --- | --- | --- | --- | --- | --- |
+| OD-CPY-01 | Jurisdictions the legal copy is drafted for | List | GDPR/UK GDPR, CCPA/CPRA, DPDP, NYC LL144 first | Counsel | Section 6 |
+| OD-CPY-02 | "Resume" or "CV" default by locale | US resume; UK/EU/India CV | By locale setting | Content lead | Terminology |
+| OD-CPY-03 | Minimum age and age gate pattern | 13, 16, 18 by region | 16 in EU, 13 US, hiring features 18 | Counsel | IDN onboarding |
+| OD-CPY-04 | Institution local term overrides ("batch" for cohort) | Allow; disallow | Allow display override in institution workspaces | Product owner | INS |
 
 #### 12.1 Risks
 
-| Id         | Risk                                                                      | Mitigation                                                                                         |
-| ---------- | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| RSK-CPY-01 | Copy drift across 31 modules                                              | Shared catalogs, glossary lint, reviewer role                                                      |
+| Id | Risk | Mitigation |
+| --- | --- | --- |
+| RSK-CPY-01 | Copy drift across 31 modules | Shared catalogs, glossary lint, reviewer role |
 | RSK-CPY-02 | Legal text not matching product behavior (consent claims we do not honor) | Consent copy generated from the consent registry in SET; claims reviewed against behavior in tests |
-| RSK-CPY-03 | Rejection and moderation copy causing harm or legal exposure              | Template guardrails, counsel review, tone tests                                                    |
+| RSK-CPY-03 | Rejection and moderation copy causing harm or legal exposure | Template guardrails, counsel review, tone tests |
 
 ## 07 Screen and State Checklist
 
@@ -3618,100 +3618,100 @@ Each item has an id (`CHK-nn`), the requirement, and the evidence expected in th
 
 #### 2.1 Purpose and structure
 
-| Id     | Requirement                                                                                                                          | Evidence                                                 |
-| ------ | ------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------- |
-| CHK-01 | The screen has one stated purpose, one primary user task, and the role(s) it serves                                                  | Purpose line; primary action named                       |
-| CHK-02 | Route, workspace, shell chrome (`app`, `pub`, `focus`) and parent route (for Back and breadcrumb) are stated and fit `01` namespaces | Route table row                                          |
-| CHK-03 | Page header defined: h1 text, status, at most one primary action, secondary actions, overflow                                        | Header region spec                                       |
-| CHK-04 | Layout described for phone, tablet and desktop, with region order equal to reading order                                             | Three wireframes or a table plus one wireframe per class |
-| CHK-05 | Every region lists the components used (from `02`), with variants; any new component is proposed through the promotion rule          | Region and component table                               |
-| CHK-06 | Document title, `h1`, and focus target on arrival are stated                                                                         | Title format; focus target                               |
+| Id | Requirement | Evidence |
+| --- | --- | --- |
+| CHK-01 | The screen has one stated purpose, one primary user task, and the role(s) it serves | Purpose line; primary action named |
+| CHK-02 | Route, workspace, shell chrome (`app`, `pub`, `focus`) and parent route (for Back and breadcrumb) are stated and fit `01` namespaces | Route table row |
+| CHK-03 | Page header defined: h1 text, status, at most one primary action, secondary actions, overflow | Header region spec |
+| CHK-04 | Layout described for phone, tablet and desktop, with region order equal to reading order | Three wireframes or a table plus one wireframe per class |
+| CHK-05 | Every region lists the components used (from `02`), with variants; any new component is proposed through the promotion rule | Region and component table |
+| CHK-06 | Document title, `h1`, and focus target on arrival are stated | Title format; focus target |
 
 #### 2.2 Data
 
-| Id     | Requirement                                                                                                          | Evidence          |
-| ------ | -------------------------------------------------------------------------------------------------------------------- | ----------------- |
-| CHK-07 | Each displayed field names its source entity (`ENT-`), format, null display ("Not provided"), and privacy class      | Data table        |
+| Id | Requirement | Evidence |
+| --- | --- | --- |
+| CHK-07 | Each displayed field names its source entity (`ENT-`), format, null display ("Not provided"), and privacy class | Data table |
 | CHK-08 | Freshness: how current the data must be, how it refreshes (on load, interval, real time, manual), and stale behavior | Data table column |
-| CHK-09 | Pagination or windowing rule (page size, cursor, virtualization) and maximum items                                   | Data section      |
-| CHK-10 | Sorting, filtering and search options with defaults and URL parameters                                               | Filters section   |
-| CHK-11 | Derived values state their formula and denominator, and small-sample suppression applies                             | Formula lines     |
+| CHK-09 | Pagination or windowing rule (page size, cursor, virtualization) and maximum items | Data section |
+| CHK-10 | Sorting, filtering and search options with defaults and URL parameters | Filters section |
+| CHK-11 | Derived values state their formula and denominator, and small-sample suppression applies | Formula lines |
 
 #### 2.3 States (all must be addressed; mark N/A with reason)
 
-| Id     | State                              | Requirement                                                               |
-| ------ | ---------------------------------- | ------------------------------------------------------------------------- |
-| CHK-12 | Loading (initial)                  | Skeleton matching layout; height-stable                                   |
-| CHK-13 | Loading (refresh, partial)         | Existing content retained; per-region skeletons                           |
-| CHK-14 | Empty: first use                   | Copy per `06` section 4, one primary action                               |
-| CHK-15 | Empty: no results / filtered       | Clear-filters path                                                        |
-| CHK-16 | Success                            | Inline or page; next best action                                          |
-| CHK-17 | Error: recoverable                 | Retry, preserved input                                                    |
-| CHK-18 | Error: not recoverable / not found | Copy and exits                                                            |
-| CHK-19 | Partial failure                    | Region-level failure, operation summaries                                 |
-| CHK-20 | Offline                            | Offline class per action (R, W, O, D), cached marker                      |
-| CHK-21 | Permission denied                  | In-shell state; no leak of existence for private resources                |
-| CHK-22 | Rate limited                       | Notice and recovery                                                       |
-| CHK-23 | Maintenance and degraded           | Banner behavior, disabled actions                                         |
-| CHK-24 | Session expired                    | Resume in place                                                           |
-| CHK-25 | Entitlement locked                 | `EntitlementGate` where the feature is plan-gated                         |
-| CHK-26 | Conflict / stale                   | Where edits or concurrent changes occur                                   |
-| CHK-27 | Read-only / archived               | Where objects can be archived or locked                                   |
-| CHK-28 | Long content and extremes          | Very long names, 0, 1, many, 10,000 items, RTL, 40 percent text expansion |
+| Id | State | Requirement |
+| --- | --- | --- |
+| CHK-12 | Loading (initial) | Skeleton matching layout; height-stable |
+| CHK-13 | Loading (refresh, partial) | Existing content retained; per-region skeletons |
+| CHK-14 | Empty: first use | Copy per `06` section 4, one primary action |
+| CHK-15 | Empty: no results / filtered | Clear-filters path |
+| CHK-16 | Success | Inline or page; next best action |
+| CHK-17 | Error: recoverable | Retry, preserved input |
+| CHK-18 | Error: not recoverable / not found | Copy and exits |
+| CHK-19 | Partial failure | Region-level failure, operation summaries |
+| CHK-20 | Offline | Offline class per action (R, W, O, D), cached marker |
+| CHK-21 | Permission denied | In-shell state; no leak of existence for private resources |
+| CHK-22 | Rate limited | Notice and recovery |
+| CHK-23 | Maintenance and degraded | Banner behavior, disabled actions |
+| CHK-24 | Session expired | Resume in place |
+| CHK-25 | Entitlement locked | `EntitlementGate` where the feature is plan-gated |
+| CHK-26 | Conflict / stale | Where edits or concurrent changes occur |
+| CHK-27 | Read-only / archived | Where objects can be archived or locked |
+| CHK-28 | Long content and extremes | Very long names, 0, 1, many, 10,000 items, RTL, 40 percent text expansion |
 
 #### 2.4 Permissions and security
 
-| Id     | Requirement                                                                                                       | Evidence                    |
-| ------ | ----------------------------------------------------------------------------------------------------------------- | --------------------------- |
-| CHK-29 | Permission matrix: role x capability for view, create, edit, delete, export, each special action                  | Table                       |
-| CHK-30 | Server enforces every permission; the UI hides or disables per `01` `NFR-IAX-010`                                 | Statement and negative test |
-| CHK-31 | Data classification of every field (public, member, private, sensitive, special category) and what each role sees | Data table                  |
-| CHK-32 | Abuse controls: rate limits, bulk caps, enumeration resistance, audit logging for sensitive reads and writes      | Security section            |
-| CHK-33 | Sensitive actions follow confirmation tiers (`03` section 9.2) and step-up where needed                           | Action table                |
+| Id | Requirement | Evidence |
+| --- | --- | --- |
+| CHK-29 | Permission matrix: role x capability for view, create, edit, delete, export, each special action | Table |
+| CHK-30 | Server enforces every permission; the UI hides or disables per `01` `NFR-IAX-010` | Statement and negative test |
+| CHK-31 | Data classification of every field (public, member, private, sensitive, special category) and what each role sees | Data table |
+| CHK-32 | Abuse controls: rate limits, bulk caps, enumeration resistance, audit logging for sensitive reads and writes | Security section |
+| CHK-33 | Sensitive actions follow confirmation tiers (`03` section 9.2) and step-up where needed | Action table |
 
 #### 2.5 Interaction
 
-| Id     | Requirement                                                                                             | Evidence            |
-| ------ | ------------------------------------------------------------------------------------------------------- | ------------------- |
-| CHK-34 | Every action: trigger, pending state, success result, failure result, idempotency, undo or confirm tier | Action table        |
-| CHK-35 | Validation timing per `03` section 3; messages from `06` section 3                                      | Form table          |
-| CHK-36 | Autosave class (8.1) and conflict behavior                                                              | Interaction section |
-| CHK-37 | Drag and drop has non-drag alternative; bulk selection behaves per `03` section 5                       | Where applicable    |
-| CHK-38 | Real-time behavior and degradation per `03` section 11                                                  | Where applicable    |
-| CHK-39 | Leave-page protection where dirty                                                                       | Where applicable    |
-| CHK-40 | Notifications triggered or consumed by the screen (template names)                                      | Notifications line  |
+| Id | Requirement | Evidence |
+| --- | --- | --- |
+| CHK-34 | Every action: trigger, pending state, success result, failure result, idempotency, undo or confirm tier | Action table |
+| CHK-35 | Validation timing per `03` section 3; messages from `06` section 3 | Form table |
+| CHK-36 | Autosave class (8.1) and conflict behavior | Interaction section |
+| CHK-37 | Drag and drop has non-drag alternative; bulk selection behaves per `03` section 5 | Where applicable |
+| CHK-38 | Real-time behavior and degradation per `03` section 11 | Where applicable |
+| CHK-39 | Leave-page protection where dirty | Where applicable |
+| CHK-40 | Notifications triggered or consumed by the screen (template names) | Notifications line |
 
 #### 2.6 Responsive and PWA
 
-| Id     | Requirement                                                                   | Evidence        |
-| ------ | ----------------------------------------------------------------------------- | --------------- |
-| CHK-41 | Phone, tablet, desktop behavior stated; table-to-card or scroll choice stated | Layout section  |
-| CHK-42 | Touch targets at least 44 px (coarse), gestures have alternatives             | Statement       |
-| CHK-43 | Offline class and queueing behavior; sync conflicts                           | Offline column  |
-| CHK-44 | Data saver behavior (what is dropped)                                         | Statement       |
-| CHK-45 | Deep link and `returnTo` behavior; share target or push entry if any          | Routing section |
+| Id | Requirement | Evidence |
+| --- | --- | --- |
+| CHK-41 | Phone, tablet, desktop behavior stated; table-to-card or scroll choice stated | Layout section |
+| CHK-42 | Touch targets at least 44 px (coarse), gestures have alternatives | Statement |
+| CHK-43 | Offline class and queueing behavior; sync conflicts | Offline column |
+| CHK-44 | Data saver behavior (what is dropped) | Statement |
+| CHK-45 | Deep link and `returnTo` behavior; share target or push entry if any | Routing section |
 
 #### 2.7 Accessibility
 
-| Id     | Requirement                                                             | Evidence         |
-| ------ | ----------------------------------------------------------------------- | ---------------- |
-| CHK-46 | Landmarks, heading outline, and focus order described                   | A11y section     |
-| CHK-47 | Keyboard map for every custom widget on the screen                      | A11y section     |
-| CHK-48 | Focus management for opens, closes, adds, removes, route arrival        | A11y section     |
-| CHK-49 | Live region announcements listed with text and politeness               | A11y section     |
-| CHK-50 | Non-color cues for every status and chart; text alternatives for charts | A11y section     |
-| CHK-51 | Reduced motion and flashing behavior                                    | Statement        |
-| CHK-52 | Accommodations affecting the screen (assessments, interviews)           | Where applicable |
-| CHK-53 | The component acceptance checklist (`04` section 12) passes             | Test note        |
+| Id | Requirement | Evidence |
+| --- | --- | --- |
+| CHK-46 | Landmarks, heading outline, and focus order described | A11y section |
+| CHK-47 | Keyboard map for every custom widget on the screen | A11y section |
+| CHK-48 | Focus management for opens, closes, adds, removes, route arrival | A11y section |
+| CHK-49 | Live region announcements listed with text and politeness | A11y section |
+| CHK-50 | Non-color cues for every status and chart; text alternatives for charts | A11y section |
+| CHK-51 | Reduced motion and flashing behavior | Statement |
+| CHK-52 | Accommodations affecting the screen (assessments, interviews) | Where applicable |
+| CHK-53 | The component acceptance checklist (`04` section 12) passes | Test note |
 
 #### 2.8 Content and analytics
 
-| Id     | Requirement                                                                                             | Evidence           |
-| ------ | ------------------------------------------------------------------------------------------------------- | ------------------ |
-| CHK-54 | All copy follows `06`; key strings listed with catalog keys                                             | Copy table         |
-| CHK-55 | Terms match the glossary                                                                                | Lint               |
-| CHK-56 | Analytics events listed with names, properties, privacy class, trigger                                  | Analytics table    |
-| CHK-57 | No personal data in analytics properties or URLs                                                        | Statement          |
+| Id | Requirement | Evidence |
+| --- | --- | --- |
+| CHK-54 | All copy follows `06`; key strings listed with catalog keys | Copy table |
+| CHK-55 | Terms match the glossary | Lint |
+| CHK-56 | Analytics events listed with names, properties, privacy class, trigger | Analytics table |
+| CHK-57 | No personal data in analytics properties or URLs | Statement |
 | CHK-58 | Acceptance criteria: at least three Given/When/Then including one negative case, traceable to `FR-` ids | Acceptance section |
 
 #### 2.9 Scoring
@@ -3871,55 +3871,55 @@ Conventions in the wireframes: `[ ]` button, `( )` radio, `[x]` checked box, `[v
 
 **Regions and components**
 
-| Region                    | Components                                                                                                                         | Notes                                                                                                                             |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| Page header               | h1, greeting paragraph (time of day from device clock), `CMP-Menu` "New"                                                           | Greeting uses the first name only when the user set one; otherwise "Welcome back"                                                 |
-| Needs your attention      | `CMP-List` of `CMP-NotificationItem`-style rows with inline primary action, `CMP-Notice` icon per severity                         | Max 3 shown, then "See all N" to `/notifications?filter=actions`; ordered by due time then severity; excludes informational items |
-| Profile strength          | `CMP-ProgressBar` with text, `CMP-List` of checklist items (links)                                                                 | Appears until all done or dismissed; the percentage derives from the checklist, not from a hidden score                           |
-| Applications              | `CMP-StatTile` set (active, interview, offers) and a mini stage bar                                                                | Counts link to `/applications?status=...`                                                                                         |
-| Continue learning         | `CMP-CourseCard` compact with `CMP-ProgressBar`                                                                                    | Shows the most recently active enrollment; hidden if none                                                                         |
-| Recommended jobs          | `CMP-JobCard` x4 (carousel replaced by a grid: 4 columns desktop, horizontal scroll list phone), `CMP-MatchExplanation`, AI marker | Hidden with a "Turn on recommendations" empty state if personalization off                                                        |
-| Verification and evidence | `CMP-StatTile` trio and link                                                                                                       | Counts from EVD; "needs action" count also appears in nav badge                                                                   |
-| Career goal               | Goal summary and next step                                                                                                         | From AIC and MKT; hidden if no goal, replaced by "Set a goal" card                                                                |
+| Region | Components | Notes |
+| --- | --- | --- |
+| Page header | h1, greeting paragraph (time of day from device clock), `CMP-Menu` "New" | Greeting uses the first name only when the user set one; otherwise "Welcome back" |
+| Needs your attention | `CMP-List` of `CMP-NotificationItem`-style rows with inline primary action, `CMP-Notice` icon per severity | Max 3 shown, then "See all N" to `/notifications?filter=actions`; ordered by due time then severity; excludes informational items |
+| Profile strength | `CMP-ProgressBar` with text, `CMP-List` of checklist items (links) | Appears until all done or dismissed; the percentage derives from the checklist, not from a hidden score |
+| Applications | `CMP-StatTile` set (active, interview, offers) and a mini stage bar | Counts link to `/applications?status=...` |
+| Continue learning | `CMP-CourseCard` compact with `CMP-ProgressBar` | Shows the most recently active enrollment; hidden if none |
+| Recommended jobs | `CMP-JobCard` x4 (carousel replaced by a grid: 4 columns desktop, horizontal scroll list phone), `CMP-MatchExplanation`, AI marker | Hidden with a "Turn on recommendations" empty state if personalization off |
+| Verification and evidence | `CMP-StatTile` trio and link | Counts from EVD; "needs action" count also appears in nav badge |
+| Career goal | Goal summary and next step | From AIC and MKT; hidden if no goal, replaced by "Set a goal" card |
 
 **Data**
 
-| Region            | Source                                                  | Freshness                                                | Pagination | Privacy                                       |
-| ----------------- | ------------------------------------------------------- | -------------------------------------------------------- | ---------- | --------------------------------------------- |
-| Needs attention   | Aggregated tasks from JOB, INT, EVD, BGV, LRN (planned) | Real time (push) with refresh on focus; stale after 60 s | Top 3      | Private                                       |
-| Profile strength  | PRF checklist                                           | On load                                                  | n/a        | Private                                       |
-| Applications      | JOB application counts by stage                         | On load, refresh on focus                                | n/a        | Private                                       |
-| Continue learning | LRN enrollment progress                                 | On load                                                  | n/a        | Private                                       |
-| Recommended jobs  | AIC recommendations (planned)                           | Cached 1 hour                                            | 4          | Private; features used listed in "Why these?" |
-| Evidence          | EVD counts                                              | On load                                                  | n/a        | Private                                       |
+| Region | Source | Freshness | Pagination | Privacy |
+| --- | --- | --- | --- | --- |
+| Needs attention | Aggregated tasks from JOB, INT, EVD, BGV, LRN (planned) | Real time (push) with refresh on focus; stale after 60 s | Top 3 | Private |
+| Profile strength | PRF checklist | On load | n/a | Private |
+| Applications | JOB application counts by stage | On load, refresh on focus | n/a | Private |
+| Continue learning | LRN enrollment progress | On load | n/a | Private |
+| Recommended jobs | AIC recommendations (planned) | Cached 1 hour | 4 | Private; features used listed in "Why these?" |
+| Evidence | EVD counts | On load | n/a | Private |
 
 Each region loads independently; the page is interactive when the header and the first region resolve.
 
 **Actions**
 
-| Action                             | Permission | Pending        | Success                                                      | Failure                  | Undo/confirm  | Offline class |
-| ---------------------------------- | ---------- | -------------- | ------------------------------------------------------------ | ------------------------ | ------------- | ------------- |
-| Inline task action (Choose a time) | CAN        | Button loading | Item changes to "Confirmed", leaves list after 5 s with undo | Notice in row with Retry | Tier 0 (undo) | O             |
-| Dismiss a checklist item           | CAN        | none           | Item removed                                                 | Toast failure            | Tier 0        | W             |
-| Bookmark job                       | CAN        | optimistic     | Icon filled                                                  | Revert and toast         | Tier 0        | W             |
-| "Why these?"                       | CAN        | popover        | Explanation                                                  | Compact error            | none          | R             |
-| Hide recommendations               | CAN        |                | Region replaced by empty state                               |                          | Tier 0        | W             |
+| Action | Permission | Pending | Success | Failure | Undo/confirm | Offline class |
+| --- | --- | --- | --- | --- | --- | --- |
+| Inline task action (Choose a time) | CAN | Button loading | Item changes to "Confirmed", leaves list after 5 s with undo | Notice in row with Retry | Tier 0 (undo) | O |
+| Dismiss a checklist item | CAN | none | Item removed | Toast failure | Tier 0 | W |
+| Bookmark job | CAN | optimistic | Icon filled | Revert and toast | Tier 0 | W |
+| "Why these?" | CAN | popover | Explanation | Compact error | none | R |
+| Hide recommendations | CAN | | Region replaced by empty state | | Tier 0 | W |
 
 **States**
 
-| State                   | Behavior                                                                                                                                               |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Loading                 | Regional skeletons; no spinner; header text appears immediately                                                                                        |
-| First run (new user)    | Needs attention replaced by the onboarding checklist (`03` section 2); other regions show first-use empty states with one action each; no empty charts |
-| Empty "needs attention" | "You're all caught up." with next best action (Find jobs)                                                                                              |
-| Region error            | Compact `ErrorState` in that region only with Retry; others unaffected                                                                                 |
-| Offline                 | Cached tiles with "Saved 12 minutes ago"; inline actions `aria-disabled` "Needs a connection"; banner global                                           |
-| Restricted account      | Single notice explaining restriction and allowed actions; other regions hidden (`01` as-built restricted nav)                                          |
-| Stale                   | "Updated 20 minutes ago. Refresh" at the top of Needs attention if over limit                                                                          |
-| Permission              | Not applicable (own data); regions for capabilities not enabled are absent                                                                             |
-| Long content            | Titles clamp to 2 lines; company names to 1 line with title attribute                                                                                  |
-| 0/1/many                | 0 interviews hides stage; 1 shows singular copy via ICU; counts over 99 show 99+                                                                       |
-| RTL and expansion       | Layout uses logical properties; progress bars mirror                                                                                                   |
+| State | Behavior |
+| --- | --- |
+| Loading | Regional skeletons; no spinner; header text appears immediately |
+| First run (new user) | Needs attention replaced by the onboarding checklist (`03` section 2); other regions show first-use empty states with one action each; no empty charts |
+| Empty "needs attention" | "You're all caught up." with next best action (Find jobs) |
+| Region error | Compact `ErrorState` in that region only with Retry; others unaffected |
+| Offline | Cached tiles with "Saved 12 minutes ago"; inline actions `aria-disabled` "Needs a connection"; banner global |
+| Restricted account | Single notice explaining restriction and allowed actions; other regions hidden (`01` as-built restricted nav) |
+| Stale | "Updated 20 minutes ago. Refresh" at the top of Needs attention if over limit |
+| Permission | Not applicable (own data); regions for capabilities not enabled are absent |
+| Long content | Titles clamp to 2 lines; company names to 1 line with title attribute |
+| 0/1/many | 0 interviews hides stage; 1 shows singular copy via ICU; counts over 99 show 99+ |
+| RTL and expansion | Layout uses logical properties; progress bars mirror |
 
 **Permissions:** CAN family: all regions own data only. STD adds a Campus tile (deadlines, drives). INS adds Studio tile (to grade, unanswered). MNT adds Sessions tile. FRL adds Contracts tile. Server returns only the user's data; tile visibility from the manifest.
 
@@ -4103,13 +4103,13 @@ Phone: header block, match block, tabs "Overview / Company" or stacked sections;
 
 **Steps and fields**
 
-| Step      | Fields                                                                                                                                                                                                    | Required                     | Validation                                                                                                | Prefill                                                                                                                          |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| Contact   | Full name, email (verified), phone (optional unless job requires), location (city, country), links (portfolio, optional up to 3)                                                                          | Name, email                  | Email must be verified (else dialog "Verify your email to apply" with Resend); phone per `03` section 3.6 | From profile PRF                                                                                                                 |
-| Resume    | Choose existing resume, upload new, or build from profile; include profile link toggle                                                                                                                    | One resume                   | Type PDF/DOCX, 10 MB; scan must be Ready before Submit                                                    | Last used resume                                                                                                                 |
-| Questions | Employer-defined: short text (max 500), long text (max 2000), single/multi choice, yes/no, number, date, file; knockout questions flagged internally (not visible to candidate as knockout)               | Per question `required` flag | Per type; counters; no paste blocking                                                                     | Reuse prior answers to identical standard questions (work authorization, notice period) with "Reuse" notice (`04` `NFR-AXS-044`) |
-| Documents | Cover letter (rich text light or upload), certificates, work samples (up to 5 files, 20 MB each)                                                                                                          | Per job config               | As upload table `03` section 13                                                                           | Evidence picker from EVD (attach verified items)                                                                                 |
-| Review    | Summary per step with Edit links; consent checkbox for sharing profile data with employer (required, unticked); optional "Share demographic information" (voluntary section, separate, prefer not to say) | Consent                      | All previous steps valid                                                                                  |                                                                                                                                  |
+| Step | Fields | Required | Validation | Prefill |
+| --- | --- | --- | --- | --- |
+| Contact | Full name, email (verified), phone (optional unless job requires), location (city, country), links (portfolio, optional up to 3) | Name, email | Email must be verified (else dialog "Verify your email to apply" with Resend); phone per `03` section 3.6 | From profile PRF |
+| Resume | Choose existing resume, upload new, or build from profile; include profile link toggle | One resume | Type PDF/DOCX, 10 MB; scan must be Ready before Submit | Last used resume |
+| Questions | Employer-defined: short text (max 500), long text (max 2000), single/multi choice, yes/no, number, date, file; knockout questions flagged internally (not visible to candidate as knockout) | Per question `required` flag | Per type; counters; no paste blocking | Reuse prior answers to identical standard questions (work authorization, notice period) with "Reuse" notice (`04` `NFR-AXS-044`) |
+| Documents | Cover letter (rich text light or upload), certificates, work samples (up to 5 files, 20 MB each) | Per job config | As upload table `03` section 13 | Evidence picker from EVD (attach verified items) |
+| Review | Summary per step with Edit links; consent checkbox for sharing profile data with employer (required, unticked); optional "Share demographic information" (voluntary section, separate, prefer not to say) | Consent | All previous steps valid | |
 
 **Behavior:** autosave per step (class: draft, `03` section 8); `Continue` validates the current step only; Review shows a validity list; `Submit application` primary on Review; Back never loses data; deep link to a step with prior invalid steps redirects to the first incomplete; draft resumes from `/applications` ("Continue your application"); drafts expire after 90 days with a reminder at 7 days before [PROP]; Submit uses an idempotency key; duplicates blocked server side (one active application per job per user: second attempt shows "You've already applied. View application."); job closing during the draft shows banner "This job closed on {date}. Your draft is saved" and blocks submit; application edits after submit follow JOB rules (withdraw, update answers if employer allows).
 
@@ -4427,18 +4427,18 @@ Selection mode: top bar shows "2 selected" [Move] [Message] [...]
 
 **Settings and defaults (this screen)**
 
-| Setting                                                                | Control                                               | Default                                                                           | Effect                                                                                    | Confirm                                                                                           |
-| ---------------------------------------------------------------------- | ----------------------------------------------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Profile visibility                                                     | Radio group (Private, Recruiters, Public)             | Private [PROP]                                                                    | Controls profile discoverability and `/u/{handle}` access                                 | Moving to Public shows a tier 1 dialog explaining search engine indexing and its delay in removal |
-| Field-level visibility (phone, current employer, salary, open to work) | Switches                                              | Off for phone and salary, On for open to work (only if Recruiters or Public)      | Per-field exposure; "Hide from my current employer" excludes the verified employer domain | none; Undo toast                                                                                  |
-| Hide from specific companies                                           | Combobox adding companies to a block list (up to 100) | empty                                                                             | Excludes them from seeing the profile                                                     | none                                                                                              |
-| Personalized recommendations                                           | Switch                                                | On [DEC-REQ `OD-SET-privacy`: consent-based default in some jurisdictions is Off] | Uses profile and activity for recommendations                                             | Turning off explains the effect                                                                   |
-| Improve with usage data                                                | Switch                                                | Off                                                                               | Analytics beyond necessary                                                                | none                                                                                              |
-| Search history                                                         | Switch plus "Clear history"                           | On                                                                                | Local and account search suggestions                                                      | Clear is tier 0 with Undo                                                                         |
-| Message read receipts                                                  | Switch                                                | Off                                                                               | Visible read status                                                                       | none                                                                                              |
-| Presence                                                               | Switch                                                | On within conversations                                                           |                                                                                           | none                                                                                              |
-| Deactivate account                                                     | Button                                                | n/a                                                                               | Hides profile and pauses notifications, reversible by sign in                             | Tier 1 dialog                                                                                     |
-| Delete account                                                         | Button                                                | n/a                                                                               | Tier 3 typed confirm with 14-day cooling-off                                              | Re-authentication required                                                                        |
+| Setting | Control | Default | Effect | Confirm |
+| --- | --- | --- | --- | --- |
+| Profile visibility | Radio group (Private, Recruiters, Public) | Private [PROP] | Controls profile discoverability and `/u/{handle}` access | Moving to Public shows a tier 1 dialog explaining search engine indexing and its delay in removal |
+| Field-level visibility (phone, current employer, salary, open to work) | Switches | Off for phone and salary, On for open to work (only if Recruiters or Public) | Per-field exposure; "Hide from my current employer" excludes the verified employer domain | none; Undo toast |
+| Hide from specific companies | Combobox adding companies to a block list (up to 100) | empty | Excludes them from seeing the profile | none |
+| Personalized recommendations | Switch | On [DEC-REQ `OD-SET-privacy`: consent-based default in some jurisdictions is Off] | Uses profile and activity for recommendations | Turning off explains the effect |
+| Improve with usage data | Switch | Off | Analytics beyond necessary | none |
+| Search history | Switch plus "Clear history" | On | Local and account search suggestions | Clear is tier 0 with Undo |
+| Message read receipts | Switch | Off | Visible read status | none |
+| Presence | Switch | On within conversations | | none |
+| Deactivate account | Button | n/a | Hides profile and pauses notifications, reversible by sign in | Tier 1 dialog |
+| Delete account | Button | n/a | Tier 3 typed confirm with 14-day cooling-off | Re-authentication required |
 
 **Behavior:** every change saves immediately with `SaveIndicator` (Saving, Saved, Couldn't save. Retry); a failed save reverts the control to its previous state and announces the failure; changes made on another device are reflected on focus (stale values refresh; if the control is being edited, the conflict flow applies); a preview link opens `/profile/preview` showing exactly what a recruiter sees under the current settings; changes are audit logged for privacy-related fields (user-visible "Settings history" under Data and export). Consent-bearing switches show a consent version and date in the detail ("You agreed on 12 Mar 2026 to version 3"), and withdrawal is as easy as granting.
 
@@ -4496,17 +4496,17 @@ Row click or Enter on case id opens a right drawer (?open=4821) with evidence, h
 
 **Permissions (role x capability)**
 
-| Capability                               | MOD                  | PAD           | SAD           | SUP  |
-| ---------------------------------------- | -------------------- | ------------- | ------------- | ---- |
-| View queue and cases in assigned scope   | allow                | allow (all)   | read          | deny |
-| Assign to self                           | allow                | allow         | deny          | deny |
-| Assign to others                         | MOD lead only        | allow         | deny          | deny |
-| Change status                            | allow                | allow         | deny          | deny |
-| Enforcement action in drawer             | allow with reason    | allow         | deny          | deny |
-| Account-level enforcement (suspend, ban) | request (two-person) | approve       | deny          | deny |
-| View sensitive evidence (unblurred)      | allow, logged        | allow, logged | allow, logged | deny |
-| Export                                   | lead only            | allow         | deny          | deny |
-| View audit trail of a case               | allow                | allow         | allow         | deny |
+| Capability | MOD | PAD | SAD | SUP |
+| --- | --- | --- | --- | --- |
+| View queue and cases in assigned scope | allow | allow (all) | read | deny |
+| Assign to self | allow | allow | deny | deny |
+| Assign to others | MOD lead only | allow | deny | deny |
+| Change status | allow | allow | deny | deny |
+| Enforcement action in drawer | allow with reason | allow | deny | deny |
+| Account-level enforcement (suspend, ban) | request (two-person) | approve | deny | deny |
+| View sensitive evidence (unblurred) | allow, logged | allow, logged | allow, logged | deny |
+| Export | lead only | allow | deny | deny |
+| View audit trail of a case | allow | allow | allow | deny |
 
 **Analytics:** console analytics are operational and internal: `ui.console_cases.view`; `ui.console_cases.filter.change`; `ui.console_cases.bulk.complete` (action, count_bucket); `ui.console_cases.drawer.open`; `ui.console_cases.error`. Content of cases is never in analytics; reviewer activity metrics derive from domain events (`EVT-TSF`, planned), not UI events.
 
@@ -4522,46 +4522,46 @@ Row click or Enter on case id opens a right drawer (?open=4821) with evidence, h
 
 ### 5. How module screens relate to the reference screens
 
-| Module screen type                                                                                          | Pattern                             | Differences to specify                                 |
-| ----------------------------------------------------------------------------------------------------------- | ----------------------------------- | ------------------------------------------------------ |
-| Home or dashboard of any workspace                                                                          | REFSCR-01                           | Tiles, data sources, role-specific actions             |
+| Module screen type | Pattern | Differences to specify |
+| --- | --- | --- |
+| Home or dashboard of any workspace | REFSCR-01 | Tiles, data sources, role-specific actions |
 | Search or browse lists (courses, mentors, gigs, events, candidates, students, applications, tickets, users) | REFSCR-02 (or REFSCR-10 in Console) | Filters, card or row design, sort options, permissions |
-| Object pages (course landing, company, candidate profile, application, mentor, gig, event)                  | REFSCR-03                           | Regions, actions, closed or restricted states          |
-| Creation or submission wizards (create job, create course, mentor application, checkout, import)            | REFSCR-04                           | Steps, fields, review, draft rules                     |
-| Content consumption (lesson, article, recording, webinar)                                                   | REFSCR-05                           | Completion rule, content types                         |
-| Timed or integrity sensitive tasks (assessment, coding challenge, exam)                                     | REFSCR-06                           | Question types, integrity rules, accommodations        |
-| Stage-based workflow (pipeline, mentoring requests, gig proposals, drives)                                  | REFSCR-07                           | Stages, gates, card content, roles                     |
-| Conversation features (messages, mentor chat, support thread, comment threads)                              | REFSCR-08                           | Who can start, retention, safety                       |
-| Settings, preferences and consent                                                                           | REFSCR-09                           | Settings table, defaults, confirmations                |
-| Admin and operational tables                                                                                | REFSCR-10                           | Columns, bulk limits, audit, step-up                   |
+| Object pages (course landing, company, candidate profile, application, mentor, gig, event) | REFSCR-03 | Regions, actions, closed or restricted states |
+| Creation or submission wizards (create job, create course, mentor application, checkout, import) | REFSCR-04 | Steps, fields, review, draft rules |
+| Content consumption (lesson, article, recording, webinar) | REFSCR-05 | Completion rule, content types |
+| Timed or integrity sensitive tasks (assessment, coding challenge, exam) | REFSCR-06 | Question types, integrity rules, accommodations |
+| Stage-based workflow (pipeline, mentoring requests, gig proposals, drives) | REFSCR-07 | Stages, gates, card content, roles |
+| Conversation features (messages, mentor chat, support thread, comment threads) | REFSCR-08 | Who can start, retention, safety |
+| Settings, preferences and consent | REFSCR-09 | Settings table, defaults, confirmations |
+| Admin and operational tables | REFSCR-10 | Columns, bulk limits, audit, step-up |
 
 ### 6. Consolidated rules
 
-| Id          | Rule                                                                                                                                                                                   | Test                 |
-| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
-| NFR-SCR-001 | No screen enters build planning with an unresolved checklist item (CHK-01 to CHK-58)                                                                                                   | Review gate          |
-| NFR-SCR-002 | Every screen emits `ui.{screen}.view` once per arrival and an `error` event for each error state                                                                                       | Analytics test       |
+| Id | Rule | Test |
+| --- | --- | --- |
+| NFR-SCR-001 | No screen enters build planning with an unresolved checklist item (CHK-01 to CHK-58) | Review gate |
+| NFR-SCR-002 | Every screen emits `ui.{screen}.view` once per arrival and an `error` event for each error state | Analytics test |
 | NFR-SCR-003 | Enforcement, deletion of other people's data, payments and publication are never bulk actions on phone and require explicit per-item confirmation or tiered approval where bulk exists | Spec review and test |
-| NFR-SCR-004 | Every list, board and chart screen offers a table or list equivalent (`02` `NFR-DSY-018`)                                                                                              | Screen spec          |
-| NFR-SCR-005 | Every action lists its offline class (R, W, O, D)                                                                                                                                      | Spec lint            |
-| NFR-SCR-006 | Every screen spec states focus on arrival, landmark structure and live announcements                                                                                                   | Spec lint            |
-| NFR-SCR-007 | Each screen defines its null display and error copy keys per `06`                                                                                                                      | Copy lint            |
-| NFR-SCR-008 | Permission matrix entries map to `BR-` rules enforced server-side                                                                                                                      | Security test        |
+| NFR-SCR-004 | Every list, board and chart screen offers a table or list equivalent (`02` `NFR-DSY-018`) | Screen spec |
+| NFR-SCR-005 | Every action lists its offline class (R, W, O, D) | Spec lint |
+| NFR-SCR-006 | Every screen spec states focus on arrival, landmark structure and live announcements | Spec lint |
+| NFR-SCR-007 | Each screen defines its null display and error copy keys per `06` | Copy lint |
+| NFR-SCR-008 | Permission matrix entries map to `BR-` rules enforced server-side | Security test |
 
 ### 7. Open decisions and risks
 
-| Id        | Question                                                                  | Options                                             | Default proposal                          | Decides                           | Blocks |
-| --------- | ------------------------------------------------------------------------- | --------------------------------------------------- | ----------------------------------------- | --------------------------------- | ------ |
-| OD-SCR-01 | Draft expiry for applications                                             | 30, 90, 180 days                                    | 90 days with reminder                     | Product owner                     | JOB    |
-| OD-SCR-02 | Employer view of candidate contact details before an application advances | Always; after Screen; after candidate consent       | After Screen stage, org setting           | Product owner and privacy officer | ATS    |
-| OD-SCR-03 | Read receipts defaults for candidates and recruiters                      | Off for candidates, on for recruiters; off for both | Off for both, opt-in                      | Privacy officer                   | MSG    |
-| OD-SCR-04 | Reject message delay option                                               | Immediate only; delay options                       | Immediate default, 24-hour delay optional | Product owner                     | ATS    |
-| OD-SCR-05 | Single-key shortcuts inside console drawers                               | Allowed; disallowed                                 | Allowed, disableable                      | Security and accessibility lead   | ADM    |
+| Id | Question | Options | Default proposal | Decides | Blocks |
+| --- | --- | --- | --- | --- | --- |
+| OD-SCR-01 | Draft expiry for applications | 30, 90, 180 days | 90 days with reminder | Product owner | JOB |
+| OD-SCR-02 | Employer view of candidate contact details before an application advances | Always; after Screen; after candidate consent | After Screen stage, org setting | Product owner and privacy officer | ATS |
+| OD-SCR-03 | Read receipts defaults for candidates and recruiters | Off for candidates, on for recruiters; off for both | Off for both, opt-in | Privacy officer | MSG |
+| OD-SCR-04 | Reject message delay option | Immediate only; delay options | Immediate default, 24-hour delay optional | Product owner | ATS |
+| OD-SCR-05 | Single-key shortcuts inside console drawers | Allowed; disallowed | Allowed, disableable | Security and accessibility lead | ADM |
 
 #### 7.1 Risks
 
-| Id         | Risk                                            | Mitigation                                                                                 |
-| ---------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| RSK-SCR-01 | Screen specs become inconsistent across authors | Checklist gate and reference screens as patterns; periodic spec audit                      |
-| RSK-SCR-02 | Reference screens are treated as pixel designs  | They are behavior and structure patterns; visual design follows `02` tokens and components |
-| RSK-SCR-03 | Spec effort too heavy for trivial screens       | Template permits "n/a, reason"; trivial variations cite the pattern and list deltas only   |
+| Id | Risk | Mitigation |
+| --- | --- | --- |
+| RSK-SCR-01 | Screen specs become inconsistent across authors | Checklist gate and reference screens as patterns; periodic spec audit |
+| RSK-SCR-02 | Reference screens are treated as pixel designs | They are behavior and structure patterns; visual design follows `02` tokens and components |
+| RSK-SCR-03 | Spec effort too heavy for trivial screens | Template permits "n/a, reason"; trivial variations cite the pattern and list deltas only |
