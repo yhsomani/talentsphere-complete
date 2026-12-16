@@ -1,6 +1,6 @@
-# Manual journey audit, slices 1 to 3 (2026-12-15 and 2026-12-16)
+# Manual journey audit, slices 1 to 4 (2026-12-15 and 2026-12-16)
 
-> **Dated snapshot.** Source revision `62bbda4` (`main`). Slice 1 ran on in-memory storage; slice 2 repeated it on a real PostgreSQL 16 database and added durability, integrity, connections, messaging and company membership. Slice 3 (2026-12-16, same revision's application code) covered the offer, hired, rejected and withdrawn paths. It is **not** a full audit: section 5 lists what was not tested and why. Current code, `GAP_REGISTER.md` and `IMPLEMENTATION_TRACKER.md` govern conflicts.
+> **Dated snapshot.** Source revision `62bbda4` (`main`). Slice 1 ran on in-memory storage; slice 2 repeated it on a real PostgreSQL 16 database and added durability, integrity, connections, messaging and company membership. Slice 3 (2026-12-16, same revision's application code) covered the offer, hired, rejected and withdrawn paths. Slice 4 (2026-12-16) covered access to user-owned data: profiles, work history, portfolio, résumés, files and notifications. It is **not** a full audit: section 5 lists what was not tested and why. Current code, `GAP_REGISTER.md` and `IMPLEMENTATION_TRACKER.md` govern conflicts.
 
 ## 1. Environment and method
 
@@ -166,6 +166,25 @@ Oracle: `ALLOWED_APPLICATION_TRANSITIONS` in `packages/domain/src/core.ts` and `
 | K-92 | Job status changes by the owner | OBSERVED | `published` and `paused` both ways `200`; `closed` then `published` or `paused` `422`; `closed` to `archived` `200`; `archived` to `published` `422`. Consistent with BR-11 (a forward chain) |
 | K-93 to K-95 | A job with `in_review`, `submitted` and `offered` applications is closed | OBSERVED | `200`; the applications keep their statuses; no notification to applicants; the recruiter can still shortlist and a candidate can still accept an offer and become `hired`; a candidate can still withdraw. The candidate's job page then says "Job not available. This job does not exist or is no longer open." while the applications page still lists the application as in progress (see OBS-5) |
 
+### 3.9 Access to user-owned data (slice 4, PostgreSQL)
+
+Actors: the owner; an unrelated candidate; an accepted connection; a hiring member of the organization whose job the owner applied to; a hiring member of an unrelated organization; a recruiter with no organization; and an anonymous caller. Oracles: `canViewProfile` (`packages/domain/src/profile.ts`), `canViewPortfolioProject` (`packages/domain/src/portfolio.ts`), `workHistoryReader` (`apps/api/src/server.ts`) and the file routes (`apps/api/src/file-routes.ts`). Each denial was paired with a positive control (the owner performing the same action, with the database change confirmed), because several first-draft checks passed only because the route, verb or request body was wrong (see section 4).
+
+| ID | Check | Result | Observed |
+| -- | ----- | ------ | -------- |
+| L-01 | Default privacy of a new profile | OBSERVED | `public`; the profile response carries only `id`, `userId`, `fullName`, `privacy`, `createdAt`, `updatedAt` (no email or phone). SSOT open decision `OD-36` proposes a "semi-anonymous default" |
+| L-02 | Profile by id at each privacy level, seven viewers (28 checks) | PASS | `public`: all seven `200`. `recruiters_only`: owner and both verified hiring members `200`; unrelated user, connection, recruiter without an organization and anonymous `403`. `connections_only`: owner and the connection `200`, everyone else `403` (hiring members included). `private`: owner only |
+| L-11 | Work history of a public profile | PASS | The corporate mailbox is never shown to anyone but the owner; an unrelated user and an anonymous caller see neither the unverified entry nor the mailbox; the hiring team the owner applied to sees the unverified entry but not the mailbox |
+| L-12 | Work history of a private profile | PASS | Unrelated user, unrelated hiring member and anonymous `403`; the hiring team the owner applied to still `200` (the documented `REV-08` exception) |
+| N-03 | Work-history delete, email verification and reference request on another user's entry | PASS | `403` each; the owner's delete works (`200`) and removes the row. There is no `PATCH` route for a work-history entry |
+| L-21, L-22 | Portfolio showcase and direct reads of `connections_only`, `recruiters_only` and `private` projects, seven viewers (28 checks) | PASS | Every viewer sees exactly the projects the rule allows: owner all four; connection public and connections-only; both hiring members public and recruiters-only; everyone else public only |
+| N-01 | Another user edits or deletes a portfolio project | PASS | `403` and `403`; the owner's edit and delete work (`200`) and change the database |
+| L-30 to L-33, N-02 | Résumés: read by six non-owners, edit by another user, list | PASS | `401`, `403` or `404` with no content leaked; the owner's edit works and changes the database. There is no `DELETE` route for a résumé itself, only for an export |
+| P-01 to P-04 | Résumé exports | PASS | Another user or anonymous gets `404` or `401` for listing and deleting an export, and cannot create one for another user's résumé; the owner creates (`201`), lists and deletes (`200`, soft-deleted per `BR-26`). There is no single-export `GET` route |
+| M-01 to M-06 | Files (23 checks) | PASS | Lists are per owner; only the owner can mint a signed link (`404` for others, `401` anonymous); the link returns the exact bytes without a session, and a missing, wrong, extended, past, non-numeric or cross-file signature is refused; deleting the file invalidates its link; an executable is refused (`422`), a 30 MB upload is refused (`413`), a file labelled PNG whose bytes are not a PNG is refused (`422`); downloads carry `attachment`, `private, no-store` and `nosniff`. A signed link works for whoever holds it, including another signed-in user, which is the intended bearer-link model |
+| P-10 | Notifications | PASS | Another user's `mark-read` (by id or "all") returns `200` with `markedCount: 0` and leaves the notification unread; the owner's identical request marks it read; anonymous `401` |
+| L-60 | Existence disclosure (existing but not yours, versus missing) on 15 private routes | OBSERVED | Uniform `404` for résumés, files and message threads. Different (`403` versus `404`) for portfolio projects, work-history entries, applications and the job applicant list; see GAP-291 |
+
 ## 4. Findings
 
 **One verified conflict between documented intent and implementation was found (F-01, GAP-290). No code defects were found in the journeys above, so no code was changed.**
@@ -173,10 +192,13 @@ Oracle: `ALLOWED_APPLICATION_TRANSITIONS` in `packages/domain/src/core.ts` and `
 | ID | Type | Severity | Statement |
 | -- | ---- | -------- | --------- |
 | F-01 | Documentation conflict, needs an owner decision | P3 (Low) | SSOT and registry `BR-15` say a 90-day cooldown follows a withdrawal; the code and `DECISIONS.md` allow immediate re-application, and a PostgreSQL test asserts it. Recorded as GAP-290. Slice 3 found the same after a rejection (`201` at once); a hired or in-progress application blocks re-application (`409`). A fix would change application rules and possibly the schema, so it needs owner approval and was not attempted. |
-| OBS-1 | Improvement (suspected, not a defect) | P4 | Sign-up discloses whether an email is registered ("An account with this email already exists.") while sign-in does not (A-03 vs A-05b). This is a common usability trade-off; changing it touches authentication and is R3, so it needs an owner decision. |
+| OBS-1 | Known, accepted risk | n/a | Sign-up discloses whether an email is registered while sign-in does not (A-03 vs A-05b). This is already GAP-241, an accepted risk since 2026-12-07 to be revisited when email delivery exists. An earlier version of this report presented it as new and awaiting a decision; that was wrong. |
 | OBS-2 | Not a product issue | n/a | In development, the Reticle overlay opens a websocket to `localhost:4400` and logs console errors when it is not running. Dev-only (`reticle-dev.ts`). |
+| F-02 | Policy inconsistency, needs an owner decision | P3 (Low) | GAP-228 set the rule that another person's private record answers `404`, the same as a missing one, so ids cannot be probed. It was applied to résumés, files and message threads but not to portfolio projects, work-history entries or applications, which answer `403` for "exists but not yours" and `404` for "missing" (L-60). The ids are random UUIDs, so this is a weak signal. Recorded as GAP-291. Changing it alters authorization responses (R3) and was not attempted. |
 | OBS-4 | Contract hygiene (not a defect) | P4 | The transition request has a required `applicationId` in the body as well as the path id, and the handler ignores the body value: a mismatched body id returned `200` and moved the path's application (K-12c). Authorization is checked on the path's application, so no access is gained, but the redundant field is not validated. |
 | OBS-5 | Undocumented behaviour, needs an owner decision | P4 | Closing a job leaves existing applications as they are and tells no one; offers can still be accepted and applications progressed on a closed job, and the candidate's job page is replaced by "Job not available" while the applications page still shows "In progress". The business-rule registry and SSOT only require that new submissions are blocked (K-61), which holds. |
+| OBS-7 | Open product decision | n/a | New profiles default to `public` and any viewer, including an anonymous caller, can read the member's name by profile id. SSOT `OD-36` (default profile-view privacy, proposed "semi-anonymous") is still an open product decision. No contact details are in the response. |
+| OBS-8 | Feature gap | P4 | A user can delete a résumé export but not the résumé itself through the API or the web app. `BR-26` only specifies append-only exports with soft-delete, so this is not a contradiction; erasure covers account deletion. |
 | OBS-6 | Positive control measured | n/a | Authentication routes allow exactly 10 attempts, then return `429 RATE_LIMIT_EXCEEDED` with `x-ratelimit-limit: 10` and `retry-after: 900`. It is also why a burst of test sign-ups locked the test client out. |
 | OBS-3 | Information | n/a | Invalid stage jumps return 422, not 403. Role denial is 403 (I-03g). |
 
@@ -190,6 +212,7 @@ These were mistakes in the audit scripts, recorded so they are not mistaken for 
 4. The messaging script first queried a column that does not exist, then expected two messages where the rerun correctly produced three because the thread was reused (G-08). Checked against the database.
 5. The first draft of this report said no PostgreSQL server was available (see section 1).
 6. Slice 3: a script expected `422` for the `expired` target (the contract answers `400`) and expected no audit row for an application whose mismatched-id request actually succeeded (K-12c, K-81); a sign-in probe used a wrong path and so reported a rate-limit window as cleared when it had not; and two re-application checks (K-70, K-71) were confounded because a closed job cannot be reopened and was refused for that reason. The re-application checks were rerun on fresh published jobs (K-91).
+7. Slice 4: first-draft access checks passed vacuously and were discarded after positive controls showed why: a `GET /files/:id` route that does not exist (the real routes are `/url` and `/content`), a `PATCH` for work history and a `DELETE` for a résumé that do not exist, a `PATCH /profile/:id` that does not exist, a `GET` for a single export that does not exist, and a notification `mark-read` body with the wrong field name (`ids` instead of `notificationIds`) that returned `422` to everyone. They were rerun against the real routes with the owner performing the same action first (N-01 to N-04, M-01 to M-06, P-01 to P-10). A database query also used wrong table and column names.
 
 ## 5. Not tested (explicit status)
 
@@ -205,10 +228,11 @@ These were mistakes in the audit scripts, recorded so they are not mistaken for 
 | Side effects of a hire on the candidate's work history, profile and analytics | Not tested | Next slice |
 | Expired sessions mid-submit, refresh during submit, back navigation, offline | Not tested | Next slice |
 | Responsive layout and accessibility | Not tested | `pnpm test:a11y` and `pnpm test:performance` are separate checks |
-| IDOR on profiles, resumes, files, settings | Not tested | Next slice |
+| Access to settings and data export, imports (`/imports`), reference tokens (`/references`), course and certificate records, reputation reviews and the AI assistant | Not tested | Next slice; profiles, work history, portfolio, résumés, files and notifications are covered in 3.9 |
 
 ## 6. Next actions
 
 1. Convert the passing journeys A, B and I into regression coverage under `tests/e2e` and `tests/integration` after checking for existing equivalents, so they run in CI.
 2. Ask the owner to decide GAP-290 (90-day cooldown, a shorter one, or none, after a withdrawal or a rejection), OBS-1 (sign-up discloses whether an email is registered; R3) and OBS-5 (what closing a job should do to open applications).
-3. Next slice: warm intros, endorsements and referrals, profile, resume and file access (IDOR), hire side effects, and the worker process.
+3. Ask the owner whether to extend the GAP-228 rule (`404` for a foreign private record) to portfolio projects, work-history entries and applications (GAP-291), and whether new profiles should keep defaulting to `public` (OD-36).
+4. Next slice: warm intros, endorsements and referrals, settings and data export, imports, reference tokens, hire side effects, and the worker process.
