@@ -187,7 +187,7 @@ Actors: the owner; an unrelated candidate; an accepted connection; a hiring memb
 
 ## 4. Findings
 
-**One verified conflict between documented intent and implementation was found (F-01, GAP-290). No code defects were found in the journeys above, so no code was changed.**
+**Two verified policy conflicts were found (F-01, GAP-290: no re-application cooldown; F-02, GAP-291: inconsistent `403` versus `404` for another person's private records). No code defects were found in the journeys above, so no code was changed.**
 
 | ID | Type | Severity | Statement |
 | -- | ---- | -------- | --------- |
@@ -233,6 +233,6 @@ These were mistakes in the audit scripts, recorded so they are not mistaken for 
 ## 6. Next actions
 
 1. Convert the passing journeys A, B and I into regression coverage under `tests/e2e` and `tests/integration` after checking for existing equivalents, so they run in CI.
-2. Ask the owner to decide GAP-290 (90-day cooldown, a shorter one, or none, after a withdrawal or a rejection), OBS-1 (sign-up discloses whether an email is registered; R3) and OBS-5 (what closing a job should do to open applications).
+2. Ask the owner to decide GAP-290 (90-day cooldown, a shorter one, or none, after a withdrawal or a rejection) and OBS-5 (what closing a job should do to open applications). OBS-1 needs no decision: it is the accepted risk GAP-241.
 3. Ask the owner whether to extend the GAP-228 rule (`404` for a foreign private record) to portfolio projects, work-history entries and applications (GAP-291), and whether new profiles should keep defaulting to `public` (OD-36).
 4. Next slice: warm intros, endorsements and referrals, settings and data export, imports, reference tokens, hire side effects, and the worker process.
