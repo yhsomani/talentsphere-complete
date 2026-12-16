@@ -1,6 +1,6 @@
 # Free for Developers: full category review
 
-> **Status.** Reviewed 2026-11-27 against the [Free for Developers](https://free-for.dev/) list ([source README](https://github.com/ripienaar/free-for-dev), 56 categories). The decisions are [ADR-030](DECISIONS.md#adr-030--free-tier-services-for-the-pilot-free-for-developers-list) (infrastructure) and [ADR-031](DECISIONS.md#adr-031--free-security-and-launch-checks-from-the-free-for-developers-review) (security and launch checks). This page is the evidence behind both. Limits are quoted as the list states them; check the provider's own page at sign-up.
+> **Status.** Reviewed 2026-11-27 against the [Free for Developers](https://free-for.dev/) list ([source README](https://github.com/ripienaar/free-for-dev), 56 categories). The decisions are [ADR-030](../engineering/DECISIONS.md#adr-030--free-tier-services-for-the-pilot-free-for-developers-list) (infrastructure) and [ADR-031](../engineering/DECISIONS.md#adr-031--free-security-and-launch-checks-from-the-free-for-developers-review) (security and launch checks). This page is the evidence behind both. Limits are quoted as the list states them; check the provider's own page at sign-up.
 
 ## How each category was judged
 
@@ -82,7 +82,7 @@ The rules come from earlier ADRs:
 
 ## What is new beyond ADR-030
 
-See [ADR-031](DECISIONS.md#adr-031--free-security-and-launch-checks-from-the-free-for-developers-review). In short:
+See [ADR-031](../engineering/DECISIONS.md#adr-031--free-security-and-launch-checks-from-the-free-for-developers-review). In short:
 
 1. Turn on GitHub CodeQL default setup and Dependabot alerts.
 2. Run Mozilla Observatory, SSL Labs and Internet.nl against staging before the pilot opens.
