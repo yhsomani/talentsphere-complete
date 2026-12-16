@@ -1296,7 +1296,7 @@ Do **not** close R2-01 as fixed until PR CI passes; do **not** assert R2-07/R2-0
 
 | File | Branch action | Why / safety |
 |---|---|---|
-| `tests/e2e/account-security.spec.ts` | One narrow source-test change, replacing `waitForURL('**/login**')` after in-app navigation with `await expect(elsewhere).toHaveURL(/\/login(?:\?|$)/)` | Playwright's URL assertion retries through a client-side redirect without requiring an abort-prone `load` navigation event; exact revoked-session banner, re-login and landing checks **retained**. No app/auth code weakened. **CI verdict pending**. |
+| `tests/e2e/account-security.spec.ts` | One narrow source-test change, replacing `waitForURL('**/login**')` after in-app navigation with `await expect(elsewhere).toHaveURL(/\/login(?:\?\|$)/)` | Playwright's URL assertion retries through a client-side redirect without requiring an abort-prone `load` navigation event; exact revoked-session banner, re-login and landing checks **retained**. No app/auth code weakened. **CI verdict pending**. |
 | `docs/reports/REPOSITORY_AUDIT_AND_GITHUB_ISSUE_REPORT.md` | New consolidated report | Current provenance, seven-issue register, 173-feature historical appendix, and live Stripe/Supabase read-only evidence. Root `REPOSITORY_AUDIT_AND_GITHUB_ISSUE_REPORT.md` is a concise pointer to this report. |
 
 **Protected files:** none changed. **Hosted SQL/Stripe mutations:** none. **Existing user working tree:** not accessible, not modified/reset; remote `main` untouched.
