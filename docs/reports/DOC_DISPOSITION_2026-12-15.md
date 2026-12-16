@@ -2,6 +2,8 @@
 
 > **Status.** Dated report. Measured on `main` at `cd82ddb` (merge of PR #338). It is a proposal for owner decisions, not an authorization: **nothing was moved, merged, archived or deleted**, and no file below changes status because it appears here. It owns no requirement, rule or decision; the registers and the INDEX keep their roles.
 >
+> **Status update, 2026-12-16 (added; the measurements below are unchanged).** Acted on since this report: table alignment padding was removed from the living docs and the blueprint, and six broken tables were repaired (PR #358); for D2, the three blueprint registers whose every row was a verbatim copy of a module table (`BUSINESS_RULE_REGISTER.md`, `DATA_ENTITY_REGISTER.md`, `SCREEN_REGISTER.md`) became ID indexes that link to those tables, so the module specs own the rows; the event, NFR, risk, feature and open-decision registers were left as they are because their rows differ from their sources; D4 is done (`docs/reports/FREE_FOR_DEV_REVIEW_2026-11-27.md`). D1 has a recommendation in [`D1_ARCHIVE_DECISION_2026-12-15.md`](D1_ARCHIVE_DECISION_2026-12-15.md) (keep for now); no decision is recorded in the registers. D3, D5, D6 and D7 remain open.
+>
 > **What this file holds.** One disposition per tracked Markdown file (221), the measurements behind the grouped findings, the files other code reads by path, and the owner decisions that must be taken before any later change. Dispositions are file-level; see Limitations.
 
 ## 1. What the measurements show
