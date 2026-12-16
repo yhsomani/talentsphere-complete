@@ -32,6 +32,9 @@ export const ConversationPage: React.FC = () => {
   const { id = '' } = useParams();
   const session = useSession();
   const me = session.profile?.id;
+  // Until the session answers, "me" is unknown: every message would look like
+  // someone else's, including the viewer's own. Wait instead of guessing.
+  const sessionPending = session.status === 'loading';
   const [conversation, setConversation] = useState<Conversation | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   // A missing or foreign conversation will not appear on a second try.
@@ -46,7 +49,8 @@ export const ConversationPage: React.FC = () => {
   const lastMessageRef = useRef<HTMLLIElement>(null);
   const scrolledOnce = useRef(false);
 
-  const title = conversation ? otherNames(conversation.participants, me) : 'Conversation';
+  const title =
+    conversation && !sessionPending ? otherNames(conversation.participants, me) : 'Conversation';
   usePageMeta(title, 'A conversation on TalentSphere.');
 
   const load = useCallback(async () => {
@@ -137,13 +141,13 @@ export const ConversationPage: React.FC = () => {
         />
       )}
 
-      {!loadError && conversation === null && (
+      {!loadError && (conversation === null || sessionPending) && (
         <p style={{ color: colors.neutral[600] }} data-testid="conversation-loading">
           Loading conversation…
         </p>
       )}
 
-      {conversation && (
+      {conversation && !sessionPending && (
         <>
           {conversation.messages.length === 0 ? (
             <p style={{ color: colors.neutral[600] }}>No messages yet.</p>
