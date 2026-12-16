@@ -18,7 +18,7 @@
     "test:a11y": "playwright test tests/e2e/accessibility.spec.ts tests/e2e/accessibility-axe.spec.ts",
     "test:performance": "playwright test tests/e2e/performance.spec.ts",
     "typecheck": "tsc -b && tsc -p tests",
-    "lint": "prettier --check \"**/*.{ts,tsx,js,json,md}\"",
+    "lint": "prettier --check \"**/*.{ts,tsx,js,json,md}\" && node scripts/check-architecture.mjs",
     "format": "prettier --write \"**/*.{ts,tsx,js,json,md}\"",
     "validate": "pnpm typecheck && pnpm test:unit",
     "db:migrate": "node scripts/migrate.mjs",

@@ -227,7 +227,7 @@ No merge if required checks fail. High-risk domain changes require expanded test
 Enforced by `.github/workflows/ci.yml` on every push and pull request, in order (re-checked at `466ba74`):
 
 1. `pnpm install --frozen-lockfile`, then `pnpm exec playwright install --with-deps chromium`
-2. `pnpm lint` — Prettier
+2. `pnpm lint` — Prettier, then `node scripts/check-architecture.mjs`, which fails on imports that cross the boundaries in [ARCHITECTURE §7](../ARCHITECTURE.md) and INVARIANT-003/005 (rules in `scripts/lib/architecture-rules.mjs`; its unit test, `node --test scripts/tests/architecture-rules.test.mjs`, is not yet a CI step)
 3. `pnpm typecheck` — `tsc -b`, then `tsc -p tests` (the suites themselves; Vitest and Playwright strip types without checking them)
 4. `pnpm test` — unit, integration, API and security
 5. `node --test scripts/tests/migration-integrity.test.mjs` — migration history guard
