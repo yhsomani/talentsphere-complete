@@ -5,17 +5,17 @@ Every item names its evidence. Classification uses the requested vocabulary. `ep
 ## 1. Status distribution of mapped capabilities
 
 | Node type | IMPLEMENTED | PARTIALLY_IMPLEMENTED | NOT_IMPLEMENTED | BROKEN | MOCKED | UNREACHABLE | DEPRECATED | UNKNOWN |
-| --------- | ----------- | --------------------- | --------------- | ------ | ------ | ----------- | ---------- | ------- |
-| API       | 288         | 0                     | 0               | 0      | 0      | 0           | 0          | 12      |
-| SCR       | 33          | 0                     | 0               | 0      | 0      | 0           | 0          | 0       |
-| INT       | 243         | 0                     | 0               | 0      | 0      | 0           | 0          | 0       |
-| COMP      | 44          | 0                     | 0               | 0      | 0      | 0           | 0          | 1       |
-| RULE      | 325         | 0                     | 0               | 0      | 0      | 0           | 0          | 10      |
-| DB        | 71          | 0                     | 47              | 0      | 0      | 0           | 0          | 0       |
-| EXT       | 2           | 3                     | 0               | 0      | 1      | 0           | 0          | 0       |
-| JOUR      | 122         | 0                     | 0               | 0      | 0      | 0           | 0          | 0       |
-| SVC       | 99          | 43                    | 0               | 0      | 0      | 0           | 0          | 0       |
-| INFRA     | 17          | 0                     | 0               | 0      | 0      | 0           | 0          | 0       |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| API | 288 | 0 | 0 | 0 | 0 | 0 | 0 | 12 |
+| SCR | 33 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| INT | 243 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| COMP | 44 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
+| RULE | 325 | 0 | 0 | 0 | 0 | 0 | 0 | 10 |
+| DB | 71 | 0 | 47 | 0 | 0 | 0 | 0 | 0 |
+| EXT | 2 | 3 | 0 | 0 | 1 | 0 | 0 | 0 |
+| JOUR | 122 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| SVC | 99 | 43 | 0 | 0 | 0 | 0 | 0 | 0 |
+| INFRA | 17 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
 Totals: IMPLEMENTED 1244, NOT_IMPLEMENTED 47, PARTIALLY_IMPLEMENTED 46, UNKNOWN 23, MOCKED 1. Confidence: HIGH 749, MEDIUM 541, LOW 71. `HIGH` = source evidence plus a passing executed test: the journey's own e2e test passed, or every executed test file linked to the node passed (the link is path-level: a test that names the route or function, not an assertion-level trace). `MEDIUM` = supported by source. `LOW` = inferred.
 
@@ -23,28 +23,28 @@ Totals: IMPLEMENTED 1244, NOT_IMPLEMENTED 47, PARTIALLY_IMPLEMENTED 46, UNKNOWN 
 
 State lives in process memory and is lost on restart; responses carry `x-talentsphere-durability: ephemeral`. Evidence: `apps/api/src/durability.ts` (the code's own list of durable routes; everything else is ephemeral).
 
-| Module        | Ephemeral endpoints |
-| ------------- | ------------------- |
-| reputation    | 15                  |
-| recruiter     | 13                  |
-| alumni        | 11                  |
-| skills        | 8                   |
-| networking    | 8                   |
-| ai            | 6                   |
-| job-templates | 6                   |
-| referrals     | 6                   |
-| activity      | 5                   |
-| career        | 5                   |
-| gamification  | 4                   |
-| learning      | 4                   |
-| analytics     | 3                   |
-| applications  | 3                   |
-| organizations | 2                   |
-| search        | 2                   |
-| xp            | 1                   |
-| settings      | 1                   |
-| feedback      | 1                   |
-| jobs          | 1                   |
+| Module | Ephemeral endpoints |
+| --- | --- |
+| reputation | 15 |
+| recruiter | 13 |
+| alumni | 11 |
+| skills | 8 |
+| networking | 8 |
+| ai | 6 |
+| job-templates | 6 |
+| referrals | 6 |
+| activity | 5 |
+| career | 5 |
+| gamification | 4 |
+| learning | 4 |
+| analytics | 3 |
+| applications | 3 |
+| organizations | 2 |
+| search | 2 |
+| xp | 1 |
+| settings | 1 |
+| feedback | 1 |
+| jobs | 1 |
 
 ## 3. Schema-only tables — 47 of 118 (NOT_IMPLEMENTED persistence, LOW confidence)
 
@@ -64,12 +64,12 @@ These are reachable by API clients and tests only. The documented audit also sta
 
 ## 6. Mocked / partial integrations
 
-| ID      | Integration                         | Status                | Note                                                                                      |
-| ------- | ----------------------------------- | --------------------- | ----------------------------------------------------------------------------------------- |
-| EXT-002 | Stripe                              | PARTIALLY_IMPLEMENTED | Active only with BILLING_MODE=stripe; default disabled. Live behaviour not verified here. |
-| EXT-003 | Brevo (email)                       | PARTIALLY_IMPLEMENTED | Opt-in; dev uses labelled outbox. Live delivery not established by source.                |
-| EXT-005 | Supabase (hosted Postgres tenancy)  | PARTIALLY_IMPLEMENTED | Used as a hosting target for Postgres only.                                               |
-| EXT-006 | Meeting links (technical interview) | MOCKED                | URL template only; no provider SDK or API call found.                                     |
+| ID | Integration | Status | Note |
+| --- | --- | --- | --- |
+| EXT-002 | Stripe | PARTIALLY_IMPLEMENTED | Active only with BILLING_MODE=stripe; default disabled. Live behaviour not verified here. |
+| EXT-003 | Brevo (email) | PARTIALLY_IMPLEMENTED | Opt-in; dev uses labelled outbox. Live delivery not established by source. |
+| EXT-005 | Supabase (hosted Postgres tenancy) | PARTIALLY_IMPLEMENTED | Used as a hosting target for Postgres only. |
+| EXT-006 | Meeting links (technical interview) | MOCKED | URL template only; no provider SDK or API call found. |
 
 Worker: **43** dispatch kinds are recorded with a no-op handler (PARTIALLY_IMPLEMENTED): no delivery, recomputation or notification happens in the worker for them.
 

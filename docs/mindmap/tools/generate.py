@@ -1622,7 +1622,7 @@ pnpm exec prettier --write --ignore-path /dev/null docs/mindmap/master/MASTER_PR
 
 Optional parser checks (install `mermaid@11.4.1 jsdom dotparser` in a directory **outside** the repository, put `validate-mermaid.mjs` and `validate-dot.mjs` there, and write their JSON output to `<parent of workdir>/mmtest/mm_out.json` and `dot_out.json`; `generate.py` embeds the results in the validation report). Output is deterministic: two runs on the same commit produce an identical graph.
 
-The scripts are documentation tooling only: they are not part of any build, test or CI step, and they never write outside `docs/mindmap/`. Generated Markdown is formatted with the repository's Prettier config afterwards (`pnpm lint` does not check it, because `docs/` is in `.prettierignore`).
+The scripts are documentation tooling only: they are not part of any build, test or CI step, and they never write outside `docs/mindmap/`. Generated Markdown is committed exactly as the scripts write it, with unpadded tables: do not run Prettier on it, because Prettier pads table columns to align them, which roughly doubles the size without changing what renders. Only the two JSON files above are Prettier-formatted (`pnpm lint` does not check `docs/`, which is in `.prettierignore`).
 """)
 print('ok', len(inv), 'inventory entries;', 'checks failed:', errors_total)
 for c, ok, d in checks:

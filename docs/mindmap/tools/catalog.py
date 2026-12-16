@@ -1077,7 +1077,7 @@ idx = ['# Feature Catalog', '',
        '- [Test traceability and gaps](TEST_TRACEABILITY.md): verification per module and the untested or ephemeral features.',
        '- [Graph validation](GRAPH_VALIDATION.md): the integrity checks this run passed.',
        '- Existing generated views: [master mind map](../master/MASTER_PROJECT_MINDMAP.md), [module graphs](../architecture/MODULE_GRAPHS.md), [API inventory](../architecture/API_ARCHITECTURE.md), [screens](../ui/SCREEN_INTERACTION_INVENTORY.md).', '',
-       '## Regenerating', '', 'Run the pipeline in `docs/mindmap/README.md`, then `python3 -I docs/mindmap/tools/catalog.py "$W"` as the last step, then Prettier on `docs/mindmap/**/*.{md,json}`.']
+       '## Regenerating', '', 'Run the pipeline in `docs/mindmap/README.md`, then `python3 -I docs/mindmap/tools/catalog.py "$W"` as the last step, then Prettier on `docs/mindmap/master/*.json` only (never on the generated Markdown).']
 w('FEATURE_CATALOG.md', '\n'.join(idx))
 
 # ---- journeys

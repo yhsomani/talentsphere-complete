@@ -260,53 +260,53 @@ flowchart LR
 
 ## API module to tables written
 
-| Module            | Tables (writing endpoints)                                                                                                                                                                       |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| api/activity      | none (ephemeral or read-only)                                                                                                                                                                    |
-| api/admin         | users (2)                                                                                                                                                                                        |
-| api/ai            | none (ephemeral or read-only)                                                                                                                                                                    |
-| api/alumni        | none (ephemeral or read-only)                                                                                                                                                                    |
-| api/analytics     | none (ephemeral or read-only)                                                                                                                                                                    |
-| api/applications  | application_evidence (1), job_applications (1), notifications (1)                                                                                                                                |
-| api/auth          | profiles (1), revoked_sessions (1), users (5)                                                                                                                                                    |
-| api/billing       | none (ephemeral or read-only)                                                                                                                                                                    |
-| api/candidates    | employment_references (3), notifications (1), verified_work_histories (4), work_history_email_challenges (2)                                                                                     |
-| api/career        | none (ephemeral or read-only)                                                                                                                                                                    |
-| api/certificates  | evidence (1), evidence_skills (1), messages (1), notifications (1), thread_participants (1)                                                                                                      |
-| api/challenges    | evidence (1), evidence_skills (1)                                                                                                                                                                |
-| api/connections   | none (ephemeral or read-only)                                                                                                                                                                    |
-| api/courses       | none (ephemeral or read-only)                                                                                                                                                                    |
-| api/evidence      | evidence (4), evidence_skills (4)                                                                                                                                                                |
-| api/feature-flags | none (ephemeral or read-only)                                                                                                                                                                    |
-| api/feedback      | none (ephemeral or read-only)                                                                                                                                                                    |
-| api/files         | none (ephemeral or read-only)                                                                                                                                                                    |
-| api/gamification  | none (ephemeral or read-only)                                                                                                                                                                    |
-| api/goals         | none (ephemeral or read-only)                                                                                                                                                                    |
-| api/health        | none (ephemeral or read-only)                                                                                                                                                                    |
-| api/imports       | evidence (3), evidence_skills (2), import_batches (4), verified_work_histories (3)                                                                                                               |
-| api/internal      | none (ephemeral or read-only)                                                                                                                                                                    |
-| api/interviews    | application_evidence (1), job_applications (1)                                                                                                                                                   |
-| api/job-templates | job_skills (1), jobs (1)                                                                                                                                                                         |
-| api/jobs          | application_evidence (1), job_applications (1), job_skills (2), jobs (2), notifications (1)                                                                                                      |
-| api/learning      | none (ephemeral or read-only)                                                                                                                                                                    |
-| api/lessons       | evidence (1), evidence_skills (1)                                                                                                                                                                |
-| api/moderation    | job_skills (1), jobs (1), users (2)                                                                                                                                                              |
-| api/modules       | none (ephemeral or read-only)                                                                                                                                                                    |
-| api/networking    | none (ephemeral or read-only)                                                                                                                                                                    |
-| api/notifications | notification_preferences (1), notifications (1)                                                                                                                                                  |
-| api/organizations | org_memberships (2), organizations (1)                                                                                                                                                           |
-| api/portfolio     | none (ephemeral or read-only)                                                                                                                                                                    |
-| api/profile       | notifications (1), profiles (1)                                                                                                                                                                  |
-| api/ready         | none (ephemeral or read-only)                                                                                                                                                                    |
-| api/recruiter     | none (ephemeral or read-only)                                                                                                                                                                    |
-| api/references    | none (ephemeral or read-only)                                                                                                                                                                    |
-| api/referrals     | application_evidence (1), job_applications (1)                                                                                                                                                   |
-| api/reputation    | none (ephemeral or read-only)                                                                                                                                                                    |
-| api/resumes       | none (ephemeral or read-only)                                                                                                                                                                    |
-| api/salaries      | none (ephemeral or read-only)                                                                                                                                                                    |
-| api/search        | none (ephemeral or read-only)                                                                                                                                                                    |
-| api/settings      | application_evidence (1), evidence (1), import_batches (2), job_applications (1), messages (1), notifications (1), profiles (2), thread_participants (1), users (1), verified_work_histories (1) |
-| api/skills        | skills (1)                                                                                                                                                                                       |
-| api/threads       | message_threads (2), notifications (1), thread_participants (4)                                                                                                                                  |
-| api/verify        | none (ephemeral or read-only)                                                                                                                                                                    |
-| api/xp            | none (ephemeral or read-only)                                                                                                                                                                    |
+| Module | Tables (writing endpoints) |
+| --- | --- |
+| api/activity | none (ephemeral or read-only) |
+| api/admin | users (2) |
+| api/ai | none (ephemeral or read-only) |
+| api/alumni | none (ephemeral or read-only) |
+| api/analytics | none (ephemeral or read-only) |
+| api/applications | application_evidence (1), job_applications (1), notifications (1) |
+| api/auth | profiles (1), revoked_sessions (1), users (5) |
+| api/billing | none (ephemeral or read-only) |
+| api/candidates | employment_references (3), notifications (1), verified_work_histories (4), work_history_email_challenges (2) |
+| api/career | none (ephemeral or read-only) |
+| api/certificates | evidence (1), evidence_skills (1), messages (1), notifications (1), thread_participants (1) |
+| api/challenges | evidence (1), evidence_skills (1) |
+| api/connections | none (ephemeral or read-only) |
+| api/courses | none (ephemeral or read-only) |
+| api/evidence | evidence (4), evidence_skills (4) |
+| api/feature-flags | none (ephemeral or read-only) |
+| api/feedback | none (ephemeral or read-only) |
+| api/files | none (ephemeral or read-only) |
+| api/gamification | none (ephemeral or read-only) |
+| api/goals | none (ephemeral or read-only) |
+| api/health | none (ephemeral or read-only) |
+| api/imports | evidence (3), evidence_skills (2), import_batches (4), verified_work_histories (3) |
+| api/internal | none (ephemeral or read-only) |
+| api/interviews | application_evidence (1), job_applications (1) |
+| api/job-templates | job_skills (1), jobs (1) |
+| api/jobs | application_evidence (1), job_applications (1), job_skills (2), jobs (2), notifications (1) |
+| api/learning | none (ephemeral or read-only) |
+| api/lessons | evidence (1), evidence_skills (1) |
+| api/moderation | job_skills (1), jobs (1), users (2) |
+| api/modules | none (ephemeral or read-only) |
+| api/networking | none (ephemeral or read-only) |
+| api/notifications | notification_preferences (1), notifications (1) |
+| api/organizations | org_memberships (2), organizations (1) |
+| api/portfolio | none (ephemeral or read-only) |
+| api/profile | notifications (1), profiles (1) |
+| api/ready | none (ephemeral or read-only) |
+| api/recruiter | none (ephemeral or read-only) |
+| api/references | none (ephemeral or read-only) |
+| api/referrals | application_evidence (1), job_applications (1) |
+| api/reputation | none (ephemeral or read-only) |
+| api/resumes | none (ephemeral or read-only) |
+| api/salaries | none (ephemeral or read-only) |
+| api/search | none (ephemeral or read-only) |
+| api/settings | application_evidence (1), evidence (1), import_batches (2), job_applications (1), messages (1), notifications (1), profiles (2), thread_participants (1), users (1), verified_work_histories (1) |
+| api/skills | skills (1) |
+| api/threads | message_threads (2), notifications (1), thread_participants (4) |
+| api/verify | none (ephemeral or read-only) |
+| api/xp | none (ephemeral or read-only) |

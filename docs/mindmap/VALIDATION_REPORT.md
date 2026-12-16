@@ -2,24 +2,24 @@
 
 Checks executed by the generator against the graph just written. A PASS means the stated invariant holds; it does not mean the map is complete.
 
-| Check                                                                         | Result | Detail                                                                             |
-| ----------------------------------------------------------------------------- | ------ | ---------------------------------------------------------------------------------- |
-| Every node ID is unique                                                       | PASS   | 2926 nodes                                                                         |
-| Every edge endpoint exists                                                    | PASS   | 7691 edges, 0 dangling                                                             |
-| Every inventory parent_id exists in the graph                                 | PASS   | 1145 entries, 0 bad                                                                |
-| Every node has evidence                                                       | PASS   | 0 without                                                                          |
-| Every feature-like node has a status                                          | PASS   | 0 without                                                                          |
-| No duplicate logical entities (type+name)                                     | PASS   | 0 duplicates: []                                                                   |
-| Endpoint inventory reconciles with a separate grep of registrations           | PASS   | grep 300 vs inventory 300                                                          |
-| Screens reconcile with <Route> elements that render a \*Page                  | PASS   | 33 vs 33                                                                           |
-| Tables reconcile with distinct CREATE TABLE names in migrations               | PASS   | 118 distinct names (119 statements) vs 118 nodes                                   |
-| Web API calls all resolve to a server route                                   | PASS   | 114 call sites, 0 unresolved                                                       |
-| Mind map text is structurally valid (indent tree, sanitised labels)           | PASS   | syntax only; not rendered by mermaid                                               |
-| ID ledger: every generated node ID is recorded, no ID is assigned to two keys | PASS   | 9497 ledger keys, 2477 generated nodes; new this run 0, retired (kept reserved) 26 |
-| Documented IDs (F-, J-, BR-) are graph nodes with their registry IDs          | PASS   | 173 F, 28 J, 248 BR                                                                |
-| Every executed test file maps to a TEST node                                  | PASS   | 301 executed files, 0 unmatched []                                                 |
-| Every e2e-derived journey matches an executed test                            | PASS   | 122/122 matched                                                                    |
-| Graph JSON contains every node and edge (no truncation)                       | PASS   | 2926 nodes, 7691 edges written                                                     |
+| Check | Result | Detail |
+| --- | --- | --- |
+| Every node ID is unique | PASS | 2926 nodes |
+| Every edge endpoint exists | PASS | 7691 edges, 0 dangling |
+| Every inventory parent_id exists in the graph | PASS | 1145 entries, 0 bad |
+| Every node has evidence | PASS | 0 without |
+| Every feature-like node has a status | PASS | 0 without |
+| No duplicate logical entities (type+name) | PASS | 0 duplicates: [] |
+| Endpoint inventory reconciles with a separate grep of registrations | PASS | grep 300 vs inventory 300 |
+| Screens reconcile with <Route> elements that render a \*Page | PASS | 33 vs 33 |
+| Tables reconcile with distinct CREATE TABLE names in migrations | PASS | 118 distinct names (119 statements) vs 118 nodes |
+| Web API calls all resolve to a server route | PASS | 114 call sites, 0 unresolved |
+| Mind map text is structurally valid (indent tree, sanitised labels) | PASS | syntax only; not rendered by mermaid |
+| ID ledger: every generated node ID is recorded, no ID is assigned to two keys | PASS | 9497 ledger keys, 2477 generated nodes; new this run 0, retired (kept reserved) 26 |
+| Documented IDs (F-, J-, BR-) are graph nodes with their registry IDs | PASS | 173 F, 28 J, 248 BR |
+| Every executed test file maps to a TEST node | PASS | 301 executed files, 0 unmatched [] |
+| Every e2e-derived journey matches an executed test | PASS | 122/122 matched |
+| Graph JSON contains every node and edge (no truncation) | PASS | 2926 nodes, 7691 edges written |
 
 ## Repository coverage
 
@@ -29,15 +29,15 @@ Inventoried-only files: `.github/dependabot.yml`, `apps/api/src/durability.ts`, 
 
 ## Second-pass completeness audit (Phase 10)
 
-| Question                  | Answer                                                                                                                                                                                                                                                                                                                          |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Missed directories?       | Every directory under apps/, packages/, tests/, supabase/, deploy/, scripts/, .github/ was scanned; folders not scanned: docs/ and .agents/ (documentation and agent working files; since 2026-11-25 docs/ also holds the former PRODUCT_BLUEPRINT/, Yash_Final_Project_Document/ and BRAIN/). Non-evidence files listed above. |
-| Missed endpoints?         | grep of registrations = inventory (300). Routes registered by a different construct (`app.route`, plugins) were searched for: none found.                                                                                                                                                                                       |
-| Missed screens?           | Route elements = screens; page files not routed are listed in gaps.                                                                                                                                                                                                                                                             |
-| Missed interactions?      | JSX `on<Event>=` props counted; interactions via `addEventListener`, refs or library internals are not seen.                                                                                                                                                                                                                    |
-| Missed business rules?    | Rules = exported domain functions. Inline rules inside `server.ts` handlers (e.g. login throttling, plan limits) are visible only as ERR branches, not as separate RULE nodes.                                                                                                                                                  |
-| Missed data operations?   | SQL strings in source are scanned; ORM/dynamic SQL would be missed.                                                                                                                                                                                                                                                             |
-| Missed state transitions? | Only exported transition tables and status unions. Ad hoc `status = ...` assignments in handlers are not modelled.                                                                                                                                                                                                              |
-| Missed integrations?      | Hostname and SDK-import scan found Stripe and Brevo; Supabase appears as a hosting target only.                                                                                                                                                                                                                                 |
-| Missed journeys?          | Executable journeys = e2e tests (122). Documented target journeys are nodes J-01..J-28; 25 of them are named by no code or test (see DOC_CODE_RECONCILIATION).                                                                                                                                                                  |
-| Relationships invented?   | No: each edge carries file/line/note; heuristic edges are labelled (TESTED_BY is path-level).                                                                                                                                                                                                                                   |
+| Question | Answer |
+| --- | --- |
+| Missed directories? | Every directory under apps/, packages/, tests/, supabase/, deploy/, scripts/, .github/ was scanned; folders not scanned: docs/ and .agents/ (documentation and agent working files; since 2026-11-25 docs/ also holds the former PRODUCT_BLUEPRINT/, Yash_Final_Project_Document/ and BRAIN/). Non-evidence files listed above. |
+| Missed endpoints? | grep of registrations = inventory (300). Routes registered by a different construct (`app.route`, plugins) were searched for: none found. |
+| Missed screens? | Route elements = screens; page files not routed are listed in gaps. |
+| Missed interactions? | JSX `on<Event>=` props counted; interactions via `addEventListener`, refs or library internals are not seen. |
+| Missed business rules? | Rules = exported domain functions. Inline rules inside `server.ts` handlers (e.g. login throttling, plan limits) are visible only as ERR branches, not as separate RULE nodes. |
+| Missed data operations? | SQL strings in source are scanned; ORM/dynamic SQL would be missed. |
+| Missed state transitions? | Only exported transition tables and status unions. Ad hoc `status = ...` assignments in handlers are not modelled. |
+| Missed integrations? | Hostname and SDK-import scan found Stripe and Brevo; Supabase appears as a hosting target only. |
+| Missed journeys? | Executable journeys = e2e tests (122). Documented target journeys are nodes J-01..J-28; 25 of them are named by no code or test (see DOC_CODE_RECONCILIATION). |
+| Relationships invented? | No: each edge carries file/line/note; heuristic edges are labelled (TESTED_BY is path-level). |
