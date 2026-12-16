@@ -849,7 +849,7 @@ Each route segment is wrapped by an error boundary that keeps the shell and nav 
 Full flows are in `03_INTERACTION_PATTERNS.md` section 2. This table fixes where each flow starts and where it ends so IA is consistent.
 
 | Entry | URL | Who | Ends at |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------------- | ---------------------------- | ----------------------------------------------------------------- | ---------------------------------------------- |
+| --- | --- | --- | --- |
 | Candidate self sign-up | `/signup/candidate` | New individual | `/dashboard` with the first-run checklist |
 | Student sign-up via institution | Institution invite `/invite/{token}` or `/signup/student?inst={slug}` | New or existing user | `/campus` |
 | Employer sign-up | `/signup/employer` | New recruiter or hiring lead | `/employer/{org}/dashboard` with the organization setup checklist |
@@ -865,7 +865,7 @@ Full flows are in `03_INTERACTION_PATTERNS.md` section 2. This table fixes where
 | Assessment invitation (employer or institution) | `/invite/{token}` (type assessment) | Guest or user | `/assess/{attemptId}/start` |
 | Interview invitation | `/invite/{token}` (type interview) | Guest or user | `/interviews/{id}` (guest may join with a limited session) |
 | Browser extension install | `/extension` (marketing) then extension onboarding tab | CAN | `/profile` import review |
-| Profile import (LinkedIn or resume) | `/signup/candidate?import=resume                                                            | linkedin` | New candidate | Profile import review screen then `/dashboard` |
+| Profile import (LinkedIn or resume) | `/signup/candidate?import=resume \| linkedin` | New candidate | Profile import review screen then `/dashboard` |
 | PWA install prompt | In-app, after second visit and one completed action | Any | Stays in place |
 | Staff account creation | Admin-provisioned invitation with mandatory MFA enrollment | Staff | `/console/dashboard` |
 
