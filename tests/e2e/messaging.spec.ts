@@ -76,6 +76,94 @@ test('a recruiter messages an applicant, the candidate replies, both see the con
   await expect(rita.locator('[data-mine="false"]')).toContainText('Casey Candidate');
 });
 
+// Until the session profile has loaded the page cannot tell whose messages are
+// whose. It used to treat every message as someone else's in that window, so a
+// person's own message flashed up under their own name on the wrong side. It
+// must wait for the session instead (and the check below must not depend on
+// how fast the session answers).
+test('a conversation never shows your own message as someone else’s while the session loads', async ({
+  browser,
+  request,
+}) => {
+  const { jobId, recruiter } = await publishJob(request);
+  const candidate = await registerAccount(
+    request,
+    'msg-late-session',
+    'candidate',
+    'Casey Candidate'
+  );
+  const applied = await request.post(`${API_BASE}/jobs/${jobId}/apply`, {
+    headers: { authorization: `Bearer ${candidate.token}` },
+    data: {},
+  });
+  expect(applied.status()).toBe(201);
+  const started = await request.post(`${API_BASE}/threads`, {
+    headers: { authorization: `Bearer ${recruiter.token}` },
+    data: {
+      recipientId: candidate.profile.id,
+      initialMessage: 'Are you free on Thursday?',
+      clientMessageId: 'late-session-first',
+    },
+  });
+  expect(started.ok()).toBe(true);
+  const threadId = (await started.json()).thread.id as string;
+  const replied = await request.post(`${API_BASE}/threads/${threadId}/messages`, {
+    headers: { authorization: `Bearer ${candidate.token}` },
+    data: { content: 'Thursday works for me.' },
+  });
+  expect(replied.ok()).toBe(true);
+
+  const rita = await (await browser.newContext()).newPage();
+  await useSession(rita, recruiter);
+  // Record any moment a message under the viewer's own name is marked as
+  // someone else's, however briefly it is on screen.
+  await rita.addInitScript(() => {
+    (window as unknown as { __mislabelled: boolean }).__mislabelled = false;
+    const look = () => {
+      for (const item of document.querySelectorAll('[data-mine="false"]')) {
+        if (item.textContent?.includes('Rita Recruiter')) {
+          (window as unknown as { __mislabelled: boolean }).__mislabelled = true;
+        }
+      }
+    };
+    new MutationObserver(look).observe(document, {
+      subtree: true,
+      childList: true,
+      characterData: true,
+      attributes: true,
+    });
+  });
+  // Hold the session answer back until the conversation itself has arrived.
+  let releaseSession!: () => void;
+  const sessionHeld = new Promise<void>((resolve) => {
+    releaseSession = resolve;
+  });
+  await rita.route('**/api/v1/auth/session', async (route) => {
+    await sessionHeld;
+    await route.continue();
+  });
+  const threadLoaded = rita.waitForResponse(
+    (res) => res.url().endsWith(`/api/v1/threads/${threadId}`) && res.request().method() === 'GET'
+  );
+  await rita.goto(`/messages/${threadId}`);
+  await (await threadLoaded).finished();
+  // Let the page draw whatever it is going to draw with the conversation in hand.
+  await rita.evaluate(
+    () =>
+      new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())))
+  );
+  releaseSession();
+
+  await expect(rita.getByTestId('conversation-messages')).toContainText('Thursday works for me.');
+  await expect(rita.locator('[data-mine="true"]')).toHaveCount(1);
+  await expect(rita.locator('[data-mine="true"]')).toContainText('You');
+  await expect(rita.locator('[data-mine="false"]')).toHaveCount(1);
+  await expect(rita.locator('[data-mine="false"]')).toContainText('Casey Candidate');
+  expect(
+    await rita.evaluate(() => (window as unknown as { __mislabelled: boolean }).__mislabelled)
+  ).toBe(false);
+});
+
 // A conversation or an applicant list that does not exist, or that belongs to
 // someone else, will not exist on a second try. Offering "Try again" there is a
 // button that cannot work; the job and course pages already send the person
