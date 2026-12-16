@@ -7,14 +7,14 @@ The master mind map as Mermaid only, generated from the graph by `tools/mermaid_
 - **Overview flowchart** (hub to zones to branches) and **cross-connection chain**: sections 1 and 2.
 - Zone colours: blue = product and experience, purple = application and logic, teal = data, platform and quality, orange = APIs.
 
-| Marker | Meaning                                                                                                    |
-| ------ | ---------------------------------------------------------------------------------------------------------- |
-| ✅     | IMPLEMENTED: source supports it (HIGH confidence where a linked test passed; see the master map section 4) |
-| ⚠️     | PARTIALLY_IMPLEMENTED: works but ephemeral, no-op, or opt-in                                               |
-| ❌     | NOT_IMPLEMENTED / BROKEN: schema-only, absent, or CI red                                                   |
-| 🟠     | MOCKED: a template stands in for an integration                                                            |
-| ⚪     | UNKNOWN: the scan could not tell                                                                           |
-| ▫️     | informational (no status applies)                                                                          |
+| Marker | Meaning |
+| --- | --- |
+| ✅ | IMPLEMENTED: source supports it (HIGH confidence where a linked test passed; see the master map section 4) |
+| ⚠️ | PARTIALLY_IMPLEMENTED: works but ephemeral, no-op, or opt-in |
+| ❌ | NOT_IMPLEMENTED / BROKEN: schema-only, absent, or CI red |
+| 🟠 | MOCKED: a template stands in for an integration |
+| ⚪ | UNKNOWN: the scan could not tell |
+| ▫️ | informational (no status applies) |
 
 ## 1. Overview: hub, zones and the 20 branches
 
