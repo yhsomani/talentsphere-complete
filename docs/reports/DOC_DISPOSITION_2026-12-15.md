@@ -17,7 +17,7 @@
 ## 2. Disposition vocabulary
 
 | Code | Meaning |
-| ---- | ------- |
+| --- | --- |
 | KEEP-CANONICAL | Authoritative for its subject; keep, improve navigation only |
 | KEEP-POLICY / KEEP-ADAPTER | Agent instruction files; policy lives in `AGENTS.md`, adapters only point to it |
 | KEEP-LIVING | Maintained document that is not the owner of a subject |
@@ -34,7 +34,7 @@ No row is marked DELETE. Section 5 says why.
 ## 3. Summary by tree
 
 | Tree | Files | MB | Share |
-| ---- | ----: | -: | ----: |
+| --- | ---: | ---: | ---: |
 | docs/archive/target-blueprint | 40 | 14.66 | 38.3% |
 | docs/blueprint | 49 | 11.38 | 29.7% |
 | docs/mindmap | 37 | 5.89 | 15.4% |
@@ -54,7 +54,7 @@ No row is marked DELETE. Section 5 says why.
 | root | 1 | 0.00 | 0.0% |
 
 | Disposition | Files |
-| ----------- | ----: |
+| --- | ---: |
 | KEEP-PROPOSED | 52 |
 | ARCHIVE-FROZEN | 40 |
 | KEEP-GENERATED | 35 |
@@ -84,7 +84,7 @@ These consumers pin documentation paths, so a move is never documentation-only. 
 Each is a separate documentation PR after the owner decides. None is started.
 
 | ID | Decision | Evidence | Precondition |
-| -- | -------- | -------- | ------------ |
+| --- | --- | --- | --- |
 | D1 | Keep or remove the `docs/archive/target-blueprint` tree (14.7 MB, 38% of Markdown bytes) | Its README says the content was mined into `docs/blueprint`, but only about 2% of its long paragraphs recur verbatim in any other file, so the claim is not shown by text match (reworded content would not match) | A preservation ledger mapping each archive section to where its unique facts live. Git history keeps removed files; `REMOVED_FILES.md` shows the pattern |
 | D2 | Which of `BUSINESS_RULE_REGISTER.md` and the `02_MODULES` specs is canonical inside the proposed blueprint | 89% of the register's long paragraphs also appear in the module specs | Decide the owner of each rule, then replace the copies with links. Rule IDs must not change |
 | D3 | Ratify or archive `docs/governance/DOCUMENTATION_PHASE_STATUS.md` | Its own status is "DRAFT PLAN, not ratified"; 74 KB in the governance folder | None beyond the decision |
@@ -109,7 +109,7 @@ Each is a separate documentation PR after the owner decides. None is started.
 Sorted by path. Size is in KB. Basis states why, then the inbound Markdown link count, code or CI consumers, and duplicate share where it is 50% or more of 20 KB or more of long paragraphs.
 
 | Path | KB | Disposition | Basis |
-| ---- | -: | ----------- | ----- |
+| --- | ---: | --- | --- |
 | `.agents/skills/autofix/SKILL.md` | 12 | KEEP-CANONICAL | Canonical skill source per INDEX §9 (1 inbound md link) |
 | `.agents/skills/autonomous-engineering/SKILL.md` | 8 | KEEP-CANONICAL | Canonical skill source per INDEX §9 (code/CI: validate-agent-governance.mjs; 0 inbound md links) |
 | `.agents/skills/code-review/SKILL.md` | 8 | KEEP-CANONICAL | Canonical skill source per INDEX §9 (code/CI: validate-agent-governance.mjs; 1 inbound md link) |

@@ -9,7 +9,7 @@
 Parts: [part 1](AUDIT_EVIDENCE_2026-10-21.md) · [part 2](AUDIT_EVIDENCE_2026-10-21_PART2.md)
 
 | Section | Former file |
-|---|---|
+| --- | --- |
 | AUDIT_EVIDENCE_2026-10-21.json (continued) | `docs/reports/AUDIT_EVIDENCE_2026-10-21.json` |
 | AUDIT_EVIDENCE_2026-10-21.json (continued) | `docs/reports/AUDIT_EVIDENCE_2026-10-21.json` |
 
@@ -20,7 +20,7 @@ _Former file: `docs/reports/AUDIT_EVIDENCE_2026-10-21.json`._
 ### businessRules
 
 | id | text | sourceLine | references | status | nextAction | featureAssociationCandidates | associationWarning |
-|---|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- | --- |
 | BR-001 | Only `ROLE_RECRUITER`/`ROLE_ADMIN` may create/edit job postings | 19 | [{"path":"apps/api/src/server.ts","line":1849,"excerpt":"// Jobs Endpoints (F-04, F-05, BR-01..BR-12)"},{"path":"apps/api/src/server.ts","line":1990,"excerpt":"// Job Templates Endpoints (F-37, F-05, BR-01, BR-12, BR-144)"},{"path":"packages/contracts/src/index.ts","line":240,"excerpt":"* Job Marketplace Contracts (F-04, F-05, BR-01..BR-12)"},{"path":"packages/contracts/src/index.ts","line":893,"excerpt":"* Job Templates Contracts (F-37, F-05, BR-01, BR-12, BR-144)"},{"path":"packages/domain/src/job-templates.ts","line":94,"excerpt":"* Creates a reusable job template under BR-01 & BR-12."},{"path":"packages/domain/src/job-templates.ts","line":105,"excerpt":"'Only recruiters, hiring managers, or platform administrators may create job templates (BR-01).'"},{"path":"packages/domain/src/jobs.ts","line":62,"excerpt":"* Under BR-01 & BR-12: Must be created by an authorized recruiter for their organization."},{"path":"packages/domain/src/jobs.ts","line":69,"excerpt":"throw new DomainError('FORBIDDEN', 'Only recruiters or administrators may post jobs (BR-01).');"},{"path":"tests/e2e/job-templates.spec.ts","line":5,"excerpt":"test.describe('E2E: Job Templates & Requisition Lifecycle (F-37, F-05, BR-01, BR-12, BR-144)', () => {"},{"path":"tests/e2e/job-templates.spec.ts","line":63,"excerpt":"test('candidate cannot create job template (BR-01 403 Forbidden)', async ({ request }) => {"},{"path":"tests/integration/job-templates.test.ts","line":5,"excerpt":"describe('Integration: Job Templates & Requisition Instantiation (F-37, F-05, BR-01, BR-12, BR-144)', () => {"},{"path":"tests/integration/job-templates.test.ts","line":113,"excerpt":"it('rejects candidate attempting to create a job template (BR-01)', async () => {"},{"path":"tests/integration/jobs-applications.test.ts","line":104,"excerpt":"it('allows recruiter to create job posting in draft status (F-04, F-05, BR-01, BR-12)', async () => {"},{"path":"tests/integration/jobs-applications.test.ts","line":132,"excerpt":"it('rejects candidate attempting to post a job (BR-01)', async () => {"},{"path":"tests/unit/job-templates-domain.test.ts","line":9,"excerpt":"describe('Domain: Job Templates & Requisition Instantiation (F-37, F-05, BR-01, BR-12, BR-144)', () => {"},{"path":"tests/unit/job-templates-domain.test.ts","line":65,"excerpt":"it('prevents non-recruiters/candidates from creating job templates (BR-01)', () => {"},{"path":"tests/unit/jobs-applications-domain.test.ts","line":11,"excerpt":"describe('Job Marketplace & ATS Domain Model (F-04, F-05, F-06, BR-01..41)', () => {"},{"path":"tests/unit/jobs-applications-domain.test.ts","line":24,"excerpt":"describe('Job Posting Lifecycle (F-04, F-05, BR-01, BR-11, BR-12)', () => {"},{"path":"tests/unit/jobs-applications-domain.test.ts","line":46,"excerpt":"it('rejects job creation from candidate or recruiter of another org (BR-01, BR-12)', () => {"}] | Reference inventory only; semantic acceptance and exhaustive feature mapping not verified | X-00: assign owning feature(s), inspect assertions and run missing negative/recovery cases before accepting this rule | ["F-05"] | Targeted trace association; complete semantic acceptance still unverified. |
 | BR-002 | Only `ROLE_USER` may submit applications; recruiters may not apply | 20 | [{"path":"apps/api/src/server.ts","line":2526,"excerpt":"// Application Endpoints (F-06, BR-02, BR-15..BR-41)"},{"path":"packages/contracts/src/index.ts","line":272,"excerpt":"* Job Application & ATS Pipeline Contracts (F-06, BR-02, BR-15..BR-41)"},{"path":"packages/domain/src/application-drafts.ts","line":53,"excerpt":"// BR-02: Only candidates may apply / draft applications"},{"path":"packages/domain/src/application-drafts.ts","line":57,"excerpt":"'Recruiters may not create or save job application drafts (BR-02).'"},{"path":"packages/domain/src/applications.ts","line":37,"excerpt":"* Enforces BR-02 (candidates only), BR-16 (published jobs only), BR-15 (no duplicate active application)."},{"path":"packages/domain/src/applications.ts","line":40,"excerpt":"// BR-02: Only candidates may submit applications; recruiters may not apply"},{"path":"packages/domain/src/applications.ts","line":42,"excerpt":"throw new DomainError('FORBIDDEN', 'Recruiters may not submit job applications (BR-02).');"},{"path":"tests/integration/application-drafts.test.ts","line":203,"excerpt":"it('prohibits recruiters from saving candidate application drafts (BR-02)', async () => {"},{"path":"tests/integration/jobs-applications.test.ts","line":190,"excerpt":"it('allows candidate to apply with attached evidence and enqueues worker event (F-06, BR-02)', async () => {"},{"path":"tests/integration/jobs-applications.test.ts","line":219,"excerpt":"it('rejects recruiter attempting to apply to a job (BR-02)', async () => {"},{"path":"tests/unit/application-drafts-domain.test.ts","line":87,"excerpt":"it('prohibits recruiters from creating or editing candidate application drafts (BR-02)', () => {"},{"path":"tests/unit/jobs-applications-domain.test.ts","line":102,"excerpt":"describe('ATS Application Pipeline (F-06, BR-02, BR-15, BR-16, BR-41)', () => {"},{"path":"tests/unit/jobs-applications-domain.test.ts","line":106,"excerpt":"it('submits application by candidate to published job (BR-02, BR-38)', () => {"},{"path":"tests/unit/jobs-applications-domain.test.ts","line":123,"excerpt":"it('rejects application from recruiter (BR-02)', () => {"}] | Reference inventory only; semantic acceptance and exhaustive feature mapping not verified | X-00: assign owning feature(s), inspect assertions and run missing negative/recovery cases before accepting this rule | ["F-04","F-06"] | Targeted trace association; complete semantic acceptance still unverified. |
 | BR-003 | Candidates review own applications only; recruiters all for their companies | 21 | [{"path":"apps/api/src/server.ts","line":3666,"excerpt":"// directly, bypassing BR-03/BR-40 and the persisted record)."},{"path":"packages/domain/src/applications.ts","line":80,"excerpt":"* Transitions an application's state along the ATS candidate pipeline (BR-03, BR-40, BR-41)."},{"path":"tests/integration/technical-interview.test.ts","line":148,"excerpt":"// Advance through the ATS state machine (BR-03/BR-40) to the stage where"}] | Reference inventory only; semantic acceptance and exhaustive feature mapping not verified | X-00: assign owning feature(s), inspect assertions and run missing negative/recovery cases before accepting this rule | ["F-06"] | Targeted trace association; complete semantic acceptance still unverified. |
@@ -273,7 +273,7 @@ _Former file: `docs/reports/AUDIT_EVIDENCE_2026-10-21.json`._
 ### journeys
 
 | id | name | personas | terminal | sourceLine | verification | nextAction |
-|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- |
 | J-01 | Learn → Prove → Showcase | P-A, P-B | Portfolio with verified signals | 13 | Not verified end to end in this audit; see narrative for selected flow traces | Trace terminal outcome and recovery against approved release scope; defer out-of-scope journeys explicitly |
 | J-02 | Apply → Track → Hire | P-A, P-B | Offer accepted | 14 | Not verified end to end in this audit; see narrative for selected flow traces | Trace terminal outcome and recovery against approved release scope; defer out-of-scope journeys explicitly |
 | J-03 | Post → Source → Hire | P-C, P-E, P-S | Offer extended | 15 | Not verified end to end in this audit; see narrative for selected flow traces | Trace terminal outcome and recovery against approved release scope; defer out-of-scope journeys explicitly |
@@ -306,7 +306,7 @@ _Former file: `docs/reports/AUDIT_EVIDENCE_2026-10-21.json`._
 ### routes
 
 | method | path | line | durability |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | GET | /health | 717 | stateless |
 | GET | /api/v1/health | 725 | stateless |
 | GET | /api/v1/feature-flags | 762 | registered durable (PG mode) |
@@ -585,7 +585,7 @@ _Former file: `docs/reports/AUDIT_EVIDENCE_2026-10-21.json`._
 ### migrations
 
 | path | sha256 | tables | appliedState |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | supabase/migrations/00001_core_schema.sql | 94f0673c8885fe050a0a32a8ac4945a85cd4c1df5b7576cef6b30528f821c8e9 | ["public.users","public.profiles","public.evidence","public.organizations","public.org_memberships","public.jobs","public.job_applications","public.audit_logs","public.feature_flags"] | unknown; no test/target database queried |
 | supabase/migrations/00002_evidence_skills_schema.sql | 6cd19ef15a3aac5c62fca1f26544bf4ae029213de40f9083fed1ca1bccf1f99a | ["public.skills","public.skill_relationships","public.evidence_skills"] | unknown; no test/target database queried |
 | supabase/migrations/00003_jobs_applications_schema.sql | 8d28898c4b695b7459294b19b7256fb9b25451d4d5859841137c6d4274c8c459 | ["public.job_skills","public.application_evidence"] | unknown; no test/target database queried |
@@ -641,7 +641,7 @@ _Former file: `docs/reports/AUDIT_EVIDENCE_2026-10-21.json`._
 ### inventory
 
 | path | sha256 | coverage |
-|---|---|---|
+| --- | --- | --- |
 | .audit/before/assessments-desktop-fold.png | 3dc1f7d7a3d49e10d3182874ce2c262a0b5fa5b6f635abb162b07192165a388d | Inventoried; not necessarily inspected |
 | .audit/before/assessments-mobile-fold.png | 0ad87cba4a9565bd22dde40f08c96d26042c2f8e7145409a297b4a5c26901297 | Inventoried; not necessarily inspected |
 | .audit/before/assessments-tablet-fold.png | 67e8d23271c69e12fc5d3255c1b5eb213fdb1459f4172c01460e21c9b12bd11e | Inventoried; not necessarily inspected |
@@ -1330,7 +1330,7 @@ _Former file: `docs/reports/AUDIT_EVIDENCE_2026-10-21.json`._
 ### tests
 
 | Key | Value |
-|---|---|
+| --- | --- |
 | command | node node_modules/vitest/vitest.mjs run --configLoader native --no-cache --reporter=json --outputFile=$env:TEMP/talentsphere-audit-vitest.json |
 | passed | 1172 |
 | failed | 0 |
@@ -1341,7 +1341,7 @@ _Former file: `docs/reports/AUDIT_EVIDENCE_2026-10-21.json`._
 #### files
 
 | path | status | assertions |
-|---|---|---|
+| --- | --- | --- |
 | tests/integration/activity-contributions.test.ts | passed | [{"name":"Integration: Activity & Contribution Tracking (F-146, S-09) provides baseline score of 0 in passive band when candidate has no prior activity","status":"passed"},{"name":"Integration: Activity & Contribution Tracking (F-146, S-09) records activities across diverse categories and dynamically updates scores","status":"passed"},{"name":"Integration: Activity & Contribution Tracking (F-146, S-09) lists user activity events with optional category filtering","status":"passed"},{"name":"Integration: Activity & Contribution Tracking (F-146, S-09) allows recruiters to view candidate aggregate engagement metrics without event details","status":"passed"},{"name":"Integration: Activity & Contribution Tracking (F-146, S-09) recalculates scores on demand","status":"passed"}] |
 | tests/integration/admin.test.ts | passed | [{"name":"Platform Administration & Governance Integration (F-17, F-35, BR-06, BR-28, BR-29, BR-067, BR-068) rejects unauthenticated requests to admin routes with 401","status":"passed"},{"name":"Platform Administration & Governance Integration (F-17, F-35, BR-06, BR-28, BR-29, BR-067, BR-068) rejects candidate user access to admin routes with 403 (BR-06)","status":"passed"},{"name":"Platform Administration & Governance Integration (F-17, F-35, BR-06, BR-28, BR-29, BR-067, BR-068) allows platform_admin to list registered users","status":"passed"},{"name":"Platform Administration & Governance Integration (F-17, F-35, BR-06, BR-28, BR-29, BR-067, BR-068) allows platform_admin to update a target user status with audit log and worker job","status":"passed"},{"name":"Platform Administration & Governance Integration (F-17, F-35, BR-06, BR-28, BR-29, BR-067, BR-068) enforces anti-lockout rule: administrator cannot suspend own account (BR-29, BR-068)","status":"passed"},{"name":"Platform Administration & Governance Integration (F-17, F-35, BR-06, BR-28, BR-29, BR-067, BR-068) allows platform_admin to update user roles","status":"passed"},{"name":"Platform Administration & Governance Integration (F-17, F-35, BR-06, BR-28, BR-29, BR-067, BR-068) allows public access to feature flags and admin management (F-35)","status":"passed"},{"name":"Platform Administration & Governance Integration (F-17, F-35, BR-06, BR-28, BR-29, BR-067, BR-068) allows platform_admin to query audit logs (BR-067)","status":"passed"},{"name":"Platform Administration & Governance Integration (F-17, F-35, BR-06, BR-28, BR-29, BR-067, BR-068) retrieves system health diagnostics and toggles maintenance mode (BR-28)","status":"passed"}] |
 | tests/integration/ai-gateway.test.ts | passed | [{"name":"Central AI Gateway & Career Assistant Integration (F-11, SSOT Section 16) generates career assistant advice with provenance and advisory disclaimer","status":"passed"},{"name":"Central AI Gateway & Career Assistant Integration (F-11, SSOT Section 16) persists conversation history and isolates access across users","status":"passed"},{"name":"Central AI Gateway & Career Assistant Integration (F-11, SSOT Section 16) rejects prompt injection attempts via context firewall (WIT-007)","status":"passed"},{"name":"Central AI Gateway & Career Assistant Integration (F-11, SSOT Section 16) tracks token usage and returns quota limits (Free-User Cost Invariant)","status":"passed"},{"name":"Central AI Gateway & Career Assistant Integration (F-11, SSOT Section 16) strictly blocks AI assistance during active assessment sessions (SSOT Section D, TRD Section 7)","status":"passed"}] |
@@ -1461,20 +1461,20 @@ _Former file: `docs/reports/AUDIT_EVIDENCE_2026-10-21.json`._
 #### migrationHistory
 
 | Key | Value |
-|---|---|
+| --- | --- |
 | passed | 5 |
 | failed | 0 |
 
 #### lint
 
 | Key | Value |
-|---|---|
+| --- | --- |
 | exitCode | 1 |
 
 ##### files
 
 | # | Value |
-|---|---|
+| --- | --- |
 | 1 | apps/web/src/components/CareerPaths.tsx |
 | 2 | ARCHITECTURE.md |
 | 3 | graphify-out/.graphify_labels.json |
@@ -1490,14 +1490,14 @@ _Former file: `docs/reports/AUDIT_EVIDENCE_2026-10-21.json`._
 ### probes
 
 | name | method | result | limitation |
-|---|---|---|---|
-| arbitrary challenge text | Source evaluator transpiled in memory; imports existing built dependencies | {"status":"passed","score":100,"executed":false,"verification":"unverified"} |  |
+| --- | --- | --- | --- |
+| arbitrary challenge text | Source evaluator transpiled in memory; imports existing built dependencies | {"status":"passed","score":100,"executed":false,"verification":"unverified"} | |
 | batch lease expiry | Source runClaimCycle transpiled in memory; MemoryJobStore; six jobs; lease600ms/timeout300ms/handler190ms; second worker after650ms | {"jobs":6,"executions":9,"duplicatedJobs":3} | Synthetic timing/memory store, not PostgreSQL or live provider |
 
 ### inspectionLimitations
 
 | # | Value |
-|---|---|
+| --- | --- |
 | 1 | Not all SSOT/PRD/TRD prose converted to atomic requirements |
 | 2 | Feature references and domain candidates are not full call-graph proofs |
 | 3 | All 28 journeys inventoried, selected subsets traced, none run end to end |
@@ -1507,7 +1507,7 @@ _Former file: `docs/reports/AUDIT_EVIDENCE_2026-10-21.json`._
 ### contractInventory
 
 | Key | Value |
-|---|---|
+| --- | --- |
 | mappedFeatures | 46 |
 | source | SSOT detailed feature headings |
 | limitation | Top-level numbered behavior and declared fields extracted; atomic semantic coverage not certified |
@@ -1515,7 +1515,7 @@ _Former file: `docs/reports/AUDIT_EVIDENCE_2026-10-21.json`._
 ### summaryCounts
 
 | Key | Value |
-|---|---|
+| --- | --- |
 | Partially implemented | 87 |
 | Implemented, unverified | 6 |
 | Broken or regressed | 1 |
@@ -1525,7 +1525,7 @@ _Former file: `docs/reports/AUDIT_EVIDENCE_2026-10-21.json`._
 ### artifactValidation
 
 | Key | Value |
-|---|---|
+| --- | --- |
 | features | 173 |
 | businessRules | 248 |
 | journeys | 28 |
@@ -1539,7 +1539,7 @@ _Former file: `docs/reports/AUDIT_EVIDENCE_2026-10-21.json`._
 ### documentationCrossCheck
 
 | Key | Value |
-|---|---|
+| --- | --- |
 | sourceHead | a771a87be85869fac4cf30c16cab7f4c715a6178 |
 | trackedMarkdownFilesScanned | 46 |
 | browserRouteDeclarations | 30 |
@@ -1548,19 +1548,19 @@ _Former file: `docs/reports/AUDIT_EVIDENCE_2026-10-21.json`._
 #### missingRelativeLinkTargets
 
 | # | Value |
-|---|---|
+| --- | --- |
 
 #### missingHistoricalDeliverables
 
 | # | Value |
-|---|---|
+| --- | --- |
 | 1 | project-maintenance.sh |
 | 2 | scripts/tests/project-maintenance.test.sh |
 
 #### changesSinceSourceSnapshot
 
 | # | Value |
-|---|---|
+| --- | --- |
 | 1 | ARCHITECTURE.md |
 | 2 | BRAIN/MEMORY.md |
 | 3 | README.md |
@@ -1589,12 +1589,12 @@ _Former file: `docs/reports/AUDIT_EVIDENCE_2026-10-21.json`._
 #### nonMarkdownTrackedChangesSinceSourceSnapshot
 
 | # | Value |
-|---|---|
+| --- | --- |
 
 #### limits
 
 | # | Value |
-|---|---|
+| --- | --- |
 | 1 | Link scan checks local file existence, not heading anchors or external URLs. |
 | 2 | Document scan is not semantic acceptance of every feature, rule or journey. |
 | 3 | Protected deploy documents were read only. Historical implementation claims are retained with current-checkout corrections. |
@@ -1602,7 +1602,7 @@ _Former file: `docs/reports/AUDIT_EVIDENCE_2026-10-21.json`._
 #### documents
 
 | path | category | disposition | localLinkTargetsChecked | wholeDocumentSemanticAcceptanceCertified |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | .claude/commands/reticle.md | agent/tooling instructions | Preserved instructions and managed blocks; no behavioral policy changes. | True | False |
 | .github/copilot-instructions.md | agent/tooling instructions | Preserved instructions and managed blocks; no behavioral policy changes. | True | False |
 | AGENTS.md | agent/tooling instructions | Preserved instructions and managed blocks; no behavioral policy changes. | True | False |
@@ -1653,6 +1653,6 @@ _Former file: `docs/reports/AUDIT_EVIDENCE_2026-10-21.json`._
 ### focusedContractReviews
 
 | featureIds | finding | canonicalRule | requirement | source | observed | test | command | result | limits | backlog | verification |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| ["F-07","F-52"] | D-09 | BR-048 | Final assessment >=70% before course completion | apps/api/src/server.ts:5254 | Completed lesson count alone triggers completed enrollment, authority_verified evidence and verified certificate. | tests/integration/lms-courses.test.ts | node node_modules/vitest/vitest.mjs run tests/integration/lms-courses.test.ts --configLoader native --no-cache --reporter=dot | 6 passed; existing test asserts certificate after three lesson completions without any assessment | ["Memory mode; existing built workspace dependencies","No browser or PostgreSQL execution","Persist-failure retry hazard statically inspected, not fault-injected"] | X-11 |  |
-| ["F-52","F-96"] | D-10 |  | SSOT 6.3 dependent signal invalidation; BR-149 append-only history | ["apps/api/src/server.ts:5449","apps/api/src/server.ts:1559","apps/worker/src/index.ts:30"] | Certificate/evidence revocation updates independent records; verification reads independent hashes; worker only records event. |  |  |  |  | X-11 | Static source tracing; cross-proof and restart test not executed |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ["F-07","F-52"] | D-09 | BR-048 | Final assessment >=70% before course completion | apps/api/src/server.ts:5254 | Completed lesson count alone triggers completed enrollment, authority_verified evidence and verified certificate. | tests/integration/lms-courses.test.ts | node node_modules/vitest/vitest.mjs run tests/integration/lms-courses.test.ts --configLoader native --no-cache --reporter=dot | 6 passed; existing test asserts certificate after three lesson completions without any assessment | ["Memory mode; existing built workspace dependencies","No browser or PostgreSQL execution","Persist-failure retry hazard statically inspected, not fault-injected"] | X-11 | |
+| ["F-52","F-96"] | D-10 | | SSOT 6.3 dependent signal invalidation; BR-149 append-only history | ["apps/api/src/server.ts:5449","apps/api/src/server.ts:1559","apps/worker/src/index.ts:30"] | Certificate/evidence revocation updates independent records; verification reads independent hashes; worker only records event. | | | | | X-11 | Static source tracing; cross-proof and restart test not executed |

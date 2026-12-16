@@ -189,7 +189,7 @@ The order of work, dependencies, migration considerations and risks are in [`gov
 One row per document at `466ba74`, as the inventory workstream recorded it before this pass changed anything. "Action" is the recommendation at that time; §4 says which were applied.
 
 | DOC | Path | Title | Cat | Purpose | Authority | Accuracy (evidence) | Completeness | Action | Target |
-|---|---|---|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | DOC-001 | `README.md` | TalentSphere | ops | Repo front page: what exists, local setup, checks | canonical | partially accurate: commands match package.json (dev/build/test/test:pg/test:e2e/lint/typecheck/db:migrate), Node 24 = ci.yml, ports 5173/4000 = vite.config; but "portfolios, learning, assessments retain process-local state" is stale (TS-03 made portfolio/courses/challenges/moderation durable, 00062-00064) | omits test:unit/integration/security/a11y/performance, validate, db:seed | update | root |
 | DOC-002 | `AGENTS.md` | TalentSphere — AGENTS.md v6.0 | agent-instructions | Agent rules: build-file protection, workflow, escalation; Reticle managed block | canonical | accurate (protected-file list matches repo); "read docs/SSOT.md" first is a 690 KB file; Reticle block duplicated with CLAUDE.md | complete | keep (trim Reticle dup if vendor allows) | root |
 | DOC-003 | `CLAUDE.md` | TalentSphere | agent-instructions | Claude Code project instructions + Reticle block | canonical | partially accurate: 33 route-module names verified present in apps/api/src; 66 migrations correct; but tells agents to check dated FEATURE_STATUS_2026-10-21 for status (INDEX calls it historical); Brevo described as work-history only (also password reset) | complete | update | root |

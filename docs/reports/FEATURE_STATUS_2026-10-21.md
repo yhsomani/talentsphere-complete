@@ -36,7 +36,7 @@ Recommend a restricted, owner-approved beta around identity, profile, evidence v
 ### Command ledger
 
 | Check | Current result | Evidence and limitation |
-|---|---|---|
+| --- | --- | --- |
 | `node --test scripts/tests/migration-integrity.test.mjs` | PASS: 5, no failures/skips | Tests checksum, missing/duplicate/gapped ledger rejection; does not apply SQL. |
 | `pnpm.cmd lint` | FAIL: exit 1 | `CareerPaths.tsx`, root `ARCHITECTURE.md`, and five `graphify-out` files listed in JSON. No write-formatting performed. |
 | `node node_modules/vitest/vitest.mjs run --configLoader native --no-cache --reporter=json --outputFile=$env:TEMP/talentsphere-audit-vitest.json` | PASS: 1,172 / 115 files, 0 failed, 0 pending | Same root test selection; native config loading avoids config bundling, cache disabled. Per-test names/results retained in JSON. Memory mode and existing compiled imports limit the claim. |
@@ -54,7 +54,7 @@ The Vitest reporter counts 458 suites including nested `describe` blocks; **115*
 ### Coverage by subsystem
 
 | Area | Inspected evidence | Coverage boundary |
-|---|---|---|
+| --- | --- | --- |
 | Authority and product | AGENTS, CLAUDE, SSOT founder amendments/core contracts, PRD, TRD, feature/business-rule/journey registries | Registries indexed completely; long-form SSOT corpus not read line-by-line. Detailed subfeature contracts remain unenumerated where ledger says so. |
 | Architecture | Root architecture, target architecture, ADR-015; API `buildApp`, `persist`, session resolution; storage implementations | Core paths traced; no blanket review of all 13,356 server lines (including trailing empty line). Direct route ledger is a static inventory. |
 | Web | App route map, assessment/course/career/profile/admin/credential entry points, session/PWA helpers | Source inspection and helper tests; no live UI, keyboard, responsive, contrast or screen-reader validation. |
@@ -253,7 +253,7 @@ The 173 rows preserve canonical IDs. Expected behavior and historical assessment
 The evidence ledger contains one record per canonical business rule, preserving its text and source line, plus exact code/test annotation matches. It also extracts declared actors, permissions, dependencies, acceptance and top-level behavior from **46 detailed SSOT feature sections**, where present. **A matching BR comment is not proof that the implementation satisfies the rule.** Cross-feature ownership, negative assertions and acceptance completeness remain an explicit X-00 task for all unmatched/unreviewed rules. PRD/TRD prose and all detailed SSOT subrequirements have not been exhaustively reduced to atomic requirements.
 
 | Requirement source | Intended behavior | Current implementation | Conflict/gap | Resolution | Approval required |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | SSOT amendments B; PRD §8 | Full trusted career loop for GA | Durable job/evidence core; learning/assessment/career remain partial | Narrow job beta is not full GA | Ratify beta subset and keep full-loop GA gates | Product owner |
 | SSOT D; BR-49/51; F-08 | Real assessment integrity | String-based simulated score, unverified evidence; UI disclaimer | `passed`/100 remains misleading API output | X-05 submission-only contract or approved sandbox; never promote fake evidence | Trust policy for scoring; ordinary defect fix may fail closed |
 | SSOT architecture; TRD §2 | Supabase Auth/Queues, TanStack Query target | HMAC/PBKDF2, Postgres job table, React state/fetch | Intended and built architectures differ | Keep implemented architecture; ADR-015 ratification; no framework rewrite | Owner for architecture change |
@@ -273,7 +273,7 @@ The evidence ledger contains one record per canonical business rule, preserving 
 ### Selected end-to-end flow traces
 
 | Journey | UI → API/auth → domain → storage/async → outcome | Current evidence and recovery limits |
-|---|---|---|
+| --- | --- | --- |
 | Identity/session (supports all journeys) | SignUp/Login/Profile → auth/profile routes, `extractUser`/`resolveSession` → auth/profile → core users/profiles/revocations → session UI | `auth-profile`, `session-sign-out`, production config tests passed in memory. PG account-authority differs from test token shortcuts; browser reload/multi-tab not run. |
 | Work-history proof (F-94/162) | Evidence/Reference pages → owner check/mailbox challenge/token check → work-history-graph → core + queued mail → badge/graph | Code challenge is hashed, expiring, bounded-attempt; referee token mandatory and consumed. Resend mock and authz tests passed. Actual mailbox and PG race/restart not executed. |
 | J-02 apply/track | Jobs/JobDetail/Applications → publish/ownership/eligibility checks → jobs/applications → guarded core transaction + notification → application status | API tests passed; PG BR-15 duplicate/reapply tests exist but not run. Full interview/offer/outcome terminal journey not proven. |
@@ -303,7 +303,7 @@ No architectural rewrite or route-module split is justified merely by the server
 P0 here means a critical release gate, not the registry's 9–10 score. Reproduced defects, static failure paths, evidence gaps and owner decisions are distinguished explicitly.
 
 | ID | Finding | Evidence | Severity | Scope/impact | Dependencies | Fix/next action | Verification | Status |
-|---|---|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | D-01 | Unexecuted challenge receives passing score | `packages/domain/src/assessment.ts:97`; API submit at `server.ts:4612`; source probe `this is not executable code` → passed/100, executed=false | P0 before scored assessment exposure | F-08; misleading API assessment result, though evidence stays unverified | #49 trust/execution contract | X-05: submission-only result or fail-closed scoring until isolated executor approved | Arbitrary/wrong/malicious input never reports genuine pass; preserve AI policy and evidence trust tests | Reproduced source evaluator; API wiring statically traced |
 | D-02 | Batch lease expires before sequential jobs run | `apps/worker/src/claim.ts:74,90,93`; `background-jobs.ts:441,462` | P0 for reliable verification delivery | Two workers can execute one claimed job twice; later completion lacks claim-owner fencing | #44/#47 | X-06: claim only executable capacity, then fence acknowledgements; keep mail idempotency | Six jobs, two workers, slow handlers: each claimed execution bounded; stale owner cannot acknowledge newer claim | Reproduced synthetic memory-store probe: 6 jobs, 9 executions, 3 duplicates; PG/provider not tested |
 | D-03 | Erasure commits deactivation before all cleanup succeeds | `server.ts:10423–10495`; `resolveSession` rejects closed account at 829 | P0 privacy/recovery gate | Failure of later metadata/search/request operation leaves partial cleanup and no ordinary user retry | #45 policy; failure-injection test | X-07: durable resumable cleanup or transaction for owned SQL data; visible operator recovery | Inject failure after core commit; restart; complete cleanup exactly once while user remains closed | Static failure-path finding; not runtime reproduced |
@@ -380,7 +380,7 @@ review. F-52/F-96 remain partial pending that contract and verification.
 Read-only GitHub issue bodies and comments for **#44–#50** were fetched; all remain **open**. PR objects confirm **#43 and #51–#58 merged**, even where their old body text still says draft/unmerged. Do not use that stale prose as merge state. Links, merge SHAs and issue comments are retained in the evidence ledger.
 
 | Issue | Already present in code/merged work | Remaining acceptance |
-|---|---|---|
+| --- | --- | --- |
 | [#44](https://github.com/yhsomani/talentsphere-complete/issues/44) | #51 Resend adapter, fail-closed configuration, durable enqueue | Sender/provider ownership, real inbox, monitoring, D-02 |
 | [#45](https://github.com/yhsomani/talentsphere-complete/issues/45) | #43 request/cancel SQL; #51 encrypted metadata/cleanup; #58 privacy checks | Legal/contact/retention approval, scheduler policy, complete recoverable deletion incl. shared data/backups |
 | [#46](https://github.com/yhsomani/talentsphere-complete/issues/46) | #52 migration ledger guard/read-only preflight; ADR writer-lock description | Ratification, populated migration/rollback, hosted grants/RLS |
@@ -406,7 +406,7 @@ Source of truth: `docs/registries/FEATURE_REGISTRY.md` (173 features). Each feat
 ## Counts
 
 | Status | Count |
-|---|---:|
+| --- | ---: |
 | Implemented | 16 |
 | Partial | 78 |
 | Not started | 75 |
@@ -417,7 +417,7 @@ Source of truth: `docs/registries/FEATURE_REGISTRY.md` (173 features). Each feat
 ## Implemented
 
 | ID | Feature | Evidence |
-|---|---|---|
+| --- | --- | --- |
 | F-01 | Authentication & Session | Login/signup UI, auth API, e2e |
 | F-02 | Landing Page | Landing page, e2e |
 | F-03 | Dashboard (Role-Adaptive) | Role-adaptive dashboard, e2e |
@@ -438,7 +438,7 @@ Source of truth: `docs/registries/FEATURE_REGISTRY.md` (173 features). Each feat
 ## Partial
 
 | ID | Feature | Evidence |
-|---|---|---|
+| --- | --- | --- |
 | F-07 | Learning Management System | Course enrol and progress API; UI shows enrol only, no lesson player |
 | F-08 | Challenges Arena | Challenge API; assessments page is a preview, nothing scored |
 | F-11 | AI Career Assistant (Basic) | Career assistant chat API; no UI route calls it |
@@ -521,7 +521,7 @@ Source of truth: `docs/registries/FEATURE_REGISTRY.md` (173 features). Each feat
 ## Not started
 
 | ID | Feature | Evidence |
-|---|---|---|
+| --- | --- | --- |
 | F-18 | Chrome Extension Companion | No extension code in repo |
 | F-27 | Local Resume Match Preview | No extension code |
 | F-28 | External Job Page Scanner | No extension code |
@@ -601,21 +601,21 @@ Source of truth: `docs/registries/FEATURE_REGISTRY.md` (173 features). Each feat
 ## Deprecated
 
 | ID | Feature | Evidence |
-|---|---|---|
+| --- | --- | --- |
 | F-38 | Legacy Chat Service (DEPRECATED) | Deprecated in registry |
 | F-39 | Unified Backend Stub (DEPRECATED) | Deprecated in registry |
 
 ## Not recommended
 
 | ID | Feature | Evidence |
-|---|---|---|
+| --- | --- | --- |
 | F-62 | Sponsored Content (NOT RECOMMENDED) | Not recommended by registry |
 | F-63 | Business-Development Graph (NOT RECOMMENDED) | Not recommended by registry |
 
 ## Where the documents disagree with the code
 
 | Document says | Code shows |
-|---|---|
+| --- | --- |
 | BRAIN/MEMORY §5: 51 features "IMPLEMENTED & VERIFIED" | 16 are reachable in the UI and tested. Most of the other 35 are API-only (Partial). |
 | BRAIN/MEMORY §5 lists F-128, F-130, F-132, F-133, F-145 as verified | No code or test exists for F-128, F-132, F-133 or F-145. F-130 has only a `freelance` employment-type value. All five are Not started. |
 | BRAIN/MEMORY §6: 51 feature route modules in `apps/api` | One file, `apps/api/src/server.ts` (13,404 lines), with 240 unique `/api/v1` paths. |

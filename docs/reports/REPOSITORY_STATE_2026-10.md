@@ -7,7 +7,7 @@
 > **Merged on 2026-11-25** from the files listed below; each one is a section under its original title. Nothing was removed; the originals are in git history at commit `08387ec`.
 
 | Section | Former file |
-|---|---|
+| --- | --- |
 | TalentSphere — Architecture, Security, Durability & Integrations Report | `docs/reports/ARCHITECTURE_DURABILITY_REPORT.md` |
 | TalentSphere — Git History, Issues & Pull Requests Reconciliation Report | `docs/reports/GIT_RECONCILIATION_REPORT.md` |
 | TalentSphere — Release Scope, Backlog & Sprint Roadmap (Stages A–F) | `docs/reports/RELEASE_SCOPE_AND_BACKLOG.md` |
@@ -1195,7 +1195,7 @@ _Former file: `docs/reports/REPOSITORY_AUDIT_AND_GITHUB_ISSUE_REPORT.md`._
 #### Status accounting
 
 | Review set | Fixed and verified | Implemented, not fully verified | Partially fixed / open | Regressed | Blocked | Not reproducible |
-|---|---:|---:|---:|---:|---:|---:|
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Seven *full* GitHub issue acceptance gates #44–#50 | 0 | 0 | 3 (#48, #49, #50) | 0 | 4 (#44–#47; external proof/approval) | 0 |
 
 The categories describe **whole issue acceptance**, not individual merged code changes. #49 remains partly implemented while product decisions block full completion; #48 partial and hosted rollout blocked by #46; #50 code progressed but price/production decision and live verification remain open. The CI navigation test failure is separately tracked below and has not yet been classified as a confirmed application regression.
@@ -1203,7 +1203,7 @@ The categories describe **whole issue acceptance**, not individual merged code c
 ### B. Scope, sources, repository inventory and limitations
 
 | Area | Inspected evidence | Coverage / limitation |
-|---|---|---|
+| --- | --- | --- |
 | Git/GitHub | Remote branch `main` SHA, last 12 commits, merged PR metadata #40–#71, complete open-issue snapshot and latest comments, Actions latest run and full failed job log | GitHub remote state verified; **local working-tree `git status` unavailable** because repository clone/network access is unavailable in execution container; isolated GitHub branch created from exact SHA |
 | Repository structure | Git tree API: **978 tree entries, 859 tracked files**, 52 SQL migrations, React/Vite web, Fastify API, worker, shared packages, tests, workflows, Oracle deployment files | Tree/path inventory comprehensive; detailed source review **targeted** to billing, migrations, security, E2E and high-risk modules; no claim of semantic review of all 859 files |
 | Governing docs | `AGENTS.md`, `CLAUDE.md`, `docs/INDEX.md`, root `ARCHITECTURE.md` and `SSOT.md` referenced, `FEATURE_STATUS_2026-10-21.md`, `FEATURE_REGISTRY.md`, `FEATURE_PLAN_2026-10-21.md`, `PAYMENT_AUDIT_2026-10-23.md`, hosted-Supabase audit/gate, older master audit/release plan, issue descriptions | Dated snapshots conflict with Oct 23 state. `SSOT.md` is *intent*, code and CI prove *presence*; no line-by-line revalidation of massive SSOT |
@@ -1219,7 +1219,7 @@ The categories describe **whole issue acceptance**, not individual merged code c
 ### C. Previous fixes independently cross-checked
 
 | Change / reference | Claimed remediation | Current evidence | Status / missing proof |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | [PR #41](https://github.com/yhsomani/talentsphere-complete/pull/41), [#42](https://github.com/yhsomani/talentsphere-complete/pull/42) | Private-data RLS/ownership and security regression tests | `tests/pg/private-data-rls.test.ts` and security suite, Postgres tests green in CI | **Locally verified only**; hosted target has no tables; not production RLS verified |
 | [PR #43](https://github.com/yhsomani/talentsphere-complete/pull/43), [#58](https://github.com/yhsomani/talentsphere-complete/pull/58) | Fail-closed assessment and reputation visibility, PBKDF2 floor | Domain/security paths and CI green earlier in run; no approved executor | **Partial** #49; do not advertise real scoring |
 | [PR #51](https://github.com/yhsomani/talentsphere-complete/pull/51), [#53](https://github.com/yhsomani/talentsphere-complete/pull/53), [#54](https://github.com/yhsomani/talentsphere-complete/pull/54) | Durable privacy metadata, saved searches and saved bookmarks | PostgreSQL-backed store source, CI memory/PG tests; no hosted app schema | **Partial** #45/#48, deployment unverified |
@@ -1236,7 +1236,7 @@ The categories describe **whole issue acceptance**, not individual merged code c
 ### D. Complete open GitHub issue inventory
 
 | Issue | Priority | Original root gap and affected components | Current assessment / required action | Whole-issue status |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | [#44 Transactional email](https://github.com/yhsomani/talentsphere-complete/issues/44) | P0 | No proven delivery to external mailboxes; `apps/worker/src/mail-provider.ts`, token dispatch, delivery jobs | Opt-in Resend code exists, but sender ownership/DNS, live code + referee mail, retry/alert results absent. Test delivery without leaking raw tokens. | **BLOCKED** provider/live proof |
 | [#45 Privacy/legal/erasure](https://github.com/yhsomani/talentsphere-complete/issues/45) | P0 | Unapproved terms, monitored contacts, due-execution and backup retention; erasure lifecycle | Approve policy, instrument scheduled execution and recovery, prove deletion across stores and Stripe when applicable, plus counsel signoff. | **BLOCKED** owner/legal and live proof |
 | [#46 ADR-015/hosted migration](https://github.com/yhsomani/talentsphere-complete/issues/46) | P0 | Auth model/SQL conflict, populated schema, permission/RLS proof | CI local 52 migrations pass; **hosted project has 0 app tables**. Never apply historic scripts as-is. Create approved compatibility adaptation, disposable trial, grants/RLS/rollback test, then apply. | **BLOCKED** schema/approval |
@@ -1259,7 +1259,7 @@ The categories describe **whole issue acceptance**, not individual merged code c
 ### F. Stripe & subscription audit
 
 | Capability | Code and measured evidence | Result / remaining gate |
-|---|---|---|
+| --- | --- | --- |
 | Server-side catalog & access | `buildPriceCatalog`, `CreateCheckoutSessionInputSchema`, `registerStripeBilling` enforce server-side prices and plan role; routes require session | Unit/integration CI passes; commercial price and entitlement policy must be approved (#50) |
 | Checkout | `/api/v1/billing/checkout`, SDK `stripe.checkout.sessions.create`, idempotency including user/plan/cycle, client reference | Network is **mocked** in repo tests; connected Stripe has only one test recurring price; browser `CheckoutPage.tsx` still says no processor exists, and does not expose purchase UI |
 | Source-of-truth & trust | `processStripeEvent`, `reconcileStripeSubscription`; paid access from signed known-price, eligible subscription; unknown prices grant free entitlements | Appropriate fail-closed design in tests; verify all user-facing gates really read `entitlements` and never `subscription.planTier` alone |
@@ -1278,7 +1278,7 @@ The categories describe **whole issue acceptance**, not individual merged code c
 ### G. New / outstanding defects and risk register
 
 | ID | Priority | Finding & evidence | Classification | Remediation / proof |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | R2-01 | **P0 CI gate** | Latest `main` Actions 40017740619 failed `account-security.spec.ts:127` with aborted navigation; previous two runs green | Confirmed **E2E test failure**, root cause not yet proven | Replace transient load wait with eventual URL assertion without weakening session-revocation banner; run PR CI, investigate app/network traces if still failing |
 | R2-02 | **P0 release** | Hosted Supabase public tables 0, repo migrations 52; custom HMAC != hosted Auth | Confirmed production deployment blocker | #46 hosted schema/identity and two-user hosted RLS/restore acceptance |
 | R2-03 | **P1 paid release** | Stripe test account webhook endpoints 0 despite signed backend handler | Confirmed delivery-configuration gap | Configure webhook in approved test/staging environment; verify signed events/retry, replay, idempotent persistence, entitlements |
@@ -1295,7 +1295,7 @@ Do **not** close R2-01 as fixed until PR CI passes; do **not** assert R2-07/R2-0
 ### H. Code changes in this audit
 
 | File | Branch action | Why / safety |
-|---|---|---|
+| --- | --- | --- |
 | `tests/e2e/account-security.spec.ts` | One narrow source-test change, replacing `waitForURL('**/login**')` after in-app navigation with `await expect(elsewhere).toHaveURL(/\/login(?:\?\|$)/)` | Playwright's URL assertion retries through a client-side redirect without requiring an abort-prone `load` navigation event; exact revoked-session banner, re-login and landing checks **retained**. No app/auth code weakened. **CI verdict pending**. |
 | `docs/reports/REPOSITORY_AUDIT_AND_GITHUB_ISSUE_REPORT.md` | New consolidated report | Current provenance, seven-issue register, 173-feature historical appendix, and live Stripe/Supabase read-only evidence. Root `REPOSITORY_AUDIT_AND_GITHUB_ISSUE_REPORT.md` is a concise pointer to this report. |
 
@@ -1304,7 +1304,7 @@ Do **not** close R2-01 as fixed until PR CI passes; do **not** assert R2-07/R2-0
 ### I. Test and verification ledger
 
 | Check | Real source of result | Result | Limits |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Latest GitHub `pnpm lint`, `pnpm typecheck` | Actions run 40017740619, earlier steps successful | PASS | No local command execution |
 | GitHub `pnpm test` | Same run log | **1,231 pass**, 117 files | Memory-mode test suite; mocks for Stripe network |
 | Migration integrity test & local runner | Same workflow successful earlier steps | PASS, 52 migrations to disposable PostgreSQL | Does **not** apply to connected Supabase |
@@ -1322,7 +1322,7 @@ Do **not** close R2-01 as fixed until PR CI passes; do **not** assert R2-07/R2-0
 **Baseline and final GitHub issue states:** #44–#50 **OPEN**. Existing issue comments from 2026-10-23 ~18:15–18:25 UTC already cover hosted Supabase and older provider work. This review **posted five new substantive comments to #45, #46, #47, #48 and #50**; #44 and #49 were not repeated because their prior comments remain current. No issue state, labels, assignees or milestones were changed; no duplicate issues created and **no issue closed**.
 
 | Issue | Baseline state | Verified updated fact | Expected tracker disposition |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | #44 | OPEN | Live email remains unproven | Keep open; no new comment (previous note adequate) |
 | #45 | OPEN | No approved deletion/legal/live contact; payment erasure mode-off risk R2-05 | [Comment 6374109469](https://github.com/yhsomani/talentsphere-complete/issues/45#issuecomment-6374109469); kept open |
 | #46 | OPEN | Local migration count now 52; hosted public schema still empty | [Comment 6374110168](https://github.com/yhsomani/talentsphere-complete/issues/46#issuecomment-6374110168); kept open |
@@ -1346,7 +1346,7 @@ The five comments above were returned by the GitHub integration with the listed 
 ### L. Deployment readiness
 
 | Gate | Observed state | Verdict |
-|---|---|---|
+| --- | --- | --- |
 | Latest upstream full CI | Failed 1/236 Playwright tests; earlier two green | **RED** |
 | 52 local database migrations and 50 PG tests | Successful CI | **GREEN (local CI only)** |
 | Managed Supabase target schema | No application tables | **BLOCKED** |
@@ -1362,7 +1362,7 @@ The five comments above were returned by the GitHub integration with the listed 
 ### M. Dependency-ordered action plan (always-working delivery)
 
 | Order | Priority | Workstream / link | Observable acceptance, no invented dates |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | 0 | P0 | CI R2-01 | PR CI completes with 236/236 E2E; revoked external session still redirected with exact banner, active session retained |
 | 1 | P0 | Schema #46 | Approved identity model, migration adaption, clean + populated disposable rehearsal, 2-user/2-tenant RLS and grant checks; **no direct hosted target migration until signed approval** |
 | 2 | P0 | Operations #47 | After #46: Oracle app boot, single-writer lock, worker liveness/queue backlog alarm, fresh encrypted off-host restore, rollback and smoke |
@@ -1382,7 +1382,7 @@ The five comments above were returned by the GitHub integration with the listed 
 The **173 entries below are imported directly from** [`docs/reports/FEATURE_STATUS_2026-10-21.md`](FEATURE_STATUS_2026-10-21.md). They retain its October 21 **provisional/search-limited** statuses, because the remote-only targeted re-audit cannot honestly recertify 173 end-to-end contracts. **F-16 has advanced since this snapshot** with PR #71; see section F. **¹NOT FOUND** means search-limited absence, not a universal impossibility; **¹BROKEN** references older reproduced evidence unless explicitly verified above.
 
 | Feature | Canonical name | 2026-10-21 provisional status | Historical code/evidence observation (not new verification) |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | F-01 | Authentication & Session | PARTIAL | Email/password registration, HMAC session/revocation and UI exist. Full SSOT contract remains partial: account-email verification, OAuth, forgot/reset-password, refresh-token cookies and age-gate |
 | F-02 | Landing Page | UNVERIFIED | Landing page, e2e |
 | F-03 | Dashboard (Role-Adaptive) | UNVERIFIED | Role-adaptive dashboard, e2e |

@@ -5,7 +5,7 @@
 > **Merged on 2026-11-25** from 116 files in the former `.agents/teamwork/` folder. Each file is a section headed by its old path, and its text is kept byte for byte inside a fence of five or more `~`, so relative links inside it are no longer live. To restore a file exactly: `git show 2ca2ba8:<old path> > <old path>`. Removal record: [REMOVED_FILES.md](../archive/REMOVED_FILES.md#4-merged-on-2026-11-25-second-round). The audit scripts and their JSON output are in [AGENT_TEAMWORK_2026-10_DATA.md](AGENT_TEAMWORK_2026-10_DATA.md).
 
 | Section | Bytes |
-|---|---|
+| --- | --- |
 | [.agents/teamwork/ORIGINAL_REQUEST.md](#agentsteamworkoriginal_requestmd) | 6364 |
 | [.agents/teamwork/auditor_1/BRIEFING.md](#agentsteamworkauditor_1briefingmd) | 2825 |
 | [.agents/teamwork/auditor_1/context.md](#agentsteamworkauditor_1contextmd) | 1607 |

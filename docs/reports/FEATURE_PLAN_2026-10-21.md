@@ -13,7 +13,7 @@ The registry priority remains its numeric score. Delivery urgency is independent
 ### Scope options and recommendation
 
 | Option | Value | Tradeoff | Disposition |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Restricted trusted-career beta | Test identity → profile/evidence → mailbox/reference proof → jobs/apply → recruiter review → outcome, with messaging/account controls | Learning/proof/career portions of full GA remain incomplete; must be labelled beta and explicitly approved | Recommended first; owner decision pending |
 | Full PRD career-loop GA | Adds dependable learning, practice, portfolio, proof and career progression | Requires persistence and assessment trust work plus outcome acceptance; larger dependency chain | Follow beta; retain PRD §8 requirements |
 | Broad portfolio launch | More surface area | 173-feature inventory is not a coherent first increment; magnifies durability/provider/governance risk | Not recommended; preserve deferred work |
@@ -25,7 +25,7 @@ Preview-only existing networking, learning, assessment and career screens must n
 ### Deduplicated cross-cutting work
 
 | ID | Epic/story/task and outcome | Feature IDs / registry scores | Delivery | Dependencies | Estimate / risk | Acceptance criteria | Tests/evidence | Sprint |
-|---|---|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | X-00 | Establish exact-source baseline, reconcile atomic contracts, approve launch scope | All; scores preserved in matrix | P0 | Owner scope; authorized environment for emitting gates | M, high uncertainty; incomplete traceability | Given a chosen release, every included subfeature has role, boundary, rule, failure/recovery acceptance and evidence owner; current source/build SHA and baseline results are recorded; unreviewed rules remain unaccepted | Ledger completeness/link checks; root CI, isolated PG/browser once authorized | S0; ongoing before each slice |
 | X-01 | Persist one selected user journey through existing storage boundary; no blanket migration | BL-F-07/09/26/32/36/84 and other admitted slices; scores per matrix | P1, P0 for an admitted durable promise | X-00; ADR/schema gate X-08 where affected | M per slice, L if combined; data loss/backfill risk | Given two users, when one creates/updates then API/worker restart, only authorized data returns; concurrent duplicates arbitrate; erasure removes it; UI makes remaining preview limits explicit | PG physical-row/restart/race/isolation/erasure; API negative cases; browser/Reticle verdict | S3 or S4, one vertical slice per sprint |
 | X-02 | Deliver real verification through existing Resend adapter | F-94=7, F-162=5 | P0 | #44 provider/sender/cost approval, secrets, X-06; no new provider by assumption | M, external uncertainty; token leakage/delivery | Given approved staging sender, mailbox receives code/referee link; token is absent from requester/logs, expires and is single-use; retries preserve idempotency; failure generates monitored alert | Existing transactional-mail/email-delivery/authz tests plus live mailbox and PG queue drill | S2 |
@@ -54,7 +54,7 @@ Scores in individual feature rows are authoritative if a cross-cutting example a
 These are concrete proposed increments; implementation follows design/approval rules and must recheck the current source.
 
 | Story | Included / excluded | Given / when / then | Implementation and verification sequence |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | X-05a: honest challenge submission | Include shared result contract, API consumers and tests; exclude building a sandbox | Given valid session and non-executable text, when submitted, then return submission-only/unverified outcome without claiming real score | Search every `SubmissionResult` caller → agree bounded contract → domain + API + UI together → negative/retry tests → browser outcome → update status. Preserve arbitrary-language validation and AI prohibition. |
 | X-06a: safe claim capacity | Include runner/store claim ownership and cancellation semantics; exclude replacing queue | Given a batch slower than its lease with a second worker, when work is reclaimed, then the old owner cannot execute/acknowledge unowned work | Reproduce six-job case with clock control → smallest capacity/lease fix → claim-token fencing if needed → PG dual-worker and crash/cancel → live mail retry. A single batch-size change does not prove generic timeout cancellation. |
 | X-07a: resumable cleanup | Include durable completion/retry of existing cleanup stages; exclude inventing retention policy | Given core erasure commits and next store fails, when recovery runs, then cleanup completes while account stays inaccessible and status remains accurate | Decide transaction vs persisted cleanup workflow within current architecture → fault injection → atomic or resumable implementation → restart and operator recovery → approved privacy copy. |
@@ -95,7 +95,7 @@ Registry dependency cycles and non-runtime dependencies need interpretation, not
 These are **candidate sprint goals with no dates or velocity commitment**. At planning, select only work that fits measured team capacity. A row containing more than one coherent increment must be split before commitment; no unfinished UI/API handoff is carried as a supposedly completed sprint. External decisions are readiness gates, not assumed approvals.
 
 | Release/stage | Sprint | Goal and starting baseline | Backlog IDs / urgency / order | Required dependencies | Demonstrable working increment | Exit criteria |
-|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- |
 | A: delivery safety | S0 | Start at audited source with passing memory suite but red formatting and missing release evidence; select beta/GA contract | X-00 P0; prepare X-08/X-09; X-03 decision | Owner scope, permitted verification environment; actual capacity | Reproducible baseline and release-specific acceptance catalogue; current product unchanged | Exact SHA/build provenance; all admitted stories Ready; unexecuted gates named; no claim of release readiness |
 | B: trust integrity | S1 | Preserve current application flows while removing false results and unsafe claims | X-05, X-06 P0; X-10 P1/P2. Split into separate sprints if capacity requires | S0; bounded contract review; no provider needed for unit reproductions | Honest challenge submission; recoverable worker queue with bounded claims; reliable verification checks | D-01/D-02 regressions fail before fix and pass after; PG fencing proof; affected browser verdict; no trust downgrade |
 | B: verification and privacy | S2 | Start with safe worker and approved core write model; finish a real proof/recovery slice | X-08 → X-02; X-07 separate coherent slice P0 | Approved sender, legal lifecycle, isolated DB; blockers stay open until supplied | Candidate receives proof email, referee responds, persisted result survives restart; approved erasure flow demonstrably recovers | Live inbox/replay/expiry, PG restart/race, erasure failure drill, monitored failure; product owner accepts trust semantics |
@@ -107,7 +107,7 @@ These are **candidate sprint goals with no dates or velocity commitment**. At pl
 ### Sprint risk, isolation and rollback contract
 
 | Sprint | Regression protection | Isolation / rollback | Known deferrals |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | S0 | Preserve source hashes, existing staged work, no emitting commands without authorization | Documentation-only diff; historical records retained | Product fixes and environment evidence |
 | S1 | Assessment evidence/AI-policy tests; worker cancel/retry/DLQ; API callers; scanner failure cases | Keep old API contract until coordinated consumer migration; stop scored path if unsafe. Rollback must not restore fake trust or unsafe worker scale | Real sandbox/provider choices |
 | S2 | Token privacy/replay, queue idempotency, cross-store erasure, closed sessions | Fail closed on mail outage; backups and reversible migration rehearsal. Erased data is not restored to users as an app rollback | Unapproved shared-data retention/paid policies |
@@ -125,7 +125,7 @@ These are **candidate sprint goals with no dates or velocity commitment**. At pl
 Use the repository loop: understand → search callers/contracts/tests → plan bounded increment → modify shared root cause → focused tests → real flow verification → appropriate regression → review → documentation → report. Finish and verify each feature before starting a dependent one. A failing integration stops dependent work. Do not weaken or delete checks to make the dashboard green.
 
 | Gate | Existing mechanism | Required improvement / limit |
-|---|---|---|
+| --- | --- | --- |
 | Static/format/types | Prettier check, project references; non-emitting local substitutes available | Resolve baseline formatting; no evidence for replacing tooling. Protected configs remain read-only. |
 | Domain/API/security | Vitest; production config and authorization regressions | Add D-01/D-02/D-03 cases, portable fail-closed scanner. Whole-suite green does not prove omitted requirements. |
 | Database | CI PostgreSQL service, migrations twice, ledger guard, schema preflight, PG tests | Keep these; add populated upgrade/rollback and hosted role evidence. Synthetic clean schema is insufficient. |
@@ -137,7 +137,7 @@ Use the repository loop: understand → search callers/contracts/tests → plan 
 ## K. Documentation reconciliation and authority
 
 | Artifact | Correction made or required | Authority / history handling |
-|---|---|---|
+| --- | --- | --- |
 | FEATURE_STATUS_2026-10-21.md | Current baseline, corrected maturity, 173-row matrix, traces, discrepancies, defect/decision register | Earlier static assessment retained verbatim as history |
 | FEATURE_PLAN_2026-10-21.md | Separate priorities, scoped persistence, provider reuse, backlog/sprints/gates | Historical feature requirements retained as inputs; unsafe acceptance superseded |
 | AUDIT_EVIDENCE_2026-10-21.json | Source hashes, all feature/rule/journey references, routes/migrations, test results, remote state | Supporting evidence for these two existing records; not a new source of product authority |
@@ -176,7 +176,7 @@ acceptance. X-00 retains feature/rule reconciliation, and X-09 retains live gate
 These 169 feature work packets preserve the existing plan and expose exclusions; they are not 169 sprint-ready stories. Each inherits its current status, evidence, layer gaps and next action from the same feature ID in the status/evidence ledger. X-00 must reconcile detailed contracts and decompose oversized items before scheduling. Historical acceptance below is a candidate, never authority to enable simulated scoring, paid billing, proctoring or predictive hiring. F-38/F-39 remain deprecated; F-62/F-63 remain not recommended.
 
 | ID | Epic/story/task | Feature IDs | Registry / delivery priority | Dependencies | Estimate | Candidate acceptance criteria | Tests | Sprint/release |
-|---|---|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | BL-F-01 | Identity / Authentication & Session | F-01 | 10 / P1 | –; X-00 scope/contract review; applicable release gates | Unestimated; decompose after contract/trace review | Given an authorized actor and approved contract, when the complete journey and its denied/recovery cases run, then outcomes match the contract and survive required restarts. | 4 candidate test files; add full acceptance, authorization, PG restart and browser checks as applicable | Proposed beta; not a sprint commitment |
 | BL-F-02 | Shell / Landing Page | F-02 | 3 / P1 | –; X-00 scope/contract review; applicable release gates | Unestimated; decompose after contract/trace review | Given an authorized actor and approved contract, when the complete journey and its denied/recovery cases run, then outcomes match the contract and survive required restarts. | 1 candidate test files; add full acceptance, authorization, PG restart and browser checks as applicable | Proposed beta; not a sprint commitment |
 | BL-F-03 | Shell / Dashboard (Role-Adaptive) | F-03 | 10 / P1 | F-01; X-00 scope/contract review; applicable release gates | Unestimated; decompose after contract/trace review | Given an authorized actor and approved contract, when the complete journey and its denied/recovery cases run, then outcomes match the contract and survive required restarts. | 1 candidate test files; add full acceptance, authorization, PG restart and browser checks as applicable | Proposed beta; not a sprint commitment |
@@ -366,7 +366,7 @@ Companion to `FEATURE_STATUS_2026-10-21.md`. Sources: `docs/registries/FEATURE_R
 ## Foundations (cross-cutting, not in the registry)
 
 | ID | Foundation | Requirement | Depends on | Why it matters | Done when | Priority |
-|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- |
 | X-01 | Durable storage for in-memory modules | Move every route outside DURABLE_ROUTES behind persist() with its own tables (ADR-015 pattern). Add migrations after 00051, list the routes in durability.ts, and add pg tests. | None | Most PART features store data only in memory, so they lose it on restart. | After an API restart, data created before it is still there for each migrated module. | P0 |
 | X-02 | Real email delivery | Replace the dev outbox in apps/worker/src/mail-provider.ts with a provider adapter configured by environment variables. Add templates for verification codes, notifications and digests. | None | Verification codes and digests cannot reach real inboxes today. | A verification code arrives in a real test inbox from staging, and a fake-provider test covers the adapter. | P0 |
 | X-03 | Payment provider decision and billing wiring | Owner chooses a payment provider (open decision). Until then keep simulated billing with a visible "simulated" label. After the choice, add the provider adapter and webhook signature checks. | Owner decision | Plans cannot be bought, and checkout does not call the billing API. | Decision recorded. The simulated flow works end to end. The real flow passes sandbox tests after the decision. | P1 |
@@ -375,7 +375,7 @@ Companion to `FEATURE_STATUS_2026-10-21.md`. Sources: `docs/registries/FEATURE_R
 ## Already built (keep, do not rebuild)
 
 | ID | Feature | Priority | Evidence |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | F-01 | Authentication & Session | P0 (P10) | Login/signup UI, auth API, e2e |
 | F-02 | Landing Page | P3 (P3) | Landing page, e2e |
 | F-03 | Dashboard (Role-Adaptive) | P0 (P10) | Role-adaptive dashboard, e2e |
@@ -396,7 +396,7 @@ Companion to `FEATURE_STATUS_2026-10-21.md`. Sources: `docs/registries/FEATURE_R
 ## Build order (features still to build or finish)
 
 | Order | ID | Feature | Status | Priority | Phase | Wave | Depends on | Requirement | Done when |
-|---:|---|---|---|---|---|---:|---|---|---|
+| ---: | --- | --- | --- | --- | --- | ---: | --- | --- | --- |
 | 1 | F-17 | Admin Console | PART | P0 (P10) | Ph0 | 0 | F-01 (IMPL) + X-01 | Admin console: user search, suspend or reactivate, role changes, audit log, health diagnostics, maintenance mode. Uses /admin/* routes. Only platform_admin can open it. | An admin suspends a test user, the user is blocked, and the audit log shows the action. |
 | 2 | F-21 | Error Recovery & Resilience | PART | P0 (P10) | Ph0 | 0 | F-01 (IMPL) + X-01 | Make errors recoverable everywhere: retry buttons on failed loads, a single error boundary per page, and clear messages for offline, timeout and server errors. | Turning the API off shows a retry message on each page, and retry works when it comes back. |
 | 3 | F-96 | Skill Evidence & Digital Credentials | PART | P0 (P10) | Ph2 | 0 | F-12 (IMPL), F-26 (IMPL) + X-01 | Digital credentials: show certificates and skill evidence on the profile, each with a verification link (the API exists). | A certificate issued to a candidate shows on their profile with a working verification link. |
@@ -554,7 +554,7 @@ Companion to `FEATURE_STATUS_2026-10-21.md`. Sources: `docs/registries/FEATURE_R
 ## Parked (not planned)
 
 | ID | Feature | Status | Reason |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | F-38 | Legacy Chat Service (DEPRECATED) | DEP | Deprecated in registry |
 | F-39 | Unified Backend Stub (DEPRECATED) | DEP | Deprecated in registry |
 | F-62 | Sponsored Content (NOT RECOMMENDED) | NR | Not recommended by registry |
@@ -563,7 +563,7 @@ Companion to `FEATURE_STATUS_2026-10-21.md`. Sources: `docs/registries/FEATURE_R
 ## Counts by priority tier
 
 | Tier | Features |
-|---|---:|
+| --- | ---: |
 | P0 | 16 |
 | P1 | 45 |
 | P2 | 53 |
@@ -572,7 +572,7 @@ Companion to `FEATURE_STATUS_2026-10-21.md`. Sources: `docs/registries/FEATURE_R
 ## Counts by wave
 
 | Wave | Features |
-|---|---:|
+| --- | ---: |
 | 0 | 117 |
 | 1 | 29 |
 | 2 | 6 |
