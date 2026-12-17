@@ -1,4 +1,5 @@
 import type pg from 'pg';
+import { isUuid } from '@talentsphere/contracts';
 import { createSavedJob, DomainError, type SavedJob } from '@talentsphere/domain';
 
 /** Bookmarks are owner-scoped; PostgreSQL arbitrates duplicate requests. */
@@ -78,6 +79,11 @@ export class PgSavedJobStore implements SavedJobStore {
   }
 
   async remove(userId: string, jobId: string): Promise<void> {
+    // job_id is a uuid column: a malformed id is a missing bookmark, not a
+    // database error (GAP-045, as GAP-014 did for the other stores).
+    if (!isUuid(jobId)) {
+      throw new DomainError('NOT_FOUND', 'Saved job bookmark not found.');
+    }
     const result = await this.pool.query(
       'DELETE FROM public.saved_jobs WHERE user_id = $1 AND job_id = $2',
       [userId, jobId]
