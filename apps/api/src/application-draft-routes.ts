@@ -6,6 +6,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import {
   DomainError,
+  markDraftSubmitted,
   restoreApplicationDraftVersion,
   saveApplicationDraft,
   type AuthPayload,
@@ -23,13 +24,31 @@ export interface ApplicationDraftRouteDeps {
   assertOwnedResume(resumeId: string | undefined, userId: string): void;
   profilesByUserId: ReadonlyMap<string, { id: string }>;
   jobsById: ReadonlyMap<string, Job>;
+  /** Whether the candidate has an active application to the job (BR-15). */
+  hasActiveApplication(candidateProfileId: string, jobId: string): boolean;
+}
+
+export interface ApplicationDraftRoutes {
+  /**
+   * The apply handler's draft step (F-36): marks the candidate's draft for the
+   * job submitted, in the same per-draft queue as saves, discards and restores,
+   * so an autosave still in flight is applied first and then closed (GAP-268).
+   */
+  markSubmittedAfterApply(candidateProfileId: string, jobId: string): Promise<void>;
 }
 
 export function registerApplicationDraftRoutes(
   app: FastifyInstance,
   deps: ApplicationDraftRouteDeps
-): void {
-  const { storage, extractUser, assertOwnedResume, profilesByUserId, jobsById } = deps;
+): ApplicationDraftRoutes {
+  const {
+    storage,
+    extractUser,
+    assertOwnedResume,
+    profilesByUserId,
+    jobsById,
+    hasActiveApplication,
+  } = deps;
 
   // The API is the only writer (exclusive writer lease), so writes to one draft
   // are queued here, in arrival order. A save, a discard and a restore for the
@@ -98,6 +117,7 @@ export function registerApplicationDraftRoutes(
           attachedEvidenceIds: input.attachedEvidenceIds,
           stepIndex: input.stepIndex,
           existingDraft,
+          hasActiveApplication: hasActiveApplication(profile.id, jobId),
         });
 
         // The store re-checks the version it was read at, so a writer outside
@@ -222,4 +242,19 @@ export function registerApplicationDraftRoutes(
       total: candidateDrafts.length,
     });
   });
+
+  return {
+    markSubmittedAfterApply: (candidateProfileId, jobId) =>
+      serialized(`${candidateProfileId}:${jobId}`, async () => {
+        const draft = await storage.applicationDrafts.get(candidateProfileId, jobId);
+        if (draft && !draft.isSubmitted) {
+          const submitted = markDraftSubmitted(draft);
+          await storage.applicationDrafts.markSubmitted(
+            candidateProfileId,
+            jobId,
+            submitted.updatedAt
+          );
+        }
+      }),
+  };
 }

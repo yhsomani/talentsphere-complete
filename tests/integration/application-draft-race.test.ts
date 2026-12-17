@@ -14,7 +14,7 @@ import type { Storage } from '../../apps/api/src/storage/index.js';
 const JOB_ID = '11111111-1111-4111-8111-111111111111';
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-async function build() {
+async function build(opts: { applied?: () => boolean } = {}) {
   const store = new MemoryApplicationDraftStore();
   // Each read of the draft can be made slow, one delay per call in order, so a
   // request is held between its read and its write like a slow database round trip.
@@ -29,10 +29,21 @@ async function build() {
   const app = Fastify();
   app.setErrorHandler((err, _req, reply) => {
     const code = (err as { code?: string }).code;
-    void reply.status(code === 'CONFLICT' ? 409 : code === 'NOT_FOUND' ? 404 : 500).send({ code });
+    void reply
+      .status(
+        code === 'CONFLICT'
+          ? 409
+          : code === 'INVALID_STATE_TRANSITION'
+            ? 422
+            : code === 'NOT_FOUND'
+              ? 404
+              : 500
+      )
+      .send({ code });
   });
-  registerApplicationDraftRoutes(app, {
+  const routes = registerApplicationDraftRoutes(app, {
     storage: { applicationDrafts: store } as unknown as Storage,
+    hasActiveApplication: () => opts.applied?.() ?? false,
     extractUser: () => ({ userId: 'user-1', roles: ['candidate'] }) as never,
     assertOwnedResume: () => undefined,
     profilesByUserId: new Map([['user-1', { id: 'cand-1' }]]) as never,
@@ -42,7 +53,7 @@ async function build() {
   const url = `/api/v1/jobs/${JOB_ID}/draft`;
   const put = (payload: Record<string, unknown>) => app.inject({ method: 'PUT', url, payload });
   const del = () => app.inject({ method: 'DELETE', url });
-  return { app, store, put, del, delays };
+  return { app, store, put, del, delays, routes };
 }
 
 describe('application draft: overlapping writes', () => {
@@ -113,6 +124,63 @@ describe('application draft: overlapping writes', () => {
     expect(stale.statusCode).toBe(409);
     expect(next.statusCode).toBe(200);
     expect((await store.get('cand-1', JOB_ID))?.coverLetter).toBe('after the failure');
+    await app.close();
+  });
+
+  // GAP-268: applying and the first autosave of the same draft were not
+  // serialized. An autosave that had passed its checks but not yet inserted
+  // could land after apply's draft step had found nothing to close, leaving an
+  // active draft for a job the candidate had already applied to.
+  it('closes a draft whose first autosave was still being written when apply ran', async () => {
+    let applied = false;
+    const { app, store, put, routes } = await build({ applied: () => applied });
+    const originalSave = store.save.bind(store);
+    store.save = async (...args: Parameters<typeof store.save>) => {
+      await sleep(40); // held after its checks, before the insert
+      return originalSave(...args);
+    };
+    const save = put({ coverLetter: 'Typed just before applying' });
+    await sleep(5);
+    applied = true; // the application row is committed now
+    const [saved] = await Promise.all([save, routes.markSubmittedAfterApply('cand-1', JOB_ID)]);
+    expect(saved.statusCode).toBe(200);
+    const draft = await store.get('cand-1', JOB_ID);
+    expect(draft?.isSubmitted).toBe(true);
+    await app.close();
+  });
+
+  it('refuses an autosave that reaches its checks after the application exists', async () => {
+    let applied = false;
+    const { app, store, put, delays, routes } = await build({ applied: () => applied });
+    delays.push(40); // the autosave reads first, then is held before its checks
+    const save = put({ coverLetter: 'Late autosave' });
+    await sleep(5);
+    applied = true;
+    const [saved] = await Promise.all([save, routes.markSubmittedAfterApply('cand-1', JOB_ID)]);
+    expect(saved.statusCode).toBe(422);
+    expect(await store.get('cand-1', JOB_ID)).toBeNull();
+    await app.close();
+  });
+
+  it('marks an existing draft submitted when the candidate applies', async () => {
+    const { app, store, put, routes } = await build();
+    expect((await put({ coverLetter: 'Ready' })).statusCode).toBe(200);
+    await routes.markSubmittedAfterApply('cand-1', JOB_ID);
+    expect((await store.get('cand-1', JOB_ID))?.isSubmitted).toBe(true);
+    await app.close();
+  });
+
+  it('refuses a draft save for a job the candidate has an active application to', async () => {
+    const { app, store, put } = await build({ applied: () => true });
+    const res = await put({ coverLetter: 'After applying' });
+    expect(res.statusCode).toBe(422);
+    expect(await store.get('cand-1', JOB_ID)).toBeNull();
+    await app.close();
+  });
+
+  it('still saves drafts while no application is active', async () => {
+    const { app, put } = await build({ applied: () => false });
+    expect((await put({ coverLetter: 'Not applied yet' })).statusCode).toBe(200);
     await app.close();
   });
 });

@@ -36,6 +36,30 @@ export interface SubmitApplicationParams {
  * Submits a new job application.
  * Enforces BR-02 (candidates only), BR-16 (published jobs only), BR-15 (no duplicate active application).
  */
+/** Statuses after which a candidate no longer has an active application to the job (BR-15). */
+const INACTIVE_APPLICATION_STATUSES: readonly string[] = ['rejected', 'withdrawn', 'expired'];
+
+/**
+ * Whether the candidate has an active application to the job (BR-15, BR-039).
+ * The one definition of "active" used for duplicate applications and for drafts.
+ */
+export function hasActiveApplicationFor(
+  applications: Iterable<Pick<JobApplication, 'jobId' | 'candidateId' | 'status'>>,
+  jobId: string,
+  candidateProfileId: string
+): boolean {
+  for (const app of applications) {
+    if (
+      app.jobId === jobId &&
+      app.candidateId === candidateProfileId &&
+      !INACTIVE_APPLICATION_STATUSES.includes(app.status)
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
 export function submitJobApplication(params: SubmitApplicationParams): JobApplication {
   // BR-02: Only candidates may submit applications; recruiters may not apply
   if (params.actor.roles.includes('recruiter') && !params.actor.roles.includes('candidate')) {
@@ -51,14 +75,9 @@ export function submitJobApplication(params: SubmitApplicationParams): JobApplic
   }
 
   // BR-15 & BR-039: Duplicate active application check
-  const activeExisting = params.existingApplications.find(
-    (app) =>
-      app.jobId === params.jobId &&
-      app.candidateId === params.candidateProfileId &&
-      !['rejected', 'withdrawn', 'expired'].includes(app.status)
-  );
-
-  if (activeExisting) {
+  if (
+    hasActiveApplicationFor(params.existingApplications, params.jobId, params.candidateProfileId)
+  ) {
     throw new DomainError('CONFLICT', 'An active application for this job already exists (BR-15).');
   }
 
