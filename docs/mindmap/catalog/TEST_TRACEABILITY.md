@@ -1,6 +1,6 @@
 # Test Traceability and Gaps
 
-Generated from the graph at `9907098`; test results from `05ef130`. Back to the [feature catalog](FEATURE_CATALOG.md). Path-level test links are described in [`quality/TEST_COVERAGE_MAP.md`](../quality/TEST_COVERAGE_MAP.md).
+Generated from the graph at `bb54494`; test results from `05ef130`. Back to the [feature catalog](FEATURE_CATALOG.md). Path-level test links are described in [`quality/TEST_COVERAGE_MAP.md`](../quality/TEST_COVERAGE_MAP.md).
 
 ## Verification by module
 

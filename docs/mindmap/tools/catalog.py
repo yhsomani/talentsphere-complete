@@ -403,6 +403,11 @@ err_by_cm = {(n['code'], n['message']): n['id'] for n in nodes.values() if n['ty
 schema_node = {n['name']: n['id'] for n in nodes.values() if n['type'] == 'SCH'}
 api_min = {}  # API id -> MIN id
 VERB = {'GET': 'Read', 'POST': 'Submit', 'PUT': 'Replace', 'PATCH': 'Update', 'DELETE': 'Delete'}
+# Three durability classes from apps/api/src/durability.ts (GAP-259).
+DURABILITY_TEXT = {'durable': 'durable (PostgreSQL)', 'stateless': 'stateless (keeps no state)', 'ephemeral': 'ephemeral (process memory)'}
+PERSISTENCE_TEXT = {'durable': 'Durable: writes go through the PostgreSQL store',
+                    'stateless': 'Stateless: the route keeps no state',
+                    'ephemeral': 'Ephemeral: state lives in API process memory and is lost on restart'}
 
 
 def as_list(v):
@@ -435,7 +440,7 @@ for a in sorted((n for n in nodes.values() if n['type'] == 'API'), key=lambda n:
     errs = as_list(r.get('errors'))
     webc = uniq(ins(a['id'], 'CALLS', 'SCR') + ins(a['id'], 'CALLS', 'COMP'))
     gaps = []
-    if a['durability'] != 'durable':
+    if a['durability'] == 'ephemeral':
         gaps.append('ephemeral: state held in process memory, lost on restart')
     if not webc and not ins(a['id'], 'TRIGGERS', 'INT'):
         gaps.append('no first-party web caller found')
@@ -446,7 +451,7 @@ for a in sorted((n for n in nodes.values() if n['type'] == 'API'), key=lambda n:
     facts = (f"{a['method']} {a['path']} for {who}"
              + (f"; validates {', '.join(a['schemas'])}" if a['schemas'] else '')
              + (f"; calls {', '.join(nodes[x]['name'] for x in rules[:4])}" + (' ...' if len(rules) > 4 else '') if rules else '')
-             + f"; {'durable (PostgreSQL)' if a['durability'] == 'durable' else 'ephemeral (process memory)'}"
+             + f"; {DURABILITY_TEXT[a['durability']]}"
              + (f"; writes {', '.join(nodes[x]['name'] for x in tables)}" if tables else '')
              + f"; responds {', '.join(a['statuses']) or '200'}"
              + (f"; {len(errs)} failure branch(es)" if errs else ''))
@@ -518,9 +523,9 @@ for a in sorted((n for n in nodes.values() if n['type'] == 'API'), key=lambda n:
     # --- persistence
     sc_calls = as_list(r.get('store_calls')) if r else []
     ps = mk('SUB', f'{a["name"]}|persistence', 'SUB', mi, 'Persistence',
-            ('Durable: writes go through the PostgreSQL store' if a['durability'] == 'durable' else 'Ephemeral: state lives in API process memory and is lost on restart')
+            PERSISTENCE_TEXT[a['durability']]
             + (f"; store calls {', '.join(sc_calls[:6])}" if sc_calls else '') + '.',
-            'IMPLEMENTED' if a['durability'] == 'durable' else 'PARTIALLY_IMPLEMENTED', pv, a['evidence'])
+            'IMPLEMENTED' if a['durability'] != 'ephemeral' else 'PARTIALLY_IMPLEMENTED', pv, a['evidence'])
     for t in tables:
         mk('SML', f'{a["name"]}|writes|{nodes[t]["name"]}', 'SMALL', ps, f"Writes {nodes[t]['name']}", f"Writes table {nodes[t]['name']} ({nodes[t].get('created_in')}).", 'IMPLEMENTED', pv, nodes[t]['evidence'], [t])
     # --- background work
@@ -775,7 +780,7 @@ for c in sorted(A['web_calls'], key=lambda c: (c['file'], c['line'])):
     a = nodes[x]
     chain = (['UI ' + (nodes[src]['name'] if src in nodes else c['file'])] + [f"{c.get('enclosing') or 'module'}()", 'apiFetch', a['name']]
              + (['validate ' + ', '.join(a['schemas'])] if a['schemas'] else []) + [nodes[r]['name'] for r in outs(x, 'CALLS', 'RULE') if nodes[r]['name'] != 'DomainError'][:3]
-             + [('DB ' + ', '.join(nodes[t]['name'] for t in uniq(outs(x, 'WRITES', 'DB')))) if outs(x, 'WRITES', 'DB') else ('memory' if a['durability'] != 'durable' else 'DB (store)')]
+             + [('DB ' + ', '.join(nodes[t]['name'] for t in uniq(outs(x, 'WRITES', 'DB')))) if outs(x, 'WRITES', 'DB') else ('memory' if a['durability'] == 'ephemeral' else ('no state' if a['durability'] == 'stateless' else 'DB (store)'))]
              + (['jobs ' + ', '.join(nodes[t]['name'][4:] for t in uniq(outs(x, 'TRIGGERS', 'SVC')))] if outs(x, 'TRIGGERS', 'SVC') else [])
              + ['HTTP ' + (', '.join(a['statuses']) or '200'), 'state update + UI'])
     fid = nid_for('FLOW', k)
@@ -1210,7 +1215,7 @@ tt += [f'## Endpoint capabilities with no linked test ({len(untested)})', '', ta
 errn = [n for n in new_nodes if n['type'] == 'NANO' and n.get('code')]
 ev_ = collections.Counter(n['verification'] for n in errn)
 tt += [f'## Failure branches ({len(errn)})', '', f"Asserted by message text in a passing test: {ev_['VERIFIED']}. Only the endpoint is tested: {ev_['PATH_LEVEL']}. No evidence: {ev_['UNKNOWN']}. Not run: {ev_['NOT_RUN']}.", '']
-eph = [all_nodes[x] for x in api_min.values() if all_nodes[x]['durability'] != 'durable']
+eph = [all_nodes[x] for x in api_min.values() if all_nodes[x]['durability'] == 'ephemeral']
 tt += [f'## Ephemeral endpoint capabilities ({len(eph)} of {len(api_min)})', '', 'Their state lives in API process memory and is lost on restart. Grouped by module.', '',
        table(['Module', 'Count', 'Capabilities'], [[k, len(v), ', '.join(v)] for k, v in sorted(collections.defaultdict(list, {m_: [n['id'] for n in eph if all_nodes[api_by_name[n['route']]]['module'] == m_] for m_ in sorted({all_nodes[api_by_name[n['route']]]['module'] for n in eph})}).items())]), '']
 gapg = ['flowchart LR', '  gaps(("Implementation gaps"))']

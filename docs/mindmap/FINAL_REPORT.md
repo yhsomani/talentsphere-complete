@@ -13,7 +13,7 @@ All numbers are computed from the generated graph (`master/MASTER_PROJECT_GRAPH.
 | 7 | User journeys | 131 executable (one per e2e test) + 28 documented targets | `JOUR-` and `J-` nodes |
 | 8 | Screens | 33 | `SCR-` nodes |
 | 9 | Interactions | 245 | `INT-` nodes |
-| 10 | APIs | 300 (195 durable, 105 ephemeral) | `API-` nodes |
+| 10 | APIs | 300 (183 durable, 12 stateless, 105 ephemeral) | `API-` nodes |
 | 11 | Database entities | 118 tables | `DB-` nodes |
 | 12 | Business rules | 335 exported domain functions/classes | `RULE-` nodes |
 | 13 | Cross-connections | 6,320 non-hierarchy edges (7,749 total incl. 1,429 CONTAINS) | edges |

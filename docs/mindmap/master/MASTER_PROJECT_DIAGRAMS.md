@@ -379,7 +379,7 @@ mindmap
       ▫️ setErrorHandler: canonical envelope
     Persistence boundary
       ▫️ storage mode pg or memory no silent fallback
-      ⚠️ 195 durable - 105 ephemeral endpoints
+      ⚠️ 183 durable - 12 stateless - 105 ephemeral endpoints
     Worker
       ⚠️ 46 job kinds - 3 deliver email
       ▫️ claim: FOR UPDATE SKIP LOCKED + lease fence
@@ -397,14 +397,14 @@ mindmap
       ⚠️ skills - 17 endpoints - 9 durable
       ⚠️ reputation - 15 endpoints - 0 durable
       ⚠️ recruiter - 13 endpoints - 0 durable
-      ✅ interviews - 13 endpoints - 13 durable
-      ✅ billing - 12 endpoints - 12 durable
+      ✅ interviews - 13 endpoints - 12 durable
+      ✅ billing - 12 endpoints - 11 durable
       ⚠️ alumni - 11 endpoints - 0 durable
-      ✅ moderation - 10 endpoints - 10 durable
+      ✅ moderation - 10 endpoints - 9 durable
       ✅ auth - 8 endpoints - 8 durable
       ✅ evidence - 8 endpoints - 8 durable
       ⚠️ settings - 8 endpoints - 7 durable
-      ✅ admin - 8 endpoints - 8 durable
+      ✅ admin - 8 endpoints - 7 durable
       + 36 more to architecture/API_ARCHITECTURE.md
     Verbs
       ▫️ GET - 142

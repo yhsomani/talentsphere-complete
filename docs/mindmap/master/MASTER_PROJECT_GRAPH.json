@@ -9702,7 +9702,7 @@
       "auth": "public",
       "roles": [],
       "guards": [],
-      "durability": "durable",
+      "durability": "stateless",
       "rate_limit": true,
       "idempotency": false,
       "variant": null,
@@ -9784,7 +9784,7 @@
       "auth": "public",
       "roles": [],
       "guards": [],
-      "durability": "durable",
+      "durability": "stateless",
       "rate_limit": true,
       "idempotency": false,
       "variant": null,
@@ -9823,7 +9823,7 @@
       "auth": "public",
       "roles": [],
       "guards": [],
-      "durability": "durable",
+      "durability": "stateless",
       "rate_limit": true,
       "idempotency": false,
       "variant": null,
@@ -14692,7 +14692,7 @@
       "auth": "public",
       "roles": [],
       "guards": [],
-      "durability": "durable",
+      "durability": "stateless",
       "rate_limit": false,
       "idempotency": false,
       "variant": null,
@@ -15434,7 +15434,7 @@
       "auth": "session-required",
       "roles": [],
       "guards": [],
-      "durability": "durable",
+      "durability": "stateless",
       "rate_limit": false,
       "idempotency": false,
       "variant": null,
@@ -15577,7 +15577,7 @@
       "auth": "session-required",
       "roles": [],
       "guards": [],
-      "durability": "durable",
+      "durability": "stateless",
       "rate_limit": true,
       "idempotency": false,
       "variant": null,
@@ -16625,7 +16625,7 @@
       "auth": "public",
       "roles": [],
       "guards": [],
-      "durability": "durable",
+      "durability": "stateless",
       "rate_limit": false,
       "idempotency": false,
       "variant": null,
@@ -19373,7 +19373,7 @@
       "auth": "session-required",
       "roles": [],
       "guards": [],
-      "durability": "durable",
+      "durability": "stateless",
       "rate_limit": false,
       "idempotency": false,
       "variant": null,
@@ -22089,7 +22089,7 @@
       "auth": "session-required",
       "roles": [],
       "guards": ["requireInterviewParticipant"],
-      "durability": "durable",
+      "durability": "stateless",
       "rate_limit": false,
       "idempotency": false,
       "variant": null,
@@ -25987,7 +25987,7 @@
       "auth": "session-optional",
       "roles": [],
       "guards": ["canViewPortfolioProject", "canViewProfile"],
-      "durability": "durable",
+      "durability": "stateless",
       "rate_limit": false,
       "idempotency": false,
       "variant": null,
@@ -26059,7 +26059,7 @@
       "auth": "session-optional",
       "roles": [],
       "guards": ["canViewProfile"],
-      "durability": "durable",
+      "durability": "stateless",
       "rate_limit": false,
       "idempotency": false,
       "variant": null,
@@ -26123,7 +26123,7 @@
       "auth": "session-optional",
       "roles": [],
       "guards": [],
-      "durability": "durable",
+      "durability": "stateless",
       "rate_limit": false,
       "idempotency": false,
       "variant": null,
@@ -77585,7 +77585,7 @@
       "type": "MIN",
       "level": "MINOR",
       "name": "Read admin/health-diagnostics",
-      "description": "7. System health & diagnostics (BR-28) GET /api/v1/admin/health-diagnostics for any signed-in session; calls assertPlatformAdmin, computeSystemHealth; durable (PostgreSQL); responds 200.",
+      "description": "7. System health & diagnostics (BR-28) GET /api/v1/admin/health-diagnostics for any signed-in session; calls assertPlatformAdmin, computeSystemHealth; stateless (keeps no state); responds 200.",
       "parent_id": "FEAT-134",
       "status": "IMPLEMENTED",
       "verification": "VERIFIED",
@@ -77608,7 +77608,7 @@
       "layer": "feature-hierarchy",
       "notes": [],
       "route": "GET /api/v1/admin/health-diagnostics",
-      "durability": "durable",
+      "durability": "stateless",
       "tests": ["TEST-042", "TEST-083", "TEST-107", "TEST-133", "TEST-141", "TEST-183"],
       "known_gaps": [],
       "roles": ["authenticated"]
@@ -77718,7 +77718,7 @@
       "type": "SUB",
       "level": "SUB",
       "name": "Persistence",
-      "description": "Durable: writes go through the PostgreSQL store; store calls jobs.countActive.",
+      "description": "Stateless: the route keeps no state; store calls jobs.countActive.",
       "parent_id": "MIN-017",
       "status": "IMPLEMENTED",
       "verification": "PATH_LEVEL",
@@ -81735,7 +81735,7 @@
       "type": "MIN",
       "level": "MINOR",
       "name": "Read billing/plans",
-      "description": "1. Get available platform plans (public catalog) GET /api/v1/billing/plans for anyone (public); durable (PostgreSQL); responds 200.",
+      "description": "1. Get available platform plans (public catalog) GET /api/v1/billing/plans for anyone (public); stateless (keeps no state); responds 200.",
       "parent_id": "FEAT-125",
       "status": "IMPLEMENTED",
       "verification": "VERIFIED",
@@ -81758,7 +81758,7 @@
       "layer": "feature-hierarchy",
       "notes": [],
       "route": "GET /api/v1/billing/plans",
-      "durability": "durable",
+      "durability": "stateless",
       "tests": ["TEST-092", "TEST-134", "TEST-141", "TEST-145", "TEST-177", "TEST-183"],
       "known_gaps": [],
       "roles": ["anonymous"]
@@ -81808,7 +81808,7 @@
       "type": "SUB",
       "level": "SUB",
       "name": "Persistence",
-      "description": "Durable: writes go through the PostgreSQL store.",
+      "description": "Stateless: the route keeps no state.",
       "parent_id": "MIN-035",
       "status": "IMPLEMENTED",
       "verification": "PATH_LEVEL",
@@ -89730,7 +89730,7 @@
       "type": "MIN",
       "level": "MINOR",
       "name": "Read health",
-      "description": "GET /api/v1/health for anyone (public); durable (PostgreSQL); responds 200; 1 failure branch(es).",
+      "description": "GET /api/v1/health for anyone (public); stateless (keeps no state); responds 200; 1 failure branch(es).",
       "parent_id": "FEAT-001",
       "status": "IMPLEMENTED",
       "verification": "VERIFIED",
@@ -89753,7 +89753,7 @@
       "layer": "feature-hierarchy",
       "notes": [],
       "route": "GET /api/v1/health",
-      "durability": "durable",
+      "durability": "stateless",
       "tests": ["TEST-087", "TEST-141", "TEST-143", "TEST-145", "TEST-151", "TEST-161"],
       "known_gaps": ["no first-party web caller found"],
       "roles": ["anonymous"]
@@ -89823,7 +89823,7 @@
       "type": "SUB",
       "level": "SUB",
       "name": "Persistence",
-      "description": "Durable: writes go through the PostgreSQL store; store calls featureFlags.get.",
+      "description": "Stateless: the route keeps no state; store calls featureFlags.get.",
       "parent_id": "MIN-063",
       "status": "IMPLEMENTED",
       "verification": "PATH_LEVEL",
@@ -90540,7 +90540,7 @@
       "type": "MIN",
       "level": "MINOR",
       "name": "Read internal/worker-jobs",
-      "description": "Internal helper for inspecting async job dispatch (tests + local dev). Unauthenticated, so it exists ONLY in development and test: payloads carry user ids and, for email jobs, one-time codes and reference links. Staging and production observe the queue through the admin diagnostics. GET /api/v1/internal/worker-jobs for anyone (public); durable (PostgreSQL); responds 200.",
+      "description": "Internal helper for inspecting async job dispatch (tests + local dev). Unauthenticated, so it exists ONLY in development and test: payloads carry user ids and, for email jobs, one-time codes and reference links. Staging and production observe the queue through the admin diagnostics. GET /api/v1/internal/worker-jobs for anyone (public); stateless (keeps no state); responds 200.",
       "parent_id": "FEAT-154",
       "status": "IMPLEMENTED",
       "verification": "VERIFIED",
@@ -90581,7 +90581,7 @@
       "layer": "feature-hierarchy",
       "notes": [],
       "route": "GET /api/v1/internal/worker-jobs",
-      "durability": "durable",
+      "durability": "stateless",
       "tests": [
         "TEST-083",
         "TEST-092",
@@ -90656,7 +90656,7 @@
       "type": "SUB",
       "level": "SUB",
       "name": "Persistence",
-      "description": "Durable: writes go through the PostgreSQL store; store calls jobs.list.",
+      "description": "Stateless: the route keeps no state; store calls jobs.list.",
       "parent_id": "MIN-064",
       "status": "IMPLEMENTED",
       "verification": "PATH_LEVEL",
@@ -105903,7 +105903,7 @@
       "type": "MIN",
       "level": "MINOR",
       "name": "Read search",
-      "description": "1. Unified Multi-Entity Search GET /api/v1/search for any signed-in session; validates SearchQueryInputSchema; calls canViewPortfolioProject, canViewProfile, scoreSearchMatch, rankSearchResults ...; durable (PostgreSQL); responds 200.",
+      "description": "1. Unified Multi-Entity Search GET /api/v1/search for any signed-in session; validates SearchQueryInputSchema; calls canViewPortfolioProject, canViewProfile, scoreSearchMatch, rankSearchResults ...; stateless (keeps no state); responds 200.",
       "parent_id": "FEAT-136",
       "status": "IMPLEMENTED",
       "verification": "VERIFIED",
@@ -105926,7 +105926,7 @@
       "layer": "feature-hierarchy",
       "notes": [],
       "route": "GET /api/v1/search",
-      "durability": "durable",
+      "durability": "stateless",
       "tests": ["TEST-107", "TEST-129", "TEST-145", "TEST-183", "TEST-218", "TEST-279"],
       "known_gaps": [],
       "roles": ["authenticated"]
@@ -106636,7 +106636,7 @@
       "type": "SUB",
       "level": "SUB",
       "name": "Persistence",
-      "description": "Durable: writes go through the PostgreSQL store.",
+      "description": "Stateless: the route keeps no state.",
       "parent_id": "MIN-125",
       "status": "IMPLEMENTED",
       "verification": "PATH_LEVEL",
@@ -106761,7 +106761,7 @@
       "type": "MIN",
       "level": "MINOR",
       "name": "Read search/autocomplete",
-      "description": "1b. Search Autocomplete (F-147) GET /api/v1/search/autocomplete for any signed-in session; validates AutocompleteQueryInputSchema; calls canViewProfile, generateAutocompleteSuggestions; durable (PostgreSQL); responds 200.",
+      "description": "1b. Search Autocomplete (F-147) GET /api/v1/search/autocomplete for any signed-in session; validates AutocompleteQueryInputSchema; calls canViewProfile, generateAutocompleteSuggestions; stateless (keeps no state); responds 200.",
       "parent_id": "FEAT-137",
       "status": "IMPLEMENTED",
       "verification": "VERIFIED",
@@ -106776,7 +106776,7 @@
       "layer": "feature-hierarchy",
       "notes": [],
       "route": "GET /api/v1/search/autocomplete",
-      "durability": "durable",
+      "durability": "stateless",
       "tests": ["TEST-129", "TEST-145", "TEST-218"],
       "known_gaps": ["no first-party web caller found"],
       "roles": ["authenticated"]
@@ -107106,7 +107106,7 @@
       "type": "SUB",
       "level": "SUB",
       "name": "Persistence",
-      "description": "Durable: writes go through the PostgreSQL store.",
+      "description": "Stateless: the route keeps no state.",
       "parent_id": "MIN-126",
       "status": "IMPLEMENTED",
       "verification": "PATH_LEVEL",
@@ -107186,7 +107186,7 @@
       "type": "MIN",
       "level": "MINOR",
       "name": "Read search/commands",
-      "description": "2. Get Available Commands (Command Palette \u2318K) GET /api/v1/search/commands for any signed-in session; calls getAvailableCommands; durable (PostgreSQL); responds 200.",
+      "description": "2. Get Available Commands (Command Palette \u2318K) GET /api/v1/search/commands for any signed-in session; calls getAvailableCommands; stateless (keeps no state); responds 200.",
       "parent_id": "FEAT-138",
       "status": "IMPLEMENTED",
       "verification": "VERIFIED",
@@ -107201,7 +107201,7 @@
       "layer": "feature-hierarchy",
       "notes": [],
       "route": "GET /api/v1/search/commands",
-      "durability": "durable",
+      "durability": "stateless",
       "tests": ["TEST-129", "TEST-145", "TEST-183"],
       "known_gaps": ["no first-party web caller found"],
       "roles": ["authenticated"]
@@ -107291,7 +107291,7 @@
       "type": "SUB",
       "level": "SUB",
       "name": "Persistence",
-      "description": "Durable: writes go through the PostgreSQL store.",
+      "description": "Stateless: the route keeps no state.",
       "parent_id": "MIN-127",
       "status": "IMPLEMENTED",
       "verification": "PATH_LEVEL",
@@ -110980,7 +110980,7 @@
       "type": "MIN",
       "level": "MINOR",
       "name": "Read health",
-      "description": "Base Health Checks Health checks are exempt from the limiter: a load balancer polling them must never be able to throttle the API into looking dead. GET /health for anyone (public); durable (PostgreSQL); responds 200.",
+      "description": "Base Health Checks Health checks are exempt from the limiter: a load balancer polling them must never be able to throttle the API into looking dead. GET /health for anyone (public); stateless (keeps no state); responds 200.",
       "parent_id": "FEAT-001",
       "status": "IMPLEMENTED",
       "verification": "VERIFIED",
@@ -111003,7 +111003,7 @@
       "layer": "feature-hierarchy",
       "notes": [],
       "route": "GET /health",
-      "durability": "durable",
+      "durability": "stateless",
       "tests": ["TEST-087", "TEST-141", "TEST-143", "TEST-145", "TEST-151", "TEST-161"],
       "known_gaps": ["no first-party web caller found"],
       "roles": ["anonymous"]
@@ -111073,7 +111073,7 @@
       "type": "SUB",
       "level": "SUB",
       "name": "Persistence",
-      "description": "Durable: writes go through the PostgreSQL store.",
+      "description": "Stateless: the route keeps no state.",
       "parent_id": "MIN-143",
       "status": "IMPLEMENTED",
       "verification": "PATH_LEVEL",
@@ -111153,7 +111153,7 @@
       "type": "MIN",
       "level": "MINOR",
       "name": "Read ready",
-      "description": "GET /ready for anyone (public); durable (PostgreSQL); responds 200.",
+      "description": "GET /ready for anyone (public); stateless (keeps no state); responds 200.",
       "parent_id": "FEAT-002",
       "status": "IMPLEMENTED",
       "verification": "VERIFIED",
@@ -111168,7 +111168,7 @@
       "layer": "feature-hierarchy",
       "notes": [],
       "route": "GET /ready",
-      "durability": "durable",
+      "durability": "stateless",
       "tests": ["TEST-087", "TEST-161"],
       "known_gaps": ["no first-party web caller found"],
       "roles": ["anonymous"]
@@ -111238,7 +111238,7 @@
       "type": "SUB",
       "level": "SUB",
       "name": "Persistence",
-      "description": "Durable: writes go through the PostgreSQL store.",
+      "description": "Stateless: the route keeps no state.",
       "parent_id": "MIN-144",
       "status": "IMPLEMENTED",
       "verification": "PATH_LEVEL",
@@ -134968,7 +134968,7 @@
       "type": "MIN",
       "level": "MINOR",
       "name": "Submit career/milestones/readiness",
-      "description": "6. Evaluate Candidate Milestone Readiness (F-85, F-152) POST /api/v1/career/milestones/readiness for any signed-in session; validates EvaluateMilestoneReadinessInputSchema; calls evaluateMilestoneReadiness; durable (PostgreSQL); responds 200; 1 failure branch(es).",
+      "description": "6. Evaluate Candidate Milestone Readiness (F-85, F-152) POST /api/v1/career/milestones/readiness for any signed-in session; validates EvaluateMilestoneReadinessInputSchema; calls evaluateMilestoneReadiness; stateless (keeps no state); responds 200; 1 failure branch(es).",
       "parent_id": "FEAT-099",
       "status": "IMPLEMENTED",
       "verification": "VERIFIED",
@@ -134983,7 +134983,7 @@
       "layer": "feature-hierarchy",
       "notes": [],
       "route": "POST /api/v1/career/milestones/readiness",
-      "durability": "durable",
+      "durability": "stateless",
       "tests": ["TEST-093", "TEST-173", "TEST-174"],
       "known_gaps": [],
       "roles": ["authenticated"]
@@ -135553,7 +135553,7 @@
       "type": "SUB",
       "level": "SUB",
       "name": "Persistence",
-      "description": "Durable: writes go through the PostgreSQL store.",
+      "description": "Stateless: the route keeps no state.",
       "parent_id": "MIN-192",
       "status": "IMPLEMENTED",
       "verification": "PATH_LEVEL",
@@ -146742,7 +146742,7 @@
       "type": "MIN",
       "level": "MINOR",
       "name": "Submit interviews/assessments/:id/code",
-      "description": "POST /api/v1/interviews/assessments/:id/code for any signed-in session; validates ExecuteInterviewCodeInputSchema; calls executeInterviewCode; durable (PostgreSQL); responds 200; 3 failure branch(es).",
+      "description": "POST /api/v1/interviews/assessments/:id/code for any signed-in session; validates ExecuteInterviewCodeInputSchema; calls executeInterviewCode; stateless (keeps no state); responds 200; 3 failure branch(es).",
       "parent_id": "FEAT-046",
       "status": "IMPLEMENTED",
       "verification": "VERIFIED",
@@ -146757,7 +146757,7 @@
       "layer": "feature-hierarchy",
       "notes": [],
       "route": "POST /api/v1/interviews/assessments/:id/code",
-      "durability": "durable",
+      "durability": "stateless",
       "tests": ["TEST-137", "TEST-142", "TEST-216"],
       "known_gaps": ["no first-party web caller found"],
       "roles": ["authenticated"]
@@ -147127,7 +147127,7 @@
       "type": "SUB",
       "level": "SUB",
       "name": "Persistence",
-      "description": "Durable: writes go through the PostgreSQL store.",
+      "description": "Stateless: the route keeps no state.",
       "parent_id": "MIN-213",
       "status": "IMPLEMENTED",
       "verification": "PATH_LEVEL",
@@ -159818,7 +159818,7 @@
       "type": "MIN",
       "level": "MINOR",
       "name": "Submit moderation/scan",
-      "description": "1. Scan content for abuse prior to publication (BR-125). Signed-in only (GAP-011): an anonymous scan is free compute and lets anyone tune spam against the filter without an account. POST /api/v1/moderation/scan for any signed-in session; validates ScanContentInputSchema; calls scanContentForAbuse; durable (PostgreSQL); responds 200.",
+      "description": "1. Scan content for abuse prior to publication (BR-125). Signed-in only (GAP-011): an anonymous scan is free compute and lets anyone tune spam against the filter without an account. POST /api/v1/moderation/scan for any signed-in session; validates ScanContentInputSchema; calls scanContentForAbuse; stateless (keeps no state); responds 200.",
       "parent_id": "FEAT-140",
       "status": "IMPLEMENTED",
       "verification": "VERIFIED",
@@ -159833,7 +159833,7 @@
       "layer": "feature-hierarchy",
       "notes": [],
       "route": "POST /api/v1/moderation/scan",
-      "durability": "durable",
+      "durability": "stateless",
       "tests": ["TEST-114", "TEST-193", "TEST-289"],
       "known_gaps": ["no first-party web caller found"],
       "roles": ["authenticated"]
@@ -160043,7 +160043,7 @@
       "type": "SUB",
       "level": "SUB",
       "name": "Persistence",
-      "description": "Durable: writes go through the PostgreSQL store.",
+      "description": "Stateless: the route keeps no state.",
       "parent_id": "MIN-237",
       "status": "IMPLEMENTED",
       "verification": "PATH_LEVEL",
@@ -212258,7 +212258,7 @@
       "id": "FLOW-009",
       "type": "FLOW",
       "name": "PaidPlans -> GET /api/v1/billing/plans",
-      "description": "UI PaidPlans -> PaidPlans() -> apiFetch -> GET /api/v1/billing/plans -> DB (store) -> HTTP 200 -> state update + UI",
+      "description": "UI PaidPlans -> PaidPlans() -> apiFetch -> GET /api/v1/billing/plans -> no state -> HTTP 200 -> state update + UI",
       "status": "IMPLEMENTED",
       "verification": "VERIFIED",
       "evidence": [
@@ -212276,7 +212276,7 @@
         "PaidPlans()",
         "apiFetch",
         "GET /api/v1/billing/plans",
-        "DB (store)",
+        "no state",
         "HTTP 200",
         "state update + UI"
       ],
@@ -212778,7 +212778,7 @@
       "id": "FLOW-023",
       "type": "FLOW",
       "name": "loadHealth -> GET /api/v1/admin/health-diagnostics",
-      "description": "UI /admin -> loadHealth() -> apiFetch -> GET /api/v1/admin/health-diagnostics -> assertPlatformAdmin -> computeSystemHealth -> DB (store) -> HTTP 200 -> state update + UI",
+      "description": "UI /admin -> loadHealth() -> apiFetch -> GET /api/v1/admin/health-diagnostics -> assertPlatformAdmin -> computeSystemHealth -> no state -> HTTP 200 -> state update + UI",
       "status": "IMPLEMENTED",
       "verification": "VERIFIED",
       "evidence": [
@@ -212798,7 +212798,7 @@
         "GET /api/v1/admin/health-diagnostics",
         "assertPlatformAdmin",
         "computeSystemHealth",
-        "DB (store)",
+        "no state",
         "HTTP 200",
         "state update + UI"
       ],
@@ -213108,7 +213108,7 @@
       "id": "FLOW-034",
       "type": "FLOW",
       "name": "check -> POST /api/v1/career/milestones/readiness",
-      "description": "UI /career -> check() -> apiFetch -> POST /api/v1/career/milestones/readiness -> validate EvaluateMilestoneReadinessInputSchema -> evaluateMilestoneReadiness -> DB (store) -> HTTP 200 -> state update + UI",
+      "description": "UI /career -> check() -> apiFetch -> POST /api/v1/career/milestones/readiness -> validate EvaluateMilestoneReadinessInputSchema -> evaluateMilestoneReadiness -> no state -> HTTP 200 -> state update + UI",
       "status": "IMPLEMENTED",
       "verification": "VERIFIED",
       "evidence": [
@@ -213128,7 +213128,7 @@
         "POST /api/v1/career/milestones/readiness",
         "validate EvaluateMilestoneReadinessInputSchema",
         "evaluateMilestoneReadiness",
-        "DB (store)",
+        "no state",
         "HTTP 200",
         "state update + UI"
       ],
@@ -214977,7 +214977,7 @@
       "id": "FLOW-081",
       "type": "FLOW",
       "name": "search -> GET /api/v1/search",
-      "description": "UI /network -> search() -> apiFetch -> GET /api/v1/search -> validate SearchQueryInputSchema -> canViewPortfolioProject -> canViewProfile -> scoreSearchMatch -> DB (store) -> jobs search.queried -> HTTP 200 -> state update + UI",
+      "description": "UI /network -> search() -> apiFetch -> GET /api/v1/search -> validate SearchQueryInputSchema -> canViewPortfolioProject -> canViewProfile -> scoreSearchMatch -> no state -> jobs search.queried -> HTTP 200 -> state update + UI",
       "status": "IMPLEMENTED",
       "verification": "VERIFIED",
       "evidence": [
@@ -214999,7 +214999,7 @@
         "canViewPortfolioProject",
         "canViewProfile",
         "scoreSearchMatch",
-        "DB (store)",
+        "no state",
         "jobs search.queried",
         "HTTP 200",
         "state update + UI"
@@ -407486,7 +407486,7 @@
       "name": "Module Graphs (linked subgraphs of the master graph)",
       "path": "docs/mindmap/architecture/MODULE_GRAPHS.md",
       "group": "docs/mindmap",
-      "lines": 2348,
+      "lines": 2396,
       "headings": 49,
       "parent_id": null,
       "status": null,
@@ -407557,7 +407557,7 @@
       "evidence": [
         {
           "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-          "line": 36,
+          "line": 37,
           "symbol": "admin-mod-091"
         }
       ],
@@ -407578,7 +407578,7 @@
       "evidence": [
         {
           "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-          "line": 108,
+          "line": 110,
           "symbol": "ai-mod-069"
         }
       ],
@@ -407599,7 +407599,7 @@
       "evidence": [
         {
           "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-          "line": 150,
+          "line": 153,
           "symbol": "alumni-mod-085"
         }
       ],
@@ -407620,7 +407620,7 @@
       "evidence": [
         {
           "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-          "line": 208,
+          "line": 212,
           "symbol": "analytics-mod-094"
         }
       ],
@@ -407641,7 +407641,7 @@
       "evidence": [
         {
           "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-          "line": 235,
+          "line": 240,
           "symbol": "applications-mod-063"
         }
       ],
@@ -407662,7 +407662,7 @@
       "evidence": [
         {
           "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-          "line": 308,
+          "line": 314,
           "symbol": "auth-mod-055"
         }
       ],
@@ -407683,7 +407683,7 @@
       "evidence": [
         {
           "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-          "line": 400,
+          "line": 407,
           "symbol": "billing-mod-090"
         }
       ],
@@ -407704,7 +407704,7 @@
       "evidence": [
         {
           "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-          "line": 459,
+          "line": 467,
           "symbol": "candidates-mod-065"
         }
       ],
@@ -407725,7 +407725,7 @@
       "evidence": [
         {
           "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-          "line": 552,
+          "line": 561,
           "symbol": "career-mod-082"
         }
       ],
@@ -407746,7 +407746,7 @@
       "evidence": [
         {
           "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-          "line": 592,
+          "line": 602,
           "symbol": "certificates-mod-074"
         }
       ],
@@ -407767,7 +407767,7 @@
       "evidence": [
         {
           "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-          "line": 636,
+          "line": 647,
           "symbol": "challenges-mod-068"
         }
       ],
@@ -407788,7 +407788,7 @@
       "evidence": [
         {
           "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-          "line": 680,
+          "line": 692,
           "symbol": "connections-mod-079"
         }
       ],
@@ -407809,7 +407809,7 @@
       "evidence": [
         {
           "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-          "line": 728,
+          "line": 741,
           "symbol": "courses-mod-071"
         }
       ],
@@ -407830,7 +407830,7 @@
       "evidence": [
         {
           "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-          "line": 771,
+          "line": 785,
           "symbol": "evidence-mod-057"
         }
       ],
@@ -407851,7 +407851,7 @@
       "evidence": [
         {
           "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-          "line": 844,
+          "line": 859,
           "symbol": "feature-flags-mod-054"
         }
       ],
@@ -407872,7 +407872,7 @@
       "evidence": [
         {
           "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-          "line": 872,
+          "line": 888,
           "symbol": "feedback-mod-064"
         }
       ],
@@ -407893,7 +407893,7 @@
       "evidence": [
         {
           "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-          "line": 888,
+          "line": 905,
           "symbol": "files-mod-257"
         }
       ],
@@ -407914,7 +407914,7 @@
       "evidence": [
         {
           "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-          "line": 917,
+          "line": 935,
           "symbol": "gamification-mod-088"
         }
       ],
@@ -407935,7 +407935,7 @@
       "evidence": [
         {
           "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-          "line": 946,
+          "line": 965,
           "symbol": "goals-mod-259"
         }
       ],
@@ -407956,7 +407956,7 @@
       "evidence": [
         {
           "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-          "line": 970,
+          "line": 990,
           "symbol": "health-mod-052"
         }
       ],
@@ -407977,7 +407977,7 @@
       "evidence": [
         {
           "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-          "line": 991,
+          "line": 1012,
           "symbol": "imports-mod-258"
         }
       ],
@@ -407998,7 +407998,7 @@
       "evidence": [
         {
           "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-          "line": 1066,
+          "line": 1088,
           "symbol": "internal-mod-096"
         }
       ],
@@ -408019,7 +408019,7 @@
       "evidence": [
         {
           "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-          "line": 1082,
+          "line": 1105,
           "symbol": "interviews-mod-066"
         }
       ],
@@ -408040,7 +408040,7 @@
       "evidence": [
         {
           "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-          "line": 1156,
+          "line": 1180,
           "symbol": "job-templates-mod-061"
         }
       ],
@@ -408061,7 +408061,7 @@
       "evidence": [
         {
           "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-          "line": 1203,
+          "line": 1228,
           "symbol": "jobs-mod-060"
         }
       ],
@@ -408082,7 +408082,7 @@
       "evidence": [
         {
           "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-          "line": 1336,
+          "line": 1362,
           "symbol": "learning-mod-083"
         }
       ],
@@ -408103,7 +408103,7 @@
       "evidence": [
         {
           "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-          "line": 1370,
+          "line": 1397,
           "symbol": "lessons-mod-073"
         }
       ],
@@ -408124,7 +408124,7 @@
       "evidence": [
         {
           "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-          "line": 1408,
+          "line": 1436,
           "symbol": "moderation-mod-093"
         }
       ],
@@ -408145,7 +408145,7 @@
       "evidence": [
         {
           "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-          "line": 1473,
+          "line": 1502,
           "symbol": "modules-mod-072"
         }
       ],
@@ -408166,7 +408166,7 @@
       "evidence": [
         {
           "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-          "line": 1489,
+          "line": 1519,
           "symbol": "networking-mod-080"
         }
       ],
@@ -408187,7 +408187,7 @@
       "evidence": [
         {
           "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-          "line": 1522,
+          "line": 1553,
           "symbol": "notifications-mod-077"
         }
       ],
@@ -408208,7 +408208,7 @@
       "evidence": [
         {
           "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-          "line": 1564,
+          "line": 1596,
           "symbol": "organizations-mod-059"
         }
       ],
@@ -408229,7 +408229,7 @@
       "evidence": [
         {
           "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-          "line": 1616,
+          "line": 1649,
           "symbol": "portfolio-mod-087"
         }
       ],
@@ -408250,7 +408250,7 @@
       "evidence": [
         {
           "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-          "line": 1661,
+          "line": 1695,
           "symbol": "profile-mod-056"
         }
       ],
@@ -408271,7 +408271,7 @@
       "evidence": [
         {
           "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-          "line": 1702,
+          "line": 1737,
           "symbol": "ready-mod-053"
         }
       ],
@@ -408292,7 +408292,7 @@
       "evidence": [
         {
           "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-          "line": 1716,
+          "line": 1752,
           "symbol": "recruiter-mod-084"
         }
       ],
@@ -408313,7 +408313,7 @@
       "evidence": [
         {
           "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-          "line": 1783,
+          "line": 1820,
           "symbol": "references-mod-095"
         }
       ],
@@ -408334,7 +408334,7 @@
       "evidence": [
         {
           "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-          "line": 1803,
+          "line": 1841,
           "symbol": "referrals-mod-081"
         }
       ],
@@ -408355,7 +408355,7 @@
       "evidence": [
         {
           "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-          "line": 1842,
+          "line": 1881,
           "symbol": "reputation-mod-067"
         }
       ],
@@ -408376,7 +408376,7 @@
       "evidence": [
         {
           "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-          "line": 1923,
+          "line": 1963,
           "symbol": "resumes-mod-078"
         }
       ],
@@ -408397,7 +408397,7 @@
       "evidence": [
         {
           "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-          "line": 1962,
+          "line": 2003,
           "symbol": "salaries-mod-062"
         }
       ],
@@ -408418,7 +408418,7 @@
       "evidence": [
         {
           "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-          "line": 1991,
+          "line": 2033,
           "symbol": "search-mod-092"
         }
       ],
@@ -408439,7 +408439,7 @@
       "evidence": [
         {
           "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-          "line": 2029,
+          "line": 2072,
           "symbol": "settings-mod-089"
         }
       ],
@@ -408460,7 +408460,7 @@
       "evidence": [
         {
           "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-          "line": 2137,
+          "line": 2181,
           "symbol": "skills-mod-058"
         }
       ],
@@ -408481,7 +408481,7 @@
       "evidence": [
         {
           "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-          "line": 2243,
+          "line": 2288,
           "symbol": "threads-mod-076"
         }
       ],
@@ -408502,7 +408502,7 @@
       "evidence": [
         {
           "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-          "line": 2314,
+          "line": 2360,
           "symbol": "verify-mod-075"
         }
       ],
@@ -408523,7 +408523,7 @@
       "evidence": [
         {
           "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-          "line": 2336,
+          "line": 2383,
           "symbol": "xp-mod-070"
         }
       ],
@@ -783618,7 +783618,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-8982",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 36,
+      "line": 37,
       "note": null,
       "layer": "document-structure"
     },
@@ -783627,7 +783627,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-8982",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 36,
+      "line": 37,
       "note": null,
       "layer": "document-structure"
     },
@@ -783636,7 +783636,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-8983",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 108,
+      "line": 110,
       "note": null,
       "layer": "document-structure"
     },
@@ -783645,7 +783645,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-8983",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 108,
+      "line": 110,
       "note": null,
       "layer": "document-structure"
     },
@@ -783654,7 +783654,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-8984",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 150,
+      "line": 153,
       "note": null,
       "layer": "document-structure"
     },
@@ -783663,7 +783663,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-8984",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 150,
+      "line": 153,
       "note": null,
       "layer": "document-structure"
     },
@@ -783672,7 +783672,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-8985",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 208,
+      "line": 212,
       "note": null,
       "layer": "document-structure"
     },
@@ -783681,7 +783681,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-8985",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 208,
+      "line": 212,
       "note": null,
       "layer": "document-structure"
     },
@@ -783690,7 +783690,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-8986",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 235,
+      "line": 240,
       "note": null,
       "layer": "document-structure"
     },
@@ -783699,7 +783699,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-8986",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 235,
+      "line": 240,
       "note": null,
       "layer": "document-structure"
     },
@@ -783708,7 +783708,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-8987",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 308,
+      "line": 314,
       "note": null,
       "layer": "document-structure"
     },
@@ -783717,7 +783717,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-8987",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 308,
+      "line": 314,
       "note": null,
       "layer": "document-structure"
     },
@@ -783726,7 +783726,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-8988",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 400,
+      "line": 407,
       "note": null,
       "layer": "document-structure"
     },
@@ -783735,7 +783735,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-8988",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 400,
+      "line": 407,
       "note": null,
       "layer": "document-structure"
     },
@@ -783744,7 +783744,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-8989",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 459,
+      "line": 467,
       "note": null,
       "layer": "document-structure"
     },
@@ -783753,7 +783753,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-8989",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 459,
+      "line": 467,
       "note": null,
       "layer": "document-structure"
     },
@@ -783762,7 +783762,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-8990",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 552,
+      "line": 561,
       "note": null,
       "layer": "document-structure"
     },
@@ -783771,7 +783771,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-8990",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 552,
+      "line": 561,
       "note": null,
       "layer": "document-structure"
     },
@@ -783780,7 +783780,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-8991",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 592,
+      "line": 602,
       "note": null,
       "layer": "document-structure"
     },
@@ -783789,7 +783789,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-8991",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 592,
+      "line": 602,
       "note": null,
       "layer": "document-structure"
     },
@@ -783798,7 +783798,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-8992",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 636,
+      "line": 647,
       "note": null,
       "layer": "document-structure"
     },
@@ -783807,7 +783807,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-8992",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 636,
+      "line": 647,
       "note": null,
       "layer": "document-structure"
     },
@@ -783816,7 +783816,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-8993",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 680,
+      "line": 692,
       "note": null,
       "layer": "document-structure"
     },
@@ -783825,7 +783825,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-8993",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 680,
+      "line": 692,
       "note": null,
       "layer": "document-structure"
     },
@@ -783834,7 +783834,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-8994",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 728,
+      "line": 741,
       "note": null,
       "layer": "document-structure"
     },
@@ -783843,7 +783843,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-8994",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 728,
+      "line": 741,
       "note": null,
       "layer": "document-structure"
     },
@@ -783852,7 +783852,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-8995",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 771,
+      "line": 785,
       "note": null,
       "layer": "document-structure"
     },
@@ -783861,7 +783861,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-8995",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 771,
+      "line": 785,
       "note": null,
       "layer": "document-structure"
     },
@@ -783870,7 +783870,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-8996",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 844,
+      "line": 859,
       "note": null,
       "layer": "document-structure"
     },
@@ -783879,7 +783879,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-8996",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 844,
+      "line": 859,
       "note": null,
       "layer": "document-structure"
     },
@@ -783888,7 +783888,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-8997",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 872,
+      "line": 888,
       "note": null,
       "layer": "document-structure"
     },
@@ -783897,7 +783897,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-8997",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 872,
+      "line": 888,
       "note": null,
       "layer": "document-structure"
     },
@@ -783906,7 +783906,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-8998",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 888,
+      "line": 905,
       "note": null,
       "layer": "document-structure"
     },
@@ -783915,7 +783915,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-8998",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 888,
+      "line": 905,
       "note": null,
       "layer": "document-structure"
     },
@@ -783924,7 +783924,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-8999",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 917,
+      "line": 935,
       "note": null,
       "layer": "document-structure"
     },
@@ -783933,7 +783933,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-8999",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 917,
+      "line": 935,
       "note": null,
       "layer": "document-structure"
     },
@@ -783942,7 +783942,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-9000",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 946,
+      "line": 965,
       "note": null,
       "layer": "document-structure"
     },
@@ -783951,7 +783951,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-9000",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 946,
+      "line": 965,
       "note": null,
       "layer": "document-structure"
     },
@@ -783960,7 +783960,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-9001",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 970,
+      "line": 990,
       "note": null,
       "layer": "document-structure"
     },
@@ -783969,7 +783969,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-9001",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 970,
+      "line": 990,
       "note": null,
       "layer": "document-structure"
     },
@@ -783978,7 +783978,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-9002",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 991,
+      "line": 1012,
       "note": null,
       "layer": "document-structure"
     },
@@ -783987,7 +783987,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-9002",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 991,
+      "line": 1012,
       "note": null,
       "layer": "document-structure"
     },
@@ -783996,7 +783996,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-9003",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 1066,
+      "line": 1088,
       "note": null,
       "layer": "document-structure"
     },
@@ -784005,7 +784005,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-9003",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 1066,
+      "line": 1088,
       "note": null,
       "layer": "document-structure"
     },
@@ -784014,7 +784014,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-9004",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 1082,
+      "line": 1105,
       "note": null,
       "layer": "document-structure"
     },
@@ -784023,7 +784023,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-9004",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 1082,
+      "line": 1105,
       "note": null,
       "layer": "document-structure"
     },
@@ -784032,7 +784032,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-9005",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 1156,
+      "line": 1180,
       "note": null,
       "layer": "document-structure"
     },
@@ -784041,7 +784041,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-9005",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 1156,
+      "line": 1180,
       "note": null,
       "layer": "document-structure"
     },
@@ -784050,7 +784050,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-9006",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 1203,
+      "line": 1228,
       "note": null,
       "layer": "document-structure"
     },
@@ -784059,7 +784059,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-9006",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 1203,
+      "line": 1228,
       "note": null,
       "layer": "document-structure"
     },
@@ -784068,7 +784068,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-9007",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 1336,
+      "line": 1362,
       "note": null,
       "layer": "document-structure"
     },
@@ -784077,7 +784077,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-9007",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 1336,
+      "line": 1362,
       "note": null,
       "layer": "document-structure"
     },
@@ -784086,7 +784086,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-9008",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 1370,
+      "line": 1397,
       "note": null,
       "layer": "document-structure"
     },
@@ -784095,7 +784095,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-9008",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 1370,
+      "line": 1397,
       "note": null,
       "layer": "document-structure"
     },
@@ -784104,7 +784104,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-9009",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 1408,
+      "line": 1436,
       "note": null,
       "layer": "document-structure"
     },
@@ -784113,7 +784113,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-9009",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 1408,
+      "line": 1436,
       "note": null,
       "layer": "document-structure"
     },
@@ -784122,7 +784122,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-9010",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 1473,
+      "line": 1502,
       "note": null,
       "layer": "document-structure"
     },
@@ -784131,7 +784131,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-9010",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 1473,
+      "line": 1502,
       "note": null,
       "layer": "document-structure"
     },
@@ -784140,7 +784140,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-9011",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 1489,
+      "line": 1519,
       "note": null,
       "layer": "document-structure"
     },
@@ -784149,7 +784149,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-9011",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 1489,
+      "line": 1519,
       "note": null,
       "layer": "document-structure"
     },
@@ -784158,7 +784158,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-9012",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 1522,
+      "line": 1553,
       "note": null,
       "layer": "document-structure"
     },
@@ -784167,7 +784167,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-9012",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 1522,
+      "line": 1553,
       "note": null,
       "layer": "document-structure"
     },
@@ -784176,7 +784176,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-9013",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 1564,
+      "line": 1596,
       "note": null,
       "layer": "document-structure"
     },
@@ -784185,7 +784185,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-9013",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 1564,
+      "line": 1596,
       "note": null,
       "layer": "document-structure"
     },
@@ -784194,7 +784194,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-9014",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 1616,
+      "line": 1649,
       "note": null,
       "layer": "document-structure"
     },
@@ -784203,7 +784203,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-9014",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 1616,
+      "line": 1649,
       "note": null,
       "layer": "document-structure"
     },
@@ -784212,7 +784212,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-9015",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 1661,
+      "line": 1695,
       "note": null,
       "layer": "document-structure"
     },
@@ -784221,7 +784221,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-9015",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 1661,
+      "line": 1695,
       "note": null,
       "layer": "document-structure"
     },
@@ -784230,7 +784230,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-9016",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 1702,
+      "line": 1737,
       "note": null,
       "layer": "document-structure"
     },
@@ -784239,7 +784239,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-9016",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 1702,
+      "line": 1737,
       "note": null,
       "layer": "document-structure"
     },
@@ -784248,7 +784248,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-9017",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 1716,
+      "line": 1752,
       "note": null,
       "layer": "document-structure"
     },
@@ -784257,7 +784257,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-9017",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 1716,
+      "line": 1752,
       "note": null,
       "layer": "document-structure"
     },
@@ -784266,7 +784266,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-9018",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 1783,
+      "line": 1820,
       "note": null,
       "layer": "document-structure"
     },
@@ -784275,7 +784275,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-9018",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 1783,
+      "line": 1820,
       "note": null,
       "layer": "document-structure"
     },
@@ -784284,7 +784284,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-9019",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 1803,
+      "line": 1841,
       "note": null,
       "layer": "document-structure"
     },
@@ -784293,7 +784293,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-9019",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 1803,
+      "line": 1841,
       "note": null,
       "layer": "document-structure"
     },
@@ -784302,7 +784302,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-9020",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 1842,
+      "line": 1881,
       "note": null,
       "layer": "document-structure"
     },
@@ -784311,7 +784311,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-9020",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 1842,
+      "line": 1881,
       "note": null,
       "layer": "document-structure"
     },
@@ -784320,7 +784320,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-9021",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 1923,
+      "line": 1963,
       "note": null,
       "layer": "document-structure"
     },
@@ -784329,7 +784329,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-9021",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 1923,
+      "line": 1963,
       "note": null,
       "layer": "document-structure"
     },
@@ -784338,7 +784338,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-9022",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 1962,
+      "line": 2003,
       "note": null,
       "layer": "document-structure"
     },
@@ -784347,7 +784347,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-9022",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 1962,
+      "line": 2003,
       "note": null,
       "layer": "document-structure"
     },
@@ -784356,7 +784356,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-9023",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 1991,
+      "line": 2033,
       "note": null,
       "layer": "document-structure"
     },
@@ -784365,7 +784365,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-9023",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 1991,
+      "line": 2033,
       "note": null,
       "layer": "document-structure"
     },
@@ -784374,7 +784374,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-9024",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 2029,
+      "line": 2072,
       "note": null,
       "layer": "document-structure"
     },
@@ -784383,7 +784383,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-9024",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 2029,
+      "line": 2072,
       "note": null,
       "layer": "document-structure"
     },
@@ -784392,7 +784392,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-9025",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 2137,
+      "line": 2181,
       "note": null,
       "layer": "document-structure"
     },
@@ -784401,7 +784401,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-9025",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 2137,
+      "line": 2181,
       "note": null,
       "layer": "document-structure"
     },
@@ -784410,7 +784410,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-9026",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 2243,
+      "line": 2288,
       "note": null,
       "layer": "document-structure"
     },
@@ -784419,7 +784419,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-9026",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 2243,
+      "line": 2288,
       "note": null,
       "layer": "document-structure"
     },
@@ -784428,7 +784428,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-9027",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 2314,
+      "line": 2360,
       "note": null,
       "layer": "document-structure"
     },
@@ -784437,7 +784437,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-9027",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 2314,
+      "line": 2360,
       "note": null,
       "layer": "document-structure"
     },
@@ -784446,7 +784446,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-9028",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 2336,
+      "line": 2383,
       "note": null,
       "layer": "document-structure"
     },
@@ -784455,7 +784455,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-9028",
       "file": "docs/mindmap/architecture/MODULE_GRAPHS.md",
-      "line": 2336,
+      "line": 2383,
       "note": null,
       "layer": "document-structure"
     },

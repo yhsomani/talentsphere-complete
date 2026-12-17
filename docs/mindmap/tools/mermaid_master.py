@@ -66,6 +66,8 @@ apis = by_type['API']; scrs = by_type['SCR']; ints = by_type['INT']; rules = by_
 tests = by_type['TEST']; jours = by_type['JOUR']; comps = by_type['COMP']; errs = by_type['ERR']; roles = by_type['ROLE']
 exts = by_type['EXT']; states = by_type['STATE']; svcs = by_type['SVC']; infra = by_type['INFRA']; mods = by_type['MOD']
 n_dur = sum(1 for n in apis if n['durability'] == 'durable')
+n_stl = sum(1 for n in apis if n['durability'] == 'stateless')  # keeps no state (GAP-259)
+n_eph = len(apis) - n_dur - n_stl
 api_mods = collections.defaultdict(list)
 for n in apis: api_mods[n['module']].append(n)
 
@@ -120,7 +122,7 @@ for e in inv['entries']: lvl_counts[e['level']] += 1
 mod_top = sorted(((m, len(v)) for m, v in api_mods.items()), key=lambda x: -x[1])
 cards.append(Card('04', 'COMPLETE FEATURE HIERARCHY', 'A', 'features/COMPLETE_FEATURE_INVENTORY.json', [
     sub('Levels (inventory)', [b(f'{k} · {lvl_counts[k]}') for k in ('APPLICATION', 'MODULE', 'FEATURE', 'SUB-FEATURE', 'MICRO-FEATURE', 'NANO-FEATURE')]),
-    sub(f'API modules ({len(api_mods)}) by endpoints', [b(f"{m} · {c}", 'IMPLEMENTED' if all(x['durability'] == 'durable' for x in api_mods[m]) else 'PARTIALLY_IMPLEMENTED') for m, c in mod_top[:11]], more_text(len(mod_top), 11, 'master/MASTER_PROJECT_MINDMAP.md §6')),
+    sub(f'API modules ({len(api_mods)}) by endpoints', [b(f"{m} · {c}", 'IMPLEMENTED' if all(x['durability'] != 'ephemeral' for x in api_mods[m]) else 'PARTIALLY_IMPLEMENTED') for m, c in mod_top[:11]], more_text(len(mod_top), 11, 'master/MASTER_PROJECT_MINDMAP.md §6')),
     sub('Business rules', [b(f'{len(rules)} exported domain functions (RULE- nodes)')]),
     sub(f"Documented features F-01..F-{len(by_type['DOCF'])}", [b(f"cited by source · {sum(1 for n in by_type['DOCF'] if n.get('code_links'))}", 'PARTIALLY_IMPLEMENTED')] + [b(f"documented status {k} · {v}", {'Partially implemented': 'PARTIALLY_IMPLEMENTED', 'Not implemented': 'NOT_IMPLEMENTED', 'Implemented, unverified': 'IMPLEMENTED', 'Broken or regressed': 'BROKEN', 'Deprecated or rejected': 'DEPRECATED'}.get(k)) for k, v in collections.Counter(n.get('doc_status') for n in by_type['DOCF']).most_common()]),
 ]))
@@ -171,13 +173,13 @@ cards.append(Card('09', 'FRONTEND ARCHITECTURE', 'B', 'architecture/FRONTEND_ARC
 # BRANCH 10
 cards.append(Card('10', 'BACKEND ARCHITECTURE', 'B', 'architecture/BACKEND_ARCHITECTURE.md', [
     sub('Request chain (server.ts)', [b('onRequest: writer-lease check → 503'), b('rate limit (user id or IP) · helmet · CORS'), b('extractUser → resolveSession'), b('handler: schema.parse → rules → persist'), b('onSend: x-request-id · durability label'), b('setErrorHandler: canonical envelope')]),
-    sub('Persistence boundary', [b('storage mode pg | memory (no silent fallback)'), b(f'{n_dur} durable · {len(apis) - n_dur} ephemeral endpoints', 'PARTIALLY_IMPLEMENTED')]),
+    sub('Persistence boundary', [b('storage mode pg | memory (no silent fallback)'), b(f'{n_dur} durable · {n_stl} stateless · {n_eph} ephemeral endpoints', 'PARTIALLY_IMPLEMENTED')]),
     sub('Worker', [b(f"{job_total} job kinds · {job_email} deliver email", 'PARTIALLY_IMPLEMENTED'), b('claim: FOR UPDATE SKIP LOCKED + lease fence')]),
 ]))
 # BRANCH 11
 bar = lambda d, t: f'{"■" * d}{"□" * (t - d)}'
 cards.append(Card('11', 'API ECOSYSTEM', 'B', 'architecture/API_ARCHITECTURE.md', [
-    sub(f'{len(apis)} REST endpoints · 0 GraphQL/WS/RPC', [b(f"{m} · {len(v)} endpoints · {sum(1 for x in v if x['durability'] == 'durable')} durable", 'IMPLEMENTED' if all(x['durability'] == 'durable' for x in v) else 'PARTIALLY_IMPLEMENTED') for m, v in sorted(api_mods.items(), key=lambda kv: -len(kv[1]))[:12]], more_text(len(api_mods), 12, 'architecture/API_ARCHITECTURE.md')),
+    sub(f'{len(apis)} REST endpoints · 0 GraphQL/WS/RPC', [b(f"{m} · {len(v)} endpoints · {sum(1 for x in v if x['durability'] == 'durable')} durable", 'IMPLEMENTED' if all(x['durability'] != 'ephemeral' for x in v) else 'PARTIALLY_IMPLEMENTED') for m, v in sorted(api_mods.items(), key=lambda kv: -len(kv[1]))[:12]], more_text(len(api_mods), 12, 'architecture/API_ARCHITECTURE.md')),
     sub('Verbs', [b(f'{k} · {v}') for k, v in collections.Counter(n['method'] for n in apis).most_common()]),
     sub('Contracts', [b(f"{len(by_type['SCH'])} Zod schemas · {sum(len(outs(n['id'], 'VALIDATES', 'SCH')) > 0 for n in apis)} endpoints parse one")]),
 ]))
@@ -241,7 +243,7 @@ no_ui = sum(1 for n in apis if not n.get('web_callers') and not n['path'].starts
 noop_jobs = job_noop
 cards.append(Card('20', 'IMPLEMENTATION GAPS & DEBT', 'C', 'quality/IMPLEMENTATION_GAPS.md', [
     sub('Status distribution (capabilities)', [b(f'{k} · {v}', k) for k, v in collections.Counter(n.get('status') for t in ('API', 'SCR', 'INT', 'COMP', 'RULE', 'DB', 'EXT', 'JOUR', 'SVC', 'INFRA') for n in by_type[t] if n.get('status')).most_common()]),
-    sub('Gaps with evidence', [b(f'{len(apis) - n_dur} ephemeral endpoints', 'PARTIALLY_IMPLEMENTED'), b(f'{schema_only} schema-only tables', 'NOT_IMPLEMENTED'), b(f'{no_ui} endpoints with no web caller', 'UNKNOWN'), b(f'{noop_jobs} no-op job kinds', 'PARTIALLY_IMPLEMENTED'), b('interview meeting link: fixed template', 'MOCKED'), b('no service-worker registration', 'NOT_IMPLEMENTED')]),
+    sub('Gaps with evidence', [b(f'{n_eph} ephemeral endpoints', 'PARTIALLY_IMPLEMENTED'), b(f'{schema_only} schema-only tables', 'NOT_IMPLEMENTED'), b(f'{no_ui} endpoints with no web caller', 'UNKNOWN'), b(f'{noop_jobs} no-op job kinds', 'PARTIALLY_IMPLEMENTED'), b('interview meeting link: fixed template', 'MOCKED'), b('no service-worker registration', 'NOT_IMPLEMENTED')]),
     sub('Documentation vs code', [b(f"features documented as built but cited nowhere · {sum(1 for n in by_type['DOCF'] if (n.get('disagreement') or '').startswith('documented as (partially)'))}", 'UNKNOWN'), b(f"features documented as missing but cited by handlers · {sum(1 for n in by_type['DOCF'] if (n.get('disagreement') or '').startswith('documented as not'))}", 'PARTIALLY_IMPLEMENTED'), b(f"endpoints citing no documented ID · {sum(1 for n in apis if not any(e['rel'] == 'IMPLEMENTS' for e in out_e[n['id']]))}", 'UNKNOWN')]),
 ]))
 

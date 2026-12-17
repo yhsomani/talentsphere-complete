@@ -1,6 +1,6 @@
 # Data-Flow Graphs
 
-Generated from the graph at `9907098`. Each FLOW- node is one request the web app sends: UI, enclosing function, `apiFetch`, endpoint, validation, domain rules, persistence, background jobs, HTTP reply, state update. Grouped by API module. Back to the [feature catalog](FEATURE_CATALOG.md).
+Generated from the graph at `bb54494`. Each FLOW- node is one request the web app sends: UI, enclosing function, `apiFetch`, endpoint, validation, domain rules, persistence, background jobs, HTTP reply, state update. Grouped by API module. Back to the [feature catalog](FEATURE_CATALOG.md).
 
 114 flows; 2 end in process memory (ephemeral).
 
@@ -51,7 +51,7 @@ flowchart LR
   FLOW_023_3 --> FLOW_023_4
   FLOW_023_5["computeSystemHealth"]
   FLOW_023_4 --> FLOW_023_5
-  FLOW_023_6["DB store"]
+  FLOW_023_6["no state"]
   FLOW_023_5 --> FLOW_023_6
   FLOW_023_7["HTTP 200"]
   FLOW_023_6 --> FLOW_023_7
@@ -107,7 +107,7 @@ flowchart LR
 | --- | --- | --- | --- | --- |
 | FLOW-021 | apps/web/src/pages/AdminPage.tsx:98 | UI /admin -> loadUsers() -> apiFetch -> GET /api/v1/admin/users -> assertPlatformAdmin -> DB (store) -> HTTP 200 -> state update + UI | IMPLEMENTED | VERIFIED |
 | FLOW-022 | apps/web/src/pages/AdminPage.tsx:108 | UI /admin -> loadLogs() -> apiFetch -> GET /api/v1/admin/audit-logs -> validate AdminQueryAuditLogsSchema -> assertPlatformAdmin -> DB (store) -> HTTP 200 -> state update + UI | IMPLEMENTED | VERIFIED |
-| FLOW-023 | apps/web/src/pages/AdminPage.tsx:118 | UI /admin -> loadHealth() -> apiFetch -> GET /api/v1/admin/health-diagnostics -> assertPlatformAdmin -> computeSystemHealth -> DB (store) -> HTTP 200 -> state update + UI | IMPLEMENTED | VERIFIED |
+| FLOW-023 | apps/web/src/pages/AdminPage.tsx:118 | UI /admin -> loadHealth() -> apiFetch -> GET /api/v1/admin/health-diagnostics -> assertPlatformAdmin -> computeSystemHealth -> no state -> HTTP 200 -> state update + UI | IMPLEMENTED | VERIFIED |
 | FLOW-024 | apps/web/src/pages/AdminPage.tsx:144 | UI /admin -> changeStatus() -> apiFetch -> PATCH /api/v1/admin/users/:id/status -> validate AdminUpdateUserStatusInputSchema -> assertPlatformAdmin -> validateUserStatusTransition -> createAdminAuditLog -> DB users -> jobs admin.user.status_updated -> HTTP 200 -> state update + UI | IMPLEMENTED | VERIFIED |
 | FLOW-025 | apps/web/src/pages/AdminPage.tsx:160 | UI /admin -> toggleMaintenance() -> apiFetch -> POST /api/v1/admin/maintenance -> validate AdminSetMaintenanceModeInputSchema -> assertPlatformAdmin -> createAdminAuditLog -> isParkedFeatureEnabled -> DB (store) -> HTTP 200 -> state update + UI | IMPLEMENTED | VERIFIED |
 
@@ -449,7 +449,7 @@ flowchart LR
   FLOW_009_1 --> FLOW_009_2
   FLOW_009_3["GET /api/v1/billing/plans"]
   FLOW_009_2 --> FLOW_009_3
-  FLOW_009_4["DB store"]
+  FLOW_009_4["no state"]
   FLOW_009_3 --> FLOW_009_4
   FLOW_009_5["HTTP 200"]
   FLOW_009_4 --> FLOW_009_5
@@ -502,7 +502,7 @@ flowchart LR
 
 | Flow | From | Chain | Status | Verification |
 | --- | --- | --- | --- | --- |
-| FLOW-009 | apps/web/src/components/PaidPlans.tsx:61 | UI PaidPlans -> PaidPlans() -> apiFetch -> GET /api/v1/billing/plans -> DB (store) -> HTTP 200 -> state update + UI | IMPLEMENTED | VERIFIED |
+| FLOW-009 | apps/web/src/components/PaidPlans.tsx:61 | UI PaidPlans -> PaidPlans() -> apiFetch -> GET /api/v1/billing/plans -> no state -> HTTP 200 -> state update + UI | IMPLEMENTED | VERIFIED |
 | FLOW-010 | apps/web/src/components/PaidPlans.tsx:83 | UI PaidPlans -> PaidPlans() -> apiFetch -> GET /api/v1/billing/subscription -> getPlanEntitlements -> DB (store) -> HTTP 200 -> state update + UI | IMPLEMENTED | VERIFIED |
 | FLOW-012 | apps/web/src/components/PaidPlans.tsx:259 | UI PaidPlans -> PaidPlans() -> apiFetch -> POST /api/v1/billing/checkout -> validate CreateCheckoutSessionInputSchema -> DB (store) -> HTTP 201 -> state update + UI | IMPLEMENTED | VERIFIED |
 | FLOW-013 | apps/web/src/components/PaidPlans.tsx:341 | UI PaidPlans -> PaidPlans() -> apiFetch -> POST /api/v1/billing/portal -> DB (store) -> HTTP 200 -> state update + UI | IMPLEMENTED | UNKNOWN |
@@ -715,7 +715,7 @@ flowchart LR
   FLOW_034_3 --> FLOW_034_4
   FLOW_034_5["evaluateMilestoneReadiness"]
   FLOW_034_4 --> FLOW_034_5
-  FLOW_034_6["DB store"]
+  FLOW_034_6["no state"]
   FLOW_034_5 --> FLOW_034_6
   FLOW_034_7["HTTP 200"]
   FLOW_034_6 --> FLOW_034_7
@@ -725,7 +725,7 @@ flowchart LR
 
 | Flow | From | Chain | Status | Verification |
 | --- | --- | --- | --- | --- |
-| FLOW-034 | apps/web/src/pages/CareerPage.tsx:107 | UI /career -> check() -> apiFetch -> POST /api/v1/career/milestones/readiness -> validate EvaluateMilestoneReadinessInputSchema -> evaluateMilestoneReadiness -> DB (store) -> HTTP 200 -> state update + UI | IMPLEMENTED | VERIFIED |
+| FLOW-034 | apps/web/src/pages/CareerPage.tsx:107 | UI /career -> check() -> apiFetch -> POST /api/v1/career/milestones/readiness -> validate EvaluateMilestoneReadinessInputSchema -> evaluateMilestoneReadiness -> no state -> HTTP 200 -> state update + UI | IMPLEMENTED | VERIFIED |
 
 ## certificates
 
@@ -1900,7 +1900,7 @@ flowchart LR
   FLOW_081_5 --> FLOW_081_6
   FLOW_081_7["scoreSearchMatch"]
   FLOW_081_6 --> FLOW_081_7
-  FLOW_081_8["DB store"]
+  FLOW_081_8["no state"]
   FLOW_081_7 --> FLOW_081_8
   FLOW_081_9["jobs search.queried"]
   FLOW_081_8 --> FLOW_081_9
@@ -1912,7 +1912,7 @@ flowchart LR
 
 | Flow | From | Chain | Status | Verification |
 | --- | --- | --- | --- | --- |
-| FLOW-081 | apps/web/src/pages/NetworkPage.tsx:155 | UI /network -> search() -> apiFetch -> GET /api/v1/search -> validate SearchQueryInputSchema -> canViewPortfolioProject -> canViewProfile -> scoreSearchMatch -> DB (store) -> jobs search.queried -> HTTP 200 -> state update + UI | IMPLEMENTED | VERIFIED |
+| FLOW-081 | apps/web/src/pages/NetworkPage.tsx:155 | UI /network -> search() -> apiFetch -> GET /api/v1/search -> validate SearchQueryInputSchema -> canViewPortfolioProject -> canViewProfile -> scoreSearchMatch -> no state -> jobs search.queried -> HTTP 200 -> state update + UI | IMPLEMENTED | VERIFIED |
 
 ## settings
 
