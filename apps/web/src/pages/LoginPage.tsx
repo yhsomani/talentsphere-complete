@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { colors, spacing } from '@talentsphere/ui';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { CSRF_HEADER, forgetSessionEnded, peekSessionEnded, storeSession } from '../lib/session.js';
+import { apiErrorFromResponse, requestFailureMessage } from '../lib/api.js';
 import { Button, Input, Notice } from '../components/ui/index.js';
 
 // Resume only same-origin in-app paths from ?return=. This rejects absolute
@@ -57,20 +58,33 @@ export const LoginPage: React.FC = () => {
     setLoading(true);
 
     try {
-      // Plain fetch on purpose: here a 401 means "wrong credentials", not
-      // "dead session" (see lib/api.ts apiFetch).
-      const res = await fetch('/api/v1/auth/login', {
-        method: 'POST',
-        // The CSRF header marks a browser call: the API answers with the
-        // httpOnly cookie only, never the token in the body (ADR-035).
-        headers: { 'Content-Type': 'application/json', [CSRF_HEADER]: '1' },
-        body: JSON.stringify({ email, password }),
-      });
+      let res: Response;
+      try {
+        // Plain fetch on purpose: here a 401 means "wrong credentials", not
+        // "dead session" (see lib/api.ts apiFetch).
+        res = await fetch('/api/v1/auth/login', {
+          method: 'POST',
+          // The CSRF header marks a browser call: the API answers with the
+          // httpOnly cookie only, never the token in the body (ADR-035).
+          headers: { 'Content-Type': 'application/json', [CSRF_HEADER]: '1' },
+          body: JSON.stringify({ email, password }),
+          // A hung request must end, as in apiJson.
+          signal: AbortSignal.timeout(20_000),
+        });
+      } catch (err) {
+        // No response at all: offline, DNS, timeout. Not a credentials problem.
+        setError({ message: requestFailureMessage(err) });
+        return;
+      }
 
       if (!res.ok) {
         const body = await res.json().catch(() => null);
         setError({
-          message: body?.error?.message ?? 'Failed to sign in. Please verify your credentials.',
+          message:
+            res.status === 401
+              ? (body?.error?.message ?? 'Failed to sign in. Please verify your credentials.')
+              : // 5xx bodies are masked, 429 and validation read as in apiJson.
+                apiErrorFromResponse(res, body).message,
         });
         return;
       }
@@ -89,7 +103,8 @@ export const LoginPage: React.FC = () => {
         navigate(resolveReturnPath(searchParams.get('return')), { replace: true });
       }, 400);
     } catch {
-      setError({ message: 'Failed to sign in. Please verify your credentials.' });
+      // A 2xx whose body is not JSON (a proxy error page): not a credentials problem.
+      setError({ message: 'TalentSphere sent an unexpected response. Try again in a moment.' });
     } finally {
       inFlight.current = false;
       setLoading(false);

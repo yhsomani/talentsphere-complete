@@ -94,6 +94,57 @@ function withReference(message: string, requestId: unknown): string {
     : message;
 }
 
+/** What to show when fetch itself rejects: a timeout, or no connection at all. */
+export function requestFailureMessage(err: unknown): string {
+  return err instanceof DOMException && err.name === 'TimeoutError'
+    ? 'The request timed out. Check your connection and try again.'
+    : 'Could not reach TalentSphere. Check your connection and try again.';
+}
+
+/**
+ * The ApiError for a non-2xx response and its parsed JSON body (null when none).
+ * Shared by apiJson and the pages that call fetch directly (LoginPage), so a
+ * 5xx body is masked the same way everywhere.
+ */
+export function apiErrorFromResponse(res: Response, body: any): ApiError {
+  if (res.status === 429) {
+    // Refreshing would only spend more of the budget. When the server says
+    // how long to wait (Retry-After), say exactly that; otherwise show the
+    // server's own explanation.
+    const retryAfter = Number(res.headers.get('retry-after'));
+    const plural = (n: number, unit: string) => `${n} ${unit}${n === 1 ? '' : 's'}`;
+    const wait =
+      retryAfter <= 60
+        ? plural(Math.ceil(retryAfter), 'second')
+        : plural(Math.ceil(retryAfter / 60), 'minute');
+    return new ApiError(
+      429,
+      Number.isFinite(retryAfter) && retryAfter > 0
+        ? `Too many requests right now. Try again in ${wait}.`
+        : (body?.error?.message ?? 'Too many requests right now. Wait a moment, then try again.'),
+      body?.error?.code ?? 'RATE_LIMIT_EXCEEDED'
+    );
+  }
+  // A 5xx body can carry internals; only an explicit 503 (maintenance, outage) is
+  // allowed to speak for itself.
+  const masked = res.status >= 500 && res.status !== 503;
+  return new ApiError(
+    res.status,
+    masked
+      ? withReference(
+          'TalentSphere had a problem on its side. Try again in a moment.',
+          body?.error?.request_id ?? res.headers.get('x-request-id')
+        )
+      : (body?.error?.code === 'VALIDATION_FAILED' && validationMessage(body.error.details)) ||
+          body?.error?.message ||
+          (res.status >= 500
+            ? 'TalentSphere had a problem on its side. Try again in a moment.'
+            : `The request failed (HTTP ${res.status}).`),
+    body?.error?.code,
+    body?.error?.details
+  );
+}
+
 /**
  * apiFetch + JSON in one step. Resolves with the parsed body on 2xx; throws
  * ApiError with the API's error-envelope message otherwise (or a plain,
@@ -113,10 +164,7 @@ export async function apiJson<T = unknown>(input: string, init: RequestInit = {}
       signal: init.signal ?? AbortSignal.timeout(20_000),
     });
   } catch (err) {
-    if (err instanceof DOMException && err.name === 'TimeoutError') {
-      throw new ApiError(0, 'The request timed out. Check your connection and try again.');
-    }
-    throw new ApiError(0, 'Could not reach TalentSphere. Check your connection and try again.');
+    throw new ApiError(0, requestFailureMessage(err));
   }
   const body = await res.json().catch(() => null);
   if (res.ok && body === null && /text\/html/i.test(res.headers.get('content-type') ?? '')) {
@@ -127,44 +175,7 @@ export async function apiJson<T = unknown>(input: string, init: RequestInit = {}
       'TalentSphere sent an unexpected response. Try again in a moment.'
     );
   }
-  if (!res.ok) {
-    if (res.status === 429) {
-      // Refreshing would only spend more of the budget. When the server says
-      // how long to wait (Retry-After), say exactly that; otherwise show the
-      // server's own explanation.
-      const retryAfter = Number(res.headers.get('retry-after'));
-      const plural = (n: number, unit: string) => `${n} ${unit}${n === 1 ? '' : 's'}`;
-      const wait =
-        retryAfter <= 60
-          ? plural(Math.ceil(retryAfter), 'second')
-          : plural(Math.ceil(retryAfter / 60), 'minute');
-      throw new ApiError(
-        429,
-        Number.isFinite(retryAfter) && retryAfter > 0
-          ? `Too many requests right now. Try again in ${wait}.`
-          : (body?.error?.message ?? 'Too many requests right now. Wait a moment, then try again.'),
-        body?.error?.code ?? 'RATE_LIMIT_EXCEEDED'
-      );
-    }
-    // A 5xx body can carry internals; only an explicit 503 (maintenance, outage) is
-    // allowed to speak for itself.
-    const masked = res.status >= 500 && res.status !== 503;
-    throw new ApiError(
-      res.status,
-      masked
-        ? withReference(
-            'TalentSphere had a problem on its side. Try again in a moment.',
-            body?.error?.request_id ?? res.headers.get('x-request-id')
-          )
-        : (body?.error?.code === 'VALIDATION_FAILED' && validationMessage(body.error.details)) ||
-            body?.error?.message ||
-            (res.status >= 500
-              ? 'TalentSphere had a problem on its side. Try again in a moment.'
-              : `The request failed (HTTP ${res.status}).`),
-      body?.error?.code,
-      body?.error?.details
-    );
-  }
+  if (!res.ok) throw apiErrorFromResponse(res, body);
   return body as T;
 }
 
