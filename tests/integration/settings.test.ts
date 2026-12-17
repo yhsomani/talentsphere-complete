@@ -46,6 +46,9 @@ describe('Account Settings, Privacy Control & GDPR Erasure Integration (F-15, §
       url: '/api/v1/settings',
     });
     expect(resGet.statusCode).toBe(401);
+    const getBody = JSON.parse(resGet.body);
+    expect(getBody.error.code).toBe('UNAUTHENTICATED');
+    expect(getBody.error.message).toContain('Missing or malformed Authorization header');
 
     const resPatch = await app.inject({
       method: 'PATCH',
@@ -53,6 +56,9 @@ describe('Account Settings, Privacy Control & GDPR Erasure Integration (F-15, §
       payload: { theme: 'dark' },
     });
     expect(resPatch.statusCode).toBe(401);
+    const patchBody = JSON.parse(resPatch.body);
+    expect(patchBody.error.code).toBe('UNAUTHENTICATED');
+    expect(patchBody.error.message).toContain('Missing or malformed Authorization header');
   });
 
   it('fetches default settings on initial access', async () => {
@@ -195,7 +201,9 @@ describe('Account Settings, Privacy Control & GDPR Erasure Integration (F-15, §
       payload: { format: 'csv' },
     });
     expect(res.statusCode).toBe(503);
-    expect(JSON.parse(res.body).error.code).toBe('SERVICE_UNAVAILABLE');
+    const body = JSON.parse(res.body);
+    expect(body.error.code).toBe('SERVICE_UNAVAILABLE');
+    expect(body.error.message).toContain('CSV exports are not available');
   });
 
   it('manages GDPR Art 17 erasure request lifecycle: initiate, status, conflict, cancel', async () => {
@@ -240,6 +248,9 @@ describe('Account Settings, Privacy Control & GDPR Erasure Integration (F-15, §
       payload: { confirm: true },
     });
     expect(dupRes.statusCode).toBe(409);
+    const dupBody = JSON.parse(dupRes.body);
+    expect(dupBody.error.code).toBe('CONFLICT');
+    expect(dupBody.error.message).toContain('An active erasure request already exists');
 
     // 4. Cancel erasure within grace period
     const cancelRes = await app.inject({
@@ -271,7 +282,9 @@ describe('Account Settings, Privacy Control & GDPR Erasure Integration (F-15, §
       headers: { authorization: `Bearer ${candidateToken}` },
     });
     expect(noBody.statusCode).toBe(400);
-    expect(JSON.parse(noBody.body).error.code).toBe('VALIDATION_FAILED');
+    const noBodyJson = JSON.parse(noBody.body);
+    expect(noBodyJson.error.code).toBe('VALIDATION_FAILED');
+    expect(noBodyJson.error.message).toContain('failed schema validation');
 
     const wrong = await app.inject({
       method: 'POST',
@@ -282,6 +295,7 @@ describe('Account Settings, Privacy Control & GDPR Erasure Integration (F-15, §
     expect(wrong.statusCode).toBe(422);
     const wrongBody = JSON.parse(wrong.body);
     expect(wrongBody.error.code).toBe('VALIDATION_FAILED');
+    expect(wrongBody.error.message).toContain('current password is not correct');
     expect(wrongBody.error.details.field).toBe('currentPassword');
 
     const me = await app.inject({
@@ -311,6 +325,7 @@ describe('Account Settings, Privacy Control & GDPR Erasure Integration (F-15, §
     });
     const token = JSON.parse(reg.body).token as string;
     const statuses: number[] = [];
+    const bodies: Array<{ error?: { code?: string; message?: string } }> = [];
     for (let i = 0; i < 11; i++) {
       const res = await app.inject({
         method: 'POST',
@@ -319,9 +334,14 @@ describe('Account Settings, Privacy Control & GDPR Erasure Integration (F-15, §
         payload: { currentPassword: `guess-${i}` },
       });
       statuses.push(res.statusCode);
+      bodies.push(JSON.parse(res.body));
     }
     expect(statuses.slice(0, 10)).toEqual(Array(10).fill(422));
+    expect(bodies[0].error?.code).toBe('VALIDATION_FAILED');
+    expect(bodies[0].error?.message).toContain('current password is not correct');
     expect(statuses[10]).toBe(429);
+    expect(bodies[10].error?.code).toBe('RATE_LIMIT_EXCEEDED');
+    expect(bodies[10].error?.message).toContain('Too many requests');
   });
 
   it('executes logical anonymization & deactivation under §31.4 severance pattern', async () => {
@@ -345,6 +365,9 @@ describe('Account Settings, Privacy Control & GDPR Erasure Integration (F-15, §
       headers: { authorization: `Bearer ${candidateToken}` },
     });
     expect(deadSession.statusCode).toBe(401);
+    const deadSessionBody = JSON.parse(deadSession.body);
+    expect(deadSessionBody.error.code).toBe('UNAUTHENTICATED');
+    expect(deadSessionBody.error.message).toContain('account has been closed');
 
     // ...and the credential is destroyed: the old password no longer works.
     const relogin = await app.inject({
@@ -353,6 +376,9 @@ describe('Account Settings, Privacy Control & GDPR Erasure Integration (F-15, §
       payload: { email: 'maya.privacy@example.com', password: 'Password123!Secure' },
     });
     expect(relogin.statusCode).toBe(401);
+    const reloginBody = JSON.parse(relogin.body);
+    expect(reloginBody.error.code).toBe('UNAUTHENTICATED');
+    expect(reloginBody.error.message).toContain('Invalid email or password');
 
     // Verify (as a platform admin) that the profile is anonymized and private
     const adminToken = createSessionToken(

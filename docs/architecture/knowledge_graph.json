@@ -1,0 +1,2265 @@
+{
+  "schema_version": "1.0.0",
+  "project": "TalentSphere",
+  "generated_at": "2026-12-17T17:27:00Z",
+  "summary": {
+    "total_nodes": 85,
+    "total_edges": 85,
+    "domains": 10,
+    "tables_in_migrations": 119,
+    "migrations": 68,
+    "test_files": 312
+  },
+  "nodes": [
+    {
+      "id": "TS-PROJECT",
+      "name": "TalentSphere",
+      "type": "PROJECT",
+      "parent_id": null,
+      "domain_id": null,
+      "status": "PARTIALLY_IMPLEMENTED",
+      "verification_status": "PARTIALLY_VERIFIED",
+      "confidence": "HIGH",
+      "source_refs": [
+        "docs/SSOT.md",
+        "docs/ARCHITECTURE.md",
+        "README.md"
+      ],
+      "implementation_refs": [
+        "package.json",
+        "pnpm-workspace.yaml"
+      ],
+      "test_refs": [
+        "vitest.config.ts",
+        "vitest.pg.config.ts",
+        "playwright.config.ts"
+      ],
+      "metadata": {
+        "description": "PWA-first Career Operating System built around a Talent Graph + Evidence Graph."
+      }
+    },
+    {
+      "id": "D1",
+      "name": "Identity, Profile & Trust Foundation",
+      "type": "DOMAIN",
+      "parent_id": "TS-PROJECT",
+      "domain_id": "D1",
+      "status": "IMPLEMENTED",
+      "verification_status": "VERIFIED",
+      "confidence": "HIGH",
+      "source_refs": [
+        "docs/SSOT.md#7",
+        "docs/registries/FEATURE_REGISTRY.md"
+      ],
+      "implementation_refs": [
+        "apps/api/src/server.ts",
+        "apps/api/src/session-cookie.ts",
+        "apps/web/src/pages/LoginPage.tsx"
+      ],
+      "test_refs": [
+        "tests/integration/session-cookie.test.ts",
+        "tests/e2e/account-security.spec.ts"
+      ]
+    },
+    {
+      "id": "D2",
+      "name": "Skills, Evidence & Career Graph",
+      "type": "DOMAIN",
+      "parent_id": "TS-PROJECT",
+      "domain_id": "D2",
+      "status": "IMPLEMENTED",
+      "verification_status": "PARTIALLY_VERIFIED",
+      "confidence": "HIGH",
+      "source_refs": [
+        "docs/SSOT.md#9",
+        "docs/registries/FEATURE_REGISTRY.md"
+      ],
+      "implementation_refs": [
+        "apps/api/src/skill-routes.ts",
+        "apps/web/src/pages/EvidencePage.tsx",
+        "apps/web/src/pages/GoalPage.tsx"
+      ],
+      "test_refs": [
+        "tests/pg/skill-signals.test.ts",
+        "tests/pg/career-goals.test.ts",
+        "tests/e2e/career-goal.spec.ts"
+      ]
+    },
+    {
+      "id": "D3",
+      "name": "Learning & Content Production",
+      "type": "DOMAIN",
+      "parent_id": "TS-PROJECT",
+      "domain_id": "D3",
+      "status": "PARTIALLY_IMPLEMENTED",
+      "verification_status": "PARTIALLY_VERIFIED",
+      "confidence": "HIGH",
+      "source_refs": [
+        "docs/SSOT.md#7",
+        "docs/registries/FEATURE_REGISTRY.md"
+      ],
+      "implementation_refs": [
+        "apps/web/src/pages/LearningPage.tsx",
+        "apps/web/src/pages/CoursePage.tsx"
+      ],
+      "test_refs": [
+        "tests/unit/database-migrations.test.ts"
+      ]
+    },
+    {
+      "id": "D4",
+      "name": "Assessments & Challenges",
+      "type": "DOMAIN",
+      "parent_id": "TS-PROJECT",
+      "domain_id": "D4",
+      "status": "PARTIALLY_IMPLEMENTED",
+      "verification_status": "PARTIALLY_VERIFIED",
+      "confidence": "HIGH",
+      "source_refs": [
+        "docs/SSOT.md#7",
+        "docs/registries/FEATURE_REGISTRY.md"
+      ],
+      "implementation_refs": [
+        "apps/api/src/challenge-routes.ts",
+        "apps/api/src/interview-routes.ts",
+        "apps/web/src/pages/AssessmentsPage.tsx"
+      ],
+      "test_refs": [
+        "tests/integration/malformed-input-sweep.test.ts",
+        "tests/unit/durability-classification.test.ts"
+      ]
+    },
+    {
+      "id": "D5",
+      "name": "Job Marketplace, Recruiting & ATS",
+      "type": "DOMAIN",
+      "parent_id": "TS-PROJECT",
+      "domain_id": "D5",
+      "status": "IMPLEMENTED",
+      "verification_status": "PARTIALLY_VERIFIED",
+      "confidence": "HIGH",
+      "source_refs": [
+        "docs/SSOT.md#7",
+        "docs/registries/FEATURE_REGISTRY.md"
+      ],
+      "implementation_refs": [
+        "apps/api/src/saved-job-routes.ts",
+        "apps/api/src/application-draft-routes.ts",
+        "apps/web/src/pages/JobsPage.tsx",
+        "apps/web/src/pages/HiringPage.tsx"
+      ],
+      "test_refs": [
+        "tests/e2e/core-loop.spec.ts",
+        "tests/e2e/offer-to-hire.spec.ts",
+        "tests/pg/job-alerts.test.ts"
+      ]
+    },
+    {
+      "id": "D6",
+      "name": "Networking, Community & Engagement",
+      "type": "DOMAIN",
+      "parent_id": "TS-PROJECT",
+      "domain_id": "D6",
+      "status": "PARTIALLY_IMPLEMENTED",
+      "verification_status": "PARTIALLY_VERIFIED",
+      "confidence": "HIGH",
+      "source_refs": [
+        "docs/SSOT.md#7",
+        "docs/registries/FEATURE_REGISTRY.md"
+      ],
+      "implementation_refs": [
+        "apps/api/src/connection-routes.ts",
+        "apps/api/src/parked.ts",
+        "apps/web/src/pages/NetworkPage.tsx"
+      ],
+      "test_refs": [
+        "tests/integration/malformed-input-sweep.test.ts",
+        "tests/unit/durability-classification.test.ts"
+      ]
+    },
+    {
+      "id": "D7",
+      "name": "Communication & Notifications",
+      "type": "DOMAIN",
+      "parent_id": "TS-PROJECT",
+      "domain_id": "D7",
+      "status": "IMPLEMENTED",
+      "verification_status": "PARTIALLY_VERIFIED",
+      "confidence": "HIGH",
+      "source_refs": [
+        "docs/SSOT.md#7",
+        "docs/registries/FEATURE_REGISTRY.md"
+      ],
+      "implementation_refs": [
+        "apps/api/src/notification-routes.ts",
+        "apps/worker/src/email/service.ts",
+        "apps/web/src/pages/MessagesPage.tsx"
+      ],
+      "test_refs": [
+        "tests/unit/email/service.test.ts"
+      ]
+    },
+    {
+      "id": "D8",
+      "name": "AI & Intelligence",
+      "type": "DOMAIN",
+      "parent_id": "TS-PROJECT",
+      "domain_id": "D8",
+      "status": "PARTIALLY_IMPLEMENTED",
+      "verification_status": "PARTIALLY_VERIFIED",
+      "confidence": "HIGH",
+      "source_refs": [
+        "docs/SSOT.md#7",
+        "docs/registries/FEATURE_REGISTRY.md"
+      ],
+      "implementation_refs": [
+        "apps/api/src/ai-routes.ts",
+        "apps/api/src/parked.ts"
+      ],
+      "test_refs": [
+        "tests/integration/malformed-input-sweep.test.ts",
+        "tests/unit/durability-classification.test.ts"
+      ]
+    },
+    {
+      "id": "D9",
+      "name": "Institutions & B2B2C",
+      "type": "DOMAIN",
+      "parent_id": "TS-PROJECT",
+      "domain_id": "D9",
+      "status": "NOT_IMPLEMENTED",
+      "verification_status": "NOT_RUN",
+      "confidence": "HIGH",
+      "source_refs": [
+        "docs/SSOT.md#7",
+        "docs/registries/FEATURE_REGISTRY.md"
+      ],
+      "implementation_refs": [
+        "apps/web/src/components/Layout.tsx"
+      ],
+      "test_refs": []
+    },
+    {
+      "id": "D10",
+      "name": "Platform, Search, Media, Governance & Monetization",
+      "type": "DOMAIN",
+      "parent_id": "TS-PROJECT",
+      "domain_id": "D10",
+      "status": "IMPLEMENTED",
+      "verification_status": "VERIFIED",
+      "confidence": "HIGH",
+      "source_refs": [
+        "docs/SSOT.md#7",
+        "docs/ARCHITECTURE.md"
+      ],
+      "implementation_refs": [
+        "apps/api/src/file-routes.ts",
+        "apps/api/src/billing-stripe.ts",
+        "apps/web/src/pages/AdminPage.tsx"
+      ],
+      "test_refs": [
+        "tests/pg/admin-audit.test.ts",
+        "tests/pg/files.test.ts",
+        "tests/e2e/checkout-idempotency.spec.ts"
+      ]
+    },
+    {
+      "id": "F-01",
+      "name": "Authentication & Session",
+      "type": "FEATURE",
+      "parent_id": "D1",
+      "domain_id": "D1",
+      "status": "IMPLEMENTED",
+      "verification_status": "VERIFIED",
+      "confidence": "HIGH",
+      "source_refs": [
+        "docs/registries/FEATURE_REGISTRY.md",
+        "docs/ARCHITECTURE.md#12"
+      ],
+      "implementation_refs": [
+        "apps/api/src/server.ts",
+        "apps/api/src/session-cookie.ts",
+        "packages/domain/src/auth.ts"
+      ],
+      "test_refs": [
+        "tests/integration/session-cookie.test.ts",
+        "tests/pg/password-reset.test.ts",
+        "tests/e2e/account-security.spec.ts"
+      ]
+    },
+    {
+      "id": "F-12",
+      "name": "Profile Management",
+      "type": "FEATURE",
+      "parent_id": "D1",
+      "domain_id": "D1",
+      "status": "IMPLEMENTED",
+      "verification_status": "VERIFIED",
+      "confidence": "HIGH",
+      "source_refs": [
+        "docs/registries/FEATURE_REGISTRY.md"
+      ],
+      "implementation_refs": [
+        "apps/web/src/pages/ProfilePage.tsx"
+      ],
+      "test_refs": [
+        "tests/integration/privacy-boundaries.test.ts"
+      ]
+    },
+    {
+      "id": "F-13",
+      "name": "Resume Builder",
+      "type": "FEATURE",
+      "parent_id": "D1",
+      "domain_id": "D1",
+      "status": "PARTIALLY_IMPLEMENTED",
+      "verification_status": "PARTIALLY_VERIFIED",
+      "confidence": "HIGH",
+      "source_refs": [
+        "docs/registries/FEATURE_REGISTRY.md"
+      ],
+      "implementation_refs": [
+        "apps/api/src/resume-routes.ts",
+        "apps/web/src/pages/ResumesPage.tsx"
+      ],
+      "test_refs": [
+        "tests/pg/resumes.test.ts",
+        "tests/e2e/portfolio-resumes.spec.ts"
+      ]
+    },
+    {
+      "id": "F-26",
+      "name": "Portfolio Showcase",
+      "type": "FEATURE",
+      "parent_id": "D1",
+      "domain_id": "D1",
+      "status": "PARTIALLY_IMPLEMENTED",
+      "verification_status": "PARTIALLY_VERIFIED",
+      "confidence": "HIGH",
+      "source_refs": [
+        "docs/registries/FEATURE_REGISTRY.md"
+      ],
+      "implementation_refs": [
+        "apps/api/src/portfolio-routes.ts",
+        "apps/web/src/pages/PortfolioPage.tsx"
+      ],
+      "test_refs": [
+        "tests/e2e/portfolio-resumes.spec.ts"
+      ]
+    },
+    {
+      "id": "F-52",
+      "name": "Certificate Verification",
+      "type": "FEATURE",
+      "parent_id": "D1",
+      "domain_id": "D1",
+      "status": "IMPLEMENTED",
+      "verification_status": "VERIFIED",
+      "confidence": "HIGH",
+      "source_refs": [
+        "docs/registries/FEATURE_REGISTRY.md"
+      ],
+      "implementation_refs": [
+        "apps/web/src/pages/VerifyPage.tsx"
+      ],
+      "test_refs": [
+        "tests/integration/data-export-coverage.test.ts"
+      ]
+    },
+    {
+      "id": "F-84",
+      "name": "Skills Graph & Taxonomy",
+      "type": "FEATURE",
+      "parent_id": "D2",
+      "domain_id": "D2",
+      "status": "IMPLEMENTED",
+      "verification_status": "VERIFIED",
+      "confidence": "HIGH",
+      "source_refs": [
+        "docs/registries/FEATURE_REGISTRY.md"
+      ],
+      "implementation_refs": [
+        "apps/api/src/skill-routes.ts"
+      ],
+      "test_refs": [
+        "tests/pg/skill-signals.test.ts",
+        "tests/integration/skill-profile.test.ts"
+      ]
+    },
+    {
+      "id": "F-91",
+      "name": "Career Readiness Assessment",
+      "type": "FEATURE",
+      "parent_id": "D2",
+      "domain_id": "D2",
+      "status": "IMPLEMENTED",
+      "verification_status": "VERIFIED",
+      "confidence": "HIGH",
+      "source_refs": [
+        "docs/registries/FEATURE_REGISTRY.md"
+      ],
+      "implementation_refs": [
+        "apps/web/src/pages/GoalPage.tsx"
+      ],
+      "test_refs": [
+        "tests/unit/career-goals-domain.test.ts",
+        "tests/pg/career-goals.test.ts",
+        "tests/e2e/career-goal.spec.ts"
+      ]
+    },
+    {
+      "id": "F-94",
+      "name": "Verified Work History & References",
+      "type": "FEATURE",
+      "parent_id": "D2",
+      "domain_id": "D2",
+      "status": "IMPLEMENTED",
+      "verification_status": "VERIFIED",
+      "confidence": "HIGH",
+      "source_refs": [
+        "docs/registries/FEATURE_REGISTRY.md"
+      ],
+      "implementation_refs": [
+        "apps/web/src/pages/ReferencePage.tsx"
+      ],
+      "test_refs": [
+        "tests/e2e/core-loop.spec.ts"
+      ]
+    },
+    {
+      "id": "F-96",
+      "name": "Skill Evidence & Digital Credentials",
+      "type": "FEATURE",
+      "parent_id": "D2",
+      "domain_id": "D2",
+      "status": "IMPLEMENTED",
+      "verification_status": "VERIFIED",
+      "confidence": "HIGH",
+      "source_refs": [
+        "docs/registries/FEATURE_REGISTRY.md"
+      ],
+      "implementation_refs": [
+        "apps/web/src/pages/EvidencePage.tsx"
+      ],
+      "test_refs": [
+        "tests/pg/skill-signals.test.ts"
+      ]
+    },
+    {
+      "id": "F-07",
+      "name": "Learning Management System",
+      "type": "FEATURE",
+      "parent_id": "D3",
+      "domain_id": "D3",
+      "status": "PARTIALLY_IMPLEMENTED",
+      "verification_status": "PARTIALLY_VERIFIED",
+      "confidence": "HIGH",
+      "source_refs": [
+        "docs/registries/FEATURE_REGISTRY.md"
+      ],
+      "implementation_refs": [
+        "apps/web/src/pages/LearningPage.tsx",
+        "apps/web/src/pages/CoursePage.tsx"
+      ],
+      "test_refs": [
+        "tests/unit/database-migrations.test.ts"
+      ]
+    },
+    {
+      "id": "F-08",
+      "name": "Challenges Arena",
+      "type": "FEATURE",
+      "parent_id": "D4",
+      "domain_id": "D4",
+      "status": "PARTIALLY_IMPLEMENTED",
+      "verification_status": "PARTIALLY_VERIFIED",
+      "confidence": "HIGH",
+      "source_refs": [
+        "docs/registries/FEATURE_REGISTRY.md"
+      ],
+      "implementation_refs": [
+        "apps/api/src/challenge-routes.ts",
+        "apps/web/src/pages/AssessmentsPage.tsx"
+      ],
+      "test_refs": [
+        "tests/integration/malformed-input-sweep.test.ts",
+        "tests/unit/durability-classification.test.ts"
+      ]
+    },
+    {
+      "id": "F-88",
+      "name": "Technical Interview Platform",
+      "type": "FEATURE",
+      "parent_id": "D4",
+      "domain_id": "D4",
+      "status": "PARTIALLY_IMPLEMENTED",
+      "verification_status": "NOT_RUN",
+      "confidence": "HIGH",
+      "source_refs": [
+        "docs/registries/FEATURE_REGISTRY.md"
+      ],
+      "implementation_refs": [
+        "apps/api/src/interview-routes.ts"
+      ],
+      "test_refs": []
+    },
+    {
+      "id": "F-45",
+      "name": "Proctoring (Gated OD-35)",
+      "type": "FEATURE",
+      "parent_id": "D4",
+      "domain_id": "D4",
+      "status": "NOT_IMPLEMENTED",
+      "verification_status": "NOT_RUN",
+      "confidence": "HIGH",
+      "source_refs": [
+        "docs/SSOT.md#3.3",
+        "docs/registries/FEATURE_REGISTRY.md"
+      ],
+      "implementation_refs": [],
+      "test_refs": []
+    },
+    {
+      "id": "F-04",
+      "name": "Job Marketplace",
+      "type": "FEATURE",
+      "parent_id": "D5",
+      "domain_id": "D5",
+      "status": "IMPLEMENTED",
+      "verification_status": "VERIFIED",
+      "confidence": "HIGH",
+      "source_refs": [
+        "docs/registries/FEATURE_REGISTRY.md"
+      ],
+      "implementation_refs": [
+        "apps/web/src/pages/JobsPage.tsx",
+        "apps/web/src/pages/JobDetailPage.tsx"
+      ],
+      "test_refs": [
+        "tests/e2e/core-loop.spec.ts",
+        "tests/e2e/job-match.spec.ts",
+        "tests/e2e/job-filters.spec.ts"
+      ]
+    },
+    {
+      "id": "F-05",
+      "name": "Post Job Studio",
+      "type": "FEATURE",
+      "parent_id": "D5",
+      "domain_id": "D5",
+      "status": "IMPLEMENTED",
+      "verification_status": "VERIFIED",
+      "confidence": "HIGH",
+      "source_refs": [
+        "docs/registries/FEATURE_REGISTRY.md"
+      ],
+      "implementation_refs": [
+        "apps/web/src/pages/HiringPage.tsx"
+      ],
+      "test_refs": [
+        "tests/e2e/offer-to-hire.spec.ts"
+      ]
+    },
+    {
+      "id": "F-06",
+      "name": "ATS / Candidate Pipeline",
+      "type": "FEATURE",
+      "parent_id": "D5",
+      "domain_id": "D5",
+      "status": "IMPLEMENTED",
+      "verification_status": "PARTIALLY_VERIFIED",
+      "confidence": "HIGH",
+      "source_refs": [
+        "docs/registries/FEATURE_REGISTRY.md"
+      ],
+      "implementation_refs": [
+        "apps/web/src/pages/HiringJobPage.tsx"
+      ],
+      "test_refs": [
+        "tests/e2e/offer-to-hire.spec.ts"
+      ]
+    },
+    {
+      "id": "F-32",
+      "name": "Saved Searches & Job Alerts",
+      "type": "FEATURE",
+      "parent_id": "D5",
+      "domain_id": "D5",
+      "status": "IMPLEMENTED",
+      "verification_status": "VERIFIED",
+      "confidence": "HIGH",
+      "source_refs": [
+        "docs/registries/FEATURE_REGISTRY.md"
+      ],
+      "implementation_refs": [
+        "apps/api/src/saved-job-routes.ts"
+      ],
+      "test_refs": [
+        "tests/pg/job-alerts.test.ts"
+      ]
+    },
+    {
+      "id": "F-36",
+      "name": "Application Draft Autosave",
+      "type": "FEATURE",
+      "parent_id": "D5",
+      "domain_id": "D5",
+      "status": "IMPLEMENTED",
+      "verification_status": "PARTIALLY_VERIFIED",
+      "confidence": "HIGH",
+      "source_refs": [
+        "docs/registries/FEATURE_REGISTRY.md"
+      ],
+      "implementation_refs": [
+        "apps/api/src/application-draft-routes.ts"
+      ],
+      "test_refs": [
+        "tests/e2e/application-draft-autosave.spec.ts",
+        "tests/e2e/application-drafts.spec.ts"
+      ]
+    },
+    {
+      "id": "F-09",
+      "name": "Professional Networking",
+      "type": "FEATURE",
+      "parent_id": "D6",
+      "domain_id": "D6",
+      "status": "IMPLEMENTED",
+      "verification_status": "PARTIALLY_VERIFIED",
+      "confidence": "HIGH",
+      "source_refs": [
+        "docs/registries/FEATURE_REGISTRY.md"
+      ],
+      "implementation_refs": [
+        "apps/api/src/connection-routes.ts",
+        "apps/web/src/pages/NetworkPage.tsx"
+      ],
+      "test_refs": [
+        "tests/integration/malformed-input-sweep.test.ts",
+        "tests/unit/durability-classification.test.ts"
+      ]
+    },
+    {
+      "id": "F-22",
+      "name": "Gamification & XP Ledger (Parked)",
+      "type": "FEATURE",
+      "parent_id": "D6",
+      "domain_id": "D6",
+      "status": "NOT_IMPLEMENTED",
+      "verification_status": "NOT_RUN",
+      "confidence": "HIGH",
+      "source_refs": [
+        "docs/registries/FEATURE_REGISTRY.md"
+      ],
+      "implementation_refs": [
+        "apps/api/src/parked.ts"
+      ],
+      "test_refs": []
+    },
+    {
+      "id": "F-10",
+      "name": "Direct Messaging",
+      "type": "FEATURE",
+      "parent_id": "D7",
+      "domain_id": "D7",
+      "status": "IMPLEMENTED",
+      "verification_status": "PARTIALLY_VERIFIED",
+      "confidence": "HIGH",
+      "source_refs": [
+        "docs/registries/FEATURE_REGISTRY.md"
+      ],
+      "implementation_refs": [
+        "apps/web/src/pages/MessagesPage.tsx",
+        "apps/web/src/pages/ConversationPage.tsx"
+      ],
+      "test_refs": [
+        "tests/e2e/core-loop.spec.ts"
+      ]
+    },
+    {
+      "id": "F-14",
+      "name": "Notification Center",
+      "type": "FEATURE",
+      "parent_id": "D7",
+      "domain_id": "D7",
+      "status": "IMPLEMENTED",
+      "verification_status": "VERIFIED",
+      "confidence": "HIGH",
+      "source_refs": [
+        "docs/registries/FEATURE_REGISTRY.md"
+      ],
+      "implementation_refs": [
+        "apps/api/src/notification-routes.ts",
+        "apps/web/src/pages/NotificationsPage.tsx"
+      ],
+      "test_refs": [
+        "tests/unit/email/service.test.ts"
+      ]
+    },
+    {
+      "id": "F-11",
+      "name": "AI Career Assistant",
+      "type": "FEATURE",
+      "parent_id": "D8",
+      "domain_id": "D8",
+      "status": "PARTIALLY_IMPLEMENTED",
+      "verification_status": "PARTIALLY_VERIFIED",
+      "confidence": "HIGH",
+      "source_refs": [
+        "docs/registries/FEATURE_REGISTRY.md"
+      ],
+      "implementation_refs": [
+        "apps/api/src/ai-routes.ts"
+      ],
+      "test_refs": [
+        "tests/integration/malformed-input-sweep.test.ts",
+        "tests/unit/durability-classification.test.ts"
+      ]
+    },
+    {
+      "id": "F-40",
+      "name": "Institutional Managed Learning",
+      "type": "FEATURE",
+      "parent_id": "D9",
+      "domain_id": "D9",
+      "status": "NOT_IMPLEMENTED",
+      "verification_status": "NOT_RUN",
+      "confidence": "HIGH",
+      "source_refs": [
+        "docs/registries/FEATURE_REGISTRY.md"
+      ],
+      "implementation_refs": [],
+      "test_refs": []
+    },
+    {
+      "id": "F-16",
+      "name": "Billing & Subscriptions",
+      "type": "FEATURE",
+      "parent_id": "D10",
+      "domain_id": "D10",
+      "status": "IMPLEMENTED",
+      "verification_status": "PARTIALLY_VERIFIED",
+      "confidence": "HIGH",
+      "source_refs": [
+        "docs/registries/FEATURE_REGISTRY.md"
+      ],
+      "implementation_refs": [
+        "apps/api/src/billing-stripe.ts",
+        "apps/web/src/pages/CheckoutPage.tsx"
+      ],
+      "test_refs": [
+        "tests/e2e/checkout-idempotency.spec.ts"
+      ]
+    },
+    {
+      "id": "F-17",
+      "name": "Admin Console",
+      "type": "FEATURE",
+      "parent_id": "D10",
+      "domain_id": "D10",
+      "status": "IMPLEMENTED",
+      "verification_status": "PARTIALLY_VERIFIED",
+      "confidence": "HIGH",
+      "source_refs": [
+        "docs/registries/FEATURE_REGISTRY.md"
+      ],
+      "implementation_refs": [
+        "apps/web/src/pages/AdminPage.tsx"
+      ],
+      "test_refs": [
+        "tests/pg/admin-audit.test.ts"
+      ]
+    },
+    {
+      "id": "F-42",
+      "name": "Provider-Agnostic Media Engine",
+      "type": "FEATURE",
+      "parent_id": "D10",
+      "domain_id": "D10",
+      "status": "IMPLEMENTED",
+      "verification_status": "PARTIALLY_VERIFIED",
+      "confidence": "HIGH",
+      "source_refs": [
+        "docs/registries/FEATURE_REGISTRY.md"
+      ],
+      "implementation_refs": [
+        "apps/api/src/file-routes.ts",
+        "apps/api/src/file-storage/object-store.ts"
+      ],
+      "test_refs": [
+        "tests/pg/files.test.ts"
+      ]
+    },
+    {
+      "id": "APP-WEB",
+      "name": "apps/web (React 19 + Vite PWA)",
+      "type": "APP",
+      "parent_id": "TS-PROJECT",
+      "domain_id": "D10",
+      "status": "IMPLEMENTED",
+      "verification_status": "VERIFIED",
+      "confidence": "HIGH",
+      "source_refs": [
+        "docs/ARCHITECTURE.md"
+      ],
+      "implementation_refs": [
+        "apps/web/src/App.tsx",
+        "apps/web/src/pwa.ts"
+      ],
+      "test_refs": [
+        "tests/e2e/offline-shell.spec.ts",
+        "tests/e2e/not-found.spec.ts",
+        "tests/unit/caddy-routing.test.ts"
+      ]
+    },
+    {
+      "id": "APP-API",
+      "name": "apps/api (Fastify 5 Single-Writer)",
+      "type": "APP",
+      "parent_id": "TS-PROJECT",
+      "domain_id": "D10",
+      "status": "IMPLEMENTED",
+      "verification_status": "VERIFIED",
+      "confidence": "HIGH",
+      "source_refs": [
+        "docs/ARCHITECTURE.md"
+      ],
+      "implementation_refs": [
+        "apps/api/src/server.ts",
+        "apps/api/src/durability.ts"
+      ],
+      "test_refs": [
+        "tests/integration/malformed-input-sweep.test.ts",
+        "tests/unit/durability-classification.test.ts"
+      ]
+    },
+    {
+      "id": "APP-WORKER",
+      "name": "apps/worker (PostgreSQL Job Runner)",
+      "type": "APP",
+      "parent_id": "TS-PROJECT",
+      "domain_id": "D7",
+      "status": "IMPLEMENTED",
+      "verification_status": "PARTIALLY_VERIFIED",
+      "confidence": "HIGH",
+      "source_refs": [
+        "docs/ARCHITECTURE.md"
+      ],
+      "implementation_refs": [
+        "apps/worker/src/index.ts",
+        "apps/worker/src/loop.ts",
+        "apps/worker/src/claim.ts"
+      ],
+      "test_refs": [
+        "tests/pg/job-claim-fencing.test.ts",
+        "tests/unit/worker-loop.test.ts"
+      ]
+    },
+    {
+      "id": "PKG-CONTRACTS",
+      "name": "packages/contracts (Zod Schemas)",
+      "type": "PACKAGE",
+      "parent_id": "TS-PROJECT",
+      "domain_id": "D10",
+      "status": "IMPLEMENTED",
+      "verification_status": "VERIFIED",
+      "confidence": "HIGH",
+      "source_refs": [
+        "docs/ARCHITECTURE.md"
+      ],
+      "implementation_refs": [
+        "packages/contracts/src/index.ts"
+      ],
+      "test_refs": [
+        "tests/unit/"
+      ]
+    },
+    {
+      "id": "PKG-DOMAIN",
+      "name": "packages/domain (Business Rules & Stores)",
+      "type": "PACKAGE",
+      "parent_id": "TS-PROJECT",
+      "domain_id": "D10",
+      "status": "IMPLEMENTED",
+      "verification_status": "VERIFIED",
+      "confidence": "HIGH",
+      "source_refs": [
+        "docs/ARCHITECTURE.md"
+      ],
+      "implementation_refs": [
+        "packages/domain/src/"
+      ],
+      "test_refs": [
+        "tests/unit/"
+      ]
+    },
+    {
+      "id": "PKG-UI",
+      "name": "packages/ui (Design Tokens)",
+      "type": "PACKAGE",
+      "parent_id": "TS-PROJECT",
+      "domain_id": "D10",
+      "status": "IMPLEMENTED",
+      "verification_status": "VERIFIED",
+      "confidence": "HIGH",
+      "source_refs": [
+        "docs/ARCHITECTURE.md"
+      ],
+      "implementation_refs": [
+        "packages/ui/src/tokens.ts"
+      ],
+      "test_refs": [
+        "tests/unit/design-token-colors.test.ts"
+      ]
+    },
+    {
+      "id": "PKG-OBS",
+      "name": "packages/observability (Redacted Logger & Audit)",
+      "type": "PACKAGE",
+      "parent_id": "TS-PROJECT",
+      "domain_id": "D10",
+      "status": "IMPLEMENTED",
+      "verification_status": "VERIFIED",
+      "confidence": "HIGH",
+      "source_refs": [
+        "docs/ARCHITECTURE.md"
+      ],
+      "implementation_refs": [
+        "packages/observability/src/logger.ts",
+        "packages/observability/src/audit.ts"
+      ],
+      "test_refs": [
+        "tests/unit/"
+      ]
+    },
+    {
+      "id": "DB-POSTGRES",
+      "name": "PostgreSQL / Supabase (119 Tables, 68 Migrations)",
+      "type": "DATASTORE",
+      "parent_id": "TS-PROJECT",
+      "domain_id": "D10",
+      "status": "IMPLEMENTED",
+      "verification_status": "PARTIALLY_VERIFIED",
+      "confidence": "HIGH",
+      "source_refs": [
+        "docs/engineering/DATABASE.md"
+      ],
+      "implementation_refs": [
+        "supabase/migrations/00001_core_schema.sql",
+        "supabase/migrations/00068_job_alert_uniqueness_and_cascade_indexes.sql"
+      ],
+      "test_refs": [
+        "tests/pg/",
+        "tests/unit/database-migrations.test.ts"
+      ]
+    },
+    {
+      "id": "J-01",
+      "name": "Learn -> Prove -> Showcase",
+      "type": "JOURNEY",
+      "parent_id": "D2",
+      "domain_id": "D2",
+      "status": "PARTIALLY_IMPLEMENTED",
+      "verification_status": "PARTIALLY_VERIFIED",
+      "confidence": "HIGH",
+      "source_refs": [
+        "docs/experience/JOURNEY_REGISTRY.md"
+      ],
+      "implementation_refs": [],
+      "test_refs": [
+        "tests/e2e/core-loop.spec.ts"
+      ]
+    },
+    {
+      "id": "J-02",
+      "name": "Apply -> Track -> Hire",
+      "type": "JOURNEY",
+      "parent_id": "D5",
+      "domain_id": "D5",
+      "status": "IMPLEMENTED",
+      "verification_status": "VERIFIED",
+      "confidence": "HIGH",
+      "source_refs": [
+        "docs/experience/JOURNEY_REGISTRY.md"
+      ],
+      "implementation_refs": [],
+      "test_refs": [
+        "tests/e2e/core-loop.spec.ts"
+      ]
+    },
+    {
+      "id": "J-03",
+      "name": "Post -> Source -> Hire",
+      "type": "JOURNEY",
+      "parent_id": "D5",
+      "domain_id": "D5",
+      "status": "PARTIALLY_IMPLEMENTED",
+      "verification_status": "PARTIALLY_VERIFIED",
+      "confidence": "HIGH",
+      "source_refs": [
+        "docs/experience/JOURNEY_REGISTRY.md"
+      ],
+      "implementation_refs": [],
+      "test_refs": [
+        "tests/e2e/core-loop.spec.ts"
+      ]
+    },
+    {
+      "id": "J-04",
+      "name": "Org Setup -> Team -> Launch",
+      "type": "JOURNEY",
+      "parent_id": "D5",
+      "domain_id": "D5",
+      "status": "PARTIALLY_IMPLEMENTED",
+      "verification_status": "PARTIALLY_VERIFIED",
+      "confidence": "HIGH",
+      "source_refs": [
+        "docs/experience/JOURNEY_REGISTRY.md"
+      ],
+      "implementation_refs": [],
+      "test_refs": [
+        "tests/e2e/core-loop.spec.ts"
+      ]
+    },
+    {
+      "id": "J-05",
+      "name": "Profile -> Network -> Referral",
+      "type": "JOURNEY",
+      "parent_id": "D6",
+      "domain_id": "D6",
+      "status": "PARTIALLY_IMPLEMENTED",
+      "verification_status": "PARTIALLY_VERIFIED",
+      "confidence": "HIGH",
+      "source_refs": [
+        "docs/experience/JOURNEY_REGISTRY.md"
+      ],
+      "implementation_refs": [],
+      "test_refs": [
+        "tests/e2e/core-loop.spec.ts"
+      ]
+    },
+    {
+      "id": "J-06",
+      "name": "AI Career Path: Gap -> Plan -> Execute",
+      "type": "JOURNEY",
+      "parent_id": "D2",
+      "domain_id": "D2",
+      "status": "PARTIALLY_IMPLEMENTED",
+      "verification_status": "PARTIALLY_VERIFIED",
+      "confidence": "HIGH",
+      "source_refs": [
+        "docs/experience/JOURNEY_REGISTRY.md"
+      ],
+      "implementation_refs": [],
+      "test_refs": [
+        "tests/e2e/core-loop.spec.ts"
+      ]
+    },
+    {
+      "id": "GAP-263",
+      "name": "Main branch ruleset & required CI checks not enforced",
+      "type": "GAP",
+      "parent_id": "D10",
+      "domain_id": "D10",
+      "status": "BLOCKED",
+      "verification_status": "FAILING",
+      "confidence": "HIGH",
+      "source_refs": [
+        "docs/governance/GAP_REGISTER.md"
+      ],
+      "implementation_refs": [],
+      "test_refs": []
+    },
+    {
+      "id": "GAP-045",
+      "name": "Fastify route schemas open across 297+ routes (admin/moderator/instructor malformed-input sweeps added)",
+      "type": "GAP",
+      "parent_id": "D10",
+      "domain_id": "D10",
+      "status": "PARTIALLY_IMPLEMENTED",
+      "verification_status": "PARTIALLY_VERIFIED",
+      "confidence": "HIGH",
+      "source_refs": [
+        "docs/governance/GAP_REGISTER.md"
+      ],
+      "implementation_refs": [],
+      "test_refs": [
+        "tests/integration/malformed-input-sweep.test.ts",
+        "tests/pg/malformed-path-ids.test.ts"
+      ]
+    },
+    {
+      "id": "GAP-051",
+      "name": "Sourcing & Interview UI missing in apps/web",
+      "type": "GAP",
+      "parent_id": "D5",
+      "domain_id": "D5",
+      "status": "NOT_IMPLEMENTED",
+      "verification_status": "NOT_RUN",
+      "confidence": "HIGH",
+      "source_refs": [
+        "docs/governance/GAP_REGISTER.md"
+      ],
+      "implementation_refs": [],
+      "test_refs": []
+    },
+    {
+      "id": "GAP-055",
+      "name": "Institution Admin & Hiring Manager UI fallthrough",
+      "type": "GAP",
+      "parent_id": "D9",
+      "domain_id": "D9",
+      "status": "NOT_IMPLEMENTED",
+      "verification_status": "NOT_RUN",
+      "confidence": "HIGH",
+      "source_refs": [
+        "docs/governance/GAP_REGISTER.md"
+      ],
+      "implementation_refs": [],
+      "test_refs": []
+    },
+    {
+      "id": "GAP-082",
+      "name": "Performance guards loose (5s render); no coverage report",
+      "type": "GAP",
+      "parent_id": "D10",
+      "domain_id": "D10",
+      "status": "PARTIALLY_IMPLEMENTED",
+      "verification_status": "PARTIALLY_VERIFIED",
+      "confidence": "HIGH",
+      "source_refs": [
+        "docs/governance/GAP_REGISTER.md"
+      ],
+      "implementation_refs": [],
+      "test_refs": []
+    },
+    {
+      "id": "GAP-085",
+      "name": "0 unnamed migrations across 68 SQL files (unit assertions check SQL text; PG execution in CI)",
+      "type": "GAP",
+      "parent_id": "D10",
+      "domain_id": "D10",
+      "status": "PARTIALLY_IMPLEMENTED",
+      "verification_status": "PARTIALLY_VERIFIED",
+      "confidence": "HIGH",
+      "source_refs": [
+        "docs/governance/GAP_REGISTER.md"
+      ],
+      "implementation_refs": [],
+      "test_refs": [
+        "tests/unit/database-migrations.test.ts"
+      ]
+    },
+    {
+      "id": "J-07",
+      "name": "Journey J-07",
+      "type": "JOURNEY",
+      "parent_id": "D10",
+      "domain_id": "D10",
+      "status": "DOCUMENTED",
+      "verification_status": "NOT_RUN",
+      "confidence": "MEDIUM",
+      "source_refs": [
+        "docs/experience/JOURNEY_REGISTRY.md"
+      ],
+      "implementation_refs": [],
+      "test_refs": []
+    },
+    {
+      "id": "J-08",
+      "name": "Journey J-08",
+      "type": "JOURNEY",
+      "parent_id": "D10",
+      "domain_id": "D10",
+      "status": "DOCUMENTED",
+      "verification_status": "NOT_RUN",
+      "confidence": "MEDIUM",
+      "source_refs": [
+        "docs/experience/JOURNEY_REGISTRY.md"
+      ],
+      "implementation_refs": [],
+      "test_refs": []
+    },
+    {
+      "id": "J-09",
+      "name": "Journey J-09",
+      "type": "JOURNEY",
+      "parent_id": "D10",
+      "domain_id": "D10",
+      "status": "DOCUMENTED",
+      "verification_status": "NOT_RUN",
+      "confidence": "MEDIUM",
+      "source_refs": [
+        "docs/experience/JOURNEY_REGISTRY.md"
+      ],
+      "implementation_refs": [],
+      "test_refs": []
+    },
+    {
+      "id": "J-10",
+      "name": "Journey J-10",
+      "type": "JOURNEY",
+      "parent_id": "D10",
+      "domain_id": "D10",
+      "status": "DOCUMENTED",
+      "verification_status": "NOT_RUN",
+      "confidence": "MEDIUM",
+      "source_refs": [
+        "docs/experience/JOURNEY_REGISTRY.md"
+      ],
+      "implementation_refs": [],
+      "test_refs": []
+    },
+    {
+      "id": "J-11",
+      "name": "Journey J-11",
+      "type": "JOURNEY",
+      "parent_id": "D10",
+      "domain_id": "D10",
+      "status": "DOCUMENTED",
+      "verification_status": "NOT_RUN",
+      "confidence": "MEDIUM",
+      "source_refs": [
+        "docs/experience/JOURNEY_REGISTRY.md"
+      ],
+      "implementation_refs": [],
+      "test_refs": []
+    },
+    {
+      "id": "J-12",
+      "name": "Journey J-12",
+      "type": "JOURNEY",
+      "parent_id": "D10",
+      "domain_id": "D10",
+      "status": "DOCUMENTED",
+      "verification_status": "NOT_RUN",
+      "confidence": "MEDIUM",
+      "source_refs": [
+        "docs/experience/JOURNEY_REGISTRY.md"
+      ],
+      "implementation_refs": [],
+      "test_refs": []
+    },
+    {
+      "id": "J-13",
+      "name": "Journey J-13",
+      "type": "JOURNEY",
+      "parent_id": "D10",
+      "domain_id": "D10",
+      "status": "DOCUMENTED",
+      "verification_status": "NOT_RUN",
+      "confidence": "MEDIUM",
+      "source_refs": [
+        "docs/experience/JOURNEY_REGISTRY.md"
+      ],
+      "implementation_refs": [],
+      "test_refs": []
+    },
+    {
+      "id": "J-14",
+      "name": "Journey J-14",
+      "type": "JOURNEY",
+      "parent_id": "D10",
+      "domain_id": "D10",
+      "status": "DOCUMENTED",
+      "verification_status": "NOT_RUN",
+      "confidence": "MEDIUM",
+      "source_refs": [
+        "docs/experience/JOURNEY_REGISTRY.md"
+      ],
+      "implementation_refs": [],
+      "test_refs": []
+    },
+    {
+      "id": "J-15",
+      "name": "Journey J-15",
+      "type": "JOURNEY",
+      "parent_id": "D10",
+      "domain_id": "D10",
+      "status": "DOCUMENTED",
+      "verification_status": "NOT_RUN",
+      "confidence": "MEDIUM",
+      "source_refs": [
+        "docs/experience/JOURNEY_REGISTRY.md"
+      ],
+      "implementation_refs": [],
+      "test_refs": []
+    },
+    {
+      "id": "J-16",
+      "name": "Journey J-16",
+      "type": "JOURNEY",
+      "parent_id": "D10",
+      "domain_id": "D10",
+      "status": "DOCUMENTED",
+      "verification_status": "NOT_RUN",
+      "confidence": "MEDIUM",
+      "source_refs": [
+        "docs/experience/JOURNEY_REGISTRY.md"
+      ],
+      "implementation_refs": [],
+      "test_refs": []
+    },
+    {
+      "id": "J-17",
+      "name": "Journey J-17",
+      "type": "JOURNEY",
+      "parent_id": "D10",
+      "domain_id": "D10",
+      "status": "DOCUMENTED",
+      "verification_status": "NOT_RUN",
+      "confidence": "MEDIUM",
+      "source_refs": [
+        "docs/experience/JOURNEY_REGISTRY.md"
+      ],
+      "implementation_refs": [],
+      "test_refs": []
+    },
+    {
+      "id": "J-18",
+      "name": "Journey J-18",
+      "type": "JOURNEY",
+      "parent_id": "D10",
+      "domain_id": "D10",
+      "status": "DOCUMENTED",
+      "verification_status": "NOT_RUN",
+      "confidence": "MEDIUM",
+      "source_refs": [
+        "docs/experience/JOURNEY_REGISTRY.md"
+      ],
+      "implementation_refs": [],
+      "test_refs": []
+    },
+    {
+      "id": "J-19",
+      "name": "Journey J-19",
+      "type": "JOURNEY",
+      "parent_id": "D10",
+      "domain_id": "D10",
+      "status": "DOCUMENTED",
+      "verification_status": "NOT_RUN",
+      "confidence": "MEDIUM",
+      "source_refs": [
+        "docs/experience/JOURNEY_REGISTRY.md"
+      ],
+      "implementation_refs": [],
+      "test_refs": []
+    },
+    {
+      "id": "J-20",
+      "name": "Journey J-20",
+      "type": "JOURNEY",
+      "parent_id": "D10",
+      "domain_id": "D10",
+      "status": "DOCUMENTED",
+      "verification_status": "NOT_RUN",
+      "confidence": "MEDIUM",
+      "source_refs": [
+        "docs/experience/JOURNEY_REGISTRY.md"
+      ],
+      "implementation_refs": [],
+      "test_refs": []
+    },
+    {
+      "id": "J-21",
+      "name": "Journey J-21",
+      "type": "JOURNEY",
+      "parent_id": "D10",
+      "domain_id": "D10",
+      "status": "DOCUMENTED",
+      "verification_status": "NOT_RUN",
+      "confidence": "MEDIUM",
+      "source_refs": [
+        "docs/experience/JOURNEY_REGISTRY.md"
+      ],
+      "implementation_refs": [],
+      "test_refs": []
+    },
+    {
+      "id": "J-22",
+      "name": "Journey J-22",
+      "type": "JOURNEY",
+      "parent_id": "D10",
+      "domain_id": "D10",
+      "status": "DOCUMENTED",
+      "verification_status": "NOT_RUN",
+      "confidence": "MEDIUM",
+      "source_refs": [
+        "docs/experience/JOURNEY_REGISTRY.md"
+      ],
+      "implementation_refs": [],
+      "test_refs": []
+    },
+    {
+      "id": "J-23",
+      "name": "Journey J-23",
+      "type": "JOURNEY",
+      "parent_id": "D10",
+      "domain_id": "D10",
+      "status": "DOCUMENTED",
+      "verification_status": "NOT_RUN",
+      "confidence": "MEDIUM",
+      "source_refs": [
+        "docs/experience/JOURNEY_REGISTRY.md"
+      ],
+      "implementation_refs": [],
+      "test_refs": []
+    },
+    {
+      "id": "J-24",
+      "name": "Journey J-24",
+      "type": "JOURNEY",
+      "parent_id": "D10",
+      "domain_id": "D10",
+      "status": "DOCUMENTED",
+      "verification_status": "NOT_RUN",
+      "confidence": "MEDIUM",
+      "source_refs": [
+        "docs/experience/JOURNEY_REGISTRY.md"
+      ],
+      "implementation_refs": [],
+      "test_refs": []
+    },
+    {
+      "id": "J-25",
+      "name": "Journey J-25",
+      "type": "JOURNEY",
+      "parent_id": "D10",
+      "domain_id": "D10",
+      "status": "DOCUMENTED",
+      "verification_status": "NOT_RUN",
+      "confidence": "MEDIUM",
+      "source_refs": [
+        "docs/experience/JOURNEY_REGISTRY.md"
+      ],
+      "implementation_refs": [],
+      "test_refs": []
+    },
+    {
+      "id": "J-26",
+      "name": "Journey J-26",
+      "type": "JOURNEY",
+      "parent_id": "D10",
+      "domain_id": "D10",
+      "status": "DOCUMENTED",
+      "verification_status": "NOT_RUN",
+      "confidence": "MEDIUM",
+      "source_refs": [
+        "docs/experience/JOURNEY_REGISTRY.md"
+      ],
+      "implementation_refs": [],
+      "test_refs": []
+    },
+    {
+      "id": "J-27",
+      "name": "Journey J-27",
+      "type": "JOURNEY",
+      "parent_id": "D10",
+      "domain_id": "D10",
+      "status": "DOCUMENTED",
+      "verification_status": "NOT_RUN",
+      "confidence": "MEDIUM",
+      "source_refs": [
+        "docs/experience/JOURNEY_REGISTRY.md"
+      ],
+      "implementation_refs": [],
+      "test_refs": []
+    },
+    {
+      "id": "J-28",
+      "name": "Journey J-28",
+      "type": "JOURNEY",
+      "parent_id": "D10",
+      "domain_id": "D10",
+      "status": "DOCUMENTED",
+      "verification_status": "NOT_RUN",
+      "confidence": "MEDIUM",
+      "source_refs": [
+        "docs/experience/JOURNEY_REGISTRY.md"
+      ],
+      "implementation_refs": [],
+      "test_refs": []
+    },
+    {
+      "id": "TEST-UNIT",
+      "name": "Unit Test Suite (105 files)",
+      "type": "TEST_SUITE",
+      "parent_id": "TS-PROJECT",
+      "domain_id": "D10",
+      "status": "IMPLEMENTED",
+      "verification_status": "VERIFIED",
+      "confidence": "HIGH",
+      "source_refs": [
+        "vitest.config.ts"
+      ],
+      "implementation_refs": [],
+      "test_refs": [
+        "tests/unit/"
+      ]
+    },
+    {
+      "id": "TEST-INT",
+      "name": "Integration Test Suite (83 files)",
+      "type": "TEST_SUITE",
+      "parent_id": "TS-PROJECT",
+      "domain_id": "D10",
+      "status": "IMPLEMENTED",
+      "verification_status": "VERIFIED",
+      "confidence": "HIGH",
+      "source_refs": [
+        "vitest.config.ts"
+      ],
+      "implementation_refs": [],
+      "test_refs": [
+        "tests/integration/"
+      ]
+    },
+    {
+      "id": "TEST-SEC",
+      "name": "Security Test Suite (9 files)",
+      "type": "TEST_SUITE",
+      "parent_id": "TS-PROJECT",
+      "domain_id": "D1",
+      "status": "IMPLEMENTED",
+      "verification_status": "VERIFIED",
+      "confidence": "HIGH",
+      "source_refs": [
+        "vitest.config.ts"
+      ],
+      "implementation_refs": [],
+      "test_refs": [
+        "tests/security/"
+      ]
+    },
+    {
+      "id": "TEST-PG",
+      "name": "PostgreSQL Durability Suite (36 files)",
+      "type": "TEST_SUITE",
+      "parent_id": "TS-PROJECT",
+      "domain_id": "D10",
+      "status": "IMPLEMENTED",
+      "verification_status": "VERIFIED",
+      "confidence": "HIGH",
+      "source_refs": [
+        "vitest.pg.config.ts"
+      ],
+      "implementation_refs": [],
+      "test_refs": [
+        "tests/pg/"
+      ]
+    },
+    {
+      "id": "TEST-E2E",
+      "name": "Playwright E2E Suite (79 specs)",
+      "type": "TEST_SUITE",
+      "parent_id": "TS-PROJECT",
+      "domain_id": "D10",
+      "status": "IMPLEMENTED",
+      "verification_status": "PARTIALLY_VERIFIED",
+      "confidence": "HIGH",
+      "source_refs": [
+        "playwright.config.ts"
+      ],
+      "implementation_refs": [],
+      "test_refs": [
+        "tests/e2e/"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "source_id": "TS-PROJECT",
+      "target_id": "D1",
+      "relationship_type": "CONTAINS",
+      "evidence_refs": [
+        "docs/SSOT.md#7",
+        "docs/registries/FEATURE_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "TS-PROJECT",
+      "target_id": "D2",
+      "relationship_type": "CONTAINS",
+      "evidence_refs": [
+        "docs/SSOT.md#9",
+        "docs/registries/FEATURE_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "TS-PROJECT",
+      "target_id": "D3",
+      "relationship_type": "CONTAINS",
+      "evidence_refs": [
+        "docs/SSOT.md#7",
+        "docs/registries/FEATURE_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "TS-PROJECT",
+      "target_id": "D4",
+      "relationship_type": "CONTAINS",
+      "evidence_refs": [
+        "docs/SSOT.md#7",
+        "docs/registries/FEATURE_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "TS-PROJECT",
+      "target_id": "D5",
+      "relationship_type": "CONTAINS",
+      "evidence_refs": [
+        "docs/SSOT.md#7",
+        "docs/registries/FEATURE_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "TS-PROJECT",
+      "target_id": "D6",
+      "relationship_type": "CONTAINS",
+      "evidence_refs": [
+        "docs/SSOT.md#7",
+        "docs/registries/FEATURE_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "TS-PROJECT",
+      "target_id": "D7",
+      "relationship_type": "CONTAINS",
+      "evidence_refs": [
+        "docs/SSOT.md#7",
+        "docs/registries/FEATURE_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "TS-PROJECT",
+      "target_id": "D8",
+      "relationship_type": "CONTAINS",
+      "evidence_refs": [
+        "docs/SSOT.md#7",
+        "docs/registries/FEATURE_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "TS-PROJECT",
+      "target_id": "D9",
+      "relationship_type": "CONTAINS",
+      "evidence_refs": [
+        "docs/SSOT.md#7",
+        "docs/registries/FEATURE_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "TS-PROJECT",
+      "target_id": "D10",
+      "relationship_type": "CONTAINS",
+      "evidence_refs": [
+        "docs/SSOT.md#7",
+        "docs/ARCHITECTURE.md"
+      ]
+    },
+    {
+      "source_id": "D1",
+      "target_id": "F-01",
+      "relationship_type": "CONTAINS",
+      "evidence_refs": [
+        "docs/registries/FEATURE_REGISTRY.md",
+        "docs/ARCHITECTURE.md#12"
+      ]
+    },
+    {
+      "source_id": "D1",
+      "target_id": "F-12",
+      "relationship_type": "CONTAINS",
+      "evidence_refs": [
+        "docs/registries/FEATURE_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "D1",
+      "target_id": "F-13",
+      "relationship_type": "CONTAINS",
+      "evidence_refs": [
+        "docs/registries/FEATURE_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "D1",
+      "target_id": "F-26",
+      "relationship_type": "CONTAINS",
+      "evidence_refs": [
+        "docs/registries/FEATURE_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "D1",
+      "target_id": "F-52",
+      "relationship_type": "CONTAINS",
+      "evidence_refs": [
+        "docs/registries/FEATURE_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "D2",
+      "target_id": "F-84",
+      "relationship_type": "CONTAINS",
+      "evidence_refs": [
+        "docs/registries/FEATURE_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "D2",
+      "target_id": "F-91",
+      "relationship_type": "CONTAINS",
+      "evidence_refs": [
+        "docs/registries/FEATURE_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "D2",
+      "target_id": "F-94",
+      "relationship_type": "CONTAINS",
+      "evidence_refs": [
+        "docs/registries/FEATURE_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "D2",
+      "target_id": "F-96",
+      "relationship_type": "CONTAINS",
+      "evidence_refs": [
+        "docs/registries/FEATURE_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "D3",
+      "target_id": "F-07",
+      "relationship_type": "CONTAINS",
+      "evidence_refs": [
+        "docs/registries/FEATURE_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "D4",
+      "target_id": "F-08",
+      "relationship_type": "CONTAINS",
+      "evidence_refs": [
+        "docs/registries/FEATURE_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "D4",
+      "target_id": "F-88",
+      "relationship_type": "CONTAINS",
+      "evidence_refs": [
+        "docs/registries/FEATURE_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "D4",
+      "target_id": "F-45",
+      "relationship_type": "CONTAINS",
+      "evidence_refs": [
+        "docs/SSOT.md#3.3",
+        "docs/registries/FEATURE_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "D5",
+      "target_id": "F-04",
+      "relationship_type": "CONTAINS",
+      "evidence_refs": [
+        "docs/registries/FEATURE_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "D5",
+      "target_id": "F-05",
+      "relationship_type": "CONTAINS",
+      "evidence_refs": [
+        "docs/registries/FEATURE_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "D5",
+      "target_id": "F-06",
+      "relationship_type": "CONTAINS",
+      "evidence_refs": [
+        "docs/registries/FEATURE_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "D5",
+      "target_id": "F-32",
+      "relationship_type": "CONTAINS",
+      "evidence_refs": [
+        "docs/registries/FEATURE_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "D5",
+      "target_id": "F-36",
+      "relationship_type": "CONTAINS",
+      "evidence_refs": [
+        "docs/registries/FEATURE_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "D6",
+      "target_id": "F-09",
+      "relationship_type": "CONTAINS",
+      "evidence_refs": [
+        "docs/registries/FEATURE_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "D6",
+      "target_id": "F-22",
+      "relationship_type": "CONTAINS",
+      "evidence_refs": [
+        "docs/registries/FEATURE_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "D7",
+      "target_id": "F-10",
+      "relationship_type": "CONTAINS",
+      "evidence_refs": [
+        "docs/registries/FEATURE_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "D7",
+      "target_id": "F-14",
+      "relationship_type": "CONTAINS",
+      "evidence_refs": [
+        "docs/registries/FEATURE_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "D8",
+      "target_id": "F-11",
+      "relationship_type": "CONTAINS",
+      "evidence_refs": [
+        "docs/registries/FEATURE_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "D9",
+      "target_id": "F-40",
+      "relationship_type": "CONTAINS",
+      "evidence_refs": [
+        "docs/registries/FEATURE_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "D10",
+      "target_id": "F-16",
+      "relationship_type": "CONTAINS",
+      "evidence_refs": [
+        "docs/registries/FEATURE_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "D10",
+      "target_id": "F-17",
+      "relationship_type": "CONTAINS",
+      "evidence_refs": [
+        "docs/registries/FEATURE_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "D10",
+      "target_id": "F-42",
+      "relationship_type": "CONTAINS",
+      "evidence_refs": [
+        "docs/registries/FEATURE_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "APP-WEB",
+      "target_id": "APP-API",
+      "relationship_type": "CALLS",
+      "evidence_refs": [
+        "apps/web/src/lib/api.ts"
+      ]
+    },
+    {
+      "source_id": "APP-API",
+      "target_id": "PKG-CONTRACTS",
+      "relationship_type": "IMPLEMENTS",
+      "evidence_refs": [
+        "apps/api/src/server.ts",
+        "packages/contracts/src/index.ts"
+      ]
+    },
+    {
+      "source_id": "APP-WEB",
+      "target_id": "PKG-CONTRACTS",
+      "relationship_type": "DEPENDS_ON",
+      "evidence_refs": [
+        "apps/web/src/lib/api.ts"
+      ]
+    },
+    {
+      "source_id": "APP-WEB",
+      "target_id": "PKG-UI",
+      "relationship_type": "DEPENDS_ON",
+      "evidence_refs": [
+        "packages/ui/src/tokens.ts"
+      ]
+    },
+    {
+      "source_id": "APP-API",
+      "target_id": "PKG-DOMAIN",
+      "relationship_type": "DEPENDS_ON",
+      "evidence_refs": [
+        "apps/api/src/server.ts"
+      ]
+    },
+    {
+      "source_id": "APP-API",
+      "target_id": "PKG-OBS",
+      "relationship_type": "DEPENDS_ON",
+      "evidence_refs": [
+        "apps/api/src/log-safety.ts"
+      ]
+    },
+    {
+      "source_id": "APP-API",
+      "target_id": "DB-POSTGRES",
+      "relationship_type": "READS_WRITES",
+      "evidence_refs": [
+        "apps/api/src/storage/core-store.ts",
+        "apps/api/src/durability.ts"
+      ]
+    },
+    {
+      "source_id": "APP-API",
+      "target_id": "APP-WORKER",
+      "relationship_type": "TRIGGERS",
+      "evidence_refs": [
+        "supabase/migrations/00042_background_jobs_schema.sql"
+      ]
+    },
+    {
+      "source_id": "APP-WORKER",
+      "target_id": "DB-POSTGRES",
+      "relationship_type": "READS_WRITES",
+      "evidence_refs": [
+        "apps/worker/src/claim.ts"
+      ]
+    },
+    {
+      "source_id": "D2",
+      "target_id": "J-01",
+      "relationship_type": "INCLUDES_JOURNEY",
+      "evidence_refs": [
+        "docs/experience/JOURNEY_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "D5",
+      "target_id": "J-02",
+      "relationship_type": "INCLUDES_JOURNEY",
+      "evidence_refs": [
+        "docs/experience/JOURNEY_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "D5",
+      "target_id": "J-03",
+      "relationship_type": "INCLUDES_JOURNEY",
+      "evidence_refs": [
+        "docs/experience/JOURNEY_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "D5",
+      "target_id": "J-04",
+      "relationship_type": "INCLUDES_JOURNEY",
+      "evidence_refs": [
+        "docs/experience/JOURNEY_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "D6",
+      "target_id": "J-05",
+      "relationship_type": "INCLUDES_JOURNEY",
+      "evidence_refs": [
+        "docs/experience/JOURNEY_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "D2",
+      "target_id": "J-06",
+      "relationship_type": "INCLUDES_JOURNEY",
+      "evidence_refs": [
+        "docs/experience/JOURNEY_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "GAP-263",
+      "target_id": "D10",
+      "relationship_type": "IMPACTS",
+      "evidence_refs": [
+        "docs/governance/GAP_REGISTER.md"
+      ]
+    },
+    {
+      "source_id": "GAP-045",
+      "target_id": "D10",
+      "relationship_type": "IMPACTS",
+      "evidence_refs": [
+        "docs/governance/GAP_REGISTER.md"
+      ]
+    },
+    {
+      "source_id": "GAP-051",
+      "target_id": "D5",
+      "relationship_type": "IMPACTS",
+      "evidence_refs": [
+        "docs/governance/GAP_REGISTER.md"
+      ]
+    },
+    {
+      "source_id": "GAP-055",
+      "target_id": "D9",
+      "relationship_type": "IMPACTS",
+      "evidence_refs": [
+        "docs/governance/GAP_REGISTER.md"
+      ]
+    },
+    {
+      "source_id": "GAP-082",
+      "target_id": "D10",
+      "relationship_type": "IMPACTS",
+      "evidence_refs": [
+        "docs/governance/GAP_REGISTER.md"
+      ]
+    },
+    {
+      "source_id": "GAP-085",
+      "target_id": "D10",
+      "relationship_type": "IMPACTS",
+      "evidence_refs": [
+        "docs/governance/GAP_REGISTER.md"
+      ]
+    },
+    {
+      "source_id": "D10",
+      "target_id": "J-07",
+      "relationship_type": "INCLUDES_JOURNEY",
+      "evidence_refs": [
+        "docs/experience/JOURNEY_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "D10",
+      "target_id": "J-08",
+      "relationship_type": "INCLUDES_JOURNEY",
+      "evidence_refs": [
+        "docs/experience/JOURNEY_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "D10",
+      "target_id": "J-09",
+      "relationship_type": "INCLUDES_JOURNEY",
+      "evidence_refs": [
+        "docs/experience/JOURNEY_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "D10",
+      "target_id": "J-10",
+      "relationship_type": "INCLUDES_JOURNEY",
+      "evidence_refs": [
+        "docs/experience/JOURNEY_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "D10",
+      "target_id": "J-11",
+      "relationship_type": "INCLUDES_JOURNEY",
+      "evidence_refs": [
+        "docs/experience/JOURNEY_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "D10",
+      "target_id": "J-12",
+      "relationship_type": "INCLUDES_JOURNEY",
+      "evidence_refs": [
+        "docs/experience/JOURNEY_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "D10",
+      "target_id": "J-13",
+      "relationship_type": "INCLUDES_JOURNEY",
+      "evidence_refs": [
+        "docs/experience/JOURNEY_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "D10",
+      "target_id": "J-14",
+      "relationship_type": "INCLUDES_JOURNEY",
+      "evidence_refs": [
+        "docs/experience/JOURNEY_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "D10",
+      "target_id": "J-15",
+      "relationship_type": "INCLUDES_JOURNEY",
+      "evidence_refs": [
+        "docs/experience/JOURNEY_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "D10",
+      "target_id": "J-16",
+      "relationship_type": "INCLUDES_JOURNEY",
+      "evidence_refs": [
+        "docs/experience/JOURNEY_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "D10",
+      "target_id": "J-17",
+      "relationship_type": "INCLUDES_JOURNEY",
+      "evidence_refs": [
+        "docs/experience/JOURNEY_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "D10",
+      "target_id": "J-18",
+      "relationship_type": "INCLUDES_JOURNEY",
+      "evidence_refs": [
+        "docs/experience/JOURNEY_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "D10",
+      "target_id": "J-19",
+      "relationship_type": "INCLUDES_JOURNEY",
+      "evidence_refs": [
+        "docs/experience/JOURNEY_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "D10",
+      "target_id": "J-20",
+      "relationship_type": "INCLUDES_JOURNEY",
+      "evidence_refs": [
+        "docs/experience/JOURNEY_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "D10",
+      "target_id": "J-21",
+      "relationship_type": "INCLUDES_JOURNEY",
+      "evidence_refs": [
+        "docs/experience/JOURNEY_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "D10",
+      "target_id": "J-22",
+      "relationship_type": "INCLUDES_JOURNEY",
+      "evidence_refs": [
+        "docs/experience/JOURNEY_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "D10",
+      "target_id": "J-23",
+      "relationship_type": "INCLUDES_JOURNEY",
+      "evidence_refs": [
+        "docs/experience/JOURNEY_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "D10",
+      "target_id": "J-24",
+      "relationship_type": "INCLUDES_JOURNEY",
+      "evidence_refs": [
+        "docs/experience/JOURNEY_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "D10",
+      "target_id": "J-25",
+      "relationship_type": "INCLUDES_JOURNEY",
+      "evidence_refs": [
+        "docs/experience/JOURNEY_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "D10",
+      "target_id": "J-26",
+      "relationship_type": "INCLUDES_JOURNEY",
+      "evidence_refs": [
+        "docs/experience/JOURNEY_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "D10",
+      "target_id": "J-27",
+      "relationship_type": "INCLUDES_JOURNEY",
+      "evidence_refs": [
+        "docs/experience/JOURNEY_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "D10",
+      "target_id": "J-28",
+      "relationship_type": "INCLUDES_JOURNEY",
+      "evidence_refs": [
+        "docs/experience/JOURNEY_REGISTRY.md"
+      ]
+    },
+    {
+      "source_id": "TEST-UNIT",
+      "target_id": "TS-PROJECT",
+      "relationship_type": "VERIFIES",
+      "evidence_refs": [
+        "vitest.config.ts"
+      ]
+    },
+    {
+      "source_id": "TEST-INT",
+      "target_id": "TS-PROJECT",
+      "relationship_type": "VERIFIES",
+      "evidence_refs": [
+        "vitest.config.ts"
+      ]
+    },
+    {
+      "source_id": "TEST-SEC",
+      "target_id": "TS-PROJECT",
+      "relationship_type": "VERIFIES",
+      "evidence_refs": [
+        "vitest.config.ts"
+      ]
+    },
+    {
+      "source_id": "TEST-PG",
+      "target_id": "TS-PROJECT",
+      "relationship_type": "VERIFIES",
+      "evidence_refs": [
+        "vitest.pg.config.ts"
+      ]
+    },
+    {
+      "source_id": "TEST-E2E",
+      "target_id": "TS-PROJECT",
+      "relationship_type": "VERIFIES",
+      "evidence_refs": [
+        "playwright.config.ts"
+      ]
+    }
+  ]
+}

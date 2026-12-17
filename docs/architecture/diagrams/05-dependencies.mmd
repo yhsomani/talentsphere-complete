@@ -1,0 +1,7 @@
+flowchart TB
+  WEB[apps/web] --> CONTRACTS[packages/contracts]
+  WEB --> UI[packages/ui]
+  API[apps/api] --> CONTRACTS
+  API --> DOMAIN[packages/domain]
+  API --> OBS[packages/observability]
+  WRK[apps/worker] --> DOMAIN

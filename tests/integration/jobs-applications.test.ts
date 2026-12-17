@@ -145,6 +145,7 @@ describe('Job Marketplace & ATS Candidate Pipeline Integration Suite (F-04, F-05
     expect(res.statusCode).toBe(403);
     const body = JSON.parse(res.body);
     expect(body.error.code).toBe('FORBIDDEN');
+    expect(body.error.message).toContain('can post its jobs');
   });
 
   it('rejects candidate application to draft job (BR-16, BR-038)', async () => {
@@ -159,6 +160,7 @@ describe('Job Marketplace & ATS Candidate Pipeline Integration Suite (F-04, F-05
 
     expect(res.statusCode).toBe(422);
     const body = JSON.parse(res.body);
+    expect(body.error.code).toBe('VALIDATION_FAILED');
     expect(body.error.message).toContain('only accepted for published jobs');
   });
 
@@ -419,6 +421,9 @@ describe('Job Marketplace & ATS Candidate Pipeline Integration Suite (F-04, F-05
       payload: { attachedEvidenceIds: [revokedId] },
     });
     expect(refused.statusCode).toBe(422);
+    const refusedBody = JSON.parse(refused.body);
+    expect(refusedBody.error.code).toBe('INVALID_STATE_TRANSITION');
+    expect(refusedBody.error.message).toContain('cannot be attached to an application');
 
     const keptId = await newEvidence('Still-valid claim');
     const applied = await app.inject({

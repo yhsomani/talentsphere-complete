@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { colors, spacing, motion, radius } from '@talentsphere/ui';
+import { colors, focus, spacing, motion, radius } from '@talentsphere/ui';
 
 export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
@@ -64,9 +64,7 @@ export const Input: React.FC<InputProps> = ({
                 : // 4.76:1 against white (WCAG 1.4.11, audit FE-07).
                   colors.neutral[500]
           }`,
-          boxShadow: focused
-            ? `0 0 0 3px ${error ? colors.semantic.errorRing : colors.primary[100]}`
-            : 'none',
+          boxShadow: focused ? (error ? focus.inputErrorRing : focus.inputRing) : 'none',
           fontSize: '0.875rem',
           color: colors.neutral[900],
           backgroundColor: colors.surface.raised,

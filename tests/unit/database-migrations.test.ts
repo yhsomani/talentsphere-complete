@@ -254,6 +254,265 @@ describe('Schema content authority (E-04, E-05) — SQL text assertions, does NO
     expect(sql).toContain('idx_search_history_user_created');
   });
 
+  it('contains and validates migration 00017 moderation and trust safety schema (F-24)', () => {
+    const file = path.join(migrationsDir, '00017_moderation_trust_safety_schema.sql');
+    expect(fs.existsSync(file)).toBe(true);
+    const sql = fs.readFileSync(file, 'utf8');
+    expect(sql).toContain('CREATE TABLE IF NOT EXISTS public.moderation_reports');
+    expect(sql).toContain('CREATE TABLE IF NOT EXISTS public.moderation_appeals');
+    expect(sql).toContain('ALTER TABLE public.moderation_reports ENABLE ROW LEVEL SECURITY;');
+    expect(sql).toContain('ALTER TABLE public.moderation_appeals ENABLE ROW LEVEL SECURITY;');
+    expect(sql).toContain('idx_moderation_reports_status');
+    expect(sql).toContain('idx_moderation_appeals_report');
+    expect(sql).toContain('CREATE POLICY "Users can create reports"');
+    expect(sql).toContain('CREATE POLICY "Moderators and platform admins can view all reports"');
+    expect(sql).toContain('CREATE POLICY "Appellants can create appeals"');
+    expect(sql).toContain(
+      'CREATE POLICY "Moderators and platform admins can view and update appeals"'
+    );
+  });
+
+  it('contains and validates migration 00018 saved searches and job alerts schema (F-32, F-04, F-25)', () => {
+    const file = path.join(migrationsDir, '00018_saved_searches_job_alerts_schema.sql');
+    expect(fs.existsSync(file)).toBe(true);
+    const sql = fs.readFileSync(file, 'utf8');
+    expect(sql).toContain('CREATE TABLE IF NOT EXISTS public.saved_searches');
+    expect(sql).toContain('CREATE TABLE IF NOT EXISTS public.job_alerts');
+    expect(sql).toContain('CREATE TABLE IF NOT EXISTS public.saved_jobs');
+    expect(sql).toContain('CONSTRAINT uq_saved_jobs_user_job UNIQUE (user_id, job_id)');
+    expect(sql).toContain('idx_saved_searches_active');
+    expect(sql).toContain('idx_job_alerts_unread');
+    expect(sql).toContain('ALTER TABLE public.saved_searches ENABLE ROW LEVEL SECURITY;');
+    expect(sql).toContain('ALTER TABLE public.job_alerts ENABLE ROW LEVEL SECURITY;');
+    expect(sql).toContain('ALTER TABLE public.saved_jobs ENABLE ROW LEVEL SECURITY;');
+    expect(sql).toContain('CREATE POLICY "Users can manage own saved searches"');
+    expect(sql).toContain('CREATE POLICY "Users can manage own saved jobs"');
+  });
+
+  it('contains and validates migration 00019 application drafts schema (F-36, BR-18)', () => {
+    const file = path.join(migrationsDir, '00019_application_drafts_schema.sql');
+    expect(fs.existsSync(file)).toBe(true);
+    const sql = fs.readFileSync(file, 'utf8');
+    expect(sql).toContain('CREATE TABLE IF NOT EXISTS public.application_drafts');
+    expect(sql).toContain('CREATE TABLE IF NOT EXISTS public.application_draft_versions');
+    expect(sql).toContain(
+      'CONSTRAINT chk_cover_letter_length CHECK (cover_letter IS NULL OR char_length(cover_letter) <= 5000)'
+    );
+    expect(sql).toContain('CONSTRAINT uq_candidate_job_draft UNIQUE (candidate_id, job_id)');
+    expect(sql).toContain('CONSTRAINT uq_draft_version UNIQUE (draft_id, version)');
+    expect(sql).toContain('ALTER TABLE public.application_drafts ENABLE ROW LEVEL SECURITY;');
+    expect(sql).toContain(
+      'ALTER TABLE public.application_draft_versions ENABLE ROW LEVEL SECURITY;'
+    );
+    expect(sql).toContain('CREATE POLICY "Candidates manage own application drafts"');
+    expect(sql).toContain('CREATE POLICY "Candidates view own draft version history"');
+  });
+
+  it('contains and validates migration 00020 product analytics schema (F-19, F-31, BR-27)', () => {
+    const file = path.join(migrationsDir, '00020_product_analytics_schema.sql');
+    expect(fs.existsSync(file)).toBe(true);
+    const sql = fs.readFileSync(file, 'utf8');
+    expect(sql).toContain('CREATE TABLE IF NOT EXISTS public.analytics_events');
+    expect(sql).toContain('CREATE TABLE IF NOT EXISTS public.analytics_daily_kpis');
+    expect(sql).toContain('CONSTRAINT uq_daily_kpi UNIQUE (date, metric_name, dimensions)');
+    expect(sql).toContain('idx_analytics_events_timestamp');
+    expect(sql).toContain('ALTER TABLE public.analytics_events ENABLE ROW LEVEL SECURITY;');
+    expect(sql).toContain('ALTER TABLE public.analytics_daily_kpis ENABLE ROW LEVEL SECURITY;');
+    expect(sql).toContain('CREATE POLICY "Users can ingest analytics events"');
+    expect(sql).toContain('CREATE POLICY "Platform admins can view analytics events"');
+    expect(sql).toContain('CREATE POLICY "Platform admins can manage analytics KPIs"');
+  });
+
+  it('contains and validates migration 00021 certificate verification schema (F-52, BR-150)', () => {
+    const file = path.join(migrationsDir, '00021_certificate_verification_schema.sql');
+    expect(fs.existsSync(file)).toBe(true);
+    const sql = fs.readFileSync(file, 'utf8');
+    expect(sql).toContain('ALTER TABLE public.course_certificates');
+    expect(sql).toContain('ADD COLUMN IF NOT EXISTS revocation_reason TEXT');
+    expect(sql).toContain('ADD COLUMN IF NOT EXISTS revoked_at TIMESTAMPTZ');
+    expect(sql).toContain('CREATE TABLE IF NOT EXISTS public.certificate_revocations');
+    expect(sql).toContain('idx_certificate_revocations_cert');
+    expect(sql).toContain('CREATE OR REPLACE VIEW public.public_certificate_verifications AS');
+  });
+
+  it('contains and validates migration 00022 job templates schema (F-37, BR-01, BR-12)', () => {
+    const file = path.join(migrationsDir, '00022_job_templates_schema.sql');
+    expect(fs.existsSync(file)).toBe(true);
+    const sql = fs.readFileSync(file, 'utf8');
+    expect(sql).toContain('CREATE TABLE IF NOT EXISTS public.job_templates');
+    expect(sql).toContain('CONSTRAINT job_templates_salary_check CHECK');
+    expect(sql).toContain('idx_job_templates_org_id');
+    expect(sql).toContain('idx_job_templates_archived');
+    expect(sql).toContain('ALTER TABLE public.job_templates ENABLE ROW LEVEL SECURITY;');
+    expect(sql).toContain('CREATE POLICY "Org members can read their organization job templates"');
+    expect(sql).toContain('CREATE POLICY "Org recruiters can insert job templates"');
+    expect(sql).toContain('CREATE POLICY "Org recruiters can update job templates"');
+  });
+
+  it('contains and validates migration 00023 salary intelligence schema (F-86, BR-177..BR-183)', () => {
+    const file = path.join(migrationsDir, '00023_salary_intelligence_schema.sql');
+    expect(fs.existsSync(file)).toBe(true);
+    const sql = fs.readFileSync(file, 'utf8');
+    expect(sql).toContain('CREATE TABLE IF NOT EXISTS salary_reports');
+    expect(sql).toContain('CREATE TABLE IF NOT EXISTS salary_aggregates');
+    expect(sql).toContain('cohort_key VARCHAR(255) NOT NULL UNIQUE');
+    expect(sql).toContain('base_salary_minor BIGINT NOT NULL CHECK (base_salary_minor > 0)');
+    expect(sql).toContain('sample_count INTEGER NOT NULL CHECK (sample_count >= 1)');
+    expect(sql).toContain('idx_salary_reports_cohort');
+    expect(sql).toContain('idx_salary_aggregates_cohort');
+    expect(sql).toContain('ALTER TABLE salary_reports ENABLE ROW LEVEL SECURITY;');
+    expect(sql).toContain('ALTER TABLE salary_aggregates ENABLE ROW LEVEL SECURITY;');
+    expect(sql).toContain('CREATE POLICY insert_own_salary_report ON salary_reports');
+    expect(sql).toContain('CREATE POLICY view_salary_aggregates ON salary_aggregates');
+  });
+
+  it('contains and validates migration 00024 application feedback schema (F-122, BR-217..BR-224)', () => {
+    const file = path.join(migrationsDir, '00024_application_feedback_schema.sql');
+    expect(fs.existsSync(file)).toBe(true);
+    const sql = fs.readFileSync(file, 'utf8');
+    expect(sql).toContain('CREATE TABLE IF NOT EXISTS feedback_templates');
+    expect(sql).toContain('CREATE TABLE IF NOT EXISTS application_feedback');
+    expect(sql).toContain('idx_application_feedback_app_id');
+    expect(sql).toContain('idx_application_feedback_candidate');
+    expect(sql).toContain('idx_feedback_templates_org');
+    expect(sql).toContain('ALTER TABLE application_feedback ENABLE ROW LEVEL SECURITY;');
+    expect(sql).toContain('ALTER TABLE feedback_templates ENABLE ROW LEVEL SECURITY;');
+    expect(sql).toContain('CREATE POLICY candidate_view_own_feedback ON application_feedback');
+    expect(sql).toContain('CREATE POLICY org_members_manage_feedback ON application_feedback');
+  });
+
+  it('contains and validates migration 00025 skill decay and freshness schema (F-123, BR-225..BR-232)', () => {
+    const file = path.join(migrationsDir, '00025_skill_decay_schema.sql');
+    expect(fs.existsSync(file)).toBe(true);
+    const sql = fs.readFileSync(file, 'utf8');
+    expect(sql).toContain('CREATE TABLE IF NOT EXISTS skill_freshness');
+    expect(sql).toContain('CREATE TABLE IF NOT EXISTS skill_freshness_history');
+    expect(sql).toContain('UNIQUE(candidate_id, skill_id)');
+    expect(sql).toContain(
+      'freshness_score INTEGER NOT NULL CHECK (freshness_score >= 0 AND freshness_score <= 100)'
+    );
+    expect(sql).toContain('idx_skill_freshness_candidate');
+    expect(sql).toContain('idx_skill_freshness_history');
+    expect(sql).toContain('ALTER TABLE skill_freshness ENABLE ROW LEVEL SECURITY;');
+    expect(sql).toContain('ALTER TABLE skill_freshness_history ENABLE ROW LEVEL SECURITY;');
+    expect(sql).toContain('CREATE POLICY candidate_view_own_freshness ON skill_freshness');
+    expect(sql).toContain('CREATE POLICY candidate_manage_own_freshness ON skill_freshness');
+    expect(sql).toContain(
+      'CREATE POLICY candidate_view_freshness_history ON skill_freshness_history'
+    );
+  });
+
+  it('contains and validates migration 00026 technical interview platform schema (F-88, BR-169..BR-176)', () => {
+    const file = path.join(migrationsDir, '00026_technical_interview_platform_schema.sql');
+    expect(fs.existsSync(file)).toBe(true);
+    const sql = fs.readFileSync(file, 'utf8');
+    expect(sql).toContain('CREATE TABLE IF NOT EXISTS public.interview_questions');
+    expect(sql).toContain('CREATE TABLE IF NOT EXISTS public.interview_assessments');
+    expect(sql).toContain('CREATE TABLE IF NOT EXISTS public.interview_scorecards');
+    expect(sql).toContain('CREATE TABLE IF NOT EXISTS public.interview_ai_feedbacks');
+    expect(sql).toContain(
+      'technical_correctness INT NOT NULL CHECK (technical_correctness BETWEEN 1 AND 5)'
+    );
+    expect(sql).toContain('is_advisory BOOLEAN NOT NULL DEFAULT true');
+    expect(sql).toContain('requires_human_review BOOLEAN NOT NULL DEFAULT true');
+    expect(sql).toContain('ALTER TABLE public.interview_questions ENABLE ROW LEVEL SECURITY;');
+    expect(sql).toContain('ALTER TABLE public.interview_assessments ENABLE ROW LEVEL SECURITY;');
+    expect(sql).toContain('ALTER TABLE public.interview_scorecards ENABLE ROW LEVEL SECURITY;');
+    expect(sql).toContain('ALTER TABLE public.interview_ai_feedbacks ENABLE ROW LEVEL SECURITY;');
+    expect(sql).toContain(
+      'CREATE POLICY interview_assessments_participant_select ON public.interview_assessments'
+    );
+    expect(sql).toContain(
+      'CREATE POLICY interview_scorecards_org_select ON public.interview_scorecards'
+    );
+  });
+
+  it('contains and validates migration 00027 reputation engine schema (F-144, BR-247..BR-254)', () => {
+    const file = path.join(migrationsDir, '00027_reputation_engine_schema.sql');
+    expect(fs.existsSync(file)).toBe(true);
+    const sql = fs.readFileSync(file, 'utf8');
+    expect(sql).toContain('CREATE TABLE IF NOT EXISTS public.reputation_scores');
+    expect(sql).toContain('CREATE TABLE IF NOT EXISTS public.reputation_signals');
+    expect(sql).toContain('CREATE TABLE IF NOT EXISTS public.reputation_history');
+    expect(sql).toContain('CREATE TABLE IF NOT EXISTS public.reputation_recovery_plans');
+    expect(sql).toContain('UNIQUE(user_id, context, domain)');
+    expect(sql).toContain('ALTER TABLE public.reputation_scores ENABLE ROW LEVEL SECURITY;');
+    expect(sql).toContain('ALTER TABLE public.reputation_signals ENABLE ROW LEVEL SECURITY;');
+    expect(sql).toContain('ALTER TABLE public.reputation_history ENABLE ROW LEVEL SECURITY;');
+    expect(sql).toContain(
+      'ALTER TABLE public.reputation_recovery_plans ENABLE ROW LEVEL SECURITY;'
+    );
+    expect(sql).toContain(
+      'CREATE POLICY reputation_signals_owner_select ON public.reputation_signals'
+    );
+    expect(sql).toContain(
+      'CREATE POLICY reputation_recovery_owner_all ON public.reputation_recovery_plans'
+    );
+  });
+
+  it('contains and validates migration 00028 warm introductions schema (F-121, BR-209..BR-216)', () => {
+    const file = path.join(migrationsDir, '00028_warm_introductions_schema.sql');
+    expect(fs.existsSync(file)).toBe(true);
+    const sql = fs.readFileSync(file, 'utf8');
+    expect(sql).toContain('CREATE TABLE IF NOT EXISTS public.warm_introduction_preferences');
+    expect(sql).toContain('CREATE TABLE IF NOT EXISTS public.warm_introduction_requests');
+    expect(sql).toContain(
+      "CHECK (status IN ('pending_introducer', 'approved', 'declined', 'completed', 'cancelled'))"
+    );
+    expect(sql).toContain('idx_warm_intro_requester');
+    expect(sql).toContain(
+      'ALTER TABLE public.warm_introduction_preferences ENABLE ROW LEVEL SECURITY;'
+    );
+    expect(sql).toContain(
+      'ALTER TABLE public.warm_introduction_requests ENABLE ROW LEVEL SECURITY;'
+    );
+    expect(sql).toContain(
+      'CREATE POLICY warm_intro_prefs_owner_all ON public.warm_introduction_preferences'
+    );
+    expect(sql).toContain(
+      'CREATE POLICY warm_intro_requests_participant_select ON public.warm_introduction_requests'
+    );
+  });
+
+  it('contains and validates migration 00029 referral requests schema (F-142, BR-233..BR-240)', () => {
+    const file = path.join(migrationsDir, '00029_referral_requests_schema.sql');
+    expect(fs.existsSync(file)).toBe(true);
+    const sql = fs.readFileSync(file, 'utf8');
+    expect(sql).toContain('CREATE TABLE IF NOT EXISTS public.referral_requests');
+    expect(sql).toContain('CREATE TABLE IF NOT EXISTS public.referral_outcomes');
+    expect(sql).toContain('pitch VARCHAR(300) NOT NULL');
+    expect(sql).toContain('reward_xp INTEGER NOT NULL DEFAULT 500');
+    expect(sql).toContain('idx_referral_requests_candidate');
+    expect(sql).toContain('idx_referral_outcomes_org');
+    expect(sql).toContain('ALTER TABLE public.referral_requests ENABLE ROW LEVEL SECURITY;');
+    expect(sql).toContain('ALTER TABLE public.referral_outcomes ENABLE ROW LEVEL SECURITY;');
+    expect(sql).toContain(
+      'CREATE POLICY referral_requests_candidate_select ON public.referral_requests'
+    );
+    expect(sql).toContain(
+      'CREATE POLICY referral_outcomes_participant_select ON public.referral_outcomes'
+    );
+  });
+
+  it('contains and validates migration 00030 activity and contributions schema (F-146)', () => {
+    const file = path.join(migrationsDir, '00030_activity_contributions_schema.sql');
+    expect(fs.existsSync(file)).toBe(true);
+    const sql = fs.readFileSync(file, 'utf8');
+    expect(sql).toContain('CREATE TABLE IF NOT EXISTS public.activity_events');
+    expect(sql).toContain('CREATE TABLE IF NOT EXISTS public.contribution_scores');
+    expect(sql).toContain(
+      'composite_score INTEGER NOT NULL DEFAULT 0 CHECK (composite_score >= 0 AND composite_score <= 100)'
+    );
+    expect(sql).toContain('idx_activity_events_occurred_at');
+    expect(sql).toContain('idx_contribution_scores_band');
+    expect(sql).toContain('ALTER TABLE public.activity_events ENABLE ROW LEVEL SECURITY;');
+    expect(sql).toContain('ALTER TABLE public.contribution_scores ENABLE ROW LEVEL SECURITY;');
+    expect(sql).toContain('CREATE POLICY activity_events_owner_all ON public.activity_events');
+    expect(sql).toContain(
+      'CREATE POLICY contribution_scores_owner_all ON public.contribution_scores'
+    );
+  });
+
   it('contains and validates migration 00031 instructor reputation schema (F-148)', () => {
     const migrationFile31 = path.join(migrationsDir, '00031_instructor_reputation_schema.sql');
     expect(fs.existsSync(migrationFile31)).toBe(true);
@@ -445,6 +704,195 @@ describe('Schema content authority (E-04, E-05) — SQL text assertions, does NO
     // Infrastructure table: service-role only, no user policies (least privilege).
     expect(sql).toContain('ALTER TABLE public.background_jobs ENABLE ROW LEVEL SECURITY;');
     expect(sql).not.toContain('CREATE POLICY');
+  });
+
+  it('contains and validates migration 00043 core persistence alignment (ADR-015)', () => {
+    const file = path.join(migrationsDir, '00043_core_persistence_alignment.sql');
+    expect(fs.existsSync(file)).toBe(true);
+    const sql = fs.readFileSync(file, 'utf8');
+    expect(sql).toContain('ADD CONSTRAINT chk_evidence_conflict_state');
+    expect(sql).toContain('ADD CONSTRAINT chk_jobs_status');
+    expect(sql).toContain('ADD CONSTRAINT chk_jobs_work_mode');
+    expect(sql).toContain('ADD CONSTRAINT chk_jobs_job_type');
+    expect(sql).toContain('ADD CONSTRAINT chk_jobs_salary_range');
+    expect(sql).toContain('DROP CONSTRAINT IF EXISTS job_applications_job_id_candidate_id_key');
+    expect(sql).toContain('CREATE UNIQUE INDEX IF NOT EXISTS uq_job_applications_one_active');
+    expect(sql).toContain('verified_work_histories_candidate_id_fkey');
+    expect(sql).toContain('employment_references_candidate_id_fkey');
+    expect(sql).toContain(
+      'ALTER TABLE public.employment_references ADD COLUMN IF NOT EXISTS token_hash CHAR(64)'
+    );
+    expect(sql).toContain('ALTER TABLE public.employment_references DROP COLUMN IF EXISTS token');
+    expect(sql).toContain('CREATE TABLE IF NOT EXISTS public.work_history_email_challenges');
+    expect(sql).toContain(
+      'ALTER TABLE public.work_history_email_challenges ENABLE ROW LEVEL SECURITY;'
+    );
+    expect(sql).toContain(
+      'CREATE UNIQUE INDEX IF NOT EXISTS uq_users_email_lower ON public.users (lower(email));'
+    );
+  });
+
+  it('contains and validates migration 00045 session revocation on password change', () => {
+    const file = path.join(migrationsDir, '00045_session_revocation.sql');
+    expect(fs.existsSync(file)).toBe(true);
+    const sql = fs.readFileSync(file, 'utf8');
+    expect(sql).toContain(
+      'ALTER TABLE public.users ADD COLUMN IF NOT EXISTS sessions_valid_after TIMESTAMPTZ;'
+    );
+    expect(sql).not.toMatch(/DROP TABLE|DELETE FROM|TRUNCATE/i);
+  });
+
+  it('contains and validates migration 00046 session sign-out revocation table (ASVS V3.3.1)', () => {
+    const file = path.join(migrationsDir, '00046_session_sign_out.sql');
+    expect(fs.existsSync(file)).toBe(true);
+    const sql = fs.readFileSync(file, 'utf8');
+    expect(sql).toContain('CREATE TABLE IF NOT EXISTS public.revoked_sessions');
+    expect(sql).toContain('REFERENCES public.users(id) ON DELETE CASCADE');
+    expect(sql).toContain('CREATE INDEX IF NOT EXISTS idx_revoked_sessions_expires_at');
+    expect(sql).toContain('ALTER TABLE public.revoked_sessions ENABLE ROW LEVEL SECURITY;');
+    expect(sql).not.toContain('CREATE POLICY');
+  });
+
+  it('contains and validates migration 00047 private data RLS hardening', () => {
+    const file = path.join(migrationsDir, '00047_private_data_rls_hardening.sql');
+    expect(fs.existsSync(file)).toBe(true);
+    const sql = fs.readFileSync(file, 'utf8');
+    expect(sql).toContain(
+      'CREATE OR REPLACE FUNCTION public.is_message_thread_participant(target_thread_id UUID)'
+    );
+    expect(sql).toContain('SECURITY DEFINER');
+    expect(sql).toContain("SET search_path = ''");
+    expect(sql).toContain(
+      'REVOKE ALL ON FUNCTION public.is_message_thread_participant(UUID) FROM PUBLIC, anon;'
+    );
+    expect(sql).toContain(
+      'GRANT EXECUTE ON FUNCTION public.is_message_thread_participant(UUID) TO authenticated;'
+    );
+    expect(sql).toContain(
+      'REVOKE INSERT ON public.thread_participants FROM PUBLIC, anon, authenticated;'
+    );
+    expect(sql).toContain(
+      'REVOKE UPDATE ON public.notifications FROM PUBLIC, anon, authenticated;'
+    );
+    expect(sql).toContain(
+      'GRANT UPDATE (is_read, read_at) ON public.notifications TO authenticated;'
+    );
+    expect(sql).toContain('ALTER TABLE public.message_threads ENABLE ROW LEVEL SECURITY;');
+    expect(sql).toContain('ALTER TABLE public.thread_participants ENABLE ROW LEVEL SECURITY;');
+    expect(sql).toContain('ALTER TABLE public.messages ENABLE ROW LEVEL SECURITY;');
+    expect(sql).toContain('ALTER TABLE public.notifications ENABLE ROW LEVEL SECURITY;');
+    expect(sql).toContain('ALTER TABLE public.notification_preferences ENABLE ROW LEVEL SECURITY;');
+  });
+
+  it('contains and validates migration 00048 notification preferences RLS correlation fix', () => {
+    const file = path.join(migrationsDir, '00048_notification_preferences_rls_scope.sql');
+    expect(fs.existsSync(file)).toBe(true);
+    const sql = fs.readFileSync(file, 'utf8');
+    expect(sql).toContain('CREATE POLICY notification_preferences_select_policy');
+    expect(sql).toContain('CREATE POLICY notification_preferences_insert_policy');
+    expect(sql).toContain('CREATE POLICY notification_preferences_update_policy');
+    expect(sql).toContain('WHERE p.id = notification_preferences.user_id');
+  });
+
+  it('contains and validates migration 00049 worker liveness table', () => {
+    const file = path.join(migrationsDir, '00049_worker_liveness.sql');
+    expect(fs.existsSync(file)).toBe(true);
+    const sql = fs.readFileSync(file, 'utf8');
+    expect(sql).toContain('CREATE TABLE IF NOT EXISTS public.worker_health');
+    expect(sql).toContain('id SMALLINT PRIMARY KEY CHECK (id = 1)');
+    expect(sql).toContain('ALTER TABLE public.worker_health ENABLE ROW LEVEL SECURITY;');
+    expect(sql).toContain('REVOKE ALL ON public.worker_health FROM PUBLIC;');
+    expect(sql).not.toContain('CREATE POLICY');
+  });
+
+  it('contains and validates migration 00050 admin audit logs table (F-17, BR-067)', () => {
+    const file = path.join(migrationsDir, '00050_admin_audit_logs.sql');
+    expect(fs.existsSync(file)).toBe(true);
+    const sql = fs.readFileSync(file, 'utf8');
+    expect(sql).toContain('CREATE TABLE IF NOT EXISTS public.admin_audit_logs');
+    expect(sql).toContain('idx_admin_audit_logs_created_at');
+    expect(sql).toContain('ALTER TABLE public.admin_audit_logs ENABLE ROW LEVEL SECURITY;');
+    expect(sql).toContain('REVOKE ALL ON public.admin_audit_logs FROM PUBLIC;');
+    expect(sql).not.toContain('CREATE POLICY');
+  });
+
+  it('contains and validates migration 00051 durable feature flags table (F-35)', () => {
+    const file = path.join(migrationsDir, '00051_feature_flags.sql');
+    expect(fs.existsSync(file)).toBe(true);
+    const sql = fs.readFileSync(file, 'utf8');
+    expect(sql).toContain('CREATE TABLE IF NOT EXISTS public.feature_flags');
+    expect(sql).toContain('FEATURE_LMS');
+    expect(sql).toContain('FEATURE_CODE_ARENA');
+    expect(sql).toContain('ON CONFLICT (key) DO NOTHING');
+    expect(sql).toContain('ALTER TABLE public.feature_flags ENABLE ROW LEVEL SECURITY;');
+    expect(sql).toContain('REVOKE ALL ON public.feature_flags FROM PUBLIC;');
+    expect(sql).not.toContain('CREATE POLICY');
+  });
+
+  it('contains and validates migration 00052 billing persistence and Stripe linkage (F-16)', () => {
+    const file = path.join(migrationsDir, '00052_billing_persistence_and_stripe.sql');
+    expect(fs.existsSync(file)).toBe(true);
+    const sql = fs.readFileSync(file, 'utf8');
+    expect(sql).toContain('CREATE UNIQUE INDEX IF NOT EXISTS uq_subscriptions_user');
+    expect(sql).toContain('CREATE UNIQUE INDEX IF NOT EXISTS uq_subscriptions_stripe');
+    expect(sql).toContain('DROP CONSTRAINT IF EXISTS invoices_idempotency_key_key');
+    expect(sql).toContain('CREATE UNIQUE INDEX IF NOT EXISTS uq_invoices_user_idempotency');
+    expect(sql).toContain('CREATE UNIQUE INDEX IF NOT EXISTS uq_invoices_stripe');
+    expect(sql).toContain('CREATE UNIQUE INDEX IF NOT EXISTS uq_billing_events_provider_event');
+    expect(sql).toContain('CREATE TABLE IF NOT EXISTS public.stripe_customers');
+    expect(sql).toContain('ALTER TABLE public.stripe_customers ENABLE ROW LEVEL SECURITY;');
+    expect(sql).toContain('REVOKE ALL ON public.stripe_customers FROM PUBLIC;');
+  });
+
+  it('contains and validates migration 00053 billing role grants hardening', () => {
+    const file = path.join(migrationsDir, '00053_billing_role_grants_hardening.sql');
+    expect(fs.existsSync(file)).toBe(true);
+    const sql = fs.readFileSync(file, 'utf8');
+    expect(sql).toContain('REVOKE ALL ON public.stripe_customers FROM anon, authenticated;');
+    expect(sql).toContain(
+      'REVOKE INSERT, UPDATE, DELETE ON public.subscriptions FROM anon, authenticated;'
+    );
+    expect(sql).toContain(
+      'REVOKE INSERT, UPDATE, DELETE ON public.invoices FROM anon, authenticated;'
+    );
+    expect(sql).toContain(
+      'REVOKE INSERT, UPDATE, DELETE ON public.entitlements FROM anon, authenticated;'
+    );
+    expect(sql).toContain(
+      'REVOKE INSERT, UPDATE, DELETE ON public.billing_events FROM anon, authenticated;'
+    );
+  });
+
+  it('contains and validates migration 00054 repoint auth.users foreign keys to public.users', () => {
+    const file = path.join(migrationsDir, '00054_repoint_auth_users_foreign_keys.sql');
+    expect(fs.existsSync(file)).toBe(true);
+    const sql = fs.readFileSync(file, 'utf8');
+    expect(sql).toContain("IF to_regclass('auth.users') IS NULL THEN");
+    expect(sql).toContain("c.confrelid = 'auth.users'::regclass");
+    expect(sql).toContain("c.connamespace = 'public'::regnamespace");
+    expect(sql).toContain(
+      'ALTER TABLE %s ADD CONSTRAINT %I FOREIGN KEY (%I) REFERENCES public.users(id) ON DELETE %s'
+    );
+  });
+
+  it('contains and validates migration 00055 certificate revocations RLS and grant revocation', () => {
+    const file = path.join(migrationsDir, '00055_certificate_revocations_rls.sql');
+    expect(fs.existsSync(file)).toBe(true);
+    const sql = fs.readFileSync(file, 'utf8');
+    expect(sql).toContain('ALTER TABLE public.certificate_revocations ENABLE ROW LEVEL SECURITY;');
+    expect(sql).toContain('REVOKE ALL ON public.certificate_revocations FROM anon, authenticated;');
+    expect(sql).not.toContain('CREATE POLICY');
+  });
+
+  it('contains and validates migration 00056 application drafts durable hardening (F-36)', () => {
+    const file = path.join(migrationsDir, '00056_application_drafts_durable.sql');
+    expect(fs.existsSync(file)).toBe(true);
+    const sql = fs.readFileSync(file, 'utf8');
+    expect(sql).toContain('DROP CONSTRAINT IF EXISTS application_drafts_resume_id_fkey');
+    expect(sql).toContain('REVOKE ALL ON public.application_drafts FROM anon, authenticated;');
+    expect(sql).toContain(
+      'REVOKE ALL ON public.application_draft_versions FROM anon, authenticated;'
+    );
   });
 });
 
@@ -723,5 +1171,21 @@ describe('Generic per-migration RLS rule (GAP-085)', () => {
       .filter(([table]) => !protectedTables.has(table) && !rlsExceptions.has(table))
       .map(([table, file]) => `${table} (${file})`);
     expect(missing).toEqual([]);
+  });
+
+  it('references every migration SQL file explicitly in this test suite (GAP-085)', () => {
+    const dir = path.resolve('supabase/migrations');
+    const files = fs
+      .readdirSync(dir)
+      .filter((name) => name.endsWith('.sql'))
+      .sort();
+    expect(files.length).toBeGreaterThanOrEqual(68);
+
+    const testSource = fs.readFileSync(
+      path.resolve('tests/unit/database-migrations.test.ts'),
+      'utf8'
+    );
+    const unnamed = files.filter((filename) => !testSource.includes(filename));
+    expect(unnamed).toEqual([]);
   });
 });

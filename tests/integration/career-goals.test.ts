@@ -148,14 +148,26 @@ describe('Career goal (TS-13)', () => {
   });
 
   it('validates the title, clears the goal and needs a session', async () => {
-    expect((await call(app, 'PUT', '/api/v1/goals/mine', candidate, { title: 'x' })).status).toBe(
-      400
-    );
-    expect(
-      (await call(app, 'PUT', '/api/v1/goals/mine', candidate, { title: 'ok', extra: 1 })).status
-    ).toBe(400);
+    const shortTitle = await call(app, 'PUT', '/api/v1/goals/mine', candidate, { title: 'x' });
+    expect(shortTitle.status).toBe(400);
+    expect(shortTitle.body.error.code).toBe('VALIDATION_FAILED');
+    expect(shortTitle.body.error.message).toContain('failed schema validation');
+
+    const extraField = await call(app, 'PUT', '/api/v1/goals/mine', candidate, {
+      title: 'ok',
+      extra: 1,
+    });
+    expect(extraField.status).toBe(400);
+    expect(extraField.body.error.code).toBe('VALIDATION_FAILED');
+    expect(extraField.body.error.message).toContain('failed schema validation');
+
     expect((await call(app, 'DELETE', '/api/v1/goals/mine', candidate)).status).toBe(204);
     expect((await goal()).body).toEqual({ goal: null, plan: null });
-    expect((await app.inject({ method: 'GET', url: '/api/v1/goals/mine' })).statusCode).toBe(401);
+
+    const unauth = await app.inject({ method: 'GET', url: '/api/v1/goals/mine' });
+    expect(unauth.statusCode).toBe(401);
+    const unauthBody = JSON.parse(unauth.body);
+    expect(unauthBody.error.code).toBe('UNAUTHENTICATED');
+    expect(unauthBody.error.message).toContain('Missing or malformed Authorization header');
   });
 });

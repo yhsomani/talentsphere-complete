@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="222" viewBox="0 0 900 222" style="background:#0f172a;font-family:system-ui,sans-serif">
+  <text x="24" y="34" fill="#38bdf8" font-size="18" font-weight="bold">05-dependencies</text>
+  <rect x="24" y="56" width="852" height="38" rx="6" fill="#1e293b" stroke="#334155"/>
+  <text x="40" y="80" fill="#f8fafc" font-size="14">apps/web -&gt; contracts, ui</text>
+  <rect x="24" y="106" width="852" height="38" rx="6" fill="#1e293b" stroke="#334155"/>
+  <text x="40" y="130" fill="#f8fafc" font-size="14">apps/api -&gt; contracts, domain, observability, config</text>
+  <rect x="24" y="156" width="852" height="38" rx="6" fill="#1e293b" stroke="#334155"/>
+  <text x="40" y="180" fill="#f8fafc" font-size="14">apps/worker -&gt; domain, observability, config</text>
+</svg>

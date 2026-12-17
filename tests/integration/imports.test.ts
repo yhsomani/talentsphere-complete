@@ -110,10 +110,18 @@ describe('Profile import v1 (TS-08)', () => {
   });
 
   it('keeps an import private to its owner', async () => {
-    expect((await call('GET', `/api/v1/imports/${first.id}`, otherToken)).status).toBe(404);
-    expect(
-      (await call('POST', `/api/v1/imports/${first.id}/commit`, otherToken, { accept: [] })).status
-    ).toBe(404);
+    const getOther = await call('GET', `/api/v1/imports/${first.id}`, otherToken);
+    expect(getOther.status).toBe(404);
+    expect(getOther.body.error.code).toBe('NOT_FOUND');
+    expect(getOther.body.error.message).toContain('Import not found');
+
+    const commitOther = await call('POST', `/api/v1/imports/${first.id}/commit`, otherToken, {
+      accept: [],
+    });
+    expect(commitOther.status).toBe(404);
+    expect(commitOther.body.error.code).toBe('NOT_FOUND');
+    expect(commitOther.body.error.message).toContain('Import not found');
+
     expect((await call('GET', '/api/v1/imports', otherToken)).body.imports).toEqual([]);
   });
 
@@ -125,6 +133,8 @@ describe('Profile import v1 (TS-08)', () => {
       accept: [{ itemId: broken.id }],
     });
     expect(res.status).toBe(422);
+    expect(res.body.error.code).toBe('VALIDATION_FAILED');
+    expect(res.body.error.message).toContain('need fixing first');
   });
 
   it('confirms the chosen entries, with an edit, as unverified claims that name their source', async () => {
@@ -167,9 +177,12 @@ describe('Profile import v1 (TS-08)', () => {
     expect(skills.map((s) => s.slug).sort()).toEqual(['react', 'typescript']);
 
     // Confirming twice is refused, not repeated.
-    expect(
-      (await call('POST', `/api/v1/imports/${first.id}/commit`, token, { accept: [] })).status
-    ).toBe(409);
+    const repeatCommit = await call('POST', `/api/v1/imports/${first.id}/commit`, token, {
+      accept: [],
+    });
+    expect(repeatCommit.status).toBe(409);
+    expect(repeatCommit.body.error.code).toBe('CONFLICT');
+    expect(repeatCommit.body.error.message).toContain('already been confirmed or undone');
   });
 
   let second: View;
@@ -185,6 +198,8 @@ describe('Profile import v1 (TS-08)', () => {
       accept: [{ itemId: dup.id }],
     });
     expect(commit.status).toBe(409);
+    expect(commit.body.error.code).toBe('CONFLICT');
+    expect(commit.body.error.message).toContain('already on your profile');
     expect(commit.body.error?.details?.reason ?? JSON.stringify(commit.body)).toContain(
       'profile_changed'
     );
@@ -192,8 +207,15 @@ describe('Profile import v1 (TS-08)', () => {
 
   it('discards an unconfirmed import', async () => {
     expect((await call('DELETE', `/api/v1/imports/${second.id}`, token)).status).toBe(200);
-    expect((await call('GET', `/api/v1/imports/${second.id}`, token)).status).toBe(404);
-    expect((await call('DELETE', `/api/v1/imports/${first.id}`, token)).status).toBe(409);
+    const afterDiscard = await call('GET', `/api/v1/imports/${second.id}`, token);
+    expect(afterDiscard.status).toBe(404);
+    expect(afterDiscard.body.error.code).toBe('NOT_FOUND');
+    expect(afterDiscard.body.error.message).toContain('Import not found');
+
+    const discardConfirmed = await call('DELETE', `/api/v1/imports/${first.id}`, token);
+    expect(discardConfirmed.status).toBe(409);
+    expect(discardConfirmed.body.error.code).toBe('CONFLICT');
+    expect(discardConfirmed.body.error.message).toContain('confirmed import is undone');
   });
 
   it('undo removes every record and signal the import created (§10.4 case 5)', async () => {
@@ -206,7 +228,10 @@ describe('Profile import v1 (TS-08)', () => {
     ).toHaveLength(0);
     expect((await call('GET', '/api/v1/evidence/mine', token)).body.evidence).toHaveLength(0);
     expect((await call('GET', '/api/v1/skills/profile/me', token)).body.skills).toEqual([]);
-    expect((await call('POST', `/api/v1/imports/${first.id}/undo`, token)).status).toBe(409);
+    const repeatUndo = await call('POST', `/api/v1/imports/${first.id}/undo`, token);
+    expect(repeatUndo.status).toBe(409);
+    expect(repeatUndo.body.error.code).toBe('CONFLICT');
+    expect(repeatUndo.body.error.message).toContain('Only a confirmed import can be undone');
   });
 
   it('will not undo a role that has since been given a reference', async () => {
@@ -231,6 +256,8 @@ describe('Profile import v1 (TS-08)', () => {
     expect(ref.status).toBe(201);
     const undo = await call('POST', `/api/v1/imports/${view.id}/undo`, token);
     expect(undo.status).toBe(409);
+    expect(undo.body.error.code).toBe('CONFLICT');
+    expect(undo.body.error.message).toContain('verified or used since');
     expect(
       (await call('GET', `/api/v1/candidates/${userId}/work-history`, token)).body.workHistories
     ).toHaveLength(1);
@@ -243,21 +270,38 @@ describe('Profile import v1 (TS-08)', () => {
     expect(tpl.raw.body.split('\n')[0]).toBe(
       'company,title,employment_type,start_date,end_date,description'
     );
-    expect((await call('GET', '/api/v1/imports/templates/json_resume', token)).status).toBe(400);
+    const badTpl = await call('GET', '/api/v1/imports/templates/json_resume', token);
+    expect(badTpl.status).toBe(400);
+    expect(badTpl.body.error.code).toBe('VALIDATION_FAILED');
+    expect(badTpl.body.error.message).toContain('failed schema validation');
 
     const wrong = await start(token, 'csv_skills', 'skill_name\nTypeScript\n');
     expect(wrong.status).toBe(422);
-    expect(JSON.stringify(wrong.body)).toContain('the name column is missing');
+    expect(wrong.body.error.code).toBe('VALIDATION_FAILED');
+    expect(wrong.body.error.message).toContain('the name column is missing');
+
     const notJson = await start(token, 'json_resume', '{not json');
-    expect(JSON.stringify(notJson.body)).toContain('not valid JSON');
+    expect(notJson.status).toBe(422);
+    expect(notJson.body.error.code).toBe('VALIDATION_FAILED');
+    expect(notJson.body.error.message).toContain('not valid JSON');
+
     const empty = await start(token, 'json_resume', '{"basics":{"name":"x"}}');
-    expect(JSON.stringify(empty.body)).toContain('could not find profile data');
+    expect(empty.status).toBe(422);
+    expect(empty.body.error.code).toBe('VALIDATION_FAILED');
+    expect(empty.body.error.message).toContain('could not find profile data');
+
     const many = await start(
       token,
       'csv_skills',
       `name\n${Array.from({ length: 301 }, (_, i) => `skill ${i}`).join('\n')}\n`
     );
-    expect(JSON.stringify(many.body)).toContain('at most 300');
-    expect((await call('GET', '/api/v1/imports', 'not-a-token')).status).toBe(401);
+    expect(many.status).toBe(422);
+    expect(many.body.error.code).toBe('VALIDATION_FAILED');
+    expect(many.body.error.message).toContain('at most 300');
+
+    const badToken = await call('GET', '/api/v1/imports', 'not-a-token');
+    expect(badToken.status).toBe(401);
+    expect(badToken.body.error.code).toBe('UNAUTHENTICATED');
+    expect(badToken.body.error.message).toContain('expired or is no longer valid');
   });
 });

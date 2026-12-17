@@ -92,15 +92,30 @@ describe('File uploads (ADR-020)', () => {
   });
 
   it('refuses a wrong type, a renamed file, an infected file and a body over the limit', async () => {
-    expect((await upload(app, owner, pdf, 'image/png')).statusCode).toBe(422);
-    expect((await upload(app, owner, Buffer.from('MZ\x90\x00'))).statusCode).toBe(422);
+    const wrongType = await upload(app, owner, pdf, 'image/png');
+    expect(wrongType.statusCode).toBe(422);
+    expect(JSON.parse(wrongType.body).error.code).toBe('VALIDATION_FAILED');
+    expect(JSON.parse(wrongType.body).error.message).toContain('A resume file must be one of');
+
+    const renamed = await upload(app, owner, Buffer.from('MZ\x90\x00'));
+    expect(renamed.statusCode).toBe(422);
+    expect(JSON.parse(renamed.body).error.code).toBe('VALIDATION_FAILED');
+    expect(JSON.parse(renamed.body).error.message).toContain('content is not application/pdf');
+
     const infected = await upload(app, owner, Buffer.from('%PDF-1.7 EICAR'));
     expect(infected.statusCode).toBe(422);
+    expect(JSON.parse(infected.body).error.code).toBe('VALIDATION_FAILED');
     expect(JSON.parse(infected.body).error.message).toContain('malware scan');
+
     const huge = await upload(app, owner, Buffer.concat([pdf, Buffer.alloc(5 * 1024 * 1024)]));
     expect(huge.statusCode).toBe(413);
+    expect(JSON.parse(huge.body).error.code).toBe('REQUEST_FAILED');
+    expect(JSON.parse(huge.body).error.message).toMatch(/too large/i);
+
     const badQuery = await upload(app, owner, pdf, 'application/pdf', 'purpose=avatar&name=x');
     expect(badQuery.statusCode).toBe(400);
+    expect(JSON.parse(badQuery.body).error.code).toBe('VALIDATION_FAILED');
+    expect(JSON.parse(badQuery.body).error.message).toContain('failed schema validation');
   });
 
   it('reads the file only through a signed link that expires', async () => {
@@ -121,9 +136,16 @@ describe('File uploads (ADR-020)', () => {
     const forged = url.replace(/signature=[0-9a-f]/, (m: string) =>
       m.endsWith('0') ? m.slice(0, -1) + '1' : m.slice(0, -1) + '0'
     );
-    expect((await app.inject({ method: 'GET', url: forged })).statusCode).toBe(403);
+    const forgedRes = await app.inject({ method: 'GET', url: forged });
+    expect(forgedRes.statusCode).toBe(403);
+    expect(JSON.parse(forgedRes.body).error.code).toBe('FORBIDDEN');
+    expect(JSON.parse(forgedRes.body).error.message).toContain('not valid or has expired');
+
     const expired = url.replace(/expires=\d+/, 'expires=1000');
-    expect((await app.inject({ method: 'GET', url: expired })).statusCode).toBe(403);
+    const expiredRes = await app.inject({ method: 'GET', url: expired });
+    expect(expiredRes.statusCode).toBe(403);
+    expect(JSON.parse(expiredRes.body).error.code).toBe('FORBIDDEN');
+    expect(JSON.parse(expiredRes.body).error.message).toContain('not valid or has expired');
   });
 
   it('hides a file from everyone but its owner, and deletes it with its bytes', async () => {
@@ -132,7 +154,10 @@ describe('File uploads (ADR-020)', () => {
       ['GET', `/api/v1/files/${fileId}/url`],
       ['DELETE', `/api/v1/files/${fileId}`],
     ] as const) {
-      expect((await app.inject({ method, url, headers: auth })).statusCode).toBe(404);
+      const res = await app.inject({ method, url, headers: auth });
+      expect(res.statusCode).toBe(404);
+      expect(JSON.parse(res.body).error.code).toBe('NOT_FOUND');
+      expect(JSON.parse(res.body).error.message).toContain('File not found');
     }
     const listed = await app.inject({ method: 'GET', url: '/api/v1/files', headers: auth });
     expect(JSON.parse(listed.body).files).toEqual([]);

@@ -2,6 +2,8 @@
 
 **Authoritative hosted Supabase project:** `qidckctwrkxyiwworchd` (`talentsphere-production`, `ap-south-1`).
 
+**Hosted migration status (`GAP-021`):** See [`docs/engineering/HOSTED_SUPABASE.md`](../../docs/engineering/HOSTED_SUPABASE.md) for the authoritative hosted adapter procedure and ledger status. As recorded there for project `qidckctwrkxyiwworchd`, migrations `00001`–`00055` (along with `supabase/hosted/01_org_aliases.sql` and `supabase/hosted/02_data_api_lockdown.sql`) are recorded as applied, while repository migrations `00056`–`00068` are **unapplied** on the hosted project. Hosted SQL execution (`R-12`/`R-13`) remains owner-gated and blocked until the reviewed hosted adapter catches up to repository head `00068`.
+
 No previous Supabase projects are configured or supported by this deployment profile.
 
 ## Running on Oracle without another PostgreSQL server

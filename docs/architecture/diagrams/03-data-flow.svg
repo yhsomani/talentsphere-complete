@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="546" viewBox="0 0 900 546" style="background:#0f172a;font-family:system-ui,sans-serif">
+  <text x="24" y="34" fill="#38bdf8" font-size="18" font-weight="bold">03-data-flow</text>
+  <rect x="24" y="56" width="852" height="38" rx="6" fill="#1e293b" stroke="#334155"/>
+  <text x="40" y="80" fill="#f8fafc" font-size="14">Goal (F-91)</text>
+  <rect x="24" y="106" width="852" height="38" rx="6" fill="#1e293b" stroke="#334155"/>
+  <text x="40" y="130" fill="#f8fafc" font-size="14">Gap &amp; Skills (F-84)</text>
+  <rect x="24" y="156" width="852" height="38" rx="6" fill="#1e293b" stroke="#334155"/>
+  <text x="40" y="180" fill="#f8fafc" font-size="14">Learn (F-07)</text>
+  <rect x="24" y="206" width="852" height="38" rx="6" fill="#1e293b" stroke="#334155"/>
+  <text x="40" y="230" fill="#f8fafc" font-size="14">Prove (F-08)</text>
+  <rect x="24" y="256" width="852" height="38" rx="6" fill="#1e293b" stroke="#334155"/>
+  <text x="40" y="280" fill="#f8fafc" font-size="14">Evidence (F-96)</text>
+  <rect x="24" y="306" width="852" height="38" rx="6" fill="#1e293b" stroke="#334155"/>
+  <text x="40" y="330" fill="#f8fafc" font-size="14">Verify (F-52/F-94)</text>
+  <rect x="24" y="356" width="852" height="38" rx="6" fill="#1e293b" stroke="#334155"/>
+  <text x="40" y="380" fill="#f8fafc" font-size="14">Match (F-04/F-32)</text>
+  <rect x="24" y="406" width="852" height="38" rx="6" fill="#1e293b" stroke="#334155"/>
+  <text x="40" y="430" fill="#f8fafc" font-size="14">Apply (F-36)</text>
+  <rect x="24" y="456" width="852" height="38" rx="6" fill="#1e293b" stroke="#334155"/>
+  <text x="40" y="480" fill="#f8fafc" font-size="14">ATS &amp; Offer (F-05/F-06)</text>
+</svg>

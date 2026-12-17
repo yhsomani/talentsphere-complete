@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="330" viewBox="0 0 900 330" style="background:#0f172a;font-family:system-ui,sans-serif">
+  <text x="24" y="34" fill="#38bdf8" font-size="18" font-weight="bold">02-technical-architecture</text>
+  <rect x="24" y="56" width="852" height="38" rx="6" fill="#1e293b" stroke="#334155"/>
+  <text x="40" y="80" fill="#f8fafc" font-size="14">apps/web (React 19 + Vite PWA)</text>
+  <rect x="24" y="106" width="852" height="38" rx="6" fill="#1e293b" stroke="#334155"/>
+  <text x="40" y="130" fill="#f8fafc" font-size="14">apps/api (Fastify 5 Single-Writer)</text>
+  <rect x="24" y="156" width="852" height="38" rx="6" fill="#1e293b" stroke="#334155"/>
+  <text x="40" y="180" fill="#f8fafc" font-size="14">PostgreSQL (119 Tables / 68 Migrations)</text>
+  <rect x="24" y="206" width="852" height="38" rx="6" fill="#1e293b" stroke="#334155"/>
+  <text x="40" y="230" fill="#f8fafc" font-size="14">apps/worker (Claim Loop + Email)</text>
+  <rect x="24" y="256" width="852" height="38" rx="6" fill="#1e293b" stroke="#334155"/>
+  <text x="40" y="280" fill="#f8fafc" font-size="14">ClamAV / Stripe / Brevo</text>
+</svg>

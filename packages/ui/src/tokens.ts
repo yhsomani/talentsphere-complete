@@ -193,3 +193,9 @@ export const breakpoints = {
   xl: '1280px',
   '2xl': '1536px',
 } as const;
+
+export const focus = {
+  ring: `0 0 0 2px ${colors.surface.raised}, 0 0 0 4px ${colors.primary[600]}`,
+  inputRing: `0 0 0 3px ${colors.primary[100]}`,
+  inputErrorRing: `0 0 0 3px ${colors.semantic.errorRing}`,
+} as const;

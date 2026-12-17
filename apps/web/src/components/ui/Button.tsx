@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { colors, motion, radius } from '@talentsphere/ui';
+import { colors, focus, motion, radius } from '@talentsphere/ui';
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'secondary' | 'outline' | 'ghost';
@@ -111,10 +111,7 @@ const useButtonSurface = (
   const v = variantStyles[variant];
   const interactive = !isDisabled;
   const stateOverlay = interactive && hovered ? v.hover : {};
-  const focusRing =
-    interactive && focused
-      ? { boxShadow: `0 0 0 2px ${colors.surface.raised}, 0 0 0 4px ${colors.primary[600]}` }
-      : {};
+  const focusRing = interactive && focused ? { boxShadow: focus.ring } : {};
 
   const handlers = {
     onMouseEnter: () => {

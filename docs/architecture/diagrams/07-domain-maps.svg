@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="384" viewBox="0 0 900 384" style="background:#0f172a;font-family:system-ui,sans-serif">
+  <text x="24" y="34" fill="#38bdf8" font-size="18" font-weight="bold">07-domain-maps</text>
+  <rect x="24" y="56" width="852" height="38" rx="6" fill="#1e293b" stroke="#334155"/>
+  <text x="40" y="80" fill="#f8fafc" font-size="14">D1: F-01, F-12, F-13, F-26, F-52</text>
+  <rect x="24" y="106" width="852" height="38" rx="6" fill="#1e293b" stroke="#334155"/>
+  <text x="40" y="130" fill="#f8fafc" font-size="14">D2: F-84, F-91, F-94, F-96</text>
+  <rect x="24" y="156" width="852" height="38" rx="6" fill="#1e293b" stroke="#334155"/>
+  <text x="40" y="180" fill="#f8fafc" font-size="14">D3: F-07 | D4: F-08, F-88, F-45</text>
+  <rect x="24" y="206" width="852" height="38" rx="6" fill="#1e293b" stroke="#334155"/>
+  <text x="40" y="230" fill="#f8fafc" font-size="14">D5: F-04, F-05, F-06, F-32, F-36</text>
+  <rect x="24" y="256" width="852" height="38" rx="6" fill="#1e293b" stroke="#334155"/>
+  <text x="40" y="280" fill="#f8fafc" font-size="14">D6: F-09, F-22 | D7: F-10, F-14</text>
+  <rect x="24" y="306" width="852" height="38" rx="6" fill="#1e293b" stroke="#334155"/>
+  <text x="40" y="330" fill="#f8fafc" font-size="14">D8: F-11 | D9: F-40 | D10: F-16, F-17, F-42</text>
+</svg>

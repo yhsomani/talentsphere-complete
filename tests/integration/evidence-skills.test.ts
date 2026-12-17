@@ -184,6 +184,9 @@ describe('Evidence Graph & Skills Taxonomy Integration Suite (F-96, F-84)', () =
       payload: { verificationLevel: 'peer_reviewed' },
     });
     expect(strangerVerify.statusCode).toBe(403);
+    const strangerVerifyBody = JSON.parse(strangerVerify.body);
+    expect(strangerVerifyBody.error.code).toBe('FORBIDDEN');
+    expect(strangerVerifyBody.error.message).toContain('Peer review needs a recorded relationship');
 
     const role = await app.inject({
       method: 'POST',
@@ -356,6 +359,9 @@ describe('Evidence Graph & Skills Taxonomy Integration Suite (F-96, F-84)', () =
       payload: { verificationLevel: 'peer_reviewed' },
     });
     expect(review.statusCode).toBe(403);
+    const reviewBody = JSON.parse(review.body);
+    expect(reviewBody.error.code).toBe('FORBIDDEN');
+    expect(reviewBody.error.message).toContain('Peer review needs a recorded relationship');
   });
 
   it('refuses disputes from unrelated accounts and lets the owner revoke (G-01, G-02, G-25)', async () => {
@@ -407,6 +413,11 @@ describe('Evidence Graph & Skills Taxonomy Integration Suite (F-96, F-84)', () =
         payload: { reason: 'Not convinced.' },
       });
       expect(res.statusCode).toBe(403);
+      const body = JSON.parse(res.body);
+      expect(body.error.code).toBe('FORBIDDEN');
+      expect(body.error.message).toContain(
+        action === 'dispute' ? 'may dispute it' : 'may revoke evidence'
+      );
     }
 
     const ownerRevoke = await app.inject({
@@ -497,12 +508,18 @@ describe('Evidence Graph & Skills Taxonomy Integration Suite (F-96, F-84)', () =
     expect((await act('dispute', adminToken, 'First dispute.')).statusCode).toBe(200);
     const secondDispute = await act('dispute', adminToken, 'Second dispute.');
     expect(secondDispute.statusCode).toBe(409);
+    const secondDisputeBody = JSON.parse(secondDispute.body);
+    expect(secondDisputeBody.error.code).toBe('CONFLICT');
+    expect(secondDisputeBody.error.message).toContain('already disputed');
 
     const firstRevoke = await act('revoke', candidateToken, 'First revocation.');
     expect(firstRevoke.statusCode).toBe(200);
     const firstStamp = JSON.parse(firstRevoke.body).evidence.metadata;
     const secondRevoke = await act('revoke', adminToken, 'Second revocation.');
     expect(secondRevoke.statusCode).toBe(409);
+    const secondRevokeBody = JSON.parse(secondRevoke.body);
+    expect(secondRevokeBody.error.code).toBe('CONFLICT');
+    expect(secondRevokeBody.error.message).toContain('already revoked');
 
     const mine = await app.inject({
       method: 'GET',
@@ -576,6 +593,9 @@ describe('Evidence Graph & Skills Taxonomy Integration Suite (F-96, F-84)', () =
       },
     });
     expect(nonAdminRes.statusCode).toBe(403);
+    const nonAdminBody = JSON.parse(nonAdminRes.body);
+    expect(nonAdminBody.error.code).toBe('UNAUTHORIZED');
+    expect(nonAdminBody.error.message).toContain('Platform Admin only');
 
     // 2. Admin creates canonical skills
     const k8sRes = await app.inject({

@@ -2,11 +2,11 @@
 
 > Historical report: findings, counts and executed checks below belong to the recorded revision/session. Current source references and inspection limits are in [the implementation inventory](../system-model/01-inventory-and-coverage.md). No historical pass is a fresh release certification.
 
-> **Superseded rows (checked 2026-11-30 against `d7e2610`).** The table below is unchanged; these rows no longer describe the code:
+> **Superseded rows (checked 2026-11-30 against `d7e2610`; updated 2026-12-17 for `GAP-110`).** The table below is unchanged; these rows no longer describe the code:
 >
 > - F-01: forgot/reset password is built ([ADR-019](../engineering/DECISIONS.md), migration 00058, `ForgotPasswordPage.tsx`, `ResetPasswordPage.tsx`), and the session is an httpOnly cookie. OAuth, account-email verification, refresh tokens and the age gate remain absent.
 > - F-08: no longer "broken". Submission returns `submitted` with score 0 and unverified evidence (`packages/domain/src/assessment.ts`); code is still not executed.
-> - F-12: the private upload API exists (`apps/api/src/file-routes.ts`, migration 00059, ADR-020). There is still no upload screen.
+> - F-12 / F-13: the private upload API exists (`apps/api/src/file-routes.ts`, migration 00059, ADR-020) and the résumé file upload, download and delete UI is now built in `apps/web/src/pages/ResumesPage.tsx` (ADR-039; verified by `tests/e2e/portfolio-resumes.spec.ts` and `tests/e2e/durability-sweep.spec.ts`).
 > - F-16: Stripe Checkout, Customer Portal and a signed webhook exist (`apps/api/src/billing-stripe.ts`, `stripe-gateway.ts`), off unless `BILLING_MODE=stripe`.
 
 ## A. Executive assessment

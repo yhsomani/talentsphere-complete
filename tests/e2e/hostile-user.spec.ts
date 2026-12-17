@@ -44,14 +44,19 @@ test.describe('hostile input on sign-up', () => {
         role: 'candidate',
       },
     });
-    test.skip(res.status() !== 201, 'the API refuses this name outright, which is also safe');
+    expect([201, 400, 422]).toContain(res.status());
     const body = await res.json();
-    await useSession(page, { ...body, email: body.user.email, password: PASSWORD });
-    await page.goto('/dashboard');
-    await expect(page.locator('h1')).toContainText('<img');
-    expect(
-      await page.evaluate(() => (window as unknown as { __xss?: number }).__xss)
-    ).toBeUndefined();
+    if (res.status() === 201) {
+      await useSession(page, { ...body, email: body.user.email, password: PASSWORD });
+      await page.goto('/dashboard');
+      await expect(page.locator('h1')).toContainText('<img');
+      expect(
+        await page.evaluate(() => (window as unknown as { __xss?: number }).__xss)
+      ).toBeUndefined();
+    } else {
+      expect(body.error).toBeTruthy();
+      expect(JSON.stringify(body)).not.toContain('<script');
+    }
   });
 
   test('a 10,000 character name and a SQL-looking email are refused without a crash', async ({

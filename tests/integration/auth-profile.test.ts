@@ -89,6 +89,7 @@ describe('Authentication & Profile Domain Integration (F-01, F-12)', () => {
       expect(response.statusCode).toBe(401);
       const body = JSON.parse(response.body);
       expect(body.error.code).toBe('UNAUTHENTICATED');
+      expect(body.error.message).toContain('Invalid email or password');
     });
   });
 
@@ -144,6 +145,7 @@ describe('Authentication & Profile Domain Integration (F-01, F-12)', () => {
       expect(res.statusCode).toBe(401);
       const body = JSON.parse(res.body);
       expect(body.error.code).toBe('UNAUTHENTICATED');
+      expect(body.error.message).toContain('Missing or malformed Authorization header');
     });
 
     it('retrieves own profile with valid token', async () => {
@@ -190,6 +192,7 @@ describe('Authentication & Profile Domain Integration (F-01, F-12)', () => {
       expect(res.statusCode).toBe(403);
       const body = JSON.parse(res.body);
       expect(body.error.code).toBe('FORBIDDEN');
+      expect(body.error.message).toContain('private or restricted');
     });
 
     it('enforces privacy boundary: recruiter CAN view recruiters_only profile', async () => {

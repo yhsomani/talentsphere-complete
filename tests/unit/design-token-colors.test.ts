@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { colors, radius, zIndex } from '../../packages/ui/src/index.js';
+import { colors, focus, radius, zIndex } from '../../packages/ui/src/index.js';
 
 // GAP-066: colours in the web app come from packages/ui/src/tokens.ts. A raw
 // colour in feature code drifts from the palette the next time it changes.
@@ -195,5 +195,27 @@ describe('web source uses colour tokens, not hex literals (GAP-066)', () => {
     });
     expect(checked).toBeGreaterThan(30);
     expect(outside).toEqual([]);
+  });
+
+  it('takes focus rings from the focus tokens (GAP-066)', () => {
+    expect(focus.ring).toBe(`0 0 0 2px ${colors.surface.raised}, 0 0 0 4px ${colors.primary[600]}`);
+    expect(focus.inputRing).toBe(`0 0 0 3px ${colors.primary[100]}`);
+    expect(focus.inputErrorRing).toBe(`0 0 0 3px ${colors.semantic.errorRing}`);
+
+    const button = readFileSync(join(webSrc, 'components/ui/Button.tsx'), 'utf8');
+    const input = readFileSync(join(webSrc, 'components/ui/Input.tsx'), 'utf8');
+    expect(button).toContain('focus.ring');
+    expect(input).toContain('focus.inputRing');
+    expect(input).toContain('focus.inputErrorRing');
+
+    const INLINE_RING = /boxShadow[^;\n]*0 0 0 /;
+    const inlineRings = sourceFiles(webSrc).flatMap((file) =>
+      readFileSync(file, 'utf8')
+        .split('\n')
+        .flatMap((line, i) =>
+          INLINE_RING.test(line) ? [`${relative(webSrc, file)}:${i + 1} ${line.trim()}`] : []
+        )
+    );
+    expect(inlineRings).toEqual([]);
   });
 });

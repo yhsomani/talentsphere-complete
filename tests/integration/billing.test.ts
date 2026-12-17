@@ -66,6 +66,9 @@ describe('Billing, Subscriptions & Monetization Integration (F-16, Section 64, W
       url: '/api/v1/billing/subscription',
     });
     expect(resGet.statusCode).toBe(401);
+    const getBody = JSON.parse(resGet.body);
+    expect(getBody.error.code).toBe('UNAUTHENTICATED');
+    expect(getBody.error.message).toContain('Missing or malformed Authorization header');
 
     const resPost = await app.inject({
       method: 'POST',
@@ -73,6 +76,9 @@ describe('Billing, Subscriptions & Monetization Integration (F-16, Section 64, W
       payload: { planTier: 'candidate_pro' },
     });
     expect(resPost.statusCode).toBe(401);
+    const postBody = JSON.parse(resPost.body);
+    expect(postBody.error.code).toBe('UNAUTHENTICATED');
+    expect(postBody.error.message).toContain('Missing or malformed Authorization header');
   });
 
   it('returns default free subscription and baseline entitlements for new user', async () => {
@@ -193,6 +199,9 @@ describe('Billing, Subscriptions & Monetization Integration (F-16, Section 64, W
       payload: { planTier: 'candidate_pro', billingCycle: 'yearly', idempotencyKey },
     });
     expect(different.statusCode).toBe(409);
+    const diffBody = JSON.parse(different.body);
+    expect(diffBody.error.code).toBe('CONFLICT');
+    expect(diffBody.error.message).toContain('already used for a different plan or billing cycle');
 
     // Exactly one invoice exists: the conflicting replay created nothing.
     const invoices = await app.inject({ method: 'GET', url: '/api/v1/billing/invoices', headers });
@@ -320,6 +329,7 @@ describe('Billing without a payment processor (BILLING_MODE default)', () => {
       payload: { planTier: 'candidate_pro', billingCycle: 'monthly' },
     });
     expect(res.statusCode).toBe(503);
+    expect(res.json().error.code).toBe('SERVICE_UNAVAILABLE');
     expect(res.json().error.message).toContain('Paid plans are not available yet');
 
     const sub = await app.inject({
@@ -350,5 +360,8 @@ describe('Billing without a payment processor (BILLING_MODE default)', () => {
       payload: signed.body,
     });
     expect(res.statusCode).toBe(503);
+    const body = res.json();
+    expect(body.error.code).toBe('SERVICE_UNAVAILABLE');
+    expect(body.error.message).toContain('Billing webhooks are not configured');
   });
 });

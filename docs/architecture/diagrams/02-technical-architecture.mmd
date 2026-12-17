@@ -1,0 +1,5 @@
+flowchart LR
+  WEB[apps/web React 19] --> API[apps/api Fastify 5]
+  API --> PG[(PostgreSQL 119 tables)]
+  API --> WRK[apps/worker]
+  WRK --> PG

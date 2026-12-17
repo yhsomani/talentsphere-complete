@@ -26,9 +26,28 @@ const databaseUrl = withDb(baseUrl, dbName);
 
 // Not a UUID, a number, and a quote that would break naive SQL building.
 const MALFORMED = ['not-a-uuid', '1', "x'--"];
+const ADMIN_PARAM_ROUTES = new Set([
+  'PATCH /api/v1/admin/users/:id/status',
+  'PATCH /api/v1/admin/users/:id/roles',
+  'PUT /api/v1/admin/feature-flags/:key',
+]);
+
+const bootApp = async (databaseUrl: string): Promise<FastifyInstance> => {
+  const instance = await buildApp({
+    NODE_ENV: 'test',
+    STORAGE: 'pg',
+    DATABASE_URL: databaseUrl,
+    LOG_LEVEL: 'fatal',
+    RATE_LIMIT_MAX_REQUESTS: '100000',
+    AUTH_RATE_LIMIT_MAX_REQUESTS: '100000',
+  } as never);
+  await instance.ready();
+  return instance;
+};
 
 describe('Malformed path ids never cause a 5xx (GAP-045)', () => {
   let app: FastifyInstance;
+  let pool: pg.Pool;
 
   beforeAll(async () => {
     const admin = new pg.Client({ connectionString: withDb(baseUrl, 'postgres') });
@@ -42,31 +61,27 @@ describe('Malformed path ids never cause a 5xx (GAP-045)', () => {
       env: { ...process.env, DATABASE_URL: databaseUrl },
       stdio: 'pipe',
     });
-    app = await buildApp({
-      NODE_ENV: 'test',
-      STORAGE: 'pg',
-      DATABASE_URL: databaseUrl,
-      LOG_LEVEL: 'fatal',
-      RATE_LIMIT_MAX_REQUESTS: '100000',
-      AUTH_RATE_LIMIT_MAX_REQUESTS: '100000',
-    } as never);
-    await app.ready();
+    pool = new pg.Pool({ connectionString: databaseUrl });
+    app = await bootApp(databaseUrl);
   }, 120_000);
 
   afterAll(async () => {
     await app?.close();
+    await pool?.end();
     await dropTestDatabase(withDb(baseUrl, 'postgres'), dbName);
   });
 
   it('answers every classified route with a path parameter without a server error', async () => {
     // Some swept routes end the caller's session (for example revoking a
-    // session by id), so each request goes out as a user whose session is
-    // checked first and replaced when it has ended; otherwise later probes
-    // would stop at 401 and prove nothing.
-    const roles = ['candidate', 'recruiter'] as const;
-    const tokens = {} as Record<(typeof roles)[number], string>;
+    // session by id), so candidate/recruiter requests check session first and
+    // re-register if needed. Admin is promoted in public.users and restarted
+    // before the sweep, and must stay valid throughout (re-registering cannot
+    // grant DB-backed platform_admin without UPDATE public.users + restart).
+    const roles = ['candidate', 'recruiter', 'admin'] as const;
+    type Role = (typeof roles)[number];
+    const tokens = {} as Record<Role, string>;
     let users = 0;
-    const newUser = async (role: (typeof roles)[number]) => {
+    const newUser = async (role: 'candidate' | 'recruiter') => {
       users += 1;
       const res = await app.inject({
         method: 'POST',
@@ -81,22 +96,65 @@ describe('Malformed path ids never cause a 5xx (GAP-045)', () => {
       expect(res.statusCode).toBe(201);
       tokens[role] = JSON.parse(res.body).token;
     };
-    const liveToken = async (role: (typeof roles)[number]) => {
+
+    const adminEmail = 'admin-malformed-ids@example.com';
+    const adminPassword = 'Password123!';
+    const adminReg = await app.inject({
+      method: 'POST',
+      url: '/api/v1/auth/register',
+      payload: {
+        email: adminEmail,
+        password: adminPassword,
+        fullName: 'Malformed Admin',
+        role: 'candidate',
+      },
+    });
+    expect(adminReg.statusCode).toBe(201);
+    // Sessions are checked against public.users in PG mode, so grant privileged
+    // roles in DB and restart app so the read model reloads them.
+    await pool.query(
+      "UPDATE public.users SET roles = ARRAY['platform_admin', 'moderator', 'instructor'] WHERE email = $1",
+      [adminEmail]
+    );
+    await app.close();
+    app = await bootApp(databaseUrl);
+
+    const adminLogin = await app.inject({
+      method: 'POST',
+      url: '/api/v1/auth/login',
+      payload: { email: adminEmail, password: adminPassword },
+    });
+    expect(adminLogin.statusCode).toBe(200);
+    tokens.admin = JSON.parse(adminLogin.body).token;
+    const adminSession = await app.inject({
+      method: 'GET',
+      url: '/api/v1/auth/session',
+      headers: { authorization: `Bearer ${tokens.admin}` },
+    });
+    expect(adminSession.statusCode).toBe(200);
+    expect(JSON.parse(adminSession.body).user.roles).toContain('platform_admin');
+
+    const liveToken = async (role: Role) => {
       const session = await app.inject({
         method: 'GET',
         url: '/api/v1/auth/session',
         headers: { authorization: `Bearer ${tokens[role]}` },
       });
+      if (role === 'admin') {
+        expect(session.statusCode, 'admin session must stay valid during sweep').toBe(200);
+        return tokens.admin;
+      }
       if (session.statusCode !== 200) await newUser(role);
       return tokens[role];
     };
-    for (const role of roles) await newUser(role);
+    for (const role of ['candidate', 'recruiter'] as const) await newUser(role);
 
     const routes = [...DURABLE_ROUTES, ...STATELESS_ROUTES].filter((key) => key.includes('/:'));
     expect(routes.length).toBeGreaterThan(50);
 
     const serverErrors: string[] = [];
     let authenticatedAnswers = 0;
+    let adminParamChecks = 0;
     for (const key of routes) {
       const [method, path] = key.split(' ');
       for (const value of MALFORMED) {
@@ -109,6 +167,13 @@ describe('Malformed path ids never cause a 5xx (GAP-045)', () => {
             payload: ['POST', 'PUT', 'PATCH'].includes(method) ? {} : undefined,
           });
           if (res.statusCode !== 401) authenticatedAnswers += 1;
+          if (role === 'admin' && ADMIN_PARAM_ROUTES.has(key)) {
+            adminParamChecks += 1;
+            expect(res.statusCode, `${key} [${value}] as admin`).toBeGreaterThanOrEqual(400);
+            expect(res.statusCode, `${key} [${value}] as admin`).toBeLessThan(500);
+            expect(res.statusCode, `${key} [${value}] as admin`).not.toBe(401);
+            expect(res.statusCode, `${key} [${value}] as admin`).not.toBe(403);
+          }
           if (res.statusCode >= 500) {
             serverErrors.push(`${res.statusCode} ${key} [${value}] as ${role}`);
           }
@@ -116,6 +181,7 @@ describe('Malformed path ids never cause a 5xx (GAP-045)', () => {
       }
     }
     expect(serverErrors).toEqual([]);
+    expect(adminParamChecks).toBe(ADMIN_PARAM_ROUTES.size * MALFORMED.length);
     // The probes reached the handlers rather than stopping at authentication.
     expect(authenticatedAnswers).toBeGreaterThan(routes.length * 4);
   }, 300_000);

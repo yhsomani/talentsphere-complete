@@ -11,9 +11,11 @@
  * session is checked first and replaced when it has ended; otherwise every
  * later probe would stop at 401 and prove nothing.
  */
+import crypto from 'node:crypto';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import { buildApp } from '../../apps/api/src/server.js';
+import { createSessionToken } from '../../packages/domain/src/index.js';
 import { PATH_PARAM, registeredRoutes } from '../helpers/route-tree.js';
 
 // Routes that answer 503 by design when their integration is not configured
@@ -36,8 +38,9 @@ const MALFORMED_BODIES: Array<[string, string]> = [
   ['invalid JSON', '{"a":'],
 ];
 const SOME_UUID = '00000000-0000-4000-8000-000000000000';
-const ROLES = ['candidate', 'recruiter'] as const;
+const ROLES = ['candidate', 'recruiter', 'platform_admin', 'moderator', 'instructor'] as const;
 type Role = (typeof ROLES)[number];
+const SYNTHETIC_ROLES = new Set<Role>(['platform_admin', 'moderator', 'instructor']);
 
 describe('Malformed input never causes a server error (GAP-045)', () => {
   let app: FastifyInstance;
@@ -46,6 +49,16 @@ describe('Malformed input never causes a server error (GAP-045)', () => {
 
   async function newUser(role: Role): Promise<void> {
     users += 1;
+    // RegisterInputSchema only accepts candidate/recruiter; memory-mode resolveSession
+    // accepts signed session tokens with fresh synthetic userIds for privileged roles.
+    if (SYNTHETIC_ROLES.has(role)) {
+      tokens[role] = createSessionToken(
+        crypto.randomUUID(),
+        `${role}-malformed-input-${users}@talentsphere.internal`,
+        [role]
+      );
+      return;
+    }
     const res = await app.inject({
       method: 'POST',
       url: '/api/v1/auth/register',
@@ -93,7 +106,11 @@ describe('Malformed input never causes a server error (GAP-045)', () => {
 
   it('answers malformed ids and bodies on every route with a 4xx', async () => {
     const serverErrors: string[] = [];
+    const adminDenied: string[] = [];
     let authenticatedAnswers = 0;
+    let adminHandlerAnswers = 0;
+    let moderatorHandlerAnswers = 0;
+    let instructorHandlerAnswers = 0;
     for (const key of registeredRoutes(app)) {
       const [method, path] = key.split(' ');
       const isWrite = method === 'POST' || method === 'PUT' || method === 'PATCH';
@@ -120,6 +137,29 @@ describe('Malformed input never causes a server error (GAP-045)', () => {
             payload: body,
           });
           if (res.statusCode !== 401) authenticatedAnswers += 1;
+          if (role === 'platform_admin' && path.startsWith('/api/v1/admin/')) {
+            if (res.statusCode === 401 || res.statusCode === 403) {
+              adminDenied.push(`${res.statusCode} ${key} [${label}]`);
+            } else {
+              adminHandlerAnswers += 1;
+            }
+          }
+          if (
+            role === 'moderator' &&
+            path.startsWith('/api/v1/moderation/') &&
+            res.statusCode !== 401 &&
+            res.statusCode !== 403
+          ) {
+            moderatorHandlerAnswers += 1;
+          }
+          if (
+            role === 'instructor' &&
+            (path.startsWith('/api/v1/courses') || path.startsWith('/api/v1/certificates/')) &&
+            res.statusCode !== 401 &&
+            res.statusCode !== 403
+          ) {
+            instructorHandlerAnswers += 1;
+          }
           if (res.statusCode === 503 && NOT_CONFIGURED_503.has(key)) continue;
           if (res.statusCode >= 500) {
             serverErrors.push(`${res.statusCode} ${key} [${label}] as ${role}`);
@@ -128,7 +168,11 @@ describe('Malformed input never causes a server error (GAP-045)', () => {
       }
     }
     expect(serverErrors).toEqual([]);
-    // The probes reached the handlers rather than stopping at authentication.
+    expect(adminDenied).toEqual([]);
+    // The probes reached the handlers rather than stopping at authentication or authorization.
     expect(authenticatedAnswers).toBeGreaterThan(1000);
+    expect(adminHandlerAnswers).toBeGreaterThan(0);
+    expect(moderatorHandlerAnswers).toBeGreaterThan(0);
+    expect(instructorHandlerAnswers).toBeGreaterThan(0);
   }, 300_000);
 });
