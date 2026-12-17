@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { colors, spacing, radius } from '@talentsphere/ui';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { CSRF_HEADER, storeSession } from '../lib/session.js';
+import { apiErrorFromResponse, requestFailureMessage } from '../lib/api.js';
 import { Button, Input, Notice } from '../components/ui/index.js';
 
 type Role = 'candidate' | 'recruiter';
@@ -39,6 +40,10 @@ export const SignUpPage: React.FC = () => {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<{ message: string; field?: string } | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  // State updates land after React re-renders, so two submits in the same tick
+  // would both pass a `submitting` check (the second then answered 409 for the
+  // account the first had just created). A ref is set synchronously.
+  const inFlight = useRef(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -58,34 +63,53 @@ export const SignUpPage: React.FC = () => {
       });
       return;
     }
-    if (submitting) return;
+    if (inFlight.current) return;
+    inFlight.current = true;
     setSubmitting(true);
     try {
-      // Plain fetch: there is no session yet, so a 4xx here is about the
-      // form, not an expired sign-in (see lib/api.ts).
-      const res = await fetch('/api/v1/auth/register', {
-        method: 'POST',
-        // The CSRF header marks a browser call: the API answers with the
-        // httpOnly cookie only, never the token in the body (ADR-035).
-        headers: { 'Content-Type': 'application/json', [CSRF_HEADER]: '1' },
-        body: JSON.stringify({ fullName: fullName.trim(), email: email.trim(), password, role }),
-      });
+      let res: Response;
+      try {
+        // Plain fetch: there is no session yet, so a 4xx here is about the
+        // form, not an expired sign-in (see lib/api.ts).
+        res = await fetch('/api/v1/auth/register', {
+          method: 'POST',
+          // The CSRF header marks a browser call: the API answers with the
+          // httpOnly cookie only, never the token in the body (ADR-035).
+          headers: { 'Content-Type': 'application/json', [CSRF_HEADER]: '1' },
+          body: JSON.stringify({ fullName: fullName.trim(), email: email.trim(), password, role }),
+          // A hung request must end, as in apiJson.
+          signal: AbortSignal.timeout(20_000),
+        });
+      } catch (err) {
+        setError({ message: requestFailureMessage(err) });
+        return;
+      }
       const body = await res.json().catch(() => null);
-      if (!res.ok || !body?.user) {
-        const detail = body?.error?.details?.[0]?.message;
+      if (!res.ok) {
         setError({
           message:
             res.status === 409
               ? 'An account with this email already exists. Sign in instead.'
-              : (detail ?? body?.error?.message ?? 'We could not create your account. Try again.'),
+              : res.status === 400 || res.status === 422
+                ? (body?.error?.details?.[0]?.message ??
+                  body?.error?.message ??
+                  'We could not create your account. Try again.')
+                : // 5xx bodies are masked, 429 reads as in apiJson (GAP-293).
+                  apiErrorFromResponse(res, body).message,
         });
+        return;
+      }
+      if (!body?.user) {
+        setError({ message: 'We could not create your account. Try again.' });
         return;
       }
       storeSession(body.user);
       navigate(role === 'recruiter' ? '/hiring' : '/dashboard', { replace: true });
     } catch {
-      setError({ message: 'Could not reach TalentSphere. Check your connection and try again.' });
+      // Not a network failure (handled above): an unexpected client-side error.
+      setError({ message: 'We could not create your account. Try again.' });
     } finally {
+      inFlight.current = false;
       setSubmitting(false);
     }
   };
