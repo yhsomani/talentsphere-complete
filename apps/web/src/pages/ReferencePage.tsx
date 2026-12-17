@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { colors, spacing } from '@talentsphere/ui';
 import { usePageMeta } from '../hooks/usePageMeta.js';
+import { apiErrorFromResponse, requestFailureMessage } from '../lib/api.js';
 import { formatDate } from '../lib/format.js';
 import { Button, Card, CardContent, Notice, TextArea } from '../components/ui/index.js';
 
@@ -71,6 +72,8 @@ export const ReferencePage: React.FC = () => {
     setLoadState('loading');
     fetch(`/api/v1/references/${encodeURIComponent(id)}`, {
       headers: { 'x-reference-token': token },
+      // A hung load must end in the "unavailable" state with its retry button.
+      signal: AbortSignal.timeout(20_000),
     })
       .then(async (res) => {
         // Only "not found / not yours / gone" means the link itself is dead.
@@ -104,23 +107,39 @@ export const ReferencePage: React.FC = () => {
     }
     setBusy(true);
     try {
-      const res = await fetch(
-        `/api/v1/candidates/work-history/references/${encodeURIComponent(id)}/submit`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            token,
-            confirmTitle,
-            confirmDates,
-            ...ratings,
-            ...(notes.trim() ? { summaryNotes: notes.trim() } : {}),
-          }),
-        }
-      );
+      let res: Response;
+      try {
+        // Plain fetch: the visitor may be signed in as someone else, and a 401
+        // here must not send them to the sign-in page (see lib/api.ts).
+        res = await fetch(
+          `/api/v1/candidates/work-history/references/${encodeURIComponent(id)}/submit`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              token,
+              confirmTitle,
+              confirmDates,
+              ...ratings,
+              ...(notes.trim() ? { summaryNotes: notes.trim() } : {}),
+            }),
+            signal: AbortSignal.timeout(20_000),
+          }
+        );
+      } catch (err) {
+        // No response: offline, DNS, timeout. Never the browser's own text.
+        setError(requestFailureMessage(err));
+        return;
+      }
       if (!res.ok) {
         const body = await res.json().catch(() => null);
-        throw new Error(body?.error?.message ?? 'We could not record your reference.');
+        // A 4xx explains the link or the answers; a 5xx body is masked and a 429
+        // says how long to wait, as in apiJson (GAP-294).
+        throw new Error(
+          res.status < 500 && res.status !== 429
+            ? (body?.error?.message ?? 'We could not record your reference.')
+            : apiErrorFromResponse(res, body).message
+        );
       }
       setDone(true);
       // The link is single-use: drop the token from the address bar.
