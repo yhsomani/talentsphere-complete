@@ -14,6 +14,7 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import { buildApp } from '../../apps/api/src/server.js';
+import { PATH_PARAM, registeredRoutes } from '../helpers/route-tree.js';
 
 // Routes that answer 503 by design when their integration is not configured
 // (billing is off in tests; with Stripe off, server.ts answers stripeOff()).
@@ -35,29 +36,8 @@ const MALFORMED_BODIES: Array<[string, string]> = [
   ['invalid JSON', '{"a":'],
 ];
 const SOME_UUID = '00000000-0000-4000-8000-000000000000';
-// A path parameter. Fastify prints a segment shared by routes that name it
-// differently as ":id|:jobId", which is one segment, not two.
-const PARAM = /:[A-Za-z]+(?:\|:[A-Za-z]+)*/g;
 const ROLES = ['candidate', 'recruiter'] as const;
 type Role = (typeof ROLES)[number];
-
-/** Every route as "METHOD /full/path", rebuilt from Fastify's printed route tree. */
-function registeredRoutes(app: FastifyInstance): string[] {
-  const routes: string[] = [];
-  const stack: string[] = [];
-  for (const line of app.printRoutes({ commonPrefix: false }).split('\n')) {
-    const m = line.match(/^([│ ]*)(?:├── |└── )(\S+)(?:\s+\(([A-Z, ]+)\))?/);
-    if (!m) continue;
-    const depth = m[1].length / 4;
-    stack.length = depth;
-    const full = (depth > 0 ? stack[depth - 1] : '') + m[2];
-    stack[depth] = full;
-    for (const method of (m[3] ?? '').split(',').map((x) => x.trim())) {
-      if (method && method !== 'HEAD' && method !== 'OPTIONS') routes.push(`${method} ${full}`);
-    }
-  }
-  return routes;
-}
 
 describe('Malformed input never causes a server error (GAP-045)', () => {
   let app: FastifyInstance;
@@ -119,12 +99,12 @@ describe('Malformed input never causes a server error (GAP-045)', () => {
       const isWrite = method === 'POST' || method === 'PUT' || method === 'PATCH';
       const cases: Array<{ label: string; url: string; body?: string }> = [];
       if (isWrite) {
-        const url = path.replace(PARAM, SOME_UUID);
+        const url = path.replace(PATH_PARAM, SOME_UUID);
         for (const [label, body] of MALFORMED_BODIES) cases.push({ label, url, body });
       }
       if (path.includes('/:')) {
         for (const value of MALFORMED_IDS) {
-          const url = path.replace(PARAM, encodeURIComponent(value));
+          const url = path.replace(PATH_PARAM, encodeURIComponent(value));
           cases.push({ label: `id ${value}`, url, body: isWrite ? '{}' : undefined });
         }
       }
