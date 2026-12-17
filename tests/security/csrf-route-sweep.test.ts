@@ -15,35 +15,19 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import { buildApp } from '../../apps/api/src/server.js';
+import { PATH_PARAM, registeredRoutes } from '../helpers/route-tree.js';
 
 const ALLOWED_ORIGIN = 'http://localhost:5173';
 const FOREIGN_ORIGIN = 'https://attacker.example';
 const SOME_UUID = '00000000-0000-4000-8000-000000000000';
-// A path parameter. Fastify prints a segment shared by routes that name it
-// differently as ":id|:jobId", which is one segment, not two.
-const PARAM = /:[A-Za-z]+(?:\|:[A-Za-z]+)*/g;
 const CSRF_REFUSALS = [
   'This request needs the X-TalentSphere-CSRF header.',
   'This request comes from a site that may not use your session.',
 ];
 
-/** Every unsafe route as "METHOD /full/path", rebuilt from Fastify's printed route tree. */
-function unsafeRoutes(app: FastifyInstance): string[] {
-  const routes: string[] = [];
-  const stack: string[] = [];
-  for (const line of app.printRoutes({ commonPrefix: false }).split('\n')) {
-    const m = line.match(/^([│ ]*)(?:├── |└── )(\S+)(?:\s+\(([A-Z, ]+)\))?/);
-    if (!m) continue;
-    const depth = m[1].length / 4;
-    stack.length = depth;
-    const full = (depth > 0 ? stack[depth - 1] : '') + m[2];
-    stack[depth] = full;
-    for (const method of (m[3] ?? '').split(',').map((x) => x.trim())) {
-      if (/^(POST|PUT|PATCH|DELETE)$/.test(method)) routes.push(`${method} ${full}`);
-    }
-  }
-  return routes;
-}
+/** Every POST, PUT, PATCH and DELETE route. */
+const unsafeRoutes = (app: FastifyInstance): string[] =>
+  registeredRoutes(app).filter((key) => /^(POST|PUT|PATCH|DELETE) /.test(key));
 
 const csrfRefusal = (statusCode: number, body: string): boolean =>
   statusCode === 403 && CSRF_REFUSALS.some((message) => body.includes(message));
@@ -104,7 +88,7 @@ describe('CSRF protection on every state-changing route (ADR-019, GAP-082)', () 
 
     for (const key of unsafeRoutes(app)) {
       const [method, path] = key.split(' ');
-      const url = path.replace(PARAM, SOME_UUID);
+      const url = path.replace(PATH_PARAM, SOME_UUID);
       const body = method === 'DELETE' ? undefined : '{}';
       const json = body !== undefined ? { 'content-type': 'application/json' } : {};
       const call = async (headers: Record<string, string>) =>
