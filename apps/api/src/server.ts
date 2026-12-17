@@ -221,7 +221,7 @@ import {
   createModerationAppeal,
   reviewModerationAppeal,
   evaluateJobAlertsForPublishedJob,
-  markDraftSubmitted,
+  hasActiveApplicationFor,
   AnalyticsEvent,
   appendBounded,
   AUDIT_LOG_RETENTION,
@@ -2353,12 +2353,9 @@ export async function buildApp(
         ...hiringNotices.map((value) => ({ kind: 'notification' as const, value }))
       );
 
-      // Mark candidate draft as submitted if exists (F-36)
-      const existingDraft = await storage.applicationDrafts.get(profile.id, jobId);
-      if (existingDraft && !existingDraft.isSubmitted) {
-        const submittedDraft = markDraftSubmitted(existingDraft);
-        await storage.applicationDrafts.markSubmitted(profile.id, jobId, submittedDraft.updatedAt);
-      }
+      // Mark candidate draft as submitted if exists (F-36). It runs in the
+      // draft's own write queue, after any autosave already in flight (GAP-268).
+      await applicationDraftRoutes.markSubmittedAfterApply(profile.id, jobId);
 
       await dispatchJob({
         type: 'application.submitted',
@@ -6274,12 +6271,14 @@ export async function buildApp(
 
   // Application Draft Autosave & Version Recovery (F-36, BR-18, SSOT 1015)
   // Routes: apps/api/src/application-draft-routes.ts (ADR-022, plan TS-12).
-  registerApplicationDraftRoutes(app, {
+  const applicationDraftRoutes = registerApplicationDraftRoutes(app, {
     storage,
     extractUser,
     assertOwnedResume,
     profilesByUserId,
     jobsById,
+    hasActiveApplication: (candidateProfileId, jobId) =>
+      hasActiveApplicationFor(applicationsById.values(), jobId, candidateProfileId),
   });
 
   // Product Analytics & Telemetry Routes (F-19, F-31, BR-27)

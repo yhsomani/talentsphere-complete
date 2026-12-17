@@ -39,6 +39,8 @@ export interface SaveDraftParams {
   attachedEvidenceIds?: string[];
   stepIndex?: number;
   existingDraft?: ApplicationDraft;
+  /** True when the candidate already has an active application to this job (BR-15). */
+  hasActiveApplication?: boolean;
 }
 
 export interface SaveDraftResult {
@@ -70,6 +72,16 @@ export function saveApplicationDraft(params: SaveDraftParams): SaveDraftResult {
     throw new DomainError(
       'INVALID_STATE_TRANSITION',
       'Cannot edit an application draft that has already been submitted.'
+    );
+  }
+
+  // GAP-268: once the application exists, its draft is closed. A late autosave
+  // must not open a fresh, active draft for a job already applied to. Same
+  // answer as editing the submitted draft itself (422).
+  if (params.hasActiveApplication) {
+    throw new DomainError(
+      'INVALID_STATE_TRANSITION',
+      'You have already applied to this job, so its application draft can no longer be edited (BR-15).'
     );
   }
 
