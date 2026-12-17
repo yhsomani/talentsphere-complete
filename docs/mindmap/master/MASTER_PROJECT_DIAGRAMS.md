@@ -20,7 +20,7 @@ The master mind map as Mermaid only, generated from the graph by `tools/mermaid_
 
 ```mermaid
 flowchart LR
-  HUB(("COMPLETE PROJECT ECOSYSTEM<br/>TalentSphere<br/>2,926 nodes - 7,691 edges")):::hub
+  HUB(("COMPLETE PROJECT ECOSYSTEM<br/>TalentSphere<br/>2,952 nodes - 7,749 edges")):::hub
   ZA["PRODUCT and EXPERIENCE"]:::grpA
   HUB ==> ZA
   B01["01 PROJECT OVERVIEW<br/>architecture/BACKEND_ARCHITECTURE.md"]:::grpA
@@ -80,16 +80,16 @@ flowchart LR
 flowchart LR
   R["ROLE (12)"]:::grpA -->|"AUTHORIZES 233"| S["SCR (33)"]:::grpA
   S -->|"CALLS 112"| P["API (300)"]:::api
-  I["INT (243)"]:::grpA -->|"TRIGGERS 99"| P
-  J["JOUR (122)"]:::grpA -->|"NAVIGATES_TO 153"| S
+  I["INT (245)"]:::grpA -->|"TRIGGERS 100"| P
+  J["JOUR (131)"]:::grpA -->|"NAVIGATES_TO 165"| S
   P -->|"VALIDATES 139"| SC["SCH (148)"]:::grpB
   P -->|"CALLS 570"| RU["RULE (335)"]:::grpB
-  P -->|"CALLS 94"| SV["SVC (142)"]:::grpB
+  P -->|"CALLS 94"| SV["SVC (143)"]:::grpB
   P -->|"TRIGGERS 48"| JB["job kinds"]:::grpB
   SV -->|"READS/WRITES 152"| D["DB (118)"]:::grpC
   P -->|"WRITES via persist kind 95"| D
   P -->|"PRODUCES 385"| E["ERR (262)"]:::bad
-  P -->|"TESTED_BY 1,633"| T["TEST (303)"]:::grpC
+  P -->|"TESTED_BY 1,642"| T["TEST (307)"]:::grpC
   classDef grpA fill:#e8f1fd,stroke:#1565c0,color:#1b2733,stroke-width:2px;
   classDef grpB fill:#f3eafa,stroke:#6a1b9a,color:#1b2733,stroke-width:2px;
   classDef grpC fill:#e3f5f2,stroke:#00796b,color:#1b2733,stroke-width:2px;
@@ -112,8 +112,8 @@ mindmap
       ✅ apps/web - React 19 + Vite PWA
       ✅ apps/worker - Background-job worker FOR UPDATE SKIP LOCKED
     Stack package.json
-      ▫️ React 19.3.1 - Vite 8.4.1 - router 7.18.7
-      ▫️ Fastify 5.12.8 - pg 8.23.1 - zod 4.6.7
+      ▫️ React 19.3.1 - Vite 8.4.2 - router 7.18.7
+      ▫️ Fastify 5.12.9 - pg 8.23.1 - zod 4.6.7
       ▫️ Modular monolith + durable job worker
     Workspace packages 6
       ▫️ config, contracts, domain, observability, testing, ui
@@ -167,11 +167,11 @@ Detail file: [`journeys/USER_JOURNEYS.md`](../journeys/USER_JOURNEYS.md)
 ```mermaid
 mindmap
   root(("BRANCH 03<br/>COMPLETE USER JOURNEYS"))
-    122 e2e-derived journeys - 38 specs
+    131 e2e-derived journeys - 38 specs
       ✅ mutation-feedback - 15
       ✅ navigation - 11
-      ✅ web-ui - 8
-      ✅ accessibility - 7
+      ✅ accessibility - 10
+      ✅ web-ui - 10
       ✅ core-loop - 7
       ✅ frontend-fixes - 6
       ✅ credentials - 5
@@ -183,6 +183,7 @@ mindmap
       + 26 more to journeys/USER_JOURNEYS.md
     Run results e2e
       ✅ passed - 122
+      ⚪ not-matched - 9
     Documented target journeys J-01..J-28
       ⚠️ cited by code or tests - 3
       ⚪ named by nothing - 25
@@ -205,7 +206,7 @@ mindmap
       ▫️ MODULE - 48
       ▫️ FEATURE - 255
       ▫️ SUB-FEATURE - 333
-      ▫️ MICRO-FEATURE - 243
+      ▫️ MICRO-FEATURE - 245
       ▫️ NANO-FEATURE - 262
     API modules 48 by endpoints
       ⚠️ jobs - 23
@@ -267,11 +268,11 @@ Detail file: [`ui/SCREEN_INTERACTION_INVENTORY.md`](../ui/SCREEN_INTERACTION_INV
 ```mermaid
 mindmap
   root(("BRANCH 06<br/>ACTIONS and INTERACTIONS"))
-    243 event bindings by kind
+    245 event bindings by kind
       ✅ change - 95
-      ✅ click - 73
+      ✅ click - 74
       ✅ submit - 27
-      ✅ retry - 15
+      ✅ retry - 16
       ✅ close - 12
       ✅ listener:keydown - 3
       ✅ listener:focus - 3
@@ -279,8 +280,8 @@ mindmap
       ✅ press - 1
       ✅ keyboard - 1
     Traced to a request
-      ▫️ inline-handler - 144
-      ▫️ api-backed - 75
+      ▫️ inline-handler - 145
+      ▫️ api-backed - 76
       ▫️ global-listener - 16
       ▫️ local-handler - 8
     Not present in source
@@ -448,7 +449,7 @@ Detail file: [`data/END_TO_END_DATA_FLOWS.md`](../data/END_TO_END_DATA_FLOWS.md)
 mindmap
   root(("BRANCH 13<br/>COMPLETE DATA FLOW"))
     Request path counted edges
-      ▫️ INT to API - 99 triggers
+      ▫️ INT to API - 100 triggers
       ▫️ SCR/COMP to API - 112 calls
       ▫️ API to SCH - 139 validations
       ▫️ API to RULE - 570 calls
@@ -551,13 +552,13 @@ Detail file: [`quality/TEST_COVERAGE_MAP.md`](../quality/TEST_COVERAGE_MAP.md)
 ```mermaid
 mindmap
   root(("BRANCH 18<br/>TESTING and QUALITY"))
-    303 files - 2222 static cases
-      ▫️ scripts/tests - 1 files - 5 cases
-      ▫️ tests/e2e - 75 files - 370 cases
+    307 files - 2259 static cases
+      ▫️ scripts/tests - 4 files - 28 cases
+      ▫️ tests/e2e - 75 files - 380 cases
       ▫️ tests/integration - 82 files - 631 cases
       ▫️ tests/pg - 35 files - 117 cases
       ▫️ tests/security - 8 files - 122 cases
-      ▫️ tests/unit - 102 files - 977 cases
+      ▫️ tests/unit - 103 files - 981 cases
     Executed 2026-12-09
       ✅ vitest - 1818/1818 passed
       ✅ vitest-pg - 116/116 passed
@@ -569,7 +570,7 @@ mindmap
       ✅ pnpm lint prettier --check - PASS
     Link coverage textual
       ▫️ endpoints referenced by a test - 298/300
-      ▫️ screens with an e2e goto - 31/33
+      ▫️ screens with an e2e goto - 32/33
       ✅ HIGH confidence = passing linked test path-level
 ```
 
@@ -581,9 +582,13 @@ Detail file: [`architecture/BACKEND_ARCHITECTURE.md`](../architecture/BACKEND_AR
 mindmap
   root(("BRANCH 19<br/>INFRASTRUCTURE and DEPLOYMENT"))
     CI workflows
-      ⚠️ ci.yml - 18 steps
-      ✅ claude-fallback-review.yml - 5 steps
-      ✅ codex-review.yml - 4 steps
+      ✅ agent-governance.yml - 1 steps
+      ✅ agent-review-gate.yml - 5 steps
+      ⚠️ ci.yml - 22 steps
+      ✅ claude-fallback-review.yml - 9 steps
+      ✅ codex-review.yml - 6 steps
+      ✅ docs-governance.yml - 5 steps
+      ✅ gateway-fallback-review.yml - 9 steps
       ✅ hosted-supabase-audit.yml - 2 steps
       ✅ oracle-staging.yml - 2 steps
       ⚠️ ready-after-ci.yml - 1 steps
@@ -592,7 +597,7 @@ mindmap
       ▫️ deploy/oracle - .env.example, Caddyfile, Dockerfile, NEW
     Config
       ▫️ 59 env vars validated zod
-      ▫️ 9 scripts - 68 SQL migrations
+      ▫️ 15 scripts - 68 SQL migrations
       ✅ CI on main green since 2026-11-25 Prettier step fixed
 ```
 
@@ -604,7 +609,7 @@ Detail file: [`quality/IMPLEMENTATION_GAPS.md`](../quality/IMPLEMENTATION_GAPS.m
 mindmap
   root(("BRANCH 20<br/>IMPLEMENTATION GAPS and DEBT"))
     Status distribution capabilities
-      ✅ IMPLEMENTED - 1244
+      ✅ IMPLEMENTED - 1266
       ❌ NOT_IMPLEMENTED - 47
       ⚠️ PARTIALLY_IMPLEMENTED - 46
       ⚪ UNKNOWN - 23

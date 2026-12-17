@@ -5,7 +5,7 @@ The three sources of truth, compared per documented ID. **Documentation is inten
 - Documented IDs come from `docs/registries/FEATURE_REGISTRY.md` (F-), `docs/experience/JOURNEY_REGISTRY.md` (J-) and `docs/registries/BUSINESS_RULE_REGISTRY.md` (BR-). They are graph nodes with the **same IDs**, so no second ID exists for the same entity.
 - Code evidence: an `IMPLEMENTS` edge, when a route handler block in `server.ts` or a source file cites the ID (file and line on the edge). A citation is the code's own claim; files that implement a feature without citing it are invisible here.
 - Test evidence: a `TESTED_BY` edge, when a test file cites the ID; ✓ = that file passed in the [execution run](EXECUTION_RESULTS.json), ✗ = it has failures.
-- Feature status: the 2026-10-21 documented status, mapped to the map's vocabulary and **never changed by this map**. Where today's code or tests disagree with it, the row is flagged in the _Disagreement_ column for an owner to review; confidence rises only with code and passing-test evidence.
+- Feature status: the 2026-10-21 documented status, mapped to the map's vocabulary and **never changed by this map**. Where today's code or tests disagree with it, the row is flagged in the *Disagreement* column for an owner to review; confidence rises only with code and passing-test evidence.
 
 ## 1. Summary
 
@@ -14,13 +14,13 @@ The three sources of truth, compared per documented ID. **Documentation is inten
 | Documented features | 173; documented status (2026-10-21): Partially implemented 87, Not implemented 75, Implemented, unverified 6, Deprecated or rejected 4, Broken or regressed 1 |
 | Features cited by source code | 58 of 173 |
 | Features cited by a test file | 66 of 173 (66 with a passing cited test file) |
-| Documented _Not implemented_, but cited by endpoint handlers today | 0 |
+| Documented *Not implemented*, but cited by endpoint handlers today | 0 |
 | Documented implemented/partial, cited nowhere | 30 |
 | Documented journeys cited by code or tests | 3 of 28 |
 | Documented business rules cited by source | 93 of 248 (cited by tests: 102) |
 | Endpoints citing no documented ID (code without a registry trace) | 200 of 300 |
 | Screens citing no documented ID | 29 of 33 |
-| Numeric claims in living docs that differ from source today | 9 of 16 living-doc claims checked (16 claims in total, including dated snapshots) |
+| Numeric claims in living docs that differ from source today | 9 of 15 living-doc claims checked (15 claims in total, including dated snapshots) |
 
 ## 2. Numeric claims in living documents
 
@@ -28,13 +28,12 @@ Each row is a number a document states, found by a fixed pattern, against the sa
 
 | Document | Line | Kind | Quantity | Document says | Source today | Result |
 | --- | --- | --- | --- | --- | --- | --- |
-| CLAUDE.md | 13 | living | migration files | 68 | 68 | matches |
-| docs/INDEX.md | 125 | living | migration files | 68 | 68 | matches |
-| docs/INDEX.md | 127 | living | unique method/path pairs | 297 | 297 | matches |
-| docs/INDEX.md | 95 | living | documented features | 173 | 173 | matches |
-| docs/INDEX.md | 96 | living | documented business rules | 248 | 248 | matches |
-| docs/INDEX.md | 97 | living | documented journeys | 28 | 28 | matches |
-| docs/INDEX.md | 169 | living | documented journeys | 28 | 28 | matches |
+| docs/INDEX.md | 174 | living | migration files | 68 | 68 | matches |
+| docs/INDEX.md | 176 | living | unique method/path pairs | 297 | 297 | matches |
+| docs/INDEX.md | 144 | living | documented features | 173 | 173 | matches |
+| docs/INDEX.md | 145 | living | documented business rules | 248 | 248 | matches |
+| docs/INDEX.md | 146 | living | documented journeys | 28 | 28 | matches |
+| docs/INDEX.md | 220 | living | documented journeys | 28 | 28 | matches |
 | docs/engineering/API_CONTRACTS.md | 223 | living | unique method/path pairs | 298 | 297 | differs from today |
 | docs/engineering/API_CONTRACTS.md | 223 | living | DURABLE_ROUTES size | 163 | 180 | differs from today |
 | docs/system-model/01-inventory-and-coverage.md | 3 | living | route registrations | 301 | 300 | differs from today |
@@ -43,7 +42,7 @@ Each row is a number a document states, found by a fixed pattern, against the sa
 | docs/system-model/01-inventory-and-coverage.md | 441 | living | migration files | 53 | 68 | differs from today |
 | docs/system-model/01-inventory-and-coverage.md | 450 | living | DURABLE_ROUTES + STATELESS_ROUTES size | 80 | 192 | differs from today |
 | docs/system-model/01-inventory-and-coverage.md | 451 | living | page components | 29 | 33 | differs from today |
-| docs/SSOT.md | 6530 | living | migration files | 55 | 68 | differs from today |
+| docs/SSOT.md | 6555 | living | migration files | 55 | 68 | differs from today |
 
 Measured today: migration files 68, route registrations 300, unique method/path pairs 297, DURABLE_ROUTES size 180, DURABLE_ROUTES + STATELESS_ROUTES size 192, page components 33, documented features 173, documented journeys 28, documented business rules 248.
 
@@ -51,183 +50,183 @@ Measured today: migration files 68, route registrations 300, unique method/path 
 
 | ID | Feature | Category | Documented status (2026-10-21) | Cited by source | Cited by tests | Status/confidence | Disagreement |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| F-01 | Authentication & Session | Identity | Partially implemented | none | integration/auth-profile.test.ts ✓, integration/reputation-visibility.test.ts ✓, e2e/auth-profile.spec.ts ✓, e2e/web-ui.spec.ts ✓ | PARTIALLY_IMPLEMENTED/MEDIUM | |
-| F-02 | Landing Page | Shell | Implemented, unverified | none | unit/web-shell.test.ts ✓ | IMPLEMENTED/MEDIUM | |
-| F-03 | Dashboard (Role-Adaptive) | Shell | Implemented, unverified | none | unit/web-shell.test.ts ✓ | IMPLEMENTED/MEDIUM | |
-| F-04 | Job Marketplace | Marketplace | Partially implemented | 11 API | unit/jobs-applications-domain.test.ts ✓, unit/production-config.test.ts ✓, unit/saved-searches-domain.test.ts ✓, integration/jobs-applications.test.ts ✓, integration/saved-searches.test.ts ✓, e2e/job-templates.spec.ts ✓ (+2) | PARTIALLY_IMPLEMENTED/HIGH | |
-| F-05 | Post Job Studio | Marketplace | Partially implemented | 1 MOD (domain/job-templates) | unit/job-templates-domain.test.ts ✓, unit/jobs-applications-domain.test.ts ✓, integration/job-templates.test.ts ✓, integration/jobs-applications.test.ts ✓, e2e/job-templates.spec.ts ✓, e2e/jobs-applications.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH | |
-| F-06 | ATS / Candidate Pipeline | Recruiting | Partially implemented | 1 API | unit/jobs-applications-domain.test.ts ✓, integration/jobs-applications.test.ts ✓, e2e/jobs-applications.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH | |
-| F-07 | Learning Management System | Learning | Partially implemented | 2 SVC, 1 API, 1 SCR (/learning/:id, apps/api/src/storage/index.ts, apps/api/src/storage/lms-store.ts) | unit/lms-domain.test.ts ✓, integration/lms-courses.test.ts ✓, e2e/assessment-lms.spec.ts ✓, e2e/learning-page.spec.ts ✓, e2e/lesson-player.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH | |
-| F-08 | Challenges Arena | Assessment | Broken or regressed | 2 SVC, 1 MOD, 1 SCR (domain/challenges, /assessments, apps/api/src/storage/index.ts) | unit/challenges-assessment-domain.test.ts ✓, integration/challenges-assessment.test.ts ✓, e2e/assessment-lms.spec.ts ✓, e2e/challenges.spec.ts ✓ | BROKEN/HIGH | |
-| F-09 | Professional Networking | Social | Partially implemented | 2 MOD, 2 SVC (domain/alumni-networks, domain/networking, apps/api/src/storage/index.ts) | unit/alumni-networks-domain.test.ts ✓, unit/database-migrations.test.ts ✓, unit/networking-domain.test.ts ✓, integration/alumni-networks.test.ts ✓, integration/networking.test.ts ✓, e2e/alumni-networks.spec.ts ✓ (+3) | PARTIALLY_IMPLEMENTED/HIGH | |
-| F-10 | Direct Messaging | Communication | Implemented, unverified | 1 API, 1 MOD (domain/messaging) | unit/messaging-domain.test.ts ✓, integration/messaging.test.ts ✓, e2e/resumes-networking-portfolio.spec.ts ✓ | IMPLEMENTED/HIGH | |
-| F-11 | AI Career Assistant (Basic) | AI | Partially implemented | none | unit/ai-gateway-domain.test.ts ✓, integration/ai-gateway.test.ts ✓ | PARTIALLY_IMPLEMENTED/MEDIUM | |
-| F-12 | Profile Management | Identity | Partially implemented | 1 MOD (domain/alumni-networks) | unit/alumni-networks-domain.test.ts ✓, integration/alumni-networks.test.ts ✓, integration/auth-profile.test.ts ✓, e2e/alumni-networks.spec.ts ✓, e2e/auth-profile.spec.ts ✓, e2e/messaging-notifications-ai.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH | |
-| F-13 | Resume Builder | Identity | Partially implemented | 2 SVC (apps/api/src/storage/index.ts, apps/api/src/storage/resume-store.ts) | unit/resumes-domain.test.ts ✓, integration/resumes.test.ts ✓, e2e/messaging-notifications-ai.spec.ts ✓, e2e/portfolio-resumes.spec.ts ✓, e2e/resumes-networking-portfolio.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH | |
-| F-14 | Notification Center | Communication | Implemented, unverified | none | unit/notifications-domain.test.ts ✓, integration/notifications.test.ts ✓, e2e/messaging-notifications-ai.spec.ts ✓ | IMPLEMENTED/MEDIUM | |
-| F-15 | Settings | Shell | Partially implemented | 8 API, 1 MOD (domain/settings) | unit/database-migrations.test.ts ✓, unit/settings-domain.test.ts ✓, integration/settings.test.ts ✓, e2e/analytics.spec.ts ✓, e2e/assessment-lms.spec.ts ✓, e2e/auth-profile.spec.ts ✓ (+1) | PARTIALLY_IMPLEMENTED/HIGH | |
-| F-16 | Billing & Subscriptions | Monetization | Partially implemented | 9 API, 2 MOD, 1 SVC (domain/billing, domain/stripe-billing, apps/api/src/storage/index.ts) | unit/billing-domain.test.ts ✓, unit/database-migrations.test.ts ✓, integration/billing.test.ts ✓, integration/stripe-billing.test.ts ✓, e2e/gamification-billing-admin-search.spec.ts ✓, e2e/web-ui.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH | |
-| F-17 | Admin Console | Governance | Partially implemented | 8 API, 2 SVC, 1 MOD (domain/admin, apps/api/src/storage/billing-store.ts, apps/api/src/storage/index.ts) | unit/admin-domain.test.ts ✓, unit/database-migrations.test.ts ✓, integration/admin.test.ts ✓, pg/admin-audit.test.ts ✓, e2e/gamification-billing-admin-search.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH | |
-| F-18 | Chrome Extension Companion | Edge | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-19 | Product Analytics | Telemetry | Partially implemented | 1 MOD (domain/analytics) | unit/analytics-domain.test.ts ✓, integration/analytics.test.ts ✓, e2e/analytics.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH | |
-| F-20 | Command Search (⌘K) | Shell | Implemented, unverified | 1 COMP, 1 MOD (CommandPalette, domain/search) | unit/database-migrations.test.ts ✓, unit/search-domain.test.ts ✓, integration/search.test.ts ✓, e2e/gamification-billing-admin-search.spec.ts ✓, e2e/settings-page.spec.ts ✓ | IMPLEMENTED/HIGH | |
+| F-01 | Authentication & Session | Identity | Partially implemented | none | integration/auth-profile.test.ts ✓, integration/reputation-visibility.test.ts ✓, e2e/auth-profile.spec.ts ✓, e2e/web-ui.spec.ts ✓ | PARTIALLY_IMPLEMENTED/MEDIUM |  |
+| F-02 | Landing Page | Shell | Implemented, unverified | none | unit/web-shell.test.ts ✓ | IMPLEMENTED/MEDIUM |  |
+| F-03 | Dashboard (Role-Adaptive) | Shell | Implemented, unverified | none | unit/web-shell.test.ts ✓ | IMPLEMENTED/MEDIUM |  |
+| F-04 | Job Marketplace | Marketplace | Partially implemented | 11 API | unit/jobs-applications-domain.test.ts ✓, unit/production-config.test.ts ✓, unit/saved-searches-domain.test.ts ✓, integration/jobs-applications.test.ts ✓, integration/saved-searches.test.ts ✓, e2e/job-templates.spec.ts ✓ (+2) | PARTIALLY_IMPLEMENTED/HIGH |  |
+| F-05 | Post Job Studio | Marketplace | Partially implemented | 1 MOD (domain/job-templates) | unit/job-templates-domain.test.ts ✓, unit/jobs-applications-domain.test.ts ✓, integration/job-templates.test.ts ✓, integration/jobs-applications.test.ts ✓, e2e/job-templates.spec.ts ✓, e2e/jobs-applications.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
+| F-06 | ATS / Candidate Pipeline | Recruiting | Partially implemented | 1 API | unit/jobs-applications-domain.test.ts ✓, integration/jobs-applications.test.ts ✓, e2e/jobs-applications.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
+| F-07 | Learning Management System | Learning | Partially implemented | 2 SVC, 1 API, 1 SCR (/learning/:id, apps/api/src/storage/index.ts, apps/api/src/storage/lms-store.ts) | unit/lms-domain.test.ts ✓, integration/lms-courses.test.ts ✓, e2e/assessment-lms.spec.ts ✓, e2e/learning-page.spec.ts ✓, e2e/lesson-player.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
+| F-08 | Challenges Arena | Assessment | Broken or regressed | 2 SVC, 1 MOD, 1 SCR (domain/challenges, /assessments, apps/api/src/storage/index.ts) | unit/challenges-assessment-domain.test.ts ✓, integration/challenges-assessment.test.ts ✓, e2e/assessment-lms.spec.ts ✓, e2e/challenges.spec.ts ✓ | BROKEN/HIGH |  |
+| F-09 | Professional Networking | Social | Partially implemented | 2 MOD, 2 SVC (domain/alumni-networks, domain/networking, apps/api/src/storage/index.ts) | unit/alumni-networks-domain.test.ts ✓, unit/database-migrations.test.ts ✓, unit/networking-domain.test.ts ✓, integration/alumni-networks.test.ts ✓, integration/networking.test.ts ✓, e2e/alumni-networks.spec.ts ✓ (+3) | PARTIALLY_IMPLEMENTED/HIGH |  |
+| F-10 | Direct Messaging | Communication | Implemented, unverified | 1 API, 1 MOD (domain/messaging) | unit/messaging-domain.test.ts ✓, integration/messaging.test.ts ✓, e2e/resumes-networking-portfolio.spec.ts ✓ | IMPLEMENTED/HIGH |  |
+| F-11 | AI Career Assistant (Basic) | AI | Partially implemented | none | unit/ai-gateway-domain.test.ts ✓, integration/ai-gateway.test.ts ✓ | PARTIALLY_IMPLEMENTED/MEDIUM |  |
+| F-12 | Profile Management | Identity | Partially implemented | 1 MOD (domain/alumni-networks) | unit/alumni-networks-domain.test.ts ✓, integration/alumni-networks.test.ts ✓, integration/auth-profile.test.ts ✓, e2e/alumni-networks.spec.ts ✓, e2e/auth-profile.spec.ts ✓, e2e/messaging-notifications-ai.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
+| F-13 | Resume Builder | Identity | Partially implemented | 2 SVC (apps/api/src/storage/index.ts, apps/api/src/storage/resume-store.ts) | unit/resumes-domain.test.ts ✓, integration/resumes.test.ts ✓, e2e/messaging-notifications-ai.spec.ts ✓, e2e/portfolio-resumes.spec.ts ✓, e2e/resumes-networking-portfolio.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
+| F-14 | Notification Center | Communication | Implemented, unverified | none | unit/notifications-domain.test.ts ✓, integration/notifications.test.ts ✓, e2e/messaging-notifications-ai.spec.ts ✓ | IMPLEMENTED/MEDIUM |  |
+| F-15 | Settings | Shell | Partially implemented | 8 API, 1 MOD (domain/settings) | unit/database-migrations.test.ts ✓, unit/settings-domain.test.ts ✓, integration/settings.test.ts ✓, e2e/analytics.spec.ts ✓, e2e/assessment-lms.spec.ts ✓, e2e/auth-profile.spec.ts ✓ (+1) | PARTIALLY_IMPLEMENTED/HIGH |  |
+| F-16 | Billing & Subscriptions | Monetization | Partially implemented | 9 API, 2 MOD, 1 SVC (domain/billing, domain/stripe-billing, apps/api/src/storage/index.ts) | unit/billing-domain.test.ts ✓, unit/database-migrations.test.ts ✓, integration/billing.test.ts ✓, integration/stripe-billing.test.ts ✓, e2e/gamification-billing-admin-search.spec.ts ✓, e2e/web-ui.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
+| F-17 | Admin Console | Governance | Partially implemented | 8 API, 2 SVC, 1 MOD (domain/admin, apps/api/src/storage/billing-store.ts, apps/api/src/storage/index.ts) | unit/admin-domain.test.ts ✓, unit/database-migrations.test.ts ✓, integration/admin.test.ts ✓, pg/admin-audit.test.ts ✓, e2e/gamification-billing-admin-search.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
+| F-18 | Chrome Extension Companion | Edge | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-19 | Product Analytics | Telemetry | Partially implemented | 1 MOD (domain/analytics) | unit/analytics-domain.test.ts ✓, integration/analytics.test.ts ✓, e2e/analytics.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
+| F-20 | Command Search (⌘K) | Shell | Implemented, unverified | 1 COMP, 1 MOD (CommandPalette, domain/search) | unit/database-migrations.test.ts ✓, unit/search-domain.test.ts ✓, integration/search.test.ts ✓, e2e/gamification-billing-admin-search.spec.ts ✓, e2e/settings-page.spec.ts ✓ | IMPLEMENTED/HIGH |  |
 | F-21 | Error Recovery & Resilience | Shell | Partially implemented | none | none | PARTIALLY_IMPLEMENTED/LOW | documented as (partially) implemented, but no source or test file cites the ID |
-| F-22 | Gamification & XP Ledger | Engagement | Partially implemented | 1 MOD (domain/gamification) | unit/database-migrations.test.ts ✓, unit/gamification-domain.test.ts ✓, integration/gamification.test.ts ✓, e2e/gamification-billing-admin-search.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH | |
-| F-23 | Leaderboard & Badges | Engagement | Partially implemented | 1 MOD (domain/gamification) | unit/database-migrations.test.ts ✓, unit/gamification-domain.test.ts ✓, integration/gamification.test.ts ✓, e2e/gamification-billing-admin-search.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH | |
-| F-24 | Trust, Safety & Moderation | Safety | Partially implemented | 10 API, 2 SVC (apps/api/src/storage/index.ts, apps/api/src/storage/moderation-store.ts) | unit/moderation-domain.test.ts ✓, integration/moderation.test.ts ✓, e2e/moderation.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH | |
-| F-25 | Job Detail View | Marketplace | Implemented, unverified | 11 API | unit/saved-searches-domain.test.ts ✓, integration/saved-searches.test.ts ✓, e2e/saved-searches-alerts.spec.ts ✓ | IMPLEMENTED/HIGH | |
-| F-26 | Portfolio Showcase | Identity | Partially implemented | 2 SVC, 1 MOD (domain/portfolio, apps/api/src/storage/index.ts, apps/api/src/storage/portfolio-store.ts) | unit/database-migrations.test.ts ✓, unit/portfolio-domain.test.ts ✓, integration/portfolio.test.ts ✓, e2e/portfolio-resumes.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH | |
-| F-27 | Local Resume Match Preview | Edge | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-28 | External Job Page Scanner | Edge | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
+| F-22 | Gamification & XP Ledger | Engagement | Partially implemented | 1 MOD (domain/gamification) | unit/database-migrations.test.ts ✓, unit/gamification-domain.test.ts ✓, integration/gamification.test.ts ✓, e2e/gamification-billing-admin-search.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
+| F-23 | Leaderboard & Badges | Engagement | Partially implemented | 1 MOD (domain/gamification) | unit/database-migrations.test.ts ✓, unit/gamification-domain.test.ts ✓, integration/gamification.test.ts ✓, e2e/gamification-billing-admin-search.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
+| F-24 | Trust, Safety & Moderation | Safety | Partially implemented | 10 API, 2 SVC (apps/api/src/storage/index.ts, apps/api/src/storage/moderation-store.ts) | unit/moderation-domain.test.ts ✓, integration/moderation.test.ts ✓, e2e/moderation.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
+| F-25 | Job Detail View | Marketplace | Implemented, unverified | 11 API | unit/saved-searches-domain.test.ts ✓, integration/saved-searches.test.ts ✓, e2e/saved-searches-alerts.spec.ts ✓ | IMPLEMENTED/HIGH |  |
+| F-26 | Portfolio Showcase | Identity | Partially implemented | 2 SVC, 1 MOD (domain/portfolio, apps/api/src/storage/index.ts, apps/api/src/storage/portfolio-store.ts) | unit/database-migrations.test.ts ✓, unit/portfolio-domain.test.ts ✓, integration/portfolio.test.ts ✓, e2e/portfolio-resumes.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
+| F-27 | Local Resume Match Preview | Edge | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-28 | External Job Page Scanner | Edge | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
 | F-29 | Scheduled Notification Digest | Communication | Partially implemented | none | none | PARTIALLY_IMPLEMENTED/LOW | documented as (partially) implemented, but no source or test file cites the ID |
-| F-30 | Networking Stale-Request Nudges | Engagement | Not implemented | none | e2e/resumes-networking-portfolio.spec.ts ✓ | NOT_IMPLEMENTED/MEDIUM | |
-| F-31 | KPI Aggregation & Rollups | Analytics | Partially implemented | 1 MOD (domain/analytics) | unit/analytics-domain.test.ts ✓, integration/analytics.test.ts ✓, e2e/analytics.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH | |
-| F-32 | Saved Searches & Job Alerts | Candidate | Partially implemented | 11 API, 2 SVC, 1 MOD (domain/search, apps/api/src/storage/index.ts, apps/api/src/storage/job-alert-store.ts) | unit/database-migrations.test.ts ✓, unit/saved-searches-domain.test.ts ✓, unit/search-domain.test.ts ✓, integration/saved-searches.test.ts ✓, integration/search.test.ts ✓, e2e/saved-searches-alerts.spec.ts ✓ (+1) | PARTIALLY_IMPLEMENTED/HIGH | |
+| F-30 | Networking Stale-Request Nudges | Engagement | Not implemented | none | e2e/resumes-networking-portfolio.spec.ts ✓ | NOT_IMPLEMENTED/MEDIUM |  |
+| F-31 | KPI Aggregation & Rollups | Analytics | Partially implemented | 1 MOD (domain/analytics) | unit/analytics-domain.test.ts ✓, integration/analytics.test.ts ✓, e2e/analytics.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
+| F-32 | Saved Searches & Job Alerts | Candidate | Partially implemented | 11 API, 2 SVC, 1 MOD (domain/search, apps/api/src/storage/index.ts, apps/api/src/storage/job-alert-store.ts) | unit/database-migrations.test.ts ✓, unit/saved-searches-domain.test.ts ✓, unit/search-domain.test.ts ✓, integration/saved-searches.test.ts ✓, integration/search.test.ts ✓, e2e/saved-searches-alerts.spec.ts ✓ (+1) | PARTIALLY_IMPLEMENTED/HIGH |  |
 | F-33 | Video Interview Rooms | Communication | Partially implemented | none | none | PARTIALLY_IMPLEMENTED/LOW | documented as (partially) implemented, but no source or test file cites the ID |
-| F-34 | Multi-Entity Backend Search | Platform | Partially implemented | 1 MOD (domain/search) | unit/database-migrations.test.ts ✓, unit/search-domain.test.ts ✓, integration/search.test.ts ✓, e2e/gamification-billing-admin-search.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH | |
-| F-35 | Feature Flag Console | Administration | Partially implemented | 8 API, 1 MOD, 1 SVC (domain/admin, apps/api/src/storage/index.ts) | unit/admin-domain.test.ts ✓, unit/database-migrations.test.ts ✓, integration/admin.test.ts ✓, pg/feature-flags.test.ts ✓, e2e/gamification-billing-admin-search.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH | |
-| F-36 | Application Draft Autosave | Candidate | Partially implemented | 2 SVC, 1 MOD (domain/application-drafts, apps/api/src/storage/index.ts, apps/api/src/storage/application-draft-store.ts) | unit/application-drafts-domain.test.ts ✓, integration/application-drafts.test.ts ✓, e2e/application-drafts.spec.ts ✓, pg/application-drafts.test.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH | |
-| F-37 | Job Templates | Recruiting | Partially implemented | 1 MOD (domain/job-templates) | unit/job-templates-domain.test.ts ✓, integration/job-templates.test.ts ✓, e2e/job-templates.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH | |
-| F-38 | Legacy Chat Service (DEPRECATED) | Communication | Deprecated or rejected | none | none | DEPRECATED/LOW | |
-| F-39 | Unified Backend Stub (DEPRECATED) | Platform | Deprecated or rejected | none | none | DEPRECATED/LOW | |
-| F-40 | Institutional Managed Learning | Institutions | Partially implemented | 1 MOD (domain/alumni-networks) | unit/alumni-networks-domain.test.ts ✓, integration/alumni-networks.test.ts ✓, e2e/alumni-networks.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH | |
-| F-41 | Procurement & Seat Licensing | Institutions | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-42 | Provider-Agnostic Media Engine | Platform | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-43 | B2B2C Graduation Flywheel | Institutions | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-44 | AI Media Enrichment | Learning | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
+| F-34 | Multi-Entity Backend Search | Platform | Partially implemented | 1 MOD (domain/search) | unit/database-migrations.test.ts ✓, unit/search-domain.test.ts ✓, integration/search.test.ts ✓, e2e/gamification-billing-admin-search.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
+| F-35 | Feature Flag Console | Administration | Partially implemented | 8 API, 1 MOD, 1 SVC (domain/admin, apps/api/src/storage/index.ts) | unit/admin-domain.test.ts ✓, unit/database-migrations.test.ts ✓, integration/admin.test.ts ✓, pg/feature-flags.test.ts ✓, e2e/gamification-billing-admin-search.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
+| F-36 | Application Draft Autosave | Candidate | Partially implemented | 2 SVC, 1 MOD (domain/application-drafts, apps/api/src/storage/index.ts, apps/api/src/storage/application-draft-store.ts) | unit/application-drafts-domain.test.ts ✓, integration/application-drafts.test.ts ✓, e2e/application-drafts.spec.ts ✓, pg/application-drafts.test.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
+| F-37 | Job Templates | Recruiting | Partially implemented | 1 MOD (domain/job-templates) | unit/job-templates-domain.test.ts ✓, integration/job-templates.test.ts ✓, e2e/job-templates.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
+| F-38 | Legacy Chat Service (DEPRECATED) | Communication | Deprecated or rejected | none | none | DEPRECATED/LOW |  |
+| F-39 | Unified Backend Stub (DEPRECATED) | Platform | Deprecated or rejected | none | none | DEPRECATED/LOW |  |
+| F-40 | Institutional Managed Learning | Institutions | Partially implemented | 1 MOD (domain/alumni-networks) | unit/alumni-networks-domain.test.ts ✓, integration/alumni-networks.test.ts ✓, e2e/alumni-networks.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
+| F-41 | Procurement & Seat Licensing | Institutions | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-42 | Provider-Agnostic Media Engine | Platform | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-43 | B2B2C Graduation Flywheel | Institutions | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-44 | AI Media Enrichment | Learning | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
 | F-45 | Proctoring (Third-Party, vendor-gated OD-35) | Learning | Partially implemented | none | none | PARTIALLY_IMPLEMENTED/LOW | documented as (partially) implemented, but no source or test file cites the ID |
-| F-46 | Institutional Analytics | Institutions | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-47 | Faculty Dashboard | Institutions | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-48 | OS Shell & Workbench | OS | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-49 | Automation & Agents | OS | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-50 | Institutional Course Marketplace | Institutions | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-51 | Media Health Monitoring | Platform | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-52 | Certificate Verification | Verification | Partially implemented | 4 API, 1 MOD, 1 SCR (domain/lms, /verify/:hash) | unit/certificate-verification-domain.test.ts ✓, integration/certificate-verification.test.ts ✓, e2e/certificate-verification.spec.ts ✓, e2e/credentials.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH | |
-| F-53 | Professional Social Graph & Feed | Networking | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-54 | Content Publishing | Networking | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
+| F-46 | Institutional Analytics | Institutions | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-47 | Faculty Dashboard | Institutions | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-48 | OS Shell & Workbench | OS | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-49 | Automation & Agents | OS | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-50 | Institutional Course Marketplace | Institutions | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-51 | Media Health Monitoring | Platform | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-52 | Certificate Verification | Verification | Partially implemented | 4 API, 1 MOD, 1 SCR (domain/lms, /verify/:hash) | unit/certificate-verification-domain.test.ts ✓, integration/certificate-verification.test.ts ✓, e2e/certificate-verification.spec.ts ✓, e2e/credentials.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
+| F-53 | Professional Social Graph & Feed | Networking | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-54 | Content Publishing | Networking | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
 | F-55 | Groups & Communities | Community | Partially implemented | none | none | PARTIALLY_IMPLEMENTED/LOW | documented as (partially) implemented, but no source or test file cites the ID |
-| F-56 | Organization & Institution Pages | Recruiting | Partially implemented | 21 API, 1 MOD (domain/employer-reputation) | unit/employer-reputation-domain.test.ts ✓, integration/employer-reputation.test.ts ✓, e2e/employer-reputation.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH | |
-| F-57 | Events & Webinars | Community | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-58 | Written Recommendations | Networking | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-59 | Outreach Credits (TalentMail) | Recruiting | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
+| F-56 | Organization & Institution Pages | Recruiting | Partially implemented | 21 API, 1 MOD (domain/employer-reputation) | unit/employer-reputation-domain.test.ts ✓, integration/employer-reputation.test.ts ✓, e2e/employer-reputation.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
+| F-57 | Events & Webinars | Community | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-58 | Written Recommendations | Networking | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-59 | Outreach Credits (TalentMail) | Recruiting | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
 | F-60 | Profile Views & Privacy Controls | Networking | Partially implemented | none | none | PARTIALLY_IMPLEMENTED/LOW | documented as (partially) implemented, but no source or test file cites the ID |
 | F-61 | Premium Candidate Tier (OD-34 gated) | Business | Partially implemented | none | none | PARTIALLY_IMPLEMENTED/LOW | documented as (partially) implemented, but no source or test file cites the ID |
-| F-62 | Sponsored Content (NOT RECOMMENDED) | Business | Deprecated or rejected | none | none | DEPRECATED/LOW | |
-| F-63 | Business-Development Graph (NOT RECOMMENDED) | Intelligence | Deprecated or rejected | none | none | DEPRECATED/LOW | |
-| F-64 | LinkedIn Migration Engine | Integration | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-65 | LinkedIn Decoupling & Independence | Foundation | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
+| F-62 | Sponsored Content (NOT RECOMMENDED) | Business | Deprecated or rejected | none | none | DEPRECATED/LOW |  |
+| F-63 | Business-Development Graph (NOT RECOMMENDED) | Intelligence | Deprecated or rejected | none | none | DEPRECATED/LOW |  |
+| F-64 | LinkedIn Migration Engine | Integration | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-65 | LinkedIn Decoupling & Independence | Foundation | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
 | F-66 | Course Creation Studio | Learning | Partially implemented | none | none | PARTIALLY_IMPLEMENTED/LOW | documented as (partially) implemented, but no source or test file cites the ID |
 | F-67 | Categories, Discovery & Comparison | Learning | Partially implemented | none | none | PARTIALLY_IMPLEMENTED/LOW | documented as (partially) implemented, but no source or test file cites the ID |
 | F-68 | Quizzes, Practice Tests & Final Exams | Learning | Partially implemented | none | none | PARTIALLY_IMPLEMENTED/LOW | documented as (partially) implemented, but no source or test file cites the ID |
-| F-69 | Assignments & Peer Review | Learning | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-70 | Learning Paths, Programs & Specializations | Learning | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-71 | Course Q&A, Discussions, Notes | Learning | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-72 | Course Reviews & Ratings | Learning | Not implemented | 1 MOD (domain/instructor-reputation) | unit/instructor-reputation-domain.test.ts ✓, integration/instructor-reputation.test.ts ✓, e2e/instructor-reputation.spec.ts ✓ | NOT_IMPLEMENTED/HIGH | |
-| F-73 | Course Commerce | Learning | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
+| F-69 | Assignments & Peer Review | Learning | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-70 | Learning Paths, Programs & Specializations | Learning | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-71 | Course Q&A, Discussions, Notes | Learning | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-72 | Course Reviews & Ratings | Learning | Not implemented | 1 MOD (domain/instructor-reputation) | unit/instructor-reputation-domain.test.ts ✓, integration/instructor-reputation.test.ts ✓, e2e/instructor-reputation.spec.ts ✓ | NOT_IMPLEMENTED/HIGH |  |
+| F-73 | Course Commerce | Learning | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
 | F-74 | Instructor Platform | Learning | Partially implemented | none | none | PARTIALLY_IMPLEMENTED/LOW | documented as (partially) implemented, but no source or test file cites the ID |
-| F-75 | Employer Insights | Intelligence | Partially implemented | 21 API, 1 MOD (domain/employer-reputation) | unit/employer-reputation-domain.test.ts ✓, integration/employer-reputation.test.ts ✓, e2e/employer-reputation.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH | |
-| F-76 | Coding Contests & Live Leaderboards | Assessment | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
+| F-75 | Employer Insights | Intelligence | Partially implemented | 21 API, 1 MOD (domain/employer-reputation) | unit/employer-reputation-domain.test.ts ✓, integration/employer-reputation.test.ts ✓, e2e/employer-reputation.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
+| F-76 | Coding Contests & Live Leaderboards | Assessment | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
 | F-77 | Skill Certification Exams | Assessment | Partially implemented | none | none | PARTIALLY_IMPLEMENTED/LOW | documented as (partially) implemented, but no source or test file cites the ID |
-| F-78 | Practice Sets & Interview Prep | Learning | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-79 | Articles & Newsletters | Networking | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
+| F-78 | Practice Sets & Interview Prep | Learning | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-79 | Articles & Newsletters | Networking | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
 | F-80 | Profile Enhancements | Profile | Partially implemented | none | none | PARTIALLY_IMPLEMENTED/LOW | documented as (partially) implemented, but no source or test file cites the ID |
 | F-81 | Identity Verification | Verification | Partially implemented | none | none | PARTIALLY_IMPLEMENTED/LOW | documented as (partially) implemented, but no source or test file cites the ID |
 | F-82 | Student Learning Analytics | Analytics | Partially implemented | none | none | PARTIALLY_IMPLEMENTED/LOW | documented as (partially) implemented, but no source or test file cites the ID |
 | F-83 | Admin Platform Expansion | Administration | Partially implemented | none | none | PARTIALLY_IMPLEMENTED/LOW | documented as (partially) implemented, but no source or test file cites the ID |
-| F-84 | Skills Graph & Taxonomy | Platform | Partially implemented | 10 API, 2 MOD, 2 SVC, 1 COMP (SkillsSection, domain/skill-forecasting, domain/work-history-graph) | unit/database-migrations.test.ts ✓, unit/evidence-skills-domain.test.ts ✓, unit/skill-forecasting-domain.test.ts ✓, unit/talent-segmentation-domain.test.ts ✓, unit/work-history-graph-domain.test.ts ✓, integration/evidence-skills.test.ts ✓ (+8) | PARTIALLY_IMPLEMENTED/HIGH | |
-| F-85 | Career Graph & Progression | Intelligence | Partially implemented | 1 API, 1 MOD (domain/career-trajectory) | unit/career-trajectory-domain.test.ts ✓, unit/database-migrations.test.ts ✓, unit/talent-segmentation-domain.test.ts ✓, integration/career-trajectory.test.ts ✓, integration/talent-segmentation.test.ts ✓, e2e/career-trajectory.spec.ts ✓ (+1) | PARTIALLY_IMPLEMENTED/HIGH | |
-| F-86 | Salary Intelligence | Intelligence | Partially implemented | 1 MOD, 1 SVC (domain/salary-intelligence, apps/api/src/storage/salary-store.ts) | unit/salary-intelligence-domain.test.ts ✓, unit/skill-forecasting-domain.test.ts ✓, integration/salary-intelligence.test.ts ✓, integration/skill-forecasting.test.ts ✓, e2e/salary-intelligence.spec.ts ✓, e2e/skill-forecasting.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH | |
+| F-84 | Skills Graph & Taxonomy | Platform | Partially implemented | 10 API, 2 MOD, 2 SVC, 1 COMP (SkillsSection, domain/skill-forecasting, domain/work-history-graph) | unit/database-migrations.test.ts ✓, unit/evidence-skills-domain.test.ts ✓, unit/skill-forecasting-domain.test.ts ✓, unit/talent-segmentation-domain.test.ts ✓, unit/work-history-graph-domain.test.ts ✓, integration/evidence-skills.test.ts ✓ (+8) | PARTIALLY_IMPLEMENTED/HIGH |  |
+| F-85 | Career Graph & Progression | Intelligence | Partially implemented | 1 API, 1 MOD (domain/career-trajectory) | unit/career-trajectory-domain.test.ts ✓, unit/database-migrations.test.ts ✓, unit/talent-segmentation-domain.test.ts ✓, integration/career-trajectory.test.ts ✓, integration/talent-segmentation.test.ts ✓, e2e/career-trajectory.spec.ts ✓ (+1) | PARTIALLY_IMPLEMENTED/HIGH |  |
+| F-86 | Salary Intelligence | Intelligence | Partially implemented | 1 MOD, 1 SVC (domain/salary-intelligence, apps/api/src/storage/salary-store.ts) | unit/salary-intelligence-domain.test.ts ✓, unit/skill-forecasting-domain.test.ts ✓, integration/salary-intelligence.test.ts ✓, integration/skill-forecasting.test.ts ✓, e2e/salary-intelligence.spec.ts ✓, e2e/skill-forecasting.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
 | F-87 | Interview Experience Repository | Candidate | Partially implemented | none | none | PARTIALLY_IMPLEMENTED/LOW | documented as (partially) implemented, but no source or test file cites the ID |
-| F-88 | Technical Interview Platform | Hiring | Partially implemented | 1 MOD, 1 SVC (domain/technical-interview, apps/api/src/storage/interview-store.ts) | unit/technical-interview-domain.test.ts ✓, integration/technical-interview.test.ts ✓, e2e/technical-interview.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH | |
+| F-88 | Technical Interview Platform | Hiring | Partially implemented | 1 MOD, 1 SVC (domain/technical-interview, apps/api/src/storage/interview-store.ts) | unit/technical-interview-domain.test.ts ✓, integration/technical-interview.test.ts ✓, e2e/technical-interview.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
 | F-89 | Contribution Verification System | Verification | Partially implemented | none | none | PARTIALLY_IMPLEMENTED/LOW | documented as (partially) implemented, but no source or test file cites the ID |
 | F-90 | Peer Mentorship & Advisor Network | Community | Partially implemented | none | none | PARTIALLY_IMPLEMENTED/LOW | documented as (partially) implemented, but no source or test file cites the ID |
-| F-91 | Career Readiness Assessment | Career | Partially implemented | 1 SCR (/career) | e2e/career-readiness.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH | |
-| F-92 | Advanced Recruiter Search | Recruiting | Partially implemented | 2 API, 1 MOD (domain/talent-pool-intelligence) | unit/database-migrations.test.ts ✓, unit/talent-pool-intelligence-domain.test.ts ✓, integration/talent-pool-intelligence.test.ts ✓, e2e/talent-pool-intelligence.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH | |
+| F-91 | Career Readiness Assessment | Career | Partially implemented | 1 SCR (/career) | e2e/career-readiness.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
+| F-92 | Advanced Recruiter Search | Recruiting | Partially implemented | 2 API, 1 MOD (domain/talent-pool-intelligence) | unit/database-migrations.test.ts ✓, unit/talent-pool-intelligence-domain.test.ts ✓, integration/talent-pool-intelligence.test.ts ✓, e2e/talent-pool-intelligence.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
 | F-93 | Interview Video Recording & AI Feedback | Hiring | Partially implemented | none | none | PARTIALLY_IMPLEMENTED/LOW | documented as (partially) implemented, but no source or test file cites the ID |
-| F-94 | Verified Work History & References | Verification | Partially implemented | 9 API, 1 MOD (domain/work-history-graph) | unit/database-migrations.test.ts ✓, unit/work-history-graph-domain.test.ts ✓, integration/work-history-graph.test.ts ✓, e2e/work-history-graph.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH | |
+| F-94 | Verified Work History & References | Verification | Partially implemented | 9 API, 1 MOD (domain/work-history-graph) | unit/database-migrations.test.ts ✓, unit/work-history-graph-domain.test.ts ✓, integration/work-history-graph.test.ts ✓, e2e/work-history-graph.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
 | F-95 | Career Transition Planning | Career | Partially implemented | none | none | PARTIALLY_IMPLEMENTED/LOW | documented as (partially) implemented, but no source or test file cites the ID |
-| F-96 | Skill Evidence & Digital Credentials | Verification | Partially implemented | 2 API, 1 COMP (CredentialsSection) | unit/evidence-skills-domain.test.ts ✓, integration/evidence-skills.test.ts ✓, e2e/credentials.spec.ts ✓, e2e/evidence-skills.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH | |
-| F-97 | Real-Time Job Market Analytics | Intelligence | Partially implemented | 1 MOD (domain/skill-forecasting) | unit/skill-forecasting-domain.test.ts ✓, integration/skill-forecasting.test.ts ✓, e2e/skill-forecasting.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH | |
+| F-96 | Skill Evidence & Digital Credentials | Verification | Partially implemented | 2 API, 1 COMP (CredentialsSection) | unit/evidence-skills-domain.test.ts ✓, integration/evidence-skills.test.ts ✓, e2e/credentials.spec.ts ✓, e2e/evidence-skills.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
+| F-97 | Real-Time Job Market Analytics | Intelligence | Partially implemented | 1 MOD (domain/skill-forecasting) | unit/skill-forecasting-domain.test.ts ✓, integration/skill-forecasting.test.ts ✓, e2e/skill-forecasting.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
 | F-98 | Employer Equity & Compensation Intelligence | Intelligence | Partially implemented | none | none | PARTIALLY_IMPLEMENTED/LOW | documented as (partially) implemented, but no source or test file cites the ID |
 | F-99 | AI Career Coach (Enhanced) | AI | Partially implemented | none | none | PARTIALLY_IMPLEMENTED/LOW | documented as (partially) implemented, but no source or test file cites the ID |
-| F-100 | Peer Project Collaboration | Learning | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
+| F-100 | Peer Project Collaboration | Learning | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
 | F-101 | Badge Marketplace & Recognition | Gamification | Partially implemented | none | none | PARTIALLY_IMPLEMENTED/LOW | documented as (partially) implemented, but no source or test file cites the ID |
-| F-102 | Hiring Manager Portal | Recruiting | Partially implemented | 1 MOD (domain/technical-interview) | unit/technical-interview-domain.test.ts ✓, integration/technical-interview.test.ts ✓, e2e/technical-interview.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH | |
+| F-102 | Hiring Manager Portal | Recruiting | Partially implemented | 1 MOD (domain/technical-interview) | unit/technical-interview-domain.test.ts ✓, integration/technical-interview.test.ts ✓, e2e/technical-interview.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
 | F-103 | Candidate Comparison & Rubric | Recruiting | Partially implemented | none | none | PARTIALLY_IMPLEMENTED/LOW | documented as (partially) implemented, but no source or test file cites the ID |
-| F-104 | Pre-Hire Assessment Customization | Hiring | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-105 | Post-Hire Analytics & ROI Tracking | Analytics | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
+| F-104 | Pre-Hire Assessment Customization | Hiring | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-105 | Post-Hire Analytics & ROI Tracking | Analytics | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
 | F-106 | Skill Prerequisite Engine | Learning | Partially implemented | none | none | PARTIALLY_IMPLEMENTED/LOW | documented as (partially) implemented, but no source or test file cites the ID |
-| F-107 | Live Q&A with Instructors | Learning | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-108 | Expert Network Matching | Networking | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-109 | Salary Negotiation Guidance | Career | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-110 | Verified Skill Endorsements | Verification | Partially implemented | 1 MOD (domain/peer-credibility) | unit/peer-credibility-domain.test.ts ✓, integration/peer-credibility.test.ts ✓, e2e/peer-credibility.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH | |
-| F-111 | Industry-Specific Learning Hubs | Learning | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-112 | Resume Parsing & Optimization | Candidate | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-113 | Recruiter Outreach Analytics | Recruiting | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-114 | Learning Impact Tracking | Analytics | Partially implemented | 2 API, 1 MOD (domain/learning-impact) | unit/database-migrations.test.ts ✓, unit/learning-impact-domain.test.ts ✓, integration/learning-impact.test.ts ✓, e2e/learning-impact.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH | |
-| F-115 | Certification Exam Platform | Assessment | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-116 | Accessibility & Inclusive Learning | Platform | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
+| F-107 | Live Q&A with Instructors | Learning | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-108 | Expert Network Matching | Networking | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-109 | Salary Negotiation Guidance | Career | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-110 | Verified Skill Endorsements | Verification | Partially implemented | 1 MOD (domain/peer-credibility) | unit/peer-credibility-domain.test.ts ✓, integration/peer-credibility.test.ts ✓, e2e/peer-credibility.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
+| F-111 | Industry-Specific Learning Hubs | Learning | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-112 | Resume Parsing & Optimization | Candidate | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-113 | Recruiter Outreach Analytics | Recruiting | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-114 | Learning Impact Tracking | Analytics | Partially implemented | 2 API, 1 MOD (domain/learning-impact) | unit/database-migrations.test.ts ✓, unit/learning-impact-domain.test.ts ✓, integration/learning-impact.test.ts ✓, e2e/learning-impact.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
+| F-115 | Certification Exam Platform | Assessment | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-116 | Accessibility & Inclusive Learning | Platform | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
 | F-117 | Mobile-First Job Application | Candidate | Partially implemented | none | none | PARTIALLY_IMPLEMENTED/LOW | documented as (partially) implemented, but no source or test file cites the ID |
 | F-118 | Emerging Skills Detection | Intelligence | Partially implemented | none | none | PARTIALLY_IMPLEMENTED/LOW | documented as (partially) implemented, but no source or test file cites the ID |
-| F-119 | Diversity & Inclusion Analytics | Hiring | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-120 | API & Integration Platform | Platform | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-121 | Warm Introduction Paths | Networking | Partially implemented | none | unit/warm-introductions-domain.test.ts ✓, integration/warm-introductions.test.ts ✓, e2e/warm-introductions.spec.ts ✓ | PARTIALLY_IMPLEMENTED/MEDIUM | |
-| F-122 | Application Feedback Loop | Jobs | Partially implemented | 1 MOD (domain/application-feedback) | unit/application-feedback-domain.test.ts ✓, integration/application-feedback.test.ts ✓, e2e/application-feedback.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH | |
-| F-123 | Skill Decay Tracking (Freshness Engine) | Verification | Partially implemented | 2 SVC (apps/api/src/storage/index.ts, apps/api/src/storage/skill-freshness-store.ts) | unit/skill-decay-domain.test.ts ✓, integration/skill-decay.test.ts ✓, e2e/skill-decay.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH | |
-| F-124 | Project Marketplace | Learning | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-125 | Alumni Networks | Networking | Partially implemented | 1 MOD (domain/alumni-networks) | unit/alumni-networks-domain.test.ts ✓, unit/database-migrations.test.ts ✓, integration/alumni-networks.test.ts ✓, e2e/alumni-networks.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH | |
-| F-126 | Interview Prep Marketplace | Careers | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-127 | Company Culture Assessment | Companies | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-128 | Offer Comparison Tool | Careers | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-129 | Leadership Development | Learning | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-130 | Freelance Marketplace | Jobs | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-131 | Apprenticeship Matching | Jobs | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-132 | Scholarship Discovery | Learning | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-133 | Volunteer Matching | Community | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-134 | Code Review Practice | Skills | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-135 | System Design Practice | Skills | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-136 | Micro-Learning | Learning | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-137 | Spaced Repetition | Learning | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-138 | Study Accountability Partners | Learning | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-139 | Local Communities & Meetups | Networking | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-140 | Affinity Groups | Community | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-141 | Onboarding Preparation | Careers | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-142 | Referral Request System | Jobs | Partially implemented | none | unit/referral-requests-domain.test.ts ✓, integration/referral-requests.test.ts ✓, e2e/referral-requests.spec.ts ✓ | PARTIALLY_IMPLEMENTED/MEDIUM | |
-| F-143 | OSS Contribution Discovery | Portfolio | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-144 | Reputation Engine (multi-context) | Platform | Partially implemented | 21 API, 3 MOD (domain/employer-reputation, domain/instructor-reputation, domain/peer-credibility) | unit/employer-reputation-domain.test.ts ✓, unit/instructor-reputation-domain.test.ts ✓, unit/peer-credibility-domain.test.ts ✓, unit/reputation-engine-domain.test.ts ✓, integration/employer-reputation.test.ts ✓, integration/instructor-reputation.test.ts ✓ (+6) | PARTIALLY_IMPLEMENTED/HIGH | |
-| F-145 | Recommendation Engine Core | Platform | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-146 | Activity & Contribution Tracking | Platform | Partially implemented | 1 API, 1 MOD (domain/activity-contributions) | unit/activity-contributions-domain.test.ts ✓, unit/behavioral-talent-discovery-domain.test.ts ✓, unit/database-migrations.test.ts ✓, integration/activity-contributions.test.ts ✓, integration/behavioral-talent-discovery.test.ts ✓, e2e/activity-contributions.spec.ts ✓ (+1) | PARTIALLY_IMPLEMENTED/HIGH | |
-| F-147 | Unified Search & Discovery | Platform | Partially implemented | 1 API | integration/search.test.ts ✓, e2e/unified-search.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH | |
-| F-148 | Instructor Reputation System | Reputation | Partially implemented | 2 API, 1 MOD (domain/instructor-reputation) | unit/database-migrations.test.ts ✓, unit/instructor-reputation-domain.test.ts ✓, integration/instructor-reputation.test.ts ✓, e2e/instructor-reputation.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH | |
-| F-149 | Employer Reputation & Brand System | Reputation | Partially implemented | 21 API, 1 MOD (domain/employer-reputation) | unit/database-migrations.test.ts ✓, unit/employer-reputation-domain.test.ts ✓, integration/employer-reputation.test.ts ✓, e2e/employer-reputation.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH | |
-| F-150 | Peer Credibility Networks | Reputation | Partially implemented | 2 MOD (domain/behavioral-talent-discovery, domain/peer-credibility) | unit/behavioral-talent-discovery-domain.test.ts ✓, unit/database-migrations.test.ts ✓, unit/peer-credibility-domain.test.ts ✓, integration/behavioral-talent-discovery.test.ts ✓, integration/peer-credibility.test.ts ✓, e2e/behavioral-talent-discovery.spec.ts ✓ (+1) | PARTIALLY_IMPLEMENTED/HIGH | |
-| F-151 | Skill Supply/Demand Forecasting | Intelligence | Partially implemented | 1 MOD (domain/skill-forecasting) | unit/database-migrations.test.ts ✓, unit/skill-forecasting-domain.test.ts ✓, integration/skill-forecasting.test.ts ✓, e2e/skill-forecasting.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH | |
-| F-152 | Career Trajectory Analysis | Intelligence | Partially implemented | 2 API, 1 MOD (domain/career-trajectory) | unit/career-trajectory-domain.test.ts ✓, unit/database-migrations.test.ts ✓, integration/career-trajectory.test.ts ✓, e2e/career-trajectory.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH | |
-| F-153 | Learning Impact Dashboard (Enhanced) | Intelligence | Partially implemented | 2 API, 1 MOD (domain/learning-impact) | unit/database-migrations.test.ts ✓, unit/learning-impact-domain.test.ts ✓, integration/learning-impact.test.ts ✓, e2e/learning-impact.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH | |
-| F-154 | Interview Prediction & Benchmarking | Intelligence | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-155 | Adaptive Learning System | Personalization | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-156 | Professional Development Plan System | Career | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-157 | Skills Co-Learning Path Optimizer | Learning | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-158 | Talent Pool Intelligence & Analytics | Recruiting | Partially implemented | 3 API, 1 MOD (domain/talent-pool-intelligence) | unit/database-migrations.test.ts ✓, unit/talent-pool-intelligence-domain.test.ts ✓, integration/talent-pool-intelligence.test.ts ✓, e2e/talent-pool-intelligence.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH | |
-| F-159 | Behavioral Talent Discovery | Discovery | Partially implemented | 3 API | unit/behavioral-talent-discovery-domain.test.ts ✓, unit/database-migrations.test.ts ✓, integration/behavioral-talent-discovery.test.ts ✓, e2e/behavioral-talent-discovery.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH | |
-| F-160 | Talent Segmentation & Classification | Analytics | Partially implemented | 4 API | unit/database-migrations.test.ts ✓, unit/talent-segmentation-domain.test.ts ✓, integration/talent-segmentation.test.ts ✓, e2e/talent-segmentation.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH | |
-| F-161 | Internal Mobility & Succession Platform | Enterprise | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-162 | Verified Work History Network & Graph | Verification | Partially implemented | 9 API, 1 MOD (domain/work-history-graph) | unit/database-migrations.test.ts ✓, unit/work-history-graph-domain.test.ts ✓, integration/work-history-graph.test.ts ✓, e2e/work-history-graph.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH | |
-| F-163 | Credential Wallet & Portability | Credential | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-164 | Skills Evidence Narrative & Storytelling | Credential | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-165 | Diversity, Equity & Inclusion Data System | Analytics | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-166 | Interview Performance Benchmarking | Analytics | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-167 | Candidate Comparison & Rubric (Enhanced) | Hiring | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-168 | Hiring Prediction & Success Modeling | Analytics | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
+| F-119 | Diversity & Inclusion Analytics | Hiring | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-120 | API & Integration Platform | Platform | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-121 | Warm Introduction Paths | Networking | Partially implemented | none | unit/warm-introductions-domain.test.ts ✓, integration/warm-introductions.test.ts ✓, e2e/warm-introductions.spec.ts ✓ | PARTIALLY_IMPLEMENTED/MEDIUM |  |
+| F-122 | Application Feedback Loop | Jobs | Partially implemented | 1 MOD (domain/application-feedback) | unit/application-feedback-domain.test.ts ✓, integration/application-feedback.test.ts ✓, e2e/application-feedback.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
+| F-123 | Skill Decay Tracking (Freshness Engine) | Verification | Partially implemented | 2 SVC (apps/api/src/storage/index.ts, apps/api/src/storage/skill-freshness-store.ts) | unit/skill-decay-domain.test.ts ✓, integration/skill-decay.test.ts ✓, e2e/skill-decay.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
+| F-124 | Project Marketplace | Learning | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-125 | Alumni Networks | Networking | Partially implemented | 1 MOD (domain/alumni-networks) | unit/alumni-networks-domain.test.ts ✓, unit/database-migrations.test.ts ✓, integration/alumni-networks.test.ts ✓, e2e/alumni-networks.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
+| F-126 | Interview Prep Marketplace | Careers | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-127 | Company Culture Assessment | Companies | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-128 | Offer Comparison Tool | Careers | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-129 | Leadership Development | Learning | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-130 | Freelance Marketplace | Jobs | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-131 | Apprenticeship Matching | Jobs | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-132 | Scholarship Discovery | Learning | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-133 | Volunteer Matching | Community | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-134 | Code Review Practice | Skills | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-135 | System Design Practice | Skills | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-136 | Micro-Learning | Learning | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-137 | Spaced Repetition | Learning | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-138 | Study Accountability Partners | Learning | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-139 | Local Communities & Meetups | Networking | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-140 | Affinity Groups | Community | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-141 | Onboarding Preparation | Careers | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-142 | Referral Request System | Jobs | Partially implemented | none | unit/referral-requests-domain.test.ts ✓, integration/referral-requests.test.ts ✓, e2e/referral-requests.spec.ts ✓ | PARTIALLY_IMPLEMENTED/MEDIUM |  |
+| F-143 | OSS Contribution Discovery | Portfolio | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-144 | Reputation Engine (multi-context) | Platform | Partially implemented | 21 API, 3 MOD (domain/employer-reputation, domain/instructor-reputation, domain/peer-credibility) | unit/employer-reputation-domain.test.ts ✓, unit/instructor-reputation-domain.test.ts ✓, unit/peer-credibility-domain.test.ts ✓, unit/reputation-engine-domain.test.ts ✓, integration/employer-reputation.test.ts ✓, integration/instructor-reputation.test.ts ✓ (+6) | PARTIALLY_IMPLEMENTED/HIGH |  |
+| F-145 | Recommendation Engine Core | Platform | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-146 | Activity & Contribution Tracking | Platform | Partially implemented | 1 API, 1 MOD (domain/activity-contributions) | unit/activity-contributions-domain.test.ts ✓, unit/behavioral-talent-discovery-domain.test.ts ✓, unit/database-migrations.test.ts ✓, integration/activity-contributions.test.ts ✓, integration/behavioral-talent-discovery.test.ts ✓, e2e/activity-contributions.spec.ts ✓ (+1) | PARTIALLY_IMPLEMENTED/HIGH |  |
+| F-147 | Unified Search & Discovery | Platform | Partially implemented | 1 API | integration/search.test.ts ✓, e2e/unified-search.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
+| F-148 | Instructor Reputation System | Reputation | Partially implemented | 2 API, 1 MOD (domain/instructor-reputation) | unit/database-migrations.test.ts ✓, unit/instructor-reputation-domain.test.ts ✓, integration/instructor-reputation.test.ts ✓, e2e/instructor-reputation.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
+| F-149 | Employer Reputation & Brand System | Reputation | Partially implemented | 21 API, 1 MOD (domain/employer-reputation) | unit/database-migrations.test.ts ✓, unit/employer-reputation-domain.test.ts ✓, integration/employer-reputation.test.ts ✓, e2e/employer-reputation.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
+| F-150 | Peer Credibility Networks | Reputation | Partially implemented | 2 MOD (domain/behavioral-talent-discovery, domain/peer-credibility) | unit/behavioral-talent-discovery-domain.test.ts ✓, unit/database-migrations.test.ts ✓, unit/peer-credibility-domain.test.ts ✓, integration/behavioral-talent-discovery.test.ts ✓, integration/peer-credibility.test.ts ✓, e2e/behavioral-talent-discovery.spec.ts ✓ (+1) | PARTIALLY_IMPLEMENTED/HIGH |  |
+| F-151 | Skill Supply/Demand Forecasting | Intelligence | Partially implemented | 1 MOD (domain/skill-forecasting) | unit/database-migrations.test.ts ✓, unit/skill-forecasting-domain.test.ts ✓, integration/skill-forecasting.test.ts ✓, e2e/skill-forecasting.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
+| F-152 | Career Trajectory Analysis | Intelligence | Partially implemented | 2 API, 1 MOD (domain/career-trajectory) | unit/career-trajectory-domain.test.ts ✓, unit/database-migrations.test.ts ✓, integration/career-trajectory.test.ts ✓, e2e/career-trajectory.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
+| F-153 | Learning Impact Dashboard (Enhanced) | Intelligence | Partially implemented | 2 API, 1 MOD (domain/learning-impact) | unit/database-migrations.test.ts ✓, unit/learning-impact-domain.test.ts ✓, integration/learning-impact.test.ts ✓, e2e/learning-impact.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
+| F-154 | Interview Prediction & Benchmarking | Intelligence | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-155 | Adaptive Learning System | Personalization | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-156 | Professional Development Plan System | Career | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-157 | Skills Co-Learning Path Optimizer | Learning | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-158 | Talent Pool Intelligence & Analytics | Recruiting | Partially implemented | 3 API, 1 MOD (domain/talent-pool-intelligence) | unit/database-migrations.test.ts ✓, unit/talent-pool-intelligence-domain.test.ts ✓, integration/talent-pool-intelligence.test.ts ✓, e2e/talent-pool-intelligence.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
+| F-159 | Behavioral Talent Discovery | Discovery | Partially implemented | 3 API | unit/behavioral-talent-discovery-domain.test.ts ✓, unit/database-migrations.test.ts ✓, integration/behavioral-talent-discovery.test.ts ✓, e2e/behavioral-talent-discovery.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
+| F-160 | Talent Segmentation & Classification | Analytics | Partially implemented | 4 API | unit/database-migrations.test.ts ✓, unit/talent-segmentation-domain.test.ts ✓, integration/talent-segmentation.test.ts ✓, e2e/talent-segmentation.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
+| F-161 | Internal Mobility & Succession Platform | Enterprise | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-162 | Verified Work History Network & Graph | Verification | Partially implemented | 9 API, 1 MOD (domain/work-history-graph) | unit/database-migrations.test.ts ✓, unit/work-history-graph-domain.test.ts ✓, integration/work-history-graph.test.ts ✓, e2e/work-history-graph.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
+| F-163 | Credential Wallet & Portability | Credential | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-164 | Skills Evidence Narrative & Storytelling | Credential | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-165 | Diversity, Equity & Inclusion Data System | Analytics | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-166 | Interview Performance Benchmarking | Analytics | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-167 | Candidate Comparison & Rubric (Enhanced) | Hiring | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-168 | Hiring Prediction & Success Modeling | Analytics | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
 | F-169 | Community Contribution Scoring & Recognition | Community | Partially implemented | none | none | PARTIALLY_IMPLEMENTED/LOW | documented as (partially) implemented, but no source or test file cites the ID |
-| F-170 | Expert Network (Enhanced) | Community | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
-| F-171 | Employer Brand Management System | Company | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
+| F-170 | Expert Network (Enhanced) | Community | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
+| F-171 | Employer Brand Management System | Company | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
 | F-172 | Advanced Compensation Intelligence | Analytics | Partially implemented | none | none | PARTIALLY_IMPLEMENTED/LOW | documented as (partially) implemented, but no source or test file cites the ID |
-| F-173 | Company-to-Skills Mapping | Intelligence | Not implemented | none | none | NOT_IMPLEMENTED/LOW | |
+| F-173 | Company-to-Skills Mapping | Intelligence | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
 
 ## 4. Code without a registry trace
 
-Endpoints whose handler block cites no F-/BR- ID, by API module: skills 16, reputation 13, interviews 13, jobs 11, alumni 11, auth 8, networking 8, evidence 7, applications 7, organizations 7, imports 7, resumes 7, connections 6, job-templates 6, portfolio 6, referrals 6, activity 5, ai 5, challenges 5, files 5, notifications 5, salaries 5, career 4, gamification 4, search 4, profile 3, billing 3, analytics 3, goals 3, recruiter 3, feature-flags 1, feedback 1, learning 1, candidates 1. Screens: /, /login, /signup, /forgot-password, /reset-password, /checkout, /privacy, /terms, /jobs, /jobs/:id, /reference/:id, /dashboard, /applications, /evidence, /import, /goal, /profile, /settings, /portfolio, /resumes, /network, /learning, /notifications, /messages, /messages/:id, /hiring, /hiring/jobs/:id, /admin, /\*.
+Endpoints whose handler block cites no F-/BR- ID, by API module: skills 16, reputation 13, interviews 13, jobs 11, alumni 11, auth 8, networking 8, evidence 7, applications 7, organizations 7, imports 7, resumes 7, connections 6, job-templates 6, portfolio 6, referrals 6, activity 5, ai 5, challenges 5, files 5, notifications 5, salaries 5, career 4, gamification 4, search 4, profile 3, billing 3, analytics 3, goals 3, recruiter 3, feature-flags 1, feedback 1, learning 1, candidates 1. Screens: /, /login, /signup, /forgot-password, /reset-password, /checkout, /privacy, /terms, /jobs, /jobs/:id, /reference/:id, /dashboard, /applications, /evidence, /import, /goal, /profile, /settings, /portfolio, /resumes, /network, /learning, /notifications, /messages, /messages/:id, /hiring, /hiring/jobs/:id, /admin, /*.
 
 ## 5. Journeys (J-01..J-28)
 
@@ -301,8 +300,8 @@ See [USER_JOURNEYS section 4](../journeys/USER_JOURNEYS.md). 25 of 28 documented
 | BR-062 | Verified organizations receive accelerated job approval | none | none | UNKNOWN/LOW |
 | BR-063 | Candidates may request data export; delivered within 30 days | none | none | UNKNOWN/LOW |
 | BR-064 | Recruiters see verified signals on candidate profiles | none | none | UNKNOWN/LOW |
-| BR-065 | AI output presentation follows capability-specific evaluation and uncertainty policy; no universal confidence | none | none | UNKNOWN/LOW |
-| BR-066 | AI outputs that fail the capability-specific quality/evaluation gate are suppressed or routed to human/non-AI | none | none | UNKNOWN/LOW |
+| BR-065 | AI output presentation follows capability-specific evaluation and uncertainty policy; no universal confidence  | none | none | UNKNOWN/LOW |
+| BR-066 | AI outputs that fail the capability-specific quality/evaluation gate are suppressed or routed to human/non-AI  | none | none | UNKNOWN/LOW |
 | BR-067 | All admin actions are audit-logged | 1 MOD, 1 SVC (domain/admin, apps/api/src/storage/index.ts) | unit/admin-domain.test.ts ✓, integration/admin.test.ts ✓, pg/admin-audit.test.ts ✓ | IMPLEMENTED/HIGH |
 | BR-068 | Account termination requires Platform Admin dual approval | 2 MOD, 1 SVC (domain/admin, domain/moderation, apps/api/src/storage/moderation-store.ts) | unit/admin-domain.test.ts ✓, unit/moderation-domain.test.ts ✓, integration/admin.test.ts ✓, integration/moderation.test.ts ✓, e2e/gamification-billing-admin-search.spec.ts ✓, e2e/moderation.spec.ts ✓ | IMPLEMENTED/HIGH |
 | BR-069 | Interviewer inactivity auto-escalation: 7 business days → HM escalation; 14 days → auto-transition stale_withd | none | none | UNKNOWN/LOW |

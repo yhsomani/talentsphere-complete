@@ -1,6 +1,6 @@
 # Feature Catalog
 
-The complete feature hierarchy of TalentSphere, generated from source by `docs/mindmap/tools/catalog.py` at commit `c8548cb` (test results measured at `e2fac96`). Every row below is a node in the one canonical dataset, [`master/MASTER_PROJECT_GRAPH.json`](../master/MASTER_PROJECT_GRAPH.json); every view in this folder is generated from it. Do not edit by hand: change the code or the docs and regenerate.
+The complete feature hierarchy of TalentSphere, generated from source by `docs/mindmap/tools/catalog.py` at commit `05ef130` (test results measured at `e2fac96`). Every row below is a node in the one canonical dataset, [`master/MASTER_PROJECT_GRAPH.json`](../master/MASTER_PROJECT_GRAPH.json); every view in this folder is generated from it. Do not edit by hand: change the code or the docs and regenerate.
 
 ## Levels
 
@@ -9,12 +9,12 @@ The complete feature hierarchy of TalentSphere, generated from source by `docs/m
 | PROJECT | The whole repository | PROJ- | 1 |
 | APPLICATION | apps/api, apps/web, apps/worker; documented-only scope | MOD-, APP- | 4 |
 | MODULE | API module (first path segment under /api/v1), web route group, worker job family, registry category | MOD- | 145 |
-| MAJOR | API resource group, screen, shared component with interactions, job kind, registry feature | FEAT-, F- | 430 |
-| MINOR | One endpoint capability; one screen concern (states, data, navigation, an event kind) | MIN- | 478 |
+| MAJOR | API resource group, screen, shared component with interactions, job kind, registry feature | FEAT-, F- | 431 |
+| MINOR | One endpoint capability; one screen concern (states, data, navigation, an event kind) | MIN- | 480 |
 | SUB | Endpoint stage: access control, request validation, business rules, persistence, background work, responses | SUB- | 1295 |
 | SMALL | One schema, domain call, table written, job dispatched, success or failure set | SML- | 1148 |
-| TINY | One schema field, one screen state, one UI event binding | TNY- | 876 |
-| NANO | One constraint, role, guard, error branch, status code, state setter, API request or navigation target | NANO- | 2644 |
+| TINY | One schema field, one screen state, one UI event binding | TNY- | 878 |
+| NANO | One constraint, role, guard, error branch, status code, state setter, API request or navigation target | NANO- | 2646 |
 
 A level is used only where the source shows something at that level, so some branches go from SUB straight to NANO (an access rule has no small or tiny parts). Actions, screens, components, rules, APIs, tables, tests and journeys stay technical nodes; feature nodes point to them with `IMPLEMENTED_BY`, `TRIGGERS`, `TESTED_BY` and `EXERCISES` edges.
 
@@ -22,11 +22,11 @@ A level is used only where the source shows something at that level, so some bra
 
 | Value | Meaning | Nodes |
 | --- | --- | --- |
-| VERIFIED | A passing executed test contains this behaviour's own marker (error or validation message), or for an endpoint/screen, a linked test passed | 705 |
-| PATH_LEVEL | Only the parent endpoint or screen has a passing linked test; the branch itself was not matched to an assertion | 5005 |
+| VERIFIED | A passing executed test contains this behaviour's own marker (error or validation message), or for an endpoint/screen, a linked test passed | 706 |
+| PATH_LEVEL | Only the parent endpoint or screen has a passing linked test; the branch itself was not matched to an assertion | 5020 |
 | NOT_RUN | A test mentions it but no execution result exists for that file | 0 |
 | FAILING | The matching test file has failures | 0 |
-| UNKNOWN | No test evidence found | 922 |
+| UNKNOWN | No test evidence found | 913 |
 
 Statuses are implementation statuses from source (IMPLEMENTED, PARTIALLY_IMPLEMENTED, NOT_IMPLEMENTED, BROKEN, DEPRECATED, UNKNOWN). Test results come from `quality/EXECUTION_RESULTS.json` (commit `e2fac96`); a test added after that commit counts as NOT_RUN or UNKNOWN.
 
@@ -239,14 +239,14 @@ mindmap
 | apps/api | [api/verify](modules/api-6.md#apiverify-mod-075) | MOD-075 | IMPLEMENTED | 1 | 1 | 4 | 4 | 0 | 3 | 3 | 0 |
 | apps/api | [api/xp](modules/api-6.md#apixp-mod-070) | MOD-070 | IMPLEMENTED | 1 | 1 | 3 | 1 | 0 | 2 | 1 | 0 |
 | apps/web | [web/landing](modules/web-1.md#weblanding-mod-160) | MOD-160 | IMPLEMENTED | 1 | 1 | 0 | 0 | 0 | 1 | 1 | 2 |
-| apps/web | [web/\*](modules/web-1.md#web-mod-161) | MOD-161 | IMPLEMENTED | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 2 |
+| apps/web | [web/*](modules/web-1.md#web-mod-161) | MOD-161 | IMPLEMENTED | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 2 |
 | apps/web | [web/admin](modules/web-1.md#webadmin-mod-162) | MOD-162 | IMPLEMENTED | 1 | 4 | 0 | 0 | 10 | 12 | 1 | 13 |
 | apps/web | [web/applications](modules/web-1.md#webapplications-mod-163) | MOD-163 | IMPLEMENTED | 1 | 6 | 0 | 0 | 12 | 14 | 1 | 15 |
 | apps/web | [web/assessments](modules/web-1.md#webassessments-mod-164) | MOD-164 | IMPLEMENTED | 1 | 7 | 0 | 0 | 9 | 15 | 1 | 17 |
 | apps/web | [web/career](modules/web-1.md#webcareer-mod-165) | MOD-165 | IMPLEMENTED | 1 | 6 | 0 | 0 | 7 | 15 | 1 | 17 |
 | apps/web | [web/checkout](modules/web-1.md#webcheckout-mod-166) | MOD-166 | IMPLEMENTED | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | apps/web | [web/dashboard](modules/web-1.md#webdashboard-mod-167) | MOD-167 | IMPLEMENTED | 1 | 3 | 0 | 0 | 3 | 9 | 1 | 11 |
-| apps/web | [web/evidence](modules/web-1.md#webevidence-mod-168) | MOD-168 | IMPLEMENTED | 1 | 6 | 0 | 0 | 31 | 80 | 1 | 82 |
+| apps/web | [web/evidence](modules/web-1.md#webevidence-mod-168) | MOD-168 | IMPLEMENTED | 1 | 7 | 0 | 0 | 32 | 81 | 1 | 83 |
 | apps/web | [web/forgot-password](modules/web-1.md#webforgot-password-mod-269) | MOD-269 | IMPLEMENTED | 1 | 5 | 0 | 0 | 5 | 8 | 1 | 10 |
 | apps/web | [web/goal](modules/web-1.md#webgoal-mod-270) | MOD-270 | IMPLEMENTED | 1 | 7 | 0 | 0 | 7 | 12 | 1 | 15 |
 | apps/web | [web/hiring](modules/web-1.md#webhiring-mod-169) | MOD-169 | IMPLEMENTED | 2 | 15 | 0 | 0 | 51 | 87 | 2 | 89 |
@@ -254,7 +254,7 @@ mindmap
 | apps/web | [web/jobs](modules/web-1.md#webjobs-mod-170) | MOD-170 | IMPLEMENTED | 2 | 11 | 0 | 0 | 15 | 27 | 2 | 29 |
 | apps/web | [web/learning](modules/web-1.md#weblearning-mod-171) | MOD-171 | IMPLEMENTED | 2 | 10 | 0 | 0 | 13 | 17 | 2 | 20 |
 | apps/web | [web/login](modules/web-1.md#weblogin-mod-172) | MOD-172 | IMPLEMENTED | 1 | 5 | 0 | 0 | 6 | 12 | 1 | 14 |
-| apps/web | [web/messages](modules/web-1.md#webmessages-mod-173) | MOD-173 | IMPLEMENTED | 2 | 12 | 0 | 0 | 12 | 14 | 1 | 30 |
+| apps/web | [web/messages](modules/web-1.md#webmessages-mod-173) | MOD-173 | IMPLEMENTED | 2 | 12 | 0 | 0 | 12 | 14 | 2 | 16 |
 | apps/web | [web/network](modules/web-1.md#webnetwork-mod-174) | MOD-174 | IMPLEMENTED | 1 | 6 | 0 | 0 | 13 | 19 | 1 | 21 |
 | apps/web | [web/notifications](modules/web-1.md#webnotifications-mod-175) | MOD-175 | IMPLEMENTED | 1 | 4 | 0 | 0 | 6 | 3 | 1 | 4 |
 | apps/web | [web/portfolio](modules/web-1.md#webportfolio-mod-176) | MOD-176 | IMPLEMENTED | 1 | 4 | 0 | 0 | 10 | 9 | 1 | 11 |
@@ -267,7 +267,7 @@ mindmap
 | apps/web | [web/signup](modules/web-1.md#websignup-mod-182) | MOD-182 | IMPLEMENTED | 1 | 5 | 0 | 0 | 8 | 12 | 1 | 14 |
 | apps/web | [web/terms](modules/web-1.md#webterms-mod-183) | MOD-183 | IMPLEMENTED | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | apps/web | [web/verify](modules/web-1.md#webverify-mod-184) | MOD-184 | IMPLEMENTED | 1 | 4 | 0 | 0 | 4 | 3 | 1 | 6 |
-| apps/web | [web/shared-components](modules/web-2.md#webshared-components-mod-185) | MOD-185 | IMPLEMENTED | 14 | 25 | 0 | 0 | 44 | 54 | 0 | 138 |
+| apps/web | [web/shared-components](modules/web-2.md#webshared-components-mod-185) | MOD-185 | IMPLEMENTED | 15 | 26 | 0 | 0 | 45 | 55 | 0 | 142 |
 | apps/worker | [worker/admin](modules/worker.md#workeradmin-mod-186) | MOD-186 | IMPLEMENTED | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 3 |
 | apps/worker | [worker/ai](modules/worker.md#workerai-mod-187) | MOD-187 | IMPLEMENTED | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 3 |
 | apps/worker | [worker/alumni](modules/worker.md#workeralumni-mod-188) | MOD-188 | IMPLEMENTED | 3 | 0 | 0 | 0 | 0 | 3 | 0 | 7 |

@@ -18,7 +18,7 @@
 | pnpm typecheck | PASS | throwaway copy |
 | pnpm lint (prettier --check) | PASS | throwaway copy |
 
-Failing test files: none. Test files in the repository with no result: tests/unit/job-alert-store-dedupe.test.ts, tests/integration/application-draft-race.test.ts. Static `it/test` counts differ from executed counts where a test is generated in a loop or a file is excluded by the runner's config.
+Failing test files: none. Test files in the repository with no result: tests/unit/job-alert-store-dedupe.test.ts, tests/unit/ui-copy.test.ts, tests/integration/application-draft-race.test.ts, scripts/tests/architecture-rules.test.mjs, scripts/tests/verify-claude-fallback-artifact.test.mjs, scripts/tests/verify-gateway-fallback-artifact.test.mjs. Static `it/test` counts differ from executed counts where a test is generated in a loop or a file is excluded by the runner's config.
 
 <details><summary>Per-file results</summary>
 
@@ -100,7 +100,7 @@ Failing test files: none. Test files in the repository with no result: tests/uni
 | tests/unit/web-idempotency.test.ts | vitest | 2 | 0 | 0 | 2 |
 | tests/unit/web-landing-art.test.ts | vitest | 1 | 0 | 0 | 1 |
 | tests/unit/web-settings-controls.test.ts | vitest | 4 | 0 | 0 | 4 |
-| tests/unit/web-shell.test.ts | vitest | 5 | 0 | 0 | 5 |
+| tests/unit/web-shell.test.ts | vitest | 5 | 0 | 0 | 6 |
 | tests/unit/work-history-graph-domain.test.ts | vitest | 39 | 0 | 0 | 39 |
 | tests/unit/worker-claim.test.ts | vitest | 21 | 0 | 0 | 21 |
 | tests/unit/worker-loop.test.ts | vitest | 3 | 0 | 0 | 3 |
@@ -185,7 +185,7 @@ Failing test files: none. Test files in the repository with no result: tests/uni
 | tests/pg/saved-searches.test.ts | vitest-pg | 2 | 0 | 0 | 2 |
 | tests/pg/work-history-removal.test.ts | vitest-pg | 3 | 0 | 0 | 3 |
 | tests/pg/writer-lease.test.ts | vitest-pg | 3 | 0 | 0 | 3 |
-| tests/e2e/accessibility.spec.ts | playwright | 19 | 0 | 0 | 26 |
+| tests/e2e/accessibility.spec.ts | playwright | 19 | 0 | 0 | 29 |
 | tests/e2e/account-deletion.spec.ts | playwright | 3 | 0 | 0 | 4 |
 | tests/e2e/account-security.spec.ts | playwright | 3 | 0 | 0 | 3 |
 | tests/e2e/activity-contributions.spec.ts | playwright | 4 | 0 | 0 | 5 |
@@ -213,9 +213,9 @@ Failing test files: none. Test files in the repository with no result: tests/uni
 | tests/e2e/jobs-applications.spec.ts | playwright | 2 | 0 | 0 | 3 |
 | tests/e2e/learning-impact.spec.ts | playwright | 6 | 0 | 0 | 7 |
 | tests/e2e/learning-page.spec.ts | playwright | 1 | 0 | 0 | 2 |
-| tests/e2e/lesson-player.spec.ts | playwright | 3 | 0 | 0 | 4 |
+| tests/e2e/lesson-player.spec.ts | playwright | 3 | 0 | 0 | 5 |
 | tests/e2e/messaging-notifications-ai.spec.ts | playwright | 2 | 0 | 0 | 3 |
-| tests/e2e/messaging.spec.ts | playwright | 1 | 0 | 0 | 1 |
+| tests/e2e/messaging.spec.ts | playwright | 1 | 0 | 0 | 3 |
 | tests/e2e/moderation.spec.ts | playwright | 5 | 0 | 0 | 6 |
 | tests/e2e/mutation-feedback.spec.ts | playwright | 15 | 0 | 0 | 19 |
 | tests/e2e/navigation.spec.ts | playwright | 12 | 0 | 0 | 17 |
@@ -232,7 +232,7 @@ Failing test files: none. Test files in the repository with no result: tests/uni
 | tests/e2e/resumes-networking-portfolio.spec.ts | playwright | 2 | 0 | 0 | 3 |
 | tests/e2e/salary-intelligence.spec.ts | playwright | 3 | 0 | 0 | 4 |
 | tests/e2e/saved-searches-alerts.spec.ts | playwright | 3 | 0 | 0 | 4 |
-| tests/e2e/session-resilience.spec.ts | playwright | 1 | 0 | 0 | 1 |
+| tests/e2e/session-resilience.spec.ts | playwright | 1 | 0 | 0 | 2 |
 | tests/e2e/settings-page.spec.ts | playwright | 5 | 0 | 0 | 6 |
 | tests/e2e/skill-decay.spec.ts | playwright | 4 | 0 | 0 | 5 |
 | tests/e2e/skill-forecasting.spec.ts | playwright | 6 | 0 | 0 | 7 |
@@ -243,7 +243,7 @@ Failing test files: none. Test files in the repository with no result: tests/uni
 | tests/e2e/ui-sweep.spec.ts | playwright | 13 | 0 | 0 | 8 |
 | tests/e2e/unified-search.spec.ts | playwright | 4 | 0 | 0 | 5 |
 | tests/e2e/warm-introductions.spec.ts | playwright | 5 | 0 | 0 | 6 |
-| tests/e2e/web-ui.spec.ts | playwright | 8 | 0 | 0 | 9 |
+| tests/e2e/web-ui.spec.ts | playwright | 8 | 0 | 0 | 12 |
 | tests/e2e/work-history-graph.spec.ts | playwright | 6 | 0 | 0 | 7 |
 | tests/e2e/work-history-removal.spec.ts | playwright | 1 | 0 | 0 | 1 |
 | scripts/tests/migration-integrity.test.mjs | node-test | 5 | 0 | 0 | 5 |
@@ -308,7 +308,7 @@ Failing test files: none. Test files in the repository with no result: tests/uni
 | tests/pg/privacy-sweep.test.ts | vitest-pg | 2 | 0 | 0 | 2 |
 | tests/e2e/content-security-policy.spec.ts | playwright | 3 | 0 | 0 | 3 |
 | tests/unit/contract-partial-updates.test.ts | vitest | 5 | 0 | 0 | 5 |
-| tests/unit/design-token-colors.test.ts | vitest | 3 | 0 | 0 | 3 |
+| tests/unit/design-token-colors.test.ts | vitest | 3 | 0 | 0 | 5 |
 | tests/unit/xp-awarder.test.ts | vitest | 5 | 0 | 0 | 5 |
 | tests/integration/connection-block-list.test.ts | vitest | 1 | 0 | 0 | 1 |
 | tests/integration/erasure-file-failure.test.ts | vitest | 1 | 0 | 0 | 1 |
@@ -325,8 +325,12 @@ Failing test files: none. Test files in the repository with no result: tests/uni
 | tests/e2e/accessibility-public.spec.ts | playwright | 1 | 0 | 0 | 1 |
 | tests/e2e/accessibility-recruiter.spec.ts | playwright | 1 | 0 | 0 | 1 |
 | tests/e2e/route-smoke.spec.ts | playwright | 6 | 0 | 0 | 4 |
-| tests/unit/job-alert-store-dedupe.test.ts | not run | | | | 2 |
-| tests/integration/application-draft-race.test.ts | not run | | | | 5 |
+| tests/unit/job-alert-store-dedupe.test.ts | not run |  |  |  | 2 |
+| tests/integration/application-draft-race.test.ts | not run |  |  |  | 5 |
+| tests/unit/ui-copy.test.ts | not run |  |  |  | 1 |
+| scripts/tests/architecture-rules.test.mjs | not run |  |  |  | 11 |
+| scripts/tests/verify-claude-fallback-artifact.test.mjs | not run |  |  |  | 6 |
+| scripts/tests/verify-gateway-fallback-artifact.test.mjs | not run |  |  |  | 6 |
 
 </details>
 
@@ -334,16 +338,16 @@ Failing test files: none. Test files in the repository with no result: tests/uni
 
 | Category | Files | Test cases (it/test) |
 | --- | --- | --- |
-| scripts/tests | 1 | 5 |
-| tests/e2e | 75 | 370 |
+| scripts/tests | 4 | 28 |
+| tests/e2e | 75 | 380 |
 | tests/integration | 82 | 631 |
 | tests/pg | 35 | 117 |
 | tests/security | 8 | 122 |
-| tests/unit | 102 | 977 |
+| tests/unit | 103 | 981 |
 
-Total: 303 files, 2222 cases. Skipped/fixme markers: 1 (tests/e2e/hostile-user.spec.ts×1).
+Total: 307 files, 2259 cases. Skipped/fixme markers: 1 (tests/e2e/hostile-user.spec.ts×1).
 
-CI (`.github/workflows/ci.yml`): steps — Set up pnpm; Set up Node; Install dependencies; Install Playwright Chromium; Lint (Prettier); Typecheck; Unit, integration and security tests; Verify migration history guard; Detect unsafe hosted Supabase migration dependencies; Migrations on a clean database; Verify schema and migration ledger after upgrade; Persistence tests (real PostgreSQL); Build and scan browser bundle for server-only values; End-to-end, accessibility and performance.
+CI (`.github/workflows/ci.yml`): steps — Set up pnpm; Set up Node; Install dependencies; Install Playwright Chromium; Lint (Prettier); Validate GitHub Actions workflow YAML syntax; Typecheck; Verify trusted Claude fallback artifact binding; Verify trusted AI Gateway fallback artifact binding; Unit, integration and security tests; Verify migration history guard; Verify architecture boundary rules; Detect unsafe hosted Supabase migration dependencies; Migrations on a clean database.
 
 ## 2. Endpoint coverage (path-level)
 
@@ -358,9 +362,9 @@ CI (`.github/workflows/ci.yml`): steps — Set up pnpm; Set up Node; Install dep
 | alumni | 11 | 11 | 0 | 30 |
 | analytics | 3 | 3 | 0 | 11 |
 | applications | 7 | 7 | 2 | 40 |
-| auth | 8 | 8 | 8 | 235 |
+| auth | 8 | 8 | 8 | 236 |
 | billing | 12 | 10 | 4 | 33 |
-| candidates | 8 | 8 | 6 | 57 |
+| candidates | 8 | 8 | 6 | 58 |
 | career | 6 | 6 | 1 | 18 |
 | certificates | 4 | 4 | 1 | 17 |
 | challenges | 5 | 5 | 3 | 18 |
@@ -377,14 +381,14 @@ CI (`.github/workflows/ci.yml`): steps — Set up pnpm; Set up Node; Install dep
 | internal | 1 | 1 | 0 | 24 |
 | interviews | 13 | 13 | 0 | 36 |
 | job-templates | 6 | 6 | 0 | 11 |
-| jobs | 23 | 23 | 9 | 231 |
+| jobs | 23 | 23 | 9 | 234 |
 | learning | 4 | 4 | 0 | 10 |
 | lessons | 1 | 1 | 1 | 9 |
 | moderation | 10 | 10 | 0 | 46 |
 | modules | 1 | 1 | 0 | 1 |
 | networking | 8 | 8 | 0 | 16 |
 | notifications | 5 | 5 | 3 | 33 |
-| organizations | 7 | 7 | 3 | 81 |
+| organizations | 7 | 7 | 3 | 82 |
 | portfolio | 6 | 6 | 2 | 25 |
 | profile | 3 | 3 | 1 | 40 |
 | ready | 1 | 1 | 0 | 2 |
@@ -397,7 +401,7 @@ CI (`.github/workflows/ci.yml`): steps — Set up pnpm; Set up Node; Install dep
 | search | 5 | 5 | 1 | 14 |
 | settings | 8 | 8 | 4 | 71 |
 | skills | 17 | 17 | 4 | 70 |
-| threads | 5 | 5 | 4 | 23 |
+| threads | 5 | 5 | 4 | 26 |
 | verify | 1 | 1 | 1 | 9 |
 | xp | 1 | 1 | 0 | 1 |
 
@@ -409,13 +413,13 @@ Domain functions with **no test file naming them** (16/335): this is a name sear
 
 ## 4. Screens without an e2e `goto`
 
-/messages/:id, /\*
+/*
 
 ## 5. Journeys per spec
 
 | Spec | Journeys |
 | --- | --- |
-| accessibility | 7 |
+| accessibility | 10 |
 | account-deletion | 3 |
 | account-security | 3 |
 | application-draft-autosave | 2 |
@@ -432,8 +436,8 @@ Domain functions with **no test file naming them** (16/335): this is a name sear
 | job-filters | 1 |
 | job-match | 3 |
 | learning-page | 1 |
-| lesson-player | 2 |
-| messaging | 1 |
+| lesson-player | 3 |
+| messaging | 3 |
 | mutation-feedback | 15 |
 | navigation | 11 |
 | network-page | 3 |
@@ -447,11 +451,11 @@ Domain functions with **no test file naming them** (16/335): this is a name sear
 | profile-import | 1 |
 | responsive | 2 |
 | restricted-account | 1 |
-| session-resilience | 1 |
+| session-resilience | 2 |
 | settings-page | 5 |
 | skills-graph | 1 |
 | ui-sweep | 1 |
-| web-ui | 8 |
+| web-ui | 10 |
 | work-history-removal | 1 |
 
 ## 6. What is not measured

@@ -578,7 +578,7 @@ API-008,API,POST /api/v1/auth/sign-out,apps/api/src/server.ts,1432,POST /api/v1/
 FEAT-008,FEAT,api/auth/sign-out-others,apps/api/src/server.ts,1459,,IMPLEMENTED,MEDIUM,,
 API-009,API,POST /api/v1/auth/sign-out-others,apps/api/src/server.ts,1459,POST /api/v1/auth/sign-out-others,IMPLEMENTED,HIGH,TEST-102;TEST-146;TEST-242;TEST-270;TEST-271,5 linked test file(s) executed and passed (2026-12-09); link is path-level
 FEAT-009,FEAT,api/auth/session,apps/api/src/server.ts,1488,,IMPLEMENTED,MEDIUM,,
-API-010,API,GET /api/v1/auth/session,apps/api/src/server.ts,1488,GET /api/v1/auth/session,IMPLEMENTED,HIGH,TEST-142;TEST-146;TEST-150;TEST-164;TEST-209,8 linked test file(s) executed and passed (2026-12-09); link is path-level
+API-010,API,GET /api/v1/auth/session,apps/api/src/server.ts,1488,GET /api/v1/auth/session,IMPLEMENTED,HIGH,TEST-142;TEST-146;TEST-150;TEST-164;TEST-192,9 linked test file(s) executed and passed (2026-12-09); link is path-level
 MOD-056,MOD,api/profile,apps/api/src/server.ts,1509,,IMPLEMENTED,MEDIUM,,
 FEAT-010,FEAT,api/profile/me,apps/api/src/server.ts,1509,,IMPLEMENTED,MEDIUM,,
 API-011,API,GET /api/v1/profile/me,apps/api/src/server.ts,1509,GET /api/v1/profile/me,IMPLEMENTED,HIGH,TEST-082;TEST-090;TEST-096;TEST-102;TEST-104,no first-party web caller found; 14 linked test file(s) executed and passed (2026-12-09); link is path-level
@@ -611,13 +611,13 @@ FEAT-021,FEAT,api/skills/graph,apps/api/src/server.ts,2040,,IMPLEMENTED,MEDIUM,,
 API-025,API,GET /api/v1/skills/:id/graph,apps/api/src/server.ts,2040,GET /api/v1/skills/:id/graph,IMPLEMENTED,HIGH,TEST-103;TEST-145;TEST-181;TEST-273,4 linked test file(s) executed and passed (2026-12-09); link is path-level
 MOD-060,MOD,api/jobs,apps/api/src/server.ts,2113,,IMPLEMENTED,MEDIUM,,
 FEAT-026,FEAT,api/jobs,apps/api/src/server.ts,2113,,IMPLEMENTED,MEDIUM,,
-API-031,API,POST /api/v1/jobs,apps/api/src/server.ts,2113,POST /api/v1/jobs,IMPLEMENTED,HIGH,TEST-088;TEST-089;TEST-097;TEST-101;TEST-109,39 linked test file(s) executed and passed (2026-12-09); link is path-level
+API-031,API,POST /api/v1/jobs,apps/api/src/server.ts,2113,POST /api/v1/jobs,IMPLEMENTED,HIGH,TEST-088;TEST-089;TEST-097;TEST-101;TEST-109,40 linked test file(s) executed and passed (2026-12-09); link is path-level
 API-032,API,GET /api/v1/jobs,apps/api/src/server.ts,2177,GET /api/v1/jobs,IMPLEMENTED,HIGH,TEST-056;TEST-097;TEST-101;TEST-109;TEST-112,42 linked test file(s) executed and passed (2026-12-09); link is path-level
 API-033,API,GET /api/v1/jobs/:id,apps/api/src/server.ts,2191,GET /api/v1/jobs/:id,IMPLEMENTED,HIGH,TEST-055;TEST-108;TEST-128;TEST-142;TEST-145,24 linked test file(s) executed and passed (2026-12-09); link is path-level
 FEAT-027,FEAT,api/jobs/status,apps/api/src/server.ts,2224,,IMPLEMENTED,MEDIUM,,
-API-034,API,PATCH /api/v1/jobs/:id/status,apps/api/src/server.ts,2224,PATCH /api/v1/jobs/:id/status,IMPLEMENTED,HIGH,TEST-088;TEST-089;TEST-097;TEST-101;TEST-109,38 linked test file(s) executed and passed (2026-12-09); link is path-level
+API-034,API,PATCH /api/v1/jobs/:id/status,apps/api/src/server.ts,2224,PATCH /api/v1/jobs/:id/status,IMPLEMENTED,HIGH,TEST-088;TEST-089;TEST-097;TEST-101;TEST-109,39 linked test file(s) executed and passed (2026-12-09); link is path-level
 FEAT-034,FEAT,api/jobs/apply,apps/api/src/server.ts,2290,,IMPLEMENTED,MEDIUM,,
-API-047,API,POST /api/v1/jobs/:id/apply,apps/api/src/server.ts,2290,POST /api/v1/jobs/:id/apply,IMPLEMENTED,HIGH,TEST-088;TEST-089;TEST-097;TEST-101;TEST-109,32 linked test file(s) executed and passed (2026-12-09); link is path-level
+API-047,API,POST /api/v1/jobs/:id/apply,apps/api/src/server.ts,2290,POST /api/v1/jobs/:id/apply,IMPLEMENTED,HIGH,TEST-088;TEST-089;TEST-097;TEST-101;TEST-109,33 linked test file(s) executed and passed (2026-12-09); link is path-level
 MOD-063,MOD,api/applications,apps/api/src/server.ts,2383,,IMPLEMENTED,MEDIUM,,
 FEAT-035,FEAT,api/applications/my,apps/api/src/server.ts,2383,,IMPLEMENTED,MEDIUM,,
 API-048,API,GET /api/v1/applications/my,apps/api/src/server.ts,2383,GET /api/v1/applications/my,IMPLEMENTED,HIGH,TEST-097;TEST-151;TEST-187;TEST-194;TEST-256,5 linked test file(s) executed and passed (2026-12-09); link is path-level
@@ -667,10 +667,10 @@ API-111,API,POST /api/v1/certificates/:certificateNumber/revoke,apps/api/src/ser
 MOD-076,MOD,api/threads,apps/api/src/server.ts,3563,,IMPLEMENTED,MEDIUM,,
 FEAT-071,FEAT,api/threads,apps/api/src/server.ts,3563,,IMPLEMENTED,MEDIUM,,
 API-112,API,GET /api/v1/threads,apps/api/src/server.ts,3563,GET /api/v1/threads,IMPLEMENTED,HIGH,TEST-112;TEST-113;TEST-116;TEST-155,4 linked test file(s) executed and passed (2026-12-09); link is path-level
-API-113,API,POST /api/v1/threads,apps/api/src/server.ts,3595,POST /api/v1/threads,IMPLEMENTED,HIGH,TEST-112;TEST-113;TEST-116;TEST-155;TEST-191,8 linked test file(s) executed and passed (2026-12-09); link is path-level
-API-114,API,GET /api/v1/threads/:id,apps/api/src/server.ts,3686,GET /api/v1/threads/:id,IMPLEMENTED,HIGH,TEST-112;TEST-113;TEST-155,3 linked test file(s) executed and passed (2026-12-09); link is path-level
+API-113,API,POST /api/v1/threads,apps/api/src/server.ts,3595,POST /api/v1/threads,IMPLEMENTED,HIGH,TEST-112;TEST-113;TEST-116;TEST-155;TEST-191,9 linked test file(s) executed and passed (2026-12-09); link is path-level
+API-114,API,GET /api/v1/threads/:id,apps/api/src/server.ts,3686,GET /api/v1/threads/:id,IMPLEMENTED,HIGH,TEST-112;TEST-113;TEST-155;TEST-192,4 linked test file(s) executed and passed (2026-12-09); link is path-level
 FEAT-072,FEAT,api/threads/messages,apps/api/src/server.ts,3729,,IMPLEMENTED,MEDIUM,,
-API-115,API,POST /api/v1/threads/:id/messages,apps/api/src/server.ts,3729,POST /api/v1/threads/:id/messages,IMPLEMENTED,HIGH,TEST-112;TEST-113;TEST-116;TEST-155;TEST-191,6 linked test file(s) executed and passed (2026-12-09); link is path-level
+API-115,API,POST /api/v1/threads/:id/messages,apps/api/src/server.ts,3729,POST /api/v1/threads/:id/messages,IMPLEMENTED,HIGH,TEST-112;TEST-113;TEST-116;TEST-155;TEST-191,7 linked test file(s) executed and passed (2026-12-09); link is path-level
 FEAT-073,FEAT,api/threads/read,apps/api/src/server.ts,3790,,IMPLEMENTED,MEDIUM,,
 API-116,API,POST /api/v1/threads/:id/read,apps/api/src/server.ts,3790,POST /api/v1/threads/:id/read,IMPLEMENTED,HIGH,TEST-113;TEST-155,no first-party web caller found; 2 linked test file(s) executed and passed (2026-12-09); link is path-level
 MOD-089,MOD,api/settings,apps/api/src/server.ts,4328,,IMPLEMENTED,MEDIUM,,
@@ -741,7 +741,7 @@ MOD-095,MOD,api/references,apps/api/src/server.ts,6699,,IMPLEMENTED,MEDIUM,,
 FEAT-152,FEAT,api/references,apps/api/src/server.ts,6699,,IMPLEMENTED,MEDIUM,,
 API-274,API,GET /api/v1/references/:refId,apps/api/src/server.ts,6699,GET /api/v1/references/:refId,IMPLEMENTED,HIGH,TEST-097;TEST-139;TEST-140;TEST-145;TEST-151,9 linked test file(s) executed and passed (2026-12-09); link is path-level
 API-275,API,POST /api/v1/candidates/work-history/references/:refId/submit,apps/api/src/server.ts,6735,POST /api/v1/candidates/work-history/references/:refId/submit,IMPLEMENTED,HIGH,TEST-097;TEST-103;TEST-139;TEST-140;TEST-145,7 linked test file(s) executed and passed (2026-12-09); link is path-level
-API-276,API,GET /api/v1/candidates/:candidateId/work-history,apps/api/src/server.ts,6896,GET /api/v1/candidates/:candidateId/work-history,IMPLEMENTED,HIGH,TEST-139;TEST-140;TEST-145;TEST-151;TEST-160,10 linked test file(s) executed and passed (2026-12-09); link is path-level
+API-276,API,GET /api/v1/candidates/:candidateId/work-history,apps/api/src/server.ts,6896,GET /api/v1/candidates/:candidateId/work-history,IMPLEMENTED,HIGH,TEST-139;TEST-140;TEST-145;TEST-151;TEST-160,11 linked test file(s) executed and passed (2026-12-09); link is path-level
 FEAT-153,FEAT,api/candidates/work-history-graph,apps/api/src/server.ts,6945,,IMPLEMENTED,MEDIUM,,
 API-277,API,GET /api/v1/candidates/:candidateId/work-history-graph,apps/api/src/server.ts,6945,GET /api/v1/candidates/:candidateId/work-history-graph,IMPLEMENTED,HIGH,TEST-139;TEST-145;TEST-221,no first-party web caller found; 3 linked test file(s) executed and passed (2026-12-09); link is path-level
 API-278,API,DELETE /api/v1/candidates/work-history/:id,apps/api/src/server.ts,6989,DELETE /api/v1/candidates/work-history/:id,IMPLEMENTED,HIGH,TEST-140;TEST-160,2 linked test file(s) executed and passed (2026-12-09); link is path-level
@@ -938,7 +938,7 @@ FEAT-077,FEAT,api/notifications/preferences,apps/api/src/notification-routes.ts,
 API-120,API,GET /api/v1/notifications/preferences,apps/api/src/notification-routes.ts,113,GET /api/v1/notifications/preferences,IMPLEMENTED,HIGH,TEST-097;TEST-116;TEST-156,no first-party web caller found; 3 linked test file(s) executed and passed (2026-12-09); link is path-level
 API-121,API,PATCH /api/v1/notifications/preferences,apps/api/src/notification-routes.ts,129,PATCH /api/v1/notifications/preferences,IMPLEMENTED,HIGH,TEST-097;TEST-116;TEST-156;TEST-191,no first-party web caller found; 4 linked test file(s) executed and passed (2026-12-09); link is path-level
 FEAT-022,FEAT,api/organizations,apps/api/src/organization-routes.ts,58,,IMPLEMENTED,MEDIUM,,
-API-026,API,POST /api/v1/organizations,apps/api/src/organization-routes.ts,58,POST /api/v1/organizations,IMPLEMENTED,HIGH,TEST-082;TEST-085;TEST-088;TEST-089;TEST-090,54 linked test file(s) executed and passed (2026-12-09); link is path-level
+API-026,API,POST /api/v1/organizations,apps/api/src/organization-routes.ts,58,POST /api/v1/organizations,IMPLEMENTED,HIGH,TEST-082;TEST-085;TEST-088;TEST-089;TEST-090,55 linked test file(s) executed and passed (2026-12-09); link is path-level
 FEAT-023,FEAT,api/organizations/mine,apps/api/src/organization-routes.ts,98,,IMPLEMENTED,MEDIUM,,
 API-027,API,GET /api/v1/organizations/mine,apps/api/src/organization-routes.ts,98,GET /api/v1/organizations/mine,IMPLEMENTED,HIGH,TEST-239;TEST-250,2 linked test file(s) executed and passed (2026-12-09); link is path-level
 FEAT-024,FEAT,api/organizations/jobs,apps/api/src/organization-routes.ts,113,,IMPLEMENTED,MEDIUM,,
@@ -1355,10 +1355,10 @@ SCR-011,SCR,/dashboard,apps/web/src/App.tsx,74,DashboardPage,IMPLEMENTED,HIGH,TE
 SCR-011,SCR,/dashboard,apps/web/src/pages/DashboardPage.tsx,1,DashboardPage,IMPLEMENTED,HIGH,TEST-162;TEST-164;TEST-178;TEST-184;TEST-192,13 linked test file(s) executed and passed (2026-12-09); link is path-level
 SCR-012,SCR,/applications,apps/web/src/App.tsx,75,ApplicationsPage,IMPLEMENTED,HIGH,TEST-162;TEST-178;TEST-220;TEST-269,4 linked test file(s) executed and passed (2026-12-09); link is path-level
 SCR-012,SCR,/applications,apps/web/src/pages/ApplicationsPage.tsx,1,ApplicationsPage,IMPLEMENTED,HIGH,TEST-162;TEST-178;TEST-220;TEST-269,4 linked test file(s) executed and passed (2026-12-09); link is path-level
-SCR-013,SCR,/evidence,apps/web/src/App.tsx,76,EvidencePage,IMPLEMENTED,HIGH,TEST-162;TEST-178;TEST-194;TEST-195;TEST-220,8 linked test file(s) executed and passed (2026-12-09); link is path-level
-SCR-013,SCR,/evidence,apps/web/src/pages/EvidencePage.tsx,1,EvidencePage,IMPLEMENTED,HIGH,TEST-162;TEST-178;TEST-194;TEST-195;TEST-220,8 linked test file(s) executed and passed (2026-12-09); link is path-level
-SCR-032,SCR,/import,apps/web/src/App.tsx,77,ImportPage,IMPLEMENTED,HIGH,TEST-162;TEST-258;TEST-275,no inbound navigation link found in source; 3 linked test file(s) executed and passed (2026-12-09); link is path-level
-SCR-032,SCR,/import,apps/web/src/pages/ImportPage.tsx,1,ImportPage,IMPLEMENTED,HIGH,TEST-162;TEST-258;TEST-275,no inbound navigation link found in source; 3 linked test file(s) executed and passed (2026-12-09); link is path-level
+SCR-013,SCR,/evidence,apps/web/src/App.tsx,76,EvidencePage,IMPLEMENTED,HIGH,TEST-162;TEST-178;TEST-194;TEST-195;TEST-209,9 linked test file(s) executed and passed (2026-12-09); link is path-level
+SCR-013,SCR,/evidence,apps/web/src/pages/EvidencePage.tsx,1,EvidencePage,IMPLEMENTED,HIGH,TEST-162;TEST-178;TEST-194;TEST-195;TEST-209,9 linked test file(s) executed and passed (2026-12-09); link is path-level
+SCR-032,SCR,/import,apps/web/src/App.tsx,77,ImportPage,IMPLEMENTED,HIGH,TEST-162;TEST-220;TEST-258;TEST-275,no inbound navigation link found in source; 4 linked test file(s) executed and passed (2026-12-09); link is path-level
+SCR-032,SCR,/import,apps/web/src/pages/ImportPage.tsx,1,ImportPage,IMPLEMENTED,HIGH,TEST-162;TEST-220;TEST-258;TEST-275,no inbound navigation link found in source; 4 linked test file(s) executed and passed (2026-12-09); link is path-level
 SCR-033,SCR,/goal,apps/web/src/App.tsx,78,GoalPage,IMPLEMENTED,HIGH,TEST-162;TEST-254;TEST-275,3 linked test file(s) executed and passed (2026-12-09); link is path-level
 SCR-033,SCR,/goal,apps/web/src/pages/GoalPage.tsx,1,GoalPage,IMPLEMENTED,HIGH,TEST-162;TEST-254;TEST-275,3 linked test file(s) executed and passed (2026-12-09); link is path-level
 SCR-014,SCR,/profile,apps/web/src/App.tsx,79,ProfilePage,IMPLEMENTED,HIGH,TEST-162;TEST-163;TEST-164;TEST-179;TEST-210,8 linked test file(s) executed and passed (2026-12-09); link is path-level
@@ -1381,12 +1381,12 @@ SCR-022,SCR,/notifications,apps/web/src/App.tsx,87,NotificationsPage,IMPLEMENTED
 SCR-022,SCR,/notifications,apps/web/src/pages/NotificationsPage.tsx,1,NotificationsPage,IMPLEMENTED,HIGH,TEST-162;TEST-197;TEST-269;TEST-275,4 linked test file(s) executed and passed (2026-12-09); link is path-level
 SCR-023,SCR,/messages,apps/web/src/App.tsx,88,MessagesPage,IMPLEMENTED,HIGH,TEST-162;TEST-192,2 linked test file(s) executed and passed (2026-12-09); link is path-level
 SCR-023,SCR,/messages,apps/web/src/pages/MessagesPage.tsx,1,MessagesPage,IMPLEMENTED,HIGH,TEST-162;TEST-192,2 linked test file(s) executed and passed (2026-12-09); link is path-level
-SCR-024,SCR,/messages/:id,apps/web/src/App.tsx,89,ConversationPage,IMPLEMENTED,MEDIUM,,no inbound navigation link found in source; no e2e page.goto to this route found
-SCR-024,SCR,/messages/:id,apps/web/src/pages/ConversationPage.tsx,1,ConversationPage,IMPLEMENTED,MEDIUM,,no inbound navigation link found in source; no e2e page.goto to this route found
-SCR-025,SCR,/hiring,apps/web/src/App.tsx,90,HiringPage,IMPLEMENTED,HIGH,TEST-178;TEST-192;TEST-197;TEST-204;TEST-255,6 linked test file(s) executed and passed (2026-12-09); link is path-level
-SCR-025,SCR,/hiring,apps/web/src/pages/HiringPage.tsx,1,HiringPage,IMPLEMENTED,HIGH,TEST-178;TEST-192;TEST-197;TEST-204;TEST-255,6 linked test file(s) executed and passed (2026-12-09); link is path-level
-SCR-026,SCR,/hiring/jobs/:id,apps/web/src/App.tsx,91,HiringJobPage,IMPLEMENTED,HIGH,TEST-192;TEST-204;TEST-269,no inbound navigation link found in source; 3 linked test file(s) executed and passed (2026-12-09); link is path-level
-SCR-026,SCR,/hiring/jobs/:id,apps/web/src/pages/HiringJobPage.tsx,1,HiringJobPage,IMPLEMENTED,HIGH,TEST-192;TEST-204;TEST-269,no inbound navigation link found in source; 3 linked test file(s) executed and passed (2026-12-09); link is path-level
+SCR-024,SCR,/messages/:id,apps/web/src/App.tsx,89,ConversationPage,IMPLEMENTED,HIGH,TEST-192,no inbound navigation link found in source; 1 linked test file(s) executed and passed (2026-12-09); link is path-level
+SCR-024,SCR,/messages/:id,apps/web/src/pages/ConversationPage.tsx,1,ConversationPage,IMPLEMENTED,HIGH,TEST-192,no inbound navigation link found in source; 1 linked test file(s) executed and passed (2026-12-09); link is path-level
+SCR-025,SCR,/hiring,apps/web/src/App.tsx,90,HiringPage,IMPLEMENTED,HIGH,TEST-162;TEST-178;TEST-192;TEST-197;TEST-204,7 linked test file(s) executed and passed (2026-12-09); link is path-level
+SCR-025,SCR,/hiring,apps/web/src/pages/HiringPage.tsx,1,HiringPage,IMPLEMENTED,HIGH,TEST-162;TEST-178;TEST-192;TEST-197;TEST-204,7 linked test file(s) executed and passed (2026-12-09); link is path-level
+SCR-026,SCR,/hiring/jobs/:id,apps/web/src/App.tsx,91,HiringJobPage,IMPLEMENTED,HIGH,TEST-162;TEST-192;TEST-204;TEST-269,no inbound navigation link found in source; 4 linked test file(s) executed and passed (2026-12-09); link is path-level
+SCR-026,SCR,/hiring/jobs/:id,apps/web/src/pages/HiringJobPage.tsx,1,HiringJobPage,IMPLEMENTED,HIGH,TEST-162;TEST-192;TEST-204;TEST-269,no inbound navigation link found in source; 4 linked test file(s) executed and passed (2026-12-09); link is path-level
 SCR-027,SCR,/assessments,apps/web/src/App.tsx,92,AssessmentsPage,IMPLEMENTED,HIGH,TEST-162;TEST-176;TEST-220,3 linked test file(s) executed and passed (2026-12-09); link is path-level
 SCR-027,SCR,/assessments,apps/web/src/pages/AssessmentsPage.tsx,1,AssessmentsPage,IMPLEMENTED,HIGH,TEST-162;TEST-176;TEST-220,3 linked test file(s) executed and passed (2026-12-09); link is path-level
 SCR-028,SCR,/admin,apps/web/src/App.tsx,93,AdminPage,IMPLEMENTED,HIGH,TEST-184,1 linked test file(s) executed and passed (2026-12-09); link is path-level
@@ -1411,7 +1411,7 @@ COMP-014,COMP,SignOutOtherDevices,apps/web/src/components/SignOutOtherDevices.ts
 COMP-015,COMP,SkillsSection,apps/web/src/components/SkillsSection.tsx,44,SkillsSection,IMPLEMENTED,MEDIUM,,
 COMP-016,COMP,Badge,apps/web/src/components/ui/Badge.tsx,9,Badge,IMPLEMENTED,MEDIUM,,
 COMP-017,COMP,Button,apps/web/src/components/ui/Button.tsx,177,Button,IMPLEMENTED,MEDIUM,,
-COMP-018,COMP,ButtonLink,apps/web/src/components/ui/Button.tsx,216,ButtonLink,IMPLEMENTED,MEDIUM,,
+COMP-018,COMP,ButtonLink,apps/web/src/components/ui/Button.tsx,231,ButtonLink,IMPLEMENTED,MEDIUM,,
 COMP-019,COMP,Card,apps/web/src/components/ui/Card.tsx,8,Card,IMPLEMENTED,MEDIUM,,
 COMP-020,COMP,CardHeader,apps/web/src/components/ui/Card.tsx,24,CardHeader,IMPLEMENTED,MEDIUM,,
 COMP-021,COMP,CardTitle,apps/web/src/components/ui/Card.tsx,41,CardTitle,IMPLEMENTED,MEDIUM,,
@@ -1431,7 +1431,7 @@ COMP-034,COMP,SearchXIcon,apps/web/src/components/ui/Icons.tsx,135,SearchXIcon,I
 COMP-035,COMP,BellIcon,apps/web/src/components/ui/Icons.tsx,154,BellIcon,IMPLEMENTED,MEDIUM,,
 COMP-036,COMP,ChevronDownIcon,apps/web/src/components/ui/Icons.tsx,172,ChevronDownIcon,IMPLEMENTED,MEDIUM,,
 COMP-037,COMP,Input,apps/web/src/components/ui/Input.tsx,16,Input,IMPLEMENTED,MEDIUM,,
-COMP-038,COMP,LoadError,apps/web/src/components/ui/LoadError.tsx,15,LoadError,IMPLEMENTED,MEDIUM,,
+COMP-038,COMP,LoadError,apps/web/src/components/ui/LoadError.tsx,21,LoadError,IMPLEMENTED,MEDIUM,,
 COMP-039,COMP,Modal,apps/web/src/components/ui/Modal.tsx,31,Modal,IMPLEMENTED,MEDIUM,,
 COMP-040,COMP,Notice,apps/web/src/components/ui/Notice.tsx,35,Notice,IMPLEMENTED,MEDIUM,,
 COMP-041,COMP,PageHeader,apps/web/src/components/ui/PageHeader.tsx,16,PageHeader,IMPLEMENTED,MEDIUM,,
@@ -1456,10 +1456,10 @@ INT-017,INT,listener:online:inline,apps/web/src/components/Layout.tsx,160,addEve
 INT-018,INT,listener:offline:inline,apps/web/src/components/Layout.tsx,161,addEventListener,IMPLEMENTED,MEDIUM,,
 INT-019,INT,listener:keydown:inline,apps/web/src/components/Layout.tsx,207,addEventListener,IMPLEMENTED,MEDIUM,,
 INT-020,INT,listener:pointerdown:inline,apps/web/src/components/Layout.tsx,217,addEventListener,IMPLEMENTED,MEDIUM,,
-INT-021,INT,click:inline,apps/web/src/components/Layout.tsx,337,onClick,IMPLEMENTED,MEDIUM,,
-INT-022,INT,click:signOut,apps/web/src/components/Layout.tsx,397,onClick,IMPLEMENTED,MEDIUM,,
-INT-023,INT,click:inline,apps/web/src/components/Layout.tsx,421,onClick,IMPLEMENTED,MEDIUM,,
-INT-024,INT,click:signOut,apps/web/src/components/Layout.tsx,489,onClick,IMPLEMENTED,MEDIUM,,
+INT-021,INT,click:inline,apps/web/src/components/Layout.tsx,336,onClick,IMPLEMENTED,MEDIUM,,
+INT-022,INT,click:signOut,apps/web/src/components/Layout.tsx,396,onClick,IMPLEMENTED,MEDIUM,,
+INT-023,INT,click:inline,apps/web/src/components/Layout.tsx,420,onClick,IMPLEMENTED,MEDIUM,,
+INT-024,INT,click:signOut,apps/web/src/components/Layout.tsx,488,onClick,IMPLEMENTED,MEDIUM,,
 INT-025,INT,click:inline,apps/web/src/components/PaidPlans.tsx,164,onClick,IMPLEMENTED,MEDIUM,,
 INT-026,INT,click:inline,apps/web/src/components/PaidPlans.tsx,257,onClick,IMPLEMENTED,MEDIUM,,
 INT-027,INT,click:inline,apps/web/src/components/PaidPlans.tsx,341,onClick,IMPLEMENTED,MEDIUM,,
@@ -1472,9 +1472,10 @@ INT-029,INT,click:inline,apps/web/src/components/SignOutOtherDevices.tsx,55,onCl
 INT-030,INT,retry:inline,apps/web/src/components/SkillsSection.tsx,129,onRetry,IMPLEMENTED,MEDIUM,,
 INT-031,INT,submit:addSkill,apps/web/src/components/SkillsSection.tsx,189,onSubmit,IMPLEMENTED,MEDIUM,,
 INT-032,INT,change:inline,apps/web/src/components/SkillsSection.tsx,202,onChange,IMPLEMENTED,MEDIUM,,
+INT-248,INT,click:inline,apps/web/src/components/ui/Button.tsx,203,onClick,IMPLEMENTED,MEDIUM,,
 INT-033,INT,focus:inline,apps/web/src/components/ui/Input.tsx,78,onFocus,IMPLEMENTED,MEDIUM,,
 INT-034,INT,blur:inline,apps/web/src/components/ui/Input.tsx,82,onBlur,IMPLEMENTED,MEDIUM,,
-INT-035,INT,click:onRetry,apps/web/src/components/ui/LoadError.tsx,23,onClick,IMPLEMENTED,MEDIUM,,
+INT-035,INT,click:onRetry,apps/web/src/components/ui/LoadError.tsx,31,onClick,IMPLEMENTED,MEDIUM,,
 INT-036,INT,listener:keydown:inline,apps/web/src/components/ui/Modal.tsx,75,addEventListener,IMPLEMENTED,MEDIUM,,
 INT-037,INT,click:inline,apps/web/src/components/ui/Modal.tsx,113,onClick,IMPLEMENTED,MEDIUM,,
 INT-038,INT,click:inline,apps/web/src/components/ui/Modal.tsx,175,onClick,IMPLEMENTED,MEDIUM,,
@@ -1507,66 +1508,67 @@ INT-060,INT,retry:inline,apps/web/src/pages/CareerPage.tsx,136,onRetry,IMPLEMENT
 INT-061,INT,submit:check,apps/web/src/pages/CareerPage.tsx,156,onSubmit,IMPLEMENTED,MEDIUM,,
 INT-062,INT,change:inline,apps/web/src/pages/CareerPage.tsx,162,onChange,IMPLEMENTED,MEDIUM,,
 INT-063,INT,change:inline,apps/web/src/pages/CareerPage.tsx,170,onChange,IMPLEMENTED,MEDIUM,,
-INT-064,INT,listener:focus:inline,apps/web/src/pages/ConversationPage.tsx,70,addEventListener,IMPLEMENTED,MEDIUM,,
-INT-065,INT,retry:inline,apps/web/src/pages/ConversationPage.tsx,132,onRetry,IMPLEMENTED,MEDIUM,,
-INT-066,INT,submit:send,apps/web/src/pages/ConversationPage.tsx,205,onSubmit,IMPLEMENTED,MEDIUM,,
-INT-067,INT,change:inline,apps/web/src/pages/ConversationPage.tsx,219,onChange,IMPLEMENTED,MEDIUM,,
+INT-064,INT,listener:focus:inline,apps/web/src/pages/ConversationPage.tsx,77,addEventListener,IMPLEMENTED,MEDIUM,,
+INT-065,INT,retry:inline,apps/web/src/pages/ConversationPage.tsx,140,onRetry,IMPLEMENTED,MEDIUM,,
+INT-066,INT,submit:send,apps/web/src/pages/ConversationPage.tsx,213,onSubmit,IMPLEMENTED,MEDIUM,,
+INT-067,INT,change:inline,apps/web/src/pages/ConversationPage.tsx,227,onChange,IMPLEMENTED,MEDIUM,,
 INT-068,INT,retry:inline,apps/web/src/pages/CoursePage.tsx,126,onRetry,IMPLEMENTED,MEDIUM,,
-INT-069,INT,click:inline,apps/web/src/pages/CoursePage.tsx,157,onClick,IMPLEMENTED,MEDIUM,,
-INT-070,INT,click:inline,apps/web/src/pages/CoursePage.tsx,220,onClick,IMPLEMENTED,MEDIUM,,
-INT-071,INT,click:inline,apps/web/src/pages/CoursePage.tsx,292,onClick,IMPLEMENTED,MEDIUM,,
-INT-072,INT,submit:confirm,apps/web/src/pages/EvidencePage.tsx,189,onSubmit,IMPLEMENTED,MEDIUM,,
-INT-073,INT,change:inline,apps/web/src/pages/EvidencePage.tsx,208,onChange,IMPLEMENTED,MEDIUM,,
-INT-074,INT,click:inline,apps/web/src/pages/EvidencePage.tsx,225,onClick,IMPLEMENTED,MEDIUM,,
-INT-075,INT,submit:inline,apps/web/src/pages/EvidencePage.tsx,250,onSubmit,IMPLEMENTED,MEDIUM,,
-INT-076,INT,change:inline,apps/web/src/pages/EvidencePage.tsx,263,onChange,IMPLEMENTED,MEDIUM,,
-INT-077,INT,click:inline,apps/web/src/pages/EvidencePage.tsx,282,onClick,IMPLEMENTED,MEDIUM,,
-INT-078,INT,click:inline,apps/web/src/pages/EvidencePage.tsx,299,onClick,IMPLEMENTED,MEDIUM,,
-INT-079,INT,click:inline,apps/web/src/pages/EvidencePage.tsx,595,onClick,IMPLEMENTED,MEDIUM,,
-INT-088,INT,click:inline,apps/web/src/pages/EvidencePage.tsx,753,onClick,IMPLEMENTED,MEDIUM,,
-INT-094,INT,click:inline,apps/web/src/pages/EvidencePage.tsx,817,onClick,IMPLEMENTED,MEDIUM,,
-INT-080,INT,close:inline,apps/web/src/pages/EvidencePage.tsx,830,onClose,IMPLEMENTED,MEDIUM,,
-INT-081,INT,submit:handleAddSubmit,apps/web/src/pages/EvidencePage.tsx,840,onSubmit,IMPLEMENTED,MEDIUM,,
-INT-082,INT,change:inline,apps/web/src/pages/EvidencePage.tsx,847,onChange,IMPLEMENTED,MEDIUM,,
-INT-083,INT,change:inline,apps/web/src/pages/EvidencePage.tsx,856,onChange,IMPLEMENTED,MEDIUM,,
-INT-084,INT,change:inline,apps/web/src/pages/EvidencePage.tsx,872,onChange,IMPLEMENTED,MEDIUM,,
-INT-085,INT,change:inline,apps/web/src/pages/EvidencePage.tsx,881,onChange,IMPLEMENTED,MEDIUM,,
-INT-086,INT,change:inline,apps/web/src/pages/EvidencePage.tsx,897,onChange,IMPLEMENTED,MEDIUM,,
-INT-087,INT,change:inline,apps/web/src/pages/EvidencePage.tsx,909,onChange,IMPLEMENTED,MEDIUM,,
-INT-096,INT,click:inline,apps/web/src/pages/EvidencePage.tsx,917,onClick,IMPLEMENTED,MEDIUM,,
-INT-089,INT,close:inline,apps/web/src/pages/EvidencePage.tsx,930,onClose,IMPLEMENTED,MEDIUM,,
-INT-090,INT,submit:handleReferenceSubmit,apps/web/src/pages/EvidencePage.tsx,945,onSubmit,IMPLEMENTED,MEDIUM,,
-INT-091,INT,change:inline,apps/web/src/pages/EvidencePage.tsx,951,onChange,IMPLEMENTED,MEDIUM,,
-INT-092,INT,change:inline,apps/web/src/pages/EvidencePage.tsx,961,onChange,IMPLEMENTED,MEDIUM,,
-INT-093,INT,change:inline,apps/web/src/pages/EvidencePage.tsx,968,onChange,IMPLEMENTED,MEDIUM,,
-INT-097,INT,click:inline,apps/web/src/pages/EvidencePage.tsx,977,onClick,IMPLEMENTED,MEDIUM,,
-INT-095,INT,close:inline,apps/web/src/pages/EvidencePage.tsx,990,onClose,IMPLEMENTED,MEDIUM,,
-INT-245,INT,click:inline,apps/web/src/pages/EvidencePage.tsx,1036,onClick,IMPLEMENTED,MEDIUM,,
-INT-246,INT,click:inline,apps/web/src/pages/EvidencePage.tsx,1044,onClick,IMPLEMENTED,MEDIUM,,
+INT-069,INT,click:inline,apps/web/src/pages/CoursePage.tsx,165,onClick,IMPLEMENTED,MEDIUM,,
+INT-070,INT,click:inline,apps/web/src/pages/CoursePage.tsx,229,onClick,IMPLEMENTED,MEDIUM,,
+INT-071,INT,click:inline,apps/web/src/pages/CoursePage.tsx,310,onClick,IMPLEMENTED,MEDIUM,,
+INT-072,INT,submit:confirm,apps/web/src/pages/EvidencePage.tsx,190,onSubmit,IMPLEMENTED,MEDIUM,,
+INT-073,INT,change:inline,apps/web/src/pages/EvidencePage.tsx,209,onChange,IMPLEMENTED,MEDIUM,,
+INT-074,INT,click:inline,apps/web/src/pages/EvidencePage.tsx,226,onClick,IMPLEMENTED,MEDIUM,,
+INT-075,INT,submit:inline,apps/web/src/pages/EvidencePage.tsx,251,onSubmit,IMPLEMENTED,MEDIUM,,
+INT-076,INT,change:inline,apps/web/src/pages/EvidencePage.tsx,264,onChange,IMPLEMENTED,MEDIUM,,
+INT-077,INT,click:inline,apps/web/src/pages/EvidencePage.tsx,283,onClick,IMPLEMENTED,MEDIUM,,
+INT-078,INT,click:inline,apps/web/src/pages/EvidencePage.tsx,300,onClick,IMPLEMENTED,MEDIUM,,
+INT-079,INT,click:inline,apps/web/src/pages/EvidencePage.tsx,599,onClick,IMPLEMENTED,MEDIUM,,
+INT-249,INT,retry:inline,apps/web/src/pages/EvidencePage.tsx,614,onRetry,IMPLEMENTED,MEDIUM,,
+INT-088,INT,click:inline,apps/web/src/pages/EvidencePage.tsx,765,onClick,IMPLEMENTED,MEDIUM,,
+INT-094,INT,click:inline,apps/web/src/pages/EvidencePage.tsx,829,onClick,IMPLEMENTED,MEDIUM,,
+INT-080,INT,close:inline,apps/web/src/pages/EvidencePage.tsx,842,onClose,IMPLEMENTED,MEDIUM,,
+INT-081,INT,submit:handleAddSubmit,apps/web/src/pages/EvidencePage.tsx,852,onSubmit,IMPLEMENTED,MEDIUM,,
+INT-082,INT,change:inline,apps/web/src/pages/EvidencePage.tsx,859,onChange,IMPLEMENTED,MEDIUM,,
+INT-083,INT,change:inline,apps/web/src/pages/EvidencePage.tsx,868,onChange,IMPLEMENTED,MEDIUM,,
+INT-084,INT,change:inline,apps/web/src/pages/EvidencePage.tsx,884,onChange,IMPLEMENTED,MEDIUM,,
+INT-085,INT,change:inline,apps/web/src/pages/EvidencePage.tsx,893,onChange,IMPLEMENTED,MEDIUM,,
+INT-086,INT,change:inline,apps/web/src/pages/EvidencePage.tsx,909,onChange,IMPLEMENTED,MEDIUM,,
+INT-087,INT,change:inline,apps/web/src/pages/EvidencePage.tsx,921,onChange,IMPLEMENTED,MEDIUM,,
+INT-096,INT,click:inline,apps/web/src/pages/EvidencePage.tsx,929,onClick,IMPLEMENTED,MEDIUM,,
+INT-089,INT,close:inline,apps/web/src/pages/EvidencePage.tsx,942,onClose,IMPLEMENTED,MEDIUM,,
+INT-090,INT,submit:handleReferenceSubmit,apps/web/src/pages/EvidencePage.tsx,957,onSubmit,IMPLEMENTED,MEDIUM,,
+INT-091,INT,change:inline,apps/web/src/pages/EvidencePage.tsx,963,onChange,IMPLEMENTED,MEDIUM,,
+INT-092,INT,change:inline,apps/web/src/pages/EvidencePage.tsx,973,onChange,IMPLEMENTED,MEDIUM,,
+INT-093,INT,change:inline,apps/web/src/pages/EvidencePage.tsx,980,onChange,IMPLEMENTED,MEDIUM,,
+INT-097,INT,click:inline,apps/web/src/pages/EvidencePage.tsx,989,onClick,IMPLEMENTED,MEDIUM,,
+INT-095,INT,close:inline,apps/web/src/pages/EvidencePage.tsx,1002,onClose,IMPLEMENTED,MEDIUM,,
+INT-245,INT,click:inline,apps/web/src/pages/EvidencePage.tsx,1048,onClick,IMPLEMENTED,MEDIUM,,
+INT-246,INT,click:inline,apps/web/src/pages/EvidencePage.tsx,1056,onClick,IMPLEMENTED,MEDIUM,,
 INT-212,INT,submit:submit,apps/web/src/pages/ForgotPasswordPage.tsx,64,onSubmit,IMPLEMENTED,MEDIUM,,
 INT-213,INT,change:inline,apps/web/src/pages/ForgotPasswordPage.tsx,76,onChange,IMPLEMENTED,MEDIUM,,
 INT-214,INT,retry:inline,apps/web/src/pages/GoalPage.tsx,105,onRetry,IMPLEMENTED,MEDIUM,,
 INT-215,INT,submit:save,apps/web/src/pages/GoalPage.tsx,110,onSubmit,IMPLEMENTED,MEDIUM,,
 INT-216,INT,change:inline,apps/web/src/pages/GoalPage.tsx,115,onChange,IMPLEMENTED,MEDIUM,,
 INT-217,INT,click:inline,apps/web/src/pages/GoalPage.tsx,131,onClick,IMPLEMENTED,MEDIUM,,
-INT-098,INT,retry:inline,apps/web/src/pages/HiringJobPage.tsx,173,onRetry,IMPLEMENTED,MEDIUM,,
-INT-099,INT,click:inline,apps/web/src/pages/HiringJobPage.tsx,212,onClick,IMPLEMENTED,MEDIUM,,
-INT-100,INT,click:inline,apps/web/src/pages/HiringJobPage.tsx,243,onClick,IMPLEMENTED,MEDIUM,,
-INT-101,INT,click:inline,apps/web/src/pages/HiringJobPage.tsx,354,onClick,IMPLEMENTED,MEDIUM,,
-INT-102,INT,click:inline,apps/web/src/pages/HiringJobPage.tsx,363,onClick,IMPLEMENTED,MEDIUM,,
-INT-103,INT,click:inline,apps/web/src/pages/HiringJobPage.tsx,378,onClick,IMPLEMENTED,MEDIUM,,
-INT-104,INT,click:inline,apps/web/src/pages/HiringJobPage.tsx,394,onClick,IMPLEMENTED,MEDIUM,,
-INT-105,INT,close:inline,apps/web/src/pages/HiringJobPage.tsx,456,onClose,IMPLEMENTED,MEDIUM,,
-INT-106,INT,change:inline,apps/web/src/pages/HiringJobPage.tsx,472,onChange,IMPLEMENTED,MEDIUM,,
-INT-107,INT,click:inline,apps/web/src/pages/HiringJobPage.tsx,475,onClick,IMPLEMENTED,MEDIUM,,
-INT-108,INT,click:inline,apps/web/src/pages/HiringJobPage.tsx,481,onClick,IMPLEMENTED,MEDIUM,,
-INT-109,INT,close:inline,apps/web/src/pages/HiringJobPage.tsx,494,onClose,IMPLEMENTED,MEDIUM,,
-INT-110,INT,click:inline,apps/web/src/pages/HiringJobPage.tsx,508,onClick,IMPLEMENTED,MEDIUM,,
-INT-111,INT,click:inline,apps/web/src/pages/HiringJobPage.tsx,515,onClick,IMPLEMENTED,MEDIUM,,
-INT-112,INT,close:inline,apps/web/src/pages/HiringJobPage.tsx,526,onClose,IMPLEMENTED,MEDIUM,,
-INT-113,INT,submit:sendFirstMessage,apps/web/src/pages/HiringJobPage.tsx,531,onSubmit,IMPLEMENTED,MEDIUM,,
-INT-114,INT,change:inline,apps/web/src/pages/HiringJobPage.tsx,547,onChange,IMPLEMENTED,MEDIUM,,
-INT-115,INT,click:inline,apps/web/src/pages/HiringJobPage.tsx,555,onClick,IMPLEMENTED,MEDIUM,,
+INT-098,INT,retry:inline,apps/web/src/pages/HiringJobPage.tsx,182,onRetry,IMPLEMENTED,MEDIUM,,
+INT-099,INT,click:inline,apps/web/src/pages/HiringJobPage.tsx,222,onClick,IMPLEMENTED,MEDIUM,,
+INT-100,INT,click:inline,apps/web/src/pages/HiringJobPage.tsx,253,onClick,IMPLEMENTED,MEDIUM,,
+INT-101,INT,click:inline,apps/web/src/pages/HiringJobPage.tsx,377,onClick,IMPLEMENTED,MEDIUM,,
+INT-102,INT,click:inline,apps/web/src/pages/HiringJobPage.tsx,386,onClick,IMPLEMENTED,MEDIUM,,
+INT-103,INT,click:inline,apps/web/src/pages/HiringJobPage.tsx,401,onClick,IMPLEMENTED,MEDIUM,,
+INT-104,INT,click:inline,apps/web/src/pages/HiringJobPage.tsx,417,onClick,IMPLEMENTED,MEDIUM,,
+INT-105,INT,close:inline,apps/web/src/pages/HiringJobPage.tsx,479,onClose,IMPLEMENTED,MEDIUM,,
+INT-106,INT,change:inline,apps/web/src/pages/HiringJobPage.tsx,495,onChange,IMPLEMENTED,MEDIUM,,
+INT-107,INT,click:inline,apps/web/src/pages/HiringJobPage.tsx,498,onClick,IMPLEMENTED,MEDIUM,,
+INT-108,INT,click:inline,apps/web/src/pages/HiringJobPage.tsx,504,onClick,IMPLEMENTED,MEDIUM,,
+INT-109,INT,close:inline,apps/web/src/pages/HiringJobPage.tsx,517,onClose,IMPLEMENTED,MEDIUM,,
+INT-110,INT,click:inline,apps/web/src/pages/HiringJobPage.tsx,531,onClick,IMPLEMENTED,MEDIUM,,
+INT-111,INT,click:inline,apps/web/src/pages/HiringJobPage.tsx,538,onClick,IMPLEMENTED,MEDIUM,,
+INT-112,INT,close:inline,apps/web/src/pages/HiringJobPage.tsx,549,onClose,IMPLEMENTED,MEDIUM,,
+INT-113,INT,submit:sendFirstMessage,apps/web/src/pages/HiringJobPage.tsx,554,onSubmit,IMPLEMENTED,MEDIUM,,
+INT-114,INT,change:inline,apps/web/src/pages/HiringJobPage.tsx,570,onChange,IMPLEMENTED,MEDIUM,,
+INT-115,INT,click:inline,apps/web/src/pages/HiringJobPage.tsx,578,onClick,IMPLEMENTED,MEDIUM,,
 INT-116,INT,submit:submit,apps/web/src/pages/HiringPage.tsx,122,onSubmit,IMPLEMENTED,MEDIUM,,
 INT-117,INT,change:inline,apps/web/src/pages/HiringPage.tsx,128,onChange,IMPLEMENTED,MEDIUM,,
 INT-118,INT,change:inline,apps/web/src/pages/HiringPage.tsx,139,onChange,IMPLEMENTED,MEDIUM,,
@@ -1609,10 +1611,10 @@ INT-247,INT,retry:inline,apps/web/src/pages/JobDetailPage.tsx,315,onRetry,IMPLEM
 INT-142,INT,submit:apply,apps/web/src/pages/JobDetailPage.tsx,482,onSubmit,IMPLEMENTED,MEDIUM,,
 INT-143,INT,change:inline,apps/web/src/pages/JobDetailPage.tsx,501,onChange,IMPLEMENTED,MEDIUM,,
 INT-144,INT,change:inline,apps/web/src/pages/JobDetailPage.tsx,539,onChange,IMPLEMENTED,MEDIUM,,
-INT-145,INT,change:inline,apps/web/src/pages/JobsPage.tsx,122,onChange,IMPLEMENTED,MEDIUM,,
-INT-146,INT,change:inline,apps/web/src/pages/JobsPage.tsx,129,onChange,IMPLEMENTED,MEDIUM,,
-INT-229,INT,change:inline,apps/web/src/pages/JobsPage.tsx,136,onChange,IMPLEMENTED,MEDIUM,,
-INT-230,INT,change:inline,apps/web/src/pages/JobsPage.tsx,144,onChange,IMPLEMENTED,MEDIUM,,
+INT-145,INT,change:inline,apps/web/src/pages/JobsPage.tsx,124,onChange,IMPLEMENTED,MEDIUM,,
+INT-146,INT,change:inline,apps/web/src/pages/JobsPage.tsx,132,onChange,IMPLEMENTED,MEDIUM,,
+INT-229,INT,change:inline,apps/web/src/pages/JobsPage.tsx,139,onChange,IMPLEMENTED,MEDIUM,,
+INT-230,INT,change:inline,apps/web/src/pages/JobsPage.tsx,147,onChange,IMPLEMENTED,MEDIUM,,
 INT-147,INT,change:inline,apps/web/src/pages/LearningPage.tsx,93,onChange,IMPLEMENTED,MEDIUM,,
 INT-148,INT,change:inline,apps/web/src/pages/LearningPage.tsx,100,onChange,IMPLEMENTED,MEDIUM,,
 INT-149,INT,click:inline,apps/web/src/pages/LearningPage.tsx,172,onClick,IMPLEMENTED,MEDIUM,,
@@ -2117,6 +2119,7 @@ TEST-064,TEST,tests/unit/subscription-lifecycle-edge.test.ts,tests/unit/subscrip
 TEST-065,TEST,tests/unit/talent-pool-intelligence-domain.test.ts,tests/unit/talent-pool-intelligence-domain.test.ts,1,,,,,
 TEST-066,TEST,tests/unit/talent-segmentation-domain.test.ts,tests/unit/talent-segmentation-domain.test.ts,1,,,,,
 TEST-067,TEST,tests/unit/technical-interview-domain.test.ts,tests/unit/technical-interview-domain.test.ts,1,,,,,
+TEST-304,TEST,tests/unit/ui-copy.test.ts,tests/unit/ui-copy.test.ts,1,,,,,
 TEST-068,TEST,tests/unit/warm-introductions-domain.test.ts,tests/unit/warm-introductions-domain.test.ts,1,,,,,
 TEST-069,TEST,tests/unit/web-api-json.test.ts,tests/unit/web-api-json.test.ts,1,,,,,
 TEST-070,TEST,tests/unit/web-career.test.ts,tests/unit/web-career.test.ts,1,,,,,
@@ -2334,14 +2337,20 @@ TEST-219,TEST,tests/e2e/warm-introductions.spec.ts,tests/e2e/warm-introductions.
 TEST-220,TEST,tests/e2e/web-ui.spec.ts,tests/e2e/web-ui.spec.ts,1,,,,,
 TEST-221,TEST,tests/e2e/work-history-graph.spec.ts,tests/e2e/work-history-graph.spec.ts,1,,,,,
 TEST-222,TEST,tests/e2e/work-history-removal.spec.ts,tests/e2e/work-history-removal.spec.ts,1,,,,,
+TEST-305,TEST,scripts/tests/architecture-rules.test.mjs,scripts/tests/architecture-rules.test.mjs,1,,,,,
 TEST-223,TEST,scripts/tests/migration-integrity.test.mjs,scripts/tests/migration-integrity.test.mjs,1,,,,,
+TEST-306,TEST,scripts/tests/verify-claude-fallback-artifact.test.mjs,scripts/tests/verify-claude-fallback-artifact.test.mjs,1,,,,,
+TEST-307,TEST,scripts/tests/verify-gateway-fallback-artifact.test.mjs,scripts/tests/verify-gateway-fallback-artifact.test.mjs,1,,,,,
 JOUR-001,JOUR,accessibility: the skip link is revealed on focus and moves focus to main content,tests/e2e/accessibility.spec.ts,216,the skip link is revealed on focus and moves focus to main c,IMPLEMENTED,HIGH,TEST-162,e2e test passed (2026-12-09)
 JOUR-002,JOUR,accessibility: primary navigation is reachable by keyboard alone,tests/e2e/accessibility.spec.ts,233,primary navigation is reachable by keyboard alone,IMPLEMENTED,HIGH,TEST-162,e2e test passed (2026-12-09)
 JOUR-003,JOUR,accessibility: every interactive control on the login form is operable by keyboard,tests/e2e/accessibility.spec.ts,247,every interactive control on the login form is operable by k,IMPLEMENTED,HIGH,TEST-162,e2e test passed (2026-12-09)
-JOUR-004,JOUR,accessibility: focused controls render a visible focus indicator,tests/e2e/accessibility.spec.ts,266,focused controls render a visible focus indicator,IMPLEMENTED,HIGH,TEST-162,e2e test passed (2026-12-09)
-JOUR-005,JOUR,accessibility: honours the reduced-motion preference,tests/e2e/accessibility.spec.ts,346,honours the reduced-motion preference,IMPLEMENTED,HIGH,TEST-162,e2e test passed (2026-12-09)
-JOUR-006,JOUR,accessibility: every vacancy on the jobs page is named and actionable by keyboard,tests/e2e/accessibility.spec.ts,380,every vacancy on the jobs page is named and actionable by ke,IMPLEMENTED,HIGH,TEST-162,e2e test passed (2026-12-09)
-JOUR-007,JOUR,accessibility: each pricing option is a labelled region whose action is keyboard reachable,tests/e2e/accessibility.spec.ts,405,each pricing option is a labelled region whose action is key,IMPLEMENTED,HIGH,TEST-162,e2e test passed (2026-12-09)
+JOUR-132,JOUR,accessibility: focus stays on the submit button while a request runs and after it fails,tests/e2e/accessibility.spec.ts,271,focus stays on the submit button while a request runs and af,IMPLEMENTED,MEDIUM,TEST-162,e2e test not found in the execution report
+JOUR-004,JOUR,accessibility: focused controls render a visible focus indicator,tests/e2e/accessibility.spec.ts,286,focused controls render a visible focus indicator,IMPLEMENTED,HIGH,TEST-162,e2e test passed (2026-12-09)
+JOUR-133,JOUR,accessibility: form controls keep a visible focus indicator in forced-colors mode,tests/e2e/accessibility.spec.ts,304,form controls keep a visible focus indicator in forced-color,IMPLEMENTED,MEDIUM,TEST-162,e2e test not found in the execution report
+JOUR-134,JOUR,accessibility: long unbroken names stay inside the viewport at 360px,tests/e2e/accessibility.spec.ts,391,long unbroken names stay inside the viewport at 360px,IMPLEMENTED,MEDIUM,TEST-162,e2e test not found in the execution report
+JOUR-005,JOUR,accessibility: honours the reduced-motion preference,tests/e2e/accessibility.spec.ts,475,honours the reduced-motion preference,IMPLEMENTED,HIGH,TEST-162,e2e test passed (2026-12-09)
+JOUR-006,JOUR,accessibility: every vacancy on the jobs page is named and actionable by keyboard,tests/e2e/accessibility.spec.ts,509,every vacancy on the jobs page is named and actionable by ke,IMPLEMENTED,HIGH,TEST-162,e2e test passed (2026-12-09)
+JOUR-007,JOUR,accessibility: each pricing option is a labelled region whose action is keyboard reachable,tests/e2e/accessibility.spec.ts,534,each pricing option is a labelled region whose action is key,IMPLEMENTED,HIGH,TEST-162,e2e test passed (2026-12-09)
 JOUR-008,JOUR,account-deletion: confirm stays disabled until DELETE and a password are both entered,tests/e2e/account-deletion.spec.ts,9,confirm stays disabled until DELETE and a password are both ,IMPLEMENTED,HIGH,TEST-163,e2e test passed (2026-12-09)
 JOUR-009,JOUR,"account-deletion: a wrong password is shown on the field, keeps the account, and is gone after reopening",tests/e2e/account-deletion.spec.ts,28,"a wrong password is shown on the field, keeps the account, a",IMPLEMENTED,HIGH,TEST-163,e2e test passed (2026-12-09)
 JOUR-010,JOUR,account-deletion: the right password deletes the account and signs out,tests/e2e/account-deletion.spec.ts,75,the right password deletes the account and signs out,IMPLEMENTED,HIGH,TEST-163,e2e test passed (2026-12-09)
@@ -2366,7 +2375,7 @@ JOUR-024,JOUR,"core-loop: the candidate proves a role: work email code, then a r
 JOUR-025,JOUR,"core-loop: the referee vouches from the emailed link, which then stops working",tests/e2e/core-loop.spec.ts,101,"the referee vouches from the emailed link, which then stops ",IMPLEMENTED,HIGH,TEST-178,e2e test passed (2026-12-09)
 JOUR-026,JOUR,core-loop: the candidate finds the job and applies with a note,tests/e2e/core-loop.spec.ts,133,the candidate finds the job and applies with a note,IMPLEMENTED,HIGH,TEST-178,e2e test passed (2026-12-09)
 JOUR-027,JOUR,core-loop: the recruiter sees how the applicant is verified and moves them forward,tests/e2e/core-loop.spec.ts,147,the recruiter sees how the applicant is verified and moves t,IMPLEMENTED,HIGH,TEST-178,e2e test passed (2026-12-09)
-JOUR-028,JOUR,core-loop: the candidate sees the new status and can withdraw,tests/e2e/core-loop.spec.ts,170,the candidate sees the new status and can withdraw,IMPLEMENTED,HIGH,TEST-178,e2e test passed (2026-12-09)
+JOUR-028,JOUR,core-loop: the candidate sees the new status and can withdraw,tests/e2e/core-loop.spec.ts,173,the candidate sees the new status and can withdraw,IMPLEMENTED,HIGH,TEST-178,e2e test passed (2026-12-09)
 JOUR-030,JOUR,credentials: a new candidate sees an empty credentials section,tests/e2e/credentials.spec.ts,37,a new candidate sees an empty credentials section,IMPLEMENTED,HIGH,TEST-179,e2e test passed (2026-12-09)
 JOUR-031,JOUR,credentials: an earned certificate is listed with a link to its public verification,tests/e2e/credentials.spec.ts,44,an earned certificate is listed with a link to its public ve,IMPLEMENTED,HIGH,TEST-179,e2e test passed (2026-12-09)
 JOUR-032,JOUR,credentials: verified skill evidence is listed with a working link; unverified evidence is not,tests/e2e/credentials.spec.ts,79,verified skill evidence is listed with a working link; unver,IMPLEMENTED,HIGH,TEST-179,e2e test passed (2026-12-09)
@@ -2389,9 +2398,12 @@ JOUR-113,JOUR,"job-match: shows which required skills the candidate has shown, a
 JOUR-114,JOUR,job-match: signed-out visitors see the plain skill list,tests/e2e/job-match.spec.ts,44,signed-out visitors see the plain skill list,IMPLEMENTED,HIGH,TEST-256,e2e test passed (2026-12-09)
 JOUR-130,JOUR,"job-match: names the details that failed to load, and Retry loads them (GAP-063)",tests/e2e/job-match.spec.ts,51,"names the details that failed to load, and Retry loads them ",IMPLEMENTED,HIGH,TEST-256,e2e test passed (2026-12-09)
 JOUR-047,JOUR,"learning-page: lists courses, filters by level, and enrolls",tests/e2e/learning-page.spec.ts,25,"lists courses, filters by level, and enrolls",IMPLEMENTED,HIGH,TEST-189,e2e test passed (2026-12-09)
-JOUR-049,JOUR,lesson-player: a learner works through a course to a certificate,tests/e2e/lesson-player.spec.ts,15,a learner works through a course to a certificate,IMPLEMENTED,HIGH,TEST-190,e2e test passed (2026-12-09)
-JOUR-050,JOUR,lesson-player: a course that does not exist is a final answer with no retry button,tests/e2e/lesson-player.spec.ts,80,a course that does not exist is a final answer with no retry,IMPLEMENTED,HIGH,TEST-190,e2e test passed (2026-12-09)
+JOUR-135,JOUR,lesson-player: the course page reads as a hierarchy and its lessons show keyboard focus,tests/e2e/lesson-player.spec.ts,20,the course page reads as a hierarchy and its lessons show ke,IMPLEMENTED,MEDIUM,TEST-190,e2e test not found in the execution report
+JOUR-049,JOUR,lesson-player: a learner works through a course to a certificate,tests/e2e/lesson-player.spec.ts,77,a learner works through a course to a certificate,IMPLEMENTED,HIGH,TEST-190,e2e test passed (2026-12-09)
+JOUR-050,JOUR,lesson-player: a course that does not exist is a final answer with no retry button,tests/e2e/lesson-player.spec.ts,142,a course that does not exist is a final answer with no retry,IMPLEMENTED,HIGH,TEST-190,e2e test passed (2026-12-09)
 JOUR-051,JOUR,"messaging: a recruiter messages an applicant, the candidate replies, both see the conversation",tests/e2e/messaging.spec.ts,10,"a recruiter messages an applicant, the candidate replies, bo",IMPLEMENTED,HIGH,TEST-192,e2e test passed (2026-12-09)
+JOUR-136,JOUR,messaging: a conversation never shows your own message as someone else’s while the session loads,tests/e2e/messaging.spec.ts,84,a conversation never shows your own message as someone else’,IMPLEMENTED,MEDIUM,TEST-192,e2e test not found in the execution report
+JOUR-137,JOUR,messaging: a missing conversation or hiring job says so and offers no retry,tests/e2e/messaging.spec.ts,171,a missing conversation or hiring job says so and offers no r,IMPLEMENTED,MEDIUM,TEST-192,e2e test not found in the execution report
 JOUR-052,JOUR,"mutation-feedback: apply shows pending state before any response exists, then reconciles on 201",tests/e2e/mutation-feedback.spec.ts,98,"apply shows pending state before any response exists, then r",IMPLEMENTED,HIGH,TEST-194,e2e test passed (2026-12-09)
 JOUR-053,JOUR,"mutation-feedback: employment attestation shows pending state, blocks dismissal, and survives retry",tests/e2e/mutation-feedback.spec.ts,133,"employment attestation shows pending state, blocks dismissal",IMPLEMENTED,HIGH,TEST-194,e2e test passed (2026-12-09)
 JOUR-054,JOUR,"mutation-feedback: apply failure rolls back to idle with a safe error message, then retry succeeds",tests/e2e/mutation-feedback.spec.ts,193,"apply failure rolls back to idle with a safe error message, ",IMPLEMENTED,HIGH,TEST-194,e2e test passed (2026-12-09)
@@ -2441,6 +2453,7 @@ JOUR-088,JOUR,"responsive: the header is one row, and the menu that holds naviga
 JOUR-089,JOUR,responsive: a dialog is a bottom sheet on phones and a centred panel from 640 px,tests/e2e/responsive.spec.ts,319,a dialog is a bottom sheet on phones and a centred panel fro,IMPLEMENTED,HIGH,TEST-204,e2e test passed (2026-12-09)
 JOUR-090,JOUR,"restricted-account: shows an honest notice, reduced navigation and no refused requests",tests/e2e/restricted-account.spec.ts,11,"shows an honest notice, reduced navigation and no refused re",IMPLEMENTED,HIGH,TEST-205,e2e test passed (2026-12-09)
 JOUR-091,JOUR,session-resilience: a throttled session check explains itself and recovers with Try again,tests/e2e/session-resilience.spec.ts,9,a throttled session check explains itself and recovers with ,IMPLEMENTED,HIGH,TEST-209,e2e test passed (2026-12-09)
+JOUR-138,JOUR,session-resilience: a failed work-history load offers Try again and never shows the empty state,tests/e2e/session-resilience.spec.ts,49,a failed work-history load offers Try again and never shows ,IMPLEMENTED,MEDIUM,TEST-209,e2e test not found in the execution report
 JOUR-093,JOUR,settings-page: saves a preference and keeps it after reload (F-15),tests/e2e/settings-page.spec.ts,25,saves a preference and keeps it after reload (F-15),IMPLEMENTED,HIGH,TEST-210,e2e test passed (2026-12-09)
 JOUR-094,JOUR,"settings-page: offers only controls the product acts on (C-29, K-15)",tests/e2e/settings-page.spec.ts,49,"offers only controls the product acts on (C-29, K-15)",IMPLEMENTED,HIGH,TEST-210,e2e test passed (2026-12-09)
 JOUR-095,JOUR,settings-page: connections-only visibility saved in Settings is what the profile shows (K-15),tests/e2e/settings-page.spec.ts,62,connections-only visibility saved in Settings is what the pr,IMPLEMENTED,HIGH,TEST-210,e2e test passed (2026-12-09)
@@ -2456,6 +2469,8 @@ JOUR-105,JOUR,web-ui: navigates to evidence page and validates work history atte
 JOUR-106,JOUR,web-ui: takes a challenge in a session and is told plainly that nothing was run or scored,tests/e2e/web-ui.spec.ts,251,takes a challenge in a session and is told plainly that noth,IMPLEMENTED,HIGH,TEST-220,e2e test passed (2026-12-09)
 JOUR-107,JOUR,"web-ui: browses real job postings, is asked to sign in, then applies and tracks it",tests/e2e/web-ui.spec.ts,289,"browses real job postings, is asked to sign in, then applies",IMPLEMENTED,HIGH,TEST-220,e2e test passed (2026-12-09)
 JOUR-108,JOUR,web-ui: renders privacy policy and terms of service pre-launch gates,tests/e2e/web-ui.spec.ts,326,renders privacy policy and terms of service pre-launch gates,IMPLEMENTED,HIGH,TEST-220,e2e test passed (2026-12-09)
+JOUR-139,JOUR,web-ui: a wrapped price heading keeps a display line height,tests/e2e/web-ui.spec.ts,352,a wrapped price heading keeps a display line height,IMPLEMENTED,MEDIUM,TEST-220,e2e test not found in the execution report
+JOUR-140,JOUR,web-ui: the file field button looks like the rest of the buttons,tests/e2e/web-ui.spec.ts,365,the file field button looks like the rest of the buttons,IMPLEMENTED,MEDIUM,TEST-220,e2e test not found in the execution report
 JOUR-109,JOUR,"work-history-removal: removes a mistaken role after saying what goes with it, and keeps the rest",tests/e2e/work-history-removal.spec.ts,12,"removes a mistaken role after saying what goes with it, and ",IMPLEMENTED,HIGH,TEST-222,e2e test passed (2026-12-09)
 EXT-001,EXT,PostgreSQL (pg),apps/api/src/storage/index.ts,,,IMPLEMENTED,MEDIUM,,
 EXT-001,EXT,PostgreSQL (pg),scripts/migrate.mjs,,,IMPLEMENTED,MEDIUM,,
@@ -2467,23 +2482,33 @@ EXT-004,EXT,Service worker / PWA,apps/web/src/pwa.ts,,,IMPLEMENTED,MEDIUM,,
 EXT-005,EXT,Supabase (hosted Postgres tenancy),scripts/hosted-supabase-preflight.mjs,,,PARTIALLY_IMPLEMENTED,MEDIUM,,
 EXT-005,EXT,Supabase (hosted Postgres tenancy),supabase/hosted,,,PARTIALLY_IMPLEMENTED,MEDIUM,,
 EXT-006,EXT,Meeting links (technical interview),packages/domain/src/technical-interview.ts,,,MOCKED,MEDIUM,,
+INFRA-018,INFRA,.github/workflows/agent-governance.yml,.github/workflows/agent-governance.yml,,,IMPLEMENTED,MEDIUM,,"workflow exists; CI on main has failed at the Prettier lint step since 2026-10-26, so later steps do not run there"
+INFRA-019,INFRA,.github/workflows/agent-review-gate.yml,.github/workflows/agent-review-gate.yml,,,IMPLEMENTED,MEDIUM,,"workflow exists; CI on main has failed at the Prettier lint step since 2026-10-26, so later steps do not run there"
 INFRA-001,INFRA,.github/workflows/ci.yml,.github/workflows/ci.yml,,,IMPLEMENTED,MEDIUM,,"workflow exists; CI on main has failed at the Prettier lint step since 2026-10-26, so later steps do not run there"
 INFRA-015,INFRA,.github/workflows/claude-fallback-review.yml,.github/workflows/claude-fallback-review.yml,,,IMPLEMENTED,MEDIUM,,"workflow exists; CI on main has failed at the Prettier lint step since 2026-10-26, so later steps do not run there"
 INFRA-016,INFRA,.github/workflows/codex-review.yml,.github/workflows/codex-review.yml,,,IMPLEMENTED,MEDIUM,,"workflow exists; CI on main has failed at the Prettier lint step since 2026-10-26, so later steps do not run there"
+INFRA-020,INFRA,.github/workflows/docs-governance.yml,.github/workflows/docs-governance.yml,,,IMPLEMENTED,MEDIUM,,"workflow exists; CI on main has failed at the Prettier lint step since 2026-10-26, so later steps do not run there"
+INFRA-021,INFRA,.github/workflows/gateway-fallback-review.yml,.github/workflows/gateway-fallback-review.yml,,,IMPLEMENTED,MEDIUM,,"workflow exists; CI on main has failed at the Prettier lint step since 2026-10-26, so later steps do not run there"
 INFRA-002,INFRA,.github/workflows/hosted-supabase-audit.yml,.github/workflows/hosted-supabase-audit.yml,,,IMPLEMENTED,MEDIUM,,"workflow exists; CI on main has failed at the Prettier lint step since 2026-10-26, so later steps do not run there"
 INFRA-003,INFRA,.github/workflows/oracle-staging.yml,.github/workflows/oracle-staging.yml,,,IMPLEMENTED,MEDIUM,,"workflow exists; CI on main has failed at the Prettier lint step since 2026-10-26, so later steps do not run there"
 INFRA-017,INFRA,.github/workflows/ready-after-ci.yml,.github/workflows/ready-after-ci.yml,,,IMPLEMENTED,MEDIUM,,"workflow exists; CI on main has failed at the Prettier lint step since 2026-10-26, so later steps do not run there"
 INFRA-004,INFRA,deploy/coolify,deploy/coolify,,,IMPLEMENTED,MEDIUM,,
 INFRA-005,INFRA,deploy/oracle,deploy/oracle,,,IMPLEMENTED,MEDIUM,,
 INFRA-006,INFRA,scripts/audit-hosted-supabase-migrations.mjs,scripts/audit-hosted-supabase-migrations.mjs,,,IMPLEMENTED,MEDIUM,,
+INFRA-022,INFRA,scripts/capture-browser-audit.py,scripts/capture-browser-audit.py,,,IMPLEMENTED,MEDIUM,,
+INFRA-023,INFRA,scripts/check-architecture.mjs,scripts/check-architecture.mjs,,,IMPLEMENTED,MEDIUM,,
 INFRA-007,INFRA,scripts/check-client-secrets.mjs,scripts/check-client-secrets.mjs,,,IMPLEMENTED,MEDIUM,,
 INFRA-008,INFRA,scripts/check-new-hosted-migrations.mjs,scripts/check-new-hosted-migrations.mjs,,,IMPLEMENTED,MEDIUM,,
+INFRA-024,INFRA,scripts/docs_governance.py,scripts/docs_governance.py,,,IMPLEMENTED,MEDIUM,,
 INFRA-009,INFRA,scripts/generate-icons.js,scripts/generate-icons.js,,,IMPLEMENTED,MEDIUM,,
 INFRA-010,INFRA,scripts/hosted-supabase-preflight.mjs,scripts/hosted-supabase-preflight.mjs,,,IMPLEMENTED,MEDIUM,,
 INFRA-011,INFRA,scripts/migrate.mjs,scripts/migrate.mjs,,,IMPLEMENTED,MEDIUM,,
 INFRA-012,INFRA,scripts/release-preflight.mjs,scripts/release-preflight.mjs,,,IMPLEMENTED,MEDIUM,,
 INFRA-013,INFRA,scripts/seed.mjs,scripts/seed.mjs,,,IMPLEMENTED,MEDIUM,,
 INFRA-014,INFRA,scripts/start-e2e-api.mjs,scripts/start-e2e-api.mjs,,,IMPLEMENTED,MEDIUM,,
+INFRA-025,INFRA,scripts/validate-agent-governance.mjs,scripts/validate-agent-governance.mjs,,,IMPLEMENTED,MEDIUM,,
+INFRA-026,INFRA,scripts/verify-claude-fallback-artifact.sh,scripts/verify-claude-fallback-artifact.sh,,,IMPLEMENTED,MEDIUM,,
+INFRA-027,INFRA,scripts/verify-gateway-fallback-artifact.sh,scripts/verify-gateway-fallback-artifact.sh,,,IMPLEMENTED,MEDIUM,,
 MOD-152,MOD,packages/config,packages/config,,,IMPLEMENTED,MEDIUM,,
 MOD-153,MOD,packages/contracts,packages/contracts,,,IMPLEMENTED,MEDIUM,,
 MOD-154,MOD,packages/domain,packages/domain,,,IMPLEMENTED,MEDIUM,,
@@ -2543,6 +2568,7 @@ SVC-095,SVC,packages/ui/src/tokens.ts,packages/ui/src/tokens.ts,,,IMPLEMENTED,ME
 SVC-096,SVC,playwright.config.ts,playwright.config.ts,,,IMPLEMENTED,MEDIUM,,
 SVC-097,SVC,pnpm-lock.yaml,pnpm-lock.yaml,,,IMPLEMENTED,MEDIUM,,
 SVC-098,SVC,pnpm-workspace.yaml,pnpm-workspace.yaml,,,IMPLEMENTED,MEDIUM,,
+SVC-143,SVC,scripts/lib/architecture-rules.mjs,scripts/lib/architecture-rules.mjs,,,IMPLEMENTED,MEDIUM,,
 SVC-099,SVC,scripts/lib/migration-integrity.mjs,scripts/lib/migration-integrity.mjs,,,IMPLEMENTED,MEDIUM,,
 SVC-100,SVC,scripts/lib/pg.mjs,scripts/lib/pg.mjs,,,IMPLEMENTED,MEDIUM,,
 SVC-101,SVC,supabase/hosted/01_org_aliases.sql,supabase/hosted/01_org_aliases.sql,,,IMPLEMENTED,MEDIUM,,

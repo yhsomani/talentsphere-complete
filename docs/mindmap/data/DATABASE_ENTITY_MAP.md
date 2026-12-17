@@ -19,117 +19,117 @@ Columns: ID, table, columns, FKs out, FKs in, RLS, policies, indexes, migration,
 | DB-005 | org_memberships | 5 | 1 | 0 | Y | 0 | 1 | 00001 | membership:C | READS, WRITES | 2 | core-store.ts | IMPLEMENTED/MEDIUM |
 | DB-006 | jobs | 15 | 1 | 7 | Y | 1 | 2 | 00001 | job:C | READS, WRITES | 4 | core-store.ts | IMPLEMENTED/MEDIUM |
 | DB-007 | job_applications | 15 | 2 | 2 | Y | 2 | 3 | 00001 | application:C | READS, WRITES | 5 | core-store.ts | IMPLEMENTED/MEDIUM |
-| DB-008 | audit_logs | 7 | 0 | 0 | Y | 0 | 2 | 00001 | | | 0 | | NOT_IMPLEMENTED/LOW |
-| DB-009 | feature_flags | 5 | 0 | 0 | Y | 1 | 0 | 00001 | | READS, WRITES | 0 | feature-flag-store.ts | IMPLEMENTED/MEDIUM |
+| DB-008 | audit_logs | 7 | 0 | 0 | Y | 0 | 2 | 00001 |  |  | 0 |  | NOT_IMPLEMENTED/LOW |
+| DB-009 | feature_flags | 5 | 0 | 0 | Y | 1 | 0 | 00001 |  | READS, WRITES | 0 | feature-flag-store.ts | IMPLEMENTED/MEDIUM |
 | DB-010 | skills | 7 | 0 | 10 | Y | 1 | 2 | 00002 | skill:C | READS, WRITES | 1 | core-store.ts | IMPLEMENTED/MEDIUM |
-| DB-011 | skill_relationships | 6 | 1 | 0 | Y | 1 | 2 | 00002 | | READS, WRITES | 0 | skill-relationship-store.ts | IMPLEMENTED/MEDIUM |
+| DB-011 | skill_relationships | 6 | 1 | 0 | Y | 1 | 2 | 00002 |  | READS, WRITES | 0 | skill-relationship-store.ts | IMPLEMENTED/MEDIUM |
 | DB-012 | evidence_skills | 3 | 2 | 0 | Y | 2 | 1 | 00002 | evidence:CD | READS, WRITES | 9 | core-store.ts | IMPLEMENTED/MEDIUM |
 | DB-013 | job_skills | 4 | 2 | 0 | Y | 1 | 1 | 00003 | job:CD | READS, WRITES | 4 | core-store.ts | IMPLEMENTED/MEDIUM |
 | DB-014 | application_evidence | 3 | 2 | 0 | Y | 1 | 1 | 00003 | application:CD | READS, WRITES | 5 | core-store.ts | IMPLEMENTED/MEDIUM |
-| DB-015 | challenges | 12 | 0 | 3 | Y | 1 | 2 | 00004 | | READS, WRITES | 0 | challenge-store.ts | IMPLEMENTED/MEDIUM |
-| DB-016 | assessment_sessions | 10 | 2 | 1 | Y | 1 | 2 | 00004 | | READS, WRITES | 0 | challenge-store.ts | IMPLEMENTED/MEDIUM |
-| DB-017 | challenge_submissions | 11 | 3 | 0 | Y | 1 | 1 | 00004 | | WRITES | 0 | challenge-store.ts | IMPLEMENTED/MEDIUM |
-| DB-018 | xp_transactions | 7 | 0 | 0 | Y | 1 | 1 | 00004 | | | 0 | | NOT_IMPLEMENTED/LOW |
-| DB-019 | courses | 12 | 1 | 6 | Y | 3 | 2 | 00005 | | READS, WRITES | 0 | lms-store.ts | IMPLEMENTED/MEDIUM |
-| DB-020 | course_modules | 7 | 1 | 1 | Y | 2 | 1 | 00005 | | READS, WRITES | 0 | lms-store.ts | IMPLEMENTED/MEDIUM |
-| DB-021 | lessons | 11 | 2 | 2 | Y | 1 | 2 | 00005 | | READS, WRITES | 0 | lms-store.ts | IMPLEMENTED/MEDIUM |
-| DB-022 | course_enrollments | 8 | 2 | 2 | Y | 2 | 2 | 00005 | | READS, WRITES | 0 | lms-store.ts | IMPLEMENTED/MEDIUM |
-| DB-023 | lesson_progress | 5 | 2 | 0 | Y | 1 | 1 | 00005 | | READS, WRITES | 0 | lms-store.ts | IMPLEMENTED/MEDIUM |
-| DB-024 | course_certificates | 10 | 4 | 1 | Y | 1 | 2 | 00005 | | READS, WRITES | 0 | lms-store.ts | IMPLEMENTED/MEDIUM |
-| DB-025 | course_skills | 4 | 2 | 0 | Y | 1 | 2 | 00005 | | READS, WRITES | 0 | lms-store.ts | IMPLEMENTED/MEDIUM |
+| DB-015 | challenges | 12 | 0 | 3 | Y | 1 | 2 | 00004 |  | READS, WRITES | 0 | challenge-store.ts | IMPLEMENTED/MEDIUM |
+| DB-016 | assessment_sessions | 10 | 2 | 1 | Y | 1 | 2 | 00004 |  | READS, WRITES | 0 | challenge-store.ts | IMPLEMENTED/MEDIUM |
+| DB-017 | challenge_submissions | 11 | 3 | 0 | Y | 1 | 1 | 00004 |  | WRITES | 0 | challenge-store.ts | IMPLEMENTED/MEDIUM |
+| DB-018 | xp_transactions | 7 | 0 | 0 | Y | 1 | 1 | 00004 |  |  | 0 |  | NOT_IMPLEMENTED/LOW |
+| DB-019 | courses | 12 | 1 | 6 | Y | 3 | 2 | 00005 |  | READS, WRITES | 0 | lms-store.ts | IMPLEMENTED/MEDIUM |
+| DB-020 | course_modules | 7 | 1 | 1 | Y | 2 | 1 | 00005 |  | READS, WRITES | 0 | lms-store.ts | IMPLEMENTED/MEDIUM |
+| DB-021 | lessons | 11 | 2 | 2 | Y | 1 | 2 | 00005 |  | READS, WRITES | 0 | lms-store.ts | IMPLEMENTED/MEDIUM |
+| DB-022 | course_enrollments | 8 | 2 | 2 | Y | 2 | 2 | 00005 |  | READS, WRITES | 0 | lms-store.ts | IMPLEMENTED/MEDIUM |
+| DB-023 | lesson_progress | 5 | 2 | 0 | Y | 1 | 1 | 00005 |  | READS, WRITES | 0 | lms-store.ts | IMPLEMENTED/MEDIUM |
+| DB-024 | course_certificates | 10 | 4 | 1 | Y | 1 | 2 | 00005 |  | READS, WRITES | 0 | lms-store.ts | IMPLEMENTED/MEDIUM |
+| DB-025 | course_skills | 4 | 2 | 0 | Y | 1 | 2 | 00005 |  | READS, WRITES | 0 | lms-store.ts | IMPLEMENTED/MEDIUM |
 | DB-026 | message_threads | 5 | 0 | 2 | Y | 2 | 1 | 00006 | messageThread:C | READS, WRITES | 2 | core-store.ts | IMPLEMENTED/MEDIUM |
 | DB-027 | thread_participants | 5 | 2 | 0 | Y | 3 | 2 | 00006 | messageThread:C, messagesDeleteForProfile:D, threadRead:U | READS, UPDATES, WRITES | 6 | core-store.ts | IMPLEMENTED/MEDIUM |
 | DB-028 | messages | 8 | 2 | 0 | Y | 4 | 3 | 00006 | message:C, messagesDeleteForProfile:D | READS, WRITES | 2 | core-store.ts | IMPLEMENTED/MEDIUM |
 | DB-029 | notifications | 10 | 1 | 0 | Y | 4 | 4 | 00007 | notification:CU, notificationsDeleteForRecipient:D | READS, UPDATES, WRITES | 8 | core-store.ts | IMPLEMENTED/MEDIUM |
 | DB-030 | notification_preferences | 9 | 1 | 0 | Y | 8 | 1 | 00007 | notificationPreferences:C | READS, WRITES | 1 | core-store.ts | IMPLEMENTED/MEDIUM |
-| DB-031 | ai_conversations | 6 | 1 | 1 | Y | 1 | 1 | 00008 | | | 0 | | NOT_IMPLEMENTED/LOW |
-| DB-032 | ai_messages | 8 | 1 | 0 | Y | 1 | 1 | 00008 | | | 0 | | NOT_IMPLEMENTED/LOW |
-| DB-033 | ai_usage_meters | 8 | 1 | 0 | Y | 1 | 1 | 00008 | | | 0 | | NOT_IMPLEMENTED/LOW |
-| DB-034 | resumes | 17 | 1 | 3 | Y | 1 | 1 | 00009 | | READS, WRITES | 0 | resume-store.ts | IMPLEMENTED/MEDIUM |
-| DB-035 | resume_exports | 9 | 2 | 0 | Y | 1 | 2 | 00009 | | READS, WRITES | 0 | resume-store.ts | IMPLEMENTED/MEDIUM |
-| DB-036 | connections | 8 | 1 | 0 | Y | 4 | 4 | 00010 | | READS, UPDATES, WRITES | 0 | connection-store.ts | IMPLEMENTED/MEDIUM |
-| DB-037 | portfolio_projects | 11 | 1 | 3 | Y | 2 | 2 | 00011 | | READS, WRITES | 0 | portfolio-store.ts | IMPLEMENTED/MEDIUM |
-| DB-038 | portfolio_project_skills | 4 | 2 | 0 | Y | 2 | 2 | 00011 | | READS, WRITES | 0 | portfolio-store.ts | IMPLEMENTED/MEDIUM |
-| DB-039 | portfolio_project_media | 7 | 1 | 0 | Y | 2 | 1 | 00011 | | READS, WRITES | 0 | portfolio-store.ts | IMPLEMENTED/MEDIUM |
-| DB-040 | portfolio_project_evidence | 4 | 2 | 0 | Y | 2 | 1 | 00011 | | READS, WRITES | 0 | portfolio-store.ts | IMPLEMENTED/MEDIUM |
-| DB-041 | user_gamification_profiles | 8 | 1 | 0 | Y | 2 | 0 | 00012 | | | 0 | | NOT_IMPLEMENTED/LOW |
-| DB-042 | gamification_badges | 9 | 0 | 1 | Y | 1 | 1 | 00012 | | | 0 | | NOT_IMPLEMENTED/LOW |
-| DB-043 | user_badges | 4 | 2 | 0 | Y | 2 | 2 | 00012 | | | 0 | | NOT_IMPLEMENTED/LOW |
-| DB-044 | user_settings | 19 | 1 | 0 | Y | 2 | 1 | 00013 | | READS, WRITES | 0 | account-store.ts | IMPLEMENTED/MEDIUM |
-| DB-045 | data_erasure_requests | 11 | 1 | 0 | Y | 3 | 2 | 00013 | | READS, UPDATES, WRITES | 0 | erasure-store.ts | IMPLEMENTED/MEDIUM |
-| DB-046 | data_export_requests | 8 | 1 | 0 | Y | 2 | 1 | 00013 | | READS, WRITES | 0 | account-store.ts | IMPLEMENTED/MEDIUM |
-| DB-047 | subscriptions | 11 | 1 | 1 | Y | 1 | 4 | 00014 | | READS, WRITES | 0 | billing-store.ts | IMPLEMENTED/MEDIUM |
-| DB-048 | invoices | 11 | 2 | 0 | Y | 1 | 3 | 00014 | | READS, WRITES | 0 | billing-store.ts | IMPLEMENTED/MEDIUM |
-| DB-049 | entitlements | 8 | 1 | 0 | Y | 1 | 0 | 00014 | | READS, WRITES | 0 | billing-store.ts | IMPLEMENTED/MEDIUM |
-| DB-050 | billing_events | 7 | 1 | 0 | Y | 1 | 3 | 00014 | | WRITES | 0 | billing-store.ts | IMPLEMENTED/MEDIUM |
-| DB-051 | platform_config | 5 | 1 | 0 | Y | 2 | 1 | 00015 | | | 0 | | NOT_IMPLEMENTED/LOW |
-| DB-052 | search_history | 6 | 1 | 0 | Y | 0 | 2 | 00016 | | | 0 | | NOT_IMPLEMENTED/LOW |
-| DB-053 | moderation_reports | 15 | 1 | 1 | Y | 0 | 4 | 00017 | | READS, WRITES | 0 | moderation-store.ts | IMPLEMENTED/MEDIUM |
-| DB-054 | moderation_appeals | 10 | 2 | 0 | Y | 0 | 3 | 00017 | | READS, WRITES | 0 | moderation-store.ts | IMPLEMENTED/MEDIUM |
-| DB-055 | saved_searches | 13 | 1 | 1 | Y | 0 | 2 | 00018 | | READS, UPDATES, WRITES | 0 | job-alert-store.ts, saved-search-store.ts | IMPLEMENTED/MEDIUM |
-| DB-056 | job_alerts | 7 | 3 | 0 | Y | 0 | 4 | 00018 | | READS, UPDATES, WRITES | 0 | job-alert-store.ts | IMPLEMENTED/MEDIUM |
-| DB-057 | saved_jobs | 4 | 2 | 0 | Y | 0 | 1 | 00018 | | READS, WRITES | 0 | saved-job-store.ts | IMPLEMENTED/MEDIUM |
-| DB-058 | application_drafts | 12 | 3 | 1 | Y | 0 | 2 | 00019 | | READS, UPDATES, WRITES | 0 | application-draft-store.ts | IMPLEMENTED/MEDIUM |
-| DB-059 | application_draft_versions | 8 | 1 | 0 | Y | 0 | 1 | 00019 | | READS, WRITES | 0 | application-draft-store.ts | IMPLEMENTED/MEDIUM |
-| DB-060 | analytics_events | 8 | 1 | 0 | Y | 0 | 3 | 00020 | | | 0 | | NOT_IMPLEMENTED/LOW |
-| DB-061 | analytics_daily_kpis | 6 | 0 | 0 | Y | 0 | 1 | 00020 | | | 0 | | NOT_IMPLEMENTED/LOW |
-| DB-062 | certificate_revocations | 5 | 2 | 0 | Y | 0 | 1 | 00021 | | WRITES | 0 | lms-store.ts | IMPLEMENTED/MEDIUM |
-| DB-063 | job_templates | 18 | 2 | 0 | Y | 0 | 2 | 00022 | | | 0 | | NOT_IMPLEMENTED/LOW |
-| DB-064 | salary_reports | 21 | 1 | 0 | Y | 3 | 3 | 00023 | | READS, WRITES | 0 | salary-store.ts | IMPLEMENTED/MEDIUM |
-| DB-065 | salary_aggregates | 17 | 0 | 0 | Y | 1 | 1 | 00023 | | | 0 | | NOT_IMPLEMENTED/LOW |
-| DB-066 | feedback_templates | 10 | 0 | 0 | Y | 0 | 1 | 00024 | | | 0 | | NOT_IMPLEMENTED/LOW |
-| DB-067 | application_feedback | 19 | 0 | 0 | Y | 3 | 3 | 00024 | | | 0 | | NOT_IMPLEMENTED/LOW |
-| DB-068 | skill_freshness | 11 | 0 | 0 | Y | 2 | 2 | 00025 | | READS, WRITES | 0 | skill-freshness-store.ts | IMPLEMENTED/MEDIUM |
-| DB-069 | skill_freshness_history | 6 | 0 | 0 | Y | 1 | 1 | 00025 | | WRITES | 0 | skill-freshness-store.ts | IMPLEMENTED/MEDIUM |
-| DB-070 | interview_questions | 13 | 2 | 0 | Y | 2 | 1 | 00026 | | READS, WRITES | 0 | interview-store.ts | IMPLEMENTED/MEDIUM |
-| DB-071 | interview_assessments | 20 | 4 | 2 | Y | 2 | 3 | 00026 | | READS, WRITES | 0 | interview-store.ts | IMPLEMENTED/MEDIUM |
-| DB-072 | interview_scorecards | 16 | 3 | 1 | Y | 2 | 1 | 00026 | | READS, WRITES | 0 | interview-store.ts | IMPLEMENTED/MEDIUM |
-| DB-073 | interview_ai_feedbacks | 9 | 1 | 0 | Y | 0 | 1 | 00026 | | READS, WRITES | 0 | interview-store.ts | IMPLEMENTED/MEDIUM |
-| DB-074 | reputation_scores | 11 | 1 | 0 | Y | 2 | 2 | 00027 | | | 0 | | NOT_IMPLEMENTED/LOW |
-| DB-075 | reputation_signals | 14 | 1 | 1 | Y | 2 | 2 | 00027 | | | 0 | | NOT_IMPLEMENTED/LOW |
-| DB-076 | reputation_history | 8 | 1 | 0 | Y | 1 | 1 | 00027 | | | 0 | | NOT_IMPLEMENTED/LOW |
-| DB-077 | reputation_recovery_plans | 9 | 2 | 0 | Y | 1 | 1 | 00027 | | | 0 | | NOT_IMPLEMENTED/LOW |
-| DB-078 | warm_introduction_preferences | 5 | 1 | 0 | Y | 1 | 0 | 00028 | | | 0 | | NOT_IMPLEMENTED/LOW |
-| DB-079 | warm_introduction_requests | 12 | 1 | 0 | Y | 3 | 4 | 00028 | | | 0 | | NOT_IMPLEMENTED/LOW |
-| DB-080 | referral_requests | 11 | 4 | 1 | Y | 3 | 4 | 00029 | | | 0 | | NOT_IMPLEMENTED/LOW |
-| DB-081 | referral_outcomes | 11 | 4 | 0 | Y | 1 | 4 | 00029 | | | 0 | | NOT_IMPLEMENTED/LOW |
-| DB-082 | activity_events | 8 | 1 | 0 | Y | 1 | 3 | 00030 | | | 0 | | NOT_IMPLEMENTED/LOW |
-| DB-083 | contribution_scores | 11 | 1 | 0 | Y | 2 | 1 | 00030 | | | 0 | | NOT_IMPLEMENTED/LOW |
-| DB-084 | instructor_reputation_breakdown | 17 | 1 | 0 | Y | 2 | 1 | 00031 | | | 0 | | NOT_IMPLEMENTED/LOW |
-| DB-085 | instructor_endorsements | 6 | 1 | 0 | Y | 2 | 2 | 00031 | | | 0 | | NOT_IMPLEMENTED/LOW |
-| DB-086 | skill_endorsements | 8 | 2 | 1 | Y | 3 | 3 | 00032 | | | 0 | | NOT_IMPLEMENTED/LOW |
-| DB-087 | endorsement_weights | 10 | 1 | 0 | Y | 2 | 1 | 00032 | | | 0 | | NOT_IMPLEMENTED/LOW |
-| DB-088 | alumni_affiliations | 10 | 2 | 0 | Y | 2 | 3 | 00033 | | | 0 | | NOT_IMPLEMENTED/LOW |
-| DB-089 | alumni_groups | 7 | 2 | 1 | Y | 1 | 1 | 00033 | | | 0 | | NOT_IMPLEMENTED/LOW |
-| DB-090 | alumni_group_members | 5 | 2 | 0 | Y | 0 | 1 | 00033 | | | 0 | | NOT_IMPLEMENTED/LOW |
-| DB-091 | alumni_mentorship | 8 | 2 | 0 | Y | 1 | 1 | 00033 | | | 0 | | NOT_IMPLEMENTED/LOW |
-| DB-092 | employer_reputation_breakdown | 10 | 1 | 0 | Y | 1 | 1 | 00034 | | | 0 | | NOT_IMPLEMENTED/LOW |
-| DB-093 | employer_reviews | 13 | 2 | 0 | Y | 2 | 2 | 00034 | | | 0 | | NOT_IMPLEMENTED/LOW |
-| DB-094 | skill_market_signals | 8 | 1 | 0 | Y | 1 | 1 | 00035 | | | 0 | | NOT_IMPLEMENTED/LOW |
-| DB-095 | skill_forecasts | 15 | 1 | 0 | Y | 1 | 1 | 00035 | | | 0 | | NOT_IMPLEMENTED/LOW |
-| DB-096 | career_transitions | 11 | 2 | 0 | Y | 1 | 2 | 00036 | | | 0 | | NOT_IMPLEMENTED/LOW |
-| DB-097 | progression_benchmarks | 14 | 0 | 0 | Y | 1 | 1 | 00036 | | | 0 | | NOT_IMPLEMENTED/LOW |
-| DB-098 | career_milestone_evaluations | 10 | 1 | 0 | Y | 1 | 1 | 00036 | | | 0 | | NOT_IMPLEMENTED/LOW |
-| DB-099 | learning_outcomes | 12 | 2 | 0 | Y | 1 | 2 | 00037 | | | 0 | | NOT_IMPLEMENTED/LOW |
-| DB-100 | learning_impact_metrics | 15 | 1 | 0 | Y | 1 | 1 | 00037 | | | 0 | | NOT_IMPLEMENTED/LOW |
-| DB-101 | talent_pools | 9 | 2 | 1 | Y | 2 | 1 | 00038 | | | 0 | | NOT_IMPLEMENTED/LOW |
-| DB-102 | talent_pool_members | 14 | 3 | 0 | Y | 2 | 5 | 00038 | | | 0 | | NOT_IMPLEMENTED/LOW |
-| DB-103 | behavioral_talent_profiles | 13 | 1 | 0 | Y | 3 | 3 | 00039 | | | 0 | | NOT_IMPLEMENTED/LOW |
-| DB-104 | candidate_segmentations | 11 | 1 | 0 | Y | 3 | 5 | 00040 | | | 0 | | NOT_IMPLEMENTED/LOW |
+| DB-031 | ai_conversations | 6 | 1 | 1 | Y | 1 | 1 | 00008 |  |  | 0 |  | NOT_IMPLEMENTED/LOW |
+| DB-032 | ai_messages | 8 | 1 | 0 | Y | 1 | 1 | 00008 |  |  | 0 |  | NOT_IMPLEMENTED/LOW |
+| DB-033 | ai_usage_meters | 8 | 1 | 0 | Y | 1 | 1 | 00008 |  |  | 0 |  | NOT_IMPLEMENTED/LOW |
+| DB-034 | resumes | 17 | 1 | 3 | Y | 1 | 1 | 00009 |  | READS, WRITES | 0 | resume-store.ts | IMPLEMENTED/MEDIUM |
+| DB-035 | resume_exports | 9 | 2 | 0 | Y | 1 | 2 | 00009 |  | READS, WRITES | 0 | resume-store.ts | IMPLEMENTED/MEDIUM |
+| DB-036 | connections | 8 | 1 | 0 | Y | 4 | 4 | 00010 |  | READS, UPDATES, WRITES | 0 | connection-store.ts | IMPLEMENTED/MEDIUM |
+| DB-037 | portfolio_projects | 11 | 1 | 3 | Y | 2 | 2 | 00011 |  | READS, WRITES | 0 | portfolio-store.ts | IMPLEMENTED/MEDIUM |
+| DB-038 | portfolio_project_skills | 4 | 2 | 0 | Y | 2 | 2 | 00011 |  | READS, WRITES | 0 | portfolio-store.ts | IMPLEMENTED/MEDIUM |
+| DB-039 | portfolio_project_media | 7 | 1 | 0 | Y | 2 | 1 | 00011 |  | READS, WRITES | 0 | portfolio-store.ts | IMPLEMENTED/MEDIUM |
+| DB-040 | portfolio_project_evidence | 4 | 2 | 0 | Y | 2 | 1 | 00011 |  | READS, WRITES | 0 | portfolio-store.ts | IMPLEMENTED/MEDIUM |
+| DB-041 | user_gamification_profiles | 8 | 1 | 0 | Y | 2 | 0 | 00012 |  |  | 0 |  | NOT_IMPLEMENTED/LOW |
+| DB-042 | gamification_badges | 9 | 0 | 1 | Y | 1 | 1 | 00012 |  |  | 0 |  | NOT_IMPLEMENTED/LOW |
+| DB-043 | user_badges | 4 | 2 | 0 | Y | 2 | 2 | 00012 |  |  | 0 |  | NOT_IMPLEMENTED/LOW |
+| DB-044 | user_settings | 19 | 1 | 0 | Y | 2 | 1 | 00013 |  | READS, WRITES | 0 | account-store.ts | IMPLEMENTED/MEDIUM |
+| DB-045 | data_erasure_requests | 11 | 1 | 0 | Y | 3 | 2 | 00013 |  | READS, UPDATES, WRITES | 0 | erasure-store.ts | IMPLEMENTED/MEDIUM |
+| DB-046 | data_export_requests | 8 | 1 | 0 | Y | 2 | 1 | 00013 |  | READS, WRITES | 0 | account-store.ts | IMPLEMENTED/MEDIUM |
+| DB-047 | subscriptions | 11 | 1 | 1 | Y | 1 | 4 | 00014 |  | READS, WRITES | 0 | billing-store.ts | IMPLEMENTED/MEDIUM |
+| DB-048 | invoices | 11 | 2 | 0 | Y | 1 | 3 | 00014 |  | READS, WRITES | 0 | billing-store.ts | IMPLEMENTED/MEDIUM |
+| DB-049 | entitlements | 8 | 1 | 0 | Y | 1 | 0 | 00014 |  | READS, WRITES | 0 | billing-store.ts | IMPLEMENTED/MEDIUM |
+| DB-050 | billing_events | 7 | 1 | 0 | Y | 1 | 3 | 00014 |  | WRITES | 0 | billing-store.ts | IMPLEMENTED/MEDIUM |
+| DB-051 | platform_config | 5 | 1 | 0 | Y | 2 | 1 | 00015 |  |  | 0 |  | NOT_IMPLEMENTED/LOW |
+| DB-052 | search_history | 6 | 1 | 0 | Y | 0 | 2 | 00016 |  |  | 0 |  | NOT_IMPLEMENTED/LOW |
+| DB-053 | moderation_reports | 15 | 1 | 1 | Y | 0 | 4 | 00017 |  | READS, WRITES | 0 | moderation-store.ts | IMPLEMENTED/MEDIUM |
+| DB-054 | moderation_appeals | 10 | 2 | 0 | Y | 0 | 3 | 00017 |  | READS, WRITES | 0 | moderation-store.ts | IMPLEMENTED/MEDIUM |
+| DB-055 | saved_searches | 13 | 1 | 1 | Y | 0 | 2 | 00018 |  | READS, UPDATES, WRITES | 0 | job-alert-store.ts, saved-search-store.ts | IMPLEMENTED/MEDIUM |
+| DB-056 | job_alerts | 7 | 3 | 0 | Y | 0 | 4 | 00018 |  | READS, UPDATES, WRITES | 0 | job-alert-store.ts | IMPLEMENTED/MEDIUM |
+| DB-057 | saved_jobs | 4 | 2 | 0 | Y | 0 | 1 | 00018 |  | READS, WRITES | 0 | saved-job-store.ts | IMPLEMENTED/MEDIUM |
+| DB-058 | application_drafts | 12 | 3 | 1 | Y | 0 | 2 | 00019 |  | READS, UPDATES, WRITES | 0 | application-draft-store.ts | IMPLEMENTED/MEDIUM |
+| DB-059 | application_draft_versions | 8 | 1 | 0 | Y | 0 | 1 | 00019 |  | READS, WRITES | 0 | application-draft-store.ts | IMPLEMENTED/MEDIUM |
+| DB-060 | analytics_events | 8 | 1 | 0 | Y | 0 | 3 | 00020 |  |  | 0 |  | NOT_IMPLEMENTED/LOW |
+| DB-061 | analytics_daily_kpis | 6 | 0 | 0 | Y | 0 | 1 | 00020 |  |  | 0 |  | NOT_IMPLEMENTED/LOW |
+| DB-062 | certificate_revocations | 5 | 2 | 0 | Y | 0 | 1 | 00021 |  | WRITES | 0 | lms-store.ts | IMPLEMENTED/MEDIUM |
+| DB-063 | job_templates | 18 | 2 | 0 | Y | 0 | 2 | 00022 |  |  | 0 |  | NOT_IMPLEMENTED/LOW |
+| DB-064 | salary_reports | 21 | 1 | 0 | Y | 3 | 3 | 00023 |  | READS, WRITES | 0 | salary-store.ts | IMPLEMENTED/MEDIUM |
+| DB-065 | salary_aggregates | 17 | 0 | 0 | Y | 1 | 1 | 00023 |  |  | 0 |  | NOT_IMPLEMENTED/LOW |
+| DB-066 | feedback_templates | 10 | 0 | 0 | Y | 0 | 1 | 00024 |  |  | 0 |  | NOT_IMPLEMENTED/LOW |
+| DB-067 | application_feedback | 19 | 0 | 0 | Y | 3 | 3 | 00024 |  |  | 0 |  | NOT_IMPLEMENTED/LOW |
+| DB-068 | skill_freshness | 11 | 0 | 0 | Y | 2 | 2 | 00025 |  | READS, WRITES | 0 | skill-freshness-store.ts | IMPLEMENTED/MEDIUM |
+| DB-069 | skill_freshness_history | 6 | 0 | 0 | Y | 1 | 1 | 00025 |  | WRITES | 0 | skill-freshness-store.ts | IMPLEMENTED/MEDIUM |
+| DB-070 | interview_questions | 13 | 2 | 0 | Y | 2 | 1 | 00026 |  | READS, WRITES | 0 | interview-store.ts | IMPLEMENTED/MEDIUM |
+| DB-071 | interview_assessments | 20 | 4 | 2 | Y | 2 | 3 | 00026 |  | READS, WRITES | 0 | interview-store.ts | IMPLEMENTED/MEDIUM |
+| DB-072 | interview_scorecards | 16 | 3 | 1 | Y | 2 | 1 | 00026 |  | READS, WRITES | 0 | interview-store.ts | IMPLEMENTED/MEDIUM |
+| DB-073 | interview_ai_feedbacks | 9 | 1 | 0 | Y | 0 | 1 | 00026 |  | READS, WRITES | 0 | interview-store.ts | IMPLEMENTED/MEDIUM |
+| DB-074 | reputation_scores | 11 | 1 | 0 | Y | 2 | 2 | 00027 |  |  | 0 |  | NOT_IMPLEMENTED/LOW |
+| DB-075 | reputation_signals | 14 | 1 | 1 | Y | 2 | 2 | 00027 |  |  | 0 |  | NOT_IMPLEMENTED/LOW |
+| DB-076 | reputation_history | 8 | 1 | 0 | Y | 1 | 1 | 00027 |  |  | 0 |  | NOT_IMPLEMENTED/LOW |
+| DB-077 | reputation_recovery_plans | 9 | 2 | 0 | Y | 1 | 1 | 00027 |  |  | 0 |  | NOT_IMPLEMENTED/LOW |
+| DB-078 | warm_introduction_preferences | 5 | 1 | 0 | Y | 1 | 0 | 00028 |  |  | 0 |  | NOT_IMPLEMENTED/LOW |
+| DB-079 | warm_introduction_requests | 12 | 1 | 0 | Y | 3 | 4 | 00028 |  |  | 0 |  | NOT_IMPLEMENTED/LOW |
+| DB-080 | referral_requests | 11 | 4 | 1 | Y | 3 | 4 | 00029 |  |  | 0 |  | NOT_IMPLEMENTED/LOW |
+| DB-081 | referral_outcomes | 11 | 4 | 0 | Y | 1 | 4 | 00029 |  |  | 0 |  | NOT_IMPLEMENTED/LOW |
+| DB-082 | activity_events | 8 | 1 | 0 | Y | 1 | 3 | 00030 |  |  | 0 |  | NOT_IMPLEMENTED/LOW |
+| DB-083 | contribution_scores | 11 | 1 | 0 | Y | 2 | 1 | 00030 |  |  | 0 |  | NOT_IMPLEMENTED/LOW |
+| DB-084 | instructor_reputation_breakdown | 17 | 1 | 0 | Y | 2 | 1 | 00031 |  |  | 0 |  | NOT_IMPLEMENTED/LOW |
+| DB-085 | instructor_endorsements | 6 | 1 | 0 | Y | 2 | 2 | 00031 |  |  | 0 |  | NOT_IMPLEMENTED/LOW |
+| DB-086 | skill_endorsements | 8 | 2 | 1 | Y | 3 | 3 | 00032 |  |  | 0 |  | NOT_IMPLEMENTED/LOW |
+| DB-087 | endorsement_weights | 10 | 1 | 0 | Y | 2 | 1 | 00032 |  |  | 0 |  | NOT_IMPLEMENTED/LOW |
+| DB-088 | alumni_affiliations | 10 | 2 | 0 | Y | 2 | 3 | 00033 |  |  | 0 |  | NOT_IMPLEMENTED/LOW |
+| DB-089 | alumni_groups | 7 | 2 | 1 | Y | 1 | 1 | 00033 |  |  | 0 |  | NOT_IMPLEMENTED/LOW |
+| DB-090 | alumni_group_members | 5 | 2 | 0 | Y | 0 | 1 | 00033 |  |  | 0 |  | NOT_IMPLEMENTED/LOW |
+| DB-091 | alumni_mentorship | 8 | 2 | 0 | Y | 1 | 1 | 00033 |  |  | 0 |  | NOT_IMPLEMENTED/LOW |
+| DB-092 | employer_reputation_breakdown | 10 | 1 | 0 | Y | 1 | 1 | 00034 |  |  | 0 |  | NOT_IMPLEMENTED/LOW |
+| DB-093 | employer_reviews | 13 | 2 | 0 | Y | 2 | 2 | 00034 |  |  | 0 |  | NOT_IMPLEMENTED/LOW |
+| DB-094 | skill_market_signals | 8 | 1 | 0 | Y | 1 | 1 | 00035 |  |  | 0 |  | NOT_IMPLEMENTED/LOW |
+| DB-095 | skill_forecasts | 15 | 1 | 0 | Y | 1 | 1 | 00035 |  |  | 0 |  | NOT_IMPLEMENTED/LOW |
+| DB-096 | career_transitions | 11 | 2 | 0 | Y | 1 | 2 | 00036 |  |  | 0 |  | NOT_IMPLEMENTED/LOW |
+| DB-097 | progression_benchmarks | 14 | 0 | 0 | Y | 1 | 1 | 00036 |  |  | 0 |  | NOT_IMPLEMENTED/LOW |
+| DB-098 | career_milestone_evaluations | 10 | 1 | 0 | Y | 1 | 1 | 00036 |  |  | 0 |  | NOT_IMPLEMENTED/LOW |
+| DB-099 | learning_outcomes | 12 | 2 | 0 | Y | 1 | 2 | 00037 |  |  | 0 |  | NOT_IMPLEMENTED/LOW |
+| DB-100 | learning_impact_metrics | 15 | 1 | 0 | Y | 1 | 1 | 00037 |  |  | 0 |  | NOT_IMPLEMENTED/LOW |
+| DB-101 | talent_pools | 9 | 2 | 1 | Y | 2 | 1 | 00038 |  |  | 0 |  | NOT_IMPLEMENTED/LOW |
+| DB-102 | talent_pool_members | 14 | 3 | 0 | Y | 2 | 5 | 00038 |  |  | 0 |  | NOT_IMPLEMENTED/LOW |
+| DB-103 | behavioral_talent_profiles | 13 | 1 | 0 | Y | 3 | 3 | 00039 |  |  | 0 |  | NOT_IMPLEMENTED/LOW |
+| DB-104 | candidate_segmentations | 11 | 1 | 0 | Y | 3 | 5 | 00040 |  |  | 0 |  | NOT_IMPLEMENTED/LOW |
 | DB-105 | verified_work_histories | 19 | 2 | 2 | Y | 3 | 6 | 00041 | workHistory:C, workHistoryDelete:D | READS, WRITES | 7 | core-store.ts | IMPLEMENTED/MEDIUM |
 | DB-106 | employment_references | 20 | 2 | 0 | Y | 3 | 5 | 00041 | reference:C, referenceDelete:D | READS, WRITES | 2 | core-store.ts | IMPLEMENTED/MEDIUM |
-| DB-107 | background_jobs | 11 | 0 | 0 | Y | 0 | 3 | 00042 | | READS, UPDATES, WRITES | 0 | background-jobs.ts | IMPLEMENTED/MEDIUM |
+| DB-107 | background_jobs | 11 | 0 | 0 | Y | 0 | 3 | 00042 |  | READS, UPDATES, WRITES | 0 | background-jobs.ts | IMPLEMENTED/MEDIUM |
 | DB-108 | work_history_email_challenges | 6 | 1 | 0 | Y | 0 | 0 | 00043 | emailChallenge:CU, emailChallengeDelete:D | READS, UPDATES, WRITES | 1 | core-store.ts | IMPLEMENTED/MEDIUM |
 | DB-109 | revoked_sessions | 4 | 1 | 0 | Y | 0 | 1 | 00046 | sessionRevocation:CD | READS, WRITES | 1 | core-store.ts | IMPLEMENTED/MEDIUM |
-| DB-110 | worker_health | 2 | 0 | 0 | Y | 0 | 0 | 00049 | | READS, WRITES | 0 | index.ts, index.ts | IMPLEMENTED/MEDIUM |
-| DB-111 | admin_audit_logs | 7 | 0 | 0 | Y | 0 | 3 | 00050 | | READS, WRITES | 0 | admin-audit-store.ts | IMPLEMENTED/MEDIUM |
-| DB-112 | stripe_customers | 3 | 1 | 0 | Y | 0 | 0 | 00052 | | READS, WRITES | 0 | billing-store.ts | IMPLEMENTED/MEDIUM |
-| DB-113 | password_reset_tokens | 6 | 1 | 0 | Y | 0 | 1 | 00058 | | READS, UPDATES, WRITES | 0 | password-reset-store.ts | IMPLEMENTED/MEDIUM |
-| DB-114 | files | 10 | 1 | 0 | Y | 0 | 1 | 00059 | | READS, WRITES | 0 | file-store.ts | IMPLEMENTED/MEDIUM |
+| DB-110 | worker_health | 2 | 0 | 0 | Y | 0 | 0 | 00049 |  | READS, WRITES | 0 | index.ts, index.ts | IMPLEMENTED/MEDIUM |
+| DB-111 | admin_audit_logs | 7 | 0 | 0 | Y | 0 | 3 | 00050 |  | READS, WRITES | 0 | admin-audit-store.ts | IMPLEMENTED/MEDIUM |
+| DB-112 | stripe_customers | 3 | 1 | 0 | Y | 0 | 0 | 00052 |  | READS, WRITES | 0 | billing-store.ts | IMPLEMENTED/MEDIUM |
+| DB-113 | password_reset_tokens | 6 | 1 | 0 | Y | 0 | 1 | 00058 |  | READS, UPDATES, WRITES | 0 | password-reset-store.ts | IMPLEMENTED/MEDIUM |
+| DB-114 | files | 10 | 1 | 0 | Y | 0 | 1 | 00059 |  | READS, WRITES | 0 | file-store.ts | IMPLEMENTED/MEDIUM |
 | DB-115 | skill_signals | 10 | 2 | 0 | Y | 0 | 2 | 00060 | skillSignals:CU, skillSignalsDelete:D | READS, UPDATES, WRITES | 0 | core-store.ts | IMPLEMENTED/MEDIUM |
-| DB-116 | challenge_skills | 4 | 2 | 0 | Y | 0 | 1 | 00063 | | READS, WRITES | 0 | challenge-store.ts | IMPLEMENTED/MEDIUM |
+| DB-116 | challenge_skills | 4 | 2 | 0 | Y | 0 | 1 | 00063 |  | READS, WRITES | 0 | challenge-store.ts | IMPLEMENTED/MEDIUM |
 | DB-117 | import_batches | 12 | 1 | 0 | Y | 0 | 1 | 00065 | importBatch:C, importBatchDelete:D, importBatchesDeleteForOwner:D | READS, WRITES | 6 | core-store.ts | IMPLEMENTED/MEDIUM |
-| DB-118 | career_goals | 4 | 1 | 0 | Y | 0 | 0 | 00066 | | READS, WRITES | 0 | career-goal-store.ts | IMPLEMENTED/MEDIUM |
+| DB-118 | career_goals | 4 | 1 | 0 | Y | 0 | 0 | 00066 |  | READS, WRITES | 0 | career-goal-store.ts | IMPLEMENTED/MEDIUM |
 
 ## 2. Enums, functions, triggers, views
 
