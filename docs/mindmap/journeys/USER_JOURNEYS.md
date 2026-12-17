@@ -2,7 +2,7 @@
 
 Two kinds of journey are mapped, and they are kept apart:
 
-- **Executable journeys (`JOUR-`)** are derived from the Playwright e2e specs (`tests/e2e/*.spec.ts`): each `test(...)` that drives a page (`goto`, `click`, `fill`) is one journey; `test.describe` groups are not journeys. The specs were executed on 2026-12-09: passed 122, not-matched 9 (column *Run result*). A passing test proves the steps it asserts, in Chromium, against the in-memory API; it does not prove the Postgres path or other browsers.
+- **Executable journeys (`JOUR-`)** are derived from the Playwright e2e specs (`tests/e2e/*.spec.ts`): each `test(...)` that drives a page (`goto`, `click`, `fill`) is one journey; `test.describe` groups are not journeys. The specs were executed on 2026-12-17: passed 131 (column *Run result*). A passing test proves the steps it asserts, in Chromium, against the in-memory API; it does not prove the Postgres path or other browsers.
 - **Documented target journeys (`J-01`..`J-28`)** come from `docs/experience/JOURNEY_REGISTRY.md`. They describe intent. Section 4 shows which of them any code or test cites.
 
 Full step lists, API paths and entry points: [`USER_JOURNEYS.json`](USER_JOURNEYS.json) (every field, no truncation).
@@ -100,10 +100,10 @@ Selection rule (Layout.tsx): signed-out → PUBLIC_NAV; restricted account → R
 | JOUR-001 | accessibility.spec.ts | the skip link is revealed on focus and moves focus to main content | unspecified | / | / | 7 | 0 | passed |
 | JOUR-002 | accessibility.spec.ts | primary navigation is reachable by keyboard alone | unspecified | / | / | 2 | 0 | passed |
 | JOUR-003 | accessibility.spec.ts | every interactive control on the login form is operable by keyboard | unspecified | /login | /login | 3 | 0 | passed |
-| JOUR-132 | accessibility.spec.ts | focus stays on the submit button while a request runs and after it fails | unspecified | /login | /login | 7 | 0 | not-matched |
+| JOUR-132 | accessibility.spec.ts | focus stays on the submit button while a request runs and after it fails | unspecified | /login | /login | 7 | 0 | passed |
 | JOUR-004 | accessibility.spec.ts | focused controls render a visible focus indicator | unspecified | / | / | 2 | 0 | passed |
-| JOUR-133 | accessibility.spec.ts | form controls keep a visible focus indicator in forced-colors mode | unspecified | /jobs, /login | /jobs | 5 | 0 | not-matched |
-| JOUR-134 | accessibility.spec.ts | long unbroken names stay inside the viewport at 360px | candidate, recruiter | /dashboard, /hiring/jobs/:id | /dashboard | 12 | 3 | not-matched |
+| JOUR-133 | accessibility.spec.ts | form controls keep a visible focus indicator in forced-colors mode | unspecified | /jobs, /login | /jobs | 5 | 0 | passed |
+| JOUR-134 | accessibility.spec.ts | long unbroken names stay inside the viewport at 360px | candidate, recruiter | /dashboard, /hiring/jobs/:id | /dashboard | 12 | 3 | passed |
 | JOUR-005 | accessibility.spec.ts | honours the reduced-motion preference | unspecified | / | / | 2 | 0 | passed |
 | JOUR-006 | accessibility.spec.ts | every vacancy on the jobs page is named and actionable by keyboard | unspecified | /jobs | /jobs | 6 | 0 | passed |
 | JOUR-007 | accessibility.spec.ts | each pricing option is a labelled region whose action is keyboard reachable | unspecified | /checkout | /checkout | 5 | 0 | passed |
@@ -154,12 +154,12 @@ Selection rule (Layout.tsx): signed-out → PUBLIC_NAV; restricted account → R
 | JOUR-114 | job-match.spec.ts | signed-out visitors see the plain skill list | unspecified | /jobs/:id | /jobs/${jobId} | 3 | 0 | passed |
 | JOUR-130 | job-match.spec.ts | names the details that failed to load, and Retry loads them (GAP-063) | candidate | /jobs/:id | /jobs/${jobId} | 10 | 2 | passed |
 | JOUR-047 | learning-page.spec.ts | lists courses, filters by level, and enrolls | unspecified | /learning | /learning | 9 | 0 | passed |
-| JOUR-135 | lesson-player.spec.ts | the course page reads as a hierarchy and its lessons show keyboard focus | candidate | /learning/:id | /learning/${courseId} | 6 | 0 | not-matched |
+| JOUR-135 | lesson-player.spec.ts | the course page reads as a hierarchy and its lessons show keyboard focus | candidate | /learning/:id | /learning/${courseId} | 6 | 0 | passed |
 | JOUR-049 | lesson-player.spec.ts | a learner works through a course to a certificate | candidate | /learning | /learning | 25 | 1 | passed |
 | JOUR-050 | lesson-player.spec.ts | a course that does not exist is a final answer with no retry button | candidate | /learning/:id | /learning/c0000000-0000-0000-0000-00000000ffff | 3 | 0 | passed |
 | JOUR-051 | messaging.spec.ts | a recruiter messages an applicant, the candidate replies, both see the conversation | candidate | /dashboard, /hiring/jobs/:id, /messages | /hiring/jobs/${jobId} | 25 | 1 | passed |
-| JOUR-136 | messaging.spec.ts | a conversation never shows your own message as someone else’s while the session loads | candidate | /messages/:id | /messages/${threadId} | 13 | 4 | not-matched |
-| JOUR-137 | messaging.spec.ts | a missing conversation or hiring job says so and offers no retry | unspecified | /hiring/jobs/:id, /messages/:id | /messages/${unknownId} | 8 | 0 | not-matched |
+| JOUR-136 | messaging.spec.ts | a conversation never shows your own message as someone else’s while the session loads | candidate | /messages/:id | /messages/${threadId} | 13 | 4 | passed |
+| JOUR-137 | messaging.spec.ts | a missing conversation or hiring job says so and offers no retry | unspecified | /hiring/jobs/:id, /messages/:id | /messages/${unknownId} | 8 | 0 | passed |
 | JOUR-052 | mutation-feedback.spec.ts | apply shows pending state before any response exists, then reconciles on 201 | unspecified | /jobs/:id | /jobs/${job.jobId} | 10 | 0 | passed |
 | JOUR-053 | mutation-feedback.spec.ts | employment attestation shows pending state, blocks dismissal, and survives retry | unspecified | /evidence | /evidence | 18 | 1 | passed |
 | JOUR-054 | mutation-feedback.spec.ts | apply failure rolls back to idle with a safe error message, then retry succeeds | unspecified | /jobs/:id | /jobs/${job.jobId} | 12 | 0 | passed |
@@ -209,7 +209,7 @@ Selection rule (Layout.tsx): signed-out → PUBLIC_NAV; restricted account → R
 | JOUR-089 | responsive.spec.ts | a dialog is a bottom sheet on phones and a centred panel from 640 px | unspecified | /hiring/jobs/:id | /hiring/jobs/${seeded.jobId} | 13 | 0 | passed |
 | JOUR-090 | restricted-account.spec.ts | shows an honest notice, reduced navigation and no refused requests | platform_admin | /dashboard | /dashboard | 24 | 1 | passed |
 | JOUR-091 | session-resilience.spec.ts | a throttled session check explains itself and recovers with Try again | candidate | /dashboard | /dashboard | 7 | 1 | passed |
-| JOUR-138 | session-resilience.spec.ts | a failed work-history load offers Try again and never shows the empty state | candidate | /evidence | /evidence | 6 | 1 | not-matched |
+| JOUR-138 | session-resilience.spec.ts | a failed work-history load offers Try again and never shows the empty state | candidate | /evidence | /evidence | 6 | 1 | passed |
 | JOUR-093 | settings-page.spec.ts | saves a preference and keeps it after reload (F-15) | unspecified | /settings | /settings | 9 | 2 | passed |
 | JOUR-094 | settings-page.spec.ts | offers only controls the product acts on (C-29, K-15) | unspecified | /settings | /settings | 3 | 0 | passed |
 | JOUR-095 | settings-page.spec.ts | connections-only visibility saved in Settings is what the profile shows (K-15) | unspecified | /profile, /settings | /settings | 5 | 0 | passed |
@@ -225,8 +225,8 @@ Selection rule (Layout.tsx): signed-out → PUBLIC_NAV; restricted account → R
 | JOUR-106 | web-ui.spec.ts | takes a challenge in a session and is told plainly that nothing was run or scored | candidate | /assessments, /login | /login | 18 | 1 | passed |
 | JOUR-107 | web-ui.spec.ts | browses real job postings, is asked to sign in, then applies and tracks it | candidate | /applications, /jobs, /jobs/:id | /jobs | 18 | 0 | passed |
 | JOUR-108 | web-ui.spec.ts | renders privacy policy and terms of service pre-launch gates | unspecified | /privacy, /terms | /privacy | 12 | 0 | passed |
-| JOUR-139 | web-ui.spec.ts | a wrapped price heading keeps a display line height | unspecified | /checkout | /checkout | 3 | 0 | not-matched |
-| JOUR-140 | web-ui.spec.ts | the file field button looks like the rest of the buttons | candidate | /import | /import | 4 | 0 | not-matched |
+| JOUR-139 | web-ui.spec.ts | a wrapped price heading keeps a display line height | unspecified | /checkout | /checkout | 3 | 0 | passed |
+| JOUR-140 | web-ui.spec.ts | the file field button looks like the rest of the buttons | candidate | /import | /import | 4 | 0 | passed |
 | JOUR-109 | work-history-removal.spec.ts | removes a mistaken role after saying what goes with it, and keeps the rest | candidate | /evidence | /evidence | 25 | 2 | passed |
 
 ## 4. Documented target journeys (J-01..J-28) against code and tests

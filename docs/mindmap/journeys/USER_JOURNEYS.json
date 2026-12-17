@@ -29,7 +29,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -57,7 +57,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -86,7 +86,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -113,13 +113,13 @@
   "api_paths_referenced": [],
   "execution": {
    "runner": "playwright",
-   "outcome": "not-matched",
-   "instances": 0
+   "outcome": "passed",
+   "instances": 1
   },
   "status": "IMPLEMENTED",
-  "confidence": "MEDIUM",
+  "confidence": "HIGH",
   "notes": [
-   "e2e test not found in the execution report"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -147,7 +147,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -173,13 +173,13 @@
   "api_paths_referenced": [],
   "execution": {
    "runner": "playwright",
-   "outcome": "not-matched",
-   "instances": 0
+   "outcome": "passed",
+   "instances": 1
   },
   "status": "IMPLEMENTED",
-  "confidence": "MEDIUM",
+  "confidence": "HIGH",
   "notes": [
-   "e2e test not found in the execution report"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -217,13 +217,13 @@
   ],
   "execution": {
    "runner": "playwright",
-   "outcome": "not-matched",
-   "instances": 0
+   "outcome": "passed",
+   "instances": 1
   },
   "status": "IMPLEMENTED",
-  "confidence": "MEDIUM",
+  "confidence": "HIGH",
   "notes": [
-   "e2e test not found in the execution report"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -251,7 +251,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -283,7 +283,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -314,7 +314,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -350,7 +350,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -403,7 +403,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -440,7 +440,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -493,7 +493,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -533,7 +533,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -577,7 +577,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -613,7 +613,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -646,7 +646,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -693,7 +693,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -723,7 +723,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -758,7 +758,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -787,7 +787,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -827,7 +827,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -858,7 +858,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -889,7 +889,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -932,7 +932,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -978,7 +978,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -1006,7 +1006,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -1043,7 +1043,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -1079,7 +1079,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -1123,7 +1123,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -1154,7 +1154,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -1191,7 +1191,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -1233,7 +1233,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -1267,7 +1267,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -1295,7 +1295,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -1335,7 +1335,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -1375,7 +1375,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -1408,7 +1408,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -1437,7 +1437,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -1501,7 +1501,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -1529,7 +1529,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -1566,7 +1566,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -1600,7 +1600,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -1632,7 +1632,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -1664,7 +1664,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -1698,7 +1698,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -1724,7 +1724,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -1756,7 +1756,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -1783,7 +1783,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -1814,7 +1814,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -1846,7 +1846,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -1898,7 +1898,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -1937,7 +1937,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -1966,7 +1966,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -2005,7 +2005,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -2040,7 +2040,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -2066,13 +2066,13 @@
   "api_paths_referenced": [],
   "execution": {
    "runner": "playwright",
-   "outcome": "not-matched",
-   "instances": 0
+   "outcome": "passed",
+   "instances": 1
   },
   "status": "IMPLEMENTED",
-  "confidence": "MEDIUM",
+  "confidence": "HIGH",
   "notes": [
-   "e2e test not found in the execution report"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -2125,7 +2125,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -2154,7 +2154,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -2209,7 +2209,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -2247,13 +2247,13 @@
   ],
   "execution": {
    "runner": "playwright",
-   "outcome": "not-matched",
-   "instances": 0
+   "outcome": "passed",
+   "instances": 1
   },
   "status": "IMPLEMENTED",
-  "confidence": "MEDIUM",
+  "confidence": "HIGH",
   "notes": [
-   "e2e test not found in the execution report"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -2282,13 +2282,13 @@
   "api_paths_referenced": [],
   "execution": {
    "runner": "playwright",
-   "outcome": "not-matched",
-   "instances": 0
+   "outcome": "passed",
+   "instances": 1
   },
   "status": "IMPLEMENTED",
-  "confidence": "MEDIUM",
+  "confidence": "HIGH",
   "notes": [
-   "e2e test not found in the execution report"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -2324,7 +2324,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -2370,7 +2370,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -2408,7 +2408,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -2441,7 +2441,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -2473,7 +2473,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -2503,7 +2503,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -2535,7 +2535,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -2574,7 +2574,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -2612,7 +2612,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -2644,7 +2644,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -2680,7 +2680,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -2710,7 +2710,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -2747,7 +2747,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -2786,7 +2786,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -2821,7 +2821,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -2859,7 +2859,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -2894,7 +2894,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -2925,7 +2925,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -2954,7 +2954,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -2984,7 +2984,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -3013,7 +3013,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -3052,7 +3052,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -3084,7 +3084,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -3132,7 +3132,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -3162,7 +3162,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -3192,7 +3192,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -3227,7 +3227,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -3260,7 +3260,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -3291,7 +3291,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -3333,7 +3333,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -3377,7 +3377,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -3406,7 +3406,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -3444,7 +3444,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -3479,7 +3479,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -3509,7 +3509,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -3563,7 +3563,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -3591,7 +3591,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -3629,7 +3629,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -3657,7 +3657,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -3690,7 +3690,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -3722,7 +3722,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -3759,7 +3759,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -3789,7 +3789,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -3821,7 +3821,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -3872,7 +3872,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -3916,7 +3916,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -3955,7 +3955,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -4007,7 +4007,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -4042,7 +4042,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -4070,13 +4070,13 @@
   ],
   "execution": {
    "runner": "playwright",
-   "outcome": "not-matched",
-   "instances": 0
+   "outcome": "passed",
+   "instances": 1
   },
   "status": "IMPLEMENTED",
-  "confidence": "MEDIUM",
+  "confidence": "HIGH",
   "notes": [
-   "e2e test not found in the execution report"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -4114,7 +4114,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -4143,7 +4143,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -4175,7 +4175,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -4209,7 +4209,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -4240,7 +4240,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -4276,7 +4276,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -4308,7 +4308,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -4351,7 +4351,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -4402,7 +4402,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -4449,7 +4449,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -4486,7 +4486,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -4541,7 +4541,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -4588,7 +4588,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -4634,7 +4634,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -4673,7 +4673,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -4696,13 +4696,13 @@
   "api_paths_referenced": [],
   "execution": {
    "runner": "playwright",
-   "outcome": "not-matched",
-   "instances": 0
+   "outcome": "passed",
+   "instances": 1
   },
   "status": "IMPLEMENTED",
-  "confidence": "MEDIUM",
+  "confidence": "HIGH",
   "notes": [
-   "e2e test not found in the execution report"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -4726,13 +4726,13 @@
   "api_paths_referenced": [],
   "execution": {
    "runner": "playwright",
-   "outcome": "not-matched",
-   "instances": 0
+   "outcome": "passed",
+   "instances": 1
   },
   "status": "IMPLEMENTED",
-  "confidence": "MEDIUM",
+  "confidence": "HIGH",
   "notes": [
-   "e2e test not found in the execution report"
+   "e2e test passed (2026-12-17)"
   ]
  },
  {
@@ -4786,7 +4786,7 @@
   "status": "IMPLEMENTED",
   "confidence": "HIGH",
   "notes": [
-   "e2e test passed (2026-12-09)"
+   "e2e test passed (2026-12-17)"
   ]
  }
 ]

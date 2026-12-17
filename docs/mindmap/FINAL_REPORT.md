@@ -19,15 +19,15 @@ All numbers are computed from the generated graph (`master/MASTER_PROJECT_GRAPH.
 | 13 | Cross-connections | 6,320 non-hierarchy edges (7,749 total incl. 1,429 CONTAINS) | edges |
 | 14 | Status distribution | IMPLEMENTED 1266, NOT_IMPLEMENTED 47, PARTIALLY_IMPLEMENTED 46, UNKNOWN 23, MOCKED 1 | capability nodes (API, SCR, INT, COMP, RULE, DB, EXT, JOUR, SVC, INFRA); per-type matrix in master map section 4 |
 | 15 | Contract schemas | 148 | `SCH-` nodes |
-| 16 | Tests | 307 files, 2259 static cases. Executed: vitest 1818/1818 passed, vitest-pg 116/116 passed, node-test 5/5 passed, e2e 338/338 passed | `TEST-` nodes; quality/EXECUTION_RESULTS.json |
-| 16a | Confidence distribution | HIGH 750, MEDIUM 562, LOW 71 | same capability nodes as row 14 |
+| 16 | Tests | 307 files, 2259 static cases. Executed: vitest 1831/1831 passed, vitest-pg 117/117 passed, e2e 347/347 passed | `TEST-` nodes; quality/EXECUTION_RESULTS.json |
+| 16a | Confidence distribution | HIGH 759, MEDIUM 553, LOW 71 | same capability nodes as row 14 |
 | 16b | Documented entities | 173 features, 28 journeys, 248 business rules; 423 IMPLEMENTS edges | `F-`, `J-`, `BR-` nodes |
 | 16c | Documentation disagreements | 0 feature(s) documented as not implemented but cited by handlers; 30 documented as built but cited nowhere; 9 of 15 living-doc numeric claims differ | quality/DOC_CODE_RECONCILIATION.md |
-| 17 | Validation | 15/16 checks pass | VALIDATION_REPORT |
+| 17 | Validation | 16/16 checks pass | VALIDATION_REPORT |
 
 ## Known limitations
 
-- Tests were executed once, on 2026-12-09, in a throwaway copy of the tracked files (dependencies installed there, never in the repository). Results reflect that commit and the in-memory API for unit, integration and e2e suites; the Postgres suite ran against a local PostgreSQL 16. No deployed environment, live provider or other browser was exercised.
+- Tests were executed once, on 2026-12-17, in a throwaway copy of the tracked files (dependencies installed there, never in the repository). Results reflect that commit and the in-memory API for unit, integration and e2e suites; the Postgres suite ran against a local PostgreSQL 16. No deployed environment, live provider or other browser was exercised.
 - Executable journeys come from e2e specs; documented journeys (J-) are linked only where code or tests cite their ID. Per-journey fields such as business logic per step, decision branches and recovery paths are not derivable statically.
 - Response shapes, request field-level validation, per-column constraints, RLS policy semantics and data retention rules are not extracted (see the evidence in migrations and contracts).
 - Feature-flag gating is not extracted: the routes in `apps/api/src/parked.ts` (one list per `PARKED_FEATURES` flag; each answers 404 while its flag is off) are shown with their ordinary status, and `env_gated` only records a `NODE_ENV` development check. Read `parked.ts` for which routes are reachable by default.
@@ -36,7 +36,7 @@ All numbers are computed from the generated graph (`master/MASTER_PROJECT_GRAPH.
 
 ## Remaining unknowns
 
-- Whether the suites still pass after commit e2fac96: re-run them and regenerate (README).
+- Whether the suites still pass after commit 05ef130: re-run them and regenerate (README).
 - Live behaviour of Stripe, Brevo and hosted Supabase.
 - Runtime state of the worker queue and the production database.
 - Which ephemeral modules are intended to be persisted next (documented in ADR-015 and the roadmap, not decided by code).

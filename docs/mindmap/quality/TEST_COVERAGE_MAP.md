@@ -1,24 +1,24 @@
 # Test Coverage Map (Branch 18)
 
-> **A test file referencing a route or function is not evidence that the feature works.** Matching is textual: a test is linked to an endpoint when its source contains the endpoint path (with `:param` as a wildcard) near a matching HTTP-method marker; it is linked to a rule when it names the function. The suites were **executed on 2026-12-09** at commit `e2fac96` in a throwaway copy of the tracked files (so no protected file in the repository was written); results are in [EXECUTION_RESULTS.json](EXECUTION_RESULTS.json). A passing linked test raises a node to `HIGH` confidence, but the link itself stays path-level.
+> **A test file referencing a route or function is not evidence that the feature works.** Matching is textual: a test is linked to an endpoint when its source contains the endpoint path (with `:param` as a wildcard) near a matching HTTP-method marker; it is linked to a rule when it names the function. The suites were **executed on 2026-12-17** at commit `05ef130` in a throwaway copy of the tracked files (so no protected file in the repository was written); results are in [EXECUTION_RESULTS.json](EXECUTION_RESULTS.json). A passing linked test raises a node to `HIGH` confidence, but the link itself stays path-level.
 
 ## 0. Execution results
 
 | Suite | Files | Tests | Passed | Failed | Skipped | Command |
 | --- | --- | --- | --- | --- | --- | --- |
-| vitest | 190 | 1818 | 1818 | 0 | 0 | vitest run (root config: unit, integration, security) after pnpm build, in a throwaway copy of the tracked files |
-| vitest-pg | 35 | 116 | 116 | 0 | 0 | vitest run --config vitest.pg.config.ts against a local PostgreSQL 16 cluster (TEST_DATABASE_URL), throwaway copy |
-| node-test | 1 | 5 | 5 | 0 | 0 | node --test scripts/tests/migration-integrity.test.mjs, throwaway copy |
-| e2e | 75 | 338 | 338 | 0 | 0 | playwright test --trace off (Chromium 1243 via executablePath and --no-sandbox in the throwaway copy's config only; API + Vite preview webServers from playwright.config.ts), throwaway copy |
+| vitest | 193 | 1831 | 1831 | 0 | 0 | vitest run (root config: unit, integration, security) after pnpm build, in a throwaway copy of the tracked files |
+| vitest-pg | 35 | 117 | 117 | 0 | 0 | vitest run --config vitest.pg.config.ts against a local PostgreSQL 16 cluster (TEST_DATABASE_URL), throwaway copy |
+| e2e | 75 | 347 | 347 | 0 | 0 | playwright test --trace off (Chromium via executablePath /opt/pw-browsers/chromium and --no-sandbox in the throwaway copy's config only; API + Vite preview webServers from playwright.config.ts), throwaway copy |
 
 | Other check | Result | Detail |
 | --- | --- | --- |
-| pnpm install --frozen-lockfile | PASS | throwaway copy of git archive HEAD |
+| pnpm install --frozen-lockfile | PASS | throwaway copy of the tracked files at 05ef130 |
 | pnpm build (all packages and apps) | PASS | throwaway copy |
 | pnpm typecheck | PASS | throwaway copy |
-| pnpm lint (prettier --check) | PASS | throwaway copy |
+| pnpm lint (prettier --check and architecture boundaries) | PASS | throwaway copy |
+| node --test scripts/tests/migration-integrity.test.mjs | PASS | throwaway copy |
 
-Failing test files: none. Test files in the repository with no result: tests/unit/job-alert-store-dedupe.test.ts, tests/unit/ui-copy.test.ts, tests/integration/application-draft-race.test.ts, scripts/tests/architecture-rules.test.mjs, scripts/tests/verify-claude-fallback-artifact.test.mjs, scripts/tests/verify-gateway-fallback-artifact.test.mjs. Static `it/test` counts differ from executed counts where a test is generated in a loop or a file is excluded by the runner's config.
+Failing test files: none. Test files in the repository with no result: scripts/tests/architecture-rules.test.mjs, scripts/tests/migration-integrity.test.mjs, scripts/tests/verify-claude-fallback-artifact.test.mjs, scripts/tests/verify-gateway-fallback-artifact.test.mjs. Static `it/test` counts differ from executed counts where a test is generated in a loop or a file is excluded by the runner's config.
 
 <details><summary>Per-file results</summary>
 
@@ -43,7 +43,7 @@ Failing test files: none. Test files in the repository with no result: tests/uni
 | tests/unit/certificate-verification-domain.test.ts | vitest | 8 | 0 | 0 | 8 |
 | tests/unit/challenges-assessment-domain.test.ts | vitest | 8 | 0 | 0 | 8 |
 | tests/unit/contracts-url.test.ts | vitest | 16 | 0 | 0 | 5 |
-| tests/unit/database-migrations.test.ts | vitest | 44 | 0 | 0 | 46 |
+| tests/unit/database-migrations.test.ts | vitest | 46 | 0 | 0 | 46 |
 | tests/unit/email/architecture.test.ts | vitest | 2 | 0 | 0 | 2 |
 | tests/unit/email/brevo.test.ts | vitest | 9 | 0 | 0 | 1 |
 | tests/unit/email/service.test.ts | vitest | 14 | 0 | 0 | 14 |
@@ -100,7 +100,7 @@ Failing test files: none. Test files in the repository with no result: tests/uni
 | tests/unit/web-idempotency.test.ts | vitest | 2 | 0 | 0 | 2 |
 | tests/unit/web-landing-art.test.ts | vitest | 1 | 0 | 0 | 1 |
 | tests/unit/web-settings-controls.test.ts | vitest | 4 | 0 | 0 | 4 |
-| tests/unit/web-shell.test.ts | vitest | 5 | 0 | 0 | 6 |
+| tests/unit/web-shell.test.ts | vitest | 6 | 0 | 0 | 6 |
 | tests/unit/work-history-graph-domain.test.ts | vitest | 39 | 0 | 0 | 39 |
 | tests/unit/worker-claim.test.ts | vitest | 21 | 0 | 0 | 21 |
 | tests/unit/worker-loop.test.ts | vitest | 3 | 0 | 0 | 3 |
@@ -185,7 +185,7 @@ Failing test files: none. Test files in the repository with no result: tests/uni
 | tests/pg/saved-searches.test.ts | vitest-pg | 2 | 0 | 0 | 2 |
 | tests/pg/work-history-removal.test.ts | vitest-pg | 3 | 0 | 0 | 3 |
 | tests/pg/writer-lease.test.ts | vitest-pg | 3 | 0 | 0 | 3 |
-| tests/e2e/accessibility.spec.ts | playwright | 19 | 0 | 0 | 29 |
+| tests/e2e/accessibility.spec.ts | playwright | 22 | 0 | 0 | 29 |
 | tests/e2e/account-deletion.spec.ts | playwright | 3 | 0 | 0 | 4 |
 | tests/e2e/account-security.spec.ts | playwright | 3 | 0 | 0 | 3 |
 | tests/e2e/activity-contributions.spec.ts | playwright | 4 | 0 | 0 | 5 |
@@ -213,9 +213,9 @@ Failing test files: none. Test files in the repository with no result: tests/uni
 | tests/e2e/jobs-applications.spec.ts | playwright | 2 | 0 | 0 | 3 |
 | tests/e2e/learning-impact.spec.ts | playwright | 6 | 0 | 0 | 7 |
 | tests/e2e/learning-page.spec.ts | playwright | 1 | 0 | 0 | 2 |
-| tests/e2e/lesson-player.spec.ts | playwright | 3 | 0 | 0 | 5 |
+| tests/e2e/lesson-player.spec.ts | playwright | 4 | 0 | 0 | 5 |
 | tests/e2e/messaging-notifications-ai.spec.ts | playwright | 2 | 0 | 0 | 3 |
-| tests/e2e/messaging.spec.ts | playwright | 1 | 0 | 0 | 3 |
+| tests/e2e/messaging.spec.ts | playwright | 3 | 0 | 0 | 3 |
 | tests/e2e/moderation.spec.ts | playwright | 5 | 0 | 0 | 6 |
 | tests/e2e/mutation-feedback.spec.ts | playwright | 15 | 0 | 0 | 19 |
 | tests/e2e/navigation.spec.ts | playwright | 12 | 0 | 0 | 17 |
@@ -232,7 +232,7 @@ Failing test files: none. Test files in the repository with no result: tests/uni
 | tests/e2e/resumes-networking-portfolio.spec.ts | playwright | 2 | 0 | 0 | 3 |
 | tests/e2e/salary-intelligence.spec.ts | playwright | 3 | 0 | 0 | 4 |
 | tests/e2e/saved-searches-alerts.spec.ts | playwright | 3 | 0 | 0 | 4 |
-| tests/e2e/session-resilience.spec.ts | playwright | 1 | 0 | 0 | 2 |
+| tests/e2e/session-resilience.spec.ts | playwright | 2 | 0 | 0 | 2 |
 | tests/e2e/settings-page.spec.ts | playwright | 5 | 0 | 0 | 6 |
 | tests/e2e/skill-decay.spec.ts | playwright | 4 | 0 | 0 | 5 |
 | tests/e2e/skill-forecasting.spec.ts | playwright | 6 | 0 | 0 | 7 |
@@ -243,13 +243,13 @@ Failing test files: none. Test files in the repository with no result: tests/uni
 | tests/e2e/ui-sweep.spec.ts | playwright | 13 | 0 | 0 | 8 |
 | tests/e2e/unified-search.spec.ts | playwright | 4 | 0 | 0 | 5 |
 | tests/e2e/warm-introductions.spec.ts | playwright | 5 | 0 | 0 | 6 |
-| tests/e2e/web-ui.spec.ts | playwright | 8 | 0 | 0 | 12 |
+| tests/e2e/web-ui.spec.ts | playwright | 10 | 0 | 0 | 12 |
 | tests/e2e/work-history-graph.spec.ts | playwright | 6 | 0 | 0 | 7 |
 | tests/e2e/work-history-removal.spec.ts | playwright | 1 | 0 | 0 | 1 |
-| scripts/tests/migration-integrity.test.mjs | node-test | 5 | 0 | 0 | 5 |
+| scripts/tests/migration-integrity.test.mjs | not run |  |  |  | 5 |
 | tests/pg/application-drafts.test.ts | vitest-pg | 1 | 0 | 0 | 1 |
 | tests/pg/connections.test.ts | vitest-pg | 2 | 0 | 0 | 2 |
-| tests/pg/job-alerts.test.ts | vitest-pg | 2 | 0 | 0 | 3 |
+| tests/pg/job-alerts.test.ts | vitest-pg | 3 | 0 | 0 | 3 |
 | tests/unit/career-goals-domain.test.ts | vitest | 4 | 0 | 0 | 4 |
 | tests/unit/files-domain.test.ts | vitest | 8 | 0 | 0 | 8 |
 | tests/unit/imports-domain.test.ts | vitest | 11 | 0 | 0 | 11 |
@@ -308,7 +308,7 @@ Failing test files: none. Test files in the repository with no result: tests/uni
 | tests/pg/privacy-sweep.test.ts | vitest-pg | 2 | 0 | 0 | 2 |
 | tests/e2e/content-security-policy.spec.ts | playwright | 3 | 0 | 0 | 3 |
 | tests/unit/contract-partial-updates.test.ts | vitest | 5 | 0 | 0 | 5 |
-| tests/unit/design-token-colors.test.ts | vitest | 3 | 0 | 0 | 5 |
+| tests/unit/design-token-colors.test.ts | vitest | 5 | 0 | 0 | 5 |
 | tests/unit/xp-awarder.test.ts | vitest | 5 | 0 | 0 | 5 |
 | tests/integration/connection-block-list.test.ts | vitest | 1 | 0 | 0 | 1 |
 | tests/integration/erasure-file-failure.test.ts | vitest | 1 | 0 | 0 | 1 |
@@ -325,9 +325,9 @@ Failing test files: none. Test files in the repository with no result: tests/uni
 | tests/e2e/accessibility-public.spec.ts | playwright | 1 | 0 | 0 | 1 |
 | tests/e2e/accessibility-recruiter.spec.ts | playwright | 1 | 0 | 0 | 1 |
 | tests/e2e/route-smoke.spec.ts | playwright | 6 | 0 | 0 | 4 |
-| tests/unit/job-alert-store-dedupe.test.ts | not run |  |  |  | 2 |
-| tests/integration/application-draft-race.test.ts | not run |  |  |  | 5 |
-| tests/unit/ui-copy.test.ts | not run |  |  |  | 1 |
+| tests/unit/job-alert-store-dedupe.test.ts | vitest | 2 | 0 | 0 | 2 |
+| tests/integration/application-draft-race.test.ts | vitest | 5 | 0 | 0 | 5 |
+| tests/unit/ui-copy.test.ts | vitest | 1 | 0 | 0 | 1 |
 | scripts/tests/architecture-rules.test.mjs | not run |  |  |  | 11 |
 | scripts/tests/verify-claude-fallback-artifact.test.mjs | not run |  |  |  | 6 |
 | scripts/tests/verify-gateway-fallback-artifact.test.mjs | not run |  |  |  | 6 |
