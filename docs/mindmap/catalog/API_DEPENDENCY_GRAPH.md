@@ -1,6 +1,6 @@
 # API and Dependency Graph
 
-Generated from the graph at `c8548cb`. Back to the [feature catalog](FEATURE_CATALOG.md). Per-endpoint detail is in each module file and in [`architecture/API_ARCHITECTURE.md`](../architecture/API_ARCHITECTURE.md).
+Generated from the graph at `9907098`. Back to the [feature catalog](FEATURE_CATALOG.md). Per-endpoint detail is in each module file and in [`architecture/API_ARCHITECTURE.md`](../architecture/API_ARCHITECTURE.md).
 
 ## API module to domain module (edge label = calls from endpoints)
 
@@ -221,7 +221,7 @@ flowchart LR
   web_dashboard["web/dashboard"] -->|1| api_goals["api/goals"]
   web_dashboard["web/dashboard"] -->|1| api_jobs["api/jobs"]
   web_dashboard["web/dashboard"] -->|2| api_organizations["api/organizations"]
-  web_evidence["web/evidence"] -->|17| api_candidates["api/candidates"]
+  web_evidence["web/evidence"] -->|18| api_candidates["api/candidates"]
   web_forgot_password["web/forgot-password"] -->|2| api_auth["api/auth"]
   web_goal["web/goal"] -->|6| api_goals["api/goals"]
   web_hiring["web/hiring"] -->|3| api_applications["api/applications"]

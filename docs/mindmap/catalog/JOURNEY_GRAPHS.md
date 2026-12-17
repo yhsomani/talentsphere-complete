@@ -1,10 +1,10 @@
 # Journey Graphs
 
-Generated from the graph at `c8548cb`. One flowchart per e2e spec: each journey (JOUR-) points to the screens (FEAT-) and endpoint capabilities (MIN-) it exercises, found from its `goto` targets and request paths. Documented target journeys (J-) are in [`journeys/USER_JOURNEYS.md`](../journeys/USER_JOURNEYS.md). Back to the [feature catalog](FEATURE_CATALOG.md).
+Generated from the graph at `9907098`. One flowchart per e2e spec: each journey (JOUR-) points to the screens (FEAT-) and endpoint capabilities (MIN-) it exercises, found from its `goto` targets and request paths. Documented target journeys (J-) are in [`journeys/USER_JOURNEYS.md`](../journeys/USER_JOURNEYS.md). Back to the [feature catalog](FEATURE_CATALOG.md).
 
 ## tests/e2e/accessibility.spec.ts
 
-7 journeys.
+10 journeys.
 
 ```mermaid
 flowchart LR
@@ -26,6 +26,20 @@ flowchart LR
   JOUR_007["JOUR-007 each pricing option is a labelled region whose action is k... - passed"]
   FEAT_161("FEAT-161 Screen /checkout")
   JOUR_007 --> FEAT_161
+  JOUR_132["JOUR-132 focus stays on the submit button while a request runs and... - passed"]
+  JOUR_132 --> FEAT_170
+  JOUR_133["JOUR-133 form controls keep a visible focus indicator in forced-col... - passed"]
+  JOUR_133 --> FEAT_166
+  JOUR_133 --> FEAT_170
+  JOUR_134["JOUR-134 long unbroken names stay inside the viewport at 360px - passed"]
+  FEAT_162("FEAT-162 Screen /dashboard")
+  JOUR_134 --> FEAT_162
+  FEAT_165("FEAT-165 Screen /hiring/jobs/:id")
+  JOUR_134 --> FEAT_165
+  MIN_223("MIN-223 Submit jobs")
+  JOUR_134 --> MIN_223
+  MIN_243("MIN-243 Submit organizations")
+  JOUR_134 --> MIN_243
 ```
 
 | Journey | Title | Outcome | Exercises |
@@ -37,6 +51,9 @@ flowchart LR
 | JOUR-005 | honours the reduced-motion preference | passed | FEAT-155 |
 | JOUR-006 | every vacancy on the jobs page is named and actionable by keyboard | passed | FEAT-166 |
 | JOUR-007 | each pricing option is a labelled region whose action is keyboard reachable | passed | FEAT-161 |
+| JOUR-132 | focus stays on the submit button while a request runs and after it fails | passed | FEAT-170 |
+| JOUR-133 | form controls keep a visible focus indicator in forced-colors mode | passed | FEAT-166, FEAT-170 |
+| JOUR-134 | long unbroken names stay inside the viewport at 360px | passed | FEAT-162, FEAT-165, MIN-223, MIN-243 |
 
 ## tests/e2e/account-deletion.spec.ts
 
@@ -445,7 +462,7 @@ flowchart LR
 
 ## tests/e2e/lesson-player.spec.ts
 
-2 journeys.
+3 journeys.
 
 ```mermaid
 flowchart LR
@@ -455,16 +472,19 @@ flowchart LR
   JOUR_050["JOUR-050 a course that does not exist is a final answer with no ret... - passed"]
   FEAT_169("FEAT-169 Screen /learning/:id")
   JOUR_050 --> FEAT_169
+  JOUR_135["JOUR-135 the course page reads as a hierarchy and its lessons show... - passed"]
+  JOUR_135 --> FEAT_169
 ```
 
 | Journey | Title | Outcome | Exercises |
 | --- | --- | --- | --- |
 | JOUR-049 | a learner works through a course to a certificate | passed | FEAT-168 |
 | JOUR-050 | a course that does not exist is a final answer with no retry button | passed | FEAT-169 |
+| JOUR-135 | the course page reads as a hierarchy and its lessons show keyboard focus | passed | FEAT-169 |
 
 ## tests/e2e/messaging.spec.ts
 
-1 journeys.
+3 journeys.
 
 ```mermaid
 flowchart LR
@@ -475,11 +495,23 @@ flowchart LR
   JOUR_051 --> FEAT_162
   FEAT_171("FEAT-171 Screen /messages")
   JOUR_051 --> FEAT_171
+  JOUR_136["JOUR-136 a conversation never shows your own message as someone els... - passed"]
+  FEAT_172("FEAT-172 Screen /messages/:id")
+  JOUR_136 --> FEAT_172
+  MIN_033("MIN-033 Read auth/session")
+  JOUR_136 --> MIN_033
+  MIN_139("MIN-139 Read threads")
+  JOUR_136 --> MIN_139
+  JOUR_137["JOUR-137 a missing conversation or hiring job says so and offers no... - passed"]
+  JOUR_137 --> FEAT_172
+  JOUR_137 --> FEAT_165
 ```
 
 | Journey | Title | Outcome | Exercises |
 | --- | --- | --- | --- |
 | JOUR-051 | a recruiter messages an applicant, the candidate replies, both see the conversation | passed | FEAT-165, FEAT-162, FEAT-171 |
+| JOUR-136 | a conversation never shows your own message as someone else’s while the session loads | passed | FEAT-172, MIN-033, MIN-139 |
+| JOUR-137 | a missing conversation or hiring job says so and offers no retry | passed | FEAT-172, FEAT-165 |
 
 ## tests/e2e/mutation-feedback.spec.ts
 
@@ -819,7 +851,7 @@ flowchart LR
 
 ## tests/e2e/session-resilience.spec.ts
 
-1 journeys.
+2 journeys.
 
 ```mermaid
 flowchart LR
@@ -828,11 +860,15 @@ flowchart LR
   JOUR_091 --> FEAT_162
   MIN_033("MIN-033 Read auth/session")
   JOUR_091 --> MIN_033
+  JOUR_138["JOUR-138 a failed work-history load offers Try again and never show... - passed"]
+  FEAT_163("FEAT-163 Screen /evidence")
+  JOUR_138 --> FEAT_163
 ```
 
 | Journey | Title | Outcome | Exercises |
 | --- | --- | --- | --- |
 | JOUR-091 | a throttled session check explains itself and recovers with Try again | passed | FEAT-162, MIN-033 |
+| JOUR-138 | a failed work-history load offers Try again and never shows the empty state | passed | FEAT-163 |
 
 ## tests/e2e/settings-page.spec.ts
 
@@ -900,7 +936,7 @@ flowchart LR
 
 ## tests/e2e/web-ui.spec.ts
 
-8 journeys.
+10 journeys.
 
 ```mermaid
 flowchart LR
@@ -947,6 +983,11 @@ flowchart LR
   JOUR_108 --> FEAT_176
   FEAT_182("FEAT-182 Screen /terms")
   JOUR_108 --> FEAT_182
+  JOUR_139["JOUR-139 a wrapped price heading keeps a display line height - passed"]
+  JOUR_139 --> FEAT_161
+  JOUR_140["JOUR-140 the file field button looks like the rest of the buttons - passed"]
+  FEAT_255("FEAT-255 Screen /import")
+  JOUR_140 --> FEAT_255
 ```
 
 | Journey | Title | Outcome | Exercises |
@@ -959,6 +1000,8 @@ flowchart LR
 | JOUR-106 | takes a challenge in a session and is told plainly that nothing was run or scored | passed | FEAT-170, FEAT-159, MIN-176 |
 | JOUR-107 | browses real job postings, is asked to sign in, then applies and tracks it | passed | FEAT-166, FEAT-167, FEAT-158 |
 | JOUR-108 | renders privacy policy and terms of service pre-launch gates | passed | FEAT-176, FEAT-182 |
+| JOUR-139 | a wrapped price heading keeps a display line height | passed | FEAT-161 |
+| JOUR-140 | the file field button looks like the rest of the buttons | passed | FEAT-255 |
 
 ## tests/e2e/work-history-removal.spec.ts
 

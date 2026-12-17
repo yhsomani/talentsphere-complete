@@ -8,16 +8,16 @@ Every item names its evidence. Classification uses the requested vocabulary. `ep
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | API | 288 | 0 | 0 | 0 | 0 | 0 | 0 | 12 |
 | SCR | 33 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| INT | 243 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| INT | 245 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | COMP | 44 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
 | RULE | 325 | 0 | 0 | 0 | 0 | 0 | 0 | 10 |
 | DB | 71 | 0 | 47 | 0 | 0 | 0 | 0 | 0 |
 | EXT | 2 | 3 | 0 | 0 | 1 | 0 | 0 | 0 |
-| JOUR | 122 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| SVC | 99 | 43 | 0 | 0 | 0 | 0 | 0 | 0 |
-| INFRA | 17 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| JOUR | 131 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| SVC | 100 | 43 | 0 | 0 | 0 | 0 | 0 | 0 |
+| INFRA | 27 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
-Totals: IMPLEMENTED 1244, NOT_IMPLEMENTED 47, PARTIALLY_IMPLEMENTED 46, UNKNOWN 23, MOCKED 1. Confidence: HIGH 749, MEDIUM 541, LOW 71. `HIGH` = source evidence plus a passing executed test: the journey's own e2e test passed, or every executed test file linked to the node passed (the link is path-level: a test that names the route or function, not an assertion-level trace). `MEDIUM` = supported by source. `LOW` = inferred.
+Totals: IMPLEMENTED 1266, NOT_IMPLEMENTED 47, PARTIALLY_IMPLEMENTED 46, UNKNOWN 23, MOCKED 1. Confidence: HIGH 759, MEDIUM 553, LOW 71. `HIGH` = source evidence plus a passing executed test: the journey's own e2e test passed, or every executed test file linked to the node passed (the link is path-level: a test that names the route or function, not an assertion-level trace). `MEDIUM` = supported by source. `LOW` = inferred.
 
 ## 2. Ephemeral (non-durable) endpoints — 105 of 300
 
@@ -60,7 +60,7 @@ These are reachable by API clients and tests only. The documented audit also sta
 
 ## 5. Screens that call no API directly — 5
 
-/, /checkout, /privacy, /terms, /\* (static content or data via shared components).
+/, /checkout, /privacy, /terms, /* (static content or data via shared components).
 
 ## 6. Mocked / partial integrations
 
@@ -95,18 +95,18 @@ Full comparison, per documented ID: [DOC_CODE_RECONCILIATION.md](DOC_CODE_RECONC
 - Features documented as **Not implemented** (2026-10-21) whose endpoint handlers cite them today (0): none.
 - Features documented as implemented or partial that **no** source or test file cites (30): F-21, F-29, F-33, F-45, F-55, F-60, F-61, F-66, F-67, F-68, F-74, F-77, F-80, F-81, F-82, F-83, F-87, F-89, F-90, F-93, F-95, F-98, F-99, F-101, F-103, F-106, F-117, F-118, F-169, F-172 (weak evidence: code is not required to cite IDs; needs review).
 - 200 of 300 endpoints cite no documented F-/BR- ID (by module: skills 16, reputation 13, interviews 13, jobs 11, alumni 11, auth 8, networking 8, evidence 7). Those are capabilities in code that the registries cannot be traced to.
-- Numeric claims in living documents that differ from today's source: 9 of 16 checked (0 more are in dated snapshots, where differences are expected; table in the reconciliation file).
+- Numeric claims in living documents that differ from today's source: 9 of 15 checked (0 more are in dated snapshots, where differences are expected; table in the reconciliation file).
 
 Code-vs-test: endpoints with no test reference: 2 (see test map).
 
 ## 11. Duplicated rules and PWA claims
 
 - `apps/web/src/lib/types.ts` `APPLICATION_TRANSITIONS` mirrors `ALLOWED_APPLICATION_TRANSITIONS` in `packages/domain/src/core.ts`: identical today; `apps/web/src/lib/types.ts` `JOB_TRANSITIONS` mirrors `ALLOWED_JOB_TRANSITIONS` in `packages/domain/src/jobs.ts`: identical today. A copy in the web app restates a domain rule outside `packages/domain` (CLAUDE.md: business rules live only there); it is a drift risk even while identical.
-- PWA: web manifest present (`apps/web/public/manifest.webmanifest`); service-worker **registration** in `apps/web`: apps/web/src/main.tsx. `apps/web/src/pwa.ts` only _detects_ a controlling worker, so with no registration `offlineReady` stays false and there is no offline behaviour, although the product is described as PWA-first.
+- PWA: web manifest present (`apps/web/public/manifest.webmanifest`); service-worker **registration** in `apps/web`: apps/web/src/main.tsx. `apps/web/src/pwa.ts` only *detects* a controlling worker, so with no registration `offlineReady` stays false and there is no offline behaviour, although the product is described as PWA-first.
 
 ## 12. Other findings
 
 - Billing routes are registered twice by design: 6 disabled-mode stubs in `server.ts` and Stripe-mode handlers in `billing-stripe.ts` (selected by `BILLING_MODE`).
 - Interview join links are built from a fixed host string in `packages/domain/src/technical-interview.ts` (no provider integration): MOCKED.
-- CI on `main` was red from 2026-10-26 until the Prettier step was fixed on 2026-11-25; the GitHub Actions runs for PRs #89 and #90 passed. Re-run on 2026-12-09: `pnpm lint` and every later CI step re-run here pass.
+- CI on `main` was red from 2026-10-26 until the Prettier step was fixed on 2026-11-25; the GitHub Actions runs for PRs #89 and #90 passed. Re-run on 2026-12-17: `pnpm lint` and every later CI step re-run here pass.
 - Not detected (no occurrences in source): GraphQL, WebSockets, IndexedDB, SQLite, mobile apps, feature-flag SDKs (flags are a first-party table + endpoint).

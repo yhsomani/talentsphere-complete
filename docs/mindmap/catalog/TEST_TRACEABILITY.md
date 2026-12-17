@@ -1,6 +1,6 @@
 # Test Traceability and Gaps
 
-Generated from the graph at `c8548cb`; test results from `e2fac96`. Back to the [feature catalog](FEATURE_CATALOG.md). Path-level test links are described in [`quality/TEST_COVERAGE_MAP.md`](../quality/TEST_COVERAGE_MAP.md).
+Generated from the graph at `9907098`; test results from `05ef130`. Back to the [feature catalog](FEATURE_CATALOG.md). Path-level test links are described in [`quality/TEST_COVERAGE_MAP.md`](../quality/TEST_COVERAGE_MAP.md).
 
 ## Verification by module
 
@@ -55,14 +55,14 @@ Generated from the graph at `c8548cb`; test results from `e2fac96`. Back to the 
 | api/verify | 12 | 3 | 9 | 0 | 0 | 0 | 25% |
 | api/xp | 7 | 1 | 6 | 0 | 0 | 0 | 14% |
 | web/landing | 4 | 1 | 1 | 0 | 0 | 2 | 25% |
-| web/\* | 2 | 0 | 0 | 0 | 0 | 2 | 0% |
+| web/* | 2 | 0 | 0 | 0 | 0 | 2 | 0% |
 | web/admin | 28 | 1 | 14 | 0 | 0 | 13 | 4% |
 | web/applications | 34 | 1 | 18 | 0 | 0 | 15 | 3% |
 | web/assessments | 33 | 1 | 15 | 0 | 0 | 17 | 3% |
 | web/career | 30 | 1 | 12 | 0 | 0 | 17 | 3% |
 | web/checkout | 2 | 1 | 0 | 0 | 0 | 1 | 50% |
 | web/dashboard | 17 | 1 | 5 | 0 | 0 | 11 | 6% |
-| web/evidence | 119 | 1 | 36 | 0 | 0 | 82 | 1% |
+| web/evidence | 122 | 1 | 38 | 0 | 0 | 83 | 1% |
 | web/forgot-password | 20 | 1 | 9 | 0 | 0 | 10 | 5% |
 | web/goal | 28 | 1 | 12 | 0 | 0 | 15 | 4% |
 | web/hiring | 156 | 2 | 65 | 0 | 0 | 89 | 1% |
@@ -70,7 +70,7 @@ Generated from the graph at `c8548cb`; test results from `e2fac96`. Back to the 
 | web/jobs | 56 | 2 | 25 | 0 | 0 | 29 | 4% |
 | web/learning | 43 | 2 | 21 | 0 | 0 | 20 | 5% |
 | web/login | 25 | 1 | 10 | 0 | 0 | 14 | 4% |
-| web/messages | 41 | 1 | 10 | 0 | 0 | 30 | 2% |
+| web/messages | 41 | 2 | 23 | 0 | 0 | 16 | 5% |
 | web/network | 40 | 1 | 18 | 0 | 0 | 21 | 2% |
 | web/notifications | 15 | 1 | 10 | 0 | 0 | 4 | 7% |
 | web/portfolio | 25 | 1 | 13 | 0 | 0 | 11 | 4% |
@@ -83,7 +83,7 @@ Generated from the graph at `c8548cb`; test results from `e2fac96`. Back to the 
 | web/signup | 27 | 1 | 12 | 0 | 0 | 14 | 4% |
 | web/terms | 2 | 1 | 0 | 0 | 0 | 1 | 50% |
 | web/verify | 13 | 1 | 6 | 0 | 0 | 6 | 8% |
-| web/shared-components | 138 | 0 | 0 | 0 | 0 | 138 | 0% |
+| web/shared-components | 142 | 0 | 0 | 0 | 0 | 142 | 0% |
 | worker/admin | 3 | 0 | 0 | 0 | 0 | 3 | 0% |
 | worker/ai | 3 | 0 | 0 | 0 | 0 | 3 | 0% |
 | worker/alumni | 7 | 0 | 0 | 0 | 0 | 7 | 0% |

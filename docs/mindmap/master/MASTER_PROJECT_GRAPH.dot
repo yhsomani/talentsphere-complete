@@ -1363,23 +1363,33 @@ digraph TalentSphere {
     "FEAT-089" [label="FEAT-089\napi/networking/warm-intros" fillcolor="#ffffff" color="#2e7d32"];
   }
   subgraph "cluster_INFRA" { label="INFRA"; style=dashed;
+    "INFRA-018" [label="INFRA-018\n.github/workflows/agent-governance.yml" fillcolor="#e0e0e0" color="#2e7d32"];
+    "INFRA-019" [label="INFRA-019\n.github/workflows/agent-review-gate.yml" fillcolor="#e0e0e0" color="#2e7d32"];
     "INFRA-001" [label="INFRA-001\n.github/workflows/ci.yml" fillcolor="#e0e0e0" color="#2e7d32"];
     "INFRA-015" [label="INFRA-015\n.github/workflows/claude-fallback-review.yml" fillcolor="#e0e0e0" color="#2e7d32"];
     "INFRA-016" [label="INFRA-016\n.github/workflows/codex-review.yml" fillcolor="#e0e0e0" color="#2e7d32"];
+    "INFRA-020" [label="INFRA-020\n.github/workflows/docs-governance.yml" fillcolor="#e0e0e0" color="#2e7d32"];
+    "INFRA-021" [label="INFRA-021\n.github/workflows/gateway-fallback-review.yml" fillcolor="#e0e0e0" color="#2e7d32"];
     "INFRA-002" [label="INFRA-002\n.github/workflows/hosted-supabase-audit.yml" fillcolor="#e0e0e0" color="#2e7d32"];
     "INFRA-003" [label="INFRA-003\n.github/workflows/oracle-staging.yml" fillcolor="#e0e0e0" color="#2e7d32"];
     "INFRA-017" [label="INFRA-017\n.github/workflows/ready-after-ci.yml" fillcolor="#e0e0e0" color="#2e7d32"];
     "INFRA-004" [label="INFRA-004\ndeploy/coolify" fillcolor="#e0e0e0" color="#2e7d32"];
     "INFRA-005" [label="INFRA-005\ndeploy/oracle" fillcolor="#e0e0e0" color="#2e7d32"];
     "INFRA-006" [label="INFRA-006\nscripts/audit-hosted-supabase-migrations.mjs" fillcolor="#e0e0e0" color="#2e7d32"];
+    "INFRA-022" [label="INFRA-022\nscripts/capture-browser-audit.py" fillcolor="#e0e0e0" color="#2e7d32"];
+    "INFRA-023" [label="INFRA-023\nscripts/check-architecture.mjs" fillcolor="#e0e0e0" color="#2e7d32"];
     "INFRA-007" [label="INFRA-007\nscripts/check-client-secrets.mjs" fillcolor="#e0e0e0" color="#2e7d32"];
     "INFRA-008" [label="INFRA-008\nscripts/check-new-hosted-migrations.mjs" fillcolor="#e0e0e0" color="#2e7d32"];
+    "INFRA-024" [label="INFRA-024\nscripts/docs_governance.py" fillcolor="#e0e0e0" color="#2e7d32"];
     "INFRA-009" [label="INFRA-009\nscripts/generate-icons.js" fillcolor="#e0e0e0" color="#2e7d32"];
     "INFRA-010" [label="INFRA-010\nscripts/hosted-supabase-preflight.mjs" fillcolor="#e0e0e0" color="#2e7d32"];
     "INFRA-011" [label="INFRA-011\nscripts/migrate.mjs" fillcolor="#e0e0e0" color="#2e7d32"];
     "INFRA-012" [label="INFRA-012\nscripts/release-preflight.mjs" fillcolor="#e0e0e0" color="#2e7d32"];
     "INFRA-013" [label="INFRA-013\nscripts/seed.mjs" fillcolor="#e0e0e0" color="#2e7d32"];
     "INFRA-014" [label="INFRA-014\nscripts/start-e2e-api.mjs" fillcolor="#e0e0e0" color="#2e7d32"];
+    "INFRA-025" [label="INFRA-025\nscripts/validate-agent-governance.mjs" fillcolor="#e0e0e0" color="#2e7d32"];
+    "INFRA-026" [label="INFRA-026\nscripts/verify-claude-fallback-artifact.sh" fillcolor="#e0e0e0" color="#2e7d32"];
+    "INFRA-027" [label="INFRA-027\nscripts/verify-gateway-fallback-artifact.sh" fillcolor="#e0e0e0" color="#2e7d32"];
   }
   subgraph "cluster_INT" { label="INT"; style=dashed;
     "INT-004" [label="INT-004\nsubmit:submit" fillcolor="#cfe2ff" color="#2e7d32"];
@@ -1416,6 +1426,7 @@ digraph TalentSphere {
     "INT-030" [label="INT-030\nretry:inline" fillcolor="#cfe2ff" color="#2e7d32"];
     "INT-031" [label="INT-031\nsubmit:addSkill" fillcolor="#cfe2ff" color="#2e7d32"];
     "INT-032" [label="INT-032\nchange:inline" fillcolor="#cfe2ff" color="#2e7d32"];
+    "INT-248" [label="INT-248\nclick:inline" fillcolor="#cfe2ff" color="#2e7d32"];
     "INT-033" [label="INT-033\nfocus:inline" fillcolor="#cfe2ff" color="#2e7d32"];
     "INT-034" [label="INT-034\nblur:inline" fillcolor="#cfe2ff" color="#2e7d32"];
     "INT-035" [label="INT-035\nclick:onRetry" fillcolor="#cfe2ff" color="#2e7d32"];
@@ -1467,6 +1478,7 @@ digraph TalentSphere {
     "INT-077" [label="INT-077\nclick:inline" fillcolor="#cfe2ff" color="#2e7d32"];
     "INT-078" [label="INT-078\nclick:inline" fillcolor="#cfe2ff" color="#2e7d32"];
     "INT-079" [label="INT-079\nclick:inline" fillcolor="#cfe2ff" color="#2e7d32"];
+    "INT-249" [label="INT-249\nretry:inline" fillcolor="#cfe2ff" color="#2e7d32"];
     "INT-088" [label="INT-088\nclick:inline" fillcolor="#cfe2ff" color="#2e7d32"];
     "INT-094" [label="INT-094\nclick:inline" fillcolor="#cfe2ff" color="#2e7d32"];
     "INT-080" [label="INT-080\nclose:inline" fillcolor="#cfe2ff" color="#2e7d32"];
@@ -1630,7 +1642,10 @@ digraph TalentSphere {
     "JOUR-001" [label="JOUR-001\naccessibility: the skip link is revealed on focus and moves focus to main content" fillcolor="#cfe2ff" color="#2e7d32"];
     "JOUR-002" [label="JOUR-002\naccessibility: primary navigation is reachable by keyboard alone" fillcolor="#cfe2ff" color="#2e7d32"];
     "JOUR-003" [label="JOUR-003\naccessibility: every interactive control on the login form is operable by keyboard" fillcolor="#cfe2ff" color="#2e7d32"];
+    "JOUR-132" [label="JOUR-132\naccessibility: focus stays on the submit button while a request runs and after it fails" fillcolor="#cfe2ff" color="#2e7d32"];
     "JOUR-004" [label="JOUR-004\naccessibility: focused controls render a visible focus indicator" fillcolor="#cfe2ff" color="#2e7d32"];
+    "JOUR-133" [label="JOUR-133\naccessibility: form controls keep a visible focus indicator in forced-colors mode" fillcolor="#cfe2ff" color="#2e7d32"];
+    "JOUR-134" [label="JOUR-134\naccessibility: long unbroken names stay inside the viewport at 360px" fillcolor="#cfe2ff" color="#2e7d32"];
     "JOUR-005" [label="JOUR-005\naccessibility: honours the reduced-motion preference" fillcolor="#cfe2ff" color="#2e7d32"];
     "JOUR-006" [label="JOUR-006\naccessibility: every vacancy on the jobs page is named and actionable by keyboard" fillcolor="#cfe2ff" color="#2e7d32"];
     "JOUR-007" [label="JOUR-007\naccessibility: each pricing option is a labelled region whose action is keyboard reachable" fillcolor="#cfe2ff" color="#2e7d32"];
@@ -1681,9 +1696,12 @@ digraph TalentSphere {
     "JOUR-114" [label="JOUR-114\njob-match: signed-out visitors see the plain skill list" fillcolor="#cfe2ff" color="#2e7d32"];
     "JOUR-130" [label="JOUR-130\njob-match: names the details that failed to load, and Retry loads them (GAP-063)" fillcolor="#cfe2ff" color="#2e7d32"];
     "JOUR-047" [label="JOUR-047\nlearning-page: lists courses, filters by level, and enrolls" fillcolor="#cfe2ff" color="#2e7d32"];
+    "JOUR-135" [label="JOUR-135\nlesson-player: the course page reads as a hierarchy and its lessons show keyboard focus" fillcolor="#cfe2ff" color="#2e7d32"];
     "JOUR-049" [label="JOUR-049\nlesson-player: a learner works through a course to a certificate" fillcolor="#cfe2ff" color="#2e7d32"];
     "JOUR-050" [label="JOUR-050\nlesson-player: a course that does not exist is a final answer with no retry button" fillcolor="#cfe2ff" color="#2e7d32"];
     "JOUR-051" [label="JOUR-051\nmessaging: a recruiter messages an applicant, the candidate replies, both see the conversation" fillcolor="#cfe2ff" color="#2e7d32"];
+    "JOUR-136" [label="JOUR-136\nmessaging: a conversation never shows your own message as someone else’s while the session loads" fillcolor="#cfe2ff" color="#2e7d32"];
+    "JOUR-137" [label="JOUR-137\nmessaging: a missing conversation or hiring job says so and offers no retry" fillcolor="#cfe2ff" color="#2e7d32"];
     "JOUR-052" [label="JOUR-052\nmutation-feedback: apply shows pending state before any response exists, then reconciles on 201" fillcolor="#cfe2ff" color="#2e7d32"];
     "JOUR-053" [label="JOUR-053\nmutation-feedback: employment attestation shows pending state, blocks dismissal, and survives retry" fillcolor="#cfe2ff" color="#2e7d32"];
     "JOUR-054" [label="JOUR-054\nmutation-feedback: apply failure rolls back to idle with a safe error message, then retry succeeds" fillcolor="#cfe2ff" color="#2e7d32"];
@@ -1733,6 +1751,7 @@ digraph TalentSphere {
     "JOUR-089" [label="JOUR-089\nresponsive: a dialog is a bottom sheet on phones and a centred panel from 640 px" fillcolor="#cfe2ff" color="#2e7d32"];
     "JOUR-090" [label="JOUR-090\nrestricted-account: shows an honest notice, reduced navigation and no refused requests" fillcolor="#cfe2ff" color="#2e7d32"];
     "JOUR-091" [label="JOUR-091\nsession-resilience: a throttled session check explains itself and recovers with Try again" fillcolor="#cfe2ff" color="#2e7d32"];
+    "JOUR-138" [label="JOUR-138\nsession-resilience: a failed work-history load offers Try again and never shows the empty state" fillcolor="#cfe2ff" color="#2e7d32"];
     "JOUR-093" [label="JOUR-093\nsettings-page: saves a preference and keeps it after reload (F-15)" fillcolor="#cfe2ff" color="#2e7d32"];
     "JOUR-094" [label="JOUR-094\nsettings-page: offers only controls the product acts on (C-29, K-15)" fillcolor="#cfe2ff" color="#2e7d32"];
     "JOUR-095" [label="JOUR-095\nsettings-page: connections-only visibility saved in Settings is what the profile shows (K-15)" fillcolor="#cfe2ff" color="#2e7d32"];
@@ -1748,6 +1767,8 @@ digraph TalentSphere {
     "JOUR-106" [label="JOUR-106\nweb-ui: takes a challenge in a session and is told plainly that nothing was run or scored" fillcolor="#cfe2ff" color="#2e7d32"];
     "JOUR-107" [label="JOUR-107\nweb-ui: browses real job postings, is asked to sign in, then applies and tracks it" fillcolor="#cfe2ff" color="#2e7d32"];
     "JOUR-108" [label="JOUR-108\nweb-ui: renders privacy policy and terms of service pre-launch gates" fillcolor="#cfe2ff" color="#2e7d32"];
+    "JOUR-139" [label="JOUR-139\nweb-ui: a wrapped price heading keeps a display line height" fillcolor="#cfe2ff" color="#2e7d32"];
+    "JOUR-140" [label="JOUR-140\nweb-ui: the file field button looks like the rest of the buttons" fillcolor="#cfe2ff" color="#2e7d32"];
     "JOUR-109" [label="JOUR-109\nwork-history-removal: removes a mistaken role after saying what goes with it, and keeps the rest" fillcolor="#cfe2ff" color="#2e7d32"];
   }
   subgraph "cluster_MOD" { label="MOD"; style=dashed;
@@ -2645,6 +2666,7 @@ digraph TalentSphere {
     "SVC-096" [label="SVC-096\nplaywright.config.ts" fillcolor="#e1d5f5" color="#2e7d32"];
     "SVC-097" [label="SVC-097\npnpm-lock.yaml" fillcolor="#e1d5f5" color="#2e7d32"];
     "SVC-098" [label="SVC-098\npnpm-workspace.yaml" fillcolor="#e1d5f5" color="#2e7d32"];
+    "SVC-143" [label="SVC-143\nscripts/lib/architecture-rules.mjs" fillcolor="#e1d5f5" color="#2e7d32"];
     "SVC-099" [label="SVC-099\nscripts/lib/migration-integrity.mjs" fillcolor="#e1d5f5" color="#2e7d32"];
     "SVC-100" [label="SVC-100\nscripts/lib/pg.mjs" fillcolor="#e1d5f5" color="#2e7d32"];
     "SVC-101" [label="SVC-101\nsupabase/hosted/01_org_aliases.sql" fillcolor="#e1d5f5" color="#2e7d32"];
@@ -2749,6 +2771,7 @@ digraph TalentSphere {
     "TEST-065" [label="TEST-065\ntests/unit/talent-pool-intelligence-domain.test.ts" fillcolor="#f0f0f0" color="#9e9e9e"];
     "TEST-066" [label="TEST-066\ntests/unit/talent-segmentation-domain.test.ts" fillcolor="#f0f0f0" color="#9e9e9e"];
     "TEST-067" [label="TEST-067\ntests/unit/technical-interview-domain.test.ts" fillcolor="#f0f0f0" color="#9e9e9e"];
+    "TEST-304" [label="TEST-304\ntests/unit/ui-copy.test.ts" fillcolor="#f0f0f0" color="#9e9e9e"];
     "TEST-068" [label="TEST-068\ntests/unit/warm-introductions-domain.test.ts" fillcolor="#f0f0f0" color="#9e9e9e"];
     "TEST-069" [label="TEST-069\ntests/unit/web-api-json.test.ts" fillcolor="#f0f0f0" color="#9e9e9e"];
     "TEST-070" [label="TEST-070\ntests/unit/web-career.test.ts" fillcolor="#f0f0f0" color="#9e9e9e"];
@@ -2966,7 +2989,10 @@ digraph TalentSphere {
     "TEST-220" [label="TEST-220\ntests/e2e/web-ui.spec.ts" fillcolor="#f0f0f0" color="#9e9e9e"];
     "TEST-221" [label="TEST-221\ntests/e2e/work-history-graph.spec.ts" fillcolor="#f0f0f0" color="#9e9e9e"];
     "TEST-222" [label="TEST-222\ntests/e2e/work-history-removal.spec.ts" fillcolor="#f0f0f0" color="#9e9e9e"];
+    "TEST-305" [label="TEST-305\nscripts/tests/architecture-rules.test.mjs" fillcolor="#f0f0f0" color="#9e9e9e"];
     "TEST-223" [label="TEST-223\nscripts/tests/migration-integrity.test.mjs" fillcolor="#f0f0f0" color="#9e9e9e"];
+    "TEST-306" [label="TEST-306\nscripts/tests/verify-claude-fallback-artifact.test.mjs" fillcolor="#f0f0f0" color="#9e9e9e"];
+    "TEST-307" [label="TEST-307\nscripts/tests/verify-gateway-fallback-artifact.test.mjs" fillcolor="#f0f0f0" color="#9e9e9e"];
   }
   "API-001" -> "TEST-087" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "API-001" -> "TEST-141" [label="TESTED_BY" style=dotted color="#9e9e9e"];
@@ -3271,6 +3297,7 @@ digraph TalentSphere {
   "API-010" -> "TEST-146" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "API-010" -> "TEST-150" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "API-010" -> "TEST-164" [label="TESTED_BY" style=dotted color="#9e9e9e"];
+  "API-010" -> "TEST-192" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "API-010" -> "TEST-209" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "API-010" -> "TEST-233" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "API-010" -> "TEST-241" [label="TESTED_BY" style=dotted color="#9e9e9e"];
@@ -3525,6 +3552,7 @@ digraph TalentSphere {
   "API-026" -> "TEST-155" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "API-026" -> "TEST-156" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "API-026" -> "TEST-158" [label="TESTED_BY" style=dotted color="#9e9e9e"];
+  "API-026" -> "TEST-162" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "API-026" -> "TEST-166" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "API-026" -> "TEST-168" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "API-026" -> "TEST-169" [label="TESTED_BY" style=dotted color="#9e9e9e"];
@@ -3619,6 +3647,7 @@ digraph TalentSphere {
   "API-031" -> "TEST-155" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "API-031" -> "TEST-156" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "API-031" -> "TEST-158" [label="TESTED_BY" style=dotted color="#9e9e9e"];
+  "API-031" -> "TEST-162" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "API-031" -> "TEST-168" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "API-031" -> "TEST-169" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "API-031" -> "TEST-182" [label="TESTED_BY" style=dotted color="#9e9e9e"];
@@ -3735,6 +3764,7 @@ digraph TalentSphere {
   "API-034" -> "TEST-155" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "API-034" -> "TEST-156" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "API-034" -> "TEST-158" [label="TESTED_BY" style=dotted color="#9e9e9e"];
+  "API-034" -> "TEST-162" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "API-034" -> "TEST-168" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "API-034" -> "TEST-169" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "API-034" -> "TEST-186" [label="TESTED_BY" style=dotted color="#9e9e9e"];
@@ -3866,6 +3896,7 @@ digraph TalentSphere {
   "API-047" -> "TEST-151" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "API-047" -> "TEST-155" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "API-047" -> "TEST-156" [label="TESTED_BY" style=dotted color="#9e9e9e"];
+  "API-047" -> "TEST-162" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "API-047" -> "TEST-168" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "API-047" -> "TEST-169" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "API-047" -> "TEST-187" [label="TESTED_BY" style=dotted color="#9e9e9e"];
@@ -4523,6 +4554,7 @@ digraph TalentSphere {
   "API-113" -> "TEST-116" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "API-113" -> "TEST-155" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "API-113" -> "TEST-191" [label="TESTED_BY" style=dotted color="#9e9e9e"];
+  "API-113" -> "TEST-192" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "API-113" -> "TEST-204" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "API-113" -> "TEST-275" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "API-113" -> "TEST-300" [label="TESTED_BY" style=dotted color="#9e9e9e"];
@@ -4543,6 +4575,7 @@ digraph TalentSphere {
   "API-114" -> "TEST-112" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "API-114" -> "TEST-113" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "API-114" -> "TEST-155" [label="TESTED_BY" style=dotted color="#9e9e9e"];
+  "API-114" -> "TEST-192" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "API-114" -> "DB-027" [label="WRITES" style=bold color="#00796b"];
   "API-114" -> "DB-029" [label="WRITES" style=bold color="#00796b"];
   "API-115" -> "RULE-088" [label="CALLS" style=solid color="#e65100"];
@@ -4560,6 +4593,7 @@ digraph TalentSphere {
   "API-115" -> "TEST-116" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "API-115" -> "TEST-155" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "API-115" -> "TEST-191" [label="TESTED_BY" style=dotted color="#9e9e9e"];
+  "API-115" -> "TEST-192" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "API-115" -> "TEST-204" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "API-115" -> "SVC-030" [label="TRIGGERS" style=bold color="#1565c0"];
   "API-115" -> "SCH-028" [label="VALIDATES" style=dashed color="#6a1b9a"];
@@ -5975,6 +6009,7 @@ digraph TalentSphere {
   "API-276" -> "TEST-151" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "API-276" -> "TEST-160" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "API-276" -> "TEST-194" [label="TESTED_BY" style=dotted color="#9e9e9e"];
+  "API-276" -> "TEST-209" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "API-276" -> "TEST-221" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "API-276" -> "TEST-236" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "API-276" -> "TEST-247" [label="TESTED_BY" style=dotted color="#9e9e9e"];
@@ -6549,6 +6584,7 @@ digraph TalentSphere {
   "COMP-015" -> "F-84" [label="IMPLEMENTS" style=dashed color="#8e24aa"];
   "COMP-015" -> "SCR-021" [label="NAVIGATES_TO" style=solid color="#1565c0" arrowhead=open];
   "COMP-015" -> "SCR-033" [label="NAVIGATES_TO" style=solid color="#1565c0" arrowhead=open];
+  "COMP-017" -> "INT-248" [label="CONTAINS" style=solid color="#9e9e9e"];
   "COMP-037" -> "INT-033" [label="CONTAINS" style=solid color="#9e9e9e"];
   "COMP-037" -> "INT-034" [label="CONTAINS" style=solid color="#9e9e9e"];
   "COMP-038" -> "INT-035" [label="CONTAINS" style=solid color="#9e9e9e"];
@@ -7502,6 +7538,8 @@ digraph TalentSphere {
   "INT-244" -> "API-051" [label="TRIGGERS" style=bold color="#1565c0"];
   "INT-246" -> "API-278" [label="CALLS" style=solid color="#e65100"];
   "INT-246" -> "API-278" [label="TRIGGERS" style=bold color="#1565c0"];
+  "INT-249" -> "API-276" [label="CALLS" style=solid color="#e65100"];
+  "INT-249" -> "API-276" [label="TRIGGERS" style=bold color="#1565c0"];
   "J-01" -> "TEST-178" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "J-02" -> "TEST-031" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "J-02" -> "TEST-178" [label="TESTED_BY" style=dotted color="#9e9e9e"];
@@ -7784,6 +7822,27 @@ digraph TalentSphere {
   "JOUR-130" -> "TEST-256" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "JOUR-131" -> "SCR-013" [label="NAVIGATES_TO" style=solid color="#1565c0" arrowhead=open];
   "JOUR-131" -> "TEST-194" [label="TESTED_BY" style=dotted color="#9e9e9e"];
+  "JOUR-132" -> "SCR-002" [label="NAVIGATES_TO" style=solid color="#1565c0" arrowhead=open];
+  "JOUR-132" -> "TEST-162" [label="TESTED_BY" style=dotted color="#9e9e9e"];
+  "JOUR-133" -> "SCR-002" [label="NAVIGATES_TO" style=solid color="#1565c0" arrowhead=open];
+  "JOUR-133" -> "SCR-007" [label="NAVIGATES_TO" style=solid color="#1565c0" arrowhead=open];
+  "JOUR-133" -> "TEST-162" [label="TESTED_BY" style=dotted color="#9e9e9e"];
+  "JOUR-134" -> "SCR-011" [label="NAVIGATES_TO" style=solid color="#1565c0" arrowhead=open];
+  "JOUR-134" -> "SCR-026" [label="NAVIGATES_TO" style=solid color="#1565c0" arrowhead=open];
+  "JOUR-134" -> "TEST-162" [label="TESTED_BY" style=dotted color="#9e9e9e"];
+  "JOUR-135" -> "SCR-020" [label="NAVIGATES_TO" style=solid color="#1565c0" arrowhead=open];
+  "JOUR-135" -> "TEST-190" [label="TESTED_BY" style=dotted color="#9e9e9e"];
+  "JOUR-136" -> "SCR-024" [label="NAVIGATES_TO" style=solid color="#1565c0" arrowhead=open];
+  "JOUR-136" -> "TEST-192" [label="TESTED_BY" style=dotted color="#9e9e9e"];
+  "JOUR-137" -> "SCR-024" [label="NAVIGATES_TO" style=solid color="#1565c0" arrowhead=open];
+  "JOUR-137" -> "SCR-026" [label="NAVIGATES_TO" style=solid color="#1565c0" arrowhead=open];
+  "JOUR-137" -> "TEST-192" [label="TESTED_BY" style=dotted color="#9e9e9e"];
+  "JOUR-138" -> "SCR-013" [label="NAVIGATES_TO" style=solid color="#1565c0" arrowhead=open];
+  "JOUR-138" -> "TEST-209" [label="TESTED_BY" style=dotted color="#9e9e9e"];
+  "JOUR-139" -> "SCR-004" [label="NAVIGATES_TO" style=solid color="#1565c0" arrowhead=open];
+  "JOUR-139" -> "TEST-220" [label="TESTED_BY" style=dotted color="#9e9e9e"];
+  "JOUR-140" -> "SCR-032" [label="NAVIGATES_TO" style=solid color="#1565c0" arrowhead=open];
+  "JOUR-140" -> "TEST-220" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "MOD-001" -> "MOD-052" [label="CONTAINS" style=solid color="#9e9e9e"];
   "MOD-001" -> "MOD-053" [label="CONTAINS" style=solid color="#9e9e9e"];
   "MOD-001" -> "MOD-054" [label="CONTAINS" style=solid color="#9e9e9e"];
@@ -8886,6 +8945,16 @@ digraph TalentSphere {
   "PROJ-001" -> "INFRA-015" [label="CONTAINS" style=solid color="#9e9e9e"];
   "PROJ-001" -> "INFRA-016" [label="CONTAINS" style=solid color="#9e9e9e"];
   "PROJ-001" -> "INFRA-017" [label="CONTAINS" style=solid color="#9e9e9e"];
+  "PROJ-001" -> "INFRA-018" [label="CONTAINS" style=solid color="#9e9e9e"];
+  "PROJ-001" -> "INFRA-019" [label="CONTAINS" style=solid color="#9e9e9e"];
+  "PROJ-001" -> "INFRA-020" [label="CONTAINS" style=solid color="#9e9e9e"];
+  "PROJ-001" -> "INFRA-021" [label="CONTAINS" style=solid color="#9e9e9e"];
+  "PROJ-001" -> "INFRA-022" [label="CONTAINS" style=solid color="#9e9e9e"];
+  "PROJ-001" -> "INFRA-023" [label="CONTAINS" style=solid color="#9e9e9e"];
+  "PROJ-001" -> "INFRA-024" [label="CONTAINS" style=solid color="#9e9e9e"];
+  "PROJ-001" -> "INFRA-025" [label="CONTAINS" style=solid color="#9e9e9e"];
+  "PROJ-001" -> "INFRA-026" [label="CONTAINS" style=solid color="#9e9e9e"];
+  "PROJ-001" -> "INFRA-027" [label="CONTAINS" style=solid color="#9e9e9e"];
   "PROJ-001" -> "MOD-001" [label="CONTAINS" style=solid color="#9e9e9e"];
   "PROJ-001" -> "MOD-002" [label="CONTAINS" style=solid color="#9e9e9e"];
   "PROJ-001" -> "MOD-003" [label="CONTAINS" style=solid color="#9e9e9e"];
@@ -9000,6 +9069,7 @@ digraph TalentSphere {
   "PROJ-001" -> "SVC-140" [label="CONTAINS" style=solid color="#9e9e9e"];
   "PROJ-001" -> "SVC-141" [label="CONTAINS" style=solid color="#9e9e9e"];
   "PROJ-001" -> "SVC-142" [label="CONTAINS" style=solid color="#9e9e9e"];
+  "PROJ-001" -> "SVC-143" [label="CONTAINS" style=solid color="#9e9e9e"];
   "PROJ-001" -> "EXT-001" [label="DEPENDS_ON" style=dashed color="#546e7a"];
   "PROJ-001" -> "EXT-002" [label="DEPENDS_ON" style=dashed color="#546e7a"];
   "PROJ-001" -> "EXT-003" [label="DEPENDS_ON" style=dashed color="#546e7a"];
@@ -9146,6 +9216,11 @@ digraph TalentSphere {
   "ROLE-002" -> "JOUR-120" [label="TRIGGERS" style=bold color="#1565c0"];
   "ROLE-002" -> "JOUR-129" [label="TRIGGERS" style=bold color="#1565c0"];
   "ROLE-002" -> "JOUR-130" [label="TRIGGERS" style=bold color="#1565c0"];
+  "ROLE-002" -> "JOUR-134" [label="TRIGGERS" style=bold color="#1565c0"];
+  "ROLE-002" -> "JOUR-135" [label="TRIGGERS" style=bold color="#1565c0"];
+  "ROLE-002" -> "JOUR-136" [label="TRIGGERS" style=bold color="#1565c0"];
+  "ROLE-002" -> "JOUR-138" [label="TRIGGERS" style=bold color="#1565c0"];
+  "ROLE-002" -> "JOUR-140" [label="TRIGGERS" style=bold color="#1565c0"];
   "ROLE-003" -> "SCR-011" [label="AUTHORIZES" style=dotted color="#2e7d32"];
   "ROLE-003" -> "SCR-012" [label="AUTHORIZES" style=dotted color="#2e7d32"];
   "ROLE-003" -> "SCR-013" [label="AUTHORIZES" style=dotted color="#2e7d32"];
@@ -9170,6 +9245,7 @@ digraph TalentSphere {
   "ROLE-003" -> "JOUR-036" [label="TRIGGERS" style=bold color="#1565c0"];
   "ROLE-003" -> "JOUR-074" [label="TRIGGERS" style=bold color="#1565c0"];
   "ROLE-003" -> "JOUR-112" [label="TRIGGERS" style=bold color="#1565c0"];
+  "ROLE-003" -> "JOUR-134" [label="TRIGGERS" style=bold color="#1565c0"];
   "ROLE-004" -> "SCR-011" [label="AUTHORIZES" style=dotted color="#2e7d32"];
   "ROLE-004" -> "SCR-012" [label="AUTHORIZES" style=dotted color="#2e7d32"];
   "ROLE-004" -> "SCR-013" [label="AUTHORIZES" style=dotted color="#2e7d32"];
@@ -10026,6 +10102,7 @@ digraph TalentSphere {
   "SCR-013" -> "INT-097" [label="CONTAINS" style=solid color="#9e9e9e"];
   "SCR-013" -> "INT-245" [label="CONTAINS" style=solid color="#9e9e9e"];
   "SCR-013" -> "INT-246" [label="CONTAINS" style=solid color="#9e9e9e"];
+  "SCR-013" -> "INT-249" [label="CONTAINS" style=solid color="#9e9e9e"];
   "SCR-013" -> "COMP-013" [label="DEPENDS_ON" style=dashed color="#546e7a"];
   "SCR-013" -> "COMP-016" [label="DEPENDS_ON" style=dashed color="#546e7a"];
   "SCR-013" -> "COMP-017" [label="DEPENDS_ON" style=dashed color="#546e7a"];
@@ -10039,6 +10116,7 @@ digraph TalentSphere {
   "SCR-013" -> "COMP-028" [label="DEPENDS_ON" style=dashed color="#546e7a"];
   "SCR-013" -> "COMP-029" [label="DEPENDS_ON" style=dashed color="#546e7a"];
   "SCR-013" -> "COMP-037" [label="DEPENDS_ON" style=dashed color="#546e7a"];
+  "SCR-013" -> "COMP-038" [label="DEPENDS_ON" style=dashed color="#546e7a"];
   "SCR-013" -> "COMP-039" [label="DEPENDS_ON" style=dashed color="#546e7a"];
   "SCR-013" -> "COMP-040" [label="DEPENDS_ON" style=dashed color="#546e7a"];
   "SCR-013" -> "COMP-041" [label="DEPENDS_ON" style=dashed color="#546e7a"];
@@ -10047,6 +10125,7 @@ digraph TalentSphere {
   "SCR-013" -> "TEST-178" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "SCR-013" -> "TEST-194" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "SCR-013" -> "TEST-195" [label="TESTED_BY" style=dotted color="#9e9e9e"];
+  "SCR-013" -> "TEST-209" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "SCR-013" -> "TEST-220" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "SCR-013" -> "TEST-222" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "SCR-013" -> "TEST-258" [label="TESTED_BY" style=dotted color="#9e9e9e"];
@@ -10266,6 +10345,7 @@ digraph TalentSphere {
   "SCR-024" -> "COMP-040" [label="DEPENDS_ON" style=dashed color="#546e7a"];
   "SCR-024" -> "COMP-041" [label="DEPENDS_ON" style=dashed color="#546e7a"];
   "SCR-024" -> "SCR-023" [label="NAVIGATES_TO" style=solid color="#1565c0" arrowhead=open];
+  "SCR-024" -> "TEST-192" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "SCR-025" -> "API-022" [label="CALLS" style=solid color="#e65100"];
   "SCR-025" -> "API-026" [label="CALLS" style=solid color="#e65100"];
   "SCR-025" -> "API-027" [label="CALLS" style=solid color="#e65100"];
@@ -10313,6 +10393,7 @@ digraph TalentSphere {
   "SCR-025" -> "COMP-041" [label="DEPENDS_ON" style=dashed color="#546e7a"];
   "SCR-025" -> "COMP-042" [label="DEPENDS_ON" style=dashed color="#546e7a"];
   "SCR-025" -> "SCR-007" [label="NAVIGATES_TO" style=solid color="#1565c0" arrowhead=open];
+  "SCR-025" -> "TEST-162" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "SCR-025" -> "TEST-178" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "SCR-025" -> "TEST-192" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "SCR-025" -> "TEST-197" [label="TESTED_BY" style=dotted color="#9e9e9e"];
@@ -10350,9 +10431,11 @@ digraph TalentSphere {
   "SCR-026" -> "COMP-040" [label="DEPENDS_ON" style=dashed color="#546e7a"];
   "SCR-026" -> "COMP-041" [label="DEPENDS_ON" style=dashed color="#546e7a"];
   "SCR-026" -> "COMP-042" [label="DEPENDS_ON" style=dashed color="#546e7a"];
+  "SCR-026" -> "COMP-044" [label="DEPENDS_ON" style=dashed color="#546e7a"];
   "SCR-026" -> "SCR-007" [label="NAVIGATES_TO" style=solid color="#1565c0" arrowhead=open];
   "SCR-026" -> "SCR-023" [label="NAVIGATES_TO" style=solid color="#1565c0" arrowhead=open];
   "SCR-026" -> "SCR-025" [label="NAVIGATES_TO" style=solid color="#1565c0" arrowhead=open];
+  "SCR-026" -> "TEST-162" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "SCR-026" -> "TEST-192" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "SCR-026" -> "TEST-204" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "SCR-026" -> "TEST-269" [label="TESTED_BY" style=dotted color="#9e9e9e"];
@@ -10449,6 +10532,7 @@ digraph TalentSphere {
   "SCR-032" -> "COMP-041" [label="DEPENDS_ON" style=dashed color="#546e7a"];
   "SCR-032" -> "SCR-013" [label="NAVIGATES_TO" style=solid color="#1565c0" arrowhead=open];
   "SCR-032" -> "TEST-162" [label="TESTED_BY" style=dotted color="#9e9e9e"];
+  "SCR-032" -> "TEST-220" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "SCR-032" -> "TEST-258" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "SCR-032" -> "TEST-275" [label="TESTED_BY" style=dotted color="#9e9e9e"];
   "SCR-033" -> "API-298" [label="CALLS" style=solid color="#e65100"];
