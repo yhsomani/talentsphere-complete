@@ -5,6 +5,10 @@ import {
   markDraftSubmitted,
   type ApplicationDraftVersion,
 } from '../../packages/domain/src/application-drafts.js';
+import {
+  hasActiveApplicationFor,
+  type JobApplication,
+} from '../../packages/domain/src/applications.js';
 
 describe('Domain: Application Draft Autosave & Recovery (F-36, BR-18, SSOT 1015)', () => {
   const candidateId = 'prof_cand_123';
@@ -179,5 +183,71 @@ describe('Domain: Application Draft Autosave & Recovery (F-36, BR-18, SSOT 1015)
         candidateProfileId: 'other_profile',
       })
     ).toThrowError(/Cannot restore an application draft belonging to another candidate/);
+  });
+
+  // GAP-268: once the candidate has an active application to the job, the
+  // draft is closed; a late autosave cannot open a new active draft.
+  it('refuses to save a draft when the candidate has an active application', () => {
+    expect(() =>
+      saveApplicationDraft({
+        candidateId,
+        jobId,
+        actor: candidateActor,
+        coverLetter: 'Late autosave',
+        hasActiveApplication: true,
+      })
+    ).toThrowError(/already applied to this job/);
+  });
+
+  it('saves a draft when the candidate has no active application', () => {
+    const { draft } = saveApplicationDraft({
+      candidateId,
+      jobId,
+      actor: candidateActor,
+      coverLetter: 'Re-applying after a withdrawal',
+      hasActiveApplication: false,
+    });
+    expect(draft.isSubmitted).toBe(false);
+  });
+});
+
+describe('Domain: hasActiveApplicationFor (BR-15)', () => {
+  const app = (status: string, over: Partial<{ jobId: string; candidateId: string }> = {}) => ({
+    jobId: 'job_1',
+    candidateId: 'cand_1',
+    status: status as JobApplication['status'],
+    ...over,
+  });
+
+  it('counts submitted and later live states as active', () => {
+    for (const status of [
+      'submitted',
+      'in_review',
+      'shortlisted',
+      'interviewing',
+      'offered',
+      'hired',
+    ]) {
+      expect(hasActiveApplicationFor([app(status)], 'job_1', 'cand_1')).toBe(true);
+    }
+  });
+
+  it('does not count rejected, withdrawn or expired applications', () => {
+    for (const status of ['rejected', 'withdrawn', 'expired']) {
+      expect(hasActiveApplicationFor([app(status)], 'job_1', 'cand_1')).toBe(false);
+    }
+  });
+
+  it('ignores applications to other jobs and by other candidates', () => {
+    const others = [
+      app('submitted', { jobId: 'job_2' }),
+      app('submitted', { candidateId: 'cand_2' }),
+    ];
+    expect(hasActiveApplicationFor(others, 'job_1', 'cand_1')).toBe(false);
+  });
+
+  it('accepts any iterable, such as a map of applications', () => {
+    const byId = new Map([['a1', app('submitted')]]);
+    expect(hasActiveApplicationFor(byId.values(), 'job_1', 'cand_1')).toBe(true);
   });
 });
