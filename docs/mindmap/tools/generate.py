@@ -412,6 +412,8 @@ api_mods = collections.defaultdict(list)
 for n in apis:
     api_mods[n['module']].append(n)
 n_dur = sum(1 for n in apis if n['durability'] == 'durable')
+n_stl = sum(1 for n in apis if n['durability'] == 'stateless')  # keeps no state (GAP-259)
+n_eph = len(apis) - n_dur - n_stl
 CAP_TYPES = ('API', 'SCR', 'INT', 'COMP', 'RULE', 'DB', 'EXT', 'JOUR', 'SVC', 'INFRA')
 status_dist = collections.Counter(n.get('status') for n in nodes.values() if n['type'] in CAP_TYPES and n.get('status'))
 status_by_type = {t_: collections.Counter(n.get('status') for n in nodes.values() if n['type'] == t_ and n.get('status')) for t_ in CAP_TYPES}
@@ -436,7 +438,7 @@ branches = [
     ('08', 'BUSINESS LOGIC AND DECISION TREES', 'quality/TEST_COVERAGE_MAP.md', [f'{len(rules)} exported domain functions', f'{types["STATE"]} state definitions']),
     ('09', 'FRONTEND ARCHITECTURE', 'architecture/FRONTEND_ARCHITECTURE.md', ['SessionProvider + local state', 'localStorage token', 'service worker PWA']),
     ('10', 'BACKEND ARCHITECTURE', 'architecture/BACKEND_ARCHITECTURE.md', ['Fastify modular monolith', 'storage boundary pg or memory', 'worker with SKIP LOCKED']),
-    ('11', 'API ECOSYSTEM', 'architecture/API_ARCHITECTURE.md', [f'{len(apis)} endpoints', f'{n_dur} durable', f'{len(apis)-n_dur} ephemeral']),
+    ('11', 'API ECOSYSTEM', 'architecture/API_ARCHITECTURE.md', [f'{len(apis)} endpoints', f'{n_dur} durable', f'{n_stl} stateless', f'{n_eph} ephemeral']),
     ('12', 'DATABASE AND DATA', 'data/DATABASE_ENTITY_MAP.md', [f'{len(dbs)} tables', f'{len(A["rls"])} with RLS enabled', f'{len(A["enums"])} enums']),
     ('13', 'COMPLETE DATA FLOW', 'data/END_TO_END_DATA_FLOWS.md', ['route to store to table chains', 'worker email flow']),
     ('14', 'STATE MANAGEMENT AND LIFECYCLE', 'data/END_TO_END_DATA_FLOWS.md', [f'{types["STATE"]} state nodes', 'application and job transition tables']),
@@ -445,7 +447,7 @@ branches = [
     ('17', 'ERROR HANDLING AND EDGE CASES', 'architecture/API_ARCHITECTURE.md', [f'{len(errs)} distinct error branches', 'canonical error envelope']),
     ('18', 'TESTING AND QUALITY', 'quality/TEST_COVERAGE_MAP.md', [f'{len(tests)} test files', f'{sum(n["cases"] for n in tests)} cases']),
     ('19', 'INFRASTRUCTURE AND DEPLOYMENT', 'architecture/BACKEND_ARCHITECTURE.md', [f'{sum(1 for n in nodes.values() if n["type"]=="INFRA" and n["kind"]=="ci-workflow")} CI workflows', 'deploy coolify and oracle']),
-    ('20', 'IMPLEMENTATION GAPS AND DEBT', 'quality/IMPLEMENTATION_GAPS.md', [f'{len(apis)-n_dur} ephemeral endpoints', f'{sum(1 for n in dbs if n["status"]=="NOT_IMPLEMENTED")} schema-only tables']),
+    ('20', 'IMPLEMENTATION GAPS AND DEBT', 'quality/IMPLEMENTATION_GAPS.md', [f'{n_eph} ephemeral endpoints', f'{sum(1 for n in dbs if n["status"]=="NOT_IMPLEMENTED")} schema-only tables']),
 ]
 mmd = ['mindmap', '  root((COMPLETE PROJECT ECOSYSTEM))']
 for bid, title, art, kids in branches:
@@ -557,8 +559,8 @@ Confidence (same node types): {', '.join(f'{k} {v}' for k, v in conf_dist.most_c
 
 ## 6. Modules at a glance
 
-{table(['API module', 'Endpoints', 'Durable', 'Ephemeral', 'Auth: public/optional/required', 'Tested (path-level)', 'Web-called', 'ID'], [
-    [m, len(v), sum(1 for n in v if n['durability']=='durable'), sum(1 for n in v if n['durability']!='durable'),
+{table(['API module', 'Endpoints', 'Durable', 'Stateless', 'Ephemeral', 'Auth: public/optional/required', 'Tested (path-level)', 'Web-called', 'ID'], [
+    [m, len(v), sum(1 for n in v if n['durability']=='durable'), sum(1 for n in v if n['durability']=='stateless'), sum(1 for n in v if n['durability']=='ephemeral'),
      f"{sum(1 for n in v if n['auth'].startswith('public'))}/{sum(1 for n in v if n['auth']=='session-optional')}/{sum(1 for n in v if n['auth']=='session-required')}",
      sum(1 for n in v if n.get('tests')), sum(1 for n in v if n['web_called']),
      next(x['id'] for x in nodes.values() if x['type']=='MOD' and x['name']==f'api/{m}')]
@@ -576,7 +578,7 @@ for m, v in sorted(api_mods.items()):
     scr_seen = set(); rule_seen = set(); store_seen = set(); db_seen = set(); job_seen = set()
     for n in v:
         a = n['id'].replace('-', '_')
-        mark = ':::eph' if n['durability'] != 'durable' else ':::dur'
+        mark = {'durable': ':::dur', 'stateless': ':::stl'}.get(n['durability'], ':::eph')
         lines.append(f'  {a}["{n["id"]}<br/>{mm(n["method"] + " " + n["path"].replace("/api/v1", ""), 46)}"]{mark}')
         for c in ins(n['id'], 'CALLS'):
             cn = nodes[c]
@@ -607,10 +609,11 @@ for m, v in sorted(api_mods.items()):
             if j_ not in job_seen:
                 lines.append(f'  {j_}["{jid}<br/>{mm(nodes[jid]["name"], 34)}"]:::logic'); job_seen.add(j_)
             lines.append(f'  {a} -->|TRIGGERS| {j_}')
-    lines += ['  classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;', '  classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;', '  classDef ui fill:#cfe2ff,stroke:#1565c0;',
+    lines += ['  classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;', '  classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;', '  classDef stl fill:#ffe0b3,stroke:#607d8b,stroke-width:2px;', '  classDef ui fill:#cfe2ff,stroke:#1565c0;',
               '  classDef logic fill:#e1d5f5,stroke:#6a1b9a;', '  classDef data fill:#c8ece8,stroke:#00796b;']
     dur = sum(1 for n in v if n['durability'] == 'durable')
-    mg += [f'## {m} ({mod_id})', '', f'{len(v)} endpoints, {dur} durable, {len(v) - dur} ephemeral. Green border = durable, yellow = ephemeral.', '', '```mermaid', '\n'.join(lines), '```', '']
+    stl = sum(1 for n in v if n['durability'] == 'stateless')
+    mg += [f'## {m} ({mod_id})', '', f'{len(v)} endpoints, {dur} durable, {stl} stateless, {len(v) - dur - stl} ephemeral. Green border = durable, grey = stateless (keeps no state), yellow = ephemeral.', '', '```mermaid', '\n'.join(lines), '```', '']
 w('architecture/MODULE_GRAPHS.md', '\n'.join(mg))
 
 # ---------------------------------------------------------------- feature inventory
@@ -880,7 +883,7 @@ Evidence-based description of what the code does. For the *intended* architectur
 - Fastify 5 modular monolith: `buildApp` in `apps/api/src/server.ts` ({len(read('apps/api/src/server.ts').splitlines()):,} lines) wires hooks and storage, keeps the remaining routes and registers one route module per feature (`apps/api/src/*-routes.ts`, {len(glob.glob('apps/api/src/*-routes.ts'))} files, ADR-022); domain rules are pure functions in `packages/domain/src` ({len(mods_dom)} modules, {len(rules)} exported functions/classes); request/response schemas in `packages/contracts/src/index.ts` ({types['SCH']} schemas).
 - Controllers/handlers/services are not separate layers: a handler parses with a contract schema, calls domain functions, then persists. There is no `controller/service/repository` directory structure.
 - **Persistence boundary** `apps/api/src/storage/index.ts`: mode `pg` (default) or `memory`; no automatic fallback. Core loop entities persist through `persist(...)` → `core-store.ts`; other stores: account metadata, erasure requests, saved searches, saved jobs, admin audit, feature flags, billing, background jobs.
-- **Durable vs ephemeral**: {n_dur} of {len(apis)} endpoints are in `DURABLE_ROUTES`; the other {len(apis) - n_dur} keep state in process memory and are labelled `ephemeral` in a response header (ADR-015).
+- **Durable vs ephemeral**: {n_dur} of {len(apis)} endpoints are in `DURABLE_ROUTES` and {n_stl} in `STATELESS_ROUTES` (they keep no state); the other {n_eph} keep state in process memory and are labelled `ephemeral` in a response header (ADR-015).
 - Auth: self-issued HMAC session tokens (`packages/domain/src/auth.ts`); Supabase Auth is not used.
 
 ## 2. Domain modules (business-rule host)
@@ -1177,7 +1180,7 @@ No line/branch coverage percentages or mutation scores are measured. Accessibili
 """)
 
 # ---------------------------------------------------------------- gaps
-eph = [n for n in apis if n['durability'] != 'durable' and not n['path'].startswith(('/health', '/api/v1/health')) and n['path'] != '/ready']
+eph = [n for n in apis if n['durability'] == 'ephemeral' and not n['path'].startswith(('/health', '/api/v1/health')) and n['path'] != '/ready']
 no_ui = [n for n in apis if not n['web_called'] and not n['path'].startswith(('/health', '/ready', '/api/v1/health'))]
 eph_by_mod = collections.Counter(n['module'] for n in eph)
 dead_rules = [n for n in rules if n['prod_references'] == 0]
@@ -1213,7 +1216,7 @@ Totals: {', '.join(f'{k} {v}' for k, v in status_dist.most_common())}. Confidenc
 
 ## 2. Ephemeral (non-durable) endpoints — {len(eph)} of {len(apis)}
 
-State lives in process memory and is lost on restart; responses carry `x-talentsphere-durability: ephemeral`. Evidence: `apps/api/src/durability.ts` (the code's own list of durable routes; everything else is ephemeral).
+State lives in process memory and is lost on restart; responses carry `x-talentsphere-durability: ephemeral`. Evidence: `apps/api/src/durability.ts` (the code's own lists of durable and stateless routes; everything else is ephemeral).
 
 {table(['Module', 'Ephemeral endpoints'], [[k, v] for k, v in eph_by_mod.most_common()])}
 
@@ -1396,7 +1399,7 @@ The full register is [`EVIDENCE_REGISTER.csv`](EVIDENCE_REGISTER.csv): **{n_ev_r
 
 | # | Finding | Evidence | Confidence |
 | --- | --- | --- | --- |
-| 1 | {n_dur} of {len(apis)} endpoint registrations are durable or stateless ({n_durable_keys} keys in `DURABLE_ROUTES` + {n_stateless_keys} in `STATELESS_ROUTES`; 3 billing routes are registered twice); the rest are in-memory | `apps/api/src/durability.ts` | MEDIUM |
+| 1 | {n_dur + n_stl} of {len(apis)} endpoint registrations are durable ({n_dur}) or stateless ({n_stl}) ({n_durable_keys} keys in `DURABLE_ROUTES` + {n_stateless_keys} in `STATELESS_ROUTES`; 3 billing routes are registered twice); the rest are in-memory | `apps/api/src/durability.ts` | MEDIUM |
 | 2 | Worker performs real work for 2 of {len(job_rows)} dispatch kinds | `apps/worker/src/index.ts` claimHandlers | MEDIUM |
 | 3 | {len(unused)} of {len(dbs)} tables have no SQL consumer in source | graph `DB` nodes, `NOT_IMPLEMENTED` | LOW |
 | 4 | Browser route guard checks token presence only | `apps/web/src/App.tsx` `RequireAuth` | MEDIUM |
@@ -1520,7 +1523,7 @@ All numbers are computed from the generated graph (`master/MASTER_PROJECT_GRAPH.
 | 7 | User journeys | {len(jours)} executable (one per e2e test) + {len(docj)} documented targets | `JOUR-` and `J-` nodes |
 | 8 | Screens | {len(scrs)} | `SCR-` nodes |
 | 9 | Interactions | {len(ints)} | `INT-` nodes |
-| 10 | APIs | {len(apis)} ({n_dur} durable, {len(apis) - n_dur} ephemeral) | `API-` nodes |
+| 10 | APIs | {len(apis)} ({n_dur} durable, {n_stl} stateless, {n_eph} ephemeral) | `API-` nodes |
 | 11 | Database entities | {len(dbs)} tables | `DB-` nodes |
 | 12 | Business rules | {len(rules)} exported domain functions/classes | `RULE-` nodes |
 | 13 | Cross-connections | {tot_cross:,} non-hierarchy edges ({len(edges):,} total incl. {len(edges) - tot_cross:,} CONTAINS) | edges |

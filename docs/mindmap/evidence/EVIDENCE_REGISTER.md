@@ -13,7 +13,7 @@ The full register is [`EVIDENCE_REGISTER.csv`](EVIDENCE_REGISTER.csv): **3,036 r
 
 | # | Finding | Evidence | Confidence |
 | --- | --- | --- | --- |
-| 1 | 195 of 300 endpoint registrations are durable or stateless (180 keys in `DURABLE_ROUTES` + 12 in `STATELESS_ROUTES`; 3 billing routes are registered twice); the rest are in-memory | `apps/api/src/durability.ts` | MEDIUM |
+| 1 | 195 of 300 endpoint registrations are durable (183) or stateless (12) (180 keys in `DURABLE_ROUTES` + 12 in `STATELESS_ROUTES`; 3 billing routes are registered twice); the rest are in-memory | `apps/api/src/durability.ts` | MEDIUM |
 | 2 | Worker performs real work for 2 of 46 dispatch kinds | `apps/worker/src/index.ts` claimHandlers | MEDIUM |
 | 3 | 47 of 118 tables have no SQL consumer in source | graph `DB` nodes, `NOT_IMPLEMENTED` | LOW |
 | 4 | Browser route guard checks token presence only | `apps/web/src/App.tsx` `RequireAuth` | MEDIUM |

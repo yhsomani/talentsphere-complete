@@ -933,9 +933,9 @@ Chain = callers (interactions/screens/components) → endpoint → rules → sto
 
 | API | Endpoint | Callers | Rules | Stores | Tables (persist kinds) | Durability | Tests |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| API-001 | GET /health |  | 0 |  |  | durable | 6 |
-| API-002 | GET /ready |  | 0 |  |  | durable | 2 |
-| API-003 | GET /api/v1/health |  | 1 | core-store.ts, feature-flag-store.ts |  | durable | 6 |
+| API-001 | GET /health |  | 0 |  |  | stateless | 6 |
+| API-002 | GET /ready |  | 0 |  |  | stateless | 2 |
+| API-003 | GET /api/v1/health |  | 1 | core-store.ts, feature-flag-store.ts |  | stateless | 6 |
 | API-004 | GET /api/v1/feature-flags |  | 10 | feature-flag-store.ts |  | durable | 5 |
 | API-005 | POST /api/v1/auth/register | INT-205, SCR-003 | 4 | core-store.ts | users, profiles | durable | 155 |
 | API-006 | POST /api/v1/auth/login | INT-150, SCR-002 | 7 | core-store.ts | users | durable | 45 |
@@ -1001,7 +1001,7 @@ Chain = callers (interactions/screens/components) → endpoint → rules → sto
 | API-220 | POST /api/v1/billing/checkout |  | 0 |  |  | durable | 2 |
 | API-221 | POST /api/v1/billing/portal |  | 0 |  |  | durable | 0 |
 | API-222 | POST /api/v1/billing/stripe-webhook |  | 2 | billing-store.ts |  | durable | 3 |
-| API-223 | GET /api/v1/billing/plans | COMP-012 | 0 |  |  | durable | 6 |
+| API-223 | GET /api/v1/billing/plans | COMP-012 | 0 |  |  | stateless | 6 |
 | API-224 | GET /api/v1/billing/subscription | COMP-012 | 1 | billing-store.ts |  | durable | 6 |
 | API-225 | POST /api/v1/billing/subscribe |  | 2 | billing-store.ts |  | durable | 3 |
 | API-226 | POST /api/v1/billing/cancel |  | 3 | billing-store.ts |  | durable | 1 |
@@ -1013,9 +1013,9 @@ Chain = callers (interactions/screens/components) → endpoint → rules → sto
 | API-232 | GET /api/v1/admin/feature-flags |  | 1 | feature-flag-store.ts |  | durable | 2 |
 | API-233 | PUT /api/v1/admin/feature-flags/:key |  | 3 | core-store.ts, feature-flag-store.ts |  | durable | 3 |
 | API-234 | GET /api/v1/admin/audit-logs | SCR-028 | 1 | admin-audit-store.ts |  | durable | 2 |
-| API-235 | GET /api/v1/admin/health-diagnostics | INT-046, SCR-028 | 2 | background-jobs.ts |  | durable | 6 |
+| API-235 | GET /api/v1/admin/health-diagnostics | INT-046, SCR-028 | 2 | background-jobs.ts |  | stateless | 6 |
 | API-236 | POST /api/v1/admin/maintenance | INT-047, SCR-028 | 3 | core-store.ts, feature-flag-store.ts |  | durable | 3 |
-| API-242 | POST /api/v1/moderation/scan |  | 1 |  |  | durable | 3 |
+| API-242 | POST /api/v1/moderation/scan |  | 1 |  |  | stateless | 3 |
 | API-243 | POST /api/v1/moderation/reports |  | 1 |  |  | durable | 6 |
 | API-244 | GET /api/v1/moderation/reports/my |  | 0 |  |  | durable | 5 |
 | API-245 | GET /api/v1/moderation/reports |  | 1 |  |  | durable | 5 |
@@ -1033,7 +1033,7 @@ Chain = callers (interactions/screens/components) → endpoint → rules → sto
 | API-276 | GET /api/v1/candidates/:candidateId/work-history | INT-060, INT-081, INT-090, INT-249 … | 0 |  |  | durable | 11 |
 | API-277 | GET /api/v1/candidates/:candidateId/work-history-graph |  | 1 |  |  | durable | 3 |
 | API-278 | DELETE /api/v1/candidates/work-history/:id | INT-246, SCR-013 | 1 | core-store.ts, background-jobs.ts | verified_work_histories | durable | 2 |
-| API-279 | GET /api/v1/internal/worker-jobs |  | 0 | background-jobs.ts |  | durable | 24 |
+| API-279 | GET /api/v1/internal/worker-jobs |  | 0 | background-jobs.ts |  | stateless | 24 |
 | API-280 | POST /api/v1/billing/checkout | COMP-012, INT-026 | 1 |  |  | durable | 2 |
 | API-281 | POST /api/v1/billing/portal | COMP-012, INT-027 | 1 |  |  | durable | 0 |
 | API-282 | POST /api/v1/billing/stripe-webhook |  | 0 |  |  | durable | 3 |
@@ -1080,7 +1080,7 @@ Chain = callers (interactions/screens/components) → endpoint → rules → sto
 | API-164 | GET /api/v1/career/benchmarks |  | 2 |  |  | ephemeral | 4 |
 | API-165 | POST /api/v1/career/transition-probability |  | 1 |  |  | ephemeral | 3 |
 | API-166 | GET /api/v1/career/pathways |  | 2 |  |  | ephemeral | 3 |
-| API-167 | POST /api/v1/career/milestones/readiness | INT-061, SCR-021 | 2 |  |  | durable | 3 |
+| API-167 | POST /api/v1/career/milestones/readiness | INT-061, SCR-021 | 2 |  |  | stateless | 3 |
 | API-091 | GET /api/v1/challenges | INT-058, SCR-027 | 1 |  |  | durable | 4 |
 | API-092 | GET /api/v1/challenges/:id |  | 2 |  |  | durable | 2 |
 | API-093 | POST /api/v1/challenges |  | 2 |  |  | durable | 2 |
@@ -1128,7 +1128,7 @@ Chain = callers (interactions/screens/components) → endpoint → rules → sto
 | API-067 | POST /api/v1/interviews/assessments/:id/join |  | 2 |  |  | durable | 2 |
 | API-068 | POST /api/v1/interviews/assessments/:id/consent |  | 2 |  |  | durable | 2 |
 | API-069 | POST /api/v1/interviews/assessments/:id/end |  | 2 |  |  | durable | 2 |
-| API-070 | POST /api/v1/interviews/assessments/:id/code |  | 2 |  |  | durable | 3 |
+| API-070 | POST /api/v1/interviews/assessments/:id/code |  | 2 |  |  | stateless | 3 |
 | API-071 | POST /api/v1/interviews/assessments/:id/scorecard |  | 3 | core-store.ts | job_applications, application_evidence | durable | 3 |
 | API-072 | POST /api/v1/interviews/assessments/:id/scorecard/compensate |  | 2 |  |  | durable | 2 |
 | API-073 | GET /api/v1/interviews/assessments/:id/scorecards |  | 1 |  |  | durable | 2 |
@@ -1196,9 +1196,9 @@ Chain = callers (interactions/screens/components) → endpoint → rules → sto
 | API-260 | POST /api/v1/jobs/:id/save |  | 1 | saved-job-store.ts |  | durable | 2 |
 | API-261 | DELETE /api/v1/jobs/:id/save |  | 0 | saved-job-store.ts |  | durable | 2 |
 | API-262 | GET /api/v1/jobs/saved |  | 0 | saved-job-store.ts |  | durable | 3 |
-| API-237 | GET /api/v1/search | INT-156, SCR-018 | 7 |  |  | durable | 6 |
-| API-238 | GET /api/v1/search/autocomplete |  | 2 |  |  | durable | 3 |
-| API-239 | GET /api/v1/search/commands |  | 1 |  |  | durable | 3 |
+| API-237 | GET /api/v1/search | INT-156, SCR-018 | 7 |  |  | stateless | 6 |
+| API-238 | GET /api/v1/search/autocomplete |  | 2 |  |  | stateless | 3 |
+| API-239 | GET /api/v1/search/commands |  | 1 |  |  | stateless | 3 |
 | API-240 | GET /api/v1/search/history |  | 0 |  |  | ephemeral | 1 |
 | API-241 | DELETE /api/v1/search/history |  | 0 |  |  | ephemeral | 1 |
 | API-158 | GET /api/v1/skills/forecast/top-growth |  | 2 |  |  | ephemeral | 3 |

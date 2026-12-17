@@ -286,53 +286,53 @@ Confidence (same node types): HIGH 759, MEDIUM 553, LOW 71. `HIGH` = source evid
 
 ## 6. Modules at a glance
 
-| API module | Endpoints | Durable | Ephemeral | Auth: public/optional/required | Tested (path-level) | Web-called | ID |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| jobs | 23 | 22 | 1 | 1/1/21 | 23 | 9 | MOD-060 |
-| skills | 17 | 9 | 8 | 4/1/12 | 17 | 4 | MOD-058 |
-| reputation | 15 | 0 | 15 | 2/1/12 | 15 | 0 | MOD-067 |
-| recruiter | 13 | 0 | 13 | 0/0/13 | 13 | 0 | MOD-084 |
-| interviews | 13 | 13 | 0 | 0/0/13 | 13 | 0 | MOD-066 |
-| billing | 12 | 12 | 0 | 4/0/8 | 10 | 4 | MOD-090 |
-| alumni | 11 | 0 | 11 | 0/0/11 | 11 | 0 | MOD-085 |
-| moderation | 10 | 10 | 0 | 0/0/10 | 10 | 0 | MOD-093 |
-| auth | 8 | 8 | 0 | 4/0/4 | 8 | 8 | MOD-055 |
-| evidence | 8 | 8 | 0 | 1/2/5 | 8 | 2 | MOD-057 |
-| settings | 8 | 7 | 1 | 0/0/8 | 8 | 4 | MOD-089 |
-| admin | 8 | 8 | 0 | 0/0/8 | 8 | 5 | MOD-091 |
-| candidates | 8 | 8 | 0 | 2/0/6 | 8 | 6 | MOD-065 |
-| networking | 8 | 0 | 8 | 0/0/8 | 8 | 0 | MOD-080 |
-| applications | 7 | 4 | 3 | 0/0/7 | 7 | 2 | MOD-063 |
-| courses | 7 | 7 | 0 | 1/1/5 | 7 | 4 | MOD-071 |
-| organizations | 7 | 5 | 2 | 1/0/6 | 7 | 3 | MOD-059 |
-| imports | 7 | 7 | 0 | 0/0/7 | 7 | 7 | MOD-258 |
-| resumes | 7 | 7 | 0 | 0/0/7 | 7 | 2 | MOD-078 |
-| ai | 6 | 0 | 6 | 0/0/6 | 6 | 1 | MOD-069 |
-| career | 6 | 1 | 5 | 3/0/3 | 6 | 1 | MOD-082 |
-| connections | 6 | 6 | 0 | 0/0/6 | 6 | 3 | MOD-079 |
-| job-templates | 6 | 0 | 6 | 0/0/6 | 6 | 0 | MOD-061 |
-| portfolio | 6 | 6 | 0 | 0/2/4 | 6 | 2 | MOD-087 |
-| referrals | 6 | 0 | 6 | 0/0/6 | 6 | 0 | MOD-081 |
-| threads | 5 | 5 | 0 | 0/0/5 | 5 | 4 | MOD-076 |
-| activity | 5 | 0 | 5 | 0/0/5 | 5 | 0 | MOD-086 |
-| challenges | 5 | 5 | 0 | 2/0/3 | 5 | 3 | MOD-068 |
-| files | 5 | 5 | 0 | 3/0/2 | 5 | 4 | MOD-257 |
-| notifications | 5 | 5 | 0 | 0/0/5 | 5 | 3 | MOD-077 |
-| salaries | 5 | 5 | 0 | 2/0/3 | 5 | 0 | MOD-062 |
-| search | 5 | 3 | 2 | 0/3/2 | 5 | 1 | MOD-092 |
-| certificates | 4 | 4 | 0 | 2/0/2 | 4 | 1 | MOD-074 |
-| gamification | 4 | 0 | 4 | 0/0/4 | 4 | 0 | MOD-088 |
-| learning | 4 | 0 | 4 | 2/0/2 | 4 | 0 | MOD-083 |
-| profile | 3 | 3 | 0 | 0/1/2 | 3 | 1 | MOD-056 |
-| analytics | 3 | 0 | 3 | 0/1/2 | 3 | 0 | MOD-094 |
-| goals | 3 | 3 | 0 | 0/0/3 | 3 | 3 | MOD-259 |
-| health | 2 | 2 | 0 | 2/0/0 | 2 | 0 | MOD-052 |
-| ready | 1 | 1 | 0 | 1/0/0 | 1 | 0 | MOD-053 |
-| feature-flags | 1 | 1 | 0 | 0/0/1 | 1 | 0 | MOD-054 |
-| xp | 1 | 0 | 1 | 0/0/1 | 1 | 0 | MOD-070 |
-| modules | 1 | 1 | 0 | 0/0/1 | 1 | 0 | MOD-072 |
-| lessons | 1 | 1 | 0 | 0/0/1 | 1 | 1 | MOD-073 |
-| verify | 1 | 1 | 0 | 1/0/0 | 1 | 1 | MOD-075 |
-| references | 1 | 1 | 0 | 1/0/0 | 1 | 1 | MOD-095 |
-| internal | 1 | 1 | 0 | 1/0/0 | 1 | 0 | MOD-096 |
-| feedback | 1 | 0 | 1 | 1/0/0 | 1 | 0 | MOD-064 |
+| API module | Endpoints | Durable | Stateless | Ephemeral | Auth: public/optional/required | Tested (path-level) | Web-called | ID |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| jobs | 23 | 22 | 0 | 1 | 1/1/21 | 23 | 9 | MOD-060 |
+| skills | 17 | 9 | 0 | 8 | 4/1/12 | 17 | 4 | MOD-058 |
+| reputation | 15 | 0 | 0 | 15 | 2/1/12 | 15 | 0 | MOD-067 |
+| recruiter | 13 | 0 | 0 | 13 | 0/0/13 | 13 | 0 | MOD-084 |
+| interviews | 13 | 12 | 1 | 0 | 0/0/13 | 13 | 0 | MOD-066 |
+| billing | 12 | 11 | 1 | 0 | 4/0/8 | 10 | 4 | MOD-090 |
+| alumni | 11 | 0 | 0 | 11 | 0/0/11 | 11 | 0 | MOD-085 |
+| moderation | 10 | 9 | 1 | 0 | 0/0/10 | 10 | 0 | MOD-093 |
+| auth | 8 | 8 | 0 | 0 | 4/0/4 | 8 | 8 | MOD-055 |
+| evidence | 8 | 8 | 0 | 0 | 1/2/5 | 8 | 2 | MOD-057 |
+| settings | 8 | 7 | 0 | 1 | 0/0/8 | 8 | 4 | MOD-089 |
+| admin | 8 | 7 | 1 | 0 | 0/0/8 | 8 | 5 | MOD-091 |
+| candidates | 8 | 8 | 0 | 0 | 2/0/6 | 8 | 6 | MOD-065 |
+| networking | 8 | 0 | 0 | 8 | 0/0/8 | 8 | 0 | MOD-080 |
+| applications | 7 | 4 | 0 | 3 | 0/0/7 | 7 | 2 | MOD-063 |
+| courses | 7 | 7 | 0 | 0 | 1/1/5 | 7 | 4 | MOD-071 |
+| organizations | 7 | 5 | 0 | 2 | 1/0/6 | 7 | 3 | MOD-059 |
+| imports | 7 | 7 | 0 | 0 | 0/0/7 | 7 | 7 | MOD-258 |
+| resumes | 7 | 7 | 0 | 0 | 0/0/7 | 7 | 2 | MOD-078 |
+| ai | 6 | 0 | 0 | 6 | 0/0/6 | 6 | 1 | MOD-069 |
+| career | 6 | 0 | 1 | 5 | 3/0/3 | 6 | 1 | MOD-082 |
+| connections | 6 | 6 | 0 | 0 | 0/0/6 | 6 | 3 | MOD-079 |
+| job-templates | 6 | 0 | 0 | 6 | 0/0/6 | 6 | 0 | MOD-061 |
+| portfolio | 6 | 6 | 0 | 0 | 0/2/4 | 6 | 2 | MOD-087 |
+| referrals | 6 | 0 | 0 | 6 | 0/0/6 | 6 | 0 | MOD-081 |
+| threads | 5 | 5 | 0 | 0 | 0/0/5 | 5 | 4 | MOD-076 |
+| activity | 5 | 0 | 0 | 5 | 0/0/5 | 5 | 0 | MOD-086 |
+| challenges | 5 | 5 | 0 | 0 | 2/0/3 | 5 | 3 | MOD-068 |
+| files | 5 | 5 | 0 | 0 | 3/0/2 | 5 | 4 | MOD-257 |
+| notifications | 5 | 5 | 0 | 0 | 0/0/5 | 5 | 3 | MOD-077 |
+| salaries | 5 | 5 | 0 | 0 | 2/0/3 | 5 | 0 | MOD-062 |
+| search | 5 | 0 | 3 | 2 | 0/3/2 | 5 | 1 | MOD-092 |
+| certificates | 4 | 4 | 0 | 0 | 2/0/2 | 4 | 1 | MOD-074 |
+| gamification | 4 | 0 | 0 | 4 | 0/0/4 | 4 | 0 | MOD-088 |
+| learning | 4 | 0 | 0 | 4 | 2/0/2 | 4 | 0 | MOD-083 |
+| profile | 3 | 3 | 0 | 0 | 0/1/2 | 3 | 1 | MOD-056 |
+| analytics | 3 | 0 | 0 | 3 | 0/1/2 | 3 | 0 | MOD-094 |
+| goals | 3 | 3 | 0 | 0 | 0/0/3 | 3 | 3 | MOD-259 |
+| health | 2 | 0 | 2 | 0 | 2/0/0 | 2 | 0 | MOD-052 |
+| ready | 1 | 0 | 1 | 0 | 1/0/0 | 1 | 0 | MOD-053 |
+| feature-flags | 1 | 1 | 0 | 0 | 0/0/1 | 1 | 0 | MOD-054 |
+| xp | 1 | 0 | 0 | 1 | 0/0/1 | 1 | 0 | MOD-070 |
+| modules | 1 | 1 | 0 | 0 | 0/0/1 | 1 | 0 | MOD-072 |
+| lessons | 1 | 1 | 0 | 0 | 0/0/1 | 1 | 1 | MOD-073 |
+| verify | 1 | 1 | 0 | 0 | 1/0/0 | 1 | 1 | MOD-075 |
+| references | 1 | 1 | 0 | 0 | 1/0/0 | 1 | 1 | MOD-095 |
+| internal | 1 | 0 | 1 | 0 | 1/0/0 | 1 | 0 | MOD-096 |
+| feedback | 1 | 0 | 0 | 1 | 1/0/0 | 1 | 0 | MOD-064 |

@@ -97,7 +97,17 @@ for f in dom_files:
 
 # ------------------------------------------------------------------ durability
 dur_txt = read('apps/api/src/durability.ts')
-durable = set(re.findall(r"'((?:GET|POST|PUT|PATCH|DELETE) /[^']+)'", dur_txt))
+# DURABLE_ROUTES persist to PostgreSQL; STATELESS_ROUTES keep no state at all.
+# Both are excluded from the ephemeral label, but they are different facts, so
+# they are parsed separately (GAP-259).
+_stateless_at = dur_txt.find('export const STATELESS_ROUTES')
+if _stateless_at < 0:
+    raise SystemExit('durability.ts: STATELESS_ROUTES not found')
+_route_lit = r"'((?:GET|POST|PUT|PATCH|DELETE) /[^']+)'"
+durable = set(re.findall(_route_lit, dur_txt[:_stateless_at]))
+stateless = set(re.findall(_route_lit, dur_txt[_stateless_at:]))
+if durable & stateless:
+    raise SystemExit(f'durability.ts: routes in both sets: {sorted(durable & stateless)}')
 
 # ------------------------------------------------------------------ API routes
 # server.ts keeps the remaining routes; ADR-022 moves one feature per file into
@@ -199,7 +209,7 @@ for f in srv_files:
                  section=sec, section_line=sec_ln, comment=desc, auth=auth, roles=role_checks, guards=guards,
                  schemas=sch, rules=used_rules, persist_kinds=persist_kinds, store_calls=[f'{a}.{b}' for a, b in store_calls],
                  errors=err_msgs, statuses=statuses, rate_limit=has_rl, idempotency=idem, todo=todo, fids=fids,
-                 durable=key in durable, lines=body.count('\n') + 1, key=key, dispatches=dispatches, env_gated=env_gated)
+                 durable=key in durable, stateless=key in stateless, lines=body.count('\n') + 1, key=key, dispatches=dispatches, env_gated=env_gated)
         routes.append(r)
 
 _seen = collections.Counter(r['key'] for r in routes)
@@ -235,7 +245,7 @@ for r in routes:
         feat_nodes[fk] = add_node('FEAT', f'api/{fk}', module=first, evidence=[ev(r['file'], r['line'])])
         add_edge(mod_nodes[first], 'CONTAINS', feat_nodes[fk])
     sid = add_node('API', r['key'], method=r['method'], path=r['path'], purpose=r['comment'] or None,
-                   auth=r['auth'], roles=r['roles'], guards=r['guards'], durability='durable' if r['durable'] else 'ephemeral',
+                   auth=r['auth'], roles=r['roles'], guards=r['guards'], durability='durable' if r['durable'] else ('stateless' if r['stateless'] else 'ephemeral'),
                    rate_limit=r['rate_limit'], idempotency=r['idempotency'], variant=r['variant'], env_gated=r['env_gated'], section=r['section'], module=first, feature=fk,
                    evidence=[ev(r['file'], r['line'], r['key'])])
     r['id'] = sid
@@ -991,7 +1001,7 @@ def route_status(r):
         notes.append('contains TODO/placeholder/mock marker in handler')
     if not has_logic:
         status = 'UNKNOWN'; conf = 'LOW'; notes.append('handler has no detectable logic, schema, store or rule call')
-    if not r['durable'] and not r['path'].startswith('/health') and r['path'] not in ('/ready',) and 'health' not in r['path']:
+    if not r['durable'] and not r['stateless'] and not r['path'].startswith('/health') and r['path'] not in ('/ready',) and 'health' not in r['path']:
         notes.append('ephemeral: state held in process memory')
     return status, conf, notes
 
@@ -1010,7 +1020,7 @@ json.dump(dict(nodes=list(nodes.values()), edges=edges), open(os.path.join(OUT, 
 aux = dict(nav_sets=nav_sets, undeclared_dispatch=undeclared_dispatch, kind_tables={k:{t:sorted(v) for t,v in d.items()} for k,d in kind_tables.items()}, state_edges=state_edges, routes=routes, routes_web=routes_web, web_calls=web_calls, bad_calls=bad_calls, unresolved_nav=unresolved_nav,
            interactions=interactions, screen_detail={k: v['detail'] for k, v in screens.items()},
            tables={k: dict(cols=table_cols[k]) for k in table_cols}, rls=sorted(rls_tables), triggers=triggers, functions=functions, views=views,
-           enums=enums, env_vars=env_vars, dispatch_kinds=dispatch_kinds, email_templates=email_templates, durable=sorted(durable),
+           enums=enums, env_vars=env_vars, dispatch_kinds=dispatch_kinds, email_templates=email_templates, durable=sorted(durable), stateless=sorted(stateless),
            br_cites={k: sorted(v) for k, v in br_cites.items()}, test_cases={f: v['cases'] for f, v in test_info.items()},
            table_use={k: {v: sorted(fs) for v, fs in d.items()} for k, d in table_use.items()},
            screens={k: dict(id=v['id'], route=v['route'], file=v['file'], guarded=v['guarded']) for k, v in screens.items()},

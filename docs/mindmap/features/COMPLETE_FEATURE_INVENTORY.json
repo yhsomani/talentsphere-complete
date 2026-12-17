@@ -3617,7 +3617,7 @@
     "TEST-151",
     "TEST-161"
    ],
-   "durability": "durable",
+   "durability": "stateless",
    "rate_limit_override": true
   },
   {
@@ -3664,7 +3664,7 @@
     "TEST-087",
     "TEST-161"
    ],
-   "durability": "durable",
+   "durability": "stateless",
    "rate_limit_override": true
   },
   {
@@ -3723,7 +3723,7 @@
     "TEST-151",
     "TEST-161"
    ],
-   "durability": "durable",
+   "durability": "stateless",
    "rate_limit_override": true
   },
   {
@@ -8254,7 +8254,7 @@
     "TEST-177",
     "TEST-183"
    ],
-   "durability": "durable",
+   "durability": "stateless",
    "rate_limit_override": false
   },
   {
@@ -8958,7 +8958,7 @@
     "TEST-141",
     "TEST-183"
    ],
-   "durability": "durable",
+   "durability": "stateless",
    "rate_limit_override": false
   },
   {
@@ -9072,7 +9072,7 @@
     "TEST-193",
     "TEST-289"
    ],
-   "durability": "durable",
+   "durability": "stateless",
    "rate_limit_override": true
   },
   {
@@ -10220,7 +10220,7 @@
     "TEST-270",
     "TEST-279"
    ],
-   "durability": "durable",
+   "durability": "stateless",
    "rate_limit_override": false
   },
   {
@@ -12821,7 +12821,7 @@
     "TEST-173",
     "TEST-174"
    ],
-   "durability": "durable",
+   "durability": "stateless",
    "rate_limit_override": false
   },
   {
@@ -15559,7 +15559,7 @@
     "TEST-142",
     "TEST-216"
    ],
-   "durability": "durable",
+   "durability": "stateless",
    "rate_limit_override": false
   },
   {
@@ -19461,7 +19461,7 @@
     "TEST-218",
     "TEST-279"
    ],
-   "durability": "durable",
+   "durability": "stateless",
    "rate_limit_override": false
   },
   {
@@ -19518,7 +19518,7 @@
     "TEST-145",
     "TEST-218"
    ],
-   "durability": "durable",
+   "durability": "stateless",
    "rate_limit_override": false
   },
   {
@@ -19569,7 +19569,7 @@
     "TEST-145",
     "TEST-183"
    ],
-   "durability": "durable",
+   "durability": "stateless",
    "rate_limit_override": false
   },
   {

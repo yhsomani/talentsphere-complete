@@ -4,7 +4,7 @@ One diagram per API module: screens that call it, its endpoints, the domain rule
 
 ## activity (MOD-086)
 
-5 endpoints, 0 durable, 5 ephemeral. Green border = durable, yellow = ephemeral.
+5 endpoints, 0 durable, 0 stateless, 5 ephemeral. Green border = durable, grey = stateless (keeps no state), yellow = ephemeral.
 
 ```mermaid
 flowchart LR
@@ -28,6 +28,7 @@ flowchart LR
   API_200 -->|CALLS| RULE_004
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
+  classDef stl fill:#ffe0b3,stroke:#607d8b,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
   classDef logic fill:#e1d5f5,stroke:#6a1b9a;
   classDef data fill:#c8ece8,stroke:#00796b;
@@ -35,7 +36,7 @@ flowchart LR
 
 ## admin (MOD-091)
 
-8 endpoints, 8 durable, 0 ephemeral. Green border = durable, yellow = ephemeral.
+8 endpoints, 7 durable, 1 stateless, 0 ephemeral. Green border = durable, grey = stateless (keeps no state), yellow = ephemeral.
 
 ```mermaid
 flowchart LR
@@ -83,7 +84,7 @@ flowchart LR
   API_234 -->|CALLS| RULE_005
   SVC_047["SVC-047<br/>admin-audit-store.ts"]:::logic
   API_234 -->|CALLS| SVC_047
-  API_235["API-235<br/>GET /admin/health-diagnostics"]:::dur
+  API_235["API-235<br/>GET /admin/health-diagnostics"]:::stl
   SCR_028 -->|CALLS| API_235
   API_235 -->|CALLS| RULE_005
   RULE_006["RULE-006<br/>computeSystemHealth"]:::logic
@@ -100,6 +101,7 @@ flowchart LR
   API_236 -->|CALLS| SVC_051
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
+  classDef stl fill:#ffe0b3,stroke:#607d8b,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
   classDef logic fill:#e1d5f5,stroke:#6a1b9a;
   classDef data fill:#c8ece8,stroke:#00796b;
@@ -107,7 +109,7 @@ flowchart LR
 
 ## ai (MOD-069)
 
-6 endpoints, 0 durable, 6 ephemeral. Green border = durable, yellow = ephemeral.
+6 endpoints, 0 durable, 0 stateless, 6 ephemeral. Green border = durable, grey = stateless (keeps no state), yellow = ephemeral.
 
 ```mermaid
 flowchart LR
@@ -142,6 +144,7 @@ flowchart LR
   API_126 -->|CALLS| RULE_011
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
+  classDef stl fill:#ffe0b3,stroke:#607d8b,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
   classDef logic fill:#e1d5f5,stroke:#6a1b9a;
   classDef data fill:#c8ece8,stroke:#00796b;
@@ -149,7 +152,7 @@ flowchart LR
 
 ## alumni (MOD-085)
 
-11 endpoints, 0 durable, 11 ephemeral. Green border = durable, yellow = ephemeral.
+11 endpoints, 0 durable, 0 stateless, 11 ephemeral. Green border = durable, grey = stateless (keeps no state), yellow = ephemeral.
 
 ```mermaid
 flowchart LR
@@ -200,6 +203,7 @@ flowchart LR
   API_195["API-195<br/>GET /alumni/mentorship/my"]:::eph
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
+  classDef stl fill:#ffe0b3,stroke:#607d8b,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
   classDef logic fill:#e1d5f5,stroke:#6a1b9a;
   classDef data fill:#c8ece8,stroke:#00796b;
@@ -207,7 +211,7 @@ flowchart LR
 
 ## analytics (MOD-094)
 
-3 endpoints, 0 durable, 3 ephemeral. Green border = durable, yellow = ephemeral.
+3 endpoints, 0 durable, 0 stateless, 3 ephemeral. Green border = durable, grey = stateless (keeps no state), yellow = ephemeral.
 
 ```mermaid
 flowchart LR
@@ -227,6 +231,7 @@ flowchart LR
   API_270 -->|CALLS| RULE_032
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
+  classDef stl fill:#ffe0b3,stroke:#607d8b,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
   classDef logic fill:#e1d5f5,stroke:#6a1b9a;
   classDef data fill:#c8ece8,stroke:#00796b;
@@ -234,7 +239,7 @@ flowchart LR
 
 ## applications (MOD-063)
 
-7 endpoints, 4 durable, 3 ephemeral. Green border = durable, yellow = ephemeral.
+7 endpoints, 4 durable, 0 stateless, 3 ephemeral. Green border = durable, grey = stateless (keeps no state), yellow = ephemeral.
 
 ```mermaid
 flowchart LR
@@ -300,6 +305,7 @@ flowchart LR
   API_054 -->|CALLS| RULE_088
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
+  classDef stl fill:#ffe0b3,stroke:#607d8b,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
   classDef logic fill:#e1d5f5,stroke:#6a1b9a;
   classDef data fill:#c8ece8,stroke:#00796b;
@@ -307,7 +313,7 @@ flowchart LR
 
 ## auth (MOD-055)
 
-8 endpoints, 8 durable, 0 ephemeral. Green border = durable, yellow = ephemeral.
+8 endpoints, 8 durable, 0 stateless, 0 ephemeral. Green border = durable, grey = stateless (keeps no state), yellow = ephemeral.
 
 ```mermaid
 flowchart LR
@@ -392,6 +398,7 @@ flowchart LR
   API_010["API-010<br/>GET /auth/session"]:::dur
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
+  classDef stl fill:#ffe0b3,stroke:#607d8b,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
   classDef logic fill:#e1d5f5,stroke:#6a1b9a;
   classDef data fill:#c8ece8,stroke:#00796b;
@@ -399,7 +406,7 @@ flowchart LR
 
 ## billing (MOD-090)
 
-12 endpoints, 12 durable, 0 ephemeral. Green border = durable, yellow = ephemeral.
+12 endpoints, 11 durable, 1 stateless, 0 ephemeral. Green border = durable, grey = stateless (keeps no state), yellow = ephemeral.
 
 ```mermaid
 flowchart LR
@@ -412,7 +419,7 @@ flowchart LR
   API_222 -->|CALLS| RULE_076
   SVC_048["SVC-048<br/>billing-store.ts"]:::logic
   API_222 -->|CALLS| SVC_048
-  API_223["API-223<br/>GET /billing/plans"]:::dur
+  API_223["API-223<br/>GET /billing/plans"]:::stl
   COMP_012["COMP-012<br/>PaidPlans"]:::ui
   COMP_012 -->|CALLS| API_223
   API_224["API-224<br/>GET /billing/subscription"]:::dur
@@ -451,6 +458,7 @@ flowchart LR
   API_282["API-282<br/>POST /billing/stripe-webhook"]:::dur
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
+  classDef stl fill:#ffe0b3,stroke:#607d8b,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
   classDef logic fill:#e1d5f5,stroke:#6a1b9a;
   classDef data fill:#c8ece8,stroke:#00796b;
@@ -458,7 +466,7 @@ flowchart LR
 
 ## candidates (MOD-065)
 
-8 endpoints, 8 durable, 0 ephemeral. Green border = durable, yellow = ephemeral.
+8 endpoints, 8 durable, 0 stateless, 0 ephemeral. Green border = durable, grey = stateless (keeps no state), yellow = ephemeral.
 
 ```mermaid
 flowchart LR
@@ -544,6 +552,7 @@ flowchart LR
   API_060 -->|CALLS| RULE_319
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
+  classDef stl fill:#ffe0b3,stroke:#607d8b,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
   classDef logic fill:#e1d5f5,stroke:#6a1b9a;
   classDef data fill:#c8ece8,stroke:#00796b;
@@ -551,7 +560,7 @@ flowchart LR
 
 ## career (MOD-082)
 
-6 endpoints, 1 durable, 5 ephemeral. Green border = durable, yellow = ephemeral.
+6 endpoints, 0 durable, 1 stateless, 5 ephemeral. Green border = durable, grey = stateless (keeps no state), yellow = ephemeral.
 
 ```mermaid
 flowchart LR
@@ -576,7 +585,7 @@ flowchart LR
   API_166 -->|CALLS| RULE_081
   RULE_082["RULE-082<br/>projectSalaryTrajectory"]:::logic
   API_166 -->|CALLS| RULE_082
-  API_167["API-167<br/>POST /career/milestones/readiness"]:::dur
+  API_167["API-167<br/>POST /career/milestones/readiness"]:::stl
   SCR_021["SCR-021<br/>/career"]:::ui
   SCR_021 -->|CALLS| API_167
   RULE_083["RULE-083<br/>evaluateMilestoneReadiness"]:::logic
@@ -584,6 +593,7 @@ flowchart LR
   API_167 -->|CALLS| RULE_088
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
+  classDef stl fill:#ffe0b3,stroke:#607d8b,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
   classDef logic fill:#e1d5f5,stroke:#6a1b9a;
   classDef data fill:#c8ece8,stroke:#00796b;
@@ -591,7 +601,7 @@ flowchart LR
 
 ## certificates (MOD-074)
 
-4 endpoints, 4 durable, 0 ephemeral. Green border = durable, yellow = ephemeral.
+4 endpoints, 4 durable, 0 stateless, 0 ephemeral. Green border = durable, grey = stateless (keeps no state), yellow = ephemeral.
 
 ```mermaid
 flowchart LR
@@ -628,6 +638,7 @@ flowchart LR
   API_111 -->|TRIGGERS| SVC_020
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
+  classDef stl fill:#ffe0b3,stroke:#607d8b,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
   classDef logic fill:#e1d5f5,stroke:#6a1b9a;
   classDef data fill:#c8ece8,stroke:#00796b;
@@ -635,7 +646,7 @@ flowchart LR
 
 ## challenges (MOD-068)
 
-5 endpoints, 5 durable, 0 ephemeral. Green border = durable, yellow = ephemeral.
+5 endpoints, 5 durable, 0 stateless, 0 ephemeral. Green border = durable, grey = stateless (keeps no state), yellow = ephemeral.
 
 ```mermaid
 flowchart LR
@@ -672,6 +683,7 @@ flowchart LR
   API_095 -->|TRIGGERS| SVC_020
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
+  classDef stl fill:#ffe0b3,stroke:#607d8b,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
   classDef logic fill:#e1d5f5,stroke:#6a1b9a;
   classDef data fill:#c8ece8,stroke:#00796b;
@@ -679,7 +691,7 @@ flowchart LR
 
 ## connections (MOD-079)
 
-6 endpoints, 6 durable, 0 ephemeral. Green border = durable, yellow = ephemeral.
+6 endpoints, 6 durable, 0 stateless, 0 ephemeral. Green border = durable, grey = stateless (keeps no state), yellow = ephemeral.
 
 ```mermaid
 flowchart LR
@@ -720,6 +732,7 @@ flowchart LR
   API_139 -->|TRIGGERS| SVC_015
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
+  classDef stl fill:#ffe0b3,stroke:#607d8b,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
   classDef logic fill:#e1d5f5,stroke:#6a1b9a;
   classDef data fill:#c8ece8,stroke:#00796b;
@@ -727,7 +740,7 @@ flowchart LR
 
 ## courses (MOD-071)
 
-7 endpoints, 7 durable, 0 ephemeral. Green border = durable, yellow = ephemeral.
+7 endpoints, 7 durable, 0 stateless, 0 ephemeral. Green border = durable, grey = stateless (keeps no state), yellow = ephemeral.
 
 ```mermaid
 flowchart LR
@@ -763,6 +776,7 @@ flowchart LR
   API_105 -->|CALLS| RULE_137
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
+  classDef stl fill:#ffe0b3,stroke:#607d8b,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
   classDef logic fill:#e1d5f5,stroke:#6a1b9a;
   classDef data fill:#c8ece8,stroke:#00796b;
@@ -770,7 +784,7 @@ flowchart LR
 
 ## evidence (MOD-057)
 
-8 endpoints, 8 durable, 0 ephemeral. Green border = durable, yellow = ephemeral.
+8 endpoints, 8 durable, 0 stateless, 0 ephemeral. Green border = durable, grey = stateless (keeps no state), yellow = ephemeral.
 
 ```mermaid
 flowchart LR
@@ -836,6 +850,7 @@ flowchart LR
   API_021 -->|CALLS| RULE_103
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
+  classDef stl fill:#ffe0b3,stroke:#607d8b,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
   classDef logic fill:#e1d5f5,stroke:#6a1b9a;
   classDef data fill:#c8ece8,stroke:#00796b;
@@ -843,7 +858,7 @@ flowchart LR
 
 ## feature-flags (MOD-054)
 
-1 endpoints, 1 durable, 0 ephemeral. Green border = durable, yellow = ephemeral.
+1 endpoints, 1 durable, 0 stateless, 0 ephemeral. Green border = durable, grey = stateless (keeps no state), yellow = ephemeral.
 
 ```mermaid
 flowchart LR
@@ -864,6 +879,7 @@ flowchart LR
   API_004 -->|CALLS| SVC_051
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
+  classDef stl fill:#ffe0b3,stroke:#607d8b,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
   classDef logic fill:#e1d5f5,stroke:#6a1b9a;
   classDef data fill:#c8ece8,stroke:#00796b;
@@ -871,7 +887,7 @@ flowchart LR
 
 ## feedback (MOD-064)
 
-1 endpoints, 0 durable, 1 ephemeral. Green border = durable, yellow = ephemeral.
+1 endpoints, 0 durable, 0 stateless, 1 ephemeral. Green border = durable, grey = stateless (keeps no state), yellow = ephemeral.
 
 ```mermaid
 flowchart LR
@@ -880,6 +896,7 @@ flowchart LR
   API_057 -->|CALLS| RULE_039
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
+  classDef stl fill:#ffe0b3,stroke:#607d8b,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
   classDef logic fill:#e1d5f5,stroke:#6a1b9a;
   classDef data fill:#c8ece8,stroke:#00796b;
@@ -887,7 +904,7 @@ flowchart LR
 
 ## files (MOD-257)
 
-5 endpoints, 5 durable, 0 ephemeral. Green border = durable, yellow = ephemeral.
+5 endpoints, 5 durable, 0 stateless, 0 ephemeral. Green border = durable, grey = stateless (keeps no state), yellow = ephemeral.
 
 ```mermaid
 flowchart LR
@@ -909,6 +926,7 @@ flowchart LR
   API_289 -->|CALLS| RULE_088
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
+  classDef stl fill:#ffe0b3,stroke:#607d8b,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
   classDef logic fill:#e1d5f5,stroke:#6a1b9a;
   classDef data fill:#c8ece8,stroke:#00796b;
@@ -916,7 +934,7 @@ flowchart LR
 
 ## gamification (MOD-088)
 
-4 endpoints, 0 durable, 4 ephemeral. Green border = durable, yellow = ephemeral.
+4 endpoints, 0 durable, 0 stateless, 4 ephemeral. Green border = durable, grey = stateless (keeps no state), yellow = ephemeral.
 
 ```mermaid
 flowchart LR
@@ -938,6 +956,7 @@ flowchart LR
   API_210 -->|TRIGGERS| SVC_022
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
+  classDef stl fill:#ffe0b3,stroke:#607d8b,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
   classDef logic fill:#e1d5f5,stroke:#6a1b9a;
   classDef data fill:#c8ece8,stroke:#00796b;
@@ -945,7 +964,7 @@ flowchart LR
 
 ## goals (MOD-259)
 
-3 endpoints, 3 durable, 0 ephemeral. Green border = durable, yellow = ephemeral.
+3 endpoints, 3 durable, 0 stateless, 0 ephemeral. Green border = durable, grey = stateless (keeps no state), yellow = ephemeral.
 
 ```mermaid
 flowchart LR
@@ -962,6 +981,7 @@ flowchart LR
   SCR_033 -->|CALLS| API_300
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
+  classDef stl fill:#ffe0b3,stroke:#607d8b,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
   classDef logic fill:#e1d5f5,stroke:#6a1b9a;
   classDef data fill:#c8ece8,stroke:#00796b;
@@ -969,12 +989,12 @@ flowchart LR
 
 ## health (MOD-052)
 
-2 endpoints, 2 durable, 0 ephemeral. Green border = durable, yellow = ephemeral.
+2 endpoints, 0 durable, 2 stateless, 0 ephemeral. Green border = durable, grey = stateless (keeps no state), yellow = ephemeral.
 
 ```mermaid
 flowchart LR
-  API_001["API-001<br/>GET /health"]:::dur
-  API_003["API-003<br/>GET /health"]:::dur
+  API_001["API-001<br/>GET /health"]:::stl
+  API_003["API-003<br/>GET /health"]:::stl
   RULE_088["RULE-088<br/>DomainError"]:::logic
   API_003 -->|CALLS| RULE_088
   SVC_049["SVC-049<br/>core-store.ts"]:::logic
@@ -983,6 +1003,7 @@ flowchart LR
   API_003 -->|CALLS| SVC_051
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
+  classDef stl fill:#ffe0b3,stroke:#607d8b,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
   classDef logic fill:#e1d5f5,stroke:#6a1b9a;
   classDef data fill:#c8ece8,stroke:#00796b;
@@ -990,7 +1011,7 @@ flowchart LR
 
 ## imports (MOD-258)
 
-7 endpoints, 7 durable, 0 ephemeral. Green border = durable, yellow = ephemeral.
+7 endpoints, 7 durable, 0 stateless, 0 ephemeral. Green border = durable, grey = stateless (keeps no state), yellow = ephemeral.
 
 ```mermaid
 flowchart LR
@@ -1058,6 +1079,7 @@ flowchart LR
   API_296 -->|WRITES| DB_117
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
+  classDef stl fill:#ffe0b3,stroke:#607d8b,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
   classDef logic fill:#e1d5f5,stroke:#6a1b9a;
   classDef data fill:#c8ece8,stroke:#00796b;
@@ -1065,15 +1087,16 @@ flowchart LR
 
 ## internal (MOD-096)
 
-1 endpoints, 1 durable, 0 ephemeral. Green border = durable, yellow = ephemeral.
+1 endpoints, 0 durable, 1 stateless, 0 ephemeral. Green border = durable, grey = stateless (keeps no state), yellow = ephemeral.
 
 ```mermaid
 flowchart LR
-  API_279["API-279<br/>GET /internal/worker-jobs"]:::dur
+  API_279["API-279<br/>GET /internal/worker-jobs"]:::stl
   SVC_056["SVC-056<br/>background-jobs.ts"]:::logic
   API_279 -->|CALLS| SVC_056
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
+  classDef stl fill:#ffe0b3,stroke:#607d8b,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
   classDef logic fill:#e1d5f5,stroke:#6a1b9a;
   classDef data fill:#c8ece8,stroke:#00796b;
@@ -1081,7 +1104,7 @@ flowchart LR
 
 ## interviews (MOD-066)
 
-13 endpoints, 13 durable, 0 ephemeral. Green border = durable, yellow = ephemeral.
+13 endpoints, 12 durable, 1 stateless, 0 ephemeral. Green border = durable, grey = stateless (keeps no state), yellow = ephemeral.
 
 ```mermaid
 flowchart LR
@@ -1116,7 +1139,7 @@ flowchart LR
   API_069 -->|CALLS| RULE_088
   RULE_256["RULE-256<br/>endInterviewAssessment"]:::logic
   API_069 -->|CALLS| RULE_256
-  API_070["API-070<br/>POST /interviews/assessments/:id/code"]:::dur
+  API_070["API-070<br/>POST /interviews/assessments/:id/code"]:::stl
   API_070 -->|CALLS| RULE_088
   RULE_261["RULE-261<br/>executeInterviewCode"]:::logic
   API_070 -->|CALLS| RULE_261
@@ -1148,6 +1171,7 @@ flowchart LR
   API_075 -->|CALLS| RULE_259
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
+  classDef stl fill:#ffe0b3,stroke:#607d8b,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
   classDef logic fill:#e1d5f5,stroke:#6a1b9a;
   classDef data fill:#c8ece8,stroke:#00796b;
@@ -1155,7 +1179,7 @@ flowchart LR
 
 ## job-templates (MOD-061)
 
-6 endpoints, 0 durable, 6 ephemeral. Green border = durable, yellow = ephemeral.
+6 endpoints, 0 durable, 0 stateless, 6 ephemeral. Green border = durable, grey = stateless (keeps no state), yellow = ephemeral.
 
 ```mermaid
 flowchart LR
@@ -1195,6 +1219,7 @@ flowchart LR
   API_040 -->|WRITES| DB_013
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
+  classDef stl fill:#ffe0b3,stroke:#607d8b,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
   classDef logic fill:#e1d5f5,stroke:#6a1b9a;
   classDef data fill:#c8ece8,stroke:#00796b;
@@ -1202,7 +1227,7 @@ flowchart LR
 
 ## jobs (MOD-060)
 
-23 endpoints, 22 durable, 1 ephemeral. Green border = durable, yellow = ephemeral.
+23 endpoints, 22 durable, 0 stateless, 1 ephemeral. Green border = durable, grey = stateless (keeps no state), yellow = ephemeral.
 
 ```mermaid
 flowchart LR
@@ -1328,6 +1353,7 @@ flowchart LR
   API_301 -->|CALLS| RULE_318
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
+  classDef stl fill:#ffe0b3,stroke:#607d8b,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
   classDef logic fill:#e1d5f5,stroke:#6a1b9a;
   classDef data fill:#c8ece8,stroke:#00796b;
@@ -1335,7 +1361,7 @@ flowchart LR
 
 ## learning (MOD-083)
 
-4 endpoints, 0 durable, 4 ephemeral. Green border = durable, yellow = ephemeral.
+4 endpoints, 0 durable, 0 stateless, 4 ephemeral. Green border = durable, grey = stateless (keeps no state), yellow = ephemeral.
 
 ```mermaid
 flowchart LR
@@ -1362,6 +1388,7 @@ flowchart LR
   API_171 -->|CALLS| RULE_132
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
+  classDef stl fill:#ffe0b3,stroke:#607d8b,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
   classDef logic fill:#e1d5f5,stroke:#6a1b9a;
   classDef data fill:#c8ece8,stroke:#00796b;
@@ -1369,7 +1396,7 @@ flowchart LR
 
 ## lessons (MOD-073)
 
-1 endpoints, 1 durable, 0 ephemeral. Green border = durable, yellow = ephemeral.
+1 endpoints, 1 durable, 0 stateless, 0 ephemeral. Green border = durable, grey = stateless (keeps no state), yellow = ephemeral.
 
 ```mermaid
 flowchart LR
@@ -1400,6 +1427,7 @@ flowchart LR
   API_106 -->|TRIGGERS| SVC_029
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
+  classDef stl fill:#ffe0b3,stroke:#607d8b,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
   classDef logic fill:#e1d5f5,stroke:#6a1b9a;
   classDef data fill:#c8ece8,stroke:#00796b;
@@ -1407,11 +1435,11 @@ flowchart LR
 
 ## moderation (MOD-093)
 
-10 endpoints, 10 durable, 0 ephemeral. Green border = durable, yellow = ephemeral.
+10 endpoints, 9 durable, 1 stateless, 0 ephemeral. Green border = durable, grey = stateless (keeps no state), yellow = ephemeral.
 
 ```mermaid
 flowchart LR
-  API_242["API-242<br/>POST /moderation/scan"]:::dur
+  API_242["API-242<br/>POST /moderation/scan"]:::stl
   RULE_147["RULE-147<br/>scanContentForAbuse"]:::logic
   API_242 -->|CALLS| RULE_147
   API_243["API-243<br/>POST /moderation/reports"]:::dur
@@ -1465,6 +1493,7 @@ flowchart LR
   API_251 -->|TRIGGERS| SVC_031
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
+  classDef stl fill:#ffe0b3,stroke:#607d8b,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
   classDef logic fill:#e1d5f5,stroke:#6a1b9a;
   classDef data fill:#c8ece8,stroke:#00796b;
@@ -1472,7 +1501,7 @@ flowchart LR
 
 ## modules (MOD-072)
 
-1 endpoints, 1 durable, 0 ephemeral. Green border = durable, yellow = ephemeral.
+1 endpoints, 1 durable, 0 stateless, 0 ephemeral. Green border = durable, grey = stateless (keeps no state), yellow = ephemeral.
 
 ```mermaid
 flowchart LR
@@ -1481,6 +1510,7 @@ flowchart LR
   API_102 -->|CALLS| RULE_088
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
+  classDef stl fill:#ffe0b3,stroke:#607d8b,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
   classDef logic fill:#e1d5f5,stroke:#6a1b9a;
   classDef data fill:#c8ece8,stroke:#00796b;
@@ -1488,7 +1518,7 @@ flowchart LR
 
 ## networking (MOD-080)
 
-8 endpoints, 0 durable, 8 ephemeral. Green border = durable, yellow = ephemeral.
+8 endpoints, 0 durable, 0 stateless, 8 ephemeral. Green border = durable, grey = stateless (keeps no state), yellow = ephemeral.
 
 ```mermaid
 flowchart LR
@@ -1514,6 +1544,7 @@ flowchart LR
   API_147 -->|CALLS| RULE_264
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
+  classDef stl fill:#ffe0b3,stroke:#607d8b,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
   classDef logic fill:#e1d5f5,stroke:#6a1b9a;
   classDef data fill:#c8ece8,stroke:#00796b;
@@ -1521,7 +1552,7 @@ flowchart LR
 
 ## notifications (MOD-077)
 
-5 endpoints, 5 durable, 0 ephemeral. Green border = durable, yellow = ephemeral.
+5 endpoints, 5 durable, 0 stateless, 0 ephemeral. Green border = durable, grey = stateless (keeps no state), yellow = ephemeral.
 
 ```mermaid
 flowchart LR
@@ -1556,6 +1587,7 @@ flowchart LR
   API_121 -->|WRITES| DB_030
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
+  classDef stl fill:#ffe0b3,stroke:#607d8b,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
   classDef logic fill:#e1d5f5,stroke:#6a1b9a;
   classDef data fill:#c8ece8,stroke:#00796b;
@@ -1563,7 +1595,7 @@ flowchart LR
 
 ## organizations (MOD-059)
 
-7 endpoints, 5 durable, 2 ephemeral. Green border = durable, yellow = ephemeral.
+7 endpoints, 5 durable, 0 stateless, 2 ephemeral. Green border = durable, grey = stateless (keeps no state), yellow = ephemeral.
 
 ```mermaid
 flowchart LR
@@ -1608,6 +1640,7 @@ flowchart LR
   API_030 -->|WRITES| DB_005
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
+  classDef stl fill:#ffe0b3,stroke:#607d8b,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
   classDef logic fill:#e1d5f5,stroke:#6a1b9a;
   classDef data fill:#c8ece8,stroke:#00796b;
@@ -1615,7 +1648,7 @@ flowchart LR
 
 ## portfolio (MOD-087)
 
-6 endpoints, 6 durable, 0 ephemeral. Green border = durable, yellow = ephemeral.
+6 endpoints, 6 durable, 0 stateless, 0 ephemeral. Green border = durable, grey = stateless (keeps no state), yellow = ephemeral.
 
 ```mermaid
 flowchart LR
@@ -1653,6 +1686,7 @@ flowchart LR
   API_206 -->|CALLS| RULE_175
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
+  classDef stl fill:#ffe0b3,stroke:#607d8b,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
   classDef logic fill:#e1d5f5,stroke:#6a1b9a;
   classDef data fill:#c8ece8,stroke:#00796b;
@@ -1660,7 +1694,7 @@ flowchart LR
 
 ## profile (MOD-056)
 
-3 endpoints, 3 durable, 0 ephemeral. Green border = durable, yellow = ephemeral.
+3 endpoints, 3 durable, 0 stateless, 0 ephemeral. Green border = durable, grey = stateless (keeps no state), yellow = ephemeral.
 
 ```mermaid
 flowchart LR
@@ -1694,6 +1728,7 @@ flowchart LR
   API_013 -->|WRITES| DB_029
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
+  classDef stl fill:#ffe0b3,stroke:#607d8b,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
   classDef logic fill:#e1d5f5,stroke:#6a1b9a;
   classDef data fill:#c8ece8,stroke:#00796b;
@@ -1701,13 +1736,14 @@ flowchart LR
 
 ## ready (MOD-053)
 
-1 endpoints, 1 durable, 0 ephemeral. Green border = durable, yellow = ephemeral.
+1 endpoints, 0 durable, 1 stateless, 0 ephemeral. Green border = durable, grey = stateless (keeps no state), yellow = ephemeral.
 
 ```mermaid
 flowchart LR
-  API_002["API-002<br/>GET /ready"]:::dur
+  API_002["API-002<br/>GET /ready"]:::stl
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
+  classDef stl fill:#ffe0b3,stroke:#607d8b,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
   classDef logic fill:#e1d5f5,stroke:#6a1b9a;
   classDef data fill:#c8ece8,stroke:#00796b;
@@ -1715,7 +1751,7 @@ flowchart LR
 
 ## recruiter (MOD-084)
 
-13 endpoints, 0 durable, 13 ephemeral. Green border = durable, yellow = ephemeral.
+13 endpoints, 0 durable, 0 stateless, 13 ephemeral. Green border = durable, grey = stateless (keeps no state), yellow = ephemeral.
 
 ```mermaid
 flowchart LR
@@ -1775,6 +1811,7 @@ flowchart LR
   API_184 -->|CALLS| RULE_249
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
+  classDef stl fill:#ffe0b3,stroke:#607d8b,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
   classDef logic fill:#e1d5f5,stroke:#6a1b9a;
   classDef data fill:#c8ece8,stroke:#00796b;
@@ -1782,7 +1819,7 @@ flowchart LR
 
 ## references (MOD-095)
 
-1 endpoints, 1 durable, 0 ephemeral. Green border = durable, yellow = ephemeral.
+1 endpoints, 1 durable, 0 stateless, 0 ephemeral. Green border = durable, grey = stateless (keeps no state), yellow = ephemeral.
 
 ```mermaid
 flowchart LR
@@ -1795,6 +1832,7 @@ flowchart LR
   API_274 -->|CALLS| RULE_276
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
+  classDef stl fill:#ffe0b3,stroke:#607d8b,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
   classDef logic fill:#e1d5f5,stroke:#6a1b9a;
   classDef data fill:#c8ece8,stroke:#00796b;
@@ -1802,7 +1840,7 @@ flowchart LR
 
 ## referrals (MOD-081)
 
-6 endpoints, 0 durable, 6 ephemeral. Green border = durable, yellow = ephemeral.
+6 endpoints, 0 durable, 0 stateless, 6 ephemeral. Green border = durable, grey = stateless (keeps no state), yellow = ephemeral.
 
 ```mermaid
 flowchart LR
@@ -1834,6 +1872,7 @@ flowchart LR
   API_153 -->|CALLS| RULE_319
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
+  classDef stl fill:#ffe0b3,stroke:#607d8b,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
   classDef logic fill:#e1d5f5,stroke:#6a1b9a;
   classDef data fill:#c8ece8,stroke:#00796b;
@@ -1841,7 +1880,7 @@ flowchart LR
 
 ## reputation (MOD-067)
 
-15 endpoints, 0 durable, 15 ephemeral. Green border = durable, yellow = ephemeral.
+15 endpoints, 0 durable, 0 stateless, 15 ephemeral. Green border = durable, grey = stateless (keeps no state), yellow = ephemeral.
 
 ```mermaid
 flowchart LR
@@ -1915,6 +1954,7 @@ flowchart LR
   API_081 -->|CALLS| RULE_319
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
+  classDef stl fill:#ffe0b3,stroke:#607d8b,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
   classDef logic fill:#e1d5f5,stroke:#6a1b9a;
   classDef data fill:#c8ece8,stroke:#00796b;
@@ -1922,7 +1962,7 @@ flowchart LR
 
 ## resumes (MOD-078)
 
-7 endpoints, 7 durable, 0 ephemeral. Green border = durable, yellow = ephemeral.
+7 endpoints, 7 durable, 0 stateless, 0 ephemeral. Green border = durable, grey = stateless (keeps no state), yellow = ephemeral.
 
 ```mermaid
 flowchart LR
@@ -1954,6 +1994,7 @@ flowchart LR
   API_133 -->|CALLS| RULE_191
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
+  classDef stl fill:#ffe0b3,stroke:#607d8b,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
   classDef logic fill:#e1d5f5,stroke:#6a1b9a;
   classDef data fill:#c8ece8,stroke:#00796b;
@@ -1961,7 +2002,7 @@ flowchart LR
 
 ## salaries (MOD-062)
 
-5 endpoints, 5 durable, 0 ephemeral. Green border = durable, yellow = ephemeral.
+5 endpoints, 5 durable, 0 stateless, 0 ephemeral. Green border = durable, grey = stateless (keeps no state), yellow = ephemeral.
 
 ```mermaid
 flowchart LR
@@ -1983,6 +2024,7 @@ flowchart LR
   API_046 -->|CALLS| RULE_198
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
+  classDef stl fill:#ffe0b3,stroke:#607d8b,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
   classDef logic fill:#e1d5f5,stroke:#6a1b9a;
   classDef data fill:#c8ece8,stroke:#00796b;
@@ -1990,11 +2032,11 @@ flowchart LR
 
 ## search (MOD-092)
 
-5 endpoints, 3 durable, 2 ephemeral. Green border = durable, yellow = ephemeral.
+5 endpoints, 0 durable, 3 stateless, 2 ephemeral. Green border = durable, grey = stateless (keeps no state), yellow = ephemeral.
 
 ```mermaid
 flowchart LR
-  API_237["API-237<br/>GET /search"]:::dur
+  API_237["API-237<br/>GET /search"]:::stl
   SCR_018["SCR-018<br/>/network"]:::ui
   SCR_018 -->|CALLS| API_237
   RULE_175["RULE-175<br/>canViewPortfolioProject"]:::logic
@@ -2011,16 +2053,17 @@ flowchart LR
   API_237 -->|CALLS| RULE_210
   SVC_040["SVC-040<br/>job:search.queried"]:::logic
   API_237 -->|TRIGGERS| SVC_040
-  API_238["API-238<br/>GET /search/autocomplete"]:::dur
+  API_238["API-238<br/>GET /search/autocomplete"]:::stl
   API_238 -->|CALLS| RULE_178
   RULE_207["RULE-207<br/>generateAutocompleteSuggestions"]:::logic
   API_238 -->|CALLS| RULE_207
-  API_239["API-239<br/>GET /search/commands"]:::dur
+  API_239["API-239<br/>GET /search/commands"]:::stl
   API_239 -->|CALLS| RULE_209
   API_240["API-240<br/>GET /search/history"]:::eph
   API_241["API-241<br/>DELETE /search/history"]:::eph
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
+  classDef stl fill:#ffe0b3,stroke:#607d8b,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
   classDef logic fill:#e1d5f5,stroke:#6a1b9a;
   classDef data fill:#c8ece8,stroke:#00796b;
@@ -2028,7 +2071,7 @@ flowchart LR
 
 ## settings (MOD-089)
 
-8 endpoints, 7 durable, 1 ephemeral. Green border = durable, yellow = ephemeral.
+8 endpoints, 7 durable, 0 stateless, 1 ephemeral. Green border = durable, grey = stateless (keeps no state), yellow = ephemeral.
 
 ```mermaid
 flowchart LR
@@ -2129,6 +2172,7 @@ flowchart LR
   API_219 -->|WRITES| DB_117
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
+  classDef stl fill:#ffe0b3,stroke:#607d8b,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
   classDef logic fill:#e1d5f5,stroke:#6a1b9a;
   classDef data fill:#c8ece8,stroke:#00796b;
@@ -2136,7 +2180,7 @@ flowchart LR
 
 ## skills (MOD-058)
 
-17 endpoints, 9 durable, 8 ephemeral. Green border = durable, yellow = ephemeral.
+17 endpoints, 9 durable, 0 stateless, 8 ephemeral. Green border = durable, grey = stateless (keeps no state), yellow = ephemeral.
 
 ```mermaid
 flowchart LR
@@ -2235,6 +2279,7 @@ flowchart LR
   API_297 -->|CALLS| RULE_287
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
+  classDef stl fill:#ffe0b3,stroke:#607d8b,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
   classDef logic fill:#e1d5f5,stroke:#6a1b9a;
   classDef data fill:#c8ece8,stroke:#00796b;
@@ -2242,7 +2287,7 @@ flowchart LR
 
 ## threads (MOD-076)
 
-5 endpoints, 5 durable, 0 ephemeral. Green border = durable, yellow = ephemeral.
+5 endpoints, 5 durable, 0 stateless, 0 ephemeral. Green border = durable, grey = stateless (keeps no state), yellow = ephemeral.
 
 ```mermaid
 flowchart LR
@@ -2306,6 +2351,7 @@ flowchart LR
   API_116 -->|WRITES| DB_027
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
+  classDef stl fill:#ffe0b3,stroke:#607d8b,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
   classDef logic fill:#e1d5f5,stroke:#6a1b9a;
   classDef data fill:#c8ece8,stroke:#00796b;
@@ -2313,7 +2359,7 @@ flowchart LR
 
 ## verify (MOD-075)
 
-1 endpoints, 1 durable, 0 ephemeral. Green border = durable, yellow = ephemeral.
+1 endpoints, 1 durable, 0 stateless, 0 ephemeral. Green border = durable, grey = stateless (keeps no state), yellow = ephemeral.
 
 ```mermaid
 flowchart LR
@@ -2328,6 +2374,7 @@ flowchart LR
   API_108 -->|CALLS| RULE_142
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
+  classDef stl fill:#ffe0b3,stroke:#607d8b,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
   classDef logic fill:#e1d5f5,stroke:#6a1b9a;
   classDef data fill:#c8ece8,stroke:#00796b;
@@ -2335,13 +2382,14 @@ flowchart LR
 
 ## xp (MOD-070)
 
-1 endpoints, 0 durable, 1 ephemeral. Green border = durable, yellow = ephemeral.
+1 endpoints, 0 durable, 0 stateless, 1 ephemeral. Green border = durable, grey = stateless (keeps no state), yellow = ephemeral.
 
 ```mermaid
 flowchart LR
   API_097["API-097<br/>GET /xp/ledger"]:::eph
   classDef dur fill:#ffe0b3,stroke:#2e7d32,stroke-width:2px;
   classDef eph fill:#ffe0b3,stroke:#f9a825,stroke-width:2px;
+  classDef stl fill:#ffe0b3,stroke:#607d8b,stroke-width:2px;
   classDef ui fill:#cfe2ff,stroke:#1565c0;
   classDef logic fill:#e1d5f5,stroke:#6a1b9a;
   classDef data fill:#c8ece8,stroke:#00796b;

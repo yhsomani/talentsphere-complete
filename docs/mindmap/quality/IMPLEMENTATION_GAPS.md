@@ -21,7 +21,7 @@ Totals: IMPLEMENTED 1266, NOT_IMPLEMENTED 47, PARTIALLY_IMPLEMENTED 46, UNKNOWN 
 
 ## 2. Ephemeral (non-durable) endpoints — 105 of 300
 
-State lives in process memory and is lost on restart; responses carry `x-talentsphere-durability: ephemeral`. Evidence: `apps/api/src/durability.ts` (the code's own list of durable routes; everything else is ephemeral).
+State lives in process memory and is lost on restart; responses carry `x-talentsphere-durability: ephemeral`. Evidence: `apps/api/src/durability.ts` (the code's own lists of durable and stateless routes; everything else is ephemeral).
 
 | Module | Ephemeral endpoints |
 | --- | --- |
