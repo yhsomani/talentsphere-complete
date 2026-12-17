@@ -59,40 +59,56 @@ describe('Malformed path ids never cause a 5xx (GAP-045)', () => {
   });
 
   it('answers every classified route with a path parameter without a server error', async () => {
-    const register = async (role: 'candidate' | 'recruiter') => {
+    // Some swept routes end the caller's session (for example revoking a
+    // session by id), so each request goes out as a user whose session is
+    // checked first and replaced when it has ended; otherwise later probes
+    // would stop at 401 and prove nothing.
+    const roles = ['candidate', 'recruiter'] as const;
+    const tokens = {} as Record<(typeof roles)[number], string>;
+    let users = 0;
+    const newUser = async (role: (typeof roles)[number]) => {
+      users += 1;
       const res = await app.inject({
         method: 'POST',
         url: '/api/v1/auth/register',
         payload: {
-          email: `${role}-malformed-ids@example.com`,
+          email: `${role}-malformed-ids-${users}@example.com`,
           password: 'Password123!',
-          fullName: `Malformed ${role}`,
+          fullName: `Malformed ${role} ${users}`,
           role,
         },
       });
       expect(res.statusCode).toBe(201);
-      return JSON.parse(res.body).token as string;
+      tokens[role] = JSON.parse(res.body).token;
     };
-    const tokens = {
-      candidate: await register('candidate'),
-      recruiter: await register('recruiter'),
+    const liveToken = async (role: (typeof roles)[number]) => {
+      const session = await app.inject({
+        method: 'GET',
+        url: '/api/v1/auth/session',
+        headers: { authorization: `Bearer ${tokens[role]}` },
+      });
+      if (session.statusCode !== 200) await newUser(role);
+      return tokens[role];
     };
+    for (const role of roles) await newUser(role);
 
     const routes = [...DURABLE_ROUTES, ...STATELESS_ROUTES].filter((key) => key.includes('/:'));
     expect(routes.length).toBeGreaterThan(50);
 
     const serverErrors: string[] = [];
+    let authenticatedAnswers = 0;
     for (const key of routes) {
       const [method, path] = key.split(' ');
       for (const value of MALFORMED) {
         const url = path.replace(/:[A-Za-z]+/g, encodeURIComponent(value));
-        for (const [role, token] of Object.entries(tokens)) {
+        for (const role of roles) {
           const res = await app.inject({
             method: method as 'GET',
             url,
-            headers: { authorization: `Bearer ${token}` },
+            headers: { authorization: `Bearer ${await liveToken(role)}` },
             payload: ['POST', 'PUT', 'PATCH'].includes(method) ? {} : undefined,
           });
+          if (res.statusCode !== 401) authenticatedAnswers += 1;
           if (res.statusCode >= 500) {
             serverErrors.push(`${res.statusCode} ${key} [${value}] as ${role}`);
           }
@@ -100,5 +116,7 @@ describe('Malformed path ids never cause a 5xx (GAP-045)', () => {
       }
     }
     expect(serverErrors).toEqual([]);
+    // The probes reached the handlers rather than stopping at authentication.
+    expect(authenticatedAnswers).toBeGreaterThan(routes.length * 4);
   }, 300_000);
 });
