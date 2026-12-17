@@ -49,7 +49,7 @@ The two canonical row inventories are:
 | Source-qualified family | Verified row IDs | Count |
 | --- | --- | ---: |
 | `SSOT GAP-*` | `GAP-001` through `GAP-038` | 38 |
-| `GAP_REGISTER GAP-*` | `GAP-001`–`GAP-014`, `GAP-020`–`GAP-030`, `GAP-040`–`GAP-046`, `GAP-050`–`GAP-055`, `GAP-060`–`GAP-067`, `GAP-070`–`GAP-072`, `GAP-080`–`GAP-085`, `GAP-090`–`GAP-091`, `GAP-100`–`GAP-104`, `GAP-110`–`GAP-113`, `GAP-200`–`GAP-291` | 158 |
+| `GAP_REGISTER GAP-*` | `GAP-001`–`GAP-014`, `GAP-020`–`GAP-030`, `GAP-040`–`GAP-046`, `GAP-050`–`GAP-055`, `GAP-060`–`GAP-067`, `GAP-070`–`GAP-072`, `GAP-080`–`GAP-085`, `GAP-090`–`GAP-091`, `GAP-100`–`GAP-104`, `GAP-110`–`GAP-113`, `GAP-200`–`GAP-292` | 159 |
 
 There are **25 exact numeric overlaps** between the two row inventories:
 
