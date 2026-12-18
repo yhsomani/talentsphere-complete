@@ -4,7 +4,7 @@ name: docs-governance
 on:
   pull_request:
     paths:
-      - "docs/INDEX.md"
+      - "docs/**"
       - "docs/governance/**"
       - "docs/registries/**"
       - "docs/experience/JOURNEY_REGISTRY.md"
@@ -13,6 +13,8 @@ on:
       - "docs/ARCHITECTURE.md"
       - "scripts/docs_governance.py"
       - "scripts/tests/test_docs_governance.py"
+      - "scripts/documentation_integrity.py"
+      - "scripts/tests/test_documentation_integrity.py"
       - ".github/workflows/docs-governance.yml"
   push:
     branches: [main]
@@ -50,10 +52,18 @@ jobs:
       - name: Validate canonical document inventories and dependency graph
         run: python3 scripts/docs_governance.py --json docs-governance-report.json
 
+      - name: Run document registry and link-integrity tests
+        run: python3 -m unittest discover -s scripts/tests -p "test_documentation_integrity.py" -v
+
+      - name: Validate document registry and report local Markdown links
+        run: python3 scripts/documentation_integrity.py --json docs-integrity-report.json
+
       - name: Upload derived governance report
         if: always() && hashFiles('docs-governance-report.json') != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: docs-governance-report
-          path: docs-governance-report.json
+          path: |
+            docs-governance-report.json
+            docs-integrity-report.json
           if-no-files-found: error

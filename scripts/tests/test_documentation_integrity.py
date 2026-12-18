@@ -1,0 +1,121 @@
+"""Tests for the proposed document registry and link-integrity audit."""
+from __future__ import annotations
+
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from documentation_integrity import (  # noqa: E402
+    LIFECYCLE_STATES,
+    audit,
+    local_link_issues,
+    parse_registry_records,
+)
+
+HEADER = (
+    "| Document identity (repository-relative path) | Purpose / title | "
+    "Authority role | Lifecycle | Accountable owner | "
+    "Verification scope / dependencies | Supersession |"
+)
+ROW = (
+    "| [docs/SSOT.md](../SSOT.md) | Project intent | CANONICAL_INTENT | "
+    "CURRENT | UNASSIGNED — OWNER DECISION REQUIRED | "
+    "Owner of intended scope; source verification required | None recorded |"
+)
+
+
+class DocumentationIntegrityTests(unittest.TestCase):
+    def make_root(self, root: Path, row: str = ROW) -> None:
+        (root / "docs/governance").mkdir(parents=True)
+        (root / "docs").mkdir(exist_ok=True)
+        (root / "docs/SSOT.md").write_text("# SSOT\n", encoding="utf-8")
+        registry = (
+            "# Registry\n\n## 2. Canonical document records\n\n"
+            + HEADER + "\n| --- | --- | --- | --- | --- | --- | --- |\n"
+            + row + "\n"
+        )
+        (root / "docs/governance/DOCUMENT_REGISTRY.md").write_text(
+            registry, encoding="utf-8"
+        )
+        (root / "docs/governance/DOCUMENT_AUTHORITY.md").write_text(
+            "# Authority\n\nDOCUMENT_REGISTRY.md is proposed until an owner ratifies it.\n",
+            encoding="utf-8",
+        )
+
+    def test_lifecycle_vocabulary_matches_governance_contract(self):
+        self.assertEqual(
+            LIFECYCLE_STATES,
+            {
+                "CURRENT", "PROPOSED", "APPROVED", "SUPERSEDED",
+                "HISTORICAL", "GENERATED", "DEPRECATED", "UNVERIFIED",
+            },
+        )
+
+    def test_registry_parser_extracts_path_and_fields(self):
+        rows, errors = parse_registry_records(
+            "## 2. Canonical document records\n" + HEADER
+            + "\n| --- | --- | --- | --- | --- | --- | --- |\n" + ROW
+        )
+        self.assertEqual(errors, [])
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["path"], "../SSOT.md")
+        self.assertEqual(rows[0]["Lifecycle"], "CURRENT")
+
+    def test_valid_registry_has_no_structural_errors(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.make_root(root)
+            report = audit(root)
+            self.assertEqual(report["errors"], [])
+            self.assertEqual(report["registry"]["records"], 1)
+
+    def test_invalid_lifecycle_is_reported(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            row = ROW.replace("| CURRENT |", "| ACTIVEISH |")
+            self.make_root(root, row)
+            report = audit(root)
+            self.assertTrue(any("invalid lifecycle" in error for error in report["errors"]))
+
+    def test_duplicate_document_identity_is_reported(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.make_root(root, ROW + "\n" + ROW)
+            report = audit(root)
+            self.assertTrue(any("duplicate document identity" in error
+                                for error in report["errors"]))
+
+    def test_missing_registry_target_is_reported(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.make_root(root, ROW.replace("../SSOT.md", "../MISSING.md"))
+            report = audit(root)
+            self.assertTrue(any("registry target does not exist" in error
+                                for error in report["errors"]))
+
+    def test_local_link_check_reports_broken_target(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "docs/source.md"
+            source.parent.mkdir(parents=True)
+            source.write_text("[missing](not-here.md)\n", encoding="utf-8")
+            issues = local_link_issues(root, source, source.read_text(encoding="utf-8"))
+            self.assertEqual(len(issues), 1)
+            self.assertIn("broken local link", issues[0])
+
+    def test_strict_links_promotes_broken_targets_to_errors(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.make_root(root)
+            (root / "docs/extra.md").write_text(
+                "[missing](not-here.md)\n", encoding="utf-8"
+            )
+            report = audit(root, strict_links=True)
+            self.assertTrue(any("broken local link" in error for error in report["errors"]))
+
+
+if __name__ == "__main__":
+    unittest.main()

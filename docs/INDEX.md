@@ -2,7 +2,7 @@
 
 The single entry point to the project's documentation. Every project document lives under `docs/`, including the as-built record [`ARCHITECTURE.md`](ARCHITECTURE.md), the canonical intent [`SSOT.md`](SSOT.md) and the generated mind map [`mindmap/`](mindmap/README.md). The only documents left outside are files a tool reads from a fixed path; they are listed under [Layout](#layout). Links are relative to this file; `../` reaches the repository root.
 
-The documentation was consolidated on 2026-11-25: about 580 files in eight folders became about 150 Markdown files, and a third round the same day merged the 130 agent working files from `.agents/teamwork/`. That is the history of one consolidation, not the current size: at `c76cd19` (2026-12-14) `git ls-files docs` lists 197 files, 181 of them Markdown, about 51 MB, and every Markdown file is reachable by links from this index (checked by following links transitively from this file). Earlier documentation inventories used other scopes, such as the 203-document 2026-11-30 audit and the 216-source consolidated inventory in the remediation brief; counts are comparable only for the same scope and commit (see [`history/DOCUMENTATION_PHASE_STATUS.md`](history/DOCUMENTATION_PHASE_STATUS.md) §2.1). Every old path, and where its content went, is listed in [`archive/REMOVED_FILES.md`](archive/REMOVED_FILES.md).
+The documentation was consolidated on 2026-11-25; that is historical context, not the current size. A recursive Git tree measurement at `74efbe99cbb55592efd7fdeb5261fa9623baa816` (2026-12-18) finds 225 tracked files under `docs/`, including 192 Markdown/MDX files (30,956,649 bytes). Across the complete repository there are 229 Markdown/MDX files (31,076,630 bytes), including agent instructions and fixed-path runbooks outside `docs/`. The full measured baseline, directory distribution, largest documents, existing validation and known limitations are in [`reports/DOCUMENTATION_REMEDIATION_BASELINE.md`](reports/DOCUMENTATION_REMEDIATION_BASELINE.md). Counts from different commits and scopes are not interchangeable. Every old path and its recorded disposition is listed in [`archive/REMOVED_FILES.md`](archive/REMOVED_FILES.md).
 
 ## Reading guide (priority and what not to load)
 
@@ -13,7 +13,7 @@ Priority is a discovery aid, not an authority level: [Authority order](#authorit
 | P0 | Every task | [`../AGENTS.md`](../AGENTS.md); [`ARCHITECTURE.md`](ARCHITECTURE.md) (what is built, and its limits); the relevant section of [`SSOT.md`](SSOT.md) (intent) |
 | P1 | Changing or reviewing a feature | [`registries/FEATURE_REGISTRY.md`](registries/FEATURE_REGISTRY.md), [`registries/BUSINESS_RULE_REGISTRY.md`](registries/BUSINESS_RULE_REGISTRY.md), [`experience/JOURNEY_REGISTRY.md`](experience/JOURNEY_REGISTRY.md) |
 | P2 | Touching APIs, data, security, tests or operations | [`engineering/API_CONTRACTS.md`](engineering/API_CONTRACTS.md), [`engineering/DATABASE.md`](engineering/DATABASE.md), [`quality/SECURITY.md`](quality/SECURITY.md), [`quality/TESTING.md`](quality/TESTING.md), [`quality/OPERATIONS.md`](quality/OPERATIONS.md) |
-| P3 | Planning, review, or deciding what is open | [`engineering/DECISIONS.md`](engineering/DECISIONS.md), [`governance/IDENTIFIER_CROSSWALK.md`](governance/IDENTIFIER_CROSSWALK.md); only the relevant rows of [`governance/GAP_REGISTER.md`](governance/GAP_REGISTER.md) and [`governance/IMPLEMENTATION_TRACKER.md`](governance/IMPLEMENTATION_TRACKER.md) |
+| P3 | Planning, review, or deciding what is open | [`engineering/DECISIONS.md`](engineering/DECISIONS.md), [`governance/GOVERNANCE.md`](governance/GOVERNANCE.md), [`governance/IDENTIFIER_CROSSWALK.md`](governance/IDENTIFIER_CROSSWALK.md), [`governance/IDENTIFIER_INTEGRITY.md`](governance/IDENTIFIER_INTEGRITY.md); only the relevant rows of [`governance/GAP_REGISTER.md`](governance/GAP_REGISTER.md) and [`governance/IMPLEMENTATION_TRACKER.md`](governance/IMPLEMENTATION_TRACKER.md) |
 | P4 | Investigation only | [`reports/`](#7-reports-dated-snapshots), [`history/`](history/PROJECT_HISTORY.md), [`archive/`](#8-archive) |
 
 Do not load by default (large, generated, proposed or historical; open one only when a task points at it):
@@ -64,7 +64,7 @@ Start from the row that matches the task instead of reading the whole corpus. Ev
 | Frontend and UX | [`experience/UI_UX_DESIGN_SYSTEM.md`](experience/UI_UX_DESIGN_SYSTEM.md); [`experience/APP_FLOW.md`](experience/APP_FLOW.md); [`experience/JOURNEY_REGISTRY.md`](experience/JOURNEY_REGISTRY.md) | `apps/web/src`; `packages/ui/src` | `tests/e2e` |
 | API development | [`engineering/API_CONTRACTS.md`](engineering/API_CONTRACTS.md); [`engineering/CODE_STYLE.md`](engineering/CODE_STYLE.md) | `packages/contracts`; `apps/api/src/server.ts`; `apps/api/src/durability.ts` | `tests/integration` |
 | Deployment and operations (R3/R4) | [`quality/OPERATIONS.md`](quality/OPERATIONS.md); [`engineering/HOSTED_SUPABASE.md`](engineering/HOSTED_SUPABASE.md) | `deploy`; `scripts/release-preflight.mjs` | `tests/security/deploy-uploads.test.ts`; `.github/workflows/ci.yml` (runs `scripts/release-preflight.mjs`) |
-| Documentation maintenance | [`governance/GOVERNANCE.md`](governance/GOVERNANCE.md); [`governance/IDENTIFIER_CROSSWALK.md`](governance/IDENTIFIER_CROSSWALK.md) | `scripts/docs_governance.py` | `scripts/tests/test_docs_governance.py` |
+| Documentation maintenance | [`governance/GOVERNANCE.md`](governance/GOVERNANCE.md), [`governance/DOCUMENT_AUTHORITY.md`](governance/DOCUMENT_AUTHORITY.md) (proposal), [`governance/DOCUMENT_REGISTRY.md`](governance/DOCUMENT_REGISTRY.md) (proposal), [`governance/IDENTIFIER_CROSSWALK.md`](governance/IDENTIFIER_CROSSWALK.md) | `scripts/docs_governance.py`, `scripts/documentation_integrity.py` | `scripts/tests/test_docs_governance.py`, `scripts/tests/test_documentation_integrity.py` |
 | Independent code review | [`engineering/CODE_REVIEW_SPEC.md`](engineering/CODE_REVIEW_SPEC.md); [`AGENTS.md`](../AGENTS.md) | `.github/workflows/agent-review-gate.yml`; `.github/workflows/claude-fallback-review.yml`; `scripts/validate-agent-governance.mjs`; `scripts/verify-claude-fallback-artifact.sh` | `scripts/tests/verify-claude-fallback-artifact.test.mjs` |
 
 ## Canonical set
@@ -192,6 +192,13 @@ Rules for keeping it true: change a diagram in the same commit as the code it de
 | [`../deploy/oracle/RECOVERY.md`](../deploy/oracle/RECOVERY.md) | PostgreSQL backup and restore checks. |
 
 ## 5. Governance and planning
+
+| Document | Purpose |
+| --- | --- |
+| [`governance/DOCUMENT_AUTHORITY.md`](governance/DOCUMENT_AUTHORITY.md) | **PROPOSED.** A concise authority model aligned to existing GOVERNANCE.md; it does not become controlling until owner-ratified. |
+| [`governance/DOCUMENT_REGISTRY.md`](governance/DOCUMENT_REGISTRY.md) | **PROPOSED.** Canonical document inventory seed, with path-based provisional identities and explicitly unassigned accountable owners; not yet a complete per-file register. |
+| [`governance/IDENTIFIER_INTEGRITY.md`](governance/IDENTIFIER_INTEGRITY.md) | Identifier namespace and collision findings; preserves current crosswalk rules and identifies the need to rerun against the current source revision. |
+| [`reports/DOCUMENTATION_REMEDIATION_BASELINE.md`](reports/DOCUMENTATION_REMEDIATION_BASELINE.md) | Measured documentation baseline at source commit 74efbe99cbb55592efd7fdeb5261fa9623baa816. |
 
 | Document | Purpose |
 | --- | --- |
