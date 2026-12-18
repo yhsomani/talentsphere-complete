@@ -44,7 +44,6 @@ def markdown_files(root: Path) -> list[Path]:
             ["git", "ls-files", "-z", "--", "*.md", "*.mdx"],
             cwd=root, check=True, capture_output=True, timeout=10,
         )
-        paths = [root / item.decode("utf-8", errors="strict")
         paths = [root / item.decode("utf-8", errors="strict") for item in result.stdout.split(b"\0") if item]
         if paths:
             return sorted(path for path in paths if path.is_file())
