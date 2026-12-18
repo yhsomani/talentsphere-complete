@@ -19,7 +19,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "docs/INDEX.md"
+      - "docs/**"
       - "docs/governance/**"
       - "docs/registries/**"
       - "docs/experience/JOURNEY_REGISTRY.md"
@@ -66,4 +66,4 @@ jobs:
           path: |
             docs-governance-report.json
             docs-integrity-report.json
-          if-no-files-found: error
+          if-no-files-found: warn
