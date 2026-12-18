@@ -6,7 +6,7 @@
 
 **Date:** 24 September 2026 (v6.0 founder intent) · v6.2 edition 21 November 2026 · v6.3 edition 22 November 2026  
 **Implementation reality:** **PARTIALLY IMPLEMENTED; RELEASE READINESS NOT ESTABLISHED**. Application code is present in this repository: `apps/web/src/App.tsx` registers the React application routes, `apps/api/src/server.ts` builds the Fastify API, and `package.json` defines build, typecheck and test scripts. This confirms code presence only; it does not establish completion of any particular feature, deployed behavior or release readiness. Verified at repository revision `3ab8c610e04c69d306cbb31de36ad28c9177aef0` (2026-12-18). Part VIII and `docs/reports/FEATURE_STATUS_2026-10-21.md` are dated evidence, not a live feature-status register. Counts are not maintained here (V61-01).  
-**Status:** Canonical specification (intent). Implementation status is not recorded in this file.  
+**Status:** Canonical specification (intent). Per-feature implementation status is not recorded in this file; the header and Canonical End State record only the repository-level reality and its evidence.  
 **Authority:** This file is the authoritative definition of intended product/system behavior. Executable code, tests, migrations, runtime evidence and production evidence determine actual implementation status.
 
 ### How to read this file
@@ -6690,7 +6690,7 @@ Each requirement below is **Approved**. **Codebase status: Not implemented.** Th
   - Any deployed environment.
 - **Outstanding failures in the codebase:** the 182-file lint failure (A10-001) and the 11 px landing text (A04-001) remain, because no code was changed.
 
-**Status key used in this part:** Recommended → Approved → Implemented (unapplied patch) → Tested (automated, per branch) → Verified (end-to-end and browser). **No item has reached Verified, and no item is implemented in the codebase.**
+**Status key used in this part:** Recommended → Approved → Implemented (unapplied patch) → Tested (automated, per branch) → Verified (end-to-end and browser). **As of the 2026-11-21 evaluation, no item had reached Verified and no item was implemented in the codebase.**
 
 ### 27.8 Decisions that require the owner
 
@@ -6755,7 +6755,7 @@ Each requirement below is **Approved**. **Codebase status: Not implemented.** Th
 - **Structure:** unique numbers for every section. Parts now run I → VII, followed by the appendices, Part VIII, the research basis and the end state. Embedded legacy sections have been placed under their real parents (feature tiers §9.2–§9.4, privacy §15.9, AI safety §15.10, registers §24.8). Appendix F is now Appendix E, and its items are V61-01…V61-31, because the F-nn labels clashed with the feature ids.
 - **Contradictions:** the twelve verified v6.1 contradictions (V61-01…V61-12) are resolved in the text, or recorded in the text with the owner decision they need. Appendix E's "v6.2 handling" column records each case.
 - **Reality:**
-  - no sentence states current implementation status for this branch;
+  - at the time of the 2026-11-21 v6.2 review, no sentence stated current implementation status for that docs-only branch;
   - links to files missing from this branch are marked;
   - the external research facts carry primary-source links, with the original date and the 2026-11-21 re-verification date (one fact, the DPDP stage dates, is marked for re-verification).
 - **Diagrams:** the system map is new, two Mermaid diagrams were repaired in §12, and state names are normalised.

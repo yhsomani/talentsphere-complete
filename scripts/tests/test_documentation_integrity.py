@@ -52,6 +52,7 @@ class DocumentationIntegrityTests(unittest.TestCase):
         self.assertNotIn("Every node is **Planned** on this branch", ssot)
         self.assertIn("apps/web/src/App.tsx", ssot)
         self.assertIn("apps/api/src/server.ts", ssot)
+        self.assertIn("Per-feature implementation status is not recorded in this file", ssot)
         self.assertIn("This diagram describes intended product scope", ssot)
 
     def test_lifecycle_vocabulary_matches_governance_contract(self):
