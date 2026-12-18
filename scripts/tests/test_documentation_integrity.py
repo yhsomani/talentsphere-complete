@@ -112,7 +112,7 @@ class DocumentationIntegrityTests(unittest.TestCase):
             source = root / "docs/source.md"
             source.parent.mkdir(parents=True)
             (root / "docs/section").mkdir()
-            source.write_text("[section](section/)\\n", encoding="utf-8")
+            source.write_text("[section](section/)\n", encoding="utf-8")
             issues = local_link_issues(root, source, source.read_text(encoding="utf-8"))
             self.assertEqual(issues, [])
 
@@ -122,12 +122,13 @@ class DocumentationIntegrityTests(unittest.TestCase):
             source = root / "docs/source.md"
             source.parent.mkdir(parents=True)
             source.write_text(
-                "```md\\n[missing](not-a-real-link.md)\\n```\\n"
-                "`[missing](also-not-a-link.md)`\\n",
+                "```md\n[missing](not-a-real-link.md)\n```\n"
+                "`[missing](also-not-a-link.md)`\n",
                 encoding="utf-8",
             )
             issues = local_link_issues(root, source, source.read_text(encoding="utf-8"))
             self.assertEqual(issues, [])
+
     def test_strict_links_promotes_broken_targets_to_errors(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
