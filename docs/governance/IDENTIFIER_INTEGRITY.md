@@ -55,11 +55,17 @@ The current crosswalk preserves the first 35 rule labels as BR-01 through BR-35 
 
 ### 3.4 Migration 00027 references business-rule IDs beyond the canonical register
 
-At repository commit `3ab8c610e04c69d306cbb31de36ad28c9177aef0` (2026-12-18), `supabase/migrations/00027_reputation_engine_schema.sql` labels the migration `F-144, S-03, BR-247..BR-254`. The test `tests/unit/database-migrations.test.ts` repeats that range. The canonical `BUSINESS_RULE_REGISTRY.md` currently ends at `BR-248` (its last two rows are BR-247 and BR-248).
+At repository commit `3ab8c610e04c69d306cbb31de36ad28c9177aef0` (2026-12-18), `supabase/migrations/00027_reputation_engine_schema.sql` labels the migration `F-144, S-03, BR-247..BR-254`. The test `tests/unit/database-migrations.test.ts` repeats that range.
 
-The full repository CI run on the merge commit reported `tests/unit/registry-id-tags.test.ts` failing because it found the unregistered tag `tests/unit/database-migrations.test.ts: BR-254`. In the same run, 1,877 tests passed and one failed (one additional test was marked expected-fail). This is a real traceability defect, not proof that six additional business rules exist.
+The canonical `BUSINESS_RULE_REGISTRY.md` currently ends at `BR-248`. Its last two definitions are:
+- `BR-247`: graduated students retain alumni status.
+- `BR-248`: alumni networks are public or private by institution choice.
 
-**Classification: REQUIRES_OWNER_DECISION / UNVERIFIED semantic mapping.** The canonical registry does not define BR-249 through BR-254. Do not invent rule text, extend the registry by inference, or silently remove the migration's range. Determine whether the migration is intended to trace only to existing BR-247/BR-248, or whether additional approved rules were omitted from the registry. Then update the canonical rule owner, migration annotation, test annotation and crosswalk together with evidence.
+Those definitions do not, on their face, establish the semantic mapping for a multi-context reputation engine. No mapping from the migration to BR-247/248 or to additional rule records is asserted here.
+
+The full repository CI run on merge commit `3ab8c610` reported `tests/unit/registry-id-tags.test.ts` failing because it found `BR-254` in `tests/unit/database-migrations.test.ts`. The test scans TypeScript/TSX files under `apps`, `packages` and `tests`; its ID regex sees the endpoints `BR-247` and `BR-254` in the range notation, not an expanded set of six rule records. The SQL migration header is not scanned by that test. This is a real traceability defect, but it does not prove that six additional business rules exist or that BR-247/248 are the intended rules.
+
+**Classification: REQUIRES_OWNER_DECISION / UNVERIFIED semantic mapping.** The canonical registry does not define BR-249 through BR-254. Do not invent rule text, extend the registry by inference, or silently remove the migration's range. Determine whether the migration annotation should reference existing rules, whether separate approved rules are missing, or whether the source/test range notation is stale. Then update the canonical rule owner, migration annotation, test annotation and crosswalk together with evidence.
 
 ## 4. Known graph integrity findings
 
