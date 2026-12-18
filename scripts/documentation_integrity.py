@@ -23,7 +23,7 @@ LIFECYCLE_STATES = {
 REGISTRY_PATH = Path("docs/governance/DOCUMENT_REGISTRY.md")
 AUTHORITY_PATH = Path("docs/governance/DOCUMENT_AUTHORITY.md")
 TABLE_HEADING = "## 2. Canonical document records"
-LINK_PATTERN = re.compile(r"(?<!)\[[^\]]+\]\((<[^>]+>|[^)]+)\)")
+LINK_PATTERN = re.compile(r"(?<!!)\[[^\]]+\]\((<[^>]+>|[^)]+)\)")
 
 
 def source_commit(root: Path) -> str:
