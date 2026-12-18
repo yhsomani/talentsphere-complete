@@ -23,7 +23,7 @@ LIFECYCLE_STATES = {
 REGISTRY_PATH = Path("docs/governance/DOCUMENT_REGISTRY.md")
 AUTHORITY_PATH = Path("docs/governance/DOCUMENT_AUTHORITY.md")
 TABLE_HEADING = "## 2. Canonical document records"
-LINK_PATTERN = re.compile(r"(?<!!)\\[[^\\]]+\\]\\((<[^>]+>|[^)]+)\\)")
+LINK_PATTERN = re.compile(r"(?<!)\[[^\]]+\]\((<[^>]+>|[^)]+)\)")
 
 
 def source_commit(root: Path) -> str:
@@ -45,7 +45,7 @@ def markdown_files(root: Path) -> list[Path]:
             cwd=root, check=True, capture_output=True, timeout=10,
         )
         paths = [root / item.decode("utf-8", errors="strict")
-                 for item in result.stdout.split(b"\\0") if item]
+        paths = [root / item.decode("utf-8", errors="strict") for item in result.stdout.split(b"\0") if item]
         if paths:
             return sorted(path for path in paths if path.is_file())
     except (OSError, subprocess.SubprocessError, UnicodeError):
@@ -62,7 +62,7 @@ def table_section(markdown: str, heading: str) -> str:
     start = markdown.find(heading)
     if start < 0:
         return ""
-    end = markdown.find("\\n## ", start + len(heading))
+    end = markdown.find("\n## ", start + len(heading))
     return markdown[start:] if end < 0 else markdown[start:end]
 
 
@@ -95,7 +95,7 @@ def parse_registry_records(markdown: str) -> tuple[list[dict[str, str]], list[st
             errors.append(f"registry row has {len(cells)} cells; expected {len(header)}")
             continue
         row = dict(zip(header, cells))
-        match = re.search(r"\\[[^\\]]+\\]\\(([^)]+)\\)", row.get(
+        match = re.search(r"\[[^\]]+\]\(([^)]+)\)", row.get(
             "Document identity (repository-relative path)", ""
         ))
         if not match:
@@ -264,7 +264,7 @@ def main() -> int:
     report = audit(args.root.resolve(), args.strict_links)
     if args.json:
         args.json.parent.mkdir(parents=True, exist_ok=True)
-        args.json.write_text(json.dumps(report, indent=2, sort_keys=True) + "\\n",
+        args.json.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n",
                              encoding="utf-8")
     print(json.dumps({
         "source_commit": report["source_commit"],

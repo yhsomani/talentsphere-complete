@@ -20,6 +20,8 @@ on:
     branches: [main]
     paths:
       - "docs/**"
+      - "scripts/documentation_integrity.py"
+      - "scripts/tests/test_documentation_integrity.py"
       - "docs/governance/**"
       - "docs/registries/**"
       - "docs/experience/JOURNEY_REGISTRY.md"
