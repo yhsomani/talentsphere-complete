@@ -129,6 +129,15 @@ class DocumentationIntegrityTests(unittest.TestCase):
             issues = local_link_issues(root, source, source.read_text(encoding="utf-8"))
             self.assertEqual(issues, [])
 
+    def test_glob_pattern_is_not_treated_as_a_file_link(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "docs/source.md"
+            source.parent.mkdir(parents=True)
+            source.write_text("[SVG files](*.svg)\n", encoding="utf-8")
+            issues = local_link_issues(root, source, source.read_text(encoding="utf-8"))
+            self.assertEqual(issues, [])
+
     def test_strict_links_promotes_broken_targets_to_errors(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

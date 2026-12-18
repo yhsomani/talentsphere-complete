@@ -131,6 +131,9 @@ def local_link_issues(root: Path, markdown_path: Path, markdown: str) -> list[st
         target = unquote(target.split("#", 1)[0])
         if not target:
             continue
+        # A glob is an example/pattern, not a resolvable Markdown destination.
+        if any(char in target for char in "*?[]"):
+            continue
         if target.startswith("/"):
             candidate = root / target.lstrip("/")
         else:
