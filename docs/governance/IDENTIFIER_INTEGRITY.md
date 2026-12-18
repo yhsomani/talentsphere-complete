@@ -53,6 +53,14 @@ A matching number is not a mapping. Cite intent gaps as SSOT GAP-nnn and reposit
 
 The current crosswalk preserves the first 35 rule labels as BR-01 through BR-35 and later labels as BR-036 through BR-248. Prose elsewhere may describe a normalized-looking range. Do not rewrite table IDs or references to BR-001 through BR-035 without an approved crosswalk and owner decision (C-9).
 
+### 3.4 Migration 00027 references business-rule IDs beyond the canonical register
+
+At repository commit `3ab8c610e04c69d306cbb31de36ad28c9177aef0` (2026-12-18), `supabase/migrations/00027_reputation_engine_schema.sql` labels the migration `F-144, S-03, BR-247..BR-254`. The test `tests/unit/database-migrations.test.ts` repeats that range. The canonical `BUSINESS_RULE_REGISTRY.md` currently ends at `BR-248` (its last two rows are BR-247 and BR-248).
+
+The full repository CI run on the merge commit reported `tests/unit/registry-id-tags.test.ts` failing because it found the unregistered tag `tests/unit/database-migrations.test.ts: BR-254`. In the same run, 1,877 tests passed and one failed (one additional test was marked expected-fail). This is a real traceability defect, not proof that six additional business rules exist.
+
+**Classification: REQUIRES_OWNER_DECISION / UNVERIFIED semantic mapping.** The canonical registry does not define BR-249 through BR-254. Do not invent rule text, extend the registry by inference, or silently remove the migration's range. Determine whether the migration is intended to trace only to existing BR-247/BR-248, or whether additional approved rules were omitted from the registry. Then update the canonical rule owner, migration annotation, test annotation and crosswalk together with evidence.
+
 ## 4. Known graph integrity findings
 
 The existing scripts/docs_governance.py explicitly recognizes:

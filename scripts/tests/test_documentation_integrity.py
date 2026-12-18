@@ -45,6 +45,15 @@ class DocumentationIntegrityTests(unittest.TestCase):
             encoding="utf-8",
         )
 
+    def test_ssot_reality_statement_is_evidence_scoped(self):
+        repository = Path(__file__).resolve().parents[2]
+        ssot = (repository / "docs/SSOT.md").read_text(encoding="utf-8")
+        self.assertNotIn("no application code exists on this branch", ssot)
+        self.assertNotIn("Every node is **Planned** on this branch", ssot)
+        self.assertIn("apps/web/src/App.tsx", ssot)
+        self.assertIn("apps/api/src/server.ts", ssot)
+        self.assertIn("This diagram describes intended product scope", ssot)
+
     def test_lifecycle_vocabulary_matches_governance_contract(self):
         self.assertEqual(
             LIFECYCLE_STATES,
