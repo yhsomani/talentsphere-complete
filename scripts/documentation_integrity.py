@@ -207,7 +207,7 @@ def audit(root: Path, strict_links: bool = False) -> dict[str, Any]:
 
     if "DOCUMENT_REGISTRY.md" not in authority_text:
         errors.append("authority proposal must refer to the canonical document registry")
-    if "until an owner ratifies" not in authority_text:
+    if "until an owner ratifies" not in authority_text.lower():
         errors.append("authority proposal must preserve the existing governance gate")
 
     link_issues: list[str] = []
