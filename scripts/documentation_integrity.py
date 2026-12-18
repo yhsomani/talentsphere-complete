@@ -94,15 +94,17 @@ def parse_registry_records(markdown: str) -> tuple[list[dict[str, str]], list[st
             errors.append(f"registry row has {len(cells)} cells; expected {len(header)}")
             continue
         row = dict(zip(header, cells))
-        match = re.search(r"\[[^\]]+\]\(([^)]+)\)", row.get(
+        match = re.search(r"\[([^\]]+)\]\(([^)]+)\)", row.get(
             "Document identity (repository-relative path)", ""
         ))
         if not match:
-            errors.append("registry identity must be a Markdown link to a repository file")
+            errors.append("registry identity must be a Markdown link with a repository-relative path label")
             continue
-        target = match.group(1).strip().split()[0].strip("<>")
+        identity = match.group(1).strip()
+        target = match.group(2).strip().split()[0].strip("<>")
         target = target.split("#", 1)[0]
-        row["path"] = unquote(target)
+        row["path"] = unquote(identity)
+        row["target"] = unquote(target)
         rows.append(row)
     if header is None:
         errors.append("registry table has no header")
@@ -202,8 +204,18 @@ def audit(root: Path, strict_links: bool = False) -> dict[str, Any]:
             errors.append(f"missing authority role: {normalized}")
         if not row.get("Accountable owner", "").strip():
             errors.append(f"missing accountable-owner state: {normalized}")
-        if not (root / REGISTRY_PATH.parent / path).resolve().is_file():
+        target_path = (root / REGISTRY_PATH.parent / row["target"]).resolve()
+        try:
+            resolved_identity = target_path.relative_to(root.resolve()).as_posix()
+        except ValueError:
+            errors.append(f"registry target escapes repository: {normalized}")
+            resolved_identity = ""
+        if not target_path.is_file():
             errors.append(f"registry target does not exist: {normalized}")
+        elif resolved_identity != normalized:
+            errors.append(
+                f"registry identity/link target mismatch: {normalized} -> {resolved_identity}"
+            )
         if not row.get("Verification scope / dependencies", "").strip():
             errors.append(f"missing verification scope: {normalized}")
         if not row.get("Supersession", "").strip():

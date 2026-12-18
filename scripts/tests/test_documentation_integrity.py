@@ -61,7 +61,8 @@ class DocumentationIntegrityTests(unittest.TestCase):
         )
         self.assertEqual(errors, [])
         self.assertEqual(len(rows), 1)
-        self.assertEqual(rows[0]["path"], "../SSOT.md")
+        self.assertEqual(rows[0]["path"], "docs/SSOT.md")
+        self.assertEqual(rows[0]["target"], "../SSOT.md")
         self.assertEqual(rows[0]["Lifecycle"], "CURRENT")
 
     def test_valid_registry_has_no_structural_errors(self):
