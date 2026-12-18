@@ -112,6 +112,13 @@ def parse_registry_records(markdown: str) -> tuple[list[dict[str, str]], list[st
 def local_link_issues(root: Path, markdown_path: Path, markdown: str) -> list[str]:
     """Check local link targets, not fragments or semantic correctness."""
     issues: list[str] = []
+    # Links in examples are literal source, not navigable Markdown links.
+    markdown = re.sub(
+        r"(?ms)^ {0,3}(`{3,}|~{3,})[^\\n]*\\n.*?^ {0,3}\\1[ \\t]*$",
+        "",
+        markdown,
+    )
+    markdown = re.sub(r"`+[^\\n`]*`+", "", markdown)
     for match in LINK_PATTERN.finditer(markdown):
         target = match.group(1).strip()
         if target.startswith("<") and target.endswith(">"):
@@ -135,11 +142,9 @@ def local_link_issues(root: Path, markdown_path: Path, markdown: str) -> list[st
             issues.append(f"{markdown_path.relative_to(root)}: link escapes repository: {target}")
             continue
         if candidate.is_dir():
-            if not ((candidate / "README.md").is_file()
-                    or (candidate / "index.md").is_file()
-                    or (candidate / "README.mdx").is_file()
-                    or (candidate / "index.mdx").is_file()):
-                issues.append(f"{markdown_path.relative_to(root)}: directory link has no index: {target}")
+            # GitHub and many documentation renderers support directory URLs
+            # without requiring a README/index file.
+            continue
         elif not candidate.is_file():
             issues.append(f"{markdown_path.relative_to(root)}: broken local link: {target}")
     return issues
