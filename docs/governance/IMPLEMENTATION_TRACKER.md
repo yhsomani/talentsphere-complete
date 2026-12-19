@@ -1,16 +1,16 @@
 # Implementation Tracker
 
-> **Status.** Living document. Updated 2026-12-09 against `main` at `73d264d` (merge of PR #236); earlier text below was last confirmed at `0a73fc6` (PR #233). T-031 remains in progress; PR #229 extracted organization routes, its CI exposed a route-source inventory omission in the authorization sweep, and PRs #230 and #231 corrected it (CI on `main` at `8c165eb` passed). The test baseline below remains a historical measurement at `466ba74`, not a fresh test run for this commit. Known problems and the ordered roadmap are in the [gap register](GAP_REGISTER.md).
+> **Status.** Living document. Updated 2026-12-19 against `main` at `3ab8c610` (merge of PR #370). The documentation-remediation follow-up is tracked as T-100 on PR #371. Documentation-governance checks passed on head `1d7f6657` (24 registry records, zero structural/reference errors and zero local-link warnings). Full repository CI has not yet passed; the earlier full run exposed the BR-254 identifier discrepancy recorded below. Older implementation and test baselines below remain dated snapshots unless explicitly re-verified. Known problems and the ordered roadmap are in the [gap register](GAP_REGISTER.md).
 >
 > **What this file holds.** Work items, their state and the next action. It does not restate features, rules or decisions: features are in the generated [feature catalog](../mindmap/catalog/FEATURE_CATALOG.md), rules in the [business-rule registry](../registries/BUSINESS_RULE_REGISTRY.md), decisions in the places listed under [Decisions](../INDEX.md#decisions). GitHub issues and pull requests are the source of truth for their own state; re-check them before acting on a row here.
 
-## Status summary (derived snapshot, 2026-12-15)
+## Status summary (derived snapshot, 2026-12-19)
 
-> **Navigation aid, not a new tracker.** Counts were derived from the `T-` rows below at `main` `d41b9df` by each row's Status cell. The rows remain the authority; recount after any status change.
+> **Navigation aid, not a new tracker.** Counts were derived from the `T-` rows below on the `docs/ssot-reality-reconciliation` branch after adding T-100. The rows remain the authority; recount after any status change. This snapshot is branch-local until PR #371 is merged.
 
-99 work items (recounted 2026-12-17 after T-097 to T-099 were added and T-011 moved to IN_PROGRESS): IMPLEMENTED 79, IN_PROGRESS 8, APPROVED 5, REQUIRES_APPROVAL 2, PARTIAL 2, BLOCKED 1, DEFERRED 1, DISCOVERED 0, PLANNED 1. No row is VERIFIED: IMPLEMENTED means merged and checked by CI only (see Statuses). `PARTIAL` is used by two rows but is not in the status list below.
+100 work items: IMPLEMENTED 79, IN_PROGRESS 9, APPROVED 5, REQUIRES_APPROVAL 2, PARTIAL 2, BLOCKED 1, DEFERRED 1, DISCOVERED 0, PLANNED 1. No row is VERIFIED: IMPLEMENTED means merged and checked by CI only (see Statuses). `PARTIAL` is used by two rows but is not in the status list below.
 
-The 20 items that are not IMPLEMENTED:
+The 21 items that are not IMPLEMENTED:
 
 | Priority | Task | Status | Item |
 | --- | --- | --- | --- |
@@ -31,6 +31,7 @@ The 20 items that are not IMPLEMENTED:
 | P2 | T-084 | PARTIAL | Application draft: keep the newest edit when the tab closes |
 | P2 | T-086 | PARTIAL | AI ecosystem audit follow-up |
 | P2 | T-087 | IN_PROGRESS | First-party autonomous engineering operating system |
+| P2 | T-100 | IN_PROGRESS | Documentation remediation governance, SSOT reconciliation and identifier integrity |
 | P3 | T-011 | IN_PROGRESS | Assert failure branches by message or code in tests |
 | P3 | T-031 | IN_PROGRESS | Split `server.ts` into per-module plugins |
 | P3 | T-065 | DEFERRED | Sign-up duplicate-email answer (GAP-241) |
@@ -152,6 +153,7 @@ Gaps computed from the regenerated [feature catalog](../mindmap/catalog/FEATURE_
 | T-097 | Application draft: serialize apply's draft step with autosaves and refuse drafts after applying (GAP-268) | P3 | GAP-268; `apps/api/src/application-draft-routes.ts`, `apps/api/src/server.ts` (apply handler), `packages/domain/src/application-drafts.ts`, `packages/domain/src/applications.ts` | IMPLEMENTED (PR #367, merge commit `d6942f6`) | Regression tests: `tests/integration/application-draft-race.test.ts` (3 new; the queue test fails with the queue removed, all 10 pass) and `tests/unit/application-drafts-domain.test.ts` (6 new). `pnpm typecheck`, `pnpm lint`, `pnpm test:unit` (1,072), `pnpm test:integration` (639 + 1 expected fail), `pnpm test:security` (130) and `pnpm test:pg` (117) pass. GAP-267 (contract revision) is not included. | None |
 | T-098 | Malformed input: sweeps over every route (PostgreSQL ids; all 297 routes for ids and JSON bodies in memory), and the saved-job bookmark guard they found missing (GAP-045) | P3 | GAP-045, GAP-014; `tests/pg/malformed-path-ids.test.ts`, `tests/integration/malformed-input-sweep.test.ts`, `apps/api/src/storage/saved-job-store.ts` | IMPLEMENTED (PR #368, merge commit `6093a20`; extended 2026-12-17) | The PostgreSQL sweep fails with six 500s (`DELETE /jobs/:id/save`, three values, two roles) without the guard and passes with it; the in-memory sweep fails on a simulated crash in the same store and passes on clean code. Extended 2026-12-17: `tests/integration/malformed-input-sweep.test.ts` now also sweeps `platform_admin`, `moderator`, and `instructor` (minted via `createSessionToken`, passing locally with 0 5xx and verified admin/moderation/course handler execution), and `tests/pg/malformed-path-ids.test.ts` adds a DB-backed `admin` role probe (compiles under `pnpm typecheck` and passes `pnpm lint`; PG runtime requires `TEST_DATABASE_URL` in CI). Fastify route `schema:` adoption across 297+ routes remains open. | None |
 | T-099 | CSRF: a sweep over every state-changing route that needs a session (GAP-082) | P3 | GAP-082; `tests/security/csrf-route-sweep.test.ts` | IMPLEMENTED (branch `claude/csrf-route-sweep-1797504064`, PR pending review) | Test only; no behaviour change. About 146 routes judged, all protected. The sweep fails when the header check is skipped for DELETE and when the origin check is switched off (both simulated, then reverted). | None |
+| T-100 | Documentation remediation governance, SSOT/code reconciliation and identifier integrity | P2 | PR #370; PR #371; `docs/governance/IDENTIFIER_INTEGRITY.md` | IN_PROGRESS | PR #370 merged 2026-12-18: measured baseline, proposed authority/registry records, identifier report and documentation-integrity CI. PR #371 corrects the SSOT's stale no-code/Planned claim, adds an evidence-scoped regression test, and records the BR-249..BR-254 mismatch as owner-gated. Documentation-governance CI passed on head `1d7f6657`; 24 registered records, zero validator errors and zero local-link warnings. Full CI remains pending/rechecking. | Resolve BR-249..BR-254 only after source-to-rule mapping and owner decision; continue SSOT semantic reconciliation, feature/journey evidence review, graph validation and per-file ownership/disposition. |
 
 ## Documentation work completed
 
@@ -194,8 +196,15 @@ Gaps computed from the regenerated [feature catalog](../mindmap/catalog/FEATURE_
 | #266 | 2026-12-10 | Docs-only: MFA row corrected (GAP-224 partly closed); GAP-273 (feature register dependency cycle and 24 later-phase dependencies); `CODE_STYLE.md` state note; GAP-013 citations refreshed |
 | #268 | 2026-12-10 | Docs-only: `FREE_FOR_DEV_REVIEW.md` rows 13 and 21 say CodeQL and Sentry are adopted, not built |
 | #269 | 2026-12-10 | Docs-only: GAP-274 (status read order differs between `INDEX.md` and `CLAUDE.md`) |
+| #370 | 2026-12-18 | Documentation remediation baseline, proposed document authority/registry, identifier-integrity findings, automated registry/link validation and docs-governance CI |
 | (this PR) | 2026-12-10 | Docs-only: this tracker lists #261 to #269 and `DOCUMENTATION_PHASE_STATUS.md` reaches GAP-274 (fallback review notes on #269) |
 | (this change) | 2026-12-09 | Full test run at `e2fac96` in a throwaway copy (Vitest, PostgreSQL, node, Playwright all green); mind map regenerated with the results; GAP-258 closed |
+
+## Current documentation remediation
+
+- **PR #371:** [SSOT reality and identifier-gap reconciliation](https://github.com/yhsomani/talentsphere-complete/pull/371), branch `docs/ssot-reality-reconciliation`.
+- Documentation-governance workflow: PASS on head `6929f906` (12 registry/reality tests; 23 registered documents; zero local-link warnings or validator errors).
+- Full repository CI: re-run in progress. The merged PR #370 run previously failed because `tests/unit/registry-id-tags.test.ts` detected `BR-254` in `tests/unit/database-migrations.test.ts`, beyond the canonical registry's BR-248 endpoint. The identifier report records this as REQUIRES_OWNER_DECISION; no rule text or ID was invented.
 
 ## How to resume
 
@@ -203,3 +212,4 @@ Gaps computed from the regenerated [feature catalog](../mindmap/catalog/FEATURE_
 2. Check open issues and pull requests on GitHub; update rows whose state changed.
 3. The mind map and feature catalog were regenerated from `main` at `3229d24` on 2026-12-08 (`docs/mindmap/README.md` "Regenerating"); regenerate again after code changes before claiming complete feature or API counts. Their test evidence is still the 2026-12-02 run (GAP-258); run the suites in a throwaway copy to refresh it. The generator counts stateless routes as durable (GAP-259, patch proposed, not applied).
 4. Take the highest-priority row that is not waiting on the owner. Rows marked `REQUIRES_APPROVAL` wait for the owner; do not start them on assumption.
+5. Continue T-100 from PR #371. Keep the BR-249..BR-254 discrepancy owner-gated until each reference is mapped to an authoritative rule or the owner approves a documented correction.
