@@ -17,7 +17,7 @@ The three sources of truth, compared per documented ID. **Documentation is inten
 | Documented *Not implemented*, but cited by endpoint handlers today | 0 |
 | Documented implemented/partial, cited nowhere | 30 |
 | Documented journeys cited by code or tests | 3 of 28 |
-| Documented business rules cited by source | 93 of 248 (cited by tests: 102) |
+| Documented business rules cited by source | 93 of 248 (cited by tests: 104) |
 | Endpoints citing no documented ID (code without a registry trace) | 200 of 300 |
 | Screens citing no documented ID | 29 of 33 |
 | Numeric claims in living docs that differ from source today | 9 of 15 living-doc claims checked (15 claims in total, including dated snapshots) |
@@ -28,14 +28,14 @@ Each row is a number a document states, found by a fixed pattern, against the sa
 
 | Document | Line | Kind | Quantity | Document says | Source today | Result |
 | --- | --- | --- | --- | --- | --- | --- |
-| docs/INDEX.md | 174 | living | migration files | 68 | 68 | matches |
-| docs/INDEX.md | 176 | living | unique method/path pairs | 297 | 297 | matches |
-| docs/INDEX.md | 144 | living | documented features | 173 | 173 | matches |
-| docs/INDEX.md | 145 | living | documented business rules | 248 | 248 | matches |
-| docs/INDEX.md | 146 | living | documented journeys | 28 | 28 | matches |
-| docs/INDEX.md | 220 | living | documented journeys | 28 | 28 | matches |
-| docs/engineering/API_CONTRACTS.md | 223 | living | unique method/path pairs | 298 | 297 | differs from today |
-| docs/engineering/API_CONTRACTS.md | 223 | living | DURABLE_ROUTES size | 163 | 180 | differs from today |
+| docs/INDEX.md | 175 | living | migration files | 68 | 68 | matches |
+| docs/INDEX.md | 177 | living | unique method/path pairs | 297 | 297 | matches |
+| docs/INDEX.md | 145 | living | documented features | 173 | 173 | matches |
+| docs/INDEX.md | 146 | living | documented business rules | 248 | 248 | matches |
+| docs/INDEX.md | 147 | living | documented journeys | 28 | 28 | matches |
+| docs/INDEX.md | 228 | living | documented journeys | 28 | 28 | matches |
+| docs/engineering/API_CONTRACTS.md | 224 | living | unique method/path pairs | 298 | 297 | differs from today |
+| docs/engineering/API_CONTRACTS.md | 224 | living | DURABLE_ROUTES size | 163 | 180 | differs from today |
 | docs/system-model/01-inventory-and-coverage.md | 3 | living | route registrations | 301 | 300 | differs from today |
 | docs/system-model/01-inventory-and-coverage.md | 449 | living | route registrations | 281 | 300 | differs from today |
 | docs/system-model/01-inventory-and-coverage.md | 449 | living | unique method/path pairs | 278 | 297 | differs from today |
@@ -53,7 +53,7 @@ Measured today: migration files 68, route registrations 300, unique method/path 
 | F-01 | Authentication & Session | Identity | Partially implemented | none | integration/auth-profile.test.ts ✓, integration/reputation-visibility.test.ts ✓, e2e/auth-profile.spec.ts ✓, e2e/web-ui.spec.ts ✓ | PARTIALLY_IMPLEMENTED/MEDIUM |  |
 | F-02 | Landing Page | Shell | Implemented, unverified | none | unit/web-shell.test.ts ✓ | IMPLEMENTED/MEDIUM |  |
 | F-03 | Dashboard (Role-Adaptive) | Shell | Implemented, unverified | none | unit/web-shell.test.ts ✓ | IMPLEMENTED/MEDIUM |  |
-| F-04 | Job Marketplace | Marketplace | Partially implemented | 11 API | unit/jobs-applications-domain.test.ts ✓, unit/production-config.test.ts ✓, unit/saved-searches-domain.test.ts ✓, integration/jobs-applications.test.ts ✓, integration/saved-searches.test.ts ✓, e2e/job-templates.spec.ts ✓ (+2) | PARTIALLY_IMPLEMENTED/HIGH |  |
+| F-04 | Job Marketplace | Marketplace | Partially implemented | 11 API | unit/database-migrations.test.ts ✓, unit/jobs-applications-domain.test.ts ✓, unit/production-config.test.ts ✓, unit/saved-searches-domain.test.ts ✓, integration/jobs-applications.test.ts ✓, integration/saved-searches.test.ts ✓ (+3) | PARTIALLY_IMPLEMENTED/HIGH |  |
 | F-05 | Post Job Studio | Marketplace | Partially implemented | 1 MOD (domain/job-templates) | unit/job-templates-domain.test.ts ✓, unit/jobs-applications-domain.test.ts ✓, integration/job-templates.test.ts ✓, integration/jobs-applications.test.ts ✓, e2e/job-templates.spec.ts ✓, e2e/jobs-applications.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
 | F-06 | ATS / Candidate Pipeline | Recruiting | Partially implemented | 1 API | unit/jobs-applications-domain.test.ts ✓, integration/jobs-applications.test.ts ✓, e2e/jobs-applications.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
 | F-07 | Learning Management System | Learning | Partially implemented | 2 SVC, 1 API, 1 SCR (/learning/:id, apps/api/src/storage/index.ts, apps/api/src/storage/lms-store.ts) | unit/lms-domain.test.ts ✓, integration/lms-courses.test.ts ✓, e2e/assessment-lms.spec.ts ✓, e2e/learning-page.spec.ts ✓, e2e/lesson-player.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
@@ -68,25 +68,25 @@ Measured today: migration files 68, route registrations 300, unique method/path 
 | F-16 | Billing & Subscriptions | Monetization | Partially implemented | 9 API, 2 MOD, 1 SVC (domain/billing, domain/stripe-billing, apps/api/src/storage/index.ts) | unit/billing-domain.test.ts ✓, unit/database-migrations.test.ts ✓, integration/billing.test.ts ✓, integration/stripe-billing.test.ts ✓, e2e/gamification-billing-admin-search.spec.ts ✓, e2e/web-ui.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
 | F-17 | Admin Console | Governance | Partially implemented | 8 API, 2 SVC, 1 MOD (domain/admin, apps/api/src/storage/billing-store.ts, apps/api/src/storage/index.ts) | unit/admin-domain.test.ts ✓, unit/database-migrations.test.ts ✓, integration/admin.test.ts ✓, pg/admin-audit.test.ts ✓, e2e/gamification-billing-admin-search.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
 | F-18 | Chrome Extension Companion | Edge | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
-| F-19 | Product Analytics | Telemetry | Partially implemented | 1 MOD (domain/analytics) | unit/analytics-domain.test.ts ✓, integration/analytics.test.ts ✓, e2e/analytics.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
+| F-19 | Product Analytics | Telemetry | Partially implemented | 1 MOD (domain/analytics) | unit/analytics-domain.test.ts ✓, unit/database-migrations.test.ts ✓, integration/analytics.test.ts ✓, e2e/analytics.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
 | F-20 | Command Search (⌘K) | Shell | Implemented, unverified | 1 COMP, 1 MOD (CommandPalette, domain/search) | unit/database-migrations.test.ts ✓, unit/search-domain.test.ts ✓, integration/search.test.ts ✓, e2e/gamification-billing-admin-search.spec.ts ✓, e2e/settings-page.spec.ts ✓ | IMPLEMENTED/HIGH |  |
 | F-21 | Error Recovery & Resilience | Shell | Partially implemented | none | none | PARTIALLY_IMPLEMENTED/LOW | documented as (partially) implemented, but no source or test file cites the ID |
 | F-22 | Gamification & XP Ledger | Engagement | Partially implemented | 1 MOD (domain/gamification) | unit/database-migrations.test.ts ✓, unit/gamification-domain.test.ts ✓, integration/gamification.test.ts ✓, e2e/gamification-billing-admin-search.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
 | F-23 | Leaderboard & Badges | Engagement | Partially implemented | 1 MOD (domain/gamification) | unit/database-migrations.test.ts ✓, unit/gamification-domain.test.ts ✓, integration/gamification.test.ts ✓, e2e/gamification-billing-admin-search.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
-| F-24 | Trust, Safety & Moderation | Safety | Partially implemented | 10 API, 2 SVC (apps/api/src/storage/index.ts, apps/api/src/storage/moderation-store.ts) | unit/moderation-domain.test.ts ✓, integration/moderation.test.ts ✓, e2e/moderation.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
-| F-25 | Job Detail View | Marketplace | Implemented, unverified | 11 API | unit/saved-searches-domain.test.ts ✓, integration/saved-searches.test.ts ✓, e2e/saved-searches-alerts.spec.ts ✓ | IMPLEMENTED/HIGH |  |
+| F-24 | Trust, Safety & Moderation | Safety | Partially implemented | 10 API, 2 SVC (apps/api/src/storage/index.ts, apps/api/src/storage/moderation-store.ts) | unit/database-migrations.test.ts ✓, unit/moderation-domain.test.ts ✓, integration/moderation.test.ts ✓, e2e/moderation.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
+| F-25 | Job Detail View | Marketplace | Implemented, unverified | 11 API | unit/database-migrations.test.ts ✓, unit/saved-searches-domain.test.ts ✓, integration/saved-searches.test.ts ✓, e2e/saved-searches-alerts.spec.ts ✓ | IMPLEMENTED/HIGH |  |
 | F-26 | Portfolio Showcase | Identity | Partially implemented | 2 SVC, 1 MOD (domain/portfolio, apps/api/src/storage/index.ts, apps/api/src/storage/portfolio-store.ts) | unit/database-migrations.test.ts ✓, unit/portfolio-domain.test.ts ✓, integration/portfolio.test.ts ✓, e2e/portfolio-resumes.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
 | F-27 | Local Resume Match Preview | Edge | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
 | F-28 | External Job Page Scanner | Edge | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
 | F-29 | Scheduled Notification Digest | Communication | Partially implemented | none | none | PARTIALLY_IMPLEMENTED/LOW | documented as (partially) implemented, but no source or test file cites the ID |
 | F-30 | Networking Stale-Request Nudges | Engagement | Not implemented | none | e2e/resumes-networking-portfolio.spec.ts ✓ | NOT_IMPLEMENTED/MEDIUM |  |
-| F-31 | KPI Aggregation & Rollups | Analytics | Partially implemented | 1 MOD (domain/analytics) | unit/analytics-domain.test.ts ✓, integration/analytics.test.ts ✓, e2e/analytics.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
+| F-31 | KPI Aggregation & Rollups | Analytics | Partially implemented | 1 MOD (domain/analytics) | unit/analytics-domain.test.ts ✓, unit/database-migrations.test.ts ✓, integration/analytics.test.ts ✓, e2e/analytics.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
 | F-32 | Saved Searches & Job Alerts | Candidate | Partially implemented | 11 API, 2 SVC, 1 MOD (domain/search, apps/api/src/storage/index.ts, apps/api/src/storage/job-alert-store.ts) | unit/database-migrations.test.ts ✓, unit/saved-searches-domain.test.ts ✓, unit/search-domain.test.ts ✓, integration/saved-searches.test.ts ✓, integration/search.test.ts ✓, e2e/saved-searches-alerts.spec.ts ✓ (+1) | PARTIALLY_IMPLEMENTED/HIGH |  |
 | F-33 | Video Interview Rooms | Communication | Partially implemented | none | none | PARTIALLY_IMPLEMENTED/LOW | documented as (partially) implemented, but no source or test file cites the ID |
 | F-34 | Multi-Entity Backend Search | Platform | Partially implemented | 1 MOD (domain/search) | unit/database-migrations.test.ts ✓, unit/search-domain.test.ts ✓, integration/search.test.ts ✓, e2e/gamification-billing-admin-search.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
 | F-35 | Feature Flag Console | Administration | Partially implemented | 8 API, 1 MOD, 1 SVC (domain/admin, apps/api/src/storage/index.ts) | unit/admin-domain.test.ts ✓, unit/database-migrations.test.ts ✓, integration/admin.test.ts ✓, pg/feature-flags.test.ts ✓, e2e/gamification-billing-admin-search.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
-| F-36 | Application Draft Autosave | Candidate | Partially implemented | 2 SVC, 1 MOD (domain/application-drafts, apps/api/src/storage/index.ts, apps/api/src/storage/application-draft-store.ts) | unit/application-drafts-domain.test.ts ✓, integration/application-drafts.test.ts ✓, e2e/application-drafts.spec.ts ✓, pg/application-drafts.test.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
-| F-37 | Job Templates | Recruiting | Partially implemented | 1 MOD (domain/job-templates) | unit/job-templates-domain.test.ts ✓, integration/job-templates.test.ts ✓, e2e/job-templates.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
+| F-36 | Application Draft Autosave | Candidate | Partially implemented | 2 SVC, 1 MOD (domain/application-drafts, apps/api/src/storage/index.ts, apps/api/src/storage/application-draft-store.ts) | unit/application-drafts-domain.test.ts ✓, unit/database-migrations.test.ts ✓, integration/application-drafts.test.ts ✓, e2e/application-drafts.spec.ts ✓, pg/application-drafts.test.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
+| F-37 | Job Templates | Recruiting | Partially implemented | 1 MOD (domain/job-templates) | unit/database-migrations.test.ts ✓, unit/job-templates-domain.test.ts ✓, integration/job-templates.test.ts ✓, e2e/job-templates.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
 | F-38 | Legacy Chat Service (DEPRECATED) | Communication | Deprecated or rejected | none | none | DEPRECATED/LOW |  |
 | F-39 | Unified Backend Stub (DEPRECATED) | Platform | Deprecated or rejected | none | none | DEPRECATED/LOW |  |
 | F-40 | Institutional Managed Learning | Institutions | Partially implemented | 1 MOD (domain/alumni-networks) | unit/alumni-networks-domain.test.ts ✓, integration/alumni-networks.test.ts ✓, e2e/alumni-networks.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
@@ -101,7 +101,7 @@ Measured today: migration files 68, route registrations 300, unique method/path 
 | F-49 | Automation & Agents | OS | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
 | F-50 | Institutional Course Marketplace | Institutions | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
 | F-51 | Media Health Monitoring | Platform | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
-| F-52 | Certificate Verification | Verification | Partially implemented | 4 API, 1 MOD, 1 SCR (domain/lms, /verify/:hash) | unit/certificate-verification-domain.test.ts ✓, integration/certificate-verification.test.ts ✓, e2e/certificate-verification.spec.ts ✓, e2e/credentials.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
+| F-52 | Certificate Verification | Verification | Partially implemented | 4 API, 1 MOD, 1 SCR (domain/lms, /verify/:hash) | unit/certificate-verification-domain.test.ts ✓, unit/database-migrations.test.ts ✓, integration/certificate-verification.test.ts ✓, e2e/certificate-verification.spec.ts ✓, e2e/credentials.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
 | F-53 | Professional Social Graph & Feed | Networking | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
 | F-54 | Content Publishing | Networking | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
 | F-55 | Groups & Communities | Community | Partially implemented | none | none | PARTIALLY_IMPLEMENTED/LOW | documented as (partially) implemented, but no source or test file cites the ID |
@@ -135,9 +135,9 @@ Measured today: migration files 68, route registrations 300, unique method/path 
 | F-83 | Admin Platform Expansion | Administration | Partially implemented | none | none | PARTIALLY_IMPLEMENTED/LOW | documented as (partially) implemented, but no source or test file cites the ID |
 | F-84 | Skills Graph & Taxonomy | Platform | Partially implemented | 10 API, 2 MOD, 2 SVC, 1 COMP (SkillsSection, domain/skill-forecasting, domain/work-history-graph) | unit/database-migrations.test.ts ✓, unit/evidence-skills-domain.test.ts ✓, unit/skill-forecasting-domain.test.ts ✓, unit/talent-segmentation-domain.test.ts ✓, unit/work-history-graph-domain.test.ts ✓, integration/evidence-skills.test.ts ✓ (+8) | PARTIALLY_IMPLEMENTED/HIGH |  |
 | F-85 | Career Graph & Progression | Intelligence | Partially implemented | 1 API, 1 MOD (domain/career-trajectory) | unit/career-trajectory-domain.test.ts ✓, unit/database-migrations.test.ts ✓, unit/talent-segmentation-domain.test.ts ✓, integration/career-trajectory.test.ts ✓, integration/talent-segmentation.test.ts ✓, e2e/career-trajectory.spec.ts ✓ (+1) | PARTIALLY_IMPLEMENTED/HIGH |  |
-| F-86 | Salary Intelligence | Intelligence | Partially implemented | 1 MOD, 1 SVC (domain/salary-intelligence, apps/api/src/storage/salary-store.ts) | unit/salary-intelligence-domain.test.ts ✓, unit/skill-forecasting-domain.test.ts ✓, integration/salary-intelligence.test.ts ✓, integration/skill-forecasting.test.ts ✓, e2e/salary-intelligence.spec.ts ✓, e2e/skill-forecasting.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
+| F-86 | Salary Intelligence | Intelligence | Partially implemented | 1 MOD, 1 SVC (domain/salary-intelligence, apps/api/src/storage/salary-store.ts) | unit/database-migrations.test.ts ✓, unit/salary-intelligence-domain.test.ts ✓, unit/skill-forecasting-domain.test.ts ✓, integration/salary-intelligence.test.ts ✓, integration/skill-forecasting.test.ts ✓, e2e/salary-intelligence.spec.ts ✓ (+1) | PARTIALLY_IMPLEMENTED/HIGH |  |
 | F-87 | Interview Experience Repository | Candidate | Partially implemented | none | none | PARTIALLY_IMPLEMENTED/LOW | documented as (partially) implemented, but no source or test file cites the ID |
-| F-88 | Technical Interview Platform | Hiring | Partially implemented | 1 MOD, 1 SVC (domain/technical-interview, apps/api/src/storage/interview-store.ts) | unit/technical-interview-domain.test.ts ✓, integration/technical-interview.test.ts ✓, e2e/technical-interview.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
+| F-88 | Technical Interview Platform | Hiring | Partially implemented | 1 MOD, 1 SVC (domain/technical-interview, apps/api/src/storage/interview-store.ts) | unit/database-migrations.test.ts ✓, unit/technical-interview-domain.test.ts ✓, integration/technical-interview.test.ts ✓, e2e/technical-interview.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
 | F-89 | Contribution Verification System | Verification | Partially implemented | none | none | PARTIALLY_IMPLEMENTED/LOW | documented as (partially) implemented, but no source or test file cites the ID |
 | F-90 | Peer Mentorship & Advisor Network | Community | Partially implemented | none | none | PARTIALLY_IMPLEMENTED/LOW | documented as (partially) implemented, but no source or test file cites the ID |
 | F-91 | Career Readiness Assessment | Career | Partially implemented | 1 SCR (/career) | e2e/career-readiness.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
@@ -170,9 +170,9 @@ Measured today: migration files 68, route registrations 300, unique method/path 
 | F-118 | Emerging Skills Detection | Intelligence | Partially implemented | none | none | PARTIALLY_IMPLEMENTED/LOW | documented as (partially) implemented, but no source or test file cites the ID |
 | F-119 | Diversity & Inclusion Analytics | Hiring | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
 | F-120 | API & Integration Platform | Platform | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
-| F-121 | Warm Introduction Paths | Networking | Partially implemented | none | unit/warm-introductions-domain.test.ts ✓, integration/warm-introductions.test.ts ✓, e2e/warm-introductions.spec.ts ✓ | PARTIALLY_IMPLEMENTED/MEDIUM |  |
-| F-122 | Application Feedback Loop | Jobs | Partially implemented | 1 MOD (domain/application-feedback) | unit/application-feedback-domain.test.ts ✓, integration/application-feedback.test.ts ✓, e2e/application-feedback.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
-| F-123 | Skill Decay Tracking (Freshness Engine) | Verification | Partially implemented | 2 SVC (apps/api/src/storage/index.ts, apps/api/src/storage/skill-freshness-store.ts) | unit/skill-decay-domain.test.ts ✓, integration/skill-decay.test.ts ✓, e2e/skill-decay.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
+| F-121 | Warm Introduction Paths | Networking | Partially implemented | none | unit/database-migrations.test.ts ✓, unit/warm-introductions-domain.test.ts ✓, integration/warm-introductions.test.ts ✓, e2e/warm-introductions.spec.ts ✓ | PARTIALLY_IMPLEMENTED/MEDIUM |  |
+| F-122 | Application Feedback Loop | Jobs | Partially implemented | 1 MOD (domain/application-feedback) | unit/application-feedback-domain.test.ts ✓, unit/database-migrations.test.ts ✓, integration/application-feedback.test.ts ✓, e2e/application-feedback.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
+| F-123 | Skill Decay Tracking (Freshness Engine) | Verification | Partially implemented | 2 SVC (apps/api/src/storage/index.ts, apps/api/src/storage/skill-freshness-store.ts) | unit/database-migrations.test.ts ✓, unit/skill-decay-domain.test.ts ✓, integration/skill-decay.test.ts ✓, e2e/skill-decay.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
 | F-124 | Project Marketplace | Learning | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
 | F-125 | Alumni Networks | Networking | Partially implemented | 1 MOD (domain/alumni-networks) | unit/alumni-networks-domain.test.ts ✓, unit/database-migrations.test.ts ✓, integration/alumni-networks.test.ts ✓, e2e/alumni-networks.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
 | F-126 | Interview Prep Marketplace | Careers | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
@@ -191,9 +191,9 @@ Measured today: migration files 68, route registrations 300, unique method/path 
 | F-139 | Local Communities & Meetups | Networking | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
 | F-140 | Affinity Groups | Community | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
 | F-141 | Onboarding Preparation | Careers | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
-| F-142 | Referral Request System | Jobs | Partially implemented | none | unit/referral-requests-domain.test.ts ✓, integration/referral-requests.test.ts ✓, e2e/referral-requests.spec.ts ✓ | PARTIALLY_IMPLEMENTED/MEDIUM |  |
+| F-142 | Referral Request System | Jobs | Partially implemented | none | unit/database-migrations.test.ts ✓, unit/referral-requests-domain.test.ts ✓, integration/referral-requests.test.ts ✓, e2e/referral-requests.spec.ts ✓ | PARTIALLY_IMPLEMENTED/MEDIUM |  |
 | F-143 | OSS Contribution Discovery | Portfolio | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
-| F-144 | Reputation Engine (multi-context) | Platform | Partially implemented | 21 API, 3 MOD (domain/employer-reputation, domain/instructor-reputation, domain/peer-credibility) | unit/employer-reputation-domain.test.ts ✓, unit/instructor-reputation-domain.test.ts ✓, unit/peer-credibility-domain.test.ts ✓, unit/reputation-engine-domain.test.ts ✓, integration/employer-reputation.test.ts ✓, integration/instructor-reputation.test.ts ✓ (+6) | PARTIALLY_IMPLEMENTED/HIGH |  |
+| F-144 | Reputation Engine (multi-context) | Platform | Partially implemented | 21 API, 3 MOD (domain/employer-reputation, domain/instructor-reputation, domain/peer-credibility) | unit/database-migrations.test.ts ✓, unit/employer-reputation-domain.test.ts ✓, unit/instructor-reputation-domain.test.ts ✓, unit/peer-credibility-domain.test.ts ✓, unit/reputation-engine-domain.test.ts ✓, integration/employer-reputation.test.ts ✓ (+7) | PARTIALLY_IMPLEMENTED/HIGH |  |
 | F-145 | Recommendation Engine Core | Platform | Not implemented | none | none | NOT_IMPLEMENTED/LOW |  |
 | F-146 | Activity & Contribution Tracking | Platform | Partially implemented | 1 API, 1 MOD (domain/activity-contributions) | unit/activity-contributions-domain.test.ts ✓, unit/behavioral-talent-discovery-domain.test.ts ✓, unit/database-migrations.test.ts ✓, integration/activity-contributions.test.ts ✓, integration/behavioral-talent-discovery.test.ts ✓, e2e/activity-contributions.spec.ts ✓ (+1) | PARTIALLY_IMPLEMENTED/HIGH |  |
 | F-147 | Unified Search & Discovery | Platform | Partially implemented | 1 API | integration/search.test.ts ✓, e2e/unified-search.spec.ts ✓ | PARTIALLY_IMPLEMENTED/HIGH |  |
@@ -236,7 +236,7 @@ See [USER_JOURNEYS section 4](../journeys/USER_JOURNEYS.md). 25 of 28 documented
 
 | ID | Rule (registry text) | Cited by source | Cited by tests | Status/confidence |
 | --- | --- | --- | --- | --- |
-| BR-01 | Only `ROLE_RECRUITER`/`ROLE_ADMIN` may create/edit job postings | 2 MOD (domain/job-templates, domain/jobs) | unit/job-templates-domain.test.ts ✓, unit/jobs-applications-domain.test.ts ✓, integration/job-templates.test.ts ✓, integration/jobs-applications.test.ts ✓, e2e/job-templates.spec.ts ✓, unit/registry-id-tags.test.ts ✓ | IMPLEMENTED/HIGH |
+| BR-01 | Only `ROLE_RECRUITER`/`ROLE_ADMIN` may create/edit job postings | 2 MOD (domain/job-templates, domain/jobs) | unit/database-migrations.test.ts ✓, unit/job-templates-domain.test.ts ✓, unit/jobs-applications-domain.test.ts ✓, integration/job-templates.test.ts ✓, integration/jobs-applications.test.ts ✓, e2e/job-templates.spec.ts ✓ (+1) | IMPLEMENTED/HIGH |
 | BR-02 | Only `ROLE_USER` may submit applications; recruiters may not apply | 2 MOD (domain/application-drafts, domain/applications) | unit/application-drafts-domain.test.ts ✓, unit/jobs-applications-domain.test.ts ✓, integration/application-drafts.test.ts ✓, integration/jobs-applications.test.ts ✓ | IMPLEMENTED/HIGH |
 | BR-03 | Candidates review own applications only; recruiters all for their companies | 1 MOD (domain/applications) | integration/technical-interview.test.ts ✓ | IMPLEMENTED/HIGH |
 | BR-04 | Only recruiters/admins create scorecards and notes | none | none | UNKNOWN/LOW |
@@ -247,13 +247,13 @@ See [USER_JOURNEYS section 4](../journeys/USER_JOURNEYS.md). 25 of 28 documented
 | BR-09 | Domain-level authorization backs state-changing commands | none | none | UNKNOWN/LOW |
 | BR-10 | Job publish-readiness rule server-validated | none | e2e/assessment-lms.spec.ts ✓ | UNKNOWN/MEDIUM |
 | BR-11 | Job lifecycle: draft→pending_approval→approved→scheduled→published→paused→closed→archived | 1 MOD (domain/jobs) | unit/jobs-applications-domain.test.ts ✓, integration/jobs-applications.test.ts ✓ | IMPLEMENTED/HIGH |
-| BR-12 | Recruiters update/publish/archive only own-company jobs | 3 MOD (domain/application-feedback, domain/job-templates, domain/jobs) | unit/application-feedback-domain.test.ts ✓, unit/job-templates-domain.test.ts ✓, unit/jobs-applications-domain.test.ts ✓, integration/application-feedback.test.ts ✓, integration/job-templates.test.ts ✓, integration/jobs-applications.test.ts ✓ (+3) | IMPLEMENTED/HIGH |
+| BR-12 | Recruiters update/publish/archive only own-company jobs | 3 MOD (domain/application-feedback, domain/job-templates, domain/jobs) | unit/application-feedback-domain.test.ts ✓, unit/database-migrations.test.ts ✓, unit/job-templates-domain.test.ts ✓, unit/jobs-applications-domain.test.ts ✓, integration/application-feedback.test.ts ✓, integration/job-templates.test.ts ✓ (+4) | IMPLEMENTED/HIGH |
 | BR-13 | Hidden jobs are client-preference; reversible | none | e2e/messaging-notifications-ai.spec.ts ✓ | UNKNOWN/MEDIUM |
 | BR-14 | Saved-search digest runs as service-owned/audited scheduler | none | none | UNKNOWN/LOW |
-| BR-15 | No duplicate ACTIVE application per user per job (partial UNIQUE + 90-day cooldown post-terminal) | 1 MOD (domain/applications) | unit/jobs-applications-domain.test.ts ✓, integration/jobs-applications.test.ts ✓, pg/core-persistence.test.ts ✓, e2e/application-drafts.spec.ts ✓, e2e/mutation-feedback.spec.ts ✓ | IMPLEMENTED/HIGH |
+| BR-15 | No duplicate ACTIVE application per user per job (partial UNIQUE + 90-day cooldown post-terminal) | 2 MOD (domain/application-drafts, domain/applications) | unit/application-drafts-domain.test.ts ✓, unit/jobs-applications-domain.test.ts ✓, integration/jobs-applications.test.ts ✓, pg/core-persistence.test.ts ✓, e2e/application-drafts.spec.ts ✓, e2e/mutation-feedback.spec.ts ✓ | IMPLEMENTED/HIGH |
 | BR-16 | No applications to closed/unavailable jobs | 1 MOD (domain/applications) | unit/jobs-applications-domain.test.ts ✓, integration/jobs-applications.test.ts ✓ | IMPLEMENTED/HIGH |
 | BR-17 | Application lifecycle server-owned append-only | none | none | UNKNOWN/LOW |
-| BR-18 | Application drafts autosave 30s; recoverable; versions retained | 1 MOD, 1 SVC (domain/application-drafts, apps/api/src/storage/application-draft-store.ts) | unit/application-drafts-domain.test.ts ✓, integration/application-drafts.test.ts ✓, e2e/application-drafts.spec.ts ✓ | IMPLEMENTED/HIGH |
+| BR-18 | Application drafts autosave 30s; recoverable; versions retained | 1 MOD, 1 SVC (domain/application-drafts, apps/api/src/storage/application-draft-store.ts) | unit/application-drafts-domain.test.ts ✓, unit/database-migrations.test.ts ✓, integration/application-drafts.test.ts ✓, e2e/application-drafts.spec.ts ✓ | IMPLEMENTED/HIGH |
 | BR-19 | Candidate notes/scorecards recruiter-scoped; never candidate-visible | 1 MOD (domain/applications) | integration/core-notifications.test.ts ✓ | IMPLEMENTED/HIGH |
 | BR-20 | Status-event history append-only | none | none | UNKNOWN/LOW |
 | BR-21 | Lesson completion idempotent | none | integration/lms-courses.test.ts ✓, e2e/assessment-lms.spec.ts ✓ | UNKNOWN/MEDIUM |
@@ -262,7 +262,7 @@ See [USER_JOURNEYS section 4](../journeys/USER_JOURNEYS.md). 25 of 28 documented
 | BR-24 | Challenge language allowlist; execution limits per TD-05 | 1 MOD (domain/assessment) | unit/challenges-assessment-domain.test.ts ✓ | IMPLEMENTED/HIGH |
 | BR-25 | XP idempotent UNIQUE(user_id, reference_type, reference_id); daily cap **200 XP/day** | 2 MOD (domain/assessment, domain/gamification) | unit/challenges-assessment-domain.test.ts ✓, unit/gamification-domain.test.ts ✓, integration/gamification.test.ts ✓, e2e/assessment-lms.spec.ts ✓, e2e/gamification-billing-admin-search.spec.ts ✓, unit/xp-awarder.test.ts ✓ | IMPLEMENTED/HIGH |
 | BR-26 | Resume exports append-only; artifact soft-delete | 1 MOD, 1 SVC (domain/resumes, apps/api/src/storage/resume-store.ts) | unit/database-migrations.test.ts ✓, unit/resumes-domain.test.ts ✓, integration/resumes.test.ts ✓, e2e/resumes-networking-portfolio.spec.ts ✓ | IMPLEMENTED/HIGH |
-| BR-27 | Analytics metadata whitelist-only; no raw text/tokens/secrets | 1 MOD (domain/analytics) | unit/analytics-domain.test.ts ✓, integration/analytics.test.ts ✓, e2e/analytics.spec.ts ✓ | IMPLEMENTED/HIGH |
+| BR-27 | Analytics metadata whitelist-only; no raw text/tokens/secrets | 1 MOD (domain/analytics) | unit/analytics-domain.test.ts ✓, unit/database-migrations.test.ts ✓, integration/analytics.test.ts ✓, e2e/analytics.spec.ts ✓ | IMPLEMENTED/HIGH |
 | BR-28 | Admin status distinguishes live/inferred/degraded/not-configured | 1 MOD (domain/admin) | unit/admin-domain.test.ts ✓, integration/admin.test.ts ✓, e2e/gamification-billing-admin-search.spec.ts ✓ | IMPLEMENTED/HIGH |
 | BR-29 | Admin actions: confirmation + audit + rollback | 1 MOD (domain/admin) | unit/admin-domain.test.ts ✓, integration/admin.test.ts ✓, e2e/gamification-billing-admin-search.spec.ts ✓, unit/route-rules-in-domain.test.ts ✓ | IMPLEMENTED/HIGH |
 | BR-30 | Extension data stays in chrome.storage.local; no sync/fetch/network | none | none | UNKNOWN/LOW |
@@ -302,7 +302,7 @@ See [USER_JOURNEYS section 4](../journeys/USER_JOURNEYS.md). 25 of 28 documented
 | BR-064 | Recruiters see verified signals on candidate profiles | none | none | UNKNOWN/LOW |
 | BR-065 | AI output presentation follows capability-specific evaluation and uncertainty policy; no universal confidence  | none | none | UNKNOWN/LOW |
 | BR-066 | AI outputs that fail the capability-specific quality/evaluation gate are suppressed or routed to human/non-AI  | none | none | UNKNOWN/LOW |
-| BR-067 | All admin actions are audit-logged | 1 MOD, 1 SVC (domain/admin, apps/api/src/storage/index.ts) | unit/admin-domain.test.ts ✓, integration/admin.test.ts ✓, pg/admin-audit.test.ts ✓ | IMPLEMENTED/HIGH |
+| BR-067 | All admin actions are audit-logged | 1 MOD, 1 SVC (domain/admin, apps/api/src/storage/index.ts) | unit/admin-domain.test.ts ✓, unit/database-migrations.test.ts ✓, integration/admin.test.ts ✓, pg/admin-audit.test.ts ✓ | IMPLEMENTED/HIGH |
 | BR-068 | Account termination requires Platform Admin dual approval | 2 MOD, 1 SVC (domain/admin, domain/moderation, apps/api/src/storage/moderation-store.ts) | unit/admin-domain.test.ts ✓, unit/moderation-domain.test.ts ✓, integration/admin.test.ts ✓, integration/moderation.test.ts ✓, e2e/gamification-billing-admin-search.spec.ts ✓, e2e/moderation.spec.ts ✓ | IMPLEMENTED/HIGH |
 | BR-069 | Interviewer inactivity auto-escalation: 7 business days → HM escalation; 14 days → auto-transition stale_withd | none | none | UNKNOWN/LOW |
 | BR-070 | Candidate non-response auto-release: 5 business days → reminders; 8 days → candidate_unresponsive | none | none | UNKNOWN/LOW |
@@ -385,7 +385,7 @@ See [USER_JOURNEYS section 4](../journeys/USER_JOURNEYS.md). 25 of 28 documented
 | BR-147 | Skill relationships must be acyclic for `prerequisite_of` (validated at write time) | 1 MOD, 1 SVC (domain/skills, apps/api/src/storage/skill-relationship-store.ts) | unit/evidence-skills-domain.test.ts ✓, integration/evidence-skills.test.ts ✓ | IMPLEMENTED/HIGH |
 | BR-148 | Emerging skills require minimum 5 independent signals before taxonomy promotion | none | none | UNKNOWN/LOW |
 | BR-149 | Credentials are append-only; revocation creates a new record with `revoked_at` | 1 MOD (domain/evidence) | unit/evidence-skills-domain.test.ts ✓, integration/evidence-skills.test.ts ✓ | IMPLEMENTED/HIGH |
-| BR-150 | Every credential has a public verification URL (no PII exposed) | 2 MOD (domain/evidence, domain/lms) | unit/certificate-verification-domain.test.ts ✓, unit/evidence-skills-domain.test.ts ✓, unit/lms-domain.test.ts ✓, integration/certificate-verification.test.ts ✓, integration/evidence-skills.test.ts ✓, integration/lms-courses.test.ts ✓ (+3) | IMPLEMENTED/HIGH |
+| BR-150 | Every credential has a public verification URL (no PII exposed) | 2 MOD (domain/evidence, domain/lms) | unit/certificate-verification-domain.test.ts ✓, unit/database-migrations.test.ts ✓, unit/evidence-skills-domain.test.ts ✓, unit/lms-domain.test.ts ✓, integration/certificate-verification.test.ts ✓, integration/evidence-skills.test.ts ✓ (+4) | IMPLEMENTED/HIGH |
 | BR-151 | Credential evidence links are immutable once issued | none | none | UNKNOWN/LOW |
 | BR-152 | Endorsement weights derive from endorser's verified reputation + relationship proximity | none | none | UNKNOWN/LOW |
 | BR-153 | Anonymous endorsements are not permitted (P-01) | none | unit/peer-credibility-domain.test.ts ✓, integration/peer-credibility.test.ts ✓, e2e/peer-credibility.spec.ts ✓ | UNKNOWN/MEDIUM |
@@ -404,21 +404,21 @@ See [USER_JOURNEYS section 4](../journeys/USER_JOURNEYS.md). 25 of 28 documented
 | BR-166 | Time-decay: signals older than 24 months count less | none | none | UNKNOWN/LOW |
 | BR-167 | Reputation is private by default; recruiter visibility requires candidate consent or active application | none | integration/reputation-engine.test.ts ✓, integration/reputation-visibility.test.ts ✓, e2e/reputation-engine.spec.ts ✓ | UNKNOWN/MEDIUM |
 | BR-168 | Reputation signals are auditable | none | none | UNKNOWN/LOW |
-| BR-169 | Interview recording requires dual consent | 1 MOD, 1 SVC (domain/technical-interview, apps/api/src/storage/interview-store.ts) | unit/technical-interview-domain.test.ts ✓, integration/technical-interview.test.ts ✓, e2e/technical-interview.spec.ts ✓ | IMPLEMENTED/HIGH |
+| BR-169 | Interview recording requires dual consent | 1 MOD, 1 SVC (domain/technical-interview, apps/api/src/storage/interview-store.ts) | unit/database-migrations.test.ts ✓, unit/technical-interview-domain.test.ts ✓, integration/technical-interview.test.ts ✓, e2e/technical-interview.spec.ts ✓ | IMPLEMENTED/HIGH |
 | BR-170 | Recordings encrypted at rest; retention ≤90 days unless extended | 1 MOD (domain/technical-interview) | unit/technical-interview-domain.test.ts ✓, integration/technical-interview.test.ts ✓, e2e/technical-interview.spec.ts ✓ | IMPLEMENTED/HIGH |
 | BR-171 | AI feedback is advisory; never a hiring decision input without human review | 1 MOD (domain/technical-interview) | unit/technical-interview-domain.test.ts ✓, integration/technical-interview.test.ts ✓, e2e/technical-interview.spec.ts ✓ | IMPLEMENTED/HIGH |
 | BR-172 | AI analysis excludes protected attributes | 1 MOD (domain/technical-interview) | unit/technical-interview-domain.test.ts ✓, integration/technical-interview.test.ts ✓, e2e/technical-interview.spec.ts ✓ | IMPLEMENTED/HIGH |
 | BR-173 | Interview questions are company-scoped; not visible to candidates before assessment | 1 MOD (domain/technical-interview) | unit/technical-interview-domain.test.ts ✓, integration/technical-interview.test.ts ✓, security/core-authz.test.ts ✓, e2e/technical-interview.spec.ts ✓, unit/route-rules-in-domain.test.ts ✓, pg/interviews.test.ts ✓ | IMPLEMENTED/HIGH |
 | BR-174 | Assessment scores are append-only; changes are compensating entries | 1 MOD (domain/technical-interview) | unit/technical-interview-domain.test.ts ✓, integration/technical-interview.test.ts ✓, e2e/technical-interview.spec.ts ✓ | IMPLEMENTED/HIGH |
 | BR-175 | Live coding environment reuses the challenge sandbox | none | unit/technical-interview-domain.test.ts ✓, integration/technical-interview.test.ts ✓, e2e/technical-interview.spec.ts ✓ | UNKNOWN/MEDIUM |
-| BR-176 | Comparison across candidates uses structured rubrics, never free-form scores | 1 MOD, 1 SVC (domain/technical-interview, apps/api/src/storage/interview-store.ts) | unit/technical-interview-domain.test.ts ✓, integration/technical-interview.test.ts ✓, security/core-authz.test.ts ✓, e2e/technical-interview.spec.ts ✓, pg/interviews.test.ts ✓ | IMPLEMENTED/HIGH |
-| BR-177 | Salary reports require verification: self-reported (0.5) or verified via employment (1.0) | 1 MOD, 1 SVC (domain/salary-intelligence, apps/api/src/storage/salary-store.ts) | unit/salary-intelligence-domain.test.ts ✓, integration/salary-intelligence.test.ts ✓, e2e/salary-intelligence.spec.ts ✓ | IMPLEMENTED/HIGH |
+| BR-176 | Comparison across candidates uses structured rubrics, never free-form scores | 1 MOD, 1 SVC (domain/technical-interview, apps/api/src/storage/interview-store.ts) | unit/database-migrations.test.ts ✓, unit/technical-interview-domain.test.ts ✓, integration/technical-interview.test.ts ✓, security/core-authz.test.ts ✓, e2e/technical-interview.spec.ts ✓, pg/interviews.test.ts ✓ | IMPLEMENTED/HIGH |
+| BR-177 | Salary reports require verification: self-reported (0.5) or verified via employment (1.0) | 1 MOD, 1 SVC (domain/salary-intelligence, apps/api/src/storage/salary-store.ts) | unit/database-migrations.test.ts ✓, unit/salary-intelligence-domain.test.ts ✓, integration/salary-intelligence.test.ts ✓, e2e/salary-intelligence.spec.ts ✓ | IMPLEMENTED/HIGH |
 | BR-178 | Aggregated salary data requires verified reports from k ≥ 10 different people per cell; a caller can raise the | 1 MOD (domain/salary-intelligence) | unit/salary-intelligence-domain.test.ts ✓, integration/salary-intelligence.test.ts ✓, e2e/salary-intelligence.spec.ts ✓ | IMPLEMENTED/HIGH |
 | BR-179 | Salary data displayed in minor units + ISO-4217 currency | none | none | UNKNOWN/LOW |
 | BR-180 | Company-specific salary data shown only if company has ≥3 reports OR opted in | 1 MOD (domain/salary-intelligence) | unit/salary-intelligence-domain.test.ts ✓, integration/salary-intelligence.test.ts ✓, e2e/salary-intelligence.spec.ts ✓ | IMPLEMENTED/HIGH |
 | BR-181 | Users may withdraw their salary submission at any time | 1 MOD (domain/salary-intelligence) | unit/salary-intelligence-domain.test.ts ✓, integration/salary-intelligence.test.ts ✓, e2e/salary-intelligence.spec.ts ✓ | IMPLEMENTED/HIGH |
 | BR-182 | Salary intelligence updates quarterly; historical data versioned | none | none | UNKNOWN/LOW |
-| BR-183 | Equity data (F-98) separately aggregated from salary | 1 MOD, 1 SVC (domain/salary-intelligence, apps/api/src/storage/salary-store.ts) | unit/salary-intelligence-domain.test.ts ✓, integration/salary-intelligence.test.ts ✓, e2e/salary-intelligence.spec.ts ✓ | IMPLEMENTED/HIGH |
+| BR-183 | Equity data (F-98) separately aggregated from salary | 1 MOD, 1 SVC (domain/salary-intelligence, apps/api/src/storage/salary-store.ts) | unit/database-migrations.test.ts ✓, unit/salary-intelligence-domain.test.ts ✓, integration/salary-intelligence.test.ts ✓, e2e/salary-intelligence.spec.ts ✓ | IMPLEMENTED/HIGH |
 | BR-184 | Recommendation factors must be disclosed ("why am I seeing this?") | none | none | UNKNOWN/LOW |
 | BR-185 | Recommendations never use protected attributes | none | none | UNKNOWN/LOW |
 | BR-186 | Users can dismiss recommendations; dismissals train the model | none | none | UNKNOWN/LOW |
@@ -444,45 +444,45 @@ See [USER_JOURNEYS section 4](../journeys/USER_JOURNEYS.md). 25 of 28 documented
 | BR-206 | Emerging skills require platform-wide adoption before taxonomy promotion | none | none | UNKNOWN/LOW |
 | BR-207 | Job market analytics require k ≥10 data points per geographic cell | none | none | UNKNOWN/LOW |
 | BR-208 | All new AI-powered features inherit AI safety rules SSOT §15.10 (ADR-029) | none | none | UNKNOWN/LOW |
-| BR-209 | Introducer consent required for each introduction | 1 MOD (domain/warm-introductions) | unit/warm-introductions-domain.test.ts ✓, integration/warm-introductions.test.ts ✓, e2e/warm-introductions.spec.ts ✓ | IMPLEMENTED/HIGH |
+| BR-209 | Introducer consent required for each introduction | 1 MOD (domain/warm-introductions) | unit/database-migrations.test.ts ✓, unit/warm-introductions-domain.test.ts ✓, integration/warm-introductions.test.ts ✓, e2e/warm-introductions.spec.ts ✓ | IMPLEMENTED/HIGH |
 | BR-210 | Max path depth = 4 | 1 MOD (domain/warm-introductions) | unit/warm-introductions-domain.test.ts ✓, integration/warm-introductions.test.ts ✓, e2e/warm-introductions.spec.ts ✓ | IMPLEMENTED/HIGH |
 | BR-211 | Max 10 intro requests/week/user | 1 MOD (domain/warm-introductions) | unit/warm-introductions-domain.test.ts ✓, integration/warm-introductions.test.ts ✓, e2e/warm-introductions.spec.ts ✓ | IMPLEMENTED/HIGH |
 | BR-212 | Introducer can opt out of intro services | 1 MOD (domain/warm-introductions) | unit/warm-introductions-domain.test.ts ✓, integration/warm-introductions.test.ts ✓, e2e/warm-introductions.spec.ts ✓ | IMPLEMENTED/HIGH |
 | BR-213 | Target can block all intro requests | 1 MOD (domain/warm-introductions) | unit/warm-introductions-domain.test.ts ✓, integration/warm-introductions.test.ts ✓ | IMPLEMENTED/HIGH |
 | BR-214 | Introduction messages separate from cold outreach | 1 MOD (domain/warm-introductions) | unit/warm-introductions-domain.test.ts ✓, integration/warm-introductions.test.ts ✓, e2e/warm-introductions.spec.ts ✓ | IMPLEMENTED/HIGH |
 | BR-215 | Paths visible only to requester | 1 MOD (domain/warm-introductions) | unit/warm-introductions-domain.test.ts ✓, integration/warm-introductions.test.ts ✓, e2e/warm-introductions.spec.ts ✓ | IMPLEMENTED/HIGH |
-| BR-216 | No path suggestion for blocked users | 1 MOD (domain/warm-introductions) | unit/warm-introductions-domain.test.ts ✓, integration/warm-introductions.test.ts ✓, e2e/warm-introductions.spec.ts ✓ | IMPLEMENTED/HIGH |
-| BR-217 | Minimum reason category required on rejection | 1 MOD (domain/application-feedback) | unit/application-feedback-domain.test.ts ✓, integration/application-feedback.test.ts ✓, e2e/application-feedback.spec.ts ✓ | IMPLEMENTED/HIGH |
+| BR-216 | No path suggestion for blocked users | 1 MOD (domain/warm-introductions) | unit/database-migrations.test.ts ✓, unit/warm-introductions-domain.test.ts ✓, integration/warm-introductions.test.ts ✓, e2e/warm-introductions.spec.ts ✓ | IMPLEMENTED/HIGH |
+| BR-217 | Minimum reason category required on rejection | 1 MOD (domain/application-feedback) | unit/application-feedback-domain.test.ts ✓, unit/database-migrations.test.ts ✓, integration/application-feedback.test.ts ✓, e2e/application-feedback.spec.ts ✓ | IMPLEMENTED/HIGH |
 | BR-218 | Feedback delivered within 7 days of decision | none | none | UNKNOWN/LOW |
 | BR-219 | Feedback visible only to candidate | 1 MOD (domain/application-feedback) | unit/application-feedback-domain.test.ts ✓, integration/application-feedback.test.ts ✓, e2e/application-feedback.spec.ts ✓ | IMPLEMENTED/HIGH |
 | BR-220 | Aggregate insights use k ≥10 | 1 MOD (domain/application-feedback) | unit/application-feedback-domain.test.ts ✓, integration/application-feedback.test.ts ✓ | IMPLEMENTED/HIGH |
 | BR-221 | AI drafts require human review before sending | 1 MOD (domain/application-feedback) | unit/application-feedback-domain.test.ts ✓ | IMPLEMENTED/HIGH |
 | BR-222 | Candidate can request feedback if not provided (30-day window) | 1 MOD (domain/application-feedback) | unit/application-feedback-domain.test.ts ✓, integration/application-feedback.test.ts ✓ | IMPLEMENTED/HIGH |
 | BR-223 | Negative feedback must include actionable element | 1 MOD (domain/application-feedback) | unit/application-feedback-domain.test.ts ✓, integration/application-feedback.test.ts ✓, e2e/application-feedback.spec.ts ✓ | IMPLEMENTED/HIGH |
-| BR-224 | Feedback templates org-configurable | 1 MOD (domain/application-feedback) | unit/application-feedback-domain.test.ts ✓, integration/application-feedback.test.ts ✓, e2e/application-feedback.spec.ts ✓ | IMPLEMENTED/HIGH |
-| BR-225 | Freshness score computed nightly, immutable per day | 1 MOD, 1 SVC (domain/skill-decay, apps/api/src/storage/skill-freshness-store.ts) | unit/skill-decay-domain.test.ts ✓, integration/skill-decay.test.ts ✓, e2e/skill-decay.spec.ts ✓ | IMPLEMENTED/HIGH |
+| BR-224 | Feedback templates org-configurable | 1 MOD (domain/application-feedback) | unit/application-feedback-domain.test.ts ✓, unit/database-migrations.test.ts ✓, integration/application-feedback.test.ts ✓, e2e/application-feedback.spec.ts ✓ | IMPLEMENTED/HIGH |
+| BR-225 | Freshness score computed nightly, immutable per day | 1 MOD, 1 SVC (domain/skill-decay, apps/api/src/storage/skill-freshness-store.ts) | unit/database-migrations.test.ts ✓, unit/skill-decay-domain.test.ts ✓, integration/skill-decay.test.ts ✓, e2e/skill-decay.spec.ts ✓ | IMPLEMENTED/HIGH |
 | BR-226 | Decay curves per skill category, admin-configurable | 1 MOD (domain/skill-decay) | unit/skill-decay-domain.test.ts ✓ | IMPLEMENTED/HIGH |
 | BR-227 | Freshness <20 demotes to self-reported | 1 MOD (domain/skill-decay) | unit/skill-decay-domain.test.ts ✓ | IMPLEMENTED/HIGH |
 | BR-228 | Re-verification restores freshness to 100 | 1 MOD (domain/skill-decay) | unit/skill-decay-domain.test.ts ✓, integration/skill-decay.test.ts ✓, e2e/skill-decay.spec.ts ✓ | IMPLEMENTED/HIGH |
 | BR-229 | Self-attestation counts 0.5× | 1 MOD (domain/skill-decay) | unit/skill-decay-domain.test.ts ✓, integration/skill-decay.test.ts ✓, e2e/skill-decay.spec.ts ✓ | IMPLEMENTED/HIGH |
 | BR-230 | Freshness visible to candidate always; recruiter-visible only with consent | none | integration/skill-decay.test.ts ✓, e2e/skill-decay.spec.ts ✓ | UNKNOWN/MEDIUM |
 | BR-231 | Market drift alerts opt-in | none | none | UNKNOWN/LOW |
-| BR-232 | Freshness stored historically (time-series) | 1 SVC (apps/api/src/storage/skill-freshness-store.ts) | unit/skill-decay-domain.test.ts ✓, integration/skill-decay.test.ts ✓, e2e/skill-decay.spec.ts ✓ | IMPLEMENTED/HIGH |
-| BR-233 | Max 3 referral requests per 30 days per candidate | 1 MOD (domain/referral-requests) | unit/referral-requests-domain.test.ts ✓, integration/referral-requests.test.ts ✓, e2e/referral-requests.spec.ts ✓ | IMPLEMENTED/HIGH |
+| BR-232 | Freshness stored historically (time-series) | 1 SVC (apps/api/src/storage/skill-freshness-store.ts) | unit/database-migrations.test.ts ✓, unit/skill-decay-domain.test.ts ✓, integration/skill-decay.test.ts ✓, e2e/skill-decay.spec.ts ✓ | IMPLEMENTED/HIGH |
+| BR-233 | Max 3 referral requests per 30 days per candidate | 1 MOD (domain/referral-requests) | unit/database-migrations.test.ts ✓, unit/referral-requests-domain.test.ts ✓, integration/referral-requests.test.ts ✓, e2e/referral-requests.spec.ts ✓ | IMPLEMENTED/HIGH |
 | BR-234 | Referrer consent required per request | 1 MOD (domain/referral-requests) | unit/referral-requests-domain.test.ts ✓, integration/referral-requests.test.ts ✓, e2e/referral-requests.spec.ts ✓ | IMPLEMENTED/HIGH |
 | BR-235 | Referral tag visible to recruiter (priority signal) | none | integration/referral-requests.test.ts ✓, e2e/referral-requests.spec.ts ✓ | UNKNOWN/MEDIUM |
 | BR-236 | Referral rewards follow org policy; XP default | 1 MOD (domain/referral-requests) | unit/referral-requests-domain.test.ts ✓, integration/referral-requests.test.ts ✓, e2e/referral-requests.spec.ts ✓ | IMPLEMENTED/HIGH |
 | BR-237 | System verifies referrer's employment | 1 MOD (domain/referral-requests) | unit/referral-requests-domain.test.ts ✓, integration/referral-requests.test.ts ✓, e2e/referral-requests.spec.ts ✓ | IMPLEMENTED/HIGH |
 | BR-238 | No referral request from blocked user | 1 MOD (domain/referral-requests) | unit/referral-requests-domain.test.ts ✓ | IMPLEMENTED/HIGH |
 | BR-239 | Referrer max 20 referrals/quarter | 1 MOD (domain/referral-requests) | unit/referral-requests-domain.test.ts ✓ | IMPLEMENTED/HIGH |
-| BR-240 | Referral attribution tracked 12 months | 1 MOD (domain/referral-requests) | unit/referral-requests-domain.test.ts ✓, integration/referral-requests.test.ts ✓, e2e/referral-requests.spec.ts ✓ | IMPLEMENTED/HIGH |
+| BR-240 | Referral attribution tracked 12 months | 1 MOD (domain/referral-requests) | unit/database-migrations.test.ts ✓, unit/referral-requests-domain.test.ts ✓, integration/referral-requests.test.ts ✓, e2e/referral-requests.spec.ts ✓ | IMPLEMENTED/HIGH |
 | BR-241 | Affiliation verified (email domain or institutional seat) | none | none | UNKNOWN/LOW |
 | BR-242 | Alumni discovery respects privacy settings | 1 MOD (domain/settings) | none | IMPLEMENTED/MEDIUM |
 | BR-243 | Alumni group default-join, opt-out allowed | none | none | UNKNOWN/LOW |
 | BR-244 | Alumni job postings must be from verified alumni | none | none | UNKNOWN/LOW |
 | BR-245 | Alumni mentorship opt-in | none | none | UNKNOWN/LOW |
 | BR-246 | No cross-institution data leakage | none | none | UNKNOWN/LOW |
-| BR-247 | Graduated students retain alumni status | none | none | UNKNOWN/LOW |
-| BR-248 | Alumni networks public or private (institution choice) | none | none | UNKNOWN/LOW |
+| BR-247 | Graduated students retain alumni status | none | unit/database-migrations.test.ts ✓ | UNKNOWN/MEDIUM |
+| BR-248 | Alumni networks public or private (institution choice) | none | unit/database-migrations.test.ts ✓ | UNKNOWN/MEDIUM |
 
 Uncited rules are `UNKNOWN`, not `NOT_IMPLEMENTED`: a rule can be enforced without its ID in a comment.

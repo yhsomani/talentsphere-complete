@@ -2,7 +2,7 @@
 
 Two kinds of journey are mapped, and they are kept apart:
 
-- **Executable journeys (`JOUR-`)** are derived from the Playwright e2e specs (`tests/e2e/*.spec.ts`): each `test(...)` that drives a page (`goto`, `click`, `fill`) is one journey; `test.describe` groups are not journeys. The specs were executed on 2026-12-17: passed 131 (column *Run result*). A passing test proves the steps it asserts, in Chromium, against the in-memory API; it does not prove the Postgres path or other browsers.
+- **Executable journeys (`JOUR-`)** are derived from the Playwright e2e specs (`tests/e2e/*.spec.ts`): each `test(...)` that drives a page (`goto`, `click`, `fill`) is one journey; `test.describe` groups are not journeys. The specs were executed on 2026-12-17: passed 131, not-matched 13 (column *Run result*). A passing test proves the steps it asserts, in Chromium, against the in-memory API; it does not prove the Postgres path or other browsers.
 - **Documented target journeys (`J-01`..`J-28`)** come from `docs/experience/JOURNEY_REGISTRY.md`. They describe intent. Section 4 shows which of them any code or test cites.
 
 Full step lists, API paths and entry points: [`USER_JOURNEYS.json`](USER_JOURNEYS.json) (every field, no truncation).
@@ -93,7 +93,7 @@ Selection rule (Layout.tsx): signed-out → PUBLIC_NAV; restricted account → R
 | Request timeout | `apiJson` aborts after 20 s with an `ApiError` | `apps/web/src/lib/api.ts` apiJson |
 | Route announcements | Layout announces route changes via a polite live region | `Layout.tsx` route-announcer |
 
-## 3. E2E-derived journey inventory (131 journeys in 38 spec files)
+## 3. E2E-derived journey inventory (144 journeys in 42 spec files)
 
 | ID | Spec | Journey (test title) | Persona hint | Screens visited | Entry | Steps | API paths | Run result |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -145,7 +145,7 @@ Selection rule (Layout.tsx): signed-out → PUBLIC_NAV; restricted account → R
 | JOUR-039 | frontend-fixes.spec.ts | sign-in sends one request however fast it is submitted | unspecified | /login | /login | 4 | 1 | passed |
 | JOUR-040 | frontend-fixes.spec.ts | FE-05: an API outage is not reported as a dead reference link | unspecified | /reference/:id | /reference/ref_${run}#token=not-a-real-token | 6 | 1 | passed |
 | JOUR-041 | hostile-user.spec.ts | script payloads in the name never execute | unspecified |  |  | 2 | 0 | passed |
-| JOUR-042 | hostile-user.spec.ts | a stored script payload is shown as text on the dashboard | candidate | /dashboard | /dashboard | 4 | 1 | passed |
+| JOUR-042 | hostile-user.spec.ts | a stored script payload is shown as text on the dashboard | candidate | /dashboard | /dashboard | 7 | 1 | passed |
 | JOUR-043 | hostile-user.spec.ts | a 10,000 character name and a SQL-looking email are refused without a crash | unspecified |  |  | 3 | 0 | passed |
 | JOUR-044 | hostile-user.spec.ts | a forged token sends the user to sign in and is discarded | platform_admin | /admin, /privacy | /privacy | 4 | 0 | passed |
 | JOUR-045 | hostile-user.spec.ts | a candidate cannot reach admin data through the API or the page | candidate | /admin | /admin | 4 | 1 | passed |
@@ -157,6 +157,10 @@ Selection rule (Layout.tsx): signed-out → PUBLIC_NAV; restricted account → R
 | JOUR-135 | lesson-player.spec.ts | the course page reads as a hierarchy and its lessons show keyboard focus | candidate | /learning/:id | /learning/${courseId} | 6 | 0 | passed |
 | JOUR-049 | lesson-player.spec.ts | a learner works through a course to a certificate | candidate | /learning | /learning | 25 | 1 | passed |
 | JOUR-050 | lesson-player.spec.ts | a course that does not exist is a final answer with no retry button | candidate | /learning/:id | /learning/c0000000-0000-0000-0000-00000000ffff | 3 | 0 | passed |
+| JOUR-141 | login-failures.spec.ts | a network failure says the server could not be reached, not that credentials are wrong | unspecified | /login | /login | 5 | 1 | not-matched |
+| JOUR-142 | login-failures.spec.ts | a 5xx shows the generic server message, never the response body | unspecified | /login | /login | 3 | 1 | not-matched |
+| JOUR-143 | login-failures.spec.ts | a 503 keeps its own explanation (maintenance or outage) | unspecified | /login | /login | 2 | 1 | not-matched |
+| JOUR-144 | login-failures.spec.ts | wrong credentials (401) still show the server message | unspecified | /login | /login | 2 | 1 | not-matched |
 | JOUR-051 | messaging.spec.ts | a recruiter messages an applicant, the candidate replies, both see the conversation | candidate | /dashboard, /hiring/jobs/:id, /messages | /hiring/jobs/${jobId} | 25 | 1 | passed |
 | JOUR-136 | messaging.spec.ts | a conversation never shows your own message as someone else’s while the session loads | candidate | /messages/:id | /messages/${threadId} | 13 | 4 | passed |
 | JOUR-137 | messaging.spec.ts | a missing conversation or hiring job says so and offers no retry | unspecified | /hiring/jobs/:id, /messages/:id | /messages/${unknownId} | 8 | 0 | passed |
@@ -189,6 +193,8 @@ Selection rule (Layout.tsx): signed-out → PUBLIC_NAV; restricted account → R
 | JOUR-076 | network-page.spec.ts | sends a request, shows it as sent, and withdraws it | unspecified | /network | /network | 9 | 0 | passed |
 | JOUR-077 | network-page.spec.ts | finds a member by name and connects with them | unspecified | /network | /network | 7 | 0 | passed |
 | JOUR-078 | network-page.spec.ts | does not offer the signed-in member as a connection of their own | unspecified | /network | /network | 5 | 0 | passed |
+| JOUR-145 | not-found.spec.ts | renders 404, manages noindex robots meta tag, and exposes recovery links | unspecified |  | /definitely-not-a-real-route | 10 | 0 | not-matched |
+| JOUR-146 | not-found.spec.ts | recovery links to /jobs and /dashboard navigate away and clear noindex | unspecified |  | /definitely-not-a-real-route | 10 | 0 | not-matched |
 | JOUR-079 | notifications.spec.ts | a recruiter is told about a new applicant and lands on that job’s pipeline | candidate | /hiring | /hiring | 14 | 1 | passed |
 | JOUR-080 | notifications.spec.ts | a candidate sees their application move and marks everything read | candidate | /dashboard | /dashboard | 15 | 2 | passed |
 | JOUR-081 | notifications.spec.ts | someone with no notifications sees what will appear there | candidate | /notifications | /notifications | 3 | 0 | passed |
@@ -205,6 +211,9 @@ Selection rule (Layout.tsx): signed-out → PUBLIC_NAV; restricted account → R
 | JOUR-128 | portfolio-resumes.spec.ts | refuses a file that is not a PDF or Word document | unspecified | /resumes | /resumes | 4 | 0 | passed |
 | JOUR-087 | privacy-contact.spec.ts | unverified privacy contacts are not represented as a staffed DPO or an SLA | unspecified | /privacy | /privacy | 6 | 0 | passed |
 | JOUR-117 | profile-import.spec.ts | imports a JSON Resume after review, shows the source, and undoes it | candidate | /evidence, /import | /evidence | 24 | 0 | passed |
+| JOUR-147 | reference-failures.spec.ts | a network failure says the server could not be reached | unspecified |  |  | 3 | 0 | not-matched |
+| JOUR-148 | reference-failures.spec.ts | a 5xx shows the generic server message, never the response body | unspecified |  |  | 3 | 0 | not-matched |
+| JOUR-149 | reference-failures.spec.ts | a refused link (4xx) keeps the server explanation | unspecified |  |  | 2 | 0 | not-matched |
 | JOUR-088 | responsive.spec.ts | the header is one row, and the menu that holds navigation fits at every width | unspecified | /hiring/jobs/:id | /hiring/jobs/${seeded.jobId} | 18 | 0 | passed |
 | JOUR-089 | responsive.spec.ts | a dialog is a bottom sheet on phones and a centred panel from 640 px | unspecified | /hiring/jobs/:id | /hiring/jobs/${seeded.jobId} | 13 | 0 | passed |
 | JOUR-090 | restricted-account.spec.ts | shows an honest notice, reduced navigation and no refused requests | platform_admin | /dashboard | /dashboard | 24 | 1 | passed |
@@ -215,6 +224,10 @@ Selection rule (Layout.tsx): signed-out → PUBLIC_NAV; restricted account → R
 | JOUR-095 | settings-page.spec.ts | connections-only visibility saved in Settings is what the profile shows (K-15) | unspecified | /profile, /settings | /settings | 5 | 0 | passed |
 | JOUR-096 | settings-page.spec.ts | command search opens with Ctrl+K, filters, and navigates (F-20) | unspecified | /dashboard | /dashboard | 8 | 0 | passed |
 | JOUR-097 | settings-page.spec.ts | command search closes on Escape and returns focus (F-20) | unspecified | /dashboard | /dashboard | 5 | 0 | passed |
+| JOUR-150 | signup-failures.spec.ts | a 5xx shows the generic server message, never the response body | unspecified | /signup | /signup | 4 | 1 | not-matched |
+| JOUR-151 | signup-failures.spec.ts | a network failure says the server could not be reached and keeps the form | unspecified | /signup | /signup | 4 | 1 | not-matched |
+| JOUR-152 | signup-failures.spec.ts | an existing email (409) still says to sign in instead | unspecified | /signup | /signup | 3 | 1 | not-matched |
+| JOUR-153 | signup-failures.spec.ts | two submits in the same tick send exactly one request | unspecified | /signup | /signup | 3 | 1 | not-matched |
 | JOUR-099 | skills-graph.spec.ts | adding a skill shows it with its related skills, and it cannot be added twice | candidate | /profile | /profile | 10 | 0 | passed |
 | JOUR-100 | ui-sweep.spec.ts | sign-in with return=${target} stays on this site | candidate | /login | /login?return=${encodeURIComponent(target)} | 6 | 0 | passed |
 | JOUR-101 | web-ui.spec.ts | renders landing page with accessibility skip-link and truthful PWA capability status | unspecified | / | / | 17 | 0 | passed |

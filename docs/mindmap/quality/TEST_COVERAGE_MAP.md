@@ -18,7 +18,7 @@
 | pnpm lint (prettier --check and architecture boundaries) | PASS | throwaway copy |
 | node --test scripts/tests/migration-integrity.test.mjs | PASS | throwaway copy |
 
-Failing test files: none. Test files in the repository with no result: scripts/tests/architecture-rules.test.mjs, scripts/tests/migration-integrity.test.mjs, scripts/tests/verify-claude-fallback-artifact.test.mjs, scripts/tests/verify-gateway-fallback-artifact.test.mjs. Static `it/test` counts differ from executed counts where a test is generated in a loop or a file is excluded by the runner's config.
+Failing test files: none. Test files in the repository with no result: tests/unit/caddy-routing.test.ts, tests/unit/durability-classification.test.ts, tests/integration/malformed-input-sweep.test.ts, tests/security/csrf-route-sweep.test.ts, tests/pg/malformed-path-ids.test.ts, tests/e2e/login-failures.spec.ts, tests/e2e/not-found.spec.ts, tests/e2e/reference-failures.spec.ts, tests/e2e/signup-failures.spec.ts, scripts/tests/architecture-rules.test.mjs, scripts/tests/migration-integrity.test.mjs, scripts/tests/verify-claude-fallback-artifact.test.mjs, scripts/tests/verify-gateway-fallback-artifact.test.mjs. Static `it/test` counts differ from executed counts where a test is generated in a loop or a file is excluded by the runner's config.
 
 <details><summary>Per-file results</summary>
 
@@ -32,7 +32,7 @@ Failing test files: none. Test files in the repository with no result: scripts/t
 | tests/unit/analytics-domain.test.ts | vitest | 19 | 0 | 0 | 19 |
 | tests/unit/api-entry-order.test.ts | vitest | 3 | 0 | 0 | 3 |
 | tests/unit/api-lifecycle.test.ts | vitest | 6 | 0 | 0 | 6 |
-| tests/unit/application-drafts-domain.test.ts | vitest | 8 | 0 | 0 | 8 |
+| tests/unit/application-drafts-domain.test.ts | vitest | 8 | 0 | 0 | 14 |
 | tests/unit/application-feedback-domain.test.ts | vitest | 8 | 0 | 0 | 8 |
 | tests/unit/background-jobs.test.ts | vitest | 20 | 0 | 0 | 20 |
 | tests/unit/behavioral-talent-discovery-domain.test.ts | vitest | 19 | 0 | 0 | 19 |
@@ -43,7 +43,7 @@ Failing test files: none. Test files in the repository with no result: scripts/t
 | tests/unit/certificate-verification-domain.test.ts | vitest | 8 | 0 | 0 | 8 |
 | tests/unit/challenges-assessment-domain.test.ts | vitest | 8 | 0 | 0 | 8 |
 | tests/unit/contracts-url.test.ts | vitest | 16 | 0 | 0 | 5 |
-| tests/unit/database-migrations.test.ts | vitest | 46 | 0 | 0 | 46 |
+| tests/unit/database-migrations.test.ts | vitest | 46 | 0 | 0 | 74 |
 | tests/unit/email/architecture.test.ts | vitest | 2 | 0 | 0 | 2 |
 | tests/unit/email/brevo.test.ts | vitest | 9 | 0 | 0 | 1 |
 | tests/unit/email/service.test.ts | vitest | 14 | 0 | 0 | 14 |
@@ -308,7 +308,7 @@ Failing test files: none. Test files in the repository with no result: scripts/t
 | tests/pg/privacy-sweep.test.ts | vitest-pg | 2 | 0 | 0 | 2 |
 | tests/e2e/content-security-policy.spec.ts | playwright | 3 | 0 | 0 | 3 |
 | tests/unit/contract-partial-updates.test.ts | vitest | 5 | 0 | 0 | 5 |
-| tests/unit/design-token-colors.test.ts | vitest | 5 | 0 | 0 | 5 |
+| tests/unit/design-token-colors.test.ts | vitest | 5 | 0 | 0 | 6 |
 | tests/unit/xp-awarder.test.ts | vitest | 5 | 0 | 0 | 5 |
 | tests/integration/connection-block-list.test.ts | vitest | 1 | 0 | 0 | 1 |
 | tests/integration/erasure-file-failure.test.ts | vitest | 1 | 0 | 0 | 1 |
@@ -326,11 +326,20 @@ Failing test files: none. Test files in the repository with no result: scripts/t
 | tests/e2e/accessibility-recruiter.spec.ts | playwright | 1 | 0 | 0 | 1 |
 | tests/e2e/route-smoke.spec.ts | playwright | 6 | 0 | 0 | 4 |
 | tests/unit/job-alert-store-dedupe.test.ts | vitest | 2 | 0 | 0 | 2 |
-| tests/integration/application-draft-race.test.ts | vitest | 5 | 0 | 0 | 5 |
+| tests/integration/application-draft-race.test.ts | vitest | 5 | 0 | 0 | 10 |
 | tests/unit/ui-copy.test.ts | vitest | 1 | 0 | 0 | 1 |
 | scripts/tests/architecture-rules.test.mjs | not run |  |  |  | 11 |
 | scripts/tests/verify-claude-fallback-artifact.test.mjs | not run |  |  |  | 6 |
 | scripts/tests/verify-gateway-fallback-artifact.test.mjs | not run |  |  |  | 6 |
+| tests/unit/caddy-routing.test.ts | not run |  |  |  | 2 |
+| tests/unit/durability-classification.test.ts | not run |  |  |  | 3 |
+| tests/integration/malformed-input-sweep.test.ts | not run |  |  |  | 2 |
+| tests/security/csrf-route-sweep.test.ts | not run |  |  |  | 1 |
+| tests/pg/malformed-path-ids.test.ts | not run |  |  |  | 1 |
+| tests/e2e/login-failures.spec.ts | not run |  |  |  | 5 |
+| tests/e2e/not-found.spec.ts | not run |  |  |  | 3 |
+| tests/e2e/reference-failures.spec.ts | not run |  |  |  | 4 |
+| tests/e2e/signup-failures.spec.ts | not run |  |  |  | 5 |
 
 </details>
 
@@ -339,49 +348,49 @@ Failing test files: none. Test files in the repository with no result: scripts/t
 | Category | Files | Test cases (it/test) |
 | --- | --- | --- |
 | scripts/tests | 4 | 28 |
-| tests/e2e | 75 | 380 |
-| tests/integration | 82 | 631 |
-| tests/pg | 35 | 117 |
-| tests/security | 8 | 122 |
-| tests/unit | 103 | 981 |
+| tests/e2e | 79 | 397 |
+| tests/integration | 83 | 638 |
+| tests/pg | 36 | 118 |
+| tests/security | 9 | 123 |
+| tests/unit | 105 | 1021 |
 
-Total: 307 files, 2259 cases. Skipped/fixme markers: 1 (tests/e2e/hostile-user.spec.ts×1).
+Total: 316 files, 2325 cases. Skipped/fixme markers: 0 (none).
 
 CI (`.github/workflows/ci.yml`): steps — Set up pnpm; Set up Node; Install dependencies; Install Playwright Chromium; Lint (Prettier); Validate GitHub Actions workflow YAML syntax; Typecheck; Verify trusted Claude fallback artifact binding; Verify trusted AI Gateway fallback artifact binding; Unit, integration and security tests; Verify migration history guard; Verify architecture boundary rules; Detect unsafe hosted Supabase migration dependencies; Migrations on a clean database.
 
 ## 2. Endpoint coverage (path-level)
 
-- Endpoints referenced by at least one test file: **298/300**.
-- **Endpoints with no test reference found (2)**: `POST /api/v1/billing/portal [disabled-mode]`, `POST /api/v1/billing/portal`.
+- Endpoints referenced by at least one test file: **300/300**.
+- **Endpoints with no test reference found (0)**: none.
 
 | API module | Endpoints | With a test reference | Web-called | Test-file links |
 | --- | --- | --- | --- | --- |
 | activity | 5 | 5 | 0 | 10 |
-| admin | 8 | 8 | 5 | 37 |
-| ai | 6 | 6 | 1 | 15 |
+| admin | 8 | 8 | 5 | 40 |
+| ai | 6 | 6 | 1 | 16 |
 | alumni | 11 | 11 | 0 | 30 |
 | analytics | 3 | 3 | 0 | 11 |
 | applications | 7 | 7 | 2 | 40 |
-| auth | 8 | 8 | 8 | 236 |
-| billing | 12 | 10 | 4 | 33 |
+| auth | 8 | 8 | 8 | 243 |
+| billing | 12 | 12 | 4 | 40 |
 | candidates | 8 | 8 | 6 | 58 |
 | career | 6 | 6 | 1 | 18 |
 | certificates | 4 | 4 | 1 | 17 |
 | challenges | 5 | 5 | 3 | 18 |
 | connections | 6 | 6 | 3 | 45 |
-| courses | 7 | 7 | 4 | 38 |
+| courses | 7 | 7 | 4 | 39 |
 | evidence | 8 | 8 | 2 | 63 |
 | feature-flags | 1 | 1 | 0 | 5 |
 | feedback | 1 | 1 | 0 | 2 |
 | files | 5 | 5 | 4 | 10 |
 | gamification | 4 | 4 | 0 | 9 |
 | goals | 3 | 3 | 3 | 7 |
-| health | 2 | 2 | 0 | 12 |
+| health | 2 | 2 | 0 | 16 |
 | imports | 7 | 7 | 7 | 14 |
 | internal | 1 | 1 | 0 | 24 |
 | interviews | 13 | 13 | 0 | 36 |
 | job-templates | 6 | 6 | 0 | 11 |
-| jobs | 23 | 23 | 9 | 234 |
+| jobs | 23 | 23 | 9 | 235 |
 | learning | 4 | 4 | 0 | 10 |
 | lessons | 1 | 1 | 1 | 9 |
 | moderation | 10 | 10 | 0 | 46 |
@@ -391,15 +400,15 @@ CI (`.github/workflows/ci.yml`): steps — Set up pnpm; Set up Node; Install dep
 | organizations | 7 | 7 | 3 | 82 |
 | portfolio | 6 | 6 | 2 | 25 |
 | profile | 3 | 3 | 1 | 40 |
-| ready | 1 | 1 | 0 | 2 |
+| ready | 1 | 1 | 0 | 3 |
 | recruiter | 13 | 13 | 0 | 33 |
-| references | 1 | 1 | 1 | 9 |
+| references | 1 | 1 | 1 | 10 |
 | referrals | 6 | 6 | 0 | 16 |
 | reputation | 15 | 15 | 0 | 35 |
 | resumes | 7 | 7 | 2 | 42 |
 | salaries | 5 | 5 | 0 | 19 |
 | search | 5 | 5 | 1 | 14 |
-| settings | 8 | 8 | 4 | 71 |
+| settings | 8 | 8 | 4 | 72 |
 | skills | 17 | 17 | 4 | 70 |
 | threads | 5 | 5 | 4 | 26 |
 | verify | 1 | 1 | 1 | 9 |
@@ -407,7 +416,7 @@ CI (`.github/workflows/ci.yml`): steps — Set up pnpm; Set up Node; Install dep
 
 ## 3. Business-rule coverage (symbol-level)
 
-Domain functions with **no test file naming them** (16/335): this is a name search; a function exercised only through an endpoint test is listed here too.
+Domain functions with **no test file naming them** (16/336): this is a name search; a function exercised only through an endpoint test is listed here too.
 
 `candidateAcceptsOffer`, `loginAttemptsPerAddressMax`, `leaseExpiredError`, `activeJobPostingLimit`, `revokeEvidenceOfCertificate`, `importItemProblem`, `reviewImportItems`, `importProvenance`, `importedWorkHistoryFields`, `importedEvidenceFields`, `canCreateOrganization`, `assertPortfolioLinks`, `updateProfileEntity`, `isVerifiedHiringViewer`, `assertCorporateEmailEligible`, `referenceLinkExpired`
 
@@ -437,10 +446,12 @@ Domain functions with **no test file naming them** (16/335): this is a name sear
 | job-match | 3 |
 | learning-page | 1 |
 | lesson-player | 3 |
+| login-failures | 4 |
 | messaging | 3 |
 | mutation-feedback | 15 |
 | navigation | 11 |
 | network-page | 3 |
+| not-found | 2 |
 | notifications | 3 |
 | offer-to-hire | 2 |
 | offline-shell | 1 |
@@ -449,10 +460,12 @@ Domain functions with **no test file naming them** (16/335): this is a name sear
 | portfolio-resumes | 4 |
 | privacy-contact | 1 |
 | profile-import | 1 |
+| reference-failures | 3 |
 | responsive | 2 |
 | restricted-account | 1 |
 | session-resilience | 2 |
 | settings-page | 5 |
+| signup-failures | 4 |
 | skills-graph | 1 |
 | ui-sweep | 1 |
 | web-ui | 10 |

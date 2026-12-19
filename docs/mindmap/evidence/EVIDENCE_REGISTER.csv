@@ -207,9 +207,9 @@ RULE-030,RULE,telemetryConsentFrom,packages/domain/src/analytics.ts,193,telemetr
 RULE-031,RULE,recordAnalyticsEvent,packages/domain/src/analytics.ts,200,recordAnalyticsEvent,IMPLEMENTED,HIGH,TEST-006,1 linked test file(s) executed and passed (2026-12-17); link is path-level
 RULE-032,RULE,computeKPIs,packages/domain/src/analytics.ts,229,computeKPIs,IMPLEMENTED,HIGH,TEST-006,1 linked test file(s) executed and passed (2026-12-17); link is path-level
 MOD-009,MOD,domain/application-drafts,packages/domain/src/application-drafts.ts,,,IMPLEMENTED,MEDIUM,,
-RULE-033,RULE,saveApplicationDraft,packages/domain/src/application-drafts.ts,52,saveApplicationDraft,IMPLEMENTED,HIGH,TEST-009,1 linked test file(s) executed and passed (2026-12-17); link is path-level
-RULE-034,RULE,restoreApplicationDraftVersion,packages/domain/src/application-drafts.ts,115,restoreApplicationDraftVersion,IMPLEMENTED,HIGH,TEST-009,1 linked test file(s) executed and passed (2026-12-17); link is path-level
-RULE-035,RULE,markDraftSubmitted,packages/domain/src/application-drafts.ts,179,markDraftSubmitted,IMPLEMENTED,HIGH,TEST-009,1 linked test file(s) executed and passed (2026-12-17); link is path-level
+RULE-033,RULE,saveApplicationDraft,packages/domain/src/application-drafts.ts,54,saveApplicationDraft,IMPLEMENTED,HIGH,TEST-009,1 linked test file(s) executed and passed (2026-12-17); link is path-level
+RULE-034,RULE,restoreApplicationDraftVersion,packages/domain/src/application-drafts.ts,127,restoreApplicationDraftVersion,IMPLEMENTED,HIGH,TEST-009,1 linked test file(s) executed and passed (2026-12-17); link is path-level
+RULE-035,RULE,markDraftSubmitted,packages/domain/src/application-drafts.ts,191,markDraftSubmitted,IMPLEMENTED,HIGH,TEST-009,1 linked test file(s) executed and passed (2026-12-17); link is path-level
 MOD-010,MOD,domain/application-feedback,packages/domain/src/application-feedback.ts,,,IMPLEMENTED,MEDIUM,,
 RULE-036,RULE,createApplicationFeedback,packages/domain/src/application-feedback.ts,88,createApplicationFeedback,IMPLEMENTED,HIGH,TEST-010,1 linked test file(s) executed and passed (2026-12-17); link is path-level
 RULE-037,RULE,requestApplicationFeedback,packages/domain/src/application-feedback.ts,185,requestApplicationFeedback,IMPLEMENTED,HIGH,TEST-010,1 linked test file(s) executed and passed (2026-12-17); link is path-level
@@ -217,10 +217,11 @@ RULE-038,RULE,markFeedbackViewed,packages/domain/src/application-feedback.ts,216
 RULE-039,RULE,computeFeedbackAggregateInsights,packages/domain/src/application-feedback.ts,248,computeFeedbackAggregateInsights,IMPLEMENTED,HIGH,TEST-010,1 linked test file(s) executed and passed (2026-12-17); link is path-level
 RULE-040,RULE,createFeedbackTemplate,packages/domain/src/application-feedback.ts,296,createFeedbackTemplate,IMPLEMENTED,HIGH,TEST-010,1 linked test file(s) executed and passed (2026-12-17); link is path-level
 MOD-011,MOD,domain/applications,packages/domain/src/applications.ts,,,IMPLEMENTED,MEDIUM,,
-RULE-041,RULE,submitJobApplication,packages/domain/src/applications.ts,39,submitJobApplication,IMPLEMENTED,HIGH,TEST-031,1 linked test file(s) executed and passed (2026-12-17); link is path-level
-RULE-329,RULE,candidateAcceptsOffer,packages/domain/src/applications.ts,84,candidateAcceptsOffer,IMPLEMENTED,MEDIUM,,
-RULE-042,RULE,transitionApplicationState,packages/domain/src/applications.ts,95,transitionApplicationState,IMPLEMENTED,HIGH,TEST-031,1 linked test file(s) executed and passed (2026-12-17); link is path-level
-RULE-043,RULE,applicationForCandidate,packages/domain/src/applications.ts,153,applicationForCandidate,IMPLEMENTED,HIGH,TEST-031,1 linked test file(s) executed and passed (2026-12-17); link is path-level
+RULE-336,RULE,hasActiveApplicationFor,packages/domain/src/applications.ts,46,hasActiveApplicationFor,IMPLEMENTED,HIGH,TEST-009,1 linked test file(s) executed and passed (2026-12-17); link is path-level
+RULE-041,RULE,submitJobApplication,packages/domain/src/applications.ts,63,submitJobApplication,IMPLEMENTED,HIGH,TEST-031,1 linked test file(s) executed and passed (2026-12-17); link is path-level
+RULE-329,RULE,candidateAcceptsOffer,packages/domain/src/applications.ts,103,candidateAcceptsOffer,IMPLEMENTED,MEDIUM,,
+RULE-042,RULE,transitionApplicationState,packages/domain/src/applications.ts,114,transitionApplicationState,IMPLEMENTED,HIGH,TEST-031,1 linked test file(s) executed and passed (2026-12-17); link is path-level
+RULE-043,RULE,applicationForCandidate,packages/domain/src/applications.ts,172,applicationForCandidate,IMPLEMENTED,HIGH,TEST-031,1 linked test file(s) executed and passed (2026-12-17); link is path-level
 MOD-012,MOD,domain/assessment,packages/domain/src/assessment.ts,,,PARTIALLY_IMPLEMENTED,MEDIUM,,
 RULE-044,RULE,assertAIAssistanceAllowed,packages/domain/src/assessment.ts,33,assertAIAssistanceAllowed,IMPLEMENTED,HIGH,TEST-018,1 linked test file(s) executed and passed (2026-12-17); link is path-level
 RULE-045,RULE,startAssessmentSession,packages/domain/src/assessment.ts,49,startAssessmentSession,IMPLEMENTED,HIGH,TEST-018,1 linked test file(s) executed and passed (2026-12-17); link is path-level
@@ -558,7 +559,7 @@ FEAT-001,FEAT,api/health,apps/api/src/server.ts,736,,IMPLEMENTED,MEDIUM,,
 API-001,API,GET /health,apps/api/src/server.ts,736,GET /health,IMPLEMENTED,HIGH,TEST-087;TEST-141;TEST-143;TEST-145;TEST-151,6 linked test file(s) executed and passed (2026-12-17); link is path-level
 MOD-053,MOD,api/ready,apps/api/src/server.ts,767,,IMPLEMENTED,MEDIUM,,
 FEAT-002,FEAT,api/ready,apps/api/src/server.ts,767,,IMPLEMENTED,MEDIUM,,
-API-002,API,GET /ready,apps/api/src/server.ts,767,GET /ready,IMPLEMENTED,HIGH,TEST-087;TEST-161,2 linked test file(s) executed and passed (2026-12-17); link is path-level
+API-002,API,GET /ready,apps/api/src/server.ts,767,GET /ready,IMPLEMENTED,HIGH,TEST-087;TEST-161;TEST-308,2 linked test file(s) executed and passed (2026-12-17); link is path-level
 API-003,API,GET /api/v1/health,apps/api/src/server.ts,789,GET /api/v1/health,IMPLEMENTED,HIGH,TEST-087;TEST-141;TEST-143;TEST-145;TEST-151,no first-party web caller found; 6 linked test file(s) executed and passed (2026-12-17); link is path-level
 MOD-054,MOD,api/feature-flags,apps/api/src/server.ts,843,,IMPLEMENTED,MEDIUM,,
 FEAT-003,FEAT,api/feature-flags,apps/api/src/server.ts,843,,IMPLEMENTED,MEDIUM,,
@@ -618,139 +619,139 @@ FEAT-027,FEAT,api/jobs/status,apps/api/src/server.ts,2224,,IMPLEMENTED,MEDIUM,,
 API-034,API,PATCH /api/v1/jobs/:id/status,apps/api/src/server.ts,2224,PATCH /api/v1/jobs/:id/status,IMPLEMENTED,HIGH,TEST-088;TEST-089;TEST-097;TEST-101;TEST-109,39 linked test file(s) executed and passed (2026-12-17); link is path-level
 FEAT-034,FEAT,api/jobs/apply,apps/api/src/server.ts,2290,,IMPLEMENTED,MEDIUM,,
 API-047,API,POST /api/v1/jobs/:id/apply,apps/api/src/server.ts,2290,POST /api/v1/jobs/:id/apply,IMPLEMENTED,HIGH,TEST-088;TEST-089;TEST-097;TEST-101;TEST-109,33 linked test file(s) executed and passed (2026-12-17); link is path-level
-MOD-063,MOD,api/applications,apps/api/src/server.ts,2383,,IMPLEMENTED,MEDIUM,,
-FEAT-035,FEAT,api/applications/my,apps/api/src/server.ts,2383,,IMPLEMENTED,MEDIUM,,
-API-048,API,GET /api/v1/applications/my,apps/api/src/server.ts,2383,GET /api/v1/applications/my,IMPLEMENTED,HIGH,TEST-097;TEST-151;TEST-187;TEST-194;TEST-256,5 linked test file(s) executed and passed (2026-12-17); link is path-level
-FEAT-036,FEAT,api/applications,apps/api/src/server.ts,2407,,IMPLEMENTED,MEDIUM,,
-API-049,API,GET /api/v1/applications/:id,apps/api/src/server.ts,2407,GET /api/v1/applications/:id,IMPLEMENTED,HIGH,TEST-088;TEST-097;TEST-120;TEST-137;TEST-142,no first-party web caller found; 14 linked test file(s) executed and passed (2026-12-17); link is path-level
-FEAT-037,FEAT,api/jobs/applications,apps/api/src/server.ts,2436,,IMPLEMENTED,MEDIUM,,
-API-050,API,GET /api/v1/jobs/:id/applications,apps/api/src/server.ts,2436,GET /api/v1/jobs/:id/applications,IMPLEMENTED,HIGH,TEST-097;TEST-109;TEST-151;TEST-187;TEST-239,5 linked test file(s) executed and passed (2026-12-17); link is path-level
-FEAT-038,FEAT,api/applications/transition,apps/api/src/server.ts,2489,,IMPLEMENTED,MEDIUM,,
-API-051,API,POST /api/v1/applications/:id/transition,apps/api/src/server.ts,2489,POST /api/v1/applications/:id/transition,IMPLEMENTED,HIGH,TEST-097;TEST-109;TEST-137;TEST-142;TEST-150,12 linked test file(s) executed and passed (2026-12-17); link is path-level
-MOD-069,MOD,api/ai,apps/api/src/server.ts,2698,,PARTIALLY_IMPLEMENTED,MEDIUM,,
-FEAT-057,FEAT,api/ai/assistant,apps/api/src/server.ts,2698,,IMPLEMENTED,MEDIUM,,1/1 endpoints ephemeral
-API-096,API,POST /api/v1/ai/assistant/query,apps/api/src/server.ts,2698,POST /api/v1/ai/assistant/query,IMPLEMENTED,HIGH,TEST-095;TEST-170;TEST-176;TEST-245,ephemeral: state held in process memory; no first-party web caller found; 4 linked test file(s) executed and passed (2026-12-17); link is path-level
-MOD-070,MOD,api/xp,apps/api/src/server.ts,2716,,IMPLEMENTED,MEDIUM,,
-FEAT-058,FEAT,api/xp/ledger,apps/api/src/server.ts,2716,,IMPLEMENTED,MEDIUM,,1/1 endpoints ephemeral
-API-097,API,GET /api/v1/xp/ledger,apps/api/src/server.ts,2716,GET /api/v1/xp/ledger,IMPLEMENTED,HIGH,TEST-095,ephemeral: state held in process memory; no first-party web caller found; 1 linked test file(s) executed and passed (2026-12-17); link is path-level
-MOD-071,MOD,api/courses,apps/api/src/server.ts,2743,,IMPLEMENTED,MEDIUM,,
-FEAT-059,FEAT,api/courses,apps/api/src/server.ts,2743,,IMPLEMENTED,MEDIUM,,
-API-098,API,GET /api/v1/courses,apps/api/src/server.ts,2743,GET /api/v1/courses,IMPLEMENTED,HIGH,TEST-111;TEST-145;TEST-170;TEST-175;TEST-248,5 linked test file(s) executed and passed (2026-12-17); link is path-level
-API-099,API,POST /api/v1/courses,apps/api/src/server.ts,2775,POST /api/v1/courses,IMPLEMENTED,HIGH,TEST-111;TEST-248,no first-party web caller found; 2 linked test file(s) executed and passed (2026-12-17); link is path-level
-API-100,API,GET /api/v1/courses/:id,apps/api/src/server.ts,2830,GET /api/v1/courses/:id,IMPLEMENTED,HIGH,TEST-055;TEST-094;TEST-105;TEST-110;TEST-111,14 linked test file(s) executed and passed (2026-12-17); link is path-level
-FEAT-060,FEAT,api/courses/modules,apps/api/src/server.ts,2873,,IMPLEMENTED,MEDIUM,,
-API-101,API,POST /api/v1/courses/:id/modules,apps/api/src/server.ts,2873,POST /api/v1/courses/:id/modules,IMPLEMENTED,HIGH,TEST-111,no first-party web caller found; 1 linked test file(s) executed and passed (2026-12-17); link is path-level
-MOD-072,MOD,api/modules,apps/api/src/server.ts,2919,,IMPLEMENTED,MEDIUM,,
-FEAT-061,FEAT,api/modules/lessons,apps/api/src/server.ts,2919,,IMPLEMENTED,MEDIUM,,
-API-102,API,POST /api/v1/modules/:id/lessons,apps/api/src/server.ts,2919,POST /api/v1/modules/:id/lessons,IMPLEMENTED,HIGH,TEST-111,no first-party web caller found; 1 linked test file(s) executed and passed (2026-12-17); link is path-level
-FEAT-062,FEAT,api/courses/publish,apps/api/src/server.ts,2980,,IMPLEMENTED,MEDIUM,,
-API-103,API,POST /api/v1/courses/:id/publish,apps/api/src/server.ts,2980,POST /api/v1/courses/:id/publish,IMPLEMENTED,HIGH,TEST-111,no first-party web caller found; 1 linked test file(s) executed and passed (2026-12-17); link is path-level
-FEAT-063,FEAT,api/courses/enroll,apps/api/src/server.ts,3027,,IMPLEMENTED,MEDIUM,,
-API-104,API,POST /api/v1/courses/:id/enroll,apps/api/src/server.ts,3027,POST /api/v1/courses/:id/enroll,IMPLEMENTED,HIGH,TEST-094;TEST-105;TEST-110;TEST-111;TEST-126,12 linked test file(s) executed and passed (2026-12-17); link is path-level
-FEAT-064,FEAT,api/courses/progress,apps/api/src/server.ts,3061,,IMPLEMENTED,MEDIUM,,
-API-105,API,GET /api/v1/courses/:id/progress,apps/api/src/server.ts,3061,GET /api/v1/courses/:id/progress,IMPLEMENTED,HIGH,TEST-111;TEST-170;TEST-248,3 linked test file(s) executed and passed (2026-12-17); link is path-level
-MOD-073,MOD,api/lessons,apps/api/src/server.ts,3113,,IMPLEMENTED,MEDIUM,,
-FEAT-065,FEAT,api/lessons/complete,apps/api/src/server.ts,3113,,IMPLEMENTED,MEDIUM,,
-API-106,API,POST /api/v1/lessons/:id/complete,apps/api/src/server.ts,3113,POST /api/v1/lessons/:id/complete,IMPLEMENTED,HIGH,TEST-094;TEST-105;TEST-111;TEST-170;TEST-175,9 linked test file(s) executed and passed (2026-12-17); link is path-level
-MOD-074,MOD,api/certificates,apps/api/src/server.ts,3271,,IMPLEMENTED,MEDIUM,,
-FEAT-066,FEAT,api/certificates,apps/api/src/server.ts,3271,,IMPLEMENTED,MEDIUM,,
-API-107,API,GET /api/v1/certificates/:certificateNumber,apps/api/src/server.ts,3271,GET /api/v1/certificates/:certificateNumber,IMPLEMENTED,HIGH,TEST-094;TEST-111;TEST-145;TEST-170;TEST-175,no first-party web caller found; 6 linked test file(s) executed and passed (2026-12-17); link is path-level
-MOD-075,MOD,api/verify,apps/api/src/server.ts,3294,,IMPLEMENTED,MEDIUM,,
-FEAT-067,FEAT,api/verify,apps/api/src/server.ts,3294,,IMPLEMENTED,MEDIUM,,
-API-108,API,GET /api/v1/verify/:hash,apps/api/src/server.ts,3294,GET /api/v1/verify/:hash,IMPLEMENTED,HIGH,TEST-094;TEST-145;TEST-175;TEST-179;TEST-217,9 linked test file(s) executed and passed (2026-12-17); link is path-level
-FEAT-068,FEAT,api/certificates/verify,apps/api/src/server.ts,3342,,IMPLEMENTED,MEDIUM,,
-API-109,API,GET /api/v1/certificates/verify/:hash,apps/api/src/server.ts,3342,GET /api/v1/certificates/verify/:hash,IMPLEMENTED,HIGH,TEST-094;TEST-145;TEST-175;TEST-248,no first-party web caller found; 4 linked test file(s) executed and passed (2026-12-17); link is path-level
-FEAT-069,FEAT,api/certificates/my,apps/api/src/server.ts,3364,,IMPLEMENTED,MEDIUM,,
-API-110,API,GET /api/v1/certificates/my,apps/api/src/server.ts,3364,GET /api/v1/certificates/my,IMPLEMENTED,HIGH,TEST-094;TEST-175;TEST-248,3 linked test file(s) executed and passed (2026-12-17); link is path-level
-FEAT-070,FEAT,api/certificates/revoke,apps/api/src/server.ts,3389,,IMPLEMENTED,MEDIUM,,
-API-111,API,POST /api/v1/certificates/:certificateNumber/revoke,apps/api/src/server.ts,3389,POST /api/v1/certificates/:certificateNumber/revoke,IMPLEMENTED,HIGH,TEST-094;TEST-175;TEST-179;TEST-248,no first-party web caller found; 4 linked test file(s) executed and passed (2026-12-17); link is path-level
-MOD-076,MOD,api/threads,apps/api/src/server.ts,3563,,IMPLEMENTED,MEDIUM,,
-FEAT-071,FEAT,api/threads,apps/api/src/server.ts,3563,,IMPLEMENTED,MEDIUM,,
-API-112,API,GET /api/v1/threads,apps/api/src/server.ts,3563,GET /api/v1/threads,IMPLEMENTED,HIGH,TEST-112;TEST-113;TEST-116;TEST-155,4 linked test file(s) executed and passed (2026-12-17); link is path-level
-API-113,API,POST /api/v1/threads,apps/api/src/server.ts,3595,POST /api/v1/threads,IMPLEMENTED,HIGH,TEST-112;TEST-113;TEST-116;TEST-155;TEST-191,9 linked test file(s) executed and passed (2026-12-17); link is path-level
-API-114,API,GET /api/v1/threads/:id,apps/api/src/server.ts,3686,GET /api/v1/threads/:id,IMPLEMENTED,HIGH,TEST-112;TEST-113;TEST-155;TEST-192,4 linked test file(s) executed and passed (2026-12-17); link is path-level
-FEAT-072,FEAT,api/threads/messages,apps/api/src/server.ts,3729,,IMPLEMENTED,MEDIUM,,
-API-115,API,POST /api/v1/threads/:id/messages,apps/api/src/server.ts,3729,POST /api/v1/threads/:id/messages,IMPLEMENTED,HIGH,TEST-112;TEST-113;TEST-116;TEST-155;TEST-191,7 linked test file(s) executed and passed (2026-12-17); link is path-level
-FEAT-073,FEAT,api/threads/read,apps/api/src/server.ts,3790,,IMPLEMENTED,MEDIUM,,
-API-116,API,POST /api/v1/threads/:id/read,apps/api/src/server.ts,3790,POST /api/v1/threads/:id/read,IMPLEMENTED,HIGH,TEST-113;TEST-155,no first-party web caller found; 2 linked test file(s) executed and passed (2026-12-17); link is path-level
-MOD-089,MOD,api/settings,apps/api/src/server.ts,4328,,IMPLEMENTED,MEDIUM,,
-FEAT-119,FEAT,api/settings,apps/api/src/server.ts,4328,,IMPLEMENTED,MEDIUM,,
-API-212,API,GET /api/v1/settings,apps/api/src/server.ts,4328,GET /api/v1/settings,IMPLEMENTED,HIGH,TEST-082;TEST-096;TEST-130;TEST-143;TEST-150,15 linked test file(s) executed and passed (2026-12-17); link is path-level
-API-213,API,PATCH /api/v1/settings,apps/api/src/server.ts,4338,PATCH /api/v1/settings,IMPLEMENTED,HIGH,TEST-082;TEST-084;TEST-086;TEST-096;TEST-130,9 linked test file(s) executed and passed (2026-12-17); link is path-level
-FEAT-120,FEAT,api/settings/export,apps/api/src/server.ts,4381,,IMPLEMENTED,MEDIUM,,1/2 endpoints ephemeral
-API-214,API,POST /api/v1/settings/export,apps/api/src/server.ts,4381,POST /api/v1/settings/export,IMPLEMENTED,HIGH,TEST-130;TEST-150;TEST-151;TEST-171;TEST-275,ephemeral: state held in process memory; 6 linked test file(s) executed and passed (2026-12-17); link is path-level
-API-215,API,GET /api/v1/settings/export/latest,apps/api/src/server.ts,4521,GET /api/v1/settings/export/latest,IMPLEMENTED,HIGH,TEST-130;TEST-151,no first-party web caller found; 2 linked test file(s) executed and passed (2026-12-17); link is path-level
-FEAT-121,FEAT,api/settings/erasure,apps/api/src/server.ts,4531,,IMPLEMENTED,MEDIUM,,
-API-216,API,POST /api/v1/settings/erasure/request,apps/api/src/server.ts,4531,POST /api/v1/settings/erasure/request,IMPLEMENTED,HIGH,TEST-130;TEST-151;TEST-171;TEST-280;TEST-282,no first-party web caller found; 5 linked test file(s) executed and passed (2026-12-17); link is path-level
-API-217,API,GET /api/v1/settings/erasure/status,apps/api/src/server.ts,4558,GET /api/v1/settings/erasure/status,IMPLEMENTED,HIGH,TEST-130;TEST-151,no first-party web caller found; 2 linked test file(s) executed and passed (2026-12-17); link is path-level
-API-218,API,POST /api/v1/settings/erasure/cancel,apps/api/src/server.ts,4573,POST /api/v1/settings/erasure/cancel,IMPLEMENTED,HIGH,TEST-130;TEST-151;TEST-171;TEST-280,no first-party web caller found; 4 linked test file(s) executed and passed (2026-12-17); link is path-level
-API-219,API,POST /api/v1/settings/erasure/execute,apps/api/src/server.ts,4920,POST /api/v1/settings/erasure/execute,IMPLEMENTED,HIGH,TEST-097;TEST-101;TEST-102;TEST-112;TEST-130,28 linked test file(s) executed and passed (2026-12-17); link is path-level
-MOD-090,MOD,api/billing,apps/api/src/server.ts,5148,,PARTIALLY_IMPLEMENTED,MEDIUM,,
-FEAT-122,FEAT,api/billing/checkout,apps/api/src/server.ts,5148,,PARTIALLY_IMPLEMENTED,MEDIUM,,
-API-220,API,POST /api/v1/billing/checkout [disabled-mode],apps/api/src/server.ts,5148,POST /api/v1/billing/checkout [disabled-mode],UNKNOWN,LOW,TEST-134;TEST-149,"handler has no detectable logic, schema, store or rule call; no first-party web caller found; billing disabled-mode stub (stripeOff)"
-FEAT-123,FEAT,api/billing/portal,apps/api/src/server.ts,5152,,PARTIALLY_IMPLEMENTED,MEDIUM,,
-API-221,API,POST /api/v1/billing/portal [disabled-mode],apps/api/src/server.ts,5152,POST /api/v1/billing/portal [disabled-mode],UNKNOWN,LOW,,"handler has no detectable logic, schema, store or rule call; no first-party web caller found; billing disabled-mode stub (stripeOff)"
-FEAT-124,FEAT,api/billing/stripe-webhook,apps/api/src/server.ts,5156,,IMPLEMENTED,MEDIUM,,
-API-222,API,POST /api/v1/billing/stripe-webhook [disabled-mode],apps/api/src/server.ts,5156,POST /api/v1/billing/stripe-webhook [disabled-mode],IMPLEMENTED,HIGH,TEST-134;TEST-145;TEST-149,no first-party web caller found; billing disabled-mode stub (stripeOff); 3 linked test file(s) executed and passed (2026-12-17); link is path-level
-FEAT-125,FEAT,api/billing/plans,apps/api/src/server.ts,5205,,IMPLEMENTED,MEDIUM,,
-API-223,API,GET /api/v1/billing/plans,apps/api/src/server.ts,5205,GET /api/v1/billing/plans,IMPLEMENTED,HIGH,TEST-092;TEST-134;TEST-141;TEST-145;TEST-177,6 linked test file(s) executed and passed (2026-12-17); link is path-level
-FEAT-126,FEAT,api/billing/subscription,apps/api/src/server.ts,5215,,IMPLEMENTED,MEDIUM,,
-API-224,API,GET /api/v1/billing/subscription,apps/api/src/server.ts,5215,GET /api/v1/billing/subscription,IMPLEMENTED,HIGH,TEST-092;TEST-134;TEST-149;TEST-150;TEST-184,6 linked test file(s) executed and passed (2026-12-17); link is path-level
-FEAT-127,FEAT,api/billing/subscribe,apps/api/src/server.ts,5245,,IMPLEMENTED,MEDIUM,,
-API-225,API,POST /api/v1/billing/subscribe,apps/api/src/server.ts,5245,POST /api/v1/billing/subscribe,IMPLEMENTED,HIGH,TEST-092;TEST-118;TEST-183,no first-party web caller found; 3 linked test file(s) executed and passed (2026-12-17); link is path-level
-FEAT-128,FEAT,api/billing/cancel,apps/api/src/server.ts,5359,,IMPLEMENTED,MEDIUM,,
-API-226,API,POST /api/v1/billing/cancel,apps/api/src/server.ts,5359,POST /api/v1/billing/cancel,IMPLEMENTED,HIGH,TEST-092,no first-party web caller found; 1 linked test file(s) executed and passed (2026-12-17); link is path-level
-FEAT-129,FEAT,api/billing/invoices,apps/api/src/server.ts,5408,,IMPLEMENTED,MEDIUM,,
-API-227,API,GET /api/v1/billing/invoices,apps/api/src/server.ts,5408,GET /api/v1/billing/invoices,IMPLEMENTED,HIGH,TEST-092;TEST-134;TEST-149,no first-party web caller found; 3 linked test file(s) executed and passed (2026-12-17); link is path-level
-FEAT-130,FEAT,api/billing/webhook,apps/api/src/server.ts,5438,,IMPLEMENTED,MEDIUM,,
-API-228,API,POST /api/v1/billing/webhook,apps/api/src/server.ts,5438,POST /api/v1/billing/webhook,IMPLEMENTED,HIGH,TEST-092;TEST-141;TEST-145;TEST-183,no first-party web caller found; 4 linked test file(s) executed and passed (2026-12-17); link is path-level
-MOD-091,MOD,api/admin,apps/api/src/server.ts,5512,,IMPLEMENTED,MEDIUM,,
-FEAT-131,FEAT,api/admin/users,apps/api/src/server.ts,5512,,IMPLEMENTED,MEDIUM,,
-API-229,API,GET /api/v1/admin/users,apps/api/src/server.ts,5512,GET /api/v1/admin/users,IMPLEMENTED,HIGH,TEST-083;TEST-141;TEST-150;TEST-183;TEST-184,5 linked test file(s) executed and passed (2026-12-17); link is path-level
-API-230,API,PATCH /api/v1/admin/users/:id/status,apps/api/src/server.ts,5548,PATCH /api/v1/admin/users/:id/status,IMPLEMENTED,HIGH,TEST-083;TEST-142;TEST-146;TEST-150;TEST-183,6 linked test file(s) executed and passed (2026-12-17); link is path-level
-API-231,API,PATCH /api/v1/admin/users/:id/roles,apps/api/src/server.ts,5607,PATCH /api/v1/admin/users/:id/roles,IMPLEMENTED,HIGH,TEST-083;TEST-111;TEST-114;TEST-126;TEST-142,no first-party web caller found; 10 linked test file(s) executed and passed (2026-12-17); link is path-level
-FEAT-132,FEAT,api/admin/feature-flags,apps/api/src/server.ts,5653,,IMPLEMENTED,MEDIUM,,
-API-232,API,GET /api/v1/admin/feature-flags,apps/api/src/server.ts,5653,GET /api/v1/admin/feature-flags,IMPLEMENTED,HIGH,TEST-083;TEST-141,no first-party web caller found; 2 linked test file(s) executed and passed (2026-12-17); link is path-level
-API-233,API,PUT /api/v1/admin/feature-flags/:key,apps/api/src/server.ts,5665,PUT /api/v1/admin/feature-flags/:key,IMPLEMENTED,HIGH,TEST-083;TEST-183;TEST-240,no first-party web caller found; 3 linked test file(s) executed and passed (2026-12-17); link is path-level
-FEAT-133,FEAT,api/admin/audit-logs,apps/api/src/server.ts,5710,,IMPLEMENTED,MEDIUM,,
-API-234,API,GET /api/v1/admin/audit-logs,apps/api/src/server.ts,5710,GET /api/v1/admin/audit-logs,IMPLEMENTED,HIGH,TEST-083;TEST-270,2 linked test file(s) executed and passed (2026-12-17); link is path-level
-FEAT-134,FEAT,api/admin/health-diagnostics,apps/api/src/server.ts,5732,,IMPLEMENTED,MEDIUM,,
-API-235,API,GET /api/v1/admin/health-diagnostics,apps/api/src/server.ts,5732,GET /api/v1/admin/health-diagnostics,IMPLEMENTED,HIGH,TEST-042;TEST-083;TEST-107;TEST-133;TEST-141,6 linked test file(s) executed and passed (2026-12-17); link is path-level
-FEAT-135,FEAT,api/admin/maintenance,apps/api/src/server.ts,5784,,IMPLEMENTED,MEDIUM,,
-API-236,API,POST /api/v1/admin/maintenance,apps/api/src/server.ts,5784,POST /api/v1/admin/maintenance,IMPLEMENTED,HIGH,TEST-083;TEST-145;TEST-289,3 linked test file(s) executed and passed (2026-12-17); link is path-level
-MOD-093,MOD,api/moderation,apps/api/src/server.ts,5851,,IMPLEMENTED,MEDIUM,,
-FEAT-140,FEAT,api/moderation/scan,apps/api/src/server.ts,5851,,IMPLEMENTED,MEDIUM,,
-API-242,API,POST /api/v1/moderation/scan,apps/api/src/server.ts,5851,POST /api/v1/moderation/scan,IMPLEMENTED,HIGH,TEST-114;TEST-193;TEST-289,no first-party web caller found; 3 linked test file(s) executed and passed (2026-12-17); link is path-level
-FEAT-141,FEAT,api/moderation/reports,apps/api/src/server.ts,5863,,IMPLEMENTED,MEDIUM,,
-API-243,API,POST /api/v1/moderation/reports,apps/api/src/server.ts,5863,POST /api/v1/moderation/reports,IMPLEMENTED,HIGH,TEST-114;TEST-124;TEST-145;TEST-193;TEST-249,no first-party web caller found; 6 linked test file(s) executed and passed (2026-12-17); link is path-level
-API-244,API,GET /api/v1/moderation/reports/my,apps/api/src/server.ts,5945,GET /api/v1/moderation/reports/my,IMPLEMENTED,HIGH,TEST-114;TEST-124;TEST-142;TEST-193;TEST-249,no first-party web caller found; 5 linked test file(s) executed and passed (2026-12-17); link is path-level
-API-245,API,GET /api/v1/moderation/reports,apps/api/src/server.ts,5970,GET /api/v1/moderation/reports,IMPLEMENTED,HIGH,TEST-114;TEST-145;TEST-193;TEST-249;TEST-295,no first-party web caller found; 5 linked test file(s) executed and passed (2026-12-17); link is path-level
-API-246,API,GET /api/v1/moderation/reports/:id,apps/api/src/server.ts,5992,GET /api/v1/moderation/reports/:id,IMPLEMENTED,HIGH,TEST-114;TEST-124;TEST-142;TEST-193;TEST-249,no first-party web caller found; 5 linked test file(s) executed and passed (2026-12-17); link is path-level
-API-247,API,PATCH /api/v1/moderation/reports/:id/status,apps/api/src/server.ts,6012,PATCH /api/v1/moderation/reports/:id/status,IMPLEMENTED,HIGH,TEST-114;TEST-124;TEST-145;TEST-193;TEST-249,no first-party web caller found; 5 linked test file(s) executed and passed (2026-12-17); link is path-level
-API-248,API,POST /api/v1/moderation/reports/:id/resolve,apps/api/src/server.ts,6036,POST /api/v1/moderation/reports/:id/resolve,IMPLEMENTED,HIGH,TEST-114;TEST-124;TEST-145;TEST-193;TEST-249,no first-party web caller found; 5 linked test file(s) executed and passed (2026-12-17); link is path-level
-API-249,API,POST /api/v1/moderation/reports/:id/appeal,apps/api/src/server.ts,6174,POST /api/v1/moderation/reports/:id/appeal,IMPLEMENTED,HIGH,TEST-114;TEST-145;TEST-193;TEST-249,no first-party web caller found; 4 linked test file(s) executed and passed (2026-12-17); link is path-level
-FEAT-142,FEAT,api/moderation/appeals,apps/api/src/server.ts,6212,,IMPLEMENTED,MEDIUM,,
-API-250,API,GET /api/v1/moderation/appeals,apps/api/src/server.ts,6212,GET /api/v1/moderation/appeals,IMPLEMENTED,HIGH,TEST-114;TEST-145;TEST-193;TEST-249,no first-party web caller found; 4 linked test file(s) executed and passed (2026-12-17); link is path-level
-API-251,API,POST /api/v1/moderation/appeals/:id/review,apps/api/src/server.ts,6221,POST /api/v1/moderation/appeals/:id/review,IMPLEMENTED,HIGH,TEST-114;TEST-145;TEST-193;TEST-249,no first-party web caller found; 4 linked test file(s) executed and passed (2026-12-17); link is path-level
-MOD-065,MOD,api/candidates,apps/api/src/server.ts,6366,,IMPLEMENTED,MEDIUM,,
-FEAT-151,FEAT,api/candidates/work-history,apps/api/src/server.ts,6366,,IMPLEMENTED,MEDIUM,,
-API-271,API,POST /api/v1/candidates/work-history,apps/api/src/server.ts,6366,POST /api/v1/candidates/work-history,IMPLEMENTED,HIGH,TEST-097;TEST-098;TEST-099;TEST-103;TEST-139,15 linked test file(s) executed and passed (2026-12-17); link is path-level
-API-272,API,POST /api/v1/candidates/work-history/:id/verify-email,apps/api/src/server.ts,6444,POST /api/v1/candidates/work-history/:id/verify-email,IMPLEMENTED,HIGH,TEST-098;TEST-139;TEST-140;TEST-160;TEST-221,5 linked test file(s) executed and passed (2026-12-17); link is path-level
-API-273,API,POST /api/v1/candidates/work-history/:id/references/request,apps/api/src/server.ts,6587,POST /api/v1/candidates/work-history/:id/references/request,IMPLEMENTED,HIGH,TEST-097;TEST-098;TEST-103;TEST-139;TEST-140,12 linked test file(s) executed and passed (2026-12-17); link is path-level
-MOD-095,MOD,api/references,apps/api/src/server.ts,6699,,IMPLEMENTED,MEDIUM,,
-FEAT-152,FEAT,api/references,apps/api/src/server.ts,6699,,IMPLEMENTED,MEDIUM,,
-API-274,API,GET /api/v1/references/:refId,apps/api/src/server.ts,6699,GET /api/v1/references/:refId,IMPLEMENTED,HIGH,TEST-097;TEST-139;TEST-140;TEST-145;TEST-151,9 linked test file(s) executed and passed (2026-12-17); link is path-level
-API-275,API,POST /api/v1/candidates/work-history/references/:refId/submit,apps/api/src/server.ts,6735,POST /api/v1/candidates/work-history/references/:refId/submit,IMPLEMENTED,HIGH,TEST-097;TEST-103;TEST-139;TEST-140;TEST-145,7 linked test file(s) executed and passed (2026-12-17); link is path-level
-API-276,API,GET /api/v1/candidates/:candidateId/work-history,apps/api/src/server.ts,6896,GET /api/v1/candidates/:candidateId/work-history,IMPLEMENTED,HIGH,TEST-139;TEST-140;TEST-145;TEST-151;TEST-160,11 linked test file(s) executed and passed (2026-12-17); link is path-level
-FEAT-153,FEAT,api/candidates/work-history-graph,apps/api/src/server.ts,6945,,IMPLEMENTED,MEDIUM,,
-API-277,API,GET /api/v1/candidates/:candidateId/work-history-graph,apps/api/src/server.ts,6945,GET /api/v1/candidates/:candidateId/work-history-graph,IMPLEMENTED,HIGH,TEST-139;TEST-145;TEST-221,no first-party web caller found; 3 linked test file(s) executed and passed (2026-12-17); link is path-level
-API-278,API,DELETE /api/v1/candidates/work-history/:id,apps/api/src/server.ts,6989,DELETE /api/v1/candidates/work-history/:id,IMPLEMENTED,HIGH,TEST-140;TEST-160,2 linked test file(s) executed and passed (2026-12-17); link is path-level
-MOD-096,MOD,api/internal,apps/api/src/server.ts,7061,,IMPLEMENTED,MEDIUM,,
-FEAT-154,FEAT,api/internal/worker-jobs,apps/api/src/server.ts,7061,,IMPLEMENTED,MEDIUM,,
-API-279,API,GET /api/v1/internal/worker-jobs,apps/api/src/server.ts,7061,GET /api/v1/internal/worker-jobs,IMPLEMENTED,HIGH,TEST-083;TEST-092;TEST-097;TEST-102;TEST-103,dev/test only: returns 404 when NODE_ENV is not development or test; no first-party web caller found; 24 linked test file(s) executed and passed (2026-12-17); link is path-level
-API-280,API,POST /api/v1/billing/checkout,apps/api/src/billing-stripe.ts,278,POST /api/v1/billing/checkout,IMPLEMENTED,HIGH,TEST-134;TEST-149,billing stripe-mode handler; 2 linked test file(s) executed and passed (2026-12-17); link is path-level
-API-281,API,POST /api/v1/billing/portal,apps/api/src/billing-stripe.ts,330,POST /api/v1/billing/portal,IMPLEMENTED,MEDIUM,,billing stripe-mode handler
-API-282,API,POST /api/v1/billing/stripe-webhook,apps/api/src/billing-stripe.ts,353,POST /api/v1/billing/stripe-webhook,IMPLEMENTED,HIGH,TEST-134;TEST-145;TEST-149,no first-party web caller found; billing stripe-mode handler; 3 linked test file(s) executed and passed (2026-12-17); link is path-level
+MOD-063,MOD,api/applications,apps/api/src/server.ts,2380,,IMPLEMENTED,MEDIUM,,
+FEAT-035,FEAT,api/applications/my,apps/api/src/server.ts,2380,,IMPLEMENTED,MEDIUM,,
+API-048,API,GET /api/v1/applications/my,apps/api/src/server.ts,2380,GET /api/v1/applications/my,IMPLEMENTED,HIGH,TEST-097;TEST-151;TEST-187;TEST-194;TEST-256,5 linked test file(s) executed and passed (2026-12-17); link is path-level
+FEAT-036,FEAT,api/applications,apps/api/src/server.ts,2404,,IMPLEMENTED,MEDIUM,,
+API-049,API,GET /api/v1/applications/:id,apps/api/src/server.ts,2404,GET /api/v1/applications/:id,IMPLEMENTED,HIGH,TEST-088;TEST-097;TEST-120;TEST-137;TEST-142,no first-party web caller found; 14 linked test file(s) executed and passed (2026-12-17); link is path-level
+FEAT-037,FEAT,api/jobs/applications,apps/api/src/server.ts,2433,,IMPLEMENTED,MEDIUM,,
+API-050,API,GET /api/v1/jobs/:id/applications,apps/api/src/server.ts,2433,GET /api/v1/jobs/:id/applications,IMPLEMENTED,HIGH,TEST-097;TEST-109;TEST-151;TEST-187;TEST-239,5 linked test file(s) executed and passed (2026-12-17); link is path-level
+FEAT-038,FEAT,api/applications/transition,apps/api/src/server.ts,2486,,IMPLEMENTED,MEDIUM,,
+API-051,API,POST /api/v1/applications/:id/transition,apps/api/src/server.ts,2486,POST /api/v1/applications/:id/transition,IMPLEMENTED,HIGH,TEST-097;TEST-109;TEST-137;TEST-142;TEST-150,12 linked test file(s) executed and passed (2026-12-17); link is path-level
+MOD-069,MOD,api/ai,apps/api/src/server.ts,2695,,PARTIALLY_IMPLEMENTED,MEDIUM,,
+FEAT-057,FEAT,api/ai/assistant,apps/api/src/server.ts,2695,,IMPLEMENTED,MEDIUM,,1/1 endpoints ephemeral
+API-096,API,POST /api/v1/ai/assistant/query,apps/api/src/server.ts,2695,POST /api/v1/ai/assistant/query,IMPLEMENTED,HIGH,TEST-095;TEST-170;TEST-176;TEST-245,ephemeral: state held in process memory; no first-party web caller found; 4 linked test file(s) executed and passed (2026-12-17); link is path-level
+MOD-070,MOD,api/xp,apps/api/src/server.ts,2713,,IMPLEMENTED,MEDIUM,,
+FEAT-058,FEAT,api/xp/ledger,apps/api/src/server.ts,2713,,IMPLEMENTED,MEDIUM,,1/1 endpoints ephemeral
+API-097,API,GET /api/v1/xp/ledger,apps/api/src/server.ts,2713,GET /api/v1/xp/ledger,IMPLEMENTED,HIGH,TEST-095,ephemeral: state held in process memory; no first-party web caller found; 1 linked test file(s) executed and passed (2026-12-17); link is path-level
+MOD-071,MOD,api/courses,apps/api/src/server.ts,2740,,IMPLEMENTED,MEDIUM,,
+FEAT-059,FEAT,api/courses,apps/api/src/server.ts,2740,,IMPLEMENTED,MEDIUM,,
+API-098,API,GET /api/v1/courses,apps/api/src/server.ts,2740,GET /api/v1/courses,IMPLEMENTED,HIGH,TEST-111;TEST-145;TEST-170;TEST-175;TEST-248,5 linked test file(s) executed and passed (2026-12-17); link is path-level
+API-099,API,POST /api/v1/courses,apps/api/src/server.ts,2772,POST /api/v1/courses,IMPLEMENTED,HIGH,TEST-111;TEST-248,no first-party web caller found; 2 linked test file(s) executed and passed (2026-12-17); link is path-level
+API-100,API,GET /api/v1/courses/:id,apps/api/src/server.ts,2827,GET /api/v1/courses/:id,IMPLEMENTED,HIGH,TEST-055;TEST-094;TEST-105;TEST-110;TEST-111,14 linked test file(s) executed and passed (2026-12-17); link is path-level
+FEAT-060,FEAT,api/courses/modules,apps/api/src/server.ts,2870,,IMPLEMENTED,MEDIUM,,
+API-101,API,POST /api/v1/courses/:id/modules,apps/api/src/server.ts,2870,POST /api/v1/courses/:id/modules,IMPLEMENTED,HIGH,TEST-111,no first-party web caller found; 1 linked test file(s) executed and passed (2026-12-17); link is path-level
+MOD-072,MOD,api/modules,apps/api/src/server.ts,2916,,IMPLEMENTED,MEDIUM,,
+FEAT-061,FEAT,api/modules/lessons,apps/api/src/server.ts,2916,,IMPLEMENTED,MEDIUM,,
+API-102,API,POST /api/v1/modules/:id/lessons,apps/api/src/server.ts,2916,POST /api/v1/modules/:id/lessons,IMPLEMENTED,HIGH,TEST-111,no first-party web caller found; 1 linked test file(s) executed and passed (2026-12-17); link is path-level
+FEAT-062,FEAT,api/courses/publish,apps/api/src/server.ts,2977,,IMPLEMENTED,MEDIUM,,
+API-103,API,POST /api/v1/courses/:id/publish,apps/api/src/server.ts,2977,POST /api/v1/courses/:id/publish,IMPLEMENTED,HIGH,TEST-111,no first-party web caller found; 1 linked test file(s) executed and passed (2026-12-17); link is path-level
+FEAT-063,FEAT,api/courses/enroll,apps/api/src/server.ts,3024,,IMPLEMENTED,MEDIUM,,
+API-104,API,POST /api/v1/courses/:id/enroll,apps/api/src/server.ts,3024,POST /api/v1/courses/:id/enroll,IMPLEMENTED,HIGH,TEST-094;TEST-105;TEST-110;TEST-111;TEST-126,12 linked test file(s) executed and passed (2026-12-17); link is path-level
+FEAT-064,FEAT,api/courses/progress,apps/api/src/server.ts,3058,,IMPLEMENTED,MEDIUM,,
+API-105,API,GET /api/v1/courses/:id/progress,apps/api/src/server.ts,3058,GET /api/v1/courses/:id/progress,IMPLEMENTED,HIGH,TEST-111;TEST-170;TEST-248,3 linked test file(s) executed and passed (2026-12-17); link is path-level
+MOD-073,MOD,api/lessons,apps/api/src/server.ts,3110,,IMPLEMENTED,MEDIUM,,
+FEAT-065,FEAT,api/lessons/complete,apps/api/src/server.ts,3110,,IMPLEMENTED,MEDIUM,,
+API-106,API,POST /api/v1/lessons/:id/complete,apps/api/src/server.ts,3110,POST /api/v1/lessons/:id/complete,IMPLEMENTED,HIGH,TEST-094;TEST-105;TEST-111;TEST-170;TEST-175,9 linked test file(s) executed and passed (2026-12-17); link is path-level
+MOD-074,MOD,api/certificates,apps/api/src/server.ts,3268,,IMPLEMENTED,MEDIUM,,
+FEAT-066,FEAT,api/certificates,apps/api/src/server.ts,3268,,IMPLEMENTED,MEDIUM,,
+API-107,API,GET /api/v1/certificates/:certificateNumber,apps/api/src/server.ts,3268,GET /api/v1/certificates/:certificateNumber,IMPLEMENTED,HIGH,TEST-094;TEST-111;TEST-145;TEST-170;TEST-175,no first-party web caller found; 6 linked test file(s) executed and passed (2026-12-17); link is path-level
+MOD-075,MOD,api/verify,apps/api/src/server.ts,3291,,IMPLEMENTED,MEDIUM,,
+FEAT-067,FEAT,api/verify,apps/api/src/server.ts,3291,,IMPLEMENTED,MEDIUM,,
+API-108,API,GET /api/v1/verify/:hash,apps/api/src/server.ts,3291,GET /api/v1/verify/:hash,IMPLEMENTED,HIGH,TEST-094;TEST-145;TEST-175;TEST-179;TEST-217,9 linked test file(s) executed and passed (2026-12-17); link is path-level
+FEAT-068,FEAT,api/certificates/verify,apps/api/src/server.ts,3339,,IMPLEMENTED,MEDIUM,,
+API-109,API,GET /api/v1/certificates/verify/:hash,apps/api/src/server.ts,3339,GET /api/v1/certificates/verify/:hash,IMPLEMENTED,HIGH,TEST-094;TEST-145;TEST-175;TEST-248,no first-party web caller found; 4 linked test file(s) executed and passed (2026-12-17); link is path-level
+FEAT-069,FEAT,api/certificates/my,apps/api/src/server.ts,3361,,IMPLEMENTED,MEDIUM,,
+API-110,API,GET /api/v1/certificates/my,apps/api/src/server.ts,3361,GET /api/v1/certificates/my,IMPLEMENTED,HIGH,TEST-094;TEST-175;TEST-248,3 linked test file(s) executed and passed (2026-12-17); link is path-level
+FEAT-070,FEAT,api/certificates/revoke,apps/api/src/server.ts,3386,,IMPLEMENTED,MEDIUM,,
+API-111,API,POST /api/v1/certificates/:certificateNumber/revoke,apps/api/src/server.ts,3386,POST /api/v1/certificates/:certificateNumber/revoke,IMPLEMENTED,HIGH,TEST-094;TEST-175;TEST-179;TEST-248,no first-party web caller found; 4 linked test file(s) executed and passed (2026-12-17); link is path-level
+MOD-076,MOD,api/threads,apps/api/src/server.ts,3560,,IMPLEMENTED,MEDIUM,,
+FEAT-071,FEAT,api/threads,apps/api/src/server.ts,3560,,IMPLEMENTED,MEDIUM,,
+API-112,API,GET /api/v1/threads,apps/api/src/server.ts,3560,GET /api/v1/threads,IMPLEMENTED,HIGH,TEST-112;TEST-113;TEST-116;TEST-155,4 linked test file(s) executed and passed (2026-12-17); link is path-level
+API-113,API,POST /api/v1/threads,apps/api/src/server.ts,3592,POST /api/v1/threads,IMPLEMENTED,HIGH,TEST-112;TEST-113;TEST-116;TEST-155;TEST-191,9 linked test file(s) executed and passed (2026-12-17); link is path-level
+API-114,API,GET /api/v1/threads/:id,apps/api/src/server.ts,3683,GET /api/v1/threads/:id,IMPLEMENTED,HIGH,TEST-112;TEST-113;TEST-155;TEST-192,4 linked test file(s) executed and passed (2026-12-17); link is path-level
+FEAT-072,FEAT,api/threads/messages,apps/api/src/server.ts,3726,,IMPLEMENTED,MEDIUM,,
+API-115,API,POST /api/v1/threads/:id/messages,apps/api/src/server.ts,3726,POST /api/v1/threads/:id/messages,IMPLEMENTED,HIGH,TEST-112;TEST-113;TEST-116;TEST-155;TEST-191,7 linked test file(s) executed and passed (2026-12-17); link is path-level
+FEAT-073,FEAT,api/threads/read,apps/api/src/server.ts,3787,,IMPLEMENTED,MEDIUM,,
+API-116,API,POST /api/v1/threads/:id/read,apps/api/src/server.ts,3787,POST /api/v1/threads/:id/read,IMPLEMENTED,HIGH,TEST-113;TEST-155,no first-party web caller found; 2 linked test file(s) executed and passed (2026-12-17); link is path-level
+MOD-089,MOD,api/settings,apps/api/src/server.ts,4325,,IMPLEMENTED,MEDIUM,,
+FEAT-119,FEAT,api/settings,apps/api/src/server.ts,4325,,IMPLEMENTED,MEDIUM,,
+API-212,API,GET /api/v1/settings,apps/api/src/server.ts,4325,GET /api/v1/settings,IMPLEMENTED,HIGH,TEST-082;TEST-096;TEST-130;TEST-143;TEST-150,15 linked test file(s) executed and passed (2026-12-17); link is path-level
+API-213,API,PATCH /api/v1/settings,apps/api/src/server.ts,4335,PATCH /api/v1/settings,IMPLEMENTED,HIGH,TEST-082;TEST-084;TEST-086;TEST-096;TEST-130,9 linked test file(s) executed and passed (2026-12-17); link is path-level
+FEAT-120,FEAT,api/settings/export,apps/api/src/server.ts,4378,,IMPLEMENTED,MEDIUM,,1/2 endpoints ephemeral
+API-214,API,POST /api/v1/settings/export,apps/api/src/server.ts,4378,POST /api/v1/settings/export,IMPLEMENTED,HIGH,TEST-130;TEST-150;TEST-151;TEST-171;TEST-275,ephemeral: state held in process memory; 6 linked test file(s) executed and passed (2026-12-17); link is path-level
+API-215,API,GET /api/v1/settings/export/latest,apps/api/src/server.ts,4518,GET /api/v1/settings/export/latest,IMPLEMENTED,HIGH,TEST-130;TEST-151,no first-party web caller found; 2 linked test file(s) executed and passed (2026-12-17); link is path-level
+FEAT-121,FEAT,api/settings/erasure,apps/api/src/server.ts,4528,,IMPLEMENTED,MEDIUM,,
+API-216,API,POST /api/v1/settings/erasure/request,apps/api/src/server.ts,4528,POST /api/v1/settings/erasure/request,IMPLEMENTED,HIGH,TEST-130;TEST-151;TEST-171;TEST-280;TEST-282,no first-party web caller found; 5 linked test file(s) executed and passed (2026-12-17); link is path-level
+API-217,API,GET /api/v1/settings/erasure/status,apps/api/src/server.ts,4555,GET /api/v1/settings/erasure/status,IMPLEMENTED,HIGH,TEST-130;TEST-151,no first-party web caller found; 2 linked test file(s) executed and passed (2026-12-17); link is path-level
+API-218,API,POST /api/v1/settings/erasure/cancel,apps/api/src/server.ts,4570,POST /api/v1/settings/erasure/cancel,IMPLEMENTED,HIGH,TEST-130;TEST-151;TEST-171;TEST-280,no first-party web caller found; 4 linked test file(s) executed and passed (2026-12-17); link is path-level
+API-219,API,POST /api/v1/settings/erasure/execute,apps/api/src/server.ts,4917,POST /api/v1/settings/erasure/execute,IMPLEMENTED,HIGH,TEST-097;TEST-101;TEST-102;TEST-112;TEST-130,28 linked test file(s) executed and passed (2026-12-17); link is path-level
+MOD-090,MOD,api/billing,apps/api/src/server.ts,5145,,PARTIALLY_IMPLEMENTED,MEDIUM,,
+FEAT-122,FEAT,api/billing/checkout,apps/api/src/server.ts,5145,,PARTIALLY_IMPLEMENTED,MEDIUM,,
+API-220,API,POST /api/v1/billing/checkout [disabled-mode],apps/api/src/server.ts,5145,POST /api/v1/billing/checkout [disabled-mode],UNKNOWN,LOW,TEST-134;TEST-149;TEST-310,"handler has no detectable logic, schema, store or rule call; no first-party web caller found; billing disabled-mode stub (stripeOff)"
+FEAT-123,FEAT,api/billing/portal,apps/api/src/server.ts,5149,,PARTIALLY_IMPLEMENTED,MEDIUM,,
+API-221,API,POST /api/v1/billing/portal [disabled-mode],apps/api/src/server.ts,5149,POST /api/v1/billing/portal [disabled-mode],UNKNOWN,LOW,TEST-310,"handler has no detectable logic, schema, store or rule call; no first-party web caller found; billing disabled-mode stub (stripeOff)"
+FEAT-124,FEAT,api/billing/stripe-webhook,apps/api/src/server.ts,5153,,IMPLEMENTED,MEDIUM,,
+API-222,API,POST /api/v1/billing/stripe-webhook [disabled-mode],apps/api/src/server.ts,5153,POST /api/v1/billing/stripe-webhook [disabled-mode],IMPLEMENTED,HIGH,TEST-134;TEST-145;TEST-149;TEST-310,no first-party web caller found; billing disabled-mode stub (stripeOff); 3 linked test file(s) executed and passed (2026-12-17); link is path-level
+FEAT-125,FEAT,api/billing/plans,apps/api/src/server.ts,5202,,IMPLEMENTED,MEDIUM,,
+API-223,API,GET /api/v1/billing/plans,apps/api/src/server.ts,5202,GET /api/v1/billing/plans,IMPLEMENTED,HIGH,TEST-092;TEST-134;TEST-141;TEST-145;TEST-177,6 linked test file(s) executed and passed (2026-12-17); link is path-level
+FEAT-126,FEAT,api/billing/subscription,apps/api/src/server.ts,5212,,IMPLEMENTED,MEDIUM,,
+API-224,API,GET /api/v1/billing/subscription,apps/api/src/server.ts,5212,GET /api/v1/billing/subscription,IMPLEMENTED,HIGH,TEST-092;TEST-134;TEST-149;TEST-150;TEST-184,6 linked test file(s) executed and passed (2026-12-17); link is path-level
+FEAT-127,FEAT,api/billing/subscribe,apps/api/src/server.ts,5242,,IMPLEMENTED,MEDIUM,,
+API-225,API,POST /api/v1/billing/subscribe,apps/api/src/server.ts,5242,POST /api/v1/billing/subscribe,IMPLEMENTED,HIGH,TEST-092;TEST-118;TEST-183,no first-party web caller found; 3 linked test file(s) executed and passed (2026-12-17); link is path-level
+FEAT-128,FEAT,api/billing/cancel,apps/api/src/server.ts,5356,,IMPLEMENTED,MEDIUM,,
+API-226,API,POST /api/v1/billing/cancel,apps/api/src/server.ts,5356,POST /api/v1/billing/cancel,IMPLEMENTED,HIGH,TEST-092,no first-party web caller found; 1 linked test file(s) executed and passed (2026-12-17); link is path-level
+FEAT-129,FEAT,api/billing/invoices,apps/api/src/server.ts,5405,,IMPLEMENTED,MEDIUM,,
+API-227,API,GET /api/v1/billing/invoices,apps/api/src/server.ts,5405,GET /api/v1/billing/invoices,IMPLEMENTED,HIGH,TEST-092;TEST-134;TEST-149,no first-party web caller found; 3 linked test file(s) executed and passed (2026-12-17); link is path-level
+FEAT-130,FEAT,api/billing/webhook,apps/api/src/server.ts,5435,,IMPLEMENTED,MEDIUM,,
+API-228,API,POST /api/v1/billing/webhook,apps/api/src/server.ts,5435,POST /api/v1/billing/webhook,IMPLEMENTED,HIGH,TEST-092;TEST-141;TEST-145;TEST-183;TEST-310,no first-party web caller found; 4 linked test file(s) executed and passed (2026-12-17); link is path-level
+MOD-091,MOD,api/admin,apps/api/src/server.ts,5509,,IMPLEMENTED,MEDIUM,,
+FEAT-131,FEAT,api/admin/users,apps/api/src/server.ts,5509,,IMPLEMENTED,MEDIUM,,
+API-229,API,GET /api/v1/admin/users,apps/api/src/server.ts,5509,GET /api/v1/admin/users,IMPLEMENTED,HIGH,TEST-083;TEST-141;TEST-150;TEST-183;TEST-184,5 linked test file(s) executed and passed (2026-12-17); link is path-level
+API-230,API,PATCH /api/v1/admin/users/:id/status,apps/api/src/server.ts,5545,PATCH /api/v1/admin/users/:id/status,IMPLEMENTED,HIGH,TEST-083;TEST-142;TEST-146;TEST-150;TEST-183,6 linked test file(s) executed and passed (2026-12-17); link is path-level
+API-231,API,PATCH /api/v1/admin/users/:id/roles,apps/api/src/server.ts,5604,PATCH /api/v1/admin/users/:id/roles,IMPLEMENTED,HIGH,TEST-083;TEST-111;TEST-114;TEST-126;TEST-142,no first-party web caller found; 10 linked test file(s) executed and passed (2026-12-17); link is path-level
+FEAT-132,FEAT,api/admin/feature-flags,apps/api/src/server.ts,5650,,IMPLEMENTED,MEDIUM,,
+API-232,API,GET /api/v1/admin/feature-flags,apps/api/src/server.ts,5650,GET /api/v1/admin/feature-flags,IMPLEMENTED,HIGH,TEST-083;TEST-141,no first-party web caller found; 2 linked test file(s) executed and passed (2026-12-17); link is path-level
+API-233,API,PUT /api/v1/admin/feature-flags/:key,apps/api/src/server.ts,5662,PUT /api/v1/admin/feature-flags/:key,IMPLEMENTED,HIGH,TEST-083;TEST-183;TEST-240;TEST-312,no first-party web caller found; 3 linked test file(s) executed and passed (2026-12-17); link is path-level
+FEAT-133,FEAT,api/admin/audit-logs,apps/api/src/server.ts,5707,,IMPLEMENTED,MEDIUM,,
+API-234,API,GET /api/v1/admin/audit-logs,apps/api/src/server.ts,5707,GET /api/v1/admin/audit-logs,IMPLEMENTED,HIGH,TEST-083;TEST-270,2 linked test file(s) executed and passed (2026-12-17); link is path-level
+FEAT-134,FEAT,api/admin/health-diagnostics,apps/api/src/server.ts,5729,,IMPLEMENTED,MEDIUM,,
+API-235,API,GET /api/v1/admin/health-diagnostics,apps/api/src/server.ts,5729,GET /api/v1/admin/health-diagnostics,IMPLEMENTED,HIGH,TEST-042;TEST-083;TEST-107;TEST-133;TEST-141,6 linked test file(s) executed and passed (2026-12-17); link is path-level
+FEAT-135,FEAT,api/admin/maintenance,apps/api/src/server.ts,5781,,IMPLEMENTED,MEDIUM,,
+API-236,API,POST /api/v1/admin/maintenance,apps/api/src/server.ts,5781,POST /api/v1/admin/maintenance,IMPLEMENTED,HIGH,TEST-083;TEST-145;TEST-289,3 linked test file(s) executed and passed (2026-12-17); link is path-level
+MOD-093,MOD,api/moderation,apps/api/src/server.ts,5848,,IMPLEMENTED,MEDIUM,,
+FEAT-140,FEAT,api/moderation/scan,apps/api/src/server.ts,5848,,IMPLEMENTED,MEDIUM,,
+API-242,API,POST /api/v1/moderation/scan,apps/api/src/server.ts,5848,POST /api/v1/moderation/scan,IMPLEMENTED,HIGH,TEST-114;TEST-193;TEST-289,no first-party web caller found; 3 linked test file(s) executed and passed (2026-12-17); link is path-level
+FEAT-141,FEAT,api/moderation/reports,apps/api/src/server.ts,5860,,IMPLEMENTED,MEDIUM,,
+API-243,API,POST /api/v1/moderation/reports,apps/api/src/server.ts,5860,POST /api/v1/moderation/reports,IMPLEMENTED,HIGH,TEST-114;TEST-124;TEST-145;TEST-193;TEST-249,no first-party web caller found; 6 linked test file(s) executed and passed (2026-12-17); link is path-level
+API-244,API,GET /api/v1/moderation/reports/my,apps/api/src/server.ts,5942,GET /api/v1/moderation/reports/my,IMPLEMENTED,HIGH,TEST-114;TEST-124;TEST-142;TEST-193;TEST-249,no first-party web caller found; 5 linked test file(s) executed and passed (2026-12-17); link is path-level
+API-245,API,GET /api/v1/moderation/reports,apps/api/src/server.ts,5967,GET /api/v1/moderation/reports,IMPLEMENTED,HIGH,TEST-114;TEST-145;TEST-193;TEST-249;TEST-295,no first-party web caller found; 5 linked test file(s) executed and passed (2026-12-17); link is path-level
+API-246,API,GET /api/v1/moderation/reports/:id,apps/api/src/server.ts,5989,GET /api/v1/moderation/reports/:id,IMPLEMENTED,HIGH,TEST-114;TEST-124;TEST-142;TEST-193;TEST-249,no first-party web caller found; 5 linked test file(s) executed and passed (2026-12-17); link is path-level
+API-247,API,PATCH /api/v1/moderation/reports/:id/status,apps/api/src/server.ts,6009,PATCH /api/v1/moderation/reports/:id/status,IMPLEMENTED,HIGH,TEST-114;TEST-124;TEST-145;TEST-193;TEST-249,no first-party web caller found; 5 linked test file(s) executed and passed (2026-12-17); link is path-level
+API-248,API,POST /api/v1/moderation/reports/:id/resolve,apps/api/src/server.ts,6033,POST /api/v1/moderation/reports/:id/resolve,IMPLEMENTED,HIGH,TEST-114;TEST-124;TEST-145;TEST-193;TEST-249,no first-party web caller found; 5 linked test file(s) executed and passed (2026-12-17); link is path-level
+API-249,API,POST /api/v1/moderation/reports/:id/appeal,apps/api/src/server.ts,6171,POST /api/v1/moderation/reports/:id/appeal,IMPLEMENTED,HIGH,TEST-114;TEST-145;TEST-193;TEST-249,no first-party web caller found; 4 linked test file(s) executed and passed (2026-12-17); link is path-level
+FEAT-142,FEAT,api/moderation/appeals,apps/api/src/server.ts,6209,,IMPLEMENTED,MEDIUM,,
+API-250,API,GET /api/v1/moderation/appeals,apps/api/src/server.ts,6209,GET /api/v1/moderation/appeals,IMPLEMENTED,HIGH,TEST-114;TEST-145;TEST-193;TEST-249,no first-party web caller found; 4 linked test file(s) executed and passed (2026-12-17); link is path-level
+API-251,API,POST /api/v1/moderation/appeals/:id/review,apps/api/src/server.ts,6218,POST /api/v1/moderation/appeals/:id/review,IMPLEMENTED,HIGH,TEST-114;TEST-145;TEST-193;TEST-249,no first-party web caller found; 4 linked test file(s) executed and passed (2026-12-17); link is path-level
+MOD-065,MOD,api/candidates,apps/api/src/server.ts,6365,,IMPLEMENTED,MEDIUM,,
+FEAT-151,FEAT,api/candidates/work-history,apps/api/src/server.ts,6365,,IMPLEMENTED,MEDIUM,,
+API-271,API,POST /api/v1/candidates/work-history,apps/api/src/server.ts,6365,POST /api/v1/candidates/work-history,IMPLEMENTED,HIGH,TEST-097;TEST-098;TEST-099;TEST-103;TEST-139,15 linked test file(s) executed and passed (2026-12-17); link is path-level
+API-272,API,POST /api/v1/candidates/work-history/:id/verify-email,apps/api/src/server.ts,6443,POST /api/v1/candidates/work-history/:id/verify-email,IMPLEMENTED,HIGH,TEST-098;TEST-139;TEST-140;TEST-160;TEST-221,5 linked test file(s) executed and passed (2026-12-17); link is path-level
+API-273,API,POST /api/v1/candidates/work-history/:id/references/request,apps/api/src/server.ts,6586,POST /api/v1/candidates/work-history/:id/references/request,IMPLEMENTED,HIGH,TEST-097;TEST-098;TEST-103;TEST-139;TEST-140,12 linked test file(s) executed and passed (2026-12-17); link is path-level
+MOD-095,MOD,api/references,apps/api/src/server.ts,6698,,IMPLEMENTED,MEDIUM,,
+FEAT-152,FEAT,api/references,apps/api/src/server.ts,6698,,IMPLEMENTED,MEDIUM,,
+API-274,API,GET /api/v1/references/:refId,apps/api/src/server.ts,6698,GET /api/v1/references/:refId,IMPLEMENTED,HIGH,TEST-097;TEST-139;TEST-140;TEST-145;TEST-151,9 linked test file(s) executed and passed (2026-12-17); link is path-level
+API-275,API,POST /api/v1/candidates/work-history/references/:refId/submit,apps/api/src/server.ts,6734,POST /api/v1/candidates/work-history/references/:refId/submit,IMPLEMENTED,HIGH,TEST-097;TEST-103;TEST-139;TEST-140;TEST-145,7 linked test file(s) executed and passed (2026-12-17); link is path-level
+API-276,API,GET /api/v1/candidates/:candidateId/work-history,apps/api/src/server.ts,6895,GET /api/v1/candidates/:candidateId/work-history,IMPLEMENTED,HIGH,TEST-139;TEST-140;TEST-145;TEST-151;TEST-160,11 linked test file(s) executed and passed (2026-12-17); link is path-level
+FEAT-153,FEAT,api/candidates/work-history-graph,apps/api/src/server.ts,6944,,IMPLEMENTED,MEDIUM,,
+API-277,API,GET /api/v1/candidates/:candidateId/work-history-graph,apps/api/src/server.ts,6944,GET /api/v1/candidates/:candidateId/work-history-graph,IMPLEMENTED,HIGH,TEST-139;TEST-145;TEST-221,no first-party web caller found; 3 linked test file(s) executed and passed (2026-12-17); link is path-level
+API-278,API,DELETE /api/v1/candidates/work-history/:id,apps/api/src/server.ts,6988,DELETE /api/v1/candidates/work-history/:id,IMPLEMENTED,HIGH,TEST-140;TEST-160,2 linked test file(s) executed and passed (2026-12-17); link is path-level
+MOD-096,MOD,api/internal,apps/api/src/server.ts,7060,,IMPLEMENTED,MEDIUM,,
+FEAT-154,FEAT,api/internal/worker-jobs,apps/api/src/server.ts,7060,,IMPLEMENTED,MEDIUM,,
+API-279,API,GET /api/v1/internal/worker-jobs,apps/api/src/server.ts,7060,GET /api/v1/internal/worker-jobs,IMPLEMENTED,HIGH,TEST-083;TEST-092;TEST-097;TEST-102;TEST-103,dev/test only: returns 404 when NODE_ENV is not development or test; no first-party web caller found; 24 linked test file(s) executed and passed (2026-12-17); link is path-level
+API-280,API,POST /api/v1/billing/checkout,apps/api/src/billing-stripe.ts,278,POST /api/v1/billing/checkout,IMPLEMENTED,HIGH,TEST-134;TEST-149;TEST-310,billing stripe-mode handler; 2 linked test file(s) executed and passed (2026-12-17); link is path-level
+API-281,API,POST /api/v1/billing/portal,apps/api/src/billing-stripe.ts,330,POST /api/v1/billing/portal,IMPLEMENTED,MEDIUM,TEST-310,billing stripe-mode handler
+API-282,API,POST /api/v1/billing/stripe-webhook,apps/api/src/billing-stripe.ts,353,POST /api/v1/billing/stripe-webhook,IMPLEMENTED,HIGH,TEST-134;TEST-145;TEST-149;TEST-310,no first-party web caller found; billing stripe-mode handler; 3 linked test file(s) executed and passed (2026-12-17); link is path-level
 MOD-086,MOD,api/activity,apps/api/src/activity-routes.ts,53,,IMPLEMENTED,MEDIUM,,
 FEAT-108,FEAT,api/activity/events,apps/api/src/activity-routes.ts,53,,IMPLEMENTED,MEDIUM,,2/2 endpoints ephemeral
 API-196,API,POST /api/v1/activity/events,apps/api/src/activity-routes.ts,53,POST /api/v1/activity/events,IMPLEMENTED,HIGH,TEST-082;TEST-165,ephemeral: state held in process memory; no first-party web caller found; 2 linked test file(s) executed and passed (2026-12-17); link is path-level
@@ -768,7 +769,7 @@ API-124,API,GET /api/v1/ai/conversations/:id,apps/api/src/ai-routes.ts,107,GET /
 FEAT-079,FEAT,api/ai/career-assistant,apps/api/src/ai-routes.ts,127,,IMPLEMENTED,MEDIUM,,1/1 endpoints ephemeral
 API-125,API,POST /api/v1/ai/career-assistant/chat,apps/api/src/ai-routes.ts,127,POST /api/v1/ai/career-assistant/chat,IMPLEMENTED,HIGH,TEST-084;TEST-118;TEST-143;TEST-191,ephemeral: state held in process memory; no first-party web caller found; 4 linked test file(s) executed and passed (2026-12-17); link is path-level
 FEAT-080,FEAT,api/ai/usage,apps/api/src/ai-routes.ts,233,,IMPLEMENTED,MEDIUM,,1/1 endpoints ephemeral
-API-126,API,GET /api/v1/ai/usage,apps/api/src/ai-routes.ts,233,GET /api/v1/ai/usage,IMPLEMENTED,HIGH,TEST-084;TEST-118;TEST-191,ephemeral: state held in process memory; 3 linked test file(s) executed and passed (2026-12-17); link is path-level
+API-126,API,GET /api/v1/ai/usage,apps/api/src/ai-routes.ts,233,GET /api/v1/ai/usage,IMPLEMENTED,HIGH,TEST-084;TEST-118;TEST-191;TEST-309,ephemeral: state held in process memory; 3 linked test file(s) executed and passed (2026-12-17); link is path-level
 MOD-085,MOD,api/alumni,apps/api/src/alumni-routes.ts,103,,IMPLEMENTED,MEDIUM,,
 FEAT-104,FEAT,api/alumni/affiliations,apps/api/src/alumni-routes.ts,103,,IMPLEMENTED,MEDIUM,,3/3 endpoints ephemeral
 API-185,API,POST /api/v1/alumni/affiliations,apps/api/src/alumni-routes.ts,103,POST /api/v1/alumni/affiliations,IMPLEMENTED,HIGH,TEST-085;TEST-101;TEST-125;TEST-166,ephemeral: state held in process memory; no first-party web caller found; 4 linked test file(s) executed and passed (2026-12-17); link is path-level
@@ -791,13 +792,13 @@ API-268,API,POST /api/v1/analytics/events,apps/api/src/analytics-routes.ts,42,PO
 API-269,API,GET /api/v1/analytics/events,apps/api/src/analytics-routes.ts,107,GET /api/v1/analytics/events,IMPLEMENTED,HIGH,TEST-086;TEST-101;TEST-145;TEST-167,ephemeral: state held in process memory; no first-party web caller found; 4 linked test file(s) executed and passed (2026-12-17); link is path-level
 FEAT-150,FEAT,api/analytics/kpis,apps/api/src/analytics-routes.ts,126,,IMPLEMENTED,MEDIUM,,1/1 endpoints ephemeral
 API-270,API,GET /api/v1/analytics/kpis,apps/api/src/analytics-routes.ts,126,GET /api/v1/analytics/kpis,IMPLEMENTED,HIGH,TEST-086;TEST-167,ephemeral: state held in process memory; no first-party web caller found; 2 linked test file(s) executed and passed (2026-12-17); link is path-level
-FEAT-147,FEAT,api/jobs/draft,apps/api/src/application-draft-routes.ts,54,,IMPLEMENTED,MEDIUM,,
-API-263,API,PUT /api/v1/jobs/:jobId/draft,apps/api/src/application-draft-routes.ts,54,PUT /api/v1/jobs/:jobId/draft,IMPLEMENTED,HIGH,TEST-088;TEST-126;TEST-168;TEST-224,4 linked test file(s) executed and passed (2026-12-17); link is path-level
-API-264,API,GET /api/v1/jobs/:jobId/draft,apps/api/src/application-draft-routes.ts,121,GET /api/v1/jobs/:jobId/draft,IMPLEMENTED,HIGH,TEST-088;TEST-168;TEST-224;TEST-267,4 linked test file(s) executed and passed (2026-12-17); link is path-level
-API-265,API,DELETE /api/v1/jobs/:jobId/draft,apps/api/src/application-draft-routes.ts,145,DELETE /api/v1/jobs/:jobId/draft,IMPLEMENTED,HIGH,TEST-088;TEST-168;TEST-224,no first-party web caller found; 3 linked test file(s) executed and passed (2026-12-17); link is path-level
-API-266,API,POST /api/v1/jobs/:jobId/draft/restore,apps/api/src/application-draft-routes.ts,168,POST /api/v1/jobs/:jobId/draft/restore,IMPLEMENTED,HIGH,TEST-088;TEST-168;TEST-224;TEST-303,no first-party web caller found; 4 linked test file(s) executed and passed (2026-12-17); link is path-level
-FEAT-148,FEAT,api/applications/drafts,apps/api/src/application-draft-routes.ts,201,,IMPLEMENTED,MEDIUM,,
-API-267,API,GET /api/v1/applications/drafts,apps/api/src/application-draft-routes.ts,201,GET /api/v1/applications/drafts,IMPLEMENTED,HIGH,TEST-088;TEST-168;TEST-224,no first-party web caller found; 3 linked test file(s) executed and passed (2026-12-17); link is path-level
+FEAT-147,FEAT,api/jobs/draft,apps/api/src/application-draft-routes.ts,73,,IMPLEMENTED,MEDIUM,,
+API-263,API,PUT /api/v1/jobs/:jobId/draft,apps/api/src/application-draft-routes.ts,73,PUT /api/v1/jobs/:jobId/draft,IMPLEMENTED,HIGH,TEST-088;TEST-126;TEST-168;TEST-224,4 linked test file(s) executed and passed (2026-12-17); link is path-level
+API-264,API,GET /api/v1/jobs/:jobId/draft,apps/api/src/application-draft-routes.ts,141,GET /api/v1/jobs/:jobId/draft,IMPLEMENTED,HIGH,TEST-088;TEST-168;TEST-224;TEST-267,4 linked test file(s) executed and passed (2026-12-17); link is path-level
+API-265,API,DELETE /api/v1/jobs/:jobId/draft,apps/api/src/application-draft-routes.ts,165,DELETE /api/v1/jobs/:jobId/draft,IMPLEMENTED,HIGH,TEST-088;TEST-168;TEST-224,no first-party web caller found; 3 linked test file(s) executed and passed (2026-12-17); link is path-level
+API-266,API,POST /api/v1/jobs/:jobId/draft/restore,apps/api/src/application-draft-routes.ts,188,POST /api/v1/jobs/:jobId/draft/restore,IMPLEMENTED,HIGH,TEST-088;TEST-168;TEST-224;TEST-303,no first-party web caller found; 4 linked test file(s) executed and passed (2026-12-17); link is path-level
+FEAT-148,FEAT,api/applications/drafts,apps/api/src/application-draft-routes.ts,221,,IMPLEMENTED,MEDIUM,,
+API-267,API,GET /api/v1/applications/drafts,apps/api/src/application-draft-routes.ts,221,GET /api/v1/applications/drafts,IMPLEMENTED,HIGH,TEST-088;TEST-168;TEST-224,no first-party web caller found; 3 linked test file(s) executed and passed (2026-12-17); link is path-level
 FEAT-039,FEAT,api/applications/feedback,apps/api/src/application-feedback-routes.ts,61,,IMPLEMENTED,MEDIUM,,3/3 endpoints ephemeral
 API-052,API,POST /api/v1/applications/:id/feedback,apps/api/src/application-feedback-routes.ts,61,POST /api/v1/applications/:id/feedback,IMPLEMENTED,HIGH,TEST-089;TEST-169,ephemeral: state held in process memory; no first-party web caller found; 2 linked test file(s) executed and passed (2026-12-17); link is path-level
 API-053,API,GET /api/v1/applications/:id/feedback,apps/api/src/application-feedback-routes.ts,145,GET /api/v1/applications/:id/feedback,IMPLEMENTED,HIGH,TEST-089;TEST-169,ephemeral: state held in process memory; no first-party web caller found; 2 linked test file(s) executed and passed (2026-12-17); link is path-level
@@ -1103,80 +1104,80 @@ ERR-047,ERR,NOT_FOUND: Profile required before submitting job applications.,apps
 ERR-048,ERR,NOT_FOUND: Job with ID ${jobId} not found.,apps/api/src/server.ts,2304,,,,,
 ERR-049,ERR,NOT_FOUND: Evidence item ${evId} not found.,apps/api/src/server.ts,2311,,,,,
 ERR-050,ERR,FORBIDDEN: Evidence item ${evId} does not belong to your profile.,apps/api/src/server.ts,2314,,,,,
-ERR-051,ERR,NOT_FOUND: Application ${id} not found.,apps/api/src/server.ts,2414,,,,,
-ERR-052,ERR,FORBIDDEN: Access to application is restricted.,apps/api/src/server.ts,2424,,,,,
-ERR-053,ERR,FORBIDDEN: Access to candidate applications is restricted to authorized recruiter,apps/api/src/server.ts,2451,,,,,
-ERR-054,ERR,NOT_FOUND: Application with ID ${id} not found.,apps/api/src/server.ts,2498,,,,,
-ERR-106,ERR,"FORBIDDEN: Only instructors, course authors and platform admins can create course",apps/api/src/server.ts,2781,,,,,
-ERR-107,ERR,NOT_FOUND: Profile not found. Please create a profile first.,apps/api/src/server.ts,2788,,,,,
-ERR-108,ERR,"CONFLICT: Course with slug ""${input.slug}"" already exists.",apps/api/src/server.ts,2793,,,,,
-ERR-109,ERR,"NOT_FOUND: Course with ID or slug ""${id}"" not found.",apps/api/src/server.ts,2836,,,,,
-ERR-110,ERR,"NOT_FOUND: Course with ID ""${id}"" not found.",apps/api/src/server.ts,2880,,,,,
-ERR-111,ERR,FORBIDDEN: Only the course instructor or platform admin can add modules.,apps/api/src/server.ts,2885,,,,,
-ERR-112,ERR,CONFLICT: Module with orderIndex ${input.orderIndex} already exists in this cour,apps/api/src/server.ts,2896,,,,,
-ERR-113,ERR,"NOT_FOUND: Module with ID ""${id}"" not found.",apps/api/src/server.ts,2926,,,,,
-ERR-114,ERR,FORBIDDEN: Only the course instructor or platform admin can add lessons.,apps/api/src/server.ts,2935,,,,,
-ERR-115,ERR,"NOT_FOUND: Prerequisite lesson with ID ""${input.prerequisiteLessonId}"" not found.",apps/api/src/server.ts,2943,,,,,
-ERR-116,ERR,CONFLICT: Lesson with orderIndex ${input.orderIndex} already exists in this modu,apps/api/src/server.ts,2953,,,,,
-ERR-117,ERR,FORBIDDEN: Only the course instructor or platform admin can publish this course.,apps/api/src/server.ts,2992,,,,,
-ERR-118,ERR,VALIDATION_FAILED: Course publish requirements not met: ${readiness.errors.join('; ')},apps/api/src/server.ts,3006,,,,,
-ERR-119,ERR,FORBIDDEN: You cannot enrol in a course you teach.,apps/api/src/server.ts,3044,,,,,
-ERR-120,ERR,"NOT_FOUND: Lesson with ID ""${id}"" not found.",apps/api/src/server.ts,3120,,,,,
-ERR-121,ERR,NOT_FOUND: Module for lesson not found.,apps/api/src/server.ts,3125,,,,,
-ERR-122,ERR,NOT_FOUND: Course for lesson not found.,apps/api/src/server.ts,3130,,,,,
-ERR-123,ERR,FORBIDDEN: You must be actively enrolled in the course to complete lessons.,apps/api/src/server.ts,3140,,,,,
-ERR-124,ERR,"NOT_FOUND: Certificate ""${certificateNumber}"" not found.",apps/api/src/server.ts,3277,,,,,
-ERR-125,ERR,"NOT_FOUND: No credential or verification proof found matching hash ""${hash}"".",apps/api/src/server.ts,3334,,,,,
-ERR-126,ERR,"NOT_FOUND: Certificate with verification proof hash ""${hash}"" not found.",apps/api/src/server.ts,3348,,,,,
-ERR-127,ERR,NOT_FOUND: Recipient profile not found.,apps/api/src/server.ts,3605,,,,,
-ERR-128,ERR,VALIDATION_FAILED: Cannot start a direct message thread solely with yourself.,apps/api/src/server.ts,3608,,,,,
-ERR-129,ERR,FORBIDDEN: You can message people you are connected with. A hiring team and a can,apps/api/src/server.ts,3614,,,,,
-ERR-130,ERR,"NOT_FOUND: Thread with ID ""${id}"" not found.",apps/api/src/server.ts,3698,,,,,
-ERR-134,ERR,"NOT_FOUND: Resume with ID ""${resumeId}"" not found.",apps/api/src/server.ts,3860,,,,,
-ERR-171,ERR,"NOT_FOUND: Candidate ""${candidateId}"" not found.",apps/api/src/server.ts,4109,,,,,
-ERR-172,ERR,FORBIDDEN: This candidate has not applied to your company and is not visible to r,apps/api/src/server.ts,4112,,,,,
-ERR-202,ERR,SERVICE_UNAVAILABLE: Saving a BYO AI key requires encrypted secret storage configuration.,apps/api/src/server.ts,4345,,,,,
-ERR-203,ERR,SERVICE_UNAVAILABLE: CSV exports are not available. Request the supported JSON snapshot ins,apps/api/src/server.ts,4385,,,,,
-ERR-204,ERR,NOT_FOUND: Account profile is unavailable for export.,apps/api/src/server.ts,4395,,,,,
-ERR-205,ERR,NOT_FOUND: User or profile not found for erasure execution.,apps/api/src/server.ts,4980,,,,,
-ERR-206,ERR,CONFLICT: Account erasure is already in progress.,apps/api/src/server.ts,4996,,,,,
-ERR-207,ERR,SERVICE_UNAVAILABLE: Stripe billing is not enabled on this server.,apps/api/src/server.ts,5140,,,,,
-ERR-208,ERR,POLICY_VIOLATION: Paid plans are bought through Stripe Checkout: POST /api/v1/billing/ch,apps/api/src/server.ts,5253,,,,,
-ERR-209,ERR,SERVICE_UNAVAILABLE: Paid plans are not available yet. TalentSphere is free while payments ,apps/api/src/server.ts,5262,,,,,
-ERR-210,ERR,CONFLICT: Cancel your paid subscription before switching to the free plan.,apps/api/src/server.ts,5279,,,,,
-ERR-211,ERR,CONFLICT: This idempotency key was already used for a different plan or billing ,apps/api/src/server.ts,5298,,,,,
-ERR-212,ERR,INVALID_STATE_TRANSITION: No active paid subscription found to cancel.,apps/api/src/server.ts,5365,,,,,
-ERR-213,ERR,"SERVICE_UNAVAILABLE: This subscription is managed by Stripe, which is not configured on thi",apps/api/src/server.ts,5375,,,,,
-ERR-214,ERR,SERVICE_UNAVAILABLE: Billing webhooks are not configured.,apps/api/src/server.ts,5440,,,,,
-ERR-215,ERR,"UNAUTHENTICATED: Webhook signature is missing, invalid or stale.",apps/api/src/server.ts,5459,,,,,
-ERR-216,ERR,NOT_FOUND: The webhook refers to an unknown user.,apps/api/src/server.ts,5467,,,,,
-ERR-217,ERR,"NOT_FOUND: User with ID ""${id}"" not found.",apps/api/src/server.ts,5557,,,,,
-ERR-219,ERR,"NOT_FOUND: Moderation report with ID ""${id}"" not found.",apps/api/src/server.ts,5999,,,,,
-ERR-220,ERR,FORBIDDEN: Access denied to this moderation report.,apps/api/src/server.ts,6004,,,,,
-ERR-221,ERR,FORBIDDEN: You cannot resolve a report you filed.,apps/api/src/server.ts,6050,,,,,
-ERR-222,ERR,FORBIDDEN: Only a platform admin can suspend or ban a platform admin.,apps/api/src/server.ts,6060,,,,,
-ERR-223,ERR,"INVALID_STATE_TRANSITION: Report with ID ""${report.id}"" has already reached terminal status ""${r",apps/api/src/server.ts,6075,,,,,
-ERR-224,ERR,FORBIDDEN: Permanent account termination requires Platform Admin authority (BR-06,apps/api/src/server.ts,6098,,,,,
-ERR-225,ERR,FORBIDDEN: Only the person or team this decision was about can appeal it.,apps/api/src/server.ts,6190,,,,,
-ERR-226,ERR,"NOT_FOUND: Appeal with ID ""${id}"" not found.",apps/api/src/server.ts,6230,,,,,
-ERR-234,ERR,VALIDATION_FAILED: companyId does not match a known organization.,apps/api/src/server.ts,6387,,,,,
-ERR-235,ERR,"NOT_FOUND: Work history record ""${id}"" not found.",apps/api/src/server.ts,6453,,,,,
-ERR-236,ERR,FORBIDDEN: Access denied to verify this work history record.,apps/api/src/server.ts,6457,,,,,
-ERR-237,ERR,SERVICE_UNAVAILABLE: Work-email verification is unavailable until email delivery is configu,apps/api/src/server.ts,6476,,,,,
-ERR-238,ERR,SERVICE_UNAVAILABLE: Verification email could not be queued.,apps/api/src/server.ts,6521,,,,,
-ERR-239,ERR,VALIDATION_FAILED: No verification is pending for this address. Request a new code.,apps/api/src/server.ts,6533,,,,,
-ERR-240,ERR,VALIDATION_FAILED: This code has expired. Request a new code.,apps/api/src/server.ts,6540,,,,,
-ERR-241,ERR,RATE_LIMIT_EXCEEDED: Too many incorrect codes. Request a new code.,apps/api/src/server.ts,6543,,,,,
-ERR-242,ERR,VALIDATION_FAILED: That code is not correct.,apps/api/src/server.ts,6556,,,,,
-ERR-243,ERR,FORBIDDEN: Access denied to request reference for this record.,apps/api/src/server.ts,6616,,,,,
-ERR-244,ERR,SERVICE_UNAVAILABLE: Reference invitations are unavailable until email delivery is configur,apps/api/src/server.ts,6623,,,,,
-ERR-245,ERR,SERVICE_UNAVAILABLE: Reference invitation could not be queued.,apps/api/src/server.ts,6687,,,,,
-ERR-246,ERR,NOT_FOUND: This reference link is invalid or has been used.,apps/api/src/server.ts,6714,,,,,
-ERR-247,ERR,"NOT_FOUND: Employment reference ""${refId}"" not found.",apps/api/src/server.ts,6744,,,,,
-ERR-248,ERR,FORBIDDEN: Candidate cannot submit their own reference.,apps/api/src/server.ts,6748,,,,,
-ERR-249,ERR,UNAUTHORIZED: This reference can only be submitted from the link sent to the referee,apps/api/src/server.ts,6764,,,,,
-ERR-250,ERR,NOT_FOUND: Candidate not found.,apps/api/src/server.ts,6865,,,,,
-ERR-251,ERR,FORBIDDEN: Only the person this role belongs to can remove it.,apps/api/src/server.ts,6999,,,,,
+ERR-051,ERR,NOT_FOUND: Application ${id} not found.,apps/api/src/server.ts,2411,,,,,
+ERR-052,ERR,FORBIDDEN: Access to application is restricted.,apps/api/src/server.ts,2421,,,,,
+ERR-053,ERR,FORBIDDEN: Access to candidate applications is restricted to authorized recruiter,apps/api/src/server.ts,2448,,,,,
+ERR-054,ERR,NOT_FOUND: Application with ID ${id} not found.,apps/api/src/server.ts,2495,,,,,
+ERR-106,ERR,"FORBIDDEN: Only instructors, course authors and platform admins can create course",apps/api/src/server.ts,2778,,,,,
+ERR-107,ERR,NOT_FOUND: Profile not found. Please create a profile first.,apps/api/src/server.ts,2785,,,,,
+ERR-108,ERR,"CONFLICT: Course with slug ""${input.slug}"" already exists.",apps/api/src/server.ts,2790,,,,,
+ERR-109,ERR,"NOT_FOUND: Course with ID or slug ""${id}"" not found.",apps/api/src/server.ts,2833,,,,,
+ERR-110,ERR,"NOT_FOUND: Course with ID ""${id}"" not found.",apps/api/src/server.ts,2877,,,,,
+ERR-111,ERR,FORBIDDEN: Only the course instructor or platform admin can add modules.,apps/api/src/server.ts,2882,,,,,
+ERR-112,ERR,CONFLICT: Module with orderIndex ${input.orderIndex} already exists in this cour,apps/api/src/server.ts,2893,,,,,
+ERR-113,ERR,"NOT_FOUND: Module with ID ""${id}"" not found.",apps/api/src/server.ts,2923,,,,,
+ERR-114,ERR,FORBIDDEN: Only the course instructor or platform admin can add lessons.,apps/api/src/server.ts,2932,,,,,
+ERR-115,ERR,"NOT_FOUND: Prerequisite lesson with ID ""${input.prerequisiteLessonId}"" not found.",apps/api/src/server.ts,2940,,,,,
+ERR-116,ERR,CONFLICT: Lesson with orderIndex ${input.orderIndex} already exists in this modu,apps/api/src/server.ts,2950,,,,,
+ERR-117,ERR,FORBIDDEN: Only the course instructor or platform admin can publish this course.,apps/api/src/server.ts,2989,,,,,
+ERR-118,ERR,VALIDATION_FAILED: Course publish requirements not met: ${readiness.errors.join('; ')},apps/api/src/server.ts,3003,,,,,
+ERR-119,ERR,FORBIDDEN: You cannot enrol in a course you teach.,apps/api/src/server.ts,3041,,,,,
+ERR-120,ERR,"NOT_FOUND: Lesson with ID ""${id}"" not found.",apps/api/src/server.ts,3117,,,,,
+ERR-121,ERR,NOT_FOUND: Module for lesson not found.,apps/api/src/server.ts,3122,,,,,
+ERR-122,ERR,NOT_FOUND: Course for lesson not found.,apps/api/src/server.ts,3127,,,,,
+ERR-123,ERR,FORBIDDEN: You must be actively enrolled in the course to complete lessons.,apps/api/src/server.ts,3137,,,,,
+ERR-124,ERR,"NOT_FOUND: Certificate ""${certificateNumber}"" not found.",apps/api/src/server.ts,3274,,,,,
+ERR-125,ERR,"NOT_FOUND: No credential or verification proof found matching hash ""${hash}"".",apps/api/src/server.ts,3331,,,,,
+ERR-126,ERR,"NOT_FOUND: Certificate with verification proof hash ""${hash}"" not found.",apps/api/src/server.ts,3345,,,,,
+ERR-127,ERR,NOT_FOUND: Recipient profile not found.,apps/api/src/server.ts,3602,,,,,
+ERR-128,ERR,VALIDATION_FAILED: Cannot start a direct message thread solely with yourself.,apps/api/src/server.ts,3605,,,,,
+ERR-129,ERR,FORBIDDEN: You can message people you are connected with. A hiring team and a can,apps/api/src/server.ts,3611,,,,,
+ERR-130,ERR,"NOT_FOUND: Thread with ID ""${id}"" not found.",apps/api/src/server.ts,3695,,,,,
+ERR-134,ERR,"NOT_FOUND: Resume with ID ""${resumeId}"" not found.",apps/api/src/server.ts,3857,,,,,
+ERR-171,ERR,"NOT_FOUND: Candidate ""${candidateId}"" not found.",apps/api/src/server.ts,4106,,,,,
+ERR-172,ERR,FORBIDDEN: This candidate has not applied to your company and is not visible to r,apps/api/src/server.ts,4109,,,,,
+ERR-202,ERR,SERVICE_UNAVAILABLE: Saving a BYO AI key requires encrypted secret storage configuration.,apps/api/src/server.ts,4342,,,,,
+ERR-203,ERR,SERVICE_UNAVAILABLE: CSV exports are not available. Request the supported JSON snapshot ins,apps/api/src/server.ts,4382,,,,,
+ERR-204,ERR,NOT_FOUND: Account profile is unavailable for export.,apps/api/src/server.ts,4392,,,,,
+ERR-205,ERR,NOT_FOUND: User or profile not found for erasure execution.,apps/api/src/server.ts,4977,,,,,
+ERR-206,ERR,CONFLICT: Account erasure is already in progress.,apps/api/src/server.ts,4993,,,,,
+ERR-207,ERR,SERVICE_UNAVAILABLE: Stripe billing is not enabled on this server.,apps/api/src/server.ts,5137,,,,,
+ERR-208,ERR,POLICY_VIOLATION: Paid plans are bought through Stripe Checkout: POST /api/v1/billing/ch,apps/api/src/server.ts,5250,,,,,
+ERR-209,ERR,SERVICE_UNAVAILABLE: Paid plans are not available yet. TalentSphere is free while payments ,apps/api/src/server.ts,5259,,,,,
+ERR-210,ERR,CONFLICT: Cancel your paid subscription before switching to the free plan.,apps/api/src/server.ts,5276,,,,,
+ERR-211,ERR,CONFLICT: This idempotency key was already used for a different plan or billing ,apps/api/src/server.ts,5295,,,,,
+ERR-212,ERR,INVALID_STATE_TRANSITION: No active paid subscription found to cancel.,apps/api/src/server.ts,5362,,,,,
+ERR-213,ERR,"SERVICE_UNAVAILABLE: This subscription is managed by Stripe, which is not configured on thi",apps/api/src/server.ts,5372,,,,,
+ERR-214,ERR,SERVICE_UNAVAILABLE: Billing webhooks are not configured.,apps/api/src/server.ts,5437,,,,,
+ERR-215,ERR,"UNAUTHENTICATED: Webhook signature is missing, invalid or stale.",apps/api/src/server.ts,5456,,,,,
+ERR-216,ERR,NOT_FOUND: The webhook refers to an unknown user.,apps/api/src/server.ts,5464,,,,,
+ERR-217,ERR,"NOT_FOUND: User with ID ""${id}"" not found.",apps/api/src/server.ts,5554,,,,,
+ERR-219,ERR,"NOT_FOUND: Moderation report with ID ""${id}"" not found.",apps/api/src/server.ts,5996,,,,,
+ERR-220,ERR,FORBIDDEN: Access denied to this moderation report.,apps/api/src/server.ts,6001,,,,,
+ERR-221,ERR,FORBIDDEN: You cannot resolve a report you filed.,apps/api/src/server.ts,6047,,,,,
+ERR-222,ERR,FORBIDDEN: Only a platform admin can suspend or ban a platform admin.,apps/api/src/server.ts,6057,,,,,
+ERR-223,ERR,"INVALID_STATE_TRANSITION: Report with ID ""${report.id}"" has already reached terminal status ""${r",apps/api/src/server.ts,6072,,,,,
+ERR-224,ERR,FORBIDDEN: Permanent account termination requires Platform Admin authority (BR-06,apps/api/src/server.ts,6095,,,,,
+ERR-225,ERR,FORBIDDEN: Only the person or team this decision was about can appeal it.,apps/api/src/server.ts,6187,,,,,
+ERR-226,ERR,"NOT_FOUND: Appeal with ID ""${id}"" not found.",apps/api/src/server.ts,6227,,,,,
+ERR-234,ERR,VALIDATION_FAILED: companyId does not match a known organization.,apps/api/src/server.ts,6386,,,,,
+ERR-235,ERR,"NOT_FOUND: Work history record ""${id}"" not found.",apps/api/src/server.ts,6452,,,,,
+ERR-236,ERR,FORBIDDEN: Access denied to verify this work history record.,apps/api/src/server.ts,6456,,,,,
+ERR-237,ERR,SERVICE_UNAVAILABLE: Work-email verification is unavailable until email delivery is configu,apps/api/src/server.ts,6475,,,,,
+ERR-238,ERR,SERVICE_UNAVAILABLE: Verification email could not be queued.,apps/api/src/server.ts,6520,,,,,
+ERR-239,ERR,VALIDATION_FAILED: No verification is pending for this address. Request a new code.,apps/api/src/server.ts,6532,,,,,
+ERR-240,ERR,VALIDATION_FAILED: This code has expired. Request a new code.,apps/api/src/server.ts,6539,,,,,
+ERR-241,ERR,RATE_LIMIT_EXCEEDED: Too many incorrect codes. Request a new code.,apps/api/src/server.ts,6542,,,,,
+ERR-242,ERR,VALIDATION_FAILED: That code is not correct.,apps/api/src/server.ts,6555,,,,,
+ERR-243,ERR,FORBIDDEN: Access denied to request reference for this record.,apps/api/src/server.ts,6615,,,,,
+ERR-244,ERR,SERVICE_UNAVAILABLE: Reference invitations are unavailable until email delivery is configur,apps/api/src/server.ts,6622,,,,,
+ERR-245,ERR,SERVICE_UNAVAILABLE: Reference invitation could not be queued.,apps/api/src/server.ts,6686,,,,,
+ERR-246,ERR,NOT_FOUND: This reference link is invalid or has been used.,apps/api/src/server.ts,6713,,,,,
+ERR-247,ERR,"NOT_FOUND: Employment reference ""${refId}"" not found.",apps/api/src/server.ts,6743,,,,,
+ERR-248,ERR,FORBIDDEN: Candidate cannot submit their own reference.,apps/api/src/server.ts,6747,,,,,
+ERR-249,ERR,UNAUTHORIZED: This reference can only be submitted from the link sent to the referee,apps/api/src/server.ts,6763,,,,,
+ERR-250,ERR,NOT_FOUND: Candidate not found.,apps/api/src/server.ts,6864,,,,,
+ERR-251,ERR,FORBIDDEN: Only the person this role belongs to can remove it.,apps/api/src/server.ts,6998,,,,,
 ERR-252,ERR,FORBIDDEN: The ${plan.name} plan is not available for your account type.,apps/api/src/billing-stripe.ts,288,,,,,
 ERR-253,ERR,SERVICE_UNAVAILABLE: That plan is not available for purchase yet.,apps/api/src/billing-stripe.ts,295,,,,,
 ERR-254,ERR,CONFLICT: You already have a paid subscription. Manage or change it from the bil,apps/api/src/billing-stripe.ts,299,,,,,
@@ -1202,10 +1203,10 @@ ERR-195,ERR,FORBIDDEN: Only an institution administrator can join a group as a m
 ERR-196,ERR,TENANT_ISOLATION_VIOLATION: Access denied to group members.,apps/api/src/alumni-routes.ts,475,,,,,
 ERR-197,ERR,FORBIDDEN: Cannot request mentorship from oneself,apps/api/src/alumni-routes.ts,495,,,,,
 ERR-198,ERR,NOT_FOUND: Mentorship request not found.,apps/api/src/alumni-routes.ts,548,,,,,
-ERR-158,ERR,NOT_FOUND: Candidate profile not found.,apps/api/src/application-draft-routes.ts,60,,,,,
-ERR-231,ERR,"NOT_FOUND: Job with ID ""${jobId}"" not found.",apps/api/src/application-draft-routes.ts,66,,,,,
-ERR-232,ERR,"CONFLICT: Draft has changed (version ${existingDraft.version}, expected ${input.",apps/api/src/application-draft-routes.ts,82,,,,,
-ERR-233,ERR,NOT_FOUND: No active application draft found for this job.,apps/api/src/application-draft-routes.ts,133,,,,,
+ERR-158,ERR,NOT_FOUND: Candidate profile not found.,apps/api/src/application-draft-routes.ts,79,,,,,
+ERR-231,ERR,"NOT_FOUND: Job with ID ""${jobId}"" not found.",apps/api/src/application-draft-routes.ts,85,,,,,
+ERR-232,ERR,"CONFLICT: Draft has changed (version ${existingDraft.version}, expected ${input.",apps/api/src/application-draft-routes.ts,101,,,,,
+ERR-233,ERR,NOT_FOUND: No active application draft found for this job.,apps/api/src/application-draft-routes.ts,153,,,,,
 ERR-055,ERR,NOT_FOUND: Associated job for application ${id} not found.,apps/api/src/application-feedback-routes.ts,75,,,,,
 ERR-056,ERR,FORBIDDEN: Only recruiters of the hiring organization can provide feedback (BR-12,apps/api/src/application-feedback-routes.ts,82,,,,,
 ERR-039,ERR,VALIDATION_FAILED: Skill ID ${skillId} is not a valid canonical skill (BR-144).,apps/api/src/application-feedback-routes.ts,91,,,,,
@@ -1331,8 +1332,8 @@ SCR-001,SCR,/,apps/web/src/App.tsx,59,LandingPage,IMPLEMENTED,HIGH,TEST-162;TEST
 SCR-001,SCR,/,apps/web/src/pages/LandingPage.tsx,1,LandingPage,IMPLEMENTED,HIGH,TEST-162;TEST-194;TEST-195;TEST-199;TEST-220,no API call found in this screen file (static or composed); 6 linked test file(s) executed and passed (2026-12-17); link is path-level
 SCR-002,SCR,/login,apps/web/src/App.tsx,60,LoginPage,IMPLEMENTED,HIGH,TEST-162;TEST-173;TEST-176;TEST-179;TEST-182,14 linked test file(s) executed and passed (2026-12-17); link is path-level
 SCR-002,SCR,/login,apps/web/src/pages/LoginPage.tsx,1,LoginPage,IMPLEMENTED,HIGH,TEST-162;TEST-173;TEST-176;TEST-179;TEST-182,14 linked test file(s) executed and passed (2026-12-17); link is path-level
-SCR-003,SCR,/signup,apps/web/src/App.tsx,61,SignUpPage,IMPLEMENTED,HIGH,TEST-162;TEST-182;TEST-184,3 linked test file(s) executed and passed (2026-12-17); link is path-level
-SCR-003,SCR,/signup,apps/web/src/pages/SignUpPage.tsx,1,SignUpPage,IMPLEMENTED,HIGH,TEST-162;TEST-182;TEST-184,3 linked test file(s) executed and passed (2026-12-17); link is path-level
+SCR-003,SCR,/signup,apps/web/src/App.tsx,61,SignUpPage,IMPLEMENTED,HIGH,TEST-162;TEST-182;TEST-184;TEST-316,3 linked test file(s) executed and passed (2026-12-17); link is path-level
+SCR-003,SCR,/signup,apps/web/src/pages/SignUpPage.tsx,1,SignUpPage,IMPLEMENTED,HIGH,TEST-162;TEST-182;TEST-184;TEST-316,3 linked test file(s) executed and passed (2026-12-17); link is path-level
 SCR-030,SCR,/forgot-password,apps/web/src/App.tsx,62,ForgotPasswordPage,IMPLEMENTED,HIGH,TEST-162,1 linked test file(s) executed and passed (2026-12-17); link is path-level
 SCR-030,SCR,/forgot-password,apps/web/src/pages/ForgotPasswordPage.tsx,1,ForgotPasswordPage,IMPLEMENTED,HIGH,TEST-162,1 linked test file(s) executed and passed (2026-12-17); link is path-level
 SCR-031,SCR,/reset-password,apps/web/src/App.tsx,64,ResetPasswordPage,IMPLEMENTED,HIGH,TEST-162;TEST-257,no inbound navigation link found in source; 2 linked test file(s) executed and passed (2026-12-17); link is path-level
@@ -1347,8 +1348,8 @@ SCR-007,SCR,/jobs,apps/web/src/App.tsx,69,JobsPage,IMPLEMENTED,HIGH,TEST-162;TES
 SCR-007,SCR,/jobs,apps/web/src/pages/JobsPage.tsx,1,JobsPage,IMPLEMENTED,HIGH,TEST-162;TEST-167;TEST-178;TEST-194;TEST-195,12 linked test file(s) executed and passed (2026-12-17); link is path-level
 SCR-008,SCR,/jobs/:id,apps/web/src/App.tsx,70,JobDetailPage,IMPLEMENTED,HIGH,TEST-194;TEST-220;TEST-256;TEST-267;TEST-269,no inbound navigation link found in source; 6 linked test file(s) executed and passed (2026-12-17); link is path-level
 SCR-008,SCR,/jobs/:id,apps/web/src/pages/JobDetailPage.tsx,1,JobDetailPage,IMPLEMENTED,HIGH,TEST-194;TEST-220;TEST-256;TEST-267;TEST-269,no inbound navigation link found in source; 6 linked test file(s) executed and passed (2026-12-17); link is path-level
-SCR-009,SCR,/reference/:id,apps/web/src/App.tsx,72,ReferencePage,IMPLEMENTED,HIGH,TEST-182,no inbound navigation link found in source; 1 linked test file(s) executed and passed (2026-12-17); link is path-level
-SCR-009,SCR,/reference/:id,apps/web/src/pages/ReferencePage.tsx,1,ReferencePage,IMPLEMENTED,HIGH,TEST-182,no inbound navigation link found in source; 1 linked test file(s) executed and passed (2026-12-17); link is path-level
+SCR-009,SCR,/reference/:id,apps/web/src/App.tsx,72,ReferencePage,IMPLEMENTED,HIGH,TEST-182;TEST-315,no inbound navigation link found in source; 1 linked test file(s) executed and passed (2026-12-17); link is path-level
+SCR-009,SCR,/reference/:id,apps/web/src/pages/ReferencePage.tsx,1,ReferencePage,IMPLEMENTED,HIGH,TEST-182;TEST-315,no inbound navigation link found in source; 1 linked test file(s) executed and passed (2026-12-17); link is path-level
 SCR-010,SCR,/verify/:hash,apps/web/src/App.tsx,73,VerifyPage,IMPLEMENTED,HIGH,TEST-179,no inbound navigation link found in source; 1 linked test file(s) executed and passed (2026-12-17); link is path-level
 SCR-010,SCR,/verify/:hash,apps/web/src/pages/VerifyPage.tsx,1,VerifyPage,IMPLEMENTED,HIGH,TEST-179,no inbound navigation link found in source; 1 linked test file(s) executed and passed (2026-12-17); link is path-level
 SCR-011,SCR,/dashboard,apps/web/src/App.tsx,74,DashboardPage,IMPLEMENTED,HIGH,TEST-162;TEST-164;TEST-178;TEST-184;TEST-192,13 linked test file(s) executed and passed (2026-12-17); link is path-level
@@ -1410,8 +1411,8 @@ COMP-013,COMP,SessionErrorNotice,apps/web/src/components/SessionErrorNotice.tsx,
 COMP-014,COMP,SignOutOtherDevices,apps/web/src/components/SignOutOtherDevices.tsx,11,SignOutOtherDevices,IMPLEMENTED,MEDIUM,,
 COMP-015,COMP,SkillsSection,apps/web/src/components/SkillsSection.tsx,44,SkillsSection,IMPLEMENTED,MEDIUM,,
 COMP-016,COMP,Badge,apps/web/src/components/ui/Badge.tsx,9,Badge,IMPLEMENTED,MEDIUM,,
-COMP-017,COMP,Button,apps/web/src/components/ui/Button.tsx,177,Button,IMPLEMENTED,MEDIUM,,
-COMP-018,COMP,ButtonLink,apps/web/src/components/ui/Button.tsx,231,ButtonLink,IMPLEMENTED,MEDIUM,,
+COMP-017,COMP,Button,apps/web/src/components/ui/Button.tsx,174,Button,IMPLEMENTED,MEDIUM,,
+COMP-018,COMP,ButtonLink,apps/web/src/components/ui/Button.tsx,228,ButtonLink,IMPLEMENTED,MEDIUM,,
 COMP-019,COMP,Card,apps/web/src/components/ui/Card.tsx,8,Card,IMPLEMENTED,MEDIUM,,
 COMP-020,COMP,CardHeader,apps/web/src/components/ui/Card.tsx,24,CardHeader,IMPLEMENTED,MEDIUM,,
 COMP-021,COMP,CardTitle,apps/web/src/components/ui/Card.tsx,41,CardTitle,IMPLEMENTED,MEDIUM,,
@@ -1472,9 +1473,9 @@ INT-029,INT,click:inline,apps/web/src/components/SignOutOtherDevices.tsx,55,onCl
 INT-030,INT,retry:inline,apps/web/src/components/SkillsSection.tsx,129,onRetry,IMPLEMENTED,MEDIUM,,
 INT-031,INT,submit:addSkill,apps/web/src/components/SkillsSection.tsx,189,onSubmit,IMPLEMENTED,MEDIUM,,
 INT-032,INT,change:inline,apps/web/src/components/SkillsSection.tsx,202,onChange,IMPLEMENTED,MEDIUM,,
-INT-248,INT,click:inline,apps/web/src/components/ui/Button.tsx,203,onClick,IMPLEMENTED,MEDIUM,,
-INT-033,INT,focus:inline,apps/web/src/components/ui/Input.tsx,78,onFocus,IMPLEMENTED,MEDIUM,,
-INT-034,INT,blur:inline,apps/web/src/components/ui/Input.tsx,82,onBlur,IMPLEMENTED,MEDIUM,,
+INT-248,INT,click:inline,apps/web/src/components/ui/Button.tsx,200,onClick,IMPLEMENTED,MEDIUM,,
+INT-033,INT,focus:inline,apps/web/src/components/ui/Input.tsx,76,onFocus,IMPLEMENTED,MEDIUM,,
+INT-034,INT,blur:inline,apps/web/src/components/ui/Input.tsx,80,onBlur,IMPLEMENTED,MEDIUM,,
 INT-035,INT,click:onRetry,apps/web/src/components/ui/LoadError.tsx,31,onClick,IMPLEMENTED,MEDIUM,,
 INT-036,INT,listener:keydown:inline,apps/web/src/components/ui/Modal.tsx,75,addEventListener,IMPLEMENTED,MEDIUM,,
 INT-037,INT,click:inline,apps/web/src/components/ui/Modal.tsx,113,onClick,IMPLEMENTED,MEDIUM,,
@@ -1618,9 +1619,9 @@ INT-230,INT,change:inline,apps/web/src/pages/JobsPage.tsx,147,onChange,IMPLEMENT
 INT-147,INT,change:inline,apps/web/src/pages/LearningPage.tsx,93,onChange,IMPLEMENTED,MEDIUM,,
 INT-148,INT,change:inline,apps/web/src/pages/LearningPage.tsx,100,onChange,IMPLEMENTED,MEDIUM,,
 INT-149,INT,click:inline,apps/web/src/pages/LearningPage.tsx,172,onClick,IMPLEMENTED,MEDIUM,,
-INT-150,INT,submit:handleSubmit,apps/web/src/pages/LoginPage.tsx,131,onSubmit,IMPLEMENTED,MEDIUM,,
-INT-151,INT,change:inline,apps/web/src/pages/LoginPage.tsx,140,onChange,IMPLEMENTED,MEDIUM,,
-INT-152,INT,change:inline,apps/web/src/pages/LoginPage.tsx,154,onChange,IMPLEMENTED,MEDIUM,,
+INT-150,INT,submit:handleSubmit,apps/web/src/pages/LoginPage.tsx,146,onSubmit,IMPLEMENTED,MEDIUM,,
+INT-151,INT,change:inline,apps/web/src/pages/LoginPage.tsx,155,onChange,IMPLEMENTED,MEDIUM,,
+INT-152,INT,change:inline,apps/web/src/pages/LoginPage.tsx,169,onChange,IMPLEMENTED,MEDIUM,,
 INT-153,INT,listener:focus:inline,apps/web/src/pages/MessagesPage.tsx,35,addEventListener,IMPLEMENTED,MEDIUM,,
 INT-154,INT,retry:inline,apps/web/src/pages/MessagesPage.tsx,51,onRetry,IMPLEMENTED,MEDIUM,,
 INT-155,INT,retry:inline,apps/web/src/pages/NetworkPage.tsx,175,onRetry,IMPLEMENTED,MEDIUM,,
@@ -1656,11 +1657,11 @@ INT-184,INT,change:inline,apps/web/src/pages/ProfilePage.tsx,356,onChange,IMPLEM
 INT-185,INT,change:inline,apps/web/src/pages/ProfilePage.tsx,366,onChange,IMPLEMENTED,MEDIUM,,
 INT-186,INT,click:closeDelete,apps/web/src/pages/ProfilePage.tsx,373,onClick,IMPLEMENTED,MEDIUM,,
 INT-187,INT,click:inline,apps/web/src/pages/ProfilePage.tsx,379,onClick,IMPLEMENTED,MEDIUM,,
-INT-188,INT,change:inline,apps/web/src/pages/ReferencePage.tsx,139,onChange,IMPLEMENTED,MEDIUM,,
-INT-189,INT,click:inline,apps/web/src/pages/ReferencePage.tsx,177,onClick,IMPLEMENTED,MEDIUM,,
-INT-190,INT,submit:submit,apps/web/src/pages/ReferencePage.tsx,210,onSubmit,IMPLEMENTED,MEDIUM,,
-INT-191,INT,change:inline,apps/web/src/pages/ReferencePage.tsx,240,onChange,IMPLEMENTED,MEDIUM,,
-INT-192,INT,change:inline,apps/web/src/pages/ReferencePage.tsx,254,onChange,IMPLEMENTED,MEDIUM,,
+INT-188,INT,change:inline,apps/web/src/pages/ReferencePage.tsx,158,onChange,IMPLEMENTED,MEDIUM,,
+INT-189,INT,click:inline,apps/web/src/pages/ReferencePage.tsx,196,onClick,IMPLEMENTED,MEDIUM,,
+INT-190,INT,submit:submit,apps/web/src/pages/ReferencePage.tsx,229,onSubmit,IMPLEMENTED,MEDIUM,,
+INT-191,INT,change:inline,apps/web/src/pages/ReferencePage.tsx,259,onChange,IMPLEMENTED,MEDIUM,,
+INT-192,INT,change:inline,apps/web/src/pages/ReferencePage.tsx,273,onChange,IMPLEMENTED,MEDIUM,,
 INT-231,INT,submit:submit,apps/web/src/pages/ResetPasswordPage.tsx,87,onSubmit,IMPLEMENTED,MEDIUM,,
 INT-232,INT,change:inline,apps/web/src/pages/ResetPasswordPage.tsx,104,onChange,IMPLEMENTED,MEDIUM,,
 INT-233,INT,change:inline,apps/web/src/pages/ResetPasswordPage.tsx,114,onChange,IMPLEMENTED,MEDIUM,,
@@ -1676,11 +1677,11 @@ INT-201,INT,change:inline,apps/web/src/pages/SettingsPage.tsx,210,onChange,IMPLE
 INT-202,INT,change:inline,apps/web/src/pages/SettingsPage.tsx,218,onChange,IMPLEMENTED,MEDIUM,,
 INT-203,INT,change:inline,apps/web/src/pages/SettingsPage.tsx,224,onChange,IMPLEMENTED,MEDIUM,,
 INT-204,INT,change:inline,apps/web/src/pages/SettingsPage.tsx,230,onChange,IMPLEMENTED,MEDIUM,,
-INT-205,INT,submit:handleSubmit,apps/web/src/pages/SignUpPage.tsx,111,onSubmit,IMPLEMENTED,MEDIUM,,
-INT-206,INT,change:inline,apps/web/src/pages/SignUpPage.tsx,150,onChange,IMPLEMENTED,MEDIUM,,
-INT-207,INT,change:inline,apps/web/src/pages/SignUpPage.tsx,176,onChange,IMPLEMENTED,MEDIUM,,
-INT-208,INT,change:inline,apps/web/src/pages/SignUpPage.tsx,187,onChange,IMPLEMENTED,MEDIUM,,
-INT-209,INT,change:inline,apps/web/src/pages/SignUpPage.tsx,199,onChange,IMPLEMENTED,MEDIUM,,
+INT-205,INT,submit:handleSubmit,apps/web/src/pages/SignUpPage.tsx,135,onSubmit,IMPLEMENTED,MEDIUM,,
+INT-206,INT,change:inline,apps/web/src/pages/SignUpPage.tsx,174,onChange,IMPLEMENTED,MEDIUM,,
+INT-207,INT,change:inline,apps/web/src/pages/SignUpPage.tsx,200,onChange,IMPLEMENTED,MEDIUM,,
+INT-208,INT,change:inline,apps/web/src/pages/SignUpPage.tsx,211,onChange,IMPLEMENTED,MEDIUM,,
+INT-209,INT,change:inline,apps/web/src/pages/SignUpPage.tsx,223,onChange,IMPLEMENTED,MEDIUM,,
 INT-210,INT,retry:inline,apps/web/src/pages/VerifyPage.tsx,101,onRetry,IMPLEMENTED,MEDIUM,,
 INT-211,INT,listener:controllerchange:inline,apps/web/src/pwa.ts,43,addEventListener,IMPLEMENTED,MEDIUM,,
 SVC-001,SVC,job:admin.user.status_updated,packages/domain/src/background-jobs.ts,177,DISPATCH_EVENT_KINDS,PARTIALLY_IMPLEMENTED,MEDIUM,,
@@ -2049,6 +2050,7 @@ TEST-011,TEST,tests/unit/background-jobs.test.ts,tests/unit/background-jobs.test
 TEST-012,TEST,tests/unit/behavioral-talent-discovery-domain.test.ts,tests/unit/behavioral-talent-discovery-domain.test.ts,1,,,,,
 TEST-013,TEST,tests/unit/billing-domain.test.ts,tests/unit/billing-domain.test.ts,1,,,,,
 TEST-014,TEST,tests/unit/billing-grants-migration.test.ts,tests/unit/billing-grants-migration.test.ts,1,,,,,
+TEST-308,TEST,tests/unit/caddy-routing.test.ts,tests/unit/caddy-routing.test.ts,1,,,,,
 TEST-227,TEST,tests/unit/career-goals-domain.test.ts,tests/unit/career-goals-domain.test.ts,1,,,,,
 TEST-015,TEST,tests/unit/career-trajectory-domain.test.ts,tests/unit/career-trajectory-domain.test.ts,1,,,,,
 TEST-016,TEST,tests/unit/certificate-revocations-rls-migration.test.ts,tests/unit/certificate-revocations-rls-migration.test.ts,1,,,,,
@@ -2058,6 +2060,7 @@ TEST-284,TEST,tests/unit/contract-partial-updates.test.ts,tests/unit/contract-pa
 TEST-019,TEST,tests/unit/contracts-url.test.ts,tests/unit/contracts-url.test.ts,1,,,,,
 TEST-020,TEST,tests/unit/database-migrations.test.ts,tests/unit/database-migrations.test.ts,1,,,,,
 TEST-285,TEST,tests/unit/design-token-colors.test.ts,tests/unit/design-token-colors.test.ts,1,,,,,
+TEST-309,TEST,tests/unit/durability-classification.test.ts,tests/unit/durability-classification.test.ts,1,,,,,
 TEST-021,TEST,tests/unit/email/architecture.test.ts,tests/unit/email/architecture.test.ts,1,,,,,
 TEST-022,TEST,tests/unit/email/brevo.test.ts,tests/unit/email/brevo.test.ts,1,,,,,
 TEST-023,TEST,tests/unit/email/service.test.ts,tests/unit/email/service.test.ts,1,,,,,
@@ -2177,6 +2180,7 @@ TEST-109,TEST,tests/integration/jobs-applications.test.ts,tests/integration/jobs
 TEST-110,TEST,tests/integration/learning-impact.test.ts,tests/integration/learning-impact.test.ts,1,,,,,
 TEST-111,TEST,tests/integration/lms-courses.test.ts,tests/integration/lms-courses.test.ts,1,,,,,
 TEST-289,TEST,tests/integration/maintenance-mode.test.ts,tests/integration/maintenance-mode.test.ts,1,,,,,
+TEST-310,TEST,tests/integration/malformed-input-sweep.test.ts,tests/integration/malformed-input-sweep.test.ts,1,,,,,
 TEST-112,TEST,tests/integration/messaging-rules.test.ts,tests/integration/messaging-rules.test.ts,1,,,,,
 TEST-113,TEST,tests/integration/messaging.test.ts,tests/integration/messaging.test.ts,1,,,,,
 TEST-114,TEST,tests/integration/moderation.test.ts,tests/integration/moderation.test.ts,1,,,,,
@@ -2221,6 +2225,7 @@ TEST-139,TEST,tests/integration/work-history-graph.test.ts,tests/integration/wor
 TEST-140,TEST,tests/integration/work-history-removal.test.ts,tests/integration/work-history-removal.test.ts,1,,,,,
 TEST-141,TEST,tests/security/api-security.test.ts,tests/security/api-security.test.ts,1,,,,,
 TEST-142,TEST,tests/security/core-authz.test.ts,tests/security/core-authz.test.ts,1,,,,,
+TEST-311,TEST,tests/security/csrf-route-sweep.test.ts,tests/security/csrf-route-sweep.test.ts,1,,,,,
 TEST-274,TEST,tests/security/deploy-uploads.test.ts,tests/security/deploy-uploads.test.ts,1,,,,,
 TEST-143,TEST,tests/security/injection-defenses.test.ts,tests/security/injection-defenses.test.ts,1,,,,,
 TEST-144,TEST,tests/security/private-data-rls.test.ts,tests/security/private-data-rls.test.ts,1,,,,,
@@ -2246,6 +2251,7 @@ TEST-296,TEST,tests/pg/interviews.test.ts,tests/pg/interviews.test.ts,1,,,,,
 TEST-226,TEST,tests/pg/job-alerts.test.ts,tests/pg/job-alerts.test.ts,1,,,,,
 TEST-154,TEST,tests/pg/job-claim-fencing.test.ts,tests/pg/job-claim-fencing.test.ts,1,,,,,
 TEST-248,TEST,tests/pg/lms.test.ts,tests/pg/lms.test.ts,1,,,,,
+TEST-312,TEST,tests/pg/malformed-path-ids.test.ts,tests/pg/malformed-path-ids.test.ts,1,,,,,
 TEST-155,TEST,tests/pg/messaging.test.ts,tests/pg/messaging.test.ts,1,,,,,
 TEST-249,TEST,tests/pg/moderation.test.ts,tests/pg/moderation.test.ts,1,,,,,
 TEST-156,TEST,tests/pg/notifications.test.ts,tests/pg/notifications.test.ts,1,,,,,
@@ -2300,12 +2306,14 @@ TEST-187,TEST,tests/e2e/jobs-applications.spec.ts,tests/e2e/jobs-applications.sp
 TEST-188,TEST,tests/e2e/learning-impact.spec.ts,tests/e2e/learning-impact.spec.ts,1,,,,,
 TEST-189,TEST,tests/e2e/learning-page.spec.ts,tests/e2e/learning-page.spec.ts,1,,,,,
 TEST-190,TEST,tests/e2e/lesson-player.spec.ts,tests/e2e/lesson-player.spec.ts,1,,,,,
+TEST-313,TEST,tests/e2e/login-failures.spec.ts,tests/e2e/login-failures.spec.ts,1,,,,,
 TEST-191,TEST,tests/e2e/messaging-notifications-ai.spec.ts,tests/e2e/messaging-notifications-ai.spec.ts,1,,,,,
 TEST-192,TEST,tests/e2e/messaging.spec.ts,tests/e2e/messaging.spec.ts,1,,,,,
 TEST-193,TEST,tests/e2e/moderation.spec.ts,tests/e2e/moderation.spec.ts,1,,,,,
 TEST-194,TEST,tests/e2e/mutation-feedback.spec.ts,tests/e2e/mutation-feedback.spec.ts,1,,,,,
 TEST-195,TEST,tests/e2e/navigation.spec.ts,tests/e2e/navigation.spec.ts,1,,,,,
 TEST-196,TEST,tests/e2e/network-page.spec.ts,tests/e2e/network-page.spec.ts,1,,,,,
+TEST-314,TEST,tests/e2e/not-found.spec.ts,tests/e2e/not-found.spec.ts,1,,,,,
 TEST-197,TEST,tests/e2e/notifications.spec.ts,tests/e2e/notifications.spec.ts,1,,,,,
 TEST-269,TEST,tests/e2e/offer-to-hire.spec.ts,tests/e2e/offer-to-hire.spec.ts,1,,,,,
 TEST-268,TEST,tests/e2e/offline-shell.spec.ts,tests/e2e/offline-shell.spec.ts,1,,,,,
@@ -2315,6 +2323,7 @@ TEST-199,TEST,tests/e2e/performance.spec.ts,tests/e2e/performance.spec.ts,1,,,,,
 TEST-200,TEST,tests/e2e/portfolio-resumes.spec.ts,tests/e2e/portfolio-resumes.spec.ts,1,,,,,
 TEST-201,TEST,tests/e2e/privacy-contact.spec.ts,tests/e2e/privacy-contact.spec.ts,1,,,,,
 TEST-258,TEST,tests/e2e/profile-import.spec.ts,tests/e2e/profile-import.spec.ts,1,,,,,
+TEST-315,TEST,tests/e2e/reference-failures.spec.ts,tests/e2e/reference-failures.spec.ts,1,,,,,
 TEST-202,TEST,tests/e2e/referral-requests.spec.ts,tests/e2e/referral-requests.spec.ts,1,,,,,
 TEST-203,TEST,tests/e2e/reputation-engine.spec.ts,tests/e2e/reputation-engine.spec.ts,1,,,,,
 TEST-204,TEST,tests/e2e/responsive.spec.ts,tests/e2e/responsive.spec.ts,1,,,,,
@@ -2325,6 +2334,7 @@ TEST-207,TEST,tests/e2e/salary-intelligence.spec.ts,tests/e2e/salary-intelligenc
 TEST-208,TEST,tests/e2e/saved-searches-alerts.spec.ts,tests/e2e/saved-searches-alerts.spec.ts,1,,,,,
 TEST-209,TEST,tests/e2e/session-resilience.spec.ts,tests/e2e/session-resilience.spec.ts,1,,,,,
 TEST-210,TEST,tests/e2e/settings-page.spec.ts,tests/e2e/settings-page.spec.ts,1,,,,,
+TEST-316,TEST,tests/e2e/signup-failures.spec.ts,tests/e2e/signup-failures.spec.ts,1,,,,,
 TEST-211,TEST,tests/e2e/skill-decay.spec.ts,tests/e2e/skill-decay.spec.ts,1,,,,,
 TEST-212,TEST,tests/e2e/skill-forecasting.spec.ts,tests/e2e/skill-forecasting.spec.ts,1,,,,,
 TEST-213,TEST,tests/e2e/skills-graph.spec.ts,tests/e2e/skills-graph.spec.ts,1,,,,,
@@ -2390,9 +2400,9 @@ JOUR-039,JOUR,frontend-fixes: sign-in sends one request however fast it is submi
 JOUR-040,JOUR,frontend-fixes: FE-05: an API outage is not reported as a dead reference link,tests/e2e/frontend-fixes.spec.ts,132,FE-05: an API outage is not reported as a dead reference lin,IMPLEMENTED,HIGH,TEST-182,e2e test passed (2026-12-17)
 JOUR-041,JOUR,hostile-user: script payloads in the name never execute,tests/e2e/hostile-user.spec.ts,24,script payloads in the name never execute,IMPLEMENTED,HIGH,TEST-184,e2e test passed (2026-12-17)
 JOUR-042,JOUR,hostile-user: a stored script payload is shown as text on the dashboard,tests/e2e/hostile-user.spec.ts,37,a stored script payload is shown as text on the dashboard,IMPLEMENTED,HIGH,TEST-184,e2e test passed (2026-12-17)
-JOUR-043,JOUR,"hostile-user: a 10,000 character name and a SQL-looking email are refused without a crash",tests/e2e/hostile-user.spec.ts,56,"a 10,000 character name and a SQL-looking email are refused ",IMPLEMENTED,HIGH,TEST-184,e2e test passed (2026-12-17)
-JOUR-044,JOUR,hostile-user: a forged token sends the user to sign in and is discarded,tests/e2e/hostile-user.spec.ts,87,a forged token sends the user to sign in and is discarded,IMPLEMENTED,HIGH,TEST-184,e2e test passed (2026-12-17)
-JOUR-045,JOUR,hostile-user: a candidate cannot reach admin data through the API or the page,tests/e2e/hostile-user.spec.ts,103,a candidate cannot reach admin data through the API or the p,IMPLEMENTED,HIGH,TEST-184,e2e test passed (2026-12-17)
+JOUR-043,JOUR,"hostile-user: a 10,000 character name and a SQL-looking email are refused without a crash",tests/e2e/hostile-user.spec.ts,61,"a 10,000 character name and a SQL-looking email are refused ",IMPLEMENTED,HIGH,TEST-184,e2e test passed (2026-12-17)
+JOUR-044,JOUR,hostile-user: a forged token sends the user to sign in and is discarded,tests/e2e/hostile-user.spec.ts,92,a forged token sends the user to sign in and is discarded,IMPLEMENTED,HIGH,TEST-184,e2e test passed (2026-12-17)
+JOUR-045,JOUR,hostile-user: a candidate cannot reach admin data through the API or the page,tests/e2e/hostile-user.spec.ts,108,a candidate cannot reach admin data through the API or the p,IMPLEMENTED,HIGH,TEST-184,e2e test passed (2026-12-17)
 JOUR-112,JOUR,"job-filters: a recruiter states the experience a job needs, and candidates filter by type and experienc",tests/e2e/job-filters.spec.ts,10,"a recruiter states the experience a job needs, and candidate",IMPLEMENTED,HIGH,TEST-255,e2e test passed (2026-12-17)
 JOUR-113,JOUR,"job-match: shows which required skills the candidate has shown, and from what",tests/e2e/job-match.spec.ts,11,"shows which required skills the candidate has shown, and fro",IMPLEMENTED,HIGH,TEST-256,e2e test passed (2026-12-17)
 JOUR-114,JOUR,job-match: signed-out visitors see the plain skill list,tests/e2e/job-match.spec.ts,44,signed-out visitors see the plain skill list,IMPLEMENTED,HIGH,TEST-256,e2e test passed (2026-12-17)
@@ -2401,6 +2411,10 @@ JOUR-047,JOUR,"learning-page: lists courses, filters by level, and enrolls",test
 JOUR-135,JOUR,lesson-player: the course page reads as a hierarchy and its lessons show keyboard focus,tests/e2e/lesson-player.spec.ts,20,the course page reads as a hierarchy and its lessons show ke,IMPLEMENTED,HIGH,TEST-190,e2e test passed (2026-12-17)
 JOUR-049,JOUR,lesson-player: a learner works through a course to a certificate,tests/e2e/lesson-player.spec.ts,77,a learner works through a course to a certificate,IMPLEMENTED,HIGH,TEST-190,e2e test passed (2026-12-17)
 JOUR-050,JOUR,lesson-player: a course that does not exist is a final answer with no retry button,tests/e2e/lesson-player.spec.ts,142,a course that does not exist is a final answer with no retry,IMPLEMENTED,HIGH,TEST-190,e2e test passed (2026-12-17)
+JOUR-141,JOUR,"login-failures: a network failure says the server could not be reached, not that credentials are wrong",tests/e2e/login-failures.spec.ts,22,"a network failure says the server could not be reached, not ",IMPLEMENTED,MEDIUM,TEST-313,e2e test not found in the execution report
+JOUR-142,JOUR,"login-failures: a 5xx shows the generic server message, never the response body",tests/e2e/login-failures.spec.ts,35,"a 5xx shows the generic server message, never the response b",IMPLEMENTED,MEDIUM,TEST-313,e2e test not found in the execution report
+JOUR-143,JOUR,login-failures: a 503 keeps its own explanation (maintenance or outage),tests/e2e/login-failures.spec.ts,59,a 503 keeps its own explanation (maintenance or outage),IMPLEMENTED,MEDIUM,TEST-313,e2e test not found in the execution report
+JOUR-144,JOUR,login-failures: wrong credentials (401) still show the server message,tests/e2e/login-failures.spec.ts,76,wrong credentials (401) still show the server message,IMPLEMENTED,MEDIUM,TEST-313,e2e test not found in the execution report
 JOUR-051,JOUR,"messaging: a recruiter messages an applicant, the candidate replies, both see the conversation",tests/e2e/messaging.spec.ts,10,"a recruiter messages an applicant, the candidate replies, bo",IMPLEMENTED,HIGH,TEST-192,e2e test passed (2026-12-17)
 JOUR-136,JOUR,messaging: a conversation never shows your own message as someone else’s while the session loads,tests/e2e/messaging.spec.ts,84,a conversation never shows your own message as someone else’,IMPLEMENTED,HIGH,TEST-192,e2e test passed (2026-12-17)
 JOUR-137,JOUR,messaging: a missing conversation or hiring job says so and offers no retry,tests/e2e/messaging.spec.ts,171,a missing conversation or hiring job says so and offers no r,IMPLEMENTED,HIGH,TEST-192,e2e test passed (2026-12-17)
@@ -2433,6 +2447,8 @@ JOUR-122,JOUR,navigation: from the account menu at 1280 px,tests/e2e/navigation.
 JOUR-076,JOUR,"network-page: sends a request, shows it as sent, and withdraws it",tests/e2e/network-page.spec.ts,34,"sends a request, shows it as sent, and withdraws it",IMPLEMENTED,HIGH,TEST-196,e2e test passed (2026-12-17)
 JOUR-077,JOUR,network-page: finds a member by name and connects with them,tests/e2e/network-page.spec.ts,49,finds a member by name and connects with them,IMPLEMENTED,HIGH,TEST-196,e2e test passed (2026-12-17)
 JOUR-078,JOUR,network-page: does not offer the signed-in member as a connection of their own,tests/e2e/network-page.spec.ts,61,does not offer the signed-in member as a connection of their,IMPLEMENTED,HIGH,TEST-196,e2e test passed (2026-12-17)
+JOUR-145,JOUR,"not-found: renders 404, manages noindex robots meta tag, and exposes recovery links",tests/e2e/not-found.spec.ts,4,"renders 404, manages noindex robots meta tag, and exposes re",IMPLEMENTED,MEDIUM,TEST-314,e2e test not found in the execution report
+JOUR-146,JOUR,not-found: recovery links to /jobs and /dashboard navigate away and clear noindex,tests/e2e/not-found.spec.ts,25,recovery links to /jobs and /dashboard navigate away and cle,IMPLEMENTED,MEDIUM,TEST-314,e2e test not found in the execution report
 JOUR-079,JOUR,notifications: a recruiter is told about a new applicant and lands on that job’s pipeline,tests/e2e/notifications.spec.ts,7,a recruiter is told about a new applicant and lands on that ,IMPLEMENTED,HIGH,TEST-197,e2e test passed (2026-12-17)
 JOUR-080,JOUR,notifications: a candidate sees their application move and marks everything read,tests/e2e/notifications.spec.ts,41,a candidate sees their application move and marks everything,IMPLEMENTED,HIGH,TEST-197,e2e test passed (2026-12-17)
 JOUR-081,JOUR,notifications: someone with no notifications sees what will appear there,tests/e2e/notifications.spec.ts,81,someone with no notifications sees what will appear there,IMPLEMENTED,HIGH,TEST-197,e2e test passed (2026-12-17)
@@ -2449,6 +2465,9 @@ JOUR-127,JOUR,"portfolio-resumes: uploads a résumé file, keeps it after reload
 JOUR-128,JOUR,portfolio-resumes: refuses a file that is not a PDF or Word document,tests/e2e/portfolio-resumes.spec.ts,83,refuses a file that is not a PDF or Word document,IMPLEMENTED,HIGH,TEST-200,e2e test passed (2026-12-17)
 JOUR-087,JOUR,privacy-contact: unverified privacy contacts are not represented as a staffed DPO or an SLA,tests/e2e/privacy-contact.spec.ts,2,unverified privacy contacts are not represented as a staffed,IMPLEMENTED,HIGH,TEST-201,e2e test passed (2026-12-17)
 JOUR-117,JOUR,"profile-import: imports a JSON Resume after review, shows the source, and undoes it",tests/e2e/profile-import.spec.ts,22,"imports a JSON Resume after review, shows the source, and un",IMPLEMENTED,HIGH,TEST-258,e2e test passed (2026-12-17)
+JOUR-147,JOUR,reference-failures: a network failure says the server could not be reached,tests/e2e/reference-failures.spec.ts,49,a network failure says the server could not be reached,IMPLEMENTED,MEDIUM,TEST-315,e2e test not found in the execution report
+JOUR-148,JOUR,"reference-failures: a 5xx shows the generic server message, never the response body",tests/e2e/reference-failures.spec.ts,57,"a 5xx shows the generic server message, never the response b",IMPLEMENTED,MEDIUM,TEST-315,e2e test not found in the execution report
+JOUR-149,JOUR,reference-failures: a refused link (4xx) keeps the server explanation,tests/e2e/reference-failures.spec.ts,74,a refused link (4xx) keeps the server explanation,IMPLEMENTED,MEDIUM,TEST-315,e2e test not found in the execution report
 JOUR-088,JOUR,"responsive: the header is one row, and the menu that holds navigation fits at every width",tests/e2e/responsive.spec.ts,278,"the header is one row, and the menu that holds navigation fi",IMPLEMENTED,HIGH,TEST-204,e2e test passed (2026-12-17)
 JOUR-089,JOUR,responsive: a dialog is a bottom sheet on phones and a centred panel from 640 px,tests/e2e/responsive.spec.ts,319,a dialog is a bottom sheet on phones and a centred panel fro,IMPLEMENTED,HIGH,TEST-204,e2e test passed (2026-12-17)
 JOUR-090,JOUR,"restricted-account: shows an honest notice, reduced navigation and no refused requests",tests/e2e/restricted-account.spec.ts,11,"shows an honest notice, reduced navigation and no refused re",IMPLEMENTED,HIGH,TEST-205,e2e test passed (2026-12-17)
@@ -2459,6 +2478,10 @@ JOUR-094,JOUR,"settings-page: offers only controls the product acts on (C-29, K-
 JOUR-095,JOUR,settings-page: connections-only visibility saved in Settings is what the profile shows (K-15),tests/e2e/settings-page.spec.ts,62,connections-only visibility saved in Settings is what the pr,IMPLEMENTED,HIGH,TEST-210,e2e test passed (2026-12-17)
 JOUR-096,JOUR,"settings-page: command search opens with Ctrl+K, filters, and navigates (F-20)",tests/e2e/settings-page.spec.ts,74,"command search opens with Ctrl+K, filters, and navigates (F-",IMPLEMENTED,HIGH,TEST-210,e2e test passed (2026-12-17)
 JOUR-097,JOUR,settings-page: command search closes on Escape and returns focus (F-20),tests/e2e/settings-page.spec.ts,90,command search closes on Escape and returns focus (F-20),IMPLEMENTED,HIGH,TEST-210,e2e test passed (2026-12-17)
+JOUR-150,JOUR,"signup-failures: a 5xx shows the generic server message, never the response body",tests/e2e/signup-failures.spec.ts,30,"a 5xx shows the generic server message, never the response b",IMPLEMENTED,MEDIUM,TEST-316,e2e test not found in the execution report
+JOUR-151,JOUR,signup-failures: a network failure says the server could not be reached and keeps the form,tests/e2e/signup-failures.spec.ts,51,a network failure says the server could not be reached and k,IMPLEMENTED,MEDIUM,TEST-316,e2e test not found in the execution report
+JOUR-152,JOUR,signup-failures: an existing email (409) still says to sign in instead,tests/e2e/signup-failures.spec.ts,63,an existing email (409) still says to sign in instead,IMPLEMENTED,MEDIUM,TEST-316,e2e test not found in the execution report
+JOUR-153,JOUR,signup-failures: two submits in the same tick send exactly one request,tests/e2e/signup-failures.spec.ts,75,two submits in the same tick send exactly one request,IMPLEMENTED,MEDIUM,TEST-316,e2e test not found in the execution report
 JOUR-099,JOUR,"skills-graph: adding a skill shows it with its related skills, and it cannot be added twice",tests/e2e/skills-graph.spec.ts,45,"adding a skill shows it with its related skills, and it cann",IMPLEMENTED,HIGH,TEST-213,e2e test passed (2026-12-17)
 JOUR-100,JOUR,ui-sweep: sign-in with return=${target} stays on this site,tests/e2e/ui-sweep.spec.ts,106,sign-in with return=${target} stays on this site,IMPLEMENTED,HIGH,TEST-217,e2e test passed (2026-12-17)
 JOUR-101,JOUR,web-ui: renders landing page with accessibility skip-link and truthful PWA capability status,tests/e2e/web-ui.spec.ts,8,renders landing page with accessibility skip-link and truthf,IMPLEMENTED,HIGH,TEST-220,e2e test passed (2026-12-17)
@@ -2500,6 +2523,7 @@ INFRA-023,INFRA,scripts/check-architecture.mjs,scripts/check-architecture.mjs,,,
 INFRA-007,INFRA,scripts/check-client-secrets.mjs,scripts/check-client-secrets.mjs,,,IMPLEMENTED,MEDIUM,,
 INFRA-008,INFRA,scripts/check-new-hosted-migrations.mjs,scripts/check-new-hosted-migrations.mjs,,,IMPLEMENTED,MEDIUM,,
 INFRA-024,INFRA,scripts/docs_governance.py,scripts/docs_governance.py,,,IMPLEMENTED,MEDIUM,,
+INFRA-028,INFRA,scripts/documentation_integrity.py,scripts/documentation_integrity.py,,,IMPLEMENTED,MEDIUM,,
 INFRA-009,INFRA,scripts/generate-icons.js,scripts/generate-icons.js,,,IMPLEMENTED,MEDIUM,,
 INFRA-010,INFRA,scripts/hosted-supabase-preflight.mjs,scripts/hosted-supabase-preflight.mjs,,,IMPLEMENTED,MEDIUM,,
 INFRA-011,INFRA,scripts/migrate.mjs,scripts/migrate.mjs,,,IMPLEMENTED,MEDIUM,,
@@ -2580,6 +2604,7 @@ SVC-105,SVC,tests/e2e/content.ts,tests/e2e/content.ts,,,IMPLEMENTED,MEDIUM,,
 SVC-106,SVC,tests/e2e/fixtures.ts,tests/e2e/fixtures.ts,,,IMPLEMENTED,MEDIUM,,
 SVC-107,SVC,tests/helpers/content.ts,tests/helpers/content.ts,,,IMPLEMENTED,MEDIUM,,
 SVC-142,SVC,tests/helpers/erasure-inventory.ts,tests/helpers/erasure-inventory.ts,,,IMPLEMENTED,MEDIUM,,
+SVC-144,SVC,tests/helpers/route-tree.ts,tests/helpers/route-tree.ts,,,IMPLEMENTED,MEDIUM,,
 SVC-108,SVC,tests/helpers/stripe.ts,tests/helpers/stripe.ts,,,IMPLEMENTED,MEDIUM,,
 SVC-109,SVC,tests/helpers/webhook.ts,tests/helpers/webhook.ts,,,IMPLEMENTED,MEDIUM,,
 SVC-110,SVC,tests/pg/test-db.ts,tests/pg/test-db.ts,,,IMPLEMENTED,MEDIUM,,
@@ -2589,7 +2614,7 @@ SVC-113,SVC,vitest.pg.config.ts,vitest.pg.config.ts,,,IMPLEMENTED,MEDIUM,,
 F-01,DOCF,Authentication & Session,docs/registries/FEATURE_REGISTRY.md,17,F-01,PARTIALLY_IMPLEMENTED,MEDIUM,TEST-090;TEST-122;TEST-171;TEST-220,
 F-02,DOCF,Landing Page,docs/registries/FEATURE_REGISTRY.md,18,F-02,IMPLEMENTED,MEDIUM,TEST-077,
 F-03,DOCF,Dashboard (Role-Adaptive),docs/registries/FEATURE_REGISTRY.md,19,F-03,IMPLEMENTED,MEDIUM,TEST-077,
-F-04,DOCF,Job Marketplace,docs/registries/FEATURE_REGISTRY.md,20,F-04,PARTIALLY_IMPLEMENTED,HIGH,TEST-031;TEST-047;TEST-054;TEST-109;TEST-128,
+F-04,DOCF,Job Marketplace,docs/registries/FEATURE_REGISTRY.md,20,F-04,PARTIALLY_IMPLEMENTED,HIGH,TEST-020;TEST-031;TEST-047;TEST-054;TEST-109,
 F-05,DOCF,Post Job Studio,docs/registries/FEATURE_REGISTRY.md,21,F-05,PARTIALLY_IMPLEMENTED,HIGH,TEST-030;TEST-031;TEST-108;TEST-109;TEST-186,
 F-06,DOCF,ATS / Candidate Pipeline,docs/registries/FEATURE_REGISTRY.md,22,F-06,PARTIALLY_IMPLEMENTED,HIGH,TEST-031;TEST-109;TEST-187,
 F-07,DOCF,Learning Management System,docs/registries/FEATURE_REGISTRY.md,23,F-07,PARTIALLY_IMPLEMENTED,HIGH,TEST-033;TEST-111;TEST-170;TEST-189;TEST-190,
@@ -2604,25 +2629,25 @@ F-15,DOCF,Settings,docs/registries/FEATURE_REGISTRY.md,31,F-15,PARTIALLY_IMPLEME
 F-16,DOCF,Billing & Subscriptions,docs/registries/FEATURE_REGISTRY.md,32,F-16,PARTIALLY_IMPLEMENTED,HIGH,TEST-013;TEST-020;TEST-092;TEST-134;TEST-183,
 F-17,DOCF,Admin Console,docs/registries/FEATURE_REGISTRY.md,33,F-17,PARTIALLY_IMPLEMENTED,HIGH,TEST-003;TEST-020;TEST-083;TEST-147;TEST-183,
 F-18,DOCF,Chrome Extension Companion,docs/registries/FEATURE_REGISTRY.md,34,F-18,NOT_IMPLEMENTED,LOW,,
-F-19,DOCF,Product Analytics,docs/registries/FEATURE_REGISTRY.md,35,F-19,PARTIALLY_IMPLEMENTED,HIGH,TEST-006;TEST-086;TEST-167,
+F-19,DOCF,Product Analytics,docs/registries/FEATURE_REGISTRY.md,35,F-19,PARTIALLY_IMPLEMENTED,HIGH,TEST-006;TEST-020;TEST-086;TEST-167,
 F-20,DOCF,Command Search (⌘K),docs/registries/FEATURE_REGISTRY.md,36,F-20,IMPLEMENTED,HIGH,TEST-020;TEST-055;TEST-129;TEST-183;TEST-210,
 F-21,DOCF,Error Recovery & Resilience,docs/registries/FEATURE_REGISTRY.md,37,F-21,PARTIALLY_IMPLEMENTED,LOW,,"documented as (partially) implemented, but no source or test file cites the ID"
 F-22,DOCF,Gamification & XP Ledger,docs/registries/FEATURE_REGISTRY.md,38,F-22,PARTIALLY_IMPLEMENTED,HIGH,TEST-020;TEST-028;TEST-105;TEST-183,
 F-23,DOCF,Leaderboard & Badges,docs/registries/FEATURE_REGISTRY.md,39,F-23,PARTIALLY_IMPLEMENTED,HIGH,TEST-020;TEST-028;TEST-105;TEST-183,
-F-24,DOCF,"Trust, Safety & Moderation",docs/registries/FEATURE_REGISTRY.md,40,F-24,PARTIALLY_IMPLEMENTED,HIGH,TEST-037;TEST-114;TEST-193,
-F-25,DOCF,Job Detail View,docs/registries/FEATURE_REGISTRY.md,41,F-25,IMPLEMENTED,HIGH,TEST-054;TEST-128;TEST-208,
+F-24,DOCF,"Trust, Safety & Moderation",docs/registries/FEATURE_REGISTRY.md,40,F-24,PARTIALLY_IMPLEMENTED,HIGH,TEST-020;TEST-037;TEST-114;TEST-193,
+F-25,DOCF,Job Detail View,docs/registries/FEATURE_REGISTRY.md,41,F-25,IMPLEMENTED,HIGH,TEST-020;TEST-054;TEST-128;TEST-208,
 F-26,DOCF,Portfolio Showcase,docs/registries/FEATURE_REGISTRY.md,42,F-26,PARTIALLY_IMPLEMENTED,HIGH,TEST-020;TEST-044;TEST-119;TEST-200,
 F-27,DOCF,Local Resume Match Preview,docs/registries/FEATURE_REGISTRY.md,43,F-27,NOT_IMPLEMENTED,LOW,,
 F-28,DOCF,External Job Page Scanner,docs/registries/FEATURE_REGISTRY.md,44,F-28,NOT_IMPLEMENTED,LOW,,
 F-29,DOCF,Scheduled Notification Digest,docs/registries/FEATURE_REGISTRY.md,45,F-29,PARTIALLY_IMPLEMENTED,LOW,,"documented as (partially) implemented, but no source or test file cites the ID"
 F-30,DOCF,Networking Stale-Request Nudges,docs/registries/FEATURE_REGISTRY.md,46,F-30,NOT_IMPLEMENTED,MEDIUM,TEST-206,
-F-31,DOCF,KPI Aggregation & Rollups,docs/registries/FEATURE_REGISTRY.md,47,F-31,PARTIALLY_IMPLEMENTED,HIGH,TEST-006;TEST-086;TEST-167,
+F-31,DOCF,KPI Aggregation & Rollups,docs/registries/FEATURE_REGISTRY.md,47,F-31,PARTIALLY_IMPLEMENTED,HIGH,TEST-006;TEST-020;TEST-086;TEST-167,
 F-32,DOCF,Saved Searches & Job Alerts,docs/registries/FEATURE_REGISTRY.md,48,F-32,PARTIALLY_IMPLEMENTED,HIGH,TEST-020;TEST-054;TEST-055;TEST-128;TEST-129,
 F-33,DOCF,Video Interview Rooms,docs/registries/FEATURE_REGISTRY.md,49,F-33,PARTIALLY_IMPLEMENTED,LOW,,"documented as (partially) implemented, but no source or test file cites the ID"
 F-34,DOCF,Multi-Entity Backend Search,docs/registries/FEATURE_REGISTRY.md,50,F-34,PARTIALLY_IMPLEMENTED,HIGH,TEST-020;TEST-055;TEST-129;TEST-183,
 F-35,DOCF,Feature Flag Console,docs/registries/FEATURE_REGISTRY.md,51,F-35,PARTIALLY_IMPLEMENTED,HIGH,TEST-003;TEST-020;TEST-083;TEST-153;TEST-183,
-F-36,DOCF,Application Draft Autosave,docs/registries/FEATURE_REGISTRY.md,52,F-36,PARTIALLY_IMPLEMENTED,HIGH,TEST-009;TEST-088;TEST-168;TEST-224,
-F-37,DOCF,Job Templates,docs/registries/FEATURE_REGISTRY.md,53,F-37,PARTIALLY_IMPLEMENTED,HIGH,TEST-030;TEST-108;TEST-186,
+F-36,DOCF,Application Draft Autosave,docs/registries/FEATURE_REGISTRY.md,52,F-36,PARTIALLY_IMPLEMENTED,HIGH,TEST-009;TEST-020;TEST-088;TEST-168;TEST-224,
+F-37,DOCF,Job Templates,docs/registries/FEATURE_REGISTRY.md,53,F-37,PARTIALLY_IMPLEMENTED,HIGH,TEST-020;TEST-030;TEST-108;TEST-186,
 F-38,DOCF,Legacy Chat Service (DEPRECATED),docs/registries/FEATURE_REGISTRY.md,54,F-38,DEPRECATED,LOW,,
 F-39,DOCF,Unified Backend Stub (DEPRECATED),docs/registries/FEATURE_REGISTRY.md,55,F-39,DEPRECATED,LOW,,
 F-40,DOCF,Institutional Managed Learning,docs/registries/FEATURE_REGISTRY.md,56,F-40,PARTIALLY_IMPLEMENTED,HIGH,TEST-005;TEST-085;TEST-166,
@@ -2637,7 +2662,7 @@ F-48,DOCF,OS Shell & Workbench,docs/registries/FEATURE_REGISTRY.md,64,F-48,NOT_I
 F-49,DOCF,Automation & Agents,docs/registries/FEATURE_REGISTRY.md,65,F-49,NOT_IMPLEMENTED,LOW,,
 F-50,DOCF,Institutional Course Marketplace,docs/registries/FEATURE_REGISTRY.md,66,F-50,NOT_IMPLEMENTED,LOW,,
 F-51,DOCF,Media Health Monitoring,docs/registries/FEATURE_REGISTRY.md,67,F-51,NOT_IMPLEMENTED,LOW,,
-F-52,DOCF,Certificate Verification,docs/registries/FEATURE_REGISTRY.md,68,F-52,PARTIALLY_IMPLEMENTED,HIGH,TEST-017;TEST-094;TEST-175;TEST-179,
+F-52,DOCF,Certificate Verification,docs/registries/FEATURE_REGISTRY.md,68,F-52,PARTIALLY_IMPLEMENTED,HIGH,TEST-017;TEST-020;TEST-094;TEST-175;TEST-179,
 F-53,DOCF,Professional Social Graph & Feed,docs/registries/FEATURE_REGISTRY.md,69,F-53,NOT_IMPLEMENTED,LOW,,
 F-54,DOCF,Content Publishing,docs/registries/FEATURE_REGISTRY.md,70,F-54,NOT_IMPLEMENTED,LOW,,
 F-55,DOCF,Groups & Communities,docs/registries/FEATURE_REGISTRY.md,71,F-55,PARTIALLY_IMPLEMENTED,LOW,,"documented as (partially) implemented, but no source or test file cites the ID"
@@ -2671,9 +2696,9 @@ F-82,DOCF,Student Learning Analytics,docs/registries/FEATURE_REGISTRY.md,98,F-82
 F-83,DOCF,Admin Platform Expansion,docs/registries/FEATURE_REGISTRY.md,99,F-83,PARTIALLY_IMPLEMENTED,LOW,,"documented as (partially) implemented, but no source or test file cites the ID"
 F-84,DOCF,Skills Graph & Taxonomy,docs/registries/FEATURE_REGISTRY.md,100,F-84,PARTIALLY_IMPLEMENTED,HIGH,TEST-020;TEST-025;TEST-060;TEST-066;TEST-078,
 F-85,DOCF,Career Graph & Progression,docs/registries/FEATURE_REGISTRY.md,101,F-85,PARTIALLY_IMPLEMENTED,HIGH,TEST-015;TEST-020;TEST-066;TEST-093;TEST-136,
-F-86,DOCF,Salary Intelligence,docs/registries/FEATURE_REGISTRY.md,102,F-86,PARTIALLY_IMPLEMENTED,HIGH,TEST-053;TEST-060;TEST-127;TEST-132;TEST-207,
+F-86,DOCF,Salary Intelligence,docs/registries/FEATURE_REGISTRY.md,102,F-86,PARTIALLY_IMPLEMENTED,HIGH,TEST-020;TEST-053;TEST-060;TEST-127;TEST-132,
 F-87,DOCF,Interview Experience Repository,docs/registries/FEATURE_REGISTRY.md,103,F-87,PARTIALLY_IMPLEMENTED,LOW,,"documented as (partially) implemented, but no source or test file cites the ID"
-F-88,DOCF,Technical Interview Platform,docs/registries/FEATURE_REGISTRY.md,104,F-88,PARTIALLY_IMPLEMENTED,HIGH,TEST-067;TEST-137;TEST-216,
+F-88,DOCF,Technical Interview Platform,docs/registries/FEATURE_REGISTRY.md,104,F-88,PARTIALLY_IMPLEMENTED,HIGH,TEST-020;TEST-067;TEST-137;TEST-216,
 F-89,DOCF,Contribution Verification System,docs/registries/FEATURE_REGISTRY.md,105,F-89,PARTIALLY_IMPLEMENTED,LOW,,"documented as (partially) implemented, but no source or test file cites the ID"
 F-90,DOCF,Peer Mentorship & Advisor Network,docs/registries/FEATURE_REGISTRY.md,106,F-90,PARTIALLY_IMPLEMENTED,LOW,,"documented as (partially) implemented, but no source or test file cites the ID"
 F-91,DOCF,Career Readiness Assessment,docs/registries/FEATURE_REGISTRY.md,107,F-91,PARTIALLY_IMPLEMENTED,HIGH,TEST-173,
@@ -2706,9 +2731,9 @@ F-117,DOCF,Mobile-First Job Application,docs/registries/FEATURE_REGISTRY.md,133,
 F-118,DOCF,Emerging Skills Detection,docs/registries/FEATURE_REGISTRY.md,134,F-118,PARTIALLY_IMPLEMENTED,LOW,,"documented as (partially) implemented, but no source or test file cites the ID"
 F-119,DOCF,Diversity & Inclusion Analytics,docs/registries/FEATURE_REGISTRY.md,135,F-119,NOT_IMPLEMENTED,LOW,,
 F-120,DOCF,API & Integration Platform,docs/registries/FEATURE_REGISTRY.md,136,F-120,NOT_IMPLEMENTED,LOW,,
-F-121,DOCF,Warm Introduction Paths,docs/registries/FEATURE_REGISTRY.md,142,F-121,PARTIALLY_IMPLEMENTED,MEDIUM,TEST-068;TEST-138;TEST-219,
-F-122,DOCF,Application Feedback Loop,docs/registries/FEATURE_REGISTRY.md,143,F-122,PARTIALLY_IMPLEMENTED,HIGH,TEST-010;TEST-089;TEST-169,
-F-123,DOCF,Skill Decay Tracking (Freshness Engine),docs/registries/FEATURE_REGISTRY.md,144,F-123,PARTIALLY_IMPLEMENTED,HIGH,TEST-059;TEST-131;TEST-211,
+F-121,DOCF,Warm Introduction Paths,docs/registries/FEATURE_REGISTRY.md,142,F-121,PARTIALLY_IMPLEMENTED,MEDIUM,TEST-020;TEST-068;TEST-138;TEST-219,
+F-122,DOCF,Application Feedback Loop,docs/registries/FEATURE_REGISTRY.md,143,F-122,PARTIALLY_IMPLEMENTED,HIGH,TEST-010;TEST-020;TEST-089;TEST-169,
+F-123,DOCF,Skill Decay Tracking (Freshness Engine),docs/registries/FEATURE_REGISTRY.md,144,F-123,PARTIALLY_IMPLEMENTED,HIGH,TEST-020;TEST-059;TEST-131;TEST-211,
 F-124,DOCF,Project Marketplace,docs/registries/FEATURE_REGISTRY.md,145,F-124,NOT_IMPLEMENTED,LOW,,
 F-125,DOCF,Alumni Networks,docs/registries/FEATURE_REGISTRY.md,146,F-125,PARTIALLY_IMPLEMENTED,HIGH,TEST-005;TEST-020;TEST-085;TEST-166,
 F-126,DOCF,Interview Prep Marketplace,docs/registries/FEATURE_REGISTRY.md,147,F-126,NOT_IMPLEMENTED,LOW,,
@@ -2727,9 +2752,9 @@ F-138,DOCF,Study Accountability Partners,docs/registries/FEATURE_REGISTRY.md,159
 F-139,DOCF,Local Communities & Meetups,docs/registries/FEATURE_REGISTRY.md,160,F-139,NOT_IMPLEMENTED,LOW,,
 F-140,DOCF,Affinity Groups,docs/registries/FEATURE_REGISTRY.md,161,F-140,NOT_IMPLEMENTED,LOW,,
 F-141,DOCF,Onboarding Preparation,docs/registries/FEATURE_REGISTRY.md,162,F-141,NOT_IMPLEMENTED,LOW,,
-F-142,DOCF,Referral Request System,docs/registries/FEATURE_REGISTRY.md,163,F-142,PARTIALLY_IMPLEMENTED,MEDIUM,TEST-050;TEST-120;TEST-202,
+F-142,DOCF,Referral Request System,docs/registries/FEATURE_REGISTRY.md,163,F-142,PARTIALLY_IMPLEMENTED,MEDIUM,TEST-020;TEST-050;TEST-120;TEST-202,
 F-143,DOCF,OSS Contribution Discovery,docs/registries/FEATURE_REGISTRY.md,164,F-143,NOT_IMPLEMENTED,LOW,,
-F-144,DOCF,Reputation Engine (multi-context),docs/registries/FEATURE_REGISTRY.md,170,F-144,PARTIALLY_IMPLEMENTED,HIGH,TEST-024;TEST-029;TEST-041;TEST-051;TEST-100,
+F-144,DOCF,Reputation Engine (multi-context),docs/registries/FEATURE_REGISTRY.md,170,F-144,PARTIALLY_IMPLEMENTED,HIGH,TEST-020;TEST-024;TEST-029;TEST-041;TEST-051,
 F-145,DOCF,Recommendation Engine Core,docs/registries/FEATURE_REGISTRY.md,171,F-145,NOT_IMPLEMENTED,LOW,,
 F-146,DOCF,Activity & Contribution Tracking,docs/registries/FEATURE_REGISTRY.md,172,F-146,PARTIALLY_IMPLEMENTED,HIGH,TEST-001;TEST-012;TEST-020;TEST-082;TEST-091,
 F-147,DOCF,Unified Search & Discovery,docs/registries/FEATURE_REGISTRY.md,173,F-147,PARTIALLY_IMPLEMENTED,HIGH,TEST-129;TEST-218,
@@ -2787,7 +2812,7 @@ J-25,DOCJ,Peer Reviewer: Assigned → Rubric Review → Feedback,docs/experience
 J-26,DOCJ,Career Switcher: Assess → Plan → Transition,docs/experience/JOURNEY_REGISTRY.md,38,J-26,UNKNOWN,LOW,,"target journey from the registry; status reflects only whether code/tests cite the ID, not whether the terminal outcome is reachable"
 J-27,DOCJ,Hiring Manager: Define → Assess → Hire → Track,docs/experience/JOURNEY_REGISTRY.md,39,J-27,UNKNOWN,LOW,,"target journey from the registry; status reflects only whether code/tests cite the ID, not whether the terminal outcome is reachable"
 J-28,DOCJ,Skills Analyst: Analyze → Recommend → Measure,docs/experience/JOURNEY_REGISTRY.md,40,J-28,UNKNOWN,LOW,,"target journey from the registry; status reflects only whether code/tests cite the ID, not whether the terminal outcome is reachable"
-BR-01,DOCBR,Only `ROLE_RECRUITER`/`ROLE_ADMIN` may create/edit job postings,docs/registries/BUSINESS_RULE_REGISTRY.md,27,BR-01,IMPLEMENTED,HIGH,TEST-030;TEST-031;TEST-108;TEST-109;TEST-186,
+BR-01,DOCBR,Only `ROLE_RECRUITER`/`ROLE_ADMIN` may create/edit job postings,docs/registries/BUSINESS_RULE_REGISTRY.md,27,BR-01,IMPLEMENTED,HIGH,TEST-020;TEST-030;TEST-031;TEST-108;TEST-109,
 BR-02,DOCBR,Only `ROLE_USER` may submit applications; recruiters may not apply,docs/registries/BUSINESS_RULE_REGISTRY.md,28,BR-02,IMPLEMENTED,HIGH,TEST-009;TEST-031;TEST-088;TEST-109,
 BR-03,DOCBR,Candidates review own applications only; recruiters all for their companies,docs/registries/BUSINESS_RULE_REGISTRY.md,29,BR-03,IMPLEMENTED,HIGH,TEST-137,
 BR-04,DOCBR,Only recruiters/admins create scorecards and notes,docs/registries/BUSINESS_RULE_REGISTRY.md,30,BR-04,UNKNOWN,LOW,,
@@ -2798,13 +2823,13 @@ BR-08,DOCBR,Route-level RBAC matches shared route registry,docs/registries/BUSIN
 BR-09,DOCBR,Domain-level authorization backs state-changing commands,docs/registries/BUSINESS_RULE_REGISTRY.md,35,BR-09,UNKNOWN,LOW,,
 BR-10,DOCBR,Job publish-readiness rule server-validated,docs/registries/BUSINESS_RULE_REGISTRY.md,36,BR-10,UNKNOWN,MEDIUM,TEST-170,
 BR-11,DOCBR,Job lifecycle: draft→pending_approval→approved→scheduled→published→paused→closed→archived,docs/registries/BUSINESS_RULE_REGISTRY.md,37,BR-11,IMPLEMENTED,HIGH,TEST-031;TEST-109,
-BR-12,DOCBR,Recruiters update/publish/archive only own-company jobs,docs/registries/BUSINESS_RULE_REGISTRY.md,38,BR-12,IMPLEMENTED,HIGH,TEST-010;TEST-030;TEST-031;TEST-089;TEST-108,
+BR-12,DOCBR,Recruiters update/publish/archive only own-company jobs,docs/registries/BUSINESS_RULE_REGISTRY.md,38,BR-12,IMPLEMENTED,HIGH,TEST-010;TEST-020;TEST-030;TEST-031;TEST-089,
 BR-13,DOCBR,Hidden jobs are client-preference; reversible,docs/registries/BUSINESS_RULE_REGISTRY.md,39,BR-13,UNKNOWN,MEDIUM,TEST-191,
 BR-14,DOCBR,Saved-search digest runs as service-owned/audited scheduler,docs/registries/BUSINESS_RULE_REGISTRY.md,40,BR-14,UNKNOWN,LOW,,
-BR-15,DOCBR,No duplicate ACTIVE application per user per job (partial UNIQUE + 90-day cooldown post-terminal),docs/registries/BUSINESS_RULE_REGISTRY.md,41,BR-15,IMPLEMENTED,HIGH,TEST-031;TEST-109;TEST-151;TEST-168;TEST-194,
+BR-15,DOCBR,No duplicate ACTIVE application per user per job (partial UNIQUE + 90-day cooldown post-terminal),docs/registries/BUSINESS_RULE_REGISTRY.md,41,BR-15,IMPLEMENTED,HIGH,TEST-009;TEST-031;TEST-109;TEST-151;TEST-168,
 BR-16,DOCBR,No applications to closed/unavailable jobs,docs/registries/BUSINESS_RULE_REGISTRY.md,42,BR-16,IMPLEMENTED,HIGH,TEST-031;TEST-109,
 BR-17,DOCBR,Application lifecycle server-owned append-only,docs/registries/BUSINESS_RULE_REGISTRY.md,43,BR-17,UNKNOWN,LOW,,
-BR-18,DOCBR,Application drafts autosave 30s; recoverable; versions retained,docs/registries/BUSINESS_RULE_REGISTRY.md,44,BR-18,IMPLEMENTED,HIGH,TEST-009;TEST-088;TEST-168,
+BR-18,DOCBR,Application drafts autosave 30s; recoverable; versions retained,docs/registries/BUSINESS_RULE_REGISTRY.md,44,BR-18,IMPLEMENTED,HIGH,TEST-009;TEST-020;TEST-088;TEST-168,
 BR-19,DOCBR,Candidate notes/scorecards recruiter-scoped; never candidate-visible,docs/registries/BUSINESS_RULE_REGISTRY.md,45,BR-19,IMPLEMENTED,HIGH,TEST-097,
 BR-20,DOCBR,Status-event history append-only,docs/registries/BUSINESS_RULE_REGISTRY.md,46,BR-20,UNKNOWN,LOW,,
 BR-21,DOCBR,Lesson completion idempotent,docs/registries/BUSINESS_RULE_REGISTRY.md,47,BR-21,UNKNOWN,MEDIUM,TEST-111;TEST-170,
@@ -2813,7 +2838,7 @@ BR-23,DOCBR,Course completion → certificate + XP bonus,docs/registries/BUSINES
 BR-24,DOCBR,Challenge language allowlist; execution limits per TD-05,docs/registries/BUSINESS_RULE_REGISTRY.md,50,BR-24,IMPLEMENTED,HIGH,TEST-018,
 BR-25,DOCBR,"XP idempotent UNIQUE(user_id, reference_type, reference_id); daily cap **200 XP/day**",docs/registries/BUSINESS_RULE_REGISTRY.md,51,BR-25,IMPLEMENTED,HIGH,TEST-018;TEST-028;TEST-105;TEST-170;TEST-183,
 BR-26,DOCBR,Resume exports append-only; artifact soft-delete,docs/registries/BUSINESS_RULE_REGISTRY.md,52,BR-26,IMPLEMENTED,HIGH,TEST-020;TEST-052;TEST-123;TEST-206,
-BR-27,DOCBR,Analytics metadata whitelist-only; no raw text/tokens/secrets,docs/registries/BUSINESS_RULE_REGISTRY.md,53,BR-27,IMPLEMENTED,HIGH,TEST-006;TEST-086;TEST-167,
+BR-27,DOCBR,Analytics metadata whitelist-only; no raw text/tokens/secrets,docs/registries/BUSINESS_RULE_REGISTRY.md,53,BR-27,IMPLEMENTED,HIGH,TEST-006;TEST-020;TEST-086;TEST-167,
 BR-28,DOCBR,Admin status distinguishes live/inferred/degraded/not-configured,docs/registries/BUSINESS_RULE_REGISTRY.md,54,BR-28,IMPLEMENTED,HIGH,TEST-003;TEST-083;TEST-183,
 BR-29,DOCBR,Admin actions: confirmation + audit + rollback,docs/registries/BUSINESS_RULE_REGISTRY.md,55,BR-29,IMPLEMENTED,HIGH,TEST-003;TEST-083;TEST-183;TEST-265,
 BR-30,DOCBR,Extension data stays in chrome.storage.local; no sync/fetch/network,docs/registries/BUSINESS_RULE_REGISTRY.md,56,BR-30,UNKNOWN,LOW,,
@@ -2853,7 +2878,7 @@ BR-063,DOCBR,Candidates may request data export; delivered within 30 days,docs/r
 BR-064,DOCBR,Recruiters see verified signals on candidate profiles,docs/registries/BUSINESS_RULE_REGISTRY.md,90,BR-064,UNKNOWN,LOW,,
 BR-065,DOCBR,"AI output presentation follows capability-specific evaluation and uncertainty policy; no universal confidence threshold is assumed (SSOT wording, ADR-029)",docs/registries/BUSINESS_RULE_REGISTRY.md,91,BR-065,UNKNOWN,LOW,,
 BR-066,DOCBR,"AI outputs that fail the capability-specific quality/evaluation gate are suppressed or routed to human/non-AI fallback (SSOT wording, ADR-029)",docs/registries/BUSINESS_RULE_REGISTRY.md,92,BR-066,UNKNOWN,LOW,,
-BR-067,DOCBR,All admin actions are audit-logged,docs/registries/BUSINESS_RULE_REGISTRY.md,93,BR-067,IMPLEMENTED,HIGH,TEST-003;TEST-083;TEST-147,
+BR-067,DOCBR,All admin actions are audit-logged,docs/registries/BUSINESS_RULE_REGISTRY.md,93,BR-067,IMPLEMENTED,HIGH,TEST-003;TEST-020;TEST-083;TEST-147,
 BR-068,DOCBR,Account termination requires Platform Admin dual approval,docs/registries/BUSINESS_RULE_REGISTRY.md,94,BR-068,IMPLEMENTED,HIGH,TEST-003;TEST-037;TEST-083;TEST-114;TEST-183,
 BR-069,DOCBR,Interviewer inactivity auto-escalation: 7 business days → HM escalation; 14 days → auto-transition stale_withdrawn,docs/registries/BUSINESS_RULE_REGISTRY.md,95,BR-069,UNKNOWN,LOW,,
 BR-070,DOCBR,Candidate non-response auto-release: 5 business days → reminders; 8 days → candidate_unresponsive,docs/registries/BUSINESS_RULE_REGISTRY.md,96,BR-070,UNKNOWN,LOW,,
@@ -2936,7 +2961,7 @@ BR-146,DOCBR,Skill graph traversal depth bounded (max 5 hops),docs/registries/BU
 BR-147,DOCBR,Skill relationships must be acyclic for `prerequisite_of` (validated at write time),docs/registries/BUSINESS_RULE_REGISTRY.md,173,BR-147,IMPLEMENTED,HIGH,TEST-025;TEST-103,
 BR-148,DOCBR,Emerging skills require minimum 5 independent signals before taxonomy promotion,docs/registries/BUSINESS_RULE_REGISTRY.md,174,BR-148,UNKNOWN,LOW,,
 BR-149,DOCBR,Credentials are append-only; revocation creates a new record with `revoked_at`,docs/registries/BUSINESS_RULE_REGISTRY.md,175,BR-149,IMPLEMENTED,HIGH,TEST-025;TEST-103,
-BR-150,DOCBR,Every credential has a public verification URL (no PII exposed),docs/registries/BUSINESS_RULE_REGISTRY.md,176,BR-150,IMPLEMENTED,HIGH,TEST-017;TEST-025;TEST-033;TEST-094;TEST-103,
+BR-150,DOCBR,Every credential has a public verification URL (no PII exposed),docs/registries/BUSINESS_RULE_REGISTRY.md,176,BR-150,IMPLEMENTED,HIGH,TEST-017;TEST-020;TEST-025;TEST-033;TEST-094,
 BR-151,DOCBR,Credential evidence links are immutable once issued,docs/registries/BUSINESS_RULE_REGISTRY.md,177,BR-151,UNKNOWN,LOW,,
 BR-152,DOCBR,Endorsement weights derive from endorser's verified reputation + relationship proximity,docs/registries/BUSINESS_RULE_REGISTRY.md,178,BR-152,UNKNOWN,LOW,,
 BR-153,DOCBR,Anonymous endorsements are not permitted (P-01),docs/registries/BUSINESS_RULE_REGISTRY.md,179,BR-153,UNKNOWN,MEDIUM,TEST-041;TEST-117;TEST-198,
@@ -2955,21 +2980,21 @@ BR-165,DOCBR,Reputation is skill-specific,docs/registries/BUSINESS_RULE_REGISTRY
 BR-166,DOCBR,Time-decay: signals older than 24 months count less,docs/registries/BUSINESS_RULE_REGISTRY.md,192,BR-166,UNKNOWN,LOW,,
 BR-167,DOCBR,Reputation is private by default; recruiter visibility requires candidate consent or active application,docs/registries/BUSINESS_RULE_REGISTRY.md,193,BR-167,UNKNOWN,MEDIUM,TEST-121;TEST-122;TEST-203,
 BR-168,DOCBR,Reputation signals are auditable,docs/registries/BUSINESS_RULE_REGISTRY.md,194,BR-168,UNKNOWN,LOW,,
-BR-169,DOCBR,Interview recording requires dual consent,docs/registries/BUSINESS_RULE_REGISTRY.md,195,BR-169,IMPLEMENTED,HIGH,TEST-067;TEST-137;TEST-216,
+BR-169,DOCBR,Interview recording requires dual consent,docs/registries/BUSINESS_RULE_REGISTRY.md,195,BR-169,IMPLEMENTED,HIGH,TEST-020;TEST-067;TEST-137;TEST-216,
 BR-170,DOCBR,Recordings encrypted at rest; retention ≤90 days unless extended,docs/registries/BUSINESS_RULE_REGISTRY.md,196,BR-170,IMPLEMENTED,HIGH,TEST-067;TEST-137;TEST-216,
 BR-171,DOCBR,AI feedback is advisory; never a hiring decision input without human review,docs/registries/BUSINESS_RULE_REGISTRY.md,197,BR-171,IMPLEMENTED,HIGH,TEST-067;TEST-137;TEST-216,
 BR-172,DOCBR,AI analysis excludes protected attributes,docs/registries/BUSINESS_RULE_REGISTRY.md,198,BR-172,IMPLEMENTED,HIGH,TEST-067;TEST-137;TEST-216,
 BR-173,DOCBR,Interview questions are company-scoped; not visible to candidates before assessment,docs/registries/BUSINESS_RULE_REGISTRY.md,199,BR-173,IMPLEMENTED,HIGH,TEST-067;TEST-137;TEST-142;TEST-216;TEST-265,
 BR-174,DOCBR,Assessment scores are append-only; changes are compensating entries,docs/registries/BUSINESS_RULE_REGISTRY.md,200,BR-174,IMPLEMENTED,HIGH,TEST-067;TEST-137;TEST-216,
 BR-175,DOCBR,Live coding environment reuses the challenge sandbox,docs/registries/BUSINESS_RULE_REGISTRY.md,201,BR-175,UNKNOWN,MEDIUM,TEST-067;TEST-137;TEST-216,
-BR-176,DOCBR,"Comparison across candidates uses structured rubrics, never free-form scores",docs/registries/BUSINESS_RULE_REGISTRY.md,202,BR-176,IMPLEMENTED,HIGH,TEST-067;TEST-137;TEST-142;TEST-216;TEST-296,
-BR-177,DOCBR,Salary reports require verification: self-reported (0.5) or verified via employment (1.0),docs/registries/BUSINESS_RULE_REGISTRY.md,203,BR-177,IMPLEMENTED,HIGH,TEST-053;TEST-127;TEST-207,
+BR-176,DOCBR,"Comparison across candidates uses structured rubrics, never free-form scores",docs/registries/BUSINESS_RULE_REGISTRY.md,202,BR-176,IMPLEMENTED,HIGH,TEST-020;TEST-067;TEST-137;TEST-142;TEST-216,
+BR-177,DOCBR,Salary reports require verification: self-reported (0.5) or verified via employment (1.0),docs/registries/BUSINESS_RULE_REGISTRY.md,203,BR-177,IMPLEMENTED,HIGH,TEST-020;TEST-053;TEST-127;TEST-207,
 BR-178,DOCBR,"Aggregated salary data requires verified reports from k ≥ 10 different people per cell; a caller can raise the threshold, never lower it ([ADR-028](../engineeri",docs/registries/BUSINESS_RULE_REGISTRY.md,204,BR-178,IMPLEMENTED,HIGH,TEST-053;TEST-127;TEST-207,
 BR-179,DOCBR,Salary data displayed in minor units + ISO-4217 currency,docs/registries/BUSINESS_RULE_REGISTRY.md,205,BR-179,UNKNOWN,LOW,,
 BR-180,DOCBR,Company-specific salary data shown only if company has ≥3 reports OR opted in,docs/registries/BUSINESS_RULE_REGISTRY.md,206,BR-180,IMPLEMENTED,HIGH,TEST-053;TEST-127;TEST-207,
 BR-181,DOCBR,Users may withdraw their salary submission at any time,docs/registries/BUSINESS_RULE_REGISTRY.md,207,BR-181,IMPLEMENTED,HIGH,TEST-053;TEST-127;TEST-207,
 BR-182,DOCBR,Salary intelligence updates quarterly; historical data versioned,docs/registries/BUSINESS_RULE_REGISTRY.md,208,BR-182,UNKNOWN,LOW,,
-BR-183,DOCBR,Equity data (F-98) separately aggregated from salary,docs/registries/BUSINESS_RULE_REGISTRY.md,209,BR-183,IMPLEMENTED,HIGH,TEST-053;TEST-127;TEST-207,
+BR-183,DOCBR,Equity data (F-98) separately aggregated from salary,docs/registries/BUSINESS_RULE_REGISTRY.md,209,BR-183,IMPLEMENTED,HIGH,TEST-020;TEST-053;TEST-127;TEST-207,
 BR-184,DOCBR,"Recommendation factors must be disclosed (""why am I seeing this?"")",docs/registries/BUSINESS_RULE_REGISTRY.md,210,BR-184,UNKNOWN,LOW,,
 BR-185,DOCBR,Recommendations never use protected attributes,docs/registries/BUSINESS_RULE_REGISTRY.md,211,BR-185,UNKNOWN,LOW,,
 BR-186,DOCBR,Users can dismiss recommendations; dismissals train the model,docs/registries/BUSINESS_RULE_REGISTRY.md,212,BR-186,UNKNOWN,LOW,,
@@ -2995,43 +3020,43 @@ BR-205,DOCBR,API access requires enterprise tier; rate-limited per CON-006,docs/
 BR-206,DOCBR,Emerging skills require platform-wide adoption before taxonomy promotion,docs/registries/BUSINESS_RULE_REGISTRY.md,232,BR-206,UNKNOWN,LOW,,
 BR-207,DOCBR,Job market analytics require k ≥10 data points per geographic cell,docs/registries/BUSINESS_RULE_REGISTRY.md,233,BR-207,UNKNOWN,LOW,,
 BR-208,DOCBR,All new AI-powered features inherit AI safety rules SSOT §15.10 (ADR-029),docs/registries/BUSINESS_RULE_REGISTRY.md,234,BR-208,UNKNOWN,LOW,,
-BR-209,DOCBR,Introducer consent required for each introduction,docs/registries/BUSINESS_RULE_REGISTRY.md,235,BR-209,IMPLEMENTED,HIGH,TEST-068;TEST-138;TEST-219,
+BR-209,DOCBR,Introducer consent required for each introduction,docs/registries/BUSINESS_RULE_REGISTRY.md,235,BR-209,IMPLEMENTED,HIGH,TEST-020;TEST-068;TEST-138;TEST-219,
 BR-210,DOCBR,Max path depth = 4,docs/registries/BUSINESS_RULE_REGISTRY.md,236,BR-210,IMPLEMENTED,HIGH,TEST-068;TEST-138;TEST-219,
 BR-211,DOCBR,Max 10 intro requests/week/user,docs/registries/BUSINESS_RULE_REGISTRY.md,237,BR-211,IMPLEMENTED,HIGH,TEST-068;TEST-138;TEST-219,
 BR-212,DOCBR,Introducer can opt out of intro services,docs/registries/BUSINESS_RULE_REGISTRY.md,238,BR-212,IMPLEMENTED,HIGH,TEST-068;TEST-138;TEST-219,
 BR-213,DOCBR,Target can block all intro requests,docs/registries/BUSINESS_RULE_REGISTRY.md,239,BR-213,IMPLEMENTED,HIGH,TEST-068;TEST-138,
 BR-214,DOCBR,Introduction messages separate from cold outreach,docs/registries/BUSINESS_RULE_REGISTRY.md,240,BR-214,IMPLEMENTED,HIGH,TEST-068;TEST-138;TEST-219,
 BR-215,DOCBR,Paths visible only to requester,docs/registries/BUSINESS_RULE_REGISTRY.md,241,BR-215,IMPLEMENTED,HIGH,TEST-068;TEST-138;TEST-219,
-BR-216,DOCBR,No path suggestion for blocked users,docs/registries/BUSINESS_RULE_REGISTRY.md,242,BR-216,IMPLEMENTED,HIGH,TEST-068;TEST-138;TEST-219,
-BR-217,DOCBR,Minimum reason category required on rejection,docs/registries/BUSINESS_RULE_REGISTRY.md,243,BR-217,IMPLEMENTED,HIGH,TEST-010;TEST-089;TEST-169,
+BR-216,DOCBR,No path suggestion for blocked users,docs/registries/BUSINESS_RULE_REGISTRY.md,242,BR-216,IMPLEMENTED,HIGH,TEST-020;TEST-068;TEST-138;TEST-219,
+BR-217,DOCBR,Minimum reason category required on rejection,docs/registries/BUSINESS_RULE_REGISTRY.md,243,BR-217,IMPLEMENTED,HIGH,TEST-010;TEST-020;TEST-089;TEST-169,
 BR-218,DOCBR,Feedback delivered within 7 days of decision,docs/registries/BUSINESS_RULE_REGISTRY.md,244,BR-218,UNKNOWN,LOW,,
 BR-219,DOCBR,Feedback visible only to candidate,docs/registries/BUSINESS_RULE_REGISTRY.md,245,BR-219,IMPLEMENTED,HIGH,TEST-010;TEST-089;TEST-169,
 BR-220,DOCBR,Aggregate insights use k ≥10,docs/registries/BUSINESS_RULE_REGISTRY.md,246,BR-220,IMPLEMENTED,HIGH,TEST-010;TEST-089,
 BR-221,DOCBR,AI drafts require human review before sending,docs/registries/BUSINESS_RULE_REGISTRY.md,247,BR-221,IMPLEMENTED,HIGH,TEST-010,
 BR-222,DOCBR,Candidate can request feedback if not provided (30-day window),docs/registries/BUSINESS_RULE_REGISTRY.md,248,BR-222,IMPLEMENTED,HIGH,TEST-010;TEST-089,
 BR-223,DOCBR,Negative feedback must include actionable element,docs/registries/BUSINESS_RULE_REGISTRY.md,249,BR-223,IMPLEMENTED,HIGH,TEST-010;TEST-089;TEST-169,
-BR-224,DOCBR,Feedback templates org-configurable,docs/registries/BUSINESS_RULE_REGISTRY.md,250,BR-224,IMPLEMENTED,HIGH,TEST-010;TEST-089;TEST-169,
-BR-225,DOCBR,"Freshness score computed nightly, immutable per day",docs/registries/BUSINESS_RULE_REGISTRY.md,251,BR-225,IMPLEMENTED,HIGH,TEST-059;TEST-131;TEST-211,
+BR-224,DOCBR,Feedback templates org-configurable,docs/registries/BUSINESS_RULE_REGISTRY.md,250,BR-224,IMPLEMENTED,HIGH,TEST-010;TEST-020;TEST-089;TEST-169,
+BR-225,DOCBR,"Freshness score computed nightly, immutable per day",docs/registries/BUSINESS_RULE_REGISTRY.md,251,BR-225,IMPLEMENTED,HIGH,TEST-020;TEST-059;TEST-131;TEST-211,
 BR-226,DOCBR,"Decay curves per skill category, admin-configurable",docs/registries/BUSINESS_RULE_REGISTRY.md,252,BR-226,IMPLEMENTED,HIGH,TEST-059,
 BR-227,DOCBR,Freshness <20 demotes to self-reported,docs/registries/BUSINESS_RULE_REGISTRY.md,253,BR-227,IMPLEMENTED,HIGH,TEST-059,
 BR-228,DOCBR,Re-verification restores freshness to 100,docs/registries/BUSINESS_RULE_REGISTRY.md,254,BR-228,IMPLEMENTED,HIGH,TEST-059;TEST-131;TEST-211,
 BR-229,DOCBR,Self-attestation counts 0.5×,docs/registries/BUSINESS_RULE_REGISTRY.md,255,BR-229,IMPLEMENTED,HIGH,TEST-059;TEST-131;TEST-211,
 BR-230,DOCBR,Freshness visible to candidate always; recruiter-visible only with consent,docs/registries/BUSINESS_RULE_REGISTRY.md,256,BR-230,UNKNOWN,MEDIUM,TEST-131;TEST-211,
 BR-231,DOCBR,Market drift alerts opt-in,docs/registries/BUSINESS_RULE_REGISTRY.md,257,BR-231,UNKNOWN,LOW,,
-BR-232,DOCBR,Freshness stored historically (time-series),docs/registries/BUSINESS_RULE_REGISTRY.md,258,BR-232,IMPLEMENTED,HIGH,TEST-059;TEST-131;TEST-211,
-BR-233,DOCBR,Max 3 referral requests per 30 days per candidate,docs/registries/BUSINESS_RULE_REGISTRY.md,259,BR-233,IMPLEMENTED,HIGH,TEST-050;TEST-120;TEST-202,
+BR-232,DOCBR,Freshness stored historically (time-series),docs/registries/BUSINESS_RULE_REGISTRY.md,258,BR-232,IMPLEMENTED,HIGH,TEST-020;TEST-059;TEST-131;TEST-211,
+BR-233,DOCBR,Max 3 referral requests per 30 days per candidate,docs/registries/BUSINESS_RULE_REGISTRY.md,259,BR-233,IMPLEMENTED,HIGH,TEST-020;TEST-050;TEST-120;TEST-202,
 BR-234,DOCBR,Referrer consent required per request,docs/registries/BUSINESS_RULE_REGISTRY.md,260,BR-234,IMPLEMENTED,HIGH,TEST-050;TEST-120;TEST-202,
 BR-235,DOCBR,Referral tag visible to recruiter (priority signal),docs/registries/BUSINESS_RULE_REGISTRY.md,261,BR-235,UNKNOWN,MEDIUM,TEST-120;TEST-202,
 BR-236,DOCBR,Referral rewards follow org policy; XP default,docs/registries/BUSINESS_RULE_REGISTRY.md,262,BR-236,IMPLEMENTED,HIGH,TEST-050;TEST-120;TEST-202,
 BR-237,DOCBR,System verifies referrer's employment,docs/registries/BUSINESS_RULE_REGISTRY.md,263,BR-237,IMPLEMENTED,HIGH,TEST-050;TEST-120;TEST-202,
 BR-238,DOCBR,No referral request from blocked user,docs/registries/BUSINESS_RULE_REGISTRY.md,264,BR-238,IMPLEMENTED,HIGH,TEST-050,
 BR-239,DOCBR,Referrer max 20 referrals/quarter,docs/registries/BUSINESS_RULE_REGISTRY.md,265,BR-239,IMPLEMENTED,HIGH,TEST-050,
-BR-240,DOCBR,Referral attribution tracked 12 months,docs/registries/BUSINESS_RULE_REGISTRY.md,266,BR-240,IMPLEMENTED,HIGH,TEST-050;TEST-120;TEST-202,
+BR-240,DOCBR,Referral attribution tracked 12 months,docs/registries/BUSINESS_RULE_REGISTRY.md,266,BR-240,IMPLEMENTED,HIGH,TEST-020;TEST-050;TEST-120;TEST-202,
 BR-241,DOCBR,Affiliation verified (email domain or institutional seat),docs/registries/BUSINESS_RULE_REGISTRY.md,267,BR-241,UNKNOWN,LOW,,
 BR-242,DOCBR,Alumni discovery respects privacy settings,docs/registries/BUSINESS_RULE_REGISTRY.md,268,BR-242,IMPLEMENTED,MEDIUM,,
 BR-243,DOCBR,"Alumni group default-join, opt-out allowed",docs/registries/BUSINESS_RULE_REGISTRY.md,269,BR-243,UNKNOWN,LOW,,
 BR-244,DOCBR,Alumni job postings must be from verified alumni,docs/registries/BUSINESS_RULE_REGISTRY.md,270,BR-244,UNKNOWN,LOW,,
 BR-245,DOCBR,Alumni mentorship opt-in,docs/registries/BUSINESS_RULE_REGISTRY.md,271,BR-245,UNKNOWN,LOW,,
 BR-246,DOCBR,No cross-institution data leakage,docs/registries/BUSINESS_RULE_REGISTRY.md,272,BR-246,UNKNOWN,LOW,,
-BR-247,DOCBR,Graduated students retain alumni status,docs/registries/BUSINESS_RULE_REGISTRY.md,273,BR-247,UNKNOWN,LOW,,
-BR-248,DOCBR,Alumni networks public or private (institution choice),docs/registries/BUSINESS_RULE_REGISTRY.md,274,BR-248,UNKNOWN,LOW,,
+BR-247,DOCBR,Graduated students retain alumni status,docs/registries/BUSINESS_RULE_REGISTRY.md,273,BR-247,UNKNOWN,MEDIUM,TEST-020,
+BR-248,DOCBR,Alumni networks public or private (institution choice),docs/registries/BUSINESS_RULE_REGISTRY.md,274,BR-248,UNKNOWN,MEDIUM,TEST-020,

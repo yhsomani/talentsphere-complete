@@ -427,7 +427,7 @@ describe('Schema content authority (E-04, E-05) — SQL text assertions, does NO
     );
   });
 
-  it('contains and validates migration 00027 reputation engine schema (F-144, BR-247..BR-254)', () => {
+  it('contains and validates migration 00027 reputation engine schema (F-144, BR-247..BR-248)', () => {
     const file = path.join(migrationsDir, '00027_reputation_engine_schema.sql');
     expect(fs.existsSync(file)).toBe(true);
     const sql = fs.readFileSync(file, 'utf8');

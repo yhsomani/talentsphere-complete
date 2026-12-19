@@ -4,7 +4,7 @@ Evidence-based description of what the code does. For the *intended* architectur
 
 ## 1. Shape
 
-- Fastify 5 modular monolith: `buildApp` in `apps/api/src/server.ts` (7,712 lines) wires hooks and storage, keeps the remaining routes and registers one route module per feature (`apps/api/src/*-routes.ts`, 34 files, ADR-022); domain rules are pure functions in `packages/domain/src` (54 modules, 335 exported functions/classes); request/response schemas in `packages/contracts/src/index.ts` (148 schemas).
+- Fastify 5 modular monolith: `buildApp` in `apps/api/src/server.ts` (7,711 lines) wires hooks and storage, keeps the remaining routes and registers one route module per feature (`apps/api/src/*-routes.ts`, 34 files, ADR-022); domain rules are pure functions in `packages/domain/src` (54 modules, 336 exported functions/classes); request/response schemas in `packages/contracts/src/index.ts` (148 schemas).
 - Controllers/handlers/services are not separate layers: a handler parses with a contract schema, calls domain functions, then persists. There is no `controller/service/repository` directory structure.
 - **Persistence boundary** `apps/api/src/storage/index.ts`: mode `pg` (default) or `memory`; no automatic fallback. Core loop entities persist through `persist(...)` → `core-store.ts`; other stores: account metadata, erasure requests, saved searches, saved jobs, admin audit, feature flags, billing, background jobs.
 - **Durable vs ephemeral**: 183 of 300 endpoints are in `DURABLE_ROUTES` and 12 in `STATELESS_ROUTES` (they keep no state); the other 105 keep state in process memory and are labelled `ephemeral` in a response header (ADR-015).
@@ -21,7 +21,7 @@ Evidence-based description of what the code does. For the *intended* architectur
 | MOD-008 | domain/analytics | 6 | 4 | 0 |
 | MOD-009 | domain/application-drafts | 3 | 3 | 0 |
 | MOD-010 | domain/application-feedback | 5 | 5 | 0 |
-| MOD-011 | domain/applications | 4 | 3 | 0 |
+| MOD-011 | domain/applications | 5 | 4 | 0 |
 | MOD-012 | domain/assessment | 4 | 3 | 1 |
 | MOD-013 | domain/auth | 15 | 14 | 0 |
 | MOD-014 | domain/background-jobs | 7 | 0 | 0 |
@@ -164,6 +164,7 @@ Evidence-based description of what the code does. For the *intended* architectur
 | SVC-106 | tests/e2e/fixtures.ts |  |
 | SVC-107 | tests/helpers/content.ts |  |
 | SVC-142 | tests/helpers/erasure-inventory.ts |  |
+| SVC-144 | tests/helpers/route-tree.ts |  |
 | SVC-108 | tests/helpers/stripe.ts |  |
 | SVC-109 | tests/helpers/webhook.ts |  |
 | SVC-110 | tests/pg/test-db.ts |  |
@@ -250,6 +251,7 @@ Claims `background_jobs` rows with `FOR UPDATE SKIP LOCKED`; one handler per dis
 | INFRA-007 | scripts/check-client-secrets.mjs | script |  |
 | INFRA-008 | scripts/check-new-hosted-migrations.mjs | script |  |
 | INFRA-024 | scripts/docs_governance.py | script |  |
+| INFRA-028 | scripts/documentation_integrity.py | script |  |
 | INFRA-009 | scripts/generate-icons.js | script |  |
 | INFRA-010 | scripts/hosted-supabase-preflight.mjs | script |  |
 | INFRA-011 | scripts/migrate.mjs | script |  |

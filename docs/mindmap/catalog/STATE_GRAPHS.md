@@ -1,6 +1,6 @@
 # State Transition Graphs
 
-Generated from the graph at `bb54494`. Back to the [feature catalog](FEATURE_CATALOG.md).
+Generated from the graph at `93c1044d`. Back to the [feature catalog](FEATURE_CATALOG.md).
 
 ## Transition tables in packages/domain
 

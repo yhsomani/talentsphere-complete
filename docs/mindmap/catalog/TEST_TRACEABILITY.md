@@ -1,6 +1,6 @@
 # Test Traceability and Gaps
 
-Generated from the graph at `bb54494`; test results from `05ef130`. Back to the [feature catalog](FEATURE_CATALOG.md). Path-level test links are described in [`quality/TEST_COVERAGE_MAP.md`](../quality/TEST_COVERAGE_MAP.md).
+Generated from the graph at `93c1044d`; test results from `05ef130`. Back to the [feature catalog](FEATURE_CATALOG.md). Path-level test links are described in [`quality/TEST_COVERAGE_MAP.md`](../quality/TEST_COVERAGE_MAP.md).
 
 ## Verification by module
 
@@ -11,9 +11,9 @@ Generated from the graph at `bb54494`; test results from `05ef130`. Back to the 
 | api/ai | 88 | 19 | 68 | 0 | 0 | 1 | 22% |
 | api/alumni | 200 | 20 | 177 | 0 | 0 | 3 | 10% |
 | api/analytics | 45 | 9 | 36 | 0 | 0 | 0 | 20% |
-| api/applications | 127 | 19 | 106 | 0 | 0 | 2 | 15% |
+| api/applications | 129 | 20 | 107 | 0 | 0 | 2 | 16% |
 | api/auth | 143 | 31 | 112 | 0 | 0 | 0 | 22% |
-| api/billing | 174 | 16 | 139 | 0 | 0 | 19 | 9% |
+| api/billing | 174 | 16 | 139 | 15 | 0 | 4 | 9% |
 | api/candidates | 201 | 21 | 177 | 0 | 0 | 3 | 10% |
 | api/career | 152 | 13 | 138 | 0 | 0 | 1 | 9% |
 | api/certificates | 53 | 6 | 45 | 0 | 0 | 2 | 11% |
@@ -31,10 +31,10 @@ Generated from the graph at `bb54494`; test results from `05ef130`. Back to the 
 | api/internal | 7 | 1 | 6 | 0 | 0 | 0 | 14% |
 | api/interviews | 294 | 28 | 266 | 0 | 0 | 0 | 10% |
 | api/job-templates | 187 | 16 | 171 | 0 | 0 | 0 | 9% |
-| api/jobs | 342 | 40 | 301 | 0 | 0 | 1 | 12% |
+| api/jobs | 341 | 39 | 301 | 0 | 0 | 1 | 11% |
 | api/learning | 90 | 11 | 78 | 0 | 0 | 1 | 12% |
 | api/lessons | 24 | 6 | 16 | 0 | 0 | 2 | 25% |
-| api/moderation | 163 | 21 | 138 | 0 | 0 | 4 | 13% |
+| api/moderation | 164 | 22 | 138 | 0 | 0 | 4 | 13% |
 | api/modules | 35 | 1 | 34 | 0 | 0 | 0 | 3% |
 | api/networking | 97 | 12 | 85 | 0 | 0 | 0 | 12% |
 | api/notifications | 73 | 9 | 64 | 0 | 0 | 0 | 12% |
@@ -76,7 +76,7 @@ Generated from the graph at `bb54494`; test results from `05ef130`. Back to the 
 | web/portfolio | 25 | 1 | 13 | 0 | 0 | 11 | 4% |
 | web/privacy | 2 | 1 | 0 | 0 | 0 | 1 | 50% |
 | web/profile | 60 | 1 | 22 | 0 | 0 | 37 | 2% |
-| web/reference | 25 | 1 | 12 | 0 | 0 | 12 | 4% |
+| web/reference | 28 | 1 | 12 | 0 | 0 | 15 | 4% |
 | web/reset-password | 25 | 1 | 10 | 0 | 0 | 14 | 4% |
 | web/resumes | 24 | 1 | 12 | 0 | 0 | 11 | 4% |
 | web/settings | 23 | 1 | 12 | 0 | 0 | 10 | 4% |
@@ -152,12 +152,10 @@ Generated from the graph at `bb54494`; test results from `05ef130`. Back to the 
 | documented/Foundation | 1 | 0 | 0 | 0 | 0 | 1 | 0% |
 | documented/Profile | 1 | 0 | 0 | 0 | 0 | 1 | 0% |
 
-## Endpoint capabilities with no linked test (2)
+## Endpoint capabilities with no linked test (0)
 
 | ID | Capability | Route | Status |
 | --- | --- | --- | --- |
-| MIN-182 | Submit billing/portal | POST /api/v1/billing/portal | IMPLEMENTED |
-| MIN-183 | Submit billing/portal | POST /api/v1/billing/portal [disabled-mode] | UNKNOWN |
 
 ## Failure branches (385)
 
@@ -198,6 +196,5 @@ flowchart LR
   gaps --> g0["ephemeral: 105"]
   gaps --> g1["no API call found in this screen file: 5"]
   gaps --> g2["no first-party web caller found: 212"]
-  gaps --> g3["no linked test: 2"]
   gaps --> gdoc["registry features with no code or test: 107"]
 ```

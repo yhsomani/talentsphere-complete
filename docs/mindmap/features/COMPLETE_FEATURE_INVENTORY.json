@@ -220,7 +220,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 2383,
+     "line": 2380,
      "symbol": null
     }
    ]
@@ -236,7 +236,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 2698,
+     "line": 2695,
      "symbol": null
     }
    ]
@@ -252,7 +252,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 2716,
+     "line": 2713,
      "symbol": null
     }
    ]
@@ -268,7 +268,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 2743,
+     "line": 2740,
      "symbol": null
     }
    ]
@@ -284,7 +284,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 2919,
+     "line": 2916,
      "symbol": null
     }
    ]
@@ -300,7 +300,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 3113,
+     "line": 3110,
      "symbol": null
     }
    ]
@@ -316,7 +316,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 3271,
+     "line": 3268,
      "symbol": null
     }
    ]
@@ -332,7 +332,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 3294,
+     "line": 3291,
      "symbol": null
     }
    ]
@@ -348,7 +348,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 3563,
+     "line": 3560,
      "symbol": null
     }
    ]
@@ -364,7 +364,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 4328,
+     "line": 4325,
      "symbol": null
     }
    ]
@@ -380,7 +380,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 5148,
+     "line": 5145,
      "symbol": null
     }
    ]
@@ -396,7 +396,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 5512,
+     "line": 5509,
      "symbol": null
     }
    ]
@@ -412,7 +412,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 5851,
+     "line": 5848,
      "symbol": null
     }
    ]
@@ -428,7 +428,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 6366,
+     "line": 6365,
      "symbol": null
     }
    ]
@@ -444,7 +444,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 6699,
+     "line": 6698,
      "symbol": null
     }
    ]
@@ -460,7 +460,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 7061,
+     "line": 7060,
      "symbol": null
     }
    ]
@@ -1260,7 +1260,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 2383,
+     "line": 2380,
      "symbol": null
     }
    ]
@@ -1276,7 +1276,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 2407,
+     "line": 2404,
      "symbol": null
     }
    ]
@@ -1292,7 +1292,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 2436,
+     "line": 2433,
      "symbol": null
     }
    ]
@@ -1308,7 +1308,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 2489,
+     "line": 2486,
      "symbol": null
     }
    ]
@@ -1326,7 +1326,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 2698,
+     "line": 2695,
      "symbol": null
     }
    ]
@@ -1344,7 +1344,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 2716,
+     "line": 2713,
      "symbol": null
     }
    ]
@@ -1360,7 +1360,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 2743,
+     "line": 2740,
      "symbol": null
     }
    ]
@@ -1376,7 +1376,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 2873,
+     "line": 2870,
      "symbol": null
     }
    ]
@@ -1392,7 +1392,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 2919,
+     "line": 2916,
      "symbol": null
     }
    ]
@@ -1408,7 +1408,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 2980,
+     "line": 2977,
      "symbol": null
     }
    ]
@@ -1424,7 +1424,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 3027,
+     "line": 3024,
      "symbol": null
     }
    ]
@@ -1440,7 +1440,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 3061,
+     "line": 3058,
      "symbol": null
     }
    ]
@@ -1456,7 +1456,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 3113,
+     "line": 3110,
      "symbol": null
     }
    ]
@@ -1472,7 +1472,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 3271,
+     "line": 3268,
      "symbol": null
     }
    ]
@@ -1488,7 +1488,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 3294,
+     "line": 3291,
      "symbol": null
     }
    ]
@@ -1504,7 +1504,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 3342,
+     "line": 3339,
      "symbol": null
     }
    ]
@@ -1520,7 +1520,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 3364,
+     "line": 3361,
      "symbol": null
     }
    ]
@@ -1536,7 +1536,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 3389,
+     "line": 3386,
      "symbol": null
     }
    ]
@@ -1552,7 +1552,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 3563,
+     "line": 3560,
      "symbol": null
     }
    ]
@@ -1568,7 +1568,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 3729,
+     "line": 3726,
      "symbol": null
     }
    ]
@@ -1584,7 +1584,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 3790,
+     "line": 3787,
      "symbol": null
     }
    ]
@@ -1600,7 +1600,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 4328,
+     "line": 4325,
      "symbol": null
     }
    ]
@@ -1618,7 +1618,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 4381,
+     "line": 4378,
      "symbol": null
     }
    ]
@@ -1634,7 +1634,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 4531,
+     "line": 4528,
      "symbol": null
     }
    ]
@@ -1650,7 +1650,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 5148,
+     "line": 5145,
      "symbol": null
     }
    ]
@@ -1666,7 +1666,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 5152,
+     "line": 5149,
      "symbol": null
     }
    ]
@@ -1682,7 +1682,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 5156,
+     "line": 5153,
      "symbol": null
     }
    ]
@@ -1698,7 +1698,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 5205,
+     "line": 5202,
      "symbol": null
     }
    ]
@@ -1714,7 +1714,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 5215,
+     "line": 5212,
      "symbol": null
     }
    ]
@@ -1730,7 +1730,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 5245,
+     "line": 5242,
      "symbol": null
     }
    ]
@@ -1746,7 +1746,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 5359,
+     "line": 5356,
      "symbol": null
     }
    ]
@@ -1762,7 +1762,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 5408,
+     "line": 5405,
      "symbol": null
     }
    ]
@@ -1778,7 +1778,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 5438,
+     "line": 5435,
      "symbol": null
     }
    ]
@@ -1794,7 +1794,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 5512,
+     "line": 5509,
      "symbol": null
     }
    ]
@@ -1810,7 +1810,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 5653,
+     "line": 5650,
      "symbol": null
     }
    ]
@@ -1826,7 +1826,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 5710,
+     "line": 5707,
      "symbol": null
     }
    ]
@@ -1842,7 +1842,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 5732,
+     "line": 5729,
      "symbol": null
     }
    ]
@@ -1858,7 +1858,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 5784,
+     "line": 5781,
      "symbol": null
     }
    ]
@@ -1874,7 +1874,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 5851,
+     "line": 5848,
      "symbol": null
     }
    ]
@@ -1890,7 +1890,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 5863,
+     "line": 5860,
      "symbol": null
     }
    ]
@@ -1906,7 +1906,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 6212,
+     "line": 6209,
      "symbol": null
     }
    ]
@@ -1922,7 +1922,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 6366,
+     "line": 6365,
      "symbol": null
     }
    ]
@@ -1938,7 +1938,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 6699,
+     "line": 6698,
      "symbol": null
     }
    ]
@@ -1954,7 +1954,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 6945,
+     "line": 6944,
      "symbol": null
     }
    ]
@@ -1970,7 +1970,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 7061,
+     "line": 7060,
      "symbol": null
     }
    ]
@@ -2220,7 +2220,7 @@
    "evidence": [
     {
      "file": "apps/api/src/application-draft-routes.ts",
-     "line": 54,
+     "line": 73,
      "symbol": null
     }
    ]
@@ -2236,7 +2236,7 @@
    "evidence": [
     {
      "file": "apps/api/src/application-draft-routes.ts",
-     "line": 201,
+     "line": 221,
      "symbol": null
     }
    ]
@@ -3615,7 +3615,9 @@
     "TEST-143",
     "TEST-145",
     "TEST-151",
-    "TEST-161"
+    "TEST-161",
+    "TEST-308",
+    "TEST-309"
    ],
    "durability": "stateless",
    "rate_limit_override": true
@@ -3662,7 +3664,8 @@
    "error_ids": [],
    "tests": [
     "TEST-087",
-    "TEST-161"
+    "TEST-161",
+    "TEST-308"
    ],
    "durability": "stateless",
    "rate_limit_override": true
@@ -3721,7 +3724,9 @@
     "TEST-143",
     "TEST-145",
     "TEST-151",
-    "TEST-161"
+    "TEST-161",
+    "TEST-308",
+    "TEST-309"
    ],
    "durability": "stateless",
    "rate_limit_override": true
@@ -4011,7 +4016,10 @@
     "TEST-296",
     "TEST-297",
     "TEST-298",
-    "TEST-301"
+    "TEST-301",
+    "TEST-310",
+    "TEST-311",
+    "TEST-312"
    ],
    "durability": "durable",
    "rate_limit_override": false
@@ -4123,7 +4131,8 @@
     "TEST-289",
     "TEST-295",
     "TEST-296",
-    "TEST-297"
+    "TEST-297",
+    "TEST-312"
    ],
    "durability": "durable",
    "rate_limit_override": false
@@ -4497,7 +4506,10 @@
     "TEST-209",
     "TEST-233",
     "TEST-241",
-    "TEST-242"
+    "TEST-242",
+    "TEST-310",
+    "TEST-311",
+    "TEST-312"
    ],
    "durability": "durable",
    "rate_limit_override": false
@@ -5676,7 +5688,8 @@
     "TEST-275",
     "TEST-283",
     "TEST-298",
-    "TEST-301"
+    "TEST-301",
+    "TEST-314"
    ],
    "durability": "durable",
    "rate_limit_override": false
@@ -5905,7 +5918,6 @@
     "INT-142"
    ],
    "business_rules": [
-    "RULE-035",
     "RULE-041",
     "RULE-088",
     "RULE-100"
@@ -5980,7 +5992,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 2383,
+     "line": 2380,
      "symbol": "GET /api/v1/applications/my"
     }
    ],
@@ -6044,7 +6056,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 2407,
+     "line": 2404,
      "symbol": "GET /api/v1/applications/:id"
     }
    ],
@@ -6110,7 +6122,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 2436,
+     "line": 2433,
      "symbol": "GET /api/v1/jobs/:id/applications"
     }
    ],
@@ -6170,7 +6182,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 2489,
+     "line": 2486,
      "symbol": "POST /api/v1/applications/:id/transition"
     }
    ],
@@ -6253,7 +6265,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 2698,
+     "line": 2695,
      "symbol": "POST /api/v1/ai/assistant/query"
     }
    ],
@@ -6308,7 +6320,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 2716,
+     "line": 2713,
      "symbol": "GET /api/v1/xp/ledger"
     }
    ],
@@ -6354,7 +6366,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 2743,
+     "line": 2740,
      "symbol": "GET /api/v1/courses"
     }
    ],
@@ -6388,7 +6400,8 @@
     "TEST-145",
     "TEST-170",
     "TEST-175",
-    "TEST-248"
+    "TEST-248",
+    "TEST-310"
    ],
    "durability": "durable",
    "rate_limit_override": false
@@ -6407,7 +6420,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 2775,
+     "line": 2772,
      "symbol": "POST /api/v1/courses"
     }
    ],
@@ -6463,7 +6476,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 2830,
+     "line": 2827,
      "symbol": "GET /api/v1/courses/:id"
     }
    ],
@@ -6532,7 +6545,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 2873,
+     "line": 2870,
      "symbol": "POST /api/v1/courses/:id/modules"
     }
    ],
@@ -6587,7 +6600,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 2919,
+     "line": 2916,
      "symbol": "POST /api/v1/modules/:id/lessons"
     }
    ],
@@ -6643,7 +6656,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 2980,
+     "line": 2977,
      "symbol": "POST /api/v1/courses/:id/publish"
     }
    ],
@@ -6696,7 +6709,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 3027,
+     "line": 3024,
      "symbol": "POST /api/v1/courses/:id/enroll"
     }
    ],
@@ -6766,7 +6779,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 3061,
+     "line": 3058,
      "symbol": "GET /api/v1/courses/:id/progress"
     }
    ],
@@ -6826,7 +6839,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 3113,
+     "line": 3110,
      "symbol": "POST /api/v1/lessons/:id/complete"
     }
    ],
@@ -6903,7 +6916,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 3271,
+     "line": 3268,
      "symbol": "GET /api/v1/certificates/:certificateNumber"
     }
    ],
@@ -6958,7 +6971,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 3294,
+     "line": 3291,
      "symbol": "GET /api/v1/verify/:hash"
     }
    ],
@@ -7023,7 +7036,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 3342,
+     "line": 3339,
      "symbol": "GET /api/v1/certificates/verify/:hash"
     }
    ],
@@ -7077,7 +7090,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 3364,
+     "line": 3361,
      "symbol": "GET /api/v1/certificates/my"
     }
    ],
@@ -7134,7 +7147,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 3389,
+     "line": 3386,
      "symbol": "POST /api/v1/certificates/:certificateNumber/revoke"
     }
    ],
@@ -7199,7 +7212,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 3563,
+     "line": 3560,
      "symbol": "GET /api/v1/threads"
     }
    ],
@@ -7257,7 +7270,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 3595,
+     "line": 3592,
      "symbol": "POST /api/v1/threads"
     }
    ],
@@ -7331,7 +7344,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 3686,
+     "line": 3683,
      "symbol": "GET /api/v1/threads/:id"
     }
    ],
@@ -7397,7 +7410,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 3729,
+     "line": 3726,
      "symbol": "POST /api/v1/threads/:id/messages"
     }
    ],
@@ -7469,7 +7482,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 3790,
+     "line": 3787,
      "symbol": "POST /api/v1/threads/:id/read"
     }
    ],
@@ -7539,7 +7552,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 4328,
+     "line": 4325,
      "symbol": "GET /api/v1/settings"
     }
    ],
@@ -7601,7 +7614,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 4338,
+     "line": 4335,
      "symbol": "PATCH /api/v1/settings"
     }
    ],
@@ -7672,7 +7685,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 4381,
+     "line": 4378,
      "symbol": "POST /api/v1/settings/export"
     }
    ],
@@ -7724,7 +7737,8 @@
     "TEST-151",
     "TEST-171",
     "TEST-275",
-    "TEST-278"
+    "TEST-278",
+    "TEST-309"
    ],
    "durability": "ephemeral",
    "rate_limit_override": false
@@ -7743,7 +7757,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 4521,
+     "line": 4518,
      "symbol": "GET /api/v1/settings/export/latest"
     }
    ],
@@ -7793,7 +7807,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 4531,
+     "line": 4528,
      "symbol": "POST /api/v1/settings/erasure/request"
     }
    ],
@@ -7851,7 +7865,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 4558,
+     "line": 4555,
      "symbol": "GET /api/v1/settings/erasure/status"
     }
    ],
@@ -7901,7 +7915,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 4573,
+     "line": 4570,
      "symbol": "POST /api/v1/settings/erasure/cancel"
     }
    ],
@@ -7971,7 +7985,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 4920,
+     "line": 4917,
      "symbol": "POST /api/v1/settings/erasure/execute"
     }
    ],
@@ -8069,7 +8083,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 5148,
+     "line": 5145,
      "symbol": "POST /api/v1/billing/checkout [disabled-mode]"
     }
    ],
@@ -8098,7 +8112,8 @@
    "error_ids": [],
    "tests": [
     "TEST-134",
-    "TEST-149"
+    "TEST-149",
+    "TEST-310"
    ],
    "durability": "durable",
    "rate_limit_override": false
@@ -8118,7 +8133,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 5152,
+     "line": 5149,
      "symbol": "POST /api/v1/billing/portal [disabled-mode]"
     }
    ],
@@ -8145,7 +8160,9 @@
    "permissions": [],
    "state_transitions": [],
    "error_ids": [],
-   "tests": [],
+   "tests": [
+    "TEST-310"
+   ],
    "durability": "durable",
    "rate_limit_override": false
   },
@@ -8164,7 +8181,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 5156,
+     "line": 5153,
      "symbol": "POST /api/v1/billing/stripe-webhook [disabled-mode]"
     }
    ],
@@ -8199,7 +8216,8 @@
    "tests": [
     "TEST-134",
     "TEST-145",
-    "TEST-149"
+    "TEST-149",
+    "TEST-310"
    ],
    "durability": "durable",
    "rate_limit_override": false
@@ -8217,7 +8235,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 5205,
+     "line": 5202,
      "symbol": "GET /api/v1/billing/plans"
     }
    ],
@@ -8270,7 +8288,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 5215,
+     "line": 5212,
      "symbol": "GET /api/v1/billing/subscription"
     }
    ],
@@ -8328,7 +8346,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 5245,
+     "line": 5242,
      "symbol": "POST /api/v1/billing/subscribe"
     }
    ],
@@ -8390,7 +8408,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 5359,
+     "line": 5356,
      "symbol": "POST /api/v1/billing/cancel"
     }
    ],
@@ -8448,7 +8466,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 5408,
+     "line": 5405,
      "symbol": "GET /api/v1/billing/invoices"
     }
    ],
@@ -8499,7 +8517,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 5438,
+     "line": 5435,
      "symbol": "POST /api/v1/billing/webhook"
     }
    ],
@@ -8540,7 +8558,8 @@
     "TEST-092",
     "TEST-141",
     "TEST-145",
-    "TEST-183"
+    "TEST-183",
+    "TEST-310"
    ],
    "durability": "durable",
    "rate_limit_override": false
@@ -8558,7 +8577,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 5512,
+     "line": 5509,
      "symbol": "GET /api/v1/admin/users"
     }
    ],
@@ -8612,7 +8631,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 5548,
+     "line": 5545,
      "symbol": "PATCH /api/v1/admin/users/:id/status"
     }
    ],
@@ -8662,7 +8681,8 @@
     "TEST-146",
     "TEST-150",
     "TEST-183",
-    "TEST-205"
+    "TEST-205",
+    "TEST-312"
    ],
    "durability": "durable",
    "rate_limit_override": false
@@ -8681,7 +8701,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 5607,
+     "line": 5604,
      "symbol": "PATCH /api/v1/admin/users/:id/roles"
     }
    ],
@@ -8731,7 +8751,8 @@
     "TEST-183",
     "TEST-193",
     "TEST-275",
-    "TEST-299"
+    "TEST-299",
+    "TEST-312"
    ],
    "durability": "durable",
    "rate_limit_override": false
@@ -8750,7 +8771,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 5653,
+     "line": 5650,
      "symbol": "GET /api/v1/admin/feature-flags"
     }
    ],
@@ -8802,7 +8823,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 5665,
+     "line": 5662,
      "symbol": "PUT /api/v1/admin/feature-flags/:key"
     }
    ],
@@ -8841,7 +8862,8 @@
    "tests": [
     "TEST-083",
     "TEST-183",
-    "TEST-240"
+    "TEST-240",
+    "TEST-312"
    ],
    "durability": "durable",
    "rate_limit_override": false
@@ -8859,7 +8881,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 5710,
+     "line": 5707,
      "symbol": "GET /api/v1/admin/audit-logs"
     }
    ],
@@ -8914,7 +8936,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 5732,
+     "line": 5729,
      "symbol": "GET /api/v1/admin/health-diagnostics"
     }
    ],
@@ -8974,7 +8996,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 5784,
+     "line": 5781,
      "symbol": "POST /api/v1/admin/maintenance"
     }
    ],
@@ -9036,7 +9058,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 5851,
+     "line": 5848,
      "symbol": "POST /api/v1/moderation/scan"
     }
    ],
@@ -9089,7 +9111,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 5863,
+     "line": 5860,
      "symbol": "POST /api/v1/moderation/reports"
     }
    ],
@@ -9145,7 +9167,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 5945,
+     "line": 5942,
      "symbol": "GET /api/v1/moderation/reports/my"
     }
    ],
@@ -9196,7 +9218,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 5970,
+     "line": 5967,
      "symbol": "GET /api/v1/moderation/reports"
     }
    ],
@@ -9249,7 +9271,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 5992,
+     "line": 5989,
      "symbol": "GET /api/v1/moderation/reports/:id"
     }
    ],
@@ -9308,7 +9330,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 6012,
+     "line": 6009,
      "symbol": "PATCH /api/v1/moderation/reports/:id/status"
     }
    ],
@@ -9366,7 +9388,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 6036,
+     "line": 6033,
      "symbol": "POST /api/v1/moderation/reports/:id/resolve"
     }
    ],
@@ -9436,7 +9458,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 6174,
+     "line": 6171,
      "symbol": "POST /api/v1/moderation/reports/:id/appeal"
     }
    ],
@@ -9494,7 +9516,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 6212,
+     "line": 6209,
      "symbol": "GET /api/v1/moderation/appeals"
     }
    ],
@@ -9546,7 +9568,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 6221,
+     "line": 6218,
      "symbol": "POST /api/v1/moderation/appeals/:id/review"
     }
    ],
@@ -9568,7 +9590,8 @@
    "interactions": [],
    "business_rules": [
     "RULE-088",
-    "RULE-153"
+    "RULE-153",
+    "RULE-336"
    ],
    "schemas": [
     "SCH-068"
@@ -9606,7 +9629,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 6366,
+     "line": 6365,
      "symbol": "POST /api/v1/candidates/work-history"
     }
    ],
@@ -9682,7 +9705,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 6444,
+     "line": 6443,
      "symbol": "POST /api/v1/candidates/work-history/:id/verify-email"
     }
    ],
@@ -9763,7 +9786,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 6587,
+     "line": 6586,
      "symbol": "POST /api/v1/candidates/work-history/:id/references/request"
     }
    ],
@@ -9842,7 +9865,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 6699,
+     "line": 6698,
      "symbol": "GET /api/v1/references/:refId"
     }
    ],
@@ -9885,7 +9908,8 @@
     "TEST-160",
     "TEST-182",
     "TEST-194",
-    "TEST-236"
+    "TEST-236",
+    "TEST-315"
    ],
    "durability": "durable",
    "rate_limit_override": false
@@ -9903,7 +9927,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 6735,
+     "line": 6734,
      "symbol": "POST /api/v1/candidates/work-history/references/:refId/submit"
     }
    ],
@@ -9984,7 +10008,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 6896,
+     "line": 6895,
      "symbol": "GET /api/v1/candidates/:candidateId/work-history"
     }
    ],
@@ -10050,7 +10074,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 6945,
+     "line": 6944,
      "symbol": "GET /api/v1/candidates/:candidateId/work-history-graph"
     }
    ],
@@ -10102,7 +10126,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 6989,
+     "line": 6988,
      "symbol": "DELETE /api/v1/candidates/work-history/:id"
     }
    ],
@@ -10165,7 +10189,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 7061,
+     "line": 7060,
      "symbol": "GET /api/v1/internal/worker-jobs"
     }
    ],
@@ -10279,7 +10303,8 @@
    ],
    "tests": [
     "TEST-134",
-    "TEST-149"
+    "TEST-149",
+    "TEST-310"
    ],
    "durability": "durable",
    "rate_limit_override": false
@@ -10332,7 +10357,9 @@
    "error_ids": [
     "ERR-256"
    ],
-   "tests": [],
+   "tests": [
+    "TEST-310"
+   ],
    "durability": "durable",
    "rate_limit_override": false
   },
@@ -10381,7 +10408,8 @@
    "tests": [
     "TEST-134",
     "TEST-145",
-    "TEST-149"
+    "TEST-149",
+    "TEST-310"
    ],
    "durability": "durable",
    "rate_limit_override": false
@@ -10921,7 +10949,8 @@
    "tests": [
     "TEST-084",
     "TEST-118",
-    "TEST-191"
+    "TEST-191",
+    "TEST-309"
    ],
    "durability": "ephemeral",
    "rate_limit_override": false
@@ -11719,7 +11748,7 @@
    "evidence": [
     {
      "file": "apps/api/src/application-draft-routes.ts",
-     "line": 54,
+     "line": 73,
      "symbol": "PUT /api/v1/jobs/:jobId/draft"
     }
    ],
@@ -11779,7 +11808,7 @@
    "evidence": [
     {
      "file": "apps/api/src/application-draft-routes.ts",
-     "line": 121,
+     "line": 141,
      "symbol": "GET /api/v1/jobs/:jobId/draft"
     }
    ],
@@ -11836,7 +11865,7 @@
    "evidence": [
     {
      "file": "apps/api/src/application-draft-routes.ts",
-     "line": 145,
+     "line": 165,
      "symbol": "DELETE /api/v1/jobs/:jobId/draft"
     }
    ],
@@ -11890,7 +11919,7 @@
    "evidence": [
     {
      "file": "apps/api/src/application-draft-routes.ts",
-     "line": 168,
+     "line": 188,
      "symbol": "POST /api/v1/jobs/:jobId/draft/restore"
     }
    ],
@@ -11948,7 +11977,7 @@
    "evidence": [
     {
      "file": "apps/api/src/application-draft-routes.ts",
-     "line": 201,
+     "line": 221,
      "symbol": "GET /api/v1/applications/drafts"
     }
    ],
@@ -11969,6 +11998,7 @@
    "components": [],
    "interactions": [],
    "business_rules": [
+    "RULE-035",
     "RULE-088"
    ],
    "schemas": [],
@@ -21796,7 +21826,7 @@
     },
     {
      "route": "POST /api/v1/settings/erasure/execute",
-     "line": 4988
+     "line": 4985
     }
    ]
   },
@@ -21904,35 +21934,35 @@
     },
     {
      "route": "GET /api/v1/applications/my",
-     "line": 2387
+     "line": 2384
     },
     {
      "route": "GET /api/v1/courses/:id/progress",
-     "line": 3073
+     "line": 3070
     },
     {
      "route": "POST /api/v1/lessons/:id/complete",
-     "line": 3135
+     "line": 3132
     },
     {
      "route": "GET /api/v1/certificates/my",
-     "line": 3368
+     "line": 3365
     },
     {
      "route": "GET /api/v1/threads",
-     "line": 3567
+     "line": 3564
     },
     {
      "route": "GET /api/v1/threads/:id",
-     "line": 3692
+     "line": 3689
     },
     {
      "route": "POST /api/v1/threads/:id/messages",
-     "line": 3735
+     "line": 3732
     },
     {
      "route": "POST /api/v1/threads/:id/read",
-     "line": 3796
+     "line": 3793
     },
     {
      "route": "GET /api/v1/notifications",
@@ -22006,7 +22036,7 @@
     },
     {
      "route": "POST /api/v1/candidates/work-history/references/:refId/submit",
-     "line": 6879
+     "line": 6878
     },
     {
      "route": "GET /api/v1/activity/users/:userId/score",
@@ -22072,7 +22102,7 @@
     },
     {
      "route": "POST /api/v1/courses",
-     "line": 2816
+     "line": 2813
     },
     {
      "route": "POST /api/v1/challenges",
@@ -22458,7 +22488,7 @@
     },
     {
      "route": "GET /api/v1/jobs/:id/applications",
-     "line": 2444
+     "line": 2441
     }
    ]
   },
@@ -22523,7 +22553,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 2414,
+     "line": 2411,
      "symbol": null
     }
    ],
@@ -22533,7 +22563,7 @@
    "sites": [
     {
      "route": "GET /api/v1/applications/:id",
-     "line": 2414
+     "line": 2411
     }
    ]
   },
@@ -22548,7 +22578,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 2424,
+     "line": 2421,
      "symbol": null
     }
    ],
@@ -22558,7 +22588,7 @@
    "sites": [
     {
      "route": "GET /api/v1/applications/:id",
-     "line": 2424
+     "line": 2421
     }
    ]
   },
@@ -22573,7 +22603,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 2451,
+     "line": 2448,
      "symbol": null
     }
    ],
@@ -22583,7 +22613,7 @@
    "sites": [
     {
      "route": "GET /api/v1/jobs/:id/applications",
-     "line": 2451
+     "line": 2448
     }
    ]
   },
@@ -22598,7 +22628,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 2498,
+     "line": 2495,
      "symbol": null
     }
    ],
@@ -22608,7 +22638,7 @@
    "sites": [
     {
      "route": "POST /api/v1/applications/:id/transition",
-     "line": 2498
+     "line": 2495
     },
     {
      "route": "POST /api/v1/applications/:id/feedback",
@@ -22635,7 +22665,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 2781,
+     "line": 2778,
      "symbol": null
     }
    ],
@@ -22645,7 +22675,7 @@
    "sites": [
     {
      "route": "POST /api/v1/courses",
-     "line": 2781
+     "line": 2778
     }
    ]
   },
@@ -22660,7 +22690,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 2788,
+     "line": 2785,
      "symbol": null
     }
    ],
@@ -22670,15 +22700,15 @@
    "sites": [
     {
      "route": "POST /api/v1/courses",
-     "line": 2788
+     "line": 2785
     },
     {
      "route": "POST /api/v1/courses/:id/enroll",
-     "line": 3039
+     "line": 3036
     },
     {
      "route": "POST /api/v1/threads",
-     "line": 3599
+     "line": 3596
     }
    ]
   },
@@ -22693,7 +22723,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 2793,
+     "line": 2790,
      "symbol": null
     }
    ],
@@ -22703,7 +22733,7 @@
    "sites": [
     {
      "route": "POST /api/v1/courses",
-     "line": 2793
+     "line": 2790
     }
    ]
   },
@@ -22718,7 +22748,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 2836,
+     "line": 2833,
      "symbol": null
     }
    ],
@@ -22728,11 +22758,11 @@
    "sites": [
     {
      "route": "GET /api/v1/courses/:id",
-     "line": 2836
+     "line": 2833
     },
     {
      "route": "GET /api/v1/courses/:id",
-     "line": 2845
+     "line": 2842
     }
    ]
   },
@@ -22747,7 +22777,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 2880,
+     "line": 2877,
      "symbol": null
     }
    ],
@@ -22757,19 +22787,19 @@
    "sites": [
     {
      "route": "POST /api/v1/courses/:id/modules",
-     "line": 2880
+     "line": 2877
     },
     {
      "route": "POST /api/v1/courses/:id/publish",
-     "line": 2987
+     "line": 2984
     },
     {
      "route": "POST /api/v1/courses/:id/enroll",
-     "line": 3034
+     "line": 3031
     },
     {
      "route": "GET /api/v1/courses/:id/progress",
-     "line": 3068
+     "line": 3065
     }
    ]
   },
@@ -22784,7 +22814,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 2885,
+     "line": 2882,
      "symbol": null
     }
    ],
@@ -22794,7 +22824,7 @@
    "sites": [
     {
      "route": "POST /api/v1/courses/:id/modules",
-     "line": 2885
+     "line": 2882
     }
    ]
   },
@@ -22809,7 +22839,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 2896,
+     "line": 2893,
      "symbol": null
     }
    ],
@@ -22819,7 +22849,7 @@
    "sites": [
     {
      "route": "POST /api/v1/courses/:id/modules",
-     "line": 2896
+     "line": 2893
     }
    ]
   },
@@ -22834,7 +22864,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 2926,
+     "line": 2923,
      "symbol": null
     }
    ],
@@ -22844,7 +22874,7 @@
    "sites": [
     {
      "route": "POST /api/v1/modules/:id/lessons",
-     "line": 2926
+     "line": 2923
     }
    ]
   },
@@ -22859,7 +22889,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 2935,
+     "line": 2932,
      "symbol": null
     }
    ],
@@ -22869,7 +22899,7 @@
    "sites": [
     {
      "route": "POST /api/v1/modules/:id/lessons",
-     "line": 2935
+     "line": 2932
     }
    ]
   },
@@ -22884,7 +22914,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 2943,
+     "line": 2940,
      "symbol": null
     }
    ],
@@ -22894,7 +22924,7 @@
    "sites": [
     {
      "route": "POST /api/v1/modules/:id/lessons",
-     "line": 2943
+     "line": 2940
     }
    ]
   },
@@ -22909,7 +22939,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 2953,
+     "line": 2950,
      "symbol": null
     }
    ],
@@ -22919,7 +22949,7 @@
    "sites": [
     {
      "route": "POST /api/v1/modules/:id/lessons",
-     "line": 2953
+     "line": 2950
     }
    ]
   },
@@ -22934,7 +22964,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 2992,
+     "line": 2989,
      "symbol": null
     }
    ],
@@ -22944,7 +22974,7 @@
    "sites": [
     {
      "route": "POST /api/v1/courses/:id/publish",
-     "line": 2992
+     "line": 2989
     }
    ]
   },
@@ -22959,7 +22989,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 3006,
+     "line": 3003,
      "symbol": null
     }
    ],
@@ -22969,7 +22999,7 @@
    "sites": [
     {
      "route": "POST /api/v1/courses/:id/publish",
-     "line": 3006
+     "line": 3003
     }
    ]
   },
@@ -22984,7 +23014,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 3044,
+     "line": 3041,
      "symbol": null
     }
    ],
@@ -22994,7 +23024,7 @@
    "sites": [
     {
      "route": "POST /api/v1/courses/:id/enroll",
-     "line": 3044
+     "line": 3041
     }
    ]
   },
@@ -23009,7 +23039,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 3120,
+     "line": 3117,
      "symbol": null
     }
    ],
@@ -23019,7 +23049,7 @@
    "sites": [
     {
      "route": "POST /api/v1/lessons/:id/complete",
-     "line": 3120
+     "line": 3117
     }
    ]
   },
@@ -23034,7 +23064,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 3125,
+     "line": 3122,
      "symbol": null
     }
    ],
@@ -23044,7 +23074,7 @@
    "sites": [
     {
      "route": "POST /api/v1/lessons/:id/complete",
-     "line": 3125
+     "line": 3122
     }
    ]
   },
@@ -23059,7 +23089,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 3130,
+     "line": 3127,
      "symbol": null
     }
    ],
@@ -23069,7 +23099,7 @@
    "sites": [
     {
      "route": "POST /api/v1/lessons/:id/complete",
-     "line": 3130
+     "line": 3127
     }
    ]
   },
@@ -23084,7 +23114,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 3140,
+     "line": 3137,
      "symbol": null
     }
    ],
@@ -23094,7 +23124,7 @@
    "sites": [
     {
      "route": "POST /api/v1/lessons/:id/complete",
-     "line": 3140
+     "line": 3137
     }
    ]
   },
@@ -23109,7 +23139,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 3277,
+     "line": 3274,
      "symbol": null
     }
    ],
@@ -23119,11 +23149,11 @@
    "sites": [
     {
      "route": "GET /api/v1/certificates/:certificateNumber",
-     "line": 3277
+     "line": 3274
     },
     {
      "route": "POST /api/v1/certificates/:certificateNumber/revoke",
-     "line": 3396
+     "line": 3393
     }
    ]
   },
@@ -23138,7 +23168,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 3334,
+     "line": 3331,
      "symbol": null
     }
    ],
@@ -23148,7 +23178,7 @@
    "sites": [
     {
      "route": "GET /api/v1/verify/:hash",
-     "line": 3334
+     "line": 3331
     }
    ]
   },
@@ -23163,7 +23193,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 3348,
+     "line": 3345,
      "symbol": null
     }
    ],
@@ -23173,7 +23203,7 @@
    "sites": [
     {
      "route": "GET /api/v1/certificates/verify/:hash",
-     "line": 3348
+     "line": 3345
     }
    ]
   },
@@ -23188,7 +23218,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 3605,
+     "line": 3602,
      "symbol": null
     }
    ],
@@ -23198,7 +23228,7 @@
    "sites": [
     {
      "route": "POST /api/v1/threads",
-     "line": 3605
+     "line": 3602
     }
    ]
   },
@@ -23213,7 +23243,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 3608,
+     "line": 3605,
      "symbol": null
     }
    ],
@@ -23223,7 +23253,7 @@
    "sites": [
     {
      "route": "POST /api/v1/threads",
-     "line": 3608
+     "line": 3605
     }
    ]
   },
@@ -23238,7 +23268,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 3614,
+     "line": 3611,
      "symbol": null
     }
    ],
@@ -23248,7 +23278,7 @@
    "sites": [
     {
      "route": "POST /api/v1/threads",
-     "line": 3614
+     "line": 3611
     }
    ]
   },
@@ -23263,7 +23293,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 3698,
+     "line": 3695,
      "symbol": null
     }
    ],
@@ -23273,15 +23303,15 @@
    "sites": [
     {
      "route": "GET /api/v1/threads/:id",
-     "line": 3698
+     "line": 3695
     },
     {
      "route": "POST /api/v1/threads/:id/messages",
-     "line": 3741
+     "line": 3738
     },
     {
      "route": "POST /api/v1/threads/:id/read",
-     "line": 3802
+     "line": 3799
     }
    ]
   },
@@ -23296,7 +23326,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 3860,
+     "line": 3857,
      "symbol": null
     }
    ],
@@ -23306,11 +23336,11 @@
    "sites": [
     {
      "route": "POST /api/v1/threads/:id/read",
-     "line": 3860
+     "line": 3857
     },
     {
      "route": "POST /api/v1/threads/:id/read",
-     "line": 3864
+     "line": 3861
     }
    ]
   },
@@ -23325,7 +23355,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 4109,
+     "line": 4106,
      "symbol": null
     }
    ],
@@ -23335,7 +23365,7 @@
    "sites": [
     {
      "route": "POST /api/v1/threads/:id/read",
-     "line": 4109
+     "line": 4106
     }
    ]
   },
@@ -23350,7 +23380,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 4112,
+     "line": 4109,
      "symbol": null
     }
    ],
@@ -23360,7 +23390,7 @@
    "sites": [
     {
      "route": "POST /api/v1/threads/:id/read",
-     "line": 4112
+     "line": 4109
     }
    ]
   },
@@ -23375,7 +23405,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 4345,
+     "line": 4342,
      "symbol": null
     }
    ],
@@ -23385,7 +23415,7 @@
    "sites": [
     {
      "route": "PATCH /api/v1/settings",
-     "line": 4345
+     "line": 4342
     }
    ]
   },
@@ -23400,7 +23430,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 4385,
+     "line": 4382,
      "symbol": null
     }
    ],
@@ -23410,7 +23440,7 @@
    "sites": [
     {
      "route": "POST /api/v1/settings/export",
-     "line": 4385
+     "line": 4382
     }
    ]
   },
@@ -23425,7 +23455,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 4395,
+     "line": 4392,
      "symbol": null
     }
    ],
@@ -23435,7 +23465,7 @@
    "sites": [
     {
      "route": "POST /api/v1/settings/export",
-     "line": 4395
+     "line": 4392
     }
    ]
   },
@@ -23450,7 +23480,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 4980,
+     "line": 4977,
      "symbol": null
     }
    ],
@@ -23460,7 +23490,7 @@
    "sites": [
     {
      "route": "POST /api/v1/settings/erasure/execute",
-     "line": 4980
+     "line": 4977
     }
    ]
   },
@@ -23475,7 +23505,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 4996,
+     "line": 4993,
      "symbol": null
     }
    ],
@@ -23485,7 +23515,7 @@
    "sites": [
     {
      "route": "POST /api/v1/settings/erasure/execute",
-     "line": 4996
+     "line": 4993
     }
    ]
   },
@@ -23500,7 +23530,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 5140,
+     "line": 5137,
      "symbol": null
     }
    ],
@@ -23510,7 +23540,7 @@
    "sites": [
     {
      "route": "POST /api/v1/settings/erasure/execute",
-     "line": 5140
+     "line": 5137
     }
    ]
   },
@@ -23525,7 +23555,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 5253,
+     "line": 5250,
      "symbol": null
     }
    ],
@@ -23535,7 +23565,7 @@
    "sites": [
     {
      "route": "POST /api/v1/billing/subscribe",
-     "line": 5253
+     "line": 5250
     }
    ]
   },
@@ -23550,7 +23580,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 5262,
+     "line": 5259,
      "symbol": null
     }
    ],
@@ -23560,7 +23590,7 @@
    "sites": [
     {
      "route": "POST /api/v1/billing/subscribe",
-     "line": 5262
+     "line": 5259
     }
    ]
   },
@@ -23575,7 +23605,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 5279,
+     "line": 5276,
      "symbol": null
     }
    ],
@@ -23585,7 +23615,7 @@
    "sites": [
     {
      "route": "POST /api/v1/billing/subscribe",
-     "line": 5279
+     "line": 5276
     }
    ]
   },
@@ -23600,7 +23630,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 5298,
+     "line": 5295,
      "symbol": null
     }
    ],
@@ -23610,7 +23640,7 @@
    "sites": [
     {
      "route": "POST /api/v1/billing/subscribe",
-     "line": 5298
+     "line": 5295
     }
    ]
   },
@@ -23625,7 +23655,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 5365,
+     "line": 5362,
      "symbol": null
     }
    ],
@@ -23635,7 +23665,7 @@
    "sites": [
     {
      "route": "POST /api/v1/billing/cancel",
-     "line": 5365
+     "line": 5362
     }
    ]
   },
@@ -23650,7 +23680,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 5375,
+     "line": 5372,
      "symbol": null
     }
    ],
@@ -23660,7 +23690,7 @@
    "sites": [
     {
      "route": "POST /api/v1/billing/cancel",
-     "line": 5375
+     "line": 5372
     }
    ]
   },
@@ -23675,7 +23705,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 5440,
+     "line": 5437,
      "symbol": null
     }
    ],
@@ -23685,7 +23715,7 @@
    "sites": [
     {
      "route": "POST /api/v1/billing/webhook",
-     "line": 5440
+     "line": 5437
     }
    ]
   },
@@ -23700,7 +23730,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 5459,
+     "line": 5456,
      "symbol": null
     }
    ],
@@ -23710,7 +23740,7 @@
    "sites": [
     {
      "route": "POST /api/v1/billing/webhook",
-     "line": 5459
+     "line": 5456
     }
    ]
   },
@@ -23725,7 +23755,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 5467,
+     "line": 5464,
      "symbol": null
     }
    ],
@@ -23735,7 +23765,7 @@
    "sites": [
     {
      "route": "POST /api/v1/billing/webhook",
-     "line": 5467
+     "line": 5464
     }
    ]
   },
@@ -23750,7 +23780,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 5557,
+     "line": 5554,
      "symbol": null
     }
    ],
@@ -23760,11 +23790,11 @@
    "sites": [
     {
      "route": "PATCH /api/v1/admin/users/:id/status",
-     "line": 5557
+     "line": 5554
     },
     {
      "route": "PATCH /api/v1/admin/users/:id/roles",
-     "line": 5616
+     "line": 5613
     }
    ]
   },
@@ -23779,7 +23809,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 5999,
+     "line": 5996,
      "symbol": null
     }
    ],
@@ -23789,19 +23819,19 @@
    "sites": [
     {
      "route": "GET /api/v1/moderation/reports/:id",
-     "line": 5999
+     "line": 5996
     },
     {
      "route": "PATCH /api/v1/moderation/reports/:id/status",
-     "line": 6021
+     "line": 6018
     },
     {
      "route": "POST /api/v1/moderation/reports/:id/resolve",
-     "line": 6045
+     "line": 6042
     },
     {
      "route": "POST /api/v1/moderation/reports/:id/appeal",
-     "line": 6183
+     "line": 6180
     }
    ]
   },
@@ -23816,7 +23846,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 6004,
+     "line": 6001,
      "symbol": null
     }
    ],
@@ -23826,7 +23856,7 @@
    "sites": [
     {
      "route": "GET /api/v1/moderation/reports/:id",
-     "line": 6004
+     "line": 6001
     }
    ]
   },
@@ -23841,7 +23871,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 6050,
+     "line": 6047,
      "symbol": null
     }
    ],
@@ -23851,7 +23881,7 @@
    "sites": [
     {
      "route": "POST /api/v1/moderation/reports/:id/resolve",
-     "line": 6050
+     "line": 6047
     }
    ]
   },
@@ -23866,7 +23896,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 6060,
+     "line": 6057,
      "symbol": null
     }
    ],
@@ -23876,7 +23906,7 @@
    "sites": [
     {
      "route": "POST /api/v1/moderation/reports/:id/resolve",
-     "line": 6060
+     "line": 6057
     }
    ]
   },
@@ -23891,7 +23921,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 6075,
+     "line": 6072,
      "symbol": null
     }
    ],
@@ -23901,7 +23931,7 @@
    "sites": [
     {
      "route": "POST /api/v1/moderation/reports/:id/resolve",
-     "line": 6075
+     "line": 6072
     }
    ]
   },
@@ -23916,7 +23946,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 6098,
+     "line": 6095,
      "symbol": null
     }
    ],
@@ -23926,7 +23956,7 @@
    "sites": [
     {
      "route": "POST /api/v1/moderation/reports/:id/resolve",
-     "line": 6098
+     "line": 6095
     }
    ]
   },
@@ -23941,7 +23971,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 6190,
+     "line": 6187,
      "symbol": null
     }
    ],
@@ -23951,7 +23981,7 @@
    "sites": [
     {
      "route": "POST /api/v1/moderation/reports/:id/appeal",
-     "line": 6190
+     "line": 6187
     }
    ]
   },
@@ -23966,7 +23996,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 6230,
+     "line": 6227,
      "symbol": null
     }
    ],
@@ -23976,7 +24006,7 @@
    "sites": [
     {
      "route": "POST /api/v1/moderation/appeals/:id/review",
-     "line": 6230
+     "line": 6227
     }
    ]
   },
@@ -23991,7 +24021,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 6387,
+     "line": 6386,
      "symbol": null
     }
    ],
@@ -24001,7 +24031,7 @@
    "sites": [
     {
      "route": "POST /api/v1/candidates/work-history",
-     "line": 6387
+     "line": 6386
     }
    ]
   },
@@ -24016,7 +24046,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 6453,
+     "line": 6452,
      "symbol": null
     }
    ],
@@ -24026,15 +24056,15 @@
    "sites": [
     {
      "route": "POST /api/v1/candidates/work-history/:id/verify-email",
-     "line": 6453
+     "line": 6452
     },
     {
      "route": "POST /api/v1/candidates/work-history/:id/references/request",
-     "line": 6612
+     "line": 6611
     },
     {
      "route": "DELETE /api/v1/candidates/work-history/:id",
-     "line": 6996
+     "line": 6995
     }
    ]
   },
@@ -24049,7 +24079,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 6457,
+     "line": 6456,
      "symbol": null
     }
    ],
@@ -24059,7 +24089,7 @@
    "sites": [
     {
      "route": "POST /api/v1/candidates/work-history/:id/verify-email",
-     "line": 6457
+     "line": 6456
     }
    ]
   },
@@ -24074,7 +24104,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 6476,
+     "line": 6475,
      "symbol": null
     }
    ],
@@ -24084,7 +24114,7 @@
    "sites": [
     {
      "route": "POST /api/v1/candidates/work-history/:id/verify-email",
-     "line": 6476
+     "line": 6475
     }
    ]
   },
@@ -24099,7 +24129,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 6521,
+     "line": 6520,
      "symbol": null
     }
    ],
@@ -24109,7 +24139,7 @@
    "sites": [
     {
      "route": "POST /api/v1/candidates/work-history/:id/verify-email",
-     "line": 6521
+     "line": 6520
     }
    ]
   },
@@ -24124,7 +24154,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 6533,
+     "line": 6532,
      "symbol": null
     }
    ],
@@ -24134,7 +24164,7 @@
    "sites": [
     {
      "route": "POST /api/v1/candidates/work-history/:id/verify-email",
-     "line": 6533
+     "line": 6532
     }
    ]
   },
@@ -24149,7 +24179,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 6540,
+     "line": 6539,
      "symbol": null
     }
    ],
@@ -24159,7 +24189,7 @@
    "sites": [
     {
      "route": "POST /api/v1/candidates/work-history/:id/verify-email",
-     "line": 6540
+     "line": 6539
     }
    ]
   },
@@ -24174,7 +24204,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 6543,
+     "line": 6542,
      "symbol": null
     }
    ],
@@ -24184,7 +24214,7 @@
    "sites": [
     {
      "route": "POST /api/v1/candidates/work-history/:id/verify-email",
-     "line": 6543
+     "line": 6542
     }
    ]
   },
@@ -24199,7 +24229,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 6556,
+     "line": 6555,
      "symbol": null
     }
    ],
@@ -24209,7 +24239,7 @@
    "sites": [
     {
      "route": "POST /api/v1/candidates/work-history/:id/verify-email",
-     "line": 6556
+     "line": 6555
     }
    ]
   },
@@ -24224,7 +24254,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 6616,
+     "line": 6615,
      "symbol": null
     }
    ],
@@ -24234,7 +24264,7 @@
    "sites": [
     {
      "route": "POST /api/v1/candidates/work-history/:id/references/request",
-     "line": 6616
+     "line": 6615
     }
    ]
   },
@@ -24249,7 +24279,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 6623,
+     "line": 6622,
      "symbol": null
     }
    ],
@@ -24259,7 +24289,7 @@
    "sites": [
     {
      "route": "POST /api/v1/candidates/work-history/:id/references/request",
-     "line": 6623
+     "line": 6622
     }
    ]
   },
@@ -24274,7 +24304,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 6687,
+     "line": 6686,
      "symbol": null
     }
    ],
@@ -24284,7 +24314,7 @@
    "sites": [
     {
      "route": "POST /api/v1/candidates/work-history/:id/references/request",
-     "line": 6687
+     "line": 6686
     }
    ]
   },
@@ -24299,7 +24329,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 6714,
+     "line": 6713,
      "symbol": null
     }
    ],
@@ -24309,7 +24339,7 @@
    "sites": [
     {
      "route": "GET /api/v1/references/:refId",
-     "line": 6714
+     "line": 6713
     }
    ]
   },
@@ -24324,7 +24354,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 6744,
+     "line": 6743,
      "symbol": null
     }
    ],
@@ -24334,7 +24364,7 @@
    "sites": [
     {
      "route": "POST /api/v1/candidates/work-history/references/:refId/submit",
-     "line": 6744
+     "line": 6743
     }
    ]
   },
@@ -24349,7 +24379,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 6748,
+     "line": 6747,
      "symbol": null
     }
    ],
@@ -24359,7 +24389,7 @@
    "sites": [
     {
      "route": "POST /api/v1/candidates/work-history/references/:refId/submit",
-     "line": 6748
+     "line": 6747
     }
    ]
   },
@@ -24374,7 +24404,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 6764,
+     "line": 6763,
      "symbol": null
     }
    ],
@@ -24384,7 +24414,7 @@
    "sites": [
     {
      "route": "POST /api/v1/candidates/work-history/references/:refId/submit",
-     "line": 6764
+     "line": 6763
     }
    ]
   },
@@ -24399,7 +24429,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 6865,
+     "line": 6864,
      "symbol": null
     }
    ],
@@ -24409,7 +24439,7 @@
    "sites": [
     {
      "route": "POST /api/v1/candidates/work-history/references/:refId/submit",
-     "line": 6865
+     "line": 6864
     },
     {
      "route": "POST /api/v1/recruiter/talent-pools/:poolId/members",
@@ -24428,7 +24458,7 @@
    "evidence": [
     {
      "file": "apps/api/src/server.ts",
-     "line": 6999,
+     "line": 6998,
      "symbol": null
     }
    ],
@@ -24438,7 +24468,7 @@
    "sites": [
     {
      "route": "DELETE /api/v1/candidates/work-history/:id",
-     "line": 6999
+     "line": 6998
     }
    ]
   },
@@ -25102,7 +25132,7 @@
    "evidence": [
     {
      "file": "apps/api/src/application-draft-routes.ts",
-     "line": 60,
+     "line": 79,
      "symbol": null
     }
    ],
@@ -25112,23 +25142,23 @@
    "sites": [
     {
      "route": "PUT /api/v1/jobs/:jobId/draft",
-     "line": 60
+     "line": 79
     },
     {
      "route": "GET /api/v1/jobs/:jobId/draft",
-     "line": 127
+     "line": 147
     },
     {
      "route": "DELETE /api/v1/jobs/:jobId/draft",
-     "line": 151
+     "line": 171
     },
     {
      "route": "POST /api/v1/jobs/:jobId/draft/restore",
-     "line": 174
+     "line": 194
     },
     {
      "route": "GET /api/v1/applications/drafts",
-     "line": 205
+     "line": 225
     },
     {
      "route": "GET /api/v1/career/transitions/my",
@@ -25147,7 +25177,7 @@
    "evidence": [
     {
      "file": "apps/api/src/application-draft-routes.ts",
-     "line": 66,
+     "line": 85,
      "symbol": null
     }
    ],
@@ -25157,7 +25187,7 @@
    "sites": [
     {
      "route": "PUT /api/v1/jobs/:jobId/draft",
-     "line": 66
+     "line": 85
     },
     {
      "route": "POST /api/v1/jobs/:id/save",
@@ -25176,7 +25206,7 @@
    "evidence": [
     {
      "file": "apps/api/src/application-draft-routes.ts",
-     "line": 82,
+     "line": 101,
      "symbol": null
     }
    ],
@@ -25186,7 +25216,7 @@
    "sites": [
     {
      "route": "PUT /api/v1/jobs/:jobId/draft",
-     "line": 82
+     "line": 101
     }
    ]
   },
@@ -25201,7 +25231,7 @@
    "evidence": [
     {
      "file": "apps/api/src/application-draft-routes.ts",
-     "line": 133,
+     "line": 153,
      "symbol": null
     }
    ],
@@ -25211,15 +25241,15 @@
    "sites": [
     {
      "route": "GET /api/v1/jobs/:jobId/draft",
-     "line": 133
+     "line": 153
     },
     {
      "route": "DELETE /api/v1/jobs/:jobId/draft",
-     "line": 159
+     "line": 179
     },
     {
      "route": "POST /api/v1/jobs/:jobId/draft/restore",
-     "line": 182
+     "line": 202
     }
    ]
   },
@@ -28586,7 +28616,8 @@
     "TEST-213",
     "TEST-217",
     "TEST-220",
-    "TEST-257"
+    "TEST-257",
+    "TEST-313"
    ],
    "loading_state": true,
    "empty_state": false,
@@ -28633,7 +28664,8 @@
    "tests": [
     "TEST-162",
     "TEST-182",
-    "TEST-184"
+    "TEST-184",
+    "TEST-316"
    ],
    "loading_state": true,
    "empty_state": false,
@@ -29022,7 +29054,8 @@
    ],
    "navigates_to": [],
    "tests": [
-    "TEST-182"
+    "TEST-182",
+    "TEST-315"
    ],
    "loading_state": true,
    "empty_state": false,
@@ -30546,7 +30579,7 @@
    "evidence": [
     {
      "file": "apps/web/src/components/ui/Button.tsx",
-     "line": 177,
+     "line": 174,
      "symbol": "Button"
     }
    ],
@@ -30599,7 +30632,7 @@
    "evidence": [
     {
      "file": "apps/web/src/components/ui/Button.tsx",
-     "line": 231,
+     "line": 228,
      "symbol": "ButtonLink"
     }
    ],
@@ -32082,7 +32115,7 @@
    "evidence": [
     {
      "file": "apps/web/src/components/ui/Button.tsx",
-     "line": 203,
+     "line": 200,
      "symbol": "onClick"
     }
    ],
@@ -32103,7 +32136,7 @@
    "evidence": [
     {
      "file": "apps/web/src/components/ui/Input.tsx",
-     "line": 78,
+     "line": 76,
      "symbol": "onFocus"
     }
    ],
@@ -32124,7 +32157,7 @@
    "evidence": [
     {
      "file": "apps/web/src/components/ui/Input.tsx",
-     "line": 82,
+     "line": 80,
      "symbol": "onBlur"
     }
    ],
@@ -35257,7 +35290,7 @@
    "evidence": [
     {
      "file": "apps/web/src/pages/LoginPage.tsx",
-     "line": 131,
+     "line": 146,
      "symbol": "onSubmit"
     }
    ],
@@ -35280,7 +35313,7 @@
    "evidence": [
     {
      "file": "apps/web/src/pages/LoginPage.tsx",
-     "line": 140,
+     "line": 155,
      "symbol": "onChange"
     }
    ],
@@ -35301,7 +35334,7 @@
    "evidence": [
     {
      "file": "apps/web/src/pages/LoginPage.tsx",
-     "line": 154,
+     "line": 169,
      "symbol": "onChange"
     }
    ],
@@ -36083,7 +36116,7 @@
    "evidence": [
     {
      "file": "apps/web/src/pages/ReferencePage.tsx",
-     "line": 139,
+     "line": 158,
      "symbol": "onChange"
     }
    ],
@@ -36104,7 +36137,7 @@
    "evidence": [
     {
      "file": "apps/web/src/pages/ReferencePage.tsx",
-     "line": 177,
+     "line": 196,
      "symbol": "onClick"
     }
    ],
@@ -36125,7 +36158,7 @@
    "evidence": [
     {
      "file": "apps/web/src/pages/ReferencePage.tsx",
-     "line": 210,
+     "line": 229,
      "symbol": "onSubmit"
     }
    ],
@@ -36148,7 +36181,7 @@
    "evidence": [
     {
      "file": "apps/web/src/pages/ReferencePage.tsx",
-     "line": 240,
+     "line": 259,
      "symbol": "onChange"
     }
    ],
@@ -36169,7 +36202,7 @@
    "evidence": [
     {
      "file": "apps/web/src/pages/ReferencePage.tsx",
-     "line": 254,
+     "line": 273,
      "symbol": "onChange"
     }
    ],
@@ -36511,7 +36544,7 @@
    "evidence": [
     {
      "file": "apps/web/src/pages/SignUpPage.tsx",
-     "line": 111,
+     "line": 135,
      "symbol": "onSubmit"
     }
    ],
@@ -36534,7 +36567,7 @@
    "evidence": [
     {
      "file": "apps/web/src/pages/SignUpPage.tsx",
-     "line": 150,
+     "line": 174,
      "symbol": "onChange"
     }
    ],
@@ -36555,7 +36588,7 @@
    "evidence": [
     {
      "file": "apps/web/src/pages/SignUpPage.tsx",
-     "line": 176,
+     "line": 200,
      "symbol": "onChange"
     }
    ],
@@ -36576,7 +36609,7 @@
    "evidence": [
     {
      "file": "apps/web/src/pages/SignUpPage.tsx",
-     "line": 187,
+     "line": 211,
      "symbol": "onChange"
     }
    ],
@@ -36597,7 +36630,7 @@
    "evidence": [
     {
      "file": "apps/web/src/pages/SignUpPage.tsx",
-     "line": 199,
+     "line": 223,
      "symbol": "onChange"
     }
    ],
@@ -38854,7 +38887,7 @@
    "evidence": [
     {
      "file": "packages/domain/src/application-drafts.ts",
-     "line": 52,
+     "line": 54,
      "symbol": "saveApplicationDraft"
     }
    ]
@@ -38879,7 +38912,7 @@
    "evidence": [
     {
      "file": "packages/domain/src/application-drafts.ts",
-     "line": 115,
+     "line": 127,
      "symbol": "restoreApplicationDraftVersion"
     }
    ]
@@ -38892,7 +38925,7 @@
    "status": "IMPLEMENTED",
    "confidence": "HIGH",
    "called_by_routes": [
-    "API-047"
+    "API-267"
    ],
    "tested_by": [
     "TEST-009"
@@ -38904,7 +38937,7 @@
    "evidence": [
     {
      "file": "packages/domain/src/application-drafts.ts",
-     "line": 179,
+     "line": 191,
      "symbol": "markDraftSubmitted"
     }
    ]
@@ -39035,6 +39068,31 @@
    ]
   },
   {
+   "id": "RULE-336",
+   "name": "hasActiveApplicationFor",
+   "kind": "function",
+   "module": "domain/applications",
+   "status": "IMPLEMENTED",
+   "confidence": "HIGH",
+   "called_by_routes": [
+    "API-251"
+   ],
+   "tested_by": [
+    "TEST-009"
+   ],
+   "non_test_references": 3,
+   "notes": [
+    "1 linked test file(s) executed and passed (2026-12-17); link is path-level"
+   ],
+   "evidence": [
+    {
+     "file": "packages/domain/src/applications.ts",
+     "line": 46,
+     "symbol": "hasActiveApplicationFor"
+    }
+   ]
+  },
+  {
    "id": "RULE-041",
    "name": "submitJobApplication",
    "kind": "function",
@@ -39054,7 +39112,7 @@
    "evidence": [
     {
      "file": "packages/domain/src/applications.ts",
-     "line": 39,
+     "line": 63,
      "symbol": "submitJobApplication"
     }
    ]
@@ -39073,7 +39131,7 @@
    "evidence": [
     {
      "file": "packages/domain/src/applications.ts",
-     "line": 84,
+     "line": 103,
      "symbol": "candidateAcceptsOffer"
     }
    ]
@@ -39098,7 +39156,7 @@
    "evidence": [
     {
      "file": "packages/domain/src/applications.ts",
-     "line": 95,
+     "line": 114,
      "symbol": "transitionApplicationState"
     }
    ]
@@ -39124,7 +39182,7 @@
    "evidence": [
     {
      "file": "packages/domain/src/applications.ts",
-     "line": 153,
+     "line": 172,
      "symbol": "applicationForCandidate"
     }
    ]
@@ -39501,7 +39559,8 @@
     "TEST-275",
     "TEST-279",
     "TEST-289",
-    "TEST-299"
+    "TEST-299",
+    "TEST-310"
    ],
    "non_test_references": 6,
    "notes": [
@@ -40772,7 +40831,7 @@
     "TEST-229",
     "TEST-281"
    ],
-   "non_test_references": 895,
+   "non_test_references": 897,
    "notes": [
     "26 linked test file(s) executed and passed (2026-12-17); link is path-level"
    ],
@@ -46495,6 +46554,7 @@
      "API-262"
     ],
     "tested_by": [
+     "TEST-020",
      "TEST-031",
      "TEST-047",
      "TEST-054",
@@ -46916,6 +46976,7 @@
     ],
     "tested_by": [
      "TEST-006",
+     "TEST-020",
      "TEST-086",
      "TEST-167"
     ],
@@ -47045,6 +47106,7 @@
      "SVC-123"
     ],
     "tested_by": [
+     "TEST-020",
      "TEST-037",
      "TEST-114",
      "TEST-193"
@@ -47079,6 +47141,7 @@
      "API-262"
     ],
     "tested_by": [
+     "TEST-020",
      "TEST-054",
      "TEST-128",
      "TEST-208"
@@ -47205,6 +47268,7 @@
     ],
     "tested_by": [
      "TEST-006",
+     "TEST-020",
      "TEST-086",
      "TEST-167"
     ],
@@ -47350,6 +47414,7 @@
     ],
     "tested_by": [
      "TEST-009",
+     "TEST-020",
      "TEST-088",
      "TEST-168",
      "TEST-224"
@@ -47374,6 +47439,7 @@
      "MOD-025"
     ],
     "tested_by": [
+     "TEST-020",
      "TEST-030",
      "TEST-108",
      "TEST-186"
@@ -47662,6 +47728,7 @@
     ],
     "tested_by": [
      "TEST-017",
+     "TEST-020",
      "TEST-094",
      "TEST-175",
      "TEST-179"
@@ -48383,6 +48450,7 @@
      "SVC-139"
     ],
     "tested_by": [
+     "TEST-020",
      "TEST-053",
      "TEST-060",
      "TEST-127",
@@ -48429,6 +48497,7 @@
      "SVC-138"
     ],
     "tested_by": [
+     "TEST-020",
      "TEST-067",
      "TEST-137",
      "TEST-216"
@@ -49092,6 +49161,7 @@
     "confidence": "MEDIUM",
     "implemented_by": [],
     "tested_by": [
+     "TEST-020",
      "TEST-068",
      "TEST-138",
      "TEST-219"
@@ -49117,6 +49187,7 @@
     ],
     "tested_by": [
      "TEST-010",
+     "TEST-020",
      "TEST-089",
      "TEST-169"
     ],
@@ -49141,6 +49212,7 @@
      "SVC-134"
     ],
     "tested_by": [
+     "TEST-020",
      "TEST-059",
      "TEST-131",
      "TEST-211"
@@ -49494,6 +49566,7 @@
     "confidence": "MEDIUM",
     "implemented_by": [],
     "tested_by": [
+     "TEST-020",
      "TEST-050",
      "TEST-120",
      "TEST-202"
@@ -49559,6 +49632,7 @@
      "MOD-033"
     ],
     "tested_by": [
+     "TEST-020",
      "TEST-024",
      "TEST-029",
      "TEST-041",
@@ -50737,6 +50811,7 @@
      "MOD-026"
     ],
     "tested_by": [
+     "TEST-020",
      "TEST-030",
      "TEST-031",
      "TEST-108",
@@ -50942,6 +51017,7 @@
     ],
     "tested_by": [
      "TEST-010",
+     "TEST-020",
      "TEST-030",
      "TEST-031",
      "TEST-089",
@@ -50997,9 +51073,11 @@
     "status": "IMPLEMENTED",
     "confidence": "HIGH",
     "implemented_by": [
+     "MOD-009",
      "MOD-011"
     ],
     "tested_by": [
+     "TEST-009",
      "TEST-031",
      "TEST-109",
      "TEST-151",
@@ -51060,6 +51138,7 @@
     ],
     "tested_by": [
      "TEST-009",
+     "TEST-020",
      "TEST-088",
      "TEST-168"
     ],
@@ -51245,6 +51324,7 @@
     ],
     "tested_by": [
      "TEST-006",
+     "TEST-020",
      "TEST-086",
      "TEST-167"
     ],
@@ -51921,6 +52001,7 @@
     ],
     "tested_by": [
      "TEST-003",
+     "TEST-020",
      "TEST-083",
      "TEST-147"
     ],
@@ -53239,6 +53320,7 @@
     ],
     "tested_by": [
      "TEST-017",
+     "TEST-020",
      "TEST-025",
      "TEST-033",
      "TEST-094",
@@ -53595,6 +53677,7 @@
      "SVC-138"
     ],
     "tested_by": [
+     "TEST-020",
      "TEST-067",
      "TEST-137",
      "TEST-216"
@@ -53744,6 +53827,7 @@
      "SVC-138"
     ],
     "tested_by": [
+     "TEST-020",
      "TEST-067",
      "TEST-137",
      "TEST-142",
@@ -53768,6 +53852,7 @@
      "SVC-139"
     ],
     "tested_by": [
+     "TEST-020",
      "TEST-053",
      "TEST-127",
      "TEST-207"
@@ -53883,6 +53968,7 @@
      "SVC-139"
     ],
     "tested_by": [
+     "TEST-020",
      "TEST-053",
      "TEST-127",
      "TEST-207"
@@ -54315,6 +54401,7 @@
      "MOD-050"
     ],
     "tested_by": [
+     "TEST-020",
      "TEST-068",
      "TEST-138",
      "TEST-219"
@@ -54461,6 +54548,7 @@
      "MOD-050"
     ],
     "tested_by": [
+     "TEST-020",
      "TEST-068",
      "TEST-138",
      "TEST-219"
@@ -54483,6 +54571,7 @@
     ],
     "tested_by": [
      "TEST-010",
+     "TEST-020",
      "TEST-089",
      "TEST-169"
     ],
@@ -54620,6 +54709,7 @@
     ],
     "tested_by": [
      "TEST-010",
+     "TEST-020",
      "TEST-089",
      "TEST-169"
     ],
@@ -54641,6 +54731,7 @@
      "SVC-134"
     ],
     "tested_by": [
+     "TEST-020",
      "TEST-059",
      "TEST-131",
      "TEST-211"
@@ -54775,6 +54866,7 @@
      "SVC-134"
     ],
     "tested_by": [
+     "TEST-020",
      "TEST-059",
      "TEST-131",
      "TEST-211"
@@ -54796,6 +54888,7 @@
      "MOD-036"
     ],
     "tested_by": [
+     "TEST-020",
      "TEST-050",
      "TEST-120",
      "TEST-202"
@@ -54936,6 +55029,7 @@
      "MOD-036"
     ],
     "tested_by": [
+     "TEST-020",
      "TEST-050",
      "TEST-120",
      "TEST-202"
@@ -55044,9 +55138,11 @@
     "id": "BR-247",
     "name": "Graduated students retain alumni status",
     "status": "UNKNOWN",
-    "confidence": "LOW",
+    "confidence": "MEDIUM",
     "implemented_by": [],
-    "tested_by": [],
+    "tested_by": [
+     "TEST-020"
+    ],
     "evidence": [
      {
       "file": "docs/registries/BUSINESS_RULE_REGISTRY.md",
@@ -55059,9 +55155,11 @@
     "id": "BR-248",
     "name": "Alumni networks public or private (institution choice)",
     "status": "UNKNOWN",
-    "confidence": "LOW",
+    "confidence": "MEDIUM",
     "implemented_by": [],
-    "tested_by": [],
+    "tested_by": [
+     "TEST-020"
+    ],
     "evidence": [
      {
       "file": "docs/registries/BUSINESS_RULE_REGISTRY.md",

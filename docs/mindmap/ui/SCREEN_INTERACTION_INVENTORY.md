@@ -9,8 +9,8 @@ Screens come from `apps/web/src/App.tsx` route entries; controls, states and API
 | ID | Route | Gate | Component file | Inbound nav links | Outbound nav | E2E specs | Status | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | SCR-001 | / | public | apps/web/src/pages/LandingPage.tsx | 1 | 1 | 6 | IMPLEMENTED/HIGH | no API call found in this screen file (static or composed); 6 linked test file(s) executed and passed (2026-12-17); link is path-level |
-| SCR-002 | /login | public | apps/web/src/pages/LoginPage.tsx | 5 | 2 | 14 | IMPLEMENTED/HIGH | 14 linked test file(s) executed and passed (2026-12-17); link is path-level |
-| SCR-003 | /signup | public | apps/web/src/pages/SignUpPage.tsx | 4 | 3 | 3 | IMPLEMENTED/HIGH | 3 linked test file(s) executed and passed (2026-12-17); link is path-level |
+| SCR-002 | /login | public | apps/web/src/pages/LoginPage.tsx | 5 | 2 | 15 | IMPLEMENTED/HIGH | 14 linked test file(s) executed and passed (2026-12-17); link is path-level |
+| SCR-003 | /signup | public | apps/web/src/pages/SignUpPage.tsx | 4 | 3 | 4 | IMPLEMENTED/HIGH | 3 linked test file(s) executed and passed (2026-12-17); link is path-level |
 | SCR-030 | /forgot-password | public | apps/web/src/pages/ForgotPasswordPage.tsx | 2 | 1 | 1 | IMPLEMENTED/HIGH | 1 linked test file(s) executed and passed (2026-12-17); link is path-level |
 | SCR-031 | /reset-password | public | apps/web/src/pages/ResetPasswordPage.tsx | 0 | 2 | 2 | IMPLEMENTED/HIGH | no inbound navigation link found in source; 2 linked test file(s) executed and passed (2026-12-17); link is path-level |
 | SCR-004 | /checkout | public | apps/web/src/pages/CheckoutPage.tsx | 3 | 0 | 4 | IMPLEMENTED/HIGH | no API call found in this screen file (static or composed); 4 linked test file(s) executed and passed (2026-12-17); link is path-level |
@@ -18,7 +18,7 @@ Screens come from `apps/web/src/App.tsx` route entries; controls, states and API
 | SCR-006 | /terms | public | apps/web/src/pages/TermsPage.tsx | 3 | 0 | 2 | IMPLEMENTED/HIGH | no API call found in this screen file (static or composed); 2 linked test file(s) executed and passed (2026-12-17); link is path-level |
 | SCR-007 | /jobs | public | apps/web/src/pages/JobsPage.tsx | 12 | 1 | 12 | IMPLEMENTED/HIGH | 12 linked test file(s) executed and passed (2026-12-17); link is path-level |
 | SCR-008 | /jobs/:id | public | apps/web/src/pages/JobDetailPage.tsx | 0 | 3 | 6 | IMPLEMENTED/HIGH | no inbound navigation link found in source; 6 linked test file(s) executed and passed (2026-12-17); link is path-level |
-| SCR-009 | /reference/:id | public | apps/web/src/pages/ReferencePage.tsx | 0 | 0 | 1 | IMPLEMENTED/HIGH | no inbound navigation link found in source; 1 linked test file(s) executed and passed (2026-12-17); link is path-level |
+| SCR-009 | /reference/:id | public | apps/web/src/pages/ReferencePage.tsx | 0 | 0 | 2 | IMPLEMENTED/HIGH | no inbound navigation link found in source; 1 linked test file(s) executed and passed (2026-12-17); link is path-level |
 | SCR-010 | /verify/:hash | public | apps/web/src/pages/VerifyPage.tsx | 0 | 1 | 1 | IMPLEMENTED/HIGH | no inbound navigation link found in source; 1 linked test file(s) executed and passed (2026-12-17); link is path-level |
 | SCR-011 | /dashboard | guarded | apps/web/src/pages/DashboardPage.tsx | 3 | 2 | 13 | IMPLEMENTED/HIGH | 13 linked test file(s) executed and passed (2026-12-17); link is path-level |
 | SCR-012 | /applications | guarded | apps/web/src/pages/ApplicationsPage.tsx | 3 | 1 | 4 | IMPLEMENTED/HIGH | 4 linked test file(s) executed and passed (2026-12-17); link is path-level |
@@ -71,7 +71,7 @@ Screens come from `apps/web/src/App.tsx` route entries; controls, states and API
 - APIs: API-006 POST /api/v1/auth/login
 - Navigates to: /signup, /forgot-password
 - Interactions: 3 (change×2, submit×1), 1 api-backed
-- E2E specs: accessibility.spec.ts, career-readiness.spec.ts, challenges.spec.ts, credentials.spec.ts, frontend-fixes.spec.ts, learning-page.spec.ts, lesson-player.spec.ts, network-page.spec.ts, portfolio-resumes.spec.ts, settings-page.spec.ts, skills-graph.spec.ts, ui-sweep.spec.ts, web-ui.spec.ts, password-reset.spec.ts
+- E2E specs: accessibility.spec.ts, career-readiness.spec.ts, challenges.spec.ts, credentials.spec.ts, frontend-fixes.spec.ts, learning-page.spec.ts, lesson-player.spec.ts, network-page.spec.ts, portfolio-resumes.spec.ts, settings-page.spec.ts, skills-graph.spec.ts, ui-sweep.spec.ts, web-ui.spec.ts, password-reset.spec.ts, login-failures.spec.ts
 
 ### SCR-003 `/signup` — SignUpPage
 
@@ -82,7 +82,7 @@ Screens come from `apps/web/src/App.tsx` route entries; controls, states and API
 - APIs: API-005 POST /api/v1/auth/register
 - Navigates to: /login, /privacy, /terms
 - Interactions: 5 (change×4, submit×1), 1 api-backed
-- E2E specs: accessibility.spec.ts, frontend-fixes.spec.ts, hostile-user.spec.ts
+- E2E specs: accessibility.spec.ts, frontend-fixes.spec.ts, hostile-user.spec.ts, signup-failures.spec.ts
 
 ### SCR-030 `/forgot-password` — ForgotPasswordPage
 
@@ -170,7 +170,7 @@ Screens come from `apps/web/src/App.tsx` route entries; controls, states and API
 - APIs: API-274 GET /api/v1/references/:refId, API-275 POST /api/v1/candidates/work-history/references/:refId/submit
 - Navigates to: none from page file
 - Interactions: 5 (change×3, click×1, submit×1), 1 api-backed
-- E2E specs: frontend-fixes.spec.ts
+- E2E specs: frontend-fixes.spec.ts, reference-failures.spec.ts
 
 ### SCR-010 `/verify/:hash` — VerifyPage
 
@@ -504,9 +504,9 @@ Trigger → handler → API. `api-backed` = the body of the handler (`Link` = `d
 | INT-030 | SkillsSection | retry | (inline) | api-backed | one-hop | GET /api/v1/skills, GET /api/v1/skills/freshness/my, GET /api/v1/skills/:id/graph | apps/web/src/components/SkillsSection.tsx:129 |
 | INT-031 | SkillsSection | submit | addSkill | api-backed | direct | POST /api/v1/skills/freshness, GET /api/v1/skills, GET /api/v1/skills/freshness/my, GET /api/v1/skills/:id/graph | apps/web/src/components/SkillsSection.tsx:189 |
 | INT-032 | SkillsSection | change | (inline) | inline-handler | none |  | apps/web/src/components/SkillsSection.tsx:202 |
-| INT-248 | Button | click | (inline) | inline-handler | none |  | apps/web/src/components/ui/Button.tsx:203 |
-| INT-033 | Input | focus | (inline) | inline-handler | none |  | apps/web/src/components/ui/Input.tsx:78 |
-| INT-034 | Input | blur | (inline) | inline-handler | none |  | apps/web/src/components/ui/Input.tsx:82 |
+| INT-248 | Button | click | (inline) | inline-handler | none |  | apps/web/src/components/ui/Button.tsx:200 |
+| INT-033 | Input | focus | (inline) | inline-handler | none |  | apps/web/src/components/ui/Input.tsx:76 |
+| INT-034 | Input | blur | (inline) | inline-handler | none |  | apps/web/src/components/ui/Input.tsx:80 |
 | INT-035 | LoadError | click | onRetry | local-handler | none |  | apps/web/src/components/ui/LoadError.tsx:31 |
 | INT-036 | Modal | listener:keydown | (inline) | global-listener | none |  | apps/web/src/components/ui/Modal.tsx:75 |
 | INT-037 | Modal | click | (inline) | inline-handler | none |  | apps/web/src/components/ui/Modal.tsx:113 |
@@ -650,9 +650,9 @@ Trigger → handler → API. `api-backed` = the body of the handler (`Link` = `d
 | INT-147 | /learning | change | (inline) | inline-handler | none |  | apps/web/src/pages/LearningPage.tsx:93 |
 | INT-148 | /learning | change | (inline) | inline-handler | none |  | apps/web/src/pages/LearningPage.tsx:100 |
 | INT-149 | /learning | click | (inline) | api-backed | one-hop | POST /api/v1/courses/:id/enroll | apps/web/src/pages/LearningPage.tsx:172 |
-| INT-150 | /login | submit | handleSubmit | api-backed | direct | POST /api/v1/auth/login | apps/web/src/pages/LoginPage.tsx:131 |
-| INT-151 | /login | change | (inline) | inline-handler | none |  | apps/web/src/pages/LoginPage.tsx:140 |
-| INT-152 | /login | change | (inline) | inline-handler | none |  | apps/web/src/pages/LoginPage.tsx:154 |
+| INT-150 | /login | submit | handleSubmit | api-backed | direct | POST /api/v1/auth/login | apps/web/src/pages/LoginPage.tsx:146 |
+| INT-151 | /login | change | (inline) | inline-handler | none |  | apps/web/src/pages/LoginPage.tsx:155 |
+| INT-152 | /login | change | (inline) | inline-handler | none |  | apps/web/src/pages/LoginPage.tsx:169 |
 | INT-153 | /messages | listener:focus | (inline) | global-listener | none |  | apps/web/src/pages/MessagesPage.tsx:35 |
 | INT-154 | /messages | retry | (inline) | api-backed | one-hop | GET /api/v1/threads | apps/web/src/pages/MessagesPage.tsx:51 |
 | INT-155 | /network | retry | (inline) | api-backed | one-hop | GET /api/v1/connections | apps/web/src/pages/NetworkPage.tsx:175 |
@@ -688,11 +688,11 @@ Trigger → handler → API. `api-backed` = the body of the handler (`Link` = `d
 | INT-185 | /profile | change | (inline) | inline-handler | none |  | apps/web/src/pages/ProfilePage.tsx:366 |
 | INT-186 | /profile | click | closeDelete | local-handler | none |  | apps/web/src/pages/ProfilePage.tsx:373 |
 | INT-187 | /profile | click | (inline) | api-backed | one-hop | POST /api/v1/settings/erasure/execute | apps/web/src/pages/ProfilePage.tsx:379 |
-| INT-188 | /reference/:id | change | (inline) | inline-handler | none |  | apps/web/src/pages/ReferencePage.tsx:139 |
-| INT-189 | /reference/:id | click | (inline) | inline-handler | none |  | apps/web/src/pages/ReferencePage.tsx:177 |
-| INT-190 | /reference/:id | submit | submit | api-backed | direct | POST /api/v1/candidates/work-history/references/:refId/submit | apps/web/src/pages/ReferencePage.tsx:210 |
-| INT-191 | /reference/:id | change | (inline) | inline-handler | none |  | apps/web/src/pages/ReferencePage.tsx:240 |
-| INT-192 | /reference/:id | change | (inline) | inline-handler | none |  | apps/web/src/pages/ReferencePage.tsx:254 |
+| INT-188 | /reference/:id | change | (inline) | inline-handler | none |  | apps/web/src/pages/ReferencePage.tsx:158 |
+| INT-189 | /reference/:id | click | (inline) | inline-handler | none |  | apps/web/src/pages/ReferencePage.tsx:196 |
+| INT-190 | /reference/:id | submit | submit | api-backed | direct | POST /api/v1/candidates/work-history/references/:refId/submit | apps/web/src/pages/ReferencePage.tsx:229 |
+| INT-191 | /reference/:id | change | (inline) | inline-handler | none |  | apps/web/src/pages/ReferencePage.tsx:259 |
+| INT-192 | /reference/:id | change | (inline) | inline-handler | none |  | apps/web/src/pages/ReferencePage.tsx:273 |
 | INT-231 | /reset-password | submit | submit | api-backed | direct | POST /api/v1/auth/password-reset/confirm | apps/web/src/pages/ResetPasswordPage.tsx:87 |
 | INT-232 | /reset-password | change | (inline) | inline-handler | none |  | apps/web/src/pages/ResetPasswordPage.tsx:104 |
 | INT-233 | /reset-password | change | (inline) | inline-handler | none |  | apps/web/src/pages/ResetPasswordPage.tsx:114 |
@@ -708,11 +708,11 @@ Trigger → handler → API. `api-backed` = the body of the handler (`Link` = `d
 | INT-202 | /settings | change | (inline) | inline-handler | none |  | apps/web/src/pages/SettingsPage.tsx:218 |
 | INT-203 | /settings | change | (inline) | inline-handler | none |  | apps/web/src/pages/SettingsPage.tsx:224 |
 | INT-204 | /settings | change | (inline) | inline-handler | none |  | apps/web/src/pages/SettingsPage.tsx:230 |
-| INT-205 | /signup | submit | handleSubmit | api-backed | direct | POST /api/v1/auth/register | apps/web/src/pages/SignUpPage.tsx:111 |
-| INT-206 | /signup | change | (inline) | inline-handler | none |  | apps/web/src/pages/SignUpPage.tsx:150 |
-| INT-207 | /signup | change | (inline) | inline-handler | none |  | apps/web/src/pages/SignUpPage.tsx:176 |
-| INT-208 | /signup | change | (inline) | inline-handler | none |  | apps/web/src/pages/SignUpPage.tsx:187 |
-| INT-209 | /signup | change | (inline) | inline-handler | none |  | apps/web/src/pages/SignUpPage.tsx:199 |
+| INT-205 | /signup | submit | handleSubmit | api-backed | direct | POST /api/v1/auth/register | apps/web/src/pages/SignUpPage.tsx:135 |
+| INT-206 | /signup | change | (inline) | inline-handler | none |  | apps/web/src/pages/SignUpPage.tsx:174 |
+| INT-207 | /signup | change | (inline) | inline-handler | none |  | apps/web/src/pages/SignUpPage.tsx:200 |
+| INT-208 | /signup | change | (inline) | inline-handler | none |  | apps/web/src/pages/SignUpPage.tsx:211 |
+| INT-209 | /signup | change | (inline) | inline-handler | none |  | apps/web/src/pages/SignUpPage.tsx:223 |
 | INT-210 | /verify/:hash | retry | (inline) | api-backed | one-hop | GET /api/v1/verify/:hash | apps/web/src/pages/VerifyPage.tsx:101 |
 | INT-211 | apps/web | listener:controllerchange | (inline) | global-listener | none |  | apps/web/src/pwa.ts:43 |
 

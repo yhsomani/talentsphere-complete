@@ -1,18 +1,18 @@
 # Graph Validation
 
-Checks run by `docs/mindmap/tools/catalog.py` on the merged graph at `bb54494`. The script exits with an error and writes nothing if any check fails, so this file only exists for a passing graph. Back to the [feature catalog](FEATURE_CATALOG.md).
+Checks run by `docs/mindmap/tools/catalog.py` on the merged graph at `93c1044d`. The script exits with an error and writes nothing if any check fails, so this file only exists for a passing graph. Back to the [feature catalog](FEATURE_CATALOG.md).
 
 | Check | Result |
 | --- | --- |
-| Node IDs unique | pass (9705 nodes) |
-| Every edge has a relationship type | pass (21278 edges, 20 types) |
+| Node IDs unique | pass (9735 nodes) |
+| Every edge has a relationship type | pass (21454 edges, 20 types) |
 | No dangling edges (both ends exist) | pass |
-| Every hierarchy node has an existing parent of a shallower level | pass (7028 hierarchy nodes) |
+| Every hierarchy node has an existing parent of a shallower level | pass (7033 hierarchy nodes) |
 | Every hierarchy node is reachable from PROJ-001 | pass |
-| Every new node has a description and source evidence; every evidence file exists | pass (6753 new nodes) |
+| Every new node has a description and source evidence; every evidence file exists | pass (6758 new nodes) |
 | Every API resource group (FEAT-) and registry feature (F-) is placed in the hierarchy | pass |
 | Every endpoint has a MINOR node; every screen a MAJOR node; every interaction a TINY node | pass (300 endpoints, 33 screens, 245 interactions) |
-| IDs stable: new IDs recorded in master/ID_LEDGER.json under catalog: keys, never reused | pass (7001 catalog keys) |
+| IDs stable: new IDs recorded in master/ID_LEDGER.json under catalog: keys, never reused | pass (7007 catalog keys) |
 
 ## Counts (computed from the data)
 
@@ -23,10 +23,10 @@ Checks run by `docs/mindmap/tools/catalog.py` on the merged graph at `bb54494`. 
 | MODULE | 145 |
 | MAJOR | 431 |
 | MINOR | 480 |
-| SUB | 1295 |
-| SMALL | 1148 |
+| SUB | 1296 |
+| SMALL | 1149 |
 | TINY | 878 |
-| NANO | 2646 |
+| NANO | 2649 |
 
 | Node type | Nodes |
 | --- | --- |
@@ -41,42 +41,42 @@ Checks run by `docs/mindmap/tools/catalog.py` on the merged graph at `bb54494`. 
 | EXT | 6 |
 | FEAT | 258 |
 | FLOW | 114 |
-| INFRA | 27 |
+| INFRA | 28 |
 | INT | 245 |
-| JOUR | 131 |
+| JOUR | 144 |
 | MIN | 480 |
 | MOD | 276 |
-| NANO | 2646 |
+| NANO | 2649 |
 | PROJ | 1 |
 | ROLE | 12 |
-| RULE | 335 |
+| RULE | 336 |
 | SCH | 148 |
 | SCR | 33 |
-| SML | 1148 |
+| SML | 1149 |
 | STATE | 47 |
-| SUB | 1295 |
-| SVC | 143 |
-| TEST | 307 |
+| SUB | 1296 |
+| SVC | 144 |
+| TEST | 316 |
 | TNY | 878 |
 
 | Relationship | Edges |
 | --- | --- |
 | AUTHORIZES | 274 |
 | BLOCKED_BY | 20 |
-| CALLS | 990 |
-| CONTAINS | 8456 |
+| CALLS | 991 |
+| CONTAINS | 8464 |
 | CREATES | 118 |
 | DEPENDS_ON | 454 |
-| EXERCISES | 207 |
+| EXERCISES | 223 |
 | FALLBACK_TO | 2 |
-| IMPLEMENTED_BY | 4016 |
-| IMPLEMENTS | 423 |
-| NAVIGATES_TO | 234 |
+| IMPLEMENTED_BY | 4047 |
+| IMPLEMENTS | 424 |
+| NAVIGATES_TO | 242 |
 | PRODUCES | 385 |
 | READS | 70 |
 | REQUIRES | 1 |
 | STARTS_AT | 112 |
-| TESTED_BY | 4750 |
+| TESTED_BY | 4861 |
 | TRIGGERS | 450 |
 | UPDATES | 11 |
 | VALIDATES | 139 |

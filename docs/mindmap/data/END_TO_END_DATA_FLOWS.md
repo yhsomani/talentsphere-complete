@@ -305,7 +305,6 @@ flowchart LR
   API_047["API-047<br/>POST /jobs/:id/apply"]:::api
   INT_142["INT-142<br/>submit:apply"]:::ui --> API_047
   API_047 -->|VALIDATES| SCH_018["SCH-018<br/>SubmitApplicationInputSchema"]:::logic
-  API_047 -->|CALLS| RULE_035["RULE-035<br/>markDraftSubmitted"]:::logic
   API_047 -->|CALLS| RULE_041["RULE-041<br/>submitJobApplication"]:::logic
   API_047 -->|CALLS| RULE_088["RULE-088<br/>DomainError"]:::logic
   API_047 -->|CALLS| RULE_100["RULE-100<br/>assertAttachableEvidence"]:::logic
@@ -612,6 +611,7 @@ flowchart LR
   API_251 -->|VALIDATES| SCH_068["SCH-068<br/>ReviewModerationAppealInputSch"]:::logic
   API_251 -->|CALLS| RULE_088["RULE-088<br/>DomainError"]:::logic
   API_251 -->|CALLS| RULE_153["RULE-153<br/>reviewModerationAppeal"]:::logic
+  API_251 -->|CALLS| RULE_336["RULE-336<br/>hasActiveApplicationFor"]:::logic
   API_251 -->|WRITES| DB_001[("DB-001<br/>users")]:::data
   API_251 -.->|PRODUCES| ERR_226["ERR-226<br/>NOT_FOUND: Appeal with ID id not fou"]:::bad
   classDef api fill:#ffe0b3,stroke:#e65100;
@@ -933,18 +933,18 @@ Chain = callers (interactions/screens/components) → endpoint → rules → sto
 
 | API | Endpoint | Callers | Rules | Stores | Tables (persist kinds) | Durability | Tests |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| API-001 | GET /health |  | 0 |  |  | stateless | 6 |
-| API-002 | GET /ready |  | 0 |  |  | stateless | 2 |
-| API-003 | GET /api/v1/health |  | 1 | core-store.ts, feature-flag-store.ts |  | stateless | 6 |
+| API-001 | GET /health |  | 0 |  |  | stateless | 8 |
+| API-002 | GET /ready |  | 0 |  |  | stateless | 3 |
+| API-003 | GET /api/v1/health |  | 1 | core-store.ts, feature-flag-store.ts |  | stateless | 8 |
 | API-004 | GET /api/v1/feature-flags |  | 10 | feature-flag-store.ts |  | durable | 5 |
-| API-005 | POST /api/v1/auth/register | INT-205, SCR-003 | 4 | core-store.ts | users, profiles | durable | 155 |
-| API-006 | POST /api/v1/auth/login | INT-150, SCR-002 | 7 | core-store.ts | users | durable | 45 |
+| API-005 | POST /api/v1/auth/register | INT-205, SCR-003 | 4 | core-store.ts | users, profiles | durable | 158 |
+| API-006 | POST /api/v1/auth/login | INT-150, SCR-002 | 7 | core-store.ts | users | durable | 46 |
 | API-007 | POST /api/v1/auth/password | COMP-002, INT-004 | 6 | core-store.ts | users | durable | 4 |
 | API-283 | POST /api/v1/auth/password-reset/request | INT-212, SCR-030 | 2 | background-jobs.ts |  | durable | 8 |
 | API-284 | POST /api/v1/auth/password-reset/confirm | INT-231, SCR-031 | 5 | core-store.ts | users | durable | 4 |
 | API-008 | POST /api/v1/auth/sign-out |  | 0 | core-store.ts | revoked_sessions | durable | 6 |
 | API-009 | POST /api/v1/auth/sign-out-others | COMP-014, INT-029 | 3 | core-store.ts | users | durable | 5 |
-| API-010 | GET /api/v1/auth/session |  | 0 |  |  | durable | 9 |
+| API-010 | GET /api/v1/auth/session |  | 0 |  |  | durable | 12 |
 | API-011 | GET /api/v1/profile/me |  | 1 |  |  | durable | 14 |
 | API-012 | PATCH /api/v1/profile/me | INT-175, SCR-014 | 2 | core-store.ts | profiles | durable | 11 |
 | API-013 | GET /api/v1/profile/:id |  | 6 | core-store.ts | notifications | durable | 15 |
@@ -961,17 +961,17 @@ Chain = callers (interactions/screens/components) → endpoint → rules → sto
 | API-024 | POST /api/v1/skills/relationships |  | 3 |  |  | durable | 3 |
 | API-025 | GET /api/v1/skills/:id/graph | COMP-015, INT-030, INT-031 | 5 |  |  | durable | 4 |
 | API-031 | POST /api/v1/jobs | INT-116, INT-122, SCR-025 | 4 | core-store.ts, saved-search-store.ts | jobs, job_skills | durable | 40 |
-| API-032 | GET /api/v1/jobs | SCR-007, SCR-011 | 0 |  |  | durable | 42 |
+| API-032 | GET /api/v1/jobs | SCR-007, SCR-011 | 0 |  |  | durable | 43 |
 | API-033 | GET /api/v1/jobs/:id | INT-098, SCR-008, SCR-026 | 1 |  |  | durable | 24 |
 | API-034 | PATCH /api/v1/jobs/:id/status | INT-099, INT-111, INT-116, INT-122 … | 3 | core-store.ts, saved-search-store.ts | jobs, job_skills | durable | 39 |
-| API-047 | POST /api/v1/jobs/:id/apply | INT-142, SCR-008 | 4 | core-store.ts | job_applications, application_evidence, notifications | durable | 33 |
+| API-047 | POST /api/v1/jobs/:id/apply | INT-142, SCR-008 | 3 | core-store.ts | job_applications, application_evidence, notifications | durable | 33 |
 | API-048 | GET /api/v1/applications/my | INT-050, INT-142, SCR-007, SCR-008 … | 2 |  |  | durable | 5 |
 | API-049 | GET /api/v1/applications/:id |  | 3 |  |  | durable | 14 |
 | API-050 | GET /api/v1/jobs/:id/applications | INT-098, SCR-026 | 2 |  |  | durable | 5 |
 | API-051 | POST /api/v1/applications/:id/transition | INT-101, INT-108, INT-241, INT-244 … | 5 | core-store.ts | job_applications, application_evidence, notifications | durable | 12 |
 | API-096 | POST /api/v1/ai/assistant/query |  | 1 |  |  | ephemeral | 4 |
 | API-097 | GET /api/v1/xp/ledger |  | 0 |  |  | ephemeral | 1 |
-| API-098 | GET /api/v1/courses | SCR-019 | 0 |  |  | durable | 5 |
+| API-098 | GET /api/v1/courses | SCR-019 | 0 |  |  | durable | 6 |
 | API-099 | POST /api/v1/courses |  | 1 |  |  | durable | 2 |
 | API-100 | GET /api/v1/courses/:id | INT-068, SCR-020 | 2 |  |  | durable | 14 |
 | API-101 | POST /api/v1/courses/:id/modules |  | 1 |  |  | durable | 1 |
@@ -992,26 +992,26 @@ Chain = callers (interactions/screens/components) → endpoint → rules → sto
 | API-116 | POST /api/v1/threads/:id/read |  | 8 | account-store.ts, core-store.ts | thread_participants | durable | 2 |
 | API-212 | GET /api/v1/settings | SCR-015 | 0 |  |  | durable | 15 |
 | API-213 | PATCH /api/v1/settings | INT-200, SCR-015 | 2 | account-store.ts, core-store.ts | profiles | durable | 9 |
-| API-214 | POST /api/v1/settings/export | INT-181, SCR-014 | 3 | account-store.ts, billing-store.ts, erasure-store.ts, saved-job-store.ts, saved-search-store.ts |  | ephemeral | 6 |
+| API-214 | POST /api/v1/settings/export | INT-181, SCR-014 | 3 | account-store.ts, billing-store.ts, erasure-store.ts, saved-job-store.ts, saved-search-store.ts |  | ephemeral | 7 |
 | API-215 | GET /api/v1/settings/export/latest |  | 0 | account-store.ts |  | durable | 2 |
 | API-216 | POST /api/v1/settings/erasure/request |  | 2 | erasure-store.ts |  | durable | 5 |
 | API-217 | GET /api/v1/settings/erasure/status |  | 0 | erasure-store.ts |  | durable | 2 |
 | API-218 | POST /api/v1/settings/erasure/cancel |  | 1 | account-store.ts, core-store.ts, erasure-store.ts, saved-job-store.ts, saved-search-store.ts | users, profiles, evidence, job_applications, application_evidence, thread_participants, messages, notifications, verified_work_histories, import_batches | durable | 4 |
 | API-219 | POST /api/v1/settings/erasure/execute | INT-187, SCR-014 | 6 | core-store.ts, erasure-store.ts | import_batches | durable | 28 |
-| API-220 | POST /api/v1/billing/checkout |  | 0 |  |  | durable | 2 |
-| API-221 | POST /api/v1/billing/portal |  | 0 |  |  | durable | 0 |
-| API-222 | POST /api/v1/billing/stripe-webhook |  | 2 | billing-store.ts |  | durable | 3 |
+| API-220 | POST /api/v1/billing/checkout |  | 0 |  |  | durable | 3 |
+| API-221 | POST /api/v1/billing/portal |  | 0 |  |  | durable | 1 |
+| API-222 | POST /api/v1/billing/stripe-webhook |  | 2 | billing-store.ts |  | durable | 4 |
 | API-223 | GET /api/v1/billing/plans | COMP-012 | 0 |  |  | stateless | 6 |
 | API-224 | GET /api/v1/billing/subscription | COMP-012 | 1 | billing-store.ts |  | durable | 6 |
 | API-225 | POST /api/v1/billing/subscribe |  | 2 | billing-store.ts |  | durable | 3 |
 | API-226 | POST /api/v1/billing/cancel |  | 3 | billing-store.ts |  | durable | 1 |
 | API-227 | GET /api/v1/billing/invoices |  | 0 | billing-store.ts |  | durable | 3 |
-| API-228 | POST /api/v1/billing/webhook |  | 1 | billing-store.ts |  | durable | 4 |
+| API-228 | POST /api/v1/billing/webhook |  | 1 | billing-store.ts |  | durable | 5 |
 | API-229 | GET /api/v1/admin/users | SCR-028 | 1 |  |  | durable | 5 |
-| API-230 | PATCH /api/v1/admin/users/:id/status | INT-045, SCR-028 | 4 | core-store.ts | users | durable | 6 |
-| API-231 | PATCH /api/v1/admin/users/:id/roles |  | 4 | core-store.ts | users | durable | 10 |
+| API-230 | PATCH /api/v1/admin/users/:id/status | INT-045, SCR-028 | 4 | core-store.ts | users | durable | 7 |
+| API-231 | PATCH /api/v1/admin/users/:id/roles |  | 4 | core-store.ts | users | durable | 11 |
 | API-232 | GET /api/v1/admin/feature-flags |  | 1 | feature-flag-store.ts |  | durable | 2 |
-| API-233 | PUT /api/v1/admin/feature-flags/:key |  | 3 | core-store.ts, feature-flag-store.ts |  | durable | 3 |
+| API-233 | PUT /api/v1/admin/feature-flags/:key |  | 3 | core-store.ts, feature-flag-store.ts |  | durable | 4 |
 | API-234 | GET /api/v1/admin/audit-logs | SCR-028 | 1 | admin-audit-store.ts |  | durable | 2 |
 | API-235 | GET /api/v1/admin/health-diagnostics | INT-046, SCR-028 | 2 | background-jobs.ts |  | stateless | 6 |
 | API-236 | POST /api/v1/admin/maintenance | INT-047, SCR-028 | 3 | core-store.ts, feature-flag-store.ts |  | durable | 3 |
@@ -1024,19 +1024,19 @@ Chain = callers (interactions/screens/components) → endpoint → rules → sto
 | API-248 | POST /api/v1/moderation/reports/:id/resolve |  | 3 | core-store.ts | users, jobs, job_skills | durable | 5 |
 | API-249 | POST /api/v1/moderation/reports/:id/appeal |  | 2 |  |  | durable | 4 |
 | API-250 | GET /api/v1/moderation/appeals |  | 1 |  |  | durable | 4 |
-| API-251 | POST /api/v1/moderation/appeals/:id/review |  | 2 | core-store.ts | users | durable | 4 |
+| API-251 | POST /api/v1/moderation/appeals/:id/review |  | 3 | core-store.ts | users | durable | 4 |
 | API-271 | POST /api/v1/candidates/work-history | INT-081, SCR-013 | 2 | core-store.ts | verified_work_histories | durable | 15 |
 | API-272 | POST /api/v1/candidates/work-history/:id/verify-email | INT-072, INT-074, INT-075, INT-081 … | 5 | core-store.ts, background-jobs.ts | verified_work_histories, work_history_email_challenges, work_history_email_challenges | durable | 5 |
 | API-273 | POST /api/v1/candidates/work-history/:id/references/request | INT-090, SCR-013 | 4 | core-store.ts, background-jobs.ts | employment_references, employment_references | durable | 12 |
-| API-274 | GET /api/v1/references/:refId | SCR-009 | 2 |  |  | durable | 9 |
+| API-274 | GET /api/v1/references/:refId | SCR-009 | 2 |  |  | durable | 10 |
 | API-275 | POST /api/v1/candidates/work-history/references/:refId/submit | INT-190, SCR-009 | 7 | core-store.ts | notifications, verified_work_histories, employment_references | durable | 7 |
 | API-276 | GET /api/v1/candidates/:candidateId/work-history | INT-060, INT-081, INT-090, INT-249 … | 0 |  |  | durable | 11 |
 | API-277 | GET /api/v1/candidates/:candidateId/work-history-graph |  | 1 |  |  | durable | 3 |
 | API-278 | DELETE /api/v1/candidates/work-history/:id | INT-246, SCR-013 | 1 | core-store.ts, background-jobs.ts | verified_work_histories | durable | 2 |
 | API-279 | GET /api/v1/internal/worker-jobs |  | 0 | background-jobs.ts |  | stateless | 24 |
-| API-280 | POST /api/v1/billing/checkout | COMP-012, INT-026 | 1 |  |  | durable | 2 |
-| API-281 | POST /api/v1/billing/portal | COMP-012, INT-027 | 1 |  |  | durable | 0 |
-| API-282 | POST /api/v1/billing/stripe-webhook |  | 0 |  |  | durable | 3 |
+| API-280 | POST /api/v1/billing/checkout | COMP-012, INT-026 | 1 |  |  | durable | 3 |
+| API-281 | POST /api/v1/billing/portal | COMP-012, INT-027 | 1 |  |  | durable | 1 |
+| API-282 | POST /api/v1/billing/stripe-webhook |  | 0 |  |  | durable | 4 |
 | API-196 | POST /api/v1/activity/events |  | 3 |  |  | ephemeral | 2 |
 | API-197 | GET /api/v1/activity/events |  | 0 |  |  | ephemeral | 2 |
 | API-198 | GET /api/v1/activity/scores/me |  | 1 |  |  | ephemeral | 2 |
@@ -1046,7 +1046,7 @@ Chain = callers (interactions/screens/components) → endpoint → rules → sto
 | API-123 | GET /api/v1/ai/conversations |  | 0 |  |  | ephemeral | 1 |
 | API-124 | GET /api/v1/ai/conversations/:id |  | 1 |  |  | ephemeral | 1 |
 | API-125 | POST /api/v1/ai/career-assistant/chat |  | 9 |  |  | ephemeral | 4 |
-| API-126 | GET /api/v1/ai/usage | COMP-012 | 2 |  |  | ephemeral | 3 |
+| API-126 | GET /api/v1/ai/usage | COMP-012 | 2 |  |  | ephemeral | 4 |
 | API-185 | POST /api/v1/alumni/affiliations |  | 2 |  |  | ephemeral | 4 |
 | API-186 | POST /api/v1/alumni/affiliations/:id/verify |  | 3 |  |  | ephemeral | 4 |
 | API-187 | GET /api/v1/alumni/affiliations/my |  | 0 |  |  | ephemeral | 2 |
@@ -1065,7 +1065,7 @@ Chain = callers (interactions/screens/components) → endpoint → rules → sto
 | API-264 | GET /api/v1/jobs/:jobId/draft | SCR-008 | 1 |  |  | durable | 4 |
 | API-265 | DELETE /api/v1/jobs/:jobId/draft |  | 1 |  |  | durable | 3 |
 | API-266 | POST /api/v1/jobs/:jobId/draft/restore |  | 2 |  |  | durable | 4 |
-| API-267 | GET /api/v1/applications/drafts |  | 1 |  |  | durable | 3 |
+| API-267 | GET /api/v1/applications/drafts |  | 2 |  |  | durable | 3 |
 | API-052 | POST /api/v1/applications/:id/feedback |  | 3 |  |  | ephemeral | 2 |
 | API-053 | GET /api/v1/applications/:id/feedback |  | 3 |  |  | ephemeral | 2 |
 | API-054 | POST /api/v1/applications/:id/feedback/request |  | 2 |  |  | ephemeral | 2 |
