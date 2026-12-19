@@ -44,18 +44,18 @@ Columns: auth level · explicit role/guard checks · contract schemas parsed · 
 
 | ID | Method | Path | Module | Auth | Role/guard | Schemas | Rules | Persistence | Tables (via persist) | Durability | Errors | RL | Tests | Web | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| API-001 | GET | /health | health | public |  |  | 0 |  |  | stateless |  | Y | 6 | 0 | IMPLEMENTED/HIGH |
-| API-002 | GET | /ready | ready | public |  |  | 0 |  |  | stateless |  | Y | 2 | 0 | IMPLEMENTED/HIGH |
-| API-003 | GET | /api/v1/health | health | public |  |  | 1 | featureFlags |  | stateless | SERVICE_UNAVAILABLE | Y | 6 | 0 | IMPLEMENTED/HIGH |
+| API-001 | GET | /health | health | public |  |  | 0 |  |  | stateless |  | Y | 8 | 0 | IMPLEMENTED/HIGH |
+| API-002 | GET | /ready | ready | public |  |  | 0 |  |  | stateless |  | Y | 3 | 0 | IMPLEMENTED/HIGH |
+| API-003 | GET | /api/v1/health | health | public |  |  | 1 | featureFlags |  | stateless | SERVICE_UNAVAILABLE | Y | 8 | 0 | IMPLEMENTED/HIGH |
 | API-004 | GET | /api/v1/feature-flags | feature-flags | session-required |  |  | 10 | featureFlags |  | durable | FORBIDDEN, UNAUTHENTICATED |  | 5 | 0 | IMPLEMENTED/HIGH |
-| API-005 | POST | /api/v1/auth/register | auth | public |  | RegisterInputSchema | 4 | profile, user | users, profiles | durable | CONFLICT |  | 155 | 1 | IMPLEMENTED/HIGH |
-| API-006 | POST | /api/v1/auth/login | auth | public |  | LoginInputSchema | 7 | user | users | durable | RATE_LIMIT_EXCEEDED, UNAUTHENTICATED |  | 45 | 1 | IMPLEMENTED/HIGH |
+| API-005 | POST | /api/v1/auth/register | auth | public |  | RegisterInputSchema | 4 | profile, user | users, profiles | durable | CONFLICT |  | 158 | 1 | IMPLEMENTED/HIGH |
+| API-006 | POST | /api/v1/auth/login | auth | public |  | LoginInputSchema | 7 | user | users | durable | RATE_LIMIT_EXCEEDED, UNAUTHENTICATED |  | 46 | 1 | IMPLEMENTED/HIGH |
 | API-007 | POST | /api/v1/auth/password | auth | session-required |  | ChangePasswordInputSchema | 6 | adminAudit, user, passwordResets | users | durable | UNAUTHENTICATED, VALIDATION_FAILED | Y | 4 | 1 | IMPLEMENTED/HIGH |
 | API-283 | POST | /api/v1/auth/password-reset/request | auth | public |  | PasswordResetRequestInputSchema | 2 | jobs, passwordResets, passwordResets, passwordResets |  | durable |  | Y | 8 | 1 | IMPLEMENTED/HIGH |
 | API-284 | POST | /api/v1/auth/password-reset/confirm | auth | public |  | PasswordResetConfirmInputSchema | 5 | adminAudit, user, passwordResets, passwordResets | users | durable | VALIDATION_FAILED | Y | 4 | 1 | IMPLEMENTED/HIGH |
 | API-008 | POST | /api/v1/auth/sign-out | auth | session-required |  |  | 0 | sessionRevocation | revoked_sessions | durable |  |  | 6 | 1 | IMPLEMENTED/HIGH |
 | API-009 | POST | /api/v1/auth/sign-out-others | auth | session-required |  |  | 3 | adminAudit, user | users | durable | UNAUTHENTICATED |  | 5 | 1 | IMPLEMENTED/HIGH |
-| API-010 | GET | /api/v1/auth/session | auth | session-required |  |  | 0 |  |  | durable |  |  | 9 | 1 | IMPLEMENTED/HIGH |
+| API-010 | GET | /api/v1/auth/session | auth | session-required |  |  | 0 |  |  | durable |  |  | 12 | 1 | IMPLEMENTED/HIGH |
 | API-011 | GET | /api/v1/profile/me | profile | session-required |  |  | 1 |  |  | durable | NOT_FOUND |  | 14 | 0 | IMPLEMENTED/HIGH |
 | API-012 | PATCH | /api/v1/profile/me | profile | session-required |  | UpdateProfileInputSchema | 2 | profile | profiles | durable | NOT_FOUND |  | 11 | 1 | IMPLEMENTED/HIGH |
 | API-013 | GET | /api/v1/profile/:id | profile | session-optional | canViewProfile |  | 6 | notification | notifications | durable | FORBIDDEN, NOT_FOUND |  | 15 | 0 | IMPLEMENTED/HIGH |
@@ -72,17 +72,17 @@ Columns: auth level · explicit role/guard checks · contract schemas parsed · 
 | API-024 | POST | /api/v1/skills/relationships | skills | session-required |  | CreateSkillRelationshipInputSchema | 3 | skillRelationships |  | durable | NOT_FOUND, UNAUTHORIZED |  | 3 | 0 | IMPLEMENTED/HIGH |
 | API-025 | GET | /api/v1/skills/:id/graph | skills | public |  |  | 5 |  |  | durable | NOT_FOUND |  | 4 | 1 | IMPLEMENTED/HIGH |
 | API-031 | POST | /api/v1/jobs | jobs | session-required |  | CreateJobInputSchema | 4 | job, jobAlerts, savedSearches | jobs, job_skills | durable | FORBIDDEN, NOT_FOUND |  | 40 | 1 | IMPLEMENTED/HIGH |
-| API-032 | GET | /api/v1/jobs | jobs | public |  |  | 0 |  |  | durable |  |  | 42 | 2 | IMPLEMENTED/HIGH |
+| API-032 | GET | /api/v1/jobs | jobs | public |  |  | 0 |  |  | durable |  |  | 43 | 2 | IMPLEMENTED/HIGH |
 | API-033 | GET | /api/v1/jobs/:id | jobs | session-optional |  |  | 1 |  |  | durable | NOT_FOUND |  | 24 | 2 | IMPLEMENTED/HIGH |
 | API-034 | PATCH | /api/v1/jobs/:id/status | jobs | session-required |  | UpdateJobStatusInputSchema | 3 | job, jobAlerts, savedSearches | jobs, job_skills | durable | NOT_FOUND |  | 39 | 2 | IMPLEMENTED/HIGH |
-| API-047 | POST | /api/v1/jobs/:id/apply | jobs | session-required |  | SubmitApplicationInputSchema | 4 | application, notification, applicationDrafts, applicationDrafts | job_applications, application_evidence, notifications | durable | FORBIDDEN, NOT_FOUND |  | 33 | 1 | IMPLEMENTED/HIGH |
+| API-047 | POST | /api/v1/jobs/:id/apply | jobs | session-required |  | SubmitApplicationInputSchema | 3 | application, notification | job_applications, application_evidence, notifications | durable | FORBIDDEN, NOT_FOUND |  | 33 | 1 | IMPLEMENTED/HIGH |
 | API-048 | GET | /api/v1/applications/my | applications | session-required |  |  | 2 |  |  | durable | NOT_FOUND |  | 5 | 4 | IMPLEMENTED/HIGH |
 | API-049 | GET | /api/v1/applications/:id | applications | session-required |  |  | 3 |  |  | durable | FORBIDDEN, NOT_FOUND |  | 14 | 0 | IMPLEMENTED/HIGH |
 | API-050 | GET | /api/v1/jobs/:id/applications | jobs | session-required |  |  | 2 |  |  | durable | FORBIDDEN, NOT_FOUND |  | 5 | 1 | IMPLEMENTED/HIGH |
 | API-051 | POST | /api/v1/applications/:id/transition | applications | session-required |  | TransitionApplicationInputSchema | 5 | adminAudit, application, notification | job_applications, application_evidence, notifications | durable | NOT_FOUND |  | 12 | 2 | IMPLEMENTED/HIGH |
 | API-096 | POST | /api/v1/ai/assistant/query | ai | session-required |  | AIAssistantQueryInputSchema | 1 |  |  | ephemeral |  |  | 4 | 0 | IMPLEMENTED/HIGH |
 | API-097 | GET | /api/v1/xp/ledger | xp | session-required |  |  | 0 |  |  | ephemeral |  |  | 1 | 0 | IMPLEMENTED/HIGH |
-| API-098 | GET | /api/v1/courses | courses | public |  |  | 0 |  |  | durable |  |  | 5 | 1 | IMPLEMENTED/HIGH |
+| API-098 | GET | /api/v1/courses | courses | public |  |  | 0 |  |  | durable |  |  | 6 | 1 | IMPLEMENTED/HIGH |
 | API-099 | POST | /api/v1/courses | courses | session-required |  | CreateCourseInputSchema | 1 | lms |  | durable | CONFLICT, FORBIDDEN, NOT_FOUND |  | 2 | 0 | IMPLEMENTED/HIGH |
 | API-100 | GET | /api/v1/courses/:id | courses | session-optional |  |  | 2 |  |  | durable | NOT_FOUND |  | 14 | 1 | IMPLEMENTED/HIGH |
 | API-101 | POST | /api/v1/courses/:id/modules | courses | session-required |  | CreateCourseModuleInputSchema | 1 | lms |  | durable | CONFLICT, FORBIDDEN, NOT_FOUND |  | 1 | 0 | IMPLEMENTED/HIGH |
@@ -103,26 +103,26 @@ Columns: auth level · explicit role/guard checks · contract schemas parsed · 
 | API-116 | POST | /api/v1/threads/:id/read | threads | session-required | canViewProfile |  | 8 | threadRead, accountMetadata, accountMetadata | thread_participants | durable | FORBIDDEN, NOT_FOUND |  | 2 | 0 | IMPLEMENTED/HIGH |
 | API-212 | GET | /api/v1/settings | settings | session-required |  |  | 0 |  |  | durable |  |  | 15 | 1 | IMPLEMENTED/HIGH |
 | API-213 | PATCH | /api/v1/settings | settings | session-required |  | UpdateUserSettingsInputSchema | 2 | profile, accountMetadata | profiles | durable | SERVICE_UNAVAILABLE |  | 9 | 1 | IMPLEMENTED/HIGH |
-| API-214 | POST | /api/v1/settings/export | settings | session-required |  | RequestDataExportInputSchema | 3 | accountMetadata, applicationDrafts, billing, billing, careerGoals, erasureRequests, files, jobAlerts, savedJobs, savedSearches |  | ephemeral | NOT_FOUND, SERVICE_UNAVAILABLE |  | 6 | 1 | IMPLEMENTED/HIGH |
+| API-214 | POST | /api/v1/settings/export | settings | session-required |  | RequestDataExportInputSchema | 3 | accountMetadata, applicationDrafts, billing, billing, careerGoals, erasureRequests, files, jobAlerts, savedJobs, savedSearches |  | ephemeral | NOT_FOUND, SERVICE_UNAVAILABLE |  | 7 | 1 | IMPLEMENTED/HIGH |
 | API-215 | GET | /api/v1/settings/export/latest | settings | session-required |  |  | 0 | accountMetadata |  | durable |  |  | 2 | 0 | IMPLEMENTED/HIGH |
 | API-216 | POST | /api/v1/settings/erasure/request | settings | session-required |  | RequestErasureInputSchema | 2 | erasureRequests |  | durable |  |  | 5 | 0 | IMPLEMENTED/HIGH |
 | API-217 | GET | /api/v1/settings/erasure/status | settings | session-required |  |  | 0 | erasureRequests |  | durable |  |  | 2 | 0 | IMPLEMENTED/HIGH |
 | API-218 | POST | /api/v1/settings/erasure/cancel | settings | session-required |  | CancelErasureInputSchema | 1 | application, evidenceDelete, importBatchesDeleteForOwner, messagesDeleteForProfile, notificationsDeleteForRecipient, profile, user, workHistoryDelete, accountMetadata, applicationDrafts, careerGoals, challenges, connections, erasureRequests, erasureRequests, erasureRequests, jobAlerts, lms, passwordResets, portfolio, resumes, savedJobs, savedSearches, skillFreshness | users, profiles, evidence, job_applications, application_evidence, thread_participants, messages, notifications, verified_work_histories, import_batches | durable |  |  | 4 | 0 | IMPLEMENTED/HIGH |
 | API-219 | POST | /api/v1/settings/erasure/execute | settings | session-required |  | ExecuteErasureInputSchema | 6 | importBatchDelete, erasureRequests, erasureRequests, passwordResets | import_batches | durable | CONFLICT, NOT_FOUND, SERVICE_UNAVAILABLE, VALIDATION_FAILED | Y | 28 | 1 | IMPLEMENTED/HIGH |
-| API-220 | POST | /api/v1/billing/checkout * | billing | session-required |  |  | 0 |  |  | durable |  |  | 2 | 0 | UNKNOWN/LOW |
-| API-221 | POST | /api/v1/billing/portal * | billing | session-required |  |  | 0 |  |  | durable |  |  | 0 | 0 | UNKNOWN/LOW |
-| API-222 | POST | /api/v1/billing/stripe-webhook * | billing | public |  |  | 2 | billing, billing, billing, billing |  | durable |  |  | 3 | 0 | IMPLEMENTED/HIGH |
+| API-220 | POST | /api/v1/billing/checkout * | billing | session-required |  |  | 0 |  |  | durable |  |  | 3 | 0 | UNKNOWN/LOW |
+| API-221 | POST | /api/v1/billing/portal * | billing | session-required |  |  | 0 |  |  | durable |  |  | 1 | 0 | UNKNOWN/LOW |
+| API-222 | POST | /api/v1/billing/stripe-webhook * | billing | public |  |  | 2 | billing, billing, billing, billing |  | durable |  |  | 4 | 0 | IMPLEMENTED/HIGH |
 | API-223 | GET | /api/v1/billing/plans | billing | public |  |  | 0 |  |  | stateless |  |  | 6 | 1 | IMPLEMENTED/HIGH |
 | API-224 | GET | /api/v1/billing/subscription | billing | session-required |  |  | 1 | billing |  | durable |  |  | 6 | 1 | IMPLEMENTED/HIGH |
 | API-225 | POST | /api/v1/billing/subscribe | billing | session-required |  | SubscribePlanInputSchema | 2 | billing, billing, billing, billing |  | durable | CONFLICT, POLICY_VIOLATION, SERVICE_UNAVAILABLE |  | 3 | 0 | IMPLEMENTED/HIGH |
 | API-226 | POST | /api/v1/billing/cancel | billing | session-required |  | CancelSubscriptionInputSchema | 3 | billing |  | durable | INVALID_STATE_TRANSITION, SERVICE_UNAVAILABLE |  | 1 | 0 | IMPLEMENTED/HIGH |
 | API-227 | GET | /api/v1/billing/invoices | billing | session-required |  |  | 0 | billing |  | durable |  |  | 3 | 0 | IMPLEMENTED/HIGH |
-| API-228 | POST | /api/v1/billing/webhook | billing | public-signed-webhook |  | ProcessPaymentWebhookInputSchema | 1 | billing |  | durable | NOT_FOUND, SERVICE_UNAVAILABLE, UNAUTHENTICATED |  | 4 | 0 | IMPLEMENTED/HIGH |
+| API-228 | POST | /api/v1/billing/webhook | billing | public-signed-webhook |  | ProcessPaymentWebhookInputSchema | 1 | billing |  | durable | NOT_FOUND, SERVICE_UNAVAILABLE, UNAUTHENTICATED |  | 5 | 0 | IMPLEMENTED/HIGH |
 | API-229 | GET | /api/v1/admin/users | admin | session-required |  |  | 1 |  |  | durable |  |  | 5 | 1 | IMPLEMENTED/HIGH |
-| API-230 | PATCH | /api/v1/admin/users/:id/status | admin | session-required |  | AdminUpdateUserStatusInputSchema | 4 | adminAudit, user | users | durable | NOT_FOUND |  | 6 | 1 | IMPLEMENTED/HIGH |
-| API-231 | PATCH | /api/v1/admin/users/:id/roles | admin | session-required |  | AdminUpdateUserRolesInputSchema | 4 | adminAudit, user | users | durable | NOT_FOUND |  | 10 | 0 | IMPLEMENTED/HIGH |
+| API-230 | PATCH | /api/v1/admin/users/:id/status | admin | session-required |  | AdminUpdateUserStatusInputSchema | 4 | adminAudit, user | users | durable | NOT_FOUND |  | 7 | 1 | IMPLEMENTED/HIGH |
+| API-231 | PATCH | /api/v1/admin/users/:id/roles | admin | session-required |  | AdminUpdateUserRolesInputSchema | 4 | adminAudit, user | users | durable | NOT_FOUND |  | 11 | 0 | IMPLEMENTED/HIGH |
 | API-232 | GET | /api/v1/admin/feature-flags | admin | session-required |  |  | 1 | featureFlags |  | durable |  |  | 2 | 0 | IMPLEMENTED/HIGH |
-| API-233 | PUT | /api/v1/admin/feature-flags/:key | admin | session-required |  | AdminToggleFeatureFlagInputSchema | 3 | adminAudit, featureFlag, featureFlags |  | durable |  |  | 3 | 0 | IMPLEMENTED/HIGH |
+| API-233 | PUT | /api/v1/admin/feature-flags/:key | admin | session-required |  | AdminToggleFeatureFlagInputSchema | 3 | adminAudit, featureFlag, featureFlags |  | durable |  |  | 4 | 0 | IMPLEMENTED/HIGH |
 | API-234 | GET | /api/v1/admin/audit-logs | admin | session-required |  | AdminQueryAuditLogsSchema | 1 | adminAudit |  | durable |  |  | 2 | 1 | IMPLEMENTED/HIGH |
 | API-235 | GET | /api/v1/admin/health-diagnostics | admin | session-required |  |  | 2 | jobs |  | stateless |  |  | 6 | 1 | IMPLEMENTED/HIGH |
 | API-236 | POST | /api/v1/admin/maintenance | admin | session-required |  | AdminSetMaintenanceModeInputSchema | 3 | adminAudit, featureFlag, featureFlags |  | durable |  |  | 3 | 1 | IMPLEMENTED/HIGH |
@@ -135,19 +135,19 @@ Columns: auth level · explicit role/guard checks · contract schemas parsed · 
 | API-248 | POST | /api/v1/moderation/reports/:id/resolve | moderation | session-required |  | ResolveModerationReportInputSchema | 3 | job, user, moderation | users, jobs, job_skills | durable | FORBIDDEN, INVALID_STATE_TRANSITION, NOT_FOUND |  | 5 | 0 | IMPLEMENTED/HIGH |
 | API-249 | POST | /api/v1/moderation/reports/:id/appeal | moderation | session-required |  | CreateModerationAppealInputSchema | 2 | moderation |  | durable | FORBIDDEN, NOT_FOUND |  | 4 | 0 | IMPLEMENTED/HIGH |
 | API-250 | GET | /api/v1/moderation/appeals | moderation | session-required |  |  | 1 |  |  | durable |  |  | 4 | 0 | IMPLEMENTED/HIGH |
-| API-251 | POST | /api/v1/moderation/appeals/:id/review | moderation | session-required |  | ReviewModerationAppealInputSchema | 2 | user, moderation | users | durable | NOT_FOUND |  | 4 | 0 | IMPLEMENTED/HIGH |
+| API-251 | POST | /api/v1/moderation/appeals/:id/review | moderation | session-required |  | ReviewModerationAppealInputSchema | 3 | user, moderation | users | durable | NOT_FOUND |  | 4 | 0 | IMPLEMENTED/HIGH |
 | API-271 | POST | /api/v1/candidates/work-history | candidates | session-required |  | CreateWorkHistoryInputSchema | 2 | workHistory | verified_work_histories | durable | VALIDATION_FAILED |  | 15 | 1 | IMPLEMENTED/HIGH |
 | API-272 | POST | /api/v1/candidates/work-history/:id/verify-email | candidates | session-required |  | VerifyWorkHistoryEmailInputSchema | 5 | emailChallenge, emailChallengeDelete, workHistory, jobs | verified_work_histories, work_history_email_challenges, work_history_email_challenges | durable | FORBIDDEN, NOT_FOUND, RATE_LIMIT_EXCEEDED, SERVICE_UNAVAILABLE, VALIDATION_FAILED |  | 5 | 1 | IMPLEMENTED/HIGH |
 | API-273 | POST | /api/v1/candidates/work-history/:id/references/request | candidates | session-required |  | RequestEmploymentReferenceInputSchema | 4 | reference, referenceDelete, jobs | employment_references, employment_references | durable | FORBIDDEN, NOT_FOUND, SERVICE_UNAVAILABLE |  | 12 | 1 | IMPLEMENTED/HIGH |
-| API-274 | GET | /api/v1/references/:refId | references | public |  |  | 2 |  |  | durable | NOT_FOUND |  | 9 | 1 | IMPLEMENTED/HIGH |
+| API-274 | GET | /api/v1/references/:refId | references | public |  |  | 2 |  |  | durable | NOT_FOUND |  | 10 | 1 | IMPLEMENTED/HIGH |
 | API-275 | POST | /api/v1/candidates/work-history/references/:refId/submit | candidates | session-required | canViewProfile | SubmitEmploymentReferenceInputSchema | 7 | notification, reference, workHistory | notifications, verified_work_histories, employment_references | durable | FORBIDDEN, NOT_FOUND, UNAUTHORIZED |  | 7 | 1 | IMPLEMENTED/HIGH |
 | API-276 | GET | /api/v1/candidates/:candidateId/work-history | candidates | public |  |  | 0 |  |  | durable |  |  | 11 | 3 | IMPLEMENTED/HIGH |
 | API-277 | GET | /api/v1/candidates/:candidateId/work-history-graph | candidates | public |  | QueryWorkHistoryGraphSchema | 1 |  |  | durable |  |  | 3 | 0 | IMPLEMENTED/HIGH |
 | API-278 | DELETE | /api/v1/candidates/work-history/:id | candidates | session-required |  |  | 1 | workHistoryDelete, jobs | verified_work_histories | durable | FORBIDDEN, NOT_FOUND |  | 2 | 1 | IMPLEMENTED/HIGH |
 | API-279 | GET | /api/v1/internal/worker-jobs | internal | public |  |  | 0 | jobs |  | stateless |  |  | 24 | 0 | IMPLEMENTED/HIGH |
-| API-280 | POST | /api/v1/billing/checkout * | billing | session-required |  | CreateCheckoutSessionInputSchema | 1 |  |  | durable | CONFLICT, FORBIDDEN, NOT_FOUND, SERVICE_UNAVAILABLE |  | 2 | 1 | IMPLEMENTED/HIGH |
-| API-281 | POST | /api/v1/billing/portal * | billing | session-required |  |  | 1 |  |  | durable | NOT_FOUND |  | 0 | 1 | IMPLEMENTED/MEDIUM |
-| API-282 | POST | /api/v1/billing/stripe-webhook * | billing | public-signed-webhook |  |  | 0 |  |  | durable |  |  | 3 | 0 | IMPLEMENTED/HIGH |
+| API-280 | POST | /api/v1/billing/checkout * | billing | session-required |  | CreateCheckoutSessionInputSchema | 1 |  |  | durable | CONFLICT, FORBIDDEN, NOT_FOUND, SERVICE_UNAVAILABLE |  | 3 | 1 | IMPLEMENTED/HIGH |
+| API-281 | POST | /api/v1/billing/portal * | billing | session-required |  |  | 1 |  |  | durable | NOT_FOUND |  | 1 | 1 | IMPLEMENTED/MEDIUM |
+| API-282 | POST | /api/v1/billing/stripe-webhook * | billing | public-signed-webhook |  |  | 0 |  |  | durable |  |  | 4 | 0 | IMPLEMENTED/HIGH |
 | API-196 | POST | /api/v1/activity/events | activity | session-required |  | RecordActivityEventInputSchema | 3 |  |  | ephemeral |  |  | 2 | 0 | IMPLEMENTED/HIGH |
 | API-197 | GET | /api/v1/activity/events | activity | session-required |  |  | 0 |  |  | ephemeral |  |  | 2 | 0 | IMPLEMENTED/HIGH |
 | API-198 | GET | /api/v1/activity/scores/me | activity | session-required |  |  | 1 |  |  | ephemeral |  |  | 2 | 0 | IMPLEMENTED/HIGH |
@@ -157,7 +157,7 @@ Columns: auth level · explicit role/guard checks · contract schemas parsed · 
 | API-123 | GET | /api/v1/ai/conversations | ai | session-required |  |  | 0 |  |  | ephemeral |  |  | 1 | 0 | UNKNOWN/LOW |
 | API-124 | GET | /api/v1/ai/conversations/:id | ai | session-required |  |  | 1 |  |  | ephemeral | FORBIDDEN, NOT_FOUND |  | 1 | 0 | IMPLEMENTED/HIGH |
 | API-125 | POST | /api/v1/ai/career-assistant/chat | ai | session-required |  | AIChatInputSchema | 9 |  |  | ephemeral | FORBIDDEN, NOT_FOUND |  | 4 | 0 | IMPLEMENTED/HIGH |
-| API-126 | GET | /api/v1/ai/usage | ai | session-required |  |  | 2 |  |  | ephemeral |  |  | 3 | 1 | IMPLEMENTED/HIGH |
+| API-126 | GET | /api/v1/ai/usage | ai | session-required |  |  | 2 |  |  | ephemeral |  |  | 4 | 1 | IMPLEMENTED/HIGH |
 | API-185 | POST | /api/v1/alumni/affiliations | alumni | session-required |  | CreateAlumniAffiliationInputSchema | 2 |  |  | ephemeral | CONFLICT, NOT_FOUND |  | 4 | 0 | IMPLEMENTED/HIGH |
 | API-186 | POST | /api/v1/alumni/affiliations/:id/verify | alumni | session-required |  | VerifyAlumniAffiliationInputSchema | 3 |  |  | ephemeral | FORBIDDEN, NOT_FOUND, VALIDATION_FAILED |  | 4 | 0 | IMPLEMENTED/HIGH |
 | API-187 | GET | /api/v1/alumni/affiliations/my | alumni | session-required |  |  | 0 |  |  | ephemeral |  |  | 2 | 0 | IMPLEMENTED/HIGH |
@@ -176,7 +176,7 @@ Columns: auth level · explicit role/guard checks · contract schemas parsed · 
 | API-264 | GET | /api/v1/jobs/:jobId/draft | jobs | session-required |  |  | 1 | applicationDrafts, applicationDrafts |  | durable | NOT_FOUND |  | 4 | 1 | IMPLEMENTED/HIGH |
 | API-265 | DELETE | /api/v1/jobs/:jobId/draft | jobs | session-required |  |  | 1 | applicationDrafts |  | durable | NOT_FOUND |  | 3 | 0 | IMPLEMENTED/HIGH |
 | API-266 | POST | /api/v1/jobs/:jobId/draft/restore | jobs | session-required |  | RestoreApplicationDraftVersionInputSchema | 2 | applicationDrafts, applicationDrafts, applicationDrafts |  | durable | NOT_FOUND |  | 4 | 0 | IMPLEMENTED/HIGH |
-| API-267 | GET | /api/v1/applications/drafts | applications | session-required |  |  | 1 | applicationDrafts |  | durable | NOT_FOUND |  | 3 | 0 | IMPLEMENTED/HIGH |
+| API-267 | GET | /api/v1/applications/drafts | applications | session-required |  |  | 2 | applicationDrafts, applicationDrafts, applicationDrafts |  | durable | NOT_FOUND |  | 3 | 0 | IMPLEMENTED/HIGH |
 | API-052 | POST | /api/v1/applications/:id/feedback | applications | session-required |  | CreateApplicationFeedbackInputSchema | 3 |  |  | ephemeral | FORBIDDEN, NOT_FOUND, VALIDATION_FAILED |  | 2 | 0 | IMPLEMENTED/HIGH |
 | API-053 | GET | /api/v1/applications/:id/feedback | applications | session-required |  |  | 3 |  |  | ephemeral | FORBIDDEN, NOT_FOUND |  | 2 | 0 | IMPLEMENTED/HIGH |
 | API-054 | POST | /api/v1/applications/:id/feedback/request | applications | session-required |  |  | 2 |  |  | ephemeral | FORBIDDEN, NOT_FOUND |  | 2 | 0 | IMPLEMENTED/HIGH |

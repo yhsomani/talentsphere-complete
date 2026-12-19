@@ -1741,9 +1741,12 @@
   ],
   "steps": [
    "request.post(`${API_BASE}/auth/register`, {",
+   "expect([201, 400, 422]).toContain(res.status());",
    "goto('/dashboard'",
    "expect(page.locator('h1')).toContainText('<img');",
-   "expect("
+   "expect(",
+   "expect(body.error).toBeTruthy();",
+   "expect(JSON.stringify(body)).not.toContain('<script');"
   ],
   "api_paths_referenced": [
    "/api/v1/auth/register"
@@ -1763,7 +1766,7 @@
   "id": "JOUR-043",
   "title": "a 10,000 character name and a SQL-looking email are refused without a crash",
   "spec": "tests/e2e/hostile-user.spec.ts",
-  "line": 56,
+  "line": 61,
   "personas": [
    "unspecified"
   ],
@@ -1790,7 +1793,7 @@
   "id": "JOUR-044",
   "title": "a forged token sends the user to sign in and is discarded",
   "spec": "tests/e2e/hostile-user.spec.ts",
-  "line": 87,
+  "line": 92,
   "personas": [
    "platform_admin"
   ],
@@ -1821,7 +1824,7 @@
   "id": "JOUR-045",
   "title": "a candidate cannot reach admin data through the API or the page",
   "spec": "tests/e2e/hostile-user.spec.ts",
-  "line": 103,
+  "line": 108,
   "personas": [
    "candidate"
   ],
@@ -2155,6 +2158,130 @@
   "confidence": "HIGH",
   "notes": [
    "e2e test passed (2026-12-17)"
+  ]
+ },
+ {
+  "id": "JOUR-141",
+  "title": "a network failure says the server could not be reached, not that credentials are wrong",
+  "spec": "tests/e2e/login-failures.spec.ts",
+  "line": 22,
+  "personas": [
+   "unspecified"
+  ],
+  "entry_point": "/login",
+  "screens_visited": [
+   "/login"
+  ],
+  "steps": [
+   "goto('/login'",
+   "expect(page.getByTestId('login-error')).toHaveText(NETWORK);",
+   "expect(page.getByTestId('login-email')).toHaveValue('someone@example.test');",
+   "expect(page.getByTestId('login-password')).toHaveValue('correct horse battery staple');",
+   "expect(page.getByTestId('login-submit')).toHaveText('Sign in');"
+  ],
+  "api_paths_referenced": [
+   "/api/v1/auth/login"
+  ],
+  "execution": {
+   "runner": "playwright",
+   "outcome": "not-matched",
+   "instances": 0
+  },
+  "status": "IMPLEMENTED",
+  "confidence": "MEDIUM",
+  "notes": [
+   "e2e test not found in the execution report"
+  ]
+ },
+ {
+  "id": "JOUR-142",
+  "title": "a 5xx shows the generic server message, never the response body",
+  "spec": "tests/e2e/login-failures.spec.ts",
+  "line": 35,
+  "personas": [
+   "unspecified"
+  ],
+  "entry_point": "/login",
+  "screens_visited": [
+   "/login"
+  ],
+  "steps": [
+   "goto('/login'",
+   "expect(page.getByTestId('login-error')).toHaveText(",
+   "expect(page.getByText('relation \"users\" does not exist')).toHaveCount(0);"
+  ],
+  "api_paths_referenced": [
+   "/api/v1/auth/login"
+  ],
+  "execution": {
+   "runner": "playwright",
+   "outcome": "not-matched",
+   "instances": 0
+  },
+  "status": "IMPLEMENTED",
+  "confidence": "MEDIUM",
+  "notes": [
+   "e2e test not found in the execution report"
+  ]
+ },
+ {
+  "id": "JOUR-143",
+  "title": "a 503 keeps its own explanation (maintenance or outage)",
+  "spec": "tests/e2e/login-failures.spec.ts",
+  "line": 59,
+  "personas": [
+   "unspecified"
+  ],
+  "entry_point": "/login",
+  "screens_visited": [
+   "/login"
+  ],
+  "steps": [
+   "goto('/login'",
+   "expect(page.getByTestId('login-error')).toHaveText("
+  ],
+  "api_paths_referenced": [
+   "/api/v1/auth/login"
+  ],
+  "execution": {
+   "runner": "playwright",
+   "outcome": "not-matched",
+   "instances": 0
+  },
+  "status": "IMPLEMENTED",
+  "confidence": "MEDIUM",
+  "notes": [
+   "e2e test not found in the execution report"
+  ]
+ },
+ {
+  "id": "JOUR-144",
+  "title": "wrong credentials (401) still show the server message",
+  "spec": "tests/e2e/login-failures.spec.ts",
+  "line": 76,
+  "personas": [
+   "unspecified"
+  ],
+  "entry_point": "/login",
+  "screens_visited": [
+   "/login"
+  ],
+  "steps": [
+   "goto('/login'",
+   "expect(page.getByTestId('login-error')).toHaveText('Invalid email or password');"
+  ],
+  "api_paths_referenced": [
+   "/api/v1/auth/login"
+  ],
+  "execution": {
+   "runner": "playwright",
+   "outcome": "not-matched",
+   "instances": 0
+  },
+  "status": "IMPLEMENTED",
+  "confidence": "MEDIUM",
+  "notes": [
+   "e2e test not found in the execution report"
   ]
  },
  {
@@ -3295,6 +3422,74 @@
   ]
  },
  {
+  "id": "JOUR-145",
+  "title": "renders 404, manages noindex robots meta tag, and exposes recovery links",
+  "spec": "tests/e2e/not-found.spec.ts",
+  "line": 4,
+  "personas": [
+   "unspecified"
+  ],
+  "entry_point": "/definitely-not-a-real-route",
+  "screens_visited": [],
+  "steps": [
+   "goto('/definitely-not-a-real-route'",
+   "expect(page.locator('#root')).toContainText('404');",
+   "expect(page.locator('h1')).toHaveText('Page not found');",
+   "expect(page.locator('head meta[name=\"robots\"][content=\"noindex\"]')).toHaveCount(1);",
+   "expect(homeLink).toHaveAttribute('href', '/');",
+   "expect(dashboardLink).toHaveAttribute('href', '/dashboard');",
+   "expect(jobsLink).toHaveAttribute('href', '/jobs');",
+   ".click(",
+   "expect(page).toHaveURL(/\\/$/);",
+   "expect(page.locator('head meta[name=\"robots\"]')).toHaveCount(0);"
+  ],
+  "api_paths_referenced": [],
+  "execution": {
+   "runner": "playwright",
+   "outcome": "not-matched",
+   "instances": 0
+  },
+  "status": "IMPLEMENTED",
+  "confidence": "MEDIUM",
+  "notes": [
+   "e2e test not found in the execution report"
+  ]
+ },
+ {
+  "id": "JOUR-146",
+  "title": "recovery links to /jobs and /dashboard navigate away and clear noindex",
+  "spec": "tests/e2e/not-found.spec.ts",
+  "line": 25,
+  "personas": [
+   "unspecified"
+  ],
+  "entry_point": "/definitely-not-a-real-route",
+  "screens_visited": [],
+  "steps": [
+   "goto('/definitely-not-a-real-route'",
+   "expect(page.locator('head meta[name=\"robots\"][content=\"noindex\"]')).toHaveCount(1);",
+   ".click(",
+   "expect(page).toHaveURL(/\\/jobs$/);",
+   "expect(page.locator('head meta[name=\"robots\"]')).toHaveCount(0);",
+   "goto('/definitely-not-a-real-route'",
+   "expect(page.locator('head meta[name=\"robots\"][content=\"noindex\"]')).toHaveCount(1);",
+   ".click(",
+   "expect(page).toHaveURL(/\\/login\\?return=%2Fdashboard$/);",
+   "expect(page.locator('head meta[name=\"robots\"]')).toHaveCount(0);"
+  ],
+  "api_paths_referenced": [],
+  "execution": {
+   "runner": "playwright",
+   "outcome": "not-matched",
+   "instances": 0
+  },
+  "status": "IMPLEMENTED",
+  "confidence": "MEDIUM",
+  "notes": [
+   "e2e test not found in the execution report"
+  ]
+ },
+ {
   "id": "JOUR-079",
   "title": "a recruiter is told about a new applicant and lands on that job\u2019s pipeline",
   "spec": "tests/e2e/notifications.spec.ts",
@@ -3876,6 +4071,86 @@
   ]
  },
  {
+  "id": "JOUR-147",
+  "title": "a network failure says the server could not be reached",
+  "spec": "tests/e2e/reference-failures.spec.ts",
+  "line": 49,
+  "personas": [
+   "unspecified"
+  ],
+  "entry_point": null,
+  "screens_visited": [],
+  "steps": [
+   ".click(",
+   "expect(page.getByTestId('reference-error')).toHaveText(NETWORK);",
+   "expect(page.getByTestId('rating-technicalProficiency-4')).toBeChecked();"
+  ],
+  "api_paths_referenced": [],
+  "execution": {
+   "runner": "playwright",
+   "outcome": "not-matched",
+   "instances": 0
+  },
+  "status": "IMPLEMENTED",
+  "confidence": "MEDIUM",
+  "notes": [
+   "e2e test not found in the execution report"
+  ]
+ },
+ {
+  "id": "JOUR-148",
+  "title": "a 5xx shows the generic server message, never the response body",
+  "spec": "tests/e2e/reference-failures.spec.ts",
+  "line": 57,
+  "personas": [
+   "unspecified"
+  ],
+  "entry_point": null,
+  "screens_visited": [],
+  "steps": [
+   ".click(",
+   "expect(page.getByTestId('reference-error')).toHaveText(",
+   "expect(page.getByText('pool exhausted')).toHaveCount(0);"
+  ],
+  "api_paths_referenced": [],
+  "execution": {
+   "runner": "playwright",
+   "outcome": "not-matched",
+   "instances": 0
+  },
+  "status": "IMPLEMENTED",
+  "confidence": "MEDIUM",
+  "notes": [
+   "e2e test not found in the execution report"
+  ]
+ },
+ {
+  "id": "JOUR-149",
+  "title": "a refused link (4xx) keeps the server explanation",
+  "spec": "tests/e2e/reference-failures.spec.ts",
+  "line": 74,
+  "personas": [
+   "unspecified"
+  ],
+  "entry_point": null,
+  "screens_visited": [],
+  "steps": [
+   ".click(",
+   "expect(page.getByTestId('reference-error')).toHaveText("
+  ],
+  "api_paths_referenced": [],
+  "execution": {
+   "runner": "playwright",
+   "outcome": "not-matched",
+   "instances": 0
+  },
+  "status": "IMPLEMENTED",
+  "confidence": "MEDIUM",
+  "notes": [
+   "e2e test not found in the execution report"
+  ]
+ },
+ {
   "id": "JOUR-088",
   "title": "the header is one row, and the menu that holds navigation fits at every width",
   "spec": "tests/e2e/responsive.spec.ts",
@@ -4241,6 +4516,132 @@
   "confidence": "HIGH",
   "notes": [
    "e2e test passed (2026-12-17)"
+  ]
+ },
+ {
+  "id": "JOUR-150",
+  "title": "a 5xx shows the generic server message, never the response body",
+  "spec": "tests/e2e/signup-failures.spec.ts",
+  "line": 30,
+  "personas": [
+   "unspecified"
+  ],
+  "entry_point": "/signup",
+  "screens_visited": [
+   "/signup"
+  ],
+  "steps": [
+   "goto('/signup'",
+   ".click(",
+   "expect(page.getByTestId('signup-error')).toHaveText(",
+   "expect(page.getByText('users_email_key')).toHaveCount(0);"
+  ],
+  "api_paths_referenced": [
+   "/api/v1/auth/register"
+  ],
+  "execution": {
+   "runner": "playwright",
+   "outcome": "not-matched",
+   "instances": 0
+  },
+  "status": "IMPLEMENTED",
+  "confidence": "MEDIUM",
+  "notes": [
+   "e2e test not found in the execution report"
+  ]
+ },
+ {
+  "id": "JOUR-151",
+  "title": "a network failure says the server could not be reached and keeps the form",
+  "spec": "tests/e2e/signup-failures.spec.ts",
+  "line": 51,
+  "personas": [
+   "unspecified"
+  ],
+  "entry_point": "/signup",
+  "screens_visited": [
+   "/signup"
+  ],
+  "steps": [
+   "goto('/signup'",
+   ".click(",
+   "expect(page.getByTestId('signup-error')).toHaveText(NETWORK);",
+   "expect(page.getByTestId('signup-email')).toHaveValue('sam@example.test');"
+  ],
+  "api_paths_referenced": [
+   "/api/v1/auth/register"
+  ],
+  "execution": {
+   "runner": "playwright",
+   "outcome": "not-matched",
+   "instances": 0
+  },
+  "status": "IMPLEMENTED",
+  "confidence": "MEDIUM",
+  "notes": [
+   "e2e test not found in the execution report"
+  ]
+ },
+ {
+  "id": "JOUR-152",
+  "title": "an existing email (409) still says to sign in instead",
+  "spec": "tests/e2e/signup-failures.spec.ts",
+  "line": 63,
+  "personas": [
+   "unspecified"
+  ],
+  "entry_point": "/signup",
+  "screens_visited": [
+   "/signup"
+  ],
+  "steps": [
+   "goto('/signup'",
+   ".click(",
+   "expect(page.getByTestId('signup-error')).toHaveText("
+  ],
+  "api_paths_referenced": [
+   "/api/v1/auth/register"
+  ],
+  "execution": {
+   "runner": "playwright",
+   "outcome": "not-matched",
+   "instances": 0
+  },
+  "status": "IMPLEMENTED",
+  "confidence": "MEDIUM",
+  "notes": [
+   "e2e test not found in the execution report"
+  ]
+ },
+ {
+  "id": "JOUR-153",
+  "title": "two submits in the same tick send exactly one request",
+  "spec": "tests/e2e/signup-failures.spec.ts",
+  "line": 75,
+  "personas": [
+   "unspecified"
+  ],
+  "entry_point": "/signup",
+  "screens_visited": [
+   "/signup"
+  ],
+  "steps": [
+   "goto('/signup'",
+   "expect(requests).toBe(1);",
+   "expect(page.getByTestId('signup-error')).toHaveText('Down for a moment.');"
+  ],
+  "api_paths_referenced": [
+   "/api/v1/auth/register"
+  ],
+  "execution": {
+   "runner": "playwright",
+   "outcome": "not-matched",
+   "instances": 0
+  },
+  "status": "IMPLEMENTED",
+  "confidence": "MEDIUM",
+  "notes": [
+   "e2e test not found in the execution report"
   ]
  },
  {

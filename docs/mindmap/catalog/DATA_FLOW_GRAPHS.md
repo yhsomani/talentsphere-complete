@@ -1,6 +1,6 @@
 # Data-Flow Graphs
 
-Generated from the graph at `bb54494`. Each FLOW- node is one request the web app sends: UI, enclosing function, `apiFetch`, endpoint, validation, domain rules, persistence, background jobs, HTTP reply, state update. Grouped by API module. Back to the [feature catalog](FEATURE_CATALOG.md).
+Generated from the graph at `93c1044d`. Each FLOW- node is one request the web app sends: UI, enclosing function, `apiFetch`, endpoint, validation, domain rules, persistence, background jobs, HTTP reply, state update. Grouped by API module. Back to the [feature catalog](FEATURE_CATALOG.md).
 
 114 flows; 2 end in process memory (ephemeral).
 
@@ -434,9 +434,9 @@ flowchart LR
 | FLOW-019 | apps/web/src/lib/SessionContext.tsx:78 | UI apps/web/src/lib/SessionContext.tsx -> refresh() -> apiFetch -> GET /api/v1/auth/session -> DB (store) -> HTTP 200 -> state update + UI | IMPLEMENTED | VERIFIED |
 | FLOW-020 | apps/web/src/lib/session.ts:117 | UI apps/web/src/lib/session.ts -> signOut() -> apiFetch -> POST /api/v1/auth/sign-out -> DB revoked_sessions -> HTTP 200 -> state update + UI | IMPLEMENTED | VERIFIED |
 | FLOW-097 | apps/web/src/pages/ForgotPasswordPage.tsx:39 | UI /forgot-password -> submit() -> apiFetch -> POST /api/v1/auth/password-reset/request -> validate PasswordResetRequestInputSchema -> issuePasswordResetToken -> passwordResetSendDecision -> DB (store) -> HTTP 202 -> state update + UI | IMPLEMENTED | VERIFIED |
-| FLOW-076 | apps/web/src/pages/LoginPage.tsx:62 | UI /login -> handleSubmit() -> apiFetch -> POST /api/v1/auth/login -> validate LoginInputSchema -> hashPassword -> verifyPassword -> passwordNeedsRehash -> DB users -> HTTP 200 -> state update + UI | IMPLEMENTED | VERIFIED |
+| FLOW-076 | apps/web/src/pages/LoginPage.tsx:65 | UI /login -> handleSubmit() -> apiFetch -> POST /api/v1/auth/login -> validate LoginInputSchema -> hashPassword -> verifyPassword -> passwordNeedsRehash -> DB users -> HTTP 200 -> state update + UI | IMPLEMENTED | VERIFIED |
 | FLOW-110 | apps/web/src/pages/ResetPasswordPage.tsx:43 | UI /reset-password -> submit() -> apiFetch -> POST /api/v1/auth/password-reset/confirm -> validate PasswordResetConfirmInputSchema -> hashPassword -> hashPasswordResetToken -> passwordResetTokenUsable -> DB users -> HTTP 200 -> state update + UI | IMPLEMENTED | VERIFIED |
-| FLOW-095 | apps/web/src/pages/SignUpPage.tsx:66 | UI /signup -> handleSubmit() -> apiFetch -> POST /api/v1/auth/register -> validate RegisterInputSchema -> hashPassword -> createSessionToken -> createProfileEntity -> DB users, profiles -> HTTP 201 -> state update + UI | IMPLEMENTED | VERIFIED |
+| FLOW-095 | apps/web/src/pages/SignUpPage.tsx:74 | UI /signup -> handleSubmit() -> apiFetch -> POST /api/v1/auth/register -> validate RegisterInputSchema -> hashPassword -> createSessionToken -> createProfileEntity -> DB users, profiles -> HTTP 201 -> state update + UI | IMPLEMENTED | VERIFIED |
 
 ## billing
 
@@ -505,7 +505,7 @@ flowchart LR
 | FLOW-009 | apps/web/src/components/PaidPlans.tsx:61 | UI PaidPlans -> PaidPlans() -> apiFetch -> GET /api/v1/billing/plans -> no state -> HTTP 200 -> state update + UI | IMPLEMENTED | VERIFIED |
 | FLOW-010 | apps/web/src/components/PaidPlans.tsx:83 | UI PaidPlans -> PaidPlans() -> apiFetch -> GET /api/v1/billing/subscription -> getPlanEntitlements -> DB (store) -> HTTP 200 -> state update + UI | IMPLEMENTED | VERIFIED |
 | FLOW-012 | apps/web/src/components/PaidPlans.tsx:259 | UI PaidPlans -> PaidPlans() -> apiFetch -> POST /api/v1/billing/checkout -> validate CreateCheckoutSessionInputSchema -> DB (store) -> HTTP 201 -> state update + UI | IMPLEMENTED | VERIFIED |
-| FLOW-013 | apps/web/src/components/PaidPlans.tsx:341 | UI PaidPlans -> PaidPlans() -> apiFetch -> POST /api/v1/billing/portal -> DB (store) -> HTTP 200 -> state update + UI | IMPLEMENTED | UNKNOWN |
+| FLOW-013 | apps/web/src/components/PaidPlans.tsx:341 | UI PaidPlans -> PaidPlans() -> apiFetch -> POST /api/v1/billing/portal -> DB (store) -> HTTP 200 -> state update + UI | IMPLEMENTED | NOT_RUN |
 
 ## candidates
 
@@ -698,7 +698,7 @@ flowchart LR
 | FLOW-052 | apps/web/src/pages/EvidencePage.tsx:474 | UI /evidence -> handleAddSubmit() -> apiFetch -> POST /api/v1/candidates/work-history/:id/verify-email -> validate VerifyWorkHistoryEmailInputSchema -> assertCorporateEmailEligible -> assertEmailCodeIssuable -> verifyCorporateEmail -> DB verified_work_histories, work_history_email_challenges -> HTTP 200, 202 -> state update + UI | IMPLEMENTED | VERIFIED |
 | FLOW-053 | apps/web/src/pages/EvidencePage.tsx:526 | UI /evidence -> handleReferenceSubmit() -> apiFetch -> POST /api/v1/candidates/work-history/:id/references/request -> validate RequestEmploymentReferenceInputSchema -> assertReferenceRequestAllowed -> requestEmploymentReference -> isPlatformAdmin -> DB employment_references -> HTTP 200, 201 -> state update + UI | IMPLEMENTED | VERIFIED |
 | FLOW-054 | apps/web/src/pages/EvidencePage.tsx:569 | UI /evidence -> handleRemove() -> apiFetch -> DELETE /api/v1/candidates/work-history/:id -> DB verified_work_histories -> HTTP 200 -> state update + UI | IMPLEMENTED | VERIFIED |
-| FLOW-090 | apps/web/src/pages/ReferencePage.tsx:108 | UI /reference/:id -> submit() -> apiFetch -> POST /api/v1/candidates/work-history/references/:refId/submit -> validate SubmitEmploymentReferenceInputSchema -> canViewProfile -> calculateVerificationScoreAndBadge -> referenceLinkExpired -> DB notifications, verified_work_histories, employment_references -> HTTP 200 -> state update + UI | IMPLEMENTED | VERIFIED |
+| FLOW-090 | apps/web/src/pages/ReferencePage.tsx:115 | UI /reference/:id -> submit() -> apiFetch -> POST /api/v1/candidates/work-history/references/:refId/submit -> validate SubmitEmploymentReferenceInputSchema -> canViewProfile -> calculateVerificationScoreAndBadge -> referenceLinkExpired -> DB notifications, verified_work_histories, employment_references -> HTTP 200 -> state update + UI | IMPLEMENTED | VERIFIED |
 
 ## career
 
@@ -1523,20 +1523,18 @@ flowchart LR
   FLOW_070_2 --> FLOW_070_3
   FLOW_070_4["validate SubmitApplicationInputSchema"]
   FLOW_070_3 --> FLOW_070_4
-  FLOW_070_5["markDraftSubmitted"]
+  FLOW_070_5["submitJobApplication"]
   FLOW_070_4 --> FLOW_070_5
-  FLOW_070_6["submitJobApplication"]
+  FLOW_070_6["assertAttachableEvidence"]
   FLOW_070_5 --> FLOW_070_6
-  FLOW_070_7["assertAttachableEvidence"]
+  FLOW_070_7["DB job_applications, application_evidence, noti..."]
   FLOW_070_6 --> FLOW_070_7
-  FLOW_070_8["DB job_applications, application_evidence, noti..."]
+  FLOW_070_8["jobs application.submitted"]
   FLOW_070_7 --> FLOW_070_8
-  FLOW_070_9["jobs application.submitted"]
+  FLOW_070_9["HTTP 201"]
   FLOW_070_8 --> FLOW_070_9
-  FLOW_070_10["HTTP 201"]
+  FLOW_070_10["state update + UI"]
   FLOW_070_9 --> FLOW_070_10
-  FLOW_070_11["state update + UI"]
-  FLOW_070_10 --> FLOW_070_11
   FLOW_072_0["UI /jobs"]
   FLOW_072_1["JobsPage"]
   FLOW_072_0 --> FLOW_072_1
@@ -1565,7 +1563,7 @@ flowchart LR
 | FLOW-109 | apps/web/src/pages/JobDetailPage.tsx:129 | UI /jobs/:id -> JobDetailPage() -> apiFetch -> GET /api/v1/jobs/:id/match -> explainSkillMatch -> DB (store) -> HTTP 200 -> state update + UI | IMPLEMENTED | VERIFIED |
 | FLOW-112 | apps/web/src/pages/JobDetailPage.tsx:134 | UI /jobs/:id -> JobDetailPage() -> apiFetch -> GET /api/v1/jobs/:jobId/draft -> DB (store) -> HTTP 200 -> state update + UI | IMPLEMENTED | VERIFIED |
 | FLOW-113 | apps/web/src/pages/JobDetailPage.tsx:158 | UI /jobs/:id -> sendDraft() -> apiFetch -> PUT /api/v1/jobs/:jobId/draft -> validate SaveApplicationDraftInputSchema -> saveApplicationDraft -> DB (store) -> HTTP 200 -> state update + UI | IMPLEMENTED | VERIFIED |
-| FLOW-070 | apps/web/src/pages/JobDetailPage.tsx:204 | UI /jobs/:id -> stillHere() -> apiFetch -> POST /api/v1/jobs/:id/apply -> validate SubmitApplicationInputSchema -> markDraftSubmitted -> submitJobApplication -> assertAttachableEvidence -> DB job_applications, application_evidence, notifications -> jobs application.submitted -> HTTP 201 -> state update + UI | IMPLEMENTED | VERIFIED |
+| FLOW-070 | apps/web/src/pages/JobDetailPage.tsx:204 | UI /jobs/:id -> stillHere() -> apiFetch -> POST /api/v1/jobs/:id/apply -> validate SubmitApplicationInputSchema -> submitJobApplication -> assertAttachableEvidence -> DB job_applications, application_evidence, notifications -> jobs application.submitted -> HTTP 201 -> state update + UI | IMPLEMENTED | VERIFIED |
 | FLOW-072 | apps/web/src/pages/JobsPage.tsx:50 | UI /jobs -> JobsPage() -> apiFetch -> GET /api/v1/jobs -> DB (store) -> HTTP 200 -> state update + UI | IMPLEMENTED | VERIFIED |
 
 ## lessons
@@ -1838,7 +1836,7 @@ flowchart LR
 
 | Flow | From | Chain | Status | Verification |
 | --- | --- | --- | --- | --- |
-| FLOW-089 | apps/web/src/pages/ReferencePage.tsx:72 | UI /reference/:id -> ReferencePage() -> apiFetch -> GET /api/v1/references/:refId -> referenceLinkExpired -> DB (store) -> HTTP 200 -> state update + UI | IMPLEMENTED | VERIFIED |
+| FLOW-089 | apps/web/src/pages/ReferencePage.tsx:73 | UI /reference/:id -> ReferencePage() -> apiFetch -> GET /api/v1/references/:refId -> referenceLinkExpired -> DB (store) -> HTTP 200 -> state update + UI | IMPLEMENTED | VERIFIED |
 
 ## resumes
 

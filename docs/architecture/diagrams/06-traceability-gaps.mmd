@@ -1,5 +1,6 @@
+%% Generated from knowledge_graph.json
 flowchart LR
-  GAP263[GAP-263 BLOCKED] --> D10
-  GAP045[GAP-045 PARTIAL: Route schemas open] --> D10
-  GAP051[GAP-051] --> D5
-  GAP055[GAP-055] --> D9
+  F["Features"] -->|IMPLEMENTED_BY| C["Code modules"]
+  C -->|TESTED_BY| T["Tests"]
+  F -->|BLOCKED_BY / REQUIRES| G["Gaps and unresolved evidence"]
+  T -->|VALIDATES| R["Rules and contracts"]

@@ -10,14 +10,14 @@ Every item names its evidence. Classification uses the requested vocabulary. `ep
 | SCR | 33 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | INT | 245 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | COMP | 44 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
-| RULE | 325 | 0 | 0 | 0 | 0 | 0 | 0 | 10 |
+| RULE | 326 | 0 | 0 | 0 | 0 | 0 | 0 | 10 |
 | DB | 71 | 0 | 47 | 0 | 0 | 0 | 0 | 0 |
 | EXT | 2 | 3 | 0 | 0 | 1 | 0 | 0 | 0 |
-| JOUR | 131 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| SVC | 100 | 43 | 0 | 0 | 0 | 0 | 0 | 0 |
-| INFRA | 27 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| JOUR | 144 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| SVC | 101 | 43 | 0 | 0 | 0 | 0 | 0 | 0 |
+| INFRA | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
-Totals: IMPLEMENTED 1266, NOT_IMPLEMENTED 47, PARTIALLY_IMPLEMENTED 46, UNKNOWN 23, MOCKED 1. Confidence: HIGH 759, MEDIUM 553, LOW 71. `HIGH` = source evidence plus a passing executed test: the journey's own e2e test passed, or every executed test file linked to the node passed (the link is path-level: a test that names the route or function, not an assertion-level trace). `MEDIUM` = supported by source. `LOW` = inferred.
+Totals: IMPLEMENTED 1282, NOT_IMPLEMENTED 47, PARTIALLY_IMPLEMENTED 46, UNKNOWN 23, MOCKED 1. Confidence: HIGH 760, MEDIUM 568, LOW 71. `HIGH` = source evidence plus a passing executed test: the journey's own e2e test passed, or every executed test file linked to the node passed (the link is path-level: a test that names the route or function, not an assertion-level trace). `MEDIUM` = supported by source. `LOW` = inferred.
 
 ## 2. Ephemeral (non-durable) endpoints — 105 of 300
 
@@ -97,7 +97,7 @@ Full comparison, per documented ID: [DOC_CODE_RECONCILIATION.md](DOC_CODE_RECONC
 - 200 of 300 endpoints cite no documented F-/BR- ID (by module: skills 16, reputation 13, interviews 13, jobs 11, alumni 11, auth 8, networking 8, evidence 7). Those are capabilities in code that the registries cannot be traced to.
 - Numeric claims in living documents that differ from today's source: 9 of 15 checked (0 more are in dated snapshots, where differences are expected; table in the reconciliation file).
 
-Code-vs-test: endpoints with no test reference: 2 (see test map).
+Code-vs-test: endpoints with no test reference: 0 (see test map).
 
 ## 11. Duplicated rules and PWA claims
 

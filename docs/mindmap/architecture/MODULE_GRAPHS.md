@@ -286,6 +286,8 @@ flowchart LR
   SVC_007["SVC-007<br/>job:application.status_changed"]:::logic
   API_051 -->|TRIGGERS| SVC_007
   API_267["API-267<br/>GET /applications/drafts"]:::dur
+  RULE_035["RULE-035<br/>markDraftSubmitted"]:::logic
+  API_267 -->|CALLS| RULE_035
   API_267 -->|CALLS| RULE_088
   API_052["API-052<br/>POST /applications/:id/feedback"]:::eph
   RULE_036["RULE-036<br/>createApplicationFeedback"]:::logic
@@ -1275,8 +1277,6 @@ flowchart LR
   API_034 -->|WRITES| DB_013
   API_047["API-047<br/>POST /jobs/:id/apply"]:::dur
   SCR_008 -->|CALLS| API_047
-  RULE_035["RULE-035<br/>markDraftSubmitted"]:::logic
-  API_047 -->|CALLS| RULE_035
   RULE_041["RULE-041<br/>submitJobApplication"]:::logic
   API_047 -->|CALLS| RULE_041
   API_047 -->|CALLS| RULE_088
@@ -1487,6 +1487,8 @@ flowchart LR
   API_251 -->|CALLS| RULE_088
   RULE_153["RULE-153<br/>reviewModerationAppeal"]:::logic
   API_251 -->|CALLS| RULE_153
+  RULE_336["RULE-336<br/>hasActiveApplicationFor"]:::logic
+  API_251 -->|CALLS| RULE_336
   API_251 -->|CALLS| SVC_049
   API_251 -->|WRITES| DB_001
   SVC_031["SVC-031<br/>job:moderation.appeal_reviewed"]:::logic

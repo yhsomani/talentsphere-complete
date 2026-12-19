@@ -20,7 +20,7 @@ The master mind map as Mermaid only, generated from the graph by `tools/mermaid_
 
 ```mermaid
 flowchart LR
-  HUB(("COMPLETE PROJECT ECOSYSTEM<br/>TalentSphere<br/>2,952 nodes - 7,749 edges")):::hub
+  HUB(("COMPLETE PROJECT ECOSYSTEM<br/>TalentSphere<br/>2,977 nodes - 7,843 edges")):::hub
   ZA["PRODUCT and EXPERIENCE"]:::grpA
   HUB ==> ZA
   B01["01 PROJECT OVERVIEW<br/>architecture/BACKEND_ARCHITECTURE.md"]:::grpA
@@ -81,15 +81,15 @@ flowchart LR
   R["ROLE (12)"]:::grpA -->|"AUTHORIZES 233"| S["SCR (33)"]:::grpA
   S -->|"CALLS 112"| P["API (300)"]:::api
   I["INT (245)"]:::grpA -->|"TRIGGERS 100"| P
-  J["JOUR (131)"]:::grpA -->|"NAVIGATES_TO 165"| S
+  J["JOUR (144)"]:::grpA -->|"NAVIGATES_TO 173"| S
   P -->|"VALIDATES 139"| SC["SCH (148)"]:::grpB
-  P -->|"CALLS 570"| RU["RULE (335)"]:::grpB
-  P -->|"CALLS 94"| SV["SVC (143)"]:::grpB
+  P -->|"CALLS 571"| RU["RULE (336)"]:::grpB
+  P -->|"CALLS 94"| SV["SVC (144)"]:::grpB
   P -->|"TRIGGERS 48"| JB["job kinds"]:::grpB
   SV -->|"READS/WRITES 152"| D["DB (118)"]:::grpC
   P -->|"WRITES via persist kind 95"| D
   P -->|"PRODUCES 385"| E["ERR (262)"]:::bad
-  P -->|"TESTED_BY 1,642"| T["TEST (307)"]:::grpC
+  P -->|"TESTED_BY 1,669"| T["TEST (316)"]:::grpC
   classDef grpA fill:#e8f1fd,stroke:#1565c0,color:#1b2733,stroke-width:2px;
   classDef grpB fill:#f3eafa,stroke:#6a1b9a,color:#1b2733,stroke-width:2px;
   classDef grpC fill:#e3f5f2,stroke:#00796b,color:#1b2733,stroke-width:2px;
@@ -167,7 +167,7 @@ Detail file: [`journeys/USER_JOURNEYS.md`](../journeys/USER_JOURNEYS.md)
 ```mermaid
 mindmap
   root(("BRANCH 03<br/>COMPLETE USER JOURNEYS"))
-    131 e2e-derived journeys - 38 specs
+    144 e2e-derived journeys - 42 specs
       ✅ mutation-feedback - 15
       ✅ navigation - 11
       ✅ accessibility - 10
@@ -177,12 +177,13 @@ mindmap
       ✅ credentials - 5
       ✅ hostile-user - 5
       ✅ settings-page - 5
+      ✅ login-failures - 4
       ✅ portfolio-resumes - 4
-      ✅ account-deletion - 3
-      ✅ account-security - 3
-      + 26 more to journeys/USER_JOURNEYS.md
+      ✅ signup-failures - 4
+      + 30 more to journeys/USER_JOURNEYS.md
     Run results e2e
       ✅ passed - 131
+      ⚪ not-matched - 13
     Documented target journeys J-01..J-28
       ⚠️ cited by code or tests - 3
       ⚪ named by nothing - 25
@@ -221,7 +222,7 @@ mindmap
       ⚠️ settings - 8
       + 37 more to master/MASTER_PROJECT_MINDMAP.md 6
     Business rules
-      ▫️ 335 exported domain functions RULE- nodes
+      ▫️ 336 exported domain functions RULE- nodes
     Documented features F-01..F-173
       ⚠️ cited by source - 58
       ⚠️ documented status Partially implemented - 87
@@ -315,7 +316,7 @@ Detail file: [`data/END_TO_END_DATA_FLOWS.md`](../data/END_TO_END_DATA_FLOWS.md)
 ```mermaid
 mindmap
   root(("BRANCH 08<br/>BUSINESS LOGIC and DECISION TREES"))
-    54 domain modules - 335 rules
+    54 domain modules - 336 rules
       ✅ imports - 19
       ✅ auth - 15
       ✅ work-history-graph - 15
@@ -451,7 +452,7 @@ mindmap
       ▫️ INT to API - 100 triggers
       ▫️ SCR/COMP to API - 112 calls
       ▫️ API to SCH - 139 validations
-      ▫️ API to RULE - 570 calls
+      ▫️ API to RULE - 571 calls
       ▫️ API to store - 94 calls
       ▫️ API to table - 95 persist writes
     Async path
@@ -551,13 +552,13 @@ Detail file: [`quality/TEST_COVERAGE_MAP.md`](../quality/TEST_COVERAGE_MAP.md)
 ```mermaid
 mindmap
   root(("BRANCH 18<br/>TESTING and QUALITY"))
-    307 files - 2259 static cases
+    316 files - 2325 static cases
       ▫️ scripts/tests - 4 files - 28 cases
-      ▫️ tests/e2e - 75 files - 380 cases
-      ▫️ tests/integration - 82 files - 631 cases
-      ▫️ tests/pg - 35 files - 117 cases
-      ▫️ tests/security - 8 files - 122 cases
-      ▫️ tests/unit - 103 files - 981 cases
+      ▫️ tests/e2e - 79 files - 397 cases
+      ▫️ tests/integration - 83 files - 638 cases
+      ▫️ tests/pg - 36 files - 118 cases
+      ▫️ tests/security - 9 files - 123 cases
+      ▫️ tests/unit - 105 files - 1021 cases
     Executed 2026-12-17
       ✅ vitest - 1831/1831 passed
       ✅ vitest-pg - 117/117 passed
@@ -569,7 +570,7 @@ mindmap
       ✅ pnpm lint prettier --check and architec - PASS
       ✅ node --test scripts/tests/migration-inte - PASS
     Link coverage textual
-      ▫️ endpoints referenced by a test - 298/300
+      ▫️ endpoints referenced by a test - 300/300
       ▫️ screens with an e2e goto - 32/33
       ✅ HIGH confidence = passing linked test path-level
 ```
@@ -587,7 +588,7 @@ mindmap
       ⚠️ ci.yml - 22 steps
       ✅ claude-fallback-review.yml - 9 steps
       ✅ codex-review.yml - 6 steps
-      ✅ docs-governance.yml - 5 steps
+      ✅ docs-governance.yml - 7 steps
       ✅ gateway-fallback-review.yml - 9 steps
       ✅ hosted-supabase-audit.yml - 2 steps
       ✅ oracle-staging.yml - 2 steps
@@ -597,7 +598,7 @@ mindmap
       ▫️ deploy/oracle - .env.example, Caddyfile, Dockerfile, NEW
     Config
       ▫️ 59 env vars validated zod
-      ▫️ 15 scripts - 68 SQL migrations
+      ▫️ 16 scripts - 68 SQL migrations
       ✅ CI on main green since 2026-11-25 Prettier step fixed
 ```
 
@@ -609,7 +610,7 @@ Detail file: [`quality/IMPLEMENTATION_GAPS.md`](../quality/IMPLEMENTATION_GAPS.m
 mindmap
   root(("BRANCH 20<br/>IMPLEMENTATION GAPS and DEBT"))
     Status distribution capabilities
-      ✅ IMPLEMENTED - 1266
+      ✅ IMPLEMENTED - 1282
       ❌ NOT_IMPLEMENTED - 47
       ⚠️ PARTIALLY_IMPLEMENTED - 46
       ⚪ UNKNOWN - 23

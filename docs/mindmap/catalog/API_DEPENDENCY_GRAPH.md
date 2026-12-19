@@ -1,6 +1,6 @@
 # API and Dependency Graph
 
-Generated from the graph at `bb54494`. Back to the [feature catalog](FEATURE_CATALOG.md). Per-endpoint detail is in each module file and in [`architecture/API_ARCHITECTURE.md`](../architecture/API_ARCHITECTURE.md).
+Generated from the graph at `93c1044d`. Back to the [feature catalog](FEATURE_CATALOG.md). Per-endpoint detail is in each module file and in [`architecture/API_ARCHITECTURE.md`](../architecture/API_ARCHITECTURE.md).
 
 ## API module to domain module (edge label = calls from endpoints)
 
@@ -26,6 +26,7 @@ flowchart LR
   api_analytics -->|4| domain_analytics["domain/analytics"]
   api_applications["api/applications"]
   api_applications -->|4| domain_admin["domain/admin"]
+  api_applications -->|1| domain_application_drafts["domain/application-drafts"]
   api_applications -->|3| domain_application_feedback["domain/application-feedback"]
   api_applications -->|3| domain_applications["domain/applications"]
   api_applications -->|7| domain_core["domain/core"]
@@ -97,7 +98,7 @@ flowchart LR
   api_job_templates -->|4| domain_job_templates["domain/job-templates"]
   api_jobs["api/jobs"]
   api_jobs -->|3| domain_admin["domain/admin"]
-  api_jobs -->|3| domain_application_drafts["domain/application-drafts"]
+  api_jobs -->|2| domain_application_drafts["domain/application-drafts"]
   api_jobs -->|1| domain_applications["domain/applications"]
   api_jobs -->|16| domain_core["domain/core"]
   api_jobs -->|1| domain_evidence["domain/evidence"]
@@ -115,6 +116,7 @@ flowchart LR
   api_lessons -->|4| domain_lms["domain/lms"]
   api_moderation["api/moderation"]
   api_moderation -->|2| domain_admin["domain/admin"]
+  api_moderation -->|1| domain_applications["domain/applications"]
   api_moderation -->|5| domain_core["domain/core"]
   api_moderation -->|8| domain_moderation["domain/moderation"]
   api_modules["api/modules"]

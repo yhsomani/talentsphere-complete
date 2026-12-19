@@ -94,3 +94,20 @@ Two worked routes. Each step is a different document at a finer grain.
 ## Keeping this page true
 
 When a diagram is added, moved or split: update its row in Level 1, the counts above, and the validation record; run the link check; and parse every Mermaid block. Dated counts here are snapshots: re-count before quoting them.
+
+## Generated architecture artifact set
+
+The executable architecture maps are generated from [`architecture/knowledge_graph.json`](architecture/knowledge_graph.json) and are kept in [`architecture/diagrams/`](architecture/diagrams/). The interactive entry point is [`architecture/explorer.html`](architecture/explorer.html).
+
+| Diagram | Source | Rendered outputs |
+| --- | --- | --- |
+| Master overview | [`architecture/diagrams/01-master-overview.mmd`](architecture/diagrams/01-master-overview.mmd) | `.svg`, `.png` |
+| Technical architecture | [`architecture/diagrams/02-technical-architecture.mmd`](architecture/diagrams/02-technical-architecture.mmd) | `.svg`, `.png` |
+| Data flow | [`architecture/diagrams/03-data-flow.mmd`](architecture/diagrams/03-data-flow.mmd) | `.svg`, `.png` |
+| User journeys | [`architecture/diagrams/04-user-journeys.mmd`](architecture/diagrams/04-user-journeys.mmd) | `.svg`, `.png` |
+| Dependencies | [`architecture/diagrams/05-dependencies.mmd`](architecture/diagrams/05-dependencies.mmd) | `.svg`, `.png` |
+| Traceability and gaps | [`architecture/diagrams/06-traceability-gaps.mmd`](architecture/diagrams/06-traceability-gaps.mmd) | `.svg`, `.png` |
+| Domain maps | [`architecture/diagrams/07-domain-maps.mmd`](architecture/diagrams/07-domain-maps.mmd) | `.svg`, `.png` |
+
+Generated artifacts are validated by [`architecture/VALIDATION_REPORT.md`](architecture/VALIDATION_REPORT.md).
+

@@ -14,7 +14,7 @@ flowchart TB
     JB["46 job kinds (2 email)"]
   end
   subgraph PKG["packages"]
-    DOM["domain: 335 rules"]
+    DOM["domain: 336 rules"]
     CON["contracts: 148 schemas"]
     CFG["config"]
     OBS["observability"]
@@ -47,14 +47,14 @@ Derived from `CALLS`, `WRITES` and rule-ownership edges. Tables listed are only 
 
 | API module | Domain modules used | Stores | Tables (persist kinds) | Screens calling it |
 | --- | --- | --- | --- | --- |
-| jobs | core, saved-searches, admin, application-drafts | core-store.ts, saved-job-store.ts, saved-search-store.ts | application_evidence, job_applications, job_skills, jobs, notifications | /dashboard, /hiring, /hiring/jobs/:id, /jobs, /jobs/:id |
+| jobs | core, saved-searches, admin, jobs | core-store.ts, saved-job-store.ts, saved-search-store.ts | application_evidence, job_applications, job_skills, jobs, notifications | /dashboard, /hiring, /hiring/jobs/:id, /jobs, /jobs/:id |
 | skills | core, admin, skill-forecasting, skill-decay | core-store.ts | skills | /career, /hiring |
 | reputation | core, reputation-engine, instructor-reputation, employer-reputation |  |  |  |
 | recruiter | core, admin, talent-pool-intelligence, talent-segmentation |  |  |  |
 | interviews | core, technical-interview, admin | core-store.ts | application_evidence, job_applications |  |
 | billing | billing, core | billing-store.ts |  |  |
 | alumni | core, alumni-networks, admin |  |  |  |
-| moderation | moderation, core, admin | core-store.ts | job_skills, jobs, users |  |
+| moderation | moderation, core, admin, applications | core-store.ts | job_skills, jobs, users |  |
 | auth | auth, core, admin, profile | background-jobs.ts, core-store.ts | profiles, revoked_sessions, users | /forgot-password, /login, /reset-password, /signup |
 | evidence | evidence, core, profile | core-store.ts | evidence, evidence_skills | /dashboard, /jobs/:id |
 | settings | settings, core, auth, stripe-billing | account-store.ts, billing-store.ts, core-store.ts, erasure-store.ts, saved-job-store.ts, saved-search-store.ts | application_evidence, evidence, import_batches, job_applications, messages, notifications, profiles, thread_participants, users, verified_work_histories | /profile, /settings |
