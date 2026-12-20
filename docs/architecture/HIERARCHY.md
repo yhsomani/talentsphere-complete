@@ -20,7 +20,7 @@ flowchart TB
   L7["L7 NANO_FEATURE: NF-* (MPG SML 1,148 / TNY 878 / NANO 2,646)"]
   L8["L8 DETAILED_SPECIFICATION: 248 BR-*, 8 MIG-*, 66 WF-*, 25 WIT-*, 28 J-*"]
   L9["L9 IMPLEMENTATION: 3 Apps, 6 Packages, 33 Pages, 36 Route Modules, 25 Stores, 118 DB Tables"]
-  L10["L10 VERIFICATION: 312+7 Test Files, 10 CI Workflows, 161 GAP-*, 38 SSOT GAP-*, 99 T-*"]
+  L10["L10 VERIFICATION: 312+7 Test Files, 10 CI Workflows, 161 GAP-*, 38 SSOT GAP-*; graph snapshot has 99 T-*, current tracker has 100 items"]
 
   L0 --> L1
   L1 --> L2
@@ -36,9 +36,11 @@ flowchart TB
   L10 -. "verifies" .-> L9
 ```
 
+> **How to use this hierarchy.** This is the architecture knowledge graph's classification and traceability model, not a mandatory backlog hierarchy. Plan delivery as `Product → Domain → Capability → Feature → User story / use case → Acceptance criteria → Engineering task`. Use L5–L7 subfeature/micro-feature/nano-feature nodes only when the decomposition is actionable or improves traceability; do not create separate work items for every UI field, control or error branch. Journeys, rules, screens, APIs, data, NFRs and tests are cross-cutting relationships, not forced child levels. The L10 tracker count in the graph is a dated snapshot; the current tracker includes T-100.
+
 ### 1.1 ID Namespace & Tree-Attachment Rules
 - **Local knowledge-graph structural IDs (`SD-*`, `CAP-D*`, `SF-*`, `MF-*`, `NF-*`, `SPEC-*`, `IMPL-*`, `DB-*`, `CI-*`)**: Introduced solely as local structural containers in `docs/architecture/`. They are **distinct from**:
-  - Canonical registries (`F-01`..`F-173`, `BR-01`..`BR-35` [two-digit preserved per `C-9`], `BR-036`..`BR-248`, `MIG-01`..`MIG-08`, `J-01`..`J-28`, `WF-01`..`WF-66`, `WIT-001`..`WIT-025`, `GAP_REGISTER` `GAP-001`..`GAP-294`, `SSOT GAP-001`..`SSOT GAP-038`, `T-001`..`T-099`, source-qualified `ADR-*`).
+  - Canonical registries (`F-01`..`F-173`, `BR-01`..`BR-35` [two-digit preserved per `C-9`], `BR-036`..`BR-248`, `MIG-01`..`MIG-08`, `J-01`..`J-28`, `WF-01`..`WF-66`, `WIT-001`..`WIT-025`, `GAP_REGISTER` `GAP-001`..`GAP-294`, `SSOT GAP-001`..`SSOT GAP-038`, `T-001`..`T-100`, source-qualified `ADR-*`).
   - Unratified SSOT V61-30 target-blueprint IDs (`CAP-*`, `FEAT-*`, `BR-T*`, `INV-T*`, `ADR-T*`, `SM-*`, `OPEN-*`, `REVW-*`) under [`../blueprint/README.md`](../blueprint/README.md).
 - **Tree attachment**: `parent_id` forms a single-rooted structural tree at `TS-PROJECT` (`parent_id: null`). `L0`..`L7` nest strictly (`PROJECT -> MAJOR_DOMAIN -> SUBDOMAIN -> CAPABILITY -> FEATURE -> SUBFEATURE -> MICRO_FEATURE -> NANO_FEATURE`). Cross-cutting `L8`..`L10` nodes (`J-*`, `WF-*`, `WIT-*`, `BR-*`, `MIG-*`, `APP-*`, `PKG-*`, `IMPL-*`, `DB-*`, `TEST-*`, `CI-*`, `GAP-*`, `SSOT-GAP-*`, `T-*`) attach via `parent_id` to their primary owning domain `D1`..`D10` or `TS-PROJECT` and link across features via typed `edges`.
 
@@ -60,7 +62,7 @@ flowchart TB
 
 ## 2. `L0` → `L4` Frozen Taxonomy (`TS-PROJECT` → `D1`..`D10` → `30 SD-*` → `55 CAP-D*` → `173 F-*`)
 
-This taxonomy is the **single authoritative structural spine** consumed across [`DOMAINS.md`](DOMAINS.md), [`TECHNICAL_AND_DATA.md`](TECHNICAL_AND_DATA.md), and [`VERIFICATION_AND_GAPS.md`](VERIFICATION_AND_GAPS.md), while [`knowledge_graph.json`](knowledge_graph.json) (85 nodes), [`explorer.html`](explorer.html), and [`diagrams/`](diagrams/) (`01`–`07` `.{mmd,svg}`) remain at their untouched `HEAD` baseline under the `2026-12-17` `.md`-only directive.
+This taxonomy is the **single authoritative structural spine** consumed across [`DOMAINS.md`](DOMAINS.md), [`TECHNICAL_AND_DATA.md`](TECHNICAL_AND_DATA.md), and [`VERIFICATION_AND_GAPS.md`](VERIFICATION_AND_GAPS.md). Human-readable architecture diagrams are embedded in [`README.md`](README.md); the current graph dataset and explorer are generated tool artifacts whose counts and evidence must be regenerated from the source before being quoted. No standalone documentation diagram files are maintained.
 
 ### D1: Identity, Profile & Trust Foundation (4 Subdomains, 5 Capabilities, 11 Features) — `CONFLICTED`
 
@@ -579,4 +581,4 @@ Preserves exact two-digit labels for `BR-01`–`BR-35` (35 rules, per `C-9` and 
 ## 6. `L9` Implementation & `L10` Verification Rollup
 
 - **`L9` Implementation (`APP-*`, `PKG-*`, `IMPL-*`, `DB-*`):** Full inventory of `3` apps (`apps/web`, `apps/api`, `apps/worker`), `6` workspace packages (`config`, `contracts`, `domain`, `observability`, `testing`, `ui`), `33` web pages, `34` `*-routes.ts` + `server.ts` + `billing-stripe.ts`, `25` `storage/*.ts`, `180` `DURABLE_ROUTES` / `12` `STATELESS_ROUTES` / `121` `PARKED_ROUTES` across `9` keys, and `118` unique DB tables (`119` `CREATE TABLE` statements) across `68` migrations is documented in [`TECHNICAL_AND_DATA.md`](TECHNICAL_AND_DATA.md).
-- **`L10` Verification (`TEST-*`, `CI-*`, `GAP-*`, `SSOT-GAP-*`, `T-*`):** Full inventory of `312` `.test/.spec` files + `5` suite helpers + `5` `tests/helpers/` + `10` root (`332` total under `tests/`), `7` `scripts/tests/`, `EXECUTION_RESULTS.json` (`05ef130b`), `10` `.github/workflows/*.yml`, `161` `GAP_REGISTER` rows, `38` `SSOT GAP-*` rows, and `99` `T-001`–`T-099` tracker items is documented in [`VERIFICATION_AND_GAPS.md`](VERIFICATION_AND_GAPS.md).
+- **`L10` Verification (`TEST-*`, `CI-*`, `GAP-*`, `SSOT-GAP-*`, `T-*`):** Full inventory of `312` `.test/.spec` files + `5` suite helpers + `5` `tests/helpers/` + `10` root (`332` total under `tests/`), `7` `scripts/tests/`, `EXECUTION_RESULTS.json` (`05ef130b`), `10` `.github/workflows/*.yml`, `161` `GAP_REGISTER` rows, `38` `SSOT GAP-*` rows, and `99` graph-snapshot `T-*` entries; current tracker has `100` items (`T-001`–`T-100`) tracker items is documented in [`VERIFICATION_AND_GAPS.md`](VERIFICATION_AND_GAPS.md).
