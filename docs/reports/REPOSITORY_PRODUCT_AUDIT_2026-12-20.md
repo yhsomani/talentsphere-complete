@@ -301,3 +301,37 @@ The next implementation change should target a verified, in-scope defect that ca
 **Overall: PARTIAL.** Product definition, architecture, feature inventory, journeys, design system, mind maps, documentation, testing infrastructure and governance are substantially present. Full release-scope ratification, complete journey implementation, all-route security proof, durable implementation of approved modules, independent review enforcement and operational production acceptance are not complete.
 
 **Release verdict: NOT READY.** Do not declare the platform production-ready until all owner and technical gates in [`OPERATIONS.md` §8](../quality/OPERATIONS.md#8-release) pass against the exact release candidate.
+
+
+## 14. Main-branch revalidation supplement — 2026-12-21
+
+This section revalidates selected repository, governance and CI facts after PR #398. It supplements the 2026-12-20 audit; it does not claim a new line-by-line semantic audit of every document or feature.
+
+**Exact baseline:** `main` at `6b5c7a2af98db96a4d4f193f592cb2ec94617216`, Git tree `91db1dcfdd37b4c859ac6f95dd08403186863127`. The recursive Git tree contains 1,131 tracked entries. The `docs/` subtree contains 223 tracked files, including 205 Markdown/MDX files; the repository contains 242 Markdown/MDX files in total. The `docs/` inventory also contains 6 JSON, 7 Python, 2 CSV, 1 DOT and 2 MJS files across 28 directory entries. These figures match the 2026-12-21 tracked-tree inventory in [DOCUMENTATION_INVENTORY.md](../governance/DOCUMENTATION_INVENTORY.md); no count correction or file disposition is justified by this recheck.
+
+### Repository and instruction governance
+
+- No open pull requests were returned at the baseline inspection.
+- All 19 tracked root/scoped instruction entry points (root policy, tool adapters and nested `AGENTS.md`/`CLAUDE.md` files) were checked for their authority references and scope. Root `AGENTS.md` remains the shared policy. Nested `AGENTS.md` files add subsystem-specific requirements; tool adapters direct agents back to the root policy. The two Claude specialist agent definitions are read-only QA/security roles. The canonical `.agents/skills/` and Claude mirror trees share the same Git tree object. No conflicting permission or merge authority was identified in the inspected instruction material.
+- This is a repository-text check only. The actual instruction-loading behavior of every external agent host was not empirically exercised.
+- The proposed `DOCUMENT_AUTHORITY.md` and `DOCUMENT_REGISTRY.md` remain proposals. This recheck does not ratify them or displace `GOVERNANCE.md`, `INDEX.md` or root `AGENTS.md`.
+
+### Specific control verification
+
+- **Codex fallback signal (issue [#279](https://github.com/yhsomani/talentsphere-complete/issues/279)):** the current workflow requires the Codex connector identity and an explicit usage-limit notice, validates exactly one `Reviewed head` and `Reviewed base` against the live PR head/base, requires the preceding request marker, and rechecks the PR revision before proceeding. The regression test covers matching, stale, missing, malformed and conflicting SHA signals. The current-main CI run executed `Verify Codex usage-limit signal binds exact head and base` successfully. Issue #279 remains open; this report does not claim its required independent review or issue closure.
+- **Main-branch protection (issue [#388](https://github.com/yhsomani/talentsphere-complete/issues/388)):** GitHub's branch endpoint still reports `main.protected=false`. The required ruleset configuration is therefore not verified as enforced. This is a repository-admin action, not a change that can be represented as completed by editing documentation.
+- **Owner/operations gates:** issues [#44](https://github.com/yhsomani/talentsphere-complete/issues/44) (Brevo sender and mailbox proof), [#45](https://github.com/yhsomani/talentsphere-complete/issues/45) (legal/privacy approval and erasure evidence), [#46](https://github.com/yhsomani/talentsphere-complete/issues/46) (populated-database migration rehearsal), and [#47](https://github.com/yhsomani/talentsphere-complete/issues/47) (staging and restore drill) remain open P0 owner/operations gates. P1 follow-ups [#48](https://github.com/yhsomani/talentsphere-complete/issues/48), [#49](https://github.com/yhsomani/talentsphere-complete/issues/49) and [#390](https://github.com/yhsomani/talentsphere-complete/issues/390) remain open for owner-approved durability scope, isolated assessment execution, and AI Gateway model configuration respectively.
+
+### CI evidence at the baseline
+
+For main commit `6b5c7a2af98db96a4d4f193f592cb2ec94617216`, GitHub run [50671309343](https://github.com/yhsomani/talentsphere-complete/actions/runs/50671309343) showed the dependency audit passing. In the `Verify (lint, types, tests, build, E2E)` job, Prettier lint, workflow YAML validation, typecheck, the unit/integration/security suite, migration-history guard, architecture rules, hosted-Supabase incompatibility guard, clean-database migrations, schema preflight, PostgreSQL persistence tests, and browser-bundle secret scan had completed successfully. The final Playwright E2E/accessibility/performance step was still **in progress** at capture time; the job is not recorded as passed here. The documentation-governance and agent-governance checks for the same main SHA completed successfully. The Codex review request itself was skipped, and Claude/AI Gateway fallback jobs were skipped; no independent review pass is claimed.
+
+A local clone/build was not run in this audit context: `git ls-remote https://github.com/yhsomani/talentsphere-complete.git HEAD` failed because the local shell could not resolve `github.com`. Hosted check-run status above is the available execution evidence, not a substitute for a completed current-PR run.
+
+### Implementation disposition and remaining limits
+
+No application behavior, public contract, database schema, migration, production configuration, credential, billing policy or release scope was changed. The previously identified application-draft ordering issue remains gated on a contract decision and owner approval under the repository's risk policy. The current release scope still requires explicit feature/journey ratification; the feature inventory is not a release commitment. No product capability is promoted to complete or production-ready by this supplement.
+
+No document was deleted, renamed or moved. The existing SSOT, PRD, feature/business-rule/journey registries, architecture record, quality documents, governance registers and historical/archive boundaries already define the intended sources of truth. Rewriting them wholesale or deleting retained material without the required semantic/dependency review would add risk rather than remove duplication.
+
+**Revalidated status: PARTIAL — release NOT READY.** The repository structure, documentation counts and selected governance controls were rechecked; product acceptance, independent review enforcement, branch protection and owner-controlled operational evidence remain incomplete. The scope of this supplement is deliberately bounded and is not a claim that all 242 Markdown/MDX files or all product features received line-by-line semantic review.
