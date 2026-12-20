@@ -1,7 +1,7 @@
 # Stabilization work-package packet: WP-01 and release-scope reconciliation
 
 > **Status:** Proposed implementation/control packet, not founder approval.
-> **Source baseline:** `main` at `9dfb36e59fb1534544cf31471790ea714a0df713` (2026-12-20).
+> **Source baseline:** `main` at `a46c6e21acfdfbe6a2b5aca891f3adc6a88c960d` (2026-12-20).
 > **Authority:** PRD §8 owns release membership; FEATURE_REGISTRY owns feature IDs; JOURNEY_REGISTRY owns journey identities and contracts; IMPLEMENTATION_TRACKER owns task status; OPERATIONS §8 owns release acceptance evidence; GitHub ruleset settings determine actual merge enforcement.
 
 ## 1. Purpose and non-goals

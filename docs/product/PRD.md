@@ -125,7 +125,7 @@ The following capability groups are **candidate classifications**, not release m
 | **B. Differentiating candidates** | Verified skills, referee verification, professional trust graph, technical interviews and candidate reputation. | Do not promote automatically into the first release. Require explicit scope approval plus approved trust/scoring rules and real execution evidence where relevant. |
 | **C. Deferred candidates** | Capabilities that do not directly support the first complete and reliable candidate-to-recruiter experience. | Keep in the portfolio; do not remove or silently implement. Use the existing DEFERRED or LATER release classifications and record the decision. |
 
-**No feature-name-only scope decisions.** The exact list must be reconciled against FEATURE_REGISTRY, JOURNEY_REGISTRY, the current route/screen implementation, durability declarations, acceptance criteria, security/privacy requirements and tests. In particular, J-02, J-03 and J-04 are target journeys with documented partial coverage; their names do not prove completion. The owner-approved feature-ID/journey-ID membership list is still absent, so this classification does not declare anything GA. The provisional mapping and owner decision checklist are in [STABILIZATION_WORK_PACKAGES.md §3](STABILIZATION_WORK_PACKAGES.md#3-wp-02--candidate-release-scope-reconciliation-proposal); this packet is non-authoritative until the founder records exact release classifications here.
+**No feature-name-only scope decisions.** The exact list must be reconciled against FEATURE_REGISTRY, JOURNEY_REGISTRY, the current route/screen implementation, durability declarations, acceptance criteria, security/privacy requirements and tests. In particular, J-02, J-03 and J-04 are target journeys with documented partial coverage; their names do not prove completion. The owner-approved feature-ID/journey-ID membership list is still absent, so this classification does not declare anything GA. The proposed mapping and owner decision checklist are maintained in [STABILIZATION_WORK_PACKAGES.md §3](STABILIZATION_WORK_PACKAGES.md#3-wp-02--candidate-release-scope-reconciliation-proposal); this packet is non-authoritative until the founder records exact release classifications here.
 
 **Decisions already recorded (do not reopen without new evidence):**
 - Fastify and PostgreSQL are the architecture of record (ADR-017 ratifies ADR-015); the populated-database rehearsal for migration 00043 remains outstanding (T-003).
@@ -136,25 +136,6 @@ The following capability groups are **candidate classifications**, not release m
 - Self-hosted Judge0 CE is the selected code-execution direction (ADR-021); the isolated runner host and adapter remain outstanding. Scoring must remain unavailable until a real isolated executor is provisioned and verified. Referee/trust-score semantics remain owner-gated where ADR-021 says so.
 
 A stabilization review must report each remaining item as implemented, verified, blocked, deferred or owner-gated. A green CI run is not a production-readiness decision. The release acceptance evidence is controlled by [OPERATIONS.md §8](../quality/OPERATIONS.md#8-release).
-
-
-
-### Release decision record — stabilization baseline (2026-12-20)
-
-**Decision status: NOT YET RATIFIED.** This section records the proposed reconciliation work, not an approved GA membership list. No feature or journey is promoted to `GA` by this record. Owner approval is still required after the source, UI, persistence, authorization, tests and operational dependencies have been reconciled.
-
-| Candidate journey | Existing registry identity | Current evidence and known limitations | Scope decision |
-| --- | --- | --- | --- |
-| Candidate identity and profile | F-01 (Authentication & Session), F-12 (Profile Management); candidate journeys J-02 and J-04 (relationship must be confirmed against journey contracts). | Registration/profile paths exist, but this table does not certify account lifecycle, profile completeness, data export/erasure or complete restart behavior. | **PENDING OWNER DECISION** |
-| Evidence and work-history verification | F-94 (Verified Work History & References), F-96 (Skill Evidence & Digital Credentials); candidate journey relation J-01. | Evidence/verification and work-history records exist in the product portfolio; trust/referee semantics remain owner-gated where ADR-021 applies. | **PENDING OWNER DECISION** |
-| Job discovery and application | J-02; candidate feature candidates include F-04, F-25 and F-36. | J-02 has a documented target journey but remains partial: profile-completeness gate is absent; draft ordering residual GAP-267; re-application policy conflict GAP-290. | **PENDING OWNER DECISION** |
-| Recruiter job and hiring workflow | J-03 and J-04; registry candidates include F-05 and F-06. | J-03/J-04 are partial; organization member web flow is absent; job-close behavior OBS-5 remains unresolved; role/ownership route matrix GAP-261 remains open. | **PENDING OWNER DECISION** |
-| Candidate/recruiter communication | F-14 (Notification Center); candidate journey J-02 and recruiter journey J-03 are target references, with exact communication-feature coverage still requiring reconciliation. | In-app notifications are distinct from transactional email. Brevo provider account, sender-domain DNS, secrets and real delivery remain owner steps (T-001). | **PENDING OWNER DECISION** |
-| Admin moderation and privacy controls | Feature candidates must be mapped from the canonical registry and linked to applicable journeys/rules. | Admin journey and cross-tenant acceptance are not verified for release; legal publication and monitored privacy/security contacts remain owner steps (T-002). | **PENDING OWNER DECISION** |
-
-The identifiers in the second column are existing registry references only; they do not constitute the final included list. Do not convert this table into a GA decision without a recorded owner approval that names the release, exact feature IDs, exact journey IDs, dependencies, excluded/parked items, acceptance criteria, evidence and operational/legal prerequisites.
-
-**Current release posture:** stabilization-only. Existing T-001 through T-004 owner dependencies, T-085/GAP-263 repository enforcement, T-003 populated migration rehearsal, T-004 staging/recovery, T-002 privacy/legal actions, and the partial J-02/J-03/J-04 journeys remain explicit release blockers or owner-gated decisions. A passing CI run does not change these statuses.
 
 ### Release planning hierarchy
 
