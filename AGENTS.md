@@ -49,7 +49,7 @@ Reproduce bugs and root causes before fixing; add a failing regression test when
 - Bound timeouts/retries; make retried side effects idempotent; support cancellation and safe shutdown. Process-local state is non-durable and cannot coordinate replicas.
 - Preserve tests/e2e/performance.spec.ts gross-regression guards. No service SLO is ratified; report measurements, not invented targets.
 - Add dependencies only after checking existing code; assess maintenance, license, security, transitive dependencies and runtime/bundle impact. Dependency changes are R2 unless R3.
-- Sync canonical docs when behavior changes. Reuse before creating; justify and index new documents. Docs do not prove implementation. Release scope is approved PRD §8 only; feature inventories and unratified blueprints are not commitments. Trace release features to journeys, acceptance, tests and exact-run evidence.
+- Sync canonical docs with behavior; reuse before creating and justify/index new docs. Docs do not prove implementation. Only approved PRD §8 defines release scope; inventories and unratified blueprints are not commitments. Trace release features to journeys, acceptance, tests and exact-run evidence.
 - One implementation owner per area; others may review but must not edit the same paths.
 - Follow docs/quality/OPERATIONS.md for incidents/releases. Run release preflight only against an owner-authorized target. Production readiness is not established.
 
