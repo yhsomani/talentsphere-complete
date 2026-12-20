@@ -1,6 +1,6 @@
 # TalentSphere — Verification Inventory & Gap Register
 
-**Source basis:** [`../mindmap/quality/EXECUTION_RESULTS.json`](../mindmap/quality/EXECUTION_RESULTS.json) (commit `05ef130b55b240e3dc4ff8765eb5cdd60847e2ed`, 2026-12-17), [`../governance/GAP_REGISTER.md`](../governance/GAP_REGISTER.md) (`161` rows), [`../SSOT.md`](../SSOT.md) §24 (`38` `SSOT GAP-*` rows), [`../governance/IMPLEMENTATION_TRACKER.md`](../governance/IMPLEMENTATION_TRACKER.md) (`99` `T-001`..`T-099` rows), [`../quality/TESTING.md`](../quality/TESTING.md), [`.github/workflows/`](../../.github/workflows/ci.yml).
+**Source basis:** [`../mindmap/quality/EXECUTION_RESULTS.json`](../mindmap/quality/EXECUTION_RESULTS.json) (commit `05ef130b55b240e3dc4ff8765eb5cdd60847e2ed`, 2026-12-17), [`../governance/GAP_REGISTER.md`](../governance/GAP_REGISTER.md) (`161` rows), [`../SSOT.md`](../SSOT.md) §24 (`38` `SSOT GAP-*` rows), [`../governance/IMPLEMENTATION_TRACKER.md`](../governance/IMPLEMENTATION_TRACKER.md) (the `05ef130b` graph snapshot contains 99 T rows; the current tracker at `eaa26ad` contains 100, T-001..T-100), [`../quality/TESTING.md`](../quality/TESTING.md), [`.github/workflows/`](../../.github/workflows/ci.yml).
 
 ---
 
@@ -13,7 +13,7 @@ flowchart LR
   CI["10 CI & Governance Workflows (.github/workflows/*.yml)"]
   Gaps["161 GAP_REGISTER Rows (98 Closed/Fixed, 43 Partial, 12 Open/Owner, 3 Accepted, 5 Audit)"]
   SsotGaps["38 SSOT GAP-* Rows (25 numeric collisions with GAP_REGISTER per C-23)"]
-  Tracker["99 Tracker Items T-001..T-099 (79 IMPLEMENTED, 8 IN_PROGRESS, 5 APPROVED, 2 REQUIRES_APPROVAL, 2 PARTIAL, 1 BLOCKED, 1 DEFERRED, 1 PLANNED)"]
+  Tracker["Graph snapshot 05ef130b: 99 T items (statuses shown are snapshot-only); current tracker at eaa26ad: 100 items T-001..T-100"]
   Blockers["Critical Open Blockers: GAP-263/T-085 Branch Ruleset, T-001 Brevo, T-004 Staging/Restore, GAP-045 Route Schemas, GAP-051/055 UI Gaps"]
 
   Tests --> Exec
