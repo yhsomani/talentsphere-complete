@@ -408,6 +408,19 @@ if (fallbackWorkflow.includes("correlate Codex's SHA-less limit signal") ||
     fallbackWorkflow.includes("900")) {
   fail("Claude fallback must not infer a usage-limit signal's revision from nearby comments or timestamps.");
 }
+const trustedVerifierCheckout = fallbackWorkflow.indexOf("name: Check out trusted default-branch signal verifier");
+const trustedVerifierInvocation = fallbackWorkflow.indexOf("node trusted/scripts/verify-codex-usage-limit-signal.mjs");
+const trustedVerifierStep = trustedVerifierCheckout >= 0
+  ? fallbackWorkflow.slice(trustedVerifierCheckout, fallbackWorkflow.indexOf("\\n      - name:", trustedVerifierCheckout + 1))
+  : "";
+if (trustedVerifierCheckout < 0 || trustedVerifierInvocation < trustedVerifierCheckout ||
+    !trustedVerifierStep.includes("github.event.repository.default_branch") ||
+    !trustedVerifierStep.includes("path: trusted") ||
+    !trustedVerifierStep.includes("scripts/verify-codex-usage-limit-signal.mjs") ||
+    !trustedVerifierStep.includes("persist-credentials: false") ||
+    !trustedVerifierStep.includes("sparse-checkout-cone-mode: false")) {
+  fail("Claude fallback must check out only the trusted default-branch signal verifier before invoking it, without persisting credentials or checking out PR code.");
+}
 const signalVerifier = readFileSync("scripts/verify-codex-usage-limit-signal.mjs", "utf8");
 const signalTest = readFileSync("scripts/tests/verify-codex-usage-limit-signal.test.mjs", "utf8");
 if (!signalVerifier.includes("Reviewed head") || !signalVerifier.includes("Reviewed base") ||
