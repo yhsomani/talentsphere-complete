@@ -78,7 +78,7 @@ test.describe('E2E: Gamification, Billing, Admin Governance & Search (F-16, F-17
     await expect(page.getByTestId('paid-plans')).toHaveCount(0);
   });
 
-    test('shows the gamification summary, refuses self-claimed XP, and views leaderboard (F-22, F-23)', async ({
+  test('shows the gamification summary, refuses self-claimed XP, and views leaderboard (F-22, F-23)', async ({
     request,
   }) => {
     // 1. Check initial gamification summary
