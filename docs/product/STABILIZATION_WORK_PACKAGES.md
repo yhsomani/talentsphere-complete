@@ -1,7 +1,7 @@
 # Stabilization work-package packet: WP-01 and release-scope reconciliation
 
 > **Status:** Proposed implementation/control packet, not founder approval.
-> **Latest repository baseline:** `main` at `05997f2a5980b37cdaa1c755dc0c3e8b1fe7e7f3` (2026-12-20, after PR #392). The detailed application-source checkpoint in §1.1 is retained as a dated source review; latest workflow evidence is summarized in §1.2.
+> **Latest repository baseline:** `main` at `d63153653c4861bfe6d985731455b3f611c03cea` (2026-12-20, after PR #393). Earlier application-source checkpoints remain dated source reviews; latest workflow evidence is summarized in §1.3.
 > **Authority:** PRD §8 owns release membership; FEATURE_REGISTRY owns feature IDs; JOURNEY_REGISTRY owns journey identities and contracts; IMPLEMENTATION_TRACKER owns task status; OPERATIONS §8 owns release acceptance evidence; GitHub ruleset settings determine actual merge enforcement.
 
 ## 1. Purpose and non-goals
@@ -40,6 +40,14 @@ The current repository head is `05997f2a5980b37cdaa1c755dc0c3e8b1fe7e7f3`. PR #3
 These workflow results do not close external release gates. GitHub reports no submitted review records for PR #392; its PR-specific Agent review gate concluded neutral after the PR closed, and the successful Codex review-request workflow is not proof of a completed review. The push-triggered review-gate workflow on main is not PR review evidence. The main branch remains unprotected (`protected: false`; issue #388 remains open). The populated-database rehearsal, staging/restore drill, Brevo mailbox verification, legal/privacy approval and exact release-scope ratification remain outstanding.
 
 This section refreshes repository evidence only. It does not change the proposed status of this packet, ratify release membership, or mark any owner-gated task complete.
+
+## 1.3 Latest main and PR #393 review/CI evidence
+
+The latest main commit at this snapshot is `d63153653c4861bfe6d985731455b3f611c03cea`, merged from PR #393 at 2026-12-20 18:16:06 UTC. Main CI [50661928396](https://github.com/yhsomani/talentsphere-complete/actions/runs/50661928396) was in progress when checked: Dependency audit passed; Verify had reached its End-to-end, accessibility and performance step. Agent governance [50661928351](https://github.com/yhsomani/talentsphere-complete/actions/runs/50661928351) and documentation governance [50661928310](https://github.com/yhsomani/talentsphere-complete/actions/runs/50661928310) passed on the same SHA.
+
+PR #393 has no submitted GitHub review records. The Codex review attempt failed because the review usage limit was reached; this is not an independent review. The repository's Main ruleset remains disabled and `main` reports `protected: false` (issue [#388](https://github.com/yhsomani/talentsphere-complete/issues/388)). The AI Gateway fallback remains blocked by the missing owner-configured `AI_GATEWAY_MODEL` variable (issue [#390](https://github.com/yhsomani/talentsphere-complete/issues/390)). These are separate from the proposed WP-01 settings procedure and owner action.
+
+This evidence refresh does not ratify release membership, complete a review, change work-item statuses or prove staging/production acceptance.
 
 ## 2. WP-01 — Main ruleset configuration specification
 

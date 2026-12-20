@@ -8,7 +8,7 @@
 
 - **Do not load these by default.** Several are very large (the two audit-evidence files are about 700 KB and 640 KB). Open one only when a task, register row or decision points at it, and read the cited section.
 - **A finding here is current only if something live confirms it:** a row in [`GAP_REGISTER.md`](../governance/GAP_REGISTER.md) or [`IMPLEMENTATION_TRACKER.md`](../governance/IMPLEMENTATION_TRACKER.md), the code, or a test. A report saying something is missing or failing is not evidence that it still is.
-- **One report is read first for status questions.** [`REMEDIATION_AUDIT_2026-12-08.md`](REMEDIATION_AUDIT_2026-12-08.md) is step 1 of the "Is feature X built?" read order in the INDEX because it is the most recent reconciliation. It is still a snapshot (commit `22313ef`), not a living status page.
+- **One report is read first for status questions.** [`REPOSITORY_PRODUCT_AUDIT_2026-12-20.md`](REPOSITORY_PRODUCT_AUDIT_2026-12-20.md) is step 1 of the INDEX read order: it records the latest repository-level product/architecture/release audit at main `d631536`. It is a dated snapshot, not a living status page; the tracker, gap register, current code and exact workflow runs remain authoritative for live work state.
 
 ## Editing rules
 

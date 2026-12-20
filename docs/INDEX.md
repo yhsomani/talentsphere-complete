@@ -38,7 +38,7 @@ The current WP-01..WP-05 execution proposal and owner gates are documented in [`
 | Every feature from module down to nano-feature (single rule, field constraint, error branch, UI binding), with status, evidence and tests | [`mindmap/catalog/FEATURE_CATALOG.md`](mindmap/catalog/FEATURE_CATALOG.md) (generated; journey, data-flow, API, database, state and test views next to it) |
 | What work is in flight, blocked or waiting on the owner, and where to resume | [`governance/IMPLEMENTATION_TRACKER.md`](governance/IMPLEMENTATION_TRACKER.md) |
 | Every known gap between docs, code and the intended product, with evidence, severity and acceptance criteria; the prioritized roadmap and phase-2 handoff | [`governance/GAP_REGISTER.md`](governance/GAP_REGISTER.md) |
-| Is feature X built? (status read order) | 1. [`reports/REMEDIATION_AUDIT_2026-12-08.md`](reports/REMEDIATION_AUDIT_2026-12-08.md) for the current high-level release blockers and corrections; 2. [`reports/DOCS_AUDIT_2026-11-30.md` §3](reports/DOCS_AUDIT_2026-11-30.md#3-implementation-reconciliation) for the features it re-checked; 3. [`mindmap/quality/DOC_CODE_RECONCILIATION.md`](mindmap/quality/DOC_CODE_RECONCILIATION.md) (generated at `466ba74`); 4. [`reports/FEATURE_STATUS_2026-10-21.md`](reports/FEATURE_STATUS_2026-10-21.md) for the rest, as a dated snapshot. All reports are snapshots; current code and tests win. |
+| Is feature X built? (status read order) | 1. [`reports/REPOSITORY_PRODUCT_AUDIT_2026-12-20.md`](reports/REPOSITORY_PRODUCT_AUDIT_2026-12-20.md) for the current product/architecture/journey/release audit at main `d631536`; 2. [`reports/REMEDIATION_AUDIT_2026-12-08.md`](reports/REMEDIATION_AUDIT_2026-12-08.md) for its dated release-blocker reconciliation; 3. [`reports/DOCS_AUDIT_2026-11-30.md` §3](reports/DOCS_AUDIT_2026-11-30.md#3-implementation-reconciliation) for the features it re-checked; 4. [`mindmap/quality/DOC_CODE_RECONCILIATION.md`](mindmap/quality/DOC_CODE_RECONCILIATION.md) (generated at `466ba74`); 5. [`reports/FEATURE_STATUS_2026-10-21.md`](reports/FEATURE_STATUS_2026-10-21.md) for the rest, as a dated snapshot. All reports are snapshots; current code and tests win. |
 | How the product should change next, and why: audit, positioning, new modules, import strategy, architecture evolution, phased roadmap (proposed) | [`product/TRANSFORMATION_PLAN.md`](product/TRANSFORMATION_PLAN.md) |
 | Plans, prices, entitlements and what is actually enforced | [`PRICING.md`](PRICING.md) |
 | Source coverage and documentation disposition (2026-10-23 snapshot; the 2026-11-30 inventory is in the [docs audit](reports/DOCS_AUDIT_2026-11-30.md)) | [`system-model/01-inventory-and-coverage.md`](system-model/01-inventory-and-coverage.md) |
@@ -239,6 +239,8 @@ Documented target journeys: [`experience/JOURNEY_REGISTRY.md`](experience/JOURNE
 ## 7. Reports (dated snapshots)
 
 Each report is a point-in-time record. Even reports dated the same day can describe different source revisions; current code and the implementation inventory govern factual conflicts.
+
+| [`reports/REPOSITORY_PRODUCT_AUDIT_2026-12-20.md`](reports/REPOSITORY_PRODUCT_AUDIT_2026-12-20.md) | 2026-12-20 | Repository/product audit at main `d631536`: current product, journeys, architecture, design system, persistence, security, test evidence, governance and owner-gated production blockers. |
 
 Reading and editing rules for this folder: [`reports/README.md`](reports/README.md).
 
