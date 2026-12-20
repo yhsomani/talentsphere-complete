@@ -142,6 +142,7 @@ Documents that stay outside `docs/` because a tool or host reads them from a fix
 | --- | --- |
 | [`SSOT.md`](SSOT.md) | Canonical project and system definition. Owns intent, including the selected architecture composition in §12.22 (ADR-049). |
 | [`product/PRD.md`](product/PRD.md) | Product requirements, personas, capability matrix. |
+| [`product/STABILIZATION_WORK_PACKAGES.md`](product/STABILIZATION_WORK_PACKAGES.md) | Proposed WP-01..WP-05 execution packet; ruleset specification, provisional release mapping and evidence checklists. It does not approve scope or mark owner actions complete. |
 | [`registries/FEATURE_REGISTRY.md`](registries/FEATURE_REGISTRY.md) | 173 feature IDs (F-01 to F-173). An inventory, not a status tracker. |
 | [`registries/BUSINESS_RULE_REGISTRY.md`](registries/BUSINESS_RULE_REGISTRY.md) | Business rules BR-001 to BR-248, then (appended) where the 66 workflow state machines live, from the former `WORKFLOWS_AND_BUSINESS_RULES.md`. |
 | [`experience/JOURNEY_REGISTRY.md`](experience/JOURNEY_REGISTRY.md) | User journeys J-01 to J-28. |
