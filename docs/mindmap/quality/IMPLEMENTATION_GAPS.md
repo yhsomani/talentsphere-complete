@@ -2,6 +2,13 @@
 
 Every item names its evidence. Classification uses the requested vocabulary. `ephemeral` means the endpoint works but its state is lost on restart (ADR-015); it is reported separately from `NOT_IMPLEMENTED` so a working in-memory feature is not mislabelled as missing.
 
+> **Snapshot boundary.** This generated Branch-20 gap map preserves a dated scan of the
+> source. Its endpoint lists were not regenerated for `39010859`; do not treat their
+> denominators or caller lists as current without rerunning the generator. Current source
+> measurements are 297 unique method/path pairs, 180 durable routes, 12 stateless routes,
+> and 105 ephemeral unique pairs. Literal registrations and conditional/disabled-mode
+> registrations are separate quantities.
+
 ## 1. Status distribution of mapped capabilities
 
 | Node type | IMPLEMENTED | PARTIALLY_IMPLEMENTED | NOT_IMPLEMENTED | BROKEN | MOCKED | UNREACHABLE | DEPRECATED | UNKNOWN |
@@ -19,7 +26,7 @@ Every item names its evidence. Classification uses the requested vocabulary. `ep
 
 Totals: IMPLEMENTED 1282, NOT_IMPLEMENTED 47, PARTIALLY_IMPLEMENTED 46, UNKNOWN 23, MOCKED 1. Confidence: HIGH 760, MEDIUM 568, LOW 71. `HIGH` = source evidence plus a passing executed test: the journey's own e2e test passed, or every executed test file linked to the node passed (the link is path-level: a test that names the route or function, not an assertion-level trace). `MEDIUM` = supported by source. `LOW` = inferred.
 
-## 2. Ephemeral (non-durable) endpoints — 105 of 300
+## 2. Ephemeral (non-durable) endpoints — historical 105 of 300 registrations
 
 State lives in process memory and is lost on restart; responses carry `x-talentsphere-durability: ephemeral`. Evidence: `apps/api/src/durability.ts` (the code's own lists of durable and stateless routes; everything else is ephemeral).
 
@@ -52,7 +59,7 @@ Tables created by migrations with no SQL consumer found in `apps/` or `packages/
 
 `audit_logs`, `xp_transactions`, `ai_conversations`, `ai_messages`, `ai_usage_meters`, `user_gamification_profiles`, `gamification_badges`, `user_badges`, `platform_config`, `search_history`, `analytics_events`, `analytics_daily_kpis`, `job_templates`, `salary_aggregates`, `feedback_templates`, `application_feedback`, `reputation_scores`, `reputation_signals`, `reputation_history`, `reputation_recovery_plans`, `warm_introduction_preferences`, `warm_introduction_requests`, `referral_requests`, `referral_outcomes`, `activity_events`, `contribution_scores`, `instructor_reputation_breakdown`, `instructor_endorsements`, `skill_endorsements`, `endorsement_weights`, `alumni_affiliations`, `alumni_groups`, `alumni_group_members`, `alumni_mentorship`, `employer_reputation_breakdown`, `employer_reviews`, `skill_market_signals`, `skill_forecasts`, `career_transitions`, `progression_benchmarks`, `career_milestone_evaluations`, `learning_outcomes`, `learning_impact_metrics`, `talent_pools`, `talent_pool_members`, `behavioral_talent_profiles`, `candidate_segmentations`
 
-## 4. Endpoints with no first-party web caller — 207 of 300
+## 4. Endpoints with no first-party web caller — historical 207 of 300 registrations
 
 These are reachable by API clients and tests only. The documented audit also states "no UI route calls" the AI career assistant; this scan agrees for any endpoint listed.
 
@@ -94,7 +101,7 @@ Full comparison, per documented ID: [DOC_CODE_RECONCILIATION.md](DOC_CODE_RECONC
 
 - Features documented as **Not implemented** (2026-10-21) whose endpoint handlers cite them today (0): none.
 - Features documented as implemented or partial that **no** source or test file cites (30): F-21, F-29, F-33, F-45, F-55, F-60, F-61, F-66, F-67, F-68, F-74, F-77, F-80, F-81, F-82, F-83, F-87, F-89, F-90, F-93, F-95, F-98, F-99, F-101, F-103, F-106, F-117, F-118, F-169, F-172 (weak evidence: code is not required to cite IDs; needs review).
-- 200 of 300 endpoints cite no documented F-/BR- ID (by module: skills 16, reputation 13, interviews 13, jobs 11, alumni 11, auth 8, networking 8, evidence 7). Those are capabilities in code that the registries cannot be traced to.
+- 200 of 300 literal registrations cite no documented F-/BR- ID (by module: skills 16, reputation 13, interviews 13, jobs 11, alumni 11, auth 8, networking 8, evidence 7). This is a historical generated association scan; it is not evidence that the underlying capabilities are undocumented requirements.
 - Numeric claims in living documents that differ from today's source: 9 of 15 checked (0 more are in dated snapshots, where differences are expected; table in the reconciliation file).
 
 Code-vs-test: endpoints with no test reference: 0 (see test map).
@@ -102,7 +109,7 @@ Code-vs-test: endpoints with no test reference: 0 (see test map).
 ## 11. Duplicated rules and PWA claims
 
 - `apps/web/src/lib/types.ts` `APPLICATION_TRANSITIONS` mirrors `ALLOWED_APPLICATION_TRANSITIONS` in `packages/domain/src/core.ts`: identical today; `apps/web/src/lib/types.ts` `JOB_TRANSITIONS` mirrors `ALLOWED_JOB_TRANSITIONS` in `packages/domain/src/jobs.ts`: identical today. A copy in the web app restates a domain rule outside `packages/domain` (CLAUDE.md: business rules live only there); it is a drift risk even while identical.
-- PWA: web manifest present (`apps/web/public/manifest.webmanifest`); service-worker **registration** in `apps/web`: apps/web/src/main.tsx. `apps/web/src/pwa.ts` only *detects* a controlling worker, so with no registration `offlineReady` stays false and there is no offline behaviour, although the product is described as PWA-first.
+- PWA: web manifest and production service-worker **registration** are present (`apps/web/public/manifest.webmanifest`, `apps/web/src/main.tsx`). `apps/web/public/sw.js` provides a network-first cached app shell and content-hashed asset caching while deliberately bypassing `/api` requests. This supports offline shell startup, not offline data synchronization or durable offline mutations; those remain unimplemented/unverified. `apps/web/src/pwa.ts` reports whether a worker controls the current page, so `offlineReady` can remain false until the first worker activation.
 
 ## 12. Other findings
 

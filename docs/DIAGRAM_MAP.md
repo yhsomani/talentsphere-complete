@@ -97,7 +97,7 @@ When a diagram is added, moved or split: update its row in Level 1, the counts a
 
 ## Architecture diagrams in Markdown
 
-The seven source-derived architecture diagrams are embedded directly in [`architecture/README.md`](architecture/README.md#diagrams). That file is their canonical human-readable home; the graph dataset remains machine-readable source data under the explicit exception in [`governance/MARKDOWN_MIGRATION_REGISTER.md`](governance/MARKDOWN_MIGRATION_REGISTER.md). No standalone `.mmd`, `.svg`, HTML explorer, or rendered diagram image files are maintained under `docs/`.
+The seven source-derived architecture diagrams are embedded directly in [`architecture/README.md`](architecture/README.md#diagrams). That file is their canonical human-readable home. They preserve the architecture-generation snapshot recorded on 2026-12-19 and must not be treated as current code truth until regenerated; code, tests, and the current source-derived mind map remain the current evidence sources. The graph dataset remains machine-readable source data under the explicit exception in [`governance/MARKDOWN_MIGRATION_REGISTER.md`](governance/MARKDOWN_MIGRATION_REGISTER.md). No standalone `.mmd`, `.svg`, HTML explorer, or rendered diagram image files are maintained under `docs/`.
 
 | Diagram | Markdown location |
 | --- | --- |

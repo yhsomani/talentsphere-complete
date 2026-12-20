@@ -4,7 +4,7 @@
 
 The repository has a well-defined documentation authority model, but its current documentation is a mixture of current as-built records, dated generated snapshots, proposed governance, and retained historical material. The Markdown-only remediation completed the safe visual migration: seven architecture Mermaid sources and seven SVG derivatives were consolidated into [`docs/architecture/README.md`](../architecture/README.md), and standalone architecture HTML/visual outputs are no longer part of the maintained documentation set.
 
-The repository is **PARTIAL**, not PASS. High-priority issues remain in stale live counts, authority conflicts, business-rule references, endpoint/feature/journey traceability, current-head test evidence, hosted database parity, and retained broken archive links.
+The repository is **PARTIAL**, not PASS. The second remediation pass corrected the stale current-looking count summaries, PWA contradiction, accessibility limitation, and current-versus-historical navigation. High-priority issues remain in authority conflicts, business-rule references, endpoint/feature/journey traceability, current-head full-suite evidence, hosted database parity, and retained broken archive links.
 
 ## Repository audit statistics
 
@@ -35,7 +35,6 @@ Visual architecture is now maintained in [`../architecture/README.md`](../archit
 - ADR namespaces are ambiguous and require source-qualified citations plus an owner decision.
 - SSOT intent and the as-built authentication/deployment stack conflict.
 - SSOT business-rule ranges exceed the canonical registry and require semantic reconciliation.
-- System-model and API documents contain stale or contradictory live counts.
 - Feature, endpoint, screen, and journey traceability is incomplete.
 - Existing execution snapshots do not prove the current PR head.
 - Hosted Supabase parity, RLS, and restore evidence remain unverified.
@@ -49,7 +48,8 @@ Detailed evidence and acceptance criteria are in [`DOCUMENTATION_AUDIT_REPORT.md
 - Three independent read-only audit passes for structure/links, implementation traceability, and standalone artifact migration.
 - Mermaid architecture content migrated into Markdown code fences.
 - Architecture source documents preserved and linked.
-- Existing project health checks on the PR branch: lint, typecheck, build, and full test suite passed with the existing bundle-size warning and one expected test failure.
+- Post-main lint, typecheck, and build checks passed; the existing Vite bundle-size warning remains. The full-suite evidence is still dated and is not claimed as current-head evidence.
+- The follow-up pass corrected current-count, PWA, accessibility, and source-provenance documentation conflicts without changing application behavior.
 - Remaining validation work is tracked explicitly rather than claimed complete.
 
 ## Final verdict

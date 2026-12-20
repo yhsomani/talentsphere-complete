@@ -2,7 +2,7 @@
 
 ## Evidence status (read first)
 
-Every numeric run record below is a dated snapshot of the commit it names. The latest independently measured full local suite remains `e2fac96` (2026-12-09); that historical local run is not a measurement of current main. Current main is `01725770091fd10d12e881e84c35ddbdfa0997fc` (merge of PR #394, 2026-12-20); the product/source audit merged by PR #394 used its first parent, `d63153653c4861bfe6d985731455b3f611c03cea`. Main CI [50663871546](https://github.com/yhsomani/talentsphere-complete/actions/runs/50663871546) is still in progress at this check: Dependency audit passed; Verify has passed lint, workflow YAML validation, typecheck, unit/integration/security tests, migration-history and architecture guards, clean-database migrations, post-upgrade schema/ledger checks, PostgreSQL persistence tests and browser-bundle secret scanning. End-to-end, accessibility and performance checks are still running. Agent governance [50663871496](https://github.com/yhsomani/talentsphere-complete/actions/runs/50663871496) and documentation governance [50663871533](https://github.com/yhsomani/talentsphere-complete/actions/runs/50663871533) passed on the same SHA. Agent review gate [50663871466](https://github.com/yhsomani/talentsphere-complete/actions/runs/50663871466) passed on a main push event; that is not a pull-request review. There is no final CI conclusion or new local test count yet.
+Every numeric run record below is a dated snapshot of the commit it names. The latest independently measured full local suite remains `e2fac96` (2026-12-09); that historical local run is not a measurement of current main. Current main is `390108594fdbfe3de69032de3e516f7d4a2d40a2` (merge of PR #396, 2026-12-20). Main CI [50666583295](https://github.com/yhsomani/talentsphere-complete/actions/runs/50666583295) was **in progress** when this record was updated; no final CI conclusion or new full local test count is claimed here. Documentation governance [50666583326](https://github.com/yhsomani/talentsphere-complete/actions/runs/50666583326) and agent governance [50666583323](https://github.com/yhsomani/talentsphere-complete/actions/runs/50666583323) passed for that SHA. A passing governance workflow does not prove staging, live-provider delivery, restore capability, every user journey or production readiness.
 
 PR #394 was merged with no submitted GitHub review records. The successful Agent review gate run above is a push-triggered workflow, not a submitted PR review; a review request or successful request-workflow run is not completed independent review evidence. The AI Gateway fallback still requires the repository variable `AI_GATEWAY_MODEL` (issue [#390](https://github.com/yhsomani/talentsphere-complete/issues/390)). The main branch API still reports `protected: false`; issue [#388](https://github.com/yhsomani/talentsphere-complete/issues/388) remains open. A passing workflow does not prove enforced merge protection, staging, live-provider delivery, restore capability, every user journey or production readiness.
 
@@ -163,10 +163,9 @@ Real Chromium, no jsdom: semantics, landmarks, heading order, accessible names
 link, keyboard reachability, visible focus, 320px reflow, 200% zoom, and
 `prefers-reduced-motion`.
 
-**Known limits — not covered:** automated contrast checking (`axe-core` is not a
-dependency) and screen-reader verification (no assistive technology in CI).
-Contrast and screen-reader conformance therefore remain unverified by
-automation and need manual audit before an accessibility claim is made.
+The axe-based suite (`tests/e2e/accessibility-axe.spec.ts`) runs automated WCAG 2.0/2.1/2.2 A/AA checks, including the available color-contrast rules, through `pnpm test:a11y`.
+
+**Known limits — not covered:** screen-reader verification (no assistive technology in CI), complete manual keyboard/screen-reader conformance, and any route not included by the current accessibility specs. These limitations still require manual audit before a broad accessibility-conformance claim is made.
 
 ### Performance coverage
 

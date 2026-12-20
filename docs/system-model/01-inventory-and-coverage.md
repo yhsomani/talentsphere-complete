@@ -1,5 +1,7 @@
 # Implementation inventory and documentation coverage
 
+> **Current source measurement (2026-12-20, `39010859`).** The checked-in source currently contains **68 SQL migrations**, approximately **300 literal API registrations / 297 unique method-and-path pairs**, **180 durable plus 12 stateless routes**, and **33 page components**. These are repository measurements, not hosted-environment or release-acceptance evidence. The detailed reconciliation is [`../mindmap/quality/DOC_CODE_RECONCILIATION.md`](../mindmap/quality/DOC_CODE_RECONCILIATION.md).
+
 > **Counts note (2026-11-30).** The counts in this snapshot are from 2026-10-23. At `466ba74`: 66 migrations (not 53), 301 route registrations and 298 unique method and path pairs (not 281 and 278), 148 durable or stateless routes (not 80), 33 page components (not 29). On 2026-12-01 (PR #156) the durable and stateless list in `apps/api/src/durability.ts` has 152 entries: GAP-046 added erasure execute and the three admin account routes. Current counts are generated in [`../mindmap/quality/DOC_CODE_RECONCILIATION.md`](../mindmap/quality/DOC_CODE_RECONCILIATION.md) §2.
 
 > **Path note (2026-11-25).** This is a 2026-10-23 snapshot. File names in the classification tables below are the paths at that date. On 2026-11-25 the documentation was consolidated into `docs/`: for the current location of any old path, see [`../archive/REMOVED_FILES.md`](../archive/REMOVED_FILES.md) and [`../INDEX.md`](../INDEX.md). In a second round the same day, the `.agents/teamwork/` files were merged verbatim into [`../history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md) and its `_DATA` companion; the links in the tables below point to their sections.
@@ -31,10 +33,11 @@ live environments remain unverified rather than being declared implemented.
 Current inventories: [all HTTP routes and schemas](../engineering/API_CONTRACTS.md#complete-static-endpoint-index),
 [all migrations and storage owners](../engineering/DATABASE.md#migration-inventory),
 [browser routes](../experience/APP_FLOW.md#current-browser-routes).
-There are 146 TypeScript/TSX source files under application/package `src` directories,
-49 domain files including the barrel, and 54 SQL migrations. Counts describe this
-snapshot, not a release metric. The 278 unique API routes come from 281 literal
-registrations; three Stripe paths have conditional enabled/disabled implementations.
+The historical snapshot counted 146 TypeScript/TSX source files under application/package
+`src` directories, 49 domain files including the barrel, and 54 SQL migrations. Counts
+describe the named snapshot, not a release metric. Use the current source-measured banner
+above for present-day counts. Three Stripe paths have conditional enabled/disabled
+implementations, so registrations and unique method/path pairs are separate measures.
 
 ## Feature status and important implementation limits
 
@@ -438,17 +441,19 @@ Not accessible from this work: the GitHub issue and PR threads beyond what the p
 | `graphify-out` | 127 | generated knowledge-graph output |
 | `apps` | 126 | api, web, worker |
 | `packages` | 71 | config, contracts, domain, observability, testing, ui |
-| `supabase` | 54 | 53 migrations (`00001`-`00053`) and seed folder |
+| `supabase` | Historical snapshot | 53 migrations (`00001`-`00053`) and seed folder at the source revision of this inventory |
 | `docs` | 42 | product, engineering, quality and report documents (plus this model) |
 | other | the rest | `.playwright-cli`, `.audit`, `scripts`, `deploy`, `.github`, ... |
 
 Application source (non-test `.ts`/`.tsx` under `apps` and `packages`): 147 files.
 
-## API surface
+## API surface in the historical snapshot
 
 - 281 route registrations in `apps/api/src/server.ts` and `apps/api/src/billing-stripe.ts`; 278 unique method-and-path pairs. By method: 132 GET, 123 POST, 13 PATCH, 11 DELETE, 2 PUT.
-- `apps/api/src/durability.ts` lists 80 routes whose state is durable in PostgreSQL or stateless. The remaining routes keep state in process memory and answer with `x-talentsphere-durability: ephemeral`.
+- `apps/api/src/durability.ts` listed 80 routes whose state was durable in PostgreSQL or stateless. The remaining routes kept state in process memory and answered with `x-talentsphere-durability: ephemeral`.
 - Web app: 29 page components in `apps/web/src/pages`.
+
+The historical figures in this section must not be read as current counts; see the current source measurement banner at the top of this document.
 
 ## Sample, mock and fabricated data removed from the running application
 
