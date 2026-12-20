@@ -19,14 +19,20 @@
 
 ## 3. Structure
 
-> **State at 2026-12-10 (checked against the code).** There is no use-case layer: route modules (`apps/api/src/*-routes.ts` and `server.ts`) call `packages/domain` rules and the stores in `apps/api/src/storage/` directly, and `server.ts` is still large while ADR-022 moves routes out one PR at a time. "Routes are thin" is a target, not a description. Persistence sits behind the stores; provider adapters (email, billing, files) are the adapters named below. The "avoid `any`" rule in section 1 is not met everywhere: a search of `apps` and `packages` source (excluding `dist` and `node_modules`) finds 45 `: any`, `as any` or `<any>` sites, 37 of them in `apps/api/src/server.ts`.
+> **As-built snapshot at `eaa26ad06af4a8ec3ce0c901c9c66240cded3006` (2026-12-20).** TalentSphere is a pnpm modular monolith: React/Vite web, Fastify API and PostgreSQL worker, with six shared packages. There is no repository-wide application use-case layer. Feature route modules have been extracted incrementally, while `apps/api/src/server.ts` remains a large composition/route file (7,712 lines in this snapshot). Routes call domain functions and storage adapters directly in several flows. The central `packages/contracts/src/index.ts` contains about 216 Zod schema declarations (1,909 lines); `apps/api/src/storage/core-store.ts` contains the store contract plus memory and PostgreSQL implementations (1,250 lines). These are measured facts about this revision, not thresholds or requirements.
 
-- Routes are thin.
-- Use cases contain application orchestration.
-- Domain contains business rules.
-- Repositories hide persistence.
-- Adapters hide providers.
+**Rules for evolution**
 
+- Keep the modular-monolith boundary. Do not create a service, process, package layer or abstraction merely because a file is large or a graph level exists.
+- Extract routes one coherent feature slice at a time. Preserve route paths, middleware order, validation, authorization, error semantics and side effects; update contract/integration/E2E evidence in the same change. Do not do a whole-server rewrite based on line count.
+- Introduce an application/use-case layer only when a real orchestration boundary or reuse need is demonstrated. Do not force every route through a generic use-case wrapper.
+- Split contracts by domain only when ownership and navigation materially improve. Keep the public `packages/contracts` barrel stable, avoid duplicate schema definitions and add compatibility/consumer checks before moving exports.
+- Split storage contracts, memory storage and PostgreSQL adapters incrementally only at clear responsibility boundaries. Preserve identical behavior, transaction semantics, single-writer assumptions and test-adapter parity.
+- Replace unsafe `any` use opportunistically with `unknown`, explicit public types and validated/narrowed values. Do not run a blind mass replacement that obscures runtime shape or breaks public contracts.
+- Classify route/state behavior as durable, stateless or ephemeral using `apps/api/src/durability.ts`. A SQL table's existence does not prove an entire feature is durable; verify writes, reads, restart behavior, ownership and failure recovery.
+- Introduce route-level lazy loading or other performance optimizations only after measuring a relevant user-facing baseline and demonstrating a regression or material benefit.
+
+The target responsibilities remain useful where implemented: routes/adapters handle transport and provider boundaries; domain modules own business rules; storage adapters hide persistence; orchestration belongs in an explicit application boundary only when the code has a real need for one.
 ## 4. React
 
 - functional components;

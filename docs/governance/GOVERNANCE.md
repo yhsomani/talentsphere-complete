@@ -53,6 +53,37 @@ Before creation, record in the task plan why existing documents are unsuitable, 
 
 Human-readable graphs, maps and diagrams belong inside the relevant Markdown document as fenced Mermaid. Do not add standalone documentation `.mmd` or `.svg` files or generated image exports. Machine-readable data sources needed by tools may retain their required formats. The web application's own assets are not documentation diagrams and are outside this restriction.
 
+### Manual semantic deduplication (required)
+
+Deduplication decisions are made by an accountable human or AI agent applying the reasoning procedure below. Structural tooling may locate paths, headings, IDs, links and exact byte/text matches; it must not decide that two passages mean the same thing, choose a canonical source, rewrite content or delete material.
+
+Classify each reviewed overlap as exactly one of:
+
+1. **Exact duplicate:** same content and same meaning; retain one canonical definition and replace the other occurrence with a pointer where useful.
+2. **Semantic duplicate:** different wording but materially the same rule, requirement, behavior or explanation; consolidate into the authoritative owner while preserving any context that has a distinct audience or use.
+3. **Partial overlap:** some concepts are shared but one or both passages contain unique scope, constraints, exceptions, examples, consequences or evidence; consolidate only the common definition and retain/link every unique part.
+4. **Contradiction:** the sources disagree in meaning, authority, status or evidence; do not merge, choose a winner or erase either statement. Record or extend the existing conflict/decision row and leave resolution to the authorized owner.
+5. **Intentional repetition:** the repeated text is required for a separate consumer, operational entry point or historical purpose; preserve it and, where practical, identify the canonical source and why the copy exists.
+
+**Required reasoning sequence**
+
+1. Identify each document's canonical subject, owner, authority class, lifecycle, approval status, audience and purpose. Read the full surrounding sections and relevant source/evidence; a matching heading or isolated paragraph is not enough.
+2. Compare meaning across actors, scope, trigger/preconditions, state, obligations, constraints, permissions, exceptions, failure/recovery behavior, consequences, temporal/version context and evidence. Distinguish target intent from as-built facts and historical or proposed claims.
+3. Assign one of the five overlap classes above. If evidence or authority is unresolved, classify it as a contradiction or unresolved overlap, not a duplicate.
+4. Select the canonical home using the established subject owner and authority order. Do not select by filename, length, recency, edit frequency, search rank or apparent completeness. An unratified proposal, generated view or historical report cannot silently replace an approved source.
+5. Consolidate only meaning that is genuinely shared. Keep unique requirements, rules, constraints, examples, rationale, exceptions, IDs, evidence and audience-specific instructions. Prefer a short contextual summary plus a link over a second full definition.
+6. Before changing or removing a passage/file, inspect inbound links, anchors, identifier citations, code/test/tool path dependencies, generators, agent adapters and skills, host mirrors, templates, snapshots and archive/history references. Preserve path/history metadata and update dependants in the same change.
+7. Re-read the resulting canonical and referencing passages. Check that no requirement, exception, approval boundary, evidence qualification or operational instruction was lost or made more authoritative than its source. Re-run link and structural checks.
+8. Record material dispositions and unresolved owner decisions in the existing PR description, conflict register or decision record. Do not create a new duplicate register or audit report merely to record this work.
+
+**Non-negotiable limits**
+
+- No semantic similarity scores, embeddings, vector search, fuzzy matching, MinHash, Jaccard, token/phrase thresholds or other similarity heuristics may classify, merge, rewrite or delete documentation. Search and grep may discover candidates only; equivalence requires contextual reasoning.
+- No code, script, generator, CI job or validator may perform semantic deduplication or destructive cleanup. Do not extend `scripts/documentation_integrity.py` or `scripts/docs_governance.py` into content-equivalence checkers. Their structural checks remain structural.
+- Preserve intentional repetitions, including host-specific adapters and checked mirrors, generated views, templates, short contextual summaries, dated evidence, historical/archived records and unratified proposals. A copy is not disposable merely because wording overlaps.
+- Contradictions are owner decisions, not deduplication work. Never resolve them by inference or merge.
+- A file is not deleted because it was mapped, indexed, merged in a report or judged redundant by an automated scan. Removal requires an authorized decision, a documented canonical replacement, preservation of unique information and provenance, dependency/link checks and a verified migration/reference update. Where no owner authority exists, retain the material and ask for the decision.
+
 ### Identifier ownership and citation
 
 Identifiers remain owned by their existing canonical registers. The [identifier crosswalk](IDENTIFIER_CROSSWALK.md) inventories the current source-qualified families and numeric collisions; it does not allocate IDs or authorize renumbering.
@@ -147,7 +178,7 @@ This subsection extends section 6; it creates no new process or register.
 | A tracker (`T-nnn`) row is added | The T-row count lines in `IDENTIFIER_CROSSWALK.md`. Whether the validator enforces this was not checked; earlier changes updated both. | `IDENTIFIER_CROSSWALK.md` |
 | Behaviour a canonical document describes | That document, the relevant tracker or gap rows, and the index entry if the document set changes. | Section 6 above; `AGENTS.md` "Engineering requirements" |
 | A route, migration or other counted fact | Re-measure and add a dated measurement; do not overwrite the earlier dated figure. Counts are dated snapshots. | `docs/mindmap/quality/DOC_CODE_RECONCILIATION.md` numeric-claims check |
-| A document is superseded, merged or moved | Keep it, link the replacement, and record the path in `archive/REMOVED_FILES.md`. Nothing is deleted because it was mapped. | `INDEX.md` Conventions (merged files keep a status block and an entry in `archive/REMOVED_FILES.md`); section 7 only says prior editions cannot override canonical decisions. "Nothing is deleted because it was mapped" is this programme's own rule, not an existing one. |
+| A document is superseded, merged, moved or proposed for removal | Keep provenance; link the canonical replacement; update inbound links, anchors and path-dependent consumers; record actual moves/removals in `archive/REMOVED_FILES.md`. Do not delete solely because a document was mapped or classified as overlapping. Removal requires an authorized decision plus the information-preservation and dependency checks in §2. | `GOVERNANCE.md` §2; `INDEX.md` Conventions; owner approval for destructive/path removal |
 | Two sources disagree | Add or extend a conflict row in the open-conflicts list; do not choose a side. The owner decides. | Section 1; `INDEX.md` "Authority order" |
 | A relationship or claim has no source | Label it as an inference or open question, not a fact, using the SSOT evidence classes. | `SSOT.md` "Evidence classes" |
 | A generated file is wrong | Fix the source or the generator through its own change and regenerate. Do not edit the generated file by hand. | `mindmap/DOCUMENTATION_MAP.md` section 5 |
