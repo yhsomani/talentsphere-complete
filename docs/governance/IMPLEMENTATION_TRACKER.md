@@ -210,7 +210,7 @@ Gaps computed from the regenerated [feature catalog](../mindmap/catalog/FEATURE_
 - BR-249..BR-254 remains REQUIRES_OWNER_DECISION; no rule text or identifier mapping has been invented. T-100 remains IN_PROGRESS for this decision and the remaining SSOT/feature/journey/graph reconciliation.
 - The generated architecture and mind-map reports remain snapshots of their source commits; do not present their counts as current until regenerated and validated.
 
-## Owner-directed stabilization sequence (reconciled to main `a46c6e2`, 2026-12-20)
+## Owner-directed stabilization sequence (reconciled to main `9dfb36e`, 2026-12-20)
 
 This sequence coordinates existing T-items/issues. It does not create a second backlog, automatically promote candidate capabilities into GA, or mark owner actions complete.
 
