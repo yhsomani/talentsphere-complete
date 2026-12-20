@@ -290,7 +290,7 @@ for (const rule of ["Bash(git push *)", "Bash(pnpm db:migrate *)", "Bash(node sc
 }
 
 const codeowners = readFileSync(".github/CODEOWNERS", "utf8");
-for (const path of ["/AGENTS.md", "/.github/CODEOWNERS", "/.github/workflows/", "/scripts/validate-agent-governance.mjs", "/scripts/verify-claude-fallback-artifact.sh", "/scripts/tests/verify-claude-fallback-artifact.test.mjs", "/scripts/verify-gateway-fallback-artifact.sh", "/scripts/tests/verify-gateway-fallback-artifact.test.mjs", "/docs/engineering/CODE_REVIEW_SPEC.md", "/supabase/migrations/"]) {
+for (const path of ["/AGENTS.md", "/.github/CODEOWNERS", "/.github/workflows/", "/scripts/validate-agent-governance.mjs", "/scripts/verify-claude-fallback-artifact.sh", "/scripts/tests/verify-claude-fallback-artifact.test.mjs", "/scripts/verify-codex-usage-limit-signal.mjs", "/scripts/tests/verify-codex-usage-limit-signal.test.mjs", "/scripts/verify-gateway-fallback-artifact.sh", "/scripts/tests/verify-gateway-fallback-artifact.test.mjs", "/docs/engineering/CODE_REVIEW_SPEC.md", "/supabase/migrations/"]) {
   if (!codeowners.includes(path) || !codeowners.includes("@yhsomani")) fail(`.github/CODEOWNERS must assign owner review for ${path}`);
 }
 if (!codeowners.split("\n").includes("/.github/CODEOWNERS @yhsomani")) {
@@ -393,16 +393,30 @@ if (!fallbackWorkflow.includes("codex-review-request:${sha}:${base_sha}") ||
     !fallbackWorkflow.includes("WORKFLOW_BASE_SHA") ||
     !fallbackWorkflow.includes("WORKFLOW_HEAD_SHA") ||
     !fallbackWorkflow.includes('name: claude-fallback-review-${{ steps.pr.outputs.pr_number }}-${{ steps.pr.outputs.sha }}-${{ steps.pr.outputs.base_sha }}') ||
-    !fallbackWorkflow.includes("codex-review-state:v1") ||
-    !fallbackWorkflow.includes(".code_review.commit_sha == $sha") ||
-    !fallbackWorkflow.includes('.code_review.status == "failed"') ||
-    !fallbackWorkflow.includes("usage limits") ||
-    !fallbackWorkflow.includes("date -u -d") ||
-    !fallbackWorkflow.includes("900")) {
-  fail("Claude fallback must resolve a SHA-less Codex limit notice to a recent failed state and exact head/base request marker.");
+    !fallbackWorkflow.includes("verify-codex-usage-limit-signal.mjs") ||
+    !fallbackWorkflow.includes("CODEX_USAGE_LIMIT_BODY") ||
+    !fallbackWorkflow.includes("EXPECTED_HEAD_SHA") ||
+    !fallbackWorkflow.includes("EXPECTED_BASE_SHA") ||
+    !fallbackWorkflow.includes("No SHA was inferred.") ||
+    !fallbackWorkflow.includes("id < $signal_id") ||
+    !fallbackWorkflow.includes("usage limits")) {
+  fail("Claude fallback must require an exact SHA-bound usage-limit signal and a preceding exact head/base request marker.");
 }
-if (fallbackWorkflow.includes("signal_shas") || fallbackWorkflow.includes("exactly one full 40-character commit SHA")) {
-  fail("Claude fallback must not require a usage-limit comment to contain a commit SHA.");
+if (fallbackWorkflow.includes("correlate Codex's SHA-less limit signal") ||
+    fallbackWorkflow.includes("codex-review-state:v1") ||
+    fallbackWorkflow.includes("date -u -d") ||
+    fallbackWorkflow.includes("900")) {
+  fail("Claude fallback must not infer a usage-limit signal's revision from nearby comments or timestamps.");
+}
+const signalVerifier = readFileSync("scripts/verify-codex-usage-limit-signal.mjs", "utf8");
+const signalTest = readFileSync("scripts/tests/verify-codex-usage-limit-signal.test.mjs", "utf8");
+if (!signalVerifier.includes("Reviewed head") || !signalVerifier.includes("Reviewed base") ||
+    !signalVerifier.includes("usage limits") ||
+    !signalTest.includes("rejects a stale head or base") ||
+    !signalTest.includes("rejects the observed SHA-less usage-limit notice") ||
+    !signalTest.includes("rejects malformed SHA values") ||
+    !signalTest.includes("rejects duplicate or conflicting revision lines")) {
+  fail("Codex usage-limit signal verifier must require unique exact head/base SHAs and test stale, missing, malformed and ambiguous signals.");
 }
 if (!fallbackWorkflow.includes("':(glob)**/AGENTS.md'") ||
     !fallbackWorkflow.includes("':(glob)**/CLAUDE.md'") ||
@@ -462,6 +476,7 @@ const ciWorkflow = readFileSync(".github/workflows/ci.yml", "utf8");
 if (!ciWorkflow.includes("types: [opened, reopened, ready_for_review, synchronize, edited]") ||
     !ciWorkflow.includes("node --test scripts/tests/verify-claude-fallback-artifact.test.mjs") ||
     !ciWorkflow.includes("node --test scripts/tests/verify-gateway-fallback-artifact.test.mjs") ||
+    !ciWorkflow.includes("node --test scripts/tests/verify-codex-usage-limit-signal.test.mjs") ||
     !ciWorkflow.includes("YAML.parse_file")) {
   fail("CI must run on PR base edits and execute the trusted fallback artifact verifier tests.");
 }
@@ -481,6 +496,18 @@ if (autonomousSkill.split("\n").length > 150 ||
     !autonomousSkill.includes("Do not create a GitHub issue for every finding") ||
     !autonomousSkill.includes("originating agent/session")) {
   fail("Autonomous engineering skill must stay concise and keep issue creation opt-in with exact-author dispatch semantics.");
+}
+const reviewPolicySpec = readFileSync("docs/engineering/CODE_REVIEW_SPEC.md", "utf8");
+if (!autonomousSkill.includes("Never approve any PR.") ||
+    !autonomousSkill.includes("Specialist or human assurance passes are supplemental only and never replace or satisfy the required Codex review.") ||
+    !reviewPolicySpec.includes("must never submit an `APPROVE` review for any pull request") ||
+    !reviewPolicySpec.includes("Specialist or human assurance is supplemental only.") ||
+    fallbackWorkflow.includes("Codex still needs to review this head.")) {
+  fail("Agent review policy must prohibit all agent approvals, keep Codex-first mandatory and make specialist assurance supplemental.");
+}
+if (!fallbackWorkflow.includes("State that this fallback satisfies the gate only") ||
+    !fallbackWorkflow.includes("Outcome: CHANGES REQUESTED")) {
+  fail("Claude fallback prompt must describe its exact-head exception and explicit machine-readable outcome.");
 }
 const autonomousDesign = readFileSync("docs/engineering/AUTONOMOUS_ENGINEERING_SYSTEM.md", "utf8");
 if (autonomousDesign.length > 7000 ||
