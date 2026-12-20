@@ -5,6 +5,21 @@ code is the source of truth; this file says what the code does today.
 Prices are **recommendations awaiting founder sign-off** (SSOT OD-34 "price
 TBD"); no market research or cost model backs them yet.
 
+## Launch availability (ADR-027)
+
+**Current launch policy: free-only early access.** Paid plans are not currently offered
+for purchase. `BILLING_MODE=disabled` is the default; the API reports
+`checkoutEnabled: true` only when Stripe is explicitly enabled and configured.
+The web pricing page hides the paid-plan component unless the API reports that
+checkout is enabled. The backend refuses paid-plan activation when billing is
+disabled, and production refuses simulated billing.
+
+The paid plan catalogue and Stripe test-mode price references below describe
+configured/future billing capability. They are **not an offer to purchase**,
+approved prices, or evidence of live payment acceptance. ADR-027 remains the
+launch decision until the owner records a replacement decision after the pilot.
+Verification and professional credibility are never sold.
+
 ## Where plans live (one source)
 
 | Concern | Location |

@@ -6,12 +6,10 @@ import { ButtonLink, CheckIcon, PageHeader } from '../components/ui/index.js';
 import { PaidPlans } from '../components/PaidPlans.js';
 
 /**
- * Pricing, stated truthfully.
- *
- * No payment processor is integrated (docs/quality/SECURITY.md §9), so there
- * is nothing to buy: the previous checkout collected card numbers it never
- * sent anywhere and "activated" paid plans without payment. Until payments
- * exist, this page says what is free — which is everything that works today.
+ * The free-only early-access policy is approved in ADR-027. Stripe support
+ * is wired but remains disabled by default. PaidPlans renders only when the
+ * API reports checkoutEnabled, so this page does not imply a payment launch
+ * or collect card details during the pilot.
  */
 const PLANS: ReadonlyArray<{
   id: string;
@@ -48,7 +46,10 @@ const PLANS: ReadonlyArray<{
 ];
 
 export const CheckoutPage: React.FC = () => {
-  usePageMeta('Pricing', 'What TalentSphere costs: it is free while payments are being set up.');
+  usePageMeta(
+    'Pricing',
+    'TalentSphere is free during the early-access pilot. Paid plans are not part of this launch.'
+  );
   const session = useSession();
   const signedIn = session.status !== 'anonymous';
 
@@ -56,7 +57,7 @@ export const CheckoutPage: React.FC = () => {
     <div>
       <PageHeader
         title="Pricing"
-        intro="TalentSphere is free while we finish setting up payments. Everything in the product today is included, and nothing here asks for a card."
+        intro="TalentSphere is free during the early-access pilot. Paid plans are not part of this launch, and nothing here asks for a card."
       />
       <div
         style={{
@@ -142,8 +143,8 @@ export const CheckoutPage: React.FC = () => {
           lineHeight: 1.6,
         }}
       >
-        When paid plans arrive they will add capacity. Verification will never be for sale; a role
-        is verified by its work email and the people who vouch for it.
+        Paid plans may be considered after the pilot, but they will never buy credibility. A role is
+        verified by its work email and the people who vouch for it.
       </p>
     </div>
   );
