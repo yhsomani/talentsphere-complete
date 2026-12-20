@@ -113,6 +113,32 @@ for (let i = 0; i < agentFiles.length; i++) {
     fail(`Claude Code scoped adapter must import its sibling AGENTS.md: ${claudePath}`);
   }
 }
+const rootPolicyLink = (path) => relative(dirname(path), "AGENTS.md").replaceAll("\\", "/");
+const rootLinkedMarkdown = [
+  ...agentFiles.filter((path) => path !== "AGENTS.md"),
+  ...localClaudeFiles,
+  "GEMINI.md",
+  ".github/copilot-instructions.md",
+  ".cursor/rules/repository.mdc",
+  ...trackedPaths.filter((path) =>
+    (path.startsWith(".claude/agents/") || path.startsWith(".claude/commands/") ||
+     path.startsWith(".agents/skills/") || path.startsWith(".claude/skills/")) &&
+    path.endsWith(".md"),
+  ),
+];
+for (const path of [...new Set(rootLinkedMarkdown)]) {
+  const content = readFileSync(path, "utf8");
+  const target = rootPolicyLink(path);
+  if (!content.includes("](" + target + ")")) {
+    fail("Agent instruction/adapter must link to controlling root AGENTS.md: " + path + " -> " + target);
+  }
+}
+for (const path of agentFiles.filter((path) => path !== "AGENTS.md")) {
+  const content = readFileSync(path, "utf8");
+  if (!content.includes("adds only") || !content.includes("repository-root")) {
+    fail("Nested AGENTS.md must remain additive and subordinate to root policy: " + path);
+  }
+}
 const subagentFiles = trackedPaths.filter((path) => path.startsWith(".claude/agents/") && path.endsWith(".md")).sort();
 const expectedSubagents = [".claude/agents/qa-reviewer.md", ".claude/agents/security-reviewer.md"];
 if (JSON.stringify(subagentFiles) !== JSON.stringify(expectedSubagents)) {
