@@ -2,7 +2,7 @@
 
 ## Evidence status (read first)
 
-Every figure in the run records below is a dated snapshot of the commit it names; none is a result for the current `main`. The most recent recorded run is the one at `e2fac96` (2026-12-09). No test, typecheck, lint or build was run for the documentation review of 2026-12-14, so the current head's results are **NOT RUN** here. A passing record is not evidence for a later commit (see [`DOCUMENTATION_PHASE_STATUS.md`](../history/DOCUMENTATION_PHASE_STATUS.md) §3.5).
+Every numeric run record below is a dated snapshot of the commit it names. The latest independently measured full local suite remains `e2fac96` (2026-12-09). In addition, CI completed successfully on exact `main` commit `340f5d6220adbd7cdf1c96511db19710741814f9` (2026-12-20): Verify (lint, types, tests, build, E2E), Dependency audit, documentation governance and agent governance passed ([Verify and dependency audit](https://github.com/yhsomani/talentsphere-complete/actions/runs/50591308207), [documentation governance](https://github.com/yhsomani/talentsphere-complete/actions/runs/50591308186), [agent governance](https://github.com/yhsomani/talentsphere-complete/actions/runs/50591308268)). This updates the exact-head CI status, not the historical numeric test counts. CI does not prove deployment, live-provider acceptance, full journey outcomes or production readiness.
 
 Static file counts at `3bf6b67` (2026-12-14, files on disk only; this says nothing about how many tests ran or passed): Vitest 192 files (`tests/unit` 102, `tests/integration` 82, `tests/security` 8), PostgreSQL 35 files, Playwright 75 spec files. The `e2fac96` record below reports 190 Vitest files, 35 PostgreSQL files and 75 Playwright files, so the Vitest file count differs by two; the cause (files added since, or a counting difference) was not investigated.
 
@@ -180,6 +180,10 @@ Recruiter:
 
 Institution:
 `tenant → learner → learning → assessment → credential → verification`
+
+**Release-qualifying journey evidence:** Each in-scope GA journey must have a browser-level test that exercises the user-facing path to its documented terminal outcome. Cover the highest-risk alternate and failure/recovery branches, assert meaningful server-side state changes, and verify role/ownership denials. Use PostgreSQL tests for durable persistence and concurrency guarantees; a memory-backed browser run or route-smoke test alone cannot prove durability or journey completion. Link each journey's acceptance criteria to the test IDs and exact CI run. If a path is not automated or was not run, report it as unverified and keep the release gate open.
+
+Do not invent performance, availability, capacity or security thresholds. A measurable NFR needs an approved target and measurement method; until then, report observed values as measurements, not pass/fail targets.
 
 ## 6. Assessment Security Tests
 
