@@ -199,8 +199,8 @@ Gaps computed from the regenerated [feature catalog](../mindmap/catalog/FEATURE_
 | #370 | 2026-12-18 | Documentation remediation baseline, proposed document authority/registry, identifier-integrity findings, automated registry/link validation and docs-governance CI |
 | #371 | 2026-12-19 | SSOT as-built reality reconciliation, evidence-scoped regression test, and owner-gated BR-249..BR-254 identifier discrepancy |
 | #373 | 2026-12-20 | Release-scope and traceability governance, practical delivery hierarchy, journey acceptance contract, current CI evidence, and Markdown-only documentation diagram rules |
-| (this PR) | 2026-12-10 | Docs-only: this tracker lists #261 to #269 and `DOCUMENTATION_PHASE_STATUS.md` reaches GAP-274 (fallback review notes on #269) |
-| (this change) | 2026-12-09 | Full test run at `e2fac96` in a throwaway copy (Vitest, PostgreSQL, node, Playwright all green); mind map regenerated with the results; GAP-258 closed |
+| Unnumbered historical change | 2026-12-10 | Docs-only: this tracker lists #261 to #269 and `DOCUMENTATION_PHASE_STATUS.md` reaches GAP-274 (fallback review notes on #269) |
+| Unnumbered historical change | 2026-12-09 | Full test run at `e2fac96` in a throwaway copy (Vitest, PostgreSQL, node, Playwright all green); mind map regenerated with the results; GAP-258 closed |
 
 ## Current documentation remediation
 
