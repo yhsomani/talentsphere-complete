@@ -1,7 +1,7 @@
 # Stabilization work-package packet: WP-01 and release-scope reconciliation
 
 > **Status:** Proposed implementation/control packet, not founder approval.
-> **Source baseline:** `main` at `d2a191f4eb5657a9ac56ff443675842efa74fb50` (2026-12-20).
+> **Latest repository baseline:** `main` at `05997f2a5980b37cdaa1c755dc0c3e8b1fe7e7f3` (2026-12-20, after PR #392). The detailed application-source checkpoint in §1.1 is retained as a dated source review; latest workflow evidence is summarized in §1.2.
 > **Authority:** PRD §8 owns release membership; FEATURE_REGISTRY owns feature IDs; JOURNEY_REGISTRY owns journey identities and contracts; IMPLEMENTATION_TRACKER owns task status; OPERATIONS §8 owns release acceptance evidence; GitHub ruleset settings determine actual merge enforcement.
 
 ## 1. Purpose and non-goals
@@ -18,7 +18,7 @@ The existing work items remain authoritative:
 | WP-04 Core journeys | Product + QA | T-010 / T-100 / J-02, J-03, J-04, J-27 | Candidate acceptance matrix and traceability contract |
 | WP-05 Operations/legal | Founder + Operations | T-001 / T-002 / T-004, issues #44, #45, #47 | Owner-action register and evidence standards |
 
-## 1.1 Current implementation checkpoint (main `d2a191f`, 2026-12-20)
+## 1.1 Earlier implementation checkpoint (main `d2a191f`, 2026-12-20)
 
 A targeted source recheck was performed against this exact main revision. These are implementation facts, not release acceptance:
 
@@ -31,6 +31,15 @@ A targeted source recheck was performed against this exact main revision. These 
 | Challenge evaluation | `packages/domain/src/assessment.ts` explicitly records submissions as unexecuted, unverified evidence with score 0 and no XP. | Keep this fail-closed behavior. A real executor, sandbox review and approved scoring/provenance policy are not established by the current implementation (T-013 / issue #49). |
 
 The exact main CI run [50617792631](https://github.com/yhsomani/talentsphere-complete/actions/runs/50617792631) completed successfully on `d2a191f`, including both the Verify job and production dependency audit. That is repository CI evidence only: it does not prove staging, live provider delivery, populated-database migration, legal approval, restore, or an independent PR review.
+
+
+## 1.2 Latest main and PR #392 verification evidence
+
+The current repository head is `05997f2a5980b37cdaa1c755dc0c3e8b1fe7e7f3`. PR #392 (`f5183098ed20539ba97d3b4f9dd81f4310dd4612`) merged at 2026-12-20 17:05:57 UTC. Its PR CI [50652875512](https://github.com/yhsomani/talentsphere-complete/actions/runs/50652875512) passed Verify and Dependency audit; docs governance [50652875508](https://github.com/yhsomani/talentsphere-complete/actions/runs/50652875508) passed. Post-merge main CI [50654405380](https://github.com/yhsomani/talentsphere-complete/actions/runs/50654405380) passed Verify and Dependency audit; agent governance [50654405365](https://github.com/yhsomani/talentsphere-complete/actions/runs/50654405365) and docs governance [50654405349](https://github.com/yhsomani/talentsphere-complete/actions/runs/50654405349) passed.
+
+These workflow results do not close external release gates. GitHub reports no submitted review records for PR #392; its PR-specific Agent review gate concluded neutral after the PR closed, and the successful Codex review-request workflow is not proof of a completed review. The push-triggered review-gate workflow on main is not PR review evidence. The main branch remains unprotected (`protected: false`; issue #388 remains open). The populated-database rehearsal, staging/restore drill, Brevo mailbox verification, legal/privacy approval and exact release-scope ratification remain outstanding.
+
+This section refreshes repository evidence only. It does not change the proposed status of this packet, ratify release membership, or mark any owner-gated task complete.
 
 ## 2. WP-01 — Main ruleset configuration specification
 
