@@ -413,7 +413,7 @@ const signalTest = readFileSync("scripts/tests/verify-codex-usage-limit-signal.t
 if (!signalVerifier.includes("Reviewed head") || !signalVerifier.includes("Reviewed base") ||
     !signalVerifier.includes("usage limits") ||
     !signalTest.includes("rejects a stale head or base") ||
-    !signalTest.includes("rejects a usage-limit comment with no explicit revision identity") ||
+    !signalTest.includes("rejects the observed SHA-less usage-limit notice") ||
     !signalTest.includes("rejects malformed SHA values") ||
     !signalTest.includes("rejects duplicate or conflicting revision lines")) {
   fail("Codex usage-limit signal verifier must require unique exact head/base SHAs and test stale, missing, malformed and ambiguous signals.");
