@@ -46,7 +46,10 @@ const PLANS: ReadonlyArray<{
 ];
 
 export const CheckoutPage: React.FC = () => {
-  usePageMeta('Pricing', 'TalentSphere is free during the early-access pilot. Paid plans are not part of this launch.');
+  usePageMeta(
+    'Pricing',
+    'TalentSphere is free during the early-access pilot. Paid plans are not part of this launch.'
+  );
   const session = useSession();
   const signedIn = session.status !== 'anonymous';
 

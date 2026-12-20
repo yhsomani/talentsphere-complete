@@ -56,7 +56,9 @@ test.describe('E2E: Gamification, Billing, Admin Governance & Search (F-16, F-17
     adminToken = adminData.token;
   });
 
-  test('presents free-only early-access pricing while paid checkout is disabled', async ({ page }) => {
+  test(
+    'presents free-only early-access pricing while paid checkout is disabled',
+    async ({ page }) => {
     const plansResponse = await page.request.get(`${API_BASE}/billing/plans`);
     expect(plansResponse.status()).toBe(200);
     expect((await plansResponse.json()).checkoutEnabled).toBe(false);
@@ -71,7 +73,8 @@ test.describe('E2E: Gamification, Billing, Admin Governance & Search (F-16, F-17
     await expect(page.getByTestId('plan-candidates-price')).toHaveText('Free');
     await expect(page.getByTestId('plan-employers-price')).toHaveText('Free during early access');
     await expect(page.getByTestId('paid-plans')).toHaveCount(0);
-  });
+    }
+  );
 
   test('shows the gamification summary, refuses self-claimed XP, and views leaderboard (F-22, F-23)', async ({
     request,
