@@ -2,7 +2,7 @@
 
 ## Authority
 
-Canonical user journeys are J-01 through J-28. These are target journeys, not a passing test inventory. The [2026-10-21 audit evidence ledger](../reports/AUDIT_EVIDENCE_2026-10-21.md#audit_evidence-2026-10-21json) records historical verification limits for all 28. A later [limited manual journey audit (2026-12-15)](../reports/MANUAL_JOURNEY_AUDIT_2026-12-15.md) covers selected authentication and recruiter/application flows only; it is not a full audit of all 28 journeys and does not certify every terminal outcome. Isolated API assertions do not prove the terminal outcomes below.
+Canonical user journeys are J-01 through J-28. These are target journeys, not a passing test inventory. The [2026-10-21 audit evidence ledger](../reports/AUDIT_EVIDENCE_2026-10-21.md#audit_evidence_2026-10-21json) records historical verification limits for all 28. A later [limited manual journey audit (2026-12-15)](../reports/MANUAL_JOURNEY_AUDIT_2026-12-15.md) covers selected authentication and recruiter/application flows only; it is not a full audit of all 28 journeys and does not certify every terminal outcome. Isolated API assertions do not prove the terminal outcomes below.
 
 ## Journey register
 
