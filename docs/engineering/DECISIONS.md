@@ -112,7 +112,7 @@ On 2026-11-26 the owner delegated every open decision in this repository to Clau
 | ADR-021 | Code execution: self-hosted Judge0 CE on an isolated host; scoring stays refused until it runs; ratify the referee-endorsed skill rule from PR #43 | #49 | Adapter PR after the host exists |
 | ADR-022 | Split `server.ts` into per-module Fastify plugins, one module per PR, no behaviour change | Plan TS-12 | Later, after P0 |
 | ADR-023 | Course completion stays unverified evidence; its certificate is a completion record, not a skill verification | Plan P-02 | One small PR to follow |
-| ADR-024 | Erasure: 14-day cancel window, erasure completed within 30 days of the request; legal text stays a labelled draft until counsel reviews it | #45 | One PR to follow; counsel and inbox steps for the owner |
+| ADR-024 | Erasure: 14-day cancel window, erasure completed within 30 days of the request; legal text stays a labelled draft until counsel reviews it | #45 | Clocks are implemented and scheduled executor is recorded as built in ADR-044; counsel, legal publication and monitored contact/inbox steps remain owner actions (T-002) |
 | ADR-025 | Staging on the existing Oracle assets; one API replica; nightly backups with a monthly restore drill | #47 | Owner runs the deploy steps |
 | ADR-026 | Beta durability scope: only modules with a screen are made durable; the rest stay parked or labelled | #48 | Continues as plan TS-03 |
 | ADR-027 | Launch free-only; Stripe stays wired and disabled | #50 | Already the default (`BILLING_MODE=disabled`) |

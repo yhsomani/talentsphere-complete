@@ -9,6 +9,14 @@
 - Owner approval required: Yes / No
 - Approval evidence (if required):
 
+## Product / release scope
+
+- Change class: stabilization / defect / security / reliability / documentation / feature
+- Feature IDs (or N/A with reason):
+- Journey IDs (or N/A with reason):
+- Release classification: GA / NEXT / LATER / DEFERRED / OUT_OF_SCOPE / N/A
+- During stabilization, feature work must match owner-approved PRD §8 feature/journey IDs. Otherwise explain why this is a defect, security, reliability, operations or documentation correction, or attach the explicit owner decision.
+
 ## Implementation and evidence
 
 <!-- Describe the root cause, implementation, and how behavior was verified. -->

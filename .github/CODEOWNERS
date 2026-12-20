@@ -1,5 +1,6 @@
 # Owner review is required for repository policy, automation and database changes.
 /.github/CODEOWNERS @yhsomani
+/.github/pull_request_template.md @yhsomani
 /AGENTS.md @yhsomani
 /.agents/ @yhsomani
 /CLAUDE.md @yhsomani
@@ -14,6 +15,8 @@
 /.github/workflows/ @yhsomani
 /supabase/migrations/ @yhsomani
 /docs/engineering/CODE_REVIEW_SPEC.md @yhsomani
+/docs/engineering/DECISIONS.md @yhsomani
+/docs/product/PRD.md @yhsomani
 /docs/engineering/CODE_STYLE.md @yhsomani
 /docs/quality/TESTING.md @yhsomani
 /docs/quality/SECURITY.md @yhsomani

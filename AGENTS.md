@@ -30,8 +30,7 @@ Ask one focused question only when authorization or missing facts change correct
 
 ## Before coding
 
-Read relevant sections via docs/INDEX.md:
-1. SSOT/approved feature contract; 2. docs/ARCHITECTURE.md/decisions; 3. SECURITY, TESTING, CODE_STYLE and OPERATIONS; 4. GAP_REGISTER/IMPLEMENTATION_TRACKER; 5. verify code (dated reports are snapshots).
+Read relevant sections through docs/INDEX.md: SSOT/feature contract, architecture/decisions, security, testing, style, operations, gaps and tracker. Verify code; dated reports are snapshots.
 
 Reproduce bugs and root causes before fixing; add a failing regression test when feasible. Do not create duplicate systems.
 
@@ -45,7 +44,7 @@ Reproduce bugs and root causes before fixing; add a failing regression test when
 - Bound timeouts/retries; make retried side effects idempotent; support cancellation and safe shutdown. Process-local state is non-durable and cannot coordinate replicas.
 - Preserve tests/e2e/performance.spec.ts gross-regression guards. No service SLO is ratified; report measurements, not invented targets.
 - Add dependencies only after checking existing code; assess maintenance, license, security, transitive dependencies and runtime/bundle impact. Dependency changes are R2 unless R3.
-- Sync docs; prefer existing canonical documentation. Create new documents only when justified; index them. Apply GOVERNANCE.md §2 semantic dedup manually; never automate equivalence. PRD §8 controls release scope; trace to journeys, acceptance, tests and exact-run evidence. Docs do not prove implementation.
+- Sync docs; prefer existing canonical documentation. Create new documents only when justified; index them. Apply GOVERNANCE.md §2 manually. PRD §8 owns scope. During stabilization, no feature expansion outside owner-approved PRD §8 feature/journey IDs; prioritize defects/release evidence. Trace tests; docs do not prove implementation.
 - One implementation owner per area; others may review but must not edit the same paths.
 - Follow docs/quality/OPERATIONS.md for incidents/releases. Run release preflight only against an owner-authorized target. Production readiness is not established.
 
