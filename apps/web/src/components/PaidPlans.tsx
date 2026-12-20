@@ -38,7 +38,7 @@ interface PlansResponse {
 /**
  * Paid plans, shown only when the server says a purchase can really be
  * started (Stripe configured). Otherwise this renders nothing and the page
- * keeps its honest "free while payments are set up" copy. The browser sends
+ * keeps its free-only early-access copy. The browser sends
  * a plan name only; the price is chosen and charged by Stripe on the server.
  */
 export const PaidPlans: React.FC<{ signedIn: boolean }> = ({ signedIn }) => {
