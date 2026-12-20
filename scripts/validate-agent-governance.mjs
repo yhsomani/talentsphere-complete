@@ -411,7 +411,7 @@ if (fallbackWorkflow.includes("correlate Codex's SHA-less limit signal") ||
 const trustedVerifierCheckout = fallbackWorkflow.indexOf("name: Check out trusted default-branch signal verifier");
 const trustedVerifierInvocation = fallbackWorkflow.indexOf("node trusted/scripts/verify-codex-usage-limit-signal.mjs");
 const trustedVerifierStep = trustedVerifierCheckout >= 0
-  ? fallbackWorkflow.slice(trustedVerifierCheckout, fallbackWorkflow.indexOf("\\n      - name:", trustedVerifierCheckout + 1))
+  ? fallbackWorkflow.slice(trustedVerifierCheckout, fallbackWorkflow.indexOf("      - name:", trustedVerifierCheckout + 1))
   : "";
 if (trustedVerifierCheckout < 0 || trustedVerifierInvocation < trustedVerifierCheckout ||
     !trustedVerifierStep.includes("github.event.repository.default_branch") ||
