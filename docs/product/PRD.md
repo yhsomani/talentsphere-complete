@@ -137,6 +137,25 @@ The following capability groups are **candidate classifications**, not release m
 
 A stabilization review must report each remaining item as implemented, verified, blocked, deferred or owner-gated. A green CI run is not a production-readiness decision. The release acceptance evidence is controlled by [OPERATIONS.md §8](../quality/OPERATIONS.md#8-release).
 
+
+
+### Release decision record — stabilization baseline (2026-12-20)
+
+**Decision status: NOT YET RATIFIED.** This section records the proposed reconciliation work, not an approved GA membership list. No feature or journey is promoted to `GA` by this record. Owner approval is still required after the source, UI, persistence, authorization, tests and operational dependencies have been reconciled.
+
+| Candidate journey | Existing registry identity | Current evidence and known limitations | Scope decision |
+| --- | --- | --- | --- |
+| Candidate identity and profile | Feature candidates must be resolved from the canonical feature registry; candidate journey linkage is to be reconciled against J-01/J-02. | Registration/profile paths exist, but this table does not certify account lifecycle, profile completeness, data export/erasure or complete restart behavior. | **PENDING OWNER DECISION** |
+| Evidence and work-history verification | Candidate IDs include F-94 and F-96 as registry identities; journey relation and exact acceptance contract require review. | Evidence/verification and work-history records exist in the product portfolio; trust/referee semantics remain owner-gated where ADR-021 applies. | **PENDING OWNER DECISION** |
+| Job discovery and application | J-02; candidate feature candidates include F-04, F-25 and F-36. | J-02 has a documented target journey but remains partial: profile-completeness gate is absent; draft ordering residual GAP-267; re-application policy conflict GAP-290. | **PENDING OWNER DECISION** |
+| Recruiter job and hiring workflow | J-03 and J-04; registry candidates include F-05 and F-06. | J-03/J-04 are partial; organization member web flow is absent; job-close behavior OBS-5 remains unresolved; role/ownership route matrix GAP-261 remains open. | **PENDING OWNER DECISION** |
+| Candidate/recruiter communication | J-02/J-03 linkage and feature IDs require registry reconciliation; do not infer from feature names. | In-app notifications are distinct from transactional email. Brevo provider account, sender-domain DNS, secrets and real delivery remain owner steps (T-001). | **PENDING OWNER DECISION** |
+| Admin moderation and privacy controls | Feature candidates must be mapped from the canonical registry and linked to applicable journeys/rules. | Admin journey and cross-tenant acceptance are not verified for release; legal publication and monitored privacy/security contacts remain owner steps (T-002). | **PENDING OWNER DECISION** |
+
+The identifiers in the second column are existing registry references only; they do not constitute the final included list. Do not convert this table into a GA decision without a recorded owner approval that names the release, exact feature IDs, exact journey IDs, dependencies, excluded/parked items, acceptance criteria, evidence and operational/legal prerequisites.
+
+**Current release posture:** stabilization-only. Existing T-001 through T-004 owner dependencies, T-085/GAP-263 repository enforcement, T-003 populated migration rehearsal, T-004 staging/recovery, T-002 privacy/legal actions, and the partial J-02/J-03/J-04 journeys remain explicit release blockers or owner-gated decisions. A passing CI run does not change these statuses.
+
 ### Release planning hierarchy
 
 Use this practical delivery hierarchy:
