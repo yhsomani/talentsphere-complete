@@ -23,8 +23,13 @@ test("rejects a stale head or base", () => {
   assert.equal(verify(signal(head, "d".repeat(40))), false);
 });
 
-test("rejects a usage-limit comment with no explicit revision identity", () => {
-  assert.equal(verify("You have reached your Codex usage limits for code reviews."), false);
+test("rejects the observed SHA-less usage-limit notice", () => {
+  assert.equal(
+    verify(
+      "You have reached your Codex usage limits for code reviews. You can see your limits in the usage dashboard."
+    ),
+    false
+  );
   assert.equal(verify(`You have reached your Codex usage limits.\nReviewed head: ${head}`), false);
 });
 
