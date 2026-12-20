@@ -2,6 +2,8 @@
 
 Until 2026-11-25 the repository held several large documentation trees written at different times for different purposes. They were consolidated that day into one home, [`docs/`](../INDEX.md). This page says what each part is for, which one wins when they disagree, and where `project-mindmap/` fits. It reconciles by pointing, not by copying: each topic stays in its owning document.
 
+**Current tree snapshot:** at `eaa26ad06af4a8ec3ce0c901c9c66240cded3006` (2026-12-20), the recursive Git tree contains 215 tracked files under `docs/` (196 Markdown/MDX) and 233 Markdown files repository-wide. The file counts in the following classification tables are explicitly dated 2026-11-25 or are group-level historical snapshots; they are not current inventory totals or a per-file ownership audit. The controlling semantic-deduplication procedure is in [`governance/GOVERNANCE.md` §2](../governance/GOVERNANCE.md#manual-semantic-deduplication-required). This map is navigational and does not certify semantic uniqueness, owner assignment or content coverage.
+
 ## 1. The documentation set
 
 | Part | Files (2026-11-25) | What it describes | Status of its claims |
