@@ -136,8 +136,19 @@ flowchart LR
 
 ## Journey contract
 
-Every journey must define entry conditions, actors, permissions, main path, alternate paths, failure/recovery, terminal state, analytics, observability and acceptance evidence.
+Every journey must define the following contract. The target journey and the as-built journey remain separate; never turn a target step into an implementation claim.
+
+1. **Identity and scope:** stable journey ID, name, persona/user goal, release classification when applicable, owning domain/features and dependencies.
+2. **Entry and actors:** entry point, preconditions, required account/workspace state, actors, role context and permissions for every protected action.
+3. **Flow:** ordered user, system and external-service steps; routes/screens and relevant controls; decision branches; alternate, cancellation and back-navigation paths.
+4. **Rules and state:** applicable business-rule IDs, validation, state transitions, idempotency/concurrency expectations and persisted data effects.
+5. **Failure and recovery:** authorization denial, invalid input, unavailable provider, timeout, retry, duplicate submission, partial failure, recovery and safe terminal states.
+6. **Communication and observability:** notifications, recipients/channels, analytics events, audit events and operational signals, with privacy constraints.
+7. **Outcome and acceptance:** an observable terminal state, measurable user outcome, and Given/When/Then acceptance criteria covering the main path and at least one relevant negative or recovery path.
+8. **Verification evidence:** linked automated tests at the appropriate layers, assertions for durable effects where applicable, exact source commit and exact test/CI run. Identify manual checks and anything not exercised.
+
+A route, screen, API handler, mock, isolated assertion or route-smoke visit is evidence for that element only; it does not prove the journey's terminal outcome. Record a journey as partial when a required step is parked, API-only, not connected in the user interface, or lacks required evidence. Mark genuinely inapplicable contract fields `NOT_APPLICABLE` with a reason rather than silently omitting them.
 
 ## Journey status
 
-A journey is not complete until its critical feature chain is testable end-to-end.
+A journey is not complete for release acceptance until the relevant user-facing path reaches its documented terminal outcome, critical alternate and failure/recovery paths are verified, and the evidence is current for the exact candidate commit. A target journey may remain documented without being in the current release scope.

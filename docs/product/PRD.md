@@ -97,6 +97,30 @@ Identity
 → Career Graph
 ```
 
+### Release-scope rules
+
+The path above describes the intended core loop; it is not a claim that every step is currently implemented or approved for a release. Each release must have an explicit, owner-approved set of feature IDs and journey IDs. **Current state:** this PRD defines the core-loop path but does not yet contain an owner-ratified feature-ID/journey-ID membership list for GA. Therefore, no feature is declared GA by this document until that list is approved and recorded here. The 173-feature portfolio is an inventory, not an implicit GA commitment. The unratified blueprint is not authority to add scope.
+
+| Release classification | Meaning |
+| --- | --- |
+| `GA` | Explicitly approved for the named general-availability release; all release gates apply. |
+| `NEXT` | Approved for the next delivery increment, but not part of the current release. |
+| `LATER` | Retained in the product portfolio without a committed release. |
+| `DEFERRED` | Deliberately excluded until its stated dependency or decision is resolved. |
+| `OUT_OF_SCOPE` | Not admitted to the product/release scope. |
+
+These classifications describe release membership, not implementation or verification status. Do not infer release membership from a feature's priority, architecture tier, presence in a registry, screen specification, API route, or generated graph. An item with no explicit release decision is not in the committed release.
+
+Record scope changes and their rationale in the existing product decision record and implementation tracker. A scope change must identify affected feature/journey IDs, dependencies, user outcomes, acceptance criteria, data/security/privacy implications and operational impact. Do not silently promote a proposed, parked, partial or unratified capability into GA.
+
+### Release planning hierarchy
+
+Use this practical delivery hierarchy:
+
+`Product → Domain → Capability → Feature → User story / use case → Acceptance criteria → Engineering task`.
+
+Use the architecture knowledge graph's deeper subfeature/micro-feature/nano-feature levels as decomposition and traceability metadata where they add value; do not require a separate backlog item for every field, control, validation or error branch. Cross-cutting journeys, rules, screens, data, APIs, NFRs and tests are linked to features rather than forced into a single-parent delivery tree.
+
 ## 9. Product Metrics
 
 ### Primary

@@ -40,6 +40,9 @@
 - [ ] No unnecessary documentation files added; existing canonical documents were reused
 - [ ] For every new documentation file: explain why existing documents are unsuitable, define audience/lifecycle/owner, and add index/navigation links
 - [ ] Human-readable diagrams are embedded in Markdown; no standalone documentation .mmd/.svg diagram files or rendered exports added
+- [ ] Release scope follows approved PRD §8; no proposed, deferred or unratified feature is included by implication
+- [ ] Release-scoped features link to journeys, acceptance criteria, implementation and exact-run test evidence (or a reasoned NOT_APPLICABLE)
+- [ ] NFR, accessibility, privacy, operational and production-readiness gates are assessed separately from CI status
 
 ## Review and readiness
 

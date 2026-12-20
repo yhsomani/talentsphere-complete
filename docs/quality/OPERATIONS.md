@@ -96,14 +96,21 @@ At minimum:
 
 ## 8. Release
 
+For each candidate, identify the exact commit, environment and owner-approved release scope from `docs/product/PRD.md` §8. The candidate must not include a proposed, deferred or out-of-scope feature by implication. Confirm every `Must` feature in that approved scope and every critical journey reaches its documented terminal outcome; a partial or unbuilt journey is a release blocker unless the owner explicitly removes it from the release scope. Link acceptance criteria to tests and exact-run evidence.
+
 No release without:
-- security gate;
-- critical E2E;
-- accessibility evidence;
-- migration proof;
-- rollback path;
-- observability;
-- business acceptance.
+- approved product scope and business acceptance;
+- security and privacy gates, including data retention/erasure obligations;
+- critical end-to-end journeys and failure/recovery evidence;
+- accessibility evidence for the release-critical user flows;
+- approved, measurable NFR thresholds and performance evidence, or an explicit owner-recorded acceptance of the remaining uncertainty;
+- migration proof against the intended target schema and a safe rollback/forward-recovery plan;
+- tested backup/restore and storage recovery appropriate to the release;
+- health checks, alerting, observability and operational ownership;
+- live-provider/integration checks where the release depends on them;
+- rollback path and named release approval.
+
+A green CI run is necessary evidence for its tested commit, not proof of staging/production deployment, provider delivery, restore capability or live journey acceptance. Record each unrun or environment-blocked gate as such; do not convert it to PASS.
 
 ---
 
