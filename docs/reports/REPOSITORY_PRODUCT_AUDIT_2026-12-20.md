@@ -302,7 +302,6 @@ The next implementation change should target a verified, in-scope defect that ca
 
 **Release verdict: NOT READY.** Do not declare the platform production-ready until all owner and technical gates in [`OPERATIONS.md` §8](../quality/OPERATIONS.md#8-release) pass against the exact release candidate.
 
-
 ## 14. Main-branch revalidation supplement — 2026-12-21
 
 This section revalidates selected repository, governance and CI facts after PR #398. It supplements the 2026-12-20 audit; it does not claim a new line-by-line semantic audit of every document or feature.
