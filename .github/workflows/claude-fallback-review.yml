@@ -45,6 +45,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
+      # issue_comment/workflow_run execute the default-branch workflow. Fetch only
+      # this tiny verifier from trusted main; never execute PR-head code here.
+      - name: Check out trusted default-branch signal verifier
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          path: trusted
+          sparse-checkout: |
+            scripts/verify-codex-usage-limit-signal.mjs
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
       - name: Resolve PR head/base and require an exact SHA-bound Codex limit signal
         id: pr
         env:
@@ -114,7 +126,7 @@ jobs:
             exit 0
           fi
 
-          if ! CODEX_USAGE_LIMIT_BODY="$signal_body" EXPECTED_HEAD_SHA="$sha" EXPECTED_BASE_SHA="$base_sha" node scripts/verify-codex-usage-limit-signal.mjs; then
+          if ! CODEX_USAGE_LIMIT_BODY="$signal_body" EXPECTED_HEAD_SHA="$sha" EXPECTED_BASE_SHA="$base_sha" node trusted/scripts/verify-codex-usage-limit-signal.mjs; then
             echo "run=false" >> "$GITHUB_OUTPUT"
             echo "::warning::Claude fallback blocked: the Codex usage-limit comment does not contain one unambiguous Reviewed head and Reviewed base matching the current PR revision. No SHA was inferred." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
