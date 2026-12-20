@@ -3,7 +3,7 @@
 > **Lifecycle:** PROPOSED  
 > **Authority:** proposal aligned to the existing governance rules; not yet owner-ratified.  
 > **Controlling documents until ratification:** docs/governance/GOVERNANCE.md, docs/INDEX.md and repository-root AGENTS.md.  
-> **Baseline source:** main at 74efbe99cbb55592efd7fdeb5261fa9623baa816 (2026-12-18).
+> **Baseline source:** main at eaa26ad06af4a8ec3ce0c901c9c66240cded3006 (2026-12-20).
 
 ## 1. Purpose
 
@@ -62,7 +62,7 @@ The registry is intentionally conservative:
 - Generated and historical documents are not promoted to canonical owners.
 - One subject must have no more than one canonical owner in the registered set.
 
-The registry is currently a proposed control document. Until an owner ratifies it, existing GOVERNANCE.md and INDEX.md remain controlling.
+The registry is currently a proposed control document. Until an owner ratifies it, existing GOVERNANCE.md and INDEX.md remain controlling. The required manual semantic-deduplication procedure is defined by controlling `GOVERNANCE.md` §2; this proposal does not create a second procedure. Structural validators cannot establish semantic equivalence, and no complete corpus-wide semantic review is claimed by this baseline.
 
 ## 5. Required lifecycle vocabulary
 
