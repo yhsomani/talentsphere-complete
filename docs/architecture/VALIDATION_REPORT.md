@@ -17,9 +17,7 @@ The generated projection includes stable IDs, node types, statuses, confidence, 
 | --- | --- |
 | [`knowledge_graph.json`](knowledge_graph.json) | Exists, valid JSON, schema `2.0.0`, 9,735 nodes / 21,454 edges |
 | [`explorer.html`](explorer.html) | Exists, self-contained, searchable, filterable, expandable hierarchy, focused relationship graph, node detail pane |
-| [`diagrams/01-master-overview.mmd`](diagrams/01-master-overview.mmd) through [`07-domain-maps.mmd`](diagrams/07-domain-maps.mmd) | 7 generated Mermaid source files |
-| `diagrams/*.svg` | 7 non-empty vector renders generated with Mermaid CLI |
-| `diagrams/*.png` | 7 non-empty raster renders generated with Mermaid CLI |
+| Architecture diagrams | Seven Mermaid diagrams now embedded in [`README.md`](README.md#diagrams); standalone `.mmd`, `.svg` and `.png` diagram artifacts are no longer maintained |
 | [`README.md`](README.md) | Updated with source authority, counts, regeneration steps, and artifact links |
 | [`../DIAGRAM_MAP.md`](../DIAGRAM_MAP.md) | Updated with the executable architecture diagram inventory |
 
@@ -33,9 +31,8 @@ The generated projection includes stable IDs, node types, statuses, confidence, 
 | Parent hierarchy integrity | PASS — 0 dangling `parent_id` values |
 | Summary counts vs actual arrays | PASS |
 | Explorer embedded graph equals `knowledge_graph.json` after JSON parsing | PASS — exact equality |
-| Mermaid rendering | PASS — 7/7 sources rendered successfully |
-| SVG outputs | PASS — 7/7 exist and are non-empty |
-| PNG outputs | PASS — 7/7 exist and are non-empty |
+| Mermaid render baseline (2026-12-19) | PASS — 7/7 sources rendered before the Markdown-only migration |
+| Standalone render files | Removed on 2026-12-20 after source Mermaid was embedded in `README.md` |
 | Generated documentation file links | PASS — all checked local references resolve |
 
 ## 4. Source-generator validation
@@ -53,3 +50,9 @@ The intentional prior test fix remains separate from architecture generation: [`
 ## 6. Non-actions
 
 No commit, push, deployment, application-code modification, or test-code modification was performed for the architecture build. The only test-file change is the previously authorized failing-test fix described above.
+
+## 7. Markdown-only diagram migration (2026-12-20)
+
+The seven generated architecture diagram sources and the former master mind-map MMD source were moved into fenced Mermaid blocks in the existing Markdown documents: architecture diagrams in [`README.md`](README.md#diagrams), and the master mind map in [`../mindmap/master/MASTER_PROJECT_MINDMAP.md`](../mindmap/master/MASTER_PROJECT_MINDMAP.md#2-mind-map). The generated `.mmd`, `.svg` and `.png` files were removed. The generator now writes those diagrams into the existing Markdown README and cleans only the seven known legacy output families.
+
+The 2026-12-19 parse/render results above remain historical evidence for the pre-migration files. This change does not claim that Mermaid layout was rendered or visually reviewed after migration. The Markdown blocks are the maintained source; validate their syntax with the existing Mermaid parser workflow when regeneration is next run.

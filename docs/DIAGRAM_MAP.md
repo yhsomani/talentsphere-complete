@@ -95,19 +95,18 @@ Two worked routes. Each step is a different document at a finer grain.
 
 When a diagram is added, moved or split: update its row in Level 1, the counts above, and the validation record; run the link check; and parse every Mermaid block. Dated counts here are snapshots: re-count before quoting them.
 
-## Generated architecture artifact set
+## Architecture diagrams in Markdown
 
-The executable architecture maps are generated from [`architecture/knowledge_graph.json`](architecture/knowledge_graph.json) and are kept in [`architecture/diagrams/`](architecture/diagrams/). The interactive entry point is [`architecture/explorer.html`](architecture/explorer.html).
+The seven source-derived architecture diagrams are embedded directly in [`architecture/README.md`](architecture/README.md#diagrams). That file is their canonical human-readable home; the graph dataset remains machine-readable source data. No standalone `.mmd`, `.svg` or rendered diagram image files are maintained under `docs/`.
 
-| Diagram | Source | Rendered outputs |
-| --- | --- | --- |
-| Master overview | [`architecture/diagrams/01-master-overview.mmd`](architecture/diagrams/01-master-overview.mmd) | `.svg`, `.png` |
-| Technical architecture | [`architecture/diagrams/02-technical-architecture.mmd`](architecture/diagrams/02-technical-architecture.mmd) | `.svg`, `.png` |
-| Data flow | [`architecture/diagrams/03-data-flow.mmd`](architecture/diagrams/03-data-flow.mmd) | `.svg`, `.png` |
-| User journeys | [`architecture/diagrams/04-user-journeys.mmd`](architecture/diagrams/04-user-journeys.mmd) | `.svg`, `.png` |
-| Dependencies | [`architecture/diagrams/05-dependencies.mmd`](architecture/diagrams/05-dependencies.mmd) | `.svg`, `.png` |
-| Traceability and gaps | [`architecture/diagrams/06-traceability-gaps.mmd`](architecture/diagrams/06-traceability-gaps.mmd) | `.svg`, `.png` |
-| Domain maps | [`architecture/diagrams/07-domain-maps.mmd`](architecture/diagrams/07-domain-maps.mmd) | `.svg`, `.png` |
+| Diagram | Markdown location |
+| --- | --- |
+| Master overview | [Architecture README](architecture/README.md#1-master-overview) |
+| Technical architecture | [Architecture README](architecture/README.md#2-technical-architecture) |
+| Data flow | [Architecture README](architecture/README.md#3-data-flow) |
+| User journeys | [Architecture README](architecture/README.md#4-user-journeys) |
+| Dependencies | [Architecture README](architecture/README.md#5-dependencies) |
+| Traceability and gaps | [Architecture README](architecture/README.md#6-traceability-and-gaps) |
+| Domain maps | [Architecture README](architecture/README.md#7-domain-maps) |
 
-Generated artifacts are validated by [`architecture/VALIDATION_REPORT.md`](architecture/VALIDATION_REPORT.md).
-
+The interactive HTML explorer remains an optional tool view; Markdown documents are the canonical maintained diagram representation.

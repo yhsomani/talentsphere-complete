@@ -273,7 +273,17 @@ for g in ('A', 'B', 'C'):
         for sb in c.subs:
             mm.append(f'        {clean(sb["title"], 56)}')
 mm_text = '\n'.join(mm) + '\n'
-open(os.path.join(OUT, 'MASTER_PROJECT_MINDMAP.mmd'), 'w', encoding='utf8').write(mm_text)
+master_path = os.path.join(OUT, 'MASTER_PROJECT_MINDMAP.md')
+master_doc = open(master_path, encoding='utf8').read()
+master_lines = master_doc.splitlines()
+section_start = next((i for i, line in enumerate(master_lines) if line.startswith('## 2. Mind map')), -1)
+fence = chr(96) * 3
+diagram_start = next((i for i in range(section_start + 1, len(master_lines)) if master_lines[i].strip() == fence + 'mermaid'), -1) if section_start >= 0 else -1
+diagram_end = next((i for i in range(diagram_start + 1, len(master_lines)) if master_lines[i].strip() == fence), -1) if diagram_start >= 0 else -1
+if diagram_start < 0 or diagram_end < 0:
+    raise SystemExit('Could not find the existing Markdown mind-map block to replace')
+master_lines = master_lines[:diagram_start + 1] + mm_text.strip().splitlines() + master_lines[diagram_end:]
+open(master_path, 'w', encoding='utf8').write('\n'.join(master_lines) + '\n')
 
 # ---- 2. per-branch detail mindmaps
 def branch_mindmap(bid):

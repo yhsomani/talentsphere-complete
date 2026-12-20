@@ -43,6 +43,16 @@ A document may contain material with different statuses. Do not infer approval f
 
 A definition belongs in one canonical place. Other documents reference it.
 
+### Documentation creation minimisation
+
+The default is to update an existing canonical document. Before creating a file, check `docs/INDEX.md`, the canonical set and the relevant owner; prefer adding a section, improving an existing register, or linking to the source rather than creating a parallel document.
+
+A new document is justified only when the user explicitly requests a separate file, a fixed-path/platform requirement mandates one, or the subject has a distinct durable purpose, audience, ownership boundary or lifecycle that cannot reasonably be served by an existing document. Convenience, temporary work tracking, progress narration, duplicated feature explanations, or AI-generated summaries are not sufficient reasons.
+
+Before creation, record in the task plan why existing documents are unsuitable, the intended audience and lifecycle, and the canonical owner/location. Add the document to `docs/INDEX.md` and link it to relevant canonical sources in the same change. Keep temporary execution state in the existing PR/issue or `IMPLEMENTATION_TRACKER.md`; use existing gap, decision and feature registers rather than creating alternatives.
+
+Human-readable graphs, maps and diagrams belong inside the relevant Markdown document as fenced Mermaid. Do not add standalone documentation `.mmd` or `.svg` files or generated image exports. Machine-readable data sources needed by tools may retain their required formats. The web application's own assets are not documentation diagrams and are outside this restriction.
+
 ### Identifier ownership and citation
 
 Identifiers remain owned by their existing canonical registers. The [identifier crosswalk](IDENTIFIER_CROSSWALK.md) inventories the current source-qualified families and numeric collisions; it does not allocate IDs or authorize renumbering.

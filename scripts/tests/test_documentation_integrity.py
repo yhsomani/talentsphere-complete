@@ -83,6 +83,30 @@ class DocumentationIntegrityTests(unittest.TestCase):
             self.assertEqual(report["errors"], [])
             self.assertEqual(report["registry"]["records"], 1)
 
+    def test_standalone_diagram_sources_are_rejected_under_docs(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.make_root(root)
+            diagrams = root / "docs/architecture/diagrams"
+            diagrams.mkdir(parents=True)
+            (diagrams / "overview.mmd").write_text("flowchart TD\n A-->B\n", encoding="utf-8")
+            (diagrams / "overview.svg").write_text("<svg/>\n", encoding="utf-8")
+            report = audit(root)
+            self.assertEqual(
+                sum("standalone documentation diagram" in error for error in report["errors"]),
+                2,
+            )
+
+    def test_application_svg_asset_outside_docs_is_not_a_documentation_diagram(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.make_root(root)
+            asset = root / "apps/web/public/favicon.svg"
+            asset.parent.mkdir(parents=True)
+            asset.write_text("<svg/>\n", encoding="utf-8")
+            report = audit(root)
+            self.assertEqual(report["errors"], [])
+
     def test_invalid_lifecycle_is_reported(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

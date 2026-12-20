@@ -36,7 +36,7 @@ const files = [];
     const p = path.join(d, f);
     fs.statSync(p).isDirectory()
       ? walk(p)
-      : (p.endsWith('.md') || p.endsWith('.mmd')) && files.push(p);
+      : p.endsWith('.md') && files.push(p);
   }
 })(root);
 let ok = 0,
@@ -44,9 +44,7 @@ let ok = 0,
 const fails = [];
 for (const f of files) {
   const t = fs.readFileSync(f, 'utf8');
-  const blocks = f.endsWith('.mmd')
-    ? [t]
-    : [...t.matchAll(/```mermaid\n([\s\S]*?)```/g)].map((m) => m[1]);
+  const blocks = [...t.matchAll(/```mermaid\n([\s\S]*?)```/g)].map((m) => m[1]);
   for (const [i, b] of blocks.entries()) {
     try {
       await mermaid.parse(b);

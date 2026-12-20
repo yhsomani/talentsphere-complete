@@ -169,6 +169,15 @@ for (const command of ["pnpm install --frozen-lockfile", "pnpm typecheck", "pnpm
 if (!agents.includes("Definition of done") || !agents.includes("docs/quality/OPERATIONS.md") || !agents.includes("Use a topic branch; never push directly to main") || !agents.includes("one coherent outcome per PR") || !agents.includes("Ask one focused question") || !agents.includes("reversible assumption") || !agents.includes("generated output, caches")) {
   fail("AGENTS.md must define completion criteria and link the operational runbook.");
 }
+if (!agents.includes("prefer existing canonical documentation") || !agents.includes("Create new documents only")) {
+  fail("AGENTS.md must require reuse of existing canonical documentation before creating new files.");
+}
+const forbiddenDocumentationDiagrams = trackedPaths.filter((path) =>
+  path.startsWith("docs/") && /\.(?:mmd|svg)$/i.test(path)
+);
+if (forbiddenDocumentationDiagrams.length) {
+  fail("Standalone documentation diagram files are prohibited; embed Mermaid in Markdown: " + forbiddenDocumentationDiagrams.join(", "));
+}
 if (/Build files are read-only for AI agents/i.test(agents)) {
   fail("AGENTS.md still contains the obsolete blanket build-file prohibition.");
 }

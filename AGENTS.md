@@ -30,14 +30,14 @@ Ask one focused question when authorization is unclear or missing facts change c
 
 ## Before coding
 
-Use docs/INDEX.md; read relevant sections only:
+Read relevant sections via docs/INDEX.md:
 1. Relevant SSOT sections and approved feature contract.
 2. docs/ARCHITECTURE.md and relevant architecture decisions.
-3. Applicable docs/quality/SECURITY.md, docs/quality/TESTING.md, docs/engineering/CODE_STYLE.md and docs/quality/OPERATIONS.md.
-4. Relevant rows in docs/governance/GAP_REGISTER.md and docs/governance/IMPLEMENTATION_TRACKER.md.
-5. Verify implementation status in code; dated reports are snapshots, not current truth.
+3. Relevant SECURITY, TESTING, CODE_STYLE and OPERATIONS guidance.
+4. Relevant GAP_REGISTER and IMPLEMENTATION_TRACKER rows.
+5. Verify implementation in code; dated reports are snapshots.
 
-Reproduce bugs and identify root cause before fixing. Add a failing regression test when feasible; do not create duplicate systems or agents.
+Reproduce bugs and root causes before fixing; add a failing regression test when feasible. Do not create duplicate systems.
 
 ## Engineering requirements
 
@@ -49,8 +49,8 @@ Reproduce bugs and identify root cause before fixing. Add a failing regression t
 - Bound timeouts/retries; make retried side effects idempotent; support cancellation and safe shutdown. Process-local state is non-durable and cannot coordinate replicas.
 - Preserve tests/e2e/performance.spec.ts gross-regression guards. No service SLO is ratified; report measurements, not invented targets.
 - Add dependencies only after checking existing code; assess maintenance, license, security, transitive dependencies and runtime/bundle impact. Dependency changes are R2 unless R3.
-- Update owning docs/indexes/decisions and relevant tracker/gap rows when behavior changes; plans/tests/docs do not prove implementation.
-- One implementation owner per area; claim it in the tracker. Others may review but must not edit the same paths.
+- Sync canonical docs/indexes/registers when behavior changes; prefer existing canonical documentation. Create new documents only when explicitly requested, for distinct durable needs or fixed-path requirements; justify and index them. Documentation does not prove implementation.
+- One implementation owner per area; others may review but must not edit the same paths.
 - Follow docs/quality/OPERATIONS.md for incidents/releases. Run release preflight only against an owner-authorized target. Production readiness is not established.
 
 ## Commands and side effects
