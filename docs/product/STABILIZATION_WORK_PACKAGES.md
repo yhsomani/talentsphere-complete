@@ -1,7 +1,7 @@
 # Stabilization work-package packet: WP-01 and release-scope reconciliation
 
 > **Status:** Proposed implementation/control packet, not founder approval.
-> **Source baseline:** `main` at `a46c6e21acfdfbe6a2b5aca891f3adc6a88c960d` (2026-12-20).
+> **Source baseline:** `main` at `d2a191f4eb5657a9ac56ff443675842efa74fb50` (2026-12-20).
 > **Authority:** PRD §8 owns release membership; FEATURE_REGISTRY owns feature IDs; JOURNEY_REGISTRY owns journey identities and contracts; IMPLEMENTATION_TRACKER owns task status; OPERATIONS §8 owns release acceptance evidence; GitHub ruleset settings determine actual merge enforcement.
 
 ## 1. Purpose and non-goals
@@ -18,13 +18,27 @@ The existing work items remain authoritative:
 | WP-04 Core journeys | Product + QA | T-010 / T-100 / J-02, J-03, J-04, J-27 | Candidate acceptance matrix and traceability contract |
 | WP-05 Operations/legal | Founder + Operations | T-001 / T-002 / T-004, issues #44, #45, #47 | Owner-action register and evidence standards |
 
+## 1.1 Current implementation checkpoint (main `d2a191f`, 2026-12-20)
+
+A targeted source recheck was performed against this exact main revision. These are implementation facts, not release acceptance:
+
+| Area | Current source evidence | What remains unproven or owner-gated |
+| --- | --- | --- |
+| Scheduled privacy sweep | `apps/api/src/server.ts` exposes due-erasure and retention-purge operations and schedules the sweep outside tests; `tests/integration/privacy-sweep.test.ts` covers the cancellation window, cancelled requests and retention purge. | Counsel approval, published terms, monitored privacy/security contacts, backup-retention boundaries and production lifecycle evidence remain open under T-002 / issue #45. |
+| Worker liveness and queue handling | `apps/worker/src/index.ts` writes the PostgreSQL `worker_health` heartbeat; `apps/worker/src/loop.ts` refreshes it while idle or processing; `apps/worker/src/claim.ts` contains bounded leases, handler timeouts, retry/backoff and dead-letter handling. | Staging detection, alert delivery, real worker outage/recovery evidence, load/soak and backup/restore remain owner/operations gates under T-004 / issue #47. |
+| Transactional email | Brevo is the selected provider (ADR-018); worker email handlers and provider adapter/configuration exist. | Owner-provisioned account, authenticated sender DNS, API/worker secrets and real staging mailbox delivery remain open under T-001 / issue #44. Provider acceptance is not mailbox-delivery proof. |
+| Core persistence architecture | ADR-017 records ratification of the Fastify/PostgreSQL architecture and ADR-015 core-persistence direction. | T-003 / issue #46 remains open for a populated-database rehearsal of migration 00043, including data collision, backfill, permissions and recovery evidence. |
+| Challenge evaluation | `packages/domain/src/assessment.ts` explicitly records submissions as unexecuted, unverified evidence with score 0 and no XP. | Keep this fail-closed behavior. A real executor, sandbox review and approved scoring/provenance policy are not established by the current implementation (T-013 / issue #49). |
+
+The exact main CI run [50617792631](https://github.com/yhsomani/talentsphere-complete/actions/runs/50617792631) completed successfully on `d2a191f`, including both the Verify job and production dependency audit. That is repository CI evidence only: it does not prove staging, live provider delivery, populated-database migration, legal approval, restore, or an independent PR review.
+
 ## 2. WP-01 — Main ruleset configuration specification
 
 ### 2.1 Current inspected state
 
-The repository API reports `protected: false`. Ruleset `25351558` ("Main") has `enforcement: disabled`, no included refs, and only two configured rules: `deletion` and `non_fast_forward`. There are no bypass actors.
+Rechecked at main `d2a191f` on 2026-12-20, the repository API reports `protected: false`. Ruleset `25351558` ("Main") has `enforcement: disabled`, no included refs, and only two configured rules: `deletion` and `non_fast_forward`. There are no bypass actors.
 
-This is configuration evidence from the GitHub API at the source baseline above. It is not evidence that the ruleset is effective.
+This is configuration evidence from the GitHub API at the source baseline above. It is not evidence that the ruleset is effective. The successful push CI run on `d2a191f` does not replace active branch protection or PR-specific review enforcement.
 
 ### 2.2 Target configuration
 
