@@ -15,10 +15,10 @@ The documentation system has strong authority and governance intent, but it is n
 | DOC-001 | High | ADR namespaces are ambiguous. `SSOT`, `ARCHITECTURE`, and `engineering/DECISIONS.md` use overlapping bare ADR numbers with different meanings. | `docs/governance/GOVERNANCE.md:217,233`; `docs/governance/IDENTIFIER_CROSSWALK.md`; `docs/SSOT.md:3532-3548`; `docs/ARCHITECTURE.md:458-476`; `docs/engineering/DECISIONS.md` | Open; source-qualified citations required until owner decision |
 | DOC-002 | High | Intended Supabase Auth/JWT architecture conflicts with the as-built custom PBKDF2/HMAC-cookie architecture. | `docs/SSOT.md:3453,3536`; `docs/ARCHITECTURE.md:211-235`; `docs/governance/GOVERNANCE.md:C-5` | Open owner decision |
 | DOC-003 | High | SSOT cites business-rule ranges beyond the canonical registry and overlaps existing BR meanings. | `docs/SSOT.md`; `docs/registries/BUSINESS_RULE_REGISTRY.md`; `docs/governance/IDENTIFIER_INTEGRITY.md:56-68` | Open owner decision; do not invent IDs |
-| DOC-004 | High | `docs/system-model/01-inventory-and-coverage.md` contains stale live counts: 53 migrations, 281 registrations, 278 unique pairs, 80 routes, 29 pages versus current 68, 300, 297, 192, and 33. | `docs/system-model/01-inventory-and-coverage.md:441,449-451` versus current source inventory | Open; refresh or label historical |
-| DOC-005 | High | API contract documentation contains contradictory endpoint and durability snapshots in one current-looking section. | `docs/engineering/API_CONTRACTS.md:224` and following reconciliation | Open; separate historical evidence from current counts |
+| DOC-004 | High | `docs/system-model/01-inventory-and-coverage.md` contained stale current-looking counts. | `docs/system-model/01-inventory-and-coverage.md`; current source inventory | Complete — current source banner added and old figures explicitly marked historical |
+| DOC-005 | High | API contract documentation contained contradictory endpoint and durability snapshots in one current-looking section. | `docs/engineering/API_CONTRACTS.md` endpoint-index preamble | Complete — one current measurement added and older measurements explicitly marked historical |
 | DOC-006 | High | Generated traceability is incomplete: 131/144 derived journeys match executed-test evidence; 30 features lack source/test citation; 200 endpoints and 29 screens lack canonical-ID trace. | `docs/mindmap/VALIDATION_REPORT.md`; `docs/mindmap/quality/DOC_CODE_RECONCILIATION.md`; `docs/mindmap/quality/IMPLEMENTATION_GAPS.md` | Open evidence gap |
-| DOC-007 | High | Generated PWA gap text contradicts code and as-built architecture. | `docs/mindmap/quality/IMPLEMENTATION_GAPS.md:104-105`; `apps/web/src/main.tsx`; `apps/web/public/sw.js`; `docs/ARCHITECTURE.md:270-274` | Needs regeneration/correction |
+| DOC-007 | High | Generated PWA gap text contradicted code and as-built architecture. | `docs/mindmap/quality/IMPLEMENTATION_GAPS.md`; `apps/web/src/main.tsx`; `apps/web/public/sw.js` | Complete — registration, cached shell, API bypass, and offline-sync limitation are now stated |
 | DOC-008 | High | Test evidence is not current-head evidence. Dated snapshots at `e2fac96` and `05ef130` are older than the PR head. | `docs/quality/TESTING.md:3-11`; `docs/mindmap/quality/EXECUTION_RESULTS.json`; current commit | Open; publish one current-head ledger |
 | DOC-009 | High | Hosted Supabase parity for migrations 00056–00068, RLS, and restore acceptance is unverified. | `docs/engineering/HOSTED_SUPABASE.md:3-16`; `docs/ARCHITECTURE.md:67,384-386` | Explicitly unverified; release gate |
 | DOC-010 | Medium | The feature registry is an identity register, not a complete implementation-status register. | `docs/registries/FEATURE_REGISTRY.md:3-10`; generated reconciliation | Open traceability work |
@@ -44,3 +44,11 @@ The documentation system has strong authority and governance intent, but it is n
 4. Close endpoint, screen, feature, and journey traceability gaps or mark them explicitly unmapped.
 5. Disposition all broken retained links.
 6. Retain machine-readable generator inputs until replacement contracts are approved; remove only standalone visual derivatives.
+
+## Remediation pass 2 — 2026-12-20
+
+The follow-up pass after PR #396 updated the living system-model and API count summaries,
+corrected the PWA gap classification, corrected the accessibility evidence limitation to
+reflect the installed axe-based suite, and added explicit current-versus-historical source
+navigation to the architecture README and documentation index. These edits do not resolve
+owner decisions, hosted-environment evidence, or incomplete traceability.

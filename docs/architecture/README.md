@@ -17,6 +17,19 @@ The retained projection snapshot was generated at **2026-12-19T12:47:04Z** from 
 | Relationship types | 20 |
 | Hierarchy levels | 10 |
 
+## Choose the source
+
+| Need | Authority or limitation |
+| --- | --- |
+| Current implementation behavior | Checked-in source, tests, and [`../ARCHITECTURE.md`](../ARCHITECTURE.md) |
+| Current source-derived project map | [`../mindmap/`](../mindmap/README.md) and its generator inputs; regenerate before relying on counts |
+| Human-readable architecture diagrams | Mermaid blocks in this README; they are a retained snapshot from the source-derived architecture generation and are not a substitute for current code/tests |
+| Machine-readable architecture projection | [`knowledge_graph.json`](knowledge_graph.json), retained for generator/validation consumers and explicitly historical until regenerated |
+
+The seven embedded diagrams were migrated from the architecture generation recorded on
+2026-12-19. Their layout and labels preserve that snapshot; no claim is made that every
+diagram node reflects the current post-main source until the generation workflow is rerun.
+
 ## Deliverables
 
 - [`knowledge_graph.json`](knowledge_graph.json) — retained machine-readable projection; see the migration register before changing its generator contract.
