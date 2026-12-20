@@ -1,1 +1,167 @@
-20be87f4031c324b04599b05d9bbb0ce202034cb
+# Stabilization work-package packet: WP-01 and release-scope reconciliation
+
+> **Status:** Proposed implementation/control packet, not founder approval.
+> **Source baseline:** `main` at `a46c6e21acfdfbe6a2b5aca891f3adc6a88c960d` (2026-12-20).
+> **Authority:** PRD §8 owns release membership; FEATURE_REGISTRY owns feature IDs; JOURNEY_REGISTRY owns journey identities and contracts; IMPLEMENTATION_TRACKER owns task status; OPERATIONS §8 owns release acceptance evidence; GitHub ruleset settings determine actual merge enforcement.
+
+## 1. Purpose and non-goals
+
+This packet coordinates the first implementation increment requested in the 2026-12-20 owner assessment. It does not create a parallel backlog, invent identifiers, ratify scope, mark a journey complete, change an approved business rule, run a production migration, or enable production services.
+
+The existing work items remain authoritative:
+
+| Work package | Existing owner | Tracker / issue | This packet's contribution |
+| --- | --- | --- | --- |
+| WP-01 Repository protection | Founder | T-085 / GAP-263 | Exact Main ruleset configuration and post-save verification procedure |
+| WP-02 Release scope | Founder / Product | PRD §8 / T-100 | Evidence-based candidate feature/journey map and founder decision record |
+| WP-03 Database and recovery | Engineering + Founder for staging | T-003 / T-004 / issues #46 / #47 | Safe rehearsal evidence checklist; no target database touched |
+| WP-04 Core journeys | Product + QA | T-010 / T-100 / J-02, J-03, J-04, J-27 | Candidate acceptance matrix and traceability contract |
+| WP-05 Operations/legal | Founder + Operations | T-001 / T-002 / T-004, issues #44, #45, #47 | Owner-action register and evidence standards |
+
+## 2. WP-01 — Main ruleset configuration specification
+
+### 2.1 Current inspected state
+
+The repository API reports `protected: false`. Ruleset `25351558` ("Main") has `enforcement: disabled`, no included refs, and only two configured rules: `deletion` and `non_fast_forward`. There are no bypass actors.
+
+This is configuration evidence from the GitHub API at the source baseline above. It is not evidence that the ruleset is effective.
+
+### 2.2 Target configuration
+
+Configure the existing Main ruleset as follows. Use the UI/API's exact equivalent options; do not guess check names.
+
+| Setting | Required value | Verification |
+| --- | --- | --- |
+| Target | Branch | Ruleset target shows Branch |
+| Enforcement | Active | Ruleset reports `active`, not disabled/evaluate |
+| Include refs | `refs/heads/main` | Ruleset ref condition includes only main |
+| Pull requests | Required | Direct pushes to main rejected; PR required |
+| Required approvals | At least 1 independent approval | A non-author reviewer can approve; author/automation cannot self-satisfy |
+| Stale approvals | Dismiss or require approval after latest push | Push after approval invalidates that approval |
+| Conversation resolution | Required | Unresolved review threads prevent merge |
+| Required checks | Exact check-run names below | Each check is seen on a test PR head and required by the ruleset |
+| Up-to-date | Require branch up to date before merge | Base advance triggers revalidation |
+| Force push | Blocked | Force-push attempt rejected |
+| Deletion | Blocked | Main cannot be deleted |
+| Admin bypass | None for ordinary changes; any emergency bypass must be explicit, narrow and audited | Effective bypass actors listed and reviewed |
+
+### 2.3 Required check-run names
+
+Configure these exact names after confirming them in GitHub's required-status-check picker for a current test PR:
+
+1. `Verify (lint, types, tests, build, E2E)` — CI verify job.
+2. `Dependency audit` — CI production dependency audit job.
+3. `Agent review gate` — separate check published by the trusted default-branch `.github/workflows/agent-review-gate.yml` after a PR CI `workflow_run`.
+
+Do not configure workflow names (`CI`, `Agent review gate`) where GitHub expects check-run names unless the picker presents exactly that name. The internal CI job keys are `verify` and `audit`; the emitted check names are the two values above. The trusted review-gate check is named `Agent review gate`, not `Publish trusted exact-head review check` (that latter is a job display name).
+
+The `Agent review gate` check is PR-event-specific. A push-triggered run on main does not represent a PR review: the `verify` job is skipped on push. Do not use a green push-run as evidence that a PR was independently reviewed.
+
+### 2.4 Enablement sequence
+
+1. Open the repository's Main ruleset (link in T-085).
+2. Restrict its ref condition to `refs/heads/main`.
+3. Set enforcement to Active.
+4. Configure PR, independent approval, stale-review dismissal, conversation resolution, up-to-date and force-push/deletion protections.
+5. Add the exact check-run names from §2.3 as required checks.
+6. Save.
+7. Re-read the ruleset via GitHub and record its JSON evidence (enforcement, ref include, rules, bypass actors, required checks).
+8. Verify `GET /branches/main` reports `protected: true`.
+9. Open a disposable test PR and demonstrate: each check is attached to the exact head; a stale head/base invalidates the review gate; missing/failing checks block merge; no approval blocks merge; a subsequent independent approval plus green checks permits merge; force push and deletion remain blocked.
+10. Remove the test PR without merging it to main; record the test artifact/run and final effective configuration.
+
+**Owner gate:** this GitHub connection can read the ruleset but has no ruleset-write operation. No settings have been changed by this PR. T-085 must stay BLOCKED until the founder or an administrator performs and verifies the above steps.
+
+## 3. WP-02 — Candidate release-scope reconciliation proposal
+
+### 3.1 Authority and decision status
+
+The PRD currently defines the intended GA path but explicitly has no owner-ratified feature-ID/journey-ID membership list. The 173 feature entries and 28 journeys are inventories/contracts, not a release commitment. The table below is a *candidate set for founder review*, not GA, NEXT or approved scope.
+
+### 3.2 Candidate capability-to-ID map
+
+Existing IDs only. Mapping is provisional and must be checked against the detailed feature contracts, current code, business rules, parked flags, durability declaration and tests before ratification.
+
+| Capability | Candidate existing feature IDs | Journey linkage | Current evidence / caution |
+| --- | --- | --- | --- |
+| Identity and account lifecycle | F-01, F-12, F-15, F-21 | J-02, J-03, J-04 | Auth/account baseline exists; account recovery delivery depends on owner-provisioned Brevo setup (T-001). |
+| Candidate career record | F-12, F-13, F-26, F-52, F-94, F-96 | J-01, J-02, J-26 | Profile, résumé, portfolio, work-history and evidence pieces exist with mixed lifecycle; do not claim one integrated verified profile without evidence linking. F-52 is certificate proof, not a universal skill-verified badge. |
+| Candidate skills and practice | F-07, F-08, F-84, F-91 | J-01, J-26 | Learning/challenge capability exists; code submissions are not executed as real interview assessments; no external AI provider is implied. |
+| Jobs and job detail | F-04, F-25 | J-02, J-03 | Job browse/detail paths are present; discovery/match explanation must be evidenced at the UI and API boundary. |
+| Recruiter organization and job authoring | F-05, F-06, F-37 | J-03, J-04, J-27 | Basic org/job creation and pipeline exist. Team invitation/member management and full hiring-manager journey remain incomplete. |
+| Application lifecycle | F-36 and the application behavior under F-04/F-06 | J-02, J-27 | Draft and transition behavior exists, but J-02 contract gaps include profile-completeness policy, draft race/failure recovery, reapplication policy and job closure. |
+| Communication and notices | F-10, F-14 | J-02, J-03, J-04 | In-app messaging/notification paths exist; real transactional email requires Brevo account/DNS/secrets and staging mailbox proof. |
+| Admin safety and trust | F-17, F-24 | J-03, J-04 | Selected admin/moderation APIs exist; complete role/tenant route matrix remains an open security requirement. |
+| Platform settings and privacy | F-15, F-17, F-21 | All included journeys | Settings and data lifecycle must meet legal/owner decisions; legal text and contacts remain owner-gated (T-002). |
+
+**Do not include automatically:** F-16 billing (ADR-027 is free-only launch); F-64/65 LinkedIn import unless the specific source format is implemented and approved; F-88/93/102 interview/screening features until the selected Judge0 executor and scoring/trust decisions are actually available (ADR-021); reputation/social/institution/creator commerce families; or API-only/parked modules simply because endpoints exist.
+
+### 3.3 Journey release candidate
+
+| Journey | Target terminal outcome | Current registry status | Candidate release disposition |
+| --- | --- | --- | --- |
+| J-01 Learn → Prove → Showcase | Portfolio with verified signals | Partial | Defer as a complete journey until project/evidence integration is reachable and tested |
+| J-02 Apply → Track → Hire | Offer accepted / hire recorded | Partial | Primary candidate for the first candidate-to-recruiter loop; do not call complete until all acceptance criteria pass |
+| J-03 Post → Source → Hire | Offer extended | Partial | Primary recruiter-side candidate; sourcing/talent pools and complete recruiter UI remain gaps |
+| J-04 Org Setup → Team → Launch | First hire | Partial | Include only if org membership/invites and owner/admin controls are proven; currently partial |
+| J-27 Hiring Manager → Assess → Hire → Track | Post-hire outcome | Partial | Keep deferred from the initial core loop unless dedicated hiring-manager flows and real assessment are approved |
+| J-26 Career Switcher | Role transition confirmed | Partial | Differentiating follow-on; transition plan and completion record are not fully built |
+
+### 3.4 Founder decision required
+
+The founder should record exactly one release choice per mapped item in PRD §8: `GA`, `NEXT`, `LATER`, `DEFERRED` or `OUT_OF_SCOPE`, plus named release, rationale, date, approver, dependencies and accepted limitations. The scope must reference the precise existing feature and journey IDs, not labels alone. Any mapping dispute or missing capability returns to Product/Engineering for evidence; it must not be resolved by identifier invention or inferred priority.
+
+## 4. WP-03 — Populated database rehearsal (T-003)
+
+No migration or live database was executed by this change. Use a restored, isolated copy of the intended target database only after the owner confirms its provenance and authorizes the rehearsal.
+
+Record:
+- source backup identifier/time, environment, PostgreSQL version and restore verification;
+- row counts and case-folded duplicate email preflight for `users.email`;
+- migration `00043` exact checksum and Git commit;
+- pre/post schema, constraints, unique indexes, foreign keys, grants and RLS state;
+- rows affected/backfilled/deduplicated, with all sensitive values redacted;
+- migration execution and idempotency;
+- rollback feasibility or explicit forward-recovery procedure;
+- application smoke and representative referential-integrity checks;
+- operator, approver, timestamps and raw log retention location.
+
+Stop without running the migration if the source backup, duplicate-resolution policy, destructive effects or recovery route is unclear. Never rehearse on production.
+
+## 5. WP-04 — Core journey acceptance contract
+
+A launch-candidate journey is accepted only when each included feature has a traceable contract across:
+
+`PRD scope → F-ID → J-ID → user story/use case → BR-ID → preconditions → screen/action → API contract → authorization → state transition → persistence/durability → notification/audit → negative/retry/recovery cases → automated assertions → exact CI/source evidence`.
+
+For J-02, J-03 and J-04 specifically, the candidate acceptance plan must cover:
+
+- identity, role and organization membership preconditions;
+- ownership/tenant authorization for every read and write;
+- validation, loading, empty, error and offline/network failure states;
+- duplicate requests, concurrent transitions and idempotent retry;
+- persisted state after API/worker restart and multiple-user isolation;
+- job pause/close during application;
+- application draft save ordering, recovery and submission race;
+- status transition guard and candidate/recruiter visibility;
+- message/in-app notice delivery and email dependency honestly represented;
+- responsive keyboard and screen-reader operation;
+- explicit terminal outcome and exact tests supporting it.
+
+Do not add a new journey ID or claim a terminal outcome based on a route smoke test. JOURNEY_REGISTRY remains the canonical journey contract.
+
+## 6. WP-05 — Owner/external action register
+
+| Existing task | Owner action | Evidence required |
+| --- | --- | --- |
+| T-001 / issue #44 | Provision Brevo account, authenticate sender DNS, configure secrets in API and worker | Successful staging test mailbox delivery for both verification and referee templates; retry/expiry/redaction evidence |
+| T-002 / issue #45 | Counsel review, publish approved privacy/terms and provide monitored privacy/security contacts | Signed approval, published URL/version, real monitored inbox test, approved erasure/retention policy |
+| T-003 / issue #46 | Approve and run migration 00043 rehearsal on a restored populated copy | Completed rehearsal report described in §4 |
+| T-004 / issue #47 | Provision Oracle staging, one API replica, worker and backup target; perform first restore drill | Staging smoke, heartbeat/queue monitoring, backup inventory and timed database+file restore |
+| WP-01 / T-085 | Enable and verify Main ruleset | Effective ruleset JSON plus test-PR evidence described in §2 |
+
+Do not convert these tasks to IMPLEMENTED or VERIFIED because the code/configuration to support them exists.
+
+## 7. Completion rule
+
+No feature is complete for release merely because code or a route exists. The feature's complete user journey must be implemented, authorized, persisted according to its declared durability, tested for negative and recovery paths, and operationally verifiable. The owner-approved release scope controls which features are required; this rule does not silently promote the whole portfolio into GA.
