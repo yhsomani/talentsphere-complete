@@ -56,27 +56,29 @@ test.describe('E2E: Gamification, Billing, Admin Governance & Search (F-16, F-17
     adminToken = adminData.token;
   });
 
-  test(
-    'presents free-only early-access pricing while paid checkout is disabled',
-    async ({ page }) => {
-      const plansResponse = await page.request.get(`${API_BASE}/billing/plans`);
-      expect(plansResponse.status()).toBe(200);
-      expect((await plansResponse.json()).checkoutEnabled).toBe(false);
+  test('presents free-only early-access pricing while paid checkout is disabled', async ({
+    page,
+  }) => {
+    const plansResponse = page.waitForResponse((response) =>
+      response.url().includes('/api/v1/billing/plans')
+    );
+    await page.goto('/checkout');
+    const response = await plansResponse;
+    expect(response.status()).toBe(200);
+    expect((await response.json()).checkoutEnabled).toBe(false);
 
-      await page.goto('/checkout');
-      await expect(page.getByRole('heading', { name: 'Pricing' })).toBeVisible();
-      await expect(
-        page.getByText(
-          'TalentSphere is free during the early-access pilot. Paid plans are not part of this launch, and nothing here asks for a card.'
-        )
-      ).toBeVisible();
-      await expect(page.getByTestId('plan-candidates-price')).toHaveText('Free');
-      await expect(page.getByTestId('plan-employers-price')).toHaveText('Free during early access');
-      await expect(page.getByTestId('paid-plans')).toHaveCount(0);
-    }
-  );
+    await expect(page.getByRole('heading', { name: 'Pricing' })).toBeVisible();
+    await expect(
+      page.getByText(
+        'TalentSphere is free during the early-access pilot. Paid plans are not part of this launch, and nothing here asks for a card.'
+      )
+    ).toBeVisible();
+    await expect(page.getByTestId('plan-candidates-price')).toHaveText('Free');
+    await expect(page.getByTestId('plan-employers-price')).toHaveText('Free during early access');
+    await expect(page.getByTestId('paid-plans')).toHaveCount(0);
+  });
 
-  test('shows the gamification summary, refuses self-claimed XP, and views leaderboard (F-22, F-23)', async ({
+    test('shows the gamification summary, refuses self-claimed XP, and views leaderboard (F-22, F-23)', async ({
     request,
   }) => {
     // 1. Check initial gamification summary
