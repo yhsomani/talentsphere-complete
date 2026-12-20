@@ -97,7 +97,7 @@ When a diagram is added, moved or split: update its row in Level 1, the counts a
 
 ## Architecture diagrams in Markdown
 
-The seven source-derived architecture diagrams are embedded directly in [`architecture/README.md`](architecture/README.md#diagrams). That file is their canonical human-readable home; the graph dataset remains machine-readable source data. No standalone `.mmd`, `.svg` or rendered diagram image files are maintained under `docs/`.
+The seven source-derived architecture diagrams are embedded directly in [`architecture/README.md`](architecture/README.md#diagrams). That file is their canonical human-readable home; the graph dataset remains machine-readable source data under the explicit exception in [`governance/MARKDOWN_MIGRATION_REGISTER.md`](governance/MARKDOWN_MIGRATION_REGISTER.md). No standalone `.mmd`, `.svg`, HTML explorer, or rendered diagram image files are maintained under `docs/`.
 
 | Diagram | Markdown location |
 | --- | --- |
@@ -109,4 +109,4 @@ The seven source-derived architecture diagrams are embedded directly in [`archit
 | Traceability and gaps | [Architecture README](architecture/README.md#6-traceability-and-gaps) |
 | Domain maps | [Architecture README](architecture/README.md#7-domain-maps) |
 
-The interactive HTML explorer remains an optional tool view; Markdown documents are the canonical maintained diagram representation.
+The Markdown documents are the canonical maintained diagram representation. Audit findings and remaining migration work are tracked in [`governance/DOCUMENTATION_AUDIT_REPORT.md`](governance/DOCUMENTATION_AUDIT_REPORT.md) and [`governance/DOCUMENTATION_REMEDIATION_TRACKER.md`](governance/DOCUMENTATION_REMEDIATION_TRACKER.md).

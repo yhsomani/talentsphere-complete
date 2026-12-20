@@ -4,9 +4,9 @@ This directory is the executable architecture artifact set for the current repos
 
 ## Generated source and authority
 
-The canonical source is [`../mindmap/master/MASTER_PROJECT_GRAPH.json`](../mindmap/master/MASTER_PROJECT_GRAPH.json), regenerated from the repository by `docs/mindmap/tools/`. [`knowledge_graph.json`](knowledge_graph.json) is a deterministic implementation-oriented projection that retains hierarchy, code, data, journeys, APIs, services, tests, and typed relationships while excluding raw document-section sequencing noise. The full source graph remains authoritative for document relationships.
+The canonical source is [`../mindmap/master/MASTER_PROJECT_GRAPH.json`](../mindmap/master/MASTER_PROJECT_GRAPH.json), regenerated from the repository by `docs/mindmap/tools/`. [`knowledge_graph.json`](knowledge_graph.json) is retained as machine-readable generator data under the exception recorded in [`../governance/MARKDOWN_MIGRATION_REGISTER.md`](../governance/MARKDOWN_MIGRATION_REGISTER.md); it is not a human documentation source. The full source graph remains authoritative for document relationships.
 
-Generated at **2026-12-19T12:47:04Z** from commit `93c1044d12d58480828f6eb02ead55b2251e4357`.
+The retained projection snapshot was generated at **2026-12-19T12:47:04Z** from commit `93c1044d12d58480828f6eb02ead55b2251e4357`. It is historical machine data, not current-head evidence; regenerate it before using its counts as current.
 
 | Measure | Count |
 | --- | ---: |
@@ -19,9 +19,9 @@ Generated at **2026-12-19T12:47:04Z** from commit `93c1044d12d58480828f6eb02ead5
 
 ## Deliverables
 
-- [`knowledge_graph.json`](knowledge_graph.json) — schema `2.0.0`, metadata, source references, nodes, hierarchy fields, evidence, statuses, and typed edges.
-- [`explorer.html`](explorer.html) — self-contained searchable, filterable, expandable hierarchy explorer with relationship inspection and focused graph visualization. It embeds the exact JSON graph.
-- Seven source-derived architecture diagrams are embedded below as Mermaid blocks. No standalone Mermaid source or rendered diagram files are maintained.
+- [`knowledge_graph.json`](knowledge_graph.json) — retained machine-readable projection; see the migration register before changing its generator contract.
+- Seven source-derived architecture diagrams are embedded below as Mermaid blocks. No standalone Mermaid source, rendered diagram, or HTML explorer is maintained.
+- [`../governance/DOCUMENTATION_AUDIT_REPORT.md`](../governance/DOCUMENTATION_AUDIT_REPORT.md), [`../governance/DOCUMENTATION_GAP_REGISTER.md`](../governance/DOCUMENTATION_GAP_REGISTER.md), and [`../governance/DOCUMENTATION_REMEDIATION_TRACKER.md`](../governance/DOCUMENTATION_REMEDIATION_TRACKER.md) record the audit findings and remaining work.
 - [`HIERARCHY.md`](HIERARCHY.md), [`DOMAINS.md`](DOMAINS.md), [`TECHNICAL_AND_DATA.md`](TECHNICAL_AND_DATA.md), and [`VERIFICATION_AND_GAPS.md`](VERIFICATION_AND_GAPS.md) — curated architecture references; this generated set points back to the current graph rather than replacing those authority documents.
 - [`VALIDATION_REPORT.md`](VALIDATION_REPORT.md) — exact generation and validation results.
 
