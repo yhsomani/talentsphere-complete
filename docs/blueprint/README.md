@@ -216,6 +216,8 @@ Permissions are written as `role: action` pairs, never as vague "admins can mana
 
 `R0` foundations · `R1` core career loop · `R2` hiring marketplace · `R3` institutions and instructors · `R4` intelligence and trust at scale · `R5` commercial scale · `R6` OS expansion. A feature's tier follows its dependencies, not a calendar. Priority is MoSCoW (`Must` / `Should` / `Could` / `Won't-now`).
 
+These tiers are dependency classifications in this unratified target blueprint; they do not mean a feature is approved for a particular release. Release inclusion is governed by the approved release scope in `docs/product/PRD.md` §8. A feature's tier, MoSCoW priority, implementation state, verification state and release membership are separate facts. Do not infer one from another. The delivery hierarchy is `Product → Domain → Capability → Feature → User story / use case → Acceptance criteria → Engineering task`; L5–L7 graph decomposition is used only where it improves actionable specification or traceability, not as a mandatory backlog layer.
+
 ### 7. Feature specification template (mandatory)
 
 Each feature is a level-3 heading `### FR-<MOD>-<nnn> — <Name>` followed by exactly these fields, in this order. Fields that genuinely do not apply say `n/a — <why>`; they are never omitted.
