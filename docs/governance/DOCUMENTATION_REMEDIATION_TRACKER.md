@@ -23,10 +23,10 @@
 | Data contracts | Replace graph/ledger JSON only with tested Markdown-compatible contracts | Unverified | Do not remove until consumers and durability tests are redesigned; retained datasets are listed in `MARKDOWN_MIGRATION_REGISTER.md` |
 | PWA | Correct service-worker/offline-shell documentation | Complete | `docs/mindmap/quality/IMPLEMENTATION_GAPS.md` now matches `apps/web/src/main.tsx` and `apps/web/public/sw.js`; offline sync remains unimplemented |
 | Navigation | Clarify current versus historical architecture sources and refresh tracked documentation counts | Complete | `docs/architecture/README.md`, `docs/INDEX.md`, `docs/DIAGRAM_MAP.md`, and `DOCUMENTATION_INVENTORY.md`; current Git-tree baseline `2ad1143bb934a65b482263ab1faca51738b447d6`. |
+| Feature evidence | Refresh feature-status authority and prevent route/priority-based completion claims | Complete | `docs/registries/FEATURE_REGISTRY.md`; exact-commit source and test evidence remains authoritative, and the 2026-12-20 product audit is a dated domain-level snapshot. |
+| Current main evidence | Record PR #397 baseline and actual workflow states | Complete | `DOCUMENTATION_AUDIT_REPORT.md`; docs-governance and agent-governance passed, while main CI run `50667812511` was still in progress at inspection. |
+| Semantic deduplication | Full corpus-wide manual semantic review | Pending | Follow `GOVERNANCE.md` §2. No similarity-based classification, automated merge or deletion; no complete all-file semantic pass is claimed. |
 
 ## Completion rule
 
 A row may move to Complete only when the stated evidence exists on the exact branch head. Product decisions and hosted-environment evidence cannot be marked complete by documentation edits alone.
-| Feature evidence | Refresh feature-status authority and prevent route/priority-based completion claims | Complete | `docs/registries/FEATURE_REGISTRY.md`; exact-commit source and test evidence remains authoritative, and the 2026-12-20 product audit is a dated domain-level snapshot. |
-| Current main evidence | Record PR #397 baseline and actual workflow states | Complete | `DOCUMENTATION_AUDIT_REPORT.md`; docs-governance and agent-governance passed, while main CI run `50667812511` was still in progress at inspection. |
-| Semantic deduplication | Full corpus-wide manual semantic review | Pending | Follow `GOVERNANCE.md` §2. No similarity-based classification, automated merge or deletion; no complete all-file semantic pass is claimed. |
