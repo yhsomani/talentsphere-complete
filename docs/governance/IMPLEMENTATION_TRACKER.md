@@ -6,7 +6,7 @@
 
 ## Status summary (derived snapshot, 2026-12-19)
 
-> **Navigation aid, not a new tracker.** Counts were derived from the `T-` rows below on the `docs/ssot-reality-reconciliation` branch after adding T-100. The rows remain the authority; recount after any status change. PR #371 merged on 2026-12-19; the 100-item count includes T-100. The rows remain the authority; recount after any status change.
+> **Navigation aid, not a new tracker.** Counts were derived from the `T-` rows below after adding T-100. PR #371 merged on 2026-12-19; the 100-item count includes T-100. The rows remain the authority; recount after any status change.
 
 100 work items: IMPLEMENTED 79, IN_PROGRESS 9, APPROVED 5, REQUIRES_APPROVAL 2, PARTIAL 2, BLOCKED 1, DEFERRED 1, DISCOVERED 0, PLANNED 1. No row is VERIFIED: IMPLEMENTED means merged and checked by CI only (see Statuses). `PARTIAL` is used by two rows but is not in the status list below.
 
