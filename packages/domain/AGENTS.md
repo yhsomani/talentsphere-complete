@@ -1,6 +1,6 @@
 # Domain package instructions
 
-Follow the repository-root AGENTS.md; this file adds only domain-specific constraints.
+Follow [repository-root AGENTS.md](../../AGENTS.md); this file adds only domain-specific constraints.
 
 - Keep business rules, invariants and state transitions in this package; avoid framework, HTTP, database and UI dependencies.
 - Prefer deterministic, side-effect-free functions and explicit inputs/outputs.

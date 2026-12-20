@@ -1,6 +1,6 @@
 # Shared contracts instructions
 
-Follow the repository-root AGENTS.md; this file adds only contract-specific constraints.
+Follow [repository-root AGENTS.md](../../AGENTS.md); this file adds only contract-specific constraints.
 
 - Treat exported request/response schemas and types as public interfaces shared by web and API.
 - Inspect all consumers before changing field names, optionality, defaults, validation or response shape.

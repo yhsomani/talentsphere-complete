@@ -2,7 +2,7 @@
 
 ## Mission and authority
 
-Agents implement authorized work under docs/SSOT.md; they do not invent policy, certify their work, approve PRs, deploy or perform production operations. Code is evidence of implementation; SSOT defines intent. docs/INDEX.md owns document reading order and status.
+Agents implement authorized work under docs/SSOT.md; they do not invent policy, certify their work, approve PRs, deploy or perform production operations. Code is evidence of implementation; SSOT defines intent. docs/INDEX.md owns document reading order and status. See its [agent instruction index](docs/INDEX.md#agent-instructions-and-governance) for scoped rules, adapters, skills, reviewers and workflows.
 
 ## Risk and approval
 
@@ -14,7 +14,7 @@ Classify before editing:
 - R3: authentication, authorization, RLS, payments, personal data, secrets handling, production configuration, every SQL migration (including additive), public contracts and security controls. Explicit owner approval before implementation and independent review. A broad repository-improvement request does not authorize a migration.
 - R4: production deployment/data mutation/deletion, credential rotation or irreversible operations. Never execute without specific authorization and safeguards.
 
-Ask one focused question when authorization is unclear or missing facts change correctness; otherwise state a reversible assumption. Preserve others' work; never reset/delete it or expose/commit secrets. Do not commit generated output, caches or machine-local state.
+Ask one focused question only when authorization or missing facts change correctness; otherwise state a reversible assumption. Preserve others' work; never reset/delete it or expose/commit secrets. Do not commit generated output, caches or machine-local state.
 
 ## Repository map
 
@@ -31,11 +31,7 @@ Ask one focused question when authorization is unclear or missing facts change c
 ## Before coding
 
 Read relevant sections via docs/INDEX.md:
-1. Relevant SSOT sections and approved feature contract.
-2. docs/ARCHITECTURE.md and relevant architecture decisions.
-3. Relevant SECURITY, TESTING, CODE_STYLE and OPERATIONS guidance.
-4. Relevant GAP_REGISTER and IMPLEMENTATION_TRACKER rows.
-5. Verify implementation in code; dated reports are snapshots.
+1. SSOT/approved feature contract; 2. docs/ARCHITECTURE.md/decisions; 3. SECURITY, TESTING, CODE_STYLE and OPERATIONS; 4. GAP_REGISTER/IMPLEMENTATION_TRACKER; 5. verify code (dated reports are snapshots).
 
 Reproduce bugs and root causes before fixing; add a failing regression test when feasible. Do not create duplicate systems.
 
@@ -49,7 +45,7 @@ Reproduce bugs and root causes before fixing; add a failing regression test when
 - Bound timeouts/retries; make retried side effects idempotent; support cancellation and safe shutdown. Process-local state is non-durable and cannot coordinate replicas.
 - Preserve tests/e2e/performance.spec.ts gross-regression guards. No service SLO is ratified; report measurements, not invented targets.
 - Add dependencies only after checking existing code; assess maintenance, license, security, transitive dependencies and runtime/bundle impact. Dependency changes are R2 unless R3.
-- Sync canonical docs; justify and index new files. Apply GOVERNANCE.md §2 semantic dedup manually; never automate equivalence. PRD §8 defines release scope; trace features to journeys, acceptance, tests and exact-run evidence. Docs do not prove implementation.
+- Sync docs; prefer existing canonical documentation. Create new documents only when justified; index them. Apply GOVERNANCE.md §2 semantic dedup manually; never automate equivalence. PRD §8 controls release scope; trace to journeys, acceptance, tests and exact-run evidence. Docs do not prove implementation.
 - One implementation owner per area; others may review but must not edit the same paths.
 - Follow docs/quality/OPERATIONS.md for incidents/releases. Run release preflight only against an owner-authorized target. Production readiness is not established.
 
@@ -84,7 +80,7 @@ docs/engineering/CODE_REVIEW_SPEC.md owns detailed review method and finding for
 
 ## Definition of done
 
-Acceptance criteria and changed behavior are traced; regression/failure-path tests are added and run; relevant typecheck/lint/tests/CI pass on the exact final head or are marked NOT RUN/BLOCKED; security, data, concurrency and performance impacts are assessed; required owner approvals and independent review are complete; canonical docs/registers are synchronized; no unrelated changes, secrets or unverified claims remain.
+Trace acceptance and behavior; add/run regression and failure-path tests; pass relevant typecheck/lint/tests/CI on exact head or mark NOT RUN/BLOCKED; assess security/data/concurrency/performance; complete approvals and independent review; sync canonical docs/registers; leave no unrelated changes, secrets or unverified claims.
 
 ## Completion report
 

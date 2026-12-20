@@ -1,3 +1,4 @@
+# Canonical policy: ../../AGENTS.md. Workflow permissions and review authority are subordinate to that policy.
 name: Agent governance validation
 
 # Run on every PR so this workflow can be selected as a stable required check.

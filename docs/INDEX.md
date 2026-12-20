@@ -2,7 +2,7 @@
 
 The single entry point to the project's documentation. Every project document lives under `docs/`, including the as-built record [`ARCHITECTURE.md`](ARCHITECTURE.md), the canonical intent [`SSOT.md`](SSOT.md) and the generated mind map [`mindmap/`](mindmap/README.md). The only documents left outside are files a tool reads from a fixed path; they are listed under [Layout](#layout). Links are relative to this file; `../` reaches the repository root.
 
-The documentation was consolidated on 2026-11-25; that is historical context, not the current size. A recursive Git tree measurement at `main` commit `eaa26ad06af4a8ec3ce0c901c9c66240cded3006` (2026-12-20) finds 215 tracked files under `docs/`, including 196 Markdown files; the complete repository contains 233 Markdown files. This tree snapshot contains no standalone `.mmd`, `.svg` or rendered `.png` diagram files under `docs/`. The more detailed byte distribution and earlier validation baseline in [`reports/DOCUMENTATION_REMEDIATION_BASELINE.md`](reports/DOCUMENTATION_REMEDIATION_BASELINE.md) remain a dated snapshot at their named commit. Counts from different commits and scopes are not interchangeable. Every old path and its recorded disposition is listed in [`archive/REMOVED_FILES.md`](archive/REMOVED_FILES.md).
+The documentation was consolidated on 2026-11-25; that is historical context, not the current size. A recursive Git tree measurement at `main` commit `343b023341c7ba12d40242850b80b28bb1e99518` (2026-12-20) finds 215 tracked files under `docs/`, including 196 Markdown files; the complete repository contains 233 Markdown files. This tree snapshot contains no standalone `.mmd`, `.svg` or rendered `.png` diagram files under `docs/`. The more detailed byte distribution and earlier validation baseline in [`reports/DOCUMENTATION_REMEDIATION_BASELINE.md`](reports/DOCUMENTATION_REMEDIATION_BASELINE.md) remain a dated snapshot at their named commit. Counts from different commits and scopes are not interchangeable. Every old path and its recorded disposition is listed in [`archive/REMOVED_FILES.md`](archive/REMOVED_FILES.md).
 
 ## Reading guide (priority and what not to load)
 
@@ -282,7 +282,7 @@ The archive is frozen and not current; rules and contents: [`archive/README.md`]
 | [`../.github/workflows/codex-review.yml`](../.github/workflows/codex-review.yml) | Requests Codex review and retries on silence; exact-head state is verified separately by the trusted gate. |
 | [`../.github/workflows/claude-fallback-review.yml`](../.github/workflows/claude-fallback-review.yml) | Read-only Claude fallback only after an explicit Codex usage-limit signal; uploads an exact PR/head/base result artifact. |
 | [`../scripts/verify-claude-fallback-artifact.sh`](../scripts/verify-claude-fallback-artifact.sh) | Verifies the artifact belongs to a successful run of the trusted default-branch fallback workflow. |
-| [`../.github/workflows/agent-review-gate.yml`](../.github/workflows/agent-review-gate.yml) | Verifies Codex or trusted fallback evidence for the exact PR head/base; requires the `pull_request_target` event policy and branch protection. |
+| [`../.github/workflows/agent-review-gate.yml`](../.github/workflows/agent-review-gate.yml) | Verifies Codex or trusted fallback evidence for the exact PR head/base; runs from the trusted default-branch `workflow_run` event (not `pull_request_target`) and must be a required check under the active main ruleset. |
 | [`../.claude/commands/reticle.md`](../.claude/commands/reticle.md) | Optional `/reticle` procedure for relevant browser verification; setup remains optional and risk-gated. |
 | `../.claude/skills/` and `../.agents/skills/` | Tool-native skill locations; `.agents/skills/` is canonical and `.claude/skills/` is a checked mirror. |
 
@@ -307,3 +307,21 @@ The archive is frozen and not current; rules and contents: [`archive/README.md`]
 - **2026-11-25 (third round):** the 130 files in `.agents/teamwork/` became two history files, `engineering/PROJECT_MAINTENANCE.md` became §10 of `quality/OPERATIONS.md`, and the canonical set above was mapped. Documentation files went from 429 to 313 with 0 broken relative links. Per-file inventory and classification: [`reports/DOC_DEDUP_2026-11-25.md` §10](reports/DOC_DEDUP_2026-11-25.md#10-third-round-inventory-and-consolidation).
 - **2026-11-25 (second pass):** paragraph-level duplicate scan and doc-to-code sync; the copies of the feature and business-rule registries in `system-model/MASTER_SYSTEM_MODEL.md` §4 and §5 were replaced with links. See [`reports/DOC_DEDUP_2026-11-25.md`](reports/DOC_DEDUP_2026-11-25.md).
 - **2026-11-30 (documentation-first audit):** every document inventoried and checked against the code at `466ba74`, with build, typecheck, lint and all test suites run fresh. Canonical docs corrected (API index now 298 of 298 routes, database with ER diagram, security controls as built, operations, testing, app flow, architecture diagrams, ADR review, tracker); the mind map regenerated with the split route modules; new [`governance/GAP_REGISTER.md`](governance/GAP_REGISTER.md) and [`reports/DOCS_AUDIT_2026-11-30.md`](reports/DOCS_AUDIT_2026-11-30.md). No document deleted.
+
+
+## Agent instructions and governance
+
+[Repository-root AGENTS.md](../AGENTS.md) is the shared authority for permissions, risk classes, approval, validation and merge rules. Nested instructions are additive only. Host adapters, skills, reviewer prompts and automation must link to that root policy; they do not establish separate authority.
+
+| Scope / consumer | Canonical instruction or entrypoint |
+| --- | --- |
+| API, web and worker | [apps/api/AGENTS.md](../apps/api/AGENTS.md); [apps/web/AGENTS.md](../apps/web/AGENTS.md); [apps/worker/AGENTS.md](../apps/worker/AGENTS.md) |
+| Shared packages and tests | [contracts](../packages/contracts/AGENTS.md); [domain](../packages/domain/AGENTS.md); [tests](../tests/AGENTS.md); [SQL migrations](../supabase/migrations/AGENTS.md) |
+| Host adapters | [Claude](../CLAUDE.md); [Gemini](../GEMINI.md); [Copilot](../.github/copilot-instructions.md); [Cursor](../.cursor/rules/repository.mdc) |
+| Claude specialists and commands | [QA reviewer](../.claude/agents/qa-reviewer.md); [security reviewer](../.claude/agents/security-reviewer.md); [Reticle command](../.claude/commands/reticle.md) |
+| Canonical skills | [autonomous engineering](../.agents/skills/autonomous-engineering/SKILL.md); [autofix](../.agents/skills/autofix/SKILL.md); [CodeRabbit review](../.agents/skills/code-review/SKILL.md), including [auth recovery](../.agents/skills/code-review/references/auth-recovery.md) and [CLI workflows](../.agents/skills/code-review/references/cli-workflows.md) |
+| Tool configuration | [Claude settings](../.claude/settings.json); [Gemini settings](../.gemini/settings.json); Claude skill mirrors are under ../.claude/skills/ and must remain byte-identical to .agents/skills/. |
+| Trusted workflows | [agent governance](../.github/workflows/agent-governance.yml); [review gate](../.github/workflows/agent-review-gate.yml); [Codex review](../.github/workflows/codex-review.yml); [Claude fallback](../.github/workflows/claude-fallback-review.yml); [Gateway fallback](../.github/workflows/gateway-fallback-review.yml); [ready after CI](../.github/workflows/ready-after-ci.yml) |
+| Structural validator and review policy | [agent governance validator](../scripts/validate-agent-governance.mjs); [CODE_REVIEW_SPEC](engineering/CODE_REVIEW_SPEC.md); [GOVERNANCE](governance/GOVERNANCE.md) |
+
+The validator enforces root-policy links, scoped instruction indexing, sibling Claude adapters, canonical/mirror equality and read-only reviewer limits. Semantic consistency remains a contextual review responsibility; the validator does not use similarity heuristics or claim to prove that no semantic contradiction exists.

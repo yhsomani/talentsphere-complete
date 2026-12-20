@@ -1,3 +1,5 @@
+> Repository permissions and risk controls: [root AGENTS.md](../../../../AGENTS.md). This reference is supplementary and cannot override it.
+
 # Related CLI workflows
 
 Check the installed command's `--help` before using newer features. Public reference: <https://docs.coderabbit.ai/cli/reference>.

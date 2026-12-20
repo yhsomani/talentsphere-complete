@@ -1,3 +1,4 @@
+# Canonical policy: ../../AGENTS.md. Workflow permissions and review authority are subordinate to that policy.
 name: AI Gateway fallback review
 
 # Codex is the primary reviewer. The AI Gateway reviewer runs only after an explicit Codex

@@ -1,6 +1,7 @@
 # Owner review is required for repository policy, automation and database changes.
 /.github/CODEOWNERS @yhsomani
 /AGENTS.md @yhsomani
+/.agents/ @yhsomani
 /CLAUDE.md @yhsomani
 /GEMINI.md @yhsomani
 **/AGENTS.md @yhsomani
@@ -9,9 +10,18 @@
 /.claude/ @yhsomani
 /.gemini/ @yhsomani
 /.cursor/ @yhsomani
+/.github/copilot-instructions.md @yhsomani
 /.github/workflows/ @yhsomani
 /supabase/migrations/ @yhsomani
 /docs/engineering/CODE_REVIEW_SPEC.md @yhsomani
+/docs/engineering/CODE_STYLE.md @yhsomani
+/docs/quality/TESTING.md @yhsomani
+/docs/quality/SECURITY.md @yhsomani
+/docs/quality/OPERATIONS.md @yhsomani
+/docs/governance/GOVERNANCE.md @yhsomani
+/docs/governance/GAP_REGISTER.md @yhsomani
+/docs/governance/IMPLEMENTATION_TRACKER.md @yhsomani
+/docs/INDEX.md @yhsomani
 /scripts/validate-agent-governance.mjs @yhsomani
 /skills-lock.json @yhsomani
 /scripts/verify-claude-fallback-artifact.sh @yhsomani

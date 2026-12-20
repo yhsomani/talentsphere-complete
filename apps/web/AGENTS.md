@@ -1,6 +1,6 @@
 # Web application instructions
 
-Follow the repository-root AGENTS.md; this file adds only web-specific constraints.
+Follow [repository-root AGENTS.md](../../AGENTS.md); this file adds only web-specific constraints.
 
 - Inspect route definitions, component tree, API clients and all callers before changing behavior; follow only routes and data flows that are present in source.
 - packages/ui/src/tokens.ts contains design tokens. Use those tokens and verify component exports in source before relying on them.

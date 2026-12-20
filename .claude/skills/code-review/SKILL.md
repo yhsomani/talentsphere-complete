@@ -7,6 +7,8 @@ metadata:
 
 # CodeRabbit Code Review
 
+Repository permissions and review authority are defined by [root AGENTS.md](../../../AGENTS.md); this CodeRabbit procedure is supplementary only.
+
 AI-powered code review using CodeRabbit. Enables developers to implement features, review code, and fix issues in autonomous cycles without manual intervention.
 
 ## Capabilities

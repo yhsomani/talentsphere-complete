@@ -437,8 +437,9 @@ was not exercised here.
   operation flags can execute without another confirmation; do not assume every
   mutation prompts or that `-Yes` is always required.
 - Cleanup/install/build changes generated outputs and dependency directories.
-  Under [AGENTS.md](../../AGENTS.md), agents cannot run these operations without
-  explicit authorization for protected build-file changes.
+  Under [AGENTS.md](../../AGENTS.md), inspect side effects first and run only
+  authorized, relevant operations. Build/config files are not universally read-only;
+  classify impact under R0-R4 and obtain approval where the risk policy requires it.
 - Logging redacts selected secret patterns; that is not proof that arbitrary
   installer output cannot contain private data.
 - Source contains path-containment/reparse checks and cleanup guards. Historical

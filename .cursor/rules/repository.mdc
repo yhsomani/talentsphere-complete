@@ -3,4 +3,4 @@ description: Repository-wide agent instruction adapter
 alwaysApply: true
 ---
 
-Read and follow [AGENTS.md](../../AGENTS.md) before making changes. This file is a Cursor entrypoint only; the root policy owns permissions, R0–R4 risk classification, security boundaries, review requirements and completion reporting. Apply the relevant nested `AGENTS.md` for the files being changed. Do not add independent restrictions or override the canonical policy.
+Read and follow the canonical [AGENTS.md](../../AGENTS.md) before making changes; this rule adds no independent policy. This file is a Cursor entrypoint only; the root policy owns permissions, R0–R4 risk classification, security boundaries, review requirements and completion reporting. Apply the relevant nested `AGENTS.md` for the files being changed. Do not add independent restrictions or override the canonical policy.

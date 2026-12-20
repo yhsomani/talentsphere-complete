@@ -268,6 +268,17 @@ for (const heading of ["## Scope and risk", "## Validation", "## Security, data 
   if (!prTemplate.includes(heading)) fail(`Pull request template is missing ${heading}`);
 }
 
+const agentIndex = readFileSync("docs/INDEX.md", "utf8");
+if (!agentIndex.includes("## Agent instructions and governance") || !agentIndex.includes("[Repository-root AGENTS.md](../AGENTS.md)")) {
+  fail("docs/INDEX.md must expose the canonical agent-instruction index and root policy link.");
+}
+if (agentIndex.includes("requires the `pull_request_target` event policy")) {
+  fail("docs/INDEX.md must describe the trusted workflow_run event, not pull_request_target.");
+}
+const operations = readFileSync("docs/quality/OPERATIONS.md", "utf8");
+if (/agents cannot run these operations without\\s+explicit authorization for protected build-file changes/i.test(operations)) {
+  fail("OPERATIONS.md contains a stale blanket build-file prohibition that conflicts with R0-R4 policy.");
+}
 const governanceWorkflow = readFileSync(".github/workflows/agent-governance.yml", "utf8");
 if (!governanceWorkflow.includes("pull_request:") || governanceWorkflow.includes("paths:")) {
   fail("Agent governance validation must run on every pull request so it can be required by branch protection.");

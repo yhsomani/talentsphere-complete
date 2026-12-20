@@ -1,3 +1,4 @@
+# Canonical policy: ../../AGENTS.md. Workflow permissions and review authority are subordinate to that policy.
 name: Agent review gate
 
 # workflow_run executes this workflow from the default branch after CI completes.

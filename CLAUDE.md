@@ -2,6 +2,8 @@
 
 @AGENTS.md
 
+The repository-wide policy is [AGENTS.md](AGENTS.md); this adapter adds only Claude-specific context.
+
 ## Claude-specific context
 
 - Scoped instructions are loaded through the sibling CLAUDE.md beside each nested AGENTS.md.

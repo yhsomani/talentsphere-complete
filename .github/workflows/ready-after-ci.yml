@@ -1,3 +1,4 @@
+# Canonical policy: ../../AGENTS.md. Workflow permissions and review authority are subordinate to that policy.
 name: Ready for review after CI
 
 # Owner request (2026-12-10): a draft PR becomes ready for review by itself once

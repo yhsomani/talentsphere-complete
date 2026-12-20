@@ -1,3 +1,4 @@
+# Canonical policy: ../../AGENTS.md. Workflow permissions and review authority are subordinate to that policy.
 name: Claude fallback review
 
 # Codex is the primary reviewer. Claude runs only after an explicit Codex
