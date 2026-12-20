@@ -23,6 +23,10 @@ Do not load by default (large, generated, proposed or historical; open one only 
 - [`mindmap/catalog/modules/`](mindmap/README.md) is generated output, not hand-written documentation.
 - Dated files in `reports/` are snapshots; a finding in one is current only if a register row, code or test confirms it.
 
+## Stabilization and release readiness
+
+The current WP-01..WP-05 execution proposal and owner gates are documented in [`product/STABILIZATION_WORK_PACKAGES.md`](product/STABILIZATION_WORK_PACKAGES.md). PRD §8 remains the authority for release scope; the proposal does not ratify membership.
+
 ## Start here
 
 | Need | Read |
