@@ -2,9 +2,9 @@
 
 ## Evidence status (read first)
 
-Every numeric run record below is a dated snapshot of the commit it names. The latest independently measured full local suite remains `e2fac96` (2026-12-09); that historical local run is not a measurement of current main. Current main is `d63153653c4861bfe6d985731455b3f611c03cea` (2026-12-20, merge of PR #393). Main CI [50661928396](https://github.com/yhsomani/talentsphere-complete/actions/runs/50661928396) was still in progress at the audit snapshot: Dependency audit passed; Verify had reached End-to-end, accessibility and performance. Agent governance [50661928351](https://github.com/yhsomani/talentsphere-complete/actions/runs/50661928351) and documentation governance [50661928310](https://github.com/yhsomani/talentsphere-complete/actions/runs/50661928310) passed on the same SHA. This does not provide a final CI conclusion or a new local test count.
+Every numeric run record below is a dated snapshot of the commit it names. The latest independently measured full local suite remains `e2fac96` (2026-12-09); that historical local run is not a measurement of current main. Current main is `01725770091fd10d12e881e84c35ddbdfa0997fc` (merge of PR #394, 2026-12-20); the product/source audit merged by PR #394 used its first parent, `d63153653c4861bfe6d985731455b3f611c03cea`. Main CI [50663871546](https://github.com/yhsomani/talentsphere-complete/actions/runs/50663871546) is still in progress at this check: Dependency audit passed; Verify has passed lint, workflow YAML validation, typecheck, unit/integration/security tests, migration-history and architecture guards, clean-database migrations, post-upgrade schema/ledger checks, PostgreSQL persistence tests and browser-bundle secret scanning. End-to-end, accessibility and performance checks are still running. Agent governance [50663871496](https://github.com/yhsomani/talentsphere-complete/actions/runs/50663871496) and documentation governance [50663871533](https://github.com/yhsomani/talentsphere-complete/actions/runs/50663871533) passed on the same SHA. Agent review gate [50663871466](https://github.com/yhsomani/talentsphere-complete/actions/runs/50663871466) passed on a main push event; that is not a pull-request review. There is no final CI conclusion or new local test count yet.
 
-PR #393 was merged with no submitted GitHub review records. Its Codex code-review attempt failed because the review usage limit was reached; a review request or successful request-workflow run is not a completed independent review. The AI Gateway fallback remains blocked by the missing repository variable `AI_GATEWAY_MODEL` (issue [#390](https://github.com/yhsomani/talentsphere-complete/issues/390)). The main branch API still reports `protected: false`; issue [#388](https://github.com/yhsomani/talentsphere-complete/issues/388) remains open. A passing workflow does not prove enforced merge protection, staging, live-provider delivery, restore capability, every user journey or production readiness.
+PR #394 was merged with no submitted GitHub review records. The successful Agent review gate run above is a push-triggered workflow, not a submitted PR review; a review request or successful request-workflow run is not completed independent review evidence. The AI Gateway fallback still requires the repository variable `AI_GATEWAY_MODEL` (issue [#390](https://github.com/yhsomani/talentsphere-complete/issues/390)). The main branch API still reports `protected: false`; issue [#388](https://github.com/yhsomani/talentsphere-complete/issues/388) remains open. A passing workflow does not prove enforced merge protection, staging, live-provider delivery, restore capability, every user journey or production readiness.
 
 Static file counts at `3bf6b67` (2026-12-14, files on disk only; this says nothing about how many tests ran or passed): Vitest 192 files (`tests/unit` 102, `tests/integration` 82, `tests/security` 8), PostgreSQL 35 files, Playwright 75 spec files. The `e2fac96` record below reports 190 Vitest files, 35 PostgreSQL files and 75 Playwright files, so the Vitest file count differs by two; the cause (files added since, or a counting difference) was not investigated.
 
@@ -42,10 +42,23 @@ fresh source build, PostgreSQL behavior, browser acceptance or deployment readin
 See the [audit](../reports/FEATURE_STATUS_2026-10-21.md) and
 [evidence ledger](../reports/AUDIT_EVIDENCE_2026-10-21.md#audit_evidence_2026-10-21json) for commands and scope.
 
-The assessment suite currently accepts simulated scoring, and the injection scan
-can pass when its external grep command is unavailable. Passing assertions must
-therefore be checked against the intended requirement. The audit's worker probe
-also reproduced duplicate execution outside the ordinary passing suite.
+The simulated-scoring and duplicate-worker findings in the 2026-10-21 audit
+describe the historical source revision `a771a87b`; they must not be presented as
+current behavior. The current challenge-submission implementation deliberately
+fails closed: `evaluateChallengeSubmission` records an unverified submission
+with status `submitted`, score 0, zero passed cases, zero XP and evidence
+metadata `executed: false`. It does not execute submitted code or issue verified
+assessment evidence. Isolated Judge0 execution and assessment-trust acceptance
+remain open (issue [#49](https://github.com/yhsomani/talentsphere-complete/issues/49)).
+
+The earlier worker duplicate-execution probe is also historical. The current
+claim cycle bounds claim batches against the lease/handler-timeout budget and
+records bounded retries and dead-letter transitions in
+`apps/worker/src/claim.ts`. This source-level design does not replace staging
+worker monitoring and recovery evidence (issue
+[#47](https://github.com/yhsomani/talentsphere-complete/issues/47)). The
+historical injection-scan observation from the 2026-10-21 audit was not
+revalidated in this update and is not a current test result.
 
 Agent checks must respect the repository build-file restriction: do not run emitting
 builds, install dependencies or write tool caches. Database and browser verification

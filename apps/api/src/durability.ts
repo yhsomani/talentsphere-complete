@@ -1,19 +1,19 @@
 /**
- * Which API routes are backed by durable storage (ADR-015).
+ * Per-route durable-storage classification (ADR-015).
  *
  * The core career loop — identity, profiles, organizations, jobs,
  * applications, evidence and verified work history — persists to Postgres.
- * Every other module still keeps its state in process memory and loses it on
- * restart. That is a fact about the product, so the API states it instead of
- * hiding it: every response from a route NOT listed here carries
- * `x-talentsphere-durability: ephemeral`, and the admin health diagnostics
- * report the split. tests/security/core-authz.test.ts checks every listed
- * route exists; tests/pg/concurrency.test.ts checks the header on a real
- * database (durable route unlabelled, long-tail route labelled).
+ * Durability is a route-level property, not a module-level guarantee: this set
+ * also includes selected routes in long-tail domains, while other routes in
+ * those same domains may remain ephemeral. An API route in neither this set
+ * nor STATELESS_ROUTES is labelled with `x-talentsphere-durability: ephemeral`;
+ * the admin health diagnostics report that split. The route tests verify
+ * registry entries and the response header against a real database.
  *
- * Moving a module to durable storage = route its writes through persist()
- * (apps/api/src/server.ts), add its tables to core-store.ts, then list its
- * routes here.
+ * Before adding a route here, verify PostgreSQL persistence for that exact
+ * operation and its related records/async effects, add the required persistence
+ * and restart coverage, then list the exact method/path. One durable route
+ * does not make the entire feature or module durable.
  */
 export const DURABLE_ROUTES: ReadonlySet<string> = new Set([
   // Identity
