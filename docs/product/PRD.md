@@ -99,7 +99,7 @@ Identity
 
 ### Release-scope rules
 
-The path above describes the intended core loop; it is not a claim that every step is currently implemented or approved for a release. Each release must have an explicit, owner-approved set of feature IDs and journey IDs. The 173-feature portfolio is an inventory, not an implicit GA commitment. The unratified blueprint is not authority to add scope.
+The path above describes the intended core loop; it is not a claim that every step is currently implemented or approved for a release. Each release must have an explicit, owner-approved set of feature IDs and journey IDs. **Current state:** this PRD defines the core-loop path but does not yet contain an owner-ratified feature-ID/journey-ID membership list for GA. Therefore, no feature is declared GA by this document until that list is approved and recorded here. The 173-feature portfolio is an inventory, not an implicit GA commitment. The unratified blueprint is not authority to add scope.
 
 | Release classification | Meaning |
 | --- | --- |
