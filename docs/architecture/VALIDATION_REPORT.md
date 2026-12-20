@@ -1,22 +1,22 @@
 # TalentSphere Architecture Validation Report
 
-**Generated:** 2026-12-19T18:18Z (UTC)
-**Source revision:** `git rev-parse HEAD` at generation time
-**Scope:** Source-derived architecture graph, explorer, seven static diagram families, and linked documentation
-**Overall verdict:** **PASS**, with one explicit source-generator evidence gap retained below
+**Generated:** 2026-12-19T18:18Z (UTC); retained historical baseline
+**Source revision:** `93c1044d12d58480828f6eb02ead55b2251e4357` at generation time
+**Scope:** Source-derived architecture graph, Markdown architecture maps, and linked documentation
+**Overall verdict:** **PARTIAL** — historical structural checks passed, but this report does not certify the current post-main head or hosted-environment parity
 
 ## 1. Generation results
 
-The canonical source graph was regenerated with the existing `docs/mindmap/tools/` workflow. It produced **21,006 source nodes** and **59,759 source edges**. The architecture projection at [`knowledge_graph.json`](knowledge_graph.json) contains **9,735 nodes** and **21,454 typed relationships** across **29 node types** and **20 relationship types**. Raw document-section nodes and document-sequencing relationships are excluded from this projection; the full source graph remains at [`../mindmap/master/MASTER_PROJECT_GRAPH.json`](../mindmap/master/MASTER_PROJECT_GRAPH.json).
+The canonical source graph snapshot contains **21,006 source nodes** and **59,759 source edges**. The architecture projection at [`knowledge_graph.json`](knowledge_graph.json) contains **9,735 nodes** and **21,454 typed relationships** across **29 node types** and **20 relationship types**. These are historical generated values, not current-head evidence. Raw document-section nodes and document-sequencing relationships are excluded from this projection; the full source graph remains at [`../mindmap/master/MASTER_PROJECT_GRAPH.json`](../mindmap/master/MASTER_PROJECT_GRAPH.json).
 
-The generated projection includes stable IDs, node types, statuses, confidence, levels, `parent_id` hierarchy links, evidence references, and typed relationship edges. The generator is repeatable at [`tools/build_architecture.py`](tools/build_architecture.py).
+The generated projection includes stable IDs, node types, statuses, confidence, levels, `parent_id` hierarchy links, evidence references, and typed relationship edges. The Markdown-only source-count generator is repeatable at [`tools/build_architecture.py`](tools/build_architecture.py) and writes [`GENERATOR_VALIDATION.md`](GENERATOR_VALIDATION.md) without overwriting this consolidated report.
 
 ## 2. Artifact inventory
 
 | Artifact | Result |
 | --- | --- |
 | [`knowledge_graph.json`](knowledge_graph.json) | Exists, valid JSON, schema `2.0.0`, 9,735 nodes / 21,454 edges |
-| [`explorer.html`](explorer.html) | Exists, self-contained, searchable, filterable, expandable hierarchy, focused relationship graph, node detail pane |
+| Interactive explorer | Retired during Markdown-only migration; the hierarchy and relationship views remain in the Markdown architecture documents and generated catalogs |
 | Architecture diagrams | Seven Mermaid diagrams now embedded in [`README.md`](README.md#diagrams); standalone `.mmd`, `.svg` and `.png` diagram artifacts are no longer maintained |
 | [`README.md`](README.md) | Updated with source authority, counts, regeneration steps, and artifact links |
 | [`../DIAGRAM_MAP.md`](../DIAGRAM_MAP.md) | Updated with the executable architecture diagram inventory |
@@ -30,10 +30,10 @@ The generated projection includes stable IDs, node types, statuses, confidence, 
 | Edge endpoint integrity | PASS — 0 dangling endpoints |
 | Parent hierarchy integrity | PASS — 0 dangling `parent_id` values |
 | Summary counts vs actual arrays | PASS |
-| Explorer embedded graph equals `knowledge_graph.json` after JSON parsing | PASS — exact equality |
+| Explorer embedded graph equals `knowledge_graph.json` after JSON parsing | Not applicable — explorer retired under Markdown-only policy |
 | Mermaid render baseline (2026-12-19) | PASS — 7/7 sources rendered before the Markdown-only migration |
 | Standalone render files | Removed on 2026-12-20 after source Mermaid was embedded in `README.md` |
-| Generated documentation file links | PASS — all checked local references resolve |
+| Generated documentation file links | Historical PASS — current repository-wide link status is tracked in the audit register |
 
 ## 4. Source-generator validation
 
@@ -43,7 +43,7 @@ One known evidence gap is retained rather than suppressed: **131 of 144 e2e-deri
 
 ## 5. Existing project health
 
-Before architecture generation, the repository health checks completed successfully on the current working tree: `pnpm install --frozen-lockfile`, `pnpm lint`, `pnpm typecheck`, and `pnpm build` passed. The full test run passed with **197 test files and 1,878 tests**, plus **1 expected failure**. The build emitted the existing Vite bundle-size warning for `index-BJdtoffq.js` (522.70 kB, gzip 148.21 kB), which is not an architecture-artifact failure.
+Before the earlier architecture generation, repository health checks completed on that working tree: `pnpm install --frozen-lockfile`, `pnpm lint`, `pnpm typecheck`, and `pnpm build` passed. The full test run passed with **197 test files and 1,878 tests**, plus **1 expected failure**. These results are dated evidence and do not certify the current post-main head. The build emitted the existing Vite bundle-size warning for `index-BJdtoffq.js` (522.70 kB, gzip 148.21 kB), which is not an architecture-artifact failure.
 
 The intentional prior test fix remains separate from architecture generation: [`../../tests/unit/database-migrations.test.ts`](../../tests/unit/database-migrations.test.ts) changes the stale annotation `BR-247..BR-254` to `BR-247..BR-248`.
 
@@ -53,6 +53,6 @@ No commit, push, deployment, application-code modification, or test-code modific
 
 ## 7. Markdown-only diagram migration (2026-12-20)
 
-The seven generated architecture diagram sources and the former master mind-map MMD source were moved into fenced Mermaid blocks in the existing Markdown documents: architecture diagrams in [`README.md`](README.md#diagrams), and the master mind map in [`../mindmap/master/MASTER_PROJECT_MINDMAP.md`](../mindmap/master/MASTER_PROJECT_MINDMAP.md#2-mind-map). The generated `.mmd`, `.svg` and `.png` files were removed. The generator now writes those diagrams into the existing Markdown README and cleans only the seven known legacy output families.
+The seven generated architecture diagram sources and the former master mind-map MMD source were moved into fenced Mermaid blocks in the existing Markdown documents: architecture diagrams in [`README.md`](README.md#diagrams), and the master mind map in [`../mindmap/master/MASTER_PROJECT_MINDMAP.md`](../mindmap/master/MASTER_PROJECT_MINDMAP.md#2-mind-map). The generated `.mmd`, `.svg` and `.png` files were removed. The standalone HTML explorer was also retired. The retained JSON graph is classified as machine-readable generator data in [`../governance/MARKDOWN_MIGRATION_REGISTER.md`](../governance/MARKDOWN_MIGRATION_REGISTER.md).
 
-The 2026-12-19 parse/render results above remain historical evidence for the pre-migration files. This change does not claim that Mermaid layout was rendered or visually reviewed after migration. The Markdown blocks are the maintained source; validate their syntax with the existing Mermaid parser workflow when regeneration is next run.
+The 2026-12-19 parse/render results above remain historical evidence for the pre-migration files. This change does not claim that Mermaid layout was rendered or visually reviewed after migration. The Markdown blocks are the maintained source; validate their syntax with the existing Mermaid parser workflow when regeneration is next run. The project-wide audit verdict remains **PARTIAL**; see [`../governance/FINAL_DOCUMENTATION_AUDIT.md`](../governance/FINAL_DOCUMENTATION_AUDIT.md).

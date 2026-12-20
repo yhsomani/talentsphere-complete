@@ -1,0 +1,29 @@
+# Documentation gap register
+
+This register separates missing documentation from missing implementation and from unverified deployment evidence. It does not convert an undocumented behavior into a product requirement.
+
+| Gap ID | Area | Description | Evidence | Severity | State | Acceptance evidence |
+| --- | --- | --- | --- | --- | --- | --- |
+| DG-001 | Traceability | 200 current API registrations have no feature/business-rule trace. | `docs/mindmap/quality/DOC_CODE_RECONCILIATION.md` | High | Open | Every endpoint has an F-/BR-/J- link or an explicit `UNMAPPED — OWNER CONFIRMATION` row |
+| DG-002 | Traceability | 29 of 33 screens have no documented-ID trace. | `docs/mindmap/quality/DOC_CODE_RECONCILIATION.md` | High | Open | Screen inventory maps route, capability, journey, and test evidence |
+| DG-003 | Traceability | 30 registered features lack source or test citation. | `docs/mindmap/quality/IMPLEMENTATION_GAPS.md:95-98` | High | Open | Feature evidence row with source path and executed test or explicit gap |
+| DG-004 | Journeys | 13 of 144 derived journeys lack executed-test evidence. | `docs/mindmap/VALIDATION_REPORT.md` | High | Unverified | Current-head browser evidence or explicit `UNVERIFIED` status |
+| DG-005 | Verification | No single current-head ledger covers source, typecheck, lint, unit, integration, security, PG, E2E, and build evidence. | `docs/quality/TESTING.md`; `docs/mindmap/quality/EXECUTION_RESULTS.json` | High | Open | One Markdown ledger naming SHA, timestamp, commands, and results |
+| DG-006 | Deployment | Hosted schema parity and restore/RLS acceptance for migrations 00056–00068 are unverified. | `docs/engineering/HOSTED_SUPABASE.md`; `docs/ARCHITECTURE.md` | High | Blocked | Owner-authorized disposable/hosted evidence and recorded target SHA |
+| DG-007 | Documentation | System-model inventory has obsolete current-looking counts. | `docs/system-model/01-inventory-and-coverage.md` | High | Open | Current counts or explicit historical banner |
+| DG-008 | Documentation | API contract section contains conflicting historical and current counts. | `docs/engineering/API_CONTRACTS.md` | High | Open | One current table plus dated historical appendix |
+| DG-009 | Authority | ADR namespaces are ambiguous. | `docs/governance/GOVERNANCE.md:C-13` | High | Owner decision | Source-qualified references and ratified convention |
+| DG-010 | Authority | SSOT and as-built architecture disagree on authentication/deployment stack. | `docs/governance/GOVERNANCE.md:C-5` | High | Owner decision | Transition statement naming intent, as-built state, and convergence conditions |
+| DG-011 | Identifiers | SSOT cites BR ranges beyond canonical registry. | `docs/governance/IDENTIFIER_INTEGRITY.md` | High | Owner decision | Semantic crosswalk or approved new IDs; no invented rules |
+| DG-012 | Links | Retained archive/history material has 154 broken local targets. | Repository-wide Markdown link audit | Medium | Open | Each link repaired, redirected to removal record, or explicitly marked historical |
+| DG-013 | Generated evidence | 72 of 656 source-like files are inventory-only; structural presence is not semantic coverage. | `docs/mindmap/quality/GRAPH_VALIDATION.md` | Medium | Documented limitation | Semantic sampling plan or explicit limitation in current reports |
+| DG-014 | PWA | Generated gap text says no service worker while code registers one. | `docs/mindmap/quality/IMPLEMENTATION_GAPS.md`; `apps/web/src/main.tsx` | High | Open | Regenerated gap view agrees with code |
+| DG-015 | Ownership | Proposed document authority and registry have unassigned owners. | `docs/governance/DOCUMENT_AUTHORITY.md`; `DOCUMENT_REGISTRY.md` | Informational | Owner decision | Ratified ownership/lifecycle metadata |
+
+## State definitions
+
+- **Open:** remediation is defined but not complete.
+- **Unverified:** the repository does not contain the evidence needed to claim completion.
+- **Blocked:** evidence requires an owner-authorized environment or product decision.
+- **Owner decision:** the documentation cannot choose between contradictory intent or identifiers.
+- **Documented limitation:** the limitation is recorded and must not be presented as coverage.
