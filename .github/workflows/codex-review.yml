@@ -1,3 +1,4 @@
+# Canonical policy: ../../AGENTS.md. Workflow permissions and review authority are subordinate to that policy.
 name: Request Codex review
 
 # Request an independent review for each PR revision and whenever its base

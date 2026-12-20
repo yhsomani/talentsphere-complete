@@ -2,6 +2,8 @@
 
 > **Status.** Dated report. It audits how the AI tools that work on this repository are instructed, coordinated, verified and measured, and records what was changed. It owns no product behavior: gaps are in `docs/governance/GAP_REGISTER.md` (GAP-262 to GAP-269) and work in `docs/governance/IMPLEMENTATION_TRACKER.md` (T-084 to T-086). Measured against `main` at `6088621` plus PR #246. An earlier draft of the baseline (59 findings over "40 PRs") could not be reproduced and was corrected after Codex's review of `7c1cf8b`.
 
+> Current authority: [repository-root AGENTS.md](../../AGENTS.md), [agent instruction index](../INDEX.md#agent-instructions-and-governance), and the current [implementation tracker](../governance/IMPLEMENTATION_TRACKER.md). This dated audit remains historical evidence; its inventory and findings must not be read as current tool configuration.
+
 ## 1. What this can and cannot change
 
 AI models cannot be changed from this repository. What can be controlled is what they read (instructions, skills, shared documents), what they can use (tools, permissions), how their work is checked (review, CI, tests) and what is measured. Everything below works at those levels.

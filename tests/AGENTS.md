@@ -1,6 +1,6 @@
 # Test suite instructions
 
-Follow the repository-root AGENTS.md; this file adds only test-specific constraints.
+Follow [repository-root AGENTS.md](../AGENTS.md); this file adds only test-specific constraints.
 
 - Unit: tests/unit; run pnpm test:unit.
 - Integration: tests/integration; run pnpm test:integration.

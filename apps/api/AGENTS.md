@@ -1,6 +1,6 @@
 # API instructions
 
-Follow the repository-root AGENTS.md; this file adds only API-specific constraints.
+Follow [repository-root AGENTS.md](../../AGENTS.md); this file adds only API-specific constraints.
 
 - Trace route registration, middleware, schemas, domain/service calls, persistence and all consumers before editing.
 - Validate untrusted request input at the route boundary using packages/contracts and existing Zod conventions.

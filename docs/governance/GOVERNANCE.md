@@ -168,7 +168,7 @@ For source-derived claims, record the exact source commit and the relevant test/
 
 This subsection extends section 6; it creates no new process or register.
 
-**Owners that are on record.** `.github/CODEOWNERS` assigns `@yhsomani` to `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` and every nested copy, `.claude/`, `.gemini/`, `.cursor/`, `.github/workflows/`, `supabase/migrations/`, `docs/engineering/CODE_REVIEW_SPEC.md`, `scripts/validate-agent-governance.mjs`, the Claude-fallback verifier and its test, `skills-lock.json` and `.github/CODEOWNERS` itself. No other document path has a CODEOWNERS entry. Accountable roles for the remaining canonical documents are an open owner decision ([`DOCUMENTATION_PHASE_STATUS.md` section 7](../history/DOCUMENTATION_PHASE_STATUS.md#7-owner-decisions-that-must-remain-open)); none is assumed here.
+**Owners that are on record (2026-12-20).** `.github/CODEOWNERS` assigns `@yhsomani` to root/nested agent instructions and adapters, `.agents/`, `.claude/`, `.gemini/`, `.cursor/`, Copilot instructions, agent workflows, migrations, CODE_REVIEW_SPEC, the agent/fallback validators and tests, skills lock, the index, governance/tracker/gap documents, code style, testing, security and operations docs, and CODEOWNERS itself. These entries request code-owner review; they do not enforce it unless the active GitHub ruleset requires code-owner approval. The observed Main ruleset is disabled as of 2026-12-20 (GAP-263); repository enforcement is an owner action. Accountable roles for other canonical documents remain an open owner decision ([DOCUMENTATION_PHASE_STATUS.md section 7](../history/DOCUMENTATION_PHASE_STATUS.md#7-owner-decisions-that-must-remain-open)).
 
 **What an agent or author must update with the change** (each row is an existing rule restated as a trigger; the owning document keeps the detail):
 
@@ -182,7 +182,7 @@ This subsection extends section 6; it creates no new process or register.
 | Two sources disagree | Add or extend a conflict row in the open-conflicts list; do not choose a side. The owner decides. | Section 1; `INDEX.md` "Authority order" |
 | A relationship or claim has no source | Label it as an inference or open question, not a fact, using the SSOT evidence classes. | `SSOT.md` "Evidence classes" |
 | A generated file is wrong | Fix the source or the generator through its own change and regenerate. Do not edit the generated file by hand. | `mindmap/DOCUMENTATION_MAP.md` section 5 |
-| An agent entry file or adapter changes | Owner approval where CODEOWNERS covers the path (`.claude/`, `.gemini/`, `.cursor/`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, nested copies; `.github/copilot-instructions.md` and `.agents/` have no entry), and keep `AGENTS.md` within the 8 KB budget that `scripts/validate-agent-governance.mjs` enforces. | `.github/CODEOWNERS`; `AGENTS.md` |
+| An agent entry file or adapter changes | Owner review is requested for paths covered by CODEOWNERS, including `.agents/`, `.claude/`, `.gemini/`, `.cursor/`, root/nested instructions, `.github/copilot-instructions.md`, agent workflows and the listed canonical governance documents. This is not enforcement unless an active ruleset requires it. Keep `AGENTS.md` within the 8 KB validator budget. | `.github/CODEOWNERS`; `AGENTS.md` |
 
 **Review cadence.** None is ratified, so none is stated. A relationship is reviewed when the row above that covers it fires; a calendar cadence needs an owner decision.
 

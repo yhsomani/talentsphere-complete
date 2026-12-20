@@ -113,6 +113,36 @@ for (let i = 0; i < agentFiles.length; i++) {
     fail(`Claude Code scoped adapter must import its sibling AGENTS.md: ${claudePath}`);
   }
 }
+const rootPolicyLink = (path) => relative(dirname(path), "AGENTS.md").replaceAll("\\", "/");
+const rootLinkedMarkdown = [
+  ...agentFiles.filter((path) => path !== "AGENTS.md"),
+  ...localClaudeFiles,
+  "GEMINI.md",
+  "docs/engineering/AUTONOMOUS_ENGINEERING_SYSTEM.md",
+  "docs/history/AGENT_TEAMWORK_2026-10.md",
+  "docs/history/AGENT_TEAMWORK_2026-10_DATA.md",
+  "docs/reports/AI_ECOSYSTEM_AUDIT_2026-12-09.md",
+  ".github/copilot-instructions.md",
+  ".cursor/rules/repository.mdc",
+  ...trackedPaths.filter((path) =>
+    (path.startsWith(".claude/agents/") || path.startsWith(".claude/commands/") ||
+     path.startsWith(".agents/skills/") || path.startsWith(".claude/skills/")) &&
+    path.endsWith(".md"),
+  ),
+];
+for (const path of [...new Set(rootLinkedMarkdown)]) {
+  const content = readFileSync(path, "utf8");
+  const target = rootPolicyLink(path);
+  if (!content.includes("](" + target + ")")) {
+    fail("Agent instruction/adapter must link to controlling root AGENTS.md: " + path + " -> " + target);
+  }
+}
+for (const path of agentFiles.filter((path) => path !== "AGENTS.md")) {
+  const content = readFileSync(path, "utf8");
+  if (!content.includes("adds only") || !content.includes("repository-root")) {
+    fail("Nested AGENTS.md must remain additive and subordinate to root policy: " + path);
+  }
+}
 const subagentFiles = trackedPaths.filter((path) => path.startsWith(".claude/agents/") && path.endsWith(".md")).sort();
 const expectedSubagents = [".claude/agents/qa-reviewer.md", ".claude/agents/security-reviewer.md"];
 if (JSON.stringify(subagentFiles) !== JSON.stringify(expectedSubagents)) {
@@ -268,6 +298,17 @@ for (const heading of ["## Scope and risk", "## Validation", "## Security, data 
   if (!prTemplate.includes(heading)) fail(`Pull request template is missing ${heading}`);
 }
 
+const agentIndex = readFileSync("docs/INDEX.md", "utf8");
+if (!agentIndex.includes("## Agent instructions and governance") || !agentIndex.includes("[Repository-root AGENTS.md](../AGENTS.md)")) {
+  fail("docs/INDEX.md must expose the canonical agent-instruction index and root policy link.");
+}
+if (agentIndex.includes("requires the `pull_request_target` event policy")) {
+  fail("docs/INDEX.md must describe the trusted workflow_run event, not pull_request_target.");
+}
+const operations = readFileSync("docs/quality/OPERATIONS.md", "utf8");
+if (/agents cannot run these operations without\\s+explicit authorization for protected build-file changes/i.test(operations)) {
+  fail("OPERATIONS.md contains a stale blanket build-file prohibition that conflicts with R0-R4 policy.");
+}
 const governanceWorkflow = readFileSync(".github/workflows/agent-governance.yml", "utf8");
 if (!governanceWorkflow.includes("pull_request:") || governanceWorkflow.includes("paths:")) {
   fail("Agent governance validation must run on every pull request so it can be required by branch protection.");

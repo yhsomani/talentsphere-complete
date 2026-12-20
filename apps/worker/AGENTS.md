@@ -1,6 +1,6 @@
 # Worker instructions
 
-Follow the repository-root AGENTS.md; this file adds only worker-specific constraints.
+Follow [repository-root AGENTS.md](../../AGENTS.md); this file adds only worker-specific constraints.
 
 - Trace job creation, claim/lease ownership, processing, retries, completion, failure and shutdown paths.
 - The durable claim cycle is in apps/worker/src/claim.ts; the stoppable worker loop is in apps/worker/src/loop.ts. Trace their callers and JobStore implementation before editing.

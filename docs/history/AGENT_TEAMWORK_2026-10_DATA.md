@@ -2,6 +2,8 @@
 
 > **Status.** History. Working files from the multi-agent repository audit of 2026-10-22 to 2026-10-24 (the route and feature extraction scripts and their JSON and text output). Not current state. Their findings were carried into the [dated audit reports](../reports/AUDITS_2026-10.md) and [repository state report](../reports/REPOSITORY_STATE_2026-10.md); current source and the [implementation tracker](../governance/IMPLEMENTATION_TRACKER.md) take precedence.
 
+> Current repository permissions and instructions are governed by the [root AGENTS.md](../../AGENTS.md); this archived working material is historical evidence only, not executable agent policy.
+
 > **Merged on 2026-11-25** from 14 files in the former `.agents/teamwork/` folder. Each file is a section headed by its old path, and its text is kept byte for byte inside a fence of five or more `~`, so relative links inside it are no longer live. To restore a file exactly: `git show 2ca2ba8:<old path> > <old path>`. Removal record: [REMOVED_FILES.md](../archive/REMOVED_FILES.md#4-merged-on-2026-11-25-second-round). The Markdown notes are in [AGENT_TEAMWORK_2026-10.md](AGENT_TEAMWORK_2026-10.md).
 
 | Section | Bytes |

@@ -1,6 +1,6 @@
 # Database migration instructions
 
-Follow the repository-root AGENTS.md; this file adds only migration-specific constraints.
+Follow [repository-root AGENTS.md](../../AGENTS.md); this file adds only migration-specific constraints.
 
 - Every SQL migration is R3, including additive and backward-compatible migrations. Obtain explicit owner approval before authoring or changing one, then obtain independent review. A general repository-improvement request is not migration approval.
 - Inspect current schema, migration history, generated types, application queries, foreign keys, indexes, triggers, policies and dependent code.

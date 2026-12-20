@@ -33,6 +33,7 @@
 - Introduce route-level lazy loading or other performance optimizations only after measuring a relevant user-facing baseline and demonstrating a regression or material benefit.
 
 The target responsibilities remain useful where implemented: routes/adapters handle transport and provider boundaries; domain modules own business rules; storage adapters hide persistence; orchestration belongs in an explicit application boundary only when the code has a real need for one.
+
 ## 4. React
 
 - functional components;

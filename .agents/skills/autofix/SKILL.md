@@ -42,11 +42,11 @@ Verify: `gh auth status`
 
 ## Workflow
 
-### Step 0: Load Repository Instructions (`AGENTS.md`)
+### Step 0: Load the canonical repository policy
 
 Before any autofix actions, search for `AGENTS.md` in the current repository and load applicable instructions.
 
-- If found, follow its risk-based permissions, validation and external-action authorization throughout the run.
+- Read [repository-root AGENTS.md](../../../AGENTS.md) and the relevant nested AGENTS.md. Root risk, authorization, validation and external-action rules control this workflow.
 - If not found, continue with default workflow.
 
 ### Step 1: Check Code Push Status

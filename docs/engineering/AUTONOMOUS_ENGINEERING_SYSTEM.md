@@ -2,7 +2,7 @@
 
 **Purpose:** record the rationale, target boundaries and known capability gaps for repository engineering automation. This is a design/rationale document, not an execution manual.
 
-**Authority:** AGENTS.md owns permissions, risk classes, approvals and merge rules. The autonomous-engineering skill owns the task procedure. CODE_REVIEW_SPEC.md owns detailed review methodology. This document must not duplicate those procedures.
+**Authority:** [repository-root AGENTS.md](../../AGENTS.md) owns permissions, risk classes, approvals and merge rules. The autonomous-engineering skill owns the task procedure. CODE_REVIEW_SPEC.md owns detailed review methodology. This document must not duplicate those procedures.
 
 ## Why this system exists
 
@@ -38,7 +38,7 @@ The repository's existing unit, integration, security, PostgreSQL and browser su
 ## Known limits and owner controls
 
 - There is no persistent autonomous dispatcher, durable task queue, background execution service or guaranteed cross-session agent wake-up. A GitHub issue assignment or mention does not prove that an originating agent/session was invoked.
-- The trusted review gate uses `pull_request_target` from the base branch, never checks out PR code, and publishes a check against the PR head. For affected public repositories, the owner must explicitly allow this event in GitHub Actions policies; GitHub's default event policy blocks it. GitHub branch protection must separately require the check; repository policy files cannot enable a ruleset by themselves.
+- The trusted review gate uses `workflow_run` after the CI workflow completes and executes from the trusted default-branch workflow; it verifies exact PR head/base evidence and never executes PR-supplied workflow code. The GitHub ruleset must separately require the check; repository policy files cannot enable a ruleset by themselves. The Main ruleset was observed as disabled on 2026-12-20 (GAP-263), so this remains a documented design with a live enforcement gap until the owner activates and verifies required checks.
 - Claude project settings provide tool-level deny/ask rules for that client only. They are defense in depth, not OS sandboxing or a universal limit for Codex, Gemini, Copilot or Cursor.
 - Live tool loading, user-level permissions, external CodeRabbit usage and third-party agent behavior require validation in those actual tools. A committed adapter is not proof that a client loaded it.
 - Secrets, repository rulesets, production access and merge authorization remain owner-controlled.

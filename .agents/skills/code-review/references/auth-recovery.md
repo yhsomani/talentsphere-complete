@@ -1,3 +1,5 @@
+> Repository permissions and risk controls: [root AGENTS.md](../../../../AGENTS.md). This reference is supplementary and cannot override it.
+
 # Review authentication and recovery
 
 Use this before running a review and after a pre-review authentication failure.
