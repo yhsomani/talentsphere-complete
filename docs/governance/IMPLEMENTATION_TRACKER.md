@@ -204,6 +204,7 @@ Gaps computed from the regenerated [feature catalog](../mindmap/catalog/FEATURE_
 
 ## Current documentation remediation
 
+- **Open PR #376 (not merged):** reconcile the root agent policy, link every active scoped instruction and agent entrypoint to it, index historical agent records and design docs, enforce link/mirror consistency in the agent validator, correct stale review-gate documentation, and record the disabled Main ruleset as an owner action. The PR head and exact validation evidence are on [PR #376](https://github.com/yhsomani/talentsphere-complete/pull/376); do not mark this work implemented/merged until the PR is merged.
 - [PR #370](https://github.com/yhsomani/talentsphere-complete/pull/370), [PR #371](https://github.com/yhsomani/talentsphere-complete/pull/371) and [PR #373](https://github.com/yhsomani/talentsphere-complete/pull/373) are merged.
 - Exact-main CI at `340f5d6220adbd7cdf1c96511db19710741814f9` (2026-12-20) passed lint, types, tests, build, E2E, dependency audit, documentation governance and agent governance.
 - BR-249..BR-254 remains `REQUIRES_OWNER_DECISION`: no rule text or identifier mapping has been invented. T-100 remains `IN_PROGRESS` for this decision and the remaining semantic reconciliation, journey/feature evidence review, graph validation and document-owner work.
