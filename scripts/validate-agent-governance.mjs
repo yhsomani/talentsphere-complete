@@ -118,6 +118,10 @@ const rootLinkedMarkdown = [
   ...agentFiles.filter((path) => path !== "AGENTS.md"),
   ...localClaudeFiles,
   "GEMINI.md",
+  "docs/engineering/AUTONOMOUS_ENGINEERING_SYSTEM.md",
+  "docs/history/AGENT_TEAMWORK_2026-10.md",
+  "docs/history/AGENT_TEAMWORK_2026-10_DATA.md",
+  "docs/reports/AI_ECOSYSTEM_AUDIT_2026-12-09.md",
   ".github/copilot-instructions.md",
   ".cursor/rules/repository.mdc",
   ...trackedPaths.filter((path) =>
