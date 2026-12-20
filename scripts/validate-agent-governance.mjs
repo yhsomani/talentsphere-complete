@@ -199,6 +199,9 @@ for (const command of ["pnpm install --frozen-lockfile", "pnpm typecheck", "pnpm
 if (!agents.includes("Definition of done") || !agents.includes("docs/quality/OPERATIONS.md") || !agents.includes("Use a topic branch; never push directly to main") || !agents.includes("one coherent outcome per PR") || !agents.includes("Ask one focused question") || !agents.includes("reversible assumption") || !agents.includes("generated output, caches")) {
   fail("AGENTS.md must define completion criteria and link the operational runbook.");
 }
+if (!agents.includes("During stabilization, no feature expansion outside owner-approved PRD §8 feature/journey IDs")) {
+  fail("AGENTS.md must enforce the owner-directed stabilization freeze until feature/journey IDs are approved.");
+}
 if (!agents.includes("prefer existing canonical documentation") || !agents.includes("Create new documents only")) {
   fail("AGENTS.md must require reuse of existing canonical documentation before creating new files.");
 }
@@ -294,6 +297,12 @@ if (!codeowners.split("\n").includes("/.github/CODEOWNERS @yhsomani")) {
   fail(".github/CODEOWNERS must assign owner review for itself.");
 }
 const prTemplate = readFileSync(".github/pull_request_template.md", "utf8");
+if (!prTemplate.includes("## Product / release scope") ||
+    !prTemplate.includes("Feature IDs (or N/A with reason):") ||
+    !prTemplate.includes("Journey IDs (or N/A with reason):") ||
+    !prTemplate.includes("owner-approved PRD §8 feature/journey IDs")) {
+  fail("Pull request template must record product/release classification and feature/journey traceability.");
+}
 for (const heading of ["## Scope and risk", "## Validation", "## Security, data and operations", "## Review and readiness"]) {
   if (!prTemplate.includes(heading)) fail(`Pull request template is missing ${heading}`);
 }

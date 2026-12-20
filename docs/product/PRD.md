@@ -113,6 +113,30 @@ These classifications describe release membership, not implementation or verific
 
 Record scope changes and their rationale in the existing product decision record and implementation tracker. A scope change must identify affected feature/journey IDs, dependencies, user outcomes, acceptance criteria, data/security/privacy implications and operational impact. Do not silently promote a proposed, parked, partial or unratified capability into GA.
 
+### Stabilization mode: freeze scope before expansion (owner direction, 2026-12-20)
+
+**Operating decision: stabilize before expanding.** Until an owner-approved release list identifies the exact feature IDs and journey IDs in PRD §8, the default work mode is stabilization, not feature expansion. Authorized work includes correcting defects, closing security/privacy gaps, proving persistence for release-scoped capabilities, completing existing critical journeys, improving reliability/accessibility/observability, and producing release evidence. New capability work outside an approved ID list is deferred unless the owner records a specific scope decision.
+
+The following capability groups are **candidate classifications**, not release membership and not a substitute for feature/journey ID mapping:
+
+| Candidate class | Capability groups from the owner direction | Release rule |
+| --- | --- | --- |
+| **A. Launch-critical candidates** | Registration, login, logout and account recovery; candidate profiles and verified work history; recruiter/organization onboarding; job creation and management; job discovery and applications; application tracking and communication; admin moderation; notifications; privacy and security controls. | Candidate for the first reliable user experience. Every included capability still needs a mapped feature ID, journey ID, implementation evidence and acceptance tests. |
+| **B. Differentiating candidates** | Verified skills, referee verification, professional trust graph, technical interviews and candidate reputation. | Do not promote automatically into the first release. Require explicit scope approval plus approved trust/scoring rules and real execution evidence where relevant. |
+| **C. Deferred candidates** | Capabilities that do not directly support the first complete and reliable candidate-to-recruiter experience. | Keep in the portfolio; do not remove or silently implement. Use the existing DEFERRED or LATER release classifications and record the decision. |
+
+**No feature-name-only scope decisions.** The exact list must be reconciled against FEATURE_REGISTRY, JOURNEY_REGISTRY, the current route/screen implementation, durability declarations, acceptance criteria, security/privacy requirements and tests. In particular, J-02, J-03 and J-04 are target journeys with documented partial coverage; their names do not prove completion. The owner-approved feature-ID/journey-ID membership list is still absent, so this classification does not declare anything GA.
+
+**Decisions already recorded (do not reopen without new evidence):**
+- Fastify and PostgreSQL are the architecture of record (ADR-017 ratifies ADR-015); the populated-database rehearsal for migration 00043 remains outstanding (T-003).
+- Brevo is the selected transactional-email provider (ADR-018); account, sender-domain DNS, credentials and staging delivery evidence remain owner steps (T-001).
+- Erasure uses a 14-day cancellation window and completion within 30 days of the request (ADR-024); the scheduled executor is recorded as built in ADR-044, while counsel review, published legal text and monitored privacy/security contacts remain outstanding (T-002).
+- Oracle staging, one API replica, nightly backups and a monthly restore drill are the selected operating direction (ADR-025); initial staging deployment and the first restore drill remain outstanding (T-004).
+- The launch business model is free-only (ADR-027); paid checkout is not a launch dependency and must not be simulated as available.
+- Self-hosted Judge0 CE is the selected code-execution direction (ADR-021); the isolated runner host and adapter remain outstanding. Scoring must remain unavailable until a real isolated executor is provisioned and verified. Referee/trust-score semantics remain owner-gated where ADR-021 says so.
+
+A stabilization review must report each remaining item as implemented, verified, blocked, deferred or owner-gated. A green CI run is not a production-readiness decision. The release acceptance evidence is controlled by [OPERATIONS.md §8](../quality/OPERATIONS.md#8-release).
+
 ### Release planning hierarchy
 
 Use this practical delivery hierarchy:
@@ -167,4 +191,4 @@ The canonical 173-feature register and status/dependency metadata live in `FEATU
 
 ## 12. Product Acceptance
 
-A product increment is accepted only when the user outcome, journey, security/privacy constraints, accessibility behavior, operational readiness and measurable acceptance criteria are satisfied.
+A product increment is accepted only when the user outcome, journey, security/privacy constraints, accessibility behavior, operational readiness and measurable acceptance criteria are satisfied. Release go/no-go evidence is recorded in [OPERATIONS.md §8](../quality/OPERATIONS.md#8-release); implementation, verification and release approval remain separate statuses.
