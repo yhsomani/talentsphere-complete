@@ -1,7 +1,7 @@
 # Stabilization work-package packet: WP-01 and release-scope reconciliation
 
 > **Status:** Proposed implementation/control packet, not founder approval.
-> **Latest repository baseline:** `main` at `d63153653c4861bfe6d985731455b3f611c03cea` (2026-12-20, after PR #393). Earlier application-source checkpoints remain dated source reviews; latest workflow evidence is summarized in §1.3.
+> **Latest repository baseline:** `main` at `2ad1143bb934a65b482263ab1faca51738b447d6` (2026-12-21, after PR #397). Earlier application-source checkpoints remain dated source reviews; the current workflow evidence is summarized in §1.4.
 > **Authority:** PRD §8 owns release membership; FEATURE_REGISTRY owns feature IDs; JOURNEY_REGISTRY owns journey identities and contracts; IMPLEMENTATION_TRACKER owns task status; OPERATIONS §8 owns release acceptance evidence; GitHub ruleset settings determine actual merge enforcement.
 
 ## 1. Purpose and non-goals
@@ -48,6 +48,18 @@ The latest main commit at this snapshot is `d63153653c4861bfe6d985731455b3f611c0
 PR #393 has no submitted GitHub review records. The Codex review attempt failed because the review usage limit was reached; this is not an independent review. The repository's Main ruleset remains disabled and `main` reports `protected: false` (issue [#388](https://github.com/yhsomani/talentsphere-complete/issues/388)). The AI Gateway fallback remains blocked by the missing owner-configured `AI_GATEWAY_MODEL` variable (issue [#390](https://github.com/yhsomani/talentsphere-complete/issues/390)). These are separate from the proposed WP-01 settings procedure and owner action.
 
 This evidence refresh does not ratify release membership, complete a review, change work-item statuses or prove staging/production acceptance.
+
+## 1.4 Latest main after PR #397 (2026-12-21)
+
+Main advanced to `2ad1143bb934a65b482263ab1faca51738b447d6` through the documentation-only merge of PR #397. This supersedes the repository-baseline metadata in §1.3; the earlier source checkpoints and PR #393 evidence remain dated historical records.
+
+- The documentation governance workflow completed successfully on this SHA: [run 50667812620](https://github.com/yhsomani/talentsphere-complete/actions/runs/50667812620).
+- Agent governance validation completed successfully on this SHA: [run 50667812603](https://github.com/yhsomani/talentsphere-complete/actions/runs/50667812603).
+- Main CI [run 50667812511](https://github.com/yhsomani/talentsphere-complete/actions/runs/50667812511) was still `in_progress` when queried. Do not report this baseline as a full CI pass.
+- The GitHub branch API still reports `main` as `protected: false`. WP-01 remains blocked until the owner/admin configures and verifies the Main ruleset.
+- The tracked documentation tree contains 223 files under `docs/` (205 Markdown/MDX) and 242 Markdown/MDX files repository-wide; the exact method is in [DOCUMENTATION_INVENTORY.md](../governance/DOCUMENTATION_INVENTORY.md).
+
+This refresh changes no approved feature/journey scope, business rules, database migrations, production configuration or deployment state. PRD §8 remains in stabilization mode; the exact owner-approved GA F-ID/J-ID list has not been recorded. CI and documentation checks do not close the owner-controlled staging, legal, database-rehearsal, provider-delivery, restore or independent-review gates.
 
 ## 2. WP-01 — Main ruleset configuration specification
 

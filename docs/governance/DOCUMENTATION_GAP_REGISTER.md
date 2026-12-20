@@ -1,6 +1,6 @@
 # Documentation gap register
 
-This register separates missing documentation from missing implementation and from unverified deployment evidence. It does not convert an undocumented behavior into a product requirement.
+This register separates missing documentation from missing implementation and from unverified deployment evidence. It does not convert an undocumented behavior into a product requirement. Counts below come from the cited audit or generated snapshots; unless a row names a fresh source revision, do not present them as current measurements. Rerun the relevant structural/generation checks before closing a count-based gap.
 
 | Gap ID | Area | Description | Evidence | Severity | State | Acceptance evidence |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -15,7 +15,7 @@ This register separates missing documentation from missing implementation and fr
 | DG-009 | Authority | ADR namespaces are ambiguous. | `docs/governance/GOVERNANCE.md:C-13` | High | Owner decision | Source-qualified references and ratified convention |
 | DG-010 | Authority | SSOT and as-built architecture disagree on authentication/deployment stack. | `docs/governance/GOVERNANCE.md:C-5` | High | Owner decision | Transition statement naming intent, as-built state, and convergence conditions |
 | DG-011 | Identifiers | SSOT cites BR ranges beyond canonical registry. | `docs/governance/IDENTIFIER_INTEGRITY.md` | High | Owner decision | Semantic crosswalk or approved new IDs; no invented rules |
-| DG-012 | Links | Retained archive/history material has 154 broken local targets. | Repository-wide Markdown link audit | Medium | Open | Each link repaired, redirected to removal record, or explicitly marked historical |
+| DG-012 | Links | Retained archive/history material had 154 broken local targets in the 2026-12-19 audit; current count has not been rerun at main `2ad1143bb934a65b482263ab1faca51738b447d6`. | Repository-wide Markdown link audit (2026-12-19 snapshot) | Medium | Open | Each link repaired, redirected to removal record, or explicitly marked historical |
 | DG-013 | Generated evidence | 72 of 656 source-like files are inventory-only; structural presence is not semantic coverage. | `docs/mindmap/quality/GRAPH_VALIDATION.md` | Medium | Documented limitation | Semantic sampling plan or explicit limitation in current reports |
 | DG-014 | PWA | Generated gap text said no service worker while code registers one. | `docs/mindmap/quality/IMPLEMENTATION_GAPS.md`; `apps/web/src/main.tsx`; `apps/web/public/sw.js` | High | Complete — documentation remediation | Gap view now records production registration, cached app-shell behavior, API bypass, and remaining offline-sync limitation |
 | DG-015 | Ownership | Proposed document authority and registry have unassigned owners. | `docs/governance/DOCUMENT_AUTHORITY.md`; `DOCUMENT_REGISTRY.md` | Informational | Owner decision | Ratified ownership/lifecycle metadata |

@@ -1,22 +1,27 @@
 # Documentation inventory
 
-**Audit date:** 2026-12-19
-**Audit branch:** `docs/complete-architecture-artifacts`
-**Scope:** tracked repository documentation, generated documentation views, diagrams, graph datasets, governance references, and tooling that reads or writes them.
+**Audit date:** 2026-12-21
+**Audit branch:** `main`
+**Source commit:** `2ad1143bb934a65b482263ab1faca51738b447d6`
+**Source tree:** `60b35e802e16df7f852a7075c94d98a3053d03f5`
+**Scope:** tracked repository documentation, generated documentation views, diagrams, graph datasets, governance references, and tooling that reads or writes them. Counts below come from the recursive Git tree, not an untracked working-directory scan.
 
 ## Inventory counts
 
 | Scope | Count | Measurement |
 | --- | ---: | --- |
-| Tracked Markdown/MDX files | 233 | `find . -type f \( -name '*.md' -o -name '*.mdx' \)` excluding `.git` and `node_modules` |
-| Markdown files under `docs/` | 196 | Recursive filesystem inventory |
-| Documentation files under `docs/` | 238 | All files under `docs/`, including CSV/JSON/graph artifacts |
-| Standalone SVG files under `docs/` | 7 | Architecture render derivatives targeted for Markdown migration |
-| Standalone MMD files under `docs/` | 8 | Seven architecture sources plus master mind map source |
-| Machine-readable graph/inventory JSON datasets | 6 | Active generator inputs or evidence snapshots; see migration register |
-| Documentation directories | 20+ | `docs/` subdirectories, including architecture, engineering, governance, quality, mindmap, reports, history, and archive |
+| Tracked Markdown/MDX files | 242 | Recursive Git tree at `2ad1143bb934a65b482263ab1faca51738b447d6`; all repository paths |
+| Markdown files under `docs/` | 205 | Tracked `.md` / `.mdx` paths under `docs/` |
+| Tracked documentation files under `docs/` | 223 | All tracked files under `docs/`, across the extensions below |
+| JSON files under `docs/` | 6 | Machine-readable graph, inventory, or evidence data |
+| Python files under `docs/` | 7 | Documentation tooling and generators |
+| CSV files under `docs/` | 2 | Machine-readable documentation data |
+| DOT files under `docs/` | 1 | Graph source |
+| MJS files under `docs/` | 2 | Documentation tooling |
+| Standalone SVG / MMD / PNG files under `docs/` | 0 / 0 / 0 | No such tracked files in this Git tree |
+| Tracked documentation directory entries | 28 | Directory entries below `docs/` in the recursive tree |
 
-Counts are repository measurements at the audit baseline. Dated counts in older reports are historical snapshots and do not override this inventory.
+Counts are repository measurements at the exact source commit above. The 2026-12-19 filesystem inventory reported 238 files under `docs/` and 233 Markdown/MDX files repository-wide using a different working-directory method; those values are retained as a historical snapshot and are not directly comparable to this tracked-Git-tree count. Re-run the same Git-tree method before refreshing these numbers. Dated counts in older reports do not override this inventory.
 
 ## Authority and lifecycle map
 
