@@ -2,7 +2,7 @@
 """Usage: python3 -I docs/mindmap/tools/mermaid_master.py <workdir>   (workdir = extract.py output; run generate.py first)
 
 Builds the MASTER mind map as Mermaid only (no images):
-  master/MASTER_PROJECT_MINDMAP.mmd      rich `mindmap`: root -> 20 branches -> sub-branches -> items (status emoji prefix)
+  section 2 of MASTER_PROJECT_MINDMAP.md   rich Mermaid mindmap: root -> 20 branches -> sub-branches -> items (status emoji prefix)
   master/MASTER_PROJECT_DIAGRAMS.md      overview flowchart (hub, branches, cross-connection chain) + one colour-coded flowchart per zone
 Every label is computed from master/MASTER_PROJECT_GRAPH.json, features/COMPLETE_FEATURE_INVENTORY.json or the extractor's aux.json.
 """
@@ -342,7 +342,7 @@ doc = f"""# Master Diagrams (Mermaid)
 
 The master mind map as Mermaid only, generated from the graph by `tools/mermaid_master.py`. Every item is a node or a count of nodes in [`MASTER_PROJECT_GRAPH.json`](MASTER_PROJECT_GRAPH.json).
 
-- **Master mind map** (20 branches, sub-branches): [`MASTER_PROJECT_MINDMAP.mmd`](MASTER_PROJECT_MINDMAP.mmd), embedded in [`MASTER_PROJECT_MINDMAP.md`](MASTER_PROJECT_MINDMAP.md).
+- **Master mind map** (20 branches, sub-branches): embedded in section 2 of [`MASTER_PROJECT_MINDMAP.md`](MASTER_PROJECT_MINDMAP.md).
 - **One detail mind map per branch** (every item, with status): section 3 below.
 - **Overview flowchart** (hub to zones to branches) and **cross-connection chain**: sections 1 and 2.
 - Zone colours: blue = product and experience, purple = application and logic, teal = data, platform and quality, orange = APIs.
