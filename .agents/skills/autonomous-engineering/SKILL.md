@@ -88,6 +88,22 @@ Before creating a file, state the gap in the plan: why existing documents are un
 
 For diagrams and maps, embed Mermaid source in the relevant existing Markdown document. Do not create standalone documentation `.mmd` or `.svg` diagram files or rendered diagram exports. Machine-readable graph data may retain its required data format; it is not a substitute for the human-readable Markdown diagram.
 
+## Semantic deduplication (mandatory; reasoning only)
+
+When a task adds, edits, moves, merges or removes documentation, apply the manual procedure and five overlap classes in [GOVERNANCE.md §2](../../../docs/governance/GOVERNANCE.md#manual-semantic-deduplication-required). Read the complete context and authority of every candidate before deciding.
+
+Execution checklist:
+1. Discover candidate overlaps with ordinary search or direct reading; treat results only as leads.
+2. Compare meaning, scope, actors, conditions, constraints, exceptions, state transitions, consequences, authority and evidence.
+3. Classify each as exact duplicate, semantic duplicate, partial overlap, contradiction or intentional repetition.
+4. Consolidate only shared meaning into the existing canonical owner; preserve every unique detail, ID, provenance and audience-specific instruction.
+5. For contradictions, preserve both statements and route the decision to the existing owner/conflict record.
+6. Check links, anchors, code/test/generator path dependencies, agent adapters, host mirrors, templates and historical references before changing paths.
+7. Re-read the result and verify meaning, approval boundaries and evidence status were not weakened or lost.
+8. Describe material dispositions and unresolved decisions in the existing PR; do not create a new dedup register.
+
+Never use similarity scores, embeddings, fuzzy matching, MinHash, Jaccard or thresholds to determine equivalence. Never implement semantic matching, rewriting or deletion in code, generators, CI or validators. Structural tools remain structural. Preserve deliberate host mirrors, adapters, generated views, templates, contextual summaries, snapshots, archives and proposals. Do not delete a file merely because it was mapped or appears redundant; require authorized removal and a verified preservation/dependency review.
+
 ## Knowledge and handoff
 
 Update existing canonical owners only:
