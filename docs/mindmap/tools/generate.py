@@ -455,9 +455,15 @@ for bid, title, art, kids in branches:
     for k in kids:
         mmd.append(f'      {mm(k, 80)}')
 mindmap_text = '\n'.join(mmd) + '\n'
-if not os.path.exists(os.path.join(OUT, 'master', 'MASTER_PROJECT_MINDMAP.mmd')):
-    w('master/MASTER_PROJECT_MINDMAP.mmd', mindmap_text)
-mindmap_text = read(os.path.join(OUT, 'master', 'MASTER_PROJECT_MINDMAP.mmd'))
+master_path = os.path.join(OUT, 'master', 'MASTER_PROJECT_MINDMAP.md')
+if os.path.exists(master_path):
+    existing_lines = read(master_path).splitlines()
+    section_start = next((i for i, line in enumerate(existing_lines) if line.startswith('## 2. Mind map')), -1)
+    fence = chr(96) * 3
+    diagram_start = next((i for i in range(section_start + 1, len(existing_lines)) if existing_lines[i].strip() == fence + 'mermaid'), -1) if section_start >= 0 else -1
+    diagram_end = next((i for i in range(diagram_start + 1, len(existing_lines)) if existing_lines[i].strip() == fence), -1) if diagram_start >= 0 else -1
+    if diagram_start >= 0 and diagram_end > diagram_start:
+        mindmap_text = '\n'.join(existing_lines[diagram_start + 1:diagram_end]).rstrip() + '\n'
 
 # aggregated type-level cross connection graph
 agg_edges = collections.Counter()
@@ -1443,7 +1449,7 @@ checks.append(('Mind map text is structurally valid (indent tree, sanitised labe
 _mm = json.load(open(f'{os.path.dirname(SCR)}/mmtest/mm_out.json')) if os.path.exists(f'{os.path.dirname(SCR)}/mmtest/mm_out.json') else None
 _dt = json.load(open(f'{os.path.dirname(SCR)}/mmtest/dot_out.json')) if os.path.exists(f'{os.path.dirname(SCR)}/mmtest/dot_out.json') else None
 if _mm:
-    checks.append(('Every Mermaid diagram parses (mermaid 11.4.1 `parse`, all .md/.mmd files)', _mm['bad'] == 0, f"{_mm['ok']} diagrams ok, {_mm['bad']} failed; parsed, not rendered"))
+    checks.append(('Every Mermaid diagram parses (Mermaid 11.4.1 parser, Markdown files only)', _mm['bad'] == 0, f"{_mm['ok']} diagrams ok, {_mm['bad']} failed; parsed, not rendered"))
 if _dt:
     checks.append(('DOT file parses and matches the graph (dotparser)', _dt['nodes'] == len(nodes) and _dt['edges'] == len(edges), f"{_dt['nodes']} nodes, {_dt['edges']} edges vs graph {len(nodes)}/{len(edges)}; not laid out by Graphviz"))
 _led = json.load(open(os.path.join(OUT, 'master', 'ID_LEDGER.json'))) if os.path.exists(os.path.join(OUT, 'master', 'ID_LEDGER.json')) else None
@@ -1542,7 +1548,7 @@ All numbers are computed from the generated graph (`master/MASTER_PROJECT_GRAPH.
 - Response shapes, request field-level validation, per-column constraints, RLS policy semantics and data retention rules are not extracted (see the evidence in migrations and contracts).
 - Feature-flag gating is not extracted: the routes in `apps/api/src/parked.ts` (one list per `PARKED_FEATURES` flag; each answers 404 while its flag is off) are shown with their ordinary status, and `env_gated` only records a `NODE_ENV` development check. Read `parked.ts` for which routes are reachable by default.
 - `TESTED_BY` is textual and path-level, so `HIGH` on an endpoint or rule means "a linked test file passed", not "an assertion covers this exact behaviour". `IMPLEMENTS` relies on code citing a documented ID.
-- Mermaid diagrams are checked with the Mermaid 11.4.1 parser and the DOT file with a DOT parser (VALIDATION_REPORT), from a throwaway directory outside the repository. This run parsed them; it did not render or lay them out, so very large diagrams may still need a layout engine tuned for size. The lossless forms are the JSON and DOT.
+- Mermaid diagrams are checked with the Mermaid 11.4.1 parser and the DOT file with a DOT parser (VALIDATION_REPORT), from a throwaway directory outside the repository. This run parsed them; it did not render or lay them out, so very large diagrams may still need a layout engine tuned for size. Machine-readable graph data remains in JSON and DOT; human-readable diagrams are embedded in Markdown.
 
 ## Remaining unknowns
 
@@ -1566,7 +1572,7 @@ Start with [`master/MASTER_PROJECT_MINDMAP.md`](master/MASTER_PROJECT_MINDMAP.md
 
 | Path | Contents |
 | --- | --- |
-| `master/MASTER_PROJECT_MINDMAP.md` / `.mmd` | **Master mind map (Mermaid)**: 20 branches in three zones, legend, type-level cross-connection graph, module table |\n| `master/MASTER_PROJECT_DIAGRAMS.md` | Mermaid only: hub/zone overview flowchart, cross-connection chain, and one detail mind map per branch (every item, with status emoji) |
+| `master/MASTER_PROJECT_MINDMAP.md` | **Master mind map (Mermaid)**: 20 branches in three zones, legend, type-level cross-connection graph, module table; diagram source is embedded in this document |\n| `master/MASTER_PROJECT_DIAGRAMS.md` | Mermaid only: hub/zone overview flowchart, cross-connection chain, and one detail mind map per branch (every item, with status emoji) |
 | `master/MASTER_PROJECT_GRAPH.json` | **The master graph, the one canonical dataset**: {len(nodes):,} code and documentation nodes and {len(edges):,} typed edges from this script, plus the feature-hierarchy layer that `tools/catalog.py` adds (nodes and edges with `layer: feature-hierarchy`; counts in `catalog/GRAPH_VALIDATION.md`), and the document-structure layer that `tools/docgraph.py` adds (`DOC` and `SEC` nodes for every tracked Markdown file and heading, with `CONTAINS`, `NEXT_SECTION`, `LINKS_TO`, `DEFINES` and `REFERENCES` edges carrying `layer: document-structure`, a source file and a line; it asserts no authority, lifecycle, supersession or conflict, which stay in the prose registers) |
 | `master/MASTER_PROJECT_GRAPH.dot` | The code and documentation graph for Graphviz (without the feature-hierarchy layer) |
 | `catalog/` | **Feature catalog**: hierarchy PROJECT → APPLICATION → MODULE → MAJOR → MINOR → SUB → SMALL → TINY → NANO, one file per application (split into parts when large) with a section, Mermaid maps and a row per node for every module, plus journey, data-flow, API dependency, database, state, test-traceability and validation views, all generated from the graph |

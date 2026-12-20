@@ -37,6 +37,9 @@
 - [ ] Canonical docs and indexes updated
 - [ ] Gap register / implementation tracker updated where relevant
 - [ ] No documentation claim exceeds code evidence
+- [ ] No unnecessary documentation files added; existing canonical documents were reused
+- [ ] For every new documentation file: explain why existing documents are unsuitable, define audience/lifecycle/owner, and add index/navigation links
+- [ ] Human-readable diagrams are embedded in Markdown; no standalone documentation .mmd/.svg diagram files or rendered exports added
 
 ## Review and readiness
 

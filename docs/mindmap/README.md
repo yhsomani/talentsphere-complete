@@ -8,7 +8,7 @@ Start with [`master/MASTER_PROJECT_MINDMAP.md`](master/MASTER_PROJECT_MINDMAP.md
 
 | Path | Contents |
 | --- | --- |
-| `master/MASTER_PROJECT_MINDMAP.md` / `.mmd` | **Master mind map (Mermaid)**: 20 branches in three zones, legend, type-level cross-connection graph, module table |
+| `master/MASTER_PROJECT_MINDMAP.md` | **Master mind map (Mermaid)**: 20 branches in three zones, legend, type-level cross-connection graph, module table; Mermaid source is embedded in the Markdown file |
 | `master/MASTER_PROJECT_DIAGRAMS.md` | Mermaid only: hub/zone overview flowchart, cross-connection chain, and one detail mind map per branch (every item, with status emoji) |
 | `master/MASTER_PROJECT_GRAPH.json` | **The master graph, the one canonical dataset**: 2,977 code and documentation nodes and 7,843 typed edges from this script, plus the feature-hierarchy layer that `tools/catalog.py` adds (nodes and edges with `layer: feature-hierarchy`; counts in `catalog/GRAPH_VALIDATION.md`), and the document-structure layer that `tools/docgraph.py` adds (`DOC` and `SEC` nodes for every tracked Markdown file and heading, with `CONTAINS`, `NEXT_SECTION`, `LINKS_TO`, `DEFINES` and `REFERENCES` edges carrying `layer: document-structure`, a source file and a line; it asserts no authority, lifecycle, supersession or conflict, which stay in the prose registers) |
 | `master/MASTER_PROJECT_GRAPH.dot` | The code and documentation graph for Graphviz (without the feature-hierarchy layer) |
@@ -42,7 +42,7 @@ Statuses: IMPLEMENTED, PARTIALLY_IMPLEMENTED, NOT_IMPLEMENTED, BROKEN, MOCKED, U
 
 ## Method
 
-Python scripts in `tools/` (standard library only) that read the repository and write only to `docs/mindmap/`: `extract.py` parses route registrations, handler bodies, `durability.ts`, `core-store.ts`, `App.tsx`, page and component source, domain exports, contract schemas, migrations, test files and workflows; `enrich.py` applies the ID ledger, adds the documented F-/J-/BR- entities and attaches test results; `generate.py` and `mermaid_master.py` write every artifact. See VALIDATION_REPORT for checks.
+Python scripts in `tools/` (standard library only) read the repository and write only to `docs/mindmap/`: `extract.py` parses route registrations, handler bodies, application source, domain exports, contracts, migrations, tests and workflows; `enrich.py` applies the ID ledger, adds documented F-/J-/BR- entities and attaches test results; `generate.py` and `mermaid_master.py` update the Markdown diagrams and generated views. See VALIDATION_REPORT for checks.
 
 ## Limits
 
@@ -57,8 +57,8 @@ W=$(mktemp -d)                                                   # any directory
 python3 -I docs/mindmap/tools/extract.py "$W"
 python3 -I docs/mindmap/tools/enrich.py "$W" [RESULTS_DIR]     # RESULTS_DIR optional, see below
 python3 -I docs/mindmap/tools/generate.py "$W"
-python3 -I docs/mindmap/tools/mermaid_master.py "$W"          # master mind map + per-branch Mermaid diagrams
-python3 -I docs/mindmap/tools/generate.py "$W"                # again, so the master map embeds the rich mind map
+python3 -I docs/mindmap/tools/mermaid_master.py "$W"          # updates the Mermaid block in MASTER_PROJECT_MINDMAP.md and writes the detail diagrams
+python3 -I docs/mindmap/tools/generate.py "$W"                # again, preserving the rich Markdown mind-map block
 python3 -I docs/mindmap/tools/catalog.py "$W"                 # last: feature hierarchy into the graph + catalog/ views; exits non-zero if validation fails
 python3 -I docs/mindmap/tools/docgraph.py                  # after catalog.py: document-structure layer (documents, sections, links, identifier citations)
 pnpm exec prettier --write --ignore-path /dev/null docs/mindmap/master/MASTER_PROJECT_GRAPH.json docs/mindmap/master/ID_LEDGER.json   # the committed JSON is Prettier-formatted

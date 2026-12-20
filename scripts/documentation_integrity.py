@@ -16,6 +16,8 @@ from typing import Any
 from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parent.parent
+FORBIDDEN_DIAGRAM_SUFFIXES = {'.mmd', '.svg'}
+
 LIFECYCLE_STATES = {
     "CURRENT", "PROPOSED", "APPROVED", "SUPERSEDED",
     "HISTORICAL", "GENERATED", "DEPRECATED", "UNVERIFIED",
@@ -155,6 +157,19 @@ def local_link_issues(root: Path, markdown_path: Path, markdown: str) -> list[st
     return issues
 
 
+
+def standalone_diagram_files(root: Path) -> list[str]:
+    """Return standalone Mermaid source/render files under docs; diagrams belong in .md."""
+    docs = root / "docs"
+    if not docs.is_dir():
+        return []
+    return sorted(
+        path.relative_to(root).as_posix()
+        for path in docs.rglob("*")
+        if path.is_file() and path.suffix.lower() in FORBIDDEN_DIAGRAM_SUFFIXES
+    )
+
+
 def audit(root: Path, strict_links: bool = False) -> dict[str, Any]:
     errors: list[str] = []
     warnings: list[str] = []
@@ -165,6 +180,11 @@ def audit(root: Path, strict_links: bool = False) -> dict[str, Any]:
             total_bytes += path.stat().st_size
         except OSError as exc:
             errors.append(f"cannot stat {path}: {exc}")
+
+    for path in standalone_diagram_files(root):
+        errors.append(
+            f"standalone documentation diagram must be embedded in Markdown: {path}"
+        )
 
     registry_file = root / REGISTRY_PATH
     authority_file = root / AUTHORITY_PATH
@@ -247,8 +267,8 @@ def audit(root: Path, strict_links: bool = False) -> dict[str, Any]:
         "schema_version": 1,
         "source_commit": source_commit(root),
         "scope": (
-            "document registry structure and local link targets; does not validate "
-            "semantic agreement, implementation claims, approval or test coverage"
+            "document registry structure, local links and Markdown-only diagram policy; "
+            "does not validate semantic agreement, implementation claims, approval or test coverage"
         ),
         "inventory": {
             "markdown_files": len(files),

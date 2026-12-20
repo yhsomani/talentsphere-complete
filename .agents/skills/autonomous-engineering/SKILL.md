@@ -76,6 +76,16 @@ For each verified finding: reproduce it, fix the root cause, add regression cove
 - The author owns the fix on the same PR branch where possible. Re-review the full affected diff on the new exact head/base. Close an issue only after the reviewer verifies its acceptance criteria.
 - Never approve any PR. Merge only under CODE_REVIEW_SPEC.md Merge gates: implementing agent only, ready PR, CI and required checks green, independent review gate passed, no unresolved threads, no R3/R4 change lacking owner approval, all on the exact head and base. Reviewers never merge.
 
+## Documentation minimisation
+
+Default to editing the existing canonical document, not creating another file. Before adding documentation, inspect `docs/INDEX.md`, the relevant canonical owner and nearby existing material. Consolidate or link rather than duplicate.
+
+Create a new document only when the user explicitly requests a separate file, a fixed-path/platform requirement mandates it, or the subject has a genuinely distinct durable purpose, audience, ownership boundary or lifecycle that cannot reasonably live in an existing document. Do not create scratch plans, progress logs, completion reports, checklists, indexes or registers merely for convenience when an existing document, tracker, PR description or issue can hold the information.
+
+Before creating a file, state the gap in the plan: why existing documents are unsuitable, the intended audience and lifecycle, and the canonical owner/location. When justified, add its navigation/reference in the same change. Preserve existing information; do not delete or archive documents merely to reduce file count.
+
+For diagrams and maps, embed Mermaid source in the relevant existing Markdown document. Do not create standalone documentation `.mmd` or `.svg` diagram files or rendered diagram exports. Machine-readable graph data may retain its required data format; it is not a substitute for the human-readable Markdown diagram.
+
 ## Knowledge and handoff
 
 Update existing canonical owners only:
