@@ -79,6 +79,9 @@ jobs:
       - name: Verify trusted Claude fallback artifact binding
         run: node --test scripts/tests/verify-claude-fallback-artifact.test.mjs
 
+      - name: Verify Codex usage-limit signal binds exact head and base
+        run: node --test scripts/tests/verify-codex-usage-limit-signal.test.mjs
+
       - name: Verify trusted AI Gateway fallback artifact binding
         run: node --test scripts/tests/verify-gateway-fallback-artifact.test.mjs
 

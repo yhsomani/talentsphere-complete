@@ -1,10 +1,10 @@
 # Canonical policy: ../../AGENTS.md. Workflow permissions and review authority are subordinate to that policy.
 name: Claude fallback review
 
-# Codex is the primary reviewer. Claude runs only after an explicit Codex
-# usage-limit comment for the exact current PR head. It listens for the limit
-# comment and for completion of the Codex request workflow to handle event
-# ordering. This is a read-only, lower-independence fallback and never edits.
+# Codex is the primary reviewer. Claude runs only after a Codex usage-limit
+# comment explicitly names the exact current head and base SHAs. SHA-less,
+# stale or ambiguous signals are blocked; the PR's current SHA is never inferred
+# from a generic usage-limit notice. This fallback is read-only and never edits.
 #
 # The review policy is read from the immutable PR base commit, not from the
 # untrusted PR head. The code under review is checked out at the exact head SHA.
@@ -45,7 +45,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - name: Resolve the exact PR head/base and correlate Codex's SHA-less limit signal
+      - name: Resolve PR head/base and require an exact SHA-bound Codex limit signal
         id: pr
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -65,8 +65,6 @@ jobs:
           echo "pr_number=$PR" >> "$GITHUB_OUTPUT"
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
           echo "base_sha=$base_sha" >> "$GITHUB_OUTPUT"
-          echo "signal_sha=$sha" >> "$GITHUB_OUTPUT"
-          echo "signal_base_sha=$base_sha" >> "$GITHUB_OUTPUT"
 
           if [ "$TRIGGER" = "workflow_run" ] && { [ "$WORKFLOW_HEAD_SHA" != "$sha" ] || [ "$WORKFLOW_BASE_SHA" != "$base_sha" ]; }; then
             echo "run=false" >> "$GITHUB_OUTPUT"
@@ -109,67 +107,47 @@ jobs:
 
           signal_user=$(jq -r '.user.login // ""' <<<"$signal")
           signal_body=$(jq -r '.body // ""' <<<"$signal")
-          signal_time=$(jq -r '.created_at // ""' <<<"$signal")
           signal_id=$(jq -r '.id // 0' <<<"$signal")
-          if [ "$signal_user" != "chatgpt-codex-connector[bot]" ] || ! grep -qi "usage limits" <<<"$signal_body" || [ -z "$signal_time" ] || [ "$signal_id" = "0" ]; then
+          if [ "$signal_user" != "chatgpt-codex-connector[bot]" ] || ! grep -qi "usage limits" <<<"$signal_body" || [ "$signal_id" = "0" ]; then
             echo "run=false" >> "$GITHUB_OUTPUT"
             echo "::warning::Fallback ignored: the event is not an explicit Codex usage-limit signal." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
 
-          request_marker="<!-- codex-review-request:${sha}:${base_sha} -->"
-          codex_state=""
-          request_comment=""
-          # The limit notice can precede the exact head/base request marker.
-          # Wait briefly, and bind it to a failed state for this exact head.
-          for attempt in $(seq 1 12); do
-            current=$(gh api "repos/${REPO}/pulls/${PR}")
-            current_head=$(jq -r .head.sha <<<"$current" | tr '[:upper:]' '[:lower:]')
-            current_base=$(jq -r .base.sha <<<"$current" | tr '[:upper:]' '[:lower:]')
-            if [ "$current_head" != "$sha" ] || [ "$current_base" != "$base_sha" ]; then
-              echo "run=false" >> "$GITHUB_OUTPUT"
-              echo "::warning::Claude fallback skipped: PR head/base changed while resolving the usage-limit signal." | tee -a "$GITHUB_STEP_SUMMARY"
-              exit 0
-            fi
-
-            comments=$(gh api --paginate "repos/${REPO}/issues/${PR}/comments" --jq '.[]')
-            request_comment=$(jq -s --arg marker "$request_marker" '
-              [ .[] | select(.user.login == "github-actions[bot]") | select((.body // "") | contains($marker)) ] | last // null
-            ' <<<"$comments")
-            codex_state=$(jq -s --arg sha "$sha" --argjson signal_id "$signal_id" '
-              [ .[]
-                | select(.user.login == "chatgpt-codex-connector[bot]")
-                | . as $comment
-                | select($comment.id < $signal_id)
-                | ($comment.body // "") as $body
-                | (try ($body | capture("codex-review-state:v1 (?<state>\\{[^\\n]+\\})").state | fromjson) catch null) as $state
-                | select($state != null)
-                | select($state.code_review.commit_sha == $sha)
-                | select($state.code_review.status == "failed")
-                | {created_at:($comment.updated_at // $comment.created_at), state:$state}
-              ] | last // null
-            ' <<<"$comments")
-
-            if [ "$request_comment" != "null" ] && [ "$codex_state" != "null" ]; then
-              state_time=$(jq -r '.created_at' <<<"$codex_state")
-              signal_epoch=$(date -u -d "$signal_time" +%s)
-              state_epoch=$(date -u -d "$state_time" +%s)
-              delta=$((signal_epoch - state_epoch))
-              [ "$delta" -lt 0 ] && delta=$(( -delta ))
-              if [ "$delta" -le 900 ]; then break; fi
-              codex_state=""
-            fi
-            if [ "$attempt" -lt 12 ]; then sleep 5; fi
-          done
-
-          if [ "$request_comment" = "null" ] || [ -z "$codex_state" ] || [ "$codex_state" = "null" ]; then
+          if ! CODEX_USAGE_LIMIT_BODY="$signal_body" EXPECTED_HEAD_SHA="$sha" EXPECTED_BASE_SHA="$base_sha" node scripts/verify-codex-usage-limit-signal.mjs; then
             echo "run=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Claude fallback skipped: no recent failed Codex state for the current head and no exact head/base request marker were found." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "::warning::Claude fallback blocked: the Codex usage-limit comment does not contain one unambiguous Reviewed head and Reviewed base matching the current PR revision. No SHA was inferred." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
 
+          request_marker="<!-- codex-review-request:${sha}:${base_sha} -->"
+          comments=$(gh api --paginate "repos/${REPO}/issues/${PR}/comments" --jq '.[]')
+          request_comment=$(jq -s --arg marker "$request_marker" --argjson signal_id "$signal_id" '
+            [ .[]
+              | select(.user.login == "github-actions[bot]")
+              | select(.id < $signal_id)
+              | select((.body // "") | contains($marker))
+            ] | last // null
+          ' <<<"$comments")
+          if [ "$request_comment" = "null" ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Claude fallback blocked: no exact head/base Codex request marker preceded the SHA-bound usage-limit signal." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          current=$(gh api "repos/${REPO}/pulls/${PR}")
+          current_head=$(jq -r .head.sha <<<"$current" | tr '[:upper:]' '[:lower:]')
+          current_base=$(jq -r .base.sha <<<"$current" | tr '[:upper:]' '[:lower:]')
+          if [ "$current_head" != "$sha" ] || [ "$current_base" != "$base_sha" ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Claude fallback skipped: PR head/base changed while resolving the usage-limit signal." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          echo "signal_sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "signal_base_sha=$base_sha" >> "$GITHUB_OUTPUT"
           echo "run=true" >> "$GITHUB_OUTPUT"
-          echo "Codex explicitly reported a usage limit for head $sha; Claude may review only this head against base $base_ref at $base_sha." | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "Codex explicitly reported a usage limit for exact head $sha against base $base_ref at $base_sha; Claude may review only this revision." | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Check out the pull request head
         if: steps.pr.outputs.run == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
