@@ -48,6 +48,8 @@ Separate facts, documented requirements, implemented behavior, verified behavior
 
 Create a dependency-ordered plan with one owner per task, acceptance criteria, verification method and canonical documents to update. Split unrelated changes. Parallelize research and test design, not concurrent edits to the same files.
 
+Use `docs/product/PRD.md` §8 as the release-scope boundary. Do not infer GA scope from the 173-feature registry, architecture hierarchy, generated graph or unratified blueprint. Every planned release item must name its approved feature/journey IDs, dependencies, acceptance criteria, owner and verification evidence. Use `Product → Domain → Capability → Feature → User story / use case → Acceptance criteria → Engineering task` for delivery planning; use deeper graph levels only when they describe actionable work. Keep target, as-built, verified and released states distinct.
+
 ### 5. Implement
 
 Fix root causes, not symptoms. Make the smallest complete change and preserve working behavior. Add regression tests that fail on unfixed behavior when feasible. For races, retries and lifecycle behavior, test both relevant event orderings and restart/delete cases.
