@@ -143,8 +143,8 @@ export const CheckoutPage: React.FC = () => {
           lineHeight: 1.6,
         }}
       >
-        Paid plans may be considered after the pilot, but they will never buy credibility.
-        A role is verified by its work email and the people who vouch for it.
+        Paid plans may be considered after the pilot, but they will never buy credibility. A role is
+        verified by its work email and the people who vouch for it.
       </p>
     </div>
   );
