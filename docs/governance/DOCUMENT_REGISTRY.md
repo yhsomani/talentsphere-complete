@@ -2,16 +2,16 @@
 
 > **Lifecycle:** PROPOSED  
 > **Authority:** draft inventory; not a ratified owner register.  
-> **Baseline:** main at eaa26ad06af4a8ec3ce0c901c9c66240cded3006, measured 2026-12-20.  
+> **Baseline:** main at `2ad1143bb934a65b482263ab1faca51738b447d6` (tree `60b35e802e16df7f852a7075c94d98a3053d03f5`; measured 2026-12-21).  
 > **Existing policy remains controlling:** docs/governance/GOVERNANCE.md and docs/INDEX.md.
 
 ## 1. Identity and coverage rules
 
-The repository has 215 tracked files under `docs/`, including 196 Markdown/MDX files, and 233 Markdown files across the complete repository at the baseline commit. This file registers the principal canonical documents and important non-canonical reference classes; it is not yet a per-file metadata register for all 196 docs files.
+The baseline Git tree has 223 tracked files under `docs/`, including 205 Markdown/MDX files, and 242 Markdown files across the complete repository. See [DOCUMENTATION_INVENTORY.md](DOCUMENTATION_INVENTORY.md) for the exact counting method and file-type breakdown. This file registers the principal canonical documents and important non-canonical reference classes; it is not yet a per-file metadata register for all 205 docs Markdown/MDX files.
 
 A repository-relative path is used as a provisional document identity. This avoids creating a new DOC-* namespace: the existing governance rules say proposed DOC-* prefixes are not adopted. If a path is moved, a migration record must preserve the old identity and point to the successor. A path must never be silently reused for a different document.
 
-No YAML frontmatter is imposed on legacy documents. GOVERNANCE.md explicitly leaves metadata rollout pending an owner-approved pilot and migration policy. This registry is a controlled proposal, not permission to mass-edit 192 documents.
+No YAML frontmatter is imposed on legacy documents. GOVERNANCE.md explicitly leaves metadata rollout pending an owner-approved pilot and migration policy. This registry is a controlled proposal, not permission to mass-edit 205 documents.
 
 ## 2. Canonical document records
 

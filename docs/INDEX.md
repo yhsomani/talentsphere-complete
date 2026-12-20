@@ -2,7 +2,7 @@
 
 The single entry point to the project's documentation. Every project document lives under `docs/`, including the as-built record [`ARCHITECTURE.md`](ARCHITECTURE.md), the canonical intent [`SSOT.md`](SSOT.md) and the generated mind map [`mindmap/`](mindmap/README.md). The only documents left outside are files a tool reads from a fixed path; they are listed under [Layout](#layout). Links are relative to this file; `../` reaches the repository root.
 
-The documentation was consolidated on 2026-11-25; that is historical context, not the current size. A recursive Git tree measurement at `main` commit `390108594fdbfe3de69032de3e516f7d4a2d40a2` (2026-12-20) found 216 tracked files under `docs/`, including 197 Markdown files; the complete repository contained 234 Markdown files in that snapshot. These counts are dated and scope-specific; the registry's other baseline is from a different commit and must not be compared as a current total. This tree snapshot contains no standalone `.mmd`, `.svg` or rendered `.png` diagram files under `docs/`. The more detailed byte distribution and earlier validation baseline in [`reports/DOCUMENTATION_REMEDIATION_BASELINE.md`](reports/DOCUMENTATION_REMEDIATION_BASELINE.md) remain dated snapshots. Every old path and its recorded disposition is listed in [`archive/REMOVED_FILES.md`](archive/REMOVED_FILES.md).
+The documentation was consolidated on 2026-11-25; that is historical context, not the current size. A recursive Git tree measurement at `main` commit `2ad1143bb934a65b482263ab1faca51738b447d6` (tree `60b35e802e16df7f852a7075c94d98a3053d03f5`; measured 2026-12-21) found 223 tracked files under `docs/`, including 205 Markdown files; the complete repository contained 242 Markdown files. The tracked `docs/` tree also contains 6 JSON, 7 Python, 2 CSV, 1 DOT and 2 MJS files. No standalone `.mmd`, `.svg` or rendered `.png` diagram files are tracked under `docs/`. These are Git-tree counts, not a working-directory inventory; see [`governance/DOCUMENTATION_INVENTORY.md`](governance/DOCUMENTATION_INVENTORY.md) for the counting method. The earlier byte distribution in [`reports/DOCUMENTATION_REMEDIATION_BASELINE.md`](reports/DOCUMENTATION_REMEDIATION_BASELINE.md) remains a dated snapshot. Every old path and its recorded disposition is listed in [`archive/REMOVED_FILES.md`](archive/REMOVED_FILES.md).
 
 ## Reading guide (priority and what not to load)
 
@@ -18,7 +18,7 @@ Priority is a discovery aid, not an authority level: [Authority order](#authorit
 
 Do not load by default (large, generated, proposed or historical; open one only when a task points at it):
 
-- `SSOT.md` (about 480 KB), `governance/GAP_REGISTER.md` (about 175 KB) and `governance/IMPLEMENTATION_TRACKER.md` (about 65 KB) are the largest canonical files (sizes measured 2026-12-16). Search for the identifier or heading, then read that section.
+- `SSOT.md` (494,068 bytes), `governance/GAP_REGISTER.md` (180,911 bytes) and `governance/IMPLEMENTATION_TRACKER.md` (77,564 bytes) are the largest canonical files at the index baseline `2ad1143bb934a65b482263ab1faca51738b447d6`. Search for the identifier or heading, then read only the relevant section.
 - [`blueprint/`](blueprint/README.md) and [`archive/target-blueprint/`](archive/target-blueprint/README.md) are unratified proposals, not current intent.
 - [`mindmap/catalog/modules/`](mindmap/README.md) is generated output, not hand-written documentation.
 - Dated files in `reports/` are snapshots; a finding in one is current only if a register row, code or test confirms it.
@@ -202,6 +202,7 @@ Rules for keeping it true: change a diagram in the same commit as the code it de
 | --- | --- |
 | [`governance/DOCUMENT_AUTHORITY.md`](governance/DOCUMENT_AUTHORITY.md) | **PROPOSED.** A concise authority model aligned to existing GOVERNANCE.md; it does not become controlling until owner-ratified. |
 | [`governance/DOCUMENT_REGISTRY.md`](governance/DOCUMENT_REGISTRY.md) | **PROPOSED.** Canonical document inventory seed, with path-based provisional identities and explicitly unassigned accountable owners; not yet a complete per-file register. |
+| [`governance/DOCUMENTATION_INVENTORY.md`](governance/DOCUMENTATION_INVENTORY.md) | Tracked Git-tree inventory and counting method; dated snapshots, not a semantic authority register. |
 | [`governance/IDENTIFIER_INTEGRITY.md`](governance/IDENTIFIER_INTEGRITY.md) | Identifier namespace and collision findings; preserves current crosswalk rules and identifies the need to rerun against the current source revision. |
 | [`reports/DOCUMENTATION_REMEDIATION_BASELINE.md`](reports/DOCUMENTATION_REMEDIATION_BASELINE.md) | Measured documentation baseline at source commit 74efbe99cbb55592efd7fdeb5261fa9623baa816. |
 

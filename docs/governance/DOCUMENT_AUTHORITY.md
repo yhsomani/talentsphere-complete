@@ -3,7 +3,7 @@
 > **Lifecycle:** PROPOSED  
 > **Authority:** proposal aligned to the existing governance rules; not yet owner-ratified.  
 > **Controlling documents until ratification:** docs/governance/GOVERNANCE.md, docs/INDEX.md and repository-root AGENTS.md.  
-> **Baseline source:** main at eaa26ad06af4a8ec3ce0c901c9c66240cded3006 (2026-12-20).
+> **Baseline source:** main at `2ad1143bb934a65b482263ab1faca51738b447d6` (2026-12-21).
 
 ## 1. Purpose
 

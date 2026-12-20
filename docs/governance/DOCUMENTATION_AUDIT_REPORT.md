@@ -52,3 +52,35 @@ corrected the PWA gap classification, corrected the accessibility evidence limit
 reflect the installed axe-based suite, and added explicit current-versus-historical source
 navigation to the architecture README and documentation index. These edits do not resolve
 owner decisions, hosted-environment evidence, or incomplete traceability.
+
+## Repository refresh — 2026-12-21
+
+**Current source baseline:** `main` at `2ad1143bb934a65b482263ab1faca51738b447d6` (tree `60b35e802e16df7f852a7075c94d98a3053d03f5`), after the documentation-only merge of PR #397.
+
+A fresh recursive Git-tree measurement found:
+
+| Measure | Result |
+| --- | ---: |
+| Tracked files under `docs/` | 223 |
+| Tracked Markdown/MDX under `docs/` | 205 |
+| Tracked Markdown/MDX across the repository | 242 |
+| Directory entries below `docs/` | 28 |
+| JSON / Python / CSV / DOT / MJS files under `docs/` | 6 / 7 / 2 / 1 / 2 |
+| Standalone SVG / MMD / PNG files under `docs/` | 0 / 0 / 0 |
+
+The earlier 2026-12-19 inventory's 238 files under `docs/` and 233 repository Markdown/MDX files came from a working-directory scan. The figures above count tracked Git-tree paths. They are different measurement methods and must not be interpreted as nine deleted files. The refreshed counting method and inventory are recorded in [DOCUMENTATION_INVENTORY.md](DOCUMENTATION_INVENTORY.md), and the [documentation index](../INDEX.md) now points to that baseline.
+
+### Workflow evidence at the refresh
+
+- The `docs-governance` workflow completed successfully for this main SHA (run [50667812620](https://github.com/yhsomani/talentsphere-complete/actions/runs/50667812620)).
+- Agent governance validation completed successfully for this main SHA (run [50667812603](https://github.com/yhsomani/talentsphere-complete/actions/runs/50667812603)).
+- Main CI run [50667812511](https://github.com/yhsomani/talentsphere-complete/actions/runs/50667812511) was still `in_progress` when inspected. No current-head full CI pass is claimed here.
+- The GitHub branch endpoint reported `main` as `protected: false`; repository merge protection remains an owner/admin action.
+
+These workflow results establish only the checks those workflows execute. They do not prove semantic equivalence, all-document content correctness, feature completion, an independent PR review, a hosted database state, staging delivery, restore acceptance or production readiness.
+
+### Scope and limitations of this refresh
+
+This refresh remeasured the complete tracked documentation path inventory and re-reviewed the controlling authority, index, inventory, registry, PRD scope, feature registry, latest product audit and prior disposition decisions. It did **not** perform a line-by-line semantic review of all 242 Markdown/MDX files. No semantic duplicate classifier was used, no archive or mirror was deleted, and no unresolved contradiction or owner decision was silently resolved. A corpus-wide manual semantic review remains unclaimed; the structural validators remain structural checks only.
+
+The latest product audit and PRD §8 continue to require stabilization before feature expansion. The exact owner-approved GA feature-ID and journey-ID set remains absent. No feature or journey is promoted to GA by this documentation refresh.

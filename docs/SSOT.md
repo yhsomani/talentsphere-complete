@@ -6545,6 +6545,8 @@ flowchart TD
 
 ### 27.3 Agent evaluation summary
 
+> **Historical evidence qualification:** the scope counts and implementation findings in this multi-agent evaluation describe the repository snapshot examined by those agents, not the current tree. For example, the “55 migrations” entry in A06 is a historical evaluation count, not a current migration inventory. Consult `docs/engineering/DATABASE.md` and the tracked migration files for current migration state; neither this historical table nor a generated count replaces source verification.
+
 | Agent | Responsibility | Areas examined | Findings (P0/P1/P2/P3) | Most important findings |
 | --- | --- | --- | --- | --- |
 | A01 Product & business logic | Purpose, core loop, business rules vs register | SSOT core loop, PRD, BUSINESS_RULE_REGISTRY vs `packages/domain`, billing plans, module value | 16 (0/6/8/2) | A candidate can earn the "verified" badge alone: the web never sends `companyId`, so the employer-domain check never runs, and referees are any email typed (A01-001). Course completion mints `authority_verified` evidence from lesson clicks, with no assessment (BR-048), and the code allows 3 lessons where BR-091 says 5 (A01-002). Rejections store an invented reason, and the outcome loop never closes (A01-003/005). Paid plan cards list features that are not built (A01-008). Module keep/gate/cut table (A01-013). |
