@@ -33,11 +33,29 @@ exist in source. Billing defaults to disabled. Brevo email delivery is opt-in. N
 adapter's presence proves a successful live payment or mailbox delivery. AI uses
 local heuristics; no external model provider is connected.
 
-Learning, assessments, portfolios, resumes and many intelligence
-features retain process-local state. Some write durable evidence while losing
-their originating records on restart. Challenge evaluation is simulated; worker
-batch leases and multi-store erasure have unresolved recovery risks. See the
-[conflict register](docs/system-model/03-conflicts-conditions-audit.md#system-model-03--conflict-register-and-decision-records) and
+Durability is classified per API route, not by feature name. Selected routes
+across courses, challenge submissions, moderation, technical interviews,
+portfolio, résumés and salary reporting are PostgreSQL-backed; other routes in
+the same or other modules may remain ephemeral or parked. Routes that are
+neither durable nor stateless are marked with
+`x-talentsphere-durability: ephemeral`. Check the
+[durability map](apps/api/src/durability.ts) before assuming an entire feature
+survives a restart.
+
+Challenge submissions are stored but **not executed or scored**. The current
+domain path returns `submitted`, score 0, zero passed cases, zero XP and
+evidence with `executed: false`. Real execution and scoring remain disabled
+until an isolated Judge0 runner is provisioned and verified ([issue #49](https://github.com/yhsomani/talentsphere-complete/issues/49)).
+
+The PostgreSQL worker implements lease-based claims, handler timeouts, bounded
+retries and dead-letter handling. Those code paths do not prove staging
+monitoring, live Brevo delivery or database-and-file restore acceptance
+([issue #44](https://github.com/yhsomani/talentsphere-complete/issues/44),
+[issue #47](https://github.com/yhsomani/talentsphere-complete/issues/47)).
+The privacy sweep is scheduled and tested, but legal approval, monitored
+privacy/security contacts and staging erasure evidence remain outstanding
+([issue #45](https://github.com/yhsomani/talentsphere-complete/issues/45)).
+See the [conflict register](docs/system-model/03-conflicts-conditions-audit.md#system-model-03--conflict-register-and-decision-records) and
 [route review](docs/system-model/06-route-authorization.md).
 
 ## Local development

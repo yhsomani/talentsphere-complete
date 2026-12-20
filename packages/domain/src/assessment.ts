@@ -65,9 +65,11 @@ export function startAssessmentSession(params: {
 }
 
 /**
- * Evaluates a candidate solution in the assessment sandbox.
- * Runs against public and hidden test cases (BR-049, BR-051).
- * If all pass, mints verified Evidence item automatically.
+ * Records a candidate's submitted solution without executing it.
+ *
+ * This path deliberately remains fail-closed: it records unverified evidence
+ * and awards no score or XP until an isolated execution service is provisioned
+ * and verified. See issue #49 for the runner and assessment-trust acceptance.
  */
 export function evaluateChallengeSubmission(params: {
   submissionId?: string;
