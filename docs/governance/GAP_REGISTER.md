@@ -470,7 +470,7 @@ The transformation plan's slices (TS-01 to TS-14) remain the product sequence; t
 | R-80 Re-audit `06-route-authorization.md` and `01-inventory-and-coverage.md` against current code | GAP-111 | P2 | none | `docs/system-model/` | none | Every P/M label equals `durability.ts`; every cited line exists |
 | R-81 Re-check the 2026-10-21 feature status per feature as each slice lands; retire the report once every non-deprecated row has a current status | GAP-110 | P2 | none | `docs/reports/`, audit report §3 | none | No feature row older than its last code change |
 | R-82 Delete or document dead scaffolding (**Owner** for `deploy/`) | GAP-112 | P3 | none | listed files | none | Each item removed or documented |
-| R-83 Add registry IDs to route-module headers as modules move (ADR-022 PRs) | GAP-113 | P3 | R-25 | route modules | mind map regeneration | Endpoints citing no registry ID fall below 100 |
+| R-83 Add registry IDs to route-module headers as modules move (ADR-022 PRs) | GAP-113 | P3 | R-25 | route modules | hand count of registry IDs in route-module headers | Endpoints citing no registry ID fall below 100 |
 
 ## 4. Gaps closed by this audit (documentation only)
 
@@ -525,7 +525,7 @@ flowchart LR
 | Risk | Effect | Mitigation |
 | --- | --- | --- |
 | Owner items wait | P0 operations work (R-01, R-71) blocks a real-user pilot | Ask for all owner items in one decision card |
-| Server split continues in parallel | Line numbers in this register drift | Cite by function name when line numbers move; regenerate the mind map after each batch of merges |
+| Server split continues in parallel | Line numbers in this register drift | Cite by file and function name, never line numbers; update the affected documents by hand after each batch of merges (no documentation generator since 2026-12-21) |
 | Ephemeral modules grow before T-010 closes | More data loss surfaces | TPD-03: no new visible screen on an ephemeral endpoint |
 | Hosted database state is unknown | Booting against it may fail | Treat hosted as not ready until R-13 |
 

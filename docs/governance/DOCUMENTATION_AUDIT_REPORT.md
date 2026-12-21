@@ -43,7 +43,7 @@ The documentation system has strong authority and governance intent, but it is n
 3. Reconcile unsafe BR citations without allocating unapproved identifiers.
 4. Close endpoint, screen, feature, and journey traceability gaps or mark them explicitly unmapped.
 5. Disposition all broken retained links.
-6. Retain machine-readable generator inputs until replacement contracts are approved; remove only standalone visual derivatives.
+6. Retain the frozen machine-readable datasets until the owner decides otherwise (their generators were removed on 2026-12-21); remove only standalone visual derivatives.
 
 ## Remediation pass 2 — 2026-12-20
 

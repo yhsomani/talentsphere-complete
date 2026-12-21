@@ -117,7 +117,7 @@ The existing generated [TRACEABILITY_MATRIX.csv](../mindmap/quality/TRACEABILITY
 
 The graph generator's evidence convention creates implementation/test links when source files cite documented `F-*`, `J-*` or `BR-*` IDs. This is useful technical linkage, but it is not semantic proof that every relevant behavior or acceptance criterion is covered. A generated relation must never be promoted to criterion-level `ASSERTION_VERIFIED` without evidence that the test asserts the criterion on the exact source revision.
 
-This inventory is a reproducibility check only. Do not add manual requirement/acceptance columns to the generated CSV or edit generated artifacts by hand. A future source model for atomic requirements and acceptance criteria requires a documented owner decision and a generator change in a separate engineering scope.
+This inventory is a reproducibility check only. Do not add requirement/acceptance columns to the frozen snapshot CSV. A future source model for atomic requirements and acceptance criteria requires a documented owner decision and a hand-maintained document (no generator; GOVERNANCE.md §2) in a separate engineering scope.
 
 ## 9. Change control
 

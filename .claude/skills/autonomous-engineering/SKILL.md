@@ -105,6 +105,8 @@ Execution checklist:
 
 Never use similarity scores, embeddings, fuzzy matching, MinHash, Jaccard or thresholds to determine equivalence. Never implement semantic matching, rewriting or deletion in code, generators, CI or validators. Structural tools remain structural. Preserve deliberate host mirrors, adapters, generated views, templates, contextual summaries, snapshots, archives and proposals. Do not delete a file merely because it was mapped or appears redundant; require authorized removal and a verified preservation/dependency review.
 
+Write and maintain documentation by hand ([GOVERNANCE.md §2](../../../docs/governance/GOVERNANCE.md#documentation-is-authored-by-hand-no-generators)): understand the change, read the affected code and every affected document, verify each claim against the implementation or a cited authoritative source, then edit the canonical document yourself. Never add or run a script, template or CI job that generates, rewrites or synchronizes documentation; scripts may only inspect, test and validate.
+
 ## Knowledge and handoff
 
 Update existing canonical owners only:

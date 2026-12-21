@@ -75,7 +75,7 @@ Use only the following lifecycle values when an owner-approved registry record i
 | APPROVED | Explicitly approved by the authorized owner for the stated scope. |
 | SUPERSEDED | Replaced by a named successor; preserve the record and migration pointer. |
 | HISTORICAL | Retained evidence/provenance; not current authority without revalidation. |
-| GENERATED | Reproducible output; generator and input sources own its meaning. |
+| GENERATED | Output of the documentation generators removed on 2026-12-21: a frozen snapshot of the commit it names, maintained by hand; its source inputs own its meaning. No new generated documents ([GOVERNANCE.md §2](GOVERNANCE.md#documentation-is-authored-by-hand-no-generators)). |
 | DEPRECATED | Retained but no longer recommended for new use; successor or reason must be stated. |
 | UNVERIFIED | Ownership, accuracy, provenance or current status has not been re-established. |
 

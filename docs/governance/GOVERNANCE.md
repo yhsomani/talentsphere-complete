@@ -34,7 +34,7 @@ The ownership list above determines where a subject is defined. Its authority cl
 | `EXECUTION_STATE` | Work-item state, next action and completion evidence. | IMPLEMENTATION_TRACKER and the live GitHub issue/PR; execution state is not product approval. |
 | `GAP_OR_RISK` | A verified or qualified deficiency, uncertainty or risk. | GAP_REGISTER / SECURITY / relevant risk owner; a finding does not itself authorize a product or phase change. |
 | `PROPOSAL` | Unratified target architecture, blueprint, roadmap option or recommendation. | Target documents and blueprint; no implementation authority until an explicit owner decision ratifies the exact scope. |
-| `GENERATED` | Reproducible catalogues, maps, summaries and machine-generated views. | Generator and input sources own the meaning; generated output cannot override its inputs. |
+| `GENERATED` | Catalogues, maps and views produced by the documentation generators removed on 2026-12-21 (`docs/mindmap/`, the `docs/architecture/` views). | Frozen snapshots of the commit they name; their source inputs own the meaning and a snapshot cannot override them. No new document may be generated (section 2, "Documentation is authored by hand"). |
 | `HISTORICAL` | Dated audit, report, previous decision or retained source record. | Provenance only; it cannot be presented as current verified state without revalidation. |
 
 A document may contain material with different statuses. Do not infer approval from its location, version, size, apparent completeness or a green CI run. A metadata pilot and approval rules were proposed in the unratified plan [DOCUMENTATION_PHASE_STATUS.md](../history/DOCUMENTATION_PHASE_STATUS.md) (moved to history on 2026-12-16, D3); none of it is adopted, and metadata is not a substitute for an explicit owner decision.
@@ -84,6 +84,36 @@ Classify each reviewed overlap as exactly one of:
 - Contradictions are owner decisions, not deduplication work. Never resolve them by inference or merge.
 - A file is not deleted because it was mapped, indexed, merged in a report or judged redundant by an automated scan. Removal requires an authorized decision, a documented canonical replacement, preservation of unique information and provenance, dependency/link checks and a verified migration/reference update. Where no owner authority exists, retain the material and ask for the decision.
 
+### Documentation is authored by hand (no generators)
+
+Owner rule, 2026-12-21. Every project document is researched, written, reviewed and maintained directly by an agent or person who understands what it describes. No script writes it.
+
+**Not allowed in this repository**
+
+- Scripts, tools, templates or CI jobs that generate, rewrite, synchronize or otherwise modify documentation files. The former generators (`docs/mindmap/tools/` and `docs/architecture/tools/build_architecture.py`, with the tests that existed only for them) were removed on 2026-12-21; the removal is recorded in [`archive/REMOVED_FILES.md`](../archive/REMOVED_FILES.md). Do not add one back, in any language or location.
+- Documentation produced by a deterministic script or template, copied from source code without understanding it, or updated without technical review.
+- Placeholder content or fabricated information.
+- Third-party tools that write managed blocks into documents. In particular `reticle init` and `reticle heal` must not write `reticle:begin`/`reticle:end` blocks into `AGENTS.md`, `CLAUDE.md`, `RETICLE.md` or any other document; no such block exists today (checked 2026-12-21). The Reticle browser-verification packages themselves stay: they test the app and write no documentation.
+
+**Allowed**
+
+- Scripts and tools that inspect, analyze, test, validate or research the project: the read-only checks `scripts/docs_governance.py`, `scripts/documentation_integrity.py` and `scripts/validate-agent-governance.mjs`, which read documents and write only their JSON reports outside `docs/`; grep, parsers and test runs used while researching. Their output is evidence for a human-quality document, never the document itself.
+- Editing tools used by an agent to apply text it has written, one deliberate change at a time.
+
+**How a document is written or maintained**
+
+1. Understand the change and its impact before writing: read the source code, architecture, implementation, APIs, database schema, dependencies and the existing documents that cover it.
+2. Identify every affected document (use [INDEX.md](../INDEX.md) and the ownership list in section 1).
+3. Research what the code does now, and use reliable, authoritative external sources where the subject needs them; cite them.
+4. Analyze how the affected components relate; record inconsistencies, outdated statements, missing requirements and architectural gaps in the gap register rather than papering over them.
+5. Write or update the document by hand: meaningful, accurate and in context, describing the actual implementation, not assumptions or planned behaviour (planned behaviour belongs in the intent documents and is labelled as such).
+6. Validate every technical claim against the implementation or the cited source, cite code by file and symbol (next subsection), keep one canonical home per subject (this section) and keep terminology consistent with the canonical documents.
+7. Review the result for accuracy, completeness and consistency before committing, and run the read-only validators.
+
+**Former generated snapshots.** `docs/mindmap/` and the architecture views in `docs/architecture/` were produced by the removed generators. They are frozen snapshots of the commit their pages name (the mind map: code at `e5c598a` with the `dd1a8cb` test results, 2026-12-21). They are documentation and stay in place, but they are no longer regenerated: correct a passage by hand after verifying it against the source, or mark it stale, and never treat a snapshot count as current. Their machine-readable datasets (`MASTER_PROJECT_GRAPH.json`, `ID_LEDGER.json`, `knowledge_graph.json`, `features/COMPLETE_FEATURE_INVENTORY.json`, `journeys/USER_JOURNEYS.json`, `quality/EXECUTION_RESULTS.json` and the two CSV files) are frozen with them and are not maintained.
+
+`scripts/documentation_integrity.py` fails when a script file (`.py`, `.mjs`, `.js`, `.cjs`, `.ts`, `.sh`) is tracked under `docs/`, so a generator cannot return beside the documents it would write.
+
 ### Code references (no line numbers)
 
 Owner rule, 2026-12-21. Code changes continuously, so a line number is wrong after the next edit of its file.
@@ -91,7 +121,7 @@ Owner rule, 2026-12-21. Code changes continuously, so a line number is wrong aft
 - Documentation never cites a code line number. This covers every Markdown or CSV document in the repository: specifications, architecture and implementation guides, registers, runbooks, audit reports and agent-generated reports. Forms such as `<file>:<line>`, `<file>:<start>-<end>`, `#L<line>`, `S:<line>` and "line <n> of `<file>`" are all excluded.
 - Cite code by stable identifiers: file path, then the class, function, method, component, interface, module, API endpoint, configuration key or database entity, for example `apps/api/src/server.ts` (`buildApp`) or `POST /api/v1/settings/export`.
 - When implementation changes, update the affected references to the current file structure and identifiers in the same change. When an existing document is updated, remove any line-number reference it still holds.
-- Generated documents follow the same rule through their generators (`docs/mindmap/tools/`). The machine-readable graph datasets (`MASTER_PROJECT_GRAPH.json`, `ID_LEDGER.json`, `knowledge_graph.json`) keep source line fields, because tools read them and each is regenerated with the commit it describes; no Markdown or CSV view renders those lines.
+- The frozen machine-readable graph datasets of the former generated snapshots (`MASTER_PROJECT_GRAPH.json`, `ID_LEDGER.json`, `knowledge_graph.json`) still hold source line fields from the commit they describe; they are not documentation for readers, are not maintained, and no Markdown or CSV view renders those lines.
 - Pull-request review findings are not documentation: a comment anchored to a line of the exact reviewed head (as GitHub anchors it) is allowed, and the location must also name the file and symbol. A finding copied into a committed document, register or issue follows this rule.
 - `scripts/documentation_integrity.py` reports a code line-number reference in any tracked Markdown or CSV file as an error.
 
@@ -192,7 +222,7 @@ This subsection extends section 6; it creates no new process or register.
 | A document is superseded, merged, moved or proposed for removal | Keep provenance; link the canonical replacement; update inbound links, anchors and path-dependent consumers; record actual moves/removals in `archive/REMOVED_FILES.md`. Do not delete solely because a document was mapped or classified as overlapping. Removal requires an authorized decision plus the information-preservation and dependency checks in §2. | `GOVERNANCE.md` §2; `INDEX.md` Conventions; owner approval for destructive/path removal |
 | Two sources disagree | Add or extend a conflict row in the open-conflicts list; do not choose a side. The owner decides. | Section 1; `INDEX.md` "Authority order" |
 | A relationship or claim has no source | Label it as an inference or open question, not a fact, using the SSOT evidence classes. | `SSOT.md` "Evidence classes" |
-| A generated file is wrong | Fix the source or the generator through its own change and regenerate. Do not edit the generated file by hand. | `mindmap/DOCUMENTATION_MAP.md` section 5 |
+| A former generated snapshot (`docs/mindmap/`, `docs/architecture/` views) is wrong | No generator exists any more. Verify against the source and correct the passage by hand, or mark it stale with the date; never add a script to rewrite it. | Section 2, "Documentation is authored by hand" |
 | An agent entry file or adapter changes | Owner review is requested for paths covered by CODEOWNERS, including `.agents/`, `.claude/`, `.gemini/`, `.cursor/`, root/nested instructions, `.github/copilot-instructions.md`, agent workflows and the listed canonical governance documents. This is not enforcement unless an active ruleset requires it. Keep `AGENTS.md` within the 8 KB validator budget. | `.github/CODEOWNERS`; `AGENTS.md` |
 
 **Review cadence.** None is ratified, so none is stated. A relationship is reviewed when the row above that covers it fires; a calendar cadence needs an owner decision.

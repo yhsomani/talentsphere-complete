@@ -63,7 +63,7 @@ Read left to right: the overview first, then the detail. Every link below resolv
 | Intended product (target) | [`blueprint/README.md`](blueprint/README.md) | [`blueprint/04_ARCHITECTURE.md`](blueprint/04_ARCHITECTURE.md), [`blueprint/10_MINDMAPS.md`](blueprint/10_MINDMAPS.md), per-module state and ER diagrams in [`blueprint/02_MODULES/`](blueprint/02_MODULES/) | TARGET, unratified; not evidence that anything is built |
 | Superseded model | [`history/SYSTEM_MODEL_DIAGRAMS.md`](history/SYSTEM_MODEL_DIAGRAMS.md#level-0-section-overview) | the 21 sections listed there | HISTORY (2026-11-10 snapshot) |
 
-**Generated files** (`docs/mindmap/`) are rewritten by `docs/mindmap/tools/`. Edit the generator, not the output.
+**Former generated files** (`docs/mindmap/`) were written by generators that were removed on 2026-12-21 ([GOVERNANCE.md §2](governance/GOVERNANCE.md#documentation-is-authored-by-hand-no-generators)). They are a frozen snapshot of the code at `e5c598a`: correct a diagram by hand after checking the source.
 
 ## Level 2 and 3: how to drill down one subject
 
@@ -76,7 +76,7 @@ Two worked routes. Each step is a different document at a finer grain.
 
 | Area | Mermaid blocks | Types (count) | Notes |
 | --- | ---: | --- | --- |
-| `docs/mindmap/` (generated) | 593 | mindmap 419, flowchart 166, state 4, ER 2, sequence 1, init 1 | Rewritten by the generators |
+| `docs/mindmap/` (generated) | 593 | mindmap 419, flowchart 166, state 4, ER 2, sequence 1, init 1 | Frozen snapshot (generators removed 2026-12-21); corrected by hand |
 | `docs/blueprint/` (target) | 350 | state 232, ER 36, flowchart 51, mindmap 18, sequence 13 | TARGET, unratified |
 | `docs/archive/` | 150 | flowchart 75, state 28, ER 26, sequence 15, journey 5, quadrant 1 | Retained as history |
 | Other living documents under `docs/` | 79 | flowchart 44, state 25, sequence 4, mindmap 3, journey 2, ER 1 | `ARCHITECTURE.md`, `FLOWMINDMAP.md`, `SSOT.md`, `experience/`, `engineering/` and others |

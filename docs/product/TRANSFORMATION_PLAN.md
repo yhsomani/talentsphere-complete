@@ -997,7 +997,7 @@ The owner gave product-owner authority for reversible product decisions. These a
 
 **Architecture decision (2026-12-14):** The owner selected the modular-monolith composition recorded in ADR-049: layered and hexagonal boundaries, durable asynchronous processing, selective CQRS, and microservices deferred. This is architecture direction; it does not mean all target boundaries or reliability properties are implemented.
 
-**Still open:** the AI provider, funding and quotas (`OD-PRD-21`, ADR-007), which matter only once an AI feature is built (P1 or later); the OpenAPI generator dependency (A-08); and ratifying this plan's vision wording and wedge into `SSOT.md` (T-021).
+**Still open:** the AI provider, funding and quotas (`OD-PRD-21`, ADR-007), which matter only once an AI feature is built (P1 or later); the OpenAPI generator dependency (A-08; since 2026-12-21 it may not be used to generate documentation); and ratifying this plan's vision wording and wedge into `SSOT.md` (T-021).
 
 ---
 
@@ -1047,9 +1047,9 @@ The honesty and migration tests (`persistence-honesty`, `database-migrations`) a
 | [`SSOT.md`](../SSOT.md) | Intent of record; §12.22 records the owner-approved architecture composition from ADR-049; remaining vendor and historical intent conflicts are not silently rewritten |
 | [`ARCHITECTURE.md`](../ARCHITECTURE.md) | As-built topology and constraints; ADR-049 records the selected architecture composition. Update it when implementation boundaries change |
 | [`blueprint/`](../blueprint/README.md) | Full intended specification; unchanged and still unratified. This plan chooses an order through it, adds five modules it lacks (SKG, IMP, GOL, PREP, COM), and parks parts of REP |
-| [`mindmap/`](../mindmap/README.md) | Generated as-built hierarchy; regenerated after code changes. The audit numbers in §2 come from it |
+| [`mindmap/`](../mindmap/README.md) | As-built hierarchy, frozen at `e5c598a` (generators removed 2026-12-21); maintained by hand. The audit numbers in §2 came from an earlier generation |
 | [`governance/IMPLEMENTATION_TRACKER.md`](../governance/IMPLEMENTATION_TRACKER.md) | Holds the work items (T-021 to T-033) and their state. This plan holds the reasoning |
 | [`PRICING.md`](../PRICING.md) | Unchanged; §14 only recommends an order |
 | [`archive/target-blueprint/`](../archive/target-blueprint/README.md) | Unchanged history |
 
-When a slice ships, update in the same pull request: the tracker row, the module's status in §4.2, `ARCHITECTURE.md` if a boundary moved, and regenerate the mind map.
+When a slice ships, update in the same pull request: the tracker row, the module's status in §4.2, `ARCHITECTURE.md` if a boundary moved, and any affected document, by hand (no documentation generator may be used; [GOVERNANCE.md §2](../governance/GOVERNANCE.md#documentation-is-authored-by-hand-no-generators)).

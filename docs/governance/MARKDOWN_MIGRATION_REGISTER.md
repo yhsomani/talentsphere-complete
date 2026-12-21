@@ -12,21 +12,21 @@
 
 ## Machine-readable datasets retained by exception
 
-These files are not human documentation or standalone rendered diagrams. They are active generator inputs, stable-ID ledgers, structured inventories, or execution evidence. Deleting them now would break generators/tests or discard lossless relationships. Each exception requires a future migration design before removal.
+These files are not human documentation or standalone rendered diagrams. They are frozen machine data (graph, stable-ID ledger, inventories, execution evidence) from the documentation generators that were removed on 2026-12-21 ([GOVERNANCE.md §2](GOVERNANCE.md#documentation-is-authored-by-hand-no-generators)); no tool or test reads them any more. They are kept because the frozen snapshot pages cite them; removing one is an owner decision.
 
 | Dataset | Role | Consumers | State |
 | --- | --- | --- | --- |
-| `../mindmap/master/MASTER_PROJECT_GRAPH.json` | Canonical graph and evidence dataset | mind-map generators, graph durability tests, architecture source | Retained exception; Critical migration risk |
-| `../mindmap/master/ID_LEDGER.json` | Stable logical-key to ID ledger | enrich/catalog/docgraph/generator tests | Retained exception; Critical migration risk |
-| `../architecture/knowledge_graph.json` | Architecture projection generated from source graph | architecture validation and prior explorer | Retained temporarily for source audit; standalone explorer removed |
-| `../mindmap/features/COMPLETE_FEATURE_INVENTORY.json` | Structured feature inventory | catalog and master views | Retained exception; expand Markdown catalog before retirement |
-| `../mindmap/journeys/USER_JOURNEYS.json` | Detailed journey evidence | journey generators and reports | Retained exception; expand Markdown journey record before retirement |
-| `../mindmap/quality/EXECUTION_RESULTS.json` | Per-file execution evidence snapshot | enrich/catalog/reports | Retained exception; publish a current-head Markdown ledger first |
+| `../mindmap/master/MASTER_PROJECT_GRAPH.json` | Canonical graph and evidence dataset | none since 2026-12-21 (generators and their tests removed) | Retained exception; Critical migration risk |
+| `../mindmap/master/ID_LEDGER.json` | Stable logical-key to ID ledger | none since 2026-12-21 | Retained exception; Critical migration risk |
+| `../architecture/knowledge_graph.json` | Architecture projection generated from source graph | none since 2026-12-21 | Retained temporarily for source audit; standalone explorer removed |
+| `../mindmap/features/COMPLETE_FEATURE_INVENTORY.json` | Structured feature inventory | none since 2026-12-21 | Retained exception; expand Markdown catalog before retirement |
+| `../mindmap/journeys/USER_JOURNEYS.json` | Detailed journey evidence | none since 2026-12-21 | Retained exception; expand Markdown journey record before retirement |
+| `../mindmap/quality/EXECUTION_RESULTS.json` | Per-file execution evidence snapshot | none since 2026-12-21 | Retained exception; publish a current-head Markdown ledger first |
 
 ## Reference migration rules
 
-1. Do not delete a machine-readable dataset until every consumer, test, and generator contract is migrated.
+1. These datasets have no consumers since 2026-12-21. Removing one still needs an owner decision because the frozen snapshot pages cite them.
 2. Do not call a retained dataset a current human documentation source unless it records the exact source SHA and generation date.
-3. Do not recreate standalone SVG/MMD outputs from a Markdown-only generator.
+3. Do not recreate standalone SVG/MMD outputs, and do not reintroduce any documentation generator (GOVERNANCE.md §2).
 4. Run a repository-wide basename search after each deletion.
 5. Preserve historical information in Markdown before removing a visual derivative.

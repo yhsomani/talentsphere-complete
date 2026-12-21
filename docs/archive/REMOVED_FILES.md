@@ -918,3 +918,17 @@ Moves were made with `git mv`, so `git log --follow` shows each file's history; 
 | `docs/engineering/FREE_FOR_DEV_REVIEW.md` | [`docs/reports/FREE_FOR_DEV_REVIEW_2026-11-27.md`](../reports/FREE_FOR_DEV_REVIEW_2026-11-27.md) |
 | `docs/governance/DOCUMENTATION_PHASE_STATUS.md` | [`docs/history/DOCUMENTATION_PHASE_STATUS.md`](../history/DOCUMENTATION_PHASE_STATUS.md) (D3: unratified plan moved to history; commit before the change `be96400`) |
 | `COMPANY.md` | Deleted (D5: six lines of `agentcompanies/v1` front matter that nothing read; the owner chose removal). Restore with `git checkout be96400 -- COMPANY.md`. |
+
+## 9. Documentation generators removed on 2026-12-21 (owner rule: documentation is written by hand)
+
+The owner ruled on 2026-12-21 that no script may generate, rewrite or synchronize project documentation ([GOVERNANCE.md §2](../governance/GOVERNANCE.md#documentation-is-authored-by-hand-no-generators)). These tools and the tests that existed only for them were deleted. The documents they produced stay in place as a frozen snapshot (code at `e5c598a`), maintained by hand. Restore any file with `git checkout 10e6cff -- <path>`.
+
+| Former path | What it did |
+|---|---|
+| `docs/mindmap/tools/extract.py`, `enrich.py`, `generate.py`, `mermaid_master.py`, `catalog.py`, `docgraph.py` | The mind-map pipeline: parsed the code and tests, then wrote every file under `docs/mindmap/` and its JSON datasets |
+| `docs/mindmap/tools/validate-mermaid.mjs`, `validate-dot.mjs` | Parser checks of the generated Mermaid and Graphviz output, used only by the pipeline |
+| `docs/architecture/tools/build_architecture.py` | Wrote `docs/architecture/GENERATOR_VALIDATION.md` from the mind-map graph |
+| `scripts/tests/test_docgraph.py` | Required the committed graph to be regenerated whenever a Markdown file changed |
+| `scripts/tests/test_mindmap_durability.py` | Required the committed graph to be regenerated whenever `apps/api/src/durability.ts` changed |
+
+Kept, because they only read and validate: `scripts/docs_governance.py`, `scripts/documentation_integrity.py` and `scripts/validate-agent-governance.mjs`.

@@ -26,7 +26,7 @@
 | `REQ-` requirement | `BR-` business rule (and `RULE-` in the ledger) | [rule registry](registries/BUSINESS_RULE_REGISTRY.md) | BR-040 |
 | `TEST-` | `TEST-` (one per test file) | ledger; TEST-269 to TEST-276 added by round 2 | TEST-272 `pg/resumes.test.ts` |
 
-**Verification.** Every Mermaid block below parses with Mermaid 11.4.1 under jsdom, using `mindmap/tools/validate-mermaid.mjs` (run as `node validate-mermaid.mjs <folder of .md files>` from a scratch folder where `mermaid@11.4.1` and `jsdom` are installed; neither is a project dependency). Each section ends with the files it was checked against.
+**Verification.** Every Mermaid block below parses with Mermaid 11.4.1 under jsdom, using a parse script that lived in `docs/mindmap/tools/` until 2026-12-21, run from a scratch folder where `mermaid@11.4.1` and `jsdom` were installed (neither is a project dependency). The script was removed with the documentation generators; to re-check a block, parse it in a scratch folder outside the repository. Each section ends with the files it was checked against.
 
 ## Contents
 

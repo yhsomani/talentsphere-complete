@@ -98,7 +98,7 @@ The two product contradictions that waited on the owner were decided on 2026-11-
 
 When two documents disagree:
 
-1. **What exists today:** the code, then [`ARCHITECTURE.md`](ARCHITECTURE.md), then the generated [`docs/mindmap/`](mindmap/README.md) (regenerated from source; it names the commit of its test results), then [`system-model/01-inventory-and-coverage.md`](system-model/01-inventory-and-coverage.md) (a 2026-10-23 snapshot). Dated reports do not override newer source.
+1. **What exists today:** the code, then [`ARCHITECTURE.md`](ARCHITECTURE.md), then [`docs/mindmap/`](mindmap/README.md) (a frozen snapshot of the code at `e5c598a`, generated before the documentation generators were removed on 2026-12-21; it names the commit of its test results and is maintained by hand, [GOVERNANCE.md §2](governance/GOVERNANCE.md#documentation-is-authored-by-hand-no-generators)), then [`system-model/01-inventory-and-coverage.md`](system-model/01-inventory-and-coverage.md) (a 2026-10-23 snapshot). Dated reports do not override newer source.
 2. **What is intended:** [`SSOT.md`](SSOT.md), then the requirement documents and registries in sections 1 to 4 below. [`blueprint/`](blueprint/README.md) and [`archive/target-blueprint/`](archive/target-blueprint/README.md) are unratified proposals for the same intent: the blueprint's own `DEC-001` says it does not supersede `SSOT.md` until `OD-PRD-31` defines ratification.
 3. **History:** [`reports/`](#7-reports-dated-snapshots), [`history/PROJECT_HISTORY.md`](history/PROJECT_HISTORY.md) and [`archive/`](#8-archive) are evidence of what happened, not current state.
 
@@ -247,7 +247,7 @@ Reading and editing rules for this folder: [`reports/README.md`](reports/README.
 
 | Document | Date | Contents |
 | --- | --- | --- |
-| [`reports/FEATURE_STATUS_2026-10-21.md`](reports/FEATURE_STATUS_2026-10-21.md) | 2026-10-21 | **Historical.** Provisional inventory of 173 features; semantic acceptance and runtime coverage limits are explicit. Read by the mind map generator. |
+| [`reports/FEATURE_STATUS_2026-10-21.md`](reports/FEATURE_STATUS_2026-10-21.md) | 2026-10-21 | **Historical.** Provisional inventory of 173 features; semantic acceptance and runtime coverage limits are explicit. Was read by the mind map generator (removed 2026-12-21). |
 | [`reports/FEATURE_PLAN_2026-10-21.md`](reports/FEATURE_PLAN_2026-10-21.md) | 2026-10-21 | Plan that follows from the status cross-check. |
 | [`reports/FEATURE_TRACEABILITY_MATRIX.md`](reports/FEATURE_TRACEABILITY_MATRIX.md) | 2026-10-22 | The 173 features traced to code and tests. |
 | [`reports/IMPROVEMENT_PROGRAM_2026-10-10.md`](reports/IMPROVEMENT_PROGRAM_2026-10-10.md) | 2026-10-10 | Improvement program and open risks. |
@@ -302,7 +302,7 @@ The archive is frozen and not current; rules and contents: [`archive/README.md`]
 - Dated report filenames carry their date. Undated files are living documents.
 - A merged file starts with a status block and a table of the former files it holds; each former file is a section under its original title. Old links resolve through [`archive/REMOVED_FILES.md`](archive/REMOVED_FILES.md).
 - Markdown tables are written without column-alignment padding (`| a | b |`, delimiter `| --- | --- |`). Padding renders the same but once made up a third of the canonical files' bytes; `docs/` is outside the Prettier check, so nothing re-adds it.
-- Paths read by tests, code comments, CI or the mind map generator keep their exact names: `PRICING.md`, `system-model/01`, `02`, `06`, `quality/*`, `engineering/API_CONTRACTS.md`, `CODE_STYLE.md`, `experience/*`, `registries/*`, `reports/FEATURE_STATUS_2026-10-21.md`, `reports/IMPROVEMENT_PROGRAM_2026-10-10.md` and this file.
+- Paths read by tests, code comments or CI, or cited by the frozen mind-map snapshot, keep their exact names: `PRICING.md`, `system-model/01`, `02`, `06`, `quality/*`, `engineering/API_CONTRACTS.md`, `CODE_STYLE.md`, `experience/*`, `registries/*`, `reports/FEATURE_STATUS_2026-10-21.md`, `reports/IMPROVEMENT_PROGRAM_2026-10-10.md` and this file.
 - On 2026-10-21, copies of SSOT sections that had drifted were replaced with pointers: the workflow sections of the former `WORKFLOWS_AND_BUSINESS_RULES.md`, `engineering/DATABASE.md` §15–§22 and §31–§32, and `experience/UI_UX_DESIGN_SYSTEM.md` Appendix D. Their content is canonical in [`SSOT.md`](SSOT.md).
 
 ## Documentation audits
