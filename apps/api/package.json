@@ -19,14 +19,14 @@
     "@talentsphere/config": "workspace:*",
     "@talentsphere/contracts": "workspace:*",
     "@talentsphere/domain": "workspace:*",
-    "fastify": "^5.12.9",
+    "fastify": "^5.12.10",
     "pg": "^8.23.1",
-    "stripe": "^23.3.0",
+    "stripe": "^23.4.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^24.19.5",
     "@types/pg": "^8.23.1",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   }
 }

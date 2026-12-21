@@ -14,16 +14,16 @@
     "@talentsphere/ui": "workspace:*",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.7"
+    "react-router-dom": "^7.18.8"
   },
   "devDependencies": {
-    "@reticlehq/react": "4.2.0",
-    "@reticlehq/vite-plugin": "4.2.0",
+    "@reticlehq/react": "4.3.0",
+    "@reticlehq/vite-plugin": "4.3.0",
     "@types/node": "^24.19.5",
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
-    "typescript": "^7.0.2",
-    "vite": "^8.4.2"
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4"
   }
 }

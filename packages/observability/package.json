@@ -20,7 +20,7 @@
     "pino": "^10.4.0"
   },
   "devDependencies": {
-    "typescript": "^7.0.2",
+    "typescript": "^7.1.2",
     "@types/node": "^24.19.5"
   }
 }
