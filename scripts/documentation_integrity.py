@@ -161,6 +161,49 @@ def local_link_issues(root: Path, markdown_path: Path, markdown: str) -> list[st
 
 
 
+_CODE_EXT = r"(?:ts|tsx|js|mjs|cjs|py|sql|sh|ya?ml|json|css|toml)"
+# Structural patterns for a code line number (GOVERNANCE.md section 2, "Code
+# references"): path:line, path#Lline, path/line, the S:/C:/D:/A: abbreviations
+# of the system-model records, a bare `:line` token and "line N of `file`".
+CODE_LINE_PATTERNS = (
+    re.compile(r"[\w./-]+\." + _CODE_EXT + r"(?::\d|#L\d|/\d)"),
+    re.compile(r"\b[SDCA]:\d{2,5}\b"),
+    re.compile(r"`:\d+"),
+    re.compile(r"\." + _CODE_EXT + r"`?,? (?:near |at |on )?lines? \d+"),
+    re.compile(r"\blines? \d+(?:[-\u2013]\d+)? (?:of|in) `?[\w./-]+\." + _CODE_EXT + r"\b"),
+)
+
+
+def code_line_reference_issues(root: Path, path: Path, text: str) -> list[str]:
+    """Report code line-number references; documentation cites files and symbols."""
+    issues: list[str] = []
+    for number, line in enumerate(text.splitlines(), 1):
+        for pattern in CODE_LINE_PATTERNS:
+            match = pattern.search(line)
+            if match:
+                issues.append(
+                    f"{path.relative_to(root)}:{number}: code line-number reference "
+                    f"'{match.group(0)}' (cite the file and symbol instead)"
+                )
+                break
+    return issues
+
+
+def tracked_csv_files(root: Path) -> list[Path]:
+    """Tracked CSV documents; they follow the same no-line-number rule."""
+    try:
+        result = subprocess.run(
+            ["git", "ls-files", "-z", "--", "*.csv"],
+            cwd=root, check=True, capture_output=True, timeout=10,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return []
+    return sorted(
+        root / item.decode("utf-8") for item in result.stdout.split(b"\0")
+        if item and (root / item.decode("utf-8")).is_file()
+    )
+
+
 def standalone_diagram_files(root: Path) -> list[str]:
     """Return standalone Mermaid source/render files under docs; diagrams belong in .md."""
     docs = root / "docs"
@@ -261,6 +304,13 @@ def audit(root: Path, strict_links: bool = False) -> dict[str, Any]:
             warnings.append(f"cannot read Markdown file {path}: {exc}")
             continue
         link_issues.extend(local_link_issues(root, path, content))
+    for path in [*files, *tracked_csv_files(root)]:
+        try:
+            content = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeError):
+            continue
+        errors.extend(code_line_reference_issues(root, path, content))
+
     if strict_links:
         errors.extend(link_issues)
     else:
@@ -270,7 +320,8 @@ def audit(root: Path, strict_links: bool = False) -> dict[str, Any]:
         "schema_version": 1,
         "source_commit": source_commit(root),
         "scope": (
-            "document registry structure, local links and Markdown-only diagram policy; "
+            "document registry structure, local links, Markdown-only diagram policy and the "
+            "no-code-line-number rule; "
             "does not validate semantic agreement, implementation claims, approval or test coverage"
         ),
         "inventory": {

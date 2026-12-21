@@ -618,7 +618,7 @@ def build_interactions(owner_id, owner_file, parent_major, pv):
             label = f"on{it['kind'].capitalize()}" if not it['kind'].startswith('listener') else it['kind']
             hname = handler or ('inline: ' + re.sub(r'\s+', ' ', expr)[:50])
             iv, itests = node_verification(it['id'])
-            td = (f"{it['attr']} at {it['file']}:{it['line']} runs {hname}"
+            td = (f"{it['attr']} in {it['file']} runs {hname}"
                   + (f"; changes state {', '.join(setters)}" if setters else '')
                   + (f"; calls {', '.join(nodes[x]['name'] for x in apis)}" if apis else '')
                   + (f"; navigates to {', '.join(navs)}" if navs else '') + '.')
@@ -681,7 +681,7 @@ for s in scr_nodes:
             k = f'{s["id"]}|call|{c["route"]}|{c.get("enclosing")}'
             if 'catalog:NANO|' + k in seen_keys:
                 continue
-            nn = mk('NANO', k, 'NANO', dl, f"{c.get('enclosing') or 'module'} -> {c['route']}", f"{c.get('enclosing') or 'top level'}() at {c['file']}:{c['line']} sends {c['route']}.", 'IMPLEMENTED', 'UNKNOWN', ev(c['file'], c['line']), [x])
+            nn = mk('NANO', k, 'NANO', dl, f"{c.get('enclosing') or 'module'} -> {c['route']}", f"{c.get('enclosing') or 'top level'}() in {c['file']} sends {c['route']}.", 'IMPLEMENTED', 'UNKNOWN', ev(c['file'], c['line']), [x])
             if x in api_min:
                 edge(nn, 'TRIGGERS', api_min[x])
     navt = uniq(outs(s['id'], 'NAVIGATES_TO', 'SCR'))
@@ -923,8 +923,11 @@ def clean(s, n=60):
 
 
 def loc(n):
+    # File and symbol only: no line numbers in documentation (GOVERNANCE.md section 2).
     e = (n.get('evidence') or [{}])[0]
-    return f"{e.get('file')}:{e['line']}" if e.get('line') else (e.get('file') or '')
+    f = e.get('file') or ''
+    sym = e.get('symbol')
+    return f'{f} ({sym})' if f and sym else f
 
 
 STATUS_ICON = {'IMPLEMENTED': 'OK', 'PARTIALLY_IMPLEMENTED': 'PARTIAL', 'NOT_IMPLEMENTED': 'MISSING', 'BROKEN': 'BROKEN', 'DEPRECATED': 'DEPRECATED', 'UNKNOWN': 'UNKNOWN', 'MOCKED': 'MOCKED', 'UNREACHABLE': 'UNREACHABLE'}

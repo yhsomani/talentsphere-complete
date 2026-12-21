@@ -118,7 +118,7 @@ Never: publish credentials in logs; commit secrets; run untrusted scripts with p
 
 ## 11. Phase six: findings and risk model
 
-Every finding has: unique ID, title, category, severity, confidence, affected subsystem, file, line, commit, configuration or resource, evidence, explanation, failure scenario, user or business impact, scope of exposure, reproducibility, root cause where established, recommended correction, regression risks, required validation, owner where known, origin (PR-INTRODUCED, PRE-EXISTING, EXPOSED or UNCERTAIN), status.
+Every finding has: unique ID, title, category, severity, confidence, affected subsystem, file and symbol (a line only as the review-thread anchor on the exact reviewed head, never in a committed document; [GOVERNANCE.md §2](../governance/GOVERNANCE.md#code-references-no-line-numbers)), commit, configuration or resource, evidence, explanation, failure scenario, user or business impact, scope of exposure, reproducibility, root cause where established, recommended correction, regression risks, required validation, owner where known, origin (PR-INTRODUCED, PRE-EXISTING, EXPOSED or UNCERTAIN), status.
 
 **Severity.** CRITICAL: confirmed severe security compromise, major data loss, systemic unauthorized access or catastrophic production failure. HIGH: confirmed critical workflow failure, substantial security exposure, serious data-integrity issue or major reliability problem. MEDIUM: meaningful functional, performance, usability, reliability or maintainability defect. LOW: limited defect or improvement. INFORMATIONAL: observation, trade-off or recommendation without a confirmed defect.
 
@@ -237,7 +237,7 @@ Severity:     CRITICAL / HIGH / MEDIUM / LOW / INFORMATIONAL
 Confidence:   HIGH / MEDIUM / LOW
 Category:     engineering domain
 Origin:       PR-INTRODUCED / PRE-EXISTING / EXPOSED / UNCERTAIN
-Location:     exact file, line, function, endpoint, configuration or resource
+Location:     exact file and function, endpoint, configuration or resource (a line only as a review-thread anchor on the exact head)
 Evidence:     what was inspected or executed
 Problem:      what is wrong
 Failure scenario: how it occurs

@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from documentation_integrity import (  # noqa: E402
     LIFECYCLE_STATES,
     audit,
+    code_line_reference_issues,
     local_link_issues,
     parse_registry_records,
 )
@@ -179,6 +180,34 @@ class DocumentationIntegrityTests(unittest.TestCase):
             issues = local_link_issues(root, source, source.read_text(encoding="utf-8"))
             self.assertEqual(len(issues), 1)
             self.assertIn("../missing.md", issues[0])
+
+    def test_code_line_numbers_are_reported(self):
+        # GOVERNANCE.md section 2: documentation cites files and symbols, not lines.
+        root = Path("/repo")
+        source = root / "docs/source.md"
+        for text in (
+            "See `apps/api/src/server.ts:123`.",
+            "See apps/web/src/App.tsx:10-20 for the routes.",
+            "Evidence: S:2763.",
+            "The guard is at `server.ts`, `:934`.",
+            "Check `packages/domain/src/auth.ts` line 42.",
+            "Read lines 10-20 of `apps/api/src/server.ts` first.",
+            "Link: server.ts#L55",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(len(code_line_reference_issues(root, source, text)), 1)
+
+    def test_files_symbols_and_placeholders_are_not_reported(self):
+        root = Path("/repo")
+        source = root / "docs/source.md"
+        for text in (
+            "See `apps/api/src/server.ts` (`buildApp`).",
+            "Forms such as `<file>:<line>` and `S:<line>` are excluded.",
+            "`SSOT.md` line 5 is a document line, not code.",
+            "The L10 verification level and port 4000.",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(code_line_reference_issues(root, source, text), [])
 
     def test_glob_pattern_is_not_treated_as_a_file_link(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -207,8 +207,8 @@ CodeRabbit Issues for PR #123: [PR Title]
 
 | # | Severity | Issue Title | Location & Details | Type | Action |
 |---|----------|-------------|-------------------|------|--------|
-| 1 | 🔴 Critical | Insecure authentication check | src/auth/service.py:42<br>Authorization logic inverted | 🐛 Bug 🔒 Security | Fix |
-| 2 | 🟠 Major | Database query not awaited | src/db/repository.py:89<br>Async call missing await | 🐛 Bug | Fix |
+| 1 | 🔴 Critical | Insecure authentication check | src/auth/service.py (`authorize`)<br>Authorization logic inverted | 🐛 Bug 🔒 Security | Fix |
+| 2 | 🟠 Major | Database query not awaited | src/db/repository.py (`saveUser`)<br>Async call missing await | 🐛 Bug | Fix |
 ```
 
 ### Step 5: Select fixes using the repository risk policy
