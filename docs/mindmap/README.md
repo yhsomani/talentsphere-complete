@@ -13,7 +13,7 @@ Start with [`master/MASTER_PROJECT_MINDMAP.md`](master/MASTER_PROJECT_MINDMAP.md
 | `master/MASTER_PROJECT_MINDMAP.md` | **Master mind map (Mermaid)**: 20 branches in three zones, legend, type-level cross-connection graph, module table; diagram source is embedded in this document |
 | `master/MASTER_PROJECT_DIAGRAMS.md` | Mermaid only: hub/zone overview flowchart, cross-connection chain, and one detail mind map per branch (every item, with status emoji) |
 | `master/MASTER_PROJECT_GRAPH.json` | Removed on 2026-12-21 (owner request). It was the canonical dataset behind every page here: 2,981 code and documentation nodes and 7,846 typed edges, plus the feature-hierarchy and document-structure layers |
-| `master/MASTER_PROJECT_GRAPH.dot` | The code and documentation graph for Graphviz (without the feature-hierarchy layer) |
+| `master/MASTER_PROJECT_GRAPH.dot` | Removed on 2026-12-21 (owner request). It held the code and documentation graph for Graphviz |
 | `catalog/` | **Feature catalog**: hierarchy PROJECT → APPLICATION → MODULE → MAJOR → MINOR → SUB → SMALL → TINY → NANO, one file per application (split into parts when large) with a section, Mermaid maps and a row per node for every module, plus journey, data-flow, API dependency, database, state, test-traceability and validation views, all generated from the graph at `e5c598a` |
 | `master/ID_LEDGER.json` | Removed on 2026-12-21 (owner request). It mapped each logical key to its stable ID |
 | `journeys/USER_JOURNEYS.md` | Personas, navigation sets, 145 e2e-derived journeys with run results, 28 documented target journeys (the companion `.json` was removed on 2026-12-21) |
@@ -55,5 +55,5 @@ See [FINAL_REPORT](FINAL_REPORT.md) "Known limitations".
 There is no regeneration step, and none may be added ([GOVERNANCE.md §2](../governance/GOVERNANCE.md#documentation-is-authored-by-hand-no-generators)).
 
 - For current facts, read the code and the hand-maintained documents ([ARCHITECTURE.md](../ARCHITECTURE.md), [API_CONTRACTS.md](../engineering/API_CONTRACTS.md), [DATABASE.md](../engineering/DATABASE.md), [TESTING.md](../quality/TESTING.md)).
-- When a passage here is found wrong, verify the fact against the source and correct it by hand with a date, or mark it stale. The graph JSON, ledger and CSV files were removed on 2026-12-21; only `master/MASTER_PROJECT_GRAPH.dot` remains as frozen machine data.
+- When a passage here is found wrong, verify the fact against the source and correct it by hand with a date, or mark it stale. The graph JSON, ledger, CSV and Graphviz files were removed on 2026-12-21; only the Markdown pages remain.
 - The test results recorded here are the `dd1a8cb` run described in [TESTING.md](../quality/TESTING.md); newer runs are recorded there, not here.

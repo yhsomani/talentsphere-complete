@@ -947,4 +947,15 @@ After the generators were removed (section 9), the owner asked for the frozen ma
 | `docs/mindmap/evidence/EVIDENCE_REGISTER.csv` | One row per node: id, type, name, file, symbol, status, confidence, linked tests |
 | `docs/mindmap/quality/TRACEABILITY_MATRIX.csv` | Journey to feature, screen, API, rule, database and test associations |
 
-Not removed: `docs/mindmap/master/MASTER_PROJECT_GRAPH.dot` (Graphviz data, not JSON or CSV) and `docs/architecture/knowledge_graph.json` (the architecture projection).
+`docs/mindmap/master/MASTER_PROJECT_GRAPH.dot` and `docs/architecture/knowledge_graph.json` were kept at first and removed later the same day (section 11).
+
+## 11. Remaining generator data removed on 2026-12-21 (owner request)
+
+The owner then asked for the last two data files of the former generators to be removed. Nothing read them. Restore either with `git checkout d82bc17 -- <path>`.
+
+| Former path | What it held |
+|---|---|
+| `docs/mindmap/master/MASTER_PROJECT_GRAPH.dot` | The mind-map code and documentation graph in Graphviz format (about 0.9 MB) |
+| `docs/architecture/knowledge_graph.json` | The architecture projection of 2026-12-19 (`93c1044`): 9,735 nodes and 21,454 relationships, about 10 MB; its counts stay recorded in `docs/architecture/README.md` |
+
+No machine-readable dataset of the former documentation generators remains in the repository.
