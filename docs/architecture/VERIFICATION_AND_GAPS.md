@@ -287,7 +287,7 @@ Preserves exact [`../governance/GAP_REGISTER.md`](../governance/GAP_REGISTER.md)
 
 ## 5. SSOT Intent Gaps (`SSOT.md` §24 — All `38` `SSOT GAP-*` Rows)
 
-All `38` `SSOT GAP-001`–`SSOT GAP-038` rows from [`../SSOT.md`](../SSOT.md) §24. Note the **`25` exact numeric collisions** with `GAP_REGISTER.md` (`001`–`014` and `020`–`030`, conflict `C-23`); in `knowledge_graph.json`, these are keyed `SSOT-GAP-001`..`SSOT-GAP-038`.
+All `38` `SSOT GAP-001`–`SSOT GAP-038` rows from [`../SSOT.md`](../SSOT.md) §24. Note the **`25` exact numeric collisions** with `GAP_REGISTER.md` (`001`–`014` and `020`–`030`, conflict `C-23`); in the former `knowledge_graph.json` (removed 2026-12-21), these were keyed `SSOT-GAP-001`..`SSOT-GAP-038`.
 
 | ID | Domain Code | Gap Topic | SSOT Recorded Resolution / Status | Canonical Tag |
 | --- | --- | --- | --- | --- |

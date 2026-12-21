@@ -4,7 +4,7 @@ This directory holds architecture reference documents for the repository. It com
 
 ## Status: frozen snapshot, maintained by hand
 
-The diagrams and counts below, [`knowledge_graph.json`](knowledge_graph.json), [`GENERATOR_VALIDATION.md`](GENERATOR_VALIDATION.md) and [`VALIDATION_REPORT.md`](VALIDATION_REPORT.md) were produced from the mind-map graph by `docs/architecture/tools/build_architecture.py` and the `docs/mindmap/tools/` pipeline. Both were removed on 2026-12-21: documentation in this repository is written by hand and no script may generate or rewrite it ([GOVERNANCE.md §2](../governance/GOVERNANCE.md#documentation-is-authored-by-hand-no-generators)). Nothing here is regenerated any more.
+The diagrams and counts below, the former `knowledge_graph.json` (removed 2026-12-21), [`GENERATOR_VALIDATION.md`](GENERATOR_VALIDATION.md) and [`VALIDATION_REPORT.md`](VALIDATION_REPORT.md) were produced from the mind-map graph by `docs/architecture/tools/build_architecture.py` and the `docs/mindmap/tools/` pipeline. Both were removed on 2026-12-21: documentation in this repository is written by hand and no script may generate or rewrite it ([GOVERNANCE.md §2](../governance/GOVERNANCE.md#documentation-is-authored-by-hand-no-generators)). Nothing here is regenerated any more.
 
 The projection snapshot was produced at **2026-12-19T12:47:04Z** from commit `93c1044d12d58480828f6eb02ead55b2251e4357`. Its counts describe that commit, not the current code:
 
@@ -24,11 +24,10 @@ The projection snapshot was produced at **2026-12-19T12:47:04Z** from commit `93
 | Current implementation behavior | Checked-in source, tests, and [`../ARCHITECTURE.md`](../ARCHITECTURE.md) |
 | A project map | [`../mindmap/`](../mindmap/README.md): a frozen snapshot of 2026-12-21 (code at `e5c598a`); verify against the source before relying on it |
 | Human-readable architecture diagrams | Mermaid blocks in this README: a snapshot of the 2026-12-19 projection, not a substitute for current code and tests. Correct a diagram by hand after checking the source |
-| Machine-readable architecture projection | [`knowledge_graph.json`](knowledge_graph.json): frozen machine data from 2026-12-19, not maintained and not documentation for readers |
 
 ## Deliverables
 
-- [`knowledge_graph.json`](knowledge_graph.json): frozen machine-readable projection (see [`../governance/MARKDOWN_MIGRATION_REGISTER.md`](../governance/MARKDOWN_MIGRATION_REGISTER.md)).
+- The machine-readable projection `knowledge_graph.json` was removed on 2026-12-21 (owner request; see [`../archive/REMOVED_FILES.md`](../archive/REMOVED_FILES.md) section 11). The counts above are the record of what it held.
 - Seven architecture diagrams embedded below as Mermaid blocks. No standalone Mermaid source, rendered diagram or HTML explorer is kept.
 - [`../governance/DOCUMENTATION_AUDIT_REPORT.md`](../governance/DOCUMENTATION_AUDIT_REPORT.md), [`../governance/DOCUMENTATION_GAP_REGISTER.md`](../governance/DOCUMENTATION_GAP_REGISTER.md) and [`../governance/DOCUMENTATION_REMEDIATION_TRACKER.md`](../governance/DOCUMENTATION_REMEDIATION_TRACKER.md) record the audit findings and remaining work.
 - [`HIERARCHY.md`](HIERARCHY.md), [`DOMAINS.md`](DOMAINS.md), [`TECHNICAL_AND_DATA.md`](TECHNICAL_AND_DATA.md) and [`VERIFICATION_AND_GAPS.md`](VERIFICATION_AND_GAPS.md): curated architecture references, maintained by hand; each names the commit its figures come from.

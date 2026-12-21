@@ -12,13 +12,13 @@
 
 ## Machine-readable datasets retained by exception
 
-These files are not human documentation or standalone rendered diagrams. They are frozen machine data (graph, stable-ID ledger, inventories, execution evidence) from the documentation generators that were removed on 2026-12-21 ([GOVERNANCE.md §2](GOVERNANCE.md#documentation-is-authored-by-hand-no-generators)); no tool or test reads them any more. On owner request (2026-12-21) the mind-map datasets were removed; `knowledge_graph.json` remains. Removals are recorded in [`../archive/REMOVED_FILES.md`](../archive/REMOVED_FILES.md) section 10.
+These files are not human documentation or standalone rendered diagrams. They are frozen machine data (graph, stable-ID ledger, inventories, execution evidence) from the documentation generators that were removed on 2026-12-21 ([GOVERNANCE.md §2](GOVERNANCE.md#documentation-is-authored-by-hand-no-generators)); no tool or test reads them any more. On owner request (2026-12-21) every one of them was removed, the mind-map datasets first and `knowledge_graph.json` after. Removals are recorded in [`../archive/REMOVED_FILES.md`](../archive/REMOVED_FILES.md) sections 10 and 11.
 
 | Dataset | Role | Consumers | State |
 | --- | --- | --- | --- |
 | `../mindmap/master/MASTER_PROJECT_GRAPH.json` | Canonical graph and evidence dataset | none | Removed 2026-12-21 (owner request) |
 | `../mindmap/master/ID_LEDGER.json` | Stable logical-key to ID ledger | none | Removed 2026-12-21 (owner request) |
-| `../architecture/knowledge_graph.json` | Architecture projection generated from source graph | none since 2026-12-21 | Retained temporarily for source audit; standalone explorer removed |
+| `../architecture/knowledge_graph.json` | Architecture projection generated from source graph | none | Removed 2026-12-21 (owner request) |
 | `../mindmap/features/COMPLETE_FEATURE_INVENTORY.json` | Structured feature inventory | none | Removed 2026-12-21 (owner request) |
 | `../mindmap/journeys/USER_JOURNEYS.json` | Detailed journey evidence | none | Removed 2026-12-21 (owner request) |
 | `../mindmap/quality/EXECUTION_RESULTS.json` | Per-file execution evidence snapshot | none | Removed 2026-12-21 (owner request); the current-head ledger is `docs/quality/TESTING.md` |

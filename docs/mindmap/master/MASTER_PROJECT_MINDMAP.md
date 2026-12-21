@@ -9,7 +9,7 @@
 ## 1. How to read this map
 
 - The **mind map** (section 2) shows the 20 required branches with counts computed from the graph.
-- The **interconnected graph** was `MASTER_PROJECT_GRAPH.json` (all 2,981 nodes and 7,846 typed edges; removed on 2026-12-21) and is still `MASTER_PROJECT_GRAPH.dot` (the same graph for Graphviz, frozen). Section 3 summarises it by node type; per-module subgraphs are in [MODULE_GRAPHS](../architecture/MODULE_GRAPHS.md).
+- The **interconnected graph** was `MASTER_PROJECT_GRAPH.json` (all 2,981 nodes and 7,846 typed edges; removed on 2026-12-21) and `MASTER_PROJECT_GRAPH.dot` (the same graph for Graphviz; also removed on 2026-12-21). Section 3 summarises it by node type; per-module subgraphs are in [MODULE_GRAPHS](../architecture/MODULE_GRAPHS.md).
 - IDs are stable across every artifact. The prefix says what the node is.
 
 | Prefix | Meaning | Count |
