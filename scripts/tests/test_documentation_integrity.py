@@ -164,6 +164,22 @@ class DocumentationIntegrityTests(unittest.TestCase):
             issues = local_link_issues(root, source, source.read_text(encoding="utf-8"))
             self.assertEqual(issues, [])
 
+    def test_link_whose_text_is_a_code_span_is_still_checked(self):
+        # Stripping code spans used to leave "[](target)", which the link
+        # pattern ignores, so a broken [`name`](target) link went unreported.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "docs/source.md"
+            source.parent.mkdir(parents=True)
+            (root / "docs/present.md").write_text("ok\n", encoding="utf-8")
+            source.write_text(
+                "[`present.md`](present.md)\n[`missing.md`](../missing.md)\n",
+                encoding="utf-8",
+            )
+            issues = local_link_issues(root, source, source.read_text(encoding="utf-8"))
+            self.assertEqual(len(issues), 1)
+            self.assertIn("../missing.md", issues[0])
+
     def test_glob_pattern_is_not_treated_as_a_file_link(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

@@ -122,7 +122,10 @@ def local_link_issues(root: Path, markdown_path: Path, markdown: str) -> list[st
         "",
         markdown,
     )
-    markdown = re.sub(r"`+[^`\n]*`+", "", markdown)
+    # Code spans can hold link-like text, but a link whose text is a code span
+    # (for example [`README.md`](README.md)) must still be checked, so the span
+    # is replaced by a placeholder rather than removed.
+    markdown = re.sub(r"`+[^`\n]*`+", "code", markdown)
     for match in LINK_PATTERN.finditer(markdown):
         target = match.group(1).strip()
         if target.startswith("<") and target.endswith(">"):

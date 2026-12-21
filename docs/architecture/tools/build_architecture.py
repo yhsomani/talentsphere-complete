@@ -29,6 +29,8 @@ def main() -> None:
     levels = collections.Counter(n.get("level", "UNKNOWN") for n in nodes)
     relationships = collections.Counter(e.get("rel", "UNKNOWN") for e in edges)
     source_sha = git_commit()
+    node_ids = {n.get("id") for n in nodes}
+    dangling = sum(1 for e in edges if e.get("src") not in node_ids or e.get("dst") not in node_ids)
     report = f"""# Architecture map validation report
 
 **Generated:** {generated}
@@ -49,15 +51,17 @@ The Markdown-only architecture map generator completed successfully.
 ## Structural checks
 
 - JSON source parsed successfully.
-- Every edge endpoint was checked against the source node ID set.
-- The architecture views are maintained in [`../README.md`](../README.md).
-- Detailed audit findings and remaining gaps are in [`../../governance/DOCUMENTATION_AUDIT_REPORT.md`](../../governance/DOCUMENTATION_AUDIT_REPORT.md).
+- Every edge endpoint was checked against the source node ID set: {dangling:,} dangling.
+- The architecture views are maintained in [`README.md`](README.md).
+- Detailed audit findings and remaining gaps are in [`../governance/DOCUMENTATION_AUDIT_REPORT.md`](../governance/DOCUMENTATION_AUDIT_REPORT.md).
 
 ## Known evidence limits
 
 This report validates structural generation. It does not certify implementation, browser journeys, hosted database parity, or production readiness. Those claims remain governed by the dated verification records and the gap register.
 """
     REPORT.write_text(report, encoding="utf-8")
+    if dangling:
+        raise SystemExit(f"{dangling} edges point at a missing node")
 
 if __name__ == "__main__":
     main()
