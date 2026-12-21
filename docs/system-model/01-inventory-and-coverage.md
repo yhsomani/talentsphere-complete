@@ -425,7 +425,7 @@ This model does **not** claim that 100% of the repository was inspected. The ter
 | Term | Meaning here |
 | --- | --- |
 | Discovered | The file or route exists in the git tree or in a source listing. |
-| Inspected | A person or agent read the relevant lines and cited them as `path:line`. |
+| Inspected | A person or agent read the relevant code and cited it by file path and symbol (records before 2026-12-21 used `path:line`; those line numbers were removed). |
 | Verified | Inspected, and a test or command run during this work exercised the behaviour. |
 
 Only the areas listed in `02-flows.md` were inspected for flow modelling. `apps/api/src/server.ts` is one 13,000-line file with 278 unique routes; each route was discovered, but only the routes named in the flow documents were inspected. Everything else is "discovered, not inspected".
@@ -468,4 +468,4 @@ The historical figures in this section must not be read as current counts; see t
 
 Reference data kept on purpose: the canonical skills taxonomy (`seedSkills`, BR-141) and the feature-flag defaults in `scripts/seed.mjs`.
 
-Still simulated, awaiting an owner decision (issue #49): the interview code evaluator in `packages/domain/src/technical-interview.ts` decides pass or fail from the text of the code (it fails closed in staging and production), and a second placeholder in `packages/domain/src/assessment.ts:132` handles challenge submissions (mitigated: the evidence is stored unverified with `executed:false`).
+Still simulated, awaiting an owner decision (issue #49): the interview code evaluator in `packages/domain/src/technical-interview.ts` decides pass or fail from the text of the code (it fails closed in staging and production), and a second placeholder in `packages/domain/src/assessment.ts` handles challenge submissions (mitigated: the evidence is stored unverified with `executed:false`).

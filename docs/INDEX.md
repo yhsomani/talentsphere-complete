@@ -171,7 +171,7 @@ Source model and dated verification records, updated 2026-10-23. A source diagra
 | [`system-model/06-route-authorization.md`](system-model/06-route-authorization.md) | Who may call each of about 170 more routes, what is durable, 6 fixes and 15 findings (CF-31 to CF-45). Read by a test |
 | [`history/PROJECT_HISTORY.md`](history/PROJECT_HISTORY.md#talentsphere--master-system-model) | The former `system-model/MASTER_SYSTEM_MODEL.md`: a hand-built Mermaid system model (2026-11-10 snapshot), superseded by the generated [`docs/mindmap/`](mindmap/README.md). Its single diagram did not render (2,384 edges, limit 500); it is split into 29 linked diagrams in [`history/SYSTEM_MODEL_DIAGRAMS.md`](history/SYSTEM_MODEL_DIAGRAMS.md) |
 
-Rules for keeping it true: change a diagram in the same commit as the code it describes; re-check a `path:line` before relying on it (lines drift); add every new contradiction to the conflict register instead of fixing a document silently.
+Rules for keeping it true: change a diagram in the same commit as the code it describes; cite code by file path and symbol, never by line number ([GOVERNANCE.md §2](governance/GOVERNANCE.md#code-references-no-line-numbers)); add every new contradiction to the conflict register instead of fixing a document silently.
 
 ## 3. Implementation details
 

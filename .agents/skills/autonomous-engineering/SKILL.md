@@ -72,7 +72,7 @@ For each verified finding: reproduce it, fix the root cause, add regression cove
 
 - Keep contained fixes in the current PR review thread and summary. Do not create a GitHub issue for every finding.
 - Create a separate issue only when the work needs distinct ownership, cross-PR tracking, a separate release or scope that cannot reasonably be completed in the current PR.
-- Include the originating PR and exact head/base, finding ID/severity, file/line, reproduction evidence, impact, correction and acceptance criteria.
+- Include the originating PR and exact head/base, finding ID/severity, file and symbol (no line numbers in an issue or committed document), reproduction evidence, impact, correction and acceptance criteria.
 - Assign the issue to the actual PR author returned by GitHub, not a guessed user or reviewer.
 - If the author is an agent identity, route the task to that exact originating agent/session only through a supported dispatch or wake-up mechanism. Assignment or mention is not proof of invocation. If no callback exists, state that author pickup is pending; do not claim autonomous dispatch.
 - The author owns the fix on the same PR branch where possible. Re-review the full affected diff on the new exact head/base. Close an issue only after the reviewer verifies its acceptance criteria.

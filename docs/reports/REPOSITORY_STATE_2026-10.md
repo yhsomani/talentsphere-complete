@@ -47,36 +47,36 @@ TalentSphere implements a **hybrid persistence and security architecture**:
 #### 2.1 The Hydrated Read Model & Single-Writer Constraint
 
 Under **ADR-015** (*Core Career Loop Persistence Architecture*), the API decouples fast in-memory query reads from ACID transactional writes:
-- **Write Path**: In `apps/api/src/server.ts:13317-13335`, state mutations pass through `persist(...ops: CoreOp[])`. In `STORAGE=pg`, ops are committed inside a single PostgreSQL transaction (`PgCoreStore.commit` in `apps/api/src/storage/core-store.ts:785-801`). Only after successful transaction `COMMIT` does `applyToReadModel` mutate in-process memory `Map`s. If the transaction aborts, the read model is untouched and the request fails with a 4xx/5xx error.
-- **Topological Write Ordering (`WRITE_ORDER`)**: `apps/api/src/storage/core-store.ts:753-778` orders operations topologically:
+- **Write Path**: In `apps/api/src/server.ts`, state mutations pass through `persist(...ops: CoreOp[])`. In `STORAGE=pg`, ops are committed inside a single PostgreSQL transaction (`PgCoreStore.commit` in `apps/api/src/storage/core-store.ts`). Only after successful transaction `COMMIT` does `applyToReadModel` mutate in-process memory `Map`s. If the transaction aborts, the read model is untouched and the request fails with a 4xx/5xx error.
+- **Topological Write Ordering (`WRITE_ORDER`)**: `apps/api/src/storage/core-store.ts` orders operations topologically:
   $$\text{users} \to \text{profiles} \to \text{skills} \to \text{orgs} \to \text{memberships} \to \text{jobs} \to \text{evidence} \to \text{applications} \to \text{work history} \to \text{references} \to \text{notifications/sessions} \to \text{deletes}$$
   This strictly prevents foreign key constraint violations regardless of caller invocation order.
-- **Boot Hydration**: `apps/api/src/storage/core-store.ts:803-854` (`PgCoreStore.load`) executes 20 parallel `SELECT * FROM table ORDER BY created_at, id` queries to hydrate the in-process Maps prior to accepting traffic.
-- **Single-Writer Advisory Lock**: Because reads query in-process Maps, running two API replicas against the same database would cause read-model divergence. To prevent horizontal split-brain, `apps/api/src/storage/index.ts:107-137` acquires a session-level PostgreSQL advisory lock on boot:
+- **Boot Hydration**: `apps/api/src/storage/core-store.ts` (`PgCoreStore.load`) executes 20 parallel `SELECT * FROM table ORDER BY created_at, id` queries to hydrate the in-process Maps prior to accepting traffic.
+- **Single-Writer Advisory Lock**: Because reads query in-process Maps, running two API replicas against the same database would cause read-model divergence. To prevent horizontal split-brain, `apps/api/src/storage/index.ts` acquires a session-level PostgreSQL advisory lock on boot:
   ```sql
   SELECT pg_try_advisory_lock(718201, 1) AS acquired
   ```
   If a second API replica attempts to start against the database, `acquireWriterLease()` throws:
   `Error: A second API writer is already connected to this database. The hydrated read model supports one API instance only (ADR-015).`
-  A lost database connection marks `writerLeaseLost = true`, causing `app.addHook('onRequest')` (`apps/api/src/server.ts:523-535`) to fail closed with `503 SERVICE_UNAVAILABLE`.
+  A lost database connection marks `writerLeaseLost = true`, causing `app.addHook('onRequest')` (`apps/api/src/server.ts`) to fail closed with `503 SERVICE_UNAVAILABLE`.
 
 #### 2.2 Concurrency Control & Optimistic Locking
 
 To prevent race conditions during the asynchronous `await storage.core.commit(ops)` window:
-1. **In-Flight Write Locks**: `apps/api/src/server.ts:13317-13335` registers record keys in `writesInFlight: Set<string>`. If another concurrent write targets the same record key, it immediately throws `409 CONFLICT` (`concurrent_modification`).
+1. **In-Flight Write Locks**: `apps/api/src/server.ts` registers record keys in `writesInFlight: Set<string>`. If another concurrent write targets the same record key, it immediately throws `409 CONFLICT` (`concurrent_modification`).
 2. **Read-Model Optimistic Checks**: Updates carry `base`. If `currentRecord(op) !== op.base`, `persist()` rejects with `409 CONFLICT`.
 3. **Database Guard Clauses**: Inside the SQL transaction, update statements enforce column-level predicates:
-   - `jobs` (`core-store.ts:354`): `WHERE $14::text IS NULL OR jobs.status::text = $14::text`
-   - `job_applications` (`core-store.ts:396`): `WHERE $15::text IS NULL OR job_applications.status::text = $15::text`
-   - `evidence` (`core-store.ts:441`): `WHERE $17::text IS NULL OR (evidence.status::text = $17::text AND evidence.verification_level::text = $18::text)`
-   - `verified_work_histories` (`core-store.ts:495`): `WHERE $20::boolean IS NOT TRUE OR (verification_score = $21 AND email_verified_at IS NOT DISTINCT FROM $22::timestamptz)`
-   - `employment_references` (`core-store.ts:541`): `WHERE $20::text IS NULL OR employment_references.status::text = $20::text`
-   - `work_history_email_challenges` (`core-store.ts:577`): `WHERE work_history_id = $1 AND code_hash = $3 AND attempts = $4`
+   - `jobs` (`core-store.ts`): `WHERE $14::text IS NULL OR jobs.status::text = $14::text`
+   - `job_applications` (`core-store.ts`): `WHERE $15::text IS NULL OR job_applications.status::text = $15::text`
+   - `evidence` (`core-store.ts`): `WHERE $17::text IS NULL OR (evidence.status::text = $17::text AND evidence.verification_level::text = $18::text)`
+   - `verified_work_histories` (`core-store.ts`): `WHERE $20::boolean IS NOT TRUE OR (verification_score = $21 AND email_verified_at IS NOT DISTINCT FROM $22::timestamptz)`
+   - `employment_references` (`core-store.ts`): `WHERE $20::text IS NULL OR employment_references.status::text = $20::text`
+   - `work_history_email_challenges` (`core-store.ts`): `WHERE work_history_id = $1 AND code_hash = $3 AND attempts = $4`
    `assertGuardHeld(expected, result)` throws `DomainError('CONFLICT', 'Record was modified concurrently.')` if `result.rowCount === 0`.
 
 #### 2.3 Durable vs. Ephemeral Routes Audit
 
-`apps/api/src/durability.ts` and `apps/api/src/server.ts:574-579` enforce runtime durability disclosure:
+`apps/api/src/durability.ts` and `apps/api/src/server.ts` enforce runtime durability disclosure:
 ```typescript
 app.addHook('onSend', async (req, reply) => {
   reply.header('x-request-id', req.id);
@@ -125,7 +125,7 @@ app.addHook('onSend', async (req, reply) => {
 
 #### 3.1 Corporate Email Verification Flow
 
-Implemented in `apps/api/src/server.ts:12421-12553` across two distinct steps:
+Implemented in `apps/api/src/server.ts` across two distinct steps:
 1. **Step 1: Code Request**:
    - `assertCorporateEmailEligible(email, companyDomain)` validates domain matching (`verifyCorporateEmailDomain`) and rejects disposable email providers (`DISPOSABLE_EMAIL_DOMAINS`) or consumer webmail (`CONSUMER_WEBMAIL_DOMAINS`).
    - Generation: `const code = crypto.randomInt(0, 1_000_000).toString().padStart(6, '0');` (6-digit numeric string, $\approx 19.93$ bits of entropy).
@@ -148,7 +148,7 @@ Implemented in `apps/api/src/server.ts:12421-12553` across two distinct steps:
      if (!safeEqualHex(sha256Hex(`${id}:${body.verificationCode.trim()}`), challenge.codeHash))
      ```
    - Brute-force & Concurrency Defense: `EMAIL_CHALLENGE_MAX_ATTEMPTS = 5`.
-     When an incorrect code is submitted, an optimistic update increments `attempts: challenge.attempts + 1` with `base: challenge`. In SQL (`core-store.ts:574-580`):
+     When an incorrect code is submitted, an optimistic update increments `attempts: challenge.attempts + 1` with `base: challenge`. In SQL (`core-store.ts`):
      ```sql
      WHERE work_history_id = $1 AND code_hash = $3 AND attempts = $4
      ```
@@ -168,20 +168,20 @@ Implemented in `apps/api/src/server.ts:12421-12553` across two distinct steps:
 
 #### 3.2 Single-Use Referee Voucher Tokens
 
-Implemented in `apps/api/src/server.ts:12555-12780` and `packages/domain/src/work-history-graph.ts:494-585`:
+Implemented in `apps/api/src/server.ts` and `packages/domain/src/work-history-graph.ts`:
 1. **Minting & Entropy**:
    ```typescript
    const token = crypto.randomBytes(16).toString('hex');
    ```
    Generates a 128-bit cryptographically secure pseudorandom token (32 hex characters).
 2. **Storage & Secret Protection**:
-   - The token plaintext is stripped from API response payloads (`publicReference` in `server.ts:12366-12369`).
-   - Stored in database table `employment_references` as `token_hash CHAR(64)` (`00043_core_persistence_alignment.sql:105`).
+   - The token plaintext is stripped from API response payloads (`publicReference` in `server.ts`).
+   - Stored in database table `employment_references` as `token_hash CHAR(64)` (`00043_core_persistence_alignment.sql`).
    - Plaintext `token` exists only briefly in memory to be enqueued in the durable worker job (`reference.requested`) for delivery to `refereeEmail`.
 3. **Referee Access & Evaluation**:
    - The referee accesses `GET /api/v1/references/:refId` passing header `x-reference-token: <token>`.
    - Token is verified using constant-time comparison: `safeEqualHex(sha256Hex(token), reference.tokenHash)`.
-   - Candidate details and dates are returned; invalid tokens return generic `404 NOT_FOUND` to prevent ID harvesting (`server.ts:12668`).
+   - Candidate details and dates are returned; invalid tokens return generic `404 NOT_FOUND` to prevent ID harvesting (`server.ts`).
 4. **Consumption & Replay Prevention**:
    - On submission, `tokenHash` is set to `undefined` (written as `NULL` in SQL) and `status: 'submitted'`.
    - Concurrency is guarded by `base: reference` in SQL:
@@ -190,10 +190,10 @@ Implemented in `apps/api/src/server.ts:12555-12780` and `packages/domain/src/wor
      ```
      Once consumed, `tokenHash` is null and status is `'submitted'`, preventing replay.
 5. **Anti-Self Endorsement Enforcement**:
-   - In domain (`work-history-graph.ts:499-507`):
+   - In domain (`work-history-graph.ts`):
      - `refereeUserId === candidateUserId` $\to$ throws `409 CONFLICT`
      - `refereeEmail === candidateEmail` $\to$ throws `409 CONFLICT`
-   - In API route (`server.ts:12701`):
+   - In API route (`server.ts`):
      - `session && session.userId === reference.candidateId` $\to$ throws `403 FORBIDDEN`
 6. **Replay & Double-Submission Guards**:
    - `clientRequestId` idempotency key: `referencesByClientRequest` deduplicates retry submissions.
@@ -214,7 +214,7 @@ Implemented in `apps/api/src/server.ts:12555-12780` and `packages/domain/src/wor
 
 #### 4.1 Password Hashing & Verification (PBKDF2 Floor)
 
-Implemented in `packages/domain/src/auth.ts:1-91`:
+Implemented in `packages/domain/src/auth.ts`:
 - **Current Algorithm**: PBKDF2-HMAC-SHA512 with 64-byte derived key length.
 - **Iteration Floor**: `PBKDF2_DEFAULT_ITERATIONS = 210_000` (meets OWASP 2023 recommendations).
 - **Environment Override Floor**: `configuredPasswordIterations()` enforces a hard minimum floor:
@@ -222,12 +222,12 @@ Implemented in `packages/domain/src/auth.ts:1-91`:
   const raw = Number(process.env.PASSWORD_PBKDF2_ITERATIONS);
   return Number.isInteger(raw) && raw >= 1000 ? raw : PBKDF2_DEFAULT_ITERATIONS;
   ```
-- **Transparent Re-Hash**: On successful sign-in (`apps/api/src/server.ts:1053-1063`), if `passwordNeedsRehash(user.passwordHash)` is true, the hash is upgraded to 210,000 iterations while the plaintext password is in memory.
+- **Transparent Re-Hash**: On successful sign-in (`apps/api/src/server.ts`), if `passwordNeedsRehash(user.passwordHash)` is true, the hash is upgraded to 210,000 iterations while the plaintext password is in memory.
 - **Side-Channel Timing Protection**: When a login email does not exist, the server Derives PBKDF2 against a precomputed decoy hash (`timingDecoyHash`), preventing username enumeration via timing analysis.
 
 #### 4.2 Session Token Lifecycle & Revocation Mechanism
 
-Implemented in `packages/domain/src/auth.ts:94-178` and `apps/api/src/server.ts:860-930, 1159-1210`:
+Implemented in `packages/domain/src/auth.ts` and `apps/api/src/server.ts`:
 1. **Token Minting**: HMAC-SHA256 signed JWT-like strings (`base64url(payload).signature`). Signing key fails safe: an unconfigured secret generates a random per-process secret rather than using a default key.
 2. **Session Identification**: Every token contains a unique `sessionId: crypto.randomBytes(16).toString('base64url')`.
 3. **Session Revocation Table (`public.revoked_sessions`)**:
@@ -244,9 +244,9 @@ Implemented in `packages/domain/src/auth.ts:94-178` and `apps/api/src/server.ts:
 #### 4.4 Entity ID Fragmentation (`user.id` vs `profile.id`)
 The codebase exhibits architectural identity fragmentation:
 - In `00001_core_schema.sql`, `profiles.id` is distinct from `profiles.user_id` (a UUID linked to `users.id`).
-- In `job_applications`: `candidate_id` references `public.profiles(id)` (`00001_core_schema.sql:182`).
-- In `verified_work_histories`: `candidate_id` references `public.users(id)` (`00043_core_persistence_alignment.sql:80`).
-- In `employment_references`: `candidate_id` references `public.users(id)` (`00043_core_persistence_alignment.sql:91`).
+- In `job_applications`: `candidate_id` references `public.profiles(id)` (`00001_core_schema.sql`).
+- In `verified_work_histories`: `candidate_id` references `public.users(id)` (`00043_core_persistence_alignment.sql`).
+- In `employment_references`: `candidate_id` references `public.users(id)` (`00043_core_persistence_alignment.sql`).
 API handlers frequently translate `profilesByUserId.get(session.userId)` to obtain the profile UUID, creating subtle risks of ID confusion.
 
 ---
@@ -257,7 +257,7 @@ API handlers frequently translate `profilesByUserId.get(session.userId)` to obta
 
 1. **Policy Specification**: Under SSOT Section D and TRD Section 7, proctored coding assessments require strict isolation from generative AI assistants.
 2. **Server Enforcement Implementation**:
-   - `packages/domain/src/assessment.ts:33-44`:
+   - `packages/domain/src/assessment.ts`:
      ```typescript
      export function assertAIAssistanceAllowed(activeSessions: AssessmentSession[]): void {
        const prohibitedSession = activeSessions.find(
@@ -277,10 +277,10 @@ API handlers frequently translate `profilesByUserId.get(session.userId)` to obta
 
 #### 5.2 Quota Metering & Flaws
 
-Implemented in `packages/domain/src/ai-gateway.ts:52-172`:
+Implemented in `packages/domain/src/ai-gateway.ts`:
 1. **Tier Limits**: `free` (5,000 tokens/day, 20 req/day), `pro` (100,000 tokens/day, 500 req/day), `enterprise` (1,000,000 tokens/day, 5,000 req/day).
 2. **Vulnerability SEC-06: Hardcoded 'free' Tier in API Route**:
-   In `apps/api/src/server.ts:6097`:
+   In `apps/api/src/server.ts`:
    ```typescript
    const userTier: AITier = 'free'; // default free tier, strictly metered
    const meter = getOrCreateAIUsageMeter(session.userId, userTier);
@@ -323,13 +323,13 @@ Defined in `deploy/oracle/compose.yaml`, `Dockerfile`, and `Caddyfile`:
 
 | Finding ID | Domain | File & Line | Summary of Finding | Impact | Severity | Recommended Fix |
 | :--- | :--- | :--- | :--- | :--- | :---: | :--- |
-| **SEC-01** | Cryptography | `apps/api/src/server.ts:12440` | Corporate email verification code uses plain SHA-256 with public UUID salt, not HMAC. | Rainbow-table precomputation of 6-digit codes ($10^6$) in $<50$ms upon DB leak. | **High** | Replace with HMAC-SHA256 keyed by server `TOKEN_SECRET`. |
-| **SEC-02** | Cryptography | `packages/domain/src/work-history-graph.ts:510` | Referee voucher tokens have no expiration timestamp (TTL). | Emailed voucher links remain valid indefinitely; ex-employees can voucher years later. | **Medium** | Add `expires_at TIMESTAMPTZ` (30 days TTL) to `employment_references` and validate on submit. |
+| **SEC-01** | Cryptography | `apps/api/src/server.ts` | Corporate email verification code uses plain SHA-256 with public UUID salt, not HMAC. | Rainbow-table precomputation of 6-digit codes ($10^6$) in $<50$ms upon DB leak. | **High** | Replace with HMAC-SHA256 keyed by server `TOKEN_SECRET`. |
+| **SEC-02** | Cryptography | `packages/domain/src/work-history-graph.ts` | Referee voucher tokens have no expiration timestamp (TTL). | Emailed voucher links remain valid indefinitely; ex-employees can voucher years later. | **Medium** | Add `expires_at TIMESTAMPTZ` (30 days TTL) to `employment_references` and validate on submit. |
 | **SEC-03** | Durability | `apps/api/src/server.ts` | 217 routes persist state only in ~150 in-process Maps (`x-talentsphere-durability: ephemeral`). | Total data loss on process restart for courses, code challenges, interviews, reviews, bookmarks. | **Critical** | Incrementally migrate high-priority domain tables into `apps/api/src/storage/`. |
 | **SEC-04** | Architecture | Database Connection | API bypasses PostgreSQL RLS by connecting as superuser/owner. | Database does not enforce tenant isolation; all security relies solely on application layer code. | **Medium** | Connect API via a restricted role with RLS enabled, or document explicit threat model boundary. |
-| **SEC-05** | AI Governance | `apps/api/src/server.ts:4770` | Active assessment session map is in-memory; resets on restart. | Server restart during active exam unblocks AI assistant, bypassing `AI_PROHIBITED`. | **High** | Persist active assessment sessions in PostgreSQL (`00004_challenges_assessment_schema.sql`). |
-| **SEC-06** | AI Governance | `apps/api/src/server.ts:6097` | `userTier` hardcoded to `'free'` in `/api/v1/ai/career-assistant/chat`; usage meter is in-memory. | Paid subscribers throttled to free limits; token usage resets on server restart. | **Medium** | Read plan tier from `subscriptionsByUserId`; persist `ai_usage_meters` in PostgreSQL. |
-| **OPS-01** | Scalability | `apps/api/src/storage/core-store.ts:803` | Boot hydration reads entire database ($O(N)$ memory/time); single-writer lock blocks scaling. | Scaling ceiling; memory exhaustion and deployment timeouts as data grows. | **High** | Move core reads directly to SQL queries; retire in-memory Maps to unlock multi-replica API scaling. |
+| **SEC-05** | AI Governance | `apps/api/src/server.ts` | Active assessment session map is in-memory; resets on restart. | Server restart during active exam unblocks AI assistant, bypassing `AI_PROHIBITED`. | **High** | Persist active assessment sessions in PostgreSQL (`00004_challenges_assessment_schema.sql`). |
+| **SEC-06** | AI Governance | `apps/api/src/server.ts` | `userTier` hardcoded to `'free'` in `/api/v1/ai/career-assistant/chat`; usage meter is in-memory. | Paid subscribers throttled to free limits; token usage resets on server restart. | **Medium** | Read plan tier from `subscriptionsByUserId`; persist `ai_usage_meters` in PostgreSQL. |
+| **OPS-01** | Scalability | `apps/api/src/storage/core-store.ts` | Boot hydration reads entire database ($O(N)$ memory/time); single-writer lock blocks scaling. | Scaling ceiling; memory exhaustion and deployment timeouts as data grows. | **High** | Move core reads directly to SQL queries; retire in-memory Maps to unlock multi-replica API scaling. |
 | **OPS-02** | Deployment | `deploy/oracle/Caddyfile:7` | Caddy fails to route `/health` to API container. | Synthetic healthchecks return `index.html` 200 OK, masking API crash or outage. | **Low** | Route `/health` and `/api/*` to `api:4000` in `Caddyfile`. |
 
 ---
@@ -922,7 +922,7 @@ Every backlog item carries a stable identifier (`BL-xxx`), urgency rating (`P0` 
 - **Traceability:** Baseline Diagnostics §6
 - **User Story:** As a developer, I want `pnpm test:security` to run cleanly without Vitest v3 argument syntax errors.
 - **Acceptance Criteria:**
-  - **Given** `package.json` line 17
+  - **Given** `package.json`
   - **When** `pnpm test:security` is executed
   - **Then** the command MUST invoke `vitest run tests/security` (removing `--dir`)
   - **And** exit with code 0 across all 5 security test files.
@@ -1181,7 +1181,7 @@ _Former file: `docs/reports/REPOSITORY_AUDIT_AND_GITHUB_ISSUE_REPORT.md`._
 
 ### A. Executive summary / verdict
 
-**Verdict: NOT READY for production or a paid public launch.** The most recent GitHub Actions run for this precise `main` commit [#40017740619](https://github.com/yhsomani/talentsphere-complete/actions/runs/40017740619) **failed 1 of 236 Playwright cases** (`tests/e2e/account-security.spec.ts:127`); 235 passed. Preceding commits [`deaea7665`](https://github.com/yhsomani/talentsphere-complete/actions/runs/40016584724) and [`4d3cf5d4`](https://github.com/yhsomani/talentsphere-complete/actions/runs/40014603225) had successful CI. Latest job passed all prior lint, typecheck, memory-mode unit/integration/security tests, local migration checks, real-Postgres tests, build and browser secret scan.
+**Verdict: NOT READY for production or a paid public launch.** The most recent GitHub Actions run for this precise `main` commit [#40017740619](https://github.com/yhsomani/talentsphere-complete/actions/runs/40017740619) **failed 1 of 236 Playwright cases** (`tests/e2e/account-security.spec.ts`); 235 passed. Preceding commits [`deaea7665`](https://github.com/yhsomani/talentsphere-complete/actions/runs/40016584724) and [`4d3cf5d4`](https://github.com/yhsomani/talentsphere-complete/actions/runs/40014603225) had successful CI. Latest job passed all prior lint, typecheck, memory-mode unit/integration/security tests, local migration checks, real-Postgres tests, build and browser secret scan.
 
 **Latest CI measured evidence:** **1,231 passing Vitest tests (117 files)**; **50 passing PostgreSQL tests (11 files)**; **235/236 Playwright passing**; clean local PostgreSQL migrations **00001–00052** succeeded. These were executed by GitHub Actions, **not re-executed by this auditor locally**. The failing browser case saw `page.waitForURL: net::ERR_ABORTED; maybe frame was detached?` while checking the revoked other-device session. The test file was changed in this review branch to wait for the same final URL using `expect(page).toHaveURL` without requiring the transient navigation load event; the subsequent exact revoked-session-message assertion is **unchanged**. Classification: **timing/race hypothesis, pending CI confirmation**, not proved application fix.
 
@@ -1273,13 +1273,13 @@ The categories describe **whole issue acceptance**, not individual merged code c
 
 **Additional risk needing code-level verification:** status/order events use Stripe's Unix-second `event.created`; guard uses less-than and allows same-second events. Under particular arrival order, two status changes with equal timestamps could overwrite an outcome. This is a **potential ordering gap**, not a reproduced financial defect; design adversarial order tests before editing policy.
 
-**Backend/UI discrepancy:** `apps/web/src/pages/CheckoutPage.tsx:8–14` comment and all visible plans still describe a free-only service and say no processor exists, while backend supports `BILLING_MODE=stripe`. A deliberate free-only launch can retain the non-purchasable UI, but update that misleading code comment and make operator/billing mode truthful; do not enable paid CTAs without approved price policy and full staging tests.
+**Backend/UI discrepancy:** `apps/web/src/pages/CheckoutPage.tsx` comment and all visible plans still describe a free-only service and say no processor exists, while backend supports `BILLING_MODE=stripe`. A deliberate free-only launch can retain the non-purchasable UI, but update that misleading code comment and make operator/billing mode truthful; do not enable paid CTAs without approved price policy and full staging tests.
 
 ### G. New / outstanding defects and risk register
 
 | ID | Priority | Finding & evidence | Classification | Remediation / proof |
 | --- | --- | --- | --- | --- |
-| R2-01 | **P0 CI gate** | Latest `main` Actions 40017740619 failed `account-security.spec.ts:127` with aborted navigation; previous two runs green | Confirmed **E2E test failure**, root cause not yet proven | Replace transient load wait with eventual URL assertion without weakening session-revocation banner; run PR CI, investigate app/network traces if still failing |
+| R2-01 | **P0 CI gate** | Latest `main` Actions 40017740619 failed `account-security.spec.ts` with aborted navigation; previous two runs green | Confirmed **E2E test failure**, root cause not yet proven | Replace transient load wait with eventual URL assertion without weakening session-revocation banner; run PR CI, investigate app/network traces if still failing |
 | R2-02 | **P0 release** | Hosted Supabase public tables 0, repo migrations 52; custom HMAC != hosted Auth | Confirmed production deployment blocker | #46 hosted schema/identity and two-user hosted RLS/restore acceptance |
 | R2-03 | **P1 paid release** | Stripe test account webhook endpoints 0 despite signed backend handler | Confirmed delivery-configuration gap | Configure webhook in approved test/staging environment; verify signed events/retry, replay, idempotent persistence, entitlements |
 | R2-04 | **P1 UX/contracts** | `CheckoutPage.tsx` still says no processor despite merged Stripe backend | Confirmed **documentation/UI integration mismatch**; purchasability may intentionally remain gated | Decide free-only vs approved paid staging; conditional truthful CTA and decline states, real browser E2E |

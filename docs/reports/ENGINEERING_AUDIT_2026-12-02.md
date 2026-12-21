@@ -41,7 +41,7 @@ The external review is accurate at the level it worked (structure, documented li
 | --- | --- | --- |
 | 971 files, 67 migrations | `git ls-files`, `supabase/migrations/*.sql` | Correct |
 | 283 test files (99/72/73/32/7) | `*.test.ts` and `*.spec.ts` per folder | 279 test files (98/72/71/31/7); its count included helpers |
-| "Event loss after committed writes" (GAP-041) is a P1 data-loss risk | Worker registry, `apps/worker/src/index.ts:42-48` | Overstated. Every dispatched kind except three emails is recorded and then ignored by the worker. Two of the three emails already enqueue directly and fail closed. Only password reset is exposed (FA-06) |
+| "Event loss after committed writes" (GAP-041) is a P1 data-loss risk | Worker registry, `apps/worker/src/index.ts` | Overstated. Every dispatched kind except three emails is recorded and then ignored by the worker. Two of the three emails already enqueue directly and fail closed. Only password reset is exposed (FA-06) |
 | "Centralised AI service" is missing | `apps/api/src/ai-routes.ts` | Partly. One gateway route file exists, with quota and prompt sanitising, but it calls a local heuristic only. The "intelligence" modules (salary, segmentation, forecast and others) are deterministic rules, not AI (§7) |
 | Security gaps: MFA, OAuth, idle timeout | GAP-013 | Already tracked as an accepted pilot risk |
 | Authorization tests exist | `tests/security/route-authz-sweep.test.ts` | Correct. It checks that private routes refuse anonymous callers; it does not check what public routes reveal, which is where FA-02 and FA-03 sit |
@@ -53,7 +53,7 @@ Each finding gives the evidence, how to reproduce it, the fix (PROPOSED) and an 
 
 ### FA-01 Self-chosen recruiter role unlocks `recruiters_only` data (High, OWNER)
 
-- **Evidence (VERIFIED).** `packages/contracts/src/index.ts:116` lets the sign-up body choose `role: 'recruiter'`; `apps/api/src/server.ts:990-1028` stores it with no check. `packages/domain/src/profile.ts:56-57` grants `recruiters_only` profiles to any session with that role. The same role check gates evidence (`server.ts:1589`, `:1639`), unverified work-history roles (`server.ts:6666-6669`) and `recruiters_only` portfolio projects (`packages/domain/src/portfolio.ts:232-238`).
+- **Evidence (VERIFIED).** `packages/contracts/src/index.ts` lets the sign-up body choose `role: 'recruiter'`; `apps/api/src/server.ts` stores it with no check. `packages/domain/src/profile.ts` grants `recruiters_only` profiles to any session with that role. The same role check gates evidence (`server.ts`), unverified work-history roles (`server.ts`) and `recruiters_only` portfolio projects (`packages/domain/src/portfolio.ts`).
 - **Impact.** The `recruiters_only` setting protects nothing. A stranger reads the profile, evidence and every claimed role, verified or not, after one sign-up call.
 - **Reproduction (VERIFIED, §9 test FA-01).** A candidate sets `recruiters_only`; an anonymous read gets 403; a new account registered with `role: 'recruiter'` and no organization reads the same profile with 200.
 - **Status.** The October audit named it (A08-001/002) and SSOT §27.8 item 8 lists it as an owner decision. It never reached the gap register or the council audit.
@@ -62,15 +62,15 @@ Each finding gives the evidence, how to reproduce it, the fix (PROPOSED) and an 
 
 ### FA-02 Anonymous search leaks restricted portfolio projects (High, new)
 
-- **Evidence (VERIFIED).** `apps/api/src/search-routes.ts:236` skips only `private` projects and restates the visibility rule instead of calling `canViewPortfolioProject`. It never checks the owner's profile privacy either.
+- **Evidence (VERIFIED).** `apps/api/src/search-routes.ts` skips only `private` projects and restates the visibility rule instead of calling `canViewPortfolioProject`. It never checks the owner's profile privacy either.
 - **Impact.** Anyone, signed in or not, can enumerate titles, project URLs (the result subtitle) and ids of `connections_only` and `recruiters_only` projects by searching words in their title or description.
 - **Reproduction (VERIFIED, §9 test FA-02).** Two restricted projects created; `GET /api/v1/search?query=Zebracorn&type=projects` with no session returns both. The direct read `GET /portfolio/projects/:id` correctly answers 403, so the two routes disagree.
-- **Fix.** Replace the inline check with `canViewPortfolioProject(proj, { userId, roles, isConnected })`, using the same connection lookup as `portfolio-routes.ts:118-121`. No owner step.
+- **Fix.** Replace the inline check with `canViewPortfolioProject(proj, { userId, roles, isConnected })`, using the same connection lookup as `portfolio-routes.ts`. No owner step.
 - **Acceptance.** A test in `tests/integration/search.test.ts` that anonymous search returns no `connections_only` or `recruiters_only` project, a connected user sees the first, and a hiring-team member sees the second (after FA-01's rule).
 
 ### FA-05 Anyone can create an organization under any name (High before public launch, OWNER)
 
-- **Evidence (VERIFIED).** `apps/api/src/server.ts:1933-1964`: any signed-in account, candidate or recruiter, creates an organization with any `name` and `website` and becomes its owner. No domain, email or manual check exists. The schema has no verified flag for organizations.
+- **Evidence (VERIFIED).** `apps/api/src/server.ts`: any signed-in account, candidate or recruiter, creates an organization with any `name` and `website` and becomes its owner. No domain, email or manual check exists. The schema has no verified flag for organizations.
 - **Impact.** A scammer can post jobs as a real employer and collect applications, CVs and contact details. Combined with FA-01, the same account then reads `recruiters_only` profiles. The product's promise is trust, so this is a launch blocker for public sign-up, not for a closed beta with known employers.
 - **Status.** SSOT WF-15 and §27.8 item 7 mention an employer domain gate; nothing is built and nothing is in the register.
 - **Fix options (OWNER).** (a) Organizations start `unverified`; jobs of unverified organizations are not listed publicly and carry a label; an admin or a domain email check verifies them. (b) For the closed beta only, restrict organization creation to platform admins. Option (b) is one domain rule and no migration.
@@ -78,7 +78,7 @@ Each finding gives the evidence, how to reproduce it, the fix (PROPOSED) and an 
 
 ### FA-03 Endorsements readable by anyone, whatever the recipient's privacy (Medium, new to the register)
 
-- **Evidence (VERIFIED).** `apps/api/src/endorsement-routes.ts:166-190` answers without a session and returns every active endorsement with `endorserId` and `notes`. `tests/security/route-authz-sweep.test.ts:106-109` records it as a known mismatch with the route-authorization doc, which says "any signed-in".
+- **Evidence (VERIFIED).** `apps/api/src/endorsement-routes.ts` answers without a session and returns every active endorsement with `endorserId` and `notes`. `tests/security/route-authz-sweep.test.ts` records it as a known mismatch with the route-authorization doc, which says "any signed-in".
 - **Impact.** A `private` profile's endorsements, the people who gave them and their free-text notes are public. Endorsements are in memory, so the exposure is limited to the process lifetime; no web screen calls the route.
 - **Reproduction (VERIFIED, §9 test FA-03).** Recipient set to `private`; anonymous `GET /skills/endorsements/recipients/:id` returns 200 with the endorser id and the note.
 - **Fix.** Resolve the recipient's profile and apply `canViewProfile`; return the aggregate and omit `endorserId` and `notes` for viewers other than the recipient and admins.
@@ -86,7 +86,7 @@ Each finding gives the evidence, how to reproduce it, the fix (PROPOSED) and an 
 
 ### FA-04 Talent pools ignore `connections_only`, accept unknown people, and stealth mode is dead (Medium, new)
 
-- **Evidence (VERIFIED).** `apps/api/src/talent-pool-routes.ts:201-241` builds the eligibility input with `privacyLevel` defaulting to `'public'` when no profile is found and passing `connections_only` through unchanged; `packages/domain/src/talent-pool-intelligence.ts:134-151` refuses only `private`. `isStealthMode` is read from the profile with `as any`, but no profile field, column or setting holds it (only `server.ts:4018-4020` reads a settings flag "for when it exists").
+- **Evidence (VERIFIED).** `apps/api/src/talent-pool-routes.ts` builds the eligibility input with `privacyLevel` defaulting to `'public'` when no profile is found and passing `connections_only` through unchanged; `packages/domain/src/talent-pool-intelligence.ts` refuses only `private`. `isStealthMode` is read from the profile with `as any`, but no profile field, column or setting holds it (only `server.ts` reads a settings flag "for when it exists").
 - **Impact.** A recruiter pools, and runs pool intelligence on the evidence of, a candidate whose profile they are refused (403). Pools fill with ids of people who do not exist. SSOT feature "Stealth Mode" (SSOT line 1733) is promised and not built; the check that would honour it can never fire.
 - **Reproduction (VERIFIED, §9 test FA-04).** The recruiter's `GET /profile/:id` answers 403, then `POST /talent-pools/:id/members` for the same candidate answers 201; a random UUID also answers 201.
 - **Fix.** Return 404 for an unknown candidate; require `canViewProfile` (or an application to the organization) before adding; record stealth mode as not built in the register rather than relying on dead code.
@@ -94,21 +94,21 @@ Each finding gives the evidence, how to reproduce it, the fix (PROPOSED) and an 
 
 ### FA-06 GAP-041 is narrower than recorded; password reset is the exposed path (Medium, refines GAP-041)
 
-- **Evidence (VERIFIED).** `apps/worker/src/index.ts:42-48` registers a no-op "recorded" handler for every kind in `DISPATCH_EVENT_KINDS` (`packages/domain/src/background-jobs.ts:171`). Real handlers exist only for three emails (`index.ts:104-128`). Work-email codes (`server.ts:6289`) and reference requests (`server.ts:6448`) call `storage.jobs.enqueue` directly and undo the change when it fails. Password reset (`server.ts:1220-1226`) stores the token and then calls `dispatchJob`, which logs and swallows a failure (`server.ts:455-470`).
-- **Impact.** Losing any of the other ~48 events loses an audit-style record that nothing reads today, not user-visible work. A failed reset enqueue leaves a stored token, sends no email and still counts toward the 3-per-hour limit (`packages/domain/src/auth.ts:235`), so the person can be locked out of reset for an hour.
+- **Evidence (VERIFIED).** `apps/worker/src/index.ts` registers a no-op "recorded" handler for every kind in `DISPATCH_EVENT_KINDS` (`packages/domain/src/background-jobs.ts`). Real handlers exist only for three emails (`index.ts`). Work-email codes (`server.ts`) and reference requests (`server.ts`) call `storage.jobs.enqueue` directly and undo the change when it fails. Password reset (`server.ts`) stores the token and then calls `dispatchJob`, which logs and swallows a failure (`server.ts`).
+- **Impact.** Losing any of the other ~48 events loses an audit-style record that nothing reads today, not user-visible work. A failed reset enqueue leaves a stored token, sends no email and still counts toward the 3-per-hour limit (`packages/domain/src/auth.ts`), so the person can be locked out of reset for an hour.
 - **Fix (PROPOSED; the GAP-041 go-ahead stays with the owner).** Treat password reset like the two other emails: enqueue directly and delete the token record if the enqueue fails. This one change removes the user-visible loss. Moving the remaining events into the write transaction can then be scheduled on its merits (a future consumer of those events, such as notifications or search indexing, would need it).
 - **Acceptance.** A test that makes `jobs.enqueue` throw on a reset request finds no stored token and a later request within the hour still sends.
 
 ### FA-07 Endorsement specialization bonus never applies (Low, new)
 
-- **Evidence (VERIFIED by reading).** `apps/api/src/endorsement-routes.ts:114` reads `evidenceBySubjectId.get(session.userId)`; that map is keyed by profile id (`server.ts`, `GET /evidence/mine`). The result is always empty, so `hasSpecializationInSkill` is always false.
+- **Evidence (VERIFIED by reading).** `apps/api/src/endorsement-routes.ts` reads `evidenceBySubjectId.get(session.userId)`; that map is keyed by profile id (`server.ts`, `GET /evidence/mine`). The result is always empty, so `hasSpecializationInSkill` is always false.
 - **Impact.** Endorsements from verified specialists are under-weighted; the business rule for credibility weight is silently half-applied. The same mistake is GAP-023 at the database level.
 - **Fix.** Resolve the endorser's profile id first.
 - **Acceptance.** A unit or integration test where an endorser with verified evidence for the skill gets a higher weight than one without.
 
 ### FA-08 Settings store fields that do nothing (Low, new)
 
-- **Evidence (VERIFIED).** `packages/contracts/src/index.ts:718-719` accepts `twoFactorEnabled` and `byoAiKey`; `apps/api/src/storage/account-store.ts:170-216` encrypts and stores the key. No code uses either (ARCHITECTURE §AI says "saved BYO keys are not integration"). The web app does not send them.
+- **Evidence (VERIFIED).** `packages/contracts/src/index.ts` accepts `twoFactorEnabled` and `byoAiKey`; `apps/api/src/storage/account-store.ts` encrypts and stores the key. No code uses either (ARCHITECTURE §AI says "saved BYO keys are not integration"). The web app does not send them.
 - **Impact.** An API client can switch "two-factor" on with no effect, and a user's third-party AI key is kept with no purpose, which conflicts with data minimisation.
 - **Fix.** Reject both fields until the features exist, or drop them from the schema; keep the column.
 - **Acceptance.** `PATCH /settings` with either field answers 400.

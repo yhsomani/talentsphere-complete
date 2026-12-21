@@ -6458,7 +6458,7 @@ Every agent's output was checked against the code by a different agent before ap
 | `pnpm lint` | **Fail** on 182 files that predate this evaluation (155 `Yash_Final_Project_Document/`, 21 `.omc/`, 3 `deploy/`, 1 each in `tests/`, `apps/`, `.claude/`). Because `ci.yml` stops at the first failed step, CI runs nothing after lint (A10-001). |
 | `pnpm test` (Vitest) | 130 files / 1,357 tests pass |
 | `pnpm test:pg` (fresh Postgres 16) | 13 files / 58 tests pass |
-| `pnpm test:e2e` (Playwright, Chromium) | 256 pass, **1 fail**: `tests/e2e/responsive.spec.ts:233` finds 11 px text on `/` at every viewport. Cause: `apps/web/src/components/LandingArt.tsx:392` sets `fontSize="11"` (A04-001). |
+| `pnpm test:e2e` (Playwright, Chromium) | 256 pass, **1 fail**: `tests/e2e/responsive.spec.ts` finds 11 px text on `/` at every viewport. Cause: `apps/web/src/components/LandingArt.tsx` sets `fontSize="11"` (A04-001). |
 
 ### 27.2 Mind map of the evaluation
 
@@ -6631,7 +6631,7 @@ Each requirement below is **Approved**. **Codebase status: Not implemented.** Th
 | ID | Requirement | Acceptance criteria | Ref. patch |
 | --- | --- | --- | --- |
 | SSOT-AMD-17 (C-01) | Restricted (suspended or banned) accounts can call `GET /api/v1/auth/session`. Every other non-allow-listed route still returns 403. | Automated: a suspended account's `/auth/session` → 200 while e.g. `/evidence/mine` stays 403. Browser check (not run): `/dashboard` shows `restricted-notice` and export works | Implemented, tested |
-| SSOT-AMD-18 (C-02) | Landing SVG captions are at least 12 px. The fix goes in the art, never the test threshold. | `responsive.spec.ts:233` passes | Implemented; e2e not run on the patch |
+| SSOT-AMD-18 (C-02) | Landing SVG captions are at least 12 px. The fix goes in the art, never the test threshold. | `responsive.spec.ts` passes | Implemented; e2e not run on the patch |
 | SSOT-AMD-19 (C-12) | Revoking or disputing again → 409. Applying with revoked evidence → 422. The pipeline response strips evidence metadata (`disputeReason`, `revokedBy`, …). | Domain and integration tests | Implemented, tested |
 | SSOT-AMD-20 (C-13) | `POST /notifications/mark-read` requires explicit ids or `all:true` → otherwise 422. The web caller already sends explicit ids or `all:true` (no change needed). | `{}` → 422. Mark-all and mark-one still work. | Implemented, tested |
 | SSOT-AMD-21 (C-17) | A reference is refused (409) when the referee email equals the candidate's account email, the role's work email, or an existing reference on the same role. A stronger independence policy remains an owner decision (A01-001). | 409 cases. The score is not inflated by a single mailbox. | Implemented, tested |
@@ -6650,8 +6650,8 @@ Each requirement below is **Approved**. **Codebase status: Not implemented.** Th
 
 **New findings from Group D (not yet approved):**
 
-- **I-D-01 (Low):** `GET /evidence/subject/:subjectId` returns the oldest records first, unlike `/evidence/mine` (`server.ts:1480`).
-- **I-D-02:** `GET /skills/endorsements/recipients/:id` is anonymous (`server.ts:7298`), but `docs/system-model/06-route-authorization.md` says it needs sign-in. That document has further mismatches with the code (3–4, depending on how they are counted). An owner must decide which one is right.
+- **I-D-01 (Low):** `GET /evidence/subject/:subjectId` returns the oldest records first, unlike `/evidence/mine` (`server.ts`).
+- **I-D-02:** `GET /skills/endorsements/recipients/:id` is anonymous (`server.ts`), but `docs/system-model/06-route-authorization.md` says it needs sign-in. That document has further mismatches with the code (3–4, depending on how they are counted). An owner must decide which one is right.
 
 ### 27.6 Implementation summary
 

@@ -84,6 +84,17 @@ Classify each reviewed overlap as exactly one of:
 - Contradictions are owner decisions, not deduplication work. Never resolve them by inference or merge.
 - A file is not deleted because it was mapped, indexed, merged in a report or judged redundant by an automated scan. Removal requires an authorized decision, a documented canonical replacement, preservation of unique information and provenance, dependency/link checks and a verified migration/reference update. Where no owner authority exists, retain the material and ask for the decision.
 
+### Code references (no line numbers)
+
+Owner rule, 2026-12-21. Code changes continuously, so a line number is wrong after the next edit of its file.
+
+- Documentation never cites a code line number. This covers every Markdown or CSV document in the repository: specifications, architecture and implementation guides, registers, runbooks, audit reports and agent-generated reports. Forms such as `<file>:<line>`, `<file>:<start>-<end>`, `#L<line>`, `S:<line>` and "line <n> of `<file>`" are all excluded.
+- Cite code by stable identifiers: file path, then the class, function, method, component, interface, module, API endpoint, configuration key or database entity, for example `apps/api/src/server.ts` (`buildApp`) or `POST /api/v1/settings/export`.
+- When implementation changes, update the affected references to the current file structure and identifiers in the same change. When an existing document is updated, remove any line-number reference it still holds.
+- Generated documents follow the same rule through their generators (`docs/mindmap/tools/`). The machine-readable graph datasets (`MASTER_PROJECT_GRAPH.json`, `ID_LEDGER.json`, `knowledge_graph.json`) keep source line fields, because tools read them and each is regenerated with the commit it describes; no Markdown or CSV view renders those lines.
+- Pull-request review findings are not documentation: a comment anchored to a line of the exact reviewed head (as GitHub anchors it) is allowed, and the location must also name the file and symbol. A finding copied into a committed document, register or issue follows this rule.
+- `scripts/documentation_integrity.py` reports a code line-number reference in any tracked Markdown or CSV file as an error.
+
 ### Identifier ownership and citation
 
 Identifiers remain owned by their existing canonical registers. The [identifier crosswalk](IDENTIFIER_CROSSWALK.md) inventories the current source-qualified families and numeric collisions; it does not allocate IDs or authorize renumbering.

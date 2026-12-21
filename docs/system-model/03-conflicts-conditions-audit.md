@@ -1,6 +1,6 @@
 # System model: conflicts, conditions and audit
 
-> **Status.** Dated verification record (2026-10-23). Re-check any `path:line` before relying on it.
+> **Status.** Dated verification record (2026-10-23). Its code line numbers were removed on 2026-12-21 under the no-line-numbers rule ([GOVERNANCE.md §2](../governance/GOVERNANCE.md#code-references-no-line-numbers)); re-check the named file and symbol before relying on a row.
 >
 > **What this file holds.** The conflict register (code vs documents vs tests), the condition and business-rule matrix, and the completeness audit of the system model.
 >
@@ -39,25 +39,25 @@ How the "council" was run: five read-only investigators (auth, jobs, work histor
 | ID | Conflict (claim A versus claim B) | Evidence | Sev | Status | Needed |
 | --- | --- | --- | --- | --- | --- |
 | CF-10 | The referee token never expired: only a hash was stored and compared, yet the error text said "Invalid or expired reference token" and `SECURITY.md` says the link dies on use. | `server.ts` referee view and submit routes | P2 | **Verified (fixed)**: the link stops working 30 days after the request (uses the stored `requestedAt`; no schema change). View returns 404, submit returns 403. Integration test with a moved clock. | Owner may change the 30-day limit. |
-| CF-11 | Email-ownership check is meant to prove the person works at the company, but the domain match runs only when the role has a company with a website. Otherwise any non-webmail address passes. A candidate can verify a mailbox they control. | `server.ts:12274-12281`; `ARCHITECTURE.md:332` | P1 | Confirmed, open - decision needed | Decide whether verification requires a company with a website. This changes product behaviour. |
+| CF-11 | Email-ownership check is meant to prove the person works at the company, but the domain match runs only when the role has a company with a website. Otherwise any non-webmail address passes. A candidate can verify a mailbox they control. | `server.ts`; `ARCHITECTURE.md:332` | P1 | Confirmed, open - decision needed | Decide whether verification requires a company with a website. This changes product behaviour. |
 | CF-12 | Any signed-in account (including a candidate) could post a market signal, and signals feed the public forecasts. | `server.ts` market-signals route | P2 | **Verified (fixed)**: the route now requires a platform admin; 403 for anyone else. Integration and e2e tests cover the refusal. | Decide later whether a verified external source may also supply data. |
 | CF-13 | Hosted Supabase: migrations 00016, 00018, 00022 and 00023 reference `auth.users(id)`, but the app keeps users in `public.users` (decision D4). On hosted Supabase those inserts would fail, and `auth.uid()` policies do not recognise the app's own tokens. The migration runner refuses hosted Supabase for this reason. | `supabase/migrations/00016`, `00018`, `00022`, `00023`; `docs/engineering/DATABASE.md` (hosted migration gate section, former `HOSTED_SUPABASE_MIGRATION_GATE.md`); `scripts/lib/pg.mjs` | P1 | Confirmed, Blocked | Owner choice of a hosted-specific path (issue #46); rehearse on a disposable project. |
-| CF-14 | Anyone with any membership in an organization can manage jobs and move applicants; comments and the SSOT say "authorized recruiters". The organization role is not checked. | `server.ts:922` (`canManageJobs`), `:2763`; `applications.ts:76,97` | P2 | **Verified (fixed)** 2026-11-27: ADR-032 policy in `packages/domain/src/org-roles.ts` | `tests/integration/org-roles.test.ts`, `tests/pg/org-roles.test.ts` |
-| CF-15 | Job approval: `SSOT.md:1051-1053` describes admin approval and a `rejected_by_moderation` state. Code lets an organization recruiter move `pending_approval` to `approved` themselves, allows `draft` to `published` directly, and has no moderation state. | `packages/domain/src/jobs.ts:28,111` | P2 | Reported, open - decision needed | Product decision on whether approval is required. |
-| CF-16 | An organization owner without the `recruiter` role passes the route check but is refused by the domain layer when creating a job or changing its status. | `server.ts:1743`; `jobs.ts:61,111` | P3 | Reported | Decide how the `recruiter` role is granted to organization creators. |
+| CF-14 | Anyone with any membership in an organization can manage jobs and move applicants; comments and the SSOT say "authorized recruiters". The organization role is not checked. | `server.ts` (`canManageJobs`); `applications.ts` | P2 | **Verified (fixed)** 2026-11-27: ADR-032 policy in `packages/domain/src/org-roles.ts` | `tests/integration/org-roles.test.ts`, `tests/pg/org-roles.test.ts` |
+| CF-15 | Job approval: `SSOT.md:1051-1053` describes admin approval and a `rejected_by_moderation` state. Code lets an organization recruiter move `pending_approval` to `approved` themselves, allows `draft` to `published` directly, and has no moderation state. | `packages/domain/src/jobs.ts` | P2 | Reported, open - decision needed | Product decision on whether approval is required. |
+| CF-16 | An organization owner without the `recruiter` role passes the route check but is refused by the domain layer when creating a job or changing its status. | `server.ts`; `jobs.ts` | P3 | Reported | Decide how the `recruiter` role is granted to organization creators. |
 | CF-17 | `ARCHITECTURE.md` says there is no database client, no Stripe and no session revocation (lines 217, 104, 220, 464). The code has all three, and the same document says revocation exists at line 606. | `ARCHITECTURE.md`; `apps/api/src/storage/index.ts`; `stripe-gateway.ts`; migrations 00045, 00046 | P3 | Reported | Documentation update. |
-| CF-18 | `ARCHITECTURE.md:393` says registration assigns a role from the 10-role union. Code accepts only `candidate` or `recruiter`. | `packages/contracts/src/index.ts:108` | P3 | Reported | Documentation update. |
-| CF-19 | Docs and comments mention a "banned" status; the user status type has `active`, `pending_verification`, `suspended`, `deactivated` and no `banned`. Any non-active status is treated as restricted. | `packages/domain/src/core.ts:26`; `server.ts:824` | P3 | Reported | Documentation update. |
-| CF-20 | `assertPlatformAdmin` also accepts the string `admin`, and a hiring list includes `employer`; neither is in the `Role` union, so no account can hold them. Harmless dead branches. | `admin.ts:45`; `server.ts:3951` and `server.ts:8300` (the line drifted from the investigator's 8307) | P3 | Confirmed (adversarial review) | Remove or document. |
-| CF-21 | The domain layer (`auth.ts:120-123`) silently falls back to a random per-process key when `TOKEN_SECRET` is shorter than 32 characters, so every session would die on restart. The config layer rejects such a value (`env.ts:44` requires at least 32 characters when set, and deployed environments require it). `SECURITY.md:150` is therefore probably right. | `auth.ts:120-123`; `packages/config/src/env.ts:44` | P3 | Reported (corrected by the adversarial review) | Confirm that `validateServerEnv` runs at every boot, including the worker. |
-| CF-22 | `ReferenceStatus` has `declined` and `flagged`, but no code sets them; a referee cannot decline. The domain token check is dead code (the real check is in the API). | `work-history-graph.ts:19,555` | P3 | Reported | Decide whether declining is a feature. |
-| CF-23 | Background job enqueue errors are logged and swallowed, so the request succeeds and the event is lost. (The two email routes avoid this by returning 503 when the queue fails.) | `server.ts:569-591` | P2 | Reported | Decide per event kind. |
-| CF-24 | Job reclaim after a lease expires does not check `attempts`, so a job whose worker keeps crashing can exceed `maxAttempts` before it is marked dead. | `packages/domain/src/background-jobs.ts:443-458` | P3 | Reported | Add an attempts check. |
+| CF-18 | `ARCHITECTURE.md:393` says registration assigns a role from the 10-role union. Code accepts only `candidate` or `recruiter`. | `packages/contracts/src/index.ts` | P3 | Reported | Documentation update. |
+| CF-19 | Docs and comments mention a "banned" status; the user status type has `active`, `pending_verification`, `suspended`, `deactivated` and no `banned`. Any non-active status is treated as restricted. | `packages/domain/src/core.ts`; `server.ts` | P3 | Reported | Documentation update. |
+| CF-20 | `assertPlatformAdmin` also accepts the string `admin`, and a hiring list includes `employer`; neither is in the `Role` union, so no account can hold them. Harmless dead branches. | `admin.ts`; `server.ts` and `server.ts` (the line drifted from the investigator's 8307) | P3 | Confirmed (adversarial review) | Remove or document. |
+| CF-21 | The domain layer (`auth.ts`) silently falls back to a random per-process key when `TOKEN_SECRET` is shorter than 32 characters, so every session would die on restart. The config layer rejects such a value (`env.ts` requires at least 32 characters when set, and deployed environments require it). `SECURITY.md:150` is therefore probably right. | `auth.ts`; `packages/config/src/env.ts` | P3 | Reported (corrected by the adversarial review) | Confirm that `validateServerEnv` runs at every boot, including the worker. |
+| CF-22 | `ReferenceStatus` has `declined` and `flagged`, but no code sets them; a referee cannot decline. The domain token check is dead code (the real check is in the API). | `work-history-graph.ts` | P3 | Reported | Decide whether declining is a feature. |
+| CF-23 | Background job enqueue errors are logged and swallowed, so the request succeeds and the event is lost. (The two email routes avoid this by returning 503 when the queue fails.) | `server.ts` | P2 | Reported | Decide per event kind. |
+| CF-24 | Job reclaim after a lease expires does not check `attempts`, so a job whose worker keeps crashing can exceed `maxAttempts` before it is marked dead. | `packages/domain/src/background-jobs.ts` | P3 | Reported | Add an attempts check. |
 | CF-25 | The UI offers application drafts and job alerts while those routes are in-memory and lost on restart (issue #48). Learning, Network and Resumes pages say so; the drafts page does not. **Update 2026-11-25:** application drafts are now durable (`application-draft-store.ts`, migration 00056, PR #87), and no page in `apps/web/src` calls the draft or job-alert routes, so the UI half of this finding no longer reproduces. **Update 2026-11-25 (later):** job alerts are durable too (`job-alert-store.ts`, table from migration 00018). | `durability.ts`; web pages | P2 | Resolved 2026-11-25 | None. |
-| CF-26 | Settings offers email and summary-frequency toggles; no digest sending or notification email was found. The Privacy page claims k >= 10 with Laplace noise and "purge within 30 days"; the investigator found no implementation (erasure scheduler unresolved, issue #45). | `SettingsPage.tsx:300-316`; `PrivacyPage.tsx:329,419` | P2 | Reported | Verify or remove the claims. |
-| CF-27 | Interview code evaluation is simulated: the result depends on the text of the code. It fails closed in staging and production only (`server.ts:3609-3616`). A second placeholder exists for challenge submissions (`assessment.ts:132`); it is mitigated because the evidence is stored unverified with `executed:false`. | `technical-interview.ts:530-536`; `assessment.ts:132` | P1 | Confirmed (adversarial review), open - decision needed | Issue #49: sandbox or disable. |
+| CF-26 | Settings offers email and summary-frequency toggles; no digest sending or notification email was found. The Privacy page claims k >= 10 with Laplace noise and "purge within 30 days"; the investigator found no implementation (erasure scheduler unresolved, issue #45). | `SettingsPage.tsx`; `PrivacyPage.tsx` | P2 | Reported | Verify or remove the claims. |
+| CF-27 | Interview code evaluation is simulated: the result depends on the text of the code. It fails closed in staging and production only (`server.ts`). A second placeholder exists for challenge submissions (`assessment.ts`); it is mitigated because the evidence is stored unverified with `executed:false`. | `technical-interview.ts`; `assessment.ts` | P1 | Confirmed (adversarial review), open - decision needed | Issue #49: sandbox or disable. |
 | CF-28 | Routes `/portfolio`, `/resumes`, `/network`, `/learning`, `/career`, `/assessments` have no navigation link; `GET /challenges` is public while `/assessments` is guarded. | `Layout.tsx`; `App.tsx` | P3 | Reported | Product decision. |
-| CF-29 | `Layout.tsx:91` reads `.roles` from the stored user, whose type declares `role` but also has an index signature, so it compiles. The login response does return `roles`. Whether navigation is wrong before the session loads was not tested. | `Layout.tsx:91`; `session.ts:14-21` | P3 | Reported, speculative (corrected by the adversarial review) | Align the type if it is confusing. |
+| CF-29 | `Layout.tsx` reads `.roles` from the stored user, whose type declares `role` but also has an index signature, so it compiles. The login response does return `roles`. Whether navigation is wrong before the session loads was not tested. | `Layout.tsx`; `session.ts` | P3 | Reported, speculative (corrected by the adversarial review) | Align the type if it is confusing. |
 | CF-30 | Concurrent Checkout sessions can both be paid; the second subscription is ignored but still billed. Disputes and voided invoices are not handled. The Stripe webhook shares the global rate limit. | `docs/reports/AUDITS_2026-10.md` (Stripe and Supabase audit 2026-10-23, former `STRIPE_SUPABASE_AUDIT_2026-10-23.md`) O-1 to O-5 | P2 | Confirmed, open - decision needed | Pricing and entitlement policy (issue #50). |
 
 ### Decision records
@@ -88,7 +88,7 @@ no-argument confirmation branch; the current guide now states these limits.
 
 _Former file: `docs/system-model/04-conditions.md`._
 
-Each row is a condition read from the code. "Unknown or failed evaluation" is given where the code defines it; where the investigators did not read it, the cell says so. Status: **Read** (investigator cited `path:line`), **Spot-checked** (the lead re-read it), **Tested** (a named test run on 2026-10-23 exercises it). Conflict IDs refer to the [conflict register](#system-model-03--conflict-register-and-decision-records) (formerly `03-conflict-register.md`).
+Each row is a condition read from the code. "Unknown or failed evaluation" is given where the code defines it; where the investigators did not read it, the cell says so. Status: **Read** (investigator cited the code; the line numbers were removed on 2026-12-21), **Spot-checked** (the lead re-read it), **Tested** (a named test run on 2026-10-23 exercises it). Conflict IDs refer to the [conflict register](#system-model-03--conflict-register-and-decision-records) (formerly `03-conflict-register.md`).
 
 Abbreviations: S = `apps/api/src/server.ts`, D = `packages/domain/src/work-history-graph.ts`, C = `packages/contracts/src/index.ts`, A = `packages/domain/src/auth.ts`.
 
@@ -96,55 +96,55 @@ Abbreviations: S = `apps/api/src/server.ts`, D = `packages/domain/src/work-histo
 
 | ID | Condition | True | False | Evidence | Conflict | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| AU-01 | Email already registered | 409 | account created, 201 | S:967 | | Read |
-| AU-02 | Sign-up role is candidate or recruiter | accepted | 400 | C:108 | CF-18 | Read |
-| AU-03 | Password length 8 to 256 | accepted | 400 | C:101,124 | | Read |
-| AU-04 | Login password correct for a known email | 200 and token | 401 with the same text as unknown email (decoy hash runs) | S:1008-1016 | | Read |
-| AU-05 | Login attempts under 10 per 15 min per IP and email | allowed | 429 | S:938-949 | | Read |
-| AU-06 | Sign-ups under 20 per 15 min per IP | allowed | 429 | S:950-956 | | Read |
-| AU-07 | Global requests under 300 per 60 s per user or IP | allowed | 429 | S:614-628 | | Read |
-| AU-08 | Token has a `sessionId` | sign-out revokes it | `{ended:false}`; lives until expiry (24 h) | S:1134 | | Read |
-| AU-09 | `issuedAt` before `sessionsValidAfter` | 401 | pass | S:854-861 | | Read |
-| AU-10 | Account status not active and route not allowed | 403 | pass | S:863-872 | CF-19 | Read |
-| AU-11 | No account row | pg storage: 401; memory storage: signed claims trusted | n/a | S:842-845 | | Read |
-| AU-12 | Only a platform admin may change roles; may not remove their own admin role | allowed | 403 or rejected | S:10739-10791 | CF-20 | Read |
-| AU-13 | `TOKEN_SECRET` at least 32 characters | used as the key | random per-process key (sessions die on restart) | A:120-123 | CF-21 | Read |
-| AU-14 | Web: a token string exists | page renders | redirect to `/login?return=` (no role check) | W/App.tsx:40-47 | | Read |
-| AU-15 | `return` starts with one slash | follow it | go to `/dashboard` | W/LoginPage.tsx:11 | | Read; hostile `return` values tested in `tests/e2e/ui-sweep.spec.ts` |
+| AU-01 | Email already registered | 409 | account created, 201 | S | | Read |
+| AU-02 | Sign-up role is candidate or recruiter | accepted | 400 | C | CF-18 | Read |
+| AU-03 | Password length 8 to 256 | accepted | 400 | C | | Read |
+| AU-04 | Login password correct for a known email | 200 and token | 401 with the same text as unknown email (decoy hash runs) | S | | Read |
+| AU-05 | Login attempts under 10 per 15 min per IP and email | allowed | 429 | S | | Read |
+| AU-06 | Sign-ups under 20 per 15 min per IP | allowed | 429 | S | | Read |
+| AU-07 | Global requests under 300 per 60 s per user or IP | allowed | 429 | S | | Read |
+| AU-08 | Token has a `sessionId` | sign-out revokes it | `{ended:false}`; lives until expiry (24 h) | S | | Read |
+| AU-09 | `issuedAt` before `sessionsValidAfter` | 401 | pass | S | | Read |
+| AU-10 | Account status not active and route not allowed | 403 | pass | S | CF-19 | Read |
+| AU-11 | No account row | pg storage: 401; memory storage: signed claims trusted | n/a | S | | Read |
+| AU-12 | Only a platform admin may change roles; may not remove their own admin role | allowed | 403 or rejected | S | CF-20 | Read |
+| AU-13 | `TOKEN_SECRET` at least 32 characters | used as the key | random per-process key (sessions die on restart) | A | CF-21 | Read |
+| AU-14 | Web: a token string exists | page renders | redirect to `/login?return=` (no role check) | W/App.tsx | | Read |
+| AU-15 | `return` starts with one slash | follow it | go to `/dashboard` | W/LoginPage.tsx | | Read; hostile `return` values tested in `tests/e2e/ui-sweep.spec.ts` |
 
 ### Jobs and applications (Read)
 
 | ID | Condition | True | False | Evidence | Conflict | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| JB-01 | Caller is a member of the organization or platform admin (BR-12) | continue | 403 | S:1881 | CF-14 | Read |
-| JB-02 | Caller has the recruiter or platform_admin role | job created as draft | 403 | jobs.ts:61 | CF-16 | Read |
-| JB-03 | Job transition is in the allowed table | continue | 409 | jobs.ts:28 | CF-15 | Read |
-| JB-04 | Job is published | visible to everyone | 404 for non-managers | S:1962 | | Read |
-| AP-01 | Caller is a recruiter without the candidate role (BR-02) | 403 | continue | applications.ts:41 | | Read |
-| AP-02 | Job is published (BR-16) | continue | 422 | applications.ts:47 | | Read |
-| AP-03 | An active application exists for this job and candidate (BR-15) | 409 | created as submitted | applications.ts:56; migration 00043 partial unique index | | Read |
-| AP-04 | Application transition is in the table (BR-41) | continue | 409 | applications.ts:80 | | Read |
-| AP-05 | Target is withdrawn: caller is the candidate or admin | allowed | 403 | applications.ts:90 | | Read |
-| AP-06 | Other target: caller is any member of the job's organization or admin (BR-40) | allowed | 403 | S:2763 | CF-14 | Read |
+| JB-01 | Caller is a member of the organization or platform admin (BR-12) | continue | 403 | S | CF-14 | Read |
+| JB-02 | Caller has the recruiter or platform_admin role | job created as draft | 403 | jobs.ts | CF-16 | Read |
+| JB-03 | Job transition is in the allowed table | continue | 409 | jobs.ts | CF-15 | Read |
+| JB-04 | Job is published | visible to everyone | 404 for non-managers | S | | Read |
+| AP-01 | Caller is a recruiter without the candidate role (BR-02) | 403 | continue | applications.ts | | Read |
+| AP-02 | Job is published (BR-16) | continue | 422 | applications.ts | | Read |
+| AP-03 | An active application exists for this job and candidate (BR-15) | 409 | created as submitted | applications.ts; migration 00043 partial unique index | | Read |
+| AP-04 | Application transition is in the table (BR-41) | continue | 409 | applications.ts | | Read |
+| AP-05 | Target is withdrawn: caller is the candidate or admin | allowed | 403 | applications.ts | | Read |
+| AP-06 | Other target: caller is any member of the job's organization or admin (BR-40) | allowed | 403 | S | CF-14 | Read |
 | AP-07 | Application draft saved | in memory only, lost on restart (until 2026-11-25; now written to `application_drafts` in pg mode, `application-draft-store.ts`) | n/a | durability.ts | CF-25 | Read |
 
 ### Verified work history (Read; WH-04, WH-05 Spot-checked)
 
 | ID | Condition | True | False | Evidence | Conflict | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| WH-01 | Dates valid, none in the future, end after start | role created | VALIDATION_FAILED | D:144-185 | | Read |
-| WH-02 | Production or staging and email delivery not fully configured (`emailDeliveryConfigured`: `EMAIL_PROVIDER=brevo`, `BREVO_API_KEY`, `EMAIL_FROM`, https `APP_URL`; was Resend at the time of this audit) | 503, nothing stored | continue | S:12286,12418 | | Read; `tests/integration/email-delivery-gate.test.ts` |
-| WH-03 | Address is not webmail or disposable | continue | VALIDATION_FAILED | D:427 | | Read |
-| WH-04 | Role has a company with a website | the address domain must match it | any non-webmail domain passes | S:12274-12281 | CF-11 | Spot-checked |
+| WH-01 | Dates valid, none in the future, end after start | role created | VALIDATION_FAILED | D | | Read |
+| WH-02 | Production or staging and email delivery not fully configured (`emailDeliveryConfigured`: `EMAIL_PROVIDER=brevo`, `BREVO_API_KEY`, `EMAIL_FROM`, https `APP_URL`; was Resend at the time of this audit) | 503, nothing stored | continue | S | | Read; `tests/integration/email-delivery-gate.test.ts` |
+| WH-03 | Address is not webmail or disposable | continue | VALIDATION_FAILED | D | | Read |
+| WH-04 | Role has a company with a website | the address domain must match it | any non-webmail domain passes | S | CF-11 | Spot-checked |
 | WH-05 | Referee token present, hash matches and the request is under 30 days old | continue | 404 on view, 403 on submit (`UNAUTHORIZED` maps to 403) | S `referenceLinkExpired` and the two routes | CF-10 | Tested (`tests/integration/work-history-graph.test.ts`) |
-| WH-06 | Email challenge expired (15 min) | deleted, VALIDATION_FAILED | continue | S:12339 | | Read |
-| WH-07 | Wrong-code attempts below 5 | attempts + 1 and VALIDATION_FAILED | RATE_LIMIT_EXCEEDED; challenge kept | S:12343-12357 | | Read |
-| WH-08 | Referee equals the candidate (id or email) | CONFLICT | continue | D:500-507 | | Read |
-| WH-09 | Reference status is requested | submit allowed | INVALID_STATE_TRANSITION | D:548 | CF-22 | Read |
-| WH-10 | Ratings are integers 1 to 5 | continue | VALIDATION_FAILED | D:568 | | Read |
-| WH-11 | Verification score thresholds | 25 verified, 50 silver, 80 gold; email +40 | lower tier | D:262, D:343-357 | | Read |
-| WH-12 | Viewer is not the owner or an admin | email hidden; referee names and ratings hidden; average shown only with at least 3 ratings | full detail | S:12712; D:606,818 | | Read |
-| WH-13 | Only the owner may delete a role | allowed | 403 (admins too) | S:12777 | | Read |
+| WH-06 | Email challenge expired (15 min) | deleted, VALIDATION_FAILED | continue | S | | Read |
+| WH-07 | Wrong-code attempts below 5 | attempts + 1 and VALIDATION_FAILED | RATE_LIMIT_EXCEEDED; challenge kept | S | | Read |
+| WH-08 | Referee equals the candidate (id or email) | CONFLICT | continue | D | | Read |
+| WH-09 | Reference status is requested | submit allowed | INVALID_STATE_TRANSITION | D | CF-22 | Read |
+| WH-10 | Ratings are integers 1 to 5 | continue | VALIDATION_FAILED | D | | Read |
+| WH-11 | Verification score thresholds | 25 verified, 50 silver, 80 gold; email +40 | lower tier | D, D | | Read |
+| WH-12 | Viewer is not the owner or an admin | email hidden; referee names and ratings hidden; average shown only with at least 3 ratings | full detail | S; D | | Read |
+| WH-13 | Only the owner may delete a role | allowed | 403 (admins too) | S | | Read |
 
 ### Career benchmarks and forecasts (Verified: unit, integration and e2e tests)
 
@@ -175,14 +175,14 @@ Abbreviations: S = `apps/api/src/server.ts`, D = `packages/domain/src/work-histo
 
 | ID | Condition | True | False | Evidence | Conflict | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| ST-01 | `STORAGE`: explicit, else process env, else memory under test, else pg | n/a | n/a | storage/index.ts:275-276 | | Read |
-| ST-02 | pg and database unreachable | refuse to start | continue | S:523-530 | | Read |
-| ST-03 | Advisory lock (718201,1) acquired | continue | refuse: second writer | storage/index.ts:142-150 | | Read |
-| ST-04 | Lease lost while running | 503 on every request | normal | S:546-558 | | Read |
-| ST-05 | Deployed with memory storage, weak or published token secret, PBKDF2 below 210000, default database URL | exit 1 | continue | env.ts:189-214 | | Read |
-| ST-06 | Job handler outcome | success completes; permanent error fails; other error retries below 3 attempts then dead; no handler is dead | n/a | background-jobs.ts:108-115 | CF-24 | Read |
-| ST-07 | Worker heartbeat 45 s or newer | alive | degraded | storage/index.ts:180 | | Read |
-| ST-08 | Route not in the durable or stateless lists | response carries `x-talentsphere-durability: ephemeral` | no header | durability.ts:123-127 | CF-25 | Read |
+| ST-01 | `STORAGE`: explicit, else process env, else memory under test, else pg | n/a | n/a | storage/index.ts | | Read |
+| ST-02 | pg and database unreachable | refuse to start | continue | S | | Read |
+| ST-03 | Advisory lock (718201,1) acquired | continue | refuse: second writer | storage/index.ts | | Read |
+| ST-04 | Lease lost while running | 503 on every request | normal | S | | Read |
+| ST-05 | Deployed with memory storage, weak or published token secret, PBKDF2 below 210000, default database URL | exit 1 | continue | env.ts | | Read |
+| ST-06 | Job handler outcome | success completes; permanent error fails; other error retries below 3 attempts then dead; no handler is dead | n/a | background-jobs.ts | CF-24 | Read |
+| ST-07 | Worker heartbeat 45 s or newer | alive | degraded | storage/index.ts | | Read |
+| ST-08 | Route not in the durable or stateless lists | response carries `x-talentsphere-durability: ephemeral` | no header | durability.ts | CF-25 | Read |
 
 ### Rules whose evaluation depends on time, configuration or concurrency
 
@@ -227,12 +227,12 @@ Complete traceability was not built. The rows below are the ones this work verif
 
 | Requirement or rule | Code | Test | Flow | Status |
 | --- | --- | --- | --- | --- |
-| BR-15 one active application per job and candidate | `applications.ts:56`; migration 00043 | `tests/integration/jobs-applications.test.ts` | F3 A5 | Test passes |
+| BR-15 one active application per job and candidate | `applications.ts`; migration 00043 | `tests/integration/jobs-applications.test.ts` | F3 A5 | Test passes |
 | BR-160 benchmarks need at least 20 people | `career-trajectory.ts` | `tests/unit/career-trajectory-domain.test.ts`, integration and e2e career specs | CB-01 | Verified |
 | BR-189 learning impact needs a cohort of 30 | `learning-impact.ts` | `tests/integration/learning-impact.test.ts`, e2e spec | LI-02 | Verified |
 | Webhook signature over the raw body, replay safe | `stripe-gateway.ts`, migration 00052 | `tests/integration/stripe-billing.test.ts` | F5 H1, H12 | Test passes (fake gateway) |
-| Production email delivery gate | `server.ts:12286,12418` | `tests/integration/email-delivery-gate.test.ts` | F4 V2 | Test passes |
-| One-time referee link (no expiry) | `server.ts:12544` | none for expiry | F4 G2 | Gap: CF-10 |
+| Production email delivery gate | `server.ts` | `tests/integration/email-delivery-gate.test.ts` | F4 V2 | Test passes |
+| One-time referee link (no expiry) | `server.ts` | none for expiry | F4 G2 | Gap: CF-10 |
 
 ### Behaviour with no documented requirement found
 

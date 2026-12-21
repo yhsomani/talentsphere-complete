@@ -53,10 +53,12 @@ def table(headers, rows):
     return '\n'.join(out)
 
 def loc(n):
+    # Documentation names a file and, where known, a symbol: never a line number,
+    # which goes stale on the next edit (GOVERNANCE.md section 2, code references).
     e = (n.get('evidence') or [{}])[0]
     f = e.get('file') or ''
-    ln = e.get('line')
-    return f'{f}:{ln}' if ln else f
+    sym = e.get('symbol')
+    return f'{f} ({sym})' if f and sym else f
 
 out_e = collections.defaultdict(list)
 in_e = collections.defaultdict(list)
@@ -1276,7 +1278,7 @@ Worker: **{sum(1 for n in nodes.values() if n['type']=='SVC' and n['name'].start
 ## 8. Role and permission findings
 
 - Roles defined in `core.ts` but never named in an explicit endpoint role check ({len(role_unchecked)}): {', '.join(r['name'] for r in role_unchecked) or 'none'}. They may still be enforced inside guard functions or domain logic; the scan only proves there is no `session.roles.includes('<role>')` in a handler.
-- The route guard (`RequireAuth`) checks token presence only. Role-specific screens gate themselves inside the page: `AdminPage` renders an access-denied view unless `roles` includes `platform_admin` (AdminPage.tsx:72, 174) and `HiringPage` unless `session.isRecruiter` (HiringPage.tsx:478). The Layout only hides nav items. Server endpoints enforce authorisation independently.
+- The route guard (`RequireAuth`) checks token presence only. Role-specific screens gate themselves inside the page: `AdminPage` renders an access-denied view unless `roles` includes `platform_admin` (`apps/web/src/pages/AdminPage.tsx`, the `platform_admin` role check) and `HiringPage` unless `session.isRecruiter` (`apps/web/src/pages/HiringPage.tsx`, `session.isRecruiter`). The Layout only hides nav items. Server endpoints enforce authorisation independently.
 
 ## 9. State-machine gaps
 
@@ -1403,15 +1405,17 @@ with open(os.path.join(OUT, 'quality', 'TRACEABILITY_MATRIX.csv'), 'w', newline=
 # ---------------------------------------------------------------- evidence register
 with open(os.path.join(OUT, 'evidence', 'EVIDENCE_REGISTER.csv'), 'w', newline='', encoding='utf8') as fh:
     cw = csv.writer(fh)
-    cw.writerow(['id', 'type', 'name', 'file', 'line', 'symbol', 'status', 'confidence', 'test_evidence', 'notes'])
+    # No line column: documentation names files and symbols, not line numbers
+    # (GOVERNANCE.md section 2). Lines stay in the machine-readable graph JSON.
+    cw.writerow(['id', 'type', 'name', 'file', 'symbol', 'status', 'confidence', 'test_evidence', 'notes'])
     for n in nodes.values():
         for e in (n.get('evidence') or [{}]):
             tev = ';'.join(sorted(set(outs(n['id'], 'TESTED_BY', 'TEST')))[:5])
-            cw.writerow([n['id'], n['type'], n['name'], e.get('file'), e.get('line'), e.get('symbol'), n.get('status', ''), n.get('confidence', ''), tev, '; '.join(n.get('notes', []) or [])])
+            cw.writerow([n['id'], n['type'], n['name'], e.get('file'), e.get('symbol'), n.get('status', ''), n.get('confidence', ''), tev, '; '.join(n.get('notes', []) or [])])
 n_ev_rows = sum(len(n.get('evidence') or [{}]) for n in nodes.values())
 w('evidence/EVIDENCE_REGISTER.md', f"""# Evidence Register
 
-The full register is [`EVIDENCE_REGISTER.csv`](EVIDENCE_REGISTER.csv): **{n_ev_rows:,} rows** for {len(nodes):,} nodes (id, type, name, file, line, symbol, status, confidence, linked test files, notes). Machine-readable with full properties: [`../master/MASTER_PROJECT_GRAPH.json`](../master/MASTER_PROJECT_GRAPH.json).
+The full register is [`EVIDENCE_REGISTER.csv`](EVIDENCE_REGISTER.csv): **{n_ev_rows:,} rows** for {len(nodes):,} nodes (id, type, name, file, symbol, status, confidence, linked test files, notes; source line numbers are kept only in the graph JSON, which tools read). Machine-readable with full properties: [`../master/MASTER_PROJECT_GRAPH.json`](../master/MASTER_PROJECT_GRAPH.json).
 
 ## Evidence rules
 
@@ -1428,7 +1432,7 @@ The full register is [`EVIDENCE_REGISTER.csv`](EVIDENCE_REGISTER.csv): **{n_ev_r
 | 2 | Worker performs real work for 2 of {len(job_rows)} dispatch kinds | `apps/worker/src/index.ts` claimHandlers | MEDIUM |
 | 3 | {len(unused)} of {len(dbs)} tables have no SQL consumer in source | graph `DB` nodes, `NOT_IMPLEMENTED` | LOW |
 | 4 | Browser route guard checks token presence only | `apps/web/src/App.tsx` `RequireAuth` | MEDIUM |
-| 5 | Only application and job lifecycles have explicit transition tables | `packages/domain/src/core.ts:99`, `jobs.ts:25` | MEDIUM |
+| 5 | Only application and job lifecycles have explicit transition tables | `packages/domain/src/core.ts` (`ALLOWED_APPLICATION_TRANSITIONS`), `packages/domain/src/jobs.ts` (`ALLOWED_JOB_TRANSITIONS`) | MEDIUM |
 | 6 | Interview meeting links are a fixed-host template | `packages/domain/src/technical-interview.ts` | MEDIUM |
 | 7 | Stripe and Brevo are opt-in; behaviour not verified live | `billing-stripe.ts`, `apps/worker/src/email/brevo.ts` | MEDIUM |
 | 8 | {CI_HEAD} {CI_SENTENCE} | GitHub Actions run list; [execution results](../quality/EXECUTION_RESULTS.json) | {'HIGH' if EXECUTED else 'MEDIUM'} |
