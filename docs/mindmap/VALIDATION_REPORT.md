@@ -17,7 +17,7 @@ Checks executed by the generator against the graph just written. A PASS means th
 | Tables reconcile with distinct CREATE TABLE names in migrations | PASS | 118 distinct names (119 statements) vs 118 nodes |
 | Web API calls all resolve to a server route | PASS | 114 call sites, 0 unresolved |
 | Mind map text is structurally valid (indent tree, sanitised labels) | PASS | syntax only; not rendered by mermaid |
-| ID ledger: every generated node ID is recorded, no ID is assigned to two keys | PASS | 21041 ledger keys, 2532 generated nodes; new this run 0, retired (kept reserved) 11502 |
+| ID ledger: every generated node ID is recorded, no ID is assigned to two keys | PASS | 21138 ledger keys, 2532 generated nodes; new this run 0, retired (kept reserved) 11599 |
 | Documented IDs (F-, J-, BR-) are graph nodes with their registry IDs | PASS | 173 F, 28 J, 248 BR |
 | Every executed test file maps to a TEST node | PASS | 313 executed files, 0 unmatched [] |
 | Every e2e-derived journey matches an executed test | PASS | 145/145 matched |

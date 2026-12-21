@@ -59,14 +59,14 @@ Features whose status changed since the 2026-10-21 report, re-checked in code at
 
 | Feature | 2026-10-21 status | Status at `466ba74` | Evidence |
 | --- | --- | --- | --- |
-| F-01 Authentication and session | Partial | **PARTIALLY VERIFIED.** Cookie session with CSRF header, forgot and reset password by email, rate-limited sign-up, password change and reset. Absent: OAuth, account email verification, refresh tokens, age gate. The login response still returns the token in its body. | ADR-019; migration 00058; `ForgotPasswordPage.tsx`, `ResetPasswordPage.tsx`; `apps/api/src/session-cookie.ts`; `server.ts:1052` |
+| F-01 Authentication and session | Partial | **PARTIALLY VERIFIED.** Cookie session with CSRF header, forgot and reset password by email, rate-limited sign-up, password change and reset. Absent: OAuth, account email verification, refresh tokens, age gate. The login response still returns the token in its body. | ADR-019; migration 00058; `ForgotPasswordPage.tsx`, `ResetPasswordPage.tsx`; `apps/api/src/session-cookie.ts`; `server.ts` |
 | F-04 Job marketplace | Partial | **PARTIALLY VERIFIED.** Experience-level filter and explained match added. | migration 00061; `JobDetailPage.tsx` calls `/jobs/:id/match` |
 | F-07 Learning management | Partial | **VERIFIED** durable: courses, progress and certificates in PostgreSQL. Certificates are completion records, not skill verification (ADR-023). | `lms-store.ts`, migration 00062 |
 | F-08 Challenges arena | Broken | **PARTIALLY VERIFIED.** Durable; a submission is stored as `submitted` with score 0 and unverified evidence. No code is executed (ADR-021 open). | `challenge-store.ts`, migration 00063, `packages/domain/src/assessment.ts` |
 | F-09 Professional networking | Partial | **VERIFIED** durable connections. | `connection-store.ts`, migration 00057; `NetworkPage.tsx` |
 | F-12 Profile management | Partial | **PARTIALLY VERIFIED.** Private upload API with type sniffing, size limits, scanning and signed reads. No web screen uploads files. | `file-routes.ts`, migration 00059, ADR-020 |
 | F-16 Billing and subscriptions | Partial | **PARTIALLY VERIFIED.** Stripe Checkout, Customer Portal and signed webhook, active only with `BILLING_MODE=stripe`; default is disabled. Launch is free-only (ADR-027). Live Stripe not exercised. | `billing-stripe.ts`, `stripe-gateway.ts` |
-| F-24 Trust, safety and moderation | Partial, no UI | **PARTIALLY VERIFIED.** Reports and appeals durable; still no moderation screen (the dashboard only shows a restriction notice). | `moderation-store.ts`, migration 00064; `DashboardPage.tsx:430` |
+| F-24 Trust, safety and moderation | Partial, no UI | **PARTIALLY VERIFIED.** Reports and appeals durable; still no moderation screen (the dashboard only shows a restriction notice). | `moderation-store.ts`, migration 00064; `DashboardPage.tsx` |
 | F-26 Portfolio showcase | Partial (memory only) | **VERIFIED** durable. | `portfolio-store.ts` (TS-03); `PortfolioPage.tsx` |
 | F-32 Saved searches and job alerts | Partial | **PARTIALLY VERIFIED.** Durable API; no web screen calls it. | `job-alert-store.ts` (PR #92) |
 | F-36 Application draft autosave | Partial, no UI | **PARTIALLY VERIFIED.** Durable API; no web screen calls it. | migration 00056 |

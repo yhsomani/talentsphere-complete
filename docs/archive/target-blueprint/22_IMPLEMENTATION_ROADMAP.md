@@ -173,7 +173,7 @@ L189:    - *Remediation:* Key with server `TOKEN_SECRET` via `crypto.createHmac(
 
 Frame: nothing is implemented in this project. The prior attempt reported or required the items below; earlier merges condensed them away. They are quoted verbatim from the archived source (`L<n>` = source line number) as reference evidence about the prior attempt only. Quoted code paths, commands, hashes, counts and URLs are not facts about this project. Source file stays unchanged in the archive. Closed under the standing instruction: "i dont want to loos information keep everything in use untile it get improved".
 
-Named by the preservation audit: ids QW-03, QW-05, QW-06 and TD-04 as named items (sections 15 and 16, lines 1070-1175), scorecard arithmetic chains ('30 + 7 = 37', '5 + 2 = 7'), causal-chain strings ('real browser -> real backend -> real database -> ...'), about 78 code/line tokens (`LoginPage.tsx:38`, `CheckoutPage.tsx:331`, `package-lock.json`).
+Named by the preservation audit: ids QW-03, QW-05, QW-06 and TD-04 as named items (sections 15 and 16, lines 1070-1175), scorecard arithmetic chains ('30 + 7 = 37', '5 + 2 = 7'), causal-chain strings ('real browser -> real backend -> real database -> ...'), about 78 code/line tokens (`LoginPage.tsx`, `CheckoutPage.tsx`, `package-lock.json`).
 
 Prior-attempt technical debt and quick wins now carried by id (full text quoted below):
 
@@ -185,24 +185,24 @@ Prior-attempt technical debt and quick wins now carried by id (full text quoted 
 | QW-06 | Create the first real messaging UI: the backend foundation already existed, so this gave the API capabilities an actual user value surface | A real messaging UI over the messaging API                                                          |
 
 ```text
-L15: > - **CI red on `main`:** the latest GitHub Actions run (2026-10-03) failed at the `pnpm typecheck` step (`.github/workflows/ci.yml` line 50) with `TS2307: Cannot find module '@talentsphere/ui'` and `TS2307: Cannot find module '@talentsphere/observability'`, before tests/build/E2E ran. A local reproduction of the typecheck failure (`tsc -p apps/web/tsconfig.json --noEmit`) emits the same `TS2307` family for `@talentsphere/ui` (and uninstalled workspace/runtime dependencies), consistent with the CI failure mode. Added as blocker **P0-08**.
+L15: > - **CI red on `main`:** the latest GitHub Actions run (2026-10-03) failed at the `pnpm typecheck` step (`.github/workflows/ci.yml`) with `TS2307: Cannot find module '@talentsphere/ui'` and `TS2307: Cannot find module '@talentsphere/observability'`, before tests/build/E2E ran. A local reproduction of the typecheck failure (`tsc -p apps/web/tsconfig.json --noEmit`) emits the same `TS2307` family for `@talentsphere/ui` (and uninstalled workspace/runtime dependencies), consistent with the CI failure mode. Added as blocker **P0-08**.
 [...]
 L17: > - **Assessment sandbox simulation confirmed:** `apps/web/src/pages/AssessmentsPage.tsx` — `handleRunSandbox` (line 103) emits precomputed PASS logs via `setTimeout` (line 110, ~1.2 s) ending in "Verification Complete"; no real code execution, container isolation, or profiling occurs in the browser journey.
-L18: > - **Additional compliance copy:** beyond "GDPR & CCPA Compliant" (`PrivacyPage.tsx:28`), the footer also asserts **"SOC2 Type II Ready"** (`components/Layout.tsx:493`). Both remain unsupported by executable evidence (finding 22.6).
-L19: > - **Accessibility detail confirmed:** the checkout plan selector uses custom `role="radio"` divs (`CheckoutPage.tsx:331`) without conventional arrow-key radio-group navigation.
+L18: > - **Additional compliance copy:** beyond "GDPR & CCPA Compliant" (`PrivacyPage.tsx`), the footer also asserts **"SOC2 Type II Ready"** (`components/Layout.tsx`). Both remain unsupported by executable evidence (finding 22.6).
+L19: > - **Accessibility detail confirmed:** the checkout plan selector uses custom `role="radio"` divs (`CheckoutPage.tsx`) without conventional arrow-key radio-group navigation.
 [...]
 L22: > - **In-flight remediation attempt exists but is not merged to `main`:** commit `d1b191e` ("Fix TypeScript CI failures by migrating from pnpm to npm and updating build cache") exists on a feature branch only. It adds `package-lock.json` alongside the retained `pnpm-lock.yaml`, but `.github/workflows/ci.yml` still invokes `pnpm install --frozen-lockfile` / `pnpm typecheck` (lines 40/50), so as authored it would not change the CI failure mode. Until a fix lands on `main`, blocker **P0-08 stands as of 2026-10-03**: no green automated proof beyond lint/install exists on the trunk, and tests/build/E2E remain skipped by the gate.
 [...]
 L27: > - **CI confirmation basis:** the October 3 `main` typecheck failure (`TS2307 @talentsphere/ui`, `@talentsphere/observability`) is consistently reported across all four independent audit passes and was reproduced locally via `tsc`; direct GitHub Actions API access was unavailable from this environment, so the remote-run observation rests on auditor-reported evidence plus local reproduction. Blocker **P0-08 remains open**; the unmerged `d1b191e` attempt still does not update `ci.yml`.
-L28: > - The fourth pass also confirms: 9 routes (`App.tsx:18–27`), demo-token fallback (`LoginPage.tsx:47`), swallowed checkout failure (`CheckoutPage.tsx:117`) and login (`LoginPage.tsx:38`), fake `sha256:` hash (`EvidencePage.tsx:133`), local-state "Application Transmitted" (`JobsPage.tsx:79,82,218`), 147 in-process Maps (`server.ts`), hardcoded free AI tier (`server.ts:5198`), log-only worker delivery (`worker/index.ts:13`), and unsupported compliance copy (`PrivacyPage.tsx:28`, `Layout.tsx:493`). Verdict unchanged: **NOT READY — 4.6/10**.
+L28: > - The fourth pass also confirms: 9 routes (`App.tsx`), demo-token fallback (`LoginPage.tsx`), swallowed checkout failure (`CheckoutPage.tsx`) and login (`LoginPage.tsx`), fake `sha256:` hash (`EvidencePage.tsx`), local-state "Application Transmitted" (`JobsPage.tsx`), 147 in-process Maps (`server.ts`), hardcoded free AI tier (`server.ts`), log-only worker delivery (`worker/index.ts`), and unsupported compliance copy (`PrivacyPage.tsx`, `Layout.tsx`). Verdict unchanged: **NOT READY — 4.6/10**.
 [...]
-L44: - the API stores primary state in **in-process `Map` objects**, so the application loses runtime state when the API process restarts (verified: `apps/api/src/server.ts:571` "In-memory repositories for modular monolith runtime state", Maps from line 580 onward);
+L44: - the API stores primary state in **in-process `Map` objects**, so the application loses runtime state when the API process restarts (verified: `apps/api/src/server.ts` "In-memory repositories for modular monolith runtime state", Maps from line 580 onward);
 [...]
-L46: - checkout can show **"Subscription Confirmed!" even when the backend call fails** (verified: `apps/web/src/pages/CheckoutPage.tsx` lines 105–124, `.catch(() => null)` followed by unconditional `setConfirmedOrder`);
+L46: - checkout can show **"Subscription Confirmed!" even when the backend call fails** (verified: `apps/web/src/pages/CheckoutPage.tsx`, `.catch(() => null)` followed by unconditional `setConfirmedOrder`);
 [...]
-L49: - AI is implemented as a deterministic/domain response path rather than a real external AI-provider flow, with the tier hardcoded (`apps/api/src/server.ts:5198`: `const userTier: AITier = 'free'; // default free tier, strictly metered`);
+L49: - AI is implemented as a deterministic/domain response path rather than a real external AI-provider flow, with the tier hardcoded (`apps/api/src/server.ts`: `const userTier: AITier = 'free'; // default free tier, strictly metered`);
 [...]
-L51: - the web UI contains substantial hard-coded/demo data (verified: `DashboardPage.tsx` hardcodes `12` verified items and `88%` readiness; `EvidencePage.tsx:133` fabricates hashes via `Math.random()`; `JobsPage.tsx:79-82` sets "Application Transmitted" from local React state with no fetch);
+L51: - the web UI contains substantial hard-coded/demo data (verified: `DashboardPage.tsx` hardcodes `12` verified items and `88%` readiness; `EvidencePage.tsx` fabricates hashes via `Math.random()`; `JobsPage.tsx` sets "Application Transmitted" from local React state with no fetch);
 [...]
 L74: `Landing → Dashboard / Evidence / Jobs / Assessments / Login / Checkout`
 [...]
@@ -212,9 +212,9 @@ L118: `CheckoutPage.tsx` validates the card fields locally, sends `/api/v1/billi
 [...]
 L122: `invalid/no API response → local confirmation → "Subscription Confirmed!"`
 [...]
-L152: (`apps/api/src/server.ts:571`) and creates `Map` instances for users, profiles, subscriptions, jobs, applications, messages, notifications, resumes, settings, AI conversations and many additional entities.
+L152: (`apps/api/src/server.ts`) and creates `Map` instances for users, profiles, subscriptions, jobs, applications, messages, notifications, resumes, settings, AI conversations and many additional entities.
 [...]
-L154: Examples include (`apps/api/src/server.ts:580+`):
+L154: Examples include (`apps/api/src/server.ts+`):
 [...]
 L156: `usersByEmail`, `subscriptionsByUserId`, `notificationsById`, `resumesById`, `applicationsById`, `messagesById`, `evidenceById`, etc.
 [...]
@@ -228,13 +228,13 @@ L208: `event → queue → provider → delivery → acknowledgment → retry/de
 [...]
 L214: Added in Revision B. `EvidencePage.tsx` derives "verification" from `isEmailVerified: Boolean(email)` (line 130) and fabricates the displayed `sha256:` digest with `Math.random()` (line 133); `JobsPage.tsx` flips local React state (`setAppliedJobs`, lines 79–82) to render "Application Transmitted" (line 218) without any backend application transaction; `AssessmentsPage.tsx` simulates sandbox execution with precomputed PASS logs behind a `setTimeout` (`handleRunSandbox`, line 103). The product's core promises — trustworthy evidence, real applications, proctored assessment — are represented by UI state rather than committed business state.
 [...]
-L220: Added in Revision B and re-confirmed against the live remote in Revision C (third audit pass, 2026-10-03). The latest GitHub Actions run on 2026-10-03 failed at `pnpm typecheck` (`.github/workflows/ci.yml` line 50) with `TS2307: Cannot find module '@talentsphere/ui'` and `TS2307: Cannot find module '@talentsphere/observability'`, so the release gate never reached unit/integration/security tests, build, or E2E (all skipped). A local reproduction of the same failure family was observed in this working tree (`tsc -p apps/web/tsconfig.json --noEmit` reports the `@talentsphere/ui` TS2307 among unresolved modules). This means even the existing automated proof is currently not executing end-to-end on `main`. Note (Revision C): an unmerged feature-branch commit (`d1b191e`) attempts a pnpm→npm migration but does not update `ci.yml`, which still runs `pnpm install --frozen-lockfile` and `pnpm typecheck`; the blocker remains open until a corrected fix lands on `main`.
+L220: Added in Revision B and re-confirmed against the live remote in Revision C (third audit pass, 2026-10-03). The latest GitHub Actions run on 2026-10-03 failed at `pnpm typecheck` (`.github/workflows/ci.yml`) with `TS2307: Cannot find module '@talentsphere/ui'` and `TS2307: Cannot find module '@talentsphere/observability'`, so the release gate never reached unit/integration/security tests, build, or E2E (all skipped). A local reproduction of the same failure family was observed in this working tree (`tsc -p apps/web/tsconfig.json --noEmit` reports the `@talentsphere/ui` TS2307 among unresolved modules). This means even the existing automated proof is currently not executing end-to-end on `main`. Note (Revision C): an unmerged feature-branch commit (`d1b191e`) attempts a pnpm→npm migration but does not update `ci.yml`, which still runs `pnpm install --frozen-lockfile` and `pnpm typecheck`; the blocker remains open until a corrected fix lands on `main`.
 [...]
 L265: `browser still has token → token may verify cryptographically → backing user state no longer exists`
 [...]
 L346: - `notifications.send` handler.
 [...]
-L370: - always assigns `userTier = 'free'` (`apps/api/src/server.ts:5198`);
+L370: - always assigns `userTier = 'free'` (`apps/api/src/server.ts`);
 [...]
 L372: - uses `generateCareerAssistantResponse(...)`;
 [...]
@@ -1127,7 +1127,7 @@ L157: - **Domain:** Toolchain / CI
 L158: - **Traceability:** Baseline Diagnostics §6
 L159: - **User Story:** As a developer, I want `pnpm test:security` to run cleanly without Vitest v3 argument syntax errors.
 L160: - **Acceptance Criteria:**
-L161:   - **Given** `package.json` line 17
+L161:   - **Given** `package.json`
 L162:   - **When** `pnpm test:security` is executed
 L163:   - **Then** the command MUST invoke `vitest run tests/security` (removing `--dir`)
 L164:   - **And** exit with code 0 across all 5 security test files.
@@ -1302,7 +1302,7 @@ Named by the preservation audit: 15 of 31 URLs (issue-comment links #46/#48, CI 
 ```text
 L5: **As-of:** 2026-10-23 UTC • **Repository:** [yhsomani/talentsphere-complete](https://github.com/yhsomani/talentsphere-complete) • **Reviewed upstream `main`:** [`0f40b6c951bc305f0bf8faf13d4a0897dd80c0e2`](https://github.com/yhsomani/talentsphere-complete/commit/0f40b6c951bc305f0bf8faf13d4a0897dd80c0e2) • **Report branch:** `chatgpt/second-pass-audit-20261023`.
 [...]
-L11: **Verdict: NOT READY for production or a paid public launch.** The most recent GitHub Actions run for this precise `main` commit [#40017740619](https://github.com/yhsomani/talentsphere-complete/actions/runs/40017740619) **failed 1 of 236 Playwright cases** (`tests/e2e/account-security.spec.ts:127`); 235 passed. Preceding commits [`deaea7665`](https://github.com/yhsomani/talentsphere-complete/actions/runs/40016584724) and [`4d3cf5d4`](https://github.com/yhsomani/talentsphere-complete/actions/runs/40014603225) had successful CI. Latest job passed all prior lint, typecheck, memory-mode unit/integration/security tests, local migration checks, real-Postgres tests, build and browser secret scan.
+L11: **Verdict: NOT READY for production or a paid public launch.** The most recent GitHub Actions run for this precise `main` commit [#40017740619](https://github.com/yhsomani/talentsphere-complete/actions/runs/40017740619) **failed 1 of 236 Playwright cases** (`tests/e2e/account-security.spec.ts`); 235 passed. Preceding commits [`deaea7665`](https://github.com/yhsomani/talentsphere-complete/actions/runs/40016584724) and [`4d3cf5d4`](https://github.com/yhsomani/talentsphere-complete/actions/runs/40014603225) had successful CI. Latest job passed all prior lint, typecheck, memory-mode unit/integration/security tests, local migration checks, real-Postgres tests, build and browser secret scan.
 [...]
 L13: **Latest CI measured evidence:** **1,231 passing Vitest tests (117 files)**; **50 passing PostgreSQL tests (11 files)**; **235/236 Playwright passing**; clean local PostgreSQL migrations **00001–00052** succeeded. These were executed by GitHub Actions, **not re-executed by this auditor locally**. The failing browser case saw `page.waitForURL: net::ERR_ABORTED; maybe frame was detached?` while checking the revoked other-device session. The test file was changed in this review branch to wait for the same final URL using `expect(page).toHaveURL` without requiring the transient navigation load event; the subsequent exact revoked-session-message assertion is **unchanged**. Classification: **timing/race hypothesis, pending CI confirmation**, not proved application fix.
 [...]
@@ -1332,7 +1332,7 @@ L98: | Stripe erase | `eraseBillingData` calls `deleteCustomer` when Stripe mode
 [...]
 L101: **Additional risk needing code-level verification:** status/order events use Stripe's Unix-second `event.created`; guard uses less-than and allows same-second events. Under particular arrival order, two status changes with equal timestamps could overwrite an outcome. This is a **potential ordering gap**, not a reproduced financial defect; design adversarial order tests before editing policy.
 [...]
-L103: **Backend/UI discrepancy:** `apps/web/src/pages/CheckoutPage.tsx:8–14` comment and all visible plans still describe a free-only service and say no processor exists, while backend supports `BILLING_MODE=stripe`. A deliberate free-only launch can retain the non-purchasable UI, but update that misleading code comment and make operator/billing mode truthful; do not enable paid CTAs without approved price policy and full staging tests.
+L103: **Backend/UI discrepancy:** `apps/web/src/pages/CheckoutPage.tsx` comment and all visible plans still describe a free-only service and say no processor exists, while backend supports `BILLING_MODE=stripe`. A deliberate free-only launch can retain the non-purchasable UI, but update that misleading code comment and make operator/billing mode truthful; do not enable paid CTAs without approved price policy and full staging tests.
 [...]
 L114: | R2-06 | **P2 payment policy** | `normalizeEvent` ignores `charge.refunded` | Confirmed missing handler; semantics undecided | Decide refund/dispute strategy, reconcile with invoice and entitlements; signed refund test |
 [...]

@@ -84,7 +84,7 @@ Worker: **43** dispatch kinds are recorded with a no-op handler (PARTIALLY_IMPLE
 ## 8. Role and permission findings
 
 - Roles defined in `core.ts` but never named in an explicit endpoint role check (9): candidate, recruiter, hiring_manager, course_author, instructor, institution_admin, platform_admin, verification_staff, service_account. They may still be enforced inside guard functions or domain logic; the scan only proves there is no `session.roles.includes('<role>')` in a handler.
-- The route guard (`RequireAuth`) checks token presence only. Role-specific screens gate themselves inside the page: `AdminPage` renders an access-denied view unless `roles` includes `platform_admin` (AdminPage.tsx:72, 174) and `HiringPage` unless `session.isRecruiter` (HiringPage.tsx:478). The Layout only hides nav items. Server endpoints enforce authorisation independently.
+- The route guard (`RequireAuth`) checks token presence only. Role-specific screens gate themselves inside the page: `AdminPage` renders an access-denied view unless `roles` includes `platform_admin` (`apps/web/src/pages/AdminPage.tsx`, the `platform_admin` role check) and `HiringPage` unless `session.isRecruiter` (`apps/web/src/pages/HiringPage.tsx`, `session.isRecruiter`). The Layout only hides nav items. Server endpoints enforce authorisation independently.
 
 ## 9. State-machine gaps
 

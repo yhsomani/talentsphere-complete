@@ -1,6 +1,6 @@
 # System model 02 — Flowcharts of verified current behaviour
 
-Every diagram here is **current behaviour read from the code**, not target behaviour. Evidence is cited as `path:line` (line numbers are from 2026-10-23 and drift as files change). Evidence status per diagram:
+Every diagram here is **current behaviour read from the code**, not target behaviour. Evidence is cited by file path and, where given, symbol; the line numbers this record cited on 2026-10-23 were removed on 2026-12-21 under the no-line-numbers rule ([GOVERNANCE.md §2](../governance/GOVERNANCE.md#code-references-no-line-numbers)), because they drift as files change. Evidence status per diagram:
 
 - **Read + spot-checked** = an investigator read the code and the lead re-read the key lines.
 - **Read** = an investigator read the code; not independently re-read by the lead.
@@ -107,7 +107,7 @@ Application states: `submitted` to `in_review`, `withdrawn` or `rejected`; `in_r
 
 ## F4 — Verified work history (the core promise)
 
-Evidence: Read + spot-checked. The lead re-read that the referee token had no expiry (fixed afterwards: the link now stops working 30 days after the request) and that the email domain is taken from `org.website` only when `companyId` is set (`S:12274-12281`).
+Evidence: Read + spot-checked. The lead re-read that the referee token had no expiry (fixed afterwards: the link now stops working 30 days after the request) and that the email domain is taken from `org.website` only when `companyId` is set (`S`).
 
 ```mermaid
 flowchart TD
@@ -147,7 +147,7 @@ flowchart TD
   G3 -- yes --> G4[["submitted, tokenHash cleared (single use),<br/>role rescored, candidate notified"]]
 ```
 
-Scoring (`D:262`): email verified +40; best valid reference manager +30, else peer +20, else +15; two or more valid references +15; average rating at least 4.0 +10; two or more independently endorsed skills +5; cap 100. Tier gold from 80, silver from 50, bronze from 25. Status `verified` from 25.
+Scoring (`D`): email verified +40; best valid reference manager +30, else peer +20, else +15; two or more valid references +15; average rating at least 4.0 +10; two or more independently endorsed skills +5; cap 100. Tier gold from 80, silver from 50, bronze from 25. Status `verified` from 25.
 
 Delivery: in `NODE_ENV=development` (the default when unset) the worker only logs "DEV OUTBOX" and the job succeeds, code and link included in the log. Otherwise it sends through the provider-independent email service in `apps/worker/src/email` (Brevo is the only adapter; `EMAIL_PROVIDER=none` outside development makes every send fail). Configuration and authentication errors are permanent failures with no retry; rate-limit, unavailable and timeout errors retry (`email/types.ts`). The earlier Resend adapter was replaced by Brevo.
 
