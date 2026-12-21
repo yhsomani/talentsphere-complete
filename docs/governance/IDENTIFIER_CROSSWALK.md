@@ -113,7 +113,7 @@ The existing generated [TRACEABILITY_MATRIX.csv](../mindmap/quality/TRACEABILITY
 - 305 data rows and these columns: `journey_ids`, `feature_id`, `screen_ids`, `component_ids`, `interaction_ids`, `api_id`, `api`, `rule_ids`, `service_ids`, `db_ids`, `test_ids`, `status`, `confidence`, and `durability`.
 - 3,787 identifier references across the ID-bearing columns. Each reference resolves to one of the 9,497 unique IDs in [ID_LEDGER.json](../mindmap/master/ID_LEDGER.json), and the ID prefix agrees with its column type.
 - No functional-requirement (`FR-*`) or acceptance-criterion (`AC-*`) columns or IDs. The matrix therefore cannot prove requirement-to-criterion coverage or that a linked test asserts a criterion.
-- Execution evidence in [EXECUTION_RESULTS.json](../mindmap/quality/EXECUTION_RESULTS.json) is tied to `e2fac96d8384bb65171e7fdc480813f8a49d7533` (2026-12-09). This is historical evidence, not a pass on the current source revision.
+- Execution evidence in [EXECUTION_RESULTS.json](../mindmap/quality/EXECUTION_RESULTS.json) is tied to `dd1a8cb9c84b5f411b0fed4879617fe42a18b99d` (2026-12-21; earlier snapshots `e2fac96` on 2026-12-09 and `05ef130` on 2026-12-17). It is a dated measurement of that commit, not a pass on any later source revision.
 
 The graph generator's evidence convention creates implementation/test links when source files cite documented `F-*`, `J-*` or `BR-*` IDs. This is useful technical linkage, but it is not semantic proof that every relevant behavior or acceptance criterion is covered. A generated relation must never be promoted to criterion-level `ASSERTION_VERIFIED` without evidence that the test asserts the criterion on the exact source revision.
 

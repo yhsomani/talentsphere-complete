@@ -8,6 +8,8 @@ The repository is **PARTIAL**, not PASS. The second remediation pass corrected t
 
 ## Repository audit statistics
 
+The table is the 2026-12-19 filesystem measurement that this audit used. Re-measured on 2026-12-21 with `git ls-files` at `dd1a8cb`: 242 tracked Markdown/MDX files, 205 Markdown/MDX and 223 tracked files under `docs/`, and 0 broken local Markdown link targets (DG-012).
+
 | Measure | Result |
 | --- | ---: |
 | Tracked Markdown/MDX files inspected | 233 |

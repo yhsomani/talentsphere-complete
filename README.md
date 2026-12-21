@@ -92,7 +92,7 @@ machine execution policy is necessary.
 
 Root scripts: `pnpm test` (Vitest unit/integration/security), `pnpm test:pg`
 (isolated PostgreSQL via `TEST_DATABASE_URL`), `pnpm test:e2e` (Playwright),
-`pnpm lint` (Prettier check), and `pnpm typecheck` (emitting project-reference
+`pnpm lint` (Prettier and architecture-boundary checks), and `pnpm typecheck` (emitting project-reference
 build). Prerequisites, read-only alternatives and evidence limits are in
 [TESTING.md](docs/quality/TESTING.md). Dated test counts in reports describe their
 recorded source revisions, not this checkout.

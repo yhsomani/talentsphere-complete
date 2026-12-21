@@ -4,7 +4,7 @@
 >
 > **Currency note (2026-12-14, documentation audit).** The diagrams were last checked against code on 2026-12-01. Later decisions (ADR-041..049: parked modules, the stored maintenance switch, the data export, the hourly privacy sweep, deployed backups of uploaded files) are reflected only where marked *Since …* in the tables; the diagrams themselves were not redrawn. Where this file and the code or a later ADR differ, the code and [DECISIONS.md](engineering/DECISIONS.md) win.
 >
-> **What this file holds.** One integrated picture of the product: who uses it, what they can do, how a click travels to the database and back, what data goes where, and the lifecycle of each important record. **What it does not hold:** the full generated graph of every route, rule and test (that is the [generated mind map](mindmap/README.md), with 301 routes and 326 rules), the intended-product maps ([blueprint 10](blueprint/10_MINDMAPS.md)) or per-screen behaviour ([APP_FLOW](experience/APP_FLOW.md)).
+> **What this file holds.** One integrated picture of the product: who uses it, what they can do, how a click travels to the database and back, what data goes where, and the lifecycle of each important record. **What it does not hold:** the full generated graph of every route, rule and test (that is the [generated mind map](mindmap/README.md); regenerated at `dd1a8cb` on 2026-12-21 it holds 300 route registrations and 336 exported domain rules, against 301 and 326 when this note was first written), the intended-product maps ([blueprint 10](blueprint/10_MINDMAPS.md)) or per-screen behaviour ([APP_FLOW](experience/APP_FLOW.md)).
 
 ## How to read this map
 

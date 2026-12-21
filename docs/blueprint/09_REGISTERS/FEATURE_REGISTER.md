@@ -2,6 +2,8 @@
 
 # Feature Register
 
+> **Status.** Index, part of the proposed blueprint (not ratified, `DEC-001`). Features specified in `02_MODULES`; nothing here claims anything is built (what is built is in `docs/ARCHITECTURE.md` and `docs/mindmap/`). The extraction tool named in the comment above is not in this repository, so this file is kept by hand.
+
 Every feature specified in `02_MODULES`, extracted from the feature headings. Priority is MoSCoW; tier is the dependency-based release tier (`R0`-`R6`, see [`CONVENTIONS.md`](../README.md#blueprint-conventions)). Nothing listed here is built.
 
 **Total features: 1144 across 30 modules.**

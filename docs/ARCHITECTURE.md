@@ -360,7 +360,10 @@ transaction as the change (ADR-037); sign-ins are not audited (GAP-005 part).
 Liveness alone does not prove database reachability or job completion. Worker
 heartbeat writes occur between claim cycles when ten seconds have elapsed;
 long batches can delay them. The API considers a heartbeat older than 45 seconds
-unhealthy. Maintenance mode currently changes diagnostics, not request admission.
+unhealthy. Maintenance mode (CF-42) is stored as the `SYSTEM_MAINTENANCE` feature flag and
+refuses writes with 503 and `Retry-After: 300` while reads, admin routes, sign-in,
+sign-out, the signed Stripe webhook and stateless POSTs keep working
+(`apps/api/src/server.ts` `onRequest` hook; `tests/integration/maintenance-mode.test.ts`).
 No deployed metrics/tracing/alert backend was established. See
 [OPERATIONS.md](quality/OPERATIONS.md) for configuration and recovery.
 
@@ -371,8 +374,8 @@ Unit tests often import source while the API imports built workspace packages;
 stale `dist` can produce misleading failures or passes. Shared test signing keys
 keep those copies compatible but do not prove matching source. PostgreSQL tests
 exercise durability/RLS; Playwright uses built API/web artifacts. Source-only
-checks cannot replace either. Reticle is required for user-visible changes, not
-this documentation pass.
+checks cannot replace either. User-visible changes need authorized browser evidence;
+Reticle is one optional tool for it (AGENTS.md "Browser verification").
 
 ## 23. Deployment and runtime
 
@@ -412,8 +415,10 @@ and backups are covered by GAP-101 and GAP-102.
 
 - R-2: inline/duplicated authorization. Organization roles now come from one policy (`packages/domain/src/org-roles.ts`, ADR-032); other checks are still per handler.
 - R-3: keep UI tokens and web primitives as distinct existing owners; no second UI kit.
-- R-4: AI tier is hardcoded free despite billing entitlements; consent/quotas differ
-  between assistant paths. Entitlement changes require an owner decision.
+- R-4: AI chat quota now follows the stored subscription's entitlements
+  (`aiQuotaForEntitlements`, `apps/api/src/ai-routes.ts`; re-read 2026-12-21), but
+  consent/quotas still differ between assistant paths: `POST /api/v1/ai/assistant/query`
+  applies no quota. Entitlement changes require an owner decision.
 - R-6: SQL admin audit and observability's audit interface differ; cross-system
   event coverage/retention is not established.
 - Long-tail persistence, worker leases/timeouts, erasure recovery, certificate
@@ -465,12 +470,12 @@ numbering namespace. This reconciliation does not approve new architecture.
 | ADR-008 | Early memory queue engine, superseded at runtime | Durable claim loop now runs; unused engine retained pending removal decision |
 | ADR-009 | Early SQL-as-text migration guard, superseded | Runner now executes SQL; checksum/honesty controls remain |
 | ADR-010 | pnpm, packages before apps | Built workspace dependencies are required; toolchain changes respect build-file protection |
-| ADR-011 | Reticle for visible changes | Real flow verdict required; setup alone is not verification |
+| ADR-011 | Reticle for visible changes; narrowed by conflict C-12 (closed, `GOVERNANCE.md`): browser evidence is required for user-visible changes, and Reticle is one optional tool for it (AGENTS.md "Browser verification") | Real flow verdict required; setup alone is not verification |
 | ADR-015 | [Core persistence/read model](engineering/DECISIONS.md#adr-015--persist-the-core-career-loop-keep-the-apis-maps-as-a-read-model), ratified 2026-11-26 (ADR-017) | One writer and boot hydration; move reads to SQL before scaling |
 | ADR-016 | [Browser UI quality gates](engineering/DECISIONS.md#adr-016--measure-ui-quality-in-a-real-browser-and-test-it-adversarially). **Proposed**: its own status line says Proposed and no owner acceptance is recorded (see the [ADR review](engineering/DECISIONS.md#adr-review-2026-11-30)) | Browser evidence, with its documented coverage limits; the suites it describes do run in CI |
 | ADR-017 to ADR-029 | [Owner-delegated decisions, 2026-11-26](engineering/DECISIONS.md#owner-delegated-decisions-2026-11-26): email (Brevo), cookie session and password reset, object storage and scanning, code runner, `server.ts` split, course evidence, erasure clocks, staging and backups, beta durability scope, free-only launch, `min_cohort_k` = 10, AI quality rules | Each record lists what is built, what follows as code, and the steps only the owner can run |
 | ADR-030 to ADR-034 | [Free-tier services](engineering/DECISIONS.md#adr-030--free-tier-services-for-the-pilot-free-for-developers-list), [free security and launch checks](engineering/DECISIONS.md#adr-031--free-security-and-launch-checks-from-the-free-for-developers-review), [organization roles](engineering/DECISIONS.md#adr-032--organization-roles-decide-what-a-member-may-do-cf-14-cf-45-plan-ts-04), [profile import v1](engineering/DECISIONS.md#adr-033--profile-import-v1-text-files-parsed-in-the-api-entries-as-unverified-claims-plan-ts-08), [career goal v1](engineering/DECISIONS.md#adr-034--career-goal-v1-a-target-role-whose-skills-come-from-live-postings-plan-ts-13) | Each record lists what is built and what remains |
-| ADR-035 to ADR-048 | [Decisions recorded from 2026-12-01](engineering/DECISIONS.md#adr-035--browsers-never-receive-the-session-token-in-a-response-body-amends-adr-019-gap-002) (full text and rationale there): ADR-035: browsers never receive the session token in a response body; ADR-036: the candidate answers an offer; accepting records the hire; ADR-037: account-security changes share the durable admin audit table; ADR-038: pipeline moves audited durably; résumés use the existing tables; ADR-039: deployed uploads: clamd and a files volume in compose; ADR-040: screens load only stored data; skills and the skill graph made durable; ADR-041: recruiter-only data needs a hiring membership; organizations created by admins; ADR-042: park every remaining in-memory module outside the beta loop; ADR-043: the data export answers for every durable store that erasure clears; ADR-044: an hourly privacy sweep carries out erasure requests and purges expired records; ADR-045: foreign object ids answer 404; pool requests name their organization; ADR-046: dependency scanning informational until the baseline is clean; Fastify and pnpm bumped; ADR-047: Zod 4, update schemas that apply no defaults, remaining dependency bumps; ADR-048: packages that use Node APIs declare `types: ["node"]` | Added after the [ADR review](engineering/DECISIONS.md#adr-review-2026-11-30), which was written at `466ba74` and does not cover them; their current accuracy against the code is not re-verified |
+| ADR-035 to ADR-048 | [Decisions recorded from 2026-12-01](engineering/DECISIONS.md#adr-035--browsers-never-receive-the-session-token-in-a-response-body-amends-adr-019-gap-002) (full text and rationale there): ADR-035: browsers never receive the session token in a response body; ADR-036: the candidate answers an offer; accepting records the hire; ADR-037: account-security changes share the durable admin audit table; ADR-038: pipeline moves audited durably; résumés use the existing tables; ADR-039: deployed uploads: clamd and a files volume in compose; ADR-040: screens load only stored data; skills and the skill graph made durable; ADR-041: recruiter-only data needs a hiring membership; organizations created by admins; ADR-042: park every remaining in-memory module outside the beta loop; ADR-043: the data export answers for every durable store that erasure clears; ADR-044: an hourly privacy sweep carries out erasure requests and purges expired records; ADR-045: foreign object ids answer 404; pool requests name their organization; ADR-046: dependency scanning informational until the baseline is clean; Fastify and pnpm bumped; ADR-047: Zod 4, update schemas that apply no defaults, remaining dependency bumps; ADR-048: packages that use Node APIs declare `types: ["node"]` | Added after the [ADR review](engineering/DECISIONS.md#adr-review-2026-11-30), which was written at `466ba74` and does not cover them. Re-checked 2026-12-21 at `dd1a8cb`: every test file named in the Verification lines of ADR-035 to ADR-045 and ADR-047 exists and passed in that commit's full local run ([TESTING.md](quality/TESTING.md)); ADR-046 and ADR-048 name no test. Passing named tests is evidence for those behaviours, not a line-by-line re-verification of each record |
 | ADR-049 | [Modular monolith with layered and hexagonal boundaries, durable async processing and selective CQRS](engineering/DECISIONS.md#adr-049--keep-a-modular-monolith-apply-layered-and-hexagonal-boundaries-durable-event-processing-and-selective-cqrs) | Accepted architecture direction; no topology or runtime change. Microservices and universal CQRS remain deferred |
 
 ADR-012 to ADR-014 are not used in this register. `SSOT.md` uses ADR-001 to ADR-013 for intended architecture with different meanings (conflict C-13, open), and DECISIONS.md records ADR-014 as unassigned. Cite an ADR from 001 to 013 together with its owning document until the owner decides a namespace.

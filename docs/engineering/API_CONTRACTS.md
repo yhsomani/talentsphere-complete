@@ -127,7 +127,7 @@ limits live in the named schemas, avoiding a second drifting schema definition.
 | `POST /billing/checkout` | `{ "planTier": "candidate_pro", "billingCycle": "monthly", "idempotencyKey": "purchase-1" }`; 201 `{ "url": "..." }` | Server chooses Stripe price. 403 plan not for this role; 409 a paid subscription is already live; 503 price not configured, provider failure or billing not in `stripe` mode |
 | `POST /billing/portal` | Session; 200 `{ "url": "..." }` | Requires a linked Stripe customer |
 | `POST /billing/stripe-webhook` | Raw JSON plus `stripe-signature`; processing status | SDK signature verification, normalized events, atomic billing event/state storage |
-| `POST /ai/career-assistant/chat` | `AIChatInputSchema`; conversationId, message, provenance | Assessment prohibition, prompt checks, hardcoded free quota, heuristic response; memory state |
+| `POST /ai/career-assistant/chat` | `AIChatInputSchema`; conversationId, message, provenance | Assessment prohibition, prompt checks, quota from the stored subscription's entitlements (`aiQuotaForEntitlements`), heuristic response; memory state |
 | `POST /ai/assistant/query` | `AIAssistantQueryInputSchema`; answer, disclaimer | Separate echo-style scaffold; assessment check but no chat quota/firewall |
 | `POST /settings/erasure/execute` | Session and `ExecuteErasureInputSchema` `{ "currentPassword": "..." }`; 200 with `anonymizedHash` | Immediate multi-stage erasure; does not enforce the request grace period. Missing password 400; wrong password 422 with `details.field = "currentPassword"`; a concurrent erasure of the same account 409; over the per-account limit 429. Resuming an interrupted erasure needs no password; an already completed one answers 200 again |
 

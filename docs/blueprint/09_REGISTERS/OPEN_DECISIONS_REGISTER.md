@@ -2,6 +2,8 @@
 
 # Open Decisions Register
 
+> **Status.** Index, part of the proposed blueprint (not ratified, `DEC-001`). Questions the blueprint leaves to stakeholders; nothing here claims anything is built (what is built is in `docs/ARCHITECTURE.md` and `docs/mindmap/`). The extraction tool named in the comment above is not in this repository, so this file is kept by hand.
+
 Every question that needs stakeholder input. Nothing here has been silently resolved; the default proposal is what the blueprint assumes until a decision is recorded.
 
 **Total: 598.**

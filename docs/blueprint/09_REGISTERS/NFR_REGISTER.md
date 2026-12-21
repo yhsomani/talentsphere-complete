@@ -2,6 +2,8 @@
 
 # Non-Functional Requirement Register
 
+> **Status.** Index, part of the proposed blueprint (not ratified, `DEC-001`). Non-functional requirements the blueprint proposes; nothing here claims anything is built (what is built is in `docs/ARCHITECTURE.md` and `docs/mindmap/`). The extraction tool named in the comment above is not in this repository, so this file is kept by hand.
+
 Measurable quality requirements. Thresholds marked [PROP] need a decision.
 
 **Total: 511.**

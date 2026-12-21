@@ -22,7 +22,7 @@ Ask one focused question only when authorization or missing facts change correct
 - apps/api: Fastify; one process per database; core read model is process-local.
 - apps/worker: PostgreSQL jobs; inspect src/claim.ts and src/loop.ts.
 - packages/contracts: shared Zod request/response contracts.
-- packages/domain: business rules; auth.ts narrowly reads the password work factor from process.env.
+- packages/domain: business rules; auth.ts narrowly reads TOKEN_SECRET and the password work factor from process.env.
 - packages/ui: design tokens; do not assume shared UI components exist.
 - packages/{config,observability,testing}: see ARCHITECTURE.md.
 - supabase/migrations: immutable, checksummed SQL; every new migration is R3.
@@ -53,7 +53,7 @@ Reproduce bugs and root causes before fixing; add a failing regression test when
 Report exact commands/results. Run only relevant checks:
 - Install: pnpm install --frozen-lockfile (writes node_modules).
 - Typecheck: pnpm typecheck (project-reference build emits output).
-- Lint: pnpm lint (read-only Prettier check).
+- Lint: pnpm lint (read-only Prettier and architecture-boundary checks).
 - Four suites: pnpm test:unit, pnpm test:integration, pnpm test:security, pnpm test:e2e.
 - PostgreSQL: pnpm test:pg with TEST_DATABASE_URL set to a disposable test DB.
 - Browser subsets: pnpm test:a11y and pnpm test:performance.

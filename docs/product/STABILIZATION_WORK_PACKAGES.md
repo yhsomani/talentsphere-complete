@@ -1,7 +1,7 @@
 # Stabilization work-package packet: WP-01 and release-scope reconciliation
 
 > **Status:** Proposed implementation/control packet, not founder approval.
-> **Latest repository baseline:** `main` at `2ad1143bb934a65b482263ab1faca51738b447d6` (2026-12-21, after PR #397). Earlier application-source checkpoints remain dated source reviews; the current workflow evidence is summarized in §1.4.
+> **Latest repository baseline:** `main` at `dd1a8cb9c84b5f411b0fed4879617fe42a18b99d` (2026-12-21, after PR #400: request-log fix and documentation; no change to the work packages, the ruleset or release scope). Previous baseline: `2ad1143bb934a65b482263ab1faca51738b447d6` (after PR #397). Earlier application-source checkpoints remain dated source reviews; the current workflow evidence is summarized in §1.4.
 > **Authority:** PRD §8 owns release membership; FEATURE_REGISTRY owns feature IDs; JOURNEY_REGISTRY owns journey identities and contracts; IMPLEMENTATION_TRACKER owns task status; OPERATIONS §8 owns release acceptance evidence; GitHub ruleset settings determine actual merge enforcement.
 
 ## 1. Purpose and non-goals
@@ -60,6 +60,16 @@ Main advanced to `2ad1143bb934a65b482263ab1faca51738b447d6` through the document
 - The tracked documentation tree contains 223 files under `docs/` (205 Markdown/MDX) and 242 Markdown/MDX files repository-wide; the exact method is in [DOCUMENTATION_INVENTORY.md](../governance/DOCUMENTATION_INVENTORY.md).
 
 This refresh changes no approved feature/journey scope, business rules, database migrations, production configuration or deployment state. PRD §8 remains in stabilization mode; the exact owner-approved GA F-ID/J-ID list has not been recorded. CI and documentation checks do not close the owner-controlled staging, legal, database-rehearsal, provider-delivery, restore or independent-review gates.
+
+
+## 1.5 Latest main after PR #400 (2026-12-21)
+
+Main advanced to `dd1a8cb9c84b5f411b0fed4879617fe42a18b99d` through PR #400 (request-log fix, deploy README and test evidence). This supersedes the repository-baseline metadata in §1.4, which stays as a dated record.
+
+- Main CI [50730490377](https://github.com/yhsomani/talentsphere-complete/actions/runs/50730490377), documentation governance [50730490447](https://github.com/yhsomani/talentsphere-complete/actions/runs/50730490447) and agent governance [50730490392](https://github.com/yhsomani/talentsphere-complete/actions/runs/50730490392) completed successfully on this SHA (read 2026-12-21).
+- PR #400 had no independent review: Codex reported its usage limit, and the PR's Agent review gate failed ("Independent review incomplete"). The owner merged it.
+- `main` still reports `protected: false` and ruleset 25351558 is `disabled`; WP-01 remains blocked on the owner/admin.
+- A full local run of that commit (Vitest 1,880, PostgreSQL 118, Playwright 361, all passed) is recorded in [TESTING.md](../quality/TESTING.md). It is not staging or release evidence.
 
 ## 2. WP-01 — Main ruleset configuration specification
 
