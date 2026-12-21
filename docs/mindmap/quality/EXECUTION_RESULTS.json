@@ -1,17 +1,17 @@
 {
- "commit": "05ef130b55b240e3dc4ff8765eb5cdd60847e2ed",
- "date": "2026-12-17",
+ "commit": "dd1a8cb9c84b5f411b0fed4879617fe42a18b99d",
+ "date": "2026-12-21",
  "commands": {
-  "vitest": "vitest run (root config: unit, integration, security) after pnpm build, in a throwaway copy of the tracked files",
+  "vitest": "vitest run (root config: unit, integration, security) after pnpm build, in a throwaway copy (git archive of the commit)",
   "vitest-pg": "vitest run --config vitest.pg.config.ts against a local PostgreSQL 16 cluster (TEST_DATABASE_URL), throwaway copy",
-  "e2e": "playwright test --trace off (Chromium via executablePath /opt/pw-browsers/chromium and --no-sandbox in the throwaway copy's config only; API + Vite preview webServers from playwright.config.ts), throwaway copy",
+  "e2e": "playwright test --trace off (Chromium via executablePath /opt/pw-browsers/chromium and --no-sandbox in a throwaway config only; API + Vite preview webServers from playwright.config.ts), throwaway copy",
   "node-test": "node --test scripts/tests/migration-integrity.test.mjs, throwaway copy"
  },
  "checks": [
   {
    "name": "pnpm install --frozen-lockfile",
    "result": "PASS",
-   "detail": "throwaway copy of the tracked files at 05ef130"
+   "detail": "throwaway copy of the tracked files at dd1a8cb"
   },
   {
    "name": "pnpm build (all packages and apps)",
@@ -31,30 +31,30 @@
   {
    "name": "node --test scripts/tests/migration-integrity.test.mjs",
    "result": "PASS",
-   "detail": "throwaway copy"
+   "detail": "throwaway copy, 5/5"
   }
  ],
  "suites": {
   "vitest": {
-   "total": 1831,
-   "passed": 1831,
+   "total": 1880,
+   "passed": 1880,
    "failed": 0,
    "skipped": 0,
-   "files": 193
+   "files": 198
   },
   "vitest-pg": {
-   "total": 117,
-   "passed": 117,
+   "total": 118,
+   "passed": 118,
    "failed": 0,
    "skipped": 0,
-   "files": 35
+   "files": 36
   },
   "e2e": {
-   "total": 347,
-   "passed": 347,
+   "total": 361,
+   "passed": 361,
    "failed": 0,
    "skipped": 0,
-   "files": 75
+   "files": 79
   }
  },
  "files": {
@@ -256,7 +256,7 @@
   },
   "tests/e2e/gamification-billing-admin-search.spec.ts": {
    "runner": "playwright",
-   "passed": 3,
+   "passed": 4,
    "failed": 0,
    "skipped": 0,
    "failures": []
@@ -324,6 +324,13 @@
    "skipped": 0,
    "failures": []
   },
+  "tests/e2e/login-failures.spec.ts": {
+   "runner": "playwright",
+   "passed": 4,
+   "failed": 0,
+   "skipped": 0,
+   "failures": []
+  },
   "tests/e2e/messaging-notifications-ai.spec.ts": {
    "runner": "playwright",
    "passed": 2,
@@ -362,6 +369,13 @@
   "tests/e2e/network-page.spec.ts": {
    "runner": "playwright",
    "passed": 3,
+   "failed": 0,
+   "skipped": 0,
+   "failures": []
+  },
+  "tests/e2e/not-found.spec.ts": {
+   "runner": "playwright",
+   "passed": 2,
    "failed": 0,
    "skipped": 0,
    "failures": []
@@ -425,6 +439,13 @@
   "tests/e2e/profile-import.spec.ts": {
    "runner": "playwright",
    "passed": 1,
+   "failed": 0,
+   "skipped": 0,
+   "failures": []
+  },
+  "tests/e2e/reference-failures.spec.ts": {
+   "runner": "playwright",
+   "passed": 3,
    "failed": 0,
    "skipped": 0,
    "failures": []
@@ -495,6 +516,13 @@
   "tests/e2e/settings-page.spec.ts": {
    "runner": "playwright",
    "passed": 5,
+   "failed": 0,
+   "skipped": 0,
+   "failures": []
+  },
+  "tests/e2e/signup-failures.spec.ts": {
+   "runner": "playwright",
+   "passed": 4,
    "failed": 0,
    "skipped": 0,
    "failures": []
@@ -627,7 +655,7 @@
   },
   "tests/integration/application-draft-race.test.ts": {
    "runner": "vitest",
-   "passed": 5,
+   "passed": 10,
    "failed": 0,
    "skipped": 0,
    "failures": []
@@ -863,6 +891,13 @@
    "skipped": 0,
    "failures": []
   },
+  "tests/integration/malformed-input-sweep.test.ts": {
+   "runner": "vitest",
+   "passed": 2,
+   "failed": 0,
+   "skipped": 0,
+   "failures": []
+  },
   "tests/integration/messaging-rules.test.ts": {
    "runner": "vitest",
    "passed": 6,
@@ -992,6 +1027,13 @@
   "tests/integration/reputation-visibility.test.ts": {
    "runner": "vitest",
    "passed": 4,
+   "failed": 0,
+   "skipped": 0,
+   "failures": []
+  },
+  "tests/integration/request-log-fields.test.ts": {
+   "runner": "vitest",
+   "passed": 1,
    "failed": 0,
    "skipped": 0,
    "failures": []
@@ -1290,6 +1332,13 @@
    "skipped": 0,
    "failures": []
   },
+  "tests/pg/malformed-path-ids.test.ts": {
+   "runner": "vitest-pg",
+   "passed": 1,
+   "failed": 0,
+   "skipped": 0,
+   "failures": []
+  },
   "tests/pg/messaging.test.ts": {
    "runner": "vitest-pg",
    "passed": 5,
@@ -1416,6 +1465,13 @@
    "skipped": 0,
    "failures": []
   },
+  "tests/security/csrf-route-sweep.test.ts": {
+   "runner": "vitest",
+   "passed": 1,
+   "failed": 0,
+   "skipped": 0,
+   "failures": []
+  },
   "tests/security/deploy-uploads.test.ts": {
    "runner": "vitest",
    "passed": 7,
@@ -1523,7 +1579,7 @@
   },
   "tests/unit/application-drafts-domain.test.ts": {
    "runner": "vitest",
-   "passed": 8,
+   "passed": 14,
    "failed": 0,
    "skipped": 0,
    "failures": []
@@ -1559,6 +1615,13 @@
   "tests/unit/billing-grants-migration.test.ts": {
    "runner": "vitest",
    "passed": 6,
+   "failed": 0,
+   "skipped": 0,
+   "failures": []
+  },
+  "tests/unit/caddy-routing.test.ts": {
+   "runner": "vitest",
+   "passed": 2,
    "failed": 0,
    "skipped": 0,
    "failures": []
@@ -1614,14 +1677,21 @@
   },
   "tests/unit/database-migrations.test.ts": {
    "runner": "vitest",
-   "passed": 46,
+   "passed": 74,
    "failed": 0,
    "skipped": 0,
    "failures": []
   },
   "tests/unit/design-token-colors.test.ts": {
    "runner": "vitest",
-   "passed": 5,
+   "passed": 6,
+   "failed": 0,
+   "skipped": 0,
+   "failures": []
+  },
+  "tests/unit/durability-classification.test.ts": {
+   "runner": "vitest",
+   "passed": 3,
    "failed": 0,
    "skipped": 0,
    "failures": []
@@ -3065,20 +3135,26 @@
   },
   {
    "file": "tests/e2e/gamification-billing-admin-search.spec.ts",
-   "title": "shows the gamification summary, refuses self-claimed XP, and views leaderboard (F-22, F-23)",
+   "title": "presents free-only early-access pricing while paid checkout is disabled",
    "line": 59,
    "outcome": "passed"
   },
   {
    "file": "tests/e2e/gamification-billing-admin-search.spec.ts",
+   "title": "shows the gamification summary, refuses self-claimed XP, and views leaderboard (F-22, F-23)",
+   "line": 81,
+   "outcome": "passed"
+  },
+  {
+   "file": "tests/e2e/gamification-billing-admin-search.spec.ts",
    "title": "subscribes to platform plan and verifies webhook replay idempotency (F-16, WIT-016)",
-   "line": 94,
+   "line": 116,
    "outcome": "passed"
   },
   {
    "file": "tests/e2e/gamification-billing-admin-search.spec.ts",
    "title": "enforces admin governance, feature flags, anti-lockout (BR-29, BR-068), and executes multi-entity search (F-17, F-35, F-20, F-34)",
-   "line": 152,
+   "line": 174,
    "outcome": "passed"
   },
   {
@@ -3096,31 +3172,31 @@
   {
    "file": "tests/e2e/hostile-user.spec.ts",
    "title": "a 10,000 character name and a SQL-looking email are refused without a crash",
-   "line": 57,
+   "line": 62,
    "outcome": "passed"
   },
   {
    "file": "tests/e2e/hostile-user.spec.ts",
    "title": "double-clicking submit registers once",
-   "line": 70,
+   "line": 75,
    "outcome": "passed"
   },
   {
    "file": "tests/e2e/hostile-user.spec.ts",
    "title": "a forged token sends the user to sign in and is discarded",
-   "line": 87,
+   "line": 92,
    "outcome": "passed"
   },
   {
    "file": "tests/e2e/hostile-user.spec.ts",
    "title": "a candidate cannot reach admin data through the API or the page",
-   "line": 103,
+   "line": 108,
    "outcome": "passed"
   },
   {
    "file": "tests/e2e/hostile-user.spec.ts",
    "title": "one candidate's token cannot read another's billing records",
-   "line": 121,
+   "line": 126,
    "outcome": "passed"
   },
   {
@@ -3265,6 +3341,30 @@
    "file": "tests/e2e/lesson-player.spec.ts",
    "title": "completing a lesson out of order is refused by the server with a clear message",
    "line": 154,
+   "outcome": "passed"
+  },
+  {
+   "file": "tests/e2e/login-failures.spec.ts",
+   "title": "a network failure says the server could not be reached, not that credentials are wrong",
+   "line": 22,
+   "outcome": "passed"
+  },
+  {
+   "file": "tests/e2e/login-failures.spec.ts",
+   "title": "a 5xx shows the generic server message, never the response body",
+   "line": 36,
+   "outcome": "passed"
+  },
+  {
+   "file": "tests/e2e/login-failures.spec.ts",
+   "title": "a 503 keeps its own explanation (maintenance or outage)",
+   "line": 60,
+   "outcome": "passed"
+  },
+  {
+   "file": "tests/e2e/login-failures.spec.ts",
+   "title": "wrong credentials (401) still show the server message",
+   "line": 77,
    "outcome": "passed"
   },
   {
@@ -3508,6 +3608,18 @@
    "outcome": "passed"
   },
   {
+   "file": "tests/e2e/not-found.spec.ts",
+   "title": "renders 404, manages noindex robots meta tag, and exposes recovery links",
+   "line": 4,
+   "outcome": "passed"
+  },
+  {
+   "file": "tests/e2e/not-found.spec.ts",
+   "title": "recovery links to /jobs and /dashboard navigate away and clear noindex",
+   "line": 26,
+   "outcome": "passed"
+  },
+  {
    "file": "tests/e2e/notifications.spec.ts",
    "title": "a recruiter is told about a new applicant and lands on that job\u2019s pipeline",
    "line": 8,
@@ -3637,6 +3749,24 @@
    "file": "tests/e2e/profile-import.spec.ts",
    "title": "imports a JSON Resume after review, shows the source, and undoes it",
    "line": 23,
+   "outcome": "passed"
+  },
+  {
+   "file": "tests/e2e/reference-failures.spec.ts",
+   "title": "a network failure says the server could not be reached",
+   "line": 49,
+   "outcome": "passed"
+  },
+  {
+   "file": "tests/e2e/reference-failures.spec.ts",
+   "title": "a 5xx shows the generic server message, never the response body",
+   "line": 58,
+   "outcome": "passed"
+  },
+  {
+   "file": "tests/e2e/reference-failures.spec.ts",
+   "title": "a refused link (4xx) keeps the server explanation",
+   "line": 75,
    "outcome": "passed"
   },
   {
@@ -3853,6 +3983,30 @@
    "file": "tests/e2e/settings-page.spec.ts",
    "title": "command search closes on Escape and returns focus (F-20)",
    "line": 91,
+   "outcome": "passed"
+  },
+  {
+   "file": "tests/e2e/signup-failures.spec.ts",
+   "title": "a 5xx shows the generic server message, never the response body",
+   "line": 30,
+   "outcome": "passed"
+  },
+  {
+   "file": "tests/e2e/signup-failures.spec.ts",
+   "title": "a network failure says the server could not be reached and keeps the form",
+   "line": 52,
+   "outcome": "passed"
+  },
+  {
+   "file": "tests/e2e/signup-failures.spec.ts",
+   "title": "an existing email (409) still says to sign in instead",
+   "line": 64,
+   "outcome": "passed"
+  },
+  {
+   "file": "tests/e2e/signup-failures.spec.ts",
+   "title": "two submits in the same tick send exactly one request",
+   "line": 76,
    "outcome": "passed"
   },
   {

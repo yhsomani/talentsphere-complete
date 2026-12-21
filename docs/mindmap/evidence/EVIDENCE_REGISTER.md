@@ -1,6 +1,6 @@
 # Evidence Register
 
-The full register is [`EVIDENCE_REGISTER.csv`](EVIDENCE_REGISTER.csv): **3,061 rows** for 2,977 nodes (id, type, name, file, line, symbol, status, confidence, linked test files, notes). Machine-readable with full properties: [`../master/MASTER_PROJECT_GRAPH.json`](../master/MASTER_PROJECT_GRAPH.json).
+The full register is [`EVIDENCE_REGISTER.csv`](EVIDENCE_REGISTER.csv): **3,065 rows** for 2,981 nodes (id, type, name, file, line, symbol, status, confidence, linked test files, notes). Machine-readable with full properties: [`../master/MASTER_PROJECT_GRAPH.json`](../master/MASTER_PROJECT_GRAPH.json).
 
 ## Evidence rules
 
@@ -13,15 +13,15 @@ The full register is [`EVIDENCE_REGISTER.csv`](EVIDENCE_REGISTER.csv): **3,061 r
 
 | # | Finding | Evidence | Confidence |
 | --- | --- | --- | --- |
-| 1 | 195 of 300 endpoint registrations are durable (183) or stateless (12) (180 keys in `DURABLE_ROUTES` + 12 in `STATELESS_ROUTES`; 3 billing routes are registered twice); the rest are in-memory | `apps/api/src/durability.ts` | MEDIUM |
+| 1 | 195 of 300 endpoint registrations are durable (183) or stateless (12) (180 keys in `DURABLE_ROUTES` + 180 in `STATELESS_ROUTES`; 3 billing routes are registered twice); the rest are in-memory | `apps/api/src/durability.ts` | MEDIUM |
 | 2 | Worker performs real work for 2 of 46 dispatch kinds | `apps/worker/src/index.ts` claimHandlers | MEDIUM |
 | 3 | 47 of 118 tables have no SQL consumer in source | graph `DB` nodes, `NOT_IMPLEMENTED` | LOW |
 | 4 | Browser route guard checks token presence only | `apps/web/src/App.tsx` `RequireAuth` | MEDIUM |
 | 5 | Only application and job lifecycles have explicit transition tables | `packages/domain/src/core.ts:99`, `jobs.ts:25` | MEDIUM |
 | 6 | Interview meeting links are a fixed-host template | `packages/domain/src/technical-interview.ts` | MEDIUM |
 | 7 | Stripe and Brevo are opt-in; behaviour not verified live | `billing-stripe.ts`, `apps/worker/src/email/brevo.ts` | MEDIUM |
-| 8 | CI on `main` was red from 2026-10-26 until the Prettier step was fixed on 2026-11-25; the GitHub Actions runs for PRs #89 and #90 passed. Re-run on 2026-12-17: `pnpm lint` and every later CI step re-run here pass. | GitHub Actions run list; [execution results](../quality/EXECUTION_RESULTS.json) | HIGH |
-| 9 | Test suites at the mapped commit: vitest 1831/1831 passed, vitest-pg 117/117 passed, e2e 347/347 passed | [EXECUTION_RESULTS.json](../quality/EXECUTION_RESULTS.json) | HIGH |
+| 8 | CI on `main` was red from 2026-10-26 until the Prettier step was fixed on 2026-11-25; the GitHub Actions runs for PRs #89 and #90 passed. Re-run on 2026-12-21: `pnpm lint` and every later CI step re-run here pass. | GitHub Actions run list; [execution results](../quality/EXECUTION_RESULTS.json) | HIGH |
+| 9 | Test suites at the mapped commit: vitest 1880/1880 passed, vitest-pg 118/118 passed, e2e 361/361 passed | [EXECUTION_RESULTS.json](../quality/EXECUTION_RESULTS.json) | HIGH |
 | 10 | No service-worker registration in `apps/web`; the PWA has no offline behaviour | `apps/web/src/pwa.ts` (detection only); search of `apps/web` | MEDIUM |
 | 11 | Web app keeps its own copies of the application and job transition tables | `apps/web/src/lib/types.ts` | MEDIUM |
-| 12 | Documentation disagreements: 0 feature(s) documented as not implemented but cited by endpoint handlers, 30 documented as built but cited nowhere, 9 living-doc numeric claim(s) differ from source | [DOC_CODE_RECONCILIATION](../quality/DOC_CODE_RECONCILIATION.md) | MEDIUM |
+| 12 | Documentation disagreements: 0 feature(s) documented as not implemented but cited by endpoint handlers, 30 documented as built but cited nowhere, 8 living-doc numeric claim(s) differ from source | [DOC_CODE_RECONCILIATION](../quality/DOC_CODE_RECONCILIATION.md) | MEDIUM |

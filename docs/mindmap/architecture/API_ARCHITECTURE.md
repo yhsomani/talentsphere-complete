@@ -49,7 +49,7 @@ Columns: auth level · explicit role/guard checks · contract schemas parsed · 
 | API-003 | GET | /api/v1/health | health | public |  |  | 1 | featureFlags |  | stateless | SERVICE_UNAVAILABLE | Y | 8 | 0 | IMPLEMENTED/HIGH |
 | API-004 | GET | /api/v1/feature-flags | feature-flags | session-required |  |  | 10 | featureFlags |  | durable | FORBIDDEN, UNAUTHENTICATED |  | 5 | 0 | IMPLEMENTED/HIGH |
 | API-005 | POST | /api/v1/auth/register | auth | public |  | RegisterInputSchema | 4 | profile, user | users, profiles | durable | CONFLICT |  | 158 | 1 | IMPLEMENTED/HIGH |
-| API-006 | POST | /api/v1/auth/login | auth | public |  | LoginInputSchema | 7 | user | users | durable | RATE_LIMIT_EXCEEDED, UNAUTHENTICATED |  | 46 | 1 | IMPLEMENTED/HIGH |
+| API-006 | POST | /api/v1/auth/login | auth | public |  | LoginInputSchema | 7 | user | users | durable | RATE_LIMIT_EXCEEDED, UNAUTHENTICATED |  | 47 | 1 | IMPLEMENTED/HIGH |
 | API-007 | POST | /api/v1/auth/password | auth | session-required |  | ChangePasswordInputSchema | 6 | adminAudit, user, passwordResets | users | durable | UNAUTHENTICATED, VALIDATION_FAILED | Y | 4 | 1 | IMPLEMENTED/HIGH |
 | API-283 | POST | /api/v1/auth/password-reset/request | auth | public |  | PasswordResetRequestInputSchema | 2 | jobs, passwordResets, passwordResets, passwordResets |  | durable |  | Y | 8 | 1 | IMPLEMENTED/HIGH |
 | API-284 | POST | /api/v1/auth/password-reset/confirm | auth | public |  | PasswordResetConfirmInputSchema | 5 | adminAudit, user, passwordResets, passwordResets | users | durable | VALIDATION_FAILED | Y | 4 | 1 | IMPLEMENTED/HIGH |
@@ -146,7 +146,7 @@ Columns: auth level · explicit role/guard checks · contract schemas parsed · 
 | API-278 | DELETE | /api/v1/candidates/work-history/:id | candidates | session-required |  |  | 1 | workHistoryDelete, jobs | verified_work_histories | durable | FORBIDDEN, NOT_FOUND |  | 2 | 1 | IMPLEMENTED/HIGH |
 | API-279 | GET | /api/v1/internal/worker-jobs | internal | public |  |  | 0 | jobs |  | stateless |  |  | 24 | 0 | IMPLEMENTED/HIGH |
 | API-280 | POST | /api/v1/billing/checkout * | billing | session-required |  | CreateCheckoutSessionInputSchema | 1 |  |  | durable | CONFLICT, FORBIDDEN, NOT_FOUND, SERVICE_UNAVAILABLE |  | 3 | 1 | IMPLEMENTED/HIGH |
-| API-281 | POST | /api/v1/billing/portal * | billing | session-required |  |  | 1 |  |  | durable | NOT_FOUND |  | 1 | 1 | IMPLEMENTED/MEDIUM |
+| API-281 | POST | /api/v1/billing/portal * | billing | session-required |  |  | 1 |  |  | durable | NOT_FOUND |  | 1 | 1 | IMPLEMENTED/HIGH |
 | API-282 | POST | /api/v1/billing/stripe-webhook * | billing | public-signed-webhook |  |  | 0 |  |  | durable |  |  | 4 | 0 | IMPLEMENTED/HIGH |
 | API-196 | POST | /api/v1/activity/events | activity | session-required |  | RecordActivityEventInputSchema | 3 |  |  | ephemeral |  |  | 2 | 0 | IMPLEMENTED/HIGH |
 | API-197 | GET | /api/v1/activity/events | activity | session-required |  |  | 0 |  |  | ephemeral |  |  | 2 | 0 | IMPLEMENTED/HIGH |

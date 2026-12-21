@@ -1,11 +1,11 @@
 # Graph Validation
 
-Checks run by `docs/mindmap/tools/catalog.py` on the merged graph at `93c1044d`. The script exits with an error and writes nothing if any check fails, so this file only exists for a passing graph. Back to the [feature catalog](FEATURE_CATALOG.md).
+Checks run by `docs/mindmap/tools/catalog.py` on the merged graph at `dd1a8cb`. The script exits with an error and writes nothing if any check fails, so this file only exists for a passing graph. Back to the [feature catalog](FEATURE_CATALOG.md).
 
 | Check | Result |
 | --- | --- |
-| Node IDs unique | pass (9735 nodes) |
-| Every edge has a relationship type | pass (21454 edges, 20 types) |
+| Node IDs unique | pass (9739 nodes) |
+| Every edge has a relationship type | pass (21463 edges, 20 types) |
 | No dangling edges (both ends exist) | pass |
 | Every hierarchy node has an existing parent of a shallower level | pass (7033 hierarchy nodes) |
 | Every hierarchy node is reachable from PROJ-001 | pass |
@@ -41,9 +41,9 @@ Checks run by `docs/mindmap/tools/catalog.py` on the merged graph at `93c1044d`.
 | EXT | 6 |
 | FEAT | 258 |
 | FLOW | 114 |
-| INFRA | 28 |
+| INFRA | 29 |
 | INT | 245 |
-| JOUR | 144 |
+| JOUR | 145 |
 | MIN | 480 |
 | MOD | 276 |
 | NANO | 2649 |
@@ -56,7 +56,7 @@ Checks run by `docs/mindmap/tools/catalog.py` on the merged graph at `93c1044d`.
 | STATE | 47 |
 | SUB | 1296 |
 | SVC | 144 |
-| TEST | 316 |
+| TEST | 318 |
 | TNY | 878 |
 
 | Relationship | Edges |
@@ -64,19 +64,19 @@ Checks run by `docs/mindmap/tools/catalog.py` on the merged graph at `93c1044d`.
 | AUTHORIZES | 274 |
 | BLOCKED_BY | 20 |
 | CALLS | 991 |
-| CONTAINS | 8464 |
+| CONTAINS | 8465 |
 | CREATES | 118 |
 | DEPENDS_ON | 454 |
-| EXERCISES | 223 |
+| EXERCISES | 225 |
 | FALLBACK_TO | 2 |
-| IMPLEMENTED_BY | 4047 |
-| IMPLEMENTS | 424 |
-| NAVIGATES_TO | 242 |
+| IMPLEMENTED_BY | 4049 |
+| IMPLEMENTS | 422 |
+| NAVIGATES_TO | 243 |
 | PRODUCES | 385 |
 | READS | 70 |
 | REQUIRES | 1 |
 | STARTS_AT | 112 |
-| TESTED_BY | 4861 |
+| TESTED_BY | 4866 |
 | TRIGGERS | 450 |
 | UPDATES | 11 |
 | VALIDATES | 139 |

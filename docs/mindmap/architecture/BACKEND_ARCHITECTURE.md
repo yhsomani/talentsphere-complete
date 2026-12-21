@@ -4,7 +4,7 @@ Evidence-based description of what the code does. For the *intended* architectur
 
 ## 1. Shape
 
-- Fastify 5 modular monolith: `buildApp` in `apps/api/src/server.ts` (7,711 lines) wires hooks and storage, keeps the remaining routes and registers one route module per feature (`apps/api/src/*-routes.ts`, 34 files, ADR-022); domain rules are pure functions in `packages/domain/src` (54 modules, 336 exported functions/classes); request/response schemas in `packages/contracts/src/index.ts` (148 schemas).
+- Fastify 5 modular monolith: `buildApp` in `apps/api/src/server.ts` (7,714 lines) wires hooks and storage, keeps the remaining routes and registers one route module per feature (`apps/api/src/*-routes.ts`, 34 files, ADR-022); domain rules are pure functions in `packages/domain/src` (54 modules, 336 exported functions/classes); request/response schemas in `packages/contracts/src/index.ts` (148 schemas).
 - Controllers/handlers/services are not separate layers: a handler parses with a contract schema, calls domain functions, then persists. There is no `controller/service/repository` directory structure.
 - **Persistence boundary** `apps/api/src/storage/index.ts`: mode `pg` (default) or `memory`; no automatic fallback. Core loop entities persist through `persist(...)` → `core-store.ts`; other stores: account metadata, erasure requests, saved searches, saved jobs, admin audit, feature flags, billing, background jobs.
 - **Durable vs ephemeral**: 183 of 300 endpoints are in `DURABLE_ROUTES` and 12 in `STATELESS_ROUTES` (they keep no state); the other 105 keep state in process memory and are labelled `ephemeral` in a response header (ADR-015).
@@ -260,6 +260,7 @@ Claims `background_jobs` rows with `FOR UPDATE SKIP LOCKED`; one handler per dis
 | INFRA-014 | scripts/start-e2e-api.mjs | script |  |
 | INFRA-025 | scripts/validate-agent-governance.mjs | script |  |
 | INFRA-026 | scripts/verify-claude-fallback-artifact.sh | script |  |
+| INFRA-029 | scripts/verify-codex-usage-limit-signal.mjs | script |  |
 | INFRA-027 | scripts/verify-gateway-fallback-artifact.sh | script |  |
 
 Known state: the CI workflow on `main` has failed on every push since 2026-10-26 (GitHub Actions run list, read-only query on 2026-11-24). The cause was not investigated here.

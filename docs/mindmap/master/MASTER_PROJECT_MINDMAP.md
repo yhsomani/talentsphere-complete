@@ -2,19 +2,19 @@
 
 **Mermaid only (no images).** The master mind map below is generated from the graph. Detail mind maps for every branch, the hub/zone overview flowchart and the cross-connection chain are in [MASTER_PROJECT_DIAGRAMS.md](MASTER_PROJECT_DIAGRAMS.md).
 
-> Generated from the repository by read-only static analysis, then cross-checked against a test run on 2026-12-17 (commit `05ef130`; vitest 1831/1831 passed, vitest-pg 117/117 passed, e2e 347/347 passed; results in [EXECUTION_RESULTS.json](../quality/EXECUTION_RESULTS.json)). Every node has a stable ID, evidence (file, line, symbol), an implementation status and a confidence.
+> Generated from the repository by read-only static analysis, then cross-checked against a test run on 2026-12-21 (commit `dd1a8cb`; vitest 1880/1880 passed, vitest-pg 118/118 passed, e2e 361/361 passed; results in [EXECUTION_RESULTS.json](../quality/EXECUTION_RESULTS.json)). Every node has a stable ID, evidence (file, line, symbol), an implementation status and a confidence.
 
 ## 1. How to read this map
 
 - The **mind map** (section 2) shows the 20 required branches with counts computed from the graph.
-- The **interconnected graph** is `MASTER_PROJECT_GRAPH.json` (all 2,977 nodes and 7,843 typed edges, nothing truncated) and `MASTER_PROJECT_GRAPH.dot` (the same graph for Graphviz). Section 3 summarises it by node type; per-module subgraphs are in [MODULE_GRAPHS](../architecture/MODULE_GRAPHS.md).
+- The **interconnected graph** is `MASTER_PROJECT_GRAPH.json` (all 2,981 nodes and 7,846 typed edges, nothing truncated) and `MASTER_PROJECT_GRAPH.dot` (the same graph for Graphviz). Section 3 summarises it by node type; per-module subgraphs are in [MODULE_GRAPHS](../architecture/MODULE_GRAPHS.md).
 - IDs are stable across every artifact. The prefix says what the node is.
 
 | Prefix | Meaning | Count |
 | --- | --- | --- |
 | PROJ- | Project | 1 |
 | ROLE- | Role / identity | 12 |
-| JOUR- | User journey (one Playwright e2e test) | 144 |
+| JOUR- | User journey (one Playwright e2e test) | 145 |
 | MOD- | Module (application, API module, domain module, migration) | 179 |
 | FEAT- | Feature group (API resource group) | 164 |
 | API- | API endpoint (sub-feature) | 300 |
@@ -27,9 +27,9 @@
 | SVC- | Service or data-access file, background job kind | 144 |
 | DB- | Database table | 118 |
 | STATE- | State definition or transition table | 47 |
-| TEST- | Test file | 316 |
+| TEST- | Test file | 318 |
 | EXT- | External integration | 6 |
-| INFRA- | CI workflow, deploy target, script | 28 |
+| INFRA- | CI workflow, deploy target, script | 29 |
 | F- | Documented feature (docs/registries/FEATURE_REGISTRY.md); the project's own ID | 173 |
 | J- | Documented target journey (docs/experience/JOURNEY_REGISTRY.md) | 28 |
 | BR- | Documented business rule (docs/registries/BUSINESS_RULE_REGISTRY.md) | 248 |
@@ -55,7 +55,7 @@ mindmap
         Navigation sets
         Endpoint auth levels
       BRANCH 03 COMPLETE USER JOURNEYS
-        144 e2e-derived journeys - 42 specs
+        145 e2e-derived journeys - 43 specs
         Run results e2e
         Documented target journeys J-01..J-28
         Structural flows from source
@@ -117,8 +117,8 @@ mindmap
         Transition tables
         Gap
       BRANCH 18 TESTING and QUALITY
-        316 files - 2325 static cases
-        Executed 2026-12-17
+        318 files - 2337 static cases
+        Executed 2026-12-21
         Link coverage textual
       BRANCH 19 INFRASTRUCTURE and DEPLOYMENT
         CI workflows
@@ -168,7 +168,7 @@ flowchart LR
   ERR["ERR<br/>262 nodes"]:::bad
   EXT["EXT<br/>6 nodes"]:::api
   INT["INT<br/>245 nodes"]:::journey
-  JOUR["JOUR<br/>144 nodes"]:::journey
+  JOUR["JOUR<br/>145 nodes"]:::journey
   MOD["MOD<br/>179 nodes"]:::infra
   PROJ["PROJ<br/>1 nodes"]:::infra
   ROLE["ROLE<br/>12 nodes"]:::journey
@@ -176,13 +176,13 @@ flowchart LR
   SCH["SCH<br/>148 nodes"]:::api
   SCR["SCR<br/>33 nodes"]:::journey
   SVC["SVC<br/>144 nodes"]:::logic
-  TEST["TEST<br/>316 nodes"]:::infra
+  TEST["TEST<br/>318 nodes"]:::infra
   API -->|"CALLS 571"| RULE
   API -->|"CALLS 94"| SVC
   API -->|"IMPLEMENTS 220"| DOCF
   API -->|"PRODUCES 385"| ERR
   API -->|"REQUIRES 1"| ROLE
-  API -->|"TESTED_BY 1669"| TEST
+  API -->|"TESTED_BY 1670"| TEST
   API -->|"TRIGGERS 48"| SVC
   API -->|"VALIDATES 139"| SCH
   API -->|"WRITES 95"| DB
@@ -196,12 +196,12 @@ flowchart LR
   EXT -->|"FALLBACK_TO 2"| PROJ
   INT -->|"CALLS 100"| API
   INT -->|"TRIGGERS 100"| API
-  JOUR -->|"NAVIGATES_TO 173"| SCR
-  JOUR -->|"TESTED_BY 144"| TEST
+  JOUR -->|"NAVIGATES_TO 174"| SCR
+  JOUR -->|"TESTED_BY 145"| TEST
   MOD -->|"CREATES 118"| DB
   MOD -->|"DEPENDS_ON 5"| EXT
   MOD -->|"DEPENDS_ON 60"| MOD
-  MOD -->|"IMPLEMENTS 105"| DOCBR
+  MOD -->|"IMPLEMENTS 103"| DOCBR
   MOD -->|"IMPLEMENTS 52"| DOCF
   PROJ -->|"DEPENDS_ON 6"| EXT
   ROLE -->|"AUTHORIZES 41"| API
@@ -214,7 +214,7 @@ flowchart LR
   SCR -->|"IMPLEMENTS 2"| DOCBR
   SCR -->|"IMPLEMENTS 4"| DOCF
   SCR -->|"NAVIGATES_TO 30"| SCR
-  SCR -->|"TESTED_BY 142"| TEST
+  SCR -->|"TESTED_BY 143"| TEST
   SVC -->|"IMPLEMENTS 12"| DOCBR
   SVC -->|"IMPLEMENTS 26"| DOCF
   SVC -->|"READS 70"| DB
@@ -232,14 +232,14 @@ flowchart LR
 
 | Relationship | Edges | Meaning in this repository |
 | --- | --- | --- |
-| TESTED_BY | 3020 | test source references the item (or cites its F-/J-/BR- ID) |
-| CONTAINS | 1432 | hierarchy |
+| TESTED_BY | 3023 | test source references the item (or cites its F-/J-/BR- ID) |
+| CONTAINS | 1433 | hierarchy |
 | CALLS | 877 | screen/interaction calls an API; route calls a rule or store |
 | DEPENDS_ON | 454 | package, FK or component dependency |
-| IMPLEMENTS | 424 | source cites a documented F-/J-/BR- ID (route block or file) |
+| IMPLEMENTS | 422 | source cites a documented F-/J-/BR- ID (route block or file) |
 | PRODUCES | 385 | endpoint throws a DomainError |
 | AUTHORIZES | 274 | identity may reach a screen or endpoint |
-| NAVIGATES_TO | 242 | link, navigate() or nav set |
+| NAVIGATES_TO | 243 | link, navigate() or nav set |
 | TRIGGERS | 208 | interaction fires a request; route dispatches a background job; role starts a journey |
 | WRITES | 166 | SQL INSERT/DELETE, or route to table through a persist kind |
 | VALIDATES | 139 | route parses with a contract schema |
@@ -263,13 +263,13 @@ Relationship types requested but with **zero** edges because no evidence exists:
 | RULE | 326 | 0 | 0 | 0 | 0 | 0 | 0 | 10 |
 | DB | 71 | 0 | 47 | 0 | 0 | 0 | 0 | 0 |
 | EXT | 2 | 3 | 0 | 0 | 1 | 0 | 0 | 0 |
-| JOUR | 144 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| JOUR | 145 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | SVC | 101 | 43 | 0 | 0 | 0 | 0 | 0 | 0 |
-| INFRA | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| INFRA | 29 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
-Totals: IMPLEMENTED 1282, NOT_IMPLEMENTED 47, PARTIALLY_IMPLEMENTED 46, UNKNOWN 23, MOCKED 1. MOD and FEAT roll up their children; ERR/TEST/SCH/STATE/ROLE nodes carry no status because "implemented" is not meaningful for them.
+Totals: IMPLEMENTED 1284, NOT_IMPLEMENTED 47, PARTIALLY_IMPLEMENTED 46, UNKNOWN 23, MOCKED 1. MOD and FEAT roll up their children; ERR/TEST/SCH/STATE/ROLE nodes carry no status because "implemented" is not meaningful for them.
 
-Confidence (same node types): HIGH 760, MEDIUM 568, LOW 71. `HIGH` = source evidence plus a passing executed test: the journey's own e2e test passed, or every executed test file linked to the node passed (the link is path-level: a test that names the route or function, not an assertion-level trace). `MEDIUM` = supported by source. `LOW` = inferred.
+Confidence (same node types): HIGH 775, MEDIUM 555, LOW 71. `HIGH` = source evidence plus a passing executed test: the journey's own e2e test passed, or every executed test file linked to the node passed (the link is path-level: a test that names the route or function, not an assertion-level trace). `MEDIUM` = supported by source. `LOW` = inferred.
 
 ## 5. Legend
 

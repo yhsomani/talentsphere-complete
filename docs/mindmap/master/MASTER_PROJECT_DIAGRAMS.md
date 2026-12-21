@@ -20,7 +20,7 @@ The master mind map as Mermaid only, generated from the graph by `tools/mermaid_
 
 ```mermaid
 flowchart LR
-  HUB(("COMPLETE PROJECT ECOSYSTEM<br/>TalentSphere<br/>2,977 nodes - 7,843 edges")):::hub
+  HUB(("COMPLETE PROJECT ECOSYSTEM<br/>TalentSphere<br/>2,981 nodes - 7,846 edges")):::hub
   ZA["PRODUCT and EXPERIENCE"]:::grpA
   HUB ==> ZA
   B01["01 PROJECT OVERVIEW<br/>architecture/BACKEND_ARCHITECTURE.md"]:::grpA
@@ -81,7 +81,7 @@ flowchart LR
   R["ROLE (12)"]:::grpA -->|"AUTHORIZES 233"| S["SCR (33)"]:::grpA
   S -->|"CALLS 112"| P["API (300)"]:::api
   I["INT (245)"]:::grpA -->|"TRIGGERS 100"| P
-  J["JOUR (144)"]:::grpA -->|"NAVIGATES_TO 173"| S
+  J["JOUR (145)"]:::grpA -->|"NAVIGATES_TO 174"| S
   P -->|"VALIDATES 139"| SC["SCH (148)"]:::grpB
   P -->|"CALLS 571"| RU["RULE (336)"]:::grpB
   P -->|"CALLS 94"| SV["SVC (144)"]:::grpB
@@ -89,7 +89,7 @@ flowchart LR
   SV -->|"READS/WRITES 152"| D["DB (118)"]:::grpC
   P -->|"WRITES via persist kind 95"| D
   P -->|"PRODUCES 385"| E["ERR (262)"]:::bad
-  P -->|"TESTED_BY 1,669"| T["TEST (316)"]:::grpC
+  P -->|"TESTED_BY 1,670"| T["TEST (318)"]:::grpC
   classDef grpA fill:#e8f1fd,stroke:#1565c0,color:#1b2733,stroke-width:2px;
   classDef grpB fill:#f3eafa,stroke:#6a1b9a,color:#1b2733,stroke-width:2px;
   classDef grpC fill:#e3f5f2,stroke:#00796b,color:#1b2733,stroke-width:2px;
@@ -167,7 +167,7 @@ Detail file: [`journeys/USER_JOURNEYS.md`](../journeys/USER_JOURNEYS.md)
 ```mermaid
 mindmap
   root(("BRANCH 03<br/>COMPLETE USER JOURNEYS"))
-    144 e2e-derived journeys - 42 specs
+    145 e2e-derived journeys - 43 specs
       ✅ mutation-feedback - 15
       ✅ navigation - 11
       ✅ accessibility - 10
@@ -180,10 +180,9 @@ mindmap
       ✅ login-failures - 4
       ✅ portfolio-resumes - 4
       ✅ signup-failures - 4
-      + 30 more to journeys/USER_JOURNEYS.md
+      + 31 more to journeys/USER_JOURNEYS.md
     Run results e2e
-      ✅ passed - 131
-      ⚪ not-matched - 13
+      ✅ passed - 145
     Documented target journeys J-01..J-28
       ⚠️ cited by code or tests - 3
       ⚪ named by nothing - 25
@@ -552,17 +551,17 @@ Detail file: [`quality/TEST_COVERAGE_MAP.md`](../quality/TEST_COVERAGE_MAP.md)
 ```mermaid
 mindmap
   root(("BRANCH 18<br/>TESTING and QUALITY"))
-    316 files - 2325 static cases
-      ▫️ scripts/tests - 4 files - 28 cases
-      ▫️ tests/e2e - 79 files - 397 cases
-      ▫️ tests/integration - 83 files - 638 cases
+    318 files - 2337 static cases
+      ▫️ scripts/tests - 5 files - 38 cases
+      ▫️ tests/e2e - 79 files - 398 cases
+      ▫️ tests/integration - 84 files - 639 cases
       ▫️ tests/pg - 36 files - 118 cases
       ▫️ tests/security - 9 files - 123 cases
       ▫️ tests/unit - 105 files - 1021 cases
-    Executed 2026-12-17
-      ✅ vitest - 1831/1831 passed
-      ✅ vitest-pg - 117/117 passed
-      ✅ e2e - 347/347 passed
+    Executed 2026-12-21
+      ✅ vitest - 1880/1880 passed
+      ✅ vitest-pg - 118/118 passed
+      ✅ e2e - 361/361 passed
       ⚪ node-test - not run
       ✅ pnpm install --frozen-lockfile - PASS
       ✅ pnpm build all packages and apps - PASS
@@ -585,8 +584,8 @@ mindmap
     CI workflows
       ✅ agent-governance.yml - 1 steps
       ✅ agent-review-gate.yml - 5 steps
-      ⚠️ ci.yml - 22 steps
-      ✅ claude-fallback-review.yml - 9 steps
+      ⚠️ ci.yml - 23 steps
+      ✅ claude-fallback-review.yml - 10 steps
       ✅ codex-review.yml - 6 steps
       ✅ docs-governance.yml - 7 steps
       ✅ gateway-fallback-review.yml - 9 steps
@@ -598,7 +597,7 @@ mindmap
       ▫️ deploy/oracle - .env.example, Caddyfile, Dockerfile, NEW
     Config
       ▫️ 59 env vars validated zod
-      ▫️ 16 scripts - 68 SQL migrations
+      ▫️ 17 scripts - 68 SQL migrations
       ✅ CI on main green since 2026-11-25 Prettier step fixed
 ```
 
@@ -610,7 +609,7 @@ Detail file: [`quality/IMPLEMENTATION_GAPS.md`](../quality/IMPLEMENTATION_GAPS.m
 mindmap
   root(("BRANCH 20<br/>IMPLEMENTATION GAPS and DEBT"))
     Status distribution capabilities
-      ✅ IMPLEMENTED - 1282
+      ✅ IMPLEMENTED - 1284
       ❌ NOT_IMPLEMENTED - 47
       ⚠️ PARTIALLY_IMPLEMENTED - 46
       ⚪ UNKNOWN - 23

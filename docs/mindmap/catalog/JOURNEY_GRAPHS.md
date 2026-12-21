@@ -1,6 +1,6 @@
 # Journey Graphs
 
-Generated from the graph at `93c1044d`. One flowchart per e2e spec: each journey (JOUR-) points to the screens (FEAT-) and endpoint capabilities (MIN-) it exercises, found from its `goto` targets and request paths. Documented target journeys (J-) are in [`journeys/USER_JOURNEYS.md`](../journeys/USER_JOURNEYS.md). Back to the [feature catalog](FEATURE_CATALOG.md).
+Generated from the graph at `dd1a8cb`. One flowchart per e2e spec: each journey (JOUR-) points to the screens (FEAT-) and endpoint capabilities (MIN-) it exercises, found from its `goto` targets and request paths. Documented target journeys (J-) are in [`journeys/USER_JOURNEYS.md`](../journeys/USER_JOURNEYS.md). Back to the [feature catalog](FEATURE_CATALOG.md).
 
 ## tests/e2e/accessibility.spec.ts
 
@@ -367,6 +367,23 @@ flowchart LR
 | JOUR-039 | sign-in sends one request however fast it is submitted | passed | FEAT-170, MIN-174 |
 | JOUR-040 | FE-05: an API outage is not reported as a dead reference link | passed | FEAT-178 |
 
+## tests/e2e/gamification-billing-admin-search.spec.ts
+
+1 journeys.
+
+```mermaid
+flowchart LR
+  JOUR_154["JOUR-154 presents free-only early-access pricing while paid checkou... - passed"]
+  FEAT_161("FEAT-161 Screen /checkout")
+  JOUR_154 --> FEAT_161
+  MIN_035("MIN-035 Read billing/plans")
+  JOUR_154 --> MIN_035
+```
+
+| Journey | Title | Outcome | Exercises |
+| --- | --- | --- | --- |
+| JOUR-154 | presents free-only early-access pricing while paid checkout is disabled | passed | FEAT-161, MIN-035 |
+
 ## tests/e2e/hostile-user.spec.ts
 
 5 journeys.
@@ -488,28 +505,28 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  JOUR_141["JOUR-141 a network failure says the server could not be reached, no... - not-matched"]
+  JOUR_141["JOUR-141 a network failure says the server could not be reached, no... - passed"]
   FEAT_170("FEAT-170 Screen /login")
   JOUR_141 --> FEAT_170
   MIN_174("MIN-174 Submit auth/login")
   JOUR_141 --> MIN_174
-  JOUR_142["JOUR-142 a 5xx shows the generic server message, never the response... - not-matched"]
+  JOUR_142["JOUR-142 a 5xx shows the generic server message, never the response... - passed"]
   JOUR_142 --> FEAT_170
   JOUR_142 --> MIN_174
-  JOUR_143["JOUR-143 a 503 keeps its own explanation maintenance or outage - not-matched"]
+  JOUR_143["JOUR-143 a 503 keeps its own explanation maintenance or outage - passed"]
   JOUR_143 --> FEAT_170
   JOUR_143 --> MIN_174
-  JOUR_144["JOUR-144 wrong credentials 401 still show the server message - not-matched"]
+  JOUR_144["JOUR-144 wrong credentials 401 still show the server message - passed"]
   JOUR_144 --> FEAT_170
   JOUR_144 --> MIN_174
 ```
 
 | Journey | Title | Outcome | Exercises |
 | --- | --- | --- | --- |
-| JOUR-141 | a network failure says the server could not be reached, not that credentials are wrong | not-matched | FEAT-170, MIN-174 |
-| JOUR-142 | a 5xx shows the generic server message, never the response body | not-matched | FEAT-170, MIN-174 |
-| JOUR-143 | a 503 keeps its own explanation (maintenance or outage) | not-matched | FEAT-170, MIN-174 |
-| JOUR-144 | wrong credentials (401) still show the server message | not-matched | FEAT-170, MIN-174 |
+| JOUR-141 | a network failure says the server could not be reached, not that credentials are wrong | passed | FEAT-170, MIN-174 |
+| JOUR-142 | a 5xx shows the generic server message, never the response body | passed | FEAT-170, MIN-174 |
+| JOUR-143 | a 503 keeps its own explanation (maintenance or outage) | passed | FEAT-170, MIN-174 |
+| JOUR-144 | wrong credentials (401) still show the server message | passed | FEAT-170, MIN-174 |
 
 ## tests/e2e/messaging.spec.ts
 
@@ -689,14 +706,14 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  JOUR_145["JOUR-145 renders 404, manages noindex robots meta tag, and exposes... - not-matched"]
-  JOUR_146["JOUR-146 recovery links to /jobs and /dashboard navigate away and c... - not-matched"]
+  JOUR_145["JOUR-145 renders 404, manages noindex robots meta tag, and exposes... - passed"]
+  JOUR_146["JOUR-146 recovery links to /jobs and /dashboard navigate away and c... - passed"]
 ```
 
 | Journey | Title | Outcome | Exercises |
 | --- | --- | --- | --- |
-| JOUR-145 | renders 404, manages noindex robots meta tag, and exposes recovery links | not-matched | no screen or endpoint matched |
-| JOUR-146 | recovery links to /jobs and /dashboard navigate away and clear noindex | not-matched | no screen or endpoint matched |
+| JOUR-145 | renders 404, manages noindex robots meta tag, and exposes recovery links | passed | no screen or endpoint matched |
+| JOUR-146 | recovery links to /jobs and /dashboard navigate away and clear noindex | passed | no screen or endpoint matched |
 
 ## tests/e2e/notifications.spec.ts
 
@@ -866,16 +883,16 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  JOUR_147["JOUR-147 a network failure says the server could not be reached - not-matched"]
-  JOUR_148["JOUR-148 a 5xx shows the generic server message, never the response... - not-matched"]
-  JOUR_149["JOUR-149 a refused link 4xx keeps the server explanation - not-matched"]
+  JOUR_147["JOUR-147 a network failure says the server could not be reached - passed"]
+  JOUR_148["JOUR-148 a 5xx shows the generic server message, never the response... - passed"]
+  JOUR_149["JOUR-149 a refused link 4xx keeps the server explanation - passed"]
 ```
 
 | Journey | Title | Outcome | Exercises |
 | --- | --- | --- | --- |
-| JOUR-147 | a network failure says the server could not be reached | not-matched | no screen or endpoint matched |
-| JOUR-148 | a 5xx shows the generic server message, never the response body | not-matched | no screen or endpoint matched |
-| JOUR-149 | a refused link (4xx) keeps the server explanation | not-matched | no screen or endpoint matched |
+| JOUR-147 | a network failure says the server could not be reached | passed | no screen or endpoint matched |
+| JOUR-148 | a 5xx shows the generic server message, never the response body | passed | no screen or endpoint matched |
+| JOUR-149 | a refused link (4xx) keeps the server explanation | passed | no screen or endpoint matched |
 
 ## tests/e2e/responsive.spec.ts
 
@@ -971,28 +988,28 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  JOUR_150["JOUR-150 a 5xx shows the generic server message, never the response... - not-matched"]
+  JOUR_150["JOUR-150 a 5xx shows the generic server message, never the response... - passed"]
   FEAT_181("FEAT-181 Screen /signup")
   JOUR_150 --> FEAT_181
   MIN_176("MIN-176 Submit auth/register")
   JOUR_150 --> MIN_176
-  JOUR_151["JOUR-151 a network failure says the server could not be reached and... - not-matched"]
+  JOUR_151["JOUR-151 a network failure says the server could not be reached and... - passed"]
   JOUR_151 --> FEAT_181
   JOUR_151 --> MIN_176
-  JOUR_152["JOUR-152 an existing email 409 still says to sign in instead - not-matched"]
+  JOUR_152["JOUR-152 an existing email 409 still says to sign in instead - passed"]
   JOUR_152 --> FEAT_181
   JOUR_152 --> MIN_176
-  JOUR_153["JOUR-153 two submits in the same tick send exactly one request - not-matched"]
+  JOUR_153["JOUR-153 two submits in the same tick send exactly one request - passed"]
   JOUR_153 --> FEAT_181
   JOUR_153 --> MIN_176
 ```
 
 | Journey | Title | Outcome | Exercises |
 | --- | --- | --- | --- |
-| JOUR-150 | a 5xx shows the generic server message, never the response body | not-matched | FEAT-181, MIN-176 |
-| JOUR-151 | a network failure says the server could not be reached and keeps the form | not-matched | FEAT-181, MIN-176 |
-| JOUR-152 | an existing email (409) still says to sign in instead | not-matched | FEAT-181, MIN-176 |
-| JOUR-153 | two submits in the same tick send exactly one request | not-matched | FEAT-181, MIN-176 |
+| JOUR-150 | a 5xx shows the generic server message, never the response body | passed | FEAT-181, MIN-176 |
+| JOUR-151 | a network failure says the server could not be reached and keeps the form | passed | FEAT-181, MIN-176 |
+| JOUR-152 | an existing email (409) still says to sign in instead | passed | FEAT-181, MIN-176 |
+| JOUR-153 | two submits in the same tick send exactly one request | passed | FEAT-181, MIN-176 |
 
 ## tests/e2e/skills-graph.spec.ts
 

@@ -938,7 +938,7 @@ Chain = callers (interactions/screens/components) → endpoint → rules → sto
 | API-003 | GET /api/v1/health |  | 1 | core-store.ts, feature-flag-store.ts |  | stateless | 8 |
 | API-004 | GET /api/v1/feature-flags |  | 10 | feature-flag-store.ts |  | durable | 5 |
 | API-005 | POST /api/v1/auth/register | INT-205, SCR-003 | 4 | core-store.ts | users, profiles | durable | 158 |
-| API-006 | POST /api/v1/auth/login | INT-150, SCR-002 | 7 | core-store.ts | users | durable | 46 |
+| API-006 | POST /api/v1/auth/login | INT-150, SCR-002 | 7 | core-store.ts | users | durable | 47 |
 | API-007 | POST /api/v1/auth/password | COMP-002, INT-004 | 6 | core-store.ts | users | durable | 4 |
 | API-283 | POST /api/v1/auth/password-reset/request | INT-212, SCR-030 | 2 | background-jobs.ts |  | durable | 8 |
 | API-284 | POST /api/v1/auth/password-reset/confirm | INT-231, SCR-031 | 5 | core-store.ts | users | durable | 4 |

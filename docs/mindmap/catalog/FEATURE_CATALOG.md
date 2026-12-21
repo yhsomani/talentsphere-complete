@@ -1,6 +1,6 @@
 # Feature Catalog
 
-The complete feature hierarchy of TalentSphere, generated from source by `docs/mindmap/tools/catalog.py` at commit `93c1044d` (test results measured at `05ef130`). Every row below is a node in the one canonical dataset, [`master/MASTER_PROJECT_GRAPH.json`](../master/MASTER_PROJECT_GRAPH.json); every view in this folder is generated from it. Do not edit by hand: change the code or the docs and regenerate.
+The complete feature hierarchy of TalentSphere, generated from source by `docs/mindmap/tools/catalog.py` at commit `dd1a8cb` (test results measured at `dd1a8cb`). Every row below is a node in the one canonical dataset, [`master/MASTER_PROJECT_GRAPH.json`](../master/MASTER_PROJECT_GRAPH.json); every view in this folder is generated from it. Do not edit by hand: change the code or the docs and regenerate.
 
 ## Levels
 
@@ -22,13 +22,13 @@ A level is used only where the source shows something at that level, so some bra
 
 | Value | Meaning | Nodes |
 | --- | --- | --- |
-| VERIFIED | A passing executed test contains this behaviour's own marker (error or validation message), or for an endpoint/screen, a linked test passed | 707 |
-| PATH_LEVEL | Only the parent endpoint or screen has a passing linked test; the branch itself was not matched to an assertion | 5021 |
-| NOT_RUN | A test mentions it but no execution result exists for that file | 15 |
+| VERIFIED | A passing executed test contains this behaviour's own marker (error or validation message), or for an endpoint/screen, a linked test passed | 709 |
+| PATH_LEVEL | Only the parent endpoint or screen has a passing linked test; the branch itself was not matched to an assertion | 5035 |
+| NOT_RUN | A test mentions it but no execution result exists for that file | 0 |
 | FAILING | The matching test file has failures | 0 |
-| UNKNOWN | No test evidence found | 901 |
+| UNKNOWN | No test evidence found | 900 |
 
-Statuses are implementation statuses from source (IMPLEMENTED, PARTIALLY_IMPLEMENTED, NOT_IMPLEMENTED, BROKEN, DEPRECATED, UNKNOWN). Test results come from `quality/EXECUTION_RESULTS.json` (commit `05ef130`); a test added after that commit counts as NOT_RUN or UNKNOWN.
+Statuses are implementation statuses from source (IMPLEMENTED, PARTIALLY_IMPLEMENTED, NOT_IMPLEMENTED, BROKEN, DEPRECATED, UNKNOWN). Test results come from `quality/EXECUTION_RESULTS.json` (commit `dd1a8cb`); a test added after that commit counts as NOT_RUN or UNKNOWN.
 
 ## Map (to module level)
 
@@ -197,7 +197,7 @@ mindmap
 | apps/api | [api/analytics](modules/api-1.md#apianalytics-mod-094) | MOD-094 | IMPLEMENTED | 2 | 3 | 13 | 11 | 4 | 14 | 9 | 0 |
 | apps/api | [api/applications](modules/api-1.md#apiapplications-mod-063) | MOD-063 | IMPLEMENTED | 5 | 7 | 32 | 34 | 11 | 45 | 20 | 2 |
 | apps/api | [api/auth](modules/api-1.md#apiauth-mod-055) | MOD-055 | IMPLEMENTED | 7 | 8 | 35 | 47 | 11 | 42 | 31 | 0 |
-| apps/api | [api/billing](modules/api-1.md#apibilling-mod-090) | MOD-090 | PARTIALLY_IMPLEMENTED | 9 | 12 | 47 | 30 | 15 | 70 | 16 | 4 |
+| apps/api | [api/billing](modules/api-1.md#apibilling-mod-090) | MOD-090 | PARTIALLY_IMPLEMENTED | 9 | 12 | 47 | 30 | 15 | 70 | 18 | 3 |
 | apps/api | [api/candidates](modules/api-2.md#apicandidates-mod-065) | MOD-065 | IMPLEMENTED | 3 | 8 | 35 | 43 | 27 | 88 | 21 | 3 |
 | apps/api | [api/career](modules/api-2.md#apicareer-mod-082) | MOD-082 | IMPLEMENTED | 5 | 6 | 29 | 22 | 27 | 68 | 13 | 1 |
 | apps/api | [api/certificates](modules/api-2.md#apicertificates-mod-074) | MOD-074 | IMPLEMENTED | 4 | 4 | 16 | 18 | 1 | 14 | 6 | 2 |
