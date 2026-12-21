@@ -189,6 +189,24 @@ def code_line_reference_issues(root: Path, path: Path, text: str) -> list[str]:
     return issues
 
 
+DOC_SCRIPT_SUFFIXES = {".py", ".mjs", ".js", ".cjs", ".ts", ".sh"}
+
+
+def scripts_under_docs(root: Path) -> list[str]:
+    """Script files tracked under docs/. Documentation is written by hand, so no
+    generator may live beside the documents (GOVERNANCE.md section 2)."""
+    try:
+        result = subprocess.run(
+            ["git", "ls-files", "-z", "--", "docs"],
+            cwd=root, check=True, capture_output=True, timeout=10,
+        )
+        paths = [item.decode("utf-8") for item in result.stdout.split(b"\0") if item]
+    except (OSError, subprocess.SubprocessError, UnicodeError):
+        docs = root / "docs"
+        paths = [p.relative_to(root).as_posix() for p in docs.rglob("*") if p.is_file()] if docs.is_dir() else []
+    return sorted(p for p in paths if Path(p).suffix.lower() in DOC_SCRIPT_SUFFIXES)
+
+
 def tracked_csv_files(root: Path) -> list[Path]:
     """Tracked CSV documents; they follow the same no-line-number rule."""
     try:
@@ -304,6 +322,11 @@ def audit(root: Path, strict_links: bool = False) -> dict[str, Any]:
             warnings.append(f"cannot read Markdown file {path}: {exc}")
             continue
         link_issues.extend(local_link_issues(root, path, content))
+    for path in scripts_under_docs(root):
+        errors.append(
+            f"script file under docs/ (documentation is written by hand, no generators): {path}"
+        )
+
     for path in [*files, *tracked_csv_files(root)]:
         try:
             content = path.read_text(encoding="utf-8")
@@ -321,7 +344,7 @@ def audit(root: Path, strict_links: bool = False) -> dict[str, Any]:
         "source_commit": source_commit(root),
         "scope": (
             "document registry structure, local links, Markdown-only diagram policy and the "
-            "no-code-line-number rule; "
+            "no-code-line-number rule and no scripts under docs/; "
             "does not validate semantic agreement, implementation claims, approval or test coverage"
         ),
         "inventory": {
