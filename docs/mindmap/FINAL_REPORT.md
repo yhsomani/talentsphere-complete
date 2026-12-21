@@ -2,7 +2,7 @@
 
 > **Frozen snapshot of 2026-12-21 (code at `e5c598a`, test results from `dd1a8cb`; no application code changed between them), maintained by hand.** Produced by a documentation generator that was removed on 2026-12-21; it is not regenerated. Verify against the source before relying on it, and correct a passage by hand ([GOVERNANCE.md §2](../governance/GOVERNANCE.md#documentation-is-authored-by-hand-no-generators)).
 
-All numbers are computed from the generated graph (`master/MASTER_PROJECT_GRAPH.json`) or from the stated source scan. Nothing is estimated.
+All numbers are computed from the generated graph (`master/MASTER_PROJECT_GRAPH.json` (removed 2026-12-21)) or from the stated source scan. Nothing is estimated.
 
 | # | Item | Value | How it is counted |
 | --- | --- | --- | --- |
@@ -21,7 +21,7 @@ All numbers are computed from the generated graph (`master/MASTER_PROJECT_GRAPH.
 | 13 | Cross-connections | 6,413 non-hierarchy edges (7,846 total incl. 1,433 CONTAINS) | edges |
 | 14 | Status distribution | IMPLEMENTED 1284, NOT_IMPLEMENTED 47, PARTIALLY_IMPLEMENTED 46, UNKNOWN 23, MOCKED 1 | capability nodes (API, SCR, INT, COMP, RULE, DB, EXT, JOUR, SVC, INFRA); per-type matrix in master map section 4 |
 | 15 | Contract schemas | 148 | `SCH-` nodes |
-| 16 | Tests | 318 files, 2337 static cases. Executed: vitest 1880/1880 passed, vitest-pg 118/118 passed, e2e 361/361 passed | `TEST-` nodes; quality/EXECUTION_RESULTS.json |
+| 16 | Tests | 318 files, 2337 static cases. Executed: vitest 1880/1880 passed, vitest-pg 118/118 passed, e2e 361/361 passed | `TEST-` nodes; quality/EXECUTION_RESULTS.json (removed 2026-12-21) |
 | 16a | Confidence distribution | HIGH 775, MEDIUM 555, LOW 71 | same capability nodes as row 14 |
 | 16b | Documented entities | 173 features, 28 journeys, 248 business rules; 422 IMPLEMENTS edges | `F-`, `J-`, `BR-` nodes |
 | 16c | Documentation disagreements | 0 feature(s) documented as not implemented but cited by handlers; 30 documented as built but cited nowhere; 8 of 16 living-doc numeric claims differ | quality/DOC_CODE_RECONCILIATION.md |

@@ -14,7 +14,7 @@ Checks that the former `catalog.py` generator (removed on 2026-12-21) ran on the
 | Every new node has a description and source evidence; every evidence file exists | pass (6758 new nodes) |
 | Every API resource group (FEAT-) and registry feature (F-) is placed in the hierarchy | pass |
 | Every endpoint has a MINOR node; every screen a MAJOR node; every interaction a TINY node | pass (300 endpoints, 33 screens, 245 interactions) |
-| IDs stable: new IDs recorded in master/ID_LEDGER.json under catalog: keys, never reused | pass (7007 catalog keys) |
+| IDs stable: new IDs recorded in master/ID_LEDGER.json (removed 2026-12-21) under catalog: keys, never reused | pass (7007 catalog keys) |
 
 ## Counts (computed from the data)
 

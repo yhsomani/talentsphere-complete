@@ -6,7 +6,7 @@ The three sources of truth, compared per documented ID. **Documentation is inten
 
 - Documented IDs come from `docs/registries/FEATURE_REGISTRY.md` (F-), `docs/experience/JOURNEY_REGISTRY.md` (J-) and `docs/registries/BUSINESS_RULE_REGISTRY.md` (BR-). They are graph nodes with the **same IDs**, so no second ID exists for the same entity.
 - Code evidence: an `IMPLEMENTS` edge, when a route handler block in `server.ts` or a source file cites the ID (file and line on the edge). A citation is the code's own claim; files that implement a feature without citing it are invisible here.
-- Test evidence: a `TESTED_BY` edge, when a test file cites the ID; ✓ = that file passed in the [execution run](EXECUTION_RESULTS.json), ✗ = it has failures.
+- Test evidence: a `TESTED_BY` edge, when a test file cites the ID; ✓ = that file passed in the execution run (removed 2026-12-21), ✗ = it has failures.
 - Feature status: the 2026-10-21 documented status, mapped to the map's vocabulary and **never changed by this map**. Where today's code or tests disagree with it, the row is flagged in the *Disagreement* column for an owner to review; confidence rises only with code and passing-test evidence.
 
 ## 1. Summary

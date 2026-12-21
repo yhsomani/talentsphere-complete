@@ -16,7 +16,7 @@
 
 | Brief family | Used here | Where it is defined | Example |
 | --- | --- | --- | --- |
-| `J-` journey | `J-` (and `JOUR-` for a browser test's journey) | [journey registry](experience/JOURNEY_REGISTRY.md), [ID ledger](mindmap/master/ID_LEDGER.json) | J-02 apply to hire |
+| `J-` journey | `J-` (and `JOUR-` for a browser test's journey) | [journey registry](experience/JOURNEY_REGISTRY.md), ID ledger (removed 2026-12-21) | J-02 apply to hire |
 | `F-` feature | `F-` | [feature registry](registries/FEATURE_REGISTRY.md) | F-13 résumés |
 | `SF-` subfeature, `MF-` micro, `NF-` nano | `SUB-`, `MIN-`/`SML-`/`TNY-`, `NANO-` | generated [catalog](mindmap/catalog/) in the ledger | — |
 | `API-` contract | `API-` | ledger (one per route) | API-051 transition |
@@ -203,7 +203,7 @@ flowchart LR
   M4 --> F24["F-24 Moderation CURRENT"]
 ```
 
-Checked against: `apps/api/src/resume-routes.ts`, `file-routes.ts`, `skill-freshness-routes.ts`, `server.ts` (skill graph, transition), `docs/mindmap/master/ID_LEDGER.json` (every `API-` and `DB-` above looked up there).
+Checked against: `apps/api/src/resume-routes.ts`, `file-routes.ts`, `skill-freshness-routes.ts`, `server.ts` (skill graph, transition), `docs/mindmap/master/ID_LEDGER.json` (removed 2026-12-21) (every `API-` and `DB-` above looked up there).
 
 ## B. User journeys
 

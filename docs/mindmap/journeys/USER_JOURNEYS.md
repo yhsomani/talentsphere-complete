@@ -7,7 +7,7 @@ Two kinds of journey are mapped, and they are kept apart:
 - **Executable journeys (`JOUR-`)** are derived from the Playwright e2e specs (`tests/e2e/*.spec.ts`): each `test(...)` that drives a page (`goto`, `click`, `fill`) is one journey; `test.describe` groups are not journeys. The specs were executed on 2026-12-21: passed 145 (column *Run result*). A passing test proves the steps it asserts, in Chromium, against the in-memory API; it does not prove the Postgres path or other browsers.
 - **Documented target journeys (`J-01`..`J-28`)** come from `docs/experience/JOURNEY_REGISTRY.md`. They describe intent. Section 4 shows which of them any code or test cites.
 
-Full step lists, API paths and entry points: [`USER_JOURNEYS.json`](USER_JOURNEYS.json) (every field, no truncation).
+Full step lists, API paths and entry points: `USER_JOURNEYS.json` (removed 2026-12-21) (every field, no truncation).
 
 ## 1. Personas and roles (Branch 02)
 

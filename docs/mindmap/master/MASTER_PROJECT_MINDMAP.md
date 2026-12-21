@@ -4,12 +4,12 @@
 
 **Mermaid only (no images).** The master mind map below is generated from the graph. Detail mind maps for every branch, the hub/zone overview flowchart and the cross-connection chain are in [MASTER_PROJECT_DIAGRAMS.md](MASTER_PROJECT_DIAGRAMS.md).
 
-> Generated from the repository by read-only static analysis, then cross-checked against a test run on 2026-12-21 (commit `dd1a8cb`; vitest 1880/1880 passed, vitest-pg 118/118 passed, e2e 361/361 passed; results in [EXECUTION_RESULTS.json](../quality/EXECUTION_RESULTS.json)). Every node has a stable ID, evidence (file, line, symbol), an implementation status and a confidence.
+> Generated from the repository by read-only static analysis, then cross-checked against a test run on 2026-12-21 (commit `dd1a8cb`; vitest 1880/1880 passed, vitest-pg 118/118 passed, e2e 361/361 passed; results in EXECUTION_RESULTS.json (removed 2026-12-21)). Every node has a stable ID, evidence (file, line, symbol), an implementation status and a confidence.
 
 ## 1. How to read this map
 
 - The **mind map** (section 2) shows the 20 required branches with counts computed from the graph.
-- The **interconnected graph** is `MASTER_PROJECT_GRAPH.json` (all 2,981 nodes and 7,846 typed edges, nothing truncated) and `MASTER_PROJECT_GRAPH.dot` (the same graph for Graphviz). Section 3 summarises it by node type; per-module subgraphs are in [MODULE_GRAPHS](../architecture/MODULE_GRAPHS.md).
+- The **interconnected graph** was `MASTER_PROJECT_GRAPH.json` (all 2,981 nodes and 7,846 typed edges; removed on 2026-12-21) and is still `MASTER_PROJECT_GRAPH.dot` (the same graph for Graphviz, frozen). Section 3 summarises it by node type; per-module subgraphs are in [MODULE_GRAPHS](../architecture/MODULE_GRAPHS.md).
 - IDs are stable across every artifact. The prefix says what the node is.
 
 | Prefix | Meaning | Count |
@@ -36,7 +36,7 @@
 | J- | Documented target journey (docs/experience/JOURNEY_REGISTRY.md) | 28 |
 | BR- | Documented business rule (docs/registries/BUSINESS_RULE_REGISTRY.md) | 248 |
 
-Not used (no evidence found, so no nodes exist): `ACT-`, `DATA-`, `NANO-`, `SUB-`, `MIC-` as separate prefixes. Their levels are carried by `INT-` (micro), `ERR-` (nano) and `API-` (sub-feature); see [feature inventory](../features/COMPLETE_FEATURE_INVENTORY.json) `level`.
+Not used (no evidence found, so no nodes exist): `ACT-`, `DATA-`, `NANO-`, `SUB-`, `MIC-` as separate prefixes. Their levels are carried by `INT-` (micro), `ERR-` (nano) and `API-` (sub-feature); see feature inventory (removed 2026-12-21) `level`.
 
 ## 2. Mind map (20 branches in three zones)
 
@@ -137,7 +137,7 @@ mindmap
 | 01 PROJECT OVERVIEW | [architecture/BACKEND_ARCHITECTURE.md](../architecture/BACKEND_ARCHITECTURE.md) |
 | 02 USER PERSONAS AND ROLES | [journeys/USER_JOURNEYS.md](../journeys/USER_JOURNEYS.md) |
 | 03 COMPLETE USER JOURNEYS | [journeys/USER_JOURNEYS.md](../journeys/USER_JOURNEYS.md) |
-| 04 FEATURE HIERARCHY | [features/COMPLETE_FEATURE_INVENTORY.json](../features/COMPLETE_FEATURE_INVENTORY.json) |
+| 04 FEATURE HIERARCHY | features/COMPLETE_FEATURE_INVENTORY.json (removed 2026-12-21) |
 | 05 SCREENS AND UI COMPONENTS | [ui/SCREEN_INTERACTION_INVENTORY.md](../ui/SCREEN_INTERACTION_INVENTORY.md) |
 | 06 ACTIONS AND INTERACTIONS | [ui/SCREEN_INTERACTION_INVENTORY.md](../ui/SCREEN_INTERACTION_INVENTORY.md) |
 | 07 APPLICATION FLOW AND NAVIGATION | [ui/SCREEN_INTERACTION_INVENTORY.md](../ui/SCREEN_INTERACTION_INVENTORY.md) |
