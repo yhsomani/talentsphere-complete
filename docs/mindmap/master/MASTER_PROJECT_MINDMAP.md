@@ -2,7 +2,7 @@
 
 > **Frozen snapshot of 2026-12-21 (code at `e5c598a`, test results from `dd1a8cb`; no application code changed between them), maintained by hand.** Produced by a documentation generator that was removed on 2026-12-21; it is not regenerated. Verify against the source before relying on it, and correct a passage by hand ([GOVERNANCE.md §2](../../governance/GOVERNANCE.md#documentation-is-authored-by-hand-no-generators)).
 
-**Mermaid only (no images).** The master mind map below is generated from the graph. Detail mind maps for every branch, the hub/zone overview flowchart and the cross-connection chain are in [MASTER_PROJECT_DIAGRAMS.md](MASTER_PROJECT_DIAGRAMS.md).
+**Mermaid only (no images).** The master mind map below was generated from the graph at `e5c598a` (both the generator and the graph were removed on 2026-12-21). Detail mind maps for every branch, the hub/zone overview flowchart and the cross-connection chain are in [MASTER_PROJECT_DIAGRAMS.md](MASTER_PROJECT_DIAGRAMS.md).
 
 > Generated from the repository by read-only static analysis, then cross-checked against a test run on 2026-12-21 (commit `dd1a8cb`; vitest 1880/1880 passed, vitest-pg 118/118 passed, e2e 361/361 passed; results in EXECUTION_RESULTS.json (removed 2026-12-21)). Every node has a stable ID, evidence (file, line, symbol), an implementation status and a confidence.
 

@@ -479,7 +479,7 @@ flowchart LR
 
 ## 7. System-wide data flows and module dependencies
 
-Existing code-derived data flows are in [`mindmap/catalog/DATA_FLOW_GRAPHS.md`](../mindmap/catalog/DATA_FLOW_GRAPHS.md) and the API dependency graph in [`API_DEPENDENCY_GRAPH.md`](../mindmap/catalog/API_DEPENDENCY_GRAPH.md).
+Code-derived data flows as they were at `e5c598a` (frozen snapshot) are in [`mindmap/catalog/DATA_FLOW_GRAPHS.md`](../mindmap/catalog/DATA_FLOW_GRAPHS.md) and the API dependency graph in [`API_DEPENDENCY_GRAPH.md`](../mindmap/catalog/API_DEPENDENCY_GRAPH.md).
 
 ### 7.1 Target data flow
 
