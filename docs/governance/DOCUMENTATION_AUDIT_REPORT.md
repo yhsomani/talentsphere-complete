@@ -25,7 +25,7 @@ The documentation system has strong authority and governance intent, but it is n
 | DOC-011 | Medium | SSOT contains a stale live-document migration count of 55 versus current 68. | `docs/SSOT.md:6555`; generated reconciliation | Needs historical label or correction |
 | DOC-012 | Medium | Proposed document registry and document authority records use stale baseline counts and are not ratified. | `docs/governance/DOCUMENT_REGISTRY.md`; `DOCUMENT_AUTHORITY.md` | Explicitly proposed; refresh before enforcement |
 | DOC-013 | Medium | Structural graph validation does not prove semantic coverage. 72 source files are inventory-only and dynamic SQL/ad-hoc transitions may be missed. | `docs/mindmap/quality/GRAPH_VALIDATION.md` | Documented limitation |
-| DOC-014 | Medium | 154 tracked local Markdown links are broken, mainly in retained archive/history documents. | `docs/archive/target-blueprint/23_MIGRATION_AND_EVOLUTION.md`; related archive/history files | Open; disposition each retained link |
+| DOC-014 | Medium | 154 tracked local Markdown links are broken, mainly in retained archive/history documents. | `docs/archive/target-blueprint/23_MIGRATION_AND_EVOLUTION.md`; related archive/history files | Closed 2026-12-21: re-measured 0 broken link targets (see DG-012) |
 | DOC-015 | Low | Legacy BR identifier formatting mixes two- and three-digit forms. | `docs/registries/BUSINESS_RULE_REGISTRY.md`; `tests/unit/registry-id-tags.test.ts` | Compatibility rule; retain and document |
 | DOC-016 | Informational | Ownership and lifecycle controls remain proposals with unassigned owners. | `docs/governance/DOCUMENT_AUTHORITY.md`; `DOCUMENT_REGISTRY.md` | Owner decision required |
 

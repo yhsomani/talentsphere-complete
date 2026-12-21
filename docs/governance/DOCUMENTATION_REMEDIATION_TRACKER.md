@@ -11,13 +11,13 @@
 | Governance | Record exact remediation states | Complete | This tracker |
 | Current counts | Refresh stale system-model inventory | Complete | `docs/system-model/01-inventory-and-coverage.md`; the historical source banner remains dated and is not replaced by this repository-wide inventory. |
 | Current counts | Reconcile API contract historical/current paragraphs | Complete | `docs/engineering/API_CONTRACTS.md`; active measurement is 300 registrations, 297 unique pairs, 180 durable, 12 stateless |
-| Current evidence | Publish one current-head test/build ledger | Pending | `docs/quality/TESTING.md` plus generated evidence workflow |
+| Current evidence | Publish one current-head test/build ledger | Complete for `dd1a8cb` (2026-12-21) | `docs/quality/TESTING.md` plus generated evidence workflow |
 | Traceability | Resolve unmapped endpoint/screen/feature associations | Pending | DG-001 through DG-004 |
 | Authority | Resolve ADR namespace conflict | Owner decision | DOC-001 / DG-009 |
 | Authority | Resolve SSOT versus as-built stack conflict | Owner decision | DOC-002 / DG-010 |
 | Identifiers | Reconcile SSOT BR ranges semantically | Owner decision | DOC-003 / DG-011 |
 | Deployment | Verify hosted migrations, RLS, and restore acceptance | Blocked | DG-006; requires authorized target evidence |
-| Links | Repair or disposition 154 archive/history links | Pending | DOC-014 / DG-012 |
+| Links | Repair or disposition 154 archive/history links | Complete (re-measured 2026-12-21: 0 broken; DG-012) | DOC-014 / DG-012 |
 | Generator | Replace standalone MMD/HTML/visual output generation | Complete | Markdown maps exist; machine-data contracts remain under explicit exception |
 | Generator | Retire architecture HTML explorer | Complete | Replaced by Markdown maps and hierarchy documents |
 | Data contracts | Replace graph/ledger JSON only with tested Markdown-compatible contracts | Unverified | Do not remove until consumers and durability tests are redesigned; retained datasets are listed in `MARKDOWN_MIGRATION_REGISTER.md` |

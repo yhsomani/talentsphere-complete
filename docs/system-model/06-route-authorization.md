@@ -66,8 +66,8 @@ See `02-flows.md` (F2 to F5) and the [condition matrix](03-conflicts-conditions-
 | Routes | Check | P/M |
 | --- | --- | --- |
 | `POST /evidence`, `GET /evidence/mine`, `/:id`, `/subject/:id`, `POST /:id/verify`, `/dispute`, `/revoke`, `GET /:id/verify-public` | create: own profile; verify needs the role for the target level (peer: staff or confirmed referee; institution: institution admin, instructor or admin; authority: admin or verification staff); public proof is anonymous and carries no personal data | P |
-| `GET /skills`, `POST /skills`, `/skills/relationships` | list anonymous; writes platform admin | P (relationships M) |
-| `/skills/freshness*`, `/skills/:id/reverify` | own record; `refresh-all` platform admin | M |
+| `GET /skills`, `POST /skills`, `/skills/relationships` | list anonymous; writes platform admin | P (relationships and `GET /skills/:id/graph` durable since ADR-040; this cell said "relationships M" until re-checked against `DURABLE_ROUTES` on 2026-12-21) |
+| `/skills/freshness*`, `/skills/:id/reverify` | own record; `refresh-all` platform admin | P (durable since ADR-040; this cell said M until re-checked against `DURABLE_ROUTES` on 2026-12-21) |
 | `/skills/endorsements*` | any signed-in; endorsing needs an accepted connection with the recipient (CF-40) | M |
 | `GET /skills/forecast/top-growth`, `/skills/:id/forecast` | anonymous | M |
 | `POST /courses`, `/:id/modules`, `/modules/:id/lessons`, `/:id/publish` | instructor, course author or admin to create; course instructor or admin to change | P |

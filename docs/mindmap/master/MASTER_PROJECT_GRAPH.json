@@ -402332,7 +402332,7 @@
       "name": "Final documentation audit",
       "path": "docs/governance/FINAL_DOCUMENTATION_AUDIT.md",
       "group": "docs/governance",
-      "lines": 57,
+      "lines": 59,
       "headings": 7,
       "parent_id": null,
       "status": null,
@@ -402424,7 +402424,7 @@
       "evidence": [
         {
           "file": "docs/governance/FINAL_DOCUMENTATION_AUDIT.md",
-          "line": 27,
+          "line": 29,
           "symbol": "final-documentation-architecture"
         }
       ],
@@ -402445,7 +402445,7 @@
       "evidence": [
         {
           "file": "docs/governance/FINAL_DOCUMENTATION_AUDIT.md",
-          "line": 33,
+          "line": 35,
           "symbol": "remaining-high-priority-findings"
         }
       ],
@@ -402466,7 +402466,7 @@
       "evidence": [
         {
           "file": "docs/governance/FINAL_DOCUMENTATION_AUDIT.md",
-          "line": 45,
+          "line": 47,
           "symbol": "validation-performed"
         }
       ],
@@ -402487,7 +402487,7 @@
       "evidence": [
         {
           "file": "docs/governance/FINAL_DOCUMENTATION_AUDIT.md",
-          "line": 55,
+          "line": 57,
           "symbol": "final-verdict"
         }
       ],
@@ -435605,8 +435605,8 @@
       "name": "Stabilization work-package packet: WP-01 and release-scope reconciliation",
       "path": "docs/product/STABILIZATION_WORK_PACKAGES.md",
       "group": "docs/product",
-      "lines": 210,
-      "headings": 20,
+      "lines": 220,
+      "headings": 21,
       "parent_id": null,
       "status": null,
       "confidence": null,
@@ -435747,6 +435747,27 @@
       "notes": []
     },
     {
+      "id": "SEC-11231",
+      "type": "SEC",
+      "level": "SECTION",
+      "name": "1.5 Latest main after PR #400 (2026-12-21)",
+      "path": "docs/product/STABILIZATION_WORK_PACKAGES.md",
+      "anchor": "15-latest-main-after-pr-400-2026-12-21",
+      "heading_level": 2,
+      "parent_id": "SEC-11154",
+      "status": null,
+      "confidence": null,
+      "evidence": [
+        {
+          "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
+          "line": 65,
+          "symbol": "15-latest-main-after-pr-400-2026-12-21"
+        }
+      ],
+      "layer": "document-structure",
+      "notes": []
+    },
+    {
       "id": "SEC-11160",
       "type": "SEC",
       "level": "SECTION",
@@ -435760,7 +435781,7 @@
       "evidence": [
         {
           "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-          "line": 64,
+          "line": 74,
           "symbol": "2-wp-01--main-ruleset-configuration-specification"
         }
       ],
@@ -435781,7 +435802,7 @@
       "evidence": [
         {
           "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-          "line": 66,
+          "line": 76,
           "symbol": "21-current-inspected-state"
         }
       ],
@@ -435802,7 +435823,7 @@
       "evidence": [
         {
           "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-          "line": 72,
+          "line": 82,
           "symbol": "22-target-configuration"
         }
       ],
@@ -435823,7 +435844,7 @@
       "evidence": [
         {
           "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-          "line": 91,
+          "line": 101,
           "symbol": "23-required-check-run-names"
         }
       ],
@@ -435844,7 +435865,7 @@
       "evidence": [
         {
           "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-          "line": 103,
+          "line": 113,
           "symbol": "24-enablement-sequence"
         }
       ],
@@ -435865,7 +435886,7 @@
       "evidence": [
         {
           "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-          "line": 118,
+          "line": 128,
           "symbol": "3-wp-02--candidate-release-scope-reconciliation-proposal"
         }
       ],
@@ -435886,7 +435907,7 @@
       "evidence": [
         {
           "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-          "line": 120,
+          "line": 130,
           "symbol": "31-authority-and-decision-status"
         }
       ],
@@ -435907,7 +435928,7 @@
       "evidence": [
         {
           "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-          "line": 124,
+          "line": 134,
           "symbol": "32-candidate-capability-to-id-map"
         }
       ],
@@ -435928,7 +435949,7 @@
       "evidence": [
         {
           "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-          "line": 142,
+          "line": 152,
           "symbol": "33-journey-release-candidate"
         }
       ],
@@ -435949,7 +435970,7 @@
       "evidence": [
         {
           "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-          "line": 153,
+          "line": 163,
           "symbol": "34-founder-decision-required"
         }
       ],
@@ -435970,7 +435991,7 @@
       "evidence": [
         {
           "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-          "line": 157,
+          "line": 167,
           "symbol": "4-wp-03--populated-database-rehearsal-t-003"
         }
       ],
@@ -435991,7 +436012,7 @@
       "evidence": [
         {
           "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-          "line": 174,
+          "line": 184,
           "symbol": "5-wp-04--core-journey-acceptance-contract"
         }
       ],
@@ -436012,7 +436033,7 @@
       "evidence": [
         {
           "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-          "line": 196,
+          "line": 206,
           "symbol": "6-wp-05--ownerexternal-action-register"
         }
       ],
@@ -436033,7 +436054,7 @@
       "evidence": [
         {
           "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-          "line": 208,
+          "line": 218,
           "symbol": "7-completion-rule"
         }
       ],
@@ -786948,7 +786969,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-11137",
       "file": "docs/governance/FINAL_DOCUMENTATION_AUDIT.md",
-      "line": 27,
+      "line": 29,
       "note": null,
       "layer": "document-structure"
     },
@@ -786957,7 +786978,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-11137",
       "file": "docs/governance/FINAL_DOCUMENTATION_AUDIT.md",
-      "line": 27,
+      "line": 29,
       "note": null,
       "layer": "document-structure"
     },
@@ -786966,7 +786987,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-11138",
       "file": "docs/governance/FINAL_DOCUMENTATION_AUDIT.md",
-      "line": 33,
+      "line": 35,
       "note": null,
       "layer": "document-structure"
     },
@@ -786975,7 +786996,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-11138",
       "file": "docs/governance/FINAL_DOCUMENTATION_AUDIT.md",
-      "line": 33,
+      "line": 35,
       "note": null,
       "layer": "document-structure"
     },
@@ -786984,7 +787005,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-11139",
       "file": "docs/governance/FINAL_DOCUMENTATION_AUDIT.md",
-      "line": 45,
+      "line": 47,
       "note": null,
       "layer": "document-structure"
     },
@@ -786993,7 +787014,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-11139",
       "file": "docs/governance/FINAL_DOCUMENTATION_AUDIT.md",
-      "line": 45,
+      "line": 47,
       "note": null,
       "layer": "document-structure"
     },
@@ -787002,7 +787023,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-11140",
       "file": "docs/governance/FINAL_DOCUMENTATION_AUDIT.md",
-      "line": 55,
+      "line": 57,
       "note": null,
       "layer": "document-structure"
     },
@@ -787011,7 +787032,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-11140",
       "file": "docs/governance/FINAL_DOCUMENTATION_AUDIT.md",
-      "line": 55,
+      "line": 57,
       "note": null,
       "layer": "document-structure"
     },
@@ -811948,18 +811969,36 @@
     {
       "src": "SEC-11154",
       "rel": "CONTAINS",
-      "dst": "SEC-11160",
+      "dst": "SEC-11231",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 64,
+      "line": 65,
       "note": null,
       "layer": "document-structure"
     },
     {
       "src": "SEC-11159",
       "rel": "NEXT_SECTION",
+      "dst": "SEC-11231",
+      "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
+      "line": 65,
+      "note": null,
+      "layer": "document-structure"
+    },
+    {
+      "src": "SEC-11154",
+      "rel": "CONTAINS",
       "dst": "SEC-11160",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 64,
+      "line": 74,
+      "note": null,
+      "layer": "document-structure"
+    },
+    {
+      "src": "SEC-11231",
+      "rel": "NEXT_SECTION",
+      "dst": "SEC-11160",
+      "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
+      "line": 74,
       "note": null,
       "layer": "document-structure"
     },
@@ -811968,7 +812007,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-11161",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 66,
+      "line": 76,
       "note": null,
       "layer": "document-structure"
     },
@@ -811977,7 +812016,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-11162",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 72,
+      "line": 82,
       "note": null,
       "layer": "document-structure"
     },
@@ -811986,7 +812025,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-11162",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 72,
+      "line": 82,
       "note": null,
       "layer": "document-structure"
     },
@@ -811995,7 +812034,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-11163",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 91,
+      "line": 101,
       "note": null,
       "layer": "document-structure"
     },
@@ -812004,7 +812043,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-11163",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 91,
+      "line": 101,
       "note": null,
       "layer": "document-structure"
     },
@@ -812013,7 +812052,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-11164",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 103,
+      "line": 113,
       "note": null,
       "layer": "document-structure"
     },
@@ -812022,7 +812061,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-11164",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 103,
+      "line": 113,
       "note": null,
       "layer": "document-structure"
     },
@@ -812031,7 +812070,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-11165",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 118,
+      "line": 128,
       "note": null,
       "layer": "document-structure"
     },
@@ -812040,7 +812079,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-11165",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 118,
+      "line": 128,
       "note": null,
       "layer": "document-structure"
     },
@@ -812049,7 +812088,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-11166",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 120,
+      "line": 130,
       "note": null,
       "layer": "document-structure"
     },
@@ -812058,7 +812097,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-11167",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 124,
+      "line": 134,
       "note": null,
       "layer": "document-structure"
     },
@@ -812067,7 +812106,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-11167",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 124,
+      "line": 134,
       "note": null,
       "layer": "document-structure"
     },
@@ -812076,7 +812115,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-11168",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 142,
+      "line": 152,
       "note": null,
       "layer": "document-structure"
     },
@@ -812085,7 +812124,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-11168",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 142,
+      "line": 152,
       "note": null,
       "layer": "document-structure"
     },
@@ -812094,7 +812133,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-11169",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 153,
+      "line": 163,
       "note": null,
       "layer": "document-structure"
     },
@@ -812103,7 +812142,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-11169",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 153,
+      "line": 163,
       "note": null,
       "layer": "document-structure"
     },
@@ -812112,7 +812151,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-11170",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 157,
+      "line": 167,
       "note": null,
       "layer": "document-structure"
     },
@@ -812121,7 +812160,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-11170",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 157,
+      "line": 167,
       "note": null,
       "layer": "document-structure"
     },
@@ -812130,7 +812169,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-11171",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 174,
+      "line": 184,
       "note": null,
       "layer": "document-structure"
     },
@@ -812139,7 +812178,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-11171",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 174,
+      "line": 184,
       "note": null,
       "layer": "document-structure"
     },
@@ -812148,7 +812187,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-11172",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 196,
+      "line": 206,
       "note": null,
       "layer": "document-structure"
     },
@@ -812157,7 +812196,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-11172",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 196,
+      "line": 206,
       "note": null,
       "layer": "document-structure"
     },
@@ -812166,7 +812205,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-11173",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 208,
+      "line": 218,
       "note": null,
       "layer": "document-structure"
     },
@@ -812175,7 +812214,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-11173",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 208,
+      "line": 218,
       "note": null,
       "layer": "document-structure"
     },
@@ -827518,6 +827557,15 @@
     {
       "src": "SEC-187",
       "rel": "LINKS_TO",
+      "dst": "DOC-190",
+      "file": "docs/ARCHITECTURE.md",
+      "line": 478,
+      "note": null,
+      "layer": "document-structure"
+    },
+    {
+      "src": "SEC-187",
+      "rel": "LINKS_TO",
       "dst": "SEC-8475",
       "file": "docs/ARCHITECTURE.md",
       "line": 479,
@@ -831031,6 +831079,24 @@
       "dst": "DOC-228",
       "file": "docs/architecture/DOMAINS.md",
       "line": 3,
+      "note": null,
+      "layer": "document-structure"
+    },
+    {
+      "src": "SEC-11092",
+      "rel": "LINKS_TO",
+      "dst": "DOC-229",
+      "file": "docs/architecture/GENERATOR_VALIDATION.md",
+      "line": 22,
+      "note": null,
+      "layer": "document-structure"
+    },
+    {
+      "src": "SEC-11092",
+      "rel": "LINKS_TO",
+      "dst": "DOC-238",
+      "file": "docs/architecture/GENERATOR_VALIDATION.md",
+      "line": 23,
       "note": null,
       "layer": "document-structure"
     },
@@ -861549,7 +861615,7 @@
       "rel": "LINKS_TO",
       "dst": "DOC-034",
       "file": "docs/governance/FINAL_DOCUMENTATION_AUDIT.md",
-      "line": 29,
+      "line": 31,
       "note": null,
       "layer": "document-structure"
     },
@@ -861558,7 +861624,7 @@
       "rel": "LINKS_TO",
       "dst": "DOC-229",
       "file": "docs/governance/FINAL_DOCUMENTATION_AUDIT.md",
-      "line": 31,
+      "line": 33,
       "note": null,
       "layer": "document-structure"
     },
@@ -861567,7 +861633,7 @@
       "rel": "LINKS_TO",
       "dst": "DOC-238",
       "file": "docs/governance/FINAL_DOCUMENTATION_AUDIT.md",
-      "line": 43,
+      "line": 45,
       "note": null,
       "layer": "document-structure"
     },
@@ -861576,7 +861642,7 @@
       "rel": "LINKS_TO",
       "dst": "DOC-239",
       "file": "docs/governance/FINAL_DOCUMENTATION_AUDIT.md",
-      "line": 43,
+      "line": 45,
       "note": null,
       "layer": "document-structure"
     },
@@ -861585,7 +861651,7 @@
       "rel": "LINKS_TO",
       "dst": "DOC-241",
       "file": "docs/governance/FINAL_DOCUMENTATION_AUDIT.md",
-      "line": 43,
+      "line": 45,
       "note": null,
       "layer": "document-structure"
     },
@@ -868939,6 +869005,15 @@
       "dst": "DOC-240",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
       "line": 60,
+      "note": null,
+      "layer": "document-structure"
+    },
+    {
+      "src": "SEC-11231",
+      "rel": "LINKS_TO",
+      "dst": "DOC-190",
+      "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
+      "line": 72,
       "note": null,
       "layer": "document-structure"
     },
@@ -968271,7 +968346,7 @@
       "rel": "REFERENCES",
       "dst": "F-01",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 130,
+      "line": 140,
       "note": null,
       "layer": "document-structure"
     },
@@ -968280,7 +968355,7 @@
       "rel": "REFERENCES",
       "dst": "F-12",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 130,
+      "line": 140,
       "note": null,
       "layer": "document-structure"
     },
@@ -968289,7 +968364,7 @@
       "rel": "REFERENCES",
       "dst": "F-15",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 130,
+      "line": 140,
       "note": null,
       "layer": "document-structure"
     },
@@ -968298,7 +968373,7 @@
       "rel": "REFERENCES",
       "dst": "F-21",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 130,
+      "line": 140,
       "note": null,
       "layer": "document-structure"
     },
@@ -968307,7 +968382,7 @@
       "rel": "REFERENCES",
       "dst": "J-02",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 130,
+      "line": 140,
       "note": null,
       "layer": "document-structure"
     },
@@ -968316,7 +968391,7 @@
       "rel": "REFERENCES",
       "dst": "J-03",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 130,
+      "line": 140,
       "note": null,
       "layer": "document-structure"
     },
@@ -968325,7 +968400,7 @@
       "rel": "REFERENCES",
       "dst": "J-04",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 130,
+      "line": 140,
       "note": null,
       "layer": "document-structure"
     },
@@ -968334,7 +968409,7 @@
       "rel": "REFERENCES",
       "dst": "F-13",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 131,
+      "line": 141,
       "note": null,
       "layer": "document-structure"
     },
@@ -968343,7 +968418,7 @@
       "rel": "REFERENCES",
       "dst": "F-26",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 131,
+      "line": 141,
       "note": null,
       "layer": "document-structure"
     },
@@ -968352,7 +968427,7 @@
       "rel": "REFERENCES",
       "dst": "F-52",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 131,
+      "line": 141,
       "note": null,
       "layer": "document-structure"
     },
@@ -968361,7 +968436,7 @@
       "rel": "REFERENCES",
       "dst": "F-94",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 131,
+      "line": 141,
       "note": null,
       "layer": "document-structure"
     },
@@ -968370,7 +968445,7 @@
       "rel": "REFERENCES",
       "dst": "F-96",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 131,
+      "line": 141,
       "note": null,
       "layer": "document-structure"
     },
@@ -968379,7 +968454,7 @@
       "rel": "REFERENCES",
       "dst": "J-01",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 131,
+      "line": 141,
       "note": null,
       "layer": "document-structure"
     },
@@ -968388,7 +968463,7 @@
       "rel": "REFERENCES",
       "dst": "J-26",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 131,
+      "line": 141,
       "note": null,
       "layer": "document-structure"
     },
@@ -968397,7 +968472,7 @@
       "rel": "REFERENCES",
       "dst": "F-07",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 132,
+      "line": 142,
       "note": null,
       "layer": "document-structure"
     },
@@ -968406,7 +968481,7 @@
       "rel": "REFERENCES",
       "dst": "F-08",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 132,
+      "line": 142,
       "note": null,
       "layer": "document-structure"
     },
@@ -968415,7 +968490,7 @@
       "rel": "REFERENCES",
       "dst": "F-84",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 132,
+      "line": 142,
       "note": null,
       "layer": "document-structure"
     },
@@ -968424,7 +968499,7 @@
       "rel": "REFERENCES",
       "dst": "F-91",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 132,
+      "line": 142,
       "note": null,
       "layer": "document-structure"
     },
@@ -968433,7 +968508,7 @@
       "rel": "REFERENCES",
       "dst": "F-04",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 133,
+      "line": 143,
       "note": null,
       "layer": "document-structure"
     },
@@ -968442,7 +968517,7 @@
       "rel": "REFERENCES",
       "dst": "F-25",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 133,
+      "line": 143,
       "note": null,
       "layer": "document-structure"
     },
@@ -968451,7 +968526,7 @@
       "rel": "REFERENCES",
       "dst": "F-05",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 134,
+      "line": 144,
       "note": null,
       "layer": "document-structure"
     },
@@ -968460,7 +968535,7 @@
       "rel": "REFERENCES",
       "dst": "F-06",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 134,
+      "line": 144,
       "note": null,
       "layer": "document-structure"
     },
@@ -968469,7 +968544,7 @@
       "rel": "REFERENCES",
       "dst": "F-37",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 134,
+      "line": 144,
       "note": null,
       "layer": "document-structure"
     },
@@ -968478,7 +968553,7 @@
       "rel": "REFERENCES",
       "dst": "J-27",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 134,
+      "line": 144,
       "note": null,
       "layer": "document-structure"
     },
@@ -968487,7 +968562,7 @@
       "rel": "REFERENCES",
       "dst": "F-36",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 135,
+      "line": 145,
       "note": null,
       "layer": "document-structure"
     },
@@ -968496,7 +968571,7 @@
       "rel": "REFERENCES",
       "dst": "F-10",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 136,
+      "line": 146,
       "note": null,
       "layer": "document-structure"
     },
@@ -968505,7 +968580,7 @@
       "rel": "REFERENCES",
       "dst": "F-14",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 136,
+      "line": 146,
       "note": null,
       "layer": "document-structure"
     },
@@ -968514,7 +968589,7 @@
       "rel": "REFERENCES",
       "dst": "F-17",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 137,
+      "line": 147,
       "note": null,
       "layer": "document-structure"
     },
@@ -968523,7 +968598,7 @@
       "rel": "REFERENCES",
       "dst": "F-24",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 137,
+      "line": 147,
       "note": null,
       "layer": "document-structure"
     },
@@ -968532,7 +968607,7 @@
       "rel": "REFERENCES",
       "dst": "F-16",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 140,
+      "line": 150,
       "note": null,
       "layer": "document-structure"
     },
@@ -968541,7 +968616,7 @@
       "rel": "REFERENCES",
       "dst": "F-64",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 140,
+      "line": 150,
       "note": null,
       "layer": "document-structure"
     },
@@ -968550,7 +968625,7 @@
       "rel": "REFERENCES",
       "dst": "F-88",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 140,
+      "line": 150,
       "note": null,
       "layer": "document-structure"
     },
@@ -968559,7 +968634,7 @@
       "rel": "REFERENCES",
       "dst": "J-01",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 146,
+      "line": 156,
       "note": null,
       "layer": "document-structure"
     },
@@ -968568,7 +968643,7 @@
       "rel": "REFERENCES",
       "dst": "J-02",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 147,
+      "line": 157,
       "note": null,
       "layer": "document-structure"
     },
@@ -968577,7 +968652,7 @@
       "rel": "REFERENCES",
       "dst": "J-03",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 148,
+      "line": 158,
       "note": null,
       "layer": "document-structure"
     },
@@ -968586,7 +968661,7 @@
       "rel": "REFERENCES",
       "dst": "J-04",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 149,
+      "line": 159,
       "note": null,
       "layer": "document-structure"
     },
@@ -968595,7 +968670,7 @@
       "rel": "REFERENCES",
       "dst": "J-27",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 150,
+      "line": 160,
       "note": null,
       "layer": "document-structure"
     },
@@ -968604,7 +968679,7 @@
       "rel": "REFERENCES",
       "dst": "J-26",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 151,
+      "line": 161,
       "note": null,
       "layer": "document-structure"
     },
@@ -968613,7 +968688,7 @@
       "rel": "REFERENCES",
       "dst": "J-02",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 180,
+      "line": 190,
       "note": null,
       "layer": "document-structure"
     },
@@ -968622,7 +968697,7 @@
       "rel": "REFERENCES",
       "dst": "J-03",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 180,
+      "line": 190,
       "note": null,
       "layer": "document-structure"
     },
@@ -968631,7 +968706,7 @@
       "rel": "REFERENCES",
       "dst": "J-04",
       "file": "docs/product/STABILIZATION_WORK_PACKAGES.md",
-      "line": 180,
+      "line": 190,
       "note": null,
       "layer": "document-structure"
     },
