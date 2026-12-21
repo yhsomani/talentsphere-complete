@@ -334,3 +334,29 @@ No application behavior, public contract, database schema, migration, production
 No document was deleted, renamed or moved. The existing SSOT, PRD, feature/business-rule/journey registries, architecture record, quality documents, governance registers and historical/archive boundaries already define the intended sources of truth. Rewriting them wholesale or deleting retained material without the required semantic/dependency review would add risk rather than remove duplication.
 
 **Revalidated status: PARTIAL — release NOT READY.** The repository structure, documentation counts and selected governance controls were rechecked; product acceptance, independent review enforcement, branch protection and owner-controlled operational evidence remain incomplete. The scope of this supplement is deliberately bounded and is not a claim that all 242 Markdown/MDX files or all product features received line-by-line semantic review.
+
+## 15. Local execution and remediation supplement — 2026-12-21
+
+Baseline: `main` at `8a17cd2` (merge of PR #399), working branch `claude/nifty-heisenberg-13tj80`. This supplement closes the limit recorded in §14 ("a local clone/build was not run") and records the changes made in the same pass.
+
+### What was executed
+
+Every suite was run locally; the exact commands and counts are in [TESTING.md, "Latest measured run (2026-12-21)"](../quality/TESTING.md). In summary: install, typecheck, lint, build, all Vitest suites (1,879 passed plus 1 expected failure), PostgreSQL 118/118 on a throwaway database, the `scripts/tests` node suites, the three documentation/agent governance validators and Playwright 361/361 all passed. The only failure seen was environmental: the preinstalled Chromium build differs from the one the pinned Playwright expects, which a throwaway config outside the repository worked around.
+
+### Findings acted on
+
+| ID | Finding | Evidence | Severity | Disposition |
+| --- | --- | --- | --- | --- |
+| AUD-21-01 | Every rejected (4xx) or failed (5xx) API request was logged as a JSON line with the `reqId` key twice: Fastify's per-request logger already binds `reqId`, and the global error handler passed it again. Strict JSON log parsers reject or misread a line with duplicate keys, so exactly the lines an operator needs during an incident were the malformed ones. | Integration log output at `8a17cd2` (`"reqId":"req_…","reqId":"req_…"`); `apps/api/src/server.ts` `logRejected` and the three `API request failed` calls | Medium (observability) | FIXED: the handler no longer repeats `reqId`. Regression test `tests/integration/request-log-fields.test.ts` fails on the old code (two `"reqId":` keys) and passes after. `buildApp` gained a `logStream` test seam (overrides only); no route, response body or public contract changed. R1. |
+| AUD-21-02 | `deploy/oracle/README.md` was stale against the compose files (GAP-272): no mention of the `clamav` service, `files_data`, `FILE_STORAGE`, `BILLING_MODE=stripe`, or which services already define health checks; `NEW_SUPABASE_PROJECT.md` asked to "implement" scheduled erasure that ADR-044 already built. | GAP-272 row; `deploy/oracle/compose.yaml`; `deploy/coolify/compose.yaml`; ADR-039; ADR-044 | Low | FIXED (documentation only; no compose, Dockerfile or configuration change). GAP-272 marked FIXED and the register summary recounted by hand. R0. |
+
+### Considered and deliberately not changed
+
+- **Route-level code splitting** (the web build warns about a 512 kB chunk): GAP-278 records the owner's 2026-12-14 decision to keep one script so every screen opens offline. Not reopened.
+- **Unvalidated moderation queue filters** (`GET /api/v1/moderation/reports`): unknown values only narrow the list to nothing, behind moderator authority; no defect.
+- **Owner-gated items** — GAP-261 (route authorization matrix), GAP-264/GAP-291 (403 vs 404 policy), GAP-267 (draft ordering contract), GAP-290 (BR-15 cooldown), GAP-214 (RLS), GAP-263 (branch protection), issues #44–#49 and #390: each needs an owner decision, a migration, a public contract change or an external action that AGENTS.md reserves for the owner. None was implemented.
+- **Documentation restructuring**: the SSOT, index, authority registry and governance registers already assign one owner per subject (§14). Moving or merging documents would break the generated mind map's references and the retained archive (decision D1) for no verified accuracy gain.
+
+### Status
+
+**PARTIAL — release NOT READY.** The repository builds and its full automated suite passes locally at this commit, and two verified defects were fixed. Product acceptance, staging, live-provider evidence, branch protection and the owner decisions above remain open, as in §13–§14. Snapshot views derived earlier (for example `docs/architecture/VERIFICATION_AND_GAPS.md` and the generated mind map) still show GAP-272 as open until they are regenerated.
