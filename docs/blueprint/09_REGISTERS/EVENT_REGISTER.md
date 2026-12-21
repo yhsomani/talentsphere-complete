@@ -2,6 +2,8 @@
 
 # Domain Event Register
 
+> **Status.** Index, part of the proposed blueprint (not ratified, `DEC-001`). Domain events each module is meant to emit and consume; nothing here claims anything is built (what is built is in `docs/ARCHITECTURE.md` and `docs/mindmap/`). The extraction tool named in the comment above is not in this repository, so this file is kept by hand.
+
 Events emitted and consumed per module.
 
 **Total: 900.**
