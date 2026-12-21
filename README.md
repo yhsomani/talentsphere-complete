@@ -8,8 +8,9 @@ established.**
 
 - [Documentation index](docs/INDEX.md): topic ownership and reading order.
 - [Architecture](docs/ARCHITECTURE.md): implementation, boundaries and failure modes.
-- [Project mind map](docs/mindmap/README.md): generated map of every route, screen,
-  table, rule and test, with evidence, test results and documentation gaps.
+- [Project mind map](docs/mindmap/README.md): frozen 2026-12-21 snapshot of every
+  route, screen, table, rule and test, with evidence and test results. Documentation
+  is written by hand; no script generates it.
 - [Implementation coverage](docs/system-model/01-inventory-and-coverage.md): source
   inventory, feature status and documentation audit scope.
 - [SSOT](docs/SSOT.md): preserved canonical product intent; requirements are not proof
@@ -99,6 +100,7 @@ recorded source revisions, not this checkout.
 
 Keep domain rules in `packages/domain`, request validation in `packages/contracts`,
 and persistence/provider code behind the API or worker boundaries. Update the
-owning document and relevant tests when behavior changes. UI changes require
+owning document by hand and the relevant tests when behavior changes; no script
+may generate or rewrite documentation ([GOVERNANCE.md §2](docs/governance/GOVERNANCE.md#documentation-is-authored-by-hand-no-generators)). UI changes require
 real browser evidence using any available authorized browser tool; Reticle is optional (see [.claude/commands/reticle.md](.claude/commands/reticle.md)). Never promote documented,
 implemented, verified and production-ready to equivalent statuses.

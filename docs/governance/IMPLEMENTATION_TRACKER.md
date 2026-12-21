@@ -208,7 +208,7 @@ Gaps computed from the regenerated [feature catalog](../mindmap/catalog/FEATURE_
 - Earlier record: at main `42a2979a3096179e1efc1c1e8e4f08663956f65b`, CI, dependency audit, docs governance, agent governance and the review gate passed on the merge head.
 - Current main (2026-12-21) is `dd1a8cb9c84b5f411b0fed4879617fe42a18b99d`, the merge of PR #400. On that PR's head `e477738`, CI (Verify), dependency audit, docs governance, agent governance and compose validation passed. The Agent review gate **failed** ("Independent review incomplete": Codex reported its usage limit, the Claude fallback produced no review and the AI Gateway fallback failed, issue #390), and the PR was merged by the owner regardless. The disabled Main ruleset remains a separate owner action (GAP-263/T-085).
 - BR-249..BR-254 remains REQUIRES_OWNER_DECISION; no rule text or identifier mapping has been invented. T-100 remains IN_PROGRESS for this decision and the remaining SSOT/feature/journey/graph reconciliation.
-- The generated architecture and mind-map reports remain snapshots of their source commits; do not present their counts as current until regenerated and validated.
+- The generated architecture and mind-map reports remain snapshots of their source commits; do not present their counts as current. They are no longer regenerated (generators removed 2026-12-21); re-measure a count from source by hand and date it.
 
 ## Owner-directed stabilization sequence (reconciled to main `a46c6e2`, 2026-12-20)
 
@@ -228,6 +228,6 @@ This sequence coordinates existing T-items/issues. It does not create a second b
 
 1. Read [`reports/REMEDIATION_AUDIT_2026-12-08.md`](../reports/REMEDIATION_AUDIT_2026-12-08.md) as a dated source-and-document snapshot; re-check its claims against current code before acting.
 2. Check open issues and pull requests on GitHub; update rows whose state changed.
-3. After code or document-structure changes, regenerate the affected graph/catalogue from the current source and run its validators before claiming current counts. Generated outputs are not current merely because their files exist.
+3. After code or document-structure changes, update the affected documents by hand from the current source and run the read-only validators before claiming current counts. No documentation generator exists any more ([GOVERNANCE.md §2](GOVERNANCE.md#documentation-is-authored-by-hand-no-generators)); the former generated snapshots in `docs/mindmap/` and `docs/architecture/` are not current merely because their files exist.
 4. Take the highest-priority row that is not waiting on the owner. Rows marked `REQUIRES_APPROVAL` or owner-gated wait for the owner; do not start them on assumption.
 5. Continue T-100. Keep BR-249..BR-254 owner-gated until each reference is mapped to an authoritative rule or the owner approves a documented correction.

@@ -44,7 +44,7 @@ Reproduce bugs and root causes before fixing; add a failing regression test when
 - Bound timeouts/retries; make retried side effects idempotent; support cancellation and safe shutdown. Process-local state is non-durable and cannot coordinate replicas.
 - Preserve tests/e2e/performance.spec.ts gross-regression guards. No service SLO is ratified; report measurements, not invented targets.
 - Add dependencies only after checking existing code; assess maintenance, license, security, transitive dependencies and runtime/bundle impact. Dependency changes are R2 unless R3.
-- Sync docs (cite file+symbol, never line numbers); prefer existing canonical documentation. Create new documents only when justified; index them. Apply GOVERNANCE.md §2 manually. PRD §8 owns scope. During stabilization, no feature expansion outside owner-approved PRD §8 feature/journey IDs; prioritize defects/release evidence. Trace tests; docs do not prove implementation.
+- Write docs by hand from verified code, never via scripts or templates (GOVERNANCE.md §2); cite file+symbol, never line numbers; prefer existing canonical documentation. Create new documents only when justified; index them. PRD §8 owns scope. During stabilization, no feature expansion outside owner-approved PRD §8 feature/journey IDs; prioritize defects/release evidence. Trace tests; docs do not prove implementation.
 - One implementation owner per area; others may review but must not edit the same paths.
 - Follow docs/quality/OPERATIONS.md for incidents/releases. Run release preflight only against an owner-authorized target. Production readiness is not established.
 
@@ -59,7 +59,7 @@ Report exact commands/results. Run only relevant checks:
 - Browser subsets: pnpm test:a11y and pnpm test:performance.
 - Build: pnpm build (writes output); typecheck first for tests importing built workspace packages.
 - pnpm db:migrate and pnpm db:seed mutate DB state; disposable local/test DB only. Never use the local runner against hosted Supabase.
-- Release preflight (read-only): run one command at a time: `node scripts/release-preflight.mjs --mode=schema`, `node scripts/release-preflight.mjs --mode=operational` or `node scripts/release-preflight.mjs --mode=pre-00043`. Each connects to the configured DB; use only an owner-authorized target.
+- Release preflight (read-only): run one mode at a time: `node scripts/release-preflight.mjs --mode=<schema|operational|pre-00043>`. Each connects to the configured DB; use only an owner-authorized target.
 - pnpm format writes files; scope formatting narrowly.
 
 Inspect effects before installs, builds, migrations, seeds, deploys or target-DB checks.

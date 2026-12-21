@@ -12,6 +12,7 @@ from documentation_integrity import (  # noqa: E402
     LIFECYCLE_STATES,
     audit,
     code_line_reference_issues,
+    scripts_under_docs,
     local_link_issues,
     parse_registry_records,
 )
@@ -208,6 +209,17 @@ class DocumentationIntegrityTests(unittest.TestCase):
         ):
             with self.subTest(text=text):
                 self.assertEqual(code_line_reference_issues(root, source, text), [])
+
+    def test_script_under_docs_is_reported(self):
+        # GOVERNANCE.md section 2: documentation is written by hand, so no
+        # generator script may be tracked beside the documents.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "docs/tools").mkdir(parents=True)
+            (root / "docs/tools/generate.py").write_text("print('x')\n", encoding="utf-8")
+            (root / "docs/page.md").write_text("# Page\n", encoding="utf-8")
+            (root / "docs/data.json").write_text("{}\n", encoding="utf-8")
+            self.assertEqual(scripts_under_docs(root), ["docs/tools/generate.py"])
 
     def test_glob_pattern_is_not_treated_as_a_file_link(self):
         with tempfile.TemporaryDirectory() as directory:

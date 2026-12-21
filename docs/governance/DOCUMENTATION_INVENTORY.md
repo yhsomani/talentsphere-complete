@@ -14,7 +14,7 @@
 | Markdown files under `docs/` | 205 | Tracked `.md` / `.mdx` paths under `docs/` |
 | Tracked documentation files under `docs/` | 223 | All tracked files under `docs/`, across the extensions below |
 | JSON files under `docs/` | 6 | Machine-readable graph, inventory, or evidence data |
-| Python files under `docs/` | 7 | Documentation tooling and generators |
+| Python files under `docs/` | 7 at the measured commit; 0 since 2026-12-21 | Documentation generators, removed 2026-12-21 (GOVERNANCE.md §2) |
 | CSV files under `docs/` | 2 | Machine-readable documentation data |
 | DOT files under `docs/` | 1 | Graph source |
 | MJS files under `docs/` | 2 | Documentation tooling |
@@ -36,7 +36,7 @@ Counts are repository measurements at the exact source commit above. The 2026-12
 | APIs and database | Engineering references and source | Current source wins | [`../engineering/API_CONTRACTS.md`](../engineering/API_CONTRACTS.md), [`../engineering/DATABASE.md`](../engineering/DATABASE.md) |
 | Quality and operations | Quality documents and executed runs | Dated evidence | [`../quality/TESTING.md`](../quality/TESTING.md), [`../quality/OPERATIONS.md`](../quality/OPERATIONS.md) |
 | Gaps and work | Governance registers | Action tracking | [`GAP_REGISTER.md`](GAP_REGISTER.md), [`IMPLEMENTATION_TRACKER.md`](IMPLEMENTATION_TRACKER.md) |
-| Generated architecture views | Mind-map generators and Markdown outputs | Generated; source SHA required | [`../mindmap/README.md`](../mindmap/README.md) |
+| Generated architecture views | Frozen Markdown outputs of the generators removed on 2026-12-21 | Frozen snapshot; source SHA required; maintained by hand | [`../mindmap/README.md`](../mindmap/README.md) |
 | Historical material | Reports, history, archive | Historical only | [`../archive/REMOVED_FILES.md`](../archive/REMOVED_FILES.md) |
 
 ## Format policy

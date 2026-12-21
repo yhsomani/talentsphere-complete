@@ -3,13 +3,15 @@
 **Generated:** 2026-12-19T18:18Z (UTC); retained historical baseline
 **Source revision:** `93c1044d12d58480828f6eb02ead55b2251e4357` at generation time
 **Scope:** Source-derived architecture graph, Markdown architecture maps, and linked documentation
+> **Note (2026-12-21).** The generators this report describes were removed; this file is a dated record and is not regenerated ([GOVERNANCE.md §2](../governance/GOVERNANCE.md#documentation-is-authored-by-hand-no-generators)).
+
 **Overall verdict:** **PARTIAL** — historical structural checks passed, but this report does not certify the current post-main head or hosted-environment parity
 
 ## 1. Generation results
 
 The canonical source graph snapshot contains **21,006 source nodes** and **59,759 source edges**. The architecture projection at [`knowledge_graph.json`](knowledge_graph.json) contains **9,735 nodes** and **21,454 typed relationships** across **29 node types** and **20 relationship types**. These are historical generated values, not current-head evidence. Raw document-section nodes and document-sequencing relationships are excluded from this projection; the full source graph remains at [`../mindmap/master/MASTER_PROJECT_GRAPH.json`](../mindmap/master/MASTER_PROJECT_GRAPH.json).
 
-The generated projection includes stable IDs, node types, statuses, confidence, levels, `parent_id` hierarchy links, evidence references, and typed relationship edges. The Markdown-only source-count generator is repeatable at [`tools/build_architecture.py`](tools/build_architecture.py) and writes [`GENERATOR_VALIDATION.md`](GENERATOR_VALIDATION.md) without overwriting this consolidated report.
+The generated projection includes stable IDs, node types, statuses, confidence, levels, `parent_id` hierarchy links, evidence references, and typed relationship edges. The Markdown-only source-count generator was `docs/architecture/tools/build_architecture.py` (removed on 2026-12-21; documentation is now written by hand) and writes [`GENERATOR_VALIDATION.md`](GENERATOR_VALIDATION.md) without overwriting this consolidated report.
 
 ## 2. Artifact inventory
 

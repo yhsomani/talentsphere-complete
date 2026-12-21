@@ -1,5 +1,7 @@
 # Architecture map validation report
 
+> **Note (2026-12-21).** Dated record of the last run of `docs/architecture/tools/build_architecture.py`, which was removed on 2026-12-21 with the other documentation generators ([GOVERNANCE.md §2](../governance/GOVERNANCE.md#documentation-is-authored-by-hand-no-generators)). It is not regenerated.
+
 **Generated:** 2026-12-21T11:05:36Z
 **Source commit:** `10e3a7c308f85913400ffe8c18e27408bcec2808`
 **Source graph:** [`../mindmap/master/MASTER_PROJECT_GRAPH.json`](../mindmap/master/MASTER_PROJECT_GRAPH.json)
