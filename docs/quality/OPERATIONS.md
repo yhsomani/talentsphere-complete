@@ -390,7 +390,7 @@ separate staging evidence and operator approval before closing #46 or #47.
 ### Health
 
 - `/health` — liveness. `/api/v1/health` — adds environment. Both are exempt from the rate limiter, so a load balancer's polling can never throttle the API into looking dead.
-- `/ready` — readiness: a live database round trip (2 s budget, result cached 1 s), answering ready or not ready; 503 when the writer lease is lost. The worker is not a dependency. **Behind the Oracle Caddyfile only `/api/*` reaches the API**, so `https://<domain>/ready` and `/health` return the web page, not these answers; monitor `/api/v1/health` or route `/ready` through Caddy first (GAP-100).
+- `/ready` — readiness: a live database round trip (2 s budget, result cached 1 s), answering ready or not ready; 503 when the writer lease is lost. The worker is not a dependency. Both Caddyfiles (`deploy/oracle/Caddyfile`, `deploy/coolify/Caddyfile`) proxy `/health` and `/ready` to the API, so an uptime monitor on `https://<domain>/ready` sees the API's answer (GAP-100, closed; re-read 2026-12-21). Until that fix only `/api/*` reached the API and these paths returned the web page.
 - `GET /api/v1/admin/health-diagnostics` (platform admin) — storage mode, database
   reachability (a live round-trip), queue status and active job count, and how many routes
   are durable. Worker liveness uses the database heartbeat and flags an absent or stale worker.

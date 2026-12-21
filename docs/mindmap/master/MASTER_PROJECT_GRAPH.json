@@ -220561,7 +220561,7 @@
       "name": "TalentSphere \u2014 architecture as implemented",
       "path": "docs/ARCHITECTURE.md",
       "group": "docs",
-      "lines": 510,
+      "lines": 515,
       "headings": 31,
       "parent_id": null,
       "status": null,
@@ -221073,7 +221073,7 @@
       "evidence": [
         {
           "file": "docs/ARCHITECTURE.md",
-          "line": 367,
+          "line": 370,
           "symbol": "22-testing-architecture"
         }
       ],
@@ -221094,7 +221094,7 @@
       "evidence": [
         {
           "file": "docs/ARCHITECTURE.md",
-          "line": 377,
+          "line": 380,
           "symbol": "23-deployment-and-runtime"
         }
       ],
@@ -221115,7 +221115,7 @@
       "evidence": [
         {
           "file": "docs/ARCHITECTURE.md",
-          "line": 411,
+          "line": 414,
           "symbol": "24-risks-and-unresolved-decisions"
         }
       ],
@@ -221136,7 +221136,7 @@
       "evidence": [
         {
           "file": "docs/ARCHITECTURE.md",
-          "line": 429,
+          "line": 434,
           "symbol": "25-architectural-invariants"
         }
       ],
@@ -221157,7 +221157,7 @@
       "evidence": [
         {
           "file": "docs/ARCHITECTURE.md",
-          "line": 451,
+          "line": 456,
           "symbol": "26-decision-register"
         }
       ],
@@ -221178,7 +221178,7 @@
       "evidence": [
         {
           "file": "docs/ARCHITECTURE.md",
-          "line": 478,
+          "line": 483,
           "symbol": "261-architecture-composition-and-evolution-guardrails"
         }
       ],
@@ -221199,7 +221199,7 @@
       "evidence": [
         {
           "file": "docs/ARCHITECTURE.md",
-          "line": 492,
+          "line": 497,
           "symbol": "27-agent-quick-reference"
         }
       ],
@@ -221220,7 +221220,7 @@
       "evidence": [
         {
           "file": "docs/ARCHITECTURE.md",
-          "line": 502,
+          "line": 507,
           "symbol": "28-evidence-and-confidence"
         }
       ],
@@ -644397,7 +644397,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-183",
       "file": "docs/ARCHITECTURE.md",
-      "line": 367,
+      "line": 370,
       "note": null,
       "layer": "document-structure"
     },
@@ -644406,7 +644406,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-183",
       "file": "docs/ARCHITECTURE.md",
-      "line": 367,
+      "line": 370,
       "note": null,
       "layer": "document-structure"
     },
@@ -644415,7 +644415,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-184",
       "file": "docs/ARCHITECTURE.md",
-      "line": 377,
+      "line": 380,
       "note": null,
       "layer": "document-structure"
     },
@@ -644424,7 +644424,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-184",
       "file": "docs/ARCHITECTURE.md",
-      "line": 377,
+      "line": 380,
       "note": null,
       "layer": "document-structure"
     },
@@ -644433,7 +644433,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-185",
       "file": "docs/ARCHITECTURE.md",
-      "line": 411,
+      "line": 414,
       "note": null,
       "layer": "document-structure"
     },
@@ -644442,7 +644442,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-185",
       "file": "docs/ARCHITECTURE.md",
-      "line": 411,
+      "line": 414,
       "note": null,
       "layer": "document-structure"
     },
@@ -644451,7 +644451,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-186",
       "file": "docs/ARCHITECTURE.md",
-      "line": 429,
+      "line": 434,
       "note": null,
       "layer": "document-structure"
     },
@@ -644460,7 +644460,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-186",
       "file": "docs/ARCHITECTURE.md",
-      "line": 429,
+      "line": 434,
       "note": null,
       "layer": "document-structure"
     },
@@ -644469,7 +644469,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-187",
       "file": "docs/ARCHITECTURE.md",
-      "line": 451,
+      "line": 456,
       "note": null,
       "layer": "document-structure"
     },
@@ -644478,7 +644478,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-187",
       "file": "docs/ARCHITECTURE.md",
-      "line": 451,
+      "line": 456,
       "note": null,
       "layer": "document-structure"
     },
@@ -644487,7 +644487,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-188",
       "file": "docs/ARCHITECTURE.md",
-      "line": 478,
+      "line": 483,
       "note": null,
       "layer": "document-structure"
     },
@@ -644496,7 +644496,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-189",
       "file": "docs/ARCHITECTURE.md",
-      "line": 492,
+      "line": 497,
       "note": null,
       "layer": "document-structure"
     },
@@ -644505,7 +644505,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-189",
       "file": "docs/ARCHITECTURE.md",
-      "line": 492,
+      "line": 497,
       "note": null,
       "layer": "document-structure"
     },
@@ -644514,7 +644514,7 @@
       "rel": "CONTAINS",
       "dst": "SEC-190",
       "file": "docs/ARCHITECTURE.md",
-      "line": 502,
+      "line": 507,
       "note": null,
       "layer": "document-structure"
     },
@@ -644523,7 +644523,7 @@
       "rel": "NEXT_SECTION",
       "dst": "SEC-190",
       "file": "docs/ARCHITECTURE.md",
-      "line": 502,
+      "line": 507,
       "note": null,
       "layer": "document-structure"
     },
@@ -827394,7 +827394,7 @@
       "rel": "LINKS_TO",
       "dst": "DOC-188",
       "file": "docs/ARCHITECTURE.md",
-      "line": 365,
+      "line": 368,
       "note": null,
       "layer": "document-structure"
     },
@@ -827403,7 +827403,7 @@
       "rel": "LINKS_TO",
       "dst": "DOC-190",
       "file": "docs/ARCHITECTURE.md",
-      "line": 369,
+      "line": 372,
       "note": null,
       "layer": "document-structure"
     },
@@ -827412,7 +827412,7 @@
       "rel": "LINKS_TO",
       "dst": "SEC-10829",
       "file": "docs/ARCHITECTURE.md",
-      "line": 425,
+      "line": 430,
       "note": null,
       "layer": "document-structure"
     },
@@ -827421,7 +827421,7 @@
       "rel": "LINKS_TO",
       "dst": "DOC-211",
       "file": "docs/ARCHITECTURE.md",
-      "line": 426,
+      "line": 431,
       "note": null,
       "layer": "document-structure"
     },
@@ -827430,7 +827430,7 @@
       "rel": "LINKS_TO",
       "dst": "SEC-8428",
       "file": "docs/ARCHITECTURE.md",
-      "line": 469,
+      "line": 474,
       "note": null,
       "layer": "document-structure"
     },
@@ -827439,7 +827439,7 @@
       "rel": "LINKS_TO",
       "dst": "SEC-8435",
       "file": "docs/ARCHITECTURE.md",
-      "line": 470,
+      "line": 475,
       "note": null,
       "layer": "document-structure"
     },
@@ -827448,7 +827448,7 @@
       "rel": "LINKS_TO",
       "dst": "SEC-8476",
       "file": "docs/ARCHITECTURE.md",
-      "line": 470,
+      "line": 475,
       "note": null,
       "layer": "document-structure"
     },
@@ -827457,7 +827457,7 @@
       "rel": "LINKS_TO",
       "dst": "SEC-8442",
       "file": "docs/ARCHITECTURE.md",
-      "line": 471,
+      "line": 476,
       "note": null,
       "layer": "document-structure"
     },
@@ -827466,7 +827466,7 @@
       "rel": "LINKS_TO",
       "dst": "SEC-8456",
       "file": "docs/ARCHITECTURE.md",
-      "line": 472,
+      "line": 477,
       "note": null,
       "layer": "document-structure"
     },
@@ -827475,7 +827475,7 @@
       "rel": "LINKS_TO",
       "dst": "SEC-8457",
       "file": "docs/ARCHITECTURE.md",
-      "line": 472,
+      "line": 477,
       "note": null,
       "layer": "document-structure"
     },
@@ -827484,7 +827484,7 @@
       "rel": "LINKS_TO",
       "dst": "SEC-8458",
       "file": "docs/ARCHITECTURE.md",
-      "line": 472,
+      "line": 477,
       "note": null,
       "layer": "document-structure"
     },
@@ -827493,7 +827493,7 @@
       "rel": "LINKS_TO",
       "dst": "SEC-8459",
       "file": "docs/ARCHITECTURE.md",
-      "line": 472,
+      "line": 477,
       "note": null,
       "layer": "document-structure"
     },
@@ -827502,7 +827502,7 @@
       "rel": "LINKS_TO",
       "dst": "SEC-8460",
       "file": "docs/ARCHITECTURE.md",
-      "line": 472,
+      "line": 477,
       "note": null,
       "layer": "document-structure"
     },
@@ -827511,7 +827511,7 @@
       "rel": "LINKS_TO",
       "dst": "SEC-8461",
       "file": "docs/ARCHITECTURE.md",
-      "line": 473,
+      "line": 478,
       "note": null,
       "layer": "document-structure"
     },
@@ -827520,7 +827520,7 @@
       "rel": "LINKS_TO",
       "dst": "SEC-8475",
       "file": "docs/ARCHITECTURE.md",
-      "line": 474,
+      "line": 479,
       "note": null,
       "layer": "document-structure"
     },
@@ -827529,7 +827529,7 @@
       "rel": "LINKS_TO",
       "dst": "DOC-140",
       "file": "docs/ARCHITECTURE.md",
-      "line": 496,
+      "line": 501,
       "note": null,
       "layer": "document-structure"
     },
@@ -827538,7 +827538,7 @@
       "rel": "LINKS_TO",
       "dst": "DOC-208",
       "file": "docs/ARCHITECTURE.md",
-      "line": 510,
+      "line": 515,
       "note": null,
       "layer": "document-structure"
     },
