@@ -20,7 +20,7 @@ Do not load by default (large, generated, proposed or historical; open one only 
 
 - `SSOT.md` (494,068 bytes), `governance/GAP_REGISTER.md` (180,911 bytes) and `governance/IMPLEMENTATION_TRACKER.md` (77,564 bytes) are the largest canonical files at the index baseline `2ad1143bb934a65b482263ab1faca51738b447d6`. Search for the identifier or heading, then read only the relevant section.
 - [`blueprint/`](blueprint/README.md) and [`archive/target-blueprint/`](archive/target-blueprint/README.md) are unratified proposals, not current intent.
-- [`mindmap/catalog/modules/`](mindmap/README.md) is generated output, not hand-written documentation.
+- [`mindmap/`](mindmap/README.md), including `catalog/modules/`, is a frozen snapshot of the code at `e5c598a`, 2026-12-21, produced by generators that were removed; it is maintained by hand and is not current evidence.
 - Dated files in `reports/` are snapshots; a finding in one is current only if a register row, code or test confirms it.
 
 ## Stabilization and release readiness
@@ -34,8 +34,8 @@ The current WP-01..WP-05 execution proposal and owner gates are documented in [`
 | Set up and run the project | [`../README.md`](../README.md) |
 | What is built, and the rules to follow before changing code | [`ARCHITECTURE.md`](ARCHITECTURE.md) |
 | What the product is meant to be (canonical intent) | [`SSOT.md`](SSOT.md) |
-| Reverse-engineered map of everything in the code: stable IDs, evidence, test results, docs-vs-code gaps | [`mindmap/README.md`](mindmap/README.md) (start at the [master mind map](mindmap/master/MASTER_PROJECT_MINDMAP.md)) |
-| Every feature from module down to nano-feature (single rule, field constraint, error branch, UI binding), with status, evidence and tests | [`mindmap/catalog/FEATURE_CATALOG.md`](mindmap/catalog/FEATURE_CATALOG.md) (generated; journey, data-flow, API, database, state and test views next to it) |
+| Reverse-engineered map of the code as it was at `e5c598a` (2026-12-21, frozen snapshot): stable IDs, evidence, test results, docs-vs-code gaps | [`mindmap/README.md`](mindmap/README.md) (start at the [master mind map](mindmap/master/MASTER_PROJECT_MINDMAP.md)) |
+| Every feature from module down to nano-feature (single rule, field constraint, error branch, UI binding), with status, evidence and tests at `e5c598a` | [`mindmap/catalog/FEATURE_CATALOG.md`](mindmap/catalog/FEATURE_CATALOG.md) (frozen snapshot; journey, data-flow, API, database, state and test views next to it) |
 | What work is in flight, blocked or waiting on the owner, and where to resume | [`governance/IMPLEMENTATION_TRACKER.md`](governance/IMPLEMENTATION_TRACKER.md) |
 | Every known gap between docs, code and the intended product, with evidence, severity and acceptance criteria; the prioritized roadmap and phase-2 handoff | [`governance/GAP_REGISTER.md`](governance/GAP_REGISTER.md) |
 | Is feature X built? (status read order) | 1. [`reports/REPOSITORY_PRODUCT_AUDIT_2026-12-20.md`](reports/REPOSITORY_PRODUCT_AUDIT_2026-12-20.md) for the dated product/architecture/journey/release audit; it is not a live status feed; 2. [`reports/REMEDIATION_AUDIT_2026-12-08.md`](reports/REMEDIATION_AUDIT_2026-12-08.md) for dated release-blocker reconciliation; 3. [`reports/DOCS_AUDIT_2026-11-30.md` §3](reports/DOCS_AUDIT_2026-11-30.md#3-implementation-reconciliation); 4. [`mindmap/quality/DOC_CODE_RECONCILIATION.md`](mindmap/quality/DOC_CODE_RECONCILIATION.md) for generated source comparison; 5. [`reports/FEATURE_STATUS_2026-10-21.md`](reports/FEATURE_STATUS_2026-10-21.md) for the older feature matrix. All reports are snapshots; current code and tests win. |
@@ -79,15 +79,15 @@ The minimal documentation set, mapped onto the files that already hold each subj
 | --- | --- | --- |
 | Project single source of truth (purpose, scope, users, modules, intended rules) | [`SSOT.md`](SSOT.md) | [`product/PRD.md`](product/PRD.md) (short product summary) |
 | Architecture (as built) | [`ARCHITECTURE.md`](ARCHITECTURE.md) | [`engineering/TARGET_ARCHITECTURE.md`](engineering/TARGET_ARCHITECTURE.md) (intended, not built) |
-| Feature catalog, module to nano-feature | [`mindmap/catalog/FEATURE_CATALOG.md`](mindmap/catalog/FEATURE_CATALOG.md) (generated) | [`registries/FEATURE_REGISTRY.md`](registries/FEATURE_REGISTRY.md) (feature IDs) |
-| User journeys and navigation | [`experience/JOURNEY_REGISTRY.md`](experience/JOURNEY_REGISTRY.md), [`experience/APP_FLOW.md`](experience/APP_FLOW.md) | [`mindmap/catalog/JOURNEY_GRAPHS.md`](mindmap/catalog/JOURNEY_GRAPHS.md) (journeys proven by e2e) |
+| Feature catalog, module to nano-feature | [`mindmap/catalog/FEATURE_CATALOG.md`](mindmap/catalog/FEATURE_CATALOG.md) (frozen snapshot of `e5c598a`; check current status in the source) | [`registries/FEATURE_REGISTRY.md`](registries/FEATURE_REGISTRY.md) (feature IDs) |
+| User journeys and navigation | [`experience/JOURNEY_REGISTRY.md`](experience/JOURNEY_REGISTRY.md), [`experience/APP_FLOW.md`](experience/APP_FLOW.md) | [`mindmap/catalog/JOURNEY_GRAPHS.md`](mindmap/catalog/JOURNEY_GRAPHS.md) (journeys proven by e2e at `dd1a8cb`, frozen snapshot) |
 | Business rules, permissions, state transitions | [`registries/BUSINESS_RULE_REGISTRY.md`](registries/BUSINESS_RULE_REGISTRY.md) | [`system-model/06-route-authorization.md`](system-model/06-route-authorization.md), [`mindmap/catalog/STATE_GRAPHS.md`](mindmap/catalog/STATE_GRAPHS.md) |
 | Data and API | [`engineering/API_CONTRACTS.md`](engineering/API_CONTRACTS.md), [`engineering/DATABASE.md`](engineering/DATABASE.md) | [`mindmap/catalog/API_DEPENDENCY_GRAPH.md`](mindmap/catalog/API_DEPENDENCY_GRAPH.md), [`mindmap/catalog/DATABASE_GRAPH.md`](mindmap/catalog/DATABASE_GRAPH.md), [`mindmap/catalog/DATA_FLOW_GRAPHS.md`](mindmap/catalog/DATA_FLOW_GRAPHS.md) |
 | Engineering quality (security, testing, operations, reliability) | [`quality/SECURITY.md`](quality/SECURITY.md), [`quality/TESTING.md`](quality/TESTING.md), [`quality/OPERATIONS.md`](quality/OPERATIONS.md) | [`engineering/CODE_STYLE.md`](engineering/CODE_STYLE.md), [`mindmap/catalog/TEST_TRACEABILITY.md`](mindmap/catalog/TEST_TRACEABILITY.md) |
 | Implementation tracker | [`governance/IMPLEMENTATION_TRACKER.md`](governance/IMPLEMENTATION_TRACKER.md) | GitHub issues and pull requests |
 | Gaps, roadmap and phase-2 handoff | [`governance/GAP_REGISTER.md`](governance/GAP_REGISTER.md) | [`reports/DOCS_AUDIT_2026-11-30.md`](reports/DOCS_AUDIT_2026-11-30.md) (evidence) |
 | Decisions | [Decisions](#decisions) below (an index: ADRs in [`engineering/DECISIONS.md`](engineering/DECISIONS.md), open conflicts in [`governance/GOVERNANCE.md`](governance/GOVERNANCE.md#documentation-conflicts-open-2026-10-21)) | |
-| Integrated product, journey, system, data and state flows (curated, one file) | [`FLOWMINDMAP.md`](FLOWMINDMAP.md) | the generated views below for full detail |
+| Integrated product, journey, system, data and state flows (curated, one file) | [`FLOWMINDMAP.md`](FLOWMINDMAP.md) | the frozen `mindmap/` snapshot views for full detail at `e5c598a` |
 | Architecture knowledge base (L0–L10 hierarchy, 10 L1 domains, technical/data maps, verification/gaps; seven source-derived diagrams are embedded in `architecture/README.md`; machine graph data is retained only under an explicit migration exception) | [`architecture/README.md`](architecture/README.md) | [`architecture/HIERARCHY.md`](architecture/HIERARCHY.md), [`architecture/DOMAINS.md`](architecture/DOMAINS.md), [`architecture/TECHNICAL_AND_DATA.md`](architecture/TECHNICAL_AND_DATA.md), [`architecture/VERIFICATION_AND_GAPS.md`](architecture/VERIFICATION_AND_GAPS.md), [`architecture/VALIDATION_REPORT.md`](architecture/VALIDATION_REPORT.md), [`governance/DOCUMENTATION_AUDIT_REPORT.md`](governance/DOCUMENTATION_AUDIT_REPORT.md), [`governance/MARKDOWN_MIGRATION_REGISTER.md`](governance/MARKDOWN_MIGRATION_REGISTER.md) |
 | Where each diagram lives and how to drill down (overview first) | [`DIAGRAM_MAP.md`](DIAGRAM_MAP.md) |
 | Project graph and mind map views | [`mindmap/README.md`](mindmap/README.md) (frozen Markdown views of the code at `e5c598a`; their machine-readable dataset was removed on 2026-12-21) | [`catalog/GRAPH_VALIDATION.md`](mindmap/catalog/GRAPH_VALIDATION.md), [`VALIDATION_REPORT.md`](mindmap/VALIDATION_REPORT.md), [`evidence/EVIDENCE_REGISTER.md`](mindmap/evidence/EVIDENCE_REGISTER.md) |
@@ -231,7 +231,7 @@ Decisions are kept where they are made; this list is the index, not a copy.
 
 ### User journeys
 
-Documented target journeys: [`experience/JOURNEY_REGISTRY.md`](experience/JOURNEY_REGISTRY.md) (J-01 to J-28) and navigation in [`experience/APP_FLOW.md`](experience/APP_FLOW.md). Journeys proven by the e2e suite, with the screens and endpoints each one exercises: [`mindmap/catalog/JOURNEY_GRAPHS.md`](mindmap/catalog/JOURNEY_GRAPHS.md) and [`mindmap/journeys/USER_JOURNEYS.md`](mindmap/journeys/USER_JOURNEYS.md).
+Documented target journeys: [`experience/JOURNEY_REGISTRY.md`](experience/JOURNEY_REGISTRY.md) (J-01 to J-28) and navigation in [`experience/APP_FLOW.md`](experience/APP_FLOW.md). Journeys proven by the e2e suite at `dd1a8cb` (frozen snapshot; the current e2e suite is in `tests/e2e/`), with the screens and endpoints each one exercised: [`mindmap/catalog/JOURNEY_GRAPHS.md`](mindmap/catalog/JOURNEY_GRAPHS.md) and [`mindmap/journeys/USER_JOURNEYS.md`](mindmap/journeys/USER_JOURNEYS.md).
 
 ## 6. Intended product blueprint
 

@@ -18,7 +18,7 @@
 | --- | --- | --- | --- |
 | `J-` journey | `J-` (and `JOUR-` for a browser test's journey) | [journey registry](experience/JOURNEY_REGISTRY.md), ID ledger (removed 2026-12-21) | J-02 apply to hire |
 | `F-` feature | `F-` | [feature registry](registries/FEATURE_REGISTRY.md) | F-13 résumés |
-| `SF-` subfeature, `MF-` micro, `NF-` nano | `SUB-`, `MIN-`/`SML-`/`TNY-`, `NANO-` | generated [catalog](mindmap/catalog/) in the ledger | — |
+| `SF-` subfeature, `MF-` micro, `NF-` nano | `SUB-`, `MIN-`/`SML-`/`TNY-`, `NANO-` | frozen [catalog](mindmap/catalog/) snapshot (`e5c598a`) | — |
 | `API-` contract | `API-` | ledger (one per route) | API-051 transition |
 | `DATA-` entity | `DB-` | ledger (one per table) | DB-034 `resumes` |
 | `STATE-` | `STATE-` | ledger | STATE-011 application |
@@ -170,7 +170,7 @@ Checked against: `apps/web/src/App.tsx`, `apps/web/src/lib/api.ts`, `apps/api/sr
 
 ## A3. Feature hierarchy (core wedge)
 
-Persona to module to feature to subfeature, with the route and table that carry each subfeature. Only the wedge (TPD-02) is drawn; the full generated hierarchy to nano level is in the [catalog](mindmap/catalog/).
+Persona to module to feature to subfeature, with the route and table that carry each subfeature. Only the wedge (TPD-02) is drawn; the full hierarchy to nano level, as it was at `e5c598a`, is in the frozen [catalog](mindmap/catalog/) snapshot.
 
 ```mermaid
 flowchart LR
@@ -610,7 +610,7 @@ Requirement → feature → journey → code → test, for the paths drawn above
 | Data rights | F-15, ADR-024 | `server.ts` settings routes, `settings.ts` | TEST-163 `e2e/account-deletion.spec.ts`, TEST-152 `pg/erasure-concurrency.test.ts` |
 | Application flow | ADR-015, ADR-017, GAP-041 | `persist`, `core-store.ts`, `claim.ts` | TEST-150 `pg/concurrency.test.ts`, TEST-154 `pg/job-claim-fencing.test.ts` |
 
-Coverage of everything else (all 301 routes, 33 screens, 326 rules) is generated in [DOC_CODE_RECONCILIATION](mindmap/quality/DOC_CODE_RECONCILIATION.md).
+Coverage of everything else was last measured in [DOC_CODE_RECONCILIATION](mindmap/quality/DOC_CODE_RECONCILIATION.md), a frozen snapshot of the code at `e5c598a` (300 route registrations, 33 screens, 336 exported domain rules); it is not regenerated.
 
 ## H. Critical failure and recovery flows
 

@@ -13,7 +13,7 @@ Supporting documents specialize (current homes; see the [canonical set](../INDEX
 - UI/UX (`docs/experience/UI_UX_DESIGN_SYSTEM.md`) = visual/interaction;
 - SECURITY (`docs/quality/SECURITY.md`) = security/privacy/AI/assessment;
 - TESTING (`docs/quality/TESTING.md`) = verification;
-- FEATURE_REGISTRY (`docs/registries/`) = features; the generated feature catalog (`docs/mindmap/catalog/FEATURE_CATALOG.md`) = the decomposition and status;
+- FEATURE_REGISTRY (`docs/registries/`) = features; current implementation status comes from source and tests at the commit under review. The feature catalog (`docs/mindmap/catalog/FEATURE_CATALOG.md`) is a frozen snapshot of the code at `e5c598a`, 2026-12-21: a dated decomposition, not a current status owner;
 - APP_FLOW and JOURNEY_REGISTRY (`docs/experience/`) = application journeys;
 - WORKFLOWS_AND_BUSINESS_RULES = behavioral corpus, now the second half of `docs/registries/BUSINESS_RULE_REGISTRY.md`;
 - IMPLEMENTATION_PLAN = execution order, now a section of this file; live work items are in `IMPLEMENTATION_TRACKER.md`;
@@ -182,11 +182,11 @@ Feature status is four independent dimensions. The model below is the target int
 | Dimension | Target values | Existing source and limitation |
 | --- | --- | --- |
 | Requirement maturity | `PROPOSED`, `DRAFT`, `APPROVED`, `REJECTED`, `SUPERSEDED` | SSOT and approved product/feature contracts. Approval is scoped and explicit; there is not yet one normalized field on every feature. |
-| Implementation | `NOT_STARTED`, `IN_PROGRESS`, `PARTIAL`, `IMPLEMENTED`, `NOT_APPLICABLE` | As-built source evidence and the generated feature catalogue. FEATURE_REGISTRY owns identity/dependencies, not implementation status. |
-| Verification | `UNTESTED`, `PARTIALLY_VERIFIED`, `VERIFIED`, `FAILED`, `BLOCKED` | TESTING and generated catalog classifications. Preserve `ASSERTION_VERIFIED` / `VERIFIED`, `PATH_LEVEL`, `NOT_RUN`, `FAILING`, and `UNKNOWN` as distinct evidence states. |
+| Implementation | `NOT_STARTED`, `IN_PROGRESS`, `PARTIAL`, `IMPLEMENTED`, `NOT_APPLICABLE` | As-built source evidence at the commit under review. The feature catalogue is a frozen snapshot of the code at `e5c598a`, 2026-12-21, usable only as a dated reference. FEATURE_REGISTRY owns identity/dependencies, not implementation status. |
+| Verification | `UNTESTED`, `PARTIALLY_VERIFIED`, `VERIFIED`, `FAILED`, `BLOCKED` | TESTING and the exact test run for the commit (the catalogue's classifications are a frozen snapshot of the code at `e5c598a`, 2026-12-21). Preserve `ASSERTION_VERIFIED` / `VERIFIED`, `PATH_LEVEL`, `NOT_RUN`, `FAILING`, and `UNKNOWN` as distinct evidence states. |
 | Release readiness | `BLOCKED`, `ELIGIBLE`, `RELEASED`, `WITHDRAWN` | Requires explicit release criteria, approvals, and environment-specific deployment evidence. No current document is a complete normalized per-feature release register. |
 
-Existing feature lifecycle labels (`PLANNED`, `IN DEVELOPMENT`, `IMPLEMENTED`, `VERIFIED`, `RELEASED`) and side states (`BLOCKED`, `DEPRECATED`, `REJECTED`) are retained. IMPLEMENTATION_TRACKER has task statuses (`DISCOVERED` through `REQUIRES_APPROVAL`); the generated catalogue separately reports implementation and verification. These vocabularies must not be conflated or bulk-replaced.
+Existing feature lifecycle labels (`PLANNED`, `IN DEVELOPMENT`, `IMPLEMENTED`, `VERIFIED`, `RELEASED`) and side states (`BLOCKED`, `DEPRECATED`, `REJECTED`) are retained. IMPLEMENTATION_TRACKER has task statuses (`DISCOVERED` through `REQUIRES_APPROVAL`); the frozen catalogue snapshot separately reported implementation and verification at `e5c598a`. These vocabularies must not be conflated or bulk-replaced.
 
 Status invariants:
 
