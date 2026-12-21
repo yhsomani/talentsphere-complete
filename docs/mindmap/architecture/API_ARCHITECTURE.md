@@ -38,7 +38,7 @@
 | UNAUTHORIZED | 3 | 3 |
 | VALIDATION_FAILED | 21 | 26 |
 
-Full list with route and line: nodes `ERR-*` in [master graph](../master/MASTER_PROJECT_GRAPH.json) and in the [feature inventory](../features/COMPLETE_FEATURE_INVENTORY.json) (level NANO-FEATURE).
+Full list with route and line: nodes `ERR-*` in master graph (removed 2026-12-21) and in the feature inventory (removed 2026-12-21) (level NANO-FEATURE).
 
 ## 3. Endpoint inventory
 

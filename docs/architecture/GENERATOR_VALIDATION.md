@@ -4,7 +4,7 @@
 
 **Generated:** 2026-12-21T11:05:36Z
 **Source commit:** `10e3a7c308f85913400ffe8c18e27408bcec2808`
-**Source graph:** [`../mindmap/master/MASTER_PROJECT_GRAPH.json`](../mindmap/master/MASTER_PROJECT_GRAPH.json)
+**Source graph:** `../mindmap/master/MASTER_PROJECT_GRAPH.json` (removed 2026-12-21)
 
 The Markdown-only architecture map generator completed successfully.
 

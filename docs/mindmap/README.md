@@ -12,29 +12,29 @@ Start with [`master/MASTER_PROJECT_MINDMAP.md`](master/MASTER_PROJECT_MINDMAP.md
 | --- | --- |
 | `master/MASTER_PROJECT_MINDMAP.md` | **Master mind map (Mermaid)**: 20 branches in three zones, legend, type-level cross-connection graph, module table; diagram source is embedded in this document |
 | `master/MASTER_PROJECT_DIAGRAMS.md` | Mermaid only: hub/zone overview flowchart, cross-connection chain, and one detail mind map per branch (every item, with status emoji) |
-| `master/MASTER_PROJECT_GRAPH.json` | **The master graph, the one canonical dataset**: 2,981 code and documentation nodes and 7,846 typed edges, plus the feature-hierarchy layer that the former `catalog.py` added (nodes and edges with `layer: feature-hierarchy`; counts in `catalog/GRAPH_VALIDATION.md`), and the document-structure layer that the former `docgraph.py` added (frozen at `e5c598a`; it no longer tracks new or changed Markdown files) (`DOC` and `SEC` nodes for every tracked Markdown file and heading, with `CONTAINS`, `NEXT_SECTION`, `LINKS_TO`, `DEFINES` and `REFERENCES` edges carrying `layer: document-structure`, a source file and a line; it asserts no authority, lifecycle, supersession or conflict, which stay in the prose registers) |
+| `master/MASTER_PROJECT_GRAPH.json` | Removed on 2026-12-21 (owner request). It was the canonical dataset behind every page here: 2,981 code and documentation nodes and 7,846 typed edges, plus the feature-hierarchy and document-structure layers |
 | `master/MASTER_PROJECT_GRAPH.dot` | The code and documentation graph for Graphviz (without the feature-hierarchy layer) |
 | `catalog/` | **Feature catalog**: hierarchy PROJECT → APPLICATION → MODULE → MAJOR → MINOR → SUB → SMALL → TINY → NANO, one file per application (split into parts when large) with a section, Mermaid maps and a row per node for every module, plus journey, data-flow, API dependency, database, state, test-traceability and validation views, all generated from the graph at `e5c598a` |
-| `master/ID_LEDGER.json` | Logical key → stable ID for every generated node; IDs are never renumbered or reused |
-| `journeys/USER_JOURNEYS.md` / `.json` | Personas, navigation sets, 145 e2e-derived journeys with run results, 28 documented target journeys |
-| `features/COMPLETE_FEATURE_INVENTORY.json` | Hierarchy with parent IDs, status, evidence, business rules |
+| `master/ID_LEDGER.json` | Removed on 2026-12-21 (owner request). It mapped each logical key to its stable ID |
+| `journeys/USER_JOURNEYS.md` | Personas, navigation sets, 145 e2e-derived journeys with run results, 28 documented target journeys (the companion `.json` was removed on 2026-12-21) |
+| `features/COMPLETE_FEATURE_INVENTORY.json` | Removed on 2026-12-21 (owner request). It held the shallow hierarchy with parent IDs, status, evidence and business rules |
 | `ui/SCREEN_INTERACTION_INVENTORY.md` | Screens, components, interactions, navigation |
 | `architecture/` | Frontend, backend/infra, API (all 300 endpoints), dependency graph, per-module subgraphs |
 | `data/` | Database entity map, end-to-end data flows, state machines |
-| `quality/` | Implementation gaps, test coverage map with execution results, documentation-vs-code reconciliation, traceability matrix (CSV), `EXECUTION_RESULTS.json` |
+| `quality/` | Implementation gaps, test coverage map with execution results, documentation-vs-code reconciliation (the traceability matrix CSV and `EXECUTION_RESULTS.json` were removed on 2026-12-21) |
 | `DOCUMENTATION_MAP.md` | Which document tree owns what (code, SSOT, `docs/` and its blueprint, archive and history), and where they overlap |
-| `evidence/` | Evidence register (CSV + summary) |
+| `evidence/` | Evidence register summary (the full CSV was removed on 2026-12-21) |
 | `VALIDATION_REPORT.md`, `FINAL_REPORT.md` | Phase 9–10 checks and computed totals |
 
 ## ID system
 
 `PROJ ROLE JOUR MOD FEAT API SCR COMP INT ERR RULE SCH SVC DB STATE TEST EXT INFRA` for generated nodes, plus the project's own registry IDs `F-` (features), `J-` (journeys) and `BR-` (business rules) for documented entities, so a documented feature has exactly one ID everywhere.
 
-Generated IDs were **stable across runs**: the former `enrich.py` kept `master/ID_LEDGER.json`, which maps each node's logical key (type, name, defining file, and an ordinal when the same triple repeats) to its ID. A new entity got the next free number for its prefix; a removed entity's ID was retired and never reused. The ledger is frozen with the snapshot at `e5c598a`; IDs in it stay valid as references to that commit.
+Generated IDs were **stable across runs**: the former `enrich.py` kept `master/ID_LEDGER.json`, which maps each node's logical key (type, name, defining file, and an ordinal when the same triple repeats) to its ID. A new entity got the next free number for its prefix; a removed entity's ID was retired and never reused. The ledger was removed on 2026-12-21; the IDs printed in these pages stay valid as references to the code at `e5c598a`.
 
 ## Hierarchy levels used
 
-The deep feature hierarchy (MAJOR to NANO, prefixes `MIN SUB SML TNY NANO FLOW APP`) is defined in [`catalog/FEATURE_CATALOG.md`](catalog/FEATURE_CATALOG.md). The older, shallower inventory below is kept in `features/COMPLETE_FEATURE_INVENTORY.json`:
+The deep feature hierarchy (MAJOR to NANO, prefixes `MIN SUB SML TNY NANO FLOW APP`) is defined in [`catalog/FEATURE_CATALOG.md`](catalog/FEATURE_CATALOG.md). The older, shallower inventory below was kept in `features/COMPLETE_FEATURE_INVENTORY.json` (removed on 2026-12-21):
 
 APPLICATION → MODULE (API module) → FEATURE (resource group, shared component, job kind) → SUB-FEATURE (endpoint, screen) → MICRO-FEATURE (UI interaction) → NANO-FEATURE (error branch). Business rules (exported domain functions) hang off domain modules and are linked by `CALLS` edges. Deeper levels (action, interaction, system response) are carried by the interaction's `handler`/`event` properties and the error branch; there is no separate evidence for finer nodes.
 
@@ -55,5 +55,5 @@ See [FINAL_REPORT](FINAL_REPORT.md) "Known limitations".
 There is no regeneration step, and none may be added ([GOVERNANCE.md §2](../governance/GOVERNANCE.md#documentation-is-authored-by-hand-no-generators)).
 
 - For current facts, read the code and the hand-maintained documents ([ARCHITECTURE.md](../ARCHITECTURE.md), [API_CONTRACTS.md](../engineering/API_CONTRACTS.md), [DATABASE.md](../engineering/DATABASE.md), [TESTING.md](../quality/TESTING.md)).
-- When a passage here is found wrong, verify the fact against the source and correct it by hand with a date, or mark it stale; do not change the frozen JSON, CSV or ledger files, which are machine data from `e5c598a`.
+- When a passage here is found wrong, verify the fact against the source and correct it by hand with a date, or mark it stale. The graph JSON, ledger and CSV files were removed on 2026-12-21; only `master/MASTER_PROJECT_GRAPH.dot` remains as frozen machine data.
 - The test results recorded here are the `dd1a8cb` run described in [TESTING.md](../quality/TESTING.md); newer runs are recorded there, not here.

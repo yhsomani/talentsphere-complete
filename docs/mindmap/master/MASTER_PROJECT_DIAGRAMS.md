@@ -1,6 +1,6 @@
 # Master Diagrams (Mermaid)
 
-The master mind map as Mermaid only, generated from the graph by `tools/mermaid_master.py`. Every item is a node or a count of nodes in [`MASTER_PROJECT_GRAPH.json`](MASTER_PROJECT_GRAPH.json).
+The master mind map as Mermaid only, generated from the graph by `tools/mermaid_master.py`. Every item is a node or a count of nodes in `MASTER_PROJECT_GRAPH.json` (removed 2026-12-21).
 
 - **Master mind map** (20 branches, sub-branches): embedded in section 2 of [`MASTER_PROJECT_MINDMAP.md`](MASTER_PROJECT_MINDMAP.md).
 - **One detail mind map per branch** (every item, with status): section 3 below.
@@ -195,7 +195,7 @@ mindmap
 
 ### Branch 04: Complete Feature Hierarchy
 
-Detail file: [`features/COMPLETE_FEATURE_INVENTORY.json`](../features/COMPLETE_FEATURE_INVENTORY.json)
+Detail file: `features/COMPLETE_FEATURE_INVENTORY.json` (removed 2026-12-21)
 
 ```mermaid
 mindmap

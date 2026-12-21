@@ -37,7 +37,7 @@ Accuracy labels used here: **VERIFIED** (read in code and, where stated, exercis
 | Migration history guard | `node --test scripts/tests/migration-integrity.test.mjs` | 5 / 5 passed |
 | Browser and API end to end | `playwright test` (Chromium) | 273 / 273 passed |
 
-These prove the code at that commit builds and its tests pass. They do not prove a deployment, live email or live Stripe behaviour (both ran against test doubles), contrast or screen-reader accessibility, or behaviour under load. Per-file results are in [`mindmap/quality/EXECUTION_RESULTS.json`](../mindmap/quality/EXECUTION_RESULTS.json).
+These prove the code at that commit builds and its tests pass. They do not prove a deployment, live email or live Stripe behaviour (both ran against test doubles), contrast or screen-reader accessibility, or behaviour under load. Per-file results are in `mindmap/quality/EXECUTION_RESULTS.json` (removed 2026-12-21).
 
 **Limits.** The clone is shallow (about 105 commits), so older commit hashes cited in documents (`9b3032f`, `eb166ea`) could not be resolved locally. Very large archive and blueprint files were sampled (status banner and section table), not read line by line. SSOT.md (690 KB) was read by section.
 

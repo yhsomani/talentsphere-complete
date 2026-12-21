@@ -2,7 +2,7 @@
 
 > **Frozen snapshot of 2026-12-21 (code at `e5c598a`, test results from `dd1a8cb`; no application code changed between them), maintained by hand.** Produced by a documentation generator that was removed on 2026-12-21; it is not regenerated. Verify against the source before relying on it, and correct a passage by hand ([GOVERNANCE.md §2](../../governance/GOVERNANCE.md#documentation-is-authored-by-hand-no-generators)).
 
-The complete feature hierarchy of TalentSphere, generated from source at commit `e5c598a` by the former `catalog.py` generator (removed on 2026-12-21) (test results measured at `dd1a8cb`). Every row below is a node in the one canonical dataset, [`master/MASTER_PROJECT_GRAPH.json`](../master/MASTER_PROJECT_GRAPH.json); every view in this folder is generated from it. It is a frozen snapshot: correct a row by hand after verifying it against the source.
+The complete feature hierarchy of TalentSphere, generated from source at commit `e5c598a` by the former `catalog.py` generator (removed on 2026-12-21) (test results measured at `dd1a8cb`). Every row below is a node in the one canonical dataset, `master/MASTER_PROJECT_GRAPH.json` (removed 2026-12-21); every view in this folder is generated from it. It is a frozen snapshot: correct a row by hand after verifying it against the source.
 
 ## Levels
 
@@ -30,7 +30,7 @@ A level is used only where the source shows something at that level, so some bra
 | FAILING | The matching test file has failures | 0 |
 | UNKNOWN | No test evidence found | 900 |
 
-Statuses are implementation statuses from source (IMPLEMENTED, PARTIALLY_IMPLEMENTED, NOT_IMPLEMENTED, BROKEN, DEPRECATED, UNKNOWN). Test results come from `quality/EXECUTION_RESULTS.json` (commit `dd1a8cb`); a test added after that commit counts as NOT_RUN or UNKNOWN.
+Statuses are implementation statuses from source (IMPLEMENTED, PARTIALLY_IMPLEMENTED, NOT_IMPLEMENTED, BROKEN, DEPRECATED, UNKNOWN). Test results come from `quality/EXECUTION_RESULTS.json` (removed 2026-12-21) (commit `dd1a8cb`); a test added after that commit counts as NOT_RUN or UNKNOWN.
 
 ## Map (to module level)
 

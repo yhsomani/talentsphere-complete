@@ -1,6 +1,6 @@
 # TalentSphere — Complete 11-Level Architecture Hierarchy (`L0`–`L10`)
 
-**Source basis:** [`../SSOT.md`](../SSOT.md) (v6.3), [`../ARCHITECTURE.md`](../ARCHITECTURE.md), [`../registries/FEATURE_REGISTRY.md`](../registries/FEATURE_REGISTRY.md), [`../registries/BUSINESS_RULE_REGISTRY.md`](../registries/BUSINESS_RULE_REGISTRY.md), [`../experience/JOURNEY_REGISTRY.md`](../experience/JOURNEY_REGISTRY.md), [`../governance/IDENTIFIER_CROSSWALK.md`](../governance/IDENTIFIER_CROSSWALK.md), [`../mindmap/master/MASTER_PROJECT_GRAPH.json`](../mindmap/master/MASTER_PROJECT_GRAPH.json), [`../mindmap/quality/EXECUTION_RESULTS.json`](../mindmap/quality/EXECUTION_RESULTS.json).
+**Source basis:** [`../SSOT.md`](../SSOT.md) (v6.3), [`../ARCHITECTURE.md`](../ARCHITECTURE.md), [`../registries/FEATURE_REGISTRY.md`](../registries/FEATURE_REGISTRY.md), [`../registries/BUSINESS_RULE_REGISTRY.md`](../registries/BUSINESS_RULE_REGISTRY.md), [`../experience/JOURNEY_REGISTRY.md`](../experience/JOURNEY_REGISTRY.md), [`../governance/IDENTIFIER_CROSSWALK.md`](../governance/IDENTIFIER_CROSSWALK.md), `../mindmap/master/MASTER_PROJECT_GRAPH.json` (removed 2026-12-21), `../mindmap/quality/EXECUTION_RESULTS.json` (removed 2026-12-21).
 
 ---
 
@@ -51,7 +51,7 @@ flowchart TB
 | `L2` | `SUBDOMAIN` | `30` logical subdomains under `D1`..`D10` | `SD-D1-01`..`SD-D10-04` (local structural ID) |
 | `L3` | `CAPABILITY` | `55` cohesive capabilities under `SD-*` | `CAP-D1-01`..`CAP-D10-09` (local structural ID) |
 | `L4` | `FEATURE` | All `173` canonical features (`63 VERIFIED`, `7 CONFLICTED`, `98 DOCUMENTED`, `5 PROPOSED`) | `F-01`..`F-173` (`FEATURE_REGISTRY.md`) |
-| `L5` | `SUBFEATURE` | Functional slices grounded in `SSOT.md` §9 & `MASTER_PROJECT_GRAPH.json` (`FEAT`: `258` / `MIN`: `480`) | `SF-*` (local structural ID) |
+| `L5` | `SUBFEATURE` | Functional slices grounded in `SSOT.md` §9 & `MASTER_PROJECT_GRAPH.json` (removed 2026-12-21) (`FEAT`: `258` / `MIN`: `480`) | `SF-*` (local structural ID) |
 | `L6` | `MICRO_FEATURE` | Concrete endpoint/UI/worker concerns (`MIN`: `480` / `SUB`: `1,295`) | `MF-*` (local structural ID) |
 | `L7` | `NANO_FEATURE` | Field constraints, error branches, state rules, UI bindings (`SML`: `1,148` / `TNY`: `878` / `NANO`: `2,646`; excludes raw Markdown `SEC`: `10,909`) | `NF-*` (local structural ID) |
 | `L8` | `DETAILED_SPECIFICATION` | `248` `BR-*`, `8` `MIG-*`, `66` `WF-*`, `25` `WIT-*`, `28` `J-*`, Zod schemas (`packages/contracts`), SQL specs | `BR-*`, `MIG-*`, `WF-*`, `WIT-*`, `J-*`, `SPEC-*` |
@@ -173,7 +173,7 @@ This taxonomy is the **single authoritative structural spine** consumed across [
 
 ## 3. `L5` Subfeatures → `L6` Micro-Features → `L7` Nano-Features
 
-Source-grounded decomposition extracted from [`../mindmap/master/MASTER_PROJECT_GRAPH.json`](../mindmap/master/MASTER_PROJECT_GRAPH.json) (`FEAT`: `258`, `MIN`: `480`, `SUB`: `1,295`, `SML`: `1,148`, `TNY`: `878`, `NANO`: `2,646`; raw Markdown `SEC` nodes [`10,909`] excluded) and verified against `apps/`, `packages/`, and `supabase/migrations/`.
+Source-grounded decomposition extracted from `../mindmap/master/MASTER_PROJECT_GRAPH.json` (removed 2026-12-21) (`FEAT`: `258`, `MIN`: `480`, `SUB`: `1,295`, `SML`: `1,148`, `TNY`: `878`, `NANO`: `2,646`; raw Markdown `SEC` nodes [`10,909`] excluded) and verified against `apps/`, `packages/`, and `supabase/migrations/`.
 
 | Domain / `L4` Feature | `L5` Subfeatures (`SF-*`) | `L6` Micro-Features (`MF-*`) | `L7` Nano-Features (`NF-*`) | Source Basis (`MASTER_PROJECT_GRAPH` / Code) | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -581,4 +581,4 @@ Preserves exact two-digit labels for `BR-01`–`BR-35` (35 rules, per `C-9` and 
 ## 6. `L9` Implementation & `L10` Verification Rollup
 
 - **`L9` Implementation (`APP-*`, `PKG-*`, `IMPL-*`, `DB-*`):** Full inventory of `3` apps (`apps/web`, `apps/api`, `apps/worker`), `6` workspace packages (`config`, `contracts`, `domain`, `observability`, `testing`, `ui`), `33` web pages, `34` `*-routes.ts` + `server.ts` + `billing-stripe.ts`, `25` `storage/*.ts`, `180` `DURABLE_ROUTES` / `12` `STATELESS_ROUTES` / `121` `PARKED_ROUTES` across `9` keys, and `118` unique DB tables (`119` `CREATE TABLE` statements) across `68` migrations is documented in [`TECHNICAL_AND_DATA.md`](TECHNICAL_AND_DATA.md).
-- **`L10` Verification (`TEST-*`, `CI-*`, `GAP-*`, `SSOT-GAP-*`, `T-*`):** The dated graph snapshot records `312` `.test/.spec` files + `5` suite helpers + `5` `tests/helpers/` + `10` root (`332` total under `tests/`), `7` `scripts/tests/`, `EXECUTION_RESULTS.json` (`05ef130b`; the file now records `dd1a8cb`, 2026-12-21), `10` `.github/workflows/*.yml`, `161` `GAP_REGISTER` rows, `38` `SSOT GAP-*` rows and `99` `T-*` entries. The current tracker contains `100` items (`T-001`–`T-100`); the dated graph inventory is documented in [`VERIFICATION_AND_GAPS.md`](VERIFICATION_AND_GAPS.md).
+- **`L10` Verification (`TEST-*`, `CI-*`, `GAP-*`, `SSOT-GAP-*`, `T-*`):** The dated graph snapshot records `312` `.test/.spec` files + `5` suite helpers + `5` `tests/helpers/` + `10` root (`332` total under `tests/`), `7` `scripts/tests/`, `EXECUTION_RESULTS.json` (removed 2026-12-21) (`05ef130b`; the file last recorded `dd1a8cb` before its removal, 2026-12-21), `10` `.github/workflows/*.yml`, `161` `GAP_REGISTER` rows, `38` `SSOT GAP-*` rows and `99` `T-*` entries. The current tracker contains `100` items (`T-001`–`T-100`); the dated graph inventory is documented in [`VERIFICATION_AND_GAPS.md`](VERIFICATION_AND_GAPS.md).

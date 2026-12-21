@@ -12,16 +12,16 @@
 
 ## Machine-readable datasets retained by exception
 
-These files are not human documentation or standalone rendered diagrams. They are frozen machine data (graph, stable-ID ledger, inventories, execution evidence) from the documentation generators that were removed on 2026-12-21 ([GOVERNANCE.md §2](GOVERNANCE.md#documentation-is-authored-by-hand-no-generators)); no tool or test reads them any more. They are kept because the frozen snapshot pages cite them; removing one is an owner decision.
+These files are not human documentation or standalone rendered diagrams. They are frozen machine data (graph, stable-ID ledger, inventories, execution evidence) from the documentation generators that were removed on 2026-12-21 ([GOVERNANCE.md §2](GOVERNANCE.md#documentation-is-authored-by-hand-no-generators)); no tool or test reads them any more. On owner request (2026-12-21) the mind-map datasets were removed; `knowledge_graph.json` remains. Removals are recorded in [`../archive/REMOVED_FILES.md`](../archive/REMOVED_FILES.md) section 10.
 
 | Dataset | Role | Consumers | State |
 | --- | --- | --- | --- |
-| `../mindmap/master/MASTER_PROJECT_GRAPH.json` | Canonical graph and evidence dataset | none since 2026-12-21 (generators and their tests removed) | Retained exception; Critical migration risk |
-| `../mindmap/master/ID_LEDGER.json` | Stable logical-key to ID ledger | none since 2026-12-21 | Retained exception; Critical migration risk |
+| `../mindmap/master/MASTER_PROJECT_GRAPH.json` | Canonical graph and evidence dataset | none | Removed 2026-12-21 (owner request) |
+| `../mindmap/master/ID_LEDGER.json` | Stable logical-key to ID ledger | none | Removed 2026-12-21 (owner request) |
 | `../architecture/knowledge_graph.json` | Architecture projection generated from source graph | none since 2026-12-21 | Retained temporarily for source audit; standalone explorer removed |
-| `../mindmap/features/COMPLETE_FEATURE_INVENTORY.json` | Structured feature inventory | none since 2026-12-21 | Retained exception; expand Markdown catalog before retirement |
-| `../mindmap/journeys/USER_JOURNEYS.json` | Detailed journey evidence | none since 2026-12-21 | Retained exception; expand Markdown journey record before retirement |
-| `../mindmap/quality/EXECUTION_RESULTS.json` | Per-file execution evidence snapshot | none since 2026-12-21 | Retained exception; publish a current-head Markdown ledger first |
+| `../mindmap/features/COMPLETE_FEATURE_INVENTORY.json` | Structured feature inventory | none | Removed 2026-12-21 (owner request) |
+| `../mindmap/journeys/USER_JOURNEYS.json` | Detailed journey evidence | none | Removed 2026-12-21 (owner request) |
+| `../mindmap/quality/EXECUTION_RESULTS.json` | Per-file execution evidence snapshot | none | Removed 2026-12-21 (owner request); the current-head ledger is `docs/quality/TESTING.md` |
 
 ## Reference migration rules
 

@@ -1,6 +1,6 @@
 # TalentSphere — Verification Inventory & Gap Register
 
-**Source basis:** [`../mindmap/quality/EXECUTION_RESULTS.json`](../mindmap/quality/EXECUTION_RESULTS.json) (commit `05ef130b55b240e3dc4ff8765eb5cdd60847e2ed`, 2026-12-17; the linked file was regenerated on 2026-12-21 and now records `dd1a8cb`: 1,880 Vitest, 118 PG and 361 E2E passed. The figures in this view remain the `05ef130b` snapshot), [`../governance/GAP_REGISTER.md`](../governance/GAP_REGISTER.md) (`161` rows), [`../SSOT.md`](../SSOT.md) §24 (`38` `SSOT GAP-*` rows), [`../governance/IMPLEMENTATION_TRACKER.md`](../governance/IMPLEMENTATION_TRACKER.md) (the `05ef130b` graph snapshot contains 99 T rows; the current tracker at `eaa26ad` contains 100, T-001..T-100), [`../quality/TESTING.md`](../quality/TESTING.md), [`.github/workflows/`](../../.github/workflows/ci.yml).
+**Source basis:** `../mindmap/quality/EXECUTION_RESULTS.json` (removed 2026-12-21) (commit `05ef130b55b240e3dc4ff8765eb5cdd60847e2ed`, 2026-12-17; the file was regenerated on 2026-12-21 to record `dd1a8cb` and removed the same day: 1,880 Vitest, 118 PG and 361 E2E passed. The figures in this view remain the `05ef130b` snapshot), [`../governance/GAP_REGISTER.md`](../governance/GAP_REGISTER.md) (`161` rows), [`../SSOT.md`](../SSOT.md) §24 (`38` `SSOT GAP-*` rows), [`../governance/IMPLEMENTATION_TRACKER.md`](../governance/IMPLEMENTATION_TRACKER.md) (the `05ef130b` graph snapshot contains 99 T rows; the current tracker at `eaa26ad` contains 100, T-001..T-100), [`../quality/TESTING.md`](../quality/TESTING.md), [`.github/workflows/`](../../.github/workflows/ci.yml).
 
 ---
 
@@ -43,7 +43,7 @@ flowchart LR
 | **Total under `tests/`** | **312** | **20** | **332** | — | Exact filesystem count |
 | `scripts/tests/` | 7 (`4` `.mjs`, `3` `.py`) | 0 | 7 | `node --test` / `python` | `architecture-rules.test.mjs`, `migration-integrity.test.mjs`, `verify-{claude,gateway}-fallback-artifact.test.mjs`, `test_{docgraph,docs_governance,mindmap_durability}.py` |
 
-### 1.2 Latest Execution Baseline (`EXECUTION_RESULTS.json`, Commit `05ef130b`, 2026-12-17)
+### 1.2 Latest Execution Baseline (`EXECUTION_RESULTS.json` (removed 2026-12-21), Commit `05ef130b`, 2026-12-17)
 
 Executed in a throwaway copy of tracked files at `05ef130b55b240e3dc4ff8765eb5cdd60847e2ed` (note: `vitest-pg` requires `TEST_DATABASE_URL` in CI and is `NOT RUN` locally without a disposable PostgreSQL DB):
 
@@ -54,7 +54,7 @@ Executed in a throwaway copy of tracked files at `05ef130b55b240e3dc4ff8765eb5cd
 | `vitest run` (`tests/unit`, `tests/integration`, `tests/security`) | 193 | 1,831 | 0 | 0 | `VERIFIED` |
 | `vitest run --config vitest.pg.config.ts` (`tests/pg`) | 35 | 117 | 0 | 0 | `VERIFIED` (CI / PG 16) |
 | `playwright test --trace off` (`tests/e2e`, `STORAGE=memory`) | 75 | 347 | 0 | 0 | `VERIFIED` (memory mode) |
-| **Total measured test files in `EXECUTION_RESULTS.json`** | **303** | **2,295** | **0** | **0** | `VERIFIED` (`05ef130b`) |
+| **Total measured test files in `EXECUTION_RESULTS.json` (removed 2026-12-21)** | **303** | **2,295** | **0** | **0** | `VERIFIED` (`05ef130b`) |
 
 ---
 

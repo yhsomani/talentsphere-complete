@@ -932,3 +932,19 @@ The owner ruled on 2026-12-21 that no script may generate, rewrite or synchroniz
 | `scripts/tests/test_mindmap_durability.py` | Required the committed graph to be regenerated whenever `apps/api/src/durability.ts` changed |
 
 Kept, because they only read and validate: `scripts/docs_governance.py`, `scripts/documentation_integrity.py` and `scripts/validate-agent-governance.mjs`.
+
+## 10. Mind-map data files removed on 2026-12-21 (owner request)
+
+After the generators were removed (section 9), the owner asked for the frozen machine-readable mind-map data to be removed too. Nothing read these files: no code, test, script or CI step. The Markdown pages of `docs/mindmap/` stay; where they linked to one of these files, the link became plain text marked "(removed 2026-12-21)". Restore any file with `git checkout d0eef79 -- <path>`.
+
+| Former path | What it held |
+|---|---|
+| `docs/mindmap/master/MASTER_PROJECT_GRAPH.json` | The canonical graph (about 26 MB): code, documentation, feature-hierarchy and document-structure nodes and edges at `e5c598a` |
+| `docs/mindmap/master/ID_LEDGER.json` | Logical key to stable ID for every generated node |
+| `docs/mindmap/features/COMPLETE_FEATURE_INVENTORY.json` | Shallow feature hierarchy with parent IDs, status, evidence and business rules |
+| `docs/mindmap/journeys/USER_JOURNEYS.json` | Full step lists, API paths and entry points of the e2e-derived journeys |
+| `docs/mindmap/quality/EXECUTION_RESULTS.json` | Per-file results of the `dd1a8cb` test run (the run itself is recorded in `docs/quality/TESTING.md`) |
+| `docs/mindmap/evidence/EVIDENCE_REGISTER.csv` | One row per node: id, type, name, file, symbol, status, confidence, linked tests |
+| `docs/mindmap/quality/TRACEABILITY_MATRIX.csv` | Journey to feature, screen, API, rule, database and test associations |
+
+Not removed: `docs/mindmap/master/MASTER_PROJECT_GRAPH.dot` (Graphviz data, not JSON or CSV) and `docs/architecture/knowledge_graph.json` (the architecture projection).
