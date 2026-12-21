@@ -360,3 +360,8 @@ Every suite was run locally; the exact commands and counts are in [TESTING.md, "
 ### Status
 
 **PARTIAL — release NOT READY.** The repository builds and its full automated suite passes locally at this commit, and two verified defects were fixed. Product acceptance, staging, live-provider evidence, branch protection and the owner decisions above remain open, as in §13–§14. Snapshot views derived earlier (for example `docs/architecture/VERIFICATION_AND_GAPS.md` and the generated mind map) still show GAP-272 as open until they are regenerated.
+
+### Follow-up (2026-12-21, after PR #400 merged at `dd1a8cb`)
+
+- The mind map was regenerated with the documented pipeline from a fresh throwaway-copy test run at `dd1a8cb` (Vitest 1,880, PostgreSQL 118, Playwright 361, all passed). Its validation report now passes 16/16, `scripts/tests/test_docgraph.py` passes, and `docs/architecture/VERIFICATION_AND_GAPS.md` shows GAP-272 as fixed (hand-updated row; that view's other figures stay at its `05ef130b` basis).
+- Agent instructions were corrected against source: `packages/domain/src/auth.ts` reads `TOKEN_SECRET` as well as the password work factor from `process.env`, and `pnpm lint` also runs the architecture-boundary check (root and `packages/domain` `AGENTS.md`, `README.md`). The mind-map generator's README text no longer says AGENTS.md forbids installs.

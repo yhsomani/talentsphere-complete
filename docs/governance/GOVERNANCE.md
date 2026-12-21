@@ -133,7 +133,7 @@ For a release-scoped feature, trace at minimum: feature ID → applicable journe
 
 A journey is release-verified only when its documented terminal outcome is exercised through the relevant user-facing flow, its critical alternate and failure/recovery paths are covered, persisted effects are asserted where applicable, and evidence identifies the exact commit and test run.
 
-The current generated `docs/mindmap/quality/TRACEABILITY_MATRIX.csv` links journeys, generated feature/screen/component/interaction/API/rule/service/database/test IDs. It has no functional-requirement or acceptance-criterion IDs; its rows are technical associations, not proof of requirement coverage. Its execution data is sourced from the dated `EXECUTION_RESULTS.json` snapshot (`e2fac96`, 2026-12-09), not a live test run. Preserve this limitation until a requirement/acceptance owner and source model are approved.
+The current generated `docs/mindmap/quality/TRACEABILITY_MATRIX.csv` links journeys, generated feature/screen/component/interaction/API/rule/service/database/test IDs. It has no functional-requirement or acceptance-criterion IDs; its rows are technical associations, not proof of requirement coverage. Its execution data is sourced from the dated `EXECUTION_RESULTS.json` snapshot (`dd1a8cb`, 2026-12-21; previously `05ef130`, 2026-12-17, and `e2fac96`, 2026-12-09), not a live test run. Preserve this limitation until a requirement/acceptance owner and source model are approved.
 
 ## 5. Status
 

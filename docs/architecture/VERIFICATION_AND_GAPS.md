@@ -1,6 +1,6 @@
 # TalentSphere — Verification Inventory & Gap Register
 
-**Source basis:** [`../mindmap/quality/EXECUTION_RESULTS.json`](../mindmap/quality/EXECUTION_RESULTS.json) (commit `05ef130b55b240e3dc4ff8765eb5cdd60847e2ed`, 2026-12-17), [`../governance/GAP_REGISTER.md`](../governance/GAP_REGISTER.md) (`161` rows), [`../SSOT.md`](../SSOT.md) §24 (`38` `SSOT GAP-*` rows), [`../governance/IMPLEMENTATION_TRACKER.md`](../governance/IMPLEMENTATION_TRACKER.md) (the `05ef130b` graph snapshot contains 99 T rows; the current tracker at `eaa26ad` contains 100, T-001..T-100), [`../quality/TESTING.md`](../quality/TESTING.md), [`.github/workflows/`](../../.github/workflows/ci.yml).
+**Source basis:** [`../mindmap/quality/EXECUTION_RESULTS.json`](../mindmap/quality/EXECUTION_RESULTS.json) (commit `05ef130b55b240e3dc4ff8765eb5cdd60847e2ed`, 2026-12-17; the linked file was regenerated on 2026-12-21 and now records `dd1a8cb`: 1,880 Vitest, 118 PG and 361 E2E passed. The figures in this view remain the `05ef130b` snapshot), [`../governance/GAP_REGISTER.md`](../governance/GAP_REGISTER.md) (`161` rows), [`../SSOT.md`](../SSOT.md) §24 (`38` `SSOT GAP-*` rows), [`../governance/IMPLEMENTATION_TRACKER.md`](../governance/IMPLEMENTATION_TRACKER.md) (the `05ef130b` graph snapshot contains 99 T rows; the current tracker at `eaa26ad` contains 100, T-001..T-100), [`../quality/TESTING.md`](../quality/TESTING.md), [`.github/workflows/`](../../.github/workflows/ci.yml).
 
 ---
 
@@ -11,7 +11,7 @@ flowchart LR
   Tests["Test Corpus: 312 .test/.spec + 5 suite helpers + 5 helpers + 10 root = 332 under tests/; 7 in scripts/tests/"]
   Exec["EXECUTION_RESULTS.json (05ef130b): 1,831 Vitest (193 files) + 117 PG (35 files) + 347 E2E (75 files) = 2,295 PASS"]
   CI["10 CI & Governance Workflows (.github/workflows/*.yml)"]
-  Gaps["161 GAP_REGISTER Rows (98 Closed/Fixed, 43 Partial, 12 Open/Owner, 3 Accepted, 5 Audit)"]
+  Gaps["161 GAP_REGISTER Rows (99 Closed/Fixed, 43 Partial, 11 Open/Owner, 3 Accepted, 5 Audit; GAP-272 hand-updated 2026-12-21)"]
   SsotGaps["38 SSOT GAP-* Rows (25 numeric collisions with GAP_REGISTER per C-23)"]
   Tracker["Graph snapshot 05ef130b: 99 T items (statuses shown are snapshot-only); current tracker at eaa26ad: 100 items T-001..T-100"]
   Blockers["Critical Open Blockers: GAP-263/T-085 Branch Ruleset, T-001 Brevo, T-004 Staging/Restore, GAP-045 Route Schemas, GAP-051/055 UI Gaps"]
@@ -113,9 +113,9 @@ Preserves exact [`../governance/GAP_REGISTER.md`](../governance/GAP_REGISTER.md)
 | 2.15 Gaps found by the round-2 reviews, 2026-12-01 | 8 | 3 | 2 | 3 | 0 | 0 |
 | 2.16 Gaps found by the engineering audit, 2026-12-02 | 8 | 7 | 1 | 0 | 0 | 0 |
 | 2.17 Verification of `main` at `6078e2e`, 2026-12-02 | 2 | 2 | 0 | 0 | 0 | 0 |
-| 2.18 Gaps found by the specialist council review, 2026-12-02 | 68 | 45 | 9 | 9 | 2 | 3 |
+| 2.18 Gaps found by the specialist council review, 2026-12-02 | 68 | 46 | 9 | 8 | 2 | 3 |
 | 4. Gaps closed by this audit (documentation only) | 9 | 9 | 0 | 0 | 0 | 0 |
-| **Total (`GAP_REGISTER.md`)** | **161** | **98** | **43** | **12** | **3** | **5** |
+| **Total (`GAP_REGISTER.md`)** | **161** | **99** | **43** | **11** | **3** | **5** |
 
 ### 4.2 Complete `GAP-*` Row Index (`161` Rows Across All Sections)
 
@@ -250,7 +250,7 @@ Preserves exact [`../governance/GAP_REGISTER.md`](../governance/GAP_REGISTER.md)
 | Gaps found by the specialist council review, 2026-12-02 | `GAP-269` | Medium | PARTIAL (draft path and Claude post-step verified on #255; the limit-messag | `IMPLEMENTED` (Partial) | There is no automatic reviewer when Codex is at its usage limit, so PRs can sit unreviewed |
 | Gaps found by the specialist council review, 2026-12-02 | `GAP-270` | Medium | PARTIAL. Not fixed by Claude on purpose: running Claude when Codex is merel | `IMPLEMENTED` (Partial) | Codex does not always answer an automatic `@codex review` on a ready PR, and Claude must n |
 | Gaps found by the specialist council review, 2026-12-02 | `GAP-271` | Low | VERIFIED (code and registry text read 2026-12-10; the intended rule is not  | `UNKNOWN` / Audit Row | The moderation appeal window is tagged with a business rule that says something else. `res |
-| Gaps found by the specialist council review, 2026-12-02 | `GAP-272` | Low | OPEN. Owner to update the README, or approve an agent edit of it. | `DOCUMENTED` (Open) | `deploy/oracle/README.md` is out of date against `deploy/oracle/compose.yaml`. Its limitat |
+| Gaps found by the specialist council review, 2026-12-02 | `GAP-272` | Low | FIXED 2026-12-21 (PR #400, row updated by hand after this view's `05ef130b` basis) | `VERIFIED` (Closed/Fixed) | `deploy/oracle/README.md` is out of date against `deploy/oracle/compose.yaml`. Its limitat |
 | Gaps found by the specialist council review, 2026-12-02 | `GAP-273` | Low | OPEN. Not edited: the registry is the canonical identity list and a phase c | `DOCUMENTED` (Open) | `FEATURE_REGISTRY.md` plans features before the features they depend on. A script over the |
 | Gaps found by the specialist council review, 2026-12-02 | `GAP-274` | Low | CLOSED | `VERIFIED` (Closed/Fixed) | Conflicting feature-status reading instructions (closed) |
 | Gaps found by the specialist council review, 2026-12-02 | `GAP-275` | Medium | PARTIAL 2026-12-12: added a reusable autonomous-engineering skill for the . | `IMPLEMENTED` (Partial) | No first-party end-to-end orchestrator coordinates product research, specialist engineerin |
