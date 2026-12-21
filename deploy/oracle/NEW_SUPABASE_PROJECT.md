@@ -54,7 +54,7 @@ application deployment by itself.
 - Test two users and two organizations against SQL authorization **and**
   the API, with direct Data API exposure assessed explicitly.
 - Configure and test transactional email for work-history confirmation.
-- Approve and implement legal deletion timeframes and scheduled erasure.
+- Approve the legal deletion timeframes. The scheduled erasure executor exists (ADR-044's hourly privacy sweep); the timeframes and counsel review remain owner decisions (ADR-024, issue #45).
 - Verify schema migrations, performance, encrypted backups, real restore,
   worker health and rollback on a nonproduction copy.
 - Do not enable paid billing or simulated interview scoring.

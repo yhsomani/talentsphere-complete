@@ -358,6 +358,8 @@ export interface BuildAppOverrides {
   objectStore?: ObjectStore;
   /** Replaces the scanner chosen by CLAMAV_HOST; null means no scanner. */
   malwareScanner?: MalwareScanner | null;
+  /** Receives the API's log lines instead of stdout (tests read them). */
+  logStream?: { write(line: string): void };
 }
 
 export async function buildApp(
@@ -388,6 +390,7 @@ export async function buildApp(
       level: env.LOG_LEVEL,
       redact: [...LOG_REDACT_PATHS],
       serializers: { req: serializeRequest },
+      ...(overrides.logStream ? { stream: overrides.logStream } : {}),
     },
     // GAP-008: a client id is kept only when short and plain, so it cannot forge log lines.
     genReqId: (req) => requestIdFrom(req.headers['x-request-id']),
@@ -637,7 +640,7 @@ export async function buildApp(
   // no stack. Only server faults (5xx) log at error, so an alert on error-level
   // logs means something is actually broken.
   const logRejected = (req: FastifyRequest, statusCode: number, code: string) =>
-    req.log.info({ reqId: req.id, statusCode, code }, 'API request rejected');
+    req.log.info({ statusCode, code }, 'API request rejected');
 
   app.setErrorHandler((error: Error, req: FastifyRequest, reply: FastifyReply) => {
     if (error instanceof ZodError) {
@@ -672,7 +675,7 @@ export async function buildApp(
       };
       const statusCode = statusMap[error.code] || 400;
       if (statusCode >= 500) {
-        req.log.error({ err: error, reqId: req.id }, 'API request failed');
+        req.log.error({ err: error }, 'API request failed');
       } else {
         logRejected(req, statusCode, error.code);
       }
@@ -693,7 +696,7 @@ export async function buildApp(
     const pluginStatus = (error as { statusCode?: unknown }).statusCode;
     if (typeof pluginStatus === 'number' && pluginStatus >= 400 && pluginStatus < 600) {
       if (pluginStatus >= 500) {
-        req.log.error({ err: error, reqId: req.id }, 'API request failed');
+        req.log.error({ err: error }, 'API request failed');
       } else {
         logRejected(
           req,
@@ -719,7 +722,7 @@ export async function buildApp(
     }
 
     // Default 500 Internal Error
-    req.log.error({ err: error, reqId: req.id }, 'API request failed');
+    req.log.error({ err: error }, 'API request failed');
     const errorBody: ErrorEnvelope = {
       error: {
         code: 'INTERNAL_SERVER_ERROR',
