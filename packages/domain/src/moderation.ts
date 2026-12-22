@@ -277,20 +277,6 @@ export function assertMayDecideAppeal(params: {
   }
 }
 
-/** The account status the sanctions still in force on a user call for. */
-export function accountStatusAfterAppeal(
-  remaining: Iterable<ModerationReport>,
-  userId: string
-): 'active' | 'suspended' | 'deactivated' {
-  let status: 'active' | 'suspended' = 'active';
-  for (const r of remaining) {
-    if (r.targetType !== 'user' || r.targetId !== userId || r.status !== 'resolved') continue;
-    if (r.actionTaken === 'user_banned') return 'deactivated';
-    if (r.actionTaken === 'user_suspended') status = 'suspended';
-  }
-  return status;
-}
-
 /**
  * Transitions a moderation report status following canonical lifecycle (BR-34):
  * pending -> under_review -> resolved / dismissed.
@@ -484,4 +470,44 @@ export function reviewModerationAppeal(
     decisionNotes: decisionNotes.trim(),
     updatedAt: now,
   };
+}
+
+export type SanctionedStatus = 'active' | 'suspended' | 'deactivated';
+
+const SANCTION: Partial<Record<ModerationAction, SanctionedStatus>> = {
+  user_suspended: 'suspended',
+  user_banned: 'deactivated',
+};
+const STRICTNESS: SanctionedStatus[] = ['active', 'suspended', 'deactivated'];
+
+/** The stricter of two account statuses, so a suspension never softens a ban. */
+export const stricterStatus = (a: SanctionedStatus, b: SanctionedStatus): SanctionedStatus =>
+  STRICTNESS.indexOf(a) >= STRICTNESS.indexOf(b) ? a : b;
+
+/** True for a decision that restricts an account, so that reversing it may restore one. */
+export const isAccountSanction = (report: Pick<ModerationReport, 'actionTaken'>): boolean =>
+  SANCTION[report.actionTaken] !== undefined;
+
+/**
+ * The status an account goes back to when one decision about it is reversed
+ * (GAP-296): only that decision is undone. What an administrator last set
+ * directly stands, and so does every other suspension or ban decided after it.
+ */
+export function accountStatusWithout(params: {
+  reversedReportId: string;
+  /** Every report about this account or its messages. */
+  reports: ModerationReport[];
+  /** The last status an administrator set directly, if any. */
+  lastAdminChange?: { status: SanctionedStatus; at: string };
+}): SanctionedStatus {
+  const { reversedReportId, reports, lastAdminChange } = params;
+  return reports
+    .filter(
+      (r) =>
+        r.id !== reversedReportId &&
+        r.status === 'resolved' &&
+        (!lastAdminChange || (r.resolvedAt ?? r.updatedAt) > lastAdminChange.at)
+    )
+    .map((r) => SANCTION[r.actionTaken] ?? 'active')
+    .reduce(stricterStatus, lastAdminChange?.status ?? 'active');
 }

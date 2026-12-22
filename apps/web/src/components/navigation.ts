@@ -53,27 +53,28 @@ const HIRING: NavItem[] = [
   messages,
 ];
 
-/** Used less often, but reachable by pointer everywhere (GAP-061). */
-const MORE: NavItem[] = [
-  { label: 'Portfolio', path: '/portfolio', testId: 'nav-portfolio' },
-  { label: 'Resumes', path: '/resumes', testId: 'nav-resumes' },
-  { label: 'Network', path: '/network', testId: 'nav-network' },
-  { label: 'Learning', path: '/learning', testId: 'nav-learning' },
-  { label: 'Challenges', path: '/assessments', testId: 'nav-assessments' },
-];
+/**
+ * Used less often, but reachable by pointer everywhere (GAP-061). Portfolio,
+ * Network, Learning and Challenges have pages but no entry here: they are not
+ * in the first release (ADR-051). Add them back when they are accepted.
+ */
+const MORE: NavItem[] = [{ label: 'Resumes', path: '/resumes', testId: 'nav-resumes' }];
 
 const ACCOUNT: NavItem[] = [
   { label: 'Profile', path: '/profile', testId: 'nav-profile' },
   { label: 'Settings', path: '/settings', testId: 'nav-settings' },
+  { label: 'Reports and decisions', path: '/reports', testId: 'nav-reports' },
 ];
 
 /**
- * A suspended or banned account reaches only its own profile: password, other
- * devices, export and deletion (K-14). The API refuses every other page.
+ * A suspended or banned account reaches only its own profile (password, other
+ * devices, export and deletion) and the decisions it may appeal (K-14). The API
+ * refuses every other page.
  */
 const RESTRICTED: NavItem[] = [
   dashboard,
   { label: 'Profile', path: '/profile', testId: 'nav-restricted-profile' },
+  { label: 'Reports and decisions', path: '/reports', testId: 'nav-restricted-reports' },
 ];
 
 export interface Destinations {
@@ -90,9 +91,11 @@ export function destinationsFor(who: {
   if (!who.signedIn) return { main: PUBLIC, more: [], account: [] };
   if (who.restricted) return { main: RESTRICTED, more: [], account: [] };
   const hiring = who.roles.some((r) => HIRING_ROLES.includes(r));
-  const more = who.roles.includes('platform_admin')
-    ? [...MORE, { label: 'Admin', path: '/admin', testId: 'nav-admin' }]
-    : MORE;
+  const admin = who.roles.includes('platform_admin');
+  const more = [...MORE];
+  if (admin || who.roles.includes('moderator'))
+    more.push({ label: 'Moderation', path: '/moderation', testId: 'nav-moderation' });
+  if (admin) more.push({ label: 'Admin', path: '/admin', testId: 'nav-admin' });
   return { main: hiring ? HIRING : CANDIDATE, more, account: ACCOUNT };
 }
 

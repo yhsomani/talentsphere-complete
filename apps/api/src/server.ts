@@ -217,8 +217,11 @@ import {
   assertModeratorAuthority,
   assertNotOwnModerationCase,
   assertMayDecideAppeal,
-  accountStatusAfterAppeal,
   transitionReportStatus,
+  accountStatusWithout,
+  isAccountSanction,
+  stricterStatus,
+  type SanctionedStatus,
   resolveModerationReport,
   createModerationAppeal,
   reviewModerationAppeal,
@@ -5665,6 +5668,47 @@ export async function buildApp(
   };
 
   /**
+   * The message a report is about, or undefined. Anyone can file a report with
+   * any id, so it counts only when the reporter received it: a person in that
+   * conversation, not its author. Otherwise a report would open other people's
+   * private messages to a moderator (GAP-295).
+   */
+  const reportedMessage = (report: ModerationReport): Message | undefined => {
+    if (report.targetType !== 'message') return undefined;
+    const message = messagesById.get(report.targetId);
+    const reporterProfileId = profilesByUserId.get(report.reporterId)?.id;
+    if (!message || !reporterProfileId || message.senderId === reporterProfileId) return undefined;
+    const participants = threadParticipantsByThreadId.get(message.threadId) ?? [];
+    return participants.some((p) => p.userId === reporterProfileId) ? message : undefined;
+  };
+
+  /** The account a decision on this report can suspend: the person, or the message's author. */
+  const accountReported = (report: ModerationReport): string | undefined => {
+    if (report.targetType === 'user') return report.targetId;
+    // Receipt was checked when the sender was suspended. The reporter may have
+    // erased their account since, which must not make that decision permanent.
+    const decided = report.status === 'resolved' && isAccountSanction(report);
+    const message = decided ? messagesById.get(report.targetId) : reportedMessage(report);
+    return message && profilesById.get(message.senderId)?.userId;
+  };
+
+  /** A report as a moderator reads it: with the reported message, never the rest of the conversation. */
+  const moderatorView = (report: ModerationReport) => {
+    const message = reportedMessage(report);
+    if (!message) return report;
+    const sender = profilesById.get(message.senderId);
+    return {
+      ...report,
+      reportedMessage: {
+        content: message.content,
+        sentAt: message.createdAt,
+        senderName: sender?.fullName,
+        senderUserId: sender?.userId,
+      },
+    };
+  };
+
+  /**
    * Is this report about the person or their content? The appeal rule, without
    * its platform-admin pass for jobs: a moderator is not on every hiring team.
    */
@@ -5725,7 +5769,7 @@ export async function buildApp(
       list = list.filter((r) => r.severity === query.severity);
     }
 
-    return reply.status(200).send({ reports: list, total: list.length });
+    return reply.status(200).send({ reports: list.map(moderatorView), total: list.length });
   });
 
   // 5. Get report details
@@ -5744,7 +5788,7 @@ export async function buildApp(
         throw new DomainError('FORBIDDEN', 'Access denied to this moderation report.');
       }
 
-      return reply.status(200).send({ report });
+      return reply.status(200).send({ report: isModerator ? moderatorView(report) : report });
     }
   );
 
@@ -5787,15 +5831,36 @@ export async function buildApp(
         throw new DomainError('NOT_FOUND', `Moderation report with ID "${id}" not found.`);
       }
 
-      // Nobody decides their own case (security audit SEC-06, Q1-04).
       assertModeratorAuthority(session.roles);
+      const reportedAccountId = accountReported(report);
+      if (report.targetType === 'message') {
+        if (reportedAccountId === session.userId) {
+          throw new DomainError('FORBIDDEN', 'You cannot decide a report about your own message.');
+        }
+        if (input.action === 'user_banned') {
+          throw new DomainError(
+            'VALIDATION_FAILED',
+            'A message report can suspend its sender. Report the account to ban it.'
+          );
+        }
+        if (
+          input.action === 'user_suspended' &&
+          (!reportedAccountId || !usersById.has(reportedAccountId))
+        ) {
+          throw new DomainError(
+            'VALIDATION_FAILED',
+            'There is no sender to suspend: the message is gone, or the person who reported it did not receive it.'
+          );
+        }
+      }
+      // Nobody decides their own case (security audit SEC-06, Q1-04).
       assertNotOwnModerationCase(report, session.userId, isModerationSubject(report, session));
       // Suspending or banning a platform admin is a platform admin's decision,
       // never a moderator's (SEC-06: a moderator could lock every admin out).
       if (
-        report.targetType === 'user' &&
+        reportedAccountId &&
         (input.action === 'user_suspended' || input.action === 'user_banned') &&
-        isPlatformAdmin(usersById.get(report.targetId)?.roles) &&
+        isPlatformAdmin(usersById.get(reportedAccountId)?.roles) &&
         !isPlatformAdmin(session.roles)
       ) {
         throw new DomainError(
@@ -5827,7 +5892,7 @@ export async function buildApp(
           // Every real session has an account; test-mode tokens may not, and
           // then the roles recorded with the proposal stand.
           const stillAdmin = proposer
-            ? proposer.status === 'active' && isPlatformAdmin(proposer.roles)
+            ? accountAccess(proposer) === 'full' && isPlatformAdmin(proposer.roles)
             : isPlatformAdmin(proposal.roles);
           if (!stillAdmin || Date.now() - proposal.proposedAt > BAN_PROPOSAL_TTL_MS) {
             pendingBanProposals.delete(report.id);
@@ -5876,11 +5941,11 @@ export async function buildApp(
       pendingBanProposals.delete(id);
 
       // Apply side effects of enforcement
-      if (resolved.actionTaken === 'user_suspended' && resolved.targetType === 'user') {
-        const user = usersById.get(resolved.targetId);
-        // A suspension never softens a ban already in force.
-        if (user && user.status !== 'deactivated') {
-          await persist({ kind: 'user', base: user, value: { ...user, status: 'suspended' } });
+      if (resolved.actionTaken === 'user_suspended' && reportedAccountId) {
+        const user = usersById.get(reportedAccountId);
+        if (user) {
+          const status = stricterStatus((user.status ?? 'active') as SanctionedStatus, 'suspended');
+          await persist({ kind: 'user', base: user, value: { ...user, status } });
         }
       } else if (resolved.actionTaken === 'user_banned' && resolved.targetType === 'user') {
         const user = usersById.get(resolved.targetId);
@@ -5959,6 +6024,25 @@ export async function buildApp(
     return reply.status(200).send({ appeals, total: appeals.length });
   });
 
+  /** What an account's status is once this one decision about it no longer counts. */
+  const statusWithoutDecision = async (accountId: string, decision: ModerationReport) => {
+    const [change] = await storage.adminAudit.list({
+      eventName: 'USER_STATUS_UPDATED',
+      targetId: accountId,
+      limit: 1,
+    });
+    return accountStatusWithout({
+      reversedReportId: decision.id,
+      reports: Array.from(moderationReportsById.values()).filter(
+        (r) => isAccountSanction(r) && accountReported(r) === accountId
+      ),
+      lastAdminChange: change && {
+        status: change.metadata.newStatus as SanctionedStatus,
+        at: change.createdAt,
+      },
+    });
+  };
+
   // 10. Review and decide on an appeal
   app.post(
     '/api/v1/moderation/appeals/:id/review',
@@ -5999,22 +6083,26 @@ export async function buildApp(
         status: 'dismissed',
         updatedAt: new Date().toISOString(),
       };
+      // Only the decision under appeal is undone (GAP-296): a warning changed no
+      // account, and another suspension or ban stays. Read before anything is saved.
+      const accountId = original && isAccountSanction(original) && accountReported(original);
+      const restoredStatus = accountId
+        ? { accountId, status: await statusWithoutDecision(accountId, original) }
+        : undefined;
       await storage.moderation.saveAppealReview(reviewed, reversed);
       moderationAppealsById.set(id, reviewed);
 
       if (reversed) {
         moderationReportsById.set(reversed.id, reversed);
-        // Only lifting a sanction changes the account, and only as far as the
-        // other sanctions still in force allow.
-        if (
-          reversed.targetType === 'user' &&
-          (original?.actionTaken === 'user_suspended' || original?.actionTaken === 'user_banned')
-        ) {
-          const user = usersById.get(reversed.targetId);
-          if (user) {
-            const status = accountStatusAfterAppeal(moderationReportsById.values(), user.id);
-            await persist({ kind: 'user', base: user, value: { ...user, status } });
-          }
+      }
+      if (original && restoredStatus) {
+        const user = usersById.get(restoredStatus.accountId);
+        if (user && user.passwordHash !== ERASED_CREDENTIAL) {
+          await persist({
+            kind: 'user',
+            base: user,
+            value: { ...user, status: restoredStatus.status },
+          });
         }
       }
 

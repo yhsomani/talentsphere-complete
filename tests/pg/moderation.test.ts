@@ -193,4 +193,66 @@ describe('Moderation report and appeal persistence', () => {
       status: 'upheld',
     });
   });
+
+  it('undoes only the appealed decision, reading the last admin change from the audit trail (GAP-296)', async () => {
+    const admin = `UPDATE public.users SET roles = ARRAY['moderator', 'platform_admin'] WHERE email = $1`;
+    await pool.query(admin, [email('moderator')]);
+    await restart();
+    const status = async () =>
+      (await pool.query('SELECT status FROM public.users WHERE id = $1', [ids.target])).rows[0]
+        .status;
+    const decide = async () => {
+      const filed = await call(app, 'POST', '/api/v1/moderation/reports', tokens.reporter, {
+        targetType: 'user',
+        targetId: ids.target,
+        reason: 'spam',
+      });
+      const id = filed.data.report.id as string;
+      const done = await call(
+        app,
+        'POST',
+        `/api/v1/moderation/reports/${id}/resolve`,
+        tokens.moderator,
+        { action: 'user_suspended', resolutionNotes: 'Suspended in a test.' }
+      );
+      expect(done.status).toBe(200);
+      return id;
+    };
+    const accept = async (id: string) => {
+      const appeal = await call(
+        app,
+        'POST',
+        `/api/v1/moderation/reports/${id}/appeal`,
+        tokens.target,
+        { reason: 'This was a mistake, please look again.' }
+      );
+      expect(appeal.status).toBe(201);
+      const done = await call(
+        app,
+        'POST',
+        `/api/v1/moderation/appeals/${appeal.data.appeal.id}/review`,
+        tokens.moderator,
+        { decision: 'upheld', decisionNotes: 'Agreed.' }
+      );
+      expect(done.status).toBe(200);
+    };
+
+    const first = await decide();
+    expect(await status()).toBe('suspended');
+    await accept(first);
+    expect(await status()).toBe('active');
+
+    const second = await decide();
+    const change = await call(
+      app,
+      'PATCH',
+      `/api/v1/admin/users/${ids.target}/status`,
+      tokens.moderator,
+      { status: 'deactivated', reason: 'Set by an administrator' }
+    );
+    expect(change.status).toBe(200);
+    await restart();
+    await accept(second);
+    expect(await status()).toBe('deactivated');
+  });
 });

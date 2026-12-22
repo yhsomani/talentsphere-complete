@@ -107,8 +107,7 @@ export const CredentialsSection: React.FC = () => {
       {!error && credentials === null && <Loading label="Loading your credentials…" rows={1} />}
       {credentials?.length === 0 && (
         <p className="prose" data-testid="credentials-empty">
-          No credentials yet. Finish a course, or have a piece of evidence verified, and it shows up
-          here.
+          No credentials yet. When a piece of your evidence is verified, it shows up here.
         </p>
       )}
       {credentials && credentials.length > 0 && (

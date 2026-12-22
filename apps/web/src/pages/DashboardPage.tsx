@@ -533,16 +533,20 @@ export const DashboardPage: React.FC = () => {
       ) : session.status !== 'ready' ? (
         <Loading label="Loading your dashboard…" rows={4} data-testid="dashboard-loading" />
       ) : session.isRestricted ? (
-        // K-14: promise only what the web offers today. Reports and appeals have
-        // no page yet, so the notice does not mention them.
         <Notice tone="warning" data-testid="restricted-notice">
           <p>
-            Your account is restricted after a moderation decision. You can still download or delete
-            your data and change your password from your profile.
+            Your account is restricted. If this followed a report, you can read the decision and
+            appeal it. You can still download or delete your data and change your password from your
+            profile.
           </p>
-          <ButtonLink to="/profile" data-testid="restricted-profile-link">
-            Go to your profile
-          </ButtonLink>
+          <div className="cluster">
+            <ButtonLink to="/reports" data-testid="restricted-reports-link">
+              Reports and decisions
+            </ButtonLink>
+            <ButtonLink to="/profile" data-testid="restricted-profile-link">
+              Go to your profile
+            </ButtonLink>
+          </div>
         </Notice>
       ) : session.isRecruiter ? (
         <RecruiterDashboard />

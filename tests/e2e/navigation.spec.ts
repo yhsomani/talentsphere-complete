@@ -284,7 +284,9 @@ test.describe('NAV: the header follows the account, not a fixed list', () => {
 // GAP-061: secondary destinations are reachable by pointer at phone and
 // laptop widths, not only through the Ctrl/Cmd+K palette.
 test.describe('secondary destinations are reachable by pointer (GAP-061)', () => {
-  const destinations = ['portfolio', 'resumes', 'network', 'learning', 'assessments'];
+  // Features outside the first release keep their pages but not a menu entry (ADR-051).
+  const destinations = ['resumes'];
+  const hidden = ['portfolio', 'network', 'learning', 'assessments'];
 
   test('from the menu panel at 375 px', async ({ page, request }) => {
     await page.setViewportSize({ width: 375, height: 800 });
@@ -294,6 +296,11 @@ test.describe('secondary destinations are reachable by pointer (GAP-061)', () =>
       await page.getByTestId('mobile-menu-toggle').click();
       await page.getByTestId(`mobile-nav-${path}`).click();
       await expect(page).toHaveURL(new RegExp(`/${path}$`));
+    }
+    await page.getByTestId('mobile-menu-toggle').click();
+    await expect(page.getByTestId('mobile-nav-resumes')).toBeVisible();
+    for (const path of hidden) {
+      await expect(page.getByTestId(`mobile-nav-${path}`)).toHaveCount(0);
     }
   });
 
@@ -305,5 +312,15 @@ test.describe('secondary destinations are reachable by pointer (GAP-061)', () =>
       await page.getByTestId(`nav-${path}`).click();
       await expect(page).toHaveURL(new RegExp(`/${path}$`));
     }
+    for (const path of hidden) {
+      await expect(page.getByTestId(`nav-${path}`)).toHaveCount(0);
+    }
+  });
+
+  test('a page outside the release still opens by its address', async ({ page, request }) => {
+    await mintSession(page, request, 'next-direct');
+    await page.goto('/portfolio');
+    await expect(page).toHaveURL(/\/portfolio$/);
+    await expect(page.locator('h1')).toHaveText('Portfolio');
   });
 });

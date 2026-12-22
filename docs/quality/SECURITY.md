@@ -224,6 +224,13 @@ so the signing key remains a full privilege boundary there.
   Content-Security-Policy on **API responses** and hide internal error messages from
   clients (`isDeployed()`). Caddy adds the page's own CSP, HSTS and Permissions-Policy (GAP-001).
 
+### What a moderator can read
+
+A moderator reads one private message only when a person who received it reports it (GAP-295,
+`reportedMessage` and `moderatorView` in `apps/api/src/server.ts`): the message and its author,
+never the rest of the conversation. A report by anyone else, or by the author, shows nothing,
+because a report accepts any ID. These reads are not logged.
+
 ### Ending sessions
 
 Tokens are stateless, so a session can only be ended by a rule the API checks on every

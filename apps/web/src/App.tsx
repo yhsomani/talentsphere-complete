@@ -31,6 +31,8 @@ import { NotFoundPage } from './pages/NotFoundPage.js';
 import { PrivacyPage } from './pages/PrivacyPage.js';
 import { TermsPage } from './pages/TermsPage.js';
 import { AdminPage } from './pages/AdminPage.js';
+import { ModerationPage } from './pages/ModerationPage.js';
+import { ReportsPage } from './pages/ReportsPage.js';
 import { VerifyPage } from './pages/VerifyPage.js';
 import { CoursePage } from './pages/CoursePage.js';
 import { CareerPage } from './pages/CareerPage.js';
@@ -91,6 +93,8 @@ export const App: React.FC = () => {
             <Route path="hiring/jobs/:id" element={guarded(<HiringJobPage />)} />
             <Route path="assessments" element={guarded(<AssessmentsPage />)} />
             <Route path="admin" element={guarded(<AdminPage />)} />
+            <Route path="moderation" element={guarded(<ModerationPage />)} />
+            <Route path="reports" element={guarded(<ReportsPage />)} />
             {/* Catch-all: friendly 404 page for any unknown route */}
             <Route path="*" element={<NotFoundPage />} />
           </Route>

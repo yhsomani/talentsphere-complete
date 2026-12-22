@@ -3,6 +3,7 @@ import { usePageMeta } from '../hooks/usePageMeta.js';
 import { useUnsavedChanges } from '../hooks/useUnsavedChanges.js';
 import { apiJson, errorMessage } from '../lib/api.js';
 import { useSession } from '../lib/SessionContext.js';
+import { visibilityOptions, type ProfileVisibility } from '../lib/visibility.js';
 import {
   Button,
   ButtonLink,
@@ -16,7 +17,6 @@ import {
 } from '../components/ui/index.js';
 
 type Theme = 'light' | 'dark' | 'system';
-type Visibility = 'public' | 'connections_only' | 'recruiters_only' | 'private';
 type DirectMessages = 'everyone' | 'connections_only' | 'none';
 type Digest = 'realtime' | 'daily' | 'weekly' | 'none';
 
@@ -33,7 +33,7 @@ interface Preferences {
   theme: Theme;
   language: string;
   timezone: string;
-  profileVisibility: Visibility;
+  profileVisibility: ProfileVisibility;
   showEmail: boolean;
   showActivity: boolean;
   allowConnectionRequests: boolean;
@@ -61,13 +61,6 @@ const PREFERENCE_KEYS: ReadonlyArray<keyof Preferences> = [
   'marketingEmails',
   'digestFrequency',
   'aiDataUsageConsent',
-];
-
-const VISIBILITY_OPTIONS: ReadonlyArray<{ value: Visibility; label: string }> = [
-  { value: 'public', label: 'Anyone' },
-  { value: 'connections_only', label: 'Only my connections' },
-  { value: 'recruiters_only', label: 'Only people hiring on TalentSphere' },
-  { value: 'private', label: 'Only me' },
 ];
 
 // Nobody outside a connection or a job application can message anyone, so
@@ -175,8 +168,8 @@ export const SettingsPage: React.FC = () => {
               id="settings-visibility"
               label="Who can see your profile"
               value={draft.profileVisibility}
-              onChange={(e) => update('profileVisibility', e.target.value as Visibility)}
-              options={VISIBILITY_OPTIONS}
+              onChange={(e) => update('profileVisibility', e.target.value as ProfileVisibility)}
+              options={visibilityOptions(baseline?.profileVisibility)}
               data-testid="settings-visibility"
             />
             <Check
