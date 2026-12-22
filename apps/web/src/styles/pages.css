@@ -75,7 +75,7 @@
     grid-template-columns: 420px minmax(0, 1fr);
     gap: 0 var(--space-2xl);
     align-items: start;
-    max-width: 1120px;
+    max-width: none;
     padding-top: var(--space-lg);
   }
   .auth .page--form {
@@ -112,6 +112,10 @@
   height: 200px;
   margin-top: 28px;
   border-bottom: 1px solid var(--line-soft);
+}
+/* Nothing proven yet: no empty height to look at. */
+.record__plot[data-low='true'] {
+  height: 112px;
 }
 .record__rule {
   position: absolute;
@@ -660,15 +664,57 @@ th {
 .applicant {
   display: flex;
   gap: 10px;
-  align-items: center;
+  align-items: flex-start;
   margin-bottom: var(--space-sm);
 }
 .applicant > div {
   min-width: 0;
 }
+/* On a card a long place name wraps, so the facts are lines here, not chips. */
+.board .meta {
+  display: grid;
+  gap: 2px;
+}
+.board .meta > span {
+  padding: 0;
+  background: none;
+}
+.board .claim {
+  grid-template-columns: minmax(0, 1fr);
+}
+.board .claim__said {
+  padding: 14px 14px 12px;
+}
+.board .claim__proof {
+  align-self: end;
+  margin: 0 6px 6px;
+  padding: 10px;
+}
+.board .row__actions {
+  gap: 6px;
+  margin-top: 12px;
+}
+.board .applicant__more {
+  gap: 0 var(--space-md);
+  margin-top: 2px;
+}
+.board .btn--quiet {
+  padding-inline: 0;
+}
 @media (max-width: 1199px) {
   .board section[data-empty='true'] {
     display: none;
+  }
+}
+@media (min-width: 640px) and (max-width: 1199px) {
+  /* Cards side by side under each stage. */
+  .board ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: var(--space-sm);
+  }
+  .board .claim + .claim {
+    margin-top: 0;
   }
 }
 @media (min-width: 1200px) {
@@ -684,28 +730,24 @@ th {
     background: var(--surface-nav);
   }
   .board .claim {
-    grid-template-columns: minmax(0, 1fr);
     border-radius: var(--radius-item);
     background: var(--surface-item);
   }
   .board .claim__said {
-    padding: 14px 12px 12px;
+    padding-inline: 12px;
   }
-  .board .row__actions {
-    gap: 6px;
-    margin-top: 12px;
+  .board .btn--sm {
+    padding-inline: 10px;
   }
   .board .applicant__more {
+    gap: 0 4px;
     justify-content: space-between;
-    margin-top: 2px;
   }
   .board .btn--quiet {
     padding-inline: 0;
     font-size: 0.75rem;
   }
   .board .claim__proof {
-    margin: 0 6px 6px;
-    padding: 10px;
     border-radius: var(--radius-control);
   }
 }
@@ -736,30 +778,6 @@ th {
     grid-template-columns: 92px minmax(0, 1fr);
   }
 }
-.score {
-  max-width: 320px;
-  margin: 14px 0 var(--space-xs);
-  font-size: var(--text-sm);
-}
-.score strong {
-  color: var(--ink-strong);
-  font-size: var(--text-lg);
-  font-weight: 500;
-  line-height: 1.1;
-}
-.score__bar {
-  height: 6px;
-  margin-top: 5px;
-  background: var(--surface-inset);
-  border-radius: var(--radius-pill);
-  overflow: hidden;
-}
-.score__bar span {
-  display: block;
-  height: 100%;
-  background: var(--action-base);
-}
-
 /* A form on a full-width page keeps a readable measure. */
 .formcol {
   max-width: 480px;
@@ -1075,6 +1093,10 @@ th {
   margin-top: var(--space-lg);
   padding: var(--space-md) 4px 4px;
   border-top: 1px solid var(--line-soft);
+}
+
+.talk__form textarea {
+  min-height: 76px;
 }
 
 /* Moderation: someone else's words, set apart from the report about them. */

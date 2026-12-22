@@ -827,7 +827,10 @@ export const EvidencePage: React.FC = () => {
                       items={[
                         {
                           icon: DateIcon,
-                          text: `${formatDate(item.startDate)} to ${item.isCurrent ? 'now' : formatDate(item.endDate)}`,
+                          text:
+                            item.isCurrent || item.endDate
+                              ? `${formatDate(item.startDate)} to ${item.isCurrent ? 'now' : formatDate(item.endDate)}`
+                              : `${formatDate(item.startDate)}, no end date`,
                         },
                       ]}
                     />
@@ -837,21 +840,6 @@ export const EvidencePage: React.FC = () => {
                         verified
                       </p>
                     )}
-                    <div className="score">
-                      <span>
-                        Verification score <strong>{item.verificationScore}</strong> of 100
-                      </span>
-                      <div
-                        role="progressbar"
-                        aria-valuenow={item.verificationScore}
-                        aria-valuemin={0}
-                        aria-valuemax={100}
-                        aria-label={`Verification score for ${item.companyName}`}
-                        className="score__bar"
-                      >
-                        <span style={{ width: `${item.verificationScore}%` }} />
-                      </div>
-                    </div>
                     <Button
                       variant="quiet"
                       size="sm"

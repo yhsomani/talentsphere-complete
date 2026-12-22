@@ -25,9 +25,11 @@ const FEWEST_LINES = 2;
 /**
  * A career as one picture: a line for each slice of time, as tall as the role
  * held then is proven (the server's score, out of 100). Time without a role
- * stays empty. Where roles overlap, the chosen one stands in front. The two rules are the real thresholds: a confirmed work email
- * gives 40, a manager's reference takes it to 70. The buttons below say the
- * same in words, so the drawing itself is hidden from screen readers.
+ * stays empty. Where roles overlap, the chosen one stands in front.
+ * The two rules are the real thresholds: a confirmed work email gives 40, a
+ * manager's reference takes it to 70. While nothing is proven the picture is
+ * lower. The buttons below say the same in words, so the drawing itself is
+ * hidden from screen readers.
  */
 export const RecordChart: React.FC<{
   roles: ReadonlyArray<ChartRole>;
@@ -68,7 +70,11 @@ export const RecordChart: React.FC<{
 
   return (
     <div className="record">
-      <div className="record__plot" aria-hidden="true">
+      <div
+        className="record__plot"
+        data-low={roles.every((r) => r.verificationScore === 0) || undefined}
+        aria-hidden="true"
+      >
         <span className="record__rule" style={{ bottom: '70%' }}>
           Manager 70
         </span>

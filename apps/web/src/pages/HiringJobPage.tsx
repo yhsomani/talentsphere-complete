@@ -85,28 +85,33 @@ export const HiringJobPage: React.FC = () => {
     'Review and move applicants through your hiring pipeline.'
   );
 
-  const load = useCallback(async () => {
-    try {
-      const [jobRes, appsRes] = await Promise.all([
-        apiJson<{ job: Job }>(`/api/v1/jobs/${encodeURIComponent(id)}`),
-        apiJson<{ applications: Applicant[] }>(
-          `/api/v1/jobs/${encodeURIComponent(id)}/applications`
-        ),
-      ]);
-      setJob(jobRes.job);
-      setApplicants(appsRes.applications);
-      setError(null);
-      setErrorFinal(false);
-      return appsRes.applications;
-    } catch (err) {
-      const final = err instanceof ApiError && (err.status === 403 || err.status === 404);
-      setErrorFinal(final);
-      setError(
-        final ? 'This job does not exist or belongs to another company.' : errorMessage(err)
-      );
-      return null;
-    }
-  }, [id]);
+  // `quiet`: after a change the page stays when only the refresh fails.
+  const load = useCallback(
+    async (quiet = false) => {
+      try {
+        const [jobRes, appsRes] = await Promise.all([
+          apiJson<{ job: Job }>(`/api/v1/jobs/${encodeURIComponent(id)}`),
+          apiJson<{ applications: Applicant[] }>(
+            `/api/v1/jobs/${encodeURIComponent(id)}/applications`
+          ),
+        ]);
+        setJob(jobRes.job);
+        setApplicants(appsRes.applications);
+        setError(null);
+        setErrorFinal(false);
+        return appsRes.applications;
+      } catch (err) {
+        if (quiet) return null;
+        const final = err instanceof ApiError && (err.status === 403 || err.status === 404);
+        setErrorFinal(final);
+        setError(
+          final ? 'This job does not exist or belongs to another company.' : errorMessage(err)
+        );
+        return null;
+      }
+    },
+    [id]
+  );
 
   useEffect(() => {
     void load();
@@ -150,12 +155,17 @@ export const HiringJobPage: React.FC = () => {
               ...(why ? { reason: why } : {}),
             }),
           });
-          await load();
+          // The change is recorded: show it even if the list cannot be fetched again.
+          setApplicants(
+            (list) =>
+              list?.map((a) => (a.id === applicant.id ? { ...a, status: targetState } : a)) ?? null
+          );
+          await load(true);
           moved();
         } catch (err) {
           // The move may have been recorded and only the reply lost, or a teammate or
           // the applicant may have been first: show where the application stands now.
-          const now = (await load())?.find((a) => a.id === applicant.id)?.status;
+          const now = (await load(true))?.find((a) => a.id === applicant.id)?.status;
           if (now === targetState) return moved();
           if (now && now !== applicant.status) {
             closeDialogs();
@@ -205,7 +215,8 @@ export const HiringJobPage: React.FC = () => {
             method: 'PATCH',
             body: JSON.stringify({ status: to }),
           });
-          await load();
+          setJob((j) => j && { ...j, status: to });
+          await load(true);
           if (to === 'closed') setConfirmingClose(false);
           setNotice({ id: job.id, text: `This job is ${to}.` });
         } catch (err) {
@@ -225,7 +236,7 @@ export const HiringJobPage: React.FC = () => {
           message={error}
           data-testid="hiring-job-error"
           retryable={!errorFinal}
-          onRetry={load}
+          onRetry={() => load()}
         />
       </Page>
     );
@@ -419,7 +430,7 @@ export const HiringJobPage: React.FC = () => {
       {/* Always mounted, so a screen reader hears the message arrive. */}
       <div role="status">{!noticeInCard && noticeBox}</div>
       {actionError && !rejecting && !confirming && !confirmingClose && (
-        <Notice tone="error" className="gap-below" data-testid="pipeline-error">
+        <Notice tone="error" takeFocus className="gap-below" data-testid="pipeline-error">
           {actionError}
         </Notice>
       )}

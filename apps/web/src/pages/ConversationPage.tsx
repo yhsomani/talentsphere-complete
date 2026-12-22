@@ -280,7 +280,7 @@ const OpenConversation: React.FC<{
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
                   maxLength={MAX_LENGTH}
-                  rows={3}
+                  rows={2}
                   data-testid="message-input"
                   hint={
                     draft.length > MAX_LENGTH - 500

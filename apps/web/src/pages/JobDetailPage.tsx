@@ -238,6 +238,12 @@ export const JobDetailPage: React.FC = () => {
     if (draftState === 'conflict') conflictRef.current?.focus();
   }, [draftState]);
 
+  // The question and its buttons go away: the note it was about takes the focus.
+  const draftChosen = () => {
+    setDraftLoad({ jobId: id, status: 'ready' });
+    document.getElementById('cover-letter')?.focus();
+  };
+
   // What was typed and is not saved anywhere: ask before it is thrown away.
   useUnsavedChanges(
     draftEdited.current &&
@@ -473,12 +479,12 @@ export const JobDetailPage: React.FC = () => {
                     draftEdited.current = false;
                     setCoverLetter(draftLoad.saved.coverLetter ?? '');
                     setAttached(draftLoad.saved.attachedEvidenceIds ?? []);
-                    setDraftLoad({ jobId: id, status: 'ready' });
+                    draftChosen();
                   }}
                 >
                   Use the saved draft
                 </Button>
-                <Button size="sm" onClick={() => setDraftLoad({ jobId: id, status: 'ready' })}>
+                <Button size="sm" onClick={draftChosen}>
                   Keep what is here
                 </Button>
               </div>

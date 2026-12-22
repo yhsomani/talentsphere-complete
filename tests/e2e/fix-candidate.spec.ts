@@ -37,6 +37,7 @@ test('a draft that fails to load is not overwritten, and retry offers it', async
   await expect(choice).toContainText('Saved last week.');
   await expect(page.getByTestId('apply-cover-letter')).toHaveValue('Typed while it was broken.');
   await choice.getByRole('button', { name: 'Use the saved draft' }).click();
+  await expect(page.getByTestId('apply-cover-letter')).toBeFocused();
   await expect(page.getByTestId('apply-cover-letter')).toHaveValue('Saved last week.');
 });
 
