@@ -386,6 +386,7 @@ describe('ADR-051: a submitted draft restarts once no application to the job is 
     expect(again.body.draft.coverLetter).toBeUndefined();
     const read = await call('GET', `/api/v1/jobs/${jobId}/draft`, who.token);
     expect(read.status).toBe(200);
-    expect(read.body.versions.length).toBeGreaterThan(1);
+    // A new draft, so nothing of the one already sent is offered back.
+    expect(read.body.versions).toHaveLength(1);
   });
 });

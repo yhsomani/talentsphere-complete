@@ -25,6 +25,18 @@ const failure = async (): Promise<ApiError> => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('apiJson error messages (audit findings G01, G03, E19b, E23b, N06)', () => {
+  it.each([
+    ['Cannot do that (BR-041).', 'Cannot do that.'],
+    ['Skill x is not valid (BR-223, P-02).', 'Skill x is not valid.'],
+    ['Too long (SSOT 1015).', 'Too long.'],
+    ['Closed beta (GAP-221, ADR-041). Ask us.', 'Closed beta. Ask us.'],
+    ['Pick a role (optional) first.', 'Pick a role (optional) first.'],
+    ['Enter a country code (GB-LND).', 'Enter a country code (GB-LND).'],
+  ])('leaves internal rule codes out: %s', async (message, shown) => {
+    respond(422, { error: { code: 'INVALID_STATE_TRANSITION', message } });
+    expect((await failure()).message).toBe(shown);
+  });
+
   it('names the field when validation fails instead of the generic schema message', async () => {
     respond(400, {
       error: {

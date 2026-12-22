@@ -187,7 +187,8 @@ export const Layout: React.FC = () => {
     </button>
   );
   const count = unread > 99 ? '99+' : unread;
-  const bellName = unread > 0 ? `Notifications, ${unread} unread` : 'Notifications';
+  // Starts with the visible words, so voice control finds the link by what it shows (WCAG 2.5.3).
+  const bellName = unread > 0 ? `Notifications ${count} unread` : 'Notifications';
 
   const menuToggle = (
     <button

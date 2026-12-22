@@ -74,6 +74,12 @@ export function validationMessage(details: unknown): string | undefined {
     : first.message;
 }
 
+/** API messages name the rule behind them, e.g. "(BR-041)". That is for logs and tests, not readers. */
+const withoutRuleCodes = (message: unknown): string | undefined =>
+  typeof message === 'string'
+    ? message.replace(/ \((?:(?:BR|GAP|ADR|WIT|C)-\d|SSOT )[^()]*\)/g, '')
+    : undefined;
+
 /** A non-2xx API response, carrying the server's own explanation. */
 export class ApiError extends Error {
   constructor(
@@ -121,7 +127,8 @@ export function apiErrorFromResponse(res: Response, body: any): ApiError {
       429,
       Number.isFinite(retryAfter) && retryAfter > 0
         ? `Too many requests right now. Try again in ${wait}.`
-        : (body?.error?.message ?? 'Too many requests right now. Wait a moment, then try again.'),
+        : (withoutRuleCodes(body?.error?.message) ??
+            'Too many requests right now. Wait a moment, then try again.'),
       body?.error?.code ?? 'RATE_LIMIT_EXCEEDED'
     );
   }
@@ -136,7 +143,7 @@ export function apiErrorFromResponse(res: Response, body: any): ApiError {
           body?.error?.request_id ?? res.headers.get('x-request-id')
         )
       : (body?.error?.code === 'VALIDATION_FAILED' && validationMessage(body.error.details)) ||
-          body?.error?.message ||
+          withoutRuleCodes(body?.error?.message) ||
           (res.status >= 500
             ? 'TalentSphere had a problem on its side. Try again in a moment.'
             : `The request failed (HTTP ${res.status}).`),

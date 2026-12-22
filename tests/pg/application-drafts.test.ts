@@ -208,19 +208,6 @@ describe('Application-draft persistence and isolation', () => {
     ).toBe(true);
     expect((await call(app, 'GET', '/api/v1/applications/drafts', token)).data.total).toBe(0);
 
-    // After a withdrawal the same row is restarted in SQL (ADR-051).
-    const mine = await call(app, 'GET', '/api/v1/applications/my', token);
-    const applicationId = mine.data.applications[0].id as string;
-    await call(app, 'POST', `/api/v1/applications/${applicationId}/transition`, token, {
-      applicationId,
-      targetState: 'withdrawn',
-    });
-    const restarted = await call(app, 'PUT', `/api/v1/jobs/${jobId}/draft`, token, {
-      stepIndex: 2,
-    });
-    expect(restarted.status).toBe(200);
-    expect(restarted.data.draft).toMatchObject({ id: draftId, version: 4, isSubmitted: false });
-
     const erased = await call(app, 'POST', '/api/v1/settings/erasure/execute', token, {
       currentPassword: password,
     });

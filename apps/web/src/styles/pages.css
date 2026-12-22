@@ -498,13 +498,13 @@ th {
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 4px;
 }
-.track li {
+.track > div {
   position: relative;
   padding-top: 11px;
   color: var(--ink-muted);
   font-size: 0.75rem;
 }
-.track li::before {
+.track > div::before {
   content: '';
   position: absolute;
   inset: 0 0 auto;
@@ -512,10 +512,10 @@ th {
   border-radius: var(--radius-pill);
   background: var(--surface-inset);
 }
-.track li[data-reached='true']::before {
+.track > div[data-reached='true']::before {
   background: var(--action-base);
 }
-.track li[data-current='true'] {
+.track > div[data-current='true'] {
   color: var(--ink-strong);
   font-weight: 700;
 }
@@ -523,10 +523,10 @@ th {
   width: 96px;
   margin: 8px 0 0 auto;
 }
-.track--compact li {
+.track--compact > div {
   padding-top: 4px;
 }
-.track--compact li::before {
+.track--compact > div::before {
   height: 4px;
 }
 .journey {
@@ -560,7 +560,7 @@ th {
 }
 @media (max-width: 480px) {
   /* Five names do not fit; the status says the current one. */
-  .track li span {
+  .track > div span {
     display: none;
   }
 }

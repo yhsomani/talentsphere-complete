@@ -13,7 +13,13 @@ import {
   skillRungLabel,
   workModeLabel,
 } from '../lib/format.js';
-import type { Application, EvidenceItem, Job, OrganizationRef, Skill } from '../lib/types.js';
+import {
+  type Application,
+  type EvidenceItem,
+  type Job,
+  type OrganizationRef,
+  type Skill,
+} from '../lib/types.js';
 import {
   Button,
   ButtonLink,
@@ -67,7 +73,7 @@ type DraftLoad =
 /** ADR-051: after one of these the same job can be applied to again, at once. */
 const EARLIER_OUTCOME: Record<string, string> = {
   withdrawn: 'You withdrew your earlier application',
-  rejected: 'The company did not take your earlier application forward',
+  rejected: 'Your earlier application did not move forward',
   expired: 'Your earlier application expired',
 };
 
@@ -245,31 +251,38 @@ export const JobDetailPage: React.FC = () => {
   // write when it overlaps the save already in flight.
   const draftSaving = useRef(false);
   const draftPending = useRef<{ jobId: string; body: string } | null>(null);
+  const draftBody = () => ({
+    jobId: id,
+    body: JSON.stringify({ coverLetter, attachedEvidenceIds: attached }),
+  });
   const sendDraft = (keepalive = false) => {
     const next = draftPending.current;
     if (!next || (draftSaving.current && !keepalive) || inFlight.current) return;
     draftPending.current = null;
     draftSaving.current = true;
+    let failed = false;
     apiJson(`/api/v1/jobs/${encodeURIComponent(next.jobId)}/draft`, {
       method: 'PUT',
       body: next.body,
       keepalive,
     })
       .then(() => currentJobId.current === next.jobId && setDraftStatus('saved'))
-      .catch(() => currentJobId.current === next.jobId && setDraftStatus('failed'))
+      .catch(() => {
+        // Keep the edit for the next save, or for when the person leaves the page.
+        failed = draftPending.current === null;
+        draftPending.current ??= next;
+        if (currentJobId.current === next.jobId) setDraftStatus('failed');
+      })
       .finally(() => {
         draftSaving.current = false;
-        sendDraft();
+        if (!failed) sendDraft();
       });
   };
 
   useEffect(() => {
     // Never write over a saved draft that has not been read.
     if (!canApply || draftState !== 'ready' || !draftEdited.current || standing) return;
-    draftPending.current = {
-      jobId: id,
-      body: JSON.stringify({ coverLetter, attachedEvidenceIds: attached }),
-    };
+    draftPending.current = draftBody();
     const timer = window.setTimeout(() => sendDraft(), 800);
     return () => window.clearTimeout(timer);
   }, [canApply, draftState, id, coverLetter, attached, standing]);
@@ -284,6 +297,11 @@ export const JobDetailPage: React.FC = () => {
     };
   }, [id]);
 
+  // The form that held focus is replaced by the result, so focus moves there.
+  useEffect(() => {
+    if (sentFor) document.getElementById('applied-heading')?.focus();
+  }, [sentFor]);
+
   const apply = async (e: React.FormEvent) => {
     e.preventDefault();
     // Re-entry guard: a double click must not send two submissions.
@@ -294,6 +312,13 @@ export const JobDetailPage: React.FC = () => {
     draftPending.current = null;
     const forJob = id;
     const stillHere = () => currentJobId.current === forJob;
+    const unsent = draftEdited.current && draftState === 'ready' ? draftBody() : null;
+    const sent = (application: Application) => {
+      if (!stillHere()) return;
+      draftPending.current = null;
+      setSentFor(forJob);
+      setMyApplication(application);
+    };
     setSubmitting(true);
     setApplyError(null);
     try {
@@ -307,10 +332,7 @@ export const JobDetailPage: React.FC = () => {
           }),
         }
       );
-      if (stillHere()) {
-        setSentFor(forJob);
-        setMyApplication(res.application);
-      }
+      sent(res.application);
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) {
         // Already applied (another tab, a lost response): show server truth.
@@ -318,17 +340,17 @@ export const JobDetailPage: React.FC = () => {
           .then((r) => currentApplication(r.applications, forJob))
           .catch(() => null);
         if (mine && !(mine.status in EARLIER_OUTCOME)) {
-          if (stillHere()) {
-            setSentFor(forJob);
-            setMyApplication(mine);
-          }
+          sent(mine);
           return;
         }
       }
       if (stillHere()) setApplyError(errorMessage(err));
+      // Nothing was sent, so the note is a draft again.
+      draftPending.current ??= unsent;
     } finally {
       inFlight.current = false;
       setSubmitting(false);
+      sendDraft();
     }
   };
 
@@ -361,9 +383,11 @@ export const JobDetailPage: React.FC = () => {
     if (standing) {
       return (
         <div data-testid="apply-done" className="stack--sm">
-          <h2>You applied</h2>
+          <h2 id="applied-heading" tabIndex={-1}>
+            You applied
+          </h2>
           {sentFor === id && (
-            <Notice tone="success" takeFocus data-testid="apply-success">
+            <Notice tone="success" data-testid="apply-success">
               Your application was sent.
             </Notice>
           )}

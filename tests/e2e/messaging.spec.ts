@@ -44,7 +44,7 @@ test('a recruiter messages an applicant, the candidate replies, both see the con
   await useSession(casey, candidate);
   await casey.goto('/dashboard');
   await expect(casey.getByTestId('bar-notifications')).toHaveAccessibleName(
-    'Notifications, 1 unread'
+    'Notifications 1 unread'
   );
   await casey.goto('/messages');
   const row = casey.getByTestId('messages-list').getByRole('link');

@@ -97,18 +97,29 @@ export const HiringJobPage: React.FC = () => {
       setApplicants(appsRes.applications);
       setError(null);
       setErrorFinal(false);
+      return appsRes.applications;
     } catch (err) {
       const final = err instanceof ApiError && (err.status === 403 || err.status === 404);
       setErrorFinal(final);
       setError(
         final ? 'This job does not exist or belongs to another company.' : errorMessage(err)
       );
+      return null;
     }
   }, [id]);
 
   useEffect(() => {
     void load();
   }, [load]);
+
+  // After a change the pressed button is gone, and the card too when it leaves this
+  // list. The message in the card takes the focus; with no card, the filter does.
+  useEffect(() => {
+    if (!notice || notice.id === id || document.getElementById(`applicant-name-${notice.id}`)) {
+      return;
+    }
+    document.querySelector<HTMLElement>('[data-current-filter]')?.focus();
+  }, [notice, id]);
 
   // One change at a time per applicant; other applicants stay usable.
   const move = (applicant: Applicant, targetState: string, why?: string) =>
@@ -117,6 +128,19 @@ export const HiringJobPage: React.FC = () => {
         setActionError(null);
         setNotice(null);
         const name = applicant.candidate?.fullName ?? 'Applicant';
+        const closeDialogs = () => {
+          setRejecting(null);
+          setConfirming(null);
+        };
+        // In the same update as the notice, so the dialog's focus return
+        // runs first and the message keeps the focus.
+        const moved = () => {
+          closeDialogs();
+          setNotice({
+            id: applicant.id,
+            text: `${name} is now: ${applicationStatusLabel(targetState)}.`,
+          });
+        };
         try {
           await apiJson(`/api/v1/applications/${applicant.id}/transition`, {
             method: 'POST',
@@ -127,18 +151,20 @@ export const HiringJobPage: React.FC = () => {
             }),
           });
           await load();
-          // In the same update as the notice, so the dialog's focus return
-          // runs first and the message keeps the focus.
-          setRejecting(null);
-          setConfirming(null);
-          setNotice({
-            id: applicant.id,
-            text: `${name} moved to “${applicationStatusLabel(targetState)}”.`,
-          });
+          moved();
         } catch (err) {
-          setActionError(`${name}: ${errorMessage(err)}`);
-          // Another teammate may have moved them already: show server truth.
-          await load();
+          // The move may have been recorded and only the reply lost, or a teammate or
+          // the applicant may have been first: show where the application stands now.
+          const now = (await load())?.find((a) => a.id === applicant.id)?.status;
+          if (now === targetState) return moved();
+          if (now && now !== applicant.status) {
+            closeDialogs();
+            setActionError(
+              `${name}: this application changed before your move. It is now: ${applicationStatusLabel(now)}.`
+            );
+          } else {
+            setActionError(`${name}: ${errorMessage(err)}`);
+          }
         }
       })
     );
@@ -213,7 +239,13 @@ export const HiringJobPage: React.FC = () => {
   const confirmBusy = confirming !== null && isPending(`app:${confirming.applicant.id}`);
   const noticeInCard = shown.some((a) => a.id === notice?.id);
   const noticeBox = notice && (
-    <Notice tone="success" takeFocus className="gap-above gap-below" data-testid="pipeline-notice">
+    <Notice
+      tone="success"
+      role={noticeInCard ? undefined : 'presentation'}
+      takeFocus={noticeInCard || notice.id === job.id}
+      className="gap-above gap-below"
+      data-testid="pipeline-announcement"
+    >
       {notice.text}
     </Notice>
   );
@@ -254,7 +286,9 @@ export const HiringJobPage: React.FC = () => {
         <div className="applicant">
           <Avatar name={name} />
           <div>
-            <Name className="row__title">{name}</Name>
+            <Name id={`applicant-name-${applicant.id}`} className="row__title">
+              {name}
+            </Name>
             {applicant.candidate?.headline && (
               <p className="row__meta">{applicant.candidate.headline}</p>
             )}
@@ -382,7 +416,8 @@ export const HiringJobPage: React.FC = () => {
         </Button>
       ))}
     >
-      {!noticeInCard && noticeBox}
+      {/* Always mounted, so a screen reader hears the message arrive. */}
+      <div role="status">{!noticeInCard && noticeBox}</div>
       {actionError && !rejecting && !confirming && !confirmingClose && (
         <Notice tone="error" className="gap-below" data-testid="pipeline-error">
           {actionError}
@@ -397,6 +432,7 @@ export const HiringJobPage: React.FC = () => {
             key={f.key}
             type="button"
             aria-pressed={f.key === filter}
+            data-current-filter={f.key === filter || undefined}
             onClick={() => {
               // A message that changed place would take the focus from this button.
               setNotice(null);

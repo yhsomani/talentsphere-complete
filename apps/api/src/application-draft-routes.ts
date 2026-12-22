@@ -89,7 +89,13 @@ export function registerApplicationDraftRoutes(
       assertOwnedResume(input.resumeId, session.userId);
 
       const draft = await serialized(`${profile.id}:${jobId}`, async () => {
-        const existingDraft = (await storage.applicationDrafts.get(profile.id, jobId)) ?? undefined;
+        const stored = await storage.applicationDrafts.get(profile.id, jobId);
+        const hasActive = hasActiveApplication(profile.id, jobId);
+        // The earlier application ended (withdrawn, rejected, expired), so its
+        // draft is finished: applying again starts a new one (BR-15, ADR-051).
+        const finished = stored?.isSubmitted === true && !hasActive;
+        if (finished) await storage.applicationDrafts.remove(profile.id, jobId);
+        const existingDraft = finished ? undefined : (stored ?? undefined);
 
         // Optimistic concurrency (SSOT M-66): if the caller names the version it
         // read, refuse to overwrite a draft another writer has since advanced.
@@ -117,7 +123,7 @@ export function registerApplicationDraftRoutes(
           attachedEvidenceIds: input.attachedEvidenceIds,
           stepIndex: input.stepIndex,
           existingDraft,
-          hasActiveApplication: hasActiveApplication(profile.id, jobId),
+          hasActiveApplication: hasActive,
         });
 
         // The store re-checks the version it was read at, so a writer outside
@@ -125,8 +131,7 @@ export function registerApplicationDraftRoutes(
         await storage.applicationDrafts.save(
           saved.draft,
           saved.versionSnapshot,
-          existingDraft?.version ?? null,
-          existingDraft?.isSubmitted
+          existingDraft?.version ?? null
         );
         return saved.draft;
       });

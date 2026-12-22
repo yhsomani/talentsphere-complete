@@ -17,13 +17,13 @@ export const StageTrack: React.FC<{ status: string; compact?: boolean }> = ({
 }) => {
   const reached = ACTIVE_APPLICATION_STATUSES.indexOf(status);
   return (
-    <ol className={`track${compact ? ' track--compact' : ''}`} aria-hidden="true">
+    <div className={`track${compact ? ' track--compact' : ''}`} aria-hidden="true">
       {ACTIVE_APPLICATION_STATUSES.map((stage, i) => (
-        <li key={stage} data-reached={i <= reached} data-current={i === reached}>
+        <div key={stage} data-reached={i <= reached} data-current={i === reached}>
           {!compact && <span>{STAGE_NAMES[stage]}</span>}
-        </li>
+        </div>
       ))}
-    </ol>
+    </div>
   );
 };
 

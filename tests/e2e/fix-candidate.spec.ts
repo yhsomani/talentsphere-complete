@@ -57,7 +57,8 @@ test('the apply form is not offered while the session is unconfirmed', async ({
   await page.unroute('**/api/v1/auth/session');
   await page.getByTestId('session-retry').click();
   await page.getByTestId(`apply-btn-${jobId}`).click();
-  await expect(page.getByTestId('apply-success')).toBeFocused();
+  await expect(page.getByTestId('apply-success')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'You applied' })).toBeFocused();
 });
 
 test('text typed while a message is sending stays in the box', async ({ page, request }) => {
@@ -115,7 +116,8 @@ test('a withdrawn application leaves the job open to apply again (ADR-051)', asy
     'You withdrew your earlier application'
   );
   await page.getByTestId(`apply-btn-${jobId}`).click();
-  await expect(page.getByTestId('apply-success')).toBeFocused();
+  await expect(page.getByTestId('apply-success')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'You applied' })).toBeFocused();
   await expect(page.getByTestId(`apply-status-${jobId}`)).toHaveText('Submitted');
 
   await page.reload();

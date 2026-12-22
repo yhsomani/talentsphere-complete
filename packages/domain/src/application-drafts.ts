@@ -68,9 +68,7 @@ export function saveApplicationDraft(params: SaveDraftParams): SaveDraftResult {
     );
   }
 
-  // A submitted draft restarts once no application to the job is open
-  // (ADR-051: a withdrawn or rejected candidate may apply again).
-  if (params.existingDraft?.isSubmitted && params.hasActiveApplication !== false) {
+  if (params.existingDraft && params.existingDraft.isSubmitted) {
     throw new DomainError(
       'INVALID_STATE_TRANSITION',
       'Cannot edit an application draft that has already been submitted.'
@@ -90,9 +88,6 @@ export function saveApplicationDraft(params: SaveDraftParams): SaveDraftResult {
   const now = new Date().toISOString();
   const existing = params.existingDraft;
 
-  // A restarted draft keeps the row, its version count and its history, but
-  // starts empty: the content already sent is not carried into the new one.
-  const carried = existing?.isSubmitted ? undefined : existing;
   const version = existing ? existing.version + 1 : 1;
   const draftId = existing ? existing.id : crypto.randomUUID();
 
@@ -100,12 +95,12 @@ export function saveApplicationDraft(params: SaveDraftParams): SaveDraftResult {
     id: draftId,
     candidateId: params.candidateId,
     jobId: params.jobId,
-    resumeId: params.resumeId ?? carried?.resumeId,
-    coverLetter: params.coverLetter !== undefined ? params.coverLetter : carried?.coverLetter,
-    answers: params.answers ?? carried?.answers ?? {},
-    attachedEvidenceIds: params.attachedEvidenceIds ?? carried?.attachedEvidenceIds ?? [],
+    resumeId: params.resumeId ?? existing?.resumeId,
+    coverLetter: params.coverLetter !== undefined ? params.coverLetter : existing?.coverLetter,
+    answers: params.answers ?? existing?.answers ?? {},
+    attachedEvidenceIds: params.attachedEvidenceIds ?? existing?.attachedEvidenceIds ?? [],
     stepIndex:
-      params.stepIndex !== undefined ? Math.max(0, params.stepIndex) : (carried?.stepIndex ?? 0),
+      params.stepIndex !== undefined ? Math.max(0, params.stepIndex) : (existing?.stepIndex ?? 0),
     version,
     isSubmitted: false,
     createdAt: existing ? existing.createdAt : now,

@@ -194,7 +194,7 @@ by this layer. The core career loop now persists to PostgreSQL (ADR-015, see
 
 ## 5. Critical E2E Suites
 
-> **Status (re-checked 2026-12-22 at `e71face6`):** these are target suites, and most journeys are not driven to their terminal state. The exception is J-02, with the hire half of J-03: `tests/e2e/offer-to-hire.spec.ts` takes an application through the pipeline to an offer and then to a hire, or a declined offer, in the browser on both the candidate's and the hiring team's side. `tests/e2e/core-loop.spec.ts` reaches a status change and withdrawal. 32 of the 79 Playwright specs drive only the API and never open a page. The 2026-11-30 count of 16 registry journeys without a spec was not repeated (GAP-080, roadmap R-60).
+> **Status (re-checked 2026-12-22 at `e71face6`):** these are target suites, and most journeys are not driven to their terminal state. The exception is J-02, with the hire half of J-03: `tests/e2e/offer-to-hire.spec.ts` takes an application through the pipeline to an offer and then to a hire, or a declined offer, in the browser on both the candidate's and the hiring team's side, and `tests/e2e/journey-apply-to-hire.spec.ts` covers the failure cases of the same path ([evidence table](../experience/JOURNEY_REGISTRY.md#162-j-02-apply--track--hire-detailed)). `tests/e2e/core-loop.spec.ts` reaches a status change and withdrawal. 32 of the 79 Playwright specs drive only the API and never open a page. The 2026-11-30 count of 16 registry journeys without a spec was not repeated (GAP-080, roadmap R-60).
 
 Candidate:
 `signup → goal → skills → learning → assessment → evidence → job → apply`

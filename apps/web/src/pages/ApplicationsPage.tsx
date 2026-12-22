@@ -48,6 +48,8 @@ export const ApplicationsPage: React.FC = () => {
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [outcome, setOutcome] = useState('');
+  // Said on the page when an answer came too late: the dialog it belonged to has closed.
+  const [notice, setNotice] = useState<string | null>(null);
   const [accepting, setAccepting] = useState<Application | null>(null);
   // After an answer the button that opened the dialog has moved to the closed
   // list and is gone, so focus the closed list once it renders: keyboard and
@@ -80,6 +82,13 @@ export const ApplicationsPage: React.FC = () => {
     setBusy(true);
     setActionError(null);
     setOutcome('');
+    setNotice(null);
+    const done =
+      targetState === 'hired'
+        ? 'Offer accepted.'
+        : application.status === 'offered'
+          ? 'Offer declined.'
+          : 'Application withdrawn.';
     try {
       await apiJson(`/api/v1/applications/${application.id}/transition`, {
         method: 'POST',
@@ -87,13 +96,7 @@ export const ApplicationsPage: React.FC = () => {
       });
       setWithdrawing(null);
       setAccepting(null);
-      setOutcome(
-        targetState === 'hired'
-          ? 'Offer accepted.'
-          : application.status === 'offered'
-            ? 'Offer declined.'
-            : 'Application withdrawn.'
-      );
+      setOutcome(done);
       // Show the new status even if the list cannot be fetched again.
       setApplications(
         (current) =>
@@ -102,7 +105,27 @@ export const ApplicationsPage: React.FC = () => {
       await load();
       setFocusClosed(true);
     } catch (err) {
-      setActionError(errorMessage(err));
+      // The answer may have been recorded and only the reply lost, or the hiring
+      // team may have moved the application first: show where it stands now.
+      const latest = await apiJson<{ applications: Application[] }>('/api/v1/applications/my')
+        .then((res) => res.applications)
+        .catch(() => null);
+      const now = latest?.find((a) => a.id === application.id)?.status;
+      if (!latest || !now || now === application.status) {
+        setActionError(errorMessage(err));
+        return;
+      }
+      setApplications(latest);
+      setWithdrawing(null);
+      setAccepting(null);
+      setFocusClosed(true);
+      if (now === targetState) {
+        setOutcome(done);
+      } else {
+        setNotice(
+          `${jobLabel(application)}This application changed before your answer arrived. Your list now shows where it stands.`
+        );
+      }
     } finally {
       setBusy(false);
     }
@@ -206,6 +229,11 @@ export const ApplicationsPage: React.FC = () => {
           </Notice>
         )}
       </div>
+      {notice && (
+        <Notice tone="warning" className="gap-below" data-testid="applications-notice">
+          {notice}
+        </Notice>
+      )}
       {!error && applications === null && <Loading label="Loading your applications…" />}
 
       {applications?.length === 0 && (
