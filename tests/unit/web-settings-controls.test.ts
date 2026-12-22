@@ -1,9 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+import { destinationsFor } from '../../apps/web/src/components/navigation.js';
+import { visibilityOptions } from '../../apps/web/src/lib/visibility.js';
 
-// C-29: the Settings page offers only controls the product acts on, and the
-// Profile page offers the connections-only visibility it now honours.
+// C-29: the Settings page offers only controls the product acts on.
+// ADR-051: features outside the first release are not offered in the menus.
 const read = (file: string) => fs.readFileSync(path.resolve('apps/web/src/pages', file), 'utf8');
 
 describe('Settings page controls (C-29)', () => {
@@ -57,13 +59,40 @@ describe('Settings page controls (C-29)', () => {
   });
 });
 
-describe('Profile page visibility options (C-29)', () => {
-  it('offers connections-only, which the API now honours', () => {
-    const source = read('ProfilePage.tsx');
-    const options = source.slice(
-      source.indexOf('const PRIVACY_OPTIONS'),
-      source.indexOf('const PRIVACY_HELP')
-    );
-    expect(options).toContain("value: 'connections_only'");
+describe('Profile visibility options (C-29, ADR-051)', () => {
+  const values = (saved?: Parameters<typeof visibilityOptions>[0]) =>
+    visibilityOptions(saved).map((o) => o.value);
+
+  it('does not offer connections-only while connections are outside the release', () => {
+    expect(values('public')).toEqual(['public', 'recruiters_only', 'private']);
+    expect(values(undefined)).not.toContain('connections_only');
   });
+
+  it('still shows it to a person who already chose it', () => {
+    expect(values('connections_only')).toContain('connections_only');
+  });
+
+  it('is used by both pages that set it', () => {
+    for (const page of ['SettingsPage.tsx', 'ProfilePage.tsx']) {
+      expect(read(page)).toContain('options={visibilityOptions(');
+    }
+  });
+});
+
+describe('Navigation shows only what is in the first release (ADR-051)', () => {
+  const NEXT = ['/portfolio', '/network', '/learning', '/assessments'];
+
+  it.each([['candidate'], ['recruiter'], ['hiring_manager'], ['platform_admin']])(
+    'hides the NEXT features from a %s',
+    (role) => {
+      const { main, more, account } = destinationsFor({
+        signedIn: true,
+        restricted: false,
+        roles: [role],
+      });
+      const paths = [...main, ...more, ...account].map((item) => item.path);
+      expect(paths.filter((path) => NEXT.includes(path))).toEqual([]);
+      expect(paths).toContain('/resumes');
+    }
+  );
 });
