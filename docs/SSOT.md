@@ -260,7 +260,7 @@ Evidence lineage is append-only in meaning: corrections produce new versions/eve
 
 > v6.1 amendment: see Appendix E, items V61-04 and V61-07
 
-Retention, cohort thresholds, compensation rules and similar values are policy configuration, not universal architectural constants. Cohort and small-cell minimums are one policy parameter, `min_cohort_k`, with default **k ≥ 10** for public and sensitive cells (BR-178; what k counts, distinct people or reports, is open, §27.8 item 18); stricter feature values are overrides, and any value below the default needs an owner and counsel decision (V61-04). Erasure uses three separate clocks (cancel window, completion deadline, deactivation purge); a 30-day cancel window and a 30-day completion deadline cannot both hold from the same start, which is an open owner decision (DOR-017); see V61-07. India privacy implementation must be mapped to the applicable DPDP legal timeline and actual controls before compliance is claimed.
+Retention, cohort thresholds, compensation rules and similar values are policy configuration, not universal architectural constants. Cohort and small-cell minimums are one policy parameter, `min_cohort_k`, with default **k ≥ 10** for public and sensitive cells (BR-178; k counts distinct people, decided 2026-11-26 in [ADR-028](engineering/DECISIONS.md)); stricter feature values are overrides, and any value below the default needs an owner and counsel decision (V61-04). Erasure uses three separate clocks (cancel window, completion deadline, deactivation purge); a 30-day cancel window and a 30-day completion deadline cannot both hold from the same start, so [ADR-024](engineering/DECISIONS.md) (2026-11-26) set a 14-day cancel window and completion within 30 days of the request; see V61-07. India privacy implementation must be mapped to the applicable DPDP legal timeline and actual controls before compliance is claimed.
 
 ## H. Production readiness
 
@@ -439,7 +439,7 @@ Every journey accounts for incomplete data, mistakes, permission denial, offline
 
 Candidate · Recruiter · Hiring Manager · Interviewer · Org Admin · Agency Recruiter · Finance Admin · Support Agent · Moderator · Platform Admin · Service Account · Instructor · Mentor · Course Author · Institution Admin · Department Admin · Faculty/Proctor · Managed Learner · Billing/Procurement Manager · Student · Peer Reviewer · Contest Participant · Content Author · Company Reviewer.
 
-**Resolution (highest wins):** `ROLE_ADMIN` platform override (audited) → workspace contextual grants → `ROLE_RECRUITER` (requires valid `org_id` membership; how the role is granted, what makes a membership valid and which membership roles carry hiring rights are not specified — open, §27.8 item 8) → `ROLE_USER` base.
+**Resolution (highest wins):** `ROLE_ADMIN` platform override (audited) → workspace contextual grants → `ROLE_RECRUITER` (requires valid `org_id` membership; how the role is granted, what makes a membership valid and which membership roles carry hiring rights are not specified here; [ADR-032 and ADR-041](engineering/DECISIONS.md) decide them for the product as built, §27.8 item 8) → `ROLE_USER` base.
 
 Authorization is **deny-by-default**: an actor gets a capability only through a role actually granted to it for that resource, workspace and purpose, decided server-side (§3.2 server-authoritative mutations; deny-by-default as stated in SSOT ADR-003, §12.12, and the RLS policy model, §14.6; §5.1). "Highest wins" orders only the roles an actor has been granted; it never adds a capability that no granted role carries. The target's scoped-grant model (15 roles as scoped, deny-by-default grants) is Proposed and its mapping from this two-tier model is open (V61-05, OPEN-44).
 
@@ -980,7 +980,7 @@ The detailed records below cover the highest-leverage features first. The 173-fe
 
 **UI Dependencies:** `/login`, `/register`, `/forgot-password`, `/reset-password`, `/verify-email`
 
-**External Dependencies:** Supabase Auth (GoTrue), transactional email provider behind a provider port (for example Resend; the target's Brevo default is Proposed, V61-08), Google OAuth, GitHub OAuth
+**External Dependencies:** Supabase Auth (GoTrue), transactional email provider behind a provider port (Brevo, decided 2026-11-26 in [ADR-018](engineering/DECISIONS.md); V61-08), Google OAuth, GitHub OAuth
 
 **Security Requirements:** HDN-008 (rate limits, lockout, jti denylist; lockout threshold, duration, unlock and per-recipient caps on reset email are not specified, and §5.3 requires a recovery path for every denial — open, DOR-007) · HDN-014 (TLS, no plaintext credentials) · MFA readiness (AUTH-008) · age gate (AUTH-017)
 
@@ -1019,7 +1019,7 @@ stateDiagram-v2
 
 State names are lower `snake_case` (spelling normalisation only, V61-11). The account machine has no row in the §10.9 index, and the target account vocabulary differs (V61-18).
 
-**Erasure clocks (V61-07).** Three clocks apply and must not be read as one "30 days": the **cancel window** (time in which the holder may cancel an erasure request; SSOT intent 30 days, unratified), the **completion deadline** (erasure completed within 30 days of the request) and the **deactivation purge** (`deactivated → deleted` after 30 days, shown above; the diagram applies the same 30-day value to `suspended → deleted`). A 30-day cancel window and a 30-day completion deadline cannot both hold from the same start; this is an open owner decision (DOR-017; the target proposes a 7-day cooling-off, V61-07). The diagram has no erasure-request state and no edge out of `deactivated` except `deleted`, so a cancel window of any length cannot be exercised. `suspended → deleted` also purges an account its holder did not ask to delete, which conflicts with evidence preservation during an incident (§15.3). Both are open (DOR-017; §27.8 item 5). On deletion, data referenced by aggregates or legally retained is anonymized and everything else is deleted.
+**Erasure clocks (V61-07).** Three clocks apply and must not be read as one "30 days": the **cancel window** (time in which the holder may cancel an erasure request; SSOT intent 30 days, unratified), the **completion deadline** (erasure completed within 30 days of the request) and the **deactivation purge** (`deactivated → deleted` after 30 days, shown above; the diagram applies the same 30-day value to `suspended → deleted`). A 30-day cancel window and a 30-day completion deadline cannot both hold from the same start; [ADR-024](engineering/DECISIONS.md) (2026-11-26) therefore set a 14-day cancel window and completion within 30 days of the request (DOR-017; the target had proposed a 7-day cooling-off, V61-07). The diagram has no erasure-request state and no edge out of `deactivated` except `deleted`, so a cancel window of any length cannot be exercised. `suspended → deleted` also purges an account its holder did not ask to delete, which conflicts with evidence preservation during an incident (§15.3). Both are open (DOR-017; §27.8 item 5). On deletion, data referenced by aggregates or legally retained is anonymized and everything else is deleted.
 
 **Acceptance Criteria:**
 
@@ -3389,7 +3389,7 @@ Each domain owns its invariants and application contracts. Cross-domain behavior
 
 > v6.1 amendment: see Appendix E, items V61-08 and V61-14
 
-Vendor names in the External group are examples. Transactional email sits behind a provider port (a Brevo default is Proposed, V61-08).
+Vendor names in the External group are examples. Transactional email sits behind a provider port (Brevo, [ADR-018](engineering/DECISIONS.md); V61-08).
 
 ```mermaid
 flowchart TB
@@ -3889,7 +3889,7 @@ Not covered by this table (open; DOR-001): whether a malformed or schema-invalid
 
 > v6.1 amendment: see Appendix E, items V61-08 and V61-14
 
-Vendor names are examples. Transactional email is a provider behind a provider port; the SSOT names several candidates (here, in §9 F-01 and in OD-10, §24.5) and decides none, and the target's Brevo default is Proposed (V61-08). Supabase rows state SSOT intent (V61-14).
+Vendor names are examples. Transactional email is a provider behind a provider port; the SSOT names several candidates (here, in §9 F-01 and in OD-10, §24.5) and decided none; [ADR-018](engineering/DECISIONS.md) chose Brevo on 2026-11-26 (V61-08). Supabase rows state SSOT intent (V61-14).
 
 | Integration | Direction | Purpose | Phase |
 | --- | --- | --- | --- |
@@ -4336,7 +4336,7 @@ SEV-1..SEV-4 grade vulnerabilities; operational alerts use P0–P3 (§20.5).
 | 33 | Breach notification | 72-hour notification |
 | 35 | DPIA | Required before launch |
 
-Erasure clocks: a 30-day cancel window and a 30-day completion deadline cannot both hold from the same start. This is an open owner decision (DOR-017, §24.7); the target proposes a 7-day cancellable cooling-off with completion within 30 days of the request (V61-07, not ratified). The target's opaque `subject_ref` erasure design (V61-19) is also Proposed. Until it is decided, erasure conflicts with HDN-009: audit rows that carry a person's id cannot be anonymized in place without breaking the hash chain. Backups and PITR (§22.4) also keep erased data; their retention, and re-applying completed erasures after a restore, are not specified (open, DOR-017).
+Erasure clocks: a 30-day cancel window and a 30-day completion deadline cannot both hold from the same start. [ADR-024](engineering/DECISIONS.md) (2026-11-26) therefore set a 14-day cancel window with completion within 30 days of the request (DOR-017, §24.7); the target had proposed a 7-day cooling-off (V61-07, not adopted). The target's opaque `subject_ref` erasure design (V61-19) is also Proposed. Until it is decided, erasure conflicts with HDN-009: audit rows that carry a person's id cannot be anonymized in place without breaking the hash chain. Backups and PITR (§22.4) also keep erased data; their retention, and re-applying completed erasures after a restore, are not specified (open, DOR-017).
 
 #### 15.9.2 Other Frameworks
 
@@ -5100,7 +5100,7 @@ Count: this table has 53 rows (measured: 53 rows, OD-01..OD-53); the locked inve
 | DOR-014 | Migration rollback | Before MVP |
 | DOR-015 | Local onboarding | Before MVP |
 | DOR-016 | DoR/DoD gate | Before build |
-| DOR-017 | Retention/erasure SLAs — three clocks: cancel window (SSOT intent 30 days, unratified), completion deadline (30 days from request), deactivation purge (30 days). A 30-day cancel window and a 30-day completion deadline cannot both hold from the same start; open owner decision (target proposes a 7-day cooling-off, V61-07). Data referenced by aggregates or legally retained is anonymized, everything else deleted | Before prod |
+| DOR-017 | Retention/erasure SLAs — three clocks: cancel window (SSOT intent 30 days, unratified), completion deadline (30 days from request), deactivation purge (30 days). A 30-day cancel window and a 30-day completion deadline cannot both hold from the same start; decided 2026-11-26 in [ADR-024](engineering/DECISIONS.md): 14-day cancel window, completion within 30 days of the request (the target had proposed 7 days, V61-07). Data referenced by aggregates or legally retained is anonymized, everything else deleted | Before prod |
 | DOR-018 | Concurrency/conflict rule | Before MVP |
 | DOR-019 | Consumer OAuth delegated billing | Before MVP |
 | DOR-020 | Institutional controller/processor split | Before institutional contract |
@@ -6746,6 +6746,16 @@ Each requirement below is **Approved**. **Codebase status: Not implemented.** Th
 | 20 | CSP and HSTS on the web origin; token storage (G-15) | Security architecture, hosting | A08, G-15 |
 | 21 | Which is right for `/skills/endorsements/recipients/:id` and three other doc-06 mismatches | Spec vs code | I-D-02 |
 | 22 | Stripe: one open checkout session per user (needs test mode), duplicate-subscription refund policy | Billing policy | C-21 c/d |
+
+**Decided since this table was written (checked 2026-12-22).** The table is kept as the dated record; these rows are no longer waiting for the owner. Each decision is in [`DECISIONS.md`](engineering/DECISIONS.md).
+
+- Item 5, the cancel window and executor only: ADR-024 and ADR-044. Whether a suspended account may erase itself, billing retention and third-party records are not covered.
+- Item 6, password reset only: ADR-019. Sign-up email verification is still not built (GAP-013).
+- Item 8: ADR-032 and ADR-041.
+- Item 16, the launch only: ADR-027 (free). Prices and caps stay recommendations.
+- Item 18: ADR-028.
+- Item 19, ephemeral modules and the `server.ts` split: ADR-042 and ADR-022.
+- Item 20, browser token storage only: ADR-019 and ADR-035.
 
 ### 27.9 Remaining limitations of this evaluation
 

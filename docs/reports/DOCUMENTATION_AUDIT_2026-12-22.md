@@ -16,6 +16,8 @@ The repository had 242 tracked Markdown files with about 274,000 lines. Every fi
 
 **The largest gap is `SSOT.md`.** Only about 3% of its 6,900 lines were read closely; the rest was searched for known stale claims. It describes intent, so an unread error there would be a wrong requirement and not a wrong status, but it has not been audited line by line.
 
+**Update, later on 2026-12-22:** lines 1 to 1580 of `SSOT.md` (Parts I to III as far as F-08) have now been read line by line. The errors found were questions still marked open that ADR-018, ADR-024, ADR-028, ADR-032 or ADR-041 had already decided; they were corrected in the whole file, and §27.8 now lists which owner decisions are settled. The rest of the file is still only searched.
+
 Facts were taken from the source, in this order: route registrations and their durability and parked lists, migrations, domain code, web pages and the API calls they make, tests, workflows, then accepted decisions. Existing documents were treated as evidence to test, not as proof. No test suite was run for this audit, because no application code changed; the last full local run was at `dd1a8cb` ([TESTING](../quality/TESTING.md)).
 
 ## 2. Contradiction register
