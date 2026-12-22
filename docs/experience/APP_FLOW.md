@@ -49,11 +49,13 @@ make those pages exist.
 | Who | Main destinations | Also in the rail and the menu |
 | --- | --- | --- |
 | Signed out | Jobs, Pricing, and Sign in or Create account | |
-| Candidate | Dashboard, Jobs, Applications, Work history, Messages | Portfolio, Resumes, Network, Learning, Challenges |
-| Recruiter, hiring manager, platform admin | Dashboard, Hiring, Jobs, Messages | The same five; Admin for a platform admin |
+| Candidate | Dashboard, Jobs, Applications, Work history, Messages | Resumes |
+| Recruiter, hiring manager, platform admin | Dashboard, Hiring, Jobs, Messages | Resumes; Admin for a platform admin |
 | Suspended or banned account | Dashboard, Profile | Nothing else (K-14) |
 
 Notifications is the bell in the top bar and a line in the rail. Profile and Settings are in the account menu on a wide screen and in the menu on a narrow one. "Go to page" (Ctrl or Cmd K) finds any of these by name.
+
+Portfolio, Network, Learning and Challenges have no menu entry since 2026-12-22, because they are not in the first release ([ADR-051](../engineering/DECISIONS.md#adr-051--first-release-scope-and-two-application-rules)). Their pages still open by address and the API is unchanged. For the same reason "Only my connections" is offered as a profile visibility only to a person who already chose it (`visibilityOptions` in `apps/web/src/lib/visibility.ts`). Two in-page links to other features outside the release stay for now: `/import` on Work history (F-112) and `/career` on the profile (F-91).
 
 ### Journeys as wired (2026-12-01)
 

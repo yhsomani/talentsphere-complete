@@ -53,14 +53,12 @@ const HIRING: NavItem[] = [
   messages,
 ];
 
-/** Used less often, but reachable by pointer everywhere (GAP-061). */
-const MORE: NavItem[] = [
-  { label: 'Portfolio', path: '/portfolio', testId: 'nav-portfolio' },
-  { label: 'Resumes', path: '/resumes', testId: 'nav-resumes' },
-  { label: 'Network', path: '/network', testId: 'nav-network' },
-  { label: 'Learning', path: '/learning', testId: 'nav-learning' },
-  { label: 'Challenges', path: '/assessments', testId: 'nav-assessments' },
-];
+/**
+ * Used less often, but reachable by pointer everywhere (GAP-061). Portfolio,
+ * Network, Learning and Challenges have pages but no entry here: they are not
+ * in the first release (ADR-051). Add them back when they are accepted.
+ */
+const MORE: NavItem[] = [{ label: 'Resumes', path: '/resumes', testId: 'nav-resumes' }];
 
 const ACCOUNT: NavItem[] = [
   { label: 'Profile', path: '/profile', testId: 'nav-profile' },

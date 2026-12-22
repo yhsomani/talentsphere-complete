@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { ApiError, apiJson, errorMessage } from '../lib/api.js';
 import { useSession, type SessionProfile } from '../lib/SessionContext.js';
+import { visibilityOptions } from '../lib/visibility.js';
 import { SessionErrorNotice } from '../components/SessionErrorNotice.js';
 import { ChangePasswordForm } from '../components/ChangePasswordForm.js';
 import { SignOutOtherDevices } from '../components/SignOutOtherDevices.js';
@@ -19,13 +20,6 @@ import {
   Select,
   TextArea,
 } from '../components/ui/index.js';
-
-const PRIVACY_OPTIONS: ReadonlyArray<{ value: SessionProfile['privacy']; label: string }> = [
-  { value: 'public', label: 'Anyone' },
-  { value: 'connections_only', label: 'Only my connections' },
-  { value: 'recruiters_only', label: 'Only people hiring on TalentSphere' },
-  { value: 'private', label: 'Only me' },
-];
 
 const PRIVACY_HELP: Record<string, string> = {
   public: 'Anyone with the link can see your name, headline, bio and location.',
@@ -244,7 +238,7 @@ export const ProfilePage: React.FC = () => {
                   setPrivacy(e.target.value as SessionProfile['privacy']);
                   setSaved(false);
                 }}
-                options={PRIVACY_OPTIONS}
+                options={visibilityOptions(profile.privacy)}
                 hint={PRIVACY_HELP[privacy]}
                 data-testid="profile-privacy"
               />

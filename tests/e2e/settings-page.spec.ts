@@ -60,14 +60,34 @@ test.describe('E2E: Settings page and command search (F-15, F-20)', () => {
     }
   });
 
-  test('connections-only visibility saved in Settings is what the profile shows (K-15)', async ({
-    page,
-  }) => {
+  test('visibility saved in Settings is what the profile shows (K-15)', async ({ page }) => {
     await page.goto('/settings');
-    await page.getByTestId('settings-visibility').selectOption('connections_only');
+    const visibility = page.getByTestId('settings-visibility');
+    // Connections are not in the first release, so the choice is not offered (ADR-051).
+    await expect(visibility.locator('option')).toHaveCount(3);
+    await expect(visibility.locator('option[value="connections_only"]')).toHaveCount(0);
+    await visibility.selectOption('recruiters_only');
     await page.getByTestId('settings-save').click();
     await expect(page.getByTestId('settings-saved')).toBeVisible();
 
+    await page.goto('/profile');
+    await expect(page.getByTestId('profile-privacy')).toHaveValue('recruiters_only');
+  });
+
+  test('a person who already chose connections-only still sees it (ADR-051)', async ({
+    page,
+    request,
+  }) => {
+    const login = await request.post(`${API_BASE}/auth/login`, { data: { email, password } });
+    const { token } = await login.json();
+    const saved = await request.patch(`${API_BASE}/settings`, {
+      headers: { Authorization: `Bearer ${token}` },
+      data: { profileVisibility: 'connections_only' },
+    });
+    expect(saved.status()).toBe(200);
+
+    await page.goto('/settings');
+    await expect(page.getByTestId('settings-visibility')).toHaveValue('connections_only');
     await page.goto('/profile');
     await expect(page.getByTestId('profile-privacy')).toHaveValue('connections_only');
   });
