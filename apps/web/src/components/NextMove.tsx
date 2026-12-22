@@ -1,5 +1,5 @@
 import React from 'react';
-import { ButtonLink } from './ui/index.js';
+import { ButtonLink, CheckIcon } from './ui/index.js';
 
 export interface Step {
   done: boolean;
@@ -11,7 +11,7 @@ export interface Step {
 
 /**
  * The one thing to do next, from the account's real data. The first open step
- * is large and carries the button; the others stay in view as a short list.
+ * is open and carries the button; the others stay in view as a short list.
  * When every step is done, `after` says what is waiting instead.
  */
 export const NextMove: React.FC<{
@@ -21,12 +21,10 @@ export const NextMove: React.FC<{
   const done = steps.filter((s) => s.done).length;
   const next = steps.findIndex((s) => !s.done);
   return (
-    <section className="move" aria-labelledby="next-move">
+    <section className="sec move" aria-labelledby="next-move">
       <div className="spread">
-        <h2 id="next-move" className="move__label">
-          {next < 0 ? 'You’re all set' : 'Next step'}
-        </h2>
-        <p className="move__count">
+        <h2 id="next-move">{next < 0 ? 'You’re all set' : 'Next step'}</h2>
+        <p className="row__meta">
           {done} of {steps.length} done
         </p>
       </div>
@@ -39,7 +37,7 @@ export const NextMove: React.FC<{
         <div className="move__now">
           <h3>{after.title}</h3>
           <p>{after.detail}</p>
-          <ButtonLink to={after.to} variant="primary">
+          <ButtonLink to={after.to} variant="primary" size="sm">
             {after.action}
           </ButtonLink>
         </div>
@@ -50,21 +48,20 @@ export const NextMove: React.FC<{
             key={step.title}
             data-testid={`step-${i + 1}`}
             data-done={step.done}
-            data-next={i === next}
             className={i === next ? 'move__now' : undefined}
           >
-            {i !== next && <span className="steps__mark" aria-hidden="true" />}
+            {i !== next && (
+              <span className="steps__mark" aria-hidden="true">
+                {step.done && <CheckIcon size={12} />}
+              </span>
+            )}
             <h3>
               {step.title}
               {step.done && <span className="sr-only"> (done)</span>}
             </h3>
             {i === next && <p>{step.detail}</p>}
             {!step.done && (
-              <ButtonLink
-                to={step.to}
-                variant={i === next ? 'primary' : 'quiet'}
-                size={i === next ? undefined : 'sm'}
-              >
+              <ButtonLink to={step.to} variant={i === next ? 'primary' : 'quiet'} size="sm">
                 {step.action}
               </ButtonLink>
             )}

@@ -2,8 +2,8 @@
  * TalentSphere design tokens, the single source for colour, space, type and motion.
  * docs/experience/UI_UX_DESIGN_SYSTEM.md explains the reasoning.
  *
- * Warm light mode (ADR-052): a warm grey page, soft panels, lighter cards inside
- * them, and amber for the main action and for progress. Amber is too light to
+ * Warm light mode (ADR-052): a warm grey page, soft white cards on it, and amber
+ * in small amounts: the main action, progress and the career record. Amber is too light to
  * carry white text or to be read as text, so buttons put ink on it and links use
  * `action.text`, a dark amber.
  *
@@ -25,21 +25,21 @@ export const colors = {
   },
   line: {
     /** Separates parts of a card. Never the only edge of a control. */
-    soft: '#dfdad5',
+    soft: '#e6e1dc',
     /** The edge of a field. At least 3:1 on every surface (WCAG 1.4.11). */
     control: '#827b74',
   },
   surface: {
     /** Behind everything. */
-    page: '#ece8e7',
-    /** A section: the soft card that holds a list, a form or figures. */
-    panel: '#f4f3f1',
-    /** One record inside a panel, a field, a round button. */
-    item: '#fcfaf7',
+    page: '#edeae7',
+    /** A section: the soft white card that holds a list, a form or a chart. */
+    panel: '#fcfbf9',
+    /** A field, a round button, a tile inside a card. */
+    item: '#ffffff',
     /** Chips, disabled controls and areas set back from a card. */
-    inset: '#ebe7e3',
+    inset: '#f1eeea',
     /** The track of the navigation pill, and the page someone is on. */
-    nav: '#f4f3f1',
+    nav: '#f7f5f3',
     navActive: '#ffffff',
     overlay: 'rgba(23, 21, 19, 0.45)',
   },
@@ -65,7 +65,7 @@ export const colors = {
     hover: '#862012',
     tint: '#fbe5df',
   },
-  shadow: 'rgba(70, 52, 30, 0.12)',
+  shadow: 'rgba(70, 52, 30, 0.1)',
 } as const;
 
 export const spacing = {
@@ -81,22 +81,22 @@ export const spacing = {
 
 /** Buttons, chips and navigation are pills; a card inside a panel is rounder than a field. */
 export const radius = {
-  control: '12px',
-  item: '16px',
-  panel: '22px',
+  control: '10px',
+  item: '14px',
+  panel: '20px',
   pill: '999px',
 } as const;
 
 export const typography = {
   family: "'Urbanist', 'Urbanist Fallback', 'Helvetica Neue', Arial, sans-serif",
   size: {
-    xs: '0.8125rem',
-    sm: '0.9375rem',
-    base: '1.0625rem',
-    md: '1.25rem',
-    lg: '1.5rem',
-    xl: '2.375rem',
-    figure: '2.75rem',
+    xs: '0.78125rem',
+    sm: '0.875rem',
+    base: '0.96875rem',
+    md: '1.0625rem',
+    lg: '1.25rem',
+    xl: '1.875rem',
+    figure: '2.125rem',
   },
 } as const;
 

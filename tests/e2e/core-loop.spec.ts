@@ -168,7 +168,10 @@ test('the recruiter sees how the applicant is verified and moves them forward', 
   await expect(recruiter.getByText(`casey.${run}@contoso.example`)).toHaveCount(0);
 
   await applicant.getByRole('button', { name: 'Read application' }).click();
-  await expect(applicant).toContainText('I ran SRE at Contoso for three years.');
+  const application = recruiter.getByRole('dialog', { name: /^Application from / });
+  await expect(application).toContainText('I ran SRE at Contoso for three years.');
+  await recruiter.keyboard.press('Escape');
+  await expect(application).toHaveCount(0);
 
   await applicant.getByRole('button', { name: 'Start review' }).click();
   await expect(applicant).toContainText('In review');

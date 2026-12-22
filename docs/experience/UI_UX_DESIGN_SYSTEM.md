@@ -17,25 +17,30 @@ TalentSphere should feel:
 
 ### The idea: claim and proof
 
-The product exists because anyone can write anything in a résumé. Its one special thing is that a claim can carry the name of someone who stands behind it. So every record that can be confirmed is drawn like a tear-off form: what the person says on the left, a dotted perforation, and who stands behind it on the right. On a phone the proof side sits below the claim and the perforation runs across. This is the `Claim` component (`apps/web/src/components/ui/Proof.tsx`), used for work history (`EvidencePage.tsx`), applicants (`HiringJobPage.tsx`) and, in a smaller form with its score, the example on the landing, sign-in and sign-up pages (`ExampleRecord.tsx`). Everything around it is quiet on purpose.
+The product exists because anyone can write anything in a résumé. Its one special thing is that a claim can carry the name of someone who stands behind it. That idea is drawn in two ways, and everything around them is quiet on purpose.
+
+- **The career record** (`apps/web/src/components/RecordChart.tsx`): a person's career as one picture. Each line is a slice of time, as tall as the role held then is proven (`verificationScore`, out of 100). A role only its owner vouches for is short and grey, a gap stays empty, and two rules mark what a confirmed work email (40) and a manager's reference (70) reach. The roles are listed under it as buttons with their score in text; choosing one lights up its lines. It stands on the candidate dashboard, on the work history page and, with made-up data that is labelled as an example (`ExampleRecord.tsx`), on the landing, sign-in and sign-up pages.
+- **The claim card** (`Claim` in `apps/web/src/components/ui/Proof.tsx`): what the person says, and set into the same card, who stands behind it. Used for work history (`EvidencePage.tsx`) and applicants (`HiringJobPage.tsx`). The proof sits beside the claim, or below it on a phone and on the hiring board.
 
 How far a claim is confirmed is shown by a drawn mark and by words, never by colour alone (`ProofMark`, `TIER_MEANING`):
 
 | Level | Mark | Meaning |
 | --- | --- | --- |
-| `none` | Open dashed box | Not claimed or not shown yet |
-| `said` | Empty box | Only the person says so |
-| `part` | Ticked box | Confirmed in part |
-| `full` | Box ticked twice | Vouched for by someone they worked with |
+| `none` | Dashed circle | Not claimed or not shown yet |
+| `said` | Empty circle | Only the person says so |
+| `part` | Circle with a tick | Confirmed in part |
+| `full` | Filled circle, ticked twice | Vouched for by someone they worked with |
 
 ## 2. Core Rules
 
 - Progressive disclosure, honest loading, actionable empty states, error recovery, consistent keyboard and focus behaviour.
 - Motion only answers something the person did. A page does not animate when it opens; the only repeating motion is the spinner on a busy button.
 - No critical information is encoded only through colour.
-- Three layers, each a step lighter: the page, a panel for a section, an item inside it for one record. There is no fourth layer; a list inside a record is separated by lines.
-- One primary button in a region.
-- At most one solid amber card on a page, for the thing that page is about: the next step on a dashboard, the example on the landing, sign-in and sign-up pages. Text on it is ink and its button is ink.
+- Two layers: the warm page and soft white cards on it. Records in a card are separated by a hairline, not put in cards of their own; only things to pick from (tiles) are. A choice, a message or the proof side of a claim is set back into its card with a tint.
+- One primary button in a region; on the hiring board, one for each applicant.
+- Amber comes in small amounts: the main action, progress, the chart and the selected option. No large area is solid amber.
+- A link inside a sentence is underlined. A record's name, a link beside a heading and a quiet button are not, until they are pointed at.
+- Small facts about a record (place, type, date) are chips with an icon that says what kind of fact it is (`Meta.tsx`).
 - Sentence case everywhere. Buttons say what happens ("Publish job", not "Submit"). Errors say what went wrong and what to do.
 - No invented numbers, charts, people, photos or quotes. An account without a photo shows its initials. The landing page shows an example record and says that it is an example.
 - Dark mode is a target and is not built.
@@ -51,11 +56,11 @@ The palette follows the owner's reference: a warm light page, soft panels and am
 | Role | Token | Used for |
 | --- | --- | --- |
 | Warm ink | `ink.strong`, `ink.base`, `ink.muted` | Text, in three strengths; the focus outline; the selected segment |
-| Amber | `action.base`, `action.hover`, `action.soft`, `action.tint` | The main action, progress, the selected option, and three strengths of bar in a chart |
+| Amber | `action.base`, `action.hover`, `action.soft`, `action.tint` | The main action, progress, the selected option, and the lines of a chart |
 | Dark amber | `action.text` | Links and quiet buttons |
 | Yellow | `flag.*` | Something is waiting on the person reading. Nothing else is yellow |
 | Red | `danger.*` | Errors and actions that cannot be undone |
-| Warm grey to near-white | `surface.page`, `surface.panel`, `surface.item`, `surface.inset` | The page, a section, a record or field, and chips set back from them |
+| Warm grey to white | `surface.page`, `surface.panel`, `surface.item`, `surface.inset` | The page, a card, a field or round button, and what is set back into a card |
 | Navigation | `surface.nav`, `surface.navActive` | The pill that holds the destinations, and the page someone is on |
 | Lines | `line.soft`, `line.control` | Dividers; edges of fields (at least 3:1) |
 
@@ -65,12 +70,12 @@ Green is not used. In this product "confirmed" is ink and a tick, not a traffic 
 
 ### Type
 
-One family, Urbanist (variable weight, SIL Open Font License, served from `apps/web/public/fonts`). Page titles and figures are large and light; labels are small and heavier. Text sizes run from 13px to 38px, and dashboard figures are 44px. Body text is 17px, because Urbanist's letters are small for their size; line length is capped for reading.
+One family, Urbanist (variable weight, SIL Open Font License, served from `apps/web/public/fonts`). Page titles and figures are large and light; labels are small and heavier. Body text is 15.5px, secondary text 14px, small facts 12.5px, page titles up to 30px and figures 34px; the landing headline goes up to 64px. Field text stays at 16px or more below 1024px, because phones zoom into smaller fields. Line length is capped for reading.
 
 ### Space, shape, layers and motion
 
 - Space: 4, 8, 16, 24, 32, 48 and 72px.
-- Corners: 12px on fields, 16px on items, 22px on panels and dialogs (`radius.control`, `radius.item`, `radius.panel`). Buttons, chips, counts and the navigation are pills (`radius.pill`); icon buttons are circles.
+- Corners: 10px on fields, 14px on what is set into a card, 20px on cards and dialogs (`radius.control`, `radius.item`, `radius.panel`). Buttons, chips, counts and the navigation are pills (`radius.pill`); icon buttons are circles.
 - Layers: tabs, header, menu, dialog, palette, skip link (`zIndex`).
 - Motion: 120ms and 200ms; `prefers-reduced-motion` removes both (`styles/base.css`).
 
@@ -88,22 +93,27 @@ Promotion rule: a component stays feature-local until a second meaningful reuse.
 | `ConfirmDialog.tsx` | The question asked before an action that cannot be undone |
 | `Proof.tsx` | `Claim`, `ProofMark` and the words for each level |
 | `Status.tsx` | One word per application or job status, the same on both sides; an offer is flagged in yellow because it waits on the candidate |
-| `Stages.tsx` | `StageTrack`, one application's journey, and `StageCounts`, how many applicants stand at each stage |
+| `Stages.tsx` | `StageTrack`, one application's journey, and `StageCounts`, how many applicants stand at each stage, with a line for each (in proportion when a stage holds more than 30) |
+| `Meta.tsx` | Small facts under a record, each a chip with its icon |
 | `Avatar.tsx` | Initials in a circle for a person, a rounded square for a company; always beside the name and hidden from screen readers |
-| `Icons.tsx` | The icons used by navigation and controls; none is decorative |
+| `Icons.tsx` | The icons used by navigation, controls and small facts; none is decorative |
 
 ### How the main screens are laid out
 
 | Screen | Layout |
 | --- | --- |
-| Dashboard | The next step in one amber card (`NextMove.tsx`: the first open step is large and carries the button, the rest stay in a short list), beside one picture: verification score per role for a candidate (`ProofChart.tsx`), applicants by stage for a hiring team. Then the figures, then recent records |
-| Applications | One card per application: company, status, the named stages, then what the status means and what can be done |
+| Dashboard | A narrow column with what to do (`NextMove.tsx`: the first open step is open and carries the button, the rest stay in a short list). Beside it one card with the figures and the picture that matters to the role: the career record for a candidate, applicants by stage for a hiring team. Recent applications or open jobs follow |
+| Work history | The career record, then a claim card for each role |
+| Applicants for a job | From 1200px a board with a column for each active stage; below that the stages follow one another and empty ones are left out. Hired and closed applicants are a list behind a filter. An application's note and evidence open in a dialog |
+| Jobs | From 1024px the filters stay beside the list; below that they sit above it |
+| Applications | One row per application: company and dates, what the status means with the named stages, and what can be done |
 | Messages | From 1024px a list of conversations beside the open one; below that, one at a time. Their messages are on the left, yours on the right |
-| Landing, sign-in, sign-up | The words or the form on one side, the example record on the other |
-| Courses, challenges, projects | Tiles. Records to be read or compared (jobs, applicants, notifications) stay in rows |
+| Landing | The promise, then one card where the steps that prove a role change the example record |
+| Sign-in, sign-up | The form; from 1024px the example record beside it |
+| Courses, challenges, projects | Tiles. Records to be read or compared (jobs, applications, notifications) stay in rows |
 | Forms | From 1024px short fields share a line; long text and buttons take the whole width |
 
-A chart is drawn only from numbers the API returned, and each bar has its number in text beside it.
+A chart is drawn only from numbers the API returned (the labelled example aside), and every number in it is also in text beside it.
 
 Two shared hooks in `apps/web/src/hooks`: `useAction` tracks busy state per action, so a second click on one in flight is ignored and other rows stay usable; `useUnsavedChanges` asks before a reload, a closed tab or a followed link discards typed input (the browser's Back button is not covered). Buttons, icon buttons and segmented controls have a pressed (`:active`) style (`styles/ui.css`).
 
@@ -185,7 +195,7 @@ Do not simply scale a desktop layout down.
 | Signed out | One-row top bar and menu | One top bar, with the destinations in the same pill |
 
 - The reference design shows a wide screen only. The narrow layout keeps the earlier structure in the new colours and shapes.
-- Records put their proof beside the claim from 768px and below it on narrower screens.
+- A claim card puts the proof beside the claim from 768px and below it on narrower screens; on the hiring board it is always below.
 - Every page works at 320px, and at 200% zoom, without sideways scrolling (`tests/e2e/responsive.spec.ts`).
 - The main destinations depend on the role: `destinationsFor` in `apps/web/src/components/navigation.ts`.
 - Bottom sheets remain a target; dialogs are used instead.

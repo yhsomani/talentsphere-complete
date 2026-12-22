@@ -693,11 +693,13 @@ On 2026-11-26 the owner delegated every open decision in this repository to Clau
   4. Depart from the reference where it would fail WCAG 2.2 AA: ink instead of white on amber, dark amber for links, and an ink focus outline.
   5. Do not copy what the product has no data for (its trend badges and course figures), the photos, or the reference's name and logo.
   6. Rework how the main screens are laid out, not only how they look (owner's request, same day):
-     - **Dashboard:** one amber card holds the next step (`NextMove.tsx`). Beside it stands the picture that matters to the role: each past role's verification score for a candidate (`ProofChart.tsx`), applicants at each stage for a hiring team (`StageCounts`). Both draw numbers the API already returned.
-     - **Applications:** each one is drawn as a journey with its stages named (`StageTrack`).
+     - **The career record** is the picture the product is known by: a line for each slice of a career, as tall as the role held then is proven (`RecordChart.tsx`). It follows the reference's fine-lined chart and draws numbers the API already returned. It stands on the candidate dashboard and the work history page, and as a labelled example (`ExampleRecord.tsx`) on the landing, sign-in and sign-up pages.
+     - **Dashboard:** a narrow column holds the next step (`NextMove.tsx`); beside it stand the figures with the career record for a candidate, or applicants at each stage for a hiring team (`StageCounts`).
+     - **Applicants** stand on a board with a column for each stage (`HiringJobPage.tsx`).
+     - **Applications:** each one shows its journey with the stages named (`StageTrack`).
      - **Messages:** from 1024 px the conversations stay beside the open one (`ConversationList.tsx`); your own messages are on the right.
-     - **Landing, sign-in and sign-up:** a labelled example record shows what a proven role looks like (`ExampleRecord.tsx`).
-     - **Courses, challenges and projects** are tiles; forms put short fields two to a line on a wide screen.
+     - **Jobs:** the filters stay beside the list on a wide screen. **Courses, challenges and projects** are tiles; forms put short fields two to a line.
+  7. The first version of point 6 was rejected by the owner the same day as immature: type and controls were too large, whole cards were solid amber, and records sat in cards inside cards. It was replaced by a compact type scale, white cards with hairlines between records, amber in small amounts, and small facts as chips with icons (`Meta.tsx`).
 - **Consequences:** Routes, guards and the API are unchanged. The conversation page also asks for the conversation list (`GET /api/v1/threads`) on a wide screen; no other page makes a new call. Tests that pinned the rail and the old colours now pin the top bar and the new ones, and the contrast test covers every surface. The dashboard greets the person by name. The service worker's cache name changed so that installed copies fetch the new shell.
 - **Not included:** dark mode. The reference shows no phone layout, so the narrow layout keeps its structure.
 

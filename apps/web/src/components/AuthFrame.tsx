@@ -6,13 +6,11 @@ export const AuthFrame: React.FC<{ children: React.ReactNode }> = ({ children })
   <div className="auth">
     <div className="auth__form">{children}</div>
     <aside className="auth__aside" aria-label="What TalentSphere does">
-      <p className="auth__say">Work history that employers can check.</p>
-      <ExampleRecord
-        level="full"
-        score="70"
-        title="Backed by a manager"
-        proof="A work email was confirmed, and a manager confirmed the title and the dates."
-      />
+      <div>
+        <p className="auth__say">A career anyone can check.</p>
+        <p>The more people confirm a role, the taller it stands. This is an example.</p>
+      </div>
+      <ExampleRecord score={70} />
     </aside>
   </div>
 );

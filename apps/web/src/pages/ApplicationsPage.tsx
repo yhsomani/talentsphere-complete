@@ -16,6 +16,9 @@ import {
   RecordStatus,
   StageTrack,
   Avatar,
+  ClockIcon,
+  DateIcon,
+  Meta,
 } from '../components/ui/index.js';
 
 /** What the status means for the candidate, in plain words. */
@@ -120,33 +123,38 @@ export const ApplicationsPage: React.FC = () => {
             className="row journey"
             data-testid={`application-${application.id}`}
           >
-            <div className="journey__head">
-              <Avatar name={application.job?.organization?.name} square />
-              <div>
-                <h3 className="row__title">
-                  {application.job ? (
-                    <Link to={`/jobs/${application.jobId}`}>{application.job.title}</Link>
-                  ) : (
-                    'Job no longer available'
-                  )}
-                </h3>
-                {application.job?.organization && <p>{application.job.organization.name}</p>}
-              </div>
+            <Avatar name={application.job?.organization?.name} square />
+            <div className="journey__job">
+              <h3 className="row__title">
+                {application.job ? (
+                  <Link to={`/jobs/${application.jobId}`}>{application.job.title}</Link>
+                ) : (
+                  'Job no longer available'
+                )}
+              </h3>
+              {application.job?.organization && (
+                <p className="row__meta">{application.job.organization.name}</p>
+              )}
+              <Meta
+                items={[
+                  {
+                    icon: DateIcon,
+                    text: `Applied ${formatDate(application.submittedAt ?? application.createdAt)}`,
+                  },
+                  { icon: ClockIcon, text: `Updated ${formatDate(application.updatedAt)}` },
+                ]}
+              />
+            </div>
+            <div className="journey__stage">
+              <p>{STATUS_EXPLANATION[application.status]}</p>
+              {open && <StageTrack status={application.status} />}
+            </div>
+            <div className="journey__end">
               <RecordStatus
                 kind="application"
                 status={application.status}
                 data-testid={`application-status-${application.id}`}
               />
-            </div>
-            {open && <StageTrack status={application.status} />}
-            <div className="journey__foot">
-              <div>
-                <p className="prose">{STATUS_EXPLANATION[application.status]}</p>
-                <p className="row__meta">
-                  Applied {formatDate(application.submittedAt ?? application.createdAt)}. Last
-                  update {formatDate(application.updatedAt)}.
-                </p>
-              </div>
               {open && (
                 <div className="row__actions">
                   {application.status === 'offered' && (

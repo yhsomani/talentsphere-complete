@@ -21,8 +21,11 @@ import {
   Page,
   proofLevelFor,
   RecordStatus,
-  StageCounts,
+  STAGE_NAMES,
   Avatar,
+  DateIcon,
+  Meta,
+  PlaceIcon,
   TextArea,
   TIER_MEANING,
 } from '../components/ui/index.js';
@@ -69,7 +72,7 @@ export const HiringJobPage: React.FC = () => {
   const [actionError, setActionError] = useState<string | null>(null);
   const [rejecting, setRejecting] = useState<Applicant | null>(null);
   const [reason, setReason] = useState('');
-  const [expanded, setExpanded] = useState<string | null>(null);
+  const [reading, setReading] = useState<Applicant | null>(null);
   const navigate = useNavigate();
   const [messaging, setMessaging] = useState<Applicant | null>(null);
   const [firstMessage, setFirstMessage] = useState('');
@@ -220,9 +223,10 @@ export const HiringJobPage: React.FC = () => {
     const forward = STAGE_ACTIONS.filter((s) => next.includes(s.to));
     const canReject = next.includes('rejected');
     const summary = applicant.workHistorySummary;
-    const isOpen = expanded === applicant.id;
     const rowBusy = isPending(`app:${applicant.id}`);
     const name = applicant.candidate?.fullName ?? 'Candidate';
+    // On the board the stage is the heading above the person.
+    const Name = filter === 'active' ? 'h3' : 'h2';
     return (
       <Claim
         as="li"
@@ -251,56 +255,34 @@ export const HiringJobPage: React.FC = () => {
       >
         <div className="applicant">
           <Avatar name={name} />
-          <h2 className="row__title">{name}</h2>
-          <RecordStatus
-            kind="application"
-            status={applicant.status}
-            data-testid={`applicant-status-${applicant.id}`}
-          />
-        </div>
-        {applicant.candidate?.headline && <p>{applicant.candidate.headline}</p>}
-        <p className="row__meta">
-          Applied {formatDate(applicant.submittedAt ?? applicant.createdAt)}
-          {applicant.candidate?.location ? `, ${applicant.candidate.location}` : ''}.
-        </p>
-
-        {(applicant.coverLetter || applicant.evidence.length > 0) && (
-          <>
-            <Button
-              variant="quiet"
-              size="sm"
-              className="btn--flush"
-              aria-expanded={isOpen}
-              onClick={() => setExpanded(isOpen ? null : applicant.id)}
-            >
-              {isOpen ? 'Hide application' : 'Read application'}
-            </Button>
-            {isOpen && (
-              <div className="inset stack">
-                {applicant.coverLetter && <p className="prose prewrap">{applicant.coverLetter}</p>}
-                {applicant.evidence.length > 0 && (
-                  <div>
-                    <h3>Attached evidence</h3>
-                    <ul className="bullets">
-                      {applicant.evidence.map((ev) => (
-                        <li key={ev.id}>
-                          {ev.title} <span className="muted">({evidenceStatusLabel(ev)})</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </div>
+          <div>
+            <Name className="row__title">{name}</Name>
+            {applicant.candidate?.headline && (
+              <p className="row__meta">{applicant.candidate.headline}</p>
             )}
-          </>
-        )}
+          </div>
+        </div>
+        <RecordStatus
+          kind="application"
+          status={applicant.status}
+          data-testid={`applicant-status-${applicant.id}`}
+        />
+        <Meta
+          items={[
+            {
+              icon: DateIcon,
+              text: `Applied ${formatDate(applicant.submittedAt ?? applicant.createdAt)}`,
+            },
+            { icon: PlaceIcon, text: applicant.candidate?.location },
+          ]}
+        />
         {applicant.status === 'rejected' && applicant.rejectionReason && (
           <p className="gap-above">Reason recorded: {applicant.rejectionReason}</p>
         )}
 
         {notice?.id === applicant.id && noticeBox}
 
-        <div className="cluster gap-above">
+        <div className="row__actions">
           {forward.map((stage) => (
             <Button
               key={stage.to}
@@ -332,6 +314,16 @@ export const HiringJobPage: React.FC = () => {
           >
             Message
           </Button>
+          {(applicant.coverLetter || applicant.evidence.length > 0) && (
+            <Button
+              variant="quiet"
+              size="sm"
+              className="btn--flush"
+              onClick={() => setReading(applicant)}
+            >
+              Read application
+            </Button>
+          )}
           {canReject && (
             <Button
               size="sm"
@@ -364,7 +356,9 @@ export const HiringJobPage: React.FC = () => {
               ? 'Visible on the Jobs page and accepting applications.'
               : 'Not visible to candidates.'}
           </span>
-          <Link to={`/jobs/${job.id}`}>See it as candidates do</Link>
+          <Link to={`/jobs/${job.id}`} className="tap">
+            See it as candidates do
+          </Link>
         </span>
       }
       actions={jobActions.map((a) => (
@@ -389,15 +383,6 @@ export const HiringJobPage: React.FC = () => {
         <Notice tone="error" className="gap-below" data-testid="pipeline-error">
           {actionError}
         </Notice>
-      )}
-
-      {applicants.length > 0 && (
-        <section aria-label="Applicants by stage" className="figures gap-below">
-          <StageCounts
-            count={(status) => applicants.filter((a) => a.status === status).length}
-            label="Applicants by stage"
-          />
-        </section>
       )}
 
       {/* A filter, not tabs: there is no tab panel and no arrow-key model, so
@@ -428,9 +413,54 @@ export const HiringJobPage: React.FC = () => {
               : 'No applications yet. Publish the job so candidates can find it.'
             : 'Nobody in this group.'}
         </p>
+      ) : filter === 'active' ? (
+        // The board: a column for each stage, in the order people move through them.
+        <div className="board">
+          {current.statuses.map((stage) => {
+            const here = shown.filter((a) => a.status === stage);
+            return (
+              <section
+                key={stage}
+                aria-labelledby={`stage-${stage}`}
+                data-empty={here.length === 0}
+              >
+                <h2 id={`stage-${stage}`}>
+                  {stage === 'submitted' ? 'To review' : STAGE_NAMES[stage]}{' '}
+                  <span className="board__count">{here.length}</span>
+                </h2>
+                {here.length === 0 ? <p>Nobody here</p> : <ul>{here.map(card)}</ul>}
+              </section>
+            );
+          })}
+        </div>
       ) : (
-        <ul>{shown.map(card)}</ul>
+        <ul className="board__closed">{shown.map(card)}</ul>
       )}
+
+      <Modal
+        isOpen={reading !== null}
+        onClose={() => setReading(null)}
+        title={`Application from ${reading?.candidate?.fullName ?? 'this applicant'}`}
+        wide
+      >
+        {reading && (
+          <div className="stack" data-testid="application-text">
+            {reading.coverLetter && <p className="prose prewrap">{reading.coverLetter}</p>}
+            {reading.evidence.length > 0 && (
+              <div>
+                <h3>Attached evidence</h3>
+                <ul className="bullets">
+                  {reading.evidence.map((ev) => (
+                    <li key={ev.id}>
+                      {ev.title} <span className="muted">({evidenceStatusLabel(ev)})</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        )}
+      </Modal>
 
       <Modal
         isOpen={rejecting !== null}

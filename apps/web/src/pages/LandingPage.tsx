@@ -2,46 +2,34 @@ import React, { useState } from 'react';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { useSession } from '../lib/SessionContext.js';
 import { ExampleRecord } from '../components/ExampleRecord.js';
-import { ButtonLink, type ProofLevel } from '../components/ui/index.js';
+import { ButtonLink } from '../components/ui/index.js';
 
 /**
  * The page explains one idea by letting the reader work it: a role is a claim
  * until someone stands behind it. The points follow the real rules
  * (packages/domain work-history-graph: work email +40, manager reference +30,
- * strong ratings up to +10). The record is labelled as an example, and the
+ * strong ratings up to +10): each step makes the current role taller. The record is labelled as an example, and the
  * page claims nothing the product does not do.
  */
 const STEPS: ReadonlyArray<{
   title: string;
   body: string;
-  level: ProofLevel;
-  proofTitle: string;
-  proof: string;
-  score: string;
+  score: number;
 }> = [
   {
     title: 'Add a role',
     body: 'Enter the company, your title and your dates. It starts as a claim, and it is shown that way.',
-    level: 'none',
-    proofTitle: 'Not confirmed yet',
-    proof: 'Nobody stands behind this role yet.',
-    score: '0',
+    score: 0,
   },
   {
     title: 'Confirm your work email',
     body: 'We send a one-time code to an address at the employer’s domain. Entering it adds 40 points.',
-    level: 'part',
-    proofTitle: 'Confirmed by work email',
-    proof: 'A code sent to a mailbox at the employer was entered.',
-    score: '40',
+    score: 40,
   },
   {
     title: 'Ask a manager to vouch',
     body: 'The person you name gets a private link, confirms your title and dates, and rates the work. That adds 30 points, and strong ratings up to 10 more.',
-    level: 'full',
-    proofTitle: 'Backed by a manager',
-    proof: 'A manager confirmed the title and the dates.',
-    score: '70',
+    score: 70,
   },
 ];
 
@@ -51,39 +39,40 @@ export const LandingPage: React.FC = () => {
     'Add your work history, prove it with your work email and references from people you worked with, and apply to jobs with it.'
   );
   const signedIn = useSession().status !== 'anonymous';
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(STEPS.length - 1);
   const shown = STEPS[step]!;
 
   return (
     <div className="page land">
-      <div className="land__hero">
-        <div className="land__intro">
-          <h1>Work history that employers can check.</h1>
-          <div>
-            <p>
-              Add the roles you have held. Confirm each one with a code sent to your work email, and
-              ask the people you worked with to vouch for you. Companies hiring here see how every
-              role was verified.
-            </p>
-            <div className="cluster gap-above">
-              {signedIn ? (
-                <ButtonLink to="/dashboard" variant="primary" data-testid="cta-dashboard">
-                  Go to your dashboard
-                </ButtonLink>
-              ) : (
-                <ButtonLink to="/signup" variant="primary" data-testid="cta-signup">
-                  Create a free account
-                </ButtonLink>
-              )}
-              <ButtonLink to="/jobs" data-testid="cta-jobs">
-                Browse jobs
+      <div className="land__intro">
+        <h1>Work history that employers can check.</h1>
+        <div>
+          <p>
+            Add the roles you have held. Confirm each one with a code sent to your work email, and
+            ask the people you worked with to vouch for you. Companies hiring here see how every
+            role was verified.
+          </p>
+          <div className="cluster gap-above">
+            {signedIn ? (
+              <ButtonLink to="/dashboard" variant="primary" data-testid="cta-dashboard">
+                Go to your dashboard
               </ButtonLink>
-            </div>
+            ) : (
+              <ButtonLink to="/signup" variant="primary" data-testid="cta-signup">
+                Create a free account
+              </ButtonLink>
+            )}
+            <ButtonLink to="/jobs" data-testid="cta-jobs">
+              Browse jobs
+            </ButtonLink>
           </div>
         </div>
+      </div>
 
-        <section aria-labelledby="how-proven" className="land__proof">
+      <section aria-labelledby="how-proven" className="land__proof">
+        <div>
           <h2 id="how-proven">How a role gets proven</h2>
+          <p className="row__meta">An example career. Pick a step and watch the current role.</p>
           <ol className="land__steps">
             {STEPS.map((s, i) => (
               <li key={s.title}>
@@ -94,22 +83,20 @@ export const LandingPage: React.FC = () => {
                   onClick={() => setStep(i)}
                   data-testid={`landing-step-${i + 1}`}
                 >
-                  {s.title}
+                  <strong>{s.title}</strong>
+                  <span>{s.body}</span>
                 </button>
               </li>
             ))}
           </ol>
-          <div id="example-record" aria-live="polite">
-            <ExampleRecord
-              level={shown.level}
-              score={shown.score}
-              title={shown.proofTitle}
-              proof={shown.proof}
-            />
-            <p className="land__why">{shown.body}</p>
-          </div>
-        </section>
-      </div>
+        </div>
+        <div id="example-record">
+          <p className="sr-only" role="status">
+            The current role scores {shown.score} of 100.
+          </p>
+          <ExampleRecord score={shown.score} />
+        </div>
+      </section>
 
       <div className="land__sides">
         <section aria-labelledby="for-candidates">

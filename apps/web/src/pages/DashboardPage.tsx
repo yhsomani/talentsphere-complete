@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { apiJson } from '../lib/api.js';
 import { useSession } from '../lib/SessionContext.js';
-import { formatDate } from '../lib/format.js';
+import { jobTypeLabel } from '../lib/format.js';
 import {
   ACTIVE_APPLICATION_STATUSES,
   type Application,
@@ -22,9 +22,12 @@ import {
   StageCounts,
   StageTrack,
   Avatar,
+  Meta,
+  PlaceIcon,
+  ClockIcon,
 } from '../components/ui/index.js';
 import { NextMove, type Step } from '../components/NextMove.js';
-import { ProofChart } from '../components/ProofChart.js';
+import { RecordChart } from '../components/RecordChart.js';
 import { SessionErrorNotice } from '../components/SessionErrorNotice.js';
 
 interface WorkHistorySummary {
@@ -32,6 +35,9 @@ interface WorkHistorySummary {
   title: string;
   companyName: string;
   verificationScore: number;
+  startDate: string;
+  endDate?: string | null;
+  isCurrent?: boolean;
   emailVerifiedAt?: string;
   references?: Array<{ status: string }>;
 }
@@ -232,111 +238,140 @@ const CandidateDashboard: React.FC = () => {
         </Notice>
       )}
 
-      <div className="dash__top">
-        <NextMove
-          steps={steps}
-          after={{
-            title: 'Find your next role',
-            detail: 'Keep your work history up to date, and apply when something fits.',
-            to: '/jobs',
-            action: 'Browse jobs',
-          }}
-        />
-        <ProofChart roles={data.history} />
-      </div>
-
-      <section aria-label="Summary" className="figures">
-        <Facts
-          figures
-          items={[
-            {
-              label: 'Applications in progress',
-              value: data.applications ? active.length : missing,
-              testId: 'figure-active-applications',
-            },
-            {
-              label: 'Roles with a confirmed work email',
-              value: data.history ? `${verifiedRoles} of ${history.length}` : missing,
-              testId: 'figure-verified-roles',
-            },
-            {
-              label: 'References received',
-              value: data.history ? referencesIn : missing,
-              testId: 'figure-references',
-            },
-            {
-              label: 'Evidence items',
-              value: data.evidence ? evidence.length : missing,
-              testId: 'figure-evidence',
-            },
-          ]}
-        />
-      </section>
-
-      <div className="dash__pair">
-        {applications.length > 0 && (
+      <div className="dash__grid">
+        <div>
+          <NextMove
+            steps={steps}
+            after={{
+              title: 'Find your next role',
+              detail: 'Keep your work history up to date, and apply when something fits.',
+              to: '/jobs',
+              action: 'Browse jobs',
+            }}
+          />
+        </div>
+        <div>
+          <Section
+            title="Your record"
+            lead="Each line is a stretch of your career. The taller it is, the better that role is proven."
+            actions={
+              history.length > 0 ? (
+                <Link to="/evidence" className="tap">
+                  Work history
+                </Link>
+              ) : undefined
+            }
+          >
+            <Facts
+              figures
+              items={[
+                {
+                  label: 'Applications in progress',
+                  value: data.applications ? active.length : missing,
+                  testId: 'figure-active-applications',
+                },
+                {
+                  label: 'Roles with a confirmed work email',
+                  value: data.history ? `${verifiedRoles} of ${history.length}` : missing,
+                  testId: 'figure-verified-roles',
+                },
+                {
+                  label: 'References received',
+                  value: data.history ? referencesIn : missing,
+                  testId: 'figure-references',
+                },
+                {
+                  label: 'Evidence items',
+                  value: data.evidence ? evidence.length : missing,
+                  testId: 'figure-evidence',
+                },
+              ]}
+            />
+            {!data.history ? (
+              <p>Your work history could not be loaded.</p>
+            ) : history.length === 0 ? (
+              <div className="record__none">
+                <p>
+                  Your career appears here as a chart. Add a role, then confirm it with your work
+                  email or a reference.
+                </p>
+                <ButtonLink to="/evidence" size="sm">
+                  Add work history
+                </ButtonLink>
+              </div>
+            ) : (
+              <RecordChart roles={history} label="Your roles" />
+            )}
+          </Section>
+          {applications.length > 0 && (
+            <Section
+              first
+              title="Recent applications"
+              actions={
+                <Link to="/applications" className="tap">
+                  All applications
+                </Link>
+              }
+            >
+              <ul className="rows">
+                {applications.slice(0, 4).map((a) => (
+                  <li key={a.id} className="row row--tight row--avatar">
+                    <Avatar name={a.job?.organization?.name} square />
+                    <div>
+                      <p>
+                        <Link to={`/jobs/${a.jobId}`}>{a.job?.title ?? 'Job'}</Link>
+                      </p>
+                      <p className="row__meta">{a.job?.organization?.name}</p>
+                    </div>
+                    <div className="row__end">
+                      <RecordStatus kind="application" status={a.status} />
+                      {ACTIVE_APPLICATION_STATUSES.includes(a.status) && (
+                        <StageTrack status={a.status} compact />
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </Section>
+          )}
+        </div>
+        <div>
           <Section
             first
-            title="Recent applications"
+            title="New jobs"
             actions={
-              <Link to="/applications" className="tap">
-                All applications
+              <Link to="/jobs" className="tap" aria-label="All jobs">
+                All jobs
               </Link>
             }
           >
-            <ul className="rows">
-              {applications.slice(0, 4).map((a) => (
-                <li key={a.id} className="row row--tight row--avatar">
-                  <Avatar name={a.job?.organization?.name} square />
-                  <div>
-                    <p>
-                      <Link to={`/jobs/${a.jobId}`}>{a.job?.title ?? 'Job'}</Link>
-                    </p>
-                    <p className="row__meta">{a.job?.organization?.name}</p>
-                  </div>
-                  <div className="row__end">
-                    <RecordStatus kind="application" status={a.status} />
-                    {ACTIVE_APPLICATION_STATUSES.includes(a.status) && (
-                      <StageTrack status={a.status} compact />
-                    )}
-                  </div>
-                </li>
-              ))}
-            </ul>
+            {!data.jobs ? (
+              <p>Jobs could not be loaded.</p>
+            ) : freshJobs.length === 0 ? (
+              <p>No new roles since you last applied.</p>
+            ) : (
+              <ul className="rows">
+                {freshJobs.map((j) => (
+                  <li key={j.id} className="row row--tight row--avatar">
+                    <Avatar name={j.organization?.name} square />
+                    <div>
+                      <p>
+                        <Link to={`/jobs/${j.id}`}>{j.title}</Link>
+                      </p>
+                      <p className="row__meta">{j.organization?.name}</p>
+                      <Meta
+                        items={[
+                          { icon: PlaceIcon, text: j.location },
+                          { icon: ClockIcon, text: jobTypeLabel(j.jobType) },
+                        ]}
+                      />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
           </Section>
-        )}
-        <Section
-          first
-          title="New jobs"
-          actions={
-            <Link to="/jobs" className="tap" aria-label="All jobs">
-              All jobs
-            </Link>
-          }
-        >
-          {!data.jobs ? (
-            <p>Jobs could not be loaded.</p>
-          ) : freshJobs.length === 0 ? (
-            <p>No new roles since you last applied.</p>
-          ) : (
-            <ul className="rows">
-              {freshJobs.map((j) => (
-                <li key={j.id} className="row row--tight row--avatar">
-                  <Avatar name={j.organization?.name} square />
-                  <div>
-                    <p>
-                      <Link to={`/jobs/${j.id}`}>{j.title}</Link>
-                    </p>
-                    <p className="row__meta">
-                      {[j.organization?.name, j.location].filter(Boolean).join(', ')}
-                    </p>
-                  </div>
-                  <p className="row__end row__meta">{formatDate(j.updatedAt)}</p>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Section>
+        </div>
       </div>
     </div>
   );
@@ -429,79 +464,81 @@ const RecruiterDashboard: React.FC = () => {
 
   return (
     <div className="dash">
-      <div className="dash__top">
-        <NextMove
-          steps={steps}
-          after={
-            count('submitted') > 0
-              ? {
-                  title: `${count('submitted')} waiting for a first review`,
-                  detail: 'Nobody on your team has opened these applications yet.',
-                  to: '/hiring',
-                  action: 'Review applicants',
-                }
-              : {
-                  title: 'Nobody is waiting for you',
-                  detail: 'Every application has had a first review.',
-                  to: '/hiring',
-                  action: 'Open hiring',
-                }
-          }
-        />
-        <Section
-          title="Applicants by stage"
-          lead="Everyone still in the running, across all your jobs."
-        >
-          <StageCounts
-            count={count}
-            label="Applicants by stage"
-            toReviewTestId="figure-unreviewed"
+      <div className="dash__grid">
+        <div>
+          <NextMove
+            steps={steps}
+            after={
+              count('submitted') > 0
+                ? {
+                    title: `${count('submitted')} waiting for a first review`,
+                    detail: 'Nobody on your team has opened these applications yet.',
+                    to: '/hiring',
+                    action: 'Review applicants',
+                  }
+                : {
+                    title: 'Nobody is waiting for you',
+                    detail: 'Every application has had a first review.',
+                    to: '/hiring',
+                    action: 'Open hiring',
+                  }
+            }
           />
-        </Section>
+        </div>
+        <div>
+          <Section
+            title="Applicants by stage"
+            lead="Everyone still in the running, across all your jobs."
+          >
+            <Facts
+              figures
+              items={[
+                {
+                  label: 'Active applicants',
+                  value: activeApplicants,
+                  testId: 'figure-active-applicants',
+                },
+                { label: 'Published jobs', value: published, testId: 'figure-published-jobs' },
+                { label: 'Hired', value: count('hired'), testId: 'figure-hired' },
+              ]}
+            />
+            <StageCounts
+              count={count}
+              label="Applicants by stage"
+              toReviewTestId="figure-unreviewed"
+            />
+          </Section>
+          {hiring.length > 0 && (
+            <Section
+              first
+              title="Open jobs"
+              actions={
+                <Link to="/hiring" className="tap">
+                  All your jobs
+                </Link>
+              }
+            >
+              <ul className="rows">
+                {hiring.slice(0, 5).map((j) => {
+                  const waiting = j.applicationCounts?.submitted ?? 0;
+                  return (
+                    <li key={j.id} className="row row--tight row--side">
+                      <p>
+                        <Link to={`/hiring/jobs/${j.id}`}>{j.title}</Link>
+                      </p>
+                      <p className="row__meta">
+                        {waiting === 0
+                          ? 'No applications waiting for a first review.'
+                          : `${waiting} waiting for a first review.`}
+                      </p>
+                    </li>
+                  );
+                })}
+              </ul>
+            </Section>
+          )}
+        </div>
       </div>
-      <section aria-label="Summary" className="figures">
-        <Facts
-          figures
-          items={[
-            {
-              label: 'Active applicants',
-              value: activeApplicants,
-              testId: 'figure-active-applicants',
-            },
-            { label: 'Published jobs', value: published, testId: 'figure-published-jobs' },
-            { label: 'Hired', value: count('hired'), testId: 'figure-hired' },
-          ]}
-        />
-      </section>
-      {hiring.length > 0 && (
-        <Section
-          first
-          title="Open jobs"
-          actions={
-            <Link to="/hiring" className="tap">
-              All your jobs
-            </Link>
-          }
-        >
-          <ul className="rows">
-            {hiring.slice(0, 5).map((j) => {
-              const waiting = j.applicationCounts?.submitted ?? 0;
-              return (
-                <li key={j.id} className="row row--tight">
-                  <p>
-                    <Link to={`/hiring/jobs/${j.id}`}>{j.title}</Link>
-                  </p>
-                  <p className="row__meta">
-                    {waiting === 0
-                      ? 'No applications waiting for a first review.'
-                      : `${waiting} waiting for a first review.`}
-                  </p>
-                </li>
-              );
-            })}
-          </ul>
-        </Section>
-      )}
     </div>
   );
 };

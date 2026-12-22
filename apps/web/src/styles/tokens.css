@@ -7,13 +7,13 @@
   --ink-base: #45403b;
   --ink-muted: #655f59;
   --inverse-text: #ffffff;
-  --line-soft: #dfdad5;
+  --line-soft: #e6e1dc;
   --line-control: #827b74;
-  --surface-page: #ece8e7;
-  --surface-panel: #f4f3f1;
-  --surface-item: #fcfaf7;
-  --surface-inset: #ebe7e3;
-  --surface-nav: #f4f3f1;
+  --surface-page: #edeae7;
+  --surface-panel: #fcfbf9;
+  --surface-item: #ffffff;
+  --surface-inset: #f1eeea;
+  --surface-nav: #f7f5f3;
   --surface-nav-active: #ffffff;
   --surface-overlay: rgba(23, 21, 19, 0.45);
   --action-base: #e5a035;
@@ -27,7 +27,7 @@
   --danger-base: #a92c1d;
   --danger-hover: #862012;
   --danger-tint: #fbe5df;
-  --shadow: rgba(70, 52, 30, 0.12);
+  --shadow: rgba(70, 52, 30, 0.1);
 
   --space-xs: 4px;
   --space-sm: 8px;
@@ -37,18 +37,18 @@
   --space-2xl: 48px;
   --space-3xl: 72px;
 
-  --radius-control: 12px;
-  --radius-item: 16px;
-  --radius-panel: 22px;
+  --radius-control: 10px;
+  --radius-item: 14px;
+  --radius-panel: 20px;
   --radius-pill: 999px;
 
-  --text-xs: 0.8125rem;
-  --text-sm: 0.9375rem;
-  --text-base: 1.0625rem;
-  --text-md: 1.25rem;
-  --text-lg: 1.5rem;
-  --text-xl: 2.375rem;
-  --text-figure: 2.75rem;
+  --text-xs: 0.78125rem;
+  --text-sm: 0.875rem;
+  --text-base: 0.96875rem;
+  --text-md: 1.0625rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.875rem;
+  --text-figure: 2.125rem;
 
   --z-tabs: 20;
   --z-header: 30;

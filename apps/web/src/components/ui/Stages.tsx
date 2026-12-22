@@ -2,7 +2,7 @@ import React from 'react';
 import { ACTIVE_APPLICATION_STATUSES } from '../../lib/types.js';
 
 /** Short names for the stages a company moves an application through, in order. */
-const STAGE_NAMES: Record<string, string> = {
+export const STAGE_NAMES: Record<string, string> = {
   submitted: 'Sent',
   in_review: 'In review',
   shortlisted: 'Shortlist',
@@ -27,23 +27,30 @@ export const StageTrack: React.FC<{ status: string; compact?: boolean }> = ({
   );
 };
 
-/** How many applicants stand at each stage: the count, its name, and a bar in proportion. */
+/** At most this many lines stand for one stage; beyond it they are in proportion. */
+const MOST_LINES = 30;
+
+/** How many applicants stand at each stage: the count, and a line for each of them. */
 export const StageCounts: React.FC<{
   count: (status: string) => number;
   label: string;
   toReviewTestId?: string;
 }> = ({ count, label, toReviewTestId }) => {
   const counts = ACTIVE_APPLICATION_STATUSES.map(count);
-  const most = Math.max(1, ...counts);
+  const perLine = Math.max(1, Math.max(...counts) / MOST_LINES);
   return (
     <ul className="stages" aria-label={label}>
       {ACTIVE_APPLICATION_STATUSES.map((stage, i) => (
         <li key={stage}>
-          <span className="stages__bar" aria-hidden="true">
-            <span style={{ height: `${(counts[i]! / most) * 100}%` }} />
+          <span className="stages__name">
+            {stage === 'submitted' ? 'To review' : STAGE_NAMES[stage]}
           </span>
           <strong data-testid={i === 0 ? toReviewTestId : undefined}>{counts[i]}</strong>
-          <span>{stage === 'submitted' ? 'To review' : STAGE_NAMES[stage]}</span>
+          <span className="stages__lines" aria-hidden="true">
+            {Array.from({ length: Math.ceil(counts[i]! / perLine) }, (_, n) => (
+              <span key={n} />
+            ))}
+          </span>
         </li>
       ))}
     </ul>

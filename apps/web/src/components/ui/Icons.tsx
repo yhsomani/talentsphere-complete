@@ -1,9 +1,9 @@
 import React from 'react';
 
 /**
- * Drawn only where a word does not fit (the phone bar) or where the mark is
- * itself the information (the proof mark). Navigation on a laptop is words,
- * except the round buttons at the end of the bar, which carry a spoken name.
+ * Drawn where a word does not fit (the phone bar, the round buttons), where the
+ * mark is itself the information (the proof mark), and before a small fact, to
+ * say what kind of fact it is. Never as decoration.
  */
 const Icon: React.FC<{ size?: number; children: React.ReactNode }> = ({ size = 22, children }) => (
   <svg
@@ -76,7 +76,44 @@ export const HiringIcon: React.FC<P> = (p) => (
   </Icon>
 );
 
-/** The TalentSphere mark: a record, the perforation, and its signed counterfoil. */
+/* Kinds of fact, for the small facts under a record (Meta.tsx). */
+export const CheckIcon: React.FC<P> = (p) => (
+  <Icon {...p}>
+    <path d="m4.5 11.5 4.5 4.5 8.5-10" />
+  </Icon>
+);
+export const PlaceIcon: React.FC<P> = (p) => (
+  <Icon {...p}>
+    <path d="M11 19s6-5.2 6-10a6 6 0 1 0-12 0c0 4.8 6 10 6 10zM11 11.2a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4z" />
+  </Icon>
+);
+export const ClockIcon: React.FC<P> = (p) => (
+  <Icon {...p}>
+    <path d="M11 18.5a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15zM11 7v4.3l2.8 1.7" />
+  </Icon>
+);
+export const DateIcon: React.FC<P> = (p) => (
+  <Icon {...p}>
+    <path d="M4 5.5h14v13H4zM4 9.5h14M7.5 3.5v3M14.5 3.5v3" />
+  </Icon>
+);
+export const PayIcon: React.FC<P> = (p) => (
+  <Icon {...p}>
+    <path d="M3.5 6h15v10h-15zM11 13a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM6 9v4M16 9v4" />
+  </Icon>
+);
+export const LevelIcon: React.FC<P> = (p) => (
+  <Icon {...p}>
+    <path d="M5 18v-4M11 18V9M17 18V4" />
+  </Icon>
+);
+export const InfoIcon: React.FC<P> = (p) => (
+  <Icon {...p}>
+    <path d="M11 18.5a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15zM11 10v4.5M11 7.2v.1" />
+  </Icon>
+);
+
+/** The TalentSphere mark: a claim, and beside it the proof. */
 export const BrandMark: React.FC<P> = ({ size = 24 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
     <rect

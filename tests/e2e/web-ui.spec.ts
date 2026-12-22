@@ -230,7 +230,12 @@ test.describe('TalentSphere Web Shell & UI Experience (E-09, E-10, F-01, F-16)',
     await page.getByTestId('input-corporate-email').fill('jordan@verified-domain.com');
     await page.getByTestId('submit-employment-btn').click();
 
-    await expect(page.getByText('Fraudulent Corp')).toBeVisible();
+    const roles = page.getByTestId('work-history-list');
+    await expect(roles.getByText('Fraudulent Corp')).toBeVisible();
+    // The career record shows the same role, and that nothing proves it yet.
+    await expect(
+      page.getByTestId('record-roles').getByRole('button', { name: /Fraudulent Corp.*0\/100/ })
+    ).toBeVisible();
     await expect(page.getByText('UNVERIFIED')).toBeVisible();
     await expect(page.getByText('Email Verified')).toHaveCount(0);
     const codeInput = page.locator('[data-testid^="verify-code-input-"]');

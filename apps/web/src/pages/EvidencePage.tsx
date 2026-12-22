@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { RecordChart } from '../components/RecordChart.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { ApiError, apiJson, errorMessage } from '../lib/api.js';
 import { createStableKeyer } from '../lib/idempotency.js';
@@ -8,7 +9,10 @@ import { SessionErrorNotice } from '../components/SessionErrorNotice.js';
 import { useAction } from '../hooks/useAction.js';
 import { useUnsavedChanges } from '../hooks/useUnsavedChanges.js';
 import {
+  Avatar,
   Button,
+  DateIcon,
+  Meta,
   ButtonLink,
   Check,
   Claim,
@@ -751,98 +755,112 @@ export const EvidencePage: React.FC = () => {
           </Empty>
         ) : (
           entries.length > 0 && (
-            <ul data-testid="work-history-list">
-              {entries.map((item) => (
-                <Claim
-                  as="li"
-                  key={item.id}
-                  className="claim--role"
-                  data-testid={`work-history-${item.id}`}
-                  level={proofLevelFor(item.badgeTier)}
-                  proofTitle={TIER_LABEL[item.badgeTier]}
-                  proof={
-                    <>
-                      <div className="proofline">
-                        <h3>Work email</h3>
-                        <div>
-                          <EmailVerification item={item} onChanged={loadEntries} />
+            <>
+              <section className="sec gap-below" aria-label="Your record">
+                <RecordChart roles={entries} label="Your roles" />
+              </section>
+              <ul data-testid="work-history-list">
+                {entries.map((item) => (
+                  <Claim
+                    as="li"
+                    key={item.id}
+                    className="claim--role"
+                    data-testid={`work-history-${item.id}`}
+                    level={proofLevelFor(item.badgeTier)}
+                    proofTitle={TIER_LABEL[item.badgeTier]}
+                    proof={
+                      <>
+                        <div className="proofline">
+                          <h3>Work email</h3>
+                          <div>
+                            <EmailVerification item={item} onChanged={loadEntries} />
+                          </div>
                         </div>
-                      </div>
-                      <div className="proofline">
-                        <h3>References</h3>
-                        <div className="stack--sm">
-                          {(item.references ?? []).length > 0 && (
-                            <ul className="stack--sm">
-                              {(item.references ?? []).map((ref) => (
-                                <li
-                                  key={ref.id}
-                                  className="spread"
-                                  data-testid={`reference-${ref.id}`}
-                                >
-                                  <span>
-                                    {ref.refereeName}{' '}
-                                    <span className="muted">
-                                      ({ref.relationship.replace('_', ' ')})
+                        <div className="proofline">
+                          <h3>References</h3>
+                          <div className="stack--sm">
+                            {(item.references ?? []).length > 0 && (
+                              <ul className="stack--sm">
+                                {(item.references ?? []).map((ref) => (
+                                  <li
+                                    key={ref.id}
+                                    className="spread"
+                                    data-testid={`reference-${ref.id}`}
+                                  >
+                                    <span>
+                                      {ref.refereeName}{' '}
+                                      <span className="muted">
+                                        ({ref.relationship.replace('_', ' ')})
+                                      </span>
                                     </span>
-                                  </span>
-                                  <strong>{REFERENCE_STATUS[ref.status]}</strong>
-                                </li>
-                              ))}
-                            </ul>
-                          )}
-                          <Button
-                            size="sm"
-                            data-testid={`request-ref-${item.id}`}
-                            aria-label={`Request a reference — ${item.companyName}`}
-                            onClick={() => openReference(item.id)}
-                          >
-                            Request a reference
-                          </Button>
+                                    <strong>{REFERENCE_STATUS[ref.status]}</strong>
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+                            <Button
+                              size="sm"
+                              data-testid={`request-ref-${item.id}`}
+                              aria-label={`Request a reference — ${item.companyName}`}
+                              onClick={() => openReference(item.id)}
+                            >
+                              Request a reference
+                            </Button>
+                          </div>
                         </div>
-                      </div>
-                    </>
-                  }
-                >
-                  <h2>{item.title}</h2>
-                  <p className="claim__org">{item.companyName}</p>
-                  <p className="row__meta">
-                    {formatDate(item.startDate)} to{' '}
-                    {item.isCurrent ? 'now' : formatDate(item.endDate)}
-                  </p>
-                  {item.importedFrom && (
-                    <p className="row__meta" data-testid="work-history-imported">
-                      Imported from {IMPORT_SOURCE_LABEL[item.importedFrom] ?? 'a file'}, not yet
-                      verified
-                    </p>
-                  )}
-                  <div className="score">
-                    <span>
-                      Verification score <strong>{item.verificationScore}</strong> of 100
-                    </span>
-                    <div
-                      role="progressbar"
-                      aria-valuenow={item.verificationScore}
-                      aria-valuemin={0}
-                      aria-valuemax={100}
-                      aria-label={`Verification score for ${item.companyName}`}
-                      className="score__bar"
-                    >
-                      <span style={{ width: `${item.verificationScore}%` }} />
-                    </div>
-                  </div>
-                  <Button
-                    variant="quiet"
-                    size="sm"
-                    className="btn--flush"
-                    data-testid={`remove-role-${item.id}`}
-                    aria-label={`Remove role — ${item.title} at ${item.companyName}`}
-                    onClick={() => openRemove(item)}
+                      </>
+                    }
                   >
-                    Remove role
-                  </Button>
-                </Claim>
-              ))}
-            </ul>
+                    <div className="person">
+                      <Avatar name={item.companyName} square />
+                      <div>
+                        <h2 className="row__title">{item.title}</h2>
+                        <p className="claim__org">{item.companyName}</p>
+                      </div>
+                    </div>
+                    <Meta
+                      items={[
+                        {
+                          icon: DateIcon,
+                          text: `${formatDate(item.startDate)} to ${item.isCurrent ? 'now' : formatDate(item.endDate)}`,
+                        },
+                      ]}
+                    />
+                    {item.importedFrom && (
+                      <p className="row__meta" data-testid="work-history-imported">
+                        Imported from {IMPORT_SOURCE_LABEL[item.importedFrom] ?? 'a file'}, not yet
+                        verified
+                      </p>
+                    )}
+                    <div className="score">
+                      <span>
+                        Verification score <strong>{item.verificationScore}</strong> of 100
+                      </span>
+                      <div
+                        role="progressbar"
+                        aria-valuenow={item.verificationScore}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-label={`Verification score for ${item.companyName}`}
+                        className="score__bar"
+                      >
+                        <span style={{ width: `${item.verificationScore}%` }} />
+                      </div>
+                    </div>
+                    <Button
+                      variant="quiet"
+                      size="sm"
+                      className="btn--flush"
+                      data-testid={`remove-role-${item.id}`}
+                      aria-label={`Remove role — ${item.title} at ${item.companyName}`}
+                      onClick={() => openRemove(item)}
+                    >
+                      Remove role
+                    </Button>
+                  </Claim>
+                ))}
+              </ul>
+            </>
           )
         )}
         {entries.length > 0 && (

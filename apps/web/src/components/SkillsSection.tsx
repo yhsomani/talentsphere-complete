@@ -130,10 +130,12 @@ export const SkillsSection: React.FC = () => {
       data-testid="skills"
     >
       <p className="cluster gap-below">
-        <Link to="/goal" data-testid="goal-link">
+        <Link to="/goal" className="tap" data-testid="goal-link">
           Set a goal and see what open postings ask for
         </Link>
-        <Link to="/career">See how ready you are for a role</Link>
+        <Link to="/career" className="tap">
+          See how ready you are for a role
+        </Link>
       </p>
       {error && <LoadError message={error} onRetry={load} />}
       {!error && mine === null && <Loading label="Loading your skills…" rows={1} />}

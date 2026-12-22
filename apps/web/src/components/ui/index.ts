@@ -8,3 +8,5 @@ export * from './Proof.js';
 export * from './Status.js';
 export * from './ConfirmDialog.js';
 export * from './Stages.js';
+export * from './Meta.js';
+export * from './Icons.js';
