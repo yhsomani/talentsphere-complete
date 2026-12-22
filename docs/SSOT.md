@@ -2764,7 +2764,7 @@ stateDiagram-v2
     archived --> [*]
 ```
 
-Terminal sets differ between the §10.9 index (hired, rejected, withdrawn, stale_withdrawn, candidate_unresponsive) and this diagram (hired, rejected, withdrawn, archived); the index also lists Offer as a separate machine (hired, closed) while this diagram treats `offer` as an Application state — see V61-11. Target renames (`under_review` → `in_review`, `interview` → `interviewing`, `offer` → `offer_extended`) are Proposed — see V61-18. Further gaps (open, owner decision; OPEN-45): `stale_withdrawn` is the target of BR-069 (auto-transition after 14 days) but is not a state of this diagram, and F-04 step 5's partial unique index does not exclude it, so an application moved there would block re-application to that job (BR-15). `candidate_unresponsive` appears in no rule or transition. Withdrawal is drawn only from `submitted`. Offer outcomes are named three ways (the §10.9 Offer row: hired, closed; WF-06: accepted, expired; this diagram: `offer` → hired, rejected), none has an expiry or a candidate-declined state, and J-02 ends at "Offer accepted" with no candidate-side offer action or route specified.
+Terminal sets differ between the §10.9 index (hired, rejected, withdrawn, stale_withdrawn, candidate_unresponsive) and this diagram (hired, rejected, withdrawn, archived); the index also lists Offer as a separate machine (hired, closed) while this diagram treats `offer` as an Application state — see V61-11. Target renames (`under_review` → `in_review`, `interview` → `interviewing`, `offer` → `offer_extended`) are Proposed — see V61-18. Further gaps (open, owner decision; OPEN-45): `stale_withdrawn` is the target of BR-069 (auto-transition after 14 days) but is not a state of this diagram, and F-04 step 5's partial unique index does not exclude it, so an application moved there would block re-application to that job (BR-15). `candidate_unresponsive` appears in no rule or transition. Withdrawal is drawn only from `submitted`. Offer outcomes are named three ways (the §10.9 Offer row: hired, closed; WF-06: accepted, expired; this diagram: `offer` → hired, rejected), none has an expiry or a candidate-declined state, and J-02 ends at "Offer accepted" with no candidate-side offer action specified in this file. [ADR-036](engineering/DECISIONS.md) (ratified by the owner 2026-12-01) settles that action: the candidate accepts, which moves the application to `hired`, or declines by withdrawing. It adds no separate accepted or declined state; an expiry for offers is still open.
 
 #### Job
 
@@ -3573,6 +3573,8 @@ These are the SSOT's own decisions, SSOT ADR-001..ADR-013. They are a different 
 | ADR-012 | DDD domain boundaries + feature-oriented frontend + reusable design-system primitives |
 | ADR-013 | Cross-domain via events or application-service interfaces only |
 
+The rows above are SSOT intent and are kept as written until the owner amends them (conflict C-5, [GOVERNANCE.md](governance/GOVERNANCE.md#documentation-conflicts-open-2026-10-21)). Later accepted decisions differ from two of them: the API issues the session itself instead of Supabase Auth (SSOT ADR-001; [ADR-019 and ADR-035](engineering/DECISIONS.md)), and background work stays on the PostgreSQL job queue and its worker, without Supabase Queues or Edge Functions (SSOT ADR-009; [ADR-049](engineering/DECISIONS.md) and [TPD-06](product/TRANSFORMATION_PLAN.md#16-decisions-this-plan-records-and-what-needs-the-owner)).
+
 ---
 
 ### 12.13 Aura Design System
@@ -3889,7 +3891,7 @@ Not covered by this table (open; DOR-001): whether a malformed or schema-invalid
 
 > v6.1 amendment: see Appendix E, items V61-08 and V61-14
 
-Vendor names are examples. Transactional email is a provider behind a provider port; the SSOT names several candidates (here, in §9 F-01 and in OD-10, §24.5) and decided none; [ADR-018](engineering/DECISIONS.md) chose Brevo on 2026-11-26 (V61-08). Supabase rows state SSOT intent (V61-14).
+Vendor names are examples. Transactional email is a provider behind a provider port; the SSOT names several candidates (here, in §9 F-01 and in OD-10, §24.5) and decided none; [ADR-018](engineering/DECISIONS.md) chose Brevo on 2026-11-26 (V61-08). For the pilot, [ADR-030](engineering/DECISIONS.md) (2026-11-27) uses no third-party analytics, so not PostHog, and keeps Sentry off until the owner turns it on. Supabase rows state SSOT intent (V61-14).
 
 | Integration | Direction | Purpose | Phase |
 | --- | --- | --- | --- |
@@ -3938,7 +3940,7 @@ Core Domain ← Integration Layer (ProviderAdapter + anti-corruption mappers) �
 
 > v6.1 amendment: see Appendix E, item V61-14
 
-SSOT intent (SSOT ADR-009). The target replaces Supabase Queues with a transactional outbox and a worker with fenced leases (ADR-T05, ADR-T09); Proposed (V61-14).
+SSOT intent (SSOT ADR-009). The target replaces Supabase Queues with a transactional outbox and a worker with fenced leases (ADR-T05, ADR-T09); Proposed (V61-14). [TPD-06](product/TRANSFORMATION_PLAN.md#16-decisions-this-plan-records-and-what-needs-the-owner) (2026-11-26) keeps the PostgreSQL `background_jobs` queue rather than Supabase Queues, and [ADR-049](engineering/DECISIONS.md) (2026-12-14) allows no second queue without its own ADR and a measured need, so the heavy async row below has no approved infrastructure today.
 
 | Queue | Infra | Workloads | SLA |
 | --- | --- | --- | --- |
@@ -3990,7 +3992,7 @@ attempts · run_after · lock_expires_at · last_error (≤4KB)
 idempotency_key UNIQUE(kind, idempotency_key) · created_at · updated_at
 ```
 
-The §10.9 Background Job row lists `succeeded` and `dead` as terminal; this list adds `failed` and `cancelled` and does not say whether `failed` is retry-pending or final, or whether `cancelled` is terminal (terminal sets differ — see V61-11). Also not specified (open, owner decision): a per-job maximum of attempts, a lease owner or fencing token, and the rule for a job whose lease expires after its last allowed attempt (`dead` has no entry rule; §13.6–§13.7 give retries per kind).
+The §10.9 Background Job row lists `succeeded` and `dead` as terminal; this list adds `failed` and `cancelled` and does not say whether `failed` is retry-pending or final, or whether `cancelled` is terminal (terminal sets differ — see V61-11). Also not specified (open, owner decision): a per-job maximum of attempts, a lease owner or fencing token, and the rule for a job whose lease expires after its last allowed attempt (`dead` has no entry rule; §13.6–§13.7 give retries per kind). For the queue as built, SSOT-AMD-15 (§27.5) settles the last point: a job past its maximum attempts becomes `dead` when it is next claimed. [ARCHITECTURE.md §18](ARCHITECTURE.md#18-asynchronous-behavior) records the default maximum and the fencing by attempt count.
 
 Also open: whether a job is enqueued in the same transaction as the state change that triggers it; lease renewal and stale-lease recovery for `lock_expires_at`; and what `payload` may hold (whether tokens, codes or addresses may be stored, when they are removed, and whether erasure covers payloads that name a person; §3.2, §15.9.1). The target proposes an outbox and a worker with fenced leases (V61-14, Proposed).
 
@@ -4330,7 +4332,7 @@ SEV-1..SEV-4 grade vulnerabilities; operational alerts use P0–P3 (§20.5).
 | 5(1)(e) | Storage limitation | Retention schedule; automated cleanup |
 | 5(1)(f) | Integrity and confidentiality | RLS, encryption, access controls, audit |
 | 15 | Right of access | Settings export; admin-assisted full export |
-| 17 | Right to erasure | Account deletion with three separate clocks: **cancel window** (SSOT intent 30 days, unratified), **completion deadline** (30 days from request), **deactivation purge** (30 days). Data referenced by aggregates or legally retained is anonymized; everything else is deleted. See the note below the table |
+| 17 | Right to erasure | Account deletion with three separate clocks: **cancel window** (14 days, [ADR-024](engineering/DECISIONS.md); SSOT intent was 30), **completion deadline** (30 days from request), **deactivation purge** (30 days). Data referenced by aggregates or legally retained is anonymized; everything else is deleted. See the note below the table |
 | 20 | Data portability | JSON export |
 | 22 | Automated decision-making | AI never makes consequential decisions |
 | 33 | Breach notification | 72-hour notification |
@@ -4368,7 +4370,7 @@ Graduation severance is a disposition distinct from account erasure (§15.9.1, t
 
 #### 15.9.5 DSR Queue (DSR-001..012)
 
-Access and portability (30d) · erasure (completion deadline 30d from request; cancel window and deactivation purge are separate clocks, §15.9.1; open under DOR-017, V61-07) · rectification (30d) · restriction/objection (30d) · consent capture + versioning (immediate) · lawful-basis registry · data residency routing · sub-processor register · breach detection · privacy-by-design reviews · retention + secure disposal · immutable audit. No job kind in §13.6–§13.7 executes an erasure at the end of the cancel window or watches the completion deadline, and `retention.purge` is not tied to DSR requests (open, DOR-017)
+Access and portability (30d) · erasure (completion deadline 30d from request; cancel window of 14 days and deactivation purge are separate clocks, §15.9.1, [ADR-024](engineering/DECISIONS.md)) · rectification (30d) · restriction/objection (30d) · consent capture + versioning (immediate) · lawful-basis registry · data residency routing · sub-processor register · breach detection · privacy-by-design reviews · retention + secure disposal · immutable audit. No job kind in §13.6–§13.7 executes an erasure at the end of the cancel window. [ADR-044](engineering/DECISIONS.md) (2026-12-02) settles this for the product as built: an hourly sweep inside the API, not a queued job, carries out due erasures and purges expired password-reset records and unconfirmed imports. Retention for audit logs, moderation records, billing events and backups is still open (owner)
 
 #### 15.9.6 Privacy implementation detail
 
@@ -4423,6 +4425,8 @@ Restored for display only.
 | 0.5–0.7 | Show with disclaimer |
 | ≥0.7 | Show with evidence |
 | ≥0.85 (SSOT Ph3) | Auto-apply non-consequential only |
+
+These fixed thresholds contradict BR-065 and BR-066 (§10.19), which assume no universal confidence threshold. [ADR-029](engineering/DECISIONS.md) (2026-11-26) decided for the rules: each AI feature is gated by its own evaluation, and an output that fails its gate is suppressed or falls back to a person or a non-AI result. Read this table as superseded, not as a requirement. Whether anything may be applied automatically stays bound by the Human Gate Rule (§15.10.1).
 
 #### 15.10.6 AI Evidence Layer (AIE-001..009)
 
@@ -4589,6 +4593,8 @@ Every retry is bounded and idempotent. Integrations define timeouts, retry polic
 
 Open (owner decision): this file does not define health-check semantics (liveness versus readiness, and which dependencies a readiness check must reach), graceful shutdown (stop accepting work, drain in-flight work, and a deadline set against the container grace period and the longest bounded dependency timeout, CON-008), process topology (one writer or several stateless instances), the connection-pooler mode that topology allows, or where rate-limit and lockout counters (HDN-008, DOR-007) are kept across restarts and instances. Target proposals: BE-01 §19, FM-12 and FM-25 (Proposed). See Part VIII, SSOT-AMD-09, AMD-13 and AMD-14.
 
+Settled since for the product as built: `/ready` checks the database and `/health` is liveness only (SSOT-AMD-13), both processes stop gracefully within a deadline (SSOT-AMD-14; [ARCHITECTURE.md §21](ARCHITECTURE.md#21-observability-and-operations)), and exactly one API instance runs until core reads move to SQL ([ADR-017 and ADR-025](engineering/DECISIONS.md)). Where the limiter counters are kept is still open.
+
 ### 20.2 Observability
 
 ```text
@@ -4620,6 +4626,8 @@ Client → Edge middleware (inject/validate x-request-id UUIDv4)
 | Stripe | Stripe dashboard | Webhook error >2% |
 | Business | PostHog | Funnel regression >10% WoW |
 | Availability | Uptime monitor | 3 consecutive failures |
+
+The tools are SSOT intent. For the pilot, [ADR-030](engineering/DECISIONS.md) (2026-11-27) picks UptimeRobot for availability, no third-party analytics (so no PostHog), and Sentry only later and switched on by the owner; logs and metrics stay on the host.
 
 ### 20.5 Alert Severity
 
@@ -4815,6 +4823,8 @@ Conflict (owner decision): the Auth row is "included in DB backup" yet states a 
 - Semi-annual secrets rotation drill
 - Annual full DR simulation
 
+For staging and the pilot, [ADR-025](engineering/DECISIONS.md) (2026-11-26) chose a nightly database dump and a monthly restore drill on the Oracle host. [OPERATIONS.md §5](quality/OPERATIONS.md#5-backupsdr) gives that setup an RPO of 24 hours and an RTO of 4 hours, which does not meet the ≤15m and ≤2h in §22.4. The §22.4 values therefore stay production intent, and choosing the production values is open (owner).
+
 Open (owner decision; enhancement): no drill or step reconciles external systems (payments, email, media providers) whose state is newer than a restored database.
 
 ### 22.6 Go-Live Gates (PROD-001..PROD-024)
@@ -4834,7 +4844,7 @@ Measured: VER-002, VER-006, VER-008, VER-010, VER-013, VER-017 and VER-023 are c
 | PROD-009 | Load headroom | VER-006 at 2× |
 | PROD-010 | Security sign-off | Pen-test letter |
 | PROD-011 | Accessibility sign-off | VER-008 |
-| PROD-012 | Privacy/compliance sign-off | DPA + retention + erasure (three clocks, §15.9.1; open under DOR-017) + EEOC + FERPA legal review |
+| PROD-012 | Privacy/compliance sign-off | DPA + retention + erasure (three clocks, §15.9.1; cancel window decided in [ADR-024](engineering/DECISIONS.md)) + EEOC + FERPA legal review |
 | PROD-013 | Billing verified | VER-013 |
 | PROD-014 | Flags default-safe | Flag registry audit |
 | PROD-015 | Rollback/canary plan | Rehearsed |
@@ -4976,6 +4986,16 @@ The Class letters (A–R) in §24.1 and §24.2 have no legend in this file. FC, 
 | GAP-029 | F, M | RLS runtime enforcement unverified | UNVERIFIED — SSOT Ph0 harness specified |
 | GAP-030 | J | WCAG conformance untested | UNVERIFIED — CI axe-core gate specified |
 
+**Decided again since (checked 2026-12-22).** The missing FC, TD and MVD texts have not been found, but later decisions in [`DECISIONS.md`](engineering/DECISIONS.md) now answer some of these rows. The rows keep their recorded wording.
+
+- GAP-010, email provider: ADR-018 (Brevo).
+- GAP-011, analytics, for the pilot only: ADR-030 (no third-party analytics).
+- GAP-013, backups, for staging and the pilot only: ADR-025.
+- GAP-020, code sandbox: ADR-021 chose self-hosted Judge0 CE. Its run limits are not set and it is not running.
+- GAP-021, checkout: ADR-027 (free launch, paid checkout off).
+- GAP-023 and GAP-024, résumé storage and file limits: ADR-020 (private store behind the API; résumés 5 MB, profile photos and imports 2 MB). Course media is not covered.
+- GAP-025, retention: in part, ADR-024 and ADR-044 (§15.9.5).
+
 ### 24.2 Expansion Gaps (GAP-031..038)
 
 | ID | Class | Gap | Disposition |
@@ -5070,13 +5090,15 @@ Count: this table has 53 rows (measured: 53 rows, OD-01..OD-53); the locked inve
 | OD-52 | DE&I analytics — aggregate minimum | `min_cohort_k` default k ≥ 10 with suppression/aggregation rules (V61-04) | Legal | Ph8 |
 | OD-53 | API pricing tier | Enterprise-only at launch | Founder | Ph10 |
 
+**Decided since (checked 2026-12-22; [`DECISIONS.md`](engineering/DECISIONS.md)).** The table is kept as written. OD-10: Brevo (ADR-018), with no failover provider chosen. OD-11: no third-party analytics for the pilot (ADR-030), not PostHog. OD-12: one private file store reached only through the API (ADR-020), not storage buckets with RLS. OD-13: nightly dumps for staging and the pilot (ADR-025); production is open. OD-38: at least 10 different people (ADR-028). Every other row is still a recommendation.
+
 ### 24.6 Structural Decisions
 
 | ID | Decision | Recommended | Owner |
 | --- | --- | --- | --- |
 | D-01 | Bounded context count | 7 consolidated | Founder |
 | D-02 | Realtime vs polling boundary | Confirm §13.9 (Realtime vs Polling Boundary) | Founder |
-| D-03 | Dual-queue implementation | Postgres + dedicated worker (ADR-009) | Founder |
+| D-03 | Dual-queue implementation | Postgres + dedicated worker (ADR-009); decided 2026-11-26 as one PostgreSQL queue and its worker (TPD-06, §13.5) | Founder |
 | D-04 | Atomic Design adoption | Full | Founder |
 | D-05 | FERPA severance mechanism | Logical anonymization | Founder |
 
@@ -5879,7 +5901,7 @@ _The video's topic. Waiting is the single most common UX failure because it's th
 **Cost:** User cannot access account; support ticket; potential churn.
 **Fix:** After sending, show **explicit confirmation**: "We sent a reset link to raj@example.com. Check your spam folder if it doesn't arrive within 2 minutes." Add a "Resend" button (rate-limited) after 30 seconds.
 **Applies to:** Password reset, verification email, job alert email, digest.
-**Acceptance:** Every email-triggering action shows recipient + spam guidance + resend. Whether registration and password-reset responses must be identical for known and unknown addresses is not specified (F-01 requires duplicate-email rejection) — open.
+**Acceptance:** Every email-triggering action shows recipient + spam guidance + resend. Password reset answers the same way for known and unknown addresses ([ADR-019](engineering/DECISIONS.md)), so its confirmation must not say that an account exists. Whether registration must do the same is not specified (F-01 requires duplicate-email rejection) — open.
 
 ---
 
@@ -6383,9 +6405,19 @@ _The video's topic. Waiting is the single most common UX failure because it's th
 
 **Status values.** `Confirmed` means the discrepancy or rule exists as stated, checked by re-reading the cited SSOT text and the cited source. `Proposed` means a target-blueprint decision or recommendation that no Architecture Review Board (ARB) or product owner has ratified; as of 2026-11-21 none is recorded as ratified in `24_RISKS_AND_DECISIONS/ADR_REGISTER.md`. `Confirmed; fix Proposed` means the discrepancy is verified and the stated resolution is a proposal. `Proposed (open)` means the owner decision is still open. `UNVERIFIED` marks anything not checked in the v6.1 pass.
 
-**Evidence paths** are relative to `Yash_Final_Project_Document/` unless they begin with `SSOT.md`; each was checked to exist on this branch on 2026-11-21, except where a row says otherwise. Target documents are designs whose own status is Draft, Under Review or Proposed; overall readiness is "Revision Required" (`99_FINAL_MASTER_BLUEPRINT/IMPLEMENTATION_READINESS.md`). Counts below are the v6.1 re-counts of SSOT.md v6.0 unless marked UNVERIFIED. Entries from `30_PRIOR_IMPLEMENTATION_REFERENCE/` (the K-nn conflict table in `08-ROADMAP-AND-DECISIONS.md`) and `31_LEGACY_ARCHIVE/` are historical records of an earlier attempt, not status.
+**Evidence paths** are relative to `Yash_Final_Project_Document/`, which moved to [`archive/target-blueprint/`](archive/target-blueprint/README.md) on 2026-11-25 with each numbered folder merged into one file or a few parts (for example `24_RISKS_AND_DECISIONS/ADR_REGISTER.md` is now a section of `24_RISKS_AND_DECISIONS.md`), unless they begin with `SSOT.md`; each was checked to exist on this branch on 2026-11-21, except where a row says otherwise. Target documents are designs whose own status is Draft, Under Review or Proposed; overall readiness is "Revision Required" (`99_FINAL_MASTER_BLUEPRINT/IMPLEMENTATION_READINESS.md`). Counts below are the v6.1 re-counts of SSOT.md v6.0 unless marked UNVERIFIED. Entries from `30_PRIOR_IMPLEMENTATION_REFERENCE/` (the K-nn conflict table in `08-ROADMAP-AND-DECISIONS.md`) and `31_LEGACY_ARCHIVE/` are historical records of an earlier attempt, not status.
 
 **Section citations.** Every section citation in this appendix uses the v6.2 numbers. The v6.0 and v6.1 printed numbers are not valid for citation (§25.3); where the v6.1 text cited one, it has been rewritten to the v6.2 number. The "SSOT section" columns name places in the v6.2 file; the "What changes" column describes the v6.0 text as v6.1 found it.
+
+**Decided since (checked 2026-12-22).** The tables below are kept as the dated record of 2026-11-21. Later decisions in [`DECISIONS.md`](engineering/DECISIONS.md) settle these items, in whole or in part:
+
+- V61-04: `min_cohort_k` is 10 different people (ADR-028). The k ≥ 3 in F-87 and the k ≥ 5 in F-98 for data other than pay still need the owner and counsel.
+- V61-05, organization roles only: ADR-032 and ADR-041.
+- V61-07: 14 days to cancel, completion within 30 days (ADR-024), carried out by an hourly sweep (ADR-044).
+- V61-08: Brevo (ADR-018).
+- V61-13: the API issues its own HttpOnly cookie session (ADR-019, ADR-035). This is not the target's design, which has separate access and refresh tokens.
+- V61-14, the API, database and queue: ADR-017, ADR-049 and TPD-06. Staging and the pilot are hosted on Oracle (ADR-025); production hosting is open.
+- V61-22, the code runner only: ADR-021 chose it. Until it runs, submissions are stored as not executed.
 
 ### E.1 Contradictions and gaps inside SSOT v6.0 (verified by re-reading)
 
