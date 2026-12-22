@@ -60,7 +60,7 @@ Notifications is the bell in the top bar and a line in the rail. Profile, Settin
 
 Portfolio, Network, Learning and Challenges have no menu entry since 2026-12-22, because they are not in the first release ([ADR-051](../engineering/DECISIONS.md#adr-051--first-release-scope-and-two-application-rules)). Their pages still open by address and the API is unchanged. For the same reason "Only my connections" is offered as a profile visibility only to a person who already chose it (`visibilityOptions` in `apps/web/src/lib/visibility.ts`). Two in-page links to other features outside the release stay for now: `/import` on Work history (F-112) and `/career` on the profile (F-91).
 
-**Reporting.** A signed-in person can report a job from its page and a message from its conversation (`ReportButton.tsx`). A job's own hiring team does not get the button. A moderator cannot open the conversation, so the report carries the reporter's copy of the message, marked as a copy; acting against its sender waits for GAP-295.
+**Reporting.** A signed-in person can report a job from its page and a message from its conversation (`ReportButton.tsx`). A job's own hiring team does not get the button. A moderator sees the reported message and who sent it, not the rest of the conversation, and only when the person who reported it received it; the report dialog says so.
 
 ### Journeys as wired (2026-12-01)
 

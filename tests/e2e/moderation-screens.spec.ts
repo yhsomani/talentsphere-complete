@@ -211,7 +211,7 @@ test.describe('E2E: report and moderation screens (F-24, F-17)', () => {
     expect((await (await session()).json()).user.status).not.toBe('active');
   });
 
-  test('a message is reported with a copy, and only the other side can be reported', async ({
+  test('a reported message is shown to the moderator, who suspends its sender (GAP-295)', async ({
     page,
     request,
   }) => {
@@ -238,7 +238,7 @@ test.describe('E2E: report and moderation screens (F-24, F-17)', () => {
     await expect(report).toHaveCount(1);
     await expect(report).toHaveAccessibleName(/^Report message from Rita Recruiter/);
     await report.click();
-    await expect(page.getByTestId('report-form')).toContainText('A copy of this message goes');
+    await expect(page.getByTestId('report-form')).toContainText('not the rest of the conversation');
     await page.getByTestId('report-reason').selectOption('fraud');
     const created = page.waitForResponse((r) => r.url().endsWith('/moderation/reports'));
     await page.getByTestId('report-submit').click();
@@ -246,9 +246,19 @@ test.describe('E2E: report and moderation screens (F-24, F-17)', () => {
 
     await useSession(page, await staff(request, 'moderator'));
     await page.goto('/moderation');
-    await expect(page.getByTestId(`report-${reportId}`).getByTestId('report-details')).toHaveText(
-      'Message from Rita Recruiter, copied by the person reporting it:\nPay us first to be hired.'
-    );
+    const row = page.getByTestId(`report-${reportId}`);
+    await expect(row.getByTestId('reported-message')).toContainText('Rita Recruiter');
+    await expect(row.getByTestId('reported-message')).toContainText('Pay us first to be hired.');
+    await expect(row).not.toContainText('No, thank you.');
+    await expectNoAxeViolations(page);
+    await decide(page, reportId, 'user_suspended', 'Asking applicants for money.');
+    await expect(page.getByTestId('moderation-notice')).toContainText('account suspended');
+
+    await useSession(page, recruiter);
+    await page.goto('/reports');
+    await expect(page.getByTestId('decision-row')).toContainText('Account suspended');
+    await expect(page.getByTestId('decision-row')).toContainText('About a message');
+    await expect(page.getByTestId('appeal-open')).toBeVisible();
   });
 
   test('others are kept out: a candidate, a signed-out visitor and the hiring team itself', async ({

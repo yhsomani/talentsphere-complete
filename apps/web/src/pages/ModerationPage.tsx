@@ -57,7 +57,7 @@ const DecideReport: React.FC<{
   onDone: (message: string) => void;
   onCancel: () => void;
 }> = ({ report, isPlatformAdmin, onDone, onCancel }) => {
-  const options = decisionsFor(report.targetType, isPlatformAdmin);
+  const options = decisionsFor(report, isPlatformAdmin);
   const [action, setAction] = useState('');
   const [notes, setNotes] = useState('');
   const [errors, setErrors] = useState<{ action?: string; notes?: string }>({});
@@ -135,13 +135,20 @@ const DecideReport: React.FC<{
 
 const ReportRow: React.FC<{
   report: ModerationReport;
-  mine: boolean;
+  viewerId?: string;
   isPlatformAdmin: boolean;
   deciding: boolean;
   onDecide: (id: string | null) => void;
   onDone: (message: string) => void;
-}> = ({ report, mine, isPlatformAdmin, deciding, onDecide, onDone }) => {
+}> = ({ report, viewerId, isPlatformAdmin, deciding, onDecide, onDone }) => {
   const open = isOpenReport(report);
+  const message = report.reportedMessage;
+  const conflict =
+    report.reporterId === viewerId
+      ? 'You reported this'
+      : message?.senderUserId === viewerId
+        ? 'You sent this message'
+        : null;
   const start = useDecision(async () => {
     await apiJson(`/api/v1/moderation/reports/${report.id}/status`, {
       method: 'PATCH',
@@ -165,6 +172,17 @@ const ReportRow: React.FC<{
         <p>
           <Link to={`/jobs/${report.targetId}`}>Open the job</Link>
         </p>
+      ) : message ? (
+        <blockquote className="quoted" data-testid="reported-message">
+          <p className="row__meta">
+            {message.senderName ?? 'Deleted account'}, {formatDateTime(message.sentAt)}
+          </p>
+          <p className="prose prewrap">{message.content}</p>
+        </blockquote>
+      ) : report.targetType === 'message' ? (
+        <p className="row__meta" data-testid="reported-message-missing">
+          The message cannot be shown: it is gone, or the person who reported it did not receive it.
+        </p>
       ) : (
         <p className="row__meta">
           {sentence(targetLabel(report.targetType).replace(/^an? /, ''))} ID {report.targetId}
@@ -181,9 +199,9 @@ const ReportRow: React.FC<{
         <p className="prose prewrap">Reason for the decision: {report.resolutionNotes}</p>
       )}
       {open &&
-        (mine ? (
+        (conflict ? (
           <p className="row__meta" data-testid="report-own">
-            You reported this, so another moderator has to decide it.
+            {conflict}, so another moderator has to decide it.
           </p>
         ) : deciding ? (
           <DecideReport
@@ -419,7 +437,7 @@ export const ModerationPage: React.FC = () => {
                     <ReportRow
                       key={r.id}
                       report={r}
-                      mine={r.reporterId === session.user?.id}
+                      viewerId={session.user?.id}
                       isPlatformAdmin={isPlatformAdmin}
                       deciding={deciding === r.id}
                       onDecide={(id) => {

@@ -532,6 +532,13 @@ th {
   }
 }
 
+/* Moderation: someone else's words, set apart from the report about them. */
+.quoted {
+  margin: var(--space-sm) 0;
+  padding: 4px 0 4px 14px;
+  border-left: 3px solid var(--line-control);
+}
+
 /* Notifications */
 .news {
   display: grid;

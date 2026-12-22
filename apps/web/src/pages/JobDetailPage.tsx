@@ -453,6 +453,7 @@ export const JobDetailPage: React.FC = () => {
                 targetType="job"
                 targetId={job.id}
                 what="this job"
+                note="The hiring team is not told who reported it."
                 data-testid="report-job"
               >
                 Report this job

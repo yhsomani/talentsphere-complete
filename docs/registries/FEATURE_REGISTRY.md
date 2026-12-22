@@ -275,7 +275,7 @@ In the API only, on by default:
 
 | Feature | What works | Missing |
 | --- | --- | --- |
-| F-24 Trust, Safety & Moderation | Reports, queue, resolution, appeals, two-person bans; durable | Screens: report a job or a message, the queue, decisions, appeals. A message report cannot act against its sender (GAP-295); accepting an appeal can restore too much (GAP-296); pending ban proposals are in memory |
+| F-24 Trust, Safety & Moderation | Reports, queue, resolution, appeals, two-person bans; durable | Screens: report a job or a message, the queue, decisions, appeals. A moderator sees a reported message and can suspend its sender; a closed job is not reopened by an appeal (GAP-298); pending ban proposals are in memory |
 | F-32 Saved Searches & Job Alerts | Saved searches, bookmarks and alerts; durable | No screen; alerts are not sent anywhere |
 | F-35 Feature Flag Console | List and change flags, audited; durable | No screen |
 | F-56 Organization & Institution Pages | Create and read an organization, add members; durable | No public page |

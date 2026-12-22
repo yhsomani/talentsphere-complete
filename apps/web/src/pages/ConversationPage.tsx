@@ -163,7 +163,7 @@ export const ConversationPage: React.FC = () => {
                           targetType="message"
                           targetId={m.id}
                           what="this message"
-                          copied={{ from: nameOf(m.senderId), text: m.content }}
+                          note="A moderator sees this message and who sent it, not the rest of the conversation. The sender is not told who reported it."
                           aria-label={`Report message from ${nameOf(m.senderId)}, ${formatDateTime(m.createdAt)}`}
                           data-testid={`report-message-${m.id}`}
                         >

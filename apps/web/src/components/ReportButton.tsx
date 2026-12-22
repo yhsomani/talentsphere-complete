@@ -1,12 +1,7 @@
 import React, { useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { apiJson, errorMessage } from '../lib/api.js';
-import {
-  REASON_OPTIONS,
-  REPORT_NOTE_MAX,
-  reportDetails,
-  type ReportTarget,
-} from '../lib/moderation.js';
+import { REASON_OPTIONS, type ReportTarget } from '../lib/moderation.js';
 import { Button, Modal, Notice, Select, TextArea } from './ui/index.js';
 
 export interface ReportButtonProps {
@@ -15,8 +10,8 @@ export interface ReportButtonProps {
   /** What is being reported, e.g. "this job". */
   what: string;
   children: React.ReactNode;
-  /** The reported message, sent along because a moderator cannot open the conversation. */
-  copied?: { from: string; text: string };
+  /** Who sees the report, and who is not told. */
+  note: string;
   'aria-label'?: string;
   'data-testid'?: string;
 }
@@ -27,7 +22,7 @@ export const ReportButton: React.FC<ReportButtonProps> = ({
   targetId,
   what,
   children,
-  copied,
+  note: privacy,
   ...button
 }) => {
   const id = useId();
@@ -64,7 +59,7 @@ export const ReportButton: React.FC<ReportButtonProps> = ({
           targetType,
           targetId,
           reason,
-          details: reportDetails(note, copied),
+          details: note.trim() || undefined,
         }),
       });
       setSent(true);
@@ -115,15 +110,11 @@ export const ReportButton: React.FC<ReportButtonProps> = ({
               label="Anything the moderator should know"
               optional
               value={note}
-              maxLength={REPORT_NOTE_MAX}
+              maxLength={2000}
               onChange={(e) => setNote(e.target.value)}
               data-testid="report-note"
             />
-            <p className="small muted">
-              {copied
-                ? 'A copy of this message goes with your report. The sender is not told who reported it.'
-                : 'The hiring team is not told who reported it.'}
-            </p>
+            <p className="small muted">{privacy}</p>
             <div className="cluster">
               <Button type="submit" variant="primary" loading={busy} data-testid="report-submit">
                 {busy ? 'Sending…' : 'Send report'}

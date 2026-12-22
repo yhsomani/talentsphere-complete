@@ -20,6 +20,13 @@ export interface ModerationReport {
   resolutionNotes?: string;
   appealEligibleUntil?: string;
   createdAt: string;
+  /** Only for moderators, and only when the reporter received the message. */
+  reportedMessage?: {
+    content: string;
+    sentAt: string;
+    senderName?: string;
+    senderUserId?: string;
+  };
 }
 
 export interface ModerationAppeal {
@@ -81,19 +88,22 @@ export function outcomeLabel(r: {
 
 /**
  * The decisions a moderator can take that the server also carries out. It closes
- * a reported job and it suspends or bans a reported account; the same actions on
- * any other target would be recorded and change nothing, so they are not offered.
+ * a reported job, suspends or bans a reported account, and suspends the sender of
+ * a reported message; any other pairing would be recorded and change nothing, so
+ * it is not offered.
  */
 export function decisionsFor(
-  target: ReportTarget,
+  report: Pick<ModerationReport, 'targetType' | 'reportedMessage'>,
   isPlatformAdmin: boolean
 ): Array<{ value: ModerationAction; label: string }> {
   const list: Array<{ value: ModerationAction; label: string }> = [
     { value: 'dismissed', label: 'Take no action' },
     { value: 'warning', label: 'Record a warning' },
   ];
-  if (target === 'job') list.push({ value: 'content_removed', label: 'Close the job' });
-  if (target === 'user') {
+  if (report.targetType === 'job') list.push({ value: 'content_removed', label: 'Close the job' });
+  if (report.targetType === 'message' && report.reportedMessage?.senderUserId)
+    list.push({ value: 'user_suspended', label: 'Suspend the sender' });
+  if (report.targetType === 'user') {
     list.push({ value: 'user_suspended', label: 'Suspend the account' });
     // Two platform admins have to agree on a ban (BR-068).
     if (isPlatformAdmin) list.push({ value: 'user_banned', label: 'Ban the account' });
@@ -111,24 +121,3 @@ export const queueOrder = (reports: ModerationReport[]): ModerationReport[] =>
       SEVERITY.indexOf(a.severity) - SEVERITY.indexOf(b.severity) ||
       a.createdAt.localeCompare(b.createdAt)
   );
-
-/** The API's limit on a report's details. */
-const DETAILS_MAX = 2000;
-/** What a person may write; the rest is room for the copied message. */
-export const REPORT_NOTE_MAX = 600;
-
-/**
- * A moderator cannot open other people's conversations, so a report about a
- * message carries the reporter's copy of it. A long message is cut to fit.
- */
-export function reportDetails(
-  note: string,
-  copied?: { from: string; text: string }
-): string | undefined {
-  const written = note.trim();
-  if (!copied) return written || undefined;
-  const head = `${written ? `${written}\n\n` : ''}Message from ${copied.from}, copied by the person reporting it:\n`;
-  const room = DETAILS_MAX - head.length;
-  const text = copied.text.length > room ? `${copied.text.slice(0, room - 1)}…` : copied.text;
-  return head + text;
-}
