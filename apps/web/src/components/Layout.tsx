@@ -232,7 +232,11 @@ export const Layout: React.FC = () => {
                 <Link to="/login" data-testid="nav-login" className="bar__signin">
                   Sign in
                 </Link>
-                <Link to="/signup" data-testid="nav-signup" className="btn btn--primary btn--sm">
+                <Link
+                  to="/signup"
+                  data-testid="nav-signup"
+                  className="btn btn--primary btn--sm bar__signup"
+                >
                   Create account
                 </Link>
               </>

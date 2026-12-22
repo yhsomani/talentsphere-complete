@@ -48,11 +48,7 @@ const NextSteps: React.FC<{ steps: Step[] }> = ({ steps }) => {
     <Section
       first
       title={next < 0 ? 'You’re all set' : 'Next steps'}
-      lead={
-        next < 0
-          ? 'Everything here is done. Keep your work history current as you change roles.'
-          : `${done} of ${steps.length} done.`
-      }
+      lead={next < 0 ? 'Every step here is done.' : `${done} of ${steps.length} done.`}
     >
       <ol className="steps" data-testid="next-steps">
         {steps.map((step, i) => (

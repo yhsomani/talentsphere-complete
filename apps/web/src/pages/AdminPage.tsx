@@ -235,47 +235,35 @@ export const AdminPage: React.FC = () => {
                 Try a different email or status.
               </Empty>
             ) : (
-              <div className="table-scroll" tabIndex={0} role="region" aria-label="Users">
-                <table>
-                  <thead>
-                    <tr>
-                      <th scope="col">Email</th>
-                      <th scope="col">Roles</th>
-                      <th scope="col">Status</th>
-                      <th scope="col">Joined</th>
-                      <th scope="col">Change</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {users.map((user) => (
-                      <tr key={user.id} data-testid="admin-user-row">
-                        <th scope="row">{user.email}</th>
-                        <td>{user.roles.join(', ') || 'No roles'}</td>
-                        <td>
-                          <Status tone={user.status === 'active' ? 'done' : 'stopped'}>
-                            {STATUS_OPTIONS.find((o) => o.value === user.status)?.label ??
-                              user.status}
-                          </Status>
-                        </td>
-                        <td>{formatDateTime(user.createdAt)}</td>
-                        <td>
-                          {NEXT_STATUS[user.status].map((action) => (
-                            <Button
-                              key={action.to}
-                              size="sm"
-                              disabled={pendingUserId === user.id}
-                              aria-label={`${action.label} ${user.email}`}
-                              onClick={() => void changeStatus(user, action.to)}
-                            >
-                              {action.label}
-                            </Button>
-                          ))}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <ul className="rows">
+                {users.map((user) => (
+                  <li key={user.id} className="row userrow" data-testid="admin-user-row">
+                    <div>
+                      <strong>{user.email}</strong>
+                      <p className="row__meta">
+                        {user.roles.join(', ') || 'No roles'}. Joined{' '}
+                        {formatDateTime(user.createdAt)}.
+                      </p>
+                    </div>
+                    <Status tone={user.status === 'active' ? 'done' : 'stopped'}>
+                      {STATUS_OPTIONS.find((o) => o.value === user.status)?.label ?? user.status}
+                    </Status>
+                    <div>
+                      {NEXT_STATUS[user.status].map((action) => (
+                        <Button
+                          key={action.to}
+                          size="sm"
+                          disabled={pendingUserId === user.id}
+                          aria-label={`${action.label} ${user.email}`}
+                          onClick={() => void changeStatus(user, action.to)}
+                        >
+                          {action.label}
+                        </Button>
+                      ))}
+                    </div>
+                  </li>
+                ))}
+              </ul>
             )}
           </div>
         </Section>

@@ -209,7 +209,8 @@ th {
 .filters .field {
   margin: 0;
 }
-.filters > :first-child {
+.filters > :first-child,
+.filters > :last-child {
   grid-column: 1 / -1;
 }
 .filters__result {
@@ -228,7 +229,8 @@ th {
   .filters {
     grid-template-columns: minmax(0, 1.8fr) repeat(3, minmax(0, 1fr));
   }
-  .filters > :first-child {
+  .filters > :first-child,
+  .filters > :last-child {
     grid-column: auto;
   }
   .jobrow {
@@ -561,7 +563,8 @@ th {
   .filters--two {
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   }
-  .filters--two > :first-child {
+  .filters--two > :first-child,
+  .filters--two > :last-child {
     grid-column: auto;
   }
 }
@@ -587,7 +590,7 @@ th {
   gap: var(--space-sm);
   width: 100%;
   min-height: 40px;
-  padding: 8px 10px;
+  padding: 8px 10px 8px 20px;
   border: 0;
   border-bottom: 1px solid var(--line-soft);
   background: transparent;
@@ -600,7 +603,7 @@ th {
 .outline button[aria-current] {
   background: var(--action-tint);
   color: var(--ink-strong);
-  font-weight: 620;
+  font-weight: 560;
 }
 .lesson {
   color: var(--ink-strong);
@@ -641,7 +644,11 @@ code {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-xs);
+  gap: var(--space-xs) var(--space-md);
+}
+.postrow__actions .btn--quiet {
+  padding-left: 0;
+  padding-right: 0;
 }
 @media (min-width: 900px) {
   .postrow {
@@ -669,4 +676,38 @@ code {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
   gap: 0 var(--space-md);
+}
+
+/* A five-point scale stays on one line on a phone: the mark above its word. */
+@media (max-width: 639px) {
+  .choices--scale {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0;
+  }
+  .choices--scale .check {
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font-size: var(--text-sm);
+    text-align: center;
+  }
+}
+
+/* Admin: who, their state, and the one change that can be made. */
+.userrow {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+.userrow > :first-child {
+  grid-column: 1 / -1;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 640px) {
+  .userrow {
+    grid-template-columns: minmax(0, 1fr) 130px 110px;
+  }
+  .userrow > :first-child {
+    grid-column: auto;
+  }
 }

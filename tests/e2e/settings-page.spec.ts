@@ -77,7 +77,7 @@ test.describe('E2E: Settings page and command search (F-15, F-20)', () => {
     await page.locator('main').click();
     await page.keyboard.press('Control+K');
 
-    const palette = page.getByRole('dialog', { name: 'Command search' });
+    const palette = page.getByRole('dialog', { name: 'Go to page' });
     await expect(palette).toBeVisible();
 
     await page.getByTestId('command-palette-input').fill('sett');
@@ -92,10 +92,10 @@ test.describe('E2E: Settings page and command search (F-15, F-20)', () => {
     await page.goto('/dashboard');
     await page.locator('main').click();
     await page.keyboard.press('Control+K');
-    await expect(page.getByRole('dialog', { name: 'Command search' })).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Go to page' })).toBeVisible();
 
     await page.keyboard.press('Escape');
-    await expect(page.getByRole('dialog', { name: 'Command search' })).toBeHidden();
+    await expect(page.getByRole('dialog', { name: 'Go to page' })).toBeHidden();
     await expect(page).toHaveURL(/\/dashboard$/);
   });
 });

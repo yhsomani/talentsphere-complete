@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import React, { useCallback, useEffect, useState } from 'react';
 import { usePageMeta } from '../hooks/usePageMeta.js';
+import { sentence } from '../lib/format.js';
 import { apiJson, errorMessage } from '../lib/api.js';
 import {
   Button,
@@ -234,7 +235,7 @@ export const AssessmentsPage: React.FC = () => {
                   <h2 className="row__title">{c.title}</h2>
                   <p className="prose">{c.description}</p>
                   <p className="row__meta">
-                    {c.difficulty}, {c.category}
+                    {sentence(c.difficulty)}, {c.category}
                   </p>
                 </div>
                 <div className="row__side">

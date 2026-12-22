@@ -58,7 +58,7 @@ export const Input: React.FC<InputProps> = ({ id, label, hint, error, optional, 
         id={id}
         className="control"
         {...props}
-        aria-invalid={error ? true : props['aria-invalid']}
+        aria-invalid={error ? true : (props['aria-invalid'] ?? false)}
         aria-describedby={join(describedBy, props['aria-describedby'])}
       />
     )}
@@ -80,7 +80,7 @@ export const TextArea: React.FC<TextAreaProps> = ({
         className="control"
         rows={4}
         {...props}
-        aria-invalid={error ? true : props['aria-invalid']}
+        aria-invalid={error ? true : (props['aria-invalid'] ?? false)}
         aria-describedby={join(describedBy, props['aria-describedby'])}
       />
     )}
@@ -103,7 +103,7 @@ export const Select: React.FC<SelectProps> = ({
         id={id}
         className="control"
         {...props}
-        aria-invalid={error ? true : props['aria-invalid']}
+        aria-invalid={error ? true : (props['aria-invalid'] ?? false)}
         aria-describedby={join(describedBy, props['aria-describedby'])}
       >
         {options.map((o) => (

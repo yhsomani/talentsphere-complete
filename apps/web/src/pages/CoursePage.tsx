@@ -3,8 +3,10 @@ import { Link, useParams } from 'react-router-dom';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { ApiError, apiJson, errorMessage } from '../lib/api.js';
 import type { CourseLesson, CourseModule } from '../lib/course.js';
-import { safeHref } from '../lib/format.js';
+import { safeHref, sentence } from '../lib/format.js';
 import { Button, LoadError, Loading, Notice, Page } from '../components/ui/index.js';
+
+const LESSON_KIND: Record<string, string> = { text: 'Reading' };
 
 interface CourseDetail {
   id: string;
@@ -126,12 +128,11 @@ export const CoursePage: React.FC = () => {
 
   return (
     <div data-testid="course-page">
-      <Page
-        title={course.title}
-        lead={`${course.description} (${course.level}, about ${course.estimatedDurationMinutes} minutes)`}
-        back={back}
-      >
+      <Page title={course.title} lead={course.description} back={back}>
         <div className="stack gap-below">
+          <p className="row__meta">
+            {sentence(course.level)}, about {course.estimatedDurationMinutes} minutes
+          </p>
           {actionError && (
             <Notice tone="error" data-testid="course-error">
               {actionError}
@@ -181,7 +182,7 @@ export const CoursePage: React.FC = () => {
           )}
         </div>
 
-        <div className="course">
+        <div className="course gap-section">
           <nav aria-label="Course outline" className="outline">
             {course.modules.map((m) => (
               <section key={m.id}>
@@ -218,7 +219,8 @@ export const CoursePage: React.FC = () => {
                 <div>
                   <h2 data-testid="lesson-title">{selected.title}</h2>
                   <p className="row__meta">
-                    {selected.contentType}, about {selected.durationMinutes} minutes
+                    {LESSON_KIND[selected.contentType] ?? sentence(selected.contentType)}, about{' '}
+                    {selected.durationMinutes} minutes
                   </p>
                 </div>
                 {canRead ? (

@@ -16,7 +16,8 @@ describe('PWA Frontend Shell & Design System (E-13, E-14, F-02, F-03)', () => {
       expect(manifestContent.short_name).toBe('TalentSphere');
       expect(manifestContent.display).toBe('standalone');
       expect(manifestContent.start_url).toBe('/');
-      expect(manifestContent.theme_color).toBe('#1e5b45');
+      expect(manifestContent.theme_color).toBe(colors.surface.rail);
+      expect(manifestContent.background_color).toBe(colors.surface.page);
     });
   });
 
@@ -58,11 +59,40 @@ describe('PWA Frontend Shell & Design System (E-13, E-14, F-02, F-03)', () => {
   });
 
   describe('Design Tokens & Responsive Breakpoints', () => {
-    it('defines accessible color scales with primary brand palette', () => {
-      expect(colors.primary[600]).toBe('#25634a');
-      expect(colors.neutral[900]).toBe('#17201c');
-      expect(colors.semantic.success).toBe('#1e5b45');
-      expect(colors.semantic.error).toBe('#c2410c');
+    it('keeps text and control edges readable on every surface they sit on', () => {
+      const channel = (v: number) =>
+        v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4;
+      const luminance = (hex: string) => {
+        const [r, g, b] = [1, 3, 5].map((i) => channel(parseInt(hex.slice(i, i + 2), 16)));
+        return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+      };
+      const contrast = (a: string, b: string) => {
+        const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+        return (hi! + 0.05) / (lo! + 0.05);
+      };
+      const { ink, line, surface, action, flag, danger } = colors;
+      const text: Array<[string, string]> = [
+        ...[surface.page, surface.inset, surface.rail, action.tint].flatMap(
+          (on): Array<[string, string]> => Object.values(ink).map((c) => [c, on])
+        ),
+        [action.base, surface.page],
+        [action.base, surface.inset],
+        [action.on, action.base],
+        [action.on, action.hover],
+        [action.on, danger.base],
+        [danger.base, surface.page],
+        [danger.base, danger.tint],
+        [ink.strong, flag.base],
+        [ink.strong, flag.tint],
+        [ink.strong, surface.railActive],
+      ];
+      // WCAG 2.2 AA: 4.5:1 for text (1.4.3), 3:1 for the edge of a control (1.4.11).
+      for (const [fg, bg] of text) {
+        expect(contrast(fg, bg), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
+      }
+      for (const bg of [surface.page, surface.inset, surface.rail]) {
+        expect(contrast(line.control, bg), `edge on ${bg}`).toBeGreaterThanOrEqual(3);
+      }
     });
 
     it('defines spacing and motion scales', () => {
@@ -71,7 +101,7 @@ describe('PWA Frontend Shell & Design System (E-13, E-14, F-02, F-03)', () => {
       expect(spacing.md).toBe('16px');
       expect(spacing['2xl']).toBe('48px');
 
-      expect(motion.duration.fast).toBe('150ms');
+      expect(motion.duration.fast).toBe('120ms');
       expect(motion.duration.instant).toBe('0ms');
     });
 

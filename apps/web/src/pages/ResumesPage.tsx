@@ -87,7 +87,7 @@ export const ResumesPage: React.FC = () => {
       });
       setResumes((current) => [resume, ...(current ?? [])]);
       setForm(EMPTY_FORM);
-      setCreated(`Created "${resume.title}".`);
+      setCreated(`Created “${resume.title}”.`);
     } catch (err) {
       setError(errorMessage(err));
     } finally {

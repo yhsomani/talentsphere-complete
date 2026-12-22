@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { apiJson, errorMessage } from '../lib/api.js';
 import { Button, Input, LoadError, Loading, Notice, Section } from './ui/index.js';
 
-/** A stored résumé file as the files API shows it (ADR-020): never a storage path. */
+/** A stored resume file as the files API shows it (ADR-020): never a storage path. */
 interface StoredFile {
   id: string;
   purpose: string;
@@ -32,7 +32,7 @@ const size = (bytes: number) =>
     : `${(bytes / 1048576).toFixed(1)} MB`;
 
 /**
- * Upload a résumé you already have as a PDF or Word file (GAP-054, R-33).
+ * Upload a resume you already have as a PDF or Word file (GAP-054, R-33).
  * Files are private: a download is a short-lived signed link, and every
  * upload is checked for malware where the server has a scanner.
  */
@@ -116,7 +116,7 @@ export const ResumeFiles: React.FC = () => {
   };
 
   return (
-    <Section title="Résumé files" lead="Files you already have. Only you can download them." split>
+    <Section title="Resume files" lead="Files you already have. Only you can download them." split>
       <form onSubmit={upload} noValidate className="formcol">
         {error && (
           <Notice tone="error" className="gap-below" data-testid="resume-file-error">
@@ -131,7 +131,7 @@ export const ResumeFiles: React.FC = () => {
         <Input
           key={inputKey}
           id="resume-file"
-          label="Upload a résumé you already have"
+          label="Upload a resume you already have"
           type="file"
           accept={ACCEPT}
           hint="PDF or Word (.docx), up to 5 MB."

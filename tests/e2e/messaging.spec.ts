@@ -43,7 +43,7 @@ test('a recruiter messages an applicant, the candidate replies, both see the con
   const casey = await caseyContext.newPage();
   await useSession(casey, candidate);
   await casey.goto('/dashboard');
-  await expect(casey.getByTestId('nav-notifications')).toHaveAccessibleName(
+  await expect(casey.getByTestId('bar-notifications')).toHaveAccessibleName(
     'Notifications, 1 unread'
   );
   await casey.goto('/messages');
@@ -56,7 +56,7 @@ test('a recruiter messages an applicant, the candidate replies, both see the con
   await expect(casey.locator('h1')).toHaveText('Rita Recruiter');
   await expect(casey.getByTestId('conversation-messages')).toContainText('free on Thursday?');
   // Reading it cleared the bell too.
-  await expect(casey.getByTestId('nav-notifications')).toHaveAccessibleName('Notifications');
+  await expect(casey.getByTestId('bar-notifications')).toHaveAccessibleName('Notifications');
   const overflow = await casey.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth
   );

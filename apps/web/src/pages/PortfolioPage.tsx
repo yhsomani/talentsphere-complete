@@ -95,7 +95,7 @@ export const PortfolioPage: React.FC = () => {
       );
       setProjects((current) => [project, ...(current ?? [])]);
       setForm(EMPTY_FORM);
-      setCreated(`Added "${project.title}".`);
+      setCreated(`Added “${project.title}”.`);
     } catch (err) {
       setError(errorMessage(err));
     } finally {

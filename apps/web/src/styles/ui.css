@@ -5,10 +5,15 @@
 .page {
   max-width: 1040px;
 }
-.page--narrow {
+.shell--public .page {
+  max-width: none;
+}
+.page--narrow,
+.shell--public .page--narrow {
   max-width: 640px;
 }
-.page--form {
+.page--form,
+.shell--public .page--form {
   max-width: 440px;
 }
 .shell--public .page--form,
@@ -84,6 +89,9 @@
 }
 .rows--bare {
   border-top: 0;
+}
+.rows--bare > :last-child {
+  border-bottom: 0;
 }
 .row {
   display: grid;
@@ -291,6 +299,13 @@
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
+}
+.cluster > .btn--quiet {
+  padding-left: 0;
+  padding-right: 0;
+}
+.cluster:has(> .btn--quiet) {
+  column-gap: var(--space-md);
 }
 .btn--quiet:hover {
   border-color: transparent;
@@ -548,6 +563,12 @@ input[type='file']::file-selector-button {
 .facts dd {
   color: var(--ink-strong);
   font-weight: 580;
+}
+/* Figures line up even when one label needs two lines. */
+.facts--figures > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
 }
 .facts--figures dd {
   font-size: var(--text-lg);

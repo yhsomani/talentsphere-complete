@@ -215,7 +215,7 @@ export const ReferencePage: React.FC = () => {
                   {rating.label}
                   {rating.optional && <span className="field__optional"> (optional)</span>}
                 </legend>
-                <div className="choices">
+                <div className="choices choices--scale">
                   {SCALE.map((n) => (
                     <label key={n} className="check">
                       <input

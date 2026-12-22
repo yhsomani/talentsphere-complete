@@ -432,3 +432,13 @@
     scroll-padding: 24px 0;
   }
 }
+
+.bar__signup {
+  white-space: nowrap;
+}
+/* The menu beside it still offers both ways in. */
+@media (max-width: 379px) {
+  .shell--public .bar__signup {
+    display: none;
+  }
+}
