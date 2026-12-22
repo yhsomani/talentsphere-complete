@@ -206,7 +206,7 @@ so the signing key remains a full privilege boundary there.
 ### What a moderator can read
 
 A moderator reads one private message only when a person who received it reports it (GAP-295,
-`reportedMessage` and `moderatorView` in `apps/api/src/server.ts`): the message and its author,
+`reportedMessage` and `moderatorView` in `apps/api/src/moderation-routes.ts`): the message and its author,
 never the rest of the conversation. A report by anyone else, or by the author, shows nothing,
 because a report accepts any ID. These reads are not logged.
 

@@ -11,7 +11,7 @@ implementation; it is not a live API or production acceptance result.
 
 - Routes: `buildApp` in [server.ts](../../apps/api/src/server.ts) keeps the
   remaining routes and registers one module per feature,
-  `apps/api/src/*-routes.ts` (35 files since `message-routes.ts` moved out on 2026-12-22; 34 at `73d264d`, 2026-12-09, ADR-022; 33 at `466ba74`, before `organization-routes.ts` moved out); Stripe routes are in
+  `apps/api/src/*-routes.ts` (36 files since `message-routes.ts` and `moderation-routes.ts` moved out on 2026-12-22; 34 at `73d264d`, 2026-12-09, ADR-022; 33 at `466ba74`, before `organization-routes.ts` moved out); Stripe routes are in
   [billing-stripe.ts](../../apps/api/src/billing-stripe.ts). Parked routes
   ([parked.ts](../../apps/api/src/parked.ts)) answer 404 in deployed
   environments unless their flag is on.
