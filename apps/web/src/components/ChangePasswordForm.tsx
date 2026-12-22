@@ -57,7 +57,7 @@ export const ChangePasswordForm: React.FC = () => {
   };
 
   return (
-    <form onSubmit={submit} noValidate data-testid="password-form" className="page--form">
+    <form onSubmit={submit} noValidate data-testid="password-form" className="formcol">
       {done && (
         <Notice tone="success" className="gap-below" data-testid="password-changed">
           Password changed. You have been signed out on every other device.

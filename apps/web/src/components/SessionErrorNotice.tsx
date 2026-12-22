@@ -21,12 +21,7 @@ export const SessionErrorNotice: React.FC = () => {
   return (
     <Notice tone="error" className="notice--row" data-testid="session-error">
       <span>We could not confirm your session.{session.error ? ` ${session.error}` : ''}</span>
-      <Button
-        size="sm"
-        loading={retrying}
-        onClick={() => void retry()}
-        data-testid="session-retry"
-      >
+      <Button size="sm" loading={retrying} onClick={() => void retry()} data-testid="session-retry">
         Try again
       </Button>
     </Notice>

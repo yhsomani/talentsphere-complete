@@ -5,6 +5,22 @@ import { createStableKeyer } from '../lib/idempotency.js';
 import { formatDate } from '../lib/format.js';
 import { useSession } from '../lib/SessionContext.js';
 import { SessionErrorNotice } from '../components/SessionErrorNotice.js';
+import {
+  Button,
+  ButtonLink,
+  Check,
+  Claim,
+  Empty,
+  Input,
+  LoadError,
+  Loading,
+  Modal,
+  Notice,
+  Page,
+  Select,
+  TIER_LABEL,
+  proofLevelFor,
+} from '../components/ui/index.js';
 
 // Mirrors the owner view of VerifiedWorkHistory (GET /candidates/:id/work-history):
 // every value on this page comes from the API, never from client state.
@@ -687,8 +703,8 @@ export const EvidencePage: React.FC = () => {
           <details className="more">
             <summary>How the score is worked out</summary>
             <p className="prose">
-              A confirmed work email adds 40 points. A manager&apos;s reference adds 30, or 20 from a
-              peer. A second reference adds 15, and strong ratings add 10.
+              A confirmed work email adds 40 points. A manager&apos;s reference adds 30, or 20 from
+              a peer. A second reference adds 15, and strong ratings add 10.
             </p>
           </details>
         )}

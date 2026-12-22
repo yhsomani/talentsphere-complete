@@ -136,10 +136,12 @@ export const PaidPlans: React.FC<{ signedIn: boolean }> = ({ signedIn }) => {
 
   const period = cycle === 'monthly' ? 'month' : 'year';
   const price = (plan: Plan) =>
-    formatMoney(cycle === 'monthly' ? plan.priceMonthlyCents : plan.priceYearlyCents, plan.currency);
+    formatMoney(
+      cycle === 'monthly' ? plan.priceMonthlyCents : plan.priceYearlyCents,
+      plan.currency
+    );
   const atLimit =
-    usage &&
-    (usage.requestsUsed >= usage.requestsLimit || usage.tokensUsed >= usage.tokensLimit);
+    usage && (usage.requestsUsed >= usage.requestsLimit || usage.tokensUsed >= usage.tokensLimit);
 
   return (
     <Section title="Paid plans" data-testid="paid-plans" className="gap-above">

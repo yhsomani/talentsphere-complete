@@ -84,10 +84,7 @@ export interface RowProps extends React.LiHTMLAttributes<HTMLLIElement> {
 
 /** One record in a list. */
 export const Row: React.FC<RowProps> = ({ side, children, className, ...props }) => (
-  <li
-    {...props}
-    className={`row${side ? ' row--side' : ''}${className ? ` ${className}` : ''}`}
-  >
+  <li {...props} className={`row${side ? ' row--side' : ''}${className ? ` ${className}` : ''}`}>
     <div className="row__main">{children}</div>
     {side && <div className="row__side">{side}</div>}
   </li>

@@ -346,3 +346,327 @@ th {
   height: 100%;
   background: var(--action-base);
 }
+
+/* A form on a full-width page keeps a readable measure. */
+.formcol {
+  max-width: 480px;
+}
+.gap-section {
+  margin-top: var(--space-2xl);
+}
+.actionbar {
+  padding: var(--space-md) 0;
+  border-top: 1px solid var(--line-soft);
+}
+.row.spread {
+  display: flex;
+  align-items: center;
+}
+
+/* Reference: one question after another, answers in a line. */
+.question {
+  padding: 18px 0;
+  border-top: 1px solid var(--line-soft);
+}
+.question legend {
+  float: left;
+  width: 100%;
+  color: var(--ink-strong);
+  font-weight: 620;
+}
+.choices {
+  clear: both;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-lg);
+  padding-top: 4px;
+}
+.row--tight {
+  gap: 0;
+  padding: 10px 0;
+}
+.inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-sm);
+}
+.inline-form .field {
+  flex: 1 1 220px;
+  max-width: 480px;
+  margin: 0;
+}
+.figure {
+  color: var(--ink-strong);
+  font-size: var(--text-xl);
+  font-weight: 660;
+  font-stretch: 108%;
+}
+
+/* Dashboard */
+.figures {
+  padding: var(--space-md) 0;
+  border-top: 1px solid var(--line-soft);
+  border-bottom: 1px solid var(--line-soft);
+}
+.steps li {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) auto;
+  gap: 4px 14px;
+  align-items: start;
+  padding: 14px 0;
+  border-top: 1px solid var(--line-soft);
+}
+.steps h3 {
+  font-size: var(--text-base);
+}
+.steps p {
+  font-size: var(--text-sm);
+}
+.steps__mark {
+  width: 14px;
+  height: 14px;
+  margin-top: 5px;
+  border: 2px solid var(--line-control);
+}
+.steps li[data-done='true'] {
+  padding: 8px 0;
+}
+.steps li[data-done='true'] h3 {
+  color: var(--ink-muted);
+  font-weight: 450;
+}
+.steps li[data-done='true'] .steps__mark {
+  border-color: var(--action-base);
+  background: var(--action-base);
+}
+@media (max-width: 480px) {
+  .steps .btn {
+    grid-column: 2;
+    justify-self: start;
+    margin-top: 6px;
+  }
+}
+
+/* Messages */
+.thread a {
+  display: block;
+  padding: 14px 0;
+  color: var(--ink-base);
+  font-weight: 450;
+  text-decoration: none;
+}
+.thread {
+  border-bottom: 1px solid var(--line-soft);
+}
+.thread__name {
+  color: var(--ink-strong);
+  font-weight: 560;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+.thread a[data-unread='true'] .thread__name {
+  font-weight: 700;
+}
+.thread__subject {
+  display: block;
+  font-size: var(--text-sm);
+}
+.thread__last {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+.thread__text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.unread {
+  flex: none;
+  padding: 1px 8px;
+  border-radius: var(--radius-control);
+  background: var(--flag-base);
+  color: var(--ink-strong);
+  font-size: var(--text-sm);
+  font-weight: 640;
+}
+
+/* A conversation reads as a record: who and when, then what they wrote. */
+.talk {
+  border-top: 1px solid var(--line-soft);
+}
+.talk li {
+  display: grid;
+  gap: 2px var(--space-lg);
+  padding: 14px 12px;
+  border-bottom: 1px solid var(--line-soft);
+  color: var(--ink-strong);
+}
+.talk li[data-mine='true'] {
+  background: var(--action-tint);
+}
+.talk__who {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-sm);
+  align-items: baseline;
+}
+@media (min-width: 640px) {
+  .talk li {
+    grid-template-columns: 180px minmax(0, 1fr);
+  }
+  .talk__who {
+    display: block;
+  }
+  .talk__who > * {
+    display: block;
+  }
+  .talk__form {
+    padding-left: 216px;
+  }
+}
+
+/* Notifications */
+.news {
+  display: grid;
+  gap: 2px var(--space-lg);
+  padding: 14px 0 14px 16px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.news[data-read='false'] {
+  box-shadow: inset 6px 0 0 var(--flag-base);
+}
+.news__title {
+  color: var(--ink-strong);
+  font-weight: 560;
+}
+.news[data-read='false'] .news__title a {
+  font-weight: 700;
+}
+@media (min-width: 640px) {
+  .news {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+/* A long form beside its list is not pinned: it would be taller than the window. */
+.beside__aside--form {
+  position: static;
+}
+@media (min-width: 640px) {
+  .filters--two {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+  .filters--two > :first-child {
+    grid-column: auto;
+  }
+}
+
+/* Course: the outline, then the lesson. */
+.course {
+  display: grid;
+  gap: var(--space-xl) var(--space-2xl);
+}
+.course > * {
+  min-width: 0;
+}
+.outline section + section {
+  margin-top: var(--space-md);
+}
+.outline h2 {
+  margin-bottom: 4px;
+  font-size: var(--text-sm);
+}
+.outline button {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 0;
+  border-bottom: 1px solid var(--line-soft);
+  background: transparent;
+  color: var(--ink-base);
+  text-align: left;
+}
+.outline button:hover {
+  background: var(--surface-inset);
+}
+.outline button[aria-current] {
+  background: var(--action-tint);
+  color: var(--ink-strong);
+  font-weight: 620;
+}
+.lesson {
+  color: var(--ink-strong);
+}
+
+/* A challenge: the question beside the answer. */
+.solve {
+  display: grid;
+  gap: var(--space-xl) var(--space-2xl);
+}
+.solve > * {
+  min-width: 0;
+}
+.code,
+code {
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 0.875rem;
+}
+code {
+  padding: 1px 4px;
+  background: var(--surface-inset);
+  color: var(--ink-strong);
+}
+@media (min-width: 900px) {
+  .course {
+    grid-template-columns: 260px minmax(0, 1fr);
+  }
+  .solve {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  }
+}
+
+/* Hiring */
+.postrow > * {
+  min-width: 0;
+}
+.postrow__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+}
+@media (min-width: 900px) {
+  .postrow {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.2fr) minmax(240px, auto);
+  }
+  .postrow__actions {
+    justify-content: flex-end;
+  }
+}
+.group {
+  margin-bottom: 20px;
+}
+.group legend {
+  margin-bottom: 6px;
+  color: var(--ink-strong);
+  font-weight: 620;
+}
+.group .field {
+  margin-bottom: 0;
+}
+.group .fields {
+  row-gap: var(--space-sm);
+}
+.picks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 0 var(--space-md);
+}

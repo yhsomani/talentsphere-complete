@@ -108,12 +108,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onOpenChan
           }}
           data-testid="command-palette-input"
         />
-        <ul
-          id="command-palette-list"
-          role="listbox"
-          aria-label="Pages"
-          className="palette__list"
-        >
+        <ul id="command-palette-list" role="listbox" aria-label="Pages" className="palette__list">
           {matches.length === 0 && (
             <li role="option" aria-selected="false">
               No pages match &quot;{query.trim()}&quot;.

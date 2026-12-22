@@ -24,6 +24,7 @@ import {
   ProofMark,
   RecordStatus,
   TextArea,
+  skillProof,
 } from '../components/ui/index.js';
 
 interface JobResponse {
@@ -401,7 +402,7 @@ export const JobDetailPage: React.FC = () => {
               <ul className="rows gap-above">
                 {match.skills.map((skill) => (
                   <li key={skill.skillId} className="skillrow" data-testid="job-match-skill">
-                    <ProofMark level={skill.shown ? 'email' : 'none'} />
+                    <ProofMark level={skillProof(skill.shown, skill.strongestRung)} />
                     <span>
                       <strong>{skill.name ?? 'Skill'}</strong>{' '}
                       {skill.shown && skill.strongestRung ? (

@@ -1,0 +1,269 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import { ApiError, apiJson, errorMessage } from '../lib/api.js';
+import type { CourseLesson, CourseModule } from '../lib/course.js';
+import { safeHref } from '../lib/format.js';
+import { Button, LoadError, Loading, Notice, Page } from '../components/ui/index.js';
+
+interface CourseDetail {
+  id: string;
+  title: string;
+  description: string;
+  level: string;
+  estimatedDurationMinutes: number;
+  modules: CourseModule[];
+}
+
+interface Progress {
+  enrolled: boolean;
+  enrollment?: { progressPercent: number; status: string };
+  completedLessonIds?: string[];
+  nextLessonId?: string | null;
+  /** lessonId -> why it cannot be completed yet (server-computed, BR-047 / BR-22). */
+  locked?: Record<string, string>;
+  certificate?: { certificateNumber: string; verificationProofHash: string };
+}
+
+/**
+ * Lesson player (F-07): open a course, read its lessons in order, mark them complete and
+ * see progress. The server decides what may be completed; the page only explains it first.
+ */
+export const CoursePage: React.FC = () => {
+  const { id = '' } = useParams();
+  const [course, setCourse] = useState<CourseDetail | null>(null);
+  const [progress, setProgress] = useState<Progress | null>(null);
+  const [notFound, setNotFound] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+  usePageMeta(course?.title ?? 'Course', 'Work through the lessons of this course.');
+
+  const load = useCallback(async () => {
+    setLoadError(null);
+    setNotFound(false);
+    try {
+      const [detail, prog] = await Promise.all([
+        apiJson<{ course: CourseDetail }>(`/api/v1/courses/${encodeURIComponent(id)}`),
+        apiJson<Progress>(`/api/v1/courses/${encodeURIComponent(id)}/progress`),
+      ]);
+      setCourse(detail.course);
+      setProgress(prog);
+      setSelectedId(
+        (current) =>
+          current ?? prog.nextLessonId ?? detail.course.modules[0]?.lessons[0]?.id ?? null
+      );
+    } catch (err) {
+      // A course that does not exist is a final answer; only a failed request is worth retrying.
+      if (err instanceof ApiError && err.status === 404) setNotFound(true);
+      else setLoadError(errorMessage(err));
+    }
+  }, [id]);
+
+  useEffect(() => {
+    setSelectedId(null);
+    void load();
+  }, [load]);
+
+  const refreshProgress = async () => {
+    const prog = await apiJson<Progress>(`/api/v1/courses/${encodeURIComponent(id)}/progress`);
+    setProgress(prog);
+    return prog;
+  };
+
+  const enroll = async () => {
+    if (busy || !course) return;
+    setBusy(true);
+    setActionError(null);
+    try {
+      await apiJson(`/api/v1/courses/${course.id}/enroll`, { method: 'POST' });
+      await refreshProgress();
+    } catch (err) {
+      setActionError(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const complete = async (lesson: CourseLesson) => {
+    if (busy || !course) return;
+    setBusy(true);
+    setActionError(null);
+    try {
+      await apiJson(`/api/v1/lessons/${lesson.id}/complete`, { method: 'POST' });
+      const prog = await refreshProgress();
+      if (prog.nextLessonId) setSelectedId(prog.nextLessonId);
+    } catch (err) {
+      setActionError(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const back = { to: '/learning', label: 'All courses' };
+
+  if (notFound) {
+    return (
+      <Page title="Course not available" back={back} width="narrow">
+        <Notice tone="error" data-testid="course-notfound">
+          This course does not exist or is no longer available.
+        </Notice>
+      </Page>
+    );
+  }
+  if (loadError) return <LoadError message={loadError} onRetry={() => void load()} />;
+  if (!course || !progress) return <Loading label="Loading the course…" rows={4} />;
+
+  const completed = new Set(progress.completedLessonIds ?? []);
+  const lessons = course.modules.flatMap((m) => m.lessons);
+  const selected = lessons.find((l) => l.id === selectedId) ?? null;
+  const enrolled = progress.enrolled;
+  const percent = Math.round(progress.enrollment?.progressPercent ?? 0);
+  const locked = selected ? (progress.locked?.[selected.id] ?? null) : null;
+  const canRead = enrolled || Boolean(selected?.isFreePreview);
+  const videoLink = selected?.contentType === 'video' ? safeHref(selected.contentBody) : undefined;
+
+  return (
+    <div data-testid="course-page">
+      <Page
+        title={course.title}
+        lead={`${course.description} (${course.level}, about ${course.estimatedDurationMinutes} minutes)`}
+        back={back}
+      >
+        <div className="stack gap-below">
+          {actionError && (
+            <Notice tone="error" data-testid="course-error">
+              {actionError}
+            </Notice>
+          )}
+
+          {!enrolled ? (
+            <Notice tone="info" className="notice--row">
+              <span>Enroll to work through the lessons and track your progress.</span>
+              <Button
+                variant="primary"
+                loading={busy}
+                onClick={() => void enroll()}
+                data-testid="course-enroll"
+              >
+                Enroll
+              </Button>
+            </Notice>
+          ) : (
+            <div className="formcol">
+              <p data-testid="course-progress">
+                {completed.size} of {lessons.length} lessons complete ({percent}%)
+              </p>
+              <div
+                role="progressbar"
+                aria-label="Course progress"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={percent}
+                className="score__bar"
+              >
+                <span style={{ width: `${percent}%` }} />
+              </div>
+            </div>
+          )}
+
+          {progress.certificate && (
+            <Notice tone="success" data-testid="course-complete">
+              Course complete. Certificate {progress.certificate.certificateNumber}.{' '}
+              <Link
+                to={`/verify/${progress.certificate.verificationProofHash}`}
+                data-testid="course-certificate-link"
+              >
+                Verification link
+              </Link>
+            </Notice>
+          )}
+        </div>
+
+        <div className="course">
+          <nav aria-label="Course outline" className="outline">
+            {course.modules.map((m) => (
+              <section key={m.id}>
+                <h2>{m.title}</h2>
+                <ul>
+                  {m.lessons.map((l) => {
+                    const state = completed.has(l.id)
+                      ? 'Done'
+                      : enrolled && progress.locked?.[l.id]
+                        ? 'Locked'
+                        : null;
+                    return (
+                      <li key={l.id}>
+                        <button
+                          type="button"
+                          data-testid="lesson-item"
+                          aria-current={l.id === selectedId ? 'true' : undefined}
+                          onClick={() => setSelectedId(l.id)}
+                        >
+                          <span>{l.title}</span> {state && <span className="muted">{state}</span>}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            ))}
+          </nav>
+
+          <article className="stack">
+            {!selected && <p>This course has no lessons yet.</p>}
+            {selected && (
+              <>
+                <div>
+                  <h2 data-testid="lesson-title">{selected.title}</h2>
+                  <p className="row__meta">
+                    {selected.contentType}, about {selected.durationMinutes} minutes
+                  </p>
+                </div>
+                {canRead ? (
+                  <div className="prose prewrap lesson" data-testid="lesson-body">
+                    {selected.contentBody}
+                  </div>
+                ) : (
+                  <p data-testid="lesson-gated">Enroll to read this lesson.</p>
+                )}
+                {videoLink && (
+                  <p>
+                    <a href={videoLink} target="_blank" rel="noopener noreferrer">
+                      Watch the video (opens in a new tab)
+                    </a>
+                  </p>
+                )}
+                {enrolled && selected.contentType === 'quiz' && (
+                  <Notice tone="info">
+                    Quiz grading is not available yet. Marking this complete records it as done.
+                  </Notice>
+                )}
+                {enrolled && locked && (
+                  <Notice tone="warning" data-testid="lesson-locked">
+                    {locked}
+                  </Notice>
+                )}
+                {enrolled && completed.has(selected.id) && (
+                  <p data-testid="lesson-done">You completed this lesson.</p>
+                )}
+                {enrolled && !completed.has(selected.id) && (
+                  <Button
+                    variant="primary"
+                    loading={busy}
+                    disabled={Boolean(locked)}
+                    onClick={() => void complete(selected)}
+                    data-testid="lesson-complete"
+                  >
+                    Mark lesson complete
+                  </Button>
+                )}
+              </>
+            )}
+          </article>
+        </div>
+      </Page>
+    </div>
+  );
+};

@@ -27,14 +27,14 @@ const STEPS: ReadonlyArray<{
   {
     title: 'Confirm it with your work email',
     body: 'We send a one-time code to an address at the employer’s domain. Entering it adds 40 points.',
-    level: 'email',
+    level: 'part',
     proofTitle: 'Confirmed by work email',
     proof: 'A code sent to a mailbox at the employer was entered. It scores 40 of 100.',
   },
   {
     title: 'Ask a manager to vouch',
     body: 'The person you name gets a private link, confirms your title and dates, and rates the work. That adds 30 points, and strong ratings up to 10 more.',
-    level: 'reference',
+    level: 'full',
     proofTitle: 'Backed by a manager',
     proof: 'A manager confirmed the title and the dates. It scores 70 of 100 or more.',
   },

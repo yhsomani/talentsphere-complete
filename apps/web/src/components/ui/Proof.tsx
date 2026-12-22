@@ -3,11 +3,15 @@ import React from 'react';
 /** Server badge tier (packages/domain work-history-graph). */
 export type BadgeTier = 'none' | 'bronze' | 'silver' | 'gold';
 
-/** Who stands behind a claim: nobody yet, a work mailbox, or a named person. */
-export type ProofLevel = 'none' | 'email' | 'reference';
+/** How far a claim is confirmed: not made yet, only said, confirmed in part, vouched for. */
+export type ProofLevel = 'none' | 'said' | 'part' | 'full';
 
 export const proofLevelFor = (tier: BadgeTier): ProofLevel =>
-  tier === 'none' ? 'none' : tier === 'bronze' ? 'email' : 'reference';
+  tier === 'none' ? 'said' : tier === 'bronze' ? 'part' : 'full';
+
+/** The mark for a skill, from the strongest record behind it. */
+export const skillProof = (shown: boolean, strongestRung: string | null): ProofLevel =>
+  !shown ? 'none' : strongestRung && strongestRung !== 'unverified' ? 'part' : 'said';
 
 export const TIER_LABEL: Record<BadgeTier, string> = {
   none: 'Unverified',
@@ -17,7 +21,19 @@ export const TIER_LABEL: Record<BadgeTier, string> = {
 };
 
 /**
- * Pencil or ink: an open dashed box, a signed box, a box signed twice. The
+ * What a tier means to someone deciding on a person. A bronze role may rest on a
+ * work email or on one reference, so it does not say which; silver and gold always
+ * include a reference.
+ */
+export const TIER_MEANING: Record<BadgeTier, string> = {
+  none: 'Nothing confirmed yet',
+  bronze: 'Partly confirmed',
+  silver: 'Vouched for by someone they worked with',
+  gold: 'Vouched for by someone they worked with',
+};
+
+/**
+ * An open dashed box, an empty box, a ticked box, a box ticked twice. The
  * drawing differs, not only the colour, and words always stand beside it.
  */
 export const ProofMark: React.FC<{ level: ProofLevel; size?: number }> = ({ level, size = 20 }) => (
@@ -33,8 +49,8 @@ export const ProofMark: React.FC<{ level: ProofLevel; size?: number }> = ({ leve
     focusable="false"
   >
     <path d="M2 2h16v16H2z" strokeDasharray={level === 'none' ? '3 2.6' : undefined} />
-    {level === 'email' && <path d="m5.5 10.5 3 3 6-7" />}
-    {level === 'reference' && <path d="m4.5 8 2.5 2.5 5-5.5M8 13.5l2 2L15.5 9" />}
+    {level === 'part' && <path d="m5.5 10.5 3 3 6-7" />}
+    {level === 'full' && <path d="m4.5 8 2.5 2.5 5-5.5M8 13.5l2 2L15.5 9" />}
   </svg>
 );
 

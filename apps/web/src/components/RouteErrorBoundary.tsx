@@ -27,7 +27,9 @@ export class RouteErrorBoundary extends React.Component<Props, { failed: boolean
       <div data-testid="route-error">
         <Page title="This page could not be shown" width="narrow">
           <Notice tone="error">
-            <div>Something went wrong while drawing this page. Your saved data is not affected.</div>
+            <div>
+              Something went wrong while drawing this page. Your saved data is not affected.
+            </div>
             <Button size="sm" onClick={() => this.setState({ failed: false })}>
               Try again
             </Button>

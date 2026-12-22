@@ -156,10 +156,10 @@
   color: var(--ink-strong);
   font-weight: 640;
 }
-.claim__proof[data-level='email'] .proof__title {
+.claim__proof[data-level='part'] .proof__title {
   background: var(--action-tint);
 }
-.claim__proof[data-level='reference'] .proof__title {
+.claim__proof[data-level='full'] .proof__title {
   background: var(--action-base);
   color: var(--action-on);
 }
