@@ -83,6 +83,8 @@ const requiredFiles = [
   "supabase/migrations/CLAUDE.md",
   "scripts/verify-claude-fallback-artifact.sh",
   "scripts/tests/verify-claude-fallback-artifact.test.mjs",
+  "scripts/claude-fallback-outcome.mjs",
+  "scripts/tests/claude-fallback-outcome.test.mjs",
   "scripts/verify-gateway-fallback-artifact.sh",
   "scripts/tests/verify-gateway-fallback-artifact.test.mjs",
   ".github/workflows/agent-governance.yml",
@@ -290,7 +292,7 @@ for (const rule of ["Bash(git push *)", "Bash(pnpm db:migrate *)", "Bash(node sc
 }
 
 const codeowners = readFileSync(".github/CODEOWNERS", "utf8");
-for (const path of ["/AGENTS.md", "/.github/CODEOWNERS", "/.github/workflows/", "/scripts/validate-agent-governance.mjs", "/scripts/verify-claude-fallback-artifact.sh", "/scripts/tests/verify-claude-fallback-artifact.test.mjs", "/scripts/verify-codex-usage-limit-signal.mjs", "/scripts/tests/verify-codex-usage-limit-signal.test.mjs", "/scripts/verify-gateway-fallback-artifact.sh", "/scripts/tests/verify-gateway-fallback-artifact.test.mjs", "/docs/engineering/CODE_REVIEW_SPEC.md", "/supabase/migrations/"]) {
+for (const path of ["/AGENTS.md", "/.github/CODEOWNERS", "/.github/workflows/", "/scripts/validate-agent-governance.mjs", "/scripts/verify-claude-fallback-artifact.sh", "/scripts/tests/verify-claude-fallback-artifact.test.mjs", "/scripts/verify-codex-usage-limit-signal.mjs", "/scripts/tests/verify-codex-usage-limit-signal.test.mjs", "/scripts/claude-fallback-outcome.mjs", "/scripts/tests/claude-fallback-outcome.test.mjs", "/scripts/verify-gateway-fallback-artifact.sh", "/scripts/tests/verify-gateway-fallback-artifact.test.mjs", "/docs/engineering/CODE_REVIEW_SPEC.md", "/supabase/migrations/"]) {
   if (!codeowners.includes(path) || !codeowners.includes("@yhsomani")) fail(`.github/CODEOWNERS must assign owner review for ${path}`);
 }
 if (!codeowners.split("\n").includes("/.github/CODEOWNERS @yhsomani")) {
@@ -381,7 +383,7 @@ if (reviewGate.includes("\n  pull_request:")) {
   fail("The required review gate must not run from PR-supplied pull_request workflow code.");
 }
 
-for (const required of ["actions/workflows/claude-fallback-review.yml", "issue_comment", "workflow_run", "workflow_id", "head_branch", "claude-fallback-review.yml", "conclusion", "claude-fallback-review-result:v1", "NO ISSUES FOUND", "CHANGES REQUESTED", "gh run download"]) {
+for (const required of ["actions/workflows/claude-fallback-review.yml", "issue_comment", "workflow_run", "workflow_id", "head_branch", "claude-fallback-review.yml", "conclusion", "claude-fallback-review-result:v1", "NO ISSUES FOUND", "CHANGES REQUESTED", "INCOMPLETE REVIEW", "gh run download"]) {
   if (!fallbackVerifier.includes(required)) fail(`Trusted fallback artifact verifier is missing: ${required}`);
 }
 
@@ -483,6 +485,7 @@ const ciWorkflow = readFileSync(".github/workflows/ci.yml", "utf8");
 if (!ciWorkflow.includes("types: [opened, reopened, ready_for_review, synchronize, edited]") ||
     !ciWorkflow.includes("node --test scripts/tests/verify-claude-fallback-artifact.test.mjs") ||
     !ciWorkflow.includes("node --test scripts/tests/verify-gateway-fallback-artifact.test.mjs") ||
+    !ciWorkflow.includes("node --test scripts/tests/claude-fallback-outcome.test.mjs") ||
     !ciWorkflow.includes("node --test scripts/tests/verify-codex-usage-limit-signal.test.mjs") ||
     !ciWorkflow.includes("YAML.parse_file")) {
   fail("CI must run on PR base edits and execute the trusted fallback artifact verifier tests.");
@@ -515,6 +518,14 @@ if (!autonomousSkill.includes("Never approve any PR.") ||
 if (!fallbackWorkflow.includes("State that this fallback satisfies the gate only") ||
     !fallbackWorkflow.includes("Outcome: CHANGES REQUESTED")) {
   fail("Claude fallback prompt must describe its exact-head exception and explicit machine-readable outcome.");
+}
+if (!trustedVerifierStep.includes("scripts/claude-fallback-outcome.mjs") ||
+    !fallbackWorkflow.includes('cp trusted/scripts/claude-fallback-outcome.mjs "$RUNNER_TEMP/claude-fallback-outcome.mjs"') ||
+    !fallbackWorkflow.includes('node "$RUNNER_TEMP/claude-fallback-outcome.mjs"') ||
+    !fallbackWorkflow.includes("Outcome: INCOMPLETE REVIEW") ||
+    /grep [^\n]*Outcome:/.test(fallbackWorkflow) ||
+    (reviewGate.split('"${claude_outcome}" = "INCOMPLETE REVIEW"').length - 1) !== 2) {
+  fail("A Claude fallback review that did not read every changed file must be recorded by the trusted script and must fail the gate.");
 }
 const autonomousDesign = readFileSync("docs/engineering/AUTONOMOUS_ENGINEERING_SYSTEM.md", "utf8");
 if (autonomousDesign.length > 7000 ||

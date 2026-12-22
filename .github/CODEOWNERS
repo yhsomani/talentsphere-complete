@@ -31,5 +31,7 @@
 /scripts/verify-codex-usage-limit-signal.mjs @yhsomani
 /scripts/tests/verify-claude-fallback-artifact.test.mjs @yhsomani
 /scripts/tests/verify-codex-usage-limit-signal.test.mjs @yhsomani
+/scripts/claude-fallback-outcome.mjs @yhsomani
+/scripts/tests/claude-fallback-outcome.test.mjs @yhsomani
 /scripts/verify-gateway-fallback-artifact.sh @yhsomani
 /scripts/tests/verify-gateway-fallback-artifact.test.mjs @yhsomani
