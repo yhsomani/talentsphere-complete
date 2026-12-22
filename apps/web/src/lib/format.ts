@@ -137,3 +137,10 @@ export const safeHref = (url: string | undefined | null): string | undefined =>
 /** An API value such as "intermediate", shown as the start of a line. */
 export const sentence = (value: string): string =>
   value.charAt(0).toUpperCase() + value.slice(1).replace(/_/g, ' ');
+
+/** "Asha Rao" → "AR", "asha@example.com" → "A". Never more than two letters. */
+export function initials(name: string | undefined | null): string {
+  const words = (name ?? '').split('@')[0]!.trim().split(/\s+/).filter(Boolean);
+  const picked = words.length > 1 ? [words[0]!, words[words.length - 1]!] : words;
+  return picked.map((word) => [...word][0]!.toLocaleUpperCase()).join('') || '?';
+}

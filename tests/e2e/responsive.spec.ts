@@ -144,17 +144,17 @@ async function layoutProblems(page: Page, headerMax = HEADER_ONE_ROW_MAX): Promi
 
     const header = document.querySelector('header');
     const headerBox = header?.getBoundingClientRect();
-    if (headerBox && headerBox.width >= vw - 1) {
-      // A bar across the top is one row.
+    if (headerBox) {
+      // One row across the top at every width, and nothing in it overlaps.
+      if (headerBox.width < vw - 1) problems.push('the header does not span the page');
       if (headerBox.height > headerMax)
         problems.push(`header wraps: ${Math.round(headerBox.height)}px tall`);
-    } else if (headerBox) {
-      // Signed in on a wide screen it is a rail: exactly the window's height,
-      // beside the page and never over it.
-      if (Math.abs(headerBox.height - window.innerHeight) > 1)
-        problems.push(`rail is ${Math.round(headerBox.height)}px tall, not the window's height`);
-      const main = document.querySelector('main')!.getBoundingClientRect();
-      if (main.left < headerBox.right - 1) problems.push('the rail covers the page');
+      const parts = [...header!.querySelectorAll('.bar__row > *')]
+        .filter(visible)
+        .map((el) => el.getBoundingClientRect());
+      parts.forEach((r, i) => {
+        if (i > 0 && r.left < parts[i - 1]!.right - 1) problems.push('header parts overlap');
+      });
     }
 
     // WCAG 2.5.8 target size (AA), with its exceptions: a link inside running
@@ -295,7 +295,7 @@ test.describe('RESPONSIVE: every page from 320 px to 2560 px', () => {
 });
 
 test.describe('RESPONSIVE: menus and dialogs fit the screen', () => {
-  test('navigation is a one-row bar with a menu, then a rail, and fits at every width', async ({
+  test('navigation is a one-row bar, with a menu below 1024 px, and fits at every width', async ({
     page,
   }) => {
     await useSession(page, seeded.recruiter);
@@ -325,7 +325,7 @@ test.describe('RESPONSIVE: menus and dialogs fit the screen', () => {
         await expect(panel).toHaveCount(0);
         await expect(page.getByTestId('mobile-menu-toggle')).toBeFocused();
       } else {
-        expect(header.width, `rail at ${width}`).toBeLessThan(width / 3);
+        expect(header.height, `header at ${width}`).toBeLessThanOrEqual(HEADER_ONE_ROW_MAX);
         await expect(page.getByTestId('nav-hiring')).toBeInViewport();
         await expect(page.getByTestId('mobile-menu-toggle')).toBeHidden();
         await page.getByTestId('account-menu-toggle').click();

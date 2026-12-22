@@ -30,8 +30,8 @@ permissions still decide every protected action. A missing marker redirects to
 | `/dashboard`, `/profile`, `/settings` | Guarded account workspaces |
 | `/applications`, `/evidence`, `/assessments` | Guarded application/evidence/challenge workflows. The candidate accepts or declines an offer on `/applications` (ADR-036). `/assessments` is called Challenges in the navigation |
 | `/import`, `/goal` | Guarded profile import (reached from Evidence, ADR-033) and career goal (reached from Profile → Skills, ADR-034); both durable |
-| `/portfolio`, `/resumes`, `/network` | Guarded. Portfolio, connections, résumés, résumé exports and uploaded résumé files are durable (ADR-038, ADR-039); Network's people search is ephemeral and shows the shared preview notice (GAP-060, GAP-040 residue). All three are in the rail on a wide screen and in the menu on a narrow one (GAP-061 closed) |
-| `/learning`, `/learning/:id`, `/career` | Guarded course and career views. Courses, enrolment, progress and certificates are durable; Career readiness reads skill freshness, which is durable since ADR-040; the readiness check itself is stateless. Learning is in the rail and the menu; Career readiness is reached from Profile → Skills |
+| `/portfolio`, `/resumes`, `/network` | Guarded. Portfolio, connections, résumés, résumé exports and uploaded résumé files are durable (ADR-038, ADR-039); Network's people search is ephemeral and shows the shared preview notice (GAP-060, GAP-040 residue). All three are in the top bar on a wide screen and in the menu on a narrow one (GAP-061 closed) |
+| `/learning`, `/learning/:id`, `/career` | Guarded course and career views. Courses, enrolment, progress and certificates are durable; Career readiness reads skill freshness, which is durable since ADR-040; the readiness check itself is stateless. Learning is in the top bar and the menu; Career readiness is reached from Profile → Skills |
 | `/notifications`, `/messages`, `/messages/:id` | Guarded messaging and notifications |
 | `/hiring`, `/hiring/jobs/:id`, `/admin` | Guarded shells; API role/ownership checks remain essential |
 | `/reports` | Guarded. What this person reported and its outcome, and the decisions about their account or content with an appeal form (`ReportsPage.tsx`). A restricted account reaches it too |
@@ -46,9 +46,9 @@ make those pages exist.
 
 ### Where navigation lives
 
-`destinationsFor` in `apps/web/src/components/navigation.ts` decides what each person sees, and `Layout.tsx` places it. From 1024 px a signed-in person has a rail; below that, a top bar with a menu that lists everything, and a tab bar with the main destinations. What is shown is a convenience: the API decides what is allowed.
+`destinationsFor` in `apps/web/src/components/navigation.ts` decides what each person sees, and `Layout.tsx` places it. From 1024 px a signed-in person has the destinations in the top bar; below that, a top bar with a menu that lists everything, and a tab bar with the main destinations. What is shown is a convenience: the API decides what is allowed.
 
-| Who | Main destinations | Also in the rail and the menu |
+| Who | Main destinations | Also in the top bar and the menu |
 | --- | --- | --- |
 | Signed out | Jobs, Pricing, and Sign in or Create account | |
 | Candidate | Dashboard, Jobs, Applications, Work history, Messages | Resumes |
@@ -56,7 +56,7 @@ make those pages exist.
 | Moderator | As for a candidate, or for hiring with a hiring role | Moderation as well |
 | Suspended or banned account | Dashboard, Profile, Reports and decisions | Nothing else (K-14) |
 
-Notifications is the bell in the top bar and a line in the rail. Profile, Settings, and Reports and decisions are in the account menu on a wide screen and in the menu on a narrow one. "Go to page" (Ctrl or Cmd K) finds any of these by name.
+Notifications is the bell in the top bar; on a wide screen Messages is a round button beside it. Profile, Settings, and Reports and decisions are in the account menu on a wide screen and in the menu on a narrow one. "Go to page" (Ctrl or Cmd K) finds any of these by name.
 
 Portfolio, Network, Learning and Challenges have no menu entry since 2026-12-22, because they are not in the first release ([ADR-051](../engineering/DECISIONS.md#adr-051--first-release-scope-and-two-application-rules)). Their pages still open by address and the API is unchanged. For the same reason "Only my connections" is offered as a profile visibility only to a person who already chose it (`visibilityOptions` in `apps/web/src/lib/visibility.ts`). Two in-page links to other features outside the release stay for now: `/import` on Work history (F-112) and `/career` on the profile (F-91).
 
@@ -90,7 +90,7 @@ flowchart TD
   D --> PR["/profile (account menu or menu)"]
   PR --> GO["/goal (link in Skills)"]
   PR --> CA["/career (link in Skills)"]
-  D -->|"rail or menu"| PF["/portfolio, /resumes, /network, /learning, /assessments"]
+  D -->|"top bar or menu"| PF["/portfolio, /resumes, /network, /learning, /assessments"]
 ```
 
 ```mermaid

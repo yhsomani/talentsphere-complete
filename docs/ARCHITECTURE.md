@@ -262,7 +262,7 @@ pages and authenticated workspaces are listed in
 [APP_FLOW.md](experience/APP_FLOW.md). Guards check the non-secret signed-in marker
 for UX; API authorization remains authoritative. State uses React hooks and
 SessionContext, not TanStack Query/Redux. The interface was rebuilt on
-2026-12-22 (ADR-050): plain CSS in `apps/web/src/styles`, values from
+2026-12-22 (ADR-050, restyled by ADR-052): plain CSS in `apps/web/src/styles`, values from
 `packages/ui/src/tokens.ts`, shared components in `apps/web/src/components/ui`; the
 design is described in [UI_UX_DESIGN_SYSTEM.md](experience/UI_UX_DESIGN_SYSTEM.md).
 
@@ -486,6 +486,7 @@ numbering namespace. This reconciliation does not approve new architecture.
 | ADR-049 | [Modular monolith with layered and hexagonal boundaries, durable async processing and selective CQRS](engineering/DECISIONS.md#adr-049--keep-a-modular-monolith-apply-layered-and-hexagonal-boundaries-durable-event-processing-and-selective-cqrs) | Accepted architecture direction; no topology or runtime change. Microservices and universal CQRS remain deferred |
 | ADR-050 | [Replace the web frontend with a new design built from the product requirements](engineering/DECISIONS.md#adr-050--replace-the-web-frontend-with-a-new-design-built-from-the-product-requirements), 2026-12-22 | Interface only: routes, guards, API calls and contracts unchanged. Dark mode stays open (GAP-066) |
 | ADR-051 | [First release scope and two application rules](engineering/DECISIONS.md#adr-051--first-release-scope-and-two-application-rules), 2026-12-22 | Product scope: GA is J-02 with 21 features; no profile gate and no re-application wait. No architecture change |
+| ADR-052 | [Restyle the web app from the owner's reference design](engineering/DECISIONS.md#adr-052--restyle-the-web-app-from-the-owners-reference-design), 2026-12-22 | Interface only: tokens, typeface, navigation bar and cards. Routes, guards, API calls and contracts unchanged |
 
 ADR-012 to ADR-014 are not used in this register. `SSOT.md` uses ADR-001 to ADR-013 for intended architecture with different meanings (conflict C-13, open), and DECISIONS.md records ADR-014 as unassigned. Cite an ADR from 001 to 013 together with its owning document until the owner decides a namespace.
 

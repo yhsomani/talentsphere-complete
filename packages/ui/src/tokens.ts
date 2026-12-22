@@ -2,57 +2,68 @@
  * TalentSphere design tokens, the single source for colour, space, type and motion.
  * docs/experience/UI_UX_DESIGN_SYSTEM.md explains the reasoning.
  *
- * The palette comes from carbon-copy work forms: navy ink for text, biro blue
- * for what a person can do and for what has been confirmed, a pink copy sheet
- * for navigation, and canary yellow only for "this is waiting on you". Green is
- * not used: in this product "confirmed" is ink, not a traffic light.
+ * Warm light mode (ADR-052): a warm grey page, soft panels, lighter cards inside
+ * them, and amber for the main action and for progress. Amber is too light to
+ * carry white text or to be read as text, so buttons put ink on it and links use
+ * `action.text`, a dark amber.
  *
  * apps/web/src/styles/tokens.css mirrors these values as custom properties;
  * tests/unit/design-token-colors.test.ts keeps the two equal.
  */
 export const colors = {
   ink: {
-    /** Headings and body text. 16:1 on white. */
-    strong: '#141b3c',
-    /** Secondary text. 9:1 on white. */
-    base: '#3d4463',
-    /** Quiet text: dates, hints. 6:1 on white, 5:1 on the rail. */
-    muted: '#555c7a',
+    /** Headings and values. */
+    strong: '#171513',
+    /** Body text. */
+    base: '#45403b',
+    /** Quiet text: dates, hints. At least 4.5:1 on every surface. */
+    muted: '#655f59',
+  },
+  /** Text on ink and on danger. */
+  inverse: {
+    text: '#ffffff',
   },
   line: {
-    /** Separates rows and sections. Never the only edge of a control. */
-    soft: '#d8dce8',
-    /** The edge of a field or button. 4:1 on white (WCAG 1.4.11). */
-    control: '#747b97',
+    /** Separates parts of a card. Never the only edge of a control. */
+    soft: '#dfdad5',
+    /** The edge of a field. At least 3:1 on every surface (WCAG 1.4.11). */
+    control: '#827b74',
   },
   surface: {
-    page: '#ffffff',
-    /** Filters, previews and other areas set back from the page. */
-    inset: '#f2f4f9',
-    /** The pink copy sheet: navigation, and nothing else. */
-    rail: '#fbe3e8',
-    railActive: '#f5c3ce',
-    overlay: 'rgba(20, 27, 60, 0.5)',
+    /** Behind everything. */
+    page: '#ece8e7',
+    /** A section: the soft card that holds a list, a form or figures. */
+    panel: '#f4f3f1',
+    /** One record inside a panel, a field, a round button. */
+    item: '#fcfaf7',
+    /** Chips, disabled controls and areas set back from a card. */
+    inset: '#ebe7e3',
+    /** The track of the navigation pill, and the page someone is on. */
+    nav: '#f4f3f1',
+    navActive: '#ffffff',
+    overlay: 'rgba(23, 21, 19, 0.45)',
   },
   action: {
-    base: '#2340a8',
-    hover: '#182e80',
+    base: '#e5a035',
+    hover: '#d6902a',
     /** Behind confirmed facts and selected options. */
-    tint: '#e5ebfb',
-    /** Text on `base` and on `danger.base`. */
-    on: '#ffffff',
+    tint: '#faedd3',
+    /** Text on `base` and `hover`. */
+    on: '#171513',
+    /** Links and other amber words. */
+    text: '#7a4d08',
   },
-  /** Canary: something is waiting on the person reading. Always with `ink.strong` text. */
+  /** Yellow: something is waiting on the person reading. Always with `ink.strong` text. */
   flag: {
-    base: '#f7d64a',
-    tint: '#fdf4c4',
+    base: '#f4d965',
+    tint: '#fbf3cf',
   },
   danger: {
-    base: '#ad1f1f',
-    hover: '#861515',
-    tint: '#fdeeee',
+    base: '#a92c1d',
+    hover: '#862012',
+    tint: '#fbe5df',
   },
-  shadow: 'rgba(20, 27, 60, 0.18)',
+  shadow: 'rgba(70, 52, 30, 0.12)',
 } as const;
 
 export const spacing = {
@@ -66,21 +77,24 @@ export const spacing = {
   '3xl': '72px',
 } as const;
 
-/** Controls are nearly square; only things that float above the page are softer. */
+/** Buttons, chips and navigation are pills; a card inside a panel is rounder than a field. */
 export const radius = {
-  control: '3px',
-  panel: '6px',
+  control: '12px',
+  item: '16px',
+  panel: '22px',
+  pill: '999px',
 } as const;
 
 export const typography = {
-  family: "'Archivo', 'Archivo Fallback', 'Helvetica Neue', Arial, sans-serif",
+  family: "'Urbanist', 'Urbanist Fallback', 'Helvetica Neue', Arial, sans-serif",
   size: {
     xs: '0.8125rem',
-    sm: '0.875rem',
-    base: '1rem',
-    md: '1.125rem',
-    lg: '1.375rem',
-    xl: '1.875rem',
+    sm: '0.9375rem',
+    base: '1.0625rem',
+    md: '1.25rem',
+    lg: '1.5rem',
+    xl: '2.375rem',
+    figure: '2.75rem',
   },
 } as const;
 

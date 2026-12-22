@@ -171,7 +171,7 @@ Documents that stay outside `docs/` because a tool or host reads them from a fix
 | --- | --- |
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | **Architecture as built.** Boundaries, invariants, decision register, and what does not exist. Governs what exists. |
 | [`engineering/TARGET_ARCHITECTURE.md`](engineering/TARGET_ARCHITECTURE.md) | **Target architecture**, then (appended) the technical requirements from the former `TRD.md`. Not a description of the running code. |
-| [`engineering/DECISIONS.md`](engineering/DECISIONS.md) | Full text of ADR-015 (persist the core career loop; the API's maps are a read model; ratified by ADR-017), ADR-016 (browser-measured UI quality gates; still Proposed), ADR-017 to ADR-048 (persistence, integrations, security, feature and dependency decisions), and ADR-049 (modular-monolith composition: layered and hexagonal boundaries, durable asynchronous processing and selective CQRS; microservices deferred), ADR-050 (the 2026-12-22 replacement of the web frontend), and ADR-051 (first release scope and two application rules). |
+| [`engineering/DECISIONS.md`](engineering/DECISIONS.md) | Full text of ADR-015 (persist the core career loop; the API's maps are a read model; ratified by ADR-017), ADR-016 (browser-measured UI quality gates; still Proposed), ADR-017 to ADR-048 (persistence, integrations, security, feature and dependency decisions), and ADR-049 (modular-monolith composition: layered and hexagonal boundaries, durable asynchronous processing and selective CQRS; microservices deferred), ADR-050 (the 2026-12-22 replacement of the web frontend), ADR-051 (first release scope and two application rules), and ADR-052 (the restyle from the owner's reference design). |
 
 ### System model
 
@@ -233,7 +233,7 @@ Decisions are kept where they are made; this list is the index, not a copy.
 
 | Kind | Where |
 | --- | --- |
-| Approved decisions | Decision register in [`ARCHITECTURE.md`](ARCHITECTURE.md); full text of ADR-015 to ADR-051 in [`engineering/DECISIONS.md`](engineering/DECISIONS.md), with an [ADR review](engineering/DECISIONS.md#adr-review-2026-11-30) of which are still accurate. ARCHITECTURE and SSOT both use ADR-001 to ADR-011/013 with different meanings (C-13): cite them with the file name |
+| Approved decisions | Decision register in [`ARCHITECTURE.md`](ARCHITECTURE.md); full text of ADR-015 to ADR-052 in [`engineering/DECISIONS.md`](engineering/DECISIONS.md), with an [ADR review](engineering/DECISIONS.md#adr-review-2026-11-30) of which are still accurate. ARCHITECTURE and SSOT both use ADR-001 to ADR-011/013 with different meanings (C-13): cite them with the file name |
 | Product decisions TPD-01 to TPD-10 | [`product/TRANSFORMATION_PLAN.md` §16](product/TRANSFORMATION_PLAN.md#16-decisions-this-plan-records-and-what-needs-the-owner) |
 | Intended architecture decisions | ADR-001 to ADR-013 in [`SSOT.md`](SSOT.md) |
 | Unresolved documentation conflicts (including C-8 and C-22) | [`governance/GOVERNANCE.md`](governance/GOVERNANCE.md#documentation-conflicts-open-2026-10-21), which also lists the open code-versus-document rows |

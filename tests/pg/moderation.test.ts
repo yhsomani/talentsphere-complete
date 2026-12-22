@@ -195,8 +195,8 @@ describe('Moderation report and appeal persistence', () => {
   });
 
   it('undoes only the appealed decision, reading the last admin change from the audit trail (GAP-296)', async () => {
-    const admin = `UPDATE public.users SET roles = ARRAY['moderator', 'platform_admin'] WHERE email = $1`;
-    await pool.query(admin, [email('moderator')]);
+    const admin = `UPDATE public.users SET roles = ARRAY['moderator', 'platform_admin'] WHERE email = ANY($1)`;
+    await pool.query(admin, [[email('moderator'), email('reviewer')]]);
     await restart();
     const status = async () =>
       (await pool.query('SELECT status FROM public.users WHERE id = $1', [ids.target])).rows[0]
@@ -227,14 +227,14 @@ describe('Moderation report and appeal persistence', () => {
         { reason: 'This was a mistake, please look again.' }
       );
       expect(appeal.status).toBe(201);
-      const done = await call(
-        app,
-        'POST',
-        `/api/v1/moderation/appeals/${appeal.data.appeal.id}/review`,
-        tokens.moderator,
-        { decision: 'upheld', decisionNotes: 'Agreed.' }
-      );
-      expect(done.status).toBe(200);
+      const review = (token: string) =>
+        call(app, 'POST', `/api/v1/moderation/appeals/${appeal.data.appeal.id}/review`, token, {
+          decision: 'upheld',
+          decisionNotes: 'Agreed.',
+        });
+      // Whoever made the decision does not judge the appeal against it.
+      expect((await review(tokens.moderator!)).status).toBe(403);
+      expect((await review(tokens.reviewer!)).status).toBe(200);
     };
 
     const first = await decide();

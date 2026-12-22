@@ -2,7 +2,8 @@ import React from 'react';
 
 /**
  * Drawn only where a word does not fit (the phone bar) or where the mark is
- * itself the information (the proof mark). Navigation on a laptop is words.
+ * itself the information (the proof mark). Navigation on a laptop is words,
+ * except the round buttons at the end of the bar, which carry a spoken name.
  */
 const Icon: React.FC<{ size?: number; children: React.ReactNode }> = ({ size = 22, children }) => (
   <svg
@@ -11,8 +12,9 @@ const Icon: React.FC<{ size?: number; children: React.ReactNode }> = ({ size = 2
     viewBox="0 0 22 22"
     fill="none"
     stroke="currentColor"
-    strokeWidth="1.75"
-    strokeLinecap="square"
+    strokeWidth="1.6"
+    strokeLinecap="round"
+    strokeLinejoin="round"
     aria-hidden="true"
     focusable="false"
   >
@@ -25,6 +27,11 @@ type P = { size?: number };
 export const BellIcon: React.FC<P> = (p) => (
   <Icon {...p}>
     <path d="M5.5 15.5V10a5.5 5.5 0 0 1 11 0v5.5M3 15.5h16M9 19h4" />
+  </Icon>
+);
+export const SearchIcon: React.FC<P> = (p) => (
+  <Icon {...p}>
+    <path d="M10 16a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM14.5 14.5l4 4" />
   </Icon>
 );
 export const MenuIcon: React.FC<P> = (p) => (
@@ -72,7 +79,16 @@ export const HiringIcon: React.FC<P> = (p) => (
 /** The TalentSphere mark: a record, the perforation, and its signed counterfoil. */
 export const BrandMark: React.FC<P> = ({ size = 24 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-    <path d="M2 4h12v16H2z" fill="none" stroke="currentColor" strokeWidth="2.5" />
-    <path d="M17 3h6v18h-6z" fill="var(--action-base)" />
+    <rect
+      x="2"
+      y="4"
+      width="12"
+      height="16"
+      rx="2.5"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.5"
+    />
+    <rect x="17" y="2.75" width="6" height="18.5" rx="2" fill="var(--action-base)" />
   </svg>
 );

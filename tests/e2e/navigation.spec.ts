@@ -304,7 +304,7 @@ test.describe('secondary destinations are reachable by pointer (GAP-061)', () =>
     }
   });
 
-  test('from the rail at 1280 px', async ({ page, request }) => {
+  test('from the bar at 1280 px', async ({ page, request }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await mintSession(page, request, 'more-desktop');
     for (const path of destinations) {

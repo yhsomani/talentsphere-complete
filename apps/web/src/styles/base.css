@@ -1,36 +1,34 @@
-/* Archivo (SIL Open Font License, public/fonts/archivo-OFL.txt). One family:
-   weight and width carry the hierarchy, so a second typeface is not needed. */
+/* Urbanist (SIL Open Font License, public/fonts/urbanist-OFL.txt). One family:
+   size and a light weight carry the hierarchy. */
 @font-face {
-  font-family: 'Archivo';
+  font-family: 'Urbanist';
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  font-stretch: 62% 125%;
-  src: url('/fonts/archivo-latin.woff2') format('woff2');
+  src: url('/fonts/urbanist-latin.woff2') format('woff2');
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-  font-family: 'Archivo';
+  font-family: 'Urbanist';
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  font-stretch: 62% 125%;
-  src: url('/fonts/archivo-latin-ext.woff2') format('woff2');
+  src: url('/fonts/urbanist-latin-ext.woff2') format('woff2');
   unicode-range:
     U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
     U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
     U+A720-A7FF;
 }
-/* Archivo's own metrics on a system font, so text does not move when the
+/* Urbanist's own metrics on a system font, so text does not move when the
    webfont arrives (layout shift). */
 @font-face {
-  font-family: 'Archivo Fallback';
+  font-family: 'Urbanist Fallback';
   src: local('Arial'), local('Helvetica Neue'), local('Liberation Sans');
-  size-adjust: 99%;
-  ascent-override: 88%;
-  descent-override: 21%;
+  size-adjust: 101.7%;
+  ascent-override: 93.4%;
+  descent-override: 24.6%;
   line-gap-override: 0%;
 }
 
@@ -51,9 +49,10 @@ body {
   margin: 0;
   background: var(--surface-page);
   color: var(--ink-base);
-  font-family: 'Archivo', 'Archivo Fallback', 'Helvetica Neue', Arial, sans-serif;
+  font-family: 'Urbanist', 'Urbanist Fallback', 'Helvetica Neue', Arial, sans-serif;
   font-size: var(--text-base);
-  line-height: 1.55;
+  font-weight: 500;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   overflow-wrap: anywhere;
 }
@@ -68,19 +67,19 @@ h4 {
   text-wrap: balance;
 }
 h1 {
-  font-size: var(--text-xl);
-  font-weight: 640;
-  font-stretch: 112%;
-  letter-spacing: -0.012em;
+  font-size: clamp(1.875rem, 1.6rem + 1.2vw, var(--text-xl));
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
 }
 h2 {
   font-size: var(--text-lg);
-  font-weight: 620;
-  font-stretch: 106%;
+  font-weight: 560;
+  letter-spacing: -0.01em;
 }
 h3 {
-  font-size: var(--text-md);
-  font-weight: 620;
+  font-size: 1.125rem;
+  font-weight: 600;
 }
 h4 {
   font-size: var(--text-base);
@@ -111,14 +110,14 @@ strong {
 }
 
 a {
-  color: var(--action-base);
-  font-weight: 560;
+  color: var(--action-text);
+  font-weight: 600;
   text-decoration-line: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
 }
 a:hover {
-  color: var(--action-hover);
+  color: var(--ink-strong);
   text-decoration-thickness: 2px;
 }
 
@@ -136,7 +135,7 @@ button {
 /* One focus mark everywhere: a solid outline, which also survives
    forced-colors mode. */
 :focus-visible {
-  outline: 3px solid var(--action-base);
+  outline: 3px solid var(--ink-strong);
   outline-offset: 2px;
 }
 main:focus-visible,

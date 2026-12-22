@@ -110,12 +110,17 @@ describe('Skill freshness persistence', () => {
       });
       expect(added.status).toBe(201);
     }
+    // Only the server may say that evidence stands behind a skill.
+    const claimed = await call(app, 'POST', `/api/v1/skills/${second!.id}/reverify`, tokens.owner, {
+      source: 'evidence',
+    });
+    expect(claimed.status).toBe(400);
     const reverified = await call(
       app,
       'POST',
       `/api/v1/skills/${second!.id}/reverify`,
       tokens.owner,
-      { source: 'evidence' }
+      { source: 'self_attestation' }
     );
     expect(reverified.status).toBe(200);
     expect(await count()).toBe(2);

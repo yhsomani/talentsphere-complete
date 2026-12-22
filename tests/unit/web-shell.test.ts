@@ -16,7 +16,7 @@ describe('PWA Frontend Shell & Design System (E-13, E-14, F-02, F-03)', () => {
       expect(manifestContent.short_name).toBe('TalentSphere');
       expect(manifestContent.display).toBe('standalone');
       expect(manifestContent.start_url).toBe('/');
-      expect(manifestContent.theme_color).toBe(colors.surface.rail);
+      expect(manifestContent.theme_color).toBe(colors.surface.page);
       expect(manifestContent.background_color).toBe(colors.surface.page);
     });
   });
@@ -70,27 +70,31 @@ describe('PWA Frontend Shell & Design System (E-13, E-14, F-02, F-03)', () => {
         const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
         return (hi! + 0.05) / (lo! + 0.05);
       };
-      const { ink, line, surface, action, flag, danger } = colors;
+      const { ink, inverse, line, surface, action, flag, danger } = colors;
+      const { overlay: _overlay, ...solid } = surface;
+      const surfaces = Object.values(solid);
       const text: Array<[string, string]> = [
-        ...[surface.page, surface.inset, surface.rail, action.tint].flatMap(
+        ...[...surfaces, action.tint, flag.tint, danger.tint].flatMap(
           (on): Array<[string, string]> => Object.values(ink).map((c) => [c, on])
         ),
-        [action.base, surface.page],
-        [action.base, surface.inset],
+        ...[...surfaces, action.tint].flatMap((on): Array<[string, string]> => [
+          [action.text, on],
+          [danger.base, on],
+        ]),
         [action.on, action.base],
         [action.on, action.hover],
-        [action.on, danger.base],
-        [danger.base, surface.page],
+        [inverse.text, danger.base],
+        [inverse.text, danger.hover],
+        [inverse.text, ink.strong],
         [danger.base, danger.tint],
         [ink.strong, flag.base],
         [ink.strong, flag.tint],
-        [ink.strong, surface.railActive],
       ];
       // WCAG 2.2 AA: 4.5:1 for text (1.4.3), 3:1 for the edge of a control (1.4.11).
       for (const [fg, bg] of text) {
         expect(contrast(fg, bg), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
       }
-      for (const bg of [surface.page, surface.inset, surface.rail]) {
+      for (const bg of surfaces) {
         expect(contrast(line.control, bg), `edge on ${bg}`).toBeGreaterThanOrEqual(3);
       }
     });

@@ -1,33 +1,28 @@
-/* Shared pieces. Layout is rows and ruled sections; a box is drawn only
-   around something that is set apart from the page (a filter, a form, a dialog). */
+/* Shared pieces. Three layers, each a step lighter: the warm page, a soft panel
+   for a section, and an item inside it for one record. Never a fourth. */
 
 /* Page frame */
-.page {
-  max-width: 1040px;
+.page--narrow {
+  max-width: 760px;
+  margin: 0 auto;
 }
-.shell--public .page {
-  max-width: none;
-}
-.page--narrow,
-.shell--public .page--narrow {
-  max-width: 640px;
-}
-.page--form,
-.shell--public .page--form {
-  max-width: 440px;
-}
-.shell--public .page--form,
-.shell--public .page--narrow {
+.page--form {
+  max-width: 480px;
   margin: var(--space-md) auto 0;
+}
+/* The line above a heading, as on the dashboard. */
+.page-head__eyebrow {
+  margin-bottom: 4px;
+  color: var(--ink-muted);
 }
 
 .page-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: var(--space-md) var(--space-lg);
-  margin-bottom: var(--space-xl);
+  margin-bottom: var(--space-lg);
 }
 .page-head__text {
   flex: 1 1 340px;
@@ -49,20 +44,61 @@
   font-size: var(--text-sm);
 }
 
-/* Ruled section: its heading sits beside the content when there is room. */
-.sec {
-  border-top: 1px solid var(--line-soft);
-  padding: var(--space-lg) 0 var(--space-xl);
+/* A panel: a section, or a form, list or column that stands on the page by itself. */
+.sec,
+.list-block,
+.page > .rows,
+.page > .formcol,
+.page--form,
+.page--narrow:not(:has(.sec, .legal)),
+.beside > :is(div, section, article):not(.sec, .inset, :has(> .sec)) {
+  padding: var(--space-md);
+  background: var(--surface-panel);
+  border-radius: var(--radius-panel);
 }
-.sec--first {
-  border-top: 0;
-  padding-top: 0;
+.sec + .sec,
+.sec + .list-block,
+.list-block + .list-block,
+.rows + .sec,
+form + .sec,
+.sec + form,
+.page > * + .rows,
+.page > * + .empty {
+  margin-top: 12px;
+}
+.beside > .sec {
+  margin-top: 0;
+}
+.page > .rows:empty {
+  display: none;
+}
+@media (min-width: 640px) {
+  .sec,
+  .list-block,
+  .page > .formcol,
+  .beside > :is(div, section, article):not(.sec, .inset, :has(> .sec)) {
+    padding: 28px;
+  }
+  .page--form,
+  .page--narrow:not(:has(.sec, .legal)) {
+    padding: 36px;
+  }
+  .page > .rows {
+    padding: 12px;
+  }
+}
+.modal-panel .sec {
+  padding: 0;
+  background: transparent;
 }
 .sec__head {
   margin-bottom: var(--space-md);
 }
 .sec__head h2 {
   font-size: var(--text-md);
+}
+.sec__head p {
+  color: var(--ink-muted);
 }
 .sec__head p {
   margin-top: 4px;
@@ -91,27 +127,45 @@
 
 /* Rows: the default way to show a list of records. */
 .rows {
-  border-top: 1px solid var(--line-soft);
-}
-.rows--bare {
-  border-top: 0;
-}
-.rows--bare > :last-child {
-  border-bottom: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-sm);
 }
 .row {
   display: grid;
   gap: var(--space-sm) var(--space-lg);
-  padding: var(--space-md) 0;
-  border-bottom: 1px solid var(--line-soft);
+  padding: var(--space-md);
+  background: var(--surface-item);
+  border-radius: var(--radius-item);
+}
+@media (min-width: 640px) {
+  .row {
+    padding: 18px 20px;
+  }
+}
+/* A list inside a record, a form or a dialog is lines, not more cards. */
+.row .rows,
+.inset .rows,
+.claim .rows,
+.modal-panel .rows {
+  gap: 0;
+}
+.row .row,
+.inset .row,
+.claim .row,
+.modal-panel .row {
+  padding: 12px 0;
+  background: transparent;
+  border-top: 1px solid var(--line-soft);
+  border-radius: 0;
 }
 .row__main,
 .row__side {
   min-width: 0;
 }
 .row__title {
-  font-size: var(--text-md);
-  font-weight: 620;
+  font-size: 1.125rem;
+  font-weight: 600;
   color: var(--ink-strong);
   line-height: 1.3;
 }
@@ -123,6 +177,12 @@
 }
 .row__title a {
   font-weight: inherit;
+}
+/* The name of a record is ink; it is a link because it is underlined. */
+.row__title a,
+.row--tight a {
+  color: var(--ink-strong);
+  text-decoration-color: var(--action-base);
 }
 .row__meta {
   font-size: var(--text-sm);
@@ -154,11 +214,12 @@
  */
 .claim {
   display: grid;
-  border: 1px solid var(--line-control);
-  border-radius: var(--radius-control);
+  background: var(--surface-item);
+  border-radius: var(--radius-item);
+  overflow: hidden;
 }
 .claim + .claim {
-  margin-top: var(--space-md);
+  margin-top: 12px;
 }
 .claim__said {
   padding: var(--space-md);
@@ -219,23 +280,25 @@
   height: 9px;
   flex: none;
   border: 2px solid var(--line-control);
+  border-radius: 50%;
 }
 .status--active::before {
-  border-color: var(--action-base);
-  box-shadow: inset 0 -3px 0 var(--action-base);
+  border-color: var(--ink-strong);
+  background: var(--action-base);
 }
 .status--done::before {
-  border-color: var(--action-base);
-  background: var(--action-base);
+  border-color: var(--ink-strong);
+  background: var(--ink-strong);
 }
 .status--stopped::before {
   height: 0;
   border-width: 2px 0 0;
+  border-radius: 0;
 }
 .status--flag {
   background: var(--flag-base);
-  padding: 2px 8px;
-  border-radius: var(--radius-control);
+  padding: 3px 12px;
+  border-radius: var(--radius-pill);
 }
 .status--flag::before {
   display: none;
@@ -243,9 +306,9 @@
 
 .tag {
   display: inline-block;
-  padding: 1px 7px;
-  border: 1px solid var(--line-soft);
-  border-radius: var(--radius-control);
+  padding: 4px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
   background: var(--surface-inset);
   color: var(--ink-base);
   font-size: var(--text-xs);
@@ -268,21 +331,21 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-sm);
-  min-height: 42px;
-  padding: 8px 16px;
-  border: 1px solid var(--line-control);
-  border-radius: var(--radius-control);
-  background: var(--surface-page);
+  min-height: 46px;
+  padding: 9px 22px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-pill);
+  background: var(--surface-item);
   color: var(--ink-strong);
-  font-size: 0.9375rem;
+  font-size: var(--text-sm);
   font-weight: 620;
   line-height: 1.25;
   text-align: center;
   text-decoration: none;
 }
 .btn:hover {
-  background: var(--surface-inset);
-  border-color: var(--ink-strong);
+  background: var(--surface-nav-active);
+  border-color: var(--line-control);
   color: var(--ink-strong);
 }
 .btn--primary {
@@ -302,12 +365,12 @@
 .btn--danger:hover {
   background: var(--danger-base);
   border-color: var(--danger-base);
-  color: var(--action-on);
+  color: var(--inverse-text);
 }
 .btn--quiet {
   border-color: transparent;
   background: transparent;
-  color: var(--action-base);
+  color: var(--action-text);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
@@ -321,7 +384,8 @@
 }
 .btn--quiet:hover {
   border-color: transparent;
-  color: var(--action-hover);
+  background: transparent;
+  color: var(--ink-strong);
 }
 /* Pressed: the control answers the finger before any request does. */
 .btn:not(:disabled, [aria-disabled='true']):active,
@@ -338,7 +402,7 @@
     transform 80ms ease;
 }
 .check:hover {
-  background: var(--surface-inset);
+  color: var(--action-text);
 }
 .modal-close[aria-disabled='true'] {
   color: var(--ink-muted);
@@ -354,9 +418,9 @@
   color: var(--ink-strong);
 }
 .btn--sm {
-  min-height: 34px;
-  padding: 5px 11px;
-  font-size: var(--text-sm);
+  min-height: 38px;
+  padding: 6px 16px;
+  font-size: 0.875rem;
 }
 .btn--full {
   width: 100%;
@@ -406,11 +470,11 @@
 .control {
   display: block;
   width: 100%;
-  min-height: 44px;
-  padding: 9px 12px;
+  min-height: 48px;
+  padding: 10px 16px;
   border: 1px solid var(--line-control);
   border-radius: var(--radius-control);
-  background: var(--surface-page);
+  background: var(--surface-item);
   color: var(--ink-strong);
   font-size: 1rem;
   line-height: 1.5;
@@ -462,13 +526,13 @@ textarea.control {
   }
 }
 input[type='file'].control {
-  padding: 5px;
+  padding: 6px;
 }
 input[type='file']::file-selector-button {
   margin-right: 12px;
-  padding: 6px 12px;
+  padding: 6px 14px;
   border: 1px solid var(--line-control);
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-pill);
   background: var(--surface-page);
   color: var(--ink-strong);
   font: inherit;
@@ -491,7 +555,7 @@ input[type='file']::file-selector-button {
   width: 18px;
   height: 18px;
   margin: 3px 0 0;
-  accent-color: var(--action-base);
+  accent-color: var(--ink-strong);
 }
 .check__hint {
   display: block;
@@ -506,10 +570,10 @@ input[type='file']::file-selector-button {
   gap: var(--space-xs);
 }
 .segments button {
-  min-height: 34px;
-  padding: 5px 11px;
+  min-height: 38px;
+  padding: 6px 16px;
   border: 1px solid transparent;
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-pill);
   background: var(--surface-inset);
   color: var(--ink-strong);
   font-size: var(--text-sm);
@@ -520,16 +584,17 @@ input[type='file']::file-selector-button {
 }
 .segments button[aria-pressed='true'] {
   background: var(--ink-strong);
-  color: var(--action-on);
+  color: var(--inverse-text);
 }
 
 /* Messages from the product */
 .notice {
-  padding: 12px 14px;
-  border-left: 4px solid var(--line-control);
+  padding: 14px 18px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-item);
   background: var(--surface-inset);
   color: var(--ink-strong);
-  font-size: 0.9375rem;
+  font-size: var(--text-sm);
 }
 .notice--success {
   border-color: var(--action-base);
@@ -561,6 +626,14 @@ input[type='file']::file-selector-button {
   padding: var(--space-lg) 0;
   max-width: 56ch;
 }
+.page > .empty,
+.page > .loading,
+.page > .skeleton {
+  max-width: none;
+  padding: var(--space-lg);
+  background: var(--surface-panel);
+  border-radius: var(--radius-panel);
+}
 .empty h2,
 .empty h3 {
   font-size: var(--text-md);
@@ -582,6 +655,7 @@ input[type='file']::file-selector-button {
   height: 14px;
   margin: 12px 0;
   background: var(--surface-inset);
+  border-radius: var(--radius-pill);
 }
 .skeleton span:nth-child(3n + 1) {
   width: 44%;
@@ -613,13 +687,21 @@ input[type='file']::file-selector-button {
 /* Figures line up even when one label needs two lines. */
 .facts--figures > div {
   display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
 }
 .facts--figures dd {
-  font-size: var(--text-lg);
-  font-weight: 640;
+  font-size: var(--text-figure);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
   font-variant-numeric: tabular-nums;
+}
+@media (min-width: 900px) {
+  .facts--figures > div + div {
+    padding-left: var(--space-lg);
+    border-left: 1px solid var(--line-soft);
+  }
 }
 
 /* Dialog: a sheet from the bottom on phones, a centred panel above 640 px. */
@@ -637,7 +719,7 @@ input[type='file']::file-selector-button {
   flex-direction: column;
   width: 100%;
   max-height: 92dvh;
-  background: var(--surface-page);
+  background: var(--surface-panel);
   border-radius: var(--radius-panel) var(--radius-panel) 0 0;
   overflow: hidden;
   animation: sheet 200ms cubic-bezier(0, 0, 0.2, 1);
@@ -655,14 +737,14 @@ input[type='file']::file-selector-button {
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-md);
-  padding: 20px 20px 0;
+  padding: 24px 24px 0;
 }
 .modal-head p {
   margin-top: 4px;
   font-size: var(--text-sm);
 }
 .modal-body {
-  padding: 20px;
+  padding: 20px 24px;
   overflow-y: auto;
 }
 .modal-foot {
@@ -670,7 +752,7 @@ input[type='file']::file-selector-button {
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--space-sm);
-  padding: 14px 20px;
+  padding: 16px 24px;
   border-top: 1px solid var(--line-soft);
 }
 .modal-close:hover {
@@ -703,16 +785,17 @@ input[type='file']::file-selector-button {
 }
 .palette__box {
   width: 100%;
-  max-width: 480px;
-  background: var(--surface-page);
+  max-width: 520px;
+  background: var(--surface-item);
   border-radius: var(--radius-panel);
   overflow: hidden;
 }
 .palette__box input {
   width: 100%;
-  padding: 16px;
+  padding: 18px 20px;
   border: 0;
-  border-bottom: 1px solid var(--line-control);
+  border-bottom: 1px solid var(--line-soft);
+  background: transparent;
   color: var(--ink-strong);
 }
 .palette__box input:focus-visible {
@@ -758,12 +841,23 @@ input[type='file']::file-selector-button {
 }
 .inset {
   padding: var(--space-md);
+  background: var(--surface-panel);
+  border-radius: var(--radius-panel);
+}
+/* Inside a panel or a record it is the next layer, not the same one again. */
+.sec .inset {
+  background: var(--surface-item);
+  border-radius: var(--radius-item);
+}
+.row .inset,
+.claim .inset,
+.modal-panel .inset {
   background: var(--surface-inset);
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-item);
 }
 @media (min-width: 640px) {
   .inset {
-    padding: 20px;
+    padding: 24px;
   }
 }
 .prose {
@@ -801,7 +895,7 @@ input[type='file']::file-selector-button {
 }
 .more summary {
   padding: 8px 0;
-  color: var(--action-base);
+  color: var(--action-text);
   font-size: var(--text-sm);
   font-weight: 560;
   cursor: pointer;

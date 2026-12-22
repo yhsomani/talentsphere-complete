@@ -6,9 +6,9 @@
 
 ## Status summary (derived snapshot, 2026-12-20)
 
-> **Navigation aid, not a new tracker.** Counts were rechecked against the 100 `T-` rows below after PR #377 merged; T-101 to T-105 were added on 2026-12-22. The rows remain the authority; recount after any status change.
+> **Navigation aid, not a new tracker.** Counts were rechecked against the 100 `T-` rows below after PR #377 merged; T-101 to T-106 were added on 2026-12-22. The rows remain the authority; recount after any status change.
 
-105 work items: IMPLEMENTED 82, IN_PROGRESS 9, APPROVED 5, REQUIRES_APPROVAL 2, PARTIAL 2, BLOCKED 1, DEFERRED 1, DISCOVERED 0, PLANNED 3. No row is VERIFIED: IMPLEMENTED means merged and checked by CI only (see Statuses). `PARTIAL` is used by two rows but is not in the status list below.
+106 work items: IMPLEMENTED 83, IN_PROGRESS 9, APPROVED 5, REQUIRES_APPROVAL 2, PARTIAL 2, BLOCKED 1, DEFERRED 1, DISCOVERED 0, PLANNED 3. No row is VERIFIED: IMPLEMENTED means merged and checked by CI only (see Statuses). `PARTIAL` is used by two rows but is not in the status list below.
 
 The 23 items that are not IMPLEMENTED:
 
@@ -161,6 +161,7 @@ Gaps computed from the regenerated [feature catalog](../mindmap/catalog/FEATURE_
 | T-103 | A way to report abuse and a basic moderation screen (F-24, F-17) | P1 | [ADR-051](../engineering/DECISIONS.md#adr-051--first-release-scope-and-two-application-rules) decision 4 | IMPLEMENTED | Required before launch. The screens are built on the existing routes: `ReportButton.tsx`, `ReportsPage.tsx`, `ModerationPage.tsx`; ban confirmation fixed (GAP-297); moderators see a reported message and can suspend its sender (GAP-295); an accepted appeal undoes only the decision appealed (GAP-296). Tests: `tests/e2e/moderation-screens.spec.ts`, `tests/unit/web-moderation.test.ts`, `tests/integration/moderation.test.ts`, `tests/integration/moderation-messages-appeals.test.ts`, `tests/pg/moderation.test.ts`. | Owner: the privacy notice does not say that moderators can read a reported message (T-002); decide GAP-298. |
 | T-104 | Two limits on GA screens: a résumé cannot be edited (F-13) and a published job cannot be edited (F-05) | P2 | [release list](../product/STABILIZATION_WORK_PACKAGES.md#35-first-release-list-approved-2026-12-22) | PLANNED | Named in the approved list as work to finish or accept. | Build them or have the owner accept the limits before release. |
 | T-105 | Test J-02 against the acceptance contract | P1 | [contract](../product/STABILIZATION_WORK_PACKAGES.md#5-wp-04--core-journey-acceptance-contract); ADR-051 | PLANNED | Not started. | After T-102 and T-103. |
+| T-106 | Restyle every page from the owner's reference design | P1 | [ADR-052](../engineering/DECISIONS.md#adr-052--restyle-the-web-app-from-the-owners-reference-design) | IMPLEMENTED | Requested by the owner on 2026-12-22. New tokens, typeface, top navigation and card layers in `apps/web/src/styles` and `components/Layout.tsx`; routes, guards and API calls are unchanged. | Owner: compare it with the reference on real devices. Not done: dark mode, a manual screen-reader audit. |
 
 ## Documentation work completed
 

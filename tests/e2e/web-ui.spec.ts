@@ -84,7 +84,7 @@ test.describe('TalentSphere Web Shell & UI Experience (E-09, E-10, F-01, F-16)',
     await expect(page).toHaveURL(/.*dashboard/);
 
     // The dashboard is about THIS account: its name, its real numbers.
-    await expect(page.locator('h1')).toHaveText('UI Dashboard Candidate');
+    await expect(page.locator('h1')).toHaveText('Welcome back, UI Dashboard Candidate');
     await expect(page.getByTestId('figure-active-applications')).toHaveText('0');
     await expect(page.getByTestId('figure-verified-roles')).toHaveText('0 of 0');
     await expect(page.getByTestId('figure-references')).toHaveText('0');
@@ -133,7 +133,7 @@ test.describe('TalentSphere Web Shell & UI Experience (E-09, E-10, F-01, F-16)',
     await page.getByTestId('login-password').fill(password);
     await page.getByTestId('login-submit').click();
     await expect(page).toHaveURL(/.*dashboard/);
-    await expect(page.locator('h1')).toHaveText('UI Login Candidate');
+    await expect(page.locator('h1')).toHaveText('Welcome back, UI Login Candidate');
 
     // The session is the API's httpOnly cookie, never a token page script can
     // read or a client-fabricated demo token (ADR-019).
@@ -386,7 +386,7 @@ test.describe('Visual consistency', () => {
         border: style.borderTopWidth,
       };
     });
-    expect(button.radius, 'same corner radius as the other buttons').toBe(radius.control);
+    expect(button.radius, 'same corner radius as the other buttons').toBe(radius.pill);
     expect(Number(button.weight), 'same weight as the other buttons').toBeGreaterThanOrEqual(600);
     expect(button.border).toBe('1px');
   });

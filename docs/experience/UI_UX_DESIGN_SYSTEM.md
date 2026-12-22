@@ -1,6 +1,6 @@
-# TalentSphere — UI_UX_DESIGN_SYSTEM.md v7.0
+# TalentSphere — UI_UX_DESIGN_SYSTEM.md v8.0
 
-> **Status.** Sections 1 to 4 describe the web app as built, read from `packages/ui/src/tokens.ts` and `apps/web/src` on 2026-12-22, after the frontend was removed and rebuilt from nothing at the owner's request ([ADR-050](../engineering/DECISIONS.md#adr-050--replace-the-web-frontend-with-a-new-design-built-from-the-product-requirements)). Sections 5 to 9 hold requirements; each says what is built and what is still a target.
+> **Status.** Sections 1 to 4 describe the web app as built, read from `packages/ui/src/tokens.ts` and `apps/web/src` on 2026-12-22, after the frontend was removed and rebuilt from nothing at the owner's request ([ADR-050](../engineering/DECISIONS.md#adr-050--replace-the-web-frontend-with-a-new-design-built-from-the-product-requirements)) and then restyled from the owner's reference design ([ADR-052](../engineering/DECISIONS.md#adr-052--restyle-the-web-app-from-the-owners-reference-design)). Sections 5 to 9 hold requirements; each says what is built and what is still a target.
 >
 > **Targets not built:** dark mode, bottom sheets, the SYNCING state, and the onboarding, skill-explorer, recruiter-search, interview, community and institution screen families. See GAP-066 in the [gap register](../governance/GAP_REGISTER.md).
 
@@ -33,10 +33,10 @@ How far a claim is confirmed is shown by a drawn mark and by words, never by col
 - Progressive disclosure, honest loading, actionable empty states, error recovery, consistent keyboard and focus behaviour.
 - Motion only answers something the person did. A page does not animate when it opens; the only repeating motion is the spinner on a busy button.
 - No critical information is encoded only through colour.
-- Rows and ruled sections, not cards. A bordered box means one thing: a form, a dialog or a tear-off record.
+- Three layers, each a step lighter: the page, a panel for a section, an item inside it for one record. There is no fourth layer; a list inside a record is separated by lines.
 - One primary button in a region.
 - Sentence case everywhere. Buttons say what happens ("Publish job", not "Submit"). Errors say what went wrong and what to do.
-- No invented numbers, people or quotes. The landing page shows an example record and says that it is an example.
+- No invented numbers, charts, people, photos or quotes. An account without a photo shows its initials. The landing page shows an example record and says that it is an example.
 - Dark mode is a target and is not built.
 
 ## 3. Design Tokens
@@ -45,28 +45,31 @@ How far a claim is confirmed is shown by a drawn mark and by words, never by col
 
 ### Colour
 
-The palette comes from carbon-copy work forms. Each colour has one job.
+The palette follows the owner's reference: a warm light page, soft panels and amber. Each colour has one job.
 
 | Role | Token | Used for |
 | --- | --- | --- |
-| Navy ink | `ink.strong`, `ink.base`, `ink.muted` | Text, in three strengths |
-| Biro blue | `action.*` | What a person can do, and what has been confirmed |
-| Pink copy sheet | `surface.rail`, `surface.railActive` | Navigation, and nothing else |
-| Canary | `flag.*` | Something is waiting on the person reading. Nothing else is yellow |
+| Warm ink | `ink.strong`, `ink.base`, `ink.muted` | Text, in three strengths; the focus outline; the selected segment |
+| Amber | `action.base`, `action.hover`, `action.tint` | The main action, progress, and the selected option |
+| Dark amber | `action.text` | Links and quiet buttons |
+| Yellow | `flag.*` | Something is waiting on the person reading. Nothing else is yellow |
 | Red | `danger.*` | Errors and actions that cannot be undone |
-| White and pale blue-grey | `surface.page`, `surface.inset` | The page, and areas set back from it |
-| Lines | `line.soft`, `line.control` | Rules between rows; edges of fields and buttons (at least 3:1) |
+| Warm grey to near-white | `surface.page`, `surface.panel`, `surface.item`, `surface.inset` | The page, a section, a record or field, and chips set back from them |
+| Navigation | `surface.nav`, `surface.navActive` | The pill that holds the destinations, and the page someone is on |
+| Lines | `line.soft`, `line.control` | Dividers; edges of fields (at least 3:1) |
+
+Amber is too light to carry white text or to be read as text. Buttons therefore have ink on amber, links use dark amber, and the focus outline is ink. `tests/unit/web-shell.test.ts` checks every text colour on every surface (at least 4.5:1).
 
 Green is not used. In this product "confirmed" is ink and a tick, not a traffic light.
 
 ### Type
 
-One family, Archivo (variable width and weight, SIL Open Font License, served from `apps/web/public/fonts`). Headings use its wider cut and tab labels its narrower one, so the family does the work a second typeface would. Six sizes, 13px to 30px. Body text is 16px; line length is capped for reading.
+One family, Urbanist (variable weight, SIL Open Font License, served from `apps/web/public/fonts`). Page titles and figures are large and light; labels are small and heavier. Text sizes run from 13px to 38px, and dashboard figures are 44px. Body text is 17px, because Urbanist's letters are small for their size; line length is capped for reading.
 
 ### Space, shape, layers and motion
 
 - Space: 4, 8, 16, 24, 32, 48 and 72px.
-- Corners: 3px on controls, 6px on things that float (`radius.control`, `radius.panel`). There are no pills.
+- Corners: 12px on fields, 16px on items, 22px on panels and dialogs (`radius.control`, `radius.item`, `radius.panel`). Buttons, chips, counts and the navigation are pills (`radius.pill`); icon buttons are circles.
 - Layers: tabs, header, menu, dialog, palette, skip link (`zIndex`).
 - Motion: 120ms and 200ms; `prefers-reduced-motion` removes both (`styles/base.css`).
 
@@ -76,14 +79,14 @@ Promotion rule: a component stays feature-local until a second meaningful reuse.
 
 | File in `apps/web/src/components/ui` | What it holds |
 | --- | --- |
-| `Page.tsx` | Page frame and heading, ruled sections, rows and fact lists |
+| `Page.tsx` | Page frame and heading (with an optional quiet line above it), sections, rows and fact lists |
 | `Button.tsx` | Buttons and links that look like buttons, with a busy state |
 | `Field.tsx` | Label, control, hint and error, tied together for screen readers |
 | `Feedback.tsx` | Notices, loading, empty and failed-to-load states. `Notice` with `takeFocus` moves focus to the message |
 | `Modal.tsx` | Dialog with focus trap, Escape and focus return. With `dirty`, closing asks before discarding what was typed |
 | `ConfirmDialog.tsx` | The question asked before an action that cannot be undone |
 | `Proof.tsx` | `Claim`, `ProofMark` and the words for each level |
-| `Status.tsx` | One word per application or job status, the same on both sides; an offer is flagged in canary because it waits on the candidate |
+| `Status.tsx` | One word per application or job status, the same on both sides; an offer is flagged in yellow because it waits on the candidate |
 | `Icons.tsx` | The icons used by navigation and controls; none is decorative |
 
 Two shared hooks in `apps/web/src/hooks`: `useAction` tracks busy state per action, so a second click on one in flight is ignored and other rows stay usable; `useUnsavedChanges` asks before a reload, a closed tab or a followed link discards typed input (the browser's Back button is not covered). Buttons, icon buttons and segmented controls have a pressed (`:active`) style (`styles/ui.css`).
@@ -162,9 +165,10 @@ Do not simply scale a desktop layout down.
 
 | | Below 1024px | From 1024px |
 | --- | --- | --- |
-| Signed in | One-row top bar (56px) with the bell and a menu that lists every destination, and a tab bar at the bottom with the main ones. The tab bar is left out when the window is 480px high or less | A 236px rail: main destinations, the rest, then the account menu. "Go to page" (Ctrl K) opens the page finder |
-| Signed out | One-row top bar and menu | One top bar |
+| Signed in | One-row top bar (60px) with the bell and a menu that lists every destination, and a tab bar at the bottom with the main ones. The tab bar is left out when the window is 480px high or less | One top bar (72px): the destinations in a centred pill, then round buttons for "Go to page" (also Ctrl K), Messages, Notifications and the account menu, which shows the person's initials. Below 1200px the brand is its mark alone |
+| Signed out | One-row top bar and menu | One top bar, with the destinations in the same pill |
 
+- The reference design shows a wide screen only. The narrow layout keeps the earlier structure in the new colours and shapes.
 - Records put their proof beside the claim from 768px and below it on narrower screens.
 - Every page works at 320px, and at 200% zoom, without sideways scrolling (`tests/e2e/responsive.spec.ts`).
 - The main destinations depend on the role: `destinationsFor` in `apps/web/src/components/navigation.ts`.

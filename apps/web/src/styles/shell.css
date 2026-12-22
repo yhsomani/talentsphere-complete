@@ -1,8 +1,9 @@
 /*
  * The frame around every page.
  *
- * Signed in: a pink rail on the left from 1024 px; below that a one-row bar
- * on top and a tab bar at the thumb. Signed out: one bar on top at every width.
+ * One bar on top at every width. From 1024 px it holds the destinations in a
+ * pill and round buttons at the end; below that, signed in, a menu button and a
+ * tab bar at the thumb.
  */
 .skip-link {
   position: fixed;
@@ -11,12 +12,12 @@
   z-index: var(--z-skip-link);
   padding: 10px 16px;
   background: var(--ink-strong);
-  color: var(--action-on);
+  color: var(--inverse-text);
   border-radius: var(--radius-control);
 }
 .skip-link:focus {
   left: var(--space-sm);
-  color: var(--action-on);
+  color: var(--inverse-text);
 }
 
 .shell {
@@ -36,9 +37,8 @@
 
 .brand {
   color: var(--ink-strong);
-  font-size: 1.1875rem;
-  font-weight: 700;
-  font-stretch: 118%;
+  font-size: 1.25rem;
+  font-weight: 650;
   letter-spacing: -0.02em;
   text-decoration: none;
   display: inline-flex;
@@ -54,12 +54,19 @@
   flex: none;
 }
 
-/* The bar (all widths signed out, below 1024 px signed in). */
 .bar {
   position: sticky;
   top: 0;
   z-index: var(--z-header);
-  background: var(--surface-rail);
+  background: var(--surface-page);
+}
+.bar__row,
+.main,
+.foot {
+  width: 100%;
+  max-width: var(--content-width);
+  margin-left: auto;
+  margin-right: auto;
 }
 .bar__row {
   min-height: var(--bar-height);
@@ -72,29 +79,50 @@
   margin-left: auto;
   display: flex;
   align-items: center;
-  gap: var(--space-xs);
+  gap: var(--space-sm);
 }
+
+/* Destinations in one pill; the page someone is on is the white one. */
 .bar__nav {
   display: none;
+  gap: 2px;
+  padding: 5px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-nav);
 }
-.bar__nav a,
-.bar__signin {
-  color: var(--ink-strong);
-  text-decoration: none;
-  padding: 9px 12px;
-  border-radius: var(--radius-control);
+.bar__nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 8px 18px;
+  border-radius: var(--radius-pill);
+  color: var(--ink-base);
   font-size: var(--text-sm);
   font-weight: 560;
+  text-decoration: none;
   white-space: nowrap;
 }
-.bar__nav a:hover,
-.bar__signin:hover {
-  background: var(--surface-rail-active);
+.bar__nav a:hover {
+  background: var(--surface-inset);
+  color: var(--ink-strong);
 }
 .bar__nav a[aria-current='page'] {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.45em;
+  background: var(--surface-nav-active);
+  color: var(--ink-strong);
+  font-weight: 650;
+  box-shadow: 0 2px 10px var(--shadow);
+}
+.bar__signin {
+  padding: 9px 14px;
+  border-radius: var(--radius-pill);
+  color: var(--ink-strong);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.bar__signin:hover {
+  background: var(--surface-nav);
 }
 
 .icon-btn {
@@ -102,27 +130,42 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex: none;
   width: 44px;
   height: 44px;
   padding: 0;
   border: 0;
-  background: transparent;
+  background: var(--surface-item);
   color: var(--ink-strong);
-  border-radius: var(--radius-control);
+  border-radius: 50%;
+  text-decoration: none;
 }
 .icon-btn:hover {
-  background: var(--surface-rail-active);
+  background: var(--surface-nav-active);
   color: var(--ink-strong);
+  box-shadow: 0 2px 10px var(--shadow);
+}
+.icon-btn[aria-current='page'] {
+  background: var(--ink-strong);
+  color: var(--inverse-text);
+}
+/* The account button carries the person's initials, never a stand-in photo. */
+.icon-btn--account,
+.icon-btn--account:hover {
+  background: var(--action-base);
+  color: var(--action-on);
+  font-size: var(--text-sm);
+  font-weight: 700;
 }
 
-/* Unread is "waiting on you": canary. */
+/* Unread is "waiting on you": yellow. */
 .count {
   display: inline-block;
   min-width: 20px;
   padding: 1px 5px;
   background: var(--flag-base);
   color: var(--ink-strong);
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-pill);
   font-size: 0.75rem;
   font-weight: 680;
   line-height: 1.4;
@@ -131,19 +174,19 @@
 }
 .icon-btn .count {
   position: absolute;
-  top: 3px;
-  right: 1px;
+  top: -3px;
+  right: -4px;
 }
 
-/* Links and buttons inside the rail, the phone menu and the account menu. */
+/* Links and buttons inside the phone menu and the account menu. */
 .nav-link {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-sm);
   width: 100%;
-  min-height: 38px;
-  padding: 7px 12px;
+  min-height: 40px;
+  padding: 8px 14px;
   border: 0;
   border-radius: var(--radius-control);
   background: transparent;
@@ -154,11 +197,11 @@
   text-decoration: none;
 }
 .nav-link:hover {
-  background: var(--surface-rail-active);
+  background: var(--surface-inset);
   color: var(--ink-strong);
 }
 .nav-link[aria-current='page'] {
-  background: var(--surface-page);
+  background: var(--action-tint);
   font-weight: 660;
 }
 
@@ -171,8 +214,8 @@
   max-height: calc(100dvh - var(--bar-height));
   overflow-y: auto;
   overscroll-behavior: contain;
-  background: var(--surface-rail);
-  border-top: 1px solid var(--surface-rail-active);
+  background: var(--surface-item);
+  border-radius: 0 0 var(--radius-panel) var(--radius-panel);
   padding: var(--space-sm) var(--space-sm) var(--space-md);
   box-shadow: 0 16px 24px var(--shadow);
 }
@@ -187,7 +230,7 @@
 .menu__foot {
   margin-top: var(--space-sm);
   padding-top: var(--space-sm);
-  border-top: 1px solid var(--surface-rail-active);
+  border-top: 1px solid var(--line-soft);
 }
 
 .who {
@@ -211,8 +254,8 @@
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
-  background: var(--surface-page);
-  border-top: 1px solid var(--line-control);
+  background: var(--surface-item);
+  box-shadow: 0 -4px 20px var(--shadow);
   padding-bottom: env(safe-area-inset-bottom);
 }
 .tabs a {
@@ -224,9 +267,7 @@
   height: var(--tabs-height);
   color: var(--ink-base);
   font-size: 0.75rem;
-  font-stretch: 72%;
-  font-weight: 560;
-  letter-spacing: 0.01em;
+  font-weight: 600;
   line-height: 1.2;
   text-decoration: none;
   white-space: nowrap;
@@ -234,7 +275,7 @@
 .tabs a[aria-current='page'] {
   color: var(--ink-strong);
   font-weight: 720;
-  box-shadow: inset 0 3px 0 var(--action-base);
+  box-shadow: inset 0 4px 0 var(--action-base);
 }
 .tabs a:focus-visible {
   outline-offset: -3px;
@@ -262,7 +303,6 @@
 }
 
 .foot {
-  border-top: 1px solid var(--line-soft);
   padding: var(--space-md);
   font-size: var(--text-sm);
   color: var(--ink-muted);
@@ -294,8 +334,8 @@
   border: 2px solid var(--line-control);
 }
 .foot__dot--active {
-  background: var(--action-base);
-  border-color: var(--action-base);
+  background: var(--ink-strong);
+  border-color: var(--ink-strong);
 }
 .shell--work .foot {
   margin-bottom: calc(var(--tabs-height) + env(safe-area-inset-bottom));
@@ -322,7 +362,10 @@
   }
   .shell--public .bar__nav {
     display: flex;
-    gap: var(--space-xs);
+    margin: 0 auto;
+  }
+  .shell--public .bar__end {
+    margin-left: 0;
   }
   .shell--public .bar__toggle {
     display: none;
@@ -334,114 +377,67 @@
   }
 }
 
-.shell--public .bar__row,
-.shell--public .main,
-.shell--public .foot {
-  max-width: 1160px;
-  margin-left: auto;
-  margin-right: auto;
-  width: 100%;
-}
-
-/* Only the rail layout uses these; the bar shows the bell and the menu. */
-.rail__only {
+/* The round buttons at the end of the bar; below 1024 px the menu holds these. */
+.bar__wide {
   display: none;
 }
 
 @media (min-width: 1024px) {
-  .shell--work {
-    display: block;
-    padding-left: var(--rail-width);
+  html {
+    scroll-padding: calc(var(--bar-height-wide) + 12px) 0 24px;
   }
-  .shell--work .bar {
-    position: fixed;
-    inset: 0 auto 0 0;
-    width: var(--rail-width);
+  .bar__row {
+    min-height: var(--bar-height-wide);
+    gap: var(--space-lg);
+    padding: 0 40px;
+  }
+  .bar__wide {
+    display: inline-flex;
+  }
+  .shell--work .bar__nav {
     display: flex;
-    flex-direction: column;
+    margin: 0 auto;
   }
-  .shell--work .bar__row {
-    padding: var(--space-md) var(--space-md) var(--space-sm) 24px;
-    min-height: 0;
+  .shell--work .bar__end {
+    margin-left: 0;
   }
-  .shell--work .bar__end,
+  .shell--work .bar__narrow,
   .tabs {
     display: none;
   }
-  .rail__only {
-    display: block;
-  }
-  .rail__scroll {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-    padding: 4px 12px;
-  }
-  .rail__find {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    width: 100%;
-    min-height: 38px;
-    margin-bottom: var(--space-md);
-    padding: 6px 12px;
-    border: 1px solid var(--line-control);
-    border-radius: var(--radius-control);
-    background: var(--surface-page);
-    color: var(--ink-base);
-    font-size: var(--text-sm);
-  }
-  .rail__find kbd {
-    font: inherit;
-    font-size: 0.75rem;
-    color: var(--ink-muted);
-  }
-  .rail__group + .rail__group {
-    margin-top: var(--space-md);
-    padding-top: var(--space-md);
-    border-top: 1px solid var(--surface-rail-active);
-  }
-  .rail__group .nav-link + .nav-link {
-    margin-top: 1px;
-  }
-  .rail__account {
+  .bar__account {
     position: relative;
-    padding: var(--space-sm) 12px 12px;
-    border-top: 1px solid var(--surface-rail-active);
   }
-  .rail__panel {
+  .bar__panel {
     position: absolute;
-    left: 12px;
-    right: 12px;
-    bottom: calc(100% - 4px);
+    top: calc(100% + 10px);
+    right: 0;
     z-index: var(--z-menu);
-    padding: 6px;
-    background: var(--surface-page);
-    border: 1px solid var(--line-control);
+    width: 260px;
+    padding: 8px;
+    background: var(--surface-item);
     border-radius: var(--radius-panel);
-    box-shadow: 0 8px 24px var(--shadow);
+    box-shadow: 0 12px 36px var(--shadow);
   }
-  .rail__panel .nav-link[aria-current='page'],
-  .rail__panel .nav-link:hover {
-    background: var(--surface-rail);
-  }
-  .rail__name {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  .main {
+    padding: 28px 40px 80px;
   }
   .shell--work .main {
-    padding: 40px 48px 96px;
-    min-height: calc(100vh - 60px);
+    min-height: calc(100vh - 140px);
   }
+  .foot,
   .shell--work .foot {
     margin-bottom: 0;
-    padding-left: 48px;
-    padding-right: 48px;
+    padding: var(--space-md) 40px var(--space-lg);
   }
-  /* Only the signed-in shell loses its top bar here. */
-  html:has(.shell--work) {
-    scroll-padding: 24px 0;
+}
+/* A tablet on its side: the mark alone leaves room for every destination. */
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .shell--work .brand__name {
+    display: none;
+  }
+  .bar__nav a {
+    padding: 8px 13px;
   }
 }
 

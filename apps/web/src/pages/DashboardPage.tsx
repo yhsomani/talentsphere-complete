@@ -249,7 +249,7 @@ const CandidateDashboard: React.FC = () => {
   const offers = applications.filter((a) => a.status === 'offered');
 
   return (
-    <div className="stack--lg">
+    <div className="dash">
       {loadProblem}
       {offers.length > 0 && (
         <Notice tone="warning" className="notice--row" data-testid="offer-waiting">
@@ -447,7 +447,7 @@ const RecruiterDashboard: React.FC = () => {
   const hiring = jobs.filter((j) => ['published', 'paused'].includes(j.status));
 
   return (
-    <div className="stack--lg">
+    <div className="dash">
       <section aria-label="Summary" className="figures">
         <Facts
           figures
@@ -510,8 +510,8 @@ export const DashboardPage: React.FC = () => {
   const name = session.profile?.fullName;
   return (
     <Page
-      title={name ?? 'Dashboard'}
-      lead={
+      title={name ? `Welcome back, ${name}` : 'Dashboard'}
+      eyebrow={
         session.isRestricted
           ? undefined
           : session.isRecruiter
