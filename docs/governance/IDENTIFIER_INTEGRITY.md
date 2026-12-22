@@ -28,7 +28,7 @@ The counts below are the existing crosswalk's reported inventory at its 2026-12-
 | J-* | docs/experience/JOURNEY_REGISTRY.md | 28 rows, J-01 to J-28 | Target journey identities, not test-case IDs or test pass claims. |
 | SSOT ADR-* | docs/SSOT.md §12.12 | 13 records, ADR-001 to ADR-013 | Cite with SSOT source qualifier. |
 | ARCHITECTURE ADR-* | docs/ARCHITECTURE.md §26 | 11 records, ADR-001 to ADR-011 | Cite with ARCHITECTURE source qualifier. |
-| Detailed ADR-* | docs/engineering/DECISIONS.md | ADR-015 to ADR-050 | Detailed decision records; status remains per record. ADR-014 is unassigned in the crosswalk. |
+| Detailed ADR-* | docs/engineering/DECISIONS.md | ADR-015 to ADR-051 | Detailed decision records; status remains per record. ADR-014 is unassigned in the crosswalk. |
 | SSOT GAP-* | docs/SSOT.md | 38 records, GAP-001 to GAP-038 | Cite as SSOT GAP-nnn. |
 | GAP_REGISTER GAP-* | docs/governance/GAP_REGISTER.md | 161 records | Outside SSOT, bare GAP-nnn points to GAP_REGISTER unless ambiguity requires qualification. |
 

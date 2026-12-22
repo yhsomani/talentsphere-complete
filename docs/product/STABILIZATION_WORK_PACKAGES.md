@@ -1,6 +1,6 @@
 # Stabilization work-package packet: WP-01 and release-scope reconciliation
 
-> **Status:** Proposed implementation/control packet, not founder approval.
+> **Status:** Proposed implementation/control packet, not founder approval, except §3.5: the owner approved that release list on 2026-12-22 and PRD §8 records it.
 > **Latest repository baseline:** `main` at `dd1a8cb9c84b5f411b0fed4879617fe42a18b99d` (2026-12-21, after PR #400: request-log fix and documentation; no change to the work packages, the ruleset or release scope). Previous baseline: `2ad1143bb934a65b482263ab1faca51738b447d6` (after PR #397). Earlier application-source checkpoints remain dated source reviews; the current workflow evidence is summarized in §1.4.
 > **Authority:** PRD §8 owns release membership; FEATURE_REGISTRY owns feature IDs; JOURNEY_REGISTRY owns journey identities and contracts; IMPLEMENTATION_TRACKER owns task status; OPERATIONS §8 owns release acceptance evidence; GitHub ruleset settings determine actual merge enforcement.
 
@@ -129,7 +129,7 @@ The `Agent review gate` check is PR-event-specific. A push-triggered run on main
 
 ### 3.1 Authority and decision status
 
-The PRD currently defines the intended GA path but explicitly has no owner-ratified feature-ID/journey-ID membership list. The 173 feature entries and 28 journeys are inventories/contracts, not a release commitment. The table below is a *candidate set for founder review*, not GA, NEXT or approved scope.
+The owner approved the first release list in §3.5 on 2026-12-22, and [PRD §8](PRD.md#approved-first-release-2026-12-22) records it. The map in §3.2 to §3.4 is the earlier, wider candidate set and is kept as background. The 173 feature entries and 28 journeys are inventories/contracts, not a release commitment. The table below is that *candidate set*, not GA, NEXT or approved scope.
 
 ### 3.2 Candidate capability-to-ID map
 
@@ -164,15 +164,15 @@ Existing IDs only. Mapping is provisional and must be checked against the detail
 
 The founder should record exactly one release choice per mapped item in PRD §8: `GA`, `NEXT`, `LATER`, `DEFERRED` or `OUT_OF_SCOPE`, plus named release, rationale, date, approver, dependencies and accepted limitations. The scope must reference the precise existing feature and journey IDs, not labels alone. Any mapping dispute or missing capability returns to Product/Engineering for evidence; it must not be resolved by identifier invention or inferred priority.
 
-### 3.5 Proposed first-release list (2026-12-22, awaiting owner approval)
+### 3.5 First-release list (approved 2026-12-22)
 
-> **Proposal, not a decision.** The owner asked for a short list to approve, built on one path: a candidate applies, a recruiter reviews, and the candidate is hired. Nothing here is GA until the owner's choice is recorded in [PRD §8](PRD.md#8-ga-scope). It narrows the wider candidate map in §3.2. Status facts come from [FEATURE_REGISTRY, Implementation status](../registries/FEATURE_REGISTRY.md#implementation-status-2026-12-22) and the "as built" table for J-02 in [JOURNEY_REGISTRY](../experience/JOURNEY_REGISTRY.md).
+> **Approved by the owner on 2026-12-22**, all five recommendations, and recorded in [PRD §8](PRD.md#approved-first-release-2026-12-22) and [ADR-051](../engineering/DECISIONS.md#adr-051--first-release-scope-and-two-application-rules). The text below is the proposal as it was approved. The list is built on one path: a candidate applies, a recruiter reviews, and the candidate is hired. It narrows the wider candidate map in §3.2. Status facts come from [FEATURE_REGISTRY, Implementation status](../registries/FEATURE_REGISTRY.md#implementation-status-2026-12-22) and the "as built" table for J-02 in [JOURNEY_REGISTRY](../experience/JOURNEY_REGISTRY.md).
 
 **The promise of the release:** a person signs up, shows checked work history, and applies for a job; a recruiter posts the job, reviews the application, talks to the person and makes an offer; the person accepts and the hire is recorded.
 
-**Journey proposed for GA:** J-02 only. J-03 and J-04 supply its recruiter side but are not promised as whole journeys: sourcing has no screen, and no screen adds a team member.
+**Journey in GA:** J-02 only. J-03 and J-04 supply its recruiter side but are not promised as whole journeys: sourcing has no screen, and no screen adds a team member.
 
-**Features proposed for GA (21):**
+**Features in GA (21):**
 
 | Part of the path | Feature IDs | What still has to be finished or accepted |
 | --- | --- | --- |
@@ -183,15 +183,15 @@ The founder should record exactly one release choice per mapped item in PRD §8:
 | Talk and be told | F-10, F-14 | In-app only, no email notices |
 | Safety | F-17, F-24 | **No screen to report or moderate exists.** The routes do |
 
-**Proposed for NEXT:** F-07, F-08, F-09, F-26, F-32, F-52, F-91, F-102 and F-112, with journeys J-01, J-03, J-04 and J-26. F-08 also waits for a real code runner (T-013, ADR-021).
+**NEXT:** F-07, F-08, F-09, F-26, F-32, F-52, F-91, F-102 and F-112, with journeys J-01, J-03, J-04 and J-26. F-08 also waits for a real code runner (T-013, ADR-021).
 
-**Proposed for DEFERRED:** F-16 (ADR-027: the launch is free) and every feature that is parked behind a flag in `parked.ts`. J-27 waits with them, because its interview and assessment steps are parked.
+**DEFERRED:** F-16 (ADR-027: the launch is free) and every feature that is parked behind a flag in `parked.ts`. J-27 waits with them, because its interview and assessment steps are parked.
 
-**All other features and journeys:** no decision is proposed. Under PRD §8 they are then not in the release.
+**All other features and journeys:** no decision was made. Under PRD §8 they are not in the release.
 
-**Decisions this list needs from the owner:**
+**The five decisions, each answered yes to the recommendation:**
 
-| # | Question | Recommendation and reason |
+| # | Question | Recommendation and reason (approved) |
 | --- | --- | --- |
 | 1 | Approve the 21 features and J-02 as GA, and the NEXT and DEFERRED groups? | Yes. It is the shortest complete path that already works on screens, apart from moderation |
 | 2 | BR-061 requires a profile to be 70% complete before applying. No code enforces it. Build it, or drop it for this release? | Drop it for this release. It adds a barrier, and no rule defines how the 70% is measured in the code today |
@@ -199,7 +199,7 @@ The founder should record exactly one release choice per mapped item in PRD §8:
 | 4 | Is a report button and a basic moderation screen required before launch? | Yes. Applicants and hiring teams message each other, and today a person can report abuse only through the API |
 | 5 | NEXT features such as learning, challenges, portfolio and connections are already on screens. Leave them visible, or hide them until accepted? | Hide them from the menus. Whatever users can see has to meet the release checks. `connections_only` profiles depend on F-09, so that option would be hidden with it |
 
-**If approved:** record the list, date and approver in PRD §8; close the release-scope part of conflict C-24; open tracker tasks for the remaining work in the table above; then test J-02 against the contract in §5.
+**What follows:** T-102 hides the NEXT features from the menus, T-103 adds the report button and moderation screen, T-104 covers the two editing gaps in the table, and T-105 tests J-02 against the contract in §5. T-001 (email) and T-002 (legal text) stay with the owner; GAP-013 and GAP-267 stay in the gap register.
 
 ## 4. WP-03 — Populated database rehearsal (T-003)
 

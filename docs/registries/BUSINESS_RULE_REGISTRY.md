@@ -38,7 +38,7 @@ Rules are not duplicated inside feature prose. A feature references the relevant
 | BR-12 | Recruiters update/publish/archive only own-company jobs |
 | BR-13 | Hidden jobs are client-preference; reversible |
 | BR-14 | Saved-search digest runs as service-owned/audited scheduler |
-| BR-15 | No duplicate ACTIVE application per user per job (partial UNIQUE + 90-day cooldown post-terminal) |
+| BR-15 | No duplicate ACTIVE application per user per job (partial UNIQUE). No waiting period: a candidate may apply again after withdrawing or being rejected (owner decision 2026-12-22, ADR-051; replaces the 90-day cooldown) |
 | BR-16 | No applications to closed/unavailable jobs |
 | BR-17 | Application lifecycle server-owned append-only |
 | BR-18 | Application drafts autosave 30s; recoverable; versions retained |
@@ -60,7 +60,7 @@ Rules are not duplicated inside feature prose. A feature references the relevant
 | BR-34 | T&S report lifecycle pending→under_review→resolved/dismissed |
 | BR-35 | SUPERSEDED — closures cited in SSOT §10.19 (ADR-029) |
 | BR-036 | Jobs require approved org + verified owner |
-| BR-037 | Applications require ≥70% profile |
+| BR-037 | Applications require ≥70% profile (not in force for the first release: owner decision 2026-12-22, ADR-051) |
 | BR-038 | Candidates may apply only to open jobs |
 | BR-039 | Duplicate applications prevented (DB + app) |
 | BR-040 | Recruiters access only their org's applications |
@@ -84,7 +84,7 @@ Rules are not duplicated inside feature prose. A feature references the relevant
 | BR-058 | Applications auto-archive after 90 days in submitted |
 | BR-059 | Moderation flags expire after 7 days if not actioned |
 | BR-060 | XP transactions unique per (user, reference_type, reference_id) |
-| BR-061 | Profile completeness ≥70% gate for job applications |
+| BR-061 | Profile completeness ≥70% gate for job applications (not in force for the first release: owner decision 2026-12-22, ADR-051) |
 | BR-062 | Verified organizations receive accelerated job approval |
 | BR-063 | Candidates may request data export; delivered within 30 days |
 | BR-064 | Recruiters see verified signals on candidate profiles |

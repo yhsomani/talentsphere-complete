@@ -99,7 +99,7 @@ Identity
 
 ### Release-scope rules
 
-The path above describes the intended core loop; it is not a claim that every step is currently implemented or approved for a release. Each release must have an explicit, owner-approved set of feature IDs and journey IDs. **Current state:** this PRD defines the core-loop path but does not yet contain an owner-ratified feature-ID/journey-ID membership list for GA. Therefore, no feature is declared GA by this document until that list is approved and recorded here. The 173-feature portfolio is an inventory, not an implicit GA commitment. The unratified blueprint is not authority to add scope.
+The path above describes the intended core loop; it is not a claim that every step is currently implemented or approved for a release. Each release must have an explicit, owner-approved set of feature IDs and journey IDs. **Current state:** the owner approved the first list on 2026-12-22; it is in [Approved first release](#approved-first-release-2026-12-22). A feature or journey that is not on it is not in the release. The 173-feature portfolio is an inventory, not an implicit GA commitment. The unratified blueprint is not authority to add scope.
 
 | Release classification | Meaning |
 | --- | --- |
@@ -113,11 +113,34 @@ These classifications describe release membership, not implementation or verific
 
 Record scope changes and their rationale in the existing product decision record and implementation tracker. A scope change must identify affected feature/journey IDs, dependencies, user outcomes, acceptance criteria, data/security/privacy implications and operational impact. Do not silently promote a proposed, parked, partial or unratified capability into GA.
 
+### Approved first release (2026-12-22)
+
+Approved by the owner on 2026-12-22 ([ADR-051](../engineering/DECISIONS.md#adr-051--first-release-scope-and-two-application-rules)). This records what the release contains. It does not say that the work is finished or accepted.
+
+**The promise:** a person signs up, shows checked work history, and applies for a job; a recruiter posts the job, reviews the application, talks to the person and makes an offer; the person accepts and the hire is recorded.
+
+| Classification | Journeys | Features |
+| --- | --- | --- |
+| `GA` | J-02 | **Account and shell:** F-01, F-02, F-03, F-15, F-21. **Profile and proof:** F-12, F-13, F-60, F-84, F-94, F-96. **Find and apply:** F-04, F-25, F-36. **Post and review:** F-05, F-06, F-56. **Talk and be told:** F-10, F-14. **Safety:** F-17, F-24 |
+| `NEXT` | J-01, J-03, J-04, J-26 | F-07, F-08, F-09, F-26, F-32, F-52, F-91, F-102, F-112. F-08 also waits for a real code runner (T-013, ADR-021) |
+| `DEFERRED` | J-27 | F-16 (ADR-027: the launch is free) and every feature parked behind a flag in `parked.ts` |
+
+Everything else has no release decision and is therefore not in the release.
+
+**Conditions set with the approval:**
+
+- A profile does not have to be 70% complete to apply (BR-061 and BR-037 are dropped for this release).
+- A candidate may apply again after withdrawing or being rejected, with no waiting period (BR-15 changed).
+- Before launch there must be a way to report abuse and a basic moderation screen (T-103).
+- `NEXT` features are not shown in the menus until they are accepted (T-102).
+
+What each GA feature still needs is in [STABILIZATION_WORK_PACKAGES.md §3.5](STABILIZATION_WORK_PACKAGES.md#35-first-release-list-approved-2026-12-22). Release acceptance stays with [OPERATIONS.md §8](../quality/OPERATIONS.md#8-release).
+
 ### Stabilization mode: freeze scope before expansion (owner direction, 2026-12-20)
 
-**Operating decision: stabilize before expanding.** Until an owner-approved release list identifies the exact feature IDs and journey IDs in PRD §8, the default work mode is stabilization, not feature expansion. Authorized work includes correcting defects, closing security/privacy gaps, proving persistence for release-scoped capabilities, completing existing critical journeys, improving reliability/accessibility/observability, and producing release evidence. New capability work outside an approved ID list is deferred unless the owner records a specific scope decision.
+**Operating decision: stabilize before expanding.** The default work mode is stabilization, not feature expansion, also after the first release list was approved on 2026-12-22. Authorized work includes correcting defects, closing security/privacy gaps, proving persistence for release-scoped capabilities, completing existing critical journeys, improving reliability/accessibility/observability, and producing release evidence. New capability work outside the approved ID list is deferred unless the owner records a specific scope decision.
 
-The following capability groups are **candidate classifications**, not release membership and not a substitute for feature/journey ID mapping:
+The following capability groups were the **candidate classifications** of 2026-12-20, before the list above was approved. They are kept as background; where they differ, the approved list decides:
 
 | Candidate class | Capability groups from the owner direction | Release rule |
 | --- | --- | --- |
@@ -125,7 +148,7 @@ The following capability groups are **candidate classifications**, not release m
 | **B. Differentiating candidates** | Verified skills, referee verification, professional trust graph, technical interviews and candidate reputation. | Do not promote automatically into the first release. Require explicit scope approval plus approved trust/scoring rules and real execution evidence where relevant. |
 | **C. Deferred candidates** | Capabilities that do not directly support the first complete and reliable candidate-to-recruiter experience. | Keep in the portfolio; do not remove or silently implement. Use the existing DEFERRED or LATER release classifications and record the decision. |
 
-**No feature-name-only scope decisions.** The exact list must be reconciled against FEATURE_REGISTRY, JOURNEY_REGISTRY, the current route/screen implementation, durability declarations, acceptance criteria, security/privacy requirements and tests. In particular, J-02, J-03 and J-04 are target journeys with documented partial coverage; their names do not prove completion. The owner-approved feature-ID/journey-ID membership list is still absent, so this classification does not declare anything GA. The proposed mapping and owner decision checklist are maintained in [STABILIZATION_WORK_PACKAGES.md §3](STABILIZATION_WORK_PACKAGES.md#3-wp-02--candidate-release-scope-reconciliation-proposal); this packet is non-authoritative until the founder records exact release classifications here. A short list ready for that decision is in [its §3.5](STABILIZATION_WORK_PACKAGES.md#35-proposed-first-release-list-2026-12-22-awaiting-owner-approval).
+**No feature-name-only scope decisions.** The exact list must be reconciled against FEATURE_REGISTRY, JOURNEY_REGISTRY, the current route/screen implementation, durability declarations, acceptance criteria, security/privacy requirements and tests. In particular, J-02, J-03 and J-04 are target journeys with documented partial coverage; their names do not prove completion. The approved list above settles membership; the mapping behind it is in [STABILIZATION_WORK_PACKAGES.md §3](STABILIZATION_WORK_PACKAGES.md#3-wp-02--candidate-release-scope-reconciliation-proposal).
 
 **Decisions already recorded (do not reopen without new evidence):**
 - Fastify and PostgreSQL are the architecture of record (ADR-017 ratifies ADR-015); the populated-database rehearsal for migration 00043 remains outstanding (T-003).

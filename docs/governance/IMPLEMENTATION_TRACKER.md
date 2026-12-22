@@ -6,11 +6,11 @@
 
 ## Status summary (derived snapshot, 2026-12-20)
 
-> **Navigation aid, not a new tracker.** Counts were rechecked against the 100 `T-` rows below after PR #377 merged; T-101 was added on 2026-12-22. The rows remain the authority; recount after any status change.
+> **Navigation aid, not a new tracker.** Counts were rechecked against the 100 `T-` rows below after PR #377 merged; T-101 to T-105 were added on 2026-12-22. The rows remain the authority; recount after any status change.
 
-101 work items: IMPLEMENTED 80, IN_PROGRESS 9, APPROVED 5, REQUIRES_APPROVAL 2, PARTIAL 2, BLOCKED 1, DEFERRED 1, DISCOVERED 0, PLANNED 1. No row is VERIFIED: IMPLEMENTED means merged and checked by CI only (see Statuses). `PARTIAL` is used by two rows but is not in the status list below.
+105 work items: IMPLEMENTED 80, IN_PROGRESS 9, APPROVED 7, REQUIRES_APPROVAL 2, PARTIAL 2, BLOCKED 1, DEFERRED 1, DISCOVERED 0, PLANNED 3. No row is VERIFIED: IMPLEMENTED means merged and checked by CI only (see Statuses). `PARTIAL` is used by two rows but is not in the status list below.
 
-The 21 items that are not IMPLEMENTED:
+The 25 items that are not IMPLEMENTED:
 
 | Priority | Task | Status | Item |
 | --- | --- | --- | --- |
@@ -26,12 +26,16 @@ The 21 items that are not IMPLEMENTED:
 | P1 | T-035 | IN_PROGRESS | Phase-2 roadmap items that need no owner step |
 | P1 | T-085 | BLOCKED | Enforce the Main ruleset and required CI checks (GAP-263) |
 | P1 | T-088 | IN_PROGRESS | PR review findings as author-owned remediation tasks |
+| P1 | T-102 | APPROVED | Hide NEXT features from the menus |
+| P1 | T-103 | APPROVED | Report button and basic moderation screen |
+| P1 | T-105 | PLANNED | Test J-02 against the acceptance contract |
 | P2 | T-008 | REQUIRES_APPROVAL | Remove the web copy of job and application transition rules |
 | P2 | T-012 | REQUIRES_APPROVAL | Decide the 82 registry features that are not implemented |
 | P2 | T-084 | PARTIAL | Application draft: keep the newest edit when the tab closes |
 | P2 | T-086 | PARTIAL | AI ecosystem audit follow-up |
 | P2 | T-087 | IN_PROGRESS | First-party autonomous engineering operating system |
 | P2 | T-100 | IN_PROGRESS | Documentation remediation governance, SSOT reconciliation and identifier integrity |
+| P2 | T-104 | PLANNED | Edit a résumé and a published job on screen, or accept the limits |
 | P3 | T-011 | IN_PROGRESS | Assert failure branches by message or code in tests |
 | P3 | T-031 | IN_PROGRESS | Split `server.ts` into per-module plugins |
 | P3 | T-065 | DEFERRED | Sign-up duplicate-email answer (GAP-241) |
@@ -155,6 +159,10 @@ Gaps computed from the regenerated [feature catalog](../mindmap/catalog/FEATURE_
 | T-099 | CSRF: a sweep over every state-changing route that needs a session (GAP-082) | P3 | GAP-082; `tests/security/csrf-route-sweep.test.ts` | IMPLEMENTED (branch `claude/csrf-route-sweep-1797504064`, PR pending review) | Test only; no behaviour change. About 146 routes judged, all protected. The sweep fails when the header check is skipped for DELETE and when the origin check is switched off (both simulated, then reverted). | None |
 | T-100 | Documentation remediation governance, SSOT/code reconciliation and identifier integrity | P2 | PR #370; PR #371; PR #373; PR #376; PR #377; PR #378; `docs/governance/IDENTIFIER_INTEGRITY.md` | IN_PROGRESS | PR #370/#371 established the evidence baseline and owner-gated BR-249..BR-254 mapping; PR #373 established reuse-first docs policy and Markdown-only diagrams; PR #376 repaired agent/CI governance; PR #377 added stabilization freeze and 12-gate release acceptance; PR #378 (merged as `1626a8e`) added exact SHA-bound fallback parsing. Its review found the trusted-verifier checkout ordering defect; this follow-up corrects it. Main CI run 50613449920 is in progress after all non-browser stages passed; agent governance and docs governance passed. | Owner decisions only: BR-249..BR-254 mapping, conflicts C-5, C-9, C-13 and C-20 to C-27, and per-file ownership. The 2026-12-22 audit ([report](../reports/DOCUMENTATION_AUDIT_2026-12-22.md)) did the feature-status, roadmap-status and contradiction work. |
 | T-101 | Replace the whole web interface with a new design built from the product requirements, keeping every route, guard and API call | P1 | [ADR-050](../engineering/DECISIONS.md#adr-050--replace-the-web-frontend-with-a-new-design-built-from-the-product-requirements); GAP-066 | IMPLEMENTED | Requested by the owner on 2026-12-22. New `apps/web/src/pages`, `components` and `styles`, new tokens in `packages/ui/src/tokens.ts`; the API client, session code, API, contracts and database are unchanged. Checked by the existing browser suite, with only the assertions about the old look rewritten, and by screenshots of every page at 1280, 820 and 390 px. | Owner: look at it on real devices and say what to change. Not done: dark mode, a manual screen-reader audit. |
+| T-102 | Hide NEXT features (learning, challenges, portfolio, connections) from the menus, and the `connections_only` profile visibility option, until they are accepted | P1 | [ADR-051](../engineering/DECISIONS.md#adr-051--first-release-scope-and-two-application-rules) decision 5; `apps/web/src/components/navigation.ts` | APPROVED | Approved by the owner on 2026-12-22. Routes and API stay as they are. | Implement in the web app with browser tests. |
+| T-103 | A way to report abuse and a basic moderation screen (F-24, F-17) | P1 | [ADR-051](../engineering/DECISIONS.md#adr-051--first-release-scope-and-two-application-rules) decision 4 | APPROVED | Approved by the owner on 2026-12-22 and required before launch. The API routes exist; no screen uses them. | Implement on the existing routes. Any new migration needs its own approval. |
+| T-104 | Two limits on GA screens: a résumé cannot be edited (F-13) and a published job cannot be edited (F-05) | P2 | [release list](../product/STABILIZATION_WORK_PACKAGES.md#35-first-release-list-approved-2026-12-22) | PLANNED | Named in the approved list as work to finish or accept. | Build them or have the owner accept the limits before release. |
+| T-105 | Test J-02 against the acceptance contract | P1 | [contract](../product/STABILIZATION_WORK_PACKAGES.md#5-wp-04--core-journey-acceptance-contract); ADR-051 | PLANNED | Not started. | After T-102 and T-103. |
 
 ## Documentation work completed
 
@@ -218,10 +226,10 @@ Gaps computed from the regenerated [feature catalog](../mindmap/catalog/FEATURE_
 This sequence coordinates existing T-items/issues. It does not create a second backlog, automatically promote candidate capabilities into GA, or mark owner actions complete.
 
 1. **WP-01 / T-085 — repository protection.** Ruleset 25351558 is disabled, has no included ref and only deletion/non-fast-forward rules. The required-check names and verification procedure are specified in [the stabilization packet](../product/STABILIZATION_WORK_PACKAGES.md#2-wp-01--main-ruleset-configuration-specification). Founder/admin must activate, configure and verify it; the available connector has read-only ruleset access.
-2. **WP-02 / PRD §8 / T-100 — release scope.** The feature register contains 173 IDs and the journey register J-01..J-28; these are inventories/contracts, not GA membership. [The packet](../product/STABILIZATION_WORK_PACKAGES.md#3-wp-02--candidate-release-scope-reconciliation-proposal) maps provisional candidate capabilities to existing IDs, records current journey status, and leaves all release classifications unapproved until the founder ratifies exact ID membership in PRD §8.
+2. **WP-02 / PRD §8 — release scope. Done 2026-12-22.** The owner approved journey J-02 and 21 features ([PRD §8](../product/PRD.md#approved-first-release-2026-12-22), ADR-051). The work that follows is T-102 to T-105.
 3. **WP-03 / T-003 — migration rehearsal.** Fastify/PostgreSQL is ratified (ADR-017). Rehearse migration 00043 only on an owner-authorized restored populated copy; record collisions, backfill, schema/constraints, grants and recovery evidence. Clean-database CI is not a substitute.
 4. **WP-03 / T-004 — staging and recovery.** Oracle staging, one API replica, nightly backups and monthly restore drill are the selected direction (ADR-025), not proven deployment evidence. Founder/Operations must provision staging and execute the first database+file restore drill.
-5. **WP-04 / T-010 / T-100 — journey completion.** Use existing J-02/J-03/J-04 as the candidate core loop, with J-27 as a dependent hiring-manager journey. The current registry marks these partial; use the packet's acceptance contract and close/disposition GAP-267, GAP-290, GAP-291, OBS-5 and GAP-261 before claiming complete.
+5. **WP-04 / T-010 / T-100 — journey completion.** J-02 is the approved release journey (T-105); J-03 and J-04 are NEXT and J-27 is DEFERRED. The current registry marks these partial; use the packet's acceptance contract and close/disposition GAP-267, GAP-291, OBS-5 and GAP-261 before claiming complete.
 6. **WP-05 / T-001 / T-002 — external readiness.** Founder provisions Brevo account/DNS/secrets and completes counsel/legal/monitored-contact decisions. The adapter and erasure scheduler being present are not delivery/legal acceptance evidence.
 7. **Staging acceptance and release decision.** Run all included journeys against staging PostgreSQL, separate worker process, real email and storage; prove backups/restores, privacy lifecycle, authorization, accessibility and performance; then use the 12 gates in [OPERATIONS.md §8](../quality/OPERATIONS.md#8-release).
 

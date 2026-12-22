@@ -1,6 +1,6 @@
 # Architecture decision records
 
-> **Status.** As-built decisions (ADR-015, ADR-016), the decisions the owner delegated on 2026-11-26 (ADR-017 to ADR-029), the free-tier service picks (ADR-030 and ADR-031, 2026-11-27) and the slice decisions ADR-032 to ADR-034 (2026-11-27). ADR-035 to ADR-050 record subsequent decisions; the review below remains a dated 2026-11-30 snapshot and does not review later ADRs. ADR-015 is ratified by ADR-017. The [ADR review of 2026-11-30](#adr-review-2026-11-30) at the end of this file says which records are still accurate against the code at `466ba74`; where an ADR's own text and the review differ, the review is newer.
+> **Status.** As-built decisions (ADR-015, ADR-016), the decisions the owner delegated on 2026-11-26 (ADR-017 to ADR-029), the free-tier service picks (ADR-030 and ADR-031, 2026-11-27) and the slice decisions ADR-032 to ADR-034 (2026-11-27). ADR-035 to ADR-051 record subsequent decisions; the review below remains a dated 2026-11-30 snapshot and does not review later ADRs. ADR-015 is ratified by ADR-017. The [ADR review of 2026-11-30](#adr-review-2026-11-30) at the end of this file says which records are still accurate against the code at `466ba74`; where an ADR's own text and the review differ, the review is newer.
 >
 > **What this file holds.** Decisions about built behaviour. `ARCHITECTURE.md` holds the decision register; this file keeps the full ADR text.
 >
@@ -668,6 +668,19 @@ On 2026-11-26 the owner delegated every open decision in this repository to Clau
   4. Plain CSS over design tokens. No new dependency. The Archivo typeface is served from the app itself (SIL Open Font License, text in `apps/web/public/fonts/archivo-OFL.txt`), so the content security policy is unchanged and no page calls a font service.
 - **Consequences:** Every route, guard, API call and automated-test hook is kept, so the browser suite checks the new interface against the old behaviour. Assertions that described only the old look were changed, not removed. The illustrations and the test that covered them are gone. Documents dated before this decision, and the snapshots in `docs/mindmap`, name components that no longer exist.
 - **Not included:** dark mode, any feature that was not in the app before, and any change to `apps/api`, `packages/domain`, `packages/contracts` or the database.
+
+### ADR-051 — First release scope and two application rules
+
+- **Status:** ACCEPTED 2026-12-22 by the owner, who answered yes to all five questions in [STABILIZATION_WORK_PACKAGES.md §3.5](../product/STABILIZATION_WORK_PACKAGES.md#35-first-release-list-approved-2026-12-22).
+- **Context:** PRD §8 required an owner-approved list of feature and journey IDs before anything could be called GA, and had none (part of conflict C-24). Two application rules in the SSOT had no code behind them: the 70% profile gate (BR-061, repeated as BR-037) and the 90-day wait before applying again (BR-15, GAP-290).
+- **Decision:**
+  1. The first release is journey J-02 with the 21 GA features listed in [PRD §8](../product/PRD.md#approved-first-release-2026-12-22). The same section lists NEXT and DEFERRED.
+  2. The 70% profile-completeness gate (BR-061, BR-037) is dropped **for this release**. A candidate may apply with an incomplete profile. The rules keep their ids for a later release.
+  3. BR-15 changes: there is no waiting period. A candidate may apply again to the same job after withdrawing or being rejected. One active application per candidate and job still holds.
+  4. A way to report abuse and a basic moderation screen are required before launch (F-24, F-17). The API routes exist; the screens do not.
+  5. NEXT features are hidden from the menus until they are accepted: learning, challenges, portfolio and connections. The `connections_only` profile visibility depends on connections (F-09), so that option is hidden with them.
+- **Consequences:** Decisions 2 and 3 match what the code already does, so they need no code or migration: `submitJobApplication` has no completeness check, and `hasActiveApplicationFor` and the index `uq_job_applications_one_active` already ignore rejected, withdrawn and expired applications. Decisions 4 and 5 are work: tracker T-102 and T-103. Hiding a feature from the menus is not access control; the routes and the API keep their own checks.
+- **Not decided here:** a release date, whether the transformation plan as a whole is approved (C-24), and any feature not named in PRD §8, which stays outside the release.
 
 ## ADR review (2026-11-30)
 

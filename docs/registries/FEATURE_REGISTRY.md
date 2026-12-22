@@ -219,7 +219,7 @@ This section is the current per-feature status. It replaces the 2026-10-21 matri
 | Deprecated or rejected | Retired, or marked not recommended in the register | 4 |
 | Unknown | Could not be classified from the source | 0 |
 
-No feature is "implemented and verified" because no acceptance against a full feature contract is recorded anywhere in the repository. No whole feature is "planned" because [PRD §8](../product/PRD.md#8-ga-scope) has no approved feature list yet; the phases in the register above are intent, not commitments. The tracker does commit to two missing parts: running submitted code (T-013, part of F-08) and importing PDF, DOCX and LinkedIn exports (T-030, part of F-112 and F-64).
+No feature is "implemented and verified" because no acceptance against a full feature contract is recorded anywhere in the repository. No whole feature is "planned": [PRD §8](../product/PRD.md#approved-first-release-2026-12-22) lists what is in the first release (approved 2026-12-22), and every feature on its GA and NEXT lists already has some working code. The phases in the register above are intent, not commitments. The tracker does commit to two missing parts: running submitted code (T-013, part of F-08) and importing PDF, DOCX and LinkedIn exports (T-030, part of F-112 and F-64).
 
 ### Implemented, not fully verified (8)
 
