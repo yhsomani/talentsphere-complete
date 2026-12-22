@@ -710,4 +710,7 @@ code {
   .userrow > :first-child {
     grid-column: auto;
   }
+  .userrow > :last-child {
+    justify-self: end;
+  }
 }
