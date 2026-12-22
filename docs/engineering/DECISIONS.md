@@ -691,8 +691,14 @@ On 2026-11-26 the owner delegated every open decision in this repository to Clau
   2. From 1024 px, one top bar replaces the rail. Messages, notifications, "Go to page" and the account menu are round buttons at its end.
   3. Urbanist replaces Archivo, matched by eye against the reference's lettering. It is served from the app (SIL Open Font License, text in `apps/web/public/fonts/urbanist-OFL.txt`), so the content security policy is unchanged and no package is added.
   4. Depart from the reference where it would fail WCAG 2.2 AA: ink instead of white on amber, dark amber for links, and an ink focus outline.
-  5. Do not copy what the product has no data for (its chart, trend badges and course figures), the photos, or the reference's name and logo.
-- **Consequences:** Routes, guards, API calls and test hooks are unchanged. Tests that pinned the rail and the old colours now pin the top bar and the new ones, and the contrast test covers every surface. The dashboard greets the person by name. The service worker's cache name changed so that installed copies fetch the new shell.
+  5. Do not copy what the product has no data for (its trend badges and course figures), the photos, or the reference's name and logo.
+  6. Rework how the main screens are laid out, not only how they look (owner's request, same day):
+     - **Dashboard:** one amber card holds the next step (`NextMove.tsx`). Beside it stands the picture that matters to the role: each past role's verification score for a candidate (`ProofChart.tsx`), applicants at each stage for a hiring team (`StageCounts`). Both draw numbers the API already returned.
+     - **Applications:** each one is drawn as a journey with its stages named (`StageTrack`).
+     - **Messages:** from 1024 px the conversations stay beside the open one (`ConversationList.tsx`); your own messages are on the right.
+     - **Landing, sign-in and sign-up:** a labelled example record shows what a proven role looks like (`ExampleRecord.tsx`).
+     - **Courses, challenges and projects** are tiles; forms put short fields two to a line on a wide screen.
+- **Consequences:** Routes, guards and the API are unchanged. The conversation page also asks for the conversation list (`GET /api/v1/threads`) on a wide screen; no other page makes a new call. Tests that pinned the rail and the old colours now pin the top bar and the new ones, and the contrast test covers every surface. The dashboard greets the person by name. The service worker's cache name changed so that installed copies fetch the new shell.
 - **Not included:** dark mode. The reference shows no phone layout, so the narrow layout keeps its structure.
 
 ## ADR review (2026-11-30)

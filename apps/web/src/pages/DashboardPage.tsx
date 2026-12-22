@@ -19,59 +19,22 @@ import {
   Page,
   RecordStatus,
   Section,
+  StageCounts,
+  StageTrack,
+  Avatar,
 } from '../components/ui/index.js';
+import { NextMove, type Step } from '../components/NextMove.js';
+import { ProofChart } from '../components/ProofChart.js';
 import { SessionErrorNotice } from '../components/SessionErrorNotice.js';
 
 interface WorkHistorySummary {
   id: string;
+  title: string;
+  companyName: string;
+  verificationScore: number;
   emailVerifiedAt?: string;
-  badgeTier: string;
   references?: Array<{ status: string }>;
 }
-
-interface Step {
-  done: boolean;
-  title: string;
-  detail: string;
-  to: string;
-  action: string;
-}
-
-/**
- * What to do next, from the account's real data. It is an ordered list because
- * each step builds on the last; only the first open one asks for attention.
- */
-const NextSteps: React.FC<{ steps: Step[] }> = ({ steps }) => {
-  const done = steps.filter((s) => s.done).length;
-  const next = steps.findIndex((s) => !s.done);
-  return (
-    <Section
-      first
-      title={next < 0 ? 'You’re all set' : 'Next steps'}
-      lead={next < 0 ? 'Every step here is done.' : `${done} of ${steps.length} done.`}
-    >
-      <ol className="steps" data-testid="next-steps">
-        {steps.map((step, i) => (
-          <li key={step.title} data-testid={`step-${i + 1}`} data-done={step.done}>
-            <span className="steps__mark" aria-hidden="true" />
-            <div>
-              <h3>
-                {step.title}
-                {step.done && <span className="sr-only"> (done)</span>}
-              </h3>
-              {!step.done && <p>{step.detail}</p>}
-            </div>
-            {!step.done && (
-              <ButtonLink to={step.to} size="sm" variant={i === next ? 'primary' : 'secondary'}>
-                {step.action}
-              </ButtonLink>
-            )}
-          </li>
-        ))}
-      </ol>
-    </Section>
-  );
-};
 
 interface CandidateData {
   applications: Application[];
@@ -269,6 +232,19 @@ const CandidateDashboard: React.FC = () => {
         </Notice>
       )}
 
+      <div className="dash__top">
+        <NextMove
+          steps={steps}
+          after={{
+            title: 'Find your next role',
+            detail: 'Keep your work history up to date, and apply when something fits.',
+            to: '/jobs',
+            action: 'Browse jobs',
+          }}
+        />
+        <ProofChart roles={data.history} />
+      </div>
+
       <section aria-label="Summary" className="figures">
         <Facts
           figures
@@ -297,65 +273,70 @@ const CandidateDashboard: React.FC = () => {
         />
       </section>
 
-      <div className="beside">
-        <NextSteps steps={steps} />
-
-        <div>
-          {applications.length > 0 && (
-            <Section
-              first
-              title="Recent applications"
-              actions={
-                <Link to="/applications" className="tap">
-                  All applications
-                </Link>
-              }
-            >
-              <ul className="rows">
-                {applications.slice(0, 5).map((a) => (
-                  <li key={a.id} className="row row--tight">
-                    <p>
-                      <Link to={`/jobs/${a.jobId}`}>{a.job?.title ?? 'Job'}</Link>
-                    </p>
-                    <p className="spread">
-                      <span className="row__meta">{a.job?.organization?.name}</span>
-                      <RecordStatus kind="application" status={a.status} />
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            </Section>
-          )}
+      <div className="dash__pair">
+        {applications.length > 0 && (
           <Section
             first
-            title="New jobs"
+            title="Recent applications"
             actions={
-              <Link to="/jobs" className="tap" aria-label="All jobs">
-                All jobs
+              <Link to="/applications" className="tap">
+                All applications
               </Link>
             }
           >
-            {!data.jobs ? (
-              <p>Jobs could not be loaded.</p>
-            ) : freshJobs.length === 0 ? (
-              <p>No new roles since you last applied.</p>
-            ) : (
-              <ul className="rows">
-                {freshJobs.map((j) => (
-                  <li key={j.id} className="row row--tight">
+            <ul className="rows">
+              {applications.slice(0, 4).map((a) => (
+                <li key={a.id} className="row row--tight row--avatar">
+                  <Avatar name={a.job?.organization?.name} square />
+                  <div>
+                    <p>
+                      <Link to={`/jobs/${a.jobId}`}>{a.job?.title ?? 'Job'}</Link>
+                    </p>
+                    <p className="row__meta">{a.job?.organization?.name}</p>
+                  </div>
+                  <div className="row__end">
+                    <RecordStatus kind="application" status={a.status} />
+                    {ACTIVE_APPLICATION_STATUSES.includes(a.status) && (
+                      <StageTrack status={a.status} compact />
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </Section>
+        )}
+        <Section
+          first
+          title="New jobs"
+          actions={
+            <Link to="/jobs" className="tap" aria-label="All jobs">
+              All jobs
+            </Link>
+          }
+        >
+          {!data.jobs ? (
+            <p>Jobs could not be loaded.</p>
+          ) : freshJobs.length === 0 ? (
+            <p>No new roles since you last applied.</p>
+          ) : (
+            <ul className="rows">
+              {freshJobs.map((j) => (
+                <li key={j.id} className="row row--tight row--avatar">
+                  <Avatar name={j.organization?.name} square />
+                  <div>
                     <p>
                       <Link to={`/jobs/${j.id}`}>{j.title}</Link>
                     </p>
                     <p className="row__meta">
-                      {[j.organization?.name, j.location].filter(Boolean).join(', ')}. Posted{' '}
-                      {formatDate(j.updatedAt)}.
+                      {[j.organization?.name, j.location].filter(Boolean).join(', ')}
                     </p>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Section>
-        </div>
+                  </div>
+                  <p className="row__end row__meta">{formatDate(j.updatedAt)}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Section>
       </div>
     </div>
   );
@@ -448,15 +429,40 @@ const RecruiterDashboard: React.FC = () => {
 
   return (
     <div className="dash">
+      <div className="dash__top">
+        <NextMove
+          steps={steps}
+          after={
+            count('submitted') > 0
+              ? {
+                  title: `${count('submitted')} waiting for a first review`,
+                  detail: 'Nobody on your team has opened these applications yet.',
+                  to: '/hiring',
+                  action: 'Review applicants',
+                }
+              : {
+                  title: 'Nobody is waiting for you',
+                  detail: 'Every application has had a first review.',
+                  to: '/hiring',
+                  action: 'Open hiring',
+                }
+          }
+        />
+        <Section
+          title="Applicants by stage"
+          lead="Everyone still in the running, across all your jobs."
+        >
+          <StageCounts
+            count={count}
+            label="Applicants by stage"
+            toReviewTestId="figure-unreviewed"
+          />
+        </Section>
+      </div>
       <section aria-label="Summary" className="figures">
         <Facts
           figures
           items={[
-            {
-              label: 'Waiting for first review',
-              value: count('submitted'),
-              testId: 'figure-unreviewed',
-            },
             {
               label: 'Active applicants',
               value: activeApplicants,
@@ -467,38 +473,35 @@ const RecruiterDashboard: React.FC = () => {
           ]}
         />
       </section>
-      <div className={hiring.length > 0 ? 'beside' : undefined}>
-        <NextSteps steps={steps} />
-        {hiring.length > 0 && (
-          <Section
-            first
-            title="Open jobs"
-            actions={
-              <Link to="/hiring" className="tap">
-                All your jobs
-              </Link>
-            }
-          >
-            <ul className="rows">
-              {hiring.slice(0, 5).map((j) => {
-                const waiting = j.applicationCounts?.submitted ?? 0;
-                return (
-                  <li key={j.id} className="row row--tight">
-                    <p>
-                      <Link to={`/hiring/jobs/${j.id}`}>{j.title}</Link>
-                    </p>
-                    <p className="row__meta">
-                      {waiting === 0
-                        ? 'No applications waiting for a first review.'
-                        : `${waiting} waiting for a first review.`}
-                    </p>
-                  </li>
-                );
-              })}
-            </ul>
-          </Section>
-        )}
-      </div>
+      {hiring.length > 0 && (
+        <Section
+          first
+          title="Open jobs"
+          actions={
+            <Link to="/hiring" className="tap">
+              All your jobs
+            </Link>
+          }
+        >
+          <ul className="rows">
+            {hiring.slice(0, 5).map((j) => {
+              const waiting = j.applicationCounts?.submitted ?? 0;
+              return (
+                <li key={j.id} className="row row--tight">
+                  <p>
+                    <Link to={`/hiring/jobs/${j.id}`}>{j.title}</Link>
+                  </p>
+                  <p className="row__meta">
+                    {waiting === 0
+                      ? 'No applications waiting for a first review.'
+                      : `${waiting} waiting for a first review.`}
+                  </p>
+                </li>
+              );
+            })}
+          </ul>
+        </Section>
+      )}
     </div>
   );
 };

@@ -14,6 +14,8 @@ import {
   Notice,
   Page,
   RecordStatus,
+  StageTrack,
+  Avatar,
 } from '../components/ui/index.js';
 
 /** What the status means for the candidate, in plain words. */
@@ -27,21 +29,6 @@ const STATUS_EXPLANATION: Record<string, string> = {
   rejected: 'The company decided not to move forward.',
   withdrawn: 'You withdrew this application.',
   expired: 'This application expired.',
-};
-
-/** The stages a company moves an application through, in order. */
-const STAGES = ['submitted', 'in_review', 'shortlisted', 'interviewing', 'offered'];
-
-/** How far along the application is. The words beside it say the same to everyone. */
-const StageTrack: React.FC<{ status: string }> = ({ status }) => {
-  const reached = STAGES.indexOf(status);
-  return (
-    <div className="track" aria-hidden="true">
-      {STAGES.map((stage, i) => (
-        <span key={stage} data-reached={i <= reached} />
-      ))}
-    </div>
-  );
 };
 
 /** "Title at Company. " for a confirmation, or nothing when the job is gone. */
@@ -130,31 +117,36 @@ export const ApplicationsPage: React.FC = () => {
         return (
           <li
             key={application.id}
-            className="row row--side"
+            className="row journey"
             data-testid={`application-${application.id}`}
           >
-            <div className="row__main">
-              <h3 className="row__title">
-                {application.job ? (
-                  <Link to={`/jobs/${application.jobId}`}>{application.job.title}</Link>
-                ) : (
-                  'Job no longer available'
-                )}
-              </h3>
-              {application.job?.organization && <p>{application.job.organization.name}</p>}
-              <p className="row__meta">
-                Applied {formatDate(application.submittedAt ?? application.createdAt)}. Last update{' '}
-                {formatDate(application.updatedAt)}.
-              </p>
-              <p className="prose gap-above">{STATUS_EXPLANATION[application.status]}</p>
-            </div>
-            <div className="row__side">
+            <div className="journey__head">
+              <Avatar name={application.job?.organization?.name} square />
+              <div>
+                <h3 className="row__title">
+                  {application.job ? (
+                    <Link to={`/jobs/${application.jobId}`}>{application.job.title}</Link>
+                  ) : (
+                    'Job no longer available'
+                  )}
+                </h3>
+                {application.job?.organization && <p>{application.job.organization.name}</p>}
+              </div>
               <RecordStatus
                 kind="application"
                 status={application.status}
                 data-testid={`application-status-${application.id}`}
               />
-              {open && <StageTrack status={application.status} />}
+            </div>
+            {open && <StageTrack status={application.status} />}
+            <div className="journey__foot">
+              <div>
+                <p className="prose">{STATUS_EXPLANATION[application.status]}</p>
+                <p className="row__meta">
+                  Applied {formatDate(application.submittedAt ?? application.createdAt)}. Last
+                  update {formatDate(application.updatedAt)}.
+                </p>
+              </div>
               {open && (
                 <div className="row__actions">
                   {application.status === 'offered' && (

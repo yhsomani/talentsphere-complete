@@ -17,7 +17,7 @@ TalentSphere should feel:
 
 ### The idea: claim and proof
 
-The product exists because anyone can write anything in a résumé. Its one special thing is that a claim can carry the name of someone who stands behind it. So every record that can be confirmed is drawn like a tear-off form: what the person says on the left, a dotted perforation, and who stands behind it on the right. On a phone the proof side sits below the claim and the perforation runs across. This is the `Claim` component (`apps/web/src/components/ui/Proof.tsx`), used for work history (`EvidencePage.tsx`), applicants (`HiringJobPage.tsx`) and the landing page's example. Everything around it is quiet on purpose.
+The product exists because anyone can write anything in a résumé. Its one special thing is that a claim can carry the name of someone who stands behind it. So every record that can be confirmed is drawn like a tear-off form: what the person says on the left, a dotted perforation, and who stands behind it on the right. On a phone the proof side sits below the claim and the perforation runs across. This is the `Claim` component (`apps/web/src/components/ui/Proof.tsx`), used for work history (`EvidencePage.tsx`), applicants (`HiringJobPage.tsx`) and, in a smaller form with its score, the example on the landing, sign-in and sign-up pages (`ExampleRecord.tsx`). Everything around it is quiet on purpose.
 
 How far a claim is confirmed is shown by a drawn mark and by words, never by colour alone (`ProofMark`, `TIER_MEANING`):
 
@@ -35,6 +35,7 @@ How far a claim is confirmed is shown by a drawn mark and by words, never by col
 - No critical information is encoded only through colour.
 - Three layers, each a step lighter: the page, a panel for a section, an item inside it for one record. There is no fourth layer; a list inside a record is separated by lines.
 - One primary button in a region.
+- At most one solid amber card on a page, for the thing that page is about: the next step on a dashboard, the example on the landing, sign-in and sign-up pages. Text on it is ink and its button is ink.
 - Sentence case everywhere. Buttons say what happens ("Publish job", not "Submit"). Errors say what went wrong and what to do.
 - No invented numbers, charts, people, photos or quotes. An account without a photo shows its initials. The landing page shows an example record and says that it is an example.
 - Dark mode is a target and is not built.
@@ -50,7 +51,7 @@ The palette follows the owner's reference: a warm light page, soft panels and am
 | Role | Token | Used for |
 | --- | --- | --- |
 | Warm ink | `ink.strong`, `ink.base`, `ink.muted` | Text, in three strengths; the focus outline; the selected segment |
-| Amber | `action.base`, `action.hover`, `action.tint` | The main action, progress, and the selected option |
+| Amber | `action.base`, `action.hover`, `action.soft`, `action.tint` | The main action, progress, the selected option, and three strengths of bar in a chart |
 | Dark amber | `action.text` | Links and quiet buttons |
 | Yellow | `flag.*` | Something is waiting on the person reading. Nothing else is yellow |
 | Red | `danger.*` | Errors and actions that cannot be undone |
@@ -87,7 +88,22 @@ Promotion rule: a component stays feature-local until a second meaningful reuse.
 | `ConfirmDialog.tsx` | The question asked before an action that cannot be undone |
 | `Proof.tsx` | `Claim`, `ProofMark` and the words for each level |
 | `Status.tsx` | One word per application or job status, the same on both sides; an offer is flagged in yellow because it waits on the candidate |
+| `Stages.tsx` | `StageTrack`, one application's journey, and `StageCounts`, how many applicants stand at each stage |
+| `Avatar.tsx` | Initials in a circle for a person, a rounded square for a company; always beside the name and hidden from screen readers |
 | `Icons.tsx` | The icons used by navigation and controls; none is decorative |
+
+### How the main screens are laid out
+
+| Screen | Layout |
+| --- | --- |
+| Dashboard | The next step in one amber card (`NextMove.tsx`: the first open step is large and carries the button, the rest stay in a short list), beside one picture: verification score per role for a candidate (`ProofChart.tsx`), applicants by stage for a hiring team. Then the figures, then recent records |
+| Applications | One card per application: company, status, the named stages, then what the status means and what can be done |
+| Messages | From 1024px a list of conversations beside the open one; below that, one at a time. Their messages are on the left, yours on the right |
+| Landing, sign-in, sign-up | The words or the form on one side, the example record on the other |
+| Courses, challenges, projects | Tiles. Records to be read or compared (jobs, applicants, notifications) stay in rows |
+| Forms | From 1024px short fields share a line; long text and buttons take the whole width |
+
+A chart is drawn only from numbers the API returned, and each bar has its number in text beside it.
 
 Two shared hooks in `apps/web/src/hooks`: `useAction` tracks busy state per action, so a second click on one in flight is ignored and other rows stay usable; `useUnsavedChanges` asks before a reload, a closed tab or a followed link discards typed input (the browser's Back button is not covered). Buttons, icon buttons and segmented controls have a pressed (`:active`) style (`styles/ui.css`).
 

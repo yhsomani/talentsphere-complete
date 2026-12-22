@@ -147,7 +147,7 @@ export const PortfolioPage: React.FC = () => {
               Add something you built: what it does, what you did, and a link if there is one.
             </Empty>
           )}
-          <ul className="rows rows--bare" data-testid="portfolio-list">
+          <ul className="rows rows--bare tiles" data-testid="portfolio-list">
             {projects?.map((project) => {
               const live = safeHref(project.projectUrl);
               const repo = safeHref(project.repoUrl);

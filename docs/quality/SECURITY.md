@@ -35,7 +35,7 @@ Added by commit `c169542` (2026-12-22):
 
 | Control | As built | Evidence | Open gap |
 | --- | --- | --- | --- |
-| Moderation separation of duties | A moderator or admin cannot change or resolve a report they filed or that is about them or their content. An appeal cannot be reviewed by the appellant, the resolver or the subject, and only a platform admin can lift a ban. Reversing one sanction restores the account only as far as the other sanctions allow, and a suspension does not soften a ban | `packages/domain/src/moderation.ts` (`assertNotOwnModerationCase`, `assertMayDecideAppeal`, `accountStatusAfterAppeal`); `server.ts` moderation routes | See the open residuals below |
+| Moderation separation of duties | A moderator or admin cannot change or resolve a report they filed or that is about them or their content. An appeal cannot be reviewed by the appellant, the resolver or the subject, and only a platform admin can lift a ban. Reversing one sanction restores the account only as far as the other sanctions allow, and a suspension does not soften a ban. Two people cannot change one case at the same moment: the second gets 409 `CONFLICT` and nothing changes (held in memory, so it relies on one API process per database) | `packages/domain/src/moderation.ts` (`assertNotOwnModerationCase`, `assertMayDecideAppeal`, `accountStatusAfterAppeal`); `server.ts` moderation routes (`oneAtATime`); `tests/integration/moderation-concurrency.test.ts` | See the open residuals below |
 | Employer domain | A work email verifies a role only when its domain matches the website of the organization carrying the role's company name | `packages/domain/src/work-history-graph.ts` (`resolveEmployerDomain`, `assertCorporateEmailEligible`) | See the open residuals below |
 | Message preference | The recipient's `allowDirectMessages` is checked on a new conversation and on each new message; an open application between the two is exempt | `packages/domain/src/messaging.ts` (`assertRecipientAcceptsMessages`); `message-routes.ts` | The product semantics are an open owner decision ([SSOT §27.8](../SSOT.md#278-decisions-that-require-the-owner) item 10); the owner should confirm them |
 | Candidate-facing application data | The data export and the candidate's transition response omit the hiring team's `rejectionReason` | `packages/domain/src/applications.ts` (`applicationForCandidate`) | See the open residuals below |
@@ -50,6 +50,8 @@ Known and not fixed. They are not accepted risks: the owner has not decided on t
 - Roles verified earlier against a domain that did not match the employer keep their verification and points; nothing re-checks them.
 - Where organization creation is self-serve (`ORGANIZATION_CREATION`; the default in development and test, while deployed environments default to `admins_only`), someone can register an organization under an employer's name with their own website domain.
 - The candidate's data export still includes referees' free-text notes (`summaryNotes`) on the references the candidate requested.
+- The work-email check refuses a company website that is a bare top-level domain (`https://com`). It keeps no list of public suffixes, so a website such as `co.uk` would still match every address under it.
+- “Who can send you messages” does not cover the note in a connection request. “Allow connection requests” controls that; whether the first setting should also apply is an owner decision.
 - Moderation actions write no row in `admin_audit_logs`.
 
 ### Accepted risks (pilot)

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { AuthFrame } from '../components/AuthFrame.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { CSRF_HEADER, forgetSessionEnded, peekSessionEnded, storeSession } from '../lib/session.js';
 import { apiErrorFromResponse, requestFailureMessage } from '../lib/api.js';
@@ -122,63 +123,65 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <Page title="Sign in to TalentSphere" width="form">
-      <div className="stack">
-        {sessionEnded && <Notice data-testid="login-session-ended">{sessionEnded}</Notice>}
-        {error && (
-          <Notice tone="error" id="login-error" data-testid="login-error">
-            {error.message}
-          </Notice>
-        )}
-        {success && (
-          <Notice tone="success" data-testid="login-success">
-            Signed in. Opening your account…
-          </Notice>
-        )}
-        <form onSubmit={handleSubmit} data-testid="login-form">
-          <Input
-            id="login-email"
-            label="Email address"
-            type="email"
-            name="email"
-            required
-            autoComplete="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            aria-invalid={error?.field === 'email' || undefined}
-            aria-describedby={error?.field === 'email' ? 'login-error' : undefined}
-            data-testid="login-email"
-          />
-          <Input
-            id="login-password"
-            label="Password"
-            type="password"
-            name="password"
-            required
-            autoComplete="current-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            aria-invalid={error?.field === 'password' || undefined}
-            aria-describedby={error?.field === 'password' ? 'login-error' : undefined}
-            data-testid="login-password"
-          />
-          <div className="spread">
-            <Button type="submit" variant="primary" loading={loading} data-testid="login-submit">
-              {loading ? 'Signing in…' : 'Sign in'}
-            </Button>
-            <Link to="/forgot-password" className="tap" data-testid="login-forgot-link">
-              Forgot password?
+    <AuthFrame>
+      <Page title="Sign in to TalentSphere" width="form">
+        <div className="stack">
+          {sessionEnded && <Notice data-testid="login-session-ended">{sessionEnded}</Notice>}
+          {error && (
+            <Notice tone="error" id="login-error" data-testid="login-error">
+              {error.message}
+            </Notice>
+          )}
+          {success && (
+            <Notice tone="success" data-testid="login-success">
+              Signed in. Opening your account…
+            </Notice>
+          )}
+          <form onSubmit={handleSubmit} data-testid="login-form">
+            <Input
+              id="login-email"
+              label="Email address"
+              type="email"
+              name="email"
+              required
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              aria-invalid={error?.field === 'email' || undefined}
+              aria-describedby={error?.field === 'email' ? 'login-error' : undefined}
+              data-testid="login-email"
+            />
+            <Input
+              id="login-password"
+              label="Password"
+              type="password"
+              name="password"
+              required
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              aria-invalid={error?.field === 'password' || undefined}
+              aria-describedby={error?.field === 'password' ? 'login-error' : undefined}
+              data-testid="login-password"
+            />
+            <div className="spread">
+              <Button type="submit" variant="primary" loading={loading} data-testid="login-submit">
+                {loading ? 'Signing in…' : 'Sign in'}
+              </Button>
+              <Link to="/forgot-password" className="tap" data-testid="login-forgot-link">
+                Forgot password?
+              </Link>
+            </div>
+          </form>
+          <hr />
+          <p>
+            New to TalentSphere?{' '}
+            <Link to="/signup" data-testid="login-signup-link">
+              Create an account
             </Link>
-          </div>
-        </form>
-        <hr />
-        <p>
-          New to TalentSphere?{' '}
-          <Link to="/signup" data-testid="login-signup-link">
-            Create an account
-          </Link>
-        </p>
-      </div>
-    </Page>
+          </p>
+        </div>
+      </Page>
+    </AuthFrame>
   );
 };

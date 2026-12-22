@@ -4,6 +4,7 @@ import { usePageMeta } from '../hooks/usePageMeta.js';
 import { apiJson, errorMessage } from '../lib/api.js';
 import { useSession } from '../lib/SessionContext.js';
 import {
+  Avatar,
   Button,
   ConfirmDialog,
   Input,
@@ -200,13 +201,16 @@ export const NetworkPage: React.FC = () => {
   };
 
   const person = (c: Connection) => (
-    <>
-      <p>
-        <strong>{c.counterpart?.fullName ?? 'TalentSphere member'}</strong>
-      </p>
-      {c.counterpart?.headline && <p className="row__meta">{c.counterpart.headline}</p>}
-      {c.note && <p className="prose prewrap">{c.note}</p>}
-    </>
+    <div className="person">
+      <Avatar name={c.counterpart?.fullName} />
+      <div>
+        <p>
+          <strong>{c.counterpart?.fullName ?? 'TalentSphere member'}</strong>
+        </p>
+        {c.counterpart?.headline && <p className="row__meta">{c.counterpart.headline}</p>}
+        {c.note && <p className="prose prewrap">{c.note}</p>}
+      </div>
+    </div>
   );
 
   const actions = (group: Group, c: Connection) => {

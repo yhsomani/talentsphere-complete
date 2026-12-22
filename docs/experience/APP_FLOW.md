@@ -30,7 +30,7 @@ permissions still decide every protected action. A missing marker redirects to
 | `/dashboard`, `/profile`, `/settings` | Guarded account workspaces |
 | `/applications`, `/evidence`, `/assessments` | Guarded application/evidence/challenge workflows. The candidate accepts or declines an offer on `/applications` (ADR-036). `/assessments` is called Challenges in the navigation |
 | `/import`, `/goal` | Guarded profile import (reached from Evidence, ADR-033) and career goal (reached from Profile → Skills, ADR-034); both durable |
-| `/portfolio`, `/resumes`, `/network` | Guarded. Portfolio, connections, résumés, résumé exports and uploaded résumé files are durable (ADR-038, ADR-039); Network's people search is ephemeral and shows the shared preview notice (GAP-060, GAP-040 residue). All three are in the top bar on a wide screen and in the menu on a narrow one (GAP-061 closed) |
+| `/portfolio`, `/resumes`, `/network` | Guarded. Portfolio, connections, résumés, résumé exports and uploaded résumé files are durable (ADR-038, ADR-039); Network's people search stores nothing (`GET /api/v1/search` is stateless). All three are in the top bar on a wide screen and in the menu on a narrow one (GAP-061 closed) |
 | `/learning`, `/learning/:id`, `/career` | Guarded course and career views. Courses, enrolment, progress and certificates are durable; Career readiness reads skill freshness, which is durable since ADR-040; the readiness check itself is stateless. Learning is in the top bar and the menu; Career readiness is reached from Profile → Skills |
 | `/notifications`, `/messages`, `/messages/:id` | Guarded messaging and notifications |
 | `/hiring`, `/hiring/jobs/:id`, `/admin` | Guarded shells; API role/ownership checks remain essential |
@@ -198,7 +198,7 @@ The sequence above is the target journey. Status of each step in the code:
 | Interview | Status text only | The candidate sees "You are in the interview stage." on `/applications`. Scheduling, assessments and scorecards are `FEATURE_HIRING_EXTRAS` routes, parked and API only |
 | Outcome | Built | `/applications` shows offered, hired, rejected and withdrawn with a plain explanation; the candidate is notified when the hiring team moves the application (`candidateApplicationUpdate` in `server.ts`) |
 | Feedback | Not built for candidates | The recorded rejection reason is deliberately never shown to the candidate (BR-19, `applicationForCandidate` in `packages/domain/src/applications.ts`); it appears only to the hiring team on `HiringJobPage.tsx`, and the candidate sees "The company decided not to move forward." Application feedback routes (`/api/v1/applications/:id/feedback`) are parked and API only |
-| Next action | Partial | The dashboard "Next steps" checklist ends at "Apply to a job"; once it is complete the dashboard says "You’re all set", reminds the candidate to keep work history current and lists new jobs. There is no follow-up tied to an application outcome (offer, hire or rejection) |
+| Next action | Partial | The dashboard's "Next step" card (`NextMove.tsx`) walks a candidate from profile to "Apply to a job"; once every step is done it says "You’re all set" and points to the open jobs. For a hiring team it then says how many applications wait for a first review. There is no follow-up tied to an application outcome (offer, hire or rejection) |
 
 ## 4. Recruiter Flow
 

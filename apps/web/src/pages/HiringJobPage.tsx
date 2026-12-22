@@ -21,6 +21,8 @@ import {
   Page,
   proofLevelFor,
   RecordStatus,
+  StageCounts,
+  Avatar,
   TextArea,
   TIER_MEANING,
 } from '../components/ui/index.js';
@@ -247,7 +249,8 @@ export const HiringJobPage: React.FC = () => {
           )
         }
       >
-        <div className="spread">
+        <div className="applicant">
+          <Avatar name={name} />
           <h2 className="row__title">{name}</h2>
           <RecordStatus
             kind="application"
@@ -386,6 +389,15 @@ export const HiringJobPage: React.FC = () => {
         <Notice tone="error" className="gap-below" data-testid="pipeline-error">
           {actionError}
         </Notice>
+      )}
+
+      {applicants.length > 0 && (
+        <section aria-label="Applicants by stage" className="figures gap-below">
+          <StageCounts
+            count={(status) => applicants.filter((a) => a.status === status).length}
+            label="Applicants by stage"
+          />
+        </section>
       )}
 
       {/* A filter, not tabs: there is no tab panel and no arrow-key model, so

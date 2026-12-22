@@ -22,6 +22,7 @@ import {
   Loading,
   Page,
   RecordStatus,
+  Avatar,
   Select,
 } from '../components/ui/index.js';
 
@@ -219,6 +220,7 @@ export const JobsPage: React.FC = () => {
               const myStatus = applied[job.id];
               return (
                 <li key={job.id} className="row jobrow" data-testid={`job-card-${job.id}`}>
+                  <Avatar name={job.organization?.name} square />
                   <div>
                     <h2 className="row__title">
                       <Link to={`/jobs/${job.id}`} data-testid={`job-link-${job.id}`}>

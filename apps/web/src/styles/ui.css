@@ -125,6 +125,45 @@ form + .sec,
   }
 }
 
+/* Two short fields share a line on a wide screen instead of leaving half the card empty. */
+@media (min-width: 1024px) {
+  .sec--split .formcol {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 var(--space-lg);
+    align-items: start;
+    max-width: none;
+  }
+  .sec--split .formcol > .btn {
+    justify-self: start;
+  }
+  .sec--split .formcol > :not(.field),
+  .sec--split .formcol > .field:has(textarea) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Initials, drawn here so that they are not part of the row's text. */
+.avatar {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--action-tint);
+  color: var(--ink-strong);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+.avatar::before {
+  content: attr(data-initials);
+}
+.avatar--square {
+  border-radius: var(--radius-control);
+  background: var(--surface-inset);
+}
+
 /* Rows: the default way to show a list of records. */
 .rows {
   display: grid;
@@ -899,4 +938,38 @@ input[type='file']::file-selector-button {
   font-size: var(--text-sm);
   font-weight: 560;
   cursor: pointer;
+}
+
+/* A short record with its initials in front and its state at the end. */
+.row.row--avatar {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 4px 14px;
+  align-items: center;
+}
+.row__end {
+  text-align: right;
+}
+
+/* Things to browse and pick from stand side by side; records to read stay in rows. */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+}
+.tiles > .row {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-sm);
+  min-height: 210px;
+  margin: 0;
+}
+.tiles > .row > :last-child {
+  margin-top: auto;
+  justify-content: flex-start;
+  text-align: left;
+}
+.person {
+  display: flex;
+  gap: 14px;
+  align-items: center;
 }

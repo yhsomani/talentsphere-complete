@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { usePageMeta } from '../hooks/usePageMeta.js';
+import { useAction } from '../hooks/useAction.js';
 import { useUnsavedChanges } from '../hooks/useUnsavedChanges.js';
 import { apiJson, errorMessage } from '../lib/api.js';
 import { useSession } from '../lib/SessionContext.js';
@@ -82,7 +83,8 @@ export const SettingsPage: React.FC = () => {
   const [baseline, setBaseline] = useState<Preferences | null>(null);
   const [draft, setDraft] = useState<Preferences | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const { run, isPending } = useAction();
+  const busy = isPending('save');
   const [saved, setSaved] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -113,36 +115,38 @@ export const SettingsPage: React.FC = () => {
     setSaved(null);
   };
 
-  const save = async (e: React.FormEvent) => {
+  const save = (e: React.FormEvent) => {
     e.preventDefault();
-    if (busy || !baseline || !draft) return;
-    setError(null);
-    setSaved(null);
-    // Send only what changed, so a stale tab cannot overwrite other settings.
-    const changes = Object.fromEntries(
-      PREFERENCE_KEYS.filter((key) => draft[key] !== baseline[key]).map((key) => [key, draft[key]])
-    );
-    if (Object.keys(changes).length === 0) {
-      setSaved('No changes to save.');
-      return;
-    }
-    setBusy(true);
-    try {
-      const { settings } = await apiJson<{ settings: Preferences }>('/api/v1/settings', {
-        method: 'PATCH',
-        body: JSON.stringify(changes),
-      });
-      setBaseline(settings);
-      setSaved('Settings saved.');
-    } catch (err) {
-      setError(errorMessage(err));
-      return;
-    } finally {
-      setBusy(false);
-    }
-    // Profile visibility is also stored on the profile, so refresh the session copy.
-    // refresh() never throws: its own failures land in session.error, not in this save's error.
-    await session.refresh();
+    void run('save', async () => {
+      if (!baseline || !draft) return;
+      setError(null);
+      setSaved(null);
+      // Send only what changed, so a stale tab cannot overwrite other settings.
+      const changes = Object.fromEntries(
+        PREFERENCE_KEYS.filter((key) => draft[key] !== baseline[key]).map((key) => [
+          key,
+          draft[key],
+        ])
+      );
+      if (Object.keys(changes).length === 0) {
+        setSaved('No changes to save.');
+        return;
+      }
+      try {
+        const { settings } = await apiJson<{ settings: Preferences }>('/api/v1/settings', {
+          method: 'PATCH',
+          body: JSON.stringify(changes),
+        });
+        setBaseline(settings);
+        setSaved('Settings saved.');
+      } catch (err) {
+        setError(errorMessage(err));
+        return;
+      }
+      // Profile visibility is also stored on the profile, so refresh the session copy.
+      // refresh() never throws: its own failures land in session.error, not in this save's error.
+      await session.refresh();
+    });
   };
 
   if (loadError) {

@@ -251,7 +251,8 @@ export function verifyCorporateEmailDomain(email: string, companyWebsiteOrDomain
   }
 
   const targetDomain = extractDomain(companyWebsiteOrDomain);
-  if (!targetDomain) return false;
+  // A bare top-level domain ("com") is nobody's own: it would match every address under it.
+  if (!targetDomain.includes('.')) return false;
 
   return emailDomain === targetDomain || emailDomain.endsWith(`.${targetDomain}`);
 }
@@ -494,7 +495,9 @@ export function resolveEmployerDomain(
   const named = [...organizations].filter((org) => normalize(org.name) === wanted);
   if (role.companyId && !named.some((org) => org.id === role.companyId)) return undefined;
   const domains = new Set(
-    named.flatMap((org) => (org.website ? [extractDomain(org.website)] : [])).filter(Boolean)
+    named
+      .flatMap((org) => (org.website ? [extractDomain(org.website)] : []))
+      .filter((domain) => domain.includes('.'))
   );
   return domains.size === 1 ? [...domains][0] : undefined;
 }

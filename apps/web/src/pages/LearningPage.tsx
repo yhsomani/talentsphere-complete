@@ -152,7 +152,11 @@ export const LearningPage: React.FC = () => {
         </Empty>
       )}
 
-      <ul className="rows rows--bare" aria-busy={fetching || undefined} data-testid="learning-list">
+      <ul
+        className="rows rows--bare tiles"
+        aria-busy={fetching || undefined}
+        data-testid="learning-list"
+      >
         {courses?.map((course) => (
           <li key={course.id} className="row row--side">
             <div className="row__main">

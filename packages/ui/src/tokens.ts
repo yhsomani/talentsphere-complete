@@ -46,6 +46,8 @@ export const colors = {
   action: {
     base: '#e5a035',
     hover: '#d6902a',
+    /** The middle strength in a bar chart; never the only sign of a value. */
+    soft: '#f0cb8f',
     /** Behind confirmed facts and selected options. */
     tint: '#faedd3',
     /** Text on `base` and `hover`. */

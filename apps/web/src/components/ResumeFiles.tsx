@@ -51,9 +51,10 @@ export const ResumeFiles: React.FC = () => {
   const [fileError, setFileError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
   const [confirming, setConfirming] = useState<StoredFile | null>(null);
-  const [removing, setRemoving] = useState(false);
   const [removeError, setRemoveError] = useState<string | null>(null);
   const downloads = useAction();
+  const removals = useAction();
+  const removing = removals.isPending('remove');
 
   const load = useCallback(async () => {
     try {
@@ -123,24 +124,22 @@ export const ResumeFiles: React.FC = () => {
     setConfirming(stored);
   };
 
-  const remove = async () => {
-    if (removing || !confirming) return;
-    const stored = confirming;
-    setError(null);
-    setDone(null);
-    setRemoveError(null);
-    setRemoving(true);
-    try {
-      await apiJson(`/api/v1/files/${stored.id}`, { method: 'DELETE' });
-      setFiles((current) => (current ?? []).filter((f) => f.id !== stored.id));
-      setConfirming(null);
-      setDone(`Deleted "${stored.name}".`);
-    } catch (err) {
-      setRemoveError(errorMessage(err));
-    } finally {
-      setRemoving(false);
-    }
-  };
+  const remove = () =>
+    removals.run('remove', async () => {
+      if (!confirming) return;
+      const stored = confirming;
+      setError(null);
+      setDone(null);
+      setRemoveError(null);
+      try {
+        await apiJson(`/api/v1/files/${stored.id}`, { method: 'DELETE' });
+        setFiles((current) => (current ?? []).filter((f) => f.id !== stored.id));
+        setConfirming(null);
+        setDone(`Deleted "${stored.name}".`);
+      } catch (err) {
+        setRemoveError(errorMessage(err));
+      }
+    });
 
   return (
     <Section title="Resume files" lead="Files you already have. Only you can download them." split>

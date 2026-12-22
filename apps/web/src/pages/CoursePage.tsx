@@ -175,7 +175,7 @@ export const CoursePage: React.FC = () => {
               </Button>
             </Notice>
           ) : (
-            <div className="formcol">
+            <div className="progress">
               <p data-testid="course-progress">
                 {completed.size} of {lessons.length} lessons complete ({percent}%)
               </p>
@@ -185,9 +185,9 @@ export const CoursePage: React.FC = () => {
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={percent}
-                className="score__bar"
+                className="bars__track"
               >
-                <span style={{ width: `${percent}%` }} />
+                <span data-strength="high" style={{ width: `${percent}%` }} />
               </div>
             </div>
           )}

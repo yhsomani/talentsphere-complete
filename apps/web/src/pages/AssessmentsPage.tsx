@@ -281,7 +281,7 @@ export const AssessmentsPage: React.FC = () => {
               Meanwhile, add the skills you have to your <Link to="/profile">profile</Link>.
             </Empty>
           )}
-          <ul className="rows rows--bare" data-testid="challenge-list">
+          <ul className="rows rows--bare tiles" data-testid="challenge-list">
             {challenges?.map((c) => (
               <li key={c.id} className="row row--side">
                 <div className="row__main">

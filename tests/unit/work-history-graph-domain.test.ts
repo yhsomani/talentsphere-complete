@@ -103,6 +103,7 @@ describe('Verified Work History Network & References Domain (F-162, F-94, F-84)'
       expect(verifyCorporateEmailDomain('alice@stripe.com', 'https://stripe.com')).toBe(true);
       expect(verifyCorporateEmailDomain('bob@eng.stripe.com', 'stripe.com')).toBe(true);
       expect(verifyCorporateEmailDomain('charlie@other.com', 'stripe.com')).toBe(false);
+      expect(verifyCorporateEmailDomain('anyone@anything.com', 'https://com')).toBe(false);
     });
 
     it('rejects disposable email addresses with validation error', () => {
