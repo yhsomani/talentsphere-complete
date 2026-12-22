@@ -93,7 +93,7 @@ test.describe('E2E: Skill Decay & Freshness Tracking (F-123, BR-225..BR-232, P-0
       data: {
         skillId: validSkillId,
         category: 'fast_changing',
-        verificationSource: 'challenge',
+        verificationSource: 'self_attestation',
       },
     });
 
@@ -157,7 +157,7 @@ test.describe('E2E: Skill Decay & Freshness Tracking (F-123, BR-225..BR-232, P-0
     expect(skillRecord.freshnessBand).toBe('fresh');
   });
 
-  test('candidate can re-verify a skill via self-attestation with 0.5x credit and assessment challenge with 100 restoration', async ({
+  test('candidate can re-verify a skill via self-attestation with 0.5x credit and cannot claim a challenge pass', async ({
     request,
   }) => {
     // 1. Re-verify via self_attestation (BR-229: 0.5x credit)
@@ -173,19 +173,19 @@ test.describe('E2E: Skill Decay & Freshness Tracking (F-123, BR-225..BR-232, P-0
     expect(selfBody.freshness.verificationSource).toBe('self_attestation');
     expect(selfBody.freshness.freshnessScore).toBe(100);
 
-    // 2. Re-verify via challenge (BR-228: restores to 100)
+    // 2. A client cannot claim a challenge pass; only the server records one
     const chalRes = await request.post(`${API_BASE}/skills/${validSkillId}/reverify`, {
       headers: { authorization: `Bearer ${candidateToken}` },
       data: {
         source: 'challenge',
       },
     });
-
-    expect(chalRes.status()).toBe(200);
-    const chalBody = await chalRes.json();
-    expect(chalBody.freshness.verificationSource).toBe('challenge');
-    expect(chalBody.freshness.freshnessScore).toBe(100);
-    expect(chalBody.freshness.freshnessBand).toBe('fresh');
+    expect(chalRes.status()).toBe(400);
+    const afterRes = await request.get(`${API_BASE}/skills/freshness/my`, {
+      headers: { authorization: `Bearer ${candidateToken}` },
+    });
+    const after = (await afterRes.json()).records.find((r: any) => r.skillId === validSkillId);
+    expect(after.verificationSource).toBe('self_attestation');
 
     // 3. Nightly batch recalculation simulation (BR-225): an operator action
     // (G-04) — a recruiter is refused, a platform admin may run it.

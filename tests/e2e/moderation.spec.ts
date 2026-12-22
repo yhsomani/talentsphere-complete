@@ -302,11 +302,27 @@ test.describe('E2E: Trust, Safety & Content Moderation (F-24, BR-34, BR-068, BR-
     const queueData = await queueRes.json();
     expect(queueData.total).toBeGreaterThanOrEqual(1);
 
-    // 3. Moderator upholds appeal and restores candidate profile
-    const reviewRes = await request.post(
+    // 3. Whoever made the decision cannot review its appeal (Q1-04).
+    const ownReviewRes = await request.post(
       `${API_BASE}/moderation/appeals/${activeAppealId}/review`,
       {
         headers: { authorization: `Bearer ${moderatorToken}` },
+        data: { decision: 'upheld', decisionNotes: 'Reviewing my own decision.' },
+      }
+    );
+    expect(ownReviewRes.status()).toBe(403);
+
+    // 4. A second moderator upholds the appeal and restores the candidate profile
+    const secondModeratorId = '00000000-0000-4000-a000-000000000078';
+    const secondModeratorToken = createSessionToken(
+      secondModeratorId,
+      'moderator2.e2e@talentsphere.internal',
+      ['moderator']
+    );
+    const reviewRes = await request.post(
+      `${API_BASE}/moderation/appeals/${activeAppealId}/review`,
+      {
+        headers: { authorization: `Bearer ${secondModeratorToken}` },
         data: {
           decision: 'upheld',
           decisionNotes:
@@ -317,6 +333,6 @@ test.describe('E2E: Trust, Safety & Content Moderation (F-24, BR-34, BR-068, BR-
     expect(reviewRes.status()).toBe(200);
     const reviewData = await reviewRes.json();
     expect(reviewData.appeal.status).toBe('upheld');
-    expect(reviewData.appeal.reviewedBy).toBe(moderatorId);
+    expect(reviewData.appeal.reviewedBy).toBe(secondModeratorId);
   });
 });

@@ -33,6 +33,8 @@ async function applyAndOffer(
     ['Make offer', 'Offer made'],
   ]) {
     await applicant.getByRole('button', { name: button }).click();
+    // An offer cannot be moved back, so the pipeline asks first.
+    if (button === 'Make offer') await recruiterPage.getByTestId('confirm-accept').click();
     await expect(applicant).toContainText(status);
   }
   return job;

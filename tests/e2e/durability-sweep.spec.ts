@@ -248,8 +248,8 @@ test('no everyday click writes to process memory', async ({ browser, request }) 
   await expect(page.getByTestId('export-done')).toBeVisible();
 
   await page.goto('/settings');
-  const activity = page.getByLabel('Show my activity');
-  await activity.setChecked(!(await activity.isChecked()));
+  const connections = page.getByLabel('Allow connection requests');
+  await connections.setChecked(!(await connections.isChecked()));
   await page.getByTestId('settings-save').click();
   await expect(page.getByTestId('settings-saved')).toBeVisible();
 

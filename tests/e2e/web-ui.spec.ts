@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { radius } from '../../packages/ui/src/index.js';
-import { publishJob, registerAccount, useSession } from './fixtures.js';
+import { createEmployer, publishJob, registerAccount, useSession } from './fixtures.js';
 import { ensureChallenge } from './content.js';
 
 const API_BASE = 'http://127.0.0.1:4000/api/v1';
@@ -221,6 +221,9 @@ test.describe('TalentSphere Web Shell & UI Experience (E-09, E-10, F-01, F-16)',
 
     await expect(alert).toBeVisible();
     await expect(alert).toContainText('Disposable');
+
+    // The employer is on the platform with the website the work email belongs to.
+    await createEmployer(request, 'Fraudulent Corp', 'https://verified-domain.com');
 
     // Submit a valid record with a work email: saved, but NOT verified — a
     // code goes to that mailbox and the record asks for it.

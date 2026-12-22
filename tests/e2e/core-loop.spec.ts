@@ -9,7 +9,7 @@
  * forward — and each side sees the other's actions.
  */
 import { test, expect, type Browser, type Page } from '@playwright/test';
-import { outbox } from './fixtures.js';
+import { createEmployer, outbox } from './fixtures.js';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -71,6 +71,7 @@ test('a candidate signs up and sees a dashboard about them, not a demo', async (
 });
 
 test('the candidate proves a role: work email code, then a reference', async ({ request }) => {
+  await createEmployer(request, 'Contoso', 'https://contoso.example');
   await candidate.goto('/evidence');
   await candidate.getByTestId('add-work-history-btn').click();
   await candidate.getByTestId('input-company').fill('Contoso');
@@ -118,6 +119,8 @@ test('the referee vouches from the emailed link, which then stops working', asyn
     await referee.getByTestId(`rating-${rating}-5`).check();
   }
   await referee.getByTestId('reference-submit').click();
+  // A reference cannot be changed once sent, so the page asks first.
+  await referee.getByTestId('confirm-accept').click();
   await expect(referee.getByTestId('reference-done')).toBeVisible();
 
   // Single use: opening the same link again is refused.
