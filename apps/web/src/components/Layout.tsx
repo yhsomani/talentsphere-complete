@@ -32,6 +32,25 @@ const useOnline = () => {
   return online;
 };
 
+/** True for a few seconds after a lost connection returns. */
+const useReconnected = (online: boolean) => {
+  const [reconnected, setReconnected] = useState(false);
+  const wasOffline = useRef(false);
+  useEffect(() => {
+    if (!online) {
+      wasOffline.current = true;
+      setReconnected(false);
+      return;
+    }
+    if (!wasOffline.current) return;
+    wasOffline.current = false;
+    setReconnected(true);
+    const timer = window.setTimeout(() => setReconnected(false), 6000);
+    return () => window.clearTimeout(timer);
+  }, [online]);
+  return reconnected;
+};
+
 /** One small read per page change, on focus, and after notifications are read. */
 const useUnreadCount = (enabled: boolean, pathname: string) => {
   const [unread, setUnread] = useState(0);
@@ -70,6 +89,7 @@ export const Layout: React.FC = () => {
   const navigationType = useNavigationType();
   const session = useSession();
   const online = useOnline();
+  const reconnected = useReconnected(online);
   const pwa = describePwaCapability(usePwaCapability());
   const [menuOpen, setMenuOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
@@ -341,6 +361,11 @@ export const Layout: React.FC = () => {
       {!online && (
         <div className="offline" role="status">
           You are offline. Pages and changes will not load or save until you reconnect.
+        </div>
+      )}
+      {reconnected && (
+        <div className="offline" role="status" data-testid="back-online">
+          You are back online.
         </div>
       )}
 

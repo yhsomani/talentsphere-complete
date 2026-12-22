@@ -239,6 +239,12 @@
 .tabs a:focus-visible {
   outline-offset: -3px;
 }
+.tabs a:hover {
+  background: var(--surface-inset);
+}
+.tabs a:active {
+  background: var(--action-tint);
+}
 
 .main {
   flex: 1;
@@ -433,7 +439,8 @@
     padding-left: 48px;
     padding-right: 48px;
   }
-  html {
+  /* Only the signed-in shell loses its top bar here. */
+  html:has(.shell--work) {
     scroll-padding: 24px 0;
   }
 }

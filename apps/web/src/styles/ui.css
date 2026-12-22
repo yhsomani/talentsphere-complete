@@ -323,6 +323,36 @@
   border-color: transparent;
   color: var(--action-hover);
 }
+/* Pressed: the control answers the finger before any request does. */
+.btn:not(:disabled, [aria-disabled='true']):active,
+.icon-btn:not([aria-disabled='true']):active,
+.segments button:active {
+  transform: translateY(1px);
+  filter: brightness(0.93);
+}
+.btn,
+.icon-btn {
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    transform 80ms ease;
+}
+.check:hover {
+  background: var(--surface-inset);
+}
+.modal-close[aria-disabled='true'] {
+  color: var(--ink-muted);
+  cursor: not-allowed;
+}
+.modal-discard {
+  padding: var(--space-md);
+  border-top: 1px solid var(--line-control);
+  background: var(--flag-tint);
+}
+.modal-discard p {
+  margin: 0 0 var(--space-sm);
+  color: var(--ink-strong);
+}
 .btn--sm {
   min-height: 34px;
   padding: 5px 11px;

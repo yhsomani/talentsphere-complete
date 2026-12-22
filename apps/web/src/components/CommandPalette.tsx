@@ -52,6 +52,12 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onOpenChan
     input.current?.focus();
   }, [open]);
 
+  // Arrowing past the visible part of the list brings the option into view.
+  useEffect(() => {
+    if (open)
+      document.getElementById(`command-option-${active}`)?.scrollIntoView({ block: 'nearest' });
+  }, [open, active]);
+
   if (!open) return null;
 
   const choose = (item: CommandItem | undefined) => {
