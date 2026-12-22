@@ -130,3 +130,20 @@ export async function outbox(request: APIRequestContext, kind: string) {
     .filter((j: { type: string }) => j.type === kind)
     .map((j: { payload: Record<string, any> }) => j.payload);
 }
+
+/**
+ * A company with this name and website. A work email verifies a role only when
+ * an organization of the role's company name has a website on that domain.
+ */
+export async function createEmployer(
+  request: APIRequestContext,
+  name: string,
+  website: string
+): Promise<void> {
+  const owner = await registerAccount(request, 'employer', 'recruiter');
+  const res = await request.post(`${API_BASE}/organizations`, {
+    headers: { authorization: `Bearer ${owner.token}` },
+    data: { name, slug: `employer-${Math.random().toString(36).slice(2, 10)}`, website },
+  });
+  expect(res.status()).toBe(201);
+}

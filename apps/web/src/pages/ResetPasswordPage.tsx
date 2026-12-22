@@ -35,7 +35,10 @@ export const ResetPasswordPage: React.FC = () => {
     if (next.length < 8) errors.next = 'Use at least 8 characters.';
     if (confirm !== next) errors.confirm = 'The two passwords do not match.';
     setFieldErrors(errors);
-    if (Object.keys(errors).length > 0) return;
+    if (Object.keys(errors).length > 0) {
+      document.getElementById(errors.next ? 'reset-new' : 'reset-confirm')?.focus();
+      return;
+    }
     setBusy(true);
     try {
       await apiJson('/api/v1/auth/password-reset/confirm', {
@@ -51,8 +54,10 @@ export const ResetPasswordPage: React.FC = () => {
           ? (err.details as { field?: string } | undefined)?.field
           : undefined;
       if (field === 'token') setLinkProblem(errorMessage(err));
-      else if (field === 'newPassword') setFieldErrors({ next: errorMessage(err) });
-      else setError(errorMessage(err));
+      else if (field === 'newPassword') {
+        setFieldErrors({ next: errorMessage(err) });
+        document.getElementById('reset-new')?.focus();
+      } else setError(errorMessage(err));
     } finally {
       setBusy(false);
     }
@@ -61,7 +66,7 @@ export const ResetPasswordPage: React.FC = () => {
   return (
     <Page title="Choose a new password" width="form">
       {done ? (
-        <Notice tone="success" data-testid="reset-done">
+        <Notice tone="success" takeFocus data-testid="reset-done">
           Password reset. You have been signed out everywhere.{' '}
           <Link to="/login" data-testid="reset-sign-in">
             Sign in with your new password

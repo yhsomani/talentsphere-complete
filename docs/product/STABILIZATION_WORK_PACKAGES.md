@@ -57,7 +57,7 @@ Main advanced to `2ad1143bb934a65b482263ab1faca51738b447d6` through the document
 - Agent governance validation completed successfully on this SHA: [run 50667812603](https://github.com/yhsomani/talentsphere-complete/actions/runs/50667812603).
 - Main CI [run 50667812511](https://github.com/yhsomani/talentsphere-complete/actions/runs/50667812511) was still `in_progress` when queried. Do not report this baseline as a full CI pass.
 - The GitHub branch API still reports `main` as `protected: false`. WP-01 remains blocked until the owner/admin configures and verifies the Main ruleset.
-- The tracked documentation tree contains 223 files under `docs/` (205 Markdown/MDX) and 242 Markdown/MDX files repository-wide; the exact method is in [DOCUMENTATION_INVENTORY.md](../governance/DOCUMENTATION_INVENTORY.md).
+- The tracked documentation tree contains 223 files under `docs/` (205 Markdown/MDX) and 242 Markdown/MDX files repository-wide; the exact method is in [DOCUMENTATION_INVENTORY.md](../history/consolidated-2026-12/DOCUMENTATION_INVENTORY.md).
 
 This refresh changes no approved feature/journey scope, business rules, database migrations, production configuration or deployment state. PRD §8 remains in stabilization mode; the exact owner-approved GA F-ID/J-ID list had not been recorded at that time (it was approved on 2026-12-22, §3.5). CI and documentation checks do not close the owner-controlled staging, legal, database-rehearsal, provider-delivery, restore or independent-review gates.
 

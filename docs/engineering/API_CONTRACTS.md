@@ -185,7 +185,11 @@ Paths have the `/api/v1` prefix. Each row names the requirement it comes from.
 | `PATCH /resumes/:id`, `DELETE /resumes/exports/:exportId`, `PATCH` and `DELETE /portfolio/projects/:id`, `POST /skills/freshness`, `POST /skills/:skillId/reverify` | 409 `CONFLICT` (`reason: concurrent_modification`) | Another write to the same record is in flight; reload and retry (GAP-212, `RecordWriteGuard`) |
 | `POST /skills/freshness/refresh-all` | 200 `{ message, skipped }` | `skipped` counts records left alone because a write to them was in flight; run it again to include them (GAP-212) |
 | `POST /jobs/:id/apply` | 422 `INVALID_STATE_TRANSITION` | An attached evidence record is revoked or expired (AMD-19) |
-| `PUT /jobs/:jobId/draft` | 422 `INVALID_STATE_TRANSITION` | The candidate already has an active application to the job (not rejected, withdrawn or expired), so its draft is closed, also when no draft row exists yet; the same answer as editing a submitted draft (GAP-268) |
+| `PUT /jobs/:jobId/draft` | 422 `INVALID_STATE_TRANSITION` | The candidate already has an active application to the job (not rejected, withdrawn or expired), so its draft is closed, also when no draft row exists yet (GAP-268). Once no application is open, the first save replaces the submitted draft with a new one at version 1, without the content already sent (ADR-051, GAP-300; the `PUT` handler in `application-draft-routes.ts`) |
+| `POST /skills/freshness`, `POST /skills/:skillId/reverify` | 400 `VALIDATION_FAILED` | A verification source other than `self_attestation`. A client cannot set the verification date; registering a skill already held re-verifies it (`RegisterSkillFreshnessInputSchema`, `ReverifySkillInputSchema`, `skill-freshness-routes.ts`) |
+| `POST /threads`, `POST /threads/:id/messages` | 403 `FORBIDDEN` | The recipient's message preference refuses the sender (`assertRecipientAcceptsMessages`). Not applied while an application between the two is open (not rejected, withdrawn or expired), to a retry of an already stored `clientMessageId`, or to opening an existing thread without a message. One message for every preference |
+| `PATCH /moderation/reports/:id/status`, `POST /moderation/reports/:id/resolve` | 403 `FORBIDDEN` | The moderator filed the report, or it is about them or their content; for a job, they may manage the hiring team's jobs (`assertNotOwnModerationCase`, `isModerationSubject`) |
+| `POST /moderation/appeals/:id/review` | 403 `FORBIDDEN` | The same own-case rule; the reviewer is the appellant or resolved the report; or anyone but a `platform_admin` upholds an appeal against a ban (`assertMayDecideAppeal`) |
 | `GET /evidence/:id`, `GET /evidence/subject/:subjectId` | 200 / 403 / 404 unchanged | Non-owners other than admins get the record without its internal metadata (K-03) |
 | `POST /notifications/mark-read` | 422 `VALIDATION_FAILED` | Neither `"all": true` nor a non-empty `notificationIds` (e.g. `{}`) (AMD-20) |
 | `POST /connections/request` | 403 | The recipient's stored `allowConnectionRequests` is false (AMD-26). Reading it never creates the recipient's settings (K-11) |
@@ -194,6 +198,7 @@ Paths have the `/api/v1` prefix. Each row names the requirement it comes from.
 | `POST /analytics/events` | 413 / 422 / 429 | Body over 64 KB; metadata with over 30 keys, a key over 64 characters, depth over 4, over 4 KB after sanitising, a secret-looking key or a bearer-token value (longer strings and arrays are cut, not refused) (AMD-11, K-06); over 60 per minute |
 | `POST /candidates/work-history/:id/verify-email` (no code) | 429 / 503 | 429 inside the 60 s cooldown for that role, or over 5 per account per hour or 10 per address per day (AMD-06). 503 if delivery is not configured in production/staging, or the email job could not be queued; in that case the new code is discarded, the budget is returned and an immediate retry is accepted (K-05) |
 | `POST /candidates/work-history/:id/verify-email` | 409 `CONFLICT` | The address is a live referee on one of the candidate's roles (K-01) |
+| `POST /candidates/work-history/:id/verify-email` (with or without a code) | 422 `VALIDATION_FAILED` | The email domain does not match the website of the organization carrying the role's company name. No such website, organizations of that name with different domains, or a `companyId` of another name: the role cannot be verified by email (`resolveEmployerDomain`, `assertCorporateEmailEligible`) |
 | `POST /candidates/work-history/:id/references/request` | 409 `CONFLICT` | The referee is the candidate's account email or this role's work email, another of the candidate's own addresses, or already asked on this role and the request is still live (AMD-21, K-01). A request whose link expired, or a declined one, can be asked again (K-02) |
 | `POST /candidates/work-history/:id/references/request` | 429 / 503 | Over 10 per account per hour (AMD-06). 503 if delivery is not configured or the invitation could not be queued; the stored request is removed and the budget is returned, so a retry is accepted (K-02, K-05) |
 | `POST /alumni/affiliations/:id/verify` | 422 | The `email_domain` method while account emails are unverified. Creating an affiliation with a matching domain no longer auto-verifies it (stays `unverified`, 201) (AMD-03) |
@@ -203,7 +208,10 @@ Paths have the `/api/v1` prefix. Each row names the requirement it comes from.
 
 Unchanged codes on changed routes: public employer reviews no longer include
 `reviewerId` for other readers (K-04); erasure also clears the caller's
-in-memory records (K-12). Neither changes a status code.
+in-memory records (K-12). Neither changes a status code. The data export
+(`POST /settings/export`) and the candidate's own transition response
+(`POST /applications/:id/transition`) carry applications without
+`rejectionReason` (`applicationForCandidate`).
 
 ## Complete static endpoint index
 

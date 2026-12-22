@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { AuthFrame } from '../components/AuthFrame.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { CSRF_HEADER, forgetSessionEnded, peekSessionEnded, storeSession } from '../lib/session.js';
 import { apiErrorFromResponse, requestFailureMessage } from '../lib/api.js';
@@ -37,6 +38,11 @@ export const LoginPage: React.FC = () => {
   // would both pass a `loading` check. A ref is set synchronously.
   const inFlight = useRef(false);
 
+  const invalid = (field: 'email' | 'password', message: string) => {
+    setError({ message, field });
+    document.getElementById(`login-${field}`)?.focus();
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (inFlight.current) return;
@@ -45,16 +51,19 @@ export const LoginPage: React.FC = () => {
 
     // Validation
     if (!email.trim() || !email.includes('@')) {
-      setError({ message: 'Please enter a valid email address.', field: 'email' });
+      invalid('email', 'Please enter a valid email address.');
       return;
     }
     if (!password) {
-      setError({ message: 'Enter your password.', field: 'password' });
+      invalid('password', 'Enter your password.');
       return;
     }
 
     inFlight.current = true;
     setLoading(true);
+    // Stays true through the short delay before the next page, so a second
+    // press cannot sign in again.
+    let signedIn = false;
 
     try {
       let res: Response;
@@ -94,6 +103,7 @@ export const LoginPage: React.FC = () => {
         return;
       }
       storeSession(data.user);
+      signedIn = true;
 
       setSuccess(true);
       setTimeout(() => {
@@ -105,69 +115,73 @@ export const LoginPage: React.FC = () => {
       // A 2xx whose body is not JSON (a proxy error page): not a credentials problem.
       setError({ message: 'TalentSphere sent an unexpected response. Try again in a moment.' });
     } finally {
-      inFlight.current = false;
-      setLoading(false);
+      if (!signedIn) {
+        inFlight.current = false;
+        setLoading(false);
+      }
     }
   };
 
   return (
-    <Page title="Sign in to TalentSphere" width="form">
-      <div className="stack">
-        {sessionEnded && <Notice data-testid="login-session-ended">{sessionEnded}</Notice>}
-        {error && (
-          <Notice tone="error" id="login-error" data-testid="login-error">
-            {error.message}
-          </Notice>
-        )}
-        {success && (
-          <Notice tone="success" data-testid="login-success">
-            Signed in. Opening your account…
-          </Notice>
-        )}
-        <form onSubmit={handleSubmit} data-testid="login-form">
-          <Input
-            id="login-email"
-            label="Email address"
-            type="email"
-            name="email"
-            required
-            autoComplete="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            aria-invalid={error?.field === 'email' || undefined}
-            aria-describedby={error?.field === 'email' ? 'login-error' : undefined}
-            data-testid="login-email"
-          />
-          <Input
-            id="login-password"
-            label="Password"
-            type="password"
-            name="password"
-            required
-            autoComplete="current-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            aria-invalid={error?.field === 'password' || undefined}
-            aria-describedby={error?.field === 'password' ? 'login-error' : undefined}
-            data-testid="login-password"
-          />
-          <div className="spread">
-            <Button type="submit" variant="primary" loading={loading} data-testid="login-submit">
-              {loading ? 'Signing in…' : 'Sign in'}
-            </Button>
-            <Link to="/forgot-password" className="tap" data-testid="login-forgot-link">
-              Forgot password?
+    <AuthFrame>
+      <Page title="Sign in to TalentSphere" width="form">
+        <div className="stack">
+          {sessionEnded && <Notice data-testid="login-session-ended">{sessionEnded}</Notice>}
+          {error && (
+            <Notice tone="error" id="login-error" data-testid="login-error">
+              {error.message}
+            </Notice>
+          )}
+          {success && (
+            <Notice tone="success" data-testid="login-success">
+              Signed in. Opening your account…
+            </Notice>
+          )}
+          <form onSubmit={handleSubmit} data-testid="login-form">
+            <Input
+              id="login-email"
+              label="Email address"
+              type="email"
+              name="email"
+              required
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              aria-invalid={error?.field === 'email' || undefined}
+              aria-describedby={error?.field === 'email' ? 'login-error' : undefined}
+              data-testid="login-email"
+            />
+            <Input
+              id="login-password"
+              label="Password"
+              type="password"
+              name="password"
+              required
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              aria-invalid={error?.field === 'password' || undefined}
+              aria-describedby={error?.field === 'password' ? 'login-error' : undefined}
+              data-testid="login-password"
+            />
+            <div className="spread">
+              <Button type="submit" variant="primary" loading={loading} data-testid="login-submit">
+                {loading ? 'Signing in…' : 'Sign in'}
+              </Button>
+              <Link to="/forgot-password" className="tap" data-testid="login-forgot-link">
+                Forgot password?
+              </Link>
+            </div>
+          </form>
+          <hr />
+          <p>
+            New to TalentSphere?{' '}
+            <Link to="/signup" data-testid="login-signup-link">
+              Create an account
             </Link>
-          </div>
-        </form>
-        <hr />
-        <p>
-          New to TalentSphere?{' '}
-          <Link to="/signup" data-testid="login-signup-link">
-            Create an account
-          </Link>
-        </p>
-      </div>
-    </Page>
+          </p>
+        </div>
+      </Page>
+    </AuthFrame>
   );
 };

@@ -1208,18 +1208,15 @@ export type CreateFeedbackTemplateInput = z.infer<typeof CreateFeedbackTemplateI
 export const RegisterSkillFreshnessInputSchema = z.object({
   skillId: z.string().min(1).max(100),
   category: z.enum(['fast_changing', 'moderate', 'stable', 'foundational']).default('moderate'),
-  lastVerifiedAt: z.string().datetime().optional(),
-  verificationSource: z
-    .enum(['challenge', 'course', 'certification', 'evidence', 'self_attestation'])
-    .default('evidence'),
+  // A client can only vouch for itself. Challenge, course, certification and
+  // evidence sources, and the verification date, are the server's to set.
+  verificationSource: z.enum(['self_attestation']).default('self_attestation'),
 });
 
 export type RegisterSkillFreshnessInput = z.infer<typeof RegisterSkillFreshnessInputSchema>;
 
 export const ReverifySkillInputSchema = z.object({
-  source: z
-    .enum(['challenge', 'course', 'certification', 'evidence', 'self_attestation'])
-    .default('self_attestation'),
+  source: z.enum(['self_attestation']).default('self_attestation'),
 });
 
 export type ReverifySkillInput = z.infer<typeof ReverifySkillInputSchema>;

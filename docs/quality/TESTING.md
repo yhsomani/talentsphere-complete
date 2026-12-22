@@ -77,8 +77,8 @@ remain outstanding; documentation edits do not require Reticle.
 ## Documentation checks and read-only alternatives
 
 For the 2026-10-23 documentation pass, current checks and limitations are recorded
-in [the coverage inventory](../system-model/01-inventory-and-coverage.md).
-The historical counts above and the [system-model test record](../system-model/03-conflicts-conditions-audit.md#system-model-05--audit-traceability-sample-and-limits)
+in [the coverage inventory](../history/consolidated-2026-12/system-model/01-inventory-and-coverage.md).
+The historical counts above and the [system-model test record](../history/consolidated-2026-12/system-model/03-conflicts-conditions-audit.md#system-model-05--audit-traceability-sample-and-limits)
 were not rerun as application acceptance.
 
 The root `typecheck` runs `tsc -b`, which emits protected files. A per-project

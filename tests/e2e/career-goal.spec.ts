@@ -54,6 +54,7 @@ test('sets a goal, shows the gaps with next steps, and clears it', async ({ page
   await expect(page.getByTestId('goal-skill')).toHaveCount(2);
 
   await page.getByTestId('goal-clear').click();
+  await page.getByTestId('confirm-accept').click();
   await expect(page.getByTestId('goal-plan')).toHaveCount(0);
   await expect(page.getByTestId('goal-title')).toHaveValue('');
 });

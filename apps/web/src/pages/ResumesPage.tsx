@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { usePageMeta } from '../hooks/usePageMeta.js';
-import { apiJson, errorMessage } from '../lib/api.js';
+import { ApiError, apiJson, errorMessage } from '../lib/api.js';
 import { ResumeFiles } from '../components/ResumeFiles.js';
 import {
   Button,
@@ -35,6 +35,26 @@ const TEMPLATE_OPTIONS: ReadonlyArray<{ value: Template; label: string }> = [
   { value: 'technical', label: 'Technical' },
 ];
 
+/** The API names the field it refused: mark that one and put the cursor there. */
+/** The end of each field's id: the create form and the edit dialog add their prefix. */
+const FIELD_IDS: Record<string, string> = {
+  title: 'title',
+  headline: 'headline',
+  summary: 'summary',
+  contactEmail: 'contact-email',
+};
+
+/** The field the API refused, if it named one that these forms show. */
+const refusedField = (err: unknown): { field: string; message: string } | null => {
+  const issue =
+    err instanceof ApiError && Array.isArray(err.details)
+      ? (err.details[0] as { path?: string; message?: string } | undefined)
+      : undefined;
+  return issue?.path && issue.message && FIELD_IDS[issue.path]
+    ? { field: issue.path, message: issue.message }
+    : null;
+};
+
 const EMPTY_FORM = {
   title: '',
   template: 'modern' as Template,
@@ -44,6 +64,7 @@ const EMPTY_FORM = {
 };
 
 type ResumeForm = typeof EMPTY_FORM;
+const FIELDS = Object.keys(EMPTY_FORM) as Array<keyof ResumeForm>;
 
 /** The same five fields for a new resume and for editing one. */
 const ResumeFields: React.FC<{
@@ -52,9 +73,9 @@ const ResumeFields: React.FC<{
   onChange: <K extends keyof ResumeForm>(key: K, value: ResumeForm[K]) => void;
   /** A new resume without a title gets one from the API. */
   titleOptional?: boolean;
-  titleError?: string;
-  emailError?: string;
-}> = ({ idPrefix, form, onChange, titleOptional, titleError, emailError }) => (
+  /** What is wrong with a field, shown beside it. */
+  errorFor: (field: string) => string | undefined;
+}> = ({ idPrefix, form, onChange, titleOptional, errorFor }) => (
   <>
     <Input
       id={`${idPrefix}-title`}
@@ -62,7 +83,7 @@ const ResumeFields: React.FC<{
       optional={titleOptional}
       value={form.title}
       maxLength={255}
-      error={titleError}
+      error={errorFor('title')}
       onChange={(e) => onChange('title', e.target.value)}
       data-testid={`${idPrefix}-title`}
     />
@@ -80,6 +101,7 @@ const ResumeFields: React.FC<{
       optional
       value={form.headline}
       maxLength={255}
+      error={errorFor('headline')}
       onChange={(e) => onChange('headline', e.target.value)}
       data-testid={`${idPrefix}-headline`}
     />
@@ -90,6 +112,7 @@ const ResumeFields: React.FC<{
       value={form.summary}
       maxLength={5000}
       rows={4}
+      error={errorFor('summary')}
       onChange={(e) => onChange('summary', e.target.value)}
       data-testid={`${idPrefix}-summary`}
     />
@@ -99,7 +122,7 @@ const ResumeFields: React.FC<{
       optional
       type="email"
       value={form.contactEmail}
-      error={emailError}
+      error={errorFor('contactEmail')}
       onChange={(e) => onChange('contactEmail', e.target.value)}
       data-testid={`${idPrefix}-contact-email`}
     />
@@ -112,35 +135,41 @@ const EditResume: React.FC<{
   onClose: () => void;
   onSaved: (resume: Resume) => void;
 }> = ({ resume, onClose, onSaved }) => {
-  const [form, setForm] = useState<ResumeForm>({
+  const [stored] = useState<ResumeForm>({
     title: resume.title,
     template: resume.template,
     headline: resume.headline ?? '',
     summary: resume.summary ?? '',
     contactEmail: resume.contactEmail ?? '',
   });
+  const [form, setForm] = useState(stored);
+  const dirty = FIELDS.some((key) => form[key] !== stored[key]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [problems, setProblems] = useState<{ title?: string; email?: string }>({});
+  const [problems, setProblems] = useState<Record<string, string | undefined>>({});
+
+  // Two clicks in one instant both see `busy` as false; this they share.
+  const sending = useRef(false);
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (busy) return;
+    if (sending.current) return;
     setError(null);
     const contactEmail = form.contactEmail.trim();
     const found = {
       title: form.title.trim() ? undefined : 'Enter a title.',
       // The API takes a valid address or nothing, and "nothing" keeps the old one.
-      email:
+      contactEmail:
         resume.contactEmail && !contactEmail
           ? 'This address can be changed but not removed. Enter an email address.'
           : undefined,
     };
     setProblems(found);
-    if (found.title || found.email) {
+    if (found.title || found.contactEmail) {
       document.getElementById(`resume-edit-${found.title ? 'title' : 'contact-email'}`)?.focus();
       return;
     }
+    sending.current = true;
     setBusy(true);
     try {
       const res = await apiJson<{ resume: Resume }>(`/api/v1/resumes/${resume.id}`, {
@@ -156,19 +185,27 @@ const EditResume: React.FC<{
       onSaved(res.resume);
     } catch (err) {
       setError(errorMessage(err));
+      const refused = refusedField(err);
+      if (refused) {
+        setProblems({ [refused.field]: refused.message });
+        document.getElementById(`resume-edit-${FIELD_IDS[refused.field]}`)?.focus();
+      }
+      sending.current = false;
       setBusy(false);
     }
   };
 
   return (
-    <Modal isOpen onClose={onClose} busy={busy} title="Edit resume">
+    <Modal isOpen onClose={onClose} busy={busy} dirty={dirty} title="Edit resume">
       <form onSubmit={save} noValidate data-testid="resume-edit-form">
         <ResumeFields
           idPrefix="resume-edit"
           form={form}
-          onChange={(key, value) => setForm((current) => ({ ...current, [key]: value }))}
-          titleError={problems.title}
-          emailError={problems.email}
+          onChange={(key, value) => {
+            setForm((current) => ({ ...current, [key]: value }));
+            setProblems((current) => ({ ...current, [key]: undefined }));
+          }}
+          errorFor={(field) => problems[field]}
         />
         {error && (
           <Notice tone="error" className="gap-below" data-testid="resume-edit-error">
@@ -198,30 +235,40 @@ export const ResumesPage: React.FC = () => {
   const [created, setCreated] = useState<string | null>(null);
   const [editing, setEditing] = useState<Resume | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
+  const [fieldError, setFieldError] = useState<{ field: string; message: string } | null>(null);
+  const fieldMessage = (field: string) =>
+    fieldError?.field === field ? fieldError.message : undefined;
+
+  const load = useCallback(async () => {
+    try {
+      const { resumes: list } = await apiJson<{ resumes: Resume[] }>('/api/v1/resumes');
+      // The retry button is about to go: keep focus in the page.
+      if (document.activeElement?.closest('[data-testid="load-error-retry"]')) {
+        document.getElementById('main-content')?.focus();
+      }
+      setResumes(list);
+      setLoadError(null);
+    } catch (err) {
+      setLoadError(errorMessage(err));
+    }
+  }, []);
 
   useEffect(() => {
-    let active = true;
-    apiJson<{ resumes: Resume[] }>('/api/v1/resumes')
-      .then(({ resumes: list }) => {
-        if (active) setResumes(list);
-      })
-      .catch((err) => {
-        if (active) setLoadError(errorMessage(err));
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
+    void load();
+  }, [load]);
 
   const set = <K extends keyof typeof EMPTY_FORM>(key: K, value: (typeof EMPTY_FORM)[K]) => {
     setForm((current) => ({ ...current, [key]: value }));
     setCreated(null);
+    if (fieldError?.field === key) setFieldError(null);
   };
 
+  const sending = useRef(false);
   const create = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (busy) return;
+    if (sending.current) return;
     setError(null);
+    setFieldError(null);
     setCreated(null);
     // Optional fields are sent only when filled, so the API's format checks
     // never see an empty string.
@@ -230,6 +277,7 @@ export const ResumesPage: React.FC = () => {
     if (form.headline.trim()) body.headline = form.headline.trim();
     if (form.summary.trim()) body.summary = form.summary.trim();
     if (form.contactEmail.trim()) body.contactEmail = form.contactEmail.trim();
+    sending.current = true;
     setBusy(true);
     try {
       const { resume } = await apiJson<{ resume: Resume }>('/api/v1/resumes', {
@@ -241,7 +289,13 @@ export const ResumesPage: React.FC = () => {
       setCreated(`Created “${resume.title}”.`);
     } catch (err) {
       setError(errorMessage(err));
+      const refused = refusedField(err);
+      if (refused) {
+        setFieldError(refused);
+        document.getElementById(`resume-${FIELD_IDS[refused.field]}`)?.focus();
+      }
     } finally {
+      sending.current = false;
       setBusy(false);
     }
   };
@@ -249,7 +303,7 @@ export const ResumesPage: React.FC = () => {
   return (
     <Page title="Resumes" lead="Build a resume here, or keep a file you already have.">
       <Section title="Your resumes" headingId="resume-list-heading" split first>
-        {loadError && <LoadError message={loadError} />}
+        {loadError && <LoadError message={loadError} onRetry={load} />}
         {!loadError && resumes === null && <Loading label="Loading your resumes…" rows={1} />}
         {resumes?.length === 0 && (
           <p data-testid="resume-empty">No resumes yet. Create one below.</p>
@@ -265,6 +319,7 @@ export const ResumesPage: React.FC = () => {
                   aria-label={`Edit ${resume.title}`}
                   onClick={() => {
                     setSaved(null);
+                    setCreated(null);
                     setEditing(resume);
                   }}
                 >
@@ -302,14 +357,20 @@ export const ResumesPage: React.FC = () => {
 
       <Section title="New resume" lead="Each one keeps its own template." split>
         <form onSubmit={create} noValidate className="formcol">
-          <ResumeFields idPrefix="resume" form={form} onChange={set} titleOptional />
+          <ResumeFields
+            idPrefix="resume"
+            form={form}
+            onChange={set}
+            titleOptional
+            errorFor={fieldMessage}
+          />
           {error && (
             <Notice tone="error" className="gap-below" data-testid="resume-error">
               {error}
             </Notice>
           )}
           {created && (
-            <Notice tone="success" className="gap-below" data-testid="resume-created">
+            <Notice tone="success" takeFocus className="gap-below" data-testid="resume-created">
               {created}
             </Notice>
           )}

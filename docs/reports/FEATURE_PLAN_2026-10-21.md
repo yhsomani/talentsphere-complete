@@ -1,6 +1,6 @@
 # Dependency-aware delivery roadmap — 2026-10-21
 
-> Historical report: findings, counts and executed checks below belong to the recorded revision/session. Current source references and inspection limits are in [the implementation inventory](../system-model/01-inventory-and-coverage.md). No historical pass is a fresh release certification.
+> Historical report: findings, counts and executed checks below belong to the recorded revision/session. Current source references and inspection limits are in [the implementation inventory](../history/consolidated-2026-12/system-model/01-inventory-and-coverage.md). No historical pass is a fresh release certification.
 
 ## G. Product backlog and proposed release scope
 

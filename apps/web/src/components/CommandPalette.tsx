@@ -13,7 +13,7 @@ interface CommandPaletteProps {
 }
 
 /**
- * Go to a page by name (F-20): the rail button, Ctrl+K or Cmd+K opens it,
+ * Go to a page by name (F-20): the search button in the bar, Ctrl+K or Cmd+K opens it,
  * typing filters, arrows move, Enter opens, Escape closes and gives focus back.
  */
 export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onOpenChange, items }) => {
@@ -51,6 +51,12 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onOpenChan
     setActive(0);
     input.current?.focus();
   }, [open]);
+
+  // Arrowing past the visible part of the list brings the option into view.
+  useEffect(() => {
+    if (open)
+      document.getElementById(`command-option-${active}`)?.scrollIntoView({ block: 'nearest' });
+  }, [open, active]);
 
   if (!open) return null;
 

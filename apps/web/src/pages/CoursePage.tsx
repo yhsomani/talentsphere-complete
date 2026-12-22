@@ -1,5 +1,6 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { useAction } from '../hooks/useAction.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { ApiError, apiJson, errorMessage } from '../lib/api.js';
 import type { CourseLesson, CourseModule } from '../lib/course.js';
@@ -38,18 +39,24 @@ export const CoursePage: React.FC = () => {
   const [notFound, setNotFound] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const { run, isPending } = useAction();
+  const enrolling = isPending('enroll');
+  const [justEnrolled, setJustEnrolled] = useState<string | null>(null);
+  // Set when a lesson was just completed: announced, and focus moves to the lesson now shown.
+  const [completedNote, setCompletedNote] = useState('');
+  const lessonHeading = useRef<HTMLHeadingElement>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   usePageMeta(course?.title ?? 'Course', 'Work through the lessons of this course.');
 
+  // The error stays up, with its button busy, until a retry answers.
   const load = useCallback(async () => {
-    setLoadError(null);
-    setNotFound(false);
     try {
       const [detail, prog] = await Promise.all([
         apiJson<{ course: CourseDetail }>(`/api/v1/courses/${encodeURIComponent(id)}`),
         apiJson<Progress>(`/api/v1/courses/${encodeURIComponent(id)}/progress`),
       ]);
+      setLoadError(null);
+      setNotFound(false);
       setCourse(detail.course);
       setProgress(prog);
       setSelectedId(
@@ -65,8 +72,17 @@ export const CoursePage: React.FC = () => {
 
   useEffect(() => {
     setSelectedId(null);
+    setCourse(null);
+    setLoadError(null);
+    setNotFound(false);
+    setJustEnrolled(null);
+    setCompletedNote('');
     void load();
   }, [load]);
+
+  useEffect(() => {
+    if (completedNote) lessonHeading.current?.focus();
+  }, [completedNote, selectedId]);
 
   const refreshProgress = async () => {
     const prog = await apiJson<Progress>(`/api/v1/courses/${encodeURIComponent(id)}/progress`);
@@ -74,34 +90,32 @@ export const CoursePage: React.FC = () => {
     return prog;
   };
 
-  const enroll = async () => {
-    if (busy || !course) return;
-    setBusy(true);
-    setActionError(null);
-    try {
-      await apiJson(`/api/v1/courses/${course.id}/enroll`, { method: 'POST' });
-      await refreshProgress();
-    } catch (err) {
-      setActionError(errorMessage(err));
-    } finally {
-      setBusy(false);
-    }
-  };
+  const enroll = () =>
+    run('enroll', async () => {
+      if (!course) return;
+      setActionError(null);
+      try {
+        await apiJson(`/api/v1/courses/${course.id}/enroll`, { method: 'POST' });
+        await refreshProgress();
+        setJustEnrolled('You are enrolled. Your progress is tracked from here.');
+      } catch (err) {
+        setActionError(errorMessage(err));
+      }
+    });
 
-  const complete = async (lesson: CourseLesson) => {
-    if (busy || !course) return;
-    setBusy(true);
-    setActionError(null);
-    try {
-      await apiJson(`/api/v1/lessons/${lesson.id}/complete`, { method: 'POST' });
-      const prog = await refreshProgress();
-      if (prog.nextLessonId) setSelectedId(prog.nextLessonId);
-    } catch (err) {
-      setActionError(errorMessage(err));
-    } finally {
-      setBusy(false);
-    }
-  };
+  const complete = (lesson: CourseLesson) =>
+    run(`complete:${lesson.id}`, async () => {
+      setActionError(null);
+      setCompletedNote('');
+      try {
+        await apiJson(`/api/v1/lessons/${lesson.id}/complete`, { method: 'POST' });
+        const prog = await refreshProgress();
+        if (prog.nextLessonId) setSelectedId(prog.nextLessonId);
+        setCompletedNote('Lesson marked complete.');
+      } catch (err) {
+        setActionError(errorMessage(err));
+      }
+    });
 
   const back = { to: '/learning', label: 'All courses' };
 
@@ -114,8 +128,17 @@ export const CoursePage: React.FC = () => {
       </Page>
     );
   }
-  if (loadError) return <LoadError message={loadError} onRetry={() => void load()} />;
-  if (!course || !progress) return <Loading label="Loading the course…" rows={4} />;
+  if (loadError || !course || !progress) {
+    return (
+      <Page title="Course" back={back} width="narrow">
+        {loadError ? (
+          <LoadError message={loadError} onRetry={load} />
+        ) : (
+          <Loading label="Loading the course…" rows={4} />
+        )}
+      </Page>
+    );
+  }
 
   const completed = new Set(progress.completedLessonIds ?? []);
   const lessons = course.modules.flatMap((m) => m.lessons);
@@ -144,7 +167,7 @@ export const CoursePage: React.FC = () => {
               <span>Enroll to work through the lessons and track your progress.</span>
               <Button
                 variant="primary"
-                loading={busy}
+                loading={enrolling}
                 onClick={() => void enroll()}
                 data-testid="course-enroll"
               >
@@ -152,7 +175,7 @@ export const CoursePage: React.FC = () => {
               </Button>
             </Notice>
           ) : (
-            <div className="formcol">
+            <div className="progress">
               <p data-testid="course-progress">
                 {completed.size} of {lessons.length} lessons complete ({percent}%)
               </p>
@@ -162,11 +185,17 @@ export const CoursePage: React.FC = () => {
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={percent}
-                className="score__bar"
+                className="bars__track"
               >
-                <span style={{ width: `${percent}%` }} />
+                <span data-strength="high" style={{ width: `${percent}%` }} />
               </div>
             </div>
+          )}
+
+          {justEnrolled && (
+            <Notice tone="success" takeFocus data-testid="course-enrolled">
+              {justEnrolled}
+            </Notice>
           )}
 
           {progress.certificate && (
@@ -200,7 +229,10 @@ export const CoursePage: React.FC = () => {
                           type="button"
                           data-testid="lesson-item"
                           aria-current={l.id === selectedId ? 'true' : undefined}
-                          onClick={() => setSelectedId(l.id)}
+                          onClick={() => {
+                            setCompletedNote('');
+                            setSelectedId(l.id);
+                          }}
                         >
                           <span>{l.title}</span> {state && <span className="muted">{state}</span>}
                         </button>
@@ -213,11 +245,16 @@ export const CoursePage: React.FC = () => {
           </nav>
 
           <article className="stack">
+            <p className={completedNote ? 'row__meta' : 'sr-only'} role="status">
+              {completedNote}
+            </p>
             {!selected && <p>This course has no lessons yet.</p>}
             {selected && (
               <>
                 <div>
-                  <h2 data-testid="lesson-title">{selected.title}</h2>
+                  <h2 ref={lessonHeading} tabIndex={-1} data-testid="lesson-title">
+                    {selected.title}
+                  </h2>
                   <p className="row__meta">
                     {LESSON_KIND[selected.contentType] ?? sentence(selected.contentType)}, about{' '}
                     {selected.durationMinutes} minutes
@@ -253,7 +290,7 @@ export const CoursePage: React.FC = () => {
                 {enrolled && !completed.has(selected.id) && (
                   <Button
                     variant="primary"
-                    loading={busy}
+                    loading={isPending(`complete:${selected.id}`)}
                     disabled={Boolean(locked)}
                     onClick={() => void complete(selected)}
                     data-testid="lesson-complete"

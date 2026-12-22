@@ -1,6 +1,6 @@
 # Architecture map validation report
 
-> **Note (2026-12-21).** Dated record of the last run of `docs/architecture/tools/build_architecture.py`, which was removed on 2026-12-21 with the other documentation generators ([GOVERNANCE.md §2](../governance/GOVERNANCE.md#documentation-is-authored-by-hand-no-generators)). It is not regenerated.
+> **Note (2026-12-21).** Dated record of the last run of `docs/architecture/tools/build_architecture.py`, which was removed on 2026-12-21 with the other documentation generators ([GOVERNANCE.md §2](../../../governance/GOVERNANCE.md#documentation-is-authored-by-hand-no-generators)). It is not regenerated.
 
 **Generated:** 2026-12-21T11:05:36Z
 **Source commit:** `10e3a7c308f85913400ffe8c18e27408bcec2808`
@@ -22,7 +22,7 @@ The Markdown-only architecture map generator completed successfully.
 - JSON source parsed successfully.
 - Every edge endpoint was checked against the source node ID set: 0 dangling.
 - The architecture views are maintained in [`README.md`](README.md).
-- Detailed audit findings and remaining gaps are in [`../reports/DOCUMENTATION_REMEDIATION_2026-12-19.md`](../reports/DOCUMENTATION_REMEDIATION_2026-12-19.md).
+- Detailed audit findings and remaining gaps are in [`../reports/DOCUMENTATION_REMEDIATION_2026-12-19.md`](../../../reports/DOCUMENTATION_REMEDIATION_2026-12-19.md).
 
 ## Known evidence limits
 

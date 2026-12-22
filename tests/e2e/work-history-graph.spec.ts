@@ -1,5 +1,7 @@
 import { test, expect, type APIRequestContext } from '@playwright/test';
 
+import { createEmployer } from './fixtures.js';
+
 const API_BASE = 'http://127.0.0.1:4000/api/v1';
 
 /** The message the worker would email (test outbox): codes and referee links never go to the requester. */
@@ -90,6 +92,7 @@ test.describe('E2E: Verified Work History Network & References (F-162, F-94, F-8
   });
 
   test('Step 2: Candidate proves control of the corporate mailbox', async ({ request }) => {
+    await createEmployer(request, 'Stripe Inc', 'https://stripe.com');
     const ask = await request.post(
       `${API_BASE}/candidates/work-history/${workHistoryId}/verify-email`,
       {

@@ -2341,6 +2341,8 @@ Employment history with company email verification. Referee system: structured r
 
 **Acceptance:** Employment verification <7d · reference structured · zero resume fraud
 
+> As built (2026-12-22): a work email verifies a role only when its domain matches the website of the organization carrying the role's company name (`resolveEmployerDomain`). The trust-model decision in §27.8 item 7 stays open.
+
 #### F-95 Career Transition Planning (Priority 7)
 
 Target role selection. Transition readiness. Learning plan (skill gap → courses, experience gap → projects, credential gap → certifications). Timeline. Progress tracking.
@@ -6421,41 +6423,9 @@ _The video's topic. Waiting is the single most common UX failure because it's th
 
 ### E.1 Contradictions and gaps inside SSOT v6.0 (verified by re-reading)
 
-| ID | SSOT section (v6.2 numbering) | What changes | Why | Evidence | v6.2 handling | Status |
-| --- | --- | --- | --- | --- | --- | --- |
-| V61-01 | Header block ("Implementation reality", "Status"); §23 intro; closing "CANONICAL END STATE" status line | Implementation status was stated three ways: the header said counts are "not maintained here", the §23 intro said implementation "started from the greenfield baseline (2026-09-24)", and the closing line printed "16 features implemented, 78 partial, 75 not started (code-checked 2026-10-21)". Read all three as historical. For the 2026-11-21 docs-only review branch, every capability was marked **Planned**; that historical statement does not describe the current repository branch. Closing counts must not be quoted as current status. The cited `docs/reports/FEATURE_STATUS_2026-10-21.md` is not on this branch, and no archived copy exists under `31_LEGACY_ARCHIVE/` either (checked 2026-11-21; the v6.1 text wrongly named one at `31_LEGACY_ARCHIVE/docs/reports/`) | At the 2026-11-21 review, no source code existed on that docs-only branch. Application source is now present in the repository, but code presence does not establish completion of each capability; "Reality separation" and Appendix C still forbid promoting status from documentation. The prior reference records at least four incompatible maturity tallies | `99_FINAL_MASTER_BLUEPRINT/PROJECT_MASTER_BLUEPRINT.md` (opening paragraph); `30_PRIOR_IMPLEMENTATION_REFERENCE/08-ROADMAP-AND-DECISIONS.md` K-01 | Historical resolution recorded for the 2026-11-21 docs-only branch. Current implementation status is evidence-scoped; see the dated source-presence verification in the header and Canonical End State. | Confirmed |
-| V61-02 | §23.1 (Phases (0–10)); per-feature "Phase" attributes; Appendix A D-15 | SSOT "Ph0–Ph10" are the **SSOT capability phases**. Other phase scales exist: the founder implementation-plan phases 0–10 (different titles for the same numbers), release stages A–F, epic and sprint codes X-nn and S0–S6 (all recorded in the prior reference; source files UNVERIFIED here), and the target roadmap Ph0–Ph4. Always name the scale, never equate numbers across scales, and treat the mapping as a candidate crosswalk. D-15 ("FC-19 'Phase 3' vs 'Phase 6' → Phase 6 governs") cannot be checked because FC-19 is undefined (V61-06) | Readers map "Ph1" to different scopes; the target states that phase numbers must not be equated | `28_TRACEABILITY_AND_COVERAGE/PHASE_GATE_GOVERNANCE_CROSSWALK.md`; `30_PRIOR_IMPLEMENTATION_REFERENCE/08-ROADMAP-AND-DECISIONS.md` §2.3, K-06; `24_RISKS_AND_DECISIONS/OPEN_DECISIONS.md` OPEN-42, OPEN-50 | Resolved in text: scales named in §23 and §23.1–§23.4, Part VII and §24 tables write "SSOT Phn"; elsewhere an unscaled phase value is read as an SSOT capability phase (§23.1); crosswalk linked; D-15 still unverifiable (FC-19 missing) | Confirmed |
-| V61-03 | §1.1 Core loop; Amendment B; §2.3 (Flywheels); §23.1 (Ph1 exit); §23.3 (MVP exit 1) | Five loop formulations: §1.1 (career goal to update career graph, 12 steps, including Work and Build experience); Amendment B (Goal, Gap, Learn, Practice, Prove, Verify, Discover, Match, Apply, Interview, Outcome, New Evidence); §2.3 career flywheel (learn, prove, showcase, match, apply, hire, grow); Ph1 exit (Learn, Prove, Showcase); MVP exit 1 (enroll, complete course, attempt challenge, earn XP, apply, track). Proposed reading: Amendment B is the GA loop, the §2.3 flywheel is the product loop adopted by the target (ADR-T01), and the others are descriptive views, not competing definitions | Different documents gate scope on different loops | `24_RISKS_AND_DECISIONS/ADR_REGISTER.md` ADR-T01; `99_FINAL_MASTER_BLUEPRINT/PROJECT_MASTER_BLUEPRINT.md` §1 | Resolved in text: Amendment B is the canonical GA loop; §1.1, §2.3, Ph1 exit and MVP exit named as views or subsets; flywheel-as-product-loop (ADR-T01) stays Proposed | Confirmed; reading Proposed |
-| V61-04 | §8 (S-07, S-08); §9.2 F-85, F-86, F-114, F-122; §9.4 F-75, F-87, F-98, F-152, F-153; §10 (§10.25 BR-135; §10.29 BR-158, BR-160; §10.32 BR-178, BR-180; §10.34 BR-189; §10.35 BR-207; §10.37 BR-220); §15.7 (HDN-026); §24.5 (OD-38, OD-52); Amendment G | Cohort and small-cell minimums take five different values: k≥3 (F-87, BR-180), k≥5 (S-07, S-08, F-75, F-98, BR-135, and F-86 step 2, which cites BR-178), k≥10 (F-86 acceptance, F-122, BR-158, BR-178, BR-207, BR-220, HDN-026, OD-38, OD-52), ≥20 (F-85, BR-160, F-152) and ≥30 (F-114, F-153, BR-189). BR-178 itself says "policy-defined minimum cohort; k≥10 default", so F-86 step 2 ("k ≥5 threshold per cell (BR-178)") contradicts its own cited rule. Treat every value as a setting of one policy parameter (Amendment G), not an architectural constant. Proposed: k≥10 stays the default for public and sensitive cells, as the rules that already use policy wording (BR-158, BR-178, HDN-026, OD-38, OD-52) say; lower values need an explicit owner and counsel decision | Amendment G says thresholds are policy configuration; no single value is authoritative. The target rule BR-T100 carries a {5} placeholder and the minimum k is open under OPEN-25 | `24_RISKS_AND_DECISIONS/OPEN_DECISIONS.md` OPEN-25; `06_BUSINESS_PROCESSES/BUSINESS_RULES_REGISTRY.md` BR-T100; `20_ANALYTICS_AND_MEASUREMENT/METRICS_CATALOG.md` P2; `30_PRIOR_IMPLEMENTATION_REFERENCE/08-ROADMAP-AND-DECISIONS.md` K-08 | Resolved in text: one parameter `min_cohort_k` (default k ≥ 10) in Amendment G and BR-178; F-86 step 2 fixed; ≥20 and ≥30 kept as feature overrides; BR-180 withdrawn as an override on 2026-12-22 (k ≥ 10); owner and counsel decision open for the remaining k ≥ 3 (F-87) and k ≥ 5 overrides | Confirmed; default Proposed |
-| V61-05 | §5.4 (Two-Tier Authorization); §5.8 (Master Permission Matrix); §9.1 F-01 "Actors" | Three role vocabularies coexist: Tier 1 JWT roles (3), Tier 2 contextual roles (24 by count), and a permission matrix with only 10 role columns and 12 course and social capabilities (neither Candidate nor Recruiter is a column). F-01 lists a further actor set (Anonymous visitor, Candidate, Recruiter, Admin, Institution Admin). The target proposes 15 roles as scoped, deny-by-default grants with server-side policy and a capabilities endpoint; the mapping from the 3+24 model is unapproved. Read the §5.8 matrix as illustrative for its listed capabilities only, and derive authorization from the scoped-grant model once OPEN-44 closes | The "highest wins" resolution in §5.4 is not a deny-by-default policy, and the matrix cannot answer candidate or recruiter permissions | `02_STAKEHOLDERS_AND_USERS/STAKEHOLDERS_ROLES_PERMISSIONS.md`; `02_STAKEHOLDERS_AND_USERS/STAKEHOLDERS_ROLES_PERMISSIONS.md#record-permission-matrix-rev2`; `24_RISKS_AND_DECISIONS/ADR_REGISTER.md` ADR-T07; `24_RISKS_AND_DECISIONS/OPEN_DECISIONS.md` OPEN-44 | Resolved in text: deny-by-default stated and "highest wins" limited to granted roles (§5.4); §5.8 matrix marked illustrative; F-01 actors use the Tier 1/Tier 2 vocabulary; scoped-grant model Proposed (OPEN-44) | Confirmed; model Proposed |
-| V61-06 | §24.8.1 (Locked Register Inventory); §24.1 (Resolved Gaps); Appendix A D-15, D-22; §3.1, §3.2; OD-07, OD-31 (§24.5) | Identifiers cited but not defined anywhere in this file: FC ids up to FC-19 (FC-05 is not cited), TD-01..TD-06 and MVD-01 (23 of the 30 rows of §24.1 cite an FC, TD or MVD id; D-15, D-22 and OD-07 cite FC ids; TD-05 is also cited in F-08 and F-88) and SCOPE-003 (OD-31). The families P-, U-, INV-, SCOPE-, FC-, TD-, VER-, NFR-, FEC-, EC-, R- and EVT- have no table rows; §3.1 lists 12 principles and §3.2 lists 15 unnumbered invariants where §24.8.1 counts P 11 and INV 16. FC-20..FC-23 and TD-07..TD-26 are counted but never cited. Treat the values behind any FC, TD or MVD id as **Unknown**. A GAP row marked "RESOLVED (FC-nn)" is unresolved until the decision text is recovered or re-decided. Do not mint new FC or TD ids | A decision that cannot be read is not a decision; closing a gap by reference to missing text hides open scope | `28_TRACEABILITY_AND_COVERAGE/SSOT_RECONCILIATION_AUDIT.md` ("Conflicting counts"); `30_PRIOR_IMPLEMENTATION_REFERENCE/08-ROADMAP-AND-DECISIONS.md` K-22; `24_RISKS_AND_DECISIONS/OPEN_DECISIONS.md` OPEN-50 | Recorded in text; decision text still missing: FC, TD, MVD and SCOPE-003 citations marked "treat as open", 23 §24.1 GAP rows recorded as open; no ids minted; P/INV count mismatch unchanged | Confirmed |
-| V61-07 | §15.9.1 (GDPR Matrix, Art. 17); §15.9.4 (FERPA Severance Pattern); §15.9.5 (DSR Queue); §9.1 F-01 state diagram; F-96 edge cases; §24.7 (DOR-017) | "Account deletion with 30-day grace + anonymization" (§15.9.1), "erasure (30d)" as the DSR deadline (§15.9.5), "DEACTIVATED → DELETED: 30-day purge" and "SUSPENDED → DELETED: purge after 30d" (F-01), "credentials anonymized" (F-96) and "never hard-delete rows referenced by aggregates" (§15.9.4) use "30 days" for different clocks and mix anonymization with deletion. DOR-017 (retention and erasure SLAs) is an open pre-production blocker. Read three clocks separately: cancel window, completion deadline, deactivation purge. Target proposal: a 7-day cancellable cooling-off, completion within 30 days of the request (BR-T060), legally retained records excepted (retention list OPEN-08). Any 30-day cancel window needs an explicit owner decision | An implementer cannot tell whether the user may cancel for 7 or 30 days, or whether data is deleted or anonymized | `06_BUSINESS_PROCESSES/STATE_MACHINES.md` SM-ACCOUNT t7-t9, SM-DSR; `00_CONTROL_CENTRE/CANONICAL_INVARIANTS.md` BR-T060; `14_SECURITY_PRIVACY_COMPLIANCE/PRIVACY_AND_DATA_LIFECYCLE_DESIGN.md`; `30_PRIOR_IMPLEMENTATION_REFERENCE/08-ROADMAP-AND-DECISIONS.md` K-07; `24_RISKS_AND_DECISIONS/OPEN_DECISIONS.md` OPEN-08 | Recorded in text; owner decision open: three clocks named in Amendment G, F-01, F-96, §15.9.1, §15.9.5 and DOR-017; cancel-window vs completion-deadline conflict open (DOR-017) | Confirmed; fix Proposed |
-| V61-08 | §9.1 F-01 (step 1, External Dependencies); §12.6 (System Context); §13.3 (Integration Register); §24.5 (OD-10); §24.1 (GAP-010) | Transactional email names three different provider sets: Resend (F-01, §12.6), "Resend / Postmark" (§13.3) and "Resend primary; SendGrid failover" (OD-10). GAP-010 closes the choice through FC-11, which is undefined (V61-06). Read vendor names as examples; the contract is "transactional email behind a provider port". The target proposes Brevo as the default behind a provider-independent port and leaves the wider email stack open | Vendor choice is an architecture and configuration decision (§24.8.2 C5, C6) and the SSOT has no readable decision text | `24_RISKS_AND_DECISIONS/ADR_REGISTER.md` ADR-T20; `24_RISKS_AND_DECISIONS/OPEN_DECISIONS.md` OPEN-26; `30_PRIOR_IMPLEMENTATION_REFERENCE/08-ROADMAP-AND-DECISIONS.md` K-04 | Resolved in text: "transactional email provider behind a provider port" in F-01, §12.6, §13.3, OD-10 and GAP-010; vendors kept as examples; Brevo default Proposed | Confirmed; Brevo default Proposed |
-| V61-09 | §9.4 F-16 (plans Free, Pro, Team, Enterprise; no prices); §10.24 (BR-130); §16.3, §16.4; §24.5 (OD-07, OD-28, OD-29, OD-34); §24.1 (GAP-007, GAP-014, GAP-017) | This file fixes **no price and no numeric AI quota**. Numbers it does carry: outreach caps of 20 (Pro) and 50 (Team) per week (BR-130), a 70/30 default revenue share (OD-28) and a 30-day refund window pro-rated after 20% (OD-29). AI quota, free-tier course limits and enterprise billing are closed by reference to FC-03, FC-04 and FC-08 (undefined, V61-06), and the OD-34 price is "TBD". Prior-implementation text prints conflicting free-AI-quota and Candidate Pro price figures (UNVERIFIED here: those source documents are not on this branch). Treat every price, quota, allowance and cap as undecided. The only binding AI-cost rule is §16.4 and Amendment C: no paid inference for a free user without an explicit active cost policy | Numeric commercial parameters need Finance and product input and cost evidence; the target keeps them open | `24_RISKS_AND_DECISIONS/OPEN_DECISIONS.md` OPEN-05, OPEN-19, OPEN-24; `06_BUSINESS_PROCESSES/BUSINESS_RULES_REGISTRY.md` BR-T081, BR-T095; `00_CONTROL_CENTRE/CANONICAL_INVARIANTS.md` INV-T07; `30_PRIOR_IMPLEMENTATION_REFERENCE/08-ROADMAP-AND-DECISIONS.md` K-12 | Resolved in text: "no price, AI quota, allowance or cap decided" stated at Amendment C, F-16, F-07, F-92, BR-130, §16.4, OD-07 and §24.1; stated numbers kept | Confirmed; fix Proposed |
-| V61-10 | §24.8.1 (Locked Register Inventory); §24.8.3; Appendix B; §10.2 (Complete Journey Register); §10.9 (State Machine Index); §14.5 (Operational Clusters) | Re-counted in v6.0: BR 248 distinct ids plus 8 MIG (matches §24.8.1; Appendix B says "BR 90 → 246"); J 28 (matches §24.8.1; Appendix B says "J 17 → 31"); the OD table has 53 rows (§24.8.1 says 58); the §10.9 state-machine index has 45 rows (§24.8.1 says 53; target audits cite 40, not reproduced); EVT is "72 locked + 20 proposed" in §24.8.1 but "72 (32 locked + 40 proposed)" in Appendix B; operational tables: the §14.5 heading says "~185", the cluster counts listed sum to 168, §24.8.1 says "~220" and §14.5 closes with "Effective schema ≈ 220" (D-30: 50+2 canonical, plus 168). Do not edit §24.8.1: §24.8.3 locks register counts (a C3 change). Quote the measured counts here when they matter | Counts in different places disagree, and one number must not be copied into plans or tests without checking | `28_TRACEABILITY_AND_COVERAGE/SSOT_RECONCILIATION_AUDIT.md` ("Conflicting counts"); `30_PRIOR_IMPLEMENTATION_REFERENCE/08-ROADMAP-AND-DECISIONS.md` K-22 | Resolved in text: §24.8.1 unchanged; measured counts quoted beside stated ones in §10.1–§10.13, §14.5, §15.7, §24.5, Appendix A D-19 and Appendix B | Confirmed |
-| V61-11 | §10.9 (Complete State Machine Index); §10.10 (Canonical State Machines); §10.11; §9.1 F-01 state diagram | State naming differs inside the file. The Application row of §10.9 lists terminal states hired, rejected, withdrawn, stale_withdrawn and candidate_unresponsive, but the §10.10 diagram ends in hired, rejected, withdrawn and archived (no stale_withdrawn, no candidate_unresponsive). §10.9 treats Offer as its own machine (terminals hired, closed) while §10.10 makes `offer` a state of Application. F-01 wrote account states in UPPERCASE (first state `UNVERIFIED`, last `TERMINATED`) while §10.10 uses lower-case snake_case. Read the §10.9–§10.11 names as intent-level; the machine-readable vocabulary is V61-18 | Enums and tests cannot be generated from two spellings | `06_BUSINESS_PROCESSES/STATE_MACHINES.md` (Vocabulary authority); `24_RISKS_AND_DECISIONS/OPEN_DECISIONS.md` OPEN-45 | Spelling resolved in text (lower `snake_case` everywhere); owner decision open: differing terminal sets noted at §10.9, §10.10 and feature diagrams, none chosen (OPEN-45) | Confirmed |
-| V61-12 | Heading structure (whole file) | In v6.0 and v6.1 printed numbers were not unique. Sub-numbers 6.1–6.3 occurred under two parents (now §5.4–§5.6 and §6.1–§6.3), as did 7.1–7.2 (now §5.8–§5.9 and §7.1–§7.2) and 16.1–16.3 (now §10.2–§10.4 and §16.1–§16.3); the three feature-tier blocks (now §9.2–§9.4) reused the numbers of the API, Data and Security sections (§13–§15). Sub-numbers such as 20.x–38.x came from earlier editions and sat under different parents (for example, the old 38.1 is now §23.1). v6.1 made no renumbering, to keep stable references, and cited by heading text plus printed number | Stable citations are needed for traceability (SSOT §25) and for the target crosswalks | SSOT.md heading outline (`grep '^#'`) | Superseded: owner decision 2026-11-21 to renumber cleanly, recorded in §25.3; every internal citation rewritten; register ids unchanged | Confirmed |
-
 ### E.2 Decisions the target blueprint changes (all pending ratification)
 
-| ID | SSOT section (v6.2 numbering) | What changes | Why | Evidence | v6.2 handling | Status |
-| --- | --- | --- | --- | --- | --- | --- |
-| V61-13 | §9.1 F-01 (steps 3, 5, 6); §12.8 (Authentication Flow); §12.12 (SSOT ADR-001) | SSOT: Supabase Auth issues the JWT (1 h access, 30-day sliding refresh), the session cookie is `sb-access-token` (HttpOnly, Secure, SameSite=Lax) and logout uses a `jti` denylist. Target: first-party cookie sessions through same-origin `/api/v1/auth/*` with `__Host-ts_at`, `__Secure-ts_rt` (Path `/api/v1/auth/refresh`) and an `X-CSRF-Token` header; 15-minute access token; rotating refresh with reuse detection (reuse revokes the token family); refresh idle {14 d} and absolute {30 d} as proposed constants; passkeys and password; optional OIDC and SAML; remotes never read tokens. No browser-readable (localStorage) bearer token is permitted. SSOT never specified one (its only localStorage use is draft autosave, F-04 step 4 and M-24), but the earlier implementation attempt used one. Browser behaviour is not yet tested | Removes XSS-readable tokens and keeps credentials away from remotes | `24_RISKS_AND_DECISIONS/ADR_REGISTER.md` ADR-T06; `06_BUSINESS_PROCESSES/BUSINESS_RULES_REGISTRY.md#record-business-rules-registry-rev2` CONST-S01..S03; `00_CONTROL_CENTRE/CANONICAL_INVARIANTS.md` INV-T16, BR-T050; `30_PRIOR_IMPLEMENTATION_REFERENCE/08-ROADMAP-AND-DECISIONS.md` K-19 | Proposed — not ratified; pointer at §5.4, F-01, §12.8, §12.12 | Proposed |
-| V61-14 | Amendments A.1, A.3; §9.1 F-01; §12.12 (SSOT ADR-001, ADR-009); §12.18 (API Architecture); §22.4 (Backup & DR) | SSOT names Supabase for identity, queues, edge functions and backups. Target: plain PostgreSQL as the single system of record behind the API; a transactional outbox plus a worker with fenced leases instead of Supabase Queues and Edge Functions; nothing depends on Supabase Auth or PostgREST; the managed-Postgres vendor and hosting option are undecided. Read Supabase as one candidate host. Consistent and unchanged: API authority (A.2) and TanStack Query (A.6) | Reduces vendor lock-in and removes the duplicate-job risk of unfenced leases | `24_RISKS_AND_DECISIONS/ADR_REGISTER.md` ADR-T04, ADR-T05, ADR-T09; `12_DATA_AND_DATABASE/PHYSICAL_DESIGN.md` (opening paragraph); `17_DEVOPS_AND_INFRASTRUCTURE/DEPLOYMENT_ARCHITECTURE.md`; `24_RISKS_AND_DECISIONS/OPEN_DECISIONS.md` OPEN-14 | Proposed — not ratified; pointer at Amendment A, §5.4, F-01, F-12, §12.2, §12.6, §12.8, §12.12, §12.16, §12.18, §13.3, §13.5, §15.9.3, §22.4, §23.1 | Proposed |
-| V61-15 | Amendment A.1; §12.16 (Repository Layout); §12.12 (SSOT ADR-012) | This file never mentions module federation (a case-insensitive search finds no occurrence). Target: typed host and module contracts with bundled, lazily loaded modules (`MF_MODE=bundled`) as the initial baseline. Runtime federation is optional and may be activated only after the ARB ratifies ADR-T23, with at least three named independent frontend teams, a demonstrated independent-release need and a passing WP-FED-SPIKE. Federation is fault containment, not a security boundary (ADR-T19). Eight remotes are proposed if activated; `ID_REGISTRY` is not yet updated. Do not read federation into the SSOT | Staffing and release evidence does not yet justify the registry, signing and compatibility cost | `24_RISKS_AND_DECISIONS/ADR_REGISTER.md` ADR-T03, ADR-T19, ADR-T23; `27_INDEPENDENT_REVIEWS/REVIEW_RESOLUTION_DECISIONS.md` REVW-07, REVW-08; `09_MODULE_FEDERATION/FEDERATION_REVIEW_FIXES.md`; `24_RISKS_AND_DECISIONS/OPEN_DECISIONS.md` OPEN-03, OPEN-11, OPEN-47 | Proposed — not ratified; pointer at Amendment A, §12.2, §12.12, §12.16 | Proposed |
-| V61-16 | §6 (Consent row); §9.2 F-85, F-86, F-92; §15.2 (Privacy by purpose); Amendment G | SSOT defines consent only as "purpose-bound, versioned permission" and states consent per feature; it has no scope catalogue. Several features set 24-hour windows (F-92 "Candidate consent revocation <24h"; F-85 opt-out and F-86 withdrawal "within 24h"). Target: one catalogue of 14 dotted scope ids (for example `search.discoverable`, `evidence.share_artefact`, `application.share_snapshot`, `ai.assist.process`), an append-only consent ledger with a grain model and optional expiry, legacy `CS-*` ids and `evidence.share_recruiter` retired, and revocation enforced at the first read after the revoking commit with no consent cache. The target is stricter than the SSOT windows | One shared vocabulary lets the database, API, policy and tests agree (lint FF-12) | `00_CONTROL_CENTRE/CONSENT_SCOPE_CATALOGUE.md` §§1–4, 8; `00_CONTROL_CENTRE/CANONICAL_INVARIANTS.md` INV-T15, FF-12; `06_BUSINESS_PROCESSES/BUSINESS_RULES_REGISTRY.md#record-business-rules-registry-rev2` CONST-S13 | Proposed — not ratified; pointer at §6, F-85, F-86, F-92, §15.2 | Proposed |
-| V61-17 | §6.1 (Evidence semantics); §9.1 F-96 (evidence types, step 6); §10.28 (BR-149..BR-156); §9.4 F-94 (pointer added in v6.2; company-email verification) | SSOT: evidence carries a "verification level" that is never defined; F-96 shows one "Verified by TalentSphere" badge per skill with at least one credential, lists Instructor, Peer and Recruiter as verifiers and weights endorsements. Target: a four-rung ladder (claimed, artifact-backed, peer-attested, authority-verified); verified status only through a server-side transition (INV-T04); the `authority_verified` rung carries a mandatory `issuer_class` (platform, institution, employer_org, instructor) that the UI shows and matching weights differently; instructor attestations need instructor ≠ learner plus independence checks and are revocable; instructor sign-off never counts as platform-verified; employer-domain proof reaches artifact-backed only when the domain is bound to a verified employer organization | A single "verified" flag lets an instructor mint the top rung for a learner; the ladder keeps SSOT principle §3.1 "Verified over claimed" honest | `24_RISKS_AND_DECISIONS/ADR_REGISTER.md` ADR-T14; `27_INDEPENDENT_REVIEWS/REVIEW_RESOLUTION_DECISIONS.md` REVW-12, REVW-22; `06_BUSINESS_PROCESSES/STATE_MACHINES.md#record-state-machines-rev2` §§2.2–2.3; `00_CONTROL_CENTRE/CANONICAL_INVARIANTS.md` INV-T04. ADR-T14a is not yet in the ADR register, and the original BR-T011 and DT-06 still carry the pre-fix text (`27_INDEPENDENT_REVIEWS/SECOND_REVIEW_REPORT.md` REVW2-03) | Proposed — not ratified; pointer at §6.1, F-96, F-94 | Proposed |
-| V61-18 | §10.9, §10.10, §10.11; §9.1 F-01 state diagram; Appendix A D-2 | One state vocabulary: SM-00 is the only place a state name is defined, and database CHECKs, OpenAPI and AsyncAPI enums and UI status labels derive from it; an enum-vs-SM lint (FF-11) fails on any difference. SM-00 v1.1 is the text of record and the REV2 amendments are Proposed. Known renames from the SSOT diagrams: Application `under_review` → `in_review`, `interview` → `interviewing`, `offer` → `offer_extended` (plus new `offer_declined`; `assessment`, `archived`, `stale_withdrawn` and `candidate_unresponsive` have no SM-APPLICATION state and their disposition is open under OPEN-45); Job `pending_approval` → `pending_review`, while `approved`, `rejected_by_moderation` and `archived` are not states (the target adds `taken_down` and treats `expired` as a close reason); Account: the F-01 states (UPPERCASE in v6.0) are replaced by `pending_verification`, `active`, `suspended`, `deactivated`, `pending_erasure`, `erased` and `purged`; `terminated` has no counterpart and lockout is a timestamp, not a state. §10.11 "No state may be skipped" differs from SM-APPLICATION t11, which allows two named forward skips. Job default expiry: D-2 says 60 days, SM-JOB t8 shows 45 days [OPEN] | The same state must not be spelled differently across database, API, UI and events | `06_BUSINESS_PROCESSES/STATE_MACHINES.md` (Vocabulary authority, SM-ACCOUNT, SM-JOB, SM-APPLICATION); `06_BUSINESS_PROCESSES/STATE_MACHINES.md#record-state-machines-rev2`; `00_CONTROL_CENTRE/CANONICAL_INVARIANTS.md` FF-11; `24_RISKS_AND_DECISIONS/OPEN_DECISIONS.md` OPEN-45 | Proposed — not ratified; pointer at §5.7, F-01, F-04, F-06, §10.9, §10.10 (Application, Job), §10.11, §10.15 (BR-11), Appendix A | Proposed |
-| V61-19 | §15.9.1 (Art. 17 row); §15.9.4 (FERPA Severance Pattern); §15.9.5 (DSR Queue); §9.1 F-96 edge cases | Target erasure design: a person appears in append-only history (audit, consent, evidence events, stage transitions, outbox) only as a random 128-bit opaque `subject_ref`. `subject_identity_map` is the single link to the account and erasure deletes that row, so tamper-evident history is never rewritten or pseudonymised by UPDATE. Mutable records are hard-deleted or tombstoned, backups age out, and a post-erasure sweep checks for residual identifiers. This replaces the SSOT idea of anonymizing rows in place ("hash student id", `status='severed'` (`'SEVERED'` in v6.0) in §15.9.4; "credentials anonymized" in F-96). The graduation (FERPA) severance remains a distinct disposition to preserve | Resolves the conflict between append-only audit and erasure. Whether skeleton records count as anonymous data is a legal question that stays open | `12_DATA_AND_DATABASE/PHYSICAL_DESIGN.md` §4.1; `14_SECURITY_PRIVACY_COMPLIANCE/PRIVACY_AND_DATA_LIFECYCLE_DESIGN.md`; `27_INDEPENDENT_REVIEWS/FINAL_REVIEW_REPORT.md` REVW-04; `28_TRACEABILITY_AND_COVERAGE/SSOT_RECONCILIATION_AUDIT.md`; `24_RISKS_AND_DECISIONS/OPEN_DECISIONS.md` OPEN-08 | Proposed — not ratified; pointer at F-96, §15.9.1, §15.9.4 | Proposed |
-| V61-20 | §23.1 (Ph1 and Ph2 rows); §23.3 (MVP Exit Criteria); §9.2 F-07, F-08 (Ph1), F-04 (Ph2); §9.4 F-94 | SSOT Ph1 is Candidate Core: profile, resume, portfolio, courses, challenge arena, XP and levels, Skills Graph foundation, Migration Center v1; jobs and applications and F-96 come in Ph2; verified work history and references (F-94) in Ph3. Target proposal for **target Ph1**: the loop **Prove → Showcase → Apply** with search-based (non-AI) matching and explanation, covering identity, profile, evidence with referee verification, jobs, applications, basic application messaging, email notifications, consent and an audited entitlement stub. Moved to target Ph2: AI gateway features, learning depth, assessments beyond unverified attempts and billing checkout. The roadmap labels target Ph1 a bounded pre-GA pilot and gates the full SSOT loop at target Ph2 (GA gate). Contested: `ROADMAP_REV2` and `CAPABILITY_MAP_PHASE_RECONCILIATION_REV2` keep first-party learning and practice in target Ph1 (85 Ph1 features), so Ph1 scope has three descriptions until OPEN-42 closes | Brings employer-visible value earlier and defers cost-heavy AI | `27_INDEPENDENT_REVIEWS/REVIEW_RESOLUTION_DECISIONS.md` REVW-10; `22_IMPLEMENTATION_ROADMAP/ROADMAP.md#record-roadmap-rev2`; `04_PRODUCT_CAPABILITIES/CAPABILITY_MAP_AND_FEATURE_HIERARCHY.md#record-capability-map-phase-reconciliation-rev2`; `27_INDEPENDENT_REVIEWS/SECOND_REVIEW_REPORT.md` REVW2-30; `24_RISKS_AND_DECISIONS/OPEN_DECISIONS.md` OPEN-42 | Proposed — not ratified; pointer at F-04, F-07, F-08, F-94, §23.1, §23.3 | Proposed |
-| V61-21 | §23.1 (Ph1 and Ph7 rows); §9.2 F-07; §10.22 (Learning Marketplace Rules BR-091..BR-115); §24.5 (OD-28); Appendix A D-33 | SSOT puts the LMS in Ph1 and the full learning marketplace (Course Studio, course commerce, instructor platform, revenue share) in Ph7. Target proposal: learning commerce in target Ph2 covers **first-party (platform-sold) courses only**. A third-party paid marketplace is deferred to target Ph3 at the earliest and needs its own ADR on seller of record, payouts, tax or VAT, and refunds (number ADR-T25 proposed). The SSOT Ph7 marketplace scope is not cancelled, only gated | Money-flow, payout, tax and refund liabilities have no design or cost evidence yet | `27_INDEPENDENT_REVIEWS/REVIEW_RESOLUTION_DECISIONS.md` REVW-30; `22_IMPLEMENTATION_ROADMAP/ROADMAP.md#record-roadmap-rev2` (R5, §3.3); `19_BUSINESS_AND_COMMERCIAL_OPERATIONS/MARKETPLACE_MONEY_FLOW_ADR_PROPOSAL.md`; `24_RISKS_AND_DECISIONS/ADR_REGISTER.md#record-governance-registrations-rev2`; `24_RISKS_AND_DECISIONS/OPEN_DECISIONS.md` OPEN-06 | Proposed — not ratified; pointer at F-07, §23.1, Appendix A | Proposed |
-| V61-22 | §17.1 (AI modes); §9.2 F-08; §9.1 F-96 (`challenge_pass`) | SSOT defines four AI modes (`AI_PROHIBITED`, `AI_RESTRICTED`, `AI_ALLOWED`, `POST_ASSESSMENT_ONLY`). Target documents currently carry two (feature spec) or three (data model) and enforce `AI_PROHIBITED` in the AI gateway regardless of caller; the lifecycle contract must be aligned before assessment AI is claimed (OPEN-48). Code-execution assessments run only in an isolated, network-less runner; until it exists, submissions stay `unverified` and never mint verified evidence, so a `challenge_pass` credential with a "verified score" (F-96, F-08) cannot be issued as verified before the runner decision (OPEN-27) | Prevents a simulated score from becoming verified evidence | `24_RISKS_AND_DECISIONS/ADR_REGISTER.md` ADR-T12, ADR-T13; `28_TRACEABILITY_AND_COVERAGE/SSOT_RECONCILIATION_AUDIT.md` ("Security, privacy, and AI controls"); `24_RISKS_AND_DECISIONS/OPEN_DECISIONS.md` OPEN-27, OPEN-48 | Proposed — not ratified; pointer at F-08, F-96, §17 | Proposed |
-| V61-23 | §10.16 (BR-15); Appendix A D-3 | SSOT: no duplicate ACTIVE application per user per job, with a partial UNIQUE index and a 90-day cooldown after a terminal state. Target: one active application per candidate and job (BR-T001); only after `withdrawn` may the candidate re-apply as a new linked application (`reapplied_from`) after a cooldown, placeholder {24 h} [OPEN] (BR-T125, SM-APPLICATION t12); `rejected`, `hired` and `offer_declined` never qualify; a recruiter-invited reconsideration uses `reconsidered_from`. **Decided 2026-12-22 (ADR-051):** neither value; a candidate may apply again after withdrawing or being rejected, with no waiting period | Re-application after withdrawal was an unresolved gap (OPEN-B20, closed on paper only) | `06_BUSINESS_PROCESSES/BUSINESS_RULES_REGISTRY.md#record-business-rules-registry-rev2` BR-T125, CONST-S14; `06_BUSINESS_PROCESSES/STATE_MACHINES.md#record-state-machines-rev2` §2.5; `27_INDEPENDENT_REVIEWS/REVIEW_RESOLUTION_DECISIONS.md` REVW-27 | Decided by the owner on 2026-12-22 (ADR-051); pointer at F-04, §10.16, Appendix A; the target's cooldown is not adopted | Decided |
-| V61-24 | §9.1 F-01 (step 1, acceptance criteria "Age gate blocks <16", AUTH-017) | SSOT fixes the age gate at date of birth ≥16. Target: the minimum-age value is open for counsel; prefer an attestation (checkbox, timestamp, policy version) and collect a date of birth only if counsel requires it (BR-T120). Treat 16 as a provisional value | Minimum age is a legal parameter that varies by jurisdiction and is not yet reviewed | `06_BUSINESS_PROCESSES/BUSINESS_RULES_REGISTRY.md#record-business-rules-registry-rev2` BR-T120; `27_INDEPENDENT_REVIEWS/REVIEW_FIX_STATUS.md` row 29; `24_RISKS_AND_DECISIONS/OPEN_DECISIONS.md` OPEN-08 | Proposed — not ratified; pointer at F-01 | Proposed |
-| V61-25 | §12.18 (API Architecture); §12.19 (Response Envelope) | SSOT: success envelope `{success,data,meta}`, cursor pagination with default limit 20, deprecation lifecycle of at least 6 months. Target standard: list responses `{items,page}` with default limit 25 (maximum 100) and a minimum 90-day deprecation window; errors as RFC 9457 problem+json, which can coexist with either success shape. Neither is adopted until OPEN-46 closes | Installed PWAs update lazily, so the target argues for its own window; the SSOT value is the founder baseline | `13_API_EVENTS_AND_INTEGRATIONS/API_DESIGN_STANDARDS.md` (opening reconciliation note, pagination and deprecation rows); `24_RISKS_AND_DECISIONS/OPEN_DECISIONS.md` OPEN-46 | Proposed — not ratified; pointer at §12.18, §12.19, §12.20 (CON-003) | Proposed (open) |
-| V61-26 | §15.8 (Vulnerability SLAs); §20.9 (Per-Route Budgets); §22.3, §22.4, §22.5; §13.4 (VER-021) | SSOT: critical <24 h mitigation plus 72 h patch, high <72 h or 7 d with a blocking control, medium <14 d; route JS budgets of 120–400 KB (search ≤200 KB); rollout 5/25/50 % with automated rollback within 15 s; PostgreSQL RPO ≤15 min and RTO ≤2 h with quarterly drills; an integration-removal drill for every integration-touching release. Target hypotheses: critical 72 h, high 14 d, medium 60 d; PITR RPO ≤5 min and RTO ≤1 h to a verified restored copy; list and search latency of 350/400 ms, route bundles of 220–400 KB (from `SSOT_RECONCILIATION_AUDIT.md`; the target frontend document instead proposes, as hypotheses, a shell of at most 150 KB gzip, entry-route JS of at most 60 KB gzip and lazy heavy chunks of at most 250 KB each), a statistical canary and semiannual game days (the latency, bundle, canary and game-day values are taken from the audit and are UNVERIFIED against the SLO documents). Both sets are kept; neither replaces the other until measured and chosen. Do not report both as one target | Targets differ by evidence and design phase | `28_TRACEABILITY_AND_COVERAGE/SSOT_RECONCILIATION_AUDIT.md` ("Security, privacy, and AI controls", "Reliability, release, and service operations"); `14_SECURITY_PRIVACY_COMPLIANCE/SECURITY_ARCHITECTURE.md`; `15_RELIABILITY_AND_PERFORMANCE/SLO_AND_PERFORMANCE_TARGETS.md` SLO-31; `24_RISKS_AND_DECISIONS/OPEN_DECISIONS.md` OPEN-49 | Proposed — not ratified; pointer at §13.4, §15.8, §20.7 (covers §20.9), §22.3, §22.4 | Proposed (open) |
-| V61-27 | §15.9.3 (Data Residency); §22.4 (Backup & DR) | SSOT fixes primary residency at US-East with an EU partition as a Ph3 target and EU-only AI egress. The target treats the region, the managed-Postgres vendor and the DR scope as undecided, and wants the graduation (FERPA) severance kept as a separate disposition. The v6.0 value stays as founder intent; the target does not adopt it | Region depends on hosting (OPEN-14), counsel (OPEN-08) and customer needs (OPEN-30) | `24_RISKS_AND_DECISIONS/OPEN_DECISIONS.md` OPEN-14, OPEN-23, OPEN-30; `28_TRACEABILITY_AND_COVERAGE/SSOT_RECONCILIATION_AUDIT.md` | Proposed — not ratified; pointer at F-12, §15.9.3, §15.9.4, §22.4 | Proposed (open) |
-| V61-28 | §2.4 (Success metrics) | SSOT names the primary outcome as "career progress with verifiable evidence". The target metrics catalog proposes "Evidence-Backed Hiring Conversations" as the north star. Select one, or define an owner-approved hierarchy, before baselining or making success claims | A single primary metric is needed before outcome claims | `24_RISKS_AND_DECISIONS/OPEN_DECISIONS.md` OPEN-51; `20_ANALYTICS_AND_MEASUREMENT/METRICS_CATALOG.md`; `28_TRACEABILITY_AND_COVERAGE/SSOT_RECONCILIATION_AUDIT.md` | Proposed — not ratified; pointer at §2.4 | Proposed (open) |
+The item tables V61-01 to V61-31 moved unchanged to [the history copy](history/consolidated-2026-12/SSOT_MOVED_SECTIONS.md#from-ssotmd-appendix-e-items-e1-and-e2). A pointer elsewhere in this file that reads "see Appendix E, item V61-nn" means the row in that copy; Proposed items there remain unratified.
 
 ### E.3 Standing rules
 
@@ -6467,19 +6437,9 @@ _The video's topic. Waiting is the single most common UX failure because it's th
 
 ### E.4 Checked and consistent at headline level (not line-checked)
 
-- Amendment A.2 (the API is the authority for domain mutations; RLS is defence in depth) agrees with ADR-T05, ADR-T07 and INV-T01 to INV-T03.
-- Amendment A.6 (TanStack Query) agrees with the target frontend decision FD-F2 in `10_FRONTEND_ARCHITECTURE/FRONTEND_ARCHITECTURE.md`.
-- Amendments C, D and E and §15.10, §16 and §17 agree with ADR-T12, INV-T06 to INV-T09 and INV-T19.
-- §19 (the offline cache is never authoritative) agrees with ADR-T10. The target is narrower: Ph1 offline is a read cache plus local unsent drafts, and assessment answers are online-only (REVW-15, REVW-24).
-
 ### E.5 Not verified in this pass
 
-- Source documents cited only through the prior reference (implementation plan, release scope, feature plan, PRD, pricing, Stripe and E2E audits) are not on this branch; V61-02 and V61-09 rely on the reference's own statements and are UNVERIFIED against those sources.
-- v6.1 pass: SSOT.md was read in portions plus targeted searches. Read: the heading outline, the amendments, §§1–7, F-01, F-96, the §9.4 excerpt, the §10 state machines and rules §10.16, §10.18 and §10.28, §12 (§12.8, §12.12, §12.18–§12.19), §14.5, §§16–17, §19, §22 (§22.3–§22.5), §23, §24.1, §15.9, §24.8, Appendices A–C and the closing lines. Checked by search only: F-85, F-86, F-114, F-122 and the other threshold rows listed in V61-04. Not read in full: §11, most of §13–§14 and §18, §20–§21, §25–§26, the remaining feature specifications and Appendix D, so further contradictions may exist.
-- The count of 45 rows in the §10.9 index differs from the figure of 40 in the target audits; the 40 is not reproduced here.
-- The proposed eight remotes (V61-15) and the target latency, bundle, canary and game-day values (V61-26) were not checked against `00_CONTROL_CENTRE/ID_REGISTRY.md` or the SLO documents.
-- No test, build or schema check was run in the v6.1 pass; Mermaid diagrams were not rendered.
-- v6.2 pass: the edits were made by section editors working in parallel, each on one part of the file, against one shared set of rulings; the "v6.2 handling" column summarises their logs and was not re-checked line by line against the assembled file. Mermaid blocks were syntax-parsed with mermaid@11 (headless) only where the lead ran that check; other blocks were checked by reading. No diagram was rendered.
+E.4 and E.5 moved unchanged to [the history copy](history/consolidated-2026-12/SSOT_MOVED_SECTIONS.md#from-ssotmd-appendix-e-items-e4-and-e5).
 
 ---
 
@@ -6497,260 +6457,19 @@ _The video's topic. Waiting is the single most common UX failure because it's th
 
 ### 27.1 Method
 
-| Stage | What was done | Evidence |
-| --- | --- | --- |
-| Independent evaluation | Ten specialist agents ran in parallel, each on its own area, from the same brief and rules (read-only, `path:line` evidence, confidence labels, no invented requirements) | 10 reports, 169 findings |
-| Cross-review | Two fresh reviewer agents, who had not taken part in the evaluation, re-verified 29 consolidated candidates against the code and arbitrated disagreements between agents | 2 review records; 0 rejected; 27 approved (5 as drafted, 22 with corrected specifications, several with owner-only sub-parts split out); 2 left to the owner |
-| Consolidation | The lead merged duplicates, applied the review verdicts and fixed an approved scope with named owners | Approved plan: 28 work items in 4 groups |
-| Reference implementation | Four implementer agents, each in an isolated git worktree and branch, implemented their group with tests | 4 unmerged branches, 33 commits, all automated checks green per branch |
-| Owner stop | The owner instructed that no code change enter the codebase; integration stopped | On `main`, this record was the only repository change |
-
-Every agent's output was checked against the code by a different agent before approval. Agents worked independently: they were not shown each other's findings during evaluation.
-
-**Baseline measured on `781866f` (sandbox, authorised install and build, nothing committed):**
-
-| Check | Result |
-| --- | --- |
-| `pnpm build` | Pass. The web app ships as one JS chunk of 492 KB (143.6 KB gzip). |
-| `pnpm typecheck` | Pass |
-| `pnpm lint` | **Fail** on 182 files that predate this evaluation (155 `Yash_Final_Project_Document/`, 21 `.omc/`, 3 `deploy/`, 1 each in `tests/`, `apps/`, `.claude/`). Because `ci.yml` stops at the first failed step, CI runs nothing after lint (A10-001). |
-| `pnpm test` (Vitest) | 130 files / 1,357 tests pass |
-| `pnpm test:pg` (fresh Postgres 16) | 13 files / 58 tests pass |
-| `pnpm test:e2e` (Playwright, Chromium) | 256 pass, **1 fail**: `tests/e2e/responsive.spec.ts` finds 11 px text on `/` at every viewport. Cause: `apps/web/src/components/LandingArt.tsx` sets `fontSize="11"` (A04-001). |
-
 ### 27.2 Mind map of the evaluation
-
-```mermaid
-mindmap
-  root((TalentSphere evaluation 2026-11-20))
-    Trust and verification
-      Self-made gold badge (A01-001, A03-003)
-      Course clicks mint authority evidence (A01-002)
-      Alumni domain self-verify (A08-003)
-      Institution verify by any instructor (C-27, owner)
-    Privacy and erasure
-      Erasure on bearer token alone (A06-001, A08-006)
-      In-memory leftovers after erasure (A05-004, A08-007, MISS-3)
-      No grace-period executor (G-09)
-      Inert privacy settings (G-11, G-12)
-    Access and accounts
-      Restricted users see session error (G-24)
-      No password reset or email verification (A02-001)
-      Per-account sign-in throttle missing (A08-011)
-      Activity score readable by anyone (A08-017)
-    Reliability
-      No SIGTERM handling (A09-001)
-      Lease loss gives permanent 503 (A09-002)
-      Health ignores database (G-19)
-      Anonymous analytics memory growth (A07-002, A09-004)
-      Worker livelock past max attempts (A07-011)
-    Delivery and quality
-      CI stops at lint (A10-001)
-      Landing text 11 px (A04-001)
-      Injection tests certify unused guards (A10-002)
-      8 routes untested (A10-003)
-    Architecture
-      13.4k-line route file (A05-006)
-      Three hiring-role checks (A05-003, CF-16, CF-20)
-      Durable data pointing at ephemeral data (A05-001)
-```
-
-#### Flowchart: evaluation process and status of each amendment
-
-```mermaid
-flowchart TD
-  A[main @ 781866f] --> B[10 independent specialist agents]
-  B --> C[169 findings with path:line evidence]
-  C --> D[Lead consolidation: 29 candidates]
-  D --> E[2 fresh cross-reviewers verify against code]
-  E -->|27 approved| F[Approved plan: 28 work items, 4 owners]
-  E -->|2 owner| O[Owner decisions §27.8]
-  F --> G[Reference implementation in isolated worktrees]
-  G --> H[Per-branch build, typecheck, unit, Postgres tests: pass]
-  H --> I{Owner: change code in codebase?}
-  I -->|No, 21 Nov 2026| J[Specified here as SSOT-AMD-01..28; patches kept outside repo]
-  I -->|Future yes| K[Apply patches, run combined e2e + browser checks]
-  K --> L[Verified]
-
-  classDef done fill:#e6f4ea,stroke:#2e7d32;
-  classDef pending fill:#fff4e5,stroke:#b26a00;
-  class B,C,D,E,F,G,H,J done;
-  class K,L,O pending;
-```
-
-Status ladder for every amendment: `Recommended → Approved → Implemented (unapplied patch) → Tested (automated, per branch) → Verified (e2e + browser)`. The current state of all 28 is **Tested in patch, Not implemented in codebase, Not verified**.
-
-#### Flowchart: approved account-deletion flow (SSOT-AMD-01, SSOT-AMD-02)
-
-```mermaid
-flowchart TD
-  U[Profile → Delete account] --> T{Typed DELETE and entered current password?}
-  T -->|No| X[Delete button stays disabled]
-  T -->|Yes| R[POST /settings/erasure/execute]
-  R --> P{More than 10 calls for this account in 15 min?}
-  P -->|Yes| Z[429 Too many attempts]
-  P -->|No| Q{Resuming an interrupted erasure?}
-  Q -->|Yes| E[Continue erasure]
-  Q -->|No| V{Password correct?}
-  V -->|Missing| M[400 VALIDATION_FAILED]
-  V -->|Wrong| W["422 details.field = currentPassword"]
-  V -->|Correct| E
-  E --> D[Delete durable records]
-  D --> N["Delete own in-memory records: salary reports, alumni affiliations,<br/>warm intros, connections, endorsements, referrals"]
-  N --> S[Sign out, account gone]
-  G[30-day grace period and executor] -.->|owner decision, §27.8 item 5| R
-```
 
 ### 27.3 Agent evaluation summary
 
-> **Historical evidence qualification:** the scope counts and implementation findings in this multi-agent evaluation describe the repository snapshot examined by those agents, not the current tree. For example, the “55 migrations” entry in A06 is a historical evaluation count, not a current migration inventory. Consult `docs/engineering/DATABASE.md` and the tracked migration files for current migration state; neither this historical table nor a generated count replaces source verification.
-
-| Agent | Responsibility | Areas examined | Findings (P0/P1/P2/P3) | Most important findings |
-| --- | --- | --- | --- | --- |
-| A01 Product & business logic | Purpose, core loop, business rules vs register | SSOT core loop, PRD, BUSINESS_RULE_REGISTRY vs `packages/domain`, billing plans, module value | 16 (0/6/8/2) | A candidate can earn the "verified" badge alone: the web never sends `companyId`, so the employer-domain check never runs, and referees are any email typed (A01-001). Course completion mints `authority_verified` evidence from lesson clicks, with no assessment (BR-048), and the code allows 3 lessons where BR-091 says 5 (A01-002). Rejections store an invented reason, and the outcome loop never closes (A01-003/005). Paid plan cards list features that are not built (A01-008). Module keep/gate/cut table (A01-013). |
-| A02 Functional completeness | Feature-by-feature UI→API→domain→storage | 30 modules with a web UI | 15 (0/6/8/1) | Restricted accounts are locked out of their options (G-24). No password reset or email verification exists (A02-001). Jobs cannot be edited (A02-003). Erasure is immediate, and the 30-day path has no UI or executor (A02-004). Most settings do nothing (A02-005). Every web call reaches an existing route with the right method. |
-| A03 Micro-features & edge cases | Validation, state guards, idempotency, UI states | Core-loop contracts, domain transitions, pages | 24 (0/5/10/9) | One mailbox can supply every reference, including the role's own work email, which yields score 100 and gold (A03-003). Work-email codes re-issue without limit (A03-004). A double checkout can create two paid subscriptions (A03-016). `mark-read {}` marks everything (A03-001). Revoked evidence is re-stamped on repeat revoke and accepted in applications (A03-011/013). |
-| A04 UX/UI & journeys | Navigation, journeys, consistency, a11y, feedback | `App.tsx` route map, pages, components, tokens, JOURNEY_REGISTRY | 18 (0/4/10/4) | Root cause of the e2e failure (A04-001). The responsive test reads computed size, so it misses landing SVG text drawn at about 8 px on a 320 px screen. Restricted session error, and no appeal page (A04-002). No password reset (A04-003). Dark theme, "Nobody can message me" and push do nothing, and the `connections_only` help text is false (A04-005). The Challenges page is live but unlinked (G-16 changed). |
-| A05 Architecture | Boundaries, coupling, durability strategy | `server.ts`, storage, durability labels, packages, worker, config | 14 (0/4/3/7) | Durable evidence points at ephemeral courses and certificates, so it cannot be revoked after a restart. Stealth flags are lost and consent defaults to true after a restart (A05-001/002). Three conflicting "who is hiring" checks live in routes, none in the domain (A05-003, CF-16/20 open). Erasure leaves in-memory personal data (A05-004). `TOKEN_SECRET` is read before `.env` loads (A05-007, CF-21 changed). `buildApp` is about 12.9k lines with no module boundaries (A05-006). |
-| A06 Database & data | Schema, constraints, RLS, transactions, lifecycle | 55 migrations, `storage/*`, DATABASE.md | 16 (0/4/8/4) | Irreversible erasure on a bearer token. Grace-period requests never run (A06-001, G-09). Erasure leaves personal data and deletes billing records that may need retention (A06-002). Evidence history is overwritten (A06-004, G-21 open). Admin audit is now durable (G-07 partly fixed), but 44 user-level audit writes go to an array nothing reads, and admin audit rows are written outside the action's transaction (A06-005). |
-| A07 API & integrations | Validation, envelopes, Stripe, email, worker | Routes vs contracts, `billing-stripe.ts`, `apps/worker/src/email`, claim/queue | 15 (1/5/5/4) | Staging compose passes `EMAIL_FROM=""` and the old `RESEND_API_KEY`, never `BREVO_API_KEY`. The empty string fails env validation, so the API should refuse to boot (A07-001, P0, `deploy/` is protected). Anonymous analytics grows without limit (A07-002). `/health` ignores the DB, and lease loss gives a permanent 503 (A07-008). Stripe events applied by arrival order within one second (A07-007). Worker double execution (D-02) is fixed; retry gaps remain (A07-011). |
-| A08 Security, privacy & permissions | OWASP/CWE, authz across routes, secrets, privacy | auth.ts, every route's object-level checks, helmet/CORS, webhooks, k-anonymity | 17 (0/8/5/4) | Core auth holds: signing, expiry, revocation, hashing, reference tokens and webhooks. Erasure lacks re-authentication (A08-006, CWE-306). Erasure leaves salary reports and alumni affiliations public (A08-007, CWE-359). Alumni domain verification trusts unverified emails (A08-003, CWE-287). Self-chosen recruiter role privileges (A08-001/002). Per-account login throttle missing (A08-011, CWE-307). Prior fixes G-03, G-25, G-27, G-30 and G-31 hold. G-01 is partly fixed. |
-| A09 Performance & reliability | Startup, memory, shutdown, leases, pooling, bundle | entry points, storage, limiter, worker, bundle | 18 (0/4/9/5) | No SIGTERM handling in API or worker (A09-001). Lease loss gives 503 forever, and there is no healthcheck (A09-002). Production config accepts a transaction-mode pooler, which breaks the writer lock (A09-003). Anonymous analytics can exhaust the heap (A09-004). There is no route-level code splitting (one chunk of 492 KB raw and 143.6 KB gzip, measured in §27.1, against the §20.9 per-route budgets, whose compression basis is not stated). G-17 and G-23 are still open. |
-| A10 Testing & QA | Suites, CI, assertion strength, coverage | 5 suites, configs, CI, TESTING.md | 16 (1/6/5/3; 1 unrated) | CI fails at its first step, so nothing after it has run on GitHub (A10-001, P0, protected files). SQLi, XSS and SSRF tests certify guard functions that no production code calls (A10-002). 8 of 278 routes are untested, and no suite checks authentication on every route (A10-003/005). `canViewProfile` is untested (A10-004). |
-
-**Totals:** 169 findings. P0 2, P1 52, P2 71, P3 43, 1 unrated, by the agents' own ratings, before deduplication.
-
-**Prior registers re-verified.** G-01 partly fixed. G-20 changed (wrong ids fixed; omissions remain). G-04 cited as fixed in code comments but not re-verified. G-02, G-03, G-25, G-26, G-27, G-28 (apart from the self-chosen recruiter role), G-30 and G-31 fixed. G-07 partly fixed. G-06 narrowed to 8 routes. G-16 changed. G-19 partly fixed. G-08, G-09, G-11, G-12, G-13, G-15, G-17, G-21, G-23 and G-24 still open. CF-14, CF-15, CF-16, CF-20, CF-22, CF-33, CF-37, CF-41 and CF-45 open; CF-21, CF-25 and CF-28 changed.
-
 ### 27.4 Consolidated findings and decisions
-
-#### Overlaps (one root cause, several agents)
-
-| Consolidated | Agents | Root cause |
-| --- | --- | --- |
-| Restricted accounts locked out (G-24) | A02, A03, A04 | `GET /api/v1/auth/session` missing from `RESTRICTED_SESSION_ROUTES` |
-| Erasure without re-authentication | A02, A03, A06, A08 | Destructive route gated by bearer token only |
-| Erasure leaves in-memory data | A05, A06, A08, R1 (MISS-3) | No per-module erasure, and wrong-key deletes |
-| Anonymous memory growth | A07, A09, R1 (MISS-1, MISS-2) | Unbounded arrays, no metadata bounds, no route body limits |
-| Inert settings | A02, A03, A04 | Settings stored and returned but never read |
-| Readiness and lease loss | A07, A09 | Liveness-only health; the process keeps serving 503 |
-
-#### Conflicting recommendations and how they were resolved
-
-| Topic | Positions | Decision and reason |
-| --- | --- | --- |
-| C-20 course evidence | A01: safe to fix now. A05: owner decision | **Split.** Lowering the level to `unverified` is safe: it only removes a claim the code cannot back. Durability, BR-048, BR-091 and the CF-41 cascade are owner decisions. |
-| C-29 settings | A02: enforce DM and connection settings now. A03/A04: hide vs implement is an owner decision | **Split.** Enforce `allowConnectionRequests`: one meaning, no exemption question. Make `connections_only` true using the existing portfolio `isConnected` rule. Hide controls that do nothing. DM semantics are an owner decision, because "Nobody" collides with recruiter↔applicant messaging in the core loop. |
-| C-07 lease loss | A09: exit. Others: re-acquire the lease in process | **Exit(1)** from the entry point. Re-acquiring in process cannot prove that no other writer took over. |
-| C-06 code attempts | A03: carry attempts across resends. R1: drop that | **Drop it.** It contradicts the server's own message and locks out real users. Cooldown and issuance caps cover the abuse. |
-| C-14 empty env | Blanket strip vs optional-only | **Optional-only.** A blanket rule would turn `NODE_ENV=""` into `development`, which fails open. |
-| C-23 throttle | Per account and per IP | **Per-account failures only.** The code deliberately avoids address-only keys (NAT). Changing that is security architecture. |
-| C-26 activity score | Owner/admin only vs profile rules | **`canViewProfile` + `showActivity`.** Owner-only would break a tested recruiter feature. |
-| C-21 checkout | A03: everything is an owner decision. A07: client key is safe | **Split.** Client key, subscription re-fetch and logging are mechanism, not pricing. One open session per user needs Stripe test-mode verification. Refund policy is an owner decision. |
-| C-11 secret load order | Inject config vs load `.env` first | **Load `.env` first.** Injection adds a global mutable key with a wide test blast radius. |
-
-#### Rejected or deferred recommendations
-
-- **Rejected:** carry attempts across resends (C-06); a blanket empty-env strip (C-14); a per-IP-across-emails login bucket (C-23); in-process lease re-acquisition (C-07); "owner/admin only" activity score (C-26); a runtime `pg_backend_pid()` pooler probe (C-09: it cannot prove session affinity).
-- **Not approved now, owner decisions (§27.8):** C-27 (institution-verify authority) and C-28 (job edit).
 
 ### 27.5 Approved improvements: implementation-ready specification
 
-Each requirement below is **Approved**. **Codebase status: Not implemented.** The "Ref. patch" column gives the state of the unapplied reference implementation (§27.6). Acceptance criteria are the tests that implemented and passed in that patch.
-
-#### Group A: Security, privacy and erasure
-
-| ID | Requirement (normative) | Acceptance criteria | Ref. patch |
-| --- | --- | --- | --- |
-| SSOT-AMD-01 (C-04) | `POST /settings/erasure/execute` requires `currentPassword` for a fresh erasure. Missing → 400 `VALIDATION_FAILED`. Wrong → 422 with `details.field='currentPassword'`. At most 10 checks per account per 15 min → 429. A resumed, interrupted erasure does not ask again. The Profile "Delete account" dialog asks for the current password and enables "Delete permanently" only when the box says DELETE and a password is entered. The 30-day grace model stays an owner decision. | No body → 400, the account is intact and the old password still signs in. Wrong password → 422. 11th attempt → 429. Resume path unaffected. | Implemented, tested |
-| SSOT-AMD-02 (C-05, MISS-3) | Erasure removes the person's own records from every in-memory module: salary reports, alumni affiliations (both indexes), warm introductions they requested, connections, received endorsements and referral requests. The deletes use the keys each map is actually indexed by. Records owned by third parties follow per-domain retention (owner). | Salary benchmark count drops. The affiliation leaves the directory, and verify returns 404. Endorsements, referrals and connections are gone. Each test fails on `781866f`. | Implemented, tested. Also fixed three more wrong-key deletes the reviewer missed. |
-| SSOT-AMD-03 (C-16) | The alumni `email_domain` method is refused (422) while account emails are unverified, both at `/verify` and for auto-verification at creation. The domain match refuses look-alike suffixes such as `stanford.edu.evil.example`. | Creating with a matching domain gives `unverified`. Verify with `email_domain` → 422. The matcher unit tests pass. | Implemented, tested. **Behaviour change: closes self-serve alumni verification until email verification exists. Needs owner acknowledgement.** |
-| SSOT-AMD-04 (C-23) | Sign-in keeps a per-account window of **failed** attempts: 15 min, `AUTH_ACCOUNT_FAILURE_MAX`, default 50. Unknown emails are treated identically, so the throttle reveals nothing about which accounts exist. Above the cap → 429. Bystander accounts are unaffected. | Many-address guessing → 401… then 429. The same sequence for an unknown email. Another account unaffected. | Implemented, tested |
-| SSOT-AMD-05 (C-26) | Reading another person's activity score applies `canViewProfile` (403 as for `/profile/:id`) and the target's `showActivity` (403 unless owner, admin or moderator). Unknown user → 404. `claim-activity` is unchanged (owner). | A peer reads a public profile → 200, then 403 after `recruiters_only`. A recruiter → 403 after `showActivity:false`. The owner → 200. | Implemented, tested |
-| SSOT-AMD-06 (C-06) | Work-email codes: 60 s re-issue cooldown, kept across restarts through the durable challenge's `createdAt`. At most 5 issues per account per hour and 10 per address per day. At most 10 reference requests per account per hour. Above a limit → 429. The web disables "Send a new code" for 60 s and says why. Attempts are **not** carried across re-issues. | Cooldown → 429 with exactly one outbox job. 6th issue per hour → 429. 11th code to one address across 3 accounts → 429. 11th reference → 429. | Implemented, tested |
-
-#### Group B: Reliability, configuration and integrations
-
-| ID | Requirement | Acceptance criteria | Ref. patch |
-| --- | --- | --- | --- |
-| SSOT-AMD-07 (C-14) | Empty strings count as unset **only** for optional variables without a default. `NODE_ENV=""` still fails validation. | `EMAIL_FROM=""` boots. `NODE_ENV=""` fails. | Implemented, tested |
-| SSOT-AMD-08 (C-11) | `.env` is loaded by a side-effect module imported before anything reads `TOKEN_SECRET` | The secret from `.env` signs tokens in a non-container run | Implemented, tested |
-| SSOT-AMD-09 (C-09) | Deployed config refuses port 6543 on any Supabase host and `pgbouncer=true` on any host, with or without `SUPABASE_PROJECT_REF`. Session pooler and direct connections on port 5432, and self-hosted 6543, are accepted. | 5 config cases | Implemented, tested |
-| SSOT-AMD-10 (C-15) | Booleans in query and env are parsed strictly: `true/false/1/0` in any case, trimmed. Anything else → 400, or a boot failure for env. | `includeUnverified=false` hides unverified roles. `maybe` → 400. | Implemented, tested |
-| SSOT-AMD-11 (C-03, MISS-1, MISS-2) | Anonymous analytics: 64 KB body limit, 60 requests per 60 s, retained events in a bounded ring buffer, metadata bounded in size and depth including array elements (BR-27), and responses never contain `ipHash` or `userAgent`. `POST /activity/events` gets the same metadata bounds, a body limit, a per-route rate limit and a cap of 1,000 retained events per user. | Unit bound tests. Oversized body → 413. Sanitised arrays. Response fields. | Implemented, tested |
-| SSOT-AMD-12 (C-10) | The telemetry route reads the durable `showActivity` setting, so an explicit opt-out survives a restart. The default-consent model is unchanged (owner). | Postgres test: after a restart, an opted-out user's event is anonymised and a bystander's is attributed | Implemented, tested |
-| SSOT-AMD-13 (C-07) | Unauthenticated root `GET /ready`: 200 `{status:'ready'}` or 503 `{status:'not_ready'}` after a database round trip with a 2 s limit, exempt from the rate limiter. On writer-lease loss the process exits 1 from the entry point. In memory mode `/ready` reports ready. | Lifecycle unit tests. `/ready` integration tests. | Implemented, tested |
-| SSOT-AMD-14 (C-08) | API and worker handle SIGTERM and SIGINT: stop accepting work, finish in-flight work, exit 0 within 8 s (under Docker's 10 s default) or exit after the deadline | SIGTERM → close then exit 0. A hanging close → exit after 8 s. A second signal is ignored. | Implemented, tested |
-| SSOT-AMD-15 (C-22) | The worker dead-letters a job at claim time once it is past max attempts. The lease is measured with the worker's own clock from the moment it asked for the claim. | Max-attempt and skewed-clock tests. One existing test that asserted the livelock was rewritten to the correct behaviour, not weakened. | Implemented, tested |
-| SSOT-AMD-16 (C-21 a, b, d) | `PaidPlans` sends a stable `idempotencyKey` for each plan and cycle. `customer.subscription.*` events apply the subscription re-fetched from the provider, and a provider failure → 503 so Stripe redelivers. A second live subscription is logged at error level with both ids. One open checkout session per user (c) and the refund policy (d) are **not approved now**. | A same-second older event delivered last does not undo `active`. Provider failure → 503. Normalisation keeps the event time. | Implemented, tested (fake gateway only; Stripe test mode not exercised) |
-
-#### Group C: Functional, domain and UX
-
-| ID | Requirement | Acceptance criteria | Ref. patch |
-| --- | --- | --- | --- |
-| SSOT-AMD-17 (C-01) | Restricted (suspended or banned) accounts can call `GET /api/v1/auth/session`. Every other non-allow-listed route still returns 403. | Automated: a suspended account's `/auth/session` → 200 while e.g. `/evidence/mine` stays 403. Browser check (not run): `/dashboard` shows `restricted-notice` and export works | Implemented, tested |
-| SSOT-AMD-18 (C-02) | Landing SVG captions are at least 12 px. The fix goes in the art, never the test threshold. | `responsive.spec.ts` passes | Implemented; e2e not run on the patch |
-| SSOT-AMD-19 (C-12) | Revoking or disputing again → 409. Applying with revoked evidence → 422. The pipeline response strips evidence metadata (`disputeReason`, `revokedBy`, …). | Domain and integration tests | Implemented, tested |
-| SSOT-AMD-20 (C-13) | `POST /notifications/mark-read` requires explicit ids or `all:true` → otherwise 422. The web caller already sends explicit ids or `all:true` (no change needed). | `{}` → 422. Mark-all and mark-one still work. | Implemented, tested |
-| SSOT-AMD-21 (C-17) | A reference is refused (409) when the referee email equals the candidate's account email, the role's work email, or an existing reference on the same role. A stronger independence policy remains an owner decision (A01-001). | 409 cases. The score is not inflated by a single mailbox. | Implemented, tested |
-| SSOT-AMD-22 (C-18) | A rejection without a reason stores no reason, and none is fabricated. BR-217 categories remain an owner decision. | Automated: no stored or returned reason. Browser check (not run): no reason line shown | Implemented, tested |
-| SSOT-AMD-23 (C-19) | The career assistant uses the caller's own skills or says they have none. It never uses hard-coded skills. | Unit and integration tests | Implemented, tested |
-| SSOT-AMD-24 (C-20) | Course-completion evidence is created `unverified` / `pending`, labelled "not assessed" | The LMS test was rewritten because it encoded the defect | Implemented, tested |
-| SSOT-AMD-25 (C-25) | Profile `privacy` and settings `profileVisibility` are one value, offered identically on both pages | Both pages show the same value | Implemented, tested |
-| SSOT-AMD-26 (C-29) | `allowConnectionRequests:false` → 403 on connection requests. `connections_only` profiles are visible to accepted connections (an optional `isConnected` on `canViewProfile`), so after a restart they fail closed to private. Settings controls that do nothing are hidden, while API fields still round-trip. DM enforcement is an owner decision. | `canViewProfile` visibility matrix. Connection 403/201. A connected peer sees the profile, a stranger does not. | Implemented, tested |
-| SSOT-AMD-27 (PLAN-COPY) | Plan cards list only built features. The AI-quota lines are kept. Prices, caps and entitlements are unchanged. | `plan-limits-domain` test still passes | Implemented, tested |
-
-#### Group D: Test coverage
-
-| ID | Requirement | Acceptance criteria | Ref. patch |
-| --- | --- | --- | --- |
-| SSOT-AMD-28 (C-24) | A route authorization sweep: every `/api/v1` route not in an explicit public set (49, each with a reason) returns 401 for no token, a tampered token, a wrong-secret token and garbage. Tests cover the 8 previously untested routes. | 228 routes × 4 cases pass | Implemented, tested (tests only) |
-
-**New findings from Group D (not yet approved):**
-
-- **I-D-01 (Low):** `GET /evidence/subject/:subjectId` returns the oldest records first, unlike `/evidence/mine` (`server.ts`).
-- **I-D-02:** `GET /skills/endorsements/recipients/:id` is anonymous (`server.ts`), but `docs/system-model/06-route-authorization.md` says it needs sign-in. That document has further mismatches with the code (3–4, depending on how they are counted). An owner must decide which one is right.
-
 ### 27.6 Implementation summary
-
-| Group | Branch (sandbox only, not pushed as of 21 Nov 2026) | Commits | Files | Items |
-| --- | --- | --- | --- | --- |
-| A | `impl/a-security` | 7 | 33 (+1,552 / −293) | AMD-01…06 |
-| B | `impl/b-reliability` | 10 | 39 (+2,091 / −193) | AMD-07…16 |
-| C | `impl/c-functional` | 13 | 40 (+1,244 / −171) | AMD-17…27 |
-| D | `impl/d-tests` | 3 | 6 (+903) | AMD-28 |
-
-- **New features introduced:** readiness probe (AMD-13), graceful shutdown (AMD-14), route authorization sweep (AMD-28).
-- **Existing features enhanced:** AMD-01…12 and AMD-15…27.
-- **Features replaced or removed:** inert Settings controls hidden (AMD-26); unbuilt plan copy removed (AMD-27).
-- **Affected modules:** auth/session, settings/erasure, evidence, work history/references, notifications, connections/profile visibility, alumni, analytics/activity, LMS completion, AI assistant, billing/Stripe, config, worker, landing page, Settings/Profile/Evidence/Hiring pages.
-- **Protected build files touched:** none. **Migrations added:** none.
-
-**Codebase status of every item (as of 21 Nov 2026): Not implemented, by owner instruction.** To adopt any group, apply its patch on a branch, run the §27.7 checks, run the e2e and browser checks that were not done (§27.7), and review the owner acknowledgements (§27.8).
 
 ### 27.7 Validation summary
 
-| Check | Group A | Group B | Group C | Group D | C + D merged (lead) |
-| --- | --- | --- | --- | --- | --- |
-| `pnpm build` | Pass | Pass | Pass | Pass | Pass |
-| `pnpm typecheck` | Pass | Pass | Pass | Pass | Pass |
-| `pnpm test` | 133 files / 1,390 pass | 135 / 1,414 pass | 1,423 pass | 133 / 1,378 pass (1 expected fail, I-D-01) | 137 / 1,444 pass |
-| `pnpm test:pg` | 13 / 58 pass | 15 / 62 pass | 58 pass | 13 / 59 pass | not run |
-| Prettier on changed files | Clean | Clean | Clean | Clean | — |
-| `pnpm test:e2e` | **Not run** | **Not run** | **Not run** | **Not run** | **Not run** |
-| Browser verification (Reticle) | **Not run** | **Not run** | **Not run** | — | — |
-
-- **Regressions:** none found in the automated suites of any branch. Existing tests that encoded a defect were rewritten to the correct behaviour: the C-22 worker clock test (named in its commit), the C-20 LMS level assertion, the C-16 alumni integration test (it asserted the bypass) and the C-17 removal fixtures; the latter three are recorded in the implementer reports, not in commit messages. The implementers report that no assertion was loosened; this was not independently audited line by line.
-- **Edge cases covered:** empty and invalid input (AMD-07, 10, 20), repeated actions (AMD-19), limits (AMD-04, 06, 11), restart behaviour (AMD-06, 12), signals and deadlines (AMD-14), clock skew (AMD-15), same-second event ordering (AMD-16).
-- **Not validated:**
-  - All four groups together: A and B were never merged with C and D.
-  - E2E for any change, including the e2e specs edited in the patches (`checkout-idempotency.spec.ts`, `alumni-networks.spec.ts`).
-  - Browser checks of the Delete-account dialog, the resend button, Settings and the landing page.
-  - Stripe test mode.
-  - Any deployed environment.
-- **Outstanding failures in the codebase:** the 182-file lint failure (A10-001) and the 11 px landing text (A04-001) remain, because no code was changed.
-
-**Status key used in this part:** Recommended → Approved → Implemented (unapplied patch) → Tested (automated, per branch) → Verified (end-to-end and browser). **As of the 2026-11-21 evaluation, no item had reached Verified and no item was implemented in the codebase.**
+§27.1 to §27.7, including the SSOT-AMD-01…28 specifications in §27.5, moved unchanged to [the history copy](history/consolidated-2026-12/SSOT_MOVED_SECTIONS.md#from-ssotmd-part-viii-271-to-277). Moving the text does not change the status recorded in the note above.
 
 ### 27.8 Decisions that require the owner
 
@@ -6774,6 +6493,8 @@ Each requirement below is **Approved**. **Codebase status: Not implemented.** Th
 | 16 | Pricing and caps (a paid recruiter plan caps postings while free is unlimited) | Pricing | A01-008, A02-013 |
 | 17 | Append-only evidence events (BR-149, G-21) and audit written inside each action's transaction (G-07) | Schema design | A06-004/005 |
 | 18 | Salary k-anonymity counted by distinct people | Privacy rule | A08-008 |
+
+> As built (2026-12-22), item 10, still open: the API now enforces the recipient's "who can message me" preference for new conversations and new messages; an application between the two that is not rejected, withdrawn or expired is exempt, so the preference applies once it closes (`assertRecipientAcceptsMessages`, `message-routes.ts`). The owner should confirm or change these semantics.
 | 19 | Gating or cutting ephemeral modules; extracting modules from `server.ts`; route-level code splitting | Big refactor, scope | A01-010…013, A05-006, A09 |
 | 20 | CSP and HSTS on the web origin; token storage (G-15) | Security architecture, hosting | A08, G-15 |
 | 21 | Which is right for `/skills/endorsements/recipients/:id` and three other doc-06 mismatches | Spec vs code | I-D-02 |
@@ -6791,12 +6512,7 @@ Each requirement below is **Approved**. **Codebase status: Not implemented.** Th
 
 ### 27.9 Remaining limitations of this evaluation
 
-- Static review was supplemented by automated suites only. There was no penetration test, load test or deployed-environment check. The rendered UI was checked only through the existing Playwright baseline.
-- Agent findings carry their own confidence labels. Items marked _Suspected_ in the agent reports and not listed in §27.5 have not been verified.
-- Two process incidents occurred, and neither left a trace in the codebase:
-  1. An evaluation agent wrote scratch analysis files into the lead's sandbox copy. They were deleted.
-  2. `git stash` is shared across worktrees, so one implementer popped another's stash. It was detected, reverted, and the affected work was confirmed intact.
-- §27.1–§27.9 record evaluation evidence as of 21 Nov 2026; §27.11 records the later passes. This Part does not change §1–§26 intent, and SSOT-AMD-01…28 were approved as requirements for `main` and are pending there as implementation; whether they bind this branch is an open owner decision (see the note at the start of this Part).
+Moved unchanged to [the history copy](history/consolidated-2026-12/SSOT_MOVED_SECTIONS.md#from-ssotmd-part-viii-279).
 
 ---
 
@@ -6876,40 +6592,7 @@ Each requirement below is **Approved**. **Codebase status: Not implemented.** Th
 
 ### 27.11 Second pass (21–22 November 2026)
 
-Later on 21 Nov 2026 the owner asked for all work to be committed and pushed, and the four reference branches of §27.6 were pushed. That ended the "no code change" status of §27.1–§27.9 for the code delivered on branch `feat/integrate-audit-fixes-2026-11-21`, and for no other branch. The owner then asked for the full brief to be run a second time, on the code and on this specification. This section records both. Status is only what the executable evidence in §27.11.1 supports (V61-29).
-
-#### 27.11.1 Code pass (dated history; delivered to `main` in PR #80)
-
-| Stage | Result | Where recorded |
-| --- | --- | --- |
-| Integration | The four reference branches from §27.6 were merged onto `main` @ `6b36d20`. The first combined run, on `50d9861`, gave: build and typecheck pass; Vitest 1,534 pass; Postgres 63 pass; Playwright 258 passed, 0 failed. | That branch's `SSOT.md` §27.11 |
-| Re-evaluation | Ten fresh specialist agents (the §27.3 roles) re-checked pass-1 findings, reviewed the integration diff and reported 97 new findings (by the agents' own counts). Two cross-reviewers verified 22 candidates: 17 approved, 1 rejected and replaced, 4 left to the owner. | As above |
-| Implementation | Three implementers built the approved items (written "pass-2 K-01…K-21" here, because a reference document, `30_PRIOR_IMPLEMENTATION_REFERENCE/08-ROADMAP-AND-DECISIONS.md`, has its own K-nn table; that branch's §27.11 calls them K-01…K-21) in 22 commits. Highlights: referee independence enforced at request, work-email verification and scoring; evidence and employer-review reads no longer leak internals; race-free limiters; a flood-safe `/ready`; Stripe idempotency-key renewal after failure; an honest restricted-account interface; new browser tests. | As above |
-| Final validation | On `2cb736a`: build and typecheck pass; Vitest 146 files / 1,571 pass; Postgres 15 files / 66 pass; Playwright (Chromium) 265 passed, 0 failed. Reticle did not run (no tools in the session), so "verified in a browser" means Playwright only. | As above |
-| Delivery | Pull request #80, merged to `main` on 22 Nov 2026 as `abc2326`. The results above were measured on branch tip `2cb736a` before the merge and were not re-run on the merge commit. CI stops at `pnpm lint` on 182 pre-existing non-source files, the same as on `main` (§27.8 item 3). | PR #80 |
-
-PR #80 merged on 22 Nov 2026, so the SSOT-AMD items and the approved pass-2 K items it carries are **Implemented** on `main`; **Tested** only as far as the pre-merge results above go; **Verified** is not claimed (no Reticle run, no deployed environment). K-18, K-20, K-22 and parts of K-14 and K-19 are owner decisions and are not implemented on any branch.
-
-#### 27.11.2 Specification pass (this file, v6.2 → v6.3)
-
-| Stage | What was done |
-| --- | --- |
-| Independent review | Five reviewers, each combining two of the ten roles, reviewed v6.2 against itself, the reference documents and (for silence only) what `main`'s implementation had to decide. They were: product and functional; micro-features and UX; architecture and API; data and security; performance and testing. They worked the §27.10 open issues and proposed exact edits. |
-| Cross-review and application | An editor who wrote none of the edits checked each one against its evidence and against the rulings. It applied only justified edits, merged overlaps, turned owner questions into neutral "open — needs owner decision" notes, and logged every decision with its reason. |
-| Checks | The lead's mechanical checks (citations, anchors, paths, tables, Mermaid parse, register ids, Prettier) and an independent final review — results in §27.11.3. |
-
-#### 27.11.3 Results of the specification pass
-
-| Measure | Result |
-| --- | --- |
-| Review output | About 121 findings and 172 proposed exact edits from the five reviewers |
-| Editor decisions | 112 applied · 50 applied with changes (overlaps merged, wording narrowed) · 8 rejected · 2 left to the owner · plus one editor note merging three proposals (§13.8) |
-| Examples of rejections | An edit that would have decided the open WCAG target question (owner, §21.5) · an edit that changed a terminal-state set (V61-11, OPEN-45) · edits that depended on this record, which the lead wrote instead |
-| Mechanical checks on the assembled file (lead) | Every `§` citation resolves, except the deliberate old-number mention in the §25.3 renumbering record · 0 missing in-page anchors · 0 missing relative paths on this branch · 0 table column mismatches · 31 of 31 Mermaid blocks parse with `mermaid@11` (headless parse, not a visual render) · Prettier clean |
-| Register ids | No id present in v6.1 or v6.2 is missing. New ids cited: `A11Y-002` (the A11Y-001..010 range of §21.6); `OPEN-15`, `OPEN-LGA-02`, `OPEN-LGA-05`, `OPEN-LGA-07`, `BE-01`, `FM-12`, `FM-25`, `SLO-19` and `RMP-1` (reference documents on this branch); `K-01…K-21` (pass-2 items, §27.11.1); `CWE-601` (external). `ARCH-001…ARCH-012` are named only as absent. No register id is minted. |
-| Independent final review | Reviewer RV-C, who neither proposed nor applied any edit, checked all 146 changed hunks and found 23 defects (3 must-fix, 11 should-fix, 9 nits). All were fixed before commit, apart from two layout-only readability nits left as they are. |
-
-Owner decisions raised in this pass are recorded inline as "open — needs owner decision" where they occur; §27.10's table covers only the issues v6.2 listed. Among them: the 64 tables the specification uses but the locked schema lacks; the API's database identity and the admin RLS claim; recruiter role grant and lockout recovery; the erasure cancel window and executor; the reliability contract (§20); untestable acceptance criteria and missing VER texts; and terminal-state sets.
+Moved unchanged to [the history copy](history/consolidated-2026-12/SSOT_MOVED_SECTIONS.md#from-ssotmd-part-viii-2711).
 
 ---
 

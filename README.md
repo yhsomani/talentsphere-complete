@@ -13,7 +13,7 @@ established.**
   is written by hand; no script generates it.
 - [Feature status](docs/registries/FEATURE_REGISTRY.md#implementation-status-2026-12-22):
   what is built, partly built and not built, for all 173 features.
-- [Implementation coverage](docs/system-model/01-inventory-and-coverage.md): the
+- [Implementation coverage](docs/history/consolidated-2026-12/system-model/01-inventory-and-coverage.md): the
   October 2026 source inventory, kept as a dated record.
 - [SSOT](docs/SSOT.md): preserved canonical product intent; requirements are not proof
   of implementation.
@@ -58,7 +58,7 @@ monitoring, live Brevo delivery or database-and-file restore acceptance
 The privacy sweep is scheduled and tested, but legal approval, monitored
 privacy/security contacts and staging erasure evidence remain outstanding
 ([issue #45](https://github.com/yhsomani/talentsphere-complete/issues/45)).
-See the [conflict register](docs/system-model/03-conflicts-conditions-audit.md#system-model-03--conflict-register-and-decision-records) and
+See the [conflict register](docs/history/consolidated-2026-12/system-model/03-conflicts-conditions-audit.md#system-model-03--conflict-register-and-decision-records) and
 [route review](docs/system-model/06-route-authorization.md).
 
 ## Local development

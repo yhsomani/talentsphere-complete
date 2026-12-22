@@ -136,6 +136,8 @@ import {
   submitJobApplication,
   transitionApplicationState,
   applicationForCandidate,
+  assertRecipientAcceptsMessages,
+  isActiveApplication,
   Challenge,
   AssessmentSession,
   XpTransaction,
@@ -241,6 +243,7 @@ import {
   EmploymentReference,
   createWorkHistory,
   verifyCorporateEmail,
+  resolveEmployerDomain,
   assertCorporateEmailEligible,
   assertEmailCodeIssuable,
   assertReferenceRequestAllowed,
@@ -2558,7 +2561,8 @@ export async function buildApp(
 
       return reply.status(200).send({
         message: 'Application status transitioned successfully.',
-        application: updated,
+        application:
+          isCandidateOwner && !isRecruiterForJob ? applicationForCandidate(updated) : updated,
       });
     }
   );
@@ -3471,12 +3475,23 @@ export async function buildApp(
         ((c.senderId === a.userId && c.recipientId === b.userId) ||
           (c.senderId === b.userId && c.recipientId === a.userId))
     );
-  const appliedToTeamOf = (candidate: Profile, member: Profile): boolean => {
+  const appliedToTeamOf = (candidate: Profile, member: Profile, openOnly = false): boolean => {
     const orgIds = orgIdsWhere(member.userId, 'review_candidates');
     if (orgIds.size === 0) return false;
     return (applicationsByCandidateId.get(candidate.id) || []).some((application) => {
+      if (openOnly && !isActiveApplication(application.status)) return false;
       const job = jobsById.get(application.jobId);
       return job !== undefined && orgIds.has(job.orgId);
+    });
+  };
+  // The recipient's "who can message me" choice (C1-01), read from the durable
+  // settings so another replica's change is seen.
+  const assertAcceptsMessagesFrom = async (sender: Profile, recipient: Profile): Promise<void> => {
+    assertRecipientAcceptsMessages({
+      preference: (await readSettings(recipient.userId))?.allowDirectMessages,
+      connected: isConnected(sender, recipient),
+      openApplication:
+        appliedToTeamOf(sender, recipient, true) || appliedToTeamOf(recipient, sender, true),
     });
   };
   const mayStartConversation = (a: Profile, b: Profile): boolean =>
@@ -3490,6 +3505,7 @@ export async function buildApp(
     dispatchJob,
     notificationFor,
     mayStartConversation,
+    assertAcceptsMessagesFrom,
     profilesById,
     profilesByUserId,
     notificationsByRecipientId,
@@ -4086,9 +4102,10 @@ export async function buildApp(
     // Evidence and applications are keyed by PROFILE id; collecting them by
     // user id exported nothing (gap G-20).
     const evidence = evidenceBySubjectId.get(profile.id) || [];
-    const applications = Array.from(applicationsById.values()).filter(
-      (a) => a.candidateId === profile.id
-    );
+    // The hiring team's private rejection note is never the candidate's (BR-19).
+    const applications = Array.from(applicationsById.values())
+      .filter((a) => a.candidateId === profile.id)
+      .map(applicationForCandidate);
     const workHistory = (verifiedWorkHistoriesByCandidateId.get(session.userId) || []).map(
       ({ clientRequestId: _key, ...rest }) => rest
     );
@@ -4730,6 +4747,11 @@ export async function buildApp(
       await persist({ kind: 'importBatchDelete', id: batch.id });
       imports += 1;
     }
+    // Finished jobs can still hold a reset token or work-email code, and the
+    // per-dispatch purge never runs on a quiet server (Q1-17).
+    await storage.jobs.purgeOlderThan(
+      new Date(Date.parse(nowIso) - JOB_RETENTION_MS).toISOString()
+    );
     return { resetTokens, imports };
   }
   app.decorate('runDueErasures', runDueErasures);
@@ -5536,6 +5558,7 @@ export async function buildApp(
     storage,
     auditLogs,
     canInOrg,
+    memberMay,
     accountAccess,
     ERASED_CREDENTIAL,
     usersById,
@@ -5742,13 +5765,8 @@ export async function buildApp(
         throw new DomainError('FORBIDDEN', 'Access denied to verify this work history record.');
       }
 
-      let companyDomain: string | undefined;
-      if (workHistory.companyId) {
-        const org = organizationsById.get(workHistory.companyId);
-        if (org?.website) {
-          companyDomain = org.website;
-        }
-      }
+      // Only a domain the employer's organization claims can attest (Q1-02).
+      const companyDomain = resolveEmployerDomain(workHistory, organizationsById.values());
 
       const email = body.corporateEmail.trim().toLowerCase();
 

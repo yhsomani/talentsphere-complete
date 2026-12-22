@@ -88,7 +88,7 @@ A fresh recursive Git-tree measurement found:
 | JSON / Python / CSV / DOT / MJS files under `docs/` | 6 / 7 / 2 / 1 / 2 |
 | Standalone SVG / MMD / PNG files under `docs/` | 0 / 0 / 0 |
 
-The earlier 2026-12-19 inventory's 238 files under `docs/` and 233 repository Markdown/MDX files came from a working-directory scan. The figures above count tracked Git-tree paths. They are different measurement methods and must not be interpreted as nine deleted files. The refreshed counting method and inventory are recorded in [DOCUMENTATION_INVENTORY.md](../governance/DOCUMENTATION_INVENTORY.md), and the [documentation index](../INDEX.md) now points to that baseline.
+The earlier 2026-12-19 inventory's 238 files under `docs/` and 233 repository Markdown/MDX files came from a working-directory scan. The figures above count tracked Git-tree paths. They are different measurement methods and must not be interpreted as nine deleted files. The refreshed counting method and inventory are recorded in [DOCUMENTATION_INVENTORY.md](../history/consolidated-2026-12/DOCUMENTATION_INVENTORY.md), and the [documentation index](../INDEX.md) now points to that baseline.
 
 #### Workflow evidence at the refresh
 
@@ -111,7 +111,7 @@ _Former file: `docs/governance/FINAL_DOCUMENTATION_AUDIT.md` (title: "Final docu
 
 ### Executive summary
 
-The repository has a well-defined documentation authority model, but its current documentation is a mixture of current as-built records, dated generated snapshots, proposed governance, and retained historical material. The Markdown-only remediation completed the safe visual migration: seven architecture Mermaid sources and seven SVG derivatives were consolidated into [`docs/architecture/README.md`](../architecture/README.md), and standalone architecture HTML/visual outputs are no longer part of the maintained documentation set.
+The repository has a well-defined documentation authority model, but its current documentation is a mixture of current as-built records, dated generated snapshots, proposed governance, and retained historical material. The Markdown-only remediation completed the safe visual migration: seven architecture Mermaid sources and seven SVG derivatives were consolidated into [`docs/architecture/README.md`](../history/consolidated-2026-12/architecture/README.md), and standalone architecture HTML/visual outputs are no longer part of the maintained documentation set.
 
 The repository is **PARTIAL**, not PASS. The second remediation pass corrected the stale current-looking count summaries, PWA contradiction, accessibility limitation, and current-versus-historical navigation. High-priority issues remain in authority conflicts, business-rule references, endpoint/feature/journey traceability, current-head full-suite evidence, hosted database parity, and retained broken archive links.
 
@@ -139,7 +139,7 @@ The table is the 2026-12-19 filesystem measurement that this audit used. Re-meas
 
 The entry point remains [`../INDEX.md`](../INDEX.md). Authority is split by purpose: `SSOT.md` for intended product truth, `ARCHITECTURE.md` and code/tests for as-built truth, registries for canonical identity, quality documents for dated verification, governance registers for conflicts and gaps, generated Markdown views for source-derived navigation, and archive/history for historical evidence.
 
-Visual architecture is now maintained in [`../architecture/README.md`](../architecture/README.md). Machine-readable graph and evidence datasets remain explicitly classified as generator data, not human documentation, until their consumers are migrated.
+Visual architecture is now maintained in [`../architecture/README.md`](../history/consolidated-2026-12/architecture/README.md). Machine-readable graph and evidence datasets remain explicitly classified as generator data, not human documentation, until their consumers are migrated.
 
 ### Remaining high-priority findings
 
@@ -173,9 +173,9 @@ _Former file: `docs/governance/DOCUMENTATION_REMEDIATION_TRACKER.md` (title: "Do
 
 | Track | Work item | State | Evidence / next action |
 | --- | --- | --- | --- |
-| Architecture | Embed seven architecture maps in Markdown | Complete | [`../architecture/README.md`](../architecture/README.md) |
+| Architecture | Embed seven architecture maps in Markdown | Complete | [`../architecture/README.md`](../history/consolidated-2026-12/architecture/README.md) |
 | Architecture | Remove standalone SVG and MMD visual derivatives | Complete | [`MARKDOWN_MIGRATION_REGISTER.md`](#5-markdown-migration-register) |
-| Audit | Create and refresh repository inventory | Complete | [`DOCUMENTATION_INVENTORY.md`](../governance/DOCUMENTATION_INVENTORY.md); refreshed 2026-12-22 from main `e71face6b826d3a1c9146c4e66700c6db7ac61eb` using the recursive Git tree (205 tracked docs files, all Markdown; 242 Markdown/MDX repository-wide). |
+| Audit | Create and refresh repository inventory | Complete | [`DOCUMENTATION_INVENTORY.md`](../history/consolidated-2026-12/DOCUMENTATION_INVENTORY.md); refreshed 2026-12-22 from main `e71face6b826d3a1c9146c4e66700c6db7ac61eb` using the recursive Git tree (205 tracked docs files, all Markdown; 242 Markdown/MDX repository-wide). |
 | Audit | Record severity-ranked findings | Complete | [`DOCUMENTATION_AUDIT_REPORT.md`](#1-audit-report-findings-doc-001-to-doc-016) |
 | Audit | Record documentation and traceability gaps | Complete | [`DOCUMENTATION_GAP_REGISTER.md`](#4-documentation-gap-register-dg-001-to-dg-015) |
 | Governance | Record standalone artifact migration and retained data exceptions | Complete | [`MARKDOWN_MIGRATION_REGISTER.md`](#5-markdown-migration-register) |
@@ -244,8 +244,8 @@ _Former file: `docs/governance/MARKDOWN_MIGRATION_REGISTER.md` (title: "Markdown
 
 | Original artifact class | Count | Markdown destination | Migration state |
 | --- | ---: | --- | --- |
-| `docs/architecture/diagrams/01`–`07.mmd` | 7 | [`../architecture/README.md`](../architecture/README.md) | Migrated into fenced Mermaid blocks; standalone sources removed |
-| `docs/architecture/diagrams/01`–`07.svg` | 7 | [`../architecture/README.md`](../architecture/README.md) | Rendered derivatives removed; no unique textual information lost |
+| `docs/architecture/diagrams/01`–`07.mmd` | 7 | [`../architecture/README.md`](../history/consolidated-2026-12/architecture/README.md) | Migrated into fenced Mermaid blocks; standalone sources removed |
+| `docs/architecture/diagrams/01`–`07.svg` | 7 | [`../architecture/README.md`](../history/consolidated-2026-12/architecture/README.md) | Rendered derivatives removed; no unique textual information lost |
 | `docs/mindmap/master/MASTER_PROJECT_MINDMAP.mmd` | 1 | [`../mindmap/master/MASTER_PROJECT_MINDMAP.md`](../mindmap/master/MASTER_PROJECT_MINDMAP.md) | Embedded in the Markdown destination; the standalone source and its generator were removed (generators on 2026-12-21) |
 
 ### Machine-readable datasets (all removed)

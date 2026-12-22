@@ -2,7 +2,12 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { ApiError, apiJson, errorMessage } from '../lib/api.js';
-import { applicationStatusLabel, evidenceStatusLabel, formatDate } from '../lib/format.js';
+import {
+  applicationStatusLabel,
+  evidenceStatusLabel,
+  formatDate,
+  jobStatusLabel,
+} from '../lib/format.js';
 import { createStableKeyer } from '../lib/idempotency.js';
 import {
   APPLICATION_TRANSITIONS,
@@ -13,6 +18,7 @@ import {
 import {
   Button,
   Claim,
+  ConfirmDialog,
   LoadError,
   Loading,
   Modal,
@@ -20,9 +26,15 @@ import {
   Page,
   proofLevelFor,
   RecordStatus,
+  STAGE_NAMES,
+  Avatar,
+  DateIcon,
+  Meta,
+  PlaceIcon,
   TextArea,
   TIER_MEANING,
 } from '../components/ui/index.js';
+import { useAction } from '../hooks/useAction.js';
 
 /** Pipeline moves offered to the hiring team, in the order they happen. */
 const STAGE_ACTIONS: ReadonlyArray<{ to: string; label: string }> = [
@@ -57,11 +69,18 @@ export const HiringJobPage: React.FC = () => {
   // A missing job, or one that belongs to another company, will not appear on a second try.
   const [errorFinal, setErrorFinal] = useState(false);
   const [filter, setFilter] = useState('active');
-  const [busyId, setBusyId] = useState<string | null>(null);
+  const { run, isPending } = useAction();
+  // What the last change did: in the applicant's card while it is shown.
+  const [notice, setNotice] = useState<{ id: string; text: string } | null>(null);
+  // Offer and hire cannot be moved back, so they are confirmed first.
+  const [confirming, setConfirming] = useState<{ applicant: Applicant; to: string } | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  // The applicant whose button is still there to press again: the error stands
+  // in that card. Otherwise it stands above the list and takes the focus.
+  const [errorCard, setErrorCard] = useState<string | null>(null);
   const [rejecting, setRejecting] = useState<Applicant | null>(null);
   const [reason, setReason] = useState('');
-  const [expanded, setExpanded] = useState<string | null>(null);
+  const [reading, setReading] = useState<Applicant | null>(null);
   const navigate = useNavigate();
   const [messaging, setMessaging] = useState<Applicant | null>(null);
   const [firstMessage, setFirstMessage] = useState('');
@@ -74,83 +93,101 @@ export const HiringJobPage: React.FC = () => {
     'Review and move applicants through your hiring pipeline.'
   );
 
-  const load = useCallback(async () => {
-    try {
-      const [jobRes, appsRes] = await Promise.all([
-        apiJson<{ job: Job }>(`/api/v1/jobs/${encodeURIComponent(id)}`),
-        apiJson<{ applications: Applicant[] }>(
-          `/api/v1/jobs/${encodeURIComponent(id)}/applications`
-        ),
-      ]);
-      setJob(jobRes.job);
-      setApplicants(appsRes.applications);
-      setError(null);
-      setErrorFinal(false);
-      return appsRes.applications;
-    } catch (err) {
-      const final = err instanceof ApiError && (err.status === 403 || err.status === 404);
-      setErrorFinal(final);
-      setError(
-        final ? 'This job does not exist or belongs to another company.' : errorMessage(err)
-      );
-      return null;
-    }
-  }, [id]);
+  // `quiet`: after a change the page stays when only the refresh fails.
+  const load = useCallback(
+    async (quiet = false) => {
+      try {
+        const [jobRes, appsRes] = await Promise.all([
+          apiJson<{ job: Job }>(`/api/v1/jobs/${encodeURIComponent(id)}`),
+          apiJson<{ applications: Applicant[] }>(
+            `/api/v1/jobs/${encodeURIComponent(id)}/applications`
+          ),
+        ]);
+        setJob(jobRes.job);
+        setApplicants(appsRes.applications);
+        setError(null);
+        setErrorFinal(false);
+        return { job: jobRes.job, applicants: appsRes.applications };
+      } catch (err) {
+        if (quiet) return null;
+        const final = err instanceof ApiError && (err.status === 403 || err.status === 404);
+        setErrorFinal(final);
+        setError(
+          final ? 'This job does not exist or belongs to another company.' : errorMessage(err)
+        );
+        return null;
+      }
+    },
+    [id]
+  );
 
   useEffect(() => {
     void load();
   }, [load]);
 
-  // After a move the pressed button is gone, and the card too when it leaves this
-  // list. Focus goes to the applicant, or else to the filter, once it renders.
-  const [focusOn, setFocusOn] = useState<string | null>(null);
-  const [announcement, setAnnouncement] = useState('');
+  // After a change the pressed button is gone, and the card too when it leaves this
+  // list. The message in the card takes the focus; with no card, the filter does.
   useEffect(() => {
-    if (!focusOn) return;
-    (
-      document.getElementById(`applicant-name-${focusOn}`) ??
-      document.querySelector<HTMLElement>('[data-current-filter]')
-    )?.focus();
-    setFocusOn(null);
-  }, [focusOn]);
-
-  const move = async (applicant: Applicant, targetState: string, why?: string) => {
-    if (busyId) return;
-    setBusyId(applicant.id);
-    setActionError(null);
-    setAnnouncement('');
-    const name = applicant.candidate?.fullName ?? 'Applicant';
-    const moved = () => {
-      setAnnouncement(`${name} is now: ${applicationStatusLabel(targetState)}.`);
-      setFocusOn(applicant.id);
-      return true;
-    };
-    try {
-      await apiJson(`/api/v1/applications/${applicant.id}/transition`, {
-        method: 'POST',
-        body: JSON.stringify({
-          applicationId: applicant.id,
-          targetState,
-          ...(why ? { reason: why } : {}),
-        }),
-      });
-      await load();
-      return moved();
-    } catch (err) {
-      // The move may have been recorded and only the reply lost, or a teammate or
-      // the applicant may have been first: show where the application stands now.
-      const now = (await load())?.find((a) => a.id === applicant.id)?.status;
-      if (now === targetState) return moved();
-      setActionError(
-        now && now !== applicant.status
-          ? `${name}: this application changed before your move. It is now: ${applicationStatusLabel(now)}.`
-          : `${name}: ${errorMessage(err)}`
-      );
-      return false;
-    } finally {
-      setBusyId(null);
+    if (!notice || notice.id === id || document.getElementById(`applicant-name-${notice.id}`)) {
+      return;
     }
-  };
+    document.querySelector<HTMLElement>('[data-current-filter]')?.focus();
+  }, [notice, id]);
+
+  // One change at a time per applicant; other applicants stay usable.
+  const move = (applicant: Applicant, targetState: string, why?: string) =>
+    run(`app:${applicant.id}`, () =>
+      run(`app:${applicant.id}:${targetState}`, async () => {
+        setActionError(null);
+        setNotice(null);
+        const name = applicant.candidate?.fullName ?? 'Applicant';
+        const closeDialogs = () => {
+          setRejecting(null);
+          setConfirming(null);
+        };
+        // In the same update as the notice, so the dialog's focus return
+        // runs first and the message keeps the focus.
+        const moved = () => {
+          closeDialogs();
+          setNotice({
+            id: applicant.id,
+            text: `${name} is now: ${applicationStatusLabel(targetState)}.`,
+          });
+        };
+        try {
+          await apiJson(`/api/v1/applications/${applicant.id}/transition`, {
+            method: 'POST',
+            body: JSON.stringify({
+              applicationId: applicant.id,
+              targetState,
+              ...(why ? { reason: why } : {}),
+            }),
+          });
+          // The change is recorded: show it even if the list cannot be fetched again.
+          setApplicants(
+            (list) =>
+              list?.map((a) => (a.id === applicant.id ? { ...a, status: targetState } : a)) ?? null
+          );
+          await load(true);
+          moved();
+        } catch (err) {
+          // The move may have been recorded and only the reply lost, or a teammate or
+          // the applicant may have been first: show where the application stands now.
+          const now = (await load(true))?.applicants.find((a) => a.id === applicant.id)?.status;
+          if (now === targetState) return moved();
+          if (now && now !== applicant.status) {
+            closeDialogs();
+            setErrorCard(null);
+            setActionError(
+              `${name}: this application changed before your move. It is now: ${applicationStatusLabel(now)}.`
+            );
+          } else {
+            setErrorCard(applicant.id);
+            setActionError(`${name}: ${errorMessage(err)}`);
+          }
+        }
+      })
+    );
 
   // Starts the conversation with this applicant (or adds to the one that
   // exists — two people share one) and opens it.
@@ -177,23 +214,40 @@ export const HiringJobPage: React.FC = () => {
     }
   };
 
-  const changeJobStatus = async (to: string): Promise<boolean> => {
-    if (!job || busyId) return false;
-    setBusyId(job.id);
-    setActionError(null);
-    try {
-      await apiJson(`/api/v1/jobs/${job.id}/status`, {
-        method: 'PATCH',
-        body: JSON.stringify({ status: to }),
-      });
-      await load();
-      return true;
-    } catch (err) {
-      setActionError(errorMessage(err));
-      return false;
-    } finally {
-      setBusyId(null);
-    }
+  const changeJobStatus = async (to: string) => {
+    if (!job) return;
+    await run('job', () =>
+      run(`job:${to}`, async () => {
+        setActionError(null);
+        setNotice(null);
+        const changed = () => {
+          if (to === 'closed') setConfirmingClose(false);
+          setNotice({ id: job.id, text: `This job is ${to}.` });
+        };
+        try {
+          await apiJson(`/api/v1/jobs/${job.id}/status`, {
+            method: 'PATCH',
+            body: JSON.stringify({ status: to }),
+          });
+          setJob((j) => j && { ...j, status: to });
+          await load(true);
+          changed();
+        } catch (err) {
+          // Only the reply may have been lost, or a teammate may have been first.
+          const now = (await load(true))?.job.status;
+          if (now === to) return changed();
+          setErrorCard(null);
+          if (now && now !== job.status) {
+            setConfirmingClose(false);
+            setActionError(
+              `This job changed before your choice. It is now: ${jobStatusLabel(now)}.`
+            );
+          } else {
+            setActionError(errorMessage(err));
+          }
+        }
+      })
+    );
   };
   // Closing is permanent (a closed job can only be archived), so it is
   // confirmed first, like rejecting an applicant (audit FE-06).
@@ -206,7 +260,7 @@ export const HiringJobPage: React.FC = () => {
           message={error}
           data-testid="hiring-job-error"
           retryable={!errorFinal}
-          onRetry={() => void load()}
+          onRetry={() => load()}
         />
       </Page>
     );
@@ -216,14 +270,33 @@ export const HiringJobPage: React.FC = () => {
   const current = FILTERS.find((f) => f.key === filter) ?? FILTERS[0];
   const shown = applicants.filter((a) => current.statuses.includes(a.status));
   const jobActions = JOB_ACTIONS.filter((a) => JOB_TRANSITIONS[job.status]?.includes(a.to));
+  const rejectBusy = rejecting !== null && isPending(`app:${rejecting.id}`);
+  const confirmBusy = confirming !== null && isPending(`app:${confirming.applicant.id}`);
+  const pageError =
+    actionError && !rejecting && !confirming && !confirmingClose ? actionError : null;
+  const errorInCard = shown.some((a) => a.id === errorCard);
+  const noticeInCard = shown.some((a) => a.id === notice?.id);
+  const noticeBox = notice && (
+    <Notice
+      tone="success"
+      role={noticeInCard ? undefined : 'presentation'}
+      takeFocus={noticeInCard || notice.id === job.id}
+      className="gap-above gap-below"
+      data-testid="pipeline-announcement"
+    >
+      {notice.text}
+    </Notice>
+  );
 
   const card = (applicant: Applicant) => {
     const next = APPLICATION_TRANSITIONS[applicant.status] ?? [];
     const forward = STAGE_ACTIONS.filter((s) => next.includes(s.to));
     const canReject = next.includes('rejected');
     const summary = applicant.workHistorySummary;
-    const isOpen = expanded === applicant.id;
+    const rowBusy = isPending(`app:${applicant.id}`);
     const name = applicant.candidate?.fullName ?? 'Candidate';
+    // On the board the stage is the heading above the person.
+    const Name = filter === 'active' ? 'h3' : 'h2';
     return (
       <Claim
         as="li"
@@ -232,9 +305,7 @@ export const HiringJobPage: React.FC = () => {
         level={summary.roles === 0 ? 'none' : proofLevelFor(summary.bestTier)}
         proofTitle={summary.roles === 0 ? 'No work history added' : TIER_MEANING[summary.bestTier]}
         proof={
-          summary.roles === 0 ? (
-            <p>There is nothing to confirm yet.</p>
-          ) : (
+          summary.roles > 0 && (
             <>
               {summary.bestTier !== 'none' && (
                 <p>
@@ -250,64 +321,61 @@ export const HiringJobPage: React.FC = () => {
           )
         }
       >
-        <div className="spread">
-          <h2 id={`applicant-name-${applicant.id}`} tabIndex={-1} className="row__title">
-            {name}
-          </h2>
+        <div className="applicant">
+          <Avatar name={name} />
+          <div>
+            <Name id={`applicant-name-${applicant.id}`} className="row__title">
+              {name}
+            </Name>
+            {applicant.candidate?.headline && (
+              <p className="row__meta">{applicant.candidate.headline}</p>
+            )}
+          </div>
+        </div>
+        {/* On the board the column says it. */}
+        <div className={filter === 'active' ? 'sr-only' : undefined}>
           <RecordStatus
             kind="application"
             status={applicant.status}
             data-testid={`applicant-status-${applicant.id}`}
           />
         </div>
-        {applicant.candidate?.headline && <p>{applicant.candidate.headline}</p>}
-        <p className="row__meta">
-          Applied {formatDate(applicant.submittedAt ?? applicant.createdAt)}
-          {applicant.candidate?.location ? `, ${applicant.candidate.location}` : ''}.
-        </p>
-
-        {(applicant.coverLetter || applicant.evidence.length > 0) && (
-          <>
-            <Button
-              variant="quiet"
-              size="sm"
-              className="btn--flush"
-              aria-expanded={isOpen}
-              onClick={() => setExpanded(isOpen ? null : applicant.id)}
-            >
-              {isOpen ? 'Hide application' : 'Read application'}
-            </Button>
-            {isOpen && (
-              <div className="inset stack">
-                {applicant.coverLetter && <p className="prose prewrap">{applicant.coverLetter}</p>}
-                {applicant.evidence.length > 0 && (
-                  <div>
-                    <h3>Attached evidence</h3>
-                    <ul className="bullets">
-                      {applicant.evidence.map((ev) => (
-                        <li key={ev.id}>
-                          {ev.title} <span className="muted">({evidenceStatusLabel(ev)})</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </div>
-            )}
-          </>
-        )}
+        <Meta
+          items={[
+            {
+              icon: DateIcon,
+              text: `Applied ${formatDate(applicant.submittedAt ?? applicant.createdAt)}`,
+            },
+            { icon: PlaceIcon, text: applicant.candidate?.location },
+          ]}
+        />
         {applicant.status === 'rejected' && applicant.rejectionReason && (
           <p className="gap-above">Reason recorded: {applicant.rejectionReason}</p>
         )}
 
-        <div className="cluster gap-above">
+        {notice?.id === applicant.id && noticeBox}
+        {pageError && errorCard === applicant.id && (
+          <Notice tone="error" className="gap-above" data-testid="pipeline-error">
+            {pageError}
+          </Notice>
+        )}
+
+        <div className="row__actions">
           {forward.map((stage) => (
             <Button
               key={stage.to}
               size="sm"
-              variant="primary"
-              loading={busyId === applicant.id}
-              onClick={() => void move(applicant, stage.to)}
+              // Amber marks who is waiting for a first answer; the others are under way.
+              variant={applicant.status === 'submitted' ? 'primary' : 'secondary'}
+              loading={isPending(`app:${applicant.id}:${stage.to}`)}
+              disabled={rowBusy && !isPending(`app:${applicant.id}:${stage.to}`)}
+              onClick={() => {
+                if (stage.to !== 'offered' && stage.to !== 'hired') {
+                  return void move(applicant, stage.to);
+                }
+                setActionError(null);
+                setConfirming({ applicant, to: stage.to });
+              }}
               data-testid={`move-${stage.to}-${applicant.id}`}
             >
               {stage.label}
@@ -325,12 +393,25 @@ export const HiringJobPage: React.FC = () => {
           >
             Message
           </Button>
+        </div>
+        <div className="row__actions applicant__more">
+          {(applicant.coverLetter || applicant.evidence.length > 0) && (
+            <Button
+              variant="quiet"
+              size="sm"
+              className="btn--flush"
+              onClick={() => setReading(applicant)}
+            >
+              Read application
+            </Button>
+          )}
           {canReject && (
             <Button
               size="sm"
               variant="quiet"
-              disabled={busyId === applicant.id}
+              disabled={rowBusy}
               onClick={() => {
+                setActionError(null);
                 setReason('');
                 setRejecting(applicant);
               }}
@@ -356,32 +437,35 @@ export const HiringJobPage: React.FC = () => {
               ? 'Visible on the Jobs page and accepting applications.'
               : 'Not visible to candidates.'}
           </span>
-          <Link to={`/jobs/${job.id}`}>See it as candidates do</Link>
+          <Link to={`/jobs/${job.id}`} className="tap">
+            See it as candidates do
+          </Link>
         </span>
       }
       actions={jobActions.map((a) => (
         <Button
           key={a.to}
           variant={a.to === 'published' ? 'primary' : 'secondary'}
-          loading={busyId === job.id}
-          onClick={() =>
-            a.to === 'closed' ? setConfirmingClose(true) : void changeJobStatus(a.to)
-          }
+          loading={isPending(`job:${a.to}`)}
+          disabled={isPending('job') && !isPending(`job:${a.to}`)}
+          onClick={() => {
+            if (a.to !== 'closed') return void changeJobStatus(a.to);
+            setActionError(null);
+            setConfirmingClose(true);
+          }}
           data-testid={`job-action-${a.to}`}
         >
           {a.label}
         </Button>
       ))}
     >
-      {actionError && !rejecting && !confirmingClose && (
-        <Notice tone="error" className="gap-below" data-testid="pipeline-error">
-          {actionError}
+      {/* Always mounted, so a screen reader hears the message arrive. */}
+      <div role="status">{!noticeInCard && noticeBox}</div>
+      {pageError && !errorInCard && (
+        <Notice tone="error" takeFocus className="gap-below" data-testid="pipeline-error">
+          {pageError}
         </Notice>
       )}
-
-      <p role="status" className="sr-only" data-testid="pipeline-announcement">
-        {announcement}
-      </p>
 
       {/* A filter, not tabs: there is no tab panel and no arrow-key model, so
           toggle buttons in a labelled group describe it truthfully (FE-11). */}
@@ -392,7 +476,12 @@ export const HiringJobPage: React.FC = () => {
             type="button"
             aria-pressed={f.key === filter}
             data-current-filter={f.key === filter || undefined}
-            onClick={() => setFilter(f.key)}
+            onClick={() => {
+              // A message that changed place would take the focus from this button.
+              setNotice(null);
+              setActionError(null);
+              setFilter(f.key);
+            }}
             data-testid={`pipeline-filter-${f.key}`}
           >
             {f.label} ({applicants.filter((a) => f.statuses.includes(a.status)).length})
@@ -408,14 +497,60 @@ export const HiringJobPage: React.FC = () => {
               : 'No applications yet. Publish the job so candidates can find it.'
             : 'Nobody in this group.'}
         </p>
+      ) : filter === 'active' ? (
+        // The board: a column for each stage, in the order people move through them.
+        <div className="board">
+          {current.statuses.map((stage) => {
+            const here = shown.filter((a) => a.status === stage);
+            return (
+              <section
+                key={stage}
+                aria-labelledby={`stage-${stage}`}
+                data-empty={here.length === 0}
+              >
+                <h2 id={`stage-${stage}`}>
+                  {stage === 'submitted' ? 'To review' : STAGE_NAMES[stage]}{' '}
+                  <span className="board__count">{here.length}</span>
+                </h2>
+                {here.length === 0 ? <p>Nobody here</p> : <ul>{here.map(card)}</ul>}
+              </section>
+            );
+          })}
+        </div>
       ) : (
-        <ul>{shown.map(card)}</ul>
+        <ul className="board__closed">{shown.map(card)}</ul>
       )}
+
+      <Modal
+        isOpen={reading !== null}
+        onClose={() => setReading(null)}
+        title={`Application from ${reading?.candidate?.fullName ?? 'this applicant'}`}
+        wide
+      >
+        {reading && (
+          <div className="stack" data-testid="application-text">
+            {reading.coverLetter && <p className="prose prewrap">{reading.coverLetter}</p>}
+            {reading.evidence.length > 0 && (
+              <div>
+                <h3>Attached evidence</h3>
+                <ul className="bullets">
+                  {reading.evidence.map((ev) => (
+                    <li key={ev.id}>
+                      {ev.title} <span className="muted">({evidenceStatusLabel(ev)})</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        )}
+      </Modal>
 
       <Modal
         isOpen={rejecting !== null}
         onClose={() => setRejecting(null)}
-        busy={busyId !== null}
+        busy={rejectBusy}
+        dirty={reason.trim() !== ''}
         title={`Don’t move forward with ${rejecting?.candidate?.fullName ?? 'this applicant'}?`}
         description={`Their status becomes “${applicationStatusLabel('rejected')}”. This cannot be undone.`}
       >
@@ -437,26 +572,46 @@ export const HiringJobPage: React.FC = () => {
         <div className="cluster">
           <Button
             variant="danger"
-            loading={busyId !== null}
+            loading={rejectBusy}
             data-testid="confirm-reject"
-            onClick={async () => {
-              if (!rejecting) return;
-              const ok = await move(rejecting, 'rejected', reason.trim() || undefined);
-              if (ok) setRejecting(null);
+            onClick={() => {
+              if (rejecting) void move(rejecting, 'rejected', reason.trim() || undefined);
             }}
           >
             Don’t move forward
           </Button>
-          <Button disabled={busyId !== null} onClick={() => setRejecting(null)}>
+          <Button disabled={rejectBusy} onClick={() => setRejecting(null)}>
             Cancel
           </Button>
         </div>
       </Modal>
 
+      <ConfirmDialog
+        isOpen={confirming !== null}
+        title={
+          confirming?.to === 'hired'
+            ? `Mark ${confirming.applicant.candidate?.fullName ?? 'this applicant'} as hired?`
+            : `Make an offer to ${confirming?.applicant.candidate?.fullName ?? 'this applicant'}?`
+        }
+        confirmLabel={confirming?.to === 'hired' ? 'Mark hired' : 'Make offer'}
+        busy={confirmBusy}
+        error={actionError}
+        onClose={() => setConfirming(null)}
+        onConfirm={() => {
+          if (confirming) void move(confirming.applicant, confirming.to);
+        }}
+      >
+        <p>
+          {confirming?.to === 'hired'
+            ? 'Hired is the final stage. It cannot be changed afterwards.'
+            : 'Their status becomes “Offer made”. You cannot move them back to an earlier stage.'}
+        </p>
+      </ConfirmDialog>
+
       <Modal
         isOpen={confirmingClose}
         onClose={() => setConfirmingClose(false)}
-        busy={busyId !== null}
+        busy={isPending('job')}
         title={`Close ${job.title}?`}
         description="A closed job stops taking applications and cannot be reopened. To stop applications for a while, pause it instead."
       >
@@ -469,15 +624,13 @@ export const HiringJobPage: React.FC = () => {
           <div className="cluster">
             <Button
               variant="danger"
-              loading={busyId !== null}
+              loading={isPending('job')}
               data-testid="confirm-close-job"
-              onClick={async () => {
-                if (await changeJobStatus('closed')) setConfirmingClose(false);
-              }}
+              onClick={() => void changeJobStatus('closed')}
             >
               Close job
             </Button>
-            <Button disabled={busyId !== null} onClick={() => setConfirmingClose(false)}>
+            <Button disabled={isPending('job')} onClick={() => setConfirmingClose(false)}>
               Cancel
             </Button>
           </div>
@@ -488,6 +641,7 @@ export const HiringJobPage: React.FC = () => {
         isOpen={messaging !== null}
         onClose={() => setMessaging(null)}
         busy={messageBusy}
+        dirty={firstMessage.trim() !== ''}
         title={`Message ${messaging?.candidate?.fullName ?? 'this applicant'}`}
         description={`About ${job.title}. They are notified and can reply from Messages.`}
       >

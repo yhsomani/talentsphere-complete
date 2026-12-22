@@ -322,6 +322,11 @@ for (const width of [360, 1280]) {
     ]) {
       await tabTo(team, `move-${state}-${id}`);
       await team.keyboard.press('Enter');
+      if (state === 'offered') {
+        // An offer cannot be moved back, so the pipeline asks first.
+        await tabTo(team, 'confirm-accept');
+        await team.keyboard.press('Enter');
+      }
       await expect(team.getByTestId(`applicant-status-${id}`)).toHaveText(label);
       // The pressed button is replaced; the keyboard must stay with this applicant.
       await expect

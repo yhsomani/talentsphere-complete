@@ -464,7 +464,7 @@ One agent has done discovery, authorship and verification, working through the r
 | G0 | Scope and instructions understood | Met | `CLAUDE.md`, `AGENTS.md` read; read-only build-file rule applied (it is why GAP-272 is a register row and `deploy/oracle/README.md` was not edited). |
 | G1 | Inventory sufficiently complete | Partly met | 197 Markdown files in the repository, 176 under `docs/`, were listed. No per-file verification table exists; coverage is in the table below. |
 | G2 | Implementation evidence collected | Partly met | Routes, migrations, tables, pages, durability list, pricing constants and CI steps were counted against docs. Not every service, worker job or workflow was read. |
-| G3 | Independent product discovery | Started | [`../product/IDEAL_STATE_GAP_ANALYSIS.md`](../product/IDEAL_STATE_GAP_ANALYSIS.md), ten capabilities, all Proposed. |
+| G3 | Independent product discovery | Started | [`../product/IDEAL_STATE_GAP_ANALYSIS.md`](../history/consolidated-2026-12/IDEAL_STATE_GAP_ANALYSIS.md), ten capabilities, all Proposed. |
 | G4 | Conflicts and omissions classified | Partly met | Findings are in `GAP_REGISTER.md` (through GAP-274) and `GOVERNANCE.md` conflicts C-xx. Not every register row has been re-verified. |
 | G5 to G6 | Requirements and architecture reconstructed | Not met | Needs owner decisions on the Proposed rows. |
 | G7 | SSOT and authority hierarchy | Exists, not re-validated | [`../INDEX.md`](../INDEX.md) canonical set and status read order. Duplicate authorities such as the two ADR numbering schemes (C-13) remain open. |
@@ -478,9 +478,9 @@ One agent has done discovery, authorship and verification, working through the r
 | Requested register | Existing home | Gap |
 | --- | --- | --- |
 | Document inventory and verification | [`../INDEX.md`](../INDEX.md) (canonical set); [`../mindmap/quality/DOC_CODE_RECONCILIATION.md`](../mindmap/quality/DOC_CODE_RECONCILIATION.md) (generated) | No per-file verification status table. |
-| Conflict register | [`GOVERNANCE.md`](../governance/GOVERNANCE.md) C-xx; [`../system-model/03-conflicts-conditions-audit.md`](../system-model/03-conflicts-conditions-audit.md) (dated 2026-10-23) | The system-model copy is a snapshot. |
+| Conflict register | [`GOVERNANCE.md`](../governance/GOVERNANCE.md) C-xx; [`../system-model/03-conflicts-conditions-audit.md`](../history/consolidated-2026-12/system-model/03-conflicts-conditions-audit.md) (dated 2026-10-23) | The system-model copy is a snapshot. |
 | Gap register | [`GAP_REGISTER.md`](../governance/GAP_REGISTER.md) | None for format. |
-| Feature discovery | [`../product/IDEAL_STATE_GAP_ANALYSIS.md`](../product/IDEAL_STATE_GAP_ANALYSIS.md), [`../product/TRANSFORMATION_PLAN.md`](../product/TRANSFORMATION_PLAN.md) | First pass only. |
+| Feature discovery | [`../product/IDEAL_STATE_GAP_ANALYSIS.md`](../history/consolidated-2026-12/IDEAL_STATE_GAP_ANALYSIS.md), [`../product/TRANSFORMATION_PLAN.md`](../product/TRANSFORMATION_PLAN.md) | First pass only. |
 | Requirements and traceability | [`../registries/FEATURE_REGISTRY.md`](../registries/FEATURE_REGISTRY.md), [`../registries/BUSINESS_RULE_REGISTRY.md`](../registries/BUSINESS_RULE_REGISTRY.md), [`../experience/JOURNEY_REGISTRY.md`](../experience/JOURNEY_REGISTRY.md) | No requirement-to-test matrix was checked end to end. |
 | Decisions and architecture | [`../engineering/DECISIONS.md`](../engineering/DECISIONS.md) (ADR-015 to ADR-048), [`../ARCHITECTURE.md`](../ARCHITECTURE.md) | ADR numbering collision C-13 open. |
 | Risk and technical debt | `GAP_REGISTER.md` severities; `TRANSFORMATION_PLAN.md` risk table | No separate risk register. |

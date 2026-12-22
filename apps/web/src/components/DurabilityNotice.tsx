@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { EPHEMERAL_RESPONSE_EVENT, type EphemeralResponseDetail } from '../lib/durability.js';
-import { Notice } from './ui/index.js';
+import { InfoIcon } from './ui/index.js';
 
 /**
  * Shown when a response on this page says its data lives only in server
@@ -23,13 +23,9 @@ export const DurabilityNotice: React.FC = () => {
 
   if (shownFor !== pathname) return null;
   return (
-    <Notice
-      tone="warning"
-      role="note"
-      className="gap-section preview-note"
-      data-testid="durability-notice"
-    >
+    <p role="note" className="preview-note" data-testid="durability-notice">
+      <InfoIcon size={16} />
       Part of this page is a preview: some of what you enter here is not saved yet.
-    </Notice>
+    </p>
   );
 };

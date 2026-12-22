@@ -4,6 +4,7 @@ import { usePageMeta } from '../hooks/usePageMeta.js';
 import { apiJson, errorMessage } from '../lib/api.js';
 import { yearsOfExperience, type WorkRole } from '../lib/career.js';
 import { useSession } from '../lib/SessionContext.js';
+import { SessionErrorNotice } from '../components/SessionErrorNotice.js';
 import {
   Button,
   LoadError,
@@ -69,6 +70,7 @@ export const CareerPage: React.FC = () => {
   const [education, setEducation] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [educationMissing, setEducationMissing] = useState(false);
   const [result, setResult] = useState<Readiness | null>(null);
 
   const load = useCallback(async () => {
@@ -96,7 +98,9 @@ export const CareerPage: React.FC = () => {
     e.preventDefault();
     if (busy || !skills) return;
     if (!education) {
+      setEducationMissing(true);
       setError('Choose your highest education first.');
+      document.getElementById('career-education')?.focus();
       return;
     }
     setBusy(true);
@@ -132,8 +136,13 @@ export const CareerPage: React.FC = () => {
         title="Career readiness"
         lead="Pick a role you are aiming for and see how close you are."
       >
-        {loadError && <LoadError message={loadError} onRetry={() => void load()} />}
-        {!loadError && skills === null && <Loading label="Loading your profile…" />}
+        {loadError && <LoadError message={loadError} onRetry={load} />}
+        {/* Without a confirmed session nothing loads: say so, not an endless skeleton. */}
+        {session.status === 'error' && skills === null ? (
+          <SessionErrorNotice />
+        ) : (
+          !loadError && skills === null && <Loading label="Loading your profile…" />
+        )}
 
         {skills?.length === 0 && (
           <Notice tone="info" data-testid="career-no-skills">
@@ -161,11 +170,23 @@ export const CareerPage: React.FC = () => {
               label="Highest education"
               value={education}
               options={EDUCATION}
-              onChange={(e) => setEducation(e.target.value)}
+              onChange={(e) => {
+                setEducation(e.target.value);
+                setEducationMissing(false);
+                setError(null);
+              }}
+              {...(educationMissing
+                ? { 'aria-invalid': true, 'aria-describedby': 'career-error' }
+                : {})}
               data-testid="career-education"
             />
             {error && (
-              <Notice tone="error" className="gap-below" data-testid="career-error">
+              <Notice
+                tone="error"
+                className="gap-below"
+                id="career-error"
+                data-testid="career-error"
+              >
                 {error}
               </Notice>
             )}
@@ -174,6 +195,12 @@ export const CareerPage: React.FC = () => {
             </Button>
           </form>
         )}
+
+        <p className="sr-only" role="status">
+          {result
+            ? `Readiness for ${result.targetRole}: ${result.overallReadinessScore} percent.`
+            : ''}
+        </p>
 
         {result && (
           <Section title={result.targetRole} className="gap-section" data-testid="career-result">

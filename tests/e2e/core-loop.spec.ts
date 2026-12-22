@@ -9,7 +9,7 @@
  * forward — and each side sees the other's actions.
  */
 import { test, expect, type Browser, type Page } from '@playwright/test';
-import { outbox } from './fixtures.js';
+import { createEmployer, outbox } from './fixtures.js';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -57,7 +57,7 @@ test('a recruiter signs up, sets up a company and publishes a job', async ({ bro
 
 test('a candidate signs up and sees a dashboard about them, not a demo', async ({ browser }) => {
   candidate = await signUp(browser, 'candidate', candidateName);
-  await expect(candidate.locator('h1')).toHaveText(candidateName);
+  await expect(candidate.locator('h1')).toHaveText(`Welcome back, ${candidateName}`);
   await expect(candidate.getByTestId('step-1')).toHaveAttribute('data-done', 'false');
 
   await candidate.getByRole('link', { name: 'Edit profile' }).click();
@@ -71,6 +71,7 @@ test('a candidate signs up and sees a dashboard about them, not a demo', async (
 });
 
 test('the candidate proves a role: work email code, then a reference', async ({ request }) => {
+  await createEmployer(request, 'Contoso', 'https://contoso.example');
   await candidate.goto('/evidence');
   await candidate.getByTestId('add-work-history-btn').click();
   await candidate.getByTestId('input-company').fill('Contoso');
@@ -118,6 +119,8 @@ test('the referee vouches from the emailed link, which then stops working', asyn
     await referee.getByTestId(`rating-${rating}-5`).check();
   }
   await referee.getByTestId('reference-submit').click();
+  // A reference cannot be changed once sent, so the page asks first.
+  await referee.getByTestId('confirm-accept').click();
   await expect(referee.getByTestId('reference-done')).toBeVisible();
 
   // Single use: opening the same link again is refused.
@@ -165,7 +168,10 @@ test('the recruiter sees how the applicant is verified and moves them forward', 
   await expect(recruiter.getByText(`casey.${run}@contoso.example`)).toHaveCount(0);
 
   await applicant.getByRole('button', { name: 'Read application' }).click();
-  await expect(applicant).toContainText('I ran SRE at Contoso for three years.');
+  const application = recruiter.getByRole('dialog', { name: /^Application from / });
+  await expect(application).toContainText('I ran SRE at Contoso for three years.');
+  await recruiter.keyboard.press('Escape');
+  await expect(application).toHaveCount(0);
 
   await applicant.getByRole('button', { name: 'Start review' }).click();
   await expect(applicant).toContainText('In review');

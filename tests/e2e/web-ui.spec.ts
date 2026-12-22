@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { radius } from '../../packages/ui/src/index.js';
-import { publishJob, registerAccount, useSession } from './fixtures.js';
+import { createEmployer, publishJob, registerAccount, useSession } from './fixtures.js';
 import { ensureChallenge } from './content.js';
 
 const API_BASE = 'http://127.0.0.1:4000/api/v1';
@@ -84,7 +84,7 @@ test.describe('TalentSphere Web Shell & UI Experience (E-09, E-10, F-01, F-16)',
     await expect(page).toHaveURL(/.*dashboard/);
 
     // The dashboard is about THIS account: its name, its real numbers.
-    await expect(page.locator('h1')).toHaveText('UI Dashboard Candidate');
+    await expect(page.locator('h1')).toHaveText('Welcome back, UI Dashboard Candidate');
     await expect(page.getByTestId('figure-active-applications')).toHaveText('0');
     await expect(page.getByTestId('figure-verified-roles')).toHaveText('0 of 0');
     await expect(page.getByTestId('figure-references')).toHaveText('0');
@@ -133,7 +133,7 @@ test.describe('TalentSphere Web Shell & UI Experience (E-09, E-10, F-01, F-16)',
     await page.getByTestId('login-password').fill(password);
     await page.getByTestId('login-submit').click();
     await expect(page).toHaveURL(/.*dashboard/);
-    await expect(page.locator('h1')).toHaveText('UI Login Candidate');
+    await expect(page.locator('h1')).toHaveText('Welcome back, UI Login Candidate');
 
     // The session is the API's httpOnly cookie, never a token page script can
     // read or a client-fabricated demo token (ADR-019).
@@ -222,12 +222,20 @@ test.describe('TalentSphere Web Shell & UI Experience (E-09, E-10, F-01, F-16)',
     await expect(alert).toBeVisible();
     await expect(alert).toContainText('Disposable');
 
+    // The employer is on the platform with the website the work email belongs to.
+    await createEmployer(request, 'Fraudulent Corp', 'https://verified-domain.com');
+
     // Submit a valid record with a work email: saved, but NOT verified — a
     // code goes to that mailbox and the record asks for it.
     await page.getByTestId('input-corporate-email').fill('jordan@verified-domain.com');
     await page.getByTestId('submit-employment-btn').click();
 
-    await expect(page.getByText('Fraudulent Corp')).toBeVisible();
+    const roles = page.getByTestId('work-history-list');
+    await expect(roles.getByText('Fraudulent Corp')).toBeVisible();
+    // The career record shows the same role, and that nothing proves it yet.
+    await expect(
+      page.getByTestId('record-roles').getByRole('button', { name: /Fraudulent Corp.*0\/100/ })
+    ).toBeVisible();
     await expect(page.getByText('UNVERIFIED')).toBeVisible();
     await expect(page.getByText('Email Verified')).toHaveCount(0);
     const codeInput = page.locator('[data-testid^="verify-code-input-"]');
@@ -383,7 +391,7 @@ test.describe('Visual consistency', () => {
         border: style.borderTopWidth,
       };
     });
-    expect(button.radius, 'same corner radius as the other buttons').toBe(radius.control);
+    expect(button.radius, 'same corner radius as the other buttons').toBe(radius.pill);
     expect(Number(button.weight), 'same weight as the other buttons').toBeGreaterThanOrEqual(600);
     expect(button.border).toBe('1px');
   });

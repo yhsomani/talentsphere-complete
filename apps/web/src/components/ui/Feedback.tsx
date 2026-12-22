@@ -1,23 +1,48 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Button } from './Button.js';
 
 export interface NoticeProps extends React.HTMLAttributes<HTMLDivElement> {
   tone?: 'info' | 'success' | 'warning' | 'error';
+  /**
+   * Moves focus to the message when it appears, for an outcome whose own
+   * control has gone or is far away. It also gets the message read out, which
+   * a live region inserted already filled often does not.
+   */
+  takeFocus?: boolean;
 }
 
 /** A message in the page. Errors interrupt a screen reader; the rest wait their turn. */
-export const Notice: React.FC<NoticeProps> = ({ tone = 'info', className, ...props }) => (
-  <div
-    role={tone === 'error' ? 'alert' : 'status'}
-    {...props}
-    className={`notice notice--${tone}${className ? ` ${className}` : ''}`}
-  />
-);
+export const Notice: React.FC<NoticeProps> = ({
+  tone = 'info',
+  takeFocus = false,
+  className,
+  ...props
+}) => {
+  const ref = useRef<HTMLDivElement>(null);
+  // Keyed on the words, not on `children`: JSX children are a new object on
+  // every render and would pull focus back on each keystroke elsewhere.
+  const words = typeof props.children === 'string' ? props.children : null;
+  useEffect(() => {
+    if (takeFocus) ref.current?.focus();
+  }, [takeFocus, words]);
+  return (
+    <div
+      ref={ref}
+      tabIndex={takeFocus ? -1 : undefined}
+      role={tone === 'error' ? 'alert' : 'status'}
+      {...props}
+      className={`notice notice--${tone}${className ? ` ${className}` : ''}`}
+    />
+  );
+};
 
 export interface LoadErrorProps {
   message: React.ReactNode;
-  /** Defaults to reloading the page, which repeats every load on it. */
-  onRetry?: () => void;
+  /**
+   * Repeat only the load that failed: the default reloads the page and loses
+   * anything typed. A returned promise keeps the button busy until it settles.
+   */
+  onRetry?: () => unknown;
   /** False when a second try cannot help, for example a record that does not exist. */
   retryable?: boolean;
   'data-testid'?: string;
@@ -29,16 +54,34 @@ export const LoadError: React.FC<LoadErrorProps> = ({
   onRetry = () => window.location.reload(),
   retryable = true,
   'data-testid': testId = 'load-error',
-}) => (
-  <Notice tone="error" data-testid={testId}>
-    <div>{message}</div>
-    {retryable && (
-      <Button size="sm" onClick={onRetry} data-testid="load-error-retry">
-        Try again
-      </Button>
-    )}
-  </Notice>
-);
+}) => {
+  const [retrying, setRetrying] = useState(false);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+  const retry = async () => {
+    setRetrying(true);
+    try {
+      await onRetry();
+    } finally {
+      if (mounted.current) setRetrying(false);
+    }
+  };
+  return (
+    <Notice tone="error" data-testid={testId}>
+      <div>{message}</div>
+      {retryable && (
+        <Button size="sm" loading={retrying} onClick={retry} data-testid="load-error-retry">
+          Try again
+        </Button>
+      )}
+    </Notice>
+  );
+};
 
 export interface EmptyProps {
   title: string;

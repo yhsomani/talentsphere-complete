@@ -30,8 +30,8 @@ permissions still decide every protected action. A missing marker redirects to
 | `/dashboard`, `/profile`, `/settings` | Guarded account workspaces |
 | `/applications`, `/evidence`, `/assessments` | Guarded application/evidence/challenge workflows. The candidate accepts or declines an offer on `/applications` (ADR-036). `/assessments` is called Challenges in the navigation |
 | `/import`, `/goal` | Guarded profile import (reached from Evidence, ADR-033) and career goal (reached from Profile → Skills, ADR-034); both durable |
-| `/portfolio`, `/resumes`, `/network` | Guarded. Portfolio, connections, résumés, résumé exports and uploaded résumé files are durable (ADR-038, ADR-039); Network's people search is ephemeral and shows the shared preview notice (GAP-060, GAP-040 residue). All three are in the rail on a wide screen and in the menu on a narrow one (GAP-061 closed) |
-| `/learning`, `/learning/:id`, `/career` | Guarded course and career views. Courses, enrolment, progress and certificates are durable; Career readiness reads skill freshness, which is durable since ADR-040; the readiness check itself is stateless. Learning is in the rail and the menu; Career readiness is reached from Profile → Skills |
+| `/portfolio`, `/resumes`, `/network` | Guarded. Portfolio, connections, résumés, résumé exports and uploaded résumé files are durable (ADR-038, ADR-039); Network's people search stores nothing (`GET /api/v1/search` is stateless). All three are in the top bar on a wide screen and in the menu on a narrow one (GAP-061 closed) |
+| `/learning`, `/learning/:id`, `/career` | Guarded course and career views. Courses, enrolment, progress and certificates are durable; Career readiness reads skill freshness, which is durable since ADR-040; the readiness check itself is stateless. Learning is in the top bar and the menu; Career readiness is reached from Profile → Skills |
 | `/notifications`, `/messages`, `/messages/:id` | Guarded messaging and notifications |
 | `/hiring`, `/hiring/jobs/:id`, `/admin` | Guarded shells; API role/ownership checks remain essential |
 | `/reports` | Guarded. What this person reported and its outcome, and the decisions about their account or content with an appeal form (`ReportsPage.tsx`). A restricted account reaches it too |
@@ -46,9 +46,9 @@ make those pages exist.
 
 ### Where navigation lives
 
-`destinationsFor` in `apps/web/src/components/navigation.ts` decides what each person sees, and `Layout.tsx` places it. From 1024 px a signed-in person has a rail; below that, a top bar with a menu that lists everything, and a tab bar with the main destinations. What is shown is a convenience: the API decides what is allowed.
+`destinationsFor` in `apps/web/src/components/navigation.ts` decides what each person sees, and `Layout.tsx` places it. From 1024 px a signed-in person has the destinations in the top bar; below that, a top bar with a menu that lists everything, and a tab bar with the main destinations. What is shown is a convenience: the API decides what is allowed.
 
-| Who | Main destinations | Also in the rail and the menu |
+| Who | Main destinations | Also in the top bar and the menu |
 | --- | --- | --- |
 | Signed out | Jobs, Pricing, and Sign in or Create account | |
 | Candidate | Dashboard, Jobs, Applications, Work history, Messages | Resumes |
@@ -56,7 +56,7 @@ make those pages exist.
 | Moderator | As for a candidate, or for hiring with a hiring role | Moderation as well |
 | Suspended or banned account | Dashboard, Profile, Reports and decisions | Nothing else (K-14) |
 
-Notifications is the bell in the top bar and a line in the rail. Profile, Settings, and Reports and decisions are in the account menu on a wide screen and in the menu on a narrow one. "Go to page" (Ctrl or Cmd K) finds any of these by name.
+Notifications is the bell in the top bar; on a wide screen Messages is a round button beside it. Profile, Settings, and Reports and decisions are in the account menu on a wide screen and in the menu on a narrow one. "Go to page" (Ctrl or Cmd K) finds any of these by name.
 
 Portfolio, Network, Learning and Challenges have no menu entry since 2026-12-22, because they are not in the first release ([ADR-051](../engineering/DECISIONS.md#adr-051--first-release-scope-and-two-application-rules)). Their pages still open by address and the API is unchanged. For the same reason "Only my connections" is offered as a profile visibility only to a person who already chose it (`visibilityOptions` in `apps/web/src/lib/visibility.ts`). Two in-page links to other features outside the release stay for now: `/import` on Work history (F-112) and `/career` on the profile (F-91).
 
@@ -90,7 +90,7 @@ flowchart TD
   D --> PR["/profile (account menu or menu)"]
   PR --> GO["/goal (link in Skills)"]
   PR --> CA["/career (link in Skills)"]
-  D -->|"rail or menu"| PF["/portfolio, /resumes, /network, /learning, /assessments"]
+  D -->|"top bar or menu"| PF["/portfolio, /resumes, /network, /learning, /assessments"]
 ```
 
 ```mermaid
@@ -114,7 +114,7 @@ autosave (GAP-053), menu entry points (GAP-061) and the candidate's offer answer
 (GAP-050, ADR-036). Still missing against the target journeys below: recruiter
 sourcing, interview scheduling and scorecards (GAP-051), and any institution or
 hiring-manager-specific screen (GAP-055). The integrated view of these flows is
-in [FLOWMINDMAP](../FLOWMINDMAP.md#b-user-journeys).
+in [FLOWMINDMAP](../history/consolidated-2026-12/FLOWMINDMAP.md#b-user-journeys).
 
 ## 1. Navigation Model
 
@@ -198,7 +198,7 @@ The sequence above is the target journey. Status of each step in the code:
 | Interview | Status text only | The candidate sees "You are in the interview stage." on `/applications`. Scheduling, assessments and scorecards are `FEATURE_HIRING_EXTRAS` routes, parked and API only |
 | Outcome | Built | `/applications` shows offered, hired, rejected and withdrawn with a plain explanation; the candidate is notified when the hiring team moves the application (`candidateApplicationUpdate` in `server.ts`) |
 | Feedback | Not built for candidates | The recorded rejection reason is deliberately never shown to the candidate (BR-19, `applicationForCandidate` in `packages/domain/src/applications.ts`); it appears only to the hiring team on `HiringJobPage.tsx`, and the candidate sees "The company decided not to move forward." Application feedback routes (`/api/v1/applications/:id/feedback`) are parked and API only |
-| Next action | Partial | The dashboard "Next steps" checklist ends at "Apply to a job"; once it is complete the dashboard says "You’re all set", reminds the candidate to keep work history current and lists new jobs. There is no follow-up tied to an application outcome (offer, hire or rejection) |
+| Next action | Partial | The dashboard's "Next step" card (`NextMove.tsx`) walks a candidate from profile to "Apply to a job"; once every step is done it says "You’re all set" and points to the open jobs. For a hiring team it then says how many applications wait for a first review. There is no follow-up tied to an application outcome (offer, hire or rejection) |
 
 ## 4. Recruiter Flow
 
@@ -272,7 +272,13 @@ Failure
 
 Refresh/back/forward/mobile interruption must not cause silent data loss.
 
-**Built today (read from `apps/web/src` on 2026-12-09, `8867927`):** only the job application form keeps work. `JobDetailPage.tsx` autosaves the cover letter and attached evidence to `PUT /api/v1/jobs/:id/draft` 800 ms after an edit and tries to send the last edit on leaving the page or `pagehide` (with `keepalive`). Saves normally run one at a time and a newer edit waits for the one in flight. Leaving the page is the exception: that flush is sent at once, even while an earlier save is in flight, and the API applies the writes to one draft (save, discard, restore) one at a time in the order they arrive, so the newest request to arrive wins and a discard is not undone by a save that read the draft first (GAP-262). A submit in flight still blocks the flush; if the submit fails, the note is queued and saved again (GAP-301). A person whose earlier application to the job was withdrawn, rejected or expired sees the form again, and the first save starts a new draft (GAP-300). The order is arrival order, not send order: if the network delivers the older request last, the older text still wins (GAP-267). A submit that races the very first autosave can also leave an active draft for an applied job (GAP-268). No other form is saved or guarded: the web app has no `beforeunload` or router-blocker prompt, and its only `localStorage`/`sessionStorage` use is the session marker (`lib/session.ts`, `lib/SessionContext.tsx`). A refresh or back navigation on any other form discards what was typed. The rule above is therefore a target for every form except job applications.
+**Built today (read from `apps/web/src` on 2026-12-09, `8867927`):** only the job application form keeps work. `JobDetailPage.tsx` autosaves the cover letter and attached evidence to `PUT /api/v1/jobs/:id/draft` 800 ms after an edit and tries to send the last edit on leaving the page or `pagehide` (with `keepalive`). Saves normally run one at a time and a newer edit waits for the one in flight. Leaving the page is the exception: that flush is sent at once, even while an earlier save is in flight, and the API applies the writes to one draft (save, discard, restore) one at a time in the order they arrive, so the newest request to arrive wins and a discard is not undone by a save that read the draft first (GAP-262). A submit in flight still blocks the flush; if the submit fails, the note is queued and saved again (GAP-301). A person whose earlier application to the job was withdrawn, rejected or expired sees the form again, and the first save starts a new draft (GAP-300). The order is arrival order, not send order: if the network delivers the older request last, the older text still wins (GAP-267). A submit that races the very first autosave can also leave an active draft for an applied job (GAP-268). No other form is saved. Some are guarded (2026-12-22, `c169542`): `useUnsavedChanges` asks before a reload, a closed tab or a followed link on the conversation reply, settings, profile, challenge session, reference, add-role and reference-request forms, and on a job application whose draft could not be saved; dialogs passed `dirty` ask before closing (`Modal`). The browser's Back button is not covered. The web app's only `localStorage`/`sessionStorage` use is the session marker (`lib/session.ts`, `lib/SessionContext.tsx`). The rule above is therefore still a target for Back navigation and for unguarded forms.
+
+**Confirmations, applying again and settings (2026-12-22, `c169542`):**
+
+- A question comes before: suspending or reactivating a user and turning maintenance mode on (`AdminPage`); making an offer and marking hired (`HiringJobPage`); withdrawing an application or declining an offer (`ApplicationsPage`); declining or withdrawing a connection request (`NetworkPage`); removing a role (`EvidencePage`); submitting a reference (`ReferencePage`); clearing the goal (`GoalPage`); cancelling or undoing an import (`ImportPage`); deleting a résumé file (`ResumeFiles`); leaving a challenge session with code typed (`AssessmentsPage`).
+- After a withdrawn, rejected or expired application, the job page offers the application form again (ADR-051; `JobDetailPage`).
+- Settings offers "who can send you messages". It no longer shows "show email" or "show activity": their only readers are parked routes (`apps/api/src/parked.ts`). Restore them if those routes are unparked. Saved values are left unchanged.
 
 ## 8. Critical Error Screens
 

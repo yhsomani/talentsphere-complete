@@ -1,6 +1,6 @@
 # Architecture decision records
 
-> **Status.** As-built decisions (ADR-015, ADR-016), the decisions the owner delegated on 2026-11-26 (ADR-017 to ADR-029), the free-tier service picks (ADR-030 and ADR-031, 2026-11-27) and the slice decisions ADR-032 to ADR-034 (2026-11-27). ADR-035 to ADR-051 record subsequent decisions; the review below remains a dated 2026-11-30 snapshot and does not review later ADRs. ADR-015 is ratified by ADR-017. The [ADR review of 2026-11-30](#adr-review-2026-11-30) at the end of this file says which records are still accurate against the code at `466ba74`; where an ADR's own text and the review differ, the review is newer.
+> **Status.** As-built decisions (ADR-015, ADR-016), the decisions the owner delegated on 2026-11-26 (ADR-017 to ADR-029), the free-tier service picks (ADR-030 and ADR-031, 2026-11-27) and the slice decisions ADR-032 to ADR-034 (2026-11-27). ADR-035 to ADR-052 record subsequent decisions; the review below remains a dated 2026-11-30 snapshot and does not review later ADRs. ADR-015 is ratified by ADR-017. The [ADR review of 2026-11-30](#adr-review-2026-11-30) at the end of this file says which records are still accurate against the code at `466ba74`; where an ADR's own text and the review differ, the review is newer.
 >
 > **What this file holds.** Decisions about built behaviour. `ARCHITECTURE.md` holds the decision register; this file keeps the full ADR text.
 >
@@ -659,7 +659,7 @@ On 2026-11-26 the owner delegated every open decision in this repository to Clau
 
 ### ADR-050 — Replace the web frontend with a new design built from the product requirements
 
-- **Status:** IMPLEMENTED 2026-12-22 at the owner's request: remove the existing interface completely, use the project only for its product requirements, and do not take any design from the old one.
+- **Status:** IMPLEMENTED 2026-12-22 (points 2 to 4 changed the same day by [ADR-052](#adr-052--restyle-the-web-app-from-the-owners-reference-design): the rail, the typeface and the visual style; the claim-and-proof idea, plain CSS and no new dependency still hold) at the owner's request: remove the existing interface completely, use the project only for its product requirements, and do not take any design from the old one.
 - **Context:** The old interface had grown screen by screen (GAP-066, GAP-239) and the owner did not want it refreshed. The backend, API contracts, database, authentication and business rules were to stay as they were.
 - **Decision:**
   1. All old pages, layout, components, styles, illustrations and tokens were deleted. The logic that talks to the API stayed: `apps/web/src/lib`, the page-title hook, the service worker and the route table in `App.tsx`.
@@ -681,6 +681,27 @@ On 2026-11-26 the owner delegated every open decision in this repository to Clau
   5. NEXT features are hidden from the menus until they are accepted: learning, challenges, portfolio and connections. The `connections_only` profile visibility depends on connections (F-09), so that option is hidden with them.
 - **Consequences:** Decisions 2 and 3 match what the code already does, so they need no code or migration: `submitJobApplication` has no completeness check, and `hasActiveApplicationFor` and the index `uq_job_applications_one_active` already ignore rejected, withdrawn and expired applications. Correction, same day: the job page and the draft route did block a second application, found by the J-02 acceptance test and fixed as GAP-300 (T-105). Decisions 4 and 5 are work: tracker T-102 and T-103. Hiding a feature from the menus is not access control; the routes and the API keep their own checks.
 - **Not decided here:** a release date, whether the transformation plan as a whole is approved (C-24), and any feature not named in PRD §8, which stays outside the release.
+
+### ADR-052 — Restyle the web app from the owner's reference design
+
+- **Status:** IMPLEMENTED 2026-12-22 at the owner's request, for every page.
+- **Context:** The owner supplied a screenshot of "EdTech SaaS Dashboard UI - E-Learning Platform" (Imran Khan for Usarion, Dribbble) as the reference and asked that nothing be assumed beyond it. The style from [ADR-050](#adr-050--replace-the-web-frontend-with-a-new-design-built-from-the-product-requirements) (pink navigation rail, ruled rows, square corners, blue actions) did not match it.
+- **Decision:**
+  1. Take from the reference its warm light page, soft layered cards, centred pill navigation, round icon buttons, large light headings and figures, and amber for the main action and progress. The values are in `packages/ui/src/tokens.ts` and the rules in [UI_UX_DESIGN_SYSTEM.md](../experience/UI_UX_DESIGN_SYSTEM.md#3-design-tokens).
+  2. From 1024 px, one top bar replaces the rail. Messages, notifications, "Go to page" and the account menu are round buttons at its end.
+  3. Urbanist replaces Archivo, matched by eye against the reference's lettering. It is served from the app (SIL Open Font License, text in `apps/web/public/fonts/urbanist-OFL.txt`), so the content security policy is unchanged and no package is added.
+  4. Depart from the reference where it would fail WCAG 2.2 AA: ink instead of white on amber, dark amber for links, and an ink focus outline.
+  5. Do not copy what the product has no data for (its trend badges and course figures), the photos, or the reference's name and logo.
+  6. Rework how the main screens are laid out, not only how they look (owner's request, same day):
+     - **The career record** is the picture the product is known by: a line for each slice of a career, as tall as the role held then is proven (`RecordChart.tsx`). It follows the reference's fine-lined chart and draws numbers the API already returned. It stands on the candidate dashboard and the work history page, and as a labelled example (`ExampleRecord.tsx`) on the landing, sign-in and sign-up pages.
+     - **Dashboard:** a narrow column holds the next step (`NextMove.tsx`); beside it stand the figures with the career record for a candidate, or applicants at each stage for a hiring team (`StageCounts`).
+     - **Applicants** stand on a board with a column for each stage (`HiringJobPage.tsx`).
+     - **Applications:** each one shows its journey with the stages named (`StageTrack`).
+     - **Messages:** from 1024 px the conversations stay beside the open one (`ConversationList.tsx`); your own messages are on the right.
+     - **Jobs:** the filters stay beside the list on a wide screen. **Courses, challenges and projects** are tiles; forms put short fields two to a line.
+  7. The first version of point 6 was rejected by the owner the same day as immature: type and controls were too large, whole cards were solid amber, and records sat in cards inside cards. It was replaced by a compact type scale, white cards with hairlines between records, amber in small amounts, and small facts as chips with icons (`Meta.tsx`).
+- **Consequences:** Routes, guards and the API are unchanged. The conversation page also asks for the conversation list (`GET /api/v1/threads`) on a wide screen; no other page makes a new call. Tests that pinned the rail and the old colours now pin the top bar and the new ones, and the contrast test covers every surface. The dashboard greets the person by name. The service worker's cache name changed so that installed copies fetch the new shell.
+- **Not included:** dark mode. The reference shows no phone layout, so the narrow layout keeps its structure.
 
 ## ADR review (2026-11-30)
 
@@ -709,6 +730,6 @@ A documentation audit re-read every ADR against the code at `main` `466ba74` (me
 
 **Decisions recorded elsewhere.**
 
-- **Numbering collision (conflict C-13, open).** `ARCHITECTURE.md` §26 uses ADR-001 to ADR-011 for the implemented system and `SSOT.md` uses ADR-001 to ADR-013 for intent, with different meanings (for example, ARCHITECTURE ADR-001 is the Fastify monolith, SSOT ADR-001 is Supabase Auth). Until the owner picks a scheme, cite those numbers with their file ("ARCHITECTURE ADR-004", "SSOT ADR-004"). New ADRs continue from ADR-051 in this file (ADR-035 to ADR-050 are recorded above).
+- **Numbering collision (conflict C-13, open).** `ARCHITECTURE.md` §26 uses ADR-001 to ADR-011 for the implemented system and `SSOT.md` uses ADR-001 to ADR-013 for intent, with different meanings (for example, ARCHITECTURE ADR-001 is the Fastify monolith, SSOT ADR-001 is Supabase Auth). Until the owner picks a scheme, cite those numbers with their file ("ARCHITECTURE ADR-004", "SSOT ADR-004"). New ADRs continue from ADR-053 in this file (ADR-035 to ADR-052 are recorded above).
 - **SSOT intent overridden by accepted ADRs.** SSOT ADR-001 (Supabase Auth), ADR-005 (Stripe demo stubs) and ADR-009 / Amendment A.3 (Supabase Queues and Edge Functions) are contradicted by ADR-017, ADR-019 and TPD-06. The SSOT text is unchanged because amending it needs the owner.
 - **TPD-01 to TPD-10** are recorded as "Decided" only in [`product/TRANSFORMATION_PLAN.md`](../product/TRANSFORMATION_PLAN.md) §16, although code follows them (TPD-04 is `apps/api/src/parked.ts`; TPD-05 is why new stores read SQL). They were decided under the owner's delegated authority on 2026-11-26 and are cited here as decisions of record; TPD-10 is a recommendation only.

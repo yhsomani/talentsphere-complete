@@ -249,8 +249,8 @@ test('no everyday click writes to process memory', async ({ browser, request }) 
   await expect(page.getByTestId('export-done')).toBeVisible();
 
   await page.goto('/settings');
-  const activity = page.getByLabel('Show my activity');
-  await activity.setChecked(!(await activity.isChecked()));
+  const connections = page.getByLabel('Allow connection requests');
+  await connections.setChecked(!(await connections.isChecked()));
   await page.getByTestId('settings-save').click();
   await expect(page.getByTestId('settings-saved')).toBeVisible();
 
@@ -263,7 +263,10 @@ test('no everyday click writes to process memory', async ({ browser, request }) 
   await page.goto(conversation);
   await page.getByTestId('message-input').fill('Thursday works for me.');
   await page.getByTestId('message-send').click();
-  await expect(page.getByText('Thursday works for me.')).toBeVisible();
+  // The list beside the conversation shows the same words as a preview.
+  await expect(
+    page.getByTestId(/^message-[0-9a-f]{8}-/).filter({ hasText: 'Thursday works for me.' })
+  ).toBeVisible();
 
   await page.goto('/notifications');
   await page.waitForLoadState('networkidle', { timeout: 5_000 }).catch(() => undefined);

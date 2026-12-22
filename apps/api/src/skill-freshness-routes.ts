@@ -74,13 +74,17 @@ export function registerSkillFreshnessRoutes(
 
     // One write at a time per candidate and skill (GAP-212).
     const record = await guard.run(`freshness:${profile.id}:${input.skillId}`, async () => {
-      const created = createSkillFreshnessRecord({
-        candidateId: profile.id,
-        skillId: input.skillId,
-        category: input.category,
-        lastVerifiedAt: input.lastVerifiedAt,
-        verificationSource: input.verificationSource,
-      });
+      // Registering a skill again is a self-attestation of it (BR-229), not a
+      // way to reset its date or replace a trusted source.
+      const held = skillFreshnessByCandidateId.get(profile.id)?.get(input.skillId);
+      const created = held
+        ? reverifySkill(held, input.verificationSource)
+        : createSkillFreshnessRecord({
+            candidateId: profile.id,
+            skillId: input.skillId,
+            category: input.category,
+            verificationSource: input.verificationSource,
+          });
 
       await storage.skillFreshness.save(created);
       let userMap = skillFreshnessByCandidateId.get(profile.id);

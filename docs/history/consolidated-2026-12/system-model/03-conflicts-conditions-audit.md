@@ -1,6 +1,6 @@
 # System model: conflicts, conditions and audit
 
-> **Status.** Dated verification record (2026-10-23). Its code line numbers were removed on 2026-12-21 under the no-line-numbers rule ([GOVERNANCE.md §2](../governance/GOVERNANCE.md#code-references-no-line-numbers)); re-check the named file and symbol before relying on a row.
+> **Status.** Dated verification record (2026-10-23). Its code line numbers were removed on 2026-12-21 under the no-line-numbers rule ([GOVERNANCE.md §2](../../../governance/GOVERNANCE.md#code-references-no-line-numbers)); re-check the named file and symbol before relying on a row.
 >
 > **What this file holds.** The conflict register (code vs documents vs tests), the condition and business-rule matrix, and the completeness audit of the system model.
 >

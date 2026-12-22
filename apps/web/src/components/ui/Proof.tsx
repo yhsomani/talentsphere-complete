@@ -33,7 +33,7 @@ export const TIER_MEANING: Record<BadgeTier, string> = {
 };
 
 /**
- * An open dashed box, an empty box, a ticked box, a box ticked twice. The
+ * A dashed circle, an empty one, one with a tick, a filled one with two ticks. The
  * drawing differs, not only the colour, and words always stand beside it.
  */
 export const ProofMark: React.FC<{ level: ProofLevel; size?: number }> = ({ level, size = 20 }) => (
@@ -48,15 +48,21 @@ export const ProofMark: React.FC<{ level: ProofLevel; size?: number }> = ({ leve
     aria-hidden="true"
     focusable="false"
   >
-    <path d="M2 2h16v16H2z" strokeDasharray={level === 'none' ? '3 2.6' : undefined} />
-    {level === 'part' && <path d="m5.5 10.5 3 3 6-7" />}
-    {level === 'full' && <path d="m4.5 8 2.5 2.5 5-5.5M8 13.5l2 2L15.5 9" />}
+    <circle
+      cx="10"
+      cy="10"
+      r="8"
+      strokeDasharray={level === 'none' ? '3.2 3' : undefined}
+      fill={level === 'full' ? 'var(--action-base)' : undefined}
+    />
+    {level === 'part' && <path d="m6.5 10.3 2.4 2.4 4.6-5.2" />}
+    {level === 'full' && <path d="m5 10.2 2.3 2.3L11.6 7.6M9.6 12.4l.3.2 4.6-5" />}
   </svg>
 );
 
 export interface ClaimProps extends React.HTMLAttributes<HTMLElement> {
   level: ProofLevel;
-  /** What stands on the proof side of the perforation. */
+  /** What stands on the proof side. */
   proof: React.ReactNode;
   proofTitle: React.ReactNode;
   as?: 'li' | 'div' | 'article';
@@ -79,7 +85,7 @@ export const Claim: React.FC<ClaimProps> = ({
         <ProofMark level={level} />
         <span>{proofTitle}</span>
       </div>
-      <div className="proof__body">{proof}</div>
+      {proof && <div className="proof__body">{proof}</div>}
     </div>
   </Tag>
 );

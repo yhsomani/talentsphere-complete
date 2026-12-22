@@ -139,3 +139,26 @@ export function calculateUnreadCount(messages: Message[], participant: ThreadPar
     (m) => m.senderId !== participant.userId && new Date(m.createdAt).getTime() > lastReadTime
   ).length;
 }
+
+/**
+ * The recipient's "who can message me" setting (C1-01), for a new conversation
+ * and for a message into an existing one. An open job application between the
+ * two keeps the hiring team and the candidate able to talk whatever either
+ * chose; once it closes, the setting applies. One answer for every refusal, so
+ * the sender is not told which choice was made.
+ */
+export function assertRecipientAcceptsMessages(params: {
+  preference?: 'everyone' | 'connections_only' | 'none';
+  connected: boolean;
+  openApplication: boolean;
+}): void {
+  const preference = params.preference ?? 'everyone';
+  if (
+    params.openApplication ||
+    preference === 'everyone' ||
+    (preference === 'connections_only' && params.connected)
+  ) {
+    return;
+  }
+  throw new DomainError('FORBIDDEN', 'This person is not accepting messages from you.');
+}

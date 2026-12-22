@@ -203,7 +203,7 @@ describe('web source uses colour tokens, not hex literals (GAP-066)', () => {
     );
     // An outline, not a box-shadow: a shadow disappears in forced-colors mode.
     const base = readFileSync(join(webSrc, 'styles/base.css'), 'utf8');
-    expect(base).toMatch(/^:focus-visible \{\n\s*outline: 3px solid var\(--action-base\);/m);
+    expect(base).toMatch(/^:focus-visible \{\n\s*outline: 3px solid var\(--ink-strong\);/m);
     // Only containers that receive focus from script (main, a dialog, a heading) drop it.
     const hidden = css.flatMap((text) =>
       [...text.matchAll(/([^{}]+)\{[^}]*outline:\s*(?:none|0)\b[^}]*\}/g)].map(([, selector]) =>

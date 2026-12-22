@@ -1,42 +1,35 @@
 import React, { useState } from 'react';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { useSession } from '../lib/SessionContext.js';
-import { ButtonLink, Claim, type ProofLevel } from '../components/ui/index.js';
+import { ExampleRecord } from '../components/ExampleRecord.js';
+import { ButtonLink } from '../components/ui/index.js';
 
 /**
  * The page explains one idea by letting the reader work it: a role is a claim
  * until someone stands behind it. The points follow the real rules
  * (packages/domain work-history-graph: work email +40, manager reference +30,
- * strong ratings up to +10). The record is labelled as an example, and the
+ * strong ratings up to +10): each step makes the current role taller. The record is labelled as an example, and the
  * page claims nothing the product does not do.
  */
 const STEPS: ReadonlyArray<{
   title: string;
   body: string;
-  level: ProofLevel;
-  proofTitle: string;
-  proof: string;
+  score: number;
 }> = [
   {
     title: 'Add a role',
     body: 'Enter the company, your title and your dates. It starts as a claim, and it is shown that way.',
-    level: 'none',
-    proofTitle: 'Not confirmed yet',
-    proof: 'Nobody stands behind this role yet. It scores 0 of 100.',
+    score: 0,
   },
   {
-    title: 'Confirm it with your work email',
+    title: 'Confirm your work email',
     body: 'We send a one-time code to an address at the employer’s domain. Entering it adds 40 points.',
-    level: 'part',
-    proofTitle: 'Confirmed by work email',
-    proof: 'A code sent to a mailbox at the employer was entered. It scores 40 of 100.',
+    score: 40,
   },
   {
     title: 'Ask a manager to vouch',
     body: 'The person you name gets a private link, confirms your title and dates, and rates the work. That adds 30 points, and strong ratings up to 10 more.',
-    level: 'full',
-    proofTitle: 'Backed by a manager',
-    proof: 'A manager confirmed the title and the dates. It scores 70 of 100 or more.',
+    score: 70,
   },
 ];
 
@@ -46,7 +39,7 @@ export const LandingPage: React.FC = () => {
     'Add your work history, prove it with your work email and references from people you worked with, and apply to jobs with it.'
   );
   const signedIn = useSession().status !== 'anonymous';
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(STEPS.length - 1);
   const shown = STEPS[step]!;
 
   return (
@@ -77,11 +70,9 @@ export const LandingPage: React.FC = () => {
       </div>
 
       <section aria-labelledby="how-proven" className="land__proof">
-        <h2 id="how-proven">How a role gets proven</h2>
-        <p className="prose">
-          Choose a step to see what a recruiter sees. This is an example record, not a real person.
-        </p>
-        <div className="land__demo">
+        <div>
+          <h2 id="how-proven">How a role gets proven</h2>
+          <p className="row__meta">An example career. Pick a step and watch the current role.</p>
           <ol className="land__steps">
             {STEPS.map((s, i) => (
               <li key={s.title}>
@@ -92,28 +83,18 @@ export const LandingPage: React.FC = () => {
                   onClick={() => setStep(i)}
                   data-testid={`landing-step-${i + 1}`}
                 >
-                  <span className="land__step-title">{s.title}</span>
-                  <span className="land__step-body">{s.body}</span>
+                  <strong>{s.title}</strong>
+                  <span>{s.body}</span>
                 </button>
               </li>
             ))}
           </ol>
-          <div id="example-record" aria-live="polite">
-            <Claim
-              level={shown.level}
-              proofTitle={shown.proofTitle}
-              proof={<p className="gap-above">{shown.proof}</p>}
-              className="land__record"
-            >
-              <p className="small muted">Example record</p>
-              <h3>Operations manager</h3>
-              <p>Example Logistics</p>
-              <p className="muted">March 2021 to August 2024</p>
-              <p className="gap-above">
-                Ran the night shift of a regional warehouse and planned its staffing.
-              </p>
-            </Claim>
-          </div>
+        </div>
+        <div id="example-record">
+          <p className="sr-only" role="status">
+            The current role scores {shown.score} of 100.
+          </p>
+          <ExampleRecord score={shown.score} />
         </div>
       </section>
 

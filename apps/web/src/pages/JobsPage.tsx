@@ -22,6 +22,12 @@ import {
   Loading,
   Page,
   RecordStatus,
+  Avatar,
+  ClockIcon,
+  LevelIcon,
+  Meta,
+  PayIcon,
+  PlaceIcon,
   Select,
 } from '../components/ui/index.js';
 
@@ -60,37 +66,39 @@ export const JobsPage: React.FC = () => {
   const jobType = filter('type');
   const experience = filter('experience');
 
-  const load = useCallback(() => {
-    let cancelled = false;
-    setError(null);
-    apiJson<{ jobs: Job[] }>('/api/v1/jobs')
-      .then((data) => !cancelled && setJobs(data.jobs))
-      .catch((err) => !cancelled && setError(errorMessage(err)));
-    return () => {
-      cancelled = true;
-    };
+  const load = useCallback(async () => {
+    try {
+      const data = await apiJson<{ jobs: Job[] }>('/api/v1/jobs');
+      setJobs(data.jobs);
+      setError(null);
+    } catch (err) {
+      setError(errorMessage(err));
+    }
   }, []);
-  useEffect(() => load(), [load]);
+  useEffect(() => {
+    void load();
+  }, [load]);
 
   // Applied state comes from the server so a refresh never re-offers Apply.
+  const [appliedError, setAppliedError] = useState<string | null>(null);
+  const candidate = session.status === 'ready' && !session.isRecruiter;
+  const loadApplied = useCallback(async () => {
+    try {
+      const data = await apiJson<{ applications: Application[] }>('/api/v1/applications/my');
+      const byJob: Record<string, string> = {};
+      for (const a of data.applications) {
+        // The most recent application per job wins (re-applying is allowed).
+        if (!byJob[a.jobId]) byJob[a.jobId] = a.status;
+      }
+      setApplied(byJob);
+      setAppliedError(null);
+    } catch (err) {
+      setAppliedError(errorMessage(err));
+    }
+  }, []);
   useEffect(() => {
-    if (session.status !== 'ready' || session.isRecruiter) return;
-    let cancelled = false;
-    apiJson<{ applications: Application[] }>('/api/v1/applications/my')
-      .then((data) => {
-        if (cancelled) return;
-        const byJob: Record<string, string> = {};
-        for (const a of data.applications) {
-          // The most recent application per job wins (re-applying is allowed).
-          if (!byJob[a.jobId]) byJob[a.jobId] = a.status;
-        }
-        setApplied(byJob);
-      })
-      .catch(() => undefined);
-    return () => {
-      cancelled = true;
-    };
-  }, [session.status, session.isRecruiter]);
+    if (candidate) void loadApplied();
+  }, [candidate, loadApplied]);
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -119,138 +127,154 @@ export const JobsPage: React.FC = () => {
         ) : undefined
       }
     >
-      <div role="search" className="inset filters">
-        <Input
-          id="jobs-search"
-          label="Search"
-          type="search"
-          placeholder="Title, company or location"
-          value={query}
-          onChange={(e) => setFilter('q', e.target.value)}
-          data-testid="jobs-search"
-        />
-        <Select
-          id="jobs-work-mode"
-          label="Work mode"
-          value={workMode}
-          onChange={(e) => setFilter('mode', e.target.value)}
-          options={WORK_MODE_FILTERS}
-        />
-        <Select
-          id="jobs-type"
-          label="Job type"
-          value={jobType}
-          onChange={(e) => setFilter('type', e.target.value)}
-          options={JOB_TYPE_FILTERS}
-          data-testid="jobs-type-filter"
-        />
-        <Select
-          id="jobs-experience"
-          label="Experience"
-          value={experience}
-          onChange={(e) => setFilter('experience', e.target.value)}
-          options={EXPERIENCE_FILTERS}
-          data-testid="jobs-experience-filter"
-        />
-      </div>
+      <div className="browse">
+        <div role="search" className="inset filters">
+          <Input
+            id="jobs-search"
+            label="Search"
+            type="search"
+            placeholder="Title, company or location"
+            value={query}
+            onChange={(e) => setFilter('q', e.target.value)}
+            data-testid="jobs-search"
+          />
+          <Select
+            id="jobs-work-mode"
+            label="Work mode"
+            value={workMode}
+            onChange={(e) => setFilter('mode', e.target.value)}
+            options={WORK_MODE_FILTERS}
+          />
+          <Select
+            id="jobs-type"
+            label="Job type"
+            value={jobType}
+            onChange={(e) => setFilter('type', e.target.value)}
+            options={JOB_TYPE_FILTERS}
+            data-testid="jobs-type-filter"
+          />
+          <Select
+            id="jobs-experience"
+            label="Experience"
+            value={experience}
+            onChange={(e) => setFilter('experience', e.target.value)}
+            options={EXPERIENCE_FILTERS}
+            data-testid="jobs-experience-filter"
+          />
+        </div>
 
-      {error && (
-        <LoadError
-          message={`Could not load jobs: ${error}`}
-          onRetry={() => load()}
-          data-testid="jobs-error"
-        />
-      )}
-      {!error && jobs === null && <Loading label="Loading jobs…" data-testid="jobs-loading" />}
+        <div className="browse__list">
+          {error && (
+            <LoadError
+              message={`Could not load jobs: ${error}`}
+              onRetry={load}
+              data-testid="jobs-error"
+            />
+          )}
+          {candidate && appliedError && (
+            <LoadError
+              message={`Could not check which jobs you have applied to: ${appliedError}`}
+              onRetry={loadApplied}
+              data-testid="jobs-applied-error"
+            />
+          )}
+          {!error && jobs === null && <Loading label="Loading jobs…" data-testid="jobs-loading" />}
 
-      {jobs?.length === 0 && (
-        <Empty
-          title="No open roles yet"
-          action={
-            session.isRecruiter ? (
-              <ButtonLink to="/hiring" variant="primary">
-                Post a job
-              </ButtonLink>
-            ) : (
-              <ButtonLink to="/evidence">Add work history</ButtonLink>
-            )
-          }
-        >
-          {session.isRecruiter
-            ? 'Post the first job for your company. It appears here once you publish it.'
-            : 'Companies publish roles here as they start hiring. Until then, add your work history so you are ready to apply.'}
-        </Empty>
-      )}
-
-      {jobs !== null && jobs.length > 0 && (
-        <>
-          <div className="spread filters__result">
-            <p aria-live="polite">
-              {visible.length === jobs.length
-                ? `${jobs.length} open ${jobs.length === 1 ? 'role' : 'roles'}`
-                : `${visible.length} of ${jobs.length} roles match`}
-            </p>
-            {(query || workMode || jobType || experience) && (
-              <Button
-                variant="quiet"
-                size="sm"
-                className="btn--flush"
-                onClick={() => setParams({}, { replace: true })}
-              >
-                Clear filters
-              </Button>
-            )}
-          </div>
-          <ul className="rows" data-testid="jobs-list">
-            {visible.map((job) => {
-              const mode = workModeLabel(job.workMode);
-              const sayMode =
-                mode && !job.location.toLowerCase().includes(mode.toLowerCase()) ? mode : null;
-              const pay = formatSalaryRange(job.salaryRange);
-              const myStatus = applied[job.id];
-              return (
-                <li key={job.id} className="row jobrow" data-testid={`job-card-${job.id}`}>
-                  <div>
-                    <h2 className="row__title">
-                      <Link to={`/jobs/${job.id}`} data-testid={`job-link-${job.id}`}>
-                        {job.title}
-                      </Link>
-                    </h2>
-                    <p>{job.organization?.name ?? 'Company'}</p>
-                  </div>
-                  <div>
-                    <p className="jobrow__place">
-                      {[job.location, sayMode].filter(Boolean).join(', ')}
-                    </p>
-                    <p className="row__meta">
-                      {[jobTypeLabel(job.jobType), experienceLevelLabel(job.experienceLevel)]
-                        .filter(Boolean)
-                        .join(', ')}
-                    </p>
-                  </div>
-                  <div className="jobrow__end">
-                    {pay && <p className="jobrow__pay">{pay}</p>}
-                    {myStatus ? (
-                      <RecordStatus
-                        kind="application"
-                        status={myStatus}
-                        data-testid={`apply-status-${job.id}`}
-                      />
-                    ) : (
-                      <p className="row__meta">Posted {formatDate(job.updatedAt)}</p>
-                    )}
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-          {visible.length === 0 && (
-            <Empty title="No roles match these filters">
-              Try a shorter search, or clear the filters to see every open role.
+          {jobs?.length === 0 && (
+            <Empty
+              title="No open roles yet"
+              action={
+                session.isRecruiter ? (
+                  <ButtonLink to="/hiring" variant="primary">
+                    Post a job
+                  </ButtonLink>
+                ) : (
+                  <ButtonLink to="/evidence">Add work history</ButtonLink>
+                )
+              }
+            >
+              {session.isRecruiter
+                ? 'Post the first job for your company. It appears here once you publish it.'
+                : 'Companies publish roles here as they start hiring. Until then, add your work history so you are ready to apply.'}
             </Empty>
           )}
-        </>
-      )}
+
+          {jobs !== null && jobs.length > 0 && (
+            <>
+              <div className="spread filters__result">
+                <p aria-live="polite">
+                  {visible.length === jobs.length
+                    ? `${jobs.length} open ${jobs.length === 1 ? 'role' : 'roles'}`
+                    : `${visible.length} of ${jobs.length} roles match`}
+                </p>
+                {(query || workMode || jobType || experience) && (
+                  <Button
+                    variant="quiet"
+                    size="sm"
+                    className="btn--flush"
+                    onClick={() => {
+                      setParams({}, { replace: true });
+                      // This button goes away: start again at the search.
+                      document.getElementById('jobs-search')?.focus();
+                    }}
+                  >
+                    Clear filters
+                  </Button>
+                )}
+              </div>
+              <ul className="rows" data-testid="jobs-list">
+                {visible.map((job) => {
+                  const mode = workModeLabel(job.workMode);
+                  const sayMode =
+                    mode && !job.location.toLowerCase().includes(mode.toLowerCase()) ? mode : null;
+                  const pay = formatSalaryRange(job.salaryRange);
+                  const myStatus = applied[job.id];
+                  return (
+                    <li key={job.id} className="row jobrow" data-testid={`job-card-${job.id}`}>
+                      <Avatar name={job.organization?.name} square />
+                      <div>
+                        <h2 className="row__title">
+                          <Link to={`/jobs/${job.id}`} data-testid={`job-link-${job.id}`}>
+                            {job.title}
+                          </Link>
+                        </h2>
+                        <p className="row__meta">{job.organization?.name ?? 'Company'}</p>
+                        <Meta
+                          items={[
+                            {
+                              icon: PlaceIcon,
+                              text: [job.location, sayMode].filter(Boolean).join(', '),
+                            },
+                            { icon: ClockIcon, text: jobTypeLabel(job.jobType) },
+                            { icon: LevelIcon, text: experienceLevelLabel(job.experienceLevel) },
+                            { icon: PayIcon, text: pay },
+                          ]}
+                        />
+                      </div>
+                      <div className="jobrow__end">
+                        {myStatus ? (
+                          <RecordStatus
+                            kind="application"
+                            status={myStatus}
+                            data-testid={`apply-status-${job.id}`}
+                          />
+                        ) : (
+                          <p className="row__meta">Posted {formatDate(job.updatedAt)}</p>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+              {visible.length === 0 && (
+                <Empty title="No roles match these filters">
+                  Try a shorter search, or clear the filters to see every open role.
+                </Empty>
+              )}
+            </>
+          )}
+        </div>
+      </div>
     </Page>
   );
 };

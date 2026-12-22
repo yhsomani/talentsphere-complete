@@ -14,6 +14,11 @@ import {
   Notice,
   Page,
   RecordStatus,
+  StageTrack,
+  Avatar,
+  ClockIcon,
+  DateIcon,
+  Meta,
 } from '../components/ui/index.js';
 
 /** What the status means for the candidate, in plain words. */
@@ -29,21 +34,6 @@ const STATUS_EXPLANATION: Record<string, string> = {
   expired: 'This application expired.',
 };
 
-/** The stages a company moves an application through, in order. */
-const STAGES = ['submitted', 'in_review', 'shortlisted', 'interviewing', 'offered'];
-
-/** How far along the application is. The words beside it say the same to everyone. */
-const StageTrack: React.FC<{ status: string }> = ({ status }) => {
-  const reached = STAGES.indexOf(status);
-  return (
-    <div className="track" aria-hidden="true">
-      {STAGES.map((stage, i) => (
-        <span key={stage} data-reached={i <= reached} />
-      ))}
-    </div>
-  );
-};
-
 /** "Title at Company. " for a confirmation, or nothing when the job is gone. */
 const jobLabel = (application: Application | null): string =>
   application?.job
@@ -57,6 +47,7 @@ export const ApplicationsPage: React.FC = () => {
   const [withdrawing, setWithdrawing] = useState<Application | null>(null);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [outcome, setOutcome] = useState('');
   // Said on the page when an answer came too late: the dialog it belonged to has closed.
   const [notice, setNotice] = useState<string | null>(null);
   const [accepting, setAccepting] = useState<Application | null>(null);
@@ -90,7 +81,14 @@ export const ApplicationsPage: React.FC = () => {
     if (!application || busy) return;
     setBusy(true);
     setActionError(null);
+    setOutcome('');
     setNotice(null);
+    const done =
+      targetState === 'hired'
+        ? 'Offer accepted.'
+        : application.status === 'offered'
+          ? 'Offer declined.'
+          : 'Application withdrawn.';
     try {
       await apiJson(`/api/v1/applications/${application.id}/transition`, {
         method: 'POST',
@@ -98,6 +96,12 @@ export const ApplicationsPage: React.FC = () => {
       });
       setWithdrawing(null);
       setAccepting(null);
+      setOutcome(done);
+      // Show the new status even if the list cannot be fetched again.
+      setApplications(
+        (current) =>
+          current?.map((a) => (a.id === application.id ? { ...a, status: targetState } : a)) ?? null
+      );
       await load();
       setFocusClosed(true);
     } catch (err) {
@@ -115,7 +119,9 @@ export const ApplicationsPage: React.FC = () => {
       setWithdrawing(null);
       setAccepting(null);
       setFocusClosed(true);
-      if (now !== targetState) {
+      if (now === targetState) {
+        setOutcome(done);
+      } else {
         setNotice(
           `${jobLabel(application)}This application changed before your answer arrived. Your list now shows where it stands.`
         );
@@ -137,10 +143,11 @@ export const ApplicationsPage: React.FC = () => {
         return (
           <li
             key={application.id}
-            className="row row--side"
+            className="row journey"
             data-testid={`application-${application.id}`}
           >
-            <div className="row__main">
+            <Avatar name={application.job?.organization?.name} square />
+            <div className="journey__job">
               <h3 className="row__title">
                 {application.job ? (
                   <Link to={`/jobs/${application.jobId}`}>{application.job.title}</Link>
@@ -148,20 +155,29 @@ export const ApplicationsPage: React.FC = () => {
                   'Job no longer available'
                 )}
               </h3>
-              {application.job?.organization && <p>{application.job.organization.name}</p>}
-              <p className="row__meta">
-                Applied {formatDate(application.submittedAt ?? application.createdAt)}. Last update{' '}
-                {formatDate(application.updatedAt)}.
-              </p>
-              <p className="prose gap-above">{STATUS_EXPLANATION[application.status]}</p>
+              {application.job?.organization && (
+                <p className="row__meta">{application.job.organization.name}</p>
+              )}
+              <Meta
+                items={[
+                  {
+                    icon: DateIcon,
+                    text: `Applied ${formatDate(application.submittedAt ?? application.createdAt)}`,
+                  },
+                  { icon: ClockIcon, text: `Updated ${formatDate(application.updatedAt)}` },
+                ]}
+              />
             </div>
-            <div className="row__side">
+            <div className="journey__stage">
+              <p>{STATUS_EXPLANATION[application.status]}</p>
+              {open && <StageTrack status={application.status} />}
+            </div>
+            <div className="journey__end">
               <RecordStatus
                 kind="application"
                 status={application.status}
                 data-testid={`application-status-${application.id}`}
               />
-              {open && <StageTrack status={application.status} />}
               {open && (
                 <div className="row__actions">
                   {application.status === 'offered' && (
@@ -204,12 +220,15 @@ export const ApplicationsPage: React.FC = () => {
       lead="Every job you applied to and where it stands. A status changes when the hiring team moves your application."
       actions={<ButtonLink to="/jobs">Browse jobs</ButtonLink>}
     >
-      {error && (
-        <LoadError
-          message={`Could not load your applications: ${error}`}
-          onRetry={() => void load()}
-        />
-      )}
+      {error && <LoadError message={`Could not load your applications: ${error}`} onRetry={load} />}
+      {/* Always mounted, so a screen reader hears the message arrive. */}
+      <div role="status">
+        {outcome && (
+          <Notice tone="success" role="presentation" data-testid="applications-outcome">
+            {outcome}
+          </Notice>
+        )}
+      </div>
       {notice && (
         <Notice tone="warning" className="gap-below" data-testid="applications-notice">
           {notice}

@@ -1,13 +1,15 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { apiJson, errorMessage } from '../lib/api.js';
 import { formatDateTime } from '../lib/format.js';
 import { useSession } from '../lib/SessionContext.js';
 import {
   Button,
+  ConfirmDialog,
   Empty,
   Facts,
   Input,
+  LoadError,
   Loading,
   Notice,
   Page,
@@ -15,6 +17,8 @@ import {
   Select,
   Status,
 } from '../components/ui/index.js';
+import { SessionErrorNotice } from '../components/SessionErrorNotice.js';
+import { useAction } from '../hooks/useAction.js';
 
 type UserStatus = 'active' | 'suspended' | 'deactivated';
 
@@ -74,35 +78,50 @@ export const AdminPage: React.FC = () => {
     session.status === 'ready' && Boolean(session.user?.roles.includes('platform_admin'));
 
   const [search, setSearch] = useState('');
+  // What is asked of the server: the search box once typing pauses.
+  const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
-  const [users, setUsers] = useState<AdminUser[]>([]);
+  // null: not answered yet, which is not the same as an empty list.
+  const [users, setUsers] = useState<AdminUser[] | null>(null);
+  const [usersBusy, setUsersBusy] = useState(false);
   const [usersError, setUsersError] = useState<string | null>(null);
+  // Only the latest search may answer: a slow older one must not overwrite it.
+  const usersRequest = useRef(0);
 
+  const [change, setChange] = useState<{ user: AdminUser; to: UserStatus } | null>(null);
   const [reason, setReason] = useState('');
+  const [reasonError, setReasonError] = useState<string | undefined>();
   const [actionError, setActionError] = useState<string | null>(null);
   const [actionNotice, setActionNotice] = useState<string | null>(null);
-  const [pendingUserId, setPendingUserId] = useState<string | null>(null);
+  const { run, isPending } = useAction();
 
-  const [logs, setLogs] = useState<AuditLog[]>([]);
+  const [logs, setLogs] = useState<AuditLog[] | null>(null);
   const [logsError, setLogsError] = useState<string | null>(null);
 
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [healthError, setHealthError] = useState<string | null>(null);
   const [maintenanceReason, setMaintenanceReason] = useState('');
   const [maintenanceError, setMaintenanceError] = useState<string | null>(null);
+  const [maintenanceNotice, setMaintenanceNotice] = useState<string | null>(null);
+  const [confirmingMaintenance, setConfirmingMaintenance] = useState(false);
 
   const loadUsers = useCallback(async () => {
     const params = new URLSearchParams();
-    if (search.trim()) params.set('search', search.trim());
+    if (query) params.set('search', query);
     if (statusFilter) params.set('status', statusFilter);
+    const request = ++usersRequest.current;
+    setUsersBusy(true);
     try {
       const res = await apiJson<{ users: AdminUser[] }>(`/api/v1/admin/users?${params.toString()}`);
+      if (request !== usersRequest.current) return;
       setUsers(res.users);
       setUsersError(null);
     } catch (err) {
-      setUsersError(errorMessage(err));
+      if (request === usersRequest.current) setUsersError(errorMessage(err));
+    } finally {
+      if (request === usersRequest.current) setUsersBusy(false);
     }
-  }, [search, statusFilter]);
+  }, [query, statusFilter]);
 
   const loadLogs = useCallback(async () => {
     try {
@@ -124,6 +143,11 @@ export const AdminPage: React.FC = () => {
   }, []);
 
   useEffect(() => {
+    const timer = setTimeout(() => setQuery(search.trim()), 300);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  useEffect(() => {
     if (isAdmin) void loadUsers();
   }, [isAdmin, loadUsers]);
 
@@ -133,45 +157,69 @@ export const AdminPage: React.FC = () => {
     void loadHealth();
   }, [isAdmin, loadLogs, loadHealth]);
 
-  const changeStatus = async (user: AdminUser, to: UserStatus) => {
+  const askStatusChange = (user: AdminUser, to: UserStatus) => {
+    setReason('');
+    setReasonError(undefined);
     setActionError(null);
     setActionNotice(null);
+    setChange({ user, to });
+  };
+
+  const changeStatus = async () => {
+    if (!change) return;
+    const { user, to } = change;
     if (reason.trim().length < 3) {
-      setActionError('Enter a reason of at least 3 characters before changing a user’s status.');
+      setReasonError('Enter a reason of at least 3 characters.');
+      document.getElementById('admin-reason')?.focus();
       return;
     }
-    setPendingUserId(user.id);
-    try {
-      await apiJson(`/api/v1/admin/users/${user.id}/status`, {
-        method: 'PATCH',
-        body: JSON.stringify({ status: to, reason: reason.trim() }),
-      });
-      setActionNotice(`${user.email} is now ${to}.`);
-      await Promise.all([loadUsers(), loadLogs()]);
-    } catch (err) {
-      setActionError(errorMessage(err));
-    } finally {
-      setPendingUserId(null);
-    }
+    setReasonError(undefined);
+    setActionError(null);
+    await run('status', async () => {
+      try {
+        await apiJson(`/api/v1/admin/users/${user.id}/status`, {
+          method: 'PATCH',
+          body: JSON.stringify({ status: to, reason: reason.trim() }),
+        });
+        await Promise.all([loadUsers(), loadLogs()]);
+        setChange(null);
+        setReason('');
+        setActionNotice(`${user.email} is now ${to}.`);
+      } catch (err) {
+        setActionError(errorMessage(err));
+      }
+    });
   };
 
-  const toggleMaintenance = async (inMaintenance: boolean) => {
-    setMaintenanceError(null);
-    try {
-      await apiJson('/api/v1/admin/maintenance', {
-        method: 'POST',
-        body: JSON.stringify({
-          inMaintenance,
-          reason: maintenanceReason.trim() || undefined,
-        }),
-      });
-      await Promise.all([loadHealth(), loadLogs()]);
-    } catch (err) {
-      setMaintenanceError(errorMessage(err));
-    }
-  };
+  const toggleMaintenance = (inMaintenance: boolean) =>
+    run('maintenance', async () => {
+      setMaintenanceError(null);
+      setMaintenanceNotice(null);
+      try {
+        await apiJson('/api/v1/admin/maintenance', {
+          method: 'POST',
+          body: JSON.stringify({
+            inMaintenance,
+            reason: maintenanceReason.trim() || undefined,
+          }),
+        });
+        await Promise.all([loadHealth(), loadLogs()]);
+        setConfirmingMaintenance(false);
+        setMaintenanceReason('');
+        setMaintenanceNotice(`Maintenance mode is ${inMaintenance ? 'on' : 'off'}.`);
+      } catch (err) {
+        setMaintenanceError(errorMessage(err));
+      }
+    });
 
   if (session.status === 'loading') return <Loading label="Loading…" />;
+  if (session.status === 'error') {
+    return (
+      <Page title="Admin console" width="narrow">
+        <SessionErrorNotice />
+      </Page>
+    );
+  }
   if (!isAdmin) {
     return (
       <div data-testid="admin-forbidden">
@@ -209,31 +257,31 @@ export const AdminPage: React.FC = () => {
                 options={STATUS_OPTIONS}
                 onChange={(e) => setStatusFilter(e.target.value)}
               />
-              <Input
-                id="admin-reason"
-                label="Reason for the next change"
-                value={reason}
-                onChange={(e) => setReason(e.target.value)}
-                hint="Required, 3 to 500 characters. Stored with the audit entry."
-                data-testid="admin-reason"
-              />
             </div>
-            {actionError && (
-              <Notice tone="error" data-testid="admin-action-error">
-                {actionError}
-              </Notice>
-            )}
             {actionNotice && (
-              <Notice tone="success" data-testid="admin-action-notice">
+              <Notice tone="success" takeFocus data-testid="admin-action-notice">
                 {actionNotice}
               </Notice>
             )}
-            {usersError && <Notice tone="error">{usersError}</Notice>}
+            {usersError && <LoadError message={usersError} onRetry={loadUsers} />}
+            {/* Always in the page, so a new count is announced. */}
+            <p className="row__meta" role="status" data-testid="admin-user-count">
+              {usersBusy
+                ? 'Searching…'
+                : users && !usersError
+                  ? `${users.length} user${users.length === 1 ? '' : 's'} listed.`
+                  : ''}
+            </p>
 
-            {users.length === 0 && !usersError ? (
-              <Empty as="h3" title="No users match">
-                Try a different email or status.
-              </Empty>
+            {users === null ? (
+              !usersError && <Loading label="Loading users…" />
+            ) : users.length === 0 ? (
+              !usersError &&
+              !usersBusy && (
+                <Empty as="h3" title="No users match">
+                  Try a different email or status.
+                </Empty>
+              )
             ) : (
               <ul className="rows">
                 {users.map((user) => (
@@ -253,9 +301,8 @@ export const AdminPage: React.FC = () => {
                         <Button
                           key={action.to}
                           size="sm"
-                          disabled={pendingUserId === user.id}
                           aria-label={`${action.label} ${user.email}`}
-                          onClick={() => void changeStatus(user, action.to)}
+                          onClick={() => askStatusChange(user, action.to)}
                         >
                           {action.label}
                         </Button>
@@ -271,13 +318,18 @@ export const AdminPage: React.FC = () => {
         <Section
           title="System health"
           actions={
-            <Button size="sm" onClick={() => void loadHealth()}>
+            <Button
+              size="sm"
+              loading={isPending('health')}
+              onClick={() => void run('health', loadHealth)}
+            >
               Refresh health
             </Button>
           }
         >
           <div className="stack">
-            {healthError && <Notice tone="error">{healthError}</Notice>}
+            {healthError && <LoadError message={healthError} onRetry={loadHealth} />}
+            {!diag && !healthError && <Loading label="Loading system health…" />}
             {diag && (
               <>
                 <Facts
@@ -300,26 +352,50 @@ export const AdminPage: React.FC = () => {
                 label="Maintenance reason"
                 optional
                 value={maintenanceReason}
+                maxLength={255}
                 onChange={(e) => setMaintenanceReason(e.target.value)}
               />
               <Button
                 variant={diag?.inMaintenance ? 'secondary' : 'danger'}
-                onClick={() => void toggleMaintenance(!(diag?.inMaintenance ?? false))}
+                loading={isPending('maintenance') && !confirmingMaintenance}
+                onClick={() => {
+                  if (diag?.inMaintenance) return void toggleMaintenance(false);
+                  setMaintenanceError(null);
+                  setMaintenanceNotice(null);
+                  setConfirmingMaintenance(true);
+                }}
                 disabled={!diag}
+                data-testid="admin-maintenance-toggle"
               >
                 {diag?.inMaintenance ? 'Turn maintenance off' : 'Turn maintenance on'}
               </Button>
             </div>
-            {maintenanceError && <Notice tone="error">{maintenanceError}</Notice>}
+            {maintenanceError && !confirmingMaintenance && (
+              <Notice tone="error">{maintenanceError}</Notice>
+            )}
+            {maintenanceNotice && (
+              <Notice tone="success" takeFocus data-testid="admin-maintenance-notice">
+                {maintenanceNotice}
+              </Notice>
+            )}
           </div>
         </Section>
 
         <Section title="Audit log">
-          {logsError && <Notice tone="error">{logsError}</Notice>}
-          {logs.length === 0 && !logsError ? (
-            <Empty as="h3" title="No admin actions yet">
-              Changes appear here as they happen.
-            </Empty>
+          {logsError && <LoadError message={logsError} onRetry={loadLogs} />}
+          <p className="sr-only" role="status">
+            {logs && !logsError
+              ? `${logs.length} audit entr${logs.length === 1 ? 'y' : 'ies'} listed.`
+              : ''}
+          </p>
+          {logs === null ? (
+            !logsError && <Loading label="Loading the audit log…" />
+          ) : logs.length === 0 ? (
+            !logsError && (
+              <Empty as="h3" title="No admin actions yet">
+                Changes appear here as they happen.
+              </Empty>
+            )
           ) : (
             <ul className="rows" data-testid="admin-audit-list">
               {logs.map((log, index) => (
@@ -344,6 +420,49 @@ export const AdminPage: React.FC = () => {
           )}
         </Section>
       </Page>
+
+      <ConfirmDialog
+        isOpen={change !== null}
+        title={`${change?.to === 'suspended' ? 'Suspend' : 'Reactivate'} ${change?.user.email}?`}
+        confirmLabel={change?.to === 'suspended' ? 'Suspend user' : 'Reactivate user'}
+        danger={change?.to === 'suspended'}
+        busy={isPending('status')}
+        error={actionError}
+        onClose={() => setChange(null)}
+        onConfirm={() => void changeStatus()}
+      >
+        <p className="gap-below">
+          {change?.to === 'suspended'
+            ? 'Their account is restricted until someone reactivates it.'
+            : 'Their account gets normal access back.'}
+        </p>
+        <Input
+          id="admin-reason"
+          label="Reason"
+          value={reason}
+          maxLength={500}
+          error={reasonError}
+          onChange={(e) => setReason(e.target.value)}
+          hint="Required, 3 to 500 characters. Stored with the audit entry."
+          data-testid="admin-reason"
+        />
+      </ConfirmDialog>
+
+      <ConfirmDialog
+        isOpen={confirmingMaintenance}
+        title="Turn maintenance mode on?"
+        confirmLabel="Turn maintenance on"
+        danger
+        busy={isPending('maintenance')}
+        error={maintenanceError}
+        onClose={() => setConfirmingMaintenance(false)}
+        onConfirm={() => void toggleMaintenance(true)}
+      >
+        <p>
+          People can still read and sign in, but changes outside this console are refused until
+          maintenance is turned off here.
+        </p>
+      </ConfirmDialog>
     </div>
   );
 };

@@ -9,7 +9,8 @@ import { CommandPalette } from './CommandPalette.js';
 import { DurabilityNotice } from './DurabilityNotice.js';
 import { RouteErrorBoundary } from './RouteErrorBoundary.js';
 import { destinationsFor, isCurrent, type NavItem } from './navigation.js';
-import { BellIcon, BrandMark, CloseIcon, MenuIcon } from './ui/Icons.js';
+import { BellIcon, BrandMark, CloseIcon, MenuIcon, MessagesIcon, SearchIcon } from './ui/Icons.js';
+import { initials } from '../lib/format.js';
 
 /**
  * Configuration, not copy: an address nobody reads is worse than none, so
@@ -30,6 +31,25 @@ const useOnline = () => {
     };
   }, []);
   return online;
+};
+
+/** True for a few seconds after a lost connection returns. */
+const useReconnected = (online: boolean) => {
+  const [reconnected, setReconnected] = useState(false);
+  const wasOffline = useRef(false);
+  useEffect(() => {
+    if (!online) {
+      wasOffline.current = true;
+      setReconnected(false);
+      return;
+    }
+    if (!wasOffline.current) return;
+    wasOffline.current = false;
+    setReconnected(true);
+    const timer = window.setTimeout(() => setReconnected(false), 6000);
+    return () => window.clearTimeout(timer);
+  }, [online]);
+  return reconnected;
 };
 
 /** One small read per page change, on focus, and after notifications are read. */
@@ -60,8 +80,8 @@ const useUnreadCount = (enabled: boolean, pathname: string) => {
 };
 
 /**
- * The frame around every page (styles/shell.css). Signed in: a rail from
- * 1024 px, a top bar and a tab bar below that. Signed out: a top bar.
+ * The frame around every page (styles/shell.css): a bar on top, and below
+ * 1024 px, signed in, a menu and a tab bar.
  */
 export const Layout: React.FC = () => {
   const location = useLocation();
@@ -70,6 +90,7 @@ export const Layout: React.FC = () => {
   const navigationType = useNavigationType();
   const session = useSession();
   const online = useOnline();
+  const reconnected = useReconnected(online);
   const pwa = describePwaCapability(usePwaCapability());
   const [menuOpen, setMenuOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
@@ -89,6 +110,8 @@ export const Layout: React.FC = () => {
   const { main, more, account } = destinationsFor({ signedIn, restricted, roles });
   const email = session.user?.email ?? stored?.email;
   const name = session.profile?.fullName ?? email;
+  // On a wide screen Messages is a round button beside the bell, not a word in the pill.
+  const messages = main.find((item) => item.path === '/messages');
   const showBell = signedIn && !restricted;
   const unread = useUnreadCount(session.status === 'ready' && !restricted, pathname);
 
@@ -171,7 +194,7 @@ export const Layout: React.FC = () => {
     <button
       type="button"
       ref={menuButton}
-      className="icon-btn bar__toggle"
+      className="icon-btn bar__toggle bar__narrow"
       data-testid="mobile-menu-toggle"
       aria-expanded={menuOpen}
       aria-controls={menuOpen ? 'mobile-navigation' : undefined}
@@ -195,27 +218,66 @@ export const Layout: React.FC = () => {
         <div className="bar__row">
           <Link to={signedIn ? '/dashboard' : '/'} aria-label="TalentSphere home" className="brand">
             <BrandMark />
-            TalentSphere
+            <span className="brand__name">TalentSphere</span>
           </Link>
-          {!signedIn && (
-            <nav aria-label="Main Navigation" className="bar__nav">
-              {main.map((item) => (
-                <Link
-                  key={item.path}
-                  to={item.path}
-                  data-testid={item.testId}
-                  aria-current={current(item.path)}
-                >
-                  {item.label}
-                </Link>
-              ))}
-            </nav>
-          )}
+          <nav aria-label="Main Navigation" className="bar__nav">
+            {[...main.filter((item) => item !== messages), ...more].map((item) => (
+              <Link
+                key={item.path}
+                to={item.path}
+                data-testid={item.testId}
+                aria-current={current(item.path)}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
           <div className="bar__end">
+            {signedIn && !restricted && (
+              <button
+                type="button"
+                className="icon-btn bar__wide"
+                aria-label="Go to page"
+                aria-keyshortcuts="Control+K Meta+K"
+                title="Go to page (Ctrl K)"
+                onClick={() => setPaletteOpen(true)}
+              >
+                <SearchIcon size={20} />
+              </button>
+            )}
+            {messages && (
+              <Link
+                to={messages.path}
+                className="icon-btn bar__wide"
+                data-testid={messages.testId}
+                aria-label={messages.label}
+                title={messages.label}
+                aria-current={current(messages.path)}
+              >
+                <MessagesIcon size={20} />
+              </Link>
+            )}
             {showBell && (
               <Link
                 to="/notifications"
-                className="icon-btn"
+                className="icon-btn bar__wide"
+                data-testid="nav-notifications"
+                aria-label={bellName}
+                title="Notifications"
+                aria-current={current('/notifications')}
+              >
+                <BellIcon size={20} />
+                {unread > 0 && (
+                  <span data-testid="notifications-badge" className="count">
+                    {count}
+                  </span>
+                )}
+              </Link>
+            )}
+            {showBell && (
+              <Link
+                to="/notifications"
+                className="icon-btn bar__narrow"
                 data-testid="bar-notifications"
                 aria-label={bellName}
                 aria-current={current('/notifications')}
@@ -242,75 +304,40 @@ export const Layout: React.FC = () => {
                 </Link>
               </>
             )}
+            {signedIn && (
+              <div className="bar__wide bar__account" ref={accountArea}>
+                <button
+                  type="button"
+                  ref={accountButton}
+                  className="icon-btn icon-btn--account"
+                  data-testid="account-menu-toggle"
+                  aria-expanded={accountOpen}
+                  aria-controls={accountOpen ? 'account-menu-panel' : undefined}
+                  title={name}
+                  onClick={() => setAccountOpen((open) => !open)}
+                >
+                  <span aria-hidden="true">{initials(name)}</span>
+                  <span className="sr-only" data-testid="account-label">
+                    {name ? `Account: ${name}` : 'Account'}
+                  </span>
+                </button>
+                {accountOpen && (
+                  <div
+                    id="account-menu-panel"
+                    className="bar__panel"
+                    data-testid="account-menu"
+                    data-closes-on-navigate
+                  >
+                    {who}
+                    {account.map((item) => link(item))}
+                    {signOutButton}
+                  </div>
+                )}
+              </div>
+            )}
             {menuToggle}
           </div>
         </div>
-
-        {signedIn && (
-          <>
-            <div className="rail__only rail__scroll">
-              {!restricted && (
-                <button type="button" className="rail__find" onClick={() => setPaletteOpen(true)}>
-                  Go to page
-                  <kbd aria-hidden="true">Ctrl K</kbd>
-                </button>
-              )}
-              <nav aria-label="Main Navigation">
-                <div className="rail__group">
-                  {main.map((item) => link(item))}
-                  {showBell && (
-                    <Link
-                      to="/notifications"
-                      className="nav-link"
-                      data-testid="nav-notifications"
-                      aria-label={bellName}
-                      aria-current={current('/notifications')}
-                    >
-                      Notifications{unread > 0 && ' '}
-                      {unread > 0 && (
-                        <span data-testid="notifications-badge" className="count">
-                          {count}
-                        </span>
-                      )}
-                    </Link>
-                  )}
-                </div>
-                {more.length > 0 && (
-                  <div className="rail__group">{more.map((item) => link(item))}</div>
-                )}
-              </nav>
-            </div>
-            <div className="rail__only rail__account" ref={accountArea}>
-              {accountOpen && (
-                <div
-                  id="account-menu-panel"
-                  className="rail__panel"
-                  data-testid="account-menu"
-                  data-closes-on-navigate
-                >
-                  {who}
-                  {account.map((item) => link(item))}
-                  {signOutButton}
-                </div>
-              )}
-              <button
-                type="button"
-                ref={accountButton}
-                className="nav-link"
-                data-testid="account-menu-toggle"
-                aria-expanded={accountOpen}
-                aria-controls={accountOpen ? 'account-menu-panel' : undefined}
-                aria-label={name ? undefined : 'Account'}
-                onClick={() => setAccountOpen((open) => !open)}
-              >
-                <span className="rail__name" data-testid="account-label" title={name}>
-                  {name ?? 'Account'}
-                </span>
-                <span aria-hidden="true">{accountOpen ? '–' : '+'}</span>
-              </button>
-            </div>
-          </>
-        )}
 
         {menuOpen && (
           <div className="menu" id="mobile-navigation" data-closes-on-navigate>
@@ -342,6 +369,11 @@ export const Layout: React.FC = () => {
       {!online && (
         <div className="offline" role="status">
           You are offline. Pages and changes will not load or save until you reconnect.
+        </div>
+      )}
+      {reconnected && (
+        <div className="offline" role="status" data-testid="back-online">
+          You are back online.
         </div>
       )}
 

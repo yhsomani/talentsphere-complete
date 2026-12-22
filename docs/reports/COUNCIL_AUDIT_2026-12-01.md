@@ -1,6 +1,6 @@
 # Council audit and release-readiness verdict, 2026-12-01
 
-> **Status.** Dated report. Measured on `main` at `442c50e` (merge of PR #157) plus the changes in this report's pull request (PR #158). §14 adds round 2 (PR #159, base `c880845`), which closes CA-15, T-007 and GAP-054 in code and re-issues the verdict; §1 to §13 are kept as measured. Living state moves to the canonical files it names: open problems to the [gap register](../governance/GAP_REGISTER.md), work state to the [tracker](../governance/IMPLEMENTATION_TRACKER.md) (T-037), decisions to [DECISIONS](../engineering/DECISIONS.md) (ADR-036, ADR-037), the integrated picture to [FLOWMINDMAP](../FLOWMINDMAP.md). Labels: VERIFIED (checked in code or by a run in this audit), INFERRED, PROPOSED, UNKNOWN, APPROVAL REQUIRED.
+> **Status.** Dated report. Measured on `main` at `442c50e` (merge of PR #157) plus the changes in this report's pull request (PR #158). §14 adds round 2 (PR #159, base `c880845`), which closes CA-15, T-007 and GAP-054 in code and re-issues the verdict; §1 to §13 are kept as measured. Living state moves to the canonical files it names: open problems to the [gap register](../governance/GAP_REGISTER.md), work state to the [tracker](../governance/IMPLEMENTATION_TRACKER.md) (T-037), decisions to [DECISIONS](../engineering/DECISIONS.md) (ADR-036, ADR-037), the integrated picture to [FLOWMINDMAP](../history/consolidated-2026-12/FLOWMINDMAP.md). Labels: VERIFIED (checked in code or by a run in this audit), INFERRED, PROPOSED, UNKNOWN, APPROVAL REQUIRED.
 
 ## 1. Executive verdict
 

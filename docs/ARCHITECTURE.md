@@ -5,11 +5,11 @@ re-checked against `d7e2610`, 2026-11-30; sections 4, 12, 20, 21, 23 and 27 and 
 system context and deployment diagrams against `466ba74`, 2026-11-30 (documentation
 audit; open problems are in the [gap register](governance/GAP_REGISTER.md)); sections 4,
 12 and 21 against `442c50e`, 2026-12-01 (council audit; the integrated diagrams are in
-[FLOWMINDMAP](FLOWMINDMAP.md)). Source inspection establishes code
+[FLOWMINDMAP](history/consolidated-2026-12/FLOWMINDMAP.md)). Source inspection establishes code
 behavior, not deployed behavior or production readiness. [SSOT.md](SSOT.md)
 remains the authority for intended product behavior and is preserved unchanged.
 This document owns implementation boundaries; [the index](INDEX.md) assigns
-other topics. The [coverage inventory](system-model/01-inventory-and-coverage.md)
+other topics. The [coverage inventory](history/consolidated-2026-12/system-model/01-inventory-and-coverage.md)
 distinguishes structural discovery, inspection and runtime evidence.
 
 ## 1. Document purpose
@@ -154,7 +154,7 @@ queues, audit stores or component libraries. Some authorization remains inline;
 
 ## 8. Execution flows
 
-[System flows](system-model/02-flows.md) contains the detailed diagrams.
+[System flows](history/consolidated-2026-12/system-model/02-flows.md) contains the detailed diagrams.
 The essential transaction boundaries are:
 
 1. Login parses credentials, checks password against the account read model,
@@ -262,7 +262,7 @@ pages and authenticated workspaces are listed in
 [APP_FLOW.md](experience/APP_FLOW.md). Guards check the non-secret signed-in marker
 for UX; API authorization remains authoritative. State uses React hooks and
 SessionContext, not TanStack Query/Redux. The interface was rebuilt on
-2026-12-22 (ADR-050): plain CSS in `apps/web/src/styles`, values from
+2026-12-22 (ADR-050, restyled by ADR-052): plain CSS in `apps/web/src/styles`, values from
 `packages/ui/src/tokens.ts`, shared components in `apps/web/src/components/ui`; the
 design is described in [UI_UX_DESIGN_SYSTEM.md](experience/UI_UX_DESIGN_SYSTEM.md).
 
@@ -434,7 +434,7 @@ Log rotation is covered by GAP-102.
   restore and runtime acceptance remain unverified.
 - U-3: tenant/membership permissions: reconciled for organization roles by ADR-032; CF-16 (account-level `recruiter` role for job creation) remains.
 
-The [conflict register](system-model/03-conflicts-conditions-audit.md#system-model-03--conflict-register-and-decision-records) and
+The [conflict register](history/consolidated-2026-12/system-model/03-conflicts-conditions-audit.md#system-model-03--conflict-register-and-decision-records) and
 [route review](system-model/06-route-authorization.md) preserve finding IDs,
 evidence and decisions. Dated reports remain historical, not live release verdicts.
 
@@ -486,6 +486,7 @@ numbering namespace. This reconciliation does not approve new architecture.
 | ADR-049 | [Modular monolith with layered and hexagonal boundaries, durable async processing and selective CQRS](engineering/DECISIONS.md#adr-049--keep-a-modular-monolith-apply-layered-and-hexagonal-boundaries-durable-event-processing-and-selective-cqrs) | Accepted architecture direction; no topology or runtime change. Microservices and universal CQRS remain deferred |
 | ADR-050 | [Replace the web frontend with a new design built from the product requirements](engineering/DECISIONS.md#adr-050--replace-the-web-frontend-with-a-new-design-built-from-the-product-requirements), 2026-12-22 | Interface only: routes, guards, API calls and contracts unchanged. Dark mode stays open (GAP-066) |
 | ADR-051 | [First release scope and two application rules](engineering/DECISIONS.md#adr-051--first-release-scope-and-two-application-rules), 2026-12-22 | Product scope: GA is J-02 with 21 features; no profile gate and no re-application wait. No architecture change |
+| ADR-052 | [Restyle the web app from the owner's reference design](engineering/DECISIONS.md#adr-052--restyle-the-web-app-from-the-owners-reference-design), 2026-12-22 | Interface only: tokens, typeface, navigation bar, cards and the layout of the main screens. Routes, guards, API and contracts unchanged |
 
 ADR-012 to ADR-014 are not used in this register. `SSOT.md` uses ADR-001 to ADR-013 for intended architecture with different meanings (conflict C-13, open), and DECISIONS.md records ADR-014 as unassigned. Cite an ADR from 001 to 013 together with its owning document until the owner decides a namespace.
 
@@ -521,4 +522,4 @@ coverage is **partial**, explicit future scope is **planned**, absence from the
 inspected sources is **not implemented**, and missing proof is **unverified**.
 Runtime or production claims need separately recorded execution evidence.
 The documentation audit and its limitations are in
-[the coverage inventory](system-model/01-inventory-and-coverage.md).
+[the coverage inventory](history/consolidated-2026-12/system-model/01-inventory-and-coverage.md).

@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { AuthFrame } from '../components/AuthFrame.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { CSRF_HEADER, storeSession } from '../lib/session.js';
 import { apiErrorFromResponse, requestFailureMessage } from '../lib/api.js';
@@ -44,22 +45,24 @@ export const SignUpPage: React.FC = () => {
   // account the first had just created). A ref is set synchronously.
   const inFlight = useRef(false);
 
+  const invalid = (field: 'name' | 'email' | 'password', message: string) => {
+    setError({ message, field });
+    document.getElementById(`signup-${field}`)?.focus();
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     if (fullName.trim().length < 2) {
-      setError({ message: 'Enter your full name.', field: 'name' });
+      invalid('name', 'Enter your full name.');
       return;
     }
     if (!email.includes('@')) {
-      setError({ message: 'Enter a valid email address.', field: 'email' });
+      invalid('email', 'Enter a valid email address.');
       return;
     }
     if (password.length < MIN_PASSWORD) {
-      setError({
-        message: `Use at least ${MIN_PASSWORD} characters for your password.`,
-        field: 'password',
-      });
+      invalid('password', `Use at least ${MIN_PASSWORD} characters for your password.`);
       return;
     }
     if (inFlight.current) return;
@@ -114,78 +117,80 @@ export const SignUpPage: React.FC = () => {
   };
 
   return (
-    <Page
-      title="Create your account"
-      lead={
-        <p>
-          Already have one? <Link to="/login">Sign in</Link>
-        </p>
-      }
-      width="form"
-    >
-      {error && !error.field && (
-        <Notice tone="error" className="gap-below" data-testid="signup-error">
-          {error.message}
-        </Notice>
-      )}
-      <form onSubmit={handleSubmit} data-testid="signup-form" noValidate>
-        <fieldset className="field">
-          <legend className="field__label">What brings you here?</legend>
-          {ROLE_CHOICES.map((choice) => (
-            <div key={choice.value} data-testid={`signup-role-${choice.value}`}>
-              <Check
-                type="radio"
-                name="role"
-                value={choice.value}
-                checked={role === choice.value}
-                onChange={() => setRole(choice.value)}
-                label={choice.title}
-                hint={choice.detail}
-              />
-            </div>
-          ))}
-        </fieldset>
-        <Input
-          id="signup-name"
-          label="Full name"
-          autoComplete="name"
-          required
-          value={fullName}
-          onChange={(e) => setFullName(e.target.value)}
-          error={error?.field === 'name' ? error.message : undefined}
-          data-testid="signup-name"
-        />
-        <Input
-          id="signup-email"
-          label="Email"
-          type="email"
-          autoComplete="email"
-          required
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          error={error?.field === 'email' ? error.message : undefined}
-          data-testid="signup-email"
-        />
-        <Input
-          id="signup-password"
-          label="Password"
-          type="password"
-          autoComplete="new-password"
-          required
-          hint={`At least ${MIN_PASSWORD} characters. A short phrase is easier to remember than symbols.`}
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          error={error?.field === 'password' ? error.message : undefined}
-          data-testid="signup-password"
-        />
-        <Button type="submit" variant="primary" loading={submitting} data-testid="signup-submit">
-          {submitting ? 'Creating account…' : 'Create account'}
-        </Button>
-        <p className="small gap-above">
-          By creating an account you agree to the <Link to="/terms">Terms</Link> and acknowledge the{' '}
-          <Link to="/privacy">Privacy Policy</Link>.
-        </p>
-      </form>
-    </Page>
+    <AuthFrame>
+      <Page
+        title="Create your account"
+        lead={
+          <p>
+            Already have one? <Link to="/login">Sign in</Link>
+          </p>
+        }
+        width="form"
+      >
+        {error && !error.field && (
+          <Notice tone="error" className="gap-below" data-testid="signup-error">
+            {error.message}
+          </Notice>
+        )}
+        <form onSubmit={handleSubmit} data-testid="signup-form" noValidate>
+          <fieldset className="field">
+            <legend className="field__label">What brings you here?</legend>
+            {ROLE_CHOICES.map((choice) => (
+              <div key={choice.value} data-testid={`signup-role-${choice.value}`}>
+                <Check
+                  type="radio"
+                  name="role"
+                  value={choice.value}
+                  checked={role === choice.value}
+                  onChange={() => setRole(choice.value)}
+                  label={choice.title}
+                  hint={choice.detail}
+                />
+              </div>
+            ))}
+          </fieldset>
+          <Input
+            id="signup-name"
+            label="Full name"
+            autoComplete="name"
+            required
+            value={fullName}
+            onChange={(e) => setFullName(e.target.value)}
+            error={error?.field === 'name' ? error.message : undefined}
+            data-testid="signup-name"
+          />
+          <Input
+            id="signup-email"
+            label="Email"
+            type="email"
+            autoComplete="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            error={error?.field === 'email' ? error.message : undefined}
+            data-testid="signup-email"
+          />
+          <Input
+            id="signup-password"
+            label="Password"
+            type="password"
+            autoComplete="new-password"
+            required
+            hint={`At least ${MIN_PASSWORD} characters. A short phrase is easier to remember than symbols.`}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            error={error?.field === 'password' ? error.message : undefined}
+            data-testid="signup-password"
+          />
+          <Button type="submit" variant="primary" loading={submitting} data-testid="signup-submit">
+            {submitting ? 'Creating account…' : 'Create account'}
+          </Button>
+          <p className="small gap-above">
+            By creating an account you agree to the <Link to="/terms">Terms</Link> and acknowledge
+            the <Link to="/privacy">Privacy Policy</Link>.
+          </p>
+        </form>
+      </Page>
+    </AuthFrame>
   );
 };

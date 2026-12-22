@@ -105,7 +105,11 @@ describe('Central AI Gateway & Career Assistant Integration (F-11, SSOT Section 
       method: 'POST',
       url: '/api/v1/skills/freshness',
       headers: { authorization: `Bearer ${aliceToken}` },
-      payload: { skillId: skill.id, category: 'fast_changing', verificationSource: 'challenge' },
+      payload: {
+        skillId: skill.id,
+        category: 'fast_changing',
+        verificationSource: 'self_attestation',
+      },
     });
     expect(added.statusCode).toBe(201);
     // Without the data-use consent (default off) the assistant does not read the

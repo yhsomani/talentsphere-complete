@@ -1,10 +1,12 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useAction } from '../hooks/useAction.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { apiJson, errorMessage } from '../lib/api.js';
 import { skillRungLabel } from '../lib/format.js';
 import {
   Button,
+  ConfirmDialog,
   Input,
   LoadError,
   Loading,
@@ -45,8 +47,13 @@ export const GoalPage: React.FC = () => {
   const [view, setView] = useState<GoalView | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [title, setTitle] = useState('');
-  const [busy, setBusy] = useState(false);
+  const { run, isPending } = useAction();
+  const saving = isPending('save');
+  const clearing = isPending('clear');
   const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
+  const [askingClear, setAskingClear] = useState(false);
+  const [clearError, setClearError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoadError(null);
@@ -62,39 +69,41 @@ export const GoalPage: React.FC = () => {
     void load();
   }, [load]);
 
-  const save = async (e: React.FormEvent) => {
+  const save = (e: React.FormEvent) => {
     e.preventDefault();
-    if (busy) return;
-    setBusy(true);
-    setError(null);
-    try {
-      setView(
-        await apiJson<GoalView>('/api/v1/goals/mine', {
-          method: 'PUT',
-          body: JSON.stringify({ title: title.trim() }),
-        })
-      );
-    } catch (err) {
-      setError(errorMessage(err));
-    } finally {
-      setBusy(false);
-    }
+    if (clearing) return;
+    void run('save', async () => {
+      setError(null);
+      setSuccess(null);
+      try {
+        setView(
+          await apiJson<GoalView>('/api/v1/goals/mine', {
+            method: 'PUT',
+            body: JSON.stringify({ title: title.trim() }),
+          })
+        );
+        setSuccess('Goal saved.');
+      } catch (err) {
+        setError(errorMessage(err));
+      }
+    });
   };
 
-  const clear = async () => {
-    if (busy) return;
-    setBusy(true);
-    setError(null);
-    try {
-      await apiJson('/api/v1/goals/mine', { method: 'DELETE' });
-      setView({ goal: null, plan: null });
-      setTitle('');
-    } catch (err) {
-      setError(errorMessage(err));
-    } finally {
-      setBusy(false);
-    }
-  };
+  const clear = () =>
+    run('clear', async () => {
+      setError(null);
+      setSuccess(null);
+      setClearError(null);
+      try {
+        await apiJson('/api/v1/goals/mine', { method: 'DELETE' });
+        setView({ goal: null, plan: null });
+        setTitle('');
+        setAskingClear(false);
+        setSuccess('Goal cleared.');
+      } catch (err) {
+        setClearError(errorMessage(err));
+      }
+    });
 
   const plan = view?.plan;
   return (
@@ -102,10 +111,15 @@ export const GoalPage: React.FC = () => {
       title="Your goal"
       lead="Name the role you are aiming for. We look at the open postings for it, list the skills they ask for, and show how your evidence meets each one. Only you see your goal."
     >
-      {loadError && <LoadError message={loadError} onRetry={() => void load()} />}
+      {loadError && <LoadError message={loadError} onRetry={load} />}
       {!loadError && !view && <Loading label="Loading your goal…" />}
       {view && (
         <form onSubmit={save} data-testid="goal-form" className="formcol gap-below">
+          {success && (
+            <Notice tone="success" takeFocus className="gap-below" data-testid="goal-success">
+              {success}
+            </Notice>
+          )}
           {error && (
             <Notice tone="error" className="gap-below" data-testid="goal-error">
               {error}
@@ -124,7 +138,7 @@ export const GoalPage: React.FC = () => {
             <Button
               type="submit"
               variant={view.goal ? 'secondary' : 'primary'}
-              loading={busy}
+              loading={saving}
               disabled={title.trim().length < 2}
               data-testid="goal-save"
             >
@@ -133,8 +147,11 @@ export const GoalPage: React.FC = () => {
             {view.goal && (
               <Button
                 variant="quiet"
-                onClick={() => void clear()}
-                disabled={busy}
+                loading={clearing}
+                onClick={() => {
+                  setClearError(null);
+                  setAskingClear(true);
+                }}
                 data-testid="goal-clear"
               >
                 Clear goal
@@ -199,6 +216,20 @@ export const GoalPage: React.FC = () => {
           )}
         </Section>
       )}
+
+      <ConfirmDialog
+        isOpen={askingClear}
+        title="Clear your goal?"
+        confirmLabel="Clear goal"
+        cancelLabel="Keep it"
+        danger
+        busy={clearing}
+        error={clearError}
+        onConfirm={() => void clear()}
+        onClose={() => setAskingClear(false)}
+      >
+        <p>The target role and its skill comparison are removed. Your evidence is not affected.</p>
+      </ConfirmDialog>
     </Page>
   );
 };

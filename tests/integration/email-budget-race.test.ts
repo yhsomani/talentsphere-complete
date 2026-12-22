@@ -1,6 +1,7 @@
 import { afterEach, beforeAll, afterAll, describe, expect, it, vi } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import { buildApp } from '../../apps/api/src/server.js';
+import { addEmployers } from './employer.js';
 // The class the API's memory storage instantiates (the built package, as the
 // server resolves it), so a spy on its prototype reaches the server's store.
 import { MemoryJobStore } from '../../packages/domain/dist/index.js';
@@ -18,6 +19,7 @@ describe('Email send budgets under concurrency and failure (K-05)', () => {
   beforeAll(async () => {
     app = await buildApp({ NODE_ENV: 'test', PORT: '0', LOG_LEVEL: 'fatal' } as never);
     await app.ready();
+    await addEmployers(app, { 'Race Corp': 'racecorp.io' });
   });
   afterAll(async () => {
     await app.close();
@@ -47,7 +49,7 @@ describe('Email send budgets under concurrency and failure (K-05)', () => {
         url: '/api/v1/candidates/work-history',
         headers: { authorization: `Bearer ${token}` },
         payload: {
-          companyName: `Race Corp ${i}`,
+          companyName: 'Race Corp',
           title: 'Engineer',
           startDate: '2019-01-01',
           endDate: '2021-01-01',

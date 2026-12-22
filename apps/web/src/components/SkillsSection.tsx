@@ -47,6 +47,7 @@ export const SkillsSection: React.FC = () => {
   const [pick, setPick] = useState('');
   const [adding, setAdding] = useState(false);
   const [addError, setAddError] = useState<string | null>(null);
+  const [added, setAdded] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -62,6 +63,9 @@ export const SkillsSection: React.FC = () => {
           apiJson<{ graph: SkillGraph }>(`/api/v1/skills/${r.skillId}/graph`)
         )
       );
+      if (document.activeElement?.closest('[data-testid="load-error-retry"]')) {
+        document.getElementById('main-content')?.focus();
+      }
       setCatalog(skills.skills);
       setMine(
         records.records.flatMap((r, i) => {
@@ -94,13 +98,17 @@ export const SkillsSection: React.FC = () => {
     if (!pick || adding) return;
     setAdding(true);
     setAddError(null);
+    setAdded(null);
     try {
       await apiJson('/api/v1/skills/freshness', {
         method: 'POST',
         body: JSON.stringify({ skillId: pick, verificationSource: 'self_attestation' }),
       });
+      const name = catalog.find((s) => s.id === pick)?.name;
       setPick('');
       await load();
+      // The button disables once the choice clears: the message takes focus.
+      setAdded(`Added ${name ?? 'the skill'}.`);
     } catch (err) {
       setAddError(errorMessage(err));
     } finally {
@@ -122,12 +130,14 @@ export const SkillsSection: React.FC = () => {
       data-testid="skills"
     >
       <p className="cluster gap-below">
-        <Link to="/goal" data-testid="goal-link">
+        <Link to="/goal" className="tap" data-testid="goal-link">
           Set a goal and see what open postings ask for
         </Link>
-        <Link to="/career">See how ready you are for a role</Link>
+        <Link to="/career" className="tap">
+          See how ready you are for a role
+        </Link>
       </p>
-      {error && <LoadError message={error} onRetry={() => void load()} />}
+      {error && <LoadError message={error} onRetry={load} />}
       {!error && mine === null && <Loading label="Loading your skills…" rows={1} />}
       {mine?.length === 0 && (
         <p data-testid="skills-empty">You have not added any skills yet. Add one below.</p>
@@ -167,6 +177,11 @@ export const SkillsSection: React.FC = () => {
       {addError && (
         <Notice tone="error" className="gap-above">
           {addError}
+        </Notice>
+      )}
+      {added && (
+        <Notice tone="success" takeFocus className="gap-above" data-testid="skill-added">
+          {added}
         </Notice>
       )}
       {options.length > 1 && (

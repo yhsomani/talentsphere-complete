@@ -107,9 +107,6 @@ export const ACTIVE_APPLICATION_STATUSES = [
   'offered',
 ];
 
-/** Statuses after which a person can apply to the same job again (BR-15; mirrors the domain). */
-export const ENDED_APPLICATION_STATUSES = ['rejected', 'withdrawn', 'expired'];
-
 /** Mirrors ALLOWED_JOB_TRANSITIONS (packages/domain/src/jobs.ts). */
 export const JOB_TRANSITIONS: Record<string, string[]> = {
   draft: ['pending_approval', 'published', 'archived'],

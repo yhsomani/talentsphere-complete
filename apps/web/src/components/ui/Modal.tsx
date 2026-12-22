@@ -1,4 +1,5 @@
-import React, { useEffect, useId, useRef } from 'react';
+import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { Button } from './Button.js';
 import { CloseIcon } from './Icons.js';
 
 export interface ModalProps {
@@ -10,6 +11,8 @@ export interface ModalProps {
   wide?: boolean;
   /** While true the dialog cannot be dismissed: a request must not outlive the form that reports it. */
   busy?: boolean;
+  /** Typed input that closing would lose: Escape, the backdrop and the X ask first. */
+  dirty?: boolean;
   children: React.ReactNode;
 }
 
@@ -28,16 +31,33 @@ export const Modal: React.FC<ModalProps> = ({
   footer,
   wide,
   busy = false,
+  dirty = false,
   children,
 }) => {
   const panelRef = useRef<HTMLDivElement>(null);
+  const keepRef = useRef<HTMLDivElement>(null);
   const id = useId();
+  const [asking, setAsking] = useState(false);
+
+  const requestClose = useCallback(() => {
+    if (busy) return;
+    if (dirty) setAsking(true);
+    else onClose();
+  }, [busy, dirty, onClose]);
+
+  useEffect(() => {
+    if (!isOpen || !dirty) setAsking(false);
+  }, [isOpen, dirty]);
+
+  useEffect(() => {
+    if (asking) keepRef.current?.querySelector('button')?.focus();
+  }, [asking]);
 
   useEffect(() => {
     if (!isOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (!busy) onClose();
+        requestClose();
         return;
       }
       const panel = panelRef.current;
@@ -61,13 +81,18 @@ export const Modal: React.FC<ModalProps> = ({
       document.body.style.overflow = '';
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [isOpen, onClose, busy]);
+  }, [isOpen, requestClose]);
 
   useEffect(() => {
     if (!isOpen) return;
     const opener = document.activeElement as HTMLElement | null;
     panelRef.current?.focus();
-    return () => opener?.focus?.();
+    return () => {
+      // The control that opened the dialog may be gone (the row it sat in was
+      // removed): the main region is a better place to land than the page top.
+      if (opener?.isConnected) opener.focus?.();
+      else document.getElementById('main-content')?.focus();
+    };
   }, [isOpen]);
 
   if (!isOpen) return null;
@@ -80,7 +105,7 @@ export const Modal: React.FC<ModalProps> = ({
       aria-labelledby={`${id}-title`}
       aria-describedby={description ? `${id}-description` : undefined}
       onClick={(e) => {
-        if (e.target === e.currentTarget && !busy) onClose();
+        if (e.target === e.currentTarget) requestClose();
       }}
     >
       <div
@@ -97,14 +122,33 @@ export const Modal: React.FC<ModalProps> = ({
             type="button"
             className="icon-btn modal-close"
             aria-label="Close dialog"
-            onClick={() => {
-              if (!busy) onClose();
-            }}
+            aria-disabled={busy || undefined}
+            onClick={requestClose}
           >
             <CloseIcon />
           </button>
         </div>
         <div className="modal-body">{children}</div>
+        {asking && (
+          <div ref={keepRef} className="modal-discard" role="alert" data-testid="modal-discard">
+            <p>Close without saving what you typed?</p>
+            <div className="cluster">
+              <Button
+                size="sm"
+                onClick={() => {
+                  setAsking(false);
+                  // This button goes away: stay in the dialog.
+                  panelRef.current?.focus();
+                }}
+              >
+                Keep editing
+              </Button>
+              <Button size="sm" variant="danger" onClick={onClose}>
+                Discard
+              </Button>
+            </div>
+          </div>
+        )}
         {footer && <div className="modal-foot">{footer}</div>}
       </div>
     </div>

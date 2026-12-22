@@ -96,6 +96,12 @@ describe('Concurrency and integrity on PostgreSQL', () => {
   });
 
   it('counts every evaluated wrong email code even when 40 arrive at once', async () => {
+    const employer = await register(app, 'brute-rec@acme-corp.io', 'recruiter');
+    await call(app, 'POST', '/api/v1/organizations', employer.token, {
+      name: 'Acme Corp',
+      slug: 'acme-corp-brute',
+      website: 'https://acme-corp.io',
+    });
     const cand = await register(app, 'brute@example.org');
     const wh = await call(app, 'POST', '/api/v1/candidates/work-history', cand.token, {
       companyName: 'Acme Corp',

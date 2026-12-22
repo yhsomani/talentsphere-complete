@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { usePageMeta } from '../hooks/usePageMeta.js';
+import { useUnsavedChanges } from '../hooks/useUnsavedChanges.js';
 import { ApiError, apiJson, errorMessage } from '../lib/api.js';
 import { formatDateTime } from '../lib/format.js';
 import { createStableKeyer } from '../lib/idempotency.js';
@@ -8,17 +9,48 @@ import {
   otherNames,
   type ConversationMessage,
   type ConversationParticipant,
+  type ConversationSummary,
 } from '../lib/messages.js';
 import { NOTIFICATIONS_EVENT } from '../lib/notifications.js';
 import { useSession } from '../lib/SessionContext.js';
+import { useAction } from '../hooks/useAction.js';
+import { useMediaQuery } from '../hooks/useMediaQuery.js';
+import { ConversationList } from '../components/ConversationList.js';
 import { ReportButton } from '../components/ReportButton.js';
 import { Button, LoadError, Loading, Notice, Page, TextArea } from '../components/ui/index.js';
+import { SessionErrorNotice } from '../components/SessionErrorNotice.js';
 
 interface Conversation {
   thread: { id: string; subject?: string | null };
   participants: ConversationParticipant[];
   messages: ConversationMessage[];
 }
+
+/** The other conversations, beside the open one where there is room. */
+const Inbox: React.FC<{
+  current: string;
+  me?: string;
+  messageCount: number;
+  threads: ConversationSummary[];
+  setThreads: (threads: ConversationSummary[]) => void;
+}> = ({ current, me, messageCount, threads, setThreads }) => {
+  useEffect(() => {
+    // Without this list the page still works, and "All messages" leads to it.
+    const load = () =>
+      apiJson<{ threads: ConversationSummary[] }>('/api/v1/threads').then(
+        (res) => setThreads(res.threads),
+        () => undefined
+      );
+    void load();
+    window.addEventListener('focus', load);
+    return () => window.removeEventListener('focus', load);
+  }, [current, messageCount, setThreads]);
+  return (
+    <nav aria-label="Conversations">
+      <ConversationList threads={threads} me={me} current={current} />
+    </nav>
+  );
+};
 
 const REFRESH_MS = 15_000;
 const MAX_LENGTH = 5000;
@@ -28,20 +60,32 @@ const MAX_LENGTH = 5000;
  * from the other side arrive on focus and every 15 seconds while the tab is
  * visible — there is no push channel.
  */
-export const ConversationPage: React.FC = () => {
-  const { id = '' } = useParams();
+const OpenConversation: React.FC<{
+  id: string;
+  threads: ConversationSummary[];
+  setThreads: (threads: ConversationSummary[]) => void;
+}> = ({ id, threads, setThreads }) => {
   const session = useSession();
   const me = session.profile?.id;
+  const wide = useMediaQuery('(min-width: 1024px)');
   // Until the session answers, "me" is unknown: every message would look like
   // someone else's, including the viewer's own. Wait instead of guessing.
   const sessionPending = session.status === 'loading';
+  // A failed session check leaves "me" unknown too: then no message is claimed
+  // as either side's.
+  const meRef = useRef(me);
+  meRef.current = me;
   const [conversation, setConversation] = useState<Conversation | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   // A missing or foreign conversation will not appear on a second try.
   const [loadErrorFinal, setLoadErrorFinal] = useState(false);
   const [draft, setDraft] = useState('');
-  const [sending, setSending] = useState(false);
+  const { run, isPending } = useAction();
+  const sending = isPending('send');
   const [sendError, setSendError] = useState<string | null>(null);
+  // Messages that arrived since the last check, for the screen-reader announcement.
+  const [arrived, setArrived] = useState<ConversationMessage[]>([]);
+  const knownIds = useRef<Set<string> | null>(null);
   // A retried send (timeout after the server stored it) reuses its key and is
   // stored once; a new message — even with the same words — gets a new one.
   const keyer = useRef(createStableKeyer());
@@ -56,6 +100,12 @@ export const ConversationPage: React.FC = () => {
   const load = useCallback(async () => {
     try {
       const res = await apiJson<Conversation>(`/api/v1/threads/${encodeURIComponent(id)}`);
+      const known = knownIds.current;
+      const fresh = known
+        ? res.messages.filter((m) => !known.has(m.id) && m.senderId !== meRef.current)
+        : [];
+      knownIds.current = new Set(res.messages.map((m) => m.id));
+      if (fresh.length > 0) setArrived(fresh);
       setConversation(res);
       setLoadError(null);
       setLoadErrorFinal(false);
@@ -72,6 +122,8 @@ export const ConversationPage: React.FC = () => {
 
   useEffect(() => {
     scrolledOnce.current = false;
+    knownIds.current = null;
+    setArrived([]);
     void load();
     const onFocus = () => void load();
     window.addEventListener('focus', onFocus);
@@ -92,30 +144,40 @@ export const ConversationPage: React.FC = () => {
     }
   }, [conversation]);
 
-  const send = async (e: React.FormEvent) => {
+  const send = (e: React.FormEvent) => {
     e.preventDefault();
-    const content = draft.trim();
-    if (!content || sending) return;
-    setSending(true);
-    setSendError(null);
-    try {
-      await apiJson(`/api/v1/threads/${encodeURIComponent(id)}/messages`, {
-        method: 'POST',
-        body: JSON.stringify({
-          content,
-          clientMessageId: keyer.current({ content, n: sentCount.current }),
-        }),
-      });
-      sentCount.current += 1;
-      setDraft('');
-      await load();
-      lastMessageRef.current?.scrollIntoView({ block: 'nearest' });
-    } catch (err) {
-      setSendError(errorMessage(err));
-    } finally {
-      setSending(false);
-    }
+    const sent = draft;
+    const content = sent.trim();
+    if (!content) return;
+    void run('send', async () => {
+      setSendError(null);
+      try {
+        await apiJson(`/api/v1/threads/${encodeURIComponent(id)}/messages`, {
+          method: 'POST',
+          body: JSON.stringify({
+            content,
+            clientMessageId: keyer.current({ content, n: sentCount.current }),
+          }),
+        });
+        sentCount.current += 1;
+        // Keep whatever was typed while this message was on its way.
+        setDraft((current) =>
+          current.startsWith(sent) ? current.slice(sent.length).trimStart() : current
+        );
+        await load();
+        lastMessageRef.current?.scrollIntoView({ block: 'nearest' });
+      } catch (err) {
+        setSendError(errorMessage(err));
+      }
+    });
   };
+
+  useUnsavedChanges(draft.trim().length > 0);
+
+  // A failed check over a conversation already on screen is not an alarm: the
+  // next one runs in a few seconds.
+  const stale = conversation !== null && loadError !== null && !loadErrorFinal;
+  const lastArrived = arrived.at(-1);
 
   const nameOf = (profileId: string) =>
     profileId === me
@@ -129,92 +191,129 @@ export const ConversationPage: React.FC = () => {
       lead={conversation?.thread.subject ?? undefined}
       back={{ to: '/messages', label: 'All messages' }}
     >
-      {loadError && (
-        <LoadError
-          message={loadError}
-          data-testid="conversation-error"
-          retryable={!loadErrorFinal}
-          onRetry={() => void load()}
-        />
-      )}
-      {!loadError && (conversation === null || sessionPending) && (
-        <Loading label="Loading conversation…" data-testid="conversation-loading" />
-      )}
-
-      {conversation && !sessionPending && (
-        <>
-          {conversation.messages.length === 0 ? (
-            <p>No messages yet.</p>
-          ) : (
-            <ol className="talk" data-testid="conversation-messages" aria-label="Messages">
-              {conversation.messages.map((m, index) => (
-                <li
-                  key={m.id}
-                  ref={index === conversation.messages.length - 1 ? lastMessageRef : undefined}
-                  data-testid={`message-${m.id}`}
-                  data-mine={m.senderId === me}
-                >
-                  <div className="talk__who">
-                    <strong>{nameOf(m.senderId)}</strong>
-                    <span className="row__meta">{formatDateTime(m.createdAt)}</span>
-                    {m.senderId !== me && (
-                      <div className="cluster">
-                        <ReportButton
-                          targetType="message"
-                          targetId={m.id}
-                          what="this message"
-                          note="A moderator sees this message and who sent it, not the rest of the conversation. The sender is not told who reported it."
-                          aria-label={`Report message from ${nameOf(m.senderId)}, ${formatDateTime(m.createdAt)}`}
-                          data-testid={`report-message-${m.id}`}
-                        >
-                          Report
-                        </ReportButton>
-                      </div>
-                    )}
-                  </div>
-                  <p className="prose prewrap">{m.content}</p>
-                </li>
-              ))}
-            </ol>
-          )}
-
-          <form
-            onSubmit={send}
-            data-testid="message-form"
-            className="talk__form gap-above"
-            noValidate
-          >
-            {sendError && (
-              <Notice tone="error" className="gap-below" data-testid="message-send-error">
-                {sendError} Your message is still here. Try again.
-              </Notice>
-            )}
-            <TextArea
-              id="message-input"
-              label="Your message"
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              maxLength={MAX_LENGTH}
-              rows={3}
-              data-testid="message-input"
-              hint={
-                draft.length > MAX_LENGTH - 500
-                  ? `${MAX_LENGTH - draft.length} characters left.`
-                  : undefined
-              }
+      {session.status === 'error' && <SessionErrorNotice />}
+      <div className="inbox inbox--open">
+        {wide && !sessionPending && (
+          <Inbox
+            current={id}
+            me={me}
+            messageCount={conversation?.messages.length ?? 0}
+            threads={threads}
+            setThreads={setThreads}
+          />
+        )}
+        <div className="inbox__talk">
+          {loadError && !stale && (
+            <LoadError
+              message={loadError}
+              data-testid="conversation-error"
+              retryable={!loadErrorFinal}
+              onRetry={load}
             />
-            <Button
-              type="submit"
-              variant="primary"
-              loading={sending}
-              disabled={draft.trim().length === 0}
-              data-testid="message-send"
-            >
-              {sending ? 'Sending…' : 'Send'}
-            </Button>
-          </form>
-        </>
-      )}
+          )}
+          {!loadError && (conversation === null || sessionPending) && (
+            <Loading label="Loading conversation…" data-testid="conversation-loading" />
+          )}
+          {conversation && !sessionPending && (
+            <>
+              {conversation.messages.length === 0 ? (
+                <p>No messages yet.</p>
+              ) : (
+                <ol className="talk" data-testid="conversation-messages" aria-label="Messages">
+                  {conversation.messages.map((m, index) => (
+                    <li
+                      key={m.id}
+                      ref={index === conversation.messages.length - 1 ? lastMessageRef : undefined}
+                      data-testid={`message-${m.id}`}
+                      data-mine={me !== undefined && m.senderId === me}
+                    >
+                      <div className="talk__who">
+                        <strong>{nameOf(m.senderId)}</strong>
+                        <span className="row__meta">{formatDateTime(m.createdAt)}</span>
+                        {m.senderId !== me && (
+                          <div className="cluster">
+                            <ReportButton
+                              targetType="message"
+                              targetId={m.id}
+                              what="this message"
+                              note="A moderator sees this message and who sent it, not the rest of the conversation. The sender is not told who reported it."
+                              aria-label={`Report message from ${nameOf(m.senderId)}, ${formatDateTime(m.createdAt)}`}
+                              data-testid={`report-message-${m.id}`}
+                            >
+                              Report
+                            </ReportButton>
+                          </div>
+                        )}
+                      </div>
+                      <p className="prose prewrap">{m.content}</p>
+                    </li>
+                  ))}
+                </ol>
+              )}
+
+              <p role="status" className="sr-only" data-testid="conversation-announce">
+                {lastArrived && (
+                  <span key={lastArrived.id}>
+                    {arrived.length > 1
+                      ? `${arrived.length} new messages.`
+                      : `New message from ${nameOf(lastArrived.senderId)}: ${lastArrived.content}`}
+                  </span>
+                )}
+              </p>
+              <div role="status">
+                {stale && (
+                  <p className="small muted" data-testid="conversation-stale">
+                    Could not check for new messages. Trying again shortly.
+                  </p>
+                )}
+              </div>
+
+              <form onSubmit={send} data-testid="message-form" className="talk__form" noValidate>
+                {sendError && (
+                  <Notice tone="error" className="gap-below" data-testid="message-send-error">
+                    {sendError} Your message is still here. Try again.
+                  </Notice>
+                )}
+                <TextArea
+                  id="message-input"
+                  label="Your message"
+                  value={draft}
+                  onChange={(e) => setDraft(e.target.value)}
+                  maxLength={MAX_LENGTH}
+                  rows={2}
+                  data-testid="message-input"
+                  hint={
+                    draft.length > MAX_LENGTH - 500
+                      ? `${MAX_LENGTH - draft.length} characters left.`
+                      : undefined
+                  }
+                />
+                <Button
+                  type="submit"
+                  variant="primary"
+                  loading={sending}
+                  // Not natively disabled: emptying the box after a send would drop focus.
+                  aria-disabled={sending || draft.trim().length === 0 || undefined}
+                  data-testid="message-send"
+                >
+                  {sending ? 'Sending…' : 'Send'}
+                </Button>
+              </form>
+            </>
+          )}
+        </div>
+      </div>
     </Page>
   );
+};
+
+/**
+ * Each conversation is a page of its own, though the list beside it stays: the
+ * key throws away the name, the messages and the draft of the last one, so that
+ * nothing written to one person can be shown or sent to another.
+ */
+export const ConversationPage: React.FC = () => {
+  const { id = '' } = useParams();
+  const [threads, setThreads] = useState<ConversationSummary[]>([]);
+  return <OpenConversation key={id} id={id} threads={threads} setThreads={setThreads} />;
 };

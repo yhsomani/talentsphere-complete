@@ -25,17 +25,17 @@ test.describe('E2E: Settings page and command search (F-15, F-20)', () => {
 
   test('saves a preference and keeps it after reload (F-15)', async ({ page, request }) => {
     await page.goto('/settings');
-    const activity = page.getByLabel('Show my activity');
-    await expect(activity).toBeVisible();
-    const before = await activity.isChecked();
+    const connections = page.getByLabel('Allow connection requests');
+    await expect(connections).toBeVisible();
+    const before = await connections.isChecked();
 
-    await activity.setChecked(!before);
+    await connections.setChecked(!before);
     await page.getByTestId('settings-save').click();
     await expect(page.getByTestId('settings-saved')).toBeVisible();
 
     await page.reload();
-    await expect(page.getByLabel('Show my activity')).toBeVisible();
-    await expect(page.getByLabel('Show my activity')).toBeChecked({ checked: !before });
+    await expect(page.getByLabel('Allow connection requests')).toBeVisible();
+    await expect(page.getByLabel('Allow connection requests')).toBeChecked({ checked: !before });
 
     // The server, not just the page, holds the value.
     const login = await request.post(`${API_BASE}/auth/login`, { data: { email, password } });
@@ -44,7 +44,7 @@ test.describe('E2E: Settings page and command search (F-15, F-20)', () => {
       headers: { Authorization: `Bearer ${token}` },
     });
     const body = await settings.json();
-    expect(body.settings.showActivity).toBe(!before);
+    expect(body.settings.allowConnectionRequests).toBe(!before);
   });
 
   test('offers only controls the product acts on (C-29, K-15)', async ({ page }) => {
@@ -55,6 +55,8 @@ test.describe('E2E: Settings page and command search (F-15, F-20)', () => {
       'settings-language',
       'settings-digest',
       'settings-ai-consent',
+      'settings-show-email',
+      'settings-show-activity',
     ]) {
       await expect(page.getByTestId(id)).toHaveCount(0);
     }

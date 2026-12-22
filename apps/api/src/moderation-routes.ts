@@ -9,7 +9,9 @@ import type { RateLimitOptions } from '@fastify/rate-limit';
 import {
   DomainError,
   accountStatusWithout,
+  assertMayDecideAppeal,
   assertModeratorAuthority,
+  assertNotOwnModerationCase,
   createModerationAppeal,
   createModerationReport,
   isAccountSanction,
@@ -54,6 +56,8 @@ export interface ModerationRouteDeps {
   storage: Pick<Storage, 'moderation' | 'adminAudit'>;
   auditLogs: { push(entry: unknown): void };
   canInOrg(session: AuthPayload, orgId: string, action: OrgAction): boolean;
+  /** Membership only, without the platform-admin pass of canInOrg. */
+  memberMay(userId: string, orgId: string, action: OrgAction): boolean;
   accountAccess(account: StoredUser): 'full' | 'restricted' | 'none';
   /** The password value of an erased account, which no decision may bring back. */
   ERASED_CREDENTIAL: string;
@@ -80,6 +84,7 @@ export function registerModerationRoutes(app: FastifyInstance, deps: ModerationR
     storage,
     auditLogs,
     canInOrg,
+    memberMay,
     accountAccess,
     ERASED_CREDENTIAL,
     usersById,
@@ -233,6 +238,24 @@ export function registerModerationRoutes(app: FastifyInstance, deps: ModerationR
     };
   };
 
+  /**
+   * Is this report about the person or their content? The appeal rule, without
+   * its platform-admin pass for jobs: a moderator is not on every hiring team.
+   */
+  const isModerationSubject = (report: ModerationReport, session: AuthPayload): boolean => {
+    if (report.targetType === 'job') {
+      const job = jobsById.get(report.targetId);
+      return !!job && memberMay(session.userId, job.orgId, 'manage_jobs');
+    }
+    if (report.targetType === 'user') {
+      return (
+        report.targetId === session.userId ||
+        profilesById.get(report.targetId)?.userId === session.userId
+      );
+    }
+    return mayAppealModerationDecision(report, session);
+  };
+
   app.get('/api/v1/moderation/reports/my', async (req: FastifyRequest, reply: FastifyReply) => {
     const session = extractUser(req);
     const myReports = Array.from(moderationReportsById.values()).filter(
@@ -299,226 +322,284 @@ export function registerModerationRoutes(app: FastifyInstance, deps: ModerationR
     }
   );
 
+  // Reports being changed right now, and the accounts they are about. Every step
+  // below checks the case, waits for the store and only then updates the Maps, so
+  // two people acting at once would both pass the check, and the case and the
+  // account could end up disagreeing. The account counts too: two reports about
+  // one person both decide whether that person is suspended.
+  // One set is enough: there is one API process per database (ADR-015).
+  const casesInProgress = new Set<string>();
+  const oneAtATime =
+    (
+      reportIdOf: (id: string) => string | undefined,
+      handler: (
+        req: FastifyRequest<{ Params: { id: string } }>,
+        reply: FastifyReply
+      ) => Promise<unknown>
+    ) =>
+    async (req: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
+      extractUser(req);
+      const reportId = reportIdOf(req.params.id) ?? req.params.id;
+      const report = moderationReportsById.get(reportId);
+      const accountId = report && accountReported(report);
+      const keys = accountId ? [reportId, `account:${accountId}`] : [reportId];
+      if (keys.some((key) => casesInProgress.has(key))) {
+        throw new DomainError(
+          'CONFLICT',
+          'Someone else is changing this case, or another case about the same account, right now. Reload it and try again.'
+        );
+      }
+      for (const key of keys) casesInProgress.add(key);
+      try {
+        return await handler(req, reply);
+      } finally {
+        for (const key of keys) casesInProgress.delete(key);
+      }
+    };
+
   // 6. Transition report status (BR-34)
   app.patch(
     '/api/v1/moderation/reports/:id/status',
-    async (req: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
-      const session = extractUser(req);
-      const { id } = req.params;
-      const input = UpdateModerationReportStatusInputSchema.parse(req.body);
+    oneAtATime(
+      (id) => id,
+      async (req: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
+        const session = extractUser(req);
+        const { id } = req.params;
+        const input = UpdateModerationReportStatusInputSchema.parse(req.body);
 
-      const report = moderationReportsById.get(id);
-      if (!report) {
-        throw new DomainError('NOT_FOUND', `Moderation report with ID "${id}" not found.`);
+        const report = moderationReportsById.get(id);
+        if (!report) {
+          throw new DomainError('NOT_FOUND', `Moderation report with ID "${id}" not found.`);
+        }
+
+        assertModeratorAuthority(session.roles);
+        assertNotOwnModerationCase(report, session.userId, isModerationSubject(report, session));
+        const updated = transitionReportStatus(report, input.status, {
+          userId: session.userId,
+          roles: session.roles,
+        });
+        await storage.moderation.saveReport(updated);
+        moderationReportsById.set(id, updated);
+
+        return reply.status(200).send({ report: updated });
       }
-
-      const updated = transitionReportStatus(report, input.status, {
-        userId: session.userId,
-        roles: session.roles,
-      });
-      await storage.moderation.saveReport(updated);
-      moderationReportsById.set(id, updated);
-
-      return reply.status(200).send({ report: updated });
-    }
+    )
   );
 
   // 7. Resolve moderation report with enforcement action (BR-068, WIT-008, WIT-013)
   app.post(
     '/api/v1/moderation/reports/:id/resolve',
-    async (req: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
-      const session = extractUser(req);
-      const { id } = req.params;
-      const input = ResolveModerationReportInputSchema.parse(req.body);
+    oneAtATime(
+      (id) => id,
+      async (req: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
+        const session = extractUser(req);
+        const { id } = req.params;
+        const input = ResolveModerationReportInputSchema.parse(req.body);
 
-      const report = moderationReportsById.get(id);
-      if (!report) {
-        throw new DomainError('NOT_FOUND', `Moderation report with ID "${id}" not found.`);
-      }
+        const report = moderationReportsById.get(id);
+        if (!report) {
+          throw new DomainError('NOT_FOUND', `Moderation report with ID "${id}" not found.`);
+        }
 
-      // Nobody decides a report they filed themselves (security audit SEC-06).
-      if (report.reporterId === session.userId) {
-        throw new DomainError('FORBIDDEN', 'You cannot resolve a report you filed.');
-      }
-      const reportedAccountId = accountReported(report);
-      if (report.targetType === 'message') {
-        if (reportedAccountId === session.userId) {
-          throw new DomainError('FORBIDDEN', 'You cannot decide a report about your own message.');
-        }
-        if (input.action === 'user_banned') {
-          throw new DomainError(
-            'VALIDATION_FAILED',
-            'A message report can suspend its sender. Report the account to ban it.'
-          );
-        }
-        if (
-          input.action === 'user_suspended' &&
-          (!reportedAccountId || !usersById.has(reportedAccountId))
-        ) {
-          throw new DomainError(
-            'VALIDATION_FAILED',
-            'There is no sender to suspend: the message is gone, or the person who reported it did not receive it.'
-          );
-        }
-      }
-      // Suspending or banning a platform admin is a platform admin's decision,
-      // never a moderator's (SEC-06: a moderator could lock every admin out).
-      if (
-        reportedAccountId &&
-        (input.action === 'user_suspended' || input.action === 'user_banned') &&
-        isPlatformAdmin(usersById.get(reportedAccountId)?.roles) &&
-        !isPlatformAdmin(session.roles)
-      ) {
-        throw new DomainError(
-          'FORBIDDEN',
-          'Only a platform admin can suspend or ban a platform admin.'
-        );
-      }
-
-      // A permanent ban takes two platform admins acting with their own
-      // sessions (BR-068). The second approver used to be an id the first
-      // admin typed into the request (SEC-06); now the first call proposes the
-      // ban and a different admin's call confirms it. secondApproverId in the
-      // body is ignored.
-      let secondApproverId: string | undefined;
-      let secondApproverRoles: string[] | undefined;
-      if (input.action === 'user_banned') {
-        if (report.status === 'resolved' || report.status === 'dismissed') {
-          throw new DomainError(
-            'INVALID_STATE_TRANSITION',
-            `Report with ID "${report.id}" has already reached terminal status "${report.status}".`
-          );
-        }
-        let proposal = pendingBanProposals.get(report.id);
-        // A proposal lapses after a day, or when its proposer is no longer an
-        // active platform admin; otherwise it would block every later ban on
-        // this report (review R2-7).
-        if (proposal) {
-          const proposer = usersById.get(proposal.userId);
-          // Every real session has an account; test-mode tokens may not, and
-          // then the roles recorded with the proposal stand.
-          const stillAdmin = proposer
-            ? accountAccess(proposer) === 'full' && isPlatformAdmin(proposer.roles)
-            : isPlatformAdmin(proposal.roles);
-          if (!stillAdmin || Date.now() - proposal.proposedAt > BAN_PROPOSAL_TTL_MS) {
-            pendingBanProposals.delete(report.id);
-            proposal = undefined;
-          }
-        }
-        if (!proposal || proposal.userId === session.userId) {
-          if (!isPlatformAdmin(session.roles)) {
+        assertModeratorAuthority(session.roles);
+        const reportedAccountId = accountReported(report);
+        if (report.targetType === 'message') {
+          if (reportedAccountId === session.userId) {
             throw new DomainError(
               'FORBIDDEN',
-              'Permanent account termination requires Platform Admin authority (BR-068).'
+              'You cannot decide a report about your own message.'
             );
           }
-          pendingBanProposals.set(report.id, {
-            userId: session.userId,
-            roles: session.roles,
-            proposedAt: Date.now(),
-          });
-          auditLogs.push({
-            event: 'moderation.ban_proposed',
-            actorId: session.userId,
-            targetId: report.id,
-            timestamp: new Date().toISOString(),
-          });
-          return reply.status(202).send({
-            report,
-            pendingApproval: true,
-            message: 'Ban proposed. A second platform admin must confirm it.',
-          });
+          if (input.action === 'user_banned') {
+            throw new DomainError(
+              'VALIDATION_FAILED',
+              'A message report can suspend its sender. Report the account to ban it.'
+            );
+          }
+          if (
+            input.action === 'user_suspended' &&
+            (!reportedAccountId || !usersById.has(reportedAccountId))
+          ) {
+            throw new DomainError(
+              'VALIDATION_FAILED',
+              'There is no sender to suspend: the message is gone, or the person who reported it did not receive it.'
+            );
+          }
         }
-        secondApproverId = proposal.userId;
-        secondApproverRoles = usersById.get(proposal.userId)?.roles ?? proposal.roles;
+        // Nobody decides their own case (security audit SEC-06, Q1-04).
+        assertNotOwnModerationCase(report, session.userId, isModerationSubject(report, session));
+        // Suspending or banning a platform admin is a platform admin's decision,
+        // never a moderator's (SEC-06: a moderator could lock every admin out).
+        if (
+          reportedAccountId &&
+          (input.action === 'user_suspended' || input.action === 'user_banned') &&
+          isPlatformAdmin(usersById.get(reportedAccountId)?.roles) &&
+          !isPlatformAdmin(session.roles)
+        ) {
+          throw new DomainError(
+            'FORBIDDEN',
+            'Only a platform admin can suspend or ban a platform admin.'
+          );
+        }
+
+        // A permanent ban takes two platform admins acting with their own
+        // sessions (BR-068). The second approver used to be an id the first
+        // admin typed into the request (SEC-06); now the first call proposes the
+        // ban and a different admin's call confirms it. secondApproverId in the
+        // body is ignored.
+        let secondApproverId: string | undefined;
+        let secondApproverRoles: string[] | undefined;
+        if (input.action === 'user_banned') {
+          if (report.status === 'resolved' || report.status === 'dismissed') {
+            throw new DomainError(
+              'INVALID_STATE_TRANSITION',
+              `Report with ID "${report.id}" has already reached terminal status "${report.status}".`
+            );
+          }
+          let proposal = pendingBanProposals.get(report.id);
+          // A proposal lapses after a day, or when its proposer is no longer an
+          // active platform admin; otherwise it would block every later ban on
+          // this report (review R2-7).
+          if (proposal) {
+            const proposer = usersById.get(proposal.userId);
+            // Every real session has an account; test-mode tokens may not, and
+            // then the roles recorded with the proposal stand.
+            const stillAdmin = proposer
+              ? accountAccess(proposer) === 'full' && isPlatformAdmin(proposer.roles)
+              : isPlatformAdmin(proposal.roles);
+            if (!stillAdmin || Date.now() - proposal.proposedAt > BAN_PROPOSAL_TTL_MS) {
+              pendingBanProposals.delete(report.id);
+              proposal = undefined;
+            }
+          }
+          if (!proposal || proposal.userId === session.userId) {
+            if (!isPlatformAdmin(session.roles)) {
+              throw new DomainError(
+                'FORBIDDEN',
+                'Permanent account termination requires Platform Admin authority (BR-068).'
+              );
+            }
+            pendingBanProposals.set(report.id, {
+              userId: session.userId,
+              roles: session.roles,
+              proposedAt: Date.now(),
+            });
+            auditLogs.push({
+              event: 'moderation.ban_proposed',
+              actorId: session.userId,
+              targetId: report.id,
+              timestamp: new Date().toISOString(),
+            });
+            return reply.status(202).send({
+              report,
+              pendingApproval: true,
+              message: 'Ban proposed. A second platform admin must confirm it.',
+            });
+          }
+          secondApproverId = proposal.userId;
+          secondApproverRoles = usersById.get(proposal.userId)?.roles ?? proposal.roles;
+        }
+
+        const resolved = resolveModerationReport({
+          report,
+          action: input.action,
+          resolutionNotes: input.resolutionNotes,
+          resolver: { userId: session.userId, roles: session.roles },
+          secondApproverId,
+          secondApproverRoles,
+        });
+
+        // The account or the job first, the decision after it: if the first fails,
+        // the case is still open and can be decided again; the other way round it
+        // would say "suspended" about an active account and refuse a second try.
+        if (resolved.actionTaken === 'user_suspended' && reportedAccountId) {
+          const user = usersById.get(reportedAccountId);
+          if (user) {
+            const status = stricterStatus(
+              (user.status ?? 'active') as SanctionedStatus,
+              'suspended'
+            );
+            await persist({ kind: 'user', base: user, value: { ...user, status } });
+          }
+        } else if (resolved.actionTaken === 'user_banned' && resolved.targetType === 'user') {
+          const user = usersById.get(resolved.targetId);
+          if (user) {
+            await persist({ kind: 'user', base: user, value: { ...user, status: 'deactivated' } });
+          }
+        } else if (resolved.actionTaken === 'content_removed' && resolved.targetType === 'job') {
+          const job = jobsById.get(resolved.targetId);
+          if (job && job.status !== 'closed' && job.status !== 'archived') {
+            await persist({
+              kind: 'job',
+              base: job,
+              value: { ...job, status: 'closed', updatedAt: new Date().toISOString() },
+            });
+          }
+        }
+
+        await storage.moderation.saveReport(resolved);
+        moderationReportsById.set(id, resolved);
+        pendingBanProposals.delete(id);
+
+        await dispatchJob({
+          type: 'moderation.report_resolved',
+          payload: {
+            reportId: resolved.id,
+            action: resolved.actionTaken,
+            targetId: resolved.targetId,
+          },
+          enqueuedAt: new Date().toISOString(),
+        });
+
+        return reply.status(200).send({ report: resolved });
       }
-
-      const resolved = resolveModerationReport({
-        report,
-        action: input.action,
-        resolutionNotes: input.resolutionNotes,
-        resolver: { userId: session.userId, roles: session.roles },
-        secondApproverId,
-        secondApproverRoles,
-      });
-
-      await storage.moderation.saveReport(resolved);
-      moderationReportsById.set(id, resolved);
-      pendingBanProposals.delete(id);
-
-      // Apply side effects of enforcement
-      if (resolved.actionTaken === 'user_suspended' && reportedAccountId) {
-        const user = usersById.get(reportedAccountId);
-        if (user) {
-          const status = stricterStatus((user.status ?? 'active') as SanctionedStatus, 'suspended');
-          await persist({ kind: 'user', base: user, value: { ...user, status } });
-        }
-      } else if (resolved.actionTaken === 'user_banned' && resolved.targetType === 'user') {
-        const user = usersById.get(resolved.targetId);
-        if (user) {
-          await persist({ kind: 'user', base: user, value: { ...user, status: 'deactivated' } });
-        }
-      } else if (resolved.actionTaken === 'content_removed' && resolved.targetType === 'job') {
-        const job = jobsById.get(resolved.targetId);
-        if (job && job.status !== 'closed' && job.status !== 'archived') {
-          await persist({
-            kind: 'job',
-            base: job,
-            value: { ...job, status: 'closed', updatedAt: new Date().toISOString() },
-          });
-        }
-      }
-
-      await dispatchJob({
-        type: 'moderation.report_resolved',
-        payload: {
-          reportId: resolved.id,
-          action: resolved.actionTaken,
-          targetId: resolved.targetId,
-        },
-        enqueuedAt: new Date().toISOString(),
-      });
-
-      return reply.status(200).send({ report: resolved });
-    }
+    )
   );
 
   // 8. Submit an appeal against an adverse moderation action (WIT-013, BR-154)
   app.post(
     '/api/v1/moderation/reports/:id/appeal',
-    async (req: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
-      const session = extractUser(req);
-      const { id } = req.params;
-      const input = CreateModerationAppealInputSchema.parse(req.body);
+    oneAtATime(
+      (id) => id,
+      async (req: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
+        const session = extractUser(req);
+        const { id } = req.params;
+        const input = CreateModerationAppealInputSchema.parse(req.body);
 
-      const report = moderationReportsById.get(id);
-      if (!report) {
-        throw new DomainError('NOT_FOUND', `Moderation report with ID "${id}" not found.`);
-      }
+        const report = moderationReportsById.get(id);
+        if (!report) {
+          throw new DomainError('NOT_FOUND', `Moderation report with ID "${id}" not found.`);
+        }
 
-      // Only whoever the decision was about may appeal it (security audit
-      // SEC-07: anyone could, and a reporter could pre-empt the real appeal,
-      // since one pending appeal per report is allowed).
-      if (!mayAppealModerationDecision(report, session)) {
-        throw new DomainError(
-          'FORBIDDEN',
-          'Only the person or team this decision was about can appeal it.'
+        // Only whoever the decision was about may appeal it (security audit
+        // SEC-07: anyone could, and a reporter could pre-empt the real appeal,
+        // since one pending appeal per report is allowed).
+        if (!mayAppealModerationDecision(report, session)) {
+          throw new DomainError(
+            'FORBIDDEN',
+            'Only the person or team this decision was about can appeal it.'
+          );
+        }
+
+        const existingAppeals = Array.from(moderationAppealsById.values());
+        const appeal = createModerationAppeal(
+          report,
+          session.userId,
+          input.reason,
+          existingAppeals
         );
+        await storage.moderation.saveAppeal(appeal);
+        moderationAppealsById.set(appeal.id, appeal);
+
+        await dispatchJob({
+          type: 'moderation.appeal_submitted',
+          payload: { appealId: appeal.id, reportId: report.id, appellantId: appeal.appellantId },
+          enqueuedAt: new Date().toISOString(),
+        });
+
+        return reply.status(201).send({ appeal });
       }
-
-      const existingAppeals = Array.from(moderationAppealsById.values());
-      const appeal = createModerationAppeal(report, session.userId, input.reason, existingAppeals);
-      await storage.moderation.saveAppeal(appeal);
-      moderationAppealsById.set(appeal.id, appeal);
-
-      await dispatchJob({
-        type: 'moderation.appeal_submitted',
-        payload: { appealId: appeal.id, reportId: report.id, appellantId: appeal.appellantId },
-        enqueuedAt: new Date().toISOString(),
-      });
-
-      return reply.status(201).send({ appeal });
-    }
+    )
   );
 
   // 9. List appeals (Moderator Queue)
@@ -552,61 +633,77 @@ export function registerModerationRoutes(app: FastifyInstance, deps: ModerationR
   // 10. Review and decide on an appeal
   app.post(
     '/api/v1/moderation/appeals/:id/review',
-    async (req: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
-      const session = extractUser(req);
-      const { id } = req.params;
-      const input = ReviewModerationAppealInputSchema.parse(req.body);
+    oneAtATime(
+      (id) => moderationAppealsById.get(id)?.reportId,
+      async (req: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
+        const session = extractUser(req);
+        const { id } = req.params;
+        const input = ReviewModerationAppealInputSchema.parse(req.body);
 
-      const appeal = moderationAppealsById.get(id);
-      if (!appeal) {
-        throw new DomainError('NOT_FOUND', `Appeal with ID "${id}" not found.`);
-      }
+        const appeal = moderationAppealsById.get(id);
+        if (!appeal) {
+          throw new DomainError('NOT_FOUND', `Appeal with ID "${id}" not found.`);
+        }
 
-      const reviewed = reviewModerationAppeal(appeal, input.decision, input.decisionNotes, {
-        userId: session.userId,
-        roles: session.roles,
-      });
-
-      // If appeal is upheld, the report's penalty is reversed; the appeal and
-      // the report are stored together, then the Maps change (TS-03).
-      const original =
-        reviewed.status === 'upheld' ? moderationReportsById.get(reviewed.reportId) : undefined;
-      const reversed: ModerationReport | undefined = original && {
-        ...original,
-        actionTaken: 'dismissed',
-        status: 'dismissed',
-        updatedAt: new Date().toISOString(),
-      };
-      // Only the decision under appeal is undone (GAP-296): a warning changed no
-      // account, and another suspension or ban stays. Read before anything is saved.
-      const accountId = original && isAccountSanction(original) && accountReported(original);
-      const restoredStatus = accountId
-        ? { accountId, status: await statusWithoutDecision(accountId, original) }
-        : undefined;
-      await storage.moderation.saveAppealReview(reviewed, reversed);
-      moderationAppealsById.set(id, reviewed);
-
-      if (reversed) {
-        moderationReportsById.set(reversed.id, reversed);
-      }
-      if (original && restoredStatus) {
-        const user = usersById.get(restoredStatus.accountId);
-        if (user && user.passwordHash !== ERASED_CREDENTIAL) {
-          await persist({
-            kind: 'user',
-            base: user,
-            value: { ...user, status: restoredStatus.status },
+        assertModeratorAuthority(session.roles);
+        const decided = moderationReportsById.get(appeal.reportId);
+        if (decided) {
+          assertMayDecideAppeal({
+            report: decided,
+            appeal,
+            decision: input.decision,
+            reviewer: { userId: session.userId, roles: session.roles },
+            isSubject: isModerationSubject(decided, session),
           });
         }
+
+        const reviewed = reviewModerationAppeal(appeal, input.decision, input.decisionNotes, {
+          userId: session.userId,
+          roles: session.roles,
+        });
+
+        // If appeal is upheld, the report's penalty is reversed; the appeal and
+        // the report are stored together, then the Maps change (TS-03).
+        const original =
+          reviewed.status === 'upheld' ? moderationReportsById.get(reviewed.reportId) : undefined;
+        const reversed: ModerationReport | undefined = original && {
+          ...original,
+          actionTaken: 'dismissed',
+          status: 'dismissed',
+          updatedAt: new Date().toISOString(),
+        };
+        // Only the decision under appeal is undone (GAP-296): a warning changed no
+        // account, and another suspension or ban stays. Read before anything is saved.
+        const accountId = original && isAccountSanction(original) && accountReported(original);
+        const restoredStatus = accountId
+          ? { accountId, status: await statusWithoutDecision(accountId, original) }
+          : undefined;
+        // The account first, for the same reason as when a report is decided.
+        if (original && restoredStatus) {
+          const user = usersById.get(restoredStatus.accountId);
+          if (user && user.passwordHash !== ERASED_CREDENTIAL) {
+            await persist({
+              kind: 'user',
+              base: user,
+              value: { ...user, status: restoredStatus.status },
+            });
+          }
+        }
+        await storage.moderation.saveAppealReview(reviewed, reversed);
+        moderationAppealsById.set(id, reviewed);
+
+        if (reversed) {
+          moderationReportsById.set(reversed.id, reversed);
+        }
+
+        await dispatchJob({
+          type: 'moderation.appeal_reviewed',
+          payload: { appealId: reviewed.id, status: reviewed.status },
+          enqueuedAt: new Date().toISOString(),
+        });
+
+        return reply.status(200).send({ appeal: reviewed });
       }
-
-      await dispatchJob({
-        type: 'moderation.appeal_reviewed',
-        payload: { appealId: reviewed.id, status: reviewed.status },
-        enqueuedAt: new Date().toISOString(),
-      });
-
-      return reply.status(200).send({ appeal: reviewed });
-    }
+    )
   );
 }

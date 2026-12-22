@@ -43,6 +43,7 @@ test.describe('E2E: Network page (F-09)', () => {
     await expect(page.getByTestId('network-withdraw')).toBeVisible();
 
     await page.getByTestId('network-withdraw').click();
+    await page.getByTestId('confirm-accept').click();
     await expect(page.getByTestId('network-notice')).toHaveText('Request withdrawn.');
     await expect(page.getByTestId('network-withdraw')).toHaveCount(0);
   });

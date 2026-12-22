@@ -20,6 +20,8 @@ describe('Message reports and appeal reversal (F-24)', () => {
   const moderator = staff('moderator');
   const admin = staff('platform_admin');
   const secondAdmin = staff('platform_admin');
+  // Whoever decided a report may not review the appeal against it (Q1-04).
+  const appealReviewer = staff('platform_admin');
 
   const call = async (
     method: 'GET' | 'POST' | 'PATCH',
@@ -77,7 +79,7 @@ describe('Message reports and appeal reversal (F-24)', () => {
     const res = await call(
       'POST',
       `/moderation/appeals/${appeal.data.appeal.id}/review`,
-      moderator,
+      appealReviewer,
       { decision: 'upheld', decisionNotes: 'Agreed.' }
     );
     expect(res.status).toBe(200);

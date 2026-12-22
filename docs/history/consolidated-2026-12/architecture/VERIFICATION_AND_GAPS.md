@@ -1,8 +1,8 @@
 # TalentSphere — Verification Inventory & Gap Register
 
-> **Frozen snapshot, maintained by hand.** Written from the mind-map data of 2026-12-17 to 2026-12-21; its counts and statuses are not current. Use the [gap register](../governance/GAP_REGISTER.md) and [TESTING](../quality/TESTING.md) for current states; many gap states copied here have changed.
+> **Frozen snapshot, maintained by hand.** Written from the mind-map data of 2026-12-17 to 2026-12-21; its counts and statuses are not current. Use the [gap register](../../../governance/GAP_REGISTER.md) and [TESTING](../../../quality/TESTING.md) for current states; many gap states copied here have changed.
 
-**Source basis:** `../mindmap/quality/EXECUTION_RESULTS.json` (removed 2026-12-21) (commit `05ef130b55b240e3dc4ff8765eb5cdd60847e2ed`, 2026-12-17; the file was regenerated on 2026-12-21 to record `dd1a8cb` and removed the same day: 1,880 Vitest, 118 PG and 361 E2E passed. The figures in this view remain the `05ef130b` snapshot), [`../governance/GAP_REGISTER.md`](../governance/GAP_REGISTER.md) (`161` rows), [`../SSOT.md`](../SSOT.md) §24 (`38` `SSOT GAP-*` rows), [`../governance/IMPLEMENTATION_TRACKER.md`](../governance/IMPLEMENTATION_TRACKER.md) (the `05ef130b` graph snapshot contains 99 T rows; the current tracker at `eaa26ad` contains 100, T-001..T-100), [`../quality/TESTING.md`](../quality/TESTING.md), [`.github/workflows/`](../../.github/workflows/ci.yml).
+**Source basis:** `../mindmap/quality/EXECUTION_RESULTS.json` (removed 2026-12-21) (commit `05ef130b55b240e3dc4ff8765eb5cdd60847e2ed`, 2026-12-17; the file was regenerated on 2026-12-21 to record `dd1a8cb` and removed the same day: 1,880 Vitest, 118 PG and 361 E2E passed. The figures in this view remain the `05ef130b` snapshot), [`../governance/GAP_REGISTER.md`](../../../governance/GAP_REGISTER.md) (`161` rows), [`../SSOT.md`](../../../SSOT.md) §24 (`38` `SSOT GAP-*` rows), [`../governance/IMPLEMENTATION_TRACKER.md`](../../../governance/IMPLEMENTATION_TRACKER.md) (the `05ef130b` graph snapshot contains 99 T rows; the current tracker at `eaa26ad` contains 100, T-001..T-100), [`../quality/TESTING.md`](../../../quality/TESTING.md), [`.github/workflows/`](../../../../.github/workflows/ci.yml).
 
 ---
 
@@ -64,16 +64,16 @@ Executed in a throwaway copy of tracked files at `05ef130b55b240e3dc4ff8765eb5cd
 
 | Workflow (`.github/workflows/`) | Trigger & Scope | Canonical Status | Key Findings / Notes |
 | --- | --- | --- | --- |
-| [`ci.yml`](../../.github/workflows/ci.yml) | `push` / `pull_request` (`opened`, `reopened`, `ready_for_review`, `synchronize`, `edited`) — lint, typecheck, unit/int/sec, pg, build, e2e, `release-preflight.mjs`, dependency audit | `CONFLICTED` / `IMPLEMENTED` | `GAP-280`: `edited` PR title/body cancels in-progress CI run; `GAP-263` not yet required by active branch ruleset |
-| [`agent-governance.yml`](../../.github/workflows/agent-governance.yml) | `pull_request` — runs `scripts/validate-agent-governance.mjs` | `VERIFIED` | Validates instruction files, mirrors, review-gate invariants |
-| [`agent-review-gate.yml`](../../.github/workflows/agent-review-gate.yml) | `workflow_run` (after `CI`) & `push` — checks Codex exact-head state or trusted fallback artifacts | `IMPLEMENTED` | Enforces exact `head`/`base` verification; awaiting active branch protection (`GAP-263`/`T-085`) |
-| [`codex-review.yml`](../../.github/workflows/codex-review.yml) | `pull_request` / `push` — requests `@codex review` & retries on silence | `IMPLEMENTED` | `GAP-266`/`GAP-270` (`5m` retry cadence, skips drafts) |
-| [`claude-fallback-review.yml`](../../.github/workflows/claude-fallback-review.yml) | `issue_comment` / `workflow_run` — read-only Claude review on explicit Codex usage-limit signal | `VERIFIED` | Tested via `verify-claude-fallback-artifact.test.mjs`; produces exact-head artifact |
-| [`gateway-fallback-review.yml`](../../.github/workflows/gateway-fallback-review.yml) | `issue_comment` / `workflow_run` — read-only Vercel AI Gateway fallback on Codex limit | `VERIFIED` | Tested via `verify-gateway-fallback-artifact.test.mjs` |
-| [`docs-governance.yml`](../../.github/workflows/docs-governance.yml) | Docs/scripts changes — runs `scripts/docs_governance.py` & `scripts/tests/test_docs_governance.py` | `VERIFIED` | `T-092`/`T-093` note `test_docgraph.py` & `test_mindmap_durability.py` pending wiring |
-| [`hosted-supabase-audit.yml`](../../.github/workflows/hosted-supabase-audit.yml) | Hosted migration drift & guard checks (the new-migration guard also runs in `ci.yml` on every change) | `IMPLEMENTED` | `GAP-021`: hosted ledger stops at `00055`; `00056`–`00068` unapplied |
-| [`oracle-staging.yml`](../../.github/workflows/oracle-staging.yml) | Validates `deploy/{oracle,coolify}/compose*.yaml`, deploy scripts, `talentsphere_app` role check via `scripts/check-deploy-compose.sh` (also run by `ci.yml` on every change) | `IMPLEMENTED` | Live Oracle VM bring-up & restore drill pending owner (`T-004`, `T-044`) |
-| [`ready-after-ci.yml`](../../.github/workflows/ready-after-ci.yml) | `workflow_run` after CI — auto-marks draft PRs ready using `READY_PR_TOKEN` | `DOCUMENTED` | Requires owner secret `READY_PR_TOKEN` (`GAP-270`) |
+| [`ci.yml`](../../../../.github/workflows/ci.yml) | `push` / `pull_request` (`opened`, `reopened`, `ready_for_review`, `synchronize`, `edited`) — lint, typecheck, unit/int/sec, pg, build, e2e, `release-preflight.mjs`, dependency audit | `CONFLICTED` / `IMPLEMENTED` | `GAP-280`: `edited` PR title/body cancels in-progress CI run; `GAP-263` not yet required by active branch ruleset |
+| [`agent-governance.yml`](../../../../.github/workflows/agent-governance.yml) | `pull_request` — runs `scripts/validate-agent-governance.mjs` | `VERIFIED` | Validates instruction files, mirrors, review-gate invariants |
+| [`agent-review-gate.yml`](../../../../.github/workflows/agent-review-gate.yml) | `workflow_run` (after `CI`) & `push` — checks Codex exact-head state or trusted fallback artifacts | `IMPLEMENTED` | Enforces exact `head`/`base` verification; awaiting active branch protection (`GAP-263`/`T-085`) |
+| [`codex-review.yml`](../../../../.github/workflows/codex-review.yml) | `pull_request` / `push` — requests `@codex review` & retries on silence | `IMPLEMENTED` | `GAP-266`/`GAP-270` (`5m` retry cadence, skips drafts) |
+| [`claude-fallback-review.yml`](../../../../.github/workflows/claude-fallback-review.yml) | `issue_comment` / `workflow_run` — read-only Claude review on explicit Codex usage-limit signal | `VERIFIED` | Tested via `verify-claude-fallback-artifact.test.mjs`; produces exact-head artifact |
+| [`gateway-fallback-review.yml`](../../../../.github/workflows/gateway-fallback-review.yml) | `issue_comment` / `workflow_run` — read-only Vercel AI Gateway fallback on Codex limit | `VERIFIED` | Tested via `verify-gateway-fallback-artifact.test.mjs` |
+| [`docs-governance.yml`](../../../../.github/workflows/docs-governance.yml) | Docs/scripts changes — runs `scripts/docs_governance.py` & `scripts/tests/test_docs_governance.py` | `VERIFIED` | `T-092`/`T-093` note `test_docgraph.py` & `test_mindmap_durability.py` pending wiring |
+| [`hosted-supabase-audit.yml`](../../../../.github/workflows/hosted-supabase-audit.yml) | Hosted migration drift & guard checks (the new-migration guard also runs in `ci.yml` on every change) | `IMPLEMENTED` | `GAP-021`: hosted ledger stops at `00055`; `00056`–`00068` unapplied |
+| [`oracle-staging.yml`](../../../../.github/workflows/oracle-staging.yml) | Validates `deploy/{oracle,coolify}/compose*.yaml`, deploy scripts, `talentsphere_app` role check via `scripts/check-deploy-compose.sh` (also run by `ci.yml` on every change) | `IMPLEMENTED` | Live Oracle VM bring-up & restore drill pending owner (`T-004`, `T-044`) |
+| [`ready-after-ci.yml`](../../../../.github/workflows/ready-after-ci.yml) | `workflow_run` after CI — auto-marks draft PRs ready using `READY_PR_TOKEN` | `DOCUMENTED` | Requires owner secret `READY_PR_TOKEN` (`GAP-270`) |
 
 ---
 
@@ -96,7 +96,7 @@ Executed in a throwaway copy of tracked files at `05ef130b55b240e3dc4ff8765eb5cd
 
 ## 4. Complete Categorized Gap Register (`GAP_REGISTER.md` — All `161` Rows)
 
-Preserves exact [`../governance/GAP_REGISTER.md`](../governance/GAP_REGISTER.md) IDs (`GAP-001`–`GAP-294`, `161` rows; `133` unallocated numbers never reused). Note: inside `docs/SSOT.md` §24, `GAP-*` is an SSOT gap (`SSOT GAP-*` below); outside `SSOT.md`, bare `GAP-*` refers to `GAP_REGISTER.md` (`C-23`).
+Preserves exact [`../governance/GAP_REGISTER.md`](../../../governance/GAP_REGISTER.md) IDs (`GAP-001`–`GAP-294`, `161` rows; `133` unallocated numbers never reused). Note: inside `docs/SSOT.md` §24, `GAP-*` is an SSOT gap (`SSOT GAP-*` below); outside `SSOT.md`, bare `GAP-*` refers to `GAP_REGISTER.md` (`C-23`).
 
 ### 4.1 Summary by Category
 
@@ -289,7 +289,7 @@ Preserves exact [`../governance/GAP_REGISTER.md`](../governance/GAP_REGISTER.md)
 
 ## 5. SSOT Intent Gaps (`SSOT.md` §24 — All `38` `SSOT GAP-*` Rows)
 
-All `38` `SSOT GAP-001`–`SSOT GAP-038` rows from [`../SSOT.md`](../SSOT.md) §24. Note the **`25` exact numeric collisions** with `GAP_REGISTER.md` (`001`–`014` and `020`–`030`, conflict `C-23`); in the former `knowledge_graph.json` (removed 2026-12-21), these were keyed `SSOT-GAP-001`..`SSOT-GAP-038`.
+All `38` `SSOT GAP-001`–`SSOT GAP-038` rows from [`../SSOT.md`](../../../SSOT.md) §24. Note the **`25` exact numeric collisions** with `GAP_REGISTER.md` (`001`–`014` and `020`–`030`, conflict `C-23`); in the former `knowledge_graph.json` (removed 2026-12-21), these were keyed `SSOT-GAP-001`..`SSOT-GAP-038`.
 
 | ID | Domain Code | Gap Topic | SSOT Recorded Resolution / Status | Canonical Tag |
 | --- | --- | --- | --- | --- |
@@ -336,7 +336,7 @@ All `38` `SSOT GAP-001`–`SSOT GAP-038` rows from [`../SSOT.md`](../SSOT.md) §
 
 ## 6. Implementation Tracker Summary (`IMPLEMENTATION_TRACKER.md` — All `99` `T-001`–`T-099` Rows)
 
-Per [`../governance/IMPLEMENTATION_TRACKER.md`](../governance/IMPLEMENTATION_TRACKER.md) (recounted 2026-12-17): **`79` `IMPLEMENTED`**, **`8` `IN_PROGRESS`**, **`5` `APPROVED`**, **`2` `REQUIRES_APPROVAL`**, **`2` `PARTIAL`**, **`1` `BLOCKED`** (`T-085`), **`1` `DEFERRED`** (`T-065`), **`1` `PLANNED`** (`T-030`).
+Per [`../governance/IMPLEMENTATION_TRACKER.md`](../../../governance/IMPLEMENTATION_TRACKER.md) (recounted 2026-12-17): **`79` `IMPLEMENTED`**, **`8` `IN_PROGRESS`**, **`5` `APPROVED`**, **`2` `REQUIRES_APPROVAL`**, **`2` `PARTIAL`**, **`1` `BLOCKED`** (`T-085`), **`1` `DEFERRED`** (`T-065`), **`1` `PLANNED`** (`T-030`).
 
 | ID | Priority | Tracker Status | Canonical Tag | Description |
 | --- | --- | --- | --- | --- |
@@ -386,7 +386,7 @@ Per [`../governance/IMPLEMENTATION_TRACKER.md`](../governance/IMPLEMENTATION_TRA
 | `T-044` | P0 | IMPLEMENTED (merged), NOT RUN | `IMPLEMENTED` | Operations from source: uploaded files in the nightly backup (GAP-209), restore check of file rows, host-loss  |
 | `T-045` | P1 | IMPLEMENTED (merged) | `VERIFIED` (merged/CI) | Verify `main` at `6078e2e` from a clean install; pg test for the ADR-044 sweep; regenerate the mind map and tr |
 | `T-046` | P1 | IMPLEMENTED | `VERIFIED` (merged/CI) | Specialist council review of the second external audit and its follow-up: gaps GAP-227 to GAP-235, decisions D |
-| `T-047` | P1 | IMPLEMENTED | `VERIFIED` (merged/CI) | Fix the typecheck that TypeScript 7 broke on `main` ([ADR-048](../engineering/DECISIONS.md)) and clear the ope |
+| `T-047` | P1 | IMPLEMENTED | `VERIFIED` (merged/CI) | Fix the typecheck that TypeScript 7 broke on `main` ([ADR-048](../../../engineering/DECISIONS.md)) and clear the ope |
 | `T-048` | P3 | IMPLEMENTED | `VERIFIED` (merged/CI) | Unslop pass over the web app's UI copy (874 strings, about 4,800 words); fix what it found (GAP-236) and recor |
 | `T-049` | P3 | IMPLEMENTED | `VERIFIED` (merged/CI) | UI design pass: bring sign-in onto the shared form primitives, left-align narrow in-app pages, compact the Job |
 | `T-050` | P3 | IMPLEMENTED | `VERIFIED` (merged/CI) | Landing hero buttons share one width on phones (GAP-239 follow-up) |

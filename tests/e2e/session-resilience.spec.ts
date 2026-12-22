@@ -38,7 +38,7 @@ test('a throttled session check explains itself and recovers with Try again', as
 
   throttle = false;
   await page.getByTestId('session-retry').click();
-  await expect(page.locator('h1')).toHaveText('Tara Throttled');
+  await expect(page.locator('h1')).toHaveText('Welcome back, Tara Throttled');
   await expect(notice).toHaveCount(0);
 });
 

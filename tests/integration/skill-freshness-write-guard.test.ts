@@ -108,7 +108,7 @@ const reverify = (app: FastifyInstance) =>
     method: 'POST',
     url: `/api/v1/skills/${SKILL_ID}/reverify`,
     headers: { 'x-user': USER_ID },
-    payload: { source: 'certification' },
+    payload: { source: 'self_attestation' },
   });
 
 const register = (app: FastifyInstance) =>
@@ -143,7 +143,7 @@ describe('Skill freshness writes are one at a time per record (GAP-212)', () => 
 
     expect(saves).toHaveLength(1); // only the re-verify was written
     const held = byCandidate.get(PROFILE_ID)!.get(SKILL_ID)!;
-    expect(new Date(held.lastVerifiedAt).getTime()).toBeGreaterThanOrEqual(startedAt);
+    expect(new Date(held.updatedAt).getTime()).toBeGreaterThanOrEqual(startedAt);
     expect(held).toEqual(saves[0]); // Map and store agree
   });
 

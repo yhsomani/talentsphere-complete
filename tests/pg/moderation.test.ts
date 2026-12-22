@@ -61,7 +61,7 @@ describe('Moderation report and appeal persistence', () => {
   const restart = async () => {
     await app.close();
     app = await boot();
-    for (const who of ['reporter', 'target', 'moderator']) {
+    for (const who of ['reporter', 'target', 'moderator', 'reviewer']) {
       tokens[who] = (
         await call(app, 'POST', '/api/v1/auth/login', undefined, { email: email(who), password })
       ).data.token;
@@ -82,7 +82,7 @@ describe('Moderation report and appeal persistence', () => {
     });
     pool = new pg.Pool({ connectionString: databaseUrl });
     app = await boot();
-    for (const who of ['reporter', 'target', 'moderator']) {
+    for (const who of ['reporter', 'target', 'moderator', 'reviewer']) {
       const res = await call(app, 'POST', '/api/v1/auth/register', undefined, {
         email: email(who),
         password,
@@ -93,8 +93,8 @@ describe('Moderation report and appeal persistence', () => {
       ids[who] = res.data.user.id;
     }
     // Sessions are checked against the users table, so the role is granted there.
-    await pool.query("UPDATE public.users SET roles = ARRAY['moderator'] WHERE email = $1", [
-      email('moderator'),
+    await pool.query("UPDATE public.users SET roles = ARRAY['moderator'] WHERE email = ANY($1)", [
+      [email('moderator'), email('reviewer')],
     ]);
     await restart();
   }, 120_000);
@@ -167,7 +167,7 @@ describe('Moderation report and appeal persistence', () => {
       app,
       'POST',
       `/api/v1/moderation/appeals/${appealId}/review`,
-      tokens.moderator,
+      tokens.reviewer,
       { decision: 'upheld', decisionNotes: 'Context shows no abuse.' }
     );
     expect(upheld.status).toBe(200);
@@ -189,14 +189,14 @@ describe('Moderation report and appeal persistence', () => {
       reporter_id: ids.reporter,
       resolved_by: ids.moderator,
       appellant_id: ids.target,
-      reviewed_by: ids.moderator,
+      reviewed_by: ids.reviewer,
       status: 'upheld',
     });
   });
 
   it('undoes only the appealed decision, reading the last admin change from the audit trail (GAP-296)', async () => {
-    const admin = `UPDATE public.users SET roles = ARRAY['moderator', 'platform_admin'] WHERE email = $1`;
-    await pool.query(admin, [email('moderator')]);
+    const admin = `UPDATE public.users SET roles = ARRAY['moderator', 'platform_admin'] WHERE email = ANY($1)`;
+    await pool.query(admin, [[email('moderator'), email('reviewer')]]);
     await restart();
     const status = async () =>
       (await pool.query('SELECT status FROM public.users WHERE id = $1', [ids.target])).rows[0]
@@ -227,14 +227,14 @@ describe('Moderation report and appeal persistence', () => {
         { reason: 'This was a mistake, please look again.' }
       );
       expect(appeal.status).toBe(201);
-      const done = await call(
-        app,
-        'POST',
-        `/api/v1/moderation/appeals/${appeal.data.appeal.id}/review`,
-        tokens.moderator,
-        { decision: 'upheld', decisionNotes: 'Agreed.' }
-      );
-      expect(done.status).toBe(200);
+      const review = (token: string) =>
+        call(app, 'POST', `/api/v1/moderation/appeals/${appeal.data.appeal.id}/review`, token, {
+          decision: 'upheld',
+          decisionNotes: 'Agreed.',
+        });
+      // Whoever made the decision does not judge the appeal against it.
+      expect((await review(tokens.moderator!)).status).toBe(403);
+      expect((await review(tokens.reviewer!)).status).toBe(200);
     };
 
     const first = await decide();

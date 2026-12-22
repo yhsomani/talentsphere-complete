@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { apiJson, errorMessage } from '../lib/api.js';
-import { formatDateTime } from '../lib/format.js';
-import { otherNames, type ConversationSummary } from '../lib/messages.js';
+import type { ConversationSummary } from '../lib/messages.js';
+import { ConversationList } from '../components/ConversationList.js';
 import { useSession } from '../lib/SessionContext.js';
 import { Empty, LoadError, Loading, Page } from '../components/ui/index.js';
+import { SessionErrorNotice } from '../components/SessionErrorNotice.js';
 
 /**
  * Your conversations, most recent first. A hiring team starts one from an
@@ -44,10 +44,9 @@ export const MessagesPage: React.FC = () => {
           : 'A hiring team can message you once you have applied to one of its jobs.'
       }
     >
-      {error && (
-        <LoadError message={error} data-testid="messages-error" onRetry={() => void load()} />
-      )}
-      {!error && threads === null && (
+      {session.status === 'error' && <SessionErrorNotice />}
+      {error && <LoadError message={error} data-testid="messages-error" onRetry={load} />}
+      {!error && (threads === null || session.status === 'loading') && (
         <Loading label="Loading conversations…" data-testid="messages-loading" />
       )}
       {threads?.length === 0 && (
@@ -56,47 +55,11 @@ export const MessagesPage: React.FC = () => {
         </Empty>
       )}
 
-      {threads !== null && threads.length > 0 && (
-        <ul className="rows" data-testid="messages-list">
-          {threads.map((t) => {
-            const unread = t.unreadCount > 0;
-            return (
-              <li key={t.id} className="thread" data-testid={`conversation-${t.id}`}>
-                <Link to={`/messages/${t.id}`} data-unread={unread}>
-                  <span className="spread">
-                    <span className="thread__name">
-                      {otherNames(t.participants, me)}
-                      {unread && (
-                        <span className="sr-only">
-                          , {t.unreadCount} unread {t.unreadCount === 1 ? 'message' : 'messages'}
-                        </span>
-                      )}
-                    </span>
-                    <span className="row__meta">{formatDateTime(t.lastMessageAt)}</span>
-                  </span>
-                  {t.subject && <span className="thread__subject">{t.subject}</span>}
-                  {(t.lastMessage || unread) && (
-                    <span className="thread__last">
-                      <span className="thread__text">
-                        {t.lastMessage &&
-                          `${t.lastMessage.senderId === me ? 'You: ' : ''}${t.lastMessage.content}`}
-                      </span>
-                      {unread && (
-                        <span
-                          className="unread"
-                          aria-hidden="true"
-                          data-testid={`conversation-unread-${t.id}`}
-                        >
-                          {t.unreadCount} new
-                        </span>
-                      )}
-                    </span>
-                  )}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+      {threads !== null && threads.length > 0 && session.status !== 'loading' && (
+        <div className="inbox">
+          <ConversationList threads={threads} me={me} />
+          <p className="inbox__none">Choose a conversation to read it here.</p>
+        </div>
       )}
     </Page>
   );

@@ -39,6 +39,11 @@ export interface SubmitApplicationParams {
 /** Statuses after which a candidate no longer has an active application to the job (BR-15). */
 const INACTIVE_APPLICATION_STATUSES: readonly string[] = ['rejected', 'withdrawn', 'expired'];
 
+/** Whether an application in this status is still open. */
+export function isActiveApplication(status: string): boolean {
+  return !INACTIVE_APPLICATION_STATUSES.includes(status);
+}
+
 /**
  * Whether the candidate has an active application to the job (BR-15, BR-039).
  * The one definition of "active" used for duplicate applications and for drafts.
@@ -52,7 +57,7 @@ export function hasActiveApplicationFor(
     if (
       app.jobId === jobId &&
       app.candidateId === candidateProfileId &&
-      !INACTIVE_APPLICATION_STATUSES.includes(app.status)
+      isActiveApplication(app.status)
     ) {
       return true;
     }

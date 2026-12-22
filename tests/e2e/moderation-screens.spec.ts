@@ -164,6 +164,7 @@ test.describe('E2E: report and moderation screens (F-24, F-17)', () => {
     await decision.getByTestId('appeal-submit').click();
     await expect(decision.getByTestId('appeal-sent')).toBeVisible();
 
+    // Whoever made the decision is refused; another moderator reviews it.
     await useSession(page, moderator);
     await page.goto('/moderation');
     const appeal = page
@@ -174,6 +175,15 @@ test.describe('E2E: report and moderation screens (F-24, F-17)', () => {
     // Nothing is chosen for the moderator.
     await appeal.getByTestId('appeal-review-submit').click();
     await expect(appeal).toContainText('Choose a decision.');
+    await appeal.getByTestId('appeal-decision').selectOption('upheld');
+    await appeal.getByTestId('appeal-notes').fill('The account had been taken over.');
+    await appeal.getByTestId('appeal-review-submit').click();
+    await expect(appeal.getByTestId('appeal-review-error')).toContainText(
+      'Someone else must review an appeal of your decision.'
+    );
+
+    await useSession(page, await staff(request, 'moderator'));
+    await page.goto('/moderation');
     await appeal.getByTestId('appeal-decision').selectOption('upheld');
     await appeal.getByTestId('appeal-notes').fill('The account had been taken over.');
     await appeal.getByTestId('appeal-review-submit').click();

@@ -251,7 +251,8 @@ export function verifyCorporateEmailDomain(email: string, companyWebsiteOrDomain
   }
 
   const targetDomain = extractDomain(companyWebsiteOrDomain);
-  if (!targetDomain) return false;
+  // A bare top-level domain ("com") is nobody's own: it would match every address under it.
+  if (!targetDomain.includes('.')) return false;
 
   return emailDomain === targetDomain || emailDomain.endsWith(`.${targetDomain}`);
 }
@@ -461,34 +462,44 @@ export interface VerifyCorporateEmailParams {
  */
 /**
  * Policy check only: may this address be used to attest employment at all?
- * (Matches the company's domain when known; never disposable or consumer
- * webmail.) Passing it proves nothing about mailbox control — callers must
+ * (Must match the employer's domain; never disposable or consumer webmail.) Passing it proves nothing about mailbox control — callers must
  * still confirm ownership (a code sent to the address) before calling
  * verifyCorporateEmail.
  */
 export function assertCorporateEmailEligible(corporateEmail: string, companyDomain?: string): void {
-  if (companyDomain) {
-    const isDomainMatch = verifyCorporateEmailDomain(corporateEmail, companyDomain);
-    if (!isDomainMatch) {
-      throw new DomainError(
-        'VALIDATION_FAILED',
-        `Corporate email domain does not match company domain "${companyDomain}".`
-      );
-    }
-    return;
-  }
-  const emailParts = corporateEmail.toLowerCase().split('@');
-  if (emailParts.length === 2) {
-    if (DISPOSABLE_EMAIL_DOMAINS.has(emailParts[1])) {
-      throw new DomainError('VALIDATION_FAILED', 'Disposable email addresses are not permitted.');
-    }
-    if (CONSUMER_WEBMAIL_DOMAINS.has(emailParts[1])) {
-      throw new DomainError(
-        'VALIDATION_FAILED',
-        'Generic webmail addresses cannot be used for corporate domain attestation.'
-      );
-    }
-  }
+  const isDomainMatch = verifyCorporateEmailDomain(corporateEmail, companyDomain ?? '');
+  if (isDomainMatch) return;
+  // A domain nothing ties to the employer proves only that the person owns a
+  // mailbox, so it never verifies the role (Q1-02).
+  throw new DomainError(
+    'VALIDATION_FAILED',
+    companyDomain
+      ? `Corporate email domain does not match company domain "${companyDomain}".`
+      : 'We cannot check this email domain against this employer, so it cannot verify this role. ' +
+          'Ask a manager or colleague for a reference instead.'
+  );
+}
+
+/**
+ * The website domain that can attest for a role: the one claimed by the
+ * organizations carrying the role's company name. None when no such
+ * organization has a website, when they disagree, or when the role points at
+ * an organization of another name.
+ */
+export function resolveEmployerDomain(
+  role: { companyName: string; companyId?: string },
+  organizations: Iterable<{ id: string; name: string; website?: string }>
+): string | undefined {
+  const normalize = (name: string) => name.trim().replace(/\s+/g, ' ').toLowerCase();
+  const wanted = normalize(role.companyName);
+  const named = [...organizations].filter((org) => normalize(org.name) === wanted);
+  if (role.companyId && !named.some((org) => org.id === role.companyId)) return undefined;
+  const domains = new Set(
+    named
+      .flatMap((org) => (org.website ? [extractDomain(org.website)] : []))
+      .filter((domain) => domain.includes('.'))
+  );
+  return domains.size === 1 ? [...domains][0] : undefined;
 }
 
 /**

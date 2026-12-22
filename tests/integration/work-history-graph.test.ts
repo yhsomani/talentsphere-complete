@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import { buildApp } from '../../apps/api/src/server.js';
+import { addEmployers } from './employer.js';
 import { createSessionToken } from '../../packages/domain/src/index.js';
 // The API runs on the built domain package; spy on the class it instantiates.
 import { MemoryJobStore } from '../../packages/domain/dist/index.js';
@@ -38,6 +39,13 @@ describe('Verified Work History Network & References Integration (F-162, F-94, F
       DATABASE_URL: 'postgresql://postgres:postgres@localhost:5432/talentsphere_test',
     });
     await app.ready();
+    await addEmployers(app, {
+      'Acme Cloud Systems': 'acmecloud.io',
+      'Budget Corp': 'budgetcorp.io',
+      'Pending Corp': 'acmecloud.io',
+      'Second Corp': 'secondcorp.io',
+      'Order Corp': 'ordercorp.io',
+    });
 
     // Register Candidate
     candidateEmail = 'alex.mercer.wh@talentsphere.test';

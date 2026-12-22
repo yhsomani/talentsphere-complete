@@ -1,9 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { apiJson } from '../lib/api.js';
 import { useSession } from '../lib/SessionContext.js';
-import { formatDate } from '../lib/format.js';
+import { jobTypeLabel } from '../lib/format.js';
 import {
   ACTIVE_APPLICATION_STATUSES,
   type Application,
@@ -19,106 +19,137 @@ import {
   Page,
   RecordStatus,
   Section,
+  StageCounts,
+  StageTrack,
+  Avatar,
+  Meta,
+  PlaceIcon,
+  ClockIcon,
 } from '../components/ui/index.js';
+import { NextMove, type Step } from '../components/NextMove.js';
+import { RecordChart } from '../components/RecordChart.js';
 import { SessionErrorNotice } from '../components/SessionErrorNotice.js';
 
 interface WorkHistorySummary {
   id: string;
+  title: string;
+  companyName: string;
+  verificationScore: number;
+  startDate: string;
+  endDate?: string | null;
+  isCurrent?: boolean;
   emailVerifiedAt?: string;
-  badgeTier: string;
   references?: Array<{ status: string }>;
 }
 
-interface Step {
-  done: boolean;
-  title: string;
-  detail: string;
-  to: string;
-  action: string;
+interface CandidateData {
+  applications: Application[];
+  history: WorkHistorySummary[];
+  evidence: EvidenceItem[];
+  jobs: Job[];
 }
 
-/**
- * What to do next, from the account's real data. It is an ordered list because
- * each step builds on the last; only the first open one asks for attention.
- */
-const NextSteps: React.FC<{ steps: Step[] }> = ({ steps }) => {
-  const done = steps.filter((s) => s.done).length;
-  const next = steps.findIndex((s) => !s.done);
-  return (
-    <Section
-      first
-      title={next < 0 ? 'You’re all set' : 'Next steps'}
-      lead={next < 0 ? 'Every step here is done.' : `${done} of ${steps.length} done.`}
-    >
-      <ol className="steps" data-testid="next-steps">
-        {steps.map((step, i) => (
-          <li key={step.title} data-testid={`step-${i + 1}`} data-done={step.done}>
-            <span className="steps__mark" aria-hidden="true" />
-            <div>
-              <h3>
-                {step.title}
-                {step.done && <span className="sr-only"> (done)</span>}
-              </h3>
-              {!step.done && <p>{step.detail}</p>}
-            </div>
-            {!step.done && (
-              <ButtonLink to={step.to} size="sm" variant={i === next ? 'primary' : 'secondary'}>
-                {step.action}
-              </ButtonLink>
-            )}
-          </li>
-        ))}
-      </ol>
-    </Section>
-  );
+type DataKey = keyof CandidateData;
+
+const DATA_KEYS: readonly DataKey[] = ['applications', 'history', 'evidence', 'jobs'];
+
+const DATA_NAMES: Record<DataKey, string> = {
+  applications: 'your applications',
+  history: 'your work history',
+  evidence: 'your evidence',
+  jobs: 'new jobs',
+};
+
+const fetchers: { [K in DataKey]: (userId: string) => Promise<CandidateData[K]> } = {
+  applications: () =>
+    apiJson<{ applications: Application[] }>('/api/v1/applications/my').then((r) => r.applications),
+  history: (userId) =>
+    apiJson<{ workHistories: WorkHistorySummary[] }>(
+      `/api/v1/candidates/${userId}/work-history`
+    ).then((r) => r.workHistories),
+  evidence: () =>
+    apiJson<{ evidence: EvidenceItem[] }>('/api/v1/evidence/mine').then((r) => r.evidence),
+  jobs: () => apiJson<{ jobs: Job[] }>('/api/v1/jobs').then((r) => r.jobs),
+};
+
+/** The retry button is about to go: keep focus in the page. */
+const keepFocus = () => {
+  if (document.activeElement?.closest('[data-testid="load-error-retry"]')) {
+    document.getElementById('main-content')?.focus();
+  }
 };
 
 const CandidateDashboard: React.FC = () => {
   const session = useSession();
   const profile = session.profile;
-  const [applications, setApplications] = useState<Application[] | null>(null);
-  const [history, setHistory] = useState<WorkHistorySummary[] | null>(null);
-  const [evidence, setEvidence] = useState<EvidenceItem[] | null>(null);
-  const [jobs, setJobs] = useState<Job[] | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [data, setData] = useState<Partial<CandidateData>>({});
+  const [failed, setFailed] = useState<readonly DataKey[]>([]);
+  const [settled, setSettled] = useState(false);
   // Whether a career goal is set (GAP-052). A failed read leaves it unknown and
   // hides that step rather than failing the whole dashboard.
   const [hasGoal, setHasGoal] = useState<boolean | null>(null);
+
+  // Each load stands alone: one failure leaves the rest of the page, and a
+  // retry repeats only what failed.
+  const load = useCallback(async (userId: string, keys: readonly DataKey[]) => {
+    const results = await Promise.allSettled(keys.map((key) => fetchers[key](userId)));
+    const loaded: Partial<CandidateData> = {};
+    const lost: DataKey[] = [];
+    results.forEach((result, i) => {
+      if (result.status === 'fulfilled') Object.assign(loaded, { [keys[i]]: result.value });
+      else lost.push(keys[i]);
+    });
+    return { loaded, lost };
+  }, []);
 
   useEffect(() => {
     if (!session.user) return;
     let cancelled = false;
     Promise.all([
-      apiJson<{ applications: Application[] }>('/api/v1/applications/my'),
-      apiJson<{ workHistories: WorkHistorySummary[] }>(
-        `/api/v1/candidates/${session.user.id}/work-history`
-      ),
-      apiJson<{ evidence: EvidenceItem[] }>('/api/v1/evidence/mine'),
-      apiJson<{ jobs: Job[] }>('/api/v1/jobs'),
+      load(session.user.id, DATA_KEYS),
       // Loaded with the rest so the step does not appear late and shift the list.
       apiJson<{ goal: unknown }>('/api/v1/goals/mine').then(
         (res) => Boolean(res.goal),
         () => null
       ),
-    ])
-      .then(([a, h, e, j, goal]) => {
-        if (cancelled) return;
-        setHasGoal(goal);
-        setApplications(a.applications);
-        setHistory(h.workHistories);
-        setEvidence(e.evidence);
-        setJobs(j.jobs);
-      })
-      .catch(() => !cancelled && setFailed(true));
+    ]).then(([{ loaded, lost }, goal]) => {
+      if (cancelled) return;
+      setHasGoal(goal);
+      setData((current) => ({ ...current, ...loaded }));
+      setFailed(lost);
+      setSettled(true);
+    });
     return () => {
       cancelled = true;
     };
-  }, [session.user]);
+  }, [session.user, load]);
 
-  if (failed) return <LoadError message="Could not load your dashboard." />;
-  if (!applications || !history || !evidence || !jobs) {
+  const retry = async () => {
+    if (!session.user) return;
+    const { loaded, lost } = await load(session.user.id, failed);
+    if (lost.length === 0) keepFocus();
+    setData((current) => ({ ...current, ...loaded }));
+    setFailed(lost);
+  };
+
+  if (!settled) {
     return <Loading label="Loading your dashboard…" rows={4} data-testid="dashboard-loading" />;
   }
+
+  const loadProblem =
+    failed.length > 0 ? (
+      <LoadError
+        message={`Could not load ${failed.map((k) => DATA_NAMES[k]).join(', ')}.`}
+        onRetry={retry}
+      />
+    ) : null;
+  if (DATA_KEYS.every((k) => !data[k])) return loadProblem;
+
+  const applications = data.applications ?? [];
+  const history = data.history ?? [];
+  const evidence = data.evidence ?? [];
+  const jobs = data.jobs ?? [];
+  const missing = 'Not loaded';
 
   const active = applications.filter((a) => ACTIVE_APPLICATION_STATUSES.includes(a.status));
   const verifiedRoles = history.filter((h) => h.emailVerifiedAt).length;
@@ -129,6 +160,7 @@ const CandidateDashboard: React.FC = () => {
   const appliedJobIds = new Set(applications.map((a) => a.jobId));
   const freshJobs = jobs.filter((j) => !appliedJobIds.has(j.id)).slice(0, 3);
 
+  // A step is offered only when the data that says whether it is done arrived.
   const steps: Step[] = [
     {
       done: Boolean(profile?.headline && profile?.location),
@@ -137,13 +169,17 @@ const CandidateDashboard: React.FC = () => {
       to: '/profile',
       action: 'Edit profile',
     },
-    {
-      done: history.length > 0,
-      title: 'Add your work history',
-      detail: 'List your current or most recent role.',
-      to: '/evidence',
-      action: 'Add a role',
-    },
+    ...(data.history
+      ? [
+          {
+            done: history.length > 0,
+            title: 'Add your work history',
+            detail: 'List your current or most recent role.',
+            to: '/evidence',
+            action: 'Add a role',
+          },
+        ]
+      : []),
     ...(hasGoal === null
       ? []
       : [
@@ -155,26 +191,35 @@ const CandidateDashboard: React.FC = () => {
             action: 'Set a goal',
           },
         ]),
-    {
-      done: verifiedRoles > 0,
-      title: 'Verify a role',
-      detail: 'Confirm a work email at that employer. It raises the role to bronze.',
-      to: '/evidence',
-      action: 'Verify',
-    },
-    {
-      done: applications.length > 0,
-      title: 'Apply to a job',
-      detail: 'Companies see your profile and how your history is verified.',
-      to: '/jobs',
-      action: 'Browse jobs',
-    },
+    ...(data.history
+      ? [
+          {
+            done: verifiedRoles > 0,
+            title: 'Verify a role',
+            detail: 'Confirm a work email at that employer. It raises the role to bronze.',
+            to: '/evidence',
+            action: 'Verify',
+          },
+        ]
+      : []),
+    ...(data.applications
+      ? [
+          {
+            done: applications.length > 0,
+            title: 'Apply to a job',
+            detail: 'Companies see your profile and how your history is verified.',
+            to: '/jobs',
+            action: 'Browse jobs',
+          },
+        ]
+      : []),
   ];
 
   const offers = applications.filter((a) => a.status === 'offered');
 
   return (
-    <div className="stack--lg">
+    <div className="dash">
+      {loadProblem}
       {offers.length > 0 && (
         <Notice tone="warning" className="notice--row" data-testid="offer-waiting">
           <span>
@@ -188,78 +233,147 @@ const CandidateDashboard: React.FC = () => {
             )}
           </span>
           <ButtonLink to="/applications" size="sm">
-            Answer the offer
+            {offers.length === 1 ? 'Answer the offer' : 'Answer the offers'}
           </ButtonLink>
         </Notice>
       )}
 
-      <section aria-label="Summary" className="figures">
-        <Facts
-          figures
-          items={[
-            {
-              label: 'Applications in progress',
-              value: active.length,
-              testId: 'figure-active-applications',
-            },
-            {
-              label: 'Roles with a confirmed work email',
-              value: `${verifiedRoles} of ${history.length}`,
-              testId: 'figure-verified-roles',
-            },
-            { label: 'References received', value: referencesIn, testId: 'figure-references' },
-            { label: 'Evidence items', value: evidence.length, testId: 'figure-evidence' },
-          ]}
-        />
-      </section>
-
-      <div className="beside">
-        <NextSteps steps={steps} />
-
+      <div className="dash__grid">
         <div>
+          <NextMove
+            steps={steps}
+            after={{
+              title: 'Find your next role',
+              detail: 'Keep your work history up to date, and apply when something fits.',
+              to: '/jobs',
+              action: 'Browse jobs',
+            }}
+          />
+        </div>
+        <div>
+          <Section
+            title="Your record"
+            lead={
+              history.length > 0 && history.every((h) => h.verificationScore === 0)
+                ? 'Each line is a stretch of your career. Confirm a work email and the lines of that role grow.'
+                : 'Each line is a stretch of your career. The taller it is, the better that role is proven.'
+            }
+            actions={
+              history.length > 0 ? (
+                <Link to="/evidence" className="tap">
+                  Work history
+                </Link>
+              ) : undefined
+            }
+          >
+            <Facts
+              figures
+              items={[
+                {
+                  label: 'Applications in progress',
+                  value: data.applications ? active.length : missing,
+                  testId: 'figure-active-applications',
+                },
+                {
+                  label: 'Roles confirmed by email',
+                  value: data.history ? `${verifiedRoles} of ${history.length}` : missing,
+                  testId: 'figure-verified-roles',
+                },
+                {
+                  label: 'References received',
+                  value: data.history ? referencesIn : missing,
+                  testId: 'figure-references',
+                },
+                {
+                  label: 'Evidence items',
+                  value: data.evidence ? evidence.length : missing,
+                  testId: 'figure-evidence',
+                },
+              ]}
+            />
+            {!data.history ? (
+              <p>Your work history could not be loaded.</p>
+            ) : history.length === 0 ? (
+              <div className="record__none">
+                <p>
+                  Your career appears here as a chart. Add a role, then confirm it with your work
+                  email or a reference.
+                </p>
+                <ButtonLink to="/evidence" size="sm">
+                  Add work history
+                </ButtonLink>
+              </div>
+            ) : (
+              <RecordChart roles={history} label="Your roles" />
+            )}
+          </Section>
           {applications.length > 0 && (
             <Section
               first
               title="Recent applications"
-              actions={<Link to="/applications">All applications</Link>}
+              actions={
+                <Link to="/applications" className="tap">
+                  All applications
+                </Link>
+              }
             >
               <ul className="rows">
-                {applications.slice(0, 5).map((a) => (
-                  <li key={a.id} className="row row--tight">
-                    <p>
-                      <Link to={`/jobs/${a.jobId}`}>{a.job?.title ?? 'Job'}</Link>
-                    </p>
-                    <p className="spread">
-                      <span className="row__meta">{a.job?.organization?.name}</span>
+                {applications.slice(0, 4).map((a) => (
+                  <li key={a.id} className="row row--tight row--avatar">
+                    <Avatar name={a.job?.organization?.name} square />
+                    <div>
+                      <p>
+                        <Link to={`/jobs/${a.jobId}`}>{a.job?.title ?? 'Job'}</Link>
+                      </p>
+                      <p className="row__meta">{a.job?.organization?.name}</p>
+                    </div>
+                    <div className="row__end">
                       <RecordStatus kind="application" status={a.status} />
-                    </p>
+                      {ACTIVE_APPLICATION_STATUSES.includes(a.status) && (
+                        <StageTrack status={a.status} compact />
+                      )}
+                    </div>
                   </li>
                 ))}
               </ul>
             </Section>
           )}
+        </div>
+        <div>
           <Section
             first
             title="New jobs"
             actions={
-              <Link to="/jobs" aria-label="All jobs">
+              <Link to="/jobs" className="tap" aria-label="All jobs">
                 All jobs
               </Link>
             }
           >
-            {freshJobs.length === 0 ? (
-              <p>No new roles since you last applied.</p>
+            {!data.jobs ? (
+              <p>Jobs could not be loaded.</p>
+            ) : freshJobs.length === 0 ? (
+              <p>
+                {applications.length > 0
+                  ? 'No new roles since you last applied.'
+                  : 'No jobs are open right now.'}
+              </p>
             ) : (
               <ul className="rows">
                 {freshJobs.map((j) => (
-                  <li key={j.id} className="row row--tight">
-                    <p>
-                      <Link to={`/jobs/${j.id}`}>{j.title}</Link>
-                    </p>
-                    <p className="row__meta">
-                      {[j.organization?.name, j.location].filter(Boolean).join(', ')}. Posted{' '}
-                      {formatDate(j.updatedAt)}.
-                    </p>
+                  <li key={j.id} className="row row--tight row--avatar">
+                    <Avatar name={j.organization?.name} square />
+                    <div>
+                      <p>
+                        <Link to={`/jobs/${j.id}`}>{j.title}</Link>
+                      </p>
+                      <p className="row__meta">{j.organization?.name}</p>
+                      <Meta
+                        items={[
+                          { icon: PlaceIcon, text: j.location },
+                          { icon: ClockIcon, text: jobTypeLabel(j.jobType) },
+                        ]}
+                      />
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -274,30 +388,43 @@ const CandidateDashboard: React.FC = () => {
 const RecruiterDashboard: React.FC = () => {
   const [orgs, setOrgs] = useState<Array<{ id: string; name: string }> | null>(null);
   const [jobs, setJobs] = useState<Job[] | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<'company' | 'jobs' | null>(null);
 
-  useEffect(() => {
-    let cancelled = false;
-    apiJson<{ organizations: Array<{ id: string; name: string }> }>('/api/v1/organizations/mine')
-      .then(async (res) => {
-        if (cancelled) return;
-        setOrgs(res.organizations);
-        if (res.organizations[0]) {
-          const j = await apiJson<{ jobs: Job[] }>(
-            `/api/v1/organizations/${res.organizations[0].id}/jobs`
-          );
-          if (!cancelled) setJobs(j.jobs);
-        } else {
-          setJobs([]);
-        }
-      })
-      .catch(() => !cancelled && setFailed(true));
-    return () => {
-      cancelled = true;
-    };
+  const loadJobs = useCallback(async (orgId: string) => {
+    try {
+      const res = await apiJson<{ jobs: Job[] }>(`/api/v1/organizations/${orgId}/jobs`);
+      keepFocus();
+      setJobs(res.jobs);
+      setFailed(null);
+    } catch {
+      setFailed('jobs');
+    }
   }, []);
 
-  if (failed) return <LoadError message="Could not load your dashboard." />;
+  const loadCompany = useCallback(async () => {
+    try {
+      const res = await apiJson<{ organizations: Array<{ id: string; name: string }> }>(
+        '/api/v1/organizations/mine'
+      );
+      setOrgs(res.organizations);
+      setFailed(null);
+      if (res.organizations[0]) await loadJobs(res.organizations[0].id);
+      else setJobs([]);
+    } catch {
+      setFailed('company');
+    }
+  }, [loadJobs]);
+
+  useEffect(() => {
+    void loadCompany();
+  }, [loadCompany]);
+
+  if (failed === 'company') {
+    return <LoadError message="Could not load your company." onRetry={loadCompany} />;
+  }
+  if (failed === 'jobs' && orgs?.[0]) {
+    return <LoadError message="Could not load your jobs." onRetry={() => loadJobs(orgs[0].id)} />;
+  }
   if (!orgs || !jobs) {
     return <Loading label="Loading your dashboard…" rows={4} data-testid="dashboard-loading" />;
   }
@@ -344,49 +471,81 @@ const RecruiterDashboard: React.FC = () => {
   const hiring = jobs.filter((j) => ['published', 'paused'].includes(j.status));
 
   return (
-    <div className="stack--lg">
-      <section aria-label="Summary" className="figures">
-        <Facts
-          figures
-          items={[
-            {
-              label: 'Waiting for first review',
-              value: count('submitted'),
-              testId: 'figure-unreviewed',
-            },
-            {
-              label: 'Active applicants',
-              value: activeApplicants,
-              testId: 'figure-active-applicants',
-            },
-            { label: 'Published jobs', value: published, testId: 'figure-published-jobs' },
-            { label: 'Hired', value: count('hired'), testId: 'figure-hired' },
-          ]}
-        />
-      </section>
-      <div className={hiring.length > 0 ? 'beside' : undefined}>
-        <NextSteps steps={steps} />
-        {hiring.length > 0 && (
-          <Section first title="Open jobs" actions={<Link to="/hiring">All your jobs</Link>}>
-            <ul className="rows">
-              {hiring.slice(0, 5).map((j) => {
-                const waiting = j.applicationCounts?.submitted ?? 0;
-                return (
-                  <li key={j.id} className="row row--tight">
-                    <p>
-                      <Link to={`/hiring/jobs/${j.id}`}>{j.title}</Link>
-                    </p>
-                    <p className="row__meta">
-                      {waiting === 0
-                        ? 'No applications waiting for a first review.'
-                        : `${waiting} waiting for a first review.`}
-                    </p>
-                  </li>
-                );
-              })}
-            </ul>
+    <div className="dash">
+      <div className="dash__grid">
+        <div>
+          <NextMove
+            steps={steps}
+            after={
+              count('submitted') > 0
+                ? {
+                    title: `${count('submitted')} waiting for a first review`,
+                    detail: 'Nobody on your team has opened these applications yet.',
+                    to: '/hiring',
+                    action: 'Review applicants',
+                  }
+                : {
+                    title: 'Nobody is waiting for you',
+                    detail: 'Every application has had a first review.',
+                    to: '/hiring',
+                    action: 'Open hiring',
+                  }
+            }
+          />
+        </div>
+        <div>
+          <Section
+            title="Applicants by stage"
+            lead="Everyone still in the running, across all your jobs."
+          >
+            <Facts
+              figures
+              items={[
+                {
+                  label: 'Active applicants',
+                  value: activeApplicants,
+                  testId: 'figure-active-applicants',
+                },
+                { label: 'Published jobs', value: published, testId: 'figure-published-jobs' },
+                { label: 'Hired', value: count('hired'), testId: 'figure-hired' },
+              ]}
+            />
+            <StageCounts
+              count={count}
+              label="Applicants by stage"
+              toReviewTestId="figure-unreviewed"
+            />
           </Section>
-        )}
+          {hiring.length > 0 && (
+            <Section
+              first
+              title="Open jobs"
+              actions={
+                <Link to="/hiring" className="tap">
+                  All your jobs
+                </Link>
+              }
+            >
+              <ul className="rows">
+                {hiring.slice(0, 5).map((j) => {
+                  const waiting = j.applicationCounts?.submitted ?? 0;
+                  return (
+                    <li key={j.id} className="row row--tight row--side">
+                      <p>
+                        <Link to={`/hiring/jobs/${j.id}`}>{j.title}</Link>
+                      </p>
+                      <p className="row__meta">
+                        {waiting === 0
+                          ? 'No applications waiting for a first review.'
+                          : `${waiting} waiting for a first review.`}
+                      </p>
+                    </li>
+                  );
+                })}
+              </ul>
+            </Section>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -399,8 +558,8 @@ export const DashboardPage: React.FC = () => {
   const name = session.profile?.fullName;
   return (
     <Page
-      title={name ?? 'Dashboard'}
-      lead={
+      title={name ? `Welcome back, ${name}` : 'Dashboard'}
+      eyebrow={
         session.isRestricted
           ? undefined
           : session.isRecruiter

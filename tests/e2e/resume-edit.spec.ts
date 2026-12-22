@@ -103,4 +103,29 @@ test.describe('E2E: edit a resume (F-13)', () => {
     await expect(dialog).toBeHidden();
     await expect(page.getByTestId('resume-list')).toContainText('Second version');
   });
+
+  test('an address the server refuses is marked in its field, and two clicks save once', async ({
+    page,
+  }) => {
+    await page.getByRole('button', { name: 'Edit First version' }).click();
+    const dialog = page.getByRole('dialog');
+    const email = dialog.getByLabel('Contact email (optional)');
+    await email.fill('not-an-address');
+    await dialog.getByRole('button', { name: 'Save changes' }).click();
+    await expect(email).toHaveAttribute('aria-invalid', 'true');
+    await expect(email).toBeFocused();
+
+    await email.fill('new@example.com');
+    await expect(email).not.toHaveAttribute('aria-invalid', 'true');
+    let sent = 0;
+    page.on('request', (r) => {
+      if (r.method() === 'PATCH') sent += 1;
+    });
+    await dialog.getByTestId('resume-edit-save').evaluate((button: HTMLElement) => {
+      button.click();
+      button.click();
+    });
+    await expect(page.getByTestId('resume-saved')).toBeVisible();
+    expect(sent).toBe(1);
+  });
 });
