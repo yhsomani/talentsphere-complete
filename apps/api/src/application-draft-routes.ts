@@ -125,7 +125,8 @@ export function registerApplicationDraftRoutes(
         await storage.applicationDrafts.save(
           saved.draft,
           saved.versionSnapshot,
-          existingDraft?.version ?? null
+          existingDraft?.version ?? null,
+          existingDraft?.isSubmitted
         );
         return saved.draft;
       });

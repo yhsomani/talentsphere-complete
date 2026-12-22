@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { useAction } from '../hooks/useAction.js';
 import { apiJson, errorMessage } from '../lib/api.js';
-import { Button, Input, LoadError, Loading, Notice, Section } from './ui/index.js';
+import { Button, ConfirmDialog, Input, LoadError, Loading, Notice, Section } from './ui/index.js';
 
 /** A stored resume file as the files API shows it (ADR-020): never a storage path. */
 interface StoredFile {
@@ -26,6 +27,10 @@ const contentTypeOf = (f: File) =>
 // Up to 5 MB plus a malware scan: the 20 s default is too short on a slow link.
 const UPLOAD_TIMEOUT_MS = 120_000;
 
+// Mirrors FILE_PURPOSE_RULES.resume (packages/domain/src/files.ts): the server
+// is the authority, this only saves an upload that would be refused.
+const MAX_BYTES = 5 * 1024 * 1024;
+
 const size = (bytes: number) =>
   bytes < 1024 * 1024
     ? `${Math.max(1, Math.round(bytes / 1024))} KB`
@@ -43,31 +48,44 @@ export const ResumeFiles: React.FC = () => {
   const [inputKey, setInputKey] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [fileError, setFileError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
-  const [removing, setRemoving] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState<StoredFile | null>(null);
+  const [removing, setRemoving] = useState(false);
+  const [removeError, setRemoveError] = useState<string | null>(null);
+  const downloads = useAction();
+
+  const load = useCallback(async () => {
+    try {
+      const { files: list } = await apiJson<{ files: StoredFile[] }>('/api/v1/files');
+      if (document.activeElement?.closest('[data-testid="load-error-retry"]')) {
+        document.getElementById('main-content')?.focus();
+      }
+      setFiles(list.filter((f) => f.purpose === 'resume'));
+      setLoadError(null);
+    } catch (err) {
+      setLoadError(errorMessage(err));
+    }
+  }, []);
 
   useEffect(() => {
-    let active = true;
-    apiJson<{ files: StoredFile[] }>('/api/v1/files')
-      .then(({ files: list }) => {
-        if (active) setFiles(list.filter((f) => f.purpose === 'resume'));
-      })
-      .catch((err) => {
-        if (active) setLoadError(errorMessage(err));
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
+    void load();
+  }, [load]);
+
+  const refuse = (message: string) => {
+    setFileError(message);
+    document.getElementById('resume-file')?.focus();
+  };
 
   const upload = async (e: React.FormEvent) => {
     e.preventDefault();
     if (busy) return;
     setError(null);
     setDone(null);
-    if (!file) {
-      setError('Choose a PDF or Word file first.');
-      return;
+    setFileError(null);
+    if (!file) return refuse('Choose a PDF or Word file first.');
+    if (file.size > MAX_BYTES) {
+      return refuse(`That file is ${size(file.size)}. The limit is 5 MB.`);
     }
     setBusy(true);
     try {
@@ -89,29 +107,38 @@ export const ResumeFiles: React.FC = () => {
     }
   };
 
-  const download = async (stored: StoredFile) => {
-    setError(null);
-    try {
-      const { url } = await apiJson<{ url: string }>(`/api/v1/files/${stored.id}/url`);
-      window.location.assign(url);
-    } catch (err) {
-      setError(errorMessage(err));
-    }
+  const download = (stored: StoredFile) =>
+    downloads.run(stored.id, async () => {
+      setError(null);
+      try {
+        const { url } = await apiJson<{ url: string }>(`/api/v1/files/${stored.id}/url`);
+        window.location.assign(url);
+      } catch (err) {
+        setError(errorMessage(err));
+      }
+    });
+
+  const askRemove = (stored: StoredFile) => {
+    setRemoveError(null);
+    setConfirming(stored);
   };
 
-  const remove = async (stored: StoredFile) => {
-    if (removing) return;
+  const remove = async () => {
+    if (removing || !confirming) return;
+    const stored = confirming;
     setError(null);
     setDone(null);
-    setRemoving(stored.id);
+    setRemoveError(null);
+    setRemoving(true);
     try {
       await apiJson(`/api/v1/files/${stored.id}`, { method: 'DELETE' });
       setFiles((current) => (current ?? []).filter((f) => f.id !== stored.id));
+      setConfirming(null);
       setDone(`Deleted "${stored.name}".`);
     } catch (err) {
-      setError(errorMessage(err));
+      setRemoveError(errorMessage(err));
     } finally {
-      setRemoving(null);
+      setRemoving(false);
     }
   };
 
@@ -124,7 +151,7 @@ export const ResumeFiles: React.FC = () => {
           </Notice>
         )}
         {done && (
-          <Notice tone="success" className="gap-below" data-testid="resume-file-done">
+          <Notice tone="success" takeFocus className="gap-below" data-testid="resume-file-done">
             {done}
           </Notice>
         )}
@@ -135,18 +162,24 @@ export const ResumeFiles: React.FC = () => {
           type="file"
           accept={ACCEPT}
           hint="PDF or Word (.docx), up to 5 MB."
+          error={fileError ?? undefined}
           onChange={(e) => {
             setFile(e.target.files?.[0] ?? null);
             setDone(null);
+            setFileError(null);
           }}
           data-testid="resume-file-input"
         />
         <Button type="submit" loading={busy} data-testid="resume-file-upload">
           Upload file
         </Button>
+        {/* Always present, so its text is announced when it appears. */}
+        <p className="row__meta" role="status" data-testid="resume-file-progress">
+          {busy && file ? `Uploading ${file.name} (${size(file.size)}). Keep this page open.` : ''}
+        </p>
       </form>
       <div className="gap-above">
-        {loadError && <LoadError message={loadError} />}
+        {loadError && <LoadError message={loadError} onRetry={load} />}
         {!loadError && files === null && <Loading label="Loading your files…" rows={1} />}
         {files?.length === 0 && <p data-testid="resume-files-empty">No files uploaded yet.</p>}
         <ul className="rows rows--bare" data-testid="resume-files">
@@ -167,6 +200,7 @@ export const ResumeFiles: React.FC = () => {
                 <Button
                   size="sm"
                   onClick={() => void download(stored)}
+                  loading={downloads.isPending(stored.id)}
                   aria-label={`Download ${stored.name}`}
                 >
                   Download
@@ -174,9 +208,7 @@ export const ResumeFiles: React.FC = () => {
                 <Button
                   size="sm"
                   variant="quiet"
-                  onClick={() => void remove(stored)}
-                  loading={removing === stored.id}
-                  disabled={removing !== null && removing !== stored.id}
+                  onClick={() => askRemove(stored)}
                   aria-label={`Delete ${stored.name}`}
                 >
                   Delete
@@ -186,6 +218,18 @@ export const ResumeFiles: React.FC = () => {
           ))}
         </ul>
       </div>
+      <ConfirmDialog
+        isOpen={confirming !== null}
+        title="Delete this file?"
+        confirmLabel="Delete file"
+        danger
+        busy={removing}
+        error={removeError}
+        onConfirm={() => void remove()}
+        onClose={() => setConfirming(null)}
+      >
+        <p>“{confirming?.name}” will be removed from your account. This cannot be undone.</p>
+      </ConfirmDialog>
     </Section>
   );
 };

@@ -14,13 +14,15 @@ export const ForgotPasswordPage: React.FC = () => {
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [emailError, setEmailError] = useState<string | null>(null);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (busy) return;
     setError(null);
     if (!email.trim() || !email.includes('@')) {
-      setError('Enter the email address you sign in with.');
+      setEmailError('Enter the email address you sign in with.');
+      document.getElementById('forgot-email')?.focus();
       return;
     }
     setBusy(true);
@@ -45,7 +47,7 @@ export const ForgotPasswordPage: React.FC = () => {
       width="form"
     >
       {sent ? (
-        <Notice tone="success" data-testid="forgot-sent">
+        <Notice tone="success" takeFocus data-testid="forgot-sent">
           {sent}
         </Notice>
       ) : (
@@ -61,7 +63,11 @@ export const ForgotPasswordPage: React.FC = () => {
             type="email"
             autoComplete="email"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              setEmailError(null);
+            }}
+            error={emailError ?? undefined}
             data-testid="forgot-email"
           />
           <Button type="submit" variant="primary" loading={busy} data-testid="forgot-submit">

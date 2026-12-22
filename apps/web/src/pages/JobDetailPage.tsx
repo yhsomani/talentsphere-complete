@@ -1,6 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { usePageMeta } from '../hooks/usePageMeta.js';
+import { useUnsavedChanges } from '../hooks/useUnsavedChanges.js';
 import { ApiError, apiJson, errorMessage } from '../lib/api.js';
 import { useSession } from '../lib/SessionContext.js';
 import {
@@ -26,6 +27,7 @@ import {
   TextArea,
   skillProof,
 } from '../components/ui/index.js';
+import { SessionErrorNotice } from '../components/SessionErrorNotice.js';
 
 interface JobResponse {
   job: Job;
@@ -48,6 +50,35 @@ interface SkillMatch {
 
 const COVER_LETTER_MAX = 3000;
 
+interface Draft {
+  coverLetter?: string;
+  attachedEvidenceIds?: string[];
+}
+
+/**
+ * The saved draft has to be read before anything is written over it. `conflict`:
+ * the person typed while it could not be read, and the two differ.
+ */
+type DraftLoad =
+  | { jobId: string; status: 'loading' | 'ready' | 'failed' }
+  | { jobId: string; status: 'conflict'; saved: Draft };
+
+/** ADR-051: after one of these the same job can be applied to again, at once. */
+const EARLIER_OUTCOME: Record<string, string> = {
+  withdrawn: 'You withdrew your earlier application',
+  rejected: 'The company did not take your earlier application forward',
+  expired: 'Your earlier application expired',
+};
+
+/** The application that counts for this job: an open one, else the newest (the API lists newest first). */
+const currentApplication = (applications: Application[], jobId: string): Application | null => {
+  const forJob = applications.filter((a) => a.jobId === jobId);
+  return forJob.find((a) => !(a.status in EARLIER_OUTCOME)) ?? forJob[0] ?? null;
+};
+
+/** Your own details that load beside the job, by the name a failure gives them. */
+type Panel = 'whether you have applied' | 'your evidence' | 'how your skills match';
+
 /** "a", "a and b", "a, b and c". */
 const listOf = (items: string[]) =>
   items.length < 2 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
@@ -64,8 +95,12 @@ export const JobDetailPage: React.FC = () => {
   const [match, setMatch] = useState<SkillMatch | null>(null);
   // Your own details for this job load beside it; a failure is named, not
   // shown as "nothing there" (GAP-063). Retry re-runs only those loads.
-  const [panelErrors, setPanelErrors] = useState<string[]>([]);
-  const [panelLoad, setPanelLoad] = useState(0);
+  const [panelErrors, setPanelErrors] = useState<Panel[]>([]);
+  // The job whose "have you applied" check has answered, either way.
+  const [appliedCheckedFor, setAppliedCheckedFor] = useState<string | null>(null);
+  // Set when this visit sent the application, so the confirmation takes focus.
+  const [sentFor, setSentFor] = useState<string | null>(null);
+  const [draftLoad, setDraftLoad] = useState<DraftLoad>({ jobId: id, status: 'loading' });
   const [attached, setAttached] = useState<string[]>([]);
   const [coverLetter, setCoverLetter] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -96,6 +131,8 @@ export const JobDetailPage: React.FC = () => {
     setMatch(null);
     draftEdited.current = false;
     setDraftStatus('idle');
+    setDraftLoad({ jobId: id, status: 'loading' });
+    setSentFor(null);
     apiJson<JobResponse>(`/api/v1/jobs/${encodeURIComponent(id)}`)
       .then((res) => !cancelled && setData(res))
       .catch((err) => {
@@ -112,40 +149,94 @@ export const JobDetailPage: React.FC = () => {
   }, [id]);
 
   const canApply = session.status === 'ready' && !session.isRecruiter && !session.isRestricted;
+  // An application that still stands. A closed one leaves the form open again.
+  const standing =
+    myApplication && !(myApplication.status in EARLIER_OUTCOME) ? myApplication : null;
+
+  // Each load ignores an answer for a job the page no longer shows.
+  const loadPanel = useCallback(async (panel: Panel) => {
+    const forJob = currentJobId.current;
+    const stillHere = () => currentJobId.current === forJob;
+    try {
+      if (panel === 'whether you have applied') {
+        const res = await apiJson<{ applications: Application[] }>('/api/v1/applications/my');
+        if (!stillHere()) return;
+        setMyApplication(currentApplication(res.applications, forJob));
+      } else if (panel === 'your evidence') {
+        const res = await apiJson<{ evidence: EvidenceItem[] }>('/api/v1/evidence/mine');
+        if (!stillHere()) return;
+        setEvidence(res.evidence);
+      } else {
+        const res = await apiJson<SkillMatch>(`/api/v1/jobs/${encodeURIComponent(forJob)}/match`);
+        if (!stillHere()) return;
+        setMatch(res);
+      }
+      setPanelErrors((current) => current.filter((p) => p !== panel));
+    } catch {
+      if (stillHere()) setPanelErrors((current) => [...current.filter((p) => p !== panel), panel]);
+    }
+    if (stillHere() && panel === 'whether you have applied') setAppliedCheckedFor(forJob);
+  }, []);
 
   useEffect(() => {
     if (!canApply) return;
-    let cancelled = false;
     setPanelErrors([]);
-    const failed = (what: string) => () => {
-      if (!cancelled) setPanelErrors((current) => [...current.filter((w) => w !== what), what]);
-    };
-    apiJson<{ applications: Application[] }>('/api/v1/applications/my')
-      .then((res) => {
-        if (cancelled) return;
-        setMyApplication(res.applications.find((a) => a.jobId === id) ?? null);
-      })
-      .catch(failed('whether you have applied'));
-    apiJson<{ evidence: EvidenceItem[] }>('/api/v1/evidence/mine')
-      .then((res) => !cancelled && setEvidence(res.evidence))
-      .catch(failed('your evidence'));
-    apiJson<SkillMatch>(`/api/v1/jobs/${encodeURIComponent(id)}/match`)
-      .then((res) => !cancelled && setMatch(res))
-      .catch(failed('how your skills match'));
-    // No draft answers 404; nothing to restore then.
-    apiJson<{ draft: { coverLetter?: string; attachedEvidenceIds?: string[] } }>(
-      `/api/v1/jobs/${encodeURIComponent(id)}/draft`
-    )
-      .then((res) => {
-        if (cancelled || draftEdited.current) return;
-        setCoverLetter(res.draft.coverLetter ?? '');
-        setAttached(res.draft.attachedEvidenceIds ?? []);
-      })
-      .catch(() => undefined);
-    return () => {
-      cancelled = true;
-    };
-  }, [canApply, id, panelLoad]);
+    void loadPanel('whether you have applied');
+    void loadPanel('your evidence');
+    void loadPanel('how your skills match');
+  }, [canApply, id, loadPanel]);
+
+  // The job whose draft has been read: a session check must not read it again.
+  const draftReadFor = useRef<string | null>(null);
+  const loadDraft = useCallback(async () => {
+    const forJob = currentJobId.current;
+    let saved: Draft | null = null;
+    try {
+      const res = await apiJson<{ draft: Draft }>(
+        `/api/v1/jobs/${encodeURIComponent(forJob)}/draft`
+      );
+      saved = res.draft;
+    } catch (err) {
+      // Only 404 means there is no draft. Anything else: we do not know.
+      if (!(err instanceof ApiError && err.status === 404)) {
+        if (currentJobId.current === forJob) setDraftLoad({ jobId: forJob, status: 'failed' });
+        return;
+      }
+    }
+    if (currentJobId.current !== forJob) return;
+    draftReadFor.current = forJob;
+    if (saved && draftEdited.current) {
+      setDraftLoad({ jobId: forJob, status: 'conflict', saved });
+      return;
+    }
+    if (saved) {
+      setCoverLetter(saved.coverLetter ?? '');
+      setAttached(saved.attachedEvidenceIds ?? []);
+    }
+    setDraftLoad({ jobId: forJob, status: 'ready' });
+  }, []);
+
+  useEffect(() => {
+    draftReadFor.current = null;
+  }, [id]);
+
+  useEffect(() => {
+    if (canApply && draftReadFor.current !== id) void loadDraft();
+  }, [canApply, id, loadDraft]);
+
+  const draftState = draftLoad.jobId === id ? draftLoad.status : 'loading';
+  // The retry button is gone once the two drafts are offered: move focus there.
+  const conflictRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (draftState === 'conflict') conflictRef.current?.focus();
+  }, [draftState]);
+
+  // What was typed and is not saved anywhere: ask before it is thrown away.
+  useUnsavedChanges(
+    draftEdited.current &&
+      !standing &&
+      (draftState === 'failed' || draftState === 'conflict' || draftStatus === 'failed')
+  );
 
   // One save at a time; edits made meanwhile are sent when it finishes. Leaving
   // the page (keepalive) skips that wait: the browser may cancel the later
@@ -172,14 +263,15 @@ export const JobDetailPage: React.FC = () => {
   };
 
   useEffect(() => {
-    if (!canApply || !draftEdited.current || myApplication) return;
+    // Never write over a saved draft that has not been read.
+    if (!canApply || draftState !== 'ready' || !draftEdited.current || standing) return;
     draftPending.current = {
       jobId: id,
       body: JSON.stringify({ coverLetter, attachedEvidenceIds: attached }),
     };
     const timer = window.setTimeout(() => sendDraft(), 800);
     return () => window.clearTimeout(timer);
-  }, [canApply, id, coverLetter, attached, myApplication]);
+  }, [canApply, draftState, id, coverLetter, attached, standing]);
 
   // Leaving the job or closing the tab sends the last unsaved edit.
   useEffect(() => {
@@ -194,7 +286,8 @@ export const JobDetailPage: React.FC = () => {
   const apply = async (e: React.FormEvent) => {
     e.preventDefault();
     // Re-entry guard: a double click must not send two submissions.
-    if (inFlight.current) return;
+    // Before the saved draft is read, the note on screen may not be theirs yet.
+    if (inFlight.current || draftState === 'loading') return;
     inFlight.current = true;
     // Applying ends the draft: an edit not yet saved must not recreate it.
     draftPending.current = null;
@@ -213,15 +306,21 @@ export const JobDetailPage: React.FC = () => {
           }),
         }
       );
-      if (stillHere()) setMyApplication(res.application);
+      if (stillHere()) {
+        setSentFor(forJob);
+        setMyApplication(res.application);
+      }
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) {
         // Already applied (another tab, a lost response): show server truth.
         const mine = await apiJson<{ applications: Application[] }>('/api/v1/applications/my')
-          .then((r) => r.applications.find((a) => a.jobId === forJob) ?? null)
+          .then((r) => currentApplication(r.applications, forJob))
           .catch(() => null);
-        if (mine) {
-          if (stillHere()) setMyApplication(mine);
+        if (mine && !(mine.status in EARLIER_OUTCOME)) {
+          if (stillHere()) {
+            setSentFor(forJob);
+            setMyApplication(mine);
+          }
           return;
         }
       }
@@ -250,15 +349,27 @@ export const JobDetailPage: React.FC = () => {
   const signIn = `/login?return=${encodeURIComponent(`/jobs/${job.id}`)}`;
 
   const applyPanel = () => {
-    if (myApplication) {
+    if (session.status === 'loading') {
+      return <Loading label="Checking your account…" rows={1} data-testid="apply-loading" />;
+    }
+    if (session.status === 'error') return <SessionErrorNotice />;
+    if (canApply && !standing && appliedCheckedFor !== id) {
+      return <Loading label="Checking your applications…" rows={2} data-testid="apply-loading" />;
+    }
+    if (standing) {
       return (
         <div data-testid="apply-done" className="stack--sm">
           <h2>You applied</h2>
-          <p>Sent {formatDate(myApplication.submittedAt ?? myApplication.createdAt)}.</p>
+          {sentFor === id && (
+            <Notice tone="success" takeFocus data-testid="apply-success">
+              Your application was sent.
+            </Notice>
+          )}
+          <p>Sent {formatDate(standing.submittedAt ?? standing.createdAt)}.</p>
           <p>
             <RecordStatus
               kind="application"
-              status={myApplication.status}
+              status={standing.status}
               data-testid={`apply-status-${job.id}`}
             />
           </p>
@@ -291,14 +402,62 @@ export const JobDetailPage: React.FC = () => {
         <Notice tone="warning">Your account is restricted, so you can’t apply right now.</Notice>
       );
     }
-    if (!isOpen) return <p>This role is not accepting applications.</p>;
+    const earlier = myApplication && (
+      <p className="gap-below" data-testid="apply-earlier">
+        {EARLIER_OUTCOME[myApplication.status]} (sent{' '}
+        {formatDate(myApplication.submittedAt ?? myApplication.createdAt)}).{' '}
+        <Link to="/applications">See your applications</Link>
+      </p>
+    );
+    if (!isOpen) {
+      return (
+        <>
+          {earlier}
+          <p>This role is not accepting applications.</p>
+        </>
+      );
+    }
     return (
       <form onSubmit={apply} data-testid="apply-form">
-        <h2 className="gap-below">Apply for this role</h2>
+        <h2 className="gap-below">{earlier ? 'Apply again' : 'Apply for this role'}</h2>
+        {earlier}
         {applyError && (
           <Notice tone="error" className="gap-below" data-testid="apply-error">
             {applyError}
           </Notice>
+        )}
+        {draftLoad.jobId === id && draftLoad.status === 'failed' && (
+          <LoadError
+            message="We could not load your saved draft. Nothing typed here is saved for now, so the saved draft stays as it is."
+            onRetry={loadDraft}
+            data-testid="apply-draft-error"
+          />
+        )}
+        {draftLoad.jobId === id && draftLoad.status === 'conflict' && (
+          <div ref={conflictRef} tabIndex={-1}>
+            <Notice tone="warning" className="gap-below" data-testid="apply-draft-conflict">
+              <p>You have a saved draft that differs from what is here. Which should we keep?</p>
+              {draftLoad.saved.coverLetter && (
+                <p className="prose prewrap">{draftLoad.saved.coverLetter}</p>
+              )}
+              <div className="cluster">
+                <Button
+                  size="sm"
+                  onClick={() => {
+                    draftEdited.current = false;
+                    setCoverLetter(draftLoad.saved.coverLetter ?? '');
+                    setAttached(draftLoad.saved.attachedEvidenceIds ?? []);
+                    setDraftLoad({ jobId: id, status: 'ready' });
+                  }}
+                >
+                  Use the saved draft
+                </Button>
+                <Button size="sm" onClick={() => setDraftLoad({ jobId: id, status: 'ready' })}>
+                  Keep what is here
+                </Button>
+              </div>
+            </Notice>
+          </div>
         )}
         <TextArea
           id="cover-letter"
@@ -311,7 +470,12 @@ export const JobDetailPage: React.FC = () => {
             draftEdited.current = true;
             setCoverLetter(e.target.value);
           }}
-          hint={`${coverLetter.length}/${COVER_LETTER_MAX} characters`}
+          hint={
+            draftState === 'loading'
+              ? 'Restoring your saved draft…'
+              : `${coverLetter.length}/${COVER_LETTER_MAX} characters`
+          }
+          readOnly={draftState === 'loading'}
           data-testid="apply-cover-letter"
         />
         {evidence.length > 0 && (
@@ -323,6 +487,7 @@ export const JobDetailPage: React.FC = () => {
               <Check
                 key={item.id}
                 checked={attached.includes(item.id)}
+                disabled={draftState === 'loading'}
                 onChange={(e) => {
                   draftEdited.current = true;
                   setAttached((current) =>
@@ -342,6 +507,7 @@ export const JobDetailPage: React.FC = () => {
             type="submit"
             variant="primary"
             loading={submitting}
+            disabled={draftState === 'loading'}
             data-testid={`apply-btn-${job.id}`}
           >
             {submitting ? 'Sending application…' : 'Send application'}
@@ -374,7 +540,7 @@ export const JobDetailPage: React.FC = () => {
           {panelErrors.length > 0 && (
             <LoadError
               message={`We could not load ${listOf(panelErrors)}. The job itself is shown below.`}
-              onRetry={() => setPanelLoad((n) => n + 1)}
+              onRetry={() => Promise.all(panelErrors.map(loadPanel))}
               data-testid="job-panels-error"
             />
           )}

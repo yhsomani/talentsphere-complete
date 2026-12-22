@@ -108,7 +108,7 @@ describe('Integration: Skill Decay & Freshness Tracking (F-123, BR-225..BR-232)'
       payload: {
         skillId: validSkillId,
         category: 'fast_changing',
-        verificationSource: 'challenge',
+        verificationSource: 'self_attestation',
       },
     });
 
@@ -165,7 +165,7 @@ describe('Integration: Skill Decay & Freshness Tracking (F-123, BR-225..BR-232)'
     expect(appliedBody.records.some((r: any) => r.skillId === validSkillId)).toBe(true);
   });
 
-  it('re-verifies skill via self-attestation and full challenge pass (BR-228, BR-229)', async () => {
+  it('re-verifies skill via self-attestation and refuses a claimed challenge pass (BR-228, BR-229)', async () => {
     // 1. Re-verify via self-attestation (0.5x credit BR-229)
     const selfRes = await app.inject({
       method: 'POST',
@@ -177,18 +177,14 @@ describe('Integration: Skill Decay & Freshness Tracking (F-123, BR-225..BR-232)'
     const selfBody = JSON.parse(selfRes.payload);
     expect(selfBody.freshness.verificationSource).toBe('self_attestation');
 
-    // 2. Re-verify via challenge (restores full 100 freshness BR-228)
+    // 2. A client cannot claim a challenge pass; only the server may record one
     const challengeRes = await app.inject({
       method: 'POST',
       url: `/api/v1/skills/${validSkillId}/reverify`,
       headers: { authorization: `Bearer ${candidateToken}` },
       payload: { source: 'challenge' },
     });
-    expect(challengeRes.statusCode).toBe(200);
-    const challengeBody = JSON.parse(challengeRes.payload);
-    expect(challengeBody.freshness.freshnessScore).toBe(100);
-    expect(challengeBody.freshness.freshnessBand).toBe('fresh');
-    expect(challengeBody.freshness.verificationSource).toBe('challenge');
+    expect(challengeRes.statusCode).toBe(400);
   });
 
   it('refuses the platform-wide freshness recomputation to anyone but a platform admin (G-04)', async () => {

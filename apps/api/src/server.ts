@@ -135,6 +135,8 @@ import {
   submitJobApplication,
   transitionApplicationState,
   applicationForCandidate,
+  assertRecipientAcceptsMessages,
+  isActiveApplication,
   Challenge,
   AssessmentSession,
   XpTransaction,
@@ -213,6 +215,9 @@ import {
   scanContentForAbuse,
   createModerationReport,
   assertModeratorAuthority,
+  assertNotOwnModerationCase,
+  assertMayDecideAppeal,
+  accountStatusAfterAppeal,
   transitionReportStatus,
   resolveModerationReport,
   createModerationAppeal,
@@ -247,6 +252,7 @@ import {
   EmploymentReference,
   createWorkHistory,
   verifyCorporateEmail,
+  resolveEmployerDomain,
   assertCorporateEmailEligible,
   assertEmailCodeIssuable,
   assertReferenceRequestAllowed,
@@ -2570,7 +2576,8 @@ export async function buildApp(
 
       return reply.status(200).send({
         message: 'Application status transitioned successfully.',
-        application: updated,
+        application:
+          isCandidateOwner && !isRecruiterForJob ? applicationForCandidate(updated) : updated,
       });
     }
   );
@@ -3483,12 +3490,23 @@ export async function buildApp(
         ((c.senderId === a.userId && c.recipientId === b.userId) ||
           (c.senderId === b.userId && c.recipientId === a.userId))
     );
-  const appliedToTeamOf = (candidate: Profile, member: Profile): boolean => {
+  const appliedToTeamOf = (candidate: Profile, member: Profile, openOnly = false): boolean => {
     const orgIds = orgIdsWhere(member.userId, 'review_candidates');
     if (orgIds.size === 0) return false;
     return (applicationsByCandidateId.get(candidate.id) || []).some((application) => {
+      if (openOnly && !isActiveApplication(application.status)) return false;
       const job = jobsById.get(application.jobId);
       return job !== undefined && orgIds.has(job.orgId);
+    });
+  };
+  // The recipient's "who can message me" choice (C1-01), read from the durable
+  // settings so another replica's change is seen.
+  const assertAcceptsMessagesFrom = async (sender: Profile, recipient: Profile): Promise<void> => {
+    assertRecipientAcceptsMessages({
+      preference: (await readSettings(recipient.userId))?.allowDirectMessages,
+      connected: isConnected(sender, recipient),
+      openApplication:
+        appliedToTeamOf(sender, recipient, true) || appliedToTeamOf(recipient, sender, true),
     });
   };
   const mayStartConversation = (a: Profile, b: Profile): boolean =>
@@ -3502,6 +3520,7 @@ export async function buildApp(
     dispatchJob,
     notificationFor,
     mayStartConversation,
+    assertAcceptsMessagesFrom,
     profilesById,
     profilesByUserId,
     notificationsByRecipientId,
@@ -4098,9 +4117,10 @@ export async function buildApp(
     // Evidence and applications are keyed by PROFILE id; collecting them by
     // user id exported nothing (gap G-20).
     const evidence = evidenceBySubjectId.get(profile.id) || [];
-    const applications = Array.from(applicationsById.values()).filter(
-      (a) => a.candidateId === profile.id
-    );
+    // The hiring team's private rejection note is never the candidate's (BR-19).
+    const applications = Array.from(applicationsById.values())
+      .filter((a) => a.candidateId === profile.id)
+      .map(applicationForCandidate);
     const workHistory = (verifiedWorkHistoriesByCandidateId.get(session.userId) || []).map(
       ({ clientRequestId: _key, ...rest }) => rest
     );
@@ -4742,6 +4762,11 @@ export async function buildApp(
       await persist({ kind: 'importBatchDelete', id: batch.id });
       imports += 1;
     }
+    // Finished jobs can still hold a reset token or work-email code, and the
+    // per-dispatch purge never runs on a quiet server (Q1-17).
+    await storage.jobs.purgeOlderThan(
+      new Date(Date.parse(nowIso) - JOB_RETENTION_MS).toISOString()
+    );
     return { resetTokens, imports };
   }
   app.decorate('runDueErasures', runDueErasures);
@@ -5639,6 +5664,24 @@ export async function buildApp(
     }
   };
 
+  /**
+   * Is this report about the person or their content? The appeal rule, without
+   * its platform-admin pass for jobs: a moderator is not on every hiring team.
+   */
+  const isModerationSubject = (report: ModerationReport, session: AuthPayload): boolean => {
+    if (report.targetType === 'job') {
+      const job = jobsById.get(report.targetId);
+      return !!job && memberMay(session.userId, job.orgId, 'manage_jobs');
+    }
+    if (report.targetType === 'user') {
+      return (
+        report.targetId === session.userId ||
+        profilesById.get(report.targetId)?.userId === session.userId
+      );
+    }
+    return mayAppealModerationDecision(report, session);
+  };
+
   app.get('/api/v1/moderation/reports/my', async (req: FastifyRequest, reply: FastifyReply) => {
     const session = extractUser(req);
     const myReports = Array.from(moderationReportsById.values()).filter(
@@ -5718,6 +5761,8 @@ export async function buildApp(
         throw new DomainError('NOT_FOUND', `Moderation report with ID "${id}" not found.`);
       }
 
+      assertModeratorAuthority(session.roles);
+      assertNotOwnModerationCase(report, session.userId, isModerationSubject(report, session));
       const updated = transitionReportStatus(report, input.status, {
         userId: session.userId,
         roles: session.roles,
@@ -5742,10 +5787,9 @@ export async function buildApp(
         throw new DomainError('NOT_FOUND', `Moderation report with ID "${id}" not found.`);
       }
 
-      // Nobody decides a report they filed themselves (security audit SEC-06).
-      if (report.reporterId === session.userId) {
-        throw new DomainError('FORBIDDEN', 'You cannot resolve a report you filed.');
-      }
+      // Nobody decides their own case (security audit SEC-06, Q1-04).
+      assertModeratorAuthority(session.roles);
+      assertNotOwnModerationCase(report, session.userId, isModerationSubject(report, session));
       // Suspending or banning a platform admin is a platform admin's decision,
       // never a moderator's (SEC-06: a moderator could lock every admin out).
       if (
@@ -5834,7 +5878,8 @@ export async function buildApp(
       // Apply side effects of enforcement
       if (resolved.actionTaken === 'user_suspended' && resolved.targetType === 'user') {
         const user = usersById.get(resolved.targetId);
-        if (user) {
+        // A suspension never softens a ban already in force.
+        if (user && user.status !== 'deactivated') {
           await persist({ kind: 'user', base: user, value: { ...user, status: 'suspended' } });
         }
       } else if (resolved.actionTaken === 'user_banned' && resolved.targetType === 'user') {
@@ -5927,6 +5972,18 @@ export async function buildApp(
         throw new DomainError('NOT_FOUND', `Appeal with ID "${id}" not found.`);
       }
 
+      assertModeratorAuthority(session.roles);
+      const decided = moderationReportsById.get(appeal.reportId);
+      if (decided) {
+        assertMayDecideAppeal({
+          report: decided,
+          appeal,
+          decision: input.decision,
+          reviewer: { userId: session.userId, roles: session.roles },
+          isSubject: isModerationSubject(decided, session),
+        });
+      }
+
       const reviewed = reviewModerationAppeal(appeal, input.decision, input.decisionNotes, {
         userId: session.userId,
         roles: session.roles,
@@ -5947,10 +6004,16 @@ export async function buildApp(
 
       if (reversed) {
         moderationReportsById.set(reversed.id, reversed);
-        if (reversed.targetType === 'user') {
+        // Only lifting a sanction changes the account, and only as far as the
+        // other sanctions still in force allow.
+        if (
+          reversed.targetType === 'user' &&
+          (original?.actionTaken === 'user_suspended' || original?.actionTaken === 'user_banned')
+        ) {
           const user = usersById.get(reversed.targetId);
           if (user) {
-            await persist({ kind: 'user', base: user, value: { ...user, status: 'active' } });
+            const status = accountStatusAfterAppeal(moderationReportsById.values(), user.id);
+            await persist({ kind: 'user', base: user, value: { ...user, status } });
           }
         }
       }
@@ -6156,13 +6219,8 @@ export async function buildApp(
         throw new DomainError('FORBIDDEN', 'Access denied to verify this work history record.');
       }
 
-      let companyDomain: string | undefined;
-      if (workHistory.companyId) {
-        const org = organizationsById.get(workHistory.companyId);
-        if (org?.website) {
-          companyDomain = org.website;
-        }
-      }
+      // Only a domain the employer's organization claims can attest (Q1-02).
+      const companyDomain = resolveEmployerDomain(workHistory, organizationsById.values());
 
       const email = body.corporateEmail.trim().toLowerCase();
 

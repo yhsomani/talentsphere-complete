@@ -6,6 +6,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import { buildApp } from '../../apps/api/src/server.js';
+import { addEmployers } from '../integration/employer.js';
 import { createSessionToken } from '../../packages/domain/src/index.js';
 import { DURABLE_ROUTES } from '../../apps/api/src/durability.js';
 
@@ -572,6 +573,7 @@ describe('SEC: a check-then-act write cannot be raced (optimistic concurrency)',
   afterAll(() => app.close());
 
   it('counts every evaluated wrong email code, however many arrive at once', async () => {
+    await addEmployers(app, { 'Acme Corp': 'acme-corp.io' });
     const cand = await register(app, 'racer@example.org');
     const wh = await call(app, 'POST', '/api/v1/candidates/work-history', cand.token, {
       companyName: 'Acme Corp',

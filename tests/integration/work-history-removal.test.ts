@@ -13,6 +13,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import { buildApp } from '../../apps/api/src/server.js';
+import { addEmployers } from './employer.js';
 import { createSessionToken } from '../../packages/domain/src/index.js';
 
 type Json = Record<string, any>;
@@ -102,6 +103,7 @@ describe('Removing a role from your work history', () => {
       RATE_LIMIT_MAX_REQUESTS: '100000',
       AUTH_RATE_LIMIT_MAX_REQUESTS: '1000',
     } as never);
+    await addEmployers(app, { Contoso: 'contoso.example', Northwind: 'northwind.example' });
     casey = await register(app, 'casey@example.org');
   });
   afterAll(() => app.close());

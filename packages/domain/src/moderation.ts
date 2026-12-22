@@ -231,6 +231,67 @@ export function assertModeratorAuthority(roles: string[]): void {
 }
 
 /**
+ * Nobody decides their own case (Q1-04): not a report they filed or that is
+ * about them or their content (`isSubject`, which the caller knows).
+ */
+export function assertNotOwnModerationCase(
+  report: ModerationReport,
+  actorId: string,
+  isSubject: boolean
+): void {
+  if (report.reporterId === actorId) {
+    throw new DomainError('FORBIDDEN', 'You cannot decide a report you filed.');
+  }
+  if (isSubject) {
+    throw new DomainError('FORBIDDEN', 'You cannot decide a report about you or your content.');
+  }
+}
+
+/**
+ * Who may decide an appeal, on top of the report rule: not the person who made
+ * the decision, not the appellant, and only a platform admin may lift a ban,
+ * which took two of them to impose (BR-068).
+ */
+export function assertMayDecideAppeal(params: {
+  report: ModerationReport;
+  appeal: ModerationAppeal;
+  decision: 'upheld' | 'denied';
+  reviewer: { userId: string; roles: string[] };
+  isSubject: boolean;
+}): void {
+  const { report, appeal, decision, reviewer } = params;
+  assertModeratorAuthority(reviewer.roles);
+  assertNotOwnModerationCase(report, reviewer.userId, params.isSubject);
+  if (appeal.appellantId === reviewer.userId) {
+    throw new DomainError('FORBIDDEN', 'You cannot decide your own appeal.');
+  }
+  if (report.resolvedBy === reviewer.userId) {
+    throw new DomainError('FORBIDDEN', 'Someone else must review an appeal of your decision.');
+  }
+  if (
+    decision === 'upheld' &&
+    report.actionTaken === 'user_banned' &&
+    !reviewer.roles.includes('platform_admin')
+  ) {
+    throw new DomainError('FORBIDDEN', 'Only a platform admin can lift a permanent ban.');
+  }
+}
+
+/** The account status the sanctions still in force on a user call for. */
+export function accountStatusAfterAppeal(
+  remaining: Iterable<ModerationReport>,
+  userId: string
+): 'active' | 'suspended' | 'deactivated' {
+  let status: 'active' | 'suspended' = 'active';
+  for (const r of remaining) {
+    if (r.targetType !== 'user' || r.targetId !== userId || r.status !== 'resolved') continue;
+    if (r.actionTaken === 'user_banned') return 'deactivated';
+    if (r.actionTaken === 'user_suspended') status = 'suspended';
+  }
+  return status;
+}
+
+/**
  * Transitions a moderation report status following canonical lifecycle (BR-34):
  * pending -> under_review -> resolved / dismissed.
  */

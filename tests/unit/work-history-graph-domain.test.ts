@@ -774,6 +774,7 @@ describe("A referee is never one of the candidate's own mailboxes (K-01)", () =>
       verifyCorporateEmail({
         workHistory: unverified,
         corporateEmail: 'me@x.io',
+        companyDomain: 'x.io',
         otherReferees: [{ refereeEmail: 'me+ref@x.io', status, requestedAt }],
         nowIso: fixedNow,
       });

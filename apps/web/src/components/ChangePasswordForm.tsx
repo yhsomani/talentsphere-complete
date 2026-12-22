@@ -30,7 +30,11 @@ export const ChangePasswordForm: React.FC = () => {
     else if (next === current) errors.next = 'Choose a password different from the current one.';
     if (confirm !== next) errors.confirm = 'The two new passwords do not match.';
     setFieldErrors(errors);
-    if (Object.keys(errors).length > 0) return;
+    if (Object.keys(errors).length > 0) {
+      const first = errors.current ? 'current' : errors.next ? 'new' : 'confirm';
+      document.getElementById(`password-${first}`)?.focus();
+      return;
+    }
 
     setBusy(true);
     try {
@@ -48,9 +52,13 @@ export const ChangePasswordForm: React.FC = () => {
         err instanceof ApiError
           ? (err.details as { field?: string } | undefined)?.field
           : undefined;
-      if (field === 'currentPassword') setFieldErrors({ current: errorMessage(err) });
-      else if (field === 'newPassword') setFieldErrors({ next: errorMessage(err) });
-      else setError(errorMessage(err));
+      if (field === 'currentPassword') {
+        setFieldErrors({ current: errorMessage(err) });
+        document.getElementById('password-current')?.focus();
+      } else if (field === 'newPassword') {
+        setFieldErrors({ next: errorMessage(err) });
+        document.getElementById('password-new')?.focus();
+      } else setError(errorMessage(err));
     } finally {
       setBusy(false);
     }
@@ -59,7 +67,7 @@ export const ChangePasswordForm: React.FC = () => {
   return (
     <form onSubmit={submit} noValidate data-testid="password-form" className="formcol">
       {done && (
-        <Notice tone="success" className="gap-below" data-testid="password-changed">
+        <Notice tone="success" takeFocus className="gap-below" data-testid="password-changed">
           Password changed. You have been signed out on every other device.
         </Notice>
       )}

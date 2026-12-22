@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { usePageMeta } from '../hooks/usePageMeta.js';
-import { apiJson, errorMessage } from '../lib/api.js';
+import { ApiError, apiJson, errorMessage } from '../lib/api.js';
 import { safeHref } from '../lib/format.js';
 import {
   Button,
@@ -35,6 +35,14 @@ const VISIBILITY_OPTIONS: ReadonlyArray<{ value: Visibility; label: string }> = 
   { value: 'private', label: 'Only me' },
 ];
 
+/** The API names the field it refused: mark that one and put the cursor there. */
+const FIELD_IDS: Record<string, string> = {
+  title: 'portfolio-title',
+  description: 'portfolio-description',
+  projectUrl: 'portfolio-project-url',
+  repoUrl: 'portfolio-repo-url',
+};
+
 const EMPTY_FORM = {
   title: '',
   description: '',
@@ -52,30 +60,41 @@ export const PortfolioPage: React.FC = () => {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [created, setCreated] = useState<string | null>(null);
+  const [fieldError, setFieldError] = useState<{ field: string; message: string } | null>(null);
+  const fieldMessage = (field: string) =>
+    fieldError?.field === field ? fieldError.message : undefined;
+
+  const load = useCallback(async () => {
+    try {
+      const { projects: list } = await apiJson<{ projects: PortfolioProject[] }>(
+        '/api/v1/portfolio/projects'
+      );
+      // The retry button is about to go: keep focus in the page.
+      if (document.activeElement?.closest('[data-testid="load-error-retry"]')) {
+        document.getElementById('main-content')?.focus();
+      }
+      setProjects(list);
+      setLoadError(null);
+    } catch (err) {
+      setLoadError(errorMessage(err));
+    }
+  }, []);
 
   useEffect(() => {
-    let active = true;
-    apiJson<{ projects: PortfolioProject[] }>('/api/v1/portfolio/projects')
-      .then(({ projects: list }) => {
-        if (active) setProjects(list);
-      })
-      .catch((err) => {
-        if (active) setLoadError(errorMessage(err));
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
+    void load();
+  }, [load]);
 
   const set = <K extends keyof typeof EMPTY_FORM>(key: K, value: (typeof EMPTY_FORM)[K]) => {
     setForm((current) => ({ ...current, [key]: value }));
     setCreated(null);
+    if (fieldError?.field === key) setFieldError(null);
   };
 
   const create = async (e: React.FormEvent) => {
     e.preventDefault();
     if (busy) return;
     setError(null);
+    setFieldError(null);
     setCreated(null);
     // Optional links are sent only when filled in, so the API's URL check
     // never sees an empty string.
@@ -98,6 +117,14 @@ export const PortfolioPage: React.FC = () => {
       setCreated(`Added “${project.title}”.`);
     } catch (err) {
       setError(errorMessage(err));
+      const issue =
+        err instanceof ApiError && Array.isArray(err.details)
+          ? (err.details[0] as { path?: string; message?: string } | undefined)
+          : undefined;
+      if (issue?.path && issue.message && FIELD_IDS[issue.path]) {
+        setFieldError({ field: issue.path, message: issue.message });
+        document.getElementById(FIELD_IDS[issue.path])?.focus();
+      }
     } finally {
       setBusy(false);
     }
@@ -113,7 +140,7 @@ export const PortfolioPage: React.FC = () => {
           <h2 id="portfolio-list-heading" className="sr-only">
             Your projects
           </h2>
-          {loadError && <LoadError message={loadError} />}
+          {loadError && <LoadError message={loadError} onRetry={load} />}
           {!loadError && projects === null && <Loading label="Loading your projects…" rows={1} />}
           {projects?.length === 0 && (
             <Empty as="h3" title="No projects yet" data-testid="portfolio-empty">
@@ -157,6 +184,7 @@ export const PortfolioPage: React.FC = () => {
           <h2 className="gap-below">Add a project</h2>
           <Input
             id="portfolio-title"
+            error={fieldMessage('title')}
             label="Project title"
             value={form.title}
             maxLength={200}
@@ -165,6 +193,7 @@ export const PortfolioPage: React.FC = () => {
           />
           <TextArea
             id="portfolio-description"
+            error={fieldMessage('description')}
             label="What you built and what you did"
             hint="At least 10 characters."
             value={form.description}
@@ -175,6 +204,7 @@ export const PortfolioPage: React.FC = () => {
           />
           <Input
             id="portfolio-project-url"
+            error={fieldMessage('projectUrl')}
             label="Live link"
             optional
             type="url"
@@ -184,6 +214,7 @@ export const PortfolioPage: React.FC = () => {
           />
           <Input
             id="portfolio-repo-url"
+            error={fieldMessage('repoUrl')}
             label="Repository link"
             optional
             type="url"
@@ -213,7 +244,7 @@ export const PortfolioPage: React.FC = () => {
             </Notice>
           )}
           {created && (
-            <Notice tone="success" className="gap-below" data-testid="portfolio-created">
+            <Notice tone="success" takeFocus className="gap-below" data-testid="portfolio-created">
               {created}
             </Notice>
           )}

@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { usePageMeta } from '../hooks/usePageMeta.js';
+import { useUnsavedChanges } from '../hooks/useUnsavedChanges.js';
 import { apiJson, errorMessage } from '../lib/api.js';
 import { useSession } from '../lib/SessionContext.js';
 import {
@@ -22,11 +23,12 @@ type Digest = 'realtime' | 'daily' | 'weekly' | 'none';
 // The preference fields the account settings API accepts. The stored BYO AI key
 // and two-factor are left out on purpose: a key needs encrypted secret storage,
 // and two-factor changes how people sign in, so each belongs to its own flow.
-// Only controls the product acts on are shown (C-29): profile visibility, email
-// and activity display, and connection requests. Theme, language, time zone,
-// direct-message rules, search indexing, push, marketing and summary emails,
-// activity emails and AI consent are not acted on yet, so they are not offered;
-// their saved values still round-trip untouched (the form sends only changes).
+// Only controls the product acts on are shown (C-29): profile visibility,
+// connection requests and who can send messages. Email and activity display are
+// read only by parked features (apps/api/src/parked.ts); theme, language, time
+// zone, search indexing, push, marketing and summary emails, activity emails
+// and AI consent are not acted on either. None of these are offered, and their
+// saved values round-trip untouched (the form sends only changes).
 interface Preferences {
   theme: Theme;
   language: string;
@@ -68,6 +70,18 @@ const VISIBILITY_OPTIONS: ReadonlyArray<{ value: Visibility; label: string }> = 
   { value: 'private', label: 'Only me' },
 ];
 
+// Nobody outside a connection or a job application can message anyone, so
+// "everyone" is described as what it allows. An open application overrides the
+// other two choices (assertRecipientAcceptsMessages, packages/domain).
+const MESSAGE_OPTIONS: ReadonlyArray<{ value: DirectMessages; label: string }> = [
+  { value: 'everyone', label: 'Connections and hiring contacts' },
+  { value: 'connections_only', label: 'Only people I am connected with' },
+  { value: 'none', label: 'Nobody' },
+];
+
+const MESSAGE_HINT =
+  'While a job application is open, the hiring team and the candidate can still message each other.';
+
 export const SettingsPage: React.FC = () => {
   usePageMeta('Settings', 'Choose who can see you and who can reach you on TalentSphere.');
   const session = useSession();
@@ -76,41 +90,47 @@ export const SettingsPage: React.FC = () => {
   const [draft, setDraft] = useState<Preferences | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    let active = true;
-    apiJson<{ settings: Preferences }>('/api/v1/settings')
-      .then(({ settings }) => {
-        if (!active) return;
-        setBaseline(settings);
-        setDraft(settings);
-      })
-      .catch((err) => {
-        if (active) setLoadError(errorMessage(err));
-      });
-    return () => {
-      active = false;
-    };
+  const load = useCallback(async () => {
+    try {
+      const { settings } = await apiJson<{ settings: Preferences }>('/api/v1/settings');
+      // The retry button is about to go: keep focus in the page.
+      if (document.activeElement?.closest('[data-testid="load-error-retry"]')) {
+        document.getElementById('main-content')?.focus();
+      }
+      setBaseline(settings);
+      setDraft(settings);
+      setLoadError(null);
+    } catch (err) {
+      setLoadError(errorMessage(err));
+    }
   }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const dirty = !!baseline && !!draft && PREFERENCE_KEYS.some((k) => draft[k] !== baseline[k]);
+  useUnsavedChanges(dirty);
 
   const update = <K extends keyof Preferences>(key: K, value: Preferences[K]) => {
     setDraft((current) => (current ? { ...current, [key]: value } : current));
-    setSaved(false);
+    setSaved(null);
   };
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     if (busy || !baseline || !draft) return;
     setError(null);
-    setSaved(false);
+    setSaved(null);
     // Send only what changed, so a stale tab cannot overwrite other settings.
     const changes = Object.fromEntries(
       PREFERENCE_KEYS.filter((key) => draft[key] !== baseline[key]).map((key) => [key, draft[key]])
     );
     if (Object.keys(changes).length === 0) {
-      setSaved(true);
+      setSaved('No changes to save.');
       return;
     }
     setBusy(true);
@@ -120,7 +140,7 @@ export const SettingsPage: React.FC = () => {
         body: JSON.stringify(changes),
       });
       setBaseline(settings);
-      setSaved(true);
+      setSaved('Settings saved.');
     } catch (err) {
       setError(errorMessage(err));
       return;
@@ -135,7 +155,7 @@ export const SettingsPage: React.FC = () => {
   if (loadError) {
     return (
       <Page title="Settings">
-        <LoadError message={loadError} data-testid="settings-load-error" />
+        <LoadError message={loadError} onRetry={load} data-testid="settings-load-error" />
       </Page>
     );
   }
@@ -160,22 +180,19 @@ export const SettingsPage: React.FC = () => {
               data-testid="settings-visibility"
             />
             <Check
-              id="settings-show-email"
-              label="Show my email address on my profile"
-              checked={draft.showEmail}
-              onChange={(e) => update('showEmail', e.target.checked)}
-            />
-            <Check
-              id="settings-show-activity"
-              label="Show my activity"
-              checked={draft.showActivity}
-              onChange={(e) => update('showActivity', e.target.checked)}
-            />
-            <Check
               id="settings-allow-connections"
               label="Allow connection requests"
               checked={draft.allowConnectionRequests}
               onChange={(e) => update('allowConnectionRequests', e.target.checked)}
+            />
+            <Select
+              id="settings-direct-messages"
+              label="Who can send you messages"
+              value={draft.allowDirectMessages}
+              onChange={(e) => update('allowDirectMessages', e.target.value as DirectMessages)}
+              options={MESSAGE_OPTIONS}
+              hint={MESSAGE_HINT}
+              data-testid="settings-direct-messages"
             />
           </div>
           <div className="stack gap-above">
@@ -185,8 +202,8 @@ export const SettingsPage: React.FC = () => {
               </Notice>
             )}
             {saved && (
-              <Notice tone="success" data-testid="settings-saved">
-                Settings saved.
+              <Notice tone="success" takeFocus data-testid="settings-saved">
+                {saved}
               </Notice>
             )}
             <Button type="submit" variant="primary" loading={busy} data-testid="settings-save">

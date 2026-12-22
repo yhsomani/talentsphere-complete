@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { usePageMeta } from '../hooks/usePageMeta.js';
+import { useUnsavedChanges } from '../hooks/useUnsavedChanges.js';
 import { ApiError, apiJson, errorMessage } from '../lib/api.js';
 import { formatDateTime } from '../lib/format.js';
 import { createStableKeyer } from '../lib/idempotency.js';
@@ -12,6 +13,7 @@ import {
 import { NOTIFICATIONS_EVENT } from '../lib/notifications.js';
 import { useSession } from '../lib/SessionContext.js';
 import { Button, LoadError, Loading, Notice, Page, TextArea } from '../components/ui/index.js';
+import { SessionErrorNotice } from '../components/SessionErrorNotice.js';
 
 interface Conversation {
   thread: { id: string; subject?: string | null };
@@ -34,6 +36,10 @@ export const ConversationPage: React.FC = () => {
   // Until the session answers, "me" is unknown: every message would look like
   // someone else's, including the viewer's own. Wait instead of guessing.
   const sessionPending = session.status === 'loading';
+  // A failed session check leaves "me" unknown too: then no message is claimed
+  // as either side's.
+  const meRef = useRef(me);
+  meRef.current = me;
   const [conversation, setConversation] = useState<Conversation | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   // A missing or foreign conversation will not appear on a second try.
@@ -41,6 +47,9 @@ export const ConversationPage: React.FC = () => {
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
+  // Messages that arrived since the last check, for the screen-reader announcement.
+  const [arrived, setArrived] = useState<ConversationMessage[]>([]);
+  const knownIds = useRef<Set<string> | null>(null);
   // A retried send (timeout after the server stored it) reuses its key and is
   // stored once; a new message — even with the same words — gets a new one.
   const keyer = useRef(createStableKeyer());
@@ -55,6 +64,12 @@ export const ConversationPage: React.FC = () => {
   const load = useCallback(async () => {
     try {
       const res = await apiJson<Conversation>(`/api/v1/threads/${encodeURIComponent(id)}`);
+      const known = knownIds.current;
+      const fresh = known
+        ? res.messages.filter((m) => !known.has(m.id) && m.senderId !== meRef.current)
+        : [];
+      knownIds.current = new Set(res.messages.map((m) => m.id));
+      if (fresh.length > 0) setArrived(fresh);
       setConversation(res);
       setLoadError(null);
       setLoadErrorFinal(false);
@@ -71,6 +86,8 @@ export const ConversationPage: React.FC = () => {
 
   useEffect(() => {
     scrolledOnce.current = false;
+    knownIds.current = null;
+    setArrived([]);
     void load();
     const onFocus = () => void load();
     window.addEventListener('focus', onFocus);
@@ -93,7 +110,8 @@ export const ConversationPage: React.FC = () => {
 
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
-    const content = draft.trim();
+    const sent = draft;
+    const content = sent.trim();
     if (!content || sending) return;
     setSending(true);
     setSendError(null);
@@ -106,7 +124,10 @@ export const ConversationPage: React.FC = () => {
         }),
       });
       sentCount.current += 1;
-      setDraft('');
+      // Keep whatever was typed while this message was on its way.
+      setDraft((current) =>
+        current.startsWith(sent) ? current.slice(sent.length).trimStart() : current
+      );
       await load();
       lastMessageRef.current?.scrollIntoView({ block: 'nearest' });
     } catch (err) {
@@ -115,6 +136,13 @@ export const ConversationPage: React.FC = () => {
       setSending(false);
     }
   };
+
+  useUnsavedChanges(draft.trim().length > 0);
+
+  // A failed check over a conversation already on screen is not an alarm: the
+  // next one runs in a few seconds.
+  const stale = conversation !== null && loadError !== null && !loadErrorFinal;
+  const lastArrived = arrived.at(-1);
 
   const nameOf = (profileId: string) =>
     profileId === me
@@ -128,12 +156,13 @@ export const ConversationPage: React.FC = () => {
       lead={conversation?.thread.subject ?? undefined}
       back={{ to: '/messages', label: 'All messages' }}
     >
-      {loadError && (
+      {session.status === 'error' && <SessionErrorNotice />}
+      {loadError && !stale && (
         <LoadError
           message={loadError}
           data-testid="conversation-error"
           retryable={!loadErrorFinal}
-          onRetry={() => void load()}
+          onRetry={load}
         />
       )}
       {!loadError && (conversation === null || sessionPending) && (
@@ -151,7 +180,7 @@ export const ConversationPage: React.FC = () => {
                   key={m.id}
                   ref={index === conversation.messages.length - 1 ? lastMessageRef : undefined}
                   data-testid={`message-${m.id}`}
-                  data-mine={m.senderId === me}
+                  data-mine={me !== undefined && m.senderId === me}
                 >
                   <div className="talk__who">
                     <strong>{nameOf(m.senderId)}</strong>
@@ -162,6 +191,23 @@ export const ConversationPage: React.FC = () => {
               ))}
             </ol>
           )}
+
+          <p role="status" className="sr-only" data-testid="conversation-announce">
+            {lastArrived && (
+              <span key={lastArrived.id}>
+                {arrived.length > 1
+                  ? `${arrived.length} new messages.`
+                  : `New message from ${nameOf(lastArrived.senderId)}: ${lastArrived.content}`}
+              </span>
+            )}
+          </p>
+          <div role="status">
+            {stale && (
+              <p className="small muted" data-testid="conversation-stale">
+                Could not check for new messages. Trying again shortly.
+              </p>
+            )}
+          </div>
 
           <form
             onSubmit={send}
@@ -192,7 +238,8 @@ export const ConversationPage: React.FC = () => {
               type="submit"
               variant="primary"
               loading={sending}
-              disabled={draft.trim().length === 0}
+              // Not natively disabled: emptying the box after a send would drop focus.
+              aria-disabled={sending || draft.trim().length === 0 || undefined}
               data-testid="message-send"
             >
               {sending ? 'Sending…' : 'Send'}

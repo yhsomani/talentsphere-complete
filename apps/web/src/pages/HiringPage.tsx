@@ -26,6 +26,7 @@ import {
   Select,
   TextArea,
 } from '../components/ui/index.js';
+import { useAction } from '../hooks/useAction.js';
 
 interface Organization {
   id: string;
@@ -74,14 +75,21 @@ const CreateOrganization: React.FC<{ onCreated: () => Promise<void> }> = ({ onCr
   const [description, setDescription] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [fieldError, setFieldError] = useState<{ id: string; message: string } | null>(null);
+
+  const invalid = (id: string, message: string) => {
+    setFieldError({ id, message });
+    document.getElementById(id)?.focus();
+  };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (busy) return;
+    setFieldError(null);
     setError(null);
     const finalSlug = slug || slugify(name);
     if (name.trim().length < 2 || finalSlug.length < 2) {
-      setError('Enter your company name.');
+      invalid('org-name', 'Enter your company name.');
       return;
     }
     setBusy(true);
@@ -97,12 +105,12 @@ const CreateOrganization: React.FC<{ onCreated: () => Promise<void> }> = ({ onCr
       });
       await onCreated();
     } catch (err) {
-      setError(
-        err instanceof ApiError && err.status === 409
-          ? `The handle “${finalSlug}” is already taken. Choose another.`
-          : errorMessage(err)
-      );
-      if (err instanceof ApiError && err.status === 409) setSlugEdited(true);
+      if (err instanceof ApiError && err.status === 409) {
+        setSlugEdited(true);
+        invalid('org-slug', `The handle “${finalSlug}” is already taken. Choose another.`);
+      } else {
+        setError(errorMessage(err));
+      }
     } finally {
       setBusy(false);
     }
@@ -125,6 +133,7 @@ const CreateOrganization: React.FC<{ onCreated: () => Promise<void> }> = ({ onCr
             setName(e.target.value);
             if (!slugEdited) setSlug(slugify(e.target.value));
           }}
+          error={fieldError?.id === 'org-name' ? fieldError.message : undefined}
           data-testid="org-name"
         />
         <Input
@@ -136,6 +145,7 @@ const CreateOrganization: React.FC<{ onCreated: () => Promise<void> }> = ({ onCr
             setSlugEdited(true);
             setSlug(slugify(e.target.value));
           }}
+          error={fieldError?.id === 'org-slug' ? fieldError.message : undefined}
           data-testid="org-slug"
         />
         <Input
@@ -171,7 +181,8 @@ const CreateOrganization: React.FC<{ onCreated: () => Promise<void> }> = ({ onCr
 const JobForm: React.FC<{
   orgId: string;
   skills: Skill[];
-  onClose: () => void;
+  /** `notice` says what now exists, or is null when nothing was saved. */
+  onClose: (notice: string | null) => void;
   onSaved: () => Promise<void>;
 }> = ({ orgId, skills, onClose, onSaved }) => {
   const [title, setTitle] = useState('');
@@ -187,38 +198,63 @@ const JobForm: React.FC<{
   const [publishNow, setPublishNow] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [fieldError, setFieldError] = useState<{ id: string; message: string } | null>(null);
   const inFlight = useRef(false);
   // The job this form already created. If publishing failed after the create
   // succeeded, a retry publishes that draft instead of creating a second job
-  // (audit FE-04).
-  const createdJobId = useRef<string | null>(null);
+  // (audit FE-04). No route edits a job, so the fields are locked from then on:
+  // a later change would be silently lost.
+  const [draftId, setDraftId] = useState<string | null>(null);
+  const draftNotice = `“${title.trim()}” is saved as a draft. It is not published.`;
+  const close = () => onClose(draftId ? draftNotice : null);
+  const dirty =
+    !draftId &&
+    (Boolean(title || location || description || salaryMin || salaryMax || experienceLevel) ||
+      skillIds.length > 0 ||
+      workMode !== 'remote' ||
+      jobType !== 'full_time' ||
+      currency !== 'USD' ||
+      !publishNow);
+  const errorFor = (id: string) => (fieldError?.id === id ? fieldError.message : undefined);
+  const invalid = (id: string, message: string) => {
+    setFieldError({ id, message });
+    document.getElementById(id)?.focus();
+  };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (inFlight.current) return;
     setError(null);
-    if (title.trim().length < 3) return setError('Give the job a title of at least 3 characters.');
+    setFieldError(null);
+    if (title.trim().length < 3)
+      return invalid('job-title', 'Give the job a title of at least 3 characters.');
     if (location.trim().length < 2)
-      return setError('Add a location (a city, a region or “Remote”).');
+      return invalid('job-location', 'Add a location (a city, a region or “Remote”).');
     if (description.trim().length < 10)
-      return setError('Describe the role in at least a sentence.');
+      return invalid('job-description', 'Describe the role in at least a sentence.');
     const min = salaryMin ? Math.round(Number(salaryMin) * 100) : undefined;
     const max = salaryMax ? Math.round(Number(salaryMax) * 100) : undefined;
     if ((min === undefined) !== (max === undefined)) {
-      return setError('Give both ends of the salary range, or leave both empty.');
+      return invalid(
+        min === undefined ? 'job-salary-min' : 'job-salary-max',
+        'Give both ends of the salary range, or leave both empty.'
+      );
     }
     if (
       min !== undefined &&
       max !== undefined &&
       (Number.isNaN(min) || Number.isNaN(max) || min < 0 || max < min)
     ) {
-      return setError('The salary range must be two positive numbers, lowest first.');
+      return invalid(
+        min < 0 ? 'job-salary-min' : 'job-salary-max',
+        'The salary range must be two positive numbers, lowest first.'
+      );
     }
 
     inFlight.current = true;
     setBusy(true);
+    let jobId = draftId;
     try {
-      let jobId = createdJobId.current;
       if (!jobId) {
         const created = await apiJson<{ job: Job }>('/api/v1/jobs', {
           method: 'POST',
@@ -237,7 +273,6 @@ const JobForm: React.FC<{
           }),
         });
         jobId = created.job.id;
-        createdJobId.current = jobId;
       }
       if (publishNow) {
         await apiJson(`/api/v1/jobs/${jobId}/status`, {
@@ -249,8 +284,9 @@ const JobForm: React.FC<{
         });
       }
       await onSaved();
-      onClose();
+      onClose(publishNow ? `“${title.trim()}” is published.` : draftNotice);
     } catch (err) {
+      setDraftId(jobId);
       setError(errorMessage(err));
       // A draft may exist now; refresh so the list is truthful either way.
       await onSaved().catch(() => undefined);
@@ -261,135 +297,143 @@ const JobForm: React.FC<{
   };
 
   return (
-    <Modal isOpen onClose={onClose} busy={busy} title="Post a job" wide>
+    <Modal isOpen onClose={close} busy={busy} dirty={dirty} title="Post a job" wide>
       <form onSubmit={submit} data-testid="job-form" noValidate>
-        <Input
-          id="job-title"
-          label="Job title"
-          required
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          data-testid="job-title"
-        />
-        <Input
-          id="job-location"
-          label="Location"
-          required
-          hint="A city, a region, or “Remote”."
-          value={location}
-          onChange={(e) => setLocation(e.target.value)}
-          data-testid="job-location"
-        />
-        <div className="fields fields--3">
-          <Select
-            id="job-work-mode"
-            label="Work mode"
-            value={workMode}
-            onChange={(e) => setWorkMode(e.target.value)}
-            options={WORK_MODES}
+        <fieldset disabled={draftId !== null}>
+          <Input
+            id="job-title"
+            label="Job title"
+            required
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            error={errorFor('job-title')}
+            data-testid="job-title"
           />
-          <Select
-            id="job-type"
-            label="Employment type"
-            value={jobType}
-            onChange={(e) => setJobType(e.target.value)}
-            options={JOB_TYPES}
+          <Input
+            id="job-location"
+            label="Location"
+            required
+            hint="A city, a region, or “Remote”."
+            value={location}
+            onChange={(e) => setLocation(e.target.value)}
+            error={errorFor('job-location')}
+            data-testid="job-location"
           />
-          <Select
-            id="job-experience"
-            label="Experience"
-            value={experienceLevel}
-            onChange={(e) => setExperienceLevel(e.target.value)}
-            options={[{ value: '', label: 'Not stated' }, ...EXPERIENCE_LEVEL_OPTIONS]}
-            data-testid="job-experience"
-          />
-        </div>
-        <TextArea
-          id="job-description"
-          label="Description"
-          required
-          rows={8}
-          maxLength={10000}
-          hint="What the person will do, what you need from them, and how you work."
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          data-testid="job-description"
-        />
-        <fieldset className="group">
-          <legend>
-            Yearly salary range <span className="field__optional">(optional)</span>
-          </legend>
           <div className="fields fields--3">
-            <Input
-              id="job-salary-min"
-              label="From"
-              type="number"
-              min={0}
-              inputMode="numeric"
-              value={salaryMin}
-              onChange={(e) => setSalaryMin(e.target.value)}
-            />
-            <Input
-              id="job-salary-max"
-              label="To"
-              type="number"
-              min={0}
-              inputMode="numeric"
-              value={salaryMax}
-              onChange={(e) => setSalaryMax(e.target.value)}
+            <Select
+              id="job-work-mode"
+              label="Work mode"
+              value={workMode}
+              onChange={(e) => setWorkMode(e.target.value)}
+              options={WORK_MODES}
             />
             <Select
-              id="job-currency"
-              label="Currency"
-              value={currency}
-              onChange={(e) => setCurrency(e.target.value)}
-              options={CURRENCIES}
+              id="job-type"
+              label="Employment type"
+              value={jobType}
+              onChange={(e) => setJobType(e.target.value)}
+              options={JOB_TYPES}
+            />
+            <Select
+              id="job-experience"
+              label="Experience"
+              value={experienceLevel}
+              onChange={(e) => setExperienceLevel(e.target.value)}
+              options={[{ value: '', label: 'Not stated' }, ...EXPERIENCE_LEVEL_OPTIONS]}
+              data-testid="job-experience"
+            />
+          </div>
+          <TextArea
+            id="job-description"
+            label="Description"
+            required
+            rows={8}
+            maxLength={10000}
+            hint="What the person will do, what you need from them, and how you work."
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            error={errorFor('job-description')}
+            data-testid="job-description"
+          />
+          <fieldset className="group">
+            <legend>
+              Yearly salary range <span className="field__optional">(optional)</span>
+            </legend>
+            <div className="fields fields--3">
+              <Input
+                id="job-salary-min"
+                label="From"
+                type="number"
+                min={0}
+                inputMode="numeric"
+                value={salaryMin}
+                onChange={(e) => setSalaryMin(e.target.value)}
+                error={errorFor('job-salary-min')}
+              />
+              <Input
+                id="job-salary-max"
+                label="To"
+                type="number"
+                min={0}
+                inputMode="numeric"
+                value={salaryMax}
+                onChange={(e) => setSalaryMax(e.target.value)}
+                error={errorFor('job-salary-max')}
+              />
+              <Select
+                id="job-currency"
+                label="Currency"
+                value={currency}
+                onChange={(e) => setCurrency(e.target.value)}
+                options={CURRENCIES}
+              />
+            </div>
+          </fieldset>
+          {skills.length > 0 && (
+            <fieldset className="group">
+              <legend>
+                Skills <span className="field__optional">(optional)</span>
+              </legend>
+              <div className="picks">
+                {skills.map((skill) => (
+                  <Check
+                    key={skill.id}
+                    label={skill.name}
+                    checked={skillIds.includes(skill.id)}
+                    onChange={(e) =>
+                      setSkillIds((current) =>
+                        e.target.checked
+                          ? [...current, skill.id]
+                          : current.filter((s) => s !== skill.id)
+                      )
+                    }
+                  />
+                ))}
+              </div>
+            </fieldset>
+          )}
+          <div className="group">
+            <Check
+              checked={publishNow}
+              onChange={(e) => setPublishNow(e.target.checked)}
+              data-testid="job-publish-now"
+              label="Publish now"
+              hint="Otherwise it is saved as a draft only your team can see."
             />
           </div>
         </fieldset>
-        {skills.length > 0 && (
-          <fieldset className="group">
-            <legend>
-              Skills <span className="field__optional">(optional)</span>
-            </legend>
-            <div className="picks">
-              {skills.map((skill) => (
-                <Check
-                  key={skill.id}
-                  label={skill.name}
-                  checked={skillIds.includes(skill.id)}
-                  onChange={(e) =>
-                    setSkillIds((current) =>
-                      e.target.checked
-                        ? [...current, skill.id]
-                        : current.filter((s) => s !== skill.id)
-                    )
-                  }
-                />
-              ))}
-            </div>
-          </fieldset>
-        )}
-        <div className="group">
-          <Check
-            checked={publishNow}
-            onChange={(e) => setPublishNow(e.target.checked)}
-            data-testid="job-publish-now"
-            label="Publish now"
-            hint="Otherwise it is saved as a draft only your team can see."
-          />
-        </div>
         {error && (
           <Notice tone="error" className="gap-below" data-testid="job-form-error">
             {error}
+            {draftId && ' The draft’s details can no longer be changed here.'}
           </Notice>
         )}
         <div className="cluster">
           <Button type="submit" variant="primary" loading={busy} data-testid="job-submit">
             {publishNow ? 'Publish job' : 'Save draft'}
           </Button>
-          <Button disabled={busy} onClick={onClose}>
-            Cancel
+          <Button disabled={busy} onClick={close}>
+            {draftId ? 'Keep as draft' : 'Cancel'}
           </Button>
         </div>
       </form>
@@ -404,10 +448,14 @@ export const HiringPage: React.FC = () => {
   const [orgs, setOrgs] = useState<Organization[] | null>(null);
   const [jobs, setJobs] = useState<Job[] | null>(null);
   const [skills, setSkills] = useState<Skill[]>([]);
-  const [error, setError] = useState<string | null>(null);
+  const [orgsError, setOrgsError] = useState<string | null>(null);
+  const [jobsError, setJobsError] = useState<string | null>(null);
   const [formOpen, setFormOpen] = useState(false);
-  const [statusBusy, setStatusBusy] = useState<string | null>(null);
+  const { run, isPending } = useAction();
   const [statusError, setStatusError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  // Only the latest jobs request may answer: a slow one for another company must not.
+  const jobsRequest = useRef(0);
 
   const selectedOrg = orgs?.find((o) => o.id === params.get('org')) ?? orgs?.[0];
   const selectedOrgId = selectedOrg?.id;
@@ -418,19 +466,22 @@ export const HiringPage: React.FC = () => {
     try {
       const res = await apiJson<{ organizations: Organization[] }>('/api/v1/organizations/mine');
       setOrgs(res.organizations);
-      setError(null);
+      setOrgsError(null);
     } catch (err) {
-      setError(errorMessage(err));
+      setOrgsError(errorMessage(err));
     }
   }, []);
 
   const loadJobs = useCallback(async () => {
     if (!selectedOrgId) return;
+    const request = ++jobsRequest.current;
     try {
       const res = await apiJson<{ jobs: Job[] }>(`/api/v1/organizations/${selectedOrgId}/jobs`);
+      if (request !== jobsRequest.current) return;
       setJobs(res.jobs);
+      setJobsError(null);
     } catch (err) {
-      setError(errorMessage(err));
+      if (request === jobsRequest.current) setJobsError(errorMessage(err));
     }
   }, [selectedOrgId]);
 
@@ -445,26 +496,30 @@ export const HiringPage: React.FC = () => {
     void loadJobs();
   }, [loadJobs]);
 
-  const changeStatus = async (job: Job, to: string): Promise<boolean> => {
-    if (statusBusy) return false;
-    setStatusBusy(job.id);
-    setStatusError(null);
-    try {
-      await apiJson(`/api/v1/jobs/${job.id}/status`, {
-        method: 'PATCH',
-        body: JSON.stringify({ status: to }),
-      });
-      await loadJobs();
-      return true;
-    } catch (err) {
-      setStatusError(`${job.title}: ${errorMessage(err)}`);
-      return false;
-    } finally {
-      setStatusBusy(null);
-    }
-  };
+  // One change at a time per job; other rows stay usable.
+  const changeStatus = (job: Job, to: string) =>
+    run(`job:${job.id}`, () =>
+      run(`job:${job.id}:${to}`, async () => {
+        setStatusError(null);
+        setNotice(null);
+        try {
+          await apiJson(`/api/v1/jobs/${job.id}/status`, {
+            method: 'PATCH',
+            body: JSON.stringify({ status: to }),
+          });
+          await loadJobs();
+          // In the same update as the notice, so the dialog's focus return
+          // runs first and the message keeps the focus.
+          if (to === 'closed') setClosing(null);
+          setNotice(`“${job.title}” is ${to}.`);
+        } catch (err) {
+          setStatusError(`${job.title}: ${errorMessage(err)}`);
+        }
+      })
+    );
   // Closing is permanent, so it is confirmed first (audit FE-06).
   const [closing, setClosing] = useState<Job | null>(null);
+  const closingBusy = closing !== null && isPending(`job:${closing.id}`);
 
   if (session.status === 'ready' && !session.isRecruiter) {
     return (
@@ -487,7 +542,14 @@ export const HiringPage: React.FC = () => {
       }
       actions={
         selectedOrg && mayManageJobs ? (
-          <Button variant="primary" onClick={() => setFormOpen(true)} data-testid="post-job-btn">
+          <Button
+            variant="primary"
+            onClick={() => {
+              setNotice(null);
+              setFormOpen(true);
+            }}
+            data-testid="post-job-btn"
+          >
             Post a job
           </Button>
         ) : undefined
@@ -501,6 +563,9 @@ export const HiringPage: React.FC = () => {
             value={selectedOrg?.id}
             onChange={(e) => {
               setJobs(null);
+              setJobsError(null);
+              setStatusError(null);
+              setNotice(null);
               setParams({ org: e.target.value });
             }}
             options={orgs.map((o) => ({ value: o.id, label: o.name }))}
@@ -509,7 +574,13 @@ export const HiringPage: React.FC = () => {
       )}
 
       <div className="stack gap-below">
-        {error && <LoadError message={error} />}
+        {orgsError && <LoadError message={orgsError} onRetry={loadOrgs} />}
+        {jobsError && <LoadError message={jobsError} onRetry={loadJobs} />}
+        {notice && (
+          <Notice tone="success" takeFocus data-testid="hiring-notice">
+            {notice}
+          </Notice>
+        )}
         {selectedOrg && !mayManageJobs && (
           <Notice tone="info" data-testid="hiring-role-notice">
             {mayReview
@@ -524,13 +595,14 @@ export const HiringPage: React.FC = () => {
         )}
       </div>
 
-      {!error && (orgs === null || (selectedOrg && jobs === null)) && (
+      {!orgsError && !jobsError && (orgs === null || (selectedOrg && jobs === null)) && (
         <Loading label="Loading your jobs…" />
       )}
       {orgs?.length === 0 && (
         <CreateOrganization
           onCreated={async () => {
             await loadOrgs();
+            setNotice('Your company is set up.');
             await session.refresh();
           }}
         />
@@ -554,6 +626,7 @@ export const HiringPage: React.FC = () => {
             );
             const newCount = counts.submitted ?? 0;
             const actions = JOB_ACTIONS.filter((a) => JOB_TRANSITIONS[job.status]?.includes(a.to));
+            const rowBusy = isPending(`job:${job.id}`);
             return (
               <li key={job.id} className="row postrow" data-testid={`hiring-job-${job.id}`}>
                 <div>
@@ -592,11 +665,14 @@ export const HiringPage: React.FC = () => {
                       key={a.to}
                       size="sm"
                       variant={a.to === 'published' ? 'primary' : 'quiet'}
-                      loading={statusBusy === job.id}
+                      loading={isPending(`job:${job.id}:${a.to}`)}
+                      disabled={rowBusy && !isPending(`job:${job.id}:${a.to}`)}
                       aria-label={`${a.label} ${job.title}`}
-                      onClick={() =>
-                        a.to === 'closed' ? setClosing(job) : void changeStatus(job, a.to)
-                      }
+                      onClick={() => {
+                        if (a.to !== 'closed') return void changeStatus(job, a.to);
+                        setStatusError(null);
+                        setClosing(job);
+                      }}
                       data-testid={`job-action-${a.to}-${job.id}`}
                     >
                       {a.label}
@@ -613,7 +689,10 @@ export const HiringPage: React.FC = () => {
         <JobForm
           orgId={selectedOrg.id}
           skills={skills}
-          onClose={() => setFormOpen(false)}
+          onClose={(saved) => {
+            setFormOpen(false);
+            setNotice(saved);
+          }}
           onSaved={loadJobs}
         />
       )}
@@ -621,7 +700,7 @@ export const HiringPage: React.FC = () => {
       <Modal
         isOpen={closing !== null}
         onClose={() => setClosing(null)}
-        busy={statusBusy !== null}
+        busy={closingBusy}
         title={`Close ${closing?.title ?? 'this job'}?`}
         description="A closed job stops taking applications and cannot be reopened. To stop applications for a while, pause it instead."
       >
@@ -634,15 +713,15 @@ export const HiringPage: React.FC = () => {
           <div className="cluster">
             <Button
               variant="danger"
-              loading={statusBusy !== null}
+              loading={closingBusy}
               data-testid="confirm-close-job"
-              onClick={async () => {
-                if (closing && (await changeStatus(closing, 'closed'))) setClosing(null);
+              onClick={() => {
+                if (closing) void changeStatus(closing, 'closed');
               }}
             >
               Close job
             </Button>
-            <Button disabled={statusBusy !== null} onClick={() => setClosing(null)}>
+            <Button disabled={closingBusy} onClick={() => setClosing(null)}>
               Cancel
             </Button>
           </div>

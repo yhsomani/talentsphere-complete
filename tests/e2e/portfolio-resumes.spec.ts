@@ -76,6 +76,11 @@ test.describe('E2E: Portfolio and resumes (F-26, F-13)', () => {
     expect((await download).suggestedFilename()).toBe(name);
 
     await row.getByRole('button', { name: `Delete ${name}` }).click();
+    // Deleting asks first; cancelling keeps the file.
+    await page.getByTestId('confirm-cancel').click();
+    await expect(row).toBeVisible();
+    await row.getByRole('button', { name: `Delete ${name}` }).click();
+    await page.getByTestId('confirm-accept').click();
     await expect(page.getByTestId('resume-file-done')).toContainText(`Deleted "${name}"`);
     await page.reload();
     await expect(page.getByTestId('resume-files').locator('li', { hasText: name })).toHaveCount(0);

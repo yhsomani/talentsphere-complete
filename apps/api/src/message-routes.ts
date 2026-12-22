@@ -41,6 +41,8 @@ export interface MessageRouteDeps {
     referenceId?: string;
   }): Notification | null;
   mayStartConversation(a: Profile, b: Profile): boolean;
+  /** Throws when the recipient's message preference refuses this sender. */
+  assertAcceptsMessagesFrom(sender: Profile, recipient: Profile): Promise<void>;
   profilesById: ReadonlyMap<string, Profile>;
   profilesByUserId: ReadonlyMap<string, Profile>;
   notificationsByRecipientId: ReadonlyMap<string, Notification[]>;
@@ -58,6 +60,7 @@ export function registerMessageRoutes(app: FastifyInstance, deps: MessageRouteDe
     dispatchJob,
     notificationFor,
     mayStartConversation,
+    assertAcceptsMessagesFrom,
     profilesById,
     profilesByUserId,
     notificationsByRecipientId,
@@ -185,6 +188,22 @@ export function registerMessageRoutes(app: FastifyInstance, deps: MessageRouteDe
       );
     }
 
+    // A retry of a message already stored is answered below, whatever the
+    // recipient has chosen since.
+    const replayed = () => {
+      const found = directThreadBetween(profile.id, recipientProfile.id);
+      return (
+        !!found &&
+        !!input.initialMessage &&
+        !!input.clientMessageId &&
+        messagesByClientMessageId.has(`${found.id}:${input.clientMessageId}`)
+      );
+    };
+    // Opening an existing conversation without writing sends nothing.
+    const sends = !!input.initialMessage || !directThreadBetween(profile.id, recipientProfile.id);
+    if (sends && !replayed()) await assertAcceptsMessagesFrom(profile, recipientProfile);
+
+    // Looked up after the await, so two concurrent starts share one thread.
     const existing = directThreadBetween(profile.id, recipientProfile.id);
     let thread: MessageThread;
     let newParticipants: ThreadParticipant[] | undefined;
@@ -314,7 +333,16 @@ export function registerMessageRoutes(app: FastifyInstance, deps: MessageRouteDe
 
       const input = SendMessageInputSchema.parse(req.body);
 
-      // ClientMessageId Deduplication (WF-10, WIT-010)
+      const recipientIds = participants.filter((p) => p.userId !== profile.id).map((p) => p.userId);
+      const replayKey = input.clientMessageId && `${thread.id}:${input.clientMessageId}`;
+      if (!replayKey || !messagesByClientMessageId.has(replayKey)) {
+        for (const recipientId of recipientIds) {
+          const recipient = profilesById.get(recipientId);
+          if (recipient) await assertAcceptsMessagesFrom(profile, recipient);
+        }
+      }
+
+      // ClientMessageId Deduplication (WF-10, WIT-010). Read after the await.
       if (input.clientMessageId) {
         const existing = messagesByClientMessageId.get(`${thread.id}:${input.clientMessageId}`);
         if (existing) {
@@ -331,7 +359,6 @@ export function registerMessageRoutes(app: FastifyInstance, deps: MessageRouteDe
         input.content,
         input.clientMessageId
       );
-      const recipientIds = participants.filter((p) => p.userId !== profile.id).map((p) => p.userId);
       await persist(
         {
           kind: 'messageThread',

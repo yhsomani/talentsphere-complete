@@ -8,7 +8,7 @@ import {
   notificationTarget,
   type AppNotification,
 } from '../lib/notifications.js';
-import { Button, Empty, LoadError, Loading, Page } from '../components/ui/index.js';
+import { Button, Empty, LoadError, Loading, Notice, Page } from '../components/ui/index.js';
 
 /**
  * What happened to you, newest first: application moves, new applicants for
@@ -19,6 +19,8 @@ export const NotificationsPage: React.FC = () => {
   const [items, setItems] = useState<AppNotification[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [markError, setMarkError] = useState<string | null>(null);
+  const [allMarked, setAllMarked] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -45,12 +47,15 @@ export const NotificationsPage: React.FC = () => {
   const markAll = async () => {
     if (busy) return;
     setBusy(true);
-    setError(null);
+    setMarkError(null);
+    setAllMarked(false);
     try {
       await markRead({ all: true });
+      setItems((current) => current?.map((x) => ({ ...x, isRead: true })) ?? null);
+      setAllMarked(true);
       await load();
     } catch (err) {
-      setError(errorMessage(err));
+      setMarkError(errorMessage(err));
     } finally {
       setBusy(false);
     }
@@ -89,7 +94,18 @@ export const NotificationsPage: React.FC = () => {
         ) : undefined
       }
     >
-      {error && <LoadError message={error} onRetry={() => void load()} />}
+      {error && <LoadError message={error} onRetry={load} />}
+      {markError && (
+        <Notice tone="error" data-testid="notifications-mark-error">
+          Could not mark them as read. {markError}
+        </Notice>
+      )}
+      {allMarked && unread === 0 && (
+        // The button that was pressed is gone, so the message takes focus.
+        <Notice tone="success" takeFocus data-testid="notifications-marked">
+          All notifications are marked as read.
+        </Notice>
+      )}
       {!error && items === null && (
         <Loading label="Loading notifications…" data-testid="notifications-loading" />
       )}

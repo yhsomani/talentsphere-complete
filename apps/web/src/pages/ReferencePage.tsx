@@ -1,9 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { useUnsavedChanges } from '../hooks/useUnsavedChanges.js';
 import { useParams } from 'react-router-dom';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { apiErrorFromResponse, requestFailureMessage } from '../lib/api.js';
 import { formatDate } from '../lib/format.js';
-import { Button, Loading, Notice, Page, TextArea } from '../components/ui/index.js';
+import { Button, ConfirmDialog, Loading, Notice, Page, TextArea } from '../components/ui/index.js';
 
 interface ReferenceRequest {
   id: string;
@@ -62,6 +63,20 @@ export const ReferencePage: React.FC = () => {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  // Questions left unanswered at the last attempt, by radio group name.
+  const [unanswered, setUnanswered] = useState<readonly string[]>([]);
+
+  useUnsavedChanges(
+    !done &&
+      loadState === 'ready' &&
+      (confirmTitle !== null ||
+        confirmDates !== null ||
+        Object.keys(ratings).length > 0 ||
+        notes.trim() !== '')
+  );
+
+  const answered = (name: string) => setUnanswered((u) => u.filter((n) => n !== name));
 
   useEffect(() => {
     if (!token) {
@@ -91,19 +106,34 @@ export const ReferencePage: React.FC = () => {
       .catch(() => setLoadState('unavailable'));
   }, [id, token, attempt]);
 
-  const submit = async (e: React.FormEvent) => {
+  // A reference cannot be taken back or changed, so it is checked first and
+  // then confirmed.
+  const review = (e: React.FormEvent) => {
     e.preventDefault();
     if (busy) return;
     setError(null);
-    if (confirmTitle === null || confirmDates === null) {
-      setError('Answer both questions about the role first.');
-      return;
-    }
     const missing = RATINGS.filter((r) => !r.optional && !ratings[r.key]);
-    if (missing.length > 0) {
-      setError(`Rate: ${missing.map((m) => m.label.toLowerCase()).join(', ')}.`);
+    const open = [
+      ...(confirmTitle === null ? ['confirm-title'] : []),
+      ...(confirmDates === null ? ['confirm-dates'] : []),
+      ...missing.map((r) => r.key),
+    ];
+    setUnanswered(open);
+    if (open.length === 0) {
+      setConfirming(true);
       return;
     }
+    setError(
+      confirmTitle === null || confirmDates === null
+        ? 'Answer both questions about the role first.'
+        : `Rate: ${missing.map((m) => m.label.toLowerCase()).join(', ')}.`
+    );
+    document.querySelector<HTMLInputElement>(`input[name="${open[0]}"]`)?.focus();
+  };
+
+  const submit = async () => {
+    if (busy) return;
+    setError(null);
     setBusy(true);
     try {
       let res: Response;
@@ -140,6 +170,7 @@ export const ReferencePage: React.FC = () => {
             : apiErrorFromResponse(res, body).message
         );
       }
+      setConfirming(false);
       setDone(true);
       // The link is single-use: drop the token from the address bar.
       window.history.replaceState(null, '', window.location.pathname);
@@ -150,15 +181,37 @@ export const ReferencePage: React.FC = () => {
     }
   };
 
+  const questionError = (name: string) =>
+    unanswered.includes(name) && (
+      <p className="field__error" id={`${name}-error`}>
+        Choose an answer.
+      </p>
+    );
+
+  const invalidProps = (name: string) =>
+    unanswered.includes(name) ? { 'aria-invalid': true, 'aria-describedby': `${name}-error` } : {};
+
   const yesNo = (name: string, value: boolean | null, set: (v: boolean) => void) => (
-    <div className="choices">
-      {[true, false].map((option) => (
-        <label key={String(option)} className="check">
-          <input type="radio" name={name} checked={value === option} onChange={() => set(option)} />
-          {option ? 'Yes' : 'No'}
-        </label>
-      ))}
-    </div>
+    <>
+      <div className="choices">
+        {[true, false].map((option) => (
+          <label key={String(option)} className="check">
+            <input
+              type="radio"
+              name={name}
+              checked={value === option}
+              onChange={() => {
+                set(option);
+                answered(name);
+              }}
+              {...invalidProps(name)}
+            />
+            {option ? 'Yes' : 'No'}
+          </label>
+        ))}
+      </div>
+      {questionError(name)}
+    </>
   );
 
   return (
@@ -173,7 +226,7 @@ export const ReferencePage: React.FC = () => {
       )}
 
       {done && (
-        <Notice tone="success" data-testid="reference-done">
+        <Notice tone="success" takeFocus data-testid="reference-done">
           Thank you. Your reference for {request?.candidateName} has been recorded.
         </Notice>
       )}
@@ -184,7 +237,15 @@ export const ReferencePage: React.FC = () => {
             We could not load this reference request right now. Your link has not been used; check
             your connection and try again.
           </p>
-          <Button size="sm" onClick={() => setAttempt((n) => n + 1)} data-testid="reference-retry">
+          <Button
+            size="sm"
+            onClick={() => {
+              // The button goes while the request loads again.
+              document.getElementById('main-content')?.focus();
+              setAttempt((n) => n + 1);
+            }}
+            data-testid="reference-retry"
+          >
             Try again
           </Button>
         </Notice>
@@ -197,7 +258,7 @@ export const ReferencePage: React.FC = () => {
             {request.relationship.replace('_', ' ')} at <strong>{request.companyName}</strong>. Your
             answers are shared with companies they apply to; they cannot edit them.
           </p>
-          <form onSubmit={submit} data-testid="reference-form">
+          <form onSubmit={review} data-testid="reference-form">
             <fieldset className="question">
               <legend>Was their title “{request.title}”?</legend>
               {yesNo('confirm-title', confirmTitle, setConfirmTitle)}
@@ -222,13 +283,18 @@ export const ReferencePage: React.FC = () => {
                         type="radio"
                         name={rating.key}
                         checked={ratings[rating.key] === n}
-                        onChange={() => setRatings((r) => ({ ...r, [rating.key]: n }))}
+                        onChange={() => {
+                          setRatings((r) => ({ ...r, [rating.key]: n }));
+                          answered(rating.key);
+                        }}
+                        {...invalidProps(rating.key)}
                         data-testid={`rating-${rating.key}-${n}`}
                       />
                       {SCALE_LABEL[n]}
                     </label>
                   ))}
                 </div>
+                {questionError(rating.key)}
               </fieldset>
             ))}
             <div className="question">
@@ -241,7 +307,7 @@ export const ReferencePage: React.FC = () => {
                 onChange={(e) => setNotes(e.target.value)}
               />
             </div>
-            {error && (
+            {error && !confirming && (
               <Notice tone="error" className="gap-below" data-testid="reference-error">
                 {error}
               </Notice>
@@ -250,6 +316,20 @@ export const ReferencePage: React.FC = () => {
               Submit reference
             </Button>
           </form>
+          <ConfirmDialog
+            isOpen={confirming}
+            title="Submit your reference?"
+            confirmLabel="Submit reference"
+            busy={busy}
+            error={error}
+            onConfirm={() => void submit()}
+            onClose={() => {
+              setConfirming(false);
+              setError(null);
+            }}
+          >
+            <p>This link works once. You cannot change your answers after you submit.</p>
+          </ConfirmDialog>
         </>
       )}
     </Page>

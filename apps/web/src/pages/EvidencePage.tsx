@@ -5,6 +5,8 @@ import { createStableKeyer } from '../lib/idempotency.js';
 import { formatDate } from '../lib/format.js';
 import { useSession } from '../lib/SessionContext.js';
 import { SessionErrorNotice } from '../components/SessionErrorNotice.js';
+import { useAction } from '../hooks/useAction.js';
+import { useUnsavedChanges } from '../hooks/useUnsavedChanges.js';
 import {
   Button,
   ButtonLink,
@@ -86,8 +88,15 @@ const EmailVerification: React.FC<{ item: WorkHistoryEntry; onChanged: () => Pro
     item.emailVerificationPending?.email ?? item.corporateEmail ?? ''
   );
   const [code, setCode] = useState('');
-  const [busy, setBusy] = useState(false);
+  const { run, isPending } = useAction();
+  const sending = isPending('send');
+  const confirming = isPending('confirm');
+  const busy = sending || confirming;
   const [error, setError] = useState<string | null>(null);
+  // What the server said about a code it took without verifying the role.
+  const [notVerified, setNotVerified] = useState<string | null>(null);
+  const [resent, setResent] = useState(false);
+  const [focusNext, setFocusNext] = useState<'code' | 'verified' | null>(null);
   const [newCodeLocked, setNewCodeLocked] = useState(false);
   // The address form starts closed: one open form per role card stacked
   // into a wall of inputs on a page with several roles (GAP-239).
@@ -110,10 +119,21 @@ const EmailVerification: React.FC<{ item: WorkHistoryEntry; onChanged: () => Pro
     setReturnFocus(false);
   }, [returnFocus, formOpen, openButtonId]);
 
+  // The form that was used is gone, so focus goes to what replaced it.
+  useEffect(() => {
+    if (!focusNext) return;
+    const target = document.getElementById(
+      focusNext === 'code' ? `verify-code-${item.id}` : `verify-done-${item.id}`
+    );
+    if (!target) return;
+    target.focus();
+    setFocusNext(null);
+  }, [focusNext, pending, item.emailVerifiedAt, item.id]);
+
   if (item.emailVerifiedAt) {
     return (
       <>
-        <p>
+        <p id={`verify-done-${item.id}`} tabIndex={-1}>
           <strong>Email verified</strong>
         </p>
         <p className="row__meta">{item.corporateEmail}</p>
@@ -121,46 +141,70 @@ const EmailVerification: React.FC<{ item: WorkHistoryEntry; onChanged: () => Pro
     );
   }
 
-  const send = async (address: string) => {
-    if (busy) return;
-    setError(null);
-    setBusy(true);
-    try {
-      await apiJson(`/api/v1/candidates/work-history/${item.id}/verify-email`, {
-        method: 'POST',
-        body: JSON.stringify({ corporateEmail: address }),
-      });
-      setNewCodeLocked(true);
-      await onChanged();
-    } catch (err) {
-      setError(errorMessage(err));
-    } finally {
-      setBusy(false);
-    }
-  };
+  const send = (address: string, again = false) =>
+    run('send', async () => {
+      setError(null);
+      setNotVerified(null);
+      setResent(false);
+      try {
+        await apiJson(`/api/v1/candidates/work-history/${item.id}/verify-email`, {
+          method: 'POST',
+          body: JSON.stringify({ corporateEmail: address }),
+        });
+        setNewCodeLocked(true);
+        await onChanged();
+        if (again) setResent(true);
+        else setFocusNext('code');
+      } catch (err) {
+        setError(errorMessage(err));
+      }
+    });
 
-  const confirm = async (e: React.FormEvent) => {
+  const confirm = (e: React.FormEvent) => {
     e.preventDefault();
-    if (busy || !pending) return;
-    setError(null);
-    setBusy(true);
-    try {
-      await apiJson(`/api/v1/candidates/work-history/${item.id}/verify-email`, {
-        method: 'POST',
-        body: JSON.stringify({ corporateEmail: pending.email, verificationCode: code.trim() }),
-      });
-      setCode('');
-      await onChanged();
-    } catch (err) {
-      setError(errorMessage(err));
-    } finally {
-      setBusy(false);
+    if (!pending) return;
+    if (!code.trim()) {
+      setError('Enter the 6-digit code from the email.');
+      document.getElementById(`verify-code-${item.id}`)?.focus();
+      return;
     }
+    void run('confirm', async () => {
+      setError(null);
+      setNotVerified(null);
+      try {
+        const res = await apiJson<{ workHistory?: WorkHistoryEntry; message?: string }>(
+          `/api/v1/candidates/work-history/${item.id}/verify-email`,
+          {
+            method: 'POST',
+            body: JSON.stringify({ corporateEmail: pending.email, verificationCode: code.trim() }),
+          }
+        );
+        setCode('');
+        await onChanged();
+        // The server decides what counts: an accepted code is not always a verified role.
+        if (res.workHistory && !res.workHistory.emailVerifiedAt) {
+          setNotVerified(
+            res.message ?? 'The code was accepted, but this role is not marked as verified.'
+          );
+        } else setFocusNext('verified');
+      } catch (err) {
+        setError(errorMessage(err));
+      }
+    });
   };
 
   return (
     <div className="stack--sm">
-      {error && <Notice tone="error">{error}</Notice>}
+      {error && (
+        <Notice tone="error" id={`verify-error-${item.id}`}>
+          {error}
+        </Notice>
+      )}
+      {notVerified && (
+        <Notice tone="warning" takeFocus data-testid={`verify-unverified-${item.id}`}>
+          {notVerified}
+        </Notice>
+      )}
       {pending ? (
         <form onSubmit={confirm} data-testid={`verify-code-form-${item.id}`}>
           <p className="gap-below">
@@ -179,6 +223,8 @@ const EmailVerification: React.FC<{ item: WorkHistoryEntry; onChanged: () => Pro
             maxLength={6}
             required
             value={code}
+            aria-invalid={Boolean(error)}
+            aria-describedby={error ? `verify-error-${item.id}` : undefined}
             onChange={(e) => setCode(e.target.value)}
             data-testid={`verify-code-input-${item.id}`}
           />
@@ -187,20 +233,27 @@ const EmailVerification: React.FC<{ item: WorkHistoryEntry; onChanged: () => Pro
               type="submit"
               size="sm"
               variant="primary"
-              loading={busy}
+              loading={confirming}
               data-testid={`verify-code-submit-${item.id}`}
             >
               Confirm email
             </Button>
             <Button
               size="sm"
-              disabled={busy || newCodeLocked}
-              onClick={() => void send(pending.email)}
+              loading={sending}
+              // aria-disabled, not disabled: the pressed button keeps focus.
+              {...(confirming || newCodeLocked ? { 'aria-disabled': true } : {})}
+              onClick={() => {
+                if (!busy && !newCodeLocked) void send(pending.email, true);
+              }}
               data-testid={`verify-code-new-${item.id}`}
             >
               Send a new code
             </Button>
           </div>
+          <p className={resent ? 'row__meta' : 'sr-only'} role="status">
+            {resent ? 'A new code is on its way.' : ''}
+          </p>
           {newCodeLocked && (
             <p className="row__meta gap-above" data-testid={`verify-code-new-wait-${item.id}`}>
               You can ask for a new code in a minute.
@@ -223,6 +276,8 @@ const EmailVerification: React.FC<{ item: WorkHistoryEntry; onChanged: () => Pro
             required
             autoFocus
             value={email}
+            aria-invalid={Boolean(error)}
+            aria-describedby={error ? `verify-error-${item.id}` : undefined}
             onChange={(e) => setEmail(e.target.value)}
             data-testid={`verify-email-input-${item.id}`}
           />
@@ -231,14 +286,14 @@ const EmailVerification: React.FC<{ item: WorkHistoryEntry; onChanged: () => Pro
               type="submit"
               size="sm"
               variant="primary"
-              loading={busy}
+              loading={sending}
               data-testid={`verify-email-send-${item.id}`}
             >
               Send code
             </Button>
             <Button
               size="sm"
-              disabled={busy}
+              disabled={sending}
               onClick={() => {
                 setError(null);
                 setFormOpen(false);
@@ -336,12 +391,20 @@ export const EvidencePage: React.FC = () => {
   const [isCurrent, setIsCurrent] = useState(false);
   const [email, setEmail] = useState('');
   const [addError, setAddError] = useState<string | null>(null);
+  const [addInvalid, setAddInvalid] = useState<string | null>(null);
+  const [added, setAdded] = useState<string | null>(null);
 
   const [refName, setRefName] = useState('');
   const [refEmail, setRefEmail] = useState('');
   const [refRole, setRefRole] = useState('manager');
   const [refError, setRefError] = useState<string | null>(null);
   const [refSuccess, setRefSuccess] = useState<string | null>(null);
+  const [refInvalid, setRefInvalid] = useState<string | null>(null);
+  const [refSent, setRefSent] = useState<string | null>(null);
+  // The dialog closes itself shortly after a request is sent. Held here so that
+  // closing or reopening it first cancels the timer.
+  const refTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(refTimer.current), []);
 
   const [removeTarget, setRemoveTarget] = useState<WorkHistoryEntry | null>(null);
   const [removeBusy, setRemoveBusy] = useState(false);
@@ -385,21 +448,95 @@ export const EvidencePage: React.FC = () => {
     setEmail('');
   };
 
+  const addDirty = Boolean(company || title || startDate || endDate || email || isCurrent);
+  const refDirty = Boolean(refName || refEmail) && !refSuccess;
+  useUnsavedChanges((isAddModalOpen && addDirty) || (isRefModalOpen && refDirty));
+
+  const openAdd = () => {
+    setRemoved(null);
+    setAdded(null);
+    setRefSent(null);
+    setAddError(null);
+    setAddInvalid(null);
+    setIsAddModalOpen(true);
+  };
+
+  const discardAdd = () => {
+    resetAddForm();
+    setIsAddModalOpen(false);
+  };
+
+  const resetRefForm = () => {
+    setRefName('');
+    setRefEmail('');
+    setRefRole('manager');
+  };
+
+  const openReference = (entryId: string) => {
+    window.clearTimeout(refTimer.current);
+    if (refSuccess) resetRefForm();
+    setRefError(null);
+    setRefInvalid(null);
+    setRefSuccess(null);
+    setRemoved(null);
+    setAdded(null);
+    setRefSent(null);
+    setSelectedEntryId(entryId);
+    setIsRefModalOpen(true);
+  };
+
+  const closeReference = () => {
+    window.clearTimeout(refTimer.current);
+    if (refSuccess) {
+      resetRefForm();
+      setRefSuccess(null);
+    }
+    setIsRefModalOpen(false);
+  };
+
+  // Escape, the backdrop or the X, after the person agreed to lose what they typed.
+  const discardReference = () => {
+    resetRefForm();
+    closeReference();
+  };
+
+  const failAdd = (field: string, message: string) => {
+    setAddInvalid(field);
+    setAddError(message);
+    document.getElementById(field)?.focus();
+  };
+
+  const failRef = (field: string, message: string) => {
+    setRefInvalid(field);
+    setRefError(message);
+    document.getElementById(field)?.focus();
+  };
+
+  const invalid = (field: string, current: string | null, errorId: string) =>
+    current === field ? { 'aria-invalid': true, 'aria-describedby': errorId } : {};
+
   const handleAddSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setAddError(null);
+    setAddInvalid(null);
 
     if (!company.trim() || !title.trim() || !startDate) {
-      setAddError('Please fill in the company, job title and start date.');
+      failAdd(
+        !company.trim() ? 'company-name' : !title.trim() ? 'job-title' : 'start-date',
+        'Please fill in the company, job title and start date.'
+      );
       return;
     }
     if (!isCurrent && endDate && new Date(endDate) < new Date(startDate)) {
-      setAddError('End date cannot be before the start date.');
+      failAdd('end-date', 'End date cannot be before the start date.');
       return;
     }
     const domain = email.includes('@') ? email.split('@')[1].toLowerCase() : '';
     if (domain && DISPOSABLE_DOMAINS.includes(domain)) {
-      setAddError('Disposable and temporary email addresses cannot verify employment.');
+      failAdd(
+        'corporate-email',
+        'Disposable and temporary email addresses cannot verify employment.'
+      );
       return;
     }
     // Re-entry guard in the handler itself — don't rely solely on the
@@ -444,6 +581,13 @@ export const EvidencePage: React.FC = () => {
       // Set after the refetch, never before: loadEntries clears stale notices
       // on success and would otherwise wipe this message unseen.
       if (verifyNotice) setNotice(verifyNotice);
+      else {
+        setAdded(
+          email.trim()
+            ? 'Role added. Enter the code we sent to your work email to confirm it.'
+            : 'Role added to your work history.'
+        );
+      }
     } catch (err) {
       setAddError(errorMessage(err));
     } finally {
@@ -453,16 +597,21 @@ export const EvidencePage: React.FC = () => {
 
   const handleReferenceSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    // Already sent: the dialog is about to close.
+    if (refSuccess) return;
     setRefError(null);
-    setRefSuccess(null);
+    setRefInvalid(null);
 
     if (!refName.trim() || !refEmail.trim()) {
-      setRefError("Please provide the person's name and email address.");
+      failRef(
+        !refName.trim() ? 'ref-name' : 'ref-email',
+        "Please provide the person's name and email address."
+      );
       return;
     }
     const domain = refEmail.split('@')[1]?.toLowerCase();
     if (domain && DISPOSABLE_DOMAINS.includes(domain)) {
-      setRefError('Disposable email addresses are not accepted for references.');
+      failRef('ref-email', 'Disposable email addresses are not accepted for references.');
       return;
     }
     if (!selectedEntryId) {
@@ -499,11 +648,11 @@ export const EvidencePage: React.FC = () => {
         `Request sent to ${payload.refereeEmail} (status: ${status}). They will get a private link to respond.`
       );
       await loadEntries();
-      setTimeout(() => {
+      setRefSent('Reference request sent. Their answer will show on the role.');
+      refTimer.current = window.setTimeout(() => {
         setIsRefModalOpen(false);
         setRefSuccess(null);
-        setRefName('');
-        setRefEmail('');
+        resetRefForm();
       }, 1500);
     } catch (err) {
       setRefError(errorMessage(err));
@@ -515,6 +664,8 @@ export const EvidencePage: React.FC = () => {
   const openRemove = (item: WorkHistoryEntry) => {
     setRemoveError(null);
     setRemoved(null);
+    setAdded(null);
+    setRefSent(null);
     setRemoveTarget(item);
   };
 
@@ -548,17 +699,10 @@ export const EvidencePage: React.FC = () => {
   return (
     <Page
       title="Work history"
-      lead="Each role starts as a claim. Confirm a work email at that employer, then ask a manager or colleague to vouch for you. Recruiters see how a role was verified, never your email address."
+      lead="Each role starts as a claim. Confirm a work email (for employers registered here with a website), then ask a manager or colleague to vouch for you. Recruiters see how a role was verified, never your email address."
       actions={
         <>
-          <Button
-            variant="primary"
-            data-testid="add-work-history-btn"
-            onClick={() => {
-              setRemoved(null);
-              setIsAddModalOpen(true);
-            }}
-          >
+          <Button variant="primary" data-testid="add-work-history-btn" onClick={openAdd}>
             Add a role
           </Button>
           <ButtonLink to="/import" data-testid="import-link">
@@ -569,15 +713,21 @@ export const EvidencePage: React.FC = () => {
     >
       <div className="stack">
         {loadError && (
-          <LoadError
-            message={loadError}
-            data-testid="evidence-load-error"
-            onRetry={() => void loadEntries()}
-          />
+          <LoadError message={loadError} data-testid="evidence-load-error" onRetry={loadEntries} />
         )}
         {notice && (
-          <Notice tone="error" data-testid="evidence-notice">
+          <Notice tone="error" takeFocus data-testid="evidence-notice">
             {notice}
+          </Notice>
+        )}
+        {added && (
+          <Notice tone="success" takeFocus data-testid="work-history-added">
+            {added}
+          </Notice>
+        )}
+        {refSent && (
+          <Notice tone="success" data-testid="ref-sent">
+            {refSent}
           </Notice>
         )}
         {removed && (
@@ -644,11 +794,7 @@ export const EvidencePage: React.FC = () => {
                             size="sm"
                             data-testid={`request-ref-${item.id}`}
                             aria-label={`Request a reference — ${item.companyName}`}
-                            onClick={() => {
-                              setRemoved(null);
-                              setSelectedEntryId(item.id);
-                              setIsRefModalOpen(true);
-                            }}
+                            onClick={() => openReference(item.id)}
                           >
                             Request a reference
                           </Button>
@@ -712,18 +858,20 @@ export const EvidencePage: React.FC = () => {
 
       <Modal
         isOpen={isAddModalOpen}
-        onClose={() => setIsAddModalOpen(false)}
+        onClose={discardAdd}
         busy={addSubmitting}
+        dirty={addDirty}
         title="Add a role"
       >
         <form onSubmit={handleAddSubmit} data-testid="add-employment-form" noValidate>
           {addError && (
-            <Notice tone="error" className="gap-below" data-testid="add-error">
+            <Notice tone="error" className="gap-below" id="add-error" data-testid="add-error">
               {addError}
             </Notice>
           )}
           <Input
             id="company-name"
+            {...invalid('company-name', addInvalid, 'add-error')}
             label="Company"
             required
             autoComplete="organization"
@@ -733,6 +881,7 @@ export const EvidencePage: React.FC = () => {
           />
           <Input
             id="job-title"
+            {...invalid('job-title', addInvalid, 'add-error')}
             label="Job title"
             required
             autoComplete="organization-title"
@@ -743,6 +892,7 @@ export const EvidencePage: React.FC = () => {
           <div className="fields fields--2">
             <Input
               id="start-date"
+              {...invalid('start-date', addInvalid, 'add-error')}
               type="date"
               label="Start date"
               required
@@ -752,6 +902,7 @@ export const EvidencePage: React.FC = () => {
             />
             <Input
               id="end-date"
+              {...invalid('end-date', addInvalid, 'add-error')}
               type="date"
               label="End date"
               disabled={isCurrent}
@@ -770,6 +921,7 @@ export const EvidencePage: React.FC = () => {
           </div>
           <Input
             id="corporate-email"
+            {...invalid('corporate-email', addInvalid, 'add-error')}
             type="email"
             label="Work email"
             optional
@@ -796,14 +948,15 @@ export const EvidencePage: React.FC = () => {
 
       <Modal
         isOpen={isRefModalOpen}
-        onClose={() => setIsRefModalOpen(false)}
+        onClose={discardReference}
         busy={refSubmitting}
+        dirty={refDirty}
         title="Request a reference"
         description="They receive a private link to confirm your role and dates and rate your work. You never see their answers before they are submitted."
       >
         <form onSubmit={handleReferenceSubmit} data-testid="request-reference-form" noValidate>
           {refError && (
-            <Notice tone="error" className="gap-below" data-testid="ref-error">
+            <Notice tone="error" className="gap-below" id="ref-error" data-testid="ref-error">
               {refError}
             </Notice>
           )}
@@ -814,6 +967,7 @@ export const EvidencePage: React.FC = () => {
           )}
           <Input
             id="ref-name"
+            {...invalid('ref-name', refInvalid, 'ref-error')}
             label="Their full name"
             required
             value={refName}
@@ -822,6 +976,7 @@ export const EvidencePage: React.FC = () => {
           />
           <Input
             id="ref-email"
+            {...invalid('ref-email', refInvalid, 'ref-error')}
             type="email"
             label="Their email"
             required
@@ -843,10 +998,11 @@ export const EvidencePage: React.FC = () => {
               variant="primary"
               data-testid="submit-reference-btn"
               loading={refSubmitting}
+              {...(refSuccess ? { 'aria-disabled': true } : {})}
             >
               {refSubmitting ? 'Sending…' : 'Send request'}
             </Button>
-            <Button disabled={refSubmitting} onClick={() => setIsRefModalOpen(false)}>
+            <Button disabled={refSubmitting} onClick={closeReference}>
               Cancel
             </Button>
           </div>

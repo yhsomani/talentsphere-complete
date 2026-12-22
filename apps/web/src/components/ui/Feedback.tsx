@@ -19,9 +19,12 @@ export const Notice: React.FC<NoticeProps> = ({
   ...props
 }) => {
   const ref = useRef<HTMLDivElement>(null);
+  // Keyed on the words, not on `children`: JSX children are a new object on
+  // every render and would pull focus back on each keystroke elsewhere.
+  const words = typeof props.children === 'string' ? props.children : null;
   useEffect(() => {
     if (takeFocus) ref.current?.focus();
-  }, [takeFocus, props.children]);
+  }, [takeFocus, words]);
   return (
     <div
       ref={ref}

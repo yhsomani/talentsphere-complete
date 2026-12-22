@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useAction } from '../hooks/useAction.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { apiJson, errorMessage } from '../lib/api.js';
 import {
@@ -27,6 +28,9 @@ interface CourseSummary {
   lessonCount: number;
 }
 
+/** A search runs once typing pauses, not on every key. */
+const SEARCH_PAUSE_MS = 300;
+
 const LEVEL_OPTIONS: ReadonlyArray<{ value: string; label: string }> = [
   { value: '', label: 'All levels' },
   { value: 'beginner', label: 'Beginner' },
@@ -40,45 +44,59 @@ export const LearningPage: React.FC = () => {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [level, setLevel] = useState('');
-  const [enrolling, setEnrolling] = useState<string | null>(null);
+  const [term, setTerm] = useState('');
+  const [fetching, setFetching] = useState(true);
+  const { run, isPending } = useAction();
+  const [enrolled, setEnrolled] = useState<ReadonlySet<string>>(() => new Set<string>());
   const [actionError, setActionError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
-    let active = true;
-    setLoadError(null);
+    const timer = window.setTimeout(() => setTerm(search.trim()), SEARCH_PAUSE_MS);
+    return () => window.clearTimeout(timer);
+  }, [search]);
+
+  // Only the newest request may answer: a slow earlier one is dropped.
+  const latest = useRef(0);
+  const load = useCallback(async () => {
+    const request = ++latest.current;
+    setFetching(true);
     const params = new URLSearchParams();
-    if (search.trim()) params.set('search', search.trim());
+    if (term) params.set('search', term);
     if (level) params.set('level', level);
     const query = params.toString();
-    apiJson<{ courses: CourseSummary[] }>(`/api/v1/courses${query ? `?${query}` : ''}`)
-      .then(({ courses: list }) => {
-        if (active) setCourses(list);
-      })
-      .catch((err) => {
-        if (active) setLoadError(errorMessage(err));
-      });
-    return () => {
-      active = false;
-    };
-  }, [search, level]);
-
-  const enroll = async (course: CourseSummary) => {
-    if (enrolling) return;
-    setActionError(null);
-    setNotice(null);
-    setEnrolling(course.id);
     try {
-      await apiJson(`/api/v1/courses/${course.id}/enroll`, { method: 'POST' });
-      setNotice(`You are enrolled in "${course.title}".`);
+      const { courses: list } = await apiJson<{ courses: CourseSummary[] }>(
+        `/api/v1/courses${query ? `?${query}` : ''}`
+      );
+      if (request !== latest.current) return;
+      setCourses(list);
+      setLoadError(null);
     } catch (err) {
-      setActionError(errorMessage(err));
+      if (request === latest.current) setLoadError(errorMessage(err));
     } finally {
-      setEnrolling(null);
+      if (request === latest.current) setFetching(false);
     }
-  };
+  }, [term, level]);
 
-  const filtered = Boolean(search.trim() || level);
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const enroll = (course: CourseSummary) =>
+    run(`enroll:${course.id}`, async () => {
+      setActionError(null);
+      setNotice(null);
+      try {
+        await apiJson(`/api/v1/courses/${course.id}/enroll`, { method: 'POST' });
+        setEnrolled((current) => new Set(current).add(course.id));
+        setNotice(`You are enrolled in "${course.title}".`);
+      } catch (err) {
+        setActionError(errorMessage(err));
+      }
+    });
+
+  const filtered = Boolean(term || level);
 
   return (
     <Page title="Learning" lead="Courses that build the skills employers ask for.">
@@ -112,8 +130,15 @@ export const LearningPage: React.FC = () => {
             {notice}
           </Notice>
         )}
-        {loadError && <LoadError message={loadError} />}
+        {loadError && <LoadError message={loadError} onRetry={load} />}
       </div>
+      <p className="row__meta" role="status" data-testid="learning-status">
+        {courses === null
+          ? ''
+          : fetching
+            ? 'Updating the list…'
+            : `${courses.length} ${courses.length === 1 ? 'course' : 'courses'}`}
+      </p>
       {!loadError && courses === null && <Loading label="Loading courses…" />}
       {courses?.length === 0 && (
         <Empty
@@ -127,7 +152,7 @@ export const LearningPage: React.FC = () => {
         </Empty>
       )}
 
-      <ul className="rows rows--bare" data-testid="learning-list">
+      <ul className="rows rows--bare" aria-busy={fetching || undefined} data-testid="learning-list">
         {courses?.map((course) => (
           <li key={course.id} className="row row--side">
             <div className="row__main">
@@ -151,12 +176,19 @@ export const LearningPage: React.FC = () => {
               </ButtonLink>
               <Button
                 size="sm"
-                loading={enrolling === course.id}
-                aria-label={`Enroll in ${course.title}`}
-                onClick={() => void enroll(course)}
+                loading={isPending(`enroll:${course.id}`)}
+                {...(enrolled.has(course.id) ? { 'aria-disabled': true } : {})}
+                aria-label={
+                  enrolled.has(course.id)
+                    ? `Enrolled in ${course.title}`
+                    : `Enroll in ${course.title}`
+                }
+                onClick={() => {
+                  if (!enrolled.has(course.id)) void enroll(course);
+                }}
                 data-testid="learning-enroll"
               >
-                Enroll
+                {enrolled.has(course.id) ? 'Enrolled' : 'Enroll'}
               </Button>
             </div>
           </li>

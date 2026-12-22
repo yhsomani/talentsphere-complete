@@ -20,11 +20,14 @@ export interface ApplicationDraftStore {
    * Writes the draft and appends its version snapshot atomically.
    * `previousVersion` is the version the caller read (null for a new draft);
    * a draft another writer has since created or advanced is a CONFLICT.
+   * `restart` reopens a submitted draft (ADR-051); without it a submitted
+   * draft is never written.
    */
   save(
     draft: ApplicationDraft,
     snapshot: ApplicationDraftVersion,
-    previousVersion: number | null
+    previousVersion: number | null,
+    restart?: boolean
   ): Promise<void>;
   /** Marks the draft submitted, if one exists and is still active. */
   markSubmitted(candidateId: string, jobId: string, updatedAt: string): Promise<void>;
@@ -173,7 +176,8 @@ export class PgApplicationDraftStore implements ApplicationDraftStore {
   async save(
     draft: ApplicationDraft,
     snapshot: ApplicationDraftVersion,
-    previousVersion: number | null
+    previousVersion: number | null,
+    restart = false
   ): Promise<void> {
     const client = await this.pool.connect();
     try {
@@ -212,8 +216,8 @@ export class PgApplicationDraftStore implements ApplicationDraftStore {
                    attached_evidence_ids = $7, step_index = $8, version = $9,
                    is_submitted = $10, updated_at = $11
                WHERE id = $1 AND candidate_id = $2 AND job_id = $3
-                 AND version = $12 AND is_submitted = false`,
-              [...values.slice(0, 10), draft.updatedAt, previousVersion]
+                 AND version = $12 AND (is_submitted = false OR $13::boolean)`,
+              [...values.slice(0, 10), draft.updatedAt, previousVersion, restart]
             );
       if (!written.rowCount) throw conflict();
       await client.query(

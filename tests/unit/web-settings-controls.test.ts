@@ -12,9 +12,8 @@ describe('Settings page controls (C-29)', () => {
   it('keeps the controls the product acts on', () => {
     for (const id of [
       'settings-visibility',
-      'settings-show-email',
-      'settings-show-activity',
       'settings-allow-connections',
+      'settings-direct-messages',
       'settings-save',
     ]) {
       expect(source).toContain(`"${id}"`);
@@ -26,7 +25,8 @@ describe('Settings page controls (C-29)', () => {
       'settings-theme',
       'settings-language',
       'settings-timezone',
-      'settings-direct-messages',
+      'settings-show-email',
+      'settings-show-activity',
       'settings-search-indexing',
       'settings-email-notifications',
       'settings-push-notifications',
@@ -44,7 +44,8 @@ describe('Settings page controls (C-29)', () => {
       'theme',
       'language',
       'timezone',
-      'allowDirectMessages',
+      'showEmail',
+      'showActivity',
       'searchEngineIndexing',
       'pushNotifications',
       'marketingEmails',

@@ -61,6 +61,9 @@ export const CredentialsSection: React.FC = () => {
           apiJson<{ proof: { proofHash: string } }>(`/api/v1/evidence/${e.id}/verify-public`)
         )
       );
+      if (document.activeElement?.closest('[data-testid="load-error-retry"]')) {
+        document.getElementById('main-content')?.focus();
+      }
       setCredentials([
         ...certs.certificates.map((c) => ({
           key: `cert-${c.id}`,
@@ -100,7 +103,7 @@ export const CredentialsSection: React.FC = () => {
       split
       data-testid="credentials"
     >
-      {error && <LoadError message={error} onRetry={() => void load()} />}
+      {error && <LoadError message={error} onRetry={load} />}
       {!error && credentials === null && <Loading label="Loading your credentials…" rows={1} />}
       {credentials?.length === 0 && (
         <p className="prose" data-testid="credentials-empty">

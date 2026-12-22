@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { usePageMeta } from '../hooks/usePageMeta.js';
+import { useUnsavedChanges } from '../hooks/useUnsavedChanges.js';
 import { ApiError, apiJson, errorMessage } from '../lib/api.js';
 import { useSession, type SessionProfile } from '../lib/SessionContext.js';
 import { SessionErrorNotice } from '../components/SessionErrorNotice.js';
@@ -34,16 +35,42 @@ const PRIVACY_HELP: Record<string, string> = {
   connections_only: 'Only your connections can see your profile.',
 };
 
+type ProfileForm = Pick<SessionProfile, 'privacy'> &
+  Record<'fullName' | 'headline' | 'bio' | 'location', string>;
+
+const EMPTY_PROFILE: ProfileForm = {
+  fullName: '',
+  headline: '',
+  bio: '',
+  location: '',
+  privacy: 'public',
+};
+
+const formOf = (p: SessionProfile): ProfileForm => ({
+  fullName: p.fullName ?? '',
+  headline: p.headline ?? '',
+  bio: p.bio ?? '',
+  location: p.location ?? '',
+  privacy: p.privacy,
+});
+
+/** A field the person has not touched follows the server; an edited one is theirs. */
+const merge = (draft: ProfileForm, seed: ProfileForm, next: ProfileForm): ProfileForm => ({
+  fullName: draft.fullName === seed.fullName ? next.fullName : draft.fullName,
+  headline: draft.headline === seed.headline ? next.headline : draft.headline,
+  bio: draft.bio === seed.bio ? next.bio : draft.bio,
+  location: draft.location === seed.location ? next.location : draft.location,
+  privacy: draft.privacy === seed.privacy ? next.privacy : draft.privacy,
+});
+
 export const ProfilePage: React.FC = () => {
   usePageMeta('Your profile', 'Edit what people see about you on TalentSphere.');
   const session = useSession();
   const navigate = useNavigate();
   const profile = session.profile;
-  const [fullName, setFullName] = useState('');
-  const [headline, setHeadline] = useState('');
-  const [bio, setBio] = useState('');
-  const [location, setLocation] = useState('');
-  const [privacy, setPrivacy] = useState<SessionProfile['privacy']>('public');
+  const [form, setForm] = useState<ProfileForm>(EMPTY_PROFILE);
+  const { fullName, headline, bio, location, privacy } = form;
+  const [nameError, setNameError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -59,15 +86,27 @@ export const ProfilePage: React.FC = () => {
     text: string;
   } | null>(null);
 
-  // Seed the form from the server's profile (and again if it reloads).
+  // Seed the form from the server's profile. The session is re-read on
+  // reconnect and when another tab signs in, so a reload must not overwrite
+  // what is being typed. A different account starts over.
+  const seed = useRef<{ userId: string; form: ProfileForm } | null>(null);
   useEffect(() => {
     if (!profile) return;
-    setFullName(profile.fullName ?? '');
-    setHeadline(profile.headline ?? '');
-    setBio(profile.bio ?? '');
-    setLocation(profile.location ?? '');
-    setPrivacy(profile.privacy);
+    const next = formOf(profile);
+    const previous = seed.current?.userId === profile.userId ? seed.current.form : null;
+    seed.current = { userId: profile.userId, form: next };
+    setForm((draft) => (previous ? merge(draft, previous, next) : next));
   }, [profile]);
+
+  const dirty =
+    !!profile &&
+    !session.isRestricted &&
+    (fullName.trim() !== (profile.fullName ?? '') ||
+      headline.trim() !== (profile.headline ?? '') ||
+      bio.trim() !== (profile.bio ?? '') ||
+      location.trim() !== (profile.location ?? '') ||
+      privacy !== profile.privacy);
+  useUnsavedChanges(dirty);
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -75,7 +114,8 @@ export const ProfilePage: React.FC = () => {
     setError(null);
     setSaved(false);
     if (fullName.trim().length < 2) {
-      setError('Your name needs at least 2 characters.');
+      setNameError('Your name needs at least 2 characters.');
+      document.getElementById('profile-name')?.focus();
       return;
     }
     // Send only what changed, so a stale tab cannot overwrite other fields.
@@ -182,10 +222,12 @@ export const ProfilePage: React.FC = () => {
   }
 
   const edit =
-    (set: (value: string) => void) =>
-    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-      set(e.target.value);
+    (key: keyof ProfileForm) =>
+    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+      const { value } = e.target;
+      setForm((current) => ({ ...current, [key]: value }));
       setSaved(false);
+      if (key === 'fullName') setNameError(null);
     };
 
   return (
@@ -207,7 +249,8 @@ export const ProfilePage: React.FC = () => {
                 required
                 autoComplete="name"
                 value={fullName}
-                onChange={edit(setFullName)}
+                onChange={edit('fullName')}
+                error={nameError ?? undefined}
                 data-testid="profile-name"
               />
               <Input
@@ -216,7 +259,7 @@ export const ProfilePage: React.FC = () => {
                 maxLength={160}
                 hint="One line about what you do, for example “Backend engineer focused on payments”. Shown next to your name."
                 value={headline}
-                onChange={edit(setHeadline)}
+                onChange={edit('headline')}
                 data-testid="profile-headline"
               />
               <Input
@@ -224,7 +267,7 @@ export const ProfilePage: React.FC = () => {
                 label="Location"
                 maxLength={100}
                 value={location}
-                onChange={edit(setLocation)}
+                onChange={edit('location')}
                 data-testid="profile-location"
               />
               <TextArea
@@ -233,17 +276,14 @@ export const ProfilePage: React.FC = () => {
                 maxLength={2000}
                 rows={5}
                 value={bio}
-                onChange={edit(setBio)}
+                onChange={edit('bio')}
                 data-testid="profile-bio"
               />
               <Select
                 id="profile-privacy"
                 label="Who can see your profile"
                 value={privacy}
-                onChange={(e) => {
-                  setPrivacy(e.target.value as SessionProfile['privacy']);
-                  setSaved(false);
-                }}
+                onChange={edit('privacy')}
                 options={PRIVACY_OPTIONS}
                 hint={PRIVACY_HELP[privacy]}
                 data-testid="profile-privacy"
@@ -254,7 +294,7 @@ export const ProfilePage: React.FC = () => {
                 </Notice>
               )}
               {saved && (
-                <Notice tone="success" className="gap-below" data-testid="profile-saved">
+                <Notice tone="success" takeFocus className="gap-below" data-testid="profile-saved">
                   Profile saved.
                 </Notice>
               )}
@@ -306,6 +346,7 @@ export const ProfilePage: React.FC = () => {
             {exportStatus && (
               <Notice
                 tone={exportStatus.tone}
+                takeFocus={exportStatus.tone === 'success'}
                 className="gap-below"
                 data-testid={exportStatus.tone === 'success' ? 'export-done' : 'export-error'}
               >

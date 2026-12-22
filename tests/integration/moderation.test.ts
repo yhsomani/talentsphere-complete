@@ -639,12 +639,12 @@ describe('Trust, Safety & Moderation Integration Tests (F-24, BR-34, BR-068, BR-
       expect(body.total).toBeGreaterThanOrEqual(1);
     });
 
-    it('moderator reviews and upholds appeal to reverse adverse sanction', async () => {
+    it('a second reviewer upholds appeal to reverse adverse sanction', async () => {
       const res = await app.inject({
         method: 'POST',
         url: `/api/v1/moderation/appeals/${appealId}/review`,
         headers: {
-          authorization: `Bearer ${moderatorToken}`,
+          authorization: `Bearer ${admin1Token}`,
         },
         payload: {
           decision: 'upheld',
@@ -656,7 +656,7 @@ describe('Trust, Safety & Moderation Integration Tests (F-24, BR-34, BR-068, BR-
       expect(res.statusCode).toBe(200);
       const body = JSON.parse(res.body);
       expect(body.appeal.status).toBe('upheld');
-      expect(body.appeal.reviewedBy).toBe(moderatorId);
+      expect(body.appeal.reviewedBy).toBe(admin1Id);
     });
   });
   describe('Abuse limits on scan and report submission', () => {

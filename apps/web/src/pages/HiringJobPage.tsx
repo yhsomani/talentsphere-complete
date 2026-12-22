@@ -13,6 +13,7 @@ import {
 import {
   Button,
   Claim,
+  ConfirmDialog,
   LoadError,
   Loading,
   Modal,
@@ -23,6 +24,7 @@ import {
   TextArea,
   TIER_MEANING,
 } from '../components/ui/index.js';
+import { useAction } from '../hooks/useAction.js';
 
 /** Pipeline moves offered to the hiring team, in the order they happen. */
 const STAGE_ACTIONS: ReadonlyArray<{ to: string; label: string }> = [
@@ -57,7 +59,11 @@ export const HiringJobPage: React.FC = () => {
   // A missing job, or one that belongs to another company, will not appear on a second try.
   const [errorFinal, setErrorFinal] = useState(false);
   const [filter, setFilter] = useState('active');
-  const [busyId, setBusyId] = useState<string | null>(null);
+  const { run, isPending } = useAction();
+  // What the last change did: in the applicant's card while it is shown.
+  const [notice, setNotice] = useState<{ id: string; text: string } | null>(null);
+  // Offer and hire cannot be moved back, so they are confirmed first.
+  const [confirming, setConfirming] = useState<{ applicant: Applicant; to: string } | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [rejecting, setRejecting] = useState<Applicant | null>(null);
   const [reason, setReason] = useState('');
@@ -99,30 +105,38 @@ export const HiringJobPage: React.FC = () => {
     void load();
   }, [load]);
 
-  const move = async (applicant: Applicant, targetState: string, why?: string) => {
-    if (busyId) return;
-    setBusyId(applicant.id);
-    setActionError(null);
-    try {
-      await apiJson(`/api/v1/applications/${applicant.id}/transition`, {
-        method: 'POST',
-        body: JSON.stringify({
-          applicationId: applicant.id,
-          targetState,
-          ...(why ? { reason: why } : {}),
-        }),
-      });
-      await load();
-      return true;
-    } catch (err) {
-      setActionError(`${applicant.candidate?.fullName ?? 'Applicant'}: ${errorMessage(err)}`);
-      // Another teammate may have moved them already: show server truth.
-      await load();
-      return false;
-    } finally {
-      setBusyId(null);
-    }
-  };
+  // One change at a time per applicant; other applicants stay usable.
+  const move = (applicant: Applicant, targetState: string, why?: string) =>
+    run(`app:${applicant.id}`, () =>
+      run(`app:${applicant.id}:${targetState}`, async () => {
+        setActionError(null);
+        setNotice(null);
+        const name = applicant.candidate?.fullName ?? 'Applicant';
+        try {
+          await apiJson(`/api/v1/applications/${applicant.id}/transition`, {
+            method: 'POST',
+            body: JSON.stringify({
+              applicationId: applicant.id,
+              targetState,
+              ...(why ? { reason: why } : {}),
+            }),
+          });
+          await load();
+          // In the same update as the notice, so the dialog's focus return
+          // runs first and the message keeps the focus.
+          setRejecting(null);
+          setConfirming(null);
+          setNotice({
+            id: applicant.id,
+            text: `${name} moved to “${applicationStatusLabel(targetState)}”.`,
+          });
+        } catch (err) {
+          setActionError(`${name}: ${errorMessage(err)}`);
+          // Another teammate may have moved them already: show server truth.
+          await load();
+        }
+      })
+    );
 
   // Starts the conversation with this applicant (or adds to the one that
   // exists — two people share one) and opens it.
@@ -149,23 +163,25 @@ export const HiringJobPage: React.FC = () => {
     }
   };
 
-  const changeJobStatus = async (to: string): Promise<boolean> => {
-    if (!job || busyId) return false;
-    setBusyId(job.id);
-    setActionError(null);
-    try {
-      await apiJson(`/api/v1/jobs/${job.id}/status`, {
-        method: 'PATCH',
-        body: JSON.stringify({ status: to }),
-      });
-      await load();
-      return true;
-    } catch (err) {
-      setActionError(errorMessage(err));
-      return false;
-    } finally {
-      setBusyId(null);
-    }
+  const changeJobStatus = async (to: string) => {
+    if (!job) return;
+    await run('job', () =>
+      run(`job:${to}`, async () => {
+        setActionError(null);
+        setNotice(null);
+        try {
+          await apiJson(`/api/v1/jobs/${job.id}/status`, {
+            method: 'PATCH',
+            body: JSON.stringify({ status: to }),
+          });
+          await load();
+          if (to === 'closed') setConfirmingClose(false);
+          setNotice({ id: job.id, text: `This job is ${to}.` });
+        } catch (err) {
+          setActionError(errorMessage(err));
+        }
+      })
+    );
   };
   // Closing is permanent (a closed job can only be archived), so it is
   // confirmed first, like rejecting an applicant (audit FE-06).
@@ -178,7 +194,7 @@ export const HiringJobPage: React.FC = () => {
           message={error}
           data-testid="hiring-job-error"
           retryable={!errorFinal}
-          onRetry={() => void load()}
+          onRetry={load}
         />
       </Page>
     );
@@ -188,6 +204,14 @@ export const HiringJobPage: React.FC = () => {
   const current = FILTERS.find((f) => f.key === filter) ?? FILTERS[0];
   const shown = applicants.filter((a) => current.statuses.includes(a.status));
   const jobActions = JOB_ACTIONS.filter((a) => JOB_TRANSITIONS[job.status]?.includes(a.to));
+  const rejectBusy = rejecting !== null && isPending(`app:${rejecting.id}`);
+  const confirmBusy = confirming !== null && isPending(`app:${confirming.applicant.id}`);
+  const noticeInCard = shown.some((a) => a.id === notice?.id);
+  const noticeBox = notice && (
+    <Notice tone="success" takeFocus className="gap-above gap-below" data-testid="pipeline-notice">
+      {notice.text}
+    </Notice>
+  );
 
   const card = (applicant: Applicant) => {
     const next = APPLICATION_TRANSITIONS[applicant.status] ?? [];
@@ -195,6 +219,7 @@ export const HiringJobPage: React.FC = () => {
     const canReject = next.includes('rejected');
     const summary = applicant.workHistorySummary;
     const isOpen = expanded === applicant.id;
+    const rowBusy = isPending(`app:${applicant.id}`);
     const name = applicant.candidate?.fullName ?? 'Candidate';
     return (
       <Claim
@@ -270,14 +295,23 @@ export const HiringJobPage: React.FC = () => {
           <p className="gap-above">Reason recorded: {applicant.rejectionReason}</p>
         )}
 
+        {notice?.id === applicant.id && noticeBox}
+
         <div className="cluster gap-above">
           {forward.map((stage) => (
             <Button
               key={stage.to}
               size="sm"
               variant="primary"
-              loading={busyId === applicant.id}
-              onClick={() => void move(applicant, stage.to)}
+              loading={isPending(`app:${applicant.id}:${stage.to}`)}
+              disabled={rowBusy && !isPending(`app:${applicant.id}:${stage.to}`)}
+              onClick={() => {
+                if (stage.to !== 'offered' && stage.to !== 'hired') {
+                  return void move(applicant, stage.to);
+                }
+                setActionError(null);
+                setConfirming({ applicant, to: stage.to });
+              }}
               data-testid={`move-${stage.to}-${applicant.id}`}
             >
               {stage.label}
@@ -299,8 +333,9 @@ export const HiringJobPage: React.FC = () => {
             <Button
               size="sm"
               variant="quiet"
-              disabled={busyId === applicant.id}
+              disabled={rowBusy}
               onClick={() => {
+                setActionError(null);
                 setReason('');
                 setRejecting(applicant);
               }}
@@ -333,17 +368,21 @@ export const HiringJobPage: React.FC = () => {
         <Button
           key={a.to}
           variant={a.to === 'published' ? 'primary' : 'secondary'}
-          loading={busyId === job.id}
-          onClick={() =>
-            a.to === 'closed' ? setConfirmingClose(true) : void changeJobStatus(a.to)
-          }
+          loading={isPending(`job:${a.to}`)}
+          disabled={isPending('job') && !isPending(`job:${a.to}`)}
+          onClick={() => {
+            if (a.to !== 'closed') return void changeJobStatus(a.to);
+            setActionError(null);
+            setConfirmingClose(true);
+          }}
           data-testid={`job-action-${a.to}`}
         >
           {a.label}
         </Button>
       ))}
     >
-      {actionError && !rejecting && !confirmingClose && (
+      {!noticeInCard && noticeBox}
+      {actionError && !rejecting && !confirming && !confirmingClose && (
         <Notice tone="error" className="gap-below" data-testid="pipeline-error">
           {actionError}
         </Notice>
@@ -357,7 +396,11 @@ export const HiringJobPage: React.FC = () => {
             key={f.key}
             type="button"
             aria-pressed={f.key === filter}
-            onClick={() => setFilter(f.key)}
+            onClick={() => {
+              // A message that changed place would take the focus from this button.
+              setNotice(null);
+              setFilter(f.key);
+            }}
             data-testid={`pipeline-filter-${f.key}`}
           >
             {f.label} ({applicants.filter((a) => f.statuses.includes(a.status)).length})
@@ -380,7 +423,8 @@ export const HiringJobPage: React.FC = () => {
       <Modal
         isOpen={rejecting !== null}
         onClose={() => setRejecting(null)}
-        busy={busyId !== null}
+        busy={rejectBusy}
+        dirty={reason.trim() !== ''}
         title={`Don’t move forward with ${rejecting?.candidate?.fullName ?? 'this applicant'}?`}
         description={`Their status becomes “${applicationStatusLabel('rejected')}”. This cannot be undone.`}
       >
@@ -402,26 +446,46 @@ export const HiringJobPage: React.FC = () => {
         <div className="cluster">
           <Button
             variant="danger"
-            loading={busyId !== null}
+            loading={rejectBusy}
             data-testid="confirm-reject"
-            onClick={async () => {
-              if (!rejecting) return;
-              const ok = await move(rejecting, 'rejected', reason.trim() || undefined);
-              if (ok) setRejecting(null);
+            onClick={() => {
+              if (rejecting) void move(rejecting, 'rejected', reason.trim() || undefined);
             }}
           >
             Don’t move forward
           </Button>
-          <Button disabled={busyId !== null} onClick={() => setRejecting(null)}>
+          <Button disabled={rejectBusy} onClick={() => setRejecting(null)}>
             Cancel
           </Button>
         </div>
       </Modal>
 
+      <ConfirmDialog
+        isOpen={confirming !== null}
+        title={
+          confirming?.to === 'hired'
+            ? `Mark ${confirming.applicant.candidate?.fullName ?? 'this applicant'} as hired?`
+            : `Make an offer to ${confirming?.applicant.candidate?.fullName ?? 'this applicant'}?`
+        }
+        confirmLabel={confirming?.to === 'hired' ? 'Mark hired' : 'Make offer'}
+        busy={confirmBusy}
+        error={actionError}
+        onClose={() => setConfirming(null)}
+        onConfirm={() => {
+          if (confirming) void move(confirming.applicant, confirming.to);
+        }}
+      >
+        <p>
+          {confirming?.to === 'hired'
+            ? 'Hired is the final stage. It cannot be changed afterwards.'
+            : 'Their status becomes “Offer made”. You cannot move them back to an earlier stage.'}
+        </p>
+      </ConfirmDialog>
+
       <Modal
         isOpen={confirmingClose}
         onClose={() => setConfirmingClose(false)}
-        busy={busyId !== null}
+        busy={isPending('job')}
         title={`Close ${job.title}?`}
         description="A closed job stops taking applications and cannot be reopened. To stop applications for a while, pause it instead."
       >
@@ -434,15 +498,13 @@ export const HiringJobPage: React.FC = () => {
           <div className="cluster">
             <Button
               variant="danger"
-              loading={busyId !== null}
+              loading={isPending('job')}
               data-testid="confirm-close-job"
-              onClick={async () => {
-                if (await changeJobStatus('closed')) setConfirmingClose(false);
-              }}
+              onClick={() => void changeJobStatus('closed')}
             >
               Close job
             </Button>
-            <Button disabled={busyId !== null} onClick={() => setConfirmingClose(false)}>
+            <Button disabled={isPending('job')} onClick={() => setConfirmingClose(false)}>
               Cancel
             </Button>
           </div>
@@ -453,6 +515,7 @@ export const HiringJobPage: React.FC = () => {
         isOpen={messaging !== null}
         onClose={() => setMessaging(null)}
         busy={messageBusy}
+        dirty={firstMessage.trim() !== ''}
         title={`Message ${messaging?.candidate?.fullName ?? 'this applicant'}`}
         description={`About ${job.title}. They are notified and can reply from Messages.`}
       >

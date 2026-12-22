@@ -1,10 +1,13 @@
 import { Link } from 'react-router-dom';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useAction } from '../hooks/useAction.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
+import { useUnsavedChanges } from '../hooks/useUnsavedChanges.js';
 import { sentence } from '../lib/format.js';
 import { apiJson, errorMessage } from '../lib/api.js';
 import {
   Button,
+  ConfirmDialog,
   Empty,
   LoadError,
   Loading,
@@ -66,7 +69,13 @@ export const AssessmentsPage: React.FC = () => {
   );
   const [language, setLanguage] = useState('typescript');
   const [code, setCode] = useState('');
-  const [busy, setBusy] = useState<string | null>(null);
+  const { run, isPending } = useAction();
+  // One session is open at a time, so one start runs at a time.
+  const [starting, setStarting] = useState<string | null>(null);
+  const [codeMissing, setCodeMissing] = useState(false);
+  const [askingLeave, setAskingLeave] = useState(false);
+  // Where focus goes after leaving a session: the button that started it.
+  const [leftId, setLeftId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState<SubmitResponse | null>(null);
 
@@ -83,49 +92,76 @@ export const AssessmentsPage: React.FC = () => {
     void load();
   }, [load]);
 
-  const start = async (challenge: Challenge) => {
-    if (busy) return;
-    setBusy(challenge.id);
-    setError(null);
-    setSaved(null);
-    try {
-      const { session } = await apiJson<{ session: AssessmentSession }>(
-        `/api/v1/challenges/${challenge.id}/start-session`,
-        { method: 'POST' }
-      );
-      setCode('');
-      setActive({ challenge, session });
-    } catch (err) {
-      setError(errorMessage(err));
-    } finally {
-      setBusy(null);
-    }
+  const submitting = isPending('submit');
+  useUnsavedChanges(Boolean(active && code.trim()));
+
+  // Starting replaces the list, so focus moves to the session that opened.
+  const sessionRef = useRef<HTMLHeadingElement>(null);
+  const sessionId = active?.session.id;
+  useEffect(() => {
+    if (sessionId) sessionRef.current?.focus();
+  }, [sessionId]);
+  useEffect(() => {
+    if (!leftId || active) return;
+    document.getElementById(`challenge-start-${leftId}`)?.focus();
+    setLeftId(null);
+  }, [leftId, active]);
+
+  const start = (challenge: Challenge) => {
+    if (starting) return;
+    setStarting(challenge.id);
+    void run(`start:${challenge.id}`, async () => {
+      setError(null);
+      setSaved(null);
+      try {
+        const { session } = await apiJson<{ session: AssessmentSession }>(
+          `/api/v1/challenges/${challenge.id}/start-session`,
+          { method: 'POST' }
+        );
+        setCode('');
+        setCodeMissing(false);
+        setActive({ challenge, session });
+      } catch (err) {
+        setError(errorMessage(err));
+      } finally {
+        setStarting(null);
+      }
+    });
   };
 
-  const submit = async (e: React.FormEvent) => {
+  const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!active || busy) return;
+    if (!active) return;
     if (!code.trim()) {
+      setCodeMissing(true);
       setError('Write your solution before submitting.');
+      document.getElementById('challenge-code')?.focus();
       return;
     }
-    setBusy(active.challenge.id);
+    void run('submit', async () => {
+      setCodeMissing(false);
+      setError(null);
+      try {
+        const result = await apiJson<SubmitResponse>(
+          `/api/v1/challenges/${active.challenge.id}/submit`,
+          {
+            method: 'POST',
+            body: JSON.stringify({ sessionId: active.session.id, language, code }),
+          }
+        );
+        setSaved(result);
+        setActive(null);
+      } catch (err) {
+        setError(errorMessage(err));
+      }
+    });
+  };
+
+  const leave = () => {
+    setAskingLeave(false);
     setError(null);
-    try {
-      const result = await apiJson<SubmitResponse>(
-        `/api/v1/challenges/${active.challenge.id}/submit`,
-        {
-          method: 'POST',
-          body: JSON.stringify({ sessionId: active.session.id, language, code }),
-        }
-      );
-      setSaved(result);
-      setActive(null);
-    } catch (err) {
-      setError(errorMessage(err));
-    } finally {
-      setBusy(null);
-    }
+    setLeftId(active?.challenge.id ?? null);
+    setActive(null);
   };
 
   return (
@@ -136,9 +172,10 @@ export const AssessmentsPage: React.FC = () => {
           scored.
         </Notice>
         {saved && (
-          <Notice tone="success" data-testid="challenge-saved">
-            Solution saved. It was not run, so it has no score and counts as unverified evidence.
-            {saved.xpEarned > 0 ? ` You earned ${saved.xpEarned} XP.` : ''}
+          <Notice tone="success" takeFocus data-testid="challenge-saved">
+            {`Solution saved. It was not run, so it has no score and counts as unverified evidence.${
+              saved.xpEarned > 0 ? ` You earned ${saved.xpEarned} XP.` : ''
+            }`}
           </Notice>
         )}
         {error && !active && (
@@ -151,7 +188,9 @@ export const AssessmentsPage: React.FC = () => {
       {active ? (
         <div className="solve" data-testid="challenge-session">
           <section className="stack">
-            <h2>{active.challenge.title}</h2>
+            <h2 ref={sessionRef} tabIndex={-1}>
+              {active.challenge.title}
+            </h2>
             <p className="prose prewrap">{active.challenge.description}</p>
             <p className="row__meta">
               Session time limit: {Math.round(active.session.timeLimitSeconds / 60)} minutes.
@@ -188,14 +227,25 @@ export const AssessmentsPage: React.FC = () => {
               className="control code"
               rows={14}
               value={code}
-              onChange={(e) => setCode(e.target.value)}
+              onChange={(e) => {
+                setCode(e.target.value);
+                setCodeMissing(false);
+              }}
+              {...(codeMissing
+                ? { 'aria-invalid': true, 'aria-describedby': 'challenge-submit-error' }
+                : {})}
               spellCheck={false}
               autoCapitalize="off"
               autoCorrect="off"
               data-testid="challenge-code"
             />
             {error && (
-              <Notice tone="error" className="gap-below" data-testid="challenge-error">
+              <Notice
+                tone="error"
+                className="gap-below"
+                id="challenge-submit-error"
+                data-testid="challenge-error"
+              >
                 {error}
               </Notice>
             )}
@@ -203,16 +253,19 @@ export const AssessmentsPage: React.FC = () => {
               <Button
                 type="submit"
                 variant="primary"
-                loading={busy === active.challenge.id}
+                loading={submitting}
                 data-testid="challenge-submit"
               >
                 Submit solution
               </Button>
               <Button
+                {...(submitting ? { 'aria-disabled': true } : {})}
                 onClick={() => {
-                  setError(null);
-                  setActive(null);
+                  if (submitting) return;
+                  if (code.trim()) setAskingLeave(true);
+                  else leave();
                 }}
+                data-testid="challenge-leave"
               >
                 Leave session
               </Button>
@@ -221,7 +274,7 @@ export const AssessmentsPage: React.FC = () => {
         </div>
       ) : (
         <>
-          {loadError && <LoadError message={loadError} onRetry={() => void load()} />}
+          {loadError && <LoadError message={loadError} onRetry={load} />}
           {!loadError && challenges === null && <Loading label="Loading challenges…" />}
           {challenges?.length === 0 && (
             <Empty title="No challenges are published yet" data-testid="challenges-empty">
@@ -240,10 +293,12 @@ export const AssessmentsPage: React.FC = () => {
                 </div>
                 <div className="row__side">
                   <Button
+                    id={`challenge-start-${c.id}`}
                     size="sm"
-                    loading={busy === c.id}
+                    loading={starting === c.id}
+                    {...(starting && starting !== c.id ? { 'aria-disabled': true } : {})}
                     aria-label={`Start session: ${c.title}`}
-                    onClick={() => void start(c)}
+                    onClick={() => start(c)}
                     data-testid="challenge-start"
                   >
                     Start session
@@ -254,6 +309,18 @@ export const AssessmentsPage: React.FC = () => {
           </ul>
         </>
       )}
+
+      <ConfirmDialog
+        isOpen={askingLeave}
+        title="Leave this session?"
+        confirmLabel="Leave and discard"
+        cancelLabel="Keep working"
+        danger
+        onConfirm={leave}
+        onClose={() => setAskingLeave(false)}
+      >
+        <p>The solution you typed has not been submitted and will be lost.</p>
+      </ConfirmDialog>
     </Page>
   );
 };

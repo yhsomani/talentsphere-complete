@@ -69,25 +69,28 @@ export const PrivacyPage: React.FC = () => {
             TalentSphere helps people show evidence of their work to employers. To do that, we
             process:
           </p>
-          <div>
+          <div className="table-scroll">
             <table>
+              <caption className="sr-only">
+                Data we process, by category, with the legal basis for each
+              </caption>
               <thead>
                 <tr>
-                  <th>Category</th>
-                  <th>Data Elements</th>
-                  <th>Legal Basis (GDPR Art. 6)</th>
+                  <th scope="col">Category</th>
+                  <th scope="col">Data Elements</th>
+                  <th scope="col">Legal Basis (GDPR Art. 6)</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td>Identity & Account</td>
+                  <th scope="row">Identity & Account</th>
                   <td>
                     Full name, email address, password (stored only as a hash) and sign-in sessions.
                   </td>
                   <td>Contractual necessity</td>
                 </tr>
                 <tr>
-                  <td>Work History Evidence</td>
+                  <th scope="row">Work History Evidence</th>
                   <td>
                     Company, title, dates, work email confirmations, the names, email addresses and
                     answers of your referees, and the links you add as evidence.
@@ -95,7 +98,7 @@ export const PrivacyPage: React.FC = () => {
                   <td>Explicit consent & Contract</td>
                 </tr>
                 <tr>
-                  <td>Submitted Code</td>
+                  <th scope="row">Submitted Code</th>
                   <td>
                     The code you submit to a challenge. It is stored but not run or scored today,
                     and sessions are not monitored.
@@ -103,7 +106,7 @@ export const PrivacyPage: React.FC = () => {
                   <td>Consent</td>
                 </tr>
                 <tr>
-                  <td>Security & Telemetry</td>
+                  <th scope="row">Security & Telemetry</th>
                   <td>
                     IP address in server logs and sign-in limits, and a record of account security
                     events such as password changes.
@@ -157,14 +160,14 @@ export const PrivacyPage: React.FC = () => {
           <p>Depending on your jurisdiction, you have the following rights:</p>
           <div>
             <div>
-              <div>Right of Access & Portability</div>
+              <h3>Right of Access & Portability</h3>
               <p>
                 Use &ldquo;Download my data&rdquo; on your Profile to get a copy of your account
                 data as a JSON file.
               </p>
             </div>
             <div>
-              <div>Right to Erasure (Article 17)</div>
+              <h3>Right to Erasure (Article 17)</h3>
               <p>
                 Delete your account from your Profile. We keep some records after that, linked to an
                 account number instead of your name: a minimal record of past applications for the
@@ -174,7 +177,7 @@ export const PrivacyPage: React.FC = () => {
               </p>
             </div>
             <div>
-              <div>Right to Rectification</div>
+              <h3>Right to Rectification</h3>
               <p>
                 Edit your profile, and remove or add work history records and ask for references
                 again.

@@ -37,6 +37,11 @@ export const LoginPage: React.FC = () => {
   // would both pass a `loading` check. A ref is set synchronously.
   const inFlight = useRef(false);
 
+  const invalid = (field: 'email' | 'password', message: string) => {
+    setError({ message, field });
+    document.getElementById(`login-${field}`)?.focus();
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (inFlight.current) return;
@@ -45,16 +50,19 @@ export const LoginPage: React.FC = () => {
 
     // Validation
     if (!email.trim() || !email.includes('@')) {
-      setError({ message: 'Please enter a valid email address.', field: 'email' });
+      invalid('email', 'Please enter a valid email address.');
       return;
     }
     if (!password) {
-      setError({ message: 'Enter your password.', field: 'password' });
+      invalid('password', 'Enter your password.');
       return;
     }
 
     inFlight.current = true;
     setLoading(true);
+    // Stays true through the short delay before the next page, so a second
+    // press cannot sign in again.
+    let signedIn = false;
 
     try {
       let res: Response;
@@ -94,6 +102,7 @@ export const LoginPage: React.FC = () => {
         return;
       }
       storeSession(data.user);
+      signedIn = true;
 
       setSuccess(true);
       setTimeout(() => {
@@ -105,8 +114,10 @@ export const LoginPage: React.FC = () => {
       // A 2xx whose body is not JSON (a proxy error page): not a credentials problem.
       setError({ message: 'TalentSphere sent an unexpected response. Try again in a moment.' });
     } finally {
-      inFlight.current = false;
-      setLoading(false);
+      if (!signedIn) {
+        inFlight.current = false;
+        setLoading(false);
+      }
     }
   };
 

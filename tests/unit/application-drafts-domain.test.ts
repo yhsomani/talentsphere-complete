@@ -121,6 +121,31 @@ describe('Domain: Application Draft Autosave & Recovery (F-36, BR-18, SSOT 1015)
     ).toThrowError(/Cannot edit an application draft that has already been submitted/);
   });
 
+  it('restarts a submitted draft empty once no application is open (ADR-051)', () => {
+    const actor = { userId: 'user_1', roles: ['candidate' as const] };
+    const first = saveApplicationDraft({
+      candidateId: 'cand_1',
+      jobId: 'job_1',
+      actor,
+      coverLetter: 'Sent already',
+      stepIndex: 3,
+    });
+    const { draft } = saveApplicationDraft({
+      candidateId: 'cand_1',
+      jobId: 'job_1',
+      actor,
+      existingDraft: markDraftSubmitted(first.draft),
+      hasActiveApplication: false,
+    });
+    expect(draft).toMatchObject({
+      id: first.draft.id,
+      version: 2,
+      isSubmitted: false,
+      stepIndex: 0,
+    });
+    expect(draft.coverLetter).toBeUndefined();
+  });
+
   it('restores an earlier draft version and preserves auditability (BR-18)', () => {
     const v1 = saveApplicationDraft({
       candidateId,

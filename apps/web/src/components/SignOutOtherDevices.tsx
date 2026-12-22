@@ -27,7 +27,7 @@ export const SignOutOtherDevices: React.FC = () => {
   return (
     <div className="stack" data-testid="sign-out-others">
       {done && (
-        <Notice tone="success" data-testid="sign-out-others-done">
+        <Notice tone="success" takeFocus data-testid="sign-out-others-done">
           Signed out of every other device. This one stays signed in.
         </Notice>
       )}

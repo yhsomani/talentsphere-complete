@@ -50,7 +50,8 @@ test.describe('REFERENCE: submit failures are truthful', () => {
     await openFilledForm(page);
     await page.route(SUBMIT, (route) => route.abort('internetdisconnected'));
     await page.getByTestId('reference-submit').click();
-    await expect(page.getByTestId('reference-error')).toHaveText(NETWORK);
+    await page.getByTestId('confirm-accept').click();
+    await expect(page.getByTestId('confirm-error')).toHaveText(NETWORK);
     // The answers stay, so a retry is one click.
     await expect(page.getByTestId('rating-technicalProficiency-4')).toBeChecked();
   });
@@ -66,7 +67,8 @@ test.describe('REFERENCE: submit failures are truthful', () => {
       })
     );
     await page.getByTestId('reference-submit').click();
-    await expect(page.getByTestId('reference-error')).toHaveText(
+    await page.getByTestId('confirm-accept').click();
+    await expect(page.getByTestId('confirm-error')).toHaveText(
       `${SERVER} (Reference: req-ref-500)`
     );
     await expect(page.getByText('pool exhausted')).toHaveCount(0);
@@ -84,8 +86,7 @@ test.describe('REFERENCE: submit failures are truthful', () => {
       })
     );
     await page.getByTestId('reference-submit').click();
-    await expect(page.getByTestId('reference-error')).toHaveText(
-      'This reference link has expired.'
-    );
+    await page.getByTestId('confirm-accept').click();
+    await expect(page.getByTestId('confirm-error')).toHaveText('This reference link has expired.');
   });
 });

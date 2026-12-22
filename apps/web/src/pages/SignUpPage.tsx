@@ -44,22 +44,24 @@ export const SignUpPage: React.FC = () => {
   // account the first had just created). A ref is set synchronously.
   const inFlight = useRef(false);
 
+  const invalid = (field: 'name' | 'email' | 'password', message: string) => {
+    setError({ message, field });
+    document.getElementById(`signup-${field}`)?.focus();
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     if (fullName.trim().length < 2) {
-      setError({ message: 'Enter your full name.', field: 'name' });
+      invalid('name', 'Enter your full name.');
       return;
     }
     if (!email.includes('@')) {
-      setError({ message: 'Enter a valid email address.', field: 'email' });
+      invalid('email', 'Enter a valid email address.');
       return;
     }
     if (password.length < MIN_PASSWORD) {
-      setError({
-        message: `Use at least ${MIN_PASSWORD} characters for your password.`,
-        field: 'password',
-      });
+      invalid('password', `Use at least ${MIN_PASSWORD} characters for your password.`);
       return;
     }
     if (inFlight.current) return;

@@ -1,11 +1,13 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useAction } from '../hooks/useAction.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { apiJson, errorMessage } from '../lib/api.js';
 import { formatDate } from '../lib/format.js';
 import {
   Button,
   Check,
+  ConfirmDialog,
   Input,
   LoadError,
   Loading,
@@ -103,7 +105,16 @@ export const ImportPage: React.FC = () => {
   usePageMeta('Import your history', 'Bring roles, education and skills in from a file.');
   const [source, setSource] = useState('json_resume');
   const [file, setFile] = useState<File | null>(null);
-  const [busy, setBusy] = useState(false);
+  const { run, isPending } = useAction();
+  const reading = isPending('read');
+  const committing = isPending('commit');
+  const cancelling = isPending('cancel');
+  // What the person is being asked to confirm, and why the last try failed.
+  const [asking, setAsking] = useState<{ kind: 'cancel' } | { kind: 'undo'; id: string } | null>(
+    null
+  );
+  const [askError, setAskError] = useState<string | null>(null);
+  const [fileMissing, setFileMissing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [batch, setBatch] = useState<ImportView | null>(null);
   const [chosen, setChosen] = useState<Set<string>>(new Set());
@@ -124,35 +135,60 @@ export const ImportPage: React.FC = () => {
     void loadHistory();
   }, [loadHistory]);
 
+  // The form or button that was used is gone after each step, so focus follows
+  // the outcome: the message, or the review that opened.
+  const doneRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (done) doneRef.current?.focus();
+  }, [done]);
+  const reviewRef = useRef<HTMLElement>(null);
+  const reviewId = batch?.status === 'ready_for_review' ? batch.id : null;
+  useEffect(() => {
+    if (reviewId) reviewRef.current?.focus();
+  }, [reviewId]);
+
   const showBatch = (view: ImportView) => {
     setBatch(view);
     setChosen(new Set(view.items.filter((i) => i.review?.suggested === 'accept').map((i) => i.id)));
     setStartDates({});
   };
 
-  const start = async (e: React.FormEvent) => {
+  const start = (e: React.FormEvent) => {
     e.preventDefault();
     if (!file) {
+      setFileMissing(true);
       setError('Choose a file first.');
+      document.getElementById('import-file')?.focus();
       return;
     }
-    setBusy(true);
-    setError(null);
-    setDone(null);
-    try {
-      const content = await file.text();
-      const res = await apiJson<{ import: ImportView }>('/api/v1/imports', {
-        method: 'POST',
-        body: JSON.stringify({ source, content }),
-      });
-      showBatch(res.import);
-      void loadHistory();
-    } catch (err) {
-      setError(errorMessage(err));
-    } finally {
-      setBusy(false);
-    }
+    void run('read', async () => {
+      setFileMissing(false);
+      setError(null);
+      setDone(null);
+      try {
+        const content = await file.text();
+        const res = await apiJson<{ import: ImportView }>('/api/v1/imports', {
+          method: 'POST',
+          body: JSON.stringify({ source, content }),
+        });
+        showBatch(res.import);
+        void loadHistory();
+      } catch (err) {
+        setError(errorMessage(err));
+      }
+    });
   };
+
+  const review = (id: string) =>
+    run(`review:${id}`, async () => {
+      setError(null);
+      setDone(null);
+      try {
+        showBatch((await apiJson<{ import: ImportView }>(`/api/v1/imports/${id}`)).import);
+      } catch (err) {
+        setError(errorMessage(err));
+      }
+    });
 
   const toggle = (id: string) =>
     setChosen((prev) => {
@@ -162,69 +198,77 @@ export const ImportPage: React.FC = () => {
       return next;
     });
 
-  const confirm = async () => {
-    if (!batch) return;
-    setBusy(true);
-    setError(null);
-    try {
-      const accept = [...chosen].map((itemId) =>
-        startDates[itemId] ? { itemId, edit: { startDate: startDates[itemId] } } : { itemId }
-      );
-      const res = await apiJson<{ import: ImportView; added: number }>(
-        `/api/v1/imports/${batch.id}/commit`,
-        { method: 'POST', body: JSON.stringify({ accept }) }
-      );
-      setBatch(res.import);
-      setDone(
-        `Added ${res.added} ${res.added === 1 ? 'entry' : 'entries'} to your profile as unverified claims.`
-      );
-      void loadHistory();
-    } catch (err) {
-      setError(errorMessage(err));
-      // The profile may have changed since the review: show the review as it is now.
+  const confirm = () =>
+    run('commit', async () => {
+      if (!batch) return;
+      setError(null);
+      setDone(null);
       try {
-        showBatch((await apiJson<{ import: ImportView }>(`/api/v1/imports/${batch.id}`)).import);
-      } catch {
-        // Keep the current review on screen; the error above already explains.
+        const accept = [...chosen].map((itemId) =>
+          startDates[itemId] ? { itemId, edit: { startDate: startDates[itemId] } } : { itemId }
+        );
+        const res = await apiJson<{ import: ImportView; added: number }>(
+          `/api/v1/imports/${batch.id}/commit`,
+          { method: 'POST', body: JSON.stringify({ accept }) }
+        );
+        setBatch(res.import);
+        setDone(
+          `Added ${res.added} ${res.added === 1 ? 'entry' : 'entries'} to your profile as unverified claims.`
+        );
+        void loadHistory();
+      } catch (err) {
+        setError(errorMessage(err));
+        // The profile may have changed since the review: show the review as it is now.
+        try {
+          showBatch((await apiJson<{ import: ImportView }>(`/api/v1/imports/${batch.id}`)).import);
+        } catch {
+          // Keep the current review on screen; the error above already explains.
+        }
       }
-    } finally {
-      setBusy(false);
-    }
+    });
+
+  const ask = (next: NonNullable<typeof asking>) => {
+    setAskError(null);
+    setAsking(next);
   };
 
-  const cancel = async () => {
-    if (!batch) return;
-    setBusy(true);
-    setError(null);
-    try {
-      await apiJson(`/api/v1/imports/${batch.id}`, { method: 'DELETE' });
-      setBatch(null);
-      setDone('Import cancelled. Nothing was added.');
-      void loadHistory();
-    } catch (err) {
-      setError(errorMessage(err));
-    } finally {
-      setBusy(false);
-    }
-  };
+  const cancel = () =>
+    run('cancel', async () => {
+      if (!batch) return;
+      setError(null);
+      setAskError(null);
+      setDone(null);
+      try {
+        await apiJson(`/api/v1/imports/${batch.id}`, { method: 'DELETE' });
+        setAsking(null);
+        setBatch(null);
+        setDone('Import cancelled. Nothing was added.');
+        void loadHistory();
+      } catch (err) {
+        setAskError(errorMessage(err));
+      }
+    });
 
-  const undo = async (id: string) => {
-    setBusy(true);
-    setError(null);
-    try {
-      const res = await apiJson<{ import: ImportView; removed: number }>(
-        `/api/v1/imports/${id}/undo`,
-        { method: 'POST' }
-      );
-      if (batch?.id === id) setBatch(res.import);
-      setDone(`Import undone. Removed ${res.removed} ${res.removed === 1 ? 'entry' : 'entries'}.`);
-      void loadHistory();
-    } catch (err) {
-      setError(errorMessage(err));
-    } finally {
-      setBusy(false);
-    }
-  };
+  const undo = (id: string) =>
+    run(`undo:${id}`, async () => {
+      setError(null);
+      setAskError(null);
+      setDone(null);
+      try {
+        const res = await apiJson<{ import: ImportView; removed: number }>(
+          `/api/v1/imports/${id}/undo`,
+          { method: 'POST' }
+        );
+        if (batch?.id === id) setBatch(res.import);
+        setAsking(null);
+        setDone(
+          `Import undone. Removed ${res.removed} ${res.removed === 1 ? 'entry' : 'entries'}.`
+        );
+        void loadHistory();
+      } catch (err) {
+        setAskError(errorMessage(err));
+      }
+    });
 
   const ignored = batch ? Object.entries(batch.ignored) : [];
   const csvSource = source.startsWith('csv_');
@@ -239,15 +283,17 @@ export const ImportPage: React.FC = () => {
     >
       <div className="stack gap-below">
         {error && (
-          <Notice tone="error" data-testid="import-error">
+          <Notice tone="error" id="import-error" data-testid="import-error">
             {error}
           </Notice>
         )}
         {done && (
-          <Notice tone="success" data-testid="import-done">
-            {done}{' '}
-            {batch?.status === 'applied' && <Link to="/evidence">See your work history</Link>}
-          </Notice>
+          <div ref={doneRef} tabIndex={-1}>
+            <Notice tone="success" data-testid="import-done">
+              {done}{' '}
+              {batch?.status === 'applied' && <Link to="/evidence">See your work history</Link>}
+            </Notice>
+          </div>
         )}
       </div>
 
@@ -279,15 +325,24 @@ export const ImportPage: React.FC = () => {
             type="file"
             accept={csvSource ? '.csv,text/csv' : '.json,application/json'}
             hint="Up to 512 KB. The file itself is not stored; only the entries you confirm are kept."
-            onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+            onChange={(e) => {
+              setFile(e.target.files?.[0] ?? null);
+              setFileMissing(false);
+            }}
+            {...(fileMissing ? { 'aria-invalid': true, 'aria-describedby': 'import-error' } : {})}
             data-testid="import-file"
           />
-          <Button type="submit" variant="primary" loading={busy} data-testid="import-start">
+          <Button type="submit" variant="primary" loading={reading} data-testid="import-start">
             Read the file
           </Button>
         </form>
       ) : (
-        <section data-testid="import-review" aria-label="Review the import">
+        <section
+          ref={reviewRef}
+          tabIndex={-1}
+          data-testid="import-review"
+          aria-label="Review the import"
+        >
           <p className="prose gap-below">
             We found {batch.counts.total} {batch.counts.total === 1 ? 'entry' : 'entries'}. Entries
             already on your profile, and entries that need a fix, are left unticked. Nothing is
@@ -362,13 +417,17 @@ export const ImportPage: React.FC = () => {
             <Button
               variant="primary"
               onClick={() => void confirm()}
-              loading={busy}
+              loading={committing}
               disabled={chosen.size === 0}
               data-testid="import-confirm"
             >
               Add {chosen.size} selected
             </Button>
-            <Button onClick={() => void cancel()} disabled={busy} data-testid="import-cancel">
+            <Button
+              onClick={() => ask({ kind: 'cancel' })}
+              disabled={committing}
+              data-testid="import-cancel"
+            >
               Cancel import
             </Button>
           </div>
@@ -377,7 +436,7 @@ export const ImportPage: React.FC = () => {
 
       <Section title="Your imports" className="gap-section">
         {historyError ? (
-          <LoadError message={historyError} onRetry={() => void loadHistory()} />
+          <LoadError message={historyError} onRetry={loadHistory} />
         ) : history === null ? (
           <Loading label="Loading your imports…" rows={1} />
         ) : history.length === 0 ? (
@@ -402,18 +461,8 @@ export const ImportPage: React.FC = () => {
                   {h.status === 'ready_for_review' && batch?.id !== h.id && (
                     <Button
                       size="sm"
-                      onClick={async () => {
-                        try {
-                          setDone(null);
-                          showBatch(
-                            (await apiJson<{ import: ImportView }>(`/api/v1/imports/${h.id}`))
-                              .import
-                          );
-                        } catch (err) {
-                          setError(errorMessage(err));
-                        }
-                      }}
-                      disabled={busy}
+                      loading={isPending(`review:${h.id}`)}
+                      onClick={() => void review(h.id)}
                       data-testid="import-resume-review"
                     >
                       Review
@@ -422,8 +471,8 @@ export const ImportPage: React.FC = () => {
                   {canUndo && (
                     <Button
                       size="sm"
-                      onClick={() => void undo(h.id)}
-                      disabled={busy}
+                      loading={isPending(`undo:${h.id}`)}
+                      onClick={() => ask({ kind: 'undo', id: h.id })}
                       data-testid="import-undo"
                     >
                       Undo, until {formatDate(h.undoUntil)}
@@ -435,6 +484,24 @@ export const ImportPage: React.FC = () => {
           </ul>
         )}
       </Section>
+
+      <ConfirmDialog
+        isOpen={asking !== null}
+        title={asking?.kind === 'undo' ? 'Undo this import?' : 'Cancel this import?'}
+        confirmLabel={asking?.kind === 'undo' ? 'Undo import' : 'Discard import'}
+        cancelLabel="Keep it"
+        danger
+        busy={asking?.kind === 'undo' ? isPending(`undo:${asking.id}`) : cancelling}
+        error={askError}
+        onConfirm={() => void (asking?.kind === 'undo' ? undo(asking.id) : cancel())}
+        onClose={() => setAsking(null)}
+      >
+        <p>
+          {asking?.kind === 'undo'
+            ? 'Entries this import added are removed from your profile. Ones you have since used elsewhere are kept.'
+            : 'The entries you ticked and the start months you typed are discarded. Nothing is added to your profile.'}
+        </p>
+      </ConfirmDialog>
     </Page>
   );
 };

@@ -59,6 +59,7 @@ test('imports a JSON Resume after review, shows the source, and undoes it', asyn
 
   await page.goto('/import');
   await page.getByTestId('import-undo').click();
+  await page.getByTestId('confirm-accept').click();
   await expect(page.getByTestId('import-done')).toContainText('Removed 3 entries');
   await page.goto('/evidence');
   await expect(page.getByTestId('work-history-imported')).toHaveCount(0);

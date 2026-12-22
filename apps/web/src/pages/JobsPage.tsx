@@ -60,37 +60,39 @@ export const JobsPage: React.FC = () => {
   const jobType = filter('type');
   const experience = filter('experience');
 
-  const load = useCallback(() => {
-    let cancelled = false;
-    setError(null);
-    apiJson<{ jobs: Job[] }>('/api/v1/jobs')
-      .then((data) => !cancelled && setJobs(data.jobs))
-      .catch((err) => !cancelled && setError(errorMessage(err)));
-    return () => {
-      cancelled = true;
-    };
+  const load = useCallback(async () => {
+    try {
+      const data = await apiJson<{ jobs: Job[] }>('/api/v1/jobs');
+      setJobs(data.jobs);
+      setError(null);
+    } catch (err) {
+      setError(errorMessage(err));
+    }
   }, []);
-  useEffect(() => load(), [load]);
+  useEffect(() => {
+    void load();
+  }, [load]);
 
   // Applied state comes from the server so a refresh never re-offers Apply.
+  const [appliedError, setAppliedError] = useState<string | null>(null);
+  const candidate = session.status === 'ready' && !session.isRecruiter;
+  const loadApplied = useCallback(async () => {
+    try {
+      const data = await apiJson<{ applications: Application[] }>('/api/v1/applications/my');
+      const byJob: Record<string, string> = {};
+      for (const a of data.applications) {
+        // The most recent application per job wins (re-applying is allowed).
+        if (!byJob[a.jobId]) byJob[a.jobId] = a.status;
+      }
+      setApplied(byJob);
+      setAppliedError(null);
+    } catch (err) {
+      setAppliedError(errorMessage(err));
+    }
+  }, []);
   useEffect(() => {
-    if (session.status !== 'ready' || session.isRecruiter) return;
-    let cancelled = false;
-    apiJson<{ applications: Application[] }>('/api/v1/applications/my')
-      .then((data) => {
-        if (cancelled) return;
-        const byJob: Record<string, string> = {};
-        for (const a of data.applications) {
-          // The most recent application per job wins (re-applying is allowed).
-          if (!byJob[a.jobId]) byJob[a.jobId] = a.status;
-        }
-        setApplied(byJob);
-      })
-      .catch(() => undefined);
-    return () => {
-      cancelled = true;
-    };
-  }, [session.status, session.isRecruiter]);
+    if (candidate) void loadApplied();
+  }, [candidate, loadApplied]);
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -157,8 +159,15 @@ export const JobsPage: React.FC = () => {
       {error && (
         <LoadError
           message={`Could not load jobs: ${error}`}
-          onRetry={() => load()}
+          onRetry={load}
           data-testid="jobs-error"
+        />
+      )}
+      {candidate && appliedError && (
+        <LoadError
+          message={`Could not check which jobs you have applied to: ${appliedError}`}
+          onRetry={loadApplied}
+          data-testid="jobs-applied-error"
         />
       )}
       {!error && jobs === null && <Loading label="Loading jobs…" data-testid="jobs-loading" />}

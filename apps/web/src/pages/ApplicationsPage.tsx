@@ -57,6 +57,7 @@ export const ApplicationsPage: React.FC = () => {
   const [withdrawing, setWithdrawing] = useState<Application | null>(null);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [outcome, setOutcome] = useState('');
   const [accepting, setAccepting] = useState<Application | null>(null);
   // After an answer the button that opened the dialog has moved to the closed
   // list and is gone, so focus the closed list once it renders: keyboard and
@@ -88,6 +89,7 @@ export const ApplicationsPage: React.FC = () => {
     if (!application || busy) return;
     setBusy(true);
     setActionError(null);
+    setOutcome('');
     try {
       await apiJson(`/api/v1/applications/${application.id}/transition`, {
         method: 'POST',
@@ -95,6 +97,18 @@ export const ApplicationsPage: React.FC = () => {
       });
       setWithdrawing(null);
       setAccepting(null);
+      setOutcome(
+        targetState === 'hired'
+          ? 'Offer accepted.'
+          : application.status === 'offered'
+            ? 'Offer declined.'
+            : 'Application withdrawn.'
+      );
+      // Show the new status even if the list cannot be fetched again.
+      setApplications(
+        (current) =>
+          current?.map((a) => (a.id === application.id ? { ...a, status: targetState } : a)) ?? null
+      );
       await load();
       setFocusClosed(true);
     } catch (err) {
@@ -183,12 +197,15 @@ export const ApplicationsPage: React.FC = () => {
       lead="Every job you applied to and where it stands. A status changes when the hiring team moves your application."
       actions={<ButtonLink to="/jobs">Browse jobs</ButtonLink>}
     >
-      {error && (
-        <LoadError
-          message={`Could not load your applications: ${error}`}
-          onRetry={() => void load()}
-        />
-      )}
+      {error && <LoadError message={`Could not load your applications: ${error}`} onRetry={load} />}
+      {/* Always mounted, so a screen reader hears the message arrive. */}
+      <div role="status">
+        {outcome && (
+          <Notice tone="success" role="presentation" data-testid="applications-outcome">
+            {outcome}
+          </Notice>
+        )}
+      </div>
       {!error && applications === null && <Loading label="Loading your applications…" />}
 
       {applications?.length === 0 && (

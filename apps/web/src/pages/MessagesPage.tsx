@@ -6,6 +6,7 @@ import { formatDateTime } from '../lib/format.js';
 import { otherNames, type ConversationSummary } from '../lib/messages.js';
 import { useSession } from '../lib/SessionContext.js';
 import { Empty, LoadError, Loading, Page } from '../components/ui/index.js';
+import { SessionErrorNotice } from '../components/SessionErrorNotice.js';
 
 /**
  * Your conversations, most recent first. A hiring team starts one from an
@@ -44,10 +45,9 @@ export const MessagesPage: React.FC = () => {
           : 'A hiring team can message you once you have applied to one of its jobs.'
       }
     >
-      {error && (
-        <LoadError message={error} data-testid="messages-error" onRetry={() => void load()} />
-      )}
-      {!error && threads === null && (
+      {session.status === 'error' && <SessionErrorNotice />}
+      {error && <LoadError message={error} data-testid="messages-error" onRetry={load} />}
+      {!error && (threads === null || session.status === 'loading') && (
         <Loading label="Loading conversations…" data-testid="messages-loading" />
       )}
       {threads?.length === 0 && (
@@ -56,7 +56,7 @@ export const MessagesPage: React.FC = () => {
         </Empty>
       )}
 
-      {threads !== null && threads.length > 0 && (
+      {threads !== null && threads.length > 0 && session.status !== 'loading' && (
         <ul className="rows" data-testid="messages-list">
           {threads.map((t) => {
             const unread = t.unreadCount > 0;
