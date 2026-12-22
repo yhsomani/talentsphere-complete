@@ -177,7 +177,7 @@ The founder should record exactly one release choice per mapped item in PRD §8:
 | Part of the path | Feature IDs | What still has to be finished or accepted |
 | --- | --- | --- |
 | Account and shell | F-01, F-02, F-03, F-15, F-21 | Real email delivery for password reset (T-001); approved legal text (T-002). Sign-up does not check the email address (GAP-013) |
-| Profile and proof | F-12, F-13, F-60, F-84, F-94, F-96 | Real email for work-email codes and referee links (T-001); a résumé cannot be edited in the web app |
+| Profile and proof | F-12, F-13, F-60, F-84, F-94, F-96 | Real email for work-email codes and referee links (T-001); a résumé cannot be edited in the web app (built since, T-104) |
 | Find and apply | F-04, F-25, F-36 | The newest draft edit can be lost in one case (GAP-267); decisions 2 and 3 below |
 | Post and review | F-05, F-06, F-56 | A published job cannot be edited on a screen; interviews are a status only, with no scheduling |
 | Talk and be told | F-10, F-14 | In-app only, no email notices |

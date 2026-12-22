@@ -248,7 +248,7 @@ Usable in the web app:
 | F-08 Challenges Arena | List, timed session, submit; durable | Submitted code is never run: score 0, evidence marked `executed: false` (issue #49) |
 | F-09 Professional Networking | People search, request, respond, withdraw; durable | No suggestions or follow |
 | F-12 Profile Management | Name, headline, bio, location, visibility; durable | No photo upload screen (F-80 for other sections) |
-| F-13 Resume Builder | Create a résumé, upload and download files; durable | The web app cannot edit or export a résumé, though the API can |
+| F-13 Resume Builder | Create and edit a résumé, upload and download files; durable | The web app cannot export a résumé, though the API can. Editing covers title, template, headline, summary and contact email; a contact email can be changed but not removed, because the API accepts only a valid address |
 | F-15 Settings | Visibility, connection requests, data export, erasure; durable | Digest, theme and language are stored but not acted on |
 | F-16 Billing & Subscriptions | Stripe checkout, portal and webhooks; durable | Off by default (ADR-027); never exercised against live Stripe |
 | F-17 Admin Console | User search and status, audit log, health, maintenance mode; moderation queue on `/moderation` | Role changes, flags and organization members have no screen |
