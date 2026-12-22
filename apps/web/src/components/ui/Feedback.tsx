@@ -64,7 +64,10 @@ export const Empty: React.FC<EmptyProps> = ({
   </div>
 );
 
-/** Holds the space of the rows that are loading, so the page does not jump. */
+/**
+ * Holds the space of what is loading, so the page does not jump: one line for
+ * `rows={1}`, three lines for each row otherwise.
+ */
 export const Loading: React.FC<{ label: string; rows?: number; 'data-testid'?: string }> = ({
   label,
   rows = 3,
@@ -73,7 +76,7 @@ export const Loading: React.FC<{ label: string; rows?: number; 'data-testid'?: s
   <div role="status" aria-busy="true" {...rest}>
     <span className="sr-only">{label}</span>
     <div className="skeleton" aria-hidden="true">
-      {Array.from({ length: rows * 3 }, (_, i) => (
+      {Array.from({ length: rows === 1 ? 1 : rows * 3 }, (_, i) => (
         <span key={i} />
       ))}
     </div>

@@ -555,6 +555,10 @@ input[type='file']::file-selector-button {
 .skeleton span:nth-child(3n) {
   width: 68%;
 }
+.skeleton span:only-child {
+  height: 25px;
+  margin: 0;
+}
 
 /* Facts: a short label and its value, as on a form. */
 .facts {

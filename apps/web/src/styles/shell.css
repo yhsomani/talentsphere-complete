@@ -249,6 +249,11 @@
 .main:focus {
   outline: none;
 }
+/* What follows the content waits for it: shown earlier, it would jump when the content arrives. */
+.shell:has(.main .skeleton) .foot,
+.main:has(.skeleton) .preview-note {
+  visibility: hidden;
+}
 
 .foot {
   border-top: 1px solid var(--line-soft);

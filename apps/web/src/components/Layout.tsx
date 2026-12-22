@@ -18,7 +18,7 @@ import { BellIcon, BrandMark, CloseIcon, MenuIcon } from './ui/Icons.js';
 const SUPPORT_EMAIL: string | undefined = import.meta.env.VITE_SUPPORT_EMAIL || undefined;
 
 const useOnline = () => {
-  const [online, setOnline] = useState(true);
+  const [online, setOnline] = useState(() => navigator.onLine);
   useEffect(() => {
     const update = () => setOnline(navigator.onLine);
     update();

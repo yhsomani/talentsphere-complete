@@ -23,7 +23,12 @@ export const DurabilityNotice: React.FC = () => {
 
   if (shownFor !== pathname) return null;
   return (
-    <Notice tone="warning" role="note" className="gap-section" data-testid="durability-notice">
+    <Notice
+      tone="warning"
+      role="note"
+      className="gap-section preview-note"
+      data-testid="durability-notice"
+    >
       Part of this page is a preview: some of what you enter here is not saved yet.
     </Notice>
   );

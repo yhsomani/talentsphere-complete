@@ -114,7 +114,7 @@ export const PortfolioPage: React.FC = () => {
             Your projects
           </h2>
           {loadError && <LoadError message={loadError} />}
-          {!loadError && projects === null && <Loading label="Loading your projects…" />}
+          {!loadError && projects === null && <Loading label="Loading your projects…" rows={1} />}
           {projects?.length === 0 && (
             <Empty as="h3" title="No projects yet" data-testid="portfolio-empty">
               Add something you built: what it does, what you did, and a link if there is one.
