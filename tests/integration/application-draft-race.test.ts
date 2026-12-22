@@ -13,17 +13,40 @@ import type { Storage } from '../../apps/api/src/storage/index.js';
 
 const JOB_ID = '11111111-1111-4111-8111-111111111111';
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+/** Time for a second request to overtake a held one, if the route allowed it. */
+const OVERTAKE_MS = 40;
+
+/**
+ * Holds a request at one point until the test lets it go. The test waits for
+ * `reached` instead of guessing how long a request takes to get there, which
+ * goes wrong on a busy machine.
+ */
+function hold() {
+  let arrive!: () => void;
+  let release!: () => void;
+  const reached = new Promise<void>((resolve) => (arrive = resolve));
+  const released = new Promise<void>((resolve) => (release = resolve));
+  const wait = () => {
+    arrive();
+    return released;
+  };
+  return { reached, release, wait };
+}
 
 async function build(opts: { applied?: () => boolean } = {}) {
   const store = new MemoryApplicationDraftStore();
-  // Each read of the draft can be made slow, one delay per call in order, so a
-  // request is held between its read and its write like a slow database round trip.
-  const delays: number[] = [];
+  // The next read of the draft can be held, so a request stops between its read
+  // and its write like a slow database round trip.
+  const reads: ReturnType<typeof hold>[] = [];
+  const holdNextRead = () => {
+    const held = hold();
+    reads.push(held);
+    return held;
+  };
   const originalGet = store.get.bind(store);
   store.get = async (candidateId, jobId) => {
     const draft = await originalGet(candidateId, jobId);
-    const delay = delays.shift();
-    if (delay) await sleep(delay);
+    await reads.shift()?.wait();
     return draft;
   };
   const app = Fastify();
@@ -53,15 +76,18 @@ async function build(opts: { applied?: () => boolean } = {}) {
   const url = `/api/v1/jobs/${JOB_ID}/draft`;
   const put = (payload: Record<string, unknown>) => app.inject({ method: 'PUT', url, payload });
   const del = () => app.inject({ method: 'DELETE', url });
-  return { app, store, put, del, delays, routes };
+  return { app, store, put, del, holdNextRead, routes };
 }
 
 describe('application draft: overlapping writes', () => {
   it('keeps the newest edit when the earlier save is the slower one', async () => {
-    const { app, store, put, delays } = await build();
-    delays.push(40, 0); // the older save is held up; the newer one reads at once
+    const { app, store, put, holdNextRead } = await build();
+    const held = holdNextRead(); // the older save is held up; the newer one is not
     const older = put({ coverLetter: 'Older edit' });
+    await held.reached;
     const newer = put({ coverLetter: 'Newest edit' });
+    await sleep(OVERTAKE_MS);
+    held.release();
     const results = await Promise.all([older, newer]);
     expect(results.map((r) => r.statusCode)).toEqual([200, 200]);
     const draft = await store.get('cand-1', JOB_ID);
@@ -71,12 +97,14 @@ describe('application draft: overlapping writes', () => {
   });
 
   it('does not bring back a draft that was discarded during a save', async () => {
-    const { app, store, put, del, delays } = await build();
+    const { app, store, put, del, holdNextRead } = await build();
     expect((await put({ coverLetter: 'First' })).statusCode).toBe(200);
-    delays.push(40); // the next save reads the draft, then is held up
+    const held = holdNextRead(); // the next save reads the draft, then is held up
     const save = put({ coverLetter: 'Edit while discarding' });
-    await sleep(5);
+    await held.reached;
     const discard = del();
+    await sleep(OVERTAKE_MS);
+    held.release();
     const [saved, discarded] = await Promise.all([save, discard]);
     expect(saved.statusCode).toBe(200);
     expect(discarded.statusCode).toBe(200);
@@ -94,17 +122,19 @@ describe('application draft: overlapping writes', () => {
   });
 
   it('applies a save that arrives during a restore after the restore', async () => {
-    const { app, store, put, delays } = await build();
+    const { app, store, put, holdNextRead } = await build();
     expect((await put({ coverLetter: 'A' })).statusCode).toBe(200);
     expect((await put({ coverLetter: 'B' })).statusCode).toBe(200);
-    delays.push(40); // the restore reads the draft, then is held up
+    const held = holdNextRead(); // the restore reads the draft, then is held up
     const restore = app.inject({
       method: 'POST',
       url: `/api/v1/jobs/${JOB_ID}/draft/restore`,
       payload: { targetVersion: 1 },
     });
-    await sleep(5);
+    await held.reached;
     const save = put({ coverLetter: 'Typed during restore' });
+    await sleep(OVERTAKE_MS);
+    held.release();
     const [restored, saved] = await Promise.all([restore, save]);
     expect(restored.statusCode).toBe(200);
     expect(saved.statusCode).toBe(200);
@@ -135,14 +165,18 @@ describe('application draft: overlapping writes', () => {
     let applied = false;
     const { app, store, put, routes } = await build({ applied: () => applied });
     const originalSave = store.save.bind(store);
+    const held = hold();
     store.save = async (...args: Parameters<typeof store.save>) => {
-      await sleep(40); // held after its checks, before the insert
+      await held.wait(); // held after its checks, before the insert
       return originalSave(...args);
     };
     const save = put({ coverLetter: 'Typed just before applying' });
-    await sleep(5);
+    await held.reached;
     applied = true; // the application row is committed now
-    const [saved] = await Promise.all([save, routes.markSubmittedAfterApply('cand-1', JOB_ID)]);
+    const closing = routes.markSubmittedAfterApply('cand-1', JOB_ID);
+    await sleep(OVERTAKE_MS);
+    held.release();
+    const [saved] = await Promise.all([save, closing]);
     expect(saved.statusCode).toBe(200);
     const draft = await store.get('cand-1', JOB_ID);
     expect(draft?.isSubmitted).toBe(true);
@@ -151,12 +185,14 @@ describe('application draft: overlapping writes', () => {
 
   it('refuses an autosave that reaches its checks after the application exists', async () => {
     let applied = false;
-    const { app, store, put, delays, routes } = await build({ applied: () => applied });
-    delays.push(40); // the autosave reads first, then is held before its checks
+    const { app, store, put, holdNextRead, routes } = await build({ applied: () => applied });
+    const held = holdNextRead(); // the autosave reads first, then is held before its checks
     const save = put({ coverLetter: 'Late autosave' });
-    await sleep(5);
+    await held.reached;
     applied = true;
-    const [saved] = await Promise.all([save, routes.markSubmittedAfterApply('cand-1', JOB_ID)]);
+    const closing = routes.markSubmittedAfterApply('cand-1', JOB_ID);
+    held.release();
+    const [saved] = await Promise.all([save, closing]);
     expect(saved.statusCode).toBe(422);
     expect(await store.get('cand-1', JOB_ID)).toBeNull();
     await app.close();
