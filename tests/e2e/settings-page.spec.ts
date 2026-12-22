@@ -74,7 +74,8 @@ test.describe('E2E: Settings page and command search (F-15, F-20)', () => {
 
   test('command search opens with Ctrl+K, filters, and navigates (F-20)', async ({ page }) => {
     await page.goto('/dashboard');
-    await page.locator('main').click();
+    // Focus in the page, not in a field. The middle of the page can be a link.
+    await page.locator('h1').click();
     await page.keyboard.press('Control+K');
 
     const palette = page.getByRole('dialog', { name: 'Go to page' });
@@ -90,7 +91,8 @@ test.describe('E2E: Settings page and command search (F-15, F-20)', () => {
 
   test('command search closes on Escape and returns focus (F-20)', async ({ page }) => {
     await page.goto('/dashboard');
-    await page.locator('main').click();
+    // Focus in the page, not in a field. The middle of the page can be a link.
+    await page.locator('h1').click();
     await page.keyboard.press('Control+K');
     await expect(page.getByRole('dialog', { name: 'Go to page' })).toBeVisible();
 
