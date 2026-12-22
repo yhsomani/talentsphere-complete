@@ -24,6 +24,7 @@ mapfile -t run_ids < <(
   ' <<<"${artifact_rows}"
 )
 
+incomplete=false
 for run_id in "${run_ids[@]}"; do
   run_json=$(gh api "repos/${REPO}/actions/runs/${run_id}" 2>/dev/null || true)
   if [ -z "${run_json}" ] || ! jq -e \
@@ -59,13 +60,24 @@ for run_id in "${run_ids[@]}"; do
       .head == $head and
       .base == $base and
       .run_id == $run_id and
-      (.outcome == "NO ISSUES FOUND" or .outcome == "CHANGES REQUESTED")
+      (.outcome == "NO ISSUES FOUND" or .outcome == "CHANGES REQUESTED" or .outcome == "INCOMPLETE REVIEW")
     ' "${result_file}" >/dev/null; then
     continue
   fi
 
-  jq -r '.outcome' "${result_file}"
+  outcome=$(jq -r '.outcome' "${result_file}")
+  if [ "${outcome}" = "INCOMPLETE REVIEW" ]; then
+    # A later run may have reviewed the same head completely (GAP-299).
+    incomplete=true
+    continue
+  fi
+  echo "${outcome}"
   exit 0
 done
+
+if [ "${incomplete}" = "true" ]; then
+  echo "INCOMPLETE REVIEW"
+  exit 0
+fi
 
 exit 1

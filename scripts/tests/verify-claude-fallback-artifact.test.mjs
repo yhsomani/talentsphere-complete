@@ -11,6 +11,7 @@ const pr = "321";
 const head = "a".repeat(40);
 const base = "b".repeat(40);
 const runId = "456";
+const laterRunId = "789";
 const workflowId = "123";
 const artifactName = "claude-fallback-review-" + pr + "-" + head + "-" + base;
 const verifier = fileURLToPath(new URL("../verify-claude-fallback-artifact.sh", import.meta.url));
@@ -23,7 +24,8 @@ function runVerifier({
   conclusion = "success",
   artifactHead = head,
   artifactBase = base,
-  artifactOutcome = "NO ISSUES FOUND"
+  artifactOutcome = "NO ISSUES FOUND",
+  laterOutcome
 } = {}) {
   const root = mkdtempSync(join(tmpdir(), "claude-artifact-test-"));
   try {
@@ -38,15 +40,17 @@ function runVerifier({
       path,
       conclusion
     }));
-    writeFileSync(artifactJson, JSON.stringify({
+    const result = (outcome, id) => JSON.stringify({
       schema: "claude-fallback-review-result:v1",
       repo,
       pr: Number(pr),
       head: artifactHead,
       base: artifactBase,
-      outcome: artifactOutcome,
-      run_id: runId
-    }));
+      outcome,
+      run_id: id
+    });
+    writeFileSync(artifactJson, result(artifactOutcome, runId));
+    if (laterOutcome) writeFileSync(`${artifactJson}.${laterRunId}`, result(laterOutcome, laterRunId));
 
     const fakeGh = join(bin, "gh");
     writeFileSync(fakeGh, String.raw`#!/usr/bin/env bash
@@ -67,6 +71,8 @@ if [ "$1" = "api" ]; then
   fi
 elif [ "$1" = "run" ] && [ "$2" = "download" ]; then
   destination=""
+  source="$ARTIFACT_JSON"
+  if [ -f "$ARTIFACT_JSON.$3" ]; then source="$ARTIFACT_JSON.$3"; fi
   while [ "$#" -gt 0 ]; do
     if [ "$1" = "--dir" ]; then
       destination="$2"
@@ -76,7 +82,7 @@ elif [ "$1" = "run" ] && [ "$2" = "download" ]; then
     fi
   done
   mkdir -p "$destination"
-  cp "$ARTIFACT_JSON" "$destination/claude-fallback-result.json"
+  cp "$source" "$destination/claude-fallback-result.json"
 else
   echo "Unexpected gh command: $joined" >&2
   exit 4
@@ -84,12 +90,12 @@ fi
 `);
     chmodSync(fakeGh, 0o755);
 
-    const artifactRow = {
-      id: 1,
+    const artifactRow = (id) => JSON.stringify({
+      id: Number(id),
       name: artifactName,
       expired: false,
-      workflow_run: { id: Number(runId) }
-    };
+      workflow_run: { id: Number(id) }
+    });
     return execFileSync("bash", [verifier, repo, pr, head, base], {
       encoding: "utf8",
       env: {
@@ -98,7 +104,7 @@ fi
         REPO: repo,
         WORKFLOW_ID: workflowId,
         DEFAULT_BRANCH: "main",
-        ARTIFACT_ROW: JSON.stringify(artifactRow),
+        ARTIFACT_ROW: [runId, ...(laterOutcome ? [laterRunId] : [])].map(artifactRow).join("\n"),
         RUN_JSON: runJson,
         ARTIFACT_JSON: artifactJson
       }
@@ -118,6 +124,20 @@ test("accepts a successful trusted workflow_run fallback artifact", () => {
 
 test("returns the exact changes-requested outcome", () => {
   assert.equal(runVerifier({ artifactOutcome: "CHANGES REQUESTED" }), "CHANGES REQUESTED");
+});
+
+test("reports an incomplete review instead of treating it as clean", () => {
+  assert.equal(runVerifier({ artifactOutcome: "INCOMPLETE REVIEW" }), "INCOMPLETE REVIEW");
+});
+
+test("prefers a later complete review of the same head over an incomplete one", () => {
+  for (const laterOutcome of ["NO ISSUES FOUND", "CHANGES REQUESTED"]) {
+    assert.equal(runVerifier({ artifactOutcome: "INCOMPLETE REVIEW", laterOutcome }), laterOutcome);
+  }
+});
+
+test("rejects an unknown outcome", () => {
+  assert.throws(() => runVerifier({ artifactOutcome: "LOOKS GOOD" }));
 });
 
 test("rejects an artifact whose head or base does not match", () => {

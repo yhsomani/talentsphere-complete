@@ -98,6 +98,9 @@ jobs:
       - name: Verify trusted Claude fallback artifact binding
         run: node --test scripts/tests/verify-claude-fallback-artifact.test.mjs
 
+      - name: Verify an incomplete Claude fallback review cannot count as clean
+        run: node --test scripts/tests/claude-fallback-outcome.test.mjs
+
       - name: Verify Codex usage-limit signal binds exact head and base
         run: node --test scripts/tests/verify-codex-usage-limit-signal.test.mjs
 

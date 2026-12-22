@@ -48,7 +48,7 @@ jobs:
     timeout-minutes: 20
     steps:
       # issue_comment/workflow_run execute the default-branch workflow. Fetch only
-      # this tiny verifier from trusted main; never execute PR-head code here.
+      # these two small scripts from trusted main; never execute PR-head code here.
       - name: Check out trusted default-branch signal verifier
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -56,6 +56,7 @@ jobs:
           path: trusted
           sparse-checkout: |
             scripts/verify-codex-usage-limit-signal.mjs
+            scripts/claude-fallback-outcome.mjs
           sparse-checkout-cone-mode: false
           persist-credentials: false
 
@@ -123,6 +124,11 @@ jobs:
           echo "signal_base_sha=$base_sha" >> "$GITHUB_OUTPUT"
           echo "run=true" >> "$GITHUB_OUTPUT"
           echo "Codex explicitly reported a usage limit for exact head $sha against base $base_ref at $base_sha; Claude may review only this revision." | tee -a "$GITHUB_STEP_SUMMARY"
+      # The next checkout empties the workspace, so keep the outcome script outside it.
+      - name: Keep the trusted outcome script
+        if: steps.pr.outputs.run == 'true'
+        run: cp trusted/scripts/claude-fallback-outcome.mjs "$RUNNER_TEMP/claude-fallback-outcome.mjs"
+
       - name: Check out the pull request head
         if: steps.pr.outputs.run == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -164,11 +170,15 @@ jobs:
           mkdir -p .review-input
           git show "${BASE_SHA}:AGENTS.md" > .review-input/TRUSTED_AGENTS.md
           git show "${BASE_SHA}:docs/engineering/CODE_REVIEW_SPEC.md" > .review-input/TRUSTED_CODE_REVIEW_SPEC.md
-          git diff --no-ext-diff --no-renames "${BASE_SHA}" "${EXPECTED_SHA}" -- . \
-            ':(exclude)**/.env' ':(exclude)**/.env.*' ':(exclude)**/secrets/**' \
-            ':(exclude)**/credentials*.json' ':(exclude)**/*.pem' ':(exclude)**/*.key' \
-            > .review-input/PR_DIFF.patch
-          git diff --name-only "${BASE_SHA}" "${EXPECTED_SHA}" -- . > .review-input/changed-files.txt
+          withheld=(
+            ':(exclude)**/.env' ':(exclude)**/.env.*' ':(exclude)**/secrets/**'
+            ':(exclude)**/credentials*.json' ':(exclude)**/*.pem' ':(exclude)**/*.key'
+          )
+          git diff --no-ext-diff --no-renames "${BASE_SHA}" "${EXPECTED_SHA}" -- . "${withheld[@]}" > .review-input/PR_DIFF.patch
+          git diff --name-only --no-renames "${BASE_SHA}" "${EXPECTED_SHA}" -- . > .review-input/changed-files.txt
+          # Copies outside the review workspace decide whether the review is complete.
+          cp .review-input/changed-files.txt "$RUNNER_TEMP/changed-files.txt"
+          git diff --name-only --no-renames "${BASE_SHA}" "${EXPECTED_SHA}" -- . "${withheld[@]}" > "$RUNNER_TEMP/reviewable-files.txt"
           find . -path './.git' -prune -o -type f \( -name '.env' -o \( -name '.env.*' ! -name '.env.example' ! -name '.env.sample' \) -o -name 'credentials*.json' -o -name '*.pem' -o -name '*.key' -o -name '*.p12' -o -name '*.pfx' \) -exec rm -f {} +
           find . -path './.git' -prune -o -type d \( -name secrets -o -name .ssh \) -prune -exec rm -rf {} +
           find . -path './.git' -prune -o -type l -exec rm -f {} +
@@ -202,6 +212,8 @@ jobs:
 
             Review the sanitized diff and corresponding remaining source files.
             Follow affected callers and callees. Do not inspect excluded paths.
+            Read both policy snapshots and the whole diff. One Read call returns only
+            part of a long file, so continue with offset and limit until its last line.
             Do not run shell commands, access Git metadata, edit files or post comments.
 
             Start with "## Claude fallback review (less independent than Codex)".
@@ -211,8 +223,14 @@ jobs:
             Report only verified findings. State what you checked, what passed and
             what could not be checked. State that this fallback satisfies the gate only
             for this exact head/base pair under the explicit Codex usage-limit exception.
-            End with exactly "Outcome: NO ISSUES FOUND" if no correction is required,
-            or "Outcome: CHANGES REQUESTED" if any finding needs work.
+            Then write the line "Files read:" and under it one "- path" line for each
+            file in changed-files.txt whose whole change you read, spelled exactly as in
+            that file. Never list a file that you skipped, skimmed or read in part.
+            End with exactly "Outcome: CHANGES REQUESTED" if any finding needs work,
+            "Outcome: INCOMPLETE REVIEW" if you did not read every changed file,
+            or "Outcome: NO ISSUES FOUND" if you read them all and no correction is required.
+            The workflow compares your list with the changed files and does not accept a
+            clean outcome that leaves one out.
           claude_args: >-
             --allowedTools "Read,Grep,Glob" --disallowedTools "Read(./.env),Read(./.env.local),Read(./.env.development),Read(./.env.test),Read(./.env.staging),Read(./.env.production),Read(./**/.env),Read(./**/.env.local),Read(./**/.env.development),Read(./**/.env.test),Read(./**/.env.staging),Read(./**/.env.production),Read(./.env.*.local),Read(./**/.env.*.local),Read(./.env.*),Read(./**/.env.*),Read(./.git/**),Read(./**/.git/**),Read(./secrets/**),Read(./**/secrets/**),Read(./**/credentials*.json),Read(//proc/**),Read(//etc/**),Read(//sys/**),Read(//home/runner/work/_temp/**),Read(//home/runner/.config/**)"
 
@@ -239,10 +257,16 @@ jobs:
             exit 1
           fi
           printf '%s\n%s\n' "<!-- claude-fallback-review:${SHA}:${BASE_SHA} -->" "$body" > "$RUNNER_TEMP/review.md"
-          outcome=$(grep -E '^Outcome: (NO ISSUES FOUND|CHANGES REQUESTED)$' "$RUNNER_TEMP/review.md" | tail -n 1 | sed 's/^Outcome: //')
-          if [ -z "$outcome" ]; then
+          if ! decision=$(REVIEW_FILE="$RUNNER_TEMP/review.md" CHANGED_FILES="$RUNNER_TEMP/changed-files.txt" REVIEWABLE_FILES="$RUNNER_TEMP/reviewable-files.txt" node "$RUNNER_TEMP/claude-fallback-outcome.mjs"); then
             echo "::error::Claude fallback must end with an exact machine-readable outcome line."
             exit 1
+          fi
+          outcome=$(jq -r .outcome <<<"$decision")
+          if [ "$outcome" = "INCOMPLETE REVIEW" ]; then
+            {
+              printf '\n**Recorded as incomplete.** This review does not satisfy the gate. Changed files not confirmed as read (first 50):\n\n'
+              jq -r '.unread[:50][] | "- `" + . + "`"' <<<"$decision"
+            } >> "$RUNNER_TEMP/review.md"
           fi
           gh pr comment "$PR" --repo "$REPO" --body-file "$RUNNER_TEMP/review.md"
           echo "outcome=$outcome" >> "$GITHUB_OUTPUT"
