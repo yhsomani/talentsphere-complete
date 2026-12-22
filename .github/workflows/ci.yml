@@ -11,8 +11,13 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # Only a superseded pull-request push is cancelled. A push to main is its own
+  # group per commit, so a later merge never cancels the run that verifies an
+  # earlier one. A title or body edit (not a base change) also gets its own
+  # group, so its skipped run cannot cancel the real run for the same head
+  # (same pattern as codex-review.yml).
+  group: ci-${{ github.event_name == 'push' && github.sha || github.ref }}-${{ github.event.action == 'edited' && github.event.changes.base == null && github.run_id || 'revision' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   CI: true
@@ -70,8 +75,22 @@ jobs:
       - name: Lint (Prettier)
         run: pnpm lint
 
+      # Kept only because scripts/validate-agent-governance.mjs (owner-protected)
+      # requires this exact YAML.parse_file step in CI. actionlint below parses
+      # every workflow too, so this step can go once that validator is updated.
       - name: Validate GitHub Actions workflow YAML syntax
         run: ruby -e 'require "yaml"; ARGV.each { |path| YAML.parse_file(path) }' .github/workflows/*.yml
+
+      # actionlint parses every workflow, type-checks `${{ }}` expressions and
+      # `needs`/output references, and runs shellcheck over each `run:` block
+      # (shellcheck is preinstalled on ubuntu-latest). The version is pinned and
+      # the Go module checksum database verifies the download; bump it by hand.
+      # SC2129 is style-only and would force edits to the review-control
+      # workflows, which need owner approval.
+      - name: Lint GitHub Actions workflows (actionlint)
+        run: |
+          go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+          "$(go env GOPATH)/bin/actionlint" -ignore 'SC2129'
 
       - name: Typecheck
         run: pnpm typecheck
@@ -117,6 +136,19 @@ jobs:
             if (!(report.totals.auth_uid_claim > 0 || report.totals.platform_auth_fk > 0)) process.exit(1);
             console.log('Hosted Supabase identity incompatibilities remain explicitly blocked');
           "
+
+      # Blocks NEW migrations (after 00051) from adding platform-Auth
+      # references or an unannotated SECURITY DEFINER function. Also run by
+      # hosted-supabase-audit.yml, but that workflow is path-filtered and so
+      # cannot be a required check; this step always runs.
+      - name: Guard new migrations against platform-Auth dependencies
+        run: node scripts/check-new-hosted-migrations.mjs
+
+      # Compose files must publish no db/api host ports and run the API and
+      # worker as talentsphere_app. Also run by oracle-staging.yml (path
+      # filtered); this step always runs. Synthetic values only.
+      - name: Check deploy compose files and scripts
+        run: bash scripts/check-deploy-compose.sh
 
       - name: Migrations on a clean database
         env:

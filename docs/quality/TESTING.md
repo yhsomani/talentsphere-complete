@@ -252,27 +252,33 @@ A flaky test is a defect. Do not permanently quarantine critical tests without o
 
 No merge if required checks fail. High-risk domain changes require expanded test suites.
 
-Enforced by `.github/workflows/ci.yml` on every push and pull request, in order (re-checked at `466ba74`):
+Enforced by `.github/workflows/ci.yml` on every push and pull request, in order (rewritten to match the workflow in the change that added actionlint to step 3 and added steps 9 and 10; it now also names the fallback-artifact tests of step 5, which an earlier version omitted. Re-check it on the next change to `ci.yml`):
 
 1. `pnpm install --frozen-lockfile`, then `pnpm exec playwright install --with-deps chromium`
 2. `pnpm lint` — Prettier, then `node scripts/check-architecture.mjs`, which fails on imports that cross the boundaries in [ARCHITECTURE §7](../ARCHITECTURE.md) and INVARIANT-003/005 (rules in `scripts/lib/architecture-rules.mjs`; its unit test, `node --test scripts/tests/architecture-rules.test.mjs`, runs as its own CI step right after the migration history guard)
-3. `pnpm typecheck` — `tsc -b`, then `tsc -p tests` (the suites themselves; Vitest and Playwright strip types without checking them)
-4. `pnpm test` — unit, integration, API and security
-5. `node --test scripts/tests/migration-integrity.test.mjs` — migration history guard
-6. Hosted Supabase dependency scan of the migrations (inventory)
-7. `node scripts/migrate.mjs` twice on a clean PostgreSQL service — the second run must report "Already up to date"
-8. `node scripts/release-preflight.mjs --mode=schema` — schema and migration ledger after upgrade
-9. `pnpm test:pg` — persistence tests on real PostgreSQL
-10. `pnpm build` with sentinel secrets, then `node scripts/check-client-secrets.mjs` — no server-only value in the browser bundle
-11. `pnpm test:e2e` — E2E, accessibility and performance (Chromium only)
-12. Upload Playwright artifacts on failure, and the performance baseline on every run
+3. Workflow linting, two steps. A Ruby `YAML.parse_file` step checks YAML syntax only; it is kept because `scripts/validate-agent-governance.mjs` requires it by name. Then actionlint (`go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12`, then `actionlint -ignore 'SC2129'`) parses every workflow, type-checks `${{ }}` expressions and step/output references, and runs shellcheck on every `run:` block. The version is pinned by hand and the Go module checksum database verifies the download; SC2129 (a style-only rule) is ignored so the review-control workflows need no edits
+4. `pnpm typecheck` — `tsc -b`, then `tsc -p tests` (the suites themselves; Vitest and Playwright strip types without checking them)
+5. Three `node --test` suites in `scripts/tests/` that bind the Claude and AI Gateway fallback artifacts and the Codex usage-limit signal to the exact head and base
+6. `pnpm test` — unit, integration, API and security
+7. `node --test scripts/tests/migration-integrity.test.mjs` — migration history guard
+8. Hosted Supabase dependency scan of the migrations (inventory)
+9. `node scripts/check-new-hosted-migrations.mjs` — a migration after 00051 may not reference platform Auth, and a new `SECURITY DEFINER` function needs a `hosted-guard` note. `hosted-supabase-audit.yml` also runs it, but only when migrations change, so it cannot be a required check; this step runs on every change
+10. `bash scripts/check-deploy-compose.sh` — the Oracle, Coolify and Supabase compose files must resolve, publish no database or API host port, and run the API and worker as `talentsphere_app`; the deploy shell scripts must parse. `oracle-staging.yml` runs the same script on `deploy/**` changes only
+11. `node scripts/migrate.mjs` twice on a clean PostgreSQL service — the second run must report "Already up to date"
+12. `node scripts/release-preflight.mjs --mode=schema` — schema and migration ledger after upgrade
+13. `pnpm test:pg` — persistence tests on real PostgreSQL
+14. `pnpm build` with sentinel secrets, then `node scripts/check-client-secrets.mjs` — no server-only value in the browser bundle
+15. `pnpm test:e2e` — E2E, accessibility and performance (Chromium only)
+16. Upload Playwright artifacts on failure, and the performance baseline on every run
 
-A second job in the same workflow, `Dependency audit`, runs `pnpm audit --prod --audit-level=high` and fails on a high or critical advisory in a production dependency (checked against `ci.yml` at `80b7833`, 2026-12-10; the workflow lists 12 verify steps plus this job).
+A second job in the same workflow, `Dependency audit`, runs `pnpm audit --prod --audit-level=high` and fails on a high or critical advisory in a production dependency (the workflow lists 16 verify steps plus this job).
+
+Concurrency: a newer push to the same pull request cancels the older run. A push to `main` runs in its own group per commit and is never cancelled by a later merge. A pull-request title or body edit that does not change the base runs in its own group, so its skipped run cannot cancel the CI run of the head it describes. That skipped run still completes, and `agent-review-gate.yml` still reports a skipped CI conclusion as a failure for that head, so editing a pull request description after opening it can still fail the gate until the gate is changed to ignore skipped CI runs (a review-control change that needs owner approval).
 
 Not run by CI: the PowerShell scripts in `tests/*.ps1` (they exercise the root `clean-reinstall.ps1`, not the product), coverage measurement, container image scanning, and browsers other than Chromium (GAP-082, GAP-103). Production dependencies are audited by the separate job above.
 
 `noUnusedLocals` and `noUnusedParameters` are enabled in every project
-tsconfig, so step 3 fails the build on dead imports, dead locals and unused
+tsconfig, so the typecheck step (4) fails the build on dead imports, dead locals and unused
 parameters. Deleting dead code is a compiler-enforced rule, not a review
 convention. Intentionally-unused parameters take a leading underscore, and
 parameters that are part of a published or cross-package signature are
