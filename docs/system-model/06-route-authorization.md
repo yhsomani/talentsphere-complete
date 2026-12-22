@@ -50,7 +50,7 @@ See [`02-flows.md`](../history/consolidated-2026-12/system-model/02-flows.md) (F
 
 | Routes | Check | P/M |
 | --- | --- | --- |
-| `GET/POST /threads`, `/threads/:id`, `/threads/:id/messages`, `/threads/:id/read` | participant check on every by-id route; starting a conversation needs an accepted connection or an application link (`mayStartConversation`) | P |
+| `GET/POST /threads`, `/threads/:id`, `/threads/:id/messages`, `/threads/:id/read` | participant check on every by-id route; starting a conversation needs an accepted connection or an application link (`mayStartConversation`); sending also needs the recipient's message preference to allow the sender, except during an open application (`assertRecipientAcceptsMessages`) | P |
 | `GET /notifications`, `/summary`, `POST /mark-read`, `GET/PATCH /preferences` | own records only | P (a default preference is created in memory on first read) |
 | `POST /ai/assistant/query` | any signed-in; assessment prohibition and the shared `ai` request budget; no daily quota | M |
 | `POST /ai/career-assistant/chat` | assessment prohibition, prompt firewall (2000 characters; injection patterns rejected), daily quota from the stored subscription (free: 5 requests and 5,000 tokens, see [PRICING](../PRICING.md)), conversation ownership | M |
@@ -90,7 +90,7 @@ See [`02-flows.md`](../history/consolidated-2026-12/system-model/02-flows.md) (F
 | `GET /admin/users`, `PATCH /users/:id/status`, `/roles`, feature flags, audit logs, diagnostics, maintenance | `assertPlatformAdmin` (`platform_admin` only since GAP-043); an admin cannot suspend or demote themselves; role and status changes write their audit row in the same transaction (GAP-006) | P (diagnostics and maintenance M) |
 | `POST /moderation/scan` | signed in since GAP-011, compute only | M (holds no state) |
 | `POST /moderation/reports`, `GET /reports/my`, `POST /reports/:id/appeal` | own; the target is not checked for existence | P |
-| `GET /moderation/reports`, `/:id`, `PATCH /:id/status`, `POST /:id/resolve`, `/appeals/:id/review` | moderator or admin; a ban needs two different admins; a reporter cannot resolve their own report | P |
+| `GET /moderation/reports`, `/:id`, `PATCH /:id/status`, `POST /:id/resolve`, `/appeals/:id/review` | moderator or admin; a ban needs two different admins; nobody decides a report they filed or that is about them or their content; an appeal is not reviewed by the appellant or the resolver, and only a platform admin lifts a ban | P |
 | `GET /search*` | anonymous; profiles gated by `canViewProfile`; published jobs only | stateless (`GET /search`, `/search/autocomplete`, `/search/commands`); search history M |
 | `POST /analytics/events` | anonymous allowed; honours the user's telemetry setting; `GET` events and KPIs admin only | M |
 | `POST/GET /activity/*` | own (see CF-34 for the score lookup) | M |

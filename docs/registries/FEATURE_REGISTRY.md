@@ -227,7 +227,7 @@ No feature is "implemented and verified" because no acceptance against a full fe
 | --- | --- | --- |
 | F-02 Landing Page | `/` | Legal pages it links to are unapproved drafts |
 | F-03 Dashboard (Role-Adaptive) | `/dashboard` with next steps for candidates and an organization job summary for hiring roles | No institution, instructor or moderator view |
-| F-10 Direct Messaging | `/messages`, durable, participants only | No realtime delivery |
+| F-10 Direct Messaging | `/messages`, durable, participants only; the recipient's "who can message me" preference is enforced, except during an open application (semantics await the owner, SSOT §27.8 item 10) | No realtime delivery |
 | F-14 Notification Center | `/notifications`, bell count, durable | In-app only: no push and no email |
 | F-20 Command Search (⌘K) | The palette opens pages | It does not search jobs, people or courses (see F-34) |
 | F-25 Job Detail View | `/jobs/:id` with match explanation and apply | None recorded |
@@ -260,7 +260,7 @@ Usable in the web app:
 | F-80 Profile Enhancements | Headline, bio and location | Languages, education and other sections |
 | F-84 Skills Graph & Taxonomy | Skill list and related skills on the profile; durable | Taxonomy management has no screen |
 | F-91 Career Readiness Assessment | `/career` readiness check | Result is computed and not stored |
-| F-94 Verified Work History & References | Work-email codes, referee links, score and tier; durable | Email must be configured; the employer's domain is checked only when the company has a website (CF-11) |
+| F-94 Verified Work History & References | Work-email codes, referee links, score and tier; durable | Email must be configured; work-email verification needs an organization of the role's company name with a matching website, otherwise only references are available (CF-11) |
 | F-95 Career Transition Planning | `/goal`: gaps for a target role and one next step each (ADR-034); durable | Transition plans are API only and parked (`FEATURE_MARKET_INSIGHTS`) |
 | F-96 Skill Evidence & Digital Credentials | Evidence, verification levels, public proof, skill-signal ledger; durable | Portable credentials |
 | F-102 Hiring Manager Portal | A `hiring_manager` member can review applicants on the recruiter screens | No view of their own (GAP-055) |

@@ -2341,6 +2341,8 @@ Employment history with company email verification. Referee system: structured r
 
 **Acceptance:** Employment verification <7d · reference structured · zero resume fraud
 
+> As built (2026-12-22): a work email verifies a role only when its domain matches the website of the organization carrying the role's company name (`resolveEmployerDomain`). The trust-model decision in §27.8 item 7 stays open.
+
 #### F-95 Career Transition Planning (Priority 7)
 
 Target role selection. Transition readiness. Learning plan (skill gap → courses, experience gap → projects, credential gap → certifications). Timeline. Progress tracking.
@@ -6491,6 +6493,8 @@ E.4 and E.5 moved unchanged to [the history copy](history/consolidated-2026-12/S
 | 16 | Pricing and caps (a paid recruiter plan caps postings while free is unlimited) | Pricing | A01-008, A02-013 |
 | 17 | Append-only evidence events (BR-149, G-21) and audit written inside each action's transaction (G-07) | Schema design | A06-004/005 |
 | 18 | Salary k-anonymity counted by distinct people | Privacy rule | A08-008 |
+
+> As built (2026-12-22), item 10, still open: the API now enforces the recipient's "who can message me" preference for new conversations and new messages; an application between the two that is not rejected, withdrawn or expired is exempt, so the preference applies once it closes (`assertRecipientAcceptsMessages`, `message-routes.ts`). The owner should confirm or change these semantics.
 | 19 | Gating or cutting ephemeral modules; extracting modules from `server.ts`; route-level code splitting | Big refactor, scope | A01-010…013, A05-006, A09 |
 | 20 | CSP and HSTS on the web origin; token storage (G-15) | Security architecture, hosting | A08, G-15 |
 | 21 | Which is right for `/skills/endorsements/recipients/:id` and three other doc-06 mismatches | Spec vs code | I-D-02 |

@@ -79,11 +79,14 @@ Promotion rule: a component stays feature-local until a second meaningful reuse.
 | `Page.tsx` | Page frame and heading, ruled sections, rows and fact lists |
 | `Button.tsx` | Buttons and links that look like buttons, with a busy state |
 | `Field.tsx` | Label, control, hint and error, tied together for screen readers |
-| `Feedback.tsx` | Notices, loading, empty and failed-to-load states |
-| `Modal.tsx` | Dialog with focus trap, Escape and focus return |
+| `Feedback.tsx` | Notices, loading, empty and failed-to-load states. `Notice` with `takeFocus` moves focus to the message |
+| `Modal.tsx` | Dialog with focus trap, Escape and focus return. With `dirty`, closing asks before discarding what was typed |
+| `ConfirmDialog.tsx` | The question asked before an action that cannot be undone |
 | `Proof.tsx` | `Claim`, `ProofMark` and the words for each level |
 | `Status.tsx` | One word per application or job status, the same on both sides; an offer is flagged in canary because it waits on the candidate |
 | `Icons.tsx` | The icons used by navigation and controls; none is decorative |
+
+Two shared hooks in `apps/web/src/hooks`: `useAction` tracks busy state per action, so a second click on one in flight is ignored and other rows stay usable; `useUnsavedChanges` asks before a reload, a closed tab or a followed link discards typed input (the browser's Back button is not covered). Buttons, icon buttons and segmented controls have a pressed (`:active`) style (`styles/ui.css`).
 
 Styles are plain CSS in `apps/web/src/styles`: `tokens.css` (values), `base.css` (elements), `shell.css` (the frame and navigation), `ui.css` (shared components) and `pages.css` (what only one page needs).
 

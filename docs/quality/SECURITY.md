@@ -31,6 +31,27 @@ This section states what the code enforces at `466ba74`, with evidence. The numb
 | Client bundle | CI scans `apps/web/dist` for the values and the names of 10 server secrets (CI sentinels), including the Stripe, Brevo, S3 and BYO-AI keys | `scripts/check-client-secrets.mjs` | none known (CI supplies sentinels for all 10 since GAP-010) |
 | Boot refusals | Deployed boot refuses a missing or short `TOKEN_SECRET`, published test secrets, `STORAGE=memory`, the local `DATABASE_URL`, a low PBKDF2 count, the transaction pooler, a wrong Supabase project ref or missing `sslmode=verify-full`, non-HTTPS `APP_URL` with email or Stripe on; production also refuses localhost CORS and simulated billing | `packages/config/src/env.ts` `productionConfigProblems` | none known. Deployed boot also refuses an unset `TRUST_PROXY`, `LOG_LEVEL` `debug` or `trace`, a published test `BILLING_WEBHOOK_SECRET`, (zero or negative rate-limit values fail the env schema in every mode) (GAP-072, CLOSED; this cell said "not checked" until 2026-12-14, contradicting `OPERATIONS.md` and the code) |
 
+Added by commit `c169542` (2026-12-22):
+
+| Control | As built | Evidence | Open gap |
+| --- | --- | --- | --- |
+| Moderation separation of duties | A moderator or admin cannot change or resolve a report they filed or that is about them or their content. An appeal cannot be reviewed by the appellant, the resolver or the subject, and only a platform admin can lift a ban. Reversing one sanction restores the account only as far as the other sanctions allow, and a suspension does not soften a ban | `packages/domain/src/moderation.ts` (`assertNotOwnModerationCase`, `assertMayDecideAppeal`, `accountStatusAfterAppeal`); `server.ts` moderation routes | See the open residuals below |
+| Employer domain | A work email verifies a role only when its domain matches the website of the organization carrying the role's company name | `packages/domain/src/work-history-graph.ts` (`resolveEmployerDomain`, `assertCorporateEmailEligible`) | See the open residuals below |
+| Message preference | The recipient's `allowDirectMessages` is checked on a new conversation and on each new message; an open application between the two is exempt | `packages/domain/src/messaging.ts` (`assertRecipientAcceptsMessages`); `message-routes.ts` | The product semantics are an open owner decision ([SSOT §27.8](../SSOT.md#278-decisions-that-require-the-owner) item 10); the owner should confirm them |
+| Candidate-facing application data | The data export and the candidate's transition response omit the hiring team's `rejectionReason` | `packages/domain/src/applications.ts` (`applicationForCandidate`) | See the open residuals below |
+| Skill verification source | A client can claim only `self_attestation` | `packages/contracts/src/index.ts` (`RegisterSkillFreshnessInputSchema`, `ReverifySkillInputSchema`) | None recorded |
+| Finished jobs | The hourly privacy sweep purges finished jobs older than 7 days, which can hold a reset token or work-email code | `server.ts` (`runRetentionPurge`, `JOB_RETENTION_MS`) | The sweep does not run when `NODE_ENV` is `test` |
+
+### Open residuals (2026-12-22)
+
+Known and not fixed. They are not accepted risks: the owner has not decided on them.
+
+- The platform admin who proposed a ban can still lift it alone, by upholding the appeal, unless another rule refuses them: the resolver recorded on the report is the second admin.
+- Roles verified earlier against a domain that did not match the employer keep their verification and points; nothing re-checks them.
+- Where organization creation is self-serve (`ORGANIZATION_CREATION`; the default in development and test, while deployed environments default to `admins_only`), someone can register an organization under an employer's name with their own website domain.
+- The candidate's data export still includes referees' free-text notes (`summaryNotes`) on the references the candidate requested.
+- Moderation actions write no row in `admin_audit_logs`.
+
 ### Accepted risks (pilot)
 
 Recorded so that they are decisions, not omissions. Review before real users; owner: Yash.
@@ -299,6 +320,8 @@ team of a job they applied to (`mayStartConversation`); before 2026-10-11 any
 signed-in user could message any profile. Only participants can read or post, and
 erasing an account deletes the person's messages
 (`tests/integration/messaging-rules.test.ts`, `tests/pg/messaging.test.ts`).
+The recipient's message preference is also enforced (`assertRecipientAcceptsMessages`;
+see "Controls as built" above and `tests/integration/security-fixes.test.ts`).
 
 ## 9. Webhooks
 
