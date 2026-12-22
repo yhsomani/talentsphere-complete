@@ -282,6 +282,14 @@ test.describe('RESPONSIVE: every page from 320 px to 2560 px', () => {
       `/messages/${seeded.threadId}`,
     ]);
     expect(problems).toEqual([]);
+
+    // How close this link sits to the next one depends on the text around it, so
+    // its own height is checked rather than left to the spacing exception above.
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/dashboard');
+    const allJobs = page.getByRole('link', { name: 'All your jobs' });
+    await expect(allJobs).toBeVisible();
+    expect((await allJobs.boundingBox())!.height).toBeGreaterThanOrEqual(24);
   });
 });
 

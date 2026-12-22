@@ -389,24 +389,19 @@ const fallbackWorkflow = readFileSync(".github/workflows/claude-fallback-review.
 for (const required of ["issue_comment:", "workflow_run:", "BASE_SHA", "git show", "EAEIAS-NNNN", "P0 to P2", "Outcome: NO ISSUES FOUND", "claude-fallback-review:${SHA}:${BASE_SHA}", "claude-fallback-result.json", "actions/upload-artifact@", "GITHUB_RUN_ID", "claude-fallback-review-result:v1", "Read(./.env)", "Read(./.env.*.local)", "Read(./**/.env.*.local)", "Read(./.env.*)", "Read(./**/.env.*)", "Read(./.git/**)", "Read(./**/secrets/**)", "Restore trusted instructions and sanitize the review workspace", "TRUSTED_AGENTS.md", "TRUSTED_CODE_REVIEW_SPEC.md", "PR_DIFF.patch", "changed-files.txt", "git diff --no-ext-diff --no-renames", "-name '.env.*'", "-name 'credentials*.json'", "-name '*.pem'", "-name '*.key'", "\\) -exec rm -f {} +", "git rm -r -q -f --ignore-unmatch", "git checkout -q", "CLAUDE.local.md", "type l -exec rm -f {} +"]) {
   if (!fallbackWorkflow.includes(required)) fail(`Claude fallback is missing trusted-base or review-spec requirement: ${required}`);
 }
-if (!fallbackWorkflow.includes("codex-review-request:${sha}:${base_sha}") ||
-    !fallbackWorkflow.includes("WORKFLOW_BASE_SHA") ||
+if (!fallbackWorkflow.includes("WORKFLOW_BASE_SHA") ||
     !fallbackWorkflow.includes("WORKFLOW_HEAD_SHA") ||
     !fallbackWorkflow.includes('name: claude-fallback-review-${{ steps.pr.outputs.pr_number }}-${{ steps.pr.outputs.sha }}-${{ steps.pr.outputs.base_sha }}') ||
-    !fallbackWorkflow.includes("verify-codex-usage-limit-signal.mjs") ||
-    !fallbackWorkflow.includes("CODEX_USAGE_LIMIT_BODY") ||
-    !fallbackWorkflow.includes("EXPECTED_HEAD_SHA") ||
-    !fallbackWorkflow.includes("EXPECTED_BASE_SHA") ||
-    !fallbackWorkflow.includes("No SHA was inferred.") ||
-    !fallbackWorkflow.includes("id < $signal_id") ||
+    !fallbackWorkflow.includes('verdict=$(PR_COMMENTS_FILE="$RUNNER_TEMP/pr-comments.json" CODEX_SIGNAL_ID="$COMMENT_ID" EXPECTED_HEAD_SHA="$sha" EXPECTED_BASE_SHA="$base_sha" node trusted/scripts/verify-codex-usage-limit-signal.mjs)') ||
+    !fallbackWorkflow.includes('if [[ "$verdict" != "Accepted: "* ]]; then') ||
+    fallbackWorkflow.split('echo "run=true"').length !== 2 ||
+    fallbackWorkflow.indexOf('echo "run=true"') < fallbackWorkflow.indexOf("node trusted/scripts/verify-codex-usage-limit-signal.mjs") ||
     !fallbackWorkflow.includes("usage limits")) {
-  fail("Claude fallback must require an exact SHA-bound usage-limit signal and a preceding exact head/base request marker.");
+  fail("Claude fallback must authorize a review only after the trusted verifier accepts the usage-limit signal for the exact head and base.");
 }
-if (fallbackWorkflow.includes("correlate Codex's SHA-less limit signal") ||
-    fallbackWorkflow.includes("codex-review-state:v1") ||
-    fallbackWorkflow.includes("date -u -d") ||
-    fallbackWorkflow.includes("900")) {
-  fail("Claude fallback must not infer a usage-limit signal's revision from nearby comments or timestamps.");
+if (fallbackWorkflow.includes("codex-review-state:v1") ||
+    fallbackWorkflow.includes("date -u -d")) {
+  fail("Claude fallback must leave the usage-limit decision to the tested verifier, not repeat it in shell.");
 }
 const trustedVerifierCheckout = fallbackWorkflow.indexOf("name: Check out trusted default-branch signal verifier");
 const trustedVerifierInvocation = fallbackWorkflow.indexOf("node trusted/scripts/verify-codex-usage-limit-signal.mjs");
@@ -424,13 +419,11 @@ if (trustedVerifierCheckout < 0 || trustedVerifierInvocation < trustedVerifierCh
 }
 const signalVerifier = readFileSync("scripts/verify-codex-usage-limit-signal.mjs", "utf8");
 const signalTest = readFileSync("scripts/tests/verify-codex-usage-limit-signal.test.mjs", "utf8");
-if (!signalVerifier.includes("Reviewed head") || !signalVerifier.includes("Reviewed base") ||
-    !signalVerifier.includes("usage limits") ||
-    !signalTest.includes("rejects a stale head or base") ||
-    !signalTest.includes("rejects the observed SHA-less usage-limit notice") ||
-    !signalTest.includes("rejects malformed SHA values") ||
-    !signalTest.includes("rejects duplicate or conflicting revision lines")) {
-  fail("Codex usage-limit signal verifier must require unique exact head/base SHAs and test stale, missing, malformed and ambiguous signals.");
+for (const required of ["codex-review-request:${head}:${base}", "codex-review-state:v1", "lower(review.commit_sha) !== head", 'review.status !== "failed"', "Date.parse(notice.created_at) >= Date.parse(latest.updated_at)", "chatgpt-codex-connector[bot]", "github-actions[bot]", "Reviewed head", "Reviewed base"]) {
+  if (!signalVerifier.includes(required)) fail(`Codex usage-limit signal verifier is missing an exact-revision check: ${required}`);
+}
+for (const required of ["rejects a SHA-less notice that has no Codex review state", "rejects a stale head or base", "uses only the newest Codex state", "rejects a limit notice older than the state for this head", "rejects a review that has not failed", "rejects malformed or ambiguous state", "rejects malformed SHA values", "trusts only the Codex and GitHub Actions accounts", "rejects duplicate or conflicting revision lines"]) {
+  if (!signalTest.includes(required)) fail(`Codex usage-limit signal test is missing: ${required}`);
 }
 if (!fallbackWorkflow.includes("':(glob)**/AGENTS.md'") ||
     !fallbackWorkflow.includes("':(glob)**/CLAUDE.md'") ||

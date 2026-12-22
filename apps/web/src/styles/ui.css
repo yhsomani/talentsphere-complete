@@ -69,6 +69,12 @@
   font-size: var(--text-sm);
   max-width: 60ch;
 }
+/* A link beside a heading is a control, not part of a sentence (WCAG 2.5.8). */
+.sec__head.spread > div > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
 .sec__body {
   min-width: 0;
 }
