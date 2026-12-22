@@ -17,7 +17,7 @@
 
 _Former file: `docs/reports/ARCHITECTURE_DURABILITY_REPORT.md`._
 
-> Historical report: findings, counts and executed checks below belong to the recorded revision/session. Current source references and inspection limits are in [the implementation inventory](../system-model/01-inventory-and-coverage.md). No historical pass is a fresh release certification.
+> Historical report: findings, counts and executed checks below belong to the recorded revision/session. Current source references and inspection limits are in [the implementation inventory](../history/consolidated-2026-12/system-model/01-inventory-and-coverage.md). No historical pass is a fresh release certification.
 
 **Date:** 2026-10-22  
 **Author:** Teamwork Master Synthesis Engineering Group  
@@ -340,7 +340,7 @@ Defined in `deploy/oracle/compose.yaml`, `Dockerfile`, and `Caddyfile`:
 
 _Former file: `docs/reports/GIT_RECONCILIATION_REPORT.md`._
 
-> Historical report: findings, counts and executed checks below belong to the recorded revision/session. Current source references and inspection limits are in [the implementation inventory](../system-model/01-inventory-and-coverage.md). No historical pass is a fresh release certification.
+> Historical report: findings, counts and executed checks below belong to the recorded revision/session. Current source references and inspection limits are in [the implementation inventory](../history/consolidated-2026-12/system-model/01-inventory-and-coverage.md). No historical pass is a fresh release certification.
 
 **Date:** 2026-10-22  
 **Author:** Teamwork Master Synthesis Engineering Group  
@@ -764,7 +764,7 @@ On GitHub, Pull Requests and Issues share a single auto-incrementing integer seq
 
 _Former file: `docs/reports/RELEASE_SCOPE_AND_BACKLOG.md`._
 
-> Historical report: findings, counts and executed checks below belong to the recorded revision/session. Current source references and inspection limits are in [the implementation inventory](../system-model/01-inventory-and-coverage.md). No historical pass is a fresh release certification.
+> Historical report: findings, counts and executed checks below belong to the recorded revision/session. Current source references and inspection limits are in [the implementation inventory](../history/consolidated-2026-12/system-model/01-inventory-and-coverage.md). No historical pass is a fresh release certification.
 
 **Date:** 2026-10-22  
 **Author:** Teamwork Master Synthesis Engineering Group  
@@ -1173,7 +1173,7 @@ Every backlog item carries a stable identifier (`BL-xxx`), urgency rating (`P0` 
 
 _Former file: `docs/reports/REPOSITORY_AUDIT_AND_GITHUB_ISSUE_REPORT.md`._
 
-> Historical report: findings, counts and executed checks below belong to the recorded revision/session. Current source references and inspection limits are in [the implementation inventory](../system-model/01-inventory-and-coverage.md). No historical pass is a fresh release certification.
+> Historical report: findings, counts and executed checks below belong to the recorded revision/session. Current source references and inspection limits are in [the implementation inventory](../history/consolidated-2026-12/system-model/01-inventory-and-coverage.md). No historical pass is a fresh release certification.
 
 **As-of:** 2026-10-23 UTC • **Repository:** [yhsomani/talentsphere-complete](https://github.com/yhsomani/talentsphere-complete) • **Reviewed upstream `main`:** [`0f40b6c951bc305f0bf8faf13d4a0897dd80c0e2`](https://github.com/yhsomani/talentsphere-complete/commit/0f40b6c951bc305f0bf8faf13d4a0897dd80c0e2) • **Report branch:** `chatgpt/second-pass-audit-20261023`.
 

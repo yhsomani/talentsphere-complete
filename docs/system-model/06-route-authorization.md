@@ -2,7 +2,7 @@
 
 > **Re-audited 2026-12-01 against `apps/api/src/durability.ts` (GAP-111, R-80).** The P/M column below now matches `DURABLE_ROUTES`. The evidence column no longer cites `server.ts` line numbers: the file shrank from about 11,000 to 7,461 lines as routes moved into `*-routes.ts` modules (ADR-022), so each finding names the file where its route lives today. Findings keep the wording of the pass that found them; a status note says where one has since changed.
 
-Evidence: four read-only investigators each read the handlers for a share of the routes, then in `apps/api/src/server.ts`, and compared them with `apps/api/src/durability.ts`. The first pass (`02-flows.md`) covered auth, jobs and applications, work history, billing and boot. Together the two passes cover most route groups; route groups not listed here were not read. Status of each claim: **Reported** (investigator cited a line) unless marked **Fixed** or **Tested**.
+Evidence: four read-only investigators each read the handlers for a share of the routes, then in `apps/api/src/server.ts`, and compared them with `apps/api/src/durability.ts`. The first pass ([`02-flows.md`](../history/consolidated-2026-12/system-model/02-flows.md)) covered auth, jobs and applications, work history, billing and boot. Together the two passes cover most route groups; route groups not listed here were not read. Status of each claim: **Reported** (investigator cited a line) unless marked **Fixed** or **Tested**.
 
 Legend: Auth = anonymous (anon), signed in (any), or a role. Check = the role or ownership test the handler makes. P = durable in PostgreSQL, M = memory only (lost on restart, response carries `x-talentsphere-durability: ephemeral`). Several routes labelled ephemeral also write durable rows; those are noted.
 
@@ -44,7 +44,7 @@ Disposition on 2026-12-08: CF-34, CF-38, CF-41, CF-44 and CF-45 are fixed; CF-35
 ## Route tables
 
 ### Jobs, applications, organizations, work history, billing, auth
-See `02-flows.md` (F2 to F5) and the [condition matrix](03-conflicts-conditions-audit.md#system-model-04--condition-and-business-rule-matrix) (formerly `04-conditions.md`).
+See [`02-flows.md`](../history/consolidated-2026-12/system-model/02-flows.md) (F2 to F5) and the [condition matrix](../history/consolidated-2026-12/system-model/03-conflicts-conditions-audit.md#system-model-04--condition-and-business-rule-matrix) (formerly `04-conditions.md`).
 
 ### Messaging, notifications, AI, resumes, portfolio, connections, warm intros, saved searches (all signed in unless noted)
 

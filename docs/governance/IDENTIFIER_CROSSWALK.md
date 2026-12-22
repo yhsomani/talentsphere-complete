@@ -99,7 +99,7 @@ Read-only enumeration at `3bf6b67`; nothing was renumbered or aliased. A number 
 | `GAP-nnn` ([`GAP_REGISTER.md`](GAP_REGISTER.md)) | 158 | 001–291 | 133: 15–19, 31–39, 47–49, 56–59, 68–69, 73–79, 86–89, 92–99, 105–109, 114–199 | `GAP-038` is cited but has no row. `git log -S` finds no row for `GAP-114` in any commit. |
 | `T-nnn` ([`IMPLEMENTATION_TRACKER.md`](IMPLEMENTATION_TRACKER.md)) | 92 | 001–092 | none | No duplicate rows; every `T-nnn` cited in active documents resolves. |
 | `C-n` ([`GOVERNANCE.md`](GOVERNANCE.md)) | 26 (22 until 2026-12-22) | C-1–C-27 | C-19 | Documentation conflicts. |
-| `CF-nn` ([`03-conflicts-conditions-audit.md`](../system-model/03-conflicts-conditions-audit.md)) | 28 | CF-01–CF-30 | CF-08, CF-09 | A separate series from `C-n`: code-versus-document conflicts. CF-01 to CF-07 resolved, CF-10 to CF-30 open. |
+| `CF-nn` ([`03-conflicts-conditions-audit.md`](../history/consolidated-2026-12/system-model/03-conflicts-conditions-audit.md)) | 28 | CF-01–CF-30 | CF-08, CF-09 | A separate series from `C-n`: code-versus-document conflicts. CF-01 to CF-07 resolved, CF-10 to CF-30 open. Since 2026-12-22 the rows still open are also listed in [`GOVERNANCE.md`](GOVERNANCE.md#code-versus-document-conflicts-still-open-cf-nn). |
 | `ADR-nnn` as-built register | see §3 | ADR-001–ADR-011, 015–049 | ADR-012 to ADR-014 | SSOT uses 012 and 013; 014 is unassigned. |
 
 No active document cites an `F-` number above 173 or a `GAP-`, `T-` or `F-` ID without a row (SSOT, archive, history and blueprint excluded).
@@ -122,3 +122,46 @@ This inventory is a reproducibility check only. Do not add requirement/acceptanc
 ## 9. Change control
 
 Update this crosswalk only when a canonical source register changes. Record the exact source commit, recompute each affected source set and overlap, preserve prior IDs, and review the diff against the owning documents. A count change is a signal to reconcile, not permission to rename or delete an identifier.
+
+## 10. Findings carried from the identifier integrity report
+
+Moved here on 2026-12-22 from `IDENTIFIER_INTEGRITY.md` (measured at `74efbe99`, 2026-12-18); the full report is preserved in [the history copy](../history/consolidated-2026-12/IDENTIFIER_INTEGRITY.md). Nothing here was re-measured.
+
+### 3.4 Migration 00027 references business-rule IDs beyond the canonical register
+
+At repository commit `3ab8c610e04c69d306cbb31de36ad28c9177aef0` (2026-12-18), `supabase/migrations/00027_reputation_engine_schema.sql` labels the migration `F-144, S-03, BR-247..BR-254`. The test `tests/unit/database-migrations.test.ts` repeats that range.
+
+The canonical `BUSINESS_RULE_REGISTRY.md` currently ends at `BR-248`. Its last two definitions are:
+- `BR-247`: graduated students retain alumni status.
+- `BR-248`: alumni networks are public or private by institution choice.
+
+Those definitions do not, on their face, establish the semantic mapping for a multi-context reputation engine. No mapping from the migration to BR-247/248 or to additional rule records is asserted here.
+
+The full repository CI run on merge commit `3ab8c610` reported `tests/unit/registry-id-tags.test.ts` failing because it found `BR-254` in `tests/unit/database-migrations.test.ts`. The test scans TypeScript/TSX files under `apps`, `packages` and `tests`; its ID regex sees the endpoints `BR-247` and `BR-254` in the range notation, not an expanded set of six rule records. The SQL migration header is not scanned by that test. This is a real traceability defect, but it does not prove that six additional business rules exist or that BR-247/248 are the intended rules.
+
+**Classification: REQUIRES_OWNER_DECISION / UNVERIFIED semantic mapping.** The canonical registry does not define BR-249 through BR-254. Do not invent rule text, extend the registry by inference, or silently remove the migration's range. Determine whether the migration annotation should reference existing rules, whether separate approved rules are missing, or whether the source/test range notation is stale. Then update the canonical rule owner, migration annotation, test annotation and crosswalk together with evidence.
+
+### Validation and traceability limits
+
+Existing validation:
+- scripts/docs_governance.py checks selected canonical inventories, expected membership, known source-qualified collisions, selected references and feature dependency structure.
+- scripts/tests/test_docs_governance.py tests the parsers and graph checks.
+- .github/workflows/docs-governance.yml runs those checks on configured documentation changes.
+
+Known limits:
+- These checks do not prove every identifier mention throughout every document resolves semantically.
+- Repeated mentions of an ID are not duplicate records.
+- Matching numeric suffixes across sources are not automatically duplicates.
+- The validator does not perform semantic duplicate-definition review.
+- A feature ID linked to a file, route or test does not prove acceptance criteria are covered.
+- Graph validation cannot decide whether a product dependency or lifecycle policy is correct.
+
+### Required next verification
+
+1. Run the existing governance unit tests and scripts/docs_governance.py on the exact remediation branch head.
+2. Compare its output with the reported 173 / 248 / 28 inventories and recorded collision map.
+3. If a count or membership differs, inspect the changed canonical register and update its owner, crosswalk and validator together; do not force the old expected count.
+4. Recheck the feature graph. Keep any new cycle or phase inversion visible for owner review.
+5. Re-run link and identifier reference checks after every register migration.
+6. Require explicit owner approval for any namespace, renumbering, alias, merge or retirement decision.
+

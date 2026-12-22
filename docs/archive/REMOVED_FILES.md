@@ -338,9 +338,9 @@
 | `docs/reports/REPOSITORY_AUDIT_AND_GITHUB_ISSUE_REPORT.md` | [`docs/reports/REPOSITORY_STATE_2026-10.md`](../reports/REPOSITORY_STATE_2026-10.md#talentsphere--repository-re-audit--github-issue-reconciliation) |
 | `docs/reports/STRIPE_SUPABASE_AUDIT_2026-10-23.md` | [`docs/reports/AUDITS_2026-10.md`](../reports/AUDITS_2026-10.md#stripe-and-supabase-audit-2026-10-23) |
 | `docs/superpowers/plans/2026-10-21-project-maintenance.md` | [`docs/history/PROJECT_HISTORY.md`](../history/PROJECT_HISTORY.md#project-maintenance-implementation-plan) |
-| `docs/system-model/03-conflict-register.md` | [`docs/system-model/03-conflicts-conditions-audit.md`](../system-model/03-conflicts-conditions-audit.md#system-model-03--conflict-register-and-decision-records) |
-| `docs/system-model/04-conditions.md` | [`docs/system-model/03-conflicts-conditions-audit.md`](../system-model/03-conflicts-conditions-audit.md#system-model-04--condition-and-business-rule-matrix) |
-| `docs/system-model/05-audit.md` | [`docs/system-model/03-conflicts-conditions-audit.md`](../system-model/03-conflicts-conditions-audit.md#system-model-05--audit-traceability-sample-and-limits) |
+| `docs/system-model/03-conflict-register.md` | [`docs/system-model/03-conflicts-conditions-audit.md`](../history/consolidated-2026-12/system-model/03-conflicts-conditions-audit.md#system-model-03--conflict-register-and-decision-records) |
+| `docs/system-model/04-conditions.md` | [`docs/system-model/03-conflicts-conditions-audit.md`](../history/consolidated-2026-12/system-model/03-conflicts-conditions-audit.md#system-model-04--condition-and-business-rule-matrix) |
+| `docs/system-model/05-audit.md` | [`docs/system-model/03-conflicts-conditions-audit.md`](../history/consolidated-2026-12/system-model/03-conflicts-conditions-audit.md#system-model-05--audit-traceability-sample-and-limits) |
 
 ## 2. Moved without change
 
@@ -971,3 +971,19 @@ The owner asked on 2026-12-22 for duplicate documents to be merged. Five files i
 | `docs/governance/DOCUMENTATION_REMEDIATION_TRACKER.md` | Section 3 |
 | `docs/governance/DOCUMENTATION_GAP_REGISTER.md` | Section 4 |
 | `docs/governance/MARKDOWN_MIGRATION_REGISTER.md` | Section 5 |
+
+## 13. Moved out of the living set on 2026-12-22
+
+The owner approved a documentation consolidation without code, validator or CI changes. Nothing was deleted. Files marked "moved" are byte-for-byte the same as at commit `949a7ac0555e053ff1fdcbd76e6e7e392a00d5ea`, so relative links written inside them may no longer resolve.
+
+| Former path | Now | What stays living |
+| --- | --- | --- |
+| `docs/FLOWMINDMAP.md` | `docs/history/consolidated-2026-12/FLOWMINDMAP.md` (moved) | — |
+| `docs/DIAGRAM_MAP.md` | `docs/history/consolidated-2026-12/DIAGRAM_MAP.md` (moved) | — |
+| `docs/architecture/` (7 files) | `docs/history/consolidated-2026-12/architecture/` (moved) | [`ARCHITECTURE.md`](../ARCHITECTURE.md) |
+| `docs/system-model/01-inventory-and-coverage.md`, `02-flows.md`, `03-conflicts-conditions-audit.md` | `docs/history/consolidated-2026-12/system-model/` (moved) | Open CF rows in [`GOVERNANCE.md`](../governance/GOVERNANCE.md#code-versus-document-conflicts-still-open-cf-nn) |
+| `docs/governance/IDENTIFIER_INTEGRITY.md` | `docs/history/consolidated-2026-12/IDENTIFIER_INTEGRITY.md` (moved) | Open findings in [`IDENTIFIER_CROSSWALK.md`](../governance/IDENTIFIER_CROSSWALK.md#10-findings-carried-from-the-identifier-integrity-report) |
+| `docs/governance/DOCUMENTATION_INVENTORY.md` | `docs/history/consolidated-2026-12/DOCUMENTATION_INVENTORY.md` (moved) | Counting method in [`GOVERNANCE.md`](../governance/GOVERNANCE.md#documentation-counting-method-from-the-former-documentation-inventory) |
+| `docs/product/IDEAL_STATE_GAP_ANALYSIS.md` | `docs/history/consolidated-2026-12/IDEAL_STATE_GAP_ANALYSIS.md` (moved) | Rows in [`IMPLEMENTATION_TRACKER.md`](../governance/IMPLEMENTATION_TRACKER.md#proposed-capabilities-awaiting-an-owner-decision-not-work-items) |
+| `docs/product/TRANSFORMATION_PLAN.md` (full text) | `docs/history/consolidated-2026-12/TRANSFORMATION_PLAN.md` (unchanged copy) | The same path keeps §4.3, §10, §15 and §16 |
+| Parts of `docs/SSOT.md` (Appendix E items E.1, E.2, E.4, E.5; §27.1 to §27.7, §27.9, §27.11) and of `docs/INDEX.md` | [`SSOT_MOVED_SECTIONS.md`](../history/consolidated-2026-12/SSOT_MOVED_SECTIONS.md) (unchanged text) | The headings and a pointer in `SSOT.md` |

@@ -306,7 +306,7 @@ The next implementation change should target a verified, in-scope defect that ca
 
 This section revalidates selected repository, governance and CI facts after PR #398. It supplements the 2026-12-20 audit; it does not claim a new line-by-line semantic audit of every document or feature.
 
-**Exact baseline:** `main` at `6b5c7a2af98db96a4d4f193f592cb2ec94617216`, Git tree `91db1dcfdd37b4c859ac6f95dd08403186863127`. The recursive Git tree contains 1,131 tracked entries. The `docs/` subtree contains 223 tracked files, including 205 Markdown/MDX files; the repository contains 242 Markdown/MDX files in total. The `docs/` inventory also contains 6 JSON, 7 Python, 2 CSV, 1 DOT and 2 MJS files across 28 directory entries. These figures match the 2026-12-21 tracked-tree inventory in [DOCUMENTATION_INVENTORY.md](../governance/DOCUMENTATION_INVENTORY.md); no count correction or file disposition is justified by this recheck.
+**Exact baseline:** `main` at `6b5c7a2af98db96a4d4f193f592cb2ec94617216`, Git tree `91db1dcfdd37b4c859ac6f95dd08403186863127`. The recursive Git tree contains 1,131 tracked entries. The `docs/` subtree contains 223 tracked files, including 205 Markdown/MDX files; the repository contains 242 Markdown/MDX files in total. The `docs/` inventory also contains 6 JSON, 7 Python, 2 CSV, 1 DOT and 2 MJS files across 28 directory entries. These figures match the 2026-12-21 tracked-tree inventory in [DOCUMENTATION_INVENTORY.md](../history/consolidated-2026-12/DOCUMENTATION_INVENTORY.md); no count correction or file disposition is justified by this recheck.
 
 ### Repository and instruction governance
 

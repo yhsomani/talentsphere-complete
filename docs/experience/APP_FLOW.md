@@ -107,7 +107,7 @@ autosave (GAP-053), menu entry points (GAP-061) and the candidate's offer answer
 (GAP-050, ADR-036). Still missing against the target journeys below: recruiter
 sourcing, interview scheduling and scorecards (GAP-051), and any institution or
 hiring-manager-specific screen (GAP-055). The integrated view of these flows is
-in [FLOWMINDMAP](../FLOWMINDMAP.md#b-user-journeys).
+in [FLOWMINDMAP](../history/consolidated-2026-12/FLOWMINDMAP.md#b-user-journeys).
 
 ## 1. Navigation Model
 

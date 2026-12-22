@@ -1,6 +1,6 @@
 # Repository and feature audit — 2026-10-21
 
-> Historical report: findings, counts and executed checks below belong to the recorded revision/session. Current source references and inspection limits are in [the implementation inventory](../system-model/01-inventory-and-coverage.md). No historical pass is a fresh release certification.
+> Historical report: findings, counts and executed checks below belong to the recorded revision/session. Current source references and inspection limits are in [the implementation inventory](../history/consolidated-2026-12/system-model/01-inventory-and-coverage.md). No historical pass is a fresh release certification.
 
 > **Superseded rows (checked 2026-11-30 against `d7e2610`; updated 2026-12-17 for `GAP-110`).** The table below is unchanged; these rows no longer describe the code:
 >

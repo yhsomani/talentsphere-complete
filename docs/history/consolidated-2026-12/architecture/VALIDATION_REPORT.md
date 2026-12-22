@@ -3,7 +3,7 @@
 **Generated:** 2026-12-19T18:18Z (UTC); retained historical baseline
 **Source revision:** `93c1044d12d58480828f6eb02ead55b2251e4357` at generation time
 **Scope:** Source-derived architecture graph, Markdown architecture maps, and linked documentation
-> **Note (2026-12-21).** The generators this report describes were removed; this file is a dated record and is not regenerated ([GOVERNANCE.md §2](../governance/GOVERNANCE.md#documentation-is-authored-by-hand-no-generators)).
+> **Note (2026-12-21).** The generators this report describes were removed; this file is a dated record and is not regenerated ([GOVERNANCE.md §2](../../../governance/GOVERNANCE.md#documentation-is-authored-by-hand-no-generators)).
 
 **Overall verdict:** **PARTIAL** — historical structural checks passed, but this report does not certify the current post-main head or hosted-environment parity
 
@@ -47,7 +47,7 @@ One known evidence gap is retained rather than suppressed: **131 of 144 e2e-deri
 
 Before the earlier architecture generation, repository health checks completed on that working tree: `pnpm install --frozen-lockfile`, `pnpm lint`, `pnpm typecheck`, and `pnpm build` passed. The full test run passed with **197 test files and 1,878 tests**, plus **1 expected failure**. These results are dated evidence and do not certify the current post-main head. The build emitted the existing Vite bundle-size warning for `index-BJdtoffq.js` (522.70 kB, gzip 148.21 kB), which is not an architecture-artifact failure.
 
-The intentional prior test fix remains separate from architecture generation: [`../../tests/unit/database-migrations.test.ts`](../../tests/unit/database-migrations.test.ts) changes the stale annotation `BR-247..BR-254` to `BR-247..BR-248`.
+The intentional prior test fix remains separate from architecture generation: [`../../tests/unit/database-migrations.test.ts`](../../../../tests/unit/database-migrations.test.ts) changes the stale annotation `BR-247..BR-254` to `BR-247..BR-248`.
 
 ## 6. Non-actions
 
@@ -55,6 +55,6 @@ No commit, push, deployment, application-code modification, or test-code modific
 
 ## 7. Markdown-only diagram migration (2026-12-20)
 
-The seven generated architecture diagram sources and the former master mind-map MMD source were moved into fenced Mermaid blocks in the existing Markdown documents: architecture diagrams in [`README.md`](README.md#diagrams), and the master mind map in [`../mindmap/master/MASTER_PROJECT_MINDMAP.md`](../mindmap/master/MASTER_PROJECT_MINDMAP.md#2-mind-map-20-branches-in-three-zones). The generated `.mmd`, `.svg` and `.png` files were removed. The standalone HTML explorer was also retired. The JSON graph kept at that time was removed on 2026-12-21, as recorded in [`../reports/DOCUMENTATION_REMEDIATION_2026-12-19.md`](../reports/DOCUMENTATION_REMEDIATION_2026-12-19.md#5-markdown-migration-register).
+The seven generated architecture diagram sources and the former master mind-map MMD source were moved into fenced Mermaid blocks in the existing Markdown documents: architecture diagrams in [`README.md`](README.md#diagrams), and the master mind map in [`../mindmap/master/MASTER_PROJECT_MINDMAP.md`](../../../mindmap/master/MASTER_PROJECT_MINDMAP.md#2-mind-map-20-branches-in-three-zones). The generated `.mmd`, `.svg` and `.png` files were removed. The standalone HTML explorer was also retired. The JSON graph kept at that time was removed on 2026-12-21, as recorded in [`../reports/DOCUMENTATION_REMEDIATION_2026-12-19.md`](../../../reports/DOCUMENTATION_REMEDIATION_2026-12-19.md#5-markdown-migration-register).
 
-The 2026-12-19 parse/render results above remain historical evidence for the pre-migration files. This change does not claim that Mermaid layout was rendered or visually reviewed after migration. The Markdown blocks are the maintained source; check their syntax with a Mermaid parser run outside the repository after an edit. The project-wide verdict of that audit was **PARTIAL**; see [`../reports/DOCUMENTATION_REMEDIATION_2026-12-19.md`](../reports/DOCUMENTATION_REMEDIATION_2026-12-19.md#2-final-audit-summary).
+The 2026-12-19 parse/render results above remain historical evidence for the pre-migration files. This change does not claim that Mermaid layout was rendered or visually reviewed after migration. The Markdown blocks are the maintained source; check their syntax with a Mermaid parser run outside the repository after an edit. The project-wide verdict of that audit was **PARTIAL**; see [`../reports/DOCUMENTATION_REMEDIATION_2026-12-19.md`](../../../reports/DOCUMENTATION_REMEDIATION_2026-12-19.md#2-final-audit-summary).

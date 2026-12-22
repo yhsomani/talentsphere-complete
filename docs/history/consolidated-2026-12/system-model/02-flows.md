@@ -1,6 +1,6 @@
 # System model 02 — Flowcharts of verified current behaviour
 
-Every diagram here is **current behaviour read from the code**, not target behaviour. Evidence is cited by file path and, where given, symbol; the line numbers this record cited on 2026-10-23 were removed on 2026-12-21 under the no-line-numbers rule ([GOVERNANCE.md §2](../governance/GOVERNANCE.md#code-references-no-line-numbers)), because they drift as files change. Evidence status per diagram:
+Every diagram here is **current behaviour read from the code**, not target behaviour. Evidence is cited by file path and, where given, symbol; the line numbers this record cited on 2026-10-23 were removed on 2026-12-21 under the no-line-numbers rule ([GOVERNANCE.md §2](../../../governance/GOVERNANCE.md#code-references-no-line-numbers)), because they drift as files change. Evidence status per diagram:
 
 - **Read + spot-checked** = an investigator read the code and the lead re-read the key lines.
 - **Read** = an investigator read the code; not independently re-read by the lead.

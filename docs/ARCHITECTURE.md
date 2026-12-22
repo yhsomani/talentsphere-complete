@@ -5,11 +5,11 @@ re-checked against `d7e2610`, 2026-11-30; sections 4, 12, 20, 21, 23 and 27 and 
 system context and deployment diagrams against `466ba74`, 2026-11-30 (documentation
 audit; open problems are in the [gap register](governance/GAP_REGISTER.md)); sections 4,
 12 and 21 against `442c50e`, 2026-12-01 (council audit; the integrated diagrams are in
-[FLOWMINDMAP](FLOWMINDMAP.md)). Source inspection establishes code
+[FLOWMINDMAP](history/consolidated-2026-12/FLOWMINDMAP.md)). Source inspection establishes code
 behavior, not deployed behavior or production readiness. [SSOT.md](SSOT.md)
 remains the authority for intended product behavior and is preserved unchanged.
 This document owns implementation boundaries; [the index](INDEX.md) assigns
-other topics. The [coverage inventory](system-model/01-inventory-and-coverage.md)
+other topics. The [coverage inventory](history/consolidated-2026-12/system-model/01-inventory-and-coverage.md)
 distinguishes structural discovery, inspection and runtime evidence.
 
 ## 1. Document purpose
@@ -154,7 +154,7 @@ queues, audit stores or component libraries. Some authorization remains inline;
 
 ## 8. Execution flows
 
-[System flows](system-model/02-flows.md) contains the detailed diagrams.
+[System flows](history/consolidated-2026-12/system-model/02-flows.md) contains the detailed diagrams.
 The essential transaction boundaries are:
 
 1. Login parses credentials, checks password against the account read model,
@@ -434,7 +434,7 @@ Log rotation is covered by GAP-102.
   restore and runtime acceptance remain unverified.
 - U-3: tenant/membership permissions: reconciled for organization roles by ADR-032; CF-16 (account-level `recruiter` role for job creation) remains.
 
-The [conflict register](system-model/03-conflicts-conditions-audit.md#system-model-03--conflict-register-and-decision-records) and
+The [conflict register](history/consolidated-2026-12/system-model/03-conflicts-conditions-audit.md#system-model-03--conflict-register-and-decision-records) and
 [route review](system-model/06-route-authorization.md) preserve finding IDs,
 evidence and decisions. Dated reports remain historical, not live release verdicts.
 
@@ -521,4 +521,4 @@ coverage is **partial**, explicit future scope is **planned**, absence from the
 inspected sources is **not implemented**, and missing proof is **unverified**.
 Runtime or production claims need separately recorded execution evidence.
 The documentation audit and its limitations are in
-[the coverage inventory](system-model/01-inventory-and-coverage.md).
+[the coverage inventory](history/consolidated-2026-12/system-model/01-inventory-and-coverage.md).

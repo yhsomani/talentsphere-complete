@@ -1,8 +1,8 @@
 # TalentSphere — Major Domains (`D1`–`D10`), Subdomains, Capabilities & All 173 Features
 
-> **Frozen snapshot, maintained by hand.** Written from the mind-map data of 2026-12-17 to 2026-12-21; its counts and statuses are not current. For the current status of a feature use the [feature registry](../registries/FEATURE_REGISTRY.md#implementation-status-2026-12-22).
+> **Frozen snapshot, maintained by hand.** Written from the mind-map data of 2026-12-17 to 2026-12-21; its counts and statuses are not current. For the current status of a feature use the [feature registry](../../../registries/FEATURE_REGISTRY.md#implementation-status-2026-12-22).
 
-**Source basis:** [`../SSOT.md`](../SSOT.md) (v6.3), [`../registries/FEATURE_REGISTRY.md`](../registries/FEATURE_REGISTRY.md) (`F-01`–`F-173`), [`HIERARCHY.md`](HIERARCHY.md) (frozen `30` Subdomains / `55` Capabilities), `../mindmap/quality/EXECUTION_RESULTS.json` (removed 2026-12-21) (`05ef130b` at this view's basis; the file last recorded `dd1a8cb` before its removal, 2026-12-21).
+**Source basis:** [`../SSOT.md`](../../../SSOT.md) (v6.3), [`../registries/FEATURE_REGISTRY.md`](../../../registries/FEATURE_REGISTRY.md) (`F-01`–`F-173`), [`HIERARCHY.md`](HIERARCHY.md) (frozen `30` Subdomains / `55` Capabilities), `../mindmap/quality/EXECUTION_RESULTS.json` (removed 2026-12-21) (`05ef130b` at this view's basis; the file last recorded `dd1a8cb` before its removal, 2026-12-21).
 
 > **Option A Note (2026-12-17 `.md`-only directive):** All visual maps below (1 cross-domain overview + 10 domain-wise maps for `D1`–`D10`) are embedded directly as `click`-free Mermaid v11 blocks inside this Markdown file; no external `.svg` or additional `.mmd` files were created.
 
