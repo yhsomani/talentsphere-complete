@@ -5792,9 +5792,11 @@ export async function buildApp(
     }
   );
 
-  // Reports being changed right now. Every step below checks the case, waits for
-  // the store and only then updates the Maps, so two people acting at once would
-  // both pass the check, and the case and the account could end up disagreeing.
+  // Reports being changed right now, and the accounts they are about. Every step
+  // below checks the case, waits for the store and only then updates the Maps, so
+  // two people acting at once would both pass the check, and the case and the
+  // account could end up disagreeing. The account counts too: two reports about
+  // one person both decide whether that person is suspended.
   // One set is enough: there is one API process per database (ADR-015).
   const casesInProgress = new Set<string>();
   const oneAtATime =
@@ -5808,17 +5810,20 @@ export async function buildApp(
     async (req: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
       extractUser(req);
       const reportId = reportIdOf(req.params.id) ?? req.params.id;
-      if (casesInProgress.has(reportId)) {
+      const report = moderationReportsById.get(reportId);
+      const accountId = report && accountReported(report);
+      const keys = accountId ? [reportId, `account:${accountId}`] : [reportId];
+      if (keys.some((key) => casesInProgress.has(key))) {
         throw new DomainError(
           'CONFLICT',
-          'Someone else is changing this case right now. Reload it and try again.'
+          'Someone else is changing this case, or another case about the same account, right now. Reload it and try again.'
         );
       }
-      casesInProgress.add(reportId);
+      for (const key of keys) casesInProgress.add(key);
       try {
         return await handler(req, reply);
       } finally {
-        casesInProgress.delete(reportId);
+        for (const key of keys) casesInProgress.delete(key);
       }
     };
 
@@ -5974,11 +5979,9 @@ export async function buildApp(
           secondApproverRoles,
         });
 
-        await storage.moderation.saveReport(resolved);
-        moderationReportsById.set(id, resolved);
-        pendingBanProposals.delete(id);
-
-        // Apply side effects of enforcement
+        // The account or the job first, the decision after it: if the first fails,
+        // the case is still open and can be decided again; the other way round it
+        // would say "suspended" about an active account and refuse a second try.
         if (resolved.actionTaken === 'user_suspended' && reportedAccountId) {
           const user = usersById.get(reportedAccountId);
           if (user) {
@@ -6003,6 +6006,10 @@ export async function buildApp(
             });
           }
         }
+
+        await storage.moderation.saveReport(resolved);
+        moderationReportsById.set(id, resolved);
+        pendingBanProposals.delete(id);
 
         await dispatchJob({
           type: 'moderation.report_resolved',
@@ -6141,12 +6148,7 @@ export async function buildApp(
         const restoredStatus = accountId
           ? { accountId, status: await statusWithoutDecision(accountId, original) }
           : undefined;
-        await storage.moderation.saveAppealReview(reviewed, reversed);
-        moderationAppealsById.set(id, reviewed);
-
-        if (reversed) {
-          moderationReportsById.set(reversed.id, reversed);
-        }
+        // The account first, for the same reason as when a report is decided.
         if (original && restoredStatus) {
           const user = usersById.get(restoredStatus.accountId);
           if (user && user.passwordHash !== ERASED_CREDENTIAL) {
@@ -6156,6 +6158,12 @@ export async function buildApp(
               value: { ...user, status: restoredStatus.status },
             });
           }
+        }
+        await storage.moderation.saveAppealReview(reviewed, reversed);
+        moderationAppealsById.set(id, reviewed);
+
+        if (reversed) {
+          moderationReportsById.set(reversed.id, reversed);
         }
 
         await dispatchJob({

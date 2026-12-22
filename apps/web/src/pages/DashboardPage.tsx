@@ -233,7 +233,7 @@ const CandidateDashboard: React.FC = () => {
             )}
           </span>
           <ButtonLink to="/applications" size="sm">
-            Answer the offer
+            {offers.length === 1 ? 'Answer the offer' : 'Answer the offers'}
           </ButtonLink>
         </Notice>
       )}
@@ -253,7 +253,11 @@ const CandidateDashboard: React.FC = () => {
         <div>
           <Section
             title="Your record"
-            lead="Each line is a stretch of your career. The taller it is, the better that role is proven."
+            lead={
+              history.length > 0 && history.every((h) => h.verificationScore === 0)
+                ? 'Each line is a stretch of your career. Confirm a work email and the lines of that role grow.'
+                : 'Each line is a stretch of your career. The taller it is, the better that role is proven.'
+            }
             actions={
               history.length > 0 ? (
                 <Link to="/evidence" className="tap">
@@ -271,7 +275,7 @@ const CandidateDashboard: React.FC = () => {
                   testId: 'figure-active-applications',
                 },
                 {
-                  label: 'Roles with a confirmed work email',
+                  label: 'Roles confirmed by email',
                   value: data.history ? `${verifiedRoles} of ${history.length}` : missing,
                   testId: 'figure-verified-roles',
                 },
@@ -348,7 +352,11 @@ const CandidateDashboard: React.FC = () => {
             {!data.jobs ? (
               <p>Jobs could not be loaded.</p>
             ) : freshJobs.length === 0 ? (
-              <p>No new roles since you last applied.</p>
+              <p>
+                {applications.length > 0
+                  ? 'No new roles since you last applied.'
+                  : 'No jobs are open right now.'}
+              </p>
             ) : (
               <ul className="rows">
                 {freshJobs.map((j) => (

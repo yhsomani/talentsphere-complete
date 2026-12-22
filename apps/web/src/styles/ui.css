@@ -552,6 +552,10 @@ form + .sec,
   background: var(--surface-inset);
   color: var(--ink-muted);
 }
+select.control {
+  padding-inline: 10px 4px;
+  text-overflow: ellipsis;
+}
 textarea.control {
   min-height: 108px;
   resize: vertical;

@@ -85,7 +85,7 @@ export const Claim: React.FC<ClaimProps> = ({
         <ProofMark level={level} />
         <span>{proofTitle}</span>
       </div>
-      <div className="proof__body">{proof}</div>
+      {proof && <div className="proof__body">{proof}</div>}
     </div>
   </Tag>
 );

@@ -19,7 +19,7 @@ TalentSphere should feel:
 
 The product exists because anyone can write anything in a résumé. Its one special thing is that a claim can carry the name of someone who stands behind it. That idea is drawn in two ways, and everything around them is quiet on purpose.
 
-- **The career record** (`apps/web/src/components/RecordChart.tsx`): a person's career as one picture. Each line is a slice of time, as tall as the role held then is proven (`verificationScore`, out of 100). A role only its owner vouches for is short and grey, a gap stays empty, and two rules mark what a confirmed work email (40) and a manager's reference (70) reach. The roles are listed under it as buttons with their score in text; choosing one lights up its lines. It stands on the candidate dashboard, on the work history page and, with made-up data that is labelled as an example (`ExampleRecord.tsx`), on the landing, sign-in and sign-up pages.
+- **The career record** (`apps/web/src/components/RecordChart.tsx`): a person's career as one picture. Each line is a slice of time, as tall as the role held then is proven (`verificationScore`, out of 100). A role only its owner vouches for is short and grey, a gap stays empty, and two rules mark what a confirmed work email (40) and a manager's reference (70) reach. The roles are listed under it as buttons with their score in text; choosing one lights up its lines and brings it in front of a role it overlaps. Every role has at least two lines, and the picture covers at least three years. It stands on the candidate dashboard, on the work history page and, with made-up data that is labelled as an example (`ExampleRecord.tsx`), on the landing, sign-in and sign-up pages.
 - **The claim card** (`Claim` in `apps/web/src/components/ui/Proof.tsx`): what the person says, and set into the same card, who stands behind it. Used for work history (`EvidencePage.tsx`) and applicants (`HiringJobPage.tsx`). The proof sits beside the claim, or below it on a phone and on the hiring board.
 
 How far a claim is confirmed is shown by a drawn mark and by words, never by colour alone (`ProofMark`, `TIER_MEANING`):
@@ -37,7 +37,7 @@ How far a claim is confirmed is shown by a drawn mark and by words, never by col
 - Motion only answers something the person did. A page does not animate when it opens; the only repeating motion is the spinner on a busy button.
 - No critical information is encoded only through colour.
 - Two layers: the warm page and soft white cards on it. Records in a card are separated by a hairline, not put in cards of their own; only things to pick from (tiles) are. A choice, a message or the proof side of a claim is set back into its card with a tint.
-- One primary button in a region; on the hiring board, one for each applicant.
+- One primary button in a region. On the hiring board only applicants waiting for a first review have one.
 - Amber comes in small amounts: the main action, progress, the chart and the selected option. No large area is solid amber.
 - A link inside a sentence is underlined. A record's name, a link beside a heading and a quiet button are not, until they are pointed at.
 - Small facts about a record (place, type, date) are chips with an icon that says what kind of fact it is (`Meta.tsx`).
@@ -107,7 +107,7 @@ Promotion rule: a component stays feature-local until a second meaningful reuse.
 | Applicants for a job | From 1200px a board with a column for each active stage; below that the stages follow one another and empty ones are left out. Hired and closed applicants are a list behind a filter. An application's note and evidence open in a dialog |
 | Jobs | From 1024px the filters stay beside the list; below that they sit above it |
 | Applications | One row per application: company and dates, what the status means with the named stages, and what can be done |
-| Messages | From 1024px a list of conversations beside the open one; below that, one at a time. Their messages are on the left, yours on the right |
+| Messages | From 1024px a list of conversations beside the open one; below that, one at a time. Switching clears the last conversation and its draft at once (`ConversationPage.tsx`). Their messages are on the left, yours on the right |
 | Landing | The promise, then one card where the steps that prove a role change the example record |
 | Sign-in, sign-up | The form; from 1024px the example record beside it |
 | Courses, challenges, projects | Tiles. Records to be read or compared (jobs, applications, notifications) stay in rows |

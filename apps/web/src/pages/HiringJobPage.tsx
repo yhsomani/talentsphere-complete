@@ -235,9 +235,7 @@ export const HiringJobPage: React.FC = () => {
         level={summary.roles === 0 ? 'none' : proofLevelFor(summary.bestTier)}
         proofTitle={summary.roles === 0 ? 'No work history added' : TIER_MEANING[summary.bestTier]}
         proof={
-          summary.roles === 0 ? (
-            <p>There is nothing to confirm yet.</p>
-          ) : (
+          summary.roles > 0 && (
             <>
               {summary.bestTier !== 'none' && (
                 <p>
@@ -262,11 +260,14 @@ export const HiringJobPage: React.FC = () => {
             )}
           </div>
         </div>
-        <RecordStatus
-          kind="application"
-          status={applicant.status}
-          data-testid={`applicant-status-${applicant.id}`}
-        />
+        {/* On the board the column says it. */}
+        <div className={filter === 'active' ? 'sr-only' : undefined}>
+          <RecordStatus
+            kind="application"
+            status={applicant.status}
+            data-testid={`applicant-status-${applicant.id}`}
+          />
+        </div>
         <Meta
           items={[
             {
@@ -287,7 +288,8 @@ export const HiringJobPage: React.FC = () => {
             <Button
               key={stage.to}
               size="sm"
-              variant="primary"
+              // Amber marks who is waiting for a first answer; the others are under way.
+              variant={applicant.status === 'submitted' ? 'primary' : 'secondary'}
               loading={isPending(`app:${applicant.id}:${stage.to}`)}
               disabled={rowBusy && !isPending(`app:${applicant.id}:${stage.to}`)}
               onClick={() => {
@@ -314,6 +316,8 @@ export const HiringJobPage: React.FC = () => {
           >
             Message
           </Button>
+        </div>
+        <div className="row__actions applicant__more">
           {(applicant.coverLetter || applicant.evidence.length > 0) && (
             <Button
               variant="quiet"

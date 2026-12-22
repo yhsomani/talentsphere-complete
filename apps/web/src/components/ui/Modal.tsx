@@ -133,7 +133,14 @@ export const Modal: React.FC<ModalProps> = ({
           <div ref={keepRef} className="modal-discard" role="alert" data-testid="modal-discard">
             <p>Close without saving what you typed?</p>
             <div className="cluster">
-              <Button size="sm" onClick={() => setAsking(false)}>
+              <Button
+                size="sm"
+                onClick={() => {
+                  setAsking(false);
+                  // This button goes away: stay in the dialog.
+                  panelRef.current?.focus();
+                }}
+              >
                 Keep editing
               </Button>
               <Button size="sm" variant="danger" onClick={onClose}>

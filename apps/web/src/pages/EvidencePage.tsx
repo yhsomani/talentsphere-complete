@@ -756,7 +756,12 @@ export const EvidencePage: React.FC = () => {
         ) : (
           entries.length > 0 && (
             <>
-              <section className="sec gap-below" aria-label="Your record">
+              <section className="sec gap-below" aria-labelledby="your-record">
+                <h2 id="your-record">Your record</h2>
+                <p className="row__meta">
+                  Each line is a stretch of your career. The taller it is, the better that role is
+                  proven.
+                </p>
                 <RecordChart roles={entries} label="Your roles" />
               </section>
               <ul data-testid="work-history-list">

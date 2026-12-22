@@ -17,16 +17,15 @@ const SLICES = 96;
 const time = (date: string) => new Date(date).getTime();
 const year = (at: number) => new Date(at).getUTCFullYear();
 
-/** The strongest role held at a moment, if any. */
-const roleAt = (roles: ReadonlyArray<ChartRole>, at: number, now: number) =>
-  roles
-    .filter((r) => time(r.startDate) <= at && at <= (r.endDate ? time(r.endDate) : now))
-    .sort((a, b) => b.verificationScore - a.verificationScore)[0];
+/** The picture covers at least this long, so that a role begun last week is a sliver, not a wall. */
+const SHORTEST = 3 * 365 * 24 * 60 * 60 * 1000;
+/** Two lines, because a phone draws every other one. */
+const FEWEST_LINES = 2;
 
 /**
  * A career as one picture: a line for each slice of time, as tall as the role
  * held then is proven (the server's score, out of 100). Time without a role
- * stays empty. The two rules are the real thresholds: a confirmed work email
+ * stays empty. Where roles overlap, the chosen one stands in front. The two rules are the real thresholds: a confirmed work email
  * gives 40, a manager's reference takes it to 70. The buttons below say the
  * same in words, so the drawing itself is hidden from screen readers.
  */
@@ -42,14 +41,29 @@ export const RecordChart: React.FC<{
   const selected = ordered.find((r) => r.id === chosen) ?? ordered[0];
   if (!selected) return null;
 
-  const from = Math.min(...ordered.map((r) => time(r.startDate)));
   const to = Math.max(now, ...ordered.map((r) => (r.endDate ? time(r.endDate) : now)));
-  const span = Math.max(1, to - from);
-  const slices = Array.from({ length: SLICES }, (_, i) =>
-    roleAt(ordered, from + (span * (i + 0.5)) / SLICES, now)
+  const from = Math.min(to - SHORTEST, ...ordered.map((r) => time(r.startDate)));
+  const span = to - from;
+  const lineAt = (at: number) => Math.round(((at - from) / span) * SLICES);
+  /** The first line of a role and the one after its last; however short, it has some. */
+  const linesOf = (r: ChartRole): [number, number] => {
+    const first = Math.min(lineAt(time(r.startDate)), SLICES - FEWEST_LINES);
+    return [first, Math.max(first + FEWEST_LINES, lineAt(r.endDate ? time(r.endDate) : now))];
+  };
+  // Roles can overlap: the chosen one stands in front, then the best proven.
+  const front = [...ordered].sort(
+    (a, b) =>
+      Number(b.id === selected.id) - Number(a.id === selected.id) ||
+      b.verificationScore - a.verificationScore
   );
-  const middle = (time(selected.startDate) + (selected.endDate ? time(selected.endDate) : now)) / 2;
-  const place = Math.min(88, Math.max(12, ((middle - from) / span) * 100));
+  const slices = Array.from({ length: SLICES }, (_, i) =>
+    front.find((r) => {
+      const [first, end] = linesOf(r);
+      return first <= i && i < end;
+    })
+  );
+  const [first, end] = linesOf(selected);
+  const place = ((first + end) / 2 / SLICES) * 100;
   const years = [from, from + span / 3, from + (span * 2) / 3, to].map(year);
 
   return (

@@ -212,7 +212,11 @@ export const JobsPage: React.FC = () => {
                     variant="quiet"
                     size="sm"
                     className="btn--flush"
-                    onClick={() => setParams({}, { replace: true })}
+                    onClick={() => {
+                      setParams({}, { replace: true });
+                      // This button goes away: start again at the search.
+                      document.getElementById('jobs-search')?.focus();
+                    }}
                   >
                     Clear filters
                   </Button>

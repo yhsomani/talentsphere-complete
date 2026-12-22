@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 import { buildApp } from '../../apps/api/src/server.js';
+import { MemoryCoreStore } from '../../apps/api/src/storage/core-store.js';
 import { MemoryModerationStore } from '../../apps/api/src/storage/moderation-store.js';
 import { createSessionToken } from '../../packages/domain/src/index.js';
 
@@ -63,6 +64,7 @@ beforeAll(async () => {
   app = await buildApp({ NODE_ENV: 'test', LOG_LEVEL: 'error' } as never);
   // As slow as a database.
   const slow = () => new Promise<void>((done) => setTimeout(done, 20));
+  vi.spyOn(MemoryCoreStore.prototype, 'commit').mockImplementation(slow);
   for (const method of ['saveReport', 'saveAppeal', 'saveAppealReview'] as const) {
     vi.spyOn(MemoryModerationStore.prototype, method).mockImplementation(slow);
   }
@@ -117,4 +119,37 @@ it('a refused or failed step does not keep the case locked', async () => {
   vi.spyOn(MemoryModerationStore.prototype, 'saveReport').mockRejectedValueOnce(new Error('down'));
   expect((await resolve(reportId, moderatorA, 'dismissed')).status).toBe(500);
   expect((await resolve(reportId, moderatorA, 'dismissed')).status).toBe(200);
+});
+
+it('two reports about one account at once: each decided report agrees with the account', async () => {
+  const person = await register();
+  const first = await reportAbout(person.id);
+  const second = await reportAbout(person.id);
+  expect((await resolve(first, moderatorA, 'user_suspended')).status).toBe(200);
+  const appeal = await call('POST', `/moderation/reports/${first}/appeal`, person.token, {
+    reason: 'This decision is a mistake.',
+  });
+
+  const [review, decision] = await Promise.all([
+    call('POST', `/moderation/appeals/${appeal.body.appeal.id}/review`, moderatorB, {
+      decision: 'upheld',
+      decisionNotes: 'Read again with the evidence.',
+    }),
+    resolve(second, moderatorA, 'user_suspended'),
+  ]);
+
+  expect([review.status, decision.status]).toEqual([200, 409]);
+  expect(await accountStatus(person.id)).toBe('active');
+  const { body } = await call('GET', `/moderation/reports/${second}`, admin);
+  expect(body.report.status).toBe('pending');
+});
+
+it('a decision whose account change fails is not recorded, so it can be made again', async () => {
+  const person = await register();
+  const reportId = await reportAbout(person.id);
+  vi.spyOn(MemoryCoreStore.prototype, 'commit').mockRejectedValueOnce(new Error('down'));
+  expect((await resolve(reportId, moderatorA, 'user_suspended')).status).toBe(500);
+  expect(await accountStatus(person.id)).toBe('active');
+  expect((await resolve(reportId, moderatorA, 'user_suspended')).status).toBe(200);
+  expect(await accountStatus(person.id)).toBe('suspended');
 });
