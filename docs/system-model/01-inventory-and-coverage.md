@@ -151,10 +151,10 @@ Storage and authorization are determined by API/store wiring, not these filename
 - `career-trajectory.ts` calculates transition probabilities with Wilson intervals
   and cohort checks, and projects advisory salary pathways. Fabricated seed
   outcomes were removed in earlier work; real provenance still needs validation.
-- `salary-intelligence.ts` has benchmark threshold 5 and company-summary threshold
-  3; `learning-impact.ts` uses 30, and segmentation defaults to 10. These are
-  separate source policies, not proof of the conflicting SSOT-wide k=10 claim,
-  differential privacy, or distinct people in every cohort.
+- `salary-intelligence.ts` uses 10 people for benchmarks and company summaries
+  (ADR-028); `learning-impact.ts` uses 30, and segmentation defaults to 10. These are
+  separate source policies, not proof of an SSOT-wide k=10 rule, differential
+  privacy, or distinct people in every cohort.
 - `lms.ts` enforces lesson/module prerequisites and computes progress. Certificate
   issuance/revocation and durable evidence are not one atomic lifecycle.
 - `stripe-billing.ts` normalizes provider status into subscription/entitlement

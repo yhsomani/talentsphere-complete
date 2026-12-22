@@ -203,7 +203,7 @@ Rules are not duplicated inside feature prose. A feature references the relevant
 | BR-177 | Salary reports require verification: self-reported (0.5) or verified via employment (1.0) |
 | BR-178 | Aggregated salary data requires verified reports from k ≥ 10 different people per cell; a caller can raise the threshold, never lower it ([ADR-028](../engineering/DECISIONS.md#adr-028--one-small-cell-threshold-min_cohort_k--10-distinct-people-conflict-c-8)) |
 | BR-179 | Salary data displayed in minor units + ISO-4217 currency |
-| BR-180 | Company-specific salary data shown only if company has ≥3 reports OR opted in |
+| BR-180 | Company-specific salary data shown only if at least 10 different people at the company have reported (raised from 3 on 2026-12-22 by owner decision, ADR-028). The earlier "OR opted in" exception is not built and may not lower the minimum without an owner and counsel decision |
 | BR-181 | Users may withdraw their salary submission at any time |
 | BR-182 | Salary intelligence updates quarterly; historical data versioned |
 | BR-183 | Equity data (F-98) separately aggregated from salary |

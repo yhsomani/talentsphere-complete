@@ -230,94 +230,76 @@ describe('Domain: Salary Intelligence & Compensation Benchmarks (F-86, BR-177..B
     }
   });
 
-  it('enforces company reporting threshold of >= 3 reports (BR-180)', () => {
-    const reports: SalaryReport[] = [
-      createSalaryReport({
-        userId: 'u1',
-        jobTitle: 'SWE',
-        standardizedRole: 'swe',
-        seniorityLevel: 'mid',
-        location: 'Austin, TX',
-        baseSalaryMinor: 12000000,
-        yearsOfExperience: 3,
-        companyName: 'SmallStartup Inc',
-      }),
-      createSalaryReport({
-        userId: 'u2',
-        jobTitle: 'SWE',
-        standardizedRole: 'swe',
-        seniorityLevel: 'senior',
-        location: 'Austin, TX',
-        baseSalaryMinor: 16000000,
-        yearsOfExperience: 6,
-        companyName: 'SmallStartup Inc',
-      }),
-    ];
-
-    // Only 2 reports for SmallStartup Inc -> below BR-180 threshold of 3
-    const belowThreshold = queryCompanySalarySummary(reports, 'SmallStartup Inc', 3);
-    expect(belowThreshold.status).toBe('insufficient_reports');
-    if (belowThreshold.status === 'insufficient_reports') {
-      expect(belowThreshold.reportCount).toBe(2);
-      expect(belowThreshold.minRequired).toBe(3);
-    }
-
-    // Add a 3rd report
-    reports.push(
-      createSalaryReport({
-        userId: 'u3',
-        jobTitle: 'SWE Lead',
-        standardizedRole: 'swe',
-        seniorityLevel: 'lead',
-        location: 'Austin, TX',
-        baseSalaryMinor: 19000000,
-        yearsOfExperience: 8,
-        companyName: 'SmallStartup Inc',
-      })
+  const companyReport = (userId: string, base: number, companyName: string, createdAt?: string) => {
+    const report = createSalaryReport({
+      userId,
+      jobTitle: 'SWE',
+      standardizedRole: 'swe',
+      seniorityLevel: 'mid',
+      location: 'Austin, TX',
+      baseSalaryMinor: base,
+      yearsOfExperience: 3,
+      companyName,
+    });
+    return createdAt ? { ...report, createdAt } : report;
+  };
+  // 100k, 101k ... one report from each of `n` people.
+  const peopleAt = (companyName: string, n: number): SalaryReport[] =>
+    Array.from({ length: n }, (_, i) =>
+      companyReport(`${companyName}-${i}`, 10000000 + i * 100000, companyName)
     );
 
-    const available = queryCompanySalarySummary(reports, 'SmallStartup Inc', 3);
-    expect(available.status).toBe('available');
-    if (available.status === 'available') {
-      expect(available.reportCount).toBe(3);
-      expect(available.medianBaseMinor).toBe(16000000);
+  it('shows company pay only from 10 different people (BR-180, ADR-028)', () => {
+    const nine = queryCompanySalarySummary(peopleAt('SmallStartup Inc', 9), 'SmallStartup Inc');
+    expect(nine.status).toBe('insufficient_reports');
+    if (nine.status === 'insufficient_reports') {
+      expect(nine.reportCount).toBe(9);
+      expect(nine.minRequired).toBe(10);
+      expect(nine).not.toHaveProperty('medianBaseMinor');
+    }
+
+    const ten = queryCompanySalarySummary(peopleAt('SmallStartup Inc', 10), 'SmallStartup Inc');
+    expect(ten.status).toBe('available');
+    if (ten.status === 'available') {
+      expect(ten.reportCount).toBe(10);
+      expect(ten.medianBaseMinor).toBe(10450000);
     }
   });
-  it('counts people, not reports, toward the company floor (CF-37, BR-180)', () => {
-    const one = (userId: string, base: number, createdAt: string) => ({
-      ...createSalaryReport({
-        userId,
-        jobTitle: 'SWE',
-        standardizedRole: 'swe',
-        seniorityLevel: 'mid',
-        location: 'Austin, TX',
-        baseSalaryMinor: base,
-        yearsOfExperience: 3,
-        companyName: 'OnePerson Inc',
-      }),
-      createdAt,
-    });
-    // Three reports from one account are one person: below the floor of 3.
-    const single = [
-      one('solo', 10000000, '2026-01-01T00:00:00Z'),
-      one('solo', 11000000, '2026-01-02T00:00:00Z'),
-      one('solo', 12000000, '2026-01-03T00:00:00Z'),
-    ];
-    const hidden = queryCompanySalarySummary(single, 'OnePerson Inc', 3);
-    expect(hidden.status).toBe('insufficient_reports');
-    if (hidden.status === 'insufficient_reports') expect(hidden.reportCount).toBe(1);
 
-    // Three people, one of whom filed twice: the latest report of each counts.
-    const three = [
-      ...single,
-      one('b', 20000000, '2026-01-04T00:00:00Z'),
-      one('c', 30000000, '2026-01-05T00:00:00Z'),
+  it('lets a caller raise the company floor but never lower it (ADR-028)', () => {
+    const lowered = queryCompanySalarySummary(peopleAt('Low Inc', 3), 'Low Inc', 3);
+    expect(lowered.status).toBe('insufficient_reports');
+    if (lowered.status === 'insufficient_reports') expect(lowered.minRequired).toBe(10);
+
+    const raised = queryCompanySalarySummary(peopleAt('High Inc', 10), 'High Inc', 11);
+    expect(raised.status).toBe('insufficient_reports');
+    if (raised.status === 'insufficient_reports') expect(raised.minRequired).toBe(11);
+  });
+
+  it('counts people, not reports, toward the company floor (CF-37, BR-180)', () => {
+    // Nine people, one of whom filed three times: eleven reports, still hidden.
+    const eight = peopleAt('OnePerson Inc', 8);
+    const single = [
+      companyReport('solo', 10000000, 'OnePerson Inc', '2026-01-01T00:00:00Z'),
+      companyReport('solo', 11000000, 'OnePerson Inc', '2026-01-02T00:00:00Z'),
+      companyReport('solo', 90000000, 'OnePerson Inc', '2026-01-03T00:00:00Z'),
     ];
-    const shown = queryCompanySalarySummary(three, 'OnePerson Inc', 3);
+    const hidden = queryCompanySalarySummary([...eight, ...single], 'OnePerson Inc');
+    expect(hidden.status).toBe('insufficient_reports');
+    if (hidden.status === 'insufficient_reports') expect(hidden.reportCount).toBe(9);
+
+    // A tenth person: shown, with only the latest report of the repeat reporter.
+    const shown = queryCompanySalarySummary(
+      [...eight, ...single, companyReport('tenth', 90000000, 'OnePerson Inc')],
+      'OnePerson Inc'
+    );
     expect(shown.status).toBe('available');
     if (shown.status === 'available') {
-      expect(shown.reportCount).toBe(3);
-      expect(shown.medianBaseMinor).toBe(20000000);
+      expect(shown.reportCount).toBe(10);
+      // 100k..107k, 900k, 900k. Counting the repeat reporter's older reports
+      // or the first one would give another median.
+      expect(shown.medianBaseMinor).toBe(10450000);
+      expect(shown.p75Minor).toBe(10675000);
     }
   });
 });

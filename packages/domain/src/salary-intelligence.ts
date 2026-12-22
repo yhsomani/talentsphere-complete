@@ -382,17 +382,19 @@ export function querySalaryBenchmark(
 }
 
 /**
- * Retrieves company-specific compensation summary (BR-180: requires >= 3 reports).
+ * Retrieves company-specific compensation summary (BR-180). The floor is the
+ * same as for every other pay figure, 10 different people (ADR-028);
+ * `requestedMinPeople` can raise it but never lower it.
  */
 export function queryCompanySalarySummary(
   reports: SalaryReport[],
   companyName: string,
-  minThreshold: number = 3
+  requestedMinPeople: number = SALARY_BENCHMARK_MIN_COHORT
 ): CompanyBenchmarkResult {
+  const minPeople = Math.max(SALARY_BENCHMARK_MIN_COHORT, requestedMinPeople);
   const normTarget = companyName.trim().toLowerCase();
   // One report per person, the latest: a company summary built from one
-  // account's several reports would show that person's pay (CF-37). The floor
-  // stays BR-180's, now counted in people.
+  // account's several reports would show that person's pay (CF-37).
   const latestByPerson = new Map<string, SalaryReport>();
   for (const r of reports) {
     if (
@@ -407,13 +409,13 @@ export function queryCompanySalarySummary(
   }
   const matching = [...latestByPerson.values()];
 
-  if (matching.length < minThreshold) {
+  if (matching.length < minPeople) {
     return {
       status: 'insufficient_reports',
-      message: `Company-specific compensation data requires at least ${minThreshold} reports (BR-180).`,
+      message: `Company-specific compensation data requires reports from at least ${minPeople} different people (BR-180).`,
       companyName,
       reportCount: matching.length,
-      minRequired: minThreshold,
+      minRequired: minPeople,
     };
   }
 

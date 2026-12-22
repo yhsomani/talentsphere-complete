@@ -31,7 +31,7 @@ export const PrivacyPage: React.FC = () => {
           }}
         >
           <span style={{ fontSize: '0.8125rem', color: colors.neutral[600] }}>
-            Draft dated September 25, 2026
+            Draft dated December 22, 2026
           </span>
         </div>
         <div
@@ -47,8 +47,8 @@ export const PrivacyPage: React.FC = () => {
             marginBottom: spacing.md,
           }}
         >
-          This policy is a draft that has not been reviewed by a lawyer. Where it describes a
-          capability the product does not have yet, the “Today” note in the summary below says so.
+          This policy is a draft that has not been reviewed by a lawyer. It describes what the
+          product does today.
         </div>
         <h1
           style={{
@@ -72,9 +72,7 @@ export const PrivacyPage: React.FC = () => {
         <CardHeader>
           <div style={{ display: 'flex', alignItems: 'center', gap: spacing.xs }}>
             <LockIcon size={16} />
-            <CardTitle style={{ fontSize: '1rem', fontWeight: 700 }}>
-              Our Privacy Guarantees at a Glance
-            </CardTitle>
+            <CardTitle style={{ fontSize: '1rem', fontWeight: 700 }}>Privacy at a Glance</CardTitle>
           </div>
         </CardHeader>
         <CardContent>
@@ -92,14 +90,14 @@ export const PrivacyPage: React.FC = () => {
               exclusively to you. We never sell candidate data to third-party data brokers.
             </li>
             <li>
-              <strong>Strict Differential Privacy:</strong> Analytics and aggregate market
-              benchmarks require an anonymization threshold of <code>k &ge; 10</code>. No individual
-              score is discernible in benchmark reports.
+              <strong>Pay figures come from groups:</strong> a figure built from people&rsquo;s pay
+              reports, for a role or a company, is shown only when at least 10 different people have
+              reported. We add no random noise to the figures, so a group limit lowers the risk of
+              recognizing someone but does not remove it.
             </li>
             <li>
-              <strong>Anti-LLM Scraping Clause:</strong> Your proprietary source code and sandbox
-              submissions are never used to train public or foundational third-party LLMs without
-              explicit cryptographic consent.
+              <strong>AI training:</strong> your source code and challenge submissions are never
+              used to train public or third-party AI models without your explicit consent.
             </li>
             <li>
               <strong>Your work email stays private:</strong> recruiters see that a role was
@@ -108,13 +106,12 @@ export const PrivacyPage: React.FC = () => {
             </li>
             <li>
               <strong>Deleting your account:</strong> you can delete your account from your Profile
-              at any time. Your name, work history, references and evidence are removed immediately
-              and open applications are withdrawn. <em>Today:</em> self-service data export and a
-              grace period before deletion are not available yet.
+              at any time. It takes effect immediately and cannot be undone. Your name, work
+              history, references and evidence are removed and open applications are withdrawn.
             </li>
             <li>
-              <em>Today:</em> a per-view audit trail of who looked at your profile is not available
-              yet.
+              <strong>Profile views:</strong> we do not keep a record you can see of who looked at
+              your profile.
             </li>
           </ul>
         </CardContent>
@@ -141,8 +138,8 @@ export const PrivacyPage: React.FC = () => {
               marginBottom: spacing.sm,
             }}
           >
-            TalentSphere is an evidence-first talent network. To establish cryptographic credibility
-            between talent and employers, we process:
+            TalentSphere helps people show evidence of their work to employers. To do that, we
+            process:
           </p>
           <div
             style={{
@@ -204,7 +201,7 @@ export const PrivacyPage: React.FC = () => {
                   <td
                     style={{ padding: `${spacing.sm} ${spacing.md}`, color: colors.neutral[600] }}
                   >
-                    Full name, verified corporate/institutional email address, session tokens.
+                    Full name, email address, password (stored only as a hash) and sign-in sessions.
                   </td>
                   <td
                     style={{ padding: `${spacing.sm} ${spacing.md}`, color: colors.neutral[600] }}
@@ -219,8 +216,8 @@ export const PrivacyPage: React.FC = () => {
                   <td
                     style={{ padding: `${spacing.sm} ${spacing.md}`, color: colors.neutral[600] }}
                   >
-                    Company, title, dates, manager reference verification signatures, repository PR
-                    metadata.
+                    Company, title, dates, work email confirmations, the names, email addresses and
+                    answers of your referees, and the links you add as evidence.
                   </td>
                   <td
                     style={{ padding: `${spacing.sm} ${spacing.md}`, color: colors.neutral[600] }}
@@ -230,13 +227,13 @@ export const PrivacyPage: React.FC = () => {
                 </tr>
                 <tr style={{ borderBottom: `1px solid ${colors.neutral[200]}` }}>
                   <td style={{ padding: `${spacing.sm} ${spacing.md}`, fontWeight: 600 }}>
-                    Proctored Assessments
+                    Submitted Code
                   </td>
                   <td
                     style={{ padding: `${spacing.sm} ${spacing.md}`, color: colors.neutral[600] }}
                   >
-                    Code submissions, automated test execution outputs, execution metrics, rubric
-                    evaluations.
+                    The code you submit to a challenge. It is stored but not run or scored today,
+                    and sessions are not monitored.
                   </td>
                   <td
                     style={{ padding: `${spacing.sm} ${spacing.md}`, color: colors.neutral[600] }}
@@ -251,7 +248,8 @@ export const PrivacyPage: React.FC = () => {
                   <td
                     style={{ padding: `${spacing.sm} ${spacing.md}`, color: colors.neutral[600] }}
                   >
-                    IP hash, browser user-agent hash, session audit trail (strictly anonymized).
+                    IP address in server logs and sign-in limits, and a record of account security
+                    events such as password changes.
                   </td>
                   <td
                     style={{ padding: `${spacing.sm} ${spacing.md}`, color: colors.neutral[600] }}
@@ -276,11 +274,11 @@ export const PrivacyPage: React.FC = () => {
             2. Evidence Verification & Reference Confirmation
           </h2>
           <p style={{ fontSize: '0.9375rem', color: colors.neutral[700], lineHeight: 1.6 }}>
-            When you submit a work history record or request manager verification, TalentSphere
-            transmits a secure, single-use verification token to the verified corporate email
-            address of your designated reference. We do not accept personal or disposable webmail
-            domains (e.g., mailinator, tempmail) to prevent reference fabrication. References attest
-            solely to factual tenure and technical scope.
+            To confirm a role by work email, we send a code to the address you give. Personal and
+            disposable email addresses are refused for this. When you ask for a reference, we send a
+            private link to the email address you give for the referee. We do not check that this
+            address belongs to the employer, so a reference shows what the referee said, not who
+            employs them.
           </p>
         </section>
 
@@ -293,7 +291,7 @@ export const PrivacyPage: React.FC = () => {
               marginBottom: spacing.xs,
             }}
           >
-            3. Differential Privacy and Employer Access Controls
+            3. Who Can See Your Data
           </h2>
           <p
             style={{
@@ -303,8 +301,7 @@ export const PrivacyPage: React.FC = () => {
               marginBottom: spacing.sm,
             }}
           >
-            TalentSphere implements strict Role-Based Access Control (RBAC) and Row-Level Security
-            (RLS):
+            Our servers check who is asking before they return your data:
           </p>
           <ul
             style={{
@@ -316,18 +313,23 @@ export const PrivacyPage: React.FC = () => {
             }}
           >
             <li>
-              <strong>Public View:</strong> Only claims and badges you explicitly set to
-              &ldquo;Public Credential&rdquo; are visible without authentication.
+              <strong>Your profile setting decides:</strong> you choose whether your profile is open
+              to anyone, to your connections, to people hiring on TalentSphere, or only to you. Your
+              evidence and work history follow the same setting. If you choose anyone, they can be
+              seen without signing in.
             </li>
             <li>
-              <strong>Verified Employers:</strong> Employers with an active, vetted Enterprise or
-              Starter subscription can view your verified dossier only when you apply or grant
-              access via your Career Cockpit.
+              <strong>Employers you apply to:</strong> the hiring team for a job you apply to can
+              see your profile, your work history and the evidence you attach, whatever your profile
+              setting is.
             </li>
             <li>
-              <strong>Aggregate Talent Analytics:</strong> Aggregated talent benchmarks require
-              minimum cluster size <code>k &ge; 10</code> with Laplace noise injection, guaranteeing
-              zero individual re-identification.
+              <strong>Verification links:</strong> anyone who has the link to a certificate or an
+              evidence proof can see its title and status, but not your name.
+            </li>
+            <li>
+              <strong>Our staff:</strong> administrators and moderators can see profiles for safety
+              and support.
             </li>
           </ul>
         </section>
@@ -386,8 +388,8 @@ export const PrivacyPage: React.FC = () => {
                   lineHeight: 1.5,
                 }}
               >
-                Export your full evidence graph, test transcripts, and verification signatures in
-                standard JSON-LD format at any time.
+                Use &ldquo;Download my data&rdquo; on your Profile to get a copy of your account
+                data as a JSON file.
               </p>
             </div>
             <div
@@ -416,8 +418,11 @@ export const PrivacyPage: React.FC = () => {
                   lineHeight: 1.5,
                 }}
               >
-                Permanently purge your account, dossiers, and assessment submissions within 30 days
-                of submission.
+                Delete your account from your Profile. We keep some records after that, linked to an
+                account number instead of your name: a minimal record of past applications for the
+                employer, organization memberships, certificates, courses you created, safety
+                reports, notification settings, skill freshness dates, and security and deletion
+                records.
               </p>
             </div>
             <div
@@ -446,8 +451,8 @@ export const PrivacyPage: React.FC = () => {
                   lineHeight: 1.5,
                 }}
               >
-                Update or dispute work history evidence records and re-request employer signature
-                confirmation.
+                Edit your profile, and remove or add work history records and ask for references
+                again.
               </p>
             </div>
           </div>
