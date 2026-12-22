@@ -1,25 +1,22 @@
 # Documentation inventory
 
-**Audit date:** 2026-12-21
+**Audit date:** 2026-12-21; counts re-measured 2026-12-22
 **Audit branch:** `main`
-**Source commit:** `2ad1143bb934a65b482263ab1faca51738b447d6`
-**Source tree:** `60b35e802e16df7f852a7075c94d98a3053d03f5`
+**Source commit:** `e71face6b826d3a1c9146c4e66700c6db7ac61eb`
+**Source tree:** `53ba0bb90c4330753119ab83f47b40e8050c3870`
 **Scope:** tracked repository documentation, generated documentation views, diagrams, graph datasets, governance references, and tooling that reads or writes them. Counts below come from the recursive Git tree, not an untracked working-directory scan.
 
 ## Inventory counts
 
 | Scope | Count | Measurement |
 | --- | ---: | --- |
-| Tracked Markdown/MDX files | 242 | Recursive Git tree at `2ad1143bb934a65b482263ab1faca51738b447d6`; all repository paths |
+| Tracked Markdown/MDX files | 242 | Recursive Git tree at the source commit above; all repository paths |
 | Markdown files under `docs/` | 205 | Tracked `.md` / `.mdx` paths under `docs/` |
-| Tracked documentation files under `docs/` | 223 | All tracked files under `docs/`, across the extensions below |
-| JSON files under `docs/` | 6 | Machine-readable graph, inventory, or evidence data |
-| Python files under `docs/` | 7 at the measured commit; 0 since 2026-12-21 | Documentation generators, removed 2026-12-21 (GOVERNANCE.md §2) |
-| CSV files under `docs/` | 2 | Machine-readable documentation data |
-| DOT files under `docs/` | 1 | Graph source |
-| MJS files under `docs/` | 2 | Documentation tooling |
+| Tracked documentation files under `docs/` | 205 | All tracked files under `docs/`; every one is Markdown |
+| JSON / CSV / DOT files under `docs/` | 0 / 0 / 0 | 6, 2 and 1 at `2ad1143` (2026-12-21); removed that day ([`REMOVED_FILES.md`](../archive/REMOVED_FILES.md) sections 10 and 11) |
+| Python / MJS files under `docs/` | 0 / 0 | 7 and 2 at `2ad1143`; the documentation generators, removed 2026-12-21 (GOVERNANCE.md §2) |
 | Standalone SVG / MMD / PNG files under `docs/` | 0 / 0 / 0 | No such tracked files in this Git tree |
-| Tracked documentation directory entries | 28 | Directory entries below `docs/` in the recursive tree |
+| Tracked documentation directory entries | 26 | Directory entries below `docs/` in the recursive tree |
 
 Counts are repository measurements at the exact source commit above. The 2026-12-19 filesystem inventory reported 238 files under `docs/` and 233 Markdown/MDX files repository-wide using a different working-directory method; those values are retained as a historical snapshot and are not directly comparable to this tracked-Git-tree count. Re-run the same Git-tree method before refreshing these numbers. Dated counts in older reports do not override this inventory.
 
@@ -43,8 +40,8 @@ Counts are repository measurements at the exact source commit above. The 2026-12
 
 Active documentation and visual representations are maintained in Markdown. Mermaid diagrams are embedded in Markdown code fences. SVG and MMD files are not maintained as documentation outputs.
 
-The six JSON datasets identified in [`MARKDOWN_MIGRATION_REGISTER.md`](MARKDOWN_MIGRATION_REGISTER.md) are retained only where they are machine-readable generator inputs, stable-ID ledgers, or execution evidence. They are not presented as human documentation or visual representations. Their retention is an explicit exception until the generator contracts are redesigned.
+The six JSON datasets listed in [`MARKDOWN_MIGRATION_REGISTER.md`](MARKDOWN_MIGRATION_REGISTER.md) were kept by exception as generator inputs, ID ledgers or execution evidence. All six were removed on 2026-12-21, so no machine-readable dataset remains under `docs/`.
 
 ## Maintenance rule
 
-Every generated Markdown view must record its source commit and generation date. Every historical count must name its source commit/date. A document that says “current” without a source revision is a documentation defect.
+Every frozen snapshot page must name the source commit it describes; no new view may be generated (GOVERNANCE.md §2). Every historical count must name its source commit/date. A document that says “current” without a source revision is a documentation defect.

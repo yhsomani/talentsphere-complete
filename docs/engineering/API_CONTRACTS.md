@@ -31,8 +31,11 @@ but provider execution does not. Heavy-queue technology selection remains open.
 ## Transport, validation and errors
 
 The API is JSON over HTTP under `/api/v1`; `/health` is also available. There is
-no generated OpenAPI document. Protected routes accept `Authorization: Bearer
-<token>`. Tokens are TalentSphere HMAC sessions, not Supabase JWTs. `extractUser`
+no generated OpenAPI document. Protected routes accept the httpOnly `ts_session`
+cookie, which is what the web app uses, or `Authorization: Bearer <token>` from
+other API clients; Bearer wins when both are sent. A write signed by the cookie also
+needs `X-TalentSphere-CSRF: 1` and, when the browser sends `Origin`, an allowed origin
+(ADR-019, `session-cookie.ts`). Tokens are TalentSphere HMAC sessions, not Supabase JWTs. `extractUser`
 checks token validity and current account/session state; individual handlers
 check roles and record ownership. Public reads and provider callbacks have their
 own access rules. Never infer authorization from the URL or frontend guard.
@@ -112,11 +115,11 @@ limits live in the named schemas, avoiding a second drifting schema definition.
 
 | Request | Input / success body | Rules and side effects |
 | --- | --- | --- |
-| `POST /auth/register` | `RegisterInputSchema`: email, password, fullName, candidate/recruiter role; returns token, user and profile | Persists account/profile; arbitrary elevated roles cannot be self-registered |
-| `POST /auth/login` | `LoginInputSchema`; token, user and profile | Password verification, decoy hash for unknown email, legacy-hash upgrade. 401 for a wrong email or password; 429 above either sign-in limit (see above) |
-| `GET /auth/session` | Bearer token; user/profile/memberships | Uses current account roles, status, revocation and issuance cutoff |
+| `POST /auth/register` | `RegisterInputSchema`: email, password, fullName, candidate/recruiter role; returns user and profile and sets the session cookie. The token is in the body only for a client that sends neither `Origin` nor the CSRF header (ADR-035) | Persists account/profile; arbitrary elevated roles cannot be self-registered |
+| `POST /auth/login` | `LoginInputSchema`; user and profile, with the token under the same rule as registration | Password verification, decoy hash for unknown email, legacy-hash upgrade. 401 for a wrong email or password; 429 above either sign-in limit (see above) |
+| `GET /auth/session` | Session; user/profile/memberships | Uses current account roles, status, revocation and issuance cutoff |
 | `POST /auth/password` | `ChangePasswordInputSchema` | Verifies current password; advances session cutoff; ends unused reset links |
-| `POST /auth/password-reset/request` | `PasswordResetRequestInputSchema`: email; 202 message | Same answer for every email; for a known account stores a hashed token and queues the reset email; at most 3 an hour per account (ADR-019) |
+| `POST /auth/password-reset/request` | `PasswordResetRequestInputSchema`: email; 202 message | Same answer for every email; for a known account stores a hashed token and queues the reset email; at most 3 an hour per account (ADR-019). Deployed without email delivery it stores and queues nothing (GAP-004) |
 | `POST /files?purpose=&name=` | `FileUploadQuerySchema`; body is the file with its Content-Type; 201 `{ file }` | Purpose rules in `packages/domain/src/files.ts`; type checked against the first bytes; scanned; 413 over 5 MB; 503 when deployed without a scanner (ADR-020) |
 | `GET /files/:id/url` | 200 `{ url, expiresAt }` | Owner only (404 otherwise); link works for 5 minutes |
 | `POST /auth/password-reset/confirm` | `PasswordResetConfirmInputSchema`: token, newPassword; 200 message | Claims the token once; refused after 30 minutes (422); sets the password, advances the session cutoff, clears the cookie, issues no session |

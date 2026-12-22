@@ -87,17 +87,17 @@ Two worked routes. Each step is a different document at a finer grain.
 
 ## Known limits and decisions still open
 
-- **Large diagrams that parse but are hard to read.** The largest are in [`blueprint/10_MINDMAPS.md`](blueprint/10_MINDMAPS.md) (mind maps of up to 222 lines), the 122-line system diagram in [`SSOT.md`](SSOT.md), and the generated module mind maps. They are not split yet. `SSOT.md` is the product specification, so splitting its diagram is the owner's decision; the generated files need a generator change.
+- **Large diagrams that parse but are hard to read.** The largest are in [`blueprint/10_MINDMAPS.md`](blueprint/10_MINDMAPS.md) (mind maps of up to 222 lines), the 122-line system diagram in [`SSOT.md`](SSOT.md), and the generated module mind maps. They are not split yet. `SSOT.md` is the product specification, so splitting its diagram is the owner's decision; the module mind maps are frozen snapshots and would be split by hand.
 - **Per-module state and ER diagrams** in `blueprint/02_MODULES/` describe the target, so they are not drawn from the code.
 - **No diagram here is a claim that a feature exists.** Check implementation status in [`ARCHITECTURE.md`](ARCHITECTURE.md), the [gap register](governance/GAP_REGISTER.md) and the [implementation tracker](governance/IMPLEMENTATION_TRACKER.md).
 
 ## Keeping this page true
 
-When a diagram is added, moved or split: update its row in Level 1, the counts above, and the validation record; run the link check; and parse every Mermaid block. Dated counts here are snapshots: re-count before quoting them.
+When a diagram is added, moved or split: update its row in Level 1, the counts above, and the validation record; run the link check; and parse every Mermaid block. Dated counts here are snapshots: re-count before quoting them. A count of Mermaid fences at `e71face6` (2026-12-22) gives 1,234 blocks in 102 files: `mindmap/` 599, `blueprint/` 350, `archive/` 150, `history/` 33 and other documents 102. Those blocks were counted, not parsed.
 
 ## Architecture diagrams in Markdown
 
-The seven source-derived architecture diagrams are embedded directly in [`architecture/README.md`](architecture/README.md#diagrams). That file is their canonical human-readable home. They preserve the architecture-generation snapshot recorded on 2026-12-19 and must not be treated as current code truth until regenerated; code, tests, and the current source-derived mind map remain the current evidence sources. The graph dataset remains machine-readable source data under the explicit exception in [`governance/MARKDOWN_MIGRATION_REGISTER.md`](governance/MARKDOWN_MIGRATION_REGISTER.md). No standalone `.mmd`, `.svg`, HTML explorer, or rendered diagram image files are maintained under `docs/`.
+The seven source-derived architecture diagrams are embedded directly in [`architecture/README.md`](architecture/README.md#diagrams). That file is their canonical human-readable home. They preserve a snapshot recorded on 2026-12-19 and are not current code truth; nothing regenerates them, so check the code and tests, which are the current evidence. The graph dataset they came from was removed on 2026-12-21 ([`governance/MARKDOWN_MIGRATION_REGISTER.md`](governance/MARKDOWN_MIGRATION_REGISTER.md)). No standalone `.mmd`, `.svg`, HTML explorer, or rendered diagram image files are maintained under `docs/`.
 
 | Diagram | Markdown location |
 | --- | --- |

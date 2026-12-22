@@ -16,7 +16,7 @@ This section states what the code enforces at `466ba74`, with evidence. The numb
 | Log level | `LOG_LEVEL` defaults to `info`; the API refuses to start with `debug` or `trace` in staging or production (GAP-227, PR #167). Secrets and tokens are redacted by one list, `LOG_REDACT_PATHS` | `packages/config/src/env.ts` (`productionConfigProblems`); `tests/unit/production-config.test.ts` | The compose files default it to `info` (`LOG_LEVEL: ${LOG_LEVEL:-info}`) |
 | Foreign object ids | A resume that is not the caller's answers 404 with the same body as a missing id, so ids cannot be probed (GAP-228, ADR-045; files already did this) | `apps/api/src/resume-routes.ts`; `tests/integration/resumes.test.ts` | Other route families are not yet swept (GAP-231) |
 | Talent-pool organization | A pool request names an organization where the person holds `review_candidates`; without `orgId` only such organizations count, and several are refused until one is named (GAP-229, ADR-045) | `apps/api/src/talent-pool-routes.ts` (`resolvePoolOrgId`); `tests/integration/talent-pool-org-resolution.test.ts` | A platform admin without a membership still maps to a fixed organization id |
-| Erasure inventory | Every table that holds a person id is classified as erased, retained, not written by the app or unverified; a new table fails the test until classified. A stored object is deleted before its file row, so a failed delete is retried (GAP-230, GAP-231) | `tests/helpers/erasure-inventory.ts`; `tests/pg/erasure-completeness.test.ts`; `tests/integration/erasure-file-failure.test.ts` | Source inventory at `22313ef`: 26 erased, 13 retained, 40 not written by the app and 7 unverified; 7 retained entries still have `decided: false`. These are inventory classifications, not proof of a production erasure drill. |
+| Erasure inventory | Every table that holds a person id is classified as erased, retained, not written by the app or unverified; a new table fails the test until classified. A stored object is deleted before its file row, so a failed delete is retried (GAP-230, GAP-231) | `tests/helpers/erasure-inventory.ts`; `tests/pg/erasure-completeness.test.ts`; `tests/integration/erasure-file-failure.test.ts` | Source inventory at `e71face6` (2026-12-22): 26 erased, 13 retained, 39 not written by the app and 8 unverified; 7 retained entries still have `decided: false`. These are inventory classifications, not proof of a production erasure drill. |
 | Update schemas | A PATCH keeps only the fields it names: the resume and portfolio-project update schemas apply no defaults (zod 4 would reset a private project to public on a title-only edit, GAP-235, ADR-047). Ids validate with `z.guid()`, as zod 3's `uuid()` did | `packages/contracts/src/index.ts` (`partialWithoutDefaults`); `tests/unit/contract-partial-updates.test.ts`; `tests/integration/partial-updates-keep-fields.test.ts` | A new partial schema must use the helper |
 | Password reset | Hashed single-use token, 30 minutes, at most 3 emails per account per hour; confirm ends every session. When deployed without email delivery, a request creates no token and no job, logs a warning, and answers the same 202 | ADR-019; migration 00058; `tests/integration/password-reset.test.ts` | none known (GAP-004 closed) |
 | Session ending | Password change and sign-out-others advance `sessions_valid_after`; single sign-out records a revoked session; roles and status re-read on every request | `server.ts` `resolveSession`; migrations 00045, 00046 | No idle timeout or MFA (GAP-013) |
@@ -245,8 +245,8 @@ restore the old password (`tests/pg/concurrency.test.ts`).
   `pbkdf2-sha512$<iterations>$<salt>$<hash>`; older hashes are upgraded on the next
   successful login. Unknown-email logins run a decoy hash so response time does not
   reveal whether an account exists.
-- Login is rate-limited per client IP + email and sign-up per client IP
-  (`AUTH_RATE_LIMIT_MAX_REQUESTS`, default 10 per 15 minutes), on top of the global limiter.
+- Login is rate-limited per client IP + email (`AUTH_RATE_LIMIT_MAX_REQUESTS`, default 10 per
+  15 minutes) and sign-up per client IP at twice that (default 20), on top of the global limiter.
 - Failed sign-ins are also counted per account (email) across every client address
   (`AUTH_ACCOUNT_FAILURE_MAX`, default 50 per 15 minutes; in memory, per process). Successes
   are not counted and clear the count, as does a password change. Unknown emails are counted
@@ -282,7 +282,7 @@ verified must never hold the proof.
   a dead link on behalf of someone who withdrew the request. Best effort: an email the
   worker has already picked up still goes out (`tests/integration/work-history-removal.test.ts`,
   `tests/pg/work-history-removal.test.ts`).
-- **Delivery:** development uses the dev outbox; deployed environments support the opt-in Brevo adapter in `apps/worker/src/email/brevo.ts`. Live mailbox delivery and sender approval remain unverified. Without configured delivery, the work-email and reference creation endpoints fail closed; the password-reset request does not check delivery and still queues the job (GAP-004). Queue idempotency does not establish exactly-once handler execution; see audit D-02.
+- **Delivery:** development uses the dev outbox; deployed environments support the opt-in Brevo adapter in `apps/worker/src/email/brevo.ts`. Live mailbox delivery and sender approval remain unverified. Without configured delivery, the work-email and reference creation endpoints fail closed; the password-reset request gives its usual 202 answer but stores no token and queues no job (GAP-004, closed). Queue idempotency does not establish exactly-once handler execution; see [ARCHITECTURE §18](../ARCHITECTURE.md#18-asynchronous-behavior).
 
 ### Object-level authorization
 
@@ -348,8 +348,10 @@ With `BILLING_MODE=stripe`:
   `authenticated` (00053). The API's privileged connection bypasses RLS either way.
 - Provider failures return a generic 503; details go to the server log without secrets.
 
-Not covered: `scripts/check-client-secrets.mjs` was not extended with Stripe key patterns
-(protected file; ask first). Dispute/refund events are acknowledged but not acted on.
+`scripts/check-client-secrets.mjs` scans the browser bundle for the Stripe secret key and
+webhook secret (GAP-010). A full refund of the charge that paid for the current period ends
+the paid subscription (`billing-stripe.ts`, the `refund` case); partial refunds, refunds of
+an earlier period, disputes and voided invoices are recorded or ignored and change no access.
 Coverage: `tests/unit/stripe-billing-domain.test.ts`, `tests/integration/stripe-billing.test.ts`,
 `tests/pg/billing.test.ts`, `tests/unit/production-config.test.ts`.
 

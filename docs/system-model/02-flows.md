@@ -14,7 +14,7 @@ Evidence: Read (storage and worker investigation). `ARCHITECTURE.md` was compare
 
 ```mermaid
 flowchart LR
-  Browser["Browser PWA<br/>apps/web (React 19)"] -->|"fetch /api/v1, Bearer token"| API["Fastify API<br/>apps/api (single writer)"]
+  Browser["Browser PWA<br/>apps/web (React 19)"] -->|"fetch /api/v1, httpOnly session cookie"| API["Fastify API<br/>apps/api (single writer)"]
   API -->|"pg Pool, persist() one transaction"| PG[("PostgreSQL<br/>68 migrations")]
   API -->|"enqueue background_jobs"| PG
   Worker["Worker<br/>apps/worker"] -->|"claim FOR UPDATE SKIP LOCKED"| PG
@@ -39,17 +39,17 @@ flowchart TD
   R2 -- no --> E400[["400"]]
   R2 -- yes --> R3{"Email already used?"}
   R3 -- yes --> E409[["409 CONFLICT"]]
-  R3 -- no --> R4["Hash password (PBKDF2),<br/>persist user + profile in one transaction,<br/>mint 24 h token"]
-  R4 --> R5[["201 token, user, profile"]]
+  R3 -- no --> R4["Hash password (PBKDF2),<br/>persist user + profile in one transaction,<br/>set the 24 h session cookie"]
+  R4 --> R5[["201 user, profile<br/>(token in the body only for a non-browser client)"]]
 
   L0([POST /auth/login]) --> L1{"Limit 10 per 15 min<br/>per IP + email?"}
   L1 -- over --> E429
   L1 -- ok --> L2{"Email known and<br/>password correct?"}
   L2 -- "no (decoy hash runs, same message)" --> E401[["401 Invalid email or password"]]
   L2 -- yes --> L3["Re-hash if below 210k iterations<br/>(failure only logged)"]
-  L3 --> L4[["200 token + status<br/>(suspended accounts can still sign in)"]]
+  L3 --> L4[["200 session + status<br/>(suspended accounts can still sign in)"]]
 
-  Q0([Any authenticated request]) --> Q1{"Bearer token<br/>present and signed?"}
+  Q0([Any authenticated request]) --> Q1{"Session cookie or Bearer token<br/>present and signed?"}
   Q1 -- no --> E401b[["401"]]
   Q1 -- yes --> Q2{"sessionId revoked?"}
   Q2 -- yes --> E401b
@@ -64,7 +64,7 @@ flowchart TD
   Q6 --> Q7([Handler runs])
 ```
 
-Sign-out: a token with a `sessionId` is written to `revoked_sessions` (`{ended:true}`); a token minted before 2026-10-11 has none, so nothing is revoked and the call returns `{ended:false}`. Sign-out-others moves `sessionsValidAfter` to the next second and returns a fresh token. Password change returns 422 for a wrong current or an unchanged password, then returns a fresh token. The web client clears its stored token first and then sends sign-out without waiting, so a failed request leaves the server session alive until the token expires.
+Sign-out: a token with a `sessionId` is written to `revoked_sessions` (`{ended:true}`); a token minted before 2026-10-11 has none, so nothing is revoked and the call returns `{ended:false}`. Sign-out-others moves `sessionsValidAfter` to the next second and returns a fresh token. Password change returns 422 for a wrong current or an unchanged password, then returns a fresh token. A write signed by the cookie is also refused without the `X-TalentSphere-CSRF` header or from a foreign `Origin` (ADR-019; not drawn). The web client clears its signed-in marker first and then sends sign-out without waiting, so a failed request leaves the server session alive until the token expires.
 
 ## F3 — Jobs and the application loop
 
@@ -72,7 +72,7 @@ Evidence: Read. There are no `/hiring/*` API routes; the hiring pages call `/org
 
 ```mermaid
 flowchart TD
-  J0([POST /jobs]) --> J1{"Member of org<br/>or platform_admin?"}
+  J0([POST /jobs]) --> J1{"Org role may manage jobs,<br/>or platform_admin?"}
   J1 -- no --> E403[["403 (BR-12)"]]
   J1 -- yes --> J2{"Skill ids exist?"}
   J2 -- no --> E404[["404"]]
@@ -81,11 +81,11 @@ flowchart TD
   J3 -- yes --> J4[["201 job in status draft"]]
 
   S0([PATCH /jobs/:id/status]) --> S1{"Transition allowed?<br/>draft to pending_approval, published or archived;<br/>pending_approval to approved, draft, archived;<br/>approved to published, draft, archived;<br/>published to paused, closed, archived;<br/>paused to published, closed, archived;<br/>closed to archived"}
-  S1 -- no --> E409[["409 INVALID_STATE_TRANSITION"]]
+  S1 -- no --> E422s[["422 INVALID_STATE_TRANSITION"]]
   S1 -- yes --> S2{"platform_admin, or recruiter<br/>with matching org?"}
   S2 -- no --> E403b
   S2 -- yes --> S3["persist with base check<br/>(409 if changed concurrently)"]
-  S3 --> S4["On first publish: evaluate job alerts<br/>(in memory only)"]
+  S3 --> S4["On publish: evaluate job alerts<br/>(stored in job_alerts)"]
 
   A0([POST /jobs/:id/apply]) --> A1{"Profile and job exist?"}
   A1 -- no --> E404
@@ -96,14 +96,14 @@ flowchart TD
   A3 -- no --> A4{"Job published? (BR-16)"}
   A4 -- no --> E422[["422"]]
   A4 -- yes --> A5{"Active application for this job<br/>and candidate? (BR-15)"}
-  A5 -- yes --> E409
+  A5 -- yes --> E409[["409 CONFLICT"]]
   A5 -- no --> A6["persist application +<br/>notification per org member<br/>in one transaction"]
   A6 --> A7[["201 status submitted"]]
 ```
 
 Order note (adversarial review): in `transitionJobStatus` the role and organization check runs before the transition table, so a caller with the wrong role gets 403 even for a transition that would also be invalid (the diagram draws the table first).
 
-Application states: `submitted` to `in_review`, `withdrawn` or `rejected`; `in_review` to `shortlisted`, `rejected` or `withdrawn`; `shortlisted` to `interviewing`, `rejected` or `withdrawn`; `interviewing` to `offered`, `rejected` or `withdrawn`; `offered` to `hired`, `rejected` or `withdrawn`. `hired`, `rejected`, `withdrawn` and `expired` are terminal. Withdraw is candidate-owner or admin only; every other move needs membership of the job's organization or admin. Any membership counts; the role inside the organization is not checked.
+Application states: `submitted` to `in_review`, `withdrawn` or `rejected`; `in_review` to `shortlisted`, `rejected` or `withdrawn`; `shortlisted` to `interviewing`, `rejected` or `withdrawn`; `interviewing` to `offered`, `rejected` or `withdrawn`; `offered` to `hired`, `rejected` or `withdrawn`. `hired`, `rejected`, `withdrawn` and `expired` are terminal. Withdraw is candidate-owner or admin only, and the candidate may also accept their own offer (`offered` to `hired`, ADR-036); every other move needs an organization role that may review candidates (owner, admin, recruiter or hiring manager; `ORG_ROLE_POLICY` in `packages/domain/src/org-roles.ts`, ADR-032) or a platform admin. A plain `member` may not.
 
 ## F4 — Verified work history (the core promise)
 
@@ -217,7 +217,7 @@ flowchart TD
 
 ## F7 — Web app journeys by role (Level 2)
 
-Evidence: Read; per-page loading, empty and error states were only partly checked (see the limitations in the [audit and limits section](03-conflicts-conditions-audit.md#system-model-05--audit-traceability-sample-and-limits) (formerly `05-audit.md`)). Route guard `RequireAuth` checks only that a token string exists; it does not check roles. Role gating happens inside pages.
+Evidence: Read; per-page loading, empty and error states were only partly checked (see the limitations in the [audit and limits section](03-conflicts-conditions-audit.md#system-model-05--audit-traceability-sample-and-limits) (formerly `05-audit.md`)). Route guard `RequireAuth` checks only the non-secret signed-in marker; it does not check roles. Role gating happens inside pages.
 
 ```mermaid
 flowchart TD
@@ -231,15 +231,15 @@ flowchart TD
   Signup -->|"recruiter"| Hiring["/hiring"]
 
   Pub -- yes --> Role{"Role"}
-  Role -- candidate --> Cand["Nav: Dashboard, Jobs, Applications, Work history, Messages<br/>Menu: Profile, Settings"]
+  Role -- candidate --> Cand["Nav: Dashboard, Jobs, Applications, Work history, Messages<br/>Menu: Profile, Portfolio, Resumes, Network,<br/>Learning, Assessments, Settings"]
   Role -- "recruiter, hiring_manager" --> Hire["Nav: Dashboard, Hiring, Jobs, Messages"]
   Role -- platform_admin --> Adm["Hire nav + Admin"]
 
-  Cand --> Orph["Reachable only by URL, palette or in-page link:<br/>/portfolio /resumes /network /learning /career /assessments"]
+  Cand --> Orph["Reached from an in-page link:<br/>/career, /goal, /import"]
   Hire --> HJ["/hiring then /hiring/jobs/:id<br/>move applicants, message an applicant"]
   Adm --> AP["/admin: users, audit log, health, maintenance<br/>non-admin sees a forbidden notice"]
 
-  Any([Any API call returns 401]) --> Clear["Clear stored token, remember reason,<br/>hard redirect to /login?return="]
+  Any([Any API call returns 401]) --> Clear["Clear signed-in marker, remember reason,<br/>hard redirect to /login?return="]
 ```
 
-Status of claims in the UI (from the investigator, compared with `docs/reports/FEATURE_STATUS_2026-10-21.md`): the Learning and Resumes pages tell the user their data is not saved permanently (the Network page's warning went when connections moved to PostgreSQL in PR #93); the Assessments page says submitted code is not run or scored; there is no registered service worker, so the footer shows "PWA Installable" and no offline mode exists; Settings offers email and summary-frequency toggles although no digest sending was found.
+Status of claims in the UI (re-checked against `apps/web/src` on 2026-12-22): the Learning and Resumes pages no longer warn that data is not saved, because both are stored in PostgreSQL; a shared notice appears only when a response is labelled ephemeral; the Assessments page says submitted code is not run or scored; a production build registers the service worker `sw.js` (`apps/web/src/main.tsx`), which gives an offline app shell but no offline changes or sync; Settings offers email and summary-frequency toggles although no digest sending was found.

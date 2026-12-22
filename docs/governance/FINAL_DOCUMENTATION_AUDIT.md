@@ -18,7 +18,7 @@ The table is the 2026-12-19 filesystem measurement that this audit used. Re-meas
 | Standalone SVG files migrated and removed | 7 |
 | Standalone architecture MMD files migrated and removed | 7 |
 | Master MMD source still requiring generator retirement | 1 |
-| Machine-readable graph/inventory JSON datasets retained by exception | 6 |
+| Machine-readable graph/inventory JSON datasets retained by exception (all removed 2026-12-21) | 6 |
 | Broken tracked local Markdown targets | 154 |
 | Critical findings established | 0 |
 | High findings | 10 |
