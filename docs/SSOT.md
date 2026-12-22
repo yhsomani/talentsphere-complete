@@ -260,7 +260,7 @@ Evidence lineage is append-only in meaning: corrections produce new versions/eve
 
 > v6.1 amendment: see Appendix E, items V61-04 and V61-07
 
-Retention, cohort thresholds, compensation rules and similar values are policy configuration, not universal architectural constants. Cohort and small-cell minimums are one policy parameter, `min_cohort_k`, with default **k ≥ 10** for public and sensitive cells (BR-178; what k counts, distinct people or reports, is open, §27.8 item 18); stricter feature values are overrides, and any value below the default needs an owner and counsel decision (V61-04). Erasure uses three separate clocks (cancel window, completion deadline, deactivation purge); a 30-day cancel window and a 30-day completion deadline cannot both hold from the same start, which is an open owner decision (DOR-017); see V61-07. India privacy implementation must be mapped to the applicable DPDP legal timeline and actual controls before compliance is claimed.
+Retention, cohort thresholds, compensation rules and similar values are policy configuration, not universal architectural constants. Cohort and small-cell minimums are one policy parameter, `min_cohort_k`, with default **k ≥ 10** for public and sensitive cells (BR-178; k counts distinct people, decided 2026-11-26 in [ADR-028](engineering/DECISIONS.md)); stricter feature values are overrides, and any value below the default needs an owner and counsel decision (V61-04). Erasure uses three separate clocks (cancel window, completion deadline, deactivation purge); a 30-day cancel window and a 30-day completion deadline cannot both hold from the same start, so [ADR-024](engineering/DECISIONS.md) (2026-11-26) set a 14-day cancel window and completion within 30 days of the request; see V61-07. India privacy implementation must be mapped to the applicable DPDP legal timeline and actual controls before compliance is claimed.
 
 ## H. Production readiness
 
@@ -439,7 +439,7 @@ Every journey accounts for incomplete data, mistakes, permission denial, offline
 
 Candidate · Recruiter · Hiring Manager · Interviewer · Org Admin · Agency Recruiter · Finance Admin · Support Agent · Moderator · Platform Admin · Service Account · Instructor · Mentor · Course Author · Institution Admin · Department Admin · Faculty/Proctor · Managed Learner · Billing/Procurement Manager · Student · Peer Reviewer · Contest Participant · Content Author · Company Reviewer.
 
-**Resolution (highest wins):** `ROLE_ADMIN` platform override (audited) → workspace contextual grants → `ROLE_RECRUITER` (requires valid `org_id` membership; how the role is granted, what makes a membership valid and which membership roles carry hiring rights are not specified — open, §27.8 item 8) → `ROLE_USER` base.
+**Resolution (highest wins):** `ROLE_ADMIN` platform override (audited) → workspace contextual grants → `ROLE_RECRUITER` (requires valid `org_id` membership; how the role is granted, what makes a membership valid and which membership roles carry hiring rights are not specified here; [ADR-032 and ADR-041](engineering/DECISIONS.md) decide them for the product as built, §27.8 item 8) → `ROLE_USER` base.
 
 Authorization is **deny-by-default**: an actor gets a capability only through a role actually granted to it for that resource, workspace and purpose, decided server-side (§3.2 server-authoritative mutations; deny-by-default as stated in SSOT ADR-003, §12.12, and the RLS policy model, §14.6; §5.1). "Highest wins" orders only the roles an actor has been granted; it never adds a capability that no granted role carries. The target's scoped-grant model (15 roles as scoped, deny-by-default grants) is Proposed and its mapping from this two-tier model is open (V61-05, OPEN-44).
 
@@ -920,8 +920,8 @@ The foundational systems below are cross-feature primitives. They are not compet
 | S-04 | Recommendation Engine Core | F-145 | Hybrid collaborative + content-based recs with explanation layer; powers jobs/courses/mentors/content |
 | S-05 | Career Graph & Progression | F-85 | Verified career transitions + outcomes; powers market analytics, trajectory, readiness |
 | S-06 | Technical Interview Platform | F-88 | Structured, fair, recordable interviews; scorer rubrics; human-in-the-loop verdicts |
-| S-07 | Salary Intelligence | F-86 | Transparent comp; aggregation under the cohort minimum `min_cohort_k` (default k ≥ 10 for public and sensitive cells, BR-178; the k ≥ 5 formerly stated here is an override below the default — needs owner and counsel decision; the default applies until then); negotiation + employer insight consumers |
-| S-08 | Learning Impact Tracking | F-114 | Correlational outcome evidence linking learning to hiring/salary/retention; cohort minimum `min_cohort_k` (default k ≥ 10; F-114 sets a stricter feature override of k ≥ 30; the k ≥ 5 formerly stated here is an override below the default — needs owner and counsel decision; the default applies until then) |
+| S-07 | Salary Intelligence | F-86 | Transparent comp; aggregation under the cohort minimum `min_cohort_k` (default k ≥ 10 for public and sensitive cells, BR-178; the k ≥ 5 formerly stated here was replaced by [ADR-028](engineering/DECISIONS.md) on 2026-11-26); negotiation + employer insight consumers |
+| S-08 | Learning Impact Tracking | F-114 | Correlational outcome evidence linking learning to hiring/salary/retention; cohort minimum `min_cohort_k` (default k ≥ 10; F-114 sets a stricter feature override of k ≥ 30; the k ≥ 5 formerly stated here was replaced by [ADR-028](engineering/DECISIONS.md) on 2026-11-26, which keeps 30 for learning impact) |
 | S-09 | Activity & Contribution Tracking | F-146 | Time-series behavioral signals; discovery, engagement, early-adopter detection, expertise ID |
 | S-10 | Unified Search & Discovery | F-147 | One discovery surface for people/jobs/courses/companies/projects/discussions; RLS-safe |
 | S-11 | Warm Intro & Referral Network | F-121 + F-142 | Dignified warm introductions and referral requests with tracking delivery |
@@ -963,7 +963,7 @@ The detailed records below cover the highest-leverage features first. The 173-fe
 
 1. **Registration** — User submits email + password (or OAuth via Google/GitHub). Server validates: unique email (`auth.users.email`), password strength (zxcvbn ≥3), age gate (DOB ≥16 years), no banned email domain. On success: `auth.users` row created → trigger `on_auth_user_created` inserts `profiles` + `user_settings` → verification email sent through the transactional email provider port → user lands on onboarding wizard.
 2. **Email Verification** — User clicks tokenized link (TTL 24h, single-use). `profiles.email_verified_at` set. Account state → `verified`.
-3. **Login** — User submits credentials. Rate limit enforced (10/min/IP for login; 5/min/IP for password reset). On success: Supabase Auth issues JWT (1h access, 30-day sliding refresh) + refresh token. Session cookie set: `sb-access-token` (HttpOnly, Secure, SameSite=Lax).
+3. **Login** — User submits credentials. Rate limit enforced (10/min/IP for login; 5/min/IP for password reset). On success: Supabase Auth issues JWT (1h access, 30-day sliding refresh) + refresh token. Session cookie set: `sb-access-token` (HttpOnly, Secure, SameSite=Lax). [ADR-019](engineering/DECISIONS.md) (2026-11-26) replaced this step: the API issues the session itself in a `ts_session` cookie.
 4. **Role Normalization** — Edge middleware reads JWT `app_metadata.role` and normalizes to `ROLE_USER` / `ROLE_RECRUITER` / `ROLE_ADMIN`. Missing/invalid role → default `ROLE_USER`.
 5. **Session Restore** — On page load, the client asks the server for the session (script cannot read the HttpOnly cookie of step 3). If expired, silent refresh attempt. If refresh fails, redirect to `/login` with `?return=` param; unsaved long-form input is kept as a local draft and offered for recovery after sign-in (Appendix D M-24). Partial session cleared on fatal auth error.
 6. **Logout** — Server revokes JWT via `jti` denylist. Cookie cleared. Redirect to `/`.
@@ -980,7 +980,7 @@ The detailed records below cover the highest-leverage features first. The 173-fe
 
 **UI Dependencies:** `/login`, `/register`, `/forgot-password`, `/reset-password`, `/verify-email`
 
-**External Dependencies:** Supabase Auth (GoTrue), transactional email provider behind a provider port (for example Resend; the target's Brevo default is Proposed, V61-08), Google OAuth, GitHub OAuth
+**External Dependencies:** Supabase Auth (GoTrue), transactional email provider behind a provider port (Brevo, decided 2026-11-26 in [ADR-018](engineering/DECISIONS.md); V61-08), Google OAuth, GitHub OAuth
 
 **Security Requirements:** HDN-008 (rate limits, lockout, jti denylist; lockout threshold, duration, unlock and per-recipient caps on reset email are not specified, and §5.3 requires a recovery path for every denial — open, DOR-007) · HDN-014 (TLS, no plaintext credentials) · MFA readiness (AUTH-008) · age gate (AUTH-017)
 
@@ -1019,7 +1019,7 @@ stateDiagram-v2
 
 State names are lower `snake_case` (spelling normalisation only, V61-11). The account machine has no row in the §10.9 index, and the target account vocabulary differs (V61-18).
 
-**Erasure clocks (V61-07).** Three clocks apply and must not be read as one "30 days": the **cancel window** (time in which the holder may cancel an erasure request; SSOT intent 30 days, unratified), the **completion deadline** (erasure completed within 30 days of the request) and the **deactivation purge** (`deactivated → deleted` after 30 days, shown above; the diagram applies the same 30-day value to `suspended → deleted`). A 30-day cancel window and a 30-day completion deadline cannot both hold from the same start; this is an open owner decision (DOR-017; the target proposes a 7-day cooling-off, V61-07). The diagram has no erasure-request state and no edge out of `deactivated` except `deleted`, so a cancel window of any length cannot be exercised. `suspended → deleted` also purges an account its holder did not ask to delete, which conflicts with evidence preservation during an incident (§15.3). Both are open (DOR-017; §27.8 item 5). On deletion, data referenced by aggregates or legally retained is anonymized and everything else is deleted.
+**Erasure clocks (V61-07).** Three clocks apply and must not be read as one "30 days": the **cancel window** (time in which the holder may cancel an erasure request; SSOT intent 30 days, unratified), the **completion deadline** (erasure completed within 30 days of the request) and the **deactivation purge** (`deactivated → deleted` after 30 days, shown above; the diagram applies the same 30-day value to `suspended → deleted`). A 30-day cancel window and a 30-day completion deadline cannot both hold from the same start; [ADR-024](engineering/DECISIONS.md) (2026-11-26) therefore set a 14-day cancel window and completion within 30 days of the request (DOR-017; the target had proposed a 7-day cooling-off, V61-07). The diagram has no erasure-request state and no edge out of `deactivated` except `deleted`, so a cancel window of any length cannot be exercised. `suspended → deleted` also purges an account its holder did not ask to delete, which conflicts with evidence preservation during an incident (§15.3). Both are open (DOR-017; §27.8 item 5). On deletion, data referenced by aggregates or legally retained is anonymized and everything else is deleted.
 
 **Acceptance Criteria:**
 
@@ -2128,7 +2128,7 @@ stateDiagram-v2
 7. **Privacy-Preserving** — Never expose individual signals without consent.
 8. **Derived Scores** — Overall reputation + per-domain breakdown.
 
-**Business Rules:** BR-247..BR-254
+**Business Rules:** BR-247..BR-254 (stale references, §10.13: the register ends at BR-248, and BR-247 and BR-248 are alumni-network rules)
 
 **Data Dependencies:** `reputation_scores`, `reputation_signals`, `reputation_history`, `reputation_config`
 
@@ -2159,13 +2159,13 @@ stateDiagram-v2
 3. **Hybrid Approach** — Combine signals (skill match + peer signals + market demand) with weights.
 4. **Confidence Calibration** — Only recommend when confident.
 5. **Explanation Layer** — Why is this recommended? (mandatory for trust)
-6. **Cold-Start Strategy** — New users get best-guess recommendations from demographics + signals.
+6. **Cold-Start Strategy** — New users get best-guess recommendations from demographics + signals. Which demographics is not stated, and the Security Requirements below allow no protected attributes (FAIR-001), so the two need reconciling (open).
 7. **Diversity Injection** — Some serendipity, not pure relevance.
 8. **Feedback Loop** — Learn from acceptances/rejections.
 9. **Recommendation Types:** Jobs, courses, people, mentors, articles, communities, events, projects.
 10. **Reasons Exposed:** Every recommendation displays contributing factors.
 
-**Business Rules:** BR-255..BR-262
+**Business Rules:** BR-255..BR-262 (stale references, §10.13: the register ends at BR-248)
 
 **Data Dependencies:** `recommendation_signals`, `user_preferences`, `recommendation_history`
 
@@ -2235,7 +2235,7 @@ _(Due to length, Priority 8–3 feature specifications follow the same template 
 
 **Core Behavior:** Unified index (people, jobs, courses, companies, projects, discussions, articles, events), multi-faceted filtering (skills, roles, locations, levels, reputations), ranking (relevance + recency + engagement + quality), personalization (based on user history), autocomplete & spell correction, search analytics, RLS scoping, search maturity roadmap (Postgres FTS → hybrid → dedicated engine).
 
-**Business Rules:** BR-263..BR-268
+**Business Rules:** BR-263..BR-268 (stale references, §10.13: the register ends at BR-248)
 
 **Data:** `search_index` (derived)
 
@@ -2309,7 +2309,7 @@ Company reviews (structure + categories), anonymous, CEO approval, salary report
 
 **Data:** `company_reviews`, `salary_reports`, `interview_experiences`, `interview_questions`, `company_responses`
 
-**Acceptance:** Salary aggregation k ≥5 (BR-135; an override below the `min_cohort_k` default of k ≥ 10 — needs owner and counsel decision; the default applies until then) · anonymity protection 100% · moderation SLA <24h
+**Acceptance:** Salary aggregation from at least 10 different people (BR-135; the k ≥5 formerly stated here was replaced by [ADR-028](engineering/DECISIONS.md) on 2026-11-26) · anonymity protection 100% · moderation SLA <24h
 
 #### F-87 Interview Experience Repository (Priority 7)
 
@@ -3095,7 +3095,7 @@ The canonical behavioral registry contains **BR-001 through BR-248** with no gap
 
 | ID | Rule |
 | --- | --- |
-| BR-135 | Salary aggregates displayed only with ≥5 reports for a role/location cell. The ≥5 value is an override below the `min_cohort_k` default (k ≥ 10, BR-178) — needs owner and counsel decision; the default applies until then (V61-04) |
+| BR-135 | Salary aggregates displayed only with reports from ≥10 different people for a role/location cell (raised from ≥5 reports by [ADR-028](engineering/DECISIONS.md) on 2026-11-26; V61-04) |
 | BR-136 | Anonymous reviews hide identity from employer and public, never from Platform Admin/legal |
 | BR-137 | Company responses are appended, never edit the original review |
 | BR-138 | Interview questions require moderation before public display |
@@ -3389,7 +3389,7 @@ Each domain owns its invariants and application contracts. Cross-domain behavior
 
 > v6.1 amendment: see Appendix E, items V61-08 and V61-14
 
-Vendor names in the External group are examples. Transactional email sits behind a provider port (a Brevo default is Proposed, V61-08).
+Vendor names in the External group are examples. Transactional email sits behind a provider port (Brevo, [ADR-018](engineering/DECISIONS.md); V61-08).
 
 ```mermaid
 flowchart TB
@@ -3476,7 +3476,7 @@ flowchart TB
 
 > v6.1 amendment: see Appendix E, items V61-13 and V61-14
 
-This diagram is SSOT intent (SSOT ADR-001: Supabase Auth issues the JWT). The target's first-party cookie sessions through same-origin `/api/v1/auth/*` (ADR-T06) are Proposed and not ratified (V61-13). V61-13 also records that no browser-readable (`localStorage`) bearer token is permitted. The "Edge Middleware" participant is the HTTP/API boundary of §12.6 and §12.18.
+This diagram is the original SSOT intent (SSOT ADR-001: Supabase Auth issues the JWT). [ADR-019 and ADR-035](engineering/DECISIONS.md) replaced it for browser sessions: the API itself signs the user in and sets an HttpOnly `ts_session` cookie, and a hosted identity provider was considered and not chosen. The target's first-party cookie sessions through same-origin `/api/v1/auth/*` (ADR-T06) are Proposed and not ratified (V61-13). V61-13 also records that no browser-readable (`localStorage`) bearer token is permitted. The "Edge Middleware" participant is the HTTP/API boundary of §12.6 and §12.18.
 
 ```mermaid
 sequenceDiagram
@@ -3889,7 +3889,7 @@ Not covered by this table (open; DOR-001): whether a malformed or schema-invalid
 
 > v6.1 amendment: see Appendix E, items V61-08 and V61-14
 
-Vendor names are examples. Transactional email is a provider behind a provider port; the SSOT names several candidates (here, in §9 F-01 and in OD-10, §24.5) and decides none, and the target's Brevo default is Proposed (V61-08). Supabase rows state SSOT intent (V61-14).
+Vendor names are examples. Transactional email is a provider behind a provider port; the SSOT names several candidates (here, in §9 F-01 and in OD-10, §24.5) and decided none; [ADR-018](engineering/DECISIONS.md) chose Brevo on 2026-11-26 (V61-08). Supabase rows state SSOT intent (V61-14).
 
 | Integration | Direction | Purpose | Phase |
 | --- | --- | --- | --- |
@@ -4336,7 +4336,7 @@ SEV-1..SEV-4 grade vulnerabilities; operational alerts use P0–P3 (§20.5).
 | 33 | Breach notification | 72-hour notification |
 | 35 | DPIA | Required before launch |
 
-Erasure clocks: a 30-day cancel window and a 30-day completion deadline cannot both hold from the same start. This is an open owner decision (DOR-017, §24.7); the target proposes a 7-day cancellable cooling-off with completion within 30 days of the request (V61-07, not ratified). The target's opaque `subject_ref` erasure design (V61-19) is also Proposed. Until it is decided, erasure conflicts with HDN-009: audit rows that carry a person's id cannot be anonymized in place without breaking the hash chain. Backups and PITR (§22.4) also keep erased data; their retention, and re-applying completed erasures after a restore, are not specified (open, DOR-017).
+Erasure clocks: a 30-day cancel window and a 30-day completion deadline cannot both hold from the same start. [ADR-024](engineering/DECISIONS.md) (2026-11-26) therefore set a 14-day cancel window with completion within 30 days of the request (DOR-017, §24.7); the target had proposed a 7-day cooling-off (V61-07, not adopted). The target's opaque `subject_ref` erasure design (V61-19) is also Proposed. Until it is decided, erasure conflicts with HDN-009: audit rows that carry a person's id cannot be anonymized in place without breaking the hash chain. Backups and PITR (§22.4) also keep erased data; their retention, and re-applying completed erasures after a restore, are not specified (open, DOR-017).
 
 #### 15.9.2 Other Frameworks
 
@@ -5100,7 +5100,7 @@ Count: this table has 53 rows (measured: 53 rows, OD-01..OD-53); the locked inve
 | DOR-014 | Migration rollback | Before MVP |
 | DOR-015 | Local onboarding | Before MVP |
 | DOR-016 | DoR/DoD gate | Before build |
-| DOR-017 | Retention/erasure SLAs — three clocks: cancel window (SSOT intent 30 days, unratified), completion deadline (30 days from request), deactivation purge (30 days). A 30-day cancel window and a 30-day completion deadline cannot both hold from the same start; open owner decision (target proposes a 7-day cooling-off, V61-07). Data referenced by aggregates or legally retained is anonymized, everything else deleted | Before prod |
+| DOR-017 | Retention/erasure SLAs — three clocks: cancel window (SSOT intent 30 days, unratified), completion deadline (30 days from request), deactivation purge (30 days). A 30-day cancel window and a 30-day completion deadline cannot both hold from the same start; decided 2026-11-26 in [ADR-024](engineering/DECISIONS.md): 14-day cancel window, completion within 30 days of the request (the target had proposed 7 days, V61-07). Data referenced by aggregates or legally retained is anonymized, everything else deleted | Before prod |
 | DOR-018 | Concurrency/conflict rule | Before MVP |
 | DOR-019 | Consumer OAuth delegated billing | Before MVP |
 | DOR-020 | Institutional controller/processor split | Before institutional contract |
@@ -6746,6 +6746,16 @@ Each requirement below is **Approved**. **Codebase status: Not implemented.** Th
 | 20 | CSP and HSTS on the web origin; token storage (G-15) | Security architecture, hosting | A08, G-15 |
 | 21 | Which is right for `/skills/endorsements/recipients/:id` and three other doc-06 mismatches | Spec vs code | I-D-02 |
 | 22 | Stripe: one open checkout session per user (needs test mode), duplicate-subscription refund policy | Billing policy | C-21 c/d |
+
+**Decided since this table was written (checked 2026-12-22).** The table is kept as the dated record; these rows are no longer waiting for the owner. Each decision is in [`DECISIONS.md`](engineering/DECISIONS.md).
+
+- Item 5, the cancel window and executor only: ADR-024 and ADR-044. Whether a suspended account may erase itself, billing retention and third-party records are not covered.
+- Item 6, password reset only: ADR-019. Sign-up email verification is still not built (GAP-013).
+- Item 8: ADR-032 and ADR-041.
+- Item 16, the launch only: ADR-027 (free). Prices and caps stay recommendations.
+- Item 18: ADR-028.
+- Item 19, ephemeral modules and the `server.ts` split: ADR-042 and ADR-022.
+- Item 20, browser token storage only: ADR-019 and ADR-035.
 
 ### 27.9 Remaining limitations of this evaluation
 
