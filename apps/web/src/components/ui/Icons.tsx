@@ -1,187 +1,78 @@
 import React from 'react';
 
-interface IconProps extends React.SVGProps<SVGSVGElement> {
-  size?: number;
-  className?: string;
-}
-
-export const ShieldCheckIcon: React.FC<IconProps> = ({ size = 18, ...props }) => (
+/**
+ * Drawn only where a word does not fit (the phone bar) or where the mark is
+ * itself the information (the proof mark). Navigation on a laptop is words.
+ */
+const Icon: React.FC<{ size?: number; children: React.ReactNode }> = ({ size = 22, children }) => (
   <svg
     width={size}
     height={size}
-    viewBox="0 0 24 24"
+    viewBox="0 0 22 22"
     fill="none"
     stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
+    strokeWidth="1.75"
+    strokeLinecap="square"
     aria-hidden="true"
-    {...props}
+    focusable="false"
   >
-    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-    <path d="m9 12 2 2 4-4" />
+    {children}
   </svg>
 );
 
-export const CheckIcon: React.FC<IconProps> = ({ size = 16, ...props }) => (
-  <svg
-    width={size}
-    height={size}
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2.5"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-    {...props}
-  >
-    <polyline points="20 6 9 17 4 12" />
-  </svg>
+type P = { size?: number };
+
+export const BellIcon: React.FC<P> = (p) => (
+  <Icon {...p}>
+    <path d="M5.5 15.5V10a5.5 5.5 0 0 1 11 0v5.5M3 15.5h16M9 19h4" />
+  </Icon>
+);
+export const MenuIcon: React.FC<P> = (p) => (
+  <Icon {...p}>
+    <path d="M3.5 6h15M3.5 11h15M3.5 16h15" />
+  </Icon>
+);
+export const CloseIcon: React.FC<P> = (p) => (
+  <Icon {...p}>
+    <path d="m5.5 5.5 11 11M16.5 5.5l-11 11" />
+  </Icon>
+);
+export const TodayIcon: React.FC<P> = (p) => (
+  <Icon {...p}>
+    <path d="M3.5 4.5h15v14h-15zM3.5 8.5h15M7 12.5h8M7 15.5h4" />
+  </Icon>
+);
+export const JobsIcon: React.FC<P> = (p) => (
+  <Icon {...p}>
+    <path d="M3.5 7.5h15v11h-15zM8 7.5v-3h6v3M3.5 12.5h15" />
+  </Icon>
+);
+export const ApplicationsIcon: React.FC<P> = (p) => (
+  <Icon {...p}>
+    <path d="m3.5 11 15-7-4 14.5-4-5zM10.5 13.5l8-9.5" />
+  </Icon>
+);
+export const HistoryIcon: React.FC<P> = (p) => (
+  <Icon {...p}>
+    <path d="M3.5 4.5h15v13h-15zM13 4.5v2M13 9v1.5M13 13v1.5" />
+    <path d="M6.5 9h3M6.5 13h3" />
+  </Icon>
+);
+export const MessagesIcon: React.FC<P> = (p) => (
+  <Icon {...p}>
+    <path d="M3.5 4.5h15v11h-8l-4 3.5v-3.5h-3z" />
+  </Icon>
+);
+export const HiringIcon: React.FC<P> = (p) => (
+  <Icon {...p}>
+    <path d="M11 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM4 18.5c0-3 3-5 7-5s7 2 7 5" />
+  </Icon>
 );
 
-export const AlertCircleIcon: React.FC<IconProps> = ({ size = 18, ...props }) => (
-  <svg
-    width={size}
-    height={size}
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-    {...props}
-  >
-    <circle cx="12" cy="12" r="10" />
-    <line x1="12" y1="8" x2="12" y2="12" />
-    <line x1="12" y1="16" x2="12.01" y2="16" />
-  </svg>
-);
-
-export const CodeIcon: React.FC<IconProps> = ({ size = 18, ...props }) => (
-  <svg
-    width={size}
-    height={size}
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-    {...props}
-  >
-    <polyline points="16 18 22 12 16 6" />
-    <polyline points="8 6 2 12 8 18" />
-  </svg>
-);
-
-export const LockIcon: React.FC<IconProps> = ({ size = 18, ...props }) => (
-  <svg
-    width={size}
-    height={size}
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-    {...props}
-  >
-    <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
-    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-  </svg>
-);
-
-export const XIcon: React.FC<IconProps> = ({ size = 18, ...props }) => (
-  <svg
-    width={size}
-    height={size}
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-    {...props}
-  >
-    <line x1="18" y1="6" x2="6" y2="18" />
-    <line x1="6" y1="6" x2="18" y2="18" />
-  </svg>
-);
-
-export const MenuIcon: React.FC<IconProps> = ({ size = 20, ...props }) => (
-  <svg
-    width={size}
-    height={size}
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-    {...props}
-  >
-    <line x1="4" y1="6" x2="20" y2="6" />
-    <line x1="4" y1="12" x2="20" y2="12" />
-    <line x1="4" y1="18" x2="20" y2="18" />
-  </svg>
-);
-
-export const SearchXIcon: React.FC<IconProps> = ({ size = 24, ...props }) => (
-  <svg
-    width={size}
-    height={size}
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-    {...props}
-  >
-    <circle cx="11" cy="11" r="8" />
-    <line x1="21" y1="21" x2="16.65" y2="16.65" />
-    <line x1="8" y1="11" x2="14" y2="11" />
-  </svg>
-);
-
-export const BellIcon: React.FC<IconProps> = ({ size = 18, ...props }) => (
-  <svg
-    width={size}
-    height={size}
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-    {...props}
-  >
-    <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
-    <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
-  </svg>
-);
-
-export const ChevronDownIcon: React.FC<IconProps> = ({ size = 16, ...props }) => (
-  <svg
-    width={size}
-    height={size}
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-    {...props}
-  >
-    <polyline points="6 9 12 15 18 9" />
+/** The TalentSphere mark: a record, the perforation, and its signed counterfoil. */
+export const BrandMark: React.FC<P> = ({ size = 24 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <path d="M2 4h12v16H2z" fill="none" stroke="currentColor" strokeWidth="2.5" />
+    <path d="M17 3h6v18h-6z" fill="var(--action-base)" />
   </svg>
 );

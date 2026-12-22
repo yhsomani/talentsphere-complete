@@ -1,10 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { colors, spacing } from '@talentsphere/ui';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { CSRF_HEADER, forgetSessionEnded, peekSessionEnded, storeSession } from '../lib/session.js';
 import { apiErrorFromResponse, requestFailureMessage } from '../lib/api.js';
-import { Button, Input, Notice } from '../components/ui/index.js';
+import { Button, Input, Notice, Page } from '../components/ui/index.js';
 
 // Resume only same-origin in-app paths from ?return=. This rejects absolute
 // URLs (https://evil.example) and protocol-relative ones (//evil.example),
@@ -112,93 +111,63 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div style={{ maxWidth: '480px', margin: `${spacing.xl} auto` }}>
-      <h1
-        className="serif-display"
-        style={{ fontSize: '2.25rem', fontWeight: 500, marginBottom: spacing.lg }}
-      >
-        Sign in to TalentSphere
-      </h1>
-
-      {sessionEnded && (
-        <Notice tone="info" data-testid="login-session-ended" style={{ marginBottom: spacing.md }}>
-          {sessionEnded}
-        </Notice>
-      )}
-
-      {error && (
-        <Notice
-          tone="error"
-          id="login-error"
-          data-testid="login-error"
-          style={{ marginBottom: spacing.md }}
-        >
-          {error.message}
-        </Notice>
-      )}
-
-      {success && (
-        <Notice tone="success" data-testid="login-success" style={{ marginBottom: spacing.md }}>
-          Authentication successful. Redirecting…
-        </Notice>
-      )}
-
-      <form onSubmit={handleSubmit} data-testid="login-form">
-        <Input
-          id="login-email"
-          label="Email address"
-          type="email"
-          name="email"
-          required
-          data-testid="login-email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="you@example.com"
-          autoComplete="email"
-          aria-invalid={error?.field === 'email' || undefined}
-          aria-describedby={error?.field === 'email' ? 'login-error' : undefined}
-        />
-        <Input
-          id="login-password"
-          label="Password"
-          type="password"
-          name="password"
-          required
-          data-testid="login-password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          autoComplete="current-password"
-          aria-invalid={error?.field === 'password' || undefined}
-          aria-describedby={error?.field === 'password' ? 'login-error' : undefined}
-        />
-        <p style={{ margin: `0 0 ${spacing.lg}`, fontSize: '0.875rem' }}>
-          <Link
-            to="/forgot-password"
-            data-testid="login-forgot-link"
-            style={{ color: colors.primary[700], fontWeight: 600 }}
-          >
-            Forgot password?
+    <Page title="Sign in to TalentSphere" width="form">
+      <div className="stack">
+        {sessionEnded && <Notice data-testid="login-session-ended">{sessionEnded}</Notice>}
+        {error && (
+          <Notice tone="error" id="login-error" data-testid="login-error">
+            {error.message}
+          </Notice>
+        )}
+        {success && (
+          <Notice tone="success" data-testid="login-success">
+            Signed in. Opening your account…
+          </Notice>
+        )}
+        <form onSubmit={handleSubmit} data-testid="login-form">
+          <Input
+            id="login-email"
+            label="Email address"
+            type="email"
+            name="email"
+            required
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            aria-invalid={error?.field === 'email' || undefined}
+            aria-describedby={error?.field === 'email' ? 'login-error' : undefined}
+            data-testid="login-email"
+          />
+          <Input
+            id="login-password"
+            label="Password"
+            type="password"
+            name="password"
+            required
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            aria-invalid={error?.field === 'password' || undefined}
+            aria-describedby={error?.field === 'password' ? 'login-error' : undefined}
+            data-testid="login-password"
+          />
+          <div className="spread">
+            <Button type="submit" variant="primary" loading={loading} data-testid="login-submit">
+              {loading ? 'Signing in…' : 'Sign in'}
+            </Button>
+            <Link to="/forgot-password" className="tap" data-testid="login-forgot-link">
+              Forgot password?
+            </Link>
+          </div>
+        </form>
+        <hr />
+        <p>
+          New to TalentSphere?{' '}
+          <Link to="/signup" data-testid="login-signup-link">
+            Create an account
           </Link>
         </p>
-        <Button
-          type="submit"
-          loading={loading}
-          style={{ width: '100%' }}
-          data-testid="login-submit"
-        >
-          {loading ? 'Signing in…' : 'Sign in'}
-        </Button>
-      </form>
-      <p style={{ marginTop: spacing.lg, color: colors.neutral[600] }}>
-        New to TalentSphere?{' '}
-        <Link
-          to="/signup"
-          data-testid="login-signup-link"
-          style={{ color: colors.primary[700], fontWeight: 600 }}
-        >
-          Create an account
-        </Link>
-      </p>
-    </div>
+      </div>
+    </Page>
   );
 };

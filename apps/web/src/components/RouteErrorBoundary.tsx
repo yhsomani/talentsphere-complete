@@ -1,26 +1,17 @@
 import React from 'react';
-import { spacing } from '@talentsphere/ui';
-import { Button, Notice, PageHeader } from './ui/index.js';
+import { Button, Notice, Page } from './ui/index.js';
 
 interface Props {
-  /** Changing the key (the path) clears a caught error on navigation. */
+  /** A new key (the path) clears a caught error on navigation. */
   resetKey: string;
   children: React.ReactNode;
 }
 
-interface State {
-  failed: boolean;
-}
+/** A render error replaces only the page body; navigation keeps working. */
+export class RouteErrorBoundary extends React.Component<Props, { failed: boolean }> {
+  state = { failed: false };
 
-/**
- * One error boundary per page: a render error replaces only the page body,
- * keeps the header and navigation usable, and offers a retry that re-mounts
- * the page.
- */
-export class RouteErrorBoundary extends React.Component<Props, State> {
-  state: State = { failed: false };
-
-  static getDerivedStateFromError(): State {
+  static getDerivedStateFromError() {
     return { failed: true };
   }
 
@@ -34,13 +25,14 @@ export class RouteErrorBoundary extends React.Component<Props, State> {
     if (!this.state.failed) return this.props.children;
     return (
       <div data-testid="route-error">
-        <PageHeader title="This page could not be shown" />
-        <Notice tone="error" style={{ marginBottom: spacing.md }}>
-          Something went wrong. Try again, or go back.
-        </Notice>
-        <Button variant="outline" onClick={() => this.setState({ failed: false })}>
-          Try again
-        </Button>
+        <Page title="This page could not be shown" width="narrow">
+          <Notice tone="error">
+            <div>Something went wrong while drawing this page. Your saved data is not affected.</div>
+            <Button size="sm" onClick={() => this.setState({ failed: false })}>
+              Try again
+            </Button>
+          </Notice>
+        </Page>
       </div>
     );
   }

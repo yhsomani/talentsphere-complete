@@ -1,32 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { colors, spacing, radius } from '@talentsphere/ui';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { ApiError, apiJson, errorMessage } from '../lib/api.js';
 import { createStableKeyer } from '../lib/idempotency.js';
 import { formatDate } from '../lib/format.js';
 import { useSession } from '../lib/SessionContext.js';
 import { SessionErrorNotice } from '../components/SessionErrorNotice.js';
-import {
-  Button,
-  ButtonLink,
-  Badge,
-  Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardContent,
-  Input,
-  LoadError,
-  Modal,
-  Notice,
-  PageHeader,
-  Select,
-  CheckIcon,
-  AlertCircleIcon,
-  TIER_LABEL,
-  VerificationSeal,
-  sealStateFor,
-} from '../components/ui/index.js';
 
 // Mirrors the owner view of VerifiedWorkHistory (GET /candidates/:id/work-history):
 // every value on this page comes from the API, never from client state.
@@ -79,14 +57,6 @@ const RELATIONSHIP_OPTIONS = [
   { value: 'client', label: 'Client' },
 ];
 
-const microLabel: React.CSSProperties = {
-  fontSize: '0.875rem',
-  fontWeight: 600,
-  color: colors.neutral[700],
-  display: 'block',
-  marginBottom: spacing.xs,
-};
-
 // The API refuses a new code within a minute of the last one (C-06,
 // EMAIL_CODE_REISSUE_COOLDOWN_MS); the button waits it out instead of failing.
 const NEW_CODE_COOLDOWN_MS = 60_000;
@@ -126,19 +96,12 @@ const EmailVerification: React.FC<{ item: WorkHistoryEntry; onChanged: () => Pro
 
   if (item.emailVerifiedAt) {
     return (
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '6px',
-          flexWrap: 'wrap',
-          color: colors.semantic.successText,
-        }}
-      >
-        <CheckIcon size={16} />
-        <strong style={{ overflowWrap: 'anywhere' }}>{item.corporateEmail}</strong>
-        <Badge variant="verified">Email Verified</Badge>
-      </div>
+      <>
+        <p>
+          <strong>Email verified</strong>
+        </p>
+        <p className="row__meta">{item.corporateEmail}</p>
+      </>
     );
   }
 
@@ -180,17 +143,11 @@ const EmailVerification: React.FC<{ item: WorkHistoryEntry; onChanged: () => Pro
   };
 
   return (
-    <div>
-      {error && (
-        <Notice tone="error" style={{ marginBottom: spacing.sm }}>
-          {error}
-        </Notice>
-      )}
+    <div className="stack--sm">
+      {error && <Notice tone="error">{error}</Notice>}
       {pending ? (
         <form onSubmit={confirm} data-testid={`verify-code-form-${item.id}`}>
-          <p
-            style={{ fontSize: '0.8125rem', color: colors.neutral[700], marginBottom: spacing.sm }}
-          >
+          <p className="gap-below">
             We sent a 6-digit code to <strong>{pending.email}</strong>. It expires{' '}
             {new Date(pending.expiresAt).toLocaleTimeString([], {
               hour: 'numeric',
@@ -209,19 +166,18 @@ const EmailVerification: React.FC<{ item: WorkHistoryEntry; onChanged: () => Pro
             onChange={(e) => setCode(e.target.value)}
             data-testid={`verify-code-input-${item.id}`}
           />
-          <div style={{ display: 'flex', gap: spacing.sm, flexWrap: 'wrap' }}>
+          <div className="cluster">
             <Button
               type="submit"
               size="sm"
+              variant="primary"
               loading={busy}
               data-testid={`verify-code-submit-${item.id}`}
             >
               Confirm email
             </Button>
             <Button
-              type="button"
               size="sm"
-              variant="ghost"
               disabled={busy || newCodeLocked}
               onClick={() => void send(pending.email)}
               data-testid={`verify-code-new-${item.id}`}
@@ -230,80 +186,66 @@ const EmailVerification: React.FC<{ item: WorkHistoryEntry; onChanged: () => Pro
             </Button>
           </div>
           {newCodeLocked && (
-            <p
-              style={{ fontSize: '0.8125rem', color: colors.neutral[600], marginTop: spacing.xs }}
-              data-testid={`verify-code-new-wait-${item.id}`}
-            >
+            <p className="row__meta gap-above" data-testid={`verify-code-new-wait-${item.id}`}>
               You can ask for a new code in a minute.
             </p>
           )}
         </form>
+      ) : formOpen ? (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void send(email.trim());
+          }}
+          data-testid={`verify-email-form-${item.id}`}
+        >
+          <Input
+            id={`verify-email-${item.id}`}
+            label="Work email"
+            hint={`An address at ${item.companyName}. We will send it a code.`}
+            type="email"
+            required
+            autoFocus
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            data-testid={`verify-email-input-${item.id}`}
+          />
+          <div className="cluster">
+            <Button
+              type="submit"
+              size="sm"
+              variant="primary"
+              loading={busy}
+              data-testid={`verify-email-send-${item.id}`}
+            >
+              Send code
+            </Button>
+            <Button
+              size="sm"
+              disabled={busy}
+              onClick={() => {
+                setError(null);
+                setFormOpen(false);
+                setReturnFocus(true);
+              }}
+              data-testid={`verify-email-cancel-${item.id}`}
+            >
+              Cancel
+            </Button>
+          </div>
+        </form>
       ) : (
         <>
-          <p
-            style={{ fontSize: '0.8125rem', color: colors.neutral[600], marginBottom: spacing.sm }}
+          <p>Not confirmed yet. Use an address at this employer.</p>
+          <Button
+            id={openButtonId}
+            size="sm"
+            onClick={() => setFormOpen(true)}
+            aria-label={`Verify work email — ${item.companyName}`}
+            data-testid={openButtonId}
           >
-            <AlertCircleIcon size={14} style={{ verticalAlign: '-2px', marginRight: 4 }} />
-            Not verified yet. Confirm an email address at this employer.
-          </p>
-          {formOpen ? (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                void send(email.trim());
-              }}
-              data-testid={`verify-email-form-${item.id}`}
-            >
-              <Input
-                id={`verify-email-${item.id}`}
-                label="Work email"
-                type="email"
-                required
-                autoFocus
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@company.com"
-                data-testid={`verify-email-input-${item.id}`}
-              />
-              <div style={{ display: 'flex', gap: spacing.sm, flexWrap: 'wrap' }}>
-                <Button
-                  type="submit"
-                  size="sm"
-                  variant="outline"
-                  loading={busy}
-                  data-testid={`verify-email-send-${item.id}`}
-                >
-                  Send code
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="ghost"
-                  disabled={busy}
-                  onClick={() => {
-                    setError(null);
-                    setFormOpen(false);
-                    setReturnFocus(true);
-                  }}
-                  data-testid={`verify-email-cancel-${item.id}`}
-                >
-                  Cancel
-                </Button>
-              </div>
-            </form>
-          ) : (
-            <Button
-              id={openButtonId}
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={() => setFormOpen(true)}
-              aria-label={`Verify work email — ${item.companyName}`}
-              data-testid={openButtonId}
-            >
-              Verify work email
-            </Button>
-          )}
+            Verify work email
+          </Button>
         </>
       )}
     </div>
@@ -584,256 +526,171 @@ export const EvidencePage: React.FC = () => {
     }
   };
 
+  const closeRemove = () => setRemoveTarget(null);
+  const consequences = removeTarget ? removalConsequences(removeTarget) : [];
+
   return (
-    <div style={{ paddingBottom: spacing['3xl'] }}>
-      <PageHeader
-        title="Work history"
-        intro="Each role starts as a claim. Confirm a work email at that employer, then ask a manager or colleague to vouch for you. Recruiters see how a role was verified — never your private email address."
-        actions={
-          <div style={{ display: 'flex', gap: spacing.sm, flexWrap: 'wrap' }}>
-            <ButtonLink to="/import" variant="outline" data-testid="import-link">
-              Import from a file
-            </ButtonLink>
-            <Button
-              data-testid="add-work-history-btn"
-              onClick={() => {
-                setRemoved(null);
-                setIsAddModalOpen(true);
-              }}
-            >
-              + Add a role
-            </Button>
-          </div>
-        }
-      />
-
-      {loadError && (
-        <LoadError
-          message={loadError}
-          data-testid="evidence-load-error"
-          onRetry={() => void loadEntries()}
-          style={{ marginBottom: spacing.lg }}
-        />
-      )}
-      {notice && (
-        <Notice tone="error" data-testid="evidence-notice" style={{ marginBottom: spacing.lg }}>
-          {notice}
-        </Notice>
-      )}
-      {removed && (
-        <div ref={removedRef} tabIndex={-1} style={{ outline: 'none', marginBottom: spacing.lg }}>
-          <Notice tone="success" data-testid="work-history-removed">
-            {removed}
-          </Notice>
-        </div>
-      )}
-
-      <div style={{ display: 'flex', flexDirection: 'column', gap: spacing.lg }}>
-        {session.status === 'error' ? (
-          // The list waits for the signed-in user; when the session cannot be
-          // confirmed (throttled, server fault) it would wait forever, so say
-          // so and offer a retry, as Dashboard and Profile do (audit FE-03).
-          <SessionErrorNotice />
-        ) : loadingList ? (
-          <div data-testid="evidence-loading" style={{ color: colors.neutral[600] }}>
-            Loading your work history…
-          </div>
-        ) : entries.length === 0 && !notice && !loadError ? (
-          <div
-            data-testid="evidence-empty"
-            style={{
-              border: `1px dashed ${colors.neutral[300]}`,
-              borderRadius: radius.base,
-              padding: `${spacing.xl} ${spacing.lg}`,
-              textAlign: 'center',
-              color: colors.neutral[600],
+    <Page
+      title="Work history"
+      lead="Each role starts as a claim. Confirm a work email at that employer, then ask a manager or colleague to vouch for you. Recruiters see how a role was verified, never your email address."
+      actions={
+        <>
+          <Button
+            variant="primary"
+            data-testid="add-work-history-btn"
+            onClick={() => {
+              setRemoved(null);
+              setIsAddModalOpen(true);
             }}
           >
-            No roles yet. Add your current or most recent job to start building verified history.
+            Add a role
+          </Button>
+          <ButtonLink to="/import" data-testid="import-link">
+            Import from a file
+          </ButtonLink>
+        </>
+      }
+    >
+      <div className="stack">
+        {loadError && (
+          <LoadError
+            message={loadError}
+            data-testid="evidence-load-error"
+            onRetry={() => void loadEntries()}
+          />
+        )}
+        {notice && (
+          <Notice tone="error" data-testid="evidence-notice">
+            {notice}
+          </Notice>
+        )}
+        {removed && (
+          <div ref={removedRef} tabIndex={-1}>
+            <Notice tone="success" data-testid="work-history-removed">
+              {removed}
+            </Notice>
           </div>
+        )}
+
+        {session.status === 'error' ? (
+          // The list waits for the signed-in user; without a confirmed session
+          // it would wait forever, so say so and offer a retry (audit FE-03).
+          <SessionErrorNotice />
+        ) : loadingList ? (
+          <Loading label="Loading your work history…" data-testid="evidence-loading" />
+        ) : entries.length === 0 && !notice && !loadError ? (
+          <Empty title="No roles yet" data-testid="evidence-empty">
+            Add your current or most recent job. You can confirm it with your work email straight
+            away.
+          </Empty>
         ) : (
-          entries.map((item) => (
-            <Card key={item.id} data-testid={`work-history-${item.id}`}>
-              <CardHeader
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  flexWrap: 'wrap',
-                  gap: spacing.sm,
-                }}
-              >
-                <div style={{ minWidth: 0 }}>
-                  <CardTitle>
-                    {item.title}{' '}
-                    <span style={{ color: colors.neutral[600], fontWeight: 400 }}>
-                      at {item.companyName}
-                    </span>
-                  </CardTitle>
-                  <CardDescription>
-                    {formatDate(item.startDate)} —{' '}
-                    {item.isCurrent ? 'Present' : formatDate(item.endDate)}
-                  </CardDescription>
+          entries.length > 0 && (
+            <ul data-testid="work-history-list">
+              {entries.map((item) => (
+                <Claim
+                  as="li"
+                  key={item.id}
+                  className="claim--role"
+                  data-testid={`work-history-${item.id}`}
+                  level={proofLevelFor(item.badgeTier)}
+                  proofTitle={TIER_LABEL[item.badgeTier]}
+                  proof={
+                    <>
+                      <div className="proofline">
+                        <h3>Work email</h3>
+                        <div>
+                          <EmailVerification item={item} onChanged={loadEntries} />
+                        </div>
+                      </div>
+                      <div className="proofline">
+                        <h3>References</h3>
+                        <div className="stack--sm">
+                          {(item.references ?? []).length > 0 && (
+                            <ul className="stack--sm">
+                              {(item.references ?? []).map((ref) => (
+                                <li
+                                  key={ref.id}
+                                  className="spread"
+                                  data-testid={`reference-${ref.id}`}
+                                >
+                                  <span>
+                                    {ref.refereeName}{' '}
+                                    <span className="muted">
+                                      ({ref.relationship.replace('_', ' ')})
+                                    </span>
+                                  </span>
+                                  <strong>{REFERENCE_STATUS[ref.status]}</strong>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                          <Button
+                            size="sm"
+                            data-testid={`request-ref-${item.id}`}
+                            aria-label={`Request a reference — ${item.companyName}`}
+                            onClick={() => {
+                              setRemoved(null);
+                              setSelectedEntryId(item.id);
+                              setIsRefModalOpen(true);
+                            }}
+                          >
+                            Request a reference
+                          </Button>
+                        </div>
+                      </div>
+                    </>
+                  }
+                >
+                  <h2>{item.title}</h2>
+                  <p className="claim__org">{item.companyName}</p>
+                  <p className="row__meta">
+                    {formatDate(item.startDate)} to{' '}
+                    {item.isCurrent ? 'now' : formatDate(item.endDate)}
+                  </p>
                   {item.importedFrom && (
-                    <div
-                      style={{ fontSize: '0.8125rem', color: colors.neutral[600] }}
-                      data-testid="work-history-imported"
-                    >
+                    <p className="row__meta" data-testid="work-history-imported">
                       Imported from {IMPORT_SOURCE_LABEL[item.importedFrom] ?? 'a file'}, not yet
                       verified
-                    </div>
-                  )}
-                </div>
-                <div
-                  style={{ display: 'flex', alignItems: 'center', gap: spacing.sm, flex: 'none' }}
-                >
-                  <VerificationSeal state={sealStateFor(item.badgeTier)} />
-                  <div style={{ textAlign: 'right' }}>
-                    <div style={{ fontWeight: 600, color: colors.neutral[900] }}>
-                      {TIER_LABEL[item.badgeTier]}
-                    </div>
-                    <div
-                      className="mono"
-                      style={{ fontSize: '0.8125rem', color: colors.neutral[600] }}
-                    >
-                      {item.verificationScore} / 100
-                    </div>
-                  </div>
-                </div>
-              </CardHeader>
-
-              <CardContent>
-                <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(min(280px, 100%), 1fr))',
-                    gap: spacing.lg,
-                    fontSize: '0.875rem',
-                  }}
-                >
-                  <div>
-                    <span style={microLabel}>Work email</span>
-                    <EmailVerification item={item} onChanged={loadEntries} />
-                  </div>
-
-                  <div>
-                    <span style={microLabel}>References</span>
-                    {(item.references ?? []).length > 0 && (
-                      <ul
-                        style={{
-                          listStyle: 'none',
-                          padding: 0,
-                          margin: `0 0 ${spacing.sm}`,
-                          display: 'flex',
-                          flexDirection: 'column',
-                          gap: '6px',
-                        }}
-                      >
-                        {(item.references ?? []).map((ref) => (
-                          <li
-                            key={ref.id}
-                            data-testid={`reference-${ref.id}`}
-                            style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}
-                          >
-                            <span>
-                              {ref.refereeName}{' '}
-                              <span style={{ color: colors.neutral[600] }}>
-                                ({ref.relationship.replace('_', ' ')})
-                              </span>
-                            </span>
-                            <span
-                              style={{
-                                color:
-                                  ref.status === 'submitted'
-                                    ? colors.semantic.successText
-                                    : colors.neutral[600],
-                                fontWeight: 600,
-                                whiteSpace: 'nowrap',
-                              }}
-                            >
-                              {REFERENCE_STATUS[ref.status]}
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      data-testid={`request-ref-${item.id}`}
-                      aria-label={`Request a reference — ${item.companyName}`}
-                      onClick={() => {
-                        setRemoved(null);
-                        setSelectedEntryId(item.id);
-                        setIsRefModalOpen(true);
-                      }}
-                    >
-                      Request a reference
-                    </Button>
-                  </div>
-
-                  <div>
-                    <span style={microLabel}>Verification score</span>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: spacing.sm }}>
-                      <div
-                        role="progressbar"
-                        aria-valuenow={item.verificationScore}
-                        aria-valuemin={0}
-                        aria-valuemax={100}
-                        aria-label={`Verification score for ${item.companyName}`}
-                        style={{
-                          flex: 1,
-                          height: '8px',
-                          backgroundColor: colors.neutral[200],
-                          borderRadius: radius.base,
-                          overflow: 'hidden',
-                        }}
-                      >
-                        <div
-                          style={{
-                            width: `${item.verificationScore}%`,
-                            height: '100%',
-                            backgroundColor:
-                              item.verificationScore >= 85
-                                ? colors.semantic.success
-                                : item.verificationScore >= 40
-                                  ? colors.primary[600]
-                                  : colors.semantic.warning,
-                          }}
-                        />
-                      </div>
-                      <strong style={{ fontSize: '0.8125rem' }}>{item.verificationScore}%</strong>
-                    </div>
-                    <p
-                      style={{ fontSize: '0.75rem', color: colors.neutral[600], marginTop: '6px' }}
-                    >
-                      Work email +40; manager reference +30 (peer +20); second reference +15; strong
-                      ratings +10.
                     </p>
+                  )}
+                  <div className="score">
+                    <span>
+                      Verification score <strong>{item.verificationScore}</strong> of 100
+                    </span>
+                    <div
+                      role="progressbar"
+                      aria-valuenow={item.verificationScore}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-label={`Verification score for ${item.companyName}`}
+                      className="score__bar"
+                    >
+                      <span style={{ width: `${item.verificationScore}%` }} />
+                    </div>
                   </div>
-                </div>
-                <div
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'flex-end',
-                    marginTop: spacing.md,
-                    paddingTop: spacing.sm,
-                    borderTop: `1px solid ${colors.neutral[200]}`,
-                  }}
-                >
                   <Button
-                    variant="ghost"
+                    variant="quiet"
                     size="sm"
+                    className="btn--flush"
                     data-testid={`remove-role-${item.id}`}
                     aria-label={`Remove role — ${item.title} at ${item.companyName}`}
                     onClick={() => openRemove(item)}
                   >
                     Remove role
                   </Button>
-                </div>
-              </CardContent>
-            </Card>
-          ))
+                </Claim>
+              ))}
+            </ul>
+          )
+        )}
+        {entries.length > 0 && (
+          <details className="more">
+            <summary>How the score is worked out</summary>
+            <p className="prose">
+              A confirmed work email adds 40 points. A manager&apos;s reference adds 30, or 20 from a
+              peer. A second reference adds 15, and strong ratings add 10.
+            </p>
+          </details>
         )}
       </div>
 
@@ -842,19 +699,18 @@ export const EvidencePage: React.FC = () => {
         onClose={() => setIsAddModalOpen(false)}
         busy={addSubmitting}
         title="Add a role"
-        description="Dates are checked for consistency. A work email is optional — we will send it a code."
       >
-        {addError && (
-          <Notice tone="error" data-testid="add-error" style={{ marginBottom: spacing.md }}>
-            {addError}
-          </Notice>
-        )}
         <form onSubmit={handleAddSubmit} data-testid="add-employment-form" noValidate>
+          {addError && (
+            <Notice tone="error" className="gap-below" data-testid="add-error">
+              {addError}
+            </Notice>
+          )}
           <Input
             id="company-name"
             label="Company"
-            placeholder="e.g. Acme Corp"
             required
+            autoComplete="organization"
             value={company}
             onChange={(e) => setCompany(e.target.value)}
             data-testid="input-company"
@@ -862,19 +718,13 @@ export const EvidencePage: React.FC = () => {
           <Input
             id="job-title"
             label="Job title"
-            placeholder="e.g. Backend Engineer"
             required
+            autoComplete="organization-title"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             data-testid="input-title"
           />
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(min(180px, 100%), 1fr))',
-              gap: spacing.md,
-            }}
-          >
+          <div className="fields fields--2">
             <Input
               id="start-date"
               type="date"
@@ -894,44 +744,35 @@ export const EvidencePage: React.FC = () => {
               data-testid="input-end-date"
             />
           </div>
-          <label
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              fontSize: '0.875rem',
-              marginBottom: spacing.md,
-            }}
-          >
-            <input
-              type="checkbox"
+          <div className="field">
+            <Check
               checked={isCurrent}
               onChange={(e) => setIsCurrent(e.target.checked)}
               data-testid="input-is-current"
+              label="I currently work here"
             />
-            I currently work here
-          </label>
+          </div>
           <Input
             id="corporate-email"
             type="email"
-            label="Work email (optional)"
-            placeholder="you@company.com"
-            helperText="We send a one-time code to confirm you can receive mail there. Personal webmail is not accepted."
+            label="Work email"
+            optional
+            hint="We send a one-time code to confirm you can receive mail there. Personal webmail is not accepted."
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             data-testid="input-corporate-email"
           />
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: spacing.sm }}>
+          <div className="cluster">
             <Button
-              variant="secondary"
-              type="button"
-              disabled={addSubmitting}
-              onClick={() => setIsAddModalOpen(false)}
+              type="submit"
+              variant="primary"
+              data-testid="submit-employment-btn"
+              loading={addSubmitting}
             >
-              Cancel
-            </Button>
-            <Button type="submit" data-testid="submit-employment-btn" loading={addSubmitting}>
               {addSubmitting ? 'Saving…' : 'Save role'}
+            </Button>
+            <Button disabled={addSubmitting} onClick={() => setIsAddModalOpen(false)}>
+              Cancel
             </Button>
           </div>
         </form>
@@ -944,17 +785,17 @@ export const EvidencePage: React.FC = () => {
         title="Request a reference"
         description="They receive a private link to confirm your role and dates and rate your work. You never see their answers before they are submitted."
       >
-        {refError && (
-          <Notice tone="error" data-testid="ref-error" style={{ marginBottom: spacing.md }}>
-            {refError}
-          </Notice>
-        )}
-        {refSuccess && (
-          <Notice tone="success" data-testid="ref-success" style={{ marginBottom: spacing.md }}>
-            {refSuccess}
-          </Notice>
-        )}
         <form onSubmit={handleReferenceSubmit} data-testid="request-reference-form" noValidate>
+          {refError && (
+            <Notice tone="error" className="gap-below" data-testid="ref-error">
+              {refError}
+            </Notice>
+          )}
+          {refSuccess && (
+            <Notice tone="success" className="gap-below" data-testid="ref-success">
+              {refSuccess}
+            </Notice>
+          )}
           <Input
             id="ref-name"
             label="Their full name"
@@ -967,7 +808,6 @@ export const EvidencePage: React.FC = () => {
             id="ref-email"
             type="email"
             label="Their email"
-            placeholder="name@company.com"
             required
             value={refEmail}
             onChange={(e) => setRefEmail(e.target.value)}
@@ -981,17 +821,17 @@ export const EvidencePage: React.FC = () => {
             data-testid="select-ref-role"
             options={RELATIONSHIP_OPTIONS}
           />
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: spacing.sm }}>
+          <div className="cluster">
             <Button
-              variant="secondary"
-              type="button"
-              disabled={refSubmitting}
-              onClick={() => setIsRefModalOpen(false)}
+              type="submit"
+              variant="primary"
+              data-testid="submit-reference-btn"
+              loading={refSubmitting}
             >
-              Cancel
-            </Button>
-            <Button type="submit" data-testid="submit-reference-btn" loading={refSubmitting}>
               {refSubmitting ? 'Sending…' : 'Send request'}
+            </Button>
+            <Button disabled={refSubmitting} onClick={() => setIsRefModalOpen(false)}>
+              Cancel
             </Button>
           </div>
         </form>
@@ -999,7 +839,7 @@ export const EvidencePage: React.FC = () => {
 
       <Modal
         isOpen={removeTarget !== null}
-        onClose={() => setRemoveTarget(null)}
+        onClose={closeRemove}
         busy={removeBusy}
         title="Remove this role?"
         description={
@@ -1008,57 +848,42 @@ export const EvidencePage: React.FC = () => {
             : undefined
         }
       >
-        {removeError && (
-          <Notice tone="error" data-testid="remove-role-error" style={{ marginBottom: spacing.md }}>
-            {removeError}
-          </Notice>
-        )}
-        {removeTarget && (
-          <div data-testid="remove-role-consequences" style={{ marginBottom: spacing.lg }}>
-            {removalConsequences(removeTarget).length > 0 && (
-              <>
-                <p style={{ margin: `0 0 ${spacing.xs}`, fontWeight: 600 }}>This also removes:</p>
-                <ul
-                  style={{
-                    margin: `0 0 ${spacing.sm}`,
-                    paddingLeft: spacing.lg,
-                    color: colors.neutral[700],
-                    fontSize: '0.875rem',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '4px',
-                  }}
-                >
-                  {removalConsequences(removeTarget).map((line) => (
-                    <li key={line}>{line}</li>
-                  ))}
-                </ul>
-              </>
-            )}
-            <p style={{ margin: 0, color: colors.neutral[700], fontSize: '0.875rem' }}>
-              Recruiters will no longer see this role.
-            </p>
+        <div className="stack">
+          {removeError && (
+            <Notice tone="error" data-testid="remove-role-error">
+              {removeError}
+            </Notice>
+          )}
+          {removeTarget && (
+            <div className="stack--sm" data-testid="remove-role-consequences">
+              {consequences.length > 0 && (
+                <>
+                  <p>This also removes:</p>
+                  <ul className="bullets">
+                    {consequences.map((line) => (
+                      <li key={line}>{line}</li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              <p>Recruiters will no longer see this role.</p>
+            </div>
+          )}
+          <div className="cluster">
+            <Button
+              variant="danger"
+              data-testid="remove-role-confirm"
+              loading={removeBusy}
+              onClick={() => void handleRemove()}
+            >
+              {removeBusy ? 'Removing…' : 'Remove role'}
+            </Button>
+            <Button disabled={removeBusy} onClick={closeRemove}>
+              Keep it
+            </Button>
           </div>
-        )}
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: spacing.sm }}>
-          <Button
-            variant="secondary"
-            type="button"
-            disabled={removeBusy}
-            onClick={() => setRemoveTarget(null)}
-          >
-            Keep it
-          </Button>
-          <Button
-            type="button"
-            data-testid="remove-role-confirm"
-            loading={removeBusy}
-            onClick={() => void handleRemove()}
-          >
-            {removeBusy ? 'Removing…' : 'Remove role'}
-          </Button>
         </div>
       </Modal>
-    </div>
+    </Page>
   );
 };

@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { spacing } from '@talentsphere/ui';
 import { ApiError, apiJson, errorMessage } from '../lib/api.js';
 import { Button, Input, Notice } from './ui/index.js';
 
@@ -58,14 +57,14 @@ export const ChangePasswordForm: React.FC = () => {
   };
 
   return (
-    <form onSubmit={submit} noValidate data-testid="password-form" style={{ maxWidth: '420px' }}>
+    <form onSubmit={submit} noValidate data-testid="password-form" className="page--form">
       {done && (
-        <Notice tone="success" style={{ marginBottom: spacing.md }} data-testid="password-changed">
+        <Notice tone="success" className="gap-below" data-testid="password-changed">
           Password changed. You have been signed out on every other device.
         </Notice>
       )}
       {error && (
-        <Notice tone="error" style={{ marginBottom: spacing.md }} data-testid="password-error">
+        <Notice tone="error" className="gap-below" data-testid="password-error">
           {error}
         </Notice>
       )}
@@ -84,7 +83,7 @@ export const ChangePasswordForm: React.FC = () => {
         label="New password"
         type="password"
         autoComplete="new-password"
-        helperText="At least 8 characters."
+        hint="At least 8 characters."
         value={next}
         onChange={(e) => setNext(e.target.value)}
         error={fieldErrors.next}
@@ -100,7 +99,7 @@ export const ChangePasswordForm: React.FC = () => {
         error={fieldErrors.confirm}
         data-testid="password-confirm"
       />
-      <Button type="submit" variant="outline" loading={busy} data-testid="password-submit">
+      <Button type="submit" loading={busy} data-testid="password-submit">
         Change password
       </Button>
     </form>

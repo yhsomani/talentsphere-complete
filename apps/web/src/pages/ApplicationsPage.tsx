@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { colors, spacing, radius } from '@talentsphere/ui';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { apiJson, errorMessage } from '../lib/api.js';
 import { formatDate } from '../lib/format.js';
@@ -8,12 +7,13 @@ import { ACTIVE_APPLICATION_STATUSES, type Application } from '../lib/types.js';
 import {
   Button,
   ButtonLink,
-  EmptyState,
+  Empty,
+  LoadError,
+  Loading,
   Modal,
   Notice,
-  PageHeader,
-  StatusPill,
-  LoadError,
+  Page,
+  RecordStatus,
 } from '../components/ui/index.js';
 
 /** What the status means for the candidate, in plain words. */
@@ -27,6 +27,21 @@ const STATUS_EXPLANATION: Record<string, string> = {
   rejected: 'The company decided not to move forward.',
   withdrawn: 'You withdrew this application.',
   expired: 'This application expired.',
+};
+
+/** The stages a company moves an application through, in order. */
+const STAGES = ['submitted', 'in_review', 'shortlisted', 'interviewing', 'offered'];
+
+/** How far along the application is. The words beside it say the same to everyone. */
+const StageTrack: React.FC<{ status: string }> = ({ status }) => {
+  const reached = STAGES.indexOf(status);
+  return (
+    <div className="track" aria-hidden="true">
+      {STAGES.map((stage, i) => (
+        <span key={stage} data-reached={i <= reached} />
+      ))}
+    </div>
+  );
 };
 
 /** "Title at Company. " for a confirmation, or nothing when the job is gone. */
@@ -94,134 +109,113 @@ export const ApplicationsPage: React.FC = () => {
     (a) => !ACTIVE_APPLICATION_STATUSES.includes(a.status)
   );
 
-  const renderList = (list: Application[], testId: string) => (
-    <ul
-      data-testid={testId}
-      style={{
-        listStyle: 'none',
-        padding: 0,
-        margin: 0,
-        backgroundColor: colors.surface.raised,
-        border: `1px solid ${colors.neutral[200]}`,
-        borderRadius: radius.base,
-      }}
-    >
-      {list.map((application, index) => (
-        <li
-          key={application.id}
-          data-testid={`application-${application.id}`}
-          style={{
-            padding: `${spacing.md} ${spacing.lg}`,
-            borderTop: index === 0 ? 'none' : `1px solid ${colors.neutral[200]}`,
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: spacing.md,
-          }}
-        >
-          <div style={{ minWidth: 0, flex: '1 1 320px' }}>
-            {application.job ? (
-              <Link
-                to={`/jobs/${application.jobId}`}
-                style={{ fontWeight: 700, color: colors.neutral[900], textDecoration: 'none' }}
-              >
-                {application.job.title}
-              </Link>
-            ) : (
-              <strong>Job no longer available</strong>
-            )}
-            <div style={{ color: colors.neutral[700] }}>
-              {application.job?.organization?.name ?? ''}
+  const list = (items: Application[], testId: string) => (
+    <ul className="rows" data-testid={testId}>
+      {items.map((application) => {
+        const open = ACTIVE_APPLICATION_STATUSES.includes(application.status);
+        return (
+          <li
+            key={application.id}
+            className="row row--side"
+            data-testid={`application-${application.id}`}
+          >
+            <div className="row__main">
+              <h3 className="row__title">
+                {application.job ? (
+                  <Link to={`/jobs/${application.jobId}`}>{application.job.title}</Link>
+                ) : (
+                  'Job no longer available'
+                )}
+              </h3>
+              {application.job?.organization && <p>{application.job.organization.name}</p>}
+              <p className="row__meta">
+                Applied {formatDate(application.submittedAt ?? application.createdAt)}. Last update{' '}
+                {formatDate(application.updatedAt)}.
+              </p>
+              <p className="prose gap-above">{STATUS_EXPLANATION[application.status]}</p>
             </div>
-            <div style={{ color: colors.neutral[600], fontSize: '0.8125rem', marginTop: '4px' }}>
-              Applied {formatDate(application.submittedAt ?? application.createdAt)}. Last update{' '}
-              {formatDate(application.updatedAt)}. {STATUS_EXPLANATION[application.status]}
+            <div className="row__side">
+              <RecordStatus
+                kind="application"
+                status={application.status}
+                data-testid={`application-status-${application.id}`}
+              />
+              {open && <StageTrack status={application.status} />}
+              {open && (
+                <div className="row__actions">
+                  {application.status === 'offered' && (
+                    <Button
+                      size="sm"
+                      variant="primary"
+                      onClick={() => {
+                        setActionError(null);
+                        setAccepting(application);
+                      }}
+                      data-testid={`accept-offer-${application.id}`}
+                    >
+                      Accept offer
+                    </Button>
+                  )}
+                  <Button
+                    size="sm"
+                    onClick={() => {
+                      setActionError(null);
+                      setWithdrawing(application);
+                    }}
+                    data-testid={`withdraw-${application.id}`}
+                  >
+                    {application.status === 'offered' ? 'Decline offer' : 'Withdraw'}
+                  </Button>
+                </div>
+              )}
             </div>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: spacing.sm }}>
-            <StatusPill
-              kind="application"
-              status={application.status}
-              data-testid={`application-status-${application.id}`}
-            />
-            {application.status === 'offered' && (
-              <Button
-                size="sm"
-                onClick={() => {
-                  setActionError(null);
-                  setAccepting(application);
-                }}
-                data-testid={`accept-offer-${application.id}`}
-              >
-                Accept offer
-              </Button>
-            )}
-            {ACTIVE_APPLICATION_STATUSES.includes(application.status) && (
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => {
-                  setActionError(null);
-                  setWithdrawing(application);
-                }}
-                data-testid={`withdraw-${application.id}`}
-              >
-                {application.status === 'offered' ? 'Decline offer' : 'Withdraw'}
-              </Button>
-            )}
-          </div>
-        </li>
-      ))}
+          </li>
+        );
+      })}
     </ul>
   );
 
-  return (
-    <div>
-      <PageHeader
-        title="Your applications"
-        intro="Every job you applied to and where it stands. Statuses change when the hiring team moves your application."
-        actions={
-          <ButtonLink to="/jobs" variant="outline">
-            Browse jobs
-          </ButtonLink>
-        }
-      />
+  const declining = withdrawing?.status === 'offered';
 
+  return (
+    <Page
+      title="Your applications"
+      lead="Every job you applied to and where it stands. A status changes when the hiring team moves your application."
+      actions={<ButtonLink to="/jobs">Browse jobs</ButtonLink>}
+    >
       {error && (
         <LoadError
           message={`Could not load your applications: ${error}`}
           onRetry={() => void load()}
         />
       )}
-      {!error && applications === null && <p style={{ color: colors.neutral[600] }}>Loading…</p>}
+      {!error && applications === null && <Loading label="Loading your applications…" />}
 
-      {applications !== null && applications.length === 0 && (
-        <EmptyState
+      {applications?.length === 0 && (
+        <Empty
           title="You haven’t applied to anything yet"
-          description="Find a role that fits and apply — you can attach evidence and a short note."
-          action={<ButtonLink to="/jobs">Browse jobs</ButtonLink>}
-        />
+          action={
+            <ButtonLink to="/jobs" variant="primary">
+              Browse jobs
+            </ButtonLink>
+          }
+        >
+          Find a role that fits and apply. You can attach evidence and a short note.
+        </Empty>
       )}
 
       {active.length > 0 && (
-        <section aria-labelledby="active-heading" style={{ marginBottom: spacing.xl }}>
-          <h2 id="active-heading" style={{ fontSize: '1.125rem', marginBottom: spacing.sm }}>
-            In progress ({active.length})
-          </h2>
-          {renderList(active, 'applications-active')}
+        <section aria-labelledby="active-heading" className="list-block">
+          <h2 id="active-heading">In progress ({active.length})</h2>
+          {list(active, 'applications-active')}
         </section>
       )}
       {closed.length > 0 && (
-        <section aria-labelledby="closed-heading">
-          <h2
-            id="closed-heading"
-            tabIndex={-1}
-            style={{ fontSize: '1.125rem', marginBottom: spacing.sm }}
-          >
+        <section aria-labelledby="closed-heading" className="list-block">
+          <h2 id="closed-heading" tabIndex={-1}>
             Closed ({closed.length})
           </h2>
-          {renderList(closed, 'applications-closed')}
+          {list(closed, 'applications-closed')}
         </section>
       )}
 
@@ -229,31 +223,28 @@ export const ApplicationsPage: React.FC = () => {
         isOpen={withdrawing !== null}
         onClose={() => setWithdrawing(null)}
         busy={busy}
-        title={
-          withdrawing?.status === 'offered' ? 'Decline this offer?' : 'Withdraw this application?'
-        }
+        title={declining ? 'Decline this offer?' : 'Withdraw this application?'}
         description={
-          withdrawing?.status === 'offered'
+          declining
             ? `${jobLabel(withdrawing)}The hiring team will see that you declined. This cannot be undone.`
             : `${jobLabel(withdrawing)}The hiring team will see that you withdrew. You can apply again later.`
         }
       >
-        {actionError && (
-          <Notice tone="error" style={{ marginBottom: spacing.md }}>
-            {actionError}
-          </Notice>
-        )}
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: spacing.sm }}>
-          <Button variant="secondary" disabled={busy} onClick={() => setWithdrawing(null)}>
-            Keep application
-          </Button>
-          <Button
-            loading={busy}
-            onClick={() => void move(withdrawing, 'withdrawn')}
-            data-testid="confirm-withdraw"
-          >
-            {withdrawing?.status === 'offered' ? 'Decline offer' : 'Withdraw application'}
-          </Button>
+        <div className="stack">
+          {actionError && <Notice tone="error">{actionError}</Notice>}
+          <div className="cluster">
+            <Button
+              variant="danger"
+              loading={busy}
+              onClick={() => void move(withdrawing, 'withdrawn')}
+              data-testid="confirm-withdraw"
+            >
+              {declining ? 'Decline offer' : 'Withdraw application'}
+            </Button>
+            <Button disabled={busy} onClick={() => setWithdrawing(null)}>
+              Keep application
+            </Button>
+          </div>
         </div>
       </Modal>
 
@@ -264,24 +255,23 @@ export const ApplicationsPage: React.FC = () => {
         title="Accept this offer?"
         description={`${jobLabel(accepting)}The hiring team will see that you accepted, and the application closes as hired. This cannot be undone.`}
       >
-        {actionError && (
-          <Notice tone="error" style={{ marginBottom: spacing.md }}>
-            {actionError}
-          </Notice>
-        )}
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: spacing.sm }}>
-          <Button variant="secondary" disabled={busy} onClick={() => setAccepting(null)}>
-            Not yet
-          </Button>
-          <Button
-            loading={busy}
-            onClick={() => void move(accepting, 'hired')}
-            data-testid="confirm-accept-offer"
-          >
-            Accept offer
-          </Button>
+        <div className="stack">
+          {actionError && <Notice tone="error">{actionError}</Notice>}
+          <div className="cluster">
+            <Button
+              variant="primary"
+              loading={busy}
+              onClick={() => void move(accepting, 'hired')}
+              data-testid="confirm-accept-offer"
+            >
+              Accept offer
+            </Button>
+            <Button disabled={busy} onClick={() => setAccepting(null)}>
+              Not yet
+            </Button>
+          </div>
         </div>
       </Modal>
-    </div>
+    </Page>
   );
 };

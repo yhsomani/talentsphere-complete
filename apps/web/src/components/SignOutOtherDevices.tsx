@@ -1,13 +1,8 @@
 import React, { useState } from 'react';
-import { spacing } from '@talentsphere/ui';
 import { apiJson, errorMessage } from '../lib/api.js';
 import { Button, Notice } from './ui/index.js';
 
-/**
- * Sign out of every other device without changing the password. The server
- * refuses every earlier session; this device gets a fresh token and stays
- * signed in.
- */
+/** Ends every other session without a password change; this device stays signed in. */
 export const SignOutOtherDevices: React.FC = () => {
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
@@ -30,31 +25,18 @@ export const SignOutOtherDevices: React.FC = () => {
   };
 
   return (
-    <div data-testid="sign-out-others">
+    <div className="stack" data-testid="sign-out-others">
       {done && (
-        <Notice
-          tone="success"
-          style={{ marginBottom: spacing.md }}
-          data-testid="sign-out-others-done"
-        >
+        <Notice tone="success" data-testid="sign-out-others-done">
           Signed out of every other device. This one stays signed in.
         </Notice>
       )}
       {error && (
-        <Notice
-          tone="error"
-          style={{ marginBottom: spacing.md }}
-          data-testid="sign-out-others-error"
-        >
+        <Notice tone="error" data-testid="sign-out-others-error">
           {error}
         </Notice>
       )}
-      <Button
-        variant="outline"
-        loading={busy}
-        onClick={() => void run()}
-        data-testid="sign-out-others-submit"
-      >
+      <Button loading={busy} onClick={() => void run()} data-testid="sign-out-others-submit">
         {busy ? 'Signing out…' : 'Sign out of other devices'}
       </Button>
     </div>
