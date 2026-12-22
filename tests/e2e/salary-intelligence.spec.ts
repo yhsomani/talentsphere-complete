@@ -136,8 +136,16 @@ test.describe('E2E: Salary Intelligence & Compensation Benchmarks (F-86, BR-177.
     });
     expect(sub3.status()).toBe(201);
 
-    // Seven more reporters at another company, so the cohort reaches BR-178's
-    // k of 10 people (ADR-028) while Apex Cloud Systems keeps exactly 3 reports (BR-180).
+    // Three people are not enough to show a company's pay (BR-180, ADR-028).
+    const hiddenRes = await request.get(`${API_BASE}/salaries/company/Apex%20Cloud%20Systems`);
+    expect(await hiddenRes.json()).toMatchObject({
+      status: 'insufficient_reports',
+      reportCount: 3,
+      minRequired: 10,
+    });
+
+    // Seven more reporters at the same company, so the role cohort (BR-178)
+    // and the company (BR-180) both reach 10 people.
     for (const [n, base, equity] of [
       [4, 17000000, 4000000],
       [5, 23000000, 10000000],
@@ -168,7 +176,7 @@ test.describe('E2E: Salary Intelligence & Compensation Benchmarks (F-86, BR-177.
           bonusMinor: 3000000,
           equityAnnualMinor: equity,
           yearsOfExperience: 12,
-          companyName: 'Northwind Systems',
+          companyName: 'Apex Cloud Systems',
           verificationType: 'self_reported',
         },
       });
@@ -189,12 +197,12 @@ test.describe('E2E: Salary Intelligence & Compensation Benchmarks (F-86, BR-177.
     expect(benchData.benchmark).not.toHaveProperty('maxMinor');
     expect(benchData.benchmark.equityP50Minor).toBe(7000000); // Median equity
 
-    // 3. Query company compensation summary (Apex Cloud Systems >= 3 reports BR-180)
+    // 3. Query company compensation summary (Apex Cloud Systems, 10 people, BR-180)
     const companyRes = await request.get(`${API_BASE}/salaries/company/Apex%20Cloud%20Systems`);
     expect(companyRes.status()).toBe(200);
     const companyData = await companyRes.json();
     expect(companyData.status).toBe('available');
-    expect(companyData.reportCount).toBe(3);
+    expect(companyData.reportCount).toBe(10);
     expect(companyData.medianBaseMinor).toBe(20000000);
   });
 

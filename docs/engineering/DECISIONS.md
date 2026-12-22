@@ -315,6 +315,7 @@ On 2026-11-26 the owner delegated every open decision in this repository to Clau
 
 - **Decision:** k ≥ 10, counted as distinct people (a person who files two reports counts once). It applies to salary cells and employer and instructor review aggregates. Features that already use a higher value keep it: learning impact 30, career benchmarks 20, application feedback 10. The registry rows BR-135, BR-158 and BR-178 change to match.
 - **Built:** salary benchmarks count distinct people with a floor of 10 (`SALARY_BENCHMARK_MIN_COHORT`, `countDistinctReporters` in `packages/domain/src/salary-intelligence.ts`). Employer and instructor review aggregates are parked (TPD-04, `FEATURE_REPUTATION`), so nobody sees them; the k ≥ 10 rule must be added to them before that flag is turned on.
+- **Update 2026-12-22 (owner decision):** company pay summaries (BR-180) follow the same rule. Their separate minimum of 3 is withdrawn: `queryCompanySalarySummary` uses `SALARY_BENCHMARK_MIN_COHORT`, and a caller can raise it but not lower it. The company view stays empty until ten people there have reported. The privacy page no longer claims random noise or differential privacy, because neither is built (conflict C-26). Counsel has not reviewed the page.
 
 ### ADR-029 — AI output quality rules follow the SSOT wording (conflict C-22)
 

@@ -188,7 +188,7 @@ export function registerSalaryRoutes(app: FastifyInstance, deps: SalaryRouteDeps
       const { companyName } = req.params;
       const allReports = Array.from(salaryReportsById.values());
 
-      const result = queryCompanySalarySummary(allReports, companyName, 3);
+      const result = queryCompanySalarySummary(allReports, companyName);
       return reply.status(200).send(result);
     }
   );

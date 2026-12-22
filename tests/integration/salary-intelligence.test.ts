@@ -222,8 +222,18 @@ describe('Integration: Salary Intelligence & Compensation Benchmarks (F-86, BR-1
     });
     expect(res3.statusCode).toBe(201);
 
-    // Seven more reporters at another company (the company view below still
-    // has exactly 3 CloudScale reports).
+    // Three people are not enough to show a company's pay (BR-180, ADR-028).
+    const threePeople = await app.inject({
+      method: 'GET',
+      url: '/api/v1/salaries/company/CloudScale Technologies',
+    });
+    const threeBody = JSON.parse(threePeople.payload);
+    expect(threeBody.status).toBe('insufficient_reports');
+    expect(threeBody.minRequired).toBe(10);
+    expect(threeBody.medianBaseMinor).toBeUndefined();
+
+    // Seven more reporters at the same company, so the role cohort and the
+    // company both reach ten people.
     for (const [n, base, bonus, equity] of [
       [4, 16500000, 1500000, 3000000],
       [5, 20500000, 3500000, 7000000],
@@ -257,7 +267,7 @@ describe('Integration: Salary Intelligence & Compensation Benchmarks (F-86, BR-1
           bonusMinor: bonus,
           equityAnnualMinor: equity,
           yearsOfExperience: 8,
-          companyName: 'Northwind Systems',
+          companyName: 'CloudScale Technologies',
           verificationType: 'self_reported',
         },
       });
@@ -307,8 +317,8 @@ describe('Integration: Salary Intelligence & Compensation Benchmarks (F-86, BR-1
     expect(here.benchmark.sampleCount).toBe(10);
   });
 
-  it('enforces company reporting threshold of >= 3 reports (BR-180)', async () => {
-    // 1. Company with 3 reports (CloudScale Technologies)
+  it('enforces company reporting threshold of 10 people (BR-180, ADR-028)', async () => {
+    // 1. Company with reports from 10 people (CloudScale Technologies)
     const availableRes = await app.inject({
       method: 'GET',
       url: '/api/v1/salaries/company/CloudScale Technologies',
@@ -317,10 +327,10 @@ describe('Integration: Salary Intelligence & Compensation Benchmarks (F-86, BR-1
     expect(availableRes.statusCode).toBe(200);
     const availableBody = JSON.parse(availableRes.payload);
     expect(availableBody.status).toBe('available');
-    expect(availableBody.reportCount).toBe(3);
+    expect(availableBody.reportCount).toBe(10);
     expect(availableBody.medianBaseMinor).toBe(18500000);
 
-    // 2. Company with < 3 reports
+    // 2. Company without reports
     const sparseRes = await app.inject({
       method: 'GET',
       url: '/api/v1/salaries/company/Startup Unicorn',
@@ -329,7 +339,7 @@ describe('Integration: Salary Intelligence & Compensation Benchmarks (F-86, BR-1
     expect(sparseRes.statusCode).toBe(200);
     const sparseBody = JSON.parse(sparseRes.payload);
     expect(sparseBody.status).toBe('insufficient_reports');
-    expect(sparseBody.minRequired).toBe(3);
+    expect(sparseBody.minRequired).toBe(10);
   });
 
   it('enforces withdrawal rights and ownership (BR-181)', async () => {
@@ -359,5 +369,15 @@ describe('Integration: Salary Intelligence & Compensation Benchmarks (F-86, BR-1
     const benchBody = JSON.parse(benchmarkRes.payload);
     expect(benchBody.status).toBe('insufficient_data');
     expect(benchBody.actualCount).toBe(9);
+
+    // The company's figures disappear with it.
+    const companyRes = await app.inject({
+      method: 'GET',
+      url: '/api/v1/salaries/company/CloudScale Technologies',
+    });
+    expect(JSON.parse(companyRes.payload)).toMatchObject({
+      status: 'insufficient_reports',
+      reportCount: 9,
+    });
   });
 });
