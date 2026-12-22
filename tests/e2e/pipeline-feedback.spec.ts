@@ -62,3 +62,25 @@ test('a recorded move is shown even when the list cannot be fetched again', asyn
   await expect(page.getByTestId(`applicant-status-${id}`)).toHaveText('In review');
   await expect(page.getByTestId('hiring-job-error')).toHaveCount(0);
 });
+
+test('a move that simply failed keeps its place: message in the card, focus on the button', async ({
+  page,
+}) => {
+  await page.route(`**/applications/${id}/transition`, (route) =>
+    route.fulfill({ status: 500, json: {} })
+  );
+  const button = page.getByTestId(`move-in_review-${id}`);
+  await button.press('Enter');
+  await expect(page.getByTestId(`applicant-${id}`).getByTestId('pipeline-error')).toBeVisible();
+  await expect(button).toBeFocused();
+});
+
+test('a job change whose reply is lost is shown as done', async ({ page }) => {
+  await page.route(`**/jobs/${jobId}/status`, async (route) => {
+    await route.fetch();
+    await route.abort();
+  });
+  await page.getByTestId('job-action-paused').click();
+  await expect(page.getByTestId('hiring-job-status')).toHaveText('Paused');
+  await expect(page.getByTestId('pipeline-error')).toHaveCount(0);
+});

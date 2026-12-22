@@ -2,7 +2,12 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { ApiError, apiJson, errorMessage } from '../lib/api.js';
-import { applicationStatusLabel, evidenceStatusLabel, formatDate } from '../lib/format.js';
+import {
+  applicationStatusLabel,
+  evidenceStatusLabel,
+  formatDate,
+  jobStatusLabel,
+} from '../lib/format.js';
 import { createStableKeyer } from '../lib/idempotency.js';
 import {
   APPLICATION_TRANSITIONS,
@@ -70,6 +75,9 @@ export const HiringJobPage: React.FC = () => {
   // Offer and hire cannot be moved back, so they are confirmed first.
   const [confirming, setConfirming] = useState<{ applicant: Applicant; to: string } | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  // The applicant whose button is still there to press again: the error stands
+  // in that card. Otherwise it stands above the list and takes the focus.
+  const [errorCard, setErrorCard] = useState<string | null>(null);
   const [rejecting, setRejecting] = useState<Applicant | null>(null);
   const [reason, setReason] = useState('');
   const [reading, setReading] = useState<Applicant | null>(null);
@@ -99,7 +107,7 @@ export const HiringJobPage: React.FC = () => {
         setApplicants(appsRes.applications);
         setError(null);
         setErrorFinal(false);
-        return appsRes.applications;
+        return { job: jobRes.job, applicants: appsRes.applications };
       } catch (err) {
         if (quiet) return null;
         const final = err instanceof ApiError && (err.status === 403 || err.status === 404);
@@ -165,14 +173,16 @@ export const HiringJobPage: React.FC = () => {
         } catch (err) {
           // The move may have been recorded and only the reply lost, or a teammate or
           // the applicant may have been first: show where the application stands now.
-          const now = (await load(true))?.find((a) => a.id === applicant.id)?.status;
+          const now = (await load(true))?.applicants.find((a) => a.id === applicant.id)?.status;
           if (now === targetState) return moved();
           if (now && now !== applicant.status) {
             closeDialogs();
+            setErrorCard(null);
             setActionError(
               `${name}: this application changed before your move. It is now: ${applicationStatusLabel(now)}.`
             );
           } else {
+            setErrorCard(applicant.id);
             setActionError(`${name}: ${errorMessage(err)}`);
           }
         }
@@ -210,6 +220,10 @@ export const HiringJobPage: React.FC = () => {
       run(`job:${to}`, async () => {
         setActionError(null);
         setNotice(null);
+        const changed = () => {
+          if (to === 'closed') setConfirmingClose(false);
+          setNotice({ id: job.id, text: `This job is ${to}.` });
+        };
         try {
           await apiJson(`/api/v1/jobs/${job.id}/status`, {
             method: 'PATCH',
@@ -217,10 +231,20 @@ export const HiringJobPage: React.FC = () => {
           });
           setJob((j) => j && { ...j, status: to });
           await load(true);
-          if (to === 'closed') setConfirmingClose(false);
-          setNotice({ id: job.id, text: `This job is ${to}.` });
+          changed();
         } catch (err) {
-          setActionError(errorMessage(err));
+          // Only the reply may have been lost, or a teammate may have been first.
+          const now = (await load(true))?.job.status;
+          if (now === to) return changed();
+          setErrorCard(null);
+          if (now && now !== job.status) {
+            setConfirmingClose(false);
+            setActionError(
+              `This job changed before your choice. It is now: ${jobStatusLabel(now)}.`
+            );
+          } else {
+            setActionError(errorMessage(err));
+          }
         }
       })
     );
@@ -248,6 +272,9 @@ export const HiringJobPage: React.FC = () => {
   const jobActions = JOB_ACTIONS.filter((a) => JOB_TRANSITIONS[job.status]?.includes(a.to));
   const rejectBusy = rejecting !== null && isPending(`app:${rejecting.id}`);
   const confirmBusy = confirming !== null && isPending(`app:${confirming.applicant.id}`);
+  const pageError =
+    actionError && !rejecting && !confirming && !confirmingClose ? actionError : null;
+  const errorInCard = shown.some((a) => a.id === errorCard);
   const noticeInCard = shown.some((a) => a.id === notice?.id);
   const noticeBox = notice && (
     <Notice
@@ -327,6 +354,11 @@ export const HiringJobPage: React.FC = () => {
         )}
 
         {notice?.id === applicant.id && noticeBox}
+        {pageError && errorCard === applicant.id && (
+          <Notice tone="error" className="gap-above" data-testid="pipeline-error">
+            {pageError}
+          </Notice>
+        )}
 
         <div className="row__actions">
           {forward.map((stage) => (
@@ -429,9 +461,9 @@ export const HiringJobPage: React.FC = () => {
     >
       {/* Always mounted, so a screen reader hears the message arrive. */}
       <div role="status">{!noticeInCard && noticeBox}</div>
-      {actionError && !rejecting && !confirming && !confirmingClose && (
+      {pageError && !errorInCard && (
         <Notice tone="error" takeFocus className="gap-below" data-testid="pipeline-error">
-          {actionError}
+          {pageError}
         </Notice>
       )}
 
@@ -447,6 +479,7 @@ export const HiringJobPage: React.FC = () => {
             onClick={() => {
               // A message that changed place would take the focus from this button.
               setNotice(null);
+              setActionError(null);
               setFilter(f.key);
             }}
             data-testid={`pipeline-filter-${f.key}`}

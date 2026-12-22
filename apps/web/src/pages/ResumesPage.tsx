@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { ApiError, apiJson, errorMessage } from '../lib/api.js';
 import { ResumeFiles } from '../components/ResumeFiles.js';
@@ -36,11 +36,23 @@ const TEMPLATE_OPTIONS: ReadonlyArray<{ value: Template; label: string }> = [
 ];
 
 /** The API names the field it refused: mark that one and put the cursor there. */
+/** The end of each field's id: the create form and the edit dialog add their prefix. */
 const FIELD_IDS: Record<string, string> = {
-  title: 'resume-title',
-  headline: 'resume-headline',
-  summary: 'resume-summary',
-  contactEmail: 'resume-contact-email',
+  title: 'title',
+  headline: 'headline',
+  summary: 'summary',
+  contactEmail: 'contact-email',
+};
+
+/** The field the API refused, if it named one that these forms show. */
+const refusedField = (err: unknown): { field: string; message: string } | null => {
+  const issue =
+    err instanceof ApiError && Array.isArray(err.details)
+      ? (err.details[0] as { path?: string; message?: string } | undefined)
+      : undefined;
+  return issue?.path && issue.message && FIELD_IDS[issue.path]
+    ? { field: issue.path, message: issue.message }
+    : null;
 };
 
 const EMPTY_FORM = {
@@ -136,9 +148,12 @@ const EditResume: React.FC<{
   const [error, setError] = useState<string | null>(null);
   const [problems, setProblems] = useState<Record<string, string | undefined>>({});
 
+  // Two clicks in one instant both see `busy` as false; this they share.
+  const sending = useRef(false);
+
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (busy) return;
+    if (sending.current) return;
     setError(null);
     const contactEmail = form.contactEmail.trim();
     const found = {
@@ -154,6 +169,7 @@ const EditResume: React.FC<{
       document.getElementById(`resume-edit-${found.title ? 'title' : 'contact-email'}`)?.focus();
       return;
     }
+    sending.current = true;
     setBusy(true);
     try {
       const res = await apiJson<{ resume: Resume }>(`/api/v1/resumes/${resume.id}`, {
@@ -169,6 +185,12 @@ const EditResume: React.FC<{
       onSaved(res.resume);
     } catch (err) {
       setError(errorMessage(err));
+      const refused = refusedField(err);
+      if (refused) {
+        setProblems({ [refused.field]: refused.message });
+        document.getElementById(`resume-edit-${FIELD_IDS[refused.field]}`)?.focus();
+      }
+      sending.current = false;
       setBusy(false);
     }
   };
@@ -179,7 +201,10 @@ const EditResume: React.FC<{
         <ResumeFields
           idPrefix="resume-edit"
           form={form}
-          onChange={(key, value) => setForm((current) => ({ ...current, [key]: value }))}
+          onChange={(key, value) => {
+            setForm((current) => ({ ...current, [key]: value }));
+            setProblems((current) => ({ ...current, [key]: undefined }));
+          }}
           errorFor={(field) => problems[field]}
         />
         {error && (
@@ -238,9 +263,10 @@ export const ResumesPage: React.FC = () => {
     if (fieldError?.field === key) setFieldError(null);
   };
 
+  const sending = useRef(false);
   const create = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (busy) return;
+    if (sending.current) return;
     setError(null);
     setFieldError(null);
     setCreated(null);
@@ -251,6 +277,7 @@ export const ResumesPage: React.FC = () => {
     if (form.headline.trim()) body.headline = form.headline.trim();
     if (form.summary.trim()) body.summary = form.summary.trim();
     if (form.contactEmail.trim()) body.contactEmail = form.contactEmail.trim();
+    sending.current = true;
     setBusy(true);
     try {
       const { resume } = await apiJson<{ resume: Resume }>('/api/v1/resumes', {
@@ -262,15 +289,13 @@ export const ResumesPage: React.FC = () => {
       setCreated(`Created “${resume.title}”.`);
     } catch (err) {
       setError(errorMessage(err));
-      const issue =
-        err instanceof ApiError && Array.isArray(err.details)
-          ? (err.details[0] as { path?: string; message?: string } | undefined)
-          : undefined;
-      if (issue?.path && issue.message && FIELD_IDS[issue.path]) {
-        setFieldError({ field: issue.path, message: issue.message });
-        document.getElementById(FIELD_IDS[issue.path])?.focus();
+      const refused = refusedField(err);
+      if (refused) {
+        setFieldError(refused);
+        document.getElementById(`resume-${FIELD_IDS[refused.field]}`)?.focus();
       }
     } finally {
+      sending.current = false;
       setBusy(false);
     }
   };
@@ -294,6 +319,7 @@ export const ResumesPage: React.FC = () => {
                   aria-label={`Edit ${resume.title}`}
                   onClick={() => {
                     setSaved(null);
+                    setCreated(null);
                     setEditing(resume);
                   }}
                 >
