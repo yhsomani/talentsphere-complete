@@ -920,8 +920,8 @@ The foundational systems below are cross-feature primitives. They are not compet
 | S-04 | Recommendation Engine Core | F-145 | Hybrid collaborative + content-based recs with explanation layer; powers jobs/courses/mentors/content |
 | S-05 | Career Graph & Progression | F-85 | Verified career transitions + outcomes; powers market analytics, trajectory, readiness |
 | S-06 | Technical Interview Platform | F-88 | Structured, fair, recordable interviews; scorer rubrics; human-in-the-loop verdicts |
-| S-07 | Salary Intelligence | F-86 | Transparent comp; aggregation under the cohort minimum `min_cohort_k` (default k ≥ 10 for public and sensitive cells, BR-178; the k ≥ 5 formerly stated here is an override below the default — needs owner and counsel decision; the default applies until then); negotiation + employer insight consumers |
-| S-08 | Learning Impact Tracking | F-114 | Correlational outcome evidence linking learning to hiring/salary/retention; cohort minimum `min_cohort_k` (default k ≥ 10; F-114 sets a stricter feature override of k ≥ 30; the k ≥ 5 formerly stated here is an override below the default — needs owner and counsel decision; the default applies until then) |
+| S-07 | Salary Intelligence | F-86 | Transparent comp; aggregation under the cohort minimum `min_cohort_k` (default k ≥ 10 for public and sensitive cells, BR-178; the k ≥ 5 formerly stated here was replaced by [ADR-028](engineering/DECISIONS.md) on 2026-11-26); negotiation + employer insight consumers |
+| S-08 | Learning Impact Tracking | F-114 | Correlational outcome evidence linking learning to hiring/salary/retention; cohort minimum `min_cohort_k` (default k ≥ 10; F-114 sets a stricter feature override of k ≥ 30; the k ≥ 5 formerly stated here was replaced by [ADR-028](engineering/DECISIONS.md) on 2026-11-26, which keeps 30 for learning impact) |
 | S-09 | Activity & Contribution Tracking | F-146 | Time-series behavioral signals; discovery, engagement, early-adopter detection, expertise ID |
 | S-10 | Unified Search & Discovery | F-147 | One discovery surface for people/jobs/courses/companies/projects/discussions; RLS-safe |
 | S-11 | Warm Intro & Referral Network | F-121 + F-142 | Dignified warm introductions and referral requests with tracking delivery |
@@ -963,7 +963,7 @@ The detailed records below cover the highest-leverage features first. The 173-fe
 
 1. **Registration** — User submits email + password (or OAuth via Google/GitHub). Server validates: unique email (`auth.users.email`), password strength (zxcvbn ≥3), age gate (DOB ≥16 years), no banned email domain. On success: `auth.users` row created → trigger `on_auth_user_created` inserts `profiles` + `user_settings` → verification email sent through the transactional email provider port → user lands on onboarding wizard.
 2. **Email Verification** — User clicks tokenized link (TTL 24h, single-use). `profiles.email_verified_at` set. Account state → `verified`.
-3. **Login** — User submits credentials. Rate limit enforced (10/min/IP for login; 5/min/IP for password reset). On success: Supabase Auth issues JWT (1h access, 30-day sliding refresh) + refresh token. Session cookie set: `sb-access-token` (HttpOnly, Secure, SameSite=Lax).
+3. **Login** — User submits credentials. Rate limit enforced (10/min/IP for login; 5/min/IP for password reset). On success: Supabase Auth issues JWT (1h access, 30-day sliding refresh) + refresh token. Session cookie set: `sb-access-token` (HttpOnly, Secure, SameSite=Lax). [ADR-019](engineering/DECISIONS.md) (2026-11-26) replaced this step: the API issues the session itself in a `ts_session` cookie.
 4. **Role Normalization** — Edge middleware reads JWT `app_metadata.role` and normalizes to `ROLE_USER` / `ROLE_RECRUITER` / `ROLE_ADMIN`. Missing/invalid role → default `ROLE_USER`.
 5. **Session Restore** — On page load, the client asks the server for the session (script cannot read the HttpOnly cookie of step 3). If expired, silent refresh attempt. If refresh fails, redirect to `/login` with `?return=` param; unsaved long-form input is kept as a local draft and offered for recovery after sign-in (Appendix D M-24). Partial session cleared on fatal auth error.
 6. **Logout** — Server revokes JWT via `jti` denylist. Cookie cleared. Redirect to `/`.
@@ -2128,7 +2128,7 @@ stateDiagram-v2
 7. **Privacy-Preserving** — Never expose individual signals without consent.
 8. **Derived Scores** — Overall reputation + per-domain breakdown.
 
-**Business Rules:** BR-247..BR-254
+**Business Rules:** BR-247..BR-254 (stale references, §10.13: the register ends at BR-248, and BR-247 and BR-248 are alumni-network rules)
 
 **Data Dependencies:** `reputation_scores`, `reputation_signals`, `reputation_history`, `reputation_config`
 
@@ -2159,13 +2159,13 @@ stateDiagram-v2
 3. **Hybrid Approach** — Combine signals (skill match + peer signals + market demand) with weights.
 4. **Confidence Calibration** — Only recommend when confident.
 5. **Explanation Layer** — Why is this recommended? (mandatory for trust)
-6. **Cold-Start Strategy** — New users get best-guess recommendations from demographics + signals.
+6. **Cold-Start Strategy** — New users get best-guess recommendations from demographics + signals. Which demographics is not stated, and the Security Requirements below allow no protected attributes (FAIR-001), so the two need reconciling (open).
 7. **Diversity Injection** — Some serendipity, not pure relevance.
 8. **Feedback Loop** — Learn from acceptances/rejections.
 9. **Recommendation Types:** Jobs, courses, people, mentors, articles, communities, events, projects.
 10. **Reasons Exposed:** Every recommendation displays contributing factors.
 
-**Business Rules:** BR-255..BR-262
+**Business Rules:** BR-255..BR-262 (stale references, §10.13: the register ends at BR-248)
 
 **Data Dependencies:** `recommendation_signals`, `user_preferences`, `recommendation_history`
 
@@ -2235,7 +2235,7 @@ _(Due to length, Priority 8–3 feature specifications follow the same template 
 
 **Core Behavior:** Unified index (people, jobs, courses, companies, projects, discussions, articles, events), multi-faceted filtering (skills, roles, locations, levels, reputations), ranking (relevance + recency + engagement + quality), personalization (based on user history), autocomplete & spell correction, search analytics, RLS scoping, search maturity roadmap (Postgres FTS → hybrid → dedicated engine).
 
-**Business Rules:** BR-263..BR-268
+**Business Rules:** BR-263..BR-268 (stale references, §10.13: the register ends at BR-248)
 
 **Data:** `search_index` (derived)
 
@@ -2309,7 +2309,7 @@ Company reviews (structure + categories), anonymous, CEO approval, salary report
 
 **Data:** `company_reviews`, `salary_reports`, `interview_experiences`, `interview_questions`, `company_responses`
 
-**Acceptance:** Salary aggregation k ≥5 (BR-135; an override below the `min_cohort_k` default of k ≥ 10 — needs owner and counsel decision; the default applies until then) · anonymity protection 100% · moderation SLA <24h
+**Acceptance:** Salary aggregation from at least 10 different people (BR-135; the k ≥5 formerly stated here was replaced by [ADR-028](engineering/DECISIONS.md) on 2026-11-26) · anonymity protection 100% · moderation SLA <24h
 
 #### F-87 Interview Experience Repository (Priority 7)
 
@@ -3095,7 +3095,7 @@ The canonical behavioral registry contains **BR-001 through BR-248** with no gap
 
 | ID | Rule |
 | --- | --- |
-| BR-135 | Salary aggregates displayed only with ≥5 reports for a role/location cell. The ≥5 value is an override below the `min_cohort_k` default (k ≥ 10, BR-178) — needs owner and counsel decision; the default applies until then (V61-04) |
+| BR-135 | Salary aggregates displayed only with reports from ≥10 different people for a role/location cell (raised from ≥5 reports by [ADR-028](engineering/DECISIONS.md) on 2026-11-26; V61-04) |
 | BR-136 | Anonymous reviews hide identity from employer and public, never from Platform Admin/legal |
 | BR-137 | Company responses are appended, never edit the original review |
 | BR-138 | Interview questions require moderation before public display |
@@ -3476,7 +3476,7 @@ flowchart TB
 
 > v6.1 amendment: see Appendix E, items V61-13 and V61-14
 
-This diagram is SSOT intent (SSOT ADR-001: Supabase Auth issues the JWT). The target's first-party cookie sessions through same-origin `/api/v1/auth/*` (ADR-T06) are Proposed and not ratified (V61-13). V61-13 also records that no browser-readable (`localStorage`) bearer token is permitted. The "Edge Middleware" participant is the HTTP/API boundary of §12.6 and §12.18.
+This diagram is the original SSOT intent (SSOT ADR-001: Supabase Auth issues the JWT). [ADR-019 and ADR-035](engineering/DECISIONS.md) replaced it for browser sessions: the API itself signs the user in and sets an HttpOnly `ts_session` cookie, and a hosted identity provider was considered and not chosen. The target's first-party cookie sessions through same-origin `/api/v1/auth/*` (ADR-T06) are Proposed and not ratified (V61-13). V61-13 also records that no browser-readable (`localStorage`) bearer token is permitted. The "Edge Middleware" participant is the HTTP/API boundary of §12.6 and §12.18.
 
 ```mermaid
 sequenceDiagram
