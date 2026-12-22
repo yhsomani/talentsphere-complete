@@ -4,7 +4,9 @@
 
 Source cross-check: `431c425a`, 2026-10-23; the route table, durability labels and
 the as-wired journey diagrams re-checked against `466ba74`, 2026-11-30 (documentation
-audit; UX gaps are in the [gap register](../governance/GAP_REGISTER.md) §2.4 and §2.5).
+audit; UX gaps are in the [gap register](../governance/GAP_REGISTER.md) §2.4 and §2.5);
+the route table and "Where navigation lives" re-read on 2026-12-22 after the frontend
+rebuild (ADR-050), which changed no route, guard or API call.
 The table below is the current router; numbered sections retain the intended journey model and are not acceptance
 claims. Request/error behavior is owned by [API_CONTRACTS.md](../engineering/API_CONTRACTS.md).
 
@@ -26,10 +28,10 @@ permissions still decide every protected action. A missing marker redirects to
 | `/verify/:hash` | Public proof verification |
 | `/checkout`, `/privacy`, `/terms` | Public shells; purchase/account calls need a session; legal text is draft |
 | `/dashboard`, `/profile`, `/settings` | Guarded account workspaces |
-| `/applications`, `/evidence`, `/assessments` | Guarded application/evidence/challenge workflows. The candidate accepts or declines an offer on `/applications` (ADR-036). `/assessments` is in the account menu (GAP-061 closed) |
+| `/applications`, `/evidence`, `/assessments` | Guarded application/evidence/challenge workflows. The candidate accepts or declines an offer on `/applications` (ADR-036). `/assessments` is called Challenges in the navigation |
 | `/import`, `/goal` | Guarded profile import (reached from Evidence, ADR-033) and career goal (reached from Profile → Skills, ADR-034); both durable |
-| `/portfolio`, `/resumes`, `/network` | Guarded. Portfolio, connections, résumés, résumé exports and uploaded résumé files are durable (ADR-038, ADR-039); Network's people search is ephemeral and shows the shared preview notice (GAP-060, GAP-040 residue). All three are in the account menu on laptop and the menu panel on phone (GAP-061 closed) |
-| `/learning`, `/learning/:id`, `/career` | Guarded course and career views. Courses, enrolment, progress and certificates are durable; Career readiness reads skill freshness, which is durable since ADR-040; the readiness check itself is stateless. Learning is in the account menu |
+| `/portfolio`, `/resumes`, `/network` | Guarded. Portfolio, connections, résumés, résumé exports and uploaded résumé files are durable (ADR-038, ADR-039); Network's people search is ephemeral and shows the shared preview notice (GAP-060, GAP-040 residue). All three are in the rail on a wide screen and in the menu on a narrow one (GAP-061 closed) |
+| `/learning`, `/learning/:id`, `/career` | Guarded course and career views. Courses, enrolment, progress and certificates are durable; Career readiness reads skill freshness, which is durable since ADR-040; the readiness check itself is stateless. Learning is in the rail and the menu; Career readiness is reached from Profile → Skills |
 | `/notifications`, `/messages`, `/messages/:id` | Guarded messaging and notifications |
 | `/hiring`, `/hiring/jobs/:id`, `/admin` | Guarded shells; API role/ownership checks remain essential |
 | `*` | NotFoundPage |
@@ -39,6 +41,19 @@ permissions still decide every protected action. A missing marker redirects to
 `/articles/:id`, `/communities`, `/events` and `/institution/*` below are planned
 browser routes, not mounted routes. Backend endpoints with similar names do not
 make those pages exist.
+
+### Where navigation lives
+
+`destinationsFor` in `apps/web/src/components/navigation.ts` decides what each person sees, and `Layout.tsx` places it. From 1024 px a signed-in person has a rail; below that, a top bar with a menu that lists everything, and a tab bar with the main destinations. What is shown is a convenience: the API decides what is allowed.
+
+| Who | Main destinations | Also in the rail and the menu |
+| --- | --- | --- |
+| Signed out | Jobs, Pricing, and Sign in or Create account | |
+| Candidate | Dashboard, Jobs, Applications, Work history, Messages | Portfolio, Resumes, Network, Learning, Challenges |
+| Recruiter, hiring manager, platform admin | Dashboard, Hiring, Jobs, Messages | The same five; Admin for a platform admin |
+| Suspended or banned account | Dashboard, Profile | Nothing else (K-14) |
+
+Notifications is the bell in the top bar and a line in the rail. Profile and Settings are in the account menu on a wide screen and in the menu on a narrow one. "Go to page" (Ctrl or Cmd K) finds any of these by name.
 
 ### Journeys as wired (2026-12-01)
 
@@ -65,10 +80,10 @@ flowchart TD
   AP -->|"accept an offer"| HI["hired"]
   AP -.->|"hiring team acts"| NT["/notifications (bell)"]
   NT --> MS["/messages/:id (reply)"]
-  D --> PR["/profile (account menu)"]
+  D --> PR["/profile (account menu or menu)"]
   PR --> GO["/goal (link in Skills)"]
   PR --> CA["/career (link in Skills)"]
-  D -->|"account menu"| PF["/portfolio, /resumes, /network, /learning, /assessments"]
+  D -->|"rail or menu"| PF["/portfolio, /resumes, /network, /learning, /assessments"]
 ```
 
 ```mermaid
@@ -271,7 +286,7 @@ Refresh/back/forward/mobile interruption must not cause silent data loss.
 | 404 | Done for unknown routes (`NotFoundPage`, catch-all route in `App.tsx`). A missing record is handled per page. |
 | 409 | Per page only: `JobDetailPage`, `HiringPage` (slug taken) and `SignUpPage`. There is no shared "show current state and recover" view. |
 | 429 | Done. The message gives the `Retry-After` wait in seconds or minutes, or the server's own text. |
-| 5xx | Done. For callers of `apiJson`, a masked "problem on its side" message with the request reference (`Reference: <id>`) is shown (GAP-063); a 503 speaks for itself. `LoginPage` and `SignUpPage` use a plain `fetch` (a 401 there means wrong credentials) but build other errors with the same helper (`apiErrorFromResponse`), so a 5xx on sign-in or registration is masked and carries the reference too, and both end a hung request after 20 s. Failed loads render the shared `LoadError` (`components/ui/LoadError.tsx`: message plus one "Try again" button, which reloads the page unless the page passes its own retry), used across the pages; a render crash lands in `RouteErrorBoundary`. Mutations (saves, sends) show the message inline and have no automatic retry. |
+| 5xx | Done. For callers of `apiJson`, a masked "problem on its side" message with the request reference (`Reference: <id>`) is shown (GAP-063); a 503 speaks for itself. `LoginPage` and `SignUpPage` use a plain `fetch` (a 401 there means wrong credentials) but build other errors with the same helper (`apiErrorFromResponse`), so a 5xx on sign-in or registration is masked and carries the reference too, and both end a hung request after 20 s. Failed loads render the shared `LoadError` (`components/ui/Feedback.tsx`: message plus one "Try again" button, which reloads the page unless the page passes its own retry), used across the pages; a render crash lands in `RouteErrorBoundary`. Mutations (saves, sends) show the message inline and have no automatic retry. |
 | Network failure, timeout | Done. `apiJson` ends a request after 20 s by default and says whether it timed out or could not connect. A caller can replace that limit: résumé uploads (`ResumeFiles`) allow 120 s, and `PaidPlans` passes its own abort signal with no deadline, so those requests can wait longer. |
 | Maintenance | While the `SYSTEM_MAINTENANCE` flag is on, the API refuses writes with 503, "Reading still works; try again shortly" and a `Retry-After: 300` header (`server.ts`, CF-42). Not refused: reads, `/api/v1/admin/*`, sign-in, sign-out, the Stripe webhook, and the stateless compute-only POSTs in `STATELESS_ROUTES`. The web app reads `Retry-After` only for 429, so the 300 seconds is not shown. The web app shows that message where a write fails; there is no site-wide maintenance banner. |
 

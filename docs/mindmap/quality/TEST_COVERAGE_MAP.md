@@ -100,7 +100,7 @@ Failing test files: none. Test files in the repository with no result: scripts/t
 | tests/unit/web-domain-mirrors.test.ts | vitest | 2 | 0 | 0 | 2 |
 | tests/unit/web-format.test.ts | vitest | 6 | 0 | 0 | 6 |
 | tests/unit/web-idempotency.test.ts | vitest | 2 | 0 | 0 | 2 |
-| tests/unit/web-landing-art.test.ts | vitest | 1 | 0 | 0 | 1 |
+| tests/unit/web-landing-art.test.ts (removed 2026-12-22 with the illustrations it covered, ADR-050) | vitest | 1 | 0 | 0 | 1 |
 | tests/unit/web-settings-controls.test.ts | vitest | 4 | 0 | 0 | 4 |
 | tests/unit/web-shell.test.ts | vitest | 6 | 0 | 0 | 6 |
 | tests/unit/work-history-graph-domain.test.ts | vitest | 39 | 0 | 0 | 39 |

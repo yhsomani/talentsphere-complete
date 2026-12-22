@@ -220,7 +220,7 @@ test('no everyday click writes to process memory', async ({ browser, request }) 
   await page.getByTestId('resume-create').click();
   await expect(page.getByTestId('resume-created')).toBeVisible();
 
-  await page.getByLabel('Upload a résumé you already have').setInputFiles({
+  await page.getByLabel('Upload a resume you already have').setInputFiles({
     name: 'sweep.pdf',
     mimeType: 'application/pdf',
     buffer: Buffer.from('%PDF-1.4\n1 0 obj << >> endobj\ntrailer << >>\n%%EOF\n'),

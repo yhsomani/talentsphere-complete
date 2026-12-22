@@ -62,7 +62,7 @@ Enforced by [`scripts/check-architecture.mjs`](../../scripts/check-architecture.
 | [`packages/domain`](../../packages/domain) | `@talentsphere/domain` | Pure domain business rules across 55 modules (`auth`, `jobs`, `applications`, `lms`, `work-history-graph`, `background-jobs`, etc.; no `fastify`/`pg`/`stripe`/`zod` imports) | `VERIFIED` (`tests/unit/*-domain.test.ts`) |
 | [`packages/observability`](../../packages/observability) | `@talentsphere/observability` | Structured logger (`logger.ts`) and audit helpers (`audit.ts`) sharing `LOG_REDACT_PATHS` (`GAP-044`) | `VERIFIED` (API & worker logging) |
 | [`packages/testing`](../../packages/testing) | `@talentsphere/testing` | Shared test data factories (`factories.ts`) used by Vitest suites | `VERIFIED` (test harness support) |
-| [`packages/ui`](../../packages/ui) | `@talentsphere/ui` | Design tokens (`colors`, `radius`, `zIndex`, `focus`, `typography` in `tokens.ts`), enforced against `apps/web` by `design-token-colors.test.ts` (`GAP-066`) | `VERIFIED` (`tests/unit/design-token-colors.test.ts`) |
+| [`packages/ui`](../../packages/ui) | `@talentsphere/ui` | Design tokens (`colors`, `spacing`, `radius`, `typography`, `zIndex`, `motion`, `breakpoints` in `tokens.ts`), enforced against `apps/web` by `design-token-colors.test.ts` (`GAP-066`) | `VERIFIED` (`tests/unit/design-token-colors.test.ts`) |
 
 ---
 

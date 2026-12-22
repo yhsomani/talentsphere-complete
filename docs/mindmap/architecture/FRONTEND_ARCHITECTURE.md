@@ -2,6 +2,8 @@
 
 > **Frozen snapshot of 2026-12-21 (code at `e5c598a`, test results from `dd1a8cb`; no application code changed between them), maintained by hand.** Produced by a documentation generator that was removed on 2026-12-21; it is not regenerated. Verify against the source before relying on it, and correct a passage by hand ([GOVERNANCE.md §2](../../governance/GOVERNANCE.md#documentation-is-authored-by-hand-no-generators)).
 
+> **Interface rebuilt on 2026-12-22 (ADR-050).** The component names, control counts and CSS files on this page describe the old interface and no longer exist; routes, guards and API calls are unchanged. Current design: [UI_UX_DESIGN_SYSTEM.md](../../experience/UI_UX_DESIGN_SYSTEM.md).
+
 React 19 + TypeScript + Vite, `react-router-dom`. Server state is a small `fetch` helper; there is no TanStack Query, Redux or Zustand (no import of them in `apps/web/src`).
 
 | Concern | Finding | Evidence |

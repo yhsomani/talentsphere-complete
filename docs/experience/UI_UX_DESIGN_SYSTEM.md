@@ -1,8 +1,8 @@
-# TalentSphere — UI_UX_DESIGN_SYSTEM.md v6.0
+# TalentSphere — UI_UX_DESIGN_SYSTEM.md v7.0
 
-> **Status: design target.** Sections 1 to 9 and the screen families are intended. The built screens are the files in `apps/web/src/pages/`, and the built tokens are in `packages/ui`. The state list (section 5) and micro-interactions (section 6) are not verified against the running app.
+> **Status.** Sections 1 to 4 describe the web app as built, read from `packages/ui/src/tokens.ts` and `apps/web/src` on 2026-12-22, after the frontend was removed and rebuilt from nothing at the owner's request ([ADR-050](../engineering/DECISIONS.md#adr-050--replace-the-web-frontend-with-a-new-design-built-from-the-product-requirements)). Sections 5 to 9 hold requirements; each says what is built and what is still a target.
 >
-> **Built versus target (checked against `466ba74`, 2026-11-30).** Not built: dark mode, bottom navigation and bottom sheets on mobile, a sidebar on desktop (the app has a one-row header and an overlay menu at every width), the SYNCING state, and the onboarding, skill-explorer, recruiter-search, interview, community and institution screen families. `packages/ui/src/tokens.ts` now has radius, z-index and focus tokens (`radius`, `zIndex`, `focus`; re-checked 2026-12-22), with a few components and the CSS still using their own radii; its motion durations are 150/250/400 ms, not the 120/200/320 ms below; the CSS palette lives in one `:root` block in `apps/web/src/styles/layout.css`, checked against the tokens since T-058. Built and working: skip link, route announcer, focus trap in dialogs, labelled inputs, alert and status roles, the RESTRICTED state, and an OFFLINE banner. See GAP-066 in the [gap register](../governance/GAP_REGISTER.md).
+> **Targets not built:** dark mode, bottom sheets, the SYNCING state, and the onboarding, skill-explorer, recruiter-search, interview, community and institution screen families. See GAP-066 in the [gap register](../governance/GAP_REGISTER.md).
 
 ## 1. Design Intent
 
@@ -15,42 +15,81 @@ TalentSphere should feel:
 - mobile-native;
 - accessible.
 
+### The idea: claim and proof
+
+The product exists because anyone can write anything in a résumé. Its one special thing is that a claim can carry the name of someone who stands behind it. So every record that can be confirmed is drawn like a tear-off form: what the person says on the left, a dotted perforation, and who stands behind it on the right. On a phone the proof side sits below the claim and the perforation runs across. This is the `Claim` component (`apps/web/src/components/ui/Proof.tsx`), used for work history (`EvidencePage.tsx`), applicants (`HiringJobPage.tsx`) and the landing page's example. Everything around it is quiet on purpose.
+
+How far a claim is confirmed is shown by a drawn mark and by words, never by colour alone (`ProofMark`, `TIER_MEANING`):
+
+| Level | Mark | Meaning |
+| --- | --- | --- |
+| `none` | Open dashed box | Not claimed or not shown yet |
+| `said` | Empty box | Only the person says so |
+| `part` | Ticked box | Confirmed in part |
+| `full` | Box ticked twice | Vouched for by someone they worked with |
+
 ## 2. Core Rules
 
-- Mobile-first PWA composition.
-- Progressive disclosure.
-- Honest loading.
-- Actionable empty states.
-- Error recovery.
-- Consistent keyboard/focus behavior.
-- Dark mode first-class.
-- Motion communicates state.
-- No critical information encoded only through color.
+- Progressive disclosure, honest loading, actionable empty states, error recovery, consistent keyboard and focus behaviour.
+- Motion only answers something the person did. A page does not animate when it opens; the only repeating motion is the spinner on a busy button.
+- No critical information is encoded only through colour.
+- Rows and ruled sections, not cards. A bordered box means one thing: a form, a dialog or a tear-off record.
+- One primary button in a region.
+- Sentence case everywhere. Buttons say what happens ("Publish job", not "Submit"). Errors say what went wrong and what to do.
+- No invented numbers, people or quotes. The landing page shows an example record and says that it is an example.
+- Dark mode is a target and is not built.
 
 ## 3. Design Tokens
 
-Use one generated token source.
+`packages/ui/src/tokens.ts` is the only source. `apps/web/src/styles/tokens.css` repeats the values as custom properties, and `tests/unit/design-token-colors.test.ts` fails when the two differ, when a colour is written anywhere else in the web app's CSS or TypeScript, or when text is set below 12px.
 
-### Base system
-- 4px spacing grid.
-- semantic color roles.
-- typography scale xs–4xl.
-- radii 6/10/16/50%.
-- motion 120/200/320ms as initial tokens.
-- focus tokens independent from brand tokens.
-- z-index layers owned centrally.
+### Colour
 
-### Theme
-The existing Aura token family remains the starting design language, but all raw values must come from token definitions rather than feature code.
+The palette comes from carbon-copy work forms. Each colour has one job.
+
+| Role | Token | Used for |
+| --- | --- | --- |
+| Navy ink | `ink.strong`, `ink.base`, `ink.muted` | Text, in three strengths |
+| Biro blue | `action.*` | What a person can do, and what has been confirmed |
+| Pink copy sheet | `surface.rail`, `surface.railActive` | Navigation, and nothing else |
+| Canary | `flag.*` | Something is waiting on the person reading. Nothing else is yellow |
+| Red | `danger.*` | Errors and actions that cannot be undone |
+| White and pale blue-grey | `surface.page`, `surface.inset` | The page, and areas set back from it |
+| Lines | `line.soft`, `line.control` | Rules between rows; edges of fields and buttons (at least 3:1) |
+
+Green is not used. In this product "confirmed" is ink and a tick, not a traffic light.
+
+### Type
+
+One family, Archivo (variable width and weight, SIL Open Font License, served from `apps/web/public/fonts`). Headings use its wider cut and tab labels its narrower one, so the family does the work a second typeface would. Six sizes, 13px to 30px. Body text is 16px; line length is capped for reading.
+
+### Space, shape, layers and motion
+
+- Space: 4, 8, 16, 24, 32, 48 and 72px.
+- Corners: 3px on controls, 6px on things that float (`radius.control`, `radius.panel`). There are no pills.
+- Layers: tabs, header, menu, dialog, palette, skip link (`zIndex`).
+- Motion: 120ms and 200ms; `prefers-reduced-motion` removes both (`styles/base.css`).
 
 ## 4. Component Architecture
 
-Atoms → Molecules → Organisms → Templates → Feature pages.
+Promotion rule: a component stays feature-local until a second meaningful reuse.
 
-Promotion rule:
-A component stays feature-local until second meaningful reuse.
+| File in `apps/web/src/components/ui` | What it holds |
+| --- | --- |
+| `Page.tsx` | Page frame and heading, ruled sections, rows and fact lists |
+| `Button.tsx` | Buttons and links that look like buttons, with a busy state |
+| `Field.tsx` | Label, control, hint and error, tied together for screen readers |
+| `Feedback.tsx` | Notices, loading, empty and failed-to-load states |
+| `Modal.tsx` | Dialog with focus trap, Escape and focus return |
+| `Proof.tsx` | `Claim`, `ProofMark` and the words for each level |
+| `Status.tsx` | One word per application or job status, the same on both sides; an offer is flagged in canary because it waits on the candidate |
+| `Icons.tsx` | The icons used by navigation and controls; none is decorative |
+
+Styles are plain CSS in `apps/web/src/styles`: `tokens.css` (values), `base.css` (elements), `shell.css` (the frame and navigation), `ui.css` (shared components) and `pages.css` (what only one page needs).
 
 ## 5. Canonical States
+
+This is the required vocabulary; not every screen has been checked against every state. `SYNCING` is not built, because nothing is changed offline. `OFFLINE` is a bar under the header (`Layout.tsx`); `RESTRICTED` limits navigation to the dashboard and profile (`navigation.ts`).
 
 ```text
 IDLE
@@ -99,7 +138,7 @@ Define interaction behavior for:
 
 ## 7. Accessibility
 
-Target WCAG 2.2 AA.
+Target WCAG 2.2 AA. Automated checks: `tests/e2e/accessibility*.spec.ts`. No manual audit with assistive technology is recorded.
 
 Required:
 - keyboard navigation;
@@ -116,16 +155,17 @@ Required:
 
 ## 8. Responsive Behavior
 
-### Mobile
-Bottom navigation, bottom sheets, stacked cards, compact action bars.
-
-### Tablet
-Adaptive two-pane layouts where content warrants.
-
-### Desktop
-Sidebar navigation, denser tables, multi-column dashboards.
-
 Do not simply scale a desktop layout down.
+
+| | Below 1024px | From 1024px |
+| --- | --- | --- |
+| Signed in | One-row top bar (56px) with the bell and a menu that lists every destination, and a tab bar at the bottom with the main ones. The tab bar is left out when the window is 480px high or less | A 236px rail: main destinations, the rest, then the account menu. "Go to page" (Ctrl K) opens the page finder |
+| Signed out | One-row top bar and menu | One top bar |
+
+- Records put their proof beside the claim from 768px and below it on narrower screens.
+- Every page works at 320px, and at 200% zoom, without sideways scrolling (`tests/e2e/responsive.spec.ts`).
+- The main destinations depend on the role: `destinationsFor` in `apps/web/src/components/navigation.ts`.
+- Bottom sheets remain a target; dialogs are used instead.
 
 ## 9. Core Screen Families
 

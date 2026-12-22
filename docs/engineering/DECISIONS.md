@@ -1,6 +1,6 @@
 # Architecture decision records
 
-> **Status.** As-built decisions (ADR-015, ADR-016), the decisions the owner delegated on 2026-11-26 (ADR-017 to ADR-029), the free-tier service picks (ADR-030 and ADR-031, 2026-11-27) and the slice decisions ADR-032 to ADR-034 (2026-11-27). ADR-035 to ADR-049 record subsequent decisions; the review below remains a dated 2026-11-30 snapshot and does not review later ADRs. ADR-015 is ratified by ADR-017. The [ADR review of 2026-11-30](#adr-review-2026-11-30) at the end of this file says which records are still accurate against the code at `466ba74`; where an ADR's own text and the review differ, the review is newer.
+> **Status.** As-built decisions (ADR-015, ADR-016), the decisions the owner delegated on 2026-11-26 (ADR-017 to ADR-029), the free-tier service picks (ADR-030 and ADR-031, 2026-11-27) and the slice decisions ADR-032 to ADR-034 (2026-11-27). ADR-035 to ADR-050 record subsequent decisions; the review below remains a dated 2026-11-30 snapshot and does not review later ADRs. ADR-015 is ratified by ADR-017. The [ADR review of 2026-11-30](#adr-review-2026-11-30) at the end of this file says which records are still accurate against the code at `466ba74`; where an ADR's own text and the review differ, the review is newer.
 >
 > **What this file holds.** Decisions about built behaviour. `ARCHITECTURE.md` holds the decision register; this file keeps the full ADR text.
 >
@@ -657,6 +657,18 @@ On 2026-11-26 the owner delegated every open decision in this repository to Clau
 - **Verification / evidence:** This is a documentation and architecture-direction decision. Current implementation evidence is in [ARCHITECTURE.md](../ARCHITECTURE.md), [DATABASE.md](DATABASE.md), and [OPERATIONS.md](../quality/OPERATIONS.md). No tests or runtime checks were run for this decision.
 - **Revisit when:** a module has an independently measured scaling/deployment need, a separate team owns its lifecycle, the single-writer constraint approaches an operational limit, or the worker/database topology cannot meet an agreed reliability requirement. Record measurements and migration/rollback strategy before proposing extraction.
 
+### ADR-050 — Replace the web frontend with a new design built from the product requirements
+
+- **Status:** IMPLEMENTED 2026-12-22 at the owner's request: remove the existing interface completely, use the project only for its product requirements, and do not take any design from the old one.
+- **Context:** The old interface had grown screen by screen (GAP-066, GAP-239) and the owner did not want it refreshed. The backend, API contracts, database, authentication and business rules were to stay as they were.
+- **Decision:**
+  1. All old pages, layout, components, styles, illustrations and tokens were deleted. The logic that talks to the API stayed: `apps/web/src/lib`, the page-title hook, the service worker and the route table in `App.tsx`.
+  2. The new design rests on one idea, a claim with its proof beside it, described in [UI_UX_DESIGN_SYSTEM.md](../experience/UI_UX_DESIGN_SYSTEM.md#the-idea-claim-and-proof).
+  3. Navigation is a rail from 1024 px and a tab bar with a menu below it, instead of one header row at every width.
+  4. Plain CSS over design tokens. No new dependency. The Archivo typeface is served from the app itself (SIL Open Font License, text in `apps/web/public/fonts/archivo-OFL.txt`), so the content security policy is unchanged and no page calls a font service.
+- **Consequences:** Every route, guard, API call and automated-test hook is kept, so the browser suite checks the new interface against the old behaviour. Assertions that described only the old look were changed, not removed. The illustrations and the test that covered them are gone. Documents dated before this decision, and the snapshots in `docs/mindmap`, name components that no longer exist.
+- **Not included:** dark mode, any feature that was not in the app before, and any change to `apps/api`, `packages/domain`, `packages/contracts` or the database.
+
 ## ADR review (2026-11-30)
 
 A documentation audit re-read every ADR against the code at `main` `466ba74` (merge of PR #154). Nothing above was rewritten; this section records what each decision's status is now. Labels: **Valid** (text and code agree), **Valid, text stale** (the decision holds but a sentence in it is no longer true), **Open** (accepted but not yet built), **Proposed**. Gaps are in [`governance/GAP_REGISTER.md`](../governance/GAP_REGISTER.md).
@@ -684,6 +696,6 @@ A documentation audit re-read every ADR against the code at `main` `466ba74` (me
 
 **Decisions recorded elsewhere.**
 
-- **Numbering collision (conflict C-13, open).** `ARCHITECTURE.md` §26 uses ADR-001 to ADR-011 for the implemented system and `SSOT.md` uses ADR-001 to ADR-013 for intent, with different meanings (for example, ARCHITECTURE ADR-001 is the Fastify monolith, SSOT ADR-001 is Supabase Auth). Until the owner picks a scheme, cite those numbers with their file ("ARCHITECTURE ADR-004", "SSOT ADR-004"). New ADRs continue from ADR-050 in this file (ADR-035 to ADR-049 are recorded above).
+- **Numbering collision (conflict C-13, open).** `ARCHITECTURE.md` §26 uses ADR-001 to ADR-011 for the implemented system and `SSOT.md` uses ADR-001 to ADR-013 for intent, with different meanings (for example, ARCHITECTURE ADR-001 is the Fastify monolith, SSOT ADR-001 is Supabase Auth). Until the owner picks a scheme, cite those numbers with their file ("ARCHITECTURE ADR-004", "SSOT ADR-004"). New ADRs continue from ADR-051 in this file (ADR-035 to ADR-050 are recorded above).
 - **SSOT intent overridden by accepted ADRs.** SSOT ADR-001 (Supabase Auth), ADR-005 (Stripe demo stubs) and ADR-009 / Amendment A.3 (Supabase Queues and Edge Functions) are contradicted by ADR-017, ADR-019 and TPD-06. The SSOT text is unchanged because amending it needs the owner.
 - **TPD-01 to TPD-10** are recorded as "Decided" only in [`product/TRANSFORMATION_PLAN.md`](../product/TRANSFORMATION_PLAN.md) §16, although code follows them (TPD-04 is `apps/api/src/parked.ts`; TPD-05 is why new stores read SQL). They were decided under the owner's delegated authority on 2026-11-26 and are cited here as decisions of record; TPD-10 is a recommendation only.

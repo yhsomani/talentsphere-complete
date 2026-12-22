@@ -969,7 +969,7 @@ Rules:
 
 _Former file: `PRODUCT_BLUEPRINT/03_EXPERIENCE/02_DESIGN_SYSTEM.md`._
 
-Status: intended design. The as-built input is `packages/ui/src/tokens.ts` (colors, spacing, typography, motion, breakpoints) and the primitives in `apps/web/src/components/ui/` (Badge, Button, Card, EmptyState, Field, Icons, Input, LoadError, Modal, Notice, PageHeader, StatusPill, VerificationSeal). Those files are inputs: where this document differs, this document is the target and the difference is listed in section 2.4. Nothing here claims that a component exists beyond that list.
+Status: intended design. The as-built input is `packages/ui/src/tokens.ts` (colors, spacing, typography, motion, breakpoints) and the primitives in `apps/web/src/components/ui/` (`Button`, `Feedback`, `Field`, `Icons`, `Modal`, `Page`, `Proof`, `Status`). The interface was rebuilt on 2026-12-22 (ADR-050), after this document was written: where the text below says "as-built" about a component, colour, typeface or radius, it means the interface before that date, and the current one is described in [UI_UX_DESIGN_SYSTEM.md](../experience/UI_UX_DESIGN_SYSTEM.md). Those files are inputs: where this document differs, this document is the target and the difference is listed in section 2.4. Nothing here claims that a component exists beyond that list.
 
 Rule ids use area code `DSY` (`NFR-DSY-nnn`). Component ids use `CMP-<Name>`. Contrast ratios quoted in this file were computed with the WCAG 2.2 relative-luminance formula against the stated background; they are not estimates.
 
