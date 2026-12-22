@@ -258,6 +258,7 @@ describe('Dispatch kind drift guard (server.ts ↔ DISPATCH_EVENT_KINDS)', () =>
     'apps/api/src/search-routes.ts',
     'apps/api/src/message-routes.ts',
     'apps/api/src/moderation-routes.ts',
+    'apps/api/src/work-history-routes.ts',
   ]
     .map((file) => fs.readFileSync(path.join(repoRoot, file), 'utf8'))
     .join('\n');
@@ -267,9 +268,11 @@ describe('Dispatch kind drift guard (server.ts ↔ DISPATCH_EVENT_KINDS)', () =>
     ...[...stripeBillingSource.matchAll(/await deps\.dispatchJob\(\{\s*type: '([^']+)'/g)].map(
       (m) => m[1]
     ),
-    ...[...serverSource.matchAll(/await storage\.jobs\.enqueue\(\{\s*kind: '([^']+)'/g)].map(
-      (m) => m[1]
-    ),
+    ...[
+      ...`${serverSource}\n${routeModuleSource}`.matchAll(
+        /await storage\.jobs\.enqueue\(\{\s*kind: '([^']+)'/g
+      ),
+    ].map((m) => m[1]),
   ];
 
   it('the legacy fire-and-forget array is fully replaced', () => {
