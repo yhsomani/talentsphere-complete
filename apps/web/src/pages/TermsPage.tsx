@@ -30,7 +30,7 @@ export const TermsPage: React.FC = () => {
         >
           <Badge variant="neutral">Legal Agreement</Badge>
           <span style={{ fontSize: '0.8125rem', color: colors.neutral[600] }}>
-            Effective Date: September 25, 2026 &bull; Version 3.1
+            Draft of December 22, 2026
           </span>
         </div>
         <h1
@@ -62,8 +62,8 @@ export const TermsPage: React.FC = () => {
           resolution clause. They are not yet a final agreement.
         </div>
         <p style={{ fontSize: '1.0625rem', color: colors.neutral[600], lineHeight: 1.6 }}>
-          These terms govern your access to TalentSphere, candidate credential verification,
-          proctored skill assessments, and employer interactions.
+          These terms govern your access to TalentSphere, work history and evidence checks, coding
+          challenges, and employer interactions.
         </p>
       </div>
 
@@ -83,11 +83,9 @@ export const TermsPage: React.FC = () => {
           <p
             style={{ margin: 0, fontSize: '0.875rem', color: colors.neutral[700], lineHeight: 1.6 }}
           >
-            TalentSphere is built on cryptographic proof and factual verification. Submitting
-            fraudulent work history, fabricating manager references via disposable emails, or
-            utilizing unauthorized proxy solvers during proctored assessments constitutes a material
-            breach resulting in immediate and permanent revocation of all verified badges and
-            account termination.
+            Employers rely on what you submit here. Submitting fraudulent work history, fabricating
+            manager references, or submitting challenge code that someone else wrote for you is a
+            material breach of these terms. A moderator can suspend or ban the account.
           </p>
         </CardContent>
       </Card>
@@ -106,10 +104,10 @@ export const TermsPage: React.FC = () => {
             1. Acceptance of Terms
           </h2>
           <p style={{ fontSize: '0.9375rem', color: colors.neutral[700], lineHeight: 1.6 }}>
-            By registering for an account, submitting work history evidence, participating in
-            proctored assessments, or subscribing to employer hiring tools on TalentSphere
-            (&ldquo;Platform&rdquo;), you agree to be bound by these Terms of Service. If you do not
-            agree to these terms, you must not access or use the Platform.
+            By registering for an account, submitting work history evidence, submitting coding
+            challenges, or using employer hiring tools on TalentSphere (&ldquo;Platform&rdquo;), you
+            agree to be bound by these Terms of Service. If you do not agree to these terms, you
+            must not access or use the Platform.
           </p>
         </section>
 
@@ -170,7 +168,7 @@ export const TermsPage: React.FC = () => {
               marginBottom: spacing.xs,
             }}
           >
-            3. Proctored Assessment Conduct & Academic Honesty
+            3. Coding Challenge Conduct & Academic Honesty
           </h2>
           <p
             style={{
@@ -180,8 +178,8 @@ export const TermsPage: React.FC = () => {
               marginBottom: spacing.sm,
             }}
           >
-            TalentSphere assessments evaluate real-world engineering competence under controlled
-            sandbox environments:
+            Coding challenges are not supervised. Submitted code is saved as unverified evidence; it
+            is not run or scored yet. When you submit a solution:
           </p>
           <ul
             style={{
@@ -193,17 +191,16 @@ export const TermsPage: React.FC = () => {
             }}
           >
             <li>
-              <strong>Sole Authorship:</strong> All code submitted during an assessment session must
-              be authored solely by you during the allocated timeframe.
+              <strong>Sole Authorship:</strong> All code you submit to a challenge must be authored
+              solely by you.
             </li>
             <li>
-              <strong>Anti-Cheating Mechanisms:</strong> The platform logs keystroke frequency,
-              browser tab focus transitions, and sandbox execution logs to ensure session validity.
+              <strong>No Monitoring:</strong> The platform does not record your keystrokes, your
+              screen, your camera, or whether you switch browser tabs.
             </li>
             <li>
               <strong>Prohibition of AI Proxy Agents:</strong> Use of automated agents or external
-              humans answering questions on your behalf during proctored challenges is strictly
-              forbidden.
+              humans answering challenges on your behalf is strictly forbidden.
             </li>
           </ul>
         </section>
@@ -264,13 +261,12 @@ export const TermsPage: React.FC = () => {
               marginBottom: spacing.xs,
             }}
           >
-            5. Subscriptions, Invoicing, and Refund Policy
+            5. Price
           </h2>
           <p style={{ fontSize: '0.9375rem', color: colors.neutral[700], lineHeight: 1.6 }}>
-            Subscription fees for Candidate Pro and Recruiter tiers are billed in advance on a
-            monthly or annual basis as selected at checkout. Paid fees are non-refundable except
-            where required by law. Cancellations take effect at the conclusion of the then-current
-            billing period, with access maintained through the end of that period.
+            TalentSphere is free during the early-access pilot. There are no paid plans, and no
+            payment card is collected. Billing, cancellation and refund terms will be added here
+            before any paid plan is offered.
           </p>
         </section>
 
@@ -286,11 +282,13 @@ export const TermsPage: React.FC = () => {
             6. Limitation of Liability & Warranties
           </h2>
           <p style={{ fontSize: '0.9375rem', color: colors.neutral[700], lineHeight: 1.6 }}>
-            TalentSphere provides the platform and evidence verification &ldquo;as is&rdquo;. While
-            we employ rigorous cryptographic and human-in-the-loop verification methodologies,
-            TalentSphere does not guarantee specific employment outcomes, hiring offers, or
-            candidate job performance. To the maximum extent permitted by applicable law,
-            TalentSphere shall not be liable for indirect, incidental, or consequential damages.
+            TalentSphere provides the platform and evidence verification &ldquo;as is&rdquo;. A
+            verified work history record means only that the checks shown on it were completed, such
+            as a code confirmed from a work email address or an answer from a referee. TalentSphere
+            does not guarantee the accuracy of what members submit, specific employment outcomes,
+            hiring offers, or candidate job performance. To the maximum extent permitted by
+            applicable law, TalentSphere shall not be liable for indirect, incidental, or
+            consequential damages.
           </p>
         </section>
 
