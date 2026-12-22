@@ -25,7 +25,7 @@ pooling cannot be assumed compatible with this session-scoped lease.
 | [saved-search-store.ts](../../apps/api/src/storage/saved-search-store.ts) | `saved_searches` owned by user | Owner-scoped CRUD |
 | [job-alert-store.ts](../../apps/api/src/storage/job-alert-store.ts) | `job_alerts` joins user, saved search and job | Alerts from one publish are inserted in one statement; an alert whose saved search was deleted meanwhile is skipped. Owner-scoped list and mark-read; erasure deletes the owner's rows |
 | [career-goal-store.ts](../../apps/api/src/storage/career-goal-store.ts) | `career_goals`, one per user (00066) | SQL is the source of truth (no read model, TPD-05). Owner-scoped get, set (replace keeps when it was first set) and clear; erasure deletes the row |
-| [file-store.ts](../../apps/api/src/storage/file-store.ts) | `files` owned by user (cascade on account delete) | Metadata only; the bytes are in the `ObjectStore` under `storage_key`. Erasure deletes the rows and then the objects (ADR-020) |
+| [file-store.ts](../../apps/api/src/storage/file-store.ts) | `files` owned by user (cascade on account delete) | Metadata only; the bytes are in the `ObjectStore` under `storage_key`. Erasure deletes each stored object first and its row only once that worked, so a failed delete keeps the key and is retried (GAP-230, ADR-045) |
 | [password-reset-store.ts](../../apps/api/src/storage/password-reset-store.ts) | `password_reset_tokens` owned by user (cascade on account delete) | Only token hashes. `claim` marks a token used in one statement, so a link works once; erasure deletes the rows (ADR-019) |
 | [saved-job-store.ts](../../apps/api/src/storage/saved-job-store.ts) | `saved_jobs` joins user/job | Database uniqueness prevents duplicate bookmarks |
 | [application-draft-store.ts](../../apps/api/src/storage/application-draft-store.ts) | `application_drafts`, `application_draft_versions` keyed by candidate profile and job | Draft write and version snapshot in one transaction; a stale `previousVersion` is a `CONFLICT`. The `resume_id` foreign key was dropped (00056) while resumes were in memory; resumes are durable since ADR-038 but the key is not restored (existing draft rows are unchecked), so the API's ownership check stays the guard |
@@ -276,7 +276,7 @@ impact, verification, release ordering and a rollback or forward-fix plan.
 
 The runner deliberately refuses hosted Supabase. A manual ordered adapter exists
 in [HOSTED_SUPABASE.md](HOSTED_SUPABASE.md), including aliases,
-00054 and a Data API lockdown. That file records the state applied on 2026-10-23 (00001-00054, aliases, lockdown,
+00054 and a Data API lockdown. That file records the state applied on 2026-10-23 (00001-00055, aliases, lockdown,
 `schema_migrations` ledger; all tables empty), not a freshly observed state. Follow the
 [hosted gate](#hosted-supabase-migration-gate-and-dependency-audit) before any live action. Never
 create synthetic platform Auth users or replace hosted `auth.uid()`/`auth.jwt()`
@@ -394,9 +394,10 @@ organization alias views, migrations 00002–00053, migration 00054 to repoint
 foreign keys, then Data API lockdown and exact checksum ledger recording.
 This supersedes the older statement that no hosted path exists. It does not
 establish that the complete sequence has run or is safe on populated data.
-The hosted README records a historical partial application through 00038;
-older audit reports describe an earlier empty project. Neither is a current
-observation. This documentation pass made no live connection.
+HOSTED_SUPABASE.md records 00001–00055 as applied on 2026-10-23 (00001–00038 by an
+earlier session whose SQL was not re-read) and does not record 00056–00068 as
+applied (GAP-021); older audit reports describe an earlier empty project. Neither is
+a current observation. This documentation pass made no live connection.
 
 The named historical target is `talentsphere-production`, project
 `qidckctwrkxyiwworchd`, Mumbai (`ap-south-1`). Validate the intended target and

@@ -347,7 +347,9 @@ and stores unverified evidence with `executed:false`. Interview
 execution is also simulated and refused in staging/production. Course completion
 evidence starts `unverified` (C-20, commit `bbeb331`); per ADR-023 only a graded
 assessment may raise it. AI chat enforces a free quota, but the separate assistant query
-scaffold skips it; saved consent is not universally enforced. These are open gaps.
+scaffold skips it (an open gap; only the shared `ai` request budget covers it). The career
+assistant reads the person's skills only with their saved AI-data consent (GAP-251); the
+scaffold reads no profile data.
 
 ## 21. Observability and operations
 
@@ -408,8 +410,9 @@ flowchart TB
 `compose.supabase.yaml` replaces `db` with a hosted Supabase connection, and
 `deploy/coolify/` holds a Coolify variant of the same three services. Since
 ADR-039 both compose files also run a `clamav` service and keep uploads on a
-`files_data` volume (or S3); that volume is not in `backup.sh`. Log rotation
-and backups are covered by GAP-101 and GAP-102.
+`files_data` volume (or S3). `backup.sh` archives that volume with the database when
+`FILE_STORAGE=local` (GAP-209); no backup or restore has run on the host yet (GAP-101).
+Log rotation is covered by GAP-102.
 
 ## 24. Risks and unresolved decisions
 

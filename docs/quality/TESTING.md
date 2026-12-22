@@ -2,11 +2,11 @@
 
 ## Evidence status (read first)
 
-Every numeric run record below is a dated snapshot of the commit it names. The latest measured full local suite is the 2026-12-21 throwaway-copy run at main `dd1a8cb` (below), which the regenerated mind map records; the earlier 2026-12-21 run at `8a17cd2` and the `e2fac96` run (2026-12-09) are kept as history. Neither is a measurement of a later main. Current main is `dd1a8cb9c84b5f411b0fed4879617fe42a18b99d` (merge of PR #400, 2026-12-21). For that SHA, main CI [50730490377](https://github.com/yhsomani/talentsphere-complete/actions/runs/50730490377), documentation governance [50730490447](https://github.com/yhsomani/talentsphere-complete/actions/runs/50730490447) and agent governance [50730490392](https://github.com/yhsomani/talentsphere-complete/actions/runs/50730490392) completed successfully (read 2026-12-21). Earlier record kept for provenance: at `390108594` (PR #396, 2026-12-20) main CI [50666583295](https://github.com/yhsomani/talentsphere-complete/actions/runs/50666583295) was in progress when recorded, and documentation governance [50666583326](https://github.com/yhsomani/talentsphere-complete/actions/runs/50666583326) and agent governance [50666583323](https://github.com/yhsomani/talentsphere-complete/actions/runs/50666583323) had passed. A passing governance workflow does not prove staging, live-provider delivery, restore capability, every user journey or production readiness.
+Every numeric run record below is a dated snapshot of the commit it names. The latest measured full local suite is the 2026-12-21 throwaway-copy run at main `dd1a8cb` (below), which the regenerated mind map records; the earlier 2026-12-21 run at `8a17cd2` and the `e2fac96` run (2026-12-09) are kept as history. Neither is a measurement of a later main. When this record was written, main was `dd1a8cb9c84b5f411b0fed4879617fe42a18b99d` (merge of PR #400, 2026-12-21); later merges have moved it. For that SHA, main CI [50730490377](https://github.com/yhsomani/talentsphere-complete/actions/runs/50730490377), documentation governance [50730490447](https://github.com/yhsomani/talentsphere-complete/actions/runs/50730490447) and agent governance [50730490392](https://github.com/yhsomani/talentsphere-complete/actions/runs/50730490392) completed successfully (read 2026-12-21). Earlier record kept for provenance: at `390108594` (PR #396, 2026-12-20) main CI [50666583295](https://github.com/yhsomani/talentsphere-complete/actions/runs/50666583295) was in progress when recorded and later failed in its end-to-end step (read 2026-12-21; cause not determined), and documentation governance [50666583326](https://github.com/yhsomani/talentsphere-complete/actions/runs/50666583326) and agent governance [50666583323](https://github.com/yhsomani/talentsphere-complete/actions/runs/50666583323) had passed. A passing governance workflow does not prove staging, live-provider delivery, restore capability, every user journey or production readiness.
 
 PR #394 was merged with no submitted GitHub review records. The successful Agent review gate run above is a push-triggered workflow, not a submitted PR review; a review request or successful request-workflow run is not completed independent review evidence. The AI Gateway fallback still requires the repository variable `AI_GATEWAY_MODEL` (issue [#390](https://github.com/yhsomani/talentsphere-complete/issues/390)). The main branch API still reports `protected: false`; issue [#388](https://github.com/yhsomani/talentsphere-complete/issues/388) remains open. A passing workflow does not prove enforced merge protection, staging, live-provider delivery, restore capability, every user journey or production readiness.
 
-Static file counts at `3bf6b67` (2026-12-14, files on disk only; this says nothing about how many tests ran or passed): Vitest 192 files (`tests/unit` 102, `tests/integration` 82, `tests/security` 8), PostgreSQL 35 files, Playwright 75 spec files. The `e2fac96` record below reports 190 Vitest files, 35 PostgreSQL files and 75 Playwright files, so the Vitest file count differs by two; the cause (files added since, or a counting difference) was not investigated.
+Static file counts at `3bf6b67` (2026-12-14, files on disk only; this says nothing about how many tests ran or passed): Vitest 192 files (`tests/unit` 102, `tests/integration` 82, `tests/security` 8), PostgreSQL 35 files, Playwright 75 spec files. The `e2fac96` record below reports 190 Vitest files, 35 PostgreSQL files and 75 Playwright files, so the Vitest file count differs by two; the cause (files added since, or a counting difference) was not investigated. Recounted at `e71face6` (2026-12-22): Vitest 198 files (`tests/unit` 105, `tests/integration` 84, `tests/security` 9), PostgreSQL 36 files, Playwright 79 spec files.
 
 ## Latest measured run (2026-12-21, `main` at `dd1a8cb`, mind-map evidence)
 
@@ -38,7 +38,7 @@ At `main` commit `466ba74` (merge of PR #154), in a throwaway copy of the tracke
 
 Static counts at the same commit (lines matching `it(` or `test(`; the run counts above are what executed): Vitest 163 files (unit 88, integration 69, security 6), PostgreSQL 28 files, Playwright 66 specs. Of the 66 Playwright specs, 33 drive only the API through `request` and never open a page, so "E2E" in this repository includes API-level tests (GAP-080).
 
-**Prerequisite:** run `pnpm build` (or at least `pnpm typecheck`, which emits `dist` through `tsc -b`) before `pnpm test`. Two test files import `packages/domain/dist`, and the integration tests load the API, which imports the built workspace packages (GAP-084). CI satisfies this because typecheck runs first.
+**Prerequisite:** run `pnpm build` (or at least `pnpm typecheck`, which emits `dist` through `tsc -b`) before `pnpm test`. Three integration tests (`privacy-boundaries.test.ts`, `email-budget-race.test.ts`, `work-history-graph.test.ts`) import `packages/domain/dist`, and the integration tests load the API, which imports the built workspace packages (GAP-084). CI satisfies this because typecheck runs first.
 
 Previous run (2026-11-25, `9b3032f`): Vitest 1,572/1,572 in 146 files, PostgreSQL 71/71 in 18 files, Playwright 265/265 in 61 files, node test 5/5.
 
@@ -194,7 +194,7 @@ by this layer. The core career loop now persists to PostgreSQL (ADR-015, see
 
 ## 5. Critical E2E Suites
 
-> **Status (2026-11-30):** these are target suites. No journey is driven to its terminal state in a browser today: `tests/e2e/core-loop.spec.ts` reaches a status change and withdrawal, and offer and hire are checked only at API level. 16 of the 28 registry journeys have no spec (GAP-080, roadmap R-60).
+> **Status (re-checked 2026-12-22 at `e71face6`):** these are target suites, and most journeys are not driven to their terminal state. The exception is J-02, with the hire half of J-03: `tests/e2e/offer-to-hire.spec.ts` takes an application through the pipeline to an offer and then to a hire, or a declined offer, in the browser on both the candidate's and the hiring team's side. `tests/e2e/core-loop.spec.ts` reaches a status change and withdrawal. 32 of the 79 Playwright specs drive only the API and never open a page. The 2026-11-30 count of 16 registry journeys without a spec was not repeated (GAP-080, roadmap R-60).
 
 Candidate:
 `signup → goal → skills → learning → assessment → evidence → job → apply`
@@ -263,7 +263,7 @@ Enforced by `.github/workflows/ci.yml` on every push and pull request, in order 
 7. `node --test scripts/tests/migration-integrity.test.mjs` — migration history guard
 8. Hosted Supabase dependency scan of the migrations (inventory)
 9. `node scripts/check-new-hosted-migrations.mjs` — a migration after 00051 may not reference platform Auth, and a new `SECURITY DEFINER` function needs a `hosted-guard` note. `hosted-supabase-audit.yml` also runs it, but only when migrations change, so it cannot be a required check; this step runs on every change
-10. `bash scripts/check-deploy-compose.sh` — the Oracle, Coolify and Supabase compose files must resolve, publish no database or API host port, and run the API and worker as `talentsphere_app`; the deploy shell scripts must parse. `oracle-staging.yml` runs the same script on `deploy/**` changes only
+10. `bash scripts/check-deploy-compose.sh` — the Oracle, Coolify and Supabase compose files must resolve and publish no database or API host port; in the Oracle and Coolify files the API and worker must also connect as `talentsphere_app` (the Supabase file takes `DATABASE_URL` from the environment, so its role is not checked); the deploy shell scripts must parse. `oracle-staging.yml` runs the same script on `deploy/**` changes only
 11. `node scripts/migrate.mjs` twice on a clean PostgreSQL service — the second run must report "Already up to date"
 12. `node scripts/release-preflight.mjs --mode=schema` — schema and migration ledger after upgrade
 13. `pnpm test:pg` — persistence tests on real PostgreSQL
@@ -271,7 +271,7 @@ Enforced by `.github/workflows/ci.yml` on every push and pull request, in order 
 15. `pnpm test:e2e` — E2E, accessibility and performance (Chromium only)
 16. Upload Playwright artifacts on failure, and the performance baseline on every run
 
-A second job in the same workflow, `Dependency audit`, runs `pnpm audit --prod --audit-level=high` and fails on a high or critical advisory in a production dependency (the workflow lists 16 verify steps plus this job).
+A second job in the same workflow, `Dependency audit`, runs `pnpm audit --prod --audit-level=high` and fails on a high or critical advisory in a production dependency. It is separate from the numbered steps above, which all belong to the `Verify` job.
 
 Concurrency: a newer push to the same pull request cancels the older run. A push to `main` runs in its own group per commit and is never cancelled by a later merge. A pull-request title or body edit that does not change the base runs in its own group, so its skipped run cannot cancel the CI run of the head it describes. That skipped run still completes, and `agent-review-gate.yml` still reports a skipped CI conclusion as a failure for that head, so editing a pull request description after opening it can still fail the gate until the gate is changed to ignore skipped CI runs (a review-control change that needs owner approval).
 
@@ -285,8 +285,11 @@ parameters that are part of a published or cross-package signature are
 prefixed rather than removed.
 
 Playwright runs with `retries: 0` and `forbidOnly` in CI: a flaky test is a
-defect (§9), not something to absorb with a retry. Traces upload on failure;
-the performance baseline uploads on every run for later comparison.
+defect (§9), not something to absorb with a retry. No trace is recorded today:
+`playwright.config.ts` sets `trace: 'on-first-retry'`, and there is never a retry.
+The only reporter is `list`, so a failed run uploads what Playwright leaves in
+`test-results/` and no `playwright-report/`. The performance baseline uploads on
+every run for later comparison.
 
 ## 11. Production Verification
 

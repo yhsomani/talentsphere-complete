@@ -7,7 +7,7 @@
 
 ## 1. Identity and coverage rules
 
-The baseline Git tree has 223 tracked files under `docs/`, including 205 Markdown/MDX files, and 242 Markdown files across the complete repository. See [DOCUMENTATION_INVENTORY.md](DOCUMENTATION_INVENTORY.md) for the exact counting method and file-type breakdown. This file registers the principal canonical documents and important non-canonical reference classes; it is not yet a per-file metadata register for all 205 docs Markdown/MDX files.
+The baseline Git tree had 223 tracked files under `docs/`, including 205 Markdown/MDX files, and 242 Markdown files across the complete repository; since the 2026-12-21 removals `docs/` holds only the 205 Markdown files. See [DOCUMENTATION_INVENTORY.md](DOCUMENTATION_INVENTORY.md) for the exact counting method and file-type breakdown. This file registers the principal canonical documents and important non-canonical reference classes; it is not yet a per-file metadata register for all 205 docs Markdown/MDX files.
 
 A repository-relative path is used as a provisional document identity. This avoids creating a new DOC-* namespace: the existing governance rules say proposed DOC-* prefixes are not adopted. If a path is moved, a migration record must preserve the old identity and point to the successor. A path must never be silently reused for a different document.
 

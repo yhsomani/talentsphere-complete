@@ -2,9 +2,9 @@
 
 > **Status.** Living document, created 2026-12-01 by the council audit ([report](reports/COUNCIL_AUDIT_2026-12-01.md)) and updated the same day by council round 2 ([report §14](reports/COUNCIL_AUDIT_2026-12-01.md#14-round-2-code-blockers-re-review-and-re-issued-verdict)). Every diagram describes code on the round-2 branch (base `main` `c880845`), checked by reading the files named under each diagram. Product intent stays in [SSOT](SSOT.md) and the [transformation plan](product/TRANSFORMATION_PLAN.md); what is broken stays in the [gap register](governance/GAP_REGISTER.md).
 >
-> **Currency note (2026-12-14, documentation audit).** The diagrams were last checked against code on 2026-12-01. Later decisions (ADR-041..049: parked modules, the stored maintenance switch, the data export, the hourly privacy sweep, deployed backups of uploaded files) are reflected only where marked *Since …* in the tables; the diagrams themselves were not redrawn. Where this file and the code or a later ADR differ, the code and [DECISIONS.md](engineering/DECISIONS.md) win.
+> **Currency note (2026-12-14, documentation audit).** The diagrams were last checked against code on 2026-12-01. Later decisions (ADR-041..049: parked modules, the stored maintenance switch, the data export, the hourly privacy sweep, deployed backups of uploaded files) are reflected only where marked *Since …* in the tables. On 2026-12-22 the erasure executor, the maintenance switch, the retention rows and the files backup were corrected in the diagrams and tables after re-reading `apps/api/src/server.ts` and `deploy/oracle/backup.sh`; nothing else was redrawn. Where this file and the code or a later ADR differ, the code and [DECISIONS.md](engineering/DECISIONS.md) win.
 >
-> **What this file holds.** One integrated picture of the product: who uses it, what they can do, how a click travels to the database and back, what data goes where, and the lifecycle of each important record. **What it does not hold:** the full generated graph of every route, rule and test (that is the [generated mind map](mindmap/README.md); regenerated at `dd1a8cb` on 2026-12-21 it holds 300 route registrations and 336 exported domain rules, against 301 and 326 when this note was first written), the intended-product maps ([blueprint 10](blueprint/10_MINDMAPS.md)) or per-screen behaviour ([APP_FLOW](experience/APP_FLOW.md)).
+> **What this file holds.** One integrated picture of the product: who uses it, what they can do, how a click travels to the database and back, what data goes where, and the lifecycle of each important record. **What it does not hold:** the full graph of every route, rule and test (that is the [mind map](mindmap/README.md), a frozen snapshot of the code at `e5c598a`, 2026-12-21), the intended-product maps ([blueprint 10](blueprint/10_MINDMAPS.md)) or per-screen behaviour ([APP_FLOW](experience/APP_FLOW.md)).
 
 ## How to read this map
 
@@ -107,14 +107,14 @@ mindmap
       Settings F-15 CURRENT
       Data export CURRENT snapshot labelled partial
       Erasure now or after 14 days ADR-024 CURRENT
-      Scheduled erasure executor T-002 PLANNED
+      Scheduled erasure executor ADR-044 CURRENT
     Money
       Billing F-16 off by default BILLING_MODE
       Stripe Checkout, Portal, webhook CURRENT when enabled
       Prices and launch policy DEFERRED issue 50
     Platform
       Admin console F-17 CURRENT
-      Maintenance switch PREVIEW display only
+      Maintenance switch CURRENT refuses writes GAP-250
       Moderation F-24 CURRENT
       Feature flags F-35 CURRENT
       Behavioural scoring, segmentation PARKED TPD-04
@@ -199,7 +199,7 @@ flowchart LR
   M3 --> SRC["Sourcing, scheduling DEFERRED GAP-051"]
   M4 --> F17["F-17 Admin console CURRENT"]
   F17 --> F17a["Audit log API: admin/audit-logs"]
-  F17 --> F17b["Maintenance switch PREVIEW"]
+  F17 --> F17b["Maintenance switch CURRENT"]
   M4 --> F24["F-24 Moderation CURRENT"]
 ```
 
@@ -317,6 +317,7 @@ flowchart TD
   ER -- "request: API-216" --> GR["14-day cancel window"]
   GR -- "cancel: API-218" --> ST
   GR -- "execute: API-219" --> DEL
+  GR -- "window ends: hourly sweep, ADR-044" --> DEL
 ```
 
 The three audit rows (password changed, password reset, other sessions signed out) are written in the same database transaction as the change and record only the event and the account id (GAP-005). Sign-in attempts are not audited durably (see the council report, finding CA-08).
@@ -397,7 +398,7 @@ flowchart LR
   BK -->|encrypted upload| OBJ
 ```
 
-Boundaries: the API owns every product table; the worker writes only `background_jobs` and its `worker_health` heartbeat; Stripe and Brevo are off unless configured; uploads are scanned by the `clamav` service both compose files now run, and kept on the `files_data` volume or in S3 (ADR-039); a deployed API with no scanner still refuses them. The files volume is not in `backup.sh`. Not present: identity provider, remote AI model, push or SMS, search engine, metrics backend.
+Boundaries: the API owns every product table; the worker writes only `background_jobs` and its `worker_health` heartbeat; Stripe and Brevo are off unless configured; uploads are scanned by the `clamav` service both compose files now run, and kept on the `files_data` volume or in S3 (ADR-039); a deployed API with no scanner still refuses them. With local storage `backup.sh` archives the files volume too (GAP-209). Not present: identity provider, remote AI model, push or SMS, search engine, metrics backend.
 
 Checked against: `docs/ARCHITECTURE.md` §2 to §4, `deploy/oracle/compose.yaml`, `deploy/coolify/compose.yaml`, `deploy/oracle/Dockerfile`, `deploy/oracle/Caddyfile`, `apps/worker/src/index.ts`.
 
@@ -449,15 +450,15 @@ flowchart LR
 
 | Data | Retention today | Deleted by erasure? | Open problem |
 | --- | --- | --- | --- |
-| Account, profile, record, applications, messages | Until the person erases | Yes (ADR-024) | Scheduled executor T-002 not built |
+| Account, profile, record, applications, messages | Until the person erases | Yes (ADR-024; the hourly sweep carries out due requests, ADR-044) | — |
 | `background_jobs` (finished), `revoked_sessions` (expired) | Purged by the API (`purgeOlderThan`, expiry delete) | n/a | — |
-| Password-reset tokens, import batches | Kept indefinitely | Yes for the person | GAP-026 |
+| Password-reset tokens, import batches | Reset tokens: purged a day after expiry. Import batches: unconfirmed ones purged when their review window ends; applied ones kept (hourly sweep, `runRetentionPurge`, ADR-044) | Yes for the person | GAP-026 for the rest |
 | `admin_audit_logs` (including account-security rows) | Kept indefinitely | No: keeps the account id only | GAP-026, retention period not set (owner) |
 | Invoices, billing events | Kept | Hard-deleted | GAP-025 may conflict with accounting law (owner, legal) |
 | Backups | 3 local, daily and weekly off-host | Not purged after erasure | GAP-026 (owner) |
 | Résumés, résumé exports, listed skills, skill graph | Until the person erases (skill graph: until an admin changes it) | Yes, except the skill graph, which holds no personal data | — (made durable by round 2, ADR-038, ADR-040) |
-| Uploaded files | Until the person deletes or erases | Yes (rows and objects) | Files volume not backed up (ADR-039, 2026-12-01). *Since 2026-12-02 `deploy/oracle/backup.sh` also archives it (GAP-209, T-044); restore is not yet drilled.* |
-| Preview modules (search history, maintenance switch, AI usage meter, parked modules) | Process memory only | Lost on restart | GAP-040 residue, see the council report §14. *Since ADR-042 (2026-12-02) the maintenance switch is stored (`SYSTEM_MAINTENANCE` flag) and search history is parked behind `FEATURE_SEARCH_HISTORY`; this row is the 2026-12-01 state for those two.* |
+| Uploaded files | Until the person deletes or erases | Yes (rows and objects) | Backup and restore of the files volume are in `deploy/oracle/backup.sh` and `verify-restore.sh` (GAP-209) but not yet drilled on a host |
+| Preview modules (AI usage meter; parked modules, including search history behind `FEATURE_SEARCH_HISTORY`) | Process memory only | Lost on restart | GAP-040 residue, see the council report §14. The maintenance switch left this row with ADR-042: it is stored as the `SYSTEM_MAINTENANCE` flag |
 
 Checked against: `apps/api/src/storage/core-store.ts` (erasure ops), `billing-store.ts`, `password-reset-store.ts`, `deploy/oracle/backup.sh`, the gap register §2.2.
 
@@ -556,13 +557,13 @@ stateDiagram-v2
 stateDiagram-v2
   [*] --> grace_period: request
   grace_period --> cancelled: person cancels
-  grace_period --> processing: person executes
+  grace_period --> processing: person executes, or hourly sweep after the window
   processing --> completed
   completed --> [*]
   cancelled --> [*]
   note right of grace_period
     14-day window, done by day 30 (ADR-024).
-    The scheduled executor (T-002) is PLANNED.
+    The hourly sweep (ADR-044) runs due requests.
   end note
 ```
 
@@ -626,7 +627,7 @@ flowchart TD
     R6["Database lost while running"] -- BLOCKS --> R7["/ready answers 503;<br/>the compose health check fails"]
     R8["Writer lease lost"] -- "BLOCKS 503: Restart the service" --> R9["API shuts down; compose restarts it"]
     R9 -- RECOVERS --> R2
-    R1 -. "PREVIEW data lost" .-> R5["Search history, maintenance switch,<br/>AI usage meter (only with billing on)"]
+    R1 -. "PREVIEW data lost" .-> R5["Search history (parked),<br/>AI usage meter"]
   end
   subgraph Write["Database error during a write"]
     W1["persist(): BEGIN ... error"] -- "ROLLBACK, Maps untouched" --> W2["500 with request id GAP-063"]
