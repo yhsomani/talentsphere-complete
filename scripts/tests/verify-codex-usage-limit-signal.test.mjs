@@ -1,56 +1,179 @@
 import assert from "node:assert/strict";
+import { execFileSync, spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import test from "node:test";
-import { readFileSync } from "node:fs";
-import { isExactCodexUsageLimitSignal } from "../verify-codex-usage-limit-signal.mjs";
+import { verifyCodexUsageLimitSignal } from "../verify-codex-usage-limit-signal.mjs";
 
 const head = "a".repeat(40);
 const base = "b".repeat(40);
+const other = "c".repeat(40);
+const CODEX = "chatgpt-codex-connector[bot]";
+const ACTIONS = "github-actions[bot]";
+const script = fileURLToPath(new URL("../verify-codex-usage-limit-signal.mjs", import.meta.url));
 const claudeFallbackWorkflow = readFileSync(
   new URL("../../.github/workflows/claude-fallback-review.yml", import.meta.url),
   "utf8",
 );
-const signal = (reviewedHead = head, reviewedBase = base) =>
-  `You have reached your Codex usage limits for code reviews.\nReviewed head: ${reviewedHead}\nReviewed base: ${reviewedBase}`;
 
-const verify = (body, expectedHeadSha = head, expectedBaseSha = base) =>
-  isExactCodexUsageLimitSignal({ body, expectedHeadSha, expectedBaseSha });
+const at = (second) => `2026-12-22T08:43:${String(second).padStart(2, "0")}Z`;
+const comment = (id, login, body, second, updated = second) => ({
+  id,
+  user: { login },
+  body,
+  created_at: at(second),
+  updated_at: at(updated),
+});
+const stateBody = (sha = head, status = "failed") =>
+  `<!-- codex-pull-request-review-summary -->\n<!-- codex-review-state:v1 ${JSON.stringify({
+    code_review: { commit_sha: sha, has_any_findings: true, has_unresolved_findings: true, status },
+    security_review: { commit_sha: null, status: null },
+  })} -->\n\nSummary`;
+const limitText =
+  "You have reached your Codex usage limits for code reviews. You can see your limits in the [Codex usage dashboard](https://chatgpt.com/codex/cloud/settings/usage).";
+const state = (id = 1, second = 54, body = stateBody(), updated = second) =>
+  comment(id, CODEX, body, second, updated);
+const limit = (id = 2, second = 55, body = limitText) => comment(id, CODEX, body, second);
+const request = (id = 3, second = 59, headSha = head, baseSha = base) =>
+  comment(id, ACTIONS, `@codex review <!-- codex-review-request:${headSha}:${baseSha} -->`, second);
 
-test("accepts a usage-limit signal explicitly bound to the exact head and base", () => {
-  assert.equal(verify(signal()), true);
+const verify = (comments, options = {}) =>
+  verifyCodexUsageLimitSignal({
+    comments,
+    expectedHeadSha: head,
+    expectedBaseSha: base,
+    ...options,
+  });
+const accepts = (comments, options) => {
+  const result = verify(comments, options);
+  assert.equal(result.ok, true, result.reason);
+};
+const blocks = (comments, pattern, options) => {
+  const result = verify(comments, options);
+  assert.equal(result.ok, false, "the signal must be blocked");
+  assert.match(result.reason, pattern);
+};
+
+test("accepts the observed order: failed state, limit notice, then request marker", () => {
+  accepts([state(), limit(), request()]);
 });
 
-test("accepts uppercase hexadecimal SHA values after normalization", () => {
-  assert.equal(verify(signal(head.toUpperCase(), base.toUpperCase())), true);
+test("accepts a request marker posted before the limit notice", () => {
+  accepts([state(1, 26), request(2, 27), limit(3, 29)]);
+});
+
+test("accepts the triggering comment when its id is supplied", () => {
+  accepts([state(), limit(), request()], { signalId: "2" });
+});
+
+test("rejects a SHA-less notice that has no Codex review state", () => {
+  blocks([limit(), request()], /no Codex review state/);
 });
 
 test("rejects a stale head or base", () => {
-  assert.equal(verify(signal("c".repeat(40), base)), false);
-  assert.equal(verify(signal(head, "d".repeat(40))), false);
+  blocks([state(1, 54, stateBody(other)), limit(), request()], /different head/);
+  blocks([state(), limit(), request()], /request marker/, { expectedBaseSha: other });
+  blocks([state(), limit(), request(3, 59, other)], /request marker/);
 });
 
-test("rejects the observed SHA-less usage-limit notice", () => {
-  assert.equal(
-    verify(
-      "You have reached your Codex usage limits for code reviews. You can see your limits in the usage dashboard."
-    ),
-    false
+test("uses only the newest Codex state", () => {
+  blocks([state(), limit(), state(4, 56, stateBody(other)), request()], /different head/);
+  blocks([state(), limit(), state(4, 56, stateBody(head, "completed")), request()], /not failed/);
+});
+
+test("rejects a limit notice older than the state for this head", () => {
+  blocks([limit(1, 10), state(2, 54), request()], /older than/);
+  blocks([state(1, 5, stateBody(), 54), limit(2, 10), request()], /older than/);
+});
+
+test("accepts the newer notice after Codex edits its state in place", () => {
+  const comments = [state(1, 5, stateBody(), 41), limit(2, 10), limit(3, 43), request()];
+  accepts(comments);
+  blocks(comments, /older than/, { signalId: 2 });
+});
+
+test("rejects a review that has not failed", () => {
+  for (const status of ["completed", "in_progress", null]) {
+    blocks([state(1, 54, stateBody(head, status)), limit(), request()], /not failed/);
+  }
+});
+
+test("rejects malformed or ambiguous state", () => {
+  blocks(
+    [state(1, 54, "<!-- codex-review-state:v1 {broken} -->"), limit(), request()],
+    /not readable/,
   );
-  assert.equal(verify(`You have reached your Codex usage limits.\nReviewed head: ${head}`), false);
+  blocks([state(1, 54, stateBody() + stateBody(other)), limit(), request()], /not readable/);
+  blocks([state(1, 54, stateBody("a".repeat(39))), limit(), request()], /different head/);
+  blocks([{ ...state(), updated_at: "soon" }, limit(), request()], /not readable/);
+  blocks([state(), { ...limit(), created_at: undefined }, request()], /older than/);
 });
 
 test("rejects malformed SHA values", () => {
-  assert.equal(verify(signal("a".repeat(39), base)), false);
-  assert.equal(verify(signal(head, "b".repeat(41))), false);
-  assert.equal(verify(signal(), "not-a-sha", base), false);
+  blocks([state(), limit(), request()], /40-character/, { expectedHeadSha: "not-a-sha" });
+  blocks([state(), limit(), request()], /40-character/, { expectedBaseSha: undefined });
+});
+
+test("trusts only the Codex and GitHub Actions accounts", () => {
+  blocks([{ ...state(), user: { login: "someone" } }, limit(), request()], /no Codex review state/);
+  blocks([state(), { ...limit(), user: { login: "someone" } }, request()], /no Codex usage-limit/);
+  blocks([state(), limit(), { ...request(), user: { login: "someone" } }], /request marker/);
+});
+
+test("rejects silence and a trigger comment that is not a limit notice", () => {
+  blocks([state(), request()], /no Codex usage-limit/);
+  blocks([state(), limit(), request()], /no Codex usage-limit/, { signalId: 3 });
+  blocks([state(), limit(), request()], /no Codex usage-limit/, { signalId: "x" });
+  blocks([], /request marker|no Codex/);
+  blocks(null, /comments/);
+});
+
+test("a notice that names revisions must name exactly this head and base", () => {
+  const named = (h, b) => `${limitText}\nReviewed head: ${h}\nReviewed base: ${b}`;
+  accepts([limit(2, 55, named(head, base)), request()]);
+  accepts([limit(2, 55, named(head.toUpperCase(), base)), request()]);
+  // A matching state must not rescue a notice that names something else.
+  blocks([state(), limit(2, 55, named(other, base)), request()], /names a different/);
+  blocks([state(), limit(2, 55, `${limitText}\nReviewed head: ${head}`), request()], /names a/);
 });
 
 test("rejects duplicate or conflicting revision lines", () => {
-  assert.equal(verify(`${signal()}\nReviewed head: ${"c".repeat(40)}`), false);
-  assert.equal(verify(`${signal()}\nReviewed base: ${"d".repeat(40)}`), false);
+  const body = `${limitText}\nReviewed head: ${head}\nReviewed base: ${base}\nReviewed head: ${other}`;
+  blocks([state(), limit(2, 55, body), request()], /names a different/);
 });
 
-test("rejects comments that do not report a Codex usage limit", () => {
-  assert.equal(verify(`Reviewed head: ${head}\nReviewed base: ${base}`), false);
+test("the command exits 0 only for an accepted signal", () => {
+  const dir = mkdtempSync(join(tmpdir(), "codex-signal-"));
+  try {
+    const file = join(dir, "comments.json");
+    const env = {
+      ...process.env,
+      PR_COMMENTS_FILE: file,
+      EXPECTED_HEAD_SHA: head,
+      EXPECTED_BASE_SHA: base,
+      CODEX_SIGNAL_ID: "",
+    };
+    writeFileSync(file, JSON.stringify([state(), limit(), request()]));
+    assert.match(execFileSync(process.execPath, [script], { env, encoding: "utf8" }), /^Accepted: /);
+    // A symlinked path must still run the check, not exit 0 without a verdict.
+    const link = join(dir, "linked.mjs");
+    symlinkSync(script, link);
+    assert.match(execFileSync(process.execPath, [link], { env, encoding: "utf8" }), /^Accepted: /);
+
+    writeFileSync(file, JSON.stringify([limit(), request()]));
+    const blocked = spawnSync(process.execPath, [script], { env, encoding: "utf8" });
+    assert.equal(blocked.status, 1);
+    assert.match(blocked.stdout, /no Codex review state/);
+
+    writeFileSync(file, "not json");
+    assert.equal(spawnSync(process.execPath, [script], { env }).status, 1);
+    rmSync(file);
+    assert.equal(spawnSync(process.execPath, [script], { env }).status, 1);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test("Claude fallback is restricted to explicit Codex connector usage-limit comments", () => {
@@ -60,21 +183,15 @@ test("Claude fallback is restricted to explicit Codex connector usage-limit comm
     ),
   );
   assert.ok(
-    claudeFallbackWorkflow.includes(
-      "contains(github.event.comment.body, 'usage limits')",
-    ),
-  );
-  assert.ok(
-    claudeFallbackWorkflow.includes(
-      'CODEX_USAGE_LIMIT_BODY="$signal_body" EXPECTED_HEAD_SHA="$sha" EXPECTED_BASE_SHA="$base_sha" node trusted/scripts/verify-codex-usage-limit-signal.mjs',
-    ),
+    claudeFallbackWorkflow.includes("contains(github.event.comment.body, 'usage limits')"),
   );
 });
 
-test("Claude fallback binds the Codex signal, request marker and checkout to one head/base pair", () => {
+test("Claude fallback verifies the signal, then the revision, before it authorizes a review", () => {
   const checks = [
     claudeFallbackWorkflow.indexOf("node trusted/scripts/verify-codex-usage-limit-signal.mjs"),
-    claudeFallbackWorkflow.indexOf('request_marker="<!-- codex-review-request:'),
+    // An empty verdict is not approval, even when the command exits 0.
+    claudeFallbackWorkflow.indexOf('if [[ "$verdict" != "Accepted: "* ]]; then'),
     claudeFallbackWorkflow.indexOf(
       'if [ "$current_head" != "$sha" ] || [ "$current_base" != "$base_sha" ]; then',
     ),
@@ -84,6 +201,7 @@ test("Claude fallback binds the Codex signal, request marker and checkout to one
 
   assert.ok(checks.every((index) => index >= 0), "all exact-revision checks must exist");
   assert.deepEqual(checks, [...checks].sort((left, right) => left - right));
+  assert.equal(claudeFallbackWorkflow.split('echo "run=true"').length - 1, 1);
   assert.ok(claudeFallbackWorkflow.includes("WORKFLOW_HEAD_SHA"));
   assert.ok(claudeFallbackWorkflow.includes("WORKFLOW_BASE_SHA"));
 });

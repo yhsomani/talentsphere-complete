@@ -2,9 +2,11 @@
 name: Claude fallback review
 
 # Codex is the primary reviewer. Claude runs only after a Codex usage-limit
-# comment explicitly names the exact current head and base SHAs. SHA-less,
-# stale or ambiguous signals are blocked; the PR's current SHA is never inferred
-# from a generic usage-limit notice. This fallback is read-only and never edits.
+# notice for the exact current head. The notice itself names no commit, so the
+# verifier requires Codex's own newest review state to say it failed on this head
+# before the notice was posted, plus the request marker for this head and base.
+# Missing, stale or ambiguous evidence is blocked; the PR's current SHA is never
+# taken as proof. This fallback is read-only and never edits.
 #
 # The review policy is read from the immutable PR base commit, not from the
 # untrusted PR head. The code under review is checked out at the exact head SHA.
@@ -57,7 +59,7 @@ jobs:
           sparse-checkout-cone-mode: false
           persist-credentials: false
 
-      - name: Resolve PR head/base and require an exact SHA-bound Codex limit signal
+      - name: Resolve PR head/base and require a Codex limit signal for this exact head
         id: pr
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -95,57 +97,18 @@ jobs:
             exit 0
           fi
 
-          if [ "$TRIGGER" = "issue_comment" ]; then
-            signal=$(gh api "repos/${REPO}/issues/comments/${COMMENT_ID}")
-          else
-            if [ "$WORKFLOW_HEAD_SHA" != "$sha" ]; then
-              echo "run=false" >> "$GITHUB_OUTPUT"
-              echo "::warning::Claude fallback skipped: completed Codex request workflow does not match the current PR head." | tee -a "$GITHUB_STEP_SUMMARY"
-              exit 0
-            fi
-            all_comments=$(gh api --paginate "repos/${REPO}/issues/${PR}/comments" --jq '.[]')
-            signal=$(jq -s '
-              [ .[]
-                | select(.user.login == "chatgpt-codex-connector[bot]")
-                | select((.body // "") | test("usage limits"; "i"))
-              ] | sort_by(.id) | last // null
-            ' <<<"$all_comments")
-            if [ "$signal" = "null" ]; then
-              echo "run=false" >> "$GITHUB_OUTPUT"
-              echo "::notice::No Codex usage-limit signal exists for the completed request workflow." | tee -a "$GITHUB_STEP_SUMMARY"
-              exit 0
-            fi
-          fi
-
-          signal_user=$(jq -r '.user.login // ""' <<<"$signal")
-          signal_body=$(jq -r '.body // ""' <<<"$signal")
-          signal_id=$(jq -r '.id // 0' <<<"$signal")
-          if [ "$signal_user" != "chatgpt-codex-connector[bot]" ] || ! grep -qi "usage limits" <<<"$signal_body" || [ "$signal_id" = "0" ]; then
+          # COMMENT_ID is empty on the workflow_run route: the verifier then uses
+          # the newest limit notice. Both routes read the same comment list.
+          gh api --paginate "repos/${REPO}/issues/${PR}/comments?per_page=100" --jq '.[]' |
+            jq -s '.' > "$RUNNER_TEMP/pr-comments.json"
+          # Silence is not approval: the verifier must exit 0 and say "Accepted".
+          verdict=$(PR_COMMENTS_FILE="$RUNNER_TEMP/pr-comments.json" CODEX_SIGNAL_ID="$COMMENT_ID" EXPECTED_HEAD_SHA="$sha" EXPECTED_BASE_SHA="$base_sha" node trusted/scripts/verify-codex-usage-limit-signal.mjs) || verdict="Verifier exit code $?. ${verdict:-No verdict.}"
+          if [[ "$verdict" != "Accepted: "* ]]; then
             echo "run=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Fallback ignored: the event is not an explicit Codex usage-limit signal." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "::warning::Claude fallback did not run for head $sha against base $base_sha. ${verdict:-No verdict.}" | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-
-          if ! CODEX_USAGE_LIMIT_BODY="$signal_body" EXPECTED_HEAD_SHA="$sha" EXPECTED_BASE_SHA="$base_sha" node trusted/scripts/verify-codex-usage-limit-signal.mjs; then
-            echo "run=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Claude fallback blocked: the Codex usage-limit comment does not contain one unambiguous Reviewed head and Reviewed base matching the current PR revision. No SHA was inferred." | tee -a "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-
-          request_marker="<!-- codex-review-request:${sha}:${base_sha} -->"
-          comments=$(gh api --paginate "repos/${REPO}/issues/${PR}/comments" --jq '.[]')
-          request_comment=$(jq -s --arg marker "$request_marker" --argjson signal_id "$signal_id" '
-            [ .[]
-              | select(.user.login == "github-actions[bot]")
-              | select(.id < $signal_id)
-              | select((.body // "") | contains($marker))
-            ] | last // null
-          ' <<<"$comments")
-          if [ "$request_comment" = "null" ]; then
-            echo "run=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Claude fallback blocked: no exact head/base Codex request marker preceded the SHA-bound usage-limit signal." | tee -a "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
+          echo "$verdict" | tee -a "$GITHUB_STEP_SUMMARY"
 
           current=$(gh api "repos/${REPO}/pulls/${PR}")
           current_head=$(jq -r .head.sha <<<"$current" | tr '[:upper:]' '[:lower:]')
