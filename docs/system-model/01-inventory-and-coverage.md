@@ -39,17 +39,19 @@ describe the named snapshot, not a release metric. Use the current source-measur
 above for present-day counts. Three Stripe paths have conditional enabled/disabled
 implementations, so registrations and unique method/path pairs are separate measures.
 
-## Feature status and important implementation limits
+## Feature status and important implementation limits (2026-10-23 snapshot)
+
+> **Do not use this section for current status.** It describes the code of 2026-10-23. Much of it has changed since: password reset, scheduled erasure, durable courses, certificates, challenges, résumés and portfolios, and a Brevo email adapter all exist now. The current status of every feature is in the [feature registry](../registries/FEATURE_REGISTRY.md#implementation-status-2026-12-22).
 
 The canonical [173 feature IDs](../registries/FEATURE_REGISTRY.md) and
 [248 business rules](../registries/BUSINESS_RULE_REGISTRY.md) remain requirements.
 The complete [173-row historical feature matrix](../reports/FEATURE_STATUS_2026-10-21.md#complete-feature-matrix)
 retains per-feature traces and explicitly incomplete acceptance. Its counts and
-absence claims are dated; use the source updates below. All remaining detailed
+absence claims are dated. All remaining detailed
 subfeature/journey acceptance is **unverified** here, not silently promoted from
 the old matrix. No new production-ready feature count is asserted.
 
-| Area | Current implementation status | Source-backed behavior and gap |
+| Area | Status on 2026-10-23 | Source-backed behavior and gap at that date |
 | --- | --- | --- |
 | Identity/auth (F-01) | Partially implemented | Password/HMAC sessions, revocation, current account roles, two public registration roles; OAuth/reset-email/account verification absent |
 | Profile/evidence/work history | Partially implemented | Durable records, guarded verification, public proofs, hashed email/reference credentials; employer identity and complete append-only lineage remain gaps |

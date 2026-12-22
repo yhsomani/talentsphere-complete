@@ -179,7 +179,7 @@ On 2026-11-26 the owner delegated every open decision in this repository to Clau
 
 ### ADR-020 — Files: S3-compatible object storage behind an adapter, with malware scanning (plan TS-06)
 
-- **Status:** Accepted 2026-11-26 (delegated). Built (API): adapter, `files` table and upload routes, with no vendor SDK. No screen uses them yet; the import slice (TS-08) is the first.
+- **Status:** Accepted 2026-11-26 (delegated). Built (API): adapter, `files` table and upload routes, with no vendor SDK. No screen used them at that date. *Update: since ADR-039 the Résumés page uploads, downloads and deletes résumé files; profile-photo and import uploads still have no screen.*
 - **Context:** there is no upload route. Resumes, imports, profile photos and course media all need one.
 
 | Option | Pros | Cons |

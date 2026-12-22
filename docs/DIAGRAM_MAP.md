@@ -97,7 +97,7 @@ When a diagram is added, moved or split: update its row in Level 1, the counts a
 
 ## Architecture diagrams in Markdown
 
-The seven source-derived architecture diagrams are embedded directly in [`architecture/README.md`](architecture/README.md#diagrams). That file is their canonical human-readable home. They preserve a snapshot recorded on 2026-12-19 and are not current code truth; nothing regenerates them, so check the code and tests, which are the current evidence. The graph dataset they came from was removed on 2026-12-21 ([`governance/MARKDOWN_MIGRATION_REGISTER.md`](governance/MARKDOWN_MIGRATION_REGISTER.md)). No standalone `.mmd`, `.svg`, HTML explorer, or rendered diagram image files are maintained under `docs/`.
+The seven source-derived architecture diagrams are embedded directly in [`architecture/README.md`](architecture/README.md#diagrams). That file is their canonical human-readable home. They preserve a snapshot recorded on 2026-12-19 and are not current code truth; nothing regenerates them, so check the code and tests, which are the current evidence. The graph dataset they came from was removed on 2026-12-21 ([record](reports/DOCUMENTATION_REMEDIATION_2026-12-19.md#5-markdown-migration-register)). No standalone `.mmd`, `.svg`, HTML explorer, or rendered diagram image files are maintained under `docs/`.
 
 | Diagram | Markdown location |
 | --- | --- |
@@ -109,4 +109,4 @@ The seven source-derived architecture diagrams are embedded directly in [`archit
 | Traceability and gaps | [Architecture README](architecture/README.md#6-traceability-and-gaps) |
 | Domain maps | [Architecture README](architecture/README.md#7-domain-maps) |
 
-The Markdown documents are the canonical maintained diagram representation. Audit findings and remaining migration work are tracked in [`governance/DOCUMENTATION_AUDIT_REPORT.md`](governance/DOCUMENTATION_AUDIT_REPORT.md) and [`governance/DOCUMENTATION_REMEDIATION_TRACKER.md`](governance/DOCUMENTATION_REMEDIATION_TRACKER.md).
+The Markdown documents are the canonical maintained diagram representation. The migration that moved the diagrams into Markdown is recorded in [`reports/DOCUMENTATION_REMEDIATION_2026-12-19.md`](reports/DOCUMENTATION_REMEDIATION_2026-12-19.md).

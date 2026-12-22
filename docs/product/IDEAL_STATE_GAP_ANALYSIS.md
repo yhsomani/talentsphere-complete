@@ -1,6 +1,6 @@
 # Current, documented and ideal state: production-critical capabilities
 
-> **Status: PROPOSAL, not authoritative.** Nothing here is an approved requirement. The "Ideal required state" column is the documentation agent's independent suggestion (2026-12-10) and every row has the decision status **Proposed: owner decision needed**. The owner's approved plan stays [`TRANSFORMATION_PLAN.md`](TRANSFORMATION_PLAN.md) and the requirement list stays [`PRD.md`](PRD.md) and [`../registries/FEATURE_REGISTRY.md`](../registries/FEATURE_REGISTRY.md). This file does not replace them. Rows that the owner accepts should be moved into those documents with an ID, and a row that is declined should be marked so here.
+> **Status: PROPOSAL, not authoritative.** Nothing here is an approved requirement. The "Ideal required state" column is the documentation agent's independent suggestion (2026-12-10) and every row has the decision status **Proposed: owner decision needed**. The product plan stays [`TRANSFORMATION_PLAN.md`](TRANSFORMATION_PLAN.md), which is itself proposed apart from the decisions marked Decided in its §16, and the requirement list stays [`PRD.md`](PRD.md) and [`../registries/FEATURE_REGISTRY.md`](../registries/FEATURE_REGISTRY.md). This file does not replace them. Rows that the owner accepts should be moved into those documents with an ID, and a row that is declined should be marked so here.
 >
 > **Scope of this first pass.** Ten capabilities a hosted career platform needs to run safely, chosen because the repository gives checkable evidence for them. It is not a full feature discovery. Areas not covered here (recruiter workflow depth, assessment integrity, AI features, institution tools, monetization) remain unanalysed and are listed at the end.
 >
@@ -33,4 +33,4 @@ Recruiter and employer workflow depth, assessment and challenge integrity, AI fe
 
 ## Related documents
 
-[`TRANSFORMATION_PLAN.md`](TRANSFORMATION_PLAN.md) (approved target and roadmap), [`../governance/GAP_REGISTER.md`](../governance/GAP_REGISTER.md) (verified defects), [`../engineering/DECISIONS.md`](../engineering/DECISIONS.md) (decisions), [`../quality/OPERATIONS.md`](../quality/OPERATIONS.md).
+[`TRANSFORMATION_PLAN.md`](TRANSFORMATION_PLAN.md) (proposed plan and roadmap; §16 lists what is decided), [`../governance/GAP_REGISTER.md`](../governance/GAP_REGISTER.md) (verified defects), [`../engineering/DECISIONS.md`](../engineering/DECISIONS.md) (decisions), [`../quality/OPERATIONS.md`](../quality/OPERATIONS.md).

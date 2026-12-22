@@ -11,8 +11,10 @@ established.**
 - [Project mind map](docs/mindmap/README.md): frozen 2026-12-21 snapshot of every
   route, screen, table, rule and test, with evidence and test results. Documentation
   is written by hand; no script generates it.
-- [Implementation coverage](docs/system-model/01-inventory-and-coverage.md): source
-  inventory, feature status and documentation audit scope.
+- [Feature status](docs/registries/FEATURE_REGISTRY.md#implementation-status-2026-12-22):
+  what is built, partly built and not built, for all 173 features.
+- [Implementation coverage](docs/system-model/01-inventory-and-coverage.md): the
+  October 2026 source inventory, kept as a dated record.
 - [SSOT](docs/SSOT.md): preserved canonical product intent; requirements are not proof
   of implementation.
 - [API contracts](docs/engineering/API_CONTRACTS.md),

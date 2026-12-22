@@ -1,6 +1,8 @@
 
 # Database and persistence
 
+> **Status.** Living document: the schema in the migrations and how the code uses it. The hosted database is described in [HOSTED_SUPABASE.md](HOSTED_SUPABASE.md).
+
 Source cross-check: `431c425a`, 2026-10-23; counts, the relationship row, the
 durability and erasure sentences, the ER diagram, unused tables and identity keys
 re-checked against `466ba74`, 2026-11-30 (documentation audit; the unused-table list and the erasure paragraph were re-checked against `0a73fc6` on 2026-12-08; open database

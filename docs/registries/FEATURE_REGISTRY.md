@@ -2,7 +2,7 @@
 
 ## Authority
 
-This file owns the canonical 173-feature identities, names and dependency references. It is not an implementation-status register, release-scope register or acceptance ledger. Determine feature state from evidence in this order: (1) checked-in source and tests at the exact commit under review; (2) the [2026-12-20 repository/product audit](../reports/REPOSITORY_PRODUCT_AUDIT_2026-12-20.md), a dated domain-level assessment that does not claim a pass for every feature ID; (3) the [documentation-vs-code reconciliation](../mindmap/quality/DOC_CODE_RECONCILIATION.md#3-features-f-01f-173), a frozen snapshot of the code at `e5c598a`, 2026-12-21 that is no longer regenerated: re-check its rows against the source before making current claims; (4) the [2026-11-30 reconciliation](../reports/DOCS_AUDIT_2026-11-30.md#3-implementation-reconciliation), which re-checked selected changed features against code at `466ba74`; and (5) [`../reports/FEATURE_STATUS_2026-10-21.md`](../reports/FEATURE_STATUS_2026-10-21.md) only as an older historical feature matrix. Status changes only with current executable evidence. A route, screen, generated link or feature priority is not proof of an accepted user outcome.
+This file owns the canonical 173-feature identities, names and dependency references, and since 2026-12-22 the current [implementation status](#implementation-status-2026-12-22) of each feature. It is not a release-scope register or an acceptance ledger: [PRD §8](../product/PRD.md#8-ga-scope) owns release scope and [OPERATIONS §8](../quality/OPERATIONS.md#8-release) owns release evidence. When the status here and the code disagree, the code and tests at the commit under review win; correct the row. Older status sources are dated evidence only: the [2026-12-20 product audit](../reports/REPOSITORY_PRODUCT_AUDIT_2026-12-20.md), the [frozen feature catalog](../mindmap/catalog/FEATURE_CATALOG.md) (code at `e5c598a`) and the [2026-10-21 matrix](../reports/FEATURE_STATUS_2026-10-21.md). Do not present a route, a screen or a priority as proof that a feature is complete.
 
 ## Portfolio rule
 
@@ -200,9 +200,136 @@ This file owns the canonical 173-feature identities, names and dependency refere
 
 ### 6.4 Distribution Summary
 
+The distribution of features by category, priority and phase is in [SSOT §7.4](../SSOT.md#74-distribution-summary).
+
+## Implementation status (2026-12-22)
+
+This section is the current per-feature status. It replaces the 2026-10-21 matrix as the first place to look ([`FEATURE_STATUS_2026-10-21.md`](../reports/FEATURE_STATUS_2026-10-21.md) stays as the dated record). It was read from the source at `58ab2c7d`: the web pages and the API calls they make, `apps/api/src/durability.ts`, `apps/api/src/parked.ts`, the route modules, `packages/domain/src` and the test files. Application code there is the same as at `dd1a8cb` apart from dependency versions; the last full local test run was at `dd1a8cb` ([TESTING](../quality/TESTING.md)).
+
+**How to read it.** A status describes the capability the feature's name promises, not its whole SSOT §9 contract, which is larger. *Parked* means the routes answer 404 in staging and production unless an admin turns the feature flag on (`parked.ts`). *Memory* means the data is lost when the API restarts.
+
+| Status | Meaning here | Features |
+| --- | --- | ---: |
+| Implemented and verified | Accepted against its full SSOT contract, with evidence for an exact commit | 0 |
+| Implemented, not fully verified | Usable end to end in the web app, with automated tests; the full contract has not been accepted | 8 |
+| Partially implemented | Some of it works; the missing part is named | 77 |
+| Planned | An approved release or decision commits to building it | 0 |
+| Not implemented | No code found for what the name promises | 82 |
+| Blocked | Cannot start until a named owner decision | 2 |
+| Deprecated or rejected | Retired, or marked not recommended in the register | 4 |
+| Unknown | Could not be classified from the source | 0 |
+
+No feature is "implemented and verified" because no acceptance against a full feature contract is recorded anywhere in the repository. No whole feature is "planned" because [PRD §8](../product/PRD.md#8-ga-scope) has no approved feature list yet; the phases in the register above are intent, not commitments. The tracker does commit to two missing parts: running submitted code (T-013, part of F-08) and importing PDF, DOCX and LinkedIn exports (T-030, part of F-112 and F-64).
+
+### Implemented, not fully verified (8)
+
+| Feature | What works | Known limit |
+| --- | --- | --- |
+| F-02 Landing Page | `/` | Legal pages it links to are unapproved drafts |
+| F-03 Dashboard (Role-Adaptive) | `/dashboard` with next steps for candidates and an organization job summary for hiring roles | No institution, instructor or moderator view |
+| F-10 Direct Messaging | `/messages`, durable, participants only | No realtime delivery |
+| F-14 Notification Center | `/notifications`, bell count, durable | In-app only: no push and no email |
+| F-20 Command Search (⌘K) | The palette opens pages | It does not search jobs, people or courses (see F-34) |
+| F-25 Job Detail View | `/jobs/:id` with match explanation and apply | None recorded |
+| F-36 Application Draft Autosave | Saves while typing and on leaving the page, durable | The newest edit can lose to an older save that arrives late (GAP-267) |
+| F-52 Certificate Verification | `/verify/:hash`, durable, revocable | Covers course completion certificates and evidence proofs only |
+
+### Partially implemented (77)
+
+Usable in the web app:
+
+| Feature | What works | Missing |
+| --- | --- | --- |
+| F-01 Authentication & Session | Email and password, httpOnly cookie, sign-out, password change and emailed reset | OAuth, sign-up email check, MFA (GAP-013) |
+| F-04 Job Marketplace | Browse, filter, match, apply | Saved searches and alerts have no screen (F-32) |
+| F-05 Post Job Studio | Create, publish, pause, close | No editing screen, templates or scheduled publishing (BR-11, conflict C-25) |
+| F-06 ATS / Candidate Pipeline | Stage moves to offer and hire, audited | Interview scheduling and scorecards have no screen (GAP-051) |
+| F-07 Learning Management System | Courses, enrolment, lessons, progress, certificates; durable | No authoring screen; quizzes are not graded |
+| F-08 Challenges Arena | List, timed session, submit; durable | Submitted code is never run: score 0, evidence marked `executed: false` (issue #49) |
+| F-09 Professional Networking | People search, request, respond, withdraw; durable | No suggestions or follow |
+| F-12 Profile Management | Name, headline, bio, location, visibility; durable | No photo upload screen (F-80 for other sections) |
+| F-13 Resume Builder | Create a résumé, upload and download files; durable | The web app cannot edit or export a résumé, though the API can |
+| F-15 Settings | Visibility, connection requests, data export, erasure; durable | Digest, theme and language are stored but not acted on |
+| F-16 Billing & Subscriptions | Stripe checkout, portal and webhooks; durable | Off by default (ADR-027); never exercised against live Stripe |
+| F-17 Admin Console | User search and status, audit log, health, maintenance mode | Role changes, flags and organization members have no screen |
+| F-21 Error Recovery & Resilience | Shared error, retry and timeout handling; offline app shell | No offline changes or sync |
+| F-26 Portfolio Showcase | Create and list projects with visibility; durable | Evidence cannot be attached from the web app |
+| F-34 Multi-Entity Backend Search | `GET /search` over people, jobs and more; the Network page uses it for people | No general search screen |
+| F-60 Profile Views & Privacy Controls | Four visibility levels, enforced on the server | Profile views are not recorded |
+| F-67 Categories, Discovery & Comparison | Course list with a level filter | Categories and comparison |
+| F-80 Profile Enhancements | Headline, bio and location | Languages, education and other sections |
+| F-84 Skills Graph & Taxonomy | Skill list and related skills on the profile; durable | Taxonomy management has no screen |
+| F-91 Career Readiness Assessment | `/career` readiness check | Result is computed and not stored |
+| F-94 Verified Work History & References | Work-email codes, referee links, score and tier; durable | Email must be configured; the employer's domain is checked only when the company has a website (CF-11) |
+| F-95 Career Transition Planning | `/goal`: gaps for a target role and one next step each (ADR-034); durable | Transition plans are API only and parked (`FEATURE_MARKET_INSIGHTS`) |
+| F-96 Skill Evidence & Digital Credentials | Evidence, verification levels, public proof, skill-signal ledger; durable | Portable credentials |
+| F-102 Hiring Manager Portal | A `hiring_manager` member can review applicants on the recruiter screens | No view of their own (GAP-055) |
+| F-106 Skill Prerequisite Engine | Prerequisite links stored and shown as related skills; cycles refused | Nothing sequences learning from them |
+| F-112 Resume Parsing & Optimization | Import from JSON Resume and CSV with review and undo (ADR-033); durable | PDF, DOCX and any optimisation (TS-11) |
+| F-117 Mobile-First Job Application | The apply form works on a phone | Saved answers; offline apply |
+| F-123 Skill Decay Tracking | Freshness stored and used by the profile and readiness check; durable | No prompt to refresh a skill |
+| F-147 Unified Search & Discovery | Same endpoint as F-34 | Same as F-34 |
+| F-162 Verified Work History Network & Graph | Graph endpoint used by the evidence page; durable | Scoring policy is not ratified |
+
+In the API only, on by default:
+
+| Feature | What works | Missing |
+| --- | --- | --- |
+| F-24 Trust, Safety & Moderation | Reports, queue, resolution, appeals, two-person bans; durable | No screen to report or moderate; pending ban proposals are in memory |
+| F-32 Saved Searches & Job Alerts | Saved searches, bookmarks and alerts; durable | No screen; alerts are not sent anywhere |
+| F-35 Feature Flag Console | List and change flags, audited; durable | No screen |
+| F-56 Organization & Institution Pages | Create and read an organization, add members; durable | No public page |
+| F-66 Course Creation Studio | Create course, modules and lessons, publish; durable | No screen |
+
+In the API only and parked. All of these need a screen as well as the missing part named:
+
+| Flag | Features | Storage | Also missing |
+| --- | --- | --- | --- |
+| `FEATURE_AI_ASSISTANT` | F-11 AI Career Assistant (Basic) | Memory | Any language model: replies are local rules |
+| `FEATURE_PRODUCT_ANALYTICS` | F-19 Product Analytics, F-31 KPI Aggregation & Rollups | Memory | The web app sends no events; no scheduled roll-up |
+| `FEATURE_GAMIFICATION` | F-22 Gamification & XP Ledger, F-23 Leaderboard & Badges | Memory | — |
+| `FEATURE_HIRING_EXTRAS` (interviews) | F-33 Video Interview Rooms, F-88 Technical Interview Platform, F-93 Interview Video Recording & AI Feedback, F-103 Candidate Comparison & Rubric | Durable | No video or recording; code is simulated and refused when deployed; scorecards exist but nothing compares candidates |
+| `FEATURE_HIRING_EXTRAS` (other) | F-37 Job Templates, F-92 Advanced Recruiter Search, F-121 Warm Introduction Paths, F-122 Application Feedback Loop, F-142 Referral Request System, F-158 Talent Pool Intelligence & Analytics | Memory | F-92 has talent pools but no candidate search |
+| `FEATURE_COMMUNITY` | F-55 Groups & Communities, F-90 Peer Mentorship & Advisor Network, F-110 Verified Skill Endorsements, F-125 Alumni Networks, F-150 Peer Credibility Networks | Memory | Groups and mentoring exist for alumni only |
+| `FEATURE_MARKET_INSIGHTS` (salaries) | F-86 Salary Intelligence, F-98 Employer Equity & Compensation Intelligence | Durable | Equity data |
+| `FEATURE_MARKET_INSIGHTS` (other) | F-82 Student Learning Analytics, F-85 Career Graph & Progression, F-97 Real-Time Job Market Analytics, F-114 Learning Impact Tracking, F-118 Emerging Skills Detection, F-151 Skill Supply/Demand Forecasting, F-152 Career Trajectory Analysis, F-153 Learning Impact Dashboard (Enhanced) | Memory | Real market data: figures come only from what users and admins enter |
+| `FEATURE_BEHAVIORAL_SCORING` | F-159 Behavioral Talent Discovery, F-160 Talent Segmentation & Classification | Memory | — |
+| `FEATURE_REPUTATION` | F-74 Instructor Platform, F-75 Employer Insights, F-144 Reputation Engine, F-146 Activity & Contribution Tracking, F-148 Instructor Reputation System, F-149 Employer Reputation & Brand System, F-169 Community Contribution Scoring & Recognition | Memory | F-74 has reputation figures only; F-169 has activity scores only |
+
+Partly covered by other features and with no route of their own: F-68 Quizzes, Practice Tests & Final Exams (a quiz lesson type exists and is not graded), F-72 Course Reviews & Ratings (reviews of the instructor, parked under `FEATURE_REPUTATION`; none of the course), F-83 Admin Platform Expansion (role, flag and member routes without screens).
+
+### Not implemented (82)
+
+F-18, F-27 to F-30, F-40 to F-44, F-46 to F-51, F-53, F-54, F-57 to F-59, F-64, F-65, F-69 to F-71, F-73, F-76 to F-79, F-81, F-87, F-89, F-99 to F-101, F-104, F-105, F-107 to F-109, F-111, F-113, F-115, F-116, F-119, F-120, F-124, F-126 to F-141, F-143, F-145, F-154 to F-157, F-161, F-163 to F-168, F-170 to F-173.
+
+Some of these have a related piece that must not be mistaken for the feature:
+
+- F-29 Scheduled Notification Digest: a digest preference is stored; nothing reads or sends it.
+- F-40 Institutional Managed Learning: an institution is an ordinary organization; there is no cohort, programme or seat model.
+- F-77 Skill Certification Exams: certificates record course completion, not an exam.
+- F-81 Identity Verification: work email is checked; identity is not.
+- F-87 Interview Experience Repository: a parked question bank exists, not candidates' experiences.
+- F-89 Contribution Verification System and F-101 Badge Marketplace: activity scores and badges exist (parked); verification and a marketplace do not.
+- F-99 AI Career Coach (Enhanced): only the basic assistant (F-11) exists.
+- F-145 Recommendation Engine Core: the match shown on a job page is computed for that job; nothing recommends jobs or courses.
+- F-172 Advanced Compensation Intelligence: nothing beyond F-86 and F-98.
+
+### Blocked, deprecated and rejected (6)
+
+| Feature | Status | Reason |
+| --- | --- | --- |
+| F-45 Proctoring | Blocked | Vendor decision OD-35 |
+| F-61 Premium Candidate Tier | Blocked | OD-34; a Candidate Pro plan exists in code but paid plans are not offered (ADR-027) |
+| F-38 Legacy Chat Service, F-39 Unified Backend Stub | Deprecated | Marked deprecated in the register |
+| F-62 Sponsored Content, F-63 Business-Development Graph | Rejected | Marked not recommended in the register |
+
+### Keeping this section true
+
+Update a feature's row in the same pull request that changes its screen, route, storage or flag. Move a feature to "implemented and verified" only with a link to its acceptance evidence and the commit it was run on.
+
 ## Detailed feature contracts (moved)
 
-The detailed records for the highest-leverage features (F-01, F-12, F-84 and others) are canonical in [`../../SSOT.md`](../SSOT.md), §9. The copy that was here was out of date in one place: it described the privacy-preserving proof as a zero-knowledge-style proof, which SSOT corrects (a hash commitment is not zero-knowledge). Only the inventory and the contract template below remain in this file.
+The detailed records for the highest-leverage features (F-01, F-12, F-84 and others) are canonical in [`SSOT.md`](../SSOT.md), §9. The copy that was here was out of date in one place: it described the privacy-preserving proof as a zero-knowledge-style proof, which SSOT corrects (a hash commitment is not zero-knowledge). Only the inventory and the contract template below remain in this file.
 
 ## Required contract for every feature
 
@@ -253,4 +380,4 @@ PLANNED
 Alternative states:
 `BLOCKED`, `DEPRECATED`, `REJECTED`.
 
-Documentation alone cannot advance a feature to IMPLEMENTED.
+Documentation alone cannot advance a feature to IMPLEMENTED. In the [status section](#implementation-status-2026-12-22), "implemented, not fully verified" is IMPLEMENTED on this scale and "implemented and verified" is VERIFIED; no feature is RELEASED.

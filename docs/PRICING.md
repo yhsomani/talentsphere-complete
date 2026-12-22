@@ -1,5 +1,7 @@
 # TalentSphere — Plans, pricing and entitlements
 
+> **Status.** Living document: plans, limits and how the code enforces them. Prices are not approved.
+
 Single authoritative description of what is sold and how it is enforced. The
 code is the source of truth; this file says what the code does today.
 Prices are **recommendations awaiting founder sign-off** (SSOT OD-34 "price

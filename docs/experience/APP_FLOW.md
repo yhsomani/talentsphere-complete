@@ -1,5 +1,7 @@
 # TalentSphere — APP_FLOW.md v6.0
 
+> **Status.** Living document. The route table describes the current app; the numbered sections describe intended journeys.
+
 Source cross-check: `431c425a`, 2026-10-23; the route table, durability labels and
 the as-wired journey diagrams re-checked against `466ba74`, 2026-11-30 (documentation
 audit; UX gaps are in the [gap register](../governance/GAP_REGISTER.md) §2.4 and §2.5).

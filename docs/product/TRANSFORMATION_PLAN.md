@@ -14,7 +14,7 @@
 > | **NEEDS OWNER** | Proposed, but it touches an approved business rule, payments, a production deploy, a destructive migration, new infrastructure (INVARIANT-011) or a protected build file, so the owner must approve it first. |
 > | **PARKED** | Exists or is specified, and this plan recommends switching it off or not building it now, with the reason. |
 >
-> Nothing in this plan is **IMPLEMENTED**: this pull request changes documentation only.
+> When the plan was written nothing in it was implemented. Sections 1 to 14 still describe the code of 2026-11-26 (`cc2b806`) unless a line says otherwise, and much of it has been built since: the slice table in [§15.3](#153-first-implementation-slices) has the state of each slice, and the [feature status](../registries/FEATURE_REGISTRY.md#implementation-status-2026-12-22) has the state of each feature.
 
 ## Contents
 
@@ -940,12 +940,12 @@ Each slice is one small pull request with tests, record-level authorization and 
 
 | Slice | What | Depends on | Acceptance | Tracker | Status |
 | --- | --- | --- | --- | --- | --- |
-| TS-01 | Merge durable resumes (T-007) and the service worker (T-009) already built | — | Existing tests plus restart test | T-007, T-009 | IN_PROGRESS elsewhere |
+| TS-01 | Merge durable resumes (T-007) and the service worker (T-009) already built | — | Existing tests plus restart test | T-007, T-009 | IMPLEMENTED (résumés: ADR-038; service worker: `apps/web/public/sw.js`) |
 | TS-02 | Park list: one feature flag per parked module, off by default in deployed environments, screens hidden | Feature flags (durable, 00051) | Flagged routes return 404 in staging config; tests updated, not deleted | T-022 | IMPLEMENTED (PR #101) |
 | TS-03 | Durability sweep for visible ephemeral modules: portfolio, moderation, courses and lessons progress, challenge submissions — one PR each, using the existing tables | — | Restart test per module; routes added to `DURABLE_ROUTES` | T-010 | IMPLEMENTED: portfolio (`portfolio-store.ts`), courses with progress and certificates (`lms-store.ts`, 00062), challenges with sessions and submissions (`challenge-store.ts`, 00063), and moderation reports and appeals (`moderation-store.ts`, 00064) |
 | TS-04 | Organization-role policy in `packages/domain` and route checks | — | Cross-role tests in the PostgreSQL suite | T-023 | IMPLEMENTED ([ADR-032](../engineering/DECISIONS.md#adr-032--organization-roles-decide-what-a-member-may-do-cf-14-cf-45-plan-ts-04)) |
 | TS-05 | Worker claim fencing (completion checks the claim token) | — | Already in place: fenced by the attempts counter (`tests/pg/job-claim-fencing.test.ts`) | T-024 | EXISTS (found 2026-11-26; no work needed) |
-| TS-06 | File service: storage adapter (local disk in development), scan hook, `files` table, `POST /api/v1/files` | Vendor choice | Upload limits and type tests; files private; expiry job | T-025 | IMPLEMENTED for the API (ADR-020); expiry job and the `clamd` container remain |
+| TS-06 | File service: storage adapter (local disk in development), scan hook, `files` table, `POST /api/v1/files` | Vendor choice | Upload limits and type tests; files private; expiry job | T-025 | IMPLEMENTED (ADR-020); the ClamAV container and the résumé-file screen followed (ADR-039). No expiry job for files was found in the worker (checked 2026-12-22) |
 | TS-07 | Skill-signal ledger: table, `recordSkillSignal`, projector, `GET /skills/profile/me`; evidence writes emit signals | — | The three acceptance cases in §7.2 | T-026 | IMPLEMENTED for evidence (migration 00060; see §7.2 for what differs) |
 | TS-08 | Import v1: JSON Resume and CSV templates, review screen, commit and undo | TS-06, TS-07 | §10.4 cases 2, 5, 7 | T-027 | IMPLEMENTED (ADR-033: JSON Resume and CSV text parsed in the API, review, confirm, undo; `imports.ts`, 00065; `/import` screen) |
 | TS-09 | Experience band on jobs; job-type and band filters on the jobs screen | — | Contract and e2e tests | T-028 | IMPLEMENTED (migration 00061; `tests/e2e/job-filters.spec.ts`) |
@@ -953,9 +953,9 @@ Each slice is one small pull request with tests, record-level authorization and 
 | TS-11 | Import v2: resume PDF and DOCX parser, LinkedIn export ZIP, GitHub OAuth | TS-08, TS-10 | §10.4 cases 1, 3, 4, 6, 8 | T-030 | PROPOSED |
 | TS-12 | Split `server.ts` into module plugins, no behavior change | — | All suites pass unchanged | T-031 | Decided ([ADR-022](../engineering/DECISIONS.md#adr-022--split-appsapisrcserverts-into-per-module-plugins-plan-ts-12)): one module per PR; IN_PROGRESS: `apps/api/src/skill-routes.ts`, `apps/api/src/import-routes.ts`, `apps/api/src/saved-job-routes.ts`, `apps/api/src/portfolio-routes.ts`, `apps/api/src/resume-routes.ts`, `apps/api/src/notification-routes.ts`, `apps/api/src/challenge-routes.ts`, `apps/api/src/salary-routes.ts`, `apps/api/src/gamification-routes.ts`, `apps/api/src/activity-routes.ts`, `apps/api/src/analytics-routes.ts`, `apps/api/src/referral-routes.ts`, `apps/api/src/warm-intro-routes.ts`, `apps/api/src/endorsement-routes.ts`, `apps/api/src/skill-forecast-routes.ts`, `apps/api/src/career-trajectory-routes.ts`, `apps/api/src/learning-impact-routes.ts`, `apps/api/src/talent-pool-routes.ts`, `apps/api/src/behavioral-discovery-routes.ts`, `apps/api/src/talent-segmentation-routes.ts`, `apps/api/src/alumni-routes.ts`, `apps/api/src/application-draft-routes.ts`, `apps/api/src/skill-freshness-routes.ts`, `apps/api/src/employer-reputation-routes.ts`, `apps/api/src/instructor-reputation-routes.ts`, `apps/api/src/reputation-routes.ts`, `apps/api/src/application-feedback-routes.ts`, `apps/api/src/interview-routes.ts`, `apps/api/src/job-template-routes.ts`, `apps/api/src/ai-routes.ts`, `apps/api/src/connection-routes.ts`, `apps/api/src/search-routes.ts` |
 | TS-13 | Goals, gaps and explained matching from the profile | TS-07 | §6.5 flow e2e; explanation names signals | T-032 | IMPLEMENTED: explained job match (`GET /api/v1/jobs/:id/match`, job page) and career goal with gaps and next steps ([ADR-034](../engineering/DECISIONS.md#adr-034--career-goal-v1-a-target-role-whose-skills-come-from-live-postings-plan-ts-13), 00066, `/goal` screen); editing the plan is not built |
-| TS-14 | Isolated code runner and executed challenges | Issue #49 | §6.3 flow; sandbox escape tests | T-013 | **NEEDS OWNER** |
+| TS-14 | Isolated code runner and executed challenges | Issue #49 | §6.3 flow; sandbox escape tests | T-013 | Decided (ADR-021: self-hosted Judge0 CE), not built; the owner provides the host first |
 
-The slices that need no owner input can start now in this order: TS-07, TS-04, TS-09, TS-03, then TS-08 once TS-06 is approved (TS-02 shipped in PR #101; TS-05 turned out to exist already).
+On 2026-12-22 three slices are not finished: TS-11 (not started), TS-12 (in progress) and TS-14 (waits for the runner host).
 
 ---
 
