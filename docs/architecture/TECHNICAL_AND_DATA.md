@@ -1,5 +1,7 @@
 # TalentSphere — Technical & Data Architecture Reference
 
+> **Frozen snapshot, maintained by hand.** Written from the mind-map data of 2026-12-17 to 2026-12-21; its counts and statuses are not current. Use [ARCHITECTURE](../ARCHITECTURE.md), [API_CONTRACTS](../engineering/API_CONTRACTS.md) and [DATABASE](../engineering/DATABASE.md) for the system as built.
+
 **Source basis:** [`../ARCHITECTURE.md`](../ARCHITECTURE.md), [`../engineering/DATABASE.md`](../engineering/DATABASE.md), [`../engineering/API_CONTRACTS.md`](../engineering/API_CONTRACTS.md), [`apps/web/src/App.tsx`](../../apps/web/src/App.tsx), [`apps/api/src/durability.ts`](../../apps/api/src/durability.ts), [`apps/api/src/parked.ts`](../../apps/api/src/parked.ts), [`apps/worker/src/index.ts`](../../apps/worker/src/index.ts), [`supabase/migrations/`](../../supabase/migrations/).
 
 ---

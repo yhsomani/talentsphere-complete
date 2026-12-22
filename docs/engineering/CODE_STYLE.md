@@ -1,5 +1,7 @@
 # TalentSphere — CODE_STYLE.md v6.0
 
+> **Status.** Living document: coding conventions. [AGENTS.md](../../AGENTS.md) wins where the two differ.
+
 ## 1. TypeScript
 
 - strict mode;

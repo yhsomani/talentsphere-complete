@@ -1,5 +1,7 @@
 # Documentation inventory
 
+> **Status.** Dated measurement, not a live count.
+
 **Audit date:** 2026-12-21; counts re-measured 2026-12-22
 **Audit branch:** `main`
 **Source commit:** `e71face6b826d3a1c9146c4e66700c6db7ac61eb`
@@ -16,6 +18,7 @@
 | JSON / CSV / DOT files under `docs/` | 0 / 0 / 0 | 6, 2 and 1 at `2ad1143` (2026-12-21); removed that day ([`REMOVED_FILES.md`](../archive/REMOVED_FILES.md) sections 10 and 11) |
 | Python / MJS files under `docs/` | 0 / 0 | 7 and 2 at `2ad1143`; the documentation generators, removed 2026-12-21 (GOVERNANCE.md §2) |
 | Standalone SVG / MMD / PNG files under `docs/` | 0 / 0 / 0 | No such tracked files in this Git tree |
+| After the merge of 2026-12-22 ([`REMOVED_FILES.md`](../archive/REMOVED_FILES.md) section 12) | 202 in `docs/`, 239 in the repository | Five files merged into one report, and one audit report added |
 | Tracked documentation directory entries | 26 | Directory entries below `docs/` in the recursive tree |
 
 Counts are repository measurements at the exact source commit above. The 2026-12-19 filesystem inventory reported 238 files under `docs/` and 233 Markdown/MDX files repository-wide using a different working-directory method; those values are retained as a historical snapshot and are not directly comparable to this tracked-Git-tree count. Re-run the same Git-tree method before refreshing these numbers. Dated counts in older reports do not override this inventory.
@@ -40,7 +43,7 @@ Counts are repository measurements at the exact source commit above. The 2026-12
 
 Active documentation and visual representations are maintained in Markdown. Mermaid diagrams are embedded in Markdown code fences. SVG and MMD files are not maintained as documentation outputs.
 
-The six JSON datasets listed in [`MARKDOWN_MIGRATION_REGISTER.md`](MARKDOWN_MIGRATION_REGISTER.md) were kept by exception as generator inputs, ID ledgers or execution evidence. All six were removed on 2026-12-21, so no machine-readable dataset remains under `docs/`.
+The six JSON datasets listed in [the 2026-12-19 remediation record](../reports/DOCUMENTATION_REMEDIATION_2026-12-19.md#5-markdown-migration-register) were kept by exception as generator inputs, ID ledgers or execution evidence. All six were removed on 2026-12-21, so no machine-readable dataset remains under `docs/`.
 
 ## Maintenance rule
 

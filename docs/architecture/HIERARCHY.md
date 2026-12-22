@@ -1,5 +1,7 @@
 # TalentSphere — Complete 11-Level Architecture Hierarchy (`L0`–`L10`)
 
+> **Frozen snapshot, maintained by hand.** Written from the mind-map data of 2026-12-17 to 2026-12-21; its counts and statuses are not current. For features use the [feature registry](../registries/FEATURE_REGISTRY.md#implementation-status-2026-12-22), for the system as built use [ARCHITECTURE](../ARCHITECTURE.md).
+
 **Source basis:** [`../SSOT.md`](../SSOT.md) (v6.3), [`../ARCHITECTURE.md`](../ARCHITECTURE.md), [`../registries/FEATURE_REGISTRY.md`](../registries/FEATURE_REGISTRY.md), [`../registries/BUSINESS_RULE_REGISTRY.md`](../registries/BUSINESS_RULE_REGISTRY.md), [`../experience/JOURNEY_REGISTRY.md`](../experience/JOURNEY_REGISTRY.md), [`../governance/IDENTIFIER_CROSSWALK.md`](../governance/IDENTIFIER_CROSSWALK.md), `../mindmap/master/MASTER_PROJECT_GRAPH.json` (removed 2026-12-21), `../mindmap/quality/EXECUTION_RESULTS.json` (removed 2026-12-21).
 
 ---

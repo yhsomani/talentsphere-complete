@@ -5,9 +5,35 @@
 > **v6.3 status banner.** v6.3 (22 November 2026) is a second review pass over v6.2. Five reviewers covered the ten specialist roles, an independent editor cross-checked their edits, and the §27.10 open issues were worked; v6.3 adds neutral notes that record open issues and corrects citations, and decides no owner question (§27.11). v6.2: This file is the founder-intent SSOT **v6.0**, unchanged in intent except where a contradiction is resolved under an Appendix E item (for example the cohort minimum, V61-04). v6.2 renumbers every heading cleanly and rewrites every internal cross-reference to the new numbers, resolves the v6.1 contradictions in the text itself, renames Appendix F to [Appendix E — v6.1 Amendments and Reconciliation](#appendix-e--v61-amendments-and-reconciliation) with items `V61-01` … `V61-31`, and adds Part VIII (Multi-Agent Evaluation) as a dated evaluation record. Nothing in this file is assumed implemented: a capability's status comes only from executable evidence (V61-29), and the delivered state of `main` is recorded as dated history in Part VIII. Target blueprint: [`PROJECT_MASTER_BLUEPRINT.md`](archive/target-blueprint/99_FINAL_MASTER_BLUEPRINT.md#talentsphere--project-master-blueprint-target-design); navigation: [`MASTER_INDEX.md`](archive/target-blueprint/00_CONTROL_CENTRE.md#master-index).
 
 **Date:** 24 September 2026 (v6.0 founder intent) · v6.2 edition 21 November 2026 · v6.3 edition 22 November 2026  
-**Implementation reality:** **PARTIALLY IMPLEMENTED; RELEASE READINESS NOT ESTABLISHED**. Application code is present in this repository: `apps/web/src/App.tsx` registers the React application routes, `apps/api/src/server.ts` builds the Fastify API, and `package.json` defines build, typecheck and test scripts. This confirms code presence only; it does not establish completion of any particular feature, deployed behavior or release readiness. Verified at repository revision `3ab8c610e04c69d306cbb31de36ad28c9177aef0` (2026-12-18). Part VIII and `docs/reports/FEATURE_STATUS_2026-10-21.md` are dated evidence, not a live feature-status register. Counts are not maintained here (V61-01).  
+**Implementation reality:** **PARTIALLY IMPLEMENTED; RELEASE READINESS NOT ESTABLISHED**. Application code is present in this repository: `apps/web/src/App.tsx` registers the React application routes, `apps/api/src/server.ts` builds the Fastify API, and `package.json` defines build, typecheck and test scripts. This confirms code presence only; it does not establish completion of any particular feature, deployed behavior or release readiness. Verified at repository revision `3ab8c610e04c69d306cbb31de36ad28c9177aef0` (2026-12-18). Part VIII and `docs/reports/FEATURE_STATUS_2026-10-21.md` are dated evidence, not a live feature-status register; the current status of each feature is in [`registries/FEATURE_REGISTRY.md`](registries/FEATURE_REGISTRY.md#implementation-status-2026-12-22). Counts are not maintained here (V61-01).  
 **Status:** Canonical specification (intent). Per-feature implementation status is not recorded in this file; the header and Canonical End State record only the repository-level reality and its evidence.  
 **Authority:** This file is the authoritative definition of intended product/system behavior. Executable code, tests, migrations, runtime evidence and production evidence determine actual implementation status.
+
+### Where each subject is defined
+
+This file owns product intent. Each other subject has one owning document, listed here; every other document links to the owner instead of keeping its own copy. When two documents disagree, follow the [authority order](INDEX.md#authority-order); when the owner of a subject is itself in doubt, the open question is in the [conflict register](governance/GOVERNANCE.md#documentation-conflicts-open-2026-10-21). [`INDEX.md`](INDEX.md) lists every document and the reading order for each kind of task.
+
+| Subject | Owning document | What it does not decide |
+| --- | --- | --- |
+| Product vision, scope, principles, intended rules | This file | What is built |
+| Product requirements and release scope | [`product/PRD.md`](product/PRD.md) (§8 for release scope) | Technical design |
+| Features: identity and current status | [`registries/FEATURE_REGISTRY.md`](registries/FEATURE_REGISTRY.md); detailed intent in §9 here | Release membership |
+| Business rules, state machines | [`registries/BUSINESS_RULE_REGISTRY.md`](registries/BUSINESS_RULE_REGISTRY.md) | Whether a rule is enforced |
+| User journeys and screens | [`experience/JOURNEY_REGISTRY.md`](experience/JOURNEY_REGISTRY.md), [`experience/APP_FLOW.md`](experience/APP_FLOW.md) | — |
+| UI and UX design | [`experience/UI_UX_DESIGN_SYSTEM.md`](experience/UI_UX_DESIGN_SYSTEM.md); micro-interactions in Appendix D here | — |
+| Architecture as built | [`ARCHITECTURE.md`](ARCHITECTURE.md) | The intended target, which is in [`engineering/TARGET_ARCHITECTURE.md`](engineering/TARGET_ARCHITECTURE.md) and §12 here |
+| Architecture decisions | [`engineering/DECISIONS.md`](engineering/DECISIONS.md) (ADR-015 onward) | — |
+| Database | [`engineering/DATABASE.md`](engineering/DATABASE.md); hosted state in [`engineering/HOSTED_SUPABASE.md`](engineering/HOSTED_SUPABASE.md) | — |
+| HTTP API | [`engineering/API_CONTRACTS.md`](engineering/API_CONTRACTS.md) | — |
+| Plans, prices and limits | [`PRICING.md`](PRICING.md) | Whether paid plans launch (ADR-027) |
+| Security and privacy | [`quality/SECURITY.md`](quality/SECURITY.md) | — |
+| Testing and CI | [`quality/TESTING.md`](quality/TESTING.md) | — |
+| Deployment, operations and release gates | [`quality/OPERATIONS.md`](quality/OPERATIONS.md); host runbooks in [`deploy/oracle/`](../deploy/oracle/README.md) | — |
+| Known problems and engineering roadmap | [`governance/GAP_REGISTER.md`](governance/GAP_REGISTER.md) | Product priorities |
+| Work in progress | [`governance/IMPLEMENTATION_TRACKER.md`](governance/IMPLEMENTATION_TRACKER.md) | — |
+| Project setup | [`README.md`](../README.md) | — |
+| Contribution and agent rules | [`AGENTS.md`](../AGENTS.md); coding conventions in [`engineering/CODE_STYLE.md`](engineering/CODE_STYLE.md) | — |
+| Documentation rules | [`governance/GOVERNANCE.md`](governance/GOVERNANCE.md) | — |
 
 ### How to read this file
 
@@ -4832,7 +4858,7 @@ Measured: VER-002, VER-006, VER-008, VER-010, VER-013, VER-017 and VER-023 are c
 
 > v6.1 amendment: see Appendix E, items V61-01 and V61-29
 
-A partial application implementation is present in this repository. `ARCHITECTURE.md` documents the inspected implementation boundaries and known limitations; Part VIII and `docs/reports/FEATURE_STATUS_2026-10-21.md` are dated snapshots, not live status registers. This roadmap describes intended capability scope. Treat an individual capability as **Planned / not yet evidenced** unless current source and relevant tests support that specific capability.
+A partial application implementation is present in this repository. `ARCHITECTURE.md` documents the inspected implementation boundaries and known limitations; Part VIII and `docs/reports/FEATURE_STATUS_2026-10-21.md` are dated snapshots, not live status registers; per-feature status is in `docs/registries/FEATURE_REGISTRY.md`. This roadmap describes intended capability scope and is one of several roadmaps with different purposes: see [which roadmap to use](INDEX.md#which-roadmap-to-use). Treat an individual capability as **Planned / not yet evidenced** unless current source and relevant tests support that specific capability.
 
 **Phase scale.** Unless a sentence names another scale, "Ph0–Ph10" and "Phase n" in Part VII mean the **SSOT capability phases** of §23.1. They are not the IP founder execution phases 0–10 or the RDM delivery phases Ph0–Ph4 of the target roadmap; matching numbers across scales do not mean the same scope (V61-02; [`PHASE_GATE_GOVERNANCE_CROSSWALK.md`](archive/target-blueprint/28_TRACEABILITY_AND_COVERAGE_PART4.md#phase_gate_governance_crosswalkmd)).
 

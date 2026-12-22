@@ -187,7 +187,7 @@ Use the architecture knowledge graph's deeper subfeature/micro-feature/nano-feat
 
 ## 11. Feature Portfolio
 
-The canonical 173-feature register and status/dependency metadata live in `FEATURE_REGISTRY.md`. Feature-specific implementation contracts live with the feature/domain artifacts.
+The canonical 173-feature register, its dependency metadata and the current implementation status of each feature live in [`FEATURE_REGISTRY.md`](../registries/FEATURE_REGISTRY.md). Feature-specific implementation contracts live with the feature/domain artifacts.
 
 ## 12. Product Acceptance
 

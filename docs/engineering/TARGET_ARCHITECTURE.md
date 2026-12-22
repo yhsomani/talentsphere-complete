@@ -1,7 +1,7 @@
 
 # TalentSphere — TARGET_ARCHITECTURE.md v6.0
 
-**Scope:** the intended target architecture. It is not a description of the running code. For what is built today, and for the rules agents must follow before changing it, read [`docs/ARCHITECTURE.md`](../ARCHITECTURE.md). Where the two disagree about what exists, that file governs.
+**Status:** target, not built. **Scope:** the intended target architecture. It is not a description of the running code. For what is built today, and for the rules agents must follow before changing it, read [`docs/ARCHITECTURE.md`](../ARCHITECTURE.md). Where the two disagree about what exists, that file governs.
 
 ## 1. Decision
 

@@ -29,7 +29,7 @@ The projection snapshot was produced at **2026-12-19T12:47:04Z** from commit `93
 
 - The machine-readable projection `knowledge_graph.json` was removed on 2026-12-21 (owner request; see [`../archive/REMOVED_FILES.md`](../archive/REMOVED_FILES.md) section 11). The counts above are the record of what it held.
 - Seven architecture diagrams embedded below as Mermaid blocks. No standalone Mermaid source, rendered diagram or HTML explorer is kept.
-- [`../governance/DOCUMENTATION_AUDIT_REPORT.md`](../governance/DOCUMENTATION_AUDIT_REPORT.md), [`../governance/DOCUMENTATION_GAP_REGISTER.md`](../governance/DOCUMENTATION_GAP_REGISTER.md) and [`../governance/DOCUMENTATION_REMEDIATION_TRACKER.md`](../governance/DOCUMENTATION_REMEDIATION_TRACKER.md) record the audit findings and remaining work.
+- [`../reports/DOCUMENTATION_REMEDIATION_2026-12-19.md`](../reports/DOCUMENTATION_REMEDIATION_2026-12-19.md) records the 2026-12-19 audit findings and what became of them.
 - [`HIERARCHY.md`](HIERARCHY.md), [`DOMAINS.md`](DOMAINS.md), [`TECHNICAL_AND_DATA.md`](TECHNICAL_AND_DATA.md) and [`VERIFICATION_AND_GAPS.md`](VERIFICATION_AND_GAPS.md): curated architecture references, maintained by hand; each names the commit its figures come from.
 - [`VALIDATION_REPORT.md`](VALIDATION_REPORT.md) and [`GENERATOR_VALIDATION.md`](GENERATOR_VALIDATION.md): dated records of the former generation runs.
 

@@ -959,3 +959,15 @@ The owner then asked for the last two data files of the former generators to be 
 | `docs/architecture/knowledge_graph.json` | The architecture projection of 2026-12-19 (`93c1044`): 9,735 nodes and 21,454 relationships, about 10 MB; its counts stay recorded in `docs/architecture/README.md` |
 
 No machine-readable dataset of the former documentation generators remains in the repository.
+
+## 12. Overlapping documentation audits merged on 2026-12-22 (owner request)
+
+The owner asked on 2026-12-22 for duplicate documents to be merged. Five files in `docs/governance/` described the 2026-12-19 documentation audit and its follow-up. Their text is kept, one section per file, in [`reports/DOCUMENTATION_REMEDIATION_2026-12-19.md`](../reports/DOCUMENTATION_REMEDIATION_2026-12-19.md). Restore an original with `git checkout 58ab2c7d -- <path>`.
+
+| Former path | Now |
+|---|---|
+| `docs/governance/DOCUMENTATION_AUDIT_REPORT.md` | Section 1 |
+| `docs/governance/FINAL_DOCUMENTATION_AUDIT.md` | Section 2 |
+| `docs/governance/DOCUMENTATION_REMEDIATION_TRACKER.md` | Section 3 |
+| `docs/governance/DOCUMENTATION_GAP_REGISTER.md` | Section 4 |
+| `docs/governance/MARKDOWN_MIGRATION_REGISTER.md` | Section 5 |

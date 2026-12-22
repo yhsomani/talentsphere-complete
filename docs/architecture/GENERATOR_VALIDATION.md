@@ -22,7 +22,7 @@ The Markdown-only architecture map generator completed successfully.
 - JSON source parsed successfully.
 - Every edge endpoint was checked against the source node ID set: 0 dangling.
 - The architecture views are maintained in [`README.md`](README.md).
-- Detailed audit findings and remaining gaps are in [`../governance/DOCUMENTATION_AUDIT_REPORT.md`](../governance/DOCUMENTATION_AUDIT_REPORT.md).
+- Detailed audit findings and remaining gaps are in [`../reports/DOCUMENTATION_REMEDIATION_2026-12-19.md`](../reports/DOCUMENTATION_REMEDIATION_2026-12-19.md).
 
 ## Known evidence limits
 

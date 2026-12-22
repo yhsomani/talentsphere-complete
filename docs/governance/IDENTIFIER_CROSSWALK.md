@@ -98,7 +98,7 @@ Read-only enumeration at `3bf6b67`; nothing was renumbered or aliased. A number 
 | --- | --- | --- | --- | --- |
 | `GAP-nnn` ([`GAP_REGISTER.md`](GAP_REGISTER.md)) | 158 | 001–291 | 133: 15–19, 31–39, 47–49, 56–59, 68–69, 73–79, 86–89, 92–99, 105–109, 114–199 | `GAP-038` is cited but has no row. `git log -S` finds no row for `GAP-114` in any commit. |
 | `T-nnn` ([`IMPLEMENTATION_TRACKER.md`](IMPLEMENTATION_TRACKER.md)) | 92 | 001–092 | none | No duplicate rows; every `T-nnn` cited in active documents resolves. |
-| `C-n` ([`GOVERNANCE.md`](GOVERNANCE.md)) | 22 | C-1–C-23 | C-19 | Documentation conflicts. |
+| `C-n` ([`GOVERNANCE.md`](GOVERNANCE.md)) | 26 (22 until 2026-12-22) | C-1–C-27 | C-19 | Documentation conflicts. |
 | `CF-nn` ([`03-conflicts-conditions-audit.md`](../system-model/03-conflicts-conditions-audit.md)) | 28 | CF-01–CF-30 | CF-08, CF-09 | A separate series from `C-n`: code-versus-document conflicts. CF-01 to CF-07 resolved, CF-10 to CF-30 open. |
 | `ADR-nnn` as-built register | see §3 | ADR-001–ADR-011, 015–049 | ADR-012 to ADR-014 | SSOT uses 012 and 013; 014 is unassigned. |
 

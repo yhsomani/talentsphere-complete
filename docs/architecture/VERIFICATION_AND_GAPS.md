@@ -1,5 +1,7 @@
 # TalentSphere — Verification Inventory & Gap Register
 
+> **Frozen snapshot, maintained by hand.** Written from the mind-map data of 2026-12-17 to 2026-12-21; its counts and statuses are not current. Use the [gap register](../governance/GAP_REGISTER.md) and [TESTING](../quality/TESTING.md) for current states; many gap states copied here have changed.
+
 **Source basis:** `../mindmap/quality/EXECUTION_RESULTS.json` (removed 2026-12-21) (commit `05ef130b55b240e3dc4ff8765eb5cdd60847e2ed`, 2026-12-17; the file was regenerated on 2026-12-21 to record `dd1a8cb` and removed the same day: 1,880 Vitest, 118 PG and 361 E2E passed. The figures in this view remain the `05ef130b` snapshot), [`../governance/GAP_REGISTER.md`](../governance/GAP_REGISTER.md) (`161` rows), [`../SSOT.md`](../SSOT.md) §24 (`38` `SSOT GAP-*` rows), [`../governance/IMPLEMENTATION_TRACKER.md`](../governance/IMPLEMENTATION_TRACKER.md) (the `05ef130b` graph snapshot contains 99 T rows; the current tracker at `eaa26ad` contains 100, T-001..T-100), [`../quality/TESTING.md`](../quality/TESTING.md), [`.github/workflows/`](../../.github/workflows/ci.yml).
 
 ---
