@@ -105,13 +105,29 @@ journey
 | Click Apply | Built | Apply form on `JobDetailPage.tsx` |
 | Completeness gate | Not built, and not required for the first release (ADR-051) | `submitJobApplication` (`packages/domain/src/applications.ts`) enforces only BR-02 (recruiters cannot apply), BR-16 (published jobs only) and BR-15 (no duplicate active application); no profile-completeness check exists in the domain, API or web app |
 | Autosave draft | Built, with a gap | `PUT /api/v1/jobs/:id/draft`; the page sends the last edit when it closes, even during an earlier save (GAP-262), but the API applies saves in arrival order, so the newest edit can still be lost if the network delivers the older save last (GAP-267; see `APP_FLOW.md` §7) |
-| Submit | Built | `POST /api/v1/jobs/:id/apply` |
+| Submit | Built | `POST /api/v1/jobs/:id/apply`. After a withdrawal, a rejection or an expiry the person can apply again (ADR-051, GAP-300) |
 | Recruiter notified | Built | The same request creates an in-app `application_received` notice for the organisation's members; no email or push (`server.ts`) |
 | Recruiter screens, shortlist | Built | Status moves in `HiringJobPage.tsx` (`in_review`, `shortlisted`, `interviewing`, `offered`) |
 | Schedule interview, interview, scorecard | API only, parked | `interview-routes.ts` and `technical-interview.ts` (F-88) expose assessment scheduling and scorecards under `/api/v1/interviews/*`, which belong to the parked `FEATURE_HIRING_EXTRAS` (off in staging and production unless a stored flag enables it; once enabled, assessments and scorecards are written through `storage.interviews`, which is PostgreSQL-backed by migration 00026 outside tests); `HiringJobPage.tsx` offers only the "Move to interviews" status change and the web app has no screen that schedules an interview or records a scorecard |
 | HM review | API only, parked, on the interview assessment | F-102: `POST /api/v1/interviews/assessments/:id/review` moves an assessment from `scored` to `reviewed` (`reviewInterviewAssessment`, `packages/domain/src/technical-interview.ts`) and writes an `interview.reviewed` audit entry. The route checks `requireInterviewPanel` (the interview's hiring-team panel), not the `hiring_manager` role, and the web app has no screen for it. The application pipeline itself has no hiring-manager status: the organisation role `hiring_manager` can review candidates but cannot create, edit, publish or close jobs (`ORG_ROLE_POLICY` in `org-roles.ts`) |
 | Offer | Status only | `offered` is a status move by the hiring team. A search of `apps`, `packages` and `supabase` for offer terms, letter or expiry fields found none (only market-level `avgSalaryOffered` in skill forecasts), so no offer document, terms or expiry is stored |
 | Accept, hire recorded | Built | `ApplicationsPage.tsx` "Accept offer" moves `offered` to `hired` (GAP-050, DEC-C01); declining is a withdrawal |
+
+**Acceptance evidence (2026-12-22, T-105).** One row for each point of the [acceptance contract](../product/STABILIZATION_WORK_PACKAGES.md#5-wp-04--core-journey-acceptance-contract). "Covered" means an automated test asserts it; it is not a manual or production check.
+
+| Contract point | State | Tests |
+| --- | --- | --- |
+| Identity, role and organisation membership | Covered | `tests/integration/journey-authorization.test.ts`, `tests/integration/org-roles.test.ts` |
+| Ownership and tenant checks for every read and write | Covered. Another person's application answers `403`, not `404`; which one is right is GAP-291 (owner) | `tests/integration/journey-authorization.test.ts`: each read and write tried by an anonymous caller, another candidate, a member without the hiring role and a recruiter of another company, and a check that nothing changed |
+| Validation, loading, empty, error and offline states | Covered | `tests/e2e/journey-apply-to-hire.spec.ts` (each of six screens fails, says so and recovers), `tests/e2e/mutation-feedback.spec.ts`, `tests/unit/web-api-json.test.ts` |
+| Duplicate requests, concurrent moves, safe retry | Covered | `tests/pg/journey.test.ts` (five submissions at once store one), `tests/pg/concurrency.test.ts` (hire against withdrawal), `tests/e2e/journey-apply-to-hire.spec.ts` (lost reply, changed offer, two teammates) |
+| State after an API restart; separate users | Covered for the API. The worker sends nothing for this journey | `tests/pg/journey.test.ts` (a restart after every step) |
+| Job paused or closed during application | Covered as built: no new application, open ones continue. Whether closing a job should do more is an owner question (OBS-5 in the [manual audit](../reports/MANUAL_JOURNEY_AUDIT_2026-12-15.md)) | `tests/e2e/journey-apply-to-hire.spec.ts`, `tests/pg/journey.test.ts` |
+| Draft order, recovery and submit race | Covered, except the late older save (GAP-267, owner) | `tests/integration/application-draft-race.test.ts`, `tests/e2e/application-draft-autosave.spec.ts`, `tests/pg/application-drafts.test.ts` |
+| Status guard and what each side sees | Covered | `tests/integration/journey-authorization.test.ts`, `tests/e2e/offer-to-hire.spec.ts` |
+| Messages and notices | Covered in the app. Email is not sent for this journey and is not claimed (T-001) | `tests/pg/messaging.test.ts`, `tests/e2e/messaging.spec.ts`, `tests/e2e/notifications.spec.ts`, `tests/integration/core-notifications.test.ts` |
+| Keyboard, small screens, screen reader | Keyboard at 360 px and 1280 px, axe rules, focus and announcements covered. No person has tried it with a screen reader | `tests/e2e/journey-apply-to-hire.spec.ts` |
+| Terminal outcome | Covered: `hired` is final, stored, and shown to both sides | `tests/e2e/journey-apply-to-hire.spec.ts`, `tests/e2e/offer-to-hire.spec.ts`, `tests/pg/journey.test.ts` |
 
 ### 16.3 J-26 Career Switcher (Detailed)
 

@@ -178,6 +178,24 @@ describe('application draft: overlapping writes', () => {
     await app.close();
   });
 
+  it('starts a new draft for a second application once the first one ended (ADR-051)', async () => {
+    let applied = false;
+    const { app, store, put, routes } = await build({ applied: () => applied });
+    expect((await put({ coverLetter: 'First note', stepIndex: 2 })).statusCode).toBe(200);
+    applied = true;
+    await routes.markSubmittedAfterApply('cand-1', JOB_ID);
+    expect((await put({ coverLetter: 'Too late' })).statusCode).toBe(422);
+
+    applied = false; // withdrawn or rejected
+    expect((await put({ attachedEvidenceIds: [] })).statusCode).toBe(200);
+    const draft = await store.get('cand-1', JOB_ID);
+    // Nothing from the finished draft leaks into the new one.
+    expect(draft).toMatchObject({ isSubmitted: false, version: 1, stepIndex: 0 });
+    expect(draft?.coverLetter).toBeUndefined();
+    expect(await store.listVersions(draft!.id)).toHaveLength(1);
+    await app.close();
+  });
+
   it('still saves drafts while no application is active', async () => {
     const { app, put } = await build({ applied: () => false });
     expect((await put({ coverLetter: 'Not applied yet' })).statusCode).toBe(200);

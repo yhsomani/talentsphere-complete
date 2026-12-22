@@ -161,7 +161,7 @@ describe('Job Marketplace & ATS Candidate Pipeline Integration Suite (F-04, F-05
     expect(res.statusCode).toBe(422);
     const body = JSON.parse(res.body);
     expect(body.error.code).toBe('VALIDATION_FAILED');
-    expect(body.error.message).toContain('only accepted for published jobs');
+    expect(body.error.message).toContain('not accepting applications right now');
   });
 
   it('allows recruiter to publish job posting (BR-11, BR-12)', async () => {

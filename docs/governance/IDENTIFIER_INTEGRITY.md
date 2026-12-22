@@ -30,7 +30,7 @@ The counts below are the existing crosswalk's reported inventory at its 2026-12-
 | ARCHITECTURE ADR-* | docs/ARCHITECTURE.md §26 | 11 records, ADR-001 to ADR-011 | Cite with ARCHITECTURE source qualifier. |
 | Detailed ADR-* | docs/engineering/DECISIONS.md | ADR-015 to ADR-051 | Detailed decision records; status remains per record. ADR-014 is unassigned in the crosswalk. |
 | SSOT GAP-* | docs/SSOT.md | 38 records, GAP-001 to GAP-038 | Cite as SSOT GAP-nnn. |
-| GAP_REGISTER GAP-* | docs/governance/GAP_REGISTER.md | 166 records | Outside SSOT, bare GAP-nnn points to GAP_REGISTER unless ambiguity requires qualification. |
+| GAP_REGISTER GAP-* | docs/governance/GAP_REGISTER.md | 168 records | Outside SSOT, bare GAP-nnn points to GAP_REGISTER unless ambiguity requires qualification. |
 
 ## 3. Known cross-source collisions
 

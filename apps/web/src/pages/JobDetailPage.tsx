@@ -12,7 +12,14 @@ import {
   skillRungLabel,
   workModeLabel,
 } from '../lib/format.js';
-import type { Application, EvidenceItem, Job, OrganizationRef, Skill } from '../lib/types.js';
+import {
+  ENDED_APPLICATION_STATUSES,
+  type Application,
+  type EvidenceItem,
+  type Job,
+  type OrganizationRef,
+  type Skill,
+} from '../lib/types.js';
 import {
   Button,
   ButtonLink,
@@ -53,6 +60,22 @@ const COVER_LETTER_MAX = 3000;
 const listOf = (items: string[]) =>
   items.length < 2 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
 
+/** What became of an application that ended, for someone who may apply again. */
+const EARLIER_APPLICATION: Record<string, string> = {
+  withdrawn: 'You withdrew your last application to this job. You can apply again.',
+  rejected: 'Your last application to this job did not move forward. You can apply again.',
+  expired: 'Your last application to this job expired. You can apply again.',
+};
+
+/** The newest application to a job (the API lists them newest first), split by whether it blocks another. */
+const splitForJob = (applications: Application[], jobId: string) => {
+  const forJob = applications.filter((a) => a.jobId === jobId);
+  return {
+    current: forJob.find((a) => !ENDED_APPLICATION_STATUSES.includes(a.status)) ?? null,
+    earlier: forJob[0] ?? null,
+  };
+};
+
 export const JobDetailPage: React.FC = () => {
   const { id = '' } = useParams();
   const session = useSession();
@@ -61,6 +84,7 @@ export const JobDetailPage: React.FC = () => {
   // A missing job is a final answer; only a failed fetch is worth retrying.
   const [loadRetryable, setLoadRetryable] = useState(true);
   const [myApplication, setMyApplication] = useState<Application | null>(null);
+  const [earlier, setEarlier] = useState<Application | null>(null);
   const [evidence, setEvidence] = useState<EvidenceItem[]>([]);
   const [match, setMatch] = useState<SkillMatch | null>(null);
   // Your own details for this job load beside it; a failure is named, not
@@ -91,6 +115,7 @@ export const JobDetailPage: React.FC = () => {
     setData(null);
     setLoadError(null);
     setMyApplication(null);
+    setEarlier(null);
     setApplyError(null);
     setCoverLetter('');
     setAttached([]);
@@ -124,7 +149,9 @@ export const JobDetailPage: React.FC = () => {
     apiJson<{ applications: Application[] }>('/api/v1/applications/my')
       .then((res) => {
         if (cancelled) return;
-        setMyApplication(res.applications.find((a) => a.jobId === id) ?? null);
+        const mine = splitForJob(res.applications, id);
+        setMyApplication(mine.current);
+        setEarlier(mine.earlier);
       })
       .catch(failed('whether you have applied'));
     apiJson<{ evidence: EvidenceItem[] }>('/api/v1/evidence/mine')
@@ -154,30 +181,37 @@ export const JobDetailPage: React.FC = () => {
   // write when it overlaps the save already in flight.
   const draftSaving = useRef(false);
   const draftPending = useRef<{ jobId: string; body: string } | null>(null);
+  const draftBody = () => ({
+    jobId: id,
+    body: JSON.stringify({ coverLetter, attachedEvidenceIds: attached }),
+  });
   const sendDraft = (keepalive = false) => {
     const next = draftPending.current;
     if (!next || (draftSaving.current && !keepalive) || inFlight.current) return;
     draftPending.current = null;
     draftSaving.current = true;
+    let failed = false;
     apiJson(`/api/v1/jobs/${encodeURIComponent(next.jobId)}/draft`, {
       method: 'PUT',
       body: next.body,
       keepalive,
     })
       .then(() => currentJobId.current === next.jobId && setDraftStatus('saved'))
-      .catch(() => currentJobId.current === next.jobId && setDraftStatus('failed'))
+      .catch(() => {
+        // Keep the edit for the next save, or for when the person leaves the page.
+        failed = draftPending.current === null;
+        draftPending.current ??= next;
+        if (currentJobId.current === next.jobId) setDraftStatus('failed');
+      })
       .finally(() => {
         draftSaving.current = false;
-        sendDraft();
+        if (!failed) sendDraft();
       });
   };
 
   useEffect(() => {
     if (!canApply || !draftEdited.current || myApplication) return;
-    draftPending.current = {
-      jobId: id,
-      body: JSON.stringify({ coverLetter, attachedEvidenceIds: attached }),
-    };
+    draftPending.current = draftBody();
     const timer = window.setTimeout(() => sendDraft(), 800);
     return () => window.clearTimeout(timer);
   }, [canApply, id, coverLetter, attached, myApplication]);
@@ -192,6 +226,14 @@ export const JobDetailPage: React.FC = () => {
     };
   }, [id]);
 
+  // The form that held focus is replaced by the result, so focus moves there.
+  const [focusResult, setFocusResult] = useState(false);
+  useEffect(() => {
+    if (!focusResult) return;
+    document.getElementById('applied-heading')?.focus();
+    setFocusResult(false);
+  }, [focusResult]);
+
   const apply = async (e: React.FormEvent) => {
     e.preventDefault();
     // Re-entry guard: a double click must not send two submissions.
@@ -201,6 +243,12 @@ export const JobDetailPage: React.FC = () => {
     draftPending.current = null;
     const forJob = id;
     const stillHere = () => currentJobId.current === forJob;
+    const unsent = draftEdited.current ? draftBody() : null;
+    const sent = (application: Application) => {
+      if (!stillHere()) return;
+      setMyApplication(application);
+      setFocusResult(true);
+    };
     setSubmitting(true);
     setApplyError(null);
     try {
@@ -214,22 +262,25 @@ export const JobDetailPage: React.FC = () => {
           }),
         }
       );
-      if (stillHere()) setMyApplication(res.application);
+      sent(res.application);
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) {
         // Already applied (another tab, a lost response): show server truth.
         const mine = await apiJson<{ applications: Application[] }>('/api/v1/applications/my')
-          .then((r) => r.applications.find((a) => a.jobId === forJob) ?? null)
+          .then((r) => splitForJob(r.applications, forJob).current)
           .catch(() => null);
         if (mine) {
-          if (stillHere()) setMyApplication(mine);
+          sent(mine);
           return;
         }
       }
       if (stillHere()) setApplyError(errorMessage(err));
+      // Nothing was sent, so the note is a draft again.
+      draftPending.current ??= unsent;
     } finally {
       inFlight.current = false;
       setSubmitting(false);
+      sendDraft();
     }
   };
 
@@ -255,7 +306,9 @@ export const JobDetailPage: React.FC = () => {
     if (myApplication) {
       return (
         <div data-testid="apply-done" className="stack--sm">
-          <h2>You applied</h2>
+          <h2 id="applied-heading" tabIndex={-1}>
+            You applied
+          </h2>
           <p>Sent {formatDate(myApplication.submittedAt ?? myApplication.createdAt)}.</p>
           <p>
             <RecordStatus
@@ -296,7 +349,12 @@ export const JobDetailPage: React.FC = () => {
     if (!isOpen) return <p>This role is not accepting applications.</p>;
     return (
       <form onSubmit={apply} data-testid="apply-form">
-        <h2 className="gap-below">Apply for this role</h2>
+        <h2 className="gap-below">{earlier ? 'Apply again' : 'Apply for this role'}</h2>
+        {earlier && (
+          <p className="gap-below" data-testid="apply-earlier">
+            {EARLIER_APPLICATION[earlier.status]}
+          </p>
+        )}
         {applyError && (
           <Notice tone="error" className="gap-below" data-testid="apply-error">
             {applyError}
