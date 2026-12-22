@@ -5783,7 +5783,7 @@ export async function buildApp(
           // Every real session has an account; test-mode tokens may not, and
           // then the roles recorded with the proposal stand.
           const stillAdmin = proposer
-            ? proposer.status === 'active' && isPlatformAdmin(proposer.roles)
+            ? accountAccess(proposer) === 'full' && isPlatformAdmin(proposer.roles)
             : isPlatformAdmin(proposal.roles);
           if (!stillAdmin || Date.now() - proposal.proposedAt > BAN_PROPOSAL_TTL_MS) {
             pendingBanProposals.delete(report.id);

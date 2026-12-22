@@ -1,0 +1,280 @@
+import AxeBuilder from '@axe-core/playwright';
+import { test, expect, type APIRequestContext, type Page } from '@playwright/test';
+import { createSessionToken } from '../../packages/domain/src/index.js';
+import {
+  API_BASE,
+  publishJob,
+  registerAccount,
+  useSession,
+  type PublishedJob,
+  type TestAccount,
+} from './fixtures.js';
+
+// Reporting and moderating through the screens (F-24, F-17, T-103). The rules
+// themselves are tested through the API in moderation.spec.ts.
+
+const bearer = (token: string) => ({ authorization: `Bearer ${token}` });
+
+async function staff(
+  request: APIRequestContext,
+  role: 'moderator' | 'platform_admin'
+): Promise<TestAccount> {
+  const account = await registerAccount(request, role);
+  const root = createSessionToken(crypto.randomUUID(), `root.${Date.now()}@talentsphere.internal`, [
+    'platform_admin',
+  ]);
+  const res = await request.patch(`${API_BASE}/admin/users/${account.user.id}/roles`, {
+    headers: bearer(root),
+    data: { roles: [role] },
+  });
+  expect(res.status()).toBe(200);
+  return account;
+}
+
+async function reportAccount(
+  request: APIRequestContext,
+  reporter: TestAccount,
+  target: TestAccount
+): Promise<string> {
+  const res = await request.post(`${API_BASE}/moderation/reports`, {
+    headers: bearer(reporter.token),
+    data: { targetType: 'user', targetId: target.user.id, reason: 'harassment' },
+  });
+  expect(res.status()).toBe(201);
+  return (await res.json()).report.id;
+}
+
+async function decide(page: Page, reportId: string, action: string, notes: string) {
+  const row = page.getByTestId(`report-${reportId}`);
+  await row.getByTestId('report-decide').click();
+  await row.getByTestId('decide-action').selectOption(action);
+  await row.getByTestId('decide-notes').fill(notes);
+  await row.getByTestId('decide-submit').click();
+}
+
+async function expectNoAxeViolations(page: Page) {
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(violations.map((v) => `${v.id}: ${v.nodes[0]?.html}`)).toEqual([]);
+}
+
+test.describe('E2E: report and moderation screens (F-24, F-17)', () => {
+  test('a reported job is closed by a moderator, and the reporter sees the outcome', async ({
+    page,
+    request,
+  }) => {
+    const job: PublishedJob = await publishJob(request);
+    const candidate = await registerAccount(request, 'reporter');
+    const moderator = await staff(request, 'moderator');
+
+    await useSession(page, candidate);
+    await page.goto(`/jobs/${job.jobId}`);
+    await page.getByTestId('report-job').click();
+    const dialog = page.getByRole('dialog', { name: 'Report this job' });
+    await expect(dialog).toBeVisible();
+
+    // A reason is needed before anything is sent.
+    await page.getByTestId('report-submit').click();
+    await expect(dialog).toContainText('Choose a reason.');
+    await page.getByTestId('report-reason').selectOption('fraud');
+    await page.getByTestId('report-note').fill('They ask applicants for a deposit.');
+    await expectNoAxeViolations(page);
+    const created = page.waitForResponse((r) => r.url().endsWith('/moderation/reports'));
+    await page.getByTestId('report-submit').click();
+    const reportId = (await (await created).json()).report.id as string;
+    await expect(page.getByTestId('report-sent')).toBeVisible();
+
+    // The same person cannot report it again while it is open, and is told so.
+    await page.getByRole('button', { name: 'Close', exact: true }).click();
+    await page.getByTestId('report-job').click();
+    await page.getByTestId('report-reason').selectOption('spam');
+    await page.getByTestId('report-submit').click();
+    await expect(page.getByTestId('report-error')).toContainText('already have an active report');
+
+    await useSession(page, moderator);
+    await page.goto('/dashboard');
+    await page.getByTestId('nav-moderation').click();
+    const row = page.getByTestId(`report-${reportId}`);
+    await expect(row).toContainText('Fraud or a scam, about a job');
+    await expect(row).toContainText('They ask applicants for a deposit.');
+    await expect(row.getByRole('link', { name: 'Open the job' })).toHaveAttribute(
+      'href',
+      `/jobs/${job.jobId}`
+    );
+    await row.getByTestId('report-start').click();
+    await expect(row).toContainText('In review');
+    await row.getByTestId('report-decide').click();
+    await expect(row.getByTestId('decide-action').locator('option')).toHaveText([
+      'Choose a decision',
+      'Take no action',
+      'Record a warning',
+      'Close the job',
+    ]);
+    await expectNoAxeViolations(page);
+    await row.getByRole('button', { name: 'Cancel' }).click();
+    await decide(page, reportId, 'content_removed', 'Asking for a deposit is not allowed.');
+    await expect(page.getByTestId('moderation-notice')).toContainText('job closed');
+    await expect(row).toHaveCount(0);
+    await page.getByTestId('moderation-show').selectOption('decided');
+    await expect(row).toContainText('Job closed');
+
+    // The server did close it, and the reporter can read the outcome.
+    const after = await request.get(`${API_BASE}/jobs/${job.jobId}`);
+    expect((await after.json()).job?.status).not.toBe('published');
+    await useSession(page, candidate);
+    await page.goto('/reports');
+    await expect(page.getByTestId('my-report-row')).toContainText('Job closed');
+  });
+
+  test('a suspended person appeals, and an accepted appeal gives the account back', async ({
+    page,
+    request,
+  }) => {
+    const target = await registerAccount(request, 'suspended');
+    const reportId = await reportAccount(
+      request,
+      await registerAccount(request, 'reporter'),
+      target
+    );
+    const moderator = await staff(request, 'moderator');
+
+    await useSession(page, moderator);
+    await page.goto('/moderation');
+    await page.getByTestId(`report-${reportId}`).getByTestId('report-decide').click();
+    await expect(page.getByTestId('decide-action').locator('option')).not.toContainText([
+      'Ban the account',
+    ]);
+    await page.getByRole('button', { name: 'Cancel' }).click();
+    await decide(page, reportId, 'user_suspended', 'Repeated abuse in messages.');
+    await expect(page.getByTestId('moderation-notice')).toContainText('account suspended');
+
+    await useSession(page, target);
+    await page.goto('/dashboard');
+    await page.getByTestId('restricted-reports-link').click();
+    const decision = page.getByTestId('decision-row');
+    await expect(decision).toContainText('Account suspended');
+    await expect(decision).toContainText('Repeated abuse in messages.');
+    await decision.getByTestId('appeal-open').click();
+    await decision.getByTestId('appeal-reason').fill('Too short');
+    await decision.getByTestId('appeal-submit').click();
+    await expect(decision).toContainText('Write at least 10 characters.');
+    await decision.getByTestId('appeal-reason').fill('Those messages were not sent by me.');
+    await expectNoAxeViolations(page);
+    await decision.getByTestId('appeal-submit').click();
+    await expect(decision.getByTestId('appeal-sent')).toBeVisible();
+
+    await useSession(page, moderator);
+    await page.goto('/moderation');
+    const appeal = page
+      .locator('[data-testid^="appeal-"]')
+      .filter({ hasText: 'Those messages were not sent by me.' })
+      .first();
+    await expect(appeal).toContainText('Account suspended');
+    // Nothing is chosen for the moderator.
+    await appeal.getByTestId('appeal-review-submit').click();
+    await expect(appeal).toContainText('Choose a decision.');
+    await appeal.getByTestId('appeal-decision').selectOption('upheld');
+    await appeal.getByTestId('appeal-notes').fill('The account had been taken over.');
+    await appeal.getByTestId('appeal-review-submit').click();
+    await expect(page.getByTestId('moderation-notice')).toContainText('Appeal accepted');
+
+    await useSession(page, target);
+    await page.goto('/dashboard');
+    await expect(page.getByTestId('nav-applications')).toBeVisible();
+    await expect(page.getByTestId('restricted-notice')).toHaveCount(0);
+  });
+
+  test('a ban waits for a second platform admin (BR-068)', async ({ page, request }) => {
+    const target = await registerAccount(request, 'banned');
+    const reportId = await reportAccount(
+      request,
+      await registerAccount(request, 'reporter'),
+      target
+    );
+    const first = await staff(request, 'platform_admin');
+    const second = await staff(request, 'platform_admin');
+
+    await useSession(page, first);
+    await page.goto('/moderation');
+    await decide(page, reportId, 'user_banned', 'Threats of violence.');
+    await expect(page.getByTestId('moderation-notice')).toContainText('second platform admin');
+    await expect(page.getByTestId(`report-${reportId}`)).toBeVisible();
+    const session = () =>
+      request.get(`${API_BASE}/auth/session`, { headers: bearer(target.token) });
+    expect((await (await session()).json()).user.status).toBe('active');
+
+    await useSession(page, second);
+    await page.goto('/moderation');
+    await decide(page, reportId, 'user_banned', 'Threats of violence.');
+    await expect(page.getByTestId('moderation-notice')).toContainText('account banned');
+    expect((await (await session()).json()).user.status).not.toBe('active');
+  });
+
+  test('a message is reported with a copy, and only the other side can be reported', async ({
+    page,
+    request,
+  }) => {
+    const { jobId, recruiter } = await publishJob(request);
+    const candidate = await registerAccount(request, 'messaged');
+    const applied = await request.post(`${API_BASE}/jobs/${jobId}/apply`, {
+      headers: bearer(candidate.token),
+      data: { coverLetter: 'I have run platforms like this one for six years.' },
+    });
+    expect(applied.status()).toBe(201);
+    const started = await request.post(`${API_BASE}/threads`, {
+      headers: bearer(recruiter.token),
+      data: { recipientId: candidate.profile.id, initialMessage: 'Pay us first to be hired.' },
+    });
+    const threadId = (await started.json()).thread.id as string;
+    await request.post(`${API_BASE}/threads/${threadId}/messages`, {
+      headers: bearer(candidate.token),
+      data: { content: 'No, thank you.' },
+    });
+
+    await useSession(page, candidate);
+    await page.goto(`/messages/${threadId}`);
+    const report = page.locator('[data-testid^="report-message-"]');
+    await expect(report).toHaveCount(1);
+    await expect(report).toHaveAccessibleName(/^Report message from Rita Recruiter/);
+    await report.click();
+    await expect(page.getByTestId('report-form')).toContainText('A copy of this message goes');
+    await page.getByTestId('report-reason').selectOption('fraud');
+    const created = page.waitForResponse((r) => r.url().endsWith('/moderation/reports'));
+    await page.getByTestId('report-submit').click();
+    const reportId = (await (await created).json()).report.id as string;
+
+    await useSession(page, await staff(request, 'moderator'));
+    await page.goto('/moderation');
+    await expect(page.getByTestId(`report-${reportId}`).getByTestId('report-details')).toHaveText(
+      'Message from Rita Recruiter, copied by the person reporting it:\nPay us first to be hired.'
+    );
+  });
+
+  test('others are kept out: a candidate, a signed-out visitor and the hiring team itself', async ({
+    page,
+    request,
+  }) => {
+    const { jobId, recruiter } = await publishJob(request);
+    const asked: string[] = [];
+    page.on('request', (r) => {
+      if (/\/moderation\/(reports|appeals)$/.test(r.url())) asked.push(r.url());
+    });
+
+    await page.goto(`/jobs/${jobId}`);
+    await expect(page.locator('h1')).toBeVisible();
+    await expect(page.getByTestId('report-job')).toHaveCount(0);
+
+    await useSession(page, recruiter);
+    await page.goto(`/jobs/${jobId}`);
+    await expect(page.locator('h1')).toBeVisible();
+    await expect(page.getByTestId('nav-hiring')).toBeVisible();
+    await expect(page.getByTestId('report-job')).toHaveCount(0);
+
+    await useSession(page, await registerAccount(request, 'outsider'));
+    await page.goto('/moderation');
+    await expect(page.getByTestId('moderation-forbidden')).toBeVisible();
+    await expect(page.getByTestId('nav-moderation')).toHaveCount(0);
+    expect(asked).toEqual([]);
+  });
+});

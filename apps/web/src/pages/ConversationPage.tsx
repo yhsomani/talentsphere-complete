@@ -11,6 +11,7 @@ import {
 } from '../lib/messages.js';
 import { NOTIFICATIONS_EVENT } from '../lib/notifications.js';
 import { useSession } from '../lib/SessionContext.js';
+import { ReportButton } from '../components/ReportButton.js';
 import { Button, LoadError, Loading, Notice, Page, TextArea } from '../components/ui/index.js';
 
 interface Conversation {
@@ -156,6 +157,20 @@ export const ConversationPage: React.FC = () => {
                   <div className="talk__who">
                     <strong>{nameOf(m.senderId)}</strong>
                     <span className="row__meta">{formatDateTime(m.createdAt)}</span>
+                    {m.senderId !== me && (
+                      <div className="cluster">
+                        <ReportButton
+                          targetType="message"
+                          targetId={m.id}
+                          what="this message"
+                          copied={{ from: nameOf(m.senderId), text: m.content }}
+                          aria-label={`Report message from ${nameOf(m.senderId)}, ${formatDateTime(m.createdAt)}`}
+                          data-testid={`report-message-${m.id}`}
+                        >
+                          Report
+                        </ReportButton>
+                      </div>
+                    )}
                   </div>
                   <p className="prose prewrap">{m.content}</p>
                 </li>

@@ -40,6 +40,7 @@ const ROUTES = [
   { path: '/career', name: 'Career' },
   { path: '/notifications', name: 'Notifications' },
   { path: '/messages', name: 'Messages' },
+  { path: '/reports', name: 'Reports and decisions' },
 ];
 
 const INTERACTIVE = 'a[href], button, input, select, textarea, [role="button"], [role="link"]';

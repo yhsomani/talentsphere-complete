@@ -40,6 +40,7 @@ const SCREENS = [
   '/messages',
   '/hiring',
   '/assessments',
+  '/reports',
   '/jobs',
 ];
 
@@ -144,7 +145,7 @@ test('no listed screen loads data from process memory', async ({ browser, reques
       [...SCREENS, `/jobs/${job.jobId}`, `/learning/${course.id}`, conversation],
     ],
     ['recruiter', job.recruiter, [...SCREENS, `/hiring/jobs/${job.jobId}`, conversation]],
-    ['admin', admin, [...SCREENS, '/admin']],
+    ['admin', admin, [...SCREENS, '/admin', '/moderation']],
   ] as const) {
     const context = await browser.newContext();
     const page = await context.newPage();

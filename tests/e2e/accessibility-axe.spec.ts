@@ -37,6 +37,7 @@ const ROUTES = [
   '/notifications',
   '/messages',
   '/assessments',
+  '/reports',
 ];
 
 // Routes that render for a signed-out visitor. They get a second pass without a

@@ -487,6 +487,32 @@ describe('Trust, Safety & Moderation Integration Tests (F-24, BR-34, BR-068, BR-
       expect(body.report.actionTaken).toBe('user_banned');
     });
 
+    it('accepts a ban proposed by an admin whose account has no stored status', async () => {
+      // admin2 registered in this process, so its record carries no status; the
+      // server reads that as active everywhere (accountAccess).
+      const { report } = (
+        await app.inject({
+          method: 'POST',
+          url: '/api/v1/moderation/reports',
+          headers: { authorization: `Bearer ${bystanderToken}` },
+          payload: { targetType: 'user', targetId: 'target-ban-by-registered', reason: 'fraud' },
+        })
+      ).json();
+      const ban = (token: string) =>
+        app.inject({
+          method: 'POST',
+          url: `/api/v1/moderation/reports/${report.id}/resolve`,
+          headers: { authorization: `Bearer ${token}` },
+          payload: { action: 'user_banned', resolutionNotes: 'Confirmed fraud.' },
+        });
+
+      expect((await ban(admin2Token)).statusCode).toBe(202);
+      expect((await ban(admin2Token)).statusCode).toBe(202);
+      const confirmed = await ban(admin1Token);
+      expect(confirmed.statusCode).toBe(200);
+      expect(confirmed.json().report.actionTaken).toBe('user_banned');
+    });
+
     it('never lets a moderator resolve their own report or sanction a platform admin (SEC-06)', async () => {
       const own = JSON.parse(
         (
