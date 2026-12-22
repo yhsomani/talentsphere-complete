@@ -2,7 +2,7 @@
 
 > **Evidence status (2026-12-20):** The controls-as-built table below is a dated source snapshot at 466ba74 (2026-11-30), supplemented by individual test references where stated. It is not a current full security audit or release certification. The [manual journey audit](../reports/MANUAL_JOURNEY_AUDIT_2026-12-15.md) executed selected candidate/recruiter flows and user-data access checks on PostgreSQL 16, but did not run the worker process, email delivery, admin/institution/instructor/moderator journeys or every route/role. Re-run the relevant security, PostgreSQL and browser suites on the exact release candidate.
 
-> **Open release-relevant security decisions:** GAP-261 (no complete machine-checkable route/role/ownership matrix), GAP-263 (Main ruleset disabled; CI/review checks are not mandatory), GAP-290 (application re-application cooldown policy conflict) and GAP-291 (different 403/404 behavior for some foreign private records). These are recorded observations or owner decisions, not silently accepted closures. See the [gap register](../governance/GAP_REGISTER.md).
+> **Open release-relevant security decisions:** GAP-261 (no complete machine-checkable route/role/ownership matrix), GAP-263 (Main ruleset disabled; CI/review checks are not mandatory) and GAP-291 (different 403/404 behavior for some foreign private records). These are recorded observations or owner decisions, not silently accepted closures. See the [gap register](../governance/GAP_REGISTER.md).
 
 ## Controls as built (2026-11-30)
 

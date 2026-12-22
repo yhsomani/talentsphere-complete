@@ -25,7 +25,7 @@ Counts and ranges below were recomputed from the register rows at the inventory 
 | `J-*` | [JOURNEY_REGISTRY.md](../experience/JOURNEY_REGISTRY.md) | 28 rows: `J-01` through `J-28` | Canonical target-journey identities. A journey row is not proof that its terminal outcome is implemented or verified. |
 | SSOT `ADR-*` | [SSOT.md](../SSOT.md), §12.12 | 13 records: `ADR-001` through `ADR-013` | Intended architecture decisions in the SSOT. Cite with the `SSOT` source qualifier. |
 | As-built `ADR-*` | [ARCHITECTURE.md](../ARCHITECTURE.md), §26 | 11 original register records: `ADR-001` through `ADR-011` | Implemented-architecture decision identities. Cite with the `ARCHITECTURE` source qualifier. The table also points to detailed decisions held in DECISIONS.md. |
-| Detailed decision records | [DECISIONS.md](../engineering/DECISIONS.md) | `ADR-015` through `ADR-050` | Full decision text and status live here. `ADR-014` remains explicitly unassigned. ADR-049 is recorded as accepted by the owner in the current source; ADR-050 records the 2026-12-22 frontend rebuild; ADR-051 is the next stated number. |
+| Detailed decision records | [DECISIONS.md](../engineering/DECISIONS.md) | `ADR-015` through `ADR-051` | Full decision text and status live here. `ADR-014` remains explicitly unassigned. ADR-049 is recorded as accepted by the owner in the current source; ADR-050 records the 2026-12-22 frontend rebuild; ADR-051 records the approved first release; ADR-052 is the next free number. |
 
 ## 3. ADR collision map
 
@@ -38,7 +38,7 @@ The following identifiers have different meanings in the SSOT intent register an
 | `SSOT ADR-001` … `SSOT ADR-011` | `docs/SSOT.md` | Intended-architecture decisions. |
 | `ARCHITECTURE ADR-001` … `ARCHITECTURE ADR-011` | `docs/ARCHITECTURE.md` §26 | Decisions about the implemented architecture. |
 | `ADR-012` … `ADR-013` | `docs/SSOT.md` | Additional SSOT intent decisions; no same-numbered original as-built register entry. |
-| `ADR-015` … `ADR-050` | `docs/engineering/DECISIONS.md` | Detailed records, each with its own status; the current file records ADR-049 as accepted by the owner and ADR-050 as built at the owner’s request. |
+| `ADR-015` … `ADR-051` | `docs/engineering/DECISIONS.md` | Detailed records, each with its own status; the current file records ADR-049 as accepted by the owner and ADR-050 as built at the owner’s request and ADR-051 as accepted by the owner. |
 
 The two early ADR ranges are not aliases. For example, SSOT ADR-001 concerns Supabase Auth as the initial identity/session authority; ARCHITECTURE ADR-001 concerns the Fastify modular monolith. Keep C-13 open until the owner decides whether source-qualified identifiers remain the permanent convention or a namespaced migration is warranted. Do not use bare `ADR-001` in new cross-document prose.
 
@@ -88,7 +88,7 @@ At the inventory baseline:
 - Business-rule register: 248 unique rows; first 35 use two-digit labels and the rest use three-digit labels.
 - Journey register: 28 unique rows.
 - SSOT gap rows: 38. Governance gap rows: 158. Exact overlapping IDs: 25.
-- ADR identities: SSOT `ADR-001..013`; as-built `ADR-001..011`; detailed decisions `ADR-015..049`; `ADR-014` remains unassigned and `ADR-050` is the next stated number.
+- ADR identities: SSOT `ADR-001..013`; as-built `ADR-001..011`; detailed decisions `ADR-015..051`; `ADR-014` remains unassigned and `ADR-052` is the next free number.
 
 ### 7.1 Unallocated numbers and neighbouring series (2026-12-14)
 

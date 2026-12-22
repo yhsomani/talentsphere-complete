@@ -1063,7 +1063,7 @@ State names are lower `snake_case` (spelling normalisation only, V61-11). The ac
 10. **Public View** — `/profile/:userId` renders public-safe columns only. PII columns (`phone_number`, `tax_id`) never exposed.
 11. **Data Residency** — `data_residency_region` set at signup from locale (US/EU). Gates AI routing.
 
-**Business Rules:** BR-005 (own-edit only), BR-061 (≥70% completeness for job applications), PROFILE-001..035
+**Business Rules:** BR-005 (own-edit only), BR-061 (≥70% completeness for job applications; not in force for the first release, ADR-051), PROFILE-001..035
 
 **Permissions:** Own-row edit only. Admin can edit any. Public read of public-safe columns.
 
@@ -1380,14 +1380,14 @@ State-machine gaps: see §10.10 Credential (F-96) (open).
 1. **Search** — Candidate navigates `/jobs`. Faceted filters: keyword, location, work mode (Remote/Hybrid/On-site), job type (Full-time/Part-time/Contract/Internship), level (Entry/Mid/Senior/Lead/Principal), salary range, skills (multi-select from F-84), company, posted-within. Filters are URL-encoded (shareable). Cursor-based pagination (20/page default, 100 max).
 2. **Ranking** — Default sort: relevance (candidate skill match × job requirements). Weights: 0.45 skill + 0.20 experience + 0.10 location + 0.10 title + 0.10 org_rating + 0.05 recency. Transparency: "Why am I seeing this?" disclosure on each card.
 3. **Job Detail** — `/jobs/:jobId` shows: title, company (linked), location, work mode, salary (min-max with "hide pay" recruiter toggle), description (sanitized markdown), requirements, benefits, skills required, company overview, similar jobs, apply CTA. If job closed → the API answers 410 Gone and the page shows the "closed" banner (see Edge Cases) with a "similar jobs" recommendation.
-4. **Apply** — Multi-step modal: select resume (or attach new), optional cover letter (≤5000 chars), confirm profile completeness (≥70% gate). Autosave draft every 5s to localStorage and every 30s to `application_drafts` (server) (BR-18; Appendix D M-24). On submit: `job_applications` row created (status `submitted`), `application_status_events` append, `EVT-017 application_submitted`, recruiter notified, candidate receives confirmation.
+4. **Apply** — Multi-step modal: select resume (or attach new), optional cover letter (≤5000 chars), confirm profile completeness (≥70% gate; not in force for the first release, ADR-051). Autosave draft every 5s to localStorage and every 30s to `application_drafts` (server) (BR-18; Appendix D M-24). On submit: `job_applications` row created (status `submitted`), `application_status_events` append, `EVT-017 application_submitted`, recruiter notified, candidate receives confirmation.
 5. **Duplicate Prevention** — Partial unique constraint `UNIQUE(applicant_id, job_id) WHERE status NOT IN ('rejected','withdrawn','archived')`. If duplicate → 409 with "You've already applied" message.
 6. **Saved Jobs** — Candidate saves jobs to `saved_jobs`. View in `/jobs/saved`.
 7. **Saved Searches** — Candidate saves filter combination to `saved_searches`. Job alert emails sent when new matches appear (new-only, no backfill).
 8. **Bookmarks & Hide** — Hide jobs (client-preference, reversible).
 9. **Similar Jobs** — Recommendation engine (F-145) suggests 5 similar roles.
 
-**Business Rules:** BR-010 (publish-readiness), BR-011 (lifecycle), BR-013 (hidden reversible), BR-015 (no duplicate active applications + 90-day cooldown; the target proposes a shorter post-withdrawal cooldown — see V61-23), BR-016 (no applications to closed jobs), JOB-001..020
+**Business Rules:** BR-010 (publish-readiness), BR-011 (lifecycle), BR-013 (hidden reversible), BR-015 (no duplicate active applications; no cooldown since ADR-051, see V61-23), BR-016 (no applications to closed jobs), JOB-001..020
 
 **Permissions:** Public read of published jobs · Authenticated apply · Recruiter/Admin post
 
@@ -1405,7 +1405,7 @@ State-machine gaps: see §10.10 Credential (F-96) (open).
 
 **Edge Cases:**
 
-- Candidate applies then withdraws → 90-day cooldown before re-apply
+- Candidate applies then withdraws, or is rejected → may apply again at once (ADR-051; was a 90-day cooldown)
 - Job expired → soft-archive, still accessible via direct link with "closed" banner
 - Employer deletes job → applications preserved, candidate notified
 
@@ -2926,11 +2926,11 @@ The canonical behavioral registry contains **BR-001 through BR-248** with no gap
 
 ### 10.16 Application Rules (BR-15..BR-20)
 
-> v6.1 amendment: see Appendix E, item V61-23 (BR-15 re-application cooldown: target proposes a different rule; the 90-day value stands until the product owner decides)
+> v6.1 amendment: see Appendix E, item V61-23 (BR-15 re-application: the owner removed the 90-day cooldown on 2026-12-22, ADR-051)
 
 | ID | Rule |
 | --- | --- |
-| BR-15 | No duplicate ACTIVE application per user per job (partial UNIQUE + 90-day cooldown post-terminal) |
+| BR-15 | No duplicate ACTIVE application per user per job (partial UNIQUE). No waiting period: a candidate may apply again after withdrawing or being rejected (owner decision 2026-12-22, ADR-051; replaces the 90-day cooldown) |
 | BR-16 | No applications to closed/unavailable jobs |
 | BR-17 | Application lifecycle server-owned append-only |
 | BR-18 | Application drafts autosave 30s; recoverable; versions retained |
@@ -2967,7 +2967,7 @@ The canonical behavioral registry contains **BR-001 through BR-248** with no gap
 | ID | Rule |
 | --- | --- |
 | BR-036 | Jobs require approved org + verified owner |
-| BR-037 | Applications require ≥70% profile |
+| BR-037 | Applications require ≥70% profile (not in force for the first release: owner decision 2026-12-22, ADR-051) |
 | BR-038 | Candidates may apply only to open jobs |
 | BR-039 | Duplicate applications prevented (DB + app) |
 | BR-040 | Recruiters access only their org's applications |
@@ -2991,7 +2991,7 @@ The canonical behavioral registry contains **BR-001 through BR-248** with no gap
 | BR-058 | Applications auto-archive after 90 days in submitted |
 | BR-059 | Moderation flags expire after 7 days if not actioned |
 | BR-060 | XP transactions unique per (user, reference_type, reference_id) |
-| BR-061 | Profile completeness ≥70% gate for job applications |
+| BR-061 | Profile completeness ≥70% gate for job applications (not in force for the first release: owner decision 2026-12-22, ADR-051) |
 | BR-062 | Verified organizations receive accelerated job approval |
 | BR-063 | Candidates may request data export; delivered within 30 days |
 | BR-064 | Recruiters see verified signals on candidate profiles |
@@ -5277,13 +5277,13 @@ Appendices A–E sit outside the numbered sections. Their item ids (D-nn, M-nn, 
 
 > v6.1 amendment: see Appendix E, items V61-02, V61-06, V61-18, V61-21 and V61-23
 
-D-2 (job expiry) is contested by the target state machine (V61-18), D-3 (re-application cooldown) by V61-23 and D-33 (course commerce) by V61-21; these target proposals are not ratified and the adjudications below stand as SSOT intent.
+D-2 (job expiry) is contested by the target state machine (V61-18), D-3 (re-application cooldown, since decided by ADR-051) by V61-23 and D-33 (course commerce) by V61-21; these target proposals are not ratified and the adjudications below stand as SSOT intent.
 
 | ID | Conflict | Adjudication |
 | --- | --- | --- |
 | D-1 | Daily XP cap 200 vs 5,000 | 200 XP/day canonical |
 | D-2 | Job expiry 45d vs 60d | Configurable, default 60 days |
-| D-3 | Duplicate application lifetime vs 90-day | Partial UNIQUE over ACTIVE + 90-day cooldown |
+| D-3 | Duplicate application lifetime vs 90-day | Partial UNIQUE over ACTIVE; the 90-day cooldown was removed by the owner on 2026-12-22 (ADR-051) |
 | D-4 | Referral reward on completion vs hire | Two distinct milestones |
 | D-5 | SCOPE count 10 vs 8 | 8 canonical |
 | D-6 | Register count divergence | Locked at §24.8.1 counts (measured counts differ for some registers — see Appendix B and V61-10) |
@@ -6450,7 +6450,7 @@ _The video's topic. Waiting is the single most common UX failure because it's th
 | V61-20 | §23.1 (Ph1 and Ph2 rows); §23.3 (MVP Exit Criteria); §9.2 F-07, F-08 (Ph1), F-04 (Ph2); §9.4 F-94 | SSOT Ph1 is Candidate Core: profile, resume, portfolio, courses, challenge arena, XP and levels, Skills Graph foundation, Migration Center v1; jobs and applications and F-96 come in Ph2; verified work history and references (F-94) in Ph3. Target proposal for **target Ph1**: the loop **Prove → Showcase → Apply** with search-based (non-AI) matching and explanation, covering identity, profile, evidence with referee verification, jobs, applications, basic application messaging, email notifications, consent and an audited entitlement stub. Moved to target Ph2: AI gateway features, learning depth, assessments beyond unverified attempts and billing checkout. The roadmap labels target Ph1 a bounded pre-GA pilot and gates the full SSOT loop at target Ph2 (GA gate). Contested: `ROADMAP_REV2` and `CAPABILITY_MAP_PHASE_RECONCILIATION_REV2` keep first-party learning and practice in target Ph1 (85 Ph1 features), so Ph1 scope has three descriptions until OPEN-42 closes | Brings employer-visible value earlier and defers cost-heavy AI | `27_INDEPENDENT_REVIEWS/REVIEW_RESOLUTION_DECISIONS.md` REVW-10; `22_IMPLEMENTATION_ROADMAP/ROADMAP.md#record-roadmap-rev2`; `04_PRODUCT_CAPABILITIES/CAPABILITY_MAP_AND_FEATURE_HIERARCHY.md#record-capability-map-phase-reconciliation-rev2`; `27_INDEPENDENT_REVIEWS/SECOND_REVIEW_REPORT.md` REVW2-30; `24_RISKS_AND_DECISIONS/OPEN_DECISIONS.md` OPEN-42 | Proposed — not ratified; pointer at F-04, F-07, F-08, F-94, §23.1, §23.3 | Proposed |
 | V61-21 | §23.1 (Ph1 and Ph7 rows); §9.2 F-07; §10.22 (Learning Marketplace Rules BR-091..BR-115); §24.5 (OD-28); Appendix A D-33 | SSOT puts the LMS in Ph1 and the full learning marketplace (Course Studio, course commerce, instructor platform, revenue share) in Ph7. Target proposal: learning commerce in target Ph2 covers **first-party (platform-sold) courses only**. A third-party paid marketplace is deferred to target Ph3 at the earliest and needs its own ADR on seller of record, payouts, tax or VAT, and refunds (number ADR-T25 proposed). The SSOT Ph7 marketplace scope is not cancelled, only gated | Money-flow, payout, tax and refund liabilities have no design or cost evidence yet | `27_INDEPENDENT_REVIEWS/REVIEW_RESOLUTION_DECISIONS.md` REVW-30; `22_IMPLEMENTATION_ROADMAP/ROADMAP.md#record-roadmap-rev2` (R5, §3.3); `19_BUSINESS_AND_COMMERCIAL_OPERATIONS/MARKETPLACE_MONEY_FLOW_ADR_PROPOSAL.md`; `24_RISKS_AND_DECISIONS/ADR_REGISTER.md#record-governance-registrations-rev2`; `24_RISKS_AND_DECISIONS/OPEN_DECISIONS.md` OPEN-06 | Proposed — not ratified; pointer at F-07, §23.1, Appendix A | Proposed |
 | V61-22 | §17.1 (AI modes); §9.2 F-08; §9.1 F-96 (`challenge_pass`) | SSOT defines four AI modes (`AI_PROHIBITED`, `AI_RESTRICTED`, `AI_ALLOWED`, `POST_ASSESSMENT_ONLY`). Target documents currently carry two (feature spec) or three (data model) and enforce `AI_PROHIBITED` in the AI gateway regardless of caller; the lifecycle contract must be aligned before assessment AI is claimed (OPEN-48). Code-execution assessments run only in an isolated, network-less runner; until it exists, submissions stay `unverified` and never mint verified evidence, so a `challenge_pass` credential with a "verified score" (F-96, F-08) cannot be issued as verified before the runner decision (OPEN-27) | Prevents a simulated score from becoming verified evidence | `24_RISKS_AND_DECISIONS/ADR_REGISTER.md` ADR-T12, ADR-T13; `28_TRACEABILITY_AND_COVERAGE/SSOT_RECONCILIATION_AUDIT.md` ("Security, privacy, and AI controls"); `24_RISKS_AND_DECISIONS/OPEN_DECISIONS.md` OPEN-27, OPEN-48 | Proposed — not ratified; pointer at F-08, F-96, §17 | Proposed |
-| V61-23 | §10.16 (BR-15); Appendix A D-3 | SSOT: no duplicate ACTIVE application per user per job, with a partial UNIQUE index and a 90-day cooldown after a terminal state. Target: one active application per candidate and job (BR-T001); only after `withdrawn` may the candidate re-apply as a new linked application (`reapplied_from`) after a cooldown, placeholder {24 h} [OPEN] (BR-T125, SM-APPLICATION t12); `rejected`, `hired` and `offer_declined` never qualify; a recruiter-invited reconsideration uses `reconsidered_from`. The 90-day SSOT value conflicts until the product owner chooses | Re-application after withdrawal was an unresolved gap (OPEN-B20, closed on paper only) | `06_BUSINESS_PROCESSES/BUSINESS_RULES_REGISTRY.md#record-business-rules-registry-rev2` BR-T125, CONST-S14; `06_BUSINESS_PROCESSES/STATE_MACHINES.md#record-state-machines-rev2` §2.5; `27_INDEPENDENT_REVIEWS/REVIEW_RESOLUTION_DECISIONS.md` REVW-27 | Proposed — not ratified; pointer at F-04, §10.16, Appendix A; 90-day value stands until the owner decides | Proposed |
+| V61-23 | §10.16 (BR-15); Appendix A D-3 | SSOT: no duplicate ACTIVE application per user per job, with a partial UNIQUE index and a 90-day cooldown after a terminal state. Target: one active application per candidate and job (BR-T001); only after `withdrawn` may the candidate re-apply as a new linked application (`reapplied_from`) after a cooldown, placeholder {24 h} [OPEN] (BR-T125, SM-APPLICATION t12); `rejected`, `hired` and `offer_declined` never qualify; a recruiter-invited reconsideration uses `reconsidered_from`. **Decided 2026-12-22 (ADR-051):** neither value; a candidate may apply again after withdrawing or being rejected, with no waiting period | Re-application after withdrawal was an unresolved gap (OPEN-B20, closed on paper only) | `06_BUSINESS_PROCESSES/BUSINESS_RULES_REGISTRY.md#record-business-rules-registry-rev2` BR-T125, CONST-S14; `06_BUSINESS_PROCESSES/STATE_MACHINES.md#record-state-machines-rev2` §2.5; `27_INDEPENDENT_REVIEWS/REVIEW_RESOLUTION_DECISIONS.md` REVW-27 | Decided by the owner on 2026-12-22 (ADR-051); pointer at F-04, §10.16, Appendix A; the target's cooldown is not adopted | Decided |
 | V61-24 | §9.1 F-01 (step 1, acceptance criteria "Age gate blocks <16", AUTH-017) | SSOT fixes the age gate at date of birth ≥16. Target: the minimum-age value is open for counsel; prefer an attestation (checkbox, timestamp, policy version) and collect a date of birth only if counsel requires it (BR-T120). Treat 16 as a provisional value | Minimum age is a legal parameter that varies by jurisdiction and is not yet reviewed | `06_BUSINESS_PROCESSES/BUSINESS_RULES_REGISTRY.md#record-business-rules-registry-rev2` BR-T120; `27_INDEPENDENT_REVIEWS/REVIEW_FIX_STATUS.md` row 29; `24_RISKS_AND_DECISIONS/OPEN_DECISIONS.md` OPEN-08 | Proposed — not ratified; pointer at F-01 | Proposed |
 | V61-25 | §12.18 (API Architecture); §12.19 (Response Envelope) | SSOT: success envelope `{success,data,meta}`, cursor pagination with default limit 20, deprecation lifecycle of at least 6 months. Target standard: list responses `{items,page}` with default limit 25 (maximum 100) and a minimum 90-day deprecation window; errors as RFC 9457 problem+json, which can coexist with either success shape. Neither is adopted until OPEN-46 closes | Installed PWAs update lazily, so the target argues for its own window; the SSOT value is the founder baseline | `13_API_EVENTS_AND_INTEGRATIONS/API_DESIGN_STANDARDS.md` (opening reconciliation note, pagination and deprecation rows); `24_RISKS_AND_DECISIONS/OPEN_DECISIONS.md` OPEN-46 | Proposed — not ratified; pointer at §12.18, §12.19, §12.20 (CON-003) | Proposed (open) |
 | V61-26 | §15.8 (Vulnerability SLAs); §20.9 (Per-Route Budgets); §22.3, §22.4, §22.5; §13.4 (VER-021) | SSOT: critical <24 h mitigation plus 72 h patch, high <72 h or 7 d with a blocking control, medium <14 d; route JS budgets of 120–400 KB (search ≤200 KB); rollout 5/25/50 % with automated rollback within 15 s; PostgreSQL RPO ≤15 min and RTO ≤2 h with quarterly drills; an integration-removal drill for every integration-touching release. Target hypotheses: critical 72 h, high 14 d, medium 60 d; PITR RPO ≤5 min and RTO ≤1 h to a verified restored copy; list and search latency of 350/400 ms, route bundles of 220–400 KB (from `SSOT_RECONCILIATION_AUDIT.md`; the target frontend document instead proposes, as hypotheses, a shell of at most 150 KB gzip, entry-route JS of at most 60 KB gzip and lazy heavy chunks of at most 250 KB each), a statistical canary and semiannual game days (the latency, bundle, canary and game-day values are taken from the audit and are UNVERIFIED against the SLO documents). Both sets are kept; neither replaces the other until measured and chosen. Do not report both as one target | Targets differ by evidence and design phase | `28_TRACEABILITY_AND_COVERAGE/SSOT_RECONCILIATION_AUDIT.md` ("Security, privacy, and AI controls", "Reliability, release, and service operations"); `14_SECURITY_PRIVACY_COMPLIANCE/SECURITY_ARCHITECTURE.md`; `15_RELIABILITY_AND_PERFORMANCE/SLO_AND_PERFORMANCE_TARGETS.md` SLO-31; `24_RISKS_AND_DECISIONS/OPEN_DECISIONS.md` OPEN-49 | Proposed — not ratified; pointer at §13.4, §15.8, §20.7 (covers §20.9), §22.3, §22.4 | Proposed (open) |

@@ -103,7 +103,7 @@ journey
 | --- | --- | --- |
 | Browse jobs, filter results, view detail | Built | `JobsPage.tsx` (text search; work-mode, job-type and experience filters), `JobDetailPage.tsx` |
 | Click Apply | Built | Apply form on `JobDetailPage.tsx` |
-| Completeness gate | Not built | `submitJobApplication` (`packages/domain/src/applications.ts`) enforces only BR-02 (recruiters cannot apply), BR-16 (published jobs only) and BR-15 (no duplicate active application); no profile-completeness check exists in the domain, API or web app |
+| Completeness gate | Not built, and not required for the first release (ADR-051) | `submitJobApplication` (`packages/domain/src/applications.ts`) enforces only BR-02 (recruiters cannot apply), BR-16 (published jobs only) and BR-15 (no duplicate active application); no profile-completeness check exists in the domain, API or web app |
 | Autosave draft | Built, with a gap | `PUT /api/v1/jobs/:id/draft`; the page sends the last edit when it closes, even during an earlier save (GAP-262), but the API applies saves in arrival order, so the newest edit can still be lost if the network delivers the older save last (GAP-267; see `APP_FLOW.md` §7) |
 | Submit | Built | `POST /api/v1/jobs/:id/apply` |
 | Recruiter notified | Built | The same request creates an in-app `application_received` notice for the organisation's members; no email or push (`server.ts`) |
