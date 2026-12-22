@@ -341,6 +341,13 @@ test.describe('TalentSphere Web Shell & UI Experience (E-09, E-10, F-01, F-16)',
     await expect(page.getByTestId('legal-draft-notice')).toBeVisible();
     await expect(page.getByText('Credential Integrity Notice')).toBeVisible();
     await expect(page.getByText('Prohibition of AI Proxy Agents')).toBeVisible();
+    // The terms describe the product as built: challenges are unsupervised and
+    // not scored, and the pilot has no paid plan (ADR-021, ADR-027).
+    await expect(page.locator('main')).not.toContainText(
+      /proctored|cryptographic|logs keystroke|sandbox|Candidate Pro|Subscription fees/i
+    );
+    await expect(page.getByText('it is not run or scored yet')).toBeVisible();
+    await expect(page.getByText('There are no paid plans')).toBeVisible();
   });
 });
 
