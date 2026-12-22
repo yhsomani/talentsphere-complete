@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { colors, spacing } from '@talentsphere/ui';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { ApiError, apiJson, errorMessage } from '../lib/api.js';
 import { useSession, type SessionProfile } from '../lib/SessionContext.js';
@@ -11,12 +10,12 @@ import { CredentialsSection } from '../components/CredentialsSection.js';
 import { SkillsSection } from '../components/SkillsSection.js';
 import {
   Button,
-  Card,
-  CardContent,
   Input,
+  Loading,
   Modal,
   Notice,
-  PageHeader,
+  Page,
+  Section,
   Select,
   TextArea,
 } from '../components/ui/index.js';
@@ -176,166 +175,167 @@ export const ProfilePage: React.FC = () => {
 
   if (!profile) {
     return session.status === 'error' ? (
-      <div style={{ maxWidth: '760px' }}>
-        <SessionErrorNotice />
-      </div>
+      <SessionErrorNotice />
     ) : (
-      <p style={{ color: colors.neutral[600] }}>Loading…</p>
+      <Loading label="Loading your profile…" rows={4} />
     );
   }
 
+  const edit =
+    (set: (value: string) => void) =>
+    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      set(e.target.value);
+      setSaved(false);
+    };
+
   return (
-    <div style={{ maxWidth: '760px' }}>
-      <PageHeader
-        title="Your profile"
-        intro="This is what recruiters and other members see about you."
-      />
-
-      {error && (
-        <Notice tone="error" style={{ marginBottom: spacing.md }} data-testid="profile-error">
-          {error}
-        </Notice>
-      )}
-      {saved && (
-        <Notice tone="success" style={{ marginBottom: spacing.md }} data-testid="profile-saved">
-          Profile saved.
-        </Notice>
-      )}
-
+    <Page title="Your profile" lead="This is what recruiters and other members see about you.">
       {/* K-14: a restricted account cannot edit its profile, skills or evidence
           (the API answers 403), so those sections are not offered. Password,
           other devices, export and deletion below stay available. */}
       {session.isRestricted ? (
-        <p style={{ color: colors.neutral[700] }} data-testid="profile-restricted">
+        <p className="gap-below" data-testid="profile-restricted">
           Editing is paused while your account is restricted.
         </p>
       ) : (
         <>
-          <form onSubmit={save} data-testid="profile-form" noValidate>
-            <Input
-              id="profile-name"
-              label="Full name"
-              required
-              value={fullName}
-              onChange={(e) => {
-                setFullName(e.target.value);
-                setSaved(false);
-              }}
-              data-testid="profile-name"
-            />
-            <Input
-              id="profile-headline"
-              label="Headline"
-              maxLength={160}
-              placeholder="e.g. Backend engineer focused on payments"
-              helperText="One line about what you do. Shown next to your name."
-              value={headline}
-              onChange={(e) => {
-                setHeadline(e.target.value);
-                setSaved(false);
-              }}
-              data-testid="profile-headline"
-            />
-            <Input
-              id="profile-location"
-              label="Location"
-              maxLength={100}
-              value={location}
-              onChange={(e) => {
-                setLocation(e.target.value);
-                setSaved(false);
-              }}
-              data-testid="profile-location"
-            />
-            <TextArea
-              id="profile-bio"
-              label="About you"
-              maxLength={2000}
-              rows={5}
-              value={bio}
-              onChange={(e) => {
-                setBio(e.target.value);
-                setSaved(false);
-              }}
-              data-testid="profile-bio"
-            />
-            <Select
-              id="profile-privacy"
-              label="Who can see your profile"
-              value={privacy}
-              onChange={(e) => {
-                setPrivacy(e.target.value as SessionProfile['privacy']);
-                setSaved(false);
-              }}
-              options={PRIVACY_OPTIONS}
-              helperText={PRIVACY_HELP[privacy]}
-              data-testid="profile-privacy"
-            />
-            <Button type="submit" loading={busy} data-testid="profile-save">
-              Save profile
-            </Button>
-          </form>
+          <Section title="About you" split>
+            <form onSubmit={save} data-testid="profile-form" className="formcol" noValidate>
+              <Input
+                id="profile-name"
+                label="Full name"
+                required
+                autoComplete="name"
+                value={fullName}
+                onChange={edit(setFullName)}
+                data-testid="profile-name"
+              />
+              <Input
+                id="profile-headline"
+                label="Headline"
+                maxLength={160}
+                hint="One line about what you do, for example “Backend engineer focused on payments”. Shown next to your name."
+                value={headline}
+                onChange={edit(setHeadline)}
+                data-testid="profile-headline"
+              />
+              <Input
+                id="profile-location"
+                label="Location"
+                maxLength={100}
+                value={location}
+                onChange={edit(setLocation)}
+                data-testid="profile-location"
+              />
+              <TextArea
+                id="profile-bio"
+                label="About you"
+                maxLength={2000}
+                rows={5}
+                value={bio}
+                onChange={edit(setBio)}
+                data-testid="profile-bio"
+              />
+              <Select
+                id="profile-privacy"
+                label="Who can see your profile"
+                value={privacy}
+                onChange={(e) => {
+                  setPrivacy(e.target.value as SessionProfile['privacy']);
+                  setSaved(false);
+                }}
+                options={PRIVACY_OPTIONS}
+                hint={PRIVACY_HELP[privacy]}
+                data-testid="profile-privacy"
+              />
+              {error && (
+                <Notice tone="error" className="gap-below" data-testid="profile-error">
+                  {error}
+                </Notice>
+              )}
+              {saved && (
+                <Notice tone="success" className="gap-below" data-testid="profile-saved">
+                  Profile saved.
+                </Notice>
+              )}
+              <Button type="submit" variant="primary" loading={busy} data-testid="profile-save">
+                Save profile
+              </Button>
+            </form>
+          </Section>
 
           <SkillsSection />
-
           <CredentialsSection />
         </>
       )}
 
-      <Card style={{ marginTop: spacing['2xl'] }}>
-        <CardContent style={{ padding: spacing.lg }}>
-          <h2 style={{ fontSize: '1.125rem' }}>Account</h2>
-          <p style={{ color: colors.neutral[700], marginTop: spacing.xs }}>
+      <Section
+        title="Sign-in"
+        lead={
+          <>
             Signed in as <strong>{session.user?.email}</strong>.
-          </p>
-          <h3 style={{ fontSize: '1rem', marginTop: spacing.lg }}>Password</h3>
-          <p style={{ color: colors.neutral[700], margin: `${spacing.xs} 0 ${spacing.md}` }}>
-            Changing it signs you out on every other device.
-          </p>
-          <ChangePasswordForm />
-          <h3 style={{ fontSize: '1rem', marginTop: spacing.xl }}>Other devices</h3>
-          <p style={{ color: colors.neutral[700], margin: `${spacing.xs} 0 ${spacing.md}` }}>
-            Signed in somewhere you no longer use, or on a computer you share? End every other
-            session. This device stays signed in, and your password does not change.
-          </p>
-          <SignOutOtherDevices />
-          <h3 style={{ fontSize: '1rem', marginTop: spacing.xl }}>Download your data</h3>
-          <p style={{ color: colors.neutral[700], margin: `${spacing.xs} 0 ${spacing.md}` }}>
-            A copy of your profile, work history, references, evidence, applications, messages you
-            sent and notifications, as a JSON file.
-          </p>
-          {exportStatus && (
-            <Notice
-              tone={exportStatus.tone}
-              style={{ marginBottom: spacing.md }}
-              data-testid={exportStatus.tone === 'success' ? 'export-done' : 'export-error'}
+          </>
+        }
+        split
+      >
+        <div className="stack--lg">
+          <div>
+            <h3>Password</h3>
+            <p className="gap-below">Changing it signs you out on every other device.</p>
+            <ChangePasswordForm />
+          </div>
+          <div>
+            <h3>Other devices</h3>
+            <p className="prose gap-below">
+              Signed in somewhere you no longer use, or on a computer you share? End every other
+              session. This device stays signed in, and your password does not change.
+            </p>
+            <SignOutOtherDevices />
+          </div>
+        </div>
+      </Section>
+
+      <Section title="Your data" split>
+        <div className="stack--lg">
+          <div>
+            <h3>Download your data</h3>
+            <p className="prose gap-below">
+              A copy of your profile, work history, references, evidence, applications, messages you
+              sent and notifications, as a JSON file.
+            </p>
+            {exportStatus && (
+              <Notice
+                tone={exportStatus.tone}
+                className="gap-below"
+                data-testid={exportStatus.tone === 'success' ? 'export-done' : 'export-error'}
+              >
+                {exportStatus.text}
+              </Notice>
+            )}
+            <Button
+              loading={exportBusy}
+              onClick={() => void exportData()}
+              data-testid="export-data"
             >
-              {exportStatus.text}
-            </Notice>
-          )}
-          <Button
-            variant="outline"
-            loading={exportBusy}
-            onClick={() => void exportData()}
-            data-testid="export-data"
-          >
-            Download my data
-          </Button>
-          <h3 style={{ fontSize: '1rem', marginTop: spacing.xl }}>Delete your account</h3>
-          <p style={{ color: colors.neutral[700], margin: `${spacing.xs} 0 ${spacing.md}` }}>
-            Removes your name, work history, references and evidence, and withdraws open
-            applications. You will be signed out and cannot sign in again. This cannot be undone.
-          </p>
-          <Button
-            variant="outline"
-            style={{ color: colors.semantic.errorText, borderColor: colors.semantic.errorText }}
-            onClick={() => setDeleteOpen(true)}
-            data-testid="delete-account"
-          >
-            Delete account
-          </Button>
-        </CardContent>
-      </Card>
+              Download my data
+            </Button>
+          </div>
+          <div>
+            <h3>Delete your account</h3>
+            <p className="prose gap-below">
+              Removes your name, work history, references and evidence, and withdraws open
+              applications. You will be signed out and cannot sign in again. This cannot be undone.
+            </p>
+            <Button
+              variant="danger"
+              onClick={() => setDeleteOpen(true)}
+              data-testid="delete-account"
+            >
+              Delete account
+            </Button>
+          </div>
+        </div>
+      </Section>
 
       <Modal
         isOpen={deleteOpen}
@@ -345,13 +345,14 @@ export const ProfilePage: React.FC = () => {
         description="Type DELETE and enter your password to confirm. Your data is removed immediately."
       >
         {deleteError && (
-          <Notice tone="error" style={{ marginBottom: spacing.md }} data-testid="delete-error">
+          <Notice tone="error" className="gap-below" data-testid="delete-error">
             {deleteError}
           </Notice>
         )}
         <Input
           id="delete-confirm"
           label="Type DELETE"
+          autoComplete="off"
           value={deleteConfirm}
           onChange={(e) => setDeleteConfirm(e.target.value)}
           data-testid="delete-confirm-input"
@@ -369,11 +370,9 @@ export const ProfilePage: React.FC = () => {
           }}
           data-testid="delete-password-input"
         />
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: spacing.sm }}>
-          <Button variant="secondary" disabled={deleteBusy} onClick={closeDelete}>
-            Keep my account
-          </Button>
+        <div className="cluster">
           <Button
+            variant="danger"
             disabled={deleteConfirm !== 'DELETE' || deletePassword.length === 0}
             loading={deleteBusy}
             onClick={() => void deleteAccount()}
@@ -381,8 +380,11 @@ export const ProfilePage: React.FC = () => {
           >
             Delete permanently
           </Button>
+          <Button disabled={deleteBusy} onClick={closeDelete}>
+            Keep my account
+          </Button>
         </div>
       </Modal>
-    </div>
+    </Page>
   );
 };

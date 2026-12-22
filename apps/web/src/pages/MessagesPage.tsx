@@ -1,12 +1,11 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { colors, spacing, radius } from '@talentsphere/ui';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { apiJson, errorMessage } from '../lib/api.js';
 import { formatDateTime } from '../lib/format.js';
 import { otherNames, type ConversationSummary } from '../lib/messages.js';
 import { useSession } from '../lib/SessionContext.js';
-import { LoadError, EmptyState, PageHeader } from '../components/ui/index.js';
+import { Empty, LoadError, Loading, Page } from '../components/ui/index.js';
 
 /**
  * Your conversations, most recent first. A hiring team starts one from an
@@ -37,138 +36,60 @@ export const MessagesPage: React.FC = () => {
   }, [load]);
 
   return (
-    <div style={{ maxWidth: '760px' }}>
-      <PageHeader
-        title="Messages"
-        intro={
-          session.isRecruiter
-            ? 'Message an applicant from their card on a job’s applicant list.'
-            : 'A hiring team can message you once you have applied to one of its jobs.'
-        }
-      />
-
+    <Page
+      title="Messages"
+      lead={
+        session.isRecruiter
+          ? 'Message an applicant from their card on a job’s applicant list.'
+          : 'A hiring team can message you once you have applied to one of its jobs.'
+      }
+    >
       {error && (
         <LoadError message={error} data-testid="messages-error" onRetry={() => void load()} />
       )}
-
       {!error && threads === null && (
-        <p style={{ color: colors.neutral[600] }} data-testid="messages-loading">
-          Loading conversations…
-        </p>
+        <Loading label="Loading conversations…" data-testid="messages-loading" />
       )}
-
-      {threads !== null && threads.length === 0 && (
-        <EmptyState
-          title="No conversations yet"
-          description={
-            session.isRecruiter ? 'Open a job, find an applicant and choose Message.' : undefined
-          }
-        />
+      {threads?.length === 0 && (
+        <Empty title="No conversations yet">
+          {session.isRecruiter && 'Open a job, find an applicant and choose Message.'}
+        </Empty>
       )}
 
       {threads !== null && threads.length > 0 && (
-        <ul
-          data-testid="messages-list"
-          style={{
-            listStyle: 'none',
-            padding: 0,
-            margin: 0,
-            backgroundColor: colors.surface.raised,
-            border: `1px solid ${colors.neutral[200]}`,
-            borderRadius: radius.base,
-          }}
-        >
-          {threads.map((t, index) => {
+        <ul className="rows" data-testid="messages-list">
+          {threads.map((t) => {
             const unread = t.unreadCount > 0;
-            const name = otherNames(t.participants, me);
-            const fromMe = t.lastMessage?.senderId === me;
             return (
-              <li
-                key={t.id}
-                data-testid={`conversation-${t.id}`}
-                style={{
-                  borderTop: index === 0 ? 'none' : `1px solid ${colors.neutral[200]}`,
-                  backgroundColor: unread ? colors.primary[50] : 'transparent',
-                }}
-              >
-                <Link
-                  to={`/messages/${t.id}`}
-                  style={{
-                    display: 'block',
-                    padding: `${spacing.md} ${spacing.lg}`,
-                    color: 'inherit',
-                    textDecoration: 'none',
-                  }}
-                >
-                  <div
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      gap: spacing.md,
-                      alignItems: 'baseline',
-                    }}
-                  >
-                    <span
-                      style={{
-                        fontWeight: unread ? 700 : 600,
-                        color: colors.neutral[900],
-                        minWidth: 0,
-                        overflowWrap: 'anywhere',
-                      }}
-                    >
-                      {name}
+              <li key={t.id} className="thread" data-testid={`conversation-${t.id}`}>
+                <Link to={`/messages/${t.id}`} data-unread={unread}>
+                  <span className="spread">
+                    <span className="thread__name">
+                      {otherNames(t.participants, me)}
                       {unread && (
                         <span className="sr-only">
                           , {t.unreadCount} unread {t.unreadCount === 1 ? 'message' : 'messages'}
                         </span>
                       )}
                     </span>
-                    <span
-                      style={{
-                        color: colors.neutral[600],
-                        fontSize: '0.75rem',
-                        whiteSpace: 'nowrap',
-                      }}
-                    >
-                      {formatDateTime(t.lastMessageAt)}
-                    </span>
-                  </div>
-                  {t.subject && (
-                    <div style={{ color: colors.neutral[700], fontSize: '0.875rem' }}>
-                      {t.subject}
-                    </div>
-                  )}
-                  {t.lastMessage && (
-                    <p
-                      style={{
-                        margin: '2px 0 0',
-                        color: colors.neutral[600],
-                        fontSize: '0.875rem',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap',
-                      }}
-                    >
-                      {fromMe ? 'You: ' : ''}
-                      {t.lastMessage.content}
-                    </p>
-                  )}
-                  {unread && (
-                    <span
-                      aria-hidden="true"
-                      data-testid={`conversation-unread-${t.id}`}
-                      style={{
-                        display: 'inline-block',
-                        marginTop: 4,
-                        padding: '0 8px',
-                        borderRadius: radius.pill,
-                        backgroundColor: colors.primary[700],
-                        color: colors.onPrimary,
-                        fontSize: '0.75rem',
-                        fontWeight: 700,
-                      }}
-                    >
-                      {t.unreadCount} new
+                    <span className="row__meta">{formatDateTime(t.lastMessageAt)}</span>
+                  </span>
+                  {t.subject && <span className="thread__subject">{t.subject}</span>}
+                  {(t.lastMessage || unread) && (
+                    <span className="thread__last">
+                      <span className="thread__text">
+                        {t.lastMessage &&
+                          `${t.lastMessage.senderId === me ? 'You: ' : ''}${t.lastMessage.content}`}
+                      </span>
+                      {unread && (
+                        <span
+                          className="unread"
+                          aria-hidden="true"
+                          data-testid={`conversation-unread-${t.id}`}
+                        >
+                          {t.unreadCount} new
+                        </span>
+                      )}
                     </span>
                   )}
                 </Link>
@@ -177,6 +98,6 @@ export const MessagesPage: React.FC = () => {
           })}
         </ul>
       )}
-    </div>
+    </Page>
   );
 };

@@ -133,3 +133,7 @@ export const experienceLevelLabel = (v?: string) =>
 /** A link safe to render as an anchor: http(s) only, so a stored javascript: URL stays inert. */
 export const safeHref = (url: string | undefined | null): string | undefined =>
   url && /^https?:\/\//i.test(url) ? url : undefined;
+
+/** An API value such as "intermediate", shown as the start of a line. */
+export const sentence = (value: string): string =>
+  value.charAt(0).toUpperCase() + value.slice(1).replace(/_/g, ' ');

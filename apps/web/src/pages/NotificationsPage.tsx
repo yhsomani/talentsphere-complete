@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { colors, spacing, radius } from '@talentsphere/ui';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { apiJson, errorMessage } from '../lib/api.js';
 import { formatDate } from '../lib/format.js';
@@ -9,7 +8,7 @@ import {
   notificationTarget,
   type AppNotification,
 } from '../lib/notifications.js';
-import { Button, EmptyState, LoadError, PageHeader } from '../components/ui/index.js';
+import { Button, Empty, LoadError, Loading, Page } from '../components/ui/index.js';
 
 /**
  * What happened to you, newest first: application moves, new applicants for
@@ -69,114 +68,68 @@ export const NotificationsPage: React.FC = () => {
   const unread = (items ?? []).filter((n) => !n.isRead).length;
 
   return (
-    <div style={{ maxWidth: '760px' }}>
-      <PageHeader
-        title="Notifications"
-        intro={
-          items === null
-            ? 'Updates about your applications, hiring and work history.'
-            : unread > 0
-              ? `${unread} unread.`
-              : 'You are all caught up.'
-        }
-        actions={
-          unread > 0 ? (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => void markAll()}
-              disabled={busy}
-              data-testid="notifications-mark-all"
-            >
-              {busy ? 'Marking…' : 'Mark all as read'}
-            </Button>
-          ) : undefined
-        }
-      />
-
+    <Page
+      title="Notifications"
+      lead={
+        items === null
+          ? 'Updates about your applications, hiring and work history.'
+          : unread > 0
+            ? `${unread} unread.`
+            : 'You are all caught up.'
+      }
+      actions={
+        unread > 0 ? (
+          <Button
+            onClick={() => void markAll()}
+            loading={busy}
+            data-testid="notifications-mark-all"
+          >
+            {busy ? 'Marking…' : 'Mark all as read'}
+          </Button>
+        ) : undefined
+      }
+    >
       {error && <LoadError message={error} onRetry={() => void load()} />}
-
       {!error && items === null && (
-        <p style={{ color: colors.neutral[600] }} data-testid="notifications-loading">
-          Loading notifications…
-        </p>
+        <Loading label="Loading notifications…" data-testid="notifications-loading" />
       )}
-
-      {items !== null && items.length === 0 && (
-        <EmptyState
-          title="Nothing yet"
-          description="You will hear here when a hiring team moves your application, when someone applies to your jobs, and when a referee responds."
-        />
+      {items?.length === 0 && (
+        <Empty title="Nothing yet">
+          You will hear here when a hiring team moves your application, when someone applies to your
+          jobs, and when a referee responds.
+        </Empty>
       )}
 
       {items !== null && items.length > 0 && (
-        <ul
-          data-testid="notifications-list"
-          style={{
-            listStyle: 'none',
-            padding: 0,
-            margin: 0,
-            backgroundColor: colors.surface.raised,
-            border: `1px solid ${colors.neutral[200]}`,
-            borderRadius: radius.base,
-          }}
-        >
-          {items.map((n, index) => {
+        <ul className="rows" data-testid="notifications-list">
+          {items.map((n) => {
             const target = notificationTarget(n);
             return (
               <li
                 key={n.id}
+                className="news"
                 data-testid={`notification-${n.id}`}
                 data-read={n.isRead}
-                style={{
-                  display: 'flex',
-                  gap: spacing.md,
-                  padding: `${spacing.md} ${spacing.lg}`,
-                  borderTop: index === 0 ? 'none' : `1px solid ${colors.neutral[200]}`,
-                  backgroundColor: n.isRead ? 'transparent' : colors.primary[50],
-                }}
               >
-                <span
-                  aria-hidden="true"
-                  style={{
-                    flex: '0 0 8px',
-                    height: '8px',
-                    marginTop: '7px',
-                    borderRadius: radius.circle,
-                    backgroundColor: n.isRead ? 'transparent' : colors.primary[700],
-                  }}
-                />
-                <div style={{ minWidth: 0, flex: 1 }}>
-                  <div style={{ fontWeight: n.isRead ? 600 : 700, color: colors.neutral[900] }}>
-                    {n.isRead ? null : <span className="sr-only">Unread: </span>}
+                <div>
+                  <p className="news__title">
+                    {!n.isRead && <span className="sr-only">Unread: </span>}
                     {target ? (
-                      <Link
-                        to={target}
-                        onClick={() => open(n)}
-                        style={{ color: 'inherit', textDecoration: 'none' }}
-                      >
+                      <Link to={target} onClick={() => open(n)}>
                         {n.title}
                       </Link>
                     ) : (
                       n.title
                     )}
-                  </div>
-                  <p
-                    style={{ margin: '2px 0 0', color: colors.neutral[700], fontSize: '0.875rem' }}
-                  >
-                    {n.body}
                   </p>
-                  <div
-                    style={{ marginTop: '4px', color: colors.neutral[600], fontSize: '0.75rem' }}
-                  >
-                    {formatDate(n.createdAt)}
-                  </div>
+                  <p className="prose">{n.body}</p>
                 </div>
+                <p className="row__meta">{formatDate(n.createdAt)}</p>
               </li>
             );
           })}
         </ul>
       )}
-    </div>
+    </Page>
   );
 };

@@ -1,8 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { colors, spacing } from '@talentsphere/ui';
 import { Link } from 'react-router-dom';
 import { apiJson, errorMessage } from '../lib/api.js';
-import { Button, Card, CardContent, LoadError, Notice, Select } from './ui/index.js';
+import { Button, LoadError, Loading, Notice, Section, Select } from './ui/index.js';
 
 interface Skill {
   id: string;
@@ -116,98 +115,75 @@ export const SkillsSection: React.FC = () => {
   ];
 
   return (
-    <Card style={{ marginTop: spacing['2xl'] }} data-testid="skills">
-      <CardContent style={{ padding: spacing.lg }}>
-        <h2 style={{ fontSize: '1.125rem' }}>Skills</h2>
-        <p style={{ color: colors.neutral[700], margin: `${spacing.xs} 0 ${spacing.md}` }}>
-          The skills you list, and the skills that go with each one.{' '}
-          <Link to="/goal" data-testid="goal-link">
-            Set a goal and see what open postings ask for.
-          </Link>{' '}
-          <Link to="/career">See how ready you are for a role.</Link>
-        </p>
-        {error && <LoadError message={error} onRetry={() => void load()} />}
-        {!error && mine === null && <p role="status">Loading your skills.</p>}
-        {mine?.length === 0 && (
-          <p data-testid="skills-empty">You have not added any skills yet. Add one below.</p>
-        )}
-        {mine && mine.length > 0 && (
-          <ul style={{ listStyle: 'none', padding: 0, margin: 0 }} data-testid="skills-list">
-            {mine.map(({ skill, band, source, graph }) => {
-              const groups = graph ? GROUPS.filter((g) => graph[g.key].length > 0) : [];
-              return (
-                <li
-                  key={skill.id}
-                  data-testid="skill-item"
-                  style={{
-                    padding: `${spacing.sm} 0`,
-                    borderTop: `1px solid ${colors.neutral[200]}`,
-                  }}
-                >
+    <Section
+      title="Skills"
+      lead="The skills you list, and the skills that go with each one."
+      split
+      data-testid="skills"
+    >
+      <p className="cluster gap-below">
+        <Link to="/goal" data-testid="goal-link">
+          Set a goal and see what open postings ask for
+        </Link>
+        <Link to="/career">See how ready you are for a role</Link>
+      </p>
+      {error && <LoadError message={error} onRetry={() => void load()} />}
+      {!error && mine === null && <Loading label="Loading your skills…" rows={1} />}
+      {mine?.length === 0 && (
+        <p data-testid="skills-empty">You have not added any skills yet. Add one below.</p>
+      )}
+      {mine && mine.length > 0 && (
+        <ul className="rows" data-testid="skills-list">
+          {mine.map(({ skill, band, source, graph }) => {
+            const groups = graph ? GROUPS.filter((g) => graph[g.key].length > 0) : [];
+            return (
+              <li key={skill.id} className="row row--tight" data-testid="skill-item">
+                <p>
                   <strong>{skill.name}</strong>{' '}
-                  <span style={{ color: colors.neutral[700], fontSize: '0.875rem' }}>
-                    {skill.category} · {label(band)} · {label(source)}
+                  <span className="muted">
+                    ({skill.category}, {label(band)}, {label(source)})
                   </span>
-                  {groups.length > 0 ? (
-                    <ul
-                      style={{
-                        listStyle: 'none',
-                        padding: 0,
-                        margin: `${spacing.xs} 0 0`,
-                        fontSize: '0.875rem',
-                      }}
-                      data-testid="skill-related"
-                    >
-                      {groups.map((g) => (
-                        <li
-                          key={g.key}
-                        >{`${g.title}: ${graph![g.key].map((s) => s.name).join(', ')}`}</li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <div
-                      style={{ color: colors.neutral[700], fontSize: '0.875rem' }}
-                      data-testid="skill-no-related"
-                    >
-                      {graph
-                        ? 'No related skills defined yet.'
-                        : 'Related skills are unavailable right now.'}
-                    </div>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        )}
-        {addError && (
-          <Notice tone="error" style={{ marginTop: spacing.md }}>
-            {addError}
-          </Notice>
-        )}
-        {options.length > 1 && (
-          <form
-            onSubmit={addSkill}
-            style={{
-              display: 'flex',
-              gap: spacing.sm,
-              alignItems: 'flex-end',
-              marginTop: spacing.md,
-            }}
-          >
-            <Select
-              id="skills-add"
-              label="Add a skill"
-              value={pick}
-              options={options}
-              onChange={(e) => setPick(e.target.value)}
-              data-testid="skills-add"
-            />
-            <Button type="submit" variant="outline" loading={adding} disabled={!pick}>
-              Add skill
-            </Button>
-          </form>
-        )}
-      </CardContent>
-    </Card>
+                </p>
+                {groups.length > 0 ? (
+                  <ul className="small" data-testid="skill-related">
+                    {groups.map((g) => (
+                      <li key={g.key}>
+                        {`${g.title}: ${graph![g.key].map((s) => s.name).join(', ')}`}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="row__meta" data-testid="skill-no-related">
+                    {graph
+                      ? 'No related skills defined yet.'
+                      : 'Related skills are unavailable right now.'}
+                  </p>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {addError && (
+        <Notice tone="error" className="gap-above">
+          {addError}
+        </Notice>
+      )}
+      {options.length > 1 && (
+        <form onSubmit={addSkill} className="inline-form gap-above">
+          <Select
+            id="skills-add"
+            label="Add a skill"
+            value={pick}
+            options={options}
+            onChange={(e) => setPick(e.target.value)}
+            data-testid="skills-add"
+          />
+          <Button type="submit" loading={adding} disabled={!pick}>
+            Add skill
+          </Button>
+        </form>
+      )}
+    </Section>
   );
 };

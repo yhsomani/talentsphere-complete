@@ -1,17 +1,17 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { colors, spacing } from '@talentsphere/ui';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { apiJson, errorMessage } from '../lib/api.js';
 import { formatDate } from '../lib/format.js';
 import {
   Button,
-  Card,
-  CardContent,
+  Check,
   Input,
   LoadError,
+  Loading,
   Notice,
-  PageHeader,
+  Page,
+  Section,
   Select,
 } from '../components/ui/index.js';
 
@@ -89,7 +89,7 @@ function describe(item: ImportItemView): { main: string; detail: string } {
         main: text(p.name),
         detail: [text(p.issuer), p.url ? 'link provided, not checked' : '']
           .filter(Boolean)
-          .join(' · '),
+          .join(', '),
       };
   }
 }
@@ -229,72 +229,72 @@ export const ImportPage: React.FC = () => {
   const ignored = batch ? Object.entries(batch.ignored) : [];
   const csvSource = source.startsWith('csv_');
 
+  const reviewing = batch?.status === 'ready_for_review';
+
   return (
-    <div style={{ maxWidth: '820px' }}>
-      <PageHeader
-        title="Import your history"
-        intro="Bring roles, education, skills and certifications in from a file you made or exported yourself. You review every entry first, and each one is added as an unverified claim that you can then prove."
-      />
+    <Page
+      title="Import your history"
+      lead="Bring roles, education, skills and certifications in from a file you made or exported yourself. You review every entry first, and each one is added as an unverified claim that you can then prove."
+      back={{ to: '/evidence', label: 'Work history' }}
+    >
+      <div className="stack gap-below">
+        {error && (
+          <Notice tone="error" data-testid="import-error">
+            {error}
+          </Notice>
+        )}
+        {done && (
+          <Notice tone="success" data-testid="import-done">
+            {done}{' '}
+            {batch?.status === 'applied' && <Link to="/evidence">See your work history</Link>}
+          </Notice>
+        )}
+      </div>
 
-      {error && (
-        <Notice tone="error" style={{ marginBottom: spacing.lg }} data-testid="import-error">
-          {error}
-        </Notice>
-      )}
-      {done && (
-        <Notice tone="success" style={{ marginBottom: spacing.lg }} data-testid="import-done">
-          {done} {batch?.status === 'applied' && <Link to="/evidence">See your work history</Link>}
-        </Notice>
-      )}
-
-      {!batch || batch.status !== 'ready_for_review' ? (
-        <Card style={{ marginBottom: spacing.xl }}>
-          <CardContent style={{ padding: spacing.lg }}>
-            <form onSubmit={start} data-testid="import-form" noValidate>
-              <Select
-                id="import-source"
-                label="What kind of file"
-                options={SOURCES}
-                value={source}
-                onChange={(e) => setSource(e.target.value)}
-                data-testid="import-source"
-              />
-              {csvSource && (
-                <p style={{ fontSize: '0.875rem', color: colors.neutral[700] }}>
-                  <a
-                    href={`/api/v1/imports/templates/${source}`}
-                    download
-                    data-testid="import-template"
-                  >
-                    Download the template
-                  </a>
-                  , fill in one row per entry, and save it as CSV.
-                </p>
-              )}
-              <Input
-                id="import-file"
-                label="File"
-                type="file"
-                accept={csvSource ? '.csv,text/csv' : '.json,application/json'}
-                helperText="Up to 512 KB. The file itself is not stored; only the entries you confirm are kept."
-                onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-                data-testid="import-file"
-              />
-              <Button type="submit" loading={busy} data-testid="import-start">
-                Read the file
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
+      {!batch || !reviewing ? (
+        <form onSubmit={start} data-testid="import-form" className="formcol" noValidate>
+          <Select
+            id="import-source"
+            label="What kind of file"
+            options={SOURCES}
+            value={source}
+            onChange={(e) => setSource(e.target.value)}
+            data-testid="import-source"
+          />
+          {csvSource && (
+            <p className="gap-below">
+              <a
+                href={`/api/v1/imports/templates/${source}`}
+                download
+                data-testid="import-template"
+              >
+                Download the template
+              </a>
+              , fill in one row per entry, and save it as CSV.
+            </p>
+          )}
+          <Input
+            id="import-file"
+            label="File"
+            type="file"
+            accept={csvSource ? '.csv,text/csv' : '.json,application/json'}
+            hint="Up to 512 KB. The file itself is not stored; only the entries you confirm are kept."
+            onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+            data-testid="import-file"
+          />
+          <Button type="submit" variant="primary" loading={busy} data-testid="import-start">
+            Read the file
+          </Button>
+        </form>
       ) : (
         <section data-testid="import-review" aria-label="Review the import">
-          <p style={{ color: colors.neutral[700], marginBottom: spacing.lg }}>
+          <p className="prose gap-below">
             We found {batch.counts.total} {batch.counts.total === 1 ? 'entry' : 'entries'}. Entries
             already on your profile, and entries that need a fix, are left unticked. Nothing is
             added until you confirm.
           </p>
           {ignored.length > 0 && (
-            <Notice tone="info" style={{ marginBottom: spacing.lg }} data-testid="import-ignored">
+            <Notice tone="info" className="gap-below" data-testid="import-ignored">
               Not imported: {ignored.map(([k, n]) => `${k} (${n})`).join(', ')}. Contacts and
               references are never read, because they are other people&rsquo;s details.
             </Notice>
@@ -303,177 +303,138 @@ export const ImportPage: React.FC = () => {
             const items = batch.items.filter((i) => i.kind === kind);
             if (items.length === 0) return null;
             return (
-              <Card key={kind} style={{ marginBottom: spacing.lg }}>
-                <CardContent style={{ padding: spacing.lg }}>
-                  <h2 style={{ fontSize: '1.125rem', marginBottom: spacing.md }}>{title}</h2>
-                  <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
-                    {items.map((item) => {
-                      const d = describe(item);
-                      const problem = item.review?.problem;
-                      const fixable =
-                        item.kind === 'position' && problem?.startsWith('Start date is missing');
-                      const fixed = fixable && /^\d{4}-\d{2}$/.test(startDates[item.id] ?? '');
-                      const blocked = item.review?.duplicate || (problem && !fixed);
-                      return (
-                        <li
-                          key={item.id}
-                          data-testid="import-item"
-                          style={{
-                            display: 'flex',
-                            gap: spacing.md,
-                            padding: `${spacing.sm} 0`,
-                            borderTop: `1px solid ${colors.neutral[200]}`,
-                          }}
-                        >
-                          <input
-                            type="checkbox"
-                            id={`import-${item.id}`}
-                            checked={chosen.has(item.id)}
-                            disabled={Boolean(blocked)}
-                            onChange={() => toggle(item.id)}
-                            data-testid="import-item-check"
-                            style={{ marginTop: 4 }}
-                          />
-                          <div style={{ minWidth: 0, flex: 1 }}>
-                            <label htmlFor={`import-${item.id}`} style={{ fontWeight: 600 }}>
-                              {d.main}
-                            </label>
-                            {d.detail && (
-                              <div style={{ fontSize: '0.875rem', color: colors.neutral[600] }}>
-                                {d.detail}
-                              </div>
-                            )}
-                            {item.review?.duplicate && (
-                              <div
-                                style={{ fontSize: '0.875rem', color: colors.neutral[700] }}
-                                data-testid="import-item-duplicate"
-                              >
-                                Already on your profile.
-                              </div>
-                            )}
-                            {problem && !item.review?.duplicate && (
-                              <div
-                                style={{ fontSize: '0.875rem', color: colors.semantic.warningText }}
-                                data-testid="import-item-problem"
-                              >
-                                {problem}
-                              </div>
-                            )}
-                            {fixable && !item.review?.duplicate && (
-                              <Input
-                                id={`import-start-${item.id}`}
-                                label="Start month"
-                                type="month"
-                                value={startDates[item.id] ?? ''}
-                                onChange={(e) => {
-                                  const value = e.target.value;
-                                  setStartDates((prev) => ({ ...prev, [item.id]: value }));
-                                  if (/^\d{4}-\d{2}$/.test(value)) {
-                                    setChosen((prev) => new Set(prev).add(item.id));
-                                  }
-                                }}
-                                style={{ maxWidth: '220px' }}
-                              />
-                            )}
+              <Section key={kind} title={title} split>
+                <ul className="rows rows--bare">
+                  {items.map((item) => {
+                    const d = describe(item);
+                    const duplicate = item.review?.duplicate;
+                    const problem = item.review?.problem;
+                    const fixable =
+                      item.kind === 'position' && problem?.startsWith('Start date is missing');
+                    const fixed = fixable && /^\d{4}-\d{2}$/.test(startDates[item.id] ?? '');
+                    const blocked = duplicate || (problem && !fixed);
+                    return (
+                      <li key={item.id} className="row" data-testid="import-item">
+                        <Check
+                          id={`import-${item.id}`}
+                          checked={chosen.has(item.id)}
+                          disabled={Boolean(blocked)}
+                          onChange={() => toggle(item.id)}
+                          data-testid="import-item-check"
+                          label={d.main}
+                          hint={d.detail || undefined}
+                        />
+                        {duplicate && (
+                          <p className="row__meta" data-testid="import-item-duplicate">
+                            Already on your profile.
+                          </p>
+                        )}
+                        {problem && !duplicate && (
+                          <p className="field__error" data-testid="import-item-problem">
+                            {problem}
+                          </p>
+                        )}
+                        {fixable && !duplicate && (
+                          <div className="formcol">
+                            <Input
+                              id={`import-start-${item.id}`}
+                              label="Start month"
+                              type="month"
+                              value={startDates[item.id] ?? ''}
+                              onChange={(e) => {
+                                const value = e.target.value;
+                                setStartDates((prev) => ({ ...prev, [item.id]: value }));
+                                if (/^\d{4}-\d{2}$/.test(value)) {
+                                  setChosen((prev) => new Set(prev).add(item.id));
+                                }
+                              }}
+                            />
                           </div>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </CardContent>
-              </Card>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </Section>
             );
           })}
-          <div style={{ display: 'flex', gap: spacing.md, flexWrap: 'wrap' }}>
+          <div className="cluster actionbar">
             <Button
-              onClick={confirm}
+              variant="primary"
+              onClick={() => void confirm()}
               loading={busy}
               disabled={chosen.size === 0}
               data-testid="import-confirm"
             >
               Add {chosen.size} selected
             </Button>
-            <Button variant="outline" onClick={cancel} disabled={busy} data-testid="import-cancel">
+            <Button onClick={() => void cancel()} disabled={busy} data-testid="import-cancel">
               Cancel import
             </Button>
           </div>
         </section>
       )}
 
-      <h2 style={{ fontSize: '1.125rem', margin: `${spacing['2xl']} 0 ${spacing.md}` }}>
-        Your imports
-      </h2>
-      {historyError ? (
-        <LoadError message={historyError} onRetry={loadHistory} />
-      ) : history === null ? (
-        <p style={{ color: colors.neutral[600] }}>Loading…</p>
-      ) : history.length === 0 ? (
-        <p style={{ color: colors.neutral[600] }}>No imports yet.</p>
-      ) : (
-        <ul style={{ listStyle: 'none', padding: 0, margin: 0 }} data-testid="import-history">
-          {history.map((h) => {
-            const canUndo =
-              h.status === 'applied' &&
-              h.undoUntil !== null &&
-              Date.parse(h.undoUntil) > Date.now();
-            return (
-              <li
-                key={h.id}
-                data-testid="import-history-row"
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  gap: spacing.md,
-                  flexWrap: 'wrap',
-                  padding: `${spacing.sm} 0`,
-                  borderTop: `1px solid ${colors.neutral[200]}`,
-                }}
-              >
-                <span>
-                  {SOURCE_LABEL[h.source] ?? h.source}, {formatDate(h.createdAt)}:{' '}
-                  {h.status === 'applied'
-                    ? `${h.added} added`
-                    : h.status === 'undone'
-                      ? 'undone'
-                      : 'waiting for review'}
-                </span>
-                {h.status === 'ready_for_review' && batch?.id !== h.id && (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={async () => {
-                      try {
-                        setDone(null);
-                        showBatch(
-                          (await apiJson<{ import: ImportView }>(`/api/v1/imports/${h.id}`)).import
-                        );
-                      } catch (err) {
-                        setError(errorMessage(err));
-                      }
-                    }}
-                    disabled={busy}
-                    data-testid="import-resume-review"
-                  >
-                    Review
-                  </Button>
-                )}
-                {canUndo && (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => undo(h.id)}
-                    disabled={busy}
-                    data-testid="import-undo"
-                  >
-                    Undo, until {formatDate(h.undoUntil)}
-                  </Button>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </div>
+      <Section title="Your imports" className="gap-section">
+        {historyError ? (
+          <LoadError message={historyError} onRetry={() => void loadHistory()} />
+        ) : history === null ? (
+          <Loading label="Loading your imports…" rows={1} />
+        ) : history.length === 0 ? (
+          <p>No imports yet.</p>
+        ) : (
+          <ul className="rows" data-testid="import-history">
+            {history.map((h) => {
+              const canUndo =
+                h.status === 'applied' &&
+                h.undoUntil !== null &&
+                Date.parse(h.undoUntil) > Date.now();
+              return (
+                <li key={h.id} className="row spread" data-testid="import-history-row">
+                  <span>
+                    {SOURCE_LABEL[h.source] ?? h.source}, {formatDate(h.createdAt)}:{' '}
+                    {h.status === 'applied'
+                      ? `${h.added} added`
+                      : h.status === 'undone'
+                        ? 'undone'
+                        : 'waiting for review'}
+                  </span>
+                  {h.status === 'ready_for_review' && batch?.id !== h.id && (
+                    <Button
+                      size="sm"
+                      onClick={async () => {
+                        try {
+                          setDone(null);
+                          showBatch(
+                            (await apiJson<{ import: ImportView }>(`/api/v1/imports/${h.id}`))
+                              .import
+                          );
+                        } catch (err) {
+                          setError(errorMessage(err));
+                        }
+                      }}
+                      disabled={busy}
+                      data-testid="import-resume-review"
+                    >
+                      Review
+                    </Button>
+                  )}
+                  {canUndo && (
+                    <Button
+                      size="sm"
+                      onClick={() => void undo(h.id)}
+                      disabled={busy}
+                      data-testid="import-undo"
+                    >
+                      Undo, until {formatDate(h.undoUntil)}
+                    </Button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </Section>
+    </Page>
   );
 };

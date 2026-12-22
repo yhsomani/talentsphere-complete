@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { colors, spacing, radius } from '@talentsphere/ui';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { ApiError, apiJson, errorMessage } from '../lib/api.js';
 import { useSession } from '../lib/SessionContext.js';
@@ -13,17 +12,19 @@ import {
 } from '../lib/types.js';
 import {
   Button,
-  Card,
-  CardContent,
-  EmptyState,
+  ButtonLink,
+  Check,
+  Empty,
   Input,
+  LoadError,
+  Loading,
   Modal,
   Notice,
-  PageHeader,
+  Page,
+  RecordStatus,
+  Section,
   Select,
-  StatusPill,
   TextArea,
-  LoadError,
 } from '../components/ui/index.js';
 
 interface Organization {
@@ -108,61 +109,62 @@ const CreateOrganization: React.FC<{ onCreated: () => Promise<void> }> = ({ onCr
   };
 
   return (
-    <Card style={{ maxWidth: '640px' }}>
-      <CardContent style={{ padding: spacing.lg }}>
-        <h2 style={{ fontSize: '1.25rem' }}>Set up your company</h2>
-        <p style={{ color: colors.neutral[600], margin: `${spacing.xs} 0 ${spacing.lg}` }}>
-          Jobs are posted on behalf of a company. You become its owner and can post right away.
-        </p>
+    <Section
+      title="Set up your company"
+      lead="Jobs are posted on behalf of a company. You become its owner and can post right away."
+      split
+    >
+      <form onSubmit={submit} data-testid="org-form" className="formcol" noValidate>
+        <Input
+          id="org-name"
+          label="Company name"
+          required
+          autoComplete="organization"
+          value={name}
+          onChange={(e) => {
+            setName(e.target.value);
+            if (!slugEdited) setSlug(slugify(e.target.value));
+          }}
+          data-testid="org-name"
+        />
+        <Input
+          id="org-slug"
+          label="Company handle"
+          hint="Lowercase letters, numbers and hyphens. Used in links to your company."
+          value={slug}
+          onChange={(e) => {
+            setSlugEdited(true);
+            setSlug(slugify(e.target.value));
+          }}
+          data-testid="org-slug"
+        />
+        <Input
+          id="org-website"
+          label="Website"
+          optional
+          type="url"
+          hint="Starting with https://"
+          value={website}
+          onChange={(e) => setWebsite(e.target.value)}
+        />
+        <TextArea
+          id="org-description"
+          label="What does the company do?"
+          optional
+          maxLength={1000}
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+        />
         {error && (
-          <Notice tone="error" style={{ marginBottom: spacing.md }} data-testid="org-error">
+          <Notice tone="error" className="gap-below" data-testid="org-error">
             {error}
           </Notice>
         )}
-        <form onSubmit={submit} data-testid="org-form" noValidate>
-          <Input
-            id="org-name"
-            label="Company name"
-            required
-            value={name}
-            onChange={(e) => {
-              setName(e.target.value);
-              if (!slugEdited) setSlug(slugify(e.target.value));
-            }}
-            data-testid="org-name"
-          />
-          <Input
-            id="org-slug"
-            label="Company handle"
-            helperText="Lowercase letters, numbers and hyphens. Used in links to your company."
-            value={slug}
-            onChange={(e) => {
-              setSlugEdited(true);
-              setSlug(slugify(e.target.value));
-            }}
-            data-testid="org-slug"
-          />
-          <Input
-            id="org-website"
-            label="Website (optional)"
-            type="url"
-            placeholder="https://example.com"
-            value={website}
-            onChange={(e) => setWebsite(e.target.value)}
-          />
-          <TextArea
-            id="org-description"
-            label="What does the company do? (optional)"
-            maxLength={1000}
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-          />
-          <Button type="submit" loading={busy} data-testid="org-submit">
-            Create company
-          </Button>
-        </form>
-      </CardContent>
-    </Card>
+        <Button type="submit" variant="primary" loading={busy} data-testid="org-submit">
+          Create company
+        </Button>
+      </form>
+    </Section>
   );
 };
 
@@ -259,12 +261,7 @@ const JobForm: React.FC<{
   };
 
   return (
-    <Modal isOpen onClose={onClose} busy={busy} title="Post a job" maxWidth="640px">
-      {error && (
-        <Notice tone="error" style={{ marginBottom: spacing.md }} data-testid="job-form-error">
-          {error}
-        </Notice>
-      )}
+    <Modal isOpen onClose={onClose} busy={busy} title="Post a job" wide>
       <form onSubmit={submit} data-testid="job-form" noValidate>
         <Input
           id="job-title"
@@ -278,18 +275,12 @@ const JobForm: React.FC<{
           id="job-location"
           label="Location"
           required
-          placeholder="e.g. Berlin, or Remote (EU time zones)"
+          hint="A city, a region, or “Remote”."
           value={location}
           onChange={(e) => setLocation(e.target.value)}
           data-testid="job-location"
         />
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(min(200px, 100%), 1fr))',
-            gap: spacing.md,
-          }}
-        >
+        <div className="fields fields--3">
           <Select
             id="job-work-mode"
             label="Work mode"
@@ -319,22 +310,16 @@ const JobForm: React.FC<{
           required
           rows={8}
           maxLength={10000}
-          helperText="What the person will do, what you need from them, and how you work."
+          hint="What the person will do, what you need from them, and how you work."
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           data-testid="job-description"
         />
-        <fieldset style={{ border: 'none', padding: 0, margin: 0 }}>
-          <legend style={{ fontSize: '0.8125rem', fontWeight: 600, marginBottom: spacing.xs }}>
-            Yearly salary range (optional)
+        <fieldset className="group">
+          <legend>
+            Yearly salary range <span className="field__optional">(optional)</span>
           </legend>
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(min(140px, 100%), 1fr))',
-              gap: spacing.md,
-            }}
-          >
+          <div className="fields fields--3">
             <Input
               id="job-salary-min"
               label="From"
@@ -363,56 +348,48 @@ const JobForm: React.FC<{
           </div>
         </fieldset>
         {skills.length > 0 && (
-          <fieldset style={{ border: 'none', padding: 0, margin: `0 0 ${spacing.md}` }}>
-            <legend style={{ fontSize: '0.8125rem', fontWeight: 600, marginBottom: spacing.xs }}>
-              Skills (optional)
+          <fieldset className="group">
+            <legend>
+              Skills <span className="field__optional">(optional)</span>
             </legend>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: spacing.md }}>
+            <div className="picks">
               {skills.map((skill) => (
-                <label
+                <Check
                   key={skill.id}
-                  style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.875rem' }}
-                >
-                  <input
-                    type="checkbox"
-                    checked={skillIds.includes(skill.id)}
-                    onChange={(e) =>
-                      setSkillIds((current) =>
-                        e.target.checked
-                          ? [...current, skill.id]
-                          : current.filter((s) => s !== skill.id)
-                      )
-                    }
-                  />
-                  {skill.name}
-                </label>
+                  label={skill.name}
+                  checked={skillIds.includes(skill.id)}
+                  onChange={(e) =>
+                    setSkillIds((current) =>
+                      e.target.checked
+                        ? [...current, skill.id]
+                        : current.filter((s) => s !== skill.id)
+                    )
+                  }
+                />
               ))}
             </div>
           </fieldset>
         )}
-        <label
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 8,
-            fontSize: '0.875rem',
-            marginBottom: spacing.lg,
-          }}
-        >
-          <input
-            type="checkbox"
+        <div className="group">
+          <Check
             checked={publishNow}
             onChange={(e) => setPublishNow(e.target.checked)}
             data-testid="job-publish-now"
+            label="Publish now"
+            hint="Otherwise it is saved as a draft only your team can see."
           />
-          Publish now (otherwise it is saved as a draft only your team can see)
-        </label>
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: spacing.sm }}>
-          <Button type="button" variant="secondary" disabled={busy} onClick={onClose}>
-            Cancel
-          </Button>
-          <Button type="submit" loading={busy} data-testid="job-submit">
+        </div>
+        {error && (
+          <Notice tone="error" className="gap-below" data-testid="job-form-error">
+            {error}
+          </Notice>
+        )}
+        <div className="cluster">
+          <Button type="submit" variant="primary" loading={busy} data-testid="job-submit">
             {publishNow ? 'Publish job' : 'Save draft'}
+          </Button>
+          <Button disabled={busy} onClick={onClose}>
+            Cancel
           </Button>
         </div>
       </form>
@@ -491,64 +468,66 @@ export const HiringPage: React.FC = () => {
 
   if (session.status === 'ready' && !session.isRecruiter) {
     return (
-      <div style={{ maxWidth: '640px' }}>
-        <PageHeader title="Hiring" />
+      <Page title="Hiring" width="narrow">
         <Notice tone="info">
-          Hiring tools are for hiring accounts. Your account is set up to find work —{' '}
+          Hiring tools are for hiring accounts. Your account is set up to find work, so{' '}
           <Link to="/jobs">browse jobs</Link> instead.
         </Notice>
-      </div>
+      </Page>
     );
   }
 
   return (
-    <div>
-      <PageHeader
-        title={selectedOrg ? `Hiring at ${selectedOrg.name}` : 'Hiring'}
-        intro={
-          selectedOrg
-            ? 'Your postings and the people who applied. Publish a job to make it visible on the Jobs page.'
-            : 'Set up your company to start posting jobs.'
-        }
-        actions={
-          selectedOrg && mayManageJobs ? (
-            <Button onClick={() => setFormOpen(true)} data-testid="post-job-btn">
-              Post a job
-            </Button>
-          ) : undefined
-        }
-      />
-
+    <Page
+      title={selectedOrg ? `Hiring at ${selectedOrg.name}` : 'Hiring'}
+      lead={
+        selectedOrg
+          ? 'Your postings and the people who applied.'
+          : 'Set up your company to start posting jobs.'
+      }
+      actions={
+        selectedOrg && mayManageJobs ? (
+          <Button variant="primary" onClick={() => setFormOpen(true)} data-testid="post-job-btn">
+            Post a job
+          </Button>
+        ) : undefined
+      }
+    >
       {orgs && orgs.length > 1 && (
-        <Select
-          id="hiring-org"
-          label="Company"
-          value={selectedOrg?.id}
-          onChange={(e) => {
-            setJobs(null);
-            setParams({ org: e.target.value });
-          }}
-          options={orgs.map((o) => ({ value: o.id, label: o.name }))}
-          style={{ maxWidth: '360px' }}
-        />
+        <div className="formcol">
+          <Select
+            id="hiring-org"
+            label="Company"
+            value={selectedOrg?.id}
+            onChange={(e) => {
+              setJobs(null);
+              setParams({ org: e.target.value });
+            }}
+            options={orgs.map((o) => ({ value: o.id, label: o.name }))}
+          />
+        </div>
       )}
 
-      {error && <LoadError message={error} style={{ marginBottom: spacing.md }} />}
-      {selectedOrg && !mayManageJobs && (
-        <Notice tone="info" style={{ marginBottom: spacing.md }} data-testid="hiring-role-notice">
-          {mayReview
-            ? `You can review applicants at ${selectedOrg.name}. Posting and changing jobs is for its owners, admins and recruiters.`
-            : `You can see the jobs at ${selectedOrg.name}. To post jobs or review applicants, ask an owner or admin to change your role.`}
-        </Notice>
-      )}
-      {statusError && (
-        <Notice tone="error" style={{ marginBottom: spacing.md }} data-testid="job-status-error">
-          {statusError}
-        </Notice>
-      )}
+      <div className="stack gap-below">
+        {error && <LoadError message={error} />}
+        {selectedOrg && !mayManageJobs && (
+          <Notice tone="info" data-testid="hiring-role-notice">
+            {mayReview
+              ? `You can review applicants at ${selectedOrg.name}. Posting and changing jobs is for its owners, admins and recruiters.`
+              : `You can see the jobs at ${selectedOrg.name}. To post jobs or review applicants, ask an owner or admin to change your role.`}
+          </Notice>
+        )}
+        {statusError && !closing && (
+          <Notice tone="error" data-testid="job-status-error">
+            {statusError}
+          </Notice>
+        )}
+      </div>
 
-      {orgs === null && !error && <p style={{ color: colors.neutral[600] }}>Loading…</p>}
-      {orgs !== null && orgs.length === 0 && (
+      {!error && (orgs === null || (selectedOrg && jobs === null)) && (
+        <Loading label="Loading your jobs…" />
+      )}
+      {orgs?.length === 0 && (
         <CreateOrganization
           onCreated={async () => {
             await loadOrgs();
@@ -557,31 +536,17 @@ export const HiringPage: React.FC = () => {
         />
       )}
 
-      {selectedOrg && jobs !== null && jobs.length === 0 && (
-        <EmptyState
-          title="No jobs posted yet"
-          description="Post your first role. Candidates see it on the Jobs page once it is published."
-          action={
-            mayManageJobs ? (
-              <Button onClick={() => setFormOpen(true)}>Post a job</Button>
-            ) : undefined
-          }
-        />
+      {selectedOrg && jobs?.length === 0 && (
+        <Empty title="No jobs posted yet">
+          {mayManageJobs
+            ? 'Post your first role. Candidates see it on the Jobs page once it is published.'
+            : 'Jobs appear here once someone at the company posts one.'}
+        </Empty>
       )}
 
       {selectedOrg && jobs !== null && jobs.length > 0 && (
-        <ul
-          data-testid="hiring-jobs"
-          style={{
-            listStyle: 'none',
-            padding: 0,
-            margin: 0,
-            backgroundColor: colors.surface.raised,
-            border: `1px solid ${colors.neutral[200]}`,
-            borderRadius: radius.base,
-          }}
-        >
-          {jobs.map((job, index) => {
+        <ul className="rows" data-testid="hiring-jobs">
+          {jobs.map((job) => {
             const counts = job.applicationCounts ?? {};
             const activeCount = ACTIVE_APPLICATION_STATUSES.reduce(
               (n, s) => n + (counts[s] ?? 0),
@@ -590,53 +555,45 @@ export const HiringPage: React.FC = () => {
             const newCount = counts.submitted ?? 0;
             const actions = JOB_ACTIONS.filter((a) => JOB_TRANSITIONS[job.status]?.includes(a.to));
             return (
-              <li
-                key={job.id}
-                data-testid={`hiring-job-${job.id}`}
-                style={{
-                  padding: `${spacing.md} ${spacing.lg}`,
-                  borderTop: index === 0 ? 'none' : `1px solid ${colors.neutral[200]}`,
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  flexWrap: 'wrap',
-                  gap: spacing.md,
-                }}
-              >
-                <div style={{ minWidth: 0, flex: '1 1 300px' }}>
-                  {mayReview ? (
-                    <Link
-                      to={`/hiring/jobs/${job.id}`}
-                      style={{
-                        fontWeight: 700,
-                        color: colors.neutral[900],
-                        textDecoration: 'none',
-                      }}
-                    >
-                      {job.title}
-                    </Link>
-                  ) : (
-                    <span style={{ fontWeight: 700, color: colors.neutral[900] }}>{job.title}</span>
-                  )}{' '}
-                  <StatusPill
+              <li key={job.id} className="row postrow" data-testid={`hiring-job-${job.id}`}>
+                <div>
+                  <h2 className="row__title">
+                    {mayReview ? <Link to={`/hiring/jobs/${job.id}`}>{job.title}</Link> : job.title}
+                  </h2>
+                  <p className="row__meta">
+                    {job.location}. Updated {formatDate(job.updatedAt)}.
+                  </p>
+                </div>
+                <div>
+                  <RecordStatus
                     kind="job"
                     status={job.status}
                     data-testid={`hiring-job-status-${job.id}`}
                   />
-                  <div style={{ color: colors.neutral[600], fontSize: '0.8125rem', marginTop: 4 }}>
+                  <p>
                     {activeCount === 0
                       ? 'No active applicants'
-                      : `${activeCount} active applicant${activeCount === 1 ? '' : 's'}${newCount ? `, ${newCount} not yet reviewed` : ''}`}
-                    . Updated {formatDate(job.updatedAt)}.
-                  </div>
+                      : `${activeCount} active applicant${activeCount === 1 ? '' : 's'}`}
+                    {newCount > 0 && (
+                      <>
+                        , <strong>{newCount} not yet reviewed</strong>
+                      </>
+                    )}
+                  </p>
                 </div>
-                <div style={{ display: 'flex', gap: spacing.sm, flexWrap: 'wrap' }}>
+                <div className="postrow__actions">
+                  {mayReview && (
+                    <ButtonLink to={`/hiring/jobs/${job.id}`} size="sm">
+                      Review applicants
+                    </ButtonLink>
+                  )}
                   {(mayManageJobs ? actions : []).map((a) => (
                     <Button
                       key={a.to}
                       size="sm"
-                      variant={a.to === 'published' ? 'primary' : 'outline'}
+                      variant={a.to === 'published' ? 'primary' : 'quiet'}
                       loading={statusBusy === job.id}
+                      aria-label={`${a.label} ${job.title}`}
                       onClick={() =>
                         a.to === 'closed' ? setClosing(job) : void changeStatus(job, a.to)
                       }
@@ -645,20 +602,6 @@ export const HiringPage: React.FC = () => {
                       {a.label}
                     </Button>
                   ))}
-                  {mayReview && (
-                    <Link
-                      className="action-link"
-                      to={`/hiring/jobs/${job.id}`}
-                      style={{
-                        alignSelf: 'center',
-                        color: colors.primary[700],
-                        fontWeight: 600,
-                        fontSize: '0.875rem',
-                      }}
-                    >
-                      Review applicants
-                    </Link>
-                  )}
                 </div>
               </li>
             );
@@ -682,30 +625,29 @@ export const HiringPage: React.FC = () => {
         title={`Close ${closing?.title ?? 'this job'}?`}
         description="A closed job stops taking applications and cannot be reopened. To stop applications for a while, pause it instead."
       >
-        {statusError && (
-          <Notice tone="error" style={{ marginBottom: spacing.md }} data-testid="close-job-error">
-            {statusError}
-          </Notice>
-        )}
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: spacing.sm }}>
-          <Button
-            variant="secondary"
-            disabled={statusBusy !== null}
-            onClick={() => setClosing(null)}
-          >
-            Cancel
-          </Button>
-          <Button
-            loading={statusBusy !== null}
-            data-testid="confirm-close-job"
-            onClick={async () => {
-              if (closing && (await changeStatus(closing, 'closed'))) setClosing(null);
-            }}
-          >
-            Close job
-          </Button>
+        <div className="stack">
+          {statusError && (
+            <Notice tone="error" data-testid="close-job-error">
+              {statusError}
+            </Notice>
+          )}
+          <div className="cluster">
+            <Button
+              variant="danger"
+              loading={statusBusy !== null}
+              data-testid="confirm-close-job"
+              onClick={async () => {
+                if (closing && (await changeStatus(closing, 'closed'))) setClosing(null);
+              }}
+            >
+              Close job
+            </Button>
+            <Button disabled={statusBusy !== null} onClick={() => setClosing(null)}>
+              Cancel
+            </Button>
+          </div>
         </div>
       </Modal>
-    </div>
+    </Page>
   );
 };

@@ -2,6 +2,8 @@
 
 > **Frozen snapshot of 2026-12-21 (code at `e5c598a`, test results from `dd1a8cb`; no application code changed between them), maintained by hand.** Produced by a documentation generator that was removed on 2026-12-21; it is not regenerated. Verify against the source before relying on it, and correct a passage by hand ([GOVERNANCE.md §2](../../../governance/GOVERNANCE.md#documentation-is-authored-by-hand-no-generators)).
 
+> **Interface rebuilt on 2026-12-22 (ADR-050).** The component names, control counts and CSS files on this page describe the old interface and no longer exist; routes, guards and API calls are unchanged. Current design: [UI_UX_DESIGN_SYSTEM.md](../../../experience/UI_UX_DESIGN_SYSTEM.md).
+
 Produced from `master/MASTER_PROJECT_GRAPH.json` at commit `e5c598a` by the former `catalog.py` generator (removed 2026-12-21); maintained by hand since. Back to the [feature catalog](../FEATURE_CATALOG.md). Other parts: [part 1](web-1.md).
 
 | Module | ID |

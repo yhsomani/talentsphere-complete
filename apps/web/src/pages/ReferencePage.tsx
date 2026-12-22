@@ -1,10 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { colors, spacing } from '@talentsphere/ui';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { apiErrorFromResponse, requestFailureMessage } from '../lib/api.js';
 import { formatDate } from '../lib/format.js';
-import { Button, Card, CardContent, Notice, TextArea } from '../components/ui/index.js';
+import { Button, Loading, Notice, Page, TextArea } from '../components/ui/index.js';
 
 interface ReferenceRequest {
   id: string;
@@ -152,9 +151,9 @@ export const ReferencePage: React.FC = () => {
   };
 
   const yesNo = (name: string, value: boolean | null, set: (v: boolean) => void) => (
-    <div style={{ display: 'flex', gap: spacing.lg }}>
+    <div className="choices">
       {[true, false].map((option) => (
-        <label key={String(option)} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+        <label key={String(option)} className="check">
           <input type="radio" name={name} checked={value === option} onChange={() => set(option)} />
           {option ? 'Yes' : 'No'}
         </label>
@@ -163,123 +162,96 @@ export const ReferencePage: React.FC = () => {
   );
 
   return (
-    <div style={{ maxWidth: '640px', margin: '0 auto' }}>
-      <h1 className="serif-display" style={{ fontSize: '2.25rem', fontWeight: 500 }}>
-        Give a reference
-      </h1>
-
-      {loadState === 'loading' && (
-        <p style={{ color: colors.neutral[600], marginTop: spacing.md }}>Loading…</p>
-      )}
+    <Page title="Give a reference" width="narrow">
+      {loadState === 'loading' && <Loading label="Loading the reference request…" />}
 
       {loadState === 'invalid' && !done && (
-        <Notice tone="warning" style={{ marginTop: spacing.md }} data-testid="reference-invalid">
+        <Notice tone="warning" data-testid="reference-invalid">
           This link is invalid or has already been used. If someone asked you for a reference, ask
           them to send a new request.
         </Notice>
       )}
 
       {done && (
-        <Notice tone="success" style={{ marginTop: spacing.md }} data-testid="reference-done">
+        <Notice tone="success" data-testid="reference-done">
           Thank you. Your reference for {request?.candidateName} has been recorded.
         </Notice>
       )}
 
       {loadState === 'unavailable' && !done && (
-        <Notice tone="error" style={{ marginTop: spacing.md }} data-testid="reference-unavailable">
-          We could not load this reference request right now. Your link has not been used; check
-          your connection and try again.
-          <div style={{ marginTop: spacing.sm }}>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setAttempt((n) => n + 1)}
-              data-testid="reference-retry"
-            >
-              Try again
-            </Button>
-          </div>
+        <Notice tone="error" data-testid="reference-unavailable">
+          <p>
+            We could not load this reference request right now. Your link has not been used; check
+            your connection and try again.
+          </p>
+          <Button size="sm" onClick={() => setAttempt((n) => n + 1)} data-testid="reference-retry">
+            Try again
+          </Button>
         </Notice>
       )}
 
       {loadState === 'ready' && request && !done && (
         <>
-          <p
-            style={{
-              color: colors.neutral[700],
-              margin: `${spacing.sm} 0 ${spacing.lg}`,
-              lineHeight: 1.6,
-            }}
-          >
+          <p className="gap-below">
             <strong>{request.candidateName}</strong> listed you, {request.refereeName}, as their{' '}
             {request.relationship.replace('_', ' ')} at <strong>{request.companyName}</strong>. Your
             answers are shared with companies they apply to; they cannot edit them.
           </p>
-          <Card>
-            <CardContent style={{ padding: spacing.lg }}>
-              {error && (
-                <Notice
-                  tone="error"
-                  style={{ marginBottom: spacing.md }}
-                  data-testid="reference-error"
-                >
-                  {error}
-                </Notice>
-              )}
-              <form onSubmit={submit} data-testid="reference-form">
-                <fieldset style={{ border: 'none', padding: 0, margin: `0 0 ${spacing.lg}` }}>
-                  <legend style={{ fontWeight: 600, marginBottom: spacing.xs }}>
-                    Was their title “{request.title}”?
-                  </legend>
-                  {yesNo('confirm-title', confirmTitle, setConfirmTitle)}
-                </fieldset>
-                <fieldset style={{ border: 'none', padding: 0, margin: `0 0 ${spacing.lg}` }}>
-                  <legend style={{ fontWeight: 600, marginBottom: spacing.xs }}>
-                    Did they work there from {formatDate(request.startDate)} to{' '}
-                    {request.isCurrent ? 'now' : formatDate(request.endDate)}?
-                  </legend>
-                  {yesNo('confirm-dates', confirmDates, setConfirmDates)}
-                </fieldset>
-                {RATINGS.map((rating) => (
-                  <fieldset
-                    key={rating.key}
-                    style={{ border: 'none', padding: 0, margin: `0 0 ${spacing.md}` }}
-                  >
-                    <legend style={{ fontWeight: 600, marginBottom: spacing.xs }}>
-                      {rating.label}
-                      {rating.optional ? ' (optional)' : ''}
-                    </legend>
-                    <div style={{ display: 'flex', flexWrap: 'wrap', columnGap: spacing.md }}>
-                      {SCALE.map((n) => (
-                        <label key={n} className="choice" style={{ fontSize: '0.875rem' }}>
-                          <input
-                            type="radio"
-                            name={rating.key}
-                            checked={ratings[rating.key] === n}
-                            onChange={() => setRatings((r) => ({ ...r, [rating.key]: n }))}
-                            data-testid={`rating-${rating.key}-${n}`}
-                          />
-                          {SCALE_LABEL[n]}
-                        </label>
-                      ))}
-                    </div>
-                  </fieldset>
-                ))}
-                <TextArea
-                  id="reference-notes"
-                  label="Anything else a future employer should know? (optional)"
-                  maxLength={2000}
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                />
-                <Button type="submit" loading={busy} data-testid="reference-submit">
-                  Submit reference
-                </Button>
-              </form>
-            </CardContent>
-          </Card>
+          <form onSubmit={submit} data-testid="reference-form">
+            <fieldset className="question">
+              <legend>Was their title “{request.title}”?</legend>
+              {yesNo('confirm-title', confirmTitle, setConfirmTitle)}
+            </fieldset>
+            <fieldset className="question">
+              <legend>
+                Did they work there from {formatDate(request.startDate)} to{' '}
+                {request.isCurrent ? 'now' : formatDate(request.endDate)}?
+              </legend>
+              {yesNo('confirm-dates', confirmDates, setConfirmDates)}
+            </fieldset>
+            {RATINGS.map((rating) => (
+              <fieldset key={rating.key} className="question">
+                <legend>
+                  {rating.label}
+                  {rating.optional && <span className="field__optional"> (optional)</span>}
+                </legend>
+                <div className="choices choices--scale">
+                  {SCALE.map((n) => (
+                    <label key={n} className="check">
+                      <input
+                        type="radio"
+                        name={rating.key}
+                        checked={ratings[rating.key] === n}
+                        onChange={() => setRatings((r) => ({ ...r, [rating.key]: n }))}
+                        data-testid={`rating-${rating.key}-${n}`}
+                      />
+                      {SCALE_LABEL[n]}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            ))}
+            <div className="question">
+              <TextArea
+                id="reference-notes"
+                label="Anything else a future employer should know?"
+                optional
+                maxLength={2000}
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+              />
+            </div>
+            {error && (
+              <Notice tone="error" className="gap-below" data-testid="reference-error">
+                {error}
+              </Notice>
+            )}
+            <Button type="submit" variant="primary" loading={busy} data-testid="reference-submit">
+              Submit reference
+            </Button>
+          </form>
         </>
       )}
-    </div>
+    </Page>
   );
 };

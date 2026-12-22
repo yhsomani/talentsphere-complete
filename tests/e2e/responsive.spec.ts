@@ -143,8 +143,19 @@ async function layoutProblems(page: Page, headerMax = HEADER_ONE_ROW_MAX): Promi
     }
 
     const header = document.querySelector('header');
-    const headerHeight = header ? Math.round(header.getBoundingClientRect().height) : 0;
-    if (headerHeight > headerMax) problems.push(`header wraps: ${headerHeight}px tall`);
+    const headerBox = header?.getBoundingClientRect();
+    if (headerBox && headerBox.width >= vw - 1) {
+      // A bar across the top is one row.
+      if (headerBox.height > headerMax)
+        problems.push(`header wraps: ${Math.round(headerBox.height)}px tall`);
+    } else if (headerBox) {
+      // Signed in on a wide screen it is a rail: exactly the window's height,
+      // beside the page and never over it.
+      if (Math.abs(headerBox.height - window.innerHeight) > 1)
+        problems.push(`rail is ${Math.round(headerBox.height)}px tall, not the window's height`);
+      const main = document.querySelector('main')!.getBoundingClientRect();
+      if (main.left < headerBox.right - 1) problems.push('the rail covers the page');
+    }
 
     // WCAG 2.5.8 target size (AA), with its exceptions: a link inside running
     // text; a radio or checkbox whose label is the real target; and spacing —
@@ -275,7 +286,7 @@ test.describe('RESPONSIVE: every page from 320 px to 2560 px', () => {
 });
 
 test.describe('RESPONSIVE: menus and dialogs fit the screen', () => {
-  test('the header is one row, and the menu that holds navigation fits at every width', async ({
+  test('navigation is a one-row bar with a menu, then a rail, and fits at every width', async ({
     page,
   }) => {
     await useSession(page, seeded.recruiter);
@@ -283,10 +294,10 @@ test.describe('RESPONSIVE: menus and dialogs fit the screen', () => {
       await page.setViewportSize({ width, height });
       await page.goto(`/hiring/jobs/${seeded.jobId}`);
       await expect(page.locator('h1')).toBeVisible();
-      const header = await page.locator('header').boundingBox();
-      expect(header!.height, `header at ${width}`).toBeLessThanOrEqual(HEADER_ONE_ROW_MAX);
+      const header = (await page.locator('header').boundingBox())!;
 
       if (width < 1024) {
+        expect(header.height, `header at ${width}`).toBeLessThanOrEqual(HEADER_ONE_ROW_MAX);
         // Phones and tablets: navigation behind the menu button, as an overlay
         // that scrolls on its own when the screen is short.
         await expect(page.getByTestId('nav-hiring')).toBeHidden();
@@ -305,7 +316,8 @@ test.describe('RESPONSIVE: menus and dialogs fit the screen', () => {
         await expect(panel).toHaveCount(0);
         await expect(page.getByTestId('mobile-menu-toggle')).toBeFocused();
       } else {
-        await expect(page.getByTestId('nav-hiring')).toBeVisible();
+        expect(header.width, `rail at ${width}`).toBeLessThan(width / 3);
+        await expect(page.getByTestId('nav-hiring')).toBeInViewport();
         await expect(page.getByTestId('mobile-menu-toggle')).toBeHidden();
         await page.getByTestId('account-menu-toggle').click();
         const menu = page.getByTestId('account-menu');

@@ -1,11 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { colors, spacing } from '@talentsphere/ui';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { ApiError, apiJson, errorMessage } from '../lib/api.js';
 import { clearSession } from '../lib/session.js';
-import { Button, Input, Notice } from '../components/ui/index.js';
-import { authCardStyle } from './ForgotPasswordPage.js';
+import { Button, Input, Notice, Page } from '../components/ui/index.js';
 
 /**
  * Choose a new password from an emailed link, /reset-password#token=…  The
@@ -60,37 +58,24 @@ export const ResetPasswordPage: React.FC = () => {
     }
   };
 
-  const linkStyle = { color: colors.primary[700], fontWeight: 600 };
   return (
-    <div style={authCardStyle}>
-      <h1 style={{ fontSize: '1.5rem', fontWeight: 800, color: colors.neutral[900] }}>
-        Choose a new password
-      </h1>
+    <Page title="Choose a new password" width="form">
       {done ? (
-        <Notice tone="success" data-testid="reset-done" style={{ margin: `${spacing.md} 0` }}>
+        <Notice tone="success" data-testid="reset-done">
           Password reset. You have been signed out everywhere.{' '}
-          <Link to="/login" data-testid="reset-sign-in" style={linkStyle}>
+          <Link to="/login" data-testid="reset-sign-in">
             Sign in with your new password
           </Link>
           .
         </Notice>
       ) : linkProblem ? (
-        <Notice tone="error" data-testid="reset-link-problem" style={{ margin: `${spacing.md} 0` }}>
-          {linkProblem}{' '}
-          <Link to="/forgot-password" style={linkStyle}>
-            Ask for a new link
-          </Link>
-          .
+        <Notice tone="error" data-testid="reset-link-problem">
+          {linkProblem} <Link to="/forgot-password">Ask for a new link</Link>.
         </Notice>
       ) : (
-        <form
-          onSubmit={submit}
-          noValidate
-          data-testid="reset-form"
-          style={{ marginTop: spacing.md }}
-        >
+        <form onSubmit={submit} noValidate data-testid="reset-form">
           {error && (
-            <Notice tone="error" data-testid="reset-error" style={{ marginBottom: spacing.md }}>
+            <Notice tone="error" className="gap-below" data-testid="reset-error">
               {error}
             </Notice>
           )}
@@ -99,7 +84,7 @@ export const ResetPasswordPage: React.FC = () => {
             label="New password"
             type="password"
             autoComplete="new-password"
-            helperText="At least 8 characters. This signs you out on every device."
+            hint="At least 8 characters. This signs you out on every device."
             value={next}
             onChange={(e) => setNext(e.target.value)}
             error={fieldErrors.next}
@@ -115,11 +100,11 @@ export const ResetPasswordPage: React.FC = () => {
             error={fieldErrors.confirm}
             data-testid="reset-confirm"
           />
-          <Button type="submit" loading={busy} data-testid="reset-submit" style={{ width: '100%' }}>
+          <Button type="submit" variant="primary" loading={busy} data-testid="reset-submit">
             Set new password
           </Button>
         </form>
       )}
-    </div>
+    </Page>
   );
 };

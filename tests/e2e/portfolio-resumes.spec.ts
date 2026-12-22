@@ -59,7 +59,7 @@ test.describe('E2E: Portfolio and resumes (F-26, F-13)', () => {
   }) => {
     await page.goto('/resumes');
     const name = `cv-${Date.now()}.pdf`;
-    await page.getByLabel('Upload a résumé you already have').setInputFiles({
+    await page.getByLabel('Upload a resume you already have').setInputFiles({
       name,
       mimeType: 'application/pdf',
       buffer: Buffer.from('%PDF-1.4\n1 0 obj << >> endobj\ntrailer << >>\n%%EOF\n'),
@@ -83,7 +83,7 @@ test.describe('E2E: Portfolio and resumes (F-26, F-13)', () => {
 
   test('refuses a file that is not a PDF or Word document', async ({ page }) => {
     await page.goto('/resumes');
-    await page.getByLabel('Upload a résumé you already have').setInputFiles({
+    await page.getByLabel('Upload a resume you already have').setInputFiles({
       name: 'notes.pdf',
       mimeType: 'application/pdf',
       buffer: Buffer.from('just text pretending to be a PDF'),

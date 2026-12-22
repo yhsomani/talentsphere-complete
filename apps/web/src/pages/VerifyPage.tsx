@@ -1,17 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { colors, spacing } from '@talentsphere/ui';
+import { useParams } from 'react-router-dom';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { ApiError, apiJson, errorMessage } from '../lib/api.js';
 import { formatDate } from '../lib/format.js';
-import {
-  ButtonLink,
-  Card,
-  CardContent,
-  LoadError,
-  Notice,
-  PageHeader,
-} from '../components/ui/index.js';
+import { ButtonLink, Facts, LoadError, Loading, Notice, Page } from '../components/ui/index.js';
 
 interface CertificateProof {
   isValid: boolean;
@@ -96,60 +88,45 @@ export const VerifyPage: React.FC = () => {
         ];
 
   return (
-    <div style={{ maxWidth: '640px', margin: '0 auto' }} data-testid="verify-page">
-      <PageHeader title="Credential verification" />
-      {error && <LoadError message={error} onRetry={() => void load()} />}
-      {notFound && (
-        <Notice tone="error" data-testid="verify-notfound">
-          No credential matches this link. Check that it was copied in full.
-        </Notice>
-      )}
-      {!error && !notFound && !result && <p role="status">Checking this credential.</p>}
-      {result && v && (
-        <>
-          <Notice
-            tone={result.valid ? 'success' : 'error'}
-            style={{ marginBottom: spacing.md }}
-            data-testid="verify-status"
-          >
-            {result.valid
-              ? 'Valid. This credential is genuine and current.'
-              : `Not valid. Status: ${label(v.status)}.`}
-            {'revocationReason' in v && v.revocationReason ? ` Reason: ${v.revocationReason}` : ''}
+    <div data-testid="verify-page">
+      <Page
+        title="Credential verification"
+        lead="Check that a credential from TalentSphere is genuine and current."
+        width="narrow"
+      >
+        {error && <LoadError message={error} onRetry={() => void load()} />}
+        {notFound && (
+          <Notice tone="error" data-testid="verify-notfound">
+            No credential matches this link. Check that it was copied in full.
           </Notice>
-          <Card>
-            <CardContent style={{ padding: spacing.lg }}>
-              <dl style={{ margin: 0 }}>
-                {rows.map(([term, value]) => (
-                  <div key={term} style={{ marginBottom: spacing.sm }}>
-                    <dt style={{ color: colors.neutral[700], fontSize: '0.875rem' }}>{term}</dt>
-                    <dd style={{ margin: 0 }}>{value}</dd>
-                  </div>
-                ))}
-              </dl>
-              <p
-                style={{ color: colors.neutral[700], fontSize: '0.875rem', marginTop: spacing.md }}
-              >
-                Issued by {v.authority}. This page shows no personal details.
+        )}
+        {!error && !notFound && !result && <Loading label="Checking this credential…" rows={2} />}
+        {result && v && (
+          <div className="stack">
+            <Notice tone={result.valid ? 'success' : 'error'} data-testid="verify-status">
+              {result.valid
+                ? 'Valid. This credential is genuine and current.'
+                : `Not valid. Status: ${label(v.status)}.`}
+              {'revocationReason' in v && v.revocationReason
+                ? ` Reason: ${v.revocationReason}`
+                : ''}
+            </Notice>
+            <Facts items={rows.map(([term, value]) => ({ label: term, value }))} />
+            <p className="small">Issued by {v.authority}. This page shows no personal details.</p>
+            {result.type === 'course_certificate' && (
+              <p className="small" data-testid="verify-completion-note">
+                This records that the course was completed. It is not an assessment of skill.
               </p>
-              {result.type === 'course_certificate' && (
-                <p
-                  style={{ color: colors.neutral[700], fontSize: '0.875rem' }}
-                  data-testid="verify-completion-note"
-                >
-                  This records that the course was completed. It is not an assessment of skill.
-                </p>
-              )}
-            </CardContent>
-          </Card>
-        </>
-      )}
-      <p style={{ marginTop: spacing.lg }}>
-        <ButtonLink to="/" variant="outline">
-          About TalentSphere
-        </ButtonLink>{' '}
-        <Link to="/jobs">Browse jobs</Link>
-      </p>
+            )}
+          </div>
+        )}
+        <div className="cluster gap-section">
+          <ButtonLink to="/">About TalentSphere</ButtonLink>
+          <ButtonLink to="/jobs" variant="quiet">
+            Browse jobs
+          </ButtonLink>
+        </div>
+      </Page>
     </div>
   );
 };

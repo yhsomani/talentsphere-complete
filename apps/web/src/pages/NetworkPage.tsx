@@ -1,17 +1,16 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { colors, spacing } from '@talentsphere/ui';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { apiJson, errorMessage } from '../lib/api.js';
 import { useSession } from '../lib/SessionContext.js';
 import {
   Button,
-  Card,
-  CardContent,
   Input,
-  Notice,
-  PageHeader,
-  TextArea,
   LoadError,
+  Loading,
+  Notice,
+  Page,
+  Section,
+  TextArea,
 } from '../components/ui/index.js';
 
 interface Connection {
@@ -32,9 +31,9 @@ interface SearchHit {
   subtitle: string;
 }
 
-type Section = 'pending_received' | 'pending_sent' | 'accepted';
+type Group = 'pending_received' | 'pending_sent' | 'accepted';
 
-const SECTIONS: ReadonlyArray<{ key: Section; title: string; empty: string }> = [
+const GROUPS: ReadonlyArray<{ key: Group; title: string; empty: string }> = [
   {
     key: 'pending_received',
     title: 'Requests for you',
@@ -54,7 +53,7 @@ const SECTIONS: ReadonlyArray<{ key: Section; title: string; empty: string }> = 
 
 export const NetworkPage: React.FC = () => {
   usePageMeta('Network', 'Answer connection requests and see who you are connected with.');
-  const [lists, setLists] = useState<Record<Section, Connection[] | null>>({
+  const [lists, setLists] = useState<Record<Group, Connection[] | null>>({
     pending_received: null,
     pending_sent: null,
     accepted: null,
@@ -75,7 +74,7 @@ export const NetworkPage: React.FC = () => {
   const load = useCallback(async () => {
     try {
       const results = await Promise.all(
-        SECTIONS.map(({ key }) =>
+        GROUPS.map(({ key }) =>
           apiJson<{ connections: Connection[] }>(`/api/v1/connections?status=${key}`)
         )
       );
@@ -162,86 +161,126 @@ export const NetworkPage: React.FC = () => {
     }
   };
 
-  return (
-    <div>
-      <PageHeader
-        title="Network"
-        intro="Answer requests, follow up on the ones you sent, and see your connections."
-      />
-      {loadError && (
-        <LoadError
-          message={loadError}
-          style={{ marginBottom: spacing.md }}
-          onRetry={() => void load()}
-        />
-      )}
-      {actionError && (
-        <Notice tone="error" style={{ marginBottom: spacing.md }} data-testid="network-error">
-          {actionError}
-        </Notice>
-      )}
-      {notice && (
-        <Notice tone="success" style={{ marginBottom: spacing.md }} data-testid="network-notice">
-          {notice}
-        </Notice>
-      )}
+  const person = (c: Connection) => (
+    <>
+      <p>
+        <strong>{c.counterpart?.fullName ?? 'TalentSphere member'}</strong>
+      </p>
+      {c.counterpart?.headline && <p className="row__meta">{c.counterpart.headline}</p>}
+      {c.note && <p className="prose prewrap">{c.note}</p>}
+    </>
+  );
 
-      <Card style={{ marginBottom: spacing.lg, maxWidth: '640px' }}>
-        <CardContent style={{ padding: spacing.lg }}>
-          <h2 style={{ fontSize: '1.125rem', marginBottom: spacing.md }}>Find a member</h2>
+  const actions = (group: Group, c: Connection) => {
+    if (group === 'pending_received') {
+      return (
+        <div className="cluster">
+          <Button
+            size="sm"
+            variant="primary"
+            loading={busyId === c.id}
+            onClick={() => void act(c.id, 'respond', { action: 'accept' }, 'Connection accepted.')}
+            data-testid="network-accept"
+          >
+            Accept
+          </Button>
+          <Button
+            size="sm"
+            disabled={busyId === c.id}
+            onClick={() => void act(c.id, 'respond', { action: 'reject' }, 'Request declined.')}
+            data-testid="network-decline"
+          >
+            Decline
+          </Button>
+        </div>
+      );
+    }
+    if (group === 'pending_sent') {
+      return (
+        <Button
+          size="sm"
+          loading={busyId === c.id}
+          onClick={() => void act(c.id, 'withdraw', undefined, 'Request withdrawn.')}
+          data-testid="network-withdraw"
+        >
+          Withdraw
+        </Button>
+      );
+    }
+    return null;
+  };
+
+  return (
+    <Page
+      title="Network"
+      lead="Answer requests, follow up on the ones you sent, and see your connections."
+    >
+      <div className="stack gap-below">
+        {loadError && <LoadError message={loadError} onRetry={() => void load()} />}
+        {actionError && (
+          <Notice tone="error" data-testid="network-error">
+            {actionError}
+          </Notice>
+        )}
+        {notice && (
+          <Notice tone="success" data-testid="network-notice">
+            {notice}
+          </Notice>
+        )}
+      </div>
+
+      <div className="beside">
+        <div>
+          {GROUPS.map(({ key, title, empty }, i) => {
+            const items = lists[key];
+            return (
+              <Section key={key} title={title} headingId={`network-${key}`} first={i === 0}>
+                {items === null && !loadError && <Loading label="Loading…" rows={1} />}
+                {items?.length === 0 && <p>{empty}</p>}
+                <ul className="rows rows--bare" data-testid={`network-${key}-list`}>
+                  {items?.map((c) => (
+                    <li key={c.id} className="row spread">
+                      <div>{person(c)}</div>
+                      {actions(key, c)}
+                    </li>
+                  ))}
+                </ul>
+              </Section>
+            );
+          })}
+        </div>
+
+        <div className="inset beside__aside">
+          <h2 className="gap-below">Find a member</h2>
           <form onSubmit={search} noValidate role="search">
             <Input
               id="network-search"
               label="Name"
-              helperText="Search for someone you have worked with or met."
+              hint="Someone you have worked with or met."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               data-testid="network-search"
             />
-            <Button
-              type="submit"
-              variant="outline"
-              loading={searching}
-              data-testid="network-search-btn"
-            >
+            <Button type="submit" loading={searching} data-testid="network-search-btn">
               Search
             </Button>
           </form>
           {results && (
-            <ul
-              data-testid="network-results"
-              style={{
-                listStyle: 'none',
-                margin: `${spacing.md} 0 0`,
-                padding: 0,
-                borderTop: `1px solid ${colors.neutral[300]}`,
-              }}
-            >
+            <ul className="rows rows--bare gap-above" data-testid="network-results">
               {results.length === 0 && (
-                <li style={{ padding: `${spacing.md} 0`, color: colors.neutral[600] }}>
+                <li>
                   No members match that name. Check the spelling, or ask them for their member ID.
                 </li>
               )}
               {results.map((hit) => (
-                <li
-                  key={hit.id}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: spacing.md,
-                    padding: `${spacing.md} 0`,
-                    borderBottom: `1px solid ${colors.neutral[300]}`,
-                  }}
-                >
-                  <div style={{ minWidth: 0 }}>
-                    <div style={{ fontWeight: 600, color: colors.neutral[900] }}>{hit.title}</div>
-                    <div style={{ fontSize: '0.875rem', color: colors.neutral[600] }}>
-                      {hit.subtitle}
-                    </div>
+                <li key={hit.id} className="row spread">
+                  <div>
+                    <p>
+                      <strong>{hit.title}</strong>
+                    </p>
+                    <p className="row__meta">{hit.subtitle}</p>
                   </div>
                   <Button
-                    variant="outline"
                     size="sm"
                     loading={sending}
                     onClick={() => void requestConnection(hit.id)}
@@ -254,21 +293,20 @@ export const NetworkPage: React.FC = () => {
             </ul>
           )}
 
-          <h3 style={{ fontSize: '1rem', margin: `${spacing.xl} 0 ${spacing.sm}` }}>
-            Or send to a member ID
-          </h3>
+          <h3 className="gap-section gap-below">Send to a member ID</h3>
           <form onSubmit={send} noValidate>
             <Input
               id="network-recipient"
               label="Member ID"
-              helperText="The ID of the person you want to connect with."
+              hint="The person you want to connect with can give you theirs."
               value={recipientId}
               onChange={(e) => setRecipientId(e.target.value)}
               data-testid="network-recipient"
             />
             <TextArea
               id="network-note"
-              label="Note (optional)"
+              label="Note"
+              optional
               value={note}
               maxLength={500}
               rows={3}
@@ -279,99 +317,8 @@ export const NetworkPage: React.FC = () => {
               Send request
             </Button>
           </form>
-        </CardContent>
-      </Card>
-
-      {SECTIONS.map(({ key, title, empty }) => {
-        const items = lists[key];
-        return (
-          <section
-            key={key}
-            aria-labelledby={`network-${key}`}
-            style={{ marginBottom: spacing.xl }}
-          >
-            <h2 id={`network-${key}`} style={{ fontSize: '1.125rem', marginBottom: spacing.md }}>
-              {title}
-            </h2>
-            {items === null && !loadError && <p role="status">Loading.</p>}
-            {items?.length === 0 && <p style={{ color: colors.neutral[700] }}>{empty}</p>}
-            <ul
-              style={{ listStyle: 'none', padding: 0, margin: 0 }}
-              data-testid={`network-${key}-list`}
-            >
-              {items?.map((connection) => (
-                <li key={connection.id} style={{ marginBottom: spacing.md }}>
-                  <Card>
-                    <CardContent style={{ padding: spacing.lg }}>
-                      <p style={{ fontSize: '0.875rem', color: colors.neutral[700] }}>
-                        {key === 'pending_received'
-                          ? 'From'
-                          : key === 'pending_sent'
-                            ? 'To'
-                            : 'With'}{' '}
-                        <strong>{connection.counterpart?.fullName ?? 'TalentSphere member'}</strong>
-                        {connection.counterpart?.headline
-                          ? ` — ${connection.counterpart.headline}`
-                          : ''}
-                      </p>
-                      {connection.note && (
-                        <p style={{ marginTop: spacing.xs }}>{connection.note}</p>
-                      )}
-                      <div style={{ display: 'flex', gap: spacing.sm, marginTop: spacing.sm }}>
-                        {key === 'pending_received' && (
-                          <>
-                            <Button
-                              loading={busyId === connection.id}
-                              onClick={() =>
-                                void act(
-                                  connection.id,
-                                  'respond',
-                                  { action: 'accept' },
-                                  'Connection accepted.'
-                                )
-                              }
-                              data-testid="network-accept"
-                            >
-                              Accept
-                            </Button>
-                            <Button
-                              variant="outline"
-                              disabled={busyId === connection.id}
-                              onClick={() =>
-                                void act(
-                                  connection.id,
-                                  'respond',
-                                  { action: 'reject' },
-                                  'Request declined.'
-                                )
-                              }
-                              data-testid="network-decline"
-                            >
-                              Decline
-                            </Button>
-                          </>
-                        )}
-                        {key === 'pending_sent' && (
-                          <Button
-                            variant="outline"
-                            loading={busyId === connection.id}
-                            onClick={() =>
-                              void act(connection.id, 'withdraw', undefined, 'Request withdrawn.')
-                            }
-                            data-testid="network-withdraw"
-                          >
-                            Withdraw
-                          </Button>
-                        )}
-                      </div>
-                    </CardContent>
-                  </Card>
-                </li>
-              ))}
-            </ul>
-          </section>
-        );
-      })}
-    </div>
+        </div>
+      </div>
+    </Page>
   );
 };

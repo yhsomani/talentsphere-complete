@@ -1,18 +1,17 @@
 import React, { useEffect, useState } from 'react';
-import { colors, spacing } from '@talentsphere/ui';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { apiJson, errorMessage } from '../lib/api.js';
 import { ResumeFiles } from '../components/ResumeFiles.js';
 import {
   Button,
-  Card,
-  CardContent,
   Input,
+  LoadError,
+  Loading,
   Notice,
-  PageHeader,
+  Page,
+  Section,
   Select,
   TextArea,
-  LoadError,
 } from '../components/ui/index.js';
 
 type Template = 'modern' | 'minimal' | 'executive' | 'technical';
@@ -88,7 +87,7 @@ export const ResumesPage: React.FC = () => {
       });
       setResumes((current) => [resume, ...(current ?? [])]);
       setForm(EMPTY_FORM);
-      setCreated(`Created "${resume.title}".`);
+      setCreated(`Created “${resume.title}”.`);
     } catch (err) {
       setError(errorMessage(err));
     } finally {
@@ -97,113 +96,90 @@ export const ResumesPage: React.FC = () => {
   };
 
   return (
-    <div>
-      <PageHeader
-        title="Resumes"
-        intro="Create a resume. You can change the details later, and each one keeps its own template."
-      />
+    <Page title="Resumes" lead="Build a resume here, or keep a file you already have.">
+      <Section title="Your resumes" headingId="resume-list-heading" split first>
+        {loadError && <LoadError message={loadError} />}
+        {!loadError && resumes === null && <Loading label="Loading your resumes…" rows={1} />}
+        {resumes?.length === 0 && (
+          <p data-testid="resume-empty">No resumes yet. Create one below.</p>
+        )}
+        <ul className="rows rows--bare" data-testid="resume-list">
+          {resumes?.map((resume) => (
+            <li key={resume.id} className="row row--tight">
+              <h3>{resume.title}</h3>
+              {resume.headline && <p>{resume.headline}</p>}
+              <p className="row__meta">
+                Template: {TEMPLATE_OPTIONS.find((o) => o.value === resume.template)?.label}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </Section>
 
-      <Card style={{ marginBottom: spacing.lg, maxWidth: '640px' }}>
-        <CardContent style={{ padding: spacing.lg }}>
-          <h2 style={{ fontSize: '1.125rem', marginBottom: spacing.md }}>New resume</h2>
+      <Section title="New resume" lead="Each one keeps its own template." split>
+        <form onSubmit={create} noValidate className="formcol">
+          <Input
+            id="resume-title"
+            label="Resume title"
+            optional
+            value={form.title}
+            maxLength={255}
+            onChange={(e) => set('title', e.target.value)}
+            data-testid="resume-title"
+          />
+          <Select
+            id="resume-template"
+            label="Template"
+            value={form.template}
+            onChange={(e) => set('template', e.target.value as Template)}
+            options={TEMPLATE_OPTIONS}
+            data-testid="resume-template"
+          />
+          <Input
+            id="resume-headline"
+            label="Headline"
+            optional
+            value={form.headline}
+            maxLength={255}
+            onChange={(e) => set('headline', e.target.value)}
+            data-testid="resume-headline"
+          />
+          <TextArea
+            id="resume-summary"
+            label="Summary"
+            optional
+            value={form.summary}
+            maxLength={5000}
+            rows={4}
+            onChange={(e) => set('summary', e.target.value)}
+            data-testid="resume-summary"
+          />
+          <Input
+            id="resume-contact-email"
+            label="Contact email"
+            optional
+            type="email"
+            value={form.contactEmail}
+            onChange={(e) => set('contactEmail', e.target.value)}
+            data-testid="resume-contact-email"
+          />
           {error && (
-            <Notice tone="error" style={{ marginBottom: spacing.md }} data-testid="resume-error">
+            <Notice tone="error" className="gap-below" data-testid="resume-error">
               {error}
             </Notice>
           )}
           {created && (
-            <Notice
-              tone="success"
-              style={{ marginBottom: spacing.md }}
-              data-testid="resume-created"
-            >
+            <Notice tone="success" className="gap-below" data-testid="resume-created">
               {created}
             </Notice>
           )}
-          <form onSubmit={create} noValidate>
-            <Input
-              id="resume-title"
-              label="Resume title (optional)"
-              value={form.title}
-              maxLength={255}
-              onChange={(e) => set('title', e.target.value)}
-              data-testid="resume-title"
-            />
-            <Select
-              id="resume-template"
-              label="Template"
-              value={form.template}
-              onChange={(e) => set('template', e.target.value as Template)}
-              options={TEMPLATE_OPTIONS}
-              data-testid="resume-template"
-            />
-            <Input
-              id="resume-headline"
-              label="Headline (optional)"
-              value={form.headline}
-              maxLength={255}
-              onChange={(e) => set('headline', e.target.value)}
-              data-testid="resume-headline"
-            />
-            <TextArea
-              id="resume-summary"
-              label="Summary (optional)"
-              value={form.summary}
-              maxLength={5000}
-              rows={4}
-              onChange={(e) => set('summary', e.target.value)}
-              data-testid="resume-summary"
-            />
-            <Input
-              id="resume-contact-email"
-              label="Contact email (optional)"
-              type="email"
-              value={form.contactEmail}
-              onChange={(e) => set('contactEmail', e.target.value)}
-              data-testid="resume-contact-email"
-            />
-            <Button type="submit" loading={busy} data-testid="resume-create">
-              Create resume
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
-
-      <section aria-labelledby="resume-list-heading">
-        <h2 id="resume-list-heading" style={{ fontSize: '1.125rem', marginBottom: spacing.md }}>
-          Your resumes
-        </h2>
-        {loadError && <LoadError message={loadError} />}
-        {!loadError && resumes === null && <p role="status">Loading your resumes.</p>}
-        {resumes?.length === 0 && (
-          <p style={{ color: colors.neutral[700] }} data-testid="resume-empty">
-            No resumes yet. Create one above.
-          </p>
-        )}
-        <ul style={{ listStyle: 'none', padding: 0, margin: 0 }} data-testid="resume-list">
-          {resumes?.map((resume) => (
-            <li key={resume.id} style={{ marginBottom: spacing.md }}>
-              <Card>
-                <CardContent style={{ padding: spacing.lg }}>
-                  <h3 style={{ fontSize: '1rem', fontWeight: 600 }}>{resume.title}</h3>
-                  {resume.headline && <p style={{ marginTop: spacing.xs }}>{resume.headline}</p>}
-                  <p
-                    style={{
-                      marginTop: spacing.xs,
-                      color: colors.neutral[700],
-                      fontSize: '0.875rem',
-                    }}
-                  >
-                    Template: {TEMPLATE_OPTIONS.find((o) => o.value === resume.template)?.label}
-                  </p>
-                </CardContent>
-              </Card>
-            </li>
-          ))}
-        </ul>
-      </section>
+          <Button type="submit" variant="primary" loading={busy} data-testid="resume-create">
+            Create resume
+          </Button>
+        </form>
+      </Section>
 
       <ResumeFiles />
-    </div>
+    </Page>
   );
 };

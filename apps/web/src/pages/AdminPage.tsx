@@ -1,18 +1,19 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { spacing, textColors } from '@talentsphere/ui';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { apiJson, errorMessage } from '../lib/api.js';
 import { formatDateTime } from '../lib/format.js';
 import { useSession } from '../lib/SessionContext.js';
 import {
   Button,
-  Card,
-  CardContent,
-  EmptyState,
+  Empty,
+  Facts,
   Input,
+  Loading,
   Notice,
-  PageHeader,
+  Page,
+  Section,
   Select,
+  Status,
 } from '../components/ui/index.js';
 
 type UserStatus = 'active' | 'suspended' | 'deactivated';
@@ -170,14 +171,15 @@ export const AdminPage: React.FC = () => {
     }
   };
 
-  if (session.status === 'loading') return <p role="status">Loading.</p>;
+  if (session.status === 'loading') return <Loading label="Loading…" />;
   if (!isAdmin) {
     return (
       <div data-testid="admin-forbidden">
-        <PageHeader title="Admin console" />
-        <Notice tone="error">
-          The admin console is only available to platform administrators.
-        </Notice>
+        <Page title="Admin console" width="narrow">
+          <Notice tone="error">
+            The admin console is only available to platform administrators.
+          </Notice>
+        </Page>
       </div>
     );
   }
@@ -186,200 +188,162 @@ export const AdminPage: React.FC = () => {
 
   return (
     <div data-testid="admin-page">
-      <PageHeader
+      <Page
         title="Admin console"
-        intro="Platform administration. Every change here is written to the audit log."
-      />
+        lead="Platform administration. Every change here is written to the audit log."
+      >
+        <Section title="Users" first>
+          <div className="stack">
+            <div className="inset fields fields--3">
+              <Input
+                id="admin-user-search"
+                label="Search by email"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                data-testid="admin-user-search"
+              />
+              <Select
+                id="admin-status-filter"
+                label="Status"
+                value={statusFilter}
+                options={STATUS_OPTIONS}
+                onChange={(e) => setStatusFilter(e.target.value)}
+              />
+              <Input
+                id="admin-reason"
+                label="Reason for the next change"
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                hint="Required, 3 to 500 characters. Stored with the audit entry."
+                data-testid="admin-reason"
+              />
+            </div>
+            {actionError && (
+              <Notice tone="error" data-testid="admin-action-error">
+                {actionError}
+              </Notice>
+            )}
+            {actionNotice && (
+              <Notice tone="success" data-testid="admin-action-notice">
+                {actionNotice}
+              </Notice>
+            )}
+            {usersError && <Notice tone="error">{usersError}</Notice>}
 
-      <section aria-labelledby="admin-users-heading" style={{ marginBottom: spacing.xl }}>
-        <h2 id="admin-users-heading" style={{ marginBottom: spacing.md }}>
-          Users
-        </h2>
-
-        <div
-          style={{ display: 'flex', gap: spacing.md, flexWrap: 'wrap', marginBottom: spacing.md }}
-        >
-          <Input
-            label="Search by email"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            data-testid="admin-user-search"
-          />
-          <Select
-            id="admin-status-filter"
-            label="Status"
-            value={statusFilter}
-            options={STATUS_OPTIONS}
-            onChange={(e) => setStatusFilter(e.target.value)}
-          />
-          <Input
-            label="Reason for the next change"
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
-            helperText="Required (3 to 500 characters). Stored with the audit entry."
-            data-testid="admin-reason"
-          />
-        </div>
-
-        {actionError && (
-          <Notice
-            tone="error"
-            data-testid="admin-action-error"
-            style={{ marginBottom: spacing.md }}
-          >
-            {actionError}
-          </Notice>
-        )}
-        {actionNotice && (
-          <Notice
-            tone="success"
-            data-testid="admin-action-notice"
-            style={{ marginBottom: spacing.md }}
-          >
-            {actionNotice}
-          </Notice>
-        )}
-        {usersError && (
-          <Notice tone="error" style={{ marginBottom: spacing.md }}>
-            {usersError}
-          </Notice>
-        )}
-
-        {users.length === 0 && !usersError ? (
-          <EmptyState title="No users match" description="Try a different email or status." />
-        ) : (
-          <ul
-            style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: spacing.sm }}
-          >
-            {users.map((user) => (
-              <li key={user.id} data-testid="admin-user-row">
-                <Card>
-                  <CardContent
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      gap: spacing.md,
-                      flexWrap: 'wrap',
-                    }}
-                  >
+            {users.length === 0 && !usersError ? (
+              <Empty as="h3" title="No users match">
+                Try a different email or status.
+              </Empty>
+            ) : (
+              <ul className="rows">
+                {users.map((user) => (
+                  <li key={user.id} className="row userrow" data-testid="admin-user-row">
                     <div>
                       <strong>{user.email}</strong>
-                      <div style={{ color: textColors.muted }}>
-                        {user.roles.join(', ') || 'no roles'} · {user.status} · joined{' '}
-                        {formatDateTime(user.createdAt)}
-                      </div>
+                      <p className="row__meta">
+                        {user.roles.join(', ') || 'No roles'}. Joined{' '}
+                        {formatDateTime(user.createdAt)}.
+                      </p>
                     </div>
-                    <div style={{ display: 'flex', gap: spacing.sm }}>
+                    <Status tone={user.status === 'active' ? 'done' : 'stopped'}>
+                      {STATUS_OPTIONS.find((o) => o.value === user.status)?.label ?? user.status}
+                    </Status>
+                    <div>
                       {NEXT_STATUS[user.status].map((action) => (
                         <Button
                           key={action.to}
-                          variant="outline"
+                          size="sm"
                           disabled={pendingUserId === user.id}
+                          aria-label={`${action.label} ${user.email}`}
                           onClick={() => void changeStatus(user, action.to)}
                         >
                           {action.label}
                         </Button>
                       ))}
                     </div>
-                  </CardContent>
-                </Card>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      <section aria-labelledby="admin-health-heading" style={{ marginBottom: spacing.xl }}>
-        <h2 id="admin-health-heading" style={{ marginBottom: spacing.md }}>
-          System health
-        </h2>
-        {healthError && (
-          <Notice tone="error" style={{ marginBottom: spacing.md }}>
-            {healthError}
-          </Notice>
-        )}
-        {diag && (
-          <Card>
-            <CardContent>
-              <ul
-                style={{
-                  listStyle: 'none',
-                  padding: 0,
-                  margin: 0,
-                  display: 'grid',
-                  gap: spacing.xs,
-                }}
-              >
-                <li>Status: {diag.status}</li>
-                <li>Database: {diag.database}</li>
-                <li>Queue: {diag.queue}</li>
-                <li>Maintenance mode: {diag.inMaintenance ? 'on' : 'off'}</li>
-                <li>Registered users: {diag.registeredUsersCount}</li>
-                <li>Active jobs: {diag.activeJobsCount}</li>
-                <li>Persistence (core loop): {health?.persistence.coreLoop}</li>
+                  </li>
+                ))}
               </ul>
-              <p style={{ marginTop: spacing.sm, color: textColors.muted }}>
-                {health?.persistence.note}
-              </p>
-            </CardContent>
-          </Card>
-        )}
-        <div style={{ display: 'flex', gap: spacing.md, flexWrap: 'wrap', marginTop: spacing.md }}>
-          <Button variant="outline" onClick={() => void loadHealth()}>
-            Refresh health
-          </Button>
-          <Button
-            variant="outline"
-            onClick={() => void toggleMaintenance(!(diag?.inMaintenance ?? false))}
-            disabled={!diag}
-          >
-            {diag?.inMaintenance ? 'Turn maintenance off' : 'Turn maintenance on'}
-          </Button>
-          <Input
-            label="Maintenance reason (optional)"
-            value={maintenanceReason}
-            onChange={(e) => setMaintenanceReason(e.target.value)}
-          />
-        </div>
-        {maintenanceError && (
-          <Notice tone="error" style={{ marginTop: spacing.md }}>
-            {maintenanceError}
-          </Notice>
-        )}
-      </section>
+            )}
+          </div>
+        </Section>
 
-      <section aria-labelledby="admin-audit-heading">
-        <h2 id="admin-audit-heading" style={{ marginBottom: spacing.md }}>
-          Audit log
-        </h2>
-        {logsError && (
-          <Notice tone="error" style={{ marginBottom: spacing.md }}>
-            {logsError}
-          </Notice>
-        )}
-        {logs.length === 0 && !logsError ? (
-          <EmptyState
-            title="No admin actions yet"
-            description="Changes appear here as they happen."
-          />
-        ) : (
-          <ul
-            style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: spacing.sm }}
-            data-testid="admin-audit-list"
-          >
-            {logs.map((log, index) => (
-              <li key={log.id ?? `${log.createdAt}-${index}`} data-testid="admin-audit-row">
-                <strong>{log.eventName}</strong>{' '}
-                <span style={{ color: textColors.muted }}>
-                  {formatDateTime(log.createdAt)}
-                  {log.targetId ? ` · target ${log.targetId}` : ''}
-                  {log.metadata?.reason ? ` · reason: ${String(log.metadata.reason)}` : ''}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+        <Section
+          title="System health"
+          actions={
+            <Button size="sm" onClick={() => void loadHealth()}>
+              Refresh health
+            </Button>
+          }
+        >
+          <div className="stack">
+            {healthError && <Notice tone="error">{healthError}</Notice>}
+            {diag && (
+              <>
+                <Facts
+                  items={[
+                    { label: 'Status', value: diag.status },
+                    { label: 'Database', value: diag.database },
+                    { label: 'Queue', value: diag.queue },
+                    { label: 'Maintenance mode', value: diag.inMaintenance ? 'On' : 'Off' },
+                    { label: 'Registered users', value: diag.registeredUsersCount },
+                    { label: 'Active jobs', value: diag.activeJobsCount },
+                    { label: 'Persistence (core loop)', value: health?.persistence.coreLoop },
+                  ]}
+                />
+                <p className="prose small">{health?.persistence.note}</p>
+              </>
+            )}
+            <div className="inline-form">
+              <Input
+                id="admin-maintenance-reason"
+                label="Maintenance reason"
+                optional
+                value={maintenanceReason}
+                onChange={(e) => setMaintenanceReason(e.target.value)}
+              />
+              <Button
+                variant={diag?.inMaintenance ? 'secondary' : 'danger'}
+                onClick={() => void toggleMaintenance(!(diag?.inMaintenance ?? false))}
+                disabled={!diag}
+              >
+                {diag?.inMaintenance ? 'Turn maintenance off' : 'Turn maintenance on'}
+              </Button>
+            </div>
+            {maintenanceError && <Notice tone="error">{maintenanceError}</Notice>}
+          </div>
+        </Section>
+
+        <Section title="Audit log">
+          {logsError && <Notice tone="error">{logsError}</Notice>}
+          {logs.length === 0 && !logsError ? (
+            <Empty as="h3" title="No admin actions yet">
+              Changes appear here as they happen.
+            </Empty>
+          ) : (
+            <ul className="rows" data-testid="admin-audit-list">
+              {logs.map((log, index) => (
+                <li
+                  key={log.id ?? `${log.createdAt}-${index}`}
+                  className="row row--tight"
+                  data-testid="admin-audit-row"
+                >
+                  <p className="spread">
+                    <strong>{log.eventName}</strong>
+                    <span className="row__meta">{formatDateTime(log.createdAt)}</span>
+                  </p>
+                  {(log.targetId || Boolean(log.metadata?.reason)) && (
+                    <p className="row__meta">
+                      {log.targetId && `Target ${log.targetId}. `}
+                      {Boolean(log.metadata?.reason) && `Reason: ${String(log.metadata?.reason)}`}
+                    </p>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </Section>
+      </Page>
     </div>
   );
 };

@@ -1,103 +1,133 @@
 import React from 'react';
-import { colors, spacing, radius } from '@talentsphere/ui';
 
-const labelStyle: React.CSSProperties = {
-  display: 'block',
-  fontSize: '0.8125rem',
-  fontWeight: 600,
-  color: colors.neutral[800],
-  marginBottom: spacing.xs,
-};
-
-const controlStyle: React.CSSProperties = {
-  width: '100%',
-  padding: '8px 12px',
-  borderRadius: radius.base,
-  // The border is the field's only visible edge on a white card: neutral-500
-  // gives it 4.76:1 against white (WCAG 1.4.11 needs 3:1; neutral-300 was
-  // 1.48:1 — audit FE-07).
-  border: `1px solid ${colors.neutral[500]}`,
-  fontSize: '0.875rem',
-  color: colors.neutral[900],
-  backgroundColor: colors.surface.raised,
-  boxSizing: 'border-box',
-};
-
-const helperStyle: React.CSSProperties = {
-  marginTop: spacing.xs,
-  fontSize: '0.75rem',
-  color: colors.neutral[600],
-};
-
-interface FieldShellProps {
+interface FieldProps {
   id: string;
   label: string;
-  helperText?: string;
-  required?: boolean;
-  children: React.ReactNode;
+  hint?: React.ReactNode;
+  error?: string;
+  /** Marks the field "(optional)". Required fields carry no mark: they are the norm. */
+  optional?: boolean;
+  children: (describedBy: string | undefined) => React.ReactNode;
 }
 
-const FieldShell: React.FC<FieldShellProps> = ({ id, label, helperText, required, children }) => (
-  <div style={{ marginBottom: spacing.md, width: '100%' }}>
-    <label htmlFor={id} style={labelStyle}>
-      {label} {required && <span style={{ color: colors.semantic.errorText }}>*</span>}
-    </label>
-    {children}
-    {helperText && (
-      <p id={`${id}-helper`} style={helperStyle}>
-        {helperText}
-      </p>
+const Field: React.FC<FieldProps> = ({ id, label, hint, error, optional, children }) => {
+  const describedBy =
+    [error && `${id}-error`, hint && `${id}-hint`].filter(Boolean).join(' ') || undefined;
+  return (
+    <div className="field">
+      <label className="field__label" htmlFor={id}>
+        {label}
+        {optional && <span className="field__optional"> (optional)</span>}
+      </label>
+      {children(describedBy)}
+      {error && (
+        <p className="field__error" id={`${id}-error`} role="alert">
+          {error}
+        </p>
+      )}
+      {hint && (
+        <p className="field__hint" id={`${id}-hint`}>
+          {hint}
+        </p>
+      )}
+    </div>
+  );
+};
+
+interface Extra {
+  id: string;
+  label: string;
+  hint?: React.ReactNode;
+  error?: string;
+  optional?: boolean;
+}
+
+export type InputProps = Extra & React.InputHTMLAttributes<HTMLInputElement>;
+export type TextAreaProps = Extra & React.TextareaHTMLAttributes<HTMLTextAreaElement>;
+export type SelectProps = Extra &
+  React.SelectHTMLAttributes<HTMLSelectElement> & {
+    options: ReadonlyArray<{ value: string; label: string }>;
+  };
+
+const join = (...ids: Array<string | undefined>) => ids.filter(Boolean).join(' ') || undefined;
+
+export const Input: React.FC<InputProps> = ({ id, label, hint, error, optional, ...props }) => (
+  <Field {...{ id, label, hint, error, optional }}>
+    {(describedBy) => (
+      <input
+        id={id}
+        className="control"
+        {...props}
+        aria-invalid={error ? true : (props['aria-invalid'] ?? false)}
+        aria-describedby={join(describedBy, props['aria-describedby'])}
+      />
     )}
-  </div>
+  </Field>
 );
 
-export interface TextAreaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
-  id: string;
-  label: string;
-  helperText?: string;
-}
-
-/** Labelled multi-line input sharing Input's visual language. */
-export const TextArea: React.FC<TextAreaProps> = ({ id, label, helperText, style, ...props }) => (
-  <FieldShell id={id} label={label} helperText={helperText} required={props.required}>
-    <textarea
-      id={id}
-      aria-describedby={helperText ? `${id}-helper` : undefined}
-      rows={4}
-      style={{ ...controlStyle, resize: 'vertical', lineHeight: 1.5, ...style }}
-      {...props}
-    />
-  </FieldShell>
+export const TextArea: React.FC<TextAreaProps> = ({
+  id,
+  label,
+  hint,
+  error,
+  optional,
+  ...props
+}) => (
+  <Field {...{ id, label, hint, error, optional }}>
+    {(describedBy) => (
+      <textarea
+        id={id}
+        className="control"
+        rows={4}
+        {...props}
+        aria-invalid={error ? true : (props['aria-invalid'] ?? false)}
+        aria-describedby={join(describedBy, props['aria-describedby'])}
+      />
+    )}
+  </Field>
 );
 
-export interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
-  id: string;
-  label: string;
-  helperText?: string;
-  options: ReadonlyArray<{ value: string; label: string }>;
-}
-
-/** Labelled native select (keeps platform keyboard and screen-reader behaviour). */
+/** The platform's own select: keyboard, screen reader and phone picker for free. */
 export const Select: React.FC<SelectProps> = ({
   id,
   label,
-  helperText,
+  hint,
+  error,
+  optional,
   options,
-  style,
   ...props
 }) => (
-  <FieldShell id={id} label={label} helperText={helperText} required={props.required}>
-    <select
-      id={id}
-      aria-describedby={helperText ? `${id}-helper` : undefined}
-      style={{ ...controlStyle, ...style }}
-      {...props}
-    >
-      {options.map((o) => (
-        <option key={o.value} value={o.value}>
-          {o.label}
-        </option>
-      ))}
-    </select>
-  </FieldShell>
+  <Field {...{ id, label, hint, error, optional }}>
+    {(describedBy) => (
+      <select
+        id={id}
+        className="control"
+        {...props}
+        aria-invalid={error ? true : (props['aria-invalid'] ?? false)}
+        aria-describedby={join(describedBy, props['aria-describedby'])}
+      >
+        {options.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+    )}
+  </Field>
+);
+
+export type CheckProps = React.InputHTMLAttributes<HTMLInputElement> & {
+  label: React.ReactNode;
+  hint?: React.ReactNode;
+};
+
+/** A checkbox (or radio, with `type`) whose whole line is the target. */
+export const Check: React.FC<CheckProps> = ({ label, hint, type = 'checkbox', ...props }) => (
+  <label className="check">
+    <input type={type} {...props} />
+    <span>
+      {label}
+      {hint && <span className="check__hint">{hint}</span>}
+    </span>
+  </label>
 );

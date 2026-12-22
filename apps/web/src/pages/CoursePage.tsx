@@ -1,19 +1,12 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { colors, spacing, radius } from '@talentsphere/ui';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { ApiError, apiJson, errorMessage } from '../lib/api.js';
 import type { CourseLesson, CourseModule } from '../lib/course.js';
-import { safeHref } from '../lib/format.js';
-import {
-  Button,
-  ButtonLink,
-  Card,
-  CardContent,
-  LoadError,
-  Notice,
-  PageHeader,
-} from '../components/ui/index.js';
+import { safeHref, sentence } from '../lib/format.js';
+import { Button, LoadError, Loading, Notice, Page } from '../components/ui/index.js';
+
+const LESSON_KIND: Record<string, string> = { text: 'Reading' };
 
 interface CourseDetail {
   id: string;
@@ -110,21 +103,19 @@ export const CoursePage: React.FC = () => {
     }
   };
 
+  const back = { to: '/learning', label: 'All courses' };
+
   if (notFound) {
     return (
-      <div style={{ maxWidth: '760px' }}>
-        <PageHeader title="Course not available" />
-        <Notice tone="error" data-testid="course-notfound" style={{ marginBottom: spacing.md }}>
+      <Page title="Course not available" back={back} width="narrow">
+        <Notice tone="error" data-testid="course-notfound">
           This course does not exist or is no longer available.
         </Notice>
-        <ButtonLink to="/learning" variant="outline">
-          Back to courses
-        </ButtonLink>
-      </div>
+      </Page>
     );
   }
   if (loadError) return <LoadError message={loadError} onRetry={() => void load()} />;
-  if (!course || !progress) return <p role="status">Loading the course.</p>;
+  if (!course || !progress) return <Loading label="Loading the course…" rows={4} />;
 
   const completed = new Set(progress.completedLessonIds ?? []);
   const lessons = course.modules.flatMap((m) => m.lessons);
@@ -136,144 +127,104 @@ export const CoursePage: React.FC = () => {
   const videoLink = selected?.contentType === 'video' ? safeHref(selected.contentBody) : undefined;
 
   return (
-    <div style={{ maxWidth: '900px' }} data-testid="course-page">
-      <p>
-        <Link to="/learning">All courses</Link>
-      </p>
-      <PageHeader
-        title={course.title}
-        intro={`${course.description} (${course.level}, about ${course.estimatedDurationMinutes} minutes)`}
-      />
-
-      {actionError && (
-        <Notice tone="error" style={{ marginBottom: spacing.md }} data-testid="course-error">
-          {actionError}
-        </Notice>
-      )}
-
-      {!enrolled ? (
-        <Notice tone="info" style={{ marginBottom: spacing.md }}>
-          <div
-            style={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              alignItems: 'center',
-              gap: spacing.md,
-            }}
-          >
-            <span>Enroll to work through the lessons and track your progress.</span>
-            <Button loading={busy} onClick={() => void enroll()} data-testid="course-enroll">
-              Enroll
-            </Button>
-          </div>
-        </Notice>
-      ) : (
-        <div style={{ marginBottom: spacing.lg }}>
-          <p data-testid="course-progress">
-            {completed.size} of {lessons.length} lessons complete ({percent}%)
+    <div data-testid="course-page">
+      <Page title={course.title} lead={course.description} back={back}>
+        <div className="stack gap-below">
+          <p className="row__meta">
+            {sentence(course.level)}, about {course.estimatedDurationMinutes} minutes
           </p>
-          <div
-            role="progressbar"
-            aria-label="Course progress"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={percent}
-            style={{ height: '8px', background: colors.neutral[200], borderRadius: radius.base }}
-          >
-            <div
-              style={{
-                width: `${percent}%`,
-                height: '100%',
-                background: colors.primary[700],
-                borderRadius: radius.base,
-              }}
-            />
-          </div>
+          {actionError && (
+            <Notice tone="error" data-testid="course-error">
+              {actionError}
+            </Notice>
+          )}
+
+          {!enrolled ? (
+            <Notice tone="info" className="notice--row">
+              <span>Enroll to work through the lessons and track your progress.</span>
+              <Button
+                variant="primary"
+                loading={busy}
+                onClick={() => void enroll()}
+                data-testid="course-enroll"
+              >
+                Enroll
+              </Button>
+            </Notice>
+          ) : (
+            <div className="formcol">
+              <p data-testid="course-progress">
+                {completed.size} of {lessons.length} lessons complete ({percent}%)
+              </p>
+              <div
+                role="progressbar"
+                aria-label="Course progress"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={percent}
+                className="score__bar"
+              >
+                <span style={{ width: `${percent}%` }} />
+              </div>
+            </div>
+          )}
+
+          {progress.certificate && (
+            <Notice tone="success" data-testid="course-complete">
+              Course complete. Certificate {progress.certificate.certificateNumber}.{' '}
+              <Link
+                to={`/verify/${progress.certificate.verificationProofHash}`}
+                data-testid="course-certificate-link"
+              >
+                Verification link
+              </Link>
+            </Notice>
+          )}
         </div>
-      )}
 
-      {progress.certificate && (
-        <Notice tone="success" style={{ marginBottom: spacing.md }} data-testid="course-complete">
-          Course complete. Certificate {progress.certificate.certificateNumber}.{' '}
-          <Link
-            to={`/verify/${progress.certificate.verificationProofHash}`}
-            data-testid="course-certificate-link"
-          >
-            Verification link
-          </Link>
-        </Notice>
-      )}
+        <div className="course gap-section">
+          <nav aria-label="Course outline" className="outline">
+            {course.modules.map((m) => (
+              <section key={m.id}>
+                <h2>{m.title}</h2>
+                <ul>
+                  {m.lessons.map((l) => {
+                    const state = completed.has(l.id)
+                      ? 'Done'
+                      : enrolled && progress.locked?.[l.id]
+                        ? 'Locked'
+                        : null;
+                    return (
+                      <li key={l.id}>
+                        <button
+                          type="button"
+                          data-testid="lesson-item"
+                          aria-current={l.id === selectedId ? 'true' : undefined}
+                          onClick={() => setSelectedId(l.id)}
+                        >
+                          <span>{l.title}</span> {state && <span className="muted">{state}</span>}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            ))}
+          </nav>
 
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
-          gap: spacing.lg,
-          alignItems: 'start',
-        }}
-      >
-        <nav aria-label="Course outline">
-          {course.modules.map((m) => (
-            <section key={m.id} style={{ marginBottom: spacing.md }}>
-              <h2 style={{ fontSize: '1rem', fontWeight: 700 }}>{m.title}</h2>
-              <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
-                {m.lessons.map((l) => {
-                  const done = completed.has(l.id);
-                  const lock = enrolled ? (progress.locked?.[l.id] ?? null) : null;
-                  return (
-                    <li key={l.id}>
-                      <button
-                        type="button"
-                        data-testid="lesson-item"
-                        aria-current={l.id === selectedId ? 'true' : undefined}
-                        onClick={() => setSelectedId(l.id)}
-                        style={{
-                          // Plain resets, not `all: unset`: that also removed the
-                          // keyboard focus outline.
-                          appearance: 'none',
-                          background: 'none',
-                          border: 'none',
-                          borderLeft: `3px solid ${l.id === selectedId ? colors.primary[700] : 'transparent'}`,
-                          color: 'inherit',
-                          font: 'inherit',
-                          textAlign: 'left',
-                          cursor: 'pointer',
-                          display: 'block',
-                          width: '100%',
-                          boxSizing: 'border-box',
-                          padding: `${spacing.xs} ${spacing.sm} ${spacing.xs} ${spacing.md}`,
-                          fontWeight: l.id === selectedId ? 600 : 400,
-                        }}
-                      >
-                        {l.title}{' '}
-                        <span style={{ color: colors.neutral[700], fontSize: '0.875rem' }}>
-                          {done ? '· Done' : lock ? '· Locked' : ''}
-                        </span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          ))}
-        </nav>
-
-        <Card>
-          <CardContent style={{ padding: spacing.lg }}>
+          <article className="stack">
             {!selected && <p>This course has no lessons yet.</p>}
             {selected && (
               <>
-                <h2 style={{ fontSize: '1.25rem' }} data-testid="lesson-title">
-                  {selected.title}
-                </h2>
-                <p style={{ color: colors.neutral[700], fontSize: '0.875rem' }}>
-                  {selected.contentType}, about {selected.durationMinutes} minutes
-                </p>
+                <div>
+                  <h2 data-testid="lesson-title">{selected.title}</h2>
+                  <p className="row__meta">
+                    {LESSON_KIND[selected.contentType] ?? sentence(selected.contentType)}, about{' '}
+                    {selected.durationMinutes} minutes
+                  </p>
+                </div>
                 {canRead ? (
-                  <div
-                    style={{ whiteSpace: 'pre-wrap', margin: `${spacing.md} 0` }}
-                    data-testid="lesson-body"
-                  >
+                  <div className="prose prewrap lesson" data-testid="lesson-body">
                     {selected.contentBody}
                   </div>
                 ) : (
@@ -287,16 +238,12 @@ export const CoursePage: React.FC = () => {
                   </p>
                 )}
                 {enrolled && selected.contentType === 'quiz' && (
-                  <Notice tone="info" style={{ marginBottom: spacing.md }}>
+                  <Notice tone="info">
                     Quiz grading is not available yet. Marking this complete records it as done.
                   </Notice>
                 )}
                 {enrolled && locked && (
-                  <Notice
-                    tone="warning"
-                    style={{ marginBottom: spacing.md }}
-                    data-testid="lesson-locked"
-                  >
+                  <Notice tone="warning" data-testid="lesson-locked">
                     {locked}
                   </Notice>
                 )}
@@ -305,6 +252,7 @@ export const CoursePage: React.FC = () => {
                 )}
                 {enrolled && !completed.has(selected.id) && (
                   <Button
+                    variant="primary"
                     loading={busy}
                     disabled={Boolean(locked)}
                     onClick={() => void complete(selected)}
@@ -315,9 +263,9 @@ export const CoursePage: React.FC = () => {
                 )}
               </>
             )}
-          </CardContent>
-        </Card>
-      </div>
+          </article>
+        </div>
+      </Page>
     </div>
   );
 };

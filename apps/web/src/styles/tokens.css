@@ -1,0 +1,55 @@
+/*
+ * packages/ui/src/tokens.ts as custom properties. The token file is the
+ * source; tests/unit/design-token-colors.test.ts fails if a value differs.
+ */
+:root {
+  --ink-strong: #141b3c;
+  --ink-base: #3d4463;
+  --ink-muted: #555c7a;
+  --line-soft: #d8dce8;
+  --line-control: #747b97;
+  --surface-page: #ffffff;
+  --surface-inset: #f2f4f9;
+  --surface-rail: #fbe3e8;
+  --surface-rail-active: #f5c3ce;
+  --surface-overlay: rgba(20, 27, 60, 0.5);
+  --action-base: #2340a8;
+  --action-hover: #182e80;
+  --action-tint: #e5ebfb;
+  --action-on: #ffffff;
+  --flag-base: #f7d64a;
+  --flag-tint: #fdf4c4;
+  --danger-base: #ad1f1f;
+  --danger-hover: #861515;
+  --danger-tint: #fdeeee;
+  --shadow: rgba(20, 27, 60, 0.18);
+
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+  --space-3xl: 72px;
+
+  --radius-control: 3px;
+  --radius-panel: 6px;
+
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-md: 1.125rem;
+  --text-lg: 1.375rem;
+  --text-xl: 1.875rem;
+
+  --z-tabs: 20;
+  --z-header: 30;
+  --z-menu: 40;
+  --z-dialog: 100;
+  --z-palette: 110;
+  --z-skip-link: 120;
+
+  --rail-width: 236px;
+  --bar-height: 56px;
+  --tabs-height: 60px;
+}

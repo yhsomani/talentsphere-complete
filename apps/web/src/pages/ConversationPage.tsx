@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { colors, spacing, radius } from '@talentsphere/ui';
+import { useParams } from 'react-router-dom';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { ApiError, apiJson, errorMessage } from '../lib/api.js';
 import { formatDateTime } from '../lib/format.js';
@@ -12,7 +11,7 @@ import {
 } from '../lib/messages.js';
 import { NOTIFICATIONS_EVENT } from '../lib/notifications.js';
 import { useSession } from '../lib/SessionContext.js';
-import { LoadError, Button, Notice, PageHeader, TextArea } from '../components/ui/index.js';
+import { Button, LoadError, Loading, Notice, Page, TextArea } from '../components/ui/index.js';
 
 interface Conversation {
   thread: { id: string; subject?: string | null };
@@ -124,14 +123,11 @@ export const ConversationPage: React.FC = () => {
         'Deleted account');
 
   return (
-    <div style={{ maxWidth: '760px' }}>
-      <p style={{ margin: `0 0 ${spacing.sm}` }}>
-        <Link className="back-link" to="/messages" data-testid="conversation-back">
-          All messages
-        </Link>
-      </p>
-      <PageHeader title={title} intro={conversation?.thread.subject ?? undefined} />
-
+    <Page
+      title={title}
+      lead={conversation?.thread.subject ?? undefined}
+      back={{ to: '/messages', label: 'All messages' }}
+    >
       {loadError && (
         <LoadError
           message={loadError}
@@ -140,84 +136,42 @@ export const ConversationPage: React.FC = () => {
           onRetry={() => void load()}
         />
       )}
-
       {!loadError && (conversation === null || sessionPending) && (
-        <p style={{ color: colors.neutral[600] }} data-testid="conversation-loading">
-          Loading conversation…
-        </p>
+        <Loading label="Loading conversation…" data-testid="conversation-loading" />
       )}
 
       {conversation && !sessionPending && (
         <>
           {conversation.messages.length === 0 ? (
-            <p style={{ color: colors.neutral[600] }}>No messages yet.</p>
+            <p>No messages yet.</p>
           ) : (
-            <ol
-              data-testid="conversation-messages"
-              aria-label="Messages"
-              style={{
-                listStyle: 'none',
-                padding: 0,
-                margin: `0 0 ${spacing.lg}`,
-                display: 'flex',
-                flexDirection: 'column',
-                gap: spacing.sm,
-              }}
-            >
-              {conversation.messages.map((m, index) => {
-                const mine = m.senderId === me;
-                const isLast = index === conversation.messages.length - 1;
-                return (
-                  <li
-                    key={m.id}
-                    ref={isLast ? lastMessageRef : undefined}
-                    data-testid={`message-${m.id}`}
-                    data-mine={mine}
-                    style={{
-                      alignSelf: mine ? 'flex-end' : 'flex-start',
-                      maxWidth: 'min(85%, 560px)',
-                      padding: `${spacing.sm} ${spacing.md}`,
-                      borderRadius: radius.base,
-                      backgroundColor: mine ? colors.primary[50] : colors.surface.raised,
-                      border: `1px solid ${mine ? colors.primary[200] : colors.neutral[200]}`,
-                    }}
-                  >
-                    <div
-                      style={{
-                        display: 'flex',
-                        gap: spacing.sm,
-                        justifyContent: 'space-between',
-                        fontSize: '0.75rem',
-                        color: colors.neutral[600],
-                      }}
-                    >
-                      <strong style={{ color: colors.neutral[800] }}>{nameOf(m.senderId)}</strong>
-                      <span>{formatDateTime(m.createdAt)}</span>
-                    </div>
-                    <p
-                      style={{
-                        margin: '2px 0 0',
-                        whiteSpace: 'pre-wrap',
-                        overflowWrap: 'anywhere',
-                        color: colors.neutral[900],
-                      }}
-                    >
-                      {m.content}
-                    </p>
-                  </li>
-                );
-              })}
+            <ol className="talk" data-testid="conversation-messages" aria-label="Messages">
+              {conversation.messages.map((m, index) => (
+                <li
+                  key={m.id}
+                  ref={index === conversation.messages.length - 1 ? lastMessageRef : undefined}
+                  data-testid={`message-${m.id}`}
+                  data-mine={m.senderId === me}
+                >
+                  <div className="talk__who">
+                    <strong>{nameOf(m.senderId)}</strong>
+                    <span className="row__meta">{formatDateTime(m.createdAt)}</span>
+                  </div>
+                  <p className="prose prewrap">{m.content}</p>
+                </li>
+              ))}
             </ol>
           )}
 
-          <form onSubmit={send} data-testid="message-form" noValidate>
+          <form
+            onSubmit={send}
+            data-testid="message-form"
+            className="talk__form gap-above"
+            noValidate
+          >
             {sendError && (
-              <Notice
-                tone="error"
-                style={{ marginBottom: spacing.sm }}
-                data-testid="message-send-error"
-              >
-                {sendError} Your message is still here — try again.
+              <Notice tone="error" className="gap-below" data-testid="message-send-error">
+                {sendError} Your message is still here. Try again.
               </Notice>
             )}
             <TextArea
@@ -228,25 +182,24 @@ export const ConversationPage: React.FC = () => {
               maxLength={MAX_LENGTH}
               rows={3}
               data-testid="message-input"
-              helperText={
+              hint={
                 draft.length > MAX_LENGTH - 500
                   ? `${MAX_LENGTH - draft.length} characters left.`
                   : undefined
               }
             />
-            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-              <Button
-                type="submit"
-                loading={sending}
-                disabled={draft.trim().length === 0}
-                data-testid="message-send"
-              >
-                {sending ? 'Sending…' : 'Send'}
-              </Button>
-            </div>
+            <Button
+              type="submit"
+              variant="primary"
+              loading={sending}
+              disabled={draft.trim().length === 0}
+              data-testid="message-send"
+            >
+              {sending ? 'Sending…' : 'Send'}
+            </Button>
           </form>
         </>
       )}
-    </div>
+    </Page>
   );
 };

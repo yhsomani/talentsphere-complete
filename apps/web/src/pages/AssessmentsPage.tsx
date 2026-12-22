@@ -1,15 +1,15 @@
 import { Link } from 'react-router-dom';
 import React, { useCallback, useEffect, useState } from 'react';
-import { colors, spacing } from '@talentsphere/ui';
 import { usePageMeta } from '../hooks/usePageMeta.js';
+import { sentence } from '../lib/format.js';
 import { apiJson, errorMessage } from '../lib/api.js';
 import {
   Button,
-  Card,
-  CardContent,
+  Empty,
   LoadError,
+  Loading,
   Notice,
-  PageHeader,
+  Page,
   Select,
   TextArea,
 } from '../components/ui/index.js';
@@ -129,127 +129,131 @@ export const AssessmentsPage: React.FC = () => {
   };
 
   return (
-    <div style={{ maxWidth: '900px', paddingBottom: spacing['3xl'] }}>
-      <PageHeader title="Challenges" intro="Coding challenges you can take in a timed session." />
-      <Notice tone="info" style={{ marginBottom: spacing.lg }} data-testid="challenges-notice">
-        Submitted code is not run yet. Your solution is saved as unverified evidence and is not
-        scored.
-      </Notice>
-
-      {error && (
-        <Notice tone="error" style={{ marginBottom: spacing.md }} data-testid="challenge-error">
-          {error}
+    <Page title="Challenges" lead="Coding challenges you can take in a timed session.">
+      <div className="stack gap-below">
+        <Notice tone="info" data-testid="challenges-notice">
+          Submitted code is not run yet. Your solution is saved as unverified evidence and is not
+          scored.
         </Notice>
-      )}
-      {saved && (
-        <Notice tone="success" style={{ marginBottom: spacing.md }} data-testid="challenge-saved">
-          Solution saved. It was not run, so it has no score and counts as unverified evidence.
-          {saved.xpEarned > 0 ? ` You earned ${saved.xpEarned} XP.` : ''}
-        </Notice>
-      )}
+        {saved && (
+          <Notice tone="success" data-testid="challenge-saved">
+            Solution saved. It was not run, so it has no score and counts as unverified evidence.
+            {saved.xpEarned > 0 ? ` You earned ${saved.xpEarned} XP.` : ''}
+          </Notice>
+        )}
+        {error && !active && (
+          <Notice tone="error" data-testid="challenge-error">
+            {error}
+          </Notice>
+        )}
+      </div>
 
       {active ? (
-        <Card data-testid="challenge-session">
-          <CardContent style={{ padding: spacing.lg }}>
-            <h2 className="serif-display" style={{ fontSize: '1.375rem' }}>
-              {active.challenge.title}
-            </h2>
-            <p style={{ marginTop: spacing.xs }}>{active.challenge.description}</p>
-            <p style={{ color: colors.neutral[700], fontSize: '0.875rem' }}>
+        <div className="solve" data-testid="challenge-session">
+          <section className="stack">
+            <h2>{active.challenge.title}</h2>
+            <p className="prose prewrap">{active.challenge.description}</p>
+            <p className="row__meta">
               Session time limit: {Math.round(active.session.timeLimitSeconds / 60)} minutes.
               {active.challenge.policyMode === 'AI_PROHIBITED'
                 ? ' AI assistance is turned off while this session is open.'
                 : ''}
             </p>
             {active.challenge.publicTestCases.length > 0 && (
-              <>
-                <h3 style={{ fontSize: '1rem', marginTop: spacing.md }}>Examples</h3>
-                <ul data-testid="challenge-examples">
+              <div>
+                <h3>Examples</h3>
+                <ul className="rows rows--bare" data-testid="challenge-examples">
                   {active.challenge.publicTestCases.map((tc) => (
-                    <li key={tc.id}>
-                      Input <code>{tc.input}</code> gives <code>{tc.expectedOutput}</code>
+                    <li key={tc.id} className="row row--tight">
+                      <span>
+                        Input <code>{tc.input}</code> gives <code>{tc.expectedOutput}</code>
+                      </span>
                     </li>
                   ))}
                 </ul>
-              </>
-            )}
-            <form onSubmit={submit} noValidate style={{ marginTop: spacing.md }}>
-              <Select
-                id="challenge-language"
-                label="Language"
-                value={language}
-                options={LANGUAGES}
-                onChange={(e) => setLanguage(e.target.value)}
-              />
-              <TextArea
-                id="challenge-code"
-                label="Your solution"
-                rows={12}
-                value={code}
-                onChange={(e) => setCode(e.target.value)}
-                spellCheck={false}
-                style={{ fontFamily: 'ui-monospace, Menlo, Consolas, monospace' }}
-                data-testid="challenge-code"
-              />
-              <div style={{ display: 'flex', gap: spacing.sm, marginTop: spacing.md }}>
-                <Button
-                  type="submit"
-                  loading={busy === active.challenge.id}
-                  data-testid="challenge-submit"
-                >
-                  Submit solution
-                </Button>
-                <Button type="button" variant="outline" onClick={() => setActive(null)}>
-                  Leave session
-                </Button>
               </div>
-            </form>
-          </CardContent>
-        </Card>
+            )}
+          </section>
+          <form onSubmit={submit} noValidate>
+            <Select
+              id="challenge-language"
+              label="Language"
+              value={language}
+              options={LANGUAGES}
+              onChange={(e) => setLanguage(e.target.value)}
+            />
+            <TextArea
+              id="challenge-code"
+              label="Your solution"
+              className="control code"
+              rows={14}
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+              spellCheck={false}
+              autoCapitalize="off"
+              autoCorrect="off"
+              data-testid="challenge-code"
+            />
+            {error && (
+              <Notice tone="error" className="gap-below" data-testid="challenge-error">
+                {error}
+              </Notice>
+            )}
+            <div className="cluster">
+              <Button
+                type="submit"
+                variant="primary"
+                loading={busy === active.challenge.id}
+                data-testid="challenge-submit"
+              >
+                Submit solution
+              </Button>
+              <Button
+                onClick={() => {
+                  setError(null);
+                  setActive(null);
+                }}
+              >
+                Leave session
+              </Button>
+            </div>
+          </form>
+        </div>
       ) : (
         <>
           {loadError && <LoadError message={loadError} onRetry={() => void load()} />}
-          {!loadError && challenges === null && <p role="status">Loading challenges.</p>}
+          {!loadError && challenges === null && <Loading label="Loading challenges…" />}
           {challenges?.length === 0 && (
-            <p data-testid="challenges-empty">
-              No challenges are published yet. Meanwhile, add evidence of your skills on your{' '}
-              <Link to="/profile">profile</Link>.
-            </p>
+            <Empty title="No challenges are published yet" data-testid="challenges-empty">
+              Meanwhile, add the skills you have to your <Link to="/profile">profile</Link>.
+            </Empty>
           )}
-          <ul style={{ listStyle: 'none', padding: 0, margin: 0 }} data-testid="challenge-list">
+          <ul className="rows rows--bare" data-testid="challenge-list">
             {challenges?.map((c) => (
-              <li
-                key={c.id}
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'minmax(0, 1fr) auto',
-                  gap: spacing.md,
-                  alignItems: 'center',
-                  padding: `${spacing.lg} 0`,
-                  borderTop: `1px solid ${colors.neutral[300]}`,
-                }}
-              >
-                <div>
-                  <h2 className="serif-display" style={{ fontSize: '1.25rem' }}>
-                    {c.title}
-                  </h2>
-                  <p style={{ marginTop: spacing.xs }}>{c.description}</p>
-                  <p style={{ color: colors.neutral[700], fontSize: '0.875rem' }}>
-                    {c.difficulty}, {c.category}
+              <li key={c.id} className="row row--side">
+                <div className="row__main">
+                  <h2 className="row__title">{c.title}</h2>
+                  <p className="prose">{c.description}</p>
+                  <p className="row__meta">
+                    {sentence(c.difficulty)}, {c.category}
                   </p>
                 </div>
-                <Button
-                  loading={busy === c.id}
-                  onClick={() => void start(c)}
-                  data-testid="challenge-start"
-                >
-                  Start session
-                </Button>
+                <div className="row__side">
+                  <Button
+                    size="sm"
+                    loading={busy === c.id}
+                    aria-label={`Start session: ${c.title}`}
+                    onClick={() => void start(c)}
+                    data-testid="challenge-start"
+                  >
+                    Start session
+                  </Button>
+                </div>
               </li>
             ))}
           </ul>
         </>
       )}
-    </div>
+    </Page>
   );
 };

@@ -1,17 +1,18 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { colors, spacing } from '@talentsphere/ui';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { apiJson, errorMessage } from '../lib/api.js';
 import { skillRungLabel } from '../lib/format.js';
 import {
   Button,
-  Card,
-  CardContent,
   Input,
   LoadError,
+  Loading,
   Notice,
-  PageHeader,
+  Page,
+  ProofMark,
+  Section,
+  skillProof,
 } from '../components/ui/index.js';
 
 // Mirrors GET /api/v1/goals/mine (plan TS-13, ADR-034).
@@ -97,127 +98,107 @@ export const GoalPage: React.FC = () => {
 
   const plan = view?.plan;
   return (
-    <div style={{ maxWidth: '760px' }}>
-      <PageHeader
-        title="Your goal"
-        intro="Name the role you are aiming for. We look at the open postings for it, list the skills they ask for, and show how your evidence meets each one. Only you see your goal."
-      />
+    <Page
+      title="Your goal"
+      lead="Name the role you are aiming for. We look at the open postings for it, list the skills they ask for, and show how your evidence meets each one. Only you see your goal."
+    >
       {loadError && <LoadError message={loadError} onRetry={() => void load()} />}
-      {!loadError && !view && <p role="status">Loading your goal.</p>}
+      {!loadError && !view && <Loading label="Loading your goal…" />}
       {view && (
-        <Card>
-          <CardContent style={{ padding: spacing.lg }}>
-            <form onSubmit={save} data-testid="goal-form">
-              <Input
-                label="Target role"
-                value={title}
-                maxLength={80}
-                onChange={(e) => setTitle(e.target.value)}
-                helperText="For example: Data Engineer"
-                data-testid="goal-title"
-              />
-              <div style={{ display: 'flex', gap: spacing.sm, marginTop: spacing.md }}>
-                <Button
-                  type="submit"
-                  disabled={busy || title.trim().length < 2}
-                  data-testid="goal-save"
-                >
-                  {view.goal ? 'Update goal' : 'Set goal'}
-                </Button>
-                {view.goal && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => void clear()}
-                    disabled={busy}
-                    data-testid="goal-clear"
-                  >
-                    Clear goal
-                  </Button>
-                )}
-              </div>
-            </form>
-            {error && (
-              <Notice tone="error" style={{ marginTop: spacing.md }} data-testid="goal-error">
-                {error}
-              </Notice>
+        <form onSubmit={save} data-testid="goal-form" className="formcol gap-below">
+          {error && (
+            <Notice tone="error" className="gap-below" data-testid="goal-error">
+              {error}
+            </Notice>
+          )}
+          <Input
+            id="goal-title"
+            label="Target role"
+            value={title}
+            maxLength={80}
+            onChange={(e) => setTitle(e.target.value)}
+            hint="For example: Data Engineer"
+            data-testid="goal-title"
+          />
+          <div className="cluster">
+            <Button
+              type="submit"
+              variant={view.goal ? 'secondary' : 'primary'}
+              loading={busy}
+              disabled={title.trim().length < 2}
+              data-testid="goal-save"
+            >
+              {view.goal ? 'Update goal' : 'Set goal'}
+            </Button>
+            {view.goal && (
+              <Button
+                variant="quiet"
+                onClick={() => void clear()}
+                disabled={busy}
+                data-testid="goal-clear"
+              >
+                Clear goal
+              </Button>
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </form>
       )}
 
       {view?.goal && plan && (
-        <section
-          aria-labelledby="goal-plan-heading"
-          style={{ marginTop: spacing.xl }}
+        <Section
+          headingId="goal-plan-heading"
+          title={`What ${view.goal.title} postings ask for`}
+          className="gap-section"
           data-testid="goal-plan"
         >
-          <h2 id="goal-plan-heading" style={{ fontSize: '1.125rem' }}>
-            What {view.goal.title} postings ask for
-          </h2>
           {plan.matchingPostings === 0 ? (
-            <p
-              style={{ color: colors.neutral[700], marginTop: spacing.sm }}
-              data-testid="goal-no-postings"
-            >
+            <p className="prose" data-testid="goal-no-postings">
               No open postings match this role yet, so there is nothing to compare. Try a broader
               title, or check back when more roles are posted.
             </p>
           ) : (
             <>
-              <p
-                style={{ color: colors.neutral[700], marginTop: spacing.xs }}
-                data-testid="goal-summary"
-              >
+              <p className="gap-below" data-testid="goal-summary">
                 From {plan.matchingPostings} open{' '}
                 {plan.matchingPostings === 1 ? 'posting' : 'postings'}. You’ve shown {plan.shown} of{' '}
                 {plan.skills.length} skills
                 {plan.verified > 0 ? `, ${plan.verified} verified by someone else` : ''}.
               </p>
-              <ul style={{ padding: 0, listStyle: 'none', marginTop: spacing.sm }}>
+              <ul className="rows">
                 {plan.skills.map((skill) => (
-                  <li
-                    key={skill.skillId}
-                    data-testid="goal-skill"
-                    style={{
-                      padding: `${spacing.sm} 0`,
-                      borderTop: `1px solid ${colors.neutral[200]}`,
-                    }}
-                  >
-                    <strong>{skill.name ?? 'Skill'}</strong>{' '}
-                    <span style={{ color: colors.neutral[600] }}>
-                      (asked for by {skill.requiredBy} of {plan.matchingPostings})
-                    </span>
-                    <p style={{ color: colors.neutral[700], marginTop: '4px' }}>
-                      {skill.shown && skill.strongestRung
-                        ? `Shown, ${skillRungLabel(skill.strongestRung)}, from ${sourceTitles(skill)}.`
-                        : 'Not shown yet.'}
-                    </p>
-                    <p style={{ marginTop: '4px' }} data-testid="goal-step">
-                      {skill.nextStep?.kind === 'show' && (
-                        <>
-                          Next:{' '}
-                          <Link
-                            className="action-link"
-                            to="/evidence"
-                            style={{ color: colors.primary[700] }}
-                          >
-                            add evidence that shows it
-                          </Link>
-                          . It counts as self-reported until someone checks it.
-                        </>
-                      )}
-                      {skill.nextStep?.kind === 'verify' &&
-                        'Next: ask a colleague who worked with you, or your institution, to review that evidence, so it counts as checked by someone else.'}
-                      {!skill.nextStep && 'Done: checked by someone else.'}
-                    </p>
+                  <li key={skill.skillId} className="skillrow" data-testid="goal-skill">
+                    <ProofMark level={skillProof(skill.shown, skill.strongestRung)} />
+                    <div>
+                      <p>
+                        <strong>{skill.name ?? 'Skill'}</strong>{' '}
+                        <span className="muted">
+                          (asked for by {skill.requiredBy} of {plan.matchingPostings})
+                        </span>
+                      </p>
+                      <p>
+                        {skill.shown && skill.strongestRung
+                          ? `Shown, ${skillRungLabel(skill.strongestRung)}, from ${sourceTitles(skill)}.`
+                          : 'Not shown yet.'}
+                      </p>
+                      <p className="prose" data-testid="goal-step">
+                        {skill.nextStep?.kind === 'show' && (
+                          <>
+                            Next: <Link to="/evidence">add evidence that shows it</Link>. It counts
+                            as self-reported until someone checks it.
+                          </>
+                        )}
+                        {skill.nextStep?.kind === 'verify' &&
+                          'Next: ask a colleague who worked with you, or your institution, to review that evidence, so it counts as checked by someone else.'}
+                        {!skill.nextStep && 'Done: checked by someone else.'}
+                      </p>
+                    </div>
                   </li>
                 ))}
               </ul>
             </>
           )}
-        </section>
+        </Section>
       )}
-    </div>
+    </Page>
   );
 };

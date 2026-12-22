@@ -1,10 +1,9 @@
 import React, { useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { colors, spacing, radius } from '@talentsphere/ui';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { CSRF_HEADER, storeSession } from '../lib/session.js';
 import { apiErrorFromResponse, requestFailureMessage } from '../lib/api.js';
-import { Button, Input, Notice } from '../components/ui/index.js';
+import { Button, Check, Input, Notice, Page } from '../components/ui/index.js';
 
 type Role = 'candidate' | 'recruiter';
 
@@ -115,82 +114,37 @@ export const SignUpPage: React.FC = () => {
   };
 
   return (
-    <div style={{ maxWidth: '480px', margin: `${spacing.xl} auto` }}>
-      <h1 className="serif-display" style={{ fontSize: '2.25rem', fontWeight: 500 }}>
-        Create your account
-      </h1>
-      <p style={{ color: colors.neutral[600], margin: `${spacing.sm} 0 ${spacing.lg}` }}>
-        Already have one?{' '}
-        <Link to="/login" style={{ color: colors.primary[700], fontWeight: 600 }}>
-          Sign in
-        </Link>
-      </p>
-
+    <Page
+      title="Create your account"
+      lead={
+        <p>
+          Already have one? <Link to="/login">Sign in</Link>
+        </p>
+      }
+      width="form"
+    >
       {error && !error.field && (
-        <Notice tone="error" data-testid="signup-error" style={{ marginBottom: spacing.md }}>
+        <Notice tone="error" className="gap-below" data-testid="signup-error">
           {error.message}
         </Notice>
       )}
-
       <form onSubmit={handleSubmit} data-testid="signup-form" noValidate>
-        <fieldset style={{ border: 'none', padding: 0, margin: `0 0 ${spacing.lg}` }}>
-          <legend
-            style={{
-              fontSize: '0.8125rem',
-              fontWeight: 600,
-              color: colors.neutral[800],
-              marginBottom: spacing.sm,
-            }}
-          >
-            What brings you here?
-          </legend>
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(min(200px, 100%), 1fr))',
-              gap: spacing.sm,
-            }}
-          >
-            {ROLE_CHOICES.map((choice) => {
-              const selected = role === choice.value;
-              return (
-                <label
-                  key={choice.value}
-                  data-testid={`signup-role-${choice.value}`}
-                  style={{
-                    display: 'block',
-                    padding: spacing.md,
-                    borderRadius: radius.base,
-                    border: `2px solid ${selected ? colors.primary[600] : colors.neutral[200]}`,
-                    backgroundColor: selected ? colors.primary[50] : colors.surface.raised,
-                    cursor: 'pointer',
-                  }}
-                >
-                  <input
-                    type="radio"
-                    name="role"
-                    value={choice.value}
-                    checked={selected}
-                    onChange={() => setRole(choice.value)}
-                    style={{ marginRight: spacing.sm }}
-                  />
-                  <strong style={{ color: colors.neutral[900] }}>{choice.title}</strong>
-                  <span
-                    style={{
-                      display: 'block',
-                      marginTop: '4px',
-                      fontSize: '0.8125rem',
-                      color: colors.neutral[600],
-                    }}
-                  >
-                    {choice.detail}
-                  </span>
-                </label>
-              );
-            })}
-          </div>
+        <fieldset className="field">
+          <legend className="field__label">What brings you here?</legend>
+          {ROLE_CHOICES.map((choice) => (
+            <div key={choice.value} data-testid={`signup-role-${choice.value}`}>
+              <Check
+                type="radio"
+                name="role"
+                value={choice.value}
+                checked={role === choice.value}
+                onChange={() => setRole(choice.value)}
+                label={choice.title}
+                hint={choice.detail}
+              />
+            </div>
+          ))}
         </fieldset>
-
         <Input
           id="signup-name"
           label="Full name"
@@ -218,25 +172,20 @@ export const SignUpPage: React.FC = () => {
           type="password"
           autoComplete="new-password"
           required
-          helperText={`At least ${MIN_PASSWORD} characters. A short phrase is easier to remember than symbols.`}
+          hint={`At least ${MIN_PASSWORD} characters. A short phrase is easier to remember than symbols.`}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           error={error?.field === 'password' ? error.message : undefined}
           data-testid="signup-password"
         />
-        <Button
-          type="submit"
-          loading={submitting}
-          style={{ width: '100%' }}
-          data-testid="signup-submit"
-        >
+        <Button type="submit" variant="primary" loading={submitting} data-testid="signup-submit">
           {submitting ? 'Creating account…' : 'Create account'}
         </Button>
-        <p style={{ fontSize: '0.75rem', color: colors.neutral[600], marginTop: spacing.md }}>
+        <p className="small gap-above">
           By creating an account you agree to the <Link to="/terms">Terms</Link> and acknowledge the{' '}
           <Link to="/privacy">Privacy Policy</Link>.
         </p>
       </form>
-    </div>
+    </Page>
   );
 };

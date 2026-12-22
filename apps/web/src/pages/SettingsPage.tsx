@@ -1,9 +1,18 @@
 import React, { useEffect, useState } from 'react';
-import { colors, spacing } from '@talentsphere/ui';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { apiJson, errorMessage } from '../lib/api.js';
 import { useSession } from '../lib/SessionContext.js';
-import { LoadError, Button, Notice, PageHeader, Select } from '../components/ui/index.js';
+import {
+  Button,
+  ButtonLink,
+  Check,
+  LoadError,
+  Loading,
+  Notice,
+  Page,
+  Section,
+  Select,
+} from '../components/ui/index.js';
 
 type Theme = 'light' | 'dark' | 'system';
 type Visibility = 'public' | 'connections_only' | 'recruiters_only' | 'private';
@@ -58,54 +67,6 @@ const VISIBILITY_OPTIONS: ReadonlyArray<{ value: Visibility; label: string }> = 
   { value: 'recruiters_only', label: 'Only people hiring on TalentSphere' },
   { value: 'private', label: 'Only me' },
 ];
-
-const Toggle: React.FC<{
-  id: string;
-  label: string;
-  help?: string;
-  checked: boolean;
-  onChange: (checked: boolean) => void;
-}> = ({ id, label, help, checked, onChange }) => (
-  <div style={{ marginBottom: spacing.md }}>
-    <label htmlFor={id} style={{ display: 'flex', gap: spacing.sm, cursor: 'pointer' }}>
-      <input
-        id={id}
-        type="checkbox"
-        checked={checked}
-        onChange={(e) => onChange(e.target.checked)}
-        style={{ marginTop: spacing.xs }}
-      />
-      <span>
-        {label}
-        {help && (
-          <span style={{ display: 'block', color: colors.neutral[700], fontSize: '0.875rem' }}>
-            {help}
-          </span>
-        )}
-      </span>
-    </label>
-  </div>
-);
-
-// A ruled section, not a box: each group is a line of the settings record.
-const Group: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
-  <fieldset
-    style={{
-      border: 0,
-      borderTop: `1px solid ${colors.neutral[300]}`,
-      padding: `${spacing.lg} 0`,
-      margin: `0 0 ${spacing.lg}`,
-    }}
-  >
-    <legend
-      className="serif-display"
-      style={{ fontSize: '1.5rem', color: colors.neutral[900], marginBottom: spacing.md }}
-    >
-      {title}
-    </legend>
-    {children}
-  </fieldset>
-);
 
 export const SettingsPage: React.FC = () => {
   usePageMeta('Settings', 'Choose who can see you and who can reach you on TalentSphere.');
@@ -173,68 +134,74 @@ export const SettingsPage: React.FC = () => {
 
   if (loadError) {
     return (
-      <div>
-        <PageHeader title="Settings" />
+      <Page title="Settings">
         <LoadError message={loadError} data-testid="settings-load-error" />
-      </div>
+      </Page>
     );
   }
-
-  if (!draft) {
-    return <p role="status">Loading your settings.</p>;
-  }
+  if (!draft) return <Loading label="Loading your settings…" />;
 
   return (
-    <div>
-      <PageHeader
-        title="Settings"
-        intro="Choose who can see you and who can reach you on TalentSphere."
-      />
-      {error && (
-        <Notice tone="error" style={{ marginBottom: spacing.md }} data-testid="settings-error">
-          {error}
-        </Notice>
-      )}
-      {saved && (
-        <Notice tone="success" style={{ marginBottom: spacing.md }} data-testid="settings-saved">
-          Settings saved.
-        </Notice>
-      )}
-
+    <Page title="Settings" lead="Choose who can see you and who can reach you on TalentSphere.">
       <form onSubmit={save} noValidate>
-        <Group title="Privacy">
-          <Select
-            id="settings-visibility"
-            label="Who can see your profile"
-            value={draft.profileVisibility}
-            onChange={(e) => update('profileVisibility', e.target.value as Visibility)}
-            options={VISIBILITY_OPTIONS}
-            data-testid="settings-visibility"
-          />
-          <Toggle
-            id="settings-show-email"
-            label="Show my email address on my profile"
-            checked={draft.showEmail}
-            onChange={(checked) => update('showEmail', checked)}
-          />
-          <Toggle
-            id="settings-show-activity"
-            label="Show my activity"
-            checked={draft.showActivity}
-            onChange={(checked) => update('showActivity', checked)}
-          />
-          <Toggle
-            id="settings-allow-connections"
-            label="Allow connection requests"
-            checked={draft.allowConnectionRequests}
-            onChange={(checked) => update('allowConnectionRequests', checked)}
-          />
-        </Group>
-
-        <Button type="submit" loading={busy} data-testid="settings-save">
-          Save settings
-        </Button>
+        <Section
+          title="Privacy"
+          lead="Companies you apply to always see your profile."
+          headingId="settings-privacy"
+          split
+        >
+          <div role="group" aria-labelledby="settings-privacy" className="formcol">
+            <Select
+              id="settings-visibility"
+              label="Who can see your profile"
+              value={draft.profileVisibility}
+              onChange={(e) => update('profileVisibility', e.target.value as Visibility)}
+              options={VISIBILITY_OPTIONS}
+              data-testid="settings-visibility"
+            />
+            <Check
+              id="settings-show-email"
+              label="Show my email address on my profile"
+              checked={draft.showEmail}
+              onChange={(e) => update('showEmail', e.target.checked)}
+            />
+            <Check
+              id="settings-show-activity"
+              label="Show my activity"
+              checked={draft.showActivity}
+              onChange={(e) => update('showActivity', e.target.checked)}
+            />
+            <Check
+              id="settings-allow-connections"
+              label="Allow connection requests"
+              checked={draft.allowConnectionRequests}
+              onChange={(e) => update('allowConnectionRequests', e.target.checked)}
+            />
+          </div>
+          <div className="stack gap-above">
+            {error && (
+              <Notice tone="error" data-testid="settings-error">
+                {error}
+              </Notice>
+            )}
+            {saved && (
+              <Notice tone="success" data-testid="settings-saved">
+                Settings saved.
+              </Notice>
+            )}
+            <Button type="submit" variant="primary" loading={busy} data-testid="settings-save">
+              Save settings
+            </Button>
+          </div>
+        </Section>
       </form>
-    </div>
+      <Section
+        title="Your account"
+        lead="Password, other devices, your data and closing your account are on your profile."
+        split
+      >
+        <ButtonLink to="/profile">Go to your profile</ButtonLink>
+      </Section>
+    </Page>
   );
 };

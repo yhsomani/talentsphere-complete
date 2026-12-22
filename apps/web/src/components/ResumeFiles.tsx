@@ -1,9 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { colors, spacing } from '@talentsphere/ui';
 import { apiJson, errorMessage } from '../lib/api.js';
-import { Button, Card, CardContent, Input, LoadError, Notice } from './ui/index.js';
+import { Button, Input, LoadError, Loading, Notice, Section } from './ui/index.js';
 
-/** A stored résumé file as the files API shows it (ADR-020): never a storage path. */
+/** A stored resume file as the files API shows it (ADR-020): never a storage path. */
 interface StoredFile {
   id: string;
   purpose: string;
@@ -33,7 +32,7 @@ const size = (bytes: number) =>
     : `${(bytes / 1048576).toFixed(1)} MB`;
 
 /**
- * Upload a résumé you already have as a PDF or Word file (GAP-054, R-33).
+ * Upload a resume you already have as a PDF or Word file (GAP-054, R-33).
  * Files are private: a download is a short-lived signed link, and every
  * upload is checked for malware where the server has a scanner.
  */
@@ -117,105 +116,76 @@ export const ResumeFiles: React.FC = () => {
   };
 
   return (
-    <section aria-labelledby="resume-files-heading" style={{ marginTop: spacing.xl }}>
-      <h2 id="resume-files-heading" style={{ fontSize: '1.125rem', marginBottom: spacing.md }}>
-        Résumé files
-      </h2>
-      <Card style={{ marginBottom: spacing.lg }}>
-        <CardContent style={{ padding: spacing.lg }}>
-          {error && (
-            <Notice
-              tone="error"
-              style={{ marginBottom: spacing.md }}
-              data-testid="resume-file-error"
-            >
-              {error}
-            </Notice>
-          )}
-          {done && (
-            <Notice
-              tone="success"
-              style={{ marginBottom: spacing.md }}
-              data-testid="resume-file-done"
-            >
-              {done}
-            </Notice>
-          )}
-          <form onSubmit={upload} noValidate>
-            <Input
-              key={inputKey}
-              id="resume-file"
-              label="Upload a résumé you already have"
-              type="file"
-              accept={ACCEPT}
-              helperText="PDF or Word (.docx), up to 5 MB. Only you can download it."
-              onChange={(e) => {
-                setFile(e.target.files?.[0] ?? null);
-                setDone(null);
-              }}
-              data-testid="resume-file-input"
-            />
-            <Button type="submit" loading={busy} data-testid="resume-file-upload">
-              Upload file
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
-      {loadError && <LoadError message={loadError} />}
-      {!loadError && files === null && <p role="status">Loading your files.</p>}
-      {files?.length === 0 && (
-        <p style={{ color: colors.neutral[700] }} data-testid="resume-files-empty">
-          No files uploaded yet.
-        </p>
-      )}
-      <ul style={{ listStyle: 'none', padding: 0, margin: 0 }} data-testid="resume-files">
-        {files?.map((stored) => (
-          <li key={stored.id} style={{ marginBottom: spacing.md }}>
-            <Card>
-              <CardContent
-                style={{
-                  padding: spacing.lg,
-                  display: 'flex',
-                  flexWrap: 'wrap',
-                  gap: spacing.md,
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                }}
-              >
-                <div style={{ minWidth: 0 }}>
-                  <p style={{ fontWeight: 600, overflowWrap: 'anywhere' }}>{stored.name}</p>
-                  <p style={{ color: colors.neutral[700], fontSize: '0.875rem' }}>
-                    {size(stored.sizeBytes)}
-                    {stored.scanStatus === 'clean'
-                      ? ' · checked for malware'
-                      : ' · not checked for malware on this server'}
-                  </p>
-                </div>
-                <div style={{ display: 'flex', gap: spacing.sm }}>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => download(stored)}
-                    aria-label={`Download ${stored.name}`}
-                  >
-                    Download
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => remove(stored)}
-                    loading={removing === stored.id}
-                    disabled={removing !== null}
-                    aria-label={`Delete ${stored.name}`}
-                  >
-                    Delete
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <Section title="Resume files" lead="Files you already have. Only you can download them." split>
+      <form onSubmit={upload} noValidate className="formcol">
+        {error && (
+          <Notice tone="error" className="gap-below" data-testid="resume-file-error">
+            {error}
+          </Notice>
+        )}
+        {done && (
+          <Notice tone="success" className="gap-below" data-testid="resume-file-done">
+            {done}
+          </Notice>
+        )}
+        <Input
+          key={inputKey}
+          id="resume-file"
+          label="Upload a resume you already have"
+          type="file"
+          accept={ACCEPT}
+          hint="PDF or Word (.docx), up to 5 MB."
+          onChange={(e) => {
+            setFile(e.target.files?.[0] ?? null);
+            setDone(null);
+          }}
+          data-testid="resume-file-input"
+        />
+        <Button type="submit" loading={busy} data-testid="resume-file-upload">
+          Upload file
+        </Button>
+      </form>
+      <div className="gap-above">
+        {loadError && <LoadError message={loadError} />}
+        {!loadError && files === null && <Loading label="Loading your files…" rows={1} />}
+        {files?.length === 0 && <p data-testid="resume-files-empty">No files uploaded yet.</p>}
+        <ul className="rows rows--bare" data-testid="resume-files">
+          {files?.map((stored) => (
+            <li key={stored.id} className="row spread">
+              <div>
+                <p>
+                  <strong>{stored.name}</strong>
+                </p>
+                <p className="row__meta">
+                  {size(stored.sizeBytes)},{' '}
+                  {stored.scanStatus === 'clean'
+                    ? 'checked for malware'
+                    : 'not checked for malware on this server'}
+                </p>
+              </div>
+              <div className="cluster">
+                <Button
+                  size="sm"
+                  onClick={() => void download(stored)}
+                  aria-label={`Download ${stored.name}`}
+                >
+                  Download
+                </Button>
+                <Button
+                  size="sm"
+                  variant="quiet"
+                  onClick={() => void remove(stored)}
+                  loading={removing === stored.id}
+                  disabled={removing !== null && removing !== stored.id}
+                  aria-label={`Delete ${stored.name}`}
+                >
+                  Delete
+                </Button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </Section>
   );
 };

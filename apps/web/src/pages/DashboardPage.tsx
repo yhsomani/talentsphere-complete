@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { colors, spacing, radius } from '@talentsphere/ui';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { apiJson } from '../lib/api.js';
 import { useSession } from '../lib/SessionContext.js';
@@ -11,7 +10,16 @@ import {
   type EvidenceItem,
   type Job,
 } from '../lib/types.js';
-import { LoadError, ButtonLink, Notice, PageHeader, StatusPill } from '../components/ui/index.js';
+import {
+  ButtonLink,
+  Facts,
+  LoadError,
+  Loading,
+  Notice,
+  Page,
+  RecordStatus,
+  Section,
+} from '../components/ui/index.js';
 import { SessionErrorNotice } from '../components/SessionErrorNotice.js';
 
 interface WorkHistorySummary {
@@ -30,87 +38,40 @@ interface Step {
 }
 
 /**
- * An ordered list of what to do next, derived from the account's real data.
- * It is numbered because it IS a sequence: each step builds on the last.
+ * What to do next, from the account's real data. It is an ordered list because
+ * each step builds on the last; only the first open one asks for attention.
  */
 const NextSteps: React.FC<{ steps: Step[] }> = ({ steps }) => {
-  const remaining = steps.filter((s) => !s.done).length;
+  const done = steps.filter((s) => s.done).length;
+  const next = steps.findIndex((s) => !s.done);
   return (
-    <section aria-labelledby="next-steps" style={{ marginBottom: spacing['2xl'] }}>
-      <h2 id="next-steps" style={{ fontSize: '1.25rem', marginBottom: spacing.xs }}>
-        {remaining === 0 ? 'You’re all set' : 'Next steps'}
-      </h2>
-      <p style={{ color: colors.neutral[600], marginBottom: spacing.md }}>
-        {remaining === 0
-          ? 'Everything here is done. Keep your work history current as you change roles.'
-          : `${steps.length - remaining} of ${steps.length} done.`}
-      </p>
-      <ol
-        style={{
-          listStyle: 'none',
-          padding: 0,
-          margin: 0,
-          borderBottom: `1px solid ${colors.neutral[300]}`,
-        }}
-        data-testid="next-steps"
-      >
+    <Section
+      first
+      title={next < 0 ? 'You’re all set' : 'Next steps'}
+      lead={next < 0 ? 'Every step here is done.' : `${done} of ${steps.length} done.`}
+    >
+      <ol className="steps" data-testid="next-steps">
         {steps.map((step, i) => (
-          <li
-            key={step.title}
-            data-testid={`step-${i + 1}`}
-            data-done={step.done}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: spacing.md,
-              padding: `${spacing.md} 0`,
-              borderTop: `1px solid ${colors.neutral[300]}`,
-            }}
-          >
-            {/* Done is a filled mark, to do an open ring: the state is the drawing, as on the seals. */}
-            <span
-              aria-hidden="true"
-              style={{
-                flex: '0 0 14px',
-                width: '14px',
-                height: '14px',
-                borderRadius: radius.circle,
-                boxSizing: 'border-box',
-                border: `2px solid ${step.done ? colors.primary[700] : colors.semantic.warningText}`,
-                backgroundColor: step.done ? colors.primary[700] : 'transparent',
-              }}
-            ></span>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <strong style={{ color: step.done ? colors.neutral[600] : colors.neutral[900] }}>
+          <li key={step.title} data-testid={`step-${i + 1}`} data-done={step.done}>
+            <span className="steps__mark" aria-hidden="true" />
+            <div>
+              <h3>
                 {step.title}
-                <span className="sr-only">{step.done ? ' (done)' : ''}</span>
-              </strong>
-              <div style={{ fontSize: '0.875rem', color: colors.neutral[600] }}>{step.detail}</div>
+                {step.done && <span className="sr-only"> (done)</span>}
+              </h3>
+              {!step.done && <p>{step.detail}</p>}
             </div>
             {!step.done && (
-              <ButtonLink to={step.to} size="sm" variant="outline">
+              <ButtonLink to={step.to} size="sm" variant={i === next ? 'primary' : 'secondary'}>
                 {step.action}
               </ButtonLink>
             )}
           </li>
         ))}
       </ol>
-    </section>
+    </Section>
   );
 };
-
-const Figure: React.FC<{ value: React.ReactNode; label: string; testId: string }> = ({
-  value,
-  label,
-  testId,
-}) => (
-  <div className="stat-tile">
-    <div data-testid={testId} className="stat-tile__value">
-      {value}
-    </div>
-    <div style={{ color: colors.neutral[600], fontSize: '0.875rem', marginTop: 4 }}>{label}</div>
-  </div>
-);
 
 const CandidateDashboard: React.FC = () => {
   const session = useSession();
@@ -156,11 +117,7 @@ const CandidateDashboard: React.FC = () => {
 
   if (failed) return <LoadError message="Could not load your dashboard." />;
   if (!applications || !history || !evidence || !jobs) {
-    return (
-      <p style={{ color: colors.neutral[600] }} data-testid="dashboard-loading">
-        Loading your dashboard…
-      </p>
-    );
+    return <Loading label="Loading your dashboard…" rows={4} data-testid="dashboard-loading" />;
   }
 
   const active = applications.filter((a) => ACTIVE_APPLICATION_STATUSES.includes(a.status));
@@ -201,7 +158,7 @@ const CandidateDashboard: React.FC = () => {
     {
       done: verifiedRoles > 0,
       title: 'Verify a role',
-      detail: 'Confirm a work email at that employer — it raises the role to bronze.',
+      detail: 'Confirm a work email at that employer. It raises the role to bronze.',
       to: '/evidence',
       action: 'Verify',
     },
@@ -214,105 +171,103 @@ const CandidateDashboard: React.FC = () => {
     },
   ];
 
-  return (
-    <>
-      <NextSteps steps={steps} />
+  const offers = applications.filter((a) => a.status === 'offered');
 
-      <section aria-label="Summary" className="stat-grid" style={{ marginBottom: spacing['2xl'] }}>
-        <Figure
-          value={active.length}
-          label="Applications in progress"
-          testId="figure-active-applications"
+  return (
+    <div className="stack--lg">
+      {offers.length > 0 && (
+        <Notice tone="warning" className="notice--row" data-testid="offer-waiting">
+          <span>
+            {offers.length === 1 ? (
+              <>
+                You have an offer for <strong>{offers[0].job?.title ?? 'a job'}</strong>
+                {offers[0].job?.organization ? ` at ${offers[0].job.organization.name}` : ''}.
+              </>
+            ) : (
+              `You have ${offers.length} offers waiting for an answer.`
+            )}
+          </span>
+          <ButtonLink to="/applications" size="sm">
+            Answer the offer
+          </ButtonLink>
+        </Notice>
+      )}
+
+      <section aria-label="Summary" className="figures">
+        <Facts
+          figures
+          items={[
+            {
+              label: 'Applications in progress',
+              value: active.length,
+              testId: 'figure-active-applications',
+            },
+            {
+              label: 'Roles with a confirmed work email',
+              value: `${verifiedRoles} of ${history.length}`,
+              testId: 'figure-verified-roles',
+            },
+            { label: 'References received', value: referencesIn, testId: 'figure-references' },
+            { label: 'Evidence items', value: evidence.length, testId: 'figure-evidence' },
+          ]}
         />
-        <Figure
-          value={`${verifiedRoles} of ${history.length}`}
-          label="Roles with a confirmed work email"
-          testId="figure-verified-roles"
-        />
-        <Figure value={referencesIn} label="References received" testId="figure-references" />
-        <Figure value={evidence.length} label="Evidence items" testId="figure-evidence" />
       </section>
 
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(min(380px, 100%), 1fr))',
-          gap: spacing.xl,
-        }}
-      >
-        <section aria-labelledby="recent-applications">
-          <h2 id="recent-applications" style={{ fontSize: '1.125rem', marginBottom: spacing.sm }}>
-            Recent applications
-          </h2>
-          {applications.length === 0 ? (
-            <p style={{ color: colors.neutral[600] }}>
-              None yet. <Link to="/jobs">Find a job to apply to.</Link>
-            </p>
-          ) : (
-            <ul
-              style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: spacing.sm }}
-            >
-              {applications.slice(0, 5).map((a) => (
-                <li
-                  key={a.id}
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    gap: spacing.sm,
-                    alignItems: 'center',
-                  }}
-                >
-                  <span style={{ minWidth: 0 }}>
-                    <Link to={`/jobs/${a.jobId}`}>{a.job?.title ?? 'Job'}</Link>
-                    <span style={{ color: colors.neutral[600] }}>
-                      {' '}
-                      {a.job?.organization?.name ? `at ${a.job.organization.name}` : ''}
-                    </span>
-                  </span>
-                  <StatusPill kind="application" status={a.status} />
-                </li>
-              ))}
-            </ul>
-          )}
-          {applications.length > 0 && (
-            <p style={{ marginTop: spacing.md }}>
-              <Link className="action-link" to="/applications">
-                All applications
-              </Link>
-            </p>
-          )}
-        </section>
+      <div className="beside">
+        <NextSteps steps={steps} />
 
-        <section aria-labelledby="new-jobs">
-          <h2 id="new-jobs" style={{ fontSize: '1.125rem', marginBottom: spacing.sm }}>
-            New jobs
-          </h2>
-          {freshJobs.length === 0 ? (
-            <p style={{ color: colors.neutral[600] }}>No new roles since you last applied.</p>
-          ) : (
-            <ul
-              style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: spacing.sm }}
+        <div>
+          {applications.length > 0 && (
+            <Section
+              first
+              title="Recent applications"
+              actions={<Link to="/applications">All applications</Link>}
             >
-              {freshJobs.map((j) => (
-                <li key={j.id}>
-                  <Link to={`/jobs/${j.id}`} style={{ fontWeight: 600 }}>
-                    {j.title}
-                  </Link>
-                  <div style={{ color: colors.neutral[600], fontSize: '0.875rem' }}>
-                    {j.organization?.name}, {j.location}. Posted {formatDate(j.updatedAt)}.
-                  </div>
-                </li>
-              ))}
-            </ul>
+              <ul className="rows">
+                {applications.slice(0, 5).map((a) => (
+                  <li key={a.id} className="row row--tight">
+                    <p>
+                      <Link to={`/jobs/${a.jobId}`}>{a.job?.title ?? 'Job'}</Link>
+                    </p>
+                    <p className="spread">
+                      <span className="row__meta">{a.job?.organization?.name}</span>
+                      <RecordStatus kind="application" status={a.status} />
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </Section>
           )}
-          <p style={{ marginTop: spacing.md }}>
-            <Link className="action-link" to="/jobs">
-              All jobs
-            </Link>
-          </p>
-        </section>
+          <Section
+            first
+            title="New jobs"
+            actions={
+              <Link to="/jobs" aria-label="All jobs">
+                All jobs
+              </Link>
+            }
+          >
+            {freshJobs.length === 0 ? (
+              <p>No new roles since you last applied.</p>
+            ) : (
+              <ul className="rows">
+                {freshJobs.map((j) => (
+                  <li key={j.id} className="row row--tight">
+                    <p>
+                      <Link to={`/jobs/${j.id}`}>{j.title}</Link>
+                    </p>
+                    <p className="row__meta">
+                      {[j.organization?.name, j.location].filter(Boolean).join(', ')}. Posted{' '}
+                      {formatDate(j.updatedAt)}.
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Section>
+        </div>
       </div>
-    </>
+    </div>
   );
 };
 
@@ -343,12 +298,9 @@ const RecruiterDashboard: React.FC = () => {
   }, []);
 
   if (failed) return <LoadError message="Could not load your dashboard." />;
-  if (!orgs || !jobs)
-    return (
-      <p style={{ color: colors.neutral[600] }} data-testid="dashboard-loading">
-        Loading your dashboard…
-      </p>
-    );
+  if (!orgs || !jobs) {
+    return <Loading label="Loading your dashboard…" rows={4} data-testid="dashboard-loading" />;
+  }
 
   const count = (status: string) =>
     jobs.reduce((n, j) => n + (j.applicationCounts?.[status] ?? 0), 0);
@@ -389,24 +341,54 @@ const RecruiterDashboard: React.FC = () => {
     },
   ];
 
+  const hiring = jobs.filter((j) => ['published', 'paused'].includes(j.status));
+
   return (
-    <>
-      <NextSteps steps={steps} />
-      <section aria-label="Summary" className="stat-grid">
-        <Figure value={published} label="Published jobs" testId="figure-published-jobs" />
-        <Figure
-          value={activeApplicants}
-          label="Active applicants"
-          testId="figure-active-applicants"
+    <div className="stack--lg">
+      <section aria-label="Summary" className="figures">
+        <Facts
+          figures
+          items={[
+            {
+              label: 'Waiting for first review',
+              value: count('submitted'),
+              testId: 'figure-unreviewed',
+            },
+            {
+              label: 'Active applicants',
+              value: activeApplicants,
+              testId: 'figure-active-applicants',
+            },
+            { label: 'Published jobs', value: published, testId: 'figure-published-jobs' },
+            { label: 'Hired', value: count('hired'), testId: 'figure-hired' },
+          ]}
         />
-        <Figure
-          value={count('submitted')}
-          label="Waiting for first review"
-          testId="figure-unreviewed"
-        />
-        <Figure value={count('hired')} label="Hired" testId="figure-hired" />
       </section>
-    </>
+      <div className={hiring.length > 0 ? 'beside' : undefined}>
+        <NextSteps steps={steps} />
+        {hiring.length > 0 && (
+          <Section first title="Open jobs" actions={<Link to="/hiring">All your jobs</Link>}>
+            <ul className="rows">
+              {hiring.slice(0, 5).map((j) => {
+                const waiting = j.applicationCounts?.submitted ?? 0;
+                return (
+                  <li key={j.id} className="row row--tight">
+                    <p>
+                      <Link to={`/hiring/jobs/${j.id}`}>{j.title}</Link>
+                    </p>
+                    <p className="row__meta">
+                      {waiting === 0
+                        ? 'No applications waiting for a first review.'
+                        : `${waiting} waiting for a first review.`}
+                    </p>
+                  </li>
+                );
+              })}
+            </ul>
+          </Section>
+        )}
+      </div>
+    </div>
   );
 };
 
@@ -416,51 +398,46 @@ export const DashboardPage: React.FC = () => {
 
   const name = session.profile?.fullName;
   return (
-    <div>
-      <PageHeader
-        title={name ?? 'Dashboard'}
-        intro={
-          session.isRestricted
-            ? undefined
-            : session.isRecruiter
-              ? session.memberships[0]?.organizationName
-                ? `Hiring at ${session.memberships[0].organizationName}.`
-                : 'Set up your company to start hiring.'
-              : session.profile?.headline || 'Your applications, work history and what to do next.'
-        }
-        actions={
-          session.isRecruiter && !session.isRestricted ? (
-            <ButtonLink to="/hiring" data-testid="dashboard-hiring-link">
-              Open hiring
-            </ButtonLink>
-          ) : undefined
-        }
-      />
+    <Page
+      title={name ?? 'Dashboard'}
+      lead={
+        session.isRestricted
+          ? undefined
+          : session.isRecruiter
+            ? session.memberships[0]?.organizationName
+              ? `Hiring at ${session.memberships[0].organizationName}.`
+              : 'Set up your company to start hiring.'
+            : session.profile?.headline || 'Your applications, work history and what to do next.'
+      }
+      actions={
+        session.isRecruiter && !session.isRestricted ? (
+          <ButtonLink to="/hiring" data-testid="dashboard-hiring-link">
+            Open hiring
+          </ButtonLink>
+        ) : undefined
+      }
+    >
       {session.status === 'error' ? (
         <SessionErrorNotice />
       ) : session.status !== 'ready' ? (
-        <p style={{ color: colors.neutral[600] }} data-testid="dashboard-loading">
-          Loading your dashboard…
-        </p>
+        <Loading label="Loading your dashboard…" rows={4} data-testid="dashboard-loading" />
       ) : session.isRestricted ? (
         // K-14: promise only what the web offers today. Reports and appeals have
         // no page yet, so the notice does not mention them.
         <Notice tone="warning" data-testid="restricted-notice">
-          <p style={{ margin: 0 }}>
+          <p>
             Your account is restricted after a moderation decision. You can still download or delete
             your data and change your password from your profile.
           </p>
-          <div style={{ marginTop: spacing.md }}>
-            <ButtonLink to="/profile" data-testid="restricted-profile-link">
-              Go to your profile
-            </ButtonLink>
-          </div>
+          <ButtonLink to="/profile" data-testid="restricted-profile-link">
+            Go to your profile
+          </ButtonLink>
         </Notice>
       ) : session.isRecruiter ? (
         <RecruiterDashboard />
       ) : (
         <CandidateDashboard />
       )}
-    </div>
+    </Page>
   );
 };

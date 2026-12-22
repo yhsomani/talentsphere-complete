@@ -1,18 +1,7 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { colors, spacing, radius } from '@talentsphere/ui';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { apiJson, errorMessage } from '../lib/api.js';
-import { Button, Input, Notice } from '../components/ui/index.js';
-
-export const authCardStyle: React.CSSProperties = {
-  maxWidth: '440px',
-  margin: `${spacing['2xl']} auto`,
-  backgroundColor: colors.surface.card,
-  borderRadius: radius.base,
-  border: `1px solid ${colors.neutral[200]}`,
-  padding: spacing['2xl'],
-};
+import { Button, Input, Notice, Page } from '../components/ui/index.js';
 
 /**
  * Ask for a password reset link (ADR-019). The answer is the same whether or
@@ -49,21 +38,20 @@ export const ForgotPasswordPage: React.FC = () => {
   };
 
   return (
-    <div style={authCardStyle}>
-      <h1 style={{ fontSize: '1.5rem', fontWeight: 800, color: colors.neutral[900] }}>
-        Reset your password
-      </h1>
-      <p style={{ color: colors.neutral[600], fontSize: '0.875rem', marginBottom: spacing.lg }}>
-        Enter the email you sign in with. We will email you a link to choose a new password.
-      </p>
+    <Page
+      title="Reset your password"
+      lead="Enter the email you sign in with. We will email you a link to choose a new password."
+      back={{ to: '/login', label: 'Back to sign in' }}
+      width="form"
+    >
       {sent ? (
-        <Notice tone="success" data-testid="forgot-sent" style={{ marginBottom: spacing.md }}>
+        <Notice tone="success" data-testid="forgot-sent">
           {sent}
         </Notice>
       ) : (
-        <form onSubmit={submit} noValidate data-testid="forgot-form">
+        <form onSubmit={submit} noValidate className="stack" data-testid="forgot-form">
           {error && (
-            <Notice tone="error" data-testid="forgot-error" style={{ marginBottom: spacing.md }}>
+            <Notice tone="error" data-testid="forgot-error">
               {error}
             </Notice>
           )}
@@ -76,21 +64,11 @@ export const ForgotPasswordPage: React.FC = () => {
             onChange={(e) => setEmail(e.target.value)}
             data-testid="forgot-email"
           />
-          <Button
-            type="submit"
-            loading={busy}
-            data-testid="forgot-submit"
-            style={{ width: '100%' }}
-          >
+          <Button type="submit" variant="primary" loading={busy} data-testid="forgot-submit">
             Email me a reset link
           </Button>
         </form>
       )}
-      <p style={{ textAlign: 'center', fontSize: '0.875rem', marginTop: spacing.md }}>
-        <Link to="/login" style={{ color: colors.primary[700], fontWeight: 600 }}>
-          Back to sign in
-        </Link>
-      </p>
-    </div>
+    </Page>
   );
 };

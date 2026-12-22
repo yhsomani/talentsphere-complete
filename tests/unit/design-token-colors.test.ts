@@ -1,11 +1,12 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { colors, focus, radius, zIndex } from '../../packages/ui/src/index.js';
+import { colors, radius, spacing, typography, zIndex } from '../../packages/ui/src/index.js';
 
 // GAP-066: colours in the web app come from packages/ui/src/tokens.ts. A raw
 // colour in feature code drifts from the palette the next time it changes.
 const webSrc = join(__dirname, '../../apps/web/src');
+const tokensCss = join(webSrc, 'styles/tokens.css');
 // Hex, and every CSS colour function: rgb(), hsl(), hwb(), lab(), lch(),
 // oklab(), oklch(), color() and color-mix().
 const COLOUR = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|color-mix)\(/g;
@@ -61,21 +62,8 @@ describe('web source uses colour tokens, not hex literals (GAP-066)', () => {
     );
     expect(inCode).toEqual([]);
 
-    // CSS: border-radius is a var(--radius-*), 50%, 0, or the 2px that softens
-    // the keyboard focus outline on plain links.
-    const layout = readFileSync(join(webSrc, 'styles/layout.css'), 'utf8');
-    const mirrored = {
-      '--radius-md': radius.md,
-      '--radius-lg': radius.lg,
-      '--radius-xl': radius.xl,
-      '--radius-pill': radius.pill,
-    };
-    for (const [name, value] of Object.entries(mirrored)) {
-      expect(layout, `${name} must equal the radius token`).toMatch(
-        new RegExp(`^\\s*${name}:\\s*${value};`, 'm')
-      );
-    }
-    const ALLOWED = /^(var\(--radius-[\w-]+\)|50%|0|2px)$/;
+    // CSS: border-radius is a var(--radius-*), 50% or 0.
+    const ALLOWED = /^(var\(--radius-[\w-]+\)|50%|0)$/;
     const inCss = sourceFiles(webSrc, /\.css$/).flatMap((file) =>
       readFileSync(file, 'utf8')
         .replace(/\/\*[\s\S]*?\*\//g, '')
@@ -102,17 +90,7 @@ describe('web source uses colour tokens, not hex literals (GAP-066)', () => {
     );
     expect(inCode).toEqual([]);
 
-    // CSS: z-index is a var(--z-*) whose :root value equals the token.
-    const layout = readFileSync(join(webSrc, 'styles/layout.css'), 'utf8');
-    const mirrored = {
-      '--z-header': zIndex.header,
-      '--z-skip-link': zIndex.skipLink,
-    };
-    for (const [name, value] of Object.entries(mirrored)) {
-      expect(layout, `${name} must equal the zIndex token`).toMatch(
-        new RegExp(`^\\s*${name}:\\s*${value};`, 'm')
-      );
-    }
+    // CSS: z-index is a var(--z-*).
     const inCss = sourceFiles(webSrc, /\.css$/).flatMap((file) =>
       readFileSync(file, 'utf8')
         .replace(/\/\*[\s\S]*?\*\//g, '')
@@ -126,9 +104,8 @@ describe('web source uses colour tokens, not hex literals (GAP-066)', () => {
     expect(inCss).toEqual([]);
   });
 
-  it('keeps CSS colours in the layout.css :root block, each equal to a token', () => {
-    const layout = join(webSrc, 'styles/layout.css');
-    const root = /^:root \{\n([\s\S]*?)\n\}/m.exec(readFileSync(layout, 'utf8'));
+  it('keeps CSS colours in the tokens.css :root block, each equal to a token', () => {
+    const root = /^:root \{\n([\s\S]*?)\n\}/m.exec(readFileSync(tokensCss, 'utf8'));
     expect(root).not.toBeNull();
     const normalise = (value: string) => value.toLowerCase().replace(/\s+/g, '');
     const palette = new Set(tokenValues(colors).map(normalise));
@@ -183,7 +160,7 @@ describe('web source uses colour tokens, not hex literals (GAP-066)', () => {
     let checked = 0;
     const outside = cssFiles.flatMap((file) => {
       const text = readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-      const body = file === layout ? text.replace(root![0], '') : text;
+      const body = file === tokensCss ? text.replace(root![0], '') : text;
       return [...body.matchAll(PROPERTY)].flatMap(([, property, value]) => {
         checked += 1;
         const rest = value!
@@ -197,25 +174,60 @@ describe('web source uses colour tokens, not hex literals (GAP-066)', () => {
     expect(outside).toEqual([]);
   });
 
-  it('takes focus rings from the focus tokens (GAP-066)', () => {
-    expect(focus.ring).toBe(`0 0 0 2px ${colors.surface.raised}, 0 0 0 4px ${colors.primary[600]}`);
-    expect(focus.inputRing).toBe(`0 0 0 3px ${colors.primary[100]}`);
-    expect(focus.inputErrorRing).toBe(`0 0 0 3px ${colors.semantic.errorRing}`);
-
-    const button = readFileSync(join(webSrc, 'components/ui/Button.tsx'), 'utf8');
-    const input = readFileSync(join(webSrc, 'components/ui/Input.tsx'), 'utf8');
-    expect(button).toContain('focus.ring');
-    expect(input).toContain('focus.inputRing');
-    expect(input).toContain('focus.inputErrorRing');
-
-    const INLINE_RING = /boxShadow[^;\n]*0 0 0 /;
-    const inlineRings = sourceFiles(webSrc).flatMap((file) =>
-      readFileSync(file, 'utf8')
-        .split('\n')
-        .flatMap((line, i) =>
-          INLINE_RING.test(line) ? [`${relative(webSrc, file)}:${i + 1} ${line.trim()}`] : []
-        )
+  it('mirrors every token in tokens.css with the same value (GAP-066)', () => {
+    const css = readFileSync(tokensCss, 'utf8');
+    const kebab = (name: string) => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+    const group = (prefix: string, values: Record<string, string | number>) =>
+      Object.entries(values).map(([key, value]) => [`--${prefix}-${kebab(key)}`, String(value)]);
+    const { shadow, ...palette } = colors;
+    const { none: _none, ...space } = spacing;
+    const expected = [
+      ...Object.entries(palette).flatMap(([name, values]) => group(name, values)),
+      ['--shadow', shadow],
+      ...group('space', space),
+      ...group('radius', radius),
+      ...group('text', typography.size),
+      ...group('z', zIndex),
+    ];
+    const actual = new Map(
+      [...css.matchAll(/^\s*(--[\w-]+):\s*([^;]+);/gm)].map(([, name, value]) => [name, value])
     );
-    expect(inlineRings).toEqual([]);
+    for (const [name, value] of expected) {
+      expect(actual.get(name), `${name} must equal its token`).toBe(value);
+    }
+  });
+
+  it('draws one focus outline for every control and never hides it', () => {
+    const css = sourceFiles(webSrc, /\.css$/).map((file) =>
+      readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+    );
+    // An outline, not a box-shadow: a shadow disappears in forced-colors mode.
+    const base = readFileSync(join(webSrc, 'styles/base.css'), 'utf8');
+    expect(base).toMatch(/^:focus-visible \{\n\s*outline: 3px solid var\(--action-base\);/m);
+    // Only containers that receive focus from script (main, a dialog, a heading) drop it.
+    const hidden = css.flatMap((text) =>
+      [...text.matchAll(/([^{}]+)\{[^}]*outline:\s*(?:none|0)\b[^}]*\}/g)].map(([, selector]) =>
+        selector!.trim().replace(/\s+/g, ' ')
+      )
+    );
+    expect(hidden.sort()).toEqual([
+      '.main:focus',
+      '.modal-panel:focus',
+      "main:focus-visible, [tabindex='-1']:focus-visible",
+    ]);
+  });
+
+  // C-02: tests/e2e/responsive.spec.ts flags computed text below 12px on the pages
+  // it visits. This covers every stylesheet, including states no test opens.
+  it('uses no font size below 12px (C-02)', () => {
+    const px = (size: string) =>
+      size.endsWith('rem') ? parseFloat(size) * 16 : size.endsWith('px') ? parseFloat(size) : NaN;
+    for (const size of Object.values(typography.size)) expect(px(size)).toBeGreaterThanOrEqual(12);
+    const small = sourceFiles(webSrc, /\.css$/).flatMap((file) =>
+      [...readFileSync(file, 'utf8').matchAll(/font-size:\s*([\d.]+(?:rem|px))/g)]
+        .filter(([, size]) => px(size!) < 12)
+        .map(([hit]) => `${relative(webSrc, file)} ${hit}`)
+    );
+    expect(small).toEqual([]);
   });
 });

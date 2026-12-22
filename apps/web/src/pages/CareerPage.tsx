@@ -1,17 +1,16 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { colors, spacing } from '@talentsphere/ui';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { apiJson, errorMessage } from '../lib/api.js';
 import { yearsOfExperience, type WorkRole } from '../lib/career.js';
 import { useSession } from '../lib/SessionContext.js';
 import {
   Button,
-  Card,
-  CardContent,
   LoadError,
+  Loading,
   Notice,
-  PageHeader,
+  Page,
+  Section,
   Select,
 } from '../components/ui/index.js';
 
@@ -128,115 +127,118 @@ export const CareerPage: React.FC = () => {
   );
 
   return (
-    <div style={{ maxWidth: '760px' }} data-testid="career-page">
-      <PageHeader
+    <div data-testid="career-page">
+      <Page
         title="Career readiness"
-        intro="Pick a role you are aiming for and see how close you are."
-      />
-      {loadError && <LoadError message={loadError} onRetry={() => void load()} />}
-      {!loadError && skills === null && <p role="status">Loading your profile.</p>}
+        lead="Pick a role you are aiming for and see how close you are."
+      >
+        {loadError && <LoadError message={loadError} onRetry={() => void load()} />}
+        {!loadError && skills === null && <Loading label="Loading your profile…" />}
 
-      {skills?.length === 0 && (
-        <Notice tone="info" data-testid="career-no-skills" style={{ marginBottom: spacing.md }}>
-          Add at least one skill to your profile first, so there is something to compare.{' '}
-          <Link to="/profile">Go to your profile</Link>
-        </Notice>
-      )}
+        {skills?.length === 0 && (
+          <Notice tone="info" data-testid="career-no-skills">
+            Add at least one skill to your profile first, so there is something to compare.{' '}
+            <Link to="/profile">Go to your profile</Link>
+          </Notice>
+        )}
 
-      {skills && skills.length > 0 && (
-        <Card style={{ marginBottom: spacing.lg }}>
-          <CardContent style={{ padding: spacing.lg }}>
-            <p
-              style={{ color: colors.neutral[700], marginBottom: spacing.md }}
-              data-testid="career-basis"
-            >
+        {skills && skills.length > 0 && (
+          <form onSubmit={check} className="formcol" noValidate>
+            <p className="gap-below" data-testid="career-basis">
               Based on {skills.length} {skills.length === 1 ? 'skill' : 'skills'} and about {years}{' '}
               {years === 1 ? 'year' : 'years'} of experience from your profile.
             </p>
-            <form onSubmit={check} noValidate>
-              <Select
-                id="career-role"
-                label="Target role"
-                value={role}
-                options={ROLES.map((r) => ({ value: r, label: r }))}
-                onChange={(e) => setRole(e.target.value)}
-                data-testid="career-role"
-              />
-              <Select
-                id="career-education"
-                label="Highest education"
-                value={education}
-                options={EDUCATION}
-                onChange={(e) => setEducation(e.target.value)}
-                data-testid="career-education"
-              />
-              {error && (
-                <Notice
-                  tone="error"
-                  style={{ margin: `${spacing.md} 0` }}
-                  data-testid="career-error"
-                >
-                  {error}
-                </Notice>
-              )}
-              <Button type="submit" loading={busy} data-testid="career-submit">
-                Check readiness
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
-      )}
-
-      {result && (
-        <Card data-testid="career-result">
-          <CardContent style={{ padding: spacing.lg }}>
-            <h2 style={{ fontSize: '1.125rem' }}>{result.targetRole}</h2>
-            <p style={{ fontSize: '2rem', margin: `${spacing.xs} 0` }} data-testid="career-score">
-              {result.overallReadinessScore} out of 100
-            </p>
-            <ul style={{ listStyle: 'none', padding: 0 }} data-testid="career-breakdown">
-              <li>Skills match: {Math.round(result.skillsOverlapPct)}% (counts for 50%)</li>
-              <li>Experience: {Math.round(result.experienceReadinessPct)}% (counts for 35%)</li>
-              <li>Education: {Math.round(result.educationReadinessPct)}% (counts for 15%)</li>
-            </ul>
-
-            <h3 style={{ fontSize: '1rem', marginTop: spacing.md }}>Skills this role asks for</h3>
-            <p data-testid="career-skills-line">
-              {result.requiredSkills.length - result.missingPrerequisites.length} of{' '}
-              {result.requiredSkills.length} covered.
-              {result.missingPrerequisites.length > 0 && (
-                <>
-                  {' '}
-                  Missing:{' '}
-                  <span data-testid="career-missing">{result.missingPrerequisites.join(', ')}</span>
-                </>
-              )}
-            </p>
-
-            <h3 style={{ fontSize: '1rem', marginTop: spacing.md }}>What to work on</h3>
-            {milestones.length === 0 ? (
-              <p data-testid="career-no-milestones">
-                Nothing missing. You meet what this role asks for.
-              </p>
-            ) : (
-              <ol data-testid="career-milestones">
-                {milestones.map((m) => (
-                  <li key={m.title}>
-                    {m.title}{' '}
-                    <span style={{ color: colors.neutral[700], fontSize: '0.875rem' }}>
-                      ({m.priority} priority, about {m.estimatedWeeks} weeks)
-                    </span>
-                  </li>
-                ))}
-              </ol>
+            <Select
+              id="career-role"
+              label="Target role"
+              value={role}
+              options={ROLES.map((r) => ({ value: r, label: r }))}
+              onChange={(e) => setRole(e.target.value)}
+              data-testid="career-role"
+            />
+            <Select
+              id="career-education"
+              label="Highest education"
+              value={education}
+              options={EDUCATION}
+              onChange={(e) => setEducation(e.target.value)}
+              data-testid="career-education"
+            />
+            {error && (
+              <Notice tone="error" className="gap-below" data-testid="career-error">
+                {error}
+              </Notice>
             )}
-            <p style={{ color: colors.neutral[700], fontSize: '0.875rem', marginTop: spacing.md }}>
-              This compares what you have listed on your profile with TalentSphere’s default
-              requirements for the role. Nothing here is verified, and it guarantees nothing.
-            </p>
-          </CardContent>
-        </Card>
-      )}
+            <Button type="submit" variant="primary" loading={busy} data-testid="career-submit">
+              Check readiness
+            </Button>
+          </form>
+        )}
+
+        {result && (
+          <Section title={result.targetRole} className="gap-section" data-testid="career-result">
+            <div className="stack--lg">
+              <div>
+                <p className="figure" data-testid="career-score">
+                  {result.overallReadinessScore} out of 100
+                </p>
+                <ul className="rows gap-above formcol" data-testid="career-breakdown">
+                  <li className="row row--tight">
+                    Skills match: {Math.round(result.skillsOverlapPct)}% (counts for 50%)
+                  </li>
+                  <li className="row row--tight">
+                    Experience: {Math.round(result.experienceReadinessPct)}% (counts for 35%)
+                  </li>
+                  <li className="row row--tight">
+                    Education: {Math.round(result.educationReadinessPct)}% (counts for 15%)
+                  </li>
+                </ul>
+              </div>
+              <div>
+                <h3>Skills this role asks for</h3>
+                <p data-testid="career-skills-line">
+                  {result.requiredSkills.length - result.missingPrerequisites.length} of{' '}
+                  {result.requiredSkills.length} covered.
+                  {result.missingPrerequisites.length > 0 && (
+                    <>
+                      {' '}
+                      Missing:{' '}
+                      <span data-testid="career-missing">
+                        {result.missingPrerequisites.join(', ')}
+                      </span>
+                    </>
+                  )}
+                </p>
+              </div>
+              <div>
+                <h3>What to work on</h3>
+                {milestones.length === 0 ? (
+                  <p data-testid="career-no-milestones">
+                    Nothing missing. You meet what this role asks for.
+                  </p>
+                ) : (
+                  <ol className="rows gap-above" data-testid="career-milestones">
+                    {milestones.map((m) => (
+                      <li key={m.title} className="row row--tight">
+                        <span>
+                          {m.title}{' '}
+                          <span className="muted">
+                            ({m.priority} priority, about {m.estimatedWeeks} weeks)
+                          </span>
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </div>
+              <p className="prose small">
+                This compares what you have listed on your profile with TalentSphere’s default
+                requirements for the role. Nothing here is verified, and it guarantees nothing.
+              </p>
+            </div>
+          </Section>
+        )}
+      </Page>
     </div>
   );
 };

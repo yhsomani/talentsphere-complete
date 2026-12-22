@@ -1,9 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { colors, spacing } from '@talentsphere/ui';
 import { apiJson, errorMessage } from '../lib/api.js';
 import { formatDate } from '../lib/format.js';
-import { Card, CardContent, LoadError } from './ui/index.js';
+import { LoadError, Loading, Section, Status } from './ui/index.js';
 
 interface Certificate {
   id: string;
@@ -76,7 +75,7 @@ export const CredentialsSection: React.FC = () => {
           return {
             key: `ev-${e.id}`,
             title: e.title,
-            detail: `Skill evidence · ${label(e.type)} · ${label(e.verificationLevel)}`,
+            detail: `Skill evidence, ${label(e.type)}, ${label(e.verificationLevel)}`,
             date: e.recencyDate,
             status: e.status,
             verifyUrl:
@@ -95,50 +94,48 @@ export const CredentialsSection: React.FC = () => {
   }, [load]);
 
   return (
-    <Card style={{ marginTop: spacing['2xl'] }} data-testid="credentials">
-      <CardContent style={{ padding: spacing.lg }}>
-        <h2 style={{ fontSize: '1.125rem' }}>Credentials</h2>
-        <p style={{ color: colors.neutral[700], margin: `${spacing.xs} 0 ${spacing.md}` }}>
-          Certificates and verified skill evidence. Anyone can check each one with its link, without
-          signing in, and no personal details are shown there.
+    <Section
+      title="Credentials"
+      lead="Certificates and verified skill evidence. Anyone can check each one with its link, without signing in, and no personal details are shown there."
+      split
+      data-testid="credentials"
+    >
+      {error && <LoadError message={error} onRetry={() => void load()} />}
+      {!error && credentials === null && <Loading label="Loading your credentials…" rows={1} />}
+      {credentials?.length === 0 && (
+        <p className="prose" data-testid="credentials-empty">
+          No credentials yet. Finish a course, or have a piece of evidence verified, and it shows up
+          here.
         </p>
-        {error && <LoadError message={error} onRetry={() => void load()} />}
-        {!error && credentials === null && <p role="status">Loading your credentials.</p>}
-        {credentials?.length === 0 && (
-          <p data-testid="credentials-empty">
-            No credentials yet. Finish a course, or have a piece of evidence verified, and it shows
-            up here.
-          </p>
-        )}
-        {credentials && credentials.length > 0 && (
-          <ul style={{ listStyle: 'none', padding: 0, margin: 0 }} data-testid="credentials-list">
-            {credentials.map((c) => (
-              <li
-                key={c.key}
-                style={{
-                  padding: `${spacing.sm} 0`,
-                  borderTop: `1px solid ${colors.neutral[200]}`,
-                }}
-              >
-                <strong>{c.title}</strong>
-                <div style={{ color: colors.neutral[700], fontSize: '0.875rem' }}>
-                  {c.detail} · {c.status === 'verified' ? 'Verified' : label(c.status)} ·{' '}
-                  {formatDate(c.date)}
-                </div>
+      )}
+      {credentials && credentials.length > 0 && (
+        <ul className="rows rows--bare" data-testid="credentials-list">
+          {credentials.map((c) => (
+            <li key={c.key} className="row row--side">
+              <div className="row__main">
+                <h3>{c.title}</h3>
+                <p className="row__meta">
+                  {c.detail}, {formatDate(c.date)}
+                </p>
                 {c.verifyUrl ? (
                   <Link to={c.verifyUrl} data-testid="credential-verify-link">
                     Verification link
                   </Link>
                 ) : (
-                  <span style={{ color: colors.neutral[700], fontSize: '0.875rem' }}>
-                    Verification link unavailable right now.
-                  </span>
+                  <p className="row__meta">Verification link unavailable right now.</p>
                 )}
-              </li>
-            ))}
-          </ul>
-        )}
-      </CardContent>
-    </Card>
+              </div>
+              <div className="row__side">
+                <Status
+                  tone={c.status === 'verified' || c.status === 'active' ? 'done' : 'stopped'}
+                >
+                  {c.status === 'verified' ? 'Verified' : label(c.status)}
+                </Status>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Section>
   );
 };

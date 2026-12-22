@@ -1,9 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { colors, spacing } from '@talentsphere/ui';
 import { ApiError, apiJson, errorMessage } from '../lib/api.js';
 import { formatMoney } from '../lib/format.js';
 import { createStableKeyer } from '../lib/idempotency.js';
-import { Button, Notice } from './ui/index.js';
+import { Button, Notice, Section } from './ui/index.js';
 
 interface Plan {
   tier: string;
@@ -113,17 +112,6 @@ export const PaidPlans: React.FC<{ signedIn: boolean }> = ({ signedIn }) => {
   if (!offered) return null;
 
   const allFeatures = Array.from(new Set(plans.flatMap((p) => p.features)));
-  const cellStyle: React.CSSProperties = {
-    textAlign: 'left',
-    padding: spacing.sm,
-    border: `1px solid ${colors.neutral[200]}`,
-    verticalAlign: 'top',
-    // global.css lets table cells break anywhere, which crushes columns mid-word;
-    // here the wrapper scrolls instead.
-    overflowWrap: 'normal',
-    wordBreak: 'normal',
-  };
-
   const go = async (path: string, body: unknown, key: string) => {
     setBusy(key);
     setError(null);
@@ -146,196 +134,152 @@ export const PaidPlans: React.FC<{ signedIn: boolean }> = ({ signedIn }) => {
     }
   };
 
+  const period = cycle === 'monthly' ? 'month' : 'year';
+  const price = (plan: Plan) =>
+    formatMoney(
+      cycle === 'monthly' ? plan.priceMonthlyCents : plan.priceYearlyCents,
+      plan.currency
+    );
+  const atLimit =
+    usage && (usage.requestsUsed >= usage.requestsLimit || usage.tokensUsed >= usage.tokensLimit);
+
   return (
-    <section
-      aria-labelledby="paid-plans-title"
-      data-testid="paid-plans"
-      style={{ marginTop: spacing.xl }}
-    >
-      <h2 id="paid-plans-title" style={{ fontSize: '1.125rem', color: colors.neutral[700] }}>
-        Paid plans
-      </h2>
-      <div role="group" aria-label="Billing period" style={{ display: 'flex', gap: spacing.sm }}>
-        {(['monthly', 'yearly'] as const).map((c) => (
-          <Button
-            key={c}
-            variant={cycle === c ? 'primary' : 'outline'}
-            aria-pressed={cycle === c}
-            onClick={() => setCycle(c)}
-            data-testid={`cycle-${c}`}
-          >
-            {c === 'monthly' ? 'Monthly' : 'Yearly'}
-          </Button>
-        ))}
-      </div>
-      {signedIn && (
-        <div data-testid="current-plan" style={{ marginTop: spacing.md }}>
-          {subscription && (
-            <p style={{ margin: 0 }}>
-              Current plan: <strong>{(entitledTier ?? 'free').replace(/_/g, ' ')}</strong>
-              {entitledTier === 'free' && subscription.planTier !== 'free'
-                ? ` (subscription ${subscription.status})`
-                : ` (${subscription.status}${
-                    subscription.cancelAtPeriodEnd
-                      ? `, ends ${new Date(subscription.currentPeriodEnd).toLocaleDateString()}`
-                      : ''
-                  })`}
-            </p>
-          )}
-          {subscriptionFailed && (
-            <Notice tone="warning" data-testid="subscription-unavailable">
-              Your current plan could not be loaded right now.
-            </Notice>
-          )}
-          {usage && (
-            <>
-              <label style={{ display: 'block' }}>
-                AI assistant requests today: {usage.requestsUsed} of {usage.requestsLimit}
-                <progress
-                  value={usage.requestsUsed}
-                  max={usage.requestsLimit}
-                  style={{ display: 'block', width: '100%' }}
-                />
-              </label>
-              <label style={{ display: 'block', marginTop: spacing.sm }}>
-                AI assistant tokens today: {usage.tokensUsed.toLocaleString()} of{' '}
-                {usage.tokensLimit.toLocaleString()}
-                <progress
-                  value={usage.tokensUsed}
-                  max={usage.tokensLimit}
-                  style={{ display: 'block', width: '100%' }}
-                />
-              </label>
-              {(usage.requestsUsed >= usage.requestsLimit ||
-                usage.tokensUsed >= usage.tokensLimit) && (
-                <Notice tone="error">
-                  You have reached today&apos;s AI limit. Choose a higher plan below for more.
-                </Notice>
-              )}
-            </>
-          )}
-          {usageFailed && (
-            <Notice tone="warning" data-testid="usage-unavailable">
-              Your AI usage could not be loaded right now.
-            </Notice>
-          )}
+    <Section title="Paid plans" data-testid="paid-plans" className="gap-above">
+      <div className="stack">
+        {signedIn && (
+          <div className="stack--sm" data-testid="current-plan">
+            {subscription && (
+              <p>
+                Current plan: <strong>{(entitledTier ?? 'free').replace(/_/g, ' ')}</strong>
+                {entitledTier === 'free' && subscription.planTier !== 'free'
+                  ? ` (subscription ${subscription.status})`
+                  : ` (${subscription.status}${
+                      subscription.cancelAtPeriodEnd
+                        ? `, ends ${new Date(subscription.currentPeriodEnd).toLocaleDateString()}`
+                        : ''
+                    })`}
+              </p>
+            )}
+            {subscriptionFailed && (
+              <Notice tone="warning" data-testid="subscription-unavailable">
+                Your current plan could not be loaded right now.
+              </Notice>
+            )}
+            {usage && (
+              <>
+                <label className="meter">
+                  AI assistant requests today: {usage.requestsUsed} of {usage.requestsLimit}
+                  <progress value={usage.requestsUsed} max={usage.requestsLimit} />
+                </label>
+                <label className="meter">
+                  AI assistant tokens today: {usage.tokensUsed.toLocaleString()} of{' '}
+                  {usage.tokensLimit.toLocaleString()}
+                  <progress value={usage.tokensUsed} max={usage.tokensLimit} />
+                </label>
+                {atLimit && (
+                  <Notice tone="error">
+                    You have reached today&apos;s AI limit. Choose a higher plan below for more.
+                  </Notice>
+                )}
+              </>
+            )}
+            {usageFailed && (
+              <Notice tone="warning" data-testid="usage-unavailable">
+                Your AI usage could not be loaded right now.
+              </Notice>
+            )}
+          </div>
+        )}
+        <div role="group" aria-label="Billing period" className="segments">
+          {(['monthly', 'yearly'] as const).map((c) => (
+            <button
+              key={c}
+              type="button"
+              aria-pressed={cycle === c}
+              onClick={() => setCycle(c)}
+              data-testid={`cycle-${c}`}
+            >
+              {c === 'monthly' ? 'Monthly' : 'Yearly'}
+            </button>
+          ))}
         </div>
-      )}
-      {error && <Notice tone="error">{error}</Notice>}
-      <div style={{ display: 'grid', gap: spacing.md, marginTop: spacing.md }}>
-        {plans.map((plan) => (
-          <div
-            key={plan.tier}
-            style={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              gap: spacing.md,
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              border: `1px solid ${colors.neutral[200]}`,
-              padding: spacing.lg,
-            }}
-          >
-            <div>
-              <strong>{plan.name}</strong>
-              <p style={{ color: colors.neutral[600], margin: 0 }}>{plan.description}</p>
-              <ul style={{ margin: `${spacing.sm} 0`, paddingLeft: spacing.lg }}>
+        {error && <Notice tone="error">{error}</Notice>}
+        <div className="plans">
+          {plans.map((plan) => (
+            <div key={plan.tier}>
+              <h3>{plan.name}</h3>
+              <p className="plans__price" data-testid={`price-${plan.tier}`}>
+                {price(plan)} / {period}
+              </p>
+              <p>{plan.description}</p>
+              <ul className="plans__list">
                 {plan.features.map((f) => (
                   <li key={f}>{f}</li>
                 ))}
               </ul>
-              <p style={{ margin: 0 }} data-testid={`price-${plan.tier}`}>
-                {cycle === 'monthly'
-                  ? `${formatMoney(plan.priceMonthlyCents, plan.currency)} / month`
-                  : `${formatMoney(plan.priceYearlyCents, plan.currency)} / year`}
-              </p>
-            </div>
-            {signedIn ? (
-              <Button
-                loading={busy === plan.tier}
-                disabled={busy !== null}
-                onClick={() =>
-                  go(
-                    '/api/v1/billing/checkout',
-                    {
-                      planTier: plan.tier,
-                      billingCycle: cycle,
-                      idempotencyKey: checkoutKeyer.current({
+              {signedIn ? (
+                <Button
+                  loading={busy === plan.tier}
+                  disabled={busy !== null}
+                  onClick={() =>
+                    go(
+                      '/api/v1/billing/checkout',
+                      {
                         planTier: plan.tier,
                         billingCycle: cycle,
-                      }),
-                    },
-                    plan.tier
-                  )
-                }
-                data-testid={`subscribe-${plan.tier}`}
-              >
-                Subscribe
-              </Button>
-            ) : (
-              <span style={{ color: colors.neutral[600] }}>Sign in to subscribe</span>
-            )}
-          </div>
-        ))}
-      </div>
-      <div style={{ overflowX: 'auto' }}>
-        <table
-          data-testid="plan-comparison"
-          style={{
-            marginTop: spacing.lg,
-            width: '100%',
-            minWidth: '520px',
-            borderCollapse: 'collapse',
-          }}
-        >
-          <caption style={{ textAlign: 'left', fontWeight: 600, marginBottom: spacing.sm }}>
-            Compare paid plans ({cycle === 'monthly' ? 'monthly' : 'yearly'} billing)
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col" style={cellStyle}>
-                Feature
-              </th>
-              {plans.map((plan) => (
-                <th key={plan.tier} scope="col" style={cellStyle}>
-                  {plan.name}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th scope="row" style={cellStyle}>
-                Price per {cycle === 'monthly' ? 'month' : 'year'}
-              </th>
-              {plans.map((plan) => (
-                <td key={plan.tier} style={cellStyle}>
-                  {formatMoney(
-                    cycle === 'monthly' ? plan.priceMonthlyCents : plan.priceYearlyCents,
-                    plan.currency
-                  )}
-                </td>
-              ))}
-            </tr>
-            {allFeatures.map((feature) => (
-              <tr key={feature}>
-                <th scope="row" style={{ ...cellStyle, fontWeight: 400 }}>
-                  {feature}
-                </th>
+                        idempotencyKey: checkoutKeyer.current({
+                          planTier: plan.tier,
+                          billingCycle: cycle,
+                        }),
+                      },
+                      plan.tier
+                    )
+                  }
+                  data-testid={`subscribe-${plan.tier}`}
+                >
+                  Subscribe
+                </Button>
+              ) : (
+                <p className="muted">Sign in to subscribe</p>
+              )}
+            </div>
+          ))}
+        </div>
+        <div className="table-scroll">
+          <table data-testid="plan-comparison">
+            <caption>Compare paid plans ({cycle} billing)</caption>
+            <thead>
+              <tr>
+                <th scope="col">Feature</th>
                 {plans.map((plan) => (
-                  <td key={plan.tier} style={cellStyle}>
-                    {plan.features.includes(feature) ? 'Included' : 'Not included'}
-                  </td>
+                  <th key={plan.tier} scope="col">
+                    {plan.name}
+                  </th>
                 ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      {signedIn && (
-        <p style={{ marginTop: spacing.md }}>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Price per {period}</th>
+                {plans.map((plan) => (
+                  <td key={plan.tier}>{price(plan)}</td>
+                ))}
+              </tr>
+              {allFeatures.map((feature) => (
+                <tr key={feature}>
+                  <th scope="row">{feature}</th>
+                  {plans.map((plan) => (
+                    <td key={plan.tier}>
+                      {plan.features.includes(feature) ? 'Included' : 'Not included'}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {signedIn && (
           <Button
-            variant="outline"
             loading={busy === 'portal'}
             disabled={busy !== null}
             onClick={() => go('/api/v1/billing/portal', {}, 'portal')}
@@ -343,8 +287,8 @@ export const PaidPlans: React.FC<{ signedIn: boolean }> = ({ signedIn }) => {
           >
             Manage billing
           </Button>
-        </p>
-      )}
-    </section>
+        )}
+      </div>
+    </Section>
   );
 };

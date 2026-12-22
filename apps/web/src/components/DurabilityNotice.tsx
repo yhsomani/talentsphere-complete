@@ -1,15 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { spacing } from '@talentsphere/ui';
-import { Notice } from './ui/index.js';
 import { EPHEMERAL_RESPONSE_EVENT, type EphemeralResponseDetail } from '../lib/durability.js';
+import { Notice } from './ui/index.js';
 
 /**
- * One shared notice for every page that used a part of the API whose data
- * is kept in server memory (GAP-060). It appears when a response on the
- * current page carries the ephemeral label, and clears on navigation.
- * It is placed after the page content: it appears once a response arrives,
- * and above the page it would push everything down (layout shift).
+ * Shown when a response on this page says its data lives only in server
+ * memory (GAP-060). It sits after the content: it arrives with a response,
+ * and above the page it would push everything down.
  */
 export const DurabilityNotice: React.FC = () => {
   const { pathname } = useLocation();
@@ -27,9 +24,9 @@ export const DurabilityNotice: React.FC = () => {
   if (shownFor !== pathname) return null;
   return (
     <Notice
-      tone="info"
+      tone="warning"
       role="note"
-      style={{ marginTop: spacing.lg }}
+      className="gap-section preview-note"
       data-testid="durability-notice"
     >
       Part of this page is a preview: some of what you enter here is not saved yet.

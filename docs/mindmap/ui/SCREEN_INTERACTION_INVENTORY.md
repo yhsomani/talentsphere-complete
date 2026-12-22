@@ -2,6 +2,8 @@
 
 > **Frozen snapshot of 2026-12-21 (code at `e5c598a`, test results from `dd1a8cb`; no application code changed between them), maintained by hand.** Produced by a documentation generator that was removed on 2026-12-21; it is not regenerated. Verify against the source before relying on it, and correct a passage by hand ([GOVERNANCE.md §2](../../governance/GOVERNANCE.md#documentation-is-authored-by-hand-no-generators)).
 
+> **Interface rebuilt on 2026-12-22 (ADR-050).** The component names, control counts and CSS files on this page describe the old interface and no longer exist; routes, guards and API calls are unchanged. Current design: [UI_UX_DESIGN_SYSTEM.md](../../experience/UI_UX_DESIGN_SYSTEM.md).
+
 Screens come from `apps/web/src/App.tsx` route entries; controls, states and API calls are counted from each page file. `loading/empty/error` mean the page source contains the corresponding pattern (`loading|isLoading|pending`, `EmptyState`, `LoadError|Notice|setError`): they show a state is *handled in source*, not that it renders correctly.
 
 33 routed screens · 45 shared components · 245 interactions · web API call sites: 114 (all 114 match a server route; 0 do not).

@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { colors, spacing, radius } from '@talentsphere/ui';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { ApiError, apiJson, errorMessage } from '../lib/api.js';
 import { applicationStatusLabel, evidenceStatusLabel, formatDate } from '../lib/format.js';
@@ -12,16 +11,17 @@ import {
   type Job,
 } from '../lib/types.js';
 import {
-  Badge,
   Button,
+  Claim,
+  LoadError,
+  Loading,
   Modal,
   Notice,
-  PageHeader,
-  StatusPill,
+  Page,
+  proofLevelFor,
+  RecordStatus,
   TextArea,
-  LoadError,
-  VerificationSeal,
-  sealStateFor,
+  TIER_MEANING,
 } from '../components/ui/index.js';
 
 /** Pipeline moves offered to the hiring team, in the order they happen. */
@@ -70,7 +70,7 @@ export const HiringJobPage: React.FC = () => {
   const messageKeyer = React.useRef(createStableKeyer());
 
   usePageMeta(
-    job ? `Applicants — ${job.title}` : 'Applicants',
+    job ? `Applicants for ${job.title}` : 'Applicants',
     'Review and move applicants through your hiring pipeline.'
   );
 
@@ -173,107 +173,200 @@ export const HiringJobPage: React.FC = () => {
 
   if (error) {
     return (
-      <div style={{ maxWidth: '760px' }}>
-        <PageHeader title="Applicants" />
+      <Page title="Applicants" back={{ to: '/hiring', label: 'Back to hiring' }} width="narrow">
         <LoadError
           message={error}
           data-testid="hiring-job-error"
           retryable={!errorFinal}
           onRetry={() => void load()}
         />
-        <p style={{ marginTop: spacing.md }}>
-          <Link to="/hiring">Back to hiring</Link>
-        </p>
-      </div>
+      </Page>
     );
   }
-  if (!job || !applicants) return <p style={{ color: colors.neutral[600] }}>Loading…</p>;
+  if (!job || !applicants) return <Loading label="Loading applicants…" rows={4} />;
 
   const current = FILTERS.find((f) => f.key === filter) ?? FILTERS[0];
   const shown = applicants.filter((a) => current.statuses.includes(a.status));
   const jobActions = JOB_ACTIONS.filter((a) => JOB_TRANSITIONS[job.status]?.includes(a.to));
 
-  return (
-    <div>
-      <Link
-        className="back-link"
-        to="/hiring"
-        style={{ color: colors.primary[700], fontSize: '0.875rem' }}
+  const card = (applicant: Applicant) => {
+    const next = APPLICATION_TRANSITIONS[applicant.status] ?? [];
+    const forward = STAGE_ACTIONS.filter((s) => next.includes(s.to));
+    const canReject = next.includes('rejected');
+    const summary = applicant.workHistorySummary;
+    const isOpen = expanded === applicant.id;
+    const name = applicant.candidate?.fullName ?? 'Candidate';
+    return (
+      <Claim
+        as="li"
+        key={applicant.id}
+        data-testid={`applicant-${applicant.id}`}
+        level={summary.roles === 0 ? 'none' : proofLevelFor(summary.bestTier)}
+        proofTitle={summary.roles === 0 ? 'No work history added' : TIER_MEANING[summary.bestTier]}
+        proof={
+          summary.roles === 0 ? (
+            <p>There is nothing to confirm yet.</p>
+          ) : (
+            <>
+              {summary.bestTier !== 'none' && (
+                <p>
+                  Best verified role:{' '}
+                  {summary.bestTier[0].toUpperCase() + summary.bestTier.slice(1)}
+                </p>
+              )}
+              <p>
+                {summary.roles} role{summary.roles === 1 ? '' : 's'} in work history,{' '}
+                {summary.emailVerifiedRoles} with a confirmed work email.
+              </p>
+            </>
+          )
+        }
       >
-        All jobs
-      </Link>
-      <PageHeader
-        title={job.title}
-        intro={
+        <div className="spread">
+          <h2 className="row__title">{name}</h2>
+          <RecordStatus
+            kind="application"
+            status={applicant.status}
+            data-testid={`applicant-status-${applicant.id}`}
+          />
+        </div>
+        {applicant.candidate?.headline && <p>{applicant.candidate.headline}</p>}
+        <p className="row__meta">
+          Applied {formatDate(applicant.submittedAt ?? applicant.createdAt)}
+          {applicant.candidate?.location ? `, ${applicant.candidate.location}` : ''}.
+        </p>
+
+        {(applicant.coverLetter || applicant.evidence.length > 0) && (
           <>
-            <StatusPill kind="job" status={job.status} data-testid="hiring-job-status" />{' '}
+            <Button
+              variant="quiet"
+              size="sm"
+              className="btn--flush"
+              aria-expanded={isOpen}
+              onClick={() => setExpanded(isOpen ? null : applicant.id)}
+            >
+              {isOpen ? 'Hide application' : 'Read application'}
+            </Button>
+            {isOpen && (
+              <div className="inset stack">
+                {applicant.coverLetter && <p className="prose prewrap">{applicant.coverLetter}</p>}
+                {applicant.evidence.length > 0 && (
+                  <div>
+                    <h3>Attached evidence</h3>
+                    <ul className="bullets">
+                      {applicant.evidence.map((ev) => (
+                        <li key={ev.id}>
+                          {ev.title} <span className="muted">({evidenceStatusLabel(ev)})</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            )}
+          </>
+        )}
+        {applicant.status === 'rejected' && applicant.rejectionReason && (
+          <p className="gap-above">Reason recorded: {applicant.rejectionReason}</p>
+        )}
+
+        <div className="cluster gap-above">
+          {forward.map((stage) => (
+            <Button
+              key={stage.to}
+              size="sm"
+              variant="primary"
+              loading={busyId === applicant.id}
+              onClick={() => void move(applicant, stage.to)}
+              data-testid={`move-${stage.to}-${applicant.id}`}
+            >
+              {stage.label}
+            </Button>
+          ))}
+          <Button
+            size="sm"
+            onClick={() => {
+              setFirstMessage('');
+              setMessageError(null);
+              setMessaging(applicant);
+            }}
+            aria-label={`Message ${applicant.candidate?.fullName ?? 'this applicant'}`}
+            data-testid={`message-${applicant.id}`}
+          >
+            Message
+          </Button>
+          {canReject && (
+            <Button
+              size="sm"
+              variant="quiet"
+              disabled={busyId === applicant.id}
+              onClick={() => {
+                setReason('');
+                setRejecting(applicant);
+              }}
+              data-testid={`reject-${applicant.id}`}
+            >
+              Don’t move forward
+            </Button>
+          )}
+        </div>
+      </Claim>
+    );
+  };
+
+  return (
+    <Page
+      title={job.title}
+      back={{ to: '/hiring', label: 'All jobs' }}
+      lead={
+        <span className="cluster">
+          <RecordStatus kind="job" status={job.status} data-testid="hiring-job-status" />
+          <span>
             {job.status === 'published'
               ? 'Visible on the Jobs page and accepting applications.'
-              : 'Not visible to candidates.'}{' '}
-            <Link to={`/jobs/${job.id}`}>See it as candidates do</Link>
-          </>
-        }
-        actions={jobActions.map((a) => (
-          <Button
-            key={a.to}
-            size="sm"
-            variant={a.to === 'published' ? 'primary' : 'outline'}
-            loading={busyId === job.id}
-            onClick={() =>
-              a.to === 'closed' ? setConfirmingClose(true) : void changeJobStatus(a.to)
-            }
-            data-testid={`job-action-${a.to}`}
-          >
-            {a.label}
-          </Button>
-        ))}
-      />
-
-      {actionError && (
-        <Notice tone="error" style={{ marginBottom: spacing.md }} data-testid="pipeline-error">
+              : 'Not visible to candidates.'}
+          </span>
+          <Link to={`/jobs/${job.id}`}>See it as candidates do</Link>
+        </span>
+      }
+      actions={jobActions.map((a) => (
+        <Button
+          key={a.to}
+          variant={a.to === 'published' ? 'primary' : 'secondary'}
+          loading={busyId === job.id}
+          onClick={() =>
+            a.to === 'closed' ? setConfirmingClose(true) : void changeJobStatus(a.to)
+          }
+          data-testid={`job-action-${a.to}`}
+        >
+          {a.label}
+        </Button>
+      ))}
+    >
+      {actionError && !rejecting && !confirmingClose && (
+        <Notice tone="error" className="gap-below" data-testid="pipeline-error">
           {actionError}
         </Notice>
       )}
 
-      <div
-        // A filter, not tabs: there is no tab panel and no arrow-key model, so
-        // toggle buttons in a labelled group describe it truthfully (FE-11).
-        role="group"
-        aria-label="Filter applicants"
-        style={{ display: 'flex', gap: spacing.xs, marginBottom: spacing.md, flexWrap: 'wrap' }}
-      >
-        {FILTERS.map((f) => {
-          const count = applicants.filter((a) => f.statuses.includes(a.status)).length;
-          const selected = f.key === filter;
-          return (
-            <button
-              key={f.key}
-              type="button"
-              aria-pressed={selected}
-              onClick={() => setFilter(f.key)}
-              data-testid={`pipeline-filter-${f.key}`}
-              style={{
-                padding: '6px 14px',
-                borderRadius: radius.pill,
-                border: `1px solid ${selected ? colors.primary[600] : colors.neutral[300]}`,
-                backgroundColor: selected ? colors.primary[50] : colors.surface.raised,
-                color: selected ? colors.primary[800] : colors.neutral[700],
-                fontWeight: 600,
-                fontSize: '0.875rem',
-                cursor: 'pointer',
-              }}
-            >
-              {f.label} ({count})
-            </button>
-          );
-        })}
+      {/* A filter, not tabs: there is no tab panel and no arrow-key model, so
+          toggle buttons in a labelled group describe it truthfully (FE-11). */}
+      <div role="group" aria-label="Filter applicants" className="segments gap-below">
+        {FILTERS.map((f) => (
+          <button
+            key={f.key}
+            type="button"
+            aria-pressed={f.key === filter}
+            onClick={() => setFilter(f.key)}
+            data-testid={`pipeline-filter-${f.key}`}
+          >
+            {f.label} ({applicants.filter((a) => f.statuses.includes(a.status)).length})
+          </button>
+        ))}
       </div>
 
       {shown.length === 0 ? (
-        <p
-          style={{ color: colors.neutral[600], padding: `${spacing.lg} 0` }}
-          data-testid="pipeline-empty"
-        >
+        <p className="prose" data-testid="pipeline-empty">
           {applicants.length === 0
             ? job.status === 'published'
               ? 'No applications yet. They appear here as soon as someone applies.'
@@ -281,197 +374,7 @@ export const HiringJobPage: React.FC = () => {
             : 'Nobody in this group.'}
         </p>
       ) : (
-        <ul
-          style={{
-            listStyle: 'none',
-            padding: 0,
-            margin: 0,
-            backgroundColor: colors.surface.raised,
-            border: `1px solid ${colors.neutral[200]}`,
-            borderRadius: radius.base,
-          }}
-        >
-          {shown.map((applicant, index) => {
-            const next = APPLICATION_TRANSITIONS[applicant.status] ?? [];
-            const forward = STAGE_ACTIONS.filter((s) => next.includes(s.to));
-            const canReject = next.includes('rejected');
-            const summary = applicant.workHistorySummary;
-            const isOpen = expanded === applicant.id;
-            return (
-              <li
-                key={applicant.id}
-                data-testid={`applicant-${applicant.id}`}
-                style={{
-                  padding: `${spacing.md} ${spacing.lg}`,
-                  borderTop: index === 0 ? 'none' : `1px solid ${colors.neutral[200]}`,
-                }}
-              >
-                <div
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    flexWrap: 'wrap',
-                    gap: spacing.md,
-                  }}
-                >
-                  <div style={{ minWidth: 0, flex: '1 1 300px' }}>
-                    <strong style={{ fontSize: '1.0625rem' }}>
-                      {applicant.candidate?.fullName ?? 'Candidate'}
-                    </strong>{' '}
-                    <StatusPill
-                      kind="application"
-                      status={applicant.status}
-                      data-testid={`applicant-status-${applicant.id}`}
-                    />
-                    {applicant.candidate?.headline && (
-                      <div style={{ color: colors.neutral[700] }}>
-                        {applicant.candidate.headline}
-                      </div>
-                    )}
-                    <div
-                      style={{ color: colors.neutral[600], fontSize: '0.8125rem', marginTop: 4 }}
-                    >
-                      Applied {formatDate(applicant.submittedAt ?? applicant.createdAt)}
-                      {applicant.candidate?.location
-                        ? `, ${applicant.candidate.location}`
-                        : ''}.{' '}
-                      {summary.roles === 0
-                        ? 'No work history added.'
-                        : `${summary.roles} role${summary.roles === 1 ? '' : 's'} in work history, ${summary.emailVerifiedRoles} with a confirmed work email.`}
-                    </div>
-                    {summary.roles > 0 && (
-                      // The seal is the product's own proof signal (the landing page shows it
-                      // on every applicant): dashed = nothing confirmed, single ring = work
-                      // email, double ring = also vouched for by a manager.
-                      <div
-                        style={{
-                          marginTop: 6,
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: spacing.sm,
-                        }}
-                      >
-                        <VerificationSeal state={sealStateFor(summary.bestTier)} size={22} />
-                        {summary.bestTier !== 'none' && (
-                          <Badge variant={summary.bestTier}>
-                            Best verified role:{' '}
-                            {summary.bestTier[0].toUpperCase() + summary.bestTier.slice(1)}
-                          </Badge>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                  <div
-                    style={{
-                      display: 'flex',
-                      gap: spacing.sm,
-                      flexWrap: 'wrap',
-                      alignItems: 'flex-start',
-                    }}
-                  >
-                    {forward.map((stage) => (
-                      <Button
-                        key={stage.to}
-                        size="sm"
-                        loading={busyId === applicant.id}
-                        onClick={() => void move(applicant, stage.to)}
-                        data-testid={`move-${stage.to}-${applicant.id}`}
-                      >
-                        {stage.label}
-                      </Button>
-                    ))}
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => {
-                        setFirstMessage('');
-                        setMessageError(null);
-                        setMessaging(applicant);
-                      }}
-                      aria-label={`Message ${applicant.candidate?.fullName ?? 'this applicant'}`}
-                      data-testid={`message-${applicant.id}`}
-                    >
-                      Message
-                    </Button>
-                    {canReject && (
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        disabled={busyId === applicant.id}
-                        onClick={() => {
-                          setReason('');
-                          setRejecting(applicant);
-                        }}
-                        data-testid={`reject-${applicant.id}`}
-                      >
-                        Don’t move forward
-                      </Button>
-                    )}
-                  </div>
-                </div>
-                {(applicant.coverLetter || applicant.evidence.length > 0) && (
-                  <div style={{ marginTop: spacing.sm }}>
-                    <button
-                      type="button"
-                      aria-expanded={isOpen}
-                      onClick={() => setExpanded(isOpen ? null : applicant.id)}
-                      className="action-link"
-                      style={{
-                        background: 'none',
-                        border: 'none',
-                        padding: 0,
-                        color: colors.primary[700],
-                        fontWeight: 600,
-                        cursor: 'pointer',
-                        fontSize: '0.875rem',
-                      }}
-                    >
-                      {isOpen ? 'Hide application' : 'Read application'}
-                    </button>
-                    {isOpen && (
-                      <div
-                        style={{
-                          marginTop: spacing.sm,
-                          padding: spacing.md,
-                          backgroundColor: colors.neutral[50],
-                          borderRadius: radius.base,
-                        }}
-                      >
-                        {applicant.coverLetter && (
-                          <p style={{ whiteSpace: 'pre-wrap', lineHeight: 1.6 }}>
-                            {applicant.coverLetter}
-                          </p>
-                        )}
-                        {applicant.evidence.length > 0 && (
-                          <>
-                            <p style={{ fontWeight: 600, marginTop: spacing.sm }}>
-                              Attached evidence
-                            </p>
-                            <ul style={{ margin: `${spacing.xs} 0 0`, paddingLeft: spacing.lg }}>
-                              {applicant.evidence.map((ev) => (
-                                <li key={ev.id}>
-                                  {ev.title}{' '}
-                                  <span style={{ color: colors.neutral[600] }}>
-                                    ({evidenceStatusLabel(ev)})
-                                  </span>
-                                </li>
-                              ))}
-                            </ul>
-                          </>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                )}
-                {applicant.status === 'rejected' && applicant.rejectionReason && (
-                  <p style={{ color: colors.neutral[600], fontSize: '0.8125rem', marginTop: 6 }}>
-                    Reason recorded: {applicant.rejectionReason}
-                  </p>
-                )}
-              </li>
-            );
-          })}
-        </ul>
+        <ul>{shown.map(card)}</ul>
       )}
 
       <Modal
@@ -483,22 +386,22 @@ export const HiringJobPage: React.FC = () => {
       >
         {/* A failure is shown here, not behind the dialog (audit FE-08). */}
         {actionError && (
-          <Notice tone="error" style={{ marginBottom: spacing.md }} data-testid="reject-error">
+          <Notice tone="error" className="gap-below" data-testid="reject-error">
             {actionError}
           </Notice>
         )}
         <TextArea
           id="reject-reason"
-          label="Reason (optional, kept with the application)"
+          label="Reason"
+          optional
+          hint="Kept with the application for your team."
           maxLength={500}
           value={reason}
           onChange={(e) => setReason(e.target.value)}
         />
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: spacing.sm }}>
-          <Button variant="secondary" disabled={busyId !== null} onClick={() => setRejecting(null)}>
-            Cancel
-          </Button>
+        <div className="cluster">
           <Button
+            variant="danger"
             loading={busyId !== null}
             data-testid="confirm-reject"
             onClick={async () => {
@@ -507,7 +410,10 @@ export const HiringJobPage: React.FC = () => {
               if (ok) setRejecting(null);
             }}
           >
-            Confirm
+            Don’t move forward
+          </Button>
+          <Button disabled={busyId !== null} onClick={() => setRejecting(null)}>
+            Cancel
           </Button>
         </div>
       </Modal>
@@ -516,31 +422,30 @@ export const HiringJobPage: React.FC = () => {
         isOpen={confirmingClose}
         onClose={() => setConfirmingClose(false)}
         busy={busyId !== null}
-        title={`Close ${job?.title ?? 'this job'}?`}
+        title={`Close ${job.title}?`}
         description="A closed job stops taking applications and cannot be reopened. To stop applications for a while, pause it instead."
       >
-        {actionError && (
-          <Notice tone="error" style={{ marginBottom: spacing.md }} data-testid="close-job-error">
-            {actionError}
-          </Notice>
-        )}
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: spacing.sm }}>
-          <Button
-            variant="secondary"
-            disabled={busyId !== null}
-            onClick={() => setConfirmingClose(false)}
-          >
-            Cancel
-          </Button>
-          <Button
-            loading={busyId !== null}
-            data-testid="confirm-close-job"
-            onClick={async () => {
-              if (await changeJobStatus('closed')) setConfirmingClose(false);
-            }}
-          >
-            Close job
-          </Button>
+        <div className="stack">
+          {actionError && (
+            <Notice tone="error" data-testid="close-job-error">
+              {actionError}
+            </Notice>
+          )}
+          <div className="cluster">
+            <Button
+              variant="danger"
+              loading={busyId !== null}
+              data-testid="confirm-close-job"
+              onClick={async () => {
+                if (await changeJobStatus('closed')) setConfirmingClose(false);
+              }}
+            >
+              Close job
+            </Button>
+            <Button disabled={busyId !== null} onClick={() => setConfirmingClose(false)}>
+              Cancel
+            </Button>
+          </div>
         </div>
       </Modal>
 
@@ -549,47 +454,39 @@ export const HiringJobPage: React.FC = () => {
         onClose={() => setMessaging(null)}
         busy={messageBusy}
         title={`Message ${messaging?.candidate?.fullName ?? 'this applicant'}`}
-        description={`About ${job?.title ?? 'this job'}. They are notified and can reply from Messages.`}
+        description={`About ${job.title}. They are notified and can reply from Messages.`}
       >
         <form onSubmit={sendFirstMessage} data-testid="first-message-form" noValidate>
           {messageError && (
-            <Notice
-              tone="error"
-              style={{ marginBottom: spacing.md }}
-              data-testid="first-message-error"
-            >
+            <Notice tone="error" className="gap-below" data-testid="first-message-error">
               {messageError}
             </Notice>
           )}
           <TextArea
             id="first-message"
             label="Message"
-            rows={4}
+            rows={5}
             maxLength={5000}
             value={firstMessage}
             onChange={(e) => setFirstMessage(e.target.value)}
             data-testid="first-message-input"
           />
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: spacing.sm }}>
-            <Button
-              type="button"
-              variant="secondary"
-              disabled={messageBusy}
-              onClick={() => setMessaging(null)}
-            >
-              Cancel
-            </Button>
+          <div className="cluster">
             <Button
               type="submit"
+              variant="primary"
               loading={messageBusy}
               disabled={firstMessage.trim().length === 0}
               data-testid="first-message-send"
             >
               {messageBusy ? 'Sending…' : 'Send'}
             </Button>
+            <Button disabled={messageBusy} onClick={() => setMessaging(null)}>
+              Cancel
+            </Button>
           </div>
         </form>
       </Modal>
-    </div>
+    </Page>
   );
 };

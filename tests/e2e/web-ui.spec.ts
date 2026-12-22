@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { radius } from '../../packages/ui/src/index.js';
 import { publishJob, registerAccount, useSession } from './fixtures.js';
 import { ensureChallenge } from './content.js';
 
@@ -30,7 +31,7 @@ test.describe('TalentSphere Web Shell & UI Experience (E-09, E-10, F-01, F-16)',
 
     const pwaBadge = page.getByTestId('pwa-status');
     await expect(pwaBadge).toBeVisible();
-    await expect(pwaBadge).toHaveText('PWA Installable');
+    await expect(pwaBadge).toHaveText('App installable');
     await expect(page.getByTestId('pwa-status-tone-pending')).toBeAttached();
 
     // The offline shell (GAP-065) is a real worker; the badge's detail must
@@ -382,7 +383,7 @@ test.describe('Visual consistency', () => {
         border: style.borderTopWidth,
       };
     });
-    expect(button.radius, 'same corner radius as the other buttons').toBe('6px');
+    expect(button.radius, 'same corner radius as the other buttons').toBe(radius.control);
     expect(Number(button.weight), 'same weight as the other buttons').toBeGreaterThanOrEqual(600);
     expect(button.border).toBe('1px');
   });
