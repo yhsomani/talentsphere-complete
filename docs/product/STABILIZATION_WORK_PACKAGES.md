@@ -164,6 +164,43 @@ Existing IDs only. Mapping is provisional and must be checked against the detail
 
 The founder should record exactly one release choice per mapped item in PRD §8: `GA`, `NEXT`, `LATER`, `DEFERRED` or `OUT_OF_SCOPE`, plus named release, rationale, date, approver, dependencies and accepted limitations. The scope must reference the precise existing feature and journey IDs, not labels alone. Any mapping dispute or missing capability returns to Product/Engineering for evidence; it must not be resolved by identifier invention or inferred priority.
 
+### 3.5 Proposed first-release list (2026-12-22, awaiting owner approval)
+
+> **Proposal, not a decision.** The owner asked for a short list to approve, built on one path: a candidate applies, a recruiter reviews, and the candidate is hired. Nothing here is GA until the owner's choice is recorded in [PRD §8](PRD.md#8-ga-scope). It narrows the wider candidate map in §3.2. Status facts come from [FEATURE_REGISTRY, Implementation status](../registries/FEATURE_REGISTRY.md#implementation-status-2026-12-22) and the "as built" table for J-02 in [JOURNEY_REGISTRY](../experience/JOURNEY_REGISTRY.md).
+
+**The promise of the release:** a person signs up, shows checked work history, and applies for a job; a recruiter posts the job, reviews the application, talks to the person and makes an offer; the person accepts and the hire is recorded.
+
+**Journey proposed for GA:** J-02 only. J-03 and J-04 supply its recruiter side but are not promised as whole journeys: sourcing has no screen, and no screen adds a team member.
+
+**Features proposed for GA (21):**
+
+| Part of the path | Feature IDs | What still has to be finished or accepted |
+| --- | --- | --- |
+| Account and shell | F-01, F-02, F-03, F-15, F-21 | Real email delivery for password reset (T-001); approved legal text (T-002). Sign-up does not check the email address (GAP-013) |
+| Profile and proof | F-12, F-13, F-60, F-84, F-94, F-96 | Real email for work-email codes and referee links (T-001); a résumé cannot be edited in the web app |
+| Find and apply | F-04, F-25, F-36 | The newest draft edit can be lost in one case (GAP-267); decisions 2 and 3 below |
+| Post and review | F-05, F-06, F-56 | A published job cannot be edited on a screen; interviews are a status only, with no scheduling |
+| Talk and be told | F-10, F-14 | In-app only, no email notices |
+| Safety | F-17, F-24 | **No screen to report or moderate exists.** The routes do |
+
+**Proposed for NEXT:** F-07, F-08, F-09, F-26, F-32, F-52, F-91, F-102 and F-112, with journeys J-01, J-03, J-04 and J-26. F-08 also waits for a real code runner (T-013, ADR-021).
+
+**Proposed for DEFERRED:** F-16 (ADR-027: the launch is free) and every feature that is parked behind a flag in `parked.ts`. J-27 waits with them, because its interview and assessment steps are parked.
+
+**All other features and journeys:** no decision is proposed. Under PRD §8 they are then not in the release.
+
+**Decisions this list needs from the owner:**
+
+| # | Question | Recommendation and reason |
+| --- | --- | --- |
+| 1 | Approve the 21 features and J-02 as GA, and the NEXT and DEFERRED groups? | Yes. It is the shortest complete path that already works on screens, apart from moderation |
+| 2 | BR-061 requires a profile to be 70% complete before applying. No code enforces it. Build it, or drop it for this release? | Drop it for this release. It adds a barrier, and no rule defines how the 70% is measured in the code today |
+| 3 | BR-15 sets a 90-day wait before applying again. No code enforces it (GAP-290). Build it, or change the rule? | Change the rule to match the product: a person can apply again after withdrawing or being rejected. `DECISIONS.md` already records this for withdrawal |
+| 4 | Is a report button and a basic moderation screen required before launch? | Yes. Applicants and hiring teams message each other, and today a person can report abuse only through the API |
+| 5 | NEXT features such as learning, challenges, portfolio and connections are already on screens. Leave them visible, or hide them until accepted? | Hide them from the menus. Whatever users can see has to meet the release checks. `connections_only` profiles depend on F-09, so that option would be hidden with it |
+
+**If approved:** record the list, date and approver in PRD §8; close the release-scope part of conflict C-24; open tracker tasks for the remaining work in the table above; then test J-02 against the contract in §5.
+
 ## 4. WP-03 — Populated database rehearsal (T-003)
 
 No migration or live database was executed by this change. Use a restored, isolated copy of the intended target database only after the owner confirms its provenance and authorizes the rehearsal.
