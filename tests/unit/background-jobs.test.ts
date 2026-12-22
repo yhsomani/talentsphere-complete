@@ -256,6 +256,7 @@ describe('Dispatch kind drift guard (server.ts ↔ DISPATCH_EVENT_KINDS)', () =>
     'apps/api/src/ai-routes.ts',
     'apps/api/src/connection-routes.ts',
     'apps/api/src/search-routes.ts',
+    'apps/api/src/message-routes.ts',
   ]
     .map((file) => fs.readFileSync(path.join(repoRoot, file), 'utf8'))
     .join('\n');
