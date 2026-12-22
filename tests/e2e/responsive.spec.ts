@@ -269,6 +269,7 @@ test.describe('RESPONSIVE: every page from 320 px to 2560 px', () => {
       '/messages',
       `/messages/${seeded.threadId}`,
       '/assessments',
+      '/reports',
     ]);
     expect(problems).toEqual([]);
   });

@@ -3,10 +3,11 @@ import { createSessionToken } from '../../packages/domain/src/index.js';
 import { API_BASE, registerAccount, useSession } from './fixtures.js';
 
 // A restricted (suspended) account (K-14, K-15). The dashboard says what the
-// person can still do, without promising a reports/appeal page the web does
-// not have; navigation offers only the pages the API still serves; the
-// profile keeps export, password and deletion but not editing; and nothing
-// the web calls on the way answers 403.
+// person can still do; navigation offers only the pages the API still serves;
+// the profile keeps export, password and deletion but not editing; and nothing
+// the web calls on the way answers 403. This account was suspended by an admin
+// and not through a report, so the page about decisions must not offer an
+// appeal. An appeal after a report is in moderation-screens.spec.ts.
 test.describe('E2E: Restricted account (K-14)', () => {
   test('shows an honest notice, reduced navigation and no refused requests', async ({
     page,
@@ -38,11 +39,12 @@ test.describe('E2E: Restricted account (K-14)', () => {
     const notice = page.getByTestId('restricted-notice');
     await expect(notice).toBeVisible();
     await expect(notice).toContainText('You can still download or delete your data');
-    await expect(notice).not.toContainText(/appeal|reports/i);
+    await expect(notice).toContainText('If this followed a report');
 
-    // 2. Navigation: Dashboard and Profile only.
+    // 2. Navigation: Dashboard, Profile and the decisions page only.
     await expect(page.getByTestId('nav-dashboard')).toBeVisible();
     await expect(page.getByTestId('nav-restricted-profile')).toBeVisible();
+    await expect(page.getByTestId('nav-restricted-reports')).toBeVisible();
     for (const id of ['nav-applications', 'nav-evidence', 'nav-messages', 'nav-jobs']) {
       await expect(page.getByTestId(id)).toHaveCount(0);
     }
@@ -50,6 +52,11 @@ test.describe('E2E: Restricted account (K-14)', () => {
     await page.getByTestId('account-menu-toggle').click();
     await expect(page.getByTestId('nav-settings')).toHaveCount(0);
     await page.getByTestId('account-menu-toggle').click();
+
+    await page.getByTestId('restricted-reports-link').click();
+    await expect(page).toHaveURL(/\/reports$/);
+    await expect(page.getByTestId('decisions-empty')).toContainText('no decision to appeal');
+    await page.goto('/dashboard');
 
     // 3. Profile: no editing, export still works.
     await page.getByTestId('restricted-profile-link').click();

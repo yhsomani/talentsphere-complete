@@ -34,6 +34,8 @@ permissions still decide every protected action. A missing marker redirects to
 | `/learning`, `/learning/:id`, `/career` | Guarded course and career views. Courses, enrolment, progress and certificates are durable; Career readiness reads skill freshness, which is durable since ADR-040; the readiness check itself is stateless. Learning is in the rail and the menu; Career readiness is reached from Profile → Skills |
 | `/notifications`, `/messages`, `/messages/:id` | Guarded messaging and notifications |
 | `/hiring`, `/hiring/jobs/:id`, `/admin` | Guarded shells; API role/ownership checks remain essential |
+| `/reports` | Guarded. What this person reported and its outcome, and the decisions about their account or content with an appeal form (`ReportsPage.tsx`). A restricted account reaches it too |
+| `/moderation` | Guarded. For moderators and platform admins: reports waiting for a decision, decided reports, and appeals (`ModerationPage.tsx`, F-24). The API checks the role on every route |
 | `*` | NotFoundPage |
 
 `/register`, `/courses`, `/challenges`, `/career/*`, `/recruiter/*`,
@@ -50,12 +52,15 @@ make those pages exist.
 | --- | --- | --- |
 | Signed out | Jobs, Pricing, and Sign in or Create account | |
 | Candidate | Dashboard, Jobs, Applications, Work history, Messages | Resumes |
-| Recruiter, hiring manager, platform admin | Dashboard, Hiring, Jobs, Messages | Resumes; Admin for a platform admin |
-| Suspended or banned account | Dashboard, Profile | Nothing else (K-14) |
+| Recruiter, hiring manager, platform admin | Dashboard, Hiring, Jobs, Messages | Resumes; Moderation and Admin for a platform admin |
+| Moderator | As for a candidate, or for hiring with a hiring role | Moderation as well |
+| Suspended or banned account | Dashboard, Profile, Reports and decisions | Nothing else (K-14) |
 
-Notifications is the bell in the top bar and a line in the rail. Profile and Settings are in the account menu on a wide screen and in the menu on a narrow one. "Go to page" (Ctrl or Cmd K) finds any of these by name.
+Notifications is the bell in the top bar and a line in the rail. Profile, Settings, and Reports and decisions are in the account menu on a wide screen and in the menu on a narrow one. "Go to page" (Ctrl or Cmd K) finds any of these by name.
 
 Portfolio, Network, Learning and Challenges have no menu entry since 2026-12-22, because they are not in the first release ([ADR-051](../engineering/DECISIONS.md#adr-051--first-release-scope-and-two-application-rules)). Their pages still open by address and the API is unchanged. For the same reason "Only my connections" is offered as a profile visibility only to a person who already chose it (`visibilityOptions` in `apps/web/src/lib/visibility.ts`). Two in-page links to other features outside the release stay for now: `/import` on Work history (F-112) and `/career` on the profile (F-91).
+
+**Reporting.** A signed-in person can report a job from its page and a message from its conversation (`ReportButton.tsx`). A job's own hiring team does not get the button. A moderator sees the reported message and who sent it, not the rest of the conversation, and only when the person who reported it received it; the report dialog says so.
 
 ### Journeys as wired (2026-12-01)
 

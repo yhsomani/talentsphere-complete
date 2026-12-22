@@ -251,7 +251,7 @@ Usable in the web app:
 | F-13 Resume Builder | Create a résumé, upload and download files; durable | The web app cannot edit or export a résumé, though the API can |
 | F-15 Settings | Visibility, connection requests, data export, erasure; durable | Digest, theme and language are stored but not acted on |
 | F-16 Billing & Subscriptions | Stripe checkout, portal and webhooks; durable | Off by default (ADR-027); never exercised against live Stripe |
-| F-17 Admin Console | User search and status, audit log, health, maintenance mode | Role changes, flags and organization members have no screen |
+| F-17 Admin Console | User search and status, audit log, health, maintenance mode; moderation queue on `/moderation` | Role changes, flags and organization members have no screen |
 | F-21 Error Recovery & Resilience | Shared error, retry and timeout handling; offline app shell | No offline changes or sync |
 | F-26 Portfolio Showcase | Create and list projects with visibility; durable | Evidence cannot be attached from the web app |
 | F-34 Multi-Entity Backend Search | `GET /search` over people, jobs and more; the Network page uses it for people | No general search screen |
@@ -275,7 +275,7 @@ In the API only, on by default:
 
 | Feature | What works | Missing |
 | --- | --- | --- |
-| F-24 Trust, Safety & Moderation | Reports, queue, resolution, appeals, two-person bans; durable | No screen to report or moderate; pending ban proposals are in memory |
+| F-24 Trust, Safety & Moderation | Reports, queue, resolution, appeals, two-person bans; durable | Screens: report a job or a message, the queue, decisions, appeals. A moderator sees a reported message and can suspend its sender; a closed job is not reopened by an appeal (GAP-298); pending ban proposals are in memory |
 | F-32 Saved Searches & Job Alerts | Saved searches, bookmarks and alerts; durable | No screen; alerts are not sent anywhere |
 | F-35 Feature Flag Console | List and change flags, audited; durable | No screen |
 | F-56 Organization & Institution Pages | Create and read an organization, add members; durable | No public page |

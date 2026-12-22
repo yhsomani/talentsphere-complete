@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { ApiError, apiJson, errorMessage } from '../lib/api.js';
+import { ReportButton } from '../components/ReportButton.js';
 import { useSession } from '../lib/SessionContext.js';
 import {
   experienceLevelLabel,
@@ -247,6 +248,7 @@ export const JobDetailPage: React.FC = () => {
 
   const { job, organization, requiredSkills } = data;
   const isOpen = job.status === 'published';
+  const ownJob = session.memberships.some((m) => m.orgId === job.orgId);
   const signIn = `/login?return=${encodeURIComponent(`/jobs/${job.id}`)}`;
 
   const applyPanel = () => {
@@ -443,6 +445,20 @@ export const JobDetailPage: React.FC = () => {
               <h2>About {organization.name}</h2>
               <p className="prose prewrap gap-above">{organization.description}</p>
             </section>
+          )}
+
+          {session.status === 'ready' && !session.isRestricted && !ownJob && (
+            <div className="cluster">
+              <ReportButton
+                targetType="job"
+                targetId={job.id}
+                what="this job"
+                note="The hiring team is not told who reported it."
+                data-testid="report-job"
+              >
+                Report this job
+              </ReportButton>
+            </div>
           )}
         </article>
         <aside aria-label="Apply" className="inset beside__aside">

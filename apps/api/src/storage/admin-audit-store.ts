@@ -4,6 +4,7 @@ import type { AdminAuditLog } from '@talentsphere/domain';
 export interface AdminAuditQuery {
   actorId?: string;
   eventName?: string;
+  targetId?: string;
   limit: number;
 }
 
@@ -24,6 +25,7 @@ export class MemoryAdminAuditStore implements AdminAuditStore {
     return this.logs
       .filter((l) => !query.actorId || l.actorId === query.actorId)
       .filter((l) => !query.eventName || l.eventName === query.eventName)
+      .filter((l) => !query.targetId || l.targetId === query.targetId)
       .slice(0, query.limit);
   }
 }
@@ -86,9 +88,10 @@ export class PgAdminAuditStore implements AdminAuditStore {
       `SELECT * FROM public.admin_audit_logs
        WHERE ($1::text IS NULL OR actor_id = $1)
          AND ($2::text IS NULL OR event_name = $2)
+         AND ($3::text IS NULL OR target_id = $3)
        ORDER BY created_at DESC, id DESC
-       LIMIT $3`,
-      [query.actorId ?? null, query.eventName ?? null, query.limit]
+       LIMIT $4`,
+      [query.actorId ?? null, query.eventName ?? null, query.targetId ?? null, query.limit]
     );
     return result.rows.map(toAuditLog);
   }

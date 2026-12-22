@@ -181,7 +181,7 @@ The founder should record exactly one release choice per mapped item in PRD §8:
 | Find and apply | F-04, F-25, F-36 | The newest draft edit can be lost in one case (GAP-267); decisions 2 and 3 below |
 | Post and review | F-05, F-06, F-56 | A published job cannot be edited on a screen; interviews are a status only, with no scheduling |
 | Talk and be told | F-10, F-14 | In-app only, no email notices |
-| Safety | F-17, F-24 | **No screen to report or moderate exists.** The routes do |
+| Safety | F-17, F-24 | Screens to report and moderate exist since 2026-12-22 (T-103). Moderators can suspend the sender of a reported message, and an accepted appeal undoes only the decision appealed. The privacy notice does not mention this access yet (T-002) |
 
 **NEXT:** F-07, F-08, F-09, F-26, F-32, F-52, F-91, F-102 and F-112, with journeys J-01, J-03, J-04 and J-26. F-08 also waits for a real code runner (T-013, ADR-021).
 
