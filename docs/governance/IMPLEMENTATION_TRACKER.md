@@ -8,9 +8,9 @@
 
 > **Navigation aid, not a new tracker.** Counts were rechecked against the 100 `T-` rows below after PR #377 merged; T-101 to T-105 were added on 2026-12-22. The rows remain the authority; recount after any status change.
 
-105 work items: IMPLEMENTED 82, IN_PROGRESS 9, APPROVED 5, REQUIRES_APPROVAL 2, PARTIAL 2, BLOCKED 1, DEFERRED 1, DISCOVERED 0, PLANNED 3. No row is VERIFIED: IMPLEMENTED means merged and checked by CI only (see Statuses). `PARTIAL` is used by two rows but is not in the status list below.
+105 work items: IMPLEMENTED 83, IN_PROGRESS 9, APPROVED 5, REQUIRES_APPROVAL 2, PARTIAL 2, BLOCKED 1, DEFERRED 1, DISCOVERED 0, PLANNED 2. No row is VERIFIED: IMPLEMENTED means merged and checked by CI only (see Statuses). `PARTIAL` is used by two rows but is not in the status list below.
 
-The 23 items that are not IMPLEMENTED:
+The 22 items that are not IMPLEMENTED:
 
 | Priority | Task | Status | Item |
 | --- | --- | --- | --- |
@@ -26,7 +26,6 @@ The 23 items that are not IMPLEMENTED:
 | P1 | T-035 | IN_PROGRESS | Phase-2 roadmap items that need no owner step |
 | P1 | T-085 | BLOCKED | Enforce the Main ruleset and required CI checks (GAP-263) |
 | P1 | T-088 | IN_PROGRESS | PR review findings as author-owned remediation tasks |
-| P1 | T-105 | PLANNED | Test J-02 against the acceptance contract |
 | P2 | T-008 | REQUIRES_APPROVAL | Remove the web copy of job and application transition rules |
 | P2 | T-012 | REQUIRES_APPROVAL | Decide the 82 registry features that are not implemented |
 | P2 | T-084 | PARTIAL | Application draft: keep the newest edit when the tab closes |
@@ -160,7 +159,7 @@ Gaps computed from the regenerated [feature catalog](../mindmap/catalog/FEATURE_
 | T-102 | Hide NEXT features (learning, challenges, portfolio, connections) from the menus, and the `connections_only` profile visibility option, until they are accepted | P1 | [ADR-051](../engineering/DECISIONS.md#adr-051--first-release-scope-and-two-application-rules) decision 5; `apps/web/src/components/navigation.ts` | IMPLEMENTED | `MORE` in `navigation.ts` and `visibilityOptions` in `apps/web/src/lib/visibility.ts`; routes and API unchanged. Tests: `tests/unit/web-settings-controls.test.ts`, `tests/e2e/navigation.spec.ts`, `tests/e2e/settings-page.spec.ts`. | Owner: say whether the in-page links to import (F-112) and the readiness check (F-91) should go too. Add a menu entry back when a feature is accepted. |
 | T-103 | A way to report abuse and a basic moderation screen (F-24, F-17) | P1 | [ADR-051](../engineering/DECISIONS.md#adr-051--first-release-scope-and-two-application-rules) decision 4 | IMPLEMENTED | Required before launch. The screens are built on the existing routes: `ReportButton.tsx`, `ReportsPage.tsx`, `ModerationPage.tsx`; ban confirmation fixed (GAP-297); moderators see a reported message and can suspend its sender (GAP-295); an accepted appeal undoes only the decision appealed (GAP-296). Tests: `tests/e2e/moderation-screens.spec.ts`, `tests/unit/web-moderation.test.ts`, `tests/integration/moderation.test.ts`, `tests/integration/moderation-messages-appeals.test.ts`, `tests/pg/moderation.test.ts`. | Owner: the privacy notice does not say that moderators can read a reported message (T-002); decide GAP-298. |
 | T-104 | Two limits on GA screens: a résumé cannot be edited (F-13) and a published job cannot be edited (F-05) | P2 | [release list](../product/STABILIZATION_WORK_PACKAGES.md#35-first-release-list-approved-2026-12-22) | PLANNED | Named in the approved list as work to finish or accept. | Build them or have the owner accept the limits before release. |
-| T-105 | Test J-02 against the acceptance contract | P1 | [contract](../product/STABILIZATION_WORK_PACKAGES.md#5-wp-04--core-journey-acceptance-contract); ADR-051 | PLANNED | Not started. | After T-102 and T-103. |
+| T-105 | Test J-02 against the acceptance contract | P1 | [contract](../product/STABILIZATION_WORK_PACKAGES.md#5-wp-04--core-journey-acceptance-contract); ADR-051 | IMPLEMENTED | Each contract point has a test; the table is in [JOURNEY_REGISTRY §16.2](../experience/JOURNEY_REGISTRY.md#162-j-02-apply--track--hire-detailed). New: `tests/e2e/journey-apply-to-hire.spec.ts`, `tests/integration/journey-authorization.test.ts`, `tests/pg/journey.test.ts`. Defects found and fixed: GAP-300, GAP-301. | Owner: decide GAP-267 (order of draft saves), GAP-291 (403 or 404) and what closing a job does to open applications (OBS-5). Email delivery (T-001) and a manual screen-reader pass are not covered by these tests. |
 
 ## Documentation work completed
 

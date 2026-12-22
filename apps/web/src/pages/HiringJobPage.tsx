@@ -86,12 +86,14 @@ export const HiringJobPage: React.FC = () => {
       setApplicants(appsRes.applications);
       setError(null);
       setErrorFinal(false);
+      return appsRes.applications;
     } catch (err) {
       const final = err instanceof ApiError && (err.status === 403 || err.status === 404);
       setErrorFinal(final);
       setError(
         final ? 'This job does not exist or belongs to another company.' : errorMessage(err)
       );
+      return null;
     }
   }, [id]);
 
@@ -99,10 +101,30 @@ export const HiringJobPage: React.FC = () => {
     void load();
   }, [load]);
 
+  // After a move the pressed button is gone, and the card too when it leaves this
+  // list. Focus goes to the applicant, or else to the filter, once it renders.
+  const [focusOn, setFocusOn] = useState<string | null>(null);
+  const [announcement, setAnnouncement] = useState('');
+  useEffect(() => {
+    if (!focusOn) return;
+    (
+      document.getElementById(`applicant-name-${focusOn}`) ??
+      document.querySelector<HTMLElement>('[data-current-filter]')
+    )?.focus();
+    setFocusOn(null);
+  }, [focusOn]);
+
   const move = async (applicant: Applicant, targetState: string, why?: string) => {
     if (busyId) return;
     setBusyId(applicant.id);
     setActionError(null);
+    setAnnouncement('');
+    const name = applicant.candidate?.fullName ?? 'Applicant';
+    const moved = () => {
+      setAnnouncement(`${name} is now: ${applicationStatusLabel(targetState)}.`);
+      setFocusOn(applicant.id);
+      return true;
+    };
     try {
       await apiJson(`/api/v1/applications/${applicant.id}/transition`, {
         method: 'POST',
@@ -113,11 +135,17 @@ export const HiringJobPage: React.FC = () => {
         }),
       });
       await load();
-      return true;
+      return moved();
     } catch (err) {
-      setActionError(`${applicant.candidate?.fullName ?? 'Applicant'}: ${errorMessage(err)}`);
-      // Another teammate may have moved them already: show server truth.
-      await load();
+      // The move may have been recorded and only the reply lost, or a teammate or
+      // the applicant may have been first: show where the application stands now.
+      const now = (await load())?.find((a) => a.id === applicant.id)?.status;
+      if (now === targetState) return moved();
+      setActionError(
+        now && now !== applicant.status
+          ? `${name}: this application changed before your move. It is now: ${applicationStatusLabel(now)}.`
+          : `${name}: ${errorMessage(err)}`
+      );
       return false;
     } finally {
       setBusyId(null);
@@ -223,7 +251,9 @@ export const HiringJobPage: React.FC = () => {
         }
       >
         <div className="spread">
-          <h2 className="row__title">{name}</h2>
+          <h2 id={`applicant-name-${applicant.id}`} tabIndex={-1} className="row__title">
+            {name}
+          </h2>
           <RecordStatus
             kind="application"
             status={applicant.status}
@@ -349,6 +379,10 @@ export const HiringJobPage: React.FC = () => {
         </Notice>
       )}
 
+      <p role="status" className="sr-only" data-testid="pipeline-announcement">
+        {announcement}
+      </p>
+
       {/* A filter, not tabs: there is no tab panel and no arrow-key model, so
           toggle buttons in a labelled group describe it truthfully (FE-11). */}
       <div role="group" aria-label="Filter applicants" className="segments gap-below">
@@ -357,6 +391,7 @@ export const HiringJobPage: React.FC = () => {
             key={f.key}
             type="button"
             aria-pressed={f.key === filter}
+            data-current-filter={f.key === filter || undefined}
             onClick={() => setFilter(f.key)}
             data-testid={`pipeline-filter-${f.key}`}
           >

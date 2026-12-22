@@ -23,7 +23,7 @@ test('a recruiter is told about a new applicant and lands on that job’s pipeli
   await expect(page.getByTestId('notifications-badge')).toHaveText('1');
   await expect(page.getByTestId('nav-notifications')).toHaveAttribute(
     'aria-label',
-    'Notifications, 1 unread'
+    'Notifications 1 unread'
   );
 
   await page.getByTestId('nav-notifications').click();

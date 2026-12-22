@@ -142,7 +142,7 @@ describe('Job Marketplace & ATS Domain Model (F-04, F-05, F-06, BR-01..41)', () 
           actor: candidateActor,
           existingApplications: [],
         });
-      }).toThrowError(/Applications are only accepted for published jobs/);
+      }).toThrowError(/This job is not accepting applications right now/);
     });
 
     it('rejects duplicate active application for same job (BR-15, BR-039)', () => {

@@ -70,7 +70,7 @@ export function submitJobApplication(params: SubmitApplicationParams): JobApplic
   if (params.jobStatus !== 'published') {
     throw new DomainError(
       'VALIDATION_FAILED',
-      'Applications are only accepted for published jobs (BR-16).'
+      'This job is not accepting applications right now (BR-16).'
     );
   }
 
