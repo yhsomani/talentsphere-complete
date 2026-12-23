@@ -208,6 +208,7 @@ Paths have the `/api/v1` prefix. Each row names the requirement it comes from.
 | `POST /moderation/appeals/:id/review` | 403 `FORBIDDEN` | The same own-case rule; the reviewer is the appellant or resolved the report; or anyone but a `platform_admin` upholds an appeal against a ban (`assertMayDecideAppeal`) |
 | `GET /evidence/:id`, `GET /evidence/subject/:subjectId` | 200 / 403 / 404 unchanged | Callers other than the owner, `platform_admin`, `verification_staff` and `moderator` get the record without its internal metadata (K-03) |
 | `POST /notifications/mark-read` | 422 `VALIDATION_FAILED` | Neither `"all": true` nor a non-empty `notificationIds` (e.g. `{}`) (AMD-20) |
+| `POST /notifications/mark-read`, `GET /threads/:id` | 200 | Two requests that mark the same notification read at once both succeed; before 2026-12-23 the second got 409 `CONFLICT` |
 | `POST /connections/request` | 403 | The recipient's stored `allowConnectionRequests` is false (AMD-26). Reading it never creates the recipient's settings (K-11) |
 | `GET /activity/users/:userId/score` | 403 / 404 | 403 when the profile is not visible to the caller (accepted connections can see `connections_only`, K-07) or the person hides activity and the caller is not owner, admin or moderator; 404 unknown user (AMD-05) |
 | `POST /activity/events` | 413 / 422 / 429 | Body over 16 KB; metadata over the limits (30 keys, key over 64 characters, depth 4, 50 array items, 1,000-character strings, over 4 KB serialized) (AMD-11, K-06); over 60 per minute |

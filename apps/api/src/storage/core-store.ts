@@ -673,12 +673,13 @@ async function writeOp(db: Queryable, op: CoreOp): Promise<void> {
     case 'notification': {
       const n = op.value;
       if (op.base) {
-        // Marking read: a plain UPDATE that only matches the state it was
-        // derived from — never an upsert that could resurrect an erased row.
+        // Marking read: a plain UPDATE, never an upsert that could resurrect an
+        // erased row. It matches a row that is already read: two tabs reading
+        // the same thing at once both succeed.
         const result = await db.query(
           `UPDATE public.notifications SET is_read = $2, read_at = $3
-           WHERE id = $1 AND is_read = $4`,
-          [n.id, n.isRead, nullable(n.readAt ?? undefined), op.base.isRead]
+           WHERE id = $1`,
+          [n.id, n.isRead, nullable(n.readAt ?? undefined)]
         );
         assertGuardHeld(true, result);
         return;
