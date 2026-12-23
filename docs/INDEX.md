@@ -65,7 +65,7 @@ Start from the row that matches the task instead of reading the whole corpus. Ev
 | Security and privacy (R3) | [`quality/SECURITY.md`](quality/SECURITY.md); [`engineering/DECISIONS.md`](engineering/DECISIONS.md) | `packages/domain/src/input-security.ts`; `packages/domain/src/log-redaction.ts`; `apps/api/src/log-safety.ts` | `tests/security` |
 | Database and migrations (R3) | [`engineering/DATABASE.md`](engineering/DATABASE.md); [`engineering/HOSTED_SUPABASE.md`](engineering/HOSTED_SUPABASE.md) | `supabase/migrations`; `scripts/migrate.mjs` | `tests/pg`; `scripts/tests/migration-integrity.test.mjs` |
 | Background workers | [`quality/OPERATIONS.md`](quality/OPERATIONS.md); [`engineering/DATABASE.md`](engineering/DATABASE.md) | `apps/worker/src/claim.ts`; `apps/worker/src/loop.ts`; `apps/worker/src/queue.ts`; `packages/domain/src/background-jobs.ts` | `tests/integration`; `tests/pg` |
-| Frontend and UX | [`experience/UI_UX_DESIGN_SYSTEM.md`](experience/UI_UX_DESIGN_SYSTEM.md); [`experience/APP_FLOW.md`](experience/APP_FLOW.md); [`experience/JOURNEY_REGISTRY.md`](experience/JOURNEY_REGISTRY.md) | `apps/web/src`; `packages/ui/src` | `tests/e2e` |
+| Frontend and UX | [`experience/UI_UX_DESIGN_SYSTEM.md`](experience/UI_UX_DESIGN_SYSTEM.md); [`experience/JOURNEY_REGISTRY.md`](experience/JOURNEY_REGISTRY.md) | `apps/web/src`; `packages/ui/src` | `tests/e2e` |
 | API development | [`engineering/API_CONTRACTS.md`](engineering/API_CONTRACTS.md); [`engineering/CODE_STYLE.md`](engineering/CODE_STYLE.md) | `packages/contracts`; `apps/api/src/server.ts`; `apps/api/src/durability.ts` | `tests/integration` |
 | Deployment and operations (R3/R4) | [`quality/OPERATIONS.md`](quality/OPERATIONS.md); [`engineering/HOSTED_SUPABASE.md`](engineering/HOSTED_SUPABASE.md) | `deploy`; `scripts/release-preflight.mjs` | `tests/security/deploy-uploads.test.ts`; `.github/workflows/ci.yml` (runs `scripts/release-preflight.mjs`) |
 | Documentation maintenance | [`governance/GOVERNANCE.md`](governance/GOVERNANCE.md), [`governance/DOCUMENT_AUTHORITY.md`](governance/DOCUMENT_AUTHORITY.md) (proposal), [`governance/DOCUMENT_REGISTRY.md`](governance/DOCUMENT_REGISTRY.md) (proposal), [`governance/IDENTIFIER_CROSSWALK.md`](governance/IDENTIFIER_CROSSWALK.md) | `scripts/docs_governance.py`, `scripts/documentation_integrity.py` | `scripts/tests/test_docs_governance.py`, `scripts/tests/test_documentation_integrity.py` |
@@ -95,7 +95,7 @@ Several documents hold a roadmap, and some reuse the same phase names for differ
 | Project single source of truth (purpose, scope, users, modules, intended rules) | [`SSOT.md`](SSOT.md) | [`product/PRD.md`](product/PRD.md) (short product summary) |
 | Architecture (as built) | [`ARCHITECTURE.md`](ARCHITECTURE.md) | SSOT §12 (original intent, partly replaced) |
 | Features: IDs, dependencies and current status | [`registries/FEATURE_REGISTRY.md`](registries/FEATURE_REGISTRY.md) | [`mindmap/catalog/FEATURE_CATALOG.md`](mindmap/catalog/FEATURE_CATALOG.md) (module to nano-feature, frozen snapshot of `e5c598a`) |
-| User journeys and navigation | [`experience/JOURNEY_REGISTRY.md`](experience/JOURNEY_REGISTRY.md), [`experience/APP_FLOW.md`](experience/APP_FLOW.md) | [`mindmap/catalog/JOURNEY_GRAPHS.md`](mindmap/catalog/JOURNEY_GRAPHS.md) (journeys proven by e2e at `dd1a8cb`, frozen snapshot) |
+| User journeys; routes, navigation and screen states | [`experience/JOURNEY_REGISTRY.md`](experience/JOURNEY_REGISTRY.md); [`experience/UI_UX_DESIGN_SYSTEM.md`](experience/UI_UX_DESIGN_SYSTEM.md) | [`mindmap/catalog/JOURNEY_GRAPHS.md`](mindmap/catalog/JOURNEY_GRAPHS.md) (journeys proven by e2e at `dd1a8cb`, frozen snapshot) |
 | Business rules, permissions, state transitions | [`registries/BUSINESS_RULE_REGISTRY.md`](registries/BUSINESS_RULE_REGISTRY.md) | [`engineering/API_CONTRACTS.md`](engineering/API_CONTRACTS.md#who-may-call-a-route), [`mindmap/catalog/STATE_GRAPHS.md`](mindmap/catalog/STATE_GRAPHS.md) |
 | Data and API | [`engineering/API_CONTRACTS.md`](engineering/API_CONTRACTS.md), [`engineering/DATABASE.md`](engineering/DATABASE.md) | [`mindmap/catalog/API_DEPENDENCY_GRAPH.md`](mindmap/catalog/API_DEPENDENCY_GRAPH.md), [`mindmap/catalog/DATABASE_GRAPH.md`](mindmap/catalog/DATABASE_GRAPH.md), [`mindmap/catalog/DATA_FLOW_GRAPHS.md`](mindmap/catalog/DATA_FLOW_GRAPHS.md) |
 | Engineering quality (security, testing, operations, reliability) | [`quality/SECURITY.md`](quality/SECURITY.md), [`quality/TESTING.md`](quality/TESTING.md), [`quality/OPERATIONS.md`](quality/OPERATIONS.md) | [`engineering/CODE_STYLE.md`](engineering/CODE_STYLE.md), [`mindmap/catalog/TEST_TRACEABILITY.md`](mindmap/catalog/TEST_TRACEABILITY.md) |
@@ -195,8 +195,7 @@ Rules for keeping it true: change a diagram in the same commit as the code it de
 | [`engineering/CODE_STYLE.md`](engineering/CODE_STYLE.md) | TypeScript conventions, formatting, linting. |
 | [`engineering/CODE_REVIEW_SPEC.md`](engineering/CODE_REVIEW_SPEC.md) | Review method, specialist perspectives and finding schema for Codex and agent reviews; subordinate to `AGENTS.md` authority and merge gates. |
 | [`quality/OPERATIONS.md` §10](quality/OPERATIONS.md#10-project-maintenance-tooling) | Windows maintenance scripts and their safety limits. |
-| [`experience/UI_UX_DESIGN_SYSTEM.md`](experience/UI_UX_DESIGN_SYSTEM.md) | Design tokens, components, accessibility (WCAG 2.2 AA). |
-| [`experience/APP_FLOW.md`](experience/APP_FLOW.md) | Routes, navigation guards, state transitions. |
+| [`experience/UI_UX_DESIGN_SYSTEM.md`](experience/UI_UX_DESIGN_SYSTEM.md) | Routes, navigation, screen states, design tokens, components, accessibility and wording. |
 
 ## 4. Quality, security, operations and deployment
 
@@ -241,7 +240,7 @@ Decisions are kept where they are made; this list is the index, not a copy.
 
 ### User journeys
 
-Documented target journeys: [`experience/JOURNEY_REGISTRY.md`](experience/JOURNEY_REGISTRY.md) (J-01 to J-28) and navigation in [`experience/APP_FLOW.md`](experience/APP_FLOW.md). Journeys proven by the e2e suite at `dd1a8cb` (frozen snapshot; the current e2e suite is in `tests/e2e/`), with the screens and endpoints each one exercised: [`mindmap/catalog/JOURNEY_GRAPHS.md`](mindmap/catalog/JOURNEY_GRAPHS.md) and [`mindmap/journeys/USER_JOURNEYS.md`](mindmap/journeys/USER_JOURNEYS.md).
+Documented target journeys: [`experience/JOURNEY_REGISTRY.md`](experience/JOURNEY_REGISTRY.md) (J-01 to J-28) and navigation in [`experience/UI_UX_DESIGN_SYSTEM.md`](experience/UI_UX_DESIGN_SYSTEM.md#6-navigation). Journeys proven by the e2e suite at `dd1a8cb` (frozen snapshot; the current e2e suite is in `tests/e2e/`), with the screens and endpoints each one exercised: [`mindmap/catalog/JOURNEY_GRAPHS.md`](mindmap/catalog/JOURNEY_GRAPHS.md) and [`mindmap/journeys/USER_JOURNEYS.md`](mindmap/journeys/USER_JOURNEYS.md).
 
 ## 6. Intended product blueprint
 

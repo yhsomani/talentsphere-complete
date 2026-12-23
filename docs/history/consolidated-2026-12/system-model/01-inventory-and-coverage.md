@@ -32,7 +32,7 @@ live environments remain unverified rather than being declared implemented.
 
 Current inventories: [all HTTP routes and schemas](../../../engineering/API_CONTRACTS.md#complete-static-endpoint-index),
 [all migrations and storage owners](../../../engineering/DATABASE.md#migration-inventory),
-[browser routes](../../../experience/APP_FLOW.md#current-browser-routes).
+[browser routes](../../../experience/UI_UX_DESIGN_SYSTEM.md).
 The historical snapshot counted 146 TypeScript/TSX source files under application/package
 `src` directories, 49 domain files including the barrel, and 54 SQL migrations. Counts
 describe the named snapshot, not a release metric. Use the current source-measured banner
@@ -353,7 +353,7 @@ provenance; their assertions require source/runtime re-check before reuse.
 | docs/engineering/TRD.md | Requirements/design/portfolio intent; retained, not implementation proof |
 | [docs/engineering/adr/ADR-015-core-loop-persistence.md](../../../engineering/DECISIONS.md#adr-015--persist-the-core-career-loop-keep-the-apis-maps-as-a-read-model) | Living navigation/technical/policy reference; retains distinct topic ownership |
 | [docs/engineering/adr/ADR-016-browser-measured-ui-quality-gates.md](../../../engineering/DECISIONS.md#adr-016--measure-ui-quality-in-a-real-browser-and-test-it-adversarially) | Living navigation/technical/policy reference; retains distinct topic ownership |
-| [docs/experience/APP_FLOW.md](../../../experience/APP_FLOW.md) | Living navigation/technical/policy reference; retains distinct topic ownership |
+| [docs/experience/APP_FLOW.md](../../../experience/UI_UX_DESIGN_SYSTEM.md) | Living navigation/technical/policy reference; retains distinct topic ownership |
 | [docs/experience/JOURNEY_REGISTRY.md](../../../experience/JOURNEY_REGISTRY.md) | Requirements/design/portfolio intent; retained, not implementation proof |
 | [docs/experience/UI_UX_DESIGN_SYSTEM.md](../../../experience/UI_UX_DESIGN_SYSTEM.md) | Requirements/design/portfolio intent; retained, not implementation proof |
 | [docs/governance/GAP_ANALYSIS.md](../../../governance/GOVERNANCE.md#talentsphere--gap_analysismd-v60) | Living navigation/technical/policy reference; retains distinct topic ownership |

@@ -91,7 +91,7 @@ export function estimateTokens(text: string): number {
 }
 
 /**
- * Context Firewall & Prompt Injection Defense (WIT-007, APP_FLOW.md).
+ * Context Firewall & Prompt Injection Defense (WIT-007, SSOT.md).
  * Sanitizes delimiters, escapes XML tags, and frames with <user_content>.
  */
 export function sanitizePromptInput(

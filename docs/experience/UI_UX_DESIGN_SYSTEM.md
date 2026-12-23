@@ -1,26 +1,24 @@
-# TalentSphere — UI_UX_DESIGN_SYSTEM.md v8.0
+# TalentSphere experience: screens, states and design
 
-> **Status.** Sections 1 to 4 describe the web app as built, read from `packages/ui/src/tokens.ts` and `apps/web/src` on 2026-12-22, after the frontend was removed and rebuilt from nothing at the owner's request ([ADR-050](../engineering/DECISIONS.md#adr-050--replace-the-web-frontend-with-a-new-design-built-from-the-product-requirements)) and then restyled from the owner's reference design ([ADR-052](../engineering/DECISIONS.md#adr-052--restyle-the-web-app-from-the-owners-reference-design)). Sections 5 to 9 hold requirements; each says what is built and what is still a target.
+> **Status.** Describes the web app as built, read from `apps/web/src` and `packages/ui/src/tokens.ts` at `d26e015c` on 2026-12-22, after the frontend was replaced ([ADR-050](../engineering/DECISIONS.md#adr-050--replace-the-web-frontend-with-a-new-design-built-from-the-product-requirements)) and restyled ([ADR-052](../engineering/DECISIONS.md#adr-052--restyle-the-web-app-from-the-owners-reference-design)). It is a read of the source, not a test result. Anything required but not built says so.
 >
-> **Targets not built:** dark mode, bottom sheets, the SYNCING state, and the onboarding, skill-explorer, recruiter-search, interview, community and institution screen families. See GAP-066 in the [gap register](../governance/GAP_REGISTER.md).
+> **This document owns** routes, navigation, screen states, design and wording. Journeys are in [JOURNEY_REGISTRY.md](JOURNEY_REGISTRY.md), what is in the release is in [PRD §8](../product/PRD.md#approved-first-release-2026-12-22), API errors are in [API_CONTRACTS.md](../engineering/API_CONTRACTS.md), and how the web app is built is in [ARCHITECTURE.md](../ARCHITECTURE.md) §15.
 
-## 1. Design Intent
+## 1. Design intent
 
-TalentSphere should feel:
-- trustworthy;
-- calm;
-- intelligent without being theatrical;
-- dense enough for professionals;
-- progressive rather than overwhelming;
-- mobile-native;
-- accessible.
+TalentSphere should feel trustworthy, calm and accessible. It should be dense enough for professionals, reveal detail step by step, and work as well on a phone as on a desk.
 
 ### The idea: claim and proof
 
-The product exists because anyone can write anything in a résumé. Its one special thing is that a claim can carry the name of someone who stands behind it. That idea is drawn in two ways, and everything around them is quiet on purpose.
+Anyone can write anything in a résumé. The one special thing here is that a claim can carry the name of someone who stands behind it. That idea is drawn in two ways, and everything around them is quiet on purpose.
 
-- **The career record** (`apps/web/src/components/RecordChart.tsx`): a person's career as one picture. Each line is a slice of time, as tall as the role held then is proven (`verificationScore`, out of 100). A role only its owner vouches for is short and grey, a gap stays empty, and two rules mark what a confirmed work email (40) and a manager's reference (70) reach. The roles are listed under it as buttons with their score in text; choosing one lights up its lines and brings it in front of a role it overlaps. Every role has at least two lines, and the picture covers at least three years and is lower while nothing is proven. It stands on the candidate dashboard, on the work history page and, with made-up data that is labelled as an example (`ExampleRecord.tsx`), on the landing, sign-in and sign-up pages.
-- **The claim card** (`Claim` in `apps/web/src/components/ui/Proof.tsx`): what the person says, and set into the same card, who stands behind it. Used for work history (`EvidencePage.tsx`) and applicants (`HiringJobPage.tsx`). The proof sits beside the claim, or below it on a phone and on the hiring board.
+- **The career record** (`apps/web/src/components/RecordChart.tsx`) shows a career as one picture.
+  - Each line is a slice of time, as tall as the role held then is proven (`verificationScore`, out of 100). A role only its owner vouches for is short and grey. A gap stays empty.
+  - Two rules mark what a confirmed work email (40) and a manager's reference as well (70) reach.
+  - The roles are listed under it as buttons with their score in text. Choosing one lights up its lines and brings it in front of a role it overlaps.
+  - Every role has at least two lines. The picture covers at least three years and is lower while nothing is proven.
+  - It stands on the candidate dashboard and the work history page. On the landing, sign-in and sign-up pages it shows made-up data and says that it is an example (`ExampleRecord.tsx`).
+- **The claim card** (`Claim` in `apps/web/src/components/ui/Proof.tsx`) shows what the person says and, set into the same card, who stands behind it. It is used for work history (`EvidencePage.tsx`) and applicants (`HiringJobPage.tsx`).
 
 How far a claim is confirmed is shown by a drawn mark and by words, never by colour alone (`ProofMark`, `TIER_MEANING`):
 
@@ -31,23 +29,19 @@ How far a claim is confirmed is shown by a drawn mark and by words, never by col
 | `part` | Circle with a tick | Confirmed in part |
 | `full` | Filled circle, ticked twice | Vouched for by someone they worked with |
 
-## 2. Core Rules
+## 2. Core rules
 
-- Progressive disclosure, honest loading, actionable empty states, error recovery, consistent keyboard and focus behaviour.
-- Motion only answers something the person did. A page does not animate when it opens; the only repeating motion is the spinner on a busy button.
-- No critical information is encoded only through colour.
-- Two layers: the warm page and soft white cards on it. Records in a card are separated by a hairline, not put in cards of their own; only things to pick from (tiles) are. A choice, a message or the proof side of a claim is set back into its card with a tint.
-- One primary button in a region. On the hiring board only applicants waiting for a first review have one.
+- Motion only answers something the person did. A page does not animate when it opens. The only repeating motion is the spinner on a busy button.
+- There are two layers: the warm page and soft white cards on it. Records in a card are separated by a hairline, not put in cards of their own. Only things to pick from (tiles) are. A choice, a message or the proof side of a claim is set back into its card with a tint.
+- A region has one primary button. On the hiring board only applicants waiting for a first review have one.
 - Amber comes in small amounts: the main action, progress, the chart and the selected option. No large area is solid amber.
 - A link inside a sentence is underlined. A record's name, a link beside a heading and a quiet button are not, until they are pointed at.
 - Small facts about a record (place, type, date) are chips with an icon that says what kind of fact it is (`Meta.tsx`).
-- Sentence case everywhere. Buttons say what happens ("Publish job", not "Submit"). Errors say what went wrong and what to do.
-- No invented numbers, charts, people, photos or quotes. An account without a photo shows its initials. The landing page shows an example record and says that it is an example.
-- Dark mode is a target and is not built.
+- Nothing is invented: no numbers, charts, people, photos or quotes. An account without a photo shows its initials. A chart is drawn only from numbers the API returned, the labelled example aside, and every number in it is also in text beside it.
 
 ## 3. Design Tokens
 
-`packages/ui/src/tokens.ts` is the only source. `apps/web/src/styles/tokens.css` repeats the values as custom properties, and `tests/unit/design-token-colors.test.ts` fails when the two differ, when a colour is written anywhere else in the web app's CSS or TypeScript, or when text is set below 12px.
+`packages/ui/src/tokens.ts` is the only source. `apps/web/src/styles/tokens.css` repeats the values as custom properties. `tests/unit/design-token-colors.test.ts` fails when the two differ, when a colour is written anywhere else in the web app's CSS or TypeScript, or when text is set below 12px.
 
 ### Colour
 
@@ -70,18 +64,19 @@ Green is not used. In this product "confirmed" is ink and a tick, not a traffic 
 
 ### Type
 
-One family, Urbanist (variable weight, SIL Open Font License, served from `apps/web/public/fonts`). Page titles and figures are large and light; labels are small and heavier. Body text is 15.5px, secondary text 14px, small facts 12.5px, page titles up to 30px and figures 34px; the landing headline goes up to 64px. Field text stays at 16px or more below 1024px, because phones zoom into smaller fields. Line length is capped for reading.
+One family, Urbanist (variable weight, SIL Open Font License, served from `apps/web/public/fonts`). Page titles and figures are large and light; labels are small and heavier. Body text is 15.5px, secondary text 14px, small facts 12.5px, page titles up to 30px and figures 34px. The landing headline goes up to 64px. Field text stays at 16px or more below 1024px, because phones zoom into smaller fields. Line length is capped for reading.
 
 ### Space, shape, layers and motion
 
 - Space: 4, 8, 16, 24, 32, 48 and 72px.
 - Corners: 10px on fields, 14px on what is set into a card, 20px on cards and dialogs (`radius.control`, `radius.item`, `radius.panel`). Buttons, chips, counts and the navigation are pills (`radius.pill`); icon buttons are circles.
 - Layers: tabs, header, menu, dialog, palette, skip link (`zIndex`).
-- Motion: 120ms and 200ms; `prefers-reduced-motion` removes both (`styles/base.css`).
+- Widths: 640, 768, 1024 and 1280px (`breakpoints`). The styles also change at 1200px, which has no token.
+- Motion: 120ms and 200ms. `prefers-reduced-motion` removes both (`styles/base.css`).
 
-## 4. Component Architecture
+## 4. Components and layouts
 
-Promotion rule: a component stays feature-local until a second meaningful reuse.
+A component stays with its page until a second real use.
 
 | File in `apps/web/src/components/ui` | What it holds |
 | --- | --- |
@@ -90,154 +85,209 @@ Promotion rule: a component stays feature-local until a second meaningful reuse.
 | `Field.tsx` | Label, control, hint and error, tied together for screen readers |
 | `Feedback.tsx` | Notices, loading, empty and failed-to-load states. `Notice` with `takeFocus` moves focus to the message |
 | `Modal.tsx` | Dialog with focus trap, Escape and focus return. With `dirty`, closing asks before discarding what was typed |
-| `ConfirmDialog.tsx` | The question asked before an action that cannot be undone |
+| `ConfirmDialog.tsx` | The question asked before an important action |
 | `Proof.tsx` | `Claim`, `ProofMark` and the words for each level |
-| `Status.tsx` | One word per application or job status, the same on both sides; an offer is flagged in yellow because it waits on the candidate |
+| `Status.tsx` | One word per application or job status, the same on both sides. An offer is flagged in yellow because it waits on the candidate |
 | `Stages.tsx` | `StageTrack`, one application's journey, and `StageCounts`, how many applicants stand at each stage, with a line for each (in proportion when a stage holds more than 30) |
 | `Meta.tsx` | Small facts under a record, each a chip with its icon |
 | `Avatar.tsx` | Initials in a circle for a person, a rounded square for a company; always beside the name and hidden from screen readers |
 | `Icons.tsx` | The icons used by navigation, controls and small facts; none is decorative |
 
+| Shared part in `apps/web/src/components` | What it does |
+| --- | --- |
+| `Layout.tsx`, `navigation.ts`, `CommandPalette.tsx` | The frame, the destinations for each role, and "Go to page" |
+| `NextMove.tsx` | The next step on the dashboard |
+| `ConversationList.tsx`, `ReportButton.tsx` | The list of conversations; the report dialog for a job or a message |
+| `SessionErrorNotice.tsx`, `DurabilityNotice.tsx`, `RouteErrorBoundary.tsx` | A failed session check; data the API says it does not keep; a page that crashed |
+| `SkillsSection.tsx`, `CredentialsSection.tsx`, `ChangePasswordForm.tsx`, `SignOutOtherDevices.tsx` | Parts of the profile page |
+| `ResumeFiles.tsx`, `PaidPlans.tsx`, `AuthFrame.tsx` | Résumé uploads; paid plans when checkout is enabled; the frame of the sign-in pages |
+
+Four hooks are shared (`apps/web/src/hooks`). `useAction` tracks busy state for each action, so a second click on one in flight is ignored and other rows stay usable. `useUnsavedChanges` asks before typed input is lost (§7). `useMediaQuery` loads content only where it is shown. `usePageMeta` sets the page title and description.
+
+Styles are plain CSS in `apps/web/src/styles`: `tokens.css` (values), `base.css` (elements), `shell.css` (the frame and navigation), `ui.css` (shared components) and `pages.css` (what only one page needs).
+
 ### How the main screens are laid out
 
 | Screen | Layout |
 | --- | --- |
-| Dashboard | A narrow column with what to do (`NextMove.tsx`: the first open step is open and carries the button, the rest stay in a short list). Beside it one card with the figures and the picture that matters to the role: the career record for a candidate, applicants by stage for a hiring team. Recent applications or open jobs follow |
-| Work history | The career record, then a claim card for each role |
-| Applicants for a job | From 1200px a board with a column for each active stage; below that the stages follow one another, with their cards side by side from 640px, and empty ones are left out. Hired and closed applicants are a list behind a filter. An application's note and evidence open in a dialog |
+| Dashboard | A narrow column with the next step: the first open step is open and carries the button, the rest stay in a short list. Beside it one card with the figures and the picture that matters to the role: the career record for a candidate, applicants by stage for a hiring team. Recent applications or open jobs follow |
+| Work history | The career record, then a claim card for each role. The proof sits beside the claim from 768px and below it on narrower screens |
+| Applicants for a job | From 1200px a board with a column for each active stage. Below that the stages follow one another, with their cards side by side from 640px, and empty ones are left out. The proof is always below the claim. Hired and closed applicants are a list behind a filter. An application's note and evidence open in a dialog |
 | Jobs | From 1024px the filters stay beside the list; below that they sit above it |
 | Applications | One row per application: company and dates, what the status means with the named stages, and what can be done |
-| Messages | From 1024px a list of conversations beside the open one; below that, one at a time. Switching clears the last conversation and its draft at once (`ConversationPage.tsx`). Their messages are on the left, yours on the right |
+| Messages | From 1024px a list of conversations beside the open one; below that, one at a time. Switching clears the last conversation and its draft at once. Their messages are on the left, yours on the right |
 | Landing | The promise, then one card where the steps that prove a role change the example record |
 | Sign-in, sign-up | The form; from 1024px the example record beside it |
 | Courses, challenges, projects | Tiles. Records to be read or compared (jobs, applications, notifications) stay in rows |
 | Forms | From 1024px short fields share a line; long text and buttons take the whole width |
+| Dialogs | Below 640px a sheet at the bottom of the screen. From 640px a centred panel |
 
-A chart is drawn only from numbers the API returned (the labelled example aside), and every number in it is also in text beside it.
+Every page must work at 320px, and at 200% text size, without sideways scrolling (`tests/e2e/responsive.spec.ts`, `tests/e2e/accessibility.spec.ts`).
 
-Two shared hooks in `apps/web/src/hooks`: `useAction` tracks busy state per action, so a second click on one in flight is ignored and other rows stay usable; `useUnsavedChanges` asks before a reload, a closed tab or a followed link discards typed input (the browser's Back button is not covered). Buttons, icon buttons and segmented controls have a pressed (`:active`) style (`styles/ui.css`).
+## 5. Routes and screens
 
-Styles are plain CSS in `apps/web/src/styles`: `tokens.css` (values), `base.css` (elements), `shell.css` (the frame and navigation), `ui.css` (shared components) and `pages.css` (what only one page needs).
+`App.tsx` holds 35 routes inside one `Layout`: 12 public, 22 behind `RequireAuth`, and one catch-all. `RequireAuth` checks only that the browser has a signed-in marker, which holds no secret, and sends everyone else to `/login?return=<address>`. No route has a role guard. `/hiring`, `/moderation` and `/admin` check the role inside the page. **What a page shows is a convenience. The API decides access on every call.**
 
-## 5. Canonical States
+Release follows PRD §8. "Outside" means that the feature has no release decision. "Support" means a page the release needs that has no feature of its own.
 
-This is the required vocabulary; not every screen has been checked against every state. `SYNCING` is not built, because nothing is changed offline. `OFFLINE` is a bar under the header (`Layout.tsx`); `RESTRICTED` limits navigation to the dashboard and profile (`navigation.ts`).
+| Path | Page | Who can open it | Purpose | Release |
+| --- | --- | --- | --- | --- |
+| `/` | `LandingPage` | Everyone | Explain the product, lead to sign-up and jobs | GA (F-02) |
+| `/login`, `/signup` | `LoginPage`, `SignUpPage` | Everyone | Sign in, then go to the return address or the dashboard. Create a candidate or recruiter account (`?role=recruiter`) | GA (F-01) |
+| `/forgot-password`, `/reset-password` | `ForgotPasswordPage`, `ResetPasswordPage` | Everyone; the second needs the emailed link | Set a new password | GA (F-01) |
+| `/checkout` | `CheckoutPage` | Everyone | Pricing. Paid plans show only when checkout is enabled | Support (ADR-027) |
+| `/privacy`, `/terms` | `PrivacyPage`, `TermsPage` | Everyone | Legal text, still a draft (T-002) | Support |
+| `/jobs` | `JobsPage` | Everyone | Search and filter published jobs | GA (F-04) |
+| `/jobs/:id` | `JobDetailPage` | Everyone; applying needs an unrestricted candidate account | Read a job, see the match, apply, report it | GA (F-25, F-36) |
+| `/reference/:id` | `ReferencePage` | Whoever holds the emailed token (in the `#token=` fragment) | A referee answers a request | GA (F-94) |
+| `/verify/:hash` | `VerifyPage` | Everyone | Check a proof or a certificate | GA for evidence proofs (F-96), NEXT for certificates (F-52) |
+| `/dashboard` | `DashboardPage` | Signed in; different for candidate, hiring and restricted accounts | Next step and current figures | GA (F-03) |
+| `/applications` | `ApplicationsPage` | Signed in; written for candidates | Track, withdraw, accept or decline | GA (F-04, F-06) |
+| `/evidence` | `EvidencePage` | Signed in | "Work history": roles and their proof | GA (F-94) |
+| `/resumes` | `ResumesPage` | Signed in | Create, edit and upload résumés | GA (F-13) |
+| `/profile` | `ProfilePage` | Signed in; a restricted account sees sign-in, export and delete only | Profile, skills, credentials, password, export, delete | GA (F-12, F-15, F-84) |
+| `/settings` | `SettingsPage` | Signed in | Who can see and reach this person | GA (F-15, F-60) |
+| `/messages`, `/messages/:id` | `MessagesPage`, `ConversationPage` | Signed in; participants only | Applicant and hiring team talk | GA (F-10) |
+| `/notifications` | `NotificationsPage` | Signed in | In-app notices | GA (F-14) |
+| `/hiring` | `HiringPage` | Signed in; other accounts see a notice | Company set-up, job posts and their status | GA (F-05, F-56) |
+| `/hiring/jobs/:id` | `HiringJobPage` | Signed in; members who may review | Applicants by stage, decisions, first message | GA (F-06) |
+| `/reports` | `ReportsPage` | Signed in, restricted accounts included | Own reports, decisions about this account or its content, appeals | GA (F-24) |
+| `/moderation` | `ModerationPage` | Signed in; content for moderators and platform admins | Decide reports and appeals | GA (F-24) |
+| `/admin` | `AdminPage` | Signed in; content for platform admins | Users, system health, maintenance, audit log | GA (F-17) |
+| `/import` | `ImportPage` | Signed in; linked from Work history | Import a profile file | NEXT (F-112) |
+| `/career` | `CareerPage` | Signed in; linked from the profile | Readiness check | NEXT (F-91) |
+| `/goal` | `GoalPage` | Signed in; linked from the dashboard and the profile | Career goal and the skills postings ask for | Outside (F-95) |
+| `/learning`, `/learning/:id` | `LearningPage`, `CoursePage` | Signed in, by address only | Courses and lessons | NEXT (F-07) |
+| `/assessments` | `AssessmentsPage` | Signed in, by address only | "Challenges" | NEXT (F-08) |
+| `/portfolio` | `PortfolioPage` | Signed in, by address only | Projects | NEXT (ADR-051) |
+| `/network` | `NetworkPage` | Signed in, by address only | Connections | NEXT (F-09) |
+| `*` | `NotFoundPage` | Everyone | Unknown address | Support |
 
-```text
-IDLE
-HOVER
-FOCUS
-PRESSED
-LOADING
-SUCCESS
-ERROR
-EMPTY
-DISABLED
-VALIDATION
-PARTIAL
-OFFLINE
-SYNCING
-PERMISSION_DENIED
-RESTRICTED
-```
+**Reporting.** A signed-in person can report a job from its page and a message from its conversation. A job's own hiring team does not get the button. A moderator sees the reported message and who sent it, not the rest of the conversation, and only when the person who reported it received it. The report dialog says so.
 
-Domain lifecycle:
-`PENDING`, `PROCESSING`, `VERIFIED`, `REJECTED`, `EXPIRED`, `REVOKED`, `DISPUTED`, `ARCHIVED`.
+## 6. Navigation
 
-## 6. Micro-Interaction Contract
+`destinationsFor` in `navigation.ts` decides what each person sees, and `Layout.tsx` places it.
 
-```text
-Trigger
-→ User action
-→ State change
-→ Immediate feedback
-→ Result
-→ Next best action
-```
-
-Define interaction behavior for:
-- save/bookmark;
-- autosave;
-- upload/processing;
-- assessment timer/submission;
-- streaming AI;
-- application submission;
-- matching explanation;
-- messaging;
-- notification;
-- offline sync;
-- destructive actions.
-
-## 7. Accessibility
-
-Target WCAG 2.2 AA. Automated checks: `tests/e2e/accessibility*.spec.ts`. No manual audit with assistive technology is recorded.
-
-Required:
-- keyboard navigation;
-- visible focus;
-- logical focus management;
-- semantic HTML;
-- labels and descriptions;
-- screen reader status messages;
-- accessible dialogs;
-- accessible tables;
-- reduced motion;
-- sufficient touch target sizing;
-- zoom/reflow support.
-
-## 8. Responsive Behavior
-
-Do not simply scale a desktop layout down.
+| Who | Main | Also | Account |
+| --- | --- | --- | --- |
+| Signed out | Jobs, Pricing | Sign in, Create account | |
+| Candidate | Dashboard, Jobs, Applications, Work history, Messages | Resumes | Profile, Settings, Reports and decisions |
+| Recruiter, hiring manager, platform admin | Dashboard, Hiring, Jobs, Messages | Resumes; Moderation and Admin for a platform admin | The same |
+| Moderator | As for a candidate, or for hiring with a hiring role | Resumes, Moderation | The same |
+| Suspended or banned account | Dashboard, Profile, Reports and decisions | Nothing | |
 
 | | Below 1024px | From 1024px |
 | --- | --- | --- |
-| Signed in | One-row top bar (60px) with the bell and a menu that lists every destination, and a tab bar at the bottom with the main ones. The tab bar is left out when the window is 480px high or less | One top bar (72px): the destinations in a centred pill, then round buttons for "Go to page" (also Ctrl K), Messages, Notifications and the account menu, which shows the person's initials. Below 1200px the brand is its mark alone |
-| Signed out | One-row top bar and menu | One top bar, with the destinations in the same pill |
+| Signed in | A top bar (60px) with the bell and a menu that lists every destination, and a tab bar at the bottom with the main ones. The tab bar is left out when the window is 480px high or less | One top bar (72px): the destinations in a centred pill, then round buttons for "Go to page", Messages, Notifications and the account menu. Below 1200px the brand is its mark alone |
+| Signed out | A top bar and a menu | One top bar with the destinations in the same pill |
 
-- The reference design shows a wide screen only. The narrow layout keeps the earlier structure in the new colours and shapes.
-- A claim card puts the proof beside the claim from 768px and below it on narrower screens; on the hiring board it is always below.
-- Every page works at 320px, and at 200% zoom, without sideways scrolling (`tests/e2e/responsive.spec.ts`).
-- The main destinations depend on the role: `destinationsFor` in `apps/web/src/components/navigation.ts`.
-- Bottom sheets remain a target; dialogs are used instead.
+- "Go to page" (Ctrl or Cmd K) finds any of the person's own destinations by name. It is F-20, which has no release decision.
+- Portfolio, Network, Learning and Challenges have no menu entry, because they are not in the first release (ADR-051). Hiding a page is not access control: it still opens by address.
+- "Only my connections" is offered as a profile visibility only to a person who already chose it (`visibilityOptions` in `apps/web/src/lib/visibility.ts`).
+- Three links in pages still lead outside the release: `/goal`, `/career` and `/import`.
+- Settings offers who can send messages. It does not show "show email" or "show activity", because only parked routes read them. Bring them back with those routes; saved values are unchanged.
 
-## 9. Core Screen Families
+## 7. Screen states
 
-- Landing
-- Auth
-- Onboarding
-- Dashboard
-- Profile
-- Evidence portfolio
-- Skill explorer
-- Goal/readiness
-- Learning catalog
-- Course player
-- Challenge/assessment
-- Job search/detail
-- Application tracker
-- Recruiter search/pipeline
-- Interview
-- Messages
-- Notifications
-- Communities
-- Institution admin
-- Admin/moderation
-- Settings/privacy
-- Career workspace
+### What every screen must do
 
-## 10. Detailed Micro-Interaction Corpus
+| State | What the person sees | Built |
+| --- | --- | --- |
+| Loading | The page heading and an announced loading message (`Loading`) | Yes, but some pages show no heading yet (GAP-307, 2) |
+| Empty, first use | What will appear here and the one action that starts it | On every J-02 screen that lists records |
+| Empty after a filter | That nothing matches, and a way to clear the filter | `/jobs` |
+| Part of the page failed | The rest stays, the failed part is named and has its own retry | `/jobs`, `/jobs/:id`, `/dashboard` |
+| Failed, can be retried | What failed, in plain words, and "Try again" (`LoadError`). Typed text is kept | On every J-02 screen |
+| Failed, cannot be retried | A final message and a way back, without "Try again" | `/jobs/:id`, `/messages/:id`, `/hiring/jobs/:id`, `/reference/:id` |
+| Not allowed | What this account cannot do, and what it can do instead. An outsider reads the same words for a private record as for a missing one | Partly (GAP-307, 3, 5, 8) |
+| Restricted account | Only the pages it may use, and the way to appeal | Navigation, dashboard, job page and profile. Not elsewhere (GAP-307, 1, 3, 4) |
+| Session ended | The sign-in page says why, then returns to the same address | Yes. Typed text is lost, except an application draft |
+| Changed by someone else | What changed, with the current value on screen | `/applications`, `/hiring/jobs/:id` |
+| Offline | One message for the whole app. No action pretends to succeed | Yes |
 
-The 100-pattern micro-interaction register is canonical in [`SSOT.md`](../SSOT.md), Appendix D. The copy that was here has been removed to keep one authority per topic.
+### The J-02 screens as built
 
-## 11. UX Acceptance
+| Screen | Empty | Error and recovery | Not allowed or not found | Session check failed | Gaps |
+| --- | --- | --- | --- | --- | --- |
+| `/jobs` | No jobs; no match for the filters | Retry. If only the "already applied" check fails, the list stays | Public | Applied labels are missing without a message | **(1)** A restricted account asks for its applications, which the API refuses, and sees "Could not check which jobs you have applied to" |
+| `/jobs/:id` | | Retry reloads the page. Match, evidence and earlier application each fail alone | Missing job: final message. The apply panel explains: signed out, hiring account, restricted, job not open | Said in the apply panel | **(2)** No page heading while loading |
+| Apply form | | Draft not loaded, draft conflict and failed save each have a message. A failed submit keeps the text | As above | As above | GAP-267 |
+| `/applications` | Yes | Retry. A failed action is shown in its dialog | Not handled | Not handled | **(3)** A hiring account reads the candidate's empty text. A restricted account sees a load error. The list does not refresh on focus |
+| `/notifications` | Yes | Retry. "Mark all" reports its result | Not handled for restricted accounts | Not handled | **(4)** Failure to mark one notice as read is silent |
+| `/messages` | One text for each side | Retry | Not handled for restricted accounts | Yes | |
+| `/messages/:id` | Yes | Retry. A failed send keeps the text. A stale list says so | One final message | Yes | |
+| `/hiring` | No company; no jobs | Retry for companies and for jobs | A notice for candidates, and one for members who cannot manage jobs | Not handled | **(5)** The candidate notice needs a ready session, so a candidate can see the company form while it loads or after it fails. **(6)** A failed skills list is silent. **(7)** The form promises immediate posting, which a deployed system refuses to everyone but platform admins (ADR-041) |
+| `/hiring/jobs/:id` | No applicants; job not open | Retry. Two teammates changing one applicant is explained | One final message | Not used | **(8)** A member of the company who may not review reads that the job "does not exist or belongs to another company" |
+| `/dashboard` | The next steps | Failed parts are named, with retry | Restricted accounts get their own content | Yes | **(9)** A hiring account in several companies sees only the first |
 
-Every major feature needs:
-- happy path;
-- loading;
-- empty;
-- error;
-- offline/reconnect where applicable;
-- permission denied;
-- destructive action safety;
-- keyboard/focus;
-- reduced-motion behavior.
+Every one of these screens has a loading state. A number in brackets is the item of GAP-307 in the [gap register](../governance/GAP_REGISTER.md) that records the fault.
+
+### Errors by status
+
+| Answer | What the web app does |
+| --- | --- |
+| 401 while signed in | Clears the marker and goes to sign-in with the return address. A wrong password at sign-in is not treated as an ended session |
+| 403, 404 | Left to the page. `/messages/:id` and `/hiring/jobs/:id` give both the same message |
+| 409 | Handled by the page: current state, or which field to change |
+| 429 | Says how long to wait when the server says so, otherwise the server's own words |
+| 5xx | A general message with the request reference. A 503 speaks for itself |
+| No answer | After 20 seconds says that the request timed out, or that TalentSphere could not be reached. Résumé uploads have 120 seconds |
+| Maintenance | A refused change shows the server's message where it failed. There is no banner for the whole site |
+
+`apiErrorFromResponse` and `requestFailureMessage` in `apps/web/src/lib/api.ts` hold these rules. A page that crashes shows the message of `RouteErrorBoundary`. A failed save or send is never repeated automatically.
+
+### Keeping what someone typed
+
+- Only the application form is saved while typing: 800 ms after an edit, and once more when the person leaves. The order rules and their limit (GAP-267) are in JOURNEY_REGISTRY, J-02.
+- `useUnsavedChanges` asks before a reload, a closed tab or a followed link on: conversation reply, settings, profile, challenge, reference, add role and reference request, and an application whose draft could not be saved. Dialogs with `dirty` ask before closing. The browser's Back button is not covered.
+- A question comes before an action with lasting effect: offer, hire, rejection and closing a job; accepting, declining and withdrawing; removing a role; submitting a reference; suspending or reactivating a user; turning maintenance on; clearing a goal; cancelling or undoing an import; declining or withdrawing a connection request; deleting a résumé file or the account.
+- **Deleting an account on the profile page is immediate** and cannot be undone. The 14-day cancellation window (ADR-024) exists in the API only; no page offers it.
+
+### Pattern IDs that code cites
+
+Comments in the code name three patterns by ID. This is what they mean here.
+
+| ID | Rule | As built |
+| --- | --- | --- |
+| M-17 | Ask once before an action with lasting effect, and never ask twice | `ConfirmDialog`. Deleting the account also needs the word DELETE and the password |
+| M-56 | Warn before typed input is lost | `useUnsavedChanges`, on the forms listed above. The Back button is not covered |
+| M-66 | A save based on an old version is refused, not written over the newer one | Only the draft API can do it, and only when the caller sends `expectedVersion` (answer 409). The web app does not send it, which is part of GAP-267. If the saved draft differs from what is on screen after a failed load, `/jobs/:id` asks which one to keep |
+
+### Offline
+
+| Surface | Read offline | Write offline | Queued | Needs the server | Kept on the device |
+| --- | --- | --- | --- | --- | --- |
+| Page frame and `/assets/` files | Yes, after an online visit, in a production build | No | No | No | The page shell, script, stylesheet and fonts |
+| Every screen's data and every action | No | No | No | Yes | Nothing. The service worker never stores `/api` answers |
+| Sign-in marker | Yes | No | No | Yes, for every permission | `talentsphere_user` in localStorage, and the reason a session ended in sessionStorage (`talentsphere_session_ended`) |
+
+`Layout` shows "You are offline. Pages and changes will not load or save until you reconnect." After reconnecting it says so for six seconds. The session is checked again; pages do not reload their data by themselves.
+
+## 8. Accessibility
+
+The target is WCAG 2.2 AA. What is tested, what is not, and the manual script are in [TESTING.md](../quality/TESTING.md). Nobody has yet used the product with a screen reader, so conformance is not claimed.
+
+Beyond the standard, every screen must:
+
+- have one `h1`, and headings that do not skip a level;
+- announce the new page's title after navigation (`route-announcer` in `Layout.tsx`);
+- give focus to a dialog when it opens and return it when it closes;
+- move focus to the message when the control that had focus goes away;
+- move focus to the first wrong field when a form is refused;
+- keep focus on a button while its request runs;
+- announce success and failure, and interrupt only for an error that blocks the person;
+- keep the focused control visible beside the fixed bars, and stay readable with the text spacing of WCAG 1.4.12 (neither is tested yet).
+
+## 9. Wording
+
+1. Use sentence case, and one word for one thing: Work history, Job, Application, Applicant, Offer, Message, Conversation, Notification, Sign in, Sign out, Create account.
+2. A button says what happens: "Publish job", not "Submit".
+3. An error says what went wrong and what to do. It never shows a rule code or a provider's text.
+4. A confirmation names the thing and the effect. If it cannot be undone, it says so.
+5. Say how something is proven. Do not write "verified" without saying by whom or how.
+6. Promise only what the deployed product does for the person reading.
+
+## 10. Not built
+
+Dark mode; offline changes and sync; and screens for onboarding, recruiter search, interviews, scorecards, communities, institutions, adding a team member and editing a company. This list gives none of them a release. That is decided in PRD §8. Remaining design gaps are in GAP-066 in the [gap register](../governance/GAP_REGISTER.md).

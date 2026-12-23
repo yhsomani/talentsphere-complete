@@ -19,7 +19,7 @@ This file owns product intent. Each other subject has one owning document, liste
 | Product requirements and release scope | [`product/PRD.md`](product/PRD.md) (§8 for release scope) | Technical design |
 | Features: identity and current status | [`registries/FEATURE_REGISTRY.md`](registries/FEATURE_REGISTRY.md); detailed intent in §9 here | Release membership |
 | Business rules, state machines | [`registries/BUSINESS_RULE_REGISTRY.md`](registries/BUSINESS_RULE_REGISTRY.md) | Whether a rule is enforced |
-| User journeys and screens | [`experience/JOURNEY_REGISTRY.md`](experience/JOURNEY_REGISTRY.md), [`experience/APP_FLOW.md`](experience/APP_FLOW.md) | — |
+| User journeys and screens | [`experience/JOURNEY_REGISTRY.md`](experience/JOURNEY_REGISTRY.md); screens in [`experience/UI_UX_DESIGN_SYSTEM.md`](experience/UI_UX_DESIGN_SYSTEM.md) | — |
 | UI and UX design | [`experience/UI_UX_DESIGN_SYSTEM.md`](experience/UI_UX_DESIGN_SYSTEM.md); micro-interactions in Appendix D here | — |
 | Architecture as built | [`ARCHITECTURE.md`](ARCHITECTURE.md) | The original intent, which is in §12 here |
 | Architecture decisions | [`engineering/DECISIONS.md`](engineering/DECISIONS.md) (ADR-015 onward) | — |

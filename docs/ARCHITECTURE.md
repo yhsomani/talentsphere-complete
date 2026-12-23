@@ -268,28 +268,25 @@ development and tests. `GET /api/v1/feature-flags` reports their effective state
 
 ## 15. Frontend architecture
 
-`main.tsx` mounts React; `App.tsx` uses BrowserRouter and a shared Layout. Public
-pages and authenticated workspaces are listed in
-[APP_FLOW.md](experience/APP_FLOW.md). Guards check the non-secret signed-in marker
-for UX; API authorization remains authoritative. State uses React hooks and
-SessionContext, not TanStack Query/Redux. The interface was rebuilt on
-2026-12-22 (ADR-050, restyled by ADR-052): plain CSS in `apps/web/src/styles`, values from
-`packages/ui/src/tokens.ts`, shared components in `apps/web/src/components/ui`; the
-design is described in [UI_UX_DESIGN_SYSTEM.md](experience/UI_UX_DESIGN_SYSTEM.md).
+`apps/web` is one React 19 single-page app built by Vite. `main.tsx` mounts it and `App.tsx` holds every route inside one `Layout`. Routes, screen states and design are in [UI_UX_DESIGN_SYSTEM.md](experience/UI_UX_DESIGN_SYSTEM.md).
 
-`apiFetch` sends the session cookie (`credentials: 'same-origin'`) and clears the marker and redirects on a 401 while
-signed in; 403 retains the session. Login handles bad credentials separately.
-`apiJson` adds a default 20-second timeout, JSON/error parsing, throttle timing and
-server-error masking. `RouteErrorBoundary` handles render failures.
+**Folders in `src`.** `pages/` has one component for each route. `components/ui/` has the shared controls, `components/` the layout, navigation and parts used by several pages. `hooks/` has the four shared hooks. `lib/` has the API client, the session, formatting and copies of domain rules. `styles/` has plain CSS; `tokens.css` repeats `packages/ui/src/tokens.ts`, and `tests/unit/design-token-colors.test.ts` fails when a token differs.
 
-The PWA manifest and `pwa.ts` report capabilities. Production builds register
-`apps/web/public/sw.js` (GAP-065): pages are network first with the cached app
-shell as the offline fallback, hashed `/assets/` are cached on first use, and
-`/api` is never cached. `tests/e2e/offline-shell.spec.ts` reloads offline into the
-shell. There is still no offline mutation or sync: changes need the network.
-`apiJson` adds the request id to a masked 5xx message (GAP-063), and a shared
-notice below the page reports responses labelled ephemeral (GAP-060). Design/accessibility targets
-remain distinct from measured browser conformance.
+**State.** `SessionContext` is the only shared state: status (`anonymous`, `loading`, `ready`, `error`), user, profile, memberships, `isRecruiter` and `isRestricted`, from `GET /api/v1/auth/session`. Each page loads its own data. There is no query cache, TanStack Query or Redux. Job filters and the chosen company are kept in the address.
+
+**Session.** The session is an httpOnly cookie (ADR-019). The browser keeps only a marker without a secret (`talentsphere_user` in localStorage), which `RequireAuth` reads to choose between the page and `/login?return=`. The API decides on every request. The session is read again when the marker changes in another tab and when the connection returns.
+
+**API calls.** `apiFetch` sends the cookie and the `X-TalentSphere-CSRF` header. On a 401, if the browser held the marker, it stores the reason, clears the marker and goes to sign-in. A 403 is left to the page. `apiJson` adds a 20-second limit unless the caller passes its own signal, reads errors into `ApiError`, words a 429 from `Retry-After`, keeps the message of a 503, and replaces the details of other 5xx answers with a general message and the request reference (GAP-063). Sign-in, sign-up, sign-out and the reference page call `fetch` directly. `createStableKeyer` reuses one idempotency key when a request is sent again: a message, a team's first message, a checkout, a new role or a reference request.
+
+**Refresh.** An open conversation asks for new messages every 15 seconds while visible, and on focus. The conversation list refreshes on focus, and the unread count on navigation, on focus and after a change. Other pages load once.
+
+**Copied rules.** `APPLICATION_TRANSITIONS` and `JOB_TRANSITIONS` in `lib/types.ts` repeat domain rules so that pages offer valid actions; `tests/unit/web-domain-mirrors.test.ts` compares them. The file rule in `ResumeFiles.tsx` and the sign-up rule in `SignUpPage.tsx` are also copies, and no test compares those.
+
+**Offline.** Production builds register `public/sw.js` (GAP-065). Pages come from the network first, with the saved shell as fallback; `/assets/` files are cached, and `refreshShell` deletes those that the shell no longer names. `/api` is never cached and nothing is queued. `tests/e2e/offline-shell.spec.ts` reloads offline into the shell.
+
+**Bundle.** All pages are in one script and one stylesheet, by the owner's choice of 2026-12-14 (GAP-278). `refreshShell` depends on that. No size limit is ratified; a build on 2026-12-22 measured 518 KB of script (153 KB gzipped) and 46 KB of styles (10 KB gzipped). `tests/e2e/performance.spec.ts` guards only against gross slowness and layout shift.
+
+**Failures.** `RouteErrorBoundary` catches a page that fails to render, `LoadError` shows a failed load with "Try again", `SessionErrorNotice` covers a failed session check, and `DurabilityNotice` reports answers that the API marked as not stored (GAP-060).
 
 **The web app imports no contract types.** `apps/web/src` imports nothing from `packages/contracts` or `packages/domain`; response types are written again in `apps/web/src/lib/types.ts`. The compiler therefore does not catch a contract change that breaks the browser. Check web callers by hand and rely on the browser tests.
 
