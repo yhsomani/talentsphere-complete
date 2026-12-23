@@ -3666,7 +3666,6 @@ export async function buildApp(
         userId: session.userId,
         subscriptionId: result.subscription.id,
         planTier: result.subscription.planTier,
-        amountCents: result.invoice.amountCents,
       },
       enqueuedAt: new Date().toISOString(),
     });

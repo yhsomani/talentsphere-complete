@@ -116,6 +116,12 @@ describe('Career Trajectory Analysis Integration (F-152, F-85, BR-157..BR-163)',
       expect(data.transition.salaryDelta).toBe(28000);
       expect(data.transition.timeInRoleMonths).toBe(26);
       expect(data.transition.consentFlag).toBe(true);
+
+      const { jobs } = (
+        await app.inject({ method: 'GET', url: '/api/v1/internal/worker-jobs' })
+      ).json();
+      const recorded = jobs.find((j: any) => j.type === 'career.transition_recorded');
+      expect(Object.keys(recorded.payload).sort()).toEqual(['transitionId', 'userId']);
     });
 
     it('rejects recording when consentFlag is false (BR-157: policy violation, 422)', async () => {

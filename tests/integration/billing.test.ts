@@ -295,6 +295,9 @@ describe('Billing, Subscriptions & Monetization Integration (F-16, Section 64, W
     expect(jobTypes).toContain('billing.subscription.created');
     expect(jobTypes).toContain('billing.subscription.cancelled');
     expect(jobTypes).toContain('billing.webhook.received');
+    // What somebody paid is in their invoice, not in the job.
+    const created = workerBody.jobs.find((j: any) => j.type === 'billing.subscription.created');
+    expect(Object.keys(created.payload).sort()).toEqual(['planTier', 'subscriptionId', 'userId']);
   });
 });
 

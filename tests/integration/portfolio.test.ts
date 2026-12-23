@@ -200,6 +200,12 @@ describe('Portfolio Showcase Integration (F-26)', () => {
       .json()
       .jobs.filter((j: any) => j.type === 'portfolio.project.created');
     expect(createdJobs.length).toBeGreaterThanOrEqual(4);
+    // The job names the project by its id. Its title is what the person wrote.
+    expect(createdJobs.at(-1).payload).toEqual({
+      userId: expect.any(String),
+      projectId: privateProjectId,
+      visibility: 'private',
+    });
   });
 
   it('allows owner to list all projects regardless of visibility', async () => {
