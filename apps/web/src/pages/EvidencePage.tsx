@@ -873,6 +873,7 @@ export const EvidencePage: React.FC = () => {
           )}
           <Input
             id="company-name"
+            maxLength={150}
             {...invalid('company-name', addInvalid, 'add-error')}
             label="Company"
             required
@@ -883,6 +884,7 @@ export const EvidencePage: React.FC = () => {
           />
           <Input
             id="job-title"
+            maxLength={150}
             {...invalid('job-title', addInvalid, 'add-error')}
             label="Job title"
             required
@@ -969,6 +971,7 @@ export const EvidencePage: React.FC = () => {
           )}
           <Input
             id="ref-name"
+            maxLength={150}
             {...invalid('ref-name', refInvalid, 'ref-error')}
             label="Their full name"
             required

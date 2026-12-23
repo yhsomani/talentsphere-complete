@@ -152,6 +152,7 @@ export const SignUpPage: React.FC = () => {
           </fieldset>
           <Input
             id="signup-name"
+            maxLength={120}
             label="Full name"
             autoComplete="name"
             required
