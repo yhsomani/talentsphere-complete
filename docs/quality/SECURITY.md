@@ -43,6 +43,7 @@ Added by commit `c169542` (2026-12-22):
 | Candidate-facing application data | The data export and the candidate's transition response omit the hiring team's `rejectionReason` | `packages/domain/src/applications.ts` (`applicationForCandidate`) | See the open residuals below |
 | Skill verification source | A client can claim only `self_attestation` | `packages/contracts/src/index.ts` (`RegisterSkillFreshnessInputSchema`, `ReverifySkillInputSchema`) | None recorded |
 | Finished jobs | The hourly privacy sweep purges finished jobs older than 7 days, which can hold a reset token or work-email code | `server.ts` (`runRetentionPurge`, `JOB_RETENTION_MS`) | The sweep does not run when `NODE_ENV` is `test` |
+| Search text | A search stores neither its words nor the account in the job queue, only the kind of result and the count. Search history is a separate feature, off when deployed (ADR-042) | `apps/api/src/search-routes.ts` (`search.queried`) | None recorded |
 
 ### Open residuals (2026-12-22)
 

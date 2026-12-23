@@ -53,7 +53,34 @@ describe('Background job observability', () => {
     expect(dispatched!.status).toBe('queued');
     expect(dispatched!.attempts).toBe(0);
     expect(dispatched!.enqueuedAt).toBeTruthy();
-    expect(dispatched!.payload.query).toBe('typescript');
+    expect(dispatched!.payload.entityType).toBe('all');
+  });
+
+  it('keeps neither the words of a search nor who searched', async () => {
+    const registered = await app.inject({
+      method: 'POST',
+      url: '/api/v1/auth/register',
+      payload: {
+        email: 'searcher@job-observability.example',
+        password: 'Password123!Secure',
+        fullName: 'Sasha Searcher',
+        role: 'candidate',
+      },
+    });
+    const { token, user } = registered.json();
+    await app.inject({
+      method: 'GET',
+      url: '/api/v1/search?query=Private%20Person&type=profiles',
+      headers: { authorization: `Bearer ${token}` },
+    });
+
+    const jobs = (await app.inject({ method: 'GET', url: '/api/v1/internal/worker-jobs' })).json()
+      .jobs as Array<{ type: string }>;
+    const searches = JSON.stringify(jobs.filter((j) => j.type === 'search.queried'));
+
+    expect(searches).toContain('profiles');
+    expect(searches).not.toContain('Private Person');
+    expect(searches).not.toContain(user.id);
   });
 
   it('reports queue health truthfully under memory mode', async () => {

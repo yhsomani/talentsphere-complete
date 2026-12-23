@@ -315,11 +315,11 @@ export function registerSearchRoutes(app: FastifyInstance, deps: SearchRouteDeps
       searchHistoryByUserId.set(session.userId, userHistory);
     }
 
+    // Neither the words nor the person: a job is stored for days, and a search
+    // can name someone. Search history is a feature of its own (GAP-040).
     await dispatchJob({
       type: 'search.queried',
       payload: {
-        userId: viewerId || 'anonymous',
-        query,
         entityType: type,
         resultCount: slicedResults.length,
       },
