@@ -196,6 +196,23 @@ describe('First-release rules', () => {
       ]);
     });
   });
+  it('drops the email of an earlier code that still waits to be sent', async () => {
+    const c = await reg();
+    const wh = await role(c.token);
+    const ask = () =>
+      call('POST', `/api/v1/candidates/work-history/${wh}/verify-email`, c.token, {
+        corporateEmail: 'again@acmerules.io',
+      });
+    expect((await ask()).status).toBe(202);
+    await at(61_000, async () => expect((await ask()).status).toBe(202));
+    const jobs = (await call('GET', '/api/v1/internal/worker-jobs')).body.jobs.filter(
+      (j: any) => j.payload.workHistoryId === wh
+    );
+    expect(jobs.map((j: any) => [j.status, 'code' in j.payload])).toEqual([
+      ['canceled', false],
+      ['queued', true],
+    ]);
+  });
   it('refuses a password reset link after 30 minutes', async () => {
     const c = await reg();
     await call('POST', '/api/v1/auth/password-reset/request', undefined, { email: c.user.email });

@@ -13,13 +13,21 @@ describeEmailProviderContract('brevo (simulated transport)', {
     const fetchImpl: typeof fetch =
       kind === 'network'
         ? ((async () => {
-            throw new Error(sampleEmail.text);
+            throw new Error(sampleEmail.text, { cause: { code: 'ECONNREFUSED' } });
           }) as typeof fetch)
-        : kind === 'timeout'
+        : kind === 'lost_answer'
           ? ((async () => {
-              throw Object.assign(new Error('x'), { name: 'TimeoutError' });
+              throw new Error(sampleEmail.text, { cause: { code: 'UND_ERR_SOCKET' } });
             }) as typeof fetch)
-          : respond({ auth: 401, rate_limit: 429, server: 503, rejected: 400 }[kind]);
+          : kind === 'timeout'
+            ? ((async () => {
+                throw Object.assign(new Error('x'), { name: 'TimeoutError' });
+              }) as typeof fetch)
+            : respond(
+                { auth: 401, rate_limit: 429, server: 503, rejected: 400, gateway_timeout: 504 }[
+                  kind
+                ]
+              );
     return createBrevoProvider({ ...opts, fetchImpl });
   },
 });

@@ -86,9 +86,10 @@ const currentApplication = (applications: Application[], jobId: string): Applica
 /** Your own details that load beside the job, by the name a failure gives them. */
 type Panel = 'whether you have applied' | 'your evidence' | 'how your skills match';
 
-/** "a", "a and b", "a, b and c". */
+/** The server refuses these with an application. */
 const cannotAttach = (item: EvidenceItem) => item.status === 'revoked' || item.status === 'expired';
 
+/** "a", "a and b", "a, b and c". */
 const listOf = (items: string[]) =>
   items.length < 2 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
 
@@ -260,8 +261,8 @@ export const JobDetailPage: React.FC = () => {
   // write when it overlaps the save already in flight.
   const draftSaving = useRef(false);
   const draftPending = useRef<{ jobId: string; body: string } | null>(null);
-  // The server refuses these. One that a draft already holds stays in the list,
-  // so that it can be taken out, and does not vanish under the person's hands.
+  // Evidence that cannot be sent stays in the list when the draft already holds
+  // it, so that it can be taken out, and does not vanish under the person's hands.
   const offeredEvidence = evidence.filter(
     (item) => !cannotAttach(item) || attached.includes(item.id) || takenOut.includes(item.id)
   );

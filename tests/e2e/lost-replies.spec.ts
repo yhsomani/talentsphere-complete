@@ -82,6 +82,9 @@ test.describe('Posting a job when a reply is lost', () => {
     await fillJob(page, 'Connection dropped');
     await page.getByTestId('job-submit').click();
     await expect(page.getByTestId('job-form-error')).toContainText('Could not reach TalentSphere');
+    // It may be saved with these details, so they cannot be changed now.
+    await expect(page.getByTestId('job-form-error')).toContainText('locked until we can check');
+    await expect(page.getByTestId('job-title')).toBeDisabled();
 
     // Still offline: nobody can tell, so nothing is sent.
     await page.getByTestId('job-submit').click();

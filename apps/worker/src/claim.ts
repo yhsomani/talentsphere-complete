@@ -53,6 +53,8 @@ export interface ClaimCycleOptions {
   leaseMs?: number;
   handlerTimeoutMs?: number;
   maxAttempts?: number;
+  /** Kinds that may be tried more often, also after their worker stopped mid-run. */
+  maxAttemptsByKind?: Readonly<Record<string, number>>;
   /** Base backoff; actual delay is base * 2^(attempts-1), capped, ±20% jitter. */
   backoffMs?: number;
   batchSize?: number;
@@ -141,6 +143,7 @@ export async function runClaimCycle(options: ClaimCycleOptions): Promise<ClaimCy
     leaseMs = 60_000,
     handlerTimeoutMs = DEFAULT_HANDLER_TIMEOUT_MS,
     maxAttempts = 3,
+    maxAttemptsByKind,
     backoffMs = 1_000,
     batchSize = 10,
     ackRetryDelaysMs = [250, 1_000, 3_000, 10_000],
@@ -171,7 +174,12 @@ export async function runClaimCycle(options: ClaimCycleOptions): Promise<ClaimCy
   // before the claim: conservative (it also counts the round trip) and immune
   // to clock skew between worker and database.
   const claimStartedAt = now();
-  const claimed = await store.claim({ limit: safeBatch, leaseMs, maxAttempts });
+  const claimed = await store.claim({
+    limit: safeBatch,
+    leaseMs,
+    maxAttempts,
+    maxAttemptsByKind,
+  });
   result.claimed = claimed.length;
 
   for (const record of claimed) {

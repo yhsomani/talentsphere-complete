@@ -126,4 +126,29 @@ describe('background_jobs attempts fencing (pg)', () => {
     expect(record.lastError).toMatch(/lease expired after 3 attempts/);
     expect(record.payload).toEqual({ to: 'a@example.com' });
   });
+
+  it('lets a kind with its own limit go on after its lease expired, and no other', async () => {
+    await pool.query(
+      "UPDATE public.background_jobs SET status = 'canceled' WHERE status IN ('queued', 'running')"
+    );
+    const patient = (await store.enqueue({ kind: 'fence.patient', payload: { token: 's' } })).job;
+    const plain = (await store.enqueue({ kind: 'fence.plain', payload: {} })).job;
+    const claim = async () => {
+      const claimed = await store.claim({
+        limit: 2,
+        leaseMs: 1,
+        maxAttempts: 2,
+        maxAttemptsByKind: { 'fence.patient': 4 },
+      });
+      await new Promise((r) => setTimeout(r, 25));
+      return claimed.map((j) => j.id).sort();
+    };
+    const both = [patient.id, plain.id].sort();
+    expect([await claim(), await claim()]).toEqual([both, both]);
+    expect([await claim(), await claim()]).toEqual([[patient.id], [patient.id]]);
+    expect(await claim()).toEqual([]);
+    const all = await store.list();
+    expect(all.find((j) => j.id === patient.id)).toMatchObject({ status: 'dead', attempts: 4 });
+    expect(all.find((j) => j.id === plain.id)).toMatchObject({ status: 'dead', attempts: 2 });
+  });
 });

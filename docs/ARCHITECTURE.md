@@ -163,7 +163,7 @@ The relative order of steps 3 and 4 follows hook registration and was not tested
 | --- | --- |
 | Database lost | `/ready` answers 503. If the lock connection is lost, every request answers 503 and the process exits for a restart |
 | Worker stopped | Requests still succeed. Jobs wait in the queue. Admin diagnostics report the queue as degraded after 45 seconds without a heartbeat |
-| Brevo unavailable | The job retries for about 6 minutes (work-email code), 15 minutes (password reset) or 9 hours (reference request), then becomes `dead`. After a timeout it gives up at the fifth attempt, because the email may have gone out |
+| Brevo unavailable | The job retries for about 6 minutes (work-email code), 15 minutes (password reset) or 9 hours (reference request), then becomes `dead`. After a timeout or a lost answer it gives up at the fifth attempt, because the email may have gone out |
 | Database lost after an email was sent | The worker tries to record the success until the lease ends. After that the email is sent once more |
 | Pwned Passwords slow or down | After 2 seconds the password is allowed, and a warning is logged |
 | Stripe not configured | Stripe routes answer 503 |

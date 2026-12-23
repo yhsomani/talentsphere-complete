@@ -23,6 +23,9 @@ import type { Storage } from './storage/index.js';
 import { attachmentDisposition, type ObjectStore } from './file-storage/object-store.js';
 import type { MalwareScanner } from './file-storage/malware-scanner.js';
 
+/** Uploads of one person that may run or wait at the same moment. */
+export const UPLOADS_IN_TURN_MAX = 5;
+
 export interface FileRouteDeps {
   storage: Pick<Storage, 'files'>;
   objectStore: ObjectStore;
@@ -68,6 +71,8 @@ export async function registerFileRoutes(app: FastifyInstance, deps: FileRouteDe
   // One upload of a person at a time: the file limit is counted before the
   // scan and the store, and the row is written after them.
   const uploadTurn = createTurns();
+  // How many of a person's uploads are in turn. Each holds its file in memory.
+  const uploadsInTurn = new Map<string, number>();
 
   // The upload route reads its body as raw bytes. It sits in its own scope,
   // so the JSON parser of every other route is unchanged.
@@ -88,6 +93,14 @@ export async function registerFileRoutes(app: FastifyInstance, deps: FileRouteDe
         );
       }
       const bytes = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
+      const inTurn = uploadsInTurn.get(session.userId) ?? 0;
+      if (inTurn >= UPLOADS_IN_TURN_MAX) {
+        throw new DomainError(
+          'RATE_LIMIT_EXCEEDED',
+          'Your earlier uploads are still being checked. Try again in a moment.'
+        );
+      }
+      uploadsInTurn.set(session.userId, inTurn + 1);
       return uploadTurn(session.userId, async () => {
         const planned = planFileUpload({
           ownerId: session.userId,
@@ -138,6 +151,10 @@ export async function registerFileRoutes(app: FastifyInstance, deps: FileRouteDe
           throw err;
         }
         return reply.status(201).send({ file: publicFile(file) });
+      }).finally(() => {
+        const left = (uploadsInTurn.get(session.userId) ?? 1) - 1;
+        if (left > 0) uploadsInTurn.set(session.userId, left);
+        else uploadsInTurn.delete(session.userId);
       });
     });
   });

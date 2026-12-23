@@ -363,7 +363,7 @@ never a silent fallback. **Configured does not mean delivered:** the API reports
 durable enqueue; the worker records only that Brevo *accepted* the message
 (`messageId` logged). Delivery, bounce and block events are not consumed yet
 (no webhook route or table), and Brevo has no idempotency key, so a retry after
-a timeout can send a duplicate (at most five attempts then). When Brevo is down, the
+a timeout or a lost answer can send a duplicate (at most five attempts then). When Brevo is down, the
 worker tries for about 6 minutes (work-email code), 15 minutes (password reset)
 or 9 hours (reference request); after that the job is `dead` and the person has
 to ask again. The provider response can still be rejected,

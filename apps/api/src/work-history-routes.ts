@@ -328,6 +328,15 @@ export function registerWorkHistoryRoutes(app: FastifyInstance, deps: WorkHistor
         // returned to the browser that asked for it.
         // Credentials must be durably queued. Failure must not be swallowed
         // or reported to the user as a successful delivery request.
+        // An earlier code no longer works. Still waiting for the provider, its
+        // email could arrive after the new one.
+        await storage.jobs
+          .cancelQueued({
+            kind: 'work_history.email_verification_requested',
+            payloadField: 'workHistoryId',
+            values: [id],
+          })
+          .catch(() => 0);
         try {
           await storage.jobs.enqueue({
             kind: 'work_history.email_verification_requested',

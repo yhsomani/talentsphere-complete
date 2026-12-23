@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import { createSessionToken, FILE_MAX_PER_USER } from '../../packages/domain/src/index.js';
+import { UPLOADS_IN_TURN_MAX } from '../../apps/api/src/file-routes.js';
 import { buildApp } from '../../apps/api/src/server.js';
 import { MemoryCoreStore } from '../../apps/api/src/storage/core-store.js';
 import { MemoryFileStore } from '../../apps/api/src/storage/file-store.js';
@@ -108,6 +109,21 @@ describe('Requests sent at the same moment', () => {
     const statuses = (await Promise.all([upload(), upload(), upload()])).map((r) => r.statusCode);
     expect(statuses.sort()).toEqual([201, 409, 409]);
     expect(kept).toBe(FILE_MAX_PER_USER);
+  });
+
+  it('a person can only have a few uploads waiting', async () => {
+    vi.spyOn(MemoryFileStore.prototype, 'create').mockImplementation(() => pause());
+    const upload = () =>
+      app.inject({
+        method: 'POST',
+        url: '/api/v1/files?purpose=resume&name=cv.pdf',
+        headers: { authorization: `Bearer ${token}`, 'content-type': 'application/pdf' },
+        payload: Buffer.from('%PDF-1.7\n% a tiny resume\n'),
+      });
+    const many = await Promise.all(Array.from({ length: UPLOADS_IN_TURN_MAX + 2 }, upload));
+    const count = (status: number) => many.filter((r) => r.statusCode === status).length;
+    expect([count(201), count(429)]).toEqual([UPLOADS_IN_TURN_MAX, 2]);
+    expect((await upload()).statusCode).toBe(201);
   });
 
   it('two skills never become prerequisites of each other', async () => {

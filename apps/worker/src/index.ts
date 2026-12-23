@@ -11,7 +11,7 @@ import { WORKER_STOP_DEADLINE_MS, type ClaimHandler } from './claim.js';
 import { createStopSignal, runLoop } from './loop.js';
 import { loadEmailConfig, emailConfigProblems } from './email/config.js';
 import { createEmailService } from './email/service.js';
-import { failedSend } from './email/retry.js';
+import { EMAIL_MAX_ATTEMPTS_BY_KIND, failedSend } from './email/retry.js';
 import { renderTemplate } from './email/templates.js';
 import { EmailError, type EmailTemplateId } from './email/types.js';
 
@@ -218,6 +218,7 @@ async function runWorker(): Promise<void> {
   await runLoop({
     store,
     handlers: claimHandlers,
+    maxAttemptsByKind: EMAIL_MAX_ATTEMPTS_BY_KIND,
     heartbeat,
     signal,
     onError: (err) => logger.error({ err }, 'claim cycle failed; retrying in 5s'),

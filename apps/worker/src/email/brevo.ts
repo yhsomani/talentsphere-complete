@@ -12,12 +12,22 @@ export interface BrevoOptions {
   fetchImpl?: typeof fetch;
 }
 
+/** Failures before a connection exists: the message was certainly not taken. */
+const NEVER_CONNECTED = new Set([
+  'ECONNREFUSED',
+  'ENOTFOUND',
+  'EAI_AGAIN',
+  'EHOSTUNREACH',
+  'ENETUNREACH',
+  'UND_ERR_CONNECT_TIMEOUT',
+]);
+
 /**
  * Brevo transactional adapter (POST /smtp/email). Every Brevo-specific detail
  * (URL, `api-key` header, body shape, status mapping) lives in this file.
  *
  * Brevo has no idempotency-key header, so a retry after an uncertain outcome
- * (timeout) can produce a duplicate message. The key is attached as a custom
+ * (a timeout or a lost answer) can produce a duplicate message. The key is attached as a custom
  * header only so a duplicate can be traced in Brevo's logs.
  */
 export function createBrevoProvider(options: BrevoOptions): EmailProvider {
@@ -49,10 +59,12 @@ export function createBrevoProvider(options: BrevoOptions): EmailProvider {
         // Deliberately drop err.message: it can echo the request body.
         const timedOut =
           err instanceof Error && (err.name === 'TimeoutError' || err.name === 'AbortError');
-        throw new EmailError(
-          timedOut ? 'timeout' : 'unavailable',
-          timedOut ? 'Email provider request timed out.' : 'Email provider request failed.'
-        );
+        if (timedOut) throw new EmailError('timeout', 'Email provider request timed out.');
+        const cause = (err as { cause?: { code?: unknown } } | null)?.cause?.code;
+        if (typeof cause === 'string' && NEVER_CONNECTED.has(cause)) {
+          throw new EmailError('unavailable', 'Email provider could not be reached.');
+        }
+        throw new EmailError('unconfirmed', 'Email provider request failed without an answer.');
       }
       if (response.ok) {
         let messageId: string | undefined;
@@ -69,7 +81,10 @@ export function createBrevoProvider(options: BrevoOptions): EmailProvider {
         throw new EmailError('authentication', `Email provider refused credentials (${s}).`);
       }
       if (s === 429) throw new EmailError('rate_limited', 'Email provider rate limit (429).');
-      if (s === 408 || s >= 500) {
+      if (s === 408 || s === 504) {
+        throw new EmailError('unconfirmed', `Email provider gave no answer in time (${s}).`);
+      }
+      if (s >= 500) {
         throw new EmailError('unavailable', `Email provider temporarily unavailable (${s}).`);
       }
       throw new EmailError('invalid_request', `Email provider rejected the request (${s}).`);

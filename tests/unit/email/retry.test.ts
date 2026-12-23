@@ -12,9 +12,10 @@ import {
   runClaimCycle,
 } from '../../../apps/worker/src/claim.js';
 import {
+  EMAIL_MAX_ATTEMPTS_BY_KIND,
   EMAIL_RETRY_POLICY,
   failedSend,
-  MAX_ATTEMPTS_AFTER_TIMEOUT,
+  MAX_ATTEMPTS_WHEN_UNCONFIRMED,
 } from '../../../apps/worker/src/email/retry.js';
 import { EmailError, type EmailTemplateId } from '../../../apps/worker/src/email/types.js';
 
@@ -74,10 +75,30 @@ describe('Email retry policy', () => {
     expect(after(16).nextStatus).toBe('dead');
   });
 
-  it('gives up sooner after a timeout, which may have delivered the email', () => {
-    const error = failedSend('reference.request', new EmailError('timeout', 'timed out'));
-    expect(error).toBeInstanceOf(RetryableJobError);
-    expect((error as RetryableJobError).policy.maxAttempts).toBe(MAX_ATTEMPTS_AFTER_TIMEOUT);
+  it.each(['timeout', 'unconfirmed'] as const)(
+    'gives up sooner after "%s", which may have delivered the email',
+    (code) => {
+      const error = failedSend('reference.request', new EmailError(code, 'no answer'));
+      expect(error).toBeInstanceOf(RetryableJobError);
+      expect((error as RetryableJobError).policy.maxAttempts).toBe(MAX_ATTEMPTS_WHEN_UNCONFIRMED);
+    }
+  );
+
+  it('survives a worker that stops during a late attempt, up to the same limit', async () => {
+    const store = new MemoryJobStore();
+    await store.enqueue({ kind: 'reference.requested', payload: { token: 't' } });
+    const claim = () =>
+      store.claim({
+        limit: 1,
+        leaseMs: -1, // Lapsed at once: the worker never came back.
+        maxAttempts: 3,
+        maxAttemptsByKind: EMAIL_MAX_ATTEMPTS_BY_KIND,
+      });
+    for (let attempt = 1; attempt <= 16; attempt += 1) {
+      expect(await claim()).toMatchObject([{ attempts: attempt, payload: { token: 't' } }]);
+    }
+    expect(await claim()).toEqual([]);
+    expect(await store.list()).toMatchObject([{ status: 'dead', payload: {} }]);
   });
 
   it('never retries what the provider rejected for good', () => {

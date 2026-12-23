@@ -223,10 +223,15 @@ const JobForm: React.FC<{
   // The jobs that existed before a create whose reply was lost. A job with this
   // form's text that is not among them is the one that create made.
   const jobsBefore = useRef<ReadonlySet<string> | null>(null);
+  // Set while nobody can tell whether that create saved the job. The fields are
+  // locked then too: a job found later has the details that were sent, not new ones.
+  const [unsure, setUnsure] = useState(false);
   const draftNotice = `“${title.trim()}” is saved as a draft. It is not published.`;
-  const close = () => onClose(draftId ? draftNotice : null);
+  const unsureNotice = `We could not check whether “${title.trim()}” was saved. Look for it in the list before you post it again.`;
+  const close = () => onClose(draftId ? draftNotice : unsure ? unsureNotice : null);
   const dirty =
     !draftId &&
+    !unsure &&
     (Boolean(title || location || description || salaryMin || salaryMax || experienceLevel) ||
       skillIds.length > 0 ||
       workMode !== 'remote' ||
@@ -280,16 +285,19 @@ const JobForm: React.FC<{
     /** Creates the job once, also when the reply to the create is lost. */
     const createJob = async (): Promise<string> => {
       const jobs = await reloadJobs();
+      if (!jobs) {
+        throw new Error(
+          jobsBefore.current
+            ? 'We could not check whether your last try saved the job. Check your connection and try again.'
+            : 'We could not reach your job list, so nothing was sent. Check your connection and try again.'
+        );
+      }
       if (jobsBefore.current) {
-        if (!jobs) {
-          throw new Error(
-            'We could not check whether your last try saved the job. Check your connection and try again.'
-          );
-        }
+        setUnsure(false);
         const made = madeHere(jobs);
         if (made) return made;
       }
-      jobsBefore.current ??= jobs && new Set(jobs.map((job) => job.id));
+      jobsBefore.current ??= new Set(jobs.map((job) => job.id));
       try {
         const created = await apiJson<{ job: Job }>('/api/v1/jobs', {
           method: 'POST',
@@ -313,8 +321,10 @@ const JobForm: React.FC<{
           jobsBefore.current = null; // Refused, so nothing was saved.
           throw err;
         }
-        const made = jobsBefore.current && madeHere(await reloadJobs());
+        const after = await reloadJobs();
+        const made = madeHere(after);
         if (made) return made;
+        setUnsure(!after);
         throw err;
       }
     };
@@ -352,7 +362,7 @@ const JobForm: React.FC<{
   return (
     <Modal isOpen onClose={close} busy={busy} dirty={dirty} title="Post a job" wide>
       <form onSubmit={submit} data-testid="job-form" noValidate>
-        <fieldset disabled={draftId !== null}>
+        <fieldset disabled={draftId !== null || unsure}>
           <Input
             id="job-title"
             maxLength={150}
@@ -488,6 +498,7 @@ const JobForm: React.FC<{
           <Notice tone="error" className="gap-below" data-testid="job-form-error">
             {error}
             {draftId && ' The draft’s details can no longer be changed here.'}
+            {unsure && ' The job may be saved, so its details are locked until we can check.'}
           </Notice>
         )}
         <div className="cluster">

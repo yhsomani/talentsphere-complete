@@ -26,10 +26,22 @@ export const EMAIL_RETRY_POLICY: Record<EmailTemplateId, RetryPolicy> = {
 };
 
 /**
- * A timed-out send may have gone out, and the provider cannot tell a repeat
- * from a new message. So a timeout gives up sooner than a clear refusal.
+ * The same limits by job kind, for a job whose worker stopped in the middle of
+ * an attempt: the queue counts that attempt without asking `failedSend`.
  */
-export const MAX_ATTEMPTS_AFTER_TIMEOUT = 5;
+export const EMAIL_MAX_ATTEMPTS_BY_KIND: Readonly<Record<string, number>> = {
+  'work_history.email_verification_requested':
+    EMAIL_RETRY_POLICY['work_history.email_verification'].maxAttempts,
+  'auth.password_reset_requested': EMAIL_RETRY_POLICY['auth.password_reset'].maxAttempts,
+  'reference.requested': EMAIL_RETRY_POLICY['reference.request'].maxAttempts,
+};
+
+/**
+ * A send that timed out or lost its answer may have gone out, and the provider
+ * cannot tell a repeat from a new message. So it gives up sooner than one that
+ * was clearly refused.
+ */
+export const MAX_ATTEMPTS_WHEN_UNCONFIRMED = 5;
 
 /** The job error for a failed send: whether to try again, and how patiently. */
 export function failedSend(templateId: EmailTemplateId, err: EmailError): Error {
@@ -37,6 +49,8 @@ export function failedSend(templateId: EmailTemplateId, err: EmailError): Error 
   const policy = EMAIL_RETRY_POLICY[templateId];
   return new RetryableJobError(
     err.message,
-    err.code === 'timeout' ? { ...policy, maxAttempts: MAX_ATTEMPTS_AFTER_TIMEOUT } : policy
+    err.code === 'timeout' || err.code === 'unconfirmed'
+      ? { ...policy, maxAttempts: MAX_ATTEMPTS_WHEN_UNCONFIRMED }
+      : policy
   );
 }
