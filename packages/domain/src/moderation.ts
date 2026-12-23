@@ -517,6 +517,7 @@ export const isAccountSanction = (report: Pick<ModerationReport, 'actionTaken'>)
  * The status an account goes back to when one decision about it is reversed
  * (GAP-296): only that decision is undone. What an administrator last set
  * directly stands, and so does every other suspension or ban decided after it.
+ * One from the same millisecond counts as after it, so no restriction is lost.
  */
 export function accountStatusWithout(params: {
   reversedReportId: string;
@@ -534,7 +535,7 @@ export function accountStatusWithout(params: {
       (r) =>
         r.id !== reversedReportId &&
         r.status === 'resolved' &&
-        (!lastAdminChange || (r.resolvedAt ?? r.updatedAt) > lastAdminChange.at)
+        (!lastAdminChange || (r.resolvedAt ?? r.updatedAt) >= lastAdminChange.at)
     )
     .map((r) => SANCTION[r.actionTaken] ?? 'active')
     .reduce(stricterStatus, lastAdminChange?.status ?? 'active');
