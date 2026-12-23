@@ -86,7 +86,8 @@ describe('Domain: Technical Interview Assessment Platform (F-88, S-06, BR-169..B
 
       expect(assessment.id).toBeDefined();
       expect(assessment.status).toBe('scheduled');
-      expect(assessment.meetingUrl).toContain('meet.talentsphere.io/session/');
+      // GAP-312: without a link there is none; an address is never made up.
+      expect(assessment.meetingUrl).toBeUndefined();
       expect(assessment.recordingStatus).toBe('disabled');
       expect(assessment.recordingConsentCandidate).toBe(false);
       expect(assessment.recordingConsentInterviewer).toBe(false);

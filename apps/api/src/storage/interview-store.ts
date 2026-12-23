@@ -79,7 +79,8 @@ async function upsertAssessment(db: Db, a: InterviewAssessment): Promise<void> {
       a.scheduledAt,
       a.durationMinutes,
       a.status,
-      a.meetingUrl,
+      // The column is NOT NULL, so an empty text stands for "no link".
+      a.meetingUrl ?? '',
       JSON.stringify(a.questionIds),
       a.candidateJoinedAt ?? null,
       a.interviewerJoinedAt ?? null,
@@ -163,7 +164,7 @@ export class PgInterviewStore implements InterviewStore {
         scheduledAt: iso(r.scheduled_at),
         durationMinutes: r.duration_minutes,
         status: r.status,
-        meetingUrl: r.meeting_url,
+        meetingUrl: r.meeting_url || undefined,
         questionIds: r.question_ids,
         candidateJoinedAt: isoOrUndefined(r.candidate_joined_at),
         interviewerJoinedAt: isoOrUndefined(r.interviewer_joined_at),
