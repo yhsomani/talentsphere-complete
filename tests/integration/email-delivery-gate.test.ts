@@ -7,7 +7,11 @@ describe('Email delivery fails closed outside development', () => {
     async (environment) => {
       // The startup guard is tested separately. The factory permits isolated
       // deployed-environment API behavior tests using disposable memory storage.
-      const app = await buildApp({ NODE_ENV: environment, STORAGE: 'memory', LOG_LEVEL: 'error' });
+      const app = await buildApp(
+        { NODE_ENV: environment, STORAGE: 'memory', LOG_LEVEL: 'error' },
+        // Tests never ask the outside list (T-108).
+        { breachedPasswordLookup: null }
+      );
       try {
         const registered = await app.inject({
           method: 'POST',

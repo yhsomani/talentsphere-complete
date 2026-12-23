@@ -4,10 +4,10 @@ Work that is not finished, its state and its next step. Features are in the [fea
 
 ## Status summary (2026-12-23)
 
-109 work items: 85 finished ([CLOSED_WORK](../history/CLOSED_WORK.md#2-finished-tasks), rows unchanged) and 24 here: IN_PROGRESS 9, APPROVED 6, REQUIRES_APPROVAL 4, PARTIAL 2, PLANNED 1, BLOCKED 1, DEFERRED 1.
+109 work items: 86 finished ([CLOSED_WORK](../history/CLOSED_WORK.md#2-finished-tasks), rows unchanged) and 23 here: IN_PROGRESS 9, APPROVED 5, REQUIRES_APPROVAL 4, PARTIAL 2, PLANNED 1, BLOCKED 1, DEFERRED 1.
 
 - **P0:** T-001 email delivery, T-002 privacy and legal, T-003 rehearse migration 00043, T-004 staging and restore, T-036 owner roadmap items.
-- **Start without the owner:** T-107 (approved 2026-12-23), T-011 (test assertions), T-031 (split `server.ts`), T-035 (roadmap items with no owner step), T-108 (breached passwords; approved in ADR-031).
+- **Start without the owner:** T-107 (approved 2026-12-23), T-011 (test assertions), T-031 (split `server.ts`), T-035 (roadmap items with no owner step).
 - **Wait for the owner:** T-001 to T-004, T-008, T-012, T-036, T-085 and T-104.
 
 ## Statuses
@@ -43,7 +43,6 @@ P0 security, data loss or launch blocker; P1 a major capability is broken or mis
 | T-100 | Documentation remediation governance, SSOT/code reconciliation and identifier integrity | P2 | PR #370; PR #371; PR #373; PR #376; PR #377; PR #378; `docs/governance/IDENTIFIER_INTEGRITY.md` | IN_PROGRESS | PR #370/#371 established the evidence baseline and owner-gated BR-249..BR-254 mapping; PR #373 established reuse-first docs policy and Markdown-only diagrams; PR #376 repaired agent/CI governance; PR #377 added stabilization freeze and 12-gate release acceptance; PR #378 (merged as `1626a8e`) added exact SHA-bound fallback parsing. Its review found the trusted-verifier checkout ordering defect; this follow-up corrects it. Main CI run 50613449920 is in progress after all non-browser stages passed; agent governance and docs governance passed. | Owner decisions only: conflicts C-27 and C-28, and whether each document gets a named owner. The consolidation of 2026-12-23 settled the other conflicts. The 2026-12-22 audit ([report](../reports/DOCUMENTATION_AUDIT_2026-12-22.md)) did the feature-status, roadmap-status and contradiction work. |
 | T-104 | Two limits on GA screens: a résumé cannot be edited (F-13) and a published job cannot be edited (F-05) | P2 | [PRD §8](../product/PRD.md#approved-first-release-2026-12-22) | REQUIRES_APPROVAL | Résumé: built on `ResumesPage.tsx` (`EditResume`) with the existing `PATCH /api/v1/resumes/:id`; test `tests/e2e/resume-edit.spec.ts`. Job: not built. No API route changes a job's text, and SSOT §27.4 lists job edit (C-28) under "not approved now, owner decisions". | Owner: say which fields of a published job may change and what applicants are told, or accept for the first release that a wrong posting is closed and posted again. |
 | T-107 | Close four gaps before a real employer uses the product: a person can hire themselves, members cannot be removed, erased accounts return after a restore, and a deleted recruiter's jobs stay open | P0 | GAP-302, GAP-303, GAP-304, GAP-313; [ADR-024](../engineering/DECISIONS.md#adr-024--erasure-clocks-and-legal-text-issue-45-ssot-dor-017) | APPROVED | The owner approved all four, and GAP-320, on 2026-12-23. All five are fixed. | Try the new steps once in the staging restore drill (launch items 9 and 22). |
-| T-108 | Refuse a password that is already known from a breach (Pwned Passwords) at sign-up, reset and change | P2 | [ADR-031](../engineering/DECISIONS.md) | APPROVED | Accepted on 2026-11-27 "in its own code PR". Not built: no match in `apps` or `packages` on 2026-12-22. | Build it as ADR-031 describes. It needs outbound access to the service. |
 
 ## Left over from finished tasks
 

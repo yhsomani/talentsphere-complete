@@ -131,7 +131,7 @@ limits live in the named schemas, avoiding a second drifting schema definition.
 
 | Request | Input / success body | Rules and side effects |
 | --- | --- | --- |
-| `POST /auth/register` | `RegisterInputSchema`: email, password, fullName, candidate/recruiter role; returns user and profile and sets the session cookie. The token is in the body only for a client that sends neither `Origin` nor the CSRF header (ADR-035) | Persists account/profile; arbitrary elevated roles cannot be self-registered |
+| `POST /auth/register` | `RegisterInputSchema`: email, password, fullName, candidate/recruiter role; returns user and profile and sets the session cookie. The token is in the body only for a client that sends neither `Origin` nor the CSRF header (ADR-035) | Persists account/profile; arbitrary elevated roles cannot be self-registered. When deployed, a password known from a breach answers 422 with `details.field` (ADR-031); the same holds for a change and a reset |
 | `POST /auth/login` | `LoginInputSchema`; user and profile, with the token under the same rule as registration | Password verification, decoy hash for unknown email, legacy-hash upgrade. 401 for a wrong email or password; 429 above either sign-in limit (see above) |
 | `GET /auth/session` | Session; user/profile/memberships | Uses current account roles, status, revocation and issuance cutoff |
 | `POST /auth/password` | `ChangePasswordInputSchema` | Verifies current password; advances session cutoff; ends unused reset links |

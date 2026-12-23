@@ -349,6 +349,7 @@ What each `GA` feature of [PRD §8](../product/PRD.md#approved-first-release-202
 | AC-F01-4 | A reset link works once, expires after 30 minutes, is sent at most three times an hour, and ends every session when used. The request answers the same for unknown emails |
 | AC-F01-5 | The reset email arrives in a real mailbox (T-001) |
 | AC-F01-7 | A name has 2 to 120 characters and a new password 8 to 256 |
+| AC-F01-8 | When deployed, sign-up, password change and reset refuse a password known from a breach, and the reset link still works afterwards. If the list cannot be asked, the password is accepted |
 
 | ID | F-02 Landing page |
 | --- | --- |

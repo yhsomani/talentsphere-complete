@@ -38,6 +38,7 @@ import { registerEvidenceRoutes } from './evidence-routes.js';
 import { registerCourseRoutes } from './course-routes.js';
 import { registerSavedJobRoutes } from './saved-job-routes.js';
 import { registerPortfolioRoutes } from './portfolio-routes.js';
+import { createBreachedPasswordLookup, type BreachedPasswordLookup } from './breached-passwords.js';
 import { registerResumeRoutes } from './resume-routes.js';
 import { registerNotificationRoutes } from './notification-routes.js';
 import { registerMessageRoutes } from './message-routes.js';
@@ -92,6 +93,7 @@ import {
   Evidence,
   Skill,
   SkillRelationship,
+  assertPasswordNotBreached,
   hashPassword,
   verifyPassword,
   passwordNeedsRehash,
@@ -301,6 +303,8 @@ export interface BuildAppOverrides {
   objectStore?: ObjectStore;
   /** Replaces the scanner chosen by CLAMAV_HOST; null means no scanner. */
   malwareScanner?: MalwareScanner | null;
+  /** Replaces the breached-password lookup; null means no check (ADR-031). */
+  breachedPasswordLookup?: BreachedPasswordLookup | null;
   /** Receives the API's log lines instead of stdout (tests read them). */
   logStream?: { write(line: string): void };
 }
@@ -1058,6 +1062,31 @@ export async function buildApp(
     if (times && times.length > 0) times.pop();
   };
 
+  // Only a deployed API asks the outside list; development and tests stay offline.
+  const breachedPasswordLookup =
+    overrides.breachedPasswordLookup === undefined
+      ? isDeployed(env)
+        ? createBreachedPasswordLookup()
+        : null
+      : overrides.breachedPasswordLookup;
+  // Refuses a password known from a breach. When the list cannot be asked the
+  // password is allowed: an outage elsewhere must not stop sign-up (ADR-031).
+  const refuseBreachedPassword = async (
+    req: FastifyRequest,
+    password: string,
+    field: 'password' | 'newPassword'
+  ): Promise<void> => {
+    if (!breachedPasswordLookup) return;
+    const breached = await breachedPasswordLookup(password).catch((err: unknown) => {
+      req.log.warn(
+        { reason: err instanceof Error ? err.message : 'unknown' },
+        'Breached-password check failed; the password was allowed'
+      );
+      return false;
+    });
+    assertPasswordNotBreached(breached, field);
+  };
+
   app.post(
     '/api/v1/auth/register',
     { config: registerRateLimit },
@@ -1067,6 +1096,8 @@ export async function buildApp(
       if (existing) {
         throw new DomainError('CONFLICT', 'An account with this email address already exists.');
       }
+
+      await refuseBreachedPassword(req, input.password, 'password');
 
       const passwordHash = await hashPassword(input.password);
       const userId = crypto.randomUUID();
@@ -1216,6 +1247,7 @@ export async function buildApp(
           { field: 'newPassword' }
         );
       }
+      await refuseBreachedPassword(req, input.newPassword, 'newPassword');
       // Tokens record issuedAt in whole seconds, so the cut-off is the start
       // of the NEXT second: every token issued up to now — including one
       // issued earlier in this same second — is refused, and the token
@@ -1329,6 +1361,8 @@ export async function buildApp(
     },
     async (req: FastifyRequest, reply: FastifyReply) => {
       const input = PasswordResetConfirmInputSchema.parse(req.body);
+      // Before the claim: a refused password must not use up the link.
+      await refuseBreachedPassword(req, input.newPassword, 'newPassword');
       const nowMs = Date.now();
       // Claiming marks the token used, so a link works once even when two
       // requests race; an expired token is claimed and then refused.

@@ -254,6 +254,7 @@ This section is what the code in this repository requires today.
 | `STORAGE` | `pg` (default). `memory` is refused in production and staging. |
 | `PORT`, `HOST` | Listen port (default 4000) and bind address (default `0.0.0.0`) of the API (`apps/api/src/index.ts`). |
 | `APP_VERSION` | Version string returned by the health endpoints (default `0.1.0`); set it per release if you want it to be meaningful. |
+| (no variable) | The API needs outbound HTTPS to `api.pwnedpasswords.com` to refuse breached passwords (ADR-031). Without it every sign-up and password change waits up to 2 seconds, then goes through, and "Breached-password check failed" is logged. |
 | `PASSWORD_PBKDF2_ITERATIONS` | Optional. PBKDF2-SHA512 work factor; unset uses the 210,000 default (`packages/domain/src/auth.ts`). The schema rejects values under 1000, and deployed boot refuses any value under 210,000. |
 | `CORS_ALLOWED_ORIGINS` | The web origin(s); localhost is refused in production. |
 | `BILLING_MODE` | `disabled` (default), `simulated` (no payment; refused in production), or `stripe` (configured provider). |

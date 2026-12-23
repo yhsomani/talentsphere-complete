@@ -89,6 +89,7 @@ export const SignUpPage: React.FC = () => {
       const body = await res.json().catch(() => null);
       if (!res.ok) {
         setError({
+          field: body?.error?.details?.field === 'password' ? 'password' : undefined,
           message:
             res.status === 409
               ? 'An account with this email already exists. Sign in instead.'
