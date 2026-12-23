@@ -613,10 +613,7 @@ The matrix intentionally does not grant general access to AI, analytics, exports
 Documentation sources used (not application code):
 
 - This SSOT — §§3, 5, 9, 10, 12, 14–16, 19 and Appendix E.
-- docs/blueprint/README.md — blueprint conventions and role-code vocabulary.
-- docs/blueprint/02_MODULES/IDN_Identity_Authentication_Account.md — §2 role/permission matrix; onboarding, context switching, membership, MFA, support and impersonation requirements.
-- docs/blueprint/05_SECURITY_PRIVACY.md — deny-by-default, least privilege, tenant isolation, consent, privileged authentication, break-glass, audit and human-accountability requirements.
-- docs/blueprint/02_MODULES/ — module actor, ownership, consent and scope rules; module documents remain intent unless ratified.
+- The product blueprint of November 2026, never approved and removed on 2026-12-23 ([how to read it](archive/REMOVED_FILES.md#14-consolidation-of-2026-12-23)).
 - docs/product/PRD.md, docs/PRICING.md, docs/experience/ and docs/registries/ — product capabilities, entitlement boundaries, journeys and business rules.
 - docs/history/consolidated-2026-12/system-model/06-route-authorization.md, docs/quality/SECURITY.md, docs/ARCHITECTURE.md, docs/governance/GAP_REGISTER.md and dated audit reports — used only to record documented caveats and policy conflicts; no implementation behavior was used to grant a permission.
 

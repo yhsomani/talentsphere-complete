@@ -139,7 +139,6 @@ None of this is current. Open one only when something points to it.
 | [history/consolidated-2026-12/](history/consolidated-2026-12/SSOT_MOVED_SECTIONS.md) | Text moved out of the living documents in December 2026 |
 | [archive/REMOVED_FILES.md](archive/REMOVED_FILES.md) | Every removed path, where its content went, and how to read it from Git |
 | [archive/target-blueprint/](archive/target-blueprint/README.md) | The first redesign blueprint, never approved ([rules](archive/README.md)) |
-| [blueprint/](blueprint/README.md) | A wider product definition with 30 modules, never approved |
 
 ## Layout
 

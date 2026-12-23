@@ -150,6 +150,7 @@ Decided on 2026-12-23 under the authority the owner gave the documentation work 
 | The migrated schema (118 tables) and the 10 roles of `Role` in `packages/domain/src/core.ts` are what exists. The 50-table and 24-role models in SSOT are long-term ideas, not a plan (closes C-17 and C-21) | Nothing in the first release needs more |
 | Outside SSOT a bare `GAP-nnn` is the register's (closes C-23) | It is how every document already cites them |
 | Documents keep their paths; no numbered folders | Applied migrations and base-branch workflows name the paths |
+| The product blueprint of November 2026 (30 modules, about 1,144 features) is not approved and is removed. It answers its own question OD-PRD-31 with "no" | It conflicts with owner decisions (a 90-day wait before applying again, a 70% profile, a 7-day cancel window), and no code, test or workflow read it. What the first release or `NEXT` needs from it is kept as proposals in the registries |
 | Removed files stay readable in Git, with the commit recorded; no archive copy | Most of the documentation was old copies |
 
 Still the owner's to decide:

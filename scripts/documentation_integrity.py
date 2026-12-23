@@ -20,7 +20,7 @@ FORBIDDEN_DIAGRAM_SUFFIXES = {'.mmd', '.svg'}
 
 INDEX_PATH = Path("docs/INDEX.md")
 # Folders whose files are found through a page of their own, which the index links.
-UNLISTED_DOC_FOLDERS = ("docs/archive/", "docs/blueprint/", "docs/history/")
+UNLISTED_DOC_FOLDERS = ("docs/archive/", "docs/history/")
 LINK_PATTERN = re.compile(r"(?<!!)\[[^\]]+\]\((<[^>]+>|[^)]+)\)")
 
 

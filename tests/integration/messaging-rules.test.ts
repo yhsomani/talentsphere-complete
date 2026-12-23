@@ -1,8 +1,8 @@
 /**
  * Who may start a conversation, and what a conversation is (2026-10-11).
  *
- * The product blueprint (§9.6) allows messaging only between connected
- * people, or between a recruiter and a candidate after an application. The
+ * Messaging is allowed only between connected people, or between a recruiter
+ * and a candidate after an application (AC-F10-1 in FEATURE_REGISTRY.md). The
  * API used to let any signed-in user message any profile. Two people now
  * share one conversation, a retried send is stored once, and erasing an
  * account removes what that person wrote. Durability across a restart is

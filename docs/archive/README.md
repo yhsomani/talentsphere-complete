@@ -6,7 +6,7 @@
 
 | Path                                                               | What it is                                                                                                                                       |
 | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [`target-blueprint/`](target-blueprint/README.md)                  | The October 2026 greenfield redesign blueprint, about 15 MB in total. An unratified proposal that was mined into [`../blueprint/`](../blueprint/README.md). |
+| [`target-blueprint/`](target-blueprint/README.md)                  | The October 2026 greenfield redesign blueprint, about 15 MB in total. An unratified proposal that was mined into `../blueprint/` (`docs/blueprint/README.md`). |
 | [`REMOVED_FILES.md`](REMOVED_FILES.md)                             | Where every path removed or merged on 2026-11-25 went, and the commit to restore it from.                                                       |
 
 ## Retention decision (D1)

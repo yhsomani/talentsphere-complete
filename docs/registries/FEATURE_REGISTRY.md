@@ -546,8 +546,8 @@ Notes to settle before a `NEXT` feature is accepted. They come from an earlier p
 | F-08 | Extra time given for a personal need is never shown to employers. A candidate accepts the rules before an attempt that counts. A real code runner exists (T-013) |
 | F-09 | Decide who may send a connection request, how many, whether a refusal is silent, and when a request expires |
 | F-32 | An alert is checked again when it is sent, has a daily limit, and can be ended with one link |
-| F-91, F-95, J-26 | The readiness result is explained, uses no protected attribute, and is never shown to employers |
-| F-102, J-03 | Talent search never filters or ranks by a protected attribute or a stand-in for one. Views and exports are logged |
+| F-91, F-95, J-26 | The readiness result is explained, uses no protected attribute and no private message, and is never shown to employers |
+| F-102, J-03 | Talent search never filters or ranks by a protected attribute or a stand-in for one. Views and exports are logged. If a fit result is ever shown to a recruiter, it never rejects, hides or moves a candidate by itself, and the candidate is told that it is used |
 | J-04 | An invitation works once, for one email address, for 7 days. Decide how a company is verified |
 | F-112 | The import rules below |
 
