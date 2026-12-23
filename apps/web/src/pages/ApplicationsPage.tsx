@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { apiJson, errorMessage } from '../lib/api.js';
 import { formatDate } from '../lib/format.js';
+import { useSession } from '../lib/SessionContext.js';
 import { ACTIVE_APPLICATION_STATUSES, type Application } from '../lib/types.js';
 import {
   Button,
@@ -61,19 +62,38 @@ export const ApplicationsPage: React.FC = () => {
     setFocusClosed(false);
   }, [focusClosed, applications]);
 
-  const load = useCallback(async () => {
+  const session = useSession();
+  // The server refuses a restricted account, and a purely hiring account has no applications.
+  const applies =
+    !session.isRestricted &&
+    (!session.isRecruiter || Boolean(session.user?.roles.includes('candidate')));
+
+  // `quiet`: a refresh nobody asked for leaves the list as it is when it fails.
+  const load = useCallback(async (quiet = false) => {
     try {
       const res = await apiJson<{ applications: Application[] }>('/api/v1/applications/my');
       setApplications(res.applications);
       setError(null);
     } catch (err) {
-      setError(errorMessage(err));
+      if (!quiet) setError(errorMessage(err));
     }
   }, []);
 
+  const ready = session.status === 'ready' || session.status === 'error';
   useEffect(() => {
-    void load();
-  }, [load]);
+    if (ready && applies) void load();
+  }, [ready, applies, load]);
+
+  // The hiring team may have moved an application while this tab was away.
+  const answering = busy || withdrawing !== null || accepting !== null;
+  useEffect(() => {
+    if (!ready || !applies || answering) return;
+    const onReturn = () => {
+      if (document.visibilityState === 'visible') void load(true);
+    };
+    document.addEventListener('visibilitychange', onReturn);
+    return () => document.removeEventListener('visibilitychange', onReturn);
+  }, [ready, applies, answering, load]);
 
   // Withdrawing, declining an offer (a withdrawal) and accepting an offer
   // (GAP-050) are the only moves a candidate makes on their own application.
@@ -214,13 +234,33 @@ export const ApplicationsPage: React.FC = () => {
 
   const declining = withdrawing?.status === 'offered';
 
+  if (!applies) {
+    return (
+      <Page title="Your applications" width="narrow">
+        {session.isRestricted ? (
+          <Notice tone="warning" data-testid="applications-restricted">
+            Your account is restricted, so your applications are not shown. You can{' '}
+            <Link to="/reports">read the decision and appeal it</Link>.
+          </Notice>
+        ) : (
+          <Notice tone="info" data-testid="applications-hiring">
+            You are signed in with a hiring account. Applications are sent from candidate accounts.
+            The people who applied to your jobs are under <Link to="/hiring">Hiring</Link>.
+          </Notice>
+        )}
+      </Page>
+    );
+  }
+
   return (
     <Page
       title="Your applications"
       lead="Every job you applied to and where it stands. A status changes when the hiring team moves your application."
       actions={<ButtonLink to="/jobs">Browse jobs</ButtonLink>}
     >
-      {error && <LoadError message={`Could not load your applications: ${error}`} onRetry={load} />}
+      {error && (
+        <LoadError message={`Could not load your applications: ${error}`} onRetry={() => load()} />
+      )}
       {/* Always mounted, so a screen reader hears the message arrive. */}
       <div role="status">
         {outcome && (
@@ -245,7 +285,7 @@ export const ApplicationsPage: React.FC = () => {
             </ButtonLink>
           }
         >
-          Find a role that fits and apply. You can attach evidence and a short note.
+          Find a role that fits and apply. You can add a short note.
         </Empty>
       )}
 

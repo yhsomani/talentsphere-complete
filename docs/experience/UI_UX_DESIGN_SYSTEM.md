@@ -154,9 +154,9 @@ Release follows PRD §8. "Outside" means that the feature has no release decisio
 | `/reports` | `ReportsPage` | Signed in, restricted accounts included | Own reports, decisions about this account or its content, appeals | GA (F-24) |
 | `/moderation` | `ModerationPage` | Signed in; content for moderators and platform admins | Decide reports and appeals | GA (F-24) |
 | `/admin` | `AdminPage` | Signed in; content for platform admins | Users, system health, maintenance, audit log | GA (F-17) |
-| `/import` | `ImportPage` | Signed in; linked from Work history | Import a profile file | NEXT (F-112) |
-| `/career` | `CareerPage` | Signed in; linked from the profile | Readiness check | NEXT (F-91) |
-| `/goal` | `GoalPage` | Signed in; linked from the dashboard and the profile | Career goal and the skills postings ask for | NEXT (F-95) |
+| `/import` | `ImportPage` | Signed in, by address only | Import a profile file | NEXT (F-112) |
+| `/career` | `CareerPage` | Signed in, by address only | Readiness check | NEXT (F-91) |
+| `/goal` | `GoalPage` | Signed in, by address only | Career goal and the skills postings ask for | NEXT (F-95) |
 | `/learning`, `/learning/:id` | `LearningPage`, `CoursePage` | Signed in, by address only | Courses and lessons | NEXT (F-07) |
 | `/assessments` | `AssessmentsPage` | Signed in, by address only | "Challenges" | NEXT (F-08) |
 | `/portfolio` | `PortfolioPage` | Signed in, by address only | Projects | NEXT (ADR-051) |
@@ -185,7 +185,7 @@ Release follows PRD §8. "Outside" means that the feature has no release decisio
 - "Go to page" (Ctrl or Cmd K) finds any of the person's own destinations by name. It counts as part of F-21. Searching jobs or people (the rest of F-20) is outside the release.
 - Portfolio, Network, Learning and Challenges have no menu entry, because they are not in the first release (ADR-051). Hiding a page is not access control: it still opens by address.
 - "Only my connections" is offered as a profile visibility only to a person who already chose it (`visibilityOptions` in `apps/web/src/lib/visibility.ts`).
-- Three links in pages still lead to `NEXT` pages: `/goal`, `/career` and `/import`. They go until those pages are accepted (T-109).
+- Released pages do not link to `NEXT` pages. Links to `/goal`, `/career` and `/import` come back when those pages are accepted (T-109).
 - Settings offers who can send messages. It does not show "show email" or "show activity", because only parked routes read them. Bring them back with those routes; saved values are unchanged.
 
 ## 7. Screen states
@@ -194,34 +194,34 @@ Release follows PRD §8. "Outside" means that the feature has no release decisio
 
 | State | What the person sees | Built |
 | --- | --- | --- |
-| Loading | The page heading and an announced loading message (`Loading`) | Yes, but some pages show no heading yet (GAP-307, 2) |
+| Loading | The page heading and an announced loading message (`Loading`) | Yes |
 | Empty, first use | What will appear here and the one action that starts it | On every J-02 screen that lists records |
 | Empty after a filter | That nothing matches, and a way to clear the filter | `/jobs` |
 | Part of the page failed | The rest stays, the failed part is named and has its own retry | `/jobs`, `/jobs/:id`, `/dashboard` |
 | Failed, can be retried | What failed, in plain words, and "Try again" (`LoadError`). Typed text is kept | On every J-02 screen |
 | Failed, cannot be retried | A final message and a way back, without "Try again" | `/jobs/:id`, `/messages/:id`, `/hiring/jobs/:id`, `/reference/:id` |
-| Not allowed | What this account cannot do, and what it can do instead. An outsider reads the same words for a private record as for a missing one | Partly (GAP-307, 3, 5, 8) |
-| Restricted account | Only the pages it may use, and the way to appeal | Navigation, dashboard, job page and profile. Not elsewhere (GAP-307, 1, 3, 4) |
+| Not allowed | What this account cannot do, and what it can do instead. An outsider reads the same words for a private record as for a missing one | On the J-02 screens, except that `/messages` and `/notifications` say nothing special to a restricted account |
+| Restricted account | Only the pages it may use, and the way to appeal | Navigation, dashboard, jobs, job page, applications, hiring and profile |
 | Session ended | The sign-in page says why, then returns to the same address | Yes. Typed text is lost, except an application draft |
 | Changed by someone else | What changed, with the current value on screen | `/applications`, `/hiring/jobs/:id` |
 | Offline | One message for the whole app. No action pretends to succeed | Yes |
 
 ### The J-02 screens as built
 
-| Screen | Empty | Error and recovery | Not allowed or not found | Session check failed | Gaps |
+| Screen | Empty | Error and recovery | Not allowed or not found | Session check failed | Notes |
 | --- | --- | --- | --- | --- | --- |
-| `/jobs` | No jobs; no match for the filters | Retry. If only the "already applied" check fails, the list stays | Public | Applied labels are missing without a message | **(1)** A restricted account asks for its applications, which the API refuses, and sees "Could not check which jobs you have applied to" |
-| `/jobs/:id` | | Retry reloads the page. Match, evidence and earlier application each fail alone | Missing job: final message. The apply panel explains: signed out, hiring account, restricted, job not open | Said in the apply panel | **(2)** No page heading while loading |
+| `/jobs` | No jobs; no match for the filters | Retry. If only the "already applied" check fails, the list stays | Public | Applied labels are missing without a message | A restricted account is not asked for its applications |
+| `/jobs/:id` | | Retry reloads the page. Match, evidence and earlier application each fail alone | Missing job: final message. The apply panel explains: signed out, hiring account, restricted, job not open | Said in the apply panel | The heading is "Job" until the job is loaded |
 | Apply form | | Draft not loaded, draft conflict and failed save each have a message. A failed submit keeps the text | As above | As above | GAP-267 |
-| `/applications` | Yes | Retry. A failed action is shown in its dialog | Not handled | Not handled | **(3)** A hiring account reads the candidate's empty text. A restricted account sees a load error. The list does not refresh on focus |
-| `/notifications` | Yes | Retry. "Mark all" reports its result | Not handled for restricted accounts | Not handled | **(4)** Failure to mark one notice as read is silent |
+| `/applications` | Yes | Retry. A failed action is shown in its dialog | A notice for hiring accounts, and one for restricted accounts with the way to appeal | The list is loaded all the same | Refreshes when the tab is opened again, but not while a dialog is open |
+| `/notifications` | Yes | Retry. "Mark all" reports its result | Not handled for restricted accounts | Not handled | A notice that could not be marked as read goes back to unread, with a message. The page says that nothing is emailed |
 | `/messages` | One text for each side | Retry | Not handled for restricted accounts | Yes | |
 | `/messages/:id` | Yes | Retry. A failed send keeps the text. A stale list says so | One final message | Yes | |
-| `/hiring` | No company; no jobs | Retry for companies and for jobs | A notice for candidates, and one for members who cannot manage jobs | Not handled | **(5)** The candidate notice needs a ready session, so a candidate can see the company form while it loads or after it fails. **(6)** A failed skills list is silent. **(7)** The form promises immediate posting, which a deployed system refuses to everyone but platform admins (ADR-041) |
-| `/hiring/jobs/:id` | No applicants; job not open | Retry. Two teammates changing one applicant is explained | One final message | Not used | **(8)** A member of the company who may not review reads that the job "does not exist or belongs to another company" |
-| `/dashboard` | The next steps | Failed parts are named, with retry | Restricted accounts get their own content | Yes | **(9)** A hiring account in several companies sees only the first |
+| `/hiring` | No company, with set-up only where the server allows it; no jobs | Retry for companies, for jobs and for the skills in the job form | A notice for candidates, for restricted accounts, and for members who cannot manage jobs | Yes | Waits for the session before it shows anything that depends on the account. An account that may not create a company reads that the TalentSphere team sets it up |
+| `/hiring/jobs/:id` | No applicants; job not open | Retry. Two teammates changing one applicant is explained | One final message | Not used | A member of the company who may not review reads that their role does not include it |
+| `/dashboard` | The next steps | Failed parts are named, with retry | Restricted accounts get their own content | Yes | A hiring account sees the jobs of all its companies together |
 
-Every one of these screens has a loading state. A number in brackets is the item of GAP-307 in the [gap register](../governance/GAP_REGISTER.md) that records the fault.
+Every one of these screens has a loading state.
 
 ### Errors by status
 

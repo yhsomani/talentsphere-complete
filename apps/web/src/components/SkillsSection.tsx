@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { apiJson, errorMessage } from '../lib/api.js';
 import { Button, LoadError, Loading, Notice, Section, Select } from './ui/index.js';
 
@@ -129,14 +128,6 @@ export const SkillsSection: React.FC = () => {
       split
       data-testid="skills"
     >
-      <p className="cluster gap-below">
-        <Link to="/goal" className="tap" data-testid="goal-link">
-          Set a goal and see what open postings ask for
-        </Link>
-        <Link to="/career" className="tap">
-          See how ready you are for a role
-        </Link>
-      </p>
       {error && <LoadError message={error} onRetry={load} />}
       {!error && mine === null && <Loading label="Loading your skills…" rows={1} />}
       {mine?.length === 0 && (

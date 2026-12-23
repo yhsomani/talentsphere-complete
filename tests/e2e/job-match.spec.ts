@@ -38,8 +38,6 @@ test('shows which required skills the candidate has shown, and from what', async
   await expect(rows).toHaveCount(2);
   await expect(rows.nth(0)).toContainText('(self-reported), from Typed billing service');
   await expect(rows.nth(1).getByTestId('job-match-missing')).toContainText('not shown yet');
-  await rows.nth(1).getByRole('link', { name: 'Add evidence' }).click();
-  await expect(page).toHaveURL(/\/evidence$/);
 });
 
 test('signed-out visitors see the plain skill list', async ({ page, request }) => {

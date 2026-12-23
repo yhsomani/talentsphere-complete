@@ -308,12 +308,23 @@ describe('GAP-221: organization creation during the closed beta', () => {
     const refused = await create(token, 'acme-by-recruiter');
     expect(refused.statusCode).toBe(403);
     expect(JSON.parse(refused.body).error.message).toMatch(/closed beta/);
+    const mayCreate = async (bearer: string) =>
+      (
+        await app.inject({
+          method: 'GET',
+          url: '/api/v1/organizations/mine',
+          headers: { authorization: `Bearer ${bearer}` },
+        })
+      ).json().mayCreate;
+    // The page asks first instead of offering a form that is refused (GAP-318).
+    expect(await mayCreate(token)).toBe(false);
 
     const admin = createSessionToken(
       '00000000-0000-4000-a000-0000000000a2',
       'beta.admin@example.com',
       ['platform_admin']
     );
+    expect(await mayCreate(admin)).toBe(true);
     expect((await create(admin, 'acme-by-admin')).statusCode).toBe(201);
   });
 });

@@ -4,10 +4,10 @@ Work that is not finished, its state and its next step. Features are in the [fea
 
 ## Status summary (2026-12-23)
 
-109 work items: 84 finished ([CLOSED_WORK](../history/CLOSED_WORK.md#2-finished-tasks), rows unchanged) and 25 here: IN_PROGRESS 9, APPROVED 6, REQUIRES_APPROVAL 4, PARTIAL 2, PLANNED 2, BLOCKED 1, DEFERRED 1.
+109 work items: 85 finished ([CLOSED_WORK](../history/CLOSED_WORK.md#2-finished-tasks), rows unchanged) and 24 here: IN_PROGRESS 9, APPROVED 6, REQUIRES_APPROVAL 4, PARTIAL 2, PLANNED 1, BLOCKED 1, DEFERRED 1.
 
 - **P0:** T-001 email delivery, T-002 privacy and legal, T-003 rehearse migration 00043, T-004 staging and restore, T-036 owner roadmap items.
-- **Start without the owner:** T-107 (approved 2026-12-23), T-109 (screen messages), T-011 (test assertions), T-031 (split `server.ts`), T-035 (roadmap items with no owner step), T-108 (breached passwords; approved in ADR-031).
+- **Start without the owner:** T-107 (approved 2026-12-23), T-011 (test assertions), T-031 (split `server.ts`), T-035 (roadmap items with no owner step), T-108 (breached passwords; approved in ADR-031).
 - **Wait for the owner:** T-001 to T-004, T-008, T-012, T-036, T-085 and T-104.
 
 ## Statuses
@@ -44,7 +44,6 @@ P0 security, data loss or launch blocker; P1 a major capability is broken or mis
 | T-104 | Two limits on GA screens: a résumé cannot be edited (F-13) and a published job cannot be edited (F-05) | P2 | [PRD §8](../product/PRD.md#approved-first-release-2026-12-22) | REQUIRES_APPROVAL | Résumé: built on `ResumesPage.tsx` (`EditResume`) with the existing `PATCH /api/v1/resumes/:id`; test `tests/e2e/resume-edit.spec.ts`. Job: not built. No API route changes a job's text, and SSOT §27.4 lists job edit (C-28) under "not approved now, owner decisions". | Owner: say which fields of a published job may change and what applicants are told, or accept for the first release that a wrong posting is closed and posted again. |
 | T-107 | Close four gaps before a real employer uses the product: a person can hire themselves, members cannot be removed, erased accounts return after a restore, and a deleted recruiter's jobs stay open | P0 | GAP-302, GAP-303, GAP-304, GAP-313; [ADR-024](../engineering/DECISIONS.md#adr-024--erasure-clocks-and-legal-text-issue-45-ssot-dor-017) | APPROVED | The owner approved all four, and GAP-320, on 2026-12-23. All five are fixed. | Try the new steps once in the staging restore drill (launch items 9 and 22). |
 | T-108 | Refuse a password that is already known from a breach (Pwned Passwords) at sign-up, reset and change | P2 | [ADR-031](../engineering/DECISIONS.md) | APPROVED | Accepted on 2026-11-27 "in its own code PR". Not built: no match in `apps` or `packages` on 2026-12-22. | Build it as ADR-031 describes. It needs outbound access to the service. |
-| T-109 | Correct the J-02 screen messages and the promises on public pages | P1 | GAP-307, GAP-318 | PLANNED | Not started. | Web text and state handling only. Include the career-goal link on the dashboard, which leads to a NEXT feature. |
 
 ## Left over from finished tasks
 
@@ -66,7 +65,6 @@ What a finished row still named as open, and where it is tracked now. A line wit
 | T-048 | Rules for two work-history checks | GAP-237 |
 | T-091 | Decide whether Dependabot should ignore `@types/node` majors above the runtime | Here, owner |
 | T-101, T-106 | Look at the app on real devices; a screen-reader pass; dark mode | Launch list; dark mode is GAP-066 |
-| T-102 | Links to `NEXT` pages inside other pages | T-109 |
 | T-103 | The privacy notice does not say that moderators can read a reported message | T-002, GAP-298 |
 | T-105 | Order of draft saves, 403 or 404, open applications when a job closes | GAP-267, GAP-291, GAP-306 |
 

@@ -116,7 +116,7 @@ The hiring team makes each move from Submitted to Offered. The candidate gets an
 | Step | State | Evidence |
 | --- | --- | --- |
 | Landing, sign up, sign in | Built | `LandingPage.tsx`, `SignUpPage.tsx`, `LoginPage.tsx`; password reset by emailed link |
-| First steps | Partly | No onboarding wizard. The dashboard's "Next step" card (`NextMove.tsx`) opens the first step still to do and lists the rest: profile, work history, career goal, a confirmed role, an application. When all are done it points to the open jobs. Nothing follows up on the outcome of an application |
+| First steps | Partly | No onboarding wizard. The dashboard's "Next step" card (`NextMove.tsx`) opens the first step still to do and lists the rest: profile, work history, a verified role, an application. When all are done it points to the open jobs. Nothing follows up on the outcome of an application |
 | Browse jobs, filter results, view detail | Built | `JobsPage.tsx` (text search; work-mode, job-type and experience filters), `JobDetailPage.tsx` |
 | See the match | Built | `GET /api/v1/jobs/:id/match`: "You’ve shown X of Y" required skills and how many someone else verified. Hidden when the job lists no required skills |
 | Click Apply | Built | Apply form on `JobDetailPage.tsx` |
@@ -135,7 +135,7 @@ The hiring team makes each move from Submitted to Offered. The candidate gets an
 
 | Step | State | Evidence |
 | --- | --- | --- |
-| Company set-up | Built, restricted when deployed | `HiringPage.tsx`, `POST /api/v1/organizations`. `ORGANIZATION_CREATION` is `admins_only` in staging and production: a platform admin creates the company and adds its people (ADR-041) |
+| Company set-up | Built, restricted when deployed | `HiringPage.tsx`, `POST /api/v1/organizations`. `ORGANIZATION_CREATION` is `admins_only` in staging and production: a platform admin creates the company and adds its people (ADR-041). The hiring page and the dashboard say so to an account that may not create one (`mayCreate`) |
 | Create a job | Built | `POST /api/v1/jobs` from `HiringPage.tsx` |
 | Publish | Partly | `PATCH /api/v1/jobs/:id/status`: `transitionJobStatus` enforces who may act and which moves are legal (BR-11, BR-12), `assertJobPlanAllowsPublishing` the plan limit. Nothing checks that the job's content is complete. Publishing also creates alerts for matching saved searches |
 | Review applicants | Built | `HiringJobPage.tsx` shows the note, the work history and any attached evidence with how far each is confirmed |

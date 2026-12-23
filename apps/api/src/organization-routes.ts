@@ -111,7 +111,10 @@ export function registerOrganizationRoutes(
         return org ? { ...org, membershipRole: m.role, permissions } : null;
       })
       .filter(Boolean);
-    return reply.status(200).send({ organizations });
+    // Whether this account may create one, so a page does not offer a form that is refused.
+    return reply
+      .status(200)
+      .send({ organizations, mayCreate: canCreateOrganization(session.roles) });
   });
 
   // Every posting of an organization, in any status — the hiring team's view.

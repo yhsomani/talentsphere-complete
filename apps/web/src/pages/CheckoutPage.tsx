@@ -23,10 +23,10 @@ const PLANS: ReadonlyArray<{
     price: 'Free',
     features: [
       'Add your work history and keep it current',
-      'Verify a role by confirming a work email at that employer',
       'Ask managers and colleagues for structured references',
-      'Apply to jobs with a note and your evidence attached',
-      'Track every application and withdraw at any time',
+      'Confirm a work email, if the employer is on TalentSphere',
+      'Apply to jobs with a note and your work history',
+      'Track every application, and withdraw it while it is open',
     ],
     cta: { to: '/signup', label: 'Create a free account' },
   },
@@ -35,12 +35,12 @@ const PLANS: ReadonlyArray<{
     audience: 'For companies hiring',
     price: 'Free during early access',
     features: [
-      'Set up your company and post jobs',
-      'See how each applicant’s work history was verified',
+      'Post jobs once we have set up your company',
+      'See how many of an applicant’s roles are verified, and how strongly',
       'Move applicants through review, shortlist, interviews and offer',
       'Draft, publish, pause and close postings',
     ],
-    cta: { to: '/signup?role=recruiter', label: 'Start hiring' },
+    cta: { to: '/signup?role=recruiter', label: 'Create a hiring account' },
   },
 ];
 

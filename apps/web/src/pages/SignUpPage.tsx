@@ -17,7 +17,7 @@ const ROLE_CHOICES: ReadonlyArray<{ value: Role; title: string; detail: string }
   {
     value: 'recruiter',
     title: 'I’m hiring',
-    detail: 'Post jobs for your company and review applicants.',
+    detail: 'Post jobs and review applicants, once we have set up your company.',
   },
 ];
 

@@ -23,7 +23,7 @@ const STEPS: ReadonlyArray<{
   },
   {
     title: 'Confirm your work email',
-    body: 'We send a one-time code to an address at the employer’s domain. Entering it adds 40 points.',
+    body: 'We send a one-time code to an address at the employer’s domain, if the employer is on TalentSphere. Entering it adds 40 points.',
     score: 40,
   },
   {
@@ -48,9 +48,9 @@ export const LandingPage: React.FC = () => {
         <h1>Work history that employers can check.</h1>
         <div>
           <p>
-            Add the roles you have held. Confirm each one with a code sent to your work email, and
-            ask the people you worked with to vouch for you. Companies hiring here see how every
-            role was verified.
+            Add the roles you have held. Ask the people you worked with to vouch for you, and
+            confirm your work email if the employer is on TalentSphere. Companies hiring here see
+            how many of your roles are verified, and how strongly.
           </p>
           <div className="cluster gap-above">
             {signedIn ? (
@@ -103,19 +103,21 @@ export const LandingPage: React.FC = () => {
           <h2 id="for-candidates">Looking for work</h2>
           <ul>
             <li>Keep one record of where you have worked, proven step by step.</li>
-            <li>Apply to jobs with a short note and the evidence that fits.</li>
-            <li>See where each application stands, and withdraw at any time.</li>
+            <li>Apply to jobs with a short note. Your profile and work history go with it.</li>
+            <li>See where each application stands, and withdraw it while it is open.</li>
           </ul>
           <ButtonLink to="/jobs">See open jobs</ButtonLink>
         </section>
         <section aria-labelledby="for-recruiters">
           <h2 id="for-recruiters">Hiring</h2>
           <ul>
-            <li>Post jobs for your company, free during early access.</li>
-            <li>See which of an applicant’s roles are confirmed, and by what.</li>
+            <li>
+              Post jobs for your company, free during early access. We set up each company first.
+            </li>
+            <li>See how many of an applicant’s roles are verified, and how strongly.</li>
             <li>Move applicants from review to offer.</li>
           </ul>
-          <ButtonLink to="/signup?role=recruiter">Post a job</ButtonLink>
+          <ButtonLink to="/signup?role=recruiter">Create a hiring account</ButtonLink>
         </section>
       </div>
 

@@ -26,9 +26,7 @@ test('imports a JSON Resume after review, shows the source, and undoes it', asyn
 }) => {
   const account = await registerAccount(request, 'profile-import');
   await useSession(page, account);
-  await page.goto('/evidence');
-  await page.getByTestId('import-link').click();
-  await expect(page).toHaveURL(/\/import$/);
+  await page.goto('/import');
 
   await page.getByTestId('import-file').setInputFiles({
     name: 'resume.json',

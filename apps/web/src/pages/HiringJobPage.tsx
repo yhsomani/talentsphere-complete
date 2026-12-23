@@ -9,6 +9,7 @@ import {
   jobStatusLabel,
 } from '../lib/format.js';
 import { createStableKeyer } from '../lib/idempotency.js';
+import { useSession } from '../lib/SessionContext.js';
 import {
   APPLICATION_TRANSITIONS,
   JOB_TRANSITIONS,
@@ -63,11 +64,14 @@ const JOB_ACTIONS: ReadonlyArray<{ to: string; label: string }> = [
 
 export const HiringJobPage: React.FC = () => {
   const { id = '' } = useParams();
+  const { memberships } = useSession();
   const [job, setJob] = useState<Job | null>(null);
   const [applicants, setApplicants] = useState<Applicant[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   // A missing job, or one that belongs to another company, will not appear on a second try.
   const [errorFinal, setErrorFinal] = useState(false);
+  // The company of a job whose applicants this account may not read.
+  const [refusedOrg, setRefusedOrg] = useState<string | null>(null);
   const [filter, setFilter] = useState('active');
   const { run, isPending } = useAction();
   // What the last change did: in the applicant's card while it is shown.
@@ -115,6 +119,13 @@ export const HiringJobPage: React.FC = () => {
         setError(
           final ? 'This job does not exist or belongs to another company.' : errorMessage(err)
         );
+        // A colleague without review rights can see the job but not who applied.
+        if (err instanceof ApiError && err.status === 403) {
+          const seen = await apiJson<{ job: Job }>(`/api/v1/jobs/${encodeURIComponent(id)}`).catch(
+            () => null
+          );
+          setRefusedOrg(seen?.job.orgId ?? null);
+        }
         return null;
       }
     },
@@ -257,7 +268,11 @@ export const HiringJobPage: React.FC = () => {
     return (
       <Page title="Applicants" back={{ to: '/hiring', label: 'Back to hiring' }} width="narrow">
         <LoadError
-          message={error}
+          message={
+            errorFinal && memberships.some((m) => m.orgId === refusedOrg)
+              ? 'Your role at the company does not include reviewing applicants. That is for its owners, admins, recruiters and hiring managers.'
+              : error
+          }
           data-testid="hiring-job-error"
           retryable={!errorFinal}
           onRetry={() => load()}
@@ -265,7 +280,13 @@ export const HiringJobPage: React.FC = () => {
       </Page>
     );
   }
-  if (!job || !applicants) return <Loading label="Loading applicants…" rows={4} />;
+  if (!job || !applicants) {
+    return (
+      <Page title="Applicants" back={{ to: '/hiring', label: 'Back to hiring' }}>
+        <Loading label="Loading applicants…" rows={4} />
+      </Page>
+    );
+  }
 
   const current = FILTERS.find((f) => f.key === filter) ?? FILTERS[0];
   const shown = applicants.filter((a) => current.statuses.includes(a.status));

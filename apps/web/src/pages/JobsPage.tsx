@@ -81,7 +81,7 @@ export const JobsPage: React.FC = () => {
 
   // Applied state comes from the server so a refresh never re-offers Apply.
   const [appliedError, setAppliedError] = useState<string | null>(null);
-  const candidate = session.status === 'ready' && !session.isRecruiter;
+  const candidate = session.status === 'ready' && !session.isRecruiter && !session.isRestricted;
   const loadApplied = useCallback(async () => {
     try {
       const data = await apiJson<{ applications: Application[] }>('/api/v1/applications/my');
