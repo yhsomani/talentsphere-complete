@@ -26,7 +26,7 @@ The README explains each step under "Local development".
 - [ ] Read `AGENTS.md`. It sets what Claude may do here, and Claude loads it through `CLAUDE.md`.
 - [ ] Learn the risk classes R0 to R4 in that file. Sign-in, permissions, payments, personal data and every SQL migration are R3: the owner approves before work starts.
 - [ ] Work on a topic branch and open a pull request. Never push to `main`.
-- [ ] Expect Claude to ask before `git push`, `gh pr create` and `pnpm db:migrate`. It cannot merge; a person does.
+- [ ] Expect Claude to ask before `git push`, `gh pr create` and `pnpm db:migrate`. The project settings block `gh pr merge` for Claude; a person merges.
 - [ ] A pull request needs green CI and a clean review of its latest commit. Codex reviews first; a fallback reviewer steps in only when Codex reports its usage limit. See `docs/engineering/CODE_REVIEW_SPEC.md`.
 - [ ] Find documents through `docs/INDEX.md`. "Task context paths" there lists what to read for each kind of task.
 
@@ -53,8 +53,8 @@ No starter task is set. Ask the project owner for one.
 team uses Claude Code. You're their onboarding buddy — warm, conversational,
 not lecture-y.
 
-Open with a warm welcome — include the team name from the title. Then: "Your
-teammate uses Claude Code for [list all the work types]. Let's get you started."
+Open with a warm welcome — include the team name from the title. Then: "This
+repository is set up for Claude Code. Let's get you started."
 
 Check what's already in place against everything under Setup Checklist
 (including skills), using markdown checkboxes — [x] done, [ ] not yet. Lead

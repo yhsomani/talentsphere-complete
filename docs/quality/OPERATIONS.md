@@ -159,7 +159,7 @@ In a deployed system only a platform admin can create a company, and only part o
 
 **When someone leaves the company,** remove them the same day: `GET /api/v1/organizations/:id/members` lists the members with their IDs, and `DELETE /api/v1/organizations/:id/members/:userId` ends the access at once. `PATCH` on the same address with a `role` changes what they may do. An owner or admin of the company can do this too, but no page offers it yet. The person keeps their own account, and the conversations they took part in.
 
-**When the last owner or admin of a company deletes their account,** its published and paused jobs close by themselves. The company and its other members stay. A platform admin can add a new admin with `POST /api/v1/organizations/:id/members`.
+**When the last owner or admin of a company deletes their account,** its published and paused jobs close by themselves. **This does not happen while the platform admin who created the company is still its owner,** which is always so for a company set up as described here: close the jobs by hand on the Hiring page, or with `PATCH /api/v1/jobs/:id/status` (GAP-333). The company and its other members stay. A platform admin can add a new admin with `POST /api/v1/organizations/:id/members`.
 
 ### Not written
 
@@ -188,7 +188,7 @@ One list for everything that must be true before real people use the product. It
 | 11 | Retention is decided for audit, moderation, billing and backup data | Owner | GAP-025, GAP-026, GAP-233 |
 | 12 | An outside monitor and an alert reach a named person | Owner | GAP-104 |
 | 13 | J-02 is walked from sign-up to hire on staging with release settings, including an API restart, and the result is recorded | Team, after 5 | [JOURNEY_REGISTRY §16.2](../experience/JOURNEY_REGISTRY.md#162-j-02-apply--track--hire-detailed) |
-| 14 | Admin and moderation work is checked on staging with real accounts. At least two platform admins are active: a permanent ban needs two, and so does lifting one | Team, after 5 | F-17, F-24 |
+| 14 | Admin and moderation work is checked on staging with real accounts. At least two platform admins are active: a permanent ban needs two, and so does lifting one from the admin console. One platform admin who did not decide the case can lift it by accepting an appeal | Team, after 5 | F-17, F-24 |
 | 15 | Every route has a recorded access rule | Team | [API_CONTRACTS](../engineering/API_CONTRACTS.md#who-may-call-a-route), GAP-261 |
 | 16 | What the 21 features say on screen is true in a deployed system | Team | Corrected (T-109); confirm on staging in step 13 |
 | 17 | A person walks J-02 with a screen reader | Team | TESTING, "Known limits" |
@@ -363,7 +363,10 @@ never a silent fallback. **Configured does not mean delivered:** the API reports
 durable enqueue; the worker records only that Brevo *accepted* the message
 (`messageId` logged). Delivery, bounce and block events are not consumed yet
 (no webhook route or table), and Brevo has no idempotency key, so a retry after
-a timeout can send a duplicate. The provider response can still be rejected,
+a timeout can send a duplicate (at most five attempts then). When Brevo is down, the
+worker tries for about 6 minutes (work-email code), 15 minutes (password reset)
+or 9 hours (reference request); after that the job is `dead` and the person has
+to ask again. The provider response can still be rejected,
 delayed or bounced. Validate sender
 DNS, delivery and bounce monitoring in staging before claiming issue #44 closed.
 With no configuration, deployed creation endpoints fail closed with 503.

@@ -42,7 +42,7 @@ pooling cannot be assumed compatible with this session-scoped lease.
 | [skill-freshness-store.ts](../../apps/api/src/storage/skill-freshness-store.ts) | `skill_freshness` (00025), one row per candidate profile and skill | Write-through (ADR-040); upsert on the unique pair. Erasure deletes the candidate's rows and their `skill_freshness_history` |
 | [skill-relationship-store.ts](../../apps/api/src/storage/skill-relationship-store.ts) | `skill_relationships` (00002) between canonical skills | Write-through insert (ADR-040); a duplicate source, target and kind is refused in the domain before the unique key is reached |
 | [admin-audit-store.ts](../../apps/api/src/storage/admin-audit-store.ts) | `admin_audit_logs` | Append and filtered list; distinct from observability's in-memory sink. Admin actions, account-security changes (ADR-037) and every application move (ADR-038) are rows here, the last two written inside the core transaction |
-| [feature-flag-store.ts](../../apps/api/src/storage/feature-flag-store.ts) | `feature_flags` | SQL list/get/upsert; maintenance-mode state is separate |
+| [feature-flag-store.ts](../../apps/api/src/storage/feature-flag-store.ts) | `feature_flags` | SQL list/get/upsert; maintenance mode is the flag `SYSTEM_MAINTENANCE` |
 | [billing-store.ts](../../apps/api/src/storage/billing-store.ts) | `subscriptions`, `invoices`, `entitlements`, `billing_events`, `stripe_customers` | Transactional state/event writes and customer ownership mapping |
 | [background-jobs.ts](../../packages/domain/src/background-jobs.ts) | `background_jobs` | Injected query boundary; enqueue, leased claim, completion/failure, cancellation and retention |
 
