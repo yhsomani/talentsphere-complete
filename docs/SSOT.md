@@ -4376,7 +4376,7 @@ Access and portability (30d) · erasure (completion deadline 30d from request; c
 
 #### 15.9.6 Privacy implementation detail
 
-This file specifies no privacy implementation detail beyond §15.9.1–§15.9.5. The target privacy and data-lifecycle design is [`PRIVACY_AND_DATA_LIFECYCLE_DESIGN.md`](archive/target-blueprint/14_SECURITY_PRIVACY_COMPLIANCE.md#privacy--data-lifecycle-design) (Under Review; not ratified).
+This file specifies no privacy implementation detail beyond §15.9.1–§15.9.5. What the product does with personal data, who processes it, and the questions for counsel are in [SECURITY §14](quality/SECURITY.md#14-privacy).
 
 ---
 

@@ -134,7 +134,7 @@ Everything else has no release decision and is therefore not in the release.
 - Before launch there must be a way to report abuse and a basic moderation screen (T-103).
 - `NEXT` features are not shown in the menus until they are accepted (T-102).
 
-What each GA feature still needs is in [STABILIZATION_WORK_PACKAGES.md §3.5](STABILIZATION_WORK_PACKAGES.md#35-first-release-list-approved-2026-12-22). Release acceptance stays with [OPERATIONS.md §8](../quality/OPERATIONS.md#8-release).
+What must still be done or accepted before launch is one list, in [OPERATIONS.md §8](../quality/OPERATIONS.md#launch-list). Faults inside the GA features are in the [gap register](../governance/GAP_REGISTER.md).
 
 ### Stabilization mode: freeze scope before expansion (owner direction, 2026-12-20)
 
@@ -148,7 +148,7 @@ The following capability groups were the **candidate classifications** of 2026-1
 | **B. Differentiating candidates** | Verified skills, referee verification, professional trust graph, technical interviews and candidate reputation. | Do not promote automatically into the first release. Require explicit scope approval plus approved trust/scoring rules and real execution evidence where relevant. |
 | **C. Deferred candidates** | Capabilities that do not directly support the first complete and reliable candidate-to-recruiter experience. | Keep in the portfolio; do not remove or silently implement. Use the existing DEFERRED or LATER release classifications and record the decision. |
 
-**No feature-name-only scope decisions.** The exact list must be reconciled against FEATURE_REGISTRY, JOURNEY_REGISTRY, the current route/screen implementation, durability declarations, acceptance criteria, security/privacy requirements and tests. In particular, J-02, J-03 and J-04 are target journeys with documented partial coverage; their names do not prove completion. The approved list above settles membership; the mapping behind it is in [STABILIZATION_WORK_PACKAGES.md §3](STABILIZATION_WORK_PACKAGES.md#3-wp-02--candidate-release-scope-reconciliation-proposal).
+**No feature-name-only scope decisions.** The exact list must be reconciled against FEATURE_REGISTRY, JOURNEY_REGISTRY, the current route/screen implementation, durability declarations, acceptance criteria, security/privacy requirements and tests. In particular, J-02, J-03 and J-04 are target journeys with documented partial coverage; their names do not prove completion. The approved list above settles membership.
 
 **Decisions already recorded (do not reopen without new evidence):**
 - Fastify and PostgreSQL are the architecture of record (ADR-017 ratifies ADR-015); the populated-database rehearsal for migration 00043 remains outstanding (T-003).

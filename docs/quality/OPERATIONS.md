@@ -1,47 +1,47 @@
-# TalentSphere — OPERATIONS.md v6.0
+# TalentSphere operations
 
-> **Evidence baseline (re-read 2026-12-21, later the same day):** main is `dd1a8cb9c84b5f411b0fed4879617fe42a18b99d` (PR #400 merge). For that SHA, CI [50730490377](https://github.com/yhsomani/talentsphere-complete/actions/runs/50730490377), docs governance [50730490447](https://github.com/yhsomani/talentsphere-complete/actions/runs/50730490447) and agent governance [50730490392](https://github.com/yhsomani/talentsphere-complete/actions/runs/50730490392) completed successfully. PR #400 itself had no independent review: Codex reported its usage limit and the Agent review gate on the PR head failed ("Independent review incomplete"); the owner merged it anyway. Main still reports `protected: false` and ruleset 25351558 is `disabled`; issues #44 to #49, #388 and #390 are open. The baseline below is kept as the earlier record. CI success is not staging/production acceptance.
+This file owns environments, monitoring, backups, incidents, runbooks, the launch list and how to run the current build. Security controls are in [SECURITY.md](SECURITY.md), tests in [TESTING.md](TESTING.md), and what is in the first release in [PRD §8](../product/PRD.md#approved-first-release-2026-12-22).
 
-> **Earlier evidence baseline (checked 2026-12-21):** main was then `01725770091fd10d12e881e84c35ddbdfa0997fc` (PR #394 merge, 2026-12-20); the product/source audit in PR #394 used its first parent, `d63153653c4861bfe6d985731455b3f611c03cea`. Main CI [50663871546](https://github.com/yhsomani/talentsphere-complete/actions/runs/50663871546) was still in progress when checked: Dependency audit had passed; Verify had passed lint, workflow YAML validation, typecheck, unit/integration/security tests, migration-history and architecture guards, clean-database migrations, post-upgrade schema/ledger checks, PostgreSQL persistence tests and browser-bundle secret scanning; end-to-end, accessibility and performance checks were still running. Agent governance [50663871496](https://github.com/yhsomani/talentsphere-complete/actions/runs/50663871496) and docs governance [50663871533](https://github.com/yhsomani/talentsphere-complete/actions/runs/50663871533) passed. Agent review gate [50663871466](https://github.com/yhsomani/talentsphere-complete/actions/runs/50663871466) passed on a main push event, but PR #394 has no submitted review records; a push-triggered workflow is not a PR review. Main still reports `protected: false`; issue [#388](https://github.com/yhsomani/talentsphere-complete/issues/388) remains open. The AI Gateway fallback still requires `AI_GATEWAY_MODEL` (issue [#390](https://github.com/yhsomani/talentsphere-complete/issues/390)). Older manual journey, security and runbook snapshots remain dated at their stated revisions; use exact owner gates in §8. CI success is not staging/production acceptance.
+Rewritten on 2026-12-23. Nothing here has been run on a deployed host yet: staging does not exist (T-004). Sections 1 to 4 say what is wanted, and say so where it is not built. Section 9 says what the code needs today. The dated run records that stood here are in Git history.
 
 ## 1. Environments
 
 ```text
-local → CI → preview → staging → production
+local → CI → staging → production
 ```
 
-Each environment has separate secrets/config.
+Each environment has its own secrets and configuration. There is no preview environment. The staging target is one Oracle host with one API process, one worker and PostgreSQL ([ADR-025](../engineering/DECISIONS.md#adr-025--staging-deployment-single-writer-backups-and-restore-issue-47), `deploy/oracle/compose.yaml`). `deploy/coolify/` is a variant of it. The hosted Supabase path (`compose.supabase.yaml`) has no backup script and is not the launch path unless the owner chooses it (launch item 2).
 
 ## 2. Observability
 
-Critical trace:
+**Built:** structured JSON logs with secrets removed, a request ID on every response, health and readiness endpoints, a worker heartbeat, admin diagnostics, and a read-only check of the database (section 9).
 
-```text
-request → user → tenant → feature → API → DB/queue → provider → result
-```
-
-Use structured logs, metrics, traces, audit events and business dashboards.
+**Not built:** metrics, traces, dashboards and a log service (GAP-091). [ADR-030](../engineering/DECISIONS.md#adr-030--free-tier-services-for-the-pilot-free-for-developers-list) keeps logs on the host for the pilot. A request can be followed from the log line to the error through its request ID, and no further.
 
 ## 3. SLOs
 
-Set per-service/per-capability SLOs after baseline measurement.
+No service level is agreed. Set them after a baseline is measured on staging. Until then report numbers as measurements, not as passed targets.
 
 ## 4. Alerts
 
-Alert on:
-- elevated error rate;
-- latency/SLO breach;
-- queue age/backlog;
-- database saturation;
-- auth failures;
-- tenant isolation signal;
-- payment/webhook failures;
-- AI policy/cost anomalies;
-- assessment integrity anomalies.
+**Nothing alerts a person today** (GAP-104). The backup script is ready to report to healthchecks.io, and ADR-030 picks UptimeRobot for the site and `/ready`; the owner has to set both up.
+
+First alerts to have, all of them possible with what is built:
+
+- the site or `/ready` does not answer;
+- the nightly backup did not report;
+- a log line at level `error`;
+- `node scripts/release-preflight.mjs --mode=operational` fails: heartbeat older than 45 seconds, jobs overdue by five minutes, or jobs failed in the last hour;
+- `scheduled erasure failed; will retry` in the API log;
+- a jump in refused sign-ins.
+
+Alerts on payments, AI cost and assessment integrity belong to features that are not in the first release. A cost alert for the host is for the owner to decide.
 
 ## 5. Backups/DR
 
-Built for the Oracle staging host (ADR-025, GAP-101): `deploy/oracle/backup.sh` makes a nightly `age`-encrypted dump, copies it to the object store (`daily/`, and `weekly/` on Sundays; retention by bucket lifecycle, 14 days and 8 weeks) and reports to a healthchecks.io check; `deploy/oracle/systemd/` holds the timer. Targets: RPO 24 hours, RTO 4 hours. With local file storage the same run archives the uploaded files (GAP-209); with `FILE_STORAGE=s3` the bucket needs versioning. Setup steps, the monthly drill (`verify-restore.sh` now also checks every file row against the files archive), the full host-loss procedure and the drill log are in `deploy/oracle/RECOVERY.md`; none has run on the VM yet.
+Built for the Oracle staging host (ADR-025, GAP-101): `deploy/oracle/backup.sh` makes a nightly `age`-encrypted dump, copies it to the object store (`daily/`, and `weekly/` on Sundays; retention by bucket lifecycle, 14 days and 8 weeks) and reports to a healthchecks.io check; `deploy/oracle/systemd/` holds the timer. Targets: RPO 24 hours, RTO 4 hours. With local file storage the same run archives the uploaded files (GAP-209); with `FILE_STORAGE=s3` the bucket needs versioning. Setup steps, the monthly drill (`verify-restore.sh` also checks every file row against the files archive), the full host-loss procedure and the drill log are in [RECOVERY.md](../../deploy/oracle/RECOVERY.md); none has run on the host yet.
+
+There is no point-in-time recovery: up to 24 hours of changes can be lost. An account erased after the dump comes back with a restore, and nothing reports it (GAP-304).
 
 ### Staging go-live checklist (owner, in order)
 
@@ -50,25 +50,29 @@ Each step needs an account or a secret only the owner holds; the scripts are rea
 1. **Host and secrets.** Oracle VM, DNS, `deploy/oracle/.env` from `.env.example` (`POSTGRES_PASSWORD`, `APP_DB_PASSWORD`, `TOKEN_SECRET`, `SITE_DOMAIN`), README "Initial deployment", `app-role.sql`.
 2. **Smoke check.** `bash deploy/oracle/smoke.sh` after every deploy: HTTPS health, readiness, worker heartbeat, migration count, ClamAV ping and EICAR detection, email settings, backup age. It reads only.
 3. **Virus scanner.** First start takes minutes while signatures load; uploads answer 503 until the smoke check's two ClamAV lines pass. Then upload one real PDF through Résumés and confirm it downloads.
-4. **Email.** Authenticate the sender domain in Brevo (SPF, DKIM, DMARC), set `EMAIL_PROVIDER=brevo`, `BREVO_API_KEY`, `EMAIL_FROM`, then `docker compose ... exec worker node apps/worker/dist/email/send-test.js <your mailbox>` and confirm both messages arrive outside spam. Then run a real work-email verification and a reference request between two staging accounts. Record dates, not message contents.
+4. **Email.** Authenticate the sender domain in Brevo (SPF, DKIM, DMARC), set `EMAIL_PROVIDER=brevo`, `BREVO_API_KEY`, `EMAIL_FROM`, then `docker compose ... exec worker node apps/worker/dist/email/send-test.js <your mailbox>` and confirm every message arrives outside spam. Then run a real work-email verification, a reference request and a password reset between two staging accounts. Record dates, not message contents.
 5. **Backups.** RECOVERY.md one-time setup (age key off the host, bucket with lifecycle rules, healthchecks.io), run the service once, then the monthly drill with both archives.
 6. **Restore drill.** The full host-loss procedure in RECOVERY.md on a spare VM; record the time against the 4-hour RTO.
 7. **Privacy sweep.** After the first day, check the API log has no `scheduled erasure failed` lines (ADR-044).
 
-
-Prove:
-- restore;
-- point-in-time recovery where supported;
-- storage recovery;
-- queue recovery;
-- configuration restoration;
-- rollback.
-
 ## 6. Incident lifecycle
 
 ```text
-detect → contain → assess → recover → communicate → postmortem
+detect → contain → assess → recover → communicate → learn
 ```
+
+No on-call rota, response time or status page exists. Naming the person who runs operations is launch item 21; until then the owner decides everything below.
+
+### How serious is it
+
+When in doubt, choose the higher level and lower it later.
+
+| Level | Any one of these | What to do |
+| --- | --- | --- |
+| 1 | Personal data reached someone who should not see it, or may have. Data lost or damaged. An admin account or a secret in other hands. The whole site down | Act at once, at any hour. Tell the owner. Follow "Personal data exposed" where data is involved |
+| 2 | A main function fails for many people: sign-in, applying, the applicants screen, uploads, or email codes. A backup failed | Act the same day. Tell the owner |
+| 3 | One function is slow or broken and there is a way around it. Moderation reports pile up | Next working day |
+| 4 | A small defect that harms nobody | Ordinary work |
 
 ### Agent and operator handling
 
@@ -79,97 +83,148 @@ detect → contain → assess → recover → communicate → postmortem
 5. Recover only through the applicable runbook and authorized operational procedure. Verify service health, data integrity and affected user flows after recovery.
 6. Record cause, impact, timeline, containment, recovery evidence and prevention work. Add regression coverage and update the owning runbook, gap register and tracker.
 
+### Personal data exposed
+
+This covers one person or company seeing another's data, a stolen account, and a leaked secret. It is always level 1.
+
+1. **Save the evidence first:** container logs, the deployed commit, `admin_audit_logs`, and the time window. Do this before any restart. Logs live only on the host.
+2. **Contain.** Turn on maintenance mode, which stops writes but **not reads**. If data is still readable, stop the `web` container, or suspend the account involved. If `TOKEN_SECRET` may be known, change it: everyone is signed out.
+3. **Find the extent.** Which route, which people, which records, from when to when. Separate "could be read" from "was read". Request logs hold the time, the path and the address, but not who was signed in, so say what cannot be known.
+4. **Fix it with a failing test first**, then open the site again.
+5. **Decide who is told, and by when, with counsel.** The deadline depends on the law that applies; SSOT §15.9.1 notes 72 hours for the GDPR. Start this step on the first day, not after the fix.
+6. **Tell people what counsel approves.** A notice says what happened, which data, when, what was done, what the person can do, and whom to contact. It does not guess at causes.
+
+### A request from an authority
+
+A court, regulator or police force may ask for data. No contact or deadline is known, and counsel must approve this procedure.
+
+1. Whoever receives it passes it to the owner. Nobody answers, confirms that an account exists, or exports data.
+2. Check that it is real through a contact found independently, never one given in the request.
+3. Counsel decides whether it is valid, how much must be given, and whether the person may be told.
+4. If data is given, one person prepares the least that is needed and a second person checks it. Record what was sent, to whom and why.
 
 ## 7. Runbooks
 
-At minimum:
-- DB incident;
-- auth;
-- RLS/tenant isolation;
-- storage;
-- queue;
-- provider outage;
-- payments;
-- AI provider/policy;
-- assessment integrity;
-- privacy request;
-- rollback;
-- DR.
+First versions, written from the code on 2026-12-23. **None has been tried on a host.** Commands are short forms; the full `docker compose` prefix is in the [deployment README](../../deploy/oracle/README.md).
+
+### The site is down
+
+1. Open `https://<domain>/ready`. `503` means the database or the writer lease is lost; no answer means the proxy or the host.
+2. On the host: `docker compose ... ps`, then the last lines of `docker compose ... logs api`.
+3. The API stops by itself when it loses the writer lease, and refuses to start while another API holds it. Make sure only one API process uses the database, then start it again.
+4. A configuration error at boot names the setting in the log. Correct `.env`; do not switch the check off.
+5. When it answers again, run `bash deploy/oracle/smoke.sh`. Every line must say PASS.
+
+### A deployment went wrong
+
+1. If data may be damaged, turn on maintenance mode (`POST /api/v1/admin/maintenance`, platform admin). Reading keeps working.
+2. Did the deployment apply a migration? `schema_migrations` lists them. If not: check out the previous commit, build, `up -d`, run the smoke check.
+3. If it did, do not run old code against the new schema without checking that it fits, and never edit or delete an applied migration. Correct it with a new release. Restoring a backup loses everything written since the dump and is the last resort.
+4. Turn maintenance mode off. Record both commits and the cause.
+
+Images are built on the host and earlier ones are not kept by name, so going back means building again.
+
+### Email does not arrive
+
+1. Is Brevo working, and is the account within its daily limit?
+2. `GET /api/v1/admin/health-diagnostics` shows whether the worker is alive and how many jobs wait.
+3. In `background_jobs`, look at the state and error of the email jobs. A job is tried three times. Do not copy payloads: they can hold a code.
+4. "Accepted" in the worker log means that Brevo took the message, not that it arrived. Check bounces in Brevo.
+5. Codes and links expire (15 minutes for a work-email code, 30 minutes for a password reset). After the fix, people ask for a new one; do not send old jobs again.
+
+Our mail never asks for a password or a code in reply, and support never asks for one either. Say so when someone reports a suspicious message.
+
+### A privacy request
+
+| Request | How it is done today |
+| --- | --- |
+| A copy of my data | The person uses "Download my data" on the Profile page (`POST /api/v1/settings/export`) |
+| Delete my account | The person uses the Profile page: it happens at once, after the password, and cannot be undone. A request with 14 days to change one's mind exists only through the API. The hourly sweep then completes it |
+| A deletion does not finish | Look for `scheduled erasure failed; will retry` in the API log. A request still `grace_period` or `processing` a day after its window is an incident |
+| Correct, restrict or object | No function. A person handles it by email |
+| Someone without an account, such as a referee | Confirm who they are with a code sent to the address we hold for them. Never send personal data as an attachment. Referees' answers are deleted with the candidate's role or account |
+
+Record the date, the kind of request and the outcome, not the data itself. The deadline for an answer is a question for counsel ([SECURITY §14](SECURITY.md#14-privacy)).
+
+### Set up an employer
+
+In a deployed system only a platform admin can create a company, and only part of this has a screen. The rest is done through the API by a signed-in platform admin.
+
+1. The employer's people sign up themselves with the recruiter role.
+2. Create the company on the Hiring page or with `POST /api/v1/organizations` (`name`, `slug`, `website`). **The website matters:** a work-email check accepts only addresses at that domain. Confirm that the company and the domain are real first, because the product does not check it.
+3. Find each person's ID with `GET /api/v1/admin/users`, and add them with `POST /api/v1/organizations/:id/members` (`userId`, and `role`: `admin`, `recruiter`, `hiring_manager` or `member`). What each role may do is in [ADR-032](../engineering/DECISIONS.md#adr-032--organization-roles-decide-what-a-member-may-do-cf-14-cf-45-plan-ts-04) and `ORG_ROLE_POLICY`.
+4. Ask one of them to open the Hiring page and create a draft job.
+
+**Limits.** The platform admin who creates the company stays its owner: ownership cannot be passed on. A member cannot be removed and a role cannot be changed (GAP-303). When someone leaves, the only way to end their access is to suspend the whole account (`PATCH /api/v1/admin/users/:id/status`), which also ends their use of it as a candidate.
+
+### Not written
+
+Row-level security failure, storage failure, a stuck queue beyond email, payments, AI provider and assessment integrity. The last three belong to features outside the first release.
 
 ## 8. Release
 
-For each candidate, identify the exact commit, environment and owner-approved release scope from `docs/product/PRD.md` §8. The candidate must not include a proposed, deferred or out-of-scope feature by implication. Confirm every `Must` feature in that approved scope and every critical journey reaches its documented terminal outcome; a partial or unbuilt journey is a release blocker unless the owner explicitly removes it from the release scope. Link acceptance criteria to tests and exact-run evidence.
+A release candidate names the exact commit, the environment and the approved scope in [PRD §8](../product/PRD.md#approved-first-release-2026-12-22). A green CI run proves only the commit it ran on. **No candidate has been accepted, and launch is not approved.**
 
-### Owner-directed 12-gate acceptance checklist (evidence snapshot: 2026-12-20)
+### Launch list
 
-A gate is **PASS** only when its evidence names the exact candidate SHA, environment, execution date, test/reviewer and result. Use PASS, PARTIAL, BLOCKED or NOT VERIFIED; a missing run is not a pass. These states describe the current evidence snapshot, not every future candidate. No 12/12 release sign-off is recorded.
+One list for everything that must be true before real people use the product. It replaces the 12 gates of 2026-12-20, the owner-action table and `STABILIZATION_WORK_PACKAGES.md`. "Owner" means that only the owner can supply it. The state of each item is in the record it names, not here.
 
-| # | Release gate | Required acceptance evidence | Current evidence / state |
+| # | Must be true before launch | Who | Record |
 | --- | --- | --- | --- |
-| 1 | CI and merge enforcement | CI, dependency audit, agent governance, documentation governance and independent review pass on the exact candidate; required checks are enforced by active Main ruleset. | **PARTIAL / BLOCKED.** At this snapshot (2026-12-20) the main SHA was `d63153653c4861bfe6d985731455b3f611c03cea` (PR #393 merge). Main CI [50661928396](https://github.com/yhsomani/talentsphere-complete/actions/runs/50661928396) was still in progress at the 2026-12-20 audit snapshot: Dependency audit passed; Verify had reached End-to-end, accessibility and performance. Agent governance [50661928351](https://github.com/yhsomani/talentsphere-complete/actions/runs/50661928351) and documentation governance [50661928310](https://github.com/yhsomani/talentsphere-complete/actions/runs/50661928310) passed on the same SHA. **Independent review is not evidenced for PR #393:** GitHub returns no submitted review records; Codex could not complete its review because the usage limit was reached. Main still reports `protected: false`; issue [#388](https://github.com/yhsomani/talentsphere-complete/issues/388) remains open. The AI Gateway fallback also lacks the owner-configured `AI_GATEWAY_MODEL` repository variable (issue [#390](https://github.com/yhsomani/talentsphere-complete/issues/390)). This is repository CI evidence only, not enforced merge protection or production acceptance. See [STABILIZATION_WORK_PACKAGES.md §2](../product/STABILIZATION_WORK_PACKAGES.md#2-wp-01--main-ruleset-configuration-specification).
-| 2 | Security clearance | Independent review of the exact candidate; no unresolved critical/high findings; authorization, tenant isolation, privacy, secrets and abuse controls verified for included journeys. | **NOT VERIFIED.** The security controls table remains a dated 2026-11-30 snapshot. GAP-261 (route-wide role/ownership matrix) and GAP-291 (consistent 403/404 behavior for foreign private records) remain open; re-run security checks and review findings on the candidate. |
-| 3 | Candidate registration through application outcome | Real browser journey from registration/sign-in through profile, job discovery, application, tracking and an explicitly defined terminal outcome; failure, duplicate and restart cases. | **PARTIAL.** The 2026-12-15/16 manual audit exercised candidate sign-up, apply, application status, accept/withdraw and PostgreSQL persistence for selected paths. It did not certify all of J-02: draft-save ordering still has GAP-267 and email-dependent paths were blocked. The missing profile-completeness gate and immediate re-application are no longer gaps: the owner decided both on 2026-12-22 (ADR-051). See [manual journey audit](../reports/MANUAL_JOURNEY_AUDIT_2026-12-15.md). |
-| 4 | Recruiter onboarding through job closure | Recruiter/company setup, job publish/pause/close, pipeline transitions, communication, permissions and application outcomes verified end to end. | **PARTIAL.** Selected recruiter sign-up, company creation, job publish, pipeline transitions and messaging were manually exercised. J-03/J-04 remain partial; the audit records unresolved job-close behavior (OBS-5), no invitation/member-removal flow, and no complete human-tested path across every recruiter/hiring-manager role. |
-| 5 | Admin moderation and authorization boundaries | Seeded admin/moderator/verification roles, moderation queues/actions, cross-tenant denial and audit records tested as real actors. | **NOT VERIFIED.** Existing API security tests cover selected roles/routes; the manual journey audit did not exercise the admin console or non-self-service role journeys. GAP-261 remains open. |
-| 6 | Data survives restart, concurrency and multiple users | PostgreSQL read/write, restart, isolation, idempotency and concurrent transitions tested for every feature included in the approved release scope. | **PARTIAL.** The manual audit reran selected journeys on PostgreSQL 16, recorded 117 PostgreSQL tests and verified selected restart behavior. It did not run the separate worker process or all modules. T-010 remains in progress; use DURABLE_ROUTES, STATELESS_ROUTES, PARKED_ROUTES and the ephemeral response marker as the implementation inventory, then prove each included capability separately. |
-| 7 | Transactional email and notification delivery | Staging delivery to real mailboxes for account recovery, work verification and referee links; retry, expiry, replay, redaction and delivery-failure alerts. | **BLOCKED on owner setup.** Brevo is selected and the adapter is recorded as built (ADR-018/T-001). Sender account, DNS authentication, worker secrets and real staging delivery have not been evidenced. In-app notifications passed selected manual checks; this does not prove email delivery. |
-| 8 | Database migration, backup and restore | Migration 00043 rehearsal on a restored populated database; schema/ledger/permission checks; backup and file recovery; restore timing; rollback/forward recovery. | **BLOCKED on owner rehearsal.** ADR-017 ratified Fastify/PostgreSQL; clean-database CI migration checks are not a populated-database rehearsal. T-003 still requires the 00043 rehearsal. Backup scripts and targets are documented under ADR-025, but the first VM backup/restore drill has not been run (T-004). |
-| 9 | Privacy request and deletion lifecycle | Approved legal text and retention policy; request/cancel/execute/status/appeal flow; real monitored contacts; backup-retention boundaries; restart/concurrency and end-to-end evidence. | **PARTIAL / OWNER-GATED.** ADR-024 defines a 14-day cancellation window and completion within 30 days; ADR-044 records the scheduled executor as built. Counsel sign-off, published legal terms, monitored privacy/security inboxes and production lifecycle evidence remain outstanding (T-002 / issue #45). |
-| 10 | Deployment, worker health and operational alerts | Staging deploy, one-writer enforcement, HTTPS/trusted proxy, API/worker health, queue age/failure alerts, smoke tests, load/soak and rollback rehearsal. | **BLOCKED on staging.** Oracle staging and a single API replica are the approved direction (ADR-025), but the first deployment and restore drill remain owner actions. The 2026-12-15/16 audit did not run a separate worker process or prove staging alert delivery (T-004). |
-| 11 | Truthful user-facing capability claims | Screen-by-screen and API-backed audit for every included feature; unavailable/parked/ephemeral capabilities are hidden or clearly labelled; no simulated result is represented as real. | **NOT VERIFIED across the release scope.** The route registry distinguishes durable, stateless, parked and otherwise ephemeral behavior, and the journey registry records partial/unbuilt flows. The owner approved the feature list on 2026-12-22 (PRD §8); the copy and UX audit of those features has not been done. |
-| 12 | Product scope, policy and owner approval | Owner-approved feature IDs and journey IDs; business acceptance; legal/privacy approval; trust/scoring policy where relevant; named operational owner and release approval. | **PARTIAL / OWNER-GATED.** The owner approved the GA feature and journey list on 2026-12-22 (PRD §8, ADR-051); business acceptance, legal approval and a named operational owner are still open. Architecture is ratified by ADR-017 and the launch is free-only by ADR-027; Brevo (ADR-018), erasure clocks (ADR-024), Oracle/single-writer direction (ADR-025) and Judge0 CE (ADR-021) are selected, but their remaining owner setup/approval steps are not evidence of completion. |
+| 1 | The features, the journey and the acceptance criteria of the first release are approved | Owner; the owner's delegate for the criteria | PRD §8, ADR-051 |
+| 2 | The launch database is confirmed: PostgreSQL on the Oracle host (ADR-025) or hosted Supabase | Owner | GAP-021 |
+| 3 | The Main ruleset is active with the four required checks and an approval rule that can be met ("Main ruleset" below) | Owner | T-085, GAP-263 |
+| 4 | CI is green and an independent review is clean on the exact release commit, with no open critical or high security finding | Team | [CODE_REVIEW_SPEC](../engineering/CODE_REVIEW_SPEC.md) |
+| 5 | Host, DNS and secrets exist, staging runs, and the smoke check passes | Owner | T-004 |
+| 6 | The virus scanner runs on the real host and a real PDF uploads | Owner | GAP-216 |
+| 7 | The email account and sender domain work, shown with real mailboxes for all three messages | Owner | T-001 |
+| 8 | The first backup and a full restore drill are done and timed | Owner | T-004, RECOVERY.md |
+| 9 | An account erased after a backup stays erased after a restore | Owner decides, team builds | GAP-304 |
+| 10 | Counsel has answered the questions in [SECURITY §14](SECURITY.md#14-privacy) and approved the legal text. The text is published, and the privacy, security and support addresses are read by a person | Owner | T-002 |
+| 11 | Retention is decided for audit, moderation, billing and backup data | Owner | GAP-025, GAP-026, GAP-233 |
+| 12 | An outside monitor and an alert reach a named person | Owner | GAP-104 |
+| 13 | J-02 is walked from sign-up to hire on staging with release settings, including an API restart, and the result is recorded | Team, after 5 | [JOURNEY_REGISTRY §16.2](../experience/JOURNEY_REGISTRY.md#162-j-02-apply--track--hire-detailed) |
+| 14 | Admin and moderation work is checked on staging with real accounts. At least two platform admins are active: a permanent ban needs two | Team, after 5 | F-17, F-24 |
+| 15 | Every route has a recorded access rule | Team | [API_CONTRACTS](../engineering/API_CONTRACTS.md#who-may-call-a-route), GAP-261 |
+| 16 | What the 21 features say on screen is true in a deployed system | Team | GAP-307, GAP-318, T-109 |
+| 17 | A person walks J-02 with a screen reader | Team | TESTING, "Known limits" |
+| 18 | Speed and load are measured on staging, or the owner accepts the unknown in writing | Team, owner | Section 3 |
+| 19 | The runbooks in section 7 and the breach steps in section 6 are tried once | Team | Sections 6 and 7 |
+| 20 | Each open risk below is accepted in writing or fixed: no email check at sign-up, no second factor and no idle timeout (GAP-013), the late draft save (GAP-267), 403 instead of 404 (GAP-291), moderation outcomes that do nothing (GAP-298), no editing of a published job (T-104), and the [open residuals](SECURITY.md#open-residuals-2026-12-22) | Owner | The rows named |
+| 21 | A named person owns operations and signs the release | Owner | ADR to be written |
+| 22 | The operator can set up an employer, add a member and end a member's access | Team | "Set up an employer" above, GAP-303 |
+| 23 | Nobody can decide their own application | Owner approves (R3), team builds | GAP-302 |
+| 24 | These rules are confirmed: who records a hire, what closing a job does to open applications, how work history is ranked, and who may message whom | Owner | ADR-036, GAP-306, [SSOT §27.8](../SSOT.md#278-decisions-that-require-the-owner) |
+| 25 | An admin has loaded the skills that the launch jobs use; four are built in | Team | F-84 |
 
-**Review-gate integrity note (2026-12-20):** PR #377 was merged after Codex did not complete its exact-head review; PR #378's Claude fallback reported P1 EAEIAS-0001 because its verifier ran before trusted checkout. PR #386 was merged even though its PR-head CI failed at Prettier; typecheck, tests, PostgreSQL validation, build and E2E were skipped in that run. Corrective PR #387 changed only the malformed test indentation and then passed full PR CI, including E2E/accessibility/performance, plus dependency audit and agent governance. Its Codex review did not complete because the review quota was exhausted, and the PR-specific agent review gate was neutral. PR #391 added workflow-level fallback regression coverage and refreshed evidence. Its PR CI [50644466458](https://github.com/yhsomani/talentsphere-complete/actions/runs/50644466458) and post-merge main CI [50645986124](https://github.com/yhsomani/talentsphere-complete/actions/runs/50645986124) passed. However, PR #391 was merged at 2026-12-20 15:47:26 UTC without a completed independent review: Codex reported a usage limit, Claude correctly skipped the SHA-less signal, and AI Gateway could not run because `AI_GATEWAY_MODEL` was absent. GitHub records `yhsomani` as the merger. Main ruleset 25351558 remains disabled; issue #388 tracks the repository-admin action. No push-triggered workflow is retrospective independent PR approval.
+If an existing database with data in it is used, rehearse migration 00043 first (T-003, "Rehearsing migration 00043" below). The code runner (T-013) and Stripe (ADR-027) are not needed for this scope.
 
-**Evidence refresh (2026-12-20, main `05997f2a5980b37cdaa1c755dc0c3e8b1fe7e7f3`):** PR #392 and post-merge main CI are now recorded above. This refresh changes evidence pointers only; it does not close owner gates, establish independent review, activate branch protection or change the NO-GO decision.
+SSOT §22.6 and §23.3 also ask for an outside penetration test, load at twice the expected use, and five green staging deployments in a row. Nobody has approved or dropped them. The owner decides whether they apply to a pilot.
 
-**Current release decision: NO-GO.** This is not a claim that no flows work: selected candidate/recruiter paths and many CI checks pass. It means no exact release candidate has 12/12 verified gates, required-check enforcement is disabled, and external owner actions plus incomplete journey/role coverage remain. Do not turn a partial result into a PASS or close an issue because an architecture decision exists.
+### Main ruleset
 
-### Owner actions already decided versus still outstanding
+Settings for launch item 3. An administrator applies them to the existing ruleset "Main" (25351558).
 
-| Area | Decision already recorded | Remaining action |
-| --- | --- | --- |
-| Architecture / database | Fastify + PostgreSQL ratified (ADR-017) | Rehearse migration 00043 against a restored populated database (T-003). |
-| Email | Brevo selected (ADR-018) | Owner provisions account, sender-domain DNS and secrets; complete real staging delivery tests (T-001). |
-| Privacy | 14-day cancel window / 30-day completion target (ADR-024); scheduled executor recorded in ADR-044 | Counsel review, legal publication, monitored privacy/security contacts and full lifecycle evidence (T-002). |
-| Deployment / recovery | Oracle staging, one API replica, nightly backups and monthly restore drill selected (ADR-025) | Bring up staging, prove single-writer/worker health, execute the first backup and restore drill (T-004). |
-| Interview execution | Self-hosted Judge0 CE selected (ADR-021) | Provision isolated runner and implement/verify adapter only if included in approved release scope (T-013). |
-| Monetization | Free-only launch approved (ADR-027) | Keep paid checkout unavailable; verify UI/API do not imply that paid activation is available (T-014). |
-| Product scope | Stabilization before expansion | Owner must approve exact feature-ID and journey-ID membership after code/test reconciliation. |
-| Trust model | Evidence-first constraints exist; popularity/self-claims do not establish credibility | Ratify the remaining referee/trust-score semantics before enabling related scoring or reputation features. |
+| Setting | Value |
+| --- | --- |
+| Enforcement | Active |
+| Applies to | `refs/heads/main` only |
+| Changes | Through a pull request; force pushes and deletion blocked |
+| Approval | At least one from someone other than the author, dismissed by a new push. Agents never approve, and CODEOWNERS names one account, so nobody can approve that account's own pull requests. The owner names a second person or writes down another procedure first |
+| Conversations | All resolved |
+| Branch | Up to date with `main` before merging |
+| Required checks | `Verify (lint, types, tests, build, E2E)`, `Dependency audit`, `Agent review gate`, and the check of `agent-governance.yml` (`validate`). These are check-run names, not workflow names; pick them from GitHub's list on a current pull request |
+| Bypass | Nobody for ordinary changes |
 
+Then prove it with a throwaway pull request: a failing or missing check blocks, no approval blocks, a new push makes the old review stale, and a force push is refused. Read the ruleset back, keep the output with T-085, and close the pull request without merging. `Agent review gate` on a push to `main` is not a review of a pull request.
 
+### Rehearsing migration 00043
 
-No release without:
-- approved product scope and business acceptance;
-- security and privacy gates, including data retention/erasure obligations;
-- critical end-to-end journeys and failure/recovery evidence;
-- accessibility evidence for the release-critical user flows;
-- approved, measurable NFR thresholds and performance evidence, or an explicit owner-recorded acceptance of the remaining uncertainty;
-- migration proof against the intended target schema and a safe rollback/forward-recovery plan;
-- tested backup/restore and storage recovery appropriate to the release;
-- health checks, alerting, observability and operational ownership;
-- live-provider/integration checks where the release depends on them;
-- rollback path and named release approval.
-
-A green CI run is necessary evidence for its tested commit, not proof of staging/production deployment, provider delivery, restore capability or live journey acceptance. Record each unrun or environment-blocked gate as such; do not convert it to PASS.
-
----
-
-### Agent release preflight
-
-The repository includes a read-only target-database preflight at scripts/release-preflight.mjs. An owner-authorized operator may run it from the repository root with DATABASE_URL set to the intended target:
-
-- --mode=pre-00043 checks known data collisions/orphans before that migration.
-- --mode=schema checks migration-ledger integrity, required schema objects and RLS.
-- --mode=operational adds worker heartbeat and queued/failed job checks.
-
-The script uses a read-only transaction; it is not a migration runner, backup/restore proof, deployment check or release approval. Never point it at an unapproved target or treat a passing schema check as proof of production readiness. Record the target environment, mode, commit and exact result without recording the connection string or sensitive query data.
+Only on a restored, isolated copy, with the owner's permission, never on production. Record: the backup's date and PostgreSQL version; row counts and emails that differ only by case; the migration's checksum and commit; constraints, indexes, foreign keys, grants and row-level security before and after; rows changed, with values removed; a second run that changes nothing; how to go back or forward if it fails; a smoke check; who ran it and when. Stop if the backup, the rule for duplicates or the way back is unclear. The preflight commands are in section 9.
 
 ## 9. Operating the current build (source checked 2026-10-23)
 
-Sections 1–8 are the target operating model. This section is what the code in this
-repository actually requires today.
+This section is what the code in this repository requires today.
 
 ### Processes and topology
 
@@ -379,6 +434,9 @@ status to an external monitoring/alerting service; running the script once
 creates no ongoing alerts. It checks RLS is enabled, **not** that hosted roles,
 grants and all policies prove cross-tenant isolation.
 
+Never point the script at a database the owner has not approved, and record the
+environment, mode, commit and result without the connection string.
+
 These checks do **not** demonstrate an actual populated-database upgrade,
 backup/point-in-time restore, load or cold-boot performance, HTTPS reverse
 proxy, multi-replica admission, rolling deploy or incident response. Capture
@@ -439,69 +497,10 @@ read"). The flags do not establish a connected paid model provider.
 
 ## 10. Project maintenance tooling
 
-> Merged on 2026-11-25 from `docs/engineering/PROJECT_MAINTENANCE.md` (title: "Project maintenance tooling"). The text is unchanged except that its headings moved down one level. Restore the original with `git show 2ca2ba8:docs/engineering/PROJECT_MAINTENANCE.md`.
+`clean-reinstall.bat` starts `clean-reinstall.ps1`, a Windows script that finds the projects in a folder, cleans their dependency and output folders, and installs or builds them again. It is a local convenience, not a way to run the product. `powershell.exe -NoProfile -File .\clean-reinstall.ps1 -Help` lists its options.
 
-Source cross-check: `431c425a`, 2026-10-23. The current tool is
-[clean-reinstall.bat](../../clean-reinstall.bat) with
-[clean-reinstall.ps1](../../clean-reinstall.ps1). The older Bash
-`project-maintenance.sh` and its test script are absent. Their unique usage,
-requirements and test history are preserved in the
-[maintenance archive](../reports/AUDITS_2026-10.md#repository-maintenance-audit-and-proposed-design).
-
-### Current execution path
-
-The batch wrapper selects `pwsh.exe` when available, otherwise `powershell.exe`,
-forwards arguments to the engine and propagates its exit code. It explicitly
-uses process-scoped ExecutionPolicy Bypass; this is source behavior, not an
-instruction to bypass a host refusal.
-
-The engine binds PowerShell parameters, validates the root, initializes a log,
-discovers projects/workspaces, resolves cleanup candidates, optionally prompts,
-then cleans and/or invokes installers/builds. `Get-DiscoveredProjects`,
-`Test-SafePathContainment`, `Resolve-ProjectCleanTargets`, `Invoke-SafeClean`,
-`Resolve-Executable`, `Invoke-ToolCommand` and `Invoke-ReinstallAndBuild` are the
-existing extension points. It recognizes multiple ecosystem manifests and uses
-workspace membership to skip redundant member installations. Runtime correctness
-for every ecosystem is unverified by this documentation pass.
-
-Use native parameter spelling when inspecting help:
-
-```powershell
-powershell.exe -NoProfile -File .\clean-reinstall.ps1 -Help
-```
-
-`-DryRun`, `-CleanOnly`, `-InstallOnly`, `-Build`, `-DeepClean`, `-Root`, `-Exclude`,
-`-MaxDepth` (default 5), `-ContinueOnError`, `-Yes` and `-VerboseOutput` are declared
-parameters. The script also advertises double-dash aliases; cross-shell parsing
-was not exercised here.
-
-### Important differences from the historical safety claims
-
-- Dry-run skips cleanup/install execution but **writes a timestamped log** under
-  the selected root, falling back to the temporary directory. It is not a
-  zero-filesystem-write inspection.
-- The confirmation branch applies to an invocation without arguments. Explicit
-  operation flags can execute without another confirmation; do not assume every
-  mutation prompts or that `-Yes` is always required.
-- Cleanup/install/build changes generated outputs and dependency directories.
-  Under [AGENTS.md](../../AGENTS.md), inspect side effects first and run only
-  authorized, relevant operations. Build/config files are not universally read-only;
-  classify impact under R0-R4 and obtain approval where the risk policy requires it.
-- Logging redacts selected secret patterns; that is not proof that arbitrary
-  installer output cannot contain private data.
-- Source contains path-containment/reparse checks and cleanup guards. Historical
-  test passes are not certification against races or every filesystem/platform.
-
-### Tests and historical material
-
-`tests/run-tests.ps1` loads four tier files and accepts `-Tier`, `-TestId`,
-`-FailFast` and `-VerboseOutput`. Fixtures and stress probes are in `tests/`.
-They create/delete files and launch the maintenance engine; they were not run
-for this documentation-only change. Review their effects before execution under
-the build-file restriction.
-
-The archive retains the original request and the 38-case test report, including
-its empty-project-array defect finding. That finding is historical and was not
-reproduced here. The duplicate root implementation plan was removed; its exact
-copy remains in `.agents/teamwork/orchestrator_1/PROJECT.md`, which is now a section of
-[AGENT_TEAMWORK_2026-10.md](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkorchestrator_1projectmd).
+- `-DryRun` cleans and installs nothing, but it still writes a log file.
+- A run with an operation option does not ask for confirmation; only a run without any does.
+- The batch file starts PowerShell with the execution policy bypassed for that process.
+- Its log hides some secret patterns, not all private data.
+- Its tests are `tests/run-tests.ps1`. They create and delete files, and CI does not run them.

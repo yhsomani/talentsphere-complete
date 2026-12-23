@@ -1,12 +1,14 @@
-# TalentSphere — SECURITY.md v6.0
+# TalentSphere security and privacy
 
-> **Evidence status (2026-12-20):** The controls-as-built table below is a dated source snapshot at 466ba74 (2026-11-30), supplemented by individual test references where stated. It is not a current full security audit or release certification. The [manual journey audit](../reports/MANUAL_JOURNEY_AUDIT_2026-12-15.md) executed selected candidate/recruiter flows and user-data access checks on PostgreSQL 16, but did not run the worker process, email delivery, admin/institution/instructor/moderator journeys or every route/role. Re-run the relevant security, PostgreSQL and browser suites on the exact release candidate.
+This file owns the security controls, the accepted and open risks, and the privacy record. Who may call each route is in [API_CONTRACTS](../engineering/API_CONTRACTS.md#who-may-call-a-route); how long data is kept, table by table, is in [DATABASE](../engineering/DATABASE.md#retention-and-what-remains-after-erasure); incidents and breaches are in [OPERATIONS §6](OPERATIONS.md#6-incident-lifecycle).
 
-> **Open release-relevant security decisions:** GAP-261 (no complete machine-checkable route/role/ownership matrix), GAP-263 (Main ruleset disabled; CI/review checks are not mandatory) and GAP-291 (different 403/404 behavior for some foreign private records). These are recorded observations or owner decisions, not silently accepted closures. See the [gap register](../governance/GAP_REGISTER.md).
+**What this is not.** It is not a security audit or a release approval. The first table was read from the code on 2026-11-30 and single rows were updated later, with the date where it matters. No outside penetration test has been done. Run the security, PostgreSQL and browser suites on the exact release candidate.
 
-## Controls as built (2026-11-30)
+**Open decisions that matter for launch:** GAP-261 (no test checks every ownership rule), GAP-263 (nothing on GitHub enforces checks or review), GAP-291 (403 and 404 differ for some private records), GAP-302 (a person can hire themselves), GAP-303 (a member cannot be removed), GAP-304 (an erased account can return after a restore) and GAP-305 (moderation leaves no durable audit row). They are in the [gap register](../governance/GAP_REGISTER.md).
 
-This section states what the code enforces at `466ba74`, with evidence. The numbered sections below remain requirements.
+## Controls as built
+
+This section states what the code enforces, with evidence. The numbered sections below hold the requirements and the details.
 
 | Control | As built | Evidence | Open gap |
 | --- | --- | --- | --- |
@@ -44,7 +46,7 @@ Added by commit `c169542` (2026-12-22):
 
 ### Open residuals (2026-12-22)
 
-Known and not fixed. They are not accepted risks: the owner has not decided on them.
+Known and not fixed. They are not accepted risks: the owner has not decided on them (launch item 20 in [OPERATIONS §8](OPERATIONS.md#launch-list)).
 
 - The platform admin who proposed a ban can still lift it alone, by upholding the appeal, unless another rule refuses them: the resolver recorded on the report is the second admin.
 - Roles verified earlier against a domain that did not match the employer keep their verification and points; nothing re-checks them.
@@ -52,7 +54,8 @@ Known and not fixed. They are not accepted risks: the owner has not decided on t
 - The candidate's data export still includes referees' free-text notes (`summaryNotes`) on the references the candidate requested.
 - The work-email check refuses a company website that is a bare top-level domain (`https://com`). It keeps no list of public suffixes, so a website such as `co.uk` would still match every address under it.
 - “Who can send you messages” does not cover the note in a connection request. “Allow connection requests” controls that; whether the first setting should also apply is an owner decision.
-- Moderation actions write no row in `admin_audit_logs`.
+- Moderation actions write no row in `admin_audit_logs` (GAP-305).
+- The hash of a work-email code has no server key (GAP-314).
 
 ### Accepted risks (pilot)
 
@@ -323,7 +326,7 @@ signed-in user (including moving another company's job application through a
 scorecard); they are now scoped to the hiring team and the assessed candidate
 (`tests/security/core-authz.test.ts`, "interview assessments are scoped…").
 
-Messaging follows the product rule (blueprint §9.6): a conversation can be started
+Messaging follows the product rule: a conversation can be started
 only between connected people, or between a candidate and a member of the hiring
 team of a job they applied to (`mayStartConversation`); before 2026-10-11 any
 signed-in user could message any profile. Only participants can read or post, and
@@ -410,10 +413,59 @@ Use OWASP ASVS 5.0 and OWASP API Security Top 10 as the verification frameworks.
 
 ## 13. Incident Response
 
-```text
-DETECT → CONTAIN → PRESERVE → ASSESS → ERADICATE → RECOVER → NOTIFY → LEARN
-```
+The levels, the steps when personal data was exposed, and requests from authorities are in [OPERATIONS §6](OPERATIONS.md#6-incident-lifecycle). Evidence is saved before anything is restarted or cleaned.
 
 ## 14. Privacy
 
-Implement privacy controls against applicable legal requirements. For India, map the program to the DPDP Act/Rules and their staged commencement timeline; do not claim legal compliance without implementation evidence. [MeitY rules, corrigendum and enforcement documents](https://www.meity.gov.in/documents/act-and-policies/digital-personal-data-protection-rules-2025-gDOxUjMtQWa)
+This section records what the product does with personal data, for the people who run it and for counsel. It makes no claim of legal compliance. The published notice is `apps/web/src/pages/PrivacyPage.tsx`, a draft that no lawyer has reviewed (T-002). Which laws apply depends on the launch countries, which are not decided. For India that is the DPDP Act and its Rules, with their staged start dates ([MeitY documents](https://www.meity.gov.in/documents/act-and-policies/digital-personal-data-protection-rules-2025-gDOxUjMtQWa)).
+
+### Why the product uses personal data
+
+Features of the first release only. The legal basis of each row is for counsel; the draft notice names bases that nobody has confirmed.
+
+| Purpose | Data | Who receives it | Features |
+| --- | --- | --- | --- |
+| Account, sign-in and security | Name, email, password hash, session records, IP address in logs and sign-in limits, security events | Brevo, for password-reset mail | F-01, F-21 |
+| A profile and its evidence | Name, headline, biography, location, skills, evidence links | Whoever the person's visibility setting allows | F-12, F-60, F-84, F-96 |
+| Résumés | Résumé text, uploaded files, exports | Only the person | F-13 |
+| Checking work history | Employer, title, dates, work email address, the referee's name, email and answers | The work mailbox and the referee, through Brevo. Employers see that a role was confirmed, never the address | F-94 |
+| Applying and hiring | Application, cover letter, attached evidence, status, the team's notes and rejection reason | The hiring team of that company, whatever the visibility setting is. The person does not see the rejection reason | F-04, F-05, F-06, F-25, F-36, F-56 |
+| Messages and notices | Messages between two people, notices, preferences | The other person. A moderator, only for a message that its receiver reported | F-10, F-14 |
+| Safety | Reports with free text, decisions, appeals, admin actions | Moderators and platform admins | F-17, F-24 |
+| Handling requests | Export and deletion requests and their dates | The person | F-15 |
+
+There is no advertising, no sale of data and no third-party analytics (ADR-030). No automated decision rejects or ranks a person: people move every application.
+
+### Who processes data for us
+
+| Processor | Role | Personal data | Safeguard and state |
+| --- | --- | --- | --- |
+| Oracle Cloud | Host, database disk, object storage, backups | All of it | One region, not chosen yet. Backups are encrypted with a key kept elsewhere. Account not set up (T-004) |
+| Brevo | Sends mail | Address, name in the text, one-time codes and links | Off until configured (T-001). Accepts, does not confirm delivery |
+| Cloudflare | DNS, and forwarding of the privacy and security inboxes | Mail that people send to those addresses | Planned (ADR-030). The proxy stays off, because it would see all traffic |
+| healthchecks.io, UptimeRobot | Monitoring | None expected | Planned |
+
+Stripe is off for the launch (ADR-027). No AI provider is connected, and the AI routes answer 404 when deployed. Sentry and Supabase are not used. Adding a processor needs the owner and a change to the notice first.
+
+### Retention and rights
+
+- **How long:** the only limits in code are in [DATABASE](../engineering/DATABASE.md#retention-and-what-remains-after-erasure). Everything else is kept while the account exists. Nothing is decided for audit, moderation, billing and backup data (GAP-025, GAP-026, GAP-233).
+- **Backups:** nightly copies are kept 14 days and weekly ones 8 weeks (ADR-025), so erased data stays in backups longer than the 30 days that ADR-024 promises for an erasure. The notice does not say so.
+- **After a restore,** erased accounts come back (GAP-304).
+- **Rights:** a copy and a deletion are on the Profile page. Correcting, restricting, objecting, and requests from people without an account are handled by a person ([OPERATIONS §7](OPERATIONS.md#a-privacy-request)).
+- **Withdrawing consent to AI use** (`aiDataUsageConsent`, off by default and shown on no screen) stops the assistant from reading skills at the next question. It removes nothing from earlier conversations, which live in memory only.
+- **The notice is incomplete:** it does not say that moderators can read a reported message, that referees' notes appear in the candidate's export, or how long backups are kept. It also lists skill freshness dates as kept after deletion, although they are deleted.
+
+### Questions for counsel (T-002)
+
+1. Which countries and which kinds of customer does the launch cover?
+2. Is TalentSphere the controller, a processor for employers, or both, and for which data?
+3. What is the legal basis of each purpose above, and where is consent needed? Must acceptance of the terms be recorded? No record exists today.
+4. How long are audit, billing, hiring, moderation, consent and rights records kept? SSOT §15.9.2 asks for two years for hiring decisions, which conflicts with erasure.
+5. Does matching or evidence scoring count as a regulated automated decision or a high-risk AI system?
+6. What is the minimum age? SSOT assumes 16, and nothing asks for an age (GAP-315).
+7. Are work-email checks and references "background screening" under any law that applies?
+8. Who must be told of a breach, and by when? Is an impact assessment (DPIA) needed before launch, as SSOT §15.9.1 says?
+9. Which accessibility standard must be met and documented?
+10. May audit rows keep the ID of an erased person?
+11. What does the notice have to say about browser storage and data leaving the country?

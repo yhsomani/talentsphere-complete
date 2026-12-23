@@ -25,7 +25,7 @@ Do not load by default (large, generated, proposed or historical; open one only 
 
 ## Stabilization and release readiness
 
-The current WP-01..WP-05 execution proposal and owner gates are documented in [`product/STABILIZATION_WORK_PACKAGES.md`](product/STABILIZATION_WORK_PACKAGES.md). PRD §8 remains the authority for release scope; the proposal does not ratify membership.
+[PRD §8](product/PRD.md#approved-first-release-2026-12-22) says what is in the first release. [`quality/OPERATIONS.md` §8](quality/OPERATIONS.md#launch-list) is the one list of what must be true before launch.
 
 ## Start here
 
@@ -84,7 +84,7 @@ Several documents hold a roadmap, and some reuse the same phase names for differ
 | What should be worked on now, and what blocks it? | [`governance/IMPLEMENTATION_TRACKER.md`](governance/IMPLEMENTATION_TRACKER.md) | T-items, priority P0 to P3 |
 | Which engineering problems remain, in what order? | [`governance/GAP_REGISTER.md` §3](governance/GAP_REGISTER.md#3-roadmap) | R-01 to R-83 |
 | What product slices come next? | [`product/TRANSFORMATION_PLAN.md` §15](product/TRANSFORMATION_PLAN.md#15-roadmap-priorities-and-dependencies) (the plan is proposed; its TPD decisions say which parts are decided) | P0 to P3, TS-01 to TS-14 |
-| What must be true before a release? | [`quality/OPERATIONS.md` §8](quality/OPERATIONS.md#8-release) and [`product/STABILIZATION_WORK_PACKAGES.md`](product/STABILIZATION_WORK_PACKAGES.md) | 12 gates, WP-01 to WP-05 |
+| What must be true before a release? | [`quality/OPERATIONS.md` §8](quality/OPERATIONS.md#launch-list) | Launch items 1 to 25 |
 | What is the long-term intent? | [`SSOT.md` §23](SSOT.md#23-implementation-roadmap--dependency-aware-build-order); the phase column of the feature registry uses this scale | Ph0 to Ph10 |
 | Background only | The founder execution order in [`governance/GOVERNANCE.md`](governance/GOVERNANCE.md#founder-execution-order) (Phase 0 to 10, a different scale from SSOT) and the unratified [`blueprint/08_ROADMAP.md`](blueprint/08_ROADMAP.md) | — |
 
@@ -160,7 +160,6 @@ Documents that stay outside `docs/` because a tool or host reads them from a fix
 | --- | --- |
 | [`SSOT.md`](SSOT.md) | Canonical project and system definition. Owns intent, including the selected architecture composition in §12.22 (ADR-049). |
 | [`product/PRD.md`](product/PRD.md) | Product requirements, personas, capability matrix. |
-| [`product/STABILIZATION_WORK_PACKAGES.md`](product/STABILIZATION_WORK_PACKAGES.md) | Proposed WP-01..WP-05 execution packet; ruleset specification, provisional release mapping and evidence checklists. It does not approve scope or mark owner actions complete. |
 | [`registries/FEATURE_REGISTRY.md`](registries/FEATURE_REGISTRY.md) | 173 feature IDs (F-01 to F-173), their dependencies and the current implementation status of each. |
 | [`registries/BUSINESS_RULE_REGISTRY.md`](registries/BUSINESS_RULE_REGISTRY.md) | Business rules BR-001 to BR-248, then (appended) where the 66 workflow state machines live, from the former `WORKFLOWS_AND_BUSINESS_RULES.md`. |
 | [`experience/JOURNEY_REGISTRY.md`](experience/JOURNEY_REGISTRY.md) | User journeys J-01 to J-28. |
@@ -194,16 +193,15 @@ Rules for keeping it true: change a diagram in the same commit as the code it de
 | [`engineering/API_CONTRACTS.md`](engineering/API_CONTRACTS.md) | All 297 unique method/path pairs (300 registrations, in `server.ts` and the `*-routes.ts` modules; checked against the code on 2026-12-08), request-schema locators, response/error semantics and billing retries. |
 | [`engineering/CODE_STYLE.md`](engineering/CODE_STYLE.md) | TypeScript conventions, formatting, linting. |
 | [`engineering/CODE_REVIEW_SPEC.md`](engineering/CODE_REVIEW_SPEC.md) | Review method, specialist perspectives and finding schema for Codex and agent reviews; subordinate to `AGENTS.md` authority and merge gates. |
-| [`quality/OPERATIONS.md` §10](quality/OPERATIONS.md#10-project-maintenance-tooling) | Windows maintenance scripts and their safety limits. |
 | [`experience/UI_UX_DESIGN_SYSTEM.md`](experience/UI_UX_DESIGN_SYSTEM.md) | Routes, navigation, screen states, design tokens, components, accessibility and wording. |
 
 ## 4. Quality, security, operations and deployment
 
 | Document | Purpose |
 | --- | --- |
-| [`quality/TESTING.md`](quality/TESTING.md) | Test strategy: Vitest unit and integration, Postgres suite, Playwright. |
-| [`quality/SECURITY.md`](quality/SECURITY.md) | Security architecture, RLS, session handling, AI safety, privacy. |
-| [`quality/OPERATIONS.md`](quality/OPERATIONS.md) | Runbooks, health checks, degradation, backups, observability. |
+| [`quality/TESTING.md`](quality/TESTING.md) | Test strategy, latest full run, what each suite proves, tests for each release feature, CI steps. |
+| [`quality/SECURITY.md`](quality/SECURITY.md) | Security controls as built, risks, sessions, privacy record, processors, questions for counsel. |
+| [`quality/OPERATIONS.md`](quality/OPERATIONS.md) | Launch list, incidents, runbooks, backups, alerts, configuration and running the current build. |
 | [`../deploy/oracle/README.md`](../deploy/oracle/README.md) | Oracle Always Free staging. Not evidence of a production release. Kept next to the deploy files it describes. |
 | [`../deploy/oracle/RECOVERY.md`](../deploy/oracle/RECOVERY.md) | PostgreSQL backup and restore checks. |
 

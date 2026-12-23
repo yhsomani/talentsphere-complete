@@ -135,7 +135,7 @@ The hiring team makes each move from Submitted to Offered. The candidate gets an
 | Review applicants | Built | `HiringJobPage.tsx` shows the note, the work history and any attached evidence with how far each is confirmed |
 | Write to an applicant | Built | `POST /api/v1/threads` from `HiringJobPage.tsx`; `MessagesPage.tsx`, `ConversationPage.tsx` |
 
-**Acceptance evidence (2026-12-22, T-105).** One row for each point of the [acceptance contract](../product/STABILIZATION_WORK_PACKAGES.md#5-wp-04--core-journey-acceptance-contract). "Covered" means an automated test asserts it; it is not a manual or production check.
+**Acceptance evidence (2026-12-22, T-105).** One row for each point of the [acceptance contract](../quality/TESTING.md#when-a-journey-is-accepted). "Covered" means an automated test asserts it; it is not a manual or production check.
 
 | Contract point | State | Tests |
 | --- | --- | --- |

@@ -683,7 +683,7 @@ On 2026-11-26 the owner delegated every open decision in this repository to Clau
 
 ### ADR-051 — First release scope and two application rules
 
-- **Status:** ACCEPTED 2026-12-22 by the owner, who answered yes to all five questions in [STABILIZATION_WORK_PACKAGES.md §3.5](../product/STABILIZATION_WORK_PACKAGES.md#35-first-release-list-approved-2026-12-22).
+- **Status:** ACCEPTED 2026-12-22 by the owner, who answered yes to all five questions in `STABILIZATION_WORK_PACKAGES.md` §3.5 (removed 2026-12-23; [how to read it](../archive/REMOVED_FILES.md#14-consolidation-of-2026-12-23)). The five answers are the five decisions below.
 - **Context:** PRD §8 required an owner-approved list of feature and journey IDs before anything could be called GA, and had none (part of conflict C-24). Two application rules in the SSOT had no code behind them: the 70% profile gate (BR-061, repeated as BR-037) and the 90-day wait before applying again (BR-15, GAP-290).
 - **Decision:**
   1. The first release is journey J-02 with the 21 GA features listed in [PRD §8](../product/PRD.md#approved-first-release-2026-12-22). The same section lists NEXT and DEFERRED.
