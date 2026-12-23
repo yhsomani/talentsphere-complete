@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import { buildApp } from '../../apps/api/src/server.js';
 import { MemoryAccountMetadataStore } from '../../apps/api/src/storage/account-store.js';
+import { MemoryCoreStore, type CoreOp } from '../../apps/api/src/storage/core-store.js';
 import { createSessionToken } from '../../packages/domain/src/index.js';
 
 /**
@@ -148,6 +149,33 @@ describe('Company jobs after an owner or admin deletes their account (GAP-313)',
     await member(orgId, 'left', 'right', 'admin');
     const published = await job(orgId, 'left', 'published');
     const results = await Promise.all([erase('left'), erase('right')]);
+    expect(results.map((r) => r.status)).toEqual([200, 200]);
+    expect(await staffView(published)).toBe('closed');
+  });
+
+  it('closes them when the two deletions write at the same time', async () => {
+    const orgId = await company('north');
+    await member(orgId, 'north', 'south', 'admin');
+    const published = await job(orgId, 'north', 'published');
+    // Both accounts are closed before either deletion looks at the jobs, and
+    // storing a job takes a moment, as on a real database.
+    let accountsClosing = 0;
+    let bothClosed = () => {};
+    const both = new Promise<void>((resolve) => (bothClosed = resolve));
+    const commit = vi.spyOn(MemoryCoreStore.prototype, 'commit');
+    commit.mockImplementation(async (ops: CoreOp[] = []) => {
+      if (ops.some((op) => op.kind === 'user')) {
+        accountsClosing += 1;
+        if (accountsClosing === 2) bothClosed();
+        await both;
+      }
+      if (ops.some((op) => op.kind === 'job')) await new Promise((r) => setTimeout(r, 30));
+    });
+
+    const results = await Promise.all([erase('north'), erase('south')]);
+
+    commit.mockRestore();
+    expect(accountsClosing).toBe(2);
     expect(results.map((r) => r.status)).toEqual([200, 200]);
     expect(await staffView(published)).toBe('closed');
   });

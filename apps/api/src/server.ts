@@ -3260,6 +3260,24 @@ export async function buildApp(
     });
   });
 
+  // Closes a company's open jobs. Another request may be writing one of them at
+  // this moment: a second admin leaving, or a recruiter pausing the job. That is
+  // no reason to fail an erasure, so the jobs are read again and closed then.
+  async function closeJobsOf(orgId: string, nowIso: string): Promise<void> {
+    for (let attempt = 1; ; attempt += 1) {
+      const closing = closeOpenJobs(jobsByOrgId.get(orgId) || [], nowIso);
+      if (closing.length === 0) return;
+      try {
+        return await persist(
+          ...closing.map(({ from, to }) => ({ kind: 'job' as const, value: to, base: from }))
+        );
+      } catch (err) {
+        if (!(err instanceof DomainError && err.code === 'CONFLICT') || attempt === 5) throw err;
+        await new Promise((resolve) => setTimeout(resolve, attempt * 50));
+      }
+    }
+  }
+
   // The irreversible part of account erasure (§31.4), shared by the person's own
   // "erase now" call and the scheduled sweep that carries out a request once
   // its 14-day cancel window has ended (ADR-024, ADR-044). The caller has
@@ -3389,12 +3407,7 @@ export async function buildApp(
           (usersById.get(m.userId)?.status || 'active') === 'active'
       );
       if (stillRun) continue;
-      const closing = closeOpenJobs(jobsByOrgId.get(orgId) || [], completedAt);
-      if (closing.length > 0) {
-        await persist(
-          ...closing.map(({ from, to }) => ({ kind: 'job' as const, value: to, base: from }))
-        );
-      }
+      await closeJobsOf(orgId, completedAt);
     }
     await storage.accountMetadata.erase(session.userId);
 
