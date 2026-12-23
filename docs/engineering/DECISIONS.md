@@ -743,7 +743,7 @@ A documentation audit re-read every ADR against the code at `main` `466ba74` (me
 **Decisions recorded elsewhere.**
 
 - **Numbering collision (conflict C-13), closed 2026-12-23.** See [Early decisions](#early-decisions-adr-001-to-adr-013).
-- **SSOT intent overridden by accepted ADRs.** SSOT ADR-001 (Supabase Auth), ADR-005 (Stripe demo stubs) and ADR-009 / Amendment A.3 (Supabase Queues and Edge Functions) are contradicted by ADR-017, ADR-019 and TPD-06. The SSOT text is unchanged because amending it needs the owner.
+- **SSOT intent overridden by accepted ADRs.** SSOT ADR-001 (Supabase Auth), ADR-005 (Stripe demo stubs) and ADR-009 / Amendment A.3 (Supabase Queues and Edge Functions) are contradicted by ADR-017, ADR-019 and TPD-06. SSOT Amendment A was changed to match on 2026-12-23, under the authority the owner gave the documentation work ([GOVERNANCE §9](../governance/GOVERNANCE.md#9-decisions-about-documentation)).
 
 ### Product decisions, TPD-01 to TPD-11
 
@@ -756,7 +756,7 @@ Taken on 2026-11-26 under the owner's delegated authority, except TPD-11 (2026-1
 | TPD-03 | Real or hidden: no visible screen may depend on data that is lost on a restart | SSOT Amendment H; trust | Decided |
 | TPD-04 | Park behavioural scoring, segments, transition probability, reputation, XP and figures from seed data behind flags that are off | SSOT Amendment E; they had no screens and lost their data | Decided, built (`apps/api/src/parked.ts`) |
 | TPD-05 | New modules read from SQL. Core reads move to SQL before there is a second API process | Avoids growing the model that is loaded at start | Decided for new modules; the core follows ADR-017 |
-| TPD-06 | Keep the PostgreSQL job queue instead of Supabase Queues | It works and is tested; no new vendor | Decided. SSOT Amendment A.3 still says otherwise and needs the owner |
+| TPD-06 | Keep the PostgreSQL job queue instead of Supabase Queues | It works and is tested; no new vendor | Decided. SSOT Amendment A.3 says the same since 2026-12-23 |
 | TPD-07 | No general feed ranked by engagement. A feed of proof, with consent, may come later | SSOT §4.2 refuses a social-media clone | Decided |
 | TPD-08 | Import only through a person's own exports, official APIs with their approval, and open standards. Ignore contacts | Terms of service and privacy; SSOT §3.3 | Decided |
 | TPD-09 | One skill-signal ledger is the only way modules share what a person can do | Modules stay independent | Decided |

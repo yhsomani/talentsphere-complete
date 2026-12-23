@@ -45,7 +45,7 @@ The [API reference](engineering/API_CONTRACTS.md) owns the list of endpoints and
 | --- | --- | --- |
 | Identity | Email/password, HMAC sessions in an httpOnly cookie, password change, emailed password reset and session revocation | No Supabase Auth, OAuth or refresh tokens |
 | Persistence | PostgreSQL core plus dedicated stores; explicit memory mode | Many long-tail features are ephemeral |
-| Skills | Skill-signal ledger: evidence writes emit signals in the same transaction; the profile is computed from live signals (`GET /api/v1/skills/profile/me`, TS-07) | Evidence is the only source; matching does not read the profile yet |
+| Skills | Skill-signal ledger: evidence writes emit signals in the same transaction; the profile is computed from live signals (`GET /api/v1/skills/profile/me`, TS-07) | Evidence is the only source. The match shown on a job (`GET /api/v1/jobs/:id/match`) reads this profile; the ranking in recommendations does not |
 | Billing | Stripe Checkout/Portal/SDK callback, durable subscription/invoice/event records | Disabled by default; live acceptance unverified |
 | Import | JSON Resume and CSV text parsed in the API; confirmed entries become unverified claims, with 7-day undo (ADR-033, migration 00065) | No PDF, DOCX, LinkedIn ZIP or GitHub import yet; raw file not kept |
 | Goals | One private career goal per person; gaps and next steps computed on read from published postings (ADR-034, migration 00066) | Plan not editable; no course or challenge recommendations |

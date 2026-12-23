@@ -344,7 +344,7 @@ What each `GA` feature of [PRD §8](../product/PRD.md#approved-first-release-202
 | ID | F-01 Authentication and session |
 | --- | --- |
 | AC-F01-1 | Registering with a new email creates one account and one profile together. A second registration with the same email answers 409 |
-| AC-F01-2 | Repeated wrong passwords are slowed down per account. The answers for a known and an unknown email are the same |
+| AC-F01-2 | After 50 wrong passwords for one account within 15 minutes, sign-in answers 429 for that account. The answers for a known and an unknown email are the same |
 | AC-F01-3 | Signing out ends that session on the server. "Sign out other devices" ends every other session and keeps this one |
 | AC-F01-4 | A reset link works once, expires after 30 minutes, is sent at most three times an hour, and ends every session when used. The request answers the same for unknown emails |
 | AC-F01-5 | The reset email arrives in a real mailbox (T-001) |
@@ -352,7 +352,7 @@ What each `GA` feature of [PRD §8](../product/PRD.md#approved-first-release-202
 
 | ID | F-02 Landing page |
 | --- | --- |
-| AC-F02-1 | A signed-out visitor sees what the product does and can reach sign-up |
+| AC-F02-1 | A signed-out visitor sees the headline, how a role is verified, and a button that leads to sign-up |
 | AC-F02-2 | The page has no WCAG A or AA violation that axe detects, and fits phone widths |
 | AC-F02-3 | A new visitor can do everything that the landing, pricing and sign-up pages claim (fails: GAP-318) |
 | AC-F02-4 | A visitor can reach jobs from the page. A signed-in visitor gets a link to the dashboard in place of sign-up |
@@ -361,7 +361,7 @@ What each `GA` feature of [PRD §8](../product/PRD.md#approved-first-release-202
 | --- | --- |
 | AC-F03-1 | A new candidate sees figures of zero from their own account, not sample data |
 | AC-F03-2 | While an offer waits, the dashboard says so and links to the answer |
-| AC-F03-3 | If one part fails to load, the rest stays, the failed part is named, and "Try again" repeats only that part |
+| AC-F03-3 | If one part fails to load, the rest stays, the failed part is named, and "Try again" repeats only that part. The career-goal step is the exception: if its read fails, the step is left out |
 | AC-F03-4 | Every next step leads to something in the release (fails: GAP-318, T-109) |
 | AC-F03-5 | The figures count the person's applications in progress, roles confirmed by email, references received and evidence items |
 | AC-F03-6 | A hiring account sees the jobs of every company it belongs to (fails: GAP-307) |
@@ -373,12 +373,12 @@ What each `GA` feature of [PRD §8](../product/PRD.md#approved-first-release-202
 | AC-F15-3 | A person can download their data, with a section for each kind of data that ADR-043 lists |
 | AC-F15-4 | Deleting the account on the profile page needs the typed word DELETE and the current password, and takes effect at once |
 | AC-F15-5 | An erasure request made through the API can be cancelled for 14 days and is carried out after that. No screen offers it |
-| AC-F15-6 | Published legal text describes these rights and names an address that a person reads (T-002) |
+| AC-F15-6 | Published legal text describes these rights and names an address where a test mail gets an answer from a person (T-002) |
 | AC-F15-7 | A person can set who can message them, and the choice survives a reload |
 
 | ID | F-21 Error recovery, with "Go to page" (part of F-20) |
 | --- | --- |
-| AC-F21-1 | A network failure, a server error and a refused request each show a different, plain message. A raw server error is never shown |
+| AC-F21-1 | A network failure, a server error and a refused request each show their own sentence (`requestFailureMessage` and `apiErrorFromResponse` in `apps/web/src/lib/api.ts`). A raw server error is never shown |
 | AC-F21-2 | `/dashboard`, `/jobs`, `/jobs/:id`, `/applications`, `/notifications`, `/messages`, `/messages/:id`, `/hiring` and `/hiring/jobs/:id` say when they cannot load, and recover with "Try again" |
 | AC-F21-3 | Offline, a reload shows the app shell and says "You are offline" |
 | AC-F21-4 | When a session ends during an action, the person returns to sign-in and then to the page they were on |
@@ -390,7 +390,7 @@ What each `GA` feature of [PRD §8](../product/PRD.md#approved-first-release-202
 | ID | F-12 Profile |
 | --- | --- |
 | AC-F12-1 | A person can edit their name, headline, location, bio and visibility, and the change survives a reload |
-| AC-F12-2 | Unsaved edits survive a lost connection. A name that is too short is marked on its field |
+| AC-F12-2 | When a save fails because the connection is lost, the text stays in the open form and can be saved again. A reload loses it. A name that is too short is marked on its field |
 | AC-F12-3 | Only the owner can change a profile through the profile route (BR-05) |
 | AC-F12-4 | A profile does not have to reach any level of completeness before applying (ADR-051) |
 | AC-F12-5 | A suspended account keeps export, password and deletion, and gets no edit form |
@@ -398,7 +398,7 @@ What each `GA` feature of [PRD §8](../product/PRD.md#approved-first-release-202
 | ID | F-13 Résumé builder |
 | --- | --- |
 | AC-F13-1 | A person can create a résumé, see it after a reload, and edit title, template, headline, summary and contact email. Content that the form does not show is kept |
-| AC-F13-2 | Only PDF and Word files up to 5 MB are accepted, judged by content, and each is scanned for malware first. Without a scanner, a deployed API refuses the upload |
+| AC-F13-2 | Only PDF and Word files up to 5 MB are accepted, and each is scanned for malware first. Without a scanner, a deployed API refuses the upload. The first bytes must match the declared type; for a Word file they show only that it is a ZIP container |
 | AC-F13-3 | A résumé and its files are visible only to their owner. Another person's résumé id answers like a missing one |
 | AC-F13-4 | An export says "verified" only for evidence that is verified (fails: GAP-319) |
 
@@ -421,7 +421,7 @@ What each `GA` feature of [PRD §8](../product/PRD.md#approved-first-release-202
 | AC-F94-2 | A work email verifies a role only after the emailed code is entered, and only when the address matches the website of the one company with that name |
 | AC-F94-3 | A candidate cannot be their own referee, use another of their mailboxes, or ask the same person twice for one role while a request is open (SSOT-AMD-21) |
 | AC-F94-4 | A referee link works once and expires after 30 days. The referee sees what they vouch for |
-| AC-F94-5 | On the pipeline screen a recruiter sees how each role was verified, and not the work email |
+| AC-F94-5 | On the pipeline screen a recruiter sees how each role was verified, and not the work email (fails: GAP-318; it shows counts and the best level) |
 | AC-F94-6 | Code and referee emails arrive in real mailboxes (T-001) |
 | AC-F94-7 | No work-history answer gives the work email to anyone but the person and platform admins |
 
@@ -462,7 +462,7 @@ What each `GA` feature of [PRD §8](../product/PRD.md#approved-first-release-202
 
 | ID | F-05 Post a job |
 | --- | --- |
-| AC-F05-1 | Only an owner, admin or recruiter of the company, with a recruiter account, can create a job or change its status (BR-01, BR-12) |
+| AC-F05-1 | Only an owner, admin or recruiter of the company, with a recruiter account, or a platform admin, can create a job or change its status (BR-01, BR-12) |
 | AC-F05-2 | A recruiter can save a job as a draft or publish it |
 | AC-F05-3 | A published job can be paused, published again and closed. Closing asks first and cannot be undone |
 | AC-F05-4 | Trying again after a failed publish does not create a second job |
@@ -477,7 +477,7 @@ What each `GA` feature of [PRD §8](../product/PRD.md#approved-first-release-202
 
 | ID | F-56 Organization |
 | --- | --- |
-| AC-F56-1 | In a deployed system only a platform admin can create a company. The API tells others that the TalentSphere team sets companies up |
+| AC-F56-1 | In a deployed system with the default setting (`ORGANIZATION_CREATION` not set to `self_serve`), only a platform admin can create a company. The API tells others that the TalentSphere team sets companies up |
 | AC-F56-2 | A company and its first owner are created together |
 | AC-F56-3 | Only an owner, admin or platform admin can add a member. A member's role decides what they can do |
 | AC-F56-6 | The hiring page does not offer company set-up to a person whom the server will refuse (fails: GAP-318) |
@@ -494,9 +494,9 @@ What each `GA` feature of [PRD §8](../product/PRD.md#approved-first-release-202
 
 | ID | F-14 Notifications |
 | --- | --- |
-| AC-F14-1 | The hiring team is told about a new application, an accepted offer, a declined offer and a withdrawal. The notice of a new application does not name the candidate |
+| AC-F14-1 | The hiring team is told about a new application, an accepted offer, a declined offer and a withdrawal by the candidate. Deleting an account withdraws its applications without a notice. The notice of a new application does not name the candidate |
 | AC-F14-2 | The candidate is told each time the team moves the application, unless they turned application notices off |
-| AC-F14-3 | A notice is stored in the same transaction as its event and survives a restart |
+| AC-F14-3 | A notice about an application, a message or a reference is stored in the same transaction as its event. Other notices (connections, introductions, referrals) are stored right after it, and a failure is only logged. All survive a restart |
 | AC-F14-4 | A person can mark all their notices as read, and nobody else's |
 | AC-F14-5 | The product says that notices appear in the app only (fails: GAP-318) |
 | AC-F14-6 | A person can mark one of their own notices as read |
@@ -516,11 +516,11 @@ What each `GA` feature of [PRD §8](../product/PRD.md#approved-first-release-202
 | AC-F24-1 | A signed-in person can report a job or a message from its screen and later see the outcome |
 | AC-F24-2 | Only moderators and platform admins see the queue. Nobody decides a report that they filed or that is about them |
 | AC-F24-3 | A moderator sees a reported message and not the rest of the conversation |
-| AC-F24-4 | A permanent ban needs two different platform admins (BR-068) |
+| AC-F24-4 | A permanent ban needs two different platform admins (BR-068) (fails: GAP-320; the admin console can set the same account state with one) |
 | AC-F24-5 | The affected person can appeal within 14 days. Someone else decides. An accepted appeal about an account undoes only that decision |
 | AC-F24-7 | The privacy notice says that moderators can read reported messages (T-002) |
 | AC-F24-8 | A job's own hiring team gets no report button on that job |
-| AC-F24-9 | A suspended person can still send an appeal |
+| AC-F24-9 | A suspended person can still send an appeal (fails: GAP-320 for a suspension from the admin console, which has no report to appeal) |
 
 ### Not criteria: waiting for a decision
 

@@ -55,7 +55,7 @@ monitoring, live Brevo delivery or database-and-file restore acceptance
 The privacy sweep is scheduled and tested, but legal approval, monitored
 privacy/security contacts and staging erasure evidence remain outstanding
 ([issue #45](https://github.com/yhsomani/talentsphere-complete/issues/45)).
-See the [conflict register](docs/history/consolidated-2026-12/system-model/03-conflicts-conditions-audit.md#system-model-03--conflict-register-and-decision-records) and
+See the [open gaps and conflicts](docs/governance/GAP_REGISTER.md) and
 [route list with access rules](docs/engineering/API_CONTRACTS.md#complete-static-endpoint-index).
 
 ## Local development

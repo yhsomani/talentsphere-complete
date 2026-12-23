@@ -1,6 +1,6 @@
 # Removed and moved files
 
-> **Status.** Record of the 2026-11-25 documentation consolidation. Every file below left its old path. Files in sections 1 and 2 were merged or moved, so their text is still in the repository at the new location. Files in section 3 were deleted; restore any of them with `git checkout 08387ec -- <path>`. Section 4 records the second round on the same day, with its own restore commit.
+> **Status.** Record of the 2026-11-25 documentation consolidation. Every file below left its old path. Files in sections 1 and 2 were merged or moved, so their text went to the new location. Many of those locations have been removed since (sections 4 to 14); if a target is missing here, restore the old path from its commit. Files in section 3 were deleted; restore any of them with `git checkout 08387ec -- <path>`. Section 4 records the second round on the same day, with its own restore commit.
 
 515 paths changed. Commit before the change: `08387ec`.
 

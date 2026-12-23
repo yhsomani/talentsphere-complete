@@ -32,7 +32,7 @@ Rules are not duplicated inside feature prose. A feature references the relevant
 | BR-15 | No duplicate ACTIVE application per user per job (partial UNIQUE). No waiting period: a candidate may apply again after withdrawing or being rejected (owner decision 2026-12-22, ADR-051; replaces the 90-day cooldown) |
 | BR-16 | No applications to closed/unavailable jobs |
 | BR-17 | Application lifecycle server-owned append-only |
-| BR-18 | Application drafts are saved while typing, within 30 seconds at most (the page saves 800 ms after the last edit); recoverable; versions retained |
+| BR-18 | Application drafts are saved while typing (the page saves 800 ms after the last edit; the 30-second limit of the rule is not built, so nothing is saved while a person types without a pause); recoverable; versions retained |
 | BR-19 | Candidate notes/scorecards recruiter-scoped; never candidate-visible |
 | BR-20 | Status-event history append-only |
 | BR-21 | Lesson completion idempotent |
@@ -308,7 +308,7 @@ Read from the code on 2026-12-23. When this table and the code differ, that is a
 | `closed` | `archived` |
 | `archived` | None |
 
-A job needs no approval before it is published in the first release (decided 2026-12-23): a member who may manage jobs publishes a draft directly, and a bad job is handled afterwards by a report (F-17). The two approval states exist in the code and no screen uses them. Closing a job leaves its open applications as they are and tells nobody (GAP-306).
+A job needs no approval before it is published in the first release (decided 2026-12-23): a member who may manage jobs publishes a draft directly, and a bad job is handled afterwards by a report (F-24). The two approval states exist in the code and no screen uses them. Closing a job leaves its open applications as they are and tells nobody (GAP-306).
 
 **Application** (`ALLOWED_APPLICATION_TRANSITIONS` in `core.ts`; who may move it: `transitionApplicationState` in `applications.ts`)
 
@@ -328,7 +328,7 @@ Only the candidate withdraws. The candidate may also move `offered` to `hired`, 
 
 | Thing | Moves |
 | --- | --- |
-| Report | `pending` to `under_review` or `dismissed`; a decision ends it as `resolved` or `dismissed`. Neither can be changed again |
+| Report | `pending` to `under_review` or `dismissed`; a decision ends it as `resolved` or `dismissed`. Only an accepted appeal changes it after that, from `resolved` to `dismissed`. The status route (`PATCH /moderation/reports/:id/status`) also lets a moderator move `under_review` back to `pending`, or to `resolved` with no action recorded |
 | Appeal | `pending` to `upheld` (the decision is undone) or `denied`. One open appeal for each report, within 14 days |
 
 **Reference for a role** (`work-history-graph.ts`): `requested` to `submitted`, once, within 30 days.

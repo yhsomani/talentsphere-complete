@@ -2154,7 +2154,7 @@ The workflows and traces below are intent. They say how a complete product would
 | WF-65 | PDP Goal → Milestone → Achievement | Goal achieved |
 | WF-66 | Internal Mobility Match → Transition | Internal move |
 
-Measured: 66 rows, WF-01..WF-66; this matches §24.8.1. WF-33 and WF-53 carry the same name (Certification Exam Attempt) and the same terminal; both ids are kept. Whether they are one workflow or two is an owner decision (the target crosswalk `06_BUSINESS_PROCESSES/SSOT_WORKFLOW_CROSSWALK.md` keeps both pending owner review). Their terminal `expired` is not reachable in the §10.10 Certification Attempt diagram, whose only terminal is `certified` (V61-11).
+Measured: 66 rows, WF-01..WF-66. WF-33 and WF-53 carry the same name (Certification Exam Attempt) and the same terminal; both ids are kept. Whether they are one workflow or two is an owner decision (the target crosswalk `06_BUSINESS_PROCESSES/SSOT_WORKFLOW_CROSSWALK.md` keeps both pending owner review). Their terminal `expired` is not reachable in the §10.10 Certification Attempt diagram, whose only terminal is `certified` (V61-11).
 
 ### 10.7 Workflow Integrity Traces (WIT-001..WIT-025)
 
@@ -2391,7 +2391,7 @@ Data visibility is contextual: private, public profile, connections, recruiters,
 | SEV-3 Medium | <14d |
 | SEV-4 Low | Next release |
 
-SEV-1..SEV-4 grade vulnerabilities; operational alerts use P0–P3 ([OPERATIONS §4](quality/OPERATIONS.md)).
+SEV-1..SEV-4 grade vulnerabilities; the P0 to P3 levels of the old alert plan are a different scale and are not used; alerts are in [OPERATIONS §4](quality/OPERATIONS.md).
 
 > v6.1 amendment: see Appendix E, item V61-26 (target remediation hypotheses differ; both sets are kept, neither is ratified).
 
@@ -2418,7 +2418,7 @@ SEV-1..SEV-4 grade vulnerabilities; operational alerts use P0–P3 ([OPERATIONS 
 | 33 | Breach notification | 72-hour notification |
 | 35 | DPIA | Required before launch |
 
-Erasure clocks: a 30-day cancel window and a 30-day completion deadline cannot both hold from the same start. [ADR-024](engineering/DECISIONS.md) (2026-11-26) therefore set a 14-day cancel window with completion within 30 days of the request (DOR-017, §24.7); the target had proposed a 7-day cooling-off (V61-07, not adopted). The target's opaque `subject_ref` erasure design (V61-19) is also Proposed. Until it is decided, erasure conflicts with HDN-009: audit rows that carry a person's id cannot be anonymized in place without breaking the hash chain. Backups also keep erased data; their retention, and re-applying completed erasures after a restore, are not specified (open, DOR-017).
+Erasure clocks: a 30-day cancel window and a 30-day completion deadline cannot both hold from the same start. [ADR-024](engineering/DECISIONS.md) (2026-11-26) therefore set a 14-day cancel window with completion within 30 days of the request (DOR-017, §24.7); the target had proposed a 7-day cooling-off (V61-07, not adopted). The target's opaque `subject_ref` erasure design (V61-19) is also Proposed. Until it is decided, erasure conflicts with HDN-009: audit rows that carry a person's id cannot be anonymized in place without breaking the hash chain. Backups also keep erased data; they are kept 14 days (nightly) and 8 weeks (weekly) (ADR-025). Whether that fits the 30-day promise is for counsel, and repeating erasures after a restore is GAP-304.
 
 #### 15.9.2 Other Frameworks
 
@@ -2428,7 +2428,7 @@ Erasure clocks: a 30-day cancel window and a 30-day completion deadline cannot b
 
 #### 15.9.5 DSR Queue (DSR-001..012)
 
-Access and portability (30d) · erasure (completion deadline 30d from request; cancel window of 14 days and deactivation purge are separate clocks, §15.9.1, [ADR-024](engineering/DECISIONS.md)) · rectification (30d) · restriction/objection (30d) · consent capture + versioning (immediate) · lawful-basis registry · data residency routing · sub-processor register · breach detection · privacy-by-design reviews · retention + secure disposal · immutable audit. No job kind in §13.6–§13.7 executes an erasure at the end of the cancel window. [ADR-044](engineering/DECISIONS.md) (2026-12-02) settles this for the product as built: an hourly sweep inside the API, not a queued job, carries out due erasures and purges expired password-reset records and unconfirmed imports. Retention for audit logs, moderation records, billing events and backups is still open (owner)
+Access and portability (30d) · erasure (completion deadline 30d from request; cancel window of 14 days and deactivation purge are separate clocks, §15.9.1, [ADR-024](engineering/DECISIONS.md)) · rectification (30d) · restriction/objection (30d) · consent capture + versioning (immediate) · lawful-basis registry · data residency routing · sub-processor register · breach detection · privacy-by-design reviews · retention + secure disposal · immutable audit. No job kind in §13.6–§13.7 executes an erasure at the end of the cancel window. [ADR-044](engineering/DECISIONS.md) (2026-12-02) settles this for the product as built: an hourly sweep inside the API, not a queued job, carries out due erasures and purges expired password-reset records and unconfirmed imports. Retention for audit logs, moderation records and billing events is still open (owner); for backups see §15.9.1
 
 ### 15.10 AI Safety
 

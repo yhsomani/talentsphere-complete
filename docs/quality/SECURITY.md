@@ -56,6 +56,8 @@ Known and not fixed. They are not accepted risks: the owner has not decided on t
 - “Who can send you messages” does not cover the note in a connection request. “Allow connection requests” controls that; whether the first setting should also apply is an owner decision.
 - Moderation actions write no row in `admin_audit_logs` (GAP-305).
 - The hash of a work-email code has no server key (GAP-314).
+- One platform admin can block an account from the admin console, without a second admin and without a way to appeal (GAP-320).
+- Camera and microphone are switched off for the whole site (`Permissions-Policy`). Live interviews would need them. Before interviews leave the parked list, the owner decides the policy. A response header covers the whole web document, so the interview room would have to load as its own page, and an embedded meeting also needs its provider in `frame-src`.
 
 ### Accepted risks (pilot)
 
@@ -65,7 +67,7 @@ Recorded so that they are decisions, not omissions. Review before real users; ow
 - Rate-limit and login-failure counters live in one process and reset on restart; acceptable while the single-writer lease keeps one API process (GAP-091).
 - `GET /feedback/aggregate-insights` stays anonymous: it returns category counts across organisations, suppressed below the ADR-028 threshold of 10. `POST /moderation/scan` requires sign-in since 2026-12-01, so the abuse filter cannot be tuned against anonymously (GAP-011).
 
-- No CAPTCHA, by decision: SSOT HDN-008 says never to gate on one. Rate limits and the lockout counters are the control. If abuse appears on registration, password reset or a public form, use a non-interactive challenge (Cloudflare Turnstile); a new subprocessor needs the owner (council review D6).
+- No CAPTCHA, by decision: the former SSOT HDN-008 ([history copy](../history/consolidated-2026-12/SSOT_MOVED_SECTIONS.md#from-ssotmd-id-lists-2026-12-23)) says never to gate on one. Rate limits and the lockout counters are the control. If abuse appears on registration, password reset or a public form, use a non-interactive challenge (Cloudflare Turnstile); a new subprocessor needs the owner (council review D6).
 - Dependency advisories (GAP-232, GAP-235, ADR-047): `pnpm audit --prod` reports no known vulnerabilities, and the `Dependency audit` CI job fails on a high or critical advisory in a production dependency (making it a required check is a branch-protection setting). The full `pnpm audit`, dev tooling included, also reports none since Reticle moved to 3.11.1. The pnpm advisory `GHSA-vhr2-359g-qgjm` could not be confirmed (GitHub answers 404); pnpm is on 11.29.0 as a precaution. **Re-measured 2026-12-21 at `dd1a8cb`:** `pnpm audit --prod` now reports 1 moderate advisory, [GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6) (ReDoS in `semver` range parsing, versions 7.0.0 to 7.8.5), reached through `fastify@5.12.9` → `semver@7.8.5`; the full `pnpm audit` reports 2 moderate, the second being the same advisory through dev tooling (`@reticlehq/vite-plugin` → `@babel/core`). None is high or critical, so the `Dependency audit` job passes. Upgrading is a dependency change (R2) and is not made in this documentation update.
 
 Next review of this list: before the first real users, and no later than 2027-03-01.
@@ -173,6 +175,8 @@ NEVER-EXTERNAL
 
 Assessment answer keys, provider secrets, access tokens and security internals are never sent to external AI.
 
+**Encryption of single fields.** Built for one field: a user's own AI key. The first plan (former SSOT §15.5) also named the phone number, tax ID, raw résumé text and billing event payload, each under its own key. Not built; the database disk and the backups are what protect them. Before a feature stores a tax ID, an interview recording, an identity document, a date of birth or a disability note, decide how that field is encrypted.
+
 ## 7. File Security
 
 ```text
@@ -266,8 +270,9 @@ restore the old password (`tests/pg/concurrency.test.ts`).
 
 ### Account state
 
-- Suspended or banned accounts are confined to viewing their reports, appealing, and
-  exporting or erasing their data (`RESTRICTED_SESSION_ROUTES`); every other route
+- Suspended or banned accounts are confined to reading their session and profile,
+  changing their password, signing out, viewing their reports, appealing, and exporting
+  or erasing their data (`RESTRICTED_SESSION_ROUTES`); every other route
   returns 403. Erased accounts have no credential (`!erased`) and every token for them
   returns 401. Role changes apply on the next request.
 - Coverage: `tests/security/core-authz.test.ts` "account state is enforced on every request".
@@ -447,7 +452,7 @@ There is no advertising, no sale of data and no third-party analytics (ADR-030).
 | Cloudflare | DNS, and forwarding of the privacy and security inboxes | Mail that people send to those addresses | Planned (ADR-030). The proxy stays off, because it would see all traffic |
 | healthchecks.io, UptimeRobot | Monitoring | None expected | Planned |
 
-Stripe is off for the launch (ADR-027). No AI provider is connected, and the AI routes answer 404 when deployed. Sentry and Supabase are not used. Adding a processor needs the owner and a change to the notice first.
+Stripe is off for the launch (ADR-027). No AI provider is connected, and the AI routes answer 404 when deployed, except `GET /ai/usage`, which only returns the caller's own counter. Sentry and Supabase are not used. Adding a processor needs the owner and a change to the notice first.
 
 ### Retention and rights
 
@@ -471,3 +476,4 @@ Stripe is off for the launch (ADR-027). No AI provider is connected, and the AI 
 9. Which accessibility standard must be met and documented?
 10. May audit rows keep the ID of an erased person?
 11. What does the notice have to say about browser storage and data leaving the country?
+12. Do online-safety laws apply to messages, profiles and job posts (EU Digital Services Act, UK Online Safety Act), and what do they ask of reporting, statements of reasons and appeals?

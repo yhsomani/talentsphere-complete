@@ -152,7 +152,7 @@ Decided on 2026-12-23 under the authority the owner gave the documentation work 
 | Documents keep their paths; no numbered folders | Applied migrations and base-branch workflows name the paths |
 | SSOT keeps only what it alone holds: intent, principles, limits, users and permissions, 46 feature contracts, workflows, AI and assessment rules, and open questions. Features, journeys, rules, early decisions and early gaps are read in their own documents. No number or count changed, so the register rule of SSOT §24.8.3 is kept | It held second copies that had drifted, and targets that later decisions replaced. It fell from 62,001 words to about 25,600 |
 | SSOT now names the chosen stack: PostgreSQL, one job queue, sessions issued by the API (settles C-5) | ADR-017, ADR-019, ADR-035, ADR-049 and TPD-06 had already decided it |
-| Jobs have the seven states of the code. No approval before publishing, no scheduled publishing and no moderation state in the first release (settles C-25 and CF-15) | Only a platform admin can create a company in a deployed system (ADR-041), so its members are known, and a published job can be reported |
+| Jobs have the seven states of the code. No approval before publishing, no scheduled publishing and no moderation state in the first release (settles C-25 and CF-15) | With the default setting only a platform admin can create a company in a deployed system (ADR-041), so employers are known, and a published job can be reported. If `ORGANIZATION_CREATION=self_serve` is ever used, decide this again |
 | The product blueprint of November 2026 (30 modules, about 1,144 features) is not approved and is removed. It answers its own question OD-PRD-31 with "no" | It conflicts with owner decisions (a 90-day wait before applying again, a 70% profile, a 7-day cancel window), and no code, test or workflow read it. What the first release or `NEXT` needs from it is kept as proposals in the registries |
 | Removed files stay readable in Git, with the commit recorded; no archive copy | Most of the documentation was old copies |
 
@@ -161,4 +161,5 @@ Still the owner's to decide:
 - whether each document gets a named responsible person;
 - whether to remove `docs/archive/target-blueprint` (kept by the owner on 2026-12-15);
 - which security standard and level to measure against (for example an ASVS level);
+- whether an agent may ever merge (C-28); until then a person does;
 - the open conflicts listed in the [gap register](GAP_REGISTER.md#4-open-conflicts).

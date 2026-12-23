@@ -28,7 +28,7 @@ Which document owns each identifier, how many exist, and where two series share 
 | `GAP-*` | [GAP_REGISTER](GAP_REGISTER.md) and, once closed, [CLOSED_WORK](../history/CLOSED_WORK.md#1-closed-gaps) | See section 4 | |
 | `T-*` | [IMPLEMENTATION_TRACKER](IMPLEMENTATION_TRACKER.md) and, once finished, [CLOSED_WORK](../history/CLOSED_WORK.md#2-finished-tasks) | 109 rows: `T-001` to `T-109` | Work items |
 | `R-*` | [GAP_REGISTER §3](GAP_REGISTER.md#3-roadmap) and [CLOSED_WORK §3](../history/CLOSED_WORK.md#3-finished-roadmap-steps) | 54 rows between `R-01` and `R-83` | Engineering steps |
-| `C-*` | [GAP_REGISTER §4](GAP_REGISTER.md#4-open-conflicts) and [CLOSED_WORK §4](../history/CLOSED_WORK.md#4-settled-document-conflicts) | 26 rows: `C-1` to `C-27`, without `C-19` | Conflicts between documents. Older classes C1 to C7 are written without a hyphen |
+| `C-*` | [GAP_REGISTER §4](GAP_REGISTER.md#4-open-conflicts) and [CLOSED_WORK §4](../history/CLOSED_WORK.md#4-settled-document-conflicts) | 27 rows: `C-1` to `C-28`, without `C-19` | Conflicts between documents. Older classes C1 to C7 are written without a hyphen |
 | `CF-*` | Open rows in GAP_REGISTER §4. All of 01 to 30 are in the [2026-10-23 register](../history/consolidated-2026-12/system-model/03-conflicts-conditions-audit.md), 31 to 45 in the [route record](../history/consolidated-2026-12/system-model/06-route-authorization.md) | `CF-01` to `CF-45`, without 08 and 09 | Conflicts between code and documents |
 
 Proposed blueprint numbers (`CAP-*`, `FEAT-*`, `BR-T*`, `INV-T*`, `ADR-T*`, `SM-*`, `OPEN-*`, `REVW-*`, `OD-<module>-*`, `DEC-*`) belong to documents that were never approved. Do not match them to the series above.
@@ -42,7 +42,7 @@ Proposed blueprint numbers (`CAP-*`, `FEAT-*`, `BR-T*`, `INV-T*`, `ADR-T*`, `SM-
 | Series | Row IDs | Count |
 | --- | --- | ---: |
 | `SSOT GAP-*` | `GAP-001` through `GAP-038` | 38 |
-| `GAP_REGISTER GAP-*` | `GAP-001`–`GAP-014`, `GAP-020`–`GAP-030`, `GAP-040`–`GAP-046`, `GAP-050`–`GAP-055`, `GAP-060`–`GAP-067`, `GAP-070`–`GAP-072`, `GAP-080`–`GAP-085`, `GAP-090`–`GAP-091`, `GAP-100`–`GAP-104`, `GAP-110`–`GAP-113`, `GAP-200`–`GAP-319` | 186 |
+| `GAP_REGISTER GAP-*` | `GAP-001`–`GAP-014`, `GAP-020`–`GAP-030`, `GAP-040`–`GAP-046`, `GAP-050`–`GAP-055`, `GAP-060`–`GAP-067`, `GAP-070`–`GAP-072`, `GAP-080`–`GAP-085`, `GAP-090`–`GAP-091`, `GAP-100`–`GAP-104`, `GAP-110`–`GAP-113`, `GAP-200`–`GAP-320` | 187 |
 
 There are 25 exact numeric overlaps: `GAP-001` to `GAP-014` and `GAP-020` to `GAP-030`. The SSOT series is closed; its rows are in the [history copy](../history/consolidated-2026-12/SSOT_MOVED_SECTIONS.md#from-ssotmd-id-lists-2026-12-23). Only it has `GAP-015` to `GAP-019` and `GAP-031` to `GAP-038`. Outside SSOT, a bare `GAP-nnn` means the register; the SSOT series is written `SSOT GAP-nnn`.
 
@@ -63,10 +63,14 @@ A number without a row was never used or was withdrawn. It must not be used now.
 
 | Series | Numbers without a row |
 | --- | --- |
-| `GAP-*` (register, 001 to 319) | 133: 15–19, 31–39, 47–49, 56–59, 68–69, 73–79, 86–89, 92–99, 105–109, 114–199. The older series in SSOT uses 15–19 and 31–38 |
+| `GAP-*` (register, 001 to 320) | 133: 15–19, 31–39, 47–49, 56–59, 68–69, 73–79, 86–89, 92–99, 105–109, 114–199. The older series in SSOT uses 15–19 and 31–38 |
 | `C-*` | C-19 |
 | `CF-*` | CF-08, CF-09 |
 | `ADR-*` | ADR-014 |
+
+### Audit numbers in code comments
+
+`SEC-01` to `SEC-11`, `TS-004` to `TS-006` ("external audit"), `M-1` to `M-3`, `REV-*`, `K-*`, `AMD-*` and `Q1-*` are findings of audits from October 2026. The reports are no longer in the repository, and the comment beside each number says what was found. Do not give these numbers to anything new. The planned work items `TS-01` to `TS-13` (two digits) are another series, from the [transformation plan](../history/consolidated-2026-12/TRANSFORMATION_PLAN.md).
 
 ## 7. Known wrong citation
 

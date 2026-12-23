@@ -243,7 +243,7 @@ A flaky test is a defect. Do not permanently quarantine critical tests without o
 
 No merge if required checks fail. High-risk domain changes require expanded test suites.
 
-Enforced by `.github/workflows/ci.yml` on every push and pull request, in order (checked against the workflow on 2026-12-23):
+Enforced by `.github/workflows/ci.yml` on every pull request, on every push to `main` and by hand, in order (checked against the workflow on 2026-12-23):
 
 1. `pnpm install --frozen-lockfile`, then `pnpm exec playwright install --with-deps chromium`
 2. `pnpm lint` — Prettier, then `node scripts/check-architecture.mjs`, which fails on imports that cross the boundaries in [ARCHITECTURE §7](../ARCHITECTURE.md) and INVARIANT-003/005 (rules in `scripts/lib/architecture-rules.mjs`; its unit test, `node --test scripts/tests/architecture-rules.test.mjs`, runs as its own CI step right after the migration history guard)
