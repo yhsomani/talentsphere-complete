@@ -187,6 +187,7 @@ describe('SEC: every non-public /api/v1 route requires a valid session (A10-005)
       'apps/api/src/billing-stripe.ts',
       'apps/api/src/file-routes.ts',
       'apps/api/src/skill-routes.ts',
+      'apps/api/src/application-routes.ts',
       'apps/api/src/job-routes.ts',
       'apps/api/src/import-routes.ts',
       'apps/api/src/saved-job-routes.ts',
