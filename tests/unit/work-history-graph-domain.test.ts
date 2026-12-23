@@ -36,6 +36,22 @@ describe('Verified Work History Network & References Domain (F-162, F-94, F-84)'
       expect(() => validateWorkHistoryDates('2024-01-01', undefined, true, fixedNow)).not.toThrow();
     });
 
+    // 02:00 on 24 December in Mumbai is still 23 December in UTC.
+    it("accepts today's date everywhere on earth, and nothing later", () => {
+      const nowIso = '2026-12-23T20:30:00.000Z';
+      expect(() => validateWorkHistoryDates('2026-12-24', undefined, true, nowIso)).not.toThrow();
+      expect(() =>
+        validateWorkHistoryDates('2020-01-01', '2026-12-24', false, nowIso)
+      ).not.toThrow();
+      expect(() => validateWorkHistoryDates('2026-12-25', undefined, true, nowIso)).toThrow(
+        'Start date cannot be in the future.'
+      );
+      // No place is a day ahead before 10:00 UTC.
+      expect(() =>
+        validateWorkHistoryDates('2026-12-24', undefined, true, '2026-12-23T09:00:00.000Z')
+      ).toThrow('Start date cannot be in the future.');
+    });
+
     it('throws validation error if start date is in the future', () => {
       expect(() => validateWorkHistoryDates('2027-01-01', undefined, true, fixedNow)).toThrow(
         DomainError

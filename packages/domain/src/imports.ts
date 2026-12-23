@@ -9,7 +9,11 @@
  */
 import crypto from 'node:crypto';
 import { DomainError } from './core.js';
-import { validateWorkHistoryDates, type EmploymentType } from './work-history-graph.js';
+import {
+  latestDateOnEarth,
+  validateWorkHistoryDates,
+  type EmploymentType,
+} from './work-history-graph.js';
 
 export const IMPORT_SOURCES = [
   'json_resume',
@@ -536,7 +540,7 @@ export function importItemProblem(
       return null;
     }
     case 'education': {
-      const today = nowIso.slice(0, 10);
+      const today = latestDateOnEarth(nowIso);
       const { startDate, endDate } = item.payload;
       if (startDate && startDate > today) return 'Start date cannot be in the future.';
       if (startDate && endDate && endDate < startDate) {
@@ -548,7 +552,9 @@ export function importItemProblem(
       return skillId ? null : 'Not in the TalentSphere skill list yet.';
     case 'certification': {
       const issued = item.payload.issuedDate;
-      return issued && issued > nowIso.slice(0, 10) ? 'Issue date cannot be in the future.' : null;
+      return issued && issued > latestDateOnEarth(nowIso)
+        ? 'Issue date cannot be in the future.'
+        : null;
     }
   }
 }

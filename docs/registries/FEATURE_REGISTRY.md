@@ -419,7 +419,7 @@ What each `GA` feature of [PRD §8](../product/PRD.md#approved-first-release-202
 
 | ID | F-94 Verified work history |
 | --- | --- |
-| AC-F94-1 | A role starts unverified. A start date in the future, or an end date before the start, is refused |
+| AC-F94-1 | A role starts unverified. A start date in the future (later than today anywhere on earth), or an end date before the start, is refused |
 | AC-F94-2 | A work email verifies a role only after the emailed code is entered, and only when the address matches the website of the one company with that name |
 | AC-F94-3 | A candidate cannot be their own referee, use another of their mailboxes, or ask the same person twice for one role while a request is open (SSOT-AMD-21) |
 | AC-F94-4 | A referee link works once and expires after 30 days. The referee sees what they vouch for |
