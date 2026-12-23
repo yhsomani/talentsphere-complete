@@ -148,11 +148,8 @@ describe('GET /api/v1/evidence/subject/:subjectId honours profile visibility (A1
     expect((await call(app, 'GET', url(), forged)).status).toBe(403);
   });
 
-  // NEW FINDING I-D-01 (Low): A10-003 expects this list newest first, as
-  // GET /evidence/mine returns it (server.ts:1451-1457). The subject route
-  // returns evidenceBySubjectId in insertion order, oldest first
-  // (server.ts:1480-1481). Flip to `it` once the route sorts.
-  it.fails('lists the evidence newest first, like /evidence/mine', async () => {
+  // A10-003 (I-D-01): the order the owner sees in GET /evidence/mine.
+  it('lists the evidence newest first, like /evidence/mine', async () => {
     const res = await call(app, 'GET', url(), owner.token);
     expect(res.status).toBe(200);
     expect(res.body.evidence.map((e: Json) => e.title)).toEqual([
