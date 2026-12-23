@@ -31,6 +31,7 @@ import { createStripeGateway, type StripeGateway } from './stripe-gateway.js';
 import { eraseUserFiles, registerFileRoutes } from './file-routes.js';
 import { deriveFileUrlKey, requestIdFrom, serializeRequest } from './log-safety.js';
 import { runFollowUp } from './follow-up.js';
+import { registerJobRoutes } from './job-routes.js';
 import { registerSkillRoutes } from './skill-routes.js';
 import { registerOrganizationRoutes } from './organization-routes.js';
 import { registerImportRoutes } from './import-routes.js';
@@ -127,8 +128,6 @@ import {
   type SkillSignal,
   Job,
   JobApplication,
-  createJobPosting,
-  transitionJobStatus,
   closeOpenJobs,
   submitJobApplication,
   transitionApplicationState,
@@ -181,7 +180,6 @@ import {
   PLATFORM_PLANS,
   getPlanEntitlements,
   effectiveEntitlements,
-  assertCanPublishAnotherJob,
   createSubscription,
   cancelSubscription,
   settleSubscription,
@@ -202,7 +200,6 @@ import {
   SearchHistoryItem,
   ModerationReport,
   ModerationAppeal,
-  evaluateJobAlertsForPublishedJob,
   hasActiveApplicationFor,
   AnalyticsEvent,
   appendBounded,
@@ -241,8 +238,6 @@ import {
   PasswordResetRequestInputSchema,
   PasswordResetConfirmInputSchema,
   UpdateProfileInputSchema,
-  CreateJobInputSchema,
-  UpdateJobStatusInputSchema,
   SubmitApplicationInputSchema,
   TransitionApplicationInputSchema,
   AIAssistantQueryInputSchema,
@@ -1697,122 +1692,20 @@ export async function buildApp(
   const currentEntitlements = async (userId: string) =>
     effectiveEntitlements(userId, await settleUserSubscription(userId));
 
-  /**
-   * Serialises "count published jobs, check the plan, persist" per organisation.
-   * Without it, parallel publishes all read the same count and exceed the limit.
-   */
-  const orgPublishTails = new Map<string, Promise<unknown>>();
-  const withOrgPublishLock = <T>(orgId: string, fn: () => Promise<T>): Promise<T> => {
-    const run = (orgPublishTails.get(orgId) ?? Promise.resolve()).catch(() => undefined).then(fn);
-    const tail = run.catch(() => undefined);
-    orgPublishTails.set(orgId, tail);
-    void tail.then(() => {
-      if (orgPublishTails.get(orgId) === tail) orgPublishTails.delete(orgId);
-    });
-    return run;
-  };
-
-  /** Plan posting limit (BR plan limits): count the organisation's published jobs. */
-  const assertJobPlanAllowsPublishing = async (userId: string, orgId: string) => {
-    const published = [...jobsById.values()].filter(
-      (j) => j.orgId === orgId && j.status === 'published'
-    ).length;
-    assertCanPublishAnotherJob(await currentEntitlements(userId), published);
-  };
-
-  app.post('/api/v1/jobs', async (req: FastifyRequest, reply: FastifyReply) => {
-    const session = extractUser(req);
-    const input = CreateJobInputSchema.parse(req.body);
-
-    const isMember = memberMay(session.userId, input.orgId, 'manage_jobs');
-    const isAdmin = isPlatformAdmin(session.roles);
-
-    if (!isMember && !isAdmin) {
-      throw new DomainError(
-        'FORBIDDEN',
-        'Only owners, admins and recruiters of this organization can post its jobs (BR-12).'
-      );
-    }
-
-    if (input.requiredSkillIds && input.requiredSkillIds.length > 0) {
-      for (const skillId of input.requiredSkillIds) {
-        if (!skillsById.has(skillId)) {
-          throw new DomainError('NOT_FOUND', `Canonical skill ${skillId} does not exist (BR-144).`);
-        }
-      }
-    }
-
-    const job = createJobPosting({
-      orgId: input.orgId,
-      title: input.title,
-      description: input.description,
-      location: input.location,
-      workMode: input.workMode,
-      jobType: input.jobType,
-      experienceLevel: input.experienceLevel,
-      requiredSkillIds: input.requiredSkillIds,
-      salaryRange:
-        input.salaryMinMinor !== undefined && input.salaryMaxMinor !== undefined
-          ? {
-              minMinor: input.salaryMinMinor,
-              maxMinor: input.salaryMaxMinor,
-              currency: input.currency,
-            }
-          : undefined,
-      actor: {
-        userId: session.userId,
-        roles: session.roles,
-        orgId: input.orgId,
-      },
-    });
-
-    // Always a draft (createJobPosting): the plan limit and the job alerts
-    // belong to publishing, in the status route below.
-    await persist({ kind: 'job', value: job });
-
-    auditLogs.push({
-      event: 'job.created',
-      actorId: session.userId,
-      targetId: job.id,
-      timestamp: new Date().toISOString(),
-    });
-
-    return reply.status(201).send({ job });
+  // Routes: apps/api/src/job-routes.ts (ADR-022, plan TS-12).
+  registerJobRoutes(app, {
+    storage,
+    extractUser,
+    maybeExtractUser,
+    memberMay,
+    canInOrg,
+    persist,
+    currentEntitlements,
+    auditLogs,
+    organizationsById,
+    jobsById,
+    skillsById,
   });
-
-  app.get('/api/v1/jobs', async () => {
-    const published = Array.from(jobsById.values())
-      .filter((j) => j.status === 'published')
-      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
-      .map((job) => ({
-        ...job,
-        organization: (() => {
-          const org = organizationsById.get(job.orgId);
-          return org ? { id: org.id, name: org.name, slug: org.slug } : undefined;
-        })(),
-      }));
-    return { jobs: published };
-  });
-
-  app.get(
-    '/api/v1/jobs/:id',
-    async (req: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
-      const { id } = req.params;
-      const job = jobsById.get(id);
-      // Unpublished postings (drafts, paused, closed) are visible only to the
-      // hiring organization; to everyone else they do not exist (same 404),
-      // so a draft's existence is not disclosed either.
-      const viewer = maybeExtractUser(req);
-      if (!job || (job.status !== 'published' && !canInOrg(viewer, job.orgId, 'view_jobs'))) {
-        throw new DomainError('NOT_FOUND', `Job with ID ${id} not found.`);
-      }
-
-      const org = organizationsById.get(job.orgId);
-      const skills = job.requiredSkillIds.map((sid) => skillsById.get(sid)).filter(Boolean);
-
-      return reply.status(200).send({ job, organization: org, requiredSkills: skills });
-    }
-  );
 
   // Skill profile, explained job match and career goal (TS-07, TS-13):
   // apps/api/src/skill-routes.ts (ADR-022, plan TS-12).
@@ -1829,54 +1722,6 @@ export async function buildApp(
     evidenceById,
     skillProfileOf: (subjectId) => skillProfileOf(subjectId),
   });
-
-  app.patch(
-    '/api/v1/jobs/:id/status',
-    async (req: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
-      const session = extractUser(req);
-      const { id } = req.params;
-      const input = UpdateJobStatusInputSchema.parse(req.body);
-
-      const job = jobsById.get(id);
-      if (!job) {
-        throw new DomainError('NOT_FOUND', `Job with ID ${id} not found.`);
-      }
-
-      // BR-12 tenant isolation: the actor's organization comes from their
-      // memberships, never from the job being edited. (Previously the job's
-      // own orgId was passed as the actor's, so any recruiter could pause,
-      // close or archive any other company's postings.)
-      const actorOrgId = canInOrg(session, job.orgId, 'manage_jobs') ? job.orgId : undefined;
-      const updated = transitionJobStatus(job, input.status, {
-        userId: session.userId,
-        roles: session.roles,
-        orgId: actorOrgId,
-      });
-
-      if (updated.status === 'published' && job.status !== 'published') {
-        await withOrgPublishLock(job.orgId, async () => {
-          await assertJobPlanAllowsPublishing(session.userId, job.orgId);
-          await persist({ kind: 'job', value: updated, base: job });
-        });
-      } else {
-        await persist({ kind: 'job', value: updated, base: job });
-      }
-
-      if (updated.status === 'published' && job.status !== 'published') {
-        await runFollowUp(req.log, 'store job alerts', async () => {
-          const activeSearches = (await storage.savedSearches.listAll()).filter((s) => s.isActive);
-          await storage.jobAlerts.createMany(
-            evaluateJobAlertsForPublishedJob(updated, activeSearches)
-          );
-        });
-      }
-
-      return reply.status(200).send({
-        message: 'Job status updated successfully.',
-        job: updated,
-      });
-    }
-  );
 
   // Job Templates Endpoints (F-37, F-05, BR-01, BR-12, BR-144)
   // Routes: apps/api/src/job-template-routes.ts (ADR-022, plan TS-12).
