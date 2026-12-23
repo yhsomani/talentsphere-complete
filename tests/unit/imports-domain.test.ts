@@ -107,6 +107,19 @@ describe('Import review and dedupe (TS-08, §10.1 rule 4)', () => {
     ).toBe(importDedupeKey(item));
   });
 
+  it('tells entries apart whose names are not in Latin letters', () => {
+    const [first, second, again] = parseImport(
+      'csv_positions',
+      'company,title,start_date\nटाटा,अभियंता,2021-04\nइंफोसिस,प्रबंधक,2021-04\n टाटा ,अभियंता,2021-04\n'
+    ).items.map((item) => importDedupeKey(item));
+    expect(first).not.toBe(second);
+    expect(again).toBe(first);
+    expect(matchCanonicalSkill('编程', [{ id: 's-data', name: '数据', slug: 'data' }])).toBeNull();
+    expect(matchCanonicalSkill('数据', [{ id: 's-data', name: '数据', slug: 'data' }])).toBe(
+      's-data'
+    );
+  });
+
   it('does not let a duplicate or a broken entry be committed', () => {
     const batch = createImportBatch({
       ownerId: 'u1',

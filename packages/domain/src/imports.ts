@@ -474,7 +474,8 @@ const norm = (value: string | null | undefined) =>
     .toLowerCase()
     .normalize('NFKD')
     .replace(/[̀-ͯ]/g, '')
-    .replace(/[^a-z0-9+#]+/g, ' ')
+    // Letters of every script count: names in Hindi or Chinese are names too.
+    .replace(/[^\p{L}\p{M}\p{N}+#]+/gu, ' ')
     .trim();
 
 /** Skill names match a canonical skill by name or slug, ignoring case, spaces and punctuation. */
