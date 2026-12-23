@@ -209,6 +209,8 @@ Paths have the `/api/v1` prefix. Each row names the requirement it comes from.
 | `PATCH /admin/users/:id/status` | 202 `{ pendingApproval, message, user }`; 422 `INVALID_STATE_TRANSITION` | 202: the first platform admin asks to reactivate a banned (`deactivated`) account, and nothing changes until a different one sends the same request within 24 hours (BR-068). 422: the account was deleted by its owner |
 | `GET /evidence/:id`, `GET /evidence/subject/:subjectId` | 200 / 403 / 404 unchanged | Callers other than the owner, `platform_admin`, `verification_staff` and `moderator` get the record without its internal metadata (K-03) |
 | `POST /notifications/mark-read` | 422 `VALIDATION_FAILED` | Neither `"all": true` nor a non-empty `notificationIds` (e.g. `{}`) (AMD-20) |
+| `PATCH /profile/me`, `PATCH /settings` with `profileVisibility` | 409 `CONFLICT` | Another write to the same profile is still running (GAP-323) |
+| Any signed-in request | 409 `CONFLICT` | The account is being deleted at that moment (GAP-323) |
 | `POST /notifications/mark-read`, `GET /threads/:id` | 200 | Two requests that mark the same notification read at once both succeed; before 2026-12-23 the second got 409 `CONFLICT` |
 | `POST /connections/request` | 403 | The recipient's stored `allowConnectionRequests` is false (AMD-26). Reading it never creates the recipient's settings (K-11) |
 | `GET /activity/users/:userId/score` | 403 / 404 | 403 when the profile is not visible to the caller (accepted connections can see `connections_only`, K-07) or the person hides activity and the caller is not owner, admin or moderator; 404 unknown user (AMD-05) |

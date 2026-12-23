@@ -10,9 +10,9 @@ What is wrong or missing today, found by comparing the code, the database and th
 | Partly fixed | 28 | Below; the row says what is left |
 | Accepted risk or by design | 6 | Below |
 | Fixed, with one step or decision left (GAP-054, GAP-209, GAP-221, GAP-225, GAP-239) | 5 | Below |
-| Closed | 114 | [CLOSED_WORK](../history/CLOSED_WORK.md#1-closed-gaps), rows unchanged |
+| Closed | 115 | [CLOSED_WORK](../history/CLOSED_WORK.md#1-closed-gaps), rows unchanged |
 
-That is 189 gaps. `scripts/docs_governance.py` checks that every one is in exactly one of the two files.
+That is 190 gaps. `scripts/docs_governance.py` checks that every one is in exactly one of the two files.
 
 - **High and open:** GAP-020 (migrations need the runner's shim), GAP-021 (hosted database behind the repository), GAP-263 (repository ruleset, T-085). GAP-040, GAP-080 and GAP-101 are High and partly fixed. GAP-062 is High only when Stripe is on.
 - **Waiting for the owner (26):** GAP-020, GAP-021, GAP-022, GAP-023, GAP-025, GAP-027, GAP-104, GAP-214, GAP-216, GAP-233, GAP-237, GAP-261, GAP-263, GAP-264, GAP-267, GAP-271, GAP-273, GAP-291, GAP-298, GAP-305, GAP-306, GAP-308, GAP-309, GAP-311, GAP-315 and GAP-317. The rest of GAP-280 also waits.
