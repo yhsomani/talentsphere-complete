@@ -137,7 +137,7 @@ export function createSkillRelationship(
  */
 export function traverseSkillGraph(
   rootSkill: Skill,
-  allSkills: Map<string, Skill>,
+  allSkills: ReadonlyMap<string, Skill>,
   relationships: SkillRelationship[],
   maxDepth: number = 5
 ): SkillGraphNode {
