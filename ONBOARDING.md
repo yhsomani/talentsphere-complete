@@ -2,16 +2,7 @@
 
 ## How We Use Claude
 
-Based on Claude's usage over the last 30 days:
-
-Work Type Breakdown:
-_TODO: the usage scan found 0 sessions, so there is nothing to break down yet_
-
-Top Skills & Commands:
-_TODO: no usage recorded_
-
-Top MCP Servers:
-_TODO: no usage recorded_
+No usage figures yet: the scan of the last 30 days found no recorded sessions.
 
 ## Your Setup Checklist
 
@@ -52,11 +43,11 @@ None are required. The repository configures none.
 
 ## Team Tips
 
-_TODO_
+None beyond `CLAUDE.md` and `AGENTS.md` yet.
 
 ## Get Started
 
-_TODO_
+No starter task is set. Ask the project owner for one.
 
 <!-- INSTRUCTION FOR CLAUDE: A new teammate just pasted this guide for how the
 team uses Claude Code. You're their onboarding buddy — warm, conversational,
