@@ -16,7 +16,7 @@
 
 _Former file: `PRODUCT_BLUEPRINT/07_DEVOPS_AND_OPERATIONS/01_INFRASTRUCTURE_AND_DEPLOYMENT.md`._
 
-Status: intended infrastructure and delivery design for the complete product. Nothing here claims that any environment, pipeline or provider exists. Inputs: [OPERATIONS.md](../quality/OPERATIONS.md), [TARGET_ARCHITECTURE.md](../engineering/TARGET_ARCHITECTURE.md), [TRD.md](../engineering/TARGET_ARCHITECTURE.md#talentsphere--trdmd-v60), [HOSTED_SUPABASE_MIGRATION_GATE.md](../engineering/DATABASE.md#hosted-supabase-migration-gate-and-dependency-audit), CLAUDE.md stack notes (React/Vite PWA, Fastify API, worker with `FOR UPDATE SKIP LOCKED`, Postgres via `pg`, Stripe and Brevo opt-in). Evidence tags per [CONVENTIONS](README.md#blueprint-conventions). No numbers for volume, price or headcount are invented; parameters carry `[PROP]` defaults and `OD-OPS-` ids (section 21). Build and deployment files (`.github/`, `deploy/`, Dockerfiles) are read-only for AI agents and need human owner approval. [SRC: CLAUDE.md Rules]
+Status: intended infrastructure and delivery design for the complete product. Nothing here claims that any environment, pipeline or provider exists. Inputs: [OPERATIONS.md](../quality/OPERATIONS.md), TARGET_ARCHITECTURE.md, TRD.md (both removed 2026-12-23), [HOSTED_SUPABASE_MIGRATION_GATE.md](../engineering/HOSTED_SUPABASE.md#hosted-supabase-migration-gate-and-dependency-audit), CLAUDE.md stack notes (React/Vite PWA, Fastify API, worker with `FOR UPDATE SKIP LOCKED`, Postgres via `pg`, Stripe and Brevo opt-in). Evidence tags per [CONVENTIONS](README.md#blueprint-conventions). No numbers for volume, price or headcount are invented; parameters carry `[PROP]` defaults and `OD-OPS-` ids (section 21). Build and deployment files (`.github/`, `deploy/`, Dockerfiles) are read-only for AI agents and need human owner approval. [SRC: CLAUDE.md Rules]
 
 Vendor names below are examples of a capability class, not selections; selection is `OD-OPS-01`.
 
@@ -168,7 +168,7 @@ flowchart LR
 1. CI applies all migrations to an empty DB and to the previous-release schema snapshot.
 2. Staging applies the pending migrations first, then deploys the new code (expand-compatible).
 3. Production applies migrations with lock and statement timeouts, monitored by the migration runner, then deploys code. A destructive step (contract) never ships in the same release as the code change that stops needing the old shape (doc 03 section 4.3).
-4. Hosted database applies follow the gate in [HOSTED_SUPABASE_MIGRATION_GATE.md](../engineering/DATABASE.md#hosted-supabase-migration-gate-and-dependency-audit) while that provider applies; the gate steps are a checklist in the change record. [SRC]
+4. Hosted database applies follow the gate in [HOSTED_SUPABASE_MIGRATION_GATE.md](../engineering/HOSTED_SUPABASE.md#hosted-supabase-migration-gate-and-dependency-audit) while that provider applies; the gate steps are a checklist in the change record. [SRC]
 
 ### 7. Application runtime
 

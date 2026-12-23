@@ -1,16 +1,8 @@
 # TalentSphere — architecture as implemented
 
-Source cross-check: `431c425a`, 2026-10-23; sections 2-4, 8, 10, 15, 18, 20 and 26
-re-checked against `d7e2610`, 2026-11-30; sections 4, 12, 20, 21, 23 and 27 and the
-system context and deployment diagrams against `466ba74`, 2026-11-30 (documentation
-audit; open problems are in the [gap register](governance/GAP_REGISTER.md)); sections 4,
-12 and 21 against `442c50e`, 2026-12-01 (council audit; the integrated diagrams are in
-[FLOWMINDMAP](history/consolidated-2026-12/FLOWMINDMAP.md)). Source inspection establishes code
-behavior, not deployed behavior or production readiness. [SSOT.md](SSOT.md)
-remains the authority for intended product behavior and is preserved unchanged.
-This document owns implementation boundaries; [the index](INDEX.md) assigns
-other topics. The [coverage inventory](history/consolidated-2026-12/system-model/01-inventory-and-coverage.md)
-distinguishes structural discovery, inspection and runtime evidence.
+> **Status.** Living document: the system as the code builds it. Sections 2, 8 and 24.1 were checked against the source at `f53c57dc` on 2026-12-23; the other sections on the dates that Git shows. Reading the source proves what the code does, not what a deployed system does.
+>
+> **What this file holds.** How the running system is put together, its boundaries, its limits and the rules it must keep. What the product should do is in [SSOT.md](SSOT.md). Known problems are in the [gap register](governance/GAP_REGISTER.md), decisions in [DECISIONS.md](engineering/DECISIONS.md), and [the index](INDEX.md) names the owner of every other subject.
 
 ## 1. Document purpose
 
@@ -21,32 +13,31 @@ Requirements below are explicitly distinguished from enforcement gaps.
 
 ## 2. Architecture at a glance
 
-One React browser app, one Fastify API writer per database, and a PostgreSQL
-worker form a pnpm modular monolith. `buildApp` in `apps/api/src/server.ts` wires
-hooks and storage, keeps the remaining routes, and registers one route module per
-feature (`apps/api/src/*-routes.ts`, ADR-022); Stripe routes use an injected
-dependency interface.
-Domain modules provide pure business functions; the API owns orchestration,
-authorization wiring, read models, persistence and integrations.
+TalentSphere is one web app, one API process and one worker process around one PostgreSQL database.
 
 ```mermaid
 flowchart LR
-    Web[React + Vite] -->|HTTP /api/v1| API[Fastify API]
-    API --> Contracts[Zod contracts]
-    API --> Domain[Domain rules]
-    API -->|core transaction| PG[(PostgreSQL)]
-    PG -->|boot hydration| Maps[Core read model]
-    API --> Maps
-    API --> Preview[Ephemeral module Maps]
-    API -->|billing adapter| Stripe[Stripe]
-    API -->|enqueue| PG
-    PG -->|leased claim| Worker[Worker]
-    Worker -->|three mail handlers| Brevo[Brevo adapter / dev outbox]
+  Web["Web app (React, static files)"] -->|"/api/*"| Proxy["Caddy"]
+  Proxy --> API["API (Fastify), one process per database"]
+  API -->|"1. write in a transaction"| PG[("PostgreSQL")]
+  API -->|"2. update after commit"| Mem["Read model in API memory"]
+  PG -->|"load 48 tables at start"| Mem
+  API -->|"3. enqueue job"| PG
+  PG -->|"claim with a 60 s lease"| Worker["Worker"]
+  Worker -->|"3 mail job kinds"| Brevo["Brevo, or the development outbox"]
+  API <-->|"checkout, portal, signed webhook"| Stripe["Stripe (off by default)"]
+  API --> Files["File storage (disk or S3) and ClamAV"]
 ```
 
-The [API reference](engineering/API_CONTRACTS.md) owns endpoint counts and
-schema associations. The [database reference](engineering/DATABASE.md) owns
-store/table relationships and migration inventory. Do not duplicate their counts.
+**The one idea to understand first.** Most reads never touch the database. The API loads its data into memory when it starts and answers from there. A write goes to PostgreSQL first; memory changes only after the commit. Three rules follow:
+
+- Only one API process may run per database. A PostgreSQL advisory lock enforces it (`pg_try_advisory_lock(718201, 1)`, `apps/api/src/storage/index.ts`).
+- A row changed directly in SQL is not seen until the API restarts.
+- Start-up time and memory grow with the data. No limit is applied to the load.
+
+`buildApp` in `apps/api/src/server.ts` wires hooks and storage, keeps the routes that have not moved yet, and registers one route module per feature (`apps/api/src/*-routes.ts`, ADR-022). Domain modules hold pure business functions; the API owns orchestration, authorization, the read model, persistence and integrations. Section 8 follows one request through these parts.
+
+The [API reference](engineering/API_CONTRACTS.md) owns the list of endpoints and who may call them. The [database reference](engineering/DATABASE.md) owns tables, stores and migrations.
 
 ## 3. System boundary
 
@@ -66,29 +57,7 @@ store/table relationships and migration inventory. Do not duplicate their counts
 | Hosting | Oracle container/Compose/proxy/backup assets exist | Configuration is not proof of deployment or restore |
 | Supabase | SQL history and hosted adapter assets | Custom API identity remains distinct; live applied state unverified here |
 
-### System context (as built)
-
-```mermaid
-flowchart LR
-  Cand["Candidate (browser PWA)"] -->|HTTPS| Proxy
-  Rec["Recruiter / hiring manager (browser)"] -->|HTTPS| Proxy
-  Ref["Referee (emailed link)"] -->|HTTPS| Proxy
-  Admin["Platform admin (browser)"] -->|HTTPS| Proxy
-  Proxy["Caddy: static web app, /api/* to API"] --> API["Fastify API (single writer)"]
-  API --> PG[("PostgreSQL")]
-  Worker["Worker (leased job claims)"] --> PG
-  API -->|"Checkout, Portal, webhook (BILLING_MODE=stripe)"| Stripe["Stripe"]
-  Stripe -->|signed webhook| Proxy
-  Worker -->|"transactional email (opt-in)"| Brevo["Brevo"]
-  API -->|"files: local disk or S3-compatible, SigV4"| Obj["Object storage"]
-  API -->|"INSTREAM scan"| ClamAV["clamd service in compose (ADR-039)"]
-```
-
-Not shown because they do not exist in code: an identity provider, a remote AI
-model, push or SMS, search infrastructure, metrics or tracing backends. Uploads
-are refused in a deployed environment with no scanner; both compose files now
-run `clamd` and a `files_data` volume (ADR-039), not yet proven on a deployed
-host.
+Not present in the code: an identity provider, a remote AI model, push or SMS, a search engine, and a metrics or tracing backend. Uploads are refused in a deployed environment that has no scanner; both compose files run `clamd` and a `files_data` volume (ADR-039), which has not been proven on a deployed host.
 
 ## 4. Components
 
@@ -97,6 +66,9 @@ host.
 | `apps/api/src/index.ts` | Load environment, validate deployed configuration, build and listen |
 | `apps/api/src/server.ts` | `buildApp`, hooks/errors, route orchestration, authorization, read models, `persist` |
 | `apps/api/src/*-routes.ts` | One route module per feature, registered from `buildApp` (ADR-022); moved out of `server.ts` one PR at a time |
+| `apps/api/src/parked.ts`, `durability.ts` | Which routes a parked feature owns; which routes keep their data |
+| `apps/api/src/lifecycle.ts`, `session-cookie.ts` | Orderly shutdown; the session cookie and its CSRF check |
+| `apps/api/src/file-storage/` | Object storage (disk or S3) and malware scanning |
 | `apps/api/src/storage/` | Core and dedicated SQL/memory implementations |
 | `apps/api/src/billing-stripe.ts`, `stripe-gateway.ts` | Billing orchestration and the only Stripe SDK boundary |
 | `apps/worker/src/index.ts`, `loop.ts`, `claim.ts`, `email/` | Durable claims, event acknowledgements and transactional email (provider-independent service, Brevo adapter). `queue.ts` holds the unused `JobQueueEngine` (§18) |
@@ -148,14 +120,55 @@ client owned by domain logic. Domain modules import declaring siblings, not thei
 own barrel. Contracts remain independent of domain.
 
 Never put privileged credentials/database clients in the browser or make UI
-checks authoritative. Do not introduce parallel auth helpers, error envelopes,
+checks authoritative. The browser calls the API and never writes to a table itself. Do not introduce parallel auth helpers, error envelopes,
 queues, audit stores or component libraries. Some authorization remains inline;
-[route review](system-model/06-route-authorization.md) records the gaps.
+[API_CONTRACTS](engineering/API_CONTRACTS.md#complete-static-endpoint-index) says who may call each route.
 
 ## 8. Execution flows
 
-[System flows](history/consolidated-2026-12/system-model/02-flows.md) contains the detailed diagrams.
-The essential transaction boundaries are:
+**Start-up** (`buildApp`, `apps/api/src/server.ts`): check the environment; create the stores; check the database; take the lock; register hooks and routes; load the core tables (`PgCoreStore.load`, 22 tables); add missing canonical skills; load the other stores (26 tables); reconcile skill signals; delete lapsed imports; listen.
+
+**A request, in order of effect:**
+
+1. If the lock was lost, answer 503.
+2. If the route belongs to a parked feature that is off, answer 404 before authentication (`apps/api/src/parked.ts`).
+3. Apply security headers, CORS and the rate limits.
+4. In maintenance mode, refuse most writes with 503 and `Retry-After: 300`.
+5. The handler identifies the caller (`extractUser`, `resolveSession`), parses the input with a schema from `packages/contracts`, checks ownership, and calls a rule in `packages/domain`.
+6. The handler saves through `persist` (core records) or a dedicated store. A concurrent change answers 409.
+7. After the commit, `dispatchJob` queues background work. A failed enqueue is logged and does not fail the request, so an event can be lost (there is no outbox).
+8. The response carries `x-request-id`, and `x-talentsphere-durability: ephemeral` when the data will not survive a restart.
+
+The relative order of steps 3 and 4 follows hook registration and was not tested.
+
+**Route durability** (`apps/api/src/durability.ts`; counts from API_CONTRACTS):
+
+| Class | Meaning | Routes |
+| --- | --- | --- |
+| Durable (P) | State is in PostgreSQL | 180 |
+| Stateless (S) | Keeps no state | 12 |
+| Ephemeral (E) | State is in process memory and is lost on restart | 105 |
+
+121 of the 297 routes are parked, so a deployed API answers 404 on them until a flag is set. Of the 105 ephemeral routes, 103 are parked. The two that are not are `GET /api/v1/ai/usage` and `POST /api/v1/settings/export`.
+
+**The worker** (`apps/worker/src/loop.ts`, `claim.ts`) polls every second when idle, claims jobs with `FOR UPDATE SKIP LOCKED`, and runs each handler with a 30-second limit. A job gets 3 attempts. A job whose remaining lease is too short is released and its attempt is given back. A job whose lease expired on its last attempt is marked `dead` when next seen. Of the 46 job kinds, 3 send email (`auth.password_reset_requested`, `work_history.email_verification_requested`, `reference.requested`); the other 43 only record that the event happened. Delivery is at least once, never exactly once.
+
+**Inside the API process, every hour** (not in tests): `runDueErasures` carries out account erasures whose 14-day window ended; `runRetentionPurge` deletes expired reset records, unconfirmed imports and finished jobs older than 7 days.
+
+**Shutdown** (`apps/api/src/lifecycle.ts`): on a stop signal the API finishes open requests for up to 8 seconds and exits 0. If the lock is lost it exits 1 so the supervisor restarts it. The worker has 35 seconds; Compose allows 40.
+
+**When a part fails:**
+
+| Failure | What happens |
+| --- | --- |
+| Database lost | `/ready` answers 503. If the lock connection is lost, every request answers 503 and the process exits for a restart |
+| Worker stopped | Requests still succeed. Jobs wait in the queue. Admin diagnostics report the queue as degraded after 45 seconds without a heartbeat |
+| Brevo unavailable | The job retries, up to 3 attempts in all, then becomes `dead` |
+| Stripe not configured | Stripe routes answer 503 |
+| No malware scanner (deployed) | Uploads answer 503 |
+| File storage fails during an erasure | The erasure fails, keeps the file row, and is retried by the hourly sweep |
+
+**Where a transaction starts and ends**
 
 1. Login parses credentials, checks password against the account read model,
    optionally upgrades the hash, and issues a token. Subsequent requests resolve
@@ -170,9 +183,7 @@ The essential transaction boundaries are:
 5. Checkout redirects to Stripe; signed provider events reconcile local billing.
    Redirect success alone grants nothing. Billing state and event recording share
    a transaction, but subsequent background dispatch does not.
-6. API effects usually commit inline before `dispatchJob`; the worker records
-   most events and executes only the three transactional mail kinds (work-email
-   verification, reference request, password reset).
+6. API effects usually commit inline before `dispatchJob` queues the follow-up work.
 
 Failures are not uniformly atomic across these steps. See database erasure limits,
 worker lease risks and billing retry semantics in their owning references.
@@ -280,11 +291,13 @@ shell. There is still no offline mutation or sync: changes need the network.
 notice below the page reports responses labelled ephemeral (GAP-060). Design/accessibility targets
 remain distinct from measured browser conformance.
 
+**The web app imports no contract types.** `apps/web/src` imports nothing from `packages/contracts` or `packages/domain`; response types are written again in `apps/web/src/lib/types.ts`. The compiler therefore does not catch a contract change that breaks the browser. Check web callers by hand and rely on the browser tests.
+
 ## 16. Backend startup
 
 `index.ts` loads environment and checks `productionConfigProblems`. `buildApp`
 validates configuration, creates storage, checks health, acquires the writer lease
-and hydrates core records before returning. `STORAGE=memory` is explicit for
+and loads the core tables and then the other stores before returning (section 8). `STORAGE=memory` is explicit for
 non-durable development/tests; deployed API entry checks refuse it. The worker
 reads its environment separately and checks its delivery prerequisites; it does
 not run the entire API environment validator.
@@ -321,8 +334,8 @@ each claim increments: a worker whose job was re-claimed cannot complete or
 fail it (`tests/pg/job-claim-fencing.test.ts`, `tests/unit/worker-claim.test.ts`).
 A timeout still does not abort the underlying promise, so a handler that ignores
 its own time bound can keep running after its job is redelivered, and its side
-effects are not rolled back. Do not claim exactly-once delivery. Most
-handlers only record events; no digest/rollup scheduler or heavy queue exists.
+effects are not rolled back. Do not claim exactly-once delivery. 43 of the 46 job
+kinds only record the event; no digest/rollup scheduler or heavy queue exists.
 `JobQueueEngine` remains a separate unit-tested, unused memory engine. In memory
 mode the standalone worker idles because it cannot access the API's Maps.
 
@@ -434,9 +447,25 @@ Log rotation is covered by GAP-102.
   restore and runtime acceptance remain unverified.
 - U-3: tenant/membership permissions: reconciled for organization roles by ADR-032; CF-16 (account-level `recruiter` role for job creation) remains.
 
-The [conflict register](history/consolidated-2026-12/system-model/03-conflicts-conditions-audit.md#system-model-03--conflict-register-and-decision-records) and
-[route review](system-model/06-route-authorization.md) preserve finding IDs,
-evidence and decisions. Dated reports remain historical, not live release verdicts.
+Code-versus-document conflicts that are still open are in [GOVERNANCE.md](governance/GOVERNANCE.md#code-versus-document-conflicts-still-open-cf-nn). Dated reports are history, not a release verdict.
+
+### 24.1 Limits today, and what would change them
+
+This is the only list of scaling limits; other documents link here.
+
+No numeric threshold is approved. "Signal" says what to measure, not a target. R-70 (write a size trigger for the read model) is open.
+
+| Limit today | Where | Effect | Signal to watch | Change when it is reached |
+| --- | --- | --- | --- | --- |
+| One API process per database | Advisory lock in `storage/index.ts` | No second replica; a deploy or restart is an outage | Need for no-downtime deploys, or API CPU saturation | Move core reads to SQL first, then add a replica (ADR-015, ADR-049) |
+| Read model holds 48 whole tables, including parked interview and salary data | `PgCoreStore.load`, `buildApp` | Start-up time and memory grow with data | Row counts of `messages`, `notifications`, `job_applications`; API memory; time from start to listen | Move the largest reads to SQL, messages and notifications first |
+| Rate-limit, sign-in-failure and email-code counters are in memory | `server.ts`, `work-history-routes.ts` | Reset on restart; cannot be shared by replicas | A second replica, or abuse that spans restarts | Shared counter store (needs a decision) |
+| Default 1 job per claim cycle, run in sequence | `runClaimCycle` | One slow handler delays the rest | Age of the oldest queued job | Start another worker (claims are safe across workers), then consider separate queues |
+| No outbox | `dispatchJob` | A crash or a failed enqueue after commit loses the event | `background job dispatch failed` in the API log | Write the job in the business transaction. Any job a user depends on should do this first |
+| Database pool uses the driver default size and sets no statement timeout | `storage/index.ts` | A slow query can hold a connection without limit | Pool wait time, long queries | Set an explicit size and timeout (R2 change) |
+| Hourly sweep runs inside the API | `server.ts`, `runDueErasures` | No API, no erasures | Requests still open a day after their window | Move to the worker once reads are in SQL |
+| `server.ts` is 5,332 lines with 56 of the 300 route registrations | `apps/api/src/server.ts` | Slower review; merge conflicts | None needed; ADR-022 already directs the split | Continue one route module per pull request |
+| No metrics or tracing backend | GAP-091 | The signals above must be read by hand from SQL, logs and the host | Before the first production users | OPERATIONS §2 owns the choice |
 
 ## 25. ARCHITECTURAL INVARIANTS
 
@@ -462,22 +491,10 @@ above are fixed. Invariant 007 has a known assistant-scaffold exception. Invaria
 
 ## 26. Decision register
 
-These IDs belong to the implemented-architecture register; SSOT has a distinct
-numbering namespace. This reconciliation does not approve new architecture.
+The early decisions, ARCHITECTURE ADR-001 to ADR-011 and SSOT ADR-001 to ADR-013, are listed side by side with their current status in [DECISIONS.md](engineering/DECISIONS.md#early-decisions-adr-001-to-adr-013). Both series are closed. The register below covers the decisions from ADR-015 on, whose full text is in the same file.
 
 | ID | Decision / status | Reason and trade-off / revisit |
 | --- | --- | --- |
-| ADR-001 | Fastify modular monolith | Shared domain boundaries; split only for measured ownership/scale needs |
-| ADR-002 | Pure domain business functions | Testability and reuse; preserve framework independence |
-| ADR-003 | Memory persistence, superseded for core by ADR-015 | Long tail still loses state; migrate deliberately |
-| ADR-004 | Self-issued HMAC sessions | No external IdP; stable secret/revocation required; provider adoption is a security decision |
-| ADR-005 | Shared Zod contracts | One request-shape owner; large file can be split without duplicate schemas |
-| ADR-006 | Central error envelope | Consistent clients/logs; extend mappings deliberately |
-| ADR-007 | Local heuristic AI | No external inference cost; remote provider needs explicit approval |
-| ADR-008 | Early memory queue engine, superseded at runtime | Durable claim loop now runs; unused engine retained pending removal decision |
-| ADR-009 | Early SQL-as-text migration guard, superseded | Runner now executes SQL; checksum/honesty controls remain |
-| ADR-010 | pnpm, packages before apps | Built workspace dependencies are required; toolchain changes respect build-file protection |
-| ADR-011 | Reticle for visible changes; narrowed by conflict C-12 (closed, `GOVERNANCE.md`): browser evidence is required for user-visible changes, and Reticle is one optional tool for it (AGENTS.md "Browser verification") | Real flow verdict required; setup alone is not verification |
 | ADR-015 | [Core persistence/read model](engineering/DECISIONS.md#adr-015--persist-the-core-career-loop-keep-the-apis-maps-as-a-read-model), ratified 2026-11-26 (ADR-017) | One writer and boot hydration; move reads to SQL before scaling |
 | ADR-016 | [Browser UI quality gates](engineering/DECISIONS.md#adr-016--measure-ui-quality-in-a-real-browser-and-test-it-adversarially). **Proposed**: its own status line says Proposed and no owner acceptance is recorded (see the [ADR review](engineering/DECISIONS.md#adr-review-2026-11-30)) | Browser evidence, with its documented coverage limits; the suites it describes do run in CI |
 | ADR-017 to ADR-029 | [Owner-delegated decisions, 2026-11-26](engineering/DECISIONS.md#owner-delegated-decisions-2026-11-26): email (Brevo), cookie session and password reset, object storage and scanning, code runner, `server.ts` split, course evidence, erasure clocks, staging and backups, beta durability scope, free-only launch, `min_cohort_k` = 10, AI quality rules | Each record lists what is built, what follows as code, and the steps only the owner can run |
@@ -487,8 +504,6 @@ numbering namespace. This reconciliation does not approve new architecture.
 | ADR-050 | [Replace the web frontend with a new design built from the product requirements](engineering/DECISIONS.md#adr-050--replace-the-web-frontend-with-a-new-design-built-from-the-product-requirements), 2026-12-22 | Interface only: routes, guards, API calls and contracts unchanged. Dark mode stays open (GAP-066) |
 | ADR-051 | [First release scope and two application rules](engineering/DECISIONS.md#adr-051--first-release-scope-and-two-application-rules), 2026-12-22 | Product scope: GA is J-02 with 21 features; no profile gate and no re-application wait. No architecture change |
 | ADR-052 | [Restyle the web app from the owner's reference design](engineering/DECISIONS.md#adr-052--restyle-the-web-app-from-the-owners-reference-design), 2026-12-22 | Interface only: tokens, typeface, navigation bar, cards and the layout of the main screens. Routes, guards, API and contracts unchanged |
-
-ADR-012 to ADR-014 are not used in this register. `SSOT.md` uses ADR-001 to ADR-013 for intended architecture with different meanings (conflict C-13, open), and DECISIONS.md records ADR-014 as unassigned. Cite an ADR from 001 to 013 together with its owning document until the owner decides a namespace.
 
 ### 26.1 Architecture composition and evolution guardrails
 
@@ -521,5 +536,3 @@ historic line numbers. Source presence is **implemented**, incomplete contract
 coverage is **partial**, explicit future scope is **planned**, absence from the
 inspected sources is **not implemented**, and missing proof is **unverified**.
 Runtime or production claims need separately recorded execution evidence.
-The documentation audit and its limitations are in
-[the coverage inventory](history/consolidated-2026-12/system-model/01-inventory-and-coverage.md).

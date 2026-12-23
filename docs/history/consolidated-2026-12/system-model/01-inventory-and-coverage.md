@@ -179,7 +179,7 @@ useful content:
 | Root `ORIGINAL_REQUEST.md` | Original Windows maintenance requirements in [maintenance archive](../../../reports/AUDITS_2026-10.md#original-windows-tool-requirements) |
 | Root `TEST_READY.md` | Full dated test record and defect note in [maintenance archive](../../../reports/AUDITS_2026-10.md#historical-windows-test-readiness) |
 | Root `PROJECT.md` | Byte-identical existing [.agents plan](../../../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkorchestrator_1projectmd); linked from maintenance archive |
-| `HOSTED_SUPABASE_DEPENDENCY_AUDIT.md` | [Hosted migration gate](../../../engineering/DATABASE.md#hosted-supabase-migration-gate-and-dependency-audit), including static audit command and prerequisites |
+| `HOSTED_SUPABASE_DEPENDENCY_AUDIT.md` | [Hosted migration gate](../../../engineering/HOSTED_SUPABASE.md#hosted-supabase-migration-gate-and-dependency-audit), including static audit command and prerequisites |
 
 137 substantive API-reference lines and 51 database-reference lines previously
 matched SSOT verbatim. Their target registers now link to SSOT; unique contract,
@@ -347,10 +347,10 @@ provenance; their assertions require source/runtime re-check before reuse.
 | [docs/engineering/API_CONTRACTS.md](../../../engineering/API_CONTRACTS.md) | Living navigation/technical/policy reference; retains distinct topic ownership |
 | [docs/engineering/CODE_STYLE.md](../../../engineering/CODE_STYLE.md) | Living navigation/technical/policy reference; retains distinct topic ownership |
 | [docs/engineering/DATABASE.md](../../../engineering/DATABASE.md) | Living navigation/technical/policy reference; retains distinct topic ownership |
-| [docs/engineering/HOSTED_SUPABASE_MIGRATION_GATE.md](../../../engineering/DATABASE.md#hosted-supabase-migration-gate-and-dependency-audit) | Living navigation/technical/policy reference; retains distinct topic ownership |
+| [docs/engineering/HOSTED_SUPABASE_MIGRATION_GATE.md](../../../engineering/HOSTED_SUPABASE.md#hosted-supabase-migration-gate-and-dependency-audit) | Living navigation/technical/policy reference; retains distinct topic ownership |
 | [docs/engineering/PROJECT_MAINTENANCE.md](../../../quality/OPERATIONS.md#10-project-maintenance-tooling) | Living navigation/technical/policy reference; retains distinct topic ownership |
-| [docs/engineering/TARGET_ARCHITECTURE.md](../../../engineering/TARGET_ARCHITECTURE.md) | Requirements/design/portfolio intent; retained, not implementation proof |
-| [docs/engineering/TRD.md](../../../engineering/TARGET_ARCHITECTURE.md#talentsphere--trdmd-v60) | Requirements/design/portfolio intent; retained, not implementation proof |
+| docs/engineering/TARGET_ARCHITECTURE.md (removed 2026-12-23) | Requirements/design/portfolio intent; retained, not implementation proof |
+| docs/engineering/TRD.md | Requirements/design/portfolio intent; retained, not implementation proof |
 | [docs/engineering/adr/ADR-015-core-loop-persistence.md](../../../engineering/DECISIONS.md#adr-015--persist-the-core-career-loop-keep-the-apis-maps-as-a-read-model) | Living navigation/technical/policy reference; retains distinct topic ownership |
 | [docs/engineering/adr/ADR-016-browser-measured-ui-quality-gates.md](../../../engineering/DECISIONS.md#adr-016--measure-ui-quality-in-a-real-browser-and-test-it-adversarially) | Living navigation/technical/policy reference; retains distinct topic ownership |
 | [docs/experience/APP_FLOW.md](../../../experience/APP_FLOW.md) | Living navigation/technical/policy reference; retains distinct topic ownership |
@@ -389,7 +389,7 @@ provenance; their assertions require source/runtime re-check before reuse.
 | [docs/system-model/03-conflict-register.md](03-conflicts-conditions-audit.md#system-model-03--conflict-register-and-decision-records) | Source model or dated evidence; coverage/verification limits explicit |
 | [docs/system-model/04-conditions.md](03-conflicts-conditions-audit.md#system-model-04--condition-and-business-rule-matrix) | Source model or dated evidence; coverage/verification limits explicit |
 | [docs/system-model/05-audit.md](03-conflicts-conditions-audit.md#system-model-05--audit-traceability-sample-and-limits) | Source model or dated evidence; coverage/verification limits explicit |
-| [docs/system-model/06-route-authorization.md](../../../system-model/06-route-authorization.md) | Source model or dated evidence; coverage/verification limits explicit |
+| [docs/system-model/06-route-authorization.md](06-route-authorization.md) | Source model or dated evidence; coverage/verification limits explicit |
 | `graphify-out/2026-10-23/GRAPH_REPORT.md` (deleted 2026-11-25, see [REMOVED_FILES](../../../archive/REMOVED_FILES.md)) | Generated graph snapshot; was retained, not implementation acceptance |
 | `graphify-out/GRAPH_REPORT.md` (deleted 2026-11-25, see [REMOVED_FILES](../../../archive/REMOVED_FILES.md)) | Generated graph snapshot; was retained, not implementation acceptance |
 | [HOSTED_SUPABASE.md](../../../engineering/HOSTED_SUPABASE.md) | Manual adapter sequence and historical partial deployment; current applied state unverified |

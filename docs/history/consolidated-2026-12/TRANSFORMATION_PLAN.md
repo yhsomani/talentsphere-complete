@@ -64,7 +64,7 @@ The first implementation slices are listed in [§15.3](#153-first-implementation
 
 ## 2. Current-state audit and gap analysis
 
-Sources: the generated [feature catalog](../../mindmap/catalog/FEATURE_CATALOG.md) and [gap map](../../mindmap/quality/IMPLEMENTATION_GAPS.md) (both at `9b3032f`), [`ARCHITECTURE.md`](../../ARCHITECTURE.md), [`apps/api/src/durability.ts`](../../../apps/api/src/durability.ts), the [route authorization review](../../system-model/06-route-authorization.md), and direct reading of the files named. Nothing is called implemented from documentation.
+Sources: the generated [feature catalog](../../mindmap/catalog/FEATURE_CATALOG.md) and [gap map](../../mindmap/quality/IMPLEMENTATION_GAPS.md) (both at `9b3032f`), [`ARCHITECTURE.md`](../../ARCHITECTURE.md), [`apps/api/src/durability.ts`](../../../apps/api/src/durability.ts), the [route authorization review](system-model/06-route-authorization.md), and direct reading of the files named. Nothing is called implemented from documentation.
 
 ### 2.1 What exists, by brief module
 

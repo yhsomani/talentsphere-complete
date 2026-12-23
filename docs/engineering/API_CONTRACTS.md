@@ -17,7 +17,7 @@ implementation; it is not a live API or production acceptance result.
   environments unless their flag is on.
 - Request fields, defaults and bounds: [contracts](../../packages/contracts/src/index.ts).
 - Business transitions: [domain modules](../../packages/domain/src/index.ts).
-- Roles, ownership and known exceptions: [route authorization](../system-model/06-route-authorization.md).
+- Who may call a route: the Access column of the [index](#complete-static-endpoint-index). The rules behind it are in [org-roles.ts](../../packages/domain/src/org-roles.ts) and [SECURITY](../quality/SECURITY.md).
 - Persistence: [database reference](DATABASE.md). A route header is not a whole-feature durability guarantee.
 
 The former service, integration, queue, realtime and media target registers are
@@ -58,13 +58,16 @@ The global handler in `server.ts` returns:
 | Domain validation, policy or illegal transition | 422 | `VALIDATION_FAILED`, `INVALID_STATE_TRANSITION` or `POLICY_VIOLATION`; distinct from Zod's 400. A wrong re-entered password names the field in `details.field` |
 | AI quota or payment requirement | 402 | `FREE_USER_AI_QUOTA_EXCEEDED` / `PAYMENT_REQUIRED` |
 | Throttling by the rate-limit plugin (global, auth, per-route limits) | 429 | `RATE_LIMIT_EXCEEDED`, generic message; the plugin sets `Retry-After` |
-| Throttling by a domain budget (per-account sign-in failures, work-email codes, reference invitations, salary reports, referrals) | 429 | `RATE_LIMIT_EXCEEDED` with a specific message; **no** `Retry-After` header and no `details` |
+| Throttling by a group budget (`HEAVY_ROUTE_BUDGETS`) | 429 | `RATE_LIMIT_EXCEEDED`, message with the wait time, and `Retry-After` |
+| Throttling by a domain budget | 429 | `RATE_LIMIT_EXCEEDED` with a specific message; no `Retry-After`, no `details` |
 | Disabled provider/service, unqueued email, unreachable payment provider | 503 | `SERVICE_UNAVAILABLE` |
 | Unexpected error | 500 | `INTERNAL_SERVER_ERROR`; details masked in deployed environments |
 
 A `DomainError` code missing from the handler's status map is answered with 400.
 
-Every response gets `x-request-id`. The global limiter defaults to 300 requests
+Every response gets `x-request-id`. A route whose data is lost on restart also sends `x-talentsphere-durability: ephemeral`. In maintenance mode most writes answer 503 `SERVICE_UNAVAILABLE` with `Retry-After: 300`; [ARCHITECTURE](../ARCHITECTURE.md) §21 lists what keeps working.
+
+The global limiter defaults to 300 requests
 per minute per verified account, otherwise per client address. `/health`,
 `/api/v1/health` and `/ready` are exempt. Login/signup have stricter limits
 (`AUTH_RATE_LIMIT_MAX_REQUESTS`, default 10 per 15 min per address and email for
@@ -72,7 +75,7 @@ sign-in, twice that per address for sign-up).
 `TRUST_PROXY` controls address interpretation. Stripe webhooks still share global
 throttling. See [operations](../quality/OPERATIONS.md).
 
-Limits that answer 429, besides the global limiter:
+Limits that answer 429, besides the global limiter. "Window" is `RATE_LIMIT_WINDOW_MS`, one minute by default:
 
 | Limit | Scope | Raised by |
 | --- | --- | --- |
@@ -88,6 +91,21 @@ Limits that answer 429, besides the global limiter:
 | Activity ingest | 60 requests per minute per account | plugin |
 | Work-email codes | 1 per role per 60 s; 5 per account per hour; 10 per address per day | domain |
 | Reference invitations | 10 per account per hour | domain |
+| AI routes except `GET /ai/usage` | 20 per window per account | group |
+| Warm-introduction paths and requests, together | 30 per window per account | group |
+| Connection requests | 30 per window per account | group |
+| Import routes | 20 per window per account | group |
+| Search | 60 per window per account, or per address when signed out | group |
+| Recruiter segmentation and discovery | 60 per window per account | group |
+| Moderation scan | 30 per window per account | plugin |
+| Moderation reports | 10 per window per account | plugin |
+| Moderation reports still open | 25 per reporter | domain |
+| Failed sign-ins from one address | Twice `AUTH_RATE_LIMIT_MAX_REQUESTS` per 15 min (GAP-007) | domain |
+| Wrong work-email codes | 5 per code, then a new code is needed | domain |
+| Salary reports | 5 per account per UTC day | domain |
+| Endorsements | 5 per account per 7 days | domain |
+| Warm-introduction requests | 10 per account per week | domain |
+| Referral requests; referrals made | 3 per candidate per 30 days; 20 per referrer per quarter | domain |
 
 The work-email and reference budgets are reserved when the request passes the
 check, before anything is awaited, so parallel requests cannot all pass the same
@@ -232,306 +250,334 @@ all downstream state survives restart. Some `E` routes also write durable rows.
 Three Stripe paths have conditional disabled-mode registrations and enabled-mode
 implementations; they are listed once.
 
-The `6078e2e` measurements below are historical: 301 literal registrations, 298 unique method/path pairs, 163 durable routes and 11 stateless routes. They are retained for provenance, not as current totals. The per-route labels below may lag source until re-derived from `apps/api/src/durability.ts`.
+Measured on 2026-12-22: 300 registrations and 297 different routes, of which 180 are `P`, 12 are `S` and 105 are `E`. 121 routes are parked (`apps/api/src/parked.ts`: 17 `P`, 1 `S`, 103 `E`) and answer 404 when deployed unless their flag is on.
 
-Re-measured at `39010859` (2026-12-20): the source lists 180 routes in `DURABLE_ROUTES` and 12 in `STATELESS_ROUTES` (10 API routes plus `GET /health` and `GET /ready`). Of the 297 unique method/path pairs, 180 are `P`, 12 are `S`, and 105 are `E`. The parked-route count is not re-measured here; `E` rows can include parked routes that answer 404 when deployed. This source measurement is the active summary; earlier route changes remain historical context.
+### Who may call a route
 
-| Method and path | Request schema | Registry |
-| --- | --- | --- |
-| `GET /health` | handler | S |
-| `GET /ready` | handler | S |
-| `GET /api/v1/health` | handler | S |
-| `GET /api/v1/feature-flags` | handler | P |
-| `POST /api/v1/auth/register` | `RegisterInputSchema` | P |
-| `POST /api/v1/auth/login` | `LoginInputSchema` | P |
-| `POST /api/v1/auth/password` | `ChangePasswordInputSchema` | P |
-| `POST /api/v1/auth/sign-out` | handler | P |
-| `POST /api/v1/auth/sign-out-others` | handler | P |
-| `POST /api/v1/auth/password-reset/request` | `PasswordResetRequestInputSchema` | P |
-| `POST /api/v1/auth/password-reset/confirm` | `PasswordResetConfirmInputSchema` | P |
-| `POST /api/v1/files` | `FileUploadQuerySchema` | P |
-| `GET /api/v1/files` | handler | P |
-| `GET /api/v1/files/:id/url` | handler | P |
-| `GET /api/v1/files/:id/content` | `FileContentQuerySchema` | P |
-| `DELETE /api/v1/files/:id` | handler | P |
-| `GET /api/v1/auth/session` | handler | P |
-| `GET /api/v1/profile/me` | handler | P |
-| `PATCH /api/v1/profile/me` | `UpdateProfileInputSchema` | P |
-| `GET /api/v1/profile/:id` | handler | P |
-| `POST /api/v1/evidence` | `CreateEvidenceInputSchema` | P |
-| `GET /api/v1/evidence/:id` | handler | P |
-| `GET /api/v1/evidence/mine` | handler | P |
-| `GET /api/v1/evidence/subject/:subjectId` | handler | P |
-| `POST /api/v1/evidence/:id/verify` | `VerifyEvidenceInputSchema` | P |
-| `POST /api/v1/evidence/:id/dispute` | `DisputeEvidenceInputSchema` | P |
-| `POST /api/v1/evidence/:id/revoke` | `RevokeEvidenceInputSchema` | P |
-| `GET /api/v1/evidence/:id/verify-public` | handler | P |
-| `GET /api/v1/skills` | handler | P |
-| `GET /api/v1/skills/profile/me` | handler | P |
-| `POST /api/v1/skills` | `CreateSkillInputSchema` | P |
-| `POST /api/v1/skills/relationships` | `CreateSkillRelationshipInputSchema` | P |
-| `GET /api/v1/skills/:id/graph` | handler | P |
-| `POST /api/v1/organizations` | `CreateOrganizationInputSchema` | P |
-| `GET /api/v1/organizations/mine` | handler | P |
-| `GET /api/v1/organizations/:id/jobs` | handler | P |
-| `GET /api/v1/organizations/:id` | handler | P |
-| `POST /api/v1/organizations/:id/members` | `AddOrganizationMemberInputSchema` | P |
-| `POST /api/v1/jobs` | `CreateJobInputSchema` | P |
-| `GET /api/v1/jobs` | handler | P |
-| `GET /api/v1/jobs/:id` | handler | P |
-| `GET /api/v1/jobs/:id/match` | handler | P |
-| `GET /api/v1/goals/mine` | handler | P |
-| `PUT /api/v1/goals/mine` | `SetCareerGoalInputSchema` | P |
-| `DELETE /api/v1/goals/mine` | handler | P |
-| `POST /api/v1/imports` | `CreateImportInputSchema` | P |
-| `GET /api/v1/imports` | handler | P |
-| `GET /api/v1/imports/templates/:source` | `ImportTemplateParamsSchema` (params) | P |
-| `GET /api/v1/imports/:id` | handler | P |
-| `POST /api/v1/imports/:id/commit` | `CommitImportInputSchema` | P |
-| `POST /api/v1/imports/:id/undo` | handler | P |
-| `DELETE /api/v1/imports/:id` | handler | P |
-| `PATCH /api/v1/jobs/:id/status` | `UpdateJobStatusInputSchema` | P |
-| `POST /api/v1/job-templates` | `CreateJobTemplateInputSchema` | E |
-| `GET /api/v1/job-templates` | handler | E |
-| `GET /api/v1/job-templates/:id` | handler | E |
-| `PATCH /api/v1/job-templates/:id` | `UpdateJobTemplateInputSchema` | E |
-| `DELETE /api/v1/job-templates/:id` | handler | E |
-| `POST /api/v1/job-templates/:id/instantiate` | `InstantiateJobFromTemplateInputSchema` | E |
-| `POST /api/v1/jobs/:id/save-as-template` | `SaveJobAsTemplateInputSchema` | E |
-| `POST /api/v1/salaries/reports` | `SubmitSalaryReportInputSchema` | P |
-| `GET /api/v1/salaries/reports/my` | handler | P |
-| `DELETE /api/v1/salaries/reports/:id` | handler | P |
-| `GET /api/v1/salaries/benchmarks` | `SalaryBenchmarkQuerySchema` | P |
-| `GET /api/v1/salaries/company/:companyName` | handler | P |
-| `POST /api/v1/jobs/:id/apply` | `SubmitApplicationInputSchema` | P |
-| `GET /api/v1/applications/my` | handler | P |
-| `GET /api/v1/applications/:id` | handler | P |
-| `GET /api/v1/jobs/:id/applications` | handler | P |
-| `POST /api/v1/applications/:id/transition` | `TransitionApplicationInputSchema` | P |
-| `POST /api/v1/applications/:id/feedback` | `CreateApplicationFeedbackInputSchema` | E |
-| `GET /api/v1/applications/:id/feedback` | handler | E |
-| `POST /api/v1/applications/:id/feedback/request` | handler | E |
-| `POST /api/v1/organizations/:orgId/feedback-templates` | `CreateFeedbackTemplateInputSchema` | E |
-| `GET /api/v1/organizations/:orgId/feedback-templates` | handler | E |
-| `GET /api/v1/feedback/aggregate-insights` | handler | E |
-| `POST /api/v1/skills/freshness` | `RegisterSkillFreshnessInputSchema` | P |
-| `GET /api/v1/skills/freshness/my` | handler | P |
-| `GET /api/v1/candidates/:candidateProfileId/skills/freshness` | handler | P |
-| `POST /api/v1/skills/:skillId/reverify` | `ReverifySkillInputSchema` | P |
-| `POST /api/v1/skills/freshness/refresh-all` | handler | P |
-| `POST /api/v1/interviews/questions` | `CreateInterviewQuestionInputSchema` | P |
-| `GET /api/v1/interviews/questions` | handler | P |
-| `POST /api/v1/interviews/assessments` | `ScheduleInterviewAssessmentInputSchema` | P |
-| `GET /api/v1/interviews/assessments/:id` | handler | P |
-| `POST /api/v1/interviews/assessments/:id/join` | handler | P |
-| `POST /api/v1/interviews/assessments/:id/consent` | `SetRecordingConsentInputSchema` | P |
-| `POST /api/v1/interviews/assessments/:id/end` | handler | P |
-| `POST /api/v1/interviews/assessments/:id/code` | `ExecuteInterviewCodeInputSchema` | S |
-| `POST /api/v1/interviews/assessments/:id/scorecard` | `SubmitInterviewScorecardInputSchema` | P |
-| `POST /api/v1/interviews/assessments/:id/scorecard/compensate` | `CompensateInterviewScorecardInputSchema` | P |
-| `GET /api/v1/interviews/assessments/:id/scorecards` | handler | P |
-| `POST /api/v1/interviews/assessments/:id/ai-feedback` | handler | P |
-| `POST /api/v1/interviews/assessments/:id/review` | handler | P |
-| `POST /api/v1/reputation/signals` | `AddReputationSignalInputSchema` | E |
-| `GET /api/v1/reputation/users/:userId` | handler | E |
-| `GET /api/v1/reputation/my/signals` | handler | E |
-| `POST /api/v1/reputation/recovery` | `StartRecoveryPlanInputSchema` | E |
-| `POST /api/v1/reputation/recovery/:planId/tasks/:taskId/complete` | handler | E |
-| `POST /api/v1/reputation/recalculate-all` | handler | E |
-| `GET /api/v1/reputation/instructors/:instructorId` | handler | E |
-| `POST /api/v1/reputation/instructors/:instructorId/metrics` | `SubmitInstructorMetricsInputSchema` | E |
-| `POST /api/v1/reputation/instructors/:instructorId/endorse` | `CreateInstructorEndorsementInputSchema` | E |
-| `POST /api/v1/reputation/instructors/:instructorId/reviews` | `SubmitInstructorReviewInputSchema` | E |
-| `POST /api/v1/reputation/instructors/recompute` | handler | E |
-| `GET /api/v1/reputation/organizations/:organizationId` | handler | E |
-| `POST /api/v1/reputation/organizations/:organizationId/reviews` | `SubmitEmployerReviewInputSchema` | E |
-| `POST /api/v1/reputation/organizations/:organizationId/metrics` | `SubmitEmployerMetricsInputSchema` | E |
-| `GET /api/v1/reputation/organizations/:organizationId/reviews` | handler | E |
-| `GET /api/v1/challenges` | handler | P |
-| `GET /api/v1/challenges/:id` | handler | P |
-| `POST /api/v1/challenges` | `CreateChallengeInputSchema` | P |
-| `POST /api/v1/challenges/:id/start-session` | handler | P |
-| `POST /api/v1/challenges/:id/submit` | `SubmitChallengeSolutionInputSchema` | P |
-| `POST /api/v1/ai/assistant/query` | `AIAssistantQueryInputSchema` | E |
-| `GET /api/v1/xp/ledger` | handler | E |
-| `GET /api/v1/courses` | handler | P |
-| `POST /api/v1/courses` | `CreateCourseInputSchema` | P |
-| `GET /api/v1/courses/:id` | handler | P |
-| `POST /api/v1/courses/:id/modules` | `CreateCourseModuleInputSchema` | P |
-| `POST /api/v1/modules/:id/lessons` | `CreateLessonInputSchema` | P |
-| `POST /api/v1/courses/:id/publish` | handler | P |
-| `POST /api/v1/courses/:id/enroll` | handler | P |
-| `GET /api/v1/courses/:id/progress` | `CourseProgressResponseSchema` | P |
-| `POST /api/v1/lessons/:id/complete` | handler | P |
-| `GET /api/v1/certificates/:certificateNumber` | handler | P |
-| `GET /api/v1/verify/:hash` | handler | P |
-| `GET /api/v1/certificates/verify/:hash` | handler | P |
-| `GET /api/v1/certificates/my` | handler | P |
-| `POST /api/v1/certificates/:certificateNumber/revoke` | `RevokeCertificateInputSchema` | P |
-| `GET /api/v1/threads` | handler | P |
-| `POST /api/v1/threads` | `CreateThreadInputSchema` | P |
-| `GET /api/v1/threads/:id` | handler | P |
-| `POST /api/v1/threads/:id/messages` | `SendMessageInputSchema` | P |
-| `POST /api/v1/threads/:id/read` | handler | P |
-| `GET /api/v1/notifications` | handler | P |
-| `GET /api/v1/notifications/summary` | handler | P |
-| `POST /api/v1/notifications/mark-read` | `MarkNotificationsReadInputSchema` | P |
-| `GET /api/v1/notifications/preferences` | handler | P |
-| `PATCH /api/v1/notifications/preferences` | `UpdateNotificationPreferencesInputSchema` | P |
-| `POST /api/v1/ai/conversations` | `CreateAIConversationInputSchema` | E |
-| `GET /api/v1/ai/conversations` | handler | E |
-| `GET /api/v1/ai/conversations/:id` | handler | E |
-| `POST /api/v1/ai/career-assistant/chat` | `AIChatInputSchema` | E |
-| `GET /api/v1/ai/usage` | handler | E |
-| `POST /api/v1/resumes` | `CreateResumeInputSchema` | P |
-| `GET /api/v1/resumes` | handler | P |
-| `GET /api/v1/resumes/:id` | handler | P |
-| `PATCH /api/v1/resumes/:id` | `UpdateResumeInputSchema` | P |
-| `POST /api/v1/resumes/:id/export` | `ExportResumeInputSchema` | P |
-| `GET /api/v1/resumes/:id/exports` | handler | P |
-| `DELETE /api/v1/resumes/exports/:exportId` | handler | P |
-| `POST /api/v1/connections/request` | `RequestConnectionInputSchema` | P |
-| `GET /api/v1/connections` | handler | P |
-| `GET /api/v1/connections/status/:targetUserId` | handler | P |
-| `POST /api/v1/connections/:id/respond` | `RespondConnectionInputSchema` | P |
-| `POST /api/v1/connections/:id/withdraw` | handler | P |
-| `DELETE /api/v1/connections/:id` | handler | P |
-| `POST /api/v1/networking/warm-intros/preferences` | `UpdateWarmIntroPreferencesInputSchema` | E |
-| `GET /api/v1/networking/warm-intros/preferences` | handler | E |
-| `GET /api/v1/networking/warm-intros/paths` | handler | E |
-| `POST /api/v1/networking/warm-intros/requests` | `CreateWarmIntroRequestInputSchema` | E |
-| `GET /api/v1/networking/warm-intros/requests/incoming` | handler | E |
-| `GET /api/v1/networking/warm-intros/requests/outgoing` | handler | E |
-| `GET /api/v1/networking/warm-intros/requests/:id` | handler | E |
-| `POST /api/v1/networking/warm-intros/requests/:id/respond` | `RespondWarmIntroRequestInputSchema` | E |
-| `POST /api/v1/referrals/requests` | `CreateReferralRequestInputSchema` | E |
-| `GET /api/v1/referrals/requests/incoming` | handler | E |
-| `GET /api/v1/referrals/requests/outgoing` | handler | E |
-| `GET /api/v1/referrals/requests/:id` | handler | E |
-| `POST /api/v1/referrals/requests/:id/respond` | `RespondReferralRequestInputSchema` | E |
-| `GET /api/v1/referrals/outcomes` | handler | E |
-| `POST /api/v1/skills/endorsements` | `CreateSkillEndorsementInputSchema` | E |
-| `GET /api/v1/skills/endorsements/recipients/:recipientId` | handler | E |
-| `DELETE /api/v1/skills/endorsements/:id` | handler | E |
-| `GET /api/v1/skills/endorsements/my/given` | handler | E |
-| `GET /api/v1/skills/forecast/top-growth` | `TopEmergingSkillsQuerySchema` | E |
-| `POST /api/v1/skills/:skillId/market-signals` | `RecordSkillMarketSignalInputSchema` | E |
-| `GET /api/v1/skills/:skillId/forecast` | `QuerySkillForecastInputSchema` | E |
-| `POST /api/v1/skills/:skillId/forecast/generate` | `GenerateSkillForecastInputSchema` | E |
-| `POST /api/v1/career/transitions` | `RecordCareerTransitionInputSchema` | E |
-| `GET /api/v1/career/transitions/my` | handler | E |
-| `GET /api/v1/career/benchmarks` | `QueryCareerBenchmarksQuerySchema` | E |
-| `POST /api/v1/career/transition-probability` | `CalculateTransitionProbabilityInputSchema` | E |
-| `GET /api/v1/career/pathways` | `CareerProgressionPathwaysQuerySchema` | E |
-| `POST /api/v1/career/milestones/readiness` | `EvaluateMilestoneReadinessInputSchema` | S |
-| `POST /api/v1/learning/impact/outcomes` | `RecordLearningOutcomeInputSchema` | E |
-| `GET /api/v1/learning/impact/courses/:courseId` | `QueryLearningImpactInputSchema` | E |
-| `POST /api/v1/learning/impact/courses/:courseId/compute` | `ComputeLearningImpactInputSchema` | E |
-| `GET /api/v1/learning/impact/dashboard` | `LearningImpactDashboardQuerySchema` | E |
-| `POST /api/v1/recruiter/talent-pools` | `CreateTalentPoolInputSchema` | E |
-| `GET /api/v1/recruiter/talent-pools` | handler | E |
-| `GET /api/v1/recruiter/talent-pools/:poolId` | handler | E |
-| `POST /api/v1/recruiter/talent-pools/:poolId/members` | `AddPoolMemberInputSchema` | E |
-| `PATCH /api/v1/recruiter/talent-pools/:poolId/members/:memberId` | `UpdatePoolMemberStatusInputSchema` | E |
-| `GET /api/v1/recruiter/talent-pools/:poolId/intelligence` | `QueryPoolIntelligenceInputSchema` | E |
-| `POST /api/v1/recruiter/discovery/behavioral/compute` | `ComputeBehavioralProfileInputSchema` | E |
-| `GET /api/v1/recruiter/discovery/behavioral` | `DiscoverBehavioralTalentQuerySchema` | E |
-| `GET /api/v1/recruiter/discovery/behavioral/:candidateId` | handler | E |
-| `POST /api/v1/recruiter/talent-segmentation/classify` | `ClassifyCandidateInputSchema` | E |
-| `GET /api/v1/recruiter/talent-segmentation/segments` | `QuerySegmentDistributionInputSchema` | E |
-| `GET /api/v1/recruiter/talent-segmentation/candidates` | `FilterSegmentedTalentQuerySchema` | E |
-| `GET /api/v1/recruiter/talent-segmentation/candidates/:candidateId` | handler | E |
-| `POST /api/v1/alumni/affiliations` | `CreateAlumniAffiliationInputSchema` | E |
-| `POST /api/v1/alumni/affiliations/:id/verify` | `VerifyAlumniAffiliationInputSchema` | E |
-| `GET /api/v1/alumni/affiliations/my` | handler | E |
-| `GET /api/v1/alumni/institutions/:institutionId/directory` | `QueryAlumniDirectoryInputSchema` | E |
-| `POST /api/v1/alumni/institutions/:institutionId/groups` | `CreateAlumniGroupInputSchema` | E |
-| `GET /api/v1/alumni/institutions/:institutionId/groups` | handler | E |
-| `POST /api/v1/alumni/groups/:id/join` | `JoinAlumniGroupInputSchema` | E |
-| `GET /api/v1/alumni/groups/:id/members` | handler | E |
-| `POST /api/v1/alumni/mentorship/request` | `RequestAlumniMentorshipInputSchema` | E |
-| `POST /api/v1/alumni/mentorship/:id/respond` | `RespondAlumniMentorshipInputSchema` | E |
-| `GET /api/v1/alumni/mentorship/my` | handler | E |
-| `POST /api/v1/activity/events` | `RecordActivityEventInputSchema` | E |
-| `GET /api/v1/activity/events` | handler | E |
-| `GET /api/v1/activity/scores/me` | handler | E |
-| `GET /api/v1/activity/users/:userId/score` | handler | E |
-| `POST /api/v1/activity/recalculate` | handler | E |
-| `POST /api/v1/portfolio/projects` | `CreatePortfolioProjectInputSchema` | P |
-| `GET /api/v1/portfolio/projects` | handler | P |
-| `GET /api/v1/portfolio/projects/:id` | handler | P |
-| `PATCH /api/v1/portfolio/projects/:id` | `UpdatePortfolioProjectInputSchema` | P |
-| `DELETE /api/v1/portfolio/projects/:id` | handler | P |
-| `GET /api/v1/portfolio/showcase/:targetUserId` | handler | P |
-| `GET /api/v1/gamification/summary` | handler | E |
-| `GET /api/v1/gamification/transactions` | handler | E |
-| `GET /api/v1/gamification/badges` | handler | E |
-| `GET /api/v1/gamification/leaderboard` | `GetLeaderboardQuerySchema` | E |
-| `GET /api/v1/settings` | handler | P |
-| `PATCH /api/v1/settings` | `UpdateUserSettingsInputSchema` | P |
-| `POST /api/v1/settings/export` | `RequestDataExportInputSchema` | E |
-| `GET /api/v1/settings/export/latest` | handler | P |
-| `POST /api/v1/settings/erasure/request` | `RequestErasureInputSchema` | P |
-| `GET /api/v1/settings/erasure/status` | handler | P |
-| `POST /api/v1/settings/erasure/cancel` | `CancelErasureInputSchema` | P |
-| `POST /api/v1/settings/erasure/execute` | `ExecuteErasureInputSchema` | P |
-| `POST /api/v1/billing/checkout` | `CreateCheckoutSessionInputSchema` | P |
-| `POST /api/v1/billing/portal` | handler | P |
-| `POST /api/v1/billing/stripe-webhook` | handler | P |
-| `GET /api/v1/billing/plans` | handler | S |
-| `GET /api/v1/billing/subscription` | handler | P |
-| `POST /api/v1/billing/subscribe` | `SubscribePlanInputSchema` | P |
-| `POST /api/v1/billing/cancel` | `CancelSubscriptionInputSchema` | P |
-| `GET /api/v1/billing/invoices` | handler | P |
-| `POST /api/v1/billing/webhook` | `ProcessPaymentWebhookInputSchema` | P |
-| `GET /api/v1/admin/users` | handler | P |
-| `PATCH /api/v1/admin/users/:id/status` | `AdminUpdateUserStatusInputSchema` | P |
-| `PATCH /api/v1/admin/users/:id/roles` | `AdminUpdateUserRolesInputSchema` | P |
-| `GET /api/v1/admin/feature-flags` | handler | P |
-| `PUT /api/v1/admin/feature-flags/:key` | `AdminToggleFeatureFlagInputSchema` | P |
-| `GET /api/v1/admin/audit-logs` | `AdminQueryAuditLogsSchema` | P |
-| `GET /api/v1/admin/health-diagnostics` | handler | S |
-| `POST /api/v1/admin/maintenance` | `AdminSetMaintenanceModeInputSchema` | P |
-| `GET /api/v1/search` | `SearchQueryInputSchema` | S |
-| `GET /api/v1/search/autocomplete` | `AutocompleteQueryInputSchema` | S |
-| `GET /api/v1/search/commands` | handler | S |
-| `GET /api/v1/search/history` | handler | E |
-| `DELETE /api/v1/search/history` | `ClearSearchHistoryInputSchema` | E |
-| `POST /api/v1/moderation/scan` | `ScanContentInputSchema` | S |
-| `POST /api/v1/moderation/reports` | `CreateModerationReportInputSchema` | P |
-| `GET /api/v1/moderation/reports/my` | handler | P |
-| `GET /api/v1/moderation/reports` | handler | P |
-| `GET /api/v1/moderation/reports/:id` | handler | P |
-| `PATCH /api/v1/moderation/reports/:id/status` | `UpdateModerationReportStatusInputSchema` | P |
-| `POST /api/v1/moderation/reports/:id/resolve` | `ResolveModerationReportInputSchema` | P |
-| `POST /api/v1/moderation/reports/:id/appeal` | `CreateModerationAppealInputSchema` | P |
-| `GET /api/v1/moderation/appeals` | handler | P |
-| `POST /api/v1/moderation/appeals/:id/review` | `ReviewModerationAppealInputSchema` | P |
-| `POST /api/v1/jobs/saved-searches` | `CreateSavedSearchInputSchema` | P |
-| `GET /api/v1/jobs/saved-searches` | handler | P |
-| `GET /api/v1/jobs/saved-searches/:id` | handler | P |
-| `PATCH /api/v1/jobs/saved-searches/:id` | `UpdateSavedSearchInputSchema` | P |
-| `DELETE /api/v1/jobs/saved-searches/:id` | handler | P |
-| `POST /api/v1/jobs/saved-searches/:id/run` | handler | P |
-| `GET /api/v1/jobs/alerts` | handler | P |
-| `PATCH /api/v1/jobs/alerts/:id/read` | handler | P |
-| `POST /api/v1/jobs/:id/save` | handler | P |
-| `DELETE /api/v1/jobs/:id/save` | handler | P |
-| `GET /api/v1/jobs/saved` | handler | P |
-| `PUT /api/v1/jobs/:jobId/draft` | `SaveApplicationDraftInputSchema` | P |
-| `GET /api/v1/jobs/:jobId/draft` | handler | P |
-| `DELETE /api/v1/jobs/:jobId/draft` | handler | P |
-| `POST /api/v1/jobs/:jobId/draft/restore` | `RestoreApplicationDraftVersionInputSchema` | P |
-| `GET /api/v1/applications/drafts` | handler | P |
-| `POST /api/v1/analytics/events` | `RecordAnalyticsEventBatchInputSchema`, `RecordAnalyticsEventInputSchema` | E |
-| `GET /api/v1/analytics/events` | handler | E |
-| `GET /api/v1/analytics/kpis` | handler | E |
-| `POST /api/v1/candidates/work-history` | `CreateWorkHistoryInputSchema` | P |
-| `POST /api/v1/candidates/work-history/:id/verify-email` | `VerifyWorkHistoryEmailInputSchema` | P |
-| `POST /api/v1/candidates/work-history/:id/references/request` | `RequestEmploymentReferenceInputSchema` | P |
-| `GET /api/v1/references/:refId` | handler | P |
-| `POST /api/v1/candidates/work-history/references/:refId/submit` | `SubmitEmploymentReferenceInputSchema` | P |
-| `GET /api/v1/candidates/:candidateId/work-history` | handler | P |
-| `GET /api/v1/candidates/:candidateId/work-history-graph` | `QueryWorkHistoryGraphSchema` | P |
-| `DELETE /api/v1/candidates/work-history/:id` | handler | P |
-| `GET /api/v1/internal/worker-jobs` | handler | S |
+The Access column was read from every handler at `f53c57dc` on 2026-12-23. The handler decides; this column helps a reader. `tests/security/route-authz-sweep.test.ts` proves which routes answer without a session and compares the public rows with this table. The words after "company", "participants" and "role" are not checked by a test (GAP-261).
+
+| Value | Meaning |
+| --- | --- |
+| public | Anyone, without signing in |
+| public, by visibility | Anyone may call. The answer is refused, or filtered, by the profile or project visibility rule (`canViewProfile`, `canViewPortfolioProject`) |
+| link token | The secret in an emailed link, or the signature in a download link, is the credential |
+| signed webhook | A signature from the payment sender is the credential. No session |
+| test only | Answers in development and test. Elsewhere 404 |
+| signed in | Any account in good standing. Any extra rule follows in words |
+| own | Signed in, and only the caller's own records |
+| participants | Signed in, and named on the record. The words after it say who |
+| company: `permission` | A member whose company role has that permission in `ORG_ROLE_POLICY` |
+| role: names | The account holds one of these platform roles |
+| moderator | Role `moderator` or `platform_admin` |
+| platform admin | Role `platform_admin` |
+| institution administrator | Role `institution_admin` and owner or admin of that institution's organization, or `platform_admin` |
+| the course's instructor | The account named as instructor on the course |
+| ; parked | The route also answers 404 when deployed, before any other check, unless its feature flag is on (`parked.ts`) |
+
+**Rules that hold for every row, so the column does not repeat them**
+
+- A platform admin passes every "company" and "role" value. For "own" and "participants" a platform admin passes only where the row says so.
+- "recruiter account" means the account also needs the platform role `recruiter`. The company role alone is not enough.
+- A suspended or banned account can use only the 13 routes in `RESTRICTED_SESSION_ROUTES` (`server.ts`). Routes with an optional session treat it as signed out.
+- A write signed by the cookie also needs the CSRF header and an allowed origin (`sessionSourceOf`).
+- No route uses a worker secret. The worker talks to the database, not to the API.
+
+| Method and path | Access | Request schema | Registry |
+| --- | --- | --- | --- |
+| `GET /health` | public | handler | S |
+| `GET /ready` | public | handler | S |
+| `GET /api/v1/health` | public | handler | S |
+| `GET /api/v1/feature-flags` | public | handler | P |
+| `POST /api/v1/auth/register` | public | `RegisterInputSchema` | P |
+| `POST /api/v1/auth/login` | public | `LoginInputSchema` | P |
+| `POST /api/v1/auth/password` | own, with the current password | `ChangePasswordInputSchema` | P |
+| `POST /api/v1/auth/sign-out` | own | handler | P |
+| `POST /api/v1/auth/sign-out-others` | own | handler | P |
+| `POST /api/v1/auth/password-reset/request` | public | `PasswordResetRequestInputSchema` | P |
+| `POST /api/v1/auth/password-reset/confirm` | link token | `PasswordResetConfirmInputSchema` | P |
+| `POST /api/v1/files` | own | `FileUploadQuerySchema` | P |
+| `GET /api/v1/files` | own | handler | P |
+| `GET /api/v1/files/:id/url` | own | handler | P |
+| `GET /api/v1/files/:id/content` | link token | `FileContentQuerySchema` | P |
+| `DELETE /api/v1/files/:id` | own | handler | P |
+| `GET /api/v1/auth/session` | own | handler | P |
+| `GET /api/v1/profile/me` | own | handler | P |
+| `PATCH /api/v1/profile/me` | own | `UpdateProfileInputSchema` | P |
+| `GET /api/v1/profile/:id` | public, by visibility | handler | P |
+| `POST /api/v1/evidence` | own | `CreateEvidenceInputSchema` | P |
+| `GET /api/v1/evidence/:id` | public, by visibility | handler | P |
+| `GET /api/v1/evidence/mine` | own | handler | P |
+| `GET /api/v1/evidence/subject/:subjectId` | public, by visibility | handler | P |
+| `POST /api/v1/evidence/:id/verify` | never the subject. Peer level: a confirmed referee, or role: verification_staff. Institution level: role: institution_admin, instructor. Authority level: role: verification_staff | `VerifyEvidenceInputSchema` | P |
+| `POST /api/v1/evidence/:id/dispute` | a confirmed referee, whoever verified it, or role: verification_staff, moderator | `DisputeEvidenceInputSchema` | P |
+| `POST /api/v1/evidence/:id/revoke` | own; or whoever verified it, except a peer; or role: verification_staff | `RevokeEvidenceInputSchema` | P |
+| `GET /api/v1/evidence/:id/verify-public` | public | handler | P |
+| `GET /api/v1/skills` | public | handler | P |
+| `GET /api/v1/skills/profile/me` | own | handler | P |
+| `POST /api/v1/skills` | platform admin | `CreateSkillInputSchema` | P |
+| `POST /api/v1/skills/relationships` | platform admin | `CreateSkillRelationshipInputSchema` | P |
+| `GET /api/v1/skills/:id/graph` | public | handler | P |
+| `POST /api/v1/organizations` | platform admin when deployed; signed in when `ORGANIZATION_CREATION` is `self_serve` | `CreateOrganizationInputSchema` | P |
+| `GET /api/v1/organizations/mine` | own | handler | P |
+| `GET /api/v1/organizations/:id/jobs` | company: `view_jobs` | handler | P |
+| `GET /api/v1/organizations/:id` | public | handler | P |
+| `POST /api/v1/organizations/:id/members` | company: `manage_organization` | `AddOrganizationMemberInputSchema` | P |
+| `POST /api/v1/jobs` | company: `manage_jobs`, recruiter account | `CreateJobInputSchema` | P |
+| `GET /api/v1/jobs` | public (published jobs only) | handler | P |
+| `GET /api/v1/jobs/:id` | public when published; otherwise company: `view_jobs` | handler | P |
+| `GET /api/v1/jobs/:id/match` | own; the job must be published, or company: `view_jobs` | handler | P |
+| `GET /api/v1/goals/mine` | own | handler | P |
+| `PUT /api/v1/goals/mine` | own | `SetCareerGoalInputSchema` | P |
+| `DELETE /api/v1/goals/mine` | own | handler | P |
+| `POST /api/v1/imports` | own | `CreateImportInputSchema` | P |
+| `GET /api/v1/imports` | own | handler | P |
+| `GET /api/v1/imports/templates/:source` | signed in | `ImportTemplateParamsSchema` (params) | P |
+| `GET /api/v1/imports/:id` | own | handler | P |
+| `POST /api/v1/imports/:id/commit` | own | `CommitImportInputSchema` | P |
+| `POST /api/v1/imports/:id/undo` | own | handler | P |
+| `DELETE /api/v1/imports/:id` | own | handler | P |
+| `PATCH /api/v1/jobs/:id/status` | company: `manage_jobs`, recruiter account | `UpdateJobStatusInputSchema` | P |
+| `POST /api/v1/job-templates` | company: `manage_jobs`, and role: recruiter, hiring_manager; parked | `CreateJobTemplateInputSchema` | E |
+| `GET /api/v1/job-templates` | company: `view_jobs`; parked | handler | E |
+| `GET /api/v1/job-templates/:id` | company: `view_jobs`; parked | handler | E |
+| `PATCH /api/v1/job-templates/:id` | company: `manage_jobs`, and role: recruiter, hiring_manager; parked | `UpdateJobTemplateInputSchema` | E |
+| `DELETE /api/v1/job-templates/:id` | company: `manage_jobs`, and role: recruiter, hiring_manager; parked | handler | E |
+| `POST /api/v1/job-templates/:id/instantiate` | company: `manage_jobs`, recruiter account; parked | `InstantiateJobFromTemplateInputSchema` | E |
+| `POST /api/v1/jobs/:id/save-as-template` | company: `manage_jobs`, and role: recruiter, hiring_manager; parked | `SaveJobAsTemplateInputSchema` | E |
+| `POST /api/v1/salaries/reports` | own; parked | `SubmitSalaryReportInputSchema` | P |
+| `GET /api/v1/salaries/reports/my` | own; parked | handler | P |
+| `DELETE /api/v1/salaries/reports/:id` | own; parked | handler | P |
+| `GET /api/v1/salaries/benchmarks` | public; parked | `SalaryBenchmarkQuerySchema` | P |
+| `GET /api/v1/salaries/company/:companyName` | public; parked | handler | P |
+| `POST /api/v1/jobs/:id/apply` | own; not an account with role recruiter and without candidate | `SubmitApplicationInputSchema` | P |
+| `GET /api/v1/applications/my` | own | handler | P |
+| `GET /api/v1/applications/:id` | own, or company: `review_candidates` | handler | P |
+| `GET /api/v1/jobs/:id/applications` | company: `review_candidates` | handler | P |
+| `POST /api/v1/applications/:id/transition` | company: `review_candidates`; own, only to withdraw or accept an offer. Withdraw: own, or platform admin | `TransitionApplicationInputSchema` | P |
+| `POST /api/v1/applications/:id/feedback` | company: `review_candidates`, and role: recruiter, hiring_manager; parked | `CreateApplicationFeedbackInputSchema` | E |
+| `GET /api/v1/applications/:id/feedback` | own, or company: `review_candidates`; parked | handler | E |
+| `POST /api/v1/applications/:id/feedback/request` | own; parked | handler | E |
+| `POST /api/v1/organizations/:orgId/feedback-templates` | company: `manage_jobs`, and role: recruiter, hiring_manager; parked | `CreateFeedbackTemplateInputSchema` | E |
+| `GET /api/v1/organizations/:orgId/feedback-templates` | company: `review_candidates`; parked | handler | E |
+| `GET /api/v1/feedback/aggregate-insights` | public; parked | handler | E |
+| `POST /api/v1/skills/freshness` | own | `RegisterSkillFreshnessInputSchema` | P |
+| `GET /api/v1/skills/freshness/my` | own | handler | P |
+| `GET /api/v1/candidates/:candidateProfileId/skills/freshness` | own; company: `review_candidates` where the person applied; or platform admin | handler | P |
+| `POST /api/v1/skills/:skillId/reverify` | own | `ReverifySkillInputSchema` | P |
+| `POST /api/v1/skills/freshness/refresh-all` | platform admin | handler | P |
+| `POST /api/v1/interviews/questions` | company: `review_candidates`; parked | `CreateInterviewQuestionInputSchema` | P |
+| `GET /api/v1/interviews/questions` | company: `review_candidates`; not an account with role candidate and without recruiter; parked | handler | P |
+| `POST /api/v1/interviews/assessments` | company: `review_candidates`; parked | `ScheduleInterviewAssessmentInputSchema` | P |
+| `GET /api/v1/interviews/assessments/:id` | participants: the candidate, the assigned interviewer, or company: `review_candidates`; parked | handler | P |
+| `POST /api/v1/interviews/assessments/:id/join` | participants: the candidate, the assigned interviewer, or company: `review_candidates`; parked | handler | P |
+| `POST /api/v1/interviews/assessments/:id/consent` | participants: the candidate, the assigned interviewer, or company: `review_candidates`; parked | `SetRecordingConsentInputSchema` | P |
+| `POST /api/v1/interviews/assessments/:id/end` | participants: the assigned interviewer, or company: `review_candidates`; never the candidate; parked | handler | P |
+| `POST /api/v1/interviews/assessments/:id/code` | participants: the candidate, the assigned interviewer, or company: `review_candidates`; parked | `ExecuteInterviewCodeInputSchema` | S |
+| `POST /api/v1/interviews/assessments/:id/scorecard` | participants: the assigned interviewer, or company: `review_candidates`; never the candidate; parked | `SubmitInterviewScorecardInputSchema` | P |
+| `POST /api/v1/interviews/assessments/:id/scorecard/compensate` | participants: the assigned interviewer, or company: `review_candidates`; never the candidate; parked | `CompensateInterviewScorecardInputSchema` | P |
+| `GET /api/v1/interviews/assessments/:id/scorecards` | participants: the candidate, the assigned interviewer, or company: `review_candidates`; parked | handler | P |
+| `POST /api/v1/interviews/assessments/:id/ai-feedback` | participants: the assigned interviewer, or company: `review_candidates`; never the candidate; parked | handler | P |
+| `POST /api/v1/interviews/assessments/:id/review` | participants: the assigned interviewer, or company: `review_candidates`; never the candidate; parked | handler | P |
+| `POST /api/v1/reputation/signals` | moderator; parked | `AddReputationSignalInputSchema` | E |
+| `GET /api/v1/reputation/users/:userId` | own; company: `review_candidates` where the person applied, and role: recruiter, hiring_manager; or platform admin; parked | handler | E |
+| `GET /api/v1/reputation/my/signals` | own; parked | handler | E |
+| `POST /api/v1/reputation/recovery` | own; parked | `StartRecoveryPlanInputSchema` | E |
+| `POST /api/v1/reputation/recovery/:planId/tasks/:taskId/complete` | moderator; parked | handler | E |
+| `POST /api/v1/reputation/recalculate-all` | platform admin; parked | handler | E |
+| `GET /api/v1/reputation/instructors/:instructorId` | public; parked | handler | E |
+| `POST /api/v1/reputation/instructors/:instructorId/metrics` | own, or platform admin; parked | `SubmitInstructorMetricsInputSchema` | E |
+| `POST /api/v1/reputation/instructors/:instructorId/endorse` | role: instructor, course_author; never yourself; parked | `CreateInstructorEndorsementInputSchema` | E |
+| `POST /api/v1/reputation/instructors/:instructorId/reviews` | signed in; never yourself; parked | `SubmitInstructorReviewInputSchema` | E |
+| `POST /api/v1/reputation/instructors/recompute` | platform admin; parked | handler | E |
+| `GET /api/v1/reputation/organizations/:organizationId` | public; parked | handler | E |
+| `POST /api/v1/reputation/organizations/:organizationId/reviews` | signed in; not an owner or admin of that company; parked | `SubmitEmployerReviewInputSchema` | E |
+| `POST /api/v1/reputation/organizations/:organizationId/metrics` | company: `manage_organization`; parked | `SubmitEmployerMetricsInputSchema` | E |
+| `GET /api/v1/reputation/organizations/:organizationId/reviews` | public; parked | handler | E |
+| `GET /api/v1/challenges` | public | handler | P |
+| `GET /api/v1/challenges/:id` | public | handler | P |
+| `POST /api/v1/challenges` | role: instructor, course_author | `CreateChallengeInputSchema` | P |
+| `POST /api/v1/challenges/:id/start-session` | own | handler | P |
+| `POST /api/v1/challenges/:id/submit` | own | `SubmitChallengeSolutionInputSchema` | P |
+| `POST /api/v1/ai/assistant/query` | signed in; not during an open assessment; parked | `AIAssistantQueryInputSchema` | E |
+| `GET /api/v1/xp/ledger` | own; parked | handler | E |
+| `GET /api/v1/courses` | public (published courses only) | handler | P |
+| `POST /api/v1/courses` | role: instructor, course_author | `CreateCourseInputSchema` | P |
+| `GET /api/v1/courses/:id` | public when published; otherwise the course's instructor or platform admin | handler | P |
+| `POST /api/v1/courses/:id/modules` | the course's instructor, or platform admin | `CreateCourseModuleInputSchema` | P |
+| `POST /api/v1/modules/:id/lessons` | the course's instructor, or platform admin | `CreateLessonInputSchema` | P |
+| `POST /api/v1/courses/:id/publish` | the course's instructor, or platform admin | handler | P |
+| `POST /api/v1/courses/:id/enroll` | own; not the course's instructor | handler | P |
+| `GET /api/v1/courses/:id/progress` | own | `CourseProgressResponseSchema` | P |
+| `POST /api/v1/lessons/:id/complete` | own, while enrolled | handler | P |
+| `GET /api/v1/certificates/:certificateNumber` | public | handler | P |
+| `GET /api/v1/verify/:hash` | public | handler | P |
+| `GET /api/v1/certificates/verify/:hash` | public | handler | P |
+| `GET /api/v1/certificates/my` | own | handler | P |
+| `POST /api/v1/certificates/:certificateNumber/revoke` | the course's instructor holding role instructor, or platform admin | `RevokeCertificateInputSchema` | P |
+| `GET /api/v1/threads` | own | handler | P |
+| `POST /api/v1/threads` | signed in; the two people are connected, or one applied to a job of a company where the other has `review_candidates` | `CreateThreadInputSchema` | P |
+| `GET /api/v1/threads/:id` | participants: the people in the conversation | handler | P |
+| `POST /api/v1/threads/:id/messages` | participants: the people in the conversation | `SendMessageInputSchema` | P |
+| `POST /api/v1/threads/:id/read` | participants: the people in the conversation | handler | P |
+| `GET /api/v1/notifications` | own | handler | P |
+| `GET /api/v1/notifications/summary` | own | handler | P |
+| `POST /api/v1/notifications/mark-read` | own | `MarkNotificationsReadInputSchema` | P |
+| `GET /api/v1/notifications/preferences` | own | handler | P |
+| `PATCH /api/v1/notifications/preferences` | own | `UpdateNotificationPreferencesInputSchema` | P |
+| `POST /api/v1/ai/conversations` | own; parked | `CreateAIConversationInputSchema` | E |
+| `GET /api/v1/ai/conversations` | own; parked | handler | E |
+| `GET /api/v1/ai/conversations/:id` | own; parked | handler | E |
+| `POST /api/v1/ai/career-assistant/chat` | own; not during an open assessment; parked | `AIChatInputSchema` | E |
+| `GET /api/v1/ai/usage` | own | handler | E |
+| `POST /api/v1/resumes` | own | `CreateResumeInputSchema` | P |
+| `GET /api/v1/resumes` | own | handler | P |
+| `GET /api/v1/resumes/:id` | own | handler | P |
+| `PATCH /api/v1/resumes/:id` | own | `UpdateResumeInputSchema` | P |
+| `POST /api/v1/resumes/:id/export` | own | `ExportResumeInputSchema` | P |
+| `GET /api/v1/resumes/:id/exports` | own | handler | P |
+| `DELETE /api/v1/resumes/exports/:exportId` | own | handler | P |
+| `POST /api/v1/connections/request` | signed in | `RequestConnectionInputSchema` | P |
+| `GET /api/v1/connections` | own | handler | P |
+| `GET /api/v1/connections/status/:targetUserId` | own | handler | P |
+| `POST /api/v1/connections/:id/respond` | participants: the recipient | `RespondConnectionInputSchema` | P |
+| `POST /api/v1/connections/:id/withdraw` | participants: the sender | handler | P |
+| `DELETE /api/v1/connections/:id` | participants: either person | handler | P |
+| `POST /api/v1/networking/warm-intros/preferences` | own; parked | `UpdateWarmIntroPreferencesInputSchema` | E |
+| `GET /api/v1/networking/warm-intros/preferences` | own; parked | handler | E |
+| `GET /api/v1/networking/warm-intros/paths` | own; parked | handler | E |
+| `POST /api/v1/networking/warm-intros/requests` | signed in; parked | `CreateWarmIntroRequestInputSchema` | E |
+| `GET /api/v1/networking/warm-intros/requests/incoming` | own; parked | handler | E |
+| `GET /api/v1/networking/warm-intros/requests/outgoing` | own; parked | handler | E |
+| `GET /api/v1/networking/warm-intros/requests/:id` | participants: requester, introducer, or the target once approved; or platform admin; parked | handler | E |
+| `POST /api/v1/networking/warm-intros/requests/:id/respond` | participants: the introducer; parked | `RespondWarmIntroRequestInputSchema` | E |
+| `POST /api/v1/referrals/requests` | signed in; parked | `CreateReferralRequestInputSchema` | E |
+| `GET /api/v1/referrals/requests/incoming` | own; parked | handler | E |
+| `GET /api/v1/referrals/requests/outgoing` | own; parked | handler | E |
+| `GET /api/v1/referrals/requests/:id` | participants: the candidate or the referrer; or company: `review_candidates`; parked | handler | E |
+| `POST /api/v1/referrals/requests/:id/respond` | participants: the referrer; parked | `RespondReferralRequestInputSchema` | E |
+| `GET /api/v1/referrals/outcomes` | own; for a named company, company: `review_candidates`; platform admin sees all; parked | handler | E |
+| `POST /api/v1/skills/endorsements` | signed in; only for someone you are connected with; parked | `CreateSkillEndorsementInputSchema` | E |
+| `GET /api/v1/skills/endorsements/recipients/:recipientId` | public, by visibility; parked | handler | E |
+| `DELETE /api/v1/skills/endorsements/:id` | participants: the endorser; parked | handler | E |
+| `GET /api/v1/skills/endorsements/my/given` | own; parked | handler | E |
+| `GET /api/v1/skills/forecast/top-growth` | public; parked | `TopEmergingSkillsQuerySchema` | E |
+| `POST /api/v1/skills/:skillId/market-signals` | platform admin; parked | `RecordSkillMarketSignalInputSchema` | E |
+| `GET /api/v1/skills/:skillId/forecast` | public; parked | `QuerySkillForecastInputSchema` | E |
+| `POST /api/v1/skills/:skillId/forecast/generate` | role: recruiter, hiring_manager; parked | `GenerateSkillForecastInputSchema` | E |
+| `POST /api/v1/career/transitions` | own; parked | `RecordCareerTransitionInputSchema` | E |
+| `GET /api/v1/career/transitions/my` | own; parked | handler | E |
+| `GET /api/v1/career/benchmarks` | public; parked | `QueryCareerBenchmarksQuerySchema` | E |
+| `POST /api/v1/career/transition-probability` | public; parked | `CalculateTransitionProbabilityInputSchema` | E |
+| `GET /api/v1/career/pathways` | public; parked | `CareerProgressionPathwaysQuerySchema` | E |
+| `POST /api/v1/career/milestones/readiness` | own | `EvaluateMilestoneReadinessInputSchema` | S |
+| `POST /api/v1/learning/impact/outcomes` | own, while enrolled or after completing; parked | `RecordLearningOutcomeInputSchema` | E |
+| `GET /api/v1/learning/impact/courses/:courseId` | public; parked | `QueryLearningImpactInputSchema` | E |
+| `POST /api/v1/learning/impact/courses/:courseId/compute` | the course's instructor, or platform admin; parked | `ComputeLearningImpactInputSchema` | E |
+| `GET /api/v1/learning/impact/dashboard` | public; parked | `LearningImpactDashboardQuerySchema` | E |
+| `POST /api/v1/recruiter/talent-pools` | company: `review_candidates`; parked | `CreateTalentPoolInputSchema` | E |
+| `GET /api/v1/recruiter/talent-pools` | company: `review_candidates`; parked | handler | E |
+| `GET /api/v1/recruiter/talent-pools/:poolId` | company: `review_candidates`; parked | handler | E |
+| `POST /api/v1/recruiter/talent-pools/:poolId/members` | company: `review_candidates`; parked | `AddPoolMemberInputSchema` | E |
+| `PATCH /api/v1/recruiter/talent-pools/:poolId/members/:memberId` | company: `review_candidates`; parked | `UpdatePoolMemberStatusInputSchema` | E |
+| `GET /api/v1/recruiter/talent-pools/:poolId/intelligence` | company: `review_candidates`; parked | `QueryPoolIntelligenceInputSchema` | E |
+| `POST /api/v1/recruiter/discovery/behavioral/compute` | own; or role: recruiter, hiring_manager, for a person they may see; parked | `ComputeBehavioralProfileInputSchema` | E |
+| `GET /api/v1/recruiter/discovery/behavioral` | role: recruiter, hiring_manager; parked | `DiscoverBehavioralTalentQuerySchema` | E |
+| `GET /api/v1/recruiter/discovery/behavioral/:candidateId` | own; or role: recruiter, hiring_manager, for a person they may see; parked | handler | E |
+| `POST /api/v1/recruiter/talent-segmentation/classify` | own; or role: recruiter, hiring_manager, for a person they may see; parked | `ClassifyCandidateInputSchema` | E |
+| `GET /api/v1/recruiter/talent-segmentation/segments` | role: recruiter, hiring_manager; parked | `QuerySegmentDistributionInputSchema` | E |
+| `GET /api/v1/recruiter/talent-segmentation/candidates` | role: recruiter, hiring_manager; parked | `FilterSegmentedTalentQuerySchema` | E |
+| `GET /api/v1/recruiter/talent-segmentation/candidates/:candidateId` | own; or role: recruiter, hiring_manager, for a person they may see; parked | handler | E |
+| `POST /api/v1/alumni/affiliations` | own; parked | `CreateAlumniAffiliationInputSchema` | E |
+| `POST /api/v1/alumni/affiliations/:id/verify` | institution administrator; own is let in but cannot complete any method; parked | `VerifyAlumniAffiliationInputSchema` | E |
+| `GET /api/v1/alumni/affiliations/my` | own; parked | handler | E |
+| `GET /api/v1/alumni/institutions/:institutionId/directory` | verified alumni of the institution, or institution administrator; parked | `QueryAlumniDirectoryInputSchema` | E |
+| `POST /api/v1/alumni/institutions/:institutionId/groups` | verified alumni of the institution, or institution administrator; parked | `CreateAlumniGroupInputSchema` | E |
+| `GET /api/v1/alumni/institutions/:institutionId/groups` | verified alumni of the institution, or institution administrator; parked | handler | E |
+| `POST /api/v1/alumni/groups/:id/join` | verified alumni of the institution, or institution administrator; parked | `JoinAlumniGroupInputSchema` | E |
+| `GET /api/v1/alumni/groups/:id/members` | verified alumni of the institution, or institution administrator; parked | handler | E |
+| `POST /api/v1/alumni/mentorship/request` | verified alumni of the institution; never to yourself; parked | `RequestAlumniMentorshipInputSchema` | E |
+| `POST /api/v1/alumni/mentorship/:id/respond` | participants: the mentor; either person to mark it completed; parked | `RespondAlumniMentorshipInputSchema` | E |
+| `GET /api/v1/alumni/mentorship/my` | own; parked | handler | E |
+| `POST /api/v1/activity/events` | own; parked | `RecordActivityEventInputSchema` | E |
+| `GET /api/v1/activity/events` | own; parked | handler | E |
+| `GET /api/v1/activity/scores/me` | own; parked | handler | E |
+| `GET /api/v1/activity/users/:userId/score` | signed in, by profile visibility and the person's activity setting; parked | handler | E |
+| `POST /api/v1/activity/recalculate` | own; parked | handler | E |
+| `POST /api/v1/portfolio/projects` | own | `CreatePortfolioProjectInputSchema` | P |
+| `GET /api/v1/portfolio/projects` | own | handler | P |
+| `GET /api/v1/portfolio/projects/:id` | public, by visibility | handler | P |
+| `PATCH /api/v1/portfolio/projects/:id` | own | `UpdatePortfolioProjectInputSchema` | P |
+| `DELETE /api/v1/portfolio/projects/:id` | own | handler | P |
+| `GET /api/v1/portfolio/showcase/:targetUserId` | public, by visibility | handler | P |
+| `GET /api/v1/gamification/summary` | own; parked | handler | E |
+| `GET /api/v1/gamification/transactions` | own; parked | handler | E |
+| `GET /api/v1/gamification/badges` | own; parked | handler | E |
+| `GET /api/v1/gamification/leaderboard` | signed in; parked | `GetLeaderboardQuerySchema` | E |
+| `GET /api/v1/settings` | own | handler | P |
+| `PATCH /api/v1/settings` | own | `UpdateUserSettingsInputSchema` | P |
+| `POST /api/v1/settings/export` | own | `RequestDataExportInputSchema` | E |
+| `GET /api/v1/settings/export/latest` | own | handler | P |
+| `POST /api/v1/settings/erasure/request` | own | `RequestErasureInputSchema` | P |
+| `GET /api/v1/settings/erasure/status` | own | handler | P |
+| `POST /api/v1/settings/erasure/cancel` | own | `CancelErasureInputSchema` | P |
+| `POST /api/v1/settings/erasure/execute` | own, with the current password; a closed account may finish its own interrupted erasure | `ExecuteErasureInputSchema` | P |
+| `POST /api/v1/billing/checkout` | own | `CreateCheckoutSessionInputSchema` | P |
+| `POST /api/v1/billing/portal` | own | handler | P |
+| `POST /api/v1/billing/stripe-webhook` | signed webhook | handler | P |
+| `GET /api/v1/billing/plans` | public | handler | S |
+| `GET /api/v1/billing/subscription` | own | handler | P |
+| `POST /api/v1/billing/subscribe` | own | `SubscribePlanInputSchema` | P |
+| `POST /api/v1/billing/cancel` | own | `CancelSubscriptionInputSchema` | P |
+| `GET /api/v1/billing/invoices` | own | handler | P |
+| `POST /api/v1/billing/webhook` | signed webhook | `ProcessPaymentWebhookInputSchema` | P |
+| `GET /api/v1/admin/users` | platform admin | handler | P |
+| `PATCH /api/v1/admin/users/:id/status` | platform admin; not their own account | `AdminUpdateUserStatusInputSchema` | P |
+| `PATCH /api/v1/admin/users/:id/roles` | platform admin; cannot remove their own admin role | `AdminUpdateUserRolesInputSchema` | P |
+| `GET /api/v1/admin/feature-flags` | platform admin | handler | P |
+| `PUT /api/v1/admin/feature-flags/:key` | platform admin | `AdminToggleFeatureFlagInputSchema` | P |
+| `GET /api/v1/admin/audit-logs` | platform admin | `AdminQueryAuditLogsSchema` | P |
+| `GET /api/v1/admin/health-diagnostics` | platform admin | handler | S |
+| `POST /api/v1/admin/maintenance` | platform admin | `AdminSetMaintenanceModeInputSchema` | P |
+| `GET /api/v1/search` | public, by visibility | `SearchQueryInputSchema` | S |
+| `GET /api/v1/search/autocomplete` | public, by visibility | `AutocompleteQueryInputSchema` | S |
+| `GET /api/v1/search/commands` | public (the list depends on the caller's roles) | handler | S |
+| `GET /api/v1/search/history` | own; parked | handler | E |
+| `DELETE /api/v1/search/history` | own; parked | `ClearSearchHistoryInputSchema` | E |
+| `POST /api/v1/moderation/scan` | signed in | `ScanContentInputSchema` | S |
+| `POST /api/v1/moderation/reports` | signed in | `CreateModerationReportInputSchema` | P |
+| `GET /api/v1/moderation/reports/my` | own (reports filed, and decisions about the caller) | handler | P |
+| `GET /api/v1/moderation/reports` | moderator | handler | P |
+| `GET /api/v1/moderation/reports/:id` | moderator, or whoever filed it | handler | P |
+| `PATCH /api/v1/moderation/reports/:id/status` | moderator; not a case they filed or that is about them | `UpdateModerationReportStatusInputSchema` | P |
+| `POST /api/v1/moderation/reports/:id/resolve` | moderator; not a case they filed or that is about them. A ban needs two platform admins. Suspending an admin needs a platform admin | `ResolveModerationReportInputSchema` | P |
+| `POST /api/v1/moderation/reports/:id/appeal` | the person the decision is about; for a job, company: `manage_jobs` | `CreateModerationAppealInputSchema` | P |
+| `GET /api/v1/moderation/appeals` | moderator | handler | P |
+| `POST /api/v1/moderation/appeals/:id/review` | moderator; not the appellant, the subject or whoever decided. Lifting a ban needs a platform admin | `ReviewModerationAppealInputSchema` | P |
+| `POST /api/v1/jobs/saved-searches` | own | `CreateSavedSearchInputSchema` | P |
+| `GET /api/v1/jobs/saved-searches` | own | handler | P |
+| `GET /api/v1/jobs/saved-searches/:id` | own | handler | P |
+| `PATCH /api/v1/jobs/saved-searches/:id` | own | `UpdateSavedSearchInputSchema` | P |
+| `DELETE /api/v1/jobs/saved-searches/:id` | own | handler | P |
+| `POST /api/v1/jobs/saved-searches/:id/run` | own | handler | P |
+| `GET /api/v1/jobs/alerts` | own | handler | P |
+| `PATCH /api/v1/jobs/alerts/:id/read` | own | handler | P |
+| `POST /api/v1/jobs/:id/save` | own; the job must be published, or company: `view_jobs` | handler | P |
+| `DELETE /api/v1/jobs/:id/save` | own | handler | P |
+| `GET /api/v1/jobs/saved` | own | handler | P |
+| `PUT /api/v1/jobs/:jobId/draft` | own; not an account with role recruiter and without candidate | `SaveApplicationDraftInputSchema` | P |
+| `GET /api/v1/jobs/:jobId/draft` | own | handler | P |
+| `DELETE /api/v1/jobs/:jobId/draft` | own | handler | P |
+| `POST /api/v1/jobs/:jobId/draft/restore` | own | `RestoreApplicationDraftVersionInputSchema` | P |
+| `GET /api/v1/applications/drafts` | own | handler | P |
+| `POST /api/v1/analytics/events` | public; parked | `RecordAnalyticsEventBatchInputSchema`, `RecordAnalyticsEventInputSchema` | E |
+| `GET /api/v1/analytics/events` | platform admin; parked | handler | E |
+| `GET /api/v1/analytics/kpis` | platform admin; parked | handler | E |
+| `POST /api/v1/candidates/work-history` | own | `CreateWorkHistoryInputSchema` | P |
+| `POST /api/v1/candidates/work-history/:id/verify-email` | own, or platform admin | `VerifyWorkHistoryEmailInputSchema` | P |
+| `POST /api/v1/candidates/work-history/:id/references/request` | own, or platform admin | `RequestEmploymentReferenceInputSchema` | P |
+| `GET /api/v1/references/:refId` | link token | handler | P |
+| `POST /api/v1/candidates/work-history/references/:refId/submit` | link token; never the candidate | `SubmitEmploymentReferenceInputSchema` | P |
+| `GET /api/v1/candidates/:candidateId/work-history` | public, by visibility; also company: `review_candidates` where the person applied | handler | P |
+| `GET /api/v1/candidates/:candidateId/work-history-graph` | public, by visibility; also company: `review_candidates` where the person applied | `QueryWorkHistoryGraphSchema` | P |
+| `DELETE /api/v1/candidates/work-history/:id` | own | handler | P |
+| `GET /api/v1/internal/worker-jobs` | test only | handler | S |

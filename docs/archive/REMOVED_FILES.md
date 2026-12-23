@@ -317,8 +317,8 @@
 | `Yash_Final_Project_Document/99_FINAL_MASTER_BLUEPRINT/IMPLEMENTATION_READINESS.md` | [`docs/archive/target-blueprint/99_FINAL_MASTER_BLUEPRINT.md`](target-blueprint/99_FINAL_MASTER_BLUEPRINT.md#implementation-readiness) |
 | `Yash_Final_Project_Document/99_FINAL_MASTER_BLUEPRINT/PROJECT_MASTER_BLUEPRINT.md` | [`docs/archive/target-blueprint/99_FINAL_MASTER_BLUEPRINT.md`](target-blueprint/99_FINAL_MASTER_BLUEPRINT.md#talentsphere--project-master-blueprint-target-design) |
 | `Yash_Final_Project_Document/README.md` | [`docs/archive/target-blueprint/README.md`](target-blueprint/README.md#yash-final-project-document--talentsphere-target-product-blueprint) |
-| `docs/engineering/HOSTED_SUPABASE_MIGRATION_GATE.md` | [`docs/engineering/DATABASE.md`](../engineering/DATABASE.md#hosted-supabase-migration-gate-and-dependency-audit) |
-| `docs/engineering/TRD.md` | [`docs/engineering/TARGET_ARCHITECTURE.md`](../engineering/TARGET_ARCHITECTURE.md#talentsphere--trdmd-v60) |
+| `docs/engineering/HOSTED_SUPABASE_MIGRATION_GATE.md` | [`docs/engineering/DATABASE.md`](../engineering/HOSTED_SUPABASE.md#hosted-supabase-migration-gate-and-dependency-audit) |
+| `docs/engineering/TRD.md` | `docs/engineering/TARGET_ARCHITECTURE.md` (removed 2026-12-23, §14) |
 | `docs/engineering/adr/ADR-015-core-loop-persistence.md` | [`docs/engineering/DECISIONS.md`](../engineering/DECISIONS.md#adr-015--persist-the-core-career-loop-keep-the-apis-maps-as-a-read-model) |
 | `docs/engineering/adr/ADR-016-browser-measured-ui-quality-gates.md` | [`docs/engineering/DECISIONS.md`](../engineering/DECISIONS.md#adr-016--measure-ui-quality-in-a-real-browser-and-test-it-adversarially) |
 | `docs/governance/GAP_ANALYSIS.md` | [`docs/governance/GOVERNANCE.md`](../governance/GOVERNANCE.md#talentsphere--gap_analysismd-v60) |
@@ -987,3 +987,12 @@ The owner approved a documentation consolidation without code, validator or CI c
 | `docs/product/IDEAL_STATE_GAP_ANALYSIS.md` | `docs/history/consolidated-2026-12/IDEAL_STATE_GAP_ANALYSIS.md` (moved) | Rows in [`IMPLEMENTATION_TRACKER.md`](../governance/IMPLEMENTATION_TRACKER.md#proposed-capabilities-awaiting-an-owner-decision-not-work-items) |
 | `docs/product/TRANSFORMATION_PLAN.md` (full text) | `docs/history/consolidated-2026-12/TRANSFORMATION_PLAN.md` (unchanged copy) | The same path keeps §4.3, §10, §15 and §16 |
 | Parts of `docs/SSOT.md` (Appendix E items E.1, E.2, E.4, E.5; §27.1 to §27.7, §27.9, §27.11) and of `docs/INDEX.md` | [`SSOT_MOVED_SECTIONS.md`](../history/consolidated-2026-12/SSOT_MOVED_SECTIONS.md) (unchanged text) | The headings and a pointer in `SSOT.md` |
+
+## 14. Consolidation of 2026-12-23
+
+The owner asked on 2026-12-22 for the documents to be reduced to the smallest set that keeps all important knowledge, and delegated the decisions. To read a removed file: `git fetch origin f53c57dc139e5fb5893a5ebffdee16a17e3bbf81`, then `git show f53c57dc:<path>`.
+
+| Former path | Now | Why |
+| --- | --- | --- |
+| `docs/engineering/TARGET_ARCHITECTURE.md` | Removed | It was compared section by section with SSOT §12, §13, §19 and §20, ADR-049 and `scripts/lib/architecture-rules.mjs`. Nothing in it was both current and unique. Its import rule is INVARIANT-003 in [ARCHITECTURE.md](../ARCHITECTURE.md) and is enforced by that script |
+| `docs/system-model/06-route-authorization.md` | [History](../history/consolidated-2026-12/system-model/06-route-authorization.md) (moved, note added) | Replaced by the Access column in [API_CONTRACTS.md](../engineering/API_CONTRACTS.md#who-may-call-a-route), which covers all 297 routes |

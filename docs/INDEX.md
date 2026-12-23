@@ -53,7 +53,7 @@ Start from the row that matches the task instead of reading the whole corpus. Ev
 
 | Task | Intent and rules | Where the code is | Tests live in |
 | --- | --- | --- | --- |
-| Authentication and authorization (R3) | [`quality/SECURITY.md`](quality/SECURITY.md); [`system-model/06-route-authorization.md`](system-model/06-route-authorization.md); [`registries/BUSINESS_RULE_REGISTRY.md`](registries/BUSINESS_RULE_REGISTRY.md) | `packages/domain/src/auth.ts`; `apps/api/src/session-cookie.ts` | `tests/security`; `tests/integration/auth-profile.test.ts`; `tests/unit/web-session-cookie.test.ts` |
+| Authentication and authorization (R3) | [`quality/SECURITY.md`](quality/SECURITY.md); [`engineering/API_CONTRACTS.md`](engineering/API_CONTRACTS.md#who-may-call-a-route) (Access column); [`registries/BUSINESS_RULE_REGISTRY.md`](registries/BUSINESS_RULE_REGISTRY.md) | `packages/domain/src/auth.ts`; `apps/api/src/session-cookie.ts` | `tests/security`; `tests/integration/auth-profile.test.ts`; `tests/unit/web-session-cookie.test.ts` |
 | User profiles | [`registries/FEATURE_REGISTRY.md`](registries/FEATURE_REGISTRY.md); [`experience/JOURNEY_REGISTRY.md`](experience/JOURNEY_REGISTRY.md) | `packages/domain/src/profile.ts`; `apps/web/src/pages/ProfilePage.tsx` | `tests/e2e` |
 | Job marketplace | [`registries/FEATURE_REGISTRY.md`](registries/FEATURE_REGISTRY.md); [`registries/BUSINESS_RULE_REGISTRY.md`](registries/BUSINESS_RULE_REGISTRY.md) | `packages/domain/src/jobs.ts`; `apps/api/src/job-template-routes.ts`; `apps/api/src/saved-job-routes.ts`; `apps/web/src/pages/JobsPage.tsx` | `tests/integration`; `tests/e2e` |
 | Applications and recruitment | [`registries/BUSINESS_RULE_REGISTRY.md`](registries/BUSINESS_RULE_REGISTRY.md); [`experience/JOURNEY_REGISTRY.md`](experience/JOURNEY_REGISTRY.md) | `packages/domain/src/applications.ts`; `apps/api/src/application-draft-routes.ts`; `apps/api/src/interview-routes.ts`; `apps/web/src/pages/HiringJobPage.tsx` | `tests/e2e` |
@@ -93,10 +93,10 @@ Several documents hold a roadmap, and some reuse the same phase names for differ
 | Subject | Canonical file | Also read |
 | --- | --- | --- |
 | Project single source of truth (purpose, scope, users, modules, intended rules) | [`SSOT.md`](SSOT.md) | [`product/PRD.md`](product/PRD.md) (short product summary) |
-| Architecture (as built) | [`ARCHITECTURE.md`](ARCHITECTURE.md) | [`engineering/TARGET_ARCHITECTURE.md`](engineering/TARGET_ARCHITECTURE.md) (intended, not built) |
+| Architecture (as built) | [`ARCHITECTURE.md`](ARCHITECTURE.md) | SSOT §12 (original intent, partly replaced) |
 | Features: IDs, dependencies and current status | [`registries/FEATURE_REGISTRY.md`](registries/FEATURE_REGISTRY.md) | [`mindmap/catalog/FEATURE_CATALOG.md`](mindmap/catalog/FEATURE_CATALOG.md) (module to nano-feature, frozen snapshot of `e5c598a`) |
 | User journeys and navigation | [`experience/JOURNEY_REGISTRY.md`](experience/JOURNEY_REGISTRY.md), [`experience/APP_FLOW.md`](experience/APP_FLOW.md) | [`mindmap/catalog/JOURNEY_GRAPHS.md`](mindmap/catalog/JOURNEY_GRAPHS.md) (journeys proven by e2e at `dd1a8cb`, frozen snapshot) |
-| Business rules, permissions, state transitions | [`registries/BUSINESS_RULE_REGISTRY.md`](registries/BUSINESS_RULE_REGISTRY.md) | [`system-model/06-route-authorization.md`](system-model/06-route-authorization.md), [`mindmap/catalog/STATE_GRAPHS.md`](mindmap/catalog/STATE_GRAPHS.md) |
+| Business rules, permissions, state transitions | [`registries/BUSINESS_RULE_REGISTRY.md`](registries/BUSINESS_RULE_REGISTRY.md) | [`engineering/API_CONTRACTS.md`](engineering/API_CONTRACTS.md#who-may-call-a-route), [`mindmap/catalog/STATE_GRAPHS.md`](mindmap/catalog/STATE_GRAPHS.md) |
 | Data and API | [`engineering/API_CONTRACTS.md`](engineering/API_CONTRACTS.md), [`engineering/DATABASE.md`](engineering/DATABASE.md) | [`mindmap/catalog/API_DEPENDENCY_GRAPH.md`](mindmap/catalog/API_DEPENDENCY_GRAPH.md), [`mindmap/catalog/DATABASE_GRAPH.md`](mindmap/catalog/DATABASE_GRAPH.md), [`mindmap/catalog/DATA_FLOW_GRAPHS.md`](mindmap/catalog/DATA_FLOW_GRAPHS.md) |
 | Engineering quality (security, testing, operations, reliability) | [`quality/SECURITY.md`](quality/SECURITY.md), [`quality/TESTING.md`](quality/TESTING.md), [`quality/OPERATIONS.md`](quality/OPERATIONS.md) | [`engineering/CODE_STYLE.md`](engineering/CODE_STYLE.md), [`mindmap/catalog/TEST_TRACEABILITY.md`](mindmap/catalog/TEST_TRACEABILITY.md) |
 | Implementation tracker | [`governance/IMPLEMENTATION_TRACKER.md`](governance/IMPLEMENTATION_TRACKER.md) | GitHub issues and pull requests |
@@ -116,9 +116,9 @@ When two documents disagree:
 2. **What is intended:** [`SSOT.md`](SSOT.md), then the requirement documents and registries in sections 1 to 4 below. [`blueprint/`](blueprint/README.md) and [`archive/target-blueprint/`](archive/target-blueprint/README.md) are unratified proposals for the same intent: the blueprint's own `DEC-001` says it does not supersede `SSOT.md` until `OD-PRD-31` defines ratification.
 3. **History:** [`reports/`](#7-reports-dated-snapshots), [`history/PROJECT_HISTORY.md`](history/PROJECT_HISTORY.md) and [`archive/`](#8-archive) are evidence of what happened, not current state.
 
-Unresolved conflicts are listed in [`governance/GOVERNANCE.md`](governance/GOVERNANCE.md#documentation-conflicts-open-2026-10-21) (documentation conflicts and the open code-versus-document rows) and [`system-model/06-route-authorization.md`](system-model/06-route-authorization.md) (route findings). They are not resolved by assumption.
+Unresolved conflicts are listed in [`governance/GOVERNANCE.md`](governance/GOVERNANCE.md#documentation-conflicts-open-2026-10-21) (documentation conflicts and the open code-versus-document rows). They are not resolved by assumption.
 
-**Identifier series (verified 2026-12-14; nothing renumbered).** Several series look alike and must be cited with their owner: `C-nn` documentation conflicts live in `governance/GOVERNANCE.md` (C-1 to C-27; C-19 has no row there); `CF-nn` code-versus-document conflicts that are open live in `governance/GOVERNANCE.md`, CF-31 to CF-45 in `system-model/06-route-authorization.md`, and the full CF-01 to CF-30 register in `history/consolidated-2026-12/system-model/03-conflicts-conditions-audit.md` (CF-08 and CF-09 have no row); `GAP-nnn` means the governance gap register, and an SSOT intent gap is cited `SSOT GAP-nnn` (C-23); `ADR-nnn` is ambiguous for 001 to 013 until C-13 is decided, so cite the owning document; business rules `BR-01` to `BR-35` use two digits and later ones three (C-9). A number with no row is an unallocated or retired ID: do not reuse it. The crosswalk and its limits are in [`governance/IDENTIFIER_CROSSWALK.md`](governance/IDENTIFIER_CROSSWALK.md#71-unallocated-numbers-and-neighbouring-series-2026-12-14).
+**Identifier series (verified 2026-12-14; nothing renumbered).** Several series look alike and must be cited with their owner: `C-nn` documentation conflicts live in `governance/GOVERNANCE.md` (C-1 to C-27; C-19 has no row there); `CF-nn` code-versus-document conflicts that are open live in `governance/GOVERNANCE.md`, CF-31 to CF-45 in `history/consolidated-2026-12/system-model/06-route-authorization.md`, and the full CF-01 to CF-30 register in `history/consolidated-2026-12/system-model/03-conflicts-conditions-audit.md` (CF-08 and CF-09 have no row); `GAP-nnn` means the governance gap register, and an SSOT intent gap is cited `SSOT GAP-nnn` (C-23); `ADR-nnn` from 001 to 013 needs its source name (C-13, closed 2026-12-23); business rules `BR-01` to `BR-35` use two digits and later ones three (C-9). A number with no row is an unallocated or retired ID: do not reuse it. The crosswalk and its limits are in [`governance/IDENTIFIER_CROSSWALK.md`](governance/IDENTIFIER_CROSSWALK.md#71-unallocated-numbers-and-neighbouring-series-2026-12-14).
 
 ## Layout
 
@@ -170,16 +170,14 @@ Documents that stay outside `docs/` because a tool or host reads them from a fix
 | Document | Purpose |
 | --- | --- |
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | **Architecture as built.** Boundaries, invariants, decision register, and what does not exist. Governs what exists. |
-| [`engineering/TARGET_ARCHITECTURE.md`](engineering/TARGET_ARCHITECTURE.md) | **Target architecture**, then (appended) the technical requirements from the former `TRD.md`. Not a description of the running code. |
 | [`engineering/DECISIONS.md`](engineering/DECISIONS.md) | Full text of ADR-015 (persist the core career loop; the API's maps are a read model; ratified by ADR-017), ADR-016 (browser-measured UI quality gates; still Proposed), ADR-017 to ADR-048 (persistence, integrations, security, feature and dependency decisions), and ADR-049 (modular-monolith composition: layered and hexagonal boundaries, durable asynchronous processing and selective CQRS; microservices deferred), ADR-050 (the 2026-12-22 replacement of the web frontend), ADR-051 (first release scope and two application rules), and ADR-052 (the restyle from the owner's reference design). |
 
 ### System model
 
-[`system-model/06-route-authorization.md`](system-model/06-route-authorization.md) is the living record. Its companions, the dated 2026-10-23 records 01 to 03, moved to history on 2026-12-22. A source diagram is not a live-system verdict.
+Who may call each route is now the Access column of [`engineering/API_CONTRACTS.md`](engineering/API_CONTRACTS.md#who-may-call-a-route). The dated system-model records 01 to 03 and 06 are in history. A source diagram is not a live-system verdict.
 
 | Document | Purpose |
 | --- | --- |
-| [`system-model/06-route-authorization.md`](system-model/06-route-authorization.md) | Who may call each of about 170 more routes, what is durable, 6 fixes and 15 findings (CF-31 to CF-45). Read by a test |
 | [`history/consolidated-2026-12/system-model/01-inventory-and-coverage.md`](history/consolidated-2026-12/system-model/01-inventory-and-coverage.md) | Dated source coverage, documentation classification, domain/source map, validation and historical inventory |
 | [`history/consolidated-2026-12/system-model/02-flows.md`](history/consolidated-2026-12/system-model/02-flows.md) | Mermaid flowcharts F1 to F7: architecture, auth, jobs and applications, verified work history, Stripe billing, boot and background jobs, web journeys. 06 defers auth, jobs, work history and billing routes to it |
 | [`history/consolidated-2026-12/system-model/03-conflicts-conditions-audit.md`](history/consolidated-2026-12/system-model/03-conflicts-conditions-audit.md) | Conflict register as of 2026-12-22 (resolved and open rows, decision records), the condition and business-rule matrix (62 rules) and the completeness audit. Open CF rows are in [`GOVERNANCE.md`](governance/GOVERNANCE.md#code-versus-document-conflicts-still-open-cf-nn) |
@@ -233,9 +231,9 @@ Decisions are kept where they are made; this list is the index, not a copy.
 
 | Kind | Where |
 | --- | --- |
-| Approved decisions | Decision register in [`ARCHITECTURE.md`](ARCHITECTURE.md); full text of ADR-015 to ADR-052 in [`engineering/DECISIONS.md`](engineering/DECISIONS.md), with an [ADR review](engineering/DECISIONS.md#adr-review-2026-11-30) of which are still accurate. ARCHITECTURE and SSOT both use ADR-001 to ADR-011/013 with different meanings (C-13): cite them with the file name |
+| Approved decisions | Decision register in [`ARCHITECTURE.md`](ARCHITECTURE.md); full text of ADR-015 to ADR-052 in [`engineering/DECISIONS.md`](engineering/DECISIONS.md), with an [ADR review](engineering/DECISIONS.md#adr-review-2026-11-30) of which are still accurate. The two early series, ADR-001 to ADR-013, are listed there side by side; always write "SSOT ADR-001" or "ARCHITECTURE ADR-001" |
 | Product decisions TPD-01 to TPD-10 | [`product/TRANSFORMATION_PLAN.md` §16](product/TRANSFORMATION_PLAN.md#16-decisions-this-plan-records-and-what-needs-the-owner) |
-| Intended architecture decisions | ADR-001 to ADR-013 in [`SSOT.md`](SSOT.md) |
+| Early decisions | [`engineering/DECISIONS.md`](engineering/DECISIONS.md#early-decisions-adr-001-to-adr-013) |
 | Unresolved documentation conflicts (including C-8 and C-22) | [`governance/GOVERNANCE.md`](governance/GOVERNANCE.md#documentation-conflicts-open-2026-10-21), which also lists the open code-versus-document rows |
 | Open product decisions awaiting the owner | GitHub issues #44 to #50 and the `REQUIRES_APPROVAL` rows in [`governance/IMPLEMENTATION_TRACKER.md`](governance/IMPLEMENTATION_TRACKER.md) |
 | Proposed (unratified) blueprint decisions | [`blueprint/09_REGISTERS/OPEN_DECISIONS_REGISTER.md`](blueprint/09_REGISTERS/OPEN_DECISIONS_REGISTER.md) |
@@ -317,7 +315,7 @@ The archive is frozen and not current; rules and contents: [`archive/README.md`]
 - Dated report filenames carry their date. Undated files are living documents.
 - A merged file starts with a status block and a table of the former files it holds; each former file is a section under its original title. Old links resolve through [`archive/REMOVED_FILES.md`](archive/REMOVED_FILES.md).
 - Markdown tables are written without column-alignment padding (`| a | b |`, delimiter `| --- | --- |`). Padding renders the same but once made up a third of the canonical files' bytes; `docs/` is outside the Prettier check, so nothing re-adds it.
-- Paths read by tests, code comments or CI, or cited by the frozen mind-map snapshot, keep their exact names: `PRICING.md`, `system-model/06`, `quality/*`, `engineering/API_CONTRACTS.md`, `CODE_STYLE.md`, `experience/*`, `registries/*`, `reports/FEATURE_STATUS_2026-10-21.md`, `reports/IMPROVEMENT_PROGRAM_2026-10-10.md` and this file.
+- Paths read by tests, code comments or CI, or cited by the frozen mind-map snapshot, keep their exact names: `PRICING.md`, `quality/*`, `engineering/API_CONTRACTS.md`, `CODE_STYLE.md`, `experience/*`, `registries/*`, `reports/FEATURE_STATUS_2026-10-21.md`, `reports/IMPROVEMENT_PROGRAM_2026-10-10.md` and this file.
 - On 2026-10-21, copies of SSOT sections that had drifted were replaced with pointers: the workflow sections of the former `WORKFLOWS_AND_BUSINESS_RULES.md`, `engineering/DATABASE.md` §15–§22 and §31–§32, and `experience/UI_UX_DESIGN_SYSTEM.md` Appendix D. Their content is canonical in [`SSOT.md`](SSOT.md).
 
 ## Agent instructions and governance
