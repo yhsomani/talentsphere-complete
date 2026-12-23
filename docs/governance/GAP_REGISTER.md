@@ -6,16 +6,16 @@ What is wrong or missing today, found by comparing the code, the database and th
 
 | State | Gaps | Where |
 | --- | ---: | --- |
-| Open or waiting for the owner | 42 | Below |
+| Open or waiting for the owner | 41 | Below |
 | Partly fixed | 28 | Below; the row says what is left |
 | Accepted risk or by design | 6 | Below |
 | Fixed, with one step or decision left (GAP-054, GAP-209, GAP-221, GAP-225, GAP-239) | 5 | Below |
-| Closed | 106 | [CLOSED_WORK](../history/CLOSED_WORK.md#1-closed-gaps), rows unchanged |
+| Closed | 107 | [CLOSED_WORK](../history/CLOSED_WORK.md#1-closed-gaps), rows unchanged |
 
 That is 187 gaps. `scripts/docs_governance.py` checks that every one is in exactly one of the two files.
 
-- **High and open:** GAP-020 (migrations need the runner's shim), GAP-021 (hosted database behind the repository), GAP-263 (repository ruleset, T-085), GAP-304 (erased accounts return after a restore). GAP-040, GAP-080 and GAP-101 are High and partly fixed. GAP-062 is High only when Stripe is on.
-- **Waiting for the owner (28):** GAP-020, GAP-021, GAP-022, GAP-023, GAP-025, GAP-027, GAP-104, GAP-214, GAP-216, GAP-233, GAP-237, GAP-261, GAP-263, GAP-264, GAP-267, GAP-271, GAP-273, GAP-291, GAP-298, GAP-304 to GAP-306, GAP-308, GAP-309, GAP-311, GAP-315, GAP-317 and GAP-320. The rest of GAP-280 also waits.
+- **High and open:** GAP-020 (migrations need the runner's shim), GAP-021 (hosted database behind the repository), GAP-263 (repository ruleset, T-085). GAP-040, GAP-080 and GAP-101 are High and partly fixed. GAP-062 is High only when Stripe is on.
+- **Waiting for the owner (27):** GAP-020, GAP-021, GAP-022, GAP-023, GAP-025, GAP-027, GAP-104, GAP-214, GAP-216, GAP-233, GAP-237, GAP-261, GAP-263, GAP-264, GAP-267, GAP-271, GAP-273, GAP-291, GAP-298, GAP-305, GAP-306, GAP-308, GAP-309, GAP-311, GAP-315, GAP-317 and GAP-320. The rest of GAP-280 also waits.
 - **Open, no owner step recorded (14):** GAP-041, GAP-045, GAP-051, GAP-055, GAP-062, GAP-113, GAP-215, GAP-307, GAP-310, GAP-312, GAP-314, GAP-316, GAP-318 and GAP-319.
 
 ## 1. How to read a gap
@@ -172,7 +172,6 @@ Found while the documents were compared with the code at `d26e015c` and `f53c57d
 
 | ID | Gap | Evidence | Impact | Sev | Label | Found by |
 | --- | --- | --- | --- | --- | --- | --- |
-| GAP-304 | An account erased after the last backup returns when that backup is restored. The hourly sweep repeats only requests that were already open in the dump. An account deleted at once from the Profile page has no request in the dump. SSOT §15 already lists this as not specified (DOR-017). | `eraseAccount` and `runDueErasures` in `apps/api/src/server.ts`; `deploy/oracle/RECOVERY.md` | Deleted personal data comes back and nobody is told | High | OPEN, OWNER (R3). Needs a record of erased accounts that is kept outside the database backup | Documentation review |
 | GAP-305 | Moderation decisions write no durable audit row. The report keeps the final decision and who took it, but the first admin of a permanent ban is held in memory only. Moving a report to "in review" and the original action after a successful appeal are not kept either. | `auditLogs` and `pendingBanProposals` in `apps/api/src/moderation-routes.ts` | After a restart nothing proves that two admins agreed to a ban (BR-068), and an open proposal is lost | Medium | OPEN, OWNER (R3) | Documentation review |
 | GAP-306 | Closing a job leaves its open applications as they are and tells nobody. | `PATCH /api/v1/jobs/:id/status` in `apps/api/src/server.ts` | Applicants wait for an answer on a closed job | Medium | OPEN, OWNER (product rule). Proposed: applications continue, and each applicant is told once | OBS-5 in `MANUAL_JOURNEY_AUDIT_2026-12-15.md` |
 | GAP-307 | Nine faults in how J-02 screens show their state. (1) `/jobs`: a restricted account sees a failed "already applied" check. (2) `/jobs/:id`: no main heading while loading. (3) `/applications`: a hiring account sees the candidate's empty text, a restricted account sees a load error, and the list does not refresh when the person returns to the tab. (4) `/notifications`: a failed "mark as read" for one notice is silent. (5) `/hiring`: a candidate can see the company set-up form while the session loads. (6) `/hiring`: a failed skills list is silent. (7) `/hiring`: the set-up form promises an owner role and immediate posting, but a deployed server lets only platform admins create a company. (8) `/hiring/jobs/:id`: a member without review rights is told that the job does not exist. (9) `/dashboard`: a hiring account in several companies sees only the first. | `JobsPage.tsx`, `JobDetailPage.tsx`, `ApplicationsPage.tsx`, `NotificationsPage.tsx`, `HiringPage.tsx`, `HiringJobPage.tsx` and `DashboardPage.tsx` in `apps/web/src/pages`; `canCreateOrganization` | Wrong or missing messages on the release journey | Medium | OPEN | Documentation review |

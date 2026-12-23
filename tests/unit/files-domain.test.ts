@@ -170,6 +170,36 @@ describe('S3 Signature Version 4', () => {
       'response-content-disposition=attachment%3B%20filename%3D%22cv%20_final_.pdf%22'
     );
   });
+
+  it('lists every object under a prefix, page by page', async () => {
+    const urls: URL[] = [];
+    const page = (keys: string[], next?: string) =>
+      `<?xml version="1.0"?><ListBucketResult><IsTruncated>${next ? 'true' : 'false'}</IsTruncated>` +
+      keys.map((k) => `<Contents><Key>${k}</Key><Size>1</Size></Contents>`).join('') +
+      `${next ? `<NextContinuationToken>${next}</NextContinuationToken>` : ''}</ListBucketResult>`;
+    const answers = [page(['p/a', 'p/b'], 'x+/&amp;='), page(['p/c'])];
+    const store = new S3ObjectStore(
+      { ...creds, endpoint: 'https://s3.example', bucket: 'ts-files' },
+      (async (url: URL, init: RequestInit) => {
+        expect(init.method).toBe('GET');
+        expect((init.headers as Record<string, string>).authorization).toMatch(/^AWS4-HMAC-SHA256/);
+        urls.push(url);
+        return new Response(answers.shift(), { status: 200 });
+      }) as unknown as typeof fetch,
+      () => now
+    );
+    expect(await store.list('p/')).toEqual(['p/a', 'p/b', 'p/c']);
+    expect(urls[0].href).toBe('https://s3.example/ts-files?list-type=2&prefix=p%2F');
+    expect(urls[1].searchParams.get('continuation-token')).toBe('x+/&=');
+  });
+
+  it('reports a listing that failed', async () => {
+    const store = new S3ObjectStore(
+      { ...creds, endpoint: 'https://s3.example', bucket: 'ts-files' },
+      (async () => new Response('denied', { status: 403 })) as unknown as typeof fetch
+    );
+    await expect(store.list('p/')).rejects.toThrow('HTTP 403');
+  });
 });
 
 describe('ClamAV INSTREAM scanner', () => {

@@ -282,7 +282,7 @@ archive of every ephemeral module.
 | Never written by the app | The tables under "Tables no production code uses" |
 | Deleted | All other tables that name a person |
 
-Erasure also deletes `invoices` and `billing_events`; whether accounting law allows that is an owner question (GAP-025). Backups are not covered.
+Erasure also deletes `invoices` and `billing_events`; whether accounting law allows that is an owner question (GAP-025). Backups still hold the person until they expire; after a restore the API erases the account again from a record in file storage (`apps/api/src/file-storage/erasure-record.ts`, ADR-024).
 
 Requirements remain: explicit constraints, UTC timestamps, integer minor units
 and currency, auditable lifecycle, concurrency policy, and corrections preserving

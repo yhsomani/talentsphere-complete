@@ -73,6 +73,7 @@ import {
   S3ObjectStore,
   type ObjectStore,
 } from './file-storage/object-store.js';
+import { listErasedAccounts, recordErasedAccount } from './file-storage/erasure-record.js';
 import { ClamdScanner, type MalwareScanner } from './file-storage/malware-scanner.js';
 import {
   concurrentModification,
@@ -3377,6 +3378,11 @@ export async function buildApp(
       await persist(...erasureOps);
     }
 
+    // Before anything else can fail: a backup restored later brings the account
+    // back, and only this record, outside the database, knows it was erased
+    // (GAP-304). Without the record the erasure is not finished and is retried.
+    await recordErasedAccount(objectStore, user.id, completedAt);
+
     // A company whose last active owner or admin is gone takes no more
     // applications (ADR-024). This runs after the account is closed, so of two
     // admins leaving at once the later one closes the jobs, and a resumed run
@@ -3724,6 +3730,26 @@ export async function buildApp(
     }
     return completed;
   }
+  // A restored backup holds accounts that were erased after it was made
+  // (GAP-304). Each one that has a record outside the database is erased again.
+  async function repeatRecordedErasures(): Promise<number> {
+    let count = 0;
+    for (const userId of await listErasedAccounts(objectStore)) {
+      const user = usersById.get(userId);
+      const profile = profilesByUserId.get(userId);
+      if (!user || !profile || user.passwordHash === ERASED_CREDENTIAL) continue;
+      try {
+        await eraseAccount({ userId }, user, profile, undefined);
+        count += 1;
+      } catch (err) {
+        app.log.error({ err, userId }, 'restored account not erased again; will retry');
+      }
+    }
+    if (count > 0) {
+      app.log.warn({ count }, 'erased accounts were erased again after a restore');
+    }
+    return count;
+  }
   // Retention (GAP-026, ADR-044): reset records a day after they expired, and
   // imports nobody confirmed once their 7-day review ended (§10.1 rule 5).
   async function runRetentionPurge(nowIso = new Date().toISOString()) {
@@ -3742,14 +3768,22 @@ export async function buildApp(
     return { resetTokens, imports };
   }
   app.decorate('runDueErasures', runDueErasures);
+  app.decorate('repeatRecordedErasures', repeatRecordedErasures);
   app.decorate('runRetentionPurge', runRetentionPurge);
   if (env.NODE_ENV !== 'test') {
     let sweep: NodeJS.Timeout | undefined;
+    const repeatErasures = () =>
+      repeatRecordedErasures().catch((err) =>
+        app.log.error({ err }, 'record of erased accounts not read; will retry')
+      );
     const privacySweep = async () => {
+      await repeatErasures();
       await runDueErasures();
       await runRetentionPurge();
     };
     app.addHook('onReady', async () => {
+      // Before the first request, so nobody can sign in to a restored account.
+      await repeatErasures();
       sweep = setInterval(
         () => void privacySweep().catch((err) => app.log.error({ err }, 'privacy sweep failed')),
         60 * 60 * 1000

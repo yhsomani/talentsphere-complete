@@ -2418,7 +2418,7 @@ SEV-1..SEV-4 grade vulnerabilities; the P0 to P3 levels of the old alert plan ar
 | 33 | Breach notification | 72-hour notification |
 | 35 | DPIA | Required before launch |
 
-Erasure clocks: a 30-day cancel window and a 30-day completion deadline cannot both hold from the same start. [ADR-024](engineering/DECISIONS.md) (2026-11-26) therefore set a 14-day cancel window with completion within 30 days of the request (DOR-017, §24.7); the target had proposed a 7-day cooling-off (V61-07, not adopted). The target's opaque `subject_ref` erasure design (V61-19) is also Proposed. Until it is decided, erasure conflicts with HDN-009: audit rows that carry a person's id cannot be anonymized in place without breaking the hash chain. Backups also keep erased data; they are kept 14 days (nightly) and 8 weeks (weekly) (ADR-025). Whether that fits the 30-day promise is for counsel, and repeating erasures after a restore is GAP-304.
+Erasure clocks: a 30-day cancel window and a 30-day completion deadline cannot both hold from the same start. [ADR-024](engineering/DECISIONS.md) (2026-11-26) therefore set a 14-day cancel window with completion within 30 days of the request (DOR-017, §24.7); the target had proposed a 7-day cooling-off (V61-07, not adopted). The target's opaque `subject_ref` erasure design (V61-19) is also Proposed. Until it is decided, erasure conflicts with HDN-009: audit rows that carry a person's id cannot be anonymized in place without breaking the hash chain. Backups also keep erased data; they are kept 14 days (nightly) and 8 weeks (weekly) (ADR-025). Whether that fits the 30-day promise is for counsel. The API repeats erasures after a restore (ADR-024).
 
 #### 15.9.2 Other Frameworks
 
