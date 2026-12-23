@@ -38,6 +38,7 @@ import {
   SetRecordingConsentInputSchema,
   SubmitInterviewScorecardInputSchema,
 } from '@talentsphere/contracts';
+import { runFollowUp } from './follow-up.js';
 import type { CoreOp, Storage, StoredOrgMembership } from './storage/index.js';
 import type { InterviewState } from './storage/interview-store.js';
 
@@ -543,26 +544,30 @@ export function registerInterviewRoutes(
       interviewAssessmentsById.set(scoredAssessment.id, scoredAssessment);
       push(interviewScorecardsByAssessmentId, id, scorecard);
 
-      // If linked to job application, update application notes/evaluation
-      // Only along the ATS state machine: a scorecard must not resurrect a
-      // rejected, withdrawn or hired application (it used to set the status
-      // directly, bypassing BR-03/BR-040 and the persisted record).
-      if (assessment.applicationId) {
-        const linked = applicationsById.get(assessment.applicationId);
-        const linkedJob = linked ? jobsById.get(linked.jobId) : undefined;
-        // Re-checked here, not only at scheduling: the application must still
-        // be this organization's (BR-12) before a scorecard may move it.
-        if (
-          linked &&
-          linkedJob?.orgId === assessment.orgId &&
-          canTransitionApplication(linked.status, 'interviewing')
-        ) {
-          await persist({
-            kind: 'application',
-            base: linked,
-            value: { ...linked, status: 'interviewing', updatedAt: new Date().toISOString() },
-          });
-        }
+      // A scorecard moves its linked application, only along the ATS state
+      // machine: it must not resurrect a rejected, withdrawn or hired one
+      // (BR-03/BR-040). The scorecard is saved by now, so a move that fails
+      // must not answer that scoring failed: a second try would add a second
+      // scorecard.
+      const { applicationId } = assessment;
+      if (applicationId) {
+        await runFollowUp(req.log, 'move application after scorecard', async () => {
+          const linked = applicationsById.get(applicationId);
+          const linkedJob = linked ? jobsById.get(linked.jobId) : undefined;
+          // Re-checked here, not only at scheduling: the application must still
+          // be this organization's (BR-12) before a scorecard may move it.
+          if (
+            linked &&
+            linkedJob?.orgId === assessment.orgId &&
+            canTransitionApplication(linked.status, 'interviewing')
+          ) {
+            await persist({
+              kind: 'application',
+              base: linked,
+              value: { ...linked, status: 'interviewing', updatedAt: new Date().toISOString() },
+            });
+          }
+        });
       }
 
       auditLogs.push({
