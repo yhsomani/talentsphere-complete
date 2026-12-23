@@ -2,13 +2,20 @@ import { describe, expect, it } from 'vitest';
 import { deriveFileUrlKey, redactUrl, requestIdFrom } from '../../apps/api/src/log-safety.js';
 
 describe('log safety (GAP-008)', () => {
-  it('redacts a signed link signature and keeps the rest of the URL', () => {
+  it('keeps the path and the parameter names, and no value', () => {
     expect(redactUrl('/api/v1/files/abc/download?expires=1&signature=deadbeef')).toBe(
-      '/api/v1/files/abc/download?expires=1&signature=[redacted]'
+      '/api/v1/files/abc/download?expires=[redacted]&signature=[redacted]'
     );
-    expect(redactUrl('/x?signature=aa&b=1')).toBe('/x?signature=[redacted]&b=1');
-    expect(redactUrl('/x?token=secret')).toBe('/x?token=[redacted]');
+    expect(redactUrl('/x?token=secret&token=other')).toBe('/x?token=[redacted]&token=[redacted]');
+    expect(redactUrl('/x?query=Ann%20Lee?Bo=1')).toBe('/x?query=[redacted]');
     expect(redactUrl('/plain/path')).toBe('/plain/path');
+    expect(redactUrl('/x?')).toBe('/x?');
+  });
+
+  it('keeps nothing of a query that is not a plain name and a value', () => {
+    expect(redactUrl('/x?Ann%20Lee')).toBe('/x?[redacted]');
+    expect(redactUrl('/x?ann@example.com=1&page=2')).toBe('/x?[redacted]&page=[redacted]');
+    expect(redactUrl('/x?;query=Ann')).toBe('/x?[redacted]');
   });
 
   it('keeps a short plain request id and replaces anything else', () => {

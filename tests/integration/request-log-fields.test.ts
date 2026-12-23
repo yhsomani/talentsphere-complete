@@ -44,4 +44,20 @@ describe('request log lines', () => {
     expect(line.match(/"reqId":/g)).toHaveLength(1);
     expect(JSON.parse(line)).toMatchObject({ reqId: requestId, statusCode: res.statusCode });
   });
+
+  // A search names somebody, and the line also holds the client address.
+  it.each([
+    ['/api/v1/search?query=Private%20Person&type=profiles', 'Private'],
+    ['/api/v1/search/autocomplete?query=Other%20Person', 'Other'],
+    ['/api/v1/admin/users?search=victim%40example.com', 'victim'],
+    ['/api/v1/no-such-route?query=Lost%20Person', 'Lost'],
+  ])('writes no words of the query of %s', async (url, words) => {
+    lines.length = 0;
+
+    await app.inject({ method: 'GET', url });
+
+    const path = url.split('?')[0];
+    expect(lines.filter((line) => line.includes(path!))).not.toHaveLength(0);
+    expect(lines.filter((line) => line.includes(words))).toEqual([]);
+  });
 });

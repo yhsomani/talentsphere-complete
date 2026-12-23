@@ -1,8 +1,9 @@
 /**
  * Log and key hygiene for the API (GAP-008, plan R-07).
  *
- * - Signed download links carry `signature=` in the query string. Request logs
- *   record the URL, so the signature is replaced before it is written.
+ * - Request logs record the URL. Its query can hold a link signature, a token,
+ *   the words of a search or an email address, so every value is replaced and
+ *   only the parameter names are kept. A new parameter is covered by itself.
  * - The client may send `x-request-id` to trace a call. It is echoed in logs and
  *   headers, so only a short id of safe characters is kept; anything else is
  *   replaced by a server id.
@@ -13,10 +14,19 @@ import crypto from 'node:crypto';
 import type { FastifyRequest } from 'fastify';
 
 const SAFE_REQUEST_ID = /^[A-Za-z0-9._:-]{1,128}$/;
-const SECRET_QUERY_PARAM = /([?&](?:signature|token)=)[^&#]*/gi;
+const PLAIN_QUERY_PARAM = /^([A-Za-z][A-Za-z0-9_-]{0,39})=/;
 
 export function redactUrl(url: string): string {
-  return url.replace(SECRET_QUERY_PARAM, '$1[redacted]');
+  const start = url.indexOf('?');
+  if (start === -1 || start === url.length - 1) return url;
+  const names = url
+    .slice(start + 1)
+    .split('&')
+    .map((part) => {
+      const name = PLAIN_QUERY_PARAM.exec(part)?.[1];
+      return name ? `${name}=[redacted]` : '[redacted]';
+    });
+  return `${url.slice(0, start)}?${names.join('&')}`;
 }
 
 export function requestIdFrom(header: string | string[] | undefined): string {
