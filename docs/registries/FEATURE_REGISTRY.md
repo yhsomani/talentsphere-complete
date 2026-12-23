@@ -251,7 +251,7 @@ Usable in the web app:
 | F-08 Challenges Arena | List, timed session, submit; durable | Submitted code is never run: score 0, evidence marked `executed: false` (issue #49) |
 | F-09 Professional Networking | People search, request, respond, withdraw; durable | No suggestions or follow |
 | F-12 Profile Management | Name, headline, bio, location, visibility; durable | No photo upload screen (F-80 for other sections) |
-| F-13 Resume Builder | Create and edit a résumé, upload and download files; durable | The web app cannot export a résumé, though the API can (GAP-319). Editing covers title, template, headline, summary and contact email; a contact email can be changed but not removed, because the API accepts only a valid address |
+| F-13 Resume Builder | Create and edit a résumé, upload and download files; durable | The web app cannot export a résumé, though the API can. Editing covers title, template, headline, summary and contact email; a contact email can be changed but not removed, because the API accepts only a valid address |
 | F-15 Settings | Visibility, who can send messages, connection requests, data export, erasure; durable | Digest, theme and language are stored but not acted on |
 | F-16 Billing & Subscriptions | Stripe checkout, portal and webhooks; durable | Off by default (ADR-027); never exercised against live Stripe |
 | F-17 Admin Console | User search and status, audit log, health, maintenance mode; moderation queue on `/moderation` | Role changes, flags and organization members have no screen |
@@ -401,7 +401,7 @@ What each `GA` feature of [PRD §8](../product/PRD.md#approved-first-release-202
 | AC-F13-1 | A person can create a résumé, see it after a reload, and edit title, template, headline, summary and contact email. Content that the form does not show is kept |
 | AC-F13-2 | Only PDF and Word files up to 5 MB are accepted, and each is scanned for malware first. Without a scanner, a deployed API refuses the upload. The first bytes must match the declared type; for a Word file they show only that it is a ZIP container |
 | AC-F13-3 | A résumé and its files are visible only to their owner. Another person's résumé id answers like a missing one |
-| AC-F13-4 | An export says "verified" only for evidence that is verified (fails: GAP-319) |
+| AC-F13-4 | An export says "verified" only for evidence that is verified |
 
 | ID | F-60 Profile privacy (controls only: views are not recorded) |
 | --- | --- |

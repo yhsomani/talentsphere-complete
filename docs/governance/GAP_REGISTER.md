@@ -6,17 +6,17 @@ What is wrong or missing today, found by comparing the code, the database and th
 
 | State | Gaps | Where |
 | --- | ---: | --- |
-| Open or waiting for the owner | 39 | Below |
+| Open or waiting for the owner | 38 | Below |
 | Partly fixed | 28 | Below; the row says what is left |
 | Accepted risk or by design | 6 | Below |
 | Fixed, with one step or decision left (GAP-054, GAP-209, GAP-221, GAP-225, GAP-239) | 5 | Below |
-| Closed | 110 | [CLOSED_WORK](../history/CLOSED_WORK.md#1-closed-gaps), rows unchanged |
+| Closed | 111 | [CLOSED_WORK](../history/CLOSED_WORK.md#1-closed-gaps), rows unchanged |
 
 That is 188 gaps. `scripts/docs_governance.py` checks that every one is in exactly one of the two files.
 
 - **High and open:** GAP-020 (migrations need the runner's shim), GAP-021 (hosted database behind the repository), GAP-263 (repository ruleset, T-085). GAP-040, GAP-080 and GAP-101 are High and partly fixed. GAP-062 is High only when Stripe is on.
 - **Waiting for the owner (27):** GAP-020, GAP-021, GAP-022, GAP-023, GAP-025, GAP-027, GAP-104, GAP-214, GAP-216, GAP-233, GAP-237, GAP-261, GAP-263, GAP-264, GAP-267, GAP-271, GAP-273, GAP-291, GAP-298, GAP-305, GAP-306, GAP-308, GAP-309, GAP-311, GAP-315, GAP-317 and GAP-321. The rest of GAP-280 also waits.
-- **Open, no owner step recorded (12):** GAP-041, GAP-045, GAP-051, GAP-055, GAP-062, GAP-113, GAP-215, GAP-310, GAP-312, GAP-314, GAP-316 and GAP-319.
+- **Open, no owner step recorded (11):** GAP-041, GAP-045, GAP-051, GAP-055, GAP-062, GAP-113, GAP-215, GAP-310, GAP-312, GAP-314 and GAP-316.
 
 ## 1. How to read a gap
 
@@ -183,7 +183,6 @@ Found while the documents were compared with the code at `d26e015c` and `f53c57d
 | GAP-315 | Nothing asks for a person's age. SSOT §9.1 (F-01) and BR-128 assume users are 16 or older. | No match for a birth date or an age check in `apps` or `packages` | The product cannot apply a rule about minors | Medium | OPEN, OWNER (legal, T-002) | Documentation review |
 | GAP-316 | The deployed API and worker images contain the development dependencies. | `deploy/oracle/Dockerfile` installs everything and copies the whole build folder | Larger images, and more packages than production needs | Low | OPEN | BL-018 in `REPOSITORY_STATE_2026-10.md` |
 | GAP-317 | A candidate who turns off application notices is not told about an offer either. | `shouldDeliverNotification` in `packages/domain/src/notifications.ts` | An offer can go unnoticed; it still shows on the applications page. Today only the API can turn these notices off; no screen offers it | Low | OPEN, OWNER (product rule). Proposed: an offer always reaches the notification list | Documentation review |
-| GAP-319 | A résumé export calls every linked evidence item verified, whatever its status is. | `renderResumeToMarkdown` in `packages/domain/src/resumes.ts` prints "Verified Credential ID" for each id in `evidenceIds` and does not read the evidence | A person can hand an employer a file that claims a check that never happened. Only the API can make an export; the web app cannot | Medium | OPEN. Fix before a screen offers exports | Documentation review |
 | GAP-321 | A recruiter does not see how each role of an applicant was verified. The pipeline shows how many roles there are, how many have a confirmed work email, and the best level, but not which role was confirmed and by what. | `workHistorySummary` in `GET /api/v1/jobs/:id/applications` (`apps/api/src/server.ts`); `HiringJobPage.tsx` | The product's main promise reaches the recruiter only as a total | Medium | OPEN. Owner: may a hiring team see an applicant's roles (company, title, dates) with the level of each? That shows more personal data (R3). The pages describe what is shown today (GAP-318) | Documentation review; split from GAP-318, item (e), on 2026-12-23 |
 
 ## 3. Roadmap
