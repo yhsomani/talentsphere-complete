@@ -182,7 +182,7 @@ EGM's "goldfish" method, applied by hand: two fresh reviewers with no conversati
 
 ## 9. Phase-2 handoff
 
-The order of work, dependencies, migration considerations and risks are in [`governance/GAP_REGISTER.md` §5](../governance/GAP_REGISTER.md#5-phase-2-handoff). Items marked **Owner** there need Yash: production or staging deploys, provider accounts, legal text, payment changes, destructive migrations and the open conflicts C-12 and C-13. Tracker rows T-035 (no-owner roadmap items) and T-036 (owner items) carry them.
+The order of work, dependencies, migration considerations and risks are in [`governance/GAP_REGISTER.md` §5](../history/CLOSED_WORK.md#phase-2-handoff-of-2026-11-30). Items marked **Owner** there need Yash: production or staging deploys, provider accounts, legal text, payment changes, destructive migrations and the open conflicts C-12 and C-13. Tracker rows T-035 (no-owner roadmap items) and T-036 (owner items) carry them.
 
 ## 10. Appendix: full inventory
 

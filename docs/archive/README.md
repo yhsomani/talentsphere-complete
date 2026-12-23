@@ -2,7 +2,7 @@
 
 > **Status.** Frozen. Nothing here is current, and nothing here is a requirement. It is kept so earlier work can be traced, not so it can be followed.
 >
-> **What this file holds.** What the archive contains and the rules for reading it. The INDEX entry is [`../INDEX.md` §8](../INDEX.md#8-archive).
+> **What this file holds.** What the archive contains and the rules for reading it. The INDEX entry is [`../INDEX.md` §8](../INDEX.md#history-and-unapproved-proposals).
 
 | Path                                                               | What it is                                                                                                                                       |
 | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |

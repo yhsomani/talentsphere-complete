@@ -24,7 +24,7 @@ Facts were taken from the source, in this order: route registrations and their d
 
 ## 2. Contradiction register
 
-"Fixed" means the wrong text was corrected from evidence. "Owner" means the evidence cannot settle it, so both statements stay and the question is in the [conflict register](../governance/GOVERNANCE.md#documentation-conflicts-open-2026-10-21).
+"Fixed" means the wrong text was corrected from evidence. "Owner" means the evidence cannot settle it, so both statements stay and the question is in the [conflict register](../governance/GAP_REGISTER.md#4-open-conflicts).
 
 | ID | Documents | Contradiction | Evidence | Resolution | Status |
 | --- | --- | --- | --- | --- | --- |

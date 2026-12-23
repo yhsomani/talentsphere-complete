@@ -22,6 +22,7 @@ SOURCES = {
     "business_rules": "docs/registries/BUSINESS_RULE_REGISTRY.md",
     "journeys": "docs/experience/JOURNEY_REGISTRY.md",
     "gaps": "docs/governance/GAP_REGISTER.md",
+    "closed_work": "docs/history/CLOSED_WORK.md",
 }
 EXPECTED_COUNTS = {
     "features": 173, "business_rules": 248, "journeys": 28,
@@ -219,7 +220,12 @@ def audit(root: Path, strict_graph: bool = False) -> dict[str, Any]:
         decisions = re.findall(
             r"^#{2,3}\s+(ADR-\d{3})\b", docs["decisions"], flags=re.M
         )
-        governance_gaps = table_ids(docs["gaps"], "GAP")
+        # A gap row lives in exactly one of the two files: the register while
+        # something in it is open, the history file once nothing is. The
+        # duplicate check below reports a row that is in both.
+        governance_gaps = [
+            *table_ids(docs["gaps"], "GAP"), *table_ids(docs["closed_work"], "GAP"),
+        ]
     except ValueError as exc:
         return {"schema_version": 1, "source_commit": git_head(root),
                 "errors": [str(exc)], "warnings": warnings}

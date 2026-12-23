@@ -356,9 +356,9 @@ provenance; their assertions require source/runtime re-check before reuse.
 | [docs/experience/APP_FLOW.md](../../../experience/UI_UX_DESIGN_SYSTEM.md) | Living navigation/technical/policy reference; retains distinct topic ownership |
 | [docs/experience/JOURNEY_REGISTRY.md](../../../experience/JOURNEY_REGISTRY.md) | Requirements/design/portfolio intent; retained, not implementation proof |
 | [docs/experience/UI_UX_DESIGN_SYSTEM.md](../../../experience/UI_UX_DESIGN_SYSTEM.md) | Requirements/design/portfolio intent; retained, not implementation proof |
-| [docs/governance/GAP_ANALYSIS.md](../../../governance/GOVERNANCE.md#talentsphere--gap_analysismd-v60) | Living navigation/technical/policy reference; retains distinct topic ownership |
+| [docs/governance/GAP_ANALYSIS.md](../../CLOSED_WORK.md#talentsphere--gap_analysismd-v60) | Living navigation/technical/policy reference; retains distinct topic ownership |
 | [docs/governance/GOVERNANCE.md](../../../governance/GOVERNANCE.md) | Living navigation/technical/policy reference; retains distinct topic ownership |
-| [docs/governance/IMPLEMENTATION_PLAN.md](../../../governance/GOVERNANCE.md#talentsphere--implementation_planmd-v60) | Requirements/design/portfolio intent; retained, not implementation proof |
+| [docs/governance/IMPLEMENTATION_PLAN.md](../../CLOSED_WORK.md#talentsphere--implementation_planmd-v60) | Requirements/design/portfolio intent; retained, not implementation proof |
 | [docs/governance/SOURCE_RECONCILIATION.md](../../../history/PROJECT_HISTORY.md#talentsphere--source-reconciliation-v10) | Historical evidence or proposed plan; runtime assertions unverified by this pass |
 | [docs/product/PRD.md](../../../product/PRD.md) | Requirements/design/portfolio intent; retained, not implementation proof |
 | [docs/quality/OPERATIONS.md](../../../quality/OPERATIONS.md) | Living navigation/technical/policy reference; retains distinct topic ownership |
@@ -383,7 +383,7 @@ provenance; their assertions require source/runtime re-check before reuse.
 | [docs/reports/REPOSITORY_AUDIT_AND_GITHUB_ISSUE_REPORT.md](../../../reports/REPOSITORY_STATE_2026-10.md#talentsphere--repository-re-audit--github-issue-reconciliation) | Historical evidence or proposed plan; runtime assertions unverified by this pass |
 | [docs/reports/STRIPE_SUPABASE_AUDIT_2026-10-23.md](../../../reports/AUDITS_2026-10.md#stripe-and-supabase-audit-2026-10-23) | Historical evidence or proposed plan; runtime assertions unverified by this pass |
 | [docs/superpowers/plans/2026-10-21-project-maintenance.md](../../../history/PROJECT_HISTORY.md#project-maintenance-implementation-plan) | Historical evidence or proposed plan; runtime assertions unverified by this pass |
-| [docs/system-model/00-index.md](../../../INDEX.md#system-model) | Source model or dated evidence; coverage/verification limits explicit |
+| [docs/system-model/00-index.md](../../../INDEX.md#subjects-and-owners) | Source model or dated evidence; coverage/verification limits explicit |
 | [docs/system-model/01-inventory-and-coverage.md](01-inventory-and-coverage.md) | Source model or dated evidence; coverage/verification limits explicit |
 | [docs/system-model/02-flows.md](02-flows.md) | Source model or dated evidence; coverage/verification limits explicit |
 | [docs/system-model/03-conflict-register.md](03-conflicts-conditions-audit.md#system-model-03--conflict-register-and-decision-records) | Source model or dated evidence; coverage/verification limits explicit |

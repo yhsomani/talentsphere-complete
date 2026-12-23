@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the proposed canonical document registry and report local Markdown links.
+"""Check that the index covers the documents and report local Markdown links.
 
 This check is intentionally structural. It does not infer approval, establish semantic
 consistency, prove implementation, or certify test coverage.
@@ -18,13 +18,9 @@ from urllib.parse import unquote
 ROOT = Path(__file__).resolve().parent.parent
 FORBIDDEN_DIAGRAM_SUFFIXES = {'.mmd', '.svg'}
 
-LIFECYCLE_STATES = {
-    "CURRENT", "PROPOSED", "APPROVED", "SUPERSEDED",
-    "HISTORICAL", "GENERATED", "DEPRECATED", "UNVERIFIED",
-}
-REGISTRY_PATH = Path("docs/governance/DOCUMENT_REGISTRY.md")
-AUTHORITY_PATH = Path("docs/governance/DOCUMENT_AUTHORITY.md")
-TABLE_HEADING = "## 2. Canonical document records"
+INDEX_PATH = Path("docs/INDEX.md")
+# Folders whose files are found through a page of their own, which the index links.
+UNLISTED_DOC_FOLDERS = ("docs/archive/", "docs/blueprint/", "docs/history/", "docs/mindmap/")
 LINK_PATTERN = re.compile(r"(?<!!)\[[^\]]+\]\((<[^>]+>|[^)]+)\)")
 
 
@@ -59,58 +55,29 @@ def markdown_files(root: Path) -> list[Path]:
     )
 
 
-def table_section(markdown: str, heading: str) -> str:
-    start = markdown.find(heading)
-    if start < 0:
-        return ""
-    end = markdown.find("\n## ", start + len(heading))
-    return markdown[start:] if end < 0 else markdown[start:end]
+def unindexed_documents(root: Path, files: list[Path]) -> list[str]:
+    """Documents under docs/ that docs/INDEX.md does not link to.
 
-
-def parse_registry_records(markdown: str) -> tuple[list[dict[str, str]], list[str]]:
-    section = table_section(markdown, TABLE_HEADING)
-    errors: list[str] = []
-    if not section:
-        return [], [f"missing required section: {TABLE_HEADING}"]
-
-    rows: list[dict[str, str]] = []
-    header: list[str] | None = None
-    for line in section.splitlines():
-        if not line.lstrip().startswith("|"):
+    A reader starts at the index, so a document it leaves out cannot be found
+    (GOVERNANCE.md section 2)."""
+    index_file = root / INDEX_PATH
+    if not index_file.is_file():
+        return []
+    linked: set[str] = set()
+    for match in LINK_PATTERN.finditer(index_file.read_text(encoding="utf-8")):
+        target = unquote(match.group(1).strip().strip("<>").split("#", 1)[0])
+        if not target or "://" in target:
             continue
-        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
-        if not cells or all(re.fullmatch(r":?-{3,}:?", cell) for cell in cells):
+        try:
+            linked.add((index_file.parent / target).resolve().relative_to(root.resolve()).as_posix())
+        except ValueError:
             continue
-        if header is None:
-            header = cells
-            required = {
-                "Document identity (repository-relative path)", "Purpose / title",
-                "Authority role", "Lifecycle", "Accountable owner",
-                "Verification scope / dependencies", "Supersession",
-            }
-            missing = required - set(header)
-            if missing:
-                errors.append(f"registry table missing columns: {sorted(missing)}")
-            continue
-        if len(cells) != len(header):
-            errors.append(f"registry row has {len(cells)} cells; expected {len(header)}")
-            continue
-        row = dict(zip(header, cells))
-        match = re.search(r"\[([^\]]+)\]\(([^)]+)\)", row.get(
-            "Document identity (repository-relative path)", ""
-        ))
-        if not match:
-            errors.append("registry identity must be a Markdown link with a repository-relative path label")
-            continue
-        identity = match.group(1).strip()
-        target = match.group(2).strip().split()[0].strip("<>")
-        target = target.split("#", 1)[0]
-        row["path"] = unquote(identity)
-        row["target"] = unquote(target)
-        rows.append(row)
-    if header is None:
-        errors.append("registry table has no header")
-    return rows, errors
+    names = (path.relative_to(root).as_posix() for path in files)
+    return sorted(
+        name for name in names
+        if name.startswith("docs/") and name != INDEX_PATH.as_posix()
+        and not name.startswith(UNLISTED_DOC_FOLDERS) and name not in linked
+    )
 
 
 def local_link_issues(root: Path, markdown_path: Path, markdown: str) -> list[str]:
@@ -250,69 +217,10 @@ def audit(root: Path, strict_links: bool = False) -> dict[str, Any]:
             f"standalone documentation diagram must be embedded in Markdown: {path}"
         )
 
-    registry_file = root / REGISTRY_PATH
-    authority_file = root / AUTHORITY_PATH
-    if not registry_file.is_file():
-        errors.append(f"missing document registry: {REGISTRY_PATH.as_posix()}")
-        registry_text = ""
-    else:
-        registry_text = registry_file.read_text(encoding="utf-8")
-    if not authority_file.is_file():
-        errors.append(f"missing authority proposal: {AUTHORITY_PATH.as_posix()}")
-        authority_text = ""
-    else:
-        authority_text = authority_file.read_text(encoding="utf-8")
-
-    rows, parse_errors = parse_registry_records(registry_text)
-    errors.extend(parse_errors)
-    seen_paths: set[str] = set()
-    seen_purposes: set[str] = set()
-    invalid_statuses: list[str] = []
-    unresolved_owners: list[str] = []
-    for row in rows:
-        path = row["path"]
-        normalized = Path(path).as_posix()
-        if normalized in seen_paths:
-            errors.append(f"duplicate document identity: {normalized}")
-        seen_paths.add(normalized)
-        purpose = row.get("Purpose / title", "").strip().casefold()
-        if purpose in seen_purposes:
-            errors.append(f"duplicate registry purpose/title: {row.get('Purpose / title', '')}")
-        seen_purposes.add(purpose)
-        lifecycle = row.get("Lifecycle", "").strip()
-        if lifecycle not in LIFECYCLE_STATES:
-            invalid_statuses.append(f"{normalized}: {lifecycle or '<empty>'}")
-        if not row.get("Purpose / title", "").strip():
-            errors.append(f"missing purpose/title: {normalized}")
-        if not row.get("Authority role", "").strip():
-            errors.append(f"missing authority role: {normalized}")
-        if not row.get("Accountable owner", "").strip():
-            errors.append(f"missing accountable-owner state: {normalized}")
-        target_path = (root / REGISTRY_PATH.parent / row["target"]).resolve()
-        try:
-            resolved_identity = target_path.relative_to(root.resolve()).as_posix()
-        except ValueError:
-            errors.append(f"registry target escapes repository: {normalized}")
-            resolved_identity = ""
-        if not target_path.is_file():
-            errors.append(f"registry target does not exist: {normalized}")
-        elif resolved_identity != normalized:
-            errors.append(
-                f"registry identity/link target mismatch: {normalized} -> {resolved_identity}"
-            )
-        if not row.get("Verification scope / dependencies", "").strip():
-            errors.append(f"missing verification scope: {normalized}")
-        if not row.get("Supersession", "").strip():
-            errors.append(f"missing supersession state: {normalized}")
-        if row.get("Accountable owner", "").startswith("UNASSIGNED"):
-            unresolved_owners.append(normalized)
-    if invalid_statuses:
-        errors.append(f"invalid lifecycle values: {invalid_statuses}")
-
-    if "DOCUMENT_REGISTRY.md" not in authority_text:
-        errors.append("authority proposal must refer to the canonical document registry")
-    if "until an owner ratifies" not in authority_text.lower():
-        errors.append("authority proposal must preserve the existing governance gate")
+    if not (root / INDEX_PATH).is_file():
+        errors.append(f"missing documentation index: {INDEX_PATH.as_posix()}")
+    unindexed = unindexed_documents(root, files)
+    errors.extend(f"document is not linked from docs/INDEX.md: {name}" for name in unindexed)
 
     link_issues: list[str] = []
     for path in files:
@@ -343,7 +251,7 @@ def audit(root: Path, strict_links: bool = False) -> dict[str, Any]:
         "schema_version": 1,
         "source_commit": source_commit(root),
         "scope": (
-            "document registry structure, local links, Markdown-only diagram policy and the "
+            "index coverage, local links, Markdown-only diagram policy, the "
             "no-code-line-number rule and no scripts under docs/; "
             "does not validate semantic agreement, implementation claims, approval or test coverage"
         ),
@@ -351,12 +259,7 @@ def audit(root: Path, strict_links: bool = False) -> dict[str, Any]:
             "markdown_files": len(files),
             "markdown_bytes": total_bytes,
         },
-        "registry": {
-            "records": len(rows),
-            "unassigned_accountable_owners": unresolved_owners,
-            "duplicate_paths": sorted(path for path in seen_paths
-                                      if sum(1 for row in rows if row["path"] == path) > 1),
-        },
+        "unindexed_documents": unindexed,
         "local_link_check": {
             "strict": strict_links,
             "issue_count": len(link_issues),
@@ -385,8 +288,6 @@ def main() -> int:
     print(json.dumps({
         "source_commit": report["source_commit"],
         "inventory": report["inventory"],
-        "registry_records": report["registry"]["records"],
-        "unassigned_owner_count": len(report["registry"]["unassigned_accountable_owners"]),
         "local_link_issue_count": report["local_link_check"]["issue_count"],
         "warnings": len(report["warnings"]),
         "errors": report["errors"],

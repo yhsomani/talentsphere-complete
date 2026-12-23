@@ -369,4 +369,4 @@ Business-rule changes must:
 | Workflows WF-01 to WF-66, integrity traces WIT-001 to WIT-025, and state machines of the intended product | [SSOT §10](../SSOT.md) |
 | Which rules a feature uses | The feature contracts in [SSOT §9](../SSOT.md) and the [acceptance criteria](FEATURE_REGISTRY.md#first-release-acceptance-criteria-21-features). Where a contract gives a number another meaning, the text in this file decides |
 
-Numbers have two digits from BR-01 to BR-35 and three after that (conflict C-9 in [GOVERNANCE](../governance/GOVERNANCE.md)).
+Numbers have two digits from BR-01 to BR-35 and three after that ([GOVERNANCE §9](../governance/GOVERNANCE.md#9-decisions-about-documentation)).

@@ -18,7 +18,7 @@ It describes that commit only. It says nothing about staging, real email, a rest
 
 Run `pnpm build`, or at least `pnpm typecheck`, before `pnpm test`: the integration tests load the API, which imports the built workspace packages, and three tests import `packages/domain/dist` on purpose. `pnpm test:pg` needs `TEST_DATABASE_URL` pointing at a disposable database.
 
-Agent checks must respect the repository build-file restriction: do not run emitting builds, install dependencies or write tool caches. Whether that restriction still holds next to `AGENTS.md` is an open question (C-27 in [GOVERNANCE](../governance/GOVERNANCE.md)). Checks that write nothing, when the packages are already built:
+Agent checks must respect the repository build-file restriction: do not run emitting builds, install dependencies or write tool caches. Whether that restriction still holds next to `AGENTS.md` is an open question ([C-27](../governance/GAP_REGISTER.md#4-open-conflicts)). Checks that write nothing, when the packages are already built:
 
 ```sh
 node node_modules/typescript/bin/tsc -p apps/api/tsconfig.json --noEmit --incremental false --composite false --declaration false --declarationMap false

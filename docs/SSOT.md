@@ -11,7 +11,7 @@
 
 ### Where each subject is defined
 
-This file owns product intent. Each other subject has one owning document, listed here; every other document links to the owner instead of keeping its own copy. When two documents disagree, follow the [authority order](INDEX.md#authority-order); when the owner of a subject is itself in doubt, the open question is in the [conflict register](governance/GOVERNANCE.md#documentation-conflicts-open-2026-10-21). [`INDEX.md`](INDEX.md) lists every document and the reading order for each kind of task.
+This file owns product intent. Each other subject has one owning document, listed here; every other document links to the owner instead of keeping its own copy. When two documents disagree, follow the [authority order](INDEX.md#authority-order); when the owner of a subject is itself in doubt, the open question is in the [conflict register](governance/GAP_REGISTER.md#4-open-conflicts). [`INDEX.md`](INDEX.md) lists every document and the reading order for each kind of task.
 
 | Subject | Owning document | What it does not decide |
 | --- | --- | --- |
@@ -3551,7 +3551,7 @@ These are the SSOT's own decisions, SSOT ADR-001..ADR-013. They are a different 
 | ADR-012 | DDD domain boundaries + feature-oriented frontend + reusable design-system primitives |
 | ADR-013 | Cross-domain via events or application-service interfaces only |
 
-The rows above are SSOT intent and are kept as written until the owner amends them (conflict C-5, [GOVERNANCE.md](governance/GOVERNANCE.md#documentation-conflicts-open-2026-10-21)). Later accepted decisions differ from two of them: the API issues the session itself instead of Supabase Auth (SSOT ADR-001; [ADR-019 and ADR-035](engineering/DECISIONS.md)), and background work stays on the PostgreSQL job queue and its worker, without Supabase Queues or Edge Functions (SSOT ADR-009; [ADR-049](engineering/DECISIONS.md) and [TPD-06](engineering/DECISIONS.md#product-decisions-tpd-01-to-tpd-11)).
+The rows above are SSOT intent and are kept as written until the owner amends them (conflict C-5, [gap register §4](governance/GAP_REGISTER.md#4-open-conflicts)). Later accepted decisions differ from two of them: the API issues the session itself instead of Supabase Auth (SSOT ADR-001; [ADR-019 and ADR-035](engineering/DECISIONS.md)), and background work stays on the PostgreSQL job queue and its worker, without Supabase Queues or Edge Functions (SSOT ADR-009; [ADR-049](engineering/DECISIONS.md) and [TPD-06](engineering/DECISIONS.md#product-decisions-tpd-01-to-tpd-11)).
 
 ---
 
@@ -4925,7 +4925,7 @@ Every material problem follows: **identify → understand → validate → class
 
 ### 24.1 Resolved Gaps
 
-> **ID namespace.** The `GAP-` numbers in this section are the SSOT's own product-gap series. `docs/governance/GAP_REGISTER.md` uses the same prefix for audit findings, and 25 IDs (numbers `001` to `014` and `020` to `030`) exist in both with different meanings. Cite these as `SSOT GAP-nnn`; outside this file, a bare `GAP-nnn` means the governance register; inside this file a bare ID is an SSOT gap ([conflict C-23](governance/GOVERNANCE.md#documentation-conflicts-open-2026-10-21)).
+> **ID namespace.** The `GAP-` numbers in this section are the SSOT's own product-gap series. `docs/governance/GAP_REGISTER.md` uses the same prefix for audit findings, and 25 IDs (numbers `001` to `014` and `020` to `030`) exist in both with different meanings. Cite these as `SSOT GAP-nnn`; outside this file, a bare `GAP-nnn` means the governance register; inside this file a bare ID is an SSOT gap ([GOVERNANCE §9](governance/GOVERNANCE.md#9-decisions-about-documentation)).
 
 > v6.1 amendment: see Appendix E, items V61-06, V61-08 and V61-09
 

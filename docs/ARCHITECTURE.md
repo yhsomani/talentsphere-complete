@@ -443,7 +443,7 @@ Log rotation is covered by GAP-102.
   restore and runtime acceptance remain unverified.
 - U-3: tenant/membership permissions: reconciled for organization roles by ADR-032; CF-16 (account-level `recruiter` role for job creation) remains.
 
-Code-versus-document conflicts that are still open are in [GOVERNANCE.md](governance/GOVERNANCE.md#code-versus-document-conflicts-still-open-cf-nn). Dated reports are history, not a release verdict.
+Code-versus-document conflicts that are still open are in [gap register §4](governance/GAP_REGISTER.md#code-against-documents-cf-nn). Dated reports are history, not a release verdict.
 
 ### 24.1 Limits today, and what would change them
 

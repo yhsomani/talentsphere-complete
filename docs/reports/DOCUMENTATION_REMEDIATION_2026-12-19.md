@@ -6,13 +6,13 @@
 >
 > | Open row here | Live owner |
 > | --- | --- |
-> | DOC-001, DG-009 (ADR namespaces) | [GOVERNANCE](../governance/GOVERNANCE.md#documentation-conflicts-open-2026-10-21) C-13 |
+> | DOC-001, DG-009 (ADR namespaces) | [GOVERNANCE](../governance/GAP_REGISTER.md#4-open-conflicts) C-13 |
 > | DOC-002, DG-010 (intended stack versus built stack) | GOVERNANCE C-5 |
 > | DOC-003, DG-011 (business-rule IDs past BR-248) | GOVERNANCE C-9 |
 > | DOC-006, DG-001 to DG-004 (endpoint, screen and journey traceability) | [GAP_REGISTER](../governance/GAP_REGISTER.md) GAP-113 |
 > | DOC-009, DG-006 (hosted migrations, RLS, restore) | GAP-021 and GAP-101 |
 > | DOC-010 (feature status) | [FEATURE_REGISTRY](../registries/FEATURE_REGISTRY.md#implementation-status-2026-12-22) |
-> | DOC-012, DOC-016, DG-015 (unratified authority model, unassigned owners) | [DOCUMENT_AUTHORITY](../governance/DOCUMENT_AUTHORITY.md) §9 |
+> | DOC-012, DOC-016, DG-015 (unratified authority model, unassigned owners) | [GOVERNANCE §9](../governance/GOVERNANCE.md#9-decisions-about-documentation) |
 >
 > The baseline measured before this work is [`DOCUMENTATION_REMEDIATION_BASELINE.md`](DOCUMENTATION_REMEDIATION_BASELINE.md); the next audit is [`DOCUMENTATION_AUDIT_2026-12-22.md`](DOCUMENTATION_AUDIT_2026-12-22.md).
 
