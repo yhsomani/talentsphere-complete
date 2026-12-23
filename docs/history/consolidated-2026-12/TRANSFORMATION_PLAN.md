@@ -41,7 +41,7 @@
 
 ## 1. Executive summary
 
-**The finding.** TalentSphere does not lack vision or specification. It has three overlapping descriptions of the intended product ([`SSOT.md`](../../SSOT.md), 173 features; `blueprint/` (`docs/blueprint/README.md`), 30 modules and 1,144 features; [`archive/target-blueprint/`](../../archive/target-blueprint/README.md)). What it lacks is a working product that a real candidate and a real employer can use end to end. Measured at `9b3032f`:
+**The finding.** TalentSphere does not lack vision or specification. It has three overlapping descriptions of the intended product ([`SSOT.md`](../../SSOT.md), 173 features; `blueprint/` (`docs/blueprint/README.md`), 30 modules and 1,144 features; `archive/target-blueprint/`). What it lacks is a working product that a real candidate and a real employer can use end to end. Measured at `9b3032f`:
 
 - 98 of 282 API endpoints are durable; **184 keep their state in process memory** and lose it on restart (gap map §2 (`docs/mindmap/quality/IMPLEMENTATION_GAPS.md`)).
 - **206 of 282 endpoints have no screen** that calls them. The web app has 29 screens; the blueprint specifies 930.
@@ -1050,6 +1050,6 @@ The honesty and migration tests (`persistence-honesty`, `database-migrations`) a
 | `mindmap/` (`docs/mindmap/README.md`) | As-built hierarchy, frozen at `e5c598a` (generators removed 2026-12-21); maintained by hand. The audit numbers in §2 came from an earlier generation |
 | [`governance/IMPLEMENTATION_TRACKER.md`](../../governance/IMPLEMENTATION_TRACKER.md) | Holds the work items (T-021 to T-033) and their state. This plan holds the reasoning |
 | [`PRICING.md`](../../PRICING.md) | Unchanged; §14 only recommends an order |
-| [`archive/target-blueprint/`](../../archive/target-blueprint/README.md) | Unchanged history |
+| `archive/target-blueprint/` | Unchanged history |
 
 When a slice ships, update in the same pull request: the tracker row, the module's status in §4.2, `ARCHITECTURE.md` if a boundary moved, and any affected document, by hand (no documentation generator may be used; [GOVERNANCE.md §2](../../governance/GOVERNANCE.md#documentation-is-authored-by-hand-no-generators)).

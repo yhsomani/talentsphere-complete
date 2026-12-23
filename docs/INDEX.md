@@ -127,9 +127,9 @@ Each report describes the repository on its date. A finding is current only if t
 | [Engineering audit, 2026-12-02](reports/ENGINEERING_AUDIT_2026-12-02.md) | Route permissions and privacy findings (GAP-217 to GAP-224) |
 | [Specialist council, 2026-12-02](reports/SPECIALIST_COUNCIL_2026-12-02.md) | Erasure acceptance criteria, owner decisions D1 to D7 |
 
-The other 17 reports, up to 2026-12-19, were removed: [REMOVED_FILES](archive/REMOVED_FILES.md#14-consolidation-of-2026-12-23) says how to read them. The decision brief about the archive is [D1](reports/D1_ARCHIVE_DECISION_2026-12-15.md).
+The other 18 reports, up to 2026-12-19, were removed: [REMOVED_FILES](archive/REMOVED_FILES.md#14-consolidation-of-2026-12-23) says how to read them.
 
-## History and unapproved proposals
+## History
 
 None of this is current. Open one only when something points to it.
 
@@ -139,7 +139,6 @@ None of this is current. Open one only when something points to it.
 | [history/PROJECT_HISTORY.md](history/PROJECT_HISTORY.md) | How the project got here, up to October 2026 |
 | [history/consolidated-2026-12/](history/consolidated-2026-12/SSOT_MOVED_SECTIONS.md) | Text moved out of the living documents in December 2026 |
 | [archive/REMOVED_FILES.md](archive/REMOVED_FILES.md) | Every removed path, where its content went, and how to read it from Git |
-| [archive/target-blueprint/](archive/target-blueprint/README.md) | The first redesign blueprint, never approved ([rules](archive/README.md)) |
 
 ## Layout
 
