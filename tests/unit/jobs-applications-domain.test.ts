@@ -109,7 +109,7 @@ describe('Job Marketplace & ATS Domain Model (F-04, F-05, F-06, BR-01..41)', () 
         jobId,
         jobStatus: 'published',
         candidateProfileId,
-        actor: candidateActor,
+        actor: { ...candidateActor, isOrgMember: false },
         existingApplications: [],
         coverLetter: 'Passionate about distributed consensus and resilience.',
         attachedEvidenceIds: ['ev1', 'ev2'],
@@ -127,10 +127,22 @@ describe('Job Marketplace & ATS Domain Model (F-04, F-05, F-06, BR-01..41)', () 
           jobId,
           jobStatus: 'published',
           candidateProfileId: 'recruiter-profile',
-          actor: recruiterActor,
+          actor: { ...recruiterActor, isOrgMember: false },
           existingApplications: [],
         });
       }).toThrowError(/Recruiters may not submit job applications/);
+    });
+
+    it('rejects application from a member of the hiring company (BR-02, GAP-302)', () => {
+      expect(() => {
+        submitJobApplication({
+          jobId,
+          jobStatus: 'published',
+          candidateProfileId,
+          actor: { ...candidateActor, isOrgMember: true },
+          existingApplications: [],
+        });
+      }).toThrowError(/You are a member of this company/);
     });
 
     it('rejects application to unpublished/draft job (BR-16)', () => {
@@ -139,7 +151,7 @@ describe('Job Marketplace & ATS Domain Model (F-04, F-05, F-06, BR-01..41)', () 
           jobId,
           jobStatus: 'draft',
           candidateProfileId,
-          actor: candidateActor,
+          actor: { ...candidateActor, isOrgMember: false },
           existingApplications: [],
         });
       }).toThrowError(/This job is not accepting applications right now/);
@@ -161,7 +173,7 @@ describe('Job Marketplace & ATS Domain Model (F-04, F-05, F-06, BR-01..41)', () 
           jobId,
           jobStatus: 'published',
           candidateProfileId,
-          actor: candidateActor,
+          actor: { ...candidateActor, isOrgMember: false },
           existingApplications: [existing],
         });
       }).toThrowError(/An active application for this job already exists/);
@@ -275,6 +287,18 @@ describe('Job Marketplace & ATS Domain Model (F-04, F-05, F-06, BR-01..41)', () 
         expect(() => transitionApplicationState(offered, 'rejected', ownerAuth)).toThrowError(
           /BR-040/
         );
+      });
+
+      it('does not let candidates make hiring moves on their own application, not even as recruiter or platform admin (GAP-302)', () => {
+        for (const roles of [['candidate', 'recruiter'], ['platform_admin']] as const) {
+          expect(() =>
+            transitionApplicationState({ ...offered, status: 'submitted' }, 'in_review', {
+              ...ownerAuth,
+              roles: [...roles],
+              isRecruiterForJob: true,
+            })
+          ).toThrowError(/your own application/);
+        }
       });
 
       it('does not let anyone else accept on the candidate’s behalf', () => {

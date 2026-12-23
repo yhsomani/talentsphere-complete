@@ -16,7 +16,7 @@ Rules are not duplicated inside feature prose. A feature references the relevant
 | ID | Rule |
 | --- | --- |
 | BR-01 | Only `ROLE_RECRUITER`/`ROLE_ADMIN` may create/edit job postings |
-| BR-02 | Only `ROLE_USER` may submit applications; recruiters may not apply |
+| BR-02 | Only `ROLE_USER` may submit applications; recruiters may not apply. A member of a company, in any role, may not apply to its jobs, and nobody moves their own application through the hiring stages (owner decision 2026-12-23, GAP-302) |
 | BR-03 | Candidates review own applications only; recruiters all for their companies |
 | BR-04 | Only recruiters/admins create scorecards and notes |
 | BR-05 | User edits own profile only; admin any |
@@ -339,7 +339,6 @@ They come from an unapproved product draft that has since been removed, and are 
 
 | For | Proposal |
 | --- | --- |
-| J-02 | Nobody reviews or moves their own application (GAP-302) |
 | J-02 | When a job closes, each applicant is told once, and open applications continue (GAP-306) |
 | J-02 | An offer always reaches the notification list, whatever the settings (GAP-317) |
 | F-94 | At most two referees from one company for one role |

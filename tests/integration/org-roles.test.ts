@@ -161,6 +161,69 @@ describe('Organization roles (TS-04)', () => {
     expect(await notices('member')).toEqual([]);
   });
 
+  // GAP-302: one person with a candidate account and a seat in the company
+  // could apply to its job and move the application to hired alone.
+  describe('nobody decides their own application (BR-02, GAP-302)', () => {
+    const addMember = async (who: string, role: string) =>
+      expect(
+        (
+          await call('POST', `/api/v1/organizations/${orgId}/members`, 'owner', {
+            userId: userIds[who],
+            role,
+          })
+        ).status
+      ).toBe(201);
+    const move = (id: string, who: string, targetState: string) =>
+      call('POST', `/api/v1/applications/${id}/transition`, who, {
+        applicationId: id,
+        targetState,
+      });
+
+    it('refuses an application from a member of the company, whatever their role', async () => {
+      for (const role of ['hiring_manager', 'member']) {
+        const who = `insider_${role}`;
+        await register(who, 'candidate');
+        await addMember(who, role);
+        const res = await call('POST', `/api/v1/jobs/${jobId}/apply`, who, {});
+        expect(res.status).toBe(403);
+        expect(res.body.error.code).toBe('FORBIDDEN');
+        expect((await call('GET', '/api/v1/applications/my', who)).body.applications).toEqual([]);
+      }
+    });
+
+    it('refuses hiring moves by a candidate who joined the company after applying', async () => {
+      await register('joiner', 'candidate');
+      const applied = await call('POST', `/api/v1/jobs/${jobId}/apply`, 'joiner', {});
+      expect(applied.status).toBe(201);
+      const id = applied.body.application.id;
+      await addMember('joiner', 'admin');
+
+      for (const state of ['in_review', 'rejected']) {
+        const res = await move(id, 'joiner', state);
+        expect(res.status).toBe(403);
+        expect(res.body.error.code).toBe('FORBIDDEN');
+      }
+      expect(
+        (await call('GET', `/api/v1/applications/${id}`, 'owner')).body.application.status
+      ).toBe('submitted');
+
+      // A colleague still can, and the candidate can still answer the offer.
+      for (const state of ['in_review', 'shortlisted', 'interviewing', 'offered']) {
+        expect((await move(id, 'hiring_manager', state)).status).toBe(200);
+      }
+      const accepted = await move(id, 'joiner', 'hired');
+      expect(accepted.status).toBe(200);
+      expect(accepted.body.application.status).toBe('hired');
+    });
+
+    it('still lets a candidate who joined the company withdraw', async () => {
+      await register('leaver', 'candidate');
+      const applied = await call('POST', `/api/v1/jobs/${jobId}/apply`, 'leaver', {});
+      await addMember('leaver', 'recruiter');
+      expect((await move(applied.body.application.id, 'leaver', 'withdrawn')).status).toBe(200);
+    });
+  });
+
   it('lets only owners and admins add members', async () => {
     await register('newcomer', 'candidate');
     for (const who of ['recruiter', 'hiring_manager', 'member']) {

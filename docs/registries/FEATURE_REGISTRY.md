@@ -443,6 +443,7 @@ What each `GA` feature of [PRD §8](../product/PRD.md#approved-first-release-202
 | AC-F04-5 | An account with only the recruiter role cannot apply (BR-02) |
 | AC-F04-6 | Paused, closed and archived jobs also answer 404 to people outside the company |
 | AC-F04-7 | Jobs can be filtered by work mode |
+| AC-F04-8 | A member of a company cannot apply to its jobs, whatever their role there (BR-02) |
 
 | ID | F-25 Job detail |
 | --- | --- |
@@ -474,6 +475,7 @@ What each `GA` feature of [PRD §8](../product/PRD.md#approved-first-release-202
 | AC-F06-2 | Stages run submitted, in review, shortlisted, interviewing, offered, hired. No stage is skipped. An open application can be rejected by the team or withdrawn by the candidate (BR-041) |
 | AC-F06-3 | The candidate can accept or decline their own offer, and no other candidate can. Accepting records the hire and tells the team. The hiring team can also record the hire |
 | AC-F06-5 | A rejection reason is optional and private. The candidate never sees it (BR-19) |
+| AC-F06-6 | Nobody makes a hiring move on their own application, not even a platform admin. Withdrawing and answering an offer stay with the candidate (BR-02) |
 
 | ID | F-56 Organization |
 | --- | --- |
@@ -534,7 +536,6 @@ No approved rule requires these, and none is true today.
 | The newest draft edit always wins | An older save that arrives late can replace it | GAP-267 |
 | A mistake in a published job can be corrected | Close the job and post it again | T-104 |
 | A hire is recorded only after the candidate accepts | The hiring team can choose "Mark hired" on an offer | Launch item 24 |
-| Nobody decides their own application | A member who also has a candidate account can | GAP-302 |
 | A person who leaves a company loses access to its applicants | Only suspending the whole account ends it | GAP-303 |
 | Every moderation decision has its stated effect | Some do nothing for some targets; the screen offers only those that work | GAP-298 |
 

@@ -347,11 +347,11 @@ The Access column was read from every handler at `f53c57dc` on 2026-12-23. The h
 | `DELETE /api/v1/salaries/reports/:id` | own; parked | handler | P |
 | `GET /api/v1/salaries/benchmarks` | public; parked | `SalaryBenchmarkQuerySchema` | P |
 | `GET /api/v1/salaries/company/:companyName` | public; parked | handler | P |
-| `POST /api/v1/jobs/:id/apply` | own; not an account with role recruiter and without candidate | `SubmitApplicationInputSchema` | P |
+| `POST /api/v1/jobs/:id/apply` | own; not an account with role recruiter and without candidate; not a member of the company | `SubmitApplicationInputSchema` | P |
 | `GET /api/v1/applications/my` | own | handler | P |
 | `GET /api/v1/applications/:id` | own, or company: `review_candidates` | handler | P |
 | `GET /api/v1/jobs/:id/applications` | company: `review_candidates` | handler | P |
-| `POST /api/v1/applications/:id/transition` | company: `review_candidates`; own, only to withdraw or accept an offer. Withdraw: own, or platform admin | `TransitionApplicationInputSchema` | P |
+| `POST /api/v1/applications/:id/transition` | company: `review_candidates`, but not on one's own application; own, only to withdraw or accept an offer. Withdraw: own, or platform admin | `TransitionApplicationInputSchema` | P |
 | `POST /api/v1/applications/:id/feedback` | company: `review_candidates`, and role: recruiter, hiring_manager; parked | `CreateApplicationFeedbackInputSchema` | E |
 | `GET /api/v1/applications/:id/feedback` | own, or company: `review_candidates`; parked | handler | E |
 | `POST /api/v1/applications/:id/feedback/request` | own; parked | handler | E |
