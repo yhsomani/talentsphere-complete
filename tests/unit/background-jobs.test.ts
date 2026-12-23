@@ -260,6 +260,7 @@ describe('Dispatch kind drift guard (server.ts ↔ DISPATCH_EVENT_KINDS)', () =>
     'apps/api/src/moderation-routes.ts',
     'apps/api/src/work-history-routes.ts',
     'apps/api/src/course-routes.ts',
+    'apps/api/src/admin-routes.ts',
     'apps/api/src/evidence-routes.ts',
     'apps/api/src/application-routes.ts',
   ]

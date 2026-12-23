@@ -75,10 +75,10 @@ describe('Persistence honesty guards', () => {
   });
 
   describe('health diagnostics must measure the database, not hardcode it', () => {
-    const serverSource = readRepoFile('apps/api/src/server.ts');
-    const diagnosticsBlock = serverSource.slice(
-      serverSource.indexOf("app.get('/api/v1/admin/health-diagnostics'"),
-      serverSource.indexOf('// 8. Toggle maintenance mode')
+    const adminSource = readRepoFile('apps/api/src/admin-routes.ts');
+    const diagnosticsBlock = adminSource.slice(
+      adminSource.indexOf("app.get('/api/v1/admin/health-diagnostics'"),
+      adminSource.indexOf('// 8. Toggle maintenance mode')
     );
 
     it('derives every database claim from a live storage check', () => {

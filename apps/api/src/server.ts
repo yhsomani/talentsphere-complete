@@ -13,7 +13,7 @@ import {
   validateServerEnv,
   ServerEnv,
 } from '@talentsphere/config';
-import { DURABLE_ROUTES, STATELESS_ROUTES, isEphemeralRoute, routeKey } from './durability.js';
+import { STATELESS_ROUTES, isEphemeralRoute, routeKey } from './durability.js';
 import { PARKED_ROUTES } from './parked.js';
 import {
   clearedSessionCookie,
@@ -31,6 +31,7 @@ import { createStripeGateway, type StripeGateway } from './stripe-gateway.js';
 import { eraseUserFiles, registerFileRoutes } from './file-routes.js';
 import { deriveFileUrlKey, requestIdFrom, serializeRequest } from './log-safety.js';
 import { createAdminProposals } from './admin-proposals.js';
+import { registerAdminRoutes } from './admin-routes.js';
 import { registerApplicationRoutes } from './application-routes.js';
 import { registerJobRoutes } from './job-routes.js';
 import { registerSkillRoutes } from './skill-routes.js';
@@ -180,18 +181,10 @@ import {
   cancelSubscription,
   settleSubscription,
   buildPriceCatalog,
-  assertPlatformAdmin,
-  computeSystemHealth,
-  validateUserStatusTransition,
-  suspendDirectly,
-  validateAdminRoleChange,
-  updateFeatureFlagState,
   PARKED_FEATURES,
   isParkedFeatureEnabled,
   type ParkedFeatureKey,
-  createAdminAuditLog,
   accountSecurityAudit,
-  SystemDiagnostics,
   SearchHistoryItem,
   ModerationReport,
   ModerationAppeal,
@@ -242,11 +235,6 @@ import {
   SubscribePlanInputSchema,
   CancelSubscriptionInputSchema,
   ProcessPaymentWebhookInputSchema,
-  AdminUpdateUserStatusInputSchema,
-  AdminUpdateUserRolesInputSchema,
-  AdminToggleFeatureFlagInputSchema,
-  AdminSetMaintenanceModeInputSchema,
-  AdminQueryAuditLogsSchema,
   ErrorEnvelope,
 } from '@talentsphere/contracts';
 
@@ -3828,359 +3816,16 @@ export async function buildApp(
     });
   });
 
-  // ============================================================================
-  // Platform Administration & Governance Routes (F-17, F-35, BR-06, BR-28, BR-29, BR-067, BR-068)
-  // ============================================================================
-
-  // 1. List users (Admin)
-  app.get(
-    '/api/v1/admin/users',
-    async (
-      req: FastifyRequest<{ Querystring: { search?: string; status?: string } }>,
-      reply: FastifyReply
-    ) => {
-      const session = extractUser(req);
-      assertPlatformAdmin(session.roles);
-
-      const { search, status } = req.query;
-      let users = Array.from(usersById.values());
-
-      if (status) {
-        users = users.filter((u) => (u.status || 'active') === status);
-      }
-      if (search) {
-        const q = search.toLowerCase();
-        users = users.filter((u) => u.email.toLowerCase().includes(q));
-      }
-
-      const sanitizedUsers = users.map((u) => ({
-        id: u.id,
-        email: u.email,
-        roles: u.roles,
-        status: u.status || 'active',
-        createdAt: u.createdAt,
-      }));
-
-      return reply.status(200).send({
-        users: sanitizedUsers,
-        total: sanitizedUsers.length,
-      });
-    }
-  );
-
-  // 2. Update user status (Admin - with anti-lockout BR-29, BR-068)
-  app.patch(
-    '/api/v1/admin/users/:id/status',
-    async (req: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
-      const session = extractUser(req);
-      assertPlatformAdmin(session.roles);
-
-      const { id } = req.params;
-      const targetUser = usersById.get(id);
-      if (!targetUser) {
-        throw new DomainError('NOT_FOUND', `User with ID "${id}" not found.`);
-      }
-
-      const input = AdminUpdateUserStatusInputSchema.parse(req.body);
-      const oldStatus = targetUser.status || 'active';
-
-      // An erased account is `deactivated` too, and nothing is left to give back.
-      if (targetUser.passwordHash === ERASED_CREDENTIAL) {
-        throw new DomainError(
-          'INVALID_STATE_TRANSITION',
-          'This account was deleted by its owner and cannot be changed.'
-        );
-      }
-      validateUserStatusTransition(oldStatus, input.status, session.userId, targetUser.id);
-
-      // A ban takes two platform admins, so lifting one does too (BR-068).
-      const liftsBan = oldStatus === 'deactivated';
-      const proposer = liftsBan
-        ? reactivationProposals.confirmedBy(targetUser.id, session)
-        : undefined;
-      if (liftsBan && !proposer) {
-        await persist({
-          kind: 'adminAudit',
-          value: createAdminAuditLog({
-            eventName: 'USER_REACTIVATION_PROPOSED',
-            actorId: session.userId,
-            targetId: targetUser.id,
-            targetType: 'user',
-            metadata: { reason: input.reason },
-          }),
-        });
-        reactivationProposals.propose(targetUser.id, session);
-        return reply.status(202).send({
-          pendingApproval: true,
-          message: 'Reactivation proposed. A second platform admin must confirm it.',
-          user: {
-            id: targetUser.id,
-            email: targetUser.email,
-            roles: targetUser.roles,
-            status: oldStatus,
-          },
-        });
-      }
-
-      const savedUser: StoredUser = { ...targetUser, status: input.status };
-      const decision =
-        input.status === 'suspended'
-          ? suspendDirectly({ accountId: targetUser.id, reason: input.reason, admin: session })
-          : undefined;
-      const auditLog = createAdminAuditLog({
-        eventName: 'USER_STATUS_UPDATED',
-        actorId: session.userId,
-        targetId: targetUser.id,
-        targetType: 'user',
-        metadata: {
-          oldStatus,
-          newStatus: input.status,
-          reason: input.reason,
-          ...(decision && { reportId: decision.id }),
-          ...(proposer && { proposedBy: proposer.userId }),
-        },
-      });
-      // The change, its audit row and the decision the person can appeal commit
-      // together (GAP-006, GAP-320).
-      await persist(
-        { kind: 'user', value: savedUser, base: targetUser },
-        ...(decision ? [{ kind: 'moderationReport' as const, value: decision }] : []),
-        { kind: 'adminAudit', value: auditLog }
-      );
-
-      await dispatchJob({
-        type: 'admin.user.status_updated',
-        payload: {
-          userId: targetUser.id,
-          newStatus: input.status,
-          updatedBy: session.userId,
-        },
-        enqueuedAt: auditLog.createdAt,
-      });
-
-      return reply.status(200).send({
-        message: 'User status updated successfully.',
-        user: {
-          id: savedUser.id,
-          email: savedUser.email,
-          roles: savedUser.roles,
-          status: savedUser.status,
-        },
-        auditLog,
-      });
-    }
-  );
-
-  // 3. Update user roles (Admin)
-  app.patch(
-    '/api/v1/admin/users/:id/roles',
-    async (req: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
-      const session = extractUser(req);
-      assertPlatformAdmin(session.roles);
-
-      const { id } = req.params;
-      const targetUser = usersById.get(id);
-      if (!targetUser) {
-        throw new DomainError('NOT_FOUND', `User with ID "${id}" not found.`);
-      }
-
-      const input = AdminUpdateUserRolesInputSchema.parse(req.body);
-      validateAdminRoleChange(session.userId, targetUser, input.roles);
-      const oldRoles = [...targetUser.roles];
-      const savedUser: StoredUser = { ...targetUser, roles: input.roles as Role[] };
-      const auditLog = createAdminAuditLog({
-        eventName: 'USER_ROLES_UPDATED',
-        actorId: session.userId,
-        targetId: targetUser.id,
-        targetType: 'user',
-        metadata: {
-          oldRoles,
-          newRoles: input.roles,
-        },
-      });
-      // The change and its audit row commit together (GAP-006).
-      await persist(
-        { kind: 'user', value: savedUser, base: targetUser },
-        { kind: 'adminAudit', value: auditLog }
-      );
-
-      return reply.status(200).send({
-        message: 'User roles updated successfully.',
-        user: {
-          id: savedUser.id,
-          email: savedUser.email,
-          roles: savedUser.roles,
-          status: savedUser.status || 'active',
-        },
-        auditLog,
-      });
-    }
-  );
-
-  // 4. List feature flags (Admin)
-  app.get('/api/v1/admin/feature-flags', async (req: FastifyRequest, reply: FastifyReply) => {
-    const session = extractUser(req);
-    assertPlatformAdmin(session.roles);
-
-    const flags = await storage.featureFlags.list();
-    return reply.status(200).send({
-      flags,
-      total: flags.length,
-    });
-  });
-
-  // 5. Update/toggle feature flag (Admin)
-  app.put(
-    '/api/v1/admin/feature-flags/:key',
-    async (req: FastifyRequest<{ Params: { key: string } }>, reply: FastifyReply) => {
-      const session = extractUser(req);
-      assertPlatformAdmin(session.roles);
-
-      const { key } = req.params;
-      const input = AdminToggleFeatureFlagInputSchema.parse(req.body);
-
-      const existingFlag = (await storage.featureFlags.get(key)) || {
-        key,
-        enabled: false,
-        description: input.description,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      };
-
-      const updated = updateFeatureFlagState(existingFlag, input.enabled, input.description);
-
-      const auditLog = createAdminAuditLog({
-        eventName: 'FEATURE_FLAG_UPDATED',
-        actorId: session.userId,
-        targetId: key,
-        targetType: 'feature_flag',
-        metadata: {
-          key,
-          enabled: updated.enabled,
-          description: updated.description,
-        },
-      });
-      // The flag and its audit row commit together (GAP-006).
-      await persist(
-        { kind: 'featureFlag', value: updated },
-        { kind: 'adminAudit', value: auditLog }
-      );
-
-      return reply.status(200).send({
-        message: 'Feature flag updated successfully.',
-        flag: updated,
-        auditLog,
-      });
-    }
-  );
-
-  // 6. Query admin audit logs (BR-067)
-  app.get(
-    '/api/v1/admin/audit-logs',
-    async (
-      req: FastifyRequest<{
-        Querystring: { actorId?: string; eventName?: string; limit?: string };
-      }>,
-      reply: FastifyReply
-    ) => {
-      const session = extractUser(req);
-      assertPlatformAdmin(session.roles);
-
-      const query = AdminQueryAuditLogsSchema.parse(req.query);
-      const limited = await storage.adminAudit.list(query);
-
-      return reply.status(200).send({
-        logs: limited,
-        total: limited.length,
-      });
-    }
-  );
-
-  // 7. System health & diagnostics (BR-28)
-  app.get('/api/v1/admin/health-diagnostics', async (req: FastifyRequest, reply: FastifyReply) => {
-    const session = extractUser(req);
-    assertPlatformAdmin(session.roles);
-
-    // Measured, not assumed (Phase 1): one live storage round-trip per query.
-    const dbHealth = await storage.health();
-
-    // Database reachability alone cannot prove the queue is processed.
-    // The worker writes its heartbeat only from its actual claim loop.
-    const worker = await storage.workerHeartbeat();
-    const queueOperational = storage.mode === 'pg' && dbHealth.ok && worker.alive;
-
-    const inMaintenance = await systemInMaintenance();
-    const status = computeSystemHealth({
-      dbConnected: dbHealth.ok,
-      queueOperational,
-      inMaintenance,
-    });
-
-    const diagnostics: SystemDiagnostics = {
-      status,
-      database: dbHealth.ok ? 'connected' : 'disconnected',
-      queue: queueOperational ? 'operational' : 'degraded',
-      inMaintenance,
-      uptimeSeconds: Math.floor(process.uptime()),
-      // Phase 1 (users → pg): switch to a COUNT query when users leave the Map.
-      registeredUsersCount: usersById.size,
-      activeJobsCount: await storage.jobs.countActive(),
-      evaluatedAt: new Date().toISOString(),
-    };
-
-    return reply.status(200).send({
-      diagnostics,
-      worker: {
-        alive: worker.alive,
-        lastSeenAt: worker.lastSeenAt,
-        thresholdSeconds: 45,
-      },
-      writerLease: storage.mode === 'pg' ? storage.writerLeaseHealthy() : false,
-      // ADR-015: what survives a restart, stated rather than implied.
-      persistence: {
-        coreLoop: storage.core.durable ? 'postgres' : 'memory (not durable)',
-        durableRouteCount: storage.core.durable ? DURABLE_ROUTES.size : 0,
-        note: storage.core.durable
-          ? 'Routes in durableRouteCount keep their data in PostgreSQL. Any other response ' +
-            'carries x-talentsphere-durability: ephemeral, and what it holds is lost on restart.'
-          : 'STORAGE=memory: nothing is durable.',
-      },
-    });
-  });
-
-  // 8. Toggle maintenance mode
-  app.post('/api/v1/admin/maintenance', async (req: FastifyRequest, reply: FastifyReply) => {
-    const session = extractUser(req);
-    assertPlatformAdmin(session.roles);
-
-    const input = AdminSetMaintenanceModeInputSchema.parse(req.body);
-    const now = new Date().toISOString();
-    const previous = await storage.featureFlags.get(MAINTENANCE_FLAG);
-    const flag = {
-      key: MAINTENANCE_FLAG,
-      enabled: input.inMaintenance,
-      description:
-        'Maintenance mode: writes answer 503 outside admin, sign-in and the Stripe webhook',
-      createdAt: previous?.createdAt ?? now,
-      updatedAt: now,
-    };
-
-    const auditLog = createAdminAuditLog({
-      eventName: 'MAINTENANCE_MODE_TOGGLED',
-      actorId: session.userId,
-      metadata: {
-        inMaintenance: input.inMaintenance,
-        reason: input.reason,
-      },
-    });
-    // The flag and its audit row commit together (GAP-006).
-    await persist({ kind: 'featureFlag', value: flag }, { kind: 'adminAudit', value: auditLog });
-
-    return reply.status(200).send({
-      message: `System maintenance mode ${input.inMaintenance ? 'enabled' : 'disabled'}.`,
-      inMaintenance: input.inMaintenance,
-      auditLog,
-    });
+  registerAdminRoutes(app, {
+    extractUser,
+    persist,
+    dispatchJob,
+    storage,
+    usersById,
+    reactivationProposals,
+    systemInMaintenance,
+    MAINTENANCE_FLAG,
+    ERASED_CREDENTIAL,
   });
 
   // ============================================================================
