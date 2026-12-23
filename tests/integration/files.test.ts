@@ -202,6 +202,7 @@ describe('File uploads without a scanner', () => {
         kind: 'local',
         put: async () => void stored++,
         delete: async () => {},
+        list: async () => [],
         signedGetUrl: () => null,
       },
       scanner: null,

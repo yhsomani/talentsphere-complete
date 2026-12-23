@@ -32,7 +32,7 @@ First alerts to have, all of them possible with what is built:
 - the nightly backup did not report;
 - a log line at level `error`;
 - `node scripts/release-preflight.mjs --mode=operational` fails: heartbeat older than 45 seconds, jobs overdue by five minutes, or jobs failed in the last hour;
-- `scheduled erasure failed; will retry` in the API log;
+- `scheduled erasure failed; will retry`, `restored account not erased again; will retry` or `record of erased accounts not read; will retry` in the API log;
 - a jump in refused sign-ins.
 
 Alerts on payments, AI cost and assessment integrity belong to features that are not in the first release. A cost alert for the host is for the owner to decide.
@@ -41,7 +41,7 @@ Alerts on payments, AI cost and assessment integrity belong to features that are
 
 Built for the Oracle staging host (ADR-025, GAP-101): `deploy/oracle/backup.sh` makes a nightly `age`-encrypted dump, copies it to the object store (`daily/`, and `weekly/` on Sundays; retention by bucket lifecycle, 14 days and 8 weeks) and reports to a healthchecks.io check; `deploy/oracle/systemd/` holds the timer. Targets: RPO 24 hours, RTO 4 hours. With local file storage the same run archives the uploaded files (GAP-209); with `FILE_STORAGE=s3` the bucket needs versioning. Setup steps, the monthly drill (`verify-restore.sh` also checks every file row against the files archive), the full host-loss procedure and the drill log are in [RECOVERY.md](../../deploy/oracle/RECOVERY.md); none has run on the host yet.
 
-There is no point-in-time recovery: up to 24 hours of changes can be lost. An account erased after the dump comes back with a restore, and nothing reports it (GAP-304).
+There is no point-in-time recovery: up to 24 hours of changes can be lost. An account erased after the dump comes back with a restore. The API erases it again when it starts, from the records in file storage, and logs `erased accounts were erased again after a restore` with the number (ADR-024). With `FILE_STORAGE=local`, losing the host also loses the records made since the last backup.
 
 ### Staging go-live checklist (owner, in order)
 
@@ -183,7 +183,7 @@ One list for everything that must be true before real people use the product. It
 | 6 | The virus scanner runs on the real host and a real PDF uploads | Owner | GAP-216 |
 | 7 | The email account and sender domain work, shown with real mailboxes for all three messages | Owner | T-001 |
 | 8 | The first backup and a full restore drill are done and timed | Owner | T-004, RECOVERY.md |
-| 9 | An account erased after a backup stays erased after a restore | Owner decides, team builds | GAP-304 |
+| 9 | An account erased after a backup stays erased after a restore. Built 2026-12-23. To hold after the loss of the host too, set `FILE_STORAGE=s3` | Owner sets it; team tries it in the restore drill | ADR-024 |
 | 10 | Counsel has answered the questions in [SECURITY §14](SECURITY.md#14-privacy) and approved the legal text. The text is published, and the privacy, security and support addresses are read by a person | Owner | T-002 |
 | 11 | Retention is decided for audit, moderation, billing and backup data | Owner | GAP-025, GAP-026, GAP-233 |
 | 12 | An outside monitor and an alert reach a named person | Owner | GAP-104 |
@@ -285,7 +285,7 @@ sockets close after 5 s.
 
 | Variable | Rule |
 | --- | --- |
-| `FILE_STORAGE` | `local` (default) or `s3` |
+| `FILE_STORAGE` | `local` (default) or `s3`. It also holds the records of erased accounts, so use `s3` where losing the host must not lose them (ADR-024). The key needs the right to list the bucket |
 | `FILE_STORAGE_DIR` | Local folder; defaults to a folder in the OS temp directory, which is lost when a container is recreated. Set it to a mounted volume |
 | `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | Required together when `FILE_STORAGE=s3` (Oracle Object Storage per ADR-020); a half-configured set is refused |
 | `CLAMAV_HOST`, `CLAMAV_PORT` (default 3310) | ClamAV daemon. Unset: deployed environments refuse every upload with 503; development and tests store files marked `not_scanned` |

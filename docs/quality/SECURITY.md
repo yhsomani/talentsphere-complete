@@ -4,7 +4,7 @@ This file owns the security controls, the accepted and open risks, and the priva
 
 **What this is not.** It is not a security audit or a release approval. The first table was read from the code on 2026-11-30 and single rows were updated later, with the date where it matters. No outside penetration test has been done. Run the security, PostgreSQL and browser suites on the exact release candidate.
 
-**Open decisions that matter for launch:** GAP-261 (no test checks every ownership rule), GAP-263 (nothing on GitHub enforces checks or review), GAP-291 (403 and 404 differ for some private records), GAP-304 (an erased account can return after a restore) and GAP-305 (moderation leaves no durable audit row). They are in the [gap register](../governance/GAP_REGISTER.md).
+**Open decisions that matter for launch:** GAP-261 (no test checks every ownership rule), GAP-263 (nothing on GitHub enforces checks or review), GAP-291 (403 and 404 differ for some private records), and GAP-305 (moderation leaves no durable audit row). They are in the [gap register](../governance/GAP_REGISTER.md).
 
 ## Controls as built
 
@@ -458,7 +458,7 @@ Stripe is off for the launch (ADR-027). No AI provider is connected, and the AI 
 
 - **How long:** the only limits in code are in [DATABASE](../engineering/DATABASE.md#retention-and-what-remains-after-erasure). Everything else is kept while the account exists. Nothing is decided for audit, moderation, billing and backup data (GAP-025, GAP-026, GAP-233).
 - **Backups:** nightly copies are kept 14 days and weekly ones 8 weeks (ADR-025), so erased data stays in backups longer than the 30 days that ADR-024 promises for an erasure. The notice does not say so.
-- **After a restore,** erased accounts come back (GAP-304).
+- **After a restore,** erased accounts come back and are erased again before the API takes traffic. For that, file storage keeps the id of each erased account and the time (ADR-024). With local file storage, losing the host also loses the records made since the last backup.
 - **Rights:** a copy and a deletion are on the Profile page. Correcting, restricting, objecting, and requests from people without an account are handled by a person ([OPERATIONS §7](OPERATIONS.md#a-privacy-request)).
 - **Withdrawing consent to AI use** (`aiDataUsageConsent`, off by default and shown on no screen) stops the assistant from reading skills at the next question. It removes nothing from earlier conversations, which live in memory only.
 - **The notice is incomplete:** it does not say that moderators can read a reported message, that referees' notes appear in the candidate's export, or how long backups are kept. It also lists skill freshness dates as kept after deletion, although they are deleted.
@@ -474,6 +474,6 @@ Stripe is off for the launch (ADR-027). No AI provider is connected, and the AI 
 7. Are work-email checks and references "background screening" under any law that applies?
 8. Who must be told of a breach, and by when? Is an impact assessment (DPIA) needed before launch, as SSOT §15.9.1 says?
 9. Which accessibility standard must be met and documented?
-10. May audit rows keep the ID of an erased person?
+10. May audit rows, and the record that an account was erased, keep the ID of an erased person?
 11. What does the notice have to say about browser storage and data leaving the country?
 12. Do online-safety laws apply to messages, profiles and job posts (EU Digital Services Act, UK Online Safety Act), and what do they ask of reporting, statements of reasons and appeals?

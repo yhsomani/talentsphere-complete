@@ -28,6 +28,7 @@ class FlakyObjectStore extends LocalDiskObjectStore {
 
 const scanner: MalwareScanner = { name: 'fake', scan: async () => ({ clean: true }) };
 
+/** Uploads only: the store also keeps the record that the account was erased (GAP-304). */
 const filesOnDisk = (): string[] => {
   const found: string[] = [];
   const walk = (d: string) => {
@@ -37,7 +38,7 @@ const filesOnDisk = (): string[] => {
       else found.push(full);
     }
   };
-  walk(dir);
+  walk(path.join(dir, 'files'));
   return found;
 };
 
