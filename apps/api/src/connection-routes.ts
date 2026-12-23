@@ -102,14 +102,11 @@ export function registerConnectionRoutes(app: FastifyInstance, deps: ConnectionR
     await storage.connections.insert(connection);
     connectionsById.set(connection.id, connection);
 
-    // Save for sender
-    userConnections.unshift(connection);
-    connectionsByUserId.set(session.userId, userConnections);
-
-    // Save for recipient
-    const recipientConnections = connectionsByUserId.get(targetUserId) || [];
-    recipientConnections.unshift(connection);
-    connectionsByUserId.set(targetUserId, recipientConnections);
+    // The lists as they are now, not as they were before the store answered:
+    // another request may have changed them meanwhile.
+    for (const userId of [session.userId, targetUserId]) {
+      connectionsByUserId.set(userId, [connection, ...(connectionsByUserId.get(userId) || [])]);
+    }
 
     // Trigger notification to recipient
     const senderProfile = profilesByUserId.get(session.userId);
