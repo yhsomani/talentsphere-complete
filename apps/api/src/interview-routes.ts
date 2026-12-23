@@ -81,6 +81,9 @@ export function registerInterviewRoutes(
     jobsById,
   } = deps;
 
+  const isMemberOf = (userId: string, orgId: string): boolean =>
+    (orgMembershipsByUserId.get(userId) || []).some((m) => m.orgId === orgId);
+
   const interviewQuestionsById = new Map<string, InterviewQuestion>();
   const interviewQuestionsByOrgId = new Map<string, InterviewQuestion[]>();
   const interviewAssessmentsById = new Map<string, InterviewAssessment>();
@@ -215,16 +218,17 @@ export function registerInterviewRoutes(
   // Who may act on an interview assessment. Every route below used to load
   // the assessment by id and act on it for ANY signed-in user — joining as
   // the interviewer, ending it, scoring it, and (through a scorecard) moving
-  // another company's job application. The panel is the hiring org's members,
-  // the assigned interviewer and platform admins; the candidate is the
-  // assessed profile.
+  // another company's job application. The panel is the hiring org's members
+  // who may review candidates, the assigned interviewer for as long as they
+  // are a member, and platform admins; the candidate is the assessed profile.
   function interviewAccess(session: { userId: string; roles: string[] }, a: InterviewAssessment) {
     const profile = profilesByUserId.get(session.userId);
     const isCandidate = profile !== undefined && profile.id === a.candidateProfileId;
-    const isOrgMember = memberMay(session.userId, a.orgId, 'review_candidates');
+    const isReviewer = memberMay(session.userId, a.orgId, 'review_candidates');
+    const isAssignedInterviewer =
+      session.userId === a.interviewerUserId && isMemberOf(session.userId, a.orgId);
     const isPanel =
-      !isCandidate &&
-      (isOrgMember || session.userId === a.interviewerUserId || isPlatformAdmin(session.roles));
+      !isCandidate && (isReviewer || isAssignedInterviewer || isPlatformAdmin(session.roles));
     return { isCandidate, isPanel, isParticipant: isCandidate || isPanel };
   }
 
@@ -271,10 +275,7 @@ export function registerInterviewRoutes(
 
     // The interviewer must belong to the hiring organization: being assigned
     // grants panel access (scoring, ending, private notes).
-    const interviewerIsMember = (orgMembershipsByUserId.get(input.interviewerUserId) || []).some(
-      (m) => m.orgId === input.orgId
-    );
-    if (!interviewerIsMember) {
+    if (!isMemberOf(input.interviewerUserId, input.orgId)) {
       throw new DomainError(
         'VALIDATION_FAILED',
         'The interviewer must be a member of the hiring organization.'

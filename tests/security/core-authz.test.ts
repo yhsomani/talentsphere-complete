@@ -23,7 +23,7 @@ const boot = (overrides: Record<string, string> = {}) =>
 
 async function call(
   app: FastifyInstance,
-  method: 'GET' | 'POST' | 'PATCH',
+  method: 'GET' | 'POST' | 'PATCH' | 'DELETE',
   url: string,
   token?: string,
   payload?: unknown
@@ -465,6 +465,44 @@ describe('SEC: interview assessments are scoped to the hiring team (BR-12, BR-17
       questionIds: [],
     });
     expect(res.status).toBe(422);
+  });
+
+  it("ends an assigned interviewer's access when they leave the hiring organization", async () => {
+    const leaver = await register(app, 'leaver@acme.example', 'recruiter');
+    const added = await call(
+      app,
+      'POST',
+      `/api/v1/organizations/${acme.orgId}/members`,
+      victim.token,
+      { userId: leaver.user.id, role: 'recruiter' }
+    );
+    expect(added.status).toBe(201);
+    const scheduled = await call(app, 'POST', '/api/v1/interviews/assessments', victim.token, {
+      orgId: acme.orgId,
+      candidateProfileId: candidate.profile.id,
+      interviewerUserId: leaver.user.id,
+      title: 'Round with someone who leaves',
+      scheduledAt: new Date(Date.now() + 3_600_000).toISOString(),
+      durationMinutes: 30,
+      questionIds: [questionId],
+    });
+    const base = `/api/v1/interviews/assessments/${scheduled.body.assessment.id}`;
+    expect((await call(app, 'GET', base, leaver.token)).status).toBe(200);
+
+    const removed = await call(
+      app,
+      'DELETE',
+      `/api/v1/organizations/${acme.orgId}/members/${leaver.user.id}`,
+      victim.token
+    );
+    expect(removed.status).toBe(200);
+
+    const attempts = [
+      await call(app, 'GET', base, leaver.token),
+      await call(app, 'GET', `${base}/scorecards`, leaver.token),
+      await call(app, 'POST', `${base}/end`, leaver.token, { resolution: 'cancelled' }),
+    ];
+    expect(attempts.map((a) => a.status)).toEqual([403, 403, 403]);
   });
 
   it('refuses an outsider joining, consenting, running code, ending, scoring or reviewing', async () => {
