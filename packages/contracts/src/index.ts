@@ -1011,7 +1011,7 @@ export const SaveApplicationDraftInputSchema = z.object({
   answers: z.record(z.string(), z.unknown()).default({}),
   attachedEvidenceIds: z.array(z.guid()).default([]),
   stepIndex: z.number().int().min(0).max(50).default(0),
-  // Optimistic concurrency (SSOT M-66): when provided, the save is rejected
+  // Optimistic concurrency (M-66, UI_UX_DESIGN_SYSTEM.md): when provided, the save is rejected
   // with 409 CONFLICT if another writer advanced the draft since this version.
   // Omitting it preserves the original last-write-wins behavior.
   expectedVersion: z.number().int().positive().optional(),

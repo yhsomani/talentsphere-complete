@@ -287,9 +287,9 @@ Erasure also deletes `invoices` and `billing_events`; whether accounting law all
 Requirements remain: explicit constraints, UTC timestamps, integer minor units
 and currency, auditable lifecycle, concurrency policy, and corrections preserving
 evidence lineage. The current evidence code mutates state; do not equate these
-requirements with an implemented append-only version/event system. The original table
-plan and policy generator in [SSOT](../SSOT.md) §14.4 to §14.6 were not built that
-way; the 118 tables below are the model.
+requirements with an implemented append-only version/event system. The table plan and
+policy generator that SSOT once held (§14.4 to §14.6) were not built that way; the
+118 tables below are the model.
 
 ## Local migrations and hosted Supabase
 

@@ -2166,7 +2166,7 @@ This pass read the full report and mapped its major claim groups to current targ
 
 Doc ID: TRC-16 | Status: Historical audit-to-manifest pointer map; content review incomplete | Date: 2026-10-25
 
-**Source:** [`docs/reports/AUDIT_EVIDENCE_2026-10-21.md`](../../reports/AUDIT_EVIDENCE_2026-10-21.md), `/documentationCrossCheck`. The source JSON remains unchanged; its SHA-256 is `5a851fdce1ceeac241133f3116efa2710f5d6dfb7c3c056abfad4141d8eff2a8`.
+**Source:** `docs/reports/AUDIT_EVIDENCE_2026-10-21.md`, `/documentationCrossCheck`. The source JSON remains unchanged; its SHA-256 is `5a851fdce1ceeac241133f3116efa2710f5d6dfb7c3c056abfad4141d8eff2a8`.
 
 The [CSV](28_TRACEABILITY_AND_COVERAGE.md#audit_documentation_crosscheckcsv) maps the 46 scanned-document records to their exact manifest DOC IDs and preserves the audit's category, disposition, link-scan flag, semantic-acceptance flag, and whether each path appears in the 24-item changed-since-snapshot list. It also records the two historical missing-deliverable paths, both still absent in the current checkout.
 
@@ -2191,7 +2191,7 @@ The audit says its local link scan checked file targets, not heading anchors or 
 
 Doc ID: TRC-13 | Status: Historical external-record pointer map; owner review required | Date: 2026-10-25
 
-**Source:** [`docs/reports/AUDIT_EVIDENCE_2026-10-21.md`](../../reports/AUDIT_EVIDENCE_2026-10-21.md), `/remote`. The source JSON remains unchanged; its SHA-256 is `5a851fdce1ceeac241133f3116efa2710f5d6dfb7c3c056abfad4141d8eff2a8`.
+**Source:** `docs/reports/AUDIT_EVIDENCE_2026-10-21.md`, `/remote`. The source JSON remains unchanged; its SHA-256 is `5a851fdce1ceeac241133f3116efa2710f5d6dfb7c3c056abfad4141d8eff2a8`.
 
 The [CSV](28_TRACEABILITY_AND_COVERAGE.md#audit_external_issue_evidence_crosswalkcsv) maps 9 pull-request snapshots, 7 issue snapshots, and all 17 issue comments to their JSON pointers (EVD-002022 through EVD-002054). It retains PR titles, recorded merge metadata, issue/comment URLs, snapshot states, and exact comment bodies with body hashes. Candidate destinations are the open-decision and review registers; no issue-to-OPEN/ADR mapping is asserted.
 
@@ -2216,7 +2216,7 @@ All state values are from the 2026-10-21 audit snapshot. Current GitHub status, 
 
 Doc ID: TRC-15 | Status: Inventory identity comparison; content review incomplete | Date: 2026-10-25
 
-**Source:** [`docs/reports/AUDIT_EVIDENCE_2026-10-21.md`](../../reports/AUDIT_EVIDENCE_2026-10-21.md), `/inventory` (684 entries). The source JSON remains unchanged; its SHA-256 is `5a851fdce1ceeac241133f3116efa2710f5d6dfb7c3c056abfad4141d8eff2a8`.
+**Source:** `docs/reports/AUDIT_EVIDENCE_2026-10-21.md`, `/inventory` (684 entries). The source JSON remains unchanged; its SHA-256 is `5a851fdce1ceeac241133f3116efa2710f5d6dfb7c3c056abfad4141d8eff2a8`.
 
 The [CSV](28_TRACEABILITY_AND_COVERAGE_PART2.md#audit_inventory_evidence_crosswalkcsv) assigns EVD-002329 through EVD-003012 and records each path, historical hash, current hash, current presence, and original coverage label. The read-only comparison found 573 matching hashes, 108 different hashes, and 3 missing paths.
 
@@ -2241,7 +2241,7 @@ The source calls every entry “Inventoried; not necessarily inspected.” The c
 
 Doc ID: TRC-10 | Status: Historical evidence pointer map; owner review required | Date: 2026-10-25
 
-**Source:** [`docs/reports/AUDIT_EVIDENCE_2026-10-21.md`](../../reports/AUDIT_EVIDENCE_2026-10-21.md), `/migrations` (51 records). The source JSON remains unchanged; its SHA-256 is `5a851fdce1ceeac241133f3116efa2710f5d6dfb7c3c056abfad4141d8eff2a8`.
+**Source:** `docs/reports/AUDIT_EVIDENCE_2026-10-21.md`, `/migrations` (51 records). The source JSON remains unchanged; its SHA-256 is `5a851fdce1ceeac241133f3116efa2710f5d6dfb7c3c056abfad4141d8eff2a8`.
 
 The companion [CSV](28_TRACEABILITY_AND_COVERAGE_PART2.md#audit_migration_evidence_crosswalkcsv) gives each record a stable evidence ID (EVD-000797 through EVD-000847), source JSON pointer, recorded migration hash, current checkout hash, table names, recorded applied state, and candidate links to the target migration and physical-design documents.
 
@@ -2274,7 +2274,7 @@ This verifies only the historical file identity against the current checkout. A 
 
 Doc ID: TRC-12 | Status: Historical probe pointer map; verification review required | Date: 2026-10-25
 
-**Source:** [`docs/reports/AUDIT_EVIDENCE_2026-10-21.md`](../../reports/AUDIT_EVIDENCE_2026-10-21.md), `/probes`. The source JSON remains unchanged; its SHA-256 is `5a851fdce1ceeac241133f3116efa2710f5d6dfb7c3c056abfad4141d8eff2a8`.
+**Source:** `docs/reports/AUDIT_EVIDENCE_2026-10-21.md`, `/probes`. The source JSON remains unchanged; its SHA-256 is `5a851fdce1ceeac241133f3116efa2710f5d6dfb7c3c056abfad4141d8eff2a8`.
 
 The [CSV](28_TRACEABILITY_AND_COVERAGE_PART2.md#audit_probe_evidence_crosswalkcsv) preserves both probe records as EVD-002020 and EVD-002021, including method, result, and recorded limits.
 
@@ -2302,7 +2302,7 @@ These are dated audit records, not current tests. No probe was rerun; the test s
 
 Doc ID: TRC-14 | Status: Historical route pointer map; semantic review required | Date: 2026-10-25
 
-**Source:** [`docs/reports/AUDIT_EVIDENCE_2026-10-21.md`](../../reports/AUDIT_EVIDENCE_2026-10-21.md), `/routes`. The source JSON remains unchanged; its SHA-256 is `5a851fdce1ceeac241133f3116efa2710f5d6dfb7c3c056abfad4141d8eff2a8`.
+**Source:** `docs/reports/AUDIT_EVIDENCE_2026-10-21.md`, `/routes`. The source JSON remains unchanged; its SHA-256 is `5a851fdce1ceeac241133f3116efa2710f5d6dfb7c3c056abfad4141d8eff2a8`.
 
 The [CSV](28_TRACEABILITY_AND_COVERAGE_PART2.md#audit_route_evidence_crosswalkcsv) links all 274 route records (EVD-002055 through EVD-002328) to the exact method/path entry in the 278-row observed API inventory. The recorded durability totals are 70 `registered durable (PG mode)`, 201 `ephemeral header`, and 3 `stateless`.
 
@@ -2327,7 +2327,7 @@ All 274 method/path keys match one inventory row. Four inventory rows have no co
 
 Doc ID: TRC-11 | Status: Historical test-record pointer map; owner review required | Date: 2026-10-25
 
-**Source:** [`docs/reports/AUDIT_EVIDENCE_2026-10-21.md`](../../reports/AUDIT_EVIDENCE_2026-10-21.md), `/tests`. The source JSON remains unchanged; its SHA-256 is `5a851fdce1ceeac241133f3116efa2710f5d6dfb7c3c056abfad4141d8eff2a8`.
+**Source:** `docs/reports/AUDIT_EVIDENCE_2026-10-21.md`, `/tests`. The source JSON remains unchanged; its SHA-256 is `5a851fdce1ceeac241133f3116efa2710f5d6dfb7c3c056abfad4141d8eff2a8`.
 
 The [CSV](28_TRACEABILITY_AND_COVERAGE_PART3.md#audit_test_evidence_crosswalkcsv) preserves all 1,172 recorded assertion names and statuses from 115 files as individual JSON-pointer rows (EVD-000848 through EVD-002019). It includes the recorded file status, feature IDs parsed from test names as candidate labels, and whether each historical path currently exists. Four assertion rows point to the one absent path, `tests/unit/transactional-mail.test.ts`.
 

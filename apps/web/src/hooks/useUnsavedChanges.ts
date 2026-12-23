@@ -4,7 +4,7 @@ const QUESTION = 'Leave this page? What you typed has not been saved.';
 
 /**
  * While `dirty`, asks before a reload, a closed tab or a followed link throws
- * typed input away (SSOT M-56). The browser's Back button is not covered:
+ * typed input away (M-56, UI_UX_DESIGN_SYSTEM.md). The browser's Back button is not covered:
  * the app's router cannot block it.
  */
 export function useUnsavedChanges(dirty: boolean) {

@@ -4,7 +4,7 @@ import { buildApp } from '../../apps/api/src/server.js';
 import { PARKED_ROUTES } from '../../apps/api/src/parked.js';
 import { createSessionToken, PARKED_FEATURES } from '../../packages/domain/src/index.js';
 
-// Parked features (TPD-04, docs/product/TRANSFORMATION_PLAN.md §4.3). Deployed
+// Parked features (TPD-04, docs/product/PRD.md §8). Deployed
 // defaults are covered by isParkedFeatureEnabled in tests/unit/admin-domain.test.ts;
 // a deployed buildApp refuses memory storage, so this suite runs as NODE_ENV=test.
 describe('Parked features (TPD-04)', () => {

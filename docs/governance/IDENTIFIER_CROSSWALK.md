@@ -1,167 +1,77 @@
-# Identifier crosswalk and source qualification
+# Identifier crosswalk
 
-> **Status: DRAFT INVENTORY — not an owner-approved renumbering or namespace decision.**
-> **Inventory baseline:** `main` at `96b5308620e417df97b28b84422935b516c94899`, inspected 2026-12-13.
-> **Purpose:** identify the existing IDs, their canonical source, and collisions so references can be interpreted without changing their meaning.
+Which document owns each identifier, how many exist, and where two series share a number. `scripts/docs_governance.py` checks the counts here against the owning documents.
 
 ## 1. Rules
 
-1. An identifier is unique only within its declared source family unless the owner has explicitly approved a global namespace.
-2. This file is an inventory and citation crosswalk. It does not own feature, business-rule, journey, decision, gap, requirement, implementation, or verification content.
-3. Do not rename, zero-pad, merge, alias, reuse, or allocate identifiers as a documentation cleanup.
-4. A colliding ID must be cited with its source, for example `SSOT ADR-001`, `ARCHITECTURE ADR-001`, `SSOT GAP-001`, or `GAP_REGISTER GAP-001`.
-5. A matching number is not evidence that two rows describe the same concept. Semantic mapping requires source comparison and owner approval.
-6. Target-blueprint identifiers remain proposal identifiers. They are not silently mapped to the active canonical registers.
+1. An identifier is unique only inside its own series. The same number in two series never means the same thing.
+2. When two series share a number, name the source: `SSOT ADR-001`, `ARCHITECTURE ADR-001`, `SSOT GAP-001`.
+3. Never rename, pad, merge, alias or reuse an identifier. Tests, applied migrations and old commits cite them.
+4. The owner's row decides the meaning. This file only counts and points.
 
-## 2. Current canonical identity owners
+## 2. Series and owners
 
-Counts and ranges below were recomputed from the register rows at the inventory baseline, not copied from historical report counts.
-
-| ID family | Canonical owner | Verified inventory | Identity rule |
+| Series | Owner | Rows | Note |
 | --- | --- | ---: | --- |
-| `F-*` | [FEATURE_REGISTRY.md](../registries/FEATURE_REGISTRY.md) | 173 rows: `F-01` through `F-173` | This is the canonical feature identity and dependency register. Keep it distinct from target-blueprint `FEAT-*` IDs. |
-| `BR-*` | [BUSINESS_RULE_REGISTRY.md](../registries/BUSINESS_RULE_REGISTRY.md) | 248 rows: table labels `BR-01` through `BR-35`, then `BR-036` through `BR-248` | Preserve the recorded spelling. The prose says `BR-001` through `BR-248`, while the first 35 table labels use two digits; see governance conflict C-9. Do not normalize without an owner decision. |
-| `MIG-*` | [BUSINESS_RULE_REGISTRY.md](../registries/BUSINESS_RULE_REGISTRY.md) | 8 rows: `MIG-01` through `MIG-08` | Separate migration-rule family; not part of the 248 BR rows. |
-| `J-*` | [JOURNEY_REGISTRY.md](../experience/JOURNEY_REGISTRY.md) | 28 rows: `J-01` through `J-28` | Canonical target-journey identities. A journey row is not proof that its terminal outcome is implemented or verified. |
-| SSOT `ADR-*` | [SSOT.md](../SSOT.md), §12.12 | 13 records: `ADR-001` through `ADR-013` | Intended architecture decisions in the SSOT. Cite with the `SSOT` source qualifier. |
-| As-built `ADR-*` | [DECISIONS.md](../engineering/DECISIONS.md#early-decisions-adr-001-to-adr-013) | 11 records: `ADR-001` through `ADR-011` | Implemented-architecture decisions, closed series. Cite with the `ARCHITECTURE` source qualifier. |
-| Detailed decision records | [DECISIONS.md](../engineering/DECISIONS.md) | `ADR-015` through `ADR-052` | Full decision text and status live here. `ADR-014` remains explicitly unassigned. ADR-049 is recorded as accepted by the owner in the current source; ADR-050 records the 2026-12-22 frontend rebuild; ADR-051 records the approved first release; ADR-052 records the restyle from the owner’s reference design; ADR-053 is the next free number. |
+| `F-*` | [FEATURE_REGISTRY](../registries/FEATURE_REGISTRY.md) | 173 rows: `F-01` to `F-173` | Features. Blueprint `FEAT-*` numbers are not these |
+| `AC-*` | [FEATURE_REGISTRY](../registries/FEATURE_REGISTRY.md#first-release-acceptance-criteria-21-features) | `AC-<feature>-<n>` for 21 features | Acceptance criteria of the first release |
+| `BR-*` | [BUSINESS_RULE_REGISTRY](../registries/BUSINESS_RULE_REGISTRY.md) | 248 rows: `BR-01` to `BR-35`, then `BR-036` to `BR-248` | The first 35 are written with two digits; cite them that way |
+| `MIG-*` | [BUSINESS_RULE_REGISTRY](../registries/BUSINESS_RULE_REGISTRY.md) | 8 rows: `MIG-01` to `MIG-08` | Not part of the 248 |
+| `J-*` | [JOURNEY_REGISTRY](../experience/JOURNEY_REGISTRY.md) | 28 rows: `J-01` to `J-28` | A row does not prove that the journey is built |
+| `SSOT ADR-*` | [DECISIONS](../engineering/DECISIONS.md#early-decisions-adr-001-to-adr-013) | 13 rows: `ADR-001` to `ADR-013` | Early intent decisions |
+| `ARCHITECTURE ADR-*` | [DECISIONS](../engineering/DECISIONS.md#early-decisions-adr-001-to-adr-013) | 11 rows: `ADR-001` to `ADR-011` | Early as-built decisions, closed series |
+| `WF-*`, `WIT-*` | [SSOT §10](../SSOT.md#10-journeys-workflows-state-machines--business-rules) | 66 and 25 rows | Workflows and their integrity traces |
+| `OD-*` (two digits) | [SSOT §24.5](../SSOT.md#245-complete-od-register-od-01od-53) | 53 rows: `OD-01` to `OD-53` | Open decisions of the first plan |
+| `SCI-*`, `CON-*`, `HDN-*`, `PROD-*`, `DOR-*`, `D-*`, `ARCH-*` | [History copy](../history/consolidated-2026-12/SSOT_MOVED_SECTIONS.md#from-ssotmd-id-lists-2026-12-23) | Closed series | Early targets. Kept so that a citation can be read |
+| `ADR-*` from 015 | [DECISIONS](../engineering/DECISIONS.md) | `ADR-015` to `ADR-052` | The next free number is `ADR-053`; 014 is unassigned |
+| `TPD-*` | [DECISIONS](../engineering/DECISIONS.md#product-decisions-tpd-01-to-tpd-11) | 11 rows: `TPD-01` to `TPD-11` | Closed series; new decisions are ADRs |
+| `GAP-*` | [GAP_REGISTER](GAP_REGISTER.md) and, once closed, [CLOSED_WORK](../history/CLOSED_WORK.md#1-closed-gaps) | See section 4 | |
+| `T-*` | [IMPLEMENTATION_TRACKER](IMPLEMENTATION_TRACKER.md) and, once finished, [CLOSED_WORK](../history/CLOSED_WORK.md#2-finished-tasks) | 109 rows: `T-001` to `T-109` | Work items |
+| `R-*` | [GAP_REGISTER §3](GAP_REGISTER.md#3-roadmap) and [CLOSED_WORK §3](../history/CLOSED_WORK.md#3-finished-roadmap-steps) | 54 rows between `R-01` and `R-83` | Engineering steps |
+| `C-*` | [GAP_REGISTER §4](GAP_REGISTER.md#4-open-conflicts) and [CLOSED_WORK §4](../history/CLOSED_WORK.md#4-settled-document-conflicts) | 27 rows: `C-1` to `C-28`, without `C-19` | Conflicts between documents. Older classes C1 to C7 are written without a hyphen |
+| `CF-*` | Open rows in GAP_REGISTER §4. All of 01 to 30 are in the [2026-10-23 register](../history/consolidated-2026-12/system-model/03-conflicts-conditions-audit.md), 31 to 45 in the [route record](../history/consolidated-2026-12/system-model/06-route-authorization.md) | `CF-01` to `CF-45`, without 08 and 09 | Conflicts between code and documents |
 
-## 3. ADR collision map
+Proposed blueprint numbers (`CAP-*`, `FEAT-*`, `BR-T*`, `INV-T*`, `ADR-T*`, `SM-*`, `OPEN-*`, `REVW-*`, `OD-<module>-*`, `DEC-*`) belong to documents that were never approved. Do not match them to the series above.
 
-The following identifiers have different meanings in the SSOT intent register and the as-built architecture register:
+## 3. ADR numbers used twice
 
-`ADR-001` through `ADR-011` — 11 numeric collisions.
+`ADR-001` to `ADR-011` exist in both early series with different meanings. For example, `SSOT ADR-001` is about Supabase Auth and `ARCHITECTURE ADR-001` is about the Fastify modular monolith. `ADR-012` and `ADR-013` exist only in the SSOT series. Always write the source name for these numbers.
 
-| Source-qualified identifier | Owner | Meaning |
-| --- | --- | --- |
-| `SSOT ADR-001` … `SSOT ADR-011` | `docs/SSOT.md` | Intended-architecture decisions. |
-| `ARCHITECTURE ADR-001` … `ARCHITECTURE ADR-011` | `docs/engineering/DECISIONS.md` | Decisions about the implemented architecture. |
-| `ADR-012` … `ADR-013` | `docs/SSOT.md` | Additional SSOT intent decisions; no same-numbered original as-built register entry. |
-| `ADR-015` … `ADR-052` | `docs/engineering/DECISIONS.md` | Detailed records, each with its own status; the current file records ADR-049 as accepted by the owner and ADR-050 as built at the owner’s request and ADR-051 as accepted by the owner, and ADR-052 as built at the owner’s request. |
+## 4. GAP numbers used twice
 
-The two early ADR ranges are not aliases. For example, SSOT ADR-001 concerns Supabase Auth as the initial identity/session authority; ARCHITECTURE ADR-001 concerns the Fastify modular monolith. Source-qualified identifiers are the permanent rule (C-13, closed 2026-12-23). Do not use bare `ADR-001` in new cross-document prose.
-
-## 4. GAP collision map
-
-The two canonical row inventories are:
-
-| Source-qualified family | Verified row IDs | Count |
+| Series | Row IDs | Count |
 | --- | --- | ---: |
 | `SSOT GAP-*` | `GAP-001` through `GAP-038` | 38 |
-| `GAP_REGISTER GAP-*` | `GAP-001`–`GAP-014`, `GAP-020`–`GAP-030`, `GAP-040`–`GAP-046`, `GAP-050`–`GAP-055`, `GAP-060`–`GAP-067`, `GAP-070`–`GAP-072`, `GAP-080`–`GAP-085`, `GAP-090`–`GAP-091`, `GAP-100`–`GAP-104`, `GAP-110`–`GAP-113`, `GAP-200`–`GAP-318` | 185 |
+| `GAP_REGISTER GAP-*` | `GAP-001`–`GAP-014`, `GAP-020`–`GAP-030`, `GAP-040`–`GAP-046`, `GAP-050`–`GAP-055`, `GAP-060`–`GAP-067`, `GAP-070`–`GAP-072`, `GAP-080`–`GAP-085`, `GAP-090`–`GAP-091`, `GAP-100`–`GAP-104`, `GAP-110`–`GAP-113`, `GAP-200`–`GAP-320` | 187 |
 
-There are **25 exact numeric overlaps** between the two row inventories:
+There are 25 exact numeric overlaps: `GAP-001` to `GAP-014` and `GAP-020` to `GAP-030`. The SSOT series is closed; its rows are in the [history copy](../history/consolidated-2026-12/SSOT_MOVED_SECTIONS.md#from-ssotmd-id-lists-2026-12-23). Only it has `GAP-015` to `GAP-019` and `GAP-031` to `GAP-038`. Outside SSOT, a bare `GAP-nnn` means the register; the SSOT series is written `SSOT GAP-nnn`.
 
-- `GAP-001` through `GAP-014` (14 IDs).
-- `GAP-020` through `GAP-030` (11 IDs).
+## 5. Feature dependencies
 
-The SSOT-only row IDs are `GAP-015` through `GAP-019` and `GAP-031` through `GAP-038`. The governance register's other listed ranges have no same-numbered SSOT row.
+Measured by `scripts/docs_governance.py` over the Depends column of the feature registry:
 
-A matching number does not map one gap to the other. Keep the existing citation convention while C-23 remains open:
+- one cycle, `F-45 → F-115 → F-45`;
+- 24 dependency/phase inversions: a feature is planned in an earlier phase than something it depends on. Five more edges touch a feature with two phases and cannot be ordered (`F-11 → F-12`, `F-44 → F-11`, `F-64 → F-12`, `F-65 → F-64`, `F-80 → F-12`).
 
-- Inside the SSOT, cite `SSOT GAP-nnn`.
-- Outside the SSOT, bare `GAP-nnn` means the row owned by [GAP_REGISTER.md](GAP_REGISTER.md).
-- When clarity matters in a crosswalk or audit, write `GAP_REGISTER GAP-nnn` explicitly.
+The phases are historical and no longer decide the order of work ([PRD §8](../product/PRD.md#8-ga-scope) does), so nothing was changed. Fix the cycle before using the column to plan F-45 or F-115.
 
-Do not create `GAP-REPO-*` or `GAP-REQ-*` aliases unless the owner approves a migration and its complete reference map.
-
-## 5. Proposed target-blueprint identifiers
-
-The SSOT's V61-30 records separate target-blueprint families including `CAP-*`, `FEAT-*`, `BR-T*`, `INV-T*`, `ADR-T*`, `SM-*`, `OPEN-*`, and `REVW-*`. Their candidate crosswalks are explicitly awaiting owner approval. The blueprint remains unratified.
-
-These identifiers must not be merged with or substituted for the current `F-*`, `BR-*`, SSOT `ADR-*`, or as-built `ADR-*` families. Their complete target-side inventory and semantic mapping are outside this legacy active-register inventory until the owner authorizes blueprint reconciliation.
-
-## 6. Identifier proposals not adopted
-
-The following prefixes from the proposed governance package are **not adopted by this inventory**: `DOC-CONTROL-*`, `ADR-CUR-*`, `ADR-PROD-*`, `ADR-TGT-*`, `GAP-REPO-*`, `GAP-REQ-*`, `FR-*`, `AC-*`, `TEST-*`, and `RISK-*`.
-
-The current canonical set does not establish a single approved global allocation owner for those families. Requirements, acceptance criteria, tests, and risks must continue to use their existing source references until a specific owner and migration policy are approved. Do not create `ids.json`, `legacy-map.json`, or duplicate feature/status JSON registries as substitutes for the current owners.
-
-## 7. Verification snapshot and limits
-
-At the inventory baseline:
-
-- Feature register: 173 unique feature rows; all dependency references resolve to a feature ID.
-- Feature dependency graph: one cycle, `F-45 → F-115 → F-45`.
-- Feature phase-order scan: 24 dependency/phase inversions remain when prerequisites are compared with the dependent feature's earliest declared phase. Phase metadata is not uniform: five bounded ranges (`Ph2–3` etc.), four slash-multi labels (`Ph1/2` or `Ph1/Ph4`), five open-ended labels (`PhN+`), and two missing phase values (`F-38`, `F-39`). Five dependency edges touch slash-multi labels and are reported as ambiguous rather than assigned an inferred order: `F-11 → F-12`, `F-44 → F-11`, `F-64 → F-12`, `F-65 → F-64`, and `F-80 → F-12`. No phase or dependency has been changed by this inventory.
-- Business-rule register: 248 unique rows; first 35 use two-digit labels and the rest use three-digit labels.
-- Journey register: 28 unique rows.
-- SSOT gap rows: 38. Governance gap rows: 185. Exact overlapping IDs: 25.
-- ADR identities: SSOT `ADR-001..013`; as-built `ADR-001..011`; detailed decisions `ADR-015..052`; `ADR-014` remains unassigned and `ADR-053` is the next free number.
+## 6. Numbers that have no row
 
 ### 7.1 Unallocated numbers and neighbouring series (2026-12-14)
 
-Read-only enumeration at `3bf6b67`; nothing was renumbered or aliased. A number with no row is unallocated or retired and **must not be reused**; the repository does not record why each is empty.
+A number without a row was never used or was withdrawn. It must not be used now.
 
-| Series (owner) | Rows | Observed range | Numbers with no row | Note |
-| --- | --- | --- | --- | --- |
-| `GAP-nnn` ([`GAP_REGISTER.md`](GAP_REGISTER.md)) | 185 | 001–318 | 133: 15–19, 31–39, 47–49, 56–59, 68–69, 73–79, 86–89, 92–99, 105–109, 114–199 | `GAP-038` is cited but has no row. `git log -S` finds no row for `GAP-114` in any commit. |
-| `T-nnn` ([`IMPLEMENTATION_TRACKER.md`](IMPLEMENTATION_TRACKER.md)) | 109 | 001–109 | none | No duplicate rows; every `T-nnn` cited in active documents resolves. |
-| `C-n` ([`GOVERNANCE.md`](GOVERNANCE.md)) | 26 (22 until 2026-12-22) | C-1–C-27 | C-19 | Documentation conflicts. |
-| `CF-nn` ([`03-conflicts-conditions-audit.md`](../history/consolidated-2026-12/system-model/03-conflicts-conditions-audit.md)) | 28 | CF-01–CF-30 | CF-08, CF-09 | A separate series from `C-n`: code-versus-document conflicts. CF-01 to CF-07 resolved, CF-10 to CF-30 open. Since 2026-12-22 the rows still open are also listed in [`GOVERNANCE.md`](GOVERNANCE.md#code-versus-document-conflicts-still-open-cf-nn). |
-| `ADR-nnn` as-built register | see §3 | ADR-001–ADR-011, 015–049 | ADR-012 to ADR-014 | SSOT uses 012 and 013; 014 is unassigned. |
+| Series | Numbers without a row |
+| --- | --- |
+| `GAP-*` (register, 001 to 320) | 133: 15–19, 31–39, 47–49, 56–59, 68–69, 73–79, 86–89, 92–99, 105–109, 114–199. The older series in SSOT uses 15–19 and 31–38 |
+| `C-*` | C-19 |
+| `CF-*` | CF-08, CF-09 |
+| `ADR-*` | ADR-014 |
 
-No active document cites an `F-` number above 173 or a `GAP-`, `T-` or `F-` ID without a row (SSOT, archive, history and blueprint excluded).
+### Audit numbers in code comments
 
-This is a documentation inventory, not a verification of application behavior, requirement completeness, gap closure, test coverage, blueprint ratification, or release readiness. The dependency findings require owner disposition before the graph can be treated as valid for sequencing.
+`SEC-01` to `SEC-11`, `TS-004` to `TS-006` ("external audit"), `M-1` to `M-3`, `REV-*`, `K-*`, `AMD-*` and `Q1-*` are findings of audits from October 2026. The reports are no longer in the repository, and the comment beside each number says what was found. Do not give these numbers to anything new. The planned work items `TS-01` to `TS-13` (two digits) are another series, from the [transformation plan](../history/consolidated-2026-12/TRANSFORMATION_PLAN.md).
 
-## 8. Existing generated traceability inventory
+## 7. Known wrong citation
 
-The existing generated TRACEABILITY_MATRIX.csv (removed 2026-12-21) is a technical association view, not a requirements/acceptance register. At the inventory baseline it contains:
-
-- 305 data rows and these columns: `journey_ids`, `feature_id`, `screen_ids`, `component_ids`, `interaction_ids`, `api_id`, `api`, `rule_ids`, `service_ids`, `db_ids`, `test_ids`, `status`, `confidence`, and `durability`.
-- 3,787 identifier references across the ID-bearing columns. Each reference resolves to one of the 9,497 unique IDs in ID_LEDGER.json (removed 2026-12-21), and the ID prefix agrees with its column type.
-- No functional-requirement (`FR-*`) or acceptance-criterion (`AC-*`) columns or IDs. The matrix therefore cannot prove requirement-to-criterion coverage or that a linked test asserts a criterion.
-- Execution evidence in EXECUTION_RESULTS.json (removed 2026-12-21) was tied to `dd1a8cb9c84b5f411b0fed4879617fe42a18b99d` (2026-12-21; earlier snapshots `e2fac96` on 2026-12-09 and `05ef130` on 2026-12-17). It is a dated measurement of that commit, not a pass on any later source revision.
-
-The graph generator's evidence convention creates implementation/test links when source files cite documented `F-*`, `J-*` or `BR-*` IDs. This is useful technical linkage, but it is not semantic proof that every relevant behavior or acceptance criterion is covered. A generated relation must never be promoted to criterion-level `ASSERTION_VERIFIED` without evidence that the test asserts the criterion on the exact source revision.
-
-This inventory is a reproducibility check only. Do not add requirement/acceptance columns to the frozen snapshot CSV. A future source model for atomic requirements and acceptance criteria requires a documented owner decision and a hand-maintained document (no generator; GOVERNANCE.md §2) in a separate engineering scope.
-
-## 9. Change control
-
-Update this crosswalk only when a canonical source register changes. Record the exact source commit, recompute each affected source set and overlap, preserve prior IDs, and review the diff against the owning documents. A count change is a signal to reconcile, not permission to rename or delete an identifier.
-
-## 10. Findings carried from the identifier integrity report
-
-Moved here on 2026-12-22 from `IDENTIFIER_INTEGRITY.md` (measured at `74efbe99`, 2026-12-18); the full report is preserved in [the history copy](../history/consolidated-2026-12/IDENTIFIER_INTEGRITY.md). Nothing here was re-measured.
-
-### 3.4 Migration 00027 references business-rule IDs beyond the canonical register
-
-At repository commit `3ab8c610e04c69d306cbb31de36ad28c9177aef0` (2026-12-18), `supabase/migrations/00027_reputation_engine_schema.sql` labels the migration `F-144, S-03, BR-247..BR-254`. The test `tests/unit/database-migrations.test.ts` repeats that range.
-
-The canonical `BUSINESS_RULE_REGISTRY.md` currently ends at `BR-248`. Its last two definitions are:
-- `BR-247`: graduated students retain alumni status.
-- `BR-248`: alumni networks are public or private by institution choice.
-
-Those definitions do not, on their face, establish the semantic mapping for a multi-context reputation engine. No mapping from the migration to BR-247/248 or to additional rule records is asserted here.
-
-The full repository CI run on merge commit `3ab8c610` reported `tests/unit/registry-id-tags.test.ts` failing because it found `BR-254` in `tests/unit/database-migrations.test.ts`. The test scans TypeScript/TSX files under `apps`, `packages` and `tests`; its ID regex sees the endpoints `BR-247` and `BR-254` in the range notation, not an expanded set of six rule records. The SQL migration header is not scanned by that test. This is a real traceability defect, but it does not prove that six additional business rules exist or that BR-247/248 are the intended rules.
-
-**Classification: REQUIRES_OWNER_DECISION / UNVERIFIED semantic mapping.** The canonical registry does not define BR-249 through BR-254. Do not invent rule text, extend the registry by inference, or silently remove the migration's range. Determine whether the migration annotation should reference existing rules, whether separate approved rules are missing, or whether the source/test range notation is stale. Then update the canonical rule owner, migration annotation, test annotation and crosswalk together with evidence.
-
-### Validation and traceability limits
-
-Existing validation:
-- scripts/docs_governance.py checks selected canonical inventories, expected membership, known source-qualified collisions, selected references and feature dependency structure.
-- scripts/tests/test_docs_governance.py tests the parsers and graph checks.
-- .github/workflows/docs-governance.yml runs those checks on configured documentation changes.
-
-Known limits:
-- These checks do not prove every identifier mention throughout every document resolves semantically.
-- Repeated mentions of an ID are not duplicate records.
-- Matching numeric suffixes across sources are not automatically duplicates.
-- The validator does not perform semantic duplicate-definition review.
-- A feature ID linked to a file, route or test does not prove acceptance criteria are covered.
-- Graph validation cannot decide whether a product dependency or lifecycle policy is correct.
-
-### Required next verification
-
-1. Run the existing governance unit tests and scripts/docs_governance.py on the exact remediation branch head.
-2. Compare its output with the reported 173 / 248 / 28 inventories and recorded collision map.
-3. If a count or membership differs, inspect the changed canonical register and update its owner, crosswalk and validator together; do not force the old expected count.
-4. Recheck the feature graph. Keep any new cycle or phase inversion visible for owner review.
-5. Re-run link and identifier reference checks after every register migration.
-6. Require explicit owner approval for any namespace, renumbering, alias, merge or retirement decision.
-
+The header of the applied migration `supabase/migrations/00027_reputation_engine_schema.sql` cites `BR-247..BR-254`. Rules 249 to 254 do not exist, and BR-247 and BR-248 are about alumni, not reputation. The file cannot change (migrations are checksummed). Do not add rules to match it.

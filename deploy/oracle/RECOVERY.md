@@ -38,6 +38,10 @@ Run this as the first drill on a spare VM, timing each step, and then once a qua
 
 What a restore brings back: accounts, the career loop, every durable store, the queue and uploaded files. What it does not: in-memory modules (parked when deployed, ADR-042) and sessions revoked after the dump. An account erased after the dump comes back with its data. The hourly sweep (ADR-044) erases it again only if the erasure request was already open when the dump was made. An account that was deleted at once from the Profile page, or requested after the dump, stays restored, and nothing reports it (GAP-304). Until that gap is closed, do not reopen a restored system to people before you have erased those accounts again by hand, from a list kept outside the database.
 
+No step compares the restored data with other systems. Before Stripe billing is ever switched on, add one that compares subscriptions with Stripe; after a restore today, only Brevo can hold newer facts (mails already sent).
+
+Practise changing the secrets twice a year as well (`TOKEN_SECRET`, database passwords, provider keys, the backup key). Changing `TOKEN_SECRET` signs everyone out.
+
 | Date       | Backup file | Time to restore | Result | By  |
 | ---------- | ----------- | --------------- | ------ | --- |
 | (none yet) |             |                 |        |     |

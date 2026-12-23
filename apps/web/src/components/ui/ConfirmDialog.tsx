@@ -20,7 +20,7 @@ export interface ConfirmDialogProps {
   children: React.ReactNode;
 }
 
-/** Asked before anything that cannot be undone (SSOT M-17). */
+/** Asked before anything that cannot be undone (M-17, UI_UX_DESIGN_SYSTEM.md). */
 export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   isOpen,
   title,

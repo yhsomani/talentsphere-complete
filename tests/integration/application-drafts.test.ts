@@ -283,7 +283,7 @@ describe('Integration: Application Draft Autosave & Recovery (F-36, BR-18, SSOT 
     expect(getRes.statusCode).toBe(404);
   });
 
-  describe('optimistic concurrency (expectedVersion, SSOT M-66)', () => {
+  describe('optimistic concurrency (expectedVersion, M-66)', () => {
     it('accepts a matching expectedVersion and rejects a stale one with 409', async () => {
       // Fresh draft for job 2 (the previous one was discarded).
       const createRes = await app.inject({

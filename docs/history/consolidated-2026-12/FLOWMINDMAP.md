@@ -1,10 +1,10 @@
 # TalentSphere FlowMindmap
 
-> **Status.** Living document, created 2026-12-01 by the council audit ([report](../../reports/COUNCIL_AUDIT_2026-12-01.md)) and updated the same day by council round 2 ([report §14](../../reports/COUNCIL_AUDIT_2026-12-01.md#14-round-2-code-blockers-re-review-and-re-issued-verdict)). Every diagram describes code on the round-2 branch (base `main` `c880845`), checked by reading the files named under each diagram. Product intent stays in [SSOT](../../SSOT.md) and the [transformation plan](../../product/TRANSFORMATION_PLAN.md); what is broken stays in the [gap register](../../governance/GAP_REGISTER.md).
+> **Status.** Living document, created 2026-12-01 by the council audit (report (`docs/reports/COUNCIL_AUDIT_2026-12-01.md`)) and updated the same day by council round 2 (report §14 (`docs/reports/COUNCIL_AUDIT_2026-12-01.md`)). Every diagram describes code on the round-2 branch (base `main` `c880845`), checked by reading the files named under each diagram. Product intent stays in [SSOT](../../SSOT.md) and the [transformation plan](TRANSFORMATION_PLAN.md); what is broken stays in the [gap register](../../governance/GAP_REGISTER.md).
 >
 > **Currency note (2026-12-14, documentation audit).** The diagrams were last checked against code on 2026-12-01. Later decisions (ADR-041..049: parked modules, the stored maintenance switch, the data export, the hourly privacy sweep, deployed backups of uploaded files) are reflected only where marked *Since …* in the tables. On 2026-12-22 the erasure executor, the maintenance switch, the retention rows and the files backup were corrected in the diagrams and tables after re-reading `apps/api/src/server.ts` and `deploy/oracle/backup.sh`; nothing else was redrawn. Where this file and the code or a later ADR differ, the code and [DECISIONS.md](../../engineering/DECISIONS.md) win.
 >
-> **What this file holds.** One integrated picture of the product: who uses it, what they can do, how a click travels to the database and back, what data goes where, and the lifecycle of each important record. **What it does not hold:** the full graph of every route, rule and test (that is the [mind map](../../mindmap/README.md), a frozen snapshot of the code at `e5c598a`, 2026-12-21), the intended-product maps ([blueprint 10](../../blueprint/10_MINDMAPS.md)) or per-screen behaviour ([APP_FLOW](../../experience/APP_FLOW.md)).
+> **What this file holds.** One integrated picture of the product: who uses it, what they can do, how a click travels to the database and back, what data goes where, and the lifecycle of each important record. **What it does not hold:** the full graph of every route, rule and test (that is the mind map (`docs/mindmap/README.md`), a frozen snapshot of the code at `e5c598a`, 2026-12-21), the intended-product maps (blueprint 10 (`docs/blueprint/10_MINDMAPS.md`)) or per-screen behaviour ([APP_FLOW](../../experience/UI_UX_DESIGN_SYSTEM.md)).
 
 ## How to read this map
 
@@ -18,11 +18,11 @@
 | --- | --- | --- | --- |
 | `J-` journey | `J-` (and `JOUR-` for a browser test's journey) | [journey registry](../../experience/JOURNEY_REGISTRY.md), ID ledger (removed 2026-12-21) | J-02 apply to hire |
 | `F-` feature | `F-` | [feature registry](../../registries/FEATURE_REGISTRY.md) | F-13 résumés |
-| `SF-` subfeature, `MF-` micro, `NF-` nano | `SUB-`, `MIN-`/`SML-`/`TNY-`, `NANO-` | frozen [catalog](../../mindmap/catalog/) snapshot (`e5c598a`) | — |
+| `SF-` subfeature, `MF-` micro, `NF-` nano | `SUB-`, `MIN-`/`SML-`/`TNY-`, `NANO-` | frozen catalog snapshot (`e5c598a`) | — |
 | `API-` contract | `API-` | ledger (one per route) | API-051 transition |
 | `DATA-` entity | `DB-` | ledger (one per table) | DB-034 `resumes` |
 | `STATE-` | `STATE-` | ledger | STATE-011 application |
-| `DEC-` decision | `ADR-`, `TPD-` | [DECISIONS](../../engineering/DECISIONS.md), [transformation plan §16](../../product/TRANSFORMATION_PLAN.md) | ADR-038 |
+| `DEC-` decision | `ADR-`, `TPD-` | [DECISIONS](../../engineering/DECISIONS.md), [transformation plan §16](TRANSFORMATION_PLAN.md) | ADR-038 |
 | `REQ-` requirement | `BR-` business rule (and `RULE-` in the ledger) | [rule registry](../../registries/BUSINESS_RULE_REGISTRY.md) | BR-040 |
 | `TEST-` | `TEST-` (one per test file) | ledger; TEST-269 to TEST-276 added by round 2 | TEST-272 `pg/resumes.test.ts` |
 
@@ -170,7 +170,7 @@ Checked against: `apps/web/src/App.tsx`, `apps/web/src/lib/api.ts`, `apps/api/sr
 
 ## A3. Feature hierarchy (core wedge)
 
-Persona to module to feature to subfeature, with the route and table that carry each subfeature. Only the wedge (TPD-02) is drawn; the full hierarchy to nano level, as it was at `e5c598a`, is in the frozen [catalog](../../mindmap/catalog/) snapshot.
+Persona to module to feature to subfeature, with the route and table that carry each subfeature. Only the wedge (TPD-02) is drawn; the full hierarchy to nano level, as it was at `e5c598a`, is in the frozen catalog snapshot.
 
 ```mermaid
 flowchart LR
@@ -207,7 +207,7 @@ Checked against: `apps/api/src/resume-routes.ts`, `file-routes.ts`, `skill-fresh
 
 ## B. User journeys
 
-Each journey shows the screens (`/path`), the API call (with its ledger ID), the decision points and what happens on failure. Journeys not drawn here (J-04 to J-28) have no end-to-end screen path yet; their status is in [APP_FLOW](../../experience/APP_FLOW.md#journeys-as-wired-2026-12-01) and the [journey registry](../../experience/JOURNEY_REGISTRY.md).
+Each journey shows the screens (`/path`), the API call (with its ledger ID), the decision points and what happens on failure. Journeys not drawn here (J-04 to J-28) have no end-to-end screen path yet; their status is in [APP_FLOW](../../experience/UI_UX_DESIGN_SYSTEM.md) and the [journey registry](../../experience/JOURNEY_REGISTRY.md).
 
 ### B1. J-02 Apply → Track → Hire (candidate) — CURRENT end to end
 
@@ -611,7 +611,7 @@ Requirement → feature → journey → code → test, for the paths drawn above
 | Data rights | F-15, ADR-024 | `server.ts` settings routes, `settings.ts` | TEST-163 `e2e/account-deletion.spec.ts`, TEST-152 `pg/erasure-concurrency.test.ts` |
 | Application flow | ADR-015, ADR-017, GAP-041 | `persist`, `core-store.ts`, `claim.ts` | TEST-150 `pg/concurrency.test.ts`, TEST-154 `pg/job-claim-fencing.test.ts` |
 
-Coverage of everything else was last measured in [DOC_CODE_RECONCILIATION](../../mindmap/quality/DOC_CODE_RECONCILIATION.md), a frozen snapshot of the code at `e5c598a` (300 route registrations, 33 screens, 336 exported domain rules); it is not regenerated.
+Coverage of everything else was last measured in DOC_CODE_RECONCILIATION (`docs/mindmap/quality/DOC_CODE_RECONCILIATION.md`), a frozen snapshot of the code at `e5c598a` (300 route registrations, 33 screens, 336 exported domain rules); it is not regenerated.
 
 ## H. Critical failure and recovery flows
 

@@ -41,9 +41,9 @@
 
 ## 1. Executive summary
 
-**The finding.** TalentSphere does not lack vision or specification. It has three overlapping descriptions of the intended product ([`SSOT.md`](../../SSOT.md), 173 features; [`blueprint/`](../../blueprint/README.md), 30 modules and 1,144 features; [`archive/target-blueprint/`](../../archive/target-blueprint/README.md)). What it lacks is a working product that a real candidate and a real employer can use end to end. Measured at `9b3032f`:
+**The finding.** TalentSphere does not lack vision or specification. It has three overlapping descriptions of the intended product ([`SSOT.md`](../../SSOT.md), 173 features; `blueprint/` (`docs/blueprint/README.md`), 30 modules and 1,144 features; [`archive/target-blueprint/`](../../archive/target-blueprint/README.md)). What it lacks is a working product that a real candidate and a real employer can use end to end. Measured at `9b3032f`:
 
-- 98 of 282 API endpoints are durable; **184 keep their state in process memory** and lose it on restart ([gap map §2](../../mindmap/quality/IMPLEMENTATION_GAPS.md)).
+- 98 of 282 API endpoints are durable; **184 keep their state in process memory** and lose it on restart (gap map §2 (`docs/mindmap/quality/IMPLEMENTATION_GAPS.md`)).
 - **206 of 282 endpoints have no screen** that calls them. The web app has 29 screens; the blueprint specifies 930.
 - 74 of 112 database tables have no code that reads or writes them.
 - The things that would make the product trustworthy are simulated or missing: code submissions are never executed (`packages/domain/src/assessment.ts`, `executed: false`); interviews are simulated and refused in staging and production; AI is a local heuristic (`ai-gateway.ts`, `executionMode: 'local_heuristic'`); there is no file upload, no password reset, no email delivery in production, no sign-in with another provider, no import of any kind.
@@ -64,7 +64,7 @@ The first implementation slices are listed in [§15.3](#153-first-implementation
 
 ## 2. Current-state audit and gap analysis
 
-Sources: the generated [feature catalog](../../mindmap/catalog/FEATURE_CATALOG.md) and [gap map](../../mindmap/quality/IMPLEMENTATION_GAPS.md) (both at `9b3032f`), [`ARCHITECTURE.md`](../../ARCHITECTURE.md), [`apps/api/src/durability.ts`](../../../apps/api/src/durability.ts), the [route authorization review](system-model/06-route-authorization.md), and direct reading of the files named. Nothing is called implemented from documentation.
+Sources: the generated feature catalog (`docs/mindmap/catalog/FEATURE_CATALOG.md`) and gap map (`docs/mindmap/quality/IMPLEMENTATION_GAPS.md`) (both at `9b3032f`), [`ARCHITECTURE.md`](../../ARCHITECTURE.md), [`apps/api/src/durability.ts`](../../../apps/api/src/durability.ts), the [route authorization review](system-model/06-route-authorization.md), and direct reading of the files named. Nothing is called implemented from documentation.
 
 ### 2.1 What exists, by brief module
 
@@ -163,13 +163,13 @@ The 12 SSOT principles (SSOT §3.1) stand. This plan adds three operating rules 
 
 ### 3.5 Success measures
 
-Definitions already exist in [blueprint 01 §9](../../blueprint/01_PRODUCT.md#9-success-metrics-framework) and are not repeated. This plan **recommends** (`OD-PRD-01` stays the owner's call) `ns.evidence_backed_conversations` as the north star for the first phases, because it measures both sides of the market and the core promise at once, and `ns.career_progress_verified` once enough outcomes exist. Guardrails in blueprint §9.3 apply unchanged.
+Definitions already exist in blueprint 01 §9 (`docs/blueprint/01_PRODUCT.md`) and are not repeated. This plan **recommends** (`OD-PRD-01` stays the owner's call) `ns.evidence_backed_conversations` as the north star for the first phases, because it measures both sides of the market and the core promise at once, and `ns.career_progress_verified` once enough outcomes exist. Guardrails in blueprint §9.3 apply unchanged.
 
 ---
 
 ## 4. Module and feature hierarchy
 
-The full feature-level specification is in the [30 blueprint modules](../../blueprint/02_MODULES/) (features `FR-`, rules, state machines, screens, entities, events). The code-derived hierarchy down to nano level is the [feature catalog](../../mindmap/catalog/FEATURE_CATALOG.md). This section does not copy either; it assigns every module a place and a phase, and adds the modules neither has.
+The full feature-level specification is in the 30 blueprint modules (`docs/blueprint/02_MODULES`) (features `FR-`, rules, state machines, screens, entities, events). The code-derived hierarchy down to nano level is the feature catalog (`docs/mindmap/catalog/FEATURE_CATALOG.md`). This section does not copy either; it assigns every module a place and a phase, and adds the modules neither has.
 
 ### 4.1 Module map
 
@@ -311,7 +311,7 @@ The blueprint has no specification for SKG, IMP (as one module), GOL, PREP and C
 
 ## 5. Personas and end-to-end journeys
 
-Full persona definitions and the 78 blueprint journeys (`JRN-`) are in [blueprint 01 §03](../../blueprint/01_PRODUCT.md#03--personas-and-roles) and [§05](../../blueprint/01_PRODUCT.md#05--user-journeys); the legacy journeys J-01 to J-28 are in [`experience/JOURNEY_REGISTRY.md`](../../experience/JOURNEY_REGISTRY.md); journeys proven by e2e tests are in [`mindmap/catalog/JOURNEY_GRAPHS.md`](../../mindmap/catalog/JOURNEY_GRAPHS.md). This section gives each persona's primary job, what supports it today, and the phase that completes it.
+Full persona definitions and the 78 blueprint journeys (`JRN-`) are in blueprint 01 §03 (`docs/blueprint/01_PRODUCT.md`) and §05 (`docs/blueprint/01_PRODUCT.md`); the legacy journeys J-01 to J-28 are in [`experience/JOURNEY_REGISTRY.md`](../../experience/JOURNEY_REGISTRY.md); journeys proven by e2e tests are in `mindmap/catalog/JOURNEY_GRAPHS.md`. This section gives each persona's primary job, what supports it today, and the phase that completes it.
 
 ### 5.1 Persona register
 
@@ -479,7 +479,7 @@ flowchart LR
 
 ## 7. System-wide data flows and module dependencies
 
-Code-derived data flows as they were at `e5c598a` (frozen snapshot) are in [`mindmap/catalog/DATA_FLOW_GRAPHS.md`](../../mindmap/catalog/DATA_FLOW_GRAPHS.md) and the API dependency graph in [`API_DEPENDENCY_GRAPH.md`](../../mindmap/catalog/API_DEPENDENCY_GRAPH.md).
+Code-derived data flows as they were at `e5c598a` (frozen snapshot) are in `mindmap/catalog/DATA_FLOW_GRAPHS.md` and the API dependency graph in `API_DEPENDENCY_GRAPH.md`.
 
 ### 7.1 Target data flow
 
@@ -675,7 +675,7 @@ flowchart LR
 
 ## 9. Database and API recommendations
 
-The current schema (68 migrations; 118 tables, since 00067 and 00068 create none) is documented in [`engineering/DATABASE.md`](../../engineering/DATABASE.md) and the endpoints in [`engineering/API_CONTRACTS.md`](../../engineering/API_CONTRACTS.md). The blueprint's intended entities are in [`blueprint/09_REGISTERS/DATA_ENTITY_REGISTER.md`](../../blueprint/09_REGISTERS/DATA_ENTITY_REGISTER.md).
+The current schema (68 migrations; 118 tables, since 00067 and 00068 create none) is documented in [`engineering/DATABASE.md`](../../engineering/DATABASE.md) and the endpoints in [`engineering/API_CONTRACTS.md`](../../engineering/API_CONTRACTS.md). The blueprint's intended entities are in `blueprint/09_REGISTERS/DATA_ENTITY_REGISTER.md`.
 
 ### 9.1 Principles
 
@@ -822,7 +822,7 @@ Job alerts (durable), referee reminders, expiring-credential reminders, plan-ste
 
 ## 12. UX redesign strategy and design system
 
-The design system is [`experience/UI_UX_DESIGN_SYSTEM.md`](../../experience/UI_UX_DESIGN_SYSTEM.md) (tokens in `packages/ui/src/tokens.ts`, primitives in `apps/web/src/components/ui`, WCAG 2.2 AA). The blueprint's full experience specification is [`blueprint/03_EXPERIENCE.md`](../../blueprint/03_EXPERIENCE.md). Keep both; this section sets the direction.
+The design system is [`experience/UI_UX_DESIGN_SYSTEM.md`](../../experience/UI_UX_DESIGN_SYSTEM.md) (tokens in `packages/ui/src/tokens.ts`, primitives in `apps/web/src/components/ui`, WCAG 2.2 AA). The blueprint's full experience specification is `blueprint/03_EXPERIENCE.md`. Keep both; this section sets the direction.
 
 ### 12.1 Information architecture: five spaces
 
@@ -855,7 +855,7 @@ Keep one token source and one primitive set (ARCHITECTURE R-3). Add primitives t
 
 ## 13. Security, privacy, scalability and performance
 
-Owners: [`quality/SECURITY.md`](../../quality/SECURITY.md), [`blueprint/05_SECURITY_PRIVACY.md`](../../blueprint/05_SECURITY_PRIVACY.md), [`quality/OPERATIONS.md`](../../quality/OPERATIONS.md). This section lists only what the transformation adds or makes urgent.
+Owners: [`quality/SECURITY.md`](../../quality/SECURITY.md), `blueprint/05_SECURITY_PRIVACY.md`, [`quality/OPERATIONS.md`](../../quality/OPERATIONS.md). This section lists only what the transformation adds or makes urgent.
 
 ### 13.1 Security
 
@@ -893,7 +893,7 @@ Budgets (PROPOSED, to measure against): API p95 under 300 ms for reads and 800 m
 
 ## 14. Monetization and business model
 
-The options, payers and guardrails are already specified in [blueprint 01 §10](../../blueprint/01_PRODUCT.md#10-business-model-options-decision-gated) and the coded plans in [`PRICING.md`](../../PRICING.md). This plan recommends an order; it changes no price, plan or entitlement (payment changes need the owner).
+The options, payers and guardrails are already specified in blueprint 01 §10 (`docs/blueprint/01_PRODUCT.md`) and the coded plans in [`PRICING.md`](../../PRICING.md). This plan recommends an order; it changes no price, plan or entitlement (payment changes need the owner).
 
 | Order | Stream | Why this order | Guardrail |
 | --- | --- | --- | --- |
@@ -1003,7 +1003,7 @@ The owner gave product-owner authority for reversible product decisions. These a
 
 ## 17. Testing, deployment and production readiness
 
-The test strategy is owned by [`quality/TESTING.md`](../../quality/TESTING.md) and operations by [`quality/OPERATIONS.md`](../../quality/OPERATIONS.md); the blueprint's QA strategy is [`blueprint/06_QUALITY_AND_PERFORMANCE.md`](../../blueprint/06_QUALITY_AND_PERFORMANCE.md).
+The test strategy is owned by [`quality/TESTING.md`](../../quality/TESTING.md) and operations by [`quality/OPERATIONS.md`](../../quality/OPERATIONS.md); the blueprint's QA strategy is `blueprint/06_QUALITY_AND_PERFORMANCE.md`.
 
 ### 17.1 What each slice must add
 
@@ -1046,8 +1046,8 @@ The honesty and migration tests (`persistence-honesty`, `database-migrations`) a
 | --- | --- |
 | [`SSOT.md`](../../SSOT.md) | Intent of record; §12.22 records the owner-approved architecture composition from ADR-049; remaining vendor and historical intent conflicts are not silently rewritten |
 | [`ARCHITECTURE.md`](../../ARCHITECTURE.md) | As-built topology and constraints; ADR-049 records the selected architecture composition. Update it when implementation boundaries change |
-| [`blueprint/`](../../blueprint/README.md) | Full intended specification; unchanged and still unratified. This plan chooses an order through it, adds five modules it lacks (SKG, IMP, GOL, PREP, COM), and parks parts of REP |
-| [`mindmap/`](../../mindmap/README.md) | As-built hierarchy, frozen at `e5c598a` (generators removed 2026-12-21); maintained by hand. The audit numbers in §2 came from an earlier generation |
+| `blueprint/` (`docs/blueprint/README.md`) | Full intended specification; unchanged and still unratified. This plan chooses an order through it, adds five modules it lacks (SKG, IMP, GOL, PREP, COM), and parks parts of REP |
+| `mindmap/` (`docs/mindmap/README.md`) | As-built hierarchy, frozen at `e5c598a` (generators removed 2026-12-21); maintained by hand. The audit numbers in §2 came from an earlier generation |
 | [`governance/IMPLEMENTATION_TRACKER.md`](../../governance/IMPLEMENTATION_TRACKER.md) | Holds the work items (T-021 to T-033) and their state. This plan holds the reasoning |
 | [`PRICING.md`](../../PRICING.md) | Unchanged; §14 only recommends an order |
 | [`archive/target-blueprint/`](../../archive/target-blueprint/README.md) | Unchanged history |

@@ -45,7 +45,7 @@ The [API reference](engineering/API_CONTRACTS.md) owns the list of endpoints and
 | --- | --- | --- |
 | Identity | Email/password, HMAC sessions in an httpOnly cookie, password change, emailed password reset and session revocation | No Supabase Auth, OAuth or refresh tokens |
 | Persistence | PostgreSQL core plus dedicated stores; explicit memory mode | Many long-tail features are ephemeral |
-| Skills | Skill-signal ledger: evidence writes emit signals in the same transaction; the profile is computed from live signals (`GET /api/v1/skills/profile/me`, TS-07) | Evidence is the only source; matching does not read the profile yet |
+| Skills | Skill-signal ledger: evidence writes emit signals in the same transaction; the profile is computed from live signals (`GET /api/v1/skills/profile/me`, TS-07) | Evidence is the only source. The match shown on a job (`GET /api/v1/jobs/:id/match`) reads this profile; the ranking in recommendations does not |
 | Billing | Stripe Checkout/Portal/SDK callback, durable subscription/invoice/event records | Disabled by default; live acceptance unverified |
 | Import | JSON Resume and CSV text parsed in the API; confirmed entries become unverified claims, with 7-day undo (ADR-033, migration 00065) | No PDF, DOCX, LinkedIn ZIP or GitHub import yet; raw file not kept |
 | Goals | One private career goal per person; gaps and next steps computed on read from published postings (ADR-034, migration 00066) | Plan not editable; no course or challenge recommendations |
@@ -259,8 +259,7 @@ There is no generated OpenAPI or universal pagination/idempotency layer. Hooks
 provide Helmet, CORS, rate limiting, request IDs and a global error envelope;
 handlers invoke authorization and domain validation.
 
-Parked features (decision TPD-04 in
-[the transformation plan](product/TRANSFORMATION_PLAN.md#43-what-to-park-and-why)):
+[Parked features](product/PRD.md#parked-features) (decision TPD-04):
 the routes listed in `apps/api/src/parked.ts` answer 404 `NOT_FOUND`, before
 authentication, unless `isParkedFeatureEnabled` allows them. A stored feature
 flag decides; with none stored they are off in staging and production and on in
@@ -268,28 +267,25 @@ development and tests. `GET /api/v1/feature-flags` reports their effective state
 
 ## 15. Frontend architecture
 
-`main.tsx` mounts React; `App.tsx` uses BrowserRouter and a shared Layout. Public
-pages and authenticated workspaces are listed in
-[APP_FLOW.md](experience/APP_FLOW.md). Guards check the non-secret signed-in marker
-for UX; API authorization remains authoritative. State uses React hooks and
-SessionContext, not TanStack Query/Redux. The interface was rebuilt on
-2026-12-22 (ADR-050, restyled by ADR-052): plain CSS in `apps/web/src/styles`, values from
-`packages/ui/src/tokens.ts`, shared components in `apps/web/src/components/ui`; the
-design is described in [UI_UX_DESIGN_SYSTEM.md](experience/UI_UX_DESIGN_SYSTEM.md).
+`apps/web` is one React 19 single-page app built by Vite. `main.tsx` mounts it and `App.tsx` holds every route inside one `Layout`. Routes, screen states and design are in [UI_UX_DESIGN_SYSTEM.md](experience/UI_UX_DESIGN_SYSTEM.md).
 
-`apiFetch` sends the session cookie (`credentials: 'same-origin'`) and clears the marker and redirects on a 401 while
-signed in; 403 retains the session. Login handles bad credentials separately.
-`apiJson` adds a default 20-second timeout, JSON/error parsing, throttle timing and
-server-error masking. `RouteErrorBoundary` handles render failures.
+**Folders in `src`.** `pages/` has one component for each route. `components/ui/` has the shared controls, `components/` the layout, navigation and parts used by several pages. `hooks/` has the four shared hooks. `lib/` has the API client, the session, formatting and copies of domain rules. `styles/` has plain CSS; `tokens.css` repeats `packages/ui/src/tokens.ts`, and `tests/unit/design-token-colors.test.ts` fails when a token differs.
 
-The PWA manifest and `pwa.ts` report capabilities. Production builds register
-`apps/web/public/sw.js` (GAP-065): pages are network first with the cached app
-shell as the offline fallback, hashed `/assets/` are cached on first use, and
-`/api` is never cached. `tests/e2e/offline-shell.spec.ts` reloads offline into the
-shell. There is still no offline mutation or sync: changes need the network.
-`apiJson` adds the request id to a masked 5xx message (GAP-063), and a shared
-notice below the page reports responses labelled ephemeral (GAP-060). Design/accessibility targets
-remain distinct from measured browser conformance.
+**State.** `SessionContext` is the only shared state: status (`anonymous`, `loading`, `ready`, `error`), user, profile, memberships, `isRecruiter` and `isRestricted`, from `GET /api/v1/auth/session`. Each page loads its own data. There is no query cache, TanStack Query or Redux. Job filters and the chosen company are kept in the address.
+
+**Session.** The session is an httpOnly cookie (ADR-019). The browser keeps only a marker without a secret (`talentsphere_user` in localStorage), which `RequireAuth` reads to choose between the page and `/login?return=`. The API decides on every request. The session is read again when the marker changes in another tab and when the connection returns.
+
+**API calls.** `apiFetch` sends the cookie and the `X-TalentSphere-CSRF` header. On a 401, if the browser held the marker, it stores the reason, clears the marker and goes to sign-in. A 403 is left to the page. `apiJson` adds a 20-second limit unless the caller passes its own signal, reads errors into `ApiError`, words a 429 from `Retry-After`, keeps the message of a 503, and replaces the details of other 5xx answers with a general message and the request reference (GAP-063). Sign-in, sign-up, sign-out and the reference page call `fetch` directly. `createStableKeyer` reuses one idempotency key when a request is sent again: a message, a team's first message, a checkout, a new role or a reference request.
+
+**Refresh.** An open conversation asks for new messages every 15 seconds while visible, and on focus. The conversation list refreshes on focus, and the unread count on navigation, on focus and after a change. Other pages load once.
+
+**Copied rules.** `APPLICATION_TRANSITIONS` and `JOB_TRANSITIONS` in `lib/types.ts` repeat domain rules so that pages offer valid actions; `tests/unit/web-domain-mirrors.test.ts` compares them. The file rule in `ResumeFiles.tsx` and the sign-up rule in `SignUpPage.tsx` are also copies, and no test compares those.
+
+**Offline.** Production builds register `public/sw.js` (GAP-065). Pages come from the network first, with the saved shell as fallback; `/assets/` files are cached, and `refreshShell` deletes those that the shell no longer names. `/api` is never cached and nothing is queued. `tests/e2e/offline-shell.spec.ts` reloads offline into the shell.
+
+**Bundle.** All pages are in one script and one stylesheet, by the owner's choice of 2026-12-14 (GAP-278). `refreshShell` depends on that. No size limit is ratified; a build on 2026-12-22 measured 518 KB of script (153 KB gzipped) and 46 KB of styles (10 KB gzipped). `tests/e2e/performance.spec.ts` guards only against gross slowness and layout shift.
+
+**Failures.** `RouteErrorBoundary` catches a page that fails to render, `LoadError` shows a failed load with "Try again", `SessionErrorNotice` covers a failed session check, and `DurabilityNotice` reports answers that the API marked as not stored (GAP-060).
 
 **The web app imports no contract types.** `apps/web/src` imports nothing from `packages/contracts` or `packages/domain`; response types are written again in `apps/web/src/lib/types.ts`. The compiler therefore does not catch a contract change that breaks the browser. Check web callers by hand and rely on the browser tests.
 
@@ -447,7 +443,7 @@ Log rotation is covered by GAP-102.
   restore and runtime acceptance remain unverified.
 - U-3: tenant/membership permissions: reconciled for organization roles by ADR-032; CF-16 (account-level `recruiter` role for job creation) remains.
 
-Code-versus-document conflicts that are still open are in [GOVERNANCE.md](governance/GOVERNANCE.md#code-versus-document-conflicts-still-open-cf-nn). Dated reports are history, not a release verdict.
+Code-versus-document conflicts that are still open are in [gap register §4](governance/GAP_REGISTER.md#code-against-documents-cf-nn). Dated reports are history, not a release verdict.
 
 ### 24.1 Limits today, and what would change them
 

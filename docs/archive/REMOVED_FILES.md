@@ -1,6 +1,6 @@
 # Removed and moved files
 
-> **Status.** Record of the 2026-11-25 documentation consolidation. Every file below left its old path. Files in sections 1 and 2 were merged or moved, so their text is still in the repository at the new location. Files in section 3 were deleted; restore any of them with `git checkout 08387ec -- <path>`. Section 4 records the second round on the same day, with its own restore commit.
+> **Status.** Record of the 2026-11-25 documentation consolidation. Every file below left its old path. Files in sections 1 and 2 were merged or moved, so their text went to the new location. Many of those locations have been removed since (sections 4 to 14); if a target is missing here, restore the old path from its commit. Files in section 3 were deleted; restore any of them with `git checkout 08387ec -- <path>`. Section 4 records the second round on the same day, with its own restore commit.
 
 515 paths changed. Commit before the change: `08387ec`.
 
@@ -12,74 +12,74 @@
 |---|---|
 | `BRAIN/BRAIN.md` | [`docs/history/PROJECT_HISTORY.md`](../history/PROJECT_HISTORY.md#talentsphere--brainmd-v60) |
 | `BRAIN/MEMORY.md` | [`docs/history/PROJECT_HISTORY.md`](../history/PROJECT_HISTORY.md#talentsphere--project-memory) |
-| `PRODUCT_BLUEPRINT/00_START_HERE/CONVENTIONS.md` | [`docs/blueprint/README.md`](../blueprint/README.md#blueprint-conventions) |
-| `PRODUCT_BLUEPRINT/00_START_HERE/FINAL_AUDIT_REPORT.md` | [`docs/blueprint/README.md`](../blueprint/README.md#final-audit-report) |
-| `PRODUCT_BLUEPRINT/00_START_HERE/GLOSSARY.md` | [`docs/blueprint/README.md`](../blueprint/README.md#glossary) |
-| `PRODUCT_BLUEPRINT/00_START_HERE/README.md` | [`docs/blueprint/README.md`](../blueprint/README.md#talentsphere-product-blueprint-1) |
-| `PRODUCT_BLUEPRINT/01_PRODUCT/01_VISION_AND_STRATEGY.md` | [`docs/blueprint/01_PRODUCT.md`](../blueprint/01_PRODUCT.md#01--vision-and-strategy) |
-| `PRODUCT_BLUEPRINT/01_PRODUCT/02_SCOPE_AND_BOUNDARIES.md` | [`docs/blueprint/01_PRODUCT.md`](../blueprint/01_PRODUCT.md#02--scope-and-boundaries) |
-| `PRODUCT_BLUEPRINT/01_PRODUCT/03_PERSONAS_AND_ROLES.md` | [`docs/blueprint/01_PRODUCT.md`](../blueprint/01_PRODUCT.md#03--personas-and-roles) |
-| `PRODUCT_BLUEPRINT/01_PRODUCT/04_PERMISSION_MATRIX.md` | [`docs/blueprint/01_PRODUCT.md`](../blueprint/01_PRODUCT.md#04--permission-matrix) |
-| `PRODUCT_BLUEPRINT/01_PRODUCT/05_USER_JOURNEYS.md` | [`docs/blueprint/01_PRODUCT.md`](../blueprint/01_PRODUCT.md#05--user-journeys) |
-| `PRODUCT_BLUEPRINT/01_PRODUCT/06_BUSINESS_MODEL_AND_CROSS_MODULE_RULES.md` | [`docs/blueprint/01_PRODUCT.md`](../blueprint/01_PRODUCT.md#06--business-model-and-cross-module-rules) |
-| `PRODUCT_BLUEPRINT/01_PRODUCT/07_MODULE_MAP_AND_DEPENDENCIES.md` | [`docs/blueprint/01_PRODUCT.md`](../blueprint/01_PRODUCT.md#07--module-map-and-dependencies) |
-| `PRODUCT_BLUEPRINT/01_PRODUCT/08_STAKEHOLDER_DECISIONS_NEEDED.md` | [`docs/blueprint/01_PRODUCT.md`](../blueprint/01_PRODUCT.md#08--stakeholder-decisions-needed) |
-| `PRODUCT_BLUEPRINT/03_EXPERIENCE/01_INFORMATION_ARCHITECTURE.md` | [`docs/blueprint/03_EXPERIENCE.md`](../blueprint/03_EXPERIENCE.md#01-information-architecture) |
-| `PRODUCT_BLUEPRINT/03_EXPERIENCE/02_DESIGN_SYSTEM.md` | [`docs/blueprint/03_EXPERIENCE.md`](../blueprint/03_EXPERIENCE.md#02-design-system) |
-| `PRODUCT_BLUEPRINT/03_EXPERIENCE/03_INTERACTION_PATTERNS.md` | [`docs/blueprint/03_EXPERIENCE.md`](../blueprint/03_EXPERIENCE.md#03-interaction-patterns) |
-| `PRODUCT_BLUEPRINT/03_EXPERIENCE/04_ACCESSIBILITY_AND_INCLUSION.md` | [`docs/blueprint/03_EXPERIENCE.md`](../blueprint/03_EXPERIENCE.md#04-accessibility-and-inclusion) |
-| `PRODUCT_BLUEPRINT/03_EXPERIENCE/05_RESPONSIVE_MOBILE_PWA_UX.md` | [`docs/blueprint/03_EXPERIENCE.md`](../blueprint/03_EXPERIENCE.md#05-responsive-mobile-and-pwa-ux) |
-| `PRODUCT_BLUEPRINT/03_EXPERIENCE/06_CONTENT_AND_MICROCOPY_GUIDE.md` | [`docs/blueprint/03_EXPERIENCE.md`](../blueprint/03_EXPERIENCE.md#06-content-and-microcopy-guide) |
-| `PRODUCT_BLUEPRINT/03_EXPERIENCE/07_SCREEN_STATE_CHECKLIST.md` | [`docs/blueprint/03_EXPERIENCE.md`](../blueprint/03_EXPERIENCE.md#07-screen-and-state-checklist) |
-| `PRODUCT_BLUEPRINT/04_ARCHITECTURE/01_SYSTEM_ARCHITECTURE.md` | [`docs/blueprint/04_ARCHITECTURE.md`](../blueprint/04_ARCHITECTURE.md#01--system-architecture) |
-| `PRODUCT_BLUEPRINT/04_ARCHITECTURE/02_DATA_MODEL.md` | [`docs/blueprint/04_ARCHITECTURE.md`](../blueprint/04_ARCHITECTURE.md#02--data-model) |
-| `PRODUCT_BLUEPRINT/04_ARCHITECTURE/03_API_DESIGN.md` | [`docs/blueprint/04_ARCHITECTURE.md`](../blueprint/04_ARCHITECTURE.md#03--api-design) |
-| `PRODUCT_BLUEPRINT/04_ARCHITECTURE/04_EVENTS_AND_ASYNC.md` | [`docs/blueprint/04_ARCHITECTURE.md`](../blueprint/04_ARCHITECTURE.md#04--events-and-asynchronous-processing) |
-| `PRODUCT_BLUEPRINT/04_ARCHITECTURE/05_INTEGRATIONS_AND_ADAPTERS.md` | [`docs/blueprint/04_ARCHITECTURE.md`](../blueprint/04_ARCHITECTURE.md#05--integrations-and-adapters) |
-| `PRODUCT_BLUEPRINT/04_ARCHITECTURE/06_AI_ARCHITECTURE.md` | [`docs/blueprint/04_ARCHITECTURE.md`](../blueprint/04_ARCHITECTURE.md#06--ai-architecture) |
-| `PRODUCT_BLUEPRINT/04_ARCHITECTURE/07_SEARCH_MEDIA_REALTIME_ARCHITECTURE.md` | [`docs/blueprint/04_ARCHITECTURE.md`](../blueprint/04_ARCHITECTURE.md#07--search-media-and-realtime-architecture) |
-| `PRODUCT_BLUEPRINT/04_ARCHITECTURE/08_TECHNICAL_SPECIFICATION_INDEX.md` | [`docs/blueprint/04_ARCHITECTURE.md`](../blueprint/04_ARCHITECTURE.md#08--technical-specification-index) |
-| `PRODUCT_BLUEPRINT/05_SECURITY_PRIVACY/01_SECURITY_ARCHITECTURE.md` | [`docs/blueprint/05_SECURITY_PRIVACY.md`](../blueprint/05_SECURITY_PRIVACY.md#security-architecture) |
-| `PRODUCT_BLUEPRINT/05_SECURITY_PRIVACY/02_PRIVACY_AND_DATA_GOVERNANCE.md` | [`docs/blueprint/05_SECURITY_PRIVACY.md`](../blueprint/05_SECURITY_PRIVACY.md#privacy-and-data-governance) |
-| `PRODUCT_BLUEPRINT/05_SECURITY_PRIVACY/03_COMPLIANCE_MAP.md` | [`docs/blueprint/05_SECURITY_PRIVACY.md`](../blueprint/05_SECURITY_PRIVACY.md#compliance-map) |
-| `PRODUCT_BLUEPRINT/05_SECURITY_PRIVACY/04_FAIRNESS_AND_AI_GOVERNANCE.md` | [`docs/blueprint/05_SECURITY_PRIVACY.md`](../blueprint/05_SECURITY_PRIVACY.md#fairness-and-ai-governance) |
-| `PRODUCT_BLUEPRINT/06_QUALITY_AND_PERFORMANCE/01_NON_FUNCTIONAL_REQUIREMENTS.md` | [`docs/blueprint/06_QUALITY_AND_PERFORMANCE.md`](../blueprint/06_QUALITY_AND_PERFORMANCE.md#non-functional-requirements) |
-| `PRODUCT_BLUEPRINT/06_QUALITY_AND_PERFORMANCE/02_QA_AND_TEST_STRATEGY.md` | [`docs/blueprint/06_QUALITY_AND_PERFORMANCE.md`](../blueprint/06_QUALITY_AND_PERFORMANCE.md#qa-and-test-strategy) |
-| `PRODUCT_BLUEPRINT/06_QUALITY_AND_PERFORMANCE/03_ENGINEERING_STANDARDS.md` | [`docs/blueprint/06_QUALITY_AND_PERFORMANCE.md`](../blueprint/06_QUALITY_AND_PERFORMANCE.md#engineering-standards) |
-| `PRODUCT_BLUEPRINT/07_DEVOPS_AND_OPERATIONS/01_INFRASTRUCTURE_AND_DEPLOYMENT.md` | [`docs/blueprint/07_DEVOPS_AND_OPERATIONS.md`](../blueprint/07_DEVOPS_AND_OPERATIONS.md#infrastructure-and-deployment) |
-| `PRODUCT_BLUEPRINT/07_DEVOPS_AND_OPERATIONS/02_OPERATIONS_AND_SUPPORT.md` | [`docs/blueprint/07_DEVOPS_AND_OPERATIONS.md`](../blueprint/07_DEVOPS_AND_OPERATIONS.md#operations-and-support) |
-| `PRODUCT_BLUEPRINT/07_DEVOPS_AND_OPERATIONS/03_MAINTENANCE_AND_SUSTAINABILITY.md` | [`docs/blueprint/07_DEVOPS_AND_OPERATIONS.md`](../blueprint/07_DEVOPS_AND_OPERATIONS.md#maintenance-and-sustainability) |
-| `PRODUCT_BLUEPRINT/08_ROADMAP/01_LIFECYCLE_ROADMAP.md` | [`docs/blueprint/08_ROADMAP.md`](../blueprint/08_ROADMAP.md#lifecycle-roadmap) |
-| `PRODUCT_BLUEPRINT/08_ROADMAP/02_TIER_PLAN.md` | [`docs/blueprint/08_ROADMAP.md`](../blueprint/08_ROADMAP.md#tier-plan-r0-to-r6) |
-| `PRODUCT_BLUEPRINT/08_ROADMAP/03_DECISION_GATES_AND_CRITICAL_PATH.md` | [`docs/blueprint/08_ROADMAP.md`](../blueprint/08_ROADMAP.md#decision-gates-and-critical-path) |
-| `PRODUCT_BLUEPRINT/09_REGISTERS/ACCEPTANCE_CRITERIA_COVERAGE.md` | [`docs/blueprint/09_REGISTERS/OTHER_REGISTERS.md`](../blueprint/09_REGISTERS/OTHER_REGISTERS.md#acceptance_criteria_coveragemd) |
-| `PRODUCT_BLUEPRINT/09_REGISTERS/DECISION_REGISTER.md` | [`docs/blueprint/09_REGISTERS/OTHER_REGISTERS.md`](../blueprint/09_REGISTERS/OTHER_REGISTERS.md#decision_registermd) |
-| `PRODUCT_BLUEPRINT/09_REGISTERS/DEPENDENCY_REGISTER.md` | [`docs/blueprint/09_REGISTERS/OTHER_REGISTERS.md`](../blueprint/09_REGISTERS/OTHER_REGISTERS.md#dependency_registermd) |
-| `PRODUCT_BLUEPRINT/09_REGISTERS/FEATURES_BY_RELEASE_TIER.md` | [`docs/blueprint/09_REGISTERS/OTHER_REGISTERS.md`](../blueprint/09_REGISTERS/OTHER_REGISTERS.md#features_by_release_tiermd) |
-| `PRODUCT_BLUEPRINT/09_REGISTERS/INTEGRITY_REPORT.md` | [`docs/blueprint/09_REGISTERS/OTHER_REGISTERS.md`](../blueprint/09_REGISTERS/OTHER_REGISTERS.md#integrity_reportmd) |
-| `PRODUCT_BLUEPRINT/09_REGISTERS/JOURNEY_REGISTER.md` | [`docs/blueprint/09_REGISTERS/OTHER_REGISTERS.md`](../blueprint/09_REGISTERS/OTHER_REGISTERS.md#journey_registermd) |
-| `PRODUCT_BLUEPRINT/09_REGISTERS/STATE_MACHINE_REGISTER.md` | [`docs/blueprint/09_REGISTERS/OTHER_REGISTERS.md`](../blueprint/09_REGISTERS/OTHER_REGISTERS.md#state_machine_registermd) |
-| `PRODUCT_BLUEPRINT/10_MINDMAPS/00_MASTER_MINDMAP.md` | [`docs/blueprint/10_MINDMAPS.md`](../blueprint/10_MINDMAPS.md#00_master_mindmapmd) |
-| `PRODUCT_BLUEPRINT/10_MINDMAPS/01_FOUNDATION.md` | [`docs/blueprint/10_MINDMAPS.md`](../blueprint/10_MINDMAPS.md#01_foundationmd) |
-| `PRODUCT_BLUEPRINT/10_MINDMAPS/02_CAREER_IDENTITY.md` | [`docs/blueprint/10_MINDMAPS.md`](../blueprint/10_MINDMAPS.md#02_career_identitymd) |
-| `PRODUCT_BLUEPRINT/10_MINDMAPS/03_LEARNING.md` | [`docs/blueprint/10_MINDMAPS.md`](../blueprint/10_MINDMAPS.md#03_learningmd) |
-| `PRODUCT_BLUEPRINT/10_MINDMAPS/04_HIRING.md` | [`docs/blueprint/10_MINDMAPS.md`](../blueprint/10_MINDMAPS.md#04_hiringmd) |
-| `PRODUCT_BLUEPRINT/10_MINDMAPS/05_SOCIAL_AI_TRUST.md` | [`docs/blueprint/10_MINDMAPS.md`](../blueprint/10_MINDMAPS.md#05_social_ai_trustmd) |
-| `PRODUCT_BLUEPRINT/10_MINDMAPS/06_INSTITUTIONS_COMMERCIAL.md` | [`docs/blueprint/10_MINDMAPS.md`](../blueprint/10_MINDMAPS.md#06_institutions_commercialmd) |
-| `PRODUCT_BLUEPRINT/10_MINDMAPS/07_OS_EXPANSION.md` | [`docs/blueprint/10_MINDMAPS.md`](../blueprint/10_MINDMAPS.md#07_os_expansionmd) |
-| `PRODUCT_BLUEPRINT/10_MINDMAPS/08_PLATFORM.md` | [`docs/blueprint/10_MINDMAPS.md`](../blueprint/10_MINDMAPS.md#08_platformmd) |
-| `PRODUCT_BLUEPRINT/10_MINDMAPS/11_VISION_BUSINESS.md` | [`docs/blueprint/10_MINDMAPS.md`](../blueprint/10_MINDMAPS.md#11_vision_businessmd) |
-| `PRODUCT_BLUEPRINT/10_MINDMAPS/12_ROLES_PERMISSIONS_JOURNEYS.md` | [`docs/blueprint/10_MINDMAPS.md`](../blueprint/10_MINDMAPS.md#12_roles_permissions_journeysmd) |
-| `PRODUCT_BLUEPRINT/10_MINDMAPS/13_UX_NAVIGATION.md` | [`docs/blueprint/10_MINDMAPS.md`](../blueprint/10_MINDMAPS.md#13_ux_navigationmd) |
-| `PRODUCT_BLUEPRINT/10_MINDMAPS/14_ARCHITECTURE_DATA_API.md` | [`docs/blueprint/10_MINDMAPS.md`](../blueprint/10_MINDMAPS.md#14_architecture_data_apimd) |
-| `PRODUCT_BLUEPRINT/10_MINDMAPS/15_SECURITY_PRIVACY_PERFORMANCE.md` | [`docs/blueprint/10_MINDMAPS.md`](../blueprint/10_MINDMAPS.md#15_security_privacy_performancemd) |
-| `PRODUCT_BLUEPRINT/10_MINDMAPS/16_QA_ENGINEERING.md` | [`docs/blueprint/10_MINDMAPS.md`](../blueprint/10_MINDMAPS.md#16_qa_engineeringmd) |
-| `PRODUCT_BLUEPRINT/10_MINDMAPS/17_DEVOPS_OPERATIONS.md` | [`docs/blueprint/10_MINDMAPS.md`](../blueprint/10_MINDMAPS.md#17_devops_operationsmd) |
-| `PRODUCT_BLUEPRINT/10_MINDMAPS/18_ROADMAP.md` | [`docs/blueprint/10_MINDMAPS.md`](../blueprint/10_MINDMAPS.md#18_roadmapmd) |
-| `PRODUCT_BLUEPRINT/10_MINDMAPS/19_REGISTERS_TRACEABILITY.md` | [`docs/blueprint/10_MINDMAPS.md`](../blueprint/10_MINDMAPS.md#19_registers_traceabilitymd) |
-| `PRODUCT_BLUEPRINT/10_MINDMAPS/README.md` | [`docs/blueprint/10_MINDMAPS.md`](../blueprint/10_MINDMAPS.md#mind-maps) |
-| `PRODUCT_BLUEPRINT/11_LEGACY_DISPOSITION/DISPOSITION_PLAN.md` | [`docs/blueprint/11_LEGACY_DISPOSITION.md`](../blueprint/11_LEGACY_DISPOSITION.md#legacy-documentation-disposition-plan) |
-| `PRODUCT_BLUEPRINT/11_LEGACY_DISPOSITION/LEGACY_FEATURE_COVERAGE.md` | [`docs/blueprint/11_LEGACY_DISPOSITION.md`](../blueprint/11_LEGACY_DISPOSITION.md#legacy-feature-coverage-f-01-to-f-173) |
+| `PRODUCT_BLUEPRINT/00_START_HERE/CONVENTIONS.md` | `docs/blueprint/README.md` |
+| `PRODUCT_BLUEPRINT/00_START_HERE/FINAL_AUDIT_REPORT.md` | `docs/blueprint/README.md` |
+| `PRODUCT_BLUEPRINT/00_START_HERE/GLOSSARY.md` | `docs/blueprint/README.md` |
+| `PRODUCT_BLUEPRINT/00_START_HERE/README.md` | `docs/blueprint/README.md` |
+| `PRODUCT_BLUEPRINT/01_PRODUCT/01_VISION_AND_STRATEGY.md` | `docs/blueprint/01_PRODUCT.md` |
+| `PRODUCT_BLUEPRINT/01_PRODUCT/02_SCOPE_AND_BOUNDARIES.md` | `docs/blueprint/01_PRODUCT.md` |
+| `PRODUCT_BLUEPRINT/01_PRODUCT/03_PERSONAS_AND_ROLES.md` | `docs/blueprint/01_PRODUCT.md` |
+| `PRODUCT_BLUEPRINT/01_PRODUCT/04_PERMISSION_MATRIX.md` | `docs/blueprint/01_PRODUCT.md` |
+| `PRODUCT_BLUEPRINT/01_PRODUCT/05_USER_JOURNEYS.md` | `docs/blueprint/01_PRODUCT.md` |
+| `PRODUCT_BLUEPRINT/01_PRODUCT/06_BUSINESS_MODEL_AND_CROSS_MODULE_RULES.md` | `docs/blueprint/01_PRODUCT.md` |
+| `PRODUCT_BLUEPRINT/01_PRODUCT/07_MODULE_MAP_AND_DEPENDENCIES.md` | `docs/blueprint/01_PRODUCT.md` |
+| `PRODUCT_BLUEPRINT/01_PRODUCT/08_STAKEHOLDER_DECISIONS_NEEDED.md` | `docs/blueprint/01_PRODUCT.md` |
+| `PRODUCT_BLUEPRINT/03_EXPERIENCE/01_INFORMATION_ARCHITECTURE.md` | `docs/blueprint/03_EXPERIENCE.md` |
+| `PRODUCT_BLUEPRINT/03_EXPERIENCE/02_DESIGN_SYSTEM.md` | `docs/blueprint/03_EXPERIENCE.md` |
+| `PRODUCT_BLUEPRINT/03_EXPERIENCE/03_INTERACTION_PATTERNS.md` | `docs/blueprint/03_EXPERIENCE.md` |
+| `PRODUCT_BLUEPRINT/03_EXPERIENCE/04_ACCESSIBILITY_AND_INCLUSION.md` | `docs/blueprint/03_EXPERIENCE.md` |
+| `PRODUCT_BLUEPRINT/03_EXPERIENCE/05_RESPONSIVE_MOBILE_PWA_UX.md` | `docs/blueprint/03_EXPERIENCE.md` |
+| `PRODUCT_BLUEPRINT/03_EXPERIENCE/06_CONTENT_AND_MICROCOPY_GUIDE.md` | `docs/blueprint/03_EXPERIENCE.md` |
+| `PRODUCT_BLUEPRINT/03_EXPERIENCE/07_SCREEN_STATE_CHECKLIST.md` | `docs/blueprint/03_EXPERIENCE.md` |
+| `PRODUCT_BLUEPRINT/04_ARCHITECTURE/01_SYSTEM_ARCHITECTURE.md` | `docs/blueprint/04_ARCHITECTURE.md` |
+| `PRODUCT_BLUEPRINT/04_ARCHITECTURE/02_DATA_MODEL.md` | `docs/blueprint/04_ARCHITECTURE.md` |
+| `PRODUCT_BLUEPRINT/04_ARCHITECTURE/03_API_DESIGN.md` | `docs/blueprint/04_ARCHITECTURE.md` |
+| `PRODUCT_BLUEPRINT/04_ARCHITECTURE/04_EVENTS_AND_ASYNC.md` | `docs/blueprint/04_ARCHITECTURE.md` |
+| `PRODUCT_BLUEPRINT/04_ARCHITECTURE/05_INTEGRATIONS_AND_ADAPTERS.md` | `docs/blueprint/04_ARCHITECTURE.md` |
+| `PRODUCT_BLUEPRINT/04_ARCHITECTURE/06_AI_ARCHITECTURE.md` | `docs/blueprint/04_ARCHITECTURE.md` |
+| `PRODUCT_BLUEPRINT/04_ARCHITECTURE/07_SEARCH_MEDIA_REALTIME_ARCHITECTURE.md` | `docs/blueprint/04_ARCHITECTURE.md` |
+| `PRODUCT_BLUEPRINT/04_ARCHITECTURE/08_TECHNICAL_SPECIFICATION_INDEX.md` | `docs/blueprint/04_ARCHITECTURE.md` |
+| `PRODUCT_BLUEPRINT/05_SECURITY_PRIVACY/01_SECURITY_ARCHITECTURE.md` | `docs/blueprint/05_SECURITY_PRIVACY.md` |
+| `PRODUCT_BLUEPRINT/05_SECURITY_PRIVACY/02_PRIVACY_AND_DATA_GOVERNANCE.md` | `docs/blueprint/05_SECURITY_PRIVACY.md` |
+| `PRODUCT_BLUEPRINT/05_SECURITY_PRIVACY/03_COMPLIANCE_MAP.md` | `docs/blueprint/05_SECURITY_PRIVACY.md` |
+| `PRODUCT_BLUEPRINT/05_SECURITY_PRIVACY/04_FAIRNESS_AND_AI_GOVERNANCE.md` | `docs/blueprint/05_SECURITY_PRIVACY.md` |
+| `PRODUCT_BLUEPRINT/06_QUALITY_AND_PERFORMANCE/01_NON_FUNCTIONAL_REQUIREMENTS.md` | `docs/blueprint/06_QUALITY_AND_PERFORMANCE.md` |
+| `PRODUCT_BLUEPRINT/06_QUALITY_AND_PERFORMANCE/02_QA_AND_TEST_STRATEGY.md` | `docs/blueprint/06_QUALITY_AND_PERFORMANCE.md` |
+| `PRODUCT_BLUEPRINT/06_QUALITY_AND_PERFORMANCE/03_ENGINEERING_STANDARDS.md` | `docs/blueprint/06_QUALITY_AND_PERFORMANCE.md` |
+| `PRODUCT_BLUEPRINT/07_DEVOPS_AND_OPERATIONS/01_INFRASTRUCTURE_AND_DEPLOYMENT.md` | `docs/blueprint/07_DEVOPS_AND_OPERATIONS.md` |
+| `PRODUCT_BLUEPRINT/07_DEVOPS_AND_OPERATIONS/02_OPERATIONS_AND_SUPPORT.md` | `docs/blueprint/07_DEVOPS_AND_OPERATIONS.md` |
+| `PRODUCT_BLUEPRINT/07_DEVOPS_AND_OPERATIONS/03_MAINTENANCE_AND_SUSTAINABILITY.md` | `docs/blueprint/07_DEVOPS_AND_OPERATIONS.md` |
+| `PRODUCT_BLUEPRINT/08_ROADMAP/01_LIFECYCLE_ROADMAP.md` | `docs/blueprint/08_ROADMAP.md` |
+| `PRODUCT_BLUEPRINT/08_ROADMAP/02_TIER_PLAN.md` | `docs/blueprint/08_ROADMAP.md` |
+| `PRODUCT_BLUEPRINT/08_ROADMAP/03_DECISION_GATES_AND_CRITICAL_PATH.md` | `docs/blueprint/08_ROADMAP.md` |
+| `PRODUCT_BLUEPRINT/09_REGISTERS/ACCEPTANCE_CRITERIA_COVERAGE.md` | `docs/blueprint/09_REGISTERS/OTHER_REGISTERS.md` |
+| `PRODUCT_BLUEPRINT/09_REGISTERS/DECISION_REGISTER.md` | `docs/blueprint/09_REGISTERS/OTHER_REGISTERS.md` |
+| `PRODUCT_BLUEPRINT/09_REGISTERS/DEPENDENCY_REGISTER.md` | `docs/blueprint/09_REGISTERS/OTHER_REGISTERS.md` |
+| `PRODUCT_BLUEPRINT/09_REGISTERS/FEATURES_BY_RELEASE_TIER.md` | `docs/blueprint/09_REGISTERS/OTHER_REGISTERS.md` |
+| `PRODUCT_BLUEPRINT/09_REGISTERS/INTEGRITY_REPORT.md` | `docs/blueprint/09_REGISTERS/OTHER_REGISTERS.md` |
+| `PRODUCT_BLUEPRINT/09_REGISTERS/JOURNEY_REGISTER.md` | `docs/blueprint/09_REGISTERS/OTHER_REGISTERS.md` |
+| `PRODUCT_BLUEPRINT/09_REGISTERS/STATE_MACHINE_REGISTER.md` | `docs/blueprint/09_REGISTERS/OTHER_REGISTERS.md` |
+| `PRODUCT_BLUEPRINT/10_MINDMAPS/00_MASTER_MINDMAP.md` | `docs/blueprint/10_MINDMAPS.md` |
+| `PRODUCT_BLUEPRINT/10_MINDMAPS/01_FOUNDATION.md` | `docs/blueprint/10_MINDMAPS.md` |
+| `PRODUCT_BLUEPRINT/10_MINDMAPS/02_CAREER_IDENTITY.md` | `docs/blueprint/10_MINDMAPS.md` |
+| `PRODUCT_BLUEPRINT/10_MINDMAPS/03_LEARNING.md` | `docs/blueprint/10_MINDMAPS.md` |
+| `PRODUCT_BLUEPRINT/10_MINDMAPS/04_HIRING.md` | `docs/blueprint/10_MINDMAPS.md` |
+| `PRODUCT_BLUEPRINT/10_MINDMAPS/05_SOCIAL_AI_TRUST.md` | `docs/blueprint/10_MINDMAPS.md` |
+| `PRODUCT_BLUEPRINT/10_MINDMAPS/06_INSTITUTIONS_COMMERCIAL.md` | `docs/blueprint/10_MINDMAPS.md` |
+| `PRODUCT_BLUEPRINT/10_MINDMAPS/07_OS_EXPANSION.md` | `docs/blueprint/10_MINDMAPS.md` |
+| `PRODUCT_BLUEPRINT/10_MINDMAPS/08_PLATFORM.md` | `docs/blueprint/10_MINDMAPS.md` |
+| `PRODUCT_BLUEPRINT/10_MINDMAPS/11_VISION_BUSINESS.md` | `docs/blueprint/10_MINDMAPS.md` |
+| `PRODUCT_BLUEPRINT/10_MINDMAPS/12_ROLES_PERMISSIONS_JOURNEYS.md` | `docs/blueprint/10_MINDMAPS.md` |
+| `PRODUCT_BLUEPRINT/10_MINDMAPS/13_UX_NAVIGATION.md` | `docs/blueprint/10_MINDMAPS.md` |
+| `PRODUCT_BLUEPRINT/10_MINDMAPS/14_ARCHITECTURE_DATA_API.md` | `docs/blueprint/10_MINDMAPS.md` |
+| `PRODUCT_BLUEPRINT/10_MINDMAPS/15_SECURITY_PRIVACY_PERFORMANCE.md` | `docs/blueprint/10_MINDMAPS.md` |
+| `PRODUCT_BLUEPRINT/10_MINDMAPS/16_QA_ENGINEERING.md` | `docs/blueprint/10_MINDMAPS.md` |
+| `PRODUCT_BLUEPRINT/10_MINDMAPS/17_DEVOPS_OPERATIONS.md` | `docs/blueprint/10_MINDMAPS.md` |
+| `PRODUCT_BLUEPRINT/10_MINDMAPS/18_ROADMAP.md` | `docs/blueprint/10_MINDMAPS.md` |
+| `PRODUCT_BLUEPRINT/10_MINDMAPS/19_REGISTERS_TRACEABILITY.md` | `docs/blueprint/10_MINDMAPS.md` |
+| `PRODUCT_BLUEPRINT/10_MINDMAPS/README.md` | `docs/blueprint/10_MINDMAPS.md` |
+| `PRODUCT_BLUEPRINT/11_LEGACY_DISPOSITION/DISPOSITION_PLAN.md` | `docs/blueprint/11_LEGACY_DISPOSITION.md` |
+| `PRODUCT_BLUEPRINT/11_LEGACY_DISPOSITION/LEGACY_FEATURE_COVERAGE.md` | `docs/blueprint/11_LEGACY_DISPOSITION.md` |
 | `Yash_Final_Project_Document/00_CONTROL_CENTRE/ASSUMPTIONS.md` | [`docs/archive/target-blueprint/00_CONTROL_CENTRE.md`](target-blueprint/00_CONTROL_CENTRE.md#assumptions) |
 | `Yash_Final_Project_Document/00_CONTROL_CENTRE/CANONICAL_INVARIANTS.md` | [`docs/archive/target-blueprint/00_CONTROL_CENTRE.md`](target-blueprint/00_CONTROL_CENTRE.md#canonical-target-invariants--cross-cutting-rules-inv-t--br-t-seeds) |
 | `Yash_Final_Project_Document/00_CONTROL_CENTRE/CLEANUP_CANDIDATES.md` | [`docs/archive/target-blueprint/00_CONTROL_CENTRE.md`](target-blueprint/00_CONTROL_CENTRE.md#cleanup-candidate-register-v9-control-document) |
@@ -321,22 +321,22 @@
 | `docs/engineering/TRD.md` | `docs/engineering/TARGET_ARCHITECTURE.md` (removed 2026-12-23, §14) |
 | `docs/engineering/adr/ADR-015-core-loop-persistence.md` | [`docs/engineering/DECISIONS.md`](../engineering/DECISIONS.md#adr-015--persist-the-core-career-loop-keep-the-apis-maps-as-a-read-model) |
 | `docs/engineering/adr/ADR-016-browser-measured-ui-quality-gates.md` | [`docs/engineering/DECISIONS.md`](../engineering/DECISIONS.md#adr-016--measure-ui-quality-in-a-real-browser-and-test-it-adversarially) |
-| `docs/governance/GAP_ANALYSIS.md` | [`docs/governance/GOVERNANCE.md`](../governance/GOVERNANCE.md#talentsphere--gap_analysismd-v60) |
-| `docs/governance/IMPLEMENTATION_PLAN.md` | [`docs/governance/GOVERNANCE.md`](../governance/GOVERNANCE.md#talentsphere--implementation_planmd-v60) |
+| `docs/governance/GAP_ANALYSIS.md` | [`docs/governance/GOVERNANCE.md`](../history/CLOSED_WORK.md#talentsphere--gap_analysismd-v60) |
+| `docs/governance/IMPLEMENTATION_PLAN.md` | [`docs/governance/GOVERNANCE.md`](../history/CLOSED_WORK.md#talentsphere--implementation_planmd-v60) |
 | `docs/governance/SOURCE_RECONCILIATION.md` | [`docs/history/PROJECT_HISTORY.md`](../history/PROJECT_HISTORY.md#talentsphere--source-reconciliation-v10) (in `GOVERNANCE.md` until 2026-11-26, see §5) |
-| `docs/registries/WORKFLOWS_AND_BUSINESS_RULES.md` | [`docs/registries/BUSINESS_RULE_REGISTRY.md`](../registries/BUSINESS_RULE_REGISTRY.md#talentsphere--workflows_and_business_rulesmd-v60) |
-| `docs/reports/ARCHITECTURE_DURABILITY_REPORT.md` | [`docs/reports/REPOSITORY_STATE_2026-10.md`](../reports/REPOSITORY_STATE_2026-10.md#talentsphere--architecture-security-durability--integrations-report) |
-| `docs/reports/AUDIT_EVIDENCE_2026-10-21.json` | [`docs/reports/AUDIT_EVIDENCE_2026-10-21.md`](../reports/AUDIT_EVIDENCE_2026-10-21.md#audit_evidence_2026-10-21json) |
-| `docs/reports/AUDIT_MASTER_REPORT.md` | [`docs/reports/AUDITS_2026-10.md`](../reports/AUDITS_2026-10.md#talentsphere--master-repository-audit--strategic-engineering-report) |
-| `docs/reports/E2E_AUDIT_2026-10-21.md` | [`docs/reports/AUDITS_2026-10.md`](../reports/AUDITS_2026-10.md#end-to-end-audit--2026-10-21) |
-| `docs/reports/FINAL_VALIDATION_REPORT.md` | [`docs/reports/AUDITS_2026-10.md`](../reports/AUDITS_2026-10.md#talentsphere--final_validation_reportmd-v60) |
-| `docs/reports/GIT_RECONCILIATION_REPORT.md` | [`docs/reports/REPOSITORY_STATE_2026-10.md`](../reports/REPOSITORY_STATE_2026-10.md#talentsphere--git-history-issues--pull-requests-reconciliation-report) |
-| `docs/reports/MAINTENANCE_AUDIT_2026-10-21.md` | [`docs/reports/AUDITS_2026-10.md`](../reports/AUDITS_2026-10.md#repository-maintenance-audit-and-proposed-design) |
-| `docs/reports/PAYMENT_AUDIT_2026-10-23.md` | [`docs/reports/AUDITS_2026-10.md`](../reports/AUDITS_2026-10.md#payment-audit-and-fixes-2026-10-23) |
-| `docs/reports/PRODUCTION_AUDIT_2026-10-03.md` | [`docs/reports/AUDITS_2026-10.md`](../reports/AUDITS_2026-10.md#talentsphere-complete--end-user--business-owner-production-audit) |
-| `docs/reports/RELEASE_SCOPE_AND_BACKLOG.md` | [`docs/reports/REPOSITORY_STATE_2026-10.md`](../reports/REPOSITORY_STATE_2026-10.md#talentsphere--release-scope-backlog--sprint-roadmap-stages-af) |
-| `docs/reports/REPOSITORY_AUDIT_AND_GITHUB_ISSUE_REPORT.md` | [`docs/reports/REPOSITORY_STATE_2026-10.md`](../reports/REPOSITORY_STATE_2026-10.md#talentsphere--repository-re-audit--github-issue-reconciliation) |
-| `docs/reports/STRIPE_SUPABASE_AUDIT_2026-10-23.md` | [`docs/reports/AUDITS_2026-10.md`](../reports/AUDITS_2026-10.md#stripe-and-supabase-audit-2026-10-23) |
+| `docs/registries/WORKFLOWS_AND_BUSINESS_RULES.md` | [`docs/registries/BUSINESS_RULE_REGISTRY.md`](../registries/BUSINESS_RULE_REGISTRY.md#where-related-topics-live) |
+| `docs/reports/ARCHITECTURE_DURABILITY_REPORT.md` | `docs/reports/REPOSITORY_STATE_2026-10.md` |
+| `docs/reports/AUDIT_EVIDENCE_2026-10-21.json` | `docs/reports/AUDIT_EVIDENCE_2026-10-21.md` |
+| `docs/reports/AUDIT_MASTER_REPORT.md` | `docs/reports/AUDITS_2026-10.md` |
+| `docs/reports/E2E_AUDIT_2026-10-21.md` | `docs/reports/AUDITS_2026-10.md` |
+| `docs/reports/FINAL_VALIDATION_REPORT.md` | `docs/reports/AUDITS_2026-10.md` |
+| `docs/reports/GIT_RECONCILIATION_REPORT.md` | `docs/reports/REPOSITORY_STATE_2026-10.md` |
+| `docs/reports/MAINTENANCE_AUDIT_2026-10-21.md` | `docs/reports/AUDITS_2026-10.md` |
+| `docs/reports/PAYMENT_AUDIT_2026-10-23.md` | `docs/reports/AUDITS_2026-10.md` |
+| `docs/reports/PRODUCTION_AUDIT_2026-10-03.md` | `docs/reports/AUDITS_2026-10.md` |
+| `docs/reports/RELEASE_SCOPE_AND_BACKLOG.md` | `docs/reports/REPOSITORY_STATE_2026-10.md` |
+| `docs/reports/REPOSITORY_AUDIT_AND_GITHUB_ISSUE_REPORT.md` | `docs/reports/REPOSITORY_STATE_2026-10.md` |
+| `docs/reports/STRIPE_SUPABASE_AUDIT_2026-10-23.md` | `docs/reports/AUDITS_2026-10.md` |
 | `docs/superpowers/plans/2026-10-21-project-maintenance.md` | [`docs/history/PROJECT_HISTORY.md`](../history/PROJECT_HISTORY.md#project-maintenance-implementation-plan) |
 | `docs/system-model/03-conflict-register.md` | [`docs/system-model/03-conflicts-conditions-audit.md`](../history/consolidated-2026-12/system-model/03-conflicts-conditions-audit.md#system-model-03--conflict-register-and-decision-records) |
 | `docs/system-model/04-conditions.md` | [`docs/system-model/03-conflicts-conditions-audit.md`](../history/consolidated-2026-12/system-model/03-conflicts-conditions-audit.md#system-model-04--condition-and-business-rule-matrix) |
@@ -348,44 +348,44 @@
 
 | Former path | New path |
 |---|---|
-| `PRODUCT_BLUEPRINT/02_MODULES/ADM_Admin_Console_Support_Operations.md` | [`docs/blueprint/02_MODULES/ADM_Admin_Console_Support_Operations.md`](../blueprint/02_MODULES/ADM_Admin_Console_Support_Operations.md) |
-| `PRODUCT_BLUEPRINT/02_MODULES/AIC_AI_Career_Assistant_Matching_Recommendations.md` | [`docs/blueprint/02_MODULES/AIC_AI_Career_Assistant_Matching_Recommendations.md`](../blueprint/02_MODULES/AIC_AI_Career_Assistant_Matching_Recommendations.md) |
-| `PRODUCT_BLUEPRINT/02_MODULES/ANL_Analytics_Reporting_Insights.md` | [`docs/blueprint/02_MODULES/ANL_Analytics_Reporting_Insights.md`](../blueprint/02_MODULES/ANL_Analytics_Reporting_Insights.md) |
-| `PRODUCT_BLUEPRINT/02_MODULES/ASM_Assessments_Challenges_Integrity.md` | [`docs/blueprint/02_MODULES/ASM_Assessments_Challenges_Integrity.md`](../blueprint/02_MODULES/ASM_Assessments_Challenges_Integrity.md) |
-| `PRODUCT_BLUEPRINT/02_MODULES/ATS_Recruiter_Workspace_Hiring_Pipeline.md` | [`docs/blueprint/02_MODULES/ATS_Recruiter_Workspace_Hiring_Pipeline.md`](../blueprint/02_MODULES/ATS_Recruiter_Workspace_Hiring_Pipeline.md) |
-| `PRODUCT_BLUEPRINT/02_MODULES/BGV_Verification_Background_Checks.md` | [`docs/blueprint/02_MODULES/BGV_Verification_Background_Checks.md`](../blueprint/02_MODULES/BGV_Verification_Background_Checks.md) |
-| `PRODUCT_BLUEPRINT/02_MODULES/BIL_Billing_Plans_Entitlements.md` | [`docs/blueprint/02_MODULES/BIL_Billing_Plans_Entitlements.md`](../blueprint/02_MODULES/BIL_Billing_Plans_Entitlements.md) |
-| `PRODUCT_BLUEPRINT/02_MODULES/EMP_Employer_Organisation_Teams_Brand.md` | [`docs/blueprint/02_MODULES/EMP_Employer_Organisation_Teams_Brand.md`](../blueprint/02_MODULES/EMP_Employer_Organisation_Teams_Brand.md) |
-| `PRODUCT_BLUEPRINT/02_MODULES/ENT_Enterprise_Talent_Internal_Mobility.md` | [`docs/blueprint/02_MODULES/ENT_Enterprise_Talent_Internal_Mobility.md`](../blueprint/02_MODULES/ENT_Enterprise_Talent_Internal_Mobility.md) |
-| `PRODUCT_BLUEPRINT/02_MODULES/EVD_Evidence_Work_History_Credentials.md` | [`docs/blueprint/02_MODULES/EVD_Evidence_Work_History_Credentials.md`](../blueprint/02_MODULES/EVD_Evidence_Work_History_Credentials.md) |
-| `PRODUCT_BLUEPRINT/02_MODULES/EVT_Events_Hackathons_Community_Programmes.md` | [`docs/blueprint/02_MODULES/EVT_Events_Hackathons_Community_Programmes.md`](../blueprint/02_MODULES/EVT_Events_Hackathons_Community_Programmes.md) |
-| `PRODUCT_BLUEPRINT/02_MODULES/GIG_Freelance_Contract_Project_Work.md` | [`docs/blueprint/02_MODULES/GIG_Freelance_Contract_Project_Work.md`](../blueprint/02_MODULES/GIG_Freelance_Contract_Project_Work.md) |
-| `PRODUCT_BLUEPRINT/02_MODULES/IDN_Identity_Authentication_Account.md` | [`docs/blueprint/02_MODULES/IDN_Identity_Authentication_Account.md`](../blueprint/02_MODULES/IDN_Identity_Authentication_Account.md) |
-| `PRODUCT_BLUEPRINT/02_MODULES/INS_Institutions_Managed_Learning.md` | [`docs/blueprint/02_MODULES/INS_Institutions_Managed_Learning.md`](../blueprint/02_MODULES/INS_Institutions_Managed_Learning.md) |
-| `PRODUCT_BLUEPRINT/02_MODULES/INT_Interviews_Scheduling.md` | [`docs/blueprint/02_MODULES/INT_Interviews_Scheduling.md`](../blueprint/02_MODULES/INT_Interviews_Scheduling.md) |
-| `PRODUCT_BLUEPRINT/02_MODULES/JOB_Job_Marketplace_Candidate_Applications.md` | [`docs/blueprint/02_MODULES/JOB_Job_Marketplace_Candidate_Applications.md`](../blueprint/02_MODULES/JOB_Job_Marketplace_Candidate_Applications.md) |
-| `PRODUCT_BLUEPRINT/02_MODULES/LRN_Learning_Course_Experience.md` | [`docs/blueprint/02_MODULES/LRN_Learning_Course_Experience.md`](../blueprint/02_MODULES/LRN_Learning_Course_Experience.md) |
-| `PRODUCT_BLUEPRINT/02_MODULES/MEN_Mentorship_Coaching_Career_Services.md` | [`docs/blueprint/02_MODULES/MEN_Mentorship_Coaching_Career_Services.md`](../blueprint/02_MODULES/MEN_Mentorship_Coaching_Career_Services.md) |
-| `PRODUCT_BLUEPRINT/02_MODULES/MKT_Market_Intelligence_Career_Pathing.md` | [`docs/blueprint/02_MODULES/MKT_Market_Intelligence_Career_Pathing.md`](../blueprint/02_MODULES/MKT_Market_Intelligence_Career_Pathing.md) |
-| `PRODUCT_BLUEPRINT/02_MODULES/MSG_Messaging_Realtime_Communication.md` | [`docs/blueprint/02_MODULES/MSG_Messaging_Realtime_Communication.md`](../blueprint/02_MODULES/MSG_Messaging_Realtime_Communication.md) |
-| `PRODUCT_BLUEPRINT/02_MODULES/NET_Networking_Community_Referrals.md` | [`docs/blueprint/02_MODULES/NET_Networking_Community_Referrals.md`](../blueprint/02_MODULES/NET_Networking_Community_Referrals.md) |
-| `PRODUCT_BLUEPRINT/02_MODULES/NTF_Notifications_Communication.md` | [`docs/blueprint/02_MODULES/NTF_Notifications_Communication.md`](../blueprint/02_MODULES/NTF_Notifications_Communication.md) |
-| `PRODUCT_BLUEPRINT/02_MODULES/PLT_Platform_API_Integrations_Media_Files.md` | [`docs/blueprint/02_MODULES/PLT_Platform_API_Integrations_Media_Files.md`](../blueprint/02_MODULES/PLT_Platform_API_Integrations_Media_Files.md) |
-| `PRODUCT_BLUEPRINT/02_MODULES/PRF_Profile_Resume_Portfolio.md` | [`docs/blueprint/02_MODULES/PRF_Profile_Resume_Portfolio.md`](../blueprint/02_MODULES/PRF_Profile_Resume_Portfolio.md) |
-| `PRODUCT_BLUEPRINT/02_MODULES/PWA_PWA_Offline_Mobile_Extension.md` | [`docs/blueprint/02_MODULES/PWA_PWA_Offline_Mobile_Extension.md`](../blueprint/02_MODULES/PWA_PWA_Offline_Mobile_Extension.md) |
-| `PRODUCT_BLUEPRINT/02_MODULES/REP_Gamification_Reputation.md` | [`docs/blueprint/02_MODULES/REP_Gamification_Reputation.md`](../blueprint/02_MODULES/REP_Gamification_Reputation.md) |
-| `PRODUCT_BLUEPRINT/02_MODULES/SET_Settings_Privacy_Consent.md` | [`docs/blueprint/02_MODULES/SET_Settings_Privacy_Consent.md`](../blueprint/02_MODULES/SET_Settings_Privacy_Consent.md) |
-| `PRODUCT_BLUEPRINT/02_MODULES/SRC_Search_Discovery.md` | [`docs/blueprint/02_MODULES/SRC_Search_Discovery.md`](../blueprint/02_MODULES/SRC_Search_Discovery.md) |
-| `PRODUCT_BLUEPRINT/02_MODULES/STU_Instructor_Studio_Content_Production.md` | [`docs/blueprint/02_MODULES/STU_Instructor_Studio_Content_Production.md`](../blueprint/02_MODULES/STU_Instructor_Studio_Content_Production.md) |
-| `PRODUCT_BLUEPRINT/02_MODULES/TSF_Trust_Safety_Moderation.md` | [`docs/blueprint/02_MODULES/TSF_Trust_Safety_Moderation.md`](../blueprint/02_MODULES/TSF_Trust_Safety_Moderation.md) |
-| `PRODUCT_BLUEPRINT/09_REGISTERS/BUSINESS_RULE_REGISTER.md` | [`docs/blueprint/09_REGISTERS/BUSINESS_RULE_REGISTER.md`](../blueprint/09_REGISTERS/BUSINESS_RULE_REGISTER.md) |
-| `PRODUCT_BLUEPRINT/09_REGISTERS/DATA_ENTITY_REGISTER.md` | [`docs/blueprint/09_REGISTERS/DATA_ENTITY_REGISTER.md`](../blueprint/09_REGISTERS/DATA_ENTITY_REGISTER.md) |
-| `PRODUCT_BLUEPRINT/09_REGISTERS/EVENT_REGISTER.md` | [`docs/blueprint/09_REGISTERS/EVENT_REGISTER.md`](../blueprint/09_REGISTERS/EVENT_REGISTER.md) |
-| `PRODUCT_BLUEPRINT/09_REGISTERS/FEATURE_REGISTER.md` | [`docs/blueprint/09_REGISTERS/FEATURE_REGISTER.md`](../blueprint/09_REGISTERS/FEATURE_REGISTER.md) |
-| `PRODUCT_BLUEPRINT/09_REGISTERS/NFR_REGISTER.md` | [`docs/blueprint/09_REGISTERS/NFR_REGISTER.md`](../blueprint/09_REGISTERS/NFR_REGISTER.md) |
-| `PRODUCT_BLUEPRINT/09_REGISTERS/OPEN_DECISIONS_REGISTER.md` | [`docs/blueprint/09_REGISTERS/OPEN_DECISIONS_REGISTER.md`](../blueprint/09_REGISTERS/OPEN_DECISIONS_REGISTER.md) |
-| `PRODUCT_BLUEPRINT/09_REGISTERS/RISK_REGISTER.md` | [`docs/blueprint/09_REGISTERS/RISK_REGISTER.md`](../blueprint/09_REGISTERS/RISK_REGISTER.md) |
-| `PRODUCT_BLUEPRINT/09_REGISTERS/SCREEN_REGISTER.md` | [`docs/blueprint/09_REGISTERS/SCREEN_REGISTER.md`](../blueprint/09_REGISTERS/SCREEN_REGISTER.md) |
+| `PRODUCT_BLUEPRINT/02_MODULES/ADM_Admin_Console_Support_Operations.md` | `docs/blueprint/02_MODULES/ADM_Admin_Console_Support_Operations.md` |
+| `PRODUCT_BLUEPRINT/02_MODULES/AIC_AI_Career_Assistant_Matching_Recommendations.md` | `docs/blueprint/02_MODULES/AIC_AI_Career_Assistant_Matching_Recommendations.md` |
+| `PRODUCT_BLUEPRINT/02_MODULES/ANL_Analytics_Reporting_Insights.md` | `docs/blueprint/02_MODULES/ANL_Analytics_Reporting_Insights.md` |
+| `PRODUCT_BLUEPRINT/02_MODULES/ASM_Assessments_Challenges_Integrity.md` | `docs/blueprint/02_MODULES/ASM_Assessments_Challenges_Integrity.md` |
+| `PRODUCT_BLUEPRINT/02_MODULES/ATS_Recruiter_Workspace_Hiring_Pipeline.md` | `docs/blueprint/02_MODULES/ATS_Recruiter_Workspace_Hiring_Pipeline.md` |
+| `PRODUCT_BLUEPRINT/02_MODULES/BGV_Verification_Background_Checks.md` | `docs/blueprint/02_MODULES/BGV_Verification_Background_Checks.md` |
+| `PRODUCT_BLUEPRINT/02_MODULES/BIL_Billing_Plans_Entitlements.md` | `docs/blueprint/02_MODULES/BIL_Billing_Plans_Entitlements.md` |
+| `PRODUCT_BLUEPRINT/02_MODULES/EMP_Employer_Organisation_Teams_Brand.md` | `docs/blueprint/02_MODULES/EMP_Employer_Organisation_Teams_Brand.md` |
+| `PRODUCT_BLUEPRINT/02_MODULES/ENT_Enterprise_Talent_Internal_Mobility.md` | `docs/blueprint/02_MODULES/ENT_Enterprise_Talent_Internal_Mobility.md` |
+| `PRODUCT_BLUEPRINT/02_MODULES/EVD_Evidence_Work_History_Credentials.md` | `docs/blueprint/02_MODULES/EVD_Evidence_Work_History_Credentials.md` |
+| `PRODUCT_BLUEPRINT/02_MODULES/EVT_Events_Hackathons_Community_Programmes.md` | `docs/blueprint/02_MODULES/EVT_Events_Hackathons_Community_Programmes.md` |
+| `PRODUCT_BLUEPRINT/02_MODULES/GIG_Freelance_Contract_Project_Work.md` | `docs/blueprint/02_MODULES/GIG_Freelance_Contract_Project_Work.md` |
+| `PRODUCT_BLUEPRINT/02_MODULES/IDN_Identity_Authentication_Account.md` | `docs/blueprint/02_MODULES/IDN_Identity_Authentication_Account.md` |
+| `PRODUCT_BLUEPRINT/02_MODULES/INS_Institutions_Managed_Learning.md` | `docs/blueprint/02_MODULES/INS_Institutions_Managed_Learning.md` |
+| `PRODUCT_BLUEPRINT/02_MODULES/INT_Interviews_Scheduling.md` | `docs/blueprint/02_MODULES/INT_Interviews_Scheduling.md` |
+| `PRODUCT_BLUEPRINT/02_MODULES/JOB_Job_Marketplace_Candidate_Applications.md` | `docs/blueprint/02_MODULES/JOB_Job_Marketplace_Candidate_Applications.md` |
+| `PRODUCT_BLUEPRINT/02_MODULES/LRN_Learning_Course_Experience.md` | `docs/blueprint/02_MODULES/LRN_Learning_Course_Experience.md` |
+| `PRODUCT_BLUEPRINT/02_MODULES/MEN_Mentorship_Coaching_Career_Services.md` | `docs/blueprint/02_MODULES/MEN_Mentorship_Coaching_Career_Services.md` |
+| `PRODUCT_BLUEPRINT/02_MODULES/MKT_Market_Intelligence_Career_Pathing.md` | `docs/blueprint/02_MODULES/MKT_Market_Intelligence_Career_Pathing.md` |
+| `PRODUCT_BLUEPRINT/02_MODULES/MSG_Messaging_Realtime_Communication.md` | `docs/blueprint/02_MODULES/MSG_Messaging_Realtime_Communication.md` |
+| `PRODUCT_BLUEPRINT/02_MODULES/NET_Networking_Community_Referrals.md` | `docs/blueprint/02_MODULES/NET_Networking_Community_Referrals.md` |
+| `PRODUCT_BLUEPRINT/02_MODULES/NTF_Notifications_Communication.md` | `docs/blueprint/02_MODULES/NTF_Notifications_Communication.md` |
+| `PRODUCT_BLUEPRINT/02_MODULES/PLT_Platform_API_Integrations_Media_Files.md` | `docs/blueprint/02_MODULES/PLT_Platform_API_Integrations_Media_Files.md` |
+| `PRODUCT_BLUEPRINT/02_MODULES/PRF_Profile_Resume_Portfolio.md` | `docs/blueprint/02_MODULES/PRF_Profile_Resume_Portfolio.md` |
+| `PRODUCT_BLUEPRINT/02_MODULES/PWA_PWA_Offline_Mobile_Extension.md` | `docs/blueprint/02_MODULES/PWA_PWA_Offline_Mobile_Extension.md` |
+| `PRODUCT_BLUEPRINT/02_MODULES/REP_Gamification_Reputation.md` | `docs/blueprint/02_MODULES/REP_Gamification_Reputation.md` |
+| `PRODUCT_BLUEPRINT/02_MODULES/SET_Settings_Privacy_Consent.md` | `docs/blueprint/02_MODULES/SET_Settings_Privacy_Consent.md` |
+| `PRODUCT_BLUEPRINT/02_MODULES/SRC_Search_Discovery.md` | `docs/blueprint/02_MODULES/SRC_Search_Discovery.md` |
+| `PRODUCT_BLUEPRINT/02_MODULES/STU_Instructor_Studio_Content_Production.md` | `docs/blueprint/02_MODULES/STU_Instructor_Studio_Content_Production.md` |
+| `PRODUCT_BLUEPRINT/02_MODULES/TSF_Trust_Safety_Moderation.md` | `docs/blueprint/02_MODULES/TSF_Trust_Safety_Moderation.md` |
+| `PRODUCT_BLUEPRINT/09_REGISTERS/BUSINESS_RULE_REGISTER.md` | `docs/blueprint/09_REGISTERS/BUSINESS_RULE_REGISTER.md` |
+| `PRODUCT_BLUEPRINT/09_REGISTERS/DATA_ENTITY_REGISTER.md` | `docs/blueprint/09_REGISTERS/DATA_ENTITY_REGISTER.md` |
+| `PRODUCT_BLUEPRINT/09_REGISTERS/EVENT_REGISTER.md` | `docs/blueprint/09_REGISTERS/EVENT_REGISTER.md` |
+| `PRODUCT_BLUEPRINT/09_REGISTERS/FEATURE_REGISTER.md` | `docs/blueprint/09_REGISTERS/FEATURE_REGISTER.md` |
+| `PRODUCT_BLUEPRINT/09_REGISTERS/NFR_REGISTER.md` | `docs/blueprint/09_REGISTERS/NFR_REGISTER.md` |
+| `PRODUCT_BLUEPRINT/09_REGISTERS/OPEN_DECISIONS_REGISTER.md` | `docs/blueprint/09_REGISTERS/OPEN_DECISIONS_REGISTER.md` |
+| `PRODUCT_BLUEPRINT/09_REGISTERS/RISK_REGISTER.md` | `docs/blueprint/09_REGISTERS/RISK_REGISTER.md` |
+| `PRODUCT_BLUEPRINT/09_REGISTERS/SCREEN_REGISTER.md` | `docs/blueprint/09_REGISTERS/SCREEN_REGISTER.md` |
 | `docs/system-model/TALENTSPHERE_MASTER_SYSTEM_MODEL.md` | `docs/system-model/MASTER_SYSTEM_MODEL.md`, merged on 2026-11-26 into [`docs/history/PROJECT_HISTORY.md`](../history/PROJECT_HISTORY.md#talentsphere--master-system-model) (see §5) |
 
 ## 3. Deleted
@@ -603,136 +603,136 @@ Each file's full text is kept in the repository at the new location. The `.agent
 | Former file | Now in |
 |---|---|
 | `docs/engineering/PROJECT_MAINTENANCE.md` | [`docs/quality/OPERATIONS.md`](../quality/OPERATIONS.md#10-project-maintenance-tooling) |
-| `.agents/teamwork/ORIGINAL_REQUEST.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkoriginal_requestmd) |
-| `.agents/teamwork/auditor_1/BRIEFING.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkauditor_1briefingmd) |
-| `.agents/teamwork/auditor_1/context.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkauditor_1contextmd) |
-| `.agents/teamwork/auditor_1/DISPATCH.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkauditor_1dispatchmd) |
-| `.agents/teamwork/auditor_1/handoff.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkauditor_1handoffmd) |
-| `.agents/teamwork/auditor_1/progress.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkauditor_1progressmd) |
-| `.agents/teamwork/auditor_iter2/context.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkauditor_iter2contextmd) |
-| `.agents/teamwork/auditor_iter2/DISPATCH.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkauditor_iter2dispatchmd) |
-| `.agents/teamwork/challenger_1/BRIEFING.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkchallenger_1briefingmd) |
-| `.agents/teamwork/challenger_1/context.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkchallenger_1contextmd) |
-| `.agents/teamwork/challenger_1/DISPATCH.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkchallenger_1dispatchmd) |
-| `.agents/teamwork/challenger_1/handoff.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkchallenger_1handoffmd) |
-| `.agents/teamwork/challenger_1/progress.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkchallenger_1progressmd) |
-| `.agents/teamwork/challenger_2/BRIEFING.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkchallenger_2briefingmd) |
-| `.agents/teamwork/challenger_2/context.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkchallenger_2contextmd) |
-| `.agents/teamwork/challenger_2/DISPATCH.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkchallenger_2dispatchmd) |
-| `.agents/teamwork/challenger_2/handoff.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkchallenger_2handoffmd) |
-| `.agents/teamwork/challenger_2/progress.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkchallenger_2progressmd) |
-| `.agents/teamwork/challenger_iter2_1/context.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkchallenger_iter2_1contextmd) |
-| `.agents/teamwork/challenger_iter2_1/DISPATCH.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkchallenger_iter2_1dispatchmd) |
-| `.agents/teamwork/challenger_iter2_2/context.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkchallenger_iter2_2contextmd) |
-| `.agents/teamwork/challenger_iter2_2/DISPATCH.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkchallenger_iter2_2dispatchmd) |
-| `.agents/teamwork/explorer_arch_sec_1/architecture_security_report.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkexplorer_arch_sec_1architecture_security_reportmd) |
-| `.agents/teamwork/explorer_arch_sec_1/BRIEFING.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkexplorer_arch_sec_1briefingmd) |
-| `.agents/teamwork/explorer_arch_sec_1/DISPATCH.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkexplorer_arch_sec_1dispatchmd) |
-| `.agents/teamwork/explorer_arch_sec_1/handoff.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkexplorer_arch_sec_1handoffmd) |
-| `.agents/teamwork/explorer_arch_sec_1/progress.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkexplorer_arch_sec_1progressmd) |
-| `.agents/teamwork/explorer_features_1/all_routes.txt` | [`docs/history/AGENT_TEAMWORK_2026-10_DATA.md`](../history/AGENT_TEAMWORK_2026-10_DATA.md#agentsteamworkexplorer_features_1all_routestxt) |
-| `.agents/teamwork/explorer_features_1/analyze_routes.cjs` | [`docs/history/AGENT_TEAMWORK_2026-10_DATA.md`](../history/AGENT_TEAMWORK_2026-10_DATA.md#agentsteamworkexplorer_features_1analyze_routescjs) |
-| `.agents/teamwork/explorer_features_1/BRIEFING.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkexplorer_features_1briefingmd) |
-| `.agents/teamwork/explorer_features_1/build_traceability_matrix.cjs` | [`docs/history/AGENT_TEAMWORK_2026-10_DATA.md`](../history/AGENT_TEAMWORK_2026-10_DATA.md#agentsteamworkexplorer_features_1build_traceability_matrixcjs) |
-| `.agents/teamwork/explorer_features_1/DISPATCH.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkexplorer_features_1dispatchmd) |
-| `.agents/teamwork/explorer_features_1/extract_audit_data.cjs` | [`docs/history/AGENT_TEAMWORK_2026-10_DATA.md`](../history/AGENT_TEAMWORK_2026-10_DATA.md#agentsteamworkexplorer_features_1extract_audit_datacjs) |
-| `.agents/teamwork/explorer_features_1/extract_web_calls.cjs` | [`docs/history/AGENT_TEAMWORK_2026-10_DATA.md`](../history/AGENT_TEAMWORK_2026-10_DATA.md#agentsteamworkexplorer_features_1extract_web_callscjs) |
-| `.agents/teamwork/explorer_features_1/features_audit_report.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkexplorer_features_1features_audit_reportmd) |
-| `.agents/teamwork/explorer_features_1/features_raw.json` | [`docs/history/AGENT_TEAMWORK_2026-10_DATA.md`](../history/AGENT_TEAMWORK_2026-10_DATA.md#agentsteamworkexplorer_features_1features_rawjson) |
-| `.agents/teamwork/explorer_features_1/generate_report.cjs` | [`docs/history/AGENT_TEAMWORK_2026-10_DATA.md`](../history/AGENT_TEAMWORK_2026-10_DATA.md#agentsteamworkexplorer_features_1generate_reportcjs) |
-| `.agents/teamwork/explorer_features_1/group_routes.cjs` | [`docs/history/AGENT_TEAMWORK_2026-10_DATA.md`](../history/AGENT_TEAMWORK_2026-10_DATA.md#agentsteamworkexplorer_features_1group_routescjs) |
-| `.agents/teamwork/explorer_features_1/handoff.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkexplorer_features_1handoffmd) |
-| `.agents/teamwork/explorer_features_1/migration_tables.json` | [`docs/history/AGENT_TEAMWORK_2026-10_DATA.md`](../history/AGENT_TEAMWORK_2026-10_DATA.md#agentsteamworkexplorer_features_1migration_tablesjson) |
-| `.agents/teamwork/explorer_features_1/progress.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkexplorer_features_1progressmd) |
-| `.agents/teamwork/explorer_features_1/routes_with_lines.json` | [`docs/history/AGENT_TEAMWORK_2026-10_DATA.md`](../history/AGENT_TEAMWORK_2026-10_DATA.md#agentsteamworkexplorer_features_1routes_with_linesjson) |
-| `.agents/teamwork/explorer_features_1/traceability_matrix.json` | [`docs/history/AGENT_TEAMWORK_2026-10_DATA.md`](../history/AGENT_TEAMWORK_2026-10_DATA.md#agentsteamworkexplorer_features_1traceability_matrixjson) |
-| `.agents/teamwork/explorer_features_1/unique_features.json` | [`docs/history/AGENT_TEAMWORK_2026-10_DATA.md`](../history/AGENT_TEAMWORK_2026-10_DATA.md#agentsteamworkexplorer_features_1unique_featuresjson) |
-| `.agents/teamwork/explorer_features_1/web_api_calls.json` | [`docs/history/AGENT_TEAMWORK_2026-10_DATA.md`](../history/AGENT_TEAMWORK_2026-10_DATA.md#agentsteamworkexplorer_features_1web_api_callsjson) |
-| `.agents/teamwork/explorer_git_issues_1/BRIEFING.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkexplorer_git_issues_1briefingmd) |
-| `.agents/teamwork/explorer_git_issues_1/DISPATCH.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkexplorer_git_issues_1dispatchmd) |
-| `.agents/teamwork/explorer_git_issues_1/git_reconciliation_report.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkexplorer_git_issues_1git_reconciliation_reportmd) |
-| `.agents/teamwork/explorer_git_issues_1/handoff.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkexplorer_git_issues_1handoffmd) |
-| `.agents/teamwork/explorer_git_issues_1/progress.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkexplorer_git_issues_1progressmd) |
-| `.agents/teamwork/explorer_survey_1/BRIEFING.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkexplorer_survey_1briefingmd) |
-| `.agents/teamwork/explorer_survey_1/context.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkexplorer_survey_1contextmd) |
-| `.agents/teamwork/explorer_survey_1/DISPATCH.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkexplorer_survey_1dispatchmd) |
-| `.agents/teamwork/explorer_survey_1/handoff.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkexplorer_survey_1handoffmd) |
-| `.agents/teamwork/explorer_survey_1/progress.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkexplorer_survey_1progressmd) |
-| `.agents/teamwork/explorer_survey_2/BRIEFING.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkexplorer_survey_2briefingmd) |
-| `.agents/teamwork/explorer_survey_2/context.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkexplorer_survey_2contextmd) |
-| `.agents/teamwork/explorer_survey_2/DISPATCH.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkexplorer_survey_2dispatchmd) |
-| `.agents/teamwork/explorer_survey_2/handoff.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkexplorer_survey_2handoffmd) |
-| `.agents/teamwork/explorer_survey_2/progress.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkexplorer_survey_2progressmd) |
-| `.agents/teamwork/explorer_survey_3/BRIEFING.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkexplorer_survey_3briefingmd) |
-| `.agents/teamwork/explorer_survey_3/context.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkexplorer_survey_3contextmd) |
-| `.agents/teamwork/explorer_survey_3/DISPATCH.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkexplorer_survey_3dispatchmd) |
-| `.agents/teamwork/explorer_survey_3/handoff.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkexplorer_survey_3handoffmd) |
-| `.agents/teamwork/explorer_survey_3/progress.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkexplorer_survey_3progressmd) |
-| `.agents/teamwork/orchestrator_1/BRIEFING.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkorchestrator_1briefingmd) |
-| `.agents/teamwork/orchestrator_1/context.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkorchestrator_1contextmd) |
-| `.agents/teamwork/orchestrator_1/DISPATCH.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkorchestrator_1dispatchmd) |
-| `.agents/teamwork/orchestrator_1/GATE_STATUS.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkorchestrator_1gate_statusmd) |
-| `.agents/teamwork/orchestrator_1/progress.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkorchestrator_1progressmd) |
-| `.agents/teamwork/orchestrator_1/PROJECT.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkorchestrator_1projectmd) |
-| `.agents/teamwork/orchestrator_1/TEST_INFRA.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkorchestrator_1test_inframd) |
-| `.agents/teamwork/reviewer_1/BRIEFING.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkreviewer_1briefingmd) |
-| `.agents/teamwork/reviewer_1/context.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkreviewer_1contextmd) |
-| `.agents/teamwork/reviewer_1/DISPATCH.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkreviewer_1dispatchmd) |
-| `.agents/teamwork/reviewer_1/handoff.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkreviewer_1handoffmd) |
-| `.agents/teamwork/reviewer_1/progress.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkreviewer_1progressmd) |
-| `.agents/teamwork/reviewer_2/BRIEFING.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkreviewer_2briefingmd) |
-| `.agents/teamwork/reviewer_2/context.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkreviewer_2contextmd) |
-| `.agents/teamwork/reviewer_2/DISPATCH.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkreviewer_2dispatchmd) |
-| `.agents/teamwork/reviewer_2/handoff.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkreviewer_2handoffmd) |
-| `.agents/teamwork/reviewer_2/progress.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkreviewer_2progressmd) |
-| `.agents/teamwork/reviewer_audit_1/BRIEFING.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkreviewer_audit_1briefingmd) |
-| `.agents/teamwork/reviewer_audit_1/DISPATCH.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkreviewer_audit_1dispatchmd) |
-| `.agents/teamwork/reviewer_audit_1/handoff.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkreviewer_audit_1handoffmd) |
-| `.agents/teamwork/reviewer_audit_1/progress.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkreviewer_audit_1progressmd) |
-| `.agents/teamwork/reviewer_iter2_1/context.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkreviewer_iter2_1contextmd) |
-| `.agents/teamwork/reviewer_iter2_1/DISPATCH.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkreviewer_iter2_1dispatchmd) |
-| `.agents/teamwork/reviewer_iter2_2/context.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkreviewer_iter2_2contextmd) |
-| `.agents/teamwork/reviewer_iter2_2/DISPATCH.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkreviewer_iter2_2dispatchmd) |
-| `.agents/teamwork/sentinel/BRIEFING.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworksentinelbriefingmd) |
-| `.agents/teamwork/sentinel/handoff.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworksentinelhandoffmd) |
-| `.agents/teamwork/teamwork_preview_orchestrator_1/BRIEFING.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkteamwork_preview_orchestrator_1briefingmd) |
-| `.agents/teamwork/teamwork_preview_orchestrator_1/DISPATCH.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkteamwork_preview_orchestrator_1dispatchmd) |
-| `.agents/teamwork/teamwork_preview_orchestrator_1/GATE_STATUS.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkteamwork_preview_orchestrator_1gate_statusmd) |
-| `.agents/teamwork/teamwork_preview_orchestrator_1/handoff.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkteamwork_preview_orchestrator_1handoffmd) |
-| `.agents/teamwork/teamwork_preview_orchestrator_1/plan.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkteamwork_preview_orchestrator_1planmd) |
-| `.agents/teamwork/teamwork_preview_orchestrator_1/progress.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkteamwork_preview_orchestrator_1progressmd) |
-| `.agents/teamwork/teamwork_preview_orchestrator_1/PROJECT.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkteamwork_preview_orchestrator_1projectmd) |
-| `.agents/teamwork/teamwork_preview_orchestrator_1/README.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkteamwork_preview_orchestrator_1readmemd) |
-| `.agents/teamwork/teamwork_preview_victory_auditor_1/BRIEFING.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkteamwork_preview_victory_auditor_1briefingmd) |
-| `.agents/teamwork/teamwork_preview_victory_auditor_1/count_routes.js` | [`docs/history/AGENT_TEAMWORK_2026-10_DATA.md`](../history/AGENT_TEAMWORK_2026-10_DATA.md#agentsteamworkteamwork_preview_victory_auditor_1count_routesjs) |
-| `.agents/teamwork/teamwork_preview_victory_auditor_1/DISPATCH.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkteamwork_preview_victory_auditor_1dispatchmd) |
-| `.agents/teamwork/teamwork_preview_victory_auditor_1/handoff.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkteamwork_preview_victory_auditor_1handoffmd) |
-| `.agents/teamwork/teamwork_preview_victory_auditor_1/progress.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkteamwork_preview_victory_auditor_1progressmd) |
-| `.agents/teamwork/teamwork_preview_victory_auditor_1/README.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkteamwork_preview_victory_auditor_1readmemd) |
-| `.agents/teamwork/test_writer_e2e_1/BRIEFING.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworktest_writer_e2e_1briefingmd) |
-| `.agents/teamwork/test_writer_e2e_1/context.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworktest_writer_e2e_1contextmd) |
-| `.agents/teamwork/test_writer_e2e_1/DISPATCH.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworktest_writer_e2e_1dispatchmd) |
-| `.agents/teamwork/test_writer_e2e_1/handoff.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworktest_writer_e2e_1handoffmd) |
-| `.agents/teamwork/test_writer_e2e_1/progress.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworktest_writer_e2e_1progressmd) |
-| `.agents/teamwork/worker_baseline_diag_1/baseline_report.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkworker_baseline_diag_1baseline_reportmd) |
-| `.agents/teamwork/worker_baseline_diag_1/BRIEFING.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkworker_baseline_diag_1briefingmd) |
-| `.agents/teamwork/worker_baseline_diag_1/DISPATCH.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkworker_baseline_diag_1dispatchmd) |
-| `.agents/teamwork/worker_baseline_diag_1/handoff.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkworker_baseline_diag_1handoffmd) |
-| `.agents/teamwork/worker_baseline_diag_1/progress.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkworker_baseline_diag_1progressmd) |
-| `.agents/teamwork/worker_impl_1/BRIEFING.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkworker_impl_1briefingmd) |
-| `.agents/teamwork/worker_impl_1/context.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkworker_impl_1contextmd) |
-| `.agents/teamwork/worker_impl_1/DISPATCH.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkworker_impl_1dispatchmd) |
-| `.agents/teamwork/worker_impl_1/handoff.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkworker_impl_1handoffmd) |
-| `.agents/teamwork/worker_impl_1/progress.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkworker_impl_1progressmd) |
-| `.agents/teamwork/worker_impl_2/BRIEFING.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkworker_impl_2briefingmd) |
-| `.agents/teamwork/worker_impl_2/context.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkworker_impl_2contextmd) |
-| `.agents/teamwork/worker_impl_2/DISPATCH.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkworker_impl_2dispatchmd) |
-| `.agents/teamwork/worker_impl_2/handoff.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkworker_impl_2handoffmd) |
-| `.agents/teamwork/worker_impl_2/progress.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkworker_impl_2progressmd) |
-| `.agents/teamwork/worker_synthesis_1/BRIEFING.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkworker_synthesis_1briefingmd) |
-| `.agents/teamwork/worker_synthesis_1/DISPATCH.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkworker_synthesis_1dispatchmd) |
-| `.agents/teamwork/worker_synthesis_1/handoff.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkworker_synthesis_1handoffmd) |
-| `.agents/teamwork/worker_synthesis_1/progress.md` | [`docs/history/AGENT_TEAMWORK_2026-10.md`](../history/AGENT_TEAMWORK_2026-10.md#agentsteamworkworker_synthesis_1progressmd) |
+| `.agents/teamwork/ORIGINAL_REQUEST.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/auditor_1/BRIEFING.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/auditor_1/context.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/auditor_1/DISPATCH.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/auditor_1/handoff.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/auditor_1/progress.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/auditor_iter2/context.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/auditor_iter2/DISPATCH.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/challenger_1/BRIEFING.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/challenger_1/context.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/challenger_1/DISPATCH.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/challenger_1/handoff.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/challenger_1/progress.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/challenger_2/BRIEFING.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/challenger_2/context.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/challenger_2/DISPATCH.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/challenger_2/handoff.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/challenger_2/progress.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/challenger_iter2_1/context.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/challenger_iter2_1/DISPATCH.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/challenger_iter2_2/context.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/challenger_iter2_2/DISPATCH.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/explorer_arch_sec_1/architecture_security_report.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/explorer_arch_sec_1/BRIEFING.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/explorer_arch_sec_1/DISPATCH.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/explorer_arch_sec_1/handoff.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/explorer_arch_sec_1/progress.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/explorer_features_1/all_routes.txt` | `docs/history/AGENT_TEAMWORK_2026-10_DATA.md` |
+| `.agents/teamwork/explorer_features_1/analyze_routes.cjs` | `docs/history/AGENT_TEAMWORK_2026-10_DATA.md` |
+| `.agents/teamwork/explorer_features_1/BRIEFING.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/explorer_features_1/build_traceability_matrix.cjs` | `docs/history/AGENT_TEAMWORK_2026-10_DATA.md` |
+| `.agents/teamwork/explorer_features_1/DISPATCH.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/explorer_features_1/extract_audit_data.cjs` | `docs/history/AGENT_TEAMWORK_2026-10_DATA.md` |
+| `.agents/teamwork/explorer_features_1/extract_web_calls.cjs` | `docs/history/AGENT_TEAMWORK_2026-10_DATA.md` |
+| `.agents/teamwork/explorer_features_1/features_audit_report.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/explorer_features_1/features_raw.json` | `docs/history/AGENT_TEAMWORK_2026-10_DATA.md` |
+| `.agents/teamwork/explorer_features_1/generate_report.cjs` | `docs/history/AGENT_TEAMWORK_2026-10_DATA.md` |
+| `.agents/teamwork/explorer_features_1/group_routes.cjs` | `docs/history/AGENT_TEAMWORK_2026-10_DATA.md` |
+| `.agents/teamwork/explorer_features_1/handoff.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/explorer_features_1/migration_tables.json` | `docs/history/AGENT_TEAMWORK_2026-10_DATA.md` |
+| `.agents/teamwork/explorer_features_1/progress.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/explorer_features_1/routes_with_lines.json` | `docs/history/AGENT_TEAMWORK_2026-10_DATA.md` |
+| `.agents/teamwork/explorer_features_1/traceability_matrix.json` | `docs/history/AGENT_TEAMWORK_2026-10_DATA.md` |
+| `.agents/teamwork/explorer_features_1/unique_features.json` | `docs/history/AGENT_TEAMWORK_2026-10_DATA.md` |
+| `.agents/teamwork/explorer_features_1/web_api_calls.json` | `docs/history/AGENT_TEAMWORK_2026-10_DATA.md` |
+| `.agents/teamwork/explorer_git_issues_1/BRIEFING.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/explorer_git_issues_1/DISPATCH.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/explorer_git_issues_1/git_reconciliation_report.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/explorer_git_issues_1/handoff.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/explorer_git_issues_1/progress.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/explorer_survey_1/BRIEFING.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/explorer_survey_1/context.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/explorer_survey_1/DISPATCH.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/explorer_survey_1/handoff.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/explorer_survey_1/progress.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/explorer_survey_2/BRIEFING.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/explorer_survey_2/context.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/explorer_survey_2/DISPATCH.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/explorer_survey_2/handoff.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/explorer_survey_2/progress.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/explorer_survey_3/BRIEFING.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/explorer_survey_3/context.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/explorer_survey_3/DISPATCH.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/explorer_survey_3/handoff.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/explorer_survey_3/progress.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/orchestrator_1/BRIEFING.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/orchestrator_1/context.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/orchestrator_1/DISPATCH.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/orchestrator_1/GATE_STATUS.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/orchestrator_1/progress.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/orchestrator_1/PROJECT.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/orchestrator_1/TEST_INFRA.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/reviewer_1/BRIEFING.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/reviewer_1/context.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/reviewer_1/DISPATCH.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/reviewer_1/handoff.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/reviewer_1/progress.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/reviewer_2/BRIEFING.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/reviewer_2/context.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/reviewer_2/DISPATCH.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/reviewer_2/handoff.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/reviewer_2/progress.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/reviewer_audit_1/BRIEFING.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/reviewer_audit_1/DISPATCH.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/reviewer_audit_1/handoff.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/reviewer_audit_1/progress.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/reviewer_iter2_1/context.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/reviewer_iter2_1/DISPATCH.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/reviewer_iter2_2/context.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/reviewer_iter2_2/DISPATCH.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/sentinel/BRIEFING.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/sentinel/handoff.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/teamwork_preview_orchestrator_1/BRIEFING.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/teamwork_preview_orchestrator_1/DISPATCH.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/teamwork_preview_orchestrator_1/GATE_STATUS.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/teamwork_preview_orchestrator_1/handoff.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/teamwork_preview_orchestrator_1/plan.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/teamwork_preview_orchestrator_1/progress.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/teamwork_preview_orchestrator_1/PROJECT.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/teamwork_preview_orchestrator_1/README.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/teamwork_preview_victory_auditor_1/BRIEFING.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/teamwork_preview_victory_auditor_1/count_routes.js` | `docs/history/AGENT_TEAMWORK_2026-10_DATA.md` |
+| `.agents/teamwork/teamwork_preview_victory_auditor_1/DISPATCH.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/teamwork_preview_victory_auditor_1/handoff.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/teamwork_preview_victory_auditor_1/progress.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/teamwork_preview_victory_auditor_1/README.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/test_writer_e2e_1/BRIEFING.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/test_writer_e2e_1/context.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/test_writer_e2e_1/DISPATCH.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/test_writer_e2e_1/handoff.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/test_writer_e2e_1/progress.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/worker_baseline_diag_1/baseline_report.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/worker_baseline_diag_1/BRIEFING.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/worker_baseline_diag_1/DISPATCH.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/worker_baseline_diag_1/handoff.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/worker_baseline_diag_1/progress.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/worker_impl_1/BRIEFING.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/worker_impl_1/context.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/worker_impl_1/DISPATCH.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/worker_impl_1/handoff.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/worker_impl_1/progress.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/worker_impl_2/BRIEFING.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/worker_impl_2/context.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/worker_impl_2/DISPATCH.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/worker_impl_2/handoff.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/worker_impl_2/progress.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/worker_synthesis_1/BRIEFING.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/worker_synthesis_1/DISPATCH.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/worker_synthesis_1/handoff.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
+| `.agents/teamwork/worker_synthesis_1/progress.md` | `docs/history/AGENT_TEAMWORK_2026-10.md` |
 
 ## 5. Merged on 2026-11-26 (fourth round)
 
@@ -752,12 +752,12 @@ Moved with `git mv`, so `git log --follow` shows each file's history. Content is
 |---|---|
 | `ARCHITECTURE.md` | [`docs/ARCHITECTURE.md`](../ARCHITECTURE.md) |
 | `SSOT.md` | [`docs/SSOT.md`](../SSOT.md) |
-| `project-mindmap/` (whole folder: 164 Markdown files, the `.mmd`, JSON, CSV and DOT data, and the generator scripts in `tools/`) | [`docs/mindmap/`](../mindmap/README.md) |
+| `project-mindmap/` (whole folder: 164 Markdown files, the `.mmd`, JSON, CSV and DOT data, and the generator scripts in `tools/`) | `docs/mindmap/` (`docs/mindmap/README.md`) |
 | `supabase/hosted/README.md` | [`docs/engineering/HOSTED_SUPABASE.md`](../engineering/HOSTED_SUPABASE.md) (the SQL files stay in `supabase/hosted/`) |
 
 ## 7. Retired or folded on 2026-11-26 (owner-approved cuts)
 
-The owner approved both cuts ("both"). Commit before the change: `eb166ea`. See [`reports/DOC_DEDUP_2026-11-25.md` §12](../reports/DOC_DEDUP_2026-11-25.md#12-owner-approved-cuts-2026-11-26).
+The owner approved both cuts ("both"). Commit before the change: `eb166ea`. See `reports/DOC_DEDUP_2026-11-25.md` §12.
 
 ### 7.1 Deleted
 
@@ -771,152 +771,152 @@ The owner approved both cuts ("both"). Commit before the change: `eb166ea`. See 
 
 | Former path | Now at |
 |---|---|
-| `mindmap/catalog/modules/api-activity.md` | [`mindmap/catalog/modules/api-1.md#apiactivity-mod-086`](../mindmap/catalog/modules/api-1.md#apiactivity-mod-086) |
-| `mindmap/catalog/modules/api-admin.md` | [`mindmap/catalog/modules/api-1.md#apiadmin-mod-091`](../mindmap/catalog/modules/api-1.md#apiadmin-mod-091) |
-| `mindmap/catalog/modules/api-ai.md` | [`mindmap/catalog/modules/api-1.md#apiai-mod-069`](../mindmap/catalog/modules/api-1.md#apiai-mod-069) |
-| `mindmap/catalog/modules/api-alumni.md` | [`mindmap/catalog/modules/api-1.md#apialumni-mod-085`](../mindmap/catalog/modules/api-1.md#apialumni-mod-085) |
-| `mindmap/catalog/modules/api-analytics.md` | [`mindmap/catalog/modules/api-1.md#apianalytics-mod-094`](../mindmap/catalog/modules/api-1.md#apianalytics-mod-094) |
-| `mindmap/catalog/modules/api-applications.md` | [`mindmap/catalog/modules/api-1.md#apiapplications-mod-063`](../mindmap/catalog/modules/api-1.md#apiapplications-mod-063) |
-| `mindmap/catalog/modules/api-auth.md` | [`mindmap/catalog/modules/api-1.md#apiauth-mod-055`](../mindmap/catalog/modules/api-1.md#apiauth-mod-055) |
-| `mindmap/catalog/modules/api-billing.md` | [`mindmap/catalog/modules/api-2.md#apibilling-mod-090`](../mindmap/catalog/modules/api-2.md#apibilling-mod-090) |
-| `mindmap/catalog/modules/api-candidates.md` | [`mindmap/catalog/modules/api-2.md#apicandidates-mod-065`](../mindmap/catalog/modules/api-2.md#apicandidates-mod-065) |
-| `mindmap/catalog/modules/api-career.md` | [`mindmap/catalog/modules/api-2.md#apicareer-mod-082`](../mindmap/catalog/modules/api-2.md#apicareer-mod-082) |
-| `mindmap/catalog/modules/api-certificates.md` | [`mindmap/catalog/modules/api-2.md#apicertificates-mod-074`](../mindmap/catalog/modules/api-2.md#apicertificates-mod-074) |
-| `mindmap/catalog/modules/api-challenges.md` | [`mindmap/catalog/modules/api-2.md#apichallenges-mod-068`](../mindmap/catalog/modules/api-2.md#apichallenges-mod-068) |
-| `mindmap/catalog/modules/api-connections.md` | [`mindmap/catalog/modules/api-2.md#apiconnections-mod-079`](../mindmap/catalog/modules/api-2.md#apiconnections-mod-079) |
-| `mindmap/catalog/modules/api-courses.md` | [`mindmap/catalog/modules/api-2.md#apicourses-mod-071`](../mindmap/catalog/modules/api-2.md#apicourses-mod-071) |
-| `mindmap/catalog/modules/api-evidence.md` | [`mindmap/catalog/modules/api-3.md#apievidence-mod-057`](../mindmap/catalog/modules/api-3.md#apievidence-mod-057) |
-| `mindmap/catalog/modules/api-feature-flags.md` | [`mindmap/catalog/modules/api-3.md#apifeature-flags-mod-054`](../mindmap/catalog/modules/api-3.md#apifeature-flags-mod-054) |
-| `mindmap/catalog/modules/api-feedback.md` | [`mindmap/catalog/modules/api-3.md#apifeedback-mod-064`](../mindmap/catalog/modules/api-3.md#apifeedback-mod-064) |
-| `mindmap/catalog/modules/api-gamification.md` | [`mindmap/catalog/modules/api-3.md#apigamification-mod-088`](../mindmap/catalog/modules/api-3.md#apigamification-mod-088) |
-| `mindmap/catalog/modules/api-health.md` | [`mindmap/catalog/modules/api-3.md#apihealth-mod-052`](../mindmap/catalog/modules/api-3.md#apihealth-mod-052) |
-| `mindmap/catalog/modules/api-internal.md` | [`mindmap/catalog/modules/api-3.md#apiinternal-mod-096`](../mindmap/catalog/modules/api-3.md#apiinternal-mod-096) |
-| `mindmap/catalog/modules/api-interviews.md` | [`mindmap/catalog/modules/api-3.md#apiinterviews-mod-066`](../mindmap/catalog/modules/api-3.md#apiinterviews-mod-066) |
-| `mindmap/catalog/modules/api-job-templates.md` | [`mindmap/catalog/modules/api-3.md#apijob-templates-mod-061`](../mindmap/catalog/modules/api-3.md#apijob-templates-mod-061) |
-| `mindmap/catalog/modules/api-jobs.md` | [`mindmap/catalog/modules/api-4.md#apijobs-mod-060`](../mindmap/catalog/modules/api-4.md#apijobs-mod-060) |
-| `mindmap/catalog/modules/api-learning.md` | [`mindmap/catalog/modules/api-4.md#apilearning-mod-083`](../mindmap/catalog/modules/api-4.md#apilearning-mod-083) |
-| `mindmap/catalog/modules/api-lessons.md` | [`mindmap/catalog/modules/api-4.md#apilessons-mod-073`](../mindmap/catalog/modules/api-4.md#apilessons-mod-073) |
-| `mindmap/catalog/modules/api-moderation.md` | [`mindmap/catalog/modules/api-4.md#apimoderation-mod-093`](../mindmap/catalog/modules/api-4.md#apimoderation-mod-093) |
-| `mindmap/catalog/modules/api-modules.md` | [`mindmap/catalog/modules/api-4.md#apimodules-mod-072`](../mindmap/catalog/modules/api-4.md#apimodules-mod-072) |
-| `mindmap/catalog/modules/api-networking.md` | [`mindmap/catalog/modules/api-4.md#apinetworking-mod-080`](../mindmap/catalog/modules/api-4.md#apinetworking-mod-080) |
-| `mindmap/catalog/modules/api-notifications.md` | [`mindmap/catalog/modules/api-4.md#apinotifications-mod-077`](../mindmap/catalog/modules/api-4.md#apinotifications-mod-077) |
-| `mindmap/catalog/modules/api-organizations.md` | [`mindmap/catalog/modules/api-4.md#apiorganizations-mod-059`](../mindmap/catalog/modules/api-4.md#apiorganizations-mod-059) |
-| `mindmap/catalog/modules/api-portfolio.md` | [`mindmap/catalog/modules/api-5.md#apiportfolio-mod-087`](../mindmap/catalog/modules/api-5.md#apiportfolio-mod-087) |
-| `mindmap/catalog/modules/api-profile.md` | [`mindmap/catalog/modules/api-5.md#apiprofile-mod-056`](../mindmap/catalog/modules/api-5.md#apiprofile-mod-056) |
-| `mindmap/catalog/modules/api-ready.md` | [`mindmap/catalog/modules/api-5.md#apiready-mod-053`](../mindmap/catalog/modules/api-5.md#apiready-mod-053) |
-| `mindmap/catalog/modules/api-recruiter.md` | [`mindmap/catalog/modules/api-5.md#apirecruiter-mod-084`](../mindmap/catalog/modules/api-5.md#apirecruiter-mod-084) |
-| `mindmap/catalog/modules/api-references.md` | [`mindmap/catalog/modules/api-5.md#apireferences-mod-095`](../mindmap/catalog/modules/api-5.md#apireferences-mod-095) |
-| `mindmap/catalog/modules/api-referrals.md` | [`mindmap/catalog/modules/api-5.md#apireferrals-mod-081`](../mindmap/catalog/modules/api-5.md#apireferrals-mod-081) |
-| `mindmap/catalog/modules/api-reputation.md` | [`mindmap/catalog/modules/api-5.md#apireputation-mod-067`](../mindmap/catalog/modules/api-5.md#apireputation-mod-067) |
-| `mindmap/catalog/modules/api-resumes.md` | [`mindmap/catalog/modules/api-6.md#apiresumes-mod-078`](../mindmap/catalog/modules/api-6.md#apiresumes-mod-078) |
-| `mindmap/catalog/modules/api-salaries.md` | [`mindmap/catalog/modules/api-6.md#apisalaries-mod-062`](../mindmap/catalog/modules/api-6.md#apisalaries-mod-062) |
-| `mindmap/catalog/modules/api-search.md` | [`mindmap/catalog/modules/api-6.md#apisearch-mod-092`](../mindmap/catalog/modules/api-6.md#apisearch-mod-092) |
-| `mindmap/catalog/modules/api-settings.md` | [`mindmap/catalog/modules/api-6.md#apisettings-mod-089`](../mindmap/catalog/modules/api-6.md#apisettings-mod-089) |
-| `mindmap/catalog/modules/api-skills.md` | [`mindmap/catalog/modules/api-6.md#apiskills-mod-058`](../mindmap/catalog/modules/api-6.md#apiskills-mod-058) |
-| `mindmap/catalog/modules/api-threads.md` | [`mindmap/catalog/modules/api-6.md#apithreads-mod-076`](../mindmap/catalog/modules/api-6.md#apithreads-mod-076) |
-| `mindmap/catalog/modules/api-verify.md` | [`mindmap/catalog/modules/api-6.md#apiverify-mod-075`](../mindmap/catalog/modules/api-6.md#apiverify-mod-075) |
-| `mindmap/catalog/modules/api-xp.md` | [`mindmap/catalog/modules/api-6.md#apixp-mod-070`](../mindmap/catalog/modules/api-6.md#apixp-mod-070) |
-| `mindmap/catalog/modules/documented-administration.md` | [`mindmap/catalog/modules/documented.md#documentedadministration-mod-245`](../mindmap/catalog/modules/documented.md#documentedadministration-mod-245) |
-| `mindmap/catalog/modules/documented-ai.md` | [`mindmap/catalog/modules/documented.md#documentedai-mod-222`](../mindmap/catalog/modules/documented.md#documentedai-mod-222) |
-| `mindmap/catalog/modules/documented-analytics.md` | [`mindmap/catalog/modules/documented.md#documentedanalytics-mod-219`](../mindmap/catalog/modules/documented.md#documentedanalytics-mod-219) |
-| `mindmap/catalog/modules/documented-assessment.md` | [`mindmap/catalog/modules/documented.md#documentedassessment-mod-214`](../mindmap/catalog/modules/documented.md#documentedassessment-mod-214) |
-| `mindmap/catalog/modules/documented-business.md` | [`mindmap/catalog/modules/documented.md#documentedbusiness-mod-248`](../mindmap/catalog/modules/documented.md#documentedbusiness-mod-248) |
-| `mindmap/catalog/modules/documented-candidate.md` | [`mindmap/catalog/modules/documented.md#documentedcandidate-mod-224`](../mindmap/catalog/modules/documented.md#documentedcandidate-mod-224) |
-| `mindmap/catalog/modules/documented-career.md` | [`mindmap/catalog/modules/documented.md#documentedcareer-mod-221`](../mindmap/catalog/modules/documented.md#documentedcareer-mod-221) |
-| `mindmap/catalog/modules/documented-careers.md` | [`mindmap/catalog/modules/documented.md#documentedcareers-mod-228`](../mindmap/catalog/modules/documented.md#documentedcareers-mod-228) |
-| `mindmap/catalog/modules/documented-communication.md` | [`mindmap/catalog/modules/documented.md#documentedcommunication-mod-216`](../mindmap/catalog/modules/documented.md#documentedcommunication-mod-216) |
-| `mindmap/catalog/modules/documented-community.md` | [`mindmap/catalog/modules/documented.md#documentedcommunity-mod-230`](../mindmap/catalog/modules/documented.md#documentedcommunity-mod-230) |
-| `mindmap/catalog/modules/documented-companies.md` | [`mindmap/catalog/modules/documented.md#documentedcompanies-mod-229`](../mindmap/catalog/modules/documented.md#documentedcompanies-mod-229) |
-| `mindmap/catalog/modules/documented-company.md` | [`mindmap/catalog/modules/documented.md#documentedcompany-mod-240`](../mindmap/catalog/modules/documented.md#documentedcompany-mod-240) |
-| `mindmap/catalog/modules/documented-credential.md` | [`mindmap/catalog/modules/documented.md#documentedcredential-mod-238`](../mindmap/catalog/modules/documented.md#documentedcredential-mod-238) |
-| `mindmap/catalog/modules/documented-discovery.md` | [`mindmap/catalog/modules/documented.md#documenteddiscovery-mod-235`](../mindmap/catalog/modules/documented.md#documenteddiscovery-mod-235) |
-| `mindmap/catalog/modules/documented-edge.md` | [`mindmap/catalog/modules/documented.md#documentededge-mod-241`](../mindmap/catalog/modules/documented.md#documentededge-mod-241) |
-| `mindmap/catalog/modules/documented-engagement.md` | [`mindmap/catalog/modules/documented.md#documentedengagement-mod-243`](../mindmap/catalog/modules/documented.md#documentedengagement-mod-243) |
-| `mindmap/catalog/modules/documented-enterprise.md` | [`mindmap/catalog/modules/documented.md#documentedenterprise-mod-237`](../mindmap/catalog/modules/documented.md#documentedenterprise-mod-237) |
-| `mindmap/catalog/modules/documented-foundation.md` | [`mindmap/catalog/modules/documented.md#documentedfoundation-mod-250`](../mindmap/catalog/modules/documented.md#documentedfoundation-mod-250) |
-| `mindmap/catalog/modules/documented-gamification.md` | [`mindmap/catalog/modules/documented.md#documentedgamification-mod-217`](../mindmap/catalog/modules/documented.md#documentedgamification-mod-217) |
-| `mindmap/catalog/modules/documented-governance.md` | [`mindmap/catalog/modules/documented.md#documentedgovernance-mod-239`](../mindmap/catalog/modules/documented.md#documentedgovernance-mod-239) |
-| `mindmap/catalog/modules/documented-hiring.md` | [`mindmap/catalog/modules/documented.md#documentedhiring-mod-218`](../mindmap/catalog/modules/documented.md#documentedhiring-mod-218) |
-| `mindmap/catalog/modules/documented-identity.md` | [`mindmap/catalog/modules/documented.md#documentedidentity-mod-209`](../mindmap/catalog/modules/documented.md#documentedidentity-mod-209) |
-| `mindmap/catalog/modules/documented-institutions.md` | [`mindmap/catalog/modules/documented.md#documentedinstitutions-mod-246`](../mindmap/catalog/modules/documented.md#documentedinstitutions-mod-246) |
-| `mindmap/catalog/modules/documented-integration.md` | [`mindmap/catalog/modules/documented.md#documentedintegration-mod-249`](../mindmap/catalog/modules/documented.md#documentedintegration-mod-249) |
-| `mindmap/catalog/modules/documented-intelligence.md` | [`mindmap/catalog/modules/documented.md#documentedintelligence-mod-226`](../mindmap/catalog/modules/documented.md#documentedintelligence-mod-226) |
-| `mindmap/catalog/modules/documented-jobs.md` | [`mindmap/catalog/modules/documented.md#documentedjobs-mod-227`](../mindmap/catalog/modules/documented.md#documentedjobs-mod-227) |
-| `mindmap/catalog/modules/documented-learning.md` | [`mindmap/catalog/modules/documented.md#documentedlearning-mod-213`](../mindmap/catalog/modules/documented.md#documentedlearning-mod-213) |
-| `mindmap/catalog/modules/documented-marketplace.md` | [`mindmap/catalog/modules/documented.md#documentedmarketplace-mod-211`](../mindmap/catalog/modules/documented.md#documentedmarketplace-mod-211) |
-| `mindmap/catalog/modules/documented-monetization.md` | [`mindmap/catalog/modules/documented.md#documentedmonetization-mod-236`](../mindmap/catalog/modules/documented.md#documentedmonetization-mod-236) |
-| `mindmap/catalog/modules/documented-networking.md` | [`mindmap/catalog/modules/documented.md#documentednetworking-mod-220`](../mindmap/catalog/modules/documented.md#documentednetworking-mod-220) |
-| `mindmap/catalog/modules/documented-os.md` | [`mindmap/catalog/modules/documented.md#documentedos-mod-247`](../mindmap/catalog/modules/documented.md#documentedos-mod-247) |
-| `mindmap/catalog/modules/documented-personalization.md` | [`mindmap/catalog/modules/documented.md#documentedpersonalization-mod-234`](../mindmap/catalog/modules/documented.md#documentedpersonalization-mod-234) |
-| `mindmap/catalog/modules/documented-platform.md` | [`mindmap/catalog/modules/documented.md#documentedplatform-mod-225`](../mindmap/catalog/modules/documented.md#documentedplatform-mod-225) |
-| `mindmap/catalog/modules/documented-portfolio.md` | [`mindmap/catalog/modules/documented.md#documentedportfolio-mod-232`](../mindmap/catalog/modules/documented.md#documentedportfolio-mod-232) |
-| `mindmap/catalog/modules/documented-profile.md` | [`mindmap/catalog/modules/documented.md#documentedprofile-mod-251`](../mindmap/catalog/modules/documented.md#documentedprofile-mod-251) |
-| `mindmap/catalog/modules/documented-recruiting.md` | [`mindmap/catalog/modules/documented.md#documentedrecruiting-mod-212`](../mindmap/catalog/modules/documented.md#documentedrecruiting-mod-212) |
-| `mindmap/catalog/modules/documented-reputation.md` | [`mindmap/catalog/modules/documented.md#documentedreputation-mod-233`](../mindmap/catalog/modules/documented.md#documentedreputation-mod-233) |
-| `mindmap/catalog/modules/documented-safety.md` | [`mindmap/catalog/modules/documented.md#documentedsafety-mod-244`](../mindmap/catalog/modules/documented.md#documentedsafety-mod-244) |
-| `mindmap/catalog/modules/documented-shell.md` | [`mindmap/catalog/modules/documented.md#documentedshell-mod-210`](../mindmap/catalog/modules/documented.md#documentedshell-mod-210) |
-| `mindmap/catalog/modules/documented-skills.md` | [`mindmap/catalog/modules/documented.md#documentedskills-mod-231`](../mindmap/catalog/modules/documented.md#documentedskills-mod-231) |
-| `mindmap/catalog/modules/documented-social.md` | [`mindmap/catalog/modules/documented.md#documentedsocial-mod-215`](../mindmap/catalog/modules/documented.md#documentedsocial-mod-215) |
-| `mindmap/catalog/modules/documented-telemetry.md` | [`mindmap/catalog/modules/documented.md#documentedtelemetry-mod-242`](../mindmap/catalog/modules/documented.md#documentedtelemetry-mod-242) |
-| `mindmap/catalog/modules/documented-verification.md` | [`mindmap/catalog/modules/documented.md#documentedverification-mod-223`](../mindmap/catalog/modules/documented.md#documentedverification-mod-223) |
-| `mindmap/catalog/modules/web-.md` | [`mindmap/catalog/modules/web-1.md#web-mod-161`](../mindmap/catalog/modules/web-1.md#web-mod-161) |
-| `mindmap/catalog/modules/web-admin.md` | [`mindmap/catalog/modules/web-1.md#webadmin-mod-162`](../mindmap/catalog/modules/web-1.md#webadmin-mod-162) |
-| `mindmap/catalog/modules/web-applications.md` | [`mindmap/catalog/modules/web-1.md#webapplications-mod-163`](../mindmap/catalog/modules/web-1.md#webapplications-mod-163) |
-| `mindmap/catalog/modules/web-assessments.md` | [`mindmap/catalog/modules/web-1.md#webassessments-mod-164`](../mindmap/catalog/modules/web-1.md#webassessments-mod-164) |
-| `mindmap/catalog/modules/web-career.md` | [`mindmap/catalog/modules/web-1.md#webcareer-mod-165`](../mindmap/catalog/modules/web-1.md#webcareer-mod-165) |
-| `mindmap/catalog/modules/web-checkout.md` | [`mindmap/catalog/modules/web-1.md#webcheckout-mod-166`](../mindmap/catalog/modules/web-1.md#webcheckout-mod-166) |
-| `mindmap/catalog/modules/web-dashboard.md` | [`mindmap/catalog/modules/web-1.md#webdashboard-mod-167`](../mindmap/catalog/modules/web-1.md#webdashboard-mod-167) |
-| `mindmap/catalog/modules/web-evidence.md` | [`mindmap/catalog/modules/web-1.md#webevidence-mod-168`](../mindmap/catalog/modules/web-1.md#webevidence-mod-168) |
-| `mindmap/catalog/modules/web-hiring.md` | [`mindmap/catalog/modules/web-1.md#webhiring-mod-169`](../mindmap/catalog/modules/web-1.md#webhiring-mod-169) |
-| `mindmap/catalog/modules/web-jobs.md` | [`mindmap/catalog/modules/web-1.md#webjobs-mod-170`](../mindmap/catalog/modules/web-1.md#webjobs-mod-170) |
-| `mindmap/catalog/modules/web-landing.md` | [`mindmap/catalog/modules/web-1.md#weblanding-mod-160`](../mindmap/catalog/modules/web-1.md#weblanding-mod-160) |
-| `mindmap/catalog/modules/web-learning.md` | [`mindmap/catalog/modules/web-1.md#weblearning-mod-171`](../mindmap/catalog/modules/web-1.md#weblearning-mod-171) |
-| `mindmap/catalog/modules/web-login.md` | [`mindmap/catalog/modules/web-1.md#weblogin-mod-172`](../mindmap/catalog/modules/web-1.md#weblogin-mod-172) |
-| `mindmap/catalog/modules/web-messages.md` | [`mindmap/catalog/modules/web-1.md#webmessages-mod-173`](../mindmap/catalog/modules/web-1.md#webmessages-mod-173) |
-| `mindmap/catalog/modules/web-network.md` | [`mindmap/catalog/modules/web-1.md#webnetwork-mod-174`](../mindmap/catalog/modules/web-1.md#webnetwork-mod-174) |
-| `mindmap/catalog/modules/web-notifications.md` | [`mindmap/catalog/modules/web-1.md#webnotifications-mod-175`](../mindmap/catalog/modules/web-1.md#webnotifications-mod-175) |
-| `mindmap/catalog/modules/web-portfolio.md` | [`mindmap/catalog/modules/web-1.md#webportfolio-mod-176`](../mindmap/catalog/modules/web-1.md#webportfolio-mod-176) |
-| `mindmap/catalog/modules/web-privacy.md` | [`mindmap/catalog/modules/web-1.md#webprivacy-mod-177`](../mindmap/catalog/modules/web-1.md#webprivacy-mod-177) |
-| `mindmap/catalog/modules/web-profile.md` | [`mindmap/catalog/modules/web-1.md#webprofile-mod-178`](../mindmap/catalog/modules/web-1.md#webprofile-mod-178) |
-| `mindmap/catalog/modules/web-reference.md` | [`mindmap/catalog/modules/web-1.md#webreference-mod-179`](../mindmap/catalog/modules/web-1.md#webreference-mod-179) |
-| `mindmap/catalog/modules/web-resumes.md` | [`mindmap/catalog/modules/web-1.md#webresumes-mod-180`](../mindmap/catalog/modules/web-1.md#webresumes-mod-180) |
-| `mindmap/catalog/modules/web-settings.md` | [`mindmap/catalog/modules/web-1.md#websettings-mod-181`](../mindmap/catalog/modules/web-1.md#websettings-mod-181) |
-| `mindmap/catalog/modules/web-shared-components.md` | [`mindmap/catalog/modules/web-2.md#webshared-components-mod-185`](../mindmap/catalog/modules/web-2.md#webshared-components-mod-185) |
-| `mindmap/catalog/modules/web-signup.md` | [`mindmap/catalog/modules/web-1.md#websignup-mod-182`](../mindmap/catalog/modules/web-1.md#websignup-mod-182) |
-| `mindmap/catalog/modules/web-terms.md` | [`mindmap/catalog/modules/web-1.md#webterms-mod-183`](../mindmap/catalog/modules/web-1.md#webterms-mod-183) |
-| `mindmap/catalog/modules/web-verify.md` | [`mindmap/catalog/modules/web-1.md#webverify-mod-184`](../mindmap/catalog/modules/web-1.md#webverify-mod-184) |
-| `mindmap/catalog/modules/worker-admin.md` | [`mindmap/catalog/modules/worker.md#workeradmin-mod-186`](../mindmap/catalog/modules/worker.md#workeradmin-mod-186) |
-| `mindmap/catalog/modules/worker-ai.md` | [`mindmap/catalog/modules/worker.md#workerai-mod-187`](../mindmap/catalog/modules/worker.md#workerai-mod-187) |
-| `mindmap/catalog/modules/worker-alumni.md` | [`mindmap/catalog/modules/worker.md#workeralumni-mod-188`](../mindmap/catalog/modules/worker.md#workeralumni-mod-188) |
-| `mindmap/catalog/modules/worker-application.md` | [`mindmap/catalog/modules/worker.md#workerapplication-mod-189`](../mindmap/catalog/modules/worker.md#workerapplication-mod-189) |
-| `mindmap/catalog/modules/worker-billing.md` | [`mindmap/catalog/modules/worker.md#workerbilling-mod-190`](../mindmap/catalog/modules/worker.md#workerbilling-mod-190) |
-| `mindmap/catalog/modules/worker-career.md` | [`mindmap/catalog/modules/worker.md#workercareer-mod-191`](../mindmap/catalog/modules/worker.md#workercareer-mod-191) |
-| `mindmap/catalog/modules/worker-connection.md` | [`mindmap/catalog/modules/worker.md#workerconnection-mod-192`](../mindmap/catalog/modules/worker.md#workerconnection-mod-192) |
-| `mindmap/catalog/modules/worker-employer.md` | [`mindmap/catalog/modules/worker.md#workeremployer-mod-193`](../mindmap/catalog/modules/worker.md#workeremployer-mod-193) |
-| `mindmap/catalog/modules/worker-evidence.md` | [`mindmap/catalog/modules/worker.md#workerevidence-mod-194`](../mindmap/catalog/modules/worker.md#workerevidence-mod-194) |
-| `mindmap/catalog/modules/worker-gamification.md` | [`mindmap/catalog/modules/worker.md#workergamification-mod-195`](../mindmap/catalog/modules/worker.md#workergamification-mod-195) |
-| `mindmap/catalog/modules/worker-gdpr.md` | [`mindmap/catalog/modules/worker.md#workergdpr-mod-196`](../mindmap/catalog/modules/worker.md#workergdpr-mod-196) |
-| `mindmap/catalog/modules/worker-instructor.md` | [`mindmap/catalog/modules/worker.md#workerinstructor-mod-197`](../mindmap/catalog/modules/worker.md#workerinstructor-mod-197) |
-| `mindmap/catalog/modules/worker-learning.md` | [`mindmap/catalog/modules/worker.md#workerlearning-mod-198`](../mindmap/catalog/modules/worker.md#workerlearning-mod-198) |
-| `mindmap/catalog/modules/worker-lms.md` | [`mindmap/catalog/modules/worker.md#workerlms-mod-199`](../mindmap/catalog/modules/worker.md#workerlms-mod-199) |
-| `mindmap/catalog/modules/worker-messaging.md` | [`mindmap/catalog/modules/worker.md#workermessaging-mod-200`](../mindmap/catalog/modules/worker.md#workermessaging-mod-200) |
-| `mindmap/catalog/modules/worker-moderation.md` | [`mindmap/catalog/modules/worker.md#workermoderation-mod-201`](../mindmap/catalog/modules/worker.md#workermoderation-mod-201) |
-| `mindmap/catalog/modules/worker-portfolio.md` | [`mindmap/catalog/modules/worker.md#workerportfolio-mod-202`](../mindmap/catalog/modules/worker.md#workerportfolio-mod-202) |
-| `mindmap/catalog/modules/worker-reference.md` | [`mindmap/catalog/modules/worker.md#workerreference-mod-203`](../mindmap/catalog/modules/worker.md#workerreference-mod-203) |
-| `mindmap/catalog/modules/worker-resume.md` | [`mindmap/catalog/modules/worker.md#workerresume-mod-204`](../mindmap/catalog/modules/worker.md#workerresume-mod-204) |
-| `mindmap/catalog/modules/worker-search.md` | [`mindmap/catalog/modules/worker.md#workersearch-mod-205`](../mindmap/catalog/modules/worker.md#workersearch-mod-205) |
-| `mindmap/catalog/modules/worker-skill.md` | [`mindmap/catalog/modules/worker.md#workerskill-mod-206`](../mindmap/catalog/modules/worker.md#workerskill-mod-206) |
-| `mindmap/catalog/modules/worker-user.md` | [`mindmap/catalog/modules/worker.md#workeruser-mod-207`](../mindmap/catalog/modules/worker.md#workeruser-mod-207) |
-| `mindmap/catalog/modules/worker-work-history.md` | [`mindmap/catalog/modules/worker.md#workerwork_history-mod-208`](../mindmap/catalog/modules/worker.md#workerwork_history-mod-208) |
+| `mindmap/catalog/modules/api-activity.md` | `mindmap/catalog/modules/api-1.md#apiactivity-mod-086` |
+| `mindmap/catalog/modules/api-admin.md` | `mindmap/catalog/modules/api-1.md#apiadmin-mod-091` |
+| `mindmap/catalog/modules/api-ai.md` | `mindmap/catalog/modules/api-1.md#apiai-mod-069` |
+| `mindmap/catalog/modules/api-alumni.md` | `mindmap/catalog/modules/api-1.md#apialumni-mod-085` |
+| `mindmap/catalog/modules/api-analytics.md` | `mindmap/catalog/modules/api-1.md#apianalytics-mod-094` |
+| `mindmap/catalog/modules/api-applications.md` | `mindmap/catalog/modules/api-1.md#apiapplications-mod-063` |
+| `mindmap/catalog/modules/api-auth.md` | `mindmap/catalog/modules/api-1.md#apiauth-mod-055` |
+| `mindmap/catalog/modules/api-billing.md` | `mindmap/catalog/modules/api-2.md#apibilling-mod-090` |
+| `mindmap/catalog/modules/api-candidates.md` | `mindmap/catalog/modules/api-2.md#apicandidates-mod-065` |
+| `mindmap/catalog/modules/api-career.md` | `mindmap/catalog/modules/api-2.md#apicareer-mod-082` |
+| `mindmap/catalog/modules/api-certificates.md` | `mindmap/catalog/modules/api-2.md#apicertificates-mod-074` |
+| `mindmap/catalog/modules/api-challenges.md` | `mindmap/catalog/modules/api-2.md#apichallenges-mod-068` |
+| `mindmap/catalog/modules/api-connections.md` | `mindmap/catalog/modules/api-2.md#apiconnections-mod-079` |
+| `mindmap/catalog/modules/api-courses.md` | `mindmap/catalog/modules/api-2.md#apicourses-mod-071` |
+| `mindmap/catalog/modules/api-evidence.md` | `mindmap/catalog/modules/api-3.md#apievidence-mod-057` |
+| `mindmap/catalog/modules/api-feature-flags.md` | `mindmap/catalog/modules/api-3.md#apifeature-flags-mod-054` |
+| `mindmap/catalog/modules/api-feedback.md` | `mindmap/catalog/modules/api-3.md#apifeedback-mod-064` |
+| `mindmap/catalog/modules/api-gamification.md` | `mindmap/catalog/modules/api-3.md#apigamification-mod-088` |
+| `mindmap/catalog/modules/api-health.md` | `mindmap/catalog/modules/api-3.md#apihealth-mod-052` |
+| `mindmap/catalog/modules/api-internal.md` | `mindmap/catalog/modules/api-3.md#apiinternal-mod-096` |
+| `mindmap/catalog/modules/api-interviews.md` | `mindmap/catalog/modules/api-3.md#apiinterviews-mod-066` |
+| `mindmap/catalog/modules/api-job-templates.md` | `mindmap/catalog/modules/api-3.md#apijob-templates-mod-061` |
+| `mindmap/catalog/modules/api-jobs.md` | `mindmap/catalog/modules/api-4.md#apijobs-mod-060` |
+| `mindmap/catalog/modules/api-learning.md` | `mindmap/catalog/modules/api-4.md#apilearning-mod-083` |
+| `mindmap/catalog/modules/api-lessons.md` | `mindmap/catalog/modules/api-4.md#apilessons-mod-073` |
+| `mindmap/catalog/modules/api-moderation.md` | `mindmap/catalog/modules/api-4.md#apimoderation-mod-093` |
+| `mindmap/catalog/modules/api-modules.md` | `mindmap/catalog/modules/api-4.md#apimodules-mod-072` |
+| `mindmap/catalog/modules/api-networking.md` | `mindmap/catalog/modules/api-4.md#apinetworking-mod-080` |
+| `mindmap/catalog/modules/api-notifications.md` | `mindmap/catalog/modules/api-4.md#apinotifications-mod-077` |
+| `mindmap/catalog/modules/api-organizations.md` | `mindmap/catalog/modules/api-4.md#apiorganizations-mod-059` |
+| `mindmap/catalog/modules/api-portfolio.md` | `mindmap/catalog/modules/api-5.md#apiportfolio-mod-087` |
+| `mindmap/catalog/modules/api-profile.md` | `mindmap/catalog/modules/api-5.md#apiprofile-mod-056` |
+| `mindmap/catalog/modules/api-ready.md` | `mindmap/catalog/modules/api-5.md#apiready-mod-053` |
+| `mindmap/catalog/modules/api-recruiter.md` | `mindmap/catalog/modules/api-5.md#apirecruiter-mod-084` |
+| `mindmap/catalog/modules/api-references.md` | `mindmap/catalog/modules/api-5.md#apireferences-mod-095` |
+| `mindmap/catalog/modules/api-referrals.md` | `mindmap/catalog/modules/api-5.md#apireferrals-mod-081` |
+| `mindmap/catalog/modules/api-reputation.md` | `mindmap/catalog/modules/api-5.md#apireputation-mod-067` |
+| `mindmap/catalog/modules/api-resumes.md` | `mindmap/catalog/modules/api-6.md#apiresumes-mod-078` |
+| `mindmap/catalog/modules/api-salaries.md` | `mindmap/catalog/modules/api-6.md#apisalaries-mod-062` |
+| `mindmap/catalog/modules/api-search.md` | `mindmap/catalog/modules/api-6.md#apisearch-mod-092` |
+| `mindmap/catalog/modules/api-settings.md` | `mindmap/catalog/modules/api-6.md#apisettings-mod-089` |
+| `mindmap/catalog/modules/api-skills.md` | `mindmap/catalog/modules/api-6.md#apiskills-mod-058` |
+| `mindmap/catalog/modules/api-threads.md` | `mindmap/catalog/modules/api-6.md#apithreads-mod-076` |
+| `mindmap/catalog/modules/api-verify.md` | `mindmap/catalog/modules/api-6.md#apiverify-mod-075` |
+| `mindmap/catalog/modules/api-xp.md` | `mindmap/catalog/modules/api-6.md#apixp-mod-070` |
+| `mindmap/catalog/modules/documented-administration.md` | `mindmap/catalog/modules/documented.md#documentedadministration-mod-245` |
+| `mindmap/catalog/modules/documented-ai.md` | `mindmap/catalog/modules/documented.md#documentedai-mod-222` |
+| `mindmap/catalog/modules/documented-analytics.md` | `mindmap/catalog/modules/documented.md#documentedanalytics-mod-219` |
+| `mindmap/catalog/modules/documented-assessment.md` | `mindmap/catalog/modules/documented.md#documentedassessment-mod-214` |
+| `mindmap/catalog/modules/documented-business.md` | `mindmap/catalog/modules/documented.md#documentedbusiness-mod-248` |
+| `mindmap/catalog/modules/documented-candidate.md` | `mindmap/catalog/modules/documented.md#documentedcandidate-mod-224` |
+| `mindmap/catalog/modules/documented-career.md` | `mindmap/catalog/modules/documented.md#documentedcareer-mod-221` |
+| `mindmap/catalog/modules/documented-careers.md` | `mindmap/catalog/modules/documented.md#documentedcareers-mod-228` |
+| `mindmap/catalog/modules/documented-communication.md` | `mindmap/catalog/modules/documented.md#documentedcommunication-mod-216` |
+| `mindmap/catalog/modules/documented-community.md` | `mindmap/catalog/modules/documented.md#documentedcommunity-mod-230` |
+| `mindmap/catalog/modules/documented-companies.md` | `mindmap/catalog/modules/documented.md#documentedcompanies-mod-229` |
+| `mindmap/catalog/modules/documented-company.md` | `mindmap/catalog/modules/documented.md#documentedcompany-mod-240` |
+| `mindmap/catalog/modules/documented-credential.md` | `mindmap/catalog/modules/documented.md#documentedcredential-mod-238` |
+| `mindmap/catalog/modules/documented-discovery.md` | `mindmap/catalog/modules/documented.md#documenteddiscovery-mod-235` |
+| `mindmap/catalog/modules/documented-edge.md` | `mindmap/catalog/modules/documented.md#documentededge-mod-241` |
+| `mindmap/catalog/modules/documented-engagement.md` | `mindmap/catalog/modules/documented.md#documentedengagement-mod-243` |
+| `mindmap/catalog/modules/documented-enterprise.md` | `mindmap/catalog/modules/documented.md#documentedenterprise-mod-237` |
+| `mindmap/catalog/modules/documented-foundation.md` | `mindmap/catalog/modules/documented.md#documentedfoundation-mod-250` |
+| `mindmap/catalog/modules/documented-gamification.md` | `mindmap/catalog/modules/documented.md#documentedgamification-mod-217` |
+| `mindmap/catalog/modules/documented-governance.md` | `mindmap/catalog/modules/documented.md#documentedgovernance-mod-239` |
+| `mindmap/catalog/modules/documented-hiring.md` | `mindmap/catalog/modules/documented.md#documentedhiring-mod-218` |
+| `mindmap/catalog/modules/documented-identity.md` | `mindmap/catalog/modules/documented.md#documentedidentity-mod-209` |
+| `mindmap/catalog/modules/documented-institutions.md` | `mindmap/catalog/modules/documented.md#documentedinstitutions-mod-246` |
+| `mindmap/catalog/modules/documented-integration.md` | `mindmap/catalog/modules/documented.md#documentedintegration-mod-249` |
+| `mindmap/catalog/modules/documented-intelligence.md` | `mindmap/catalog/modules/documented.md#documentedintelligence-mod-226` |
+| `mindmap/catalog/modules/documented-jobs.md` | `mindmap/catalog/modules/documented.md#documentedjobs-mod-227` |
+| `mindmap/catalog/modules/documented-learning.md` | `mindmap/catalog/modules/documented.md#documentedlearning-mod-213` |
+| `mindmap/catalog/modules/documented-marketplace.md` | `mindmap/catalog/modules/documented.md#documentedmarketplace-mod-211` |
+| `mindmap/catalog/modules/documented-monetization.md` | `mindmap/catalog/modules/documented.md#documentedmonetization-mod-236` |
+| `mindmap/catalog/modules/documented-networking.md` | `mindmap/catalog/modules/documented.md#documentednetworking-mod-220` |
+| `mindmap/catalog/modules/documented-os.md` | `mindmap/catalog/modules/documented.md#documentedos-mod-247` |
+| `mindmap/catalog/modules/documented-personalization.md` | `mindmap/catalog/modules/documented.md#documentedpersonalization-mod-234` |
+| `mindmap/catalog/modules/documented-platform.md` | `mindmap/catalog/modules/documented.md#documentedplatform-mod-225` |
+| `mindmap/catalog/modules/documented-portfolio.md` | `mindmap/catalog/modules/documented.md#documentedportfolio-mod-232` |
+| `mindmap/catalog/modules/documented-profile.md` | `mindmap/catalog/modules/documented.md#documentedprofile-mod-251` |
+| `mindmap/catalog/modules/documented-recruiting.md` | `mindmap/catalog/modules/documented.md#documentedrecruiting-mod-212` |
+| `mindmap/catalog/modules/documented-reputation.md` | `mindmap/catalog/modules/documented.md#documentedreputation-mod-233` |
+| `mindmap/catalog/modules/documented-safety.md` | `mindmap/catalog/modules/documented.md#documentedsafety-mod-244` |
+| `mindmap/catalog/modules/documented-shell.md` | `mindmap/catalog/modules/documented.md#documentedshell-mod-210` |
+| `mindmap/catalog/modules/documented-skills.md` | `mindmap/catalog/modules/documented.md#documentedskills-mod-231` |
+| `mindmap/catalog/modules/documented-social.md` | `mindmap/catalog/modules/documented.md#documentedsocial-mod-215` |
+| `mindmap/catalog/modules/documented-telemetry.md` | `mindmap/catalog/modules/documented.md#documentedtelemetry-mod-242` |
+| `mindmap/catalog/modules/documented-verification.md` | `mindmap/catalog/modules/documented.md#documentedverification-mod-223` |
+| `mindmap/catalog/modules/web-.md` | `mindmap/catalog/modules/web-1.md#web-mod-161` |
+| `mindmap/catalog/modules/web-admin.md` | `mindmap/catalog/modules/web-1.md#webadmin-mod-162` |
+| `mindmap/catalog/modules/web-applications.md` | `mindmap/catalog/modules/web-1.md#webapplications-mod-163` |
+| `mindmap/catalog/modules/web-assessments.md` | `mindmap/catalog/modules/web-1.md#webassessments-mod-164` |
+| `mindmap/catalog/modules/web-career.md` | `mindmap/catalog/modules/web-1.md#webcareer-mod-165` |
+| `mindmap/catalog/modules/web-checkout.md` | `mindmap/catalog/modules/web-1.md#webcheckout-mod-166` |
+| `mindmap/catalog/modules/web-dashboard.md` | `mindmap/catalog/modules/web-1.md#webdashboard-mod-167` |
+| `mindmap/catalog/modules/web-evidence.md` | `mindmap/catalog/modules/web-1.md#webevidence-mod-168` |
+| `mindmap/catalog/modules/web-hiring.md` | `mindmap/catalog/modules/web-1.md#webhiring-mod-169` |
+| `mindmap/catalog/modules/web-jobs.md` | `mindmap/catalog/modules/web-1.md#webjobs-mod-170` |
+| `mindmap/catalog/modules/web-landing.md` | `mindmap/catalog/modules/web-1.md#weblanding-mod-160` |
+| `mindmap/catalog/modules/web-learning.md` | `mindmap/catalog/modules/web-1.md#weblearning-mod-171` |
+| `mindmap/catalog/modules/web-login.md` | `mindmap/catalog/modules/web-1.md#weblogin-mod-172` |
+| `mindmap/catalog/modules/web-messages.md` | `mindmap/catalog/modules/web-1.md#webmessages-mod-173` |
+| `mindmap/catalog/modules/web-network.md` | `mindmap/catalog/modules/web-1.md#webnetwork-mod-174` |
+| `mindmap/catalog/modules/web-notifications.md` | `mindmap/catalog/modules/web-1.md#webnotifications-mod-175` |
+| `mindmap/catalog/modules/web-portfolio.md` | `mindmap/catalog/modules/web-1.md#webportfolio-mod-176` |
+| `mindmap/catalog/modules/web-privacy.md` | `mindmap/catalog/modules/web-1.md#webprivacy-mod-177` |
+| `mindmap/catalog/modules/web-profile.md` | `mindmap/catalog/modules/web-1.md#webprofile-mod-178` |
+| `mindmap/catalog/modules/web-reference.md` | `mindmap/catalog/modules/web-1.md#webreference-mod-179` |
+| `mindmap/catalog/modules/web-resumes.md` | `mindmap/catalog/modules/web-1.md#webresumes-mod-180` |
+| `mindmap/catalog/modules/web-settings.md` | `mindmap/catalog/modules/web-1.md#websettings-mod-181` |
+| `mindmap/catalog/modules/web-shared-components.md` | `mindmap/catalog/modules/web-2.md#webshared-components-mod-185` |
+| `mindmap/catalog/modules/web-signup.md` | `mindmap/catalog/modules/web-1.md#websignup-mod-182` |
+| `mindmap/catalog/modules/web-terms.md` | `mindmap/catalog/modules/web-1.md#webterms-mod-183` |
+| `mindmap/catalog/modules/web-verify.md` | `mindmap/catalog/modules/web-1.md#webverify-mod-184` |
+| `mindmap/catalog/modules/worker-admin.md` | `mindmap/catalog/modules/worker.md#workeradmin-mod-186` |
+| `mindmap/catalog/modules/worker-ai.md` | `mindmap/catalog/modules/worker.md#workerai-mod-187` |
+| `mindmap/catalog/modules/worker-alumni.md` | `mindmap/catalog/modules/worker.md#workeralumni-mod-188` |
+| `mindmap/catalog/modules/worker-application.md` | `mindmap/catalog/modules/worker.md#workerapplication-mod-189` |
+| `mindmap/catalog/modules/worker-billing.md` | `mindmap/catalog/modules/worker.md#workerbilling-mod-190` |
+| `mindmap/catalog/modules/worker-career.md` | `mindmap/catalog/modules/worker.md#workercareer-mod-191` |
+| `mindmap/catalog/modules/worker-connection.md` | `mindmap/catalog/modules/worker.md#workerconnection-mod-192` |
+| `mindmap/catalog/modules/worker-employer.md` | `mindmap/catalog/modules/worker.md#workeremployer-mod-193` |
+| `mindmap/catalog/modules/worker-evidence.md` | `mindmap/catalog/modules/worker.md#workerevidence-mod-194` |
+| `mindmap/catalog/modules/worker-gamification.md` | `mindmap/catalog/modules/worker.md#workergamification-mod-195` |
+| `mindmap/catalog/modules/worker-gdpr.md` | `mindmap/catalog/modules/worker.md#workergdpr-mod-196` |
+| `mindmap/catalog/modules/worker-instructor.md` | `mindmap/catalog/modules/worker.md#workerinstructor-mod-197` |
+| `mindmap/catalog/modules/worker-learning.md` | `mindmap/catalog/modules/worker.md#workerlearning-mod-198` |
+| `mindmap/catalog/modules/worker-lms.md` | `mindmap/catalog/modules/worker.md#workerlms-mod-199` |
+| `mindmap/catalog/modules/worker-messaging.md` | `mindmap/catalog/modules/worker.md#workermessaging-mod-200` |
+| `mindmap/catalog/modules/worker-moderation.md` | `mindmap/catalog/modules/worker.md#workermoderation-mod-201` |
+| `mindmap/catalog/modules/worker-portfolio.md` | `mindmap/catalog/modules/worker.md#workerportfolio-mod-202` |
+| `mindmap/catalog/modules/worker-reference.md` | `mindmap/catalog/modules/worker.md#workerreference-mod-203` |
+| `mindmap/catalog/modules/worker-resume.md` | `mindmap/catalog/modules/worker.md#workerresume-mod-204` |
+| `mindmap/catalog/modules/worker-search.md` | `mindmap/catalog/modules/worker.md#workersearch-mod-205` |
+| `mindmap/catalog/modules/worker-skill.md` | `mindmap/catalog/modules/worker.md#workerskill-mod-206` |
+| `mindmap/catalog/modules/worker-user.md` | `mindmap/catalog/modules/worker.md#workeruser-mod-207` |
+| `mindmap/catalog/modules/worker-work-history.md` | `mindmap/catalog/modules/worker.md#workerwork_history-mod-208` |
 
 ## 8. Moved or removed on 2026-12-16 (owner decisions D3, D4, D5)
 
-Moves were made with `git mv`, so `git log --follow` shows each file's history; content is unchanged except for link paths that a move made wrong and a dated status note at the top of the moved plan. Decisions D3 to D5 are in [`reports/DOC_DISPOSITION_2026-12-15.md`](../reports/DOC_DISPOSITION_2026-12-15.md#5-owner-decisions-before-any-later-change). Commit before the D4 move: `2098660`.
+Moves were made with `git mv`, so `git log --follow` shows each file's history; content is unchanged except for link paths that a move made wrong and a dated status note at the top of the moved plan. Decisions D3 to D5 are in `reports/DOC_DISPOSITION_2026-12-15.md`. Commit before the D4 move: `2098660`.
 
 | Former path | Now at |
 |---|---|
-| `docs/engineering/FREE_FOR_DEV_REVIEW.md` | [`docs/reports/FREE_FOR_DEV_REVIEW_2026-11-27.md`](../reports/FREE_FOR_DEV_REVIEW_2026-11-27.md) |
-| `docs/governance/DOCUMENTATION_PHASE_STATUS.md` | [`docs/history/DOCUMENTATION_PHASE_STATUS.md`](../history/DOCUMENTATION_PHASE_STATUS.md) (D3: unratified plan moved to history; commit before the change `be96400`) |
+| `docs/engineering/FREE_FOR_DEV_REVIEW.md` | `docs/reports/FREE_FOR_DEV_REVIEW_2026-11-27.md` |
+| `docs/governance/DOCUMENTATION_PHASE_STATUS.md` | `docs/history/DOCUMENTATION_PHASE_STATUS.md` (D3: unratified plan moved to history; commit before the change `be96400`) |
 | `COMPANY.md` | Deleted (D5: six lines of `agentcompanies/v1` front matter that nothing read; the owner chose removal). Restore with `git checkout be96400 -- COMPANY.md`. |
 
 ## 9. Documentation generators removed on 2026-12-21 (owner rule: documentation is written by hand)
@@ -962,7 +962,7 @@ No machine-readable dataset of the former documentation generators remains in th
 
 ## 12. Overlapping documentation audits merged on 2026-12-22 (owner request)
 
-The owner asked on 2026-12-22 for duplicate documents to be merged. Five files in `docs/governance/` described the 2026-12-19 documentation audit and its follow-up. Their text is kept, one section per file, in [`reports/DOCUMENTATION_REMEDIATION_2026-12-19.md`](../reports/DOCUMENTATION_REMEDIATION_2026-12-19.md). Restore an original with `git checkout 58ab2c7d -- <path>`.
+The owner asked on 2026-12-22 for duplicate documents to be merged. Five files in `docs/governance/` described the 2026-12-19 documentation audit and its follow-up. Their text is kept, one section per file, in `reports/DOCUMENTATION_REMEDIATION_2026-12-19.md`. Restore an original with `git checkout 58ab2c7d -- <path>`.
 
 | Former path | Now |
 |---|---|
@@ -981,9 +981,9 @@ The owner approved a documentation consolidation without code, validator or CI c
 | `docs/FLOWMINDMAP.md` | `docs/history/consolidated-2026-12/FLOWMINDMAP.md` (moved) | — |
 | `docs/DIAGRAM_MAP.md` | `docs/history/consolidated-2026-12/DIAGRAM_MAP.md` (moved) | — |
 | `docs/architecture/` (7 files) | `docs/history/consolidated-2026-12/architecture/` (moved) | [`ARCHITECTURE.md`](../ARCHITECTURE.md) |
-| `docs/system-model/01-inventory-and-coverage.md`, `02-flows.md`, `03-conflicts-conditions-audit.md` | `docs/history/consolidated-2026-12/system-model/` (moved) | Open CF rows in [`GOVERNANCE.md`](../governance/GOVERNANCE.md#code-versus-document-conflicts-still-open-cf-nn) |
-| `docs/governance/IDENTIFIER_INTEGRITY.md` | `docs/history/consolidated-2026-12/IDENTIFIER_INTEGRITY.md` (moved) | Open findings in [`IDENTIFIER_CROSSWALK.md`](../governance/IDENTIFIER_CROSSWALK.md#10-findings-carried-from-the-identifier-integrity-report) |
-| `docs/governance/DOCUMENTATION_INVENTORY.md` | `docs/history/consolidated-2026-12/DOCUMENTATION_INVENTORY.md` (moved) | Counting method in [`GOVERNANCE.md`](../governance/GOVERNANCE.md#documentation-counting-method-from-the-former-documentation-inventory) |
+| `docs/system-model/01-inventory-and-coverage.md`, `02-flows.md`, `03-conflicts-conditions-audit.md` | `docs/history/consolidated-2026-12/system-model/` (moved) | Open CF rows in [gap register §4](../governance/GAP_REGISTER.md#code-against-documents-cf-nn) |
+| `docs/governance/IDENTIFIER_INTEGRITY.md` | `docs/history/consolidated-2026-12/IDENTIFIER_INTEGRITY.md` (moved) | Open findings in [`IDENTIFIER_CROSSWALK.md`](../governance/IDENTIFIER_CROSSWALK.md#7-known-wrong-citation) |
+| `docs/governance/DOCUMENTATION_INVENTORY.md` | `docs/history/consolidated-2026-12/DOCUMENTATION_INVENTORY.md` (moved) | Counting method in [`GOVERNANCE.md`](../governance/GOVERNANCE.md#2-no-duplication) |
 | `docs/product/IDEAL_STATE_GAP_ANALYSIS.md` | `docs/history/consolidated-2026-12/IDEAL_STATE_GAP_ANALYSIS.md` (moved) | Rows in [`IMPLEMENTATION_TRACKER.md`](../governance/IMPLEMENTATION_TRACKER.md#proposed-capabilities-awaiting-an-owner-decision-not-work-items) |
 | `docs/product/TRANSFORMATION_PLAN.md` (full text) | `docs/history/consolidated-2026-12/TRANSFORMATION_PLAN.md` (unchanged copy) | The same path keeps §4.3, §10, §15 and §16 |
 | Parts of `docs/SSOT.md` (Appendix E items E.1, E.2, E.4, E.5; §27.1 to §27.7, §27.9, §27.11) and of `docs/INDEX.md` | [`SSOT_MOVED_SECTIONS.md`](../history/consolidated-2026-12/SSOT_MOVED_SECTIONS.md) (unchanged text) | The headings and a pointer in `SSOT.md` |
@@ -996,3 +996,22 @@ The owner asked on 2026-12-22 for the documents to be reduced to the smallest se
 | --- | --- | --- |
 | `docs/engineering/TARGET_ARCHITECTURE.md` | Removed | It was compared section by section with SSOT §12, §13, §19 and §20, ADR-049 and `scripts/lib/architecture-rules.mjs`. Nothing in it was both current and unique. Its import rule is INVARIANT-003 in [ARCHITECTURE.md](../ARCHITECTURE.md) and is enforced by that script |
 | `docs/system-model/06-route-authorization.md` | [History](../history/consolidated-2026-12/system-model/06-route-authorization.md) (moved, note added) | Replaced by the Access column in [API_CONTRACTS.md](../engineering/API_CONTRACTS.md#who-may-call-a-route), which covers all 297 routes |
+| `docs/experience/APP_FLOW.md` | Merged | Routes, navigation, screen states and errors are in [UI_UX_DESIGN_SYSTEM.md](../experience/UI_UX_DESIGN_SYSTEM.md); the steps that are built are in [JOURNEY_REGISTRY.md](../experience/JOURNEY_REGISTRY.md) (J-01, J-02, J-03, J-04, J-06, J-09). Its lists of planned routes and generic step sequences were dropped |
+| `docs/product/STABILIZATION_WORK_PACKAGES.md` | Merged | The ruleset settings, the migration 00043 rehearsal and the owner's actions are in [OPERATIONS.md §8](../quality/OPERATIONS.md#8-release). The journey acceptance contract is in [TESTING.md §5](../quality/TESTING.md#when-a-journey-is-accepted). The approved list is PRD §8 and ADR-051. Its dated CI snapshots and the wider candidate map, which the approved list replaced, were dropped |
+| `docs/product/TRANSFORMATION_PLAN.md` | Merged | The parked list is in [PRD §8](../product/PRD.md#parked-features), the import rules in [FEATURE_REGISTRY](../registries/FEATURE_REGISTRY.md#import-rules-f-112), TPD-01 to TPD-11 in [DECISIONS](../engineering/DECISIONS.md#product-decisions-tpd-01-to-tpd-11). Slices TS-01 to TS-14 are tracker rows T-007, T-009, T-010, T-013 and T-022 to T-032. Its phases P0 to P3 were dropped. The complete plan of 2026-11-26 is also in [history](../history/consolidated-2026-12/TRANSFORMATION_PLAN.md) |
+| In `docs/product/PRD.md`: "GA release path", the candidate classes A, B and C of 2026-12-20, "Decisions already recorded" | Replaced | The approved list of 2026-12-22 replaced the first two; the decisions are ADR-017 to ADR-027 |
+| Run records in `docs/quality/TESTING.md`, the 12 release gates in `docs/quality/OPERATIONS.md` | Replaced | Test runs from 2026-10-21 to 2026-12-21, and the gate states of 2026-12-20. Read them with `git show f53c57dc:docs/quality/TESTING.md` (or `OPERATIONS.md`). The gates became the launch list |
+| `docs/governance/DOCUMENT_AUTHORITY.md`, `docs/governance/DOCUMENT_REGISTRY.md` | Merged | Unapproved proposals. The authority classes, the "what exists, what is intended" order and the owner questions are in [GOVERNANCE.md](../governance/GOVERNANCE.md); the owner of each subject is in [INDEX.md](../INDEX.md#subjects-and-owners). Every "accountable owner" cell read "unassigned" and was dropped |
+| `docs/engineering/AUTONOMOUS_ENGINEERING_SYSTEM.md` | Merged | Its limits are [GOVERNANCE.md §8](../governance/GOVERNANCE.md#8-what-agent-automation-can-and-cannot-do). The rest repeated AGENTS.md, CODE_REVIEW_SPEC and the skill |
+| In `docs/governance/`: closed rows and notes of `GAP_REGISTER.md`, finished rows of `IMPLEMENTATION_TRACKER.md`, settled conflicts and the September 2026 plan in `GOVERNANCE.md` | [CLOSED_WORK.md](../history/CLOSED_WORK.md) (moved unchanged) | They hid the open work |
+| In `docs/governance/`: the long status summaries of the register and the tracker, the repeated counts and the generated-matrix section of `IDENTIFIER_CROSSWALK.md`, the counting method in `GOVERNANCE.md` | Replaced | Shorter text, or a check in `scripts/docs_governance.py` |
+| `docs/mindmap/` (37 files) | Removed as one set | A frozen map of the code at `e5c598a`, written by generators that no longer exist. What it alone held (what the job kinds do) is in [ARCHITECTURE.md](../ARCHITECTURE.md). Current views: [feature status](../registries/FEATURE_REGISTRY.md#implementation-status-2026-12-22), [routes](../engineering/API_CONTRACTS.md#who-may-call-a-route), [tables](../engineering/DATABASE.md), [tests](../quality/TESTING.md) |
+| `docs/reports/AUDITS_2026-10.md`, `REPOSITORY_STATE_2026-10.md`, `AUDIT_EVIDENCE_2026-10-21.md` and `_PART2.md`, `FEATURE_STATUS_2026-10-21.md`, `FEATURE_PLAN_2026-10-21.md`, `FEATURE_TRACEABILITY_MATRIX.md`, `IMPROVEMENT_PROGRAM_2026-10-10.md` | Removed | October audits of code that has changed since. Open findings are GAP-314, GAP-316 and CF-30 in the [gap register](../governance/GAP_REGISTER.md); the leftover Stripe customer is in [SECURITY.md](../quality/SECURITY.md) |
+| `docs/reports/DOC_DEDUP_2026-11-25.md`, `DOCS_AUDIT_2026-11-30.md`, `DOC_DISPOSITION_2026-12-15.md`, `DOCUMENTATION_REMEDIATION_2026-12-19.md`, `DOCUMENTATION_REMEDIATION_BASELINE.md` | Removed | Audits of the documents themselves. The [audit of 2026-12-22](../reports/DOCUMENTATION_AUDIT_2026-12-22.md) and this consolidation replace them |
+| `docs/reports/COUNCIL_AUDIT_2026-12-01.md`, `REMEDIATION_AUDIT_2026-12-08.md`, `AI_ECOSYSTEM_AUDIT_2026-12-09.md`, `FREE_FOR_DEV_REVIEW_2026-11-27.md` | Removed | Findings are gap rows (state values that nothing sets: GAP-310), tracker row T-086, and ADR-030 and ADR-031 in [DECISIONS.md](../engineering/DECISIONS.md) |
+| `docs/history/AGENT_TEAMWORK_2026-10.md` and `_DATA.md`, `SYSTEM_MODEL_DIAGRAMS.md`, `DOCUMENTATION_PHASE_STATUS.md` | Removed | Working files of the October agents, a system model of 2026-11-10, and a documentation plan that was never approved. The open question about a security standard is in [GOVERNANCE.md §9](../governance/GOVERNANCE.md#9-decisions-about-documentation) |
+| `docs/history/consolidated-2026-12/`: `DIAGRAM_MAP.md`, `DOCUMENTATION_INVENTORY.md`, `IDEAL_STATE_GAP_ANALYSIS.md`, `IDENTIFIER_INTEGRITY.md`, `architecture/` (7 files), `system-model/01-inventory-and-coverage.md` | Removed | Dated inventories and views of the registries. The proposals of `IDEAL_STATE_GAP_ANALYSIS.md` are in the [tracker](../governance/IMPLEMENTATION_TRACKER.md#proposed-capabilities-awaiting-an-owner-decision-not-work-items) |
+| `docs/blueprint/` (49 files) | Removed | Never approved ([GOVERNANCE.md §9](../governance/GOVERNANCE.md#9-decisions-about-documentation)). Proposals that matter for the first release are in [BUSINESS_RULE_REGISTRY.md](../registries/BUSINESS_RULE_REGISTRY.md#proposed-rules-not-approved), those for later features in [FEATURE_REGISTRY.md](../registries/FEATURE_REGISTRY.md#what-next-features-need-first). Modules ANL, BGV, BIL, ENT, EVT, GIG, INS, INT, MEN and REP were compared by their headings only: read them in Git before planning one of those features |
+| `docs/SSOT.md`, version 6.3 | Cut from 62,001 words to about 25,600 | Parts that another document owns, that a decision replaced, or that were dated reports. The table at the top of each chapter says where each section went. Full old text: `git show f53c57dc:docs/SSOT.md` |
+| `deploy/oracle/NEW_SUPABASE_PROJECT.md` | Merged | Into [HOSTED_SUPABASE.md](../engineering/HOSTED_SUPABASE.md), which is now the only page about the hosted project |
+| `RETICLE.md` | Merged | Into the optional command `.claude/commands/reticle.md`, which already held the rest |

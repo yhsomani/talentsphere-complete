@@ -350,7 +350,7 @@ On 2026-11-26 the owner delegated every open decision in this repository to Clau
 | Need | Pick | Free tier (as listed) | Why, and what was rejected |
 | --- | --- | --- | --- |
 | API, worker and web hosting | **Oracle Cloud Always Free** (ADR-025, unchanged) | 2 Arm Ampere A1 cores and 12 GB, usable as one or two VMs; 2 AMD VMs of 1 GB; 200 GB block volume; 10 TB egress a month | `deploy/oracle` already targets it. Web, API and worker stay on one origin, which the `ts_session` cookie (ADR-019, `SameSite=Lax`, path `/api`) relies on. Rejected: Render, Koyeb (512 MB) and Netlify, Vercel or Cloudflare Pages for the web app, because they split the origin or sleep. **Risk:** Oracle reclaims Always Free instances it deems idle. |
-| PostgreSQL | **PostgreSQL 16 in `deploy/oracle/compose.yaml` on the Arm VM** (ADR-025, unchanged) | Uses the VM's block volume | No new processor; the hosted Supabase path is blocked by the migration gate in `deploy/oracle/NEW_SUPABASE_PROJECT.md`. Rejected: Neon (0.5 GB a project, scales to zero after 5 minutes, which breaks the API's boot-hydrated read model and advisory-lock writer lease), Aiven (1 GB storage), Koyeb (one small database), CockroachDB (a different engine with a PostgreSQL wire protocol; the 57 migrations are untested on it). Oracle's free databases are not PostgreSQL. |
+| PostgreSQL | **PostgreSQL 16 in `deploy/oracle/compose.yaml` on the Arm VM** (ADR-025, unchanged) | Uses the VM's block volume | No new processor; the hosted Supabase path is blocked by the [migration gate](HOSTED_SUPABASE.md#hosted-supabase-migration-gate-and-dependency-audit). Rejected: Neon (0.5 GB a project, scales to zero after 5 minutes, which breaks the API's boot-hydrated read model and advisory-lock writer lease), Aiven (1 GB storage), Koyeb (one small database), CockroachDB (a different engine with a PostgreSQL wire protocol; the 57 migrations are untested on it). Oracle's free databases are not PostgreSQL. |
 | File storage and backups | **Oracle Object Storage** (ADR-020, unchanged) | 10 GB | Same cloud as the host; S3-compatible, so the planned SigV4 adapter works. 10 GB is shared with ADR-025's backups, so keep backup retention as set there and watch usage. Fallbacks, configuration only: Cloudflare R2 (10 GB a month, no egress fees) or Backblaze B2 (10 GB). Rejected: Uploadcare and Cloudinary (media processors holding resumes), Supabase Storage (ADR-020). |
 | Transactional email | **Brevo** (ADR-018, unchanged) | 300 emails a day, 9,000 a month | Adapter built and contract-tested. Next-best free tiers if Brevo fails: Mailjet (200 a day), Mailtrap (150 a day), Resend (100 a day, one domain); each needs a new adapter. Rejected: Postmark (100 a month), MailerSend (500 a month), Amazon SES (free only for 6 months). |
 | `privacy@` and `security@` inboxes (ADR-024) | **Cloudflare Email Routing** (part of the free Application Services plan) | Free forwarding to an existing mailbox | Gives monitored addresses on the product domain with no mailbox to run. Alternative: ImprovMX. |
@@ -363,7 +363,7 @@ On 2026-11-26 the owner delegated every open decision in this repository to Clau
 | Analytics | **No third-party analytics** for the pilot | — | The pilot metric (`ns.evidence_backed_conversations`) is counted from our own records. If page views are needed later, prefer Cloudflare Web Analytics (cookieless) or self-hosted Umami. Rejected: GoatCounter hosted (non-commercial only), PostHog and Amplitude (behavioural tracking of candidates needs consent and a policy update). |
 | Search | **PostgreSQL full-text search** when a search feature needs it | — | Candidate profiles stay in our database. Rejected: Algolia (1M documents, 10,000 searches a month), because profile data would be copied to a third party. |
 
-- **Full review:** every category of the list is judged in [`reports/FREE_FOR_DEV_REVIEW_2026-11-27.md`](../reports/FREE_FOR_DEV_REVIEW_2026-11-27.md); further picks are in ADR-031.
+- **Full review:** every category of the list was judged on 2026-11-27 (`docs/reports/FREE_FOR_DEV_REVIEW_2026-11-27.md`, [removed](../archive/REMOVED_FILES.md#14-consolidation-of-2026-12-23)); further picks are in ADR-031.
 - **What changes:** nothing in the running system. This record adds Cloudflare (DNS and email routing), UptimeRobot, healthchecks.io and, later and opt-in, Sentry. Everything else confirms an earlier ADR.
 - **Steps only the owner can run:**
   1. Oracle: decide whether to upgrade the account to pay-as-you-go. That removes idle reclamation and still bills nothing inside the Always Free limits, but it puts a card on the account. Without it, an uptime monitor alone may not prevent reclamation.
@@ -376,7 +376,7 @@ On 2026-11-26 the owner delegated every open decision in this repository to Clau
 
 ### ADR-031 — Free security and launch checks from the Free for Developers review
 
-- **Status:** Accepted 2026-11-27 (delegated). Documentation only. The full 56-category review is in [`reports/FREE_FOR_DEV_REVIEW_2026-11-27.md`](../reports/FREE_FOR_DEV_REVIEW_2026-11-27.md).
+- **Status:** Accepted 2026-11-27 (delegated). Documentation only. The full 56-category review is `docs/reports/FREE_FOR_DEV_REVIEW_2026-11-27.md` ([removed](../archive/REMOVED_FILES.md#14-consolidation-of-2026-12-23), still in Git).
 - **Context:** ADR-030 covered infrastructure. The owner asked whether the rest of the list holds anything TalentSphere should use. Most of it is either rejected (it would send candidate data to a third party, or it duplicates something we already have) or not relevant. Four free items are worth adopting, and none of them sends personal data out.
 
 | Option | Pros | Cons |
@@ -683,7 +683,7 @@ On 2026-11-26 the owner delegated every open decision in this repository to Clau
 
 ### ADR-051 — First release scope and two application rules
 
-- **Status:** ACCEPTED 2026-12-22 by the owner, who answered yes to all five questions in [STABILIZATION_WORK_PACKAGES.md §3.5](../product/STABILIZATION_WORK_PACKAGES.md#35-first-release-list-approved-2026-12-22).
+- **Status:** ACCEPTED 2026-12-22 by the owner, who answered yes to all five questions in `STABILIZATION_WORK_PACKAGES.md` §3.5 (removed 2026-12-23; [how to read it](../archive/REMOVED_FILES.md#14-consolidation-of-2026-12-23)). The five answers are the five decisions below.
 - **Context:** PRD §8 required an owner-approved list of feature and journey IDs before anything could be called GA, and had none (part of conflict C-24). Two application rules in the SSOT had no code behind them: the 70% profile gate (BR-061, repeated as BR-037) and the 90-day wait before applying again (BR-15, GAP-290).
 - **Decision:**
   1. The first release is journey J-02 with the 21 GA features listed in [PRD §8](../product/PRD.md#approved-first-release-2026-12-22). The same section lists NEXT and DEFERRED.
@@ -743,5 +743,26 @@ A documentation audit re-read every ADR against the code at `main` `466ba74` (me
 **Decisions recorded elsewhere.**
 
 - **Numbering collision (conflict C-13), closed 2026-12-23.** See [Early decisions](#early-decisions-adr-001-to-adr-013).
-- **SSOT intent overridden by accepted ADRs.** SSOT ADR-001 (Supabase Auth), ADR-005 (Stripe demo stubs) and ADR-009 / Amendment A.3 (Supabase Queues and Edge Functions) are contradicted by ADR-017, ADR-019 and TPD-06. The SSOT text is unchanged because amending it needs the owner.
-- **TPD-01 to TPD-10** are recorded as "Decided" only in [`product/TRANSFORMATION_PLAN.md`](../product/TRANSFORMATION_PLAN.md) §16, although code follows them (TPD-04 is `apps/api/src/parked.ts`; TPD-05 is why new stores read SQL). They were decided under the owner's delegated authority on 2026-11-26 and are cited here as decisions of record; TPD-10 is a recommendation only.
+- **SSOT intent overridden by accepted ADRs.** SSOT ADR-001 (Supabase Auth), ADR-005 (Stripe demo stubs) and ADR-009 / Amendment A.3 (Supabase Queues and Edge Functions) are contradicted by ADR-017, ADR-019 and TPD-06. SSOT Amendment A was changed to match on 2026-12-23, under the authority the owner gave the documentation work ([GOVERNANCE §9](../governance/GOVERNANCE.md#9-decisions-about-documentation)).
+
+### Product decisions, TPD-01 to TPD-11
+
+Taken on 2026-11-26 under the owner's delegated authority, except TPD-11 (2026-12-14). They stood in `docs/product/TRANSFORMATION_PLAN.md` §16, a proposed plan that was removed on 2026-12-23 ([how to read it](../archive/REMOVED_FILES.md#14-consolidation-of-2026-12-23)). Its other content moved: the parked list to [PRD §8](../product/PRD.md#parked-features), the import rules to [FEATURE_REGISTRY](../registries/FEATURE_REGISTRY.md#import-rules-f-112), and its unfinished work is T-013, T-030 and T-031 in the tracker.
+
+| ID | Decision | Why | State |
+| --- | --- | --- | --- |
+| TPD-01 | Evolve the existing monolith. Do not rewrite it, and do not build the blueprint in full breadth | All suites pass and the durable core loop works; new foundations would throw away tested code without a benefit for users | Decided |
+| TPD-02 | Start with early-career technical talent and the teams that hire them | Evidence matters most when a track record is thin, and it is the smallest market where the whole loop can be proven | Decided, to be tested by user research |
+| TPD-03 | Real or hidden: no visible screen may depend on data that is lost on a restart | SSOT Amendment H; trust | Decided |
+| TPD-04 | Park behavioural scoring, segments, transition probability, reputation, XP and figures from seed data behind flags that are off | SSOT Amendment E; they had no screens and lost their data | Decided, built (`apps/api/src/parked.ts`) |
+| TPD-05 | New modules read from SQL. Core reads move to SQL before there is a second API process | Avoids growing the model that is loaded at start | Decided for new modules; the core follows ADR-017 |
+| TPD-06 | Keep the PostgreSQL job queue instead of Supabase Queues | It works and is tested; no new vendor | Decided. SSOT Amendment A.3 says the same since 2026-12-23 |
+| TPD-07 | No general feed ranked by engagement. A feed of proof, with consent, may come later | SSOT §4.2 refuses a social-media clone | Decided |
+| TPD-08 | Import only through a person's own exports, official APIs with their approval, and open standards. Ignore contacts | Terms of service and privacy; SSOT §3.3 | Decided |
+| TPD-09 | One skill-signal ledger is the only way modules share what a person can do | Modules stay independent | Decided |
+| TPD-10 | Candidates use the core loop free. Employers pay first | Balance of the marketplace | Recommended only. Prices and launch policy belong to the owner (ADR-027: the launch is free) |
+| TPD-11 | Keep the modular monolith with clear layers, durable background work and separate reads where they help. No microservices | Confirms ADR-001, ADR-015 and ADR-017 | Decided as direction (ADR-049); gaps remain |
+
+"Plan TS-nn" in the records above means a slice of that plan. TS-01 to TS-14 are tracker rows T-007, T-009, T-010, T-013 and T-022 to T-032.
+
+Still open from that plan: which AI provider, who pays for it and its limits, which matters only when an AI feature is built (ADR-007).

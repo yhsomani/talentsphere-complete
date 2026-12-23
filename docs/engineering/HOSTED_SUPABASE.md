@@ -1,6 +1,10 @@
-# Hosted Supabase adapter
+# Hosted Supabase
 
-> Moved here from `supabase/hosted/README.md` on 2026-11-26. The SQL files it describes stay in `supabase/hosted/`.
+> **Not the launch path.** The pilot runs PostgreSQL on the Oracle host ([ADR-025](DECISIONS.md)). Hosted Supabase stays possible, and the owner has not confirmed the choice (see the [launch list](../quality/OPERATIONS.md#launch-list)). This page is the only one about it: what was applied, what is missing, and what must be proven first. The SQL files are in `supabase/hosted/`.
+
+The hosted project is `talentsphere-production`, reference `qidckctwrkxyiwworchd`, in Mumbai (`ap-south-1`). No other Supabase project is supported.
+
+## Building the hosted schema
 
 The repo's migrations assume a plain PostgreSQL where `pnpm db:migrate` runs. The runner refuses hosted Supabase on purpose, so a hosted project is built by hand in this order:
 
@@ -13,13 +17,11 @@ The repo's migrations assume a plain PostgreSQL where `pnpm db:migrate` runs. Th
 
 Status as applied on 2026-10-23 (project `qidckctwrkxyiwworchd`, all tables empty): 00001-00055, the alias views and `02_data_api_lockdown.sql` (including its additions) are applied, and `schema_migrations` holds a row per file.
 
-**Behind the repository (checked 2026-11-30; migration count updated 2026-12-10).** The repository now has 68 migrations: `supabase/migrations` also holds 00067 (audit-log filter indexes) and 00068 (job-alert uniqueness and cascade indexes), added after the check below. 00056 to 00068 (application-draft resume key, connections pair index, password reset, files, skill signals, experience level, certificate enrolment, challenge skills, moderation people, import batches, career goals, audit-log filter indexes, job-alert uniqueness) are not recorded here as applied to the hosted project, and the procedure above lists files only to 00054. `deploy/oracle/NEW_SUPABASE_PROJECT.md` also says to stop until the adapter is complete. Treat the hosted database as not matching the code until this page records a ledger head equal to the latest repository migration (GAP-021, roadmap R-13).
+**Behind the repository (checked 2026-11-30; migration count updated 2026-12-10).** The repository now has 68 migrations: `supabase/migrations` also holds 00067 (audit-log filter indexes) and 00068 (job-alert uniqueness and cascade indexes), added after the check below. 00056 to 00068 (application-draft resume key, connections pair index, password reset, files, skill signals, experience level, certificate enrolment, challenge skills, moderation people, import batches, career goals, audit-log filter indexes, job-alert uniqueness) are not recorded here as applied to the hosted project, and the procedure above lists files only to 00054. Treat the hosted database as not matching the code until this page records a ledger head equal to the latest repository migration (GAP-021, roadmap R-13).
 
 Caveats: 00001-00038 were applied by an earlier session in grouped batches and their SQL was not re-read, so their ledger checksums record the repo files, not proof of byte-identical SQL. 00039-00054 were applied one file at a time with comment lines removed; the SQL statements are the repo's. Hosted RLS isolation (two-user test) and a restore drill are still unproven (#46, #47).
 
 ## Hosted Supabase migration gate and dependency audit
-
-_Former file: `docs/engineering/HOSTED_SUPABASE_MIGRATION_GATE.md`._
 
 Source cross-check: `431c425a`, 2026-10-23. **The ordinary `pnpm db:migrate`
 runner must not be used against hosted Supabase.** It prepares local compatibility
@@ -33,9 +35,7 @@ complete sequence has run, or that it is safe on a database with data. The state
 above is from 2026-10-23, not a current observation. Older audit reports describe an
 earlier, empty project.
 
-The named historical target is `talentsphere-production`, project
-`qidckctwrkxyiwworchd`, Mumbai (`ap-south-1`). Validate the intended target and
-current schema/ledger before any action; never infer current state from these
+Validate the intended target and current schema/ledger before any action; never infer current state from these
 snapshots or mark equivalent objects applied without the matching checksums.
 
 ### Static dependency audit
@@ -71,3 +71,25 @@ it does not remove old file references or make Fastify tokens Supabase identitie
    Account for the session-scoped single-writer lease when choosing connectivity.
 6. Verify backup/restore, restart, concurrent writes, application workflows and
    rollback/forward recovery before enabling Oracle traffic or real users.
+7. Keep one API process until its in-memory read model is gone (ADR-015), as on any host.
+
+### Running the app against it
+
+Only after every prerequisite above is met. `deploy/oracle/compose.supabase.yaml`
+runs the API and worker without a local PostgreSQL. Both use the same server-only
+`DATABASE_URL`. The web app needs no Supabase key and no database password: never
+give it either as a Vite variable.
+
+```dotenv
+# Placeholders. Take the real URI from the project's Connect dialog.
+DATABASE_URL=postgresql://postgres:REPLACE_ME@db.qidckctwrkxyiwworchd.supabase.co:5432/postgres?sslmode=verify-full
+```
+
+The direct database address is IPv6 only. If the host cannot reach it, use the
+Supabase **session** pooler with the host name that Supabase shows and the user
+`postgres.qidckctwrkxyiwworchd`. The server refuses a connection string for another
+project, and the certificate and host name are checked.
+
+```sh
+docker compose --env-file deploy/oracle/.env -f deploy/oracle/compose.supabase.yaml config --quiet
+```

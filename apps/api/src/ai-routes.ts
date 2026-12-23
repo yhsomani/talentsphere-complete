@@ -138,7 +138,7 @@ export function registerAiRoutes(app: FastifyInstance, deps: AiRouteDeps): void 
 
     const input = AIChatInputSchema.parse(req.body);
 
-    // 2. Context Firewall & Prompt Injection Defense (WIT-007, APP_FLOW.md)
+    // 2. Context Firewall & Prompt Injection Defense (WIT-007, SSOT.md)
     const { sanitized } = sanitizePromptInput(input.prompt);
 
     // 3. Entitlement Quota Check (SSOT Section 16.4: Free-User Cost Invariant)

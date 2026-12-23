@@ -1,61 +1,10 @@
-# TalentSphere — SSOT.md v6.3
+# TalentSphere: product intent (SSOT)
 
-## Final Product, UX, Architecture, Engineering & Operations Source of Truth
+**What this file is.** The founder's intent for the product: its purpose, principles, limits, users and permissions, the intended behaviour of each large feature, the workflows, and the rules for AI, assessment and privacy. It is long-term intent. It does not say what is built, and it is not a plan.
 
-> **v6.3 status banner.** v6.3 (22 November 2026) is a second review pass over v6.2. Five reviewers covered the ten specialist roles, an independent editor cross-checked their edits, and the §27.10 open issues were worked; v6.3 adds neutral notes that record open issues and corrects citations, and decides no owner question (§27.11). v6.2: This file is the founder-intent SSOT **v6.0**, unchanged in intent except where a contradiction is resolved under an Appendix E item (for example the cohort minimum, V61-04). v6.2 renumbers every heading cleanly and rewrites every internal cross-reference to the new numbers, resolves the v6.1 contradictions in the text itself, renames Appendix F to [Appendix E — v6.1 Amendments and Reconciliation](#appendix-e--v61-amendments-and-reconciliation) with items `V61-01` … `V61-31`, and adds Part VIII (Multi-Agent Evaluation) as a dated evaluation record. Nothing in this file is assumed implemented: a capability's status comes only from executable evidence (V61-29), and the delivered state of `main` is recorded as dated history in Part VIII. Target blueprint: [`PROJECT_MASTER_BLUEPRINT.md`](archive/target-blueprint/99_FINAL_MASTER_BLUEPRINT.md#talentsphere--project-master-blueprint-target-design); navigation: [`MASTER_INDEX.md`](archive/target-blueprint/00_CONTROL_CENTRE.md#master-index).
+**What wins.** Part I (the founder's amendments) wins over the rest of this file. A later accepted decision in [DECISIONS](engineering/DECISIONS.md) wins over both. For the first release, [PRD §8](product/PRD.md#8-ga-scope) and the [acceptance criteria](registries/FEATURE_REGISTRY.md#first-release-acceptance-criteria-21-features) win over the wider text here.
 
-**Date:** 24 September 2026 (v6.0 founder intent) · v6.2 edition 21 November 2026 · v6.3 edition 22 November 2026  
-**Implementation reality:** **PARTIALLY IMPLEMENTED; RELEASE READINESS NOT ESTABLISHED**. Application code is present in this repository: `apps/web/src/App.tsx` registers the React application routes, `apps/api/src/server.ts` builds the Fastify API, and `package.json` defines build, typecheck and test scripts. This confirms code presence only; it does not establish completion of any particular feature, deployed behavior or release readiness. Verified at repository revision `3ab8c610e04c69d306cbb31de36ad28c9177aef0` (2026-12-18). Part VIII and `docs/reports/FEATURE_STATUS_2026-10-21.md` are dated evidence, not a live feature-status register; the current status of each feature is in [`registries/FEATURE_REGISTRY.md`](registries/FEATURE_REGISTRY.md#implementation-status-2026-12-22). Counts are not maintained here (V61-01).  
-**Status:** Canonical specification (intent). Per-feature implementation status is not recorded in this file; the header and Canonical End State record only the repository-level reality and its evidence.  
-**Authority:** This file is the authoritative definition of intended product/system behavior. Executable code, tests, migrations, runtime evidence and production evidence determine actual implementation status.
-
-### Where each subject is defined
-
-This file owns product intent. Each other subject has one owning document, listed here; every other document links to the owner instead of keeping its own copy. When two documents disagree, follow the [authority order](INDEX.md#authority-order); when the owner of a subject is itself in doubt, the open question is in the [conflict register](governance/GOVERNANCE.md#documentation-conflicts-open-2026-10-21). [`INDEX.md`](INDEX.md) lists every document and the reading order for each kind of task.
-
-| Subject | Owning document | What it does not decide |
-| --- | --- | --- |
-| Product vision, scope, principles, intended rules | This file | What is built |
-| Product requirements and release scope | [`product/PRD.md`](product/PRD.md) (§8 for release scope) | Technical design |
-| Features: identity and current status | [`registries/FEATURE_REGISTRY.md`](registries/FEATURE_REGISTRY.md); detailed intent in §9 here | Release membership |
-| Business rules, state machines | [`registries/BUSINESS_RULE_REGISTRY.md`](registries/BUSINESS_RULE_REGISTRY.md) | Whether a rule is enforced |
-| User journeys and screens | [`experience/JOURNEY_REGISTRY.md`](experience/JOURNEY_REGISTRY.md), [`experience/APP_FLOW.md`](experience/APP_FLOW.md) | — |
-| UI and UX design | [`experience/UI_UX_DESIGN_SYSTEM.md`](experience/UI_UX_DESIGN_SYSTEM.md); micro-interactions in Appendix D here | — |
-| Architecture as built | [`ARCHITECTURE.md`](ARCHITECTURE.md) | The original intent, which is in §12 here |
-| Architecture decisions | [`engineering/DECISIONS.md`](engineering/DECISIONS.md) (ADR-015 onward) | — |
-| Database | [`engineering/DATABASE.md`](engineering/DATABASE.md); hosted state in [`engineering/HOSTED_SUPABASE.md`](engineering/HOSTED_SUPABASE.md) | — |
-| HTTP API | [`engineering/API_CONTRACTS.md`](engineering/API_CONTRACTS.md) | — |
-| Plans, prices and limits | [`PRICING.md`](PRICING.md) | Whether paid plans launch (ADR-027) |
-| Security and privacy | [`quality/SECURITY.md`](quality/SECURITY.md) | — |
-| Testing and CI | [`quality/TESTING.md`](quality/TESTING.md) | — |
-| Deployment, operations and release gates | [`quality/OPERATIONS.md`](quality/OPERATIONS.md); host runbooks in [`deploy/oracle/`](../deploy/oracle/README.md) | — |
-| Known problems and engineering roadmap | [`governance/GAP_REGISTER.md`](governance/GAP_REGISTER.md) | Product priorities |
-| Work in progress | [`governance/IMPLEMENTATION_TRACKER.md`](governance/IMPLEMENTATION_TRACKER.md) | — |
-| Project setup | [`README.md`](../README.md) | — |
-| Contribution and agent rules | [`AGENTS.md`](../AGENTS.md); coding conventions in [`engineering/CODE_STYLE.md`](engineering/CODE_STYLE.md) | — |
-| Documentation rules | [`governance/GOVERNANCE.md`](governance/GOVERNANCE.md) | — |
-
-### How to read this file
-
-The [system map](#system-map--mind-map-and-flowchart-in-one-diagram) directly below shows every part in one diagram. The parts appear in this order:
-
-1. **Part I — Founder amendments** (A–H). They prevail over the body where the two differ.
-2. **Part II — Product foundation** (§1–§5).
-3. **Part III — Feature model** (§6–§9).
-4. **Part IV — Workflows & state** (§10).
-5. **Part V — Technical architecture** (§11–§13).
-6. **Part VI — Quality & operations** (§14–§22).
-7. **Part VII — Execution** (§23–§26).
-8. **Appendices A–E** (Appendix E holds the v6.1 reconciliation items `V61-01` … `V61-31`).
-9. **Part VIII — Multi-Agent Evaluation** (dated history about `main` and a feature branch cut from it, not status for this branch).
-10. **Current external research basis**.
-11. **Canonical end state**.
-
-A line `> v6.1 amendment: see Appendix E, item V61-nn` under a heading points to the reconciliation record for that section. Items marked Proposed in Appendix E are not ratified: until they are, the text in the body is the founder intent.
-
-> **Founder directive:** Preserve valid capabilities and intent, not obsolete wording or weak technical choices. This document supersedes prior TalentSphere SSOT editions as an active specification. Older documents remain historical evidence only.
-
-### Reality separation
+**What is built.** The application exists and is partly built; `apps/web/src/App.tsx` holds the web routes and `apps/api/src/server.ts` builds the API. Per-feature implementation status is not recorded in this file: it is in [FEATURE_REGISTRY](registries/FEATURE_REGISTRY.md#implementation-status-2026-12-22). A sentence here is never proof that something works.
 
 ```text
 DOCUMENTED ≠ IMPLEMENTED
@@ -63,146 +12,35 @@ IMPLEMENTED ≠ VERIFIED
 VERIFIED ≠ PRODUCTION-READY
 ```
 
-A feature cannot be promoted in status because documentation says it exists.
+**Editions.** Version 6.0 is the founder's text of 24 September 2026. Versions 6.2 and 6.3 (November 2026) renumbered it and marked contradictions. Version 7 (23 December 2026) removed the parts that another document owns, that a later decision replaced, or that were dated reports; the full 6.3 text stays in Git: `git show f53c57dc:docs/SSOT.md`.
 
-### Evidence classes
+### Where each subject is defined
 
-`FACT` · `DOCUMENTED REQUIREMENT` · `IMPLEMENTED BEHAVIOR` · `EXTERNAL RESEARCH` · `FOUNDER DECISION` · `INFERENCE` · `OPEN QUESTION`
+Each subject has one owning document. When two documents disagree, follow the [authority order](INDEX.md#authority-order). Open conflicts are in the [gap register](governance/GAP_REGISTER.md#4-open-conflicts). [INDEX](INDEX.md) lists every document.
 
----
+| Subject | Owner |
+| --- | --- |
+| Purpose, principles, scope limits, users, intended permissions, workflows, long-term feature contracts, AI and assessment rules | This file |
+| Release scope and roadmap | [PRD §8](product/PRD.md#8-ga-scope) |
+| Features: names, status, first-release criteria | [FEATURE_REGISTRY](registries/FEATURE_REGISTRY.md) |
+| Business rules, and the states of jobs, applications, reports and references | [BUSINESS_RULE_REGISTRY](registries/BUSINESS_RULE_REGISTRY.md) |
+| Journeys | [JOURNEY_REGISTRY](experience/JOURNEY_REGISTRY.md) |
+| Screens, states and design | [UI_UX_DESIGN_SYSTEM](experience/UI_UX_DESIGN_SYSTEM.md) |
+| Architecture as built | [ARCHITECTURE](ARCHITECTURE.md) |
+| Decisions, including the early ones | [DECISIONS](engineering/DECISIONS.md) |
+| Database and API | [DATABASE](engineering/DATABASE.md), [API_CONTRACTS](engineering/API_CONTRACTS.md) |
+| Security and privacy as built | [SECURITY](quality/SECURITY.md) |
+| Tests; operations and the launch list | [TESTING](quality/TESTING.md); [OPERATIONS](quality/OPERATIONS.md) |
+| Plans and prices | [PRICING](PRICING.md) |
+| Known problems; work in progress | [GAP_REGISTER](governance/GAP_REGISTER.md); [IMPLEMENTATION_TRACKER](governance/IMPLEMENTATION_TRACKER.md) |
+| Rules for documents and agents | [GOVERNANCE](governance/GOVERNANCE.md), [AGENTS.md](../AGENTS.md) |
 
-## System map — mind map and flowchart in one diagram
+### How to read this file
 
-This diagram is the one-page view of the whole specification. Read it in two directions:
-
-- **Flow (centre, solid arrows):** the canonical GA career loop of Amendment B, from a candidate's goal to new evidence that starts the next cycle. Each step names the features (`F-xx`) and sections that specify it.
-- **Mind map (outer branches, dotted arrows):** every Part of this file, its sections, and what each one contributes to the loop. Dotted arrows show which branch governs or serves which step.
-
-Colour key: **loop steps** (blue), **people** (green), **product foundation and features** (purple), **architecture** (orange), **quality and safety gates** (red), **execution and governance** (grey). This diagram describes intended product scope; it is not a per-node implementation-status map. Application code is present in the repository, but each capability requires its own executable evidence before it can be called implemented (V61-29).
-
-```mermaid
-flowchart LR
-  ROOT(("TalentSphere SSOT v6.3<br/>trust-first, evidence-backed<br/>Career Operating System"))
-
-  subgraph LOOP["Canonical GA loop — Amendment B (flow)"]
-    direction TB
-    L1["1 Goal<br/>F-12 profile, F-95 transition plan"] --> L2["2 Gap<br/>F-84 Skills Graph, F-91 readiness"]
-    L2 --> L3["3 Learn<br/>F-07 LMS, F-114 impact"]
-    L3 --> L4["4 Practice<br/>F-08 Challenges Arena"]
-    L4 --> L5["5 Prove<br/>F-96 evidence and credentials"]
-    L5 --> L6["6 Verify<br/>F-94 work history, F-110 endorsements"]
-    L6 --> L7["7 Discover<br/>F-92 recruiter search, F-147 search"]
-    L7 --> L8["8 Match<br/>F-145 recommendations, §18"]
-    L8 --> L9["9 Apply<br/>F-04 jobs, F-06 pipeline"]
-    L9 --> L10["10 Interview<br/>F-88 interview assessment"]
-    L10 --> L11["11 Outcome<br/>F-122 feedback loop"]
-    L11 --> L12["12 New evidence<br/>F-85 career graph update"]
-    L12 -->|next cycle| L1
-  end
-
-  subgraph PEOPLE["Users and roles — §5"]
-    direction TB
-    P1["Candidate"]
-    P2["Recruiter and hiring manager<br/>F-102 portal"]
-    P3["Institution admin and instructor"]
-    P4["Platform admin and moderator"]
-    P5["Two-tier authorization §5.4<br/>deny by default: SSOT ADR-003, §14.6"]
-  end
-
-  subgraph FOUND["Parts I–III — intent and feature model"]
-    direction TB
-    A1["Part I founder amendments A–H<br/>prevail over the body"]
-    A2["§1–§4 summary, vision,<br/>constitution, scope"]
-    A3["§6 ontology: evidence semantics,<br/>skill ontology, revocation"]
-    A4["§7 inventory: 173 features F-01…F-173"]
-    A5["§8 foundational systems S-xx"]
-    A6["§9 specifications:<br/>9.1 foundation · 9.2 Tier 1<br/>9.3 Tier 2 · 9.4 Tier 3–4"]
-  end
-
-  subgraph WORK["Part IV — workflows and state, §10"]
-    direction TB
-    W1["Journeys J-01…J-28"]
-    W2["Workflows WF-01…WF-66<br/>integrity traces WIT-001…025"]
-    W3["State machines<br/>lower snake_case names"]
-    W4["Business rules BR-01…BR-248"]
-  end
-
-  subgraph ARCH["Part V — technical architecture, §11–§13"]
-    direction TB
-    T1["§11 UX/UI and design system<br/>Appendix D: 100 micro-patterns"]
-    T2["§12 web PWA → API → domain rules<br/>bounded contexts, SSOT ADR-001…013"]
-    T3["§13 API, events, integrations,<br/>queues, realtime, media"]
-    T4["Transactional email behind a provider port"]
-  end
-
-  subgraph QUAL["Part VI — quality, safety and operations, §14–§22"]
-    direction TB
-    Q1["§14 data architecture and lifecycle"]
-    Q2["§15 security, privacy, compliance<br/>erasure: cancel window, completion<br/>deadline, deactivation purge"]
-    Q3["§16 AI gateway · §15.10 AI safety<br/>no paid inference for free users"]
-    Q4["§17 assessment integrity<br/>AI modes"]
-    Q5["§19 PWA offline: cache never authoritative"]
-    Q6["§20 performance and observability<br/>§21 testing and WCAG 2.2 AA<br/>§22 deployment and DR"]
-    Q7["Aggregates: min_cohort_k, default k ≥ 10"]
-  end
-
-  subgraph EXEC["Part VII, appendices, Part VIII — execution and evidence"]
-    direction TB
-    E1["§23 roadmap: SSOT capability phases Ph0–Ph10"]
-    E2["§24 gaps, risks, open decisions,<br/>locked registers §24.8"]
-    E3["§25 governance and traceability<br/>DOCUMENTED ≠ IMPLEMENTED"]
-    E4["Appendices A–C adjudications,<br/>register corrections, zero-trust"]
-    E5["Appendix E v6.1 reconciliation<br/>V61-01…V61-31"]
-    E6["Part VIII multi-agent evaluation<br/>of main @ 781866f, SSOT-AMD-01…28;<br/>second pass §27.11"]
-    E7["Owner decisions pending ratification"]
-  end
-
-  ROOT --- LOOP
-  ROOT --- PEOPLE
-  ROOT --- FOUND
-  ROOT --- WORK
-  ROOT --- ARCH
-  ROOT --- QUAL
-  ROOT --- EXEC
-
-  P1 -.-> L1
-  P1 -.-> L9
-  P2 -.-> L7
-  P2 -.-> L10
-  P3 -.-> L3
-  P3 -.-> L6
-  P5 -.-> L7
-  A1 -.->|defines| LOOP
-  A6 -.->|specifies| L5
-  W1 -.->|J-02 apply, track, hire| L9
-  W3 -.->|application states| L11
-  W4 -.->|BR-149…156 verification| L6
-  T2 -.-> L8
-  T3 -.->|events and queues| L12
-  T4 -.-> L6
-  Q2 -.->|consent and erasure| L5
-  Q3 -.->|human gate| L8
-  Q4 -.->|integrity| L4
-  Q7 -.->|salary and benchmarks| L2
-  E1 -.->|Ph gates| LOOP
-  E5 -.-> E7
-  E6 -.-> E7
-
-  classDef loop fill:#e8f0fe,stroke:#1a56db,color:#0b1f4d;
-  classDef people fill:#e6f4ea,stroke:#2e7d32,color:#0d3b16;
-  classDef found fill:#f3e8fd,stroke:#7b1fa2,color:#3b0a52;
-  classDef arch fill:#fff4e5,stroke:#b26a00,color:#4a2c00;
-  classDef qual fill:#fdecea,stroke:#c62828,color:#4d0b0b;
-  classDef exec fill:#eceff1,stroke:#546e7a,color:#1c2b33;
-  classDef root fill:#0b1f4d,stroke:#0b1f4d,color:#ffffff;
-  class L1,L2,L3,L4,L5,L6,L7,L8,L9,L10,L11,L12 loop;
-  class P1,P2,P3,P4,P5 people;
-  class A1,A2,A3,A4,A5,A6,W1,W2,W3,W4 found;
-  class T1,T2,T3,T4 arch;
-  class Q1,Q2,Q3,Q4,Q5,Q6,Q7 qual;
-  class E1,E2,E3,E4,E5,E6,E7 exec;
-  class ROOT root;
-```
+- **Numbers do not change.** Code, tests, migrations and other documents cite them. If a number is missing from a chapter, the table at the top of that chapter says where its text went.
+- "History copy" means [SSOT_MOVED_SECTIONS](history/consolidated-2026-12/SSOT_MOVED_SECTIONS.md). "Git" means the 6.3 text, read with the command above.
+- "See Appendix E, item V61-nn" points to a contradiction or a proposal noted in November 2026. The items are in the history copy. A proposal there is not approved.
+- "Open" in the text means that nobody has decided. The list of questions for the owner is in §24.5 and §27.8.
 
 ---
 
@@ -214,12 +52,12 @@ This section is deliberately short and authoritative. It records only decisions 
 
 > v6.1 amendment: see Appendix E, items V61-14 and V61-15
 
-1. **Initial application architecture:** React + TypeScript + Vite PWA, Node.js + Fastify + TypeScript modular monolith, PostgreSQL/Supabase.
+1. **Application architecture:** React + TypeScript + Vite PWA, Node.js + Fastify + TypeScript modular monolith, PostgreSQL (ADR-017, ADR-049). Supabase is one possible database host, nothing more.
 2. **API authority:** Browser domain mutations go through the application API. RLS protects database access; it is not the sole business-logic boundary.
-3. **Async:** Supabase Queues + dedicated workers for durable/heavy processing; Edge Functions for webhooks, short-lived HTTP work and bounded AI orchestration.
+3. **Async:** one durable PostgreSQL job queue and its worker (ADR-049, TPD-06). The first text asked for Supabase Queues and Edge Functions; both were dropped.
 4. **Search:** PostgreSQL FTS/trigram until measured query/scale evidence justifies extraction.
 5. **Realtime:** advisory UX transport only; persistence/state remains authoritative.
-6. **Caching:** start with browser/application caching and TanStack Query; add distributed cache only when measured need exists.
+6. **Caching:** start with browser and application caching; add a distributed cache only when a measured need exists. The first text named TanStack Query, which the web app does not use.
 7. **Shared kernel:** keep it deliberately small. AI, automation, media, analytics, trust and domain logic do not become an indiscriminate shared kernel.
 
 ## B. Product scope
@@ -415,12 +253,6 @@ IDENTITY
 
 Never trust client-supplied role, tenant, or ownership identifiers.
 
-### 5.2 Journey contract
-
-```text
-ENTRY → DISCOVERY → ONBOARDING → SETUP → FIRST VALUE → CORE WORKFLOW → SUCCESS → FOLLOW-UP → RETENTION
-```
-
 ### 5.3 Recovery contract
 
 ```text
@@ -514,7 +346,7 @@ flowchart LR
 
 > v6.1 amendment: see Appendix E, item V61-05. This matrix replaces the former illustrative 10-role / 12-capability table.
 >
-> **Document-only reconciliation, 2026-12-08.** Derived from this SSOT, the IDN role/permission matrix, security/privacy blueprint, module blueprints, PRD, pricing, journeys, registries, governance and dated audits. This is policy intent, not an implementation or compliance assertion. No source code or runtime behavior was used to infer a permission. Blueprint material marked intent, proposed or not ratified is not silently promoted to an approved grant.
+> **Document-only reconciliation, 2026-12-08.** Derived from this SSOT, a product blueprint that was never approved and has since been removed (the "IDN" codes below come from it), PRD, pricing, journeys, registries, governance and dated audits. This is policy intent, not an implementation or compliance assertion. No source code or runtime behavior was used to infer a permission. Blueprint material marked intent, proposed or not ratified is not silently promoted to an approved grant.
 
 #### 5.8.1 Interpretation and precedence
 
@@ -608,20 +440,6 @@ The matrix intentionally does not grant general access to AI, analytics, exports
 | Platform privilege separation | PAD, SAD, MOD, SUP and FIN powers need one approved privilege catalogue | Ratify break-glass, suspension, refund, role-grant and audit-access rules |
 | Feature-level data permissions | AI, analytics, salary cohorts, reputation, exports, erasure, messaging and workforce insights have feature constraints | Add capabilities only from approved owning policies with purpose, consent, tenant and retention rules |
 
-#### 5.8.5 Source register
-
-Documentation sources used (not application code):
-
-- This SSOT — §§3, 5, 9, 10, 12, 14–16, 19 and Appendix E.
-- docs/blueprint/README.md — blueprint conventions and role-code vocabulary.
-- docs/blueprint/02_MODULES/IDN_Identity_Authentication_Account.md — §2 role/permission matrix; onboarding, context switching, membership, MFA, support and impersonation requirements.
-- docs/blueprint/05_SECURITY_PRIVACY.md — deny-by-default, least privilege, tenant isolation, consent, privileged authentication, break-glass, audit and human-accountability requirements.
-- docs/blueprint/02_MODULES/ — module actor, ownership, consent and scope rules; module documents remain intent unless ratified.
-- docs/product/PRD.md, docs/PRICING.md, docs/experience/ and docs/registries/ — product capabilities, entitlement boundaries, journeys and business rules.
-- docs/history/consolidated-2026-12/system-model/06-route-authorization.md, docs/quality/SECURITY.md, docs/ARCHITECTURE.md, docs/governance/GAP_REGISTER.md and dated audit reports — used only to record documented caveats and policy conflicts; no implementation behavior was used to grant a permission.
-
-Where sources disagree, use U / DENY and retain the conflict as an owner decision. Historical reports are snapshots and do not override the current SSOT or an approved decision record.
-
 ### 5.9 Boundary Principles
 
 > [!IMPORTANT]
@@ -689,218 +507,7 @@ Conflicting authoritative evidence becomes explicitly disputed. Revocation trigg
 
 ## 7. Canonical Feature Inventory — 173 Unique Features
 
-**Authority:** the following register is the one active feature identity and priority/dependency index. Alternate or duplicate historical IDs are not active definitions.
-
-> **Authority:** every feature from every edition is preserved. The three sub-tables below are the single canonical register. Priority `P` and `Phase` here GOVERN any priority-band list elsewhere (the tier blocks §9.2–§9.4), the roadmap (§23.1 Phases) and the dependency-aware build order (§23.2). Renumbering history: the note on §7.3 (F-144 … F-173, former F-121 … F-150) and Appendix B (Register Corrections); register counts are locked by §24.8.3.
-
-> v6.1 amendment: see Appendix E, items V61-02 (the `Phase` column uses the SSOT capability-phase scale; do not equate it with other phase scales) and V61-30 (SSOT `F-*` ids are a separate namespace from target `CAP-*` and `FEAT-*` ids)
-
-### 7.1 Baseline & Core Features (F-01 … F-120)
-
-| ID | Feature | Category | P | Phase | Key dependencies |
-| --- | --- | --- | --- | --- | --- |
-| F-01 | Authentication & Session | Identity | 10 | Ph0 | – |
-| F-02 | Landing Page | Shell | 3 | Ph0 | – |
-| F-03 | Dashboard (Role-Adaptive) | Shell | 10 | Ph0 | F-01 |
-| F-04 | Job Marketplace | Marketplace | 9 | Ph2 | F-01, F-12 |
-| F-05 | Post Job Studio | Marketplace | 8 | Ph2 | F-04 |
-| F-06 | ATS / Candidate Pipeline | Recruiting | 9 | Ph2–3 | F-04, F-05 |
-| F-07 | Learning Management System | Learning | 9 | Ph1 | F-01, F-12 |
-| F-08 | Challenges Arena | Assessment | 9 | Ph1 | F-01, F-12 |
-| F-09 | Professional Networking | Social | 8 | Ph2 | F-12 |
-| F-10 | Direct Messaging | Communication | 10 | Ph0 | F-01 |
-| F-11 | AI Career Assistant (Basic) | AI | 8 | Ph1/Ph4 | F-12 |
-| F-12 | Profile Management | Identity | 10 | Ph0 | F-01 |
-| F-13 | Resume Builder | Identity | 7 | Ph1 | F-12 |
-| F-14 | Notification Center | Communication | 10 | Ph0 | F-01 |
-| F-15 | Settings | Shell | 10 | Ph0 | F-01 |
-| F-16 | Billing & Subscriptions | Monetization | 7 | Ph5 | F-01 |
-| F-17 | Admin Console | Governance | 10 | Ph0 | F-01 |
-| F-18 | Chrome Extension Companion | Edge | 5 | Ph2 | F-01 |
-| F-19 | Product Analytics | Telemetry | 7 | Ph1 | F-01 |
-| F-20 | Command Search (⌘K) | Shell | 7 | Ph2 | F-01 |
-| F-21 | Error Recovery & Resilience | Shell | 10 | Ph0 | F-01 |
-| F-22 | Gamification & XP Ledger | Engagement | 8 | Ph1 | F-07, F-08 |
-| F-23 | Leaderboard & Badges | Engagement | 7 | Ph2 | F-22 |
-| F-24 | Trust, Safety & Moderation | Safety | 8 | Ph2 | F-01 |
-| F-25 | Job Detail View | Marketplace | 7 | Ph2 | F-04 |
-| F-26 | Portfolio Showcase | Identity | 8 | Ph1 | F-12 |
-| F-27 | Local Resume Match Preview | Edge | 6 | Ph2 | F-18 |
-| F-28 | External Job Page Scanner | Edge | 6 | Ph2 | F-18 |
-| F-29 | Scheduled Notification Digest | Communication | 7 | Ph2 | F-14 |
-| F-30 | Networking Stale-Request Nudges | Engagement | 6 | Ph2 | F-09 |
-| F-31 | KPI Aggregation & Rollups | Analytics | 6 | Ph2 | F-19 |
-| F-32 | Saved Searches & Job Alerts | Candidate | 7 | Ph2 | F-04 |
-| F-33 | Video Interview Rooms | Communication | 8 | Ph3 | F-10 |
-| F-34 | Multi-Entity Backend Search | Platform | 7 | Ph2 | F-04, F-07 |
-| F-35 | Feature Flag Console | Administration | 6 | Ph2 | F-17 |
-| F-36 | Application Draft Autosave | Candidate | 7 | Ph1 | F-04 |
-| F-37 | Job Templates | Recruiting | 6 | Ph2 | F-05 |
-| F-38 | Legacy Chat Service (DEPRECATED) | Communication | 0 | – | – |
-| F-39 | Unified Backend Stub (DEPRECATED) | Platform | 0 | – | – |
-| F-40 | Institutional Managed Learning | Institutions | 8 | Ph3 | F-01, F-07 |
-| F-41 | Procurement & Seat Licensing | Institutions | 6 | Ph6 | F-40, F-16 |
-| F-42 | Provider-Agnostic Media Engine | Platform | 8 | Ph2 | F-07 |
-| F-43 | B2B2C Graduation Flywheel | Institutions | 6 | Ph3 | F-40 |
-| F-44 | AI Media Enrichment | Learning | 6 | Ph4 | F-42, F-11 |
-| F-45 | Proctoring (Third-Party, vendor-gated OD-35) | Learning | 4 | Ph10 | F-40, F-115 |
-| F-46 | Institutional Analytics | Institutions | 6 | Ph3 | F-40 |
-| F-47 | Faculty Dashboard | Institutions | 6 | Ph3 | F-40 |
-| F-48 | OS Shell & Workbench | OS | 4 | Ph2+ | F-01, F-03 |
-| F-49 | Automation & Agents | OS | 4 | Ph3+ | F-48 |
-| F-50 | Institutional Course Marketplace | Institutions | 6 | Ph3 | F-40, F-42 |
-| F-51 | Media Health Monitoring | Platform | 6 | Ph4 | F-42 |
-| F-52 | Certificate Verification | Verification | 8 | Ph3 | F-07 |
-| F-53 | Professional Social Graph & Feed | Networking | 5 | Ph8 | F-12 |
-| F-54 | Content Publishing | Networking | 5 | Ph8 | F-12 |
-| F-55 | Groups & Communities | Community | 5 | Ph8 | F-53 |
-| F-56 | Organization & Institution Pages | Recruiting | 5 | Ph8 | F-12, F-40 |
-| F-57 | Events & Webinars | Community | 5 | Ph8 | F-53 |
-| F-58 | Written Recommendations | Networking | 6 | Ph8 | F-53 |
-| F-59 | Outreach Credits (TalentMail) | Recruiting | 5 | Ph8 | F-10 |
-| F-60 | Profile Views & Privacy Controls | Networking | 6 | Ph8 | F-12 |
-| F-61 | Premium Candidate Tier (OD-34 gated) | Business | 4 | Ph10+ | F-60 |
-| F-62 | Sponsored Content (NOT RECOMMENDED) | Business | 0 | Ph10+ | – |
-| F-63 | Business-Development Graph (NOT RECOMMENDED) | Intelligence | 0 | Ph10+ | – |
-| F-64 | LinkedIn Migration Engine | Integration | 5 | Ph1/2 | F-12 |
-| F-65 | LinkedIn Decoupling & Independence | Foundation | 8 | Ph1/2 | F-64 |
-| F-66 | Course Creation Studio | Learning | 8 | Ph7 | F-07, F-42 |
-| F-67 | Categories, Discovery & Comparison | Learning | 6 | Ph7 | F-07, F-145 |
-| F-68 | Quizzes, Practice Tests & Final Exams | Learning | 8 | Ph7 | F-07 |
-| F-69 | Assignments & Peer Review | Learning | 8 | Ph7 | F-07 |
-| F-70 | Learning Paths, Programs & Specializations | Learning | 8 | Ph7 | F-07, F-66 |
-| F-71 | Course Q&A, Discussions, Notes | Learning | 6 | Ph7 | F-07 |
-| F-72 | Course Reviews & Ratings | Learning | 6 | Ph7 | F-07 |
-| F-73 | Course Commerce | Learning | 6 | Ph7 | F-07, F-16 |
-| F-74 | Instructor Platform | Learning | 6 | Ph7 | F-07, F-66 |
-| F-75 | Employer Insights | Intelligence | 7 | Ph9 | F-12, F-56 |
-| F-76 | Coding Contests & Live Leaderboards | Assessment | 5 | Ph9 | F-08 |
-| F-77 | Skill Certification Exams | Assessment | 8 | Ph3 | F-08 |
-| F-78 | Practice Sets & Interview Prep | Learning | 5 | Ph9 | F-08 |
-| F-79 | Articles & Newsletters | Networking | 5 | Ph8 | F-54 |
-| F-80 | Profile Enhancements | Profile | 6 | Ph1/Ph8 | F-12 |
-| F-81 | Identity Verification | Verification | 3 | Ph9 | F-12 |
-| F-82 | Student Learning Analytics | Analytics | 6 | Ph7 | F-07 |
-| F-83 | Admin Platform Expansion | Administration | 3 | Ph8 | F-17 |
-| F-84 | Skills Graph & Taxonomy | Platform | 10 | Ph1–2 | F-12, F-07, F-08 |
-| F-85 | Career Graph & Progression | Intelligence | 9 | Ph3 | F-12, F-04, F-06, F-84 |
-| F-86 | Salary Intelligence | Intelligence | 9 | Ph3 | F-04, F-06, F-56 |
-| F-87 | Interview Experience Repository | Candidate | 7 | Ph4 | F-04, F-56, F-88 |
-| F-88 | Technical Interview Platform | Hiring | 9 | Ph3 | F-08, F-33, F-06 |
-| F-89 | Contribution Verification System | Verification | 5 | Ph8 | F-26, F-12 |
-| F-90 | Peer Mentorship & Advisor Network | Community | 5 | Ph4 | F-12, F-10, F-55 |
-| F-91 | Career Readiness Assessment | Career | 9 | Ph2 | F-84, F-08, F-12 |
-| F-92 | Advanced Recruiter Search | Recruiting | 9 | Ph3 | F-12, F-34, F-08, F-96 |
-| F-93 | Interview Video Recording & AI Feedback | Hiring | 7 | Ph4 | F-33, F-06, F-88 |
-| F-94 | Verified Work History & References | Verification | 7 | Ph3 | F-12, F-58 |
-| F-95 | Career Transition Planning | Career | 7 | Ph4 | F-84, F-91, F-07 |
-| F-96 | Skill Evidence & Digital Credentials | Verification | 10 | Ph2 | F-12, F-26 |
-| F-97 | Real-Time Job Market Analytics | Intelligence | 5 | Ph4 | F-04, F-06 |
-| F-98 | Employer Equity & Compensation Intelligence | Intelligence | 7 | Ph3 | F-56, F-86 |
-| F-99 | AI Career Coach (Enhanced) | AI | 7 | Ph4 | F-12, F-84, F-91, F-07 |
-| F-100 | Peer Project Collaboration | Learning | 4 | Ph5 | F-07, F-69, F-10 |
-| F-101 | Badge Marketplace & Recognition | Gamification | 4 | Ph8 | F-23, F-26 |
-| F-102 | Hiring Manager Portal | Recruiting | 8 | Ph3 | F-06, F-88 |
-| F-103 | Candidate Comparison & Rubric | Recruiting | 6 | Ph3 | F-06, F-92 |
-| F-104 | Pre-Hire Assessment Customization | Hiring | 7 | Ph3 | F-06, F-08, F-88 |
-| F-105 | Post-Hire Analytics & ROI Tracking | Analytics | 4 | Ph4 | F-102, F-93 |
-| F-106 | Skill Prerequisite Engine | Learning | 7 | Ph5 | F-07, F-70, F-84 |
-| F-107 | Live Q&A with Instructors | Learning | 6 | Ph5 | F-07, F-71, F-10 |
-| F-108 | Expert Network Matching | Networking | 4 | Ph7 | F-09, F-12, F-10 |
-| F-109 | Salary Negotiation Guidance | Career | 5 | Ph8 | F-86, F-98 |
-| F-110 | Verified Skill Endorsements | Verification | 7 | Ph8 | F-96, F-12, F-58 |
-| F-111 | Industry-Specific Learning Hubs | Learning | 4 | Ph8 | F-07, F-55 |
-| F-112 | Resume Parsing & Optimization | Candidate | 6 | Ph8 | F-13, F-12 |
-| F-113 | Recruiter Outreach Analytics | Recruiting | 6 | Ph8 | F-59, F-06 |
-| F-114 | Learning Impact Tracking | Analytics | 9 | Ph4 | F-07, F-04, F-06 |
-| F-115 | Certification Exam Platform | Assessment | 9 | Ph3 | F-77, F-45 (optional; F-45 is Ph10) |
-| F-116 | Accessibility & Inclusive Learning | Platform | 7 | Ph8 | F-07, F-44 |
-| F-117 | Mobile-First Job Application | Candidate | 5 | Ph8 | F-04, F-33 |
-| F-118 | Emerging Skills Detection | Intelligence | 4 | Ph8 | F-84 |
-| F-119 | Diversity & Inclusion Analytics | Hiring | 4 | Ph8 | F-06 |
-| F-120 | API & Integration Platform | Platform | 2 | Ph10 | F-01, F-34 |
-
-### 7.2 v2.1 Integration Family (F-121 … F-143) — preserved numbering
-
-| ID | Feature | Category | P | Phase | Key dependencies |
-| --- | --- | --- | --- | --- | --- |
-| F-121 | Warm Introduction Paths | Networking | 8 | Ph4 | F-09, F-12, F-56, F-125 |
-| F-122 | Application Feedback Loop | Jobs | 9 | Ph3 | F-06, F-04 |
-| F-123 | Skill Decay Tracking (Freshness Engine) | Verification | 9 | Ph3 | F-84, F-96 |
-| F-124 | Project Marketplace | Learning | 5 | Ph5 | F-07, F-26, F-100 |
-| F-125 | Alumni Networks | Networking | 7 | Ph4 | F-12, F-09, F-40 |
-| F-126 | Interview Prep Marketplace | Careers | 5 | Ph4 | F-87, F-90, F-88 |
-| F-127 | Company Culture Assessment | Companies | 4 | Ph5 | F-56, F-75 |
-| F-128 | Offer Comparison Tool | Careers | 7 | Ph4 | F-86, F-98, F-109 |
-| F-129 | Leadership Development | Learning | 3 | Ph5 | F-07, F-84 |
-| F-130 | Freelance Marketplace | Jobs | 3 | Ph7 | F-04, F-100, F-124 |
-| F-131 | Apprenticeship Matching | Jobs | 3 | Ph6 | F-04, F-40 |
-| F-132 | Scholarship Discovery | Learning | 3 | Ph6 | F-40, F-07 |
-| F-133 | Volunteer Matching | Community | 2 | Ph7 | F-26, F-100 |
-| F-134 | Code Review Practice | Skills | 4 | Ph5 | F-08, F-26 |
-| F-135 | System Design Practice | Skills | 4 | Ph5 | F-88, F-08 |
-| F-136 | Micro-Learning | Learning | 2 | Ph4 | F-07, F-42 |
-| F-137 | Spaced Repetition | Learning | 2 | Ph6 | F-07, F-68 |
-| F-138 | Study Accountability Partners | Learning | 3 | Ph6 | F-07, F-55 |
-| F-139 | Local Communities & Meetups | Networking | 3 | Ph7 | F-09, F-55, F-57 |
-| F-140 | Affinity Groups | Community | 3 | Ph7 | F-55, F-09 |
-| F-141 | Onboarding Preparation | Careers | 1 | Ph8 | F-06, F-33 |
-| F-142 | Referral Request System | Jobs | 8 | Ph4 | F-09, F-04 |
-| F-143 | OSS Contribution Discovery | Portfolio | 4 | Ph8 | F-89, F-26 |
-
-### 7.3 Gap-Analysis Family (F-144 … F-173) — renumbered (former F-121 … F-150)
-
-Amendment E excludes candidate-level predictive or automated hiring-decision capability from GA unless a separate review admits it, and §15.10.2 prohibits predictive performance scoring. F-154 (Interview Prediction & Benchmarking) and F-168 (Hiring Prediction & Success Modeling) carry no such gate in this table; whether they fall under it or are limited to descriptive benchmarking is open (owner decision).
-
-| ID | Feature | Category | P | Phase | Key dependencies |
-| --- | --- | --- | --- | --- | --- |
-| F-144 | Reputation Engine (multi-context) | Platform | 9 | Ph2 | F-96, F-58, F-72 |
-| F-145 | Recommendation Engine Core | Platform | 8 | Ph2–3 | F-84, F-144 |
-| F-146 | Activity & Contribution Tracking | Platform | 7 | Ph3 | F-123, F-84, F-144 |
-| F-147 | Unified Search & Discovery | Platform | 8 | Ph2 | F-84, F-145 |
-| F-148 | Instructor Reputation System | Reputation | 8 | Ph7 | F-72, F-144 |
-| F-149 | Employer Reputation & Brand System | Reputation | 7 | Ph8 | F-75, F-56, F-144 |
-| F-150 | Peer Credibility Networks | Reputation | 7 | Ph8 | F-110, F-144 |
-| F-151 | Skill Supply/Demand Forecasting | Intelligence | 7 | Ph4 | F-84, F-86, F-97 |
-| F-152 | Career Trajectory Analysis | Intelligence | 7 | Ph4 | F-85, F-86, F-93 |
-| F-153 | Learning Impact Dashboard (Enhanced) | Intelligence | 7 | Ph4 | F-114, F-85, F-86 |
-| F-154 | Interview Prediction & Benchmarking | Intelligence | 6 | Ph4 | F-88, F-102, F-105 |
-| F-155 | Adaptive Learning System | Personalization | 6 | Ph5 | F-07, F-84, F-145 |
-| F-156 | Professional Development Plan System | Career | 6 | Ph4–5 | F-91, F-95, F-145 |
-| F-157 | Skills Co-Learning Path Optimizer | Learning | 4 | Ph5 | F-84, F-114, F-07 |
-| F-158 | Talent Pool Intelligence & Analytics | Recruiting | 6 | Ph3 | F-92, F-84, F-144 |
-| F-159 | Behavioral Talent Discovery | Discovery | 6 | Ph4 | F-123, F-84, F-144 |
-| F-160 | Talent Segmentation & Classification | Analytics | 5 | Ph4 | F-84, F-85, F-144 |
-| F-161 | Internal Mobility & Succession Platform | Enterprise | 3 | Ph6–7 | F-84, F-91, F-132 |
-| F-162 | Verified Work History Network & Graph | Verification | 5 | Ph4 | F-94, F-84 |
-| F-163 | Credential Wallet & Portability | Credential | 3 | Ph5 | F-96 |
-| F-164 | Skills Evidence Narrative & Storytelling | Credential | 4 | Ph5 | F-96, F-26 |
-| F-165 | Diversity, Equity & Inclusion Data System | Analytics | 3 | Ph8 | F-119 |
-| F-166 | Interview Performance Benchmarking | Analytics | 5 | Ph4 | F-88, F-102 |
-| F-167 | Candidate Comparison & Rubric (Enhanced) | Hiring | 5 | Ph3 | F-88, F-103 |
-| F-168 | Hiring Prediction & Success Modeling | Analytics | 3 | Ph5 | F-88, F-105 |
-| F-169 | Community Contribution Scoring & Recognition | Community | 5 | Ph7 | F-55, F-144 |
-| F-170 | Expert Network (Enhanced) | Community | 4 | Ph7 | F-144, F-90 |
-| F-171 | Employer Brand Management System | Company | 3 | Ph8 | F-56, F-75, F-149 |
-| F-172 | Advanced Compensation Intelligence | Analytics | 4 | Ph8 | F-86, F-98, F-109 |
-| F-173 | Company-to-Skills Mapping | Intelligence | 3 | Ph4 | F-84, F-04 |
-
-### 7.4 Distribution Summary
-
-| P | Count |
-| --- | --- |
-| 10 | 10 |
-| 9 | 14 |
-| 8 | 22 |
-| 7 | 29 |
-| 6 | 31 |
-| 5 | 23 |
-| 4 | 19 |
-| 3 | 16 |
-| 2 | 4 |
-| 1 | 1 |
-| 0 | 4 |
-| **Total** | **173** |
+The list of features F-01 to F-173, with their names, priority, phase and dependencies, is in [FEATURE_REGISTRY](registries/FEATURE_REGISTRY.md#canonical-register). It stood here as §7.1 to §7.4. The registry wins wherever a contract in §9 gives another name, priority or dependency.
 
 ---
 
@@ -939,7 +546,12 @@ Feature work must declare blocking dependencies, shared primitives, policy prere
 
 ## 9. Detailed Feature Specifications
 
-The detailed records below cover the highest-leverage features first. The 173-feature register in §7 remains the complete inventory; this section supplies deeper canonical behavior for priority foundation/core features without redefining their identities. Where a §9 heading's title differs from the §7 name (F-06, F-84, F-85, F-88, F-92, F-99, F-123, F-144, F-158), the §7 name is the feature's identity.
+This section holds 46 feature contracts: the full, long-term behaviour of the larger features. They are intent.
+
+- **For the first release** the [acceptance criteria](registries/FEATURE_REGISTRY.md#first-release-acceptance-criteria-21-features) decide, not these contracts. A contract promises more than the release does.
+- Where a contract names Supabase Auth, `auth.users`, a JWT or an edge middleware, read ADR-017, ADR-019 and ADR-035: the API signs people in itself with a cookie session. Where it names Supabase Storage, read ADR-020. Sign-in with Google or GitHub is not in the release.
+- Where a contract gives a `BR-` number another meaning, [BUSINESS_RULE_REGISTRY](registries/BUSINESS_RULE_REGISTRY.md) decides. SCI, HDN and DOR numbers are in the history copy. Table and route names here were plans; [DATABASE](engineering/DATABASE.md) and [API_CONTRACTS](engineering/API_CONTRACTS.md) have the real ones.
+- Where a title differs from the name in the registry (F-06, F-84, F-85, F-88, F-92, F-99, F-123, F-144, F-158), the registry's name is the feature's name.
 
 ### 9.1 Foundation Feature Specifications
 
@@ -956,14 +568,14 @@ The detailed records below cover the highest-leverage features first. The 173-fe
 | **Business Objective** | Enable secure identity for all platform interactions |
 | **User Problem Solved** | Users need a secure, frictionless way to access the platform |
 | **Actors** | Anonymous visitor (no session); Tier 1 roles `ROLE_USER`, `ROLE_RECRUITER`, `ROLE_ADMIN`; Tier 2 contextual roles Candidate, Recruiter, Platform Admin, Institution Admin (§5.4 Two-Tier Authorization). Authorization is deny-by-default (SSOT ADR-003, §12.12; §14.6 RLS Policy Model; §5.4); the §5.4 "highest wins" resolution applies only among roles already granted. The scoped-grant model is Proposed (V61-05, OPEN-44) |
-| **Preconditions** | Supabase Auth configured; RLS baseline migrations applied |
+| **Preconditions** | Migrations applied; a token secret configured |
 | **Postconditions** | Authenticated session with normalized role claims |
 
 **Core Behavior (Step-by-Step):**
 
 1. **Registration** — User submits email + password (or OAuth via Google/GitHub). Server validates: unique email (`auth.users.email`), password strength (zxcvbn ≥3), age gate (DOB ≥16 years), no banned email domain. On success: `auth.users` row created → trigger `on_auth_user_created` inserts `profiles` + `user_settings` → verification email sent through the transactional email provider port → user lands on onboarding wizard.
 2. **Email Verification** — User clicks tokenized link (TTL 24h, single-use). `profiles.email_verified_at` set. Account state → `verified`.
-3. **Login** — User submits credentials. Rate limit enforced (10/min/IP for login; 5/min/IP for password reset). On success: Supabase Auth issues JWT (1h access, 30-day sliding refresh) + refresh token. Session cookie set: `sb-access-token` (HttpOnly, Secure, SameSite=Lax). [ADR-019](engineering/DECISIONS.md) (2026-11-26) replaced this step: the API issues the session itself in a `ts_session` cookie.
+3. **Login** — User submits credentials. Rate limit enforced (10/min/IP for login; 5/min/IP for password reset). On success the API issues the session itself, in the HttpOnly cookie `ts_session` ([ADR-019](engineering/DECISIONS.md), ADR-035).
 4. **Role Normalization** — Edge middleware reads JWT `app_metadata.role` and normalizes to `ROLE_USER` / `ROLE_RECRUITER` / `ROLE_ADMIN`. Missing/invalid role → default `ROLE_USER`.
 5. **Session Restore** — On page load, the client asks the server for the session (script cannot read the HttpOnly cookie of step 3). If expired, silent refresh attempt. If refresh fails, redirect to `/login` with `?return=` param; unsaved long-form input is kept as a local draft and offered for recovery after sign-in (Appendix D M-24). Partial session cleared on fatal auth error.
 6. **Logout** — Server revokes JWT via `jti` denylist. Cookie cleared. Redirect to `/`.
@@ -988,7 +600,6 @@ The detailed records below cover the highest-leverage features first. The 173-fe
 
 - OAuth provider unavailable → fallback to email/password login (visible message)
 - Email provider down → queue verification email; show "pending" state
-- Supabase Auth outage → redirect to maintenance page with honest status
 
 **Edge Cases:**
 
@@ -1019,7 +630,7 @@ stateDiagram-v2
 
 State names are lower `snake_case` (spelling normalisation only, V61-11). The account machine has no row in the §10.9 index, and the target account vocabulary differs (V61-18).
 
-**Erasure clocks (V61-07).** Three clocks apply and must not be read as one "30 days": the **cancel window** (time in which the holder may cancel an erasure request; SSOT intent 30 days, unratified), the **completion deadline** (erasure completed within 30 days of the request) and the **deactivation purge** (`deactivated → deleted` after 30 days, shown above; the diagram applies the same 30-day value to `suspended → deleted`). A 30-day cancel window and a 30-day completion deadline cannot both hold from the same start; [ADR-024](engineering/DECISIONS.md) (2026-11-26) therefore set a 14-day cancel window and completion within 30 days of the request (DOR-017; the target had proposed a 7-day cooling-off, V61-07). The diagram has no erasure-request state and no edge out of `deactivated` except `deleted`, so a cancel window of any length cannot be exercised. `suspended → deleted` also purges an account its holder did not ask to delete, which conflicts with evidence preservation during an incident (§15.3). Both are open (DOR-017; §27.8 item 5). On deletion, data referenced by aggregates or legally retained is anonymized and everything else is deleted.
+**Erasure clocks (V61-07).** Three clocks apply and must not be read as one "30 days": the **cancel window** (time in which the holder may cancel an erasure request; 14 days, ADR-024), the **completion deadline** (erasure completed within 30 days of the request) and the **deactivation purge** (`deactivated → deleted` after 30 days, shown above; the diagram applies the same 30-day value to `suspended → deleted`). A 30-day cancel window and a 30-day completion deadline cannot both hold from the same start; [ADR-024](engineering/DECISIONS.md) (2026-11-26) therefore set a 14-day cancel window and completion within 30 days of the request (DOR-017; the target had proposed a 7-day cooling-off, V61-07). The diagram has no erasure-request state and no edge out of `deactivated` except `deleted`, so a cancel window of any length cannot be exercised. `suspended → deleted` also purges an account its holder did not ask to delete, which conflicts with evidence preservation during an incident (§15.3). Both are open (DOR-017; §27.8 item 5). On deletion, data referenced by aggregates or legally retained is anonymized and everything else is deleted.
 
 **Acceptance Criteria:**
 
@@ -1252,7 +863,7 @@ State names are lower `snake_case` (spelling normalisation only, V61-11). Termin
 **Core Behavior (Step-by-Step):**
 
 1. **Evidence Types** — Every credential belongs to one of:
-   - `course_completion` — from LMS with ≥70% final grade
+   - `course_completion` — from the LMS. It stays unverified ([ADR-023](engineering/DECISIONS.md)): finishing a course is not proof of a skill, and no graded final test exists
    - `challenge_pass` — from Arena with verified score
    - `certification` — from exam platform (F-115)
    - `project_submission` — from portfolio with peer/instructor review
@@ -1379,7 +990,7 @@ State-machine gaps: see §10.10 Credential (F-96) (open).
 
 1. **Search** — Candidate navigates `/jobs`. Faceted filters: keyword, location, work mode (Remote/Hybrid/On-site), job type (Full-time/Part-time/Contract/Internship), level (Entry/Mid/Senior/Lead/Principal), salary range, skills (multi-select from F-84), company, posted-within. Filters are URL-encoded (shareable). Cursor-based pagination (20/page default, 100 max).
 2. **Ranking** — Default sort: relevance (candidate skill match × job requirements). Weights: 0.45 skill + 0.20 experience + 0.10 location + 0.10 title + 0.10 org_rating + 0.05 recency. Transparency: "Why am I seeing this?" disclosure on each card.
-3. **Job Detail** — `/jobs/:jobId` shows: title, company (linked), location, work mode, salary (min-max with "hide pay" recruiter toggle), description (sanitized markdown), requirements, benefits, skills required, company overview, similar jobs, apply CTA. If job closed → the API answers 410 Gone and the page shows the "closed" banner (see Edge Cases) with a "similar jobs" recommendation.
+3. **Job Detail** — `/jobs/:jobId` shows: title, company (linked), location, work mode, salary (min-max with "hide pay" recruiter toggle), description (sanitized markdown), requirements, benefits, skills required, company overview, similar jobs, apply CTA. If the job is closed, the page shows a "closed" banner (see Edge Cases) with a "similar jobs" recommendation. The first text asked the API for 410 Gone; it was not built that way.
 4. **Apply** — Multi-step modal: select resume (or attach new), optional cover letter (≤5000 chars), confirm profile completeness (≥70% gate; not in force for the first release, ADR-051). Autosave draft every 5s to localStorage and every 30s to `application_drafts` (server) (BR-18; Appendix D M-24). On submit: `job_applications` row created (status `submitted`), `application_status_events` append, `EVT-017 application_submitted`, recruiter notified, candidate receives confirmation.
 5. **Duplicate Prevention** — Partial unique constraint `UNIQUE(applicant_id, job_id) WHERE status NOT IN ('rejected','withdrawn','archived')`. If duplicate → 409 with "You've already applied" message.
 6. **Saved Jobs** — Candidate saves jobs to `saved_jobs`. View in `/jobs/saved`.
@@ -1413,24 +1024,7 @@ State-machine gaps: see §10.10 Credential (F-96) (open).
 
 **Notifications:** Application confirmation (candidate, immediate) · New application (recruiter, immediate) · New matching jobs (candidate, digest)
 
-**State Machine (Job):** State names are intent-level; the target renames or drops several of them (for example `pending_approval` → `pending_review`) — see V61-18.
-
-```mermaid
-stateDiagram-v2
-    [*] --> draft
-    draft --> pending_approval: submit
-    pending_approval --> approved: admin approves
-    pending_approval --> rejected_by_moderation: admin rejects
-    approved --> scheduled: set publish date
-    approved --> published: immediate publish
-    scheduled --> published: date reached
-    published --> paused: recruiter pauses
-    paused --> published: recruiter resumes
-    published --> closed: close or expiry
-    closed --> archived: archival
-    rejected_by_moderation --> draft: revise
-    archived --> [*]
-```
+**State Machine (Job):** see [BUSINESS_RULE_REGISTRY](registries/BUSINESS_RULE_REGISTRY.md#state-machines-of-the-first-release). The drawing that stood here also had scheduled publishing and a rejection by a moderator; neither is planned.
 
 **Acceptance Criteria:**
 
@@ -1503,7 +1097,7 @@ stateDiagram-v2
 5. **Lesson Progress** — Each lesson has content_items (VIDEO, ARTICLE, PDF, QUIZ, ASSIGNMENT). Completion tracked in `module_progress` (idempotent — UNIQUE(enrollment_id, module_id)). Video completion per provider capability.
 6. **Quizzes** — Inline quizzes between lessons. Configurable: time limit, passing score, attempts. Graded quiz contributes to course grade. Results page shows per-question explanations.
 7. **Prerequisites** — Gated by F-106. Attempting to enroll without prerequisites → soft block with "Complete X and Y first" + link.
-8. **Completion** — Course complete when: all required modules done + final assessment ≥70% (BR-048). On completion: certificate issued (F-52), XP awarded (BR-023: 200 bonus + module XP), `EVT-008 course_completed`, celebration UI.
+8. **Completion** — Course complete when: all required modules done + final assessment ≥70% (BR-048, not enforced in code: today a course is complete when every lesson is marked done. Settle this before J-01 is accepted). On completion: certificate issued (F-52), XP awarded (BR-023: 200 bonus + module XP), `EVT-008 course_completed`, celebration UI.
 9. **Certificate Verification** — Public `/verify/{hash}` page (via F-96 infrastructure).
 10. **Learning History** — `/courses/my-learning`: enrolled courses, in-progress, completed, dropped. "Continue learning" widget on dashboard.
 
@@ -2477,99 +2071,17 @@ Contributor ranking. Engagement scoring. Project activity. Learning trajectory. 
 
 ## 10. Journeys, Workflows, State Machines & Business Rules
 
-The following is the canonical behavioral corpus for end-to-end journeys, workflow integrity, state transitions, and business rules. Repeated definitions elsewhere should reference these records rather than recreate them.
+This chapter holds the workflows, their integrity traces and the rules that hold for every state machine.
 
-### 10.1 Journey Identity Rule
+| Old section | Now in |
+| --- | --- |
+| §10.1 to §10.4 Journeys J-01 to J-28 | [JOURNEY_REGISTRY](experience/JOURNEY_REGISTRY.md) |
+| §10.9 Index of 45 state machines | History copy |
+| §10.10 Job and Application diagrams | [BUSINESS_RULE_REGISTRY](registries/BUSINESS_RULE_REGISTRY.md#state-machines-of-the-first-release), as the code has them |
+| §10.10 Certification attempt, interview assessment, course order, contest | Git. None has a release decision |
+| §10.12 to §10.40 Rules BR-001 to BR-248 and MIG-01 to MIG-08 | [BUSINESS_RULE_REGISTRY](registries/BUSINESS_RULE_REGISTRY.md) |
 
-The canonical journey registry contains **28 journeys (J-01..J-28)**. Historical references to larger counts do not create additional canonical journeys. Measured: the register in §10.2 has 28 rows, J-01..J-28, with no gaps or duplicates; this matches §24.8.1.
-
-### 10.2 Complete Journey Register (J-01..J-28)
-
-| ID | Name | Persona | Terminal |
-| --- | --- | --- | --- |
-| J-01 | Learn → Prove → Showcase | P-A, P-B | Portfolio with verified signals |
-| J-02 | Apply → Track → Hire | P-A, P-B | Offer accepted |
-| J-03 | Post → Source → Hire | P-C, P-E, P-S | Offer extended |
-| J-04 | Org Setup → Team → Launch | P-C, P-E | First hire |
-| J-05 | Profile → Network → Referral | P-A, P-B | Referred hire |
-| J-06 | AI Career Path: Gap → Plan → Execute | P-B | Gaps addressed |
-| J-07 | Creator: Author → Publish → Monetize | P-G | Revenue |
-| J-08 | Mentor: Match → Guide → Impact | P-H | Impact measured |
-| J-09 | Institution: Cohort → Place → Track | P-I | Placement reported |
-| J-10 | Agency: Multi-Org → Pipeline → Bill | P-F | Client invoice |
-| J-11 | Extension: Install → Local-First → Sync | P-A | Profile diff applied |
-| J-12 | B2B2C Graduation Flywheel | P-I, ML | Independent candidate |
-| J-13 | Institutional Media Authoring | P-G, P-K | Course assigned to batch |
-| J-14 | Institutional Procurement & Licensing | P-J | Seats provisioned |
-| J-15 | Faculty: Teach → Monitor → Intervene | P-K | At-risk students intervened |
-| J-16 | Corporate L&D: Mandate → Track → Certify | P-L, P-T | Certification + HRIS sync |
-| J-17 | LinkedIn Migration On-ramp | New user | Native account complete |
-| J-18 | Creator: Author → Publish → Sell → Payout | P-G | Monthly settlement |
-| J-19 | Self-Paced Learner: Discover → Certify | P-M | Path enrolled |
-| J-20 | Learner: Path → Courses → Capstone → Cert | P-M | Program certificate |
-| J-21 | Contestant: Register → Compete → Rank → Certify | P-Q | Certification badge |
-| J-22 | Researcher: Company → Reviews → Compare → Apply | P-O | Apply started |
-| J-23 | Author: Post → Engage → Article → Newsletter | P-N | Audience established |
-| J-24 | Reviewer: Write → Moderate → Publish → Response | Any verified user | Published review |
-| J-25 | Peer Reviewer: Assigned → Rubric Review → Feedback | Student | Grade finalized |
-| J-26 | Career Switcher: Assess → Plan → Transition | P-R | Role transition confirmed |
-| J-27 | Hiring Manager: Define → Assess → Hire → Track | P-S | Post-hire outcome recorded |
-| J-28 | Skills Analyst: Analyze → Recommend → Measure | P-T | Learning program impact reported |
-
-Open (owner decisions): (1) J-11 ends with a sync ("Profile diff applied"), while BR-30 (§10.18) keeps extension data in `chrome.storage.local` with no sync, fetch or network; one of the two must change (OPEN-LGA-07). (2) The Persona column disagrees with §5.5 for J-15 (§5.5 also gives P-J) and J-27 (§5.5 also gives P-E). `ML` (J-12), "New user" (J-17), "Any verified user" (J-24) and "Student" (J-25) are not §5.5 personas, and `ML` is defined nowhere. (3) Only J-02 and J-26 have detail (§10.3, §10.4); no other journey records its §5.2 stages, §5.3 recovery paths, workflows, routes or place in the Amendment B loop.
-
-### 10.3 J-02 Apply → Track → Hire (Detailed)
-
-```mermaid
-journey
-    title J-02 Apply → Track → Hire
-    section Discovery
-      Browse jobs: 5: Candidate
-      Filter results: 4: Candidate
-      View detail: 5: Candidate
-    section Application
-      Click Apply: 5: Candidate
-      Completeness gate: 3: System
-      Autosave draft: 4: System
-      Submit: 5: Candidate
-      Recruiter notified: 5: System
-    section Review
-      Recruiter screens: 3: Recruiter
-      Shortlist: 4: Recruiter
-      Schedule interview: 4: Recruiter
-      Interview: 4: Both
-      Scorecard: 3: Interviewer
-    section Decision
-      HM review: 4: Hiring Manager
-      Offer: 5: Recruiter
-      Accept: 5: Candidate
-      Hire recorded: 5: System
-```
-
-### 10.4 J-26 Career Switcher (Detailed)
-
-```mermaid
-flowchart LR
-    A[Target role identified] --> B[F-91 Career Readiness]
-    B --> C{Skills gap?}
-    C -->|Yes| D[F-95 Career Transition Plan]
-    D --> E[F-84 suggests learning]
-    E --> F[F-07 enroll courses]
-    F --> G[F-08 challenges + F-69 assignments]
-    G --> H[F-96 Skill Evidence]
-    H --> I[F-85 Career Graph comparison]
-    I --> J{Ready?}
-    J -->|Yes| K[Apply via F-04]
-    J -->|No| D
-    K --> L[F-88 Interview Platform]
-    L --> M[Hired + outcome tracked]
-```
-
----
-
-### 10.5 Workflows & Integrity Traces
-
-This heading groups §10.6 and §10.7 below.
+The workflows and traces below are intent. They say how a complete product would behave, not what the first release does.
 
 ### 10.6 Complete Workflow Register (WF-01..WF-66)
 
@@ -2642,7 +2154,7 @@ This heading groups §10.6 and §10.7 below.
 | WF-65 | PDP Goal → Milestone → Achievement | Goal achieved |
 | WF-66 | Internal Mobility Match → Transition | Internal move |
 
-Measured: 66 rows, WF-01..WF-66; this matches §24.8.1. WF-33 and WF-53 carry the same name (Certification Exam Attempt) and the same terminal; both ids are kept. Whether they are one workflow or two is an owner decision (the target crosswalk `06_BUSINESS_PROCESSES/SSOT_WORKFLOW_CROSSWALK.md` keeps both pending owner review). Their terminal `expired` is not reachable in the §10.10 Certification Attempt diagram, whose only terminal is `certified` (V61-11).
+Measured: 66 rows, WF-01..WF-66. WF-33 and WF-53 carry the same name (Certification Exam Attempt) and the same terminal; both ids are kept. Whether they are one workflow or two is an owner decision (the target crosswalk `06_BUSINESS_PROCESSES/SSOT_WORKFLOW_CROSSWALK.md` keeps both pending owner review). Their terminal `expired` is not reachable in the §10.10 Certification Attempt diagram, whose only terminal is `certified` (V61-11).
 
 ### 10.7 Workflow Integrity Traces (WIT-001..WIT-025)
 
@@ -2678,116 +2190,9 @@ Traces exist for WF-01..WF-25 only (25 rows); WF-26..WF-66 have no integrity tra
 
 ---
 
-### 10.8 State Machines
-
-This heading groups §10.9 to §10.11 below.
-
-### 10.9 Complete State Machine Index
-
-> v6.1 amendment: see Appendix E, items V61-11 and V61-18
-
-Measured: this index has 45 rows and §10.10 draws 7 canonical diagrams; §24.8.1 locks the state-machine count at 53 (see Appendix E, item V61-10). Certification Attempt appears twice (a generic row and an F-115 row) with different terminal sets. Several rows list a state that later moves on, which §10.11 ("Terminal states are irreversible without a new entity") does not allow for a terminal state: Organization `active` and Instructor `active`, Course Version `current` (superseded by SCI-19), Course (authoring) `published` (BR-114), Certificate `verified` (the Credential machine revokes and expires verified items), Job `closed`, Contest `results_published`, Course Order `enrolled`, and Skill Freshness `demoted` (its F-123 diagram has `demoted --> fresh`). Until OPEN-45 closes, read this column as terminal or long-lived resting states. State names are written in lower `snake_case`; where a terminal set below differs from the §10.10 diagram for the same entity, the difference is recorded under that diagram and is not resolved here (V61-11).
-
-| Entity | Terminal States |
-| --- | --- |
-| Application | hired, rejected, withdrawn, stale_withdrawn, candidate_unresponsive |
-| Job | closed, archived |
-| Offer | hired, closed |
-| Enrollment | completed, dropped, expired |
-| Organization | active, archived |
-| Interview | completed, cancelled |
-| Mentor Relationship | completed, cancelled |
-| Certificate | verified, revoked, expired |
-| Moderation | approved, rejected |
-| Challenge Submission | passed, failed, error |
-| Background Job | succeeded, dead |
-| License/Seat | expired, revoked, returned |
-| Managed Learner | independent, archived |
-| Media Asset | ready, failed, archived |
-| Purchase Request | purchased, cancelled |
-| Course (authoring) | published, archived, unpublished |
-| Course Version | current, superseded |
-| Quiz Attempt | graded |
-| Assignment | graded, returned |
-| Peer Review | completed |
-| Learning Path Enrollment | completed, dropped |
-| Course Order | enrolled, cancelled, refunded |
-| Coupon | exhausted, expired, revoked |
-| Payout | paid, failed |
-| Company Review | published, removed |
-| Salary Report | aggregated |
-| Interview Question | published, rejected |
-| Contest | results_published, archived |
-| Certification Attempt | passed, failed, expired |
-| Post | deleted, hidden_by_moderation |
-| Comment | deleted, removed_by_moderation |
-| Newsletter Issue | sent, failed |
-| Recommendation | displayed, declined, withdrawn |
-| Outreach Message | replied, expired |
-| Group Membership | left, removed |
-| Event | completed, cancelled |
-| Migration Job | completed, failed, cancelled |
-| Instructor | active, retired |
-| Skill (F-84) | merged |
-| Credential (F-96) | revoked, expired |
-| Interview Assessment (F-88) | reviewed, cancelled, no_show |
-| Career Readiness (F-91) | completed, abandoned |
-| Mentorship Session (F-90) | rated, declined, cancelled |
-| Certification Attempt (F-115) | certified |
-| Skill Freshness (F-123) | demoted |
-
 ### 10.10 Canonical State Machines
 
-#### Application
-
-```mermaid
-stateDiagram-v2
-    [*] --> draft
-    draft --> submitted
-    submitted --> under_review
-    submitted --> withdrawn
-    submitted --> archived
-    under_review --> shortlisted
-    under_review --> rejected
-    under_review --> archived
-    shortlisted --> interview
-    shortlisted --> rejected
-    shortlisted --> archived
-    interview --> assessment
-    interview --> offer
-    interview --> rejected
-    assessment --> offer
-    assessment --> rejected
-    offer --> hired
-    offer --> rejected
-    hired --> [*]
-    rejected --> [*]
-    withdrawn --> [*]
-    archived --> [*]
-```
-
-Terminal sets differ between the §10.9 index (hired, rejected, withdrawn, stale_withdrawn, candidate_unresponsive) and this diagram (hired, rejected, withdrawn, archived); the index also lists Offer as a separate machine (hired, closed) while this diagram treats `offer` as an Application state — see V61-11. Target renames (`under_review` → `in_review`, `interview` → `interviewing`, `offer` → `offer_extended`) are Proposed — see V61-18. Further gaps (open, owner decision; OPEN-45): `stale_withdrawn` is the target of BR-069 (auto-transition after 14 days) but is not a state of this diagram, and F-04 step 5's partial unique index does not exclude it, so an application moved there would block re-application to that job (BR-15). `candidate_unresponsive` appears in no rule or transition. Withdrawal is drawn only from `submitted`. Offer outcomes are named three ways (the §10.9 Offer row: hired, closed; WF-06: accepted, expired; this diagram: `offer` → hired, rejected), none has an expiry or a candidate-declined state, and J-02 ends at "Offer accepted" with no candidate-side offer action specified in this file. [ADR-036](engineering/DECISIONS.md) (ratified by the owner 2026-12-01) settles that action: the candidate accepts, which moves the application to `hired`, or declines by withdrawing. It adds no separate accepted or declined state; an expiry for offers is still open.
-
-#### Job
-
-```mermaid
-stateDiagram-v2
-    [*] --> draft
-    draft --> pending_approval
-    pending_approval --> approved
-    pending_approval --> rejected_by_moderation
-    rejected_by_moderation --> draft: revise
-    approved --> scheduled
-    approved --> published
-    scheduled --> published
-    published --> paused
-    paused --> published
-    published --> closed
-    closed --> archived
-    archived --> [*]
-```
-
-Terminal sets differ between the §10.9 index (closed, archived) and this diagram (archived only; `closed` leads to `archived`) — see V61-11. Both cannot hold under §10.11: either `closed` is terminal and archiving is a flag rather than a state (the target's reading, Proposed under V61-18), or `closed` is non-terminal as drawn (owner decision, OPEN-45). Target renames and removed states for Job are Proposed — see V61-18.
+The states of a job, an application, a report, an appeal and a reference are in [BUSINESS_RULE_REGISTRY](registries/BUSINESS_RULE_REGISTRY.md#state-machines-of-the-first-release), read from the code. The credential below is the intended one.
 
 #### Credential (F-96)
 
@@ -2807,79 +2212,6 @@ stateDiagram-v2
 
 State-machine gaps (open): an `issued` credential reaches `revoked` only through `disputed`, although F-96 step 4 lets an admin revoke; a `verified` credential cannot be disputed; F-96 has `issued → verified` fire on an anonymous public lookup, so a public read changes state and, under §10.11, writes an audit record; and no state represents anonymization on erasure.
 
-#### Certification Attempt (F-115)
-
-```mermaid
-stateDiagram-v2
-    [*] --> registered
-    registered --> in_progress
-    in_progress --> submitted
-    submitted --> graded
-    graded --> passed
-    graded --> failed
-    passed --> certified
-    failed --> cooldown
-    cooldown --> registered: 7 days
-    certified --> [*]
-```
-
-This diagram matches the §10.9 F-115 row (certified). SCI-32 keys an attempt by (certification, user, attempt_no), so a retake is a new attempt; the `cooldown --> registered` loop instead reuses one attempt, and the F-115 state diagram (§9.2) places the 7 days on `failed --> cooldown` while this diagram places it on `cooldown --> registered`. Reading `failed` as terminal per attempt, with the cooldown as a precondition of the next registration, would match SCI-32 and the generic row (owner decision, OPEN-45). The generic §10.9 Certification Attempt row lists passed, failed, expired; terminal sets differ between §10.9 index and diagram — see V61-11.
-
-#### Interview Assessment (F-88)
-
-```mermaid
-stateDiagram-v2
-    [*] --> scheduled
-    scheduled --> in_progress
-    in_progress --> completed
-    in_progress --> cancelled
-    in_progress --> no_show
-    completed --> scored
-    scored --> reviewed
-    reviewed --> [*]
-    cancelled --> [*]
-    no_show --> [*]
-```
-
-The machine enters `in_progress` when the join window opens (F-88: T-15 min) and its only exit from `scheduled` is `in_progress`, so an interview cannot be cancelled or rescheduled before then (open).
-
-#### Course Order
-
-```mermaid
-stateDiagram-v2
-    [*] --> pending
-    pending --> paid
-    pending --> cancelled
-    paid --> enrolled
-    enrolled --> completed
-    enrolled --> refund_requested
-    refund_requested --> refund_approved
-    refund_requested --> refund_denied
-    refund_approved --> refunded
-    refund_denied --> enrolled
-    refunded --> [*]
-    cancelled --> [*]
-    completed --> [*]
-```
-
-Terminal sets differ between the §10.9 index (enrolled, cancelled, refunded) and this diagram (refunded, cancelled, completed; `enrolled` is not terminal) — see V61-11. WF-27 and BR-100 (30-day refund window) move an enrolled order to `refund_requested`, so under §10.11 `enrolled` cannot be terminal; changing the index row is an owner decision (OPEN-45).
-
-#### Contest
-
-```mermaid
-stateDiagram-v2
-    [*] --> draft
-    draft --> scheduled
-    scheduled --> registration_open
-    registration_open --> active
-    active --> ended
-    ended --> results_published
-    results_published --> archived
-    archived --> [*]
-```
-
-Terminal sets differ between the §10.9 index (results_published, archived) and this diagram (archived only) — see V61-11. Under §10.11 `results_published` cannot be terminal while it leads to `archived`. The diagram has no cancellation path before `active` (open).
-
 ### 10.11 Invariants Across All State Machines
 
 > [!IMPORTANT]
@@ -2894,408 +2226,9 @@ Terminal sets differ between the §10.9 index (results_published, archived) and 
 
 ---
 
-### 10.12 Canonical Business Rules (BR-01..BR-248 consolidated)
-
-This heading groups §10.13 to §10.40 below.
-
-### 10.13 Canonical Business Rule Identity
-
-The canonical behavioral registry contains **BR-001 through BR-248** with no gaps in the numbered rule set. Measured: 248 distinct ids, each defined by exactly one row in §10.14–§10.40, plus MIG-01..MIG-08 in §10.26; this matches §24.8.1. Ids 1–35 are printed with two digits (BR-01 is BR-001). Any `BR-*` references outside that range in historical feature prose are treated as stale prose references and do not create new canonical rules. Four pairs state the same rule twice: BR-037/BR-061 (profile ≥70% gate), BR-25/BR-060 (XP idempotency key), BR-15/BR-039 (no duplicate active application) and BR-16/BR-038 (no application to a closed job); BR-17, BR-20 and BR-041 overlap (application lifecycle). Both ids of each pair stay, one test covers each pair, and the extra clause in the longer row (BR-25's daily cap, BR-15's cooldown) is part of the rule. Consolidating them is an owner decision (OPEN-LGA-02 in `docs/archive/target-blueprint/24_RISKS_AND_DECISIONS.md`).
-
-### 10.14 Access Control Rules (BR-01..BR-09)
-
-| ID | Rule |
-| --- | --- |
-| BR-01 | Only `ROLE_RECRUITER`/`ROLE_ADMIN` may create/edit job postings |
-| BR-02 | Only `ROLE_USER` may submit applications; recruiters may not apply |
-| BR-03 | Candidates review own applications only; recruiters all for their companies |
-| BR-04 | Only recruiters/admins create scorecards and notes |
-| BR-05 | User edits own profile only; admin any |
-| BR-06 | Flags, audit, settings, user mgmt, moderation are admin-only |
-| BR-07 | Billing actions available to recruiters, not users/admins (conflicts with learner course purchase, SCI-26, BR-115 and the §10.10 Course Order machine, and with Platform Admin and Finance Admin refunds in §5.8; plan audience is open — owner decision) |
-| BR-08 | Route-level RBAC matches shared route registry |
-| BR-09 | Domain-level authorization backs state-changing commands |
-
-### 10.15 Job Rules (BR-10..BR-14)
-
-| ID | Rule |
-| --- | --- |
-| BR-10 | Job publish-readiness rule server-validated |
-| BR-11 | Job lifecycle: draft→pending_approval→approved→scheduled→published→paused→closed→archived (target renames are Proposed — see V61-18) |
-| BR-12 | Recruiters update/publish/archive only own-company jobs |
-| BR-13 | Hidden jobs are client-preference; reversible |
-| BR-14 | Saved-search digest runs as service-owned/audited scheduler |
-
-### 10.16 Application Rules (BR-15..BR-20)
-
-> v6.1 amendment: see Appendix E, item V61-23 (BR-15 re-application: the owner removed the 90-day cooldown on 2026-12-22, ADR-051)
-
-| ID | Rule |
-| --- | --- |
-| BR-15 | No duplicate ACTIVE application per user per job (partial UNIQUE). No waiting period: a candidate may apply again after withdrawing or being rejected (owner decision 2026-12-22, ADR-051; replaces the 90-day cooldown) |
-| BR-16 | No applications to closed/unavailable jobs |
-| BR-17 | Application lifecycle server-owned append-only |
-| BR-18 | Application drafts autosave 30s; recoverable; versions retained |
-| BR-19 | Candidate notes/scorecards recruiter-scoped; never candidate-visible |
-| BR-20 | Status-event history append-only |
-
-### 10.17 Learning & Challenge Rules (BR-21..BR-25)
-
-| ID | Rule |
-| --- | --- |
-| BR-21 | Lesson completion idempotent |
-| BR-22 | Lesson prerequisites gate progression |
-| BR-23 | Course completion → certificate + XP bonus |
-| BR-24 | Challenge language allowlist; execution limits per TD-05 (decision text not in this file — treat as open) |
-| BR-25 | XP idempotent UNIQUE(user_id, reference_type, reference_id); daily cap **200 XP/day** |
-
-### 10.18 Data Governance Rules (BR-26..BR-35)
-
-| ID | Rule |
-| --- | --- |
-| BR-26 | Resume exports append-only; artifact soft-delete |
-| BR-27 | Analytics metadata whitelist-only; no raw text/tokens/secrets |
-| BR-28 | Admin status distinguishes live/inferred/degraded/not-configured |
-| BR-29 | Admin actions: confirmation + audit + rollback |
-| BR-30 | Extension data stays in chrome.storage.local; no sync/fetch/network |
-| BR-31 | Schedulers dry-run default; idempotent delivery keys |
-| BR-32 | Subscription state webhook-owned |
-| BR-33 | AI drafts never auto-commit to records |
-| BR-34 | T&S report lifecycle pending→under_review→resolved/dismissed |
-| BR-35 | SUPERSEDED — closures cited in §10.19 |
-
 ### 10.19 Expanded Rules (BR-036..BR-071)
 
-| ID | Rule |
-| --- | --- |
-| BR-036 | Jobs require approved org + verified owner |
-| BR-037 | Applications require ≥70% profile (not in force for the first release: owner decision 2026-12-22, ADR-051) |
-| BR-038 | Candidates may apply only to open jobs |
-| BR-039 | Duplicate applications prevented (DB + app) |
-| BR-040 | Recruiters access only their org's applications |
-| BR-041 | Strict application state machine |
-| BR-042 | Offers require completed HM-scoped scorecard review |
-| BR-043 | Resumes are scanned for viruses before text extraction |
-| BR-044 | Extracted resume text encrypted at rest |
-| BR-045 | Rejection emails sent with configurable delay (default 24h) |
-| BR-046 | Course enrollments unique per (user, course) for active status |
-| BR-047 | Module progress strictly sequential |
-| BR-048 | Course completion requires passing final assessment (≥70%) |
-| BR-049 | Challenge submissions run in isolated sandbox |
-| BR-050 | Sandbox execution has hard resource limits (30s CPU, 512MB RAM, 1GB disk) |
-| BR-051 | Challenge test cases split: public + hidden |
-| BR-052 | Plagiarism detection runs asynchronously |
-| BR-053 | Badges minted only upon verified milestone completion |
-| BR-054 | Referral rewards pay out after referred candidate's first verified hire |
-| BR-055 | Subscription changes apply at period boundary (or prorated) |
-| BR-056 | Entitlements derive from active subscription only |
-| BR-057 | Jobs auto-close after expiry (configurable, default 60 days) |
-| BR-058 | Applications auto-archive after 90 days in submitted |
-| BR-059 | Moderation flags expire after 7 days if not actioned |
-| BR-060 | XP transactions unique per (user, reference_type, reference_id) |
-| BR-061 | Profile completeness ≥70% gate for job applications (not in force for the first release: owner decision 2026-12-22, ADR-051) |
-| BR-062 | Verified organizations receive accelerated job approval |
-| BR-063 | Candidates may request data export; delivered within 30 days |
-| BR-064 | Recruiters see verified signals on candidate profiles |
-| BR-065 | AI output presentation follows capability-specific evaluation and uncertainty policy; no universal confidence threshold is assumed |
-| BR-066 | AI outputs that fail the capability-specific quality/evaluation gate are suppressed or routed to human/non-AI fallback |
-| BR-067 | All admin actions are audit-logged |
-| BR-068 | Account termination requires Platform Admin dual approval |
-| BR-069 | Interviewer inactivity auto-escalation: 7 business days → HM escalation; 14 days → auto-transition stale_withdrawn |
-| BR-070 | Candidate non-response auto-release: 5 business days → reminders; 8 days → candidate_unresponsive |
-| BR-071 | Abandoned requisition protection: >21 calendar days → review; 30 days → auto-pause + billing credit |
-
-### 10.20 Institutional Rules (BR-072..BR-082)
-
-| ID | Rule |
-| --- | --- |
-| BR-072 | Managed learners access course only while org holds unexpired assigned seat |
-| BR-073 | Seat revocation triggers 7-day grace; in-progress assessments never interrupted |
-| BR-074 | Seat consumption atomic; last-seat concurrency never oversells |
-| BR-075 | Revoked seat returns to pool; learner progress and certificates retained |
-| BR-076 | Graduation transition retains all verified signals and severs FERPA-restricted records |
-| BR-077 | Bulk imports require dry-run validation preview; no silent partial imports |
-| BR-078 | Faculty/Proctor hold no org-level billing, licensing, or user-management privileges |
-| BR-079 | Employer-facing student showcases require recorded, revocable consent |
-| BR-080 | Every org-owned record scoped by `organization_id`; cross-tenant reads prohibited |
-| BR-081 | Institutional pricing tiers configurable per course/package; never hard-coded |
-| BR-082 | Course-access authorization server-side: org + learner + license + enrollment + validity |
-
-### 10.21 Media Rules (BR-083..BR-090)
-
-| ID | Rule |
-| --- | --- |
-| BR-083 | External media validated before publication; invalid/private/embed-blocked rejected |
-| BR-084 | Provider embedding restrictions never bypassed; protected content never downloaded |
-| BR-085 | Provider capabilities determine available playback/completion settings |
-| BR-086 | Broken external provider isolated to affected content item; course remains functional |
-| BR-087 | Platform stores learner progress even for externally hosted playback where trackable |
-| BR-088 | Unsupported providers produce explicit errors, never silent broken embeds |
-| BR-089 | Authors attest right to use external content before publication |
-| BR-090 | Org provider allowlists enforced server-side |
-
-### 10.22 Learning Marketplace Rules (BR-091..BR-115)
-
-| ID | Rule |
-| --- | --- |
-| BR-091 | Course submission requires ≥5 lessons and ≥30 min total content |
-| BR-092 | Course requires ≥1 video or text lesson (no quiz-only courses) |
-| BR-093 | Structural edits to a published course require a new version |
-| BR-094 | Free-preview lessons ≤20% of course content |
-| BR-095 | Rating requires ≥20% course progress and verified enrolment |
-| BR-096 | Category assignment required before submission |
-| BR-097 | Instructor must have an approved profile before publishing |
-| BR-098 | Course image ≥750×422, ≤4MB |
-| BR-099 | Coupon cannot reduce price below platform minimum |
-| BR-100 | Refund window 30 days from purchase (configurable), pro-rated after |
-| BR-101 | Instructor earnings = 70% of net revenue after platform commission (configurable) |
-| BR-102 | Course announcements limited to 1/day/course |
-| BR-103 | Peer review requires ≥2 completed reviews per submission |
-| BR-104 | Instructor cannot review or rate own course |
-| BR-105 | Course version preserves existing student progress |
-| BR-106 | Learning-path courses complete in declared order when sequenced |
-| BR-107 | Quiz attempts bounded by configured max; practice quizzes unlimited |
-| BR-108 | Graded quiz contributes to course grade; passing score configurable |
-| BR-109 | Final exam cumulative; required for course completion when configured |
-| BR-110 | Program certificate issued only when all required path courses complete |
-| BR-111 | Assignment late submission flagged, graded per instructor policy |
-| BR-112 | Auto-grading for code assignments reuses the challenge sandbox |
-| BR-113 | Question-bank reuse preserves per-attempt snapshots (no retroactive edits) |
-| BR-114 | Course archive/unpublish preserves enrolled-student access per policy |
-| BR-115 | All course purchases are idempotent and webhook-owned |
-
-### 10.23 Social/Content Rules (BR-116..BR-128)
-
-| ID | Rule |
-| --- | --- |
-| BR-116 | One reaction per user per target; changeable, never additive |
-| BR-117 | One repost per user per post |
-| BR-118 | Post edits retain an "edited" marker and version history |
-| BR-119 | Comment authors and post authors may moderate; authors may disable comments |
-| BR-120 | Mentions notify only if the recipient allows mentions |
-| BR-121 | Follows unique; blocked/muted targets cannot be followed |
-| BR-122 | Post visibility enforced server-side (public/connections/org/private) |
-| BR-123 | Newsletter subscriptions opt-in only; one-click unsubscribe (RFC 8058) |
-| BR-124 | Feed must always offer a chronological view; ranking factors disclosed on demand |
-| BR-125 | UGC passes pre-publish abuse scan; post rate limits per actor |
-| BR-126 | Sponsored content labelled as sponsored; never undisclosed in organic ranking |
-| BR-127 | Mute hides content without unfollowing and without notifying the muted party |
-| BR-128 | Minors (16+) get private-by-default profiles and restricted outreach |
-
-### 10.24 Outreach, Recommendations, Privacy (BR-129..BR-134)
-
-| ID | Rule |
-| --- | --- |
-| BR-129 | Outreach credit consumed on send to a non-connection; refunded on reply within 7 days |
-| BR-130 | Outreach weekly caps: 20 (Pro), 50 (Team), custom (Enterprise). These caps are stated by this file; no plan price, AI quota or other allowance is decided here — see Appendix E, item V61-09 |
-| BR-131 | Endorsements require an existing connection |
-| BR-132 | Written recommendations display only after recipient acceptance |
-| BR-133 | Profile-view logging honours the viewer's privacy mode |
-| BR-134 | Identity-verification badges only via approved partners; failure never blocks core use |
-
-### 10.25 Employer Insights Rules (BR-135..BR-138)
-
-| ID | Rule |
-| --- | --- |
-| BR-135 | Salary aggregates displayed only with reports from ≥10 different people for a role/location cell (raised from ≥5 reports by [ADR-028](engineering/DECISIONS.md) on 2026-11-26; V61-04) |
-| BR-136 | Anonymous reviews hide identity from employer and public, never from Platform Admin/legal |
-| BR-137 | Company responses are appended, never edit the original review |
-| BR-138 | Interview questions require moderation before public display |
-
-### 10.26 Contests/Certification & Migration Rules (BR-139..BR-140 + MIG-01..08)
-
-| ID | Rule |
-| --- | --- |
-| BR-139 | Contest submissions locked at server-authoritative end time; clock skew never extends |
-| BR-140 | Certification exam pass requires the configured score in a single attempt (retake policy configurable) |
-| MIG-01 | Imported data becomes project-owned; user may edit/delete/replace/export |
-| MIG-02 | Migration is one-way and user-initiated; no continuous sync by default |
-| MIG-03 | Migration never auto-publishes; imported posts land as drafts |
-| MIG-04 | Imported skills are self-reported until natively verified |
-| MIG-05 | Connection graphs are never imported; hashed-email mutual-consent discovery only, hashes TTL-bound |
-| MIG-06 | Provider tokens server-side, short-lived, revocable; disconnect purges tokens + raw archive |
-| MIG-07 | External provider IDs are never primary keys, auth claims, URLs, or analytics keys |
-| MIG-08 | Every provider surface is feature-flagged and removable without core schema change |
-
-### 10.27 Skills Graph Rules (BR-141..BR-148)
-
-| ID | Rule |
-| --- | --- |
-| BR-141 | Skills taxonomy curated by Platform Admin; no user can create canonical skills |
-| BR-142 | Skill relationships are directional: `prerequisite_of`, `subskill_of`, `supersedes` |
-| BR-143 | Correlations (`correlates_with`) are bidirectional and computed statistically |
-| BR-144 | Every course, challenge, job, and candidate skill tag MUST reference a canonical skill |
-| BR-145 | Skill market signals update daily from aggregated data |
-| BR-146 | Skill graph traversal depth bounded (max 5 hops) |
-| BR-147 | Skill relationships must be acyclic for `prerequisite_of` (validated at write time) |
-| BR-148 | Emerging skills require minimum 5 independent signals before taxonomy promotion |
-
-### 10.28 Verification Rules (BR-149..BR-156)
-
-| ID | Rule |
-| --- | --- |
-| BR-149 | Credentials are append-only; revocation creates a new record with `revoked_at` |
-| BR-150 | Every credential has a public verification URL (no PII exposed) |
-| BR-151 | Credential evidence links are immutable once issued |
-| BR-152 | Endorsement weights derive from endorser's verified reputation + relationship proximity |
-| BR-153 | Anonymous endorsements are not permitted (P-01) |
-| BR-154 | Appeal path exists for disputed credentials; SLA ≤7 days |
-| BR-155 | Privacy-preserving proofs allow skill verification without revealing full profile |
-| BR-156 | Credential issue requires underlying achievement verified by platform activity |
-
-### 10.29 Career Graph Rules (BR-157..BR-163)
-
-| ID | Rule |
-| --- | --- |
-| BR-157 | Career outcome tracking requires explicit user opt-in |
-| BR-158 | Sensitive aggregate career analytics require policy-defined minimum cohort `min_cohort_k`; k ≥ 10 default for public/sensitive cells (V61-04) |
-| BR-159 | Individual career transitions visible only to the user |
-| BR-160 | Progression benchmarks by role require ≥20 data points to publish (feature override, stricter than the `min_cohort_k` default k ≥ 10; V61-04) |
-| BR-161 | Salary progression tracked separately from base salary |
-| BR-162 | Career graph updates do not retroactively alter historical benchmarks |
-| BR-163 | Career path recommendations must disclose data sources and confidence intervals |
-
-### 10.30 Reputation Rules (BR-164..BR-168)
-
-| ID | Rule |
-| --- | --- |
-| BR-164 | Reputation score is derived, never manually set |
-| BR-165 | Reputation is skill-specific |
-| BR-166 | Time-decay: signals older than 24 months count less |
-| BR-167 | Reputation is private by default; recruiter visibility requires candidate consent or active application |
-| BR-168 | Reputation signals are auditable |
-
-### 10.31 Interview Platform Rules (BR-169..BR-176)
-
-| ID | Rule |
-| --- | --- |
-| BR-169 | Interview recording requires dual consent |
-| BR-170 | Recordings encrypted at rest; retention ≤90 days unless extended |
-| BR-171 | AI feedback is advisory; never a hiring decision input without human review |
-| BR-172 | AI analysis excludes protected attributes |
-| BR-173 | Interview questions are company-scoped; not visible to candidates before assessment |
-| BR-174 | Assessment scores are append-only; changes are compensating entries |
-| BR-175 | Live coding environment reuses the challenge sandbox |
-| BR-176 | Comparison across candidates uses structured rubrics, never free-form scores |
-
-### 10.32 Salary Intelligence Rules (BR-177..BR-183)
-
-| ID | Rule |
-| --- | --- |
-| BR-177 | Salary reports require verification: self-reported (0.5) or verified via employment (1.0) |
-| BR-178 | Aggregated salary data requires policy-defined minimum cohort: one policy parameter `min_cohort_k`, default k ≥ 10 for public and sensitive cells. Stricter feature values stay as feature overrides; lower values need an owner and counsel decision (V61-04) |
-| BR-179 | Salary data displayed in minor units + ISO-4217 currency |
-| BR-180 | Company-specific salary data shown only if at least 10 different people at the company have reported (one account's reports count once, its latest; CF-37). This is the `min_cohort_k` default (BR-178); the earlier ≥3 override was withdrawn by the owner on 2026-12-22 (ADR-028, V61-04). The earlier "OR opted in" exception is not built: whether an employer's opt-in can lower the minimum that protects the people who report is open (owner and counsel) |
-| BR-181 | Users may withdraw their salary submission at any time |
-| BR-182 | Salary intelligence updates quarterly; historical data versioned (F-86 step 2 and the §13.6 `salary.aggregate` job run nightly — cadence open) |
-| BR-183 | Equity data (F-98) separately aggregated from salary |
-
-### 10.33 Recommendation Rules (BR-184..BR-188)
-
-| ID | Rule |
-| --- | --- |
-| BR-184 | Recommendation factors must be disclosed ("why am I seeing this?") |
-| BR-185 | Recommendations never use protected attributes |
-| BR-186 | Users can dismiss recommendations; dismissals train the model |
-| BR-187 | Recommendations may not include promoted content without explicit "sponsored" label |
-| BR-188 | Recommendation engine must be replaceable without breaking downstream features |
-
-### 10.34 Learning Impact Rules (BR-189..BR-193)
-
-| ID | Rule |
-| --- | --- |
-| BR-189 | Course outcome correlation requires ≥30 enrolled learners with measurable outcomes (feature override, stricter than the `min_cohort_k` default k ≥ 10; V61-04) |
-| BR-190 | Individual learner outcomes are never exposed without consent |
-| BR-191 | Course quality scores derived from outcomes visible to instructors, not publicly ranked |
-| BR-192 | Learning impact analytics do not create incentives to lower standards |
-| BR-193 | Correlation is not causation — all outcome claims labelled as correlational |
-
-### 10.35 Feature-Specific Rules (BR-194..BR-208)
-
-| ID | Rule |
-| --- | --- |
-| BR-194 | Peer mentorship sessions have a 30-day inactivity auto-close |
-| BR-195 | Expert network calls may be paid; platform takes a transparent fee |
-| BR-196 | Industry hubs must have ≥3 active contributors to display |
-| BR-197 | Resume parsing never auto-applies changes without user review |
-| BR-198 | Custom assessments must be approved by Platform Admin before deployment |
-| BR-199 | Candidate comparison requires verified profiles only |
-| BR-200 | DE&I analytics use aggregated data only; individual demographic data never stored |
-| BR-201 | Post-hire analytics require employer consent and are aggregate-only |
-| BR-202 | Badge marketplace prohibits paid badges; all badges earned |
-| BR-203 | Mobile-first application must maintain feature parity with desktop |
-| BR-204 | Accessibility is a release gate; WCAG 2.2 AA mandatory |
-| BR-205 | API access requires enterprise tier; rate-limited per CON-006 |
-| BR-206 | Emerging skills require platform-wide adoption before taxonomy promotion (no measurable test; BR-148 and F-84 step 6 state a measurable one; which governs is an owner decision) |
-| BR-207 | Job market analytics require k ≥ 10 data points per geographic cell (`min_cohort_k` default, BR-178; V61-04) |
-| BR-208 | All new AI-powered features inherit AI safety rules §15.10 (AI Safety) |
-
-### 10.36 Warm Introduction Rules (BR-209..BR-216)
-
-| ID | Rule |
-| --- | --- |
-| BR-209 | Introducer consent required for each introduction |
-| BR-210 | Max path depth = 4 |
-| BR-211 | Max 10 intro requests/week/user |
-| BR-212 | Introducer can opt out of intro services |
-| BR-213 | Target can block all intro requests |
-| BR-214 | Introduction messages separate from cold outreach |
-| BR-215 | Paths visible only to requester |
-| BR-216 | No path suggestion for blocked users |
-
-### 10.37 Application Feedback Rules (BR-217..BR-224)
-
-| ID | Rule |
-| --- | --- |
-| BR-217 | Minimum reason category required on rejection |
-| BR-218 | Feedback delivered within 7 days of decision |
-| BR-219 | Feedback visible only to candidate |
-| BR-220 | Aggregate insights use k ≥ 10 (`min_cohort_k` default, BR-178; V61-04) |
-| BR-221 | AI drafts require human review before sending |
-| BR-222 | Candidate can request feedback if not provided (30-day window) |
-| BR-223 | Negative feedback must include actionable element |
-| BR-224 | Feedback templates org-configurable |
-
-### 10.38 Skill Decay Rules (BR-225..BR-232)
-
-| ID | Rule |
-| --- | --- |
-| BR-225 | Freshness score computed nightly, immutable per day |
-| BR-226 | Decay curves per skill category, admin-configurable |
-| BR-227 | Freshness <20 demotes to self-reported |
-| BR-228 | Re-verification restores freshness to 100 |
-| BR-229 | Self-attestation counts 0.5× |
-| BR-230 | Freshness visible to candidate always; recruiter-visible only with consent |
-| BR-231 | Market drift alerts opt-in |
-| BR-232 | Freshness stored historically (time-series) |
-
-### 10.39 Referral Rules (BR-233..BR-240)
-
-| ID | Rule |
-| --- | --- |
-| BR-233 | Max 3 referral requests per 30 days per candidate |
-| BR-234 | Referrer consent required per request |
-| BR-235 | Referral tag visible to recruiter (priority signal) |
-| BR-236 | Referral rewards follow org policy; XP default |
-| BR-237 | System verifies referrer's employment |
-| BR-238 | No referral request from blocked user |
-| BR-239 | Referrer max 20 referrals/quarter |
-| BR-240 | Referral attribution tracked 12 months |
-
-### 10.40 Alumni Rules (BR-241..BR-248)
-
-| ID | Rule |
-| --- | --- |
-| BR-241 | Affiliation verified (email domain or institutional seat) |
-| BR-242 | Alumni discovery respects privacy settings |
-| BR-243 | Alumni group default-join, opt-out allowed |
-| BR-244 | Alumni job postings must be from verified alumni |
-| BR-245 | Alumni mentorship opt-in |
-| BR-246 | No cross-institution data leakage |
-| BR-247 | Graduated students retain alumni status |
-| BR-248 | Alumni networks public or private (institution choice) |
-
----
+These rules, and all others, are in [BUSINESS_RULE_REGISTRY](registries/BUSINESS_RULE_REGISTRY.md#canonical-rules).
 
 # PART V — TECHNICAL ARCHITECTURE
 
@@ -3303,201 +2236,24 @@ The canonical behavioral registry contains **BR-001 through BR-248** with no gap
 
 ## 11. UX/UI, Design System & Micro-Interaction Architecture
 
-### 11.1 UX principles
-
-- Mobile-first, PWA-native composition; do not merely shrink a desktop UI.
-- Progressive disclosure and consistent interaction patterns.
-- Honest loading, guided empty states, actionable errors, and recoverable workflows.
-- Trust through transparency: expose why something happened and what the user can do next.
-- Keyboard-first support and accessible touch targets.
-- Dark mode is first-class.
-- Motion communicates state and respects `prefers-reduced-motion`.
-
-### 11.2 Canonical UI states
-
-```text
-idle · hover · focus · pressed · loading · success · error · empty · disabled · validation · partial · offline · syncing · permission_denied · restricted
-```
-
-Domain lifecycle states include pending, processing, verified, rejected, expired, revoked, disputed, archived, and deleted/anonymized.
-
-### 11.3 Interaction contract
-
-```text
-USER ACTION → SYSTEM STATE CHANGE → IMMEDIATE FEEDBACK → RESULT → NEXT BEST ACTION
-```
-
-Important actions such as saving, uploading, evidence submission, assessment autosave/submission, AI streaming, applications, matching explanations, messaging, notifications, offline sync, destructive actions, and errors must specify feedback, reversibility, and recovery.
-
-### 11.4 Design system
-
-The Aura/TalentSphere design system is the sole source for color, spacing, typography, elevation, radius, motion, focus, validation, and component states. Avoid raw visual values in feature code. Components expose accessible semantics and predictable state machines.
-
-### 11.5 Component behavior
-
-Buttons, inputs, forms, cards, data tables, dialogs, drawers, tabs, search, filters, pagination, tooltips, toasts, uploaders, editors, timers, progress indicators, and media controls must have explicit state and accessibility behavior. Critical information cannot be conveyed by color or animation alone.
+This chapter is now [UI_UX_DESIGN_SYSTEM](experience/UI_UX_DESIGN_SYSTEM.md): principles in §2, design tokens in §3, components in §4, screen states in §7. The Aura design system that stood here was replaced by ADR-050 and ADR-052.
 
 ---
 
 ## 12. Canonical Application Architecture
 
-### 12.1 Initial architecture
-
-Use a **modular monolith** with explicit domain boundaries and extraction points. Avoid premature microservices, Kubernetes, service meshes, or large event platforms until measured requirements justify them.
+| Old section | Now in |
+| --- | --- |
+| §12.1, §12.3 to §12.7, §12.10, §12.16 Architecture, contexts, repository layout | [ARCHITECTURE](ARCHITECTURE.md) |
+| §12.8 Sign-in with Supabase Auth | Replaced: [ADR-017, ADR-019 and ADR-035](engineering/DECISIONS.md); as built in [ARCHITECTURE §12](ARCHITECTURE.md#12-authentication-and-authorization) |
+| §12.11 Domain rules ARCH-013 to ARCH-020 | History copy. The rules that a script enforces are in [ARCHITECTURE §7](ARCHITECTURE.md#7-dependency-direction) |
+| §12.14, §12.15, §12.17 Components, routes, screen states UXC-001 to UXC-028 | [UI_UX_DESIGN_SYSTEM](experience/UI_UX_DESIGN_SYSTEM.md). Migration 00042 cites UXC-006: a long-running task shows that it is running, partly done, timed out, failed, done or cancelled |
+| §12.18, §12.19 API and response envelope | [API_CONTRACTS](engineering/API_CONTRACTS.md). The `{success, data, meta}` envelope was not built |
+| §12.20 Interface contracts CON-001 to CON-016 | History copy; as built in [API_CONTRACTS](engineering/API_CONTRACTS.md) |
 
 ### 12.2 Canonical stack
 
-> v6.1 amendment: see Appendix E, items V61-14 and V61-15
-
-| Layer | Decision |
-| --- | --- |
-| Frontend | React + TypeScript + Vite PWA |
-| Routing | React Router |
-| Server state | TanStack Query |
-| UI | Aura/TalentSphere design system |
-| Backend | Node.js + Fastify + TypeScript modular monolith |
-| Database | PostgreSQL via Supabase |
-| Auth | Supabase Auth or replaceable equivalent |
-| Storage | Supabase Storage initially |
-| Short-lived serverless | Supabase Edge Functions for webhooks, small HTTP functions and bounded AI orchestration |
-| Heavy async | Supabase Queues + dedicated workers |
-| Search | PostgreSQL FTS/trigram initially |
-| Realtime | Selective, never correctness-critical |
-| Hosting | Managed infrastructure selected for cost/reliability/region |
-
-Supabase rows state SSOT intent; the target reads Supabase as one candidate host behind plain PostgreSQL, an outbox and a fenced-lease worker (Proposed, V61-14). Module federation is not part of this stack; the target's bundled-modules baseline and conditional federation are Proposed (V61-15).
-
-### 12.3 Logical architecture
-
-```text
-PWA UI
-→ Feature/Application Layer
-→ Domain Modules
-→ Policy / Authorization / Privacy / AI Governance
-→ Repositories / Transactions
-→ PostgreSQL / Storage / Queues / Events
-→ External Providers / AI Adapters
-```
-
-### 12.4 Domain boundaries
-
-Identity & Access; Profiles; Skills & Ontology; Evidence & Verification; Learning; Assessments; Credentials; Jobs & Opportunities; Applications & Hiring; Interviews; Matching; Recommendations; Networking; Messaging; Organizations; Institutions; Reputation; Notifications; Billing & Entitlements; Analytics; Moderation/Trust & Safety; AI; Integrations; Administration; Audit.
-
-### 12.5 Data and change ownership
-
-Each domain owns its invariants and application contracts. Cross-domain behavior uses explicit APIs/events rather than direct table coupling. Database constraints remain authoritative for data integrity.
-
-### 12.6 System Context — Updated
-
-> v6.1 amendment: see Appendix E, items V61-08 and V61-14
-
-Vendor names in the External group are examples. Transactional email sits behind a provider port (Brevo, [ADR-018](engineering/DECISIONS.md); V61-08).
-
-```mermaid
-flowchart TB
-    subgraph Users
-        C[Candidates]
-        R[Recruiters]
-        I[Institution Admins]
-        F[Faculty]
-        A[Admins]
-    end
-
-    subgraph Frontend
-        WEB[React/Vite PWA]
-        EXT[Chrome Extension]
-        PWA[PWA]
-    end
-
-    subgraph Edge
-        MW[HTTP/API Boundary]
-        SA[HTTP application APIs]
-        EH[Webhook / Small Functions]
-    end
-
-    subgraph Core
-        DOM[Domain Modules]
-        CW[Career Workspace / OS layer]
-        AI[AI Gateway / Orchestrator]
-        Q[Queue]
-    end
-
-    subgraph Data
-        AUTH[Supabase Auth]
-        PG[(PostgreSQL)]
-        RLS[RLS Policies]
-        RT[Realtime]
-        ST[Storage]
-    end
-
-    subgraph External
-        STRIPE[Stripe]
-        EMAIL[Transactional email provider port]
-        LLM[Gemini/Claude]
-        MEDIA[Mux/CF Stream]
-        LI[LinkedIn optional]
-    end
-
-    C & R & I & F & A --> WEB
-    C --> EXT
-    C --> PWA
-    WEB --> MW
-    EXT --> MW
-    MW --> SA
-    MW --> EH
-    SA --> DOM
-    DOM --> CW
-    DOM --> AI
-    DOM --> Q
-    DOM --> PG
-    PG --- RLS
-    MW --> AUTH
-    DOM --> RT
-    DOM --> ST
-    EH --> STRIPE
-    EH --> EMAIL
-    AI --> LLM
-    Q --> MEDIA
-    DOM -.-> LI
-```
-
-### 12.7 Logical Architecture
-
-> v6.1 amendment: see Appendix E, item V61-14
-
-| Layer | Contents | Technology |
-| --- | --- | --- |
-| Presentation | Web app, extension, PWA, admin | React + TypeScript + Vite PWA, React 18+, Tailwind, Radix |
-| Application | HTTP application APIs, route handlers, use cases | TypeScript strict |
-| Domain | Aggregates, entities, VOs, domain events, business rules | Pure TS |
-| Infrastructure | Repositories, adapters, integrations | Supabase, Stripe, providers |
-| Data | PostgreSQL with RLS, storage buckets, realtime channels | Supabase |
-| External | AI providers, payment, media, email, IDV | Integration Layer |
-
-### 12.8 Authentication Flow
-
-> v6.1 amendment: see Appendix E, items V61-13 and V61-14
-
-This diagram is the original SSOT intent (SSOT ADR-001: Supabase Auth issues the JWT). [ADR-019 and ADR-035](engineering/DECISIONS.md) replaced it for browser sessions: the API itself signs the user in and sets an HttpOnly `ts_session` cookie, and a hosted identity provider was considered and not chosen. The target's first-party cookie sessions through same-origin `/api/v1/auth/*` (ADR-T06) are Proposed and not ratified (V61-13). V61-13 also records that no browser-readable (`localStorage`) bearer token is permitted. The "Edge Middleware" participant is the HTTP/API boundary of §12.6 and §12.18.
-
-```mermaid
-sequenceDiagram
-    participant U as User
-    participant W as Web App
-    participant S as Supabase Auth
-    participant MW as Edge Middleware
-    participant D as Database
-
-    U->>W: Credentials / OAuth
-    W->>S: Authenticate
-    S-->>W: JWT + refresh token
-    W->>MW: Request with JWT
-    MW->>MW: Verify + normalize role claims
-    MW->>D: Set local app.user_id
-    D->>D: Apply RLS policies
-    D-->>W: Authorized data
-    W-->>U: Rendered page
-```
+The stack as chosen and built is in [ARCHITECTURE](ARCHITECTURE.md). The Supabase, Edge Functions and TanStack Query rows that stood here were replaced (see Amendment A).
 
 ### 12.9 AI Safety Flow
 
@@ -3525,403 +2281,36 @@ flowchart TD
 
 ---
 
-### 12.10 Bounded Contexts — Refined
-
-The high-level contexts remain, but the previous oversized shared kernel is reduced. Domain modules own their invariants; the shared layer contains only genuine cross-cutting primitives. Measured: §12.4 lists 25 domain boundaries; this table gives no context to Skills & Ontology, Matching, Recommendations, Reputation or AI, and splits Evidence & Verification and Credentials between `governance` and `learning`. Their owning context is open; Amendment A.7 bars AI and trust logic from becoming an indiscriminate shared kernel.
-
-| Context | Contents | Aggregates |
-| --- | --- | --- |
-| `identity` | Auth, profiles, orgs, tenancy, managed learners, instructor approval | User, Profile, Organization, Membership |
-| `marketplace` | Jobs, requisitions, applications, offers, interviews, employer insights | Job, Application, Offer, CompanyReview |
-| `learning` | Courses, lessons/content items, media, enrolments, progress, quizzes, assignments, paths, certificates, XP/gamification, contests, certifications | Course, Enrolment, Assessment, XPLedger, Contest |
-| `community` | Connections, follows, posts/articles/newsletters, comments/reactions/reposts, groups, events, messaging, notifications | Thread, Post, Community |
-| `billing` | Subscriptions, entitlements, course commerce, coupons, orders, refunds, licence pools, procurement, payouts | Subscription, Order, LicencePool, Payout |
-| `governance` | Admin, moderation, trust, audit, flags, verification | Report, ModerationAction, FeatureFlag |
-| `analytics` | Event tracking, KPIs, dashboards, experimentation | AnalyticsEvent, KPISnapshot |
-| **Shared kernel** | Core domain primitives, event envelope, authorization primitives, provider adapter interfaces, common types, UI primitives, observability contracts | DomainEvent, ProviderAdapter |
-
-### 12.11 Domain Boundary Rules
-
-- Domain layer pure TS (ARCH-013)
-- Application layer orchestrates; HTTP application APIs are thin adapters (ARCH-014)
-- Infrastructure implements domain ports (ARCH-015)
-- Cross-feature imports via `index.ts` barrels only (ARCH-016)
-- Atomic promotion rule (ARCH-017)
-- Cross-context via events or application-service interfaces (ARCH-018)
-- Zero circular dependencies (ARCH-019)
-- Routes are thin composition (ARCH-020)
-
-ARCH-001…ARCH-012 do not appear in this file, and ARCH is not a register in §24.8.1; ARCH-013…ARCH-020 are defined only by the lines above.
-
 ### 12.12 Architecture decisions — Refined
 
-> v6.1 amendment: see Appendix E, items V61-13, V61-14, V61-15 and V61-30
-
-These are the SSOT's own decisions, SSOT ADR-001..ADR-013. They are a different namespace from the target register's `ADR-T*` ids: cite "SSOT ADR-001" whenever an SSOT decision is contrasted with a target one (V61-30). Proposed target changes, none ratified: SSOT ADR-001 vs ADR-T06 (V61-13); SSOT ADR-001 and SSOT ADR-009 vs ADR-T04, ADR-T05 and ADR-T09 (V61-14); SSOT ADR-012 vs ADR-T03, ADR-T19 and ADR-T23 (V61-15).
-
-| ID | Decision |
-| --- | --- |
-| ADR-001 | Supabase Auth is the initial identity/session authority behind an application-facing identity abstraction |
-| ADR-002 | React/Vite PWA + Node.js/Fastify TypeScript modular monolith + PostgreSQL/Supabase + managed infrastructure |
-| ADR-003 | Baseline relational tables + operational extensions, all protected by appropriate RLS/grants and tested deny-by-default boundaries |
-| ADR-004 | Realtime is optional for live UX; database/application state remains authoritative |
-| ADR-005 | Stripe webhook idempotency + demo stubs |
-| ADR-006 | Chrome extension local-first |
-| ADR-007 | Provider-agnostic media |
-| ADR-008 | Institutional tenancy |
-| ADR-009 | Durable queue + dedicated worker for heavy jobs; Edge Functions for short-lived integration/webhook work |
-| ADR-010 | RLS policy template generator |
-| ADR-011 | Media model is authority for lesson content |
-| ADR-012 | DDD domain boundaries + feature-oriented frontend + reusable design-system primitives |
-| ADR-013 | Cross-domain via events or application-service interfaces only |
-
-The rows above are SSOT intent and are kept as written until the owner amends them (conflict C-5, [GOVERNANCE.md](governance/GOVERNANCE.md#documentation-conflicts-open-2026-10-21)). Later accepted decisions differ from two of them: the API issues the session itself instead of Supabase Auth (SSOT ADR-001; [ADR-019 and ADR-035](engineering/DECISIONS.md)), and background work stays on the PostgreSQL job queue and its worker, without Supabase Queues or Edge Functions (SSOT ADR-009; [ADR-049](engineering/DECISIONS.md) and [TPD-06](product/TRANSFORMATION_PLAN.md#16-decisions-this-plan-records-and-what-needs-the-owner)).
-
----
+SSOT ADR-001 to ADR-013 are listed with their current status in [DECISIONS](engineering/DECISIONS.md#early-decisions-adr-001-to-adr-013).
 
 ### 12.13 Aura Design System
 
-**Zero raw hex values.** Tokens exposed as CSS variables + TS constants from one generated source.
-
-**Light theme:** `--aura-bg-base` #FFFFFF · `--aura-bg-raised` #F8FAFC · `--aura-bg-sunken` #F1F5F9 · `--aura-text-primary` #0F172A · `--aura-text-secondary` #475569 · `--aura-brand-600` #2563EB · `--aura-success-500` #16A34A · `--aura-warning-500` #F59E0B · `--aura-danger-500` #DC2626 · `--aura-border` #E2E8F0 · `--aura-border-focus` #2563EB.
-
-**Dark theme:** `--aura-bg-base` #0F172A · `--aura-bg-raised` #1E293B · `--aura-bg-sunken` #334155 · `--aura-text-primary` #F8FAFC · `--aura-brand-600` #3B82F6 · `--aura-border` #334155.
-
-**Spacing:** 4px base (0, 2, 4, 8, 12, 16, 24, 32, 48, 64, 96, 128, 192px).
-**Radius:** 6/10/16/50%.
-**Motion:** 120/200/320ms + reduced-motion. Appendix D M-19 (hover ≤80ms), M-73 (utility motion ≤150ms) and M-77 (step slide 80–120ms) use values that are not these tokens, although §11.4 makes the design system the sole motion source (open, owner decision; the target design system proposes 80/150/240/400ms, not ratified).
-**Typography:** xs..4xl ramp.
-**Z-index:** dropdown 30, modal 40, toast 50, palette 60.
-
-### 12.14 Atomic Design Mapping
-
-| Level | Contents |
-| --- | --- |
-| **Atoms (14+)** | Button, Input, Badge, Icon, Avatar, Skeleton, Spinner, Text, Divider, SourceStatusBadge, Checkbox, Radio, Toggle, Tag |
-| **Molecules (12+)** | SearchField, FormField, Pagination, Toast, Dropdown, Tabs, Modal, EmptyState, SelectField, FileInput, DateRangePicker, ConfirmationDialog |
-| **Organisms (20+)** | DataTable, NavigationSidebar, TopBar, CommandPalette, NotificationBell, FileUploader, CourseCard, JobCard, ProfileCard, QuizPanel, MediaSourceForm, LicenseUtilizationChart, SixStateRenderer, UnifiedPlayer, ObjectPreviewCard, PostComposer, PostCard, CommentThread, ReviewSummary, CurriculumTree, LeaderboardTable |
-| **Templates (8)** | DashboardLayout, AuthLayout, SettingsLayout, AdminLayout, InstitutionLayout, LearningLayout, CourseBuilderLayout, FeedLayout |
-| **Pages** | Live inside features (`domains/<ctx>/features/<f>/pages/`) |
-
-**Promotion rule:** Components used by only one feature stay in that feature; promotion to `shared/ui/` happens on second use, never preemptively.
-
-### 12.15 Route Registry
-
-Route parameters use React Router `:param` syntax (§12.2). `/verify/:hash` appears under Core and Verification routes; it is one route.
-
-**Core Routes:**
-
-| Route | Access | Page |
-| --- | --- | --- |
-| `/` | Public | Landing |
-| `/login`, `/register` | Public | Auth |
-| `/verify/:hash` | Public | Credential verification |
-| `/dashboard` | Auth | Role-adaptive |
-| `/profile`, `/profile/:userId` | Auth (RLS) | Profile |
-| `/jobs`, `/jobs/:jobId` | Auth | Jobs |
-| `/jobs/new` | Recruiter+ | Post job |
-| `/applications`, `/applications/:applicationId` | Auth (RLS) | Applications |
-| `/courses`, `/courses/:id`, `/courses/:id/learn` | Auth | Courses |
-| `/challenges`, `/challenges/:id`, `/challenges/:id/attempt` | Auth | Challenges |
-| `/messages`, `/notifications`, `/leaderboard` | Auth | Communication |
-| `/settings`, `/settings/billing` | Auth / Org Admin+ | Settings |
-| `/admin/*` | Platform Admin | Admin |
-
-Not in this registry although features or journeys need them (open): `/forgot-password`, `/reset-password` and `/verify-email` (F-01), the onboarding wizard (F-01 step 1, WF-12), `/jobs/saved` (F-04), privacy and account deletion (§15.9), and participant routes for J-08, J-10, J-17, J-21, J-23 and J-24. Access levels conflict (owner decision): `/jobs` is "Auth" here but F-04 grants public read of published jobs; `/profile/:userId` is "Auth (RLS)" here but F-12 grants public read of public-safe columns.
-
-**Career Intelligence Routes:** `/career/readiness`, `/career/transition`, `/career/benchmarks`, `/salaries`, `/salaries/:role`, `/companies/:slug/salaries`
-
-**Verification Routes:** `/verify/:hash`, `/credentials`, `/credentials/export`
-
-**Interview Routes:** `/interviews/:id`, `/interviews/:id/results`, `/assessments/:id`
-
-**Recruiter Routes:** `/recruiter/search`, `/recruiter/pools`, `/recruiter/analytics`, `/hm/dashboard`
-
-**Learning Routes:** `/paths`, `/paths/:id`, `/teach/*`, `/cart`, `/checkout`, `/orders`
-
-**Social Routes:** `/feed`, `/posts/:id`, `/articles/:id`, `/communities`, `/events`
-
-**Institutional Routes:** `/institution/*` (13 paths)
-
-**Admin Extension Routes:** `/admin/courses`, `/admin/instructors`, `/admin/reviews`, `/admin/orders`, `/admin/revenue`, `/admin/certificates`, `/admin/contests`
-
-**OS Routes (Tier-gated):** `/workspace`, `/command`, `/automations`, `/agents`
-
-**Intro/Referral Routes:** `/intro/request`, `/intro/inbox`, `/referrals`, `/referrals/request`
-
-### 12.16 Repository Layout
-
-> v6.1 amendment: see Appendix E, items V61-08, V61-14 and V61-15
-
-```text
-src/
-├── app/                      # React/Vite router: thin shell only
-│   └── (auth)/ (platform)/       # page groups only; /api/v1 and health are served by Fastify (§12.18)
-├── domains/
-│   └── identity/ marketplace/ learning/ community/ billing/ governance/ analytics/
-│       ├── domain/{entities,value-objects,aggregates,events,rules,repositories}
-│       ├── application/{use-cases,services}
-│       ├── infrastructure/{repositories,adapters}
-│       └── features/<feature>/{index.ts,pages,components,hooks,services,api,models,validators,tests}
-├── shared/
-│   ├── platform/{events,object-model,graph,automation,agents,healing,liquidity,data-quality,health}
-│   ├── infrastructure/{supabase,media,integrations/{linkedin,stripe,resend,oauth,hris},ai,jobs,heavy-jobs,email}
-│   ├── ui/{tokens,atoms,molecules,organisms,templates,patterns,index.ts}
-│   └── types/  utilities/
-└── config/{routes.ts,roles.ts,env.ts,feature-flags.ts}
-```
-
-The seven `domains/` folders are the bounded contexts of §12.10. Vendor-named folders (`supabase`, `stripe`, `resend`) hold example adapters behind ports (V61-08, V61-14). `/api/v1` and the health endpoint are served by the Fastify application layer (Amendment A.1–A.2, §12.2, §12.18, SSOT ADR-002), so they are not folders of the React/Vite shell. This layout does not show the Fastify server entry point or the dedicated worker process (§13.5), and does not say which folders may be bundled for the browser (open). Server-only folders (`domains/*/infrastructure`, `shared/infrastructure`) hold provider secrets and stay out of the browser bundle (§13.4 "Server-side only for secrets"; §15.4 "No secrets in bundle"). The layout assumes one bundled frontend; module federation is not part of the SSOT (V61-15). Amendment A.7 says AI, automation, media, analytics, trust and domain logic must not become an indiscriminate shared kernel, yet this layout places `shared/platform/{automation,agents,healing,liquidity,data-quality,…}` and `shared/infrastructure/{ai,media}` under `shared/`. Whether each folder is a deliberate shared primitive or belongs to an owning context is open.
-
-### 12.17 UX State Matrix
-
-**Six-State Standard:** Every data surface implements:
-
-| State | Requirement |
-| --- | --- |
-| Idle | Default pre-fetch state |
-| Loading | Skeleton ≤400ms; `aria-busy="true"` |
-| Populated | Data rendered |
-| Empty | Actionable CTA; never blank |
-| Error | Friendly message + retry + correlation ID; `role="alert"` |
-| Stale | Cached banner + refresh option |
-
-The six-state names (`populated`, `stale`) and the UXC state names below (`degraded`, `not_found`, `timeout` and others) are not in the §11.2 canonical UI state list, and the three vocabularies are not reconciled (open). "Skeleton ≤400ms" conflicts with Appendix D M-01 ("Skeleton appears <100ms") (open).
-
-**Surface Matrix:**
-
-| ID | Surface | Required States |
-| --- | --- | --- |
-| UXC-001 | Public auth | loading, error, validation, success, degraded |
-| UXC-002 | Dashboard | loading, empty, error, partial, degraded |
-| UXC-003 | Profile | loading, empty, error, permission_denied, success |
-| UXC-004 | List/search | loading, empty, error, partial, offline |
-| UXC-005 | Detail | loading, not_found, error, permission_denied, deleted |
-| UXC-006 | Long-running | loading, running, partial, timeout, error, success, cancelled |
-| UXC-007 | Realtime | loading, empty, error, degraded, reconnecting, offline |
-| UXC-008 | Notifications | loading, empty, error, unread, read, degraded |
-| UXC-009 | Settings/billing | loading, error, saving, saved, payment_pending, degraded |
-| UXC-010 | Admin | loading, empty, error, permission_denied, destructive_confirm, audit_success |
-| UXC-011 | OS routes | loading, empty, error, degraded, permission_scoped, success |
-| UXC-012 | Destructive actions | confirm, in_progress, success, failure, undo |
-| UXC-013 | Bulk import | upload, parsing, validating, preview, committing, partial, failed |
-| UXC-014 | Course builder | autosaving, saved, save_failed, empty, media_validating, media_invalid, publish_blocked |
-| UXC-015 | License management | loading, empty, assigned, low_availability, expiring_soon, expired, grace_period |
-| UXC-016 | Quiz attempt | in_progress, time_warning, submitted, graded, timed_out |
-| UXC-017 | Checkout | cart, processing, paid, failed, refunded |
-| UXC-018 | Contest | pre_start, live, ended, results |
-| UXC-019 | Migration wizard | upload, parsing, preview, conflicts, committing, partial, failed |
-| UXC-020 | Review composition | draft, submitting, pending_moderation, published, removed |
-| UXC-021 | Skills graph | loading, empty, error, populated, stale |
-| UXC-022 | Credential | loading, empty, error, verified, revoked, expired |
-| UXC-023 | Career readiness | loading, computing, ready, insufficient_data, error |
-| UXC-024 | Interview session | scheduled, joining, in_progress, reconnecting, completed, cancelled, no_show |
-| UXC-025 | Salary insight | loading, insufficient_data, populated, error |
-| UXC-026 | Certification attempt | registered, in_progress, time_warning, submitted, passed, failed, expired |
-| UXC-027 | Recruiter search | loading, empty, error, populated, rate_limited |
-| UXC-028 | Salary report submission | idle, validating, submitted, rejected, error |
-
----
-
-### 12.18 API Architecture
-
-> v6.1 amendment: see Appendix E, items V61-14 and V61-25
-
-**Canonical API boundary:**
-
-| Channel | Pattern | Authority | Guardrails |
-| --- | --- | --- | --- |
-| Browser/PWA | `/api/v1/...` REST/JSON | Fastify application layer | AuthZ, Zod validation, rate limits, idempotency, audit |
-| Provider webhooks | Edge Function/webhook adapter | Integration boundary | Signature verification, replay protection, idempotency |
-| Internal worker commands | Application/service interfaces | Domain/application layer | Auth context, policy, idempotency |
-
-**Direct browser-to-table writes are prohibited for domain-critical mutations.** RLS remains a database boundary, not the business-logic API. Not yet specified (open): an endpoint contract for the health checks required by §20.2 (path, authentication, rate-limit exemption; semantics in §20.1), and an accepted-then-poll response for long-running requests such as imports, exports and judging (UXC-006; F-08 step 5 polls a status endpoint).
-
-**Deprecation Policy:** ≥6-month lifecycle with Sunset + Deprecation headers. Additive changes within a major version require no bump. The target's minimum 90-day window is Proposed and open (V61-25).
-
-### 12.19 Response Envelope
-
-> v6.1 amendment: see Appendix E, item V61-25
-
-SSOT intent: success envelope `{success, data, meta}` with cursor pagination (CON-003). The target's list shape `{items, page}` with default limit 25 is Proposed; neither is adopted until OPEN-46 closes (V61-25). Errors use RFC 9457 (CON-001) with either success shape.
-
-```json
-{
-  "success": true,
-  "data": {},
-  "meta": { "cursor": "…", "has_more": true, "limit": 20 }
-}
-```
-
-### 12.20 Interface Contracts (CON-001..CON-016)
-
-| ID | Contract |
-| --- | --- |
-| CON-001 | Error contract: RFC 9457 |
-| CON-002 | API versioning: path-versioned; additive within major |
-| CON-003 | Pagination: cursor-based; limit default 20, max 100 (target default 25 is Proposed, V61-25) |
-| CON-004 | Filtering & sorting: allow-listed; sort keys indexed |
-| CON-005 | Idempotency: `Idempotency-Key` on non-idempotent writes; 24h replay |
-| CON-006 | Rate limiting: per-class budgets; 429 + Retry-After |
-| CON-007 | Webhooks: HMAC signed; timestamp + replay window |
-| CON-008 | Retry / timeout: 10s default (AI 30s); exponential backoff |
-| CON-009 | Time: UTC; ISO-8601 with offset |
-| CON-010 | Money: integer minor units + ISO-4217 |
-| CON-011 | Files / uploads: allow-list + MIME sniff + size caps + AV |
-| CON-012 | Concurrency: optimistic locking; stale write → 409 |
-| CON-013 | Migrations: forward-only in production |
-| CON-014 | Caching: only derived reads; keys include tenant + actor |
-| CON-015 | Data lifecycle: retention windows; erasure propagates |
-| CON-016 | Logging / telemetry: structured JSON; redacted |
-
-CON-001, CON-003/CON-004, CON-005, CON-006, CON-009 and CON-012 state intent at headline level; their detailed contracts are the open pre-implementation blockers DOR-001, DOR-008, DOR-009, DOR-007, DOR-010 and DOR-018 (§24.7). Still unstated: how an `Idempotency-Key` is scoped (actor, route), what a reused key with a different body returns, what a request returns while the same key is in flight, and whether a failed (5xx) response is replayed for 24h (CON-005); the rate-limit classes and their numbers (CON-006); how a client sends the expected version for a stale-write check (CON-012).
-
-### 12.21 Service Contracts (SCI-01..SCI-54)
-
-_(See §13.1 for the complete service contract register.)_
-
----
+Replaced by ADR-050 and ADR-052. See [UI_UX_DESIGN_SYSTEM §3](experience/UI_UX_DESIGN_SYSTEM.md#3-design-tokens).
 
 ### 12.22 Selected architecture composition (ADR-049)
 
-TalentSphere uses a **modular monolith** as its system and deployment topology. The following styles complement one another; none replaces the topology:
+The decision is [ADR-049](engineering/DECISIONS.md#adr-049--keep-a-modular-monolith-apply-layered-and-hexagonal-boundaries-durable-event-processing-and-selective-cqrs): a modular monolith with layers, one database and one worker. How it is built is in [ARCHITECTURE](ARCHITECTURE.md).
 
-| Concern | Selected pattern | Application rule |
-| --- | --- | --- |
-| Overall topology | Modular monolith | Keep the React/Vite client, Fastify API, PostgreSQL and existing worker as a coherent system. Extract a service only for a measured deployment, scaling, fault-isolation or team-ownership need. |
-| Internal organization | Layered architecture | Separate presentation, API/application orchestration, domain rules and infrastructure/adapters. Dependencies point inward; UI checks never replace server authorization. |
-| Business-rule isolation | Hexagonal architecture | Keep domain rules independent of Fastify, database clients and provider SDKs. Use ports/adapters where a real boundary, test seam or provider substitution requires them; avoid speculative interfaces. |
-| Asynchronous work | Event-driven processing | Use durable persisted dispatch and the existing PostgreSQL-backed worker for background effects. Require idempotency, bounded retries, observability and recovery. In-process events alone are not durable. |
-| Read/write responsibilities | Selective CQRS | Separate command and query paths only where workload, query complexity or read-model needs justify it. One authoritative write model remains; separate databases and eventual consistency are not defaults. |
-| Request/response boundary | Client-server | Browser requests go through the Fastify API; server-side authentication, authorization and persistence are authoritative. |
-| Local code organization | MVC where useful | Controllers/handlers coordinate; they do not own or duplicate domain rules. MVC is not the system topology. |
-
-**Deferred:** microservices, peer-to-peer, a platform-wide serverless rewrite, Kubernetes/service mesh, a new message broker, database-per-service and universal CQRS. Reconsider only with measurements and an incremental migration/rollback plan.
-
-**Evolution order:** fix durability, transaction, authorization, worker recovery and erasure gaps; move core Map-backed reads to SQL before a second API replica; strengthen operations and observability; then consider measured read-model optimization and, only if justified, service extraction.
-
-This section records intended architecture direction. It does not claim that every module is durable, every domain event has an outbox, every adapter is implemented, or production readiness is established. The as-built record is [ARCHITECTURE.md](ARCHITECTURE.md); the full decision and rationale are [ADR-049](engineering/DECISIONS.md#adr-049--keep-a-modular-monolith-apply-layered-and-hexagonal-boundaries-durable-event-processing-and-selective-cqrs).
-
+---
 
 ## 13. API, Event, Integration, Queue, Realtime & Media Contracts
 
 All external and cross-domain interfaces are contract-first. Public API behavior must not accidentally mirror internal tables. Every mutation specifies authorization, validation, idempotency, rate limits, errors, audit, and observability.
 
-### 13.1 Complete Service Contract Register (SCI-01..SCI-54)
-
-This register gives operation, actor and idempotency only. The authorization, validation, rate-limit, error, audit and observability fields that the §13 preamble requires for every mutation are not given per contract (open; DOR-001, DOR-007, DOR-009). Rows marked `—` include mutations (SCI-35 skill CRUD, SCI-36 opt-in, SCI-41 pool CRUD, SCI-44 exam CRUD, SCI-45, SCI-46), for which CON-005 requires an idempotency mechanism. SCI-01 and SCI-03 name body fields (`jobIdempotencyKey`, `clientMessageId`) where CON-005 names the `Idempotency-Key` header. SCI-42's `UNIQUE(enrollment)` fits only `course_completion` credentials; F-96 step 1 issues credentials from six other sources, and revocation and endorsement are not enrollment-keyed.
-
-| ID | Operation | Actor | Idempotency |
-| --- | --- | --- | --- |
-| SCI-01 | Create job | Org recruiter | Client `jobIdempotencyKey` |
-| SCI-02 | Apply to job | Candidate | Natural (unique job+applicant) |
-| SCI-03 | Send message | Participant | `clientMessageId` |
-| SCI-04 | Submit challenge | Candidate | Submission idempotency key |
-| SCI-05 | AI suggest | Authed user | Deterministic heuristic |
-| SCI-06 | Payment webhook | Stripe | Stripe `event.id` |
-| SCI-07 | Moderate content | Moderator/Admin | Action key |
-| SCI-08 | Enroll in course | Learner | Partial unique active |
-| SCI-09 | Purchase license pool | Institution Admin | PO + Stripe event ID |
-| SCI-10 | Bulk import students | Institution Admin | import_batch_id + row hash |
-| SCI-11 | Batch course assignment | Institution Admin | (pool_id, batch_id) |
-| SCI-12 | Seat assign/revoke/reassign | Institution Admin | (pool_id, learner_id) |
-| SCI-13 | Add media source | Course Author | (content_item_id, provider, external_id) |
-| SCI-14 | Import playlist | Course Author | (playlist_source_id, import_run_id) |
-| SCI-15 | Reorder content | Course Author | Client operation ID |
-| SCI-16 | Record playback progress | Learner | (learner_id, content_item_id) |
-| SCI-17 | Certificate issue / verify | System / Public | UNIQUE(enrollment_id) |
-| SCI-18 | Graduate learner | System / Learner | (learner_id, transition_id) |
-| SCI-19 | Create course version | Course Author | Version key |
-| SCI-20 | Submit course for review | Course Author | Submission id |
-| SCI-21 | Attempt quiz | Learner | (quiz, user, attempt_no) |
-| SCI-22 | Submit assignment | Learner | (assignment, learner, attempt_no) |
-| SCI-23 | Assign peer review | System | (submission, reviewer) |
-| SCI-24 | Enrol in path | Learner | (path, user) active |
-| SCI-25 | Abort / rollback migration | System / User | (migration_id, stage) |
-| SCI-26 | Purchase course | Learner | PaymentIntent id |
-| SCI-27 | Submit payout settlement | System | (period, creator) |
-| SCI-28 | Q&A post / accept answer | Learner / Instructor | Client post id |
-| SCI-29 | Create contest | Instructor / Org | Contest key |
-| SCI-30 | Register for contest | Learner | (contest, user) |
-| SCI-31 | Submit contest entry | Learner | (contest, challenge, user, submission_key) |
-| SCI-32 | Attempt certification | Learner | (certification, user, attempt_no) |
-| SCI-33 | Publish post | Author | Client post id |
-| SCI-34 | Send newsletter issue | Author | Issue key |
-| SCI-35 | Skill CRUD / relationship / market signal / traversal | Admin / Public | — |
-| SCI-36 | Career graph query / benchmark / opt-in | Candidate | — |
-| SCI-37 | Salary submission / aggregate / withdrawal | Candidate | Submission key |
-| SCI-38 | Assessment lifecycle | Recruiter/Interviewer | Assessment id |
-| SCI-39 | Recording lifecycle | Recruiter/Interviewer | Recording id |
-| SCI-40 | Readiness computation / gap analysis | Candidate | Recompute key |
-| SCI-41 | Recruiter search / pool CRUD | Recruiter | — |
-| SCI-42 | Credential issue / verify / revoke / endorse | System / Public / Peer | UNIQUE(enrollment) |
-| SCI-43 | Correlation query / instructor analytics | Instructor / Admin | — |
-| SCI-44 | Exam CRUD | Admin | — |
-| SCI-45 | Emerging skill proposal | System | — |
-| SCI-46 | Relationship validation | System | — |
-| SCI-47 | Introduction path discovery | Candidate | — |
-| SCI-48 | Introduction request lifecycle | Candidate | (path_id, requester) |
-| SCI-49 | Feedback CRUD | Recruiter | Feedback key |
-| SCI-50 | Feedback request | Candidate | Request key |
-| SCI-51 | Freshness query | Candidate | — |
-| SCI-52 | Re-verification | Candidate | Verification key |
-| SCI-53 | Referral request lifecycle | Candidate | (job_id, referrer_id) |
-| SCI-54 | Alumni affiliation / group lifecycle | User | Affiliation key |
-
-### 13.2 Error Taxonomy
-
-| Error Class | HTTP | Client-Visible Behavior |
-| --- | --- | --- |
-| Validation | 422 | Field-level actionable messages |
-| Authentication | 401 | "Sign in to continue" |
-| Authorization / RLS denial | 403 / 404-equivalent | Generic "not permitted"; no existence leakage |
-| Not found | 404 | RLS-masked |
-| Conflict | 409 | "Changed since you loaded it — refresh" |
-| Rate limit | 429 | Retry-After respected |
-| Dependency failure | 503 / degraded | Never a false success |
-| Timeout | 504 | Idempotent resume |
-| Realtime failure | RPC error | Resubscribe + reconcile/poll |
-| AI failure | 503 | Heuristic fallback + badge |
-| Billing failure | 503 | Entitlements unchanged |
-| Scheduler failure | Retry / DLQ | Skip reason surfaced |
-
-Not covered by this table (open; DOR-001): whether a malformed or schema-invalid request and a domain-rule or illegal state transition share the 422 row; which status a payment or entitlement denial (§16.4, F-16), an oversized payload (CON-011) or an unexpected server error returns; F-04's 410 Gone for a closed job; when a denial is 403 and when it is 404; the machine-readable error codes (`error_code_catalog` is cited in Appendix D but not defined); and whether the RFC 9457 body carries the correlation ID that §20.3 sends as `x-request-id`.
-
----
-
-### 13.3 Integration Register
-
-> v6.1 amendment: see Appendix E, items V61-08 and V61-14
-
-Vendor names are examples. Transactional email is a provider behind a provider port; the SSOT names several candidates (here, in §9 F-01 and in OD-10, §24.5) and decided none; [ADR-018](engineering/DECISIONS.md) chose Brevo on 2026-11-26 (V61-08). For the pilot, [ADR-030](engineering/DECISIONS.md) (2026-11-27) uses no third-party analytics, so not PostHog, and keeps Sentry off until the owner turns it on. Supabase rows state SSOT intent (V61-14).
-
-| Integration | Direction | Purpose | Phase |
-| --- | --- | --- | --- |
-| Supabase (Auth/DB/Storage/Realtime/Edge) | Core | Platform substrate | MVP |
-| Stripe | Bidirectional | Billing, webhooks, metering, invoicing | MVP (demo-guard) |
-| Google / GitHub OAuth | Inbound | Social login | MVP |
-| Transactional email provider behind a provider port (examples: Resend, Postmark) | Outbound | Transactional email | MVP |
-| Gemini / Claude | Outbound | AI via the AI gateway (`lib/ai/service.ts`; §12.16 places AI adapters under `shared/infrastructure/ai/`) | MVP heuristic; LLM Ph4 |
-| User-authorized AI provider | Outbound | Provider-supported authorization/delegation where available; no assumption that consumer subscriptions grant API access | Foundation/AI |
-| Managed hosting provider | Deploy | Hosting/edge | MVP |
-| Sentry / hosting-provider analytics / PostHog | Outbound | Observability | MVP |
-| HaveIBeenPwned | Outbound | Breached-password check | MVP |
-| Mux / Cloudflare Stream | Outbound | Transcode + CDN | Ph2 (OD-14) |
-| Kaltura / Panopto / MS Stream | Outbound | Enterprise video gateways | Ph6 |
-| MS Entra / Google Workspace / Okta SSO | Inbound | Institutional SSO | Ph6 |
-| Workday / SAP / BambooHR | Bidirectional | HRIS sync | Ph6 |
-| Moodle / Canvas / Blackboard / SIS | Bidirectional | LMS interop | Ph6 |
-| LinkedIn | Outbound/inbound | Job cross-post, extension scan, OIDC bootstrap, migration source | Post-MVP |
-| Slack / Cal.com | Outbound | Notifications/scheduling | Post-MVP |
-| IDV vendor | Outbound | Identity verification | Ph9 (OD-27) |
-| Proctoring vendor | Outbound | Exam proctoring | Ph10 (OD-35) |
-| Zapier / Make | Outbound | Automation | Future |
+| Old section | Now in |
+| --- | --- |
+| §13.1 Service contracts SCI-01 to SCI-54 | History copy. Routes as built: [API_CONTRACTS](engineering/API_CONTRACTS.md) |
+| §13.2 Error codes | [API_CONTRACTS](engineering/API_CONTRACTS.md) |
+| §13.3 Integrations | [ARCHITECTURE §17](ARCHITECTURE.md#17-integrations) and ADR-018, ADR-020, ADR-030 |
+| §13.6, §13.7 Job kinds | [ARCHITECTURE §18](ARCHITECTURE.md#18-asynchronous-behavior). Many kinds listed here were never built |
+| §13.9 to §13.11 Realtime | Git. Not built, no release decision |
+| §13.12 to §13.16 Media | Git. Not built; the rules BR-083 to BR-090 stay |
 
 ### 13.4 Integration Layer Doctrine (ADR-009)
 
 > v6.1 amendment: see Appendix E, item V61-26
-
-This heading cites SSOT ADR-009 for its second clause (Edge Functions for short-lived integration and webhook work, §12.12); §13.5 cites the same ADR for its queue clause. The adapter rules below rest on the shared-kernel `ProviderAdapter` interface (§12.10) and, for media providers, on SSOT ADR-007. The heading text is kept so that existing anchors resolve.
 
 ```text
 Core Domain ← Integration Layer (ProviderAdapter + anti-corruption mappers) ← Provider Adapters
@@ -3940,138 +2329,11 @@ Core Domain ← Integration Layer (ProviderAdapter + anti-corruption mappers) �
 
 ### 13.5 Dual-Queue Boundary (ADR-009)
 
-> v6.1 amendment: see Appendix E, item V61-14
-
-SSOT intent (SSOT ADR-009). The target replaces Supabase Queues with a transactional outbox and a worker with fenced leases (ADR-T05, ADR-T09); Proposed (V61-14). [TPD-06](product/TRANSFORMATION_PLAN.md#16-decisions-this-plan-records-and-what-needs-the-owner) (2026-11-26) keeps the PostgreSQL `background_jobs` queue rather than Supabase Queues, and [ADR-049](engineering/DECISIONS.md) (2026-12-14) allows no second queue without its own ADR and a measured need, so the heavy async row below has no approved infrastructure today.
-
-| Queue | Infra | Workloads | SLA |
-| --- | --- | --- | --- |
-| Transactional | Postgres `background_jobs` (SKIP LOCKED) | XP settle, notifications, webhooks, digests, rollups, retention purge, search reindex | Enqueue <10ms; process <5s |
-| Heavy async | Supabase Queues + dedicated workers initially | Video transcode, AI enrichment, large imports/exports, embeddings | Durable queue; bounded retries; DLQ/repair workflow |
-
-Measured against §13.6–§13.7: `media.healthcheck`, `feed.fanout`, `earnings.settle`, `coupon.expiry_scan` and `migration.purge-archive` are heavy kinds outside the heavy workload list; exports (including the DSR data export, BR-063) and embeddings have no kind; the §13.6 nightly or weekly compute kinds (`skill.market_signal_update`, `career.benchmark_compute`, `salary.aggregate`, `learning.outcome_correlation`, `emerging_skill.detect`) are not in the transactional workload list and are not shown to fit its <5s processing SLA. Jobs named elsewhere have no catalog row: `challenge.judge` (F-08 step 5), nightly reputation (F-144, F-148) and skill freshness (F-123, BR-225), the WF-22 expiry scan, and verification email for F-94. The rule that assigns a kind to a queue is not stated (open).
-
-### 13.6 Transactional Job Catalog
-
-| Kind | Cadence | Retries |
-| --- | --- | --- |
-| `notification.digest` | Daily 07:30 | 5 |
-| `notification.fanout` | On event | 5 |
-| `xp.settle` | Event or hourly | 3 |
-| `streak.rollover` | Daily 00:05 | 5 |
-| `leaderboard.rebuild` | Daily off-peak | 3 |
-| `metrics.rollup` | Hourly/daily | 5 |
-| `retention.purge` | Daily 02:00 | 5 |
-| `stripe.sync` | On backlog | 5 |
-| `search.reindex` | On write + nightly | 3 |
-| `skill.market_signal_update` | Daily | 3 |
-| `career.benchmark_compute` | Nightly | 3 |
-| `salary.aggregate` | Nightly | 3 |
-| `learning.outcome_correlation` | Nightly | 3 |
-| `emerging_skill.detect` | Weekly | 3 |
-
-Cadence times (07:30, 00:05, 02:00) carry no time zone. CON-009 makes API time UTC, but whether `notification.digest` and `streak.rollover` follow UTC or the user's local day is not stated (open; DOR-010).
-
-### 13.7 Heavy Job Catalog
-
-| Kind | Cadence | Retries |
-| --- | --- | --- |
-| `media.transcode` | On upload | 3 → DLQ |
-| `media.enrich` | On transcode complete | 3 → DLQ |
-| `media.healthcheck` | Periodic | 3 |
-| `institutional.import` | On request | 3 |
-| `migration.parse` / `.commit` / `.purge-archive` | On request | 3 |
-| `feed.fanout` | On post publish | 3 |
-| `earnings.settle` | Monthly | 5 |
-| `coupon.expiry_scan` | Daily | 3 |
-| `interview.ai_analysis` | On session complete | 3 |
+There is one queue: the PostgreSQL table `background_jobs` and its worker ([ADR-049](engineering/DECISIONS.md), [TPD-06](engineering/DECISIONS.md#product-decisions-tpd-01-to-tpd-11)). The second queue for heavy work was dropped. A new queue needs its own decision and a measured need.
 
 ### 13.8 Job Schema
 
-```text
-id UUID · kind · payload jsonb · status (queued/running/succeeded/failed/dead/cancelled)
-attempts · run_after · lock_expires_at · last_error (≤4KB)
-idempotency_key UNIQUE(kind, idempotency_key) · created_at · updated_at
-```
-
-The §10.9 Background Job row lists `succeeded` and `dead` as terminal; this list adds `failed` and `cancelled` and does not say whether `failed` is retry-pending or final, or whether `cancelled` is terminal (terminal sets differ — see V61-11). Also not specified (open, owner decision): a per-job maximum of attempts, a lease owner or fencing token, and the rule for a job whose lease expires after its last allowed attempt (`dead` has no entry rule; §13.6–§13.7 give retries per kind). For the queue as built, SSOT-AMD-15 (§27.5) settles the last point: a job past its maximum attempts becomes `dead` when it is next claimed. [ARCHITECTURE.md §18](ARCHITECTURE.md#18-asynchronous-behavior) records the default maximum and the fencing by attempt count.
-
-Also open: whether a job is enqueued in the same transaction as the state change that triggers it; lease renewal and stale-lease recovery for `lock_expires_at`; and what `payload` may hold (whether tokens, codes or addresses may be stored, when they are removed, and whether erasure covers payloads that name a person; §3.2, §15.9.1). The target proposes an outbox and a worker with fenced leases (V61-14, Proposed).
-
----
-
-### 13.9 Realtime vs Polling Boundary
-
-| Surface | Mechanism |
-| --- | --- |
-| Direct messaging | Supabase Realtime |
-| Notification badges | Supabase Realtime |
-| Presence (workspace) | Supabase Realtime |
-| Feed | Cursor polling (30s) |
-| Job listings | Cursor polling |
-| Community posts | Cursor polling |
-| Leaderboards | Polling + optimistic |
-| Contest live leaderboard | Realtime (bounded) |
-
-### 13.10 Channel Contract
-
-- Payload ≤4KB `{type, entity, id, ts}` + monotonic cursor
-- No raw rows; server RLS projection
-- JWT-authenticated channels; RLS applied before event body (the target's cookie sessions, Proposed under V61-13, would change how channels authenticate)
-- Channel registry `<channelType>:<boundedId>`
-
-### 13.11 Resilience
-
-- Reconnect backoff 1s → 8s
-- More than 3 failures → polling path with cursor resync
-- Server cap 50 events/s/channel
-- Overflow → `refresh` signal
-- Launch capacity target ≤2,500 concurrent / 40 topics
-
----
-
-### 13.12 Unified Content Model
-
-```text
-Course → Section → ContentItem (VIDEO | PLAYLIST | ARTICLE | PDF | QUIZ | ASSIGNMENT | EXTERNAL_LINK)
-                → MediaSource
-                → ProviderAdapter
-                → ProviderPlayer
-```
-
-### 13.13 Delivery Modes
-
-| Mode | Description | Storage | Playback |
-| --- | --- | --- | --- |
-| A — Upload | File uploaded, validated, transcoded, CDN-delivered | Platform | Platform player |
-| B — External video | URL normalized, validated, metadata fetched | Provider-hosted | Provider embed |
-| C — Playlist embed | External playlist embedded | Provider-hosted | Provider playlist |
-| D — Playlist import | Items imported as individual content items | Reference only | Provider players |
-| E — External link | Provider prohibits embedding | N/A | External link |
-
-### 13.14 Provider Capability System
-
-Each provider declares: `canEmbed`, `canPlayPlaylist`, `canTrackPlayback`, `canTrackProgress`, `supportsCaptions`, `supportsSubtitles`, `supportsTranscript`, `supportsPlaybackSpeed`, `supportsStartTime`, `supportsEndTime`, `supportsFullscreen`, `supportsPictureInPicture`, `supportsThumbnail`, `supportsMetadataLookup`, `supportsOAuth`.
-
-### 13.15 Media Pipeline
-
-```mermaid
-flowchart LR
-    U[Upload] --> V[Validation]
-    V --> A[AV Scan]
-    A --> T[Transcode]
-    T --> H[HLS renditions]
-    H --> TH[Thumbnail]
-    TH --> C[Caption/transcript]
-    C --> CDN[CDN publish]
-    CDN --> R[ready]
-    T -.->|failure| F[failed]
-```
-
-### 13.16 Media Security
-
-> [!WARNING]
-> No arbitrary HTML/JS from authors. Provider-specific renderers only. Domain allowlist in CSP `frame-src`. Reject `javascript:`, `data:`, unknown iframes. SSRF allow-list on server fetches. iframe sandboxing where compatible. Never download protected third-party content.
+The columns and states are in [DATABASE](engineering/DATABASE.md) and migration 00042. What the worker does with them is in [ARCHITECTURE §18](ARCHITECTURE.md#18-asynchronous-behavior).
 
 ---
 
@@ -4082,6 +2344,11 @@ flowchart LR
 ## 14. Data Architecture & Lifecycle
 
 PostgreSQL is the system of record. The physical table count is not a product invariant; domain ownership, migrations, constraints, indexes, lifecycle rules, and RLS policies are.
+
+| Old section | Now in |
+| --- | --- |
+| §14.4, §14.5 Planned tables | [DATABASE](engineering/DATABASE.md) lists the real ones |
+| §14.6 Row-level security templates | [SECURITY §4](quality/SECURITY.md#4-supabase-security). The policy generator (SSOT ADR-010) was not built |
 
 ### 14.1 Data integrity requirements
 
@@ -4095,214 +2362,25 @@ RLS is a database-level boundary for applicable tables. Policies are tested for 
 
 Evidence and credentials support issuance, active use, expiration, renewal, suspension, revocation, replacement, dispute, and archival semantics with downstream impact handling.
 
-### 14.4 Canonical logical core schema + operational extensions — LOCKED
-
-| # | Table | Domain |
-| --- | --- | --- |
-| 1 | `profiles` | Profile |
-| 2 | `profile_skills` | Profile |
-| 2a | `user_profiles` | Profile (1:1) |
-| 2b | `user_settings` | Profile (1:1) |
-| 3 | `profile_experience` | Profile |
-| 4 | `profile_education` | Profile |
-| 5 | `profile_portfolios` | Profile |
-| 6 | `resumes` | Profile |
-| 7 | `organizations` | Organizations |
-| 8 | `org_memberships` | Organizations |
-| 9 | `jobs` | Jobs |
-| 10 | `job_skills` | Jobs |
-| 11 | `job_applications` | Applications |
-| 12 | `application_status_events` | Applications |
-| 13 | `scorecards` | Applications |
-| 14 | `offers` | Applications |
-| 15 | `requisitions` | Jobs |
-| 16 | `courses` | Learning |
-| 17 | `course_modules` | Learning |
-| 18 | `course_enrollments` | Learning |
-| 19 | `module_progress` | Learning |
-| 20 | `course_reviews` | Learning |
-| 21 | `challenges` | Assessment |
-| 22 | `challenge_submissions` | Assessment |
-| 23 | `badges` | Gamification |
-| 24 | `user_badges` | Gamification |
-| 25 | `xp_transactions` | Gamification |
-| 26 | `leaderboards` | Gamification |
-| 27 | `messages` | Messaging |
-| 28 | `message_threads` | Messaging |
-| 29 | `thread_participants` | Messaging |
-| 30 | `connections` | Social |
-| 31 | `feed_activities` | Social |
-| 32 | `notifications` | Messaging |
-| 33 | `subscriptions` | Billing |
-| 34 | `invoices` | Billing |
-| 35 | `entitlements` | Billing |
-| 36 | `payment_methods` | Billing |
-| 37 | `billing_events` | Billing |
-| 38 | `reports` | Moderation |
-| 39 | `moderation_flags` | Moderation |
-| 40 | `audit_logs` | Admin |
-| 41 | `feature_flags` | Admin |
-| 42 | `platform_config` | Admin |
-| 43 | `ai_audit_log` | Admin |
-| 44 | `saved_jobs` | Marketplace |
-| 45 | `saved_searches` | Marketplace |
-| 46 | `job_alerts` | Marketplace |
-| 47 | `email_templates` | Admin |
-| 48 | `system_announcements` | Admin |
-| 49 | `mentorship_relationships` | Social |
-| 50 | `course_cohorts` | Learning |
-
-**Canonical invariants:** Every table has RLS enabled · UUID primary keys · `created_at`/`updated_at` audit columns · soft delete where applicable. Open: whether person-owned rows reference the account id or `profiles.id`, and how `profiles` and `user_profiles` (2a) divide profile data; the §14.6 patterns assume `user_id`. §14.2 says RLS applies to "applicable tables", while this line says every table.
-
-### 14.5 Operational Clusters (Non-Canonical, ~185 tables)
-
-> v6.1 amendment: see Appendix E, item V61-10. Counts disagree and are quoted here as measured, without changing the locked figure: the heading says ~185; the stated cluster counts below sum to 168 (measured); the OS layer row names 28 + 4 = 32 tables against its stated 27+4, so 169 names are listed; §24.8.1 locks Operational Tables at ~220. Check a count before copying it into a plan or test.
-
-| Cluster | Count | Examples |
-| --- | --- | --- |
-| Journey | 20 | connection_requests, skill_endorsements, job_referrals, career_roadmaps, cohorts, cohort_members, cohort_curriculum, payout_profiles, creator_payouts, mentor_profiles, mentorship_sessions, mentorship_notes, mentor_reviews, institutional_showcases, agency_client_contracts, agency_placements, agency_invoices, job_trackers, course_challenges, talent_pool (read as `talent_pools`, listed under Recommendations/outreach/pools; the legacy schema reference has `talent_pools` and `talent_pool_members`; read this way, the cluster counts include the table twice) |
-| OS layer | 27+4 | workspaces, saved_workspace_layouts, workspace_widgets, user_tasks, os_objects, os_object_links, os_tags, os_bookmarks, os_favorites, os_history, knowledge_graph_nodes, knowledge_graph_edges, domain_events, event_subscriptions, workbench_boards, automation_rules, automation_runs, journey_instances, interventions, liquidity_signals, data_quality_findings, agents, agent_runs, agent_memory, device_trust, session_risk_scores, fraud_cases, audit_findings + os_clipboard_items, os_undo_log, os_mentions, notification_center_events |
-| Institutional | 12 | departments, batches, batch_memberships, license_pools, license_assignments, purchase_requests, procurement_orders, institutional_courses, certificates, organization_invitations, import_batches, student_consent_records |
-| Media | 10 | content_items, media_sources, media_assets, media_versions, playlist_sources, playlist_items, media_progress, media_events, media_provider_configs, media_health_checks |
-| Migration/LinkedIn | 5 | migration_jobs, migration_import_batches, imported_records, migration_consents, external_identity_references |
-| Learning marketplace | 27 | course_categories, course_versions, lessons, lesson_resources, quizzes, quiz_questions, quiz_attempts, assignments, assignment_submissions, peer_reviews, course_qna, course_qna_replies, course_discussions, course_discussion_replies, lesson_notes, lesson_bookmarks, course_wishlist, course_announcements, learning_paths, learning_path_courses, learning_path_enrollments, path_progress, course_pricing, coupons, coupon_redemptions, course_orders, instructor_earnings |
-| Social/content | 24 | follows, posts, post_media, comments, reactions, reposts, bookmarks, hashtags, post_hashtags, mentions, polls, poll_votes, articles, article_versions, newsletters, newsletter_issues, newsletter_subscriptions, post_analytics, feed_ranking_signals, muted_accounts, communities, community_memberships, community_moderation_log, profile_views |
-| Profile expansion | 11 | profile_media, career_signals, profile_certifications, profile_achievements, profile_publications, profile_test_scores, profile_volunteer, profile_languages, profile_interests, experience_media, identity_verifications |
-| Recommendations/outreach/pools | 5 | written_recommendations, outreach_credits, outreach_messages, talent_pools, talent_pool_members |
-| Pages/events | 6 | organization_pages, showcase_pages, events, event_speakers, event_rsvps, event_updates |
-| Employer insights | 6 | company_reviews, company_review_ratings, salary_reports, interview_experiences, interview_questions, company_responses |
-| Contests/certification | 9 | coding_contests, contest_problems, contest_registrations, contest_submissions, contest_leaderboard, skill_certifications, certification_attempts, practice_problems, problem_discussions |
-| Commerce ops | 2 | refunds, instructor_payouts |
-
-**Effective schema ≈ 220 tables** (measured: 52 canonical rows in §14.4, counting 2a and 2b, plus 168 from the stated cluster counts = 220). The "50 canonical" lock refers only to the baseline cluster; count is fixed by migrations and verified by VER-002. Measured: 64 table names used in feature data dependencies appear in neither §14.4 nor §14.5, among them `skills` (referenced by `profile_skills` and `job_skills`), `verified_credentials`, `credential_evidence`, `endorsement_weights`, `interview_assessments`, `interview_recordings`, `interviews`, `salary_aggregates`, `reputation_scores`, `application_drafts`, `verified_work_history` and `references` (an SQL reserved word); `background_jobs` (§13.8) and the idempotency records of §14.1 are not listed either. Placing them is open (C3); the locked figures are unchanged.
-
-### 14.6 RLS Policy Model (ADR-010)
-
-**Policy Categories:**
-
-| Category | Pattern |
-| --- | --- |
-| Own-row | `auth.uid() = user_id` |
-| Org-scoped | Membership subquery on `org_memberships` |
-| Application-scoped | `auth.uid() = applicant_id OR recruiter_for_job(job_id)` |
-| Public-read | Always true for SELECT on published records; F-12 step 10 and the fuzz gate below limit this to public-safe views, not base tables with PII, private sections or stealth flags |
-| Admin-all | `auth_is_admin()`; Supabase binding `auth.jwt()->'app_metadata'->>'role' = 'ROLE_ADMIN'` (the claim F-01 step 4 reads; the top-level `role` claim is the database role) |
-| Deny-by-default | No matching policy → access denied |
-
-The categories do not yet express institution and batch scope (§5.9, HDN-018), team scope (F-102), consent-gated disclosure (HDN-019, HDN-028) or double-blind peer review (§5.9, HDN-024); each needs a policy pattern before those features are built (open; V61-05, OPEN-44).
-
-**Generator Model:**
-
-```
-generate_tenant_rls_policy(table, tenant_column, owner_column, is_public_read)
-```
-
-Creates admin-override, owner, org-member, and optional public-read policies. Helpers: `auth_is_admin()`, `auth_is_org_member(org)`, `auth_is_owner(user)`. Policies call these helpers; the `auth.uid()` and `auth.jwt()` patterns in the table above are their Supabase Auth binding (SSOT ADR-001: identity behind an application-facing abstraction). HDN-001 makes RLS the final boundary, which holds only if API requests made for a user run under a database role that RLS applies to, with the acting user bound; this file does not say how, and the binding for any other identity provider is open (V61-13, V61-14).
-
-**RLS Fuzzing (CI Gate):** On every migration: create Tenant A/B users + orgs, seed rows, assert cross-tenant SELECT returns 0 rows, cross-tenant UPDATE/DELETE fails, owner-only tables deny non-owners, public-read tables expose no PII. Blocks merge on any failure.
-
----
-
----
-
 ## 15. Security, Privacy & Data Protection Architecture
 
 Security is defense in depth: authentication, authorization, RLS, validation, secure transport, secrets management, rate limiting, audit, file controls, webhook verification, abuse detection, and operational response.
 
-### 15.1 Sensitive file controls
-
-Validate type and size; isolate storage; use policy-controlled access and signed URLs; scan where the threat model requires it; define retention and deletion; never expose raw object paths as an authorization mechanism.
+| Old section | Now in |
+| --- | --- |
+| §15.1 Files | [SECURITY §7](quality/SECURITY.md#7-file-security) |
+| §15.3 Incidents | [OPERATIONS §6](quality/OPERATIONS.md#6-incident-lifecycle) |
+| §15.4, §15.6 Layers and headers | [SECURITY](quality/SECURITY.md#controls-as-built) |
+| §15.5 Encryption of single fields | [SECURITY §6](quality/SECURITY.md#6-sensitive-data) |
+| §15.7 Hardening controls HDN-001 to HDN-032 | History copy; controls as built in [SECURITY](quality/SECURITY.md#controls-as-built). HDN-008 is rate limits, lockout and revoked tokens. HDN-026 is hiding small groups in pay data. HDN-029 to HDN-032 never had a text |
+| §15.9.3, §15.9.4 Data location; records of graduating students | Git. The region is not chosen (T-004), and institutions have no release decision |
+| §15.9.6 Privacy as built | [SECURITY §14](quality/SECURITY.md#14-privacy) |
 
 ### 15.2 Privacy by purpose
 
 Data visibility is contextual: private, public profile, connections, recruiters, specific employer, institution, evaluator, AI, and admin/operations. Consent is versioned, timestamped, purpose-bound, auditable, and revocable where applicable.
 
 > v6.1 amendment: see Appendix E, item V61-16 (proposed consent scope catalogue and ledger; not ratified).
-
-### 15.3 Incident handling
-
-Cross-tenant access, credential compromise, assessment leakage, and material integrity violations require containment, evidence preservation, credential rotation where relevant, notification according to applicable obligations, and post-incident review.
-
-### 15.4 Defense in Depth (5 Layers)
-
-```
-LAYER 1 — CLIENT
-  Input validation (Zod) · XSS prevention · CSRF tokens · No secrets in bundle
-
-LAYER 2 — EDGE / MIDDLEWARE
-  JWT verification · Rate limiting · Path guards · Request size limits · CORS
-
-LAYER 3 — APPLICATION / API
-  Server-side role resolution · Input sanitization · Business rule validation
-  Output encoding · Audit logging
-
-LAYER 4 — DATABASE (RLS — FINAL BOUNDARY)
-  Generated policies · FK constraints · Check constraints · Unique constraints
-
-LAYER 5 — INFRASTRUCTURE
-  managed hosting provider DDoS/WAF/TLS · Supabase SSL · AES-256 at rest · Automated backups
-```
-
-### 15.5 Field-Level PII Encryption (AES-256-GCM)
-
-| Column | Sensitivity | Key |
-| --- | --- | --- |
-| `profiles.phone_number` | Confidential PII | KMS_PII_KEY |
-| `profiles.tax_id` / SSN | Restricted Financial | KMS_FIN_KEY |
-| `resumes.raw_text_content` | Confidential | KMS_PII_KEY |
-| `billing_events.payload` | PCI-adjacent | KMS_FIN_KEY |
-| `user_settings.byo_ai_key` | Restricted | KMS_PII_KEY |
-
-Open: the table omits salary reports (F-86), interview recordings (BR-170), identity verifications (§14.5), date of birth for the age gate (F-01) and the EEOC accommodation field (§15.9.2). `byo_ai_key` is a credential, not PII. `tax_id`/SSN sits on `profiles` although only payouts (HDN-023) need it.
-
-### 15.6 Security Headers
-
-| Header | Value |
-| --- | --- |
-| Strict-Transport-Security | `max-age=63072000; includeSubDomains; preload` |
-| Content-Security-Policy | `default-src 'self'; script-src 'self' 'wasm-unsafe-eval' [CDN]; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' wss://*.supabase.co; frame-src 'self' https://www.youtube.com https://player.vimeo.com [approved media]; frame-ancestors 'none'; base-uri 'self'; form-action 'self'` |
-| X-Content-Type-Options | `nosniff` |
-| Referrer-Policy | `strict-origin-when-cross-origin` |
-| Permissions-Policy | `camera=(), geolocation=(), microphone=(), payment=()` |
-| Cross-Origin-Opener-Policy | `same-origin` |
-| Cross-Origin-Resource-Policy | `same-site` |
-
-`camera=()` and `microphone=()` also disable these for the app's own origin, which conflicts with features that need them (§19.1 capability detection; interview platform, §10.31, and HDN-027). Routes that use capture would need it enabled for `self` on those routes only; the exact policy is open (owner decision). Two constraints bound it. (1) In the Vite SPA (§12.2) a response header applies to the whole document and cannot differ by client-side route, so per-route enablement needs the interview room to load as its own document. (2) The F-88 meeting embed (step 3) also needs the provider's origin in `frame-src` and in the Permissions-Policy allowlist, with a matching iframe `allow` attribute; the CSP above lists neither. The target security design proposes deny-by-default with per-feature enablement and HSTS `preload` only after review ([`SECURITY_ARCHITECTURE.md`](archive/target-blueprint/14_SECURITY_PRIVACY_COMPLIANCE.md#security-architecture), Under Review).
-
-### 15.7 Hardening Controls (HDN-001..HDN-032)
-
-Measured: 28 rows are listed (HDN-001..HDN-028); HDN-029..HDN-032 are counted in §24.8.1 (locked at 32) but not defined in this file or in any reference document on this branch (searched 2026-11-22); their text needs the owner.
-
-| ID | Control |
-| --- | --- |
-| HDN-001 | DB-enforced authorization (RLS final) |
-| HDN-002 | Service-role confinement (server-only) |
-| HDN-003 | Object-level OS checks |
-| HDN-004 | SSRF guard (allow-listed hosts/schemes) |
-| HDN-005 | Webhook hardening (signature + replay window + idempotency) |
-| HDN-006 | Upload safety (MIME sniff + AV + private buckets) |
-| HDN-007 | Prompt-injection & PII-leak defense |
-| HDN-008 | Authentication hardening (rate limits, lockout, jti denylist) |
-| HDN-009 | Tamper-evident audit (append-only hash-chained) |
-| HDN-010 | Non-leaky errors (generic + correlation id) |
-| HDN-011 | Supply-chain hygiene (pinned deps, CVE scan, SBOM) |
-| HDN-012 | Delegated-token care |
-| HDN-013 | Insider-abuse detection |
-| HDN-014 | Crypto & key management |
-| HDN-015 | Least-privilege automation |
-| HDN-016 | Data-subject rights end-to-end |
-| HDN-017 | Media embed & SSRF guardrails |
-| HDN-018 | Institutional tenant boundary enforcement |
-| HDN-019 | Consent-gated disclosure |
-| HDN-020 | Quiz/answer confidentiality (keys encrypted) |
-| HDN-021 | Contest integrity (server clock + sandbox + AST) |
-| HDN-022 | Payment/commerce hardening (price re-validation + coupon atomicity + refund dual-control) |
-| HDN-023 | Instructor payout security (KYC + append-only + dual approval) |
-| HDN-024 | Peer-review fairness (double-blind + rubric-bound) |
-| HDN-025 | Skills graph write protection (admin-only; audit-logged) |
-| HDN-026 | Salary data anonymization and small-cell suppression enforced at query/policy layer; one policy parameter `min_cohort_k`, default k ≥ 10 for public and sensitive cells (stricter feature values may override; lower values need an owner and counsel decision — V61-04) |
-| HDN-027 | Interview recording dual-consent (block if not recorded) |
-| HDN-028 | Post-hire data consent (employer + candidate both opt-in) |
 
 ### 15.8 Vulnerability SLAs
 
@@ -4313,7 +2391,7 @@ Measured: 28 rows are listed (HDN-001..HDN-028); HDN-029..HDN-032 are counted in
 | SEV-3 Medium | <14d |
 | SEV-4 Low | Next release |
 
-SEV-1..SEV-4 grade vulnerabilities; operational alerts use P0–P3 (§20.5).
+SEV-1..SEV-4 grade vulnerabilities; the P0 to P3 levels of the old alert plan are a different scale and are not used; alerts are in [OPERATIONS §4](quality/OPERATIONS.md).
 
 > v6.1 amendment: see Appendix E, item V61-26 (target remediation hypotheses differ; both sets are kept, neither is ratified).
 
@@ -4340,7 +2418,7 @@ SEV-1..SEV-4 grade vulnerabilities; operational alerts use P0–P3 (§20.5).
 | 33 | Breach notification | 72-hour notification |
 | 35 | DPIA | Required before launch |
 
-Erasure clocks: a 30-day cancel window and a 30-day completion deadline cannot both hold from the same start. [ADR-024](engineering/DECISIONS.md) (2026-11-26) therefore set a 14-day cancel window with completion within 30 days of the request (DOR-017, §24.7); the target had proposed a 7-day cooling-off (V61-07, not adopted). The target's opaque `subject_ref` erasure design (V61-19) is also Proposed. Until it is decided, erasure conflicts with HDN-009: audit rows that carry a person's id cannot be anonymized in place without breaking the hash chain. Backups and PITR (§22.4) also keep erased data; their retention, and re-applying completed erasures after a restore, are not specified (open, DOR-017).
+Erasure clocks: a 30-day cancel window and a 30-day completion deadline cannot both hold from the same start. [ADR-024](engineering/DECISIONS.md) (2026-11-26) therefore set a 14-day cancel window with completion within 30 days of the request (DOR-017, §24.7); the target had proposed a 7-day cooling-off (V61-07, not adopted). The target's opaque `subject_ref` erasure design (V61-19) is also Proposed. Until it is decided, erasure conflicts with HDN-009: audit rows that carry a person's id cannot be anonymized in place without breaking the hash chain. Backups also keep erased data; they are kept 14 days (nightly) and 8 weeks (weekly) (ADR-025). Whether that fits the 30-day promise is for counsel, and repeating erasures after a restore is GAP-304.
 
 #### 15.9.2 Other Frameworks
 
@@ -4348,37 +2426,9 @@ Erasure clocks: a 30-day cancel window and a 30-day completion deadline cannot b
 - **CCPA/CPRA:** Right to know, right to delete, no sale of personal data, non-discrimination
 - **FERPA:** Protected educational records · explicit opt-in showcase consent · perpetual inspection + revocation right
 
-#### 15.9.3 Data Residency
-
-- Primary: US-East (Supabase + managed hosting provider)
-- EU sovereign partition (SSOT Ph3 target): PII and resume embeddings tagged `data_residency_region='EU'`
-- AI egress enforcement: EU tenancies route to EU LLM endpoints only; no EU endpoint → heuristic fallback
-- Cross-border: EU-US DPF + SCCs
-
-> v6.1 amendment: see Appendix E, items V61-27 (region, vendor and DR scope undecided in the target) and V61-14 (Supabase read as one candidate host).
-
-#### 15.9.4 FERPA Severance Pattern (Logical Anonymization)
-
-On graduation transition:
-
-1. `student_consent_records` rows rewritten to anonymized form (hash student id, `status='severed'`)
-2. Relational links retained so `xp_transactions`/`certificates` remain intact and verifiable
-3. **Never hard-delete rows referenced by aggregates**
-4. Preserves audit trail + verified signals while severing PII linkage
-
-Graduation severance is a disposition distinct from account erasure (§15.9.1, three clocks). It anonymizes rather than deletes because the rows are referenced by aggregates and verified signals.
-
-> v6.1 amendment: see Appendix E, items V61-07, V61-19 and V61-27 (the target replaces in-place anonymization with an opaque `subject_ref` for erasure and keeps graduation severance as a separate disposition; Proposed).
-
 #### 15.9.5 DSR Queue (DSR-001..012)
 
-Access and portability (30d) · erasure (completion deadline 30d from request; cancel window of 14 days and deactivation purge are separate clocks, §15.9.1, [ADR-024](engineering/DECISIONS.md)) · rectification (30d) · restriction/objection (30d) · consent capture + versioning (immediate) · lawful-basis registry · data residency routing · sub-processor register · breach detection · privacy-by-design reviews · retention + secure disposal · immutable audit. No job kind in §13.6–§13.7 executes an erasure at the end of the cancel window. [ADR-044](engineering/DECISIONS.md) (2026-12-02) settles this for the product as built: an hourly sweep inside the API, not a queued job, carries out due erasures and purges expired password-reset records and unconfirmed imports. Retention for audit logs, moderation records, billing events and backups is still open (owner)
-
-#### 15.9.6 Privacy implementation detail
-
-This file specifies no privacy implementation detail beyond §15.9.1–§15.9.5. The target privacy and data-lifecycle design is [`PRIVACY_AND_DATA_LIFECYCLE_DESIGN.md`](archive/target-blueprint/14_SECURITY_PRIVACY_COMPLIANCE.md#privacy--data-lifecycle-design) (Under Review; not ratified).
-
----
+Access and portability (30d) · erasure (completion deadline 30d from request; cancel window of 14 days and deactivation purge are separate clocks, §15.9.1, [ADR-024](engineering/DECISIONS.md)) · rectification (30d) · restriction/objection (30d) · consent capture + versioning (immediate) · lawful-basis registry · data residency routing · sub-processor register · breach detection · privacy-by-design reviews · retention + secure disposal · immutable audit. No job kind in §13.6–§13.7 executes an erasure at the end of the cancel window. [ADR-044](engineering/DECISIONS.md) (2026-12-02) settles this for the product as built: an hourly sweep inside the API, not a queued job, carries out due erasures and purges expired password-reset records and unconfirmed imports. Retention for audit logs, moderation records and billing events is still open (owner); for backups see §15.9.1
 
 ### 15.10 AI Safety
 
@@ -4421,20 +2471,11 @@ Restored for display only.
 
 #### 15.10.5 Confidence Gates
 
-| Confidence | Behavior |
-| --- | --- |
-| <0.5 | Suppress |
-| 0.5–0.7 | Show with disclaimer |
-| ≥0.7 | Show with evidence |
-| ≥0.85 (SSOT Ph3) | Auto-apply non-consequential only |
-
-These fixed thresholds contradict BR-065 and BR-066 (§10.19), which assume no universal confidence threshold. [ADR-029](engineering/DECISIONS.md) (2026-11-26) decided for the rules: each AI feature is gated by its own evaluation, and an output that fails its gate is suppressed or falls back to a person or a non-AI result. Read this table as superseded, not as a requirement. Whether anything may be applied automatically stays bound by the Human Gate Rule (§15.10.1).
+Replaced by [ADR-029](engineering/DECISIONS.md): each AI feature has its own test set, and an output that fails it is not shown. The fixed percentages that stood here are not a requirement.
 
 #### 15.10.6 AI Evidence Layer (AIE-001..009)
 
 Every suggestion persists: rationale · source_objects (handles) · calibrated confidence · detected assumptions · supporting evidence · redactions applied · model/version + prompt hash.
-
----
 
 ---
 
@@ -4567,17 +2608,7 @@ Detect installability, push/notifications, camera/microphone, sharing, filesyste
 
 ### 19.2 Per-feature offline contract
 
-```text
-READ_OFFLINE?
-WRITE_OFFLINE?
-QUEUE?
-SYNC_STRATEGY?
-CONFLICT_STRATEGY?
-SERVER_REQUIRED?
-SENSITIVE_DATA?
-```
-
-The service worker/cache is never the business source of truth. Sensitive assessments, authoritative submissions, payments, and privileged actions use server authority. No feature in this file fills in the contract above, so which actions may be read, written or queued offline is undefined (open); Appendix D M-42 (queued posts, messages, form submissions and comments) and the local drafts of F-04 and M-24 are subject to this rule. Installability, service-worker updates, push permission and clearing local data on logout are not specified (open).
+The service worker and its cache are never the source of truth. Assessments, submissions, payments and privileged actions need the server. What each screen does without a connection is in [UI_UX_DESIGN_SYSTEM §7](experience/UI_UX_DESIGN_SYSTEM.md#7-screen-states).
 
 ### 19.3 Sync
 
@@ -4587,278 +2618,19 @@ Use operation IDs, entity versions, device context, timestamps, mutation type, a
 
 ## 20. Performance, Reliability & Observability
 
-Design for 10, 100, 1K, 10K, 100K, and 1M+ users by identifying the trigger for architecture evolution rather than overbuilding from day one.
-
-### 20.1 Reliability
-
-Every retry is bounded and idempotent. Integrations define timeouts, retry policy, circuit behavior, outage handling, and reconciliation. Major workflows degrade gracefully when a dependency fails.
-
-Open (owner decision): this file does not define health-check semantics (liveness versus readiness, and which dependencies a readiness check must reach), graceful shutdown (stop accepting work, drain in-flight work, and a deadline set against the container grace period and the longest bounded dependency timeout, CON-008), process topology (one writer or several stateless instances), the connection-pooler mode that topology allows, or where rate-limit and lockout counters (HDN-008, DOR-007) are kept across restarts and instances. Target proposals: BE-01 §19, FM-12 and FM-25 (Proposed). See Part VIII, SSOT-AMD-09, AMD-13 and AMD-14.
-
-Settled since for the product as built: `/ready` checks the database and `/health` is liveness only (SSOT-AMD-13), both processes stop gracefully within a deadline (SSOT-AMD-14; [ARCHITECTURE.md §21](ARCHITECTURE.md#21-observability-and-operations)), and exactly one API instance runs until core reads move to SQL ([ADR-017 and ADR-025](engineering/DECISIONS.md)). Where the limiter counters are kept is still open.
-
-### 20.2 Observability
-
-```text
-REQUEST → USER → TENANT / PURPOSE → FEATURE → API → DB / QUEUE → PROVIDER → RESULT
-```
-
-Provide structured logs, correlation IDs, metrics, traces, audit events, health checks, SLOs/SLIs, alerts, dashboards, runbooks, and incident recovery. Unknown telemetry is not silently treated as healthy.
-
-### 20.3 Trace Propagation
-
-```
-Client → Edge middleware (inject/validate x-request-id UUIDv4)
-      → Fastify API handler (structured log; §12.18)
-      → PostgreSQL (SET LOCAL app.request_id; captured in audit_logs)
-      → AI SDK (metadata: {request_id}; captured in ai_audit_log)
-      → Stripe (client_reference_id)
-      → Response header + Sentry context
-```
-
-### 20.4 Monitoring Triad
-
-| Realm | Tool | Alert On |
-| --- | --- | --- |
-| Errors | Sentry | 5+ in 5 min |
-| Web Vitals | managed hosting provider Analytics | Budget regression |
-| Database | Supabase Dashboard | Query >1s; RLS spikes; connections >80% |
-| Realtime | Supabase Realtime metrics | Latency >2s |
-| AI | `ai_audit_log` | Error >5%; acceptance <30% |
-| Stripe | Stripe dashboard | Webhook error >2% |
-| Business | PostHog | Funnel regression >10% WoW |
-| Availability | Uptime monitor | 3 consecutive failures |
-
-The tools are SSOT intent. For the pilot, [ADR-030](engineering/DECISIONS.md) (2026-11-27) picks UptimeRobot for availability, no third-party analytics (so no PostHog), and Sentry only later and switched on by the owner; logs and metrics stay on the host.
-
-### 20.5 Alert Severity
-
-| Severity | Response | Escalation |
-| --- | --- | --- |
-| P0 Critical | 10 min | Phone + Slack + email |
-| P1 High | 30 min | Slack + email |
-| P2 Medium | 4h | Ticket |
-| P3 Low | 1 business day | Ticket |
-
-### 20.6 Dashboards
-
-- **Platform Health** (availability, latency, error rates, queue depths, health score)
-- **Business Health** (WAU, conversions, funnel, MRR)
-- **AI Health** (requests, latencies, acceptance, cost)
-- **Security Health** (auth events, RLS denials, threat detections)
-- **Learning Ecosystem Health** (course enrollments, completions, revenue)
-- **UGC Health** (posts, moderation queue, SLA)
-- **Institutional Health** (tenant activity, seat utilization, renewal)
-
----
-
-### 20.7 Performance detail
-
-§20.8–§20.11 carry the performance detail.
-
-> v6.1 amendment: see Appendix E, item V61-26 (target latency and bundle hypotheses differ; both sets are kept, neither is ratified).
-
-### 20.8 Core Web Vitals
-
-LCP <2.5s mobile / <2.0s desktop · INP <200ms · CLS <0.1 · TTFB <800ms · FCP <1.8s / <1.5s
-
-The percentile and the measurement source (field data or a named lab profile) are not stated here or in §20.9, so these targets cannot be tested as written. The reference SLO document proposes field p75 and the lab profile RMP-1 (Proposed). Open (owner decision).
-
-### 20.9 Per-Route Budgets
-
-| Route Class | LCP | JS | CLS | INP |
-| --- | --- | --- | --- | --- |
-| Marketing | ≤1.8s | ≤120KB | ≤0.05 | ≤200ms |
-| Search/marketplace | ≤2.0s | ≤200KB | ≤0.1 | ≤200ms |
-| Dashboard/ATS | ≤2.5s | ≤250KB | ≤0.1 | ≤200ms |
-| LMS player | ≤3.0s | ≤300KB | ≤0.1 | ≤300ms |
-| Challenge arena | ≤3.0s | ≤400KB | ≤0.1 | ≤300ms |
-| Messaging | ≤2.0s | ≤220KB | ≤0.1 | ≤200ms |
-| Admin/reporting | ≤3.5s | ≤350KB | ≤0.1 | ≤300ms |
-| Profile/portfolio | ≤2.0s | ≤180KB | ≤0.1 | ≤200ms |
-| Course builder | ≤3.5s | ≤400KB | ≤0.1 | ≤300ms |
-| Institutional analytics | ≤3.5s | ≤350KB | ≤0.1 | ≤300ms |
-| Feed first page | ≤2.5s | ≤220KB | ≤0.1 | ≤300ms |
-
-Conflict to resolve (owner decision): several route budgets exceed the §20.8 targets (LCP up to 3.5s against <2.5s mobile; INP ≤300ms against <200ms), and JS budgets above 200KB conflict with the §20.10 anti-pattern "Route bundles >200KB gzipped". Until decided, neither value replaces the other. The JS column also does not say whether its sizes are compressed, or whether they cover the route chunk alone or the shell plus the route; §20.10 and M-100 say gzipped. The reference SLO document measures compressed critical-path bytes and leaves the budget open (SLO-19, OPEN-15; Proposed).
-
-### 20.10 Forbidden Anti-Patterns
-
-- Route bundles >200KB gzipped
-- N+1 queries
-- Client-side fetching for SSR pages (the Amendment A.1 stack is a client-rendered Vite PWA with no server-side rendering; prerendering public pages is the target proposal ADR-T24, Proposed)
-- Unbounded client lists
-- Synchronous heavy render operations
-- Missing cache headers
-
-### 20.11 Performance Hot-Paths (PERF-001..PERF-013)
-
-List endpoints p95 <200ms · search p95 <300ms · detail LCP <2.5s · dashboard aggregates p95 <400ms · bounded Realtime subscriptions · zero N+1 · bundle budgets · long tasks never block request path · media lazy + transformed + sized · background jobs batched/idempotent · UnifiedPlayer lazy init, single active instance · institutional drill-down p95 <400ms via rollups · discovery surfaces p95 <300ms via rollups (ISR does not exist in the Amendment A.1 client-rendered Vite PWA; how public discovery pages are rendered is open)
-
-Conflict (owner decision): some feature acceptance criteria set looser values for the same kind of path: F-92 search p95 <500ms against search p95 <300ms here; F-102 dashboard p95 <800ms against dashboard aggregates p95 <400ms; F-121 path, F-125 discovery and F-145 recommendation p95 <500ms against discovery surfaces p95 <300ms. This file states no precedence between §20.11 and a feature's own criteria; until decided, both values stand.
-
----
+How the system is run, watched and recovered is in [OPERATIONS](quality/OPERATIONS.md) §2 to §6, and how it is observed in [ARCHITECTURE §21](ARCHITECTURE.md#21-observability-and-operations). The speed and size targets that stood here (§20.7 to §20.11) were never approved. No service target is in force; `tests/e2e/performance.spec.ts` only stops large steps backwards.
 
 ---
 
 ## 21. Testing, Accessibility & Quality Engineering
 
-### 21.1 Test layers
-
-```text
-UNIT → COMPONENT → INTEGRATION → API/CONTRACT → E2E → SECURITY → ACCESSIBILITY → PERFORMANCE → DATA INTEGRITY → REGRESSION → FAILURE/RECOVERY
-```
-
-### 21.2 Completion evidence
-
-A feature is complete only when behavior, permissions, data integrity, security/privacy, accessibility, observability, analytics, recovery, tests, and acceptance criteria all pass.
-
-Measured: §9 specifies 46 of the 173 features; 26 of those give a one-line Acceptance list, and only 5 (F-01, F-04, F-12, F-84, F-96) give test requirements. Several criteria state no observable pass condition (for example F-84 "relevant results for common typos", F-145 "Diversity injection active", F-150 and F-159 "no gaming vectors", F-94 "zero resume fraud", F-13 "PDF renders correctly"). Until a criterion names an observable result and a threshold, it cannot serve as completion evidence. Open (owner decision).
-
-### 21.3 Accessibility gate
-
-WCAG 2.2 AA is a release requirement. Verify keyboard navigation, visible focus, semantic structure, labels/errors, contrast, touch targets, zoom/reflow, reduced motion, captions/transcripts, accessible charts/timers/editors/dialogs, and alternatives to gesture-only interactions.
-
-### 21.4 WCAG 2.2 AA Conformance (Release Gate)
-
-| Principle | Requirements |
-| --- | --- |
-| Perceivable | Text alternatives; color never sole indicator; contrast ≥4.5:1 text, ≥3:1 large/UI |
-| Operable | Full keyboard; no traps; skip nav; visible focus |
-| Understandable | Language declared; consistent nav; input assistance; error identification |
-| Robust | Valid HTML; name/role/value on custom components; status messages |
-
-### 21.5 WCAG 2.2 Forward-Alignment Targets
-
-- 2.4.11 Focus Not Obscured
-- 2.4.13 Focus Appearance (≥2px, 3:1)
-- 2.5.7 Dragging Movements (single-pointer alternative)
-- 2.5.8 Target Size (24×24px min)
-- 3.2.6 Consistent Help
-- 3.3.7 Redundant Entry
-- 3.3.8 Accessible Authentication (password-manager fill; pasteable TOTP)
-
-Conflict (owner decision): under the WCAG 2.2 AA release gate (§21.4), 2.4.11, 2.5.7, 2.5.8, 3.2.6, 3.3.7 and 3.3.8 are Level A or AA criteria, so listing them as forward targets conflicts with the gate; only 2.4.13 Focus Appearance (Level AAA) is clearly a target. Until decided, the list above is unchanged. BR-204, §21.3 and Appendix A D-21 already make WCAG 2.2 AA mandatory at release, which would place the six Level A and AA criteria inside the gate and leave only 2.4.13 as a forward target; the owner has not confirmed this reading.
-
-### 21.6 Accessibility Evidence (A11Y-001..010)
-
-Per-route conformance matrix · CI axe 0 critical/serious · manual SR testing on critical journeys · keyboard-only operability · focus management evidence · contrast + target-size audit · accessible auth evidence · reduced-motion tests · DoD/regression inclusion · published statement/VPAT
-
-### 21.7 Added Accessibility Requirements
-
-- Quiz timers announce remaining time and support extended-time accommodations
-- Contest leaderboards expose a data-table alternative
-- Media player keyboard-operable with caption toggle
-- Feed infinite scroll has a "load more" non-scroll alternative
-- Drag-drop curriculum builder has a mandatory keyboard reorder path
-
----
+Tests and what counts as proof are in [TESTING](quality/TESTING.md) and in the "Definition of done" of [AGENTS.md](../AGENTS.md). Accessibility is in [UI_UX_DESIGN_SYSTEM §8](experience/UI_UX_DESIGN_SYSTEM.md#8-accessibility); WCAG 2.2 AA is the release gate.
 
 ---
 
 ## 22. Deployment, Disaster Recovery & Release Operations
 
-The project begins with managed infrastructure and reproducible environments. No deployment artifact is considered production-ready until security, tests, migrations, observability, rollback, backup/restore, and operational ownership are proven.
-
-### 22.1 Environments
-
-| Env | Purpose | Data | Secrets |
-| --- | --- | --- | --- |
-| local | Developer loop | Seeded synthetic | `.env.local`; anon key only |
-| CI | Automated gates V0–V4 | Ephemeral Postgres + fixtures | CI-scoped |
-| staging | Pre-production verification/UAT | Anonymized/synthetic at scale | Vault staging |
-| prod | Live | Real | Vault production scope with rotation |
-
-The CI gates V0–V4 named in the table above are not defined in this file.
-
-### 22.2 CI/CD Pipeline
-
-```
-Code Push
-  → Lint + Type Check
-  → Unit Tests
-  → Build
-  → Preview Deploy (managed hosting provider PR)
-  → E2E Tests (critical journeys)
-  → Migration Round-Trip
-  → RLS Fuzzing
-  → QA Sign-Off (staging)
-  → Production Deploy
-```
-
-Open (owner decision): the pipeline is strictly sequential, so a failure in its first step stops every later gate, and the lint scope (source only, or also documentation) is not stated. The supply-chain scan (HDN-011), the CI axe gate (A11Y-002) and the bundle budgets (§20.9–§20.10) are required elsewhere but have no stage here, and Migration Round-Trip runs after the preview deploy and E2E that need a migrated database. See Part VIII, A10-001.
-
-### 22.3 Progressive Rollout
-
-| Stage | % | Window | Validation |
-| --- | --- | --- | --- |
-| Canary | 5% | 24h | Error rate + CWV within budget |
-| Beta | 25% | 72h | Business metrics stable |
-| Wide | 50% | 72h | All external SLAs met |
-| GA | 100% | Locked | Flag remains as kill switch |
-
-**Automated rollback:** p95 degrades >20% or 5xx >0.1% → traffic to previous stable within 15s.
-
-Open (owner decision): if the percentages split traffic between deployments rather than feature-flag cohorts (the GA row's kill switch suggests flags), a rollout with automated rollback needs at least two application versions serving the same database at once, which requires more than one instance and backward-compatible (expand/contract) migrations; neither is stated in this file (see §20.1).
-
-> v6.1 amendment: see Appendix E, item V61-26 (target proposes a statistical canary; not ratified).
-
-### 22.4 Backup & DR
-
-| Data | Mechanism | Frequency | RPO | RTO |
-| --- | --- | --- | --- | --- |
-| PostgreSQL | Supabase automated + PITR | Daily + 15-min WAL | ≤15m | ≤2h |
-| Storage | Managed with retention | Continuous | Near-zero | ≤4h |
-| Auth | Included in DB backup | Daily | ≤24h | ≤2h |
-| managed hosting provider deployment | Reproducible from git | Per deploy | n/a | ≤15m |
-| Env vars | `.env.example` + dashboard | As changed | n/a | ≤1h |
-
-Conflict (owner decision): the Auth row is "included in DB backup" yet states a daily frequency and RPO ≤24h, while the PostgreSQL row gives 15-minute WAL and RPO ≤15m; both cannot hold for data in the same database. The Env vars row recovers from `.env.example` and a dashboard, but `.env.example` holds no secret values and §22.1 keeps secrets in a vault; the recovery source for secrets is not stated. Until decided, the rows are unchanged.
-
-> v6.1 amendment: see Appendix E, items V61-14 (Supabase read as one candidate host), V61-26 (target RPO/RTO hypotheses) and V61-27 (DR scope undecided). None is ratified.
-
-### 22.5 Recovery Testing
-
-- Quarterly DB restore to staging
-- Quarterly PITR record recovery
-- Quarterly rollback drill (<15m)
-- Semi-annual secrets rotation drill
-- Annual full DR simulation
-
-For staging and the pilot, [ADR-025](engineering/DECISIONS.md) (2026-11-26) chose a nightly database dump and a monthly restore drill on the Oracle host. [OPERATIONS.md §5](quality/OPERATIONS.md#5-backupsdr) gives that setup an RPO of 24 hours and an RTO of 4 hours, which does not meet the ≤15m and ≤2h in §22.4. The §22.4 values therefore stay production intent, and choosing the production values is open (owner).
-
-Open (owner decision; enhancement): no drill or step reconciles external systems (payments, email, media providers) whose state is newer than a restored database.
-
-### 22.6 Go-Live Gates (PROD-001..PROD-024)
-
-Measured: VER-002, VER-006, VER-008, VER-010, VER-013, VER-017 and VER-023 are cited as evidence below, but no VER- row is defined in this file (§24.8.1 locks VER at 27; V61-06). Until their texts are recovered or written, PROD-003, PROD-008, PROD-009, PROD-011, PROD-013, PROD-019 and PROD-021 have no stated pass condition.
-
-| ID | Gate | Evidence |
-| --- | --- | --- |
-| PROD-001 | Code freeze & change control | Freeze record + manifest |
-| PROD-002 | CI fully green | CI run link |
-| PROD-003 | Migrations applied & reversible | VER-002 |
-| PROD-004 | Secrets provisioned & rotatable | Secret manifest + rotation test |
-| PROD-005 | Observability live | Dashboard + alert test |
-| PROD-006 | Runbooks & on-call | Drill log |
-| PROD-007 | Backup verified | Restore report |
-| PROD-008 | DR targets proven | VER-010 |
-| PROD-009 | Load headroom | VER-006 at 2× |
-| PROD-010 | Security sign-off | Pen-test letter |
-| PROD-011 | Accessibility sign-off | VER-008 |
-| PROD-012 | Privacy/compliance sign-off | DPA + retention + erasure (three clocks, §15.9.1; cancel window decided in [ADR-024](engineering/DECISIONS.md)) + EEOC + FERPA legal review |
-| PROD-013 | Billing verified | VER-013 |
-| PROD-014 | Flags default-safe | Flag registry audit |
-| PROD-015 | Rollback/canary plan | Rehearsed |
-| PROD-016 | Incident response | IR plan + drill |
-| PROD-017 | Cost guardrails | Budget alerts + kill switches |
-| PROD-018 | Post-launch verification | Hypercare plan |
-| PROD-019 | Institutional tenant isolation | VER-017 |
-| PROD-020 | Media provider allowlist verified | CSP scan + config review |
-| PROD-021 | Course commerce production proof | SSOT GAP-021 cutover + VER-023 + refund drill + coupon abuse suite |
-| PROD-022 | UGC moderation live | SLA dashboard |
-| PROD-023 | Contest infra load-proven | Load test report |
-| PROD-024 | Migration engine privacy-proven | Privacy scan + TTL purge proof |
+Environments, backup, recovery and the launch list are in [OPERATIONS](quality/OPERATIONS.md) and [deploy/oracle](../deploy/oracle/README.md), and the pipeline in [TESTING §10](quality/TESTING.md). The 24 go-live gates PROD-001 to PROD-024 (§22.6) are in the [history copy](history/consolidated-2026-12/SSOT_MOVED_SECTIONS.md#from-ssotmd-id-lists-2026-12-23); the launch list replaced them. The recovery targets here (15 minutes, 2 hours) were replaced by ADR-025 (24 hours, 4 hours).
 
 ---
 
@@ -4868,78 +2640,25 @@ Measured: VER-002, VER-006, VER-008, VER-010, VER-013, VER-017 and VER-023 are c
 
 ## 23. Implementation Roadmap & Dependency-Aware Build Order
 
-> v6.1 amendment: see Appendix E, items V61-01 and V61-29
-
-A partial application implementation is present in this repository. `ARCHITECTURE.md` documents the inspected implementation boundaries and known limitations; Part VIII and `docs/reports/FEATURE_STATUS_2026-10-21.md` are dated snapshots, not live status registers; per-feature status is in `docs/registries/FEATURE_REGISTRY.md`. This roadmap describes intended capability scope and is one of several roadmaps with different purposes: see [which roadmap to use](INDEX.md#which-roadmap-to-use). Treat an individual capability as **Planned / not yet evidenced** unless current source and relevant tests support that specific capability.
-
-**Phase scale.** Unless a sentence names another scale, "Ph0–Ph10" and "Phase n" in Part VII mean the **SSOT capability phases** of §23.1. They are not the IP founder execution phases 0–10 or the RDM delivery phases Ph0–Ph4 of the target roadmap; matching numbers across scales do not mean the same scope (V61-02; [`PHASE_GATE_GOVERNANCE_CROSSWALK.md`](archive/target-blueprint/28_TRACEABILITY_AND_COVERAGE_PART4.md#phase_gate_governance_crosswalkmd)).
-
-The roadmap is capability-driven; phases can shift when dependencies or validated business priorities change, but no phase may bypass foundational security, authorization, data integrity, or testing controls.
+[PRD §8](product/PRD.md#8-ga-scope) is the only product roadmap. The phases below are old planning labels. They are kept because the "Phase" column of the feature registry uses them, and they do not give a release order.
 
 ### 23.1 Phases (0–10)
 
-> v6.1 amendment: see Appendix E, items V61-02, V61-03, V61-14, V61-20 and V61-21
+| Phase | Title |
+| --- | --- |
+| Ph0 | Foundation |
+| Ph1 | Candidate core and skills graph foundation |
+| Ph2 | Marketplace, media, social v1, skill evidence, career readiness |
+| Ph3 | Recruiter suite, institutions, career intelligence |
+| Ph4 | AI copilot, media expansion, learning impact, career transition |
+| Ph5 | Trust and scale, peer learning |
+| Ph6 | Enterprise expansion |
+| Ph7 | Learning marketplace, expert network |
+| Ph8 | Social parity, verification depth |
+| Ph9 | Insights and assessment |
+| Ph10 | Decision-gated and future |
 
-Scale: SSOT capability phases Ph0–Ph10. The canonical GA loop is Amendment B (Goal → Gap → Learn → Practice → Prove → Verify → Discover → Match → Apply → Interview → Outcome → New Evidence); the Ph1 exit loop below is a view of it, not a competing definition (V61-03). "Supabase setup" in Ph0 names one candidate host (V61-14). Where a scope cell below names a capability whose §7 `Phase` differs (for example messaging in Ph3, F-10 is Ph0; licence pools in Ph3, F-41 is Ph6; communities, pages and events in Ph3, F-55–F-57 are Ph8; F-111 in Ph5, §7 Ph8; proctoring in Ph6, F-45 is Ph10), the §7 phase governs (§7 authority note); reconciling the cells is open (OPEN-LGA-05).
-
-| SSOT phase | Title | Scope | Exit Criteria |
-| --- | --- | --- | --- |
-| **Ph0** | Foundation | Supabase setup, React/Vite skeleton (ADR-012 structure), Aura tokens, auth, RLS baseline, CI/CD, test harness | Registration + login working; RLS verified allow+deny; CI green |
-| **Ph1** | Candidate Core + Skills Graph Foundation | Profile + resume + portfolio, courses, challenge arena, XP + levels, profile depth, **F-84 Skills Graph foundation**, Migration Center v1 | Candidate completes Learn→Prove→Showcase loop (a view of the Amendment B loop); skills graph operational; migration import idempotent |
-| **Ph2** | Marketplace + Media + Social v1 + Skill Evidence + Career Readiness | Job posting/search, application pipeline, media engine foundations, course builder, social graph + feed v1, extension, command search, **F-96 Skill Evidence**, **F-91 Career Readiness** | Recruiter posts → candidate applies → recruiter processes; mixed-media course publishes; credentials issued; readiness scores computed |
-| **Ph3** | Recruiter Suite + Institutional + Career Intelligence | Scorecards, interviews, messaging, offers, org admin, institutional tenancy/hierarchy, bulk import, license pools, batches, branded certificates, graduation flywheel, communities, pages, events, assignments, programs, instructor console, **F-85 Career Graph**, **F-86 Salary Intel**, **F-88 Interview Platform**, **F-92 Advanced Recruiter Search**, **F-94 Work History**, **F-102 HM Portal**, **F-103 Comparison**, **F-104 Custom Assessment**, **F-115 Exam Platform**, **F-122 App Feedback**, **F-123 Skill Decay** | Full 5-stage hiring pipeline; 5 institutional MVP exits; career intelligence operational |
-| **Ph4** | AI Copilot + Media Expansion + Learning Impact + Career Transition | LLM copilot, AI enrichment, playlists/Vimeo, feed ranking v2, articles, newsletters, recommendations, **F-87 Interview Repo**, **F-90 Mentorship**, **F-93 Video + AI Feedback**, **F-95 Career Transition**, **F-97 Job Market Analytics**, **F-99 AI Coach**, **F-105 Post-Hire Analytics**, **F-114 Learning Impact**, **F-121 Warm Intros**, **F-125 Alumni**, **F-128 Offer Comparison**, **F-142 Referrals** | AI live with confidence thresholds; learning outcomes correlated; career transition planning operational |
-| **Ph5** | Trust & Scale + Peer Learning | Moderation at scale, admin dashboard, analytics, observability hardening, **F-100 Peer Projects**, **F-106 Prerequisites**, **F-107 Live Q&A**, **F-111 Industry Hubs**, **F-155 Adaptive Learning**, **F-156 PDP** | Admin console live; 50k-user load verification; peer learning operational |
-| **Ph6** | Enterprise Expansion | SSO/SAML, public API, webhooks, HRIS/SIS/LMS integrations, enterprise video, white-label, proctoring (F-45), **F-131 Apprenticeship**, **F-132 Scholarship**, **F-137 Spaced Repetition**, **F-138 Study Accountability** | Enterprise contract fulfillment |
-| **Ph7** | Learning Marketplace + Expert Network | Course Studio, categories/discovery, quizzes/exams, assignments/peer review, paths/programs, course community, reviews, course commerce, instructor platform, student analytics, **F-108 Expert Network**, **F-130 Freelance**, **F-133 Volunteer**, **F-139 Local**, **F-140 Affinity** | Full learning marketplace operational |
-| **Ph8** | Social Parity + Verification Depth | Feed, publishing, articles, newsletters, groups, pages, events, recommendations, outreach, profile views, IDV, **F-89 Contribution Verification**, **F-101 Badge Marketplace**, **F-109 Negotiation**, **F-110 Verified Endorsements**, **F-112 Resume Parsing**, **F-113 Recruiter Analytics**, **F-116 Accessibility**, **F-117 Mobile-First**, **F-118 Emerging Skills**, **F-119 DE&I Analytics** | Feed + content + community stack operational; verification depth complete |
-| **Ph9** | Insights & Assessment | Company reviews, salaries, interviews, benefits, contests, certifications, practice sets, admin expansion | Insights + assessment stack operational |
-| **Ph10** | Decision-Gated & Future | Premium Candidate (OD-34), approved enterprise expansion, advanced automation/agents and optional integrations; sponsored content/BD graph remain excluded unless re-admitted | Founder-gated |
-
-### 23.2 Dependency-Aware Build Order
-
-Scale: the labels W0–W10 are read as SSOT capability phases Ph0–Ph10 of §23.1 (Wn = Phn); they are not a separate scale.
-
-```mermaid
-flowchart LR
-    A[W0 Foundation<br/>Auth + RLS + Shell] --> B[W1 Candidate Core<br/>+ Skills Graph F-84]
-    B --> C[W2 Skill Evidence F-96<br/>+ Career Readiness F-91]
-    C --> D[W3 Career Graph F-85<br/>+ Salary F-86 + Interview F-88]
-    D --> E[W3 Advanced Recruiter<br/>F-92 + F-102 + F-103]
-    E --> F[W4 Learning Impact F-114<br/>+ AI Coach F-99]
-    F --> G[W5 Community<br/>+ Peer Learning]
-    G --> H[W6 Enterprise<br/>+ Integrations]
-    H --> I[W7 Learning Marketplace]
-    I --> J[W8 Social Parity<br/>+ Verification Depth]
-    J --> K[W9 Insights + Assessment]
-    K --> L[W10 Decision-Gated]
-```
-
-### 23.3 MVP Exit Criteria (7)
-
-> v6.1 amendment: see Appendix E, items V61-03 and V61-20
-
-Scale: the MVP exit sits on the SSOT capability phases of §23.1; it is not the target Ph1 pilot or GA gate (RDM delivery phases, V61-20). Criterion 1 is a view of the Amendment B GA loop (V61-03), not a separate loop definition.
-
-1. Candidate full loop (a view of Amendment B): enroll → complete course → attempt challenge → earn XP → apply → track
-2. Recruiter full loop: create org → verify → post job → review → shortlist → message → offer
-3. RLS verification suite: 100% of policies tested with allow + deny assertions (application authorization, which §3.2 layers above RLS, has no equivalent route-coverage criterion; open, owner decision)
-4. Accessibility: axe scan 0 critical on all MVP routes (A11Y-002 and F-116 require 0 critical/serious; which applies at MVP is an owner decision)
-5. Performance: Core Web Vitals within budgets on mobile 4G (whether §20.8 or §20.9 applies, and at which percentile, is open; see §20.8 and §20.9)
-6. Reliability: 5 consecutive green staging deploys
-7. Security: external penetration test with 0 critical/high findings
-
-### 23.4 Institutional MVP Exit Criteria (5)
-
-Scale: SSOT capability phases; these are the "5 institutional MVP exits" of the Ph3 row in §23.1.
-
-1. Tenant + departments + batches + ≥500-student bulk import with dry-run preview
-2. License pool purchase + atomic batch assignment (seats never oversold; F-41 is Ph6 and F-16 is Ph5 in §7, so purchase at the Ph3 exit is open — owner decision)
-3. Managed learner completes course + branded certificate with working public verification URL
-4. Seat revoke + reassign exact (progress retained)
-5. Cross-tenant isolation tests pass for all institutional tables
-
----
+The scope and exit criteria of each phase (§23.1), the build order (§23.2) and the criteria for institutions (§23.4) are in Git. The seven exit criteria for a first product (§23.3) are in the [history copy](history/consolidated-2026-12/SSOT_MOVED_SECTIONS.md#from-ssotmd-id-lists-2026-12-23).
 
 ---
 
@@ -4947,94 +2666,21 @@ Scale: SSOT capability phases; these are the "5 institutional MVP exits" of the 
 
 Every material problem follows: **identify → understand → validate → classify → root cause → options → selected solution → implementation → failure/recovery → tests → acceptance criteria**.
 
-### 24.1 Resolved Gaps
-
-> **ID namespace.** The `GAP-` numbers in this section are the SSOT's own product-gap series. `docs/governance/GAP_REGISTER.md` uses the same prefix for audit findings, and 25 IDs (numbers `001` to `014` and `020` to `030`) exist in both with different meanings. Cite these as `SSOT GAP-nnn`; outside this file, a bare `GAP-nnn` means the governance register; inside this file a bare ID is an SSOT gap ([conflict C-23](governance/GOVERNANCE.md#documentation-conflicts-open-2026-10-21)).
-
-> v6.1 amendment: see Appendix E, items V61-06, V61-08 and V61-09
-
-The Class letters (A–R) in §24.1 and §24.2 have no legend in this file. FC, TD and MVD decision texts are not in this file (V61-06): a gap recorded as resolved or closed by one of those ids stays open until its decision text is recovered or re-decided. No price, AI quota, allowance or cap is decided by these rows (V61-09).
-
-| ID | Class | Gap | Disposition |
-| --- | --- | --- | --- |
-| GAP-001 | D, N | Salary-range representation | Recorded as resolved by FC-01, whose text is missing — open |
-| GAP-002 | O | Currency display policy | Recorded as resolved by FC-02, whose text is missing — open |
-| GAP-003 | Q | Course-video hosting | Recorded as closed by TD-01, whose text is missing — open |
-| GAP-004 | Q | Final LLM provider selection | Recorded as resolved by MVD-01, whose text is missing — open |
-| GAP-005 | P | Moderation automation level | Recorded as resolved by FC-13, whose text is missing — open |
-| GAP-006 | N | Leaderboard reset period | Recorded as resolved by FC-10, whose text is missing — open |
-| GAP-007 | O, Q | AI quota & provider paths | Recorded as resolved by FC-03, whose text is missing — open; DOR-019 dual fallback |
-| GAP-008 | R, N | Job-alert retroactivity | Recorded as resolved by FC-14, whose text is missing — open |
-| GAP-009 | Q, K | Calendar/meeting scheduling | DEFERRED · POST-MVP |
-| GAP-010 | Q | Transactional email provider | Recorded as resolved by FC-11, whose text is missing — open; contract is a transactional email provider behind a provider port (V61-08) |
-| GAP-011 | Q | Product-analytics stack | Recorded as resolved by FC-12, whose text is missing — open |
-| GAP-012 | D, F | Storage bucket layout | Recorded as closed by TD-01, whose text is missing — open |
-| GAP-013 | L | Backup cadence & PITR window | Recorded as resolved by FC-15, whose text is missing — open |
-| GAP-014 | O | Free-tier course limits | Recorded as resolved by FC-04, whose text is missing — open |
-| GAP-015 | A | AI scope at MVP | Recorded as resolved by FC-06, whose text is missing — open |
-| GAP-016 | B, N | Candidate:employer ratio target | Recorded as resolved by FC-07, whose text is missing — open |
-| GAP-017 | O | Enterprise contract billing | Recorded as resolved by FC-08, whose text is missing — open |
-| GAP-018 | J, R | First additional languages | Recorded as resolved by FC-09, whose text is missing — open |
-| GAP-019 | A | Gamification intensity | DEFERRED · POST-MVP |
-| GAP-020 | H, C | Sandbox execution limits | Recorded as resolved by FC-16/TD-05, whose text is missing — open |
-| GAP-021 | K | Production checkout | DEFERRED · POST-MVP (with cutover criteria) |
-| GAP-022 | Q | Provider abstraction runtime contract | UNVERIFIED (no live model integration) |
-| GAP-023 | D, Q | Resume storage provider | Recorded as closed by TD-01, whose text is missing — open |
-| GAP-024 | G | File/avatar size & type limits | Recorded as closed by TD-02, whose text is missing — open |
-| GAP-025 | I, L | Retention periods | Recorded as resolved by FC-17/TD-03, whose text is missing — open |
-| GAP-026 | N | Digest frequency/limits | Recorded as closed by TD-04, whose text is missing — open |
-| GAP-027 | D, C | Scorecard naming divergence | RESOLVED — canonical `scorecards` |
-| GAP-028 | A, D | Citus sharding proposal | Recorded as closed by TD-06, whose text is missing — open |
-| GAP-029 | F, M | RLS runtime enforcement unverified | UNVERIFIED — SSOT Ph0 harness specified |
-| GAP-030 | J | WCAG conformance untested | UNVERIFIED — CI axe-core gate specified |
-
-**Decided again since (checked 2026-12-22).** The missing FC, TD and MVD texts have not been found, but later decisions in [`DECISIONS.md`](engineering/DECISIONS.md) now answer some of these rows. The rows keep their recorded wording.
-
-- GAP-010, email provider: ADR-018 (Brevo).
-- GAP-011, analytics, for the pilot only: ADR-030 (no third-party analytics).
-- GAP-013, backups, for staging and the pilot only: ADR-025.
-- GAP-020, code sandbox: ADR-021 chose self-hosted Judge0 CE. Its run limits are not set and it is not running.
-- GAP-021, checkout: ADR-027 (free launch, paid checkout off).
-- GAP-023 and GAP-024, résumé storage and file limits: ADR-020 (private store behind the API; résumés 5 MB, profile photos and imports 2 MB). Course media is not covered.
-- GAP-025, retention: in part, ADR-024 and ADR-044 (§15.9.5).
-
-### 24.2 Expansion Gaps (GAP-031..038)
-
-| ID | Class | Gap | Disposition |
-| --- | --- | --- | --- |
-| GAP-031 | B, Q | Migration engine missing from baseline | Specified Module 29 + SCI-19..25 |
-| GAP-032 | D | Native social graph & content cluster missing | Specified Modules 25–26 |
-| GAP-033 | D, A | Structured profile depth missing | Specified PROFILE-011..021 |
-| GAP-034 | A | Events/communities promotion | Promoted to Module 27 |
-| GAP-035 | Q | LinkedIn job cross-post dependency | RE-SCOPED — fallback chain (LIN-010) |
-| GAP-036 | A, Q | Optional LinkedIn OIDC login | Specified AUTH-016 |
-| GAP-037 | K | Feed fan-out strategy at scale | Hybrid fan-out spec (FEED-003) |
-| GAP-038 | I | Connection-email handling legal basis | Hash-match only (MIG-05, §10.26: hashed-email mutual-consent discovery only, hashes TTL-bound; the earlier citation BR-096 is a course-category rule and does not apply). The legal basis is not recorded (open) |
-
-### 24.3 Schema Gaps (All Closed)
-
-| Gap | Table | Status |
-| --- | --- | --- |
-| GAP-T1 | `organization_invitations` | CLOSED — §14.4–§14.5 |
-| GAP-T2 | `interviews` | Recorded CLOSED — §14.4–§14.5, but `interviews` is not listed there (measured) — open |
-| GAP-T3 | `certificates` | CLOSED — §14.4–§14.5 |
-| GAP-T4 | `api_keys`, `webhook_subscriptions` | Recorded CLOSED — §14.4–§14.5, but neither table is listed there (measured) — open |
-| GAP-T5 | Org domain events | CLOSED — EVT-076..078 |
-| GAP-T6 | `requisitions` relationship | CLOSED — §14.4–§14.5 |
-| GAP-T7 | Various operational tables | CLOSED — §14.4–§14.5 |
-| GAP-T8 | `cohorts` vs `course_cohorts` | RESOLVED — distinct entities |
-
----
+| Old section | Now in |
+| --- | --- |
+| §24.1 to §24.3 Early gaps SSOT GAP-001 to GAP-038 and GAP-T1 to GAP-T8 | History copy. All are settled or replaced; current gaps are in the [gap register](governance/GAP_REGISTER.md) |
+| §24.6 Structural decisions D-01 to D-05 | History copy. D-02 to D-04 are decided or have no object any more; D-01 and D-05 were only recommendations |
+| §24.7 Blockers DOR-001 to DOR-026 | History copy. DOR-001 to DOR-018 are answered by what was built or decided; DOR-017, which code cites, is the erasure periods of ADR-024. DOR-019, DOR-021 and DOR-022 belong to billing and media features that have no release decision. The other open ones are under §24.5 |
 
 ### 24.4 Open decisions and blockers
 
-This group comprises the OD register (§24.5), the structural decisions (§24.6) and the pre-implementation blockers (§24.7). Phase values in these tables use the SSOT capability phases of §23.1 (V61-02).
+The questions are in §24.5 and §27.8. Phase values use the labels of §23.1.
 
 ### 24.5 Complete OD Register (OD-01..OD-53)
 
 > v6.1 amendment: see Appendix E, items V61-04, V61-06, V61-08, V61-09 and V61-10
 
-Count: this table has 53 rows (measured: 53 rows, OD-01..OD-53); the locked inventory in §24.8.1 states 58 and is not edited here (V61-10). "Recommended" values are recommendations, not decisions; no price, AI quota, allowance or cap is decided beyond the figures this file states (V61-09).
+"Recommended" values are recommendations, not decisions; no price, AI quota, allowance or cap is decided beyond the figures this file states (V61-09).
 
 | ID | Decision | Recommended | Owner | Blocks (SSOT phase) |
 | --- | --- | --- | --- | --- |
@@ -5094,86 +2740,13 @@ Count: this table has 53 rows (measured: 53 rows, OD-01..OD-53); the locked inve
 
 **Decided since (checked 2026-12-22; [`DECISIONS.md`](engineering/DECISIONS.md)).** The table is kept as written. OD-10: Brevo (ADR-018), with no failover provider chosen. OD-11: no third-party analytics for the pilot (ADR-030), not PostHog. OD-12: one private file store reached only through the API (ADR-020), not storage buckets with RLS. OD-13: nightly dumps for staging and the pilot (ADR-025); production is open. OD-38: at least 10 different people (ADR-028). Every other row is still a recommendation.
 
-### 24.6 Structural Decisions
-
-| ID | Decision | Recommended | Owner |
-| --- | --- | --- | --- |
-| D-01 | Bounded context count | 7 consolidated | Founder |
-| D-02 | Realtime vs polling boundary | Confirm §13.9 (Realtime vs Polling Boundary) | Founder |
-| D-03 | Dual-queue implementation | Postgres + dedicated worker (ADR-009); decided 2026-11-26 as one PostgreSQL queue and its worker (TPD-06, §13.5) | Founder |
-| D-04 | Atomic Design adoption | Full | Founder |
-| D-05 | FERPA severance mechanism | Logical anonymization | Founder |
-
-### 24.7 Pre-Implementation Blockers (DOR-001..DOR-026)
-
-| ID | Blocker | Gate |
-| --- | --- | --- |
-| DOR-001 | API error contract | Before MVP |
-| DOR-002 | Versioning/deprecation policy | Before MVP |
-| DOR-003 | Migration order/ownership | Before MVP |
-| DOR-004 | Seed/fixture strategy | Before MVP |
-| DOR-005 | Environment ladder | Before MVP |
-| DOR-006 | Secret provisioning | Before MVP |
-| DOR-007 | Rate-limit numbers | Before MVP |
-| DOR-008 | Pagination/filter/sort | Before MVP |
-| DOR-009 | Idempotency-key contract | Before MVP |
-| DOR-010 | Time/timezone | Before MVP |
-| DOR-011 | Money/currency | Before MVP |
-| DOR-012 | Upload limits | Before MVP |
-| DOR-013 | Feature-flag lifecycle | Before MVP |
-| DOR-014 | Migration rollback | Before MVP |
-| DOR-015 | Local onboarding | Before MVP |
-| DOR-016 | DoR/DoD gate | Before build |
-| DOR-017 | Retention/erasure SLAs — three clocks: cancel window (SSOT intent 30 days, unratified), completion deadline (30 days from request), deactivation purge (30 days). A 30-day cancel window and a 30-day completion deadline cannot both hold from the same start; decided 2026-11-26 in [ADR-024](engineering/DECISIONS.md): 14-day cancel window, completion within 30 days of the request (the target had proposed 7 days, V61-07). Data referenced by aggregates or legally retained is anonymized, everything else deleted | Before prod |
-| DOR-018 | Concurrency/conflict rule | Before MVP |
-| DOR-019 | Consumer OAuth delegated billing | Before MVP |
-| DOR-020 | Institutional controller/processor split | Before institutional contract |
-| DOR-021 | Media provider ToS review | Before SSOT Ph2 media |
-| DOR-022 | Transcode/CDN provider selection | Before SSOT Ph2 media |
-| DOR-023 | Institutional pricing validation | Before institutional GA |
-| DOR-024 | FERPA compliance review | Before institutional launch |
-| DOR-025 | Skills graph build vs. license decision | Before SSOT Ph1 skills graph |
-| DOR-026 | Interview recording legal review (dual consent) | Before SSOT Ph3 interview platform |
-
----
+**Also open, for features outside the first release** (from the former §24.7): who is controller and who is processor for an institution's data (DOR-020); prices for institutions (DOR-023); a FERPA review before any institution joins (DOR-024); building or licensing the skills graph (DOR-025, with OD-46); a legal review before interviews are recorded, where both sides must consent (DOR-026).
 
 ### 24.8 Registers
 
 #### 24.8.1 Locked Register Inventory
 
-> v6.1 amendment: see Appendix E, items V61-06 and V61-10
-
-This inventory is locked (§24.8.3) and is not edited. Where a table elsewhere in this file has a different measured count, the measured count is quoted at that table (V61-10). Several families counted here (for example FC- and TD-) have no rows in this file; their decision texts are treated as open (V61-06).
-
-| Register | Prefix | Count | Purpose |
-| --- | --- | --- | --- |
-| Features | F-* | **173** | Feature register |
-| Business Rules | BR-* | **248** + 8 MIG | Canonical business-rule registry |
-| Journeys | J-* | **28** | Canonical user-journey registry |
-| Workflows | WF-* | **66** | Workflows |
-| State Machines | — | **53** | State machines |
-| Product Principles | P-* | **11** | Immutable principles |
-| UX Principles | U-* | **12** | UX principles |
-| Invariants | INV-* | **16** | Non-negotiable invariants |
-| Scope Guardrails | SCOPE-* | **8** | Scope limits |
-| Analytics Events | EVT-* | **72 locked + 20 proposed** | Event dictionary |
-| Service Contracts | SCI-* | **54** | Service contracts |
-| Interface Contracts | CON-* | **16** | Interface contracts |
-| ADRs | ADR-* | **13** | Architecture decisions |
-| Technical Defaults | TD-* | **26** | Technical defaults |
-| Founder Decisions | FC-* | **23** | Ratified decisions |
-| Open Decisions | OD-* | **58** | Open decisions |
-| Blockers | DOR-* | **26** | Pre-implementation blockers |
-| Verification Gates | VER-* | **27** | Verification gates |
-| Production Gates | PROD-* | **24** | Go-live gates |
-| Runbooks | R-* | **24** | Operational runbooks |
-| Hardening Controls | HDN-* | **32** | Security controls |
-| Failure/Edge Cases | FEC-* | **32** | Failure register |
-| Edge Cases | EC-* | **48** | Edge-case matrix |
-| UX States | UXC-* | **28** | UX completeness |
-| NFRs | NFR-* | **21** | Non-functional requirements |
-| Modules | — | **52** | Functional modules |
-| Operational Tables | — | **~220** | Non-canonical tables |
+Which document owns each series of numbers is in [IDENTIFIER_CROSSWALK](governance/IDENTIFIER_CROSSWALK.md). The former inventory, with counts that were partly wrong, is in the [history copy](history/consolidated-2026-12/SSOT_MOVED_SECTIONS.md#from-ssotmd-id-lists-2026-12-23).
 
 #### 24.8.2 Change Classes (C1–C7)
 
@@ -5194,39 +2767,17 @@ This mapping does not define a numeric count of human approvals. Required review
 #### 24.8.3 Register-Integrity Invariant
 
 > [!IMPORTANT]
-> No register count may be modified, reordered, or deleted without a ratified C3 change. Additive families only. Any change to a locked register is a C3 change and must be recorded in the governance ledger.
+> No number is reused, renumbered or silently dropped. New numbers are only added at the end of a series. The series, and the count of each, are owned by the document that holds it ([IDENTIFIER_CROSSWALK](governance/IDENTIFIER_CROSSWALK.md)), and `scripts/docs_governance.py` checks the counts of features, rules, journeys and gaps.
 
----
+Moving a series to another document keeps its numbers and its count, and is recorded in [GOVERNANCE §9](governance/GOVERNANCE.md#9-decisions-about-documentation). That was done on 2026-12-23 for the features (§7), journeys and rules (§10), the early decisions (§12.12) and the older gaps (§24.1 to §24.3).
 
 ---
 
 ## 25. Governance, Traceability & SSOT Maintenance
 
-### 25.1 One canonical definition
+Each subject has one owning document, and others link to it ([GOVERNANCE](governance/GOVERNANCE.md)). A feature may be called built only when current code and tests show it; what "done" means is in [AGENTS.md](../AGENTS.md).
 
-Features, roles, journeys, business rules, APIs, entities, architectural decisions, metrics, and terminology each have one authoritative definition. Other sections reference it instead of re-defining it.
-
-### 25.2 Traceability
-
-```text
-BUSINESS OUTCOME → USER NEED → JOURNEY → FEATURE → REQUIREMENT → DATA/API/EVENT → IMPLEMENTATION → TEST → RELEASE GATE
-```
-
-Cross-cutting traceability includes permission, privacy, security, observability, and analytics.
-
-### 25.3 Change discipline
-
-Material changes must update dependencies, tests, analytics, migrations, operational controls, and documentation. Deprecated decisions remain only as history/provenance, not active architecture.
-
-**Section renumbering (2026-11-21).** On 2026-11-21 the owner decided to renumber this file's headings cleanly (v6.2) and to rewrite every internal cross-reference to the new numbers, with no legacy-number aliases. Section numbers therefore changed; register ids (F-, BR-, J-, WF-, OD-, DOR-, GAP-, D- and the others in §24.8.1) did not. Section numbers from v6.0 and v6.1 (for example `38.1`, `§42` or the tier tags `§13-T1`, `§14-T2`, `§15-T3`) are no longer valid for citation; cite the v6.2 number, with the heading text where it helps. This supersedes the v6.1 "no renumbering" reading of V61-12.
-
-### 25.4 Completion gate
-
-A feature may be labeled implemented only when current executable evidence supports it. Specification completeness is separate from implementation completion.
-
-> v6.1 amendment: see Appendix E, item V61-31
-
-Every `Proposed` item in Appendix E needs the approval of its change class (§24.8.2) before it alters v6.0 intent (V61-31).
+Section numbers printed in versions 6.0 and 6.1 of this file (for example `38.1` or `§14-T2`) were replaced on 2026-11-21 and mean nothing today, except the ones listed in §27.
 
 ---
 
@@ -5269,1207 +2820,45 @@ Every `Proposed` item in Appendix E needs the approval of its change class (§24
 
 ---
 
----
-
 # APPENDICES
 
-Appendices A–E sit outside the numbered sections. Their item ids (D-nn, M-nn, V61-nn) are stable.
-
-## Appendix A — Conflict Adjudications
-
-> v6.1 amendment: see Appendix E, items V61-02, V61-06, V61-18, V61-21 and V61-23
-
-D-2 (job expiry) is contested by the target state machine (V61-18), D-3 (re-application cooldown, since decided by ADR-051) by V61-23 and D-33 (course commerce) by V61-21; these target proposals are not ratified and the adjudications below stand as SSOT intent.
-
-| ID | Conflict | Adjudication |
-| --- | --- | --- |
-| D-1 | Daily XP cap 200 vs 5,000 | 200 XP/day canonical |
-| D-2 | Job expiry 45d vs 60d | Configurable, default 60 days |
-| D-3 | Duplicate application lifetime vs 90-day | Partial UNIQUE over ACTIVE; the 90-day cooldown was removed by the owner on 2026-12-22 (ADR-051) |
-| D-4 | Referral reward on completion vs hire | Two distinct milestones |
-| D-5 | SCOPE count 10 vs 8 | 8 canonical |
-| D-6 | Register count divergence | Locked at §24.8.1 counts (measured counts differ for some registers — see Appendix B and V61-10) |
-| D-7 | BR-091+ double-assignment | Independence BR-091..105; parity BR-106..121 (the §10.22 and §10.23 headings group BR-091..BR-115 and BR-116..BR-128 — open) |
-| D-8 | EVT double-assignment | Locked ranges retained |
-| D-9 | Module 25/26 triple-definition | Single numbering |
-| D-10 | F-53+ double-assignment | S-12 governs |
-| D-11 | SCI-09+ double-assignment | Migration renumbered SCI-19..25 |
-| D-12 | Operational-table name drift | Canonical names per §14.5 (Operational Clusters) |
-| D-13 | AUTH-019 phantom | AUTH-016 in register |
-| D-14 | VER-ID-001 collision | Folded into IDV-001..002 |
-| D-15 | FC-19 "Phase 3" vs "Phase 6" (FC-19 decision text not in this file — treat as open; phase scale not stated, read as SSOT capability phases) | SSOT Ph6 governs; cannot be checked while FC-19 is missing (V61-02, V61-06) |
-| D-16 | Non-negotiable rule #11 collision | LinkedIn rule = #16 |
-| D-17 | Parity/migration phase placement | Harmonized |
-| D-18 | S-15 gap IDs vs S-12 families | GAP-031..038 |
-| D-19 | OD register double-definition | Recovered; OD-01..053 (measured: 53 rows in §24.5; §24.8.1 locks 58 — V61-10) |
-| D-20 | Seat-revocation grace vs licence-expiry grace | Distinct |
-| D-21 | WCAG 2.1 vs 2.2 | 2.2 AA canonical |
-| D-22 | Early FC-18 (decision text not in this file — treat as open) patch counts vs expanded | Expanded govern |
-| D-23 | `proctoring_sessions` dropped | Retained (SSOT Ph10, F-45; the §23.1 Ph6 row also lists proctoring, but §7 governs — see the §23.1 note) |
-| D-24 | `b2b_invoices` vs canonical | Folded |
-| D-25 | XP dual-value retained vs 5,000 | 200/day single cap |
-| D-26 | F-62/F-63 gap analysis says NOT RECOMMENDED | Confirmed decision-gated |
-| D-27 | F-99 vs F-11 | F-11 base; F-99 SSOT Ph4 enhancement |
-| D-28 | F-115 vs F-77 | Both retained; F-115 extends F-77 |
-| D-29 | F-116 vs §21.4 (WCAG 2.2 AA Conformance, Release Gate) | F-116 = feature entry; §21.4 = platform-wide gate |
-| D-30 | New operational tables → canonical lock | All new non-canonical; 50+2 unchanged |
-| D-31 | F-89 contribution verification scope | GitHub/GitLab only; no scraping |
-| D-32 | Q&A gets dedicated tables vs reuse posts | Dedicated tables |
-| D-33 | Course commerce extends BILL | Extends; no new stack |
-| D-34 | Programs vs roadmaps vs cohorts vs batches | Each has distinct role |
-| D-35 | "No shadows" vs focus ring | Focus ring retained; decorative shadows deprecated |
-| D-36 | "One color" vs semantic hues | Indigo sole accent; muted semantic icons |
-| D-37 | "<150ms" vs 320ms emphasis | 80/120/150ms; emphasis deprecated |
-| D-38 | "13px/32px" vs mobile 44px | Scoped to ≥1024px |
-| D-39 | Single-key shortcuts vs WCAG 2.1.4 | Context-focus only; remappable; disableable |
-
----
-
-## Appendix B — Register Corrections
-
-> v6.1 amendment: see Appendix E, item V61-10
-
-The corrected value is the historical correction; where it differs from the locked inventory (§24.8.1) or from a measured count, both are quoted and neither is edited (V61-10).
-
-| Register | Correction |
-| --- | --- |
-| SCOPE | 10 → 8 (corrected) |
-| HDN | 16 → 32 |
-| FEC | 14 → 32 |
-| EC | 17 → 48 |
-| UXC | 15 → 28 |
-| VER | 20 → 27 |
-| PROD | 20 → 24 |
-| R | 15 → 24 |
-| DOR | 19 → 26 |
-| TD | 18 → 26 |
-| FC | 17 → 23 |
-| ADR | 8 → 13 |
-| BR | 90 → 246 (§24.8.1 locks 248 + 8 MIG; measured: 248 distinct ids + 8 MIG) |
-| F | 65 → 173 |
-| Modules | 24 → 52 |
-| J | 17 → 31 (§24.8.1 locks 28; measured: 28 rows in §10.2) |
-| WF | 23 → 66 |
-| EVT | 48 → 72 (32 locked + 40 proposed) (§24.8.1 states "72 locked + 20 proposed" — split differs, V61-10) |
-| SCI | 18 → 54 |
-| NFR | 7 → 21 |
-| Q | 19 → 34 (no Q register in §24.8.1; register not defined in this file) |
-
----
-
-## Appendix C — Zero-Trust Rules
-
-> v6.1 amendment: see Appendix E, item V61-29
-
-No assumption of implementation for: 26 microservices · 846 tests · 28 E2E specs · 50 tables · 119 RLS policies · `routeRegistry.ts` · Aura tokens · Supabase Auth config · Stripe webhooks · email delivery · AI service contract · any table/RLS policy · Realtime delivery · Chrome extension · JWT role claims · managed hosting provider ISR · file uploads · accessibility · GDPR flows · webhook idempotency · **documentation is reality**. Truth is: code → tests → migrations → served behavior.
-
----
-
----
-
-## Appendix D — UX Micro-Interaction Register (100 Patterns)
-
-The following patterns are a single canonical micro-interaction reference. Apply them to the feature specifications rather than copying their text into individual features.
-
-A candidate row-level comparison of M-01 … M-100 with the target UX design is in [UX_PATTERN_SOURCE_CROSSWALK.csv](archive/target-blueprint/28_TRACEABILITY_AND_COVERAGE_PART4.md#ux_pattern_source_crosswalkcsv); it is not approved and does not change these patterns (OPEN-50).
-
-### D.1 §UX-MICRO-01 — Loading & Waiting
-
-_The video's topic. Waiting is the single most common UX failure because it's the one designers forget to design._
-
-#### M-01 · The Spinner Tax
-
-**Symptom:** A generic rotating circle appears where content should be. User has no idea what's coming, how big it will be, or whether the page is even working.
-**Cost:** Perceived load time increases by 30–50% vs. skeleton screens (Nielsen Norman Group). Users abandon when they can't predict what's coming.
-**Fix:** Replace every content-area spinner with a **skeleton screen** that mirrors the final layout — same number of rows, same approximate widths, same image blocks. Spinner is reserved only for _sub-200ms_ operations where a skeleton would flash.
-**Applies to:** Job list, course catalog, profile view, feed, application list, notification center, admin tables, institutional analytics.
-**Acceptance:** Every content surface in UXC-004 through UXC-028 (§12.17 UX State Matrix) has a defined skeleton state. Zero spinners in content areas. Skeleton appears <100ms, disappears <50ms after data arrives.
-
----
-
-#### M-02 · The 100ms Rule
-
-**Symptom:** User clicks "Apply" or "Submit" or "Save." Nothing happens for 400ms. They click again. Now the form submits twice, or the button state is ambiguous.
-**Cost:** Double-submissions, duplicate records, user anxiety, and support tickets.
-**Fix:** Every button that triggers a mutation must give **visual feedback within 100ms** (Miller's response-time threshold) — a pressed state, a spinner _inside the button_, or an immediate state change — then **disable itself** until the response returns. Never rely on the round-trip to provide feedback.
-**Applies to:** Apply, Submit, Save, Post, Publish, Enroll, Purchase, Send, Follow, Connect, Report, Refund, Approve, Reject.
-**Acceptance:** `<Button>` component has a mandatory `pending` prop. Lint rule blocks mutation buttons without a pending state. 100ms verified via synthetic click test.
-
----
-
-#### M-03 · Layout Shift
-
-**Symptom:** User goes to click "Apply," but a late-loading banner pushes the button down 40px, and their click lands on "Save Job" or an ad. They didn't get what they clicked.
-**Cost:** Frustration, accidental actions, ad-click fraud (in the video's example), broken trust.
-**Fix:** **Reserve space** for every late-loading element. Banners, images, video players, embedded content, and third-party widgets must declare their dimensions in layout before content arrives. Use `aspect-ratio`, `min-height`, or explicit skeleton heights.
-**Applies to:** Job detail (salary widget, company logo), course player (video frame), profile (avatar, banner), feed (media, link previews), institutional dashboard (charts).
-**Acceptance:** Cumulative Layout Shift (CLS) <0.1 on every route class (§20.9 Per-Route Budgets). Zero post-click element displacement in E2E tests.
-
----
-
-#### M-04 · Real Progress
-
-**Symptom:** A progress bar shows "Loading…" with no percentage, no step, no ETA. User has no idea if this will take 5 seconds or 5 minutes.
-**Cost:** Abandonment on long operations; duplicate submission attempts; support tickets asking "is it stuck?"
-**Fix:** For any operation >2 seconds, show **three things simultaneously**: percentage complete, current step name, and estimated time remaining. For operations with defined steps (bulk import, migration, media transcode), show a **stepper** with completed/current/pending states.
-**Applies to:** Bulk student import, migration engine, media transcode, large exports, institutional reports, contest scoring.
-**Acceptance:** Operations >2s show all three metrics. Step names come from a centralized registry. ETA accuracy tracked post-launch (target ±30%).
-
----
-
-#### M-05 · Stream It
-
-**Symptom:** User opens the jobs page. One slow query (e.g., company logos) freezes the entire page. The whole screen is blank for 3 seconds, then everything pops in at once.
-**Cost:** Perceived load time = slowest request. Users blame the whole page for one slow part.
-**Fix:** **Render the shell immediately** (navigation, page header, static chrome), then **fill regions independently** as their data arrives. Use React route-level code splitting and Suspense boundaries. Regions that fail to load show their own error state without affecting neighbors.
-**Applies to:** Dashboard, profile, job detail, course detail, admin console, institutional analytics.
-**Acceptance:** Every page has a defined shell + ≥2 independently streamed regions. One region failing never blanks the page. TTFB <800ms for the shell.
-
----
-
-#### M-06 · The Forever Spinner
-
-**Symptom:** The spinner spins. And spins. And spins. There is no timeout, no error, no retry. The user closes the tab.
-**Cost:** This is the one that loses the customer. No error, no exit — they just leave. Highest-severity UX defect.
-**Fix:** **Every async operation needs a terminal state.** After 10 seconds, show "Taking longer than expected…" with a cancel option. After 30 seconds, fail with a specific error, correlation ID, and a retry button. Never leave a spinner spinning indefinitely.
-**Applies to:** Every async operation in the platform — no exceptions. The 30-second failure conflicts with operations that run longer by design (F-08 judging, bulk import, media processing, timed exams; UXC-006; §13.2 Timeout "idempotent resume"); whether these follow M-04 progress tracking instead is open (owner decision).
-**Acceptance:** Every `useQuery`/`useMutation`/fetch has a timeout. `error_code_catalog` (not defined in this file — treat as open; §13.2 defines error classes, not codes) contains a timeout entry. The R-003 runbook (not defined in this file — treat as open) covers mass-timeout incidents. Zero infinite spinners in staging soak test.
-
----
-
-#### M-07 · Optimistic Update With Rollback
-
-**Symptom:** User clicks "Like" on a post. The heart fills instantly, then 400ms later it unfills because the server rejected it. No explanation.
-**Cost:** User distrust; second-guessing whether their action "took"; abandonment of low-stakes interactions.
-**Fix:** Optimistic updates must ship with a **visible rollback path**: on failure, show a small inline error ("Couldn't save. Retry?") _near the element_, not just a global toast. For high-stakes actions (Apply, Purchase, Submit), do NOT use optimistic UI — show explicit loading state and confirmation.
-**Applies to:** Reactions, follows, bookmarks, saves, mutes, dismissals (optimistic OK). Applications, purchases, submissions (never optimistic).
-**Acceptance:** Optimistic patterns documented per action type. Rollback UX tested with forced 500 response.
-
----
-
-#### M-08 · The Cold Start Problem
-
-**Symptom:** First-time user lands on the dashboard. Everything is empty. No guidance, no next step. Just "No data" in six panels.
-**Cost:** 40%+ of new users abandon within 2 minutes when the first screen is a void.
-**Fix:** First-time users get a **guided empty state** — never a blank dashboard. Show 2–3 clearly labeled actions ("Complete your profile", "Take your first challenge", "Browse open roles"). Track which one they click. Adapt the second session based on their first action.
-**Applies to:** Dashboard, jobs, courses, applications, portfolio, notifications, feed, institutional admin.
-**Acceptance:** Every empty state has a primary CTA. First-session funnel instrumented (EVT-001 → first meaningful action). Target: 40% complete first action within 24h.
-
----
-
-#### M-09 · Stale-While-Revalidate
-
-**Symptom:** User navigates back to a page they saw 5 minutes ago. It shows a spinner and re-fetches everything, even though nothing changed.
-**Cost:** Perceived slowness on repeat visits; wasted bandwidth; unnecessary server load.
-**Fix:** Show **cached data immediately** with a subtle "Refreshing…" indicator in the corner. Only escalate to a full skeleton if cache is >24h old or explicitly invalidated.
-**Applies to:** Profile, feed, notifications, job list, course list, saved searches.
-**Acceptance:** Repeat navigation within 5 minutes uses cache. Stale indicator appears only when revalidating. Manual refresh always available.
-
----
-
-#### M-10 · The Prefetch Whisper
-
-**Symptom:** User hovers over a job card, clicks, waits 800ms for the detail page.
-**Cost:** Every click feels 800ms slower than it needs to be.
-**Fix:** Prefetch the **most likely next page** on hover (desktop) or on viewport entry (mobile). Prefetch budget: ≤2 pages per session, ≤100KB per prefetch. Do not prefetch on metered connections.
-**Applies to:** Job cards → job detail; course cards → course detail; profile avatars → profile; notification items → target.
-**Acceptance:** Prefetch hit rate >60% on desktop. Prefetch budget enforced. `navigator.connection.saveData` respected.
-
----
-
-### D.2 §UX-MICRO-02 — Interaction Feedback
-
-#### M-11 · The Ghost Button
-
-**Symptom:** User clicks a button. It does something, but there's no visual change. Did it work? Did I misclick?
-**Cost:** User clicks again, or gives up.
-**Fix:** Every interactive element has **four distinct visual states**: default, hover, active (pressed), focus. The active state must be _visually different_ from default (not just a cursor change). Focus state must be ≥2px with 3:1 contrast. The AA criteria in the §21.4 gate are 2.4.7 Focus Visible and 1.4.11 Non-text Contrast; 2.4.13 Focus Appearance, which the 2px size follows, is Level AAA (a §21.5 forward target).
-**Applies to:** Every button, link, tab, card, menu item.
-**Acceptance:** Aura `<Button>`, `<Link>`, `<Card>` components have all four states. Contrast measured. Zero elements missing states.
-
----
-
-#### M-12 · The Dead Zone
-
-**Symptom:** User clicks the edge of a button, misses by 2px, nothing happens.
-**Cost:** Micro-frustration repeated hundreds of times per session.
-**Fix:** Every clickable element has a **minimum 44×44px tap target** on touch, **24×24px** on desktop (24×24px is WCAG 2.5.8, AA; 44×44px follows WCAG 2.5.5, AAA, as a design target). Use padding, not visual size, to expand the hit area when the visual is smaller.
-**Applies to:** Icon buttons, close buttons, checkbox labels, table row actions, mobile nav items.
-**Acceptance:** Automated audit reports zero violations on all routes. Manual spot-check on mobile.
-
----
-
-#### M-13 · Focus Never Lost
-
-**Symptom:** User tabs through a form, a modal opens, and focus drops to the top of the page. Now they have to tab 40 times to get back.
-**Cost:** Keyboard users abandon forms. Accessibility violation.
-**Fix:** Modal opens → focus moves to the first focusable element. Modal closes → focus returns to the trigger. Content updates dynamically → focus stays anchored. Never silently move focus.
-**Applies to:** Every modal, dialog, dropdown, drawer, popover.
-**Acceptance:** `focus-return` test on every modal component. Keyboard-only sweep per release.
-
----
-
-#### M-14 · The Keyboard Shortcut Whisper
-
-**Symptom:** User sees a button. It's fast to click. But there's a faster way they'll never discover.
-**Cost:** Power users don't become power users; every action is mouse-dependent.
-**Fix:** Show the shortcut **in the tooltip or as an inline kbd chip** on hover for common actions. `⌘K` for command palette, `Esc` to dismiss, `↑↓` for list navigation, `Enter` to open, `/` to focus search.
-**Applies to:** Command palette, modals, list navigation, form submission, notification panel.
-**Acceptance:** Every shortcut discoverable via tooltip or `/help`. WCAG 2.1.4 compliant (context-scoped, remappable, disableable).
-
----
-
-#### M-15 · The Tooltip That Never Comes
-
-**Symptom:** User hovers over an icon-only button (e.g., "flag", "archive"). They wait. Nothing. They click. It does something unexpected.
-**Cost:** Users avoid icon-only actions; features go unused.
-**Fix:** Every icon-only button has a **tooltip within 300ms of hover** with a label (not a description). Add `aria-label` regardless of tooltip.
-**Applies to:** All icon buttons: edit, delete, flag, share, mute, archive, filter, sort.
-**Acceptance:** Zero icon-only buttons without `aria-label` or tooltip. Tooltip delay ≤300ms.
-
----
-
-#### M-16 · The Silent Success
-
-**Symptom:** User saves their profile. Nothing happens. No toast, no state change, no confirmation.
-**Cost:** User re-saves; refresh reveals it worked; trust eroded.
-**Fix:** Every mutation has **explicit success feedback** — either a state change (button → "Saved ✓"), a toast, or an inline message. For major actions (application submitted, course enrolled, offer accepted), use a **full-screen or modal confirmation** with a clear next step.
-**Applies to:** Every mutation.
-**Acceptance:** Every `useMutation` has success UI. Toast duration ≥4s for info, ≥6s for actions requiring acknowledgment (conflicts with M-47: info ≥6s, action toasts never auto-dismiss — open).
-
----
-
-#### M-17 · The Confirmation Circus
-
-**Symptom:** User tries to delete a comment. Modal: "Are you sure?" Yes. Modal: "This cannot be undone." Yes. Modal: "Really?" Yes. User gives up.
-**Cost:** Destructive actions feel hostile; users hesitate on everything.
-**Fix:** **One confirmation** for reversible actions, **two** for irreversible ones. Use **soft delete with undo** for anything that can be recovered (comments, posts, drafts, saved items). Reserve hard confirms for truly irreversible ops (account deletion, license revocation, payout).
-**Applies to:** Delete, archive, revoke, cancel, unsubscribe, leave.
-**Acceptance:** Audit of all destructive actions. Reversible actions use undo toast. Hard confirms limited to a documented list (the list is not in this file — treat as open; offer, hire and reject in F-06 have no confirmation rule).
-
----
-
-#### M-18 · The Optimistic Disable
-
-**Symptom:** User clicks "Enroll." Button grays out. 800ms later it un-grays with an error. But the button _still says "Enroll"_ — did it work or not?
-**Cost:** Ambiguity; user retries; duplicate enrollment attempts.
-**Fix:** Disabled state must show **what's happening**, not just gray out. Change the label ("Enrolling…") or add an inline spinner _inside_ the button. Never leave a disabled button with its original label.
-**Applies to:** Every async button.
-**Acceptance:** No disabled button retains its original label. `pendingLabel` prop enforced in `<Button>`.
-
----
-
-#### M-19 · The Hover Heavy
-
-**Symptom:** User moves the mouse across a dense list. Every row triggers a 200ms shadow animation. The screen vibrates.
-**Cost:** Visual noise; users lose track of their cursor; motion-sensitive users feel ill.
-**Fix:** Hover feedback must be **subtle and fast** (≤80ms per the Dense Profile — not defined in this file, treat as open; compare §12.13 Aura Design System motion tokens), not a 200–300ms shadow choreography. Change surface value, not shadow. No bounce, no spring. Honor `prefers-reduced-motion`.
-**Applies to:** Table rows, list items, cards, menu items.
-**Acceptance:** Every hover ≤80ms. Zero hover shadows on dense surfaces. Reduced-motion collapses to 0ms.
-
----
-
-#### M-20 · The Right-Click Menace
-
-**Symptom:** User right-clicks a table row expecting native context menu. Gets nothing, or gets a truncated custom menu that fights the OS.
-**Cost:** Platform-inconsistent feel; lost productivity; power-user frustration.
-**Fix:** Do not **override** the native context menu unless you have a _richer_ one (multiple typed actions the user needs). If you do, replicate expected items (Copy, Open in new tab) and label them clearly. If you don't have richer, leave native behavior alone.
-**Applies to:** Table rows, list items, editable cells, code editors (where the arena uses Monaco's native menu).
-**Acceptance:** Zero custom context menus without native-behavior parity. Right-click on Monaco uses Monaco's menu.
-
----
-
-### D.3 §UX-MICRO-03 — Forms & Validation
-
-#### M-21 · The Silent Invalid
-
-**Symptom:** User fills a form, clicks Submit. Nothing happens. No error, no highlight, no scroll. They can't find what's wrong.
-**Cost:** Form abandonment; rage-submit; support tickets.
-**Fix:** On submit failure, **scroll to the first invalid field**, **focus it**, and show an inline error. Add an **error summary** at the top of the form with anchor links to each invalid field.
-**Applies to:** Every form with >3 fields.
-**Acceptance:** Error summary present on every multi-field form. Focus moves to first invalid field on submit failure.
-
----
-
-#### M-22 · The Late Validation
-
-**Symptom:** User types an email. On every keystroke: "Invalid email." They haven't finished.
-**Cost:** Users feel scolded; validation feels hostile; users stop typing mid-form.
-**Fix:** Validate on **blur**, not on keystroke. Re-validate on keystroke **only after the first error** (to clear the error as they fix it). Never show an error before the user has finished interacting with the field.
-**Applies to:** Every text input, email, password, phone.
-**Acceptance:** Zod schema wraps blur/change events distinctly. Zero keystroke-validated fields on first entry.
-
----
-
-#### M-23 · The Password Purgatory
-
-**Symptom:** User types a password. Rule: "Must contain 8+ chars, 1 uppercase, 1 number, 1 symbol, no dictionary words, no repeats." No indication of which rule they've satisfied.
-**Cost:** Password creation takes 4× longer; users pick weak passwords out of frustration.
-**Fix:** **Live rule checklist** as the user types — each rule ticks off in real-time as satisfied. Show the checker _before_ submission, not after. Never use CAPTCHA (use rate limiting per §15.7, HDN-008).
-**Applies to:** Registration, password reset, password change.
-**Acceptance:** Real-time password rule checklist on every password field. zxcvbn score shown as strength bar.
-
----
-
-#### M-24 · The Autosave Void
-
-**Symptom:** User writes a long post/article/application. They assume it's saved. They close the tab. It's gone.
-**Cost:** Catastrophic — user loses hours of work; never returns.
-**Fix:** Autosave with **visible status** — "Saved 2s ago", "Saving…", "Saved draft". For long-form content (posts, articles, applications, course descriptions), autosave every 5s to localStorage + every 30s to server. On return, prompt: "We found a saved draft. Recover?"
-**Applies to:** Post composer, article editor, application form, course builder, assignment submission, Q&A drafts.
-**Acceptance:** Autosave status visible in every long-form editor. Draft recovery prompt tested for each surface.
-
----
-
-#### M-25 · The Required Field Mystery
-
-**Symptom:** User fills out a form. Submits. Error: "field X is required." Wait — it was never marked required.
-**Cost:** User feels tricked; trust eroded.
-**Fix:** Mark all required fields with a **visible indicator** (asterisk or "required" label). If most fields are required, invert: mark _optional_ fields and say "All fields required unless marked optional." Never surprise.
-**Applies to:** Every form.
-**Acceptance:** Zero required fields without visual marker. Screen readers announce required state.
-
----
-
-#### M-26 · The Dropdown Dump
-
-**Symptom:** User opens a "Country" dropdown with 195 options. No search. They scroll.
-**Cost:** Form completion time × 10; abandonment on long lists.
-**Fix:** Any list >15 options gets a **searchable combobox**. Country, language, skill, category, industry, company — all searchable. Alphabetical or frequency-sorted. Keyboard-navigable.
-**Applies to:** Country, city, skill, category, industry, language, currency, company, org.
-**Acceptance:** Every select >15 options is a combobox with search. Combobox a11y conformance verified.
-
----
-
-#### M-27 · The Focus Trap Escape
-
-**Symptom:** User opens a modal, tabs through it, and focus escapes to the background page. Now the modal is still open, but the user is interacting with the hidden page behind.
-**Cost:** Accessibility failure; keyboard users lose their place.
-**Fix:** Modals must **trap focus** until closed. Tab from last element → first element (wrap). Shift+Tab from first → last. Escape closes. Focus returns to trigger.
-**Applies to:** Every modal, dialog, drawer, sheet.
-**Acceptance:** Focus trap test on every modal component. Zero escape in automated test.
-
----
-
-#### M-28 · The Field Re-Entry
-
-**Symptom:** User enters shipping/billing info. Next step: "Re-enter your address."
-**Cost:** WCAG 3.3.7 violation (Redundant Entry); user frustration.
-**Fix:** Never ask for the same information twice. Prefill from profile, previous entry, or saved data. If a "different billing address" case exists, default to "same as above" with an opt-in to change.
-**Applies to:** Application forms, checkout, institutional import, event registration.
-**Acceptance:** Zero redundant fields across multi-step forms. WCAG 3.3.7 conformance evidence.
-
----
-
-#### M-29 · The Destructive Default
-
-**Symptom:** User opens a "Clear filters" dropdown. The default highlighted option is "Reset all". They hit Enter.
-**Cost:** Accidental data loss; user has to rebuild their filters.
-**Fix:** The **safe option is the default**. Destructive actions are never the default-focused element. Confirm destructive actions explicitly. Provide undo where possible.
-**Applies to:** Filter reset, form reset, bulk actions, leave-without-save.
-**Acceptance:** Default-focus audit of every dropdown and menu. Zero destructive defaults.
-
----
-
-#### M-30 · The Copy-Paste Punishment
-
-**Symptom:** User's password manager tries to fill the password field. It's blocked. Or they paste a TOTP code and it doesn't work.
-**Cost:** WCAG 3.3.8 violation (Accessible Authentication); user cannot use their tools.
-**Fix:** **Allow paste** in all fields. Never block paste. Never block password managers. Never require CAPTCHA as a gate. TOTP fields accept pasted codes (and handle spaces).
-**Applies to:** Login, registration, TOTP, recovery codes, any input.
-**Acceptance:** `onPaste` never prevented. Password manager autofill works. TOTP accepts paste.
-
----
-
-### D.4 §UX-MICRO-04 — Empty States
-
-#### M-31 · The Empty Void
-
-**Symptom:** User goes to "Saved Jobs." Blank page. No text, no CTA. "Is this broken?"
-**Cost:** User assumes the feature doesn't work; doesn't discover the feature.
-**Fix:** Every empty state has: **illustration or icon**, **one-sentence explanation**, **primary CTA** to the next action. Never blank. Never just "No data."
-**Applies to:** Every list, every table, every dashboard panel.
-**Acceptance:** Every list has a designed empty state. Empty state CTA is a primary button.
-
----
-
-#### M-32 · The Empty Dashboard
-
-**Symptom:** New user logs in for the first time. Dashboard shows 6 empty widgets, no guidance, no next step.
-**Cost:** 40%+ abandon within 2 minutes.
-**Fix:** **First-session dashboard is different** from the steady-state dashboard. Show 3 guided actions with progress indicators. Adapt the second session based on what they did first.
-**Applies to:** Candidate dashboard, recruiter dashboard, institution dashboard, admin console.
-**Acceptance:** First-session variant defined per role. Tracked via `first_meaningful_action` event.
-
----
-
-#### M-33 · The Search That Finds Nothing
-
-**Symptom:** User searches "React developer remote." Zero results. Blank screen. No suggestion.
-**Cost:** User assumes no jobs exist; leaves.
-**Fix:** Zero-result searches get **recovery UX**: "No matches for [query]. Try: [related term 1], [related term 2], [relax this filter]." Suggest relaxed filters, related skills, broader locations.
-**Applies to:** Job search, course search, people search, company search, salary search.
-**Acceptance:** Zero-result state has ≥2 recovery options. Search analytics track query→zero-result rate (target <10%).
-
----
-
-#### M-34 · The Permission Denied Void
-
-**Symptom:** User navigates to a page they don't have access to. 404, or worse, a blank screen.
-**Cost:** User thinks the platform is broken, not that they lack access.
-**Fix:** Permission-denied is **explicit and actionable**: "You don't have access to this page. [Request access] or [Return to dashboard]." Never 404 on a permission issue. Never blank. This conflicts with §13.2 and F-12, which answer an object-level authorization denial with a 404-equivalent so that existence does not leak; whether this pattern applies only to route- and role-level denial is open (owner decision).
-**Applies to:** Admin routes, institutional routes, recruiter-only views, org-scoped resources.
-**Acceptance:** Zero 404s on permission-denied. Every denied state has a contact/request path.
-
----
-
-#### M-35 · The "Coming Soon" Black Hole
-
-**Symptom:** User clicks a menu item. "Coming soon." No timeline, no alternative.
-**Cost:** User perceives the product as incomplete; trust erodes.
-**Fix:** Either **hide** the feature entirely (cleaner), or show a **waitlist/notify-me** option with a realistic timeline. Never show "Coming soon" without a way to be notified.
-**Applies to:** Deferred features, OD-gated items, SSOT Ph8+ surfaces.
-**Acceptance:** Zero "coming soon" without an email capture. Feature flags hide deferred surfaces by default.
-
----
-
-#### M-36 · The Draft Graveyard
-
-**Symptom:** User wrote a post draft months ago. It's still there, halfway done, cluttering their drafts list.
-**Cost:** Clutter; user feels bad about "unfinished work"; abandonment of the composer.
-**Fix:** Auto-archive drafts after 30 days of no edit. Send a "Still working on this?" nudge at day 25. Draft archived, not deleted — one-click restore.
-**Applies to:** Post drafts, article drafts, application drafts, migration imports.
-**Acceptance:** Auto-archive job runs daily. Nudge at day 25. Restore path tested.
-
----
-
-#### M-37 · The Emptied Notification Center
-
-**Symptom:** User clears all notifications. Blank screen. No satisfaction, no direction.
-**Cost:** Missed opportunity to re-engage; user leaves the page.
-**Fix:** "You're all caught up" with a **suggested next action** — recent jobs matching your profile, new courses, unread messages, pending tasks. Empty notifications ≠ dead end.
-**Applies to:** Notifications, messages inbox, task lists.
-**Acceptance:** Every "all caught up" state has ≥1 next-action suggestion.
-
----
-
-### D.5 §UX-MICRO-05 — Error Handling
-
-#### M-38 · The Blame-Free Error
-
-**Symptom:** Error message: "Invalid input." What input? Which field? Why?
-**Cost:** User cannot recover; abandons.
-**Fix:** Every error message must: **(1) say what happened**, **(2) say why**, **(3) say what to do**. Never blame the user. Never use system jargon. Never expose a stack trace or correlation ID without explanation.
-**Applies to:** Every user-facing error.
-**Acceptance:** Error message audit per release. `error_code_catalog` (not defined in this file — treat as open; §13.2 gives class-level messages) maps every code to a human-readable message + action.
-
----
-
-#### M-39 · The Correlation ID Whisper
-
-**Symptom:** Error: "Something went wrong. Reference: abc-123." User has no idea what to do with that.
-**Cost:** User cannot self-recover; support ticket volume increases.
-**Fix:** Every error page shows a **correlation ID** with a **copy button** and the text "Quote this ID if you contact support." Pair with a **retry button** and a link to support. Never show a raw ID without context.
-**Applies to:** All error pages (500-class, timeout, dependency failure).
-**Acceptance:** Every error surface has copy-ID button + retry + support link.
-
----
-
-#### M-40 · The Retry That Doesn't
-
-**Symptom:** Error page says "Try again." User clicks. Same error, immediately, with no additional info.
-**Cost:** User loses trust in the retry affordance; abandons.
-**Fix:** Retry must **have a chance of succeeding**. If the underlying dependency is down, retry waits (backoff) or explains ("Our payment provider is temporarily unavailable"). Never offer retry on a non-retryable error.
-**Applies to:** Dependency failures, timeouts, 5xx.
-**Acceptance:** Retry button only on retryable errors. Non-retryable errors offer alternate paths.
-
----
-
-#### M-41 · The Hostile Validation
-
-**Symptom:** Error: "Username already taken." User rage-quits because they spent 5 minutes crafting a username.
-**Cost:** Form abandonment; user feels unwelcome.
-**Fix:** Validation errors are **constructive, not accusatory**. For taken usernames, suggest alternatives ("Try: raj_2026, raj_dev, raj.codes"). For weak passwords, show what's missing, not just "too weak". For invalid emails, say "This doesn't look like an email address. Check for typos."
-**Applies to:** Every validation error.
-**Acceptance:** Zero errors that only state "invalid" or "taken." Every error offers a next step.
-
----
-
-#### M-42 · The Offline Blame
-
-**Symptom:** User is on a train. They try to post. Error: "Something went wrong." No indication that they're offline.
-**Cost:** User blames the platform; doesn't understand why posting failed.
-**Fix:** Detect `navigator.onLine`. When offline, show explicit "You're offline. We'll send this when you're back." Queue the action. When back online, execute automatically.
-**Applies to:** Post composer, message send, form submission, comment.
-**Acceptance:** Offline banner visible. Offline actions queued. Auto-retry on reconnection.
-
----
-
-#### M-43 · The Partial Failure
-
-**Symptom:** User bulk-imports 500 students. 487 succeed, 13 fail. The screen says "Import complete." The 13 failures are invisible.
-**Cost:** Silent data loss; user doesn't know which records to fix.
-**Fix:** Bulk operations report **explicit partial-success state**: "487 of 500 imported. 13 failed. [Download error report]." Never say "complete" when partial. Never hide failures.
-**Applies to:** Bulk import, bulk actions, migration, batch assignment, bulk exports.
-**Acceptance:** Every bulk operation has a partial-success UI state. Error report downloadable as CSV.
-
----
-
-#### M-44 · The Cascading Failure
-
-**Symptom:** User tries to view a job. The page errors because the _salary widget_ failed. The whole job detail is gone.
-**Cost:** One failure breaks everything; user can't access the primary content.
-**Fix:** **Isolate failures per region.** The job description should still render even if the salary widget fails. Each region has its own error boundary with a degraded state.
-**Applies to:** Any page with multiple data sources.
-**Acceptance:** Every page has ≥2 error boundaries. Region failure never blanks the page.
-
----
-
-#### M-45 · The Angry Error Color
-
-**Symptom:** A minor warning (e.g., "This job posting expires in 3 days") is shown in the same red as a fatal error. User panics.
-**Cost:** Users can't distinguish severity; real errors get lost in the noise.
-**Fix:** **Severity-appropriate color.** Error (red, danger) for blocking failures. Warning (amber) for attention-needed. Info (blue/neutral) for context. Success (green) for confirmations. Never use red for non-errors.
-**Applies to:** All messaging surfaces.
-**Acceptance:** Severity-color mapping enforced in Aura tokens. Zero red non-errors.
-
----
-
-#### M-46 · The Error Without Exit
-
-**Symptom:** User hits a 403. Page shows error. No navigation, no back button visible, no link to home.
-**Cost:** User is trapped; closes tab.
-**Fix:** Every error page has **≥2 exit paths**: back, home, contact support, retry, or an alternative action. Never a dead-end error.
-**Applies to:** 403, 404, 500, timeout, dependency-failure pages.
-**Acceptance:** Zero dead-end error pages. Every error has exit paths.
-
----
-
-#### M-47 · The Auto-Dismiss Surprise
-
-**Symptom:** User is reading a toast. It disappears in 3 seconds before they can read it. Or worse, the toast contains the only "Undo" button.
-**Cost:** Missed critical info; missed undo; accidental deletion.
-**Fix:** Info toasts auto-dismiss after ≥6s. Action toasts (with Undo) **never auto-dismiss** — they require explicit dismissal. Critical errors never auto-dismiss. Hovering a toast pauses its timer.
-**Applies to:** All toasts.
-**Acceptance:** Action toasts require manual dismiss. Hover pauses timer. No auto-dismissal for errors.
-
----
-
-#### M-48 · The Silent Failure
-
-**Symptom:** User clicks something. Nothing happens. No error, no loading, no state change. Just nothing.
-**Cost:** User cannot determine if it worked; retries; double-submits; loses trust.
-**Fix:** **Every click produces visible feedback within 100ms** (see M-02). If the click did nothing, either disable the element or remove it. Never a silent no-op.
-**Applies to:** Every interactive element.
-**Acceptance:** Automated click test on every button verifies state change within 100ms.
-
----
-
-### D.6 §UX-MICRO-06 — Notifications & Toasts
-
-#### M-49 · The Toast Avalanche
-
-**Symptom:** User performs a bulk action. 47 toasts cascade down the screen, each stacking on top of the last.
-**Cost:** Visual chaos; important messages buried; users dismiss without reading.
-**Fix:** **Group related toasts.** "47 items archived" — one toast with a "View details" link. Max 3 concurrent toasts. Queue the rest. Never stack more than 3 visually.
-**Applies to:** Bulk actions, batch operations, multi-item processes.
-**Acceptance:** Toast grouping implemented. Max 3 concurrent. Queue accessible.
-
----
-
-#### M-50 · The Toast That Blocks
-
-**Symptom:** User is about to click "Submit" but a toast is covering the button.
-**Cost:** Accidental toast dismissal; missed submission.
-**Fix:** Toasts appear in a **non-blocking position** — bottom-right or top-right, never over primary CTAs. Never full-width. Never center-screen. Respect safe zones.
-**Applies to:** All toasts.
-**Acceptance:** Toast position never overlaps primary actions. Verified by screenshot test.
-
----
-
-#### M-51 · The Notification Flood
-
-**Symptom:** User gets 12 notifications in 5 minutes. Follow, comment, mention, reaction, follow, comment…
-**Cost:** Notification fatigue; user disables notifications entirely.
-**Fix:** **Group and coalesce** (NTF-012; not defined in this file — treat as open). "3 people reacted to your post." "2 new comments." "5 new followers." Digest when >5 events in 15 minutes. Never one notification per event when events cluster.
-**Applies to:** Social notifications, community notifications, course announcements.
-**Acceptance:** Grouping rules per event type. Digest threshold configurable. Verified in staging.
-
----
-
-#### M-52 · The Email That Never Arrives
-
-**Symptom:** User requests a password reset. Nothing arrives. They check spam — nothing.
-**Cost:** User cannot access account; support ticket; potential churn.
-**Fix:** After sending, show **explicit confirmation**: "We sent a reset link to raj@example.com. Check your spam folder if it doesn't arrive within 2 minutes." Add a "Resend" button (rate-limited) after 30 seconds.
-**Applies to:** Password reset, verification email, job alert email, digest.
-**Acceptance:** Every email-triggering action shows recipient + spam guidance + resend. Password reset answers the same way for known and unknown addresses ([ADR-019](engineering/DECISIONS.md)), so its confirmation must not say that an account exists. Whether registration must do the same is not specified (F-01 requires duplicate-email rejection) — open.
-
----
-
-#### M-53 · The Unsubscribe Maze
-
-**Symptom:** User wants to unsubscribe from emails. Link goes to a "preferences" page requiring login, then a settings page, then a modal.
-**Cost:** User marks as spam; sender reputation damaged; legal compliance risk.
-**Fix:** **One-click unsubscribe** (RFC 8058). Link in email footer directly unsubscribes without login. Confirm on-page. Offer "Adjust preferences" as optional next step, never as required.
-**Applies to:** Newsletters, digests, marketing, job alerts.
-**Acceptance:** One-click unsubscribe per email. RFC 8058 compliance verified.
-
----
-
-#### M-54 · The Silent Notification
-
-**Symptom:** User receives an important notification (offer received, application rejected) but there's no visual or audible signal. They miss it.
-**Cost:** Missed opportunities; user blames platform.
-**Fix:** Critical notifications (application status, offer, hire, message) get **in-app toast + email + optional push**. Ambient notifications (reactions, follows) get in-app only. Never silent for time-sensitive items.
-**Applies to:** Application status, offers, messages, mentorship requests, license expiry.
-**Acceptance:** Notification matrix (not defined in this file — treat as open; see F-14 Notification Center, §7.1). Critical = multi-channel; ambient = in-app only.
-
----
-
-#### M-55 · The Badge That Lies
-
-**Symptom:** Notification badge shows "3" but opening the panel shows "0 new". Or badge shows "0" but there's an unread message.
-**Cost:** User loses trust in the badge; ignores notifications.
-**Fix:** Badge count **must match actual unread**. Reconcile on every panel open. Server-authoritative count. Never optimistic count that can drift.
-**Applies to:** Notification bell, messages badge, unread count anywhere.
-**Acceptance:** Badge-count reconciliation test. Zero drift in soak test.
-
----
-
-### D.7 §UX-MICRO-07 — Navigation & Wayfinding
-
-#### M-56 · The Unsaved Warning
-
-**Symptom:** User has a half-filled application form. They click a nav link. Form is gone. No warning.
-**Cost:** Data loss; user rage-quits.
-**Fix:** Before navigating away from a dirty form, show a **confirmation dialog**: "You have unsaved changes. Leave anyway?" This applies to back button, nav clicks, external link clicks, and refresh (beforeunload).
-**Applies to:** Application forms, course builder, post composer, profile edits, migration wizard.
-**Acceptance:** Dirty-form guard on every form with >5 fields. Back/refresh/nav all intercepted.
-
----
-
-#### M-57 · The Breadcrumb Void
-
-**Symptom:** User navigates deep: Jobs → Senior Engineer at Acme → Apply. They want to go back to the job detail. No breadcrumb.
-**Cost:** User clicks browser back repeatedly; loses context.
-**Fix:** Every page deeper than 2 levels shows a **breadcrumb**. Even better: a "Back to [parent]" link near the page title.
-**Applies to:** Job detail, course detail, application detail, profile detail, admin detail pages.
-**Acceptance:** Breadcrumb on every detail page. Parent link tested.
-
----
-
-#### M-58 · The Modal Inception
-
-**Symptom:** User opens a modal. Inside it, a link opens another modal. Inside that, another.
-**Cost:** User loses context; cannot close; UX trap.
-**Fix:** **Modals never open other modals.** If a flow needs multiple steps, use a single modal with a stepper, or navigate to a full page. Escape always closes the _current_ thing.
-**Applies to:** Every modal.
-**Acceptance:** Zero nested modals. Escape handling tested.
-
----
-
-#### M-59 · The Back Button Betrayal
-
-**Symptom:** User clicks browser back. Instead of going to the previous page, they get logged out, or land on the login page, or the app redirects them to the dashboard.
-**Cost:** User loses their place; breaks browser expectations.
-**Fix:** Back button must **respect browser history**. Never intercept back to redirect. If a user is on a page they shouldn't be on (e.g., logged out), back takes them to the previous valid page, not home.
-**Applies to:** All routes.
-**Acceptance:** Browser back behavior tested per route. No forced redirects.
-
----
-
-#### M-60 · The Deep Link Surprise
-
-**Symptom:** User shares a job link on WhatsApp. Friend clicks it. Gets "You must log in." Logs in. Lands on the dashboard, not the job.
-**Cost:** Broken sharing; lost viral loop.
-**Fix:** Deep links **preserve destination**. Login page accepts `?return=` param. Post-login redirect honors it. Never drop the destination.
-**Applies to:** Jobs, courses, profiles, posts, articles, events.
-**Acceptance:** Deep-link login flow tested. `return` param preserved. How `return` is validated (for example, same-origin relative paths only, against open redirect, CWE-601) and whether it survives sign-up are not specified (open, owner decision).
-
----
-
-#### M-61 · The Mobile Menu Maze
-
-**Symptom:** On mobile, user taps the hamburger. 40-item menu drops down. They can't find anything.
-**Cost:** Mobile usability collapses; feature discovery dies.
-**Fix:** Mobile nav shows **5 primary items max** (bottom tab bar). Everything else lives in a "More" sheet or search. Group by task, not by module.
-**Applies to:** Mobile navigation for all roles.
-**Acceptance:** Bottom nav ≤5 items on mobile. All major flows reachable in ≤3 taps.
-
----
-
-#### M-62 · The Active State Amnesia
-
-**Symptom:** User is on the "Jobs" page but the sidebar shows "Dashboard" as active. They're lost.
-**Cost:** User can't tell where they are.
-**Fix:** Active state matches the **current page**, not the last clicked link. Sub-routes activate their parent (`/jobs/:jobId` → "Jobs" active). Persistent across reloads.
-**Applies to:** Sidebar, top nav, tab bars.
-**Acceptance:** Active state test on every route. Sub-route parent activation verified.
-
----
-
-#### M-63 · The Search Bar Disappearing Act
-
-**Symptom:** User is on a list page. They scroll down. The search bar scrolls away. They have to scroll up to search again.
-**Cost:** Repeated scrolling; frustration on long lists.
-**Fix:** Search bar **sticky at top** on list pages. Same for filter controls. The controls stick; the content scrolls.
-**Applies to:** Job list, course list, application list, people search, admin tables.
-**Acceptance:** Sticky search/filters on every list page. Sticky behavior tested.
-
----
-
-#### M-64 · The Modal Escape
-
-**Symptom:** User opens a modal, presses Escape, nothing happens. Or it closes the wrong thing.
-**Cost:** Users feel trapped in modals.
-**Fix:** **Escape always closes the topmost dismissible layer.** This is universal. Escape on a modal closes the modal. Escape on a dropdown closes the dropdown. Escape on a form with a dirty state shows the confirmation. Never let Escape do nothing.
-**Applies to:** Every dismissible layer.
-**Acceptance:** Escape handler on every modal, dropdown, drawer. Tested via keyboard-only sweep.
-
----
-
-### D.8 §UX-MICRO-08 — Data Freshness & Concurrency
-
-#### M-65 · The Stale Data Trap
-
-**Symptom:** User has the jobs page open in one tab. Recruiter changes salary in another. User applies at old salary. Contract disputes.
-**Cost:** Legal risk; user distrust.
-**Fix:** Re-validate critical fields **at submission time**. If salary/role/dates have changed since the user last loaded the page, show a diff and require re-confirmation.
-**Applies to:** Applications, purchases, offers, contract acceptance.
-**Acceptance:** Pre-submit re-validation on every high-stakes form. Diff UI tested.
-
----
-
-#### M-66 · The Concurrent Edit Conflict
-
-**Symptom:** Two admins edit the same course. Both save. Second save silently overwrites the first.
-**Cost:** Silent data loss; user distrust.
-**Fix:** **Optimistic concurrency** on every multi-user editable resource. On conflict, return 409 with a diff ("Someone else changed this. Review changes before saving."). Never silent overwrite.
-**Applies to:** Course builder, org profile, institutional settings, admin config, job posting.
-**Acceptance:** Version column on every concurrency-sensitive table. 409 on stale save.
-
----
-
-#### M-67 · The Stale Badge
-
-**Symptom:** User's dashboard shows "5 new applications" but it was last refreshed 2 hours ago and there are actually 12.
-**Cost:** User acts on stale information; trusts numbers less.
-**Fix:** Any live-updating surface shows **last-updated timestamp** + a subtle refresh button. Never present stale data as fresh.
-**Applies to:** Dashboard widgets, admin metrics, analytics, recruiter pipeline.
-**Acceptance:** Every stale-able surface has last-updated timestamp. Manual refresh available.
-
----
-
-#### M-68 · The Refresh That Loses State
-
-**Symptom:** User has filters applied, page 3 selected, sorted by date. They refresh. All filters reset.
-**Cost:** User has to re-apply every filter; frustration.
-**Fix:** Filters, sort, and pagination persist in **URL params**. Refresh preserves everything. Shareable via URL.
-**Applies to:** Every list, search, and filterable surface.
-**Acceptance:** All filter state in URL. Refresh preserves state. Shareable links work.
-
----
-
-#### M-69 · The Optimistic Avatar
-
-**Symptom:** User uploads a new avatar. It shows immediately. 10 seconds later, it reverts because the server rejected it (bad format). No error.
-**Cost:** User confused; thinks the avatar feature is broken.
-**Fix:** Optimistic image uploads **require visible upload progress + success/failure feedback**. Show the new avatar as a _preview_ (with a "processing" badge) until the server confirms. On failure, revert to old and show error.
-**Applies to:** Avatar, cover, portfolio images, post media, course thumbnails.
-**Acceptance:** Upload progress visible. Preview state shown until server confirm. Failure reverts.
-
----
-
-#### M-70 · The Save That Doesn't
-
-**Symptom:** User clicks "Save" on a settings change. Button says "Saved ✓". User comes back tomorrow. The setting is back to default.
-**Cost:** Silent data loss; trust collapse.
-**Fix:** "Saved" means **server-confirmed**. Never show a success state until the server has acknowledged the write. If the write later fails (rare), retry silently and only surface to the user if retries exhaust.
-**Applies to:** Every save action.
-**Acceptance:** Success state only after server 200. Retry logic for transient failures.
-
----
-
-#### M-71 · The Optimistic Follow
-
-**Symptom:** User follows someone. The button flips to "Following". 3 seconds later, it flips back. No explanation.
-**Cost:** User doesn't know if they're following; may follow again; confuses the followed person.
-**Fix:** Low-stakes optimistic updates (follow, react, bookmark) are OK, **but must show rollback**. A tiny inline "Couldn't follow. Try again." near the button. Never silent rollback.
-**Applies to:** Follow, react, bookmark, save, mute, hide.
-**Acceptance:** Silent-rollback audit. Every optimistic pattern has visible rollback.
-
----
-
-### D.9 §UX-MICRO-09 — Motion & Transition
-
-#### M-72 · The Motion Sickness
-
-**Symptom:** User has `prefers-reduced-motion: reduce` set. Page still plays a 400ms slide-in animation.
-**Cost:** Accessibility violation; users with vestibular disorders experience nausea.
-**Fix:** Honor `prefers-reduced-motion` **everywhere**. Collapse animations to 0ms or a simple opacity fade. Never override user preference.
-**Applies to:** Every animation, transition, parallax, auto-play video.
-**Acceptance:** Reduced-motion verification on every animated surface. Automated test enforces.
-
----
-
-#### M-73 · The Slow Fade
-
-**Symptom:** User clicks a tab. Content takes 400ms to fade in. Feels sluggish.
-**Cost:** Every interaction feels 400ms slower than it is.
-**Fix:** **Motion is ≤150ms** (Dense Profile — not defined in this file, treat as open; compare §12.13 Aura Design System motion tokens). Hover 80ms. Transitions 120–150ms. Never 300ms+ for utility interactions. Motion is for orientation, not decoration.
-**Applies to:** Tabs, dropdowns, modals, page transitions, list updates.
-**Acceptance:** Motion audit. All utility motion ≤150ms.
-
----
-
-#### M-74 · The Bouncy Button
-
-**Symptom:** User clicks a button. It bounces. It overshoots. It settles. Adorable. Slow.
-**Cost:** Playful ≠ professional. Reads as toys, not tools.
-**Fix:** **No bounce, no spring, no overshoot.** Ease-out. Fast in, fast out. Motion conveys causality, not personality.
-**Applies to:** Every interactive element.
-**Acceptance:** Motion library audit. Zero spring/overshoot on utility transitions.
-
----
-
-#### M-75 · The Flash of Unstyled Content
-
-**Symptom:** User loads the page. For 200ms, raw HTML with no CSS is visible. Then the stylesheet kicks in.
-**Cost:** Perceived as broken/slow; trust damaged.
-**Fix:** **Inline critical CSS** in the initial HTML. Load the rest asynchronously. Never let raw HTML flash. Server-render above-the-fold styles (the §12.2 stack is a client-rendered Vite PWA with no server rendering; read as critical styles in the static HTML shell until decided).
-**Applies to:** Every page load.
-**Acceptance:** Zero FOUC in Lighthouse CI. Critical CSS inlined.
-
----
-
-#### M-76 · The Jumpy Scroll
-
-**Symptom:** User scrolls a list. New items load. The scroll position jumps up 200px because content was inserted above.
-**Cost:** User loses their place; scrolls back down; frustration.
-**Fix:** Never insert content **above** the current scroll position without compensating. Infinite scroll appends **below**. If content must be prepended, use scroll anchoring.
-**Applies to:** Infinite lists, feeds, message threads, comments.
-**Acceptance:** Scroll anchoring verified on every infinite list.
-
----
-
-#### M-77 · The Silent Transition
-
-**Symptom:** User clicks "Next" in a multi-step form. The form changes. But there's no transition indicator — did it advance? Did it fail?
-**Cost:** User hesitates; double-clicks; loses place.
-**Fix:** Step transitions use a **subtle directional slide** (80–120ms) to communicate forward vs. backward motion. Progress bar updates. Never a hard cut.
-**Applies to:** Multi-step forms, wizards, onboarding, checkout.
-**Acceptance:** Directional transitions on every step-based flow.
-
----
-
-#### M-78 · The Autoplay Ambush
-
-**Symptom:** User opens a course player. Video auto-plays at full volume.
-**Cost:** Startles user; often mutes and never unmutes; dark pattern.
-**Fix:** Video **never auto-plays with sound**. If autoplay is enabled (course player), it's **muted**. User opts into sound. No exceptions.
-**Applies to:** Course player, interview recordings, event streams.
-**Acceptance:** Autoplay muted-only. Unmute requires explicit user action.
-
----
-
-### D.10 §UX-MICRO-10 — Mobile-Specific
-
-#### M-79 · The Tap Target Trap
-
-**Symptom:** User taps a small "×" to close a modal. Misses. Taps again. Misses. Modal stays open.
-**Cost:** Mobile usability collapses; users rage-close the app.
-**Fix:** **44×44px minimum** for every tappable element on mobile. Use padding, not visual size. Close buttons in particular are often too small.
-**Applies to:** Every tap target on every mobile surface.
-**Acceptance:** Automated mobile a11y audit. Zero violations.
-
----
-
-#### M-80 · The Keyboard Cover
-
-**Symptom:** User taps a text input near the bottom of the screen. The keyboard covers the input. They type blind.
-**Cost:** Cannot complete the form; abandonment.
-**Fix:** Scroll the focused input into view **above the keyboard**. Reserve space with `scroll-padding-bottom`. Never let the keyboard cover the active input.
-**Applies to:** Every form on mobile.
-**Acceptance:** Keyboard-cover test on iOS Safari + Android Chrome.
-
----
-
-#### M-81 · The Swipe Back Surprise
-
-**Symptom:** On iOS, user swipes from left edge to go back. Instead of navigating back, they trigger a horizontal carousel or a menu drawer.
-**Cost:** Breaks OS expectations; user confusion.
-**Fix:** **Never intercept edge-swipe-back** unless the screen is a modal or full-screen sheet. Carousels start after 20px inset. Respect OS gestures.
-**Applies to:** Every mobile screen.
-**Acceptance:** Edge-swipe-back works on all non-modal screens.
-
----
-
-#### M-82 · The Slow Tap
-
-**Symptom:** User taps a button. Nothing happens for 300ms. They tap again. Now two actions fire.
-**Cost:** Double-actions; incorrect state.
-**Fix:** On tap, **immediately** disable the button and show a pressed state. Don't wait for the API. 100ms rule (M-02) applies on mobile too.
-**Applies to:** Every tappable action on mobile.
-**Acceptance:** Mobile tap test on every action.
-
----
-
-#### M-83 · The Pull-to-Refresh Fight
-
-**Symptom:** User pulls down to refresh. Instead of refreshing, they scroll up slightly and the page bounces.
-**Cost:** Broken muscle memory; frustration.
-**Fix:** Implement **pull-to-refresh** on every list surface. Match OS behavior — resistance curve, threshold, spring release.
-**Applies to:** Job list, course list, feed, notifications, messages.
-**Acceptance:** Pull-to-refresh on every list. Behavior matches native.
-
----
-
-#### M-84 · The Bottom Sheet Trap
-
-**Symptom:** User opens a bottom sheet. Taps outside to dismiss. Sheet stays. Taps again. Nothing.
-**Cost:** User feels trapped; closes the app.
-**Fix:** Bottom sheets dismiss on **tap-outside + swipe-down + Esc**. Always. Even if the sheet has unsaved data, prompt before dismiss.
-**Applies to:** Every bottom sheet, action sheet, half-modal.
-**Acceptance:** Dismiss behavior tested on every sheet.
-
----
-
-#### M-85 · The Landscape Lobotomy
-
-**Symptom:** User rotates phone to landscape. The layout breaks — elements overlap, buttons vanish, content is cut off.
-**Cost:** Unusable in landscape; accessibility issue (users who can only use landscape).
-**Fix:** Every screen **works in both orientations**. Or explicitly lock to portrait with a clear reason. Never silently break. WCAG 1.3.4 Orientation (AA, inside the §21.4 gate) allows a lock only where one orientation is essential, which is narrower than "a clear reason" (open, owner decision).
-**Applies to:** Every screen (or documented portrait-lock list).
-**Acceptance:** Landscape audit on every critical screen.
-
----
-
-### D.11 §UX-MICRO-11 — Accessibility Micro-Details
-
-#### M-86 · The Invisible Focus Ring
-
-**Symptom:** User tabs through a page. They can't see where focus is. Every element looks the same.
-**Cost:** Keyboard users cannot navigate; accessibility failure.
-**Fix:** **Visible focus ring on every focusable element** (2px solid, ≥3:1 contrast — WCAG 2.4.7 and 1.4.11 at AA; the 2px size follows 2.4.13, Level AAA). Never `outline: none` without replacement. Never a subtle 1px ring.
-**Applies to:** Every focusable element.
-**Acceptance:** Focus-visible audit. Contrast measured. Zero missing focus rings.
-
----
-
-#### M-87 · The Screen Reader Silence
-
-**Symptom:** A toast appears. Screen reader says nothing. Content updates. Screen reader doesn't announce.
-**Cost:** SR users miss all dynamic content.
-**Fix:** Dynamic updates use `role="status"` (polite) or `role="alert"` (assertive). Toasts, validation errors, and loading completions all announce.
-**Applies to:** Toasts, errors, loading completions, dynamic list updates.
-**Acceptance:** SR announcement test on every dynamic surface. NVDA + VoiceOver.
-
----
-
-#### M-88 · The Heading Hierarchy Chaos
-
-**Symptom:** Screen reader user navigates by heading. Page has h1, then h4, then h2. Confusing structure.
-**Cost:** SR users cannot build mental model of the page.
-**Fix:** **Logical heading hierarchy** on every page. One h1. No skipped levels. Every section has a heading.
-**Applies to:** Every page.
-**Acceptance:** Heading audit per release. Zero skips.
-
----
-
-#### M-89 · The Alt Text Void
-
-**Symptom:** SR user lands on a page with 12 images. All say "image". No context.
-**Cost:** Critical information inaccessible.
-**Fix:** **Descriptive alt text** on every meaningful image. `alt=""` for purely decorative. Never `alt="image"`.
-**Applies to:** Every image.
-**Acceptance:** Alt-text audit. Zero unlabeled meaningful images.
-
----
-
-#### M-90 · The Form Label Void
-
-**Symptom:** SR user tabs to an input. It says "edit text". No label. They don't know what to type.
-**Cost:** Form unusable via SR.
-**Fix:** Every input has a **programmatically associated label** (`<label for>`). Placeholders are not labels. ARIA labels for icon-only inputs.
-**Applies to:** Every form input.
-**Acceptance:** Label audit. Zero unlabeled inputs.
-
----
-
-#### M-91 · The Color-Only Cue
-
-**Symptom:** Form error is shown by red border only. Colorblind user cannot see it.
-**Cost:** WCAG 1.4.1 violation; form unusable.
-**Fix:** Errors use **color + icon + text**. Never color alone. Same for success, warnings, and status indicators.
-**Applies to:** Every status indicator, error, validation.
-**Acceptance:** Color-only audit. Zero color-only indicators.
-
----
-
-#### M-92 · The Invisible Loading
-
-**Symptom:** User clicks "Load more". Nothing visible changes. SR user doesn't know content is loading.
-**Cost:** User thinks nothing happened; retries; confusion.
-**Fix:** Loading states announce via `aria-live` or `aria-busy`. The button changes to "Loading…" with visible state.
-**Applies to:** Load-more buttons, infinite scroll, async content.
-**Acceptance:** Loading states announced. Verified via NVDA/VoiceOver.
-
----
-
-#### M-93 · The Skip Nav Absence
-
-**Symptom:** Keyboard user lands on a page with 40 nav items. They have to tab through all of them to reach content.
-**Cost:** Keyboard users take 40 tabs to reach main content.
-**Fix:** **Skip-to-main-content link** is the first focusable element. Visible on focus.
-**Applies to:** Every page.
-**Acceptance:** Skip-nav present + working on every page.
-
----
-
-#### M-94 · The Reduced-Motion Ignore
-
-**Symptom:** User has `prefers-reduced-motion` enabled. Progress bar still animates. Spinner still spins.
-**Cost:** Motion-sensitive users feel ill.
-**Fix:** Honor reduced-motion **everywhere**. Even spinners get a static "Loading…" text alternative.
-**Applies to:** Every animated element.
-**Acceptance:** Reduced-motion verification.
-
----
-
-#### M-95 · The Zoom Blocker
-
-**Symptom:** User pinch-zooms to read text. Page doesn't zoom because `user-scalable=no`.
-**Cost:** WCAG 1.4.4 violation.
-**Fix:** **Never disable pinch zoom.** Never `user-scalable=no`. Never `maximum-scale=1`. Users have the right to zoom.
-**Applies to:** Every page's viewport meta.
-**Acceptance:** Viewport audit. Zero zoom-blocked pages.
-
----
-
-### D.12 §UX-MICRO-12 — Performance Perception
-
-#### M-96 · The Perceived Speed Trick
-
-**Symptom:** User waits for actual data to load. The page feels slow even if it's technically fast.
-**Cost:** Perceived speed drives satisfaction more than actual speed.
-**Fix:** **Prioritize perceived speed.** Skeleton first, then real content. Primary content above-the-fold loads first. Secondary content streams after. The user perceives the page as fast.
-**Applies to:** Every content-heavy page.
-**Acceptance:** Perceived-load-time measurement post-launch. Target: perceived <1.5s on 4G.
-
----
-
-#### M-97 · The Above-the-Fold First
-
-**Symptom:** Page loads all content at once. Above-the-fold is delayed by below-the-fold.
-**Cost:** User waits longer for what they see first.
-**Fix:** **Above-the-fold content loads first, below-the-fold lazily.** Images below fold use lazy loading. Charts render only when scrolled into view.
-**Applies to:** All long pages.
-**Acceptance:** LCP <2.5s on mobile. Lazy loading verified.
-
----
-
-#### M-98 · The Image Optimization Gap
-
-**Symptom:** User loads a page with 20 images. Each is a 4MB PNG.
-**Cost:** Slow load; excessive bandwidth; higher bounce.
-**Fix:** Images served in **WebP/AVIF** with responsive `srcset`. Lazy-loaded below fold. Compressed. CDN-served. Never serve a 4MB PNG for a 200×200 avatar.
-**Applies to:** Every image.
-**Acceptance:** Image audit. LCP image <200KB. All images modern format.
-
----
-
-#### M-99 · The Font Blink
-
-**Symptom:** Page loads. Font flashes from system font to custom font. Text jumps.
-**Cost:** Visual jank; perceived as broken.
-**Fix:** Use `font-display: swap` and **preload critical fonts**. Subset fonts. Never load 12 weights of a variable font.
-**Applies to:** Every custom font.
-**Acceptance:** Zero font flash. Font preload verified.
-
----
-
-#### M-100 · The Bundle Bloat
-
-**Symptom:** User loads the login page. They download 2MB of JavaScript for the entire app.
-**Cost:** Slow load; wasted bandwidth; high bounce.
-**Fix:** **Route-based code splitting**. Each route loads only its code. Shared code is cached. Never load the whole app on the first page.
-**Applies to:** Every route.
-**Acceptance:** Route bundles ≤200KB gzipped (§20.10 Forbidden Anti-Patterns; §20.9 Per-Route Budgets allows up to 400KB for some route classes, see the conflict note there). No shared bundle >150KB.
-
----
+Appendices A (conflict decisions), B (register corrections), C (statements that needed proof) and D (100 interaction patterns) are in Git. The interaction rules in force are in [UI_UX_DESIGN_SYSTEM §7](experience/UI_UX_DESIGN_SYSTEM.md#7-screen-states), with the pattern numbers that code cites.
 
 ## Appendix E — v6.1 Amendments and Reconciliation
 
-**Purpose.** This appendix is the record of the v6.1 reconciliation items V61-01 … V61-31 and of how v6.2 handled each of them. v6.1 recorded, without editing any v6.0 sentence, (a) contradictions inside this file that were verified by re-reading it, (b) decisions that the target blueprint in `Yash_Final_Project_Document/` proposes to change, and (c) standing rules for reading both. In v6.2 (owner decisions of 2026-11-21) the file was renumbered, the contradictions in E.1 were resolved in the body text or recorded there as open owner decisions, the proposals in E.2 were left unratified with a pointer at each affected place, and the rules in E.3 were applied. The column **v6.2 handling** says what was done for each item; the column **Status** keeps the v6.1 assessment. Affected places carry the pointer `> v6.1 amendment: see Appendix E, item V61-nn`. The items were labelled F-01 … F-31 in v6.1; they are renamed V61-01 … V61-31 because the old labels clashed with the feature ids F-01 … F-31. Until the named owner ratifies a Proposed change, the SSOT text stays the founder-intent record.
+In November 2026 a review noted 31 items, V61-01 to V61-31: contradictions inside this file, and changes proposed by the first redesign blueprint. All 31 are in the [history copy](history/consolidated-2026-12/SSOT_MOVED_SECTIONS.md). The proposals were never approved, so the text in the body stays the intent. These later decisions settled some of them:
 
-**Reality line.** Nothing in this file or in this appendix is assumed implemented. Every capability, table, route, job, integration and decision named here is **Planned** unless Part VIII or `docs/reports/FEATURE_STATUS_2026-10-21.md` records executable evidence for it (V61-29).
-
-**Status values.** `Confirmed` means the discrepancy or rule exists as stated, checked by re-reading the cited SSOT text and the cited source. `Proposed` means a target-blueprint decision or recommendation that no Architecture Review Board (ARB) or product owner has ratified; as of 2026-11-21 none is recorded as ratified in `24_RISKS_AND_DECISIONS/ADR_REGISTER.md`. `Confirmed; fix Proposed` means the discrepancy is verified and the stated resolution is a proposal. `Proposed (open)` means the owner decision is still open. `UNVERIFIED` marks anything not checked in the v6.1 pass.
-
-**Evidence paths** are relative to `Yash_Final_Project_Document/`, which moved to [`archive/target-blueprint/`](archive/target-blueprint/README.md) on 2026-11-25 with each numbered folder merged into one file or a few parts (for example `24_RISKS_AND_DECISIONS/ADR_REGISTER.md` is now a section of `24_RISKS_AND_DECISIONS.md`), unless they begin with `SSOT.md`; each was checked to exist on this branch on 2026-11-21, except where a row says otherwise. Target documents are designs whose own status is Draft, Under Review or Proposed; overall readiness is "Revision Required" (`99_FINAL_MASTER_BLUEPRINT/IMPLEMENTATION_READINESS.md`). Counts below are the v6.1 re-counts of SSOT.md v6.0 unless marked UNVERIFIED. Entries from `30_PRIOR_IMPLEMENTATION_REFERENCE/` (the K-nn conflict table in `08-ROADMAP-AND-DECISIONS.md`) and `31_LEGACY_ARCHIVE/` are historical records of an earlier attempt, not status.
-
-**Section citations.** Every section citation in this appendix uses the v6.2 numbers. The v6.0 and v6.1 printed numbers are not valid for citation (§25.3); where the v6.1 text cited one, it has been rewritten to the v6.2 number. The "SSOT section" columns name places in the v6.2 file; the "What changes" column describes the v6.0 text as v6.1 found it.
-
-**Decided since (checked 2026-12-22).** The tables below are kept as the dated record of 2026-11-21. Later decisions in [`DECISIONS.md`](engineering/DECISIONS.md) settle these items, in whole or in part:
-
-- V61-04: `min_cohort_k` is 10 different people (ADR-028). The k ≥ 3 in F-87 and the k ≥ 5 in F-98 for data other than pay still need the owner and counsel.
+- V61-04, smallest group: 10 different people (ADR-028). The 3 in F-87 and the 5 in F-98 for data other than pay still need the owner and counsel.
 - V61-05, organization roles only: ADR-032 and ADR-041.
-- V61-07: 14 days to cancel, completion within 30 days (ADR-024), carried out by an hourly sweep (ADR-044).
-- V61-08: Brevo (ADR-018).
-- V61-13: the API issues its own HttpOnly cookie session (ADR-019, ADR-035). This is not the target's design, which has separate access and refresh tokens.
-- V61-14, the API, database and queue: ADR-017, ADR-049 and TPD-06. Staging and the pilot are hosted on Oracle (ADR-025); production hosting is open.
-- V61-22, the code runner only: ADR-021 chose it. Until it runs, submissions are stored as not executed.
-
-### E.1 Contradictions and gaps inside SSOT v6.0 (verified by re-reading)
-
-### E.2 Decisions the target blueprint changes (all pending ratification)
-
-The item tables V61-01 to V61-31 moved unchanged to [the history copy](history/consolidated-2026-12/SSOT_MOVED_SECTIONS.md#from-ssotmd-appendix-e-items-e1-and-e2). A pointer elsewhere in this file that reads "see Appendix E, item V61-nn" means the row in that copy; Proposed items there remain unratified.
-
-### E.3 Standing rules
-
-| ID | SSOT section (v6.2 numbering) | What changes | Why | Evidence | v6.2 handling | Status |
-| --- | --- | --- | --- | --- | --- | --- |
-| V61-29 | Header "Reality separation"; Amendment H; Appendix C; §23 intro | Every capability, table, route, job, integration, state machine, scope id and decision in SSOT.md, in `Yash_Final_Project_Document/` and in the archived references stays labelled **Planned** until executable evidence exists in this repository for the branch being described (code, passing tests, migrations, served behaviour). Documentation labels (Draft, Under Review, Proposed, Ratified) never imply implementation. Counts in `30_PRIOR_IMPLEMENTATION_REFERENCE/` and `31_LEGACY_ARCHIVE/` are history, not status. Closing a documentation contradiction is not evidence that a generator, test or runtime behaviour exists | Prevents the DOCUMENTED ≠ IMPLEMENTED confusion behind V61-01 | `99_FINAL_MASTER_BLUEPRINT/IMPLEMENTATION_READINESS.md`; `99_FINAL_MASTER_BLUEPRINT/PROJECT_MASTER_BLUEPRINT.md` §11 | Standing rule, applied: header, Amendment H, §23 intro and Canonical End State say Planned; Appendix C carries the pointer (its zero-trust list already forbids assuming implementation) | Confirmed |
-| V61-30 | §7 (F-\* register); §10 (BR-\*); §12.12 (SSOT ADR-001..ADR-013); §24.5 (OD-\*); §24.8 | Identity namespaces coexist and are not interchangeable: SSOT `F-*` (173), `BR-*` (248 + 8 MIG), `ADR-001..013` and `OD-*` against target `CAP-*` (108), `FEAT-*` (253), `BR-T*`, `INV-T*`, `ADR-T*`, `SM-*`, `OPEN-*` and `REVW-*`. The crosswalks are candidate maps awaiting owner approval (OPEN-41, 43, 45, 46, 50) and their row counts are not coverage. SSOT register rows are never renumbered or deleted (§24.8.3). Cite "SSOT ADR-001" and "ADR-T06" explicitly: the SSOT's ADR-001 ("Supabase Auth is the initial identity/session authority") is a different decision from the target's ADR-T06 | Prevents silent loss or double counting of source requirements | `28_TRACEABILITY_AND_COVERAGE/SSOT_FEATURE_CROSSWALK.md`; `06_BUSINESS_PROCESSES/LEGACY_RULE_CROSSWALK.md`; `99_FINAL_MASTER_BLUEPRINT/PROJECT_MASTER_BLUEPRINT.md` §3; `24_RISKS_AND_DECISIONS/ADR_REGISTER.md` | Standing rule, applied: §12.12 contrasts written "SSOT ADR-00n vs ADR-Tnn"; register ids unchanged by the renumbering | Confirmed |
-| V61-31 | §24.8.2 (Change Classes); §24.8.3 (Register-Integrity Invariant); §25 | Every `Proposed` item needs the approval its change class requires before it alters SSOT intent. Indicative classes (the classification is UNVERIFIED): C6 architecture or provider for V61-13, V61-14, V61-15 and V61-08; C7 commercial for V61-09 and V61-21; C3 schema or data for V61-16 to V61-19. This appendix changes no locked register count. v6.2 edited body text to renumber headings and citations (V61-12), to resolve or record the E.1 contradictions, to add pointers for E.2, and to record further open issues inline (listed in §27.10); until ratified, read the SSOT text as founder intent and this appendix as the reconciliation record | §24.8.2 assigns approval rights; target ADRs remain Under Review and no ARB or founder ratification is recorded. The review notes that the "binding" wording in some target files overstates governance status | SSOT.md §24.8; `24_RISKS_AND_DECISIONS/ADR_REGISTER.md`; `27_INDEPENDENT_REVIEWS/REVIEW_RESOLUTION_DECISIONS.md`; `27_INDEPENDENT_REVIEWS/SECOND_REVIEW_REPORT.md` REVW2-07 | Standing rule, applied: pointer at §25.4; no Proposed item adopted | Confirmed |
-
-### E.4 Checked and consistent at headline level (not line-checked)
-
-### E.5 Not verified in this pass
-
-E.4 and E.5 moved unchanged to [the history copy](history/consolidated-2026-12/SSOT_MOVED_SECTIONS.md#from-ssotmd-appendix-e-items-e4-and-e5).
+- V61-07, erasure: 14 days to cancel, finished within 30 days (ADR-024), by an hourly sweep (ADR-044).
+- V61-08, email: Brevo (ADR-018).
+- V61-13, sessions: the API issues its own cookie session (ADR-019, ADR-035).
+- V61-14, database, API and queue: ADR-017, ADR-049 and TPD-06. Staging and the pilot run on Oracle (ADR-025); the production host is open.
+- V61-22, code runner: ADR-021. Until it runs, submissions are stored as not executed.
+- V61-30: numbers from the old blueprints (`CAP-*`, `FEAT-*`, `BR-T*`, `ADR-T*` and others) are not numbers of this file ([IDENTIFIER_CROSSWALK](governance/IDENTIFIER_CROSSWALK.md)).
 
 ---
 
-# PART VIII — MULTI-AGENT EVALUATION, IMPROVEMENTS, AND VALIDATION SUMMARY
+# PART VIII — OPEN DECISIONS AND FORMER NUMBERS
 
 ## 27. Multi-Agent Evaluation, Improvements, and Validation Summary
 
-**Evaluation date:** 20–21 November 2026 · **Code evaluated:** `main` at `781866f` (PR #77) · **Evidence class:** `FACT` where a command was executed or a line was read; `INFERENCE` where marked.
+The evaluation of November 2026 (§27.1 to §27.7, §27.9 and §27.11) is in the [history copy](history/consolidated-2026-12/SSOT_MOVED_SECTIONS.md). The record of the 6.2 edit (§27.10) is in Git. What remains here is the list of decisions for the owner.
 
-> [!NOTE]
-> **Dated record.** This Part records three passes. §27.1–§27.9 record the multi-agent evaluation of the partial implementation that exists on `main` at `781866f`; every file path, line number and test result in them refers to `main` on the date recorded in each section, and status is only what executable evidence supports (V61-29). The SSOT-AMD-01…28 amendments in §27.5 were approved for `main`; they are not merged into §1–§26 of this file, and whether they bind the specification is an open owner decision. The record was first merged to `main` in PR #78 (merged 2026-11-20 UTC) and is carried here unchanged in substance. §27.10 records the v6.2 documentation fix of this file, and §27.11 records the second pass on the code (feature branch `feat/integrate-audit-fixes-2026-11-21`, merged to `main` as PR #80) and on this file. Section numbers inside §27.1–§27.9 that point into this specification have been rewritten to the v6.2 numbering.
+### Former numbers still cited by code
 
-> [!IMPORTANT]
-> **Owner instruction (21 Nov 2026): no change to application code in the codebase.** Later that day the owner asked for the work to be committed and pushed, which ended this instruction only for the code integrated on a feature branch (§27.11); for `main` it still describes the status. Every improvement below is specified here as an implementation-ready requirement. None of it is applied to the codebase. A local, unapplied reference implementation was produced and tested in a sandbox before that instruction. It is kept outside the repository as four patch files so the owner can review, adopt or discard it (§27.6). In this part, "Implemented" means **implemented in that unapplied patch only**. The codebase status of every item is **Not implemented**.
+Some code, tests and applied migrations cite numbers from an older edition. Migrations can never be edited, so the numbers stay.
 
-### 27.1 Method
-
-### 27.2 Mind map of the evaluation
-
-### 27.3 Agent evaluation summary
-
-### 27.4 Consolidated findings and decisions
-
-### 27.5 Approved improvements: implementation-ready specification
-
-### 27.6 Implementation summary
-
-### 27.7 Validation summary
-
-§27.1 to §27.7, including the SSOT-AMD-01…28 specifications in §27.5, moved unchanged to [the history copy](history/consolidated-2026-12/SSOT_MOVED_SECTIONS.md#from-ssotmd-part-viii-271-to-277). Moving the text does not change the status recorded in the note above.
+| Citation | Means |
+| --- | --- |
+| §27.1 "ADR-009" and §27.4 "job schema" (migration 00042, job tests) | §13.5 and §13.8 |
+| §31 and §31.4 (settings code, migration 00013) | Privacy: §15.9, and [SECURITY §14](quality/SECURITY.md#14-privacy) |
+| "SSOT 1015" (application drafts, migration 00019) | F-36 |
+| "SSOT 1018" (saved searches) | F-32 |
+| "SSOT 1132" (certificates, migration 00021) | F-52 |
+| "SSOT 1459" (talent pool test) | F-158 |
+| WIT-007 to WIT-016 (code, tests, migration 00017) | §10.7 |
+| M-17, M-56, M-66 (forms and dialogs) | [Pattern IDs](experience/UI_UX_DESIGN_SYSTEM.md#pattern-ids-that-code-cites) |
 
 ### 27.8 Decisions that require the owner
 
@@ -6493,12 +2882,12 @@ E.4 and E.5 moved unchanged to [the history copy](history/consolidated-2026-12/S
 | 16 | Pricing and caps (a paid recruiter plan caps postings while free is unlimited) | Pricing | A01-008, A02-013 |
 | 17 | Append-only evidence events (BR-149, G-21) and audit written inside each action's transaction (G-07) | Schema design | A06-004/005 |
 | 18 | Salary k-anonymity counted by distinct people | Privacy rule | A08-008 |
-
-> As built (2026-12-22), item 10, still open: the API now enforces the recipient's "who can message me" preference for new conversations and new messages; an application between the two that is not rejected, withdrawn or expired is exempt, so the preference applies once it closes (`assertRecipientAcceptsMessages`, `message-routes.ts`). The owner should confirm or change these semantics.
 | 19 | Gating or cutting ephemeral modules; extracting modules from `server.ts`; route-level code splitting | Big refactor, scope | A01-010…013, A05-006, A09 |
 | 20 | CSP and HSTS on the web origin; token storage (G-15) | Security architecture, hosting | A08, G-15 |
 | 21 | Which is right for `/skills/endorsements/recipients/:id` and three other doc-06 mismatches | Spec vs code | I-D-02 |
 | 22 | Stripe: one open checkout session per user (needs test mode), duplicate-subscription refund policy | Billing policy | C-21 c/d |
+
+> As built (2026-12-22), item 10, still open: the API now enforces the recipient's "who can message me" preference for new conversations and new messages; an application between the two that is not rejected, withdrawn or expired is exempt, so the preference applies once it closes (`assertRecipientAcceptsMessages`, `message-routes.ts`). The owner should confirm or change these semantics.
 
 **Decided since this table was written (checked 2026-12-22).** The table is kept as the dated record; these rows are no longer waiting for the owner. Each decision is in [`DECISIONS.md`](engineering/DECISIONS.md).
 
@@ -6510,111 +2899,12 @@ E.4 and E.5 moved unchanged to [the history copy](history/consolidated-2026-12/S
 - Item 19, ephemeral modules and the `server.ts` split: ADR-042 and ADR-022.
 - Item 20, browser token storage only: ADR-019 and ADR-035.
 
-### 27.9 Remaining limitations of this evaluation
-
-Moved unchanged to [the history copy](history/consolidated-2026-12/SSOT_MOVED_SECTIONS.md#from-ssotmd-part-viii-279).
-
----
-
-### 27.10 v6.2 documentation fix of this file (21 November 2026)
-
-**Request.** On 2026-11-21 the owner asked for the complete SSOT to be fixed from start to end, with one diagram that combines a mind map and a flowchart. All documents on this branch were to serve as reference, and application code was out of scope. The owner then made four decisions:
-
-1. Fix the file on this docs-only branch.
-2. Renumber the headings cleanly and rewrite every internal cross-reference, with no legacy aliases.
-3. Put the diagram inside `SSOT.md` only.
-4. Leave application code unchanged.
-
-**Method.**
-
-| Stage | What was done | Evidence |
-| --- | --- | --- |
-| Rulings | The lead set 19 rulings (R-01…R-19), one resolution per cross-cutting contradiction, applied identically everywhere: core loop = Amendment B; `min_cohort_k` default k ≥ 10; deny-by-default with an illustrative role matrix; three named erasure clocks; email vendor-neutral behind a port; no undecided commercial numbers; locked counts untouched; lower `snake_case` state names; undefined FC, TD and MVD ids treated as open; V61-13…V61-28 kept as unratified proposals | Rulings record kept with the edit logs, outside the repository |
-| Renumbering | A deterministic script assigned every heading a unique number (342 headings mapped, 341 changed; 131 legacy numbers mapped) and inserted Part II and the §9.1 parent | Old→new heading map |
-| Section edits | Nine editor agents worked in parallel, each owning one part of the file: header and §1–§5 · §6–§9.1 · §9.2–§9.4 · §10 · §11–§13 · §14–§22 · §23–§26 and Appendices A–C · Appendix D, research basis and end state · Appendix E. Each fixed its part against the rulings, the branch's reference documents and the other parts, and kept a change log. | Nine change logs |
-| Assembly | The lead added the system map and this Part, moved Appendix E before Part VIII, added the Appendices heading, aligned Part VIII's levels with the rest of the file, and renamed Part VIII's MISS-1…MISS-3 (formerly M-1…M-3, which looked like Appendix D's M-01…M-100) | This file |
-| Mechanical checks | All results are for the assembled file: section citations resolve to a heading (except deliberate mentions of old numbers in the change record); 0 missing in-page anchors; 0 missing relative paths on this branch; 0 table column mismatches; 31 of 31 Mermaid blocks parse with `mermaid@11` (headless parse, not a visual render); no citation artefacts; none of the 1,022 register ids in v6.1 is missing | Commands run by the lead, 2026-11-21 |
-| Independent review | Two reviewer agents, who had not edited the file, compared v6.2 with v6.1 section by section. They found 28 defects (2 must-fix, 13 should-fix, 13 nits), and all 28 were fixed before this version was committed. Examples: a note stated an unratified target proposal as a rule; a note decided an open WCAG question; this record miscounted research facts marked for re-verification. They confirmed that no table row or register id was lost, checked about 130 rewritten citations against their target headings, and fetched 8 research links. | Review record kept with the edit logs |
-
-**What changed, by kind.**
-
-- **Structure:** unique numbers for every section. Parts now run I → VII, followed by the appendices, Part VIII, the research basis and the end state. Embedded legacy sections have been placed under their real parents (feature tiers §9.2–§9.4, privacy §15.9, AI safety §15.10, registers §24.8). Appendix F is now Appendix E, and its items are V61-01…V61-31, because the F-nn labels clashed with the feature ids.
-- **Contradictions:** the twelve verified v6.1 contradictions (V61-01…V61-12) are resolved in the text, or recorded in the text with the owner decision they need. Appendix E's "v6.2 handling" column records each case.
-- **Reality:**
-  - at the time of the 2026-11-21 v6.2 review, no sentence stated current implementation status for that docs-only branch;
-  - links to files missing from this branch are marked;
-  - the external research facts carry primary-source links, with the original date and the 2026-11-21 re-verification date (one fact, the DPDP stage dates, is marked for re-verification).
-- **Diagrams:** the system map is new, two Mermaid diagrams were repaired in §12, and state names are normalised.
-- **Unchanged:** founder intent, every register id and every locked count (§24.8.1). Measured counts appear next to wrong figures rather than replacing them.
-
-**Open issues found during the fix.** v6.2 listed these issues as needing an owner decision or source text. The v6.3 editorial pass resolved some by the file's own precedence rules or by citation fixes; the rest stay open. Every issue still open is noted inline where it occurs, except the phase-inversion count, which is recorded only here.
-
-| Area | Issue | v6.3 status |
-| --- | --- | --- |
-| §5 | Persona P-P missing from the sequence | Still open as a fact, explained inline under §5.5: no source defines P-P, so it is a numbering gap. |
-| §5 | §5.6 coverage diagram shows 11 of 19 personas | Resolved: the 8 missing personas were added from the §5.5 Primary Journeys column. |
-| §5 | §5.7 lifecycle states (`registered`) differ from F-01's (`unverified`) | Still open (V61-11; owner): the §5.7 note now lists the full difference and the missing exits. |
-| §5 | §3.2 has no literal deny-by-default invariant | Still open (owner, C3): noted under §3.2 with the measured INV count. |
-| §7–§9 | Dependency cycle F-45 ↔ F-115 | Resolved in this file by §7 precedence: F-45 is Ph10, so F-115 (Ph3) treats it as optional and blocks it; the reference register still lists the cycle under OPEN-LGA-05. The missing F-115 → F-96 dependency stays open. |
-| §7–§9 | Features depending on a feature in a later SSOT capability phase | Still open (owner, OPEN-LGA-05). Measured count corrected: 24 dependency edges across 21 features. |
-| §7–§9 | "Blocks" lists disagree with dependency rows | Resolved by precedence: §8.1 now states that §7 governs. Adding missing dependencies to §7 stays open. |
-| §7–§9 | Priority and title mismatches (F-102, F-145, F-146, F-150, F-158, F-159); §9.4 "Priority 7–4" | Resolved: notes under §9.2 and §9.3, F-158 and F-159 headings corrected to Priority 6, title note in the §9 intro. The §9.4 title is consistent with its entries. |
-| §7–§9 | F-01 cites SCI-04 and BR-001 incorrectly | Still open (owner): no authentication contract exists in the locked SCI register; noted inline in F-01. |
-| §7–§9 | F-84's merge edge case is not allowed by its state diagram | Still open (owner): noted under the F-84 diagram. |
-| §10 | Two Certification Attempt state rows | Still open (OPEN-45): the §10.10 note now records the SCI-32 per-attempt key that a resolution would follow. |
-| §10 | WF-33 duplicates WF-53 | Still open (owner; both ids locked): noted inline, with the unreachable `expired` terminal. |
-| §10 | J-11 (local-first sync) contradicts BR-30 | Still open (owner, OPEN-LGA-07): now noted under §10.2. |
-| §10 | BR-148 and BR-206 give different emerging-skill criteria | Still open (owner, OPEN-LGA-02): noted at BR-206. |
-| §10 | Duplicated rules BR-037/BR-061, BR-25/BR-060, BR-15/BR-039 | Still open (owner consolidates): §10.13 records these pairs, BR-16/BR-038 and the BR-17/BR-20/BR-041 overlap; both ids stay and one test covers each pair. |
-| §10 | Terminal state sets differ in five machines (V61-11) | Still open (OPEN-45): §10.9 and §10.10 notes now record that the index conflicts with §10.11 more widely, and name the consistent options. |
-| §12–§13 | Repository layout puts `api/v1` inside the web shell | Resolved by precedence (Part I A.1–A.2, §12.18): the layout no longer shows API folders. Server and worker location and the bundle boundary stay open. |
-| §12–§13 | Two headings cite SSOT ADR-009 for different subjects | Resolved: a §13.4 note explains the two clauses of ADR-009; heading kept for anchors. |
-| §12–§13 | The heavy-queue workload list is incomplete | Still open (owner): the missing kinds are now listed under §13.5; the rule that assigns a kind to a queue is not stated. |
-| §14–§22 | `talent_pool` vs `talent_pools` | Resolved in text: `talent_pool` is read as `talent_pools`, as in the legacy schema reference. |
-| §14–§22 | SSR and ISR wording sits in a Vite SPA | Resolved by precedence (Amendment A.1): §20.10, §20.11 and M-75 are annotated (§20.3's trace now names the Fastify handler); how public pages are rendered stays open. |
-| §14–§22 | The RLS model assumes Supabase Auth (V61-13/V61-14) | Partly resolved: §14.6 states that policies call identity helpers and that the `auth.*` patterns are their Supabase binding. The binding for other providers and the API's database identity stay open. |
-| §14–§22 | Permissions-Policy blocks the camera and microphone that interviews need | Still open (owner): §15.6 now records the two constraints that bound the choice. |
-| §14–§22 | Route budgets exceed the §20.10 200 KB rule | Still open (V61-26): §20.9 also records that its JS column has no compression basis; M-100's citation corrected. |
-| §14–§22 | WCAG 2.2 AA criteria are listed as forward targets | Still open (owner): §21.5 records that BR-204, §21.3 and D-21 would place them inside the gate. |
-| §14–§22 | HDN-029…HDN-032 are counted but not defined | Still open (source text): no reference document on this branch defines them. |
-| §23–§24, App. A–B | GAP-038 cites BR-096 | Resolved: the citation is MIG-05; the legal basis stays open. |
-| §23–§24, App. A–B | The D-7 BR ranges disagree with §10 headings | Still open: noted in the D-7 row. |
-| §23–§24, App. A–B | Proctoring is in Ph6 in §23.1 but Ph10 in D-23 and OD-35 | Resolved by §7 precedence: a §23.1 note states that §7 phases govern the scope cells; reconciling the cells stays open (OPEN-LGA-05). |
-| §23–§24, App. A–B | §24.4 is an empty parent | Description corrected: §24.4 has a scope sentence, but §24.5–§24.7 are numbered as its siblings, not its children. Renumbering is optional (owner). |
-| §23–§24, App. A–B | Appendix B's "Q" register is undefined | Still open (source text); the GAP Class letters A–R also have no legend, now noted under §24.1. |
-| §23–§24, App. A–B | §3.1 lists 12 principles against P 11; §3.2 lists 15 against INV 16 | Still open (owner, C3): measured counts now noted under §3.1 and §3.2. |
-| App. D | "Dense Profile" (5.4.1) and notification matrix (2.6) do not exist | Still open (source text): noted inline. |
-| App. D | Motion timings conflict with §12.13 tokens | Still open (owner): now also noted at the §12.13 motion tokens. |
-| App. D | M-11 cites WCAG 2.4.13 (AAA), while §21 sets AA | Resolved: M-11 and M-86 cite the AA criteria (2.4.7, 1.4.11) and label 2.4.13 as AAA; the 2px and 3:1 values are unchanged. |
-| App. D | NTF-012, R-003 and `error_code_catalog` are cited but not defined | Still open (source text): each is marked inline. |
-
-**Status of this pass (§27.6–§27.7 vocabulary):** documentation only. **Implemented:** the v6.2 text of this file. **Verified:** the mechanical checks above. No application code, test or runtime behaviour was created or changed, and closing a documentation contradiction is not evidence of implementation (V61-29).
-
-### 27.11 Second pass (21–22 November 2026)
-
-Moved unchanged to [the history copy](history/consolidated-2026-12/SSOT_MOVED_SECTIONS.md#from-ssotmd-part-viii-2711).
-
----
-
-# CURRENT EXTERNAL RESEARCH BASIS — 24 SEPTEMBER 2026 (RE-VERIFIED 21 NOVEMBER 2026)
-
-The following external facts were first recorded on 24 September 2026. On 21 November 2026 each was re-checked against the primary source linked after it; the original citation markers were unusable and have been replaced by these links. Where a fact could not be fully confirmed, it is marked "(source to be re-verified)".
-
-- Supabase documents PostgreSQL RLS as a granular database authorization mechanism and advises enabling RLS on every exposed table, setting appropriate grants, and testing allow/deny behavior. ([Supabase: Row Level Security](https://supabase.com/docs/guides/database/postgres/row-level-security))
-- Supabase currently provides durable Postgres-native queues and documents exactly-once message delivery within its queue visibility model. Application side effects still require idempotent consumers. ([Supabase Queues](https://supabase.com/docs/guides/queues))
-- Supabase Edge Functions are server-side TypeScript functions suited to webhooks and bounded HTTP/orchestration work; Supabase documents resource limits and recommends background workers for heavy work. ([Supabase: Edge Functions](https://supabase.com/docs/guides/functions); [Supabase: Edge Function limits](https://supabase.com/docs/guides/functions/limits))
-- W3C continues to maintain WCAG 2.2 as the current WCAG baseline; W3C's September 2026 changelog also notes that the 2026 version of EN 301 549 uses WCAG 2.2. ([W3C: WCAG 2 Overview](https://www.w3.org/WAI/standards-guidelines/wcag/); [W3C: WCAG 2 changelog, entry of 17 September 2026](https://www.w3.org/WAI/standards-guidelines/wcag/changelog/))
-- W3C's Verifiable Credentials Data Model 2.0 is a Recommendation from May 2025; VCDM 2.1 is a Working Draft dated 20 September 2026. TalentSphere should target the stable 2.0 model first and monitor 2.1 rather than depending on a draft. ([W3C news, 15 May 2025: VC 2.0 family published as Recommendations](https://www.w3.org/news/2025/the-verifiable-credentials-2-0-family-of-specifications-is-now-a-w3c-recommendation); [W3C: VCDM 2.1 Working Draft, 20 September 2026](https://www.w3.org/TR/2026/WD-vc-data-model-2.1-20260920/)) On 21 November 2026 the latest published 2.1 version is a later Working Draft dated 22 October 2026 ([W3C: VCDM 2.1, latest version](https://www.w3.org/TR/vc-data-model-2.1/)); 2.1 is still a draft.
-- India's MeitY has published the DPDP Rules 2025 and an enforcement timeline with staged commencement dates. TalentSphere must map privacy controls to the applicable stage and should not claim compliance from documentation alone. ([PIB explainer, 17 November 2025](https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/nov/doc20251117695301.pdf): the Rules were notified on 14 November 2025 with an eighteen-month period for phased compliance.) The individual stage dates and the MeitY timeline document were not re-checked (source to be re-verified).
-
-These facts are external dependencies, not substitutes for implementation evidence.
-
 ---
 
 # CANONICAL END STATE
 
 **TalentSphere is specified as a trust-first, evidence-backed Career Operating System with a PWA-first experience, modular architecture, governed intelligence, strong privacy/security boundaries, and an evidence-driven implementation program.**
 
-**Implementation status:** Partially implemented in the repository; release readiness is not established. Application-code presence is evidenced by `apps/web/src/App.tsx`, `apps/api/src/server.ts` and `package.json` at revision `3ab8c610e04c69d306cbb31de36ad28c9177aef0` (2026-12-18). This is not a per-feature completion claim. Part VIII and `docs/reports/FEATURE_STATUS_2026-10-21.md` remain dated snapshots (Appendix E, items V61-01 and V61-29).
+**Implementation status:** partly built; release readiness is not established. See [FEATURE_REGISTRY](registries/FEATURE_REGISTRY.md#implementation-status-2026-12-22) and the [launch list](quality/OPERATIONS.md#launch-list).
 
 ---

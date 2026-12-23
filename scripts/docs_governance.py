@@ -22,10 +22,12 @@ SOURCES = {
     "business_rules": "docs/registries/BUSINESS_RULE_REGISTRY.md",
     "journeys": "docs/experience/JOURNEY_REGISTRY.md",
     "gaps": "docs/governance/GAP_REGISTER.md",
+    "closed_work": "docs/history/CLOSED_WORK.md",
+    "ssot_history": "docs/history/consolidated-2026-12/SSOT_MOVED_SECTIONS.md",
 }
 EXPECTED_COUNTS = {
     "features": 173, "business_rules": 248, "journeys": 28,
-    "ssot_gaps": 38, "governance_gaps": 185,
+    "ssot_gaps": 38, "governance_gaps": 187,
 }
 KNOWN_CYCLE = [("F-45", "F-115", "F-45")]
 KNOWN_PHASE_INVERSIONS = {
@@ -202,11 +204,11 @@ def audit(root: Path, strict_graph: bool = False) -> dict[str, Any]:
             docs["journeys"], "### 16.1 Complete Journey Register", "### Built today:"
         ), "J")
         ssot_gaps = table_ids(section(
-            docs["ssot"], "### 24.1 Resolved Gaps", "### 24.3 Schema Gaps"
+            docs["ssot_history"], "### 24.1 Resolved Gaps", "### 24.3 Schema Gaps"
         ), "GAP")
         ssot_adrs = table_ids(section(
-            docs["ssot"], "### 12.12 Architecture decisions — Refined",
-            "### 12.13 Aura Design System"
+            docs["decisions"], "## Early decisions, ADR-001 to ADR-013",
+            "## ADR-015"
         ), "ADR")
         architecture_adrs_all = table_ids(section(
             docs["decisions"], "## Early decisions, ADR-001 to ADR-013",
@@ -219,7 +221,12 @@ def audit(root: Path, strict_graph: bool = False) -> dict[str, Any]:
         decisions = re.findall(
             r"^#{2,3}\s+(ADR-\d{3})\b", docs["decisions"], flags=re.M
         )
-        governance_gaps = table_ids(docs["gaps"], "GAP")
+        # A gap row lives in exactly one of the two files: the register while
+        # something in it is open, the history file once nothing is. The
+        # duplicate check below reports a row that is in both.
+        governance_gaps = [
+            *table_ids(docs["gaps"], "GAP"), *table_ids(docs["closed_work"], "GAP"),
+        ]
     except ValueError as exc:
         return {"schema_version": 1, "source_commit": git_head(root),
                 "errors": [str(exc)], "warnings": warnings}
@@ -245,7 +252,7 @@ def audit(root: Path, strict_graph: bool = False) -> dict[str, Any]:
         "governance_gaps": [f"GAP-{n:03d}" for n in (
             *range(1, 15), *range(20, 31), *range(40, 47), *range(50, 56),
             *range(60, 68), *range(70, 73), *range(80, 86), *range(90, 92),
-            *range(100, 105), *range(110, 114), *range(200, 319)
+            *range(100, 105), *range(110, 114), *range(200, 321)
         )],
         "ssot_adrs": [f"ADR-{n:03d}" for n in range(1, 14)],
         "architecture_adrs": [f"ADR-{n:03d}" for n in range(1, 12)],
@@ -299,9 +306,9 @@ def audit(root: Path, strict_graph: bool = False) -> dict[str, Any]:
     if not any("SSOT GAP-*" in line and re.search(r"\|\s*38\s*\|$", line)
                for line in crosswalk.splitlines()):
         errors.append("crosswalk SSOT GAP row count is not 38")
-    if not any("GAP_REGISTER GAP-*" in line and re.search(r"\|\s*185\s*\|$", line)
+    if not any("GAP_REGISTER GAP-*" in line and re.search(r"\|\s*187\s*\|$", line)
                for line in crosswalk.splitlines()):
-        errors.append("crosswalk governance GAP row count is not 185")
+        errors.append("crosswalk governance GAP row count is not 187")
     errors.extend(local_links(root / SOURCES["crosswalk"], crosswalk, root))
 
     policy = docs["governance"].lower()

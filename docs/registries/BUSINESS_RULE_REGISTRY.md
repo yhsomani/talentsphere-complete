@@ -1,20 +1,11 @@
 
-# TalentSphere — BUSINESS_RULE_REGISTRY.md v6.0
+# TalentSphere business rules
 
 ## Authority
 
-This is the canonical business-rule identity and text registry derived from the detailed behavioral corpus.
+This file owns the number and the text of every business rule: BR-01 to BR-248, and the migration rules MIG-01 to MIG-08. No other document may restate a rule; it cites the number. A BR number outside this range, in older text, has no meaning.
 
-**Canonical range:** BR-001 through BR-248.  
-**Migration rules:** MIG-01 through MIG-08 are separate migration rules.  
-**Historical out-of-range BR references:** non-authoritative prose references outside BR-248 are treated as stale references unless explicitly ratified later.
-
-**Traceability limitation (2026-10-21):** IDs and rule text are inventoried in the
-[audit evidence ledger](../reports/AUDIT_EVIDENCE_2026-10-21.md#audit_evidence_2026-10-21json), but a code comment
-or matching numeric ID does not verify the rule. Some SSOT feature summaries attach
-a different meaning to the same ID (for example F-01's BR-001/BR-002). Canonical rule
-text governs rule identity; the [conflict register](../governance/GOVERNANCE.md#talentsphere--gap_analysismd-v60)
-records the reconciliation work. No rule or security policy is changed by this note.
+A rule here is what the product should do. It does not say that the code does it: a matching number in a comment is not proof either. Rules that the first release does not promise are [listed below](#not-in-force-for-the-first-release).
 
 ## Rule governance
 
@@ -30,24 +21,24 @@ Rules are not duplicated inside feature prose. A feature references the relevant
 | BR-04 | Only recruiters/admins create scorecards and notes |
 | BR-05 | User edits own profile only; admin any |
 | BR-06 | Flags, audit, settings, user mgmt, moderation are admin-only |
-| BR-07 | Billing actions available to recruiters, not users/admins |
+| BR-07 | Billing actions available to recruiters, not users/admins (open, owner: it conflicts with learners buying courses, BR-115, and with refunds by admins) |
 | BR-08 | Route-level RBAC matches shared route registry |
 | BR-09 | Domain-level authorization backs state-changing commands |
 | BR-10 | Job publish-readiness rule server-validated |
-| BR-11 | Job lifecycle: draft→pending_approval→approved→scheduled→published→paused→closed→archived |
+| BR-11 | Job lifecycle: draft→pending_approval→approved→published→paused→closed→archived ([allowed moves](#state-machines-of-the-first-release)). `scheduled` was removed on 2026-12-23: no release asks for it and neither the code nor the database has it |
 | BR-12 | Recruiters update/publish/archive only own-company jobs |
 | BR-13 | Hidden jobs are client-preference; reversible |
 | BR-14 | Saved-search digest runs as service-owned/audited scheduler |
 | BR-15 | No duplicate ACTIVE application per user per job (partial UNIQUE). No waiting period: a candidate may apply again after withdrawing or being rejected (owner decision 2026-12-22, ADR-051; replaces the 90-day cooldown) |
 | BR-16 | No applications to closed/unavailable jobs |
 | BR-17 | Application lifecycle server-owned append-only |
-| BR-18 | Application drafts autosave 30s; recoverable; versions retained |
+| BR-18 | Application drafts are saved while typing (the page saves 800 ms after the last edit; the 30-second limit of the rule is not built, so nothing is saved while a person types without a pause); recoverable; versions retained |
 | BR-19 | Candidate notes/scorecards recruiter-scoped; never candidate-visible |
 | BR-20 | Status-event history append-only |
 | BR-21 | Lesson completion idempotent |
 | BR-22 | Lesson prerequisites gate progression |
 | BR-23 | Course completion → certificate + XP bonus |
-| BR-24 | Challenge language allowlist; execution limits per TD-05 |
+| BR-24 | Challenge language allowlist; execution limits per TD-05 (its text exists nowhere in this repository; ADR-021 chose the runner) |
 | BR-25 | XP idempotent UNIQUE(user_id, reference_type, reference_id); daily cap **200 XP/day** |
 | BR-26 | Resume exports append-only; artifact soft-delete |
 | BR-27 | Analytics metadata whitelist-only; no raw text/tokens/secrets |
@@ -153,7 +144,7 @@ Rules are not duplicated inside feature prose. A feature references the relevant
 | BR-127 | Mute hides content without unfollowing and without notifying the muted party |
 | BR-128 | Minors (16+) get private-by-default profiles and restricted outreach |
 | BR-129 | Outreach credit consumed on send to a non-connection; refunded on reply within 7 days |
-| BR-130 | Outreach weekly caps: 20 (Pro), 50 (Team), custom (Enterprise) |
+| BR-130 | Outreach weekly caps: 20 (Pro), 50 (Team), custom (Enterprise). A limit only: no price or quota is decided here |
 | BR-131 | Endorsements require an existing connection |
 | BR-132 | Written recommendations display only after recipient acceptance |
 | BR-133 | Profile-view logging honours the viewer's privacy mode |
@@ -183,7 +174,7 @@ Rules are not duplicated inside feature prose. A feature references the relevant
 | BR-157 | Career outcome tracking requires explicit user opt-in |
 | BR-158 | Aggregated career data requires `min_cohort_k` for display: k ≥ 10 different people by default; stricter feature values stay (career benchmarks 20, BR-160) ([ADR-028](../engineering/DECISIONS.md#adr-028--one-small-cell-threshold-min_cohort_k--10-distinct-people-conflict-c-8)) |
 | BR-159 | Individual career transitions visible only to the user |
-| BR-160 | Progression benchmarks by role require ≥20 data points to publish |
+| BR-160 | Progression benchmarks by role require ≥20 data points to publish (stricter than the ADR-028 default) |
 | BR-161 | Salary progression tracked separately from base salary |
 | BR-162 | Career graph updates do not retroactively alter historical benchmarks |
 | BR-163 | Career path recommendations must disclose data sources and confidence intervals |
@@ -205,14 +196,14 @@ Rules are not duplicated inside feature prose. A feature references the relevant
 | BR-179 | Salary data displayed in minor units + ISO-4217 currency |
 | BR-180 | Company-specific salary data shown only if at least 10 different people at the company have reported (raised from 3 on 2026-12-22 by owner decision, ADR-028). The earlier "OR opted in" exception is not built and may not lower the minimum without an owner and counsel decision |
 | BR-181 | Users may withdraw their salary submission at any time |
-| BR-182 | Salary intelligence updates quarterly; historical data versioned |
+| BR-182 | Salary intelligence updates quarterly; historical data versioned (open: SSOT F-86 says nightly) |
 | BR-183 | Equity data (F-98) separately aggregated from salary |
 | BR-184 | Recommendation factors must be disclosed ("why am I seeing this?") |
 | BR-185 | Recommendations never use protected attributes |
 | BR-186 | Users can dismiss recommendations; dismissals train the model |
 | BR-187 | Recommendations may not include promoted content without explicit "sponsored" label |
 | BR-188 | Recommendation engine must be replaceable without breaking downstream features |
-| BR-189 | Course outcome correlation requires ≥30 enrolled learners with measurable outcomes |
+| BR-189 | Course outcome correlation requires ≥30 enrolled learners with measurable outcomes (stricter than the ADR-028 default) |
 | BR-190 | Individual learner outcomes are never exposed without consent |
 | BR-191 | Course quality scores derived from outcomes visible to instructors, not publicly ranked |
 | BR-192 | Learning impact analytics do not create incentives to lower standards |
@@ -229,7 +220,7 @@ Rules are not duplicated inside feature prose. A feature references the relevant
 | BR-203 | Mobile-first application must maintain feature parity with desktop |
 | BR-204 | Accessibility is a release gate; WCAG 2.2 AA mandatory |
 | BR-205 | API access requires enterprise tier; rate-limited per CON-006 |
-| BR-206 | Emerging skills require platform-wide adoption before taxonomy promotion |
+| BR-206 | Emerging skills require platform-wide adoption before taxonomy promotion (open, owner: no test is given here, and BR-148 gives one) |
 | BR-207 | Job market analytics require k ≥10 data points per geographic cell |
 | BR-208 | All new AI-powered features inherit AI safety rules SSOT §15.10 (ADR-029) |
 | BR-209 | Introducer consent required for each introduction |
@@ -286,6 +277,80 @@ Rules are not duplicated inside feature prose. A feature references the relevant
 | MIG-07 | External provider IDs are never primary keys, auth claims, URLs, or analytics keys |
 | MIG-08 | Every provider surface is feature-flagged and removable without core schema change |
 
+## Not in force for the first release
+
+These rules keep their numbers. The first release does not promise them, and the code does not enforce them.
+
+| Rules | Why |
+| --- | --- |
+| BR-037, BR-061 | No minimum profile: the owner dropped it for this release (ADR-051) |
+| BR-036, BR-062 | There is no verified state for a company. In a deployed system a platform admin creates companies instead (ADR-041) |
+| BR-042 | Scorecards are parked |
+| BR-045 | No rejection email is sent |
+| BR-057, BR-058, BR-059, BR-069, BR-070, BR-071 | Nothing closes, archives, expires or escalates by itself (GAP-311). BR-059 would also let a person's report lapse unread, which nobody has approved |
+| BR-217, BR-218, BR-219, BR-222 | Feedback to candidates (F-122) is parked, and BR-19 keeps the reason private |
+
+Some rules say the same thing under two numbers: BR-15 and BR-039; BR-16 and BR-038; BR-17 and BR-041; BR-25 and BR-060; BR-037 and BR-061. Where the wording differs, follow the one with an owner decision beside it.
+
+## State machines of the first release
+
+Read from the code on 2026-12-23. When this table and the code differ, that is a fault to record, not a new rule. Older documents use other names for some states of an application (`under_review`, `interview`, `offer`) and of a job (`scheduled`, `rejected_by_moderation`). Those are not states of the product.
+
+**Job** (`ALLOWED_JOB_TRANSITIONS` in `packages/domain/src/jobs.ts`)
+
+| From | To |
+| --- | --- |
+| `draft` | `pending_approval`, `published`, `archived` |
+| `pending_approval` | `approved`, `draft`, `archived` |
+| `approved` | `published`, `draft`, `archived` |
+| `published` | `paused`, `closed`, `archived` |
+| `paused` | `published`, `closed`, `archived` |
+| `closed` | `archived` |
+| `archived` | None |
+
+A job needs no approval before it is published in the first release (decided 2026-12-23): a member who may manage jobs publishes a draft directly, and a bad job is handled afterwards by a report (F-24). The two approval states exist in the code and no screen uses them. Closing a job leaves its open applications as they are and tells nobody (GAP-306).
+
+**Application** (`ALLOWED_APPLICATION_TRANSITIONS` in `core.ts`; who may move it: `transitionApplicationState` in `applications.ts`)
+
+| From | To |
+| --- | --- |
+| `draft` | `submitted`, `withdrawn` |
+| `submitted` | `in_review`, `rejected`, `withdrawn` |
+| `in_review` | `shortlisted`, `rejected`, `withdrawn` |
+| `shortlisted` | `interviewing`, `rejected`, `withdrawn` |
+| `interviewing` | `offered`, `rejected`, `withdrawn` |
+| `offered` | `hired`, `rejected`, `withdrawn` |
+| `hired`, `rejected`, `withdrawn` | None |
+
+Only the candidate withdraws. The candidate may also move `offered` to `hired`, which accepts the offer (ADR-036). Every other move belongs to the hiring team of that job. A platform admin may make any allowed move. `expired` exists in the types and nothing sets it (GAP-310).
+
+**Moderation** (`transitionReportStatus`, `resolveModerationReport` and `reviewModerationAppeal` in `moderation.ts`)
+
+| Thing | Moves |
+| --- | --- |
+| Report | `pending` to `under_review` or `dismissed`; a decision ends it as `resolved` or `dismissed`. Only an accepted appeal changes it after that, from `resolved` to `dismissed`. The status route (`PATCH /moderation/reports/:id/status`) also lets a moderator move `under_review` back to `pending`, or to `resolved` with no action recorded |
+| Appeal | `pending` to `upheld` (the decision is undone) or `denied`. One open appeal for each report, within 14 days |
+
+**Reference for a role** (`work-history-graph.ts`): `requested` to `submitted`, once, within 30 days.
+
+## Proposed rules, not approved
+
+They come from an unapproved product draft that has since been removed, and are kept because a first-release or `NEXT` feature raises the question. None has a BR number, and none may be treated as a rule until it is approved.
+
+| For | Proposal |
+| --- | --- |
+| J-02 | Nobody reviews or moves their own application (GAP-302) |
+| J-02 | When a job closes, each applicant is told once, and open applications continue (GAP-306) |
+| J-02 | An offer always reaches the notification list, whatever the settings (GAP-317) |
+| F-94 | At most two referees from one company for one role |
+| F-94 | A request to an employer or a referee never asks about salary, health, family, age or a protected attribute |
+| F-56, J-04 | A company always has at least one active owner. The last one cannot be removed or demoted, and hands the company over before deleting their account (GAP-303, GAP-313) |
+| F-17 | A person is told when an admin acts on their account, unless a legal or safety reason is recorded |
+| F-01 | Support and security messages never ask for a password or a code |
+| All | Evidence, applying, messages, privacy controls and export stay free and equal for every candidate |
+
+Proposals for `NEXT` features are in [FEATURE_REGISTRY](FEATURE_REGISTRY.md#what-next-features-need-first).
+
 ## Change policy
 
 Business-rule changes must:
@@ -296,23 +361,12 @@ Business-rule changes must:
 5. update the SSOT and affected documentation;
 6. record the decision rationale.
 
----
+## Where related topics live
 
-## TalentSphere — WORKFLOWS_AND_BUSINESS_RULES.md v6.0
-
-_Former file: `docs/registries/WORKFLOWS_AND_BUSINESS_RULES.md`._
-
-> **Status: pointer document.** This file used to repeat content that now has one canonical home. The workflow, workflow-trace and state-machine lines were checked against `SSOT.md` on 2026-10-21 and all 246 appear there verbatim. The business-rule text was checked against `BUSINESS_RULE_REGISTRY.md` and all 248 rules are identical. The copies were removed. Use the locations below. Note: the business-rule lines were not checked against `SSOT.md`; SSOT may carry rule summaries rather than the full text.
-
-### Where each topic lives
-
-| Topic | Canonical location |
+| Topic | Place |
 | --- | --- |
-| Journeys J-01 to J-28, persona map, detailed J-02 and J-26 diagrams | [`../experience/JOURNEY_REGISTRY.md`](../experience/JOURNEY_REGISTRY.md) |
-| Workflow register WF-01 to WF-66 and integrity traces WIT-001 to WIT-025 | [`docs/SSOT.md`](../SSOT.md), Part V, §10 |
-| State machines and their invariants | [`docs/SSOT.md`](../SSOT.md), Part V, §10 (§18.1 to §18.3 of the source corpus) |
-| Business rules BR-001 to BR-248 (text) | [`BUSINESS_RULE_REGISTRY.md`](#) |
-| Migration rules MIG-01 to MIG-08 | [`BUSINESS_RULE_REGISTRY.md`](#), "Migration rules" |
-| Feature-to-rule links | Detailed feature contracts in [`docs/SSOT.md`](../SSOT.md); reconcile semantic mismatches against the canonical business-rule registry before relying on them |
+| Journeys J-01 to J-28 | [JOURNEY_REGISTRY](../experience/JOURNEY_REGISTRY.md) |
+| Workflows WF-01 to WF-66, integrity traces WIT-001 to WIT-025, the credential states, and rules for every state machine | [SSOT §10](../SSOT.md#10-journeys-workflows-state-machines--business-rules) |
+| Which rules a feature uses | The feature contracts in [SSOT §9](../SSOT.md) and the [acceptance criteria](FEATURE_REGISTRY.md#first-release-acceptance-criteria-21-features). Where a contract gives a number another meaning, the text in this file decides |
 
-The registry's IDs use two digits for BR-01 to BR-35 and three digits after that. See conflict C-9 in [`../governance/GOVERNANCE.md`](../governance/GOVERNANCE.md#talentsphere--gap_analysismd-v60) (former `GAP_ANALYSIS.md`).
+Numbers have two digits from BR-01 to BR-35 and three after that ([GOVERNANCE §9](../governance/GOVERNANCE.md#9-decisions-about-documentation)).

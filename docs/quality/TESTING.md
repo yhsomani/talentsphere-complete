@@ -1,106 +1,31 @@
-# TalentSphere — TESTING.md v6.0
+# TalentSphere testing
 
-## Evidence status (read first)
+This file owns the test strategy, what each suite proves, which tests cover the first release, and what CI runs. Dated run records that stood here are in Git history.
 
-Every numeric run record below is a dated snapshot of the commit it names. The latest measured full local suite is the 2026-12-21 throwaway-copy run at main `dd1a8cb` (below), which the regenerated mind map records; the earlier 2026-12-21 run at `8a17cd2` and the `e2fac96` run (2026-12-09) are kept as history. Neither is a measurement of a later main. When this record was written, main was `dd1a8cb9c84b5f411b0fed4879617fe42a18b99d` (merge of PR #400, 2026-12-21); later merges have moved it. For that SHA, main CI [50730490377](https://github.com/yhsomani/talentsphere-complete/actions/runs/50730490377), documentation governance [50730490447](https://github.com/yhsomani/talentsphere-complete/actions/runs/50730490447) and agent governance [50730490392](https://github.com/yhsomani/talentsphere-complete/actions/runs/50730490392) completed successfully (read 2026-12-21). Earlier record kept for provenance: at `390108594` (PR #396, 2026-12-20) main CI [50666583295](https://github.com/yhsomani/talentsphere-complete/actions/runs/50666583295) was in progress when recorded and later failed in its end-to-end step (read 2026-12-21; cause not determined), and documentation governance [50666583326](https://github.com/yhsomani/talentsphere-complete/actions/runs/50666583326) and agent governance [50666583323](https://github.com/yhsomani/talentsphere-complete/actions/runs/50666583323) had passed. A passing governance workflow does not prove staging, live-provider delivery, restore capability, every user journey or production readiness.
+## Latest full run
 
-PR #394 was merged with no submitted GitHub review records. The successful Agent review gate run above is a push-triggered workflow, not a submitted PR review; a review request or successful request-workflow run is not completed independent review evidence. The AI Gateway fallback still requires the repository variable `AI_GATEWAY_MODEL` (issue [#390](https://github.com/yhsomani/talentsphere-complete/issues/390)). The main branch API still reports `protected: false`; issue [#388](https://github.com/yhsomani/talentsphere-complete/issues/388) remains open. A passing workflow does not prove enforced merge protection, staging, live-provider delivery, restore capability, every user journey or production readiness.
+| Commit | Where | Result |
+| --- | --- | --- |
+| `f53c57dc` (`main`, 2026-12-23) | CI run [51217648716](https://github.com/yhsomani/talentsphere-complete/actions/runs/51217648716), all steps passed | Unit, integration and security: 1,973 passed and 1 expected failure in 202 files. PostgreSQL: 123 passed in 37 files, with all 68 migrations on an empty database. Browser: 406 passed in 8.5 minutes. Dependency audit passed |
 
-Static file counts at `3bf6b67` (2026-12-14, files on disk only; this says nothing about how many tests ran or passed): Vitest 192 files (`tests/unit` 102, `tests/integration` 82, `tests/security` 8), PostgreSQL 35 files, Playwright 75 spec files. The `e2fac96` record below reports 190 Vitest files, 35 PostgreSQL files and 75 Playwright files, so the Vitest file count differs by two; the cause (files added since, or a counting difference) was not investigated. Recounted at `e71face6` (2026-12-22): Vitest 198 files (`tests/unit` 105, `tests/integration` 84, `tests/security` 9), PostgreSQL 36 files, Playwright 79 spec files.
+It describes that commit only. It says nothing about staging, real email, a restore, or a person using a screen reader. The "expected failure" is one test marked `it.fails` that records a known limit.
 
-## Latest measured run (2026-12-21, `main` at `dd1a8cb`, mind-map evidence)
+**Files today (2026-12-23):** 105 unit, 88 integration, 9 security, 37 PostgreSQL and 88 browser spec files. 32 of the 88 browser specs open no page: they call the API only.
 
-In a throwaway copy of `git archive` of `dd1a8cb` (the PR #400 merge) under `/var/tmp`: `pnpm install --frozen-lockfile`, `pnpm build`, `pnpm typecheck` and `pnpm lint` passed; `node --test scripts/tests/migration-integrity.test.mjs` 5/5. Vitest JSON report: 1,880 tests, 1,880 passed (the existing `it.fails` test counts as passed in the JSON report, as before). The PostgreSQL suite: 118/118 (local PostgreSQL 16, empty database). Playwright: 361 expected, 0 unexpected, 0 flaky, 0 skipped (8.2 minutes), with the same throwaway `executablePath` workaround as the run below. These reports were fed to `docs/mindmap/tools/enrich.py`, and the mind map and `EXECUTION_RESULTS.json` (removed 2026-12-21) were regenerated from them; the generator's validation report passes 16/16 (the "every e2e-derived journey matches an executed test" check had failed at 131/144 against the older `05ef130` results). One commit on one machine, not a CI result.
+**What each suite runs on.** Unit, integration and security tests use in-memory storage. `tests/pg` uses real PostgreSQL. The browser suite runs the API with in-memory storage, parked features switched on, rate limits raised to 100,000 and simulated billing (`scripts/start-e2e-api.mjs`). So a green browser run does **not** prove that data survives a restart, that parked features are hidden, or that production limits work. No test drives a browser against PostgreSQL; [launch item 13](OPERATIONS.md#launch-list) is that check, by hand, on staging.
 
-## Earlier measured run (2026-12-21, `main` at `8a17cd2` plus the request-log fix)
+## Before you run them
 
-In the session checkout on branch `claude/nifty-heisenberg-13tj80` (one container, Node 22.23.5, pnpm 11.29.0): `pnpm install --frozen-lockfile`, `pnpm typecheck`, `pnpm lint` (Prettier and architecture rules, 221 source files) and `pnpm build` passed. Before the change, at `8a17cd2`: `pnpm test:unit` 1,106/1,106, `pnpm test:integration` 641 passed plus 1 expected failure in 83 files, and `pnpm test:security` 131/131. After the change, `pnpm test` (all Vitest) gave 1,879 passed plus 1 expected failure in 198 files. `pnpm test:pg` passed 118/118 in 36 files on a throwaway local PostgreSQL 16 database. `node --test scripts/tests/*.test.mjs` passed (migration integrity 5/5; the architecture-rule and three review-signal/artifact suites also passed). `scripts/docs_governance.py`, `scripts/documentation_integrity.py` and `scripts/validate-agent-governance.mjs` reported no errors. `pnpm audit --prod --audit-level=high` reported one moderate advisory and no high or critical ones.
+Run `pnpm build`, or at least `pnpm typecheck`, before `pnpm test`: the integration tests load the API, which imports the built workspace packages, and three tests import `packages/domain/dist` on purpose. `pnpm test:pg` needs `TEST_DATABASE_URL` pointing at a disposable database.
 
-Playwright passed 361/361 (Chromium, `--trace off`, 8.2 minutes). As in the `e2fac96` run, the preinstalled Chromium (build 1243) differs from the build the pinned Playwright 1.66.0 expects (1259), so the first `pnpm test:e2e` failed every browser test with "Executable doesn't exist". The passing run used a throwaway config outside the repository that sets `executablePath` to `/opt/pw-browsers/chromium` with `--no-sandbox`; the repository's `playwright.config.ts` was not changed. This is one commit measured on one machine, not a CI result, and it says nothing about staging, live providers or recovery.
-
-## Earlier measured run (2026-12-09, `main` at `e2fac96`)
-
-In a throwaway copy of `git archive HEAD` outside the repository (AGENTS.md forbids installs in it): `pnpm install --frozen-lockfile`, `pnpm build`, `pnpm typecheck` and `pnpm lint` passed. Vitest 1,817 passed and 1 expected failure (the existing `it.fails` test) in 190 files, 1,818 tests (the JSON report counts all 1,818 as passed); the PostgreSQL suite 116/116 in 35 files (local PostgreSQL 16, all 67 migrations applied to an empty database first); `node --test scripts/tests/migration-integrity.test.mjs` 5/5; Playwright 338/338 in 75 files (Chromium, `--trace off`, 8 minutes). The preinstalled Chromium is build 1243 while the pinned Playwright asks for 1255, so the throwaway copy's `playwright.config.ts` pointed `executablePath` at `/opt/pw-browsers/chromium` with `--no-sandbox`; the repository's config was not changed. A first Playwright run without that change failed all 188 browser tests with "Executable doesn't exist", which is an environment mismatch, not a product failure. The generated mind map and `EXECUTION_RESULTS.json` (removed 2026-12-21) describe this commit. This is a measurement of one commit on one machine, not a CI result.
-
-## Measured run after the specialist council follow-up (2026-12-02)
-
-On branch `claude/gracious-ritchie-0izkbx` (PR #170), in a throwaway copy (AGENTS.md forbids installs in the repository), on the final dependency set (zod 4.6.7, vitest 4.1.12, react-router-dom 7.18.7, vite 6.4.6, Fastify 5.12.8, pnpm 11.29.0): `pnpm install --frozen-lockfile`; `tsc -b --force` and `tsc -p tests` clean; `pnpm lint` clean; `pnpm build`; Vitest 1,790 passed and 1 expected failure in 184 files (vitest 4 reports the existing `it.fails` test separately); the PostgreSQL suite 105/105 (33 files, local PostgreSQL 16 with `TEST_DATABASE_URL`); `node --test scripts/tests/migration-integrity.test.mjs` 5/5; Playwright 287/287 (Chromium, one worker, about five minutes) plus the new `tests/e2e/route-smoke.spec.ts` 6/6 run on its own, so 293 end-to-end tests in total; `pnpm audit --prod` reports no known vulnerabilities. Screenshots of the main screens at 1280 and 390 pixels wide were looked at by hand.
-
-New suites: `tests/integration/talent-pool-org-resolution.test.ts`, `tests/integration/erasure-file-failure.test.ts`, `tests/pg/erasure-completeness.test.ts` (with the ledger in `tests/helpers/erasure-inventory.ts`), `tests/unit/contract-partial-updates.test.ts`, `tests/integration/partial-updates-keep-fields.test.ts` and `tests/e2e/route-smoke.spec.ts`. The route smoke spec visits every route; it does not replace the accessibility spec, which still audits 9 routes (GAP-082). Reticle was not available in this session, so the running app was checked with Playwright and screenshots instead.
-
-## Measured run (2026-12-01, branch of PR #156; superseded by the 2026-12-09 run above)
-
-At commit `fb83870` on `claude/project-thread-uz0s91`, in a throwaway copy: `pnpm build`, `pnpm typecheck` and `pnpm lint` passed; Vitest 1,714/1,714; the PostgreSQL suite 88/88; `node --test scripts/tests/migration-integrity.test.mjs` 5/5; Playwright 279/279 (Chromium). The generated mind map and `EXECUTION_RESULTS.json` (removed 2026-12-21) describe this commit. Main's figures below stay the baseline until the PR merges.
-
-## Measured run on main (2026-11-30)
-
-At `main` commit `466ba74` (merge of PR #154), in a throwaway copy of the tracked files (dependencies installed there, never in the repository): `pnpm build`, `pnpm typecheck` (`tsc -b && tsc -p tests`) and `pnpm lint` passed; Vitest 1,675/1,675 tests; the PostgreSQL suite 85/85 against a local PostgreSQL 16; `node --test scripts/tests/migration-integrity.test.mjs` 5/5; Playwright 273/273 (Chromium). The same figures are the baseline in [`governance/IMPLEMENTATION_TRACKER.md`](../governance/IMPLEMENTATION_TRACKER.md#baseline-2026-11-30-main-466ba74); update both together. Per-file results are in `docs/mindmap/quality/EXECUTION_RESULTS.json` (removed 2026-12-21) and the [test coverage map](../mindmap/quality/TEST_COVERAGE_MAP.md). This is execution evidence for that commit, not deployment or live-provider acceptance; email and Stripe ran against their test doubles.
-
-Static counts at the same commit (lines matching `it(` or `test(`; the run counts above are what executed): Vitest 163 files (unit 88, integration 69, security 6), PostgreSQL 28 files, Playwright 66 specs. Of the 66 Playwright specs, 33 drive only the API through `request` and never open a page, so "E2E" in this repository includes API-level tests (GAP-080).
-
-**Prerequisite:** run `pnpm build` (or at least `pnpm typecheck`, which emits `dist` through `tsc -b`) before `pnpm test`. Three integration tests (`privacy-boundaries.test.ts`, `email-budget-race.test.ts`, `work-history-graph.test.ts`) import `packages/domain/dist`, and the integration tests load the API, which imports the built workspace packages (GAP-084). CI satisfies this because typecheck runs first.
-
-Previous run (2026-11-25, `9b3032f`): Vitest 1,572/1,572 in 146 files, PostgreSQL 71/71 in 18 files, Playwright 265/265 in 61 files, node test 5/5.
-
-## Historical measured baseline (2026-10-21)
-
-At source `a771a87b`, the audit executed 1,172 passing Vitest assertions across
-115 files and five passing migration-helper tests. Ten project TypeScript checks
-passed with emission and incremental output disabled. Lint failed on seven files.
-These tests reused existing built workspace dependencies; they do not establish a
-fresh source build, PostgreSQL behavior, browser acceptance or deployment readiness.
-See the [audit](../reports/FEATURE_STATUS_2026-10-21.md) and
-[evidence ledger](../reports/AUDIT_EVIDENCE_2026-10-21.md#audit_evidence_2026-10-21json) for commands and scope.
-
-The simulated-scoring and duplicate-worker findings in the 2026-10-21 audit
-describe the historical source revision `a771a87b`; they must not be presented as
-current behavior. The current challenge-submission implementation deliberately
-fails closed: `evaluateChallengeSubmission` records an unverified submission
-with status `submitted`, score 0, zero passed cases, zero XP and evidence
-metadata `executed: false`. It does not execute submitted code or issue verified
-assessment evidence. Isolated Judge0 execution and assessment-trust acceptance
-remain open (issue [#49](https://github.com/yhsomani/talentsphere-complete/issues/49)).
-
-The earlier worker duplicate-execution probe is also historical. The current
-claim cycle bounds claim batches against the lease/handler-timeout budget and
-records bounded retries and dead-letter transitions in
-`apps/worker/src/claim.ts`. This source-level design does not replace staging
-worker monitoring and recovery evidence (issue
-[#47](https://github.com/yhsomani/talentsphere-complete/issues/47)). The
-historical injection-scan observation from the 2026-10-21 audit was not
-revalidated in this update and is not a current test result.
-
-Agent checks must respect the repository build-file restriction: do not run emitting
-builds, install dependencies or write tool caches. Database and browser verification
-remain outstanding; documentation edits do not require Reticle.
-
-## Documentation checks and read-only alternatives
-
-For the 2026-10-23 documentation pass, current checks and limitations are recorded
-in [the coverage inventory](../history/consolidated-2026-12/system-model/01-inventory-and-coverage.md).
-The historical counts above and the [system-model test record](../history/consolidated-2026-12/system-model/03-conflicts-conditions-audit.md#system-model-05--audit-traceability-sample-and-limits)
-were not rerun as application acceptance.
-
-The root `typecheck` runs `tsc -b`, which emits protected files. A per-project
-read-only substitute, when existing declarations are available, is:
+Agent checks must respect the repository build-file restriction: do not run emitting builds, install dependencies or write tool caches. Whether that restriction still holds next to `AGENTS.md` is an open question ([C-27](../governance/GAP_REGISTER.md#4-open-conflicts)). Checks that write nothing, when the packages are already built:
 
 ```sh
 node node_modules/typescript/bin/tsc -p apps/api/tsconfig.json --noEmit --incremental false --composite false --declaration false --declarationMap false
-```
-
-This does not replace the full reference build. For an authorized source check,
-the existing Vitest can avoid config bundling and cache writes:
-
-```sh
 node node_modules/vitest/vitest.mjs run --configLoader native --no-cache
 ```
 
-Inspect selected tests' own side effects before running them. This still imports
-existing built workspace dependencies and cannot certify a fresh build. Default
-Playwright startup uses compiled outputs; installing Chromium, rebuilding outputs
-or starting Vite can write protected paths. The documentation pass therefore uses
-static path/anchor/schema/migration checks and the pure migration-ledger helper
-suite, without installing or building anything.
+They do not replace a fresh build. Look at what a chosen test does before running it.
 
 ## 1. Testing Philosophy
 
@@ -159,7 +84,7 @@ below has **no** dedicated suite yet and must not be reported as covered.
 | API/Contract | `pnpm test` | Vitest + `app.inject`| Executable |
 | Security | `pnpm test:security` | Vitest + `app.inject`| Executable |
 | E2E | `pnpm test:e2e` | Playwright (Chromium)| Executable |
-| Accessibility | `pnpm test:a11y` | Playwright (Chromium)| Executable (see limits below) |
+| Accessibility | `pnpm test:a11y` | Playwright (Chromium)| Two of the four specs; see below |
 | Performance | `pnpm test:performance` | Playwright (Chromium)| Baseline + regression guards only |
 | Durability | `pnpm test:pg` | Vitest + real PostgreSQL | Executable when `TEST_DATABASE_URL` is set (`vitest.pg.config.ts`) |
 
@@ -168,14 +93,33 @@ neither can be skipped by merging.
 
 ### Accessibility coverage
 
-Real Chromium, no jsdom: semantics, landmarks, heading order, accessible names
-(including `<label for>` association), image `alt`, positive `tabindex`, skip
-link, keyboard reachability, visible focus, 320px reflow, 200% zoom, and
-`prefers-reduced-motion`.
+Real Chromium, no jsdom. The target is WCAG 2.2 AA.
 
-The axe-based suite (`tests/e2e/accessibility-axe.spec.ts`) runs automated WCAG 2.0/2.1/2.2 A/AA checks, including the available color-contrast rules, through `pnpm test:a11y`.
+| Topic | Tested in `tests/e2e` | Not tested |
+| --- | --- | --- |
+| Automated axe rules, A and AA | `accessibility-axe.spec.ts`: 25 signed-in candidate routes, a course page and 10 signed-out addresses. `accessibility-public.spec.ts`: `/verify`, `/reference`. `journey-apply-to-hire.spec.ts`: the main J-02 states at 360 and 1280 px. `moderation-screens.spec.ts`: the report dialog, `/moderation`, `/reports` | `/hiring`, `/messages/:id`, `/admin` |
+| Title, landmarks, one `h1`, heading order, names, labels, alternatives | `accessibility.spec.ts` on 25 routes, `accessibility-recruiter.spec.ts` on 7, `/admin` in the public spec | Loading states |
+| Contrast | The same specs, and token pairs in `tests/unit/web-shell.test.ts` | |
+| Reflow and text size | 320 px and 200% text in `accessibility.spec.ts`; 320 to 2560 px in `responsive.spec.ts` | |
+| Keyboard, visible focus, focus after an action | `accessibility.spec.ts`, `journey-apply-to-hire.spec.ts` | |
+| Target size | 24 px in `responsive.spec.ts` | Pages that spec does not list |
+| Reduced motion | `/` | Other pages |
+| Success and failure are announced | J-02 in `journey-apply-to-hire.spec.ts` | Other journeys |
+| Text spacing (1.4.12), focus hidden under the fixed bars (2.4.11), redundant entry (3.3.7), consistent help (3.2.6), accessible authentication (3.3.8) | | All of it |
 
-**Known limits — not covered:** screen-reader verification (no assistive technology in CI), complete manual keyboard/screen-reader conformance, and any route not included by the current accessibility specs. These limitations still require manual audit before a broad accessibility-conformance claim is made.
+`pnpm test:a11y` runs only `accessibility.spec.ts` and `accessibility-axe.spec.ts`. The others run in the full `pnpm test:e2e`, which CI runs.
+
+**Known limits:** nobody has used the product with a screen reader, so conformance is not claimed. The script below is launch item 17. Run it once with a screen reader and the keyboard, on one phone and one desktop browser, and record browser, reader, date and commit.
+
+| Step in J-02 | Passes when |
+| --- | --- |
+| Sign in with a wrong password, then the right one | The error is announced, focus stays usable, and the new page is announced |
+| Find a job with a filter | The change in the number of results is announced |
+| Write and send an application | Saving the draft does not interrupt typing, and the result is announced |
+| As the hiring team, open the applicants, shortlist, write a message, make an offer | Each stage and its count can be read, each move is announced, and dialogs take and return focus |
+| As the candidate, read the notice and accept the offer | The dialog names the job and the effect, and the final state is announced |
+| Repeat with text spacing raised to the WCAG 1.4.12 values | Nothing is cut off or overlaps |
+| Tab through each page with the top bar and the phone tab bar on screen | The focused control is never fully hidden |
 
 ### Performance coverage
 
@@ -194,20 +138,67 @@ by this layer. The core career loop now persists to PostgreSQL (ADR-015, see
 
 ## 5. Critical E2E Suites
 
-> **Status (re-checked 2026-12-22 at `e71face6`):** these are target suites, and most journeys are not driven to their terminal state. The exception is J-02, with the hire half of J-03: `tests/e2e/offer-to-hire.spec.ts` takes an application through the pipeline to an offer and then to a hire, or a declined offer, in the browser on both the candidate's and the hiring team's side, and `tests/e2e/journey-apply-to-hire.spec.ts` covers the failure cases of the same path ([evidence table](../experience/JOURNEY_REGISTRY.md#162-j-02-apply--track--hire-detailed)). `tests/e2e/core-loop.spec.ts` reaches a status change and withdrawal. 32 of the 79 Playwright specs drive only the API and never open a page. The 2026-11-30 count of 16 registry journeys without a spec was not repeated (GAP-080, roadmap R-60).
+**J-02, apply to hire, is the release journey.** Its proof, step by step, is in [JOURNEY_REGISTRY §16.2](../experience/JOURNEY_REGISTRY.md#162-j-02-apply--track--hire-detailed). In short:
 
-Candidate:
-`signup → goal → skills → learning → assessment → evidence → job → apply`
+| Proof | File |
+| --- | --- |
+| Browser, both sides, to a hire or a declined offer | `tests/e2e/offer-to-hire.spec.ts` |
+| Browser, the failure cases of the same path | `tests/e2e/journey-apply-to-hire.spec.ts` |
+| API on real PostgreSQL, with a restart after every step | `tests/pg/journey.test.ts` |
+| A hire and a withdrawal at the same moment | `tests/pg/concurrency.test.ts` |
+| Who may see and move an application | `tests/integration/journey-authorization.test.ts` |
 
-Recruiter:
-`org → job → search → review → message → interview → decision`
+No other journey is driven to its end in a browser (GAP-080).
 
-Institution:
-`tenant → learner → learning → assessment → credential → verification`
+### When a journey is accepted
 
-**Release-qualifying journey evidence:** Each in-scope GA journey must have a browser-level test that exercises the user-facing path to its documented terminal outcome. Cover the highest-risk alternate and failure/recovery branches, assert meaningful server-side state changes, and verify role/ownership denials. Use PostgreSQL tests for durable persistence and concurrency guarantees; a memory-backed browser run or route-smoke test alone cannot prove durability or journey completion. Link each journey's acceptance criteria to the test IDs and exact CI run. If a path is not automated or was not run, report it as unverified and keep the release gate open.
+Each feature on the path can be followed from the release scope to the feature, the journey, the rule, the screen or route, the access check, the state change, the stored data, the notice, the failure cases and the test, on an exact commit. The tests cover:
 
-Do not invent performance, availability, capacity or security thresholds. A measurable NFR needs an approved target and measurement method; until then, report observed values as measurements, not pass/fail targets.
+1. identity, role and company membership;
+2. ownership checks for every read and write;
+3. validation, loading, empty, error and offline states;
+4. repeated requests, changes at the same moment, and safe retry;
+5. state after an API and worker restart, and separate users;
+6. a job paused or closed during the application;
+7. the order in which drafts are saved, recovery, and the race with sending;
+8. which moves are allowed, and what each side can see;
+9. messages and notices, with the part that depends on email stated honestly;
+10. keyboard, small screens and a screen reader;
+11. the end state, shown and stored.
+
+A route that opens, or a run on in-memory storage, proves neither durability nor a finished journey. If part of a path was not run, say so and keep the release item open. Do not invent thresholds for speed, availability, capacity or security: a target needs approval and a way to measure it.
+
+### Tests for each feature of the first release
+
+Mapped from file names, test titles and feature tags on 2026-12-22, not from every test body. A listed file exists; it does not mean that every acceptance criterion is covered. Two sweeps cover every route and are not repeated: `route-authz-sweep` (a caller without a session is refused unless the route is public) and `csrf-route-sweep`. Neither tries one signed-in user against another's record on every route (GAP-231).
+
+Names are files in `tests/unit`, `tests/integration`, `tests/security`, `tests/pg` and `tests/e2e`. "(API)" marks a browser spec that opens no page.
+
+| Feature | Unit | Integration | Security (beyond the sweeps) | PostgreSQL | E2E |
+| --- | --- | --- | --- | --- | --- |
+| F-01 Sign-up and sign-in | password-hashing, password-reset-domain, login-throttle-domain, login-address-key, web-session-cookie, session-ended-reason | auth-profile, session-cookie, password-reset, offer-and-auth-audit | api-security, core-authz, session-sign-out | core-persistence, password-reset, account-security-audit | core-loop, account-security, password-reset, login-failures, signup-failures, hostile-user, session-resilience, restricted-account; auth-profile (API) |
+| F-02 Landing page | web-shell, ui-copy | **none** (no API) | **none** | **none** (stores nothing) | web-ui, route-smoke, accessibility-axe, responsive, content-security-policy, privacy-contact |
+| F-03 Dashboard | web-shell | **none dedicated** | **none** | **none** | web-ui, core-loop, fix-profile |
+| F-04 Job marketplace | jobs-applications-domain | jobs-applications, job-experience-level | core-authz | core-persistence, journey | job-filters, core-loop, journey-apply-to-hire; jobs-applications (API) |
+| F-05 Post a job | jobs-applications-domain, access-predicates, plan-limits-domain | jobs-applications, org-roles, plan-enforcement | core-authz | core-persistence, journey | core-loop, frontend-fixes, job-filters |
+| F-06 Hiring pipeline | jobs-applications-domain | jobs-applications, journey-authorization, org-roles, offer-and-auth-audit | core-authz | journey, concurrency | pipeline-feedback, offer-to-hire, journey-apply-to-hire |
+| F-10 Messaging | messaging-domain | messaging, messaging-rules, security-fixes, journey-authorization | private-data-rls (checks SQL text) | messaging, private-data-rls | messaging, conversation-switch, fix-candidate |
+| F-12 Profile | profile-visibility | auth-profile, privacy-boundaries, connection-privacy, partial-updates-keep-fields | **sweeps only** | core-persistence | fix-profile, settings-page |
+| F-13 Résumé and files | resumes-domain, files-domain, contract-partial-updates | resumes, files, route-trust-flags, erasure-file-failure | api-security, deploy-uploads | resumes, files | portfolio-resumes, resume-edit |
+| F-14 Notifications | notifications-domain | notifications, core-notifications | private-data-rls (checks SQL text) | notifications, private-data-rls | notifications |
+| F-15 Settings, export, deletion | settings-domain, settings-contract, web-settings-controls | settings, data-export-coverage, erasure-resume, erasure-ephemeral, privacy-sweep, security-fixes | core-authz (password change, restricted account) | erasure-completeness, erasure-concurrency, privacy-sweep | settings-page, account-deletion |
+| F-17 Admin | admin-domain, feature-flag-store | admin, maintenance-mode | route-authz-sweep (role checks), api-security | admin-audit, feature-flags | gamification-billing-admin-search (the admin case is API only); the `/admin` screen is opened by accessibility-public, route-smoke, durability-sweep and hostile-user. **No browser test performs an admin action.** |
+| F-21 Error handling and resilience | web-api-json, web-idempotency, web-durability | api-server, malformed-input-sweep, maintenance-mode | api-security (no stack traces) | writer-lease, malformed-path-ids | mutation-feedback, session-resilience, offline-shell, not-found, login-failures, signup-failures, reference-failures |
+| F-24 Moderation | moderation-domain, web-moderation | moderation, moderation-concurrency, moderation-messages-appeals, security-fixes | route-authz-sweep | moderation | moderation-screens; moderation (API) |
+| F-25 Job detail | skill-signals-domain | job-match | core-authz (unpublished jobs hidden) | core-persistence | job-match, fix-candidate, journey-apply-to-hire |
+| F-36 Application drafts | application-drafts-domain | application-drafts, application-draft-race | **sweeps only** | application-drafts | application-draft-autosave, fix-candidate, journey-apply-to-hire; application-drafts (API) |
+| F-56 Organization and members | org-roles-domain | org-roles, route-coverage-gaps, privacy-boundaries | core-authz (who may add members) | org-roles, core-persistence | core-loop (company set-up only). **Adding a member has no screen and no browser test.** |
+| F-60 Privacy controls | profile-visibility, access-predicates | privacy-boundaries, connection-privacy, evidence-visibility | **sweeps only** | **none dedicated** | settings-page |
+| F-84 Skills | evidence-skills-domain, skill-relationship-duplicate, skill-signals-domain | evidence-skills, skill-profile | **sweeps only** | skill-signals, skill-freshness | skills-graph, job-match; evidence-skills (API) |
+| F-94 Work history and references | work-history-graph-domain | work-history-graph, work-history-removal, email-budget-race, email-delivery-gate, security-fixes | core-authz (wrong codes are counted) | work-history-removal, core-persistence, concurrency | core-loop, reference-failures, work-history-removal, record-chart; work-history-graph (API) |
+| F-96 Evidence | evidence-skills-domain | evidence-skills, evidence-visibility | **sweeps only** | core-persistence | credentials; evidence-skills (API) |
+
+**Criteria with no test of their own** (found on 2026-12-22 by reading the code and the test bodies). The behaviour is in the code; a test should assert it: AC-F01-7, AC-F02-4, AC-F03-2, AC-F03-5, AC-F04-6, AC-F04-7, AC-F05-6, AC-F12-3, AC-F14-6, AC-F15-7, AC-F17-6, AC-F25-1, AC-F36-5, AC-F56-2, AC-F60-4, AC-F94-7, and `/messages` and `/messages/:id` in AC-F21-2. The criteria are in [FEATURE_REGISTRY](../registries/FEATURE_REGISTRY.md#first-release-acceptance-criteria-21-features).
 
 ## 6. Assessment Security Tests
 
@@ -252,13 +243,13 @@ A flaky test is a defect. Do not permanently quarantine critical tests without o
 
 No merge if required checks fail. High-risk domain changes require expanded test suites.
 
-Enforced by `.github/workflows/ci.yml` on every push and pull request, in order (rewritten to match the workflow in the change that added actionlint to step 3 and added steps 9 and 10; it now also names the fallback-artifact tests of step 5, which an earlier version omitted. Re-check it on the next change to `ci.yml`):
+Enforced by `.github/workflows/ci.yml` on every pull request, on every push to `main` and by hand, in order (checked against the workflow on 2026-12-23):
 
 1. `pnpm install --frozen-lockfile`, then `pnpm exec playwright install --with-deps chromium`
 2. `pnpm lint` — Prettier, then `node scripts/check-architecture.mjs`, which fails on imports that cross the boundaries in [ARCHITECTURE §7](../ARCHITECTURE.md) and INVARIANT-003/005 (rules in `scripts/lib/architecture-rules.mjs`; its unit test, `node --test scripts/tests/architecture-rules.test.mjs`, runs as its own CI step right after the migration history guard)
 3. Workflow linting, two steps. A Ruby `YAML.parse_file` step checks YAML syntax only; it is kept because `scripts/validate-agent-governance.mjs` requires it by name. Then actionlint (`go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12`, then `actionlint -ignore 'SC2129'`) parses every workflow, type-checks `${{ }}` expressions and step/output references, and runs shellcheck on every `run:` block. The version is pinned by hand and the Go module checksum database verifies the download; SC2129 (a style-only rule) is ignored so the review-control workflows need no edits
 4. `pnpm typecheck` — `tsc -b`, then `tsc -p tests` (the suites themselves; Vitest and Playwright strip types without checking them)
-5. Three `node --test` suites in `scripts/tests/` that bind the Claude and AI Gateway fallback artifacts and the Codex usage-limit signal to the exact head and base
+5. Four `node --test` suites in `scripts/tests/`: they bind the Claude and AI Gateway fallback artifacts and the Codex usage-limit signal to the exact head and base, and check that an incomplete Claude review cannot count as clean
 6. `pnpm test` — unit, integration, API and security
 7. `node --test scripts/tests/migration-integrity.test.mjs` — migration history guard
 8. Hosted Supabase dependency scan of the migrations (inventory)

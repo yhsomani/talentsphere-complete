@@ -450,7 +450,7 @@ The row-level source anchors and dispositions are in [ADR_015_PERSISTENCE_CROSSW
 - The ADR's write sequence is commit first, then update the Map read model. It also records per-record base checks, database predicates, and a 409 conflict response. The design explicitly says these guards prevent selected lost updates but do not prevent stale reads between API writers.
 - The ADR's operating constraint is one API process per database, guarded by a PostgreSQL session advisory lock; startup refuses a second writer, and lock loss makes the API unhealthy. Out-of-band SQL changes require restart and rehydration. Boot hydration grows with core data; the ADR's exit path is SQL reads and removal of Maps before scaling replicas.
 - The ADR's entity scope grew across migrations 00043, 00044 and 00046 and a later messaging addition. Its route durability statements and test results belong to that dated branch and do not establish current coverage or hosted deployment state.
-- Migration 00043 includes consequential uniqueness, foreign-key and token-storage changes. The ADR requires owner ratification before applying those changes to populated data and flags duplicate case-insensitive emails. The [2026-10-23 repository audit (DOC-000171)](../../reports/REPOSITORY_STATE_2026-10.md#talentsphere--repository-re-audit--github-issue-reconciliation) separately reports the hosted identity/schema mismatch at §A line 18, 52 local migrations at §B line 35, and migration/single-writer blockers at §D lines 69-70 and §E lines 79-82. These are dated audit statements, not current external-state verification.
+- Migration 00043 includes consequential uniqueness, foreign-key and token-storage changes. The ADR requires owner ratification before applying those changes to populated data and flags duplicate case-insensitive emails. The 2026-10-23 repository audit (DOC-000171) (`docs/reports/REPOSITORY_STATE_2026-10.md`) separately reports the hosted identity/schema mismatch at §A line 18, 52 local migrations at §B line 35, and migration/single-writer blockers at §D lines 69-70 and §E lines 79-82. These are dated audit statements, not current external-state verification.
 - Target ADR-T05 remains the blueprint's proposed SQL-only system-of-record decision. OPEN-52 now asks the architecture, database and platform owners to approve a compatible migration/implementation bridge, acceptance evidence, and the point at which single-writer operation may be retired.
 
 ### Review limits
@@ -526,7 +526,7 @@ _Former file: `Yash_Final_Project_Document/28_TRACEABILITY_AND_COVERAGE/AUDIT_DO
 
 Doc ID: TRC-16 | Status: Historical audit-to-manifest pointer map; content review incomplete | Date: 2026-10-25
 
-**Source:** [`docs/reports/AUDIT_EVIDENCE_2026-10-21.md`](../../reports/AUDIT_EVIDENCE_2026-10-21.md#audit_evidence_2026-10-21json), `/documentationCrossCheck`. The source JSON remains unchanged; its SHA-256 is `5a851fdce1ceeac241133f3116efa2710f5d6dfb7c3c056abfad4141d8eff2a8`.
+**Source:** `docs/reports/AUDIT_EVIDENCE_2026-10-21.md`, `/documentationCrossCheck`. The source JSON remains unchanged; its SHA-256 is `5a851fdce1ceeac241133f3116efa2710f5d6dfb7c3c056abfad4141d8eff2a8`.
 
 The [CSV](#audit_documentation_crosscheckcsv) maps the 46 scanned-document records to their exact manifest DOC IDs and preserves the audit's category, disposition, link-scan flag, semantic-acceptance flag, and whether each path appears in the 24-item changed-since-snapshot list. It also records the two historical missing-deliverable paths, both still absent in the current checkout.
 
@@ -597,7 +597,7 @@ _Former file: `Yash_Final_Project_Document/28_TRACEABILITY_AND_COVERAGE/AUDIT_EV
 
 Doc ID: TRC-05 | Status: Historical evidence index; owner review required | Date: 2026-10-25
 
-**Source:** [`docs/reports/AUDIT_EVIDENCE_2026-10-21.md`](../../reports/AUDIT_EVIDENCE_2026-10-21.md) (1,827,134 bytes; SHA-256 `5a851fdce1ceeac241133f3116efa2710f5d6dfb7c3c056abfad4141d8eff2a8`). The source file is retained unchanged and remains authoritative for its nested historical details. This index and the [173-row feature evidence crosswalk](#audit_feature_evidence_crosswalkcsv) make the evidence addressable; they do not make it current, approve scope, or complete migration. The JSON declares no `$schema` or schema version.
+**Source:** `docs/reports/AUDIT_EVIDENCE_2026-10-21.md` (1,827,134 bytes; SHA-256 `5a851fdce1ceeac241133f3116efa2710f5d6dfb7c3c056abfad4141d8eff2a8`). The source file is retained unchanged and remains authoritative for its nested historical details. This index and the [173-row feature evidence crosswalk](#audit_feature_evidence_crosswalkcsv) make the evidence addressable; they do not make it current, approve scope, or complete migration. The JSON declares no `$schema` or schema version.
 
 ### Snapshot and source limits
 
@@ -651,7 +651,7 @@ _Former file: `Yash_Final_Project_Document/28_TRACEABILITY_AND_COVERAGE/AUDIT_EX
 
 Doc ID: TRC-13 | Status: Historical external-record pointer map; owner review required | Date: 2026-10-25
 
-**Source:** [`docs/reports/AUDIT_EVIDENCE_2026-10-21.md`](../../reports/AUDIT_EVIDENCE_2026-10-21.md#audit_evidence_2026-10-21json), `/remote`. The source JSON remains unchanged; its SHA-256 is `5a851fdce1ceeac241133f3116efa2710f5d6dfb7c3c056abfad4141d8eff2a8`.
+**Source:** `docs/reports/AUDIT_EVIDENCE_2026-10-21.md`, `/remote`. The source JSON remains unchanged; its SHA-256 is `5a851fdce1ceeac241133f3116efa2710f5d6dfb7c3c056abfad4141d8eff2a8`.
 
 The [CSV](#audit_external_issue_evidence_crosswalkcsv) maps 9 pull-request snapshots, 7 issue snapshots, and all 17 issue comments to their JSON pointers (EVD-002022 through EVD-002054). It retains PR titles, recorded merge metadata, issue/comment URLs, snapshot states, and exact comment bodies with body hashes. Candidate destinations are the open-decision and review registers; no issue-to-OPEN/ADR mapping is asserted.
 
@@ -889,7 +889,7 @@ _Former file: `Yash_Final_Project_Document/28_TRACEABILITY_AND_COVERAGE/AUDIT_IN
 
 Doc ID: TRC-15 | Status: Inventory identity comparison; content review incomplete | Date: 2026-10-25
 
-**Source:** [`docs/reports/AUDIT_EVIDENCE_2026-10-21.md`](../../reports/AUDIT_EVIDENCE_2026-10-21.md#audit_evidence_2026-10-21json), `/inventory` (684 entries). The source JSON remains unchanged; its SHA-256 is `5a851fdce1ceeac241133f3116efa2710f5d6dfb7c3c056abfad4141d8eff2a8`.
+**Source:** `docs/reports/AUDIT_EVIDENCE_2026-10-21.md`, `/inventory` (684 entries). The source JSON remains unchanged; its SHA-256 is `5a851fdce1ceeac241133f3116efa2710f5d6dfb7c3c056abfad4141d8eff2a8`.
 
 The [CSV](28_TRACEABILITY_AND_COVERAGE_PART2.md#audit_inventory_evidence_crosswalkcsv) assigns EVD-002329 through EVD-003012 and records each path, historical hash, current hash, current presence, and original coverage label. The read-only comparison found 573 matching hashes, 108 different hashes, and 3 missing paths.
 

@@ -120,10 +120,7 @@ const rootLinkedMarkdown = [
   ...agentFiles.filter((path) => path !== "AGENTS.md"),
   ...localClaudeFiles,
   "GEMINI.md",
-  "docs/engineering/AUTONOMOUS_ENGINEERING_SYSTEM.md",
-  "docs/history/AGENT_TEAMWORK_2026-10.md",
-  "docs/history/AGENT_TEAMWORK_2026-10_DATA.md",
-  "docs/reports/AI_ECOSYSTEM_AUDIT_2026-12-09.md",
+  "docs/governance/GOVERNANCE.md",
   ".github/copilot-instructions.md",
   ".cursor/rules/repository.mdc",
   ...trackedPaths.filter((path) =>
@@ -527,12 +524,6 @@ if (!trustedVerifierStep.includes("scripts/claude-fallback-outcome.mjs") ||
     (reviewGate.split('"${claude_outcome}" = "INCOMPLETE REVIEW"').length - 1) !== 2) {
   fail("A Claude fallback review that did not read every changed file must be recorded by the trusted script and must fail the gate.");
 }
-const autonomousDesign = readFileSync("docs/engineering/AUTONOMOUS_ENGINEERING_SYSTEM.md", "utf8");
-if (autonomousDesign.length > 7000 ||
-    !autonomousDesign.includes("not an execution manual") ||
-    !autonomousDesign.includes("Known limits and owner controls")) {
-  fail("Autonomous engineering design doc must remain rationale/limits only, not duplicate the execution skill.");
-}
 const ignore = readFileSync(".gitignore", "utf8");
 for (const path of [".playwright-cli/", ".playwright-mcp/", ".audit/"]) {
   if (!ignore.split("\n").includes(path)) fail(`.gitignore must ignore generated captures: ${path}`);
@@ -549,6 +540,15 @@ if (!readme.includes("Reticle is optional") || /RETICLE\.md/.test(readme)) {
 const governance = readFileSync("docs/governance/GOVERNANCE.md", "utf8");
 if (!governance.includes("SSOT §24.8.2") || !governance.includes("R0–R4")) {
   fail("GOVERNANCE.md must map legacy change classes to the R0-R4 policy.");
+}
+// The limits of agent automation, kept in GOVERNANCE.md since the separate
+// design document was merged into it on 2026-12-23.
+const limitsStart = governance.indexOf("## 8. What agent automation can and cannot do");
+const limitsEnd = governance.indexOf("\n## ", limitsStart + 5);
+const limits = limitsStart >= 0 && limitsEnd > limitsStart ? governance.slice(limitsStart, limitsEnd) : "";
+if (limits.length > 7000 || !limits.includes("it grants no authority") ||
+    !limits.includes("stay with the owner")) {
+  fail("GOVERNANCE.md section 8 must state the limits of agent automation and stay short, not duplicate the execution skill.");
 }
 const ssot = readFileSync("docs/SSOT.md", "utf8");
 const classesStart = ssot.indexOf("#### 24.8.2 Change Classes");

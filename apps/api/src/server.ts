@@ -2420,9 +2420,9 @@ export async function buildApp(
   // conversations, messages and read state change only through persist(), and
   // a message's notification is written in the same transaction.
   //
-  // Who may START a conversation follows the product blueprint (§9.6
-  // Networking): people who are connected, or a candidate and a member of the
-  // hiring team of a job they applied to — either side may start it. Before,
+  // Who may START a conversation (AC-F10-1 in FEATURE_REGISTRY.md): people who
+  // are connected, or a candidate and a member of the hiring team of a job
+  // they applied to — either side may start it. Before,
   // any signed-in user could message any profile. Once a conversation exists,
   // its participants may reply. Two people share one conversation: starting
   // again adds to it rather than opening a second.

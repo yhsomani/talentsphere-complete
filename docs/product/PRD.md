@@ -1,12 +1,22 @@
-# TalentSphere — PRD.md v6.0
+# TalentSphere product requirements
 
 ## Purpose
 
-Product and business requirements. This document does not redefine technical implementation details; it points to `SSOT.md` for canonical system rules.
+What the product is, who it is for, and what is in the first release, next, or not planned. How it is built is in [ARCHITECTURE](../ARCHITECTURE.md); the rules are in the [business-rule registry](../registries/BUSINESS_RULE_REGISTRY.md).
 
 ## 1. Product Definition
 
-TalentSphere is a PWA-first Career Operating System centered on a Talent Graph and Evidence Graph. Its purpose is to connect career goals, learning, proof, verification, opportunities, hiring and outcomes.
+**TalentSphere helps people show checked work history and get hired on it.**
+
+| Question | Answer |
+| --- | --- |
+| Who is it for in the first release? | Candidates, and recruiters whose company the TalentSphere team has set up. Platform admins and moderators keep it safe |
+| What can they do? | One journey, J-02: a person signs up, shows checked work history and applies for a job; a recruiter posts the job, reviews the application, talks to the person and makes an offer; the person accepts and the hire is recorded |
+| What does it cost? | Nothing. The launch is free (ADR-027) |
+| Where does it stand? | Not in production. The [launch list](../quality/OPERATIONS.md#launch-list) says what must be true first |
+| What comes next, and what does not? | [Section 8](#8-ga-scope) |
+
+**Long-term vision, not a release promise:** a PWA-first Career Operating System, centered on a Talent Graph and an Evidence Graph, that connects career goals, learning, proof, verification, opportunities, hiring and outcomes.
 
 ### North-star loop
 
@@ -78,28 +88,18 @@ The strongest product promise is not “more features.” It is **a coherent evi
 
 ## 8. GA Scope
 
-GA requires the platform foundations plus a complete trusted career loop. The 173-feature portfolio is not a requirement to ship all 173 features before validating the core product.
+This section is the product roadmap. There is no other one: the [tracker](../governance/IMPLEMENTATION_TRACKER.md) says who does what, the [gap register](../governance/GAP_REGISTER.md) says what is wrong, and the [launch list](../quality/OPERATIONS.md#launch-list) says what must be true before real people use it.
 
-### GA release path
-
-```text
-Identity
-→ Profile + Goals
-→ Skills + Evidence
-→ Learning
-→ Assessment/Practice
-→ Portfolio/Proof
-→ Jobs
-→ Applications
-→ Recruiter Review
-→ Communication
-→ Outcome
-→ Career Graph
-```
+| When | What |
+| --- | --- |
+| **Now** (`GA`) | The approved first release below: journey J-02 and 21 features. Their [acceptance criteria](../registries/FEATURE_REGISTRY.md#first-release-acceptance-criteria-21-features) are in the feature registry |
+| **Next** (`NEXT`) | J-01 starting out, J-03 sourcing, J-04 employer onboarding, J-26 career change, with their features. [What to settle first](../registries/FEATURE_REGISTRY.md#what-next-features-need-first) |
+| **Later** | Nothing is committed. A feature without a release decision stays in the [registry](../registries/FEATURE_REGISTRY.md) as an idea |
+| **Not planned** | The [parked features](#parked-features) and paid billing (F-16), until the owner decides otherwise, and everything in section 7 |
 
 ### Release-scope rules
 
-The path above describes the intended core loop; it is not a claim that every step is currently implemented or approved for a release. Each release must have an explicit, owner-approved set of feature IDs and journey IDs. **Current state:** the owner approved the first list on 2026-12-22; it is in [Approved first release](#approved-first-release-2026-12-22). A feature or journey that is not on it is not in the release. The 173-feature portfolio is an inventory, not an implicit GA commitment. The unratified blueprint is not authority to add scope.
+Each release has an explicit list of feature IDs and journey IDs that the owner approved. A feature or journey that is not on the list is not in the release. The 173-feature portfolio is an inventory, not a commitment.
 
 | Release classification | Meaning |
 | --- | --- |
@@ -109,9 +109,9 @@ The path above describes the intended core loop; it is not a claim that every st
 | `DEFERRED` | Deliberately excluded until its stated dependency or decision is resolved. |
 | `OUT_OF_SCOPE` | Not admitted to the product/release scope. |
 
-These classifications describe release membership, not implementation or verification status. Do not infer release membership from a feature's priority, architecture tier, presence in a registry, screen specification, API route, or generated graph. An item with no explicit release decision is not in the committed release.
+These classifications describe release membership, not implementation or verification status. Do not infer membership from a feature's priority or phase, from a registry row, or from a screen or route that exists.
 
-Record scope changes and their rationale in the existing product decision record and implementation tracker. A scope change must identify affected feature/journey IDs, dependencies, user outcomes, acceptance criteria, data/security/privacy implications and operational impact. Do not silently promote a proposed, parked, partial or unratified capability into GA.
+A scope change names the affected features and journeys, dependencies, user outcomes, acceptance criteria, effects on data, security and privacy, and effects on operations. Record it here, in a decision record and in the tracker. Do not silently promote a proposed, parked or partly built capability into GA.
 
 ### Approved first release (2026-12-22)
 
@@ -122,43 +122,41 @@ Approved by the owner on 2026-12-22 ([ADR-051](../engineering/DECISIONS.md#adr-0
 | Classification | Journeys | Features |
 | --- | --- | --- |
 | `GA` | J-02 | **Account and shell:** F-01, F-02, F-03, F-15, F-21. **Profile and proof:** F-12, F-13, F-60, F-84, F-94, F-96. **Find and apply:** F-04, F-25, F-36. **Post and review:** F-05, F-06, F-56. **Talk and be told:** F-10, F-14. **Safety:** F-17, F-24 |
-| `NEXT` | J-01, J-03, J-04, J-26 | F-07, F-08, F-09, F-26, F-32, F-52, F-91, F-102, F-112. F-08 also waits for a real code runner (T-013, ADR-021) |
-| `DEFERRED` | J-27 | F-16 (ADR-027: the launch is free) and every feature parked behind a flag in `parked.ts` |
+| `NEXT` | J-01, J-03, J-04, J-26 | F-07, F-08, F-09, F-26, F-32, F-52, F-91, F-95, F-102, F-112. F-08 also waits for a real code runner (T-013, ADR-021) |
+| `DEFERRED` | J-27 | F-16 (ADR-027: the launch is free) and every [parked feature](#parked-features) |
 
 Everything else has no release decision and is therefore not in the release.
+
+Two rows were made clear on 2026-12-23, under the authority that the owner gave for this documentation work. F-95, the career goal, belongs to `NEXT` because J-26 uses it. "Go to page", the built part of F-20, counts as part of F-21; searching jobs or people does not. The first release stays at 21 features.
 
 **Conditions set with the approval:**
 
 - A profile does not have to be 70% complete to apply (BR-061 and BR-037 are dropped for this release).
 - A candidate may apply again after withdrawing or being rejected, with no waiting period (BR-15 changed).
 - Before launch there must be a way to report abuse and a basic moderation screen (T-103).
-- `NEXT` features are not shown in the menus until they are accepted (T-102).
+- `NEXT` features are not shown in the menus until they are accepted (T-102); links to them inside pages go too (T-109).
 
-What each GA feature still needs is in [STABILIZATION_WORK_PACKAGES.md §3.5](STABILIZATION_WORK_PACKAGES.md#35-first-release-list-approved-2026-12-22). Release acceptance stays with [OPERATIONS.md §8](../quality/OPERATIONS.md#8-release).
+What must still be done or accepted before launch is one list, in [OPERATIONS.md §8](../quality/OPERATIONS.md#launch-list). Faults inside the GA features are in the [gap register](../governance/GAP_REGISTER.md).
 
-### Stabilization mode: freeze scope before expansion (owner direction, 2026-12-20)
+### Parked features
 
-**Operating decision: stabilize before expanding.** The default work mode is stabilization, not feature expansion, also after the first release list was approved on 2026-12-22. Authorized work includes correcting defects, closing security/privacy gaps, proving persistence for release-scoped capabilities, completing existing critical journeys, improving reliability/accessibility/observability, and producing release evidence. New capability work outside the approved ID list is deferred unless the owner records a specific scope decision.
+Each has code and tests but no screen, and its data is mostly lost when the API restarts. In staging and production its routes answer 404 unless an admin turns the flag on (`PARKED_FEATURES` in `packages/domain/src/admin.ts`, routes in `apps/api/src/parked.ts`). Decision [TPD-04](../engineering/DECISIONS.md#product-decisions-tpd-01-to-tpd-11).
 
-The following capability groups were the **candidate classifications** of 2026-12-20, before the list above was approved. They are kept as background; where they differ, the approved list decides:
+| Parked | Why |
+| --- | --- |
+| Behavioural scoring, talent segments, transition probability | They predict a person's worth for hiring. SSOT Amendment E keeps them out until a governance, fairness and legal review |
+| Reputation, XP, badges, leaderboard, activity scores | They count activity, not proof, and add pressure to compare. Badges for finished, checked results could return |
+| Salary benchmarks, skill forecasts, learning impact | The figures are not computed from real data. Hidden until they are, with the minimum group size of ADR-028 |
+| Interviews and scorecards, job templates, talent pools, application feedback, referrals, warm introductions | No screen |
+| Alumni networks, peer endorsements | No screen |
+| Career assistant | No language model behind it, and no screen |
+| Product analytics, search history | The web app sends no events; searches are not recorded |
 
-| Candidate class | Capability groups from the owner direction | Release rule |
-| --- | --- | --- |
-| **A. Launch-critical candidates** | Registration, login, logout and account recovery; candidate profiles and verified work history; recruiter/organization onboarding; job creation and management; job discovery and applications; application tracking and communication; admin moderation; notifications; privacy and security controls. | Candidate for the first reliable user experience. Every included capability still needs a mapped feature ID, journey ID, implementation evidence and acceptance tests. |
-| **B. Differentiating candidates** | Verified skills, referee verification, professional trust graph, technical interviews and candidate reputation. | Do not promote automatically into the first release. Require explicit scope approval plus approved trust/scoring rules and real execution evidence where relevant. |
-| **C. Deferred candidates** | Capabilities that do not directly support the first complete and reliable candidate-to-recruiter experience. | Keep in the portfolio; do not remove or silently implement. Use the existing DEFERRED or LATER release classifications and record the decision. |
+A general social feed is not parked but refused: section 7 says no to a social-media clone.
 
-**No feature-name-only scope decisions.** The exact list must be reconciled against FEATURE_REGISTRY, JOURNEY_REGISTRY, the current route/screen implementation, durability declarations, acceptance criteria, security/privacy requirements and tests. In particular, J-02, J-03 and J-04 are target journeys with documented partial coverage; their names do not prove completion. The approved list above settles membership; the mapping behind it is in [STABILIZATION_WORK_PACKAGES.md §3](STABILIZATION_WORK_PACKAGES.md#3-wp-02--candidate-release-scope-reconciliation-proposal).
+### Stabilize before expanding (owner direction, 2026-12-20)
 
-**Decisions already recorded (do not reopen without new evidence):**
-- Fastify and PostgreSQL are the architecture of record (ADR-017 ratifies ADR-015); the populated-database rehearsal for migration 00043 remains outstanding (T-003).
-- Brevo is the selected transactional-email provider (ADR-018); account, sender-domain DNS, credentials and staging delivery evidence remain owner steps (T-001).
-- Erasure uses a 14-day cancellation window and completion within 30 days of the request (ADR-024); the scheduled executor is recorded as built in ADR-044, while counsel review, published legal text and monitored privacy/security contacts remain outstanding (T-002).
-- Oracle staging, one API replica, nightly backups and a monthly restore drill are the selected operating direction (ADR-025); initial staging deployment and the first restore drill remain outstanding (T-004).
-- The launch business model is free-only (ADR-027); paid checkout is not a launch dependency and must not be simulated as available.
-- Self-hosted Judge0 CE is the selected code-execution direction (ADR-021); the isolated runner host and adapter remain outstanding. Scoring must remain unavailable until a real isolated executor is provisioned and verified. Referee/trust-score semantics remain owner-gated where ADR-021 says so.
-
-A stabilization review must report each remaining item as implemented, verified, blocked, deferred or owner-gated. A green CI run is not a production-readiness decision. The release acceptance evidence is controlled by [OPERATIONS.md §8](../quality/OPERATIONS.md#8-release).
+The default work is to finish and harden the approved release, not to add features: correct defects, close security and privacy gaps, prove that data survives, complete J-02, and improve reliability, accessibility and monitoring. New capability outside the approved list waits for a recorded scope decision. A green CI run is not a decision to launch.
 
 ### Release planning hierarchy
 
@@ -166,7 +164,7 @@ Use this practical delivery hierarchy:
 
 `Product → Domain → Capability → Feature → User story / use case → Acceptance criteria → Engineering task`.
 
-Use the architecture knowledge graph's deeper subfeature/micro-feature/nano-feature levels as decomposition and traceability metadata where they add value; do not require a separate backlog item for every field, control, validation or error branch. Cross-cutting journeys, rules, screens, data, APIs, NFRs and tests are linked to features rather than forced into a single-parent delivery tree.
+Do not require a separate backlog item for every field, control, validation or error branch. Cross-cutting journeys, rules, screens, data, APIs, NFRs and tests are linked to features rather than forced into a single-parent delivery tree.
 
 ## 9. Product Metrics
 

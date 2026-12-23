@@ -1,6 +1,6 @@
 /**
  * Regression suite for authorization defects found in the 2026-10-10 audit
- * (docs/reports/IMPROVEMENT_PROGRAM_2026-10-10.md). Each test reproduces the
+ * (removed since; docs/archive/REMOVED_FILES.md says how to read it). Each test reproduces the
  * original exploit and asserts it is now refused.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';

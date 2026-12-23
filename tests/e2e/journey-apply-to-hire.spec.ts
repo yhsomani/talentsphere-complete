@@ -1,6 +1,6 @@
 /**
  * J-02 Apply → Track → Hire against the acceptance contract (T-105,
- * STABILIZATION_WORK_PACKAGES §5): the cases the happy-path specs
+ * docs/quality/TESTING.md §5): the cases the happy-path specs
  * (`core-loop`, `offer-to-hire`) leave out. Every screen, two people, real API.
  */
 import AxeBuilder from '@axe-core/playwright';

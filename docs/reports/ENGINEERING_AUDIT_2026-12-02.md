@@ -1,6 +1,6 @@
 # Engineering audit, 2026-12-02
 
-> **Status.** Dated report. Measured on `main` at `3e7220a` (merge of PR #162). It follows the external static review the owner pasted on 2026-12-02 and builds on the [council audit](COUNCIL_AUDIT_2026-12-01.md) and the [gap register](../governance/GAP_REGISTER.md). It does not repeat them: a finding already in the register is cited by its ID, and only new findings get a new ID (`FA-nn` here, `GAP-217` to `GAP-224` in the register). Living state moves to the register (§2.16) and the [tracker](../governance/IMPLEMENTATION_TRACKER.md) (T-039). Labels: VERIFIED (reproduced by a run, or read in code and named by file and line), INFERRED, PROPOSED, OWNER (needs Yash's decision under the standing rules).
+> **Status.** Dated report. Measured on `main` at `3e7220a` (merge of PR #162). It follows the external static review the owner pasted on 2026-12-02 and builds on the council audit (`docs/reports/COUNCIL_AUDIT_2026-12-01.md`) and the [gap register](../governance/GAP_REGISTER.md). It does not repeat them: a finding already in the register is cited by its ID, and only new findings get a new ID (`FA-nn` here, `GAP-217` to `GAP-224` in the register). Living state moves to the register (§2.16) and the [tracker](../governance/IMPLEMENTATION_TRACKER.md) (T-039). Labels: VERIFIED (reproduced by a run, or read in code and named by file and line), INFERRED, PROPOSED, OWNER (needs Yash's decision under the standing rules).
 
 ## 1. Summary
 

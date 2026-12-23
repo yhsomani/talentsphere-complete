@@ -97,7 +97,7 @@ export function registerApplicationDraftRoutes(
         if (finished) await storage.applicationDrafts.remove(profile.id, jobId);
         const existingDraft = finished ? undefined : (stored ?? undefined);
 
-        // Optimistic concurrency (SSOT M-66): if the caller names the version it
+        // Optimistic concurrency (M-66, UI_UX_DESIGN_SYSTEM.md): if the caller names the version it
         // read, refuse to overwrite a draft another writer has since advanced.
         if (
           input.expectedVersion !== undefined &&

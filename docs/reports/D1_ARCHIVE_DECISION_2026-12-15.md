@@ -1,6 +1,6 @@
 # Decision brief D1: the `archive/target-blueprint` tree, 2026-12-15
 
-> **Status.** Dated report. Measured on `main` at `320e405` (merge of PR #339). It prepares owner decision D1 from [`DOC_DISPOSITION_2026-12-15.md`](DOC_DISPOSITION_2026-12-15.md). **Nothing was moved, merged or deleted**, and no decision is recorded here: the owner decides, and a decision is recorded in `DECISIONS.md` or the blueprint decision register, not in this report.
+> **Status.** Dated report. Measured on `main` at `320e405` (merge of PR #339). It prepares owner decision D1 from `DOC_DISPOSITION_2026-12-15.md`. **Nothing was moved, merged or deleted**, and no decision is recorded here: the owner decides, and a decision is recorded in `DECISIONS.md` or the blueprint decision register, not in this report.
 >
 > **What this file holds.** The options, the evidence for each, a recommendation, and a per-file ledger of the 40 files in the tree.
 
@@ -10,7 +10,7 @@
 
 ## 2. Evidence
 
-**The proposed disposition plan already says what happens, and when.** [`blueprint/11_LEGACY_DISPOSITION.md`](../blueprint/11_LEGACY_DISPOSITION.md) §4 classes the tree "Superseded after ratification" and maps each folder to a blueprint counterpart (the Counterpart column below is copied from it). Its §5 gives a seven-step gated deletion procedure. Step 1 is to ratify the blueprint (`OD-PRD-31`) and record a `DEC-` entry naming which classes may go. Both `OD-PRD-30` and `OD-PRD-31` are still open proposals in [`OPEN_DECISIONS_REGISTER.md`](../blueprint/09_REGISTERS/OPEN_DECISIONS_REGISTER.md), so no class is yet cleared. The plan itself is part of the unratified blueprint.
+**The proposed disposition plan already says what happens, and when.** `blueprint/11_LEGACY_DISPOSITION.md` §4 classes the tree "Superseded after ratification" and maps each folder to a blueprint counterpart (the Counterpart column below is copied from it). Its §5 gives a seven-step gated deletion procedure. Step 1 is to ratify the blueprint (`OD-PRD-31`) and record a `DEC-` entry naming which classes may go. Both `OD-PRD-30` and `OD-PRD-31` are still open proposals in `OPEN_DECISIONS_REGISTER.md`, so no class is yet cleared. The plan itself is part of the unratified blueprint.
 
 **The plan keeps one class regardless:** `30_PRIOR_IMPLEMENTATION_REFERENCE` (2 files, 1.06 MB) has no blueprint counterpart and is to be kept until `OD-PRD-30` is resolved.
 
@@ -23,7 +23,7 @@
 | Another file inside the archive | 7.3% |
 | Nowhere else (unique to one archive file) | 86.6% |
 
-This is expected, because the plan says the content was "re-expressed in the new template", and it also means a text comparison cannot prove preservation. The only coverage matrix that exists, [`LEGACY_FEATURE_COVERAGE.md`](../blueprint/11_LEGACY_DISPOSITION.md#legacy-feature-coverage-f-01-to-f-173), covers the 173 SSOT features (F-01 to F-173), not the archive's sections, rules, decisions or diagrams. The missing evidence is a fact-level map from archive items to where each now lives.
+This is expected, because the plan says the content was "re-expressed in the new template", and it also means a text comparison cannot prove preservation. The only coverage matrix that exists, `LEGACY_FEATURE_COVERAGE.md` (`docs/blueprint/11_LEGACY_DISPOSITION.md`), covers the 173 SSOT features (F-01 to F-173), not the archive's sections, rules, decisions or diagrams. The missing evidence is a fact-level map from archive items to where each now lives.
 
 **Duplication inside the archive.** `13_API_EVENTS_AND_INTEGRATIONS_PART4` shares 94.5% of its text with other archive files and `PART3` 54%; `25_DIAGRAM_LIBRARY` shares 55% with living documents. These are the only parts that look redundant. The three files total about 1.1 MB, and only their shared text is redundant.
 

@@ -20,13 +20,11 @@ implementation; it is not a live API or production acceptance result.
 - Who may call a route: the Access column of the [index](#complete-static-endpoint-index). The rules behind it are in [org-roles.ts](../../packages/domain/src/org-roles.ts) and [SECURITY](../quality/SECURITY.md).
 - Persistence: [database reference](DATABASE.md). A route header is not a whole-feature durability guarantee.
 
-The former service, integration, queue, realtime and media target registers are
-canonical in [SSOT section 13](../SSOT.md#13-api-event-integration-queue-realtime--media-contracts).
-This removes duplicated specifications without changing intent. Those targets
-include OpenAPI 3.1, cursor pagination, general mutation idempotency, circuit
-breakers, heavy workers and realtime; these are not universal implemented contracts.
-The former BYO-key integration row remains a target: encrypted key storage exists,
-but provider execution does not. Heavy-queue technology selection remains open.
+Some early targets are not built, or only in places: an OpenAPI 3.1 document, cursor
+pagination everywhere, an idempotency key on every write, circuit breakers and
+realtime. The old lists of planned service contracts are explained in
+[SSOT section 13](../SSOT.md#13-api-event-integration-queue-realtime--media-contracts).
+A user's own AI key can be stored encrypted, but no provider call uses it.
 
 ## Transport, validation and errors
 
@@ -208,7 +206,7 @@ Paths have the `/api/v1` prefix. Each row names the requirement it comes from.
 | `POST /threads`, `POST /threads/:id/messages` | 403 `FORBIDDEN` | The recipient's message preference refuses the sender (`assertRecipientAcceptsMessages`). Not applied while an application between the two is open (not rejected, withdrawn or expired), to a retry of an already stored `clientMessageId`, or to opening an existing thread without a message. One message for every preference |
 | `PATCH /moderation/reports/:id/status`, `POST /moderation/reports/:id/resolve` | 403 `FORBIDDEN` | The moderator filed the report, or it is about them or their content; for a job, they may manage the hiring team's jobs (`assertNotOwnModerationCase`, `isModerationSubject`) |
 | `POST /moderation/appeals/:id/review` | 403 `FORBIDDEN` | The same own-case rule; the reviewer is the appellant or resolved the report; or anyone but a `platform_admin` upholds an appeal against a ban (`assertMayDecideAppeal`) |
-| `GET /evidence/:id`, `GET /evidence/subject/:subjectId` | 200 / 403 / 404 unchanged | Non-owners other than admins get the record without its internal metadata (K-03) |
+| `GET /evidence/:id`, `GET /evidence/subject/:subjectId` | 200 / 403 / 404 unchanged | Callers other than the owner, `platform_admin`, `verification_staff` and `moderator` get the record without its internal metadata (K-03) |
 | `POST /notifications/mark-read` | 422 `VALIDATION_FAILED` | Neither `"all": true` nor a non-empty `notificationIds` (e.g. `{}`) (AMD-20) |
 | `POST /connections/request` | 403 | The recipient's stored `allowConnectionRequests` is false (AMD-26). Reading it never creates the recipient's settings (K-11) |
 | `GET /activity/users/:userId/score` | 403 / 404 | 403 when the profile is not visible to the caller (accepted connections can see `connections_only`, K-07) or the person hides activity and the caller is not owner, admin or moderator; 404 unknown user (AMD-05) |
@@ -278,7 +276,7 @@ The Access column was read from every handler at `f53c57dc` on 2026-12-23. The h
 
 - A platform admin passes every "company" and "role" value. For "own" and "participants" a platform admin passes only where the row says so.
 - "recruiter account" means the account also needs the platform role `recruiter`. The company role alone is not enough.
-- A suspended or banned account can use only the 13 routes in `RESTRICTED_SESSION_ROUTES` (`server.ts`). Routes with an optional session treat it as signed out.
+- A suspended or banned account can use only the 13 routes in `RESTRICTED_SESSION_ROUTES` (`server.ts`). Routes with an optional session treat it as signed out, except the two work-history reads, which answer 403.
 - A write signed by the cookie also needs the CSRF header and an allowed origin (`sessionSourceOf`).
 - No route uses a worker secret. The worker talks to the database, not to the API.
 

@@ -371,20 +371,20 @@ Owner decisions raised in this pass are recorded inline as "open — needs owner
 
 ## From INDEX.md: dated file counts (former opening paragraph)
 
-The documentation was consolidated on 2026-11-25; that is historical context, not the current size. A recursive Git tree measurement at `main` commit `e71face6b826d3a1c9146c4e66700c6db7ac61eb` (tree `53ba0bb90c4330753119ab83f47b40e8050c3870`; measured 2026-12-22) found 205 tracked files under `docs/`, all of them Markdown; the complete repository contained 242 Markdown files. The JSON, CSV, DOT, Python and MJS files that the tree held on 2026-12-21 were removed that day. The merge of 2026-12-22 then took `docs/` to 202 files and the repository to 239. No standalone `.mmd`, `.svg` or rendered `.png` diagram files are tracked under `docs/`. These are Git-tree counts, not a working-directory inventory; see [`governance/DOCUMENTATION_INVENTORY.md`](DOCUMENTATION_INVENTORY.md) for the counting method. The earlier byte distribution in [`reports/DOCUMENTATION_REMEDIATION_BASELINE.md`](../../reports/DOCUMENTATION_REMEDIATION_BASELINE.md) remains a dated snapshot. Every old path and its recorded disposition is listed in [`archive/REMOVED_FILES.md`](../../archive/REMOVED_FILES.md).
+The documentation was consolidated on 2026-11-25; that is historical context, not the current size. A recursive Git tree measurement at `main` commit `e71face6b826d3a1c9146c4e66700c6db7ac61eb` (tree `53ba0bb90c4330753119ab83f47b40e8050c3870`; measured 2026-12-22) found 205 tracked files under `docs/`, all of them Markdown; the complete repository contained 242 Markdown files. The JSON, CSV, DOT, Python and MJS files that the tree held on 2026-12-21 were removed that day. The merge of 2026-12-22 then took `docs/` to 202 files and the repository to 239. No standalone `.mmd`, `.svg` or rendered `.png` diagram files are tracked under `docs/`. These are Git-tree counts, not a working-directory inventory; see `governance/DOCUMENTATION_INVENTORY.md` for the counting method. The earlier byte distribution in `reports/DOCUMENTATION_REMEDIATION_BASELINE.md` remains a dated snapshot. Every old path and its recorded disposition is listed in [`archive/REMOVED_FILES.md`](../../archive/REMOVED_FILES.md).
 
 ## From INDEX.md: Documentation audits
 
 ## Documentation audits
 
-- **2026-10-23:** the [file-by-file inventory](system-model/01-inventory-and-coverage.md#file-by-file-documentation-classification) classified every tracked Markdown document then; four redundant files were consolidated (197 to 193).
+- **2026-10-23:** the file-by-file inventory (`docs/history/consolidated-2026-12/system-model/01-inventory-and-coverage.md`) classified every tracked Markdown document then; four redundant files were consolidated (197 to 193).
 - **2026-11-25:** one documentation home. `PRODUCT_BLUEPRINT/` moved to `docs/blueprint/` (106 files to 49), `Yash_Final_Project_Document/` to `docs/archive/target-blueprint/` (246 files to 40), `BRAIN/` into `docs/history/`, and the rest of `docs/` went from 50 files to 32. The tool output in `graphify-out/` (127 files) and the empty Obsidian vault in `TalentSphere/` were deleted. See [`archive/REMOVED_FILES.md`](../../archive/REMOVED_FILES.md).
 - **2026-11-26 (one folder):** the last documents outside `docs/` moved in with `git mv`, history kept: `ARCHITECTURE.md` and `SSOT.md` from the root to `docs/`, `project-mindmap/` to `docs/mindmap/` (its generator scripts now write there), and `supabase/hosted/README.md` to `engineering/HOSTED_SUPABASE.md`. Links were rewritten; the files that must stay where a tool reads them are listed under [Layout](../../INDEX.md#layout). Dated reports, history and archive text keep the old names as written at the time.
-- **2026-11-26 (owner-approved cuts):** the 2 MB `reports/DOC_DEDUP_2026-11-25_GROUPS.md` appendix was retired, and the mind map catalog's 137 module pages became 9 files, one per application (in parts when large). Logged in [`archive/REMOVED_FILES.md` §7](../../archive/REMOVED_FILES.md#7-retired-or-folded-on-2026-11-26-owner-approved-cuts) and [`reports/DOC_DEDUP_2026-11-25.md` §12](../../reports/DOC_DEDUP_2026-11-25.md#12-owner-approved-cuts-2026-11-26).
-- **2026-11-26 (fourth round, by reading):** superseded records moved out of living documents into [`history/PROJECT_HISTORY.md`](../../history/PROJECT_HISTORY.md): `system-model/MASTER_SYSTEM_MODEL.md` (a hand-built 2026-11-10 graph, now replaced by the generated `project-mindmap/`), the greenfield source reconciliation from `governance/GOVERNANCE.md`, and `engineering/TARGET_ARCHITECTURE.md` §11 (an older copy of SSOT §12.6 to §12.12). Stale statements fixed in `README.md`, `quality/TESTING.md`, `system-model/02-flows.md` and the `GOVERNANCE.md` authority list. See [`reports/DOC_DEDUP_2026-11-25.md` §11](../../reports/DOC_DEDUP_2026-11-25.md#11-fourth-round-by-reading).
-- **2026-11-25 (third round):** the 130 files in `.agents/teamwork/` became two history files, `engineering/PROJECT_MAINTENANCE.md` became §10 of `quality/OPERATIONS.md`, and the canonical set above was mapped. Documentation files went from 429 to 313 with 0 broken relative links. Per-file inventory and classification: [`reports/DOC_DEDUP_2026-11-25.md` §10](../../reports/DOC_DEDUP_2026-11-25.md#10-third-round-inventory-and-consolidation).
-- **2026-11-25 (second pass):** paragraph-level duplicate scan and doc-to-code sync; the copies of the feature and business-rule registries in `system-model/MASTER_SYSTEM_MODEL.md` §4 and §5 were replaced with links. See [`reports/DOC_DEDUP_2026-11-25.md`](../../reports/DOC_DEDUP_2026-11-25.md).
-- **2026-11-30 (documentation-first audit):** every document inventoried and checked against the code at `466ba74`, with build, typecheck, lint and all test suites run fresh. Canonical docs corrected (API index now 298 of 298 routes, database with ER diagram, security controls as built, operations, testing, app flow, architecture diagrams, ADR review, tracker); the mind map regenerated with the split route modules; new [`governance/GAP_REGISTER.md`](../../governance/GAP_REGISTER.md) and [`reports/DOCS_AUDIT_2026-11-30.md`](../../reports/DOCS_AUDIT_2026-11-30.md). No document deleted.
+- **2026-11-26 (owner-approved cuts):** the 2 MB `reports/DOC_DEDUP_2026-11-25_GROUPS.md` appendix was retired, and the mind map catalog's 137 module pages became 9 files, one per application (in parts when large). Logged in [`archive/REMOVED_FILES.md` §7](../../archive/REMOVED_FILES.md#7-retired-or-folded-on-2026-11-26-owner-approved-cuts) and `reports/DOC_DEDUP_2026-11-25.md` §12.
+- **2026-11-26 (fourth round, by reading):** superseded records moved out of living documents into [`history/PROJECT_HISTORY.md`](../../history/PROJECT_HISTORY.md): `system-model/MASTER_SYSTEM_MODEL.md` (a hand-built 2026-11-10 graph, now replaced by the generated `project-mindmap/`), the greenfield source reconciliation from `governance/GOVERNANCE.md`, and `engineering/TARGET_ARCHITECTURE.md` §11 (an older copy of SSOT §12.6 to §12.12). Stale statements fixed in `README.md`, `quality/TESTING.md`, `system-model/02-flows.md` and the `GOVERNANCE.md` authority list. See `reports/DOC_DEDUP_2026-11-25.md` §11.
+- **2026-11-25 (third round):** the 130 files in `.agents/teamwork/` became two history files, `engineering/PROJECT_MAINTENANCE.md` became §10 of `quality/OPERATIONS.md`, and the canonical set above was mapped. Documentation files went from 429 to 313 with 0 broken relative links. Per-file inventory and classification: `reports/DOC_DEDUP_2026-11-25.md` §10.
+- **2026-11-25 (second pass):** paragraph-level duplicate scan and doc-to-code sync; the copies of the feature and business-rule registries in `system-model/MASTER_SYSTEM_MODEL.md` §4 and §5 were replaced with links. See `reports/DOC_DEDUP_2026-11-25.md`.
+- **2026-11-30 (documentation-first audit):** every document inventoried and checked against the code at `466ba74`, with build, typecheck, lint and all test suites run fresh. Canonical docs corrected (API index now 298 of 298 routes, database with ER diagram, security controls as built, operations, testing, app flow, architecture diagrams, ADR review, tracker); the mind map regenerated with the split route modules; new [`governance/GAP_REGISTER.md`](../../governance/GAP_REGISTER.md) and `reports/DOCS_AUDIT_2026-11-30.md`. No document deleted.
 
 
 
@@ -395,33 +395,33 @@ Each block holds, unchanged from commit `949a7ac`, the lines of one file that we
 ### docs/INDEX.md
 
 ```text
-| P3 | Planning, review, or deciding what is open | [`engineering/DECISIONS.md`](engineering/DECISIONS.md), [`governance/GOVERNANCE.md`](governance/GOVERNANCE.md), [`governance/IDENTIFIER_CROSSWALK.md`](governance/IDENTIFIER_CROSSWALK.md), [`governance/IDENTIFIER_INTEGRITY.md`](governance/IDENTIFIER_INTEGRITY.md); only the relevant rows of [`governance/GAP_REGISTER.md`](governance/GAP_REGISTER.md) and [`governance/IMPLEMENTATION_TRACKER.md`](governance/IMPLEMENTATION_TRACKER.md) |
-| How the product should change next, and why: audit, positioning, new modules, import strategy, architecture evolution, phased roadmap (proposed) | [`product/TRANSFORMATION_PLAN.md`](product/TRANSFORMATION_PLAN.md) |
-| Source coverage and documentation disposition (2026-10-23 snapshot; the 2026-11-30 inventory is in the [docs audit](reports/DOCS_AUDIT_2026-11-30.md)) | [`system-model/01-inventory-and-coverage.md`](system-model/01-inventory-and-coverage.md) |
+| P3 | Planning, review, or deciding what is open | `engineering/DECISIONS.md`, `governance/GOVERNANCE.md`, `governance/IDENTIFIER_CROSSWALK.md`, `governance/IDENTIFIER_INTEGRITY.md`; only the relevant rows of `governance/GAP_REGISTER.md` and `governance/IMPLEMENTATION_TRACKER.md` |
+| How the product should change next, and why: audit, positioning, new modules, import strategy, architecture evolution, phased roadmap (proposed) | `product/TRANSFORMATION_PLAN.md` |
+| Source coverage and documentation disposition (2026-10-23 snapshot; the 2026-11-30 inventory is in the docs audit (`docs/history/consolidated-2026-12/reports/DOCS_AUDIT_2026-11-30.md`)) | `system-model/01-inventory-and-coverage.md` |
 | Integrated product, journey, system, data and state flows (curated, one file) | [`FLOWMINDMAP.md`](FLOWMINDMAP.md) | the frozen `mindmap/` snapshot views for full detail at `e5c598a` |
-| Architecture knowledge base (L0–L10 hierarchy, 10 L1 domains, technical/data maps, verification/gaps; seven source-derived diagrams are embedded in `architecture/README.md`; the machine graph data was removed on 2026-12-21) | [`architecture/README.md`](architecture/README.md) | [`architecture/HIERARCHY.md`](architecture/HIERARCHY.md), [`architecture/DOMAINS.md`](architecture/DOMAINS.md), [`architecture/TECHNICAL_AND_DATA.md`](architecture/TECHNICAL_AND_DATA.md), [`architecture/VERIFICATION_AND_GAPS.md`](architecture/VERIFICATION_AND_GAPS.md), [`architecture/VALIDATION_REPORT.md`](architecture/VALIDATION_REPORT.md), [`reports/DOCUMENTATION_REMEDIATION_2026-12-19.md`](reports/DOCUMENTATION_REMEDIATION_2026-12-19.md) |
-| Where each diagram lives and how to drill down (overview first) | [`DIAGRAM_MAP.md`](DIAGRAM_MAP.md) |
-1. **What exists today:** the code, then [`ARCHITECTURE.md`](ARCHITECTURE.md), then [`docs/mindmap/`](mindmap/README.md) (a frozen snapshot of the code at `e5c598a`, generated before the documentation generators were removed on 2026-12-21; it names the commit of its test results and is maintained by hand, [GOVERNANCE.md §2](governance/GOVERNANCE.md#documentation-is-authored-by-hand-no-generators)), then [`system-model/01-inventory-and-coverage.md`](system-model/01-inventory-and-coverage.md) (a 2026-10-23 snapshot). Dated reports do not override newer source.
-Unresolved conflicts are listed in [`governance/GOVERNANCE.md`](governance/GOVERNANCE.md#documentation-conflicts-open-2026-10-21) and [`system-model/03-conflicts-conditions-audit.md`](system-model/03-conflicts-conditions-audit.md). They are not resolved by assumption.
-**Identifier series (verified 2026-12-14; nothing renumbered).** Several series look alike and must be cited with their owner: `C-nn` documentation conflicts live in `governance/GOVERNANCE.md` (C-1 to C-27; C-19 has no row there); `CF-nn` code-versus-document conflicts live in `system-model/03-conflicts-conditions-audit.md` (CF-01 to CF-30; CF-08 and CF-09 have no row); `GAP-nnn` means the governance gap register, and an SSOT intent gap is cited `SSOT GAP-nnn` (C-23); `ADR-nnn` is ambiguous for 001 to 013 until C-13 is decided, so cite the owning document; business rules `BR-01` to `BR-35` use two digits and later ones three (C-9). A number with no row is an unallocated or retired ID: do not reuse it. The crosswalk and its limits are in [`governance/IDENTIFIER_CROSSWALK.md`](governance/IDENTIFIER_CROSSWALK.md#71-unallocated-numbers-and-neighbouring-series-2026-12-14).
+| Architecture knowledge base (L0–L10 hierarchy, 10 L1 domains, technical/data maps, verification/gaps; seven source-derived diagrams are embedded in `architecture/README.md`; the machine graph data was removed on 2026-12-21) | `architecture/README.md` | `architecture/HIERARCHY.md`, `architecture/DOMAINS.md`, `architecture/TECHNICAL_AND_DATA.md`, `architecture/VERIFICATION_AND_GAPS.md`, `architecture/VALIDATION_REPORT.md`, `reports/DOCUMENTATION_REMEDIATION_2026-12-19.md` |
+| Where each diagram lives and how to drill down (overview first) | `DIAGRAM_MAP.md` |
+1. **What exists today:** the code, then `ARCHITECTURE.md`, then `docs/mindmap/` (`docs/history/consolidated-2026-12/mindmap/README.md`) (a frozen snapshot of the code at `e5c598a`, generated before the documentation generators were removed on 2026-12-21; it names the commit of its test results and is maintained by hand, GOVERNANCE.md §2), then `system-model/01-inventory-and-coverage.md` (a 2026-10-23 snapshot). Dated reports do not override newer source.
+Unresolved conflicts are listed in `governance/GOVERNANCE.md` and [`system-model/03-conflicts-conditions-audit.md`](system-model/03-conflicts-conditions-audit.md). They are not resolved by assumption.
+**Identifier series (verified 2026-12-14; nothing renumbered).** Several series look alike and must be cited with their owner: `C-nn` documentation conflicts live in `governance/GOVERNANCE.md` (C-1 to C-27; C-19 has no row there); `CF-nn` code-versus-document conflicts live in `system-model/03-conflicts-conditions-audit.md` (CF-01 to CF-30; CF-08 and CF-09 have no row); `GAP-nnn` means the governance gap register, and an SSOT intent gap is cited `SSOT GAP-nnn` (C-23); `ADR-nnn` is ambiguous for 001 to 013 until C-13 is decided, so cite the owning document; business rules `BR-01` to `BR-35` use two digits and later ones three (C-9). A number with no row is an unallocated or retired ID: do not reuse it. The crosswalk and its limits are in `governance/IDENTIFIER_CROSSWALK.md`.
   FLOWMINDMAP.md               integrated flow map: personas, journeys, request, system, data, states
 Source model and dated verification records, updated 2026-10-23. A source diagram is not a live-system verdict. Reading order for a new engineer: `02` (F1, then the flow you work on), the condition matrix in `03`, then the conflict register in `03` for what to distrust.
-| [`system-model/01-inventory-and-coverage.md`](system-model/01-inventory-and-coverage.md) | Current status, documentation classification, domain/source map, validation and historical inventory |
+| `system-model/01-inventory-and-coverage.md` | Current status, documentation classification, domain/source map, validation and historical inventory |
 | [`system-model/02-flows.md`](system-model/02-flows.md) | Mermaid flowcharts F1 to F7: architecture, auth, jobs and applications, verified work history, Stripe billing, boot and background jobs, web journeys |
 | [`system-model/03-conflicts-conditions-audit.md`](system-model/03-conflicts-conditions-audit.md) | Conflict register (7 resolved, 21 open, with decision records), the condition and business-rule matrix (62 rules) and the completeness audit |
-Rules for keeping it true: change a diagram in the same commit as the code it describes; cite code by file path and symbol, never by line number ([GOVERNANCE.md §2](governance/GOVERNANCE.md#code-references-no-line-numbers)); add every new contradiction to the conflict register instead of fixing a document silently.
-| [`governance/DOCUMENTATION_INVENTORY.md`](governance/DOCUMENTATION_INVENTORY.md) | Tracked Git-tree inventory and counting method; dated snapshots, not a semantic authority register. |
-| [`governance/IDENTIFIER_INTEGRITY.md`](governance/IDENTIFIER_INTEGRITY.md) | Identifier namespace and collision findings; preserves current crosswalk rules and identifies the need to rerun against the current source revision. |
-| [`product/TRANSFORMATION_PLAN.md`](product/TRANSFORMATION_PLAN.md) | **Proposed** product transformation plan (2026-11-26): evidence-based audit, positioning and wedge, module register with phases, skill-signal ledger, import strategy, architecture evolution, roadmap P0 to P3 and first slices TS-01 to TS-14, decisions TPD-01 to TPD-10. Owns the reasoning; work items are tracker rows T-021 to T-033. |
-| [`product/IDEAL_STATE_GAP_ANALYSIS.md`](product/IDEAL_STATE_GAP_ANALYSIS.md) | **Proposal, not authoritative** (2026-12-10): ten production-critical capabilities compared as current verified state, documented state and a suggested ideal state, each with decision status Proposed. First pass only; the areas it did not analyse are listed in the file. |
-| Unresolved documentation conflicts (including C-8 and C-22) | [`governance/GOVERNANCE.md`](governance/GOVERNANCE.md#documentation-conflicts-open-2026-10-21) and the conflict register in [`system-model/03-conflicts-conditions-audit.md`](system-model/03-conflicts-conditions-audit.md) |
+Rules for keeping it true: change a diagram in the same commit as the code it describes; cite code by file path and symbol, never by line number (GOVERNANCE.md §2); add every new contradiction to the conflict register instead of fixing a document silently.
+| `governance/DOCUMENTATION_INVENTORY.md` | Tracked Git-tree inventory and counting method; dated snapshots, not a semantic authority register. |
+| `governance/IDENTIFIER_INTEGRITY.md` | Identifier namespace and collision findings; preserves current crosswalk rules and identifies the need to rerun against the current source revision. |
+| `product/TRANSFORMATION_PLAN.md` | **Proposed** product transformation plan (2026-11-26): evidence-based audit, positioning and wedge, module register with phases, skill-signal ledger, import strategy, architecture evolution, roadmap P0 to P3 and first slices TS-01 to TS-14, decisions TPD-01 to TPD-10. Owns the reasoning; work items are tracker rows T-021 to T-033. |
+| `product/IDEAL_STATE_GAP_ANALYSIS.md` | **Proposal, not authoritative** (2026-12-10): ten production-critical capabilities compared as current verified state, documented state and a suggested ideal state, each with decision status Proposed. First pass only; the areas it did not analyse are listed in the file. |
+| Unresolved documentation conflicts (including C-8 and C-22) | `governance/GOVERNANCE.md` and the conflict register in [`system-model/03-conflicts-conditions-audit.md`](system-model/03-conflicts-conditions-audit.md) |
 - Paths read by tests, code comments or CI, or cited by the frozen mind-map snapshot, keep their exact names: `PRICING.md`, `system-model/01`, `02`, `06`, `quality/*`, `engineering/API_CONTRACTS.md`, `CODE_STYLE.md`, `experience/*`, `registries/*`, `reports/FEATURE_STATUS_2026-10-21.md`, `reports/IMPROVEMENT_PROGRAM_2026-10-10.md` and this file.
 ```
 
 ### docs/governance/DOCUMENT_REGISTRY.md
 
 ```text
-| [docs/governance/IDENTIFIER_INTEGRITY.md](IDENTIFIER_INTEGRITY.md) | Current findings and validation limits for cross-source identifier integrity; this report does not own identifier definitions. | IDENTIFIER_INTEGRITY_REPORT | CURRENT | UNASSIGNED — OWNER DECISION REQUIRED | Reconciles the reported identifier families and records the BR-247..BR-254 reputation-migration mapping as owner-gated, based on repository evidence at 3ab8c610 and CI evidence at 6c0a274. | None recorded |
+| docs/governance/IDENTIFIER_INTEGRITY.md | Current findings and validation limits for cross-source identifier integrity; this report does not own identifier definitions. | IDENTIFIER_INTEGRITY_REPORT | CURRENT | UNASSIGNED — OWNER DECISION REQUIRED | Reconciles the reported identifier families and records the BR-247..BR-254 reputation-migration mapping as owner-gated, based on repository evidence at 3ab8c610 and CI evidence at 6c0a274. | None recorded |
 | docs/architecture/** | UNVERIFIED pending per-file review | Contains a mixture of architecture references, generated assets and graph data; do not assign one status to every artifact. |
 | docs/system-model/** | HISTORICAL / SNAPSHOT | Existing index identifies this as a 2026-10-23 source model and dated verification snapshot. |
 ```
@@ -430,19 +430,416 @@ Rules for keeping it true: change a diagram in the same commit as the code it de
 
 ```text
 | `GENERATED` | Catalogues, maps and views produced by the documentation generators removed on 2026-12-21 (`docs/mindmap/`, the `docs/architecture/` views). | Frozen snapshots of the commit they name; their source inputs own the meaning and a snapshot cannot override them. No new document may be generated (section 2, "Documentation is authored by hand"). |
-**Former generated snapshots.** `docs/mindmap/` and the architecture views in `docs/architecture/` were produced by the removed generators. They are frozen snapshots of the commit their pages name (the mind map: code at `e5c598a` with the `dd1a8cb` test results, 2026-12-21). They are documentation and stay in place, but they are no longer regenerated: correct a passage by hand after verifying it against the source, or mark it stale, and never treat a snapshot count as current. The mind map's machine-readable datasets (`MASTER_PROJECT_GRAPH.json`, `ID_LEDGER.json`, `COMPLETE_FEATURE_INVENTORY.json`, `USER_JOURNEYS.json`, `EXECUTION_RESULTS.json`, `EVIDENCE_REGISTER.csv` and `TRACEABILITY_MATRIX.csv`) were removed on owner request on 2026-12-21 ([`archive/REMOVED_FILES.md`](../archive/REMOVED_FILES.md) section 10); the snapshot pages that cite them stay as written. `docs/architecture/knowledge_graph.json` and `docs/mindmap/master/MASTER_PROJECT_GRAPH.dot` followed later the same day (section 11), so no machine-readable dataset of the former generators remains.
+**Former generated snapshots.** `docs/mindmap/` and the architecture views in `docs/architecture/` were produced by the removed generators. They are frozen snapshots of the commit their pages name (the mind map: code at `e5c598a` with the `dd1a8cb` test results, 2026-12-21). They are documentation and stay in place, but they are no longer regenerated: correct a passage by hand after verifying it against the source, or mark it stale, and never treat a snapshot count as current. The mind map's machine-readable datasets (`MASTER_PROJECT_GRAPH.json`, `ID_LEDGER.json`, `COMPLETE_FEATURE_INVENTORY.json`, `USER_JOURNEYS.json`, `EXECUTION_RESULTS.json`, `EVIDENCE_REGISTER.csv` and `TRACEABILITY_MATRIX.csv`) were removed on owner request on 2026-12-21 (`archive/REMOVED_FILES.md` section 10); the snapshot pages that cite them stay as written. `docs/architecture/knowledge_graph.json` and `docs/mindmap/master/MASTER_PROJECT_GRAPH.dot` followed later the same day (section 11), so no machine-readable dataset of the former generators remains.
 | A former generated snapshot (`docs/mindmap/`, `docs/architecture/` views) is wrong | No generator exists any more. Verify against the source and correct the passage by hand, or mark it stale with the date; never add a script to rewrite it. | Section 2, "Documentation is authored by hand" |
 ```
 
 ### docs/governance/IDENTIFIER_CROSSWALK.md
 
 ```text
-| `CF-nn` ([`03-conflicts-conditions-audit.md`](../system-model/03-conflicts-conditions-audit.md)) | 28 | CF-01–CF-30 | CF-08, CF-09 | A separate series from `C-n`: code-versus-document conflicts. CF-01 to CF-07 resolved, CF-10 to CF-30 open. |
+| `CF-nn` (`03-conflicts-conditions-audit.md`) | 28 | CF-01–CF-30 | CF-08, CF-09 | A separate series from `C-n`: code-versus-document conflicts. CF-01 to CF-07 resolved, CF-10 to CF-30 open. |
 ```
 
 ### docs/system-model/06-route-authorization.md
 
 ```text
 Evidence: four read-only investigators each read the handlers for a share of the routes, then in `apps/api/src/server.ts`, and compared them with `apps/api/src/durability.ts`. The first pass (`02-flows.md`) covered auth, jobs and applications, work history, billing and boot. Together the two passes cover most route groups; route groups not listed here were not read. Status of each claim: **Reported** (investigator cited a line) unless marked **Fixed** or **Tested**.
-See `02-flows.md` (F2 to F5) and the [condition matrix](03-conflicts-conditions-audit.md#system-model-04--condition-and-business-rule-matrix) (formerly `04-conditions.md`).
+See `02-flows.md` (F2 to F5) and the condition matrix (`docs/history/consolidated-2026-12/03-conflicts-conditions-audit.md`) (formerly `04-conditions.md`).
 ```
+
+## From SSOT.md: ID lists, 2026-12-23
+
+Cut from `docs/SSOT.md` (source commit `f53c57dc139e5fb5893a5ebffdee16a17e3bbf81`). The text is unchanged except for link paths, and it is kept because each ID below is explained nowhere else. Section numbers are those of SSOT v6.3. None of it is a current requirement.
+
+### 10.9 Complete State Machine Index
+
+> v6.1 amendment: see Appendix E, items V61-11 and V61-18
+
+Measured: this index has 45 rows and §10.10 draws 7 canonical diagrams; §24.8.1 locks the state-machine count at 53 (see Appendix E, item V61-10). Certification Attempt appears twice (a generic row and an F-115 row) with different terminal sets. Several rows list a state that later moves on, which §10.11 ("Terminal states are irreversible without a new entity") does not allow for a terminal state: Organization `active` and Instructor `active`, Course Version `current` (superseded by SCI-19), Course (authoring) `published` (BR-114), Certificate `verified` (the Credential machine revokes and expires verified items), Job `closed`, Contest `results_published`, Course Order `enrolled`, and Skill Freshness `demoted` (its F-123 diagram has `demoted --> fresh`). Until OPEN-45 closes, read this column as terminal or long-lived resting states. State names are written in lower `snake_case`; where a terminal set below differs from the §10.10 diagram for the same entity, the difference is recorded under that diagram and is not resolved here (V61-11).
+
+| Entity | Terminal States |
+| --- | --- |
+| Application | hired, rejected, withdrawn, stale_withdrawn, candidate_unresponsive |
+| Job | closed, archived |
+| Offer | hired, closed |
+| Enrollment | completed, dropped, expired |
+| Organization | active, archived |
+| Interview | completed, cancelled |
+| Mentor Relationship | completed, cancelled |
+| Certificate | verified, revoked, expired |
+| Moderation | approved, rejected |
+| Challenge Submission | passed, failed, error |
+| Background Job | succeeded, dead |
+| License/Seat | expired, revoked, returned |
+| Managed Learner | independent, archived |
+| Media Asset | ready, failed, archived |
+| Purchase Request | purchased, cancelled |
+| Course (authoring) | published, archived, unpublished |
+| Course Version | current, superseded |
+| Quiz Attempt | graded |
+| Assignment | graded, returned |
+| Peer Review | completed |
+| Learning Path Enrollment | completed, dropped |
+| Course Order | enrolled, cancelled, refunded |
+| Coupon | exhausted, expired, revoked |
+| Payout | paid, failed |
+| Company Review | published, removed |
+| Salary Report | aggregated |
+| Interview Question | published, rejected |
+| Contest | results_published, archived |
+| Certification Attempt | passed, failed, expired |
+| Post | deleted, hidden_by_moderation |
+| Comment | deleted, removed_by_moderation |
+| Newsletter Issue | sent, failed |
+| Recommendation | displayed, declined, withdrawn |
+| Outreach Message | replied, expired |
+| Group Membership | left, removed |
+| Event | completed, cancelled |
+| Migration Job | completed, failed, cancelled |
+| Instructor | active, retired |
+| Skill (F-84) | merged |
+| Credential (F-96) | revoked, expired |
+| Interview Assessment (F-88) | reviewed, cancelled, no_show |
+| Career Readiness (F-91) | completed, abandoned |
+| Mentorship Session (F-90) | rated, declined, cancelled |
+| Certification Attempt (F-115) | certified |
+| Skill Freshness (F-123) | demoted |
+
+### 12.11 Domain Boundary Rules
+
+- Domain layer pure TS (ARCH-013)
+- Application layer orchestrates; HTTP application APIs are thin adapters (ARCH-014)
+- Infrastructure implements domain ports (ARCH-015)
+- Cross-feature imports via `index.ts` barrels only (ARCH-016)
+- Atomic promotion rule (ARCH-017)
+- Cross-context via events or application-service interfaces (ARCH-018)
+- Zero circular dependencies (ARCH-019)
+- Routes are thin composition (ARCH-020)
+
+ARCH-001…ARCH-012 do not appear in this file, and ARCH is not a register in §24.8.1; ARCH-013…ARCH-020 are defined only by the lines above.
+
+### 12.20 Interface Contracts (CON-001..CON-016)
+
+| ID | Contract |
+| --- | --- |
+| CON-001 | Error contract: RFC 9457 |
+| CON-002 | API versioning: path-versioned; additive within major |
+| CON-003 | Pagination: cursor-based; limit default 20, max 100 (target default 25 is Proposed, V61-25) |
+| CON-004 | Filtering & sorting: allow-listed; sort keys indexed |
+| CON-005 | Idempotency: `Idempotency-Key` on non-idempotent writes; 24h replay |
+| CON-006 | Rate limiting: per-class budgets; 429 + Retry-After |
+| CON-007 | Webhooks: HMAC signed; timestamp + replay window |
+| CON-008 | Retry / timeout: 10s default (AI 30s); exponential backoff |
+| CON-009 | Time: UTC; ISO-8601 with offset |
+| CON-010 | Money: integer minor units + ISO-4217 |
+| CON-011 | Files / uploads: allow-list + MIME sniff + size caps + AV |
+| CON-012 | Concurrency: optimistic locking; stale write → 409 |
+| CON-013 | Migrations: forward-only in production |
+| CON-014 | Caching: only derived reads; keys include tenant + actor |
+| CON-015 | Data lifecycle: retention windows; erasure propagates |
+| CON-016 | Logging / telemetry: structured JSON; redacted |
+
+CON-001, CON-003/CON-004, CON-005, CON-006, CON-009 and CON-012 state intent at headline level; their detailed contracts are the open pre-implementation blockers DOR-001, DOR-008, DOR-009, DOR-007, DOR-010 and DOR-018 (§24.7). Still unstated: how an `Idempotency-Key` is scoped (actor, route), what a reused key with a different body returns, what a request returns while the same key is in flight, and whether a failed (5xx) response is replayed for 24h (CON-005); the rate-limit classes and their numbers (CON-006); how a client sends the expected version for a stale-write check (CON-012).
+
+### 13.1 Complete Service Contract Register (SCI-01..SCI-54)
+
+This register gives operation, actor and idempotency only. The authorization, validation, rate-limit, error, audit and observability fields that the §13 preamble requires for every mutation are not given per contract (open; DOR-001, DOR-007, DOR-009). Rows marked `—` include mutations (SCI-35 skill CRUD, SCI-36 opt-in, SCI-41 pool CRUD, SCI-44 exam CRUD, SCI-45, SCI-46), for which CON-005 requires an idempotency mechanism. SCI-01 and SCI-03 name body fields (`jobIdempotencyKey`, `clientMessageId`) where CON-005 names the `Idempotency-Key` header. SCI-42's `UNIQUE(enrollment)` fits only `course_completion` credentials; F-96 step 1 issues credentials from six other sources, and revocation and endorsement are not enrollment-keyed.
+
+| ID | Operation | Actor | Idempotency |
+| --- | --- | --- | --- |
+| SCI-01 | Create job | Org recruiter | Client `jobIdempotencyKey` |
+| SCI-02 | Apply to job | Candidate | Natural (unique job+applicant) |
+| SCI-03 | Send message | Participant | `clientMessageId` |
+| SCI-04 | Submit challenge | Candidate | Submission idempotency key |
+| SCI-05 | AI suggest | Authed user | Deterministic heuristic |
+| SCI-06 | Payment webhook | Stripe | Stripe `event.id` |
+| SCI-07 | Moderate content | Moderator/Admin | Action key |
+| SCI-08 | Enroll in course | Learner | Partial unique active |
+| SCI-09 | Purchase license pool | Institution Admin | PO + Stripe event ID |
+| SCI-10 | Bulk import students | Institution Admin | import_batch_id + row hash |
+| SCI-11 | Batch course assignment | Institution Admin | (pool_id, batch_id) |
+| SCI-12 | Seat assign/revoke/reassign | Institution Admin | (pool_id, learner_id) |
+| SCI-13 | Add media source | Course Author | (content_item_id, provider, external_id) |
+| SCI-14 | Import playlist | Course Author | (playlist_source_id, import_run_id) |
+| SCI-15 | Reorder content | Course Author | Client operation ID |
+| SCI-16 | Record playback progress | Learner | (learner_id, content_item_id) |
+| SCI-17 | Certificate issue / verify | System / Public | UNIQUE(enrollment_id) |
+| SCI-18 | Graduate learner | System / Learner | (learner_id, transition_id) |
+| SCI-19 | Create course version | Course Author | Version key |
+| SCI-20 | Submit course for review | Course Author | Submission id |
+| SCI-21 | Attempt quiz | Learner | (quiz, user, attempt_no) |
+| SCI-22 | Submit assignment | Learner | (assignment, learner, attempt_no) |
+| SCI-23 | Assign peer review | System | (submission, reviewer) |
+| SCI-24 | Enrol in path | Learner | (path, user) active |
+| SCI-25 | Abort / rollback migration | System / User | (migration_id, stage) |
+| SCI-26 | Purchase course | Learner | PaymentIntent id |
+| SCI-27 | Submit payout settlement | System | (period, creator) |
+| SCI-28 | Q&A post / accept answer | Learner / Instructor | Client post id |
+| SCI-29 | Create contest | Instructor / Org | Contest key |
+| SCI-30 | Register for contest | Learner | (contest, user) |
+| SCI-31 | Submit contest entry | Learner | (contest, challenge, user, submission_key) |
+| SCI-32 | Attempt certification | Learner | (certification, user, attempt_no) |
+| SCI-33 | Publish post | Author | Client post id |
+| SCI-34 | Send newsletter issue | Author | Issue key |
+| SCI-35 | Skill CRUD / relationship / market signal / traversal | Admin / Public | — |
+| SCI-36 | Career graph query / benchmark / opt-in | Candidate | — |
+| SCI-37 | Salary submission / aggregate / withdrawal | Candidate | Submission key |
+| SCI-38 | Assessment lifecycle | Recruiter/Interviewer | Assessment id |
+| SCI-39 | Recording lifecycle | Recruiter/Interviewer | Recording id |
+| SCI-40 | Readiness computation / gap analysis | Candidate | Recompute key |
+| SCI-41 | Recruiter search / pool CRUD | Recruiter | — |
+| SCI-42 | Credential issue / verify / revoke / endorse | System / Public / Peer | UNIQUE(enrollment) |
+| SCI-43 | Correlation query / instructor analytics | Instructor / Admin | — |
+| SCI-44 | Exam CRUD | Admin | — |
+| SCI-45 | Emerging skill proposal | System | — |
+| SCI-46 | Relationship validation | System | — |
+| SCI-47 | Introduction path discovery | Candidate | — |
+| SCI-48 | Introduction request lifecycle | Candidate | (path_id, requester) |
+| SCI-49 | Feedback CRUD | Recruiter | Feedback key |
+| SCI-50 | Feedback request | Candidate | Request key |
+| SCI-51 | Freshness query | Candidate | — |
+| SCI-52 | Re-verification | Candidate | Verification key |
+| SCI-53 | Referral request lifecycle | Candidate | (job_id, referrer_id) |
+| SCI-54 | Alumni affiliation / group lifecycle | User | Affiliation key |
+
+### 15.7 Hardening Controls (HDN-001..HDN-032)
+
+Measured: 28 rows are listed (HDN-001..HDN-028); HDN-029..HDN-032 are counted in §24.8.1 (locked at 32) but not defined in this file or in any reference document on this branch (searched 2026-11-22); their text needs the owner.
+
+| ID | Control |
+| --- | --- |
+| HDN-001 | DB-enforced authorization (RLS final) |
+| HDN-002 | Service-role confinement (server-only) |
+| HDN-003 | Object-level OS checks |
+| HDN-004 | SSRF guard (allow-listed hosts/schemes) |
+| HDN-005 | Webhook hardening (signature + replay window + idempotency) |
+| HDN-006 | Upload safety (MIME sniff + AV + private buckets) |
+| HDN-007 | Prompt-injection & PII-leak defense |
+| HDN-008 | Authentication hardening (rate limits, lockout, jti denylist) |
+| HDN-009 | Tamper-evident audit (append-only hash-chained) |
+| HDN-010 | Non-leaky errors (generic + correlation id) |
+| HDN-011 | Supply-chain hygiene (pinned deps, CVE scan, SBOM) |
+| HDN-012 | Delegated-token care |
+| HDN-013 | Insider-abuse detection |
+| HDN-014 | Crypto & key management |
+| HDN-015 | Least-privilege automation |
+| HDN-016 | Data-subject rights end-to-end |
+| HDN-017 | Media embed & SSRF guardrails |
+| HDN-018 | Institutional tenant boundary enforcement |
+| HDN-019 | Consent-gated disclosure |
+| HDN-020 | Quiz/answer confidentiality (keys encrypted) |
+| HDN-021 | Contest integrity (server clock + sandbox + AST) |
+| HDN-022 | Payment/commerce hardening (price re-validation + coupon atomicity + refund dual-control) |
+| HDN-023 | Instructor payout security (KYC + append-only + dual approval) |
+| HDN-024 | Peer-review fairness (double-blind + rubric-bound) |
+| HDN-025 | Skills graph write protection (admin-only; audit-logged) |
+| HDN-026 | Salary data anonymization and small-cell suppression enforced at query/policy layer; one policy parameter `min_cohort_k`, default k ≥ 10 for public and sensitive cells (stricter feature values may override; lower values need an owner and counsel decision — V61-04) |
+| HDN-027 | Interview recording dual-consent (block if not recorded) |
+| HDN-028 | Post-hire data consent (employer + candidate both opt-in) |
+
+### 22.6 Go-Live Gates (PROD-001..PROD-024)
+
+Measured: VER-002, VER-006, VER-008, VER-010, VER-013, VER-017 and VER-023 are cited as evidence below, but no VER- row is defined in this file (§24.8.1 locks VER at 27; V61-06). Until their texts are recovered or written, PROD-003, PROD-008, PROD-009, PROD-011, PROD-013, PROD-019 and PROD-021 have no stated pass condition.
+
+| ID | Gate | Evidence |
+| --- | --- | --- |
+| PROD-001 | Code freeze & change control | Freeze record + manifest |
+| PROD-002 | CI fully green | CI run link |
+| PROD-003 | Migrations applied & reversible | VER-002 |
+| PROD-004 | Secrets provisioned & rotatable | Secret manifest + rotation test |
+| PROD-005 | Observability live | Dashboard + alert test |
+| PROD-006 | Runbooks & on-call | Drill log |
+| PROD-007 | Backup verified | Restore report |
+| PROD-008 | DR targets proven | VER-010 |
+| PROD-009 | Load headroom | VER-006 at 2× |
+| PROD-010 | Security sign-off | Pen-test letter |
+| PROD-011 | Accessibility sign-off | VER-008 |
+| PROD-012 | Privacy/compliance sign-off | DPA + retention + erasure (three clocks, §15.9.1; cancel window decided in [ADR-024](../../engineering/DECISIONS.md)) + EEOC + FERPA legal review |
+| PROD-013 | Billing verified | VER-013 |
+| PROD-014 | Flags default-safe | Flag registry audit |
+| PROD-015 | Rollback/canary plan | Rehearsed |
+| PROD-016 | Incident response | IR plan + drill |
+| PROD-017 | Cost guardrails | Budget alerts + kill switches |
+| PROD-018 | Post-launch verification | Hypercare plan |
+| PROD-019 | Institutional tenant isolation | VER-017 |
+| PROD-020 | Media provider allowlist verified | CSP scan + config review |
+| PROD-021 | Course commerce production proof | SSOT GAP-021 cutover + VER-023 + refund drill + coupon abuse suite |
+| PROD-022 | UGC moderation live | SLA dashboard |
+| PROD-023 | Contest infra load-proven | Load test report |
+| PROD-024 | Migration engine privacy-proven | Privacy scan + TTL purge proof |
+
+### 23.3 MVP Exit Criteria (7)
+
+> v6.1 amendment: see Appendix E, items V61-03 and V61-20
+
+Scale: the MVP exit sits on the SSOT capability phases of §23.1; it is not the target Ph1 pilot or GA gate (RDM delivery phases, V61-20). Criterion 1 is a view of the Amendment B GA loop (V61-03), not a separate loop definition.
+
+1. Candidate full loop (a view of Amendment B): enroll → complete course → attempt challenge → earn XP → apply → track
+2. Recruiter full loop: create org → verify → post job → review → shortlist → message → offer
+3. RLS verification suite: 100% of policies tested with allow + deny assertions (application authorization, which §3.2 layers above RLS, has no equivalent route-coverage criterion; open, owner decision)
+4. Accessibility: axe scan 0 critical on all MVP routes (A11Y-002 and F-116 require 0 critical/serious; which applies at MVP is an owner decision)
+5. Performance: Core Web Vitals within budgets on mobile 4G (whether §20.8 or §20.9 applies, and at which percentile, is open; see §20.8 and §20.9)
+6. Reliability: 5 consecutive green staging deploys
+7. Security: external penetration test with 0 critical/high findings
+
+### 24.1 Resolved Gaps
+
+> **ID namespace.** The `GAP-` numbers in this section are the SSOT's own product-gap series. `docs/governance/GAP_REGISTER.md` uses the same prefix for audit findings, and 25 IDs (numbers `001` to `014` and `020` to `030`) exist in both with different meanings. Cite these as `SSOT GAP-nnn`; outside this file, a bare `GAP-nnn` means the governance register; inside this file a bare ID is an SSOT gap ([GOVERNANCE §9](../../governance/GOVERNANCE.md#9-decisions-about-documentation)).
+
+> v6.1 amendment: see Appendix E, items V61-06, V61-08 and V61-09
+
+The Class letters (A–R) in §24.1 and §24.2 have no legend in this file. FC, TD and MVD decision texts are not in this file (V61-06): a gap recorded as resolved or closed by one of those ids stays open until its decision text is recovered or re-decided. No price, AI quota, allowance or cap is decided by these rows (V61-09).
+
+| ID | Class | Gap | Disposition |
+| --- | --- | --- | --- |
+| GAP-001 | D, N | Salary-range representation | Recorded as resolved by FC-01, whose text is missing — open |
+| GAP-002 | O | Currency display policy | Recorded as resolved by FC-02, whose text is missing — open |
+| GAP-003 | Q | Course-video hosting | Recorded as closed by TD-01, whose text is missing — open |
+| GAP-004 | Q | Final LLM provider selection | Recorded as resolved by MVD-01, whose text is missing — open |
+| GAP-005 | P | Moderation automation level | Recorded as resolved by FC-13, whose text is missing — open |
+| GAP-006 | N | Leaderboard reset period | Recorded as resolved by FC-10, whose text is missing — open |
+| GAP-007 | O, Q | AI quota & provider paths | Recorded as resolved by FC-03, whose text is missing — open; DOR-019 dual fallback |
+| GAP-008 | R, N | Job-alert retroactivity | Recorded as resolved by FC-14, whose text is missing — open |
+| GAP-009 | Q, K | Calendar/meeting scheduling | DEFERRED · POST-MVP |
+| GAP-010 | Q | Transactional email provider | Recorded as resolved by FC-11, whose text is missing — open; contract is a transactional email provider behind a provider port (V61-08) |
+| GAP-011 | Q | Product-analytics stack | Recorded as resolved by FC-12, whose text is missing — open |
+| GAP-012 | D, F | Storage bucket layout | Recorded as closed by TD-01, whose text is missing — open |
+| GAP-013 | L | Backup cadence & PITR window | Recorded as resolved by FC-15, whose text is missing — open |
+| GAP-014 | O | Free-tier course limits | Recorded as resolved by FC-04, whose text is missing — open |
+| GAP-015 | A | AI scope at MVP | Recorded as resolved by FC-06, whose text is missing — open |
+| GAP-016 | B, N | Candidate:employer ratio target | Recorded as resolved by FC-07, whose text is missing — open |
+| GAP-017 | O | Enterprise contract billing | Recorded as resolved by FC-08, whose text is missing — open |
+| GAP-018 | J, R | First additional languages | Recorded as resolved by FC-09, whose text is missing — open |
+| GAP-019 | A | Gamification intensity | DEFERRED · POST-MVP |
+| GAP-020 | H, C | Sandbox execution limits | Recorded as resolved by FC-16/TD-05, whose text is missing — open |
+| GAP-021 | K | Production checkout | DEFERRED · POST-MVP (with cutover criteria) |
+| GAP-022 | Q | Provider abstraction runtime contract | UNVERIFIED (no live model integration) |
+| GAP-023 | D, Q | Resume storage provider | Recorded as closed by TD-01, whose text is missing — open |
+| GAP-024 | G | File/avatar size & type limits | Recorded as closed by TD-02, whose text is missing — open |
+| GAP-025 | I, L | Retention periods | Recorded as resolved by FC-17/TD-03, whose text is missing — open |
+| GAP-026 | N | Digest frequency/limits | Recorded as closed by TD-04, whose text is missing — open |
+| GAP-027 | D, C | Scorecard naming divergence | RESOLVED — canonical `scorecards` |
+| GAP-028 | A, D | Citus sharding proposal | Recorded as closed by TD-06, whose text is missing — open |
+| GAP-029 | F, M | RLS runtime enforcement unverified | UNVERIFIED — SSOT Ph0 harness specified |
+| GAP-030 | J | WCAG conformance untested | UNVERIFIED — CI axe-core gate specified |
+
+**Decided again since (checked 2026-12-22).** The missing FC, TD and MVD texts have not been found, but later decisions in [`DECISIONS.md`](../../engineering/DECISIONS.md) now answer some of these rows. The rows keep their recorded wording.
+
+- GAP-010, email provider: ADR-018 (Brevo).
+- GAP-011, analytics, for the pilot only: ADR-030 (no third-party analytics).
+- GAP-013, backups, for staging and the pilot only: ADR-025.
+- GAP-020, code sandbox: ADR-021 chose self-hosted Judge0 CE. Its run limits are not set and it is not running.
+- GAP-021, checkout: ADR-027 (free launch, paid checkout off).
+- GAP-023 and GAP-024, résumé storage and file limits: ADR-020 (private store behind the API; résumés 5 MB, profile photos and imports 2 MB). Course media is not covered.
+- GAP-025, retention: in part, ADR-024 and ADR-044 (§15.9.5).
+
+### 24.2 Expansion Gaps (GAP-031..038)
+
+| ID | Class | Gap | Disposition |
+| --- | --- | --- | --- |
+| GAP-031 | B, Q | Migration engine missing from baseline | Specified Module 29 + SCI-19..25 |
+| GAP-032 | D | Native social graph & content cluster missing | Specified Modules 25–26 |
+| GAP-033 | D, A | Structured profile depth missing | Specified PROFILE-011..021 |
+| GAP-034 | A | Events/communities promotion | Promoted to Module 27 |
+| GAP-035 | Q | LinkedIn job cross-post dependency | RE-SCOPED — fallback chain (LIN-010) |
+| GAP-036 | A, Q | Optional LinkedIn OIDC login | Specified AUTH-016 |
+| GAP-037 | K | Feed fan-out strategy at scale | Hybrid fan-out spec (FEED-003) |
+| GAP-038 | I | Connection-email handling legal basis | Hash-match only (MIG-05, §10.26: hashed-email mutual-consent discovery only, hashes TTL-bound; the earlier citation BR-096 is a course-category rule and does not apply). The legal basis is not recorded (open) |
+
+### 24.3 Schema Gaps (All Closed)
+
+| Gap | Table | Status |
+| --- | --- | --- |
+| GAP-T1 | `organization_invitations` | CLOSED — §14.4–§14.5 |
+| GAP-T2 | `interviews` | Recorded CLOSED — §14.4–§14.5, but `interviews` is not listed there (measured) — open |
+| GAP-T3 | `certificates` | CLOSED — §14.4–§14.5 |
+| GAP-T4 | `api_keys`, `webhook_subscriptions` | Recorded CLOSED — §14.4–§14.5, but neither table is listed there (measured) — open |
+| GAP-T5 | Org domain events | CLOSED — EVT-076..078 |
+| GAP-T6 | `requisitions` relationship | CLOSED — §14.4–§14.5 |
+| GAP-T7 | Various operational tables | CLOSED — §14.4–§14.5 |
+| GAP-T8 | `cohorts` vs `course_cohorts` | RESOLVED — distinct entities |
+
+### 24.6 Structural Decisions
+
+| ID | Decision | Recommended | Owner |
+| --- | --- | --- | --- |
+| D-01 | Bounded context count | 7 consolidated | Founder |
+| D-02 | Realtime vs polling boundary | Confirm §13.9 (Realtime vs Polling Boundary) | Founder |
+| D-03 | Dual-queue implementation | Postgres + dedicated worker (ADR-009); decided 2026-11-26 as one PostgreSQL queue and its worker (TPD-06, §13.5) | Founder |
+| D-04 | Atomic Design adoption | Full | Founder |
+| D-05 | FERPA severance mechanism | Logical anonymization | Founder |
+
+### 24.7 Pre-Implementation Blockers (DOR-001..DOR-026)
+
+| ID | Blocker | Gate |
+| --- | --- | --- |
+| DOR-001 | API error contract | Before MVP |
+| DOR-002 | Versioning/deprecation policy | Before MVP |
+| DOR-003 | Migration order/ownership | Before MVP |
+| DOR-004 | Seed/fixture strategy | Before MVP |
+| DOR-005 | Environment ladder | Before MVP |
+| DOR-006 | Secret provisioning | Before MVP |
+| DOR-007 | Rate-limit numbers | Before MVP |
+| DOR-008 | Pagination/filter/sort | Before MVP |
+| DOR-009 | Idempotency-key contract | Before MVP |
+| DOR-010 | Time/timezone | Before MVP |
+| DOR-011 | Money/currency | Before MVP |
+| DOR-012 | Upload limits | Before MVP |
+| DOR-013 | Feature-flag lifecycle | Before MVP |
+| DOR-014 | Migration rollback | Before MVP |
+| DOR-015 | Local onboarding | Before MVP |
+| DOR-016 | DoR/DoD gate | Before build |
+| DOR-017 | Retention/erasure SLAs — three clocks: cancel window (SSOT intent 30 days, unratified), completion deadline (30 days from request), deactivation purge (30 days). A 30-day cancel window and a 30-day completion deadline cannot both hold from the same start; decided 2026-11-26 in [ADR-024](../../engineering/DECISIONS.md): 14-day cancel window, completion within 30 days of the request (the target had proposed 7 days, V61-07). Data referenced by aggregates or legally retained is anonymized, everything else deleted | Before prod |
+| DOR-018 | Concurrency/conflict rule | Before MVP |
+| DOR-019 | Consumer OAuth delegated billing | Before MVP |
+| DOR-020 | Institutional controller/processor split | Before institutional contract |
+| DOR-021 | Media provider ToS review | Before SSOT Ph2 media |
+| DOR-022 | Transcode/CDN provider selection | Before SSOT Ph2 media |
+| DOR-023 | Institutional pricing validation | Before institutional GA |
+| DOR-024 | FERPA compliance review | Before institutional launch |
+| DOR-025 | Skills graph build vs. license decision | Before SSOT Ph1 skills graph |
+| DOR-026 | Interview recording legal review (dual consent) | Before SSOT Ph3 interview platform |
+
+#### 24.8.1 Locked Register Inventory
+
+> v6.1 amendment: see Appendix E, items V61-06 and V61-10
+
+This inventory is locked (§24.8.3) and is not edited. Where a table elsewhere in this file has a different measured count, the measured count is quoted at that table (V61-10). Several families counted here (for example FC- and TD-) have no rows in this file; their decision texts are treated as open (V61-06).
+
+| Register | Prefix | Count | Purpose |
+| --- | --- | --- | --- |
+| Features | F-* | **173** | Feature register |
+| Business Rules | BR-* | **248** + 8 MIG | Canonical business-rule registry |
+| Journeys | J-* | **28** | Canonical user-journey registry |
+| Workflows | WF-* | **66** | Workflows |
+| State Machines | — | **53** | State machines |
+| Product Principles | P-* | **11** | Immutable principles |
+| UX Principles | U-* | **12** | UX principles |
+| Invariants | INV-* | **16** | Non-negotiable invariants |
+| Scope Guardrails | SCOPE-* | **8** | Scope limits |
+| Analytics Events | EVT-* | **72 locked + 20 proposed** | Event dictionary |
+| Service Contracts | SCI-* | **54** | Service contracts |
+| Interface Contracts | CON-* | **16** | Interface contracts |
+| ADRs | ADR-* | **13** | Architecture decisions |
+| Technical Defaults | TD-* | **26** | Technical defaults |
+| Founder Decisions | FC-* | **23** | Ratified decisions |
+| Open Decisions | OD-* | **58** | Open decisions |
+| Blockers | DOR-* | **26** | Pre-implementation blockers |
+| Verification Gates | VER-* | **27** | Verification gates |
+| Production Gates | PROD-* | **24** | Go-live gates |
+| Runbooks | R-* | **24** | Operational runbooks |
+| Hardening Controls | HDN-* | **32** | Security controls |
+| Failure/Edge Cases | FEC-* | **32** | Failure register |
+| Edge Cases | EC-* | **48** | Edge-case matrix |
+| UX States | UXC-* | **28** | UX completeness |
+| NFRs | NFR-* | **21** | Non-functional requirements |
+| Modules | — | **52** | Functional modules |
+| Operational Tables | — | **~220** | Non-canonical tables |
+
+### E.3 Standing rules
+
+| ID | SSOT section (v6.2 numbering) | What changes | Why | Evidence | v6.2 handling | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| V61-29 | Header "Reality separation"; Amendment H; Appendix C; §23 intro | Every capability, table, route, job, integration, state machine, scope id and decision in SSOT.md, in `Yash_Final_Project_Document/` and in the archived references stays labelled **Planned** until executable evidence exists in this repository for the branch being described (code, passing tests, migrations, served behaviour). Documentation labels (Draft, Under Review, Proposed, Ratified) never imply implementation. Counts in `30_PRIOR_IMPLEMENTATION_REFERENCE/` and `31_LEGACY_ARCHIVE/` are history, not status. Closing a documentation contradiction is not evidence that a generator, test or runtime behaviour exists | Prevents the DOCUMENTED ≠ IMPLEMENTED confusion behind V61-01 | `99_FINAL_MASTER_BLUEPRINT/IMPLEMENTATION_READINESS.md`; `99_FINAL_MASTER_BLUEPRINT/PROJECT_MASTER_BLUEPRINT.md` §11 | Standing rule, applied: header, Amendment H, §23 intro and Canonical End State say Planned; Appendix C carries the pointer (its zero-trust list already forbids assuming implementation) | Confirmed |
+| V61-30 | §7 (F-\* register); §10 (BR-\*); §12.12 (SSOT ADR-001..ADR-013); §24.5 (OD-\*); §24.8 | Identity namespaces coexist and are not interchangeable: SSOT `F-*` (173), `BR-*` (248 + 8 MIG), `ADR-001..013` and `OD-*` against target `CAP-*` (108), `FEAT-*` (253), `BR-T*`, `INV-T*`, `ADR-T*`, `SM-*`, `OPEN-*` and `REVW-*`. The crosswalks are candidate maps awaiting owner approval (OPEN-41, 43, 45, 46, 50) and their row counts are not coverage. SSOT register rows are never renumbered or deleted (§24.8.3). Cite "SSOT ADR-001" and "ADR-T06" explicitly: the SSOT's ADR-001 ("Supabase Auth is the initial identity/session authority") is a different decision from the target's ADR-T06 | Prevents silent loss or double counting of source requirements | `28_TRACEABILITY_AND_COVERAGE/SSOT_FEATURE_CROSSWALK.md`; `06_BUSINESS_PROCESSES/LEGACY_RULE_CROSSWALK.md`; `99_FINAL_MASTER_BLUEPRINT/PROJECT_MASTER_BLUEPRINT.md` §3; `24_RISKS_AND_DECISIONS/ADR_REGISTER.md` | Standing rule, applied: §12.12 contrasts written "SSOT ADR-00n vs ADR-Tnn"; register ids unchanged by the renumbering | Confirmed |
+| V61-31 | §24.8.2 (Change Classes); §24.8.3 (Register-Integrity Invariant); §25 | Every `Proposed` item needs the approval its change class requires before it alters SSOT intent. Indicative classes (the classification is UNVERIFIED): C6 architecture or provider for V61-13, V61-14, V61-15 and V61-08; C7 commercial for V61-09 and V61-21; C3 schema or data for V61-16 to V61-19. This appendix changes no locked register count. v6.2 edited body text to renumber headings and citations (V61-12), to resolve or record the E.1 contradictions, to add pointers for E.2, and to record further open issues inline (listed in §27.10); until ratified, read the SSOT text as founder intent and this appendix as the reconciliation record | §24.8.2 assigns approval rights; target ADRs remain Under Review and no ARB or founder ratification is recorded. The review notes that the "binding" wording in some target files overstates governance status | SSOT.md §24.8; `24_RISKS_AND_DECISIONS/ADR_REGISTER.md`; `27_INDEPENDENT_REVIEWS/REVIEW_RESOLUTION_DECISIONS.md`; `27_INDEPENDENT_REVIEWS/SECOND_REVIEW_REPORT.md` REVW2-07 | Standing rule, applied: pointer at §25.4; no Proposed item adopted | Confirmed |

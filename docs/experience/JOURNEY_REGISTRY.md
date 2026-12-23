@@ -1,8 +1,8 @@
-# TalentSphere — JOURNEY_REGISTRY.md v6.0
+# TalentSphere journeys
 
 ## Authority
 
-Canonical user journeys are J-01 through J-28. These are target journeys, not a passing test inventory. The [2026-10-21 audit evidence ledger](../reports/AUDIT_EVIDENCE_2026-10-21.md#audit_evidence_2026-10-21json) records historical verification limits for all 28. A later [limited manual journey audit (2026-12-15)](../reports/MANUAL_JOURNEY_AUDIT_2026-12-15.md) covers selected authentication and recruiter/application flows only; it is not a full audit of all 28 journeys and does not certify every terminal outcome. Isolated API assertions do not prove the terminal outcomes below.
+Canonical user journeys are J-01 through J-28. These are target journeys, not a passing test inventory. A [limited manual journey audit (2026-12-15)](../reports/MANUAL_JOURNEY_AUDIT_2026-12-15.md) covers selected authentication and recruiter/application flows only; it is not a full audit of all 28 journeys and does not certify every terminal outcome. Isolated API assertions do not prove the terminal outcomes below.
 
 ## Journey register
 
@@ -39,19 +39,25 @@ Canonical user journeys are J-01 through J-28. These are target journeys, not a 
 | J-27 | Hiring Manager: Define → Assess → Hire → Track | P-S | Post-hire outcome recorded |
 | J-28 | Skills Analyst: Analyze → Recommend → Measure | P-T | Learning program impact reported |
 
+Three points in this register are open, and the owner decides:
+
+- J-11 ends with a sync of the profile, but BR-30 says that the browser extension never sends anything. One of them must change.
+- The personas of J-15 and J-27 differ from [SSOT §5.5](../SSOT.md#55-personas), and "ML" (J-12), "New user" (J-17), "Any verified user" (J-24) and "Student" (J-25) are not personas there.
+- Only J-02 and J-26 are described step by step.
+
 ### Built today: every journey except J-02 (checked against the code, 2026-12-09 and 2026-12-10)
 
 The register above is the target. This table records what the code supports for every journey except J-02, which has its own table below. "Not found" means a search of `apps/`, `packages/` and `supabase/migrations` found no route, table or screen for it, not that a design exists elsewhere.
 
 | ID | Status | What exists | What is missing or parked |
 | --- | --- | --- | --- |
-| J-01 | Partial | Learn: `/learning` courses, lessons, certificate. Prove: `/assessments` challenges and `/evidence`. Showcase: `/portfolio` projects with a visibility setting, and the public `/verify/:hash` page for certificates and evidence proofs | `PortfolioPage.tsx` never mentions evidence, so the web app does not attach evidence to a portfolio project (the API accepts `evidenceIds`); no reached "portfolio with verified signals" screen |
-| J-03 | Partial | Post: `/hiring` job creation and publishing. Hire: stage actions through "Make offer" (the terminal state) and "Mark hired" on `/hiring/jobs/:id` | Source is parked: talent pools (`FEATURE_HIRING_EXTRAS`) and recruiter discovery (`FEATURE_BEHAVIORAL_SCORING`), no web screen; see [APP_FLOW §4](APP_FLOW.md) |
-| J-04 | Partial | Org creation (`POST /organizations`, `/hiring`); publishing a job; marking a hire | Team: adding members is `POST /api/v1/organizations/:id/members` for an owner or admin only, and no web page calls it. Whether org creation is open to every account depends on the deployed setting, so check `APP_FLOW.md` §4 |
+| J-01 | Partial | Learn: `/learning` courses, lessons, certificate. Prove: `/assessments` challenges (submitted code is stored and never run) and `/evidence`. Showcase: `/portfolio` projects with a visibility setting, and the public `/verify/:hash` page for certificates and evidence proofs | `PortfolioPage.tsx` never mentions evidence, so the web app does not attach evidence to a portfolio project (the API accepts `evidenceIds`); no reached "portfolio with verified signals" screen |
+| J-03 | Partial | Post: `/hiring` job creation and publishing. Hire: stage actions through "Make offer" (the terminal state) and "Mark hired" on `/hiring/jobs/:id` | Source is parked: talent pools (`FEATURE_HIRING_EXTRAS`) and recruiter discovery (`FEATURE_BEHAVIORAL_SCORING`), no web screen; talent pools also keep their data in process memory (`talent-pool-routes.ts`) |
+| J-04 | Partial | Org creation (`POST /organizations`, `/hiring`); publishing a job; marking a hire | Team: adding members is `POST /api/v1/organizations/:id/members` for an owner or admin only, and no web page calls it. In a deployed system only a platform admin can create a company (ADR-041) |
 | J-05 | Partial | Profile and `/network` connections (request, respond, withdraw) | Referral requests and warm-introduction paths are API only and parked under `FEATURE_HIRING_EXTRAS`; no web page references either, so "referred hire" is not reachable from the web app |
-| J-06 | Partial | Gap: `/goal` (the 15 most in-demand skills for the target role). Plan and execute: `/goal` gives one next step per skill and links only to `/evidence`; learning (`/learning`) and challenges (`/assessments`) are separate screens with no link from the goal | Career transition plans (`/api/v1/career/transitions`), pathways and benchmarks are parked under `FEATURE_MARKET_INSIGHTS`; the career assistant is parked under `FEATURE_AI_ASSISTANT`; there is no generated plan or "gaps addressed" tracking |
+| J-06 | Partial | Gap: `/goal` (at most the 15 most in-demand skills for the target role, `GOAL_MAX_SKILLS`: a list with how many postings ask for each, not a score). Plan and execute: `/goal` gives one next step per skill and links only to `/evidence`; learning (`/learning`) and challenges (`/assessments`) are separate screens with no link from the goal | Career transition plans (`/api/v1/career/transitions`), pathways and benchmarks are parked under `FEATURE_MARKET_INSIGHTS`; the career assistant is parked under `FEATURE_AI_ASSISTANT`; there is no generated plan or "gaps addressed" tracking |
 | J-26 | Partial | F-91: `/career` readiness check (stateless) and skill freshness. F-07 enrol: `/learning`. F-08 challenges: `/assessments`. Apply: F-04 on `/jobs/:id` | F-95 (transition plan), F-85 (career pathways and benchmarks) are `FEATURE_MARKET_INSIGHTS` routes, parked, no web screen; F-88 interviews are parked and API only; "role transition confirmed" has no screen or record |
-| J-09 | Not built | Institutions are ordinary organisations created by a platform admin; see [APP_FLOW §5](APP_FLOW.md) | No cohort, program or placement-reporting model, and no institution screen |
+| J-09 | Not built | Institutions are ordinary organisations created by a platform admin; see [the table below](#j-09-institution-what-exists) | No cohort, program or placement-reporting model, and no institution screen |
 | J-12 | Not built | Alumni affiliation with a graduation year exists as API routes (`alumni-routes.ts`) | Parked under `FEATURE_COMMUNITY`, no web screen, and nothing moves a graduate to an independent candidate account |
 | J-17 | Partial | `/import` (`ImportPage.tsx`): upload a JSON Resume file or one of four TalentSphere CSV templates (roles, education, skills, certifications), review each item, commit, and undo; durable (`/api/v1/imports`) | There is no LinkedIn source or connection. The only sources are `json_resume` and the `csv_*` templates (`packages/domain/src/imports.ts`), so a LinkedIn export would have to be converted first |
 | J-27 | Partial | A `hiring_manager` member can view jobs and review candidates but not manage jobs (`ORG_ROLE_POLICY`); the hiring team moves applications and records hired or rejected | Define and assess: interview and scorecard routes are parked and API only. Track: the outcome record holds only `hiredAt`, `rejectedAt` and a rejection reason, with no post-hire outcome |
@@ -69,51 +75,73 @@ The register above is the target. This table records what the code supports for 
 | J-25 | Not built | "peer_reviewed" is one label on a skill signal (`packages/domain/src/skill-signals.ts`) | No peer-review assignment, rubric or grade finalization flow |
 | J-28 | Not built | Learning-impact routes (`/api/v1/learning/impact/*`) | Parked under `FEATURE_MARKET_INSIGHTS`, no web screen |
 
+#### J-09 Institution, what exists
+
+Read from the code on 2026-12-09; not a test result.
+
+| Step | State | What exists |
+| --- | --- | --- |
+| Create the institution | Partly | There is no institution type. It is an ordinary organisation that a platform admin creates (`ORGANIZATION_CREATION`, ADR-041). The `institution_admin` role counts only for an owner or admin of that organisation (`administersInstitution`, `alumni-routes.ts`) |
+| Programs, seats and users | Not built | No program, cohort or seat exists in the API, the domain or the migrations. No seat code is issued or checked, so an administrator confirms a seat |
+| Assign learning | Not built | Learners enrol themselves (`POST /api/v1/courses/:id/enroll`) |
+| Track progress | Learner side only | `GET /api/v1/courses/:id/progress`. The parked learning-impact dashboard adds up outcomes that learners record, and publishes only above a group size (BR-189) |
+| Assess | Candidate side | `AssessmentsPage.tsx`, `/api/v1/challenges` |
+| Issue a credential | For course completion | `mintCourseCertificate` (`packages/domain/src/lms.ts`); anyone can check it by number or hash, and an admin or instructor can revoke it (BR-154). Nothing issues a credential for an institution's own program |
+| Move to an employer, graduate | Parked | Only alumni affiliation with a graduation year (`alumni-routes.ts`, `FEATURE_COMMUNITY`), in memory, with no screen |
+
 ### 16.2 J-02 Apply → Track → Hire (Detailed)
 
 ```mermaid
-journey
-    title J-02 Apply → Track → Hire
-    section Discovery
-      Browse jobs: 5: Candidate
-      Filter results: 4: Candidate
-      View detail: 5: Candidate
-    section Application
-      Click Apply: 5: Candidate
-      Completeness gate: 3: System
-      Autosave draft: 4: System
-      Submit: 5: Candidate
-      Recruiter notified: 5: System
-    section Review
-      Recruiter screens: 3: Recruiter
-      Shortlist: 4: Recruiter
-      Schedule interview: 4: Recruiter
-      Interview: 4: Both
-      Scorecard: 3: Interviewer
-    section Decision
-      HM review: 4: Hiring Manager
-      Offer: 5: Recruiter
-      Accept: 5: Candidate
-      Hire recorded: 5: System
+flowchart TD
+    A["Browse and filter jobs"] --> B["Read a job"]
+    B --> C{"Signed in as a candidate?"}
+    C -- "No" --> D["Sign in or create an account"]
+    D --> B
+    C -- "Yes" --> E["Write the application. The draft saves itself"]
+    E -- "Send. The team gets a notice" --> F["Submitted"]
+    F --> G["In review"]
+    G --> H["Shortlisted"]
+    H --> I["Interviewing. Status only"]
+    I --> J["Offered"]
+    J -- "Candidate accepts, or the team marks it" --> K["Hired. Final"]
+    F & G & H & I & J -- "Team closes it" --> L["Rejected"]
+    F & G & H & I & J -- "Candidate withdraws or declines" --> M["Withdrawn"]
+    L & M -. "May apply again, no wait" .-> B
 ```
 
-**As built today (each step read from `apps/web/src`, `apps/api/src` and `packages/domain/src` on 2026-12-09, `9385608`; not an end-to-end test result):**
+The hiring team makes each move from Submitted to Offered. The candidate gets an in-app notice of each move, unless they turned those notices off; today only the API can turn them off (GAP-317). There is no completeness gate (ADR-051). Interview scheduling and scorecards are parked, so "Interviewing" is a status only.
+
+**As built, candidate side** (read from the source on 2026-12-09, corrected 2026-12-23; not a test result):
 
 | Step | State | Evidence |
 | --- | --- | --- |
+| Landing, sign up, sign in | Built | `LandingPage.tsx`, `SignUpPage.tsx`, `LoginPage.tsx`; password reset by emailed link |
+| First steps | Partly | No onboarding wizard. The dashboard's "Next step" card (`NextMove.tsx`) opens the first step still to do and lists the rest: profile, work history, career goal, a confirmed role, an application. When all are done it points to the open jobs. Nothing follows up on the outcome of an application |
 | Browse jobs, filter results, view detail | Built | `JobsPage.tsx` (text search; work-mode, job-type and experience filters), `JobDetailPage.tsx` |
+| See the match | Built | `GET /api/v1/jobs/:id/match`: "You’ve shown X of Y" required skills and how many someone else verified. Hidden when the job lists no required skills |
 | Click Apply | Built | Apply form on `JobDetailPage.tsx` |
 | Completeness gate | Not built, and not required for the first release (ADR-051) | `submitJobApplication` (`packages/domain/src/applications.ts`) enforces only BR-02 (recruiters cannot apply), BR-16 (published jobs only) and BR-15 (no duplicate active application); no profile-completeness check exists in the domain, API or web app |
-| Autosave draft | Built, with a gap | `PUT /api/v1/jobs/:id/draft`; the page sends the last edit when it closes, even during an earlier save (GAP-262), but the API applies saves in arrival order, so the newest edit can still be lost if the network delivers the older save last (GAP-267; see `APP_FLOW.md` §7) |
+| Autosave draft | Built, with a gap | `PUT /api/v1/jobs/:id/draft`, 800 ms after an edit and once more when the person leaves, even while an earlier save runs (GAP-262). The API applies saves in the order they arrive. If the network delivers the older save last, the newest edit is lost (GAP-267). When a submit fails, the note is saved again (GAP-301). After an earlier application ended, the first save starts a new draft (GAP-300) |
 | Submit | Built | `POST /api/v1/jobs/:id/apply`. After a withdrawal, a rejection or an expiry the person can apply again (ADR-051, GAP-300) |
 | Recruiter notified | Built | The same request creates an in-app `application_received` notice for the organisation's members; no email or push (`server.ts`) |
 | Recruiter screens, shortlist | Built | Status moves in `HiringJobPage.tsx` (`in_review`, `shortlisted`, `interviewing`, `offered`) |
 | Schedule interview, interview, scorecard | API only, parked | `interview-routes.ts` and `technical-interview.ts` (F-88) expose assessment scheduling and scorecards under `/api/v1/interviews/*`, which belong to the parked `FEATURE_HIRING_EXTRAS` (off in staging and production unless a stored flag enables it; once enabled, assessments and scorecards are written through `storage.interviews`, which is PostgreSQL-backed by migration 00026 outside tests); `HiringJobPage.tsx` offers only the "Move to interviews" status change and the web app has no screen that schedules an interview or records a scorecard |
 | HM review | API only, parked, on the interview assessment | F-102: `POST /api/v1/interviews/assessments/:id/review` moves an assessment from `scored` to `reviewed` (`reviewInterviewAssessment`, `packages/domain/src/technical-interview.ts`) and writes an `interview.reviewed` audit entry. The route checks `requireInterviewPanel` (the interview's hiring-team panel), not the `hiring_manager` role, and the web app has no screen for it. The application pipeline itself has no hiring-manager status: the organisation role `hiring_manager` can review candidates but cannot create, edit, publish or close jobs (`ORG_ROLE_POLICY` in `org-roles.ts`) |
 | Offer | Status only | `offered` is a status move by the hiring team. A search of `apps`, `packages` and `supabase` for offer terms, letter or expiry fields found none (only market-level `avgSalaryOffered` in skill forecasts), so no offer document, terms or expiry is stored |
-| Accept, hire recorded | Built | `ApplicationsPage.tsx` "Accept offer" moves `offered` to `hired` (GAP-050, DEC-C01); declining is a withdrawal |
+| Accept, hire recorded | Built | `ApplicationsPage.tsx` "Accept offer" moves `offered` to `hired` (GAP-050, DEC-C01); declining is a withdrawal. The hiring team may also mark an offered application hired. `hiredAt`, `rejectedAt` and the optional reason are stored; nothing is recorded after the hire |
+| Feedback | Not built for candidates | The rejection reason is never shown to the candidate (BR-19, `applicationForCandidate`); the page says "The company decided not to move forward." The feedback routes are parked |
 
-**Acceptance evidence (2026-12-22, T-105).** One row for each point of the [acceptance contract](../product/STABILIZATION_WORK_PACKAGES.md#5-wp-04--core-journey-acceptance-contract). "Covered" means an automated test asserts it; it is not a manual or production check.
+**As built, hiring side** (same source and dates):
+
+| Step | State | Evidence |
+| --- | --- | --- |
+| Company set-up | Built, restricted when deployed | `HiringPage.tsx`, `POST /api/v1/organizations`. `ORGANIZATION_CREATION` is `admins_only` in staging and production: a platform admin creates the company and adds its people (ADR-041) |
+| Create a job | Built | `POST /api/v1/jobs` from `HiringPage.tsx` |
+| Publish | Partly | `PATCH /api/v1/jobs/:id/status`: `transitionJobStatus` enforces who may act and which moves are legal (BR-11, BR-12), `assertJobPlanAllowsPublishing` the plan limit. Nothing checks that the job's content is complete. Publishing also creates alerts for matching saved searches |
+| Review applicants | Built | `HiringJobPage.tsx` shows the note, the work history and any attached evidence with how far each is confirmed |
+| Write to an applicant | Built | `POST /api/v1/threads` from `HiringJobPage.tsx`; `MessagesPage.tsx`, `ConversationPage.tsx` |
+
+**Acceptance evidence (2026-12-22, T-105).** One row for each point of the [acceptance contract](../quality/TESTING.md#when-a-journey-is-accepted). "Covered" means an automated test asserts it; it is not a manual or production check.
 
 | Contract point | State | Tests |
 | --- | --- | --- |
