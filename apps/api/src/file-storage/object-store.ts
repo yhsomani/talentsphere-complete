@@ -21,6 +21,8 @@ export interface ObjectStore {
   readonly kind: 'local' | 's3';
   put(key: string, bytes: Buffer, contentType: string): Promise<void>;
   delete(key: string): Promise<void>;
+  /** The keys directly under a folder; the prefix ends with a slash. */
+  list(prefix: string): Promise<string[]>;
   /**
    * A URL that reads the object until it expires. The local store returns
    * null: its bytes are served by the API's own signed content route.
@@ -62,6 +64,16 @@ export class LocalDiskObjectStore implements ObjectStore {
 
   async delete(key: string): Promise<void> {
     await fs.rm(this.pathOf(key), { force: true });
+  }
+
+  async list(prefix: string): Promise<string[]> {
+    try {
+      const entries = await fs.readdir(this.pathOf(prefix), { withFileTypes: true });
+      return entries.filter((e) => e.isFile()).map((e) => `${prefix}${e.name}`);
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code === 'ENOENT') return [];
+      throw err;
+    }
   }
 
   signedGetUrl(): null {
@@ -177,6 +189,17 @@ export function presignUrl(input: {
   return `${url.origin}${url.pathname}?${query}&X-Amz-Signature=${sig}`;
 }
 
+/** The text of an XML element, for the few plain ones a listing needs. */
+const xmlTexts = (xml: string, tag: string): string[] =>
+  [...xml.matchAll(new RegExp(`<${tag}>([^<]*)</${tag}>`, 'g'))].map((m) =>
+    m[1]!
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"')
+      .replace(/&apos;/g, "'")
+      .replace(/&amp;/g, '&')
+  );
+
 export interface S3Config extends SigV4Credentials {
   /** Service endpoint, e.g. https://<namespace>.compat.objectstorage.<region>.oraclecloud.com */
   endpoint: string;
@@ -193,14 +216,22 @@ export class S3ObjectStore implements ObjectStore {
     private readonly clock: () => Date = () => new Date()
   ) {}
 
-  private urlOf(key: string): URL {
+  private bucketUrl(): URL {
     const base = this.config.endpoint.replace(/\/+$/, '');
-    const encodedKey = key.split('/').map(rfc3986).join('/');
-    return new URL(`${base}/${rfc3986(this.config.bucket)}/${encodedKey}`);
+    return new URL(`${base}/${rfc3986(this.config.bucket)}`);
   }
 
-  private async send(method: 'PUT' | 'DELETE', key: string, body?: Buffer, contentType?: string) {
-    const url = this.urlOf(key);
+  private urlOf(key: string): URL {
+    const encodedKey = key.split('/').map(rfc3986).join('/');
+    return new URL(`${this.bucketUrl()}/${encodedKey}`);
+  }
+
+  private async send(
+    method: 'GET' | 'PUT' | 'DELETE',
+    url: URL,
+    body?: Buffer,
+    contentType?: string
+  ): Promise<Response> {
     const payloadHash = sha256Hex(body ?? '');
     const now = this.clock();
     const headers: Record<string, string> = {
@@ -227,14 +258,30 @@ export class S3ObjectStore implements ObjectStore {
       // The response body can echo request details; the status is enough.
       throw new Error(`Object storage ${method} failed with HTTP ${res.status}.`);
     }
+    return res;
   }
 
-  put(key: string, bytes: Buffer, contentType: string): Promise<void> {
-    return this.send('PUT', key, bytes, contentType);
+  async put(key: string, bytes: Buffer, contentType: string): Promise<void> {
+    await this.send('PUT', this.urlOf(key), bytes, contentType);
   }
 
-  delete(key: string): Promise<void> {
-    return this.send('DELETE', key);
+  async delete(key: string): Promise<void> {
+    await this.send('DELETE', this.urlOf(key));
+  }
+
+  async list(prefix: string): Promise<string[]> {
+    const keys: string[] = [];
+    let next: string | undefined;
+    do {
+      const url = this.bucketUrl();
+      url.searchParams.set('list-type', '2');
+      url.searchParams.set('prefix', prefix);
+      if (next) url.searchParams.set('continuation-token', next);
+      const xml = await (await this.send('GET', url)).text();
+      keys.push(...xmlTexts(xml, 'Key'));
+      next = xmlTexts(xml, 'NextContinuationToken')[0];
+    } while (next);
+    return keys;
   }
 
   signedGetUrl(key: string, options: SignedUrlOptions): string {
