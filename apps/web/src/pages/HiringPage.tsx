@@ -321,10 +321,10 @@ const JobForm: React.FC<{
           jobsBefore.current = null; // Refused, so nothing was saved.
           throw err;
         }
-        const after = await reloadJobs();
-        const made = madeHere(after);
+        const made = madeHere(await reloadJobs());
         if (made) return made;
-        setUnsure(!after);
+        // Not listed proves nothing: the server may still be saving it.
+        setUnsure(true);
         throw err;
       }
     };

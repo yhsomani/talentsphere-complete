@@ -97,6 +97,33 @@ test.describe('Posting a job when a reply is lost', () => {
     expect(creates).toBe(1);
   });
 
+  test('a job that is still being saved cannot be changed and sent again', async ({ page }) => {
+    // The reply is lost, and the list does not show the job yet.
+    let creates = 0;
+    let hidden = false;
+    await page.route('**/api/v1/jobs', async (route) => {
+      creates += 1;
+      hidden = true;
+      await loseReply(route);
+    });
+    await page.route('**/api/v1/organizations/*/jobs', async (route) => {
+      if (!hidden) return route.continue();
+      hidden = false;
+      const response = await route.fetch();
+      const body = await response.json();
+      body.jobs = body.jobs.filter((job: { title: string }) => job.title !== 'Slow save');
+      await route.fulfill({ response, json: body });
+    });
+    await fillJob(page, 'Slow save');
+    await page.getByTestId('job-submit').click();
+    await expect(page.getByTestId('job-form-error')).toContainText('locked until we can check');
+    await expect(page.getByTestId('job-title')).toBeDisabled();
+    await page.getByTestId('job-submit').click();
+    await expect(page.getByTestId('hiring-notice')).toContainText('is published');
+    await expect(rowsOf(page, 'Slow save')).toHaveCount(1);
+    expect(creates).toBe(1);
+  });
+
   test('a job that was paused is shown as paused', async ({ page }) => {
     await page.route('**/api/v1/jobs/*/status', loseReply, { times: 1 });
     await page.locator('[data-testid^="job-action-paused-"]').click();

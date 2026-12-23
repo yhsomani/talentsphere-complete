@@ -53,4 +53,17 @@ describe('Brevo adapter request shape', () => {
     });
     expect(r.messageId).toBe('<m@brevo>');
   });
+
+  it.each([
+    ['no address answered', ['connect', 'connect'], 'unavailable'],
+    ['an open connection was lost', ['connect', 'read'], 'unconfirmed'],
+  ])('tells a lost answer from an unreachable provider when %s', async (_what, syscalls, code) => {
+    const cause = { code: 'ETIMEDOUT', errors: syscalls.map((syscall) => ({ syscall })) };
+    const fetchImpl = (async () => {
+      throw new TypeError('fetch failed', { cause });
+    }) as typeof fetch;
+    await expect(createBrevoProvider({ ...opts, fetchImpl }).send(sampleEmail)).rejects.toThrow(
+      expect.objectContaining({ code })
+    );
+  });
 });

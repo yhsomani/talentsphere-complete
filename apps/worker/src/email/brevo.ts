@@ -22,6 +22,19 @@ const NEVER_CONNECTED = new Set([
   'UND_ERR_CONNECT_TIMEOUT',
 ]);
 
+function neverConnected(err: unknown): boolean {
+  const cause = (err as { cause?: { code?: unknown; errors?: unknown } } | null)?.cause;
+  if (typeof cause?.code === 'string' && NEVER_CONNECTED.has(cause.code)) return true;
+  // One error for each address tried. ETIMEDOUT alone proves nothing: an open
+  // connection can raise it too.
+  const tries = cause?.errors;
+  return (
+    Array.isArray(tries) &&
+    tries.length > 0 &&
+    tries.every((e: { syscall?: unknown } | null) => e?.syscall === 'connect')
+  );
+}
+
 /**
  * Brevo transactional adapter (POST /smtp/email). Every Brevo-specific detail
  * (URL, `api-key` header, body shape, status mapping) lives in this file.
@@ -60,8 +73,7 @@ export function createBrevoProvider(options: BrevoOptions): EmailProvider {
         const timedOut =
           err instanceof Error && (err.name === 'TimeoutError' || err.name === 'AbortError');
         if (timedOut) throw new EmailError('timeout', 'Email provider request timed out.');
-        const cause = (err as { cause?: { code?: unknown } } | null)?.cause?.code;
-        if (typeof cause === 'string' && NEVER_CONNECTED.has(cause)) {
+        if (neverConnected(err)) {
           throw new EmailError('unavailable', 'Email provider could not be reached.');
         }
         throw new EmailError('unconfirmed', 'Email provider request failed without an answer.');
