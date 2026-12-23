@@ -164,6 +164,7 @@ The relative order of steps 3 and 4 follows hook registration and was not tested
 | Database lost | `/ready` answers 503. If the lock connection is lost, every request answers 503 and the process exits for a restart |
 | Worker stopped | Requests still succeed. Jobs wait in the queue. Admin diagnostics report the queue as degraded after 45 seconds without a heartbeat |
 | Brevo unavailable | The job retries, up to 3 attempts in all, then becomes `dead` |
+| Pwned Passwords slow or down | After 2 seconds the password is allowed, and a warning is logged |
 | Stripe not configured | Stripe routes answer 503 |
 | No malware scanner (deployed) | Uploads answer 503 |
 | File storage fails during an erasure | The erasure fails, keeps the file row, and is retried by the hourly sweep |
@@ -415,7 +416,7 @@ flowchart TB
   Web -->|"/api/*"| ApiC
   ApiC --> Db
   WorkerC --> Db
-  ApiC -.->|egress| Ext["Stripe, object storage"]
+  ApiC -.->|egress| Ext["Stripe, object storage, Pwned Passwords"]
   WorkerC -.->|egress| Mail["Brevo"]
   Ops["Operator: backup.sh, RECOVERY.md (manual)"] -.-> Db
 ```

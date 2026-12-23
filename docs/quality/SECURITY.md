@@ -283,6 +283,13 @@ restore the old password (`tests/pg/concurrency.test.ts`).
   `pbkdf2-sha512$<iterations>$<salt>$<hash>`; older hashes are upgraded on the next
   successful login. Unknown-email logins run a decoy hash so response time does not
   reveal whether an account exists.
+- When deployed, a new password (sign-up, change, reset) that is known from a breach is refused
+  (T-108, ADR-031). `apps/api/src/breached-passwords.ts` sends the first five characters of its
+  SHA-1 to `api.pwnedpasswords.com`, never the password, the full hash or who is asking. If the
+  service fails or takes more than 2 seconds, the password is allowed and a warning is logged.
+  Existing passwords are not checked. A reset checks before it uses up the link.
+  `tests/integration/breached-passwords.test.ts` uses a stand-in. On 2026-12-23 the lookup was
+  also run by hand against the real service: a leaked password was found, a random one was not.
 - Login is rate-limited per client IP + email (`AUTH_RATE_LIMIT_MAX_REQUESTS`, default 10 per
   15 minutes) and sign-up per client IP at twice that (default 20), on top of the global limiter.
 - Failed sign-ins are also counted per account (email) across every client address

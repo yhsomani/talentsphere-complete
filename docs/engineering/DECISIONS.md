@@ -395,7 +395,7 @@ On 2026-11-26 the owner delegated every open decision in this repository to Clau
 
 - **Decision:**
   - Adopt CodeQL with Dependabot, the three launch checks, and the mail checks now. Semgrep stays a later option.
-  - Add the Pwned Passwords check in its own code PR. It sends only the hash prefix, with the `Add-Padding` header, and times out after 2 seconds. If the check fails or times out, the password is allowed (fail open) and the failure is logged. The rule ("a password seen in a breach is refused") lives in `packages/domain`.
+  - Add the Pwned Passwords check in its own code PR (built 2026-12-23, T-108; only a deployed API asks the service). It sends only the hash prefix, with the `Add-Padding` header, and times out after 2 seconds. If the check fails or times out, the password is allowed (fail open) and the failure is logged. The rule ("a password seen in a breach is refused") lives in `packages/domain`.
 - **Also recorded:** the product domain (about 10 USD a year) is the one cost that a free-only launch cannot avoid. Free subdomains hurt email deliverability.
 - **Steps only the owner can run:**
   1. In the repository's Settings, Code security: turn on CodeQL default setup, Dependabot alerts and secret scanning.

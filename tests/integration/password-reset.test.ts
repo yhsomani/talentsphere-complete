@@ -122,12 +122,16 @@ describe('Password reset without email delivery (deployed)', () => {
   let prodApp: FastifyInstance;
 
   beforeAll(async () => {
-    prodApp = await buildApp({
-      NODE_ENV: 'production',
-      STORAGE: 'memory',
-      PORT: 0,
-      LOG_LEVEL: 'error',
-    });
+    prodApp = await buildApp(
+      {
+        NODE_ENV: 'production',
+        STORAGE: 'memory',
+        PORT: 0,
+        LOG_LEVEL: 'error',
+      },
+      // Tests never ask the outside list (T-108).
+      { breachedPasswordLookup: null }
+    );
     await prodApp.ready();
     const res = await prodApp.inject({
       method: 'POST',
