@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
+  accountStatusWithout,
   scanContentForAbuse,
   createModerationReport,
   MAX_OPEN_REPORTS_PER_REPORTER,
@@ -288,6 +289,40 @@ describe('Trust, Safety & Moderation Domain Unit Tests (F-24, BR-34, BR-068, BR-
       expect(resolved.status).toBe('resolved');
       expect(resolved.actionTaken).toBe('user_banned');
       expect(resolved.appealEligibleUntil).toBeDefined();
+    });
+  });
+
+  describe('accountStatusWithout (GAP-296)', () => {
+    const at = '2026-12-23T11:49:51.785Z';
+    const suspended = (resolvedAt: string) => ({
+      ...resolveModerationReport({
+        report: createModerationReport({
+          reporterId: 'usr_reporter',
+          targetType: 'user',
+          targetId: 'usr_target',
+          reason: 'spam',
+          details: 'Several fake job offers.',
+          existingReports: [],
+        }),
+        action: 'user_suspended',
+        resolutionNotes: 'Fake offers.',
+        resolver: { userId: 'usr_admin', roles: ['platform_admin'] },
+      }),
+      resolvedAt,
+    });
+    const statusAfter = (resolvedAt: string) =>
+      accountStatusWithout({
+        reversedReportId: 'rep_other',
+        reports: [suspended(resolvedAt)],
+        lastAdminChange: { status: 'active', at },
+      });
+
+    it('keeps a suspension from the same millisecond as the last direct change', () => {
+      expect(statusAfter(at)).toBe('suspended');
+    });
+
+    it('drops a suspension that an administrator lifted later', () => {
+      expect(statusAfter('2026-12-23T11:49:51.784Z')).toBe('active');
     });
   });
 
