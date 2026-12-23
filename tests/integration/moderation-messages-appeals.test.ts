@@ -245,14 +245,83 @@ describe('Message reports and appeal reversal (F-24)', () => {
           status,
           reason: 'Set by hand in a test',
         });
-      expect((await set('deactivated')).status).toBe(200);
+      expect((await set('active')).status).toBe(200);
+      expect((await set('suspended')).status).toBe(200);
       await acceptAppeal(id, target);
-      expect(await statusOf(target)).toBe('deactivated');
+      expect(await statusOf(target)).toBe('suspended');
     });
 
     it('gives the account back when nothing else stands', async () => {
       const target = await register();
       await acceptAppeal(await decide(target, 'user_suspended'), target);
+      expect(await statusOf(target)).toBe('active');
+    });
+  });
+
+  // GAP-320: one admin could block an account for good, and nobody could appeal.
+  describe('a suspension in the admin console (GAP-320)', () => {
+    const setStatus = (target: Person, status: string, reason = 'Several fake job offers.') =>
+      call('PATCH', `/admin/users/${target.userId}/status`, admin, { status, reason });
+    const decisionsAbout = async (target: Person) =>
+      (await call('GET', '/moderation/reports/my', target.token)).data.aboutMe as Json[];
+
+    it('shows the person the reason, not who decided, and an accepted appeal ends it', async () => {
+      const target = await register();
+      expect((await setStatus(target, 'suspended')).status).toBe(200);
+      const [decision, ...others] = await decisionsAbout(target);
+      expect(others).toEqual([]);
+      expect(decision).toMatchObject({
+        actionTaken: 'user_suspended',
+        resolutionNotes: 'Several fake job offers.',
+      });
+      expect(decision).not.toHaveProperty('reporterId');
+      expect(decision).not.toHaveProperty('resolvedBy');
+
+      await acceptAppeal(decision.id, target);
+      expect(await statusOf(target)).toBe('active');
+    });
+
+    it('cannot be judged on appeal by the admin who decided it', async () => {
+      const target = await register();
+      await setStatus(target, 'suspended');
+      const [decision] = await decisionsAbout(target);
+      const appeal = await call('POST', `/moderation/reports/${decision.id}/appeal`, target.token, {
+        reason: 'I never offered anyone a job.',
+      });
+      expect(appeal.status).toBe(201);
+      const own = await call('POST', `/moderation/appeals/${appeal.data.appeal.id}/review`, admin, {
+        decision: 'denied',
+        decisionNotes: 'I was right.',
+      });
+      expect(own.status).toBe(403);
+    });
+
+    it('is the most that one admin can do: a ban needs a report and two admins (BR-068)', async () => {
+      const target = await register();
+      expect((await setStatus(target, 'deactivated')).status).toBe(400);
+      expect(await statusOf(target)).toBe('active');
+    });
+
+    it('does not soften a ban or repeat a suspension', async () => {
+      const banned = await register();
+      const id = await report(await register(), 'user', banned.userId);
+      await resolve(id, 'user_banned', admin);
+      expect((await resolve(id, 'user_banned', secondAdmin)).status).toBe(200);
+      expect((await setStatus(banned, 'suspended')).status).toBe(422);
+      expect(await statusOf(banned)).toBe('deactivated');
+
+      const target = await register();
+      expect((await setStatus(target, 'suspended')).status).toBe(200);
+      expect((await setStatus(target, 'suspended')).status).toBe(422);
+      expect(await decisionsAbout(target)).toHaveLength(1);
+    });
+
+    it('does not come back when an appeal is accepted after an admin reactivated the account', async () => {
+      const target = await register();
+      await setStatus(target, 'suspended');
+      const [decision] = await decisionsAbout(target);
+      expect((await setStatus(target, 'active')).status).toBe(200);
+      await acceptAppeal(decision.id, target);
       expect(await statusOf(target)).toBe('active');
     });
   });

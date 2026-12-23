@@ -824,8 +824,12 @@ export type ProcessPaymentWebhookInput = z.infer<typeof ProcessPaymentWebhookInp
 /**
  * Platform Administration & Governance Contracts (F-17, F-35, BR-06, BR-28, BR-29, BR-067, BR-068)
  */
+/**
+ * One admin may suspend or reactivate an account. A ban (`deactivated`) goes
+ * through a report and takes two platform admins (BR-068, GAP-320).
+ */
 export const AdminUpdateUserStatusInputSchema = z.object({
-  status: z.enum(['active', 'suspended', 'deactivated']),
+  status: z.enum(['active', 'suspended']),
   reason: z.string().min(3).max(500),
 });
 

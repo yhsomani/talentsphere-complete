@@ -433,7 +433,7 @@ export const AdminPage: React.FC = () => {
       >
         <p className="gap-below">
           {change?.to === 'suspended'
-            ? 'Their account is restricted until someone reactivates it.'
+            ? 'Their account is restricted until an admin reactivates it or an appeal is accepted. They see your reason and can appeal for 14 days. To ban someone, decide a report in Moderation with a second admin.'
             : 'Their account gets normal access back.'}
         </p>
         <Input
@@ -443,7 +443,11 @@ export const AdminPage: React.FC = () => {
           maxLength={500}
           error={reasonError}
           onChange={(e) => setReason(e.target.value)}
-          hint="Required, 3 to 500 characters. Stored with the audit entry."
+          hint={
+            change?.to === 'suspended'
+              ? 'Required, 3 to 500 characters. The person reads it, and it is stored with the audit entry.'
+              : 'Required, 3 to 500 characters. Stored with the audit entry.'
+          }
           data-testid="admin-reason"
         />
       </ConfirmDialog>

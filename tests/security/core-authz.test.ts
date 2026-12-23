@@ -219,14 +219,31 @@ describe('SEC: account state is enforced on every request, not at token expiry',
 
   it('lets a deactivated account read its own session but nothing else (C-01)', async () => {
     const user = await register(app, 'deactivated@example.com');
-    const deactivate = await call(
-      app,
-      'PATCH',
-      `/api/v1/admin/users/${user.user.id}/status`,
-      adminToken,
-      { status: 'deactivated', reason: 'Account closed by support' }
+    // Only a ban does this, and it takes a report and two admins (BR-068, GAP-320).
+    const reporter = await register(app, 'deactivated-reporter@example.com');
+    const filed = await call(app, 'POST', '/api/v1/moderation/reports', reporter.token, {
+      targetType: 'user',
+      targetId: user.user.id,
+      reason: 'fraud',
+    });
+    const secondAdmin = createSessionToken(
+      '00000000-0000-4000-a000-00000000ba02',
+      'second-admin@talentsphere.internal',
+      ['platform_admin']
     );
-    expect(deactivate.status).toBe(200);
+    for (const [token, status] of [
+      [adminToken, 202],
+      [secondAdmin, 200],
+    ] as const) {
+      const ban = await call(
+        app,
+        'POST',
+        `/api/v1/moderation/reports/${filed.body.report.id}/resolve`,
+        token,
+        { action: 'user_banned', resolutionNotes: 'Banned in a test.' }
+      );
+      expect(ban.status).toBe(status);
+    }
 
     const session = await call(app, 'GET', '/api/v1/auth/session', user.token);
     expect(session.status).toBe(200);

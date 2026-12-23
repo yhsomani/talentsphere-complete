@@ -583,9 +583,8 @@ export const DashboardPage: React.FC = () => {
       ) : session.isRestricted ? (
         <Notice tone="warning" data-testid="restricted-notice">
           <p>
-            Your account is restricted. If this followed a report, you can read the decision and
-            appeal it. You can still download or delete your data and change your password from your
-            profile.
+            Your account is restricted. You can read the reason and appeal the decision. You can
+            still download or delete your data and change your password from your profile.
           </p>
           <div className="cluster">
             <ButtonLink to="/reports" data-testid="restricted-reports-link">

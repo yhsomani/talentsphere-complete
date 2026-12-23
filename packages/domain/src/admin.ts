@@ -92,22 +92,31 @@ export function computeSystemHealth(params: {
 
 /**
  * BR-29 & BR-068: Validates user status modifications.
- * Prevents self-suspension/self-deactivation to avoid administrative lockout.
+ * Prevents self-suspension to avoid administrative lockout. One admin may only
+ * suspend an active account or reactivate one: a ban goes through a report and
+ * two admins, and a suspension must not replace it (GAP-320).
  */
 export function validateUserStatusTransition(
-  _currentStatus: string,
-  newStatus: AdminUserStatus,
+  currentStatus: string,
+  newStatus: 'active' | 'suspended',
   actorId: string,
   targetUserId: string
 ): void {
-  if (!['active', 'suspended', 'deactivated'].includes(newStatus)) {
+  if (!['active', 'suspended'].includes(newStatus)) {
     throw new DomainError('VALIDATION_FAILED', `Invalid user status: ${newStatus}`);
   }
 
-  if (actorId === targetUserId && (newStatus === 'suspended' || newStatus === 'deactivated')) {
+  if (actorId === targetUserId && newStatus === 'suspended') {
     throw new DomainError(
       'POLICY_VIOLATION',
-      'Administrators cannot suspend or deactivate their own account to prevent governance lockout.'
+      'Administrators cannot suspend their own account to prevent governance lockout.'
+    );
+  }
+
+  if (newStatus === 'suspended' && currentStatus !== 'active') {
+    throw new DomainError(
+      'INVALID_STATE_TRANSITION',
+      'Only an active account can be suspended. This one is already restricted.'
     );
   }
 }

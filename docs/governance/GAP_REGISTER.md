@@ -6,16 +6,16 @@ What is wrong or missing today, found by comparing the code, the database and th
 
 | State | Gaps | Where |
 | --- | ---: | --- |
-| Open or waiting for the owner | 41 | Below |
+| Open or waiting for the owner | 40 | Below |
 | Partly fixed | 28 | Below; the row says what is left |
 | Accepted risk or by design | 6 | Below |
 | Fixed, with one step or decision left (GAP-054, GAP-209, GAP-221, GAP-225, GAP-239) | 5 | Below |
-| Closed | 107 | [CLOSED_WORK](../history/CLOSED_WORK.md#1-closed-gaps), rows unchanged |
+| Closed | 108 | [CLOSED_WORK](../history/CLOSED_WORK.md#1-closed-gaps), rows unchanged |
 
 That is 187 gaps. `scripts/docs_governance.py` checks that every one is in exactly one of the two files.
 
 - **High and open:** GAP-020 (migrations need the runner's shim), GAP-021 (hosted database behind the repository), GAP-263 (repository ruleset, T-085). GAP-040, GAP-080 and GAP-101 are High and partly fixed. GAP-062 is High only when Stripe is on.
-- **Waiting for the owner (27):** GAP-020, GAP-021, GAP-022, GAP-023, GAP-025, GAP-027, GAP-104, GAP-214, GAP-216, GAP-233, GAP-237, GAP-261, GAP-263, GAP-264, GAP-267, GAP-271, GAP-273, GAP-291, GAP-298, GAP-305, GAP-306, GAP-308, GAP-309, GAP-311, GAP-315, GAP-317 and GAP-320. The rest of GAP-280 also waits.
+- **Waiting for the owner (26):** GAP-020, GAP-021, GAP-022, GAP-023, GAP-025, GAP-027, GAP-104, GAP-214, GAP-216, GAP-233, GAP-237, GAP-261, GAP-263, GAP-264, GAP-267, GAP-271, GAP-273, GAP-291, GAP-298, GAP-305, GAP-306, GAP-308, GAP-309, GAP-311, GAP-315 and GAP-317. The rest of GAP-280 also waits.
 - **Open, no owner step recorded (14):** GAP-041, GAP-045, GAP-051, GAP-055, GAP-062, GAP-113, GAP-215, GAP-307, GAP-310, GAP-312, GAP-314, GAP-316, GAP-318 and GAP-319.
 
 ## 1. How to read a gap
@@ -186,7 +186,6 @@ Found while the documents were compared with the code at `d26e015c` and `f53c57d
 | GAP-317 | A candidate who turns off application notices is not told about an offer either. | `shouldDeliverNotification` in `packages/domain/src/notifications.ts` | An offer can go unnoticed; it still shows on the applications page. Today only the API can turn these notices off; no screen offers it | Low | OPEN, OWNER (product rule). Proposed: an offer always reaches the notification list | Documentation review |
 | GAP-318 | Pages promise steps that a person cannot take in a deployed system, in 20 places, and leave out one limit. (a) Only a platform admin can create a company, but the landing, pricing, sign-up, dashboard and hiring pages invite a recruiter to set one up and post. (b) A work-email code is sent only when the employer is registered here with a website, but the landing, pricing and dashboard pages offer it for any role. (c) No released screen adds skill evidence, but the job, landing and pricing pages mention it. (d) "Withdraw at any time" is wrong once a person is hired. (e) The landing page says that companies see how every role was verified, but the pipeline shows only how many roles are verified and the best level. (f) No page says that notices appear in the app only and are not emailed. The hiring page also mentions company links and role changes that do not exist. | `LandingPage.tsx`, `CheckoutPage.tsx`, `SignUpPage.tsx`, `JobDetailPage.tsx`, `DashboardPage.tsx` and `HiringPage.tsx` in `apps/web/src/pages`; `canCreateOrganization`; `resolveEmployerDomain`; `ALLOWED_APPLICATION_TRANSITIONS` | The product promises more than it does; an employer fills in a form and is then refused | Medium | OPEN (T-109). A change of page text; do it before launch | Documentation review |
 | GAP-319 | A résumé export calls every linked evidence item verified, whatever its status is. | `renderResumeToMarkdown` in `packages/domain/src/resumes.ts` prints "Verified Credential ID" for each id in `evidenceIds` and does not read the evidence | A person can hand an employer a file that claims a check that never happened. Only the API can make an export; the web app cannot | Medium | OPEN. Fix before a screen offers exports | Documentation review |
-| GAP-320 | One platform admin can block an account alone, and the person cannot appeal. A ban through a report needs two admins (BR-068) and can be appealed, but the admin console sets `suspended` or `deactivated`, the state that a ban sets, in one step with no report. | `PATCH /api/v1/admin/users/:id/status` in `apps/api/src/server.ts`; `validateUserStatusTransition` in `packages/domain/src/admin.ts`; `createModerationAppeal` needs a decided report | The two-person rule can be passed by, and a mistake has no way back for the person. The change is written to the audit log | Medium | OPEN, OWNER (R3). Proposed: the console sets `active` and `suspended` only, with a reason that the person sees and an appeal; a ban always goes through a report. A former member's access can now be ended without suspending the account (GAP-303) | Independent check of the documents, 2026-12-23 |
 
 ## 3. Roadmap
 

@@ -2,6 +2,7 @@ import type pg from 'pg';
 import type { AdminAuditLog, FeatureFlag } from '@talentsphere/domain';
 import { insertAdminAuditLog } from './admin-audit-store.js';
 import { upsertFeatureFlag } from './feature-flag-store.js';
+import { upsertReport } from './moderation-store.js';
 import {
   DomainError,
   type EmploymentReference,
@@ -11,6 +12,7 @@ import {
   type JobApplication,
   type Message,
   type MessageThread,
+  type ModerationReport,
   type Notification,
   type NotificationPreferences,
   type Profile,
@@ -163,6 +165,8 @@ export type CoreOp =
   | { kind: 'importBatchesDeleteForOwner'; ownerId: string }
   /** An administrator action, written in the same transaction as the change it records (GAP-006). */
   | { kind: 'adminAudit'; value: AdminAuditLog }
+  /** A decision taken together with the account change it explains (GAP-320). */
+  | { kind: 'moderationReport'; value: ModerationReport }
   /** A feature flag change, so the flag and its audit row commit or fail together. */
   | { kind: 'featureFlag'; value: FeatureFlag };
 
@@ -881,6 +885,9 @@ async function writeOp(db: Queryable, op: CoreOp): Promise<void> {
       await db.query('DELETE FROM public.import_batches WHERE owner_id = $1', [op.ownerId]);
       return;
     }
+    case 'moderationReport':
+      await upsertReport(db, op.value);
+      return;
     case 'adminAudit': {
       await insertAdminAuditLog(db, op.value);
       return;
@@ -937,6 +944,7 @@ const WRITE_ORDER: Record<CoreOp['kind'], number> = {
   importBatchesDeleteForOwner: 11,
   // The audit row names the changed user; it follows the change.
   adminAudit: 10,
+  moderationReport: 10,
   featureFlag: 10,
 };
 

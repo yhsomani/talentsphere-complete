@@ -613,11 +613,14 @@ export function registerModerationRoutes(app: FastifyInstance, deps: ModerationR
 
   /** What an account's status is once this one decision about it no longer counts. */
   const statusWithoutDecision = async (accountId: string, decision: ModerationReport) => {
-    const [change] = await storage.adminAudit.list({
-      eventName: 'USER_STATUS_UPDATED',
-      targetId: accountId,
-      limit: 1,
-    });
+    // A suspension in the console names its own report, which is counted below.
+    const change = (
+      await storage.adminAudit.list({
+        eventName: 'USER_STATUS_UPDATED',
+        targetId: accountId,
+        limit: 100,
+      })
+    ).find((entry) => !entry.metadata.reportId);
     return accountStatusWithout({
       reversedReportId: decision.id,
       reports: Array.from(moderationReportsById.values()).filter(
@@ -675,19 +678,14 @@ export function registerModerationRoutes(app: FastifyInstance, deps: ModerationR
         // Only the decision under appeal is undone (GAP-296): a warning changed no
         // account, and another suspension or ban stays. Read before anything is saved.
         const accountId = original && isAccountSanction(original) && accountReported(original);
+        // The account is read first, so a change made meanwhile refuses this one.
+        const user = accountId ? usersById.get(accountId) : undefined;
         const restoredStatus = accountId
-          ? { accountId, status: await statusWithoutDecision(accountId, original) }
+          ? await statusWithoutDecision(accountId, original)
           : undefined;
         // The account first, for the same reason as when a report is decided.
-        if (original && restoredStatus) {
-          const user = usersById.get(restoredStatus.accountId);
-          if (user && user.passwordHash !== ERASED_CREDENTIAL) {
-            await persist({
-              kind: 'user',
-              base: user,
-              value: { ...user, status: restoredStatus.status },
-            });
-          }
+        if (restoredStatus && user && user.passwordHash !== ERASED_CREDENTIAL) {
+          await persist({ kind: 'user', base: user, value: { ...user, status: restoredStatus } });
         }
         await storage.moderation.saveAppealReview(reviewed, reversed);
         moderationAppealsById.set(id, reviewed);

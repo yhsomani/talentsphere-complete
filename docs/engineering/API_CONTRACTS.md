@@ -533,7 +533,7 @@ The Access column was read from every handler at `f53c57dc` on 2026-12-23. The h
 | `GET /api/v1/billing/invoices` | own | handler | P |
 | `POST /api/v1/billing/webhook` | signed webhook | `ProcessPaymentWebhookInputSchema` | P |
 | `GET /api/v1/admin/users` | platform admin | handler | P |
-| `PATCH /api/v1/admin/users/:id/status` | platform admin; not their own account | `AdminUpdateUserStatusInputSchema` | P |
+| `PATCH /api/v1/admin/users/:id/status` | platform admin; not to suspend their own account; `active` or `suspended` only, and a suspension only of an active account | `AdminUpdateUserStatusInputSchema` | P |
 | `PATCH /api/v1/admin/users/:id/roles` | platform admin; cannot remove their own admin role | `AdminUpdateUserRolesInputSchema` | P |
 | `GET /api/v1/admin/feature-flags` | platform admin | handler | P |
 | `PUT /api/v1/admin/feature-flags/:key` | platform admin | `AdminToggleFeatureFlagInputSchema` | P |

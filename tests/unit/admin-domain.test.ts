@@ -82,7 +82,7 @@ describe('Platform Administration & Governance Domain (F-17, F-35, BR-06, BR-28,
   });
 
   describe('validateUserStatusTransition (BR-29, BR-068)', () => {
-    it('permits status changes to active, suspended, or deactivated for different users', () => {
+    it('permits suspending and reactivating a different user', () => {
       expect(() =>
         validateUserStatusTransition('active', 'suspended', adminId, targetUserId)
       ).not.toThrow();
@@ -92,8 +92,22 @@ describe('Platform Administration & Governance Domain (F-17, F-35, BR-06, BR-28,
       ).not.toThrow();
 
       expect(() =>
-        validateUserStatusTransition('active', 'deactivated', adminId, targetUserId)
+        validateUserStatusTransition('deactivated', 'active', adminId, targetUserId)
       ).not.toThrow();
+    });
+
+    it('refuses a ban, and a suspension of an account that is not active (GAP-320)', () => {
+      const code = (from: string, to: string) => {
+        try {
+          validateUserStatusTransition(from, to as never, adminId, targetUserId);
+          return 'allowed';
+        } catch (err) {
+          return (err as DomainError).code;
+        }
+      };
+      expect(code('active', 'deactivated')).toBe('VALIDATION_FAILED');
+      expect(code('deactivated', 'suspended')).toBe('INVALID_STATE_TRANSITION');
+      expect(code('suspended', 'suspended')).toBe('INVALID_STATE_TRANSITION');
     });
 
     it('rejects invalid user status strings with VALIDATION_FAILED', () => {
@@ -108,17 +122,9 @@ describe('Platform Administration & Governance Domain (F-17, F-35, BR-06, BR-28,
       }
     });
 
-    it('blocks self-suspension and self-deactivation to prevent governance lockout (BR-29, BR-068)', () => {
+    it('blocks self-suspension to prevent governance lockout (BR-29, BR-068)', () => {
       try {
         validateUserStatusTransition('active', 'suspended', adminId, adminId);
-        expect.unreachable('Should have thrown POLICY_VIOLATION');
-      } catch (err: any) {
-        expect(err.code).toBe('POLICY_VIOLATION');
-        expect(err.message).toContain('lockout');
-      }
-
-      try {
-        validateUserStatusTransition('active', 'deactivated', adminId, adminId);
         expect.unreachable('Should have thrown POLICY_VIOLATION');
       } catch (err: any) {
         expect(err.code).toBe('POLICY_VIOLATION');

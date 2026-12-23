@@ -150,7 +150,7 @@ export const ReportsPage: React.FC = () => {
             {data.aboutMe.length === 0 ? (
               <p data-testid="decisions-empty">
                 {isRestricted
-                  ? 'No report led to the restriction on your account, so there is no decision to appeal here.'
+                  ? 'There is no decision about your account to appeal here.'
                   : 'No decisions about your account or content.'}
               </p>
             ) : (
