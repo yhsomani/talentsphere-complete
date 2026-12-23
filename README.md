@@ -8,13 +8,10 @@ established.**
 
 - [Documentation index](docs/INDEX.md): topic ownership and reading order.
 - [Architecture](docs/ARCHITECTURE.md): implementation, boundaries and failure modes.
-- [Project mind map](docs/mindmap/README.md): frozen 2026-12-21 snapshot of every
-  route, screen, table, rule and test, with evidence and test results. Documentation
-  is written by hand; no script generates it.
 - [Feature status](docs/registries/FEATURE_REGISTRY.md#implementation-status-2026-12-22):
   what is built, partly built and not built, for all 173 features.
-- [Implementation coverage](docs/history/consolidated-2026-12/system-model/01-inventory-and-coverage.md): the
-  October 2026 source inventory, kept as a dated record.
+- [Implementation tracker](docs/governance/IMPLEMENTATION_TRACKER.md) and
+  [gap register](docs/governance/GAP_REGISTER.md): unfinished work and known defects.
 - [SSOT](docs/SSOT.md): preserved canonical product intent; requirements are not proof
   of implementation.
 - [API contracts](docs/engineering/API_CONTRACTS.md),

@@ -34,7 +34,7 @@ _Former file: `PRODUCT_BLUEPRINT/10_MINDMAPS/README.md`._
 
 Start at [00_MASTER_MINDMAP.md](#00_master_mindmapmd). Maps render as Mermaid on GitHub. Domain maps (`01`-`08`) are generated from the module specs and list every sub-module and feature; cross-cutting maps (`11`-`19`) are generated from the section structure of the other documents.
 
-These maps show the **intended** product. The map of what the code actually contains is [`docs/mindmap/`](../mindmap/master/MASTER_PROJECT_MINDMAP.md); the [documentation map](../mindmap/DOCUMENTATION_MAP.md) explains how the two relate.
+These maps show the **intended** product. The map of what the code actually contains is `docs/mindmap/` (`docs/mindmap/master/MASTER_PROJECT_MINDMAP.md`); the documentation map (`docs/mindmap/DOCUMENTATION_MAP.md`) explains how the two relate.
 
 ## 00_MASTER_MINDMAP.md
 

@@ -1,6 +1,6 @@
 # Decision brief D1: the `archive/target-blueprint` tree, 2026-12-15
 
-> **Status.** Dated report. Measured on `main` at `320e405` (merge of PR #339). It prepares owner decision D1 from [`DOC_DISPOSITION_2026-12-15.md`](DOC_DISPOSITION_2026-12-15.md). **Nothing was moved, merged or deleted**, and no decision is recorded here: the owner decides, and a decision is recorded in `DECISIONS.md` or the blueprint decision register, not in this report.
+> **Status.** Dated report. Measured on `main` at `320e405` (merge of PR #339). It prepares owner decision D1 from `DOC_DISPOSITION_2026-12-15.md`. **Nothing was moved, merged or deleted**, and no decision is recorded here: the owner decides, and a decision is recorded in `DECISIONS.md` or the blueprint decision register, not in this report.
 >
 > **What this file holds.** The options, the evidence for each, a recommendation, and a per-file ledger of the 40 files in the tree.
 

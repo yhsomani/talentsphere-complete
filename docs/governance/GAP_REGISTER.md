@@ -105,11 +105,11 @@ These are gaps against the wedge (TPD-02: early-career tech talent and their emp
 
 | ID | Gap | Evidence | Impact | Sev | Label | Found by |
 | --- | --- | --- | --- | --- | --- | --- |
-| GAP-113 | The route modules' feature IDs are sparse: 201 of 301 endpoints and 28 of 33 screens cite no registry ID, so traceability from feature to code relies on the generated map's path matching. | `docs/mindmap/quality/DOC_CODE_RECONCILIATION.md` §1 | Feature-to-code traceability is weak for most of the API | Low | OPEN | mind map |
+| GAP-113 | The route modules' feature IDs are sparse: 201 of 301 endpoints and 28 of 33 screens cite no registry ID, so traceability from feature to code relies on searching by path. | Counted by the project map of 2026-12-21 ([removed](../archive/REMOVED_FILES.md#14-consolidation-of-2026-12-23)) | Feature-to-code traceability is weak for most of the API | Low | OPEN | mind map |
 
 ### 2.15 Gaps found by the round-2 reviews, 2026-12-01
 
-Found by the two fresh-context reviewers of round 2 (`GF-C-` code, `GF-D-` docs; [council report §14](../reports/COUNCIL_AUDIT_2026-12-01.md#14-round-2-code-blockers-re-review-and-re-issued-verdict)). Findings fixed in the same PR are listed there, not here.
+Found by the two fresh-context reviewers of round 2 (`GF-C-` code, `GF-D-` docs; council report §14, 2026-12-01, [removed](../archive/REMOVED_FILES.md#14-consolidation-of-2026-12-23)). Findings fixed in the same PR are listed there, not here.
 
 | ID | Gap | Evidence | Impact | Sev | Label | Found by |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -250,7 +250,7 @@ The rows of the 2026-10-23 register that are not settled; the [full register](..
 | CF-27 | Interview code evaluation is simulated: the result depends on the text of the code. It fails closed in staging and production only (`server.ts`). A second placeholder exists for challenge submissions (`assessment.ts`); it is mitigated because the evidence is stored unverified with `executed:false`. | `technical-interview.ts`; `assessment.ts` | P1 | Confirmed (adversarial review), open - decision needed | Issue #49: sandbox or disable. |
 | CF-28 | Routes `/portfolio`, `/resumes`, `/network`, `/learning`, `/career`, `/assessments` have no navigation link; `GET /challenges` is public while `/assessments` is guarded. | `Layout.tsx`; `App.tsx` | P3 | **Mostly resolved** (GAP-061): all but `/career` are in the account menu, and `/career` is linked from the profile. `GET /challenges` is still public while the page needs sign-in | Product decision on the public list only. |
 | CF-29 | `Layout.tsx` reads `.roles` from the stored user, whose type declares `role` but also has an index signature, so it compiles. The login response does return `roles`. Whether navigation is wrong before the session loads was not tested. | `Layout.tsx`; `session.ts` | P3 | Reported, speculative (corrected by the adversarial review) | Align the type if it is confusing. |
-| CF-30 | Concurrent Checkout sessions can both be paid; the second subscription is ignored but still billed. Disputes and voided invoices are not handled. The Stripe webhook shares the global rate limit. | `docs/reports/AUDITS_2026-10.md` (Stripe and Supabase audit 2026-10-23, former `STRIPE_SUPABASE_AUDIT_2026-10-23.md`) O-1 to O-5 | P2 | Confirmed, open - decision needed | Pricing and entitlement policy (issue #50). |
+| CF-30 | Concurrent Checkout sessions can both be paid; the second subscription is ignored but still billed. Disputes and voided invoices are not handled. The Stripe webhook shares the global rate limit (300 requests a minute per address), so a renewal burst can answer 429; Stripe tries again. `billing.subscription.synced` is sent after the event commits: if sending fails, the retry is seen as a replay and the job is never sent, although the state stays correct. | Stripe audit of 2026-10-23, O-1, O-2, O-3 and O-5 ([removed](../archive/REMOVED_FILES.md#14-consolidation-of-2026-12-23)); `apps/api/src/billing-stripe.ts` | P2 | Confirmed, open - decision needed | Pricing and entitlement policy (issue #50). |
 
 ## Agent review gate follow-up (2026-12-13)
 

@@ -756,7 +756,7 @@ _Former file: `Yash_Final_Project_Document/28_TRACEABILITY_AND_COVERAGE/AUDIT_MI
 
 Doc ID: TRC-10 | Status: Historical evidence pointer map; owner review required | Date: 2026-10-25
 
-**Source:** [`docs/reports/AUDIT_EVIDENCE_2026-10-21.md`](../../reports/AUDIT_EVIDENCE_2026-10-21.md#audit_evidence_2026-10-21json), `/migrations` (51 records). The source JSON remains unchanged; its SHA-256 is `5a851fdce1ceeac241133f3116efa2710f5d6dfb7c3c056abfad4141d8eff2a8`.
+**Source:** `docs/reports/AUDIT_EVIDENCE_2026-10-21.md`, `/migrations` (51 records). The source JSON remains unchanged; its SHA-256 is `5a851fdce1ceeac241133f3116efa2710f5d6dfb7c3c056abfad4141d8eff2a8`.
 
 The companion [CSV](#audit_migration_evidence_crosswalkcsv) gives each record a stable evidence ID (EVD-000797 through EVD-000847), source JSON pointer, recorded migration hash, current checkout hash, table names, recorded applied state, and candidate links to the target migration and physical-design documents.
 
@@ -836,7 +836,7 @@ _Former file: `Yash_Final_Project_Document/28_TRACEABILITY_AND_COVERAGE/AUDIT_PR
 
 Doc ID: TRC-12 | Status: Historical probe pointer map; verification review required | Date: 2026-10-25
 
-**Source:** [`docs/reports/AUDIT_EVIDENCE_2026-10-21.md`](../../reports/AUDIT_EVIDENCE_2026-10-21.md#audit_evidence_2026-10-21json), `/probes`. The source JSON remains unchanged; its SHA-256 is `5a851fdce1ceeac241133f3116efa2710f5d6dfb7c3c056abfad4141d8eff2a8`.
+**Source:** `docs/reports/AUDIT_EVIDENCE_2026-10-21.md`, `/probes`. The source JSON remains unchanged; its SHA-256 is `5a851fdce1ceeac241133f3116efa2710f5d6dfb7c3c056abfad4141d8eff2a8`.
 
 The [CSV](#audit_probe_evidence_crosswalkcsv) preserves both probe records as EVD-002020 and EVD-002021, including method, result, and recorded limits.
 
@@ -864,7 +864,7 @@ _Former file: `Yash_Final_Project_Document/28_TRACEABILITY_AND_COVERAGE/AUDIT_RO
 
 Doc ID: TRC-14 | Status: Historical route pointer map; semantic review required | Date: 2026-10-25
 
-**Source:** [`docs/reports/AUDIT_EVIDENCE_2026-10-21.md`](../../reports/AUDIT_EVIDENCE_2026-10-21.md#audit_evidence_2026-10-21json), `/routes`. The source JSON remains unchanged; its SHA-256 is `5a851fdce1ceeac241133f3116efa2710f5d6dfb7c3c056abfad4141d8eff2a8`.
+**Source:** `docs/reports/AUDIT_EVIDENCE_2026-10-21.md`, `/routes`. The source JSON remains unchanged; its SHA-256 is `5a851fdce1ceeac241133f3116efa2710f5d6dfb7c3c056abfad4141d8eff2a8`.
 
 The [CSV](#audit_route_evidence_crosswalkcsv) links all 274 route records (EVD-002055 through EVD-002328) to the exact method/path entry in the 278-row observed API inventory. The recorded durability totals are 70 `registered durable (PG mode)`, 201 `ephemeral header`, and 3 `stateless`.
 
@@ -1161,7 +1161,7 @@ _Former file: `Yash_Final_Project_Document/28_TRACEABILITY_AND_COVERAGE/AUDIT_TE
 
 Doc ID: TRC-11 | Status: Historical test-record pointer map; owner review required | Date: 2026-10-25
 
-**Source:** [`docs/reports/AUDIT_EVIDENCE_2026-10-21.md`](../../reports/AUDIT_EVIDENCE_2026-10-21.md#audit_evidence_2026-10-21json), `/tests`. The source JSON remains unchanged; its SHA-256 is `5a851fdce1ceeac241133f3116efa2710f5d6dfb7c3c056abfad4141d8eff2a8`.
+**Source:** `docs/reports/AUDIT_EVIDENCE_2026-10-21.md`, `/tests`. The source JSON remains unchanged; its SHA-256 is `5a851fdce1ceeac241133f3116efa2710f5d6dfb7c3c056abfad4141d8eff2a8`.
 
 The [CSV](28_TRACEABILITY_AND_COVERAGE_PART3.md#audit_test_evidence_crosswalkcsv) preserves all 1,172 recorded assertion names and statuses from 115 files as individual JSON-pointer rows (EVD-000848 through EVD-002019). It includes the recorded file status, feature IDs parsed from test names as candidate labels, and whether each historical path currently exists. Four assertion rows point to the one absent path, `tests/unit/transactional-mail.test.ts`.
 

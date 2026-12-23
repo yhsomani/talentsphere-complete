@@ -374,7 +374,9 @@ With `BILLING_MODE=stripe`:
   duplicates are no-ops, and an event older than the newest applied one is skipped
   (Stripe does not guarantee order).
 - Account erasure deletes the Stripe customer first (a Stripe outage stops the erasure
-  before anything else changes, so it can be retried) and then the local billing rows.
+  before anything else changes, so it can be retried) and then the local billing rows. While
+  `BILLING_MODE` is not `stripe`, a customer created earlier stays at Stripe; the API only
+  logs that, and someone must delete it in the Stripe Dashboard.
 - Personal data sent to Stripe: the account email and user id (metadata). Stripe holds card
   data; this API never sees or stores it.
 - Billing tables have RLS on. Only `stripe_customers` has `REVOKE ALL FROM PUBLIC`
@@ -409,7 +411,7 @@ AI restrictions must be inherited by all AI routes. Protected answers are never 
 
 ## 12. Security Testing Baseline
 
-Use OWASP ASVS 5.0 and OWASP API Security Top 10 as the verification frameworks. **Status:** this names the reference frameworks only. No ASVS verification level or scope has been approved by the owner (open decision, [`DOCUMENTATION_PHASE_STATUS.md`](../history/DOCUMENTATION_PHASE_STATUS.md) §7), no per-requirement ASVS mapping exists in the documentation (a few source comments and security tests cite ASVS items, which is not a mapping), and no assessment or certification has been performed. Do not describe the application as ASVS-compliant or as meeting any level. [OWASP ASVS](https://asvs.owasp.org/) and [OWASP security projects](https://devguide.owasp.org/en/02-foundations/05-top-ten/)
+Use OWASP ASVS 5.0 and OWASP API Security Top 10 as the verification frameworks. **Status:** this names the reference frameworks only. No ASVS verification level or scope has been approved by the owner ([open decision](../governance/GOVERNANCE.md#9-decisions-about-documentation)), no per-requirement ASVS mapping exists in the documentation (a few source comments and security tests cite ASVS items, which is not a mapping), and no assessment or certification has been performed. Do not describe the application as ASVS-compliant or as meeting any level. [OWASP ASVS](https://asvs.owasp.org/) and [OWASP security projects](https://devguide.owasp.org/en/02-foundations/05-top-ten/)
 
 ## 13. Incident Response
 

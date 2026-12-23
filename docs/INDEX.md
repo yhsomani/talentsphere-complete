@@ -126,7 +126,7 @@ Each report describes the repository on its date. A finding is current only if t
 | [Engineering audit, 2026-12-02](reports/ENGINEERING_AUDIT_2026-12-02.md) | Route permissions and privacy findings (GAP-217 to GAP-224) |
 | [Specialist council, 2026-12-02](reports/SPECIALIST_COUNCIL_2026-12-02.md) | Erasure acceptance criteria, owner decisions D1 to D7 |
 
-Older reports: [remediation audit 2026-12-08](reports/REMEDIATION_AUDIT_2026-12-08.md), [AI tooling audit](reports/AI_ECOSYSTEM_AUDIT_2026-12-09.md), [documentation remediation](reports/DOCUMENTATION_REMEDIATION_2026-12-19.md) and its [baseline](reports/DOCUMENTATION_REMEDIATION_BASELINE.md), [file dispositions](reports/DOC_DISPOSITION_2026-12-15.md), [decision D1](reports/D1_ARCHIVE_DECISION_2026-12-15.md), [council audit 2026-12-01](reports/COUNCIL_AUDIT_2026-12-01.md), [documentation audit 2026-11-30](reports/DOCS_AUDIT_2026-11-30.md), [Free for Developers review](reports/FREE_FOR_DEV_REVIEW_2026-11-27.md), [duplicate scan](reports/DOC_DEDUP_2026-11-25.md), [October audits](reports/AUDITS_2026-10.md), [October repository state](reports/REPOSITORY_STATE_2026-10.md), [feature status](reports/FEATURE_STATUS_2026-10-21.md), [plan](reports/FEATURE_PLAN_2026-10-21.md), [traceability](reports/FEATURE_TRACEABILITY_MATRIX.md), [improvement program](reports/IMPROVEMENT_PROGRAM_2026-10-10.md), and the evidence ledger [part 1](reports/AUDIT_EVIDENCE_2026-10-21.md) and [part 2](reports/AUDIT_EVIDENCE_2026-10-21_PART2.md).
+The other 18 reports, up to 2026-12-19, were removed: [REMOVED_FILES](archive/REMOVED_FILES.md#14-consolidation-of-2026-12-23) says how to read them. The decision brief about the archive is [D1](reports/D1_ARCHIVE_DECISION_2026-12-15.md).
 
 ## History and unapproved proposals
 
@@ -140,7 +140,6 @@ None of this is current. Open one only when something points to it.
 | [archive/REMOVED_FILES.md](archive/REMOVED_FILES.md) | Every removed path, where its content went, and how to read it from Git |
 | [archive/target-blueprint/](archive/target-blueprint/README.md) | The first redesign blueprint, never approved ([rules](archive/README.md)) |
 | [blueprint/](blueprint/README.md) | A wider product definition with 30 modules, never approved |
-| [mindmap/](mindmap/README.md) | A frozen map of the code at `e5c598a` (2026-12-21) |
 
 ## Layout
 

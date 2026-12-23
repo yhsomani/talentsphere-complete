@@ -43,7 +43,7 @@
 
 **The finding.** TalentSphere does not lack vision or specification. It has three overlapping descriptions of the intended product ([`SSOT.md`](../../SSOT.md), 173 features; [`blueprint/`](../../blueprint/README.md), 30 modules and 1,144 features; [`archive/target-blueprint/`](../../archive/target-blueprint/README.md)). What it lacks is a working product that a real candidate and a real employer can use end to end. Measured at `9b3032f`:
 
-- 98 of 282 API endpoints are durable; **184 keep their state in process memory** and lose it on restart ([gap map §2](../../mindmap/quality/IMPLEMENTATION_GAPS.md)).
+- 98 of 282 API endpoints are durable; **184 keep their state in process memory** and lose it on restart (gap map §2 (`docs/mindmap/quality/IMPLEMENTATION_GAPS.md`)).
 - **206 of 282 endpoints have no screen** that calls them. The web app has 29 screens; the blueprint specifies 930.
 - 74 of 112 database tables have no code that reads or writes them.
 - The things that would make the product trustworthy are simulated or missing: code submissions are never executed (`packages/domain/src/assessment.ts`, `executed: false`); interviews are simulated and refused in staging and production; AI is a local heuristic (`ai-gateway.ts`, `executionMode: 'local_heuristic'`); there is no file upload, no password reset, no email delivery in production, no sign-in with another provider, no import of any kind.
@@ -64,7 +64,7 @@ The first implementation slices are listed in [§15.3](#153-first-implementation
 
 ## 2. Current-state audit and gap analysis
 
-Sources: the generated [feature catalog](../../mindmap/catalog/FEATURE_CATALOG.md) and [gap map](../../mindmap/quality/IMPLEMENTATION_GAPS.md) (both at `9b3032f`), [`ARCHITECTURE.md`](../../ARCHITECTURE.md), [`apps/api/src/durability.ts`](../../../apps/api/src/durability.ts), the [route authorization review](system-model/06-route-authorization.md), and direct reading of the files named. Nothing is called implemented from documentation.
+Sources: the generated feature catalog (`docs/mindmap/catalog/FEATURE_CATALOG.md`) and gap map (`docs/mindmap/quality/IMPLEMENTATION_GAPS.md`) (both at `9b3032f`), [`ARCHITECTURE.md`](../../ARCHITECTURE.md), [`apps/api/src/durability.ts`](../../../apps/api/src/durability.ts), the [route authorization review](system-model/06-route-authorization.md), and direct reading of the files named. Nothing is called implemented from documentation.
 
 ### 2.1 What exists, by brief module
 
@@ -169,7 +169,7 @@ Definitions already exist in [blueprint 01 §9](../../blueprint/01_PRODUCT.md#9-
 
 ## 4. Module and feature hierarchy
 
-The full feature-level specification is in the [30 blueprint modules](../../blueprint/02_MODULES/) (features `FR-`, rules, state machines, screens, entities, events). The code-derived hierarchy down to nano level is the [feature catalog](../../mindmap/catalog/FEATURE_CATALOG.md). This section does not copy either; it assigns every module a place and a phase, and adds the modules neither has.
+The full feature-level specification is in the [30 blueprint modules](../../blueprint/02_MODULES/) (features `FR-`, rules, state machines, screens, entities, events). The code-derived hierarchy down to nano level is the feature catalog (`docs/mindmap/catalog/FEATURE_CATALOG.md`). This section does not copy either; it assigns every module a place and a phase, and adds the modules neither has.
 
 ### 4.1 Module map
 
@@ -311,7 +311,7 @@ The blueprint has no specification for SKG, IMP (as one module), GOL, PREP and C
 
 ## 5. Personas and end-to-end journeys
 
-Full persona definitions and the 78 blueprint journeys (`JRN-`) are in [blueprint 01 §03](../../blueprint/01_PRODUCT.md#03--personas-and-roles) and [§05](../../blueprint/01_PRODUCT.md#05--user-journeys); the legacy journeys J-01 to J-28 are in [`experience/JOURNEY_REGISTRY.md`](../../experience/JOURNEY_REGISTRY.md); journeys proven by e2e tests are in [`mindmap/catalog/JOURNEY_GRAPHS.md`](../../mindmap/catalog/JOURNEY_GRAPHS.md). This section gives each persona's primary job, what supports it today, and the phase that completes it.
+Full persona definitions and the 78 blueprint journeys (`JRN-`) are in [blueprint 01 §03](../../blueprint/01_PRODUCT.md#03--personas-and-roles) and [§05](../../blueprint/01_PRODUCT.md#05--user-journeys); the legacy journeys J-01 to J-28 are in [`experience/JOURNEY_REGISTRY.md`](../../experience/JOURNEY_REGISTRY.md); journeys proven by e2e tests are in `mindmap/catalog/JOURNEY_GRAPHS.md`. This section gives each persona's primary job, what supports it today, and the phase that completes it.
 
 ### 5.1 Persona register
 
@@ -479,7 +479,7 @@ flowchart LR
 
 ## 7. System-wide data flows and module dependencies
 
-Code-derived data flows as they were at `e5c598a` (frozen snapshot) are in [`mindmap/catalog/DATA_FLOW_GRAPHS.md`](../../mindmap/catalog/DATA_FLOW_GRAPHS.md) and the API dependency graph in [`API_DEPENDENCY_GRAPH.md`](../../mindmap/catalog/API_DEPENDENCY_GRAPH.md).
+Code-derived data flows as they were at `e5c598a` (frozen snapshot) are in `mindmap/catalog/DATA_FLOW_GRAPHS.md` and the API dependency graph in `API_DEPENDENCY_GRAPH.md`.
 
 ### 7.1 Target data flow
 
@@ -1047,7 +1047,7 @@ The honesty and migration tests (`persistence-honesty`, `database-migrations`) a
 | [`SSOT.md`](../../SSOT.md) | Intent of record; §12.22 records the owner-approved architecture composition from ADR-049; remaining vendor and historical intent conflicts are not silently rewritten |
 | [`ARCHITECTURE.md`](../../ARCHITECTURE.md) | As-built topology and constraints; ADR-049 records the selected architecture composition. Update it when implementation boundaries change |
 | [`blueprint/`](../../blueprint/README.md) | Full intended specification; unchanged and still unratified. This plan chooses an order through it, adds five modules it lacks (SKG, IMP, GOL, PREP, COM), and parks parts of REP |
-| [`mindmap/`](../../mindmap/README.md) | As-built hierarchy, frozen at `e5c598a` (generators removed 2026-12-21); maintained by hand. The audit numbers in §2 came from an earlier generation |
+| `mindmap/` (`docs/mindmap/README.md`) | As-built hierarchy, frozen at `e5c598a` (generators removed 2026-12-21); maintained by hand. The audit numbers in §2 came from an earlier generation |
 | [`governance/IMPLEMENTATION_TRACKER.md`](../../governance/IMPLEMENTATION_TRACKER.md) | Holds the work items (T-021 to T-033) and their state. This plan holds the reasoning |
 | [`PRICING.md`](../../PRICING.md) | Unchanged; §14 only recommends an order |
 | [`archive/target-blueprint/`](../../archive/target-blueprint/README.md) | Unchanged history |

@@ -451,7 +451,7 @@ Design approved by the user. Native implementation is authorized. Work is additi
 
 _Former file: `docs/governance/SOURCE_RECONCILIATION.md`._
 
-> **Historical record (2026-09-24). Not current status.** This file records the greenfield baseline before any code existed, including the claim "GREENFIELD — 0% IMPLEMENTATION VERIFIED". That claim is no longer true. Current status: [`docs/reports/FEATURE_STATUS_2026-10-21.md`](../reports/FEATURE_STATUS_2026-10-21.md). Current architecture: [`ARCHITECTURE.md`](../ARCHITECTURE.md). The file tree in §4 names `FINAL_DOCUMENT_INDEX.md`, which was removed on 2026-10-21; the index is now [`docs/INDEX.md`](../INDEX.md).
+> **Historical record (2026-09-24). Not current status.** This file records the greenfield baseline before any code existed, including the claim "GREENFIELD — 0% IMPLEMENTATION VERIFIED". That claim is no longer true. Current status: `docs/reports/FEATURE_STATUS_2026-10-21.md`. Current architecture: [`ARCHITECTURE.md`](../ARCHITECTURE.md). The file tree in §4 names `FINAL_DOCUMENT_INDEX.md`, which was removed on 2026-10-21; the index is now [`docs/INDEX.md`](../INDEX.md).
 
 ### 1. Executive Summary
 
@@ -743,7 +743,7 @@ flowchart TD
 
 ## TalentSphere — Master System Model
 
-> **Status.** History. A hand-built system model prepared 2026-11-10 on another branch, at source `40ee2de` (55 migrations, 277 endpoints then). Superseded by the generated graph in [`project-mindmap/`](../mindmap/README.md), which is regenerated from source and is the one canonical graph dataset. Merged on 2026-11-26 from `docs/system-model/MASTER_SYSTEM_MODEL.md`, text unchanged except headings one level down. Restore with `git checkout b7d7eb6 -- docs/system-model/MASTER_SYSTEM_MODEL.md`.
+> **Status.** History. A hand-built system model prepared 2026-11-10 on another branch, at source `40ee2de` (55 migrations, 277 endpoints then). Superseded by the generated graph in `project-mindmap/` (`docs/mindmap/README.md`), which is regenerated from source and is the one canonical graph dataset. Merged on 2026-11-26 from `docs/system-model/MASTER_SYSTEM_MODEL.md`, text unchanged except headings one level down. Restore with `git checkout b7d7eb6 -- docs/system-model/MASTER_SYSTEM_MODEL.md`.
 
 
 **Repository:** https://github.com/yhsomani/talentsphere-complete  
@@ -794,20 +794,20 @@ Status vocabulary:
 
 The model below was the **only Mermaid diagram in this document**. It intentionally includes the full 173-feature portfolio, 248 rule identities, mounted browser pages, endpoint inventory, data entities, explicit condition branches, core state flows, providers, worker, security, failure recovery, infrastructure and verification boundaries. Registry items marked specified are not evidence that they run.
 
-> **Split 2026-12-14 (documentation audit).** The diagram that stood here was one flowchart of 3,758 lines and 2,384 edges, above Mermaid's default limit of 500 edges, so it did not render. It is now 29 linked diagrams, with an overview and one section per part of the model, in [`SYSTEM_MODEL_DIAGRAMS.md`](SYSTEM_MODEL_DIAGRAMS.md). Every node and edge was kept; the one correction (78 undefined `F_nn` IDs now `F_F_nn`) is described there. The original single block is in git history before this change.
+> **Split 2026-12-14 (documentation audit).** The diagram that stood here was one flowchart of 3,758 lines and 2,384 edges, above Mermaid's default limit of 500 edges, so it did not render. It is now 29 linked diagrams, with an overview and one section per part of the model, in `SYSTEM_MODEL_DIAGRAMS.md`. Every node and edge was kept; the one correction (78 undefined `F_nn` IDs now `F_F_nn`) is described there. The original single block is in git history before this change.
 
 
 ### 4. Canonical feature inventory and dependency traceability
 
 The feature nodes in the master diagram use the stable registry IDs, priorities, phases and dependency references of the feature registry linked below. Priority/phase/dependency values are product-planning metadata, not implementation status.
 
-> **Deduplicated 2026-11-25.** The 173-row table that stood here was identical, row for row, to [`FEATURE_REGISTRY.md`](../registries/FEATURE_REGISTRY.md#canonical-register), which is canonical. Read the ID, name, category, priority, phase and dependencies there. The table is in git history at commit `d8cb4c1`. See [`DOC_DEDUP_2026-11-25.md`](../reports/DOC_DEDUP_2026-11-25.md).
+> **Deduplicated 2026-11-25.** The 173-row table that stood here was identical, row for row, to [`FEATURE_REGISTRY.md`](../registries/FEATURE_REGISTRY.md#canonical-register), which is canonical. Read the ID, name, category, priority, phase and dependencies there. The table is in git history at commit `d8cb4c1`. See `DOC_DEDUP_2026-11-25.md`.
 
 ### 5. Canonical business-rule inventory
 
 All 248 canonical rules are included as individual nodes in the diagram. Their canonical text is in the registry linked below. Rule registry status is specification authority only; each rule must be checked against current code and approved policy before implementation claims.
 
-> **Deduplicated 2026-11-25.** The 248-row table that stood here was identical, row for row, to [`BUSINESS_RULE_REGISTRY.md`](../registries/BUSINESS_RULE_REGISTRY.md#canonical-rules), which is canonical. The table is in git history at commit `d8cb4c1`. Where `SSOT.md` words six of these rules differently, see open conflict C-8 and [`DOC_DEDUP_2026-11-25.md`](../reports/DOC_DEDUP_2026-11-25.md) §5.
+> **Deduplicated 2026-11-25.** The 248-row table that stood here was identical, row for row, to [`BUSINESS_RULE_REGISTRY.md`](../registries/BUSINESS_RULE_REGISTRY.md#canonical-rules), which is canonical. The table is in git history at commit `d8cb4c1`. Where `SSOT.md` words six of these rules differently, see open conflict C-8 and `DOC_DEDUP_2026-11-25.md` §5.
 
 ### 6. Explicit conditions read from the implementation condition matrix
 

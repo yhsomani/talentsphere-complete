@@ -2,7 +2,7 @@
 
 ## Authority
 
-This file owns the canonical 173-feature identities, names and dependency references, and since 2026-12-22 the current [implementation status](#implementation-status-2026-12-22) of each feature. It also owns the [acceptance criteria](#first-release-acceptance-criteria-21-features) of the first release. It does not own release scope or record acceptance: [PRD §8](../product/PRD.md#8-ga-scope) owns release scope and [OPERATIONS §8](../quality/OPERATIONS.md#8-release) owns release evidence. When the status here and the code disagree, the code and tests at the commit under review win; correct the row. Older status sources are dated evidence only: the [2026-12-20 product audit](../reports/REPOSITORY_PRODUCT_AUDIT_2026-12-20.md), the [frozen feature catalog](../mindmap/catalog/FEATURE_CATALOG.md) (code at `e5c598a`) and the [2026-10-21 matrix](../reports/FEATURE_STATUS_2026-10-21.md). Do not present a route, a screen or a priority as proof that a feature is complete.
+This file owns the canonical 173-feature identities, names and dependency references, and since 2026-12-22 the current [implementation status](#implementation-status-2026-12-22) of each feature. It also owns the [acceptance criteria](#first-release-acceptance-criteria-21-features) of the first release. It does not own release scope or record acceptance: [PRD §8](../product/PRD.md#8-ga-scope) owns release scope and [OPERATIONS §8](../quality/OPERATIONS.md#8-release) owns release evidence. When the status here and the code disagree, the code and tests at the commit under review win; correct the row. The [2026-12-20 product audit](../reports/REPOSITORY_PRODUCT_AUDIT_2026-12-20.md) is dated evidence only. Do not present a route, a screen or a priority as proof that a feature is complete.
 
 ## Portfolio rule
 
@@ -204,7 +204,7 @@ The distribution of features by category, priority and phase is in [SSOT §7.4](
 
 ## Implementation status (2026-12-22)
 
-This section is the current per-feature status. It replaces the 2026-10-21 matrix as the first place to look ([`FEATURE_STATUS_2026-10-21.md`](../reports/FEATURE_STATUS_2026-10-21.md) stays as the dated record). It was read from the source at `58ab2c7d`: the web pages and the API calls they make, `apps/api/src/durability.ts`, `apps/api/src/parked.ts`, the route modules, `packages/domain/src` and the test files. Application code there is the same as at `dd1a8cb` apart from dependency versions; the last full local test run was at `dd1a8cb` ([TESTING](../quality/TESTING.md)).
+This section is the current per-feature status. It was read from the source at `58ab2c7d`: the web pages and the API calls they make, `apps/api/src/durability.ts`, `apps/api/src/parked.ts`, the route modules, `packages/domain/src` and the test files. Application code there is the same as at `dd1a8cb` apart from dependency versions; the last full local test run was at `dd1a8cb` ([TESTING](../quality/TESTING.md)).
 
 **How to read it.** A status describes the capability the feature's name promises, not its whole SSOT §9 contract, which is larger. *Parked* means the routes answer 404 in staging and production unless an admin turns the feature flag on (`parked.ts`). *Memory* means the data is lost when the API restarts.
 

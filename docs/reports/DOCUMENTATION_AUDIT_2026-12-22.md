@@ -68,7 +68,7 @@ Older conflicts that stay open for the owner: C-9 (rule numbers past BR-248), C-
 
 | Action | Files | Why |
 | --- | --- | --- |
-| Merged into [`DOCUMENTATION_REMEDIATION_2026-12-19.md`](DOCUMENTATION_REMEDIATION_2026-12-19.md) | `DOCUMENTATION_AUDIT_REPORT.md`, `FINAL_DOCUMENTATION_AUDIT.md`, `DOCUMENTATION_REMEDIATION_TRACKER.md`, `DOCUMENTATION_GAP_REGISTER.md`, `MARKDOWN_MIGRATION_REGISTER.md` (all from `docs/governance/`) | One audit described five times, with two extra registers competing with the live ones. Text kept; open rows mapped to their live owners |
+| Merged into `DOCUMENTATION_REMEDIATION_2026-12-19.md` | `DOCUMENTATION_AUDIT_REPORT.md`, `FINAL_DOCUMENTATION_AUDIT.md`, `DOCUMENTATION_REMEDIATION_TRACKER.md`, `DOCUMENTATION_GAP_REGISTER.md`, `MARKDOWN_MIGRATION_REGISTER.md` (all from `docs/governance/`) | One audit described five times, with two extra registers competing with the live ones. Text kept; open rows mapped to their live owners |
 | Kept: `mindmap/` and `architecture/` | Two frozen views of largely the same code | They overlap, but together they hold detail found nowhere else. Removing either is an owner decision |
 | Kept: `archive/target-blueprint/` | 40 files | Owner decision D1 (2026-12-15) |
 | Kept: `DOCUMENT_AUTHORITY.md`, `DOCUMENT_REGISTRY.md` | Unratified proposals | `scripts/documentation_integrity.py` reads both |
