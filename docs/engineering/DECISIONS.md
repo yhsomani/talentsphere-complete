@@ -415,7 +415,7 @@ On 2026-11-26 the owner delegated every open decision in this repository to Clau
 | `view_jobs`: the organization's jobs in any status, job templates | yes | yes | yes | yes | yes |
 | `manage_jobs`: create, edit, publish, close jobs; job and feedback templates | yes | yes | yes | no | no |
 | `review_candidates`: applicants, pipeline moves, feedback, interviews, talent pools, referrals, applicant notices | yes | yes | yes | yes | no |
-| `manage_organization`: add members, the employer's own metrics | yes | yes | no | no | no |
+| `manage_organization`: add and remove members, change their role, the employer's own metrics | yes | yes | no | no | no |
 
 - Platform admins keep their existing access. An unknown role gets nothing. A referrer still only needs to be employed at the organization (any role), and an assigned interviewer still only needs membership; the assignment is what grants panel access.
 - `GET /api/v1/organizations/mine` returns each organization's `permissions`, so the hiring page offers only actions the role allows.

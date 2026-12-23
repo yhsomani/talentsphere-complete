@@ -107,7 +107,9 @@ export type CoreOp =
   | { kind: 'user'; value: StoredUser; base?: StoredUser }
   | { kind: 'profile'; value: Profile }
   | { kind: 'organization'; value: StoredOrganization }
-  | { kind: 'membership'; value: StoredOrgMembership }
+  | { kind: 'membership'; value: StoredOrgMembership; base?: StoredOrgMembership }
+  /** Someone leaves an organization or is removed from it (GAP-303). */
+  | { kind: 'membershipDelete'; base: StoredOrgMembership }
   | { kind: 'skill'; value: Skill }
   | { kind: 'job'; value: Job; base?: Job }
   | { kind: 'application'; value: JobApplication; base?: JobApplication }
@@ -359,12 +361,29 @@ async function writeOp(db: Queryable, op: CoreOp): Promise<void> {
     }
     case 'membership': {
       const m = op.value;
+      if (op.base) {
+        // Never an upsert: it would bring back a membership that was removed.
+        const result = await db.query(
+          'UPDATE public.org_memberships SET role = $2 WHERE id = $1 AND role = $3',
+          [m.id, m.role, op.base.role]
+        );
+        assertGuardHeld(true, result);
+        return;
+      }
       await db.query(
         `INSERT INTO public.org_memberships (id, org_id, user_id, role, created_at)
          VALUES ($1, $2, $3, $4, $5)
          ON CONFLICT (id) DO UPDATE SET role = EXCLUDED.role`,
         [m.id, m.orgId, m.userId, m.role, m.createdAt]
       );
+      return;
+    }
+    case 'membershipDelete': {
+      const result = await db.query(
+        'DELETE FROM public.org_memberships WHERE id = $1 AND role = $2',
+        [op.base.id, op.base.role]
+      );
+      assertGuardHeld(true, result);
       return;
     }
     case 'skill': {
@@ -902,6 +921,7 @@ const WRITE_ORDER: Record<CoreOp['kind'], number> = {
   message: 9,
   threadRead: 9,
   // Deletes run last so an upsert in the same batch cannot re-reference them.
+  membershipDelete: 11,
   workHistoryDelete: 11,
   evidenceDelete: 11,
   referenceDelete: 11,

@@ -1,3 +1,5 @@
+import { DomainError } from './core.js';
+
 /**
  * Organization roles (plan TS-04, ADR-032; conflicts CF-14, CF-45). A member's
  * role in an organization decides what they may do there. Before this, any
@@ -16,7 +18,7 @@ export type OrgRole = (typeof ORG_ROLES)[number];
  * - `manage_jobs`: create, edit, publish and close jobs; manage job and feedback templates.
  * - `review_candidates`: see applicants and their data, move them through the
  *   pipeline, give feedback, run interviews, and use talent pools and referrals.
- * - `manage_organization`: add members and report the employer's own metrics.
+ * - `manage_organization`: add and remove members, change roles, and report the employer's own metrics.
  */
 export const ORG_ACTIONS = [
   'view_jobs',
@@ -51,4 +53,36 @@ export function canCreateOrganization(
   policy: OrganizationCreationPolicy
 ): boolean {
   return policy === 'self_serve' || roles.includes('platform_admin');
+}
+
+/**
+ * Who may end or change a membership (GAP-303). Those who manage the
+ * organization may, and any member may leave. The owner's membership stays:
+ * ownership cannot be passed on, so removing it would leave a company that
+ * nobody runs.
+ */
+export function assertMembershipChangeAllowed(change: {
+  kind: 'remove' | 'change_role';
+  /** Manages this organization (`manage_organization`), or is a platform admin. */
+  actorManages: boolean;
+  isSelf: boolean;
+  /** Undefined when the person is not a member. */
+  targetRole: string | undefined;
+}): void {
+  const leaving = change.kind === 'remove' && change.isSelf;
+  if (!change.actorManages && !leaving) {
+    throw new DomainError(
+      'FORBIDDEN',
+      'Only the owner or an admin of this company can change its members.'
+    );
+  }
+  if (change.targetRole === undefined) {
+    throw new DomainError('NOT_FOUND', 'That person is not a member of this company.');
+  }
+  if (change.targetRole === 'owner') {
+    throw new DomainError(
+      'FORBIDDEN',
+      'The owner of a company cannot be removed or given another role.'
+    );
+  }
 }

@@ -3,16 +3,20 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import {
   DomainError,
   ORG_ACTIONS,
+  assertMembershipChangeAllowed,
+  createAdminAuditLog,
   isPlatformAdmin,
   orgRoleAllows,
   type AuthPayload,
   type Job,
   type JobApplication,
   type OrgAction,
+  type Profile,
 } from '@talentsphere/domain';
 import {
   AddOrganizationMemberInputSchema,
   CreateOrganizationInputSchema,
+  UpdateOrganizationMemberInputSchema,
 } from '@talentsphere/contracts';
 import type { CoreOp, StoredOrganization, StoredOrgMembership } from './storage/index.js';
 
@@ -32,6 +36,7 @@ export interface OrganizationRouteDeps {
   jobsByOrgId: ReadonlyMap<string, Job[]>;
   applicationsByJobId: ReadonlyMap<string, JobApplication[]>;
   usersById: ReadonlyMap<string, unknown>;
+  profilesByUserId: ReadonlyMap<string, Profile>;
   persist: (...requested: CoreOp[]) => Promise<void>;
 }
 
@@ -52,6 +57,7 @@ export function registerOrganizationRoutes(
     jobsByOrgId,
     applicationsByJobId,
     usersById,
+    profilesByUserId,
     persist,
   } = deps;
 
@@ -186,6 +192,106 @@ export function registerOrganizationRoutes(
       await persist({ kind: 'membership', value: membership });
 
       return reply.status(201).send({ membership });
+    }
+  );
+
+  const requireOrganization = (id: string): StoredOrganization => {
+    const org = organizationsById.get(id);
+    if (!org) throw new DomainError('NOT_FOUND', `Organization with ID ${id} not found.`);
+    return org;
+  };
+  const membershipOf = (orgId: string, userId: string): StoredOrgMembership | undefined =>
+    (orgMembershipsByOrgId.get(orgId) || []).find((m) => m.userId === userId);
+
+  // Who belongs to the organization, for the people who manage it.
+  app.get(
+    '/api/v1/organizations/:id/members',
+    async (req: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
+      const session = extractUser(req);
+      const org = requireOrganization(req.params.id);
+      if (!canInOrg(session, org.id, 'manage_organization')) {
+        throw new DomainError(
+          'FORBIDDEN',
+          'Only the owner or an admin of this company can see its members.'
+        );
+      }
+      const members = (orgMembershipsByOrgId.get(org.id) || []).map((m) => ({
+        userId: m.userId,
+        fullName: profilesByUserId.get(m.userId)?.fullName,
+        role: m.role,
+        createdAt: m.createdAt,
+      }));
+      return reply.status(200).send({ members });
+    }
+  );
+
+  // A new role counts from the next request: every check reads the membership.
+  app.patch(
+    '/api/v1/organizations/:id/members/:userId',
+    async (
+      req: FastifyRequest<{ Params: { id: string; userId: string } }>,
+      reply: FastifyReply
+    ) => {
+      const session = extractUser(req);
+      const org = requireOrganization(req.params.id);
+      const membership = membershipOf(org.id, req.params.userId);
+      assertMembershipChangeAllowed({
+        kind: 'change_role',
+        actorManages: canInOrg(session, org.id, 'manage_organization'),
+        isSelf: req.params.userId === session.userId,
+        targetRole: membership?.role,
+      });
+      const { role } = UpdateOrganizationMemberInputSchema.parse(req.body ?? {});
+      const updated: StoredOrgMembership = { ...membership!, role };
+      if (role !== membership!.role) {
+        await persist(
+          { kind: 'membership', value: updated, base: membership },
+          {
+            kind: 'adminAudit',
+            value: createAdminAuditLog({
+              eventName: 'organization.member_role_changed',
+              actorId: session.userId,
+              targetId: updated.userId,
+              targetType: 'user',
+              metadata: { orgId: org.id, fromRole: membership!.role, toRole: role },
+            }),
+          }
+        );
+      }
+      return reply.status(200).send({ membership: updated });
+    }
+  );
+
+  // Ends a membership. The person's own account and applications stay as they are.
+  app.delete(
+    '/api/v1/organizations/:id/members/:userId',
+    async (
+      req: FastifyRequest<{ Params: { id: string; userId: string } }>,
+      reply: FastifyReply
+    ) => {
+      const session = extractUser(req);
+      const org = requireOrganization(req.params.id);
+      const membership = membershipOf(org.id, req.params.userId);
+      assertMembershipChangeAllowed({
+        kind: 'remove',
+        actorManages: canInOrg(session, org.id, 'manage_organization'),
+        isSelf: req.params.userId === session.userId,
+        targetRole: membership?.role,
+      });
+      await persist(
+        { kind: 'membershipDelete', base: membership! },
+        {
+          kind: 'adminAudit',
+          value: createAdminAuditLog({
+            eventName: 'organization.member_removed',
+            actorId: session.userId,
+            targetId: membership!.userId,
+            targetType: 'user',
+            metadata: { orgId: org.id, role: membership!.role },
+          }),
+        }
+      );
+      return reply.status(200).send({ message: 'The person is no longer a member.' });
     }
   );
 }

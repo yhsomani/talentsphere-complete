@@ -259,7 +259,7 @@ Usable in the web app:
 | F-24 Trust, Safety & Moderation | Report a job or a message, "My reports", appeals, the queue and decisions on `/moderation`, bans by two admins; durable | The API accepts actions that do nothing for that target, and an accepted appeal does not reopen a job (GAP-298); a pending ban proposal is in memory (GAP-305) |
 | F-26 Portfolio Showcase | Create and list projects with visibility; durable | Evidence cannot be attached from the web app |
 | F-34 Multi-Entity Backend Search | `GET /search` over people, jobs and more; the Network page uses it for people | No general search screen |
-| F-56 Organization & Institution Pages | Create a company (in a deployed system platform admins only), see its jobs; member roles are enforced; durable | Screens to add a member; any way to remove one or change a role (GAP-303) or to edit the company; a public page |
+| F-56 Organization & Institution Pages | Create a company (in a deployed system platform admins only), see its jobs; member roles are enforced; members can be added, removed and given another role through the API; durable | Screens for members; any way to edit the company; a public page |
 | F-60 Profile Views & Privacy Controls | Four visibility levels, enforced on the server | Profile views are not recorded |
 | F-67 Categories, Discovery & Comparison | Course list with a level filter | Categories and comparison |
 | F-80 Profile Enhancements | Headline, bio and location | Languages, education and other sections |
@@ -482,6 +482,7 @@ What each `GA` feature of [PRD §8](../product/PRD.md#approved-first-release-202
 | AC-F56-1 | In a deployed system with the default setting (`ORGANIZATION_CREATION` not set to `self_serve`), only a platform admin can create a company. The API tells others that the TalentSphere team sets companies up |
 | AC-F56-2 | A company and its first owner are created together |
 | AC-F56-3 | Only an owner, admin or platform admin can add a member. A member's role decides what they can do |
+| AC-F56-7 | The same people can remove a member or change the role, and a member can leave. Access ends or changes with the next request. The owner cannot be removed or demoted |
 | AC-F56-6 | The hiring page does not offer company set-up to a person whom the server will refuse (fails: GAP-318) |
 
 ### Talk and be told
@@ -536,7 +537,6 @@ No approved rule requires these, and none is true today.
 | The newest draft edit always wins | An older save that arrives late can replace it | GAP-267 |
 | A mistake in a published job can be corrected | Close the job and post it again | T-104 |
 | A hire is recorded only after the candidate accepts | The hiring team can choose "Mark hired" on an offer | Launch item 24 |
-| A person who leaves a company loses access to its applicants | Only suspending the whole account ends it | GAP-303 |
 | Every moderation decision has its stated effect | Some do nothing for some targets; the screen offers only those that work | GAP-298 |
 
 ### What `NEXT` features need first

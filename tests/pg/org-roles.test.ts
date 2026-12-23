@@ -36,7 +36,7 @@ const boot = () =>
 type Json = Record<string, any>;
 async function call(
   app: FastifyInstance,
-  method: 'GET' | 'POST' | 'PATCH',
+  method: 'GET' | 'POST' | 'PATCH' | 'DELETE',
   url: string,
   token?: string,
   payload?: unknown
@@ -147,5 +147,37 @@ describe('Organization roles persistence', () => {
     expect(
       Object.fromEntries(mine.data.organizations.map((o: Json) => [o.id, o.membershipRole]))
     ).toEqual({ [orgA]: 'recruiter', [orgB]: 'member' });
+
+    // GAP-303: a removal and a changed role survive a restart, with their audit rows.
+    tokens = { ownerA: await login('ownerA'), ownerB: await login('ownerB') };
+    const seat = (orgId: string) => `/api/v1/organizations/${orgId}/members/${ids.dana}`;
+    expect((await call(app, 'DELETE', seat(orgA), tokens.ownerA)).status).toBe(200);
+    expect(
+      (await call(app, 'PATCH', seat(orgB), tokens.ownerB, { role: 'recruiter' })).status
+    ).toBe(200);
+    await app.close();
+    app = await boot();
+    tokens = { dana: await login('dana') };
+    expect((await job(tokens.dana, orgA)).status).toBe(403);
+    expect((await job(tokens.dana, orgB)).status).toBe(201);
+
+    const db = new pg.Client({ connectionString: databaseUrl });
+    await db.connect();
+    try {
+      const audit = await db.query(
+        `SELECT event_name, metadata FROM public.admin_audit_logs
+          WHERE target_id = $1 ORDER BY event_name`,
+        [ids.dana]
+      );
+      expect(audit.rows).toEqual([
+        { event_name: 'organization.member_removed', metadata: { orgId: orgA, role: 'recruiter' } },
+        {
+          event_name: 'organization.member_role_changed',
+          metadata: { orgId: orgB, fromRole: 'member', toRole: 'recruiter' },
+        },
+      ]);
+    } finally {
+      await db.end();
+    }
   });
 });
