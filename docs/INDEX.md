@@ -120,13 +120,14 @@ Each report describes the repository on its date. A finding is current only if t
 
 | Report | Contents |
 | --- | --- |
+| [Consolidation of the documents, 2026-12-23](reports/DOCUMENTATION_CONSOLIDATION_2026-12-23.md) | What was kept, merged and removed, who checked it, what waits for the owner |
 | [Documentation audit, 2026-12-22](reports/DOCUMENTATION_AUDIT_2026-12-22.md) | Contradictions, merges, code against documents |
 | [Repository and product audit, 2026-12-20](reports/REPOSITORY_PRODUCT_AUDIT_2026-12-20.md) | Product, journeys, architecture, security, release blockers |
 | [Journey audit by hand, 2026-12-15](reports/MANUAL_JOURNEY_AUDIT_2026-12-15.md) | Sign-in, hiring and permission journeys in a browser |
 | [Engineering audit, 2026-12-02](reports/ENGINEERING_AUDIT_2026-12-02.md) | Route permissions and privacy findings (GAP-217 to GAP-224) |
 | [Specialist council, 2026-12-02](reports/SPECIALIST_COUNCIL_2026-12-02.md) | Erasure acceptance criteria, owner decisions D1 to D7 |
 
-The other 18 reports, up to 2026-12-19, were removed: [REMOVED_FILES](archive/REMOVED_FILES.md#14-consolidation-of-2026-12-23) says how to read them. The decision brief about the archive is [D1](reports/D1_ARCHIVE_DECISION_2026-12-15.md).
+The other 17 reports, up to 2026-12-19, were removed: [REMOVED_FILES](archive/REMOVED_FILES.md#14-consolidation-of-2026-12-23) says how to read them. The decision brief about the archive is [D1](reports/D1_ARCHIVE_DECISION_2026-12-15.md).
 
 ## History and unapproved proposals
 
