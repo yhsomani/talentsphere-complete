@@ -122,8 +122,6 @@ import {
   recordSkillSignals,
   projectSkillProfile,
   type SkillSignal,
-  createSkillRelationship,
-  traverseSkillGraph,
   Job,
   JobApplication,
   createJobPosting,
@@ -239,8 +237,6 @@ import {
   PasswordResetRequestInputSchema,
   PasswordResetConfirmInputSchema,
   UpdateProfileInputSchema,
-  CreateSkillInputSchema,
-  CreateSkillRelationshipInputSchema,
   CreateJobInputSchema,
   UpdateJobStatusInputSchema,
   SubmitApplicationInputSchema,
@@ -1628,85 +1624,6 @@ export async function buildApp(
     skillsBySlug.set(s.slug, s);
   }
 
-  // Skills Taxonomy Endpoints (F-84, BR-141..147)
-  app.get('/api/v1/skills', async () => {
-    return { skills: Array.from(skillsById.values()) };
-  });
-
-  app.post('/api/v1/skills', async (req: FastifyRequest, reply: FastifyReply) => {
-    const session = extractUser(req);
-    if (!isPlatformAdmin(session.roles)) {
-      throw new DomainError(
-        'UNAUTHORIZED',
-        'Skills taxonomy is curated by Platform Admin only (BR-141).'
-      );
-    }
-
-    const input = CreateSkillInputSchema.parse(req.body);
-    if (skillsBySlug.has(input.slug)) {
-      throw new DomainError('CONFLICT', `Skill with slug "${input.slug}" already exists.`);
-    }
-
-    const now = new Date().toISOString();
-    const skill: Skill = {
-      id: crypto.randomUUID(),
-      slug: input.slug,
-      name: input.name,
-      category: input.category,
-      description: input.description,
-      createdAt: now,
-      updatedAt: now,
-    };
-
-    await persist({ kind: 'skill', value: skill });
-
-    return reply.status(201).send({ skill });
-  });
-
-  app.post('/api/v1/skills/relationships', async (req: FastifyRequest, reply: FastifyReply) => {
-    const session = extractUser(req);
-    if (!isPlatformAdmin(session.roles)) {
-      throw new DomainError(
-        'UNAUTHORIZED',
-        'Only Platform Admins may define skill relationships (BR-141).'
-      );
-    }
-
-    const input = CreateSkillRelationshipInputSchema.parse(req.body);
-    if (!skillsById.has(input.sourceSkillId)) {
-      throw new DomainError('NOT_FOUND', `Source skill ${input.sourceSkillId} not found.`);
-    }
-    if (!skillsById.has(input.targetSkillId)) {
-      throw new DomainError('NOT_FOUND', `Target skill ${input.targetSkillId} not found.`);
-    }
-
-    const relationship = createSkillRelationship(skillRelationships, {
-      sourceSkillId: input.sourceSkillId,
-      targetSkillId: input.targetSkillId,
-      relationshipType: input.relationshipType,
-      weight: input.weight,
-    });
-
-    await storage.skillRelationships.insert(relationship);
-    skillRelationships.push(relationship);
-
-    return reply.status(201).send({ relationship });
-  });
-
-  app.get(
-    '/api/v1/skills/:id/graph',
-    async (req: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
-      const { id } = req.params;
-      const skill = skillsById.get(id);
-      if (!skill) {
-        throw new DomainError('NOT_FOUND', `Skill with ID ${id} not found.`);
-      }
-
-      const graph = traverseSkillGraph(skill, skillsById, skillRelationships, 5);
-      return reply.status(200).send({ graph });
-    }
-  );
-
   // Organization, Job & Application Repositories (F-04, F-05, F-06)
   const organizationsById = new Map<string, StoredOrganization>();
   const organizationsBySlug = new Map<string, StoredOrganization>();
@@ -1874,6 +1791,9 @@ export async function buildApp(
     jobsById,
     profilesByUserId,
     skillsById,
+    skillsBySlug,
+    skillRelationships,
+    persist,
     evidenceById,
     skillProfileOf: (subjectId) => skillProfileOf(subjectId),
   });
