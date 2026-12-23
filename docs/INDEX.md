@@ -7,6 +7,7 @@ Start here. Every document is listed once, with the question it answers. Links a
 | I want to… | Read |
 | --- | --- |
 | set up and run the project | [README](../README.md) |
+| help a teammate start with Claude Code here | [ONBOARDING](../ONBOARDING.md) |
 | know what the product is, what is in the first release and what comes next | [PRD](product/PRD.md) |
 | know what is built and which rules the code must follow | [ARCHITECTURE](ARCHITECTURE.md) |
 | know if a feature is built, and when it is good enough | [Feature status](registries/FEATURE_REGISTRY.md#implementation-status-2026-12-22) and [acceptance criteria](registries/FEATURE_REGISTRY.md#first-release-acceptance-criteria-21-features) |
@@ -142,7 +143,7 @@ None of this is current. Open one only when something points to it.
 
 ## Layout
 
-Project documents live under `docs/`. These stay outside because a tool reads them from a fixed path: `README.md`, `AGENTS.md` and its nested copies, `CLAUDE.md`, `GEMINI.md`, the files in `.github/`, `.cursor/`, `.claude/` and `.agents/`, and the runbooks in `deploy/oracle/`.
+Project documents live under `docs/`. These stay outside because a tool reads them from a fixed path: `README.md`, `ONBOARDING.md` (where `/team-onboarding` writes it), `AGENTS.md` and its nested copies, `CLAUDE.md`, `GEMINI.md`, the files in `.github/`, `.cursor/`, `.claude/` and `.agents/`, and the runbooks in `deploy/oracle/`.
 
 - Documents keep their names and paths. Applied migrations, tests and the review workflows cite them.
 - Add to an existing document first. A new one needs its own purpose and a line in this index in the same change; `scripts/documentation_integrity.py` checks that.
