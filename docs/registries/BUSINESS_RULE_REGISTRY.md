@@ -294,7 +294,7 @@ Some rules say the same thing under two numbers: BR-15 and BR-039; BR-16 and BR-
 
 ## State machines of the first release
 
-Read from the code on 2026-12-23. When this table and the code differ, that is a fault to record, not a new rule. Wider diagrams of the intended product are in [SSOT §10.10](../SSOT.md); they use some other names (`under_review`, `interview`, `offer`).
+Read from the code on 2026-12-23. When this table and the code differ, that is a fault to record, not a new rule. Older documents use other names for some states of an application (`under_review`, `interview`, `offer`) and of a job (`scheduled`, `rejected_by_moderation`). Those are not states of the product.
 
 **Job** (`ALLOWED_JOB_TRANSITIONS` in `packages/domain/src/jobs.ts`)
 
@@ -308,7 +308,7 @@ Read from the code on 2026-12-23. When this table and the code differ, that is a
 | `closed` | `archived` |
 | `archived` | None |
 
-No screen asks for an approval: a member who may manage jobs publishes a draft directly. Closing a job leaves its open applications as they are and tells nobody (GAP-306).
+A job needs no approval before it is published in the first release (decided 2026-12-23): a member who may manage jobs publishes a draft directly, and a bad job is handled afterwards by a report (F-17). The two approval states exist in the code and no screen uses them. Closing a job leaves its open applications as they are and tells nobody (GAP-306).
 
 **Application** (`ALLOWED_APPLICATION_TRANSITIONS` in `core.ts`; who may move it: `transitionApplicationState` in `applications.ts`)
 
@@ -366,7 +366,7 @@ Business-rule changes must:
 | Topic | Place |
 | --- | --- |
 | Journeys J-01 to J-28 | [JOURNEY_REGISTRY](../experience/JOURNEY_REGISTRY.md) |
-| Workflows WF-01 to WF-66, integrity traces WIT-001 to WIT-025, and state machines of the intended product | [SSOT §10](../SSOT.md) |
+| Workflows WF-01 to WF-66, integrity traces WIT-001 to WIT-025, the credential states, and rules for every state machine | [SSOT §10](../SSOT.md#10-journeys-workflows-state-machines--business-rules) |
 | Which rules a feature uses | The feature contracts in [SSOT §9](../SSOT.md) and the [acceptance criteria](FEATURE_REGISTRY.md#first-release-acceptance-criteria-21-features). Where a contract gives a number another meaning, the text in this file decides |
 
 Numbers have two digits from BR-01 to BR-35 and three after that ([GOVERNANCE §9](../governance/GOVERNANCE.md#9-decisions-about-documentation)).

@@ -198,9 +198,12 @@ This file owns the canonical 173-feature identities, names and dependency refere
 | F-172 | Advanced Compensation Intelligence | Analytics | 4 | Ph8 | F-86, F-98, F-109 |
 | F-173 | Company-to-Skills Mapping | Intelligence | 3 | Ph4 | F-84, F-04 |
 
-### 6.4 Distribution Summary
+### 6.4 Notes on the register
 
-The distribution of features by category, priority and phase is in [SSOT §7.4](../SSOT.md#74-distribution-summary).
+- **Phase** is an old planning label, not a release order; [SSOT §23.1](../SSOT.md#231-phases-010) lists the titles.
+- F-144 to F-173 were once numbered F-121 to F-150. Very old text may use those numbers.
+- F-115 needs F-45 only if proctoring is wanted. The two depend on each other (GAP-273).
+- F-154 and F-168 predict interviews and hires. SSOT Amendment E keeps such predictions out of the product until a governance, fairness and legal review, and SSOT §15.10.2 forbids predicting performance. The owner has not said whether the two are limited to describing past results.
 
 ## Implementation status (2026-12-22)
 
@@ -242,7 +245,7 @@ Usable in the web app:
 | --- | --- | --- |
 | F-01 Authentication & Session | Email and password, httpOnly cookie, sign-out, password change and emailed reset | OAuth, sign-up email check, MFA (GAP-013) |
 | F-04 Job Marketplace | Browse, filter, match, apply | Saved searches and alerts have no screen (F-32) |
-| F-05 Post Job Studio | Create, publish, pause, close | No way to edit a job, also not a draft; no templates or scheduled publishing (BR-11, conflict C-25) |
+| F-05 Post Job Studio | Create, publish, pause, close | No way to edit a job, also not a draft; no templates or scheduled publishing (BR-11; not planned) |
 | F-06 ATS / Candidate Pipeline | Stage moves to offer and hire, audited | Interview scheduling and scorecards have no screen (GAP-051) |
 | F-07 Learning Management System | Courses, enrolment, lessons, progress, certificates; durable | No authoring screen; quizzes are not graded |
 | F-08 Challenges Arena | List, timed session, submit; durable | Submitted code is never run: score 0, evidence marked `executed: false` (issue #49) |
@@ -576,7 +579,7 @@ Read each provider's current terms before building. This table is from November 
 
 ## Detailed feature contracts (moved)
 
-The detailed records for the highest-leverage features (F-01, F-12, F-84 and others) are canonical in [`SSOT.md`](../SSOT.md), §9. The copy that was here was out of date in one place: it described the privacy-preserving proof as a zero-knowledge-style proof, which SSOT corrects (a hash commitment is not zero-knowledge). Only the inventory and the contract template below remain in this file.
+The detailed records for the highest-leverage features (F-01, F-12, F-84 and others) are in [SSOT §9](../SSOT.md#9-detailed-feature-specifications). The copy that was here was out of date in one place: it described the privacy-preserving proof as a zero-knowledge-style proof, which SSOT corrects (a hash commitment is not zero-knowledge). Only the inventory and the contract template below remain in this file.
 
 ## Required contract for every feature
 

@@ -23,6 +23,7 @@ SOURCES = {
     "journeys": "docs/experience/JOURNEY_REGISTRY.md",
     "gaps": "docs/governance/GAP_REGISTER.md",
     "closed_work": "docs/history/CLOSED_WORK.md",
+    "ssot_history": "docs/history/consolidated-2026-12/SSOT_MOVED_SECTIONS.md",
 }
 EXPECTED_COUNTS = {
     "features": 173, "business_rules": 248, "journeys": 28,
@@ -203,11 +204,11 @@ def audit(root: Path, strict_graph: bool = False) -> dict[str, Any]:
             docs["journeys"], "### 16.1 Complete Journey Register", "### Built today:"
         ), "J")
         ssot_gaps = table_ids(section(
-            docs["ssot"], "### 24.1 Resolved Gaps", "### 24.3 Schema Gaps"
+            docs["ssot_history"], "### 24.1 Resolved Gaps", "### 24.3 Schema Gaps"
         ), "GAP")
         ssot_adrs = table_ids(section(
-            docs["ssot"], "### 12.12 Architecture decisions — Refined",
-            "### 12.13 Aura Design System"
+            docs["decisions"], "## Early decisions, ADR-001 to ADR-013",
+            "## ADR-015"
         ), "ADR")
         architecture_adrs_all = table_ids(section(
             docs["decisions"], "## Early decisions, ADR-001 to ADR-013",

@@ -54,7 +54,6 @@ What a finished row still named as open, and where it is tracked now. A line wit
 | --- | --- | --- |
 | T-007 | Restore the foreign key on application drafts that migration 00056 dropped; check the data first | Here (R3, migration) |
 | T-015 | Count at least 10 people in employer and instructor review averages before `FEATURE_REPUTATION` is turned on | Here |
-| T-021 | SSOT Amendment A.3 still names Supabase Queues; TPD-06 kept the PostgreSQL queue | C-5, owner |
 | T-023 | An organization owner without the recruiter role cannot create a job | CF-16 |
 | T-024 | Stop signals for long worker handlers | Here; with the import work (T-030) |
 | T-025 | A job that removes uploaded files nobody uses | Here |

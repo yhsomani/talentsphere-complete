@@ -18,8 +18,11 @@ Which document owns each identifier, how many exist, and where two series share 
 | `BR-*` | [BUSINESS_RULE_REGISTRY](../registries/BUSINESS_RULE_REGISTRY.md) | 248 rows: `BR-01` to `BR-35`, then `BR-036` to `BR-248` | The first 35 are written with two digits; cite them that way |
 | `MIG-*` | [BUSINESS_RULE_REGISTRY](../registries/BUSINESS_RULE_REGISTRY.md) | 8 rows: `MIG-01` to `MIG-08` | Not part of the 248 |
 | `J-*` | [JOURNEY_REGISTRY](../experience/JOURNEY_REGISTRY.md) | 28 rows: `J-01` to `J-28` | A row does not prove that the journey is built |
-| `SSOT ADR-*` | [SSOT](../SSOT.md) §12.12 | 13 rows: `ADR-001` to `ADR-013` | Early intent decisions |
+| `SSOT ADR-*` | [DECISIONS](../engineering/DECISIONS.md#early-decisions-adr-001-to-adr-013) | 13 rows: `ADR-001` to `ADR-013` | Early intent decisions |
 | `ARCHITECTURE ADR-*` | [DECISIONS](../engineering/DECISIONS.md#early-decisions-adr-001-to-adr-013) | 11 rows: `ADR-001` to `ADR-011` | Early as-built decisions, closed series |
+| `WF-*`, `WIT-*` | [SSOT §10](../SSOT.md#10-journeys-workflows-state-machines--business-rules) | 66 and 25 rows | Workflows and their integrity traces |
+| `OD-*` (two digits) | [SSOT §24.5](../SSOT.md#245-complete-od-register-od-01od-53) | 53 rows: `OD-01` to `OD-53` | Open decisions of the first plan |
+| `SCI-*`, `CON-*`, `HDN-*`, `PROD-*`, `DOR-*`, `D-*`, `ARCH-*` | [History copy](../history/consolidated-2026-12/SSOT_MOVED_SECTIONS.md#from-ssotmd-id-lists-2026-12-23) | Closed series | Early targets. Kept so that a citation can be read |
 | `ADR-*` from 015 | [DECISIONS](../engineering/DECISIONS.md) | `ADR-015` to `ADR-052` | The next free number is `ADR-053`; 014 is unassigned |
 | `TPD-*` | [DECISIONS](../engineering/DECISIONS.md#product-decisions-tpd-01-to-tpd-11) | 11 rows: `TPD-01` to `TPD-11` | Closed series; new decisions are ADRs |
 | `GAP-*` | [GAP_REGISTER](GAP_REGISTER.md) and, once closed, [CLOSED_WORK](../history/CLOSED_WORK.md#1-closed-gaps) | See section 4 | |
@@ -28,11 +31,11 @@ Which document owns each identifier, how many exist, and where two series share 
 | `C-*` | [GAP_REGISTER §4](GAP_REGISTER.md#4-open-conflicts) and [CLOSED_WORK §4](../history/CLOSED_WORK.md#4-settled-document-conflicts) | 26 rows: `C-1` to `C-27`, without `C-19` | Conflicts between documents. Older classes C1 to C7 are written without a hyphen |
 | `CF-*` | Open rows in GAP_REGISTER §4. All of 01 to 30 are in the [2026-10-23 register](../history/consolidated-2026-12/system-model/03-conflicts-conditions-audit.md), 31 to 45 in the [route record](../history/consolidated-2026-12/system-model/06-route-authorization.md) | `CF-01` to `CF-45`, without 08 and 09 | Conflicts between code and documents |
 
-Proposed blueprint numbers (`CAP-*`, `FEAT-*`, `BR-T*`, `INV-T*`, `ADR-T*`, `SM-*`, `OPEN-*`, `REVW-*`, `OD-*`, `DEC-*`) belong to documents that were never approved. Do not match them to the series above.
+Proposed blueprint numbers (`CAP-*`, `FEAT-*`, `BR-T*`, `INV-T*`, `ADR-T*`, `SM-*`, `OPEN-*`, `REVW-*`, `OD-<module>-*`, `DEC-*`) belong to documents that were never approved. Do not match them to the series above.
 
 ## 3. ADR numbers used twice
 
-`ADR-001` to `ADR-011` exist in both early series with different meanings. For example, `SSOT ADR-001` is about Supabase Auth and `ARCHITECTURE ADR-001` is about the Fastify modular monolith. `ADR-012` and `ADR-013` exist only in SSOT. Always write the source name for these numbers.
+`ADR-001` to `ADR-011` exist in both early series with different meanings. For example, `SSOT ADR-001` is about Supabase Auth and `ARCHITECTURE ADR-001` is about the Fastify modular monolith. `ADR-012` and `ADR-013` exist only in the SSOT series. Always write the source name for these numbers.
 
 ## 4. GAP numbers used twice
 
@@ -41,7 +44,7 @@ Proposed blueprint numbers (`CAP-*`, `FEAT-*`, `BR-T*`, `INV-T*`, `ADR-T*`, `SM-
 | `SSOT GAP-*` | `GAP-001` through `GAP-038` | 38 |
 | `GAP_REGISTER GAP-*` | `GAP-001`–`GAP-014`, `GAP-020`–`GAP-030`, `GAP-040`–`GAP-046`, `GAP-050`–`GAP-055`, `GAP-060`–`GAP-067`, `GAP-070`–`GAP-072`, `GAP-080`–`GAP-085`, `GAP-090`–`GAP-091`, `GAP-100`–`GAP-104`, `GAP-110`–`GAP-113`, `GAP-200`–`GAP-319` | 186 |
 
-There are 25 exact numeric overlaps: `GAP-001` to `GAP-014` and `GAP-020` to `GAP-030`. Only SSOT has `GAP-015` to `GAP-019` and `GAP-031` to `GAP-038`. Outside SSOT, a bare `GAP-nnn` means the register; the SSOT series is written `SSOT GAP-nnn`.
+There are 25 exact numeric overlaps: `GAP-001` to `GAP-014` and `GAP-020` to `GAP-030`. The SSOT series is closed; its rows are in the [history copy](../history/consolidated-2026-12/SSOT_MOVED_SECTIONS.md#from-ssotmd-id-lists-2026-12-23). Only it has `GAP-015` to `GAP-019` and `GAP-031` to `GAP-038`. Outside SSOT, a bare `GAP-nnn` means the register; the SSOT series is written `SSOT GAP-nnn`.
 
 ## 5. Feature dependencies
 

@@ -31,7 +31,6 @@ class DocumentationIntegrityTests(unittest.TestCase):
         self.assertIn("apps/web/src/App.tsx", ssot)
         self.assertIn("apps/api/src/server.ts", ssot)
         self.assertIn("Per-feature implementation status is not recorded in this file", ssot)
-        self.assertIn("This diagram describes intended product scope", ssot)
 
     def test_indexed_repository_has_no_structural_errors(self):
         with tempfile.TemporaryDirectory() as directory:

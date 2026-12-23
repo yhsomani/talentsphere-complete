@@ -199,7 +199,7 @@ One list for everything that must be true before real people use the product. It
 
 If an existing database with data in it is used, rehearse migration 00043 first (T-003, "Rehearsing migration 00043" below). The code runner (T-013) and Stripe (ADR-027) are not needed for this scope.
 
-SSOT §22.6 and §23.3 also ask for an outside penetration test, load at twice the expected use, and five green staging deployments in a row. Nobody has approved or dropped them. The owner decides whether they apply to a pilot.
+The early go-live gates (former SSOT §22.6 and §23.3, now in the [history copy](../history/consolidated-2026-12/SSOT_MOVED_SECTIONS.md#from-ssotmd-id-lists-2026-12-23)) also ask for an outside penetration test, load at twice the expected use, and five green staging deployments in a row. Nobody has approved or dropped them. The owner decides whether they apply to a pilot.
 
 ### Main ruleset
 

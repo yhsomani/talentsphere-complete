@@ -20,13 +20,11 @@ implementation; it is not a live API or production acceptance result.
 - Who may call a route: the Access column of the [index](#complete-static-endpoint-index). The rules behind it are in [org-roles.ts](../../packages/domain/src/org-roles.ts) and [SECURITY](../quality/SECURITY.md).
 - Persistence: [database reference](DATABASE.md). A route header is not a whole-feature durability guarantee.
 
-The former service, integration, queue, realtime and media target registers are
-canonical in [SSOT section 13](../SSOT.md#13-api-event-integration-queue-realtime--media-contracts).
-This removes duplicated specifications without changing intent. Those targets
-include OpenAPI 3.1, cursor pagination, general mutation idempotency, circuit
-breakers, heavy workers and realtime; these are not universal implemented contracts.
-The former BYO-key integration row remains a target: encrypted key storage exists,
-but provider execution does not. Heavy-queue technology selection remains open.
+Some early targets are not built, or only in places: an OpenAPI 3.1 document, cursor
+pagination everywhere, an idempotency key on every write, circuit breakers and
+realtime. The old lists of planned service contracts are explained in
+[SSOT section 13](../SSOT.md#13-api-event-integration-queue-realtime--media-contracts).
+A user's own AI key can be stored encrypted, but no provider call uses it.
 
 ## Transport, validation and errors
 

@@ -39,6 +39,12 @@ Canonical user journeys are J-01 through J-28. These are target journeys, not a 
 | J-27 | Hiring Manager: Define → Assess → Hire → Track | P-S | Post-hire outcome recorded |
 | J-28 | Skills Analyst: Analyze → Recommend → Measure | P-T | Learning program impact reported |
 
+Three points in this register are open, and the owner decides:
+
+- J-11 ends with a sync of the profile, but BR-30 says that the browser extension never sends anything. One of them must change.
+- The personas of J-15 and J-27 differ from [SSOT §5.5](../SSOT.md#55-personas), and "ML" (J-12), "New user" (J-17), "Any verified user" (J-24) and "Student" (J-25) are not personas there.
+- Only J-02 and J-26 are described step by step.
+
 ### Built today: every journey except J-02 (checked against the code, 2026-12-09 and 2026-12-10)
 
 The register above is the target. This table records what the code supports for every journey except J-02, which has its own table below. "Not found" means a search of `apps/`, `packages/` and `supabase/migrations` found no route, table or screen for it, not that a design exists elsewhere.

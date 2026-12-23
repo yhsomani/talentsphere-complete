@@ -24,7 +24,7 @@ One document owns each subject. The others link to it.
 | Document | Owns |
 | --- | --- |
 | [product/PRD.md](product/PRD.md) | Product summary, the approved first release, the roadmap, parked features |
-| [SSOT.md](SSOT.md) | The long-term intent: purpose, users, modules, feature contracts, target design. Large: search for the ID or heading |
+| [SSOT.md](SSOT.md) | The long-term intent: purpose, users, modules, feature contracts, target design. Search for the ID or heading |
 | [registries/FEATURE_REGISTRY.md](registries/FEATURE_REGISTRY.md) | Features F-01 to F-173: identity, dependencies, status, acceptance criteria |
 | [registries/BUSINESS_RULE_REGISTRY.md](registries/BUSINESS_RULE_REGISTRY.md) | Rules BR-01 to BR-248, which of them the first release leaves out, and the state tables read from the code |
 | [experience/JOURNEY_REGISTRY.md](experience/JOURNEY_REGISTRY.md) | User journeys J-01 to J-28 and the steps that are built |
