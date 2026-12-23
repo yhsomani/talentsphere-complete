@@ -136,6 +136,7 @@ const CreateOrganization: React.FC<{ onCreated: () => Promise<void> }> = ({ onCr
       <form onSubmit={submit} data-testid="org-form" className="formcol" noValidate>
         <Input
           id="org-name"
+          maxLength={100}
           label="Company name"
           required
           autoComplete="organization"
@@ -315,6 +316,7 @@ const JobForm: React.FC<{
         <fieldset disabled={draftId !== null}>
           <Input
             id="job-title"
+            maxLength={150}
             label="Job title"
             required
             value={title}
@@ -324,6 +326,7 @@ const JobForm: React.FC<{
           />
           <Input
             id="job-location"
+            maxLength={100}
             label="Location"
             required
             hint="A city, a region, or “Remote”."

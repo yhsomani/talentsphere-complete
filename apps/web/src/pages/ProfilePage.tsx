@@ -239,6 +239,7 @@ export const ProfilePage: React.FC = () => {
             <form onSubmit={save} data-testid="profile-form" className="formcol" noValidate>
               <Input
                 id="profile-name"
+                maxLength={120}
                 label="Full name"
                 required
                 autoComplete="name"
