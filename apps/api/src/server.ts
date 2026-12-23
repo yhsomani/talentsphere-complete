@@ -2464,6 +2464,7 @@ export async function buildApp(
     resumeExportsById,
     resumeExportsByResumeId,
     profilesByUserId,
+    evidenceBySubjectId,
   });
 
   // Professional Networking Repositories & Endpoints (F-09)

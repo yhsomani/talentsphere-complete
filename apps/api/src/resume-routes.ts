@@ -13,6 +13,7 @@ import {
   softDeleteResumeExport,
   updateResumeEntity,
   type AuthPayload,
+  type Evidence,
   type Resume,
   type ResumeExport,
 } from '@talentsphere/domain';
@@ -36,7 +37,8 @@ export interface ResumeRouteDeps {
   resumesByUserId: Map<string, Resume[]>;
   resumeExportsById: Map<string, ResumeExport>;
   resumeExportsByResumeId: Map<string, ResumeExport[]>;
-  profilesByUserId: ReadonlyMap<string, { fullName?: string }>;
+  profilesByUserId: ReadonlyMap<string, { id: string; fullName?: string }>;
+  evidenceBySubjectId: ReadonlyMap<string, Evidence[]>;
 }
 
 export function registerResumeRoutes(app: FastifyInstance, deps: ResumeRouteDeps): void {
@@ -49,6 +51,7 @@ export function registerResumeRoutes(app: FastifyInstance, deps: ResumeRouteDeps
     resumeExportsById,
     resumeExportsByResumeId,
     profilesByUserId,
+    evidenceBySubjectId,
   } = deps;
   const guard = new RecordWriteGuard();
 
@@ -151,7 +154,12 @@ export function registerResumeRoutes(app: FastifyInstance, deps: ResumeRouteDeps
       const input = ExportResumeInputSchema.parse(req.body || {});
       const profile = profilesByUserId.get(session.userId);
 
-      const exportItem = createResumeExport(resume, input.format, profile?.fullName);
+      const exportItem = createResumeExport(
+        resume,
+        input.format,
+        profile?.fullName,
+        profile ? evidenceBySubjectId.get(profile.id) : undefined
+      );
       await storage.resumes.saveExport(exportItem);
       resumeExportsById.set(exportItem.id, exportItem);
 

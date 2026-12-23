@@ -138,6 +138,34 @@ describe('Resume Builder & Export Engine Integration (F-13, BR-26)', () => {
   });
 
   it('generates append-only resume exports with SHA-256 integrity hash (BR-26)', async () => {
+    // Evidence that nobody has checked, and somebody else's.
+    const addEvidence = async (token: string, title: string) =>
+      (
+        await app.inject({
+          method: 'POST',
+          url: '/api/v1/evidence',
+          headers: { authorization: `Bearer ${token}` },
+          payload: {
+            type: 'project',
+            title,
+            description: 'Built and shipped.',
+            source: 'https://example.com/repo',
+            provenance: 'github_repository',
+            recencyDate: '2026-05-15',
+          },
+        })
+      ).json().evidence.id as string;
+    const evidenceIds = [
+      await addEvidence(aliceToken, 'Queue rewrite'),
+      await addEvidence(charlieToken, 'Work of Charlie'),
+    ];
+    await app.inject({
+      method: 'PATCH',
+      url: `/api/v1/resumes/${resumeId}`,
+      headers: { authorization: `Bearer ${aliceToken}` },
+      payload: { evidenceIds },
+    });
+
     // 1. Export in Markdown
     const exportRes = await app.inject({
       method: 'POST',
@@ -155,7 +183,11 @@ describe('Resume Builder & Export Engine Integration (F-13, BR-26)', () => {
     expect(body.export.sha256Hash).toHaveLength(64);
     expect(body.export.status).toBe('active');
     expect(body.export.renderedContent).toContain('# Alice Architect');
-    expect(body.export.renderedContent).toContain('Verified Credential ID');
+    // GAP-319: an export never calls something verified that nobody checked.
+    expect(body.export.renderedContent).toContain(
+      '- Queue rewrite (added by the candidate, not verified)'
+    );
+    expect(body.export.renderedContent).not.toContain('Work of Charlie');
 
     exportId = body.export.id;
 
@@ -171,6 +203,9 @@ describe('Resume Builder & Export Engine Integration (F-13, BR-26)', () => {
     expect(jsonExportRes.statusCode).toBe(201);
     expect(jsonExportRes.json().export.format).toBe('json');
     expect(jsonExportRes.json().export.sha256Hash).toHaveLength(64);
+    expect(JSON.parse(jsonExportRes.json().export.renderedContent).evidence).toEqual([
+      { title: 'Queue rewrite', verified: false },
+    ]);
 
     // 3. List exports -> 2 active exports
     const listExportsRes = await app.inject({

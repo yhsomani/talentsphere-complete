@@ -73,7 +73,7 @@ describe('Resume Builder Domain (F-13, BR-26)', () => {
   });
 
   describe('renderResumeToMarkdown', () => {
-    it('renders structured markdown with linked verified evidence', () => {
+    it('renders structured markdown and says which evidence is verified (GAP-319)', () => {
       const resume = createResumeEntity(userId, {
         title: 'Engineering CV',
         headline: 'Senior Cloud Engineer',
@@ -100,10 +100,16 @@ describe('Resume Builder Domain (F-13, BR-26)', () => {
             endDate: '2020-05-30',
           },
         ],
-        evidenceIds: ['ev-001', 'ev-002'],
+        evidenceIds: ['ev-001', 'ev-002', 'ev-003', 'ev-004', 'ev-gone'],
       });
 
-      const md = renderResumeToMarkdown(resume, 'Alex Morgan');
+      const md = renderResumeToMarkdown(resume, 'Alex Morgan', [
+        { id: 'ev-001', title: 'Cloud certificate', status: 'verified' },
+        { id: 'ev-002', title: 'Billing service', status: 'pending' },
+        { id: 'ev-003', title: 'Withdrawn award', status: 'revoked' },
+        { id: 'ev-004', title: 'Contested project', status: 'disputed' },
+        { id: 'ev-other', title: 'Not on this résumé', status: 'verified' },
+      ]);
 
       expect(md).toContain('# Alex Morgan');
       expect(md).toContain('**Senior Cloud Engineer**');
@@ -113,9 +119,16 @@ describe('Resume Builder Domain (F-13, BR-26)', () => {
       expect(md).toContain('### Staff Engineer at HyperScale (2022-01-01 - Present)');
       expect(md).toContain('- Scaled event streaming architecture');
       expect(md).toContain('### B.S. Computer Science — MIT');
-      expect(md).toContain('## Verified Evidence & Credentials');
-      expect(md).toContain('Verified Credential ID: ev-001');
-      expect(md).toContain('Verified Credential ID: ev-002');
+      expect(md).toContain('## Evidence on TalentSphere');
+      expect(md).toContain('- Cloud certificate (verified)');
+      expect(md).toContain('- Billing service (added by the candidate, not verified)');
+      expect(md).toContain('- Contested project (added by the candidate, not verified)');
+      expect(md).not.toMatch(/Withdrawn award|Not on this résumé|ev-/);
+    });
+
+    it('leaves the evidence section out when none of it can be shown', () => {
+      const resume = createResumeEntity(userId, { title: 'CV', evidenceIds: ['ev-gone'] });
+      expect(renderResumeToMarkdown(resume)).not.toContain('Evidence');
     });
   });
 
@@ -143,6 +156,16 @@ describe('Resume Builder Domain (F-13, BR-26)', () => {
       expect(htmlExport.sha256Hash).toHaveLength(64);
       expect(htmlExport.status).toBe('active');
       expect(htmlExport.renderedContent).toContain('<!DOCTYPE html>');
+    });
+
+    it('writes text into the HTML export as text, never as markup', () => {
+      const resume = createResumeEntity(userId, {
+        title: '</title><script>alert(1)</script>',
+        summary: 'Cut latency to <10 ms & kept it <img src=x onerror=alert(2)>',
+      });
+      const { renderedContent } = createResumeExport(resume, 'html', 'Alex <b>Morgan</b>');
+      expect(renderedContent).not.toMatch(/<script|<img|<b>/);
+      expect(renderedContent).toContain('&lt;10 ms &amp; kept it');
     });
 
     it('soft-deletes resume export preserving historical audit artifact (BR-26)', () => {

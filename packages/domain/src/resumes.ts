@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
-import { DomainError } from './core.js';
+import { DomainError, type Evidence } from './core.js';
+import { escapeHtml } from './input-security.js';
 
 export type ResumeTemplate = 'modern' | 'minimal' | 'executive' | 'technical';
 export type ResumeFormat = 'json' | 'markdown' | 'html' | 'pdf';
@@ -120,10 +121,33 @@ export function updateResumeEntity(existing: Resume, patch: Partial<Resume>): Re
   };
 }
 
+/** The owner's own evidence, as far as an export needs it. */
+export type ResumeEvidence = Pick<Evidence, 'id' | 'title' | 'status'>;
+
+/**
+ * The linked evidence an export may name, and whether somebody checked it. An
+ * id that is not the owner's evidence, and evidence that was withdrawn or has
+ * expired, is left out (GAP-319).
+ */
+function evidenceForExport(
+  resume: Resume,
+  ownEvidence: ReadonlyArray<ResumeEvidence>
+): Array<{ title: string; verified: boolean }> {
+  return resume.evidenceIds.flatMap((id) => {
+    const evidence = ownEvidence.find((e) => e.id === id);
+    if (!evidence || evidence.status === 'revoked' || evidence.status === 'expired') return [];
+    return [{ title: evidence.title, verified: evidence.status === 'verified' }];
+  });
+}
+
 /**
  * Renders a resume to canonical markdown format.
  */
-export function renderResumeToMarkdown(resume: Resume, candidateName?: string): string {
+export function renderResumeToMarkdown(
+  resume: Resume,
+  candidateName?: string,
+  ownEvidence: ReadonlyArray<ResumeEvidence> = []
+): string {
   const lines: string[] = [];
 
   const name = candidateName || 'Candidate Profile';
@@ -182,13 +206,11 @@ export function renderResumeToMarkdown(resume: Resume, candidateName?: string): 
     }
   }
 
-  if (resume.evidenceIds.length > 0) {
-    lines.push('## Verified Evidence & Credentials');
-    lines.push(
-      `This resume links ${resume.evidenceIds.length} verified TalentSphere graph credentials.`
-    );
-    for (const evId of resume.evidenceIds) {
-      lines.push(`- Verified Credential ID: ${evId}`);
+  const evidence = evidenceForExport(resume, ownEvidence);
+  if (evidence.length > 0) {
+    lines.push('## Evidence on TalentSphere');
+    for (const { title, verified } of evidence) {
+      lines.push(`- ${title} (${verified ? 'verified' : 'added by the candidate, not verified'})`);
     }
     lines.push('');
   }
@@ -202,7 +224,8 @@ export function renderResumeToMarkdown(resume: Resume, candidateName?: string): 
 export function createResumeExport(
   resume: Resume,
   format: ResumeFormat,
-  candidateName?: string
+  candidateName?: string,
+  ownEvidence: ReadonlyArray<ResumeEvidence> = []
 ): ResumeExport {
   let content = '';
 
@@ -211,16 +234,17 @@ export function createResumeExport(
       {
         candidateName: candidateName || 'Candidate',
         resume,
+        evidence: evidenceForExport(resume, ownEvidence),
         exportedAt: new Date().toISOString(),
       },
       null,
       2
     );
   } else if (format === 'markdown') {
-    content = renderResumeToMarkdown(resume, candidateName);
+    content = renderResumeToMarkdown(resume, candidateName, ownEvidence);
   } else if (format === 'html' || format === 'pdf') {
-    const md = renderResumeToMarkdown(resume, candidateName);
-    content = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${resume.title}</title><style>body{font-family:system-ui,sans-serif;line-height:1.5;max-width:800px;margin:2rem auto;padding:0 1rem;}</style></head><body><pre>${md}</pre></body></html>`;
+    const md = renderResumeToMarkdown(resume, candidateName, ownEvidence);
+    content = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeHtml(resume.title)}</title><style>body{font-family:system-ui,sans-serif;line-height:1.5;max-width:800px;margin:2rem auto;padding:0 1rem;}</style></head><body><pre>${escapeHtml(md)}</pre></body></html>`;
   }
 
   const sha256Hash = crypto.createHash('sha256').update(content, 'utf8').digest('hex');
