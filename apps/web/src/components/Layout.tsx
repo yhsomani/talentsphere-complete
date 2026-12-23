@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
-import { describePwaCapability, usePwaCapability } from '../pwa.js';
 import { apiJson } from '../lib/api.js';
 import { NOTIFICATIONS_EVENT } from '../lib/notifications.js';
 import { useSession } from '../lib/SessionContext.js';
@@ -91,7 +90,6 @@ export const Layout: React.FC = () => {
   const session = useSession();
   const online = useOnline();
   const reconnected = useReconnected(online);
-  const pwa = describePwaCapability(usePwaCapability());
   const [menuOpen, setMenuOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -397,15 +395,6 @@ export const Layout: React.FC = () => {
             </a>
           )}
         </nav>
-        {/* Measured, not claimed (pwa.ts). */}
-        <span className="foot__state" data-testid="pwa-status" title={pwa.detail}>
-          <span
-            aria-hidden="true"
-            className={`foot__dot foot__dot--${pwa.tone}`}
-            data-testid={`pwa-status-tone-${pwa.tone}`}
-          />
-          App {pwa.label.toLowerCase()}
-        </span>
       </footer>
 
       {signedIn && !restricted && (

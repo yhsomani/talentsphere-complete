@@ -1,6 +1,6 @@
 # TalentSphere experience: screens, states and design
 
-> **Status.** Describes the web app as built, read from `apps/web/src` and `packages/ui/src/tokens.ts` at `d26e015c` on 2026-12-22, after the frontend was replaced ([ADR-050](../engineering/DECISIONS.md#adr-050--replace-the-web-frontend-with-a-new-design-built-from-the-product-requirements)) and restyled ([ADR-052](../engineering/DECISIONS.md#adr-052--restyle-the-web-app-from-the-owners-reference-design)). It is a read of the source, not a test result. Anything required but not built says so.
+> **Status.** Describes the web app as built, read from `apps/web/src` and `packages/ui/src/tokens.ts` at `d26e015c` on 2026-12-22, after the frontend was replaced ([ADR-050](../engineering/DECISIONS.md#adr-050--replace-the-web-frontend-with-a-new-design-built-from-the-product-requirements)) and restyled ([ADR-052](../engineering/DECISIONS.md#adr-052--restyle-the-web-app-from-the-owners-reference-design)); §1 to §4 were updated for [ADR-053](../engineering/DECISIONS.md#adr-053--one-sheet-for-each-page-and-nothing-that-only-decorates) on 2026-12-23. It is a read of the source, not a test result. Anything required but not built says so.
 >
 > **This document owns** routes, navigation, screen states, design and wording. Journeys are in [JOURNEY_REGISTRY.md](JOURNEY_REGISTRY.md), what is in the release is in [PRD §8](../product/PRD.md#approved-first-release-2026-12-22), API errors are in [API_CONTRACTS.md](../engineering/API_CONTRACTS.md), and how the web app is built is in [ARCHITECTURE.md](../ARCHITECTURE.md) §15.
 
@@ -32,11 +32,14 @@ How far a claim is confirmed is shown by a drawn mark and by words, never by col
 ## 2. Core rules
 
 - Motion only answers something the person did. A page does not animate when it opens. The only repeating motion is the spinner on a busy button.
-- There are two layers: the warm page and soft white cards on it. Records in a card are separated by a hairline, not put in cards of their own. Only things to pick from (tiles) are. A choice, a message or the proof side of a claim is set back into its card with a tint.
+- There are two layers: the warm page and one soft white sheet on it. Sections that follow each other share the sheet, with a hairline where they meet, and so do the records in a section. Only things to pick from (tiles) and applicants on the board are cards of their own. A choice, a message or the proof side of a claim is set back into the sheet with a tint.
+- Nothing that lies flat on the page has a shadow. A shadow means that something is in front of the page: a menu, the tab bar, the current page in the navigation pill.
+- A line under a page title or a heading says something the title does not. If it would only repeat it, it is left out.
+- A picture comes before its numbers. The numbers stand under it in the size of text.
 - A region has one primary button. On the hiring board only applicants waiting for a first review have one.
 - Amber comes in small amounts: the main action, progress, the chart and the selected option. No large area is solid amber.
 - A link inside a sentence is underlined. A record's name, a link beside a heading and a quiet button are not, until they are pointed at.
-- Small facts about a record (place, type, date) are chips with an icon that says what kind of fact it is (`Meta.tsx`).
+- Small facts about a record (place, type, date) are plain text after an icon that says what kind of fact it is (`Meta.tsx`).
 - Nothing is invented: no numbers, charts, people, photos or quotes. An account without a photo shows its initials. A chart is drawn only from numbers the API returned, the labelled example aside, and every number in it is also in text beside it.
 
 ## 3. Design Tokens
@@ -64,7 +67,7 @@ Green is not used. In this product "confirmed" is ink and a tick, not a traffic 
 
 ### Type
 
-One family, Urbanist (variable weight, SIL Open Font License, served from `apps/web/public/fonts`). Page titles and figures are large and light; labels are small and heavier. Body text is 15.5px, secondary text 14px, small facts 12.5px, page titles up to 30px and figures 34px. The landing headline goes up to 64px. Field text stays at 16px or more below 1024px, because phones zoom into smaller fields. Line length is capped for reading.
+One family, Urbanist (variable weight, SIL Open Font License, served from `apps/web/public/fonts`). Page titles and figures are large and light; labels are small and heavier. Body text is 15.5px, secondary text and small facts 14px, statuses and hints 12.5px, page titles and figures up to 34px. The landing headline goes up to 64px. Field text stays at 16px or more below 1024px, because phones zoom into smaller fields. Line length is capped for reading.
 
 ### Space, shape, layers and motion
 
@@ -80,7 +83,7 @@ A component stays with its page until a second real use.
 
 | File in `apps/web/src/components/ui` | What it holds |
 | --- | --- |
-| `Page.tsx` | Page frame and heading (with an optional quiet line above it), sections, rows and fact lists |
+| `Page.tsx` | Page frame and heading, sections, rows and fact lists. `Facts` with `under` holds the numbers behind a picture |
 | `Button.tsx` | Buttons and links that look like buttons, with a busy state |
 | `Field.tsx` | Label, control, hint and error, tied together for screen readers |
 | `Feedback.tsx` | Notices, loading, empty and failed-to-load states. `Notice` with `takeFocus` moves focus to the message |
@@ -89,7 +92,7 @@ A component stays with its page until a second real use.
 | `Proof.tsx` | `Claim`, `ProofMark` and the words for each level |
 | `Status.tsx` | One word per application or job status, the same on both sides. An offer is flagged in yellow because it waits on the candidate |
 | `Stages.tsx` | `StageTrack`, one application's journey, and `StageCounts`, how many applicants stand at each stage, with a line for each (in proportion when a stage holds more than 30) |
-| `Meta.tsx` | Small facts under a record, each a chip with its icon |
+| `Meta.tsx` | Small facts under a record, each after its icon |
 | `Avatar.tsx` | Initials in a circle for a person, a rounded square for a company; always beside the name and hidden from screen readers |
 | `Icons.tsx` | The icons used by navigation, controls and small facts; none is decorative |
 
@@ -110,13 +113,14 @@ Styles are plain CSS in `apps/web/src/styles`: `tokens.css` (values), `base.css`
 
 | Screen | Layout |
 | --- | --- |
-| Dashboard | A narrow column with the next step: the first open step is open and carries the button, the rest stay in a short list. Beside it one card with the figures and the picture that matters to the role: the career record for a candidate, applicants by stage for a hiring team. Recent applications or open jobs follow |
+| Dashboard | A narrow column with the next step: the first open step is open and carries the button, the rest stay in a short list. When every step is done, what is waiting now takes the place of the list. Beside it one sheet with the picture that matters to the role and its numbers under it: the career record for a candidate, applicants by stage for a hiring team. Recent applications or open jobs follow. The page is headed with the person's name |
 | Work history | The career record, then a claim card for each role. The proof sits beside the claim from 768px and below it on narrower screens |
 | Applicants for a job | From 1200px a board with a column for each active stage. Below that the stages follow one another, with their cards side by side from 640px, and empty ones are left out. The proof is always below the claim. Hired and closed applicants are a list behind a filter. An application's note and evidence open in a dialog |
 | Jobs | From 1024px the filters stay beside the list; below that they sit above it |
 | Applications | One row per application: company and dates, what the status means with the named stages, and what can be done |
 | Messages | From 1024px a list of conversations beside the open one; below that, one at a time. Switching clears the last conversation and its draft at once. Their messages are on the left, yours on the right |
-| Landing | The promise, then one card where the steps that prove a role change the example record |
+| Landing | The promise, then the example record at the full width of the page, directly on it, with the steps that prove a role above it. Choosing a step changes the record. From 900px the steps stand side by side; below that only the chosen one is open. One sheet follows: looking for work, hiring, and what “verified” means |
+| Pricing | One sheet with the two readers side by side from 768px |
 | Sign-in, sign-up | The form; from 1024px the example record beside it |
 | Courses, challenges, projects | Tiles. Records to be read or compared (jobs, applications, notifications) stay in rows |
 | Forms | From 1024px short fields share a line; long text and buttons take the whole width |
@@ -146,7 +150,7 @@ Release follows PRD §8. "Outside" means that the feature has no release decisio
 | `/evidence` | `EvidencePage` | Signed in | "Work history": roles and their proof | GA (F-94) |
 | `/resumes` | `ResumesPage` | Signed in | Create, edit and upload résumés | GA (F-13) |
 | `/profile` | `ProfilePage` | Signed in; a restricted account sees sign-in, export and delete only | Profile, skills, credentials, password, export, delete | GA (F-12, F-15, F-84) |
-| `/settings` | `SettingsPage` | Signed in | Who can see and reach this person | GA (F-15, F-60) |
+| `/settings` | `SettingsPage` | Signed in | Who can see and reach this person; whether the app can be installed and opens offline in this browser | GA (F-15, F-60) |
 | `/messages`, `/messages/:id` | `MessagesPage`, `ConversationPage` | Signed in; participants only | Applicant and hiring team talk | GA (F-10) |
 | `/notifications` | `NotificationsPage` | Signed in | In-app notices | GA (F-14) |
 | `/hiring` | `HiringPage` | Signed in; other accounts see a notice | Company set-up, job posts and their status | GA (F-05, F-56) |

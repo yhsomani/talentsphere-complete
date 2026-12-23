@@ -326,21 +326,6 @@
 .foot nav a:hover {
   text-decoration: underline;
 }
-.foot__state {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.foot__dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  border: 2px solid var(--line-control);
-}
-.foot__dot--active {
-  background: var(--ink-strong);
-  border-color: var(--ink-strong);
-}
 .shell--work .foot {
   margin-bottom: calc(var(--tabs-height) + env(safe-area-inset-bottom));
 }

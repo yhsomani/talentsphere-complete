@@ -301,7 +301,7 @@ export const ResumesPage: React.FC = () => {
   };
 
   return (
-    <Page title="Resumes" lead="Build a resume here, or keep a file you already have.">
+    <Page title="Resumes">
       <Section title="Your resumes" headingId="resume-list-heading" split first>
         {loadError && <LoadError message={loadError} onRetry={load} />}
         {!loadError && resumes === null && <Loading label="Loading your resumes…" rows={1} />}

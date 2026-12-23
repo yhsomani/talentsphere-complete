@@ -20,30 +20,18 @@ test.describe('TalentSphere Web Shell & UI Experience (E-09, E-10, F-01, F-16)',
     const heading = page.locator('h1');
     await expect(heading).toHaveText('Work history that employers can check.');
 
-    // 3. PWA status must report MEASURED capability, not a hard-coded claim.
-    //    A web app manifest is declared, so the app is installable; it is not
-    //    running installed, so it must NOT claim to be active/installed.
+    // 3. A web app manifest is declared, so the app is installable.
     const manifestResponse = await page.request.get('/manifest.webmanifest');
     expect(manifestResponse.status()).toBe(200);
     const manifest = await manifestResponse.json();
     expect(manifest.display).toBe('standalone');
     expect(manifest.icons.length).toBeGreaterThan(0);
 
-    const pwaBadge = page.getByTestId('pwa-status');
-    await expect(pwaBadge).toBeVisible();
-    await expect(pwaBadge).toHaveText('App installable');
-    await expect(page.getByTestId('pwa-status-tone-pending')).toBeAttached();
-
-    // The offline shell (GAP-065) is a real worker; the badge's detail must
-    // match whether it controls the page right now.
+    // The offline shell (GAP-065) is a real worker.
     expect((await page.request.get('/sw.js')).status()).toBe(200);
     await expect
       .poll(() => page.evaluate(() => navigator.serviceWorker?.controller != null))
       .toBe(true);
-    await expect(pwaBadge).toHaveAttribute(
-      'title',
-      'This app can be installed, and it opens offline'
-    );
 
     // 4. Who it is for, and what "verified" means — no unbacked claims
     await expect(page.locator('h2', { hasText: 'Looking for work' })).toBeVisible();
@@ -52,6 +40,18 @@ test.describe('TalentSphere Web Shell & UI Experience (E-09, E-10, F-01, F-16)',
     for (const claim of ['SOC2', 'GDPR & CCPA Compliant', 'DKIM', 'proctored', 'cryptograph']) {
       await expect(page.getByText(claim, { exact: false })).toHaveCount(0);
     }
+  });
+
+  test('settings say what this browser measured about the app, not a fixed claim', async ({
+    page,
+    request,
+  }) => {
+    await useSession(page, await registerAccount(request, 'pwa-state'));
+    await page.goto('/settings');
+    // Installable from the manifest, not running installed, and offline once the worker controls it.
+    await expect(page.getByTestId('pwa-status')).toHaveText(
+      'This app can be installed, and it opens offline.'
+    );
   });
 
   test('guards the dashboard and displays career cockpit after real sign-in', async ({
@@ -84,7 +84,7 @@ test.describe('TalentSphere Web Shell & UI Experience (E-09, E-10, F-01, F-16)',
     await expect(page).toHaveURL(/.*dashboard/);
 
     // The dashboard is about THIS account: its name, its real numbers.
-    await expect(page.locator('h1')).toHaveText('Welcome back, UI Dashboard Candidate');
+    await expect(page.locator('h1')).toHaveText('UI Dashboard Candidate');
     await expect(page.getByTestId('figure-active-applications')).toHaveText('0');
     await expect(page.getByTestId('figure-verified-roles')).toHaveText('0 of 0');
     await expect(page.getByTestId('figure-references')).toHaveText('0');
@@ -133,7 +133,7 @@ test.describe('TalentSphere Web Shell & UI Experience (E-09, E-10, F-01, F-16)',
     await page.getByTestId('login-password').fill(password);
     await page.getByTestId('login-submit').click();
     await expect(page).toHaveURL(/.*dashboard/);
-    await expect(page.locator('h1')).toHaveText('Welcome back, UI Login Candidate');
+    await expect(page.locator('h1')).toHaveText('UI Login Candidate');
 
     // The session is the API's httpOnly cookie, never a token page script can
     // read or a client-fabricated demo token (ADR-019).

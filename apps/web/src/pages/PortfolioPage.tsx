@@ -131,10 +131,7 @@ export const PortfolioPage: React.FC = () => {
   };
 
   return (
-    <Page
-      title="Portfolio"
-      lead="Show the work you have done. Each project can link to a live demo or a repository."
-    >
+    <Page title="Portfolio" lead="Each project can link to a live demo or a repository.">
       <div className="beside">
         <section aria-labelledby="portfolio-list-heading">
           <h2 id="portfolio-list-heading" className="sr-only">

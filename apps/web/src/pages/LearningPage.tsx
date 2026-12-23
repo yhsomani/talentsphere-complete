@@ -99,7 +99,7 @@ export const LearningPage: React.FC = () => {
   const filtered = Boolean(term || level);
 
   return (
-    <Page title="Learning" lead="Courses that build the skills employers ask for.">
+    <Page title="Learning">
       <div role="search" className="inset filters filters--two">
         <Input
           id="learning-search"
