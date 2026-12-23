@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import { buildApp } from '../../apps/api/src/server.js';
 import { MemoryAccountMetadataStore } from '../../apps/api/src/storage/account-store.js';
@@ -11,7 +11,30 @@ import { MemoryAccountMetadataStore } from '../../apps/api/src/storage/account-s
 describe('Two settings saves at the same moment', () => {
   let app: FastifyInstance;
   let token: string;
+  let sam: { token: string; id: string };
 
+  const register = async (name: string): Promise<{ token: string; id: string }> => {
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/v1/auth/register',
+      payload: {
+        email: `${name}@settings-turn.example`,
+        password: 'Password123!Secure',
+        fullName: `${name} Settings`,
+        role: 'candidate',
+      },
+    });
+    return { token: res.json().token, id: res.json().user.id };
+  };
+  const askToConnect = async (recipientId: string) => {
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/v1/connections/request',
+      headers: { authorization: `Bearer ${sam.token}` },
+      payload: { recipientId },
+    });
+    expect(res.statusCode).toBe(201);
+  };
   const call = async (method: 'GET' | 'PATCH', payload?: object) => {
     const res = await app.inject({
       method,
@@ -24,22 +47,11 @@ describe('Two settings saves at the same moment', () => {
 
   beforeAll(async () => {
     app = await buildApp({ NODE_ENV: 'test', PORT: '0' });
-    const res = await app.inject({
-      method: 'POST',
-      url: '/api/v1/auth/register',
-      payload: {
-        email: 'sam@settings-turn.example',
-        password: 'Password123!Secure',
-        fullName: 'Sam Settings',
-        role: 'candidate',
-      },
-    });
-    token = res.json().token;
+    sam = await register('sam');
+    token = sam.token;
   });
-  afterAll(async () => {
-    vi.restoreAllMocks();
-    await app.close();
-  });
+  afterEach(() => void vi.restoreAllMocks());
+  afterAll(() => app.close());
 
   it('keeps both changes', async () => {
     // A database takes a moment to answer; memory does not.
@@ -63,5 +75,34 @@ describe('Two settings saves at the same moment', () => {
       allowDirectMessages: 'none',
       allowConnectionRequests: false,
     });
+  });
+
+  it.each([
+    ['lee', 'opening the settings for the first time', false, () => call('GET')],
+    ['kim', 'somebody asks to connect', true, (userId: string) => askToConnect(userId)],
+  ])('keeps a change %s saves while %s', async (name, _when, savedBefore, read) => {
+    const person = await register(name);
+    token = person.token;
+    if (savedBefore) await call('PATCH', { allowDirectMessages: 'everyone' });
+    // The first read is slow, so the change is saved before that read ends.
+    const store = MemoryAccountMetadataStore.prototype;
+    const getSettings = store.getSettings;
+    let reads = 0;
+    vi.spyOn(store, 'getSettings').mockImplementation(async function (
+      this: MemoryAccountMetadataStore,
+      userId
+    ) {
+      const found = await getSettings.call(this, userId);
+      await new Promise((resolve) => setTimeout(resolve, reads++ === 0 ? 60 : 1));
+      return found;
+    });
+
+    const reading = read(person.id);
+    await vi.waitFor(() => expect(reads).toBe(1), { interval: 1 });
+    const saved = await call('PATCH', { allowDirectMessages: 'none' });
+    await reading;
+
+    expect(saved.status).toBe(200);
+    expect((await call('GET')).settings.allowDirectMessages).toBe('none');
   });
 });

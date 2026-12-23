@@ -2494,16 +2494,20 @@ export async function buildApp(
   // Privacy checks (consent, block list, inbox, activity) read the durable row
   // every time and refresh the cache: another replica may have just changed
   // the setting, and a stale "true" would keep sharing after a withdrawal.
-  const readSettings = async (userId: string): Promise<UserSettings | undefined> => {
-    const stored = (await storage.accountMetadata.getSettings(userId)) ?? undefined;
-    if (stored) userSettingsByUserId.set(userId, stored);
-    else userSettingsByUserId.delete(userId);
-    return stored;
-  };
+  // Reads take their turn with the saves: one that ends after a save would put
+  // the older settings back in memory.
+  const settingsTurn = createTurns();
+  const readSettings = (userId: string): Promise<UserSettings | undefined> =>
+    settingsTurn(userId, async () => {
+      const stored = (await storage.accountMetadata.getSettings(userId)) ?? undefined;
+      if (stored) userSettingsByUserId.set(userId, stored);
+      else userSettingsByUserId.delete(userId);
+      return stored;
+    });
 
   // The owner's own settings (GET/PATCH /settings, export): creates and saves
   // defaults on first use.
-  const accountSettings = async (userId: string): Promise<UserSettings> => {
+  const loadSettings = async (userId: string): Promise<UserSettings> => {
     const cached = userSettingsByUserId.get(userId);
     if (cached) return cached;
     const previous = await storage.accountMetadata.getSettings(userId);
@@ -2512,6 +2516,7 @@ export async function buildApp(
     userSettingsByUserId.set(userId, settings);
     return settings;
   };
+  const accountSettings = (userId: string) => settingsTurn(userId, () => loadSettings(userId));
 
   // 1. Get current user settings (creates defaults if not yet initialized)
   app.get('/api/v1/settings', async (req: FastifyRequest, reply: FastifyReply) => {
@@ -2524,14 +2529,13 @@ export async function buildApp(
   });
 
   // 2. Update user settings
-  const settingsTurn = createTurns();
   app.patch('/api/v1/settings', async (req: FastifyRequest, reply: FastifyReply) => {
     const session = extractUser(req);
     const input = UpdateUserSettingsInputSchema.parse(req.body);
 
     // In turn: a save writes the whole record.
     const updated = await settingsTurn(session.userId, async () => {
-      const current = await accountSettings(session.userId);
+      const current = await loadSettings(session.userId);
       const next = updateUserSettings(current, input);
       if (storage.mode === 'pg' && next.byoAiKey && !env.BYO_AI_KEY_ENCRYPTION_KEY) {
         throw new DomainError(
