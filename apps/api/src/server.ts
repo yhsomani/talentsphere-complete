@@ -1733,6 +1733,7 @@ export async function buildApp(
     jobsByOrgId,
     applicationsByJobId,
     usersById,
+    profilesByUserId,
     persist,
   });
 
@@ -4763,6 +4764,10 @@ export async function buildApp(
         replaceOrAppend(orgMembershipsByOrgId, op.value.orgId, op.value);
         replaceOrAppend(orgMembershipsByUserId, op.value.userId, op.value);
         return;
+      case 'membershipDelete':
+        removeFrom(orgMembershipsByOrgId, op.base.orgId, op.base.id);
+        removeFrom(orgMembershipsByUserId, op.base.userId, op.base.id);
+        return;
       case 'skill':
         skillsById.set(op.value.id, op.value);
         skillsBySlug.set(op.value.slug, op.value);
@@ -4997,6 +5002,11 @@ export async function buildApp(
     switch (op.kind) {
       case 'user':
         return `user:${op.value.id}`;
+      case 'membership':
+        // By person and company, so adding someone twice at once is refused too.
+        return `membership:${op.value.orgId}:${op.value.userId}`;
+      case 'membershipDelete':
+        return `membership:${op.base.orgId}:${op.base.userId}`;
       case 'job':
         return `job:${op.value.id}`;
       case 'application':
@@ -5047,6 +5057,10 @@ export async function buildApp(
     switch (op.kind) {
       case 'user':
         return usersById.get(op.value.id);
+      case 'membership':
+        return orgMembershipsByOrgId.get(op.value.orgId)?.find((m) => m.id === op.value.id);
+      case 'membershipDelete':
+        return orgMembershipsByOrgId.get(op.base.orgId)?.find((m) => m.id === op.base.id);
       case 'job':
         return jobsById.get(op.value.id);
       case 'application':

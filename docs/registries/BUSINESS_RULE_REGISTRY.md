@@ -343,7 +343,7 @@ They come from an unapproved product draft that has since been removed, and are 
 | J-02 | An offer always reaches the notification list, whatever the settings (GAP-317) |
 | F-94 | At most two referees from one company for one role |
 | F-94 | A request to an employer or a referee never asks about salary, health, family, age or a protected attribute |
-| F-56, J-04 | A company always has at least one active owner. The last one cannot be removed or demoted, and hands the company over before deleting their account (GAP-303, GAP-313) |
+| F-56, J-04 | A company always has at least one active owner. The last one cannot be removed or demoted, and hands the company over before deleting their account (GAP-313; the API already refuses to remove or demote the owner) |
 | F-17 | A person is told when an admin acts on their account, unless a legal or safety reason is recorded |
 | F-01 | Support and security messages never ask for a password or a code |
 | All | Evidence, applying, messages, privacy controls and export stay free and equal for every candidate |

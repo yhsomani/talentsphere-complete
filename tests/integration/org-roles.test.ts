@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import { buildApp } from '../../apps/api/src/server.js';
+import { createSessionToken } from '../../packages/domain/src/index.js';
 
 // The member's organization role decides what they may do (TS-04, ADR-032;
 // conflicts CF-14, CF-45). Before this, any membership allowed everything.
@@ -13,7 +14,7 @@ describe('Organization roles (TS-04)', () => {
   let applicationId: string;
 
   const call = async (
-    method: 'GET' | 'POST' | 'PATCH',
+    method: 'GET' | 'POST' | 'PATCH' | 'DELETE',
     url: string,
     who: string,
     payload?: unknown
@@ -238,5 +239,124 @@ describe('Organization roles (TS-04)', () => {
       role: 'member',
     });
     expect(byAdmin.status).toBe(201);
+  });
+
+  // GAP-303: nobody could be removed from a company or given another role.
+  describe('removing a member and changing a role (GAP-303)', () => {
+    const memberUrl = (who: string) => `/api/v1/organizations/${orgId}/members/${userIds[who]}`;
+    const add = async (who: string, role: string) => {
+      await register(who, 'recruiter');
+      const res = await call('POST', `/api/v1/organizations/${orgId}/members`, 'owner', {
+        userId: userIds[who],
+        role,
+      });
+      expect(res.status).toBe(201);
+    };
+    const applicants = async (who: string) =>
+      (await call('GET', `/api/v1/jobs/${jobId}/applications`, who)).status;
+
+    it('ends access to applicants and jobs at once, with the same session', async () => {
+      await add('departing', 'recruiter');
+      expect(await applicants('departing')).toBe(200);
+      expect((await call('DELETE', memberUrl('departing'), 'owner')).status).toBe(200);
+      expect(await applicants('departing')).toBe(403);
+      expect((await call('GET', `/api/v1/organizations/${orgId}/jobs`, 'departing')).status).toBe(
+        403
+      );
+      expect((await newJob('departing')).status).toBe(403);
+      expect(
+        (await call('GET', '/api/v1/organizations/mine', 'departing')).body.organizations
+      ).toEqual([]);
+      // Removing again finds nobody, and the person can be added again.
+      expect((await call('DELETE', memberUrl('departing'), 'owner')).status).toBe(404);
+      const again = await call('POST', `/api/v1/organizations/${orgId}/members`, 'owner', {
+        userId: userIds.departing,
+        role: 'member',
+      });
+      expect(again.status).toBe(201);
+    });
+
+    it('applies a changed role at once', async () => {
+      await add('changing', 'recruiter');
+      const res = await call('PATCH', memberUrl('changing'), 'admin', { role: 'member' });
+      expect(res.status).toBe(200);
+      expect(res.body.membership.role).toBe('member');
+      expect(await applicants('changing')).toBe(403);
+      expect((await call('PATCH', memberUrl('changing'), 'admin', { role: 'owner' })).status).toBe(
+        400
+      );
+    });
+
+    it('lets only owners, admins and platform admins do it', async () => {
+      await add('target', 'member');
+      await register('outsider', 'recruiter');
+      for (const who of ['recruiter', 'hiring_manager', 'member', 'outsider']) {
+        expect((await call('DELETE', memberUrl('target'), who)).status).toBe(403);
+        expect((await call('PATCH', memberUrl('target'), who, { role: 'admin' })).status).toBe(403);
+        expect((await call('GET', `/api/v1/organizations/${orgId}/members`, who)).status).toBe(403);
+      }
+      // Nobody raises their own role either.
+      expect(
+        (await call('PATCH', memberUrl('recruiter'), 'recruiter', { role: 'admin' })).status
+      ).toBe(403);
+      tokens.staff = createSessionToken(
+        '00000000-0000-4000-a000-0000000000f1',
+        'staff@staff.invalid',
+        ['platform_admin'],
+        3600
+      );
+      expect((await call('DELETE', memberUrl('target'), 'staff')).status).toBe(200);
+    });
+
+    it('never removes or demotes the owner', async () => {
+      for (const who of ['admin', 'owner', 'staff']) {
+        expect((await call('DELETE', memberUrl('owner'), who)).status).toBe(403);
+        expect((await call('PATCH', memberUrl('owner'), who, { role: 'member' })).status).toBe(403);
+      }
+    });
+
+    it('never brings a removed member back through a role change at the same moment', async () => {
+      await add('racing', 'recruiter');
+      const results = await Promise.all([
+        call('DELETE', memberUrl('racing'), 'owner'),
+        call('PATCH', memberUrl('racing'), 'admin', { role: 'admin' }),
+        call('DELETE', memberUrl('racing'), 'admin'),
+      ]);
+      expect(results.filter((r) => r.status === 200)).toHaveLength(1);
+      expect(await applicants('racing')).toBe(403);
+    });
+
+    it('lets a member leave', async () => {
+      await add('quitting', 'hiring_manager');
+      expect((await call('DELETE', memberUrl('quitting'), 'quitting')).status).toBe(200);
+      expect(await applicants('quitting')).toBe(403);
+    });
+
+    it('lists the members with their roles for those who manage them', async () => {
+      const { status, body } = await call('GET', `/api/v1/organizations/${orgId}/members`, 'admin');
+      expect(status).toBe(200);
+      expect(body.members).toContainEqual(
+        expect.objectContaining({ userId: userIds.owner, role: 'owner', fullName: 'owner' })
+      );
+      expect(JSON.stringify(body)).not.toContain('@roles.example');
+    });
+
+    it('records who removed whom', async () => {
+      const { body } = await call(
+        'GET',
+        '/api/v1/admin/audit-logs?eventName=organization.member_removed&limit=100',
+        'staff'
+      );
+      const removed = body.logs.filter(
+        (l: { eventName: string }) => l.eventName === 'organization.member_removed'
+      );
+      expect(removed).toContainEqual(
+        expect.objectContaining({
+          actorId: userIds.owner,
+          targetId: userIds.departing,
+          metadata: { orgId, role: 'recruiter' },
+        })
+      );
+    });
   });
 });

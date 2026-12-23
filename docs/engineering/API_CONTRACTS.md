@@ -248,7 +248,7 @@ all downstream state survives restart. Some `E` routes also write durable rows.
 Three Stripe paths have conditional disabled-mode registrations and enabled-mode
 implementations; they are listed once.
 
-Measured on 2026-12-22: 300 registrations and 297 different routes, of which 180 are `P`, 12 are `S` and 105 are `E`. 121 routes are parked (`apps/api/src/parked.ts`: 17 `P`, 1 `S`, 103 `E`) and answer 404 when deployed unless their flag is on.
+Measured on 2026-12-23: 303 registrations and 300 different routes, of which 183 are `P`, 12 are `S` and 105 are `E`. 121 routes are parked (`apps/api/src/parked.ts`: 17 `P`, 1 `S`, 103 `E`) and answer 404 when deployed unless their flag is on.
 
 ### Who may call a route
 
@@ -320,6 +320,9 @@ The Access column was read from every handler at `f53c57dc` on 2026-12-23. The h
 | `GET /api/v1/organizations/:id/jobs` | company: `view_jobs` | handler | P |
 | `GET /api/v1/organizations/:id` | public | handler | P |
 | `POST /api/v1/organizations/:id/members` | company: `manage_organization` | `AddOrganizationMemberInputSchema` | P |
+| `GET /api/v1/organizations/:id/members` | company: `manage_organization` | handler | P |
+| `PATCH /api/v1/organizations/:id/members/:userId` | company: `manage_organization`; never the owner's own membership | `UpdateOrganizationMemberInputSchema` | P |
+| `DELETE /api/v1/organizations/:id/members/:userId` | company: `manage_organization`; own, to leave; never the owner's own membership | handler | P |
 | `POST /api/v1/jobs` | company: `manage_jobs`, recruiter account | `CreateJobInputSchema` | P |
 | `GET /api/v1/jobs` | public (published jobs only) | handler | P |
 | `GET /api/v1/jobs/:id` | public when published; otherwise company: `view_jobs` | handler | P |

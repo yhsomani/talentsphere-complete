@@ -339,6 +339,13 @@ export const AddOrganizationMemberInputSchema = z.object({
 
 export type AddOrganizationMemberInput = z.infer<typeof AddOrganizationMemberInputSchema>;
 
+/** Gives a member another role. Ownership cannot be granted here either. */
+export const UpdateOrganizationMemberInputSchema = z.object({
+  role: z.enum(['admin', 'recruiter', 'hiring_manager', 'member']),
+});
+
+export type UpdateOrganizationMemberInput = z.infer<typeof UpdateOrganizationMemberInputSchema>;
+
 /**
  * Job Marketplace Contracts (F-04, F-05, BR-01..BR-12)
  */

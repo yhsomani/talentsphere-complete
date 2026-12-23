@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { ORG_ACTIONS, ORG_ROLES, orgRoleAllows } from '../../packages/domain/src/org-roles.js';
+import {
+  ORG_ACTIONS,
+  ORG_ROLES,
+  assertMembershipChangeAllowed,
+  orgRoleAllows,
+} from '../../packages/domain/src/org-roles.js';
 
 describe('Organization role policy (TS-04, ADR-032)', () => {
   it('gives each role exactly its actions', () => {
@@ -20,5 +25,33 @@ describe('Organization role policy (TS-04, ADR-032)', () => {
       expect(orgRoleAllows(undefined, action)).toBe(false);
       expect(orgRoleAllows('superuser', action)).toBe(false);
     }
+  });
+
+  it('decides who may change a membership (GAP-303)', () => {
+    const attempt = (over: Partial<Parameters<typeof assertMembershipChangeAllowed>[0]>) => {
+      try {
+        assertMembershipChangeAllowed({
+          kind: 'remove',
+          actorManages: false,
+          isSelf: false,
+          targetRole: 'member',
+          ...over,
+        });
+        return 'allowed';
+      } catch (err) {
+        return (err as { code: string }).code;
+      }
+    };
+    expect(attempt({ actorManages: true })).toBe('allowed');
+    expect(attempt({ actorManages: true, kind: 'change_role' })).toBe('allowed');
+    expect(attempt({ isSelf: true })).toBe('allowed');
+    expect(attempt({})).toBe('FORBIDDEN');
+    // Nobody gives themselves another role by leaving being allowed.
+    expect(attempt({ isSelf: true, kind: 'change_role' })).toBe('FORBIDDEN');
+    // A stranger is refused before learning whether the person is a member.
+    expect(attempt({ targetRole: undefined })).toBe('FORBIDDEN');
+    expect(attempt({ actorManages: true, targetRole: undefined })).toBe('NOT_FOUND');
+    expect(attempt({ actorManages: true, targetRole: 'owner' })).toBe('FORBIDDEN');
+    expect(attempt({ isSelf: true, targetRole: 'owner' })).toBe('FORBIDDEN');
   });
 });
