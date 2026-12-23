@@ -28,6 +28,7 @@ import {
   CreateSkillRelationshipInputSchema,
   SetCareerGoalInputSchema,
 } from '@talentsphere/contracts';
+import { createTurns } from './in-turn.js';
 import type { CoreOp, Storage } from './storage/index.js';
 
 export interface SkillRouteDeps {
@@ -95,6 +96,10 @@ export function registerSkillRoutes(app: FastifyInstance, deps: SkillRouteDeps):
     return reply.status(201).send({ skill });
   });
 
+  // One relation at a time: the cycle check reads every stored relation, so two
+  // opposite prerequisites sent together must not both pass it (BR-147).
+  const relationshipTurn = createTurns();
+
   app.post('/api/v1/skills/relationships', async (req: FastifyRequest, reply: FastifyReply) => {
     const session = extractUser(req);
     if (!isPlatformAdmin(session.roles)) {
@@ -112,15 +117,18 @@ export function registerSkillRoutes(app: FastifyInstance, deps: SkillRouteDeps):
       throw new DomainError('NOT_FOUND', `Target skill ${input.targetSkillId} not found.`);
     }
 
-    const relationship = createSkillRelationship(skillRelationships, {
-      sourceSkillId: input.sourceSkillId,
-      targetSkillId: input.targetSkillId,
-      relationshipType: input.relationshipType,
-      weight: input.weight,
-    });
+    const relationship = await relationshipTurn('all', async () => {
+      const created = createSkillRelationship(skillRelationships, {
+        sourceSkillId: input.sourceSkillId,
+        targetSkillId: input.targetSkillId,
+        relationshipType: input.relationshipType,
+        weight: input.weight,
+      });
 
-    await storage.skillRelationships.insert(relationship);
-    skillRelationships.push(relationship);
+      await storage.skillRelationships.insert(created);
+      skillRelationships.push(created);
+      return created;
+    });
 
     return reply.status(201).send({ relationship });
   });

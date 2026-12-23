@@ -431,8 +431,8 @@ describe('Skills Graph & Taxonomy Domain Model (F-84, BR-141..147)', () => {
       },
       {
         id: 'r2',
-        sourceSkillId: skillB.id,
-        targetSkillId: skillC.id,
+        sourceSkillId: skillC.id,
+        targetSkillId: skillB.id,
         relationshipType: 'subskill_of',
         weight: 0.8,
         createdAt: '2026-01-01T00:00:00.000Z',
@@ -447,6 +447,8 @@ describe('Skills Graph & Taxonomy Domain Model (F-84, BR-141..147)', () => {
     expect(graph.subskills).toHaveLength(1);
     expect(graph.subskills[0].slug).toBe('nextjs');
     expect(graph.depth).toBeLessThanOrEqual(5);
+    // Next.js is a sub-skill of React, not the other way round.
+    expect(traverseSkillGraph(skillC, allSkills, relationships, 5).subskills).toEqual([]);
   });
 });
 

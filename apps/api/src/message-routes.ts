@@ -53,6 +53,17 @@ export interface MessageRouteDeps {
   messagesByClientMessageId: ReadonlyMap<string, Message>;
 }
 
+/**
+ * The time of the newest message that is stored. A conversation is read up to
+ * here, not up to the present: a message still being stored carries an earlier
+ * time than now and must stay unread.
+ */
+const newestMessageAt = (messages: readonly Message[]): string | undefined =>
+  messages.reduce<string | undefined>(
+    (newest, m) => (newest === undefined || m.createdAt > newest ? m.createdAt : newest),
+    undefined
+  );
+
 export function registerMessageRoutes(app: FastifyInstance, deps: MessageRouteDeps): void {
   const {
     extractUser,
@@ -301,7 +312,8 @@ export function registerMessageRoutes(app: FastifyInstance, deps: MessageRouteDe
           base: n,
         }));
       if (calculateUnreadCount(messages, currentParticipant) > 0) {
-        ops.push({ kind: 'threadRead', value: { ...currentParticipant, lastReadAt: now } });
+        const lastReadAt = newestMessageAt(messages) ?? now;
+        ops.push({ kind: 'threadRead', value: { ...currentParticipant, lastReadAt } });
       }
       if (ops.length > 0) await persist(...ops);
 
@@ -399,7 +411,8 @@ export function registerMessageRoutes(app: FastifyInstance, deps: MessageRouteDe
 
       const participants = threadParticipantsByThreadId.get(id) || [];
       const currentParticipant = assertThreadParticipant(participants, profile.id);
-      const lastReadAt = new Date().toISOString();
+      const lastReadAt =
+        newestMessageAt(messagesByThreadId.get(id) || []) ?? new Date().toISOString();
       await persist({ kind: 'threadRead', value: { ...currentParticipant, lastReadAt } });
 
       return reply.status(200).send({

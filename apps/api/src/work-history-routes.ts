@@ -40,6 +40,7 @@ import {
   SubmitEmploymentReferenceInputSchema,
   VerifyWorkHistoryEmailInputSchema,
 } from '@talentsphere/contracts';
+import { createTurns } from './in-turn.js';
 import type {
   CoreOp,
   EmailChallenge,
@@ -179,53 +180,62 @@ export function registerWorkHistoryRoutes(app: FastifyInstance, deps: WorkHistor
     return rest;
   };
 
+  // Both replay guards read, wait for the store and then write, so two copies
+  // of one request sent together take turns: the second sees the first's record.
+  const createTurn = createTurns();
+  const referenceTurn = createTurns();
+
   // 1. Add Work History Entry (F-94)
   app.post('/api/v1/candidates/work-history', async (req: FastifyRequest, reply: FastifyReply) => {
     const session = extractUser(req);
     const body = CreateWorkHistoryInputSchema.parse(req.body);
-
-    // Replay guard: retrying the same submission (double tap, timeout after
-    // the server already committed) must not create a second record.
-    const dedupeKey = body.clientRequestId
-      ? `${session.userId}:${body.clientRequestId}`
-      : undefined;
-    if (dedupeKey) {
-      const existing = workHistoriesByClientRequest.get(dedupeKey);
-      if (existing) {
-        return reply.status(200).send({
-          workHistory: publicWorkHistory(existing),
-          message: 'Attestation already recorded for this submission.',
-          deduplicated: true,
-        });
+    return createTurn(session.userId, async () => {
+      // Replay guard: retrying the same submission (double tap, timeout after
+      // the server already committed) must not create a second record.
+      const dedupeKey = body.clientRequestId
+        ? `${session.userId}:${body.clientRequestId}`
+        : undefined;
+      if (dedupeKey) {
+        const existing = workHistoriesByClientRequest.get(dedupeKey);
+        if (existing) {
+          return reply.status(200).send({
+            workHistory: publicWorkHistory(existing),
+            message: 'Attestation already recorded for this submission.',
+            deduplicated: true,
+          });
+        }
       }
-    }
 
-    if (body.companyId && !organizationsById.has(body.companyId)) {
-      throw new DomainError('VALIDATION_FAILED', 'companyId does not match a known organization.');
-    }
+      if (body.companyId && !organizationsById.has(body.companyId)) {
+        throw new DomainError(
+          'VALIDATION_FAILED',
+          'companyId does not match a known organization.'
+        );
+      }
 
-    const candidateId = session.userId;
+      const candidateId = session.userId;
 
-    const history = createWorkHistory({
-      candidateId,
-      companyName: body.companyName,
-      companyId: body.companyId,
-      title: body.title,
-      employmentType: body.employmentType,
-      startDate: body.startDate,
-      endDate: body.endDate,
-      isCurrent: body.isCurrent,
-      description: body.description,
-      corporateEmail: body.corporateEmail,
-      skills: body.skills,
-    });
+      const history = createWorkHistory({
+        candidateId,
+        companyName: body.companyName,
+        companyId: body.companyId,
+        title: body.title,
+        employmentType: body.employmentType,
+        startDate: body.startDate,
+        endDate: body.endDate,
+        isCurrent: body.isCurrent,
+        description: body.description,
+        corporateEmail: body.corporateEmail,
+        skills: body.skills,
+      });
 
-    const stored: StoredWorkHistory = { ...history, clientRequestId: body.clientRequestId };
-    await persist({ kind: 'workHistory', value: stored });
+      const stored: StoredWorkHistory = { ...history, clientRequestId: body.clientRequestId };
+      await persist({ kind: 'workHistory', value: stored });
 
-    return reply.status(201).send({
-      workHistory: publicWorkHistory(stored),
-      message: 'Work history record created successfully.',
+      return reply.status(201).send({
+        workHistory: publicWorkHistory(stored),
+        message: 'Work history record created successfully.',
+      });
     });
   });
 
@@ -402,106 +412,107 @@ export function registerWorkHistoryRoutes(app: FastifyInstance, deps: WorkHistor
       const session = extractUser(req);
       const { id } = req.params;
       const body = RequestEmploymentReferenceInputSchema.parse(req.body);
-
-      // Replay guard: a retried request with the same clientRequestId returns
-      // the original reference instead of emailing the referee twice.
-      const dedupeKey = body.clientRequestId
-        ? `${session.userId}:${body.clientRequestId}`
-        : undefined;
-      if (dedupeKey) {
-        const existing = referencesByClientRequest.get(dedupeKey);
-        if (existing) {
-          return reply.status(200).send({
-            reference: publicReference(existing),
-            message: 'Reference request already created for this submission.',
-            deduplicated: true,
-          });
+      return referenceTurn(id, async () => {
+        // Replay guard: a retried request with the same clientRequestId returns
+        // the original reference instead of emailing the referee twice.
+        const dedupeKey = body.clientRequestId
+          ? `${session.userId}:${body.clientRequestId}`
+          : undefined;
+        if (dedupeKey) {
+          const existing = referencesByClientRequest.get(dedupeKey);
+          if (existing) {
+            return reply.status(200).send({
+              reference: publicReference(existing),
+              message: 'Reference request already created for this submission.',
+              deduplicated: true,
+            });
+          }
         }
-      }
 
-      const workHistory = verifiedWorkHistoriesById.get(id);
-      if (!workHistory) {
-        throw new DomainError('NOT_FOUND', `Work history record "${id}" not found.`);
-      }
+        const workHistory = verifiedWorkHistoriesById.get(id);
+        if (!workHistory) {
+          throw new DomainError('NOT_FOUND', `Work history record "${id}" not found.`);
+        }
 
-      if (workHistory.candidateId !== session.userId && !isPlatformAdmin(session.roles)) {
-        throw new DomainError('FORBIDDEN', 'Access denied to request reference for this record.');
-      }
+        if (workHistory.candidateId !== session.userId && !isPlatformAdmin(session.roles)) {
+          throw new DomainError('FORBIDDEN', 'Access denied to request reference for this record.');
+        }
 
-      if (
-        (env.NODE_ENV === 'production' || env.NODE_ENV === 'staging') &&
-        !emailDeliveryConfigured(env)
-      ) {
-        throw new DomainError(
-          'SERVICE_UNAVAILABLE',
-          'Reference invitations are unavailable until email delivery is configured.'
-        );
-      }
-      assertReferenceRequestAllowed({
-        requestsByAccountLastHour: sendsWithin(`ref-user:${session.userId}`, HOUR_MS),
-      });
-
-      const refereeUserId = usersByEmail.get(body.refereeEmail.trim().toLowerCase())?.id;
-
-      // Anti-self checks compare against the candidate, also when an admin
-      // asks on their behalf (C-17).
-      const requested = requestEmploymentReference({
-        workHistoryId: id,
-        candidateId: workHistory.candidateId,
-        candidateUserId: workHistory.candidateId,
-        candidateEmail: usersById.get(workHistory.candidateId)?.email,
-        refereeUserId,
-        refereeName: body.refereeName,
-        refereeEmail: body.refereeEmail,
-        relationship: body.relationship,
-        roleCorporateEmail: workHistory.corporateEmail,
-        candidateMailboxes: candidateMailboxes(workHistory.candidateId),
-        existingReferences: employmentReferencesByHistoryId.get(id) ?? [],
-      });
-
-      // The one-time token is the referee's credential. It is emailed to the
-      // referee (worker) and stored only as a hash; the candidate never sees
-      // it, so the candidate cannot submit their own reference.
-      const { token, ...rest } = requested;
-      const stored: StoredReference = {
-        ...rest,
-        tokenHash: token ? sha256Hex(token) : undefined,
-        clientRequestId: body.clientRequestId,
-      };
-      const releaseSend = reserveSends(`ref-user:${session.userId}`);
-      try {
-        await persist({ kind: 'reference', value: stored });
-      } catch (err) {
-        releaseSend();
-        throw err;
-      }
-
-      const candidateName = profilesByUserId.get(workHistory.candidateId)?.fullName;
-      try {
-        await storage.jobs.enqueue({
-          kind: 'reference.requested',
-          payload: {
-            referenceId: stored.id,
-            to: stored.refereeEmail,
-            refereeName: stored.refereeName,
-            candidateName,
-            companyName: workHistory.companyName,
-            title: workHistory.title,
-            token,
-          },
+        if (
+          (env.NODE_ENV === 'production' || env.NODE_ENV === 'staging') &&
+          !emailDeliveryConfigured(env)
+        ) {
+          throw new DomainError(
+            'SERVICE_UNAVAILABLE',
+            'Reference invitations are unavailable until email delivery is configured.'
+          );
+        }
+        assertReferenceRequestAllowed({
+          requestsByAccountLastHour: sendsWithin(`ref-user:${session.userId}`, HOUR_MS),
         });
-      } catch {
-        releaseSend();
-        // Undo the request, so a retry (same or new clientRequestId) asks again (K-02).
-        await persist({ kind: 'referenceDelete', id: stored.id, base: stored }).catch(
-          () => undefined
-        );
-        throw new DomainError('SERVICE_UNAVAILABLE', 'Reference invitation could not be queued.');
-      }
 
-      return reply.status(201).send({
-        reference: publicReference(stored),
-        message: 'Employment reference request queued; email delivery is pending.',
+        const refereeUserId = usersByEmail.get(body.refereeEmail.trim().toLowerCase())?.id;
+
+        // Anti-self checks compare against the candidate, also when an admin
+        // asks on their behalf (C-17).
+        const requested = requestEmploymentReference({
+          workHistoryId: id,
+          candidateId: workHistory.candidateId,
+          candidateUserId: workHistory.candidateId,
+          candidateEmail: usersById.get(workHistory.candidateId)?.email,
+          refereeUserId,
+          refereeName: body.refereeName,
+          refereeEmail: body.refereeEmail,
+          relationship: body.relationship,
+          roleCorporateEmail: workHistory.corporateEmail,
+          candidateMailboxes: candidateMailboxes(workHistory.candidateId),
+          existingReferences: employmentReferencesByHistoryId.get(id) ?? [],
+        });
+
+        // The one-time token is the referee's credential. It is emailed to the
+        // referee (worker) and stored only as a hash; the candidate never sees
+        // it, so the candidate cannot submit their own reference.
+        const { token, ...rest } = requested;
+        const stored: StoredReference = {
+          ...rest,
+          tokenHash: token ? sha256Hex(token) : undefined,
+          clientRequestId: body.clientRequestId,
+        };
+        const releaseSend = reserveSends(`ref-user:${session.userId}`);
+        try {
+          await persist({ kind: 'reference', value: stored });
+        } catch (err) {
+          releaseSend();
+          throw err;
+        }
+
+        const candidateName = profilesByUserId.get(workHistory.candidateId)?.fullName;
+        try {
+          await storage.jobs.enqueue({
+            kind: 'reference.requested',
+            payload: {
+              referenceId: stored.id,
+              to: stored.refereeEmail,
+              refereeName: stored.refereeName,
+              candidateName,
+              companyName: workHistory.companyName,
+              title: workHistory.title,
+              token,
+            },
+          });
+        } catch {
+          releaseSend();
+          // Undo the request, so a retry (same or new clientRequestId) asks again (K-02).
+          await persist({ kind: 'referenceDelete', id: stored.id, base: stored }).catch(
+            () => undefined
+          );
+          throw new DomainError('SERVICE_UNAVAILABLE', 'Reference invitation could not be queued.');
+        }
+
+        return reply.status(201).send({
+          reference: publicReference(stored),
+          message: 'Employment reference request queued; email delivery is pending.',
+        });
       });
     }
   );
