@@ -243,16 +243,25 @@ describe('Moderation report and appeal persistence', () => {
     expect(await status()).toBe('active');
 
     const second = await decide();
-    const change = await call(
-      app,
-      'PATCH',
-      `/api/v1/admin/users/${ids.target}/status`,
-      tokens.moderator,
-      { status: 'deactivated', reason: 'Set by an administrator' }
-    );
-    expect(change.status).toBe(200);
+    const set = (to: string) =>
+      call(app, 'PATCH', `/api/v1/admin/users/${ids.target}/status`, tokens.moderator, {
+        status: to,
+        reason: 'Set by an administrator',
+      });
+    expect((await set('active')).status).toBe(200);
+    expect((await set('suspended')).status).toBe(200);
     await restart();
     await accept(second);
-    expect(await status()).toBe('deactivated');
+    expect(await status()).toBe('suspended');
+
+    // GAP-320: the console suspension is a stored decision that can be appealed.
+    const mine = await call(app, 'GET', '/api/v1/moderation/reports/my', tokens.target);
+    const [decision] = mine.data.aboutMe;
+    expect(decision).toMatchObject({
+      actionTaken: 'user_suspended',
+      resolutionNotes: 'Set by an administrator',
+    });
+    await accept(decision.id);
+    expect(await status()).toBe('active');
   });
 });

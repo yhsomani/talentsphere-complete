@@ -32,7 +32,8 @@ type Row = Record<string, any>;
 const iso = (d: Date | string) => new Date(d).toISOString();
 const isoOrUndefined = (d: Date | string | null) => (d ? iso(d) : undefined);
 
-async function upsertReport(db: Db, r: ModerationReport): Promise<void> {
+/** Also written inside a core transaction, with the account it suspends (GAP-320). */
+export async function upsertReport(db: Db, r: ModerationReport): Promise<void> {
   await db.query(
     `INSERT INTO public.moderation_reports
        (id, reporter_id, target_type, target_id, reason, details, status, severity,

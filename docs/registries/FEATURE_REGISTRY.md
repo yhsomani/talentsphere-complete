@@ -520,11 +520,11 @@ What each `GA` feature of [PRD §8](../product/PRD.md#approved-first-release-202
 | AC-F24-1 | A signed-in person can report a job or a message from its screen and later see the outcome |
 | AC-F24-2 | Only moderators and platform admins see the queue. Nobody decides a report that they filed or that is about them |
 | AC-F24-3 | A moderator sees a reported message and not the rest of the conversation |
-| AC-F24-4 | A permanent ban needs two different platform admins (BR-068) (fails: GAP-320; the admin console can set the same account state with one) |
+| AC-F24-4 | A permanent ban needs two different platform admins (BR-068). The admin console cannot set one |
 | AC-F24-5 | The affected person can appeal within 14 days. Someone else decides. An accepted appeal about an account undoes only that decision |
 | AC-F24-7 | The privacy notice says that moderators can read reported messages (T-002) |
 | AC-F24-8 | A job's own hiring team gets no report button on that job |
-| AC-F24-9 | A suspended person can still send an appeal (fails: GAP-320 for a suspension from the admin console, which has no report to appeal) |
+| AC-F24-9 | A suspended person can still send an appeal, also when an admin suspended them from the console |
 
 ### Not criteria: waiting for a decision
 

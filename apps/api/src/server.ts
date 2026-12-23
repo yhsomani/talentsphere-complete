@@ -186,6 +186,7 @@ import {
   assertPlatformAdmin,
   computeSystemHealth,
   validateUserStatusTransition,
+  suspendDirectly,
   validateAdminRoleChange,
   updateFeatureFlagState,
   PARKED_FEATURES,
@@ -4219,11 +4220,15 @@ export async function buildApp(
       }
 
       const input = AdminUpdateUserStatusInputSchema.parse(req.body);
-      const oldStatus = (targetUser.status || 'active') as any;
+      const oldStatus = targetUser.status || 'active';
 
       validateUserStatusTransition(oldStatus, input.status, session.userId, targetUser.id);
 
       const savedUser: StoredUser = { ...targetUser, status: input.status };
+      const decision =
+        input.status === 'suspended'
+          ? suspendDirectly({ accountId: targetUser.id, reason: input.reason, admin: session })
+          : undefined;
       const auditLog = createAdminAuditLog({
         eventName: 'USER_STATUS_UPDATED',
         actorId: session.userId,
@@ -4233,11 +4238,14 @@ export async function buildApp(
           oldStatus,
           newStatus: input.status,
           reason: input.reason,
+          ...(decision && { reportId: decision.id }),
         },
       });
-      // The change and its audit row commit together (GAP-006).
+      // The change, its audit row and the decision the person can appeal commit
+      // together (GAP-006, GAP-320).
       await persist(
         { kind: 'user', value: savedUser, base: targetUser },
+        ...(decision ? [{ kind: 'moderationReport' as const, value: decision }] : []),
         { kind: 'adminAudit', value: auditLog }
       );
 
@@ -4723,6 +4731,9 @@ export async function buildApp(
         if (!storage.core.durable) void storage.adminAudit.append(op.value);
         return;
       }
+      case 'moderationReport':
+        moderationReportsById.set(op.value.id, op.value);
+        return;
       case 'featureFlag': {
         // PostgreSQL wrote the row in the commit; memory mode keeps the flag in its store.
         if (!storage.core.durable) void storage.featureFlags.upsert(op.value);

@@ -39,7 +39,7 @@ test.describe('E2E: Restricted account (K-14)', () => {
     const notice = page.getByTestId('restricted-notice');
     await expect(notice).toBeVisible();
     await expect(notice).toContainText('You can still download or delete your data');
-    await expect(notice).toContainText('If this followed a report');
+    await expect(notice).toContainText('read the reason and appeal');
 
     // 2. Navigation: Dashboard, Profile and the decisions page only.
     await expect(page.getByTestId('nav-dashboard')).toBeVisible();
@@ -55,7 +55,14 @@ test.describe('E2E: Restricted account (K-14)', () => {
 
     await page.getByTestId('restricted-reports-link').click();
     await expect(page).toHaveURL(/\/reports$/);
-    await expect(page.getByTestId('decisions-empty')).toContainText('no decision to appeal');
+    // The reason the admin gave is shown, and it can be appealed (GAP-320).
+    const decision = page.getByTestId('decision-row');
+    await expect(decision).toContainText('Account suspended');
+    await expect(decision).toContainText('e2e restricted account');
+    await decision.getByTestId('appeal-open').click();
+    await decision.getByTestId('appeal-reason').fill('This was a mistake, please look again.');
+    await decision.getByTestId('appeal-submit').click();
+    await expect(page.getByTestId('appeal-sent')).toBeVisible();
     await page.goto('/dashboard');
 
     // 3. Profile: no editing, export still works.

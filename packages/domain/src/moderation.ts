@@ -388,6 +388,31 @@ export function resolveModerationReport(params: ResolveModerationReportParams): 
 }
 
 /**
+ * A suspension that a platform admin decides in the admin console, as a decided
+ * report (GAP-320): the person reads the reason and can appeal it like any
+ * other decision, and the admin who took it does not judge that appeal.
+ */
+export function suspendDirectly(params: {
+  accountId: string;
+  reason: string;
+  admin: { userId: string; roles: string[] };
+}): ModerationReport {
+  return resolveModerationReport({
+    report: createModerationReport({
+      reporterId: params.admin.userId,
+      targetType: 'user',
+      targetId: params.accountId,
+      reason: 'other',
+      details: 'Suspended in the admin console.',
+      existingReports: [],
+    }),
+    action: 'user_suspended',
+    resolutionNotes: params.reason,
+    resolver: params.admin,
+  });
+}
+
+/**
  * Submits an appeal against an adverse moderation action within the eligible appeal window (WIT-013, BR-154).
  */
 export function createModerationAppeal(
@@ -497,7 +522,10 @@ export function accountStatusWithout(params: {
   reversedReportId: string;
   /** Every report about this account or its messages. */
   reports: ModerationReport[];
-  /** The last status an administrator set directly, if any. */
+  /**
+   * The last status an administrator set directly, if any. A suspension in the
+   * console is one of the reports instead, because it can be appealed.
+   */
   lastAdminChange?: { status: SanctionedStatus; at: string };
 }): SanctionedStatus {
   const { reversedReportId, reports, lastAdminChange } = params;
