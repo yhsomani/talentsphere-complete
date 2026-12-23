@@ -1,5 +1,10 @@
 import pg from 'pg';
-import { MemoryJobStore, createPgJobStore, type JobStore } from '@talentsphere/domain';
+import {
+  MemoryJobStore,
+  createPgJobStore,
+  limitStatementTime,
+  type JobStore,
+} from '@talentsphere/domain';
 import { MemoryCoreStore, PgCoreStore, type CoreStore } from './core-store.js';
 import {
   MemoryAccountMetadataStore,
@@ -206,6 +211,7 @@ class PgStorage implements Storage {
     this.target = redactDsn(databaseUrl);
     this.pool = new pg.Pool({
       connectionString: databaseUrl,
+      onConnect: limitStatementTime,
       // Fail fast: an unreachable host must not hang the boot check.
       connectionTimeoutMillis: 5000,
       idleTimeoutMillis: 30_000,
