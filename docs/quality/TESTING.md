@@ -8,7 +8,7 @@ This file owns the test strategy, what each suite proves, which tests cover the 
 | --- | --- | --- |
 | `f53c57dc` (`main`, 2026-12-23) | CI run [51217648716](https://github.com/yhsomani/talentsphere-complete/actions/runs/51217648716), all steps passed | Unit, integration and security: 1,973 passed and 1 expected failure in 202 files. PostgreSQL: 123 passed in 37 files, with all 68 migrations on an empty database. Browser: 406 passed in 8.5 minutes. Dependency audit passed |
 
-It describes that commit only. It says nothing about staging, real email, a restore, or a person using a screen reader. The "expected failure" is one test marked `it.fails` that records a known limit.
+It describes that commit only. It says nothing about staging, real email, a restore, or a person using a screen reader. The "expected failure" is one test marked `it.fails` that recorded a known limit (the order of a person's evidence list); the list was corrected on 2026-12-23 and the test now runs as a normal one.
 
 **Files today (2026-12-23):** 105 unit, 88 integration, 9 security, 37 PostgreSQL and 88 browser spec files. 32 of the 88 browser specs open no page: they call the API only.
 

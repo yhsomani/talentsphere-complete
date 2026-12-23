@@ -52,6 +52,10 @@ export interface EvidenceRouteDeps {
   employmentReferencesById: ReadonlyMap<string, StoredReference>;
 }
 
+/** Newest first; of two created at the same moment, the one added last. */
+const newestFirst = (list: readonly Evidence[]): Evidence[] =>
+  [...list].reverse().sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+
 export function registerEvidenceRoutes(app: FastifyInstance, deps: EvidenceRouteDeps): void {
   const {
     extractUser,
@@ -161,8 +165,7 @@ export function registerEvidenceRoutes(app: FastifyInstance, deps: EvidenceRoute
   app.get('/api/v1/evidence/mine', async (req: FastifyRequest, reply: FastifyReply) => {
     const session = extractUser(req);
     const profile = profilesByUserId.get(session.userId);
-    const list = profile ? evidenceBySubjectId.get(profile.id) || [] : [];
-    const evidence = [...list].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    const evidence = newestFirst(profile ? evidenceBySubjectId.get(profile.id) || [] : []);
     return reply.status(200).send({ evidence });
   });
 
@@ -191,7 +194,7 @@ export function registerEvidenceRoutes(app: FastifyInstance, deps: EvidenceRoute
         );
       }
 
-      const list = evidenceBySubjectId.get(subjectId) || [];
+      const list = newestFirst(evidenceBySubjectId.get(subjectId) || []);
       // Non-owners and non-staff get the reviewer projection (K-03).
       const evidence = canSeeEvidenceInternals(viewerId, viewerRoles, profile.userId)
         ? list
