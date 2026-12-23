@@ -1,6 +1,6 @@
 # TalentSphere FlowMindmap
 
-> **Status.** Living document, created 2026-12-01 by the council audit ([report](../../reports/COUNCIL_AUDIT_2026-12-01.md)) and updated the same day by council round 2 ([report §14](../../reports/COUNCIL_AUDIT_2026-12-01.md#14-round-2-code-blockers-re-review-and-re-issued-verdict)). Every diagram describes code on the round-2 branch (base `main` `c880845`), checked by reading the files named under each diagram. Product intent stays in [SSOT](../../SSOT.md) and the [transformation plan](../../product/TRANSFORMATION_PLAN.md); what is broken stays in the [gap register](../../governance/GAP_REGISTER.md).
+> **Status.** Living document, created 2026-12-01 by the council audit ([report](../../reports/COUNCIL_AUDIT_2026-12-01.md)) and updated the same day by council round 2 ([report §14](../../reports/COUNCIL_AUDIT_2026-12-01.md#14-round-2-code-blockers-re-review-and-re-issued-verdict)). Every diagram describes code on the round-2 branch (base `main` `c880845`), checked by reading the files named under each diagram. Product intent stays in [SSOT](../../SSOT.md) and the [transformation plan](TRANSFORMATION_PLAN.md); what is broken stays in the [gap register](../../governance/GAP_REGISTER.md).
 >
 > **Currency note (2026-12-14, documentation audit).** The diagrams were last checked against code on 2026-12-01. Later decisions (ADR-041..049: parked modules, the stored maintenance switch, the data export, the hourly privacy sweep, deployed backups of uploaded files) are reflected only where marked *Since …* in the tables. On 2026-12-22 the erasure executor, the maintenance switch, the retention rows and the files backup were corrected in the diagrams and tables after re-reading `apps/api/src/server.ts` and `deploy/oracle/backup.sh`; nothing else was redrawn. Where this file and the code or a later ADR differ, the code and [DECISIONS.md](../../engineering/DECISIONS.md) win.
 >
@@ -22,7 +22,7 @@
 | `API-` contract | `API-` | ledger (one per route) | API-051 transition |
 | `DATA-` entity | `DB-` | ledger (one per table) | DB-034 `resumes` |
 | `STATE-` | `STATE-` | ledger | STATE-011 application |
-| `DEC-` decision | `ADR-`, `TPD-` | [DECISIONS](../../engineering/DECISIONS.md), [transformation plan §16](../../product/TRANSFORMATION_PLAN.md) | ADR-038 |
+| `DEC-` decision | `ADR-`, `TPD-` | [DECISIONS](../../engineering/DECISIONS.md), [transformation plan §16](TRANSFORMATION_PLAN.md) | ADR-038 |
 | `REQ-` requirement | `BR-` business rule (and `RULE-` in the ledger) | [rule registry](../../registries/BUSINESS_RULE_REGISTRY.md) | BR-040 |
 | `TEST-` | `TEST-` (one per test file) | ledger; TEST-269 to TEST-276 added by round 2 | TEST-272 `pg/resumes.test.ts` |
 

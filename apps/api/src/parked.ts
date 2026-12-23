@@ -1,6 +1,6 @@
 /**
- * Routes of parked features (decision TPD-04, docs/product/TRANSFORMATION_PLAN.md
- * §4.3). Each route belongs to one feature in PARKED_FEATURES; where that
+ * Routes of parked features (decision TPD-04, docs/product/PRD.md §8, "Parked
+ * features"). Each route belongs to one feature in PARKED_FEATURES; where that
  * feature is off (isParkedFeatureEnabled) the route answers 404 before any
  * handler or authentication runs. No web screen calls these routes.
  * tests/integration/parked-features.test.ts checks every listed route exists.

@@ -2,7 +2,7 @@
 
 ## Authority
 
-This file owns the canonical 173-feature identities, names and dependency references, and since 2026-12-22 the current [implementation status](#implementation-status-2026-12-22) of each feature. It is not a release-scope register or an acceptance ledger: [PRD §8](../product/PRD.md#8-ga-scope) owns release scope and [OPERATIONS §8](../quality/OPERATIONS.md#8-release) owns release evidence. When the status here and the code disagree, the code and tests at the commit under review win; correct the row. Older status sources are dated evidence only: the [2026-12-20 product audit](../reports/REPOSITORY_PRODUCT_AUDIT_2026-12-20.md), the [frozen feature catalog](../mindmap/catalog/FEATURE_CATALOG.md) (code at `e5c598a`) and the [2026-10-21 matrix](../reports/FEATURE_STATUS_2026-10-21.md). Do not present a route, a screen or a priority as proof that a feature is complete.
+This file owns the canonical 173-feature identities, names and dependency references, and since 2026-12-22 the current [implementation status](#implementation-status-2026-12-22) of each feature. It also owns the [acceptance criteria](#first-release-acceptance-criteria-21-features) of the first release. It does not own release scope or record acceptance: [PRD §8](../product/PRD.md#8-ga-scope) owns release scope and [OPERATIONS §8](../quality/OPERATIONS.md#8-release) owns release evidence. When the status here and the code disagree, the code and tests at the commit under review win; correct the row. Older status sources are dated evidence only: the [2026-12-20 product audit](../reports/REPOSITORY_PRODUCT_AUDIT_2026-12-20.md), the [frozen feature catalog](../mindmap/catalog/FEATURE_CATALOG.md) (code at `e5c598a`) and the [2026-10-21 matrix](../reports/FEATURE_STATUS_2026-10-21.md). Do not present a route, a screen or a priority as proof that a feature is complete.
 
 ## Portfolio rule
 
@@ -229,7 +229,7 @@ No feature is "implemented and verified" because no acceptance against a full fe
 | F-03 Dashboard (Role-Adaptive) | `/dashboard` with next steps for candidates and an organization job summary for hiring roles | No institution, instructor or moderator view |
 | F-10 Direct Messaging | `/messages`, durable, participants only; the recipient's "who can message me" preference is enforced, except during an open application (semantics await the owner, SSOT §27.8 item 10) | No realtime delivery |
 | F-14 Notification Center | `/notifications`, bell count, durable | In-app only: no push and no email |
-| F-20 Command Search (⌘K) | The palette opens pages | It does not search jobs, people or courses (see F-34) |
+| F-20 Command Search (⌘K) | "Go to page" opens any page in the person's menu | It does not search jobs, people or courses (see F-34) |
 | F-25 Job Detail View | `/jobs/:id` with match explanation and apply | None recorded |
 | F-36 Application Draft Autosave | Saves while typing and on leaving the page, durable | The newest edit can lose to an older save that arrives late (GAP-267) |
 | F-52 Certificate Verification | `/verify/:hash`, durable, revocable | Covers course completion certificates and evidence proofs only |
@@ -242,19 +242,21 @@ Usable in the web app:
 | --- | --- | --- |
 | F-01 Authentication & Session | Email and password, httpOnly cookie, sign-out, password change and emailed reset | OAuth, sign-up email check, MFA (GAP-013) |
 | F-04 Job Marketplace | Browse, filter, match, apply | Saved searches and alerts have no screen (F-32) |
-| F-05 Post Job Studio | Create, publish, pause, close | No editing screen, templates or scheduled publishing (BR-11, conflict C-25) |
+| F-05 Post Job Studio | Create, publish, pause, close | No way to edit a job, also not a draft; no templates or scheduled publishing (BR-11, conflict C-25) |
 | F-06 ATS / Candidate Pipeline | Stage moves to offer and hire, audited | Interview scheduling and scorecards have no screen (GAP-051) |
 | F-07 Learning Management System | Courses, enrolment, lessons, progress, certificates; durable | No authoring screen; quizzes are not graded |
 | F-08 Challenges Arena | List, timed session, submit; durable | Submitted code is never run: score 0, evidence marked `executed: false` (issue #49) |
 | F-09 Professional Networking | People search, request, respond, withdraw; durable | No suggestions or follow |
 | F-12 Profile Management | Name, headline, bio, location, visibility; durable | No photo upload screen (F-80 for other sections) |
-| F-13 Resume Builder | Create and edit a résumé, upload and download files; durable | The web app cannot export a résumé, though the API can. Editing covers title, template, headline, summary and contact email; a contact email can be changed but not removed, because the API accepts only a valid address |
-| F-15 Settings | Visibility, connection requests, data export, erasure; durable | Digest, theme and language are stored but not acted on |
+| F-13 Resume Builder | Create and edit a résumé, upload and download files; durable | The web app cannot export a résumé, though the API can (GAP-319). Editing covers title, template, headline, summary and contact email; a contact email can be changed but not removed, because the API accepts only a valid address |
+| F-15 Settings | Visibility, who can send messages, connection requests, data export, erasure; durable | Digest, theme and language are stored but not acted on |
 | F-16 Billing & Subscriptions | Stripe checkout, portal and webhooks; durable | Off by default (ADR-027); never exercised against live Stripe |
 | F-17 Admin Console | User search and status, audit log, health, maintenance mode; moderation queue on `/moderation` | Role changes, flags and organization members have no screen |
 | F-21 Error Recovery & Resilience | Shared error, retry and timeout handling; offline app shell | No offline changes or sync |
+| F-24 Trust, Safety & Moderation | Report a job or a message, "My reports", appeals, the queue and decisions on `/moderation`, bans by two admins; durable | The API accepts actions that do nothing for that target, and an accepted appeal does not reopen a job (GAP-298); a pending ban proposal is in memory (GAP-305) |
 | F-26 Portfolio Showcase | Create and list projects with visibility; durable | Evidence cannot be attached from the web app |
 | F-34 Multi-Entity Backend Search | `GET /search` over people, jobs and more; the Network page uses it for people | No general search screen |
+| F-56 Organization & Institution Pages | Create a company (in a deployed system platform admins only), see its jobs; member roles are enforced; durable | Screens to add a member; any way to remove one or change a role (GAP-303) or to edit the company; a public page |
 | F-60 Profile Views & Privacy Controls | Four visibility levels, enforced on the server | Profile views are not recorded |
 | F-67 Categories, Discovery & Comparison | Course list with a level filter | Categories and comparison |
 | F-80 Profile Enhancements | Headline, bio and location | Languages, education and other sections |
@@ -275,10 +277,8 @@ In the API only, on by default:
 
 | Feature | What works | Missing |
 | --- | --- | --- |
-| F-24 Trust, Safety & Moderation | Reports, queue, resolution, appeals, two-person bans; durable | Screens: report a job or a message, the queue, decisions, appeals. A moderator sees a reported message and can suspend its sender; a closed job is not reopened by an appeal (GAP-298); pending ban proposals are in memory |
 | F-32 Saved Searches & Job Alerts | Saved searches, bookmarks and alerts; durable | No screen; alerts are not sent anywhere |
 | F-35 Feature Flag Console | List and change flags, audited; durable | No screen |
-| F-56 Organization & Institution Pages | Create and read an organization, add members; durable | No public page |
 | F-66 Course Creation Studio | Create course, modules and lessons, publish; durable | No screen |
 
 In the API only and parked. All of these need a screen as well as the missing part named:
@@ -326,6 +326,253 @@ Some of these have a related piece that must not be mistaken for the feature:
 ### Keeping this section true
 
 Update a feature's row in the same pull request that changes its screen, route, storage or flag. Move a feature to "implemented and verified" only with a link to its acceptance evidence and the commit it was run on.
+
+## First-release acceptance criteria (21 features)
+
+What each `GA` feature of [PRD §8](../product/PRD.md#approved-first-release-2026-12-22) must do. Approved on 2026-12-23 by the delegate the owner named for this documentation work; the owner can change any line. They replace the wider lists in [SSOT §9](../SSOT.md) where the two differ: an age check, sign-in with other accounts, a completeness score, a photo and speed targets are not part of this release.
+
+- A criterion says what must be true. It does not say that it is true. The test files for each feature are in [TESTING §5](../quality/TESTING.md#tests-for-each-feature-of-the-first-release), with the criteria that have no test. Known faults are in the [gap register](../governance/GAP_REGISTER.md); where a criterion fails today, the gap is named beside it.
+- "Hiring team" means the members of a company whose role allows `review_candidates` in `ORG_ROLE_POLICY`: owner, admin, recruiter and hiring manager.
+- Every feature on the J-02 path must also pass the [journey checks](../quality/TESTING.md#when-a-journey-is-accepted).
+- IDs are `AC-<feature>-<n>`. A number is never used again, so a removed line leaves a gap.
+
+### Account and shell
+
+| ID | F-01 Authentication and session |
+| --- | --- |
+| AC-F01-1 | Registering with a new email creates one account and one profile together. A second registration with the same email answers 409 |
+| AC-F01-2 | Repeated wrong passwords are slowed down per account. The answers for a known and an unknown email are the same |
+| AC-F01-3 | Signing out ends that session on the server. "Sign out other devices" ends every other session and keeps this one |
+| AC-F01-4 | A reset link works once, expires after 30 minutes, is sent at most three times an hour, and ends every session when used. The request answers the same for unknown emails |
+| AC-F01-5 | The reset email arrives in a real mailbox (T-001) |
+| AC-F01-7 | A name has 2 to 120 characters and a new password 8 to 256 |
+
+| ID | F-02 Landing page |
+| --- | --- |
+| AC-F02-1 | A signed-out visitor sees what the product does and can reach sign-up |
+| AC-F02-2 | The page has no WCAG A or AA violation that axe detects, and fits phone widths |
+| AC-F02-3 | A new visitor can do everything that the landing, pricing and sign-up pages claim (fails: GAP-318) |
+| AC-F02-4 | A visitor can reach jobs from the page. A signed-in visitor gets a link to the dashboard in place of sign-up |
+
+| ID | F-03 Dashboard |
+| --- | --- |
+| AC-F03-1 | A new candidate sees figures of zero from their own account, not sample data |
+| AC-F03-2 | While an offer waits, the dashboard says so and links to the answer |
+| AC-F03-3 | If one part fails to load, the rest stays, the failed part is named, and "Try again" repeats only that part |
+| AC-F03-4 | Every next step leads to something in the release (fails: GAP-318, T-109) |
+| AC-F03-5 | The figures count the person's applications in progress, roles confirmed by email, references received and evidence items |
+| AC-F03-6 | A hiring account sees the jobs of every company it belongs to (fails: GAP-307) |
+
+| ID | F-15 Settings |
+| --- | --- |
+| AC-F15-1 | A person can set who sees their profile and whether they accept connection requests. The choice survives a reload and is the same on the profile page |
+| AC-F15-2 | The page offers only settings that the product acts on |
+| AC-F15-3 | A person can download their data, with a section for each kind of data that ADR-043 lists |
+| AC-F15-4 | Deleting the account on the profile page needs the typed word DELETE and the current password, and takes effect at once |
+| AC-F15-5 | An erasure request made through the API can be cancelled for 14 days and is carried out after that. No screen offers it |
+| AC-F15-6 | Published legal text describes these rights and names an address that a person reads (T-002) |
+| AC-F15-7 | A person can set who can message them, and the choice survives a reload |
+
+| ID | F-21 Error recovery, with "Go to page" (part of F-20) |
+| --- | --- |
+| AC-F21-1 | A network failure, a server error and a refused request each show a different, plain message. A raw server error is never shown |
+| AC-F21-2 | `/dashboard`, `/jobs`, `/jobs/:id`, `/applications`, `/notifications`, `/messages`, `/messages/:id`, `/hiring` and `/hiring/jobs/:id` say when they cannot load, and recover with "Try again" |
+| AC-F21-3 | Offline, a reload shows the app shell and says "You are offline" |
+| AC-F21-4 | When a session ends during an action, the person returns to sign-in and then to the page they were on |
+| AC-F21-6 | A conversation or hiring job that does not exist says so and offers no retry |
+| AC-F21-7 | "Go to page" lists only the pages that the person's menu has. It does not search jobs or people |
+
+### Profile and proof
+
+| ID | F-12 Profile |
+| --- | --- |
+| AC-F12-1 | A person can edit their name, headline, location, bio and visibility, and the change survives a reload |
+| AC-F12-2 | Unsaved edits survive a lost connection. A name that is too short is marked on its field |
+| AC-F12-3 | Only the owner can change a profile through the profile route (BR-05) |
+| AC-F12-4 | A profile does not have to reach any level of completeness before applying (ADR-051) |
+| AC-F12-5 | A suspended account keeps export, password and deletion, and gets no edit form |
+
+| ID | F-13 Résumé builder |
+| --- | --- |
+| AC-F13-1 | A person can create a résumé, see it after a reload, and edit title, template, headline, summary and contact email. Content that the form does not show is kept |
+| AC-F13-2 | Only PDF and Word files up to 5 MB are accepted, judged by content, and each is scanned for malware first. Without a scanner, a deployed API refuses the upload |
+| AC-F13-3 | A résumé and its files are visible only to their owner. Another person's résumé id answers like a missing one |
+| AC-F13-4 | An export says "verified" only for evidence that is verified (fails: GAP-319) |
+
+| ID | F-60 Profile privacy (controls only: views are not recorded) |
+| --- | --- |
+| AC-F60-1 | The server enforces `public`, `recruiters_only`, `connections_only` and `private` for profile, evidence and work history |
+| AC-F60-2 | `recruiters_only` data opens only to someone with a hiring role who is also a hiring member of a company |
+| AC-F60-3 | `connections_only` is not offered while connections are outside the release. A person who chose it earlier still sees it |
+| AC-F60-4 | The hiring team of a job that the person applied to can see a private profile, and the person is told so before applying |
+
+| ID | F-84 Skills taxonomy |
+| --- | --- |
+| AC-F84-1 | Only a platform admin can add skills or relations. Evidence can refer only to known skills (BR-141, BR-144) |
+| AC-F84-2 | Prerequisite links cannot form a loop (BR-147), and a graph read stops at depth 5 (BR-146) |
+| AC-F84-3 | A person can add a listed skill to their profile once, and see related skills |
+
+| ID | F-94 Verified work history |
+| --- | --- |
+| AC-F94-1 | A role starts unverified. A start date in the future, or an end date before the start, is refused |
+| AC-F94-2 | A work email verifies a role only after the emailed code is entered, and only when the address matches the website of the one company with that name |
+| AC-F94-3 | A candidate cannot be their own referee, use another of their mailboxes, or ask the same person twice for one role while a request is open (SSOT-AMD-21) |
+| AC-F94-4 | A referee link works once and expires after 30 days. The referee sees what they vouch for |
+| AC-F94-5 | On the pipeline screen a recruiter sees how each role was verified, and not the work email |
+| AC-F94-6 | Code and referee emails arrive in real mailboxes (T-001) |
+| AC-F94-7 | No work-history answer gives the work email to anyone but the person and platform admins |
+
+| ID | F-96 Skill evidence |
+| --- | --- |
+| AC-F96-1 | New evidence is unverified, and its owner cannot verify it |
+| AC-F96-2 | A peer can verify only if that account submitted a reference for the person. A peer can raise a level, not lower it |
+| AC-F96-3 | The public proof page does not add the person's name or email to the proof. The title is text that the person wrote (BR-150) |
+| AC-F96-4 | Revoked evidence cannot be attached to an application, and a revocation is recorded once |
+
+### Find and apply
+
+| ID | F-04 Job marketplace |
+| --- | --- |
+| AC-F04-1 | Anyone can list published jobs. A draft job answers 404 to people outside the company |
+| AC-F04-2 | Jobs can be filtered by text, type and experience |
+| AC-F04-3 | A person can have only one active application per job, also when the same request arrives several times at once (BR-15) |
+| AC-F04-4 | After a withdrawal or a rejection the person can apply again at once |
+| AC-F04-5 | An account with only the recruiter role cannot apply (BR-02) |
+| AC-F04-6 | Paused, closed and archived jobs also answer 404 to people outside the company |
+| AC-F04-7 | Jobs can be filtered by work mode |
+
+| ID | F-25 Job detail |
+| --- | --- |
+| AC-F25-1 | The page shows location, work mode, type, experience, pay when given, description and required skills |
+| AC-F25-2 | A signed-in candidate sees which required skills they have shown and what each rests on. A signed-out visitor sees the plain list |
+| AC-F25-3 | "Add evidence" beside a missing skill leads to a place where the person can add it, or the link is not there (fails: GAP-318) |
+| AC-F25-4 | If the job is paused or closed while the person writes, the page says so and keeps their note |
+
+| ID | F-36 Draft autosave |
+| --- | --- |
+| AC-F36-1 | The cover note is saved while typing and restored after a reload. The last edit is sent when the person leaves the page (BR-18) |
+| AC-F36-2 | Drafts and their versions survive a restart and are private to the candidate |
+| AC-F36-3 | No draft can be saved for a job with an active application. Applying closes the draft |
+| AC-F36-5 | The chosen evidence is saved and restored with the note |
+
+### Post and review
+
+| ID | F-05 Post a job |
+| --- | --- |
+| AC-F05-1 | Only an owner, admin or recruiter of the company, with a recruiter account, can create a job or change its status (BR-01, BR-12) |
+| AC-F05-2 | A recruiter can save a job as a draft or publish it |
+| AC-F05-3 | A published job can be paused, published again and closed. Closing asks first and cannot be undone |
+| AC-F05-4 | Trying again after a failed publish does not create a second job |
+| AC-F05-6 | A job needs a title of at least 3 characters, a description of at least 10 and a location of at least 2 |
+
+| ID | F-06 Applicant pipeline |
+| --- | --- |
+| AC-F06-1 | Only the hiring team of the job, or a platform admin, can see its applicants and move them (BR-040) |
+| AC-F06-2 | Stages run submitted, in review, shortlisted, interviewing, offered, hired. No stage is skipped. An open application can be rejected by the team or withdrawn by the candidate (BR-041) |
+| AC-F06-3 | The candidate can accept or decline their own offer, and no other candidate can. Accepting records the hire and tells the team. The hiring team can also record the hire |
+| AC-F06-5 | A rejection reason is optional and private. The candidate never sees it (BR-19) |
+
+| ID | F-56 Organization |
+| --- | --- |
+| AC-F56-1 | In a deployed system only a platform admin can create a company. The API tells others that the TalentSphere team sets companies up |
+| AC-F56-2 | A company and its first owner are created together |
+| AC-F56-3 | Only an owner, admin or platform admin can add a member. A member's role decides what they can do |
+| AC-F56-6 | The hiring page does not offer company set-up to a person whom the server will refuse (fails: GAP-318) |
+
+### Talk and be told
+
+| ID | F-10 Messages |
+| --- | --- |
+| AC-F10-1 | The hiring team and a candidate can message each other only after the candidate applied, or when they are connected |
+| AC-F10-2 | Only participants can read a conversation. Two people share one conversation |
+| AC-F10-3 | A message that is sent again is stored once |
+| AC-F10-4 | A message has 1 to 5,000 characters |
+| AC-F10-5 | The recipient's "who can message me" choice applies, except while an application between the two is open |
+
+| ID | F-14 Notifications |
+| --- | --- |
+| AC-F14-1 | The hiring team is told about a new application, an accepted offer, a declined offer and a withdrawal. The notice of a new application does not name the candidate |
+| AC-F14-2 | The candidate is told each time the team moves the application, unless they turned application notices off |
+| AC-F14-3 | A notice is stored in the same transaction as its event and survives a restart |
+| AC-F14-4 | A person can mark all their notices as read, and nobody else's |
+| AC-F14-5 | The product says that notices appear in the app only (fails: GAP-318) |
+| AC-F14-6 | A person can mark one of their own notices as read |
+
+### Safety
+
+| ID | F-17 Admin console |
+| --- | --- |
+| AC-F17-1 | Only a platform admin can use the admin routes (BR-06) |
+| AC-F17-2 | An admin can list users and suspend one with a reason, but not their own account |
+| AC-F17-3 | The change and its audit row are stored together or not at all (BR-067) |
+| AC-F17-4 | Maintenance mode refuses writes, keeps reads and admin routes, and can be lifted |
+| AC-F17-6 | An admin can search for a user and reactivate them |
+
+| ID | F-24 Trust and safety |
+| --- | --- |
+| AC-F24-1 | A signed-in person can report a job or a message from its screen and later see the outcome |
+| AC-F24-2 | Only moderators and platform admins see the queue. Nobody decides a report that they filed or that is about them |
+| AC-F24-3 | A moderator sees a reported message and not the rest of the conversation |
+| AC-F24-4 | A permanent ban needs two different platform admins (BR-068) |
+| AC-F24-5 | The affected person can appeal within 14 days. Someone else decides. An accepted appeal about an account undoes only that decision |
+| AC-F24-7 | The privacy notice says that moderators can read reported messages (T-002) |
+| AC-F24-8 | A job's own hiring team gets no report button on that job |
+| AC-F24-9 | A suspended person can still send an appeal |
+
+### Not criteria: waiting for a decision
+
+No approved rule requires these, and none is true today.
+
+| Statement | What happens now | Decided in |
+| --- | --- | --- |
+| Sign-up proves that the person controls the email address | It does not | GAP-013, accepted for the pilot |
+| A candidate can send a résumé with an application | An application holds a cover letter and chosen evidence only | Owner: is this intended? |
+| A candidate can add skill evidence in the release | Evidence comes from challenges, courses and import, which are `NEXT` | Owner: accept, or add a form |
+| The newest draft edit always wins | An older save that arrives late can replace it | GAP-267 |
+| A mistake in a published job can be corrected | Close the job and post it again | T-104 |
+| A hire is recorded only after the candidate accepts | The hiring team can choose "Mark hired" on an offer | Launch item 24 |
+| Nobody decides their own application | A member who also has a candidate account can | GAP-302 |
+| A person who leaves a company loses access to its applicants | Only suspending the whole account ends it | GAP-303 |
+| Every moderation decision has its stated effect | Some do nothing for some targets; the screen offers only those that work | GAP-298 |
+
+### What `NEXT` features need first
+
+Notes to settle before a `NEXT` feature is accepted. They come from an earlier product draft that was not approved, and are proposals.
+
+| Feature or journey | To settle |
+| --- | --- |
+| F-07, J-01 | A learner marks each lesson done, and the course completes when all are marked. Decide what proves completion: watching alone should prove nothing, the server should decide, and nobody should get credit from their own course. BR-048 (a final test with 70%) has no code. A learner keeps their course version, progress and access |
+| F-52 | A revoked certificate still answers and shows its status. Decide which name a certificate shows, how long it is valid and what remains of it after an account is erased |
+| F-08 | Extra time given for a personal need is never shown to employers. A candidate accepts the rules before an attempt that counts. A real code runner exists (T-013) |
+| F-09 | Decide who may send a connection request, how many, whether a refusal is silent, and when a request expires |
+| F-32 | An alert is checked again when it is sent, has a daily limit, and can be ended with one link |
+| F-91, F-95, J-26 | The readiness result is explained, uses no protected attribute, and is never shown to employers |
+| F-102, J-03 | Talent search never filters or ranks by a protected attribute or a stand-in for one. Views and exports are logged |
+| J-04 | An invitation works once, for one email address, for 7 days. Decide how a company is verified |
+| F-112 | The import rules below |
+
+### Import rules (F-112)
+
+Built so far: JSON Resume and CSV (ADR-033). Next: PDF and Word résumés, a LinkedIn data export and GitHub (T-030).
+
+1. Import only a file that the person exported, an official API that the person approved, or an open standard. Never scrape, never ask for another site's password, never act inside a signed-in session.
+2. Every import ends on a review screen. Nothing is on the profile before the person confirms, and each item can be edited, skipped or accepted.
+3. An imported item is a claim with its source. Only a check by the issuer or by TalentSphere raises its level.
+4. A repeated item is skipped by default. Positions match on company, title and start month; education on institution, degree and start year; skills on the known skill; certificates on issuer and number.
+5. Read only what the import needs, and delete the raw file on a schedule. Scan a file for malware before reading it.
+6. Ignore contact and connection lists: they hold other people's data.
+7. A confirmed import can be undone for a limited time.
+8. A certificate link that could not be checked says "link provided", not "verified".
+
+| Source | Way in | Verification |
+| --- | --- | --- |
+| Any résumé, also from Naukri or Internshala | Upload PDF or Word | None |
+| LinkedIn | The member's own data export (ZIP of CSV files) | None |
+| GitHub | OAuth with read-only access | The account and repository facts |
+| Coursera, Udemy, HackerRank, Internshala | A certificate link that the person pastes | "Link provided", unless the site's terms allow a check |
+| Open Badges, W3C credentials | File or address | By the standard |
+
+Read each provider's current terms before building. This table is from November 2026. Accepted when: a two-page PDF reaches the review screen with positions, education and skills; the same file again proposes no duplicate; a LinkedIn export stores no connection; an archive over the limit is refused with nothing imported; an undo removes everything from that import; each item shows its source; raw files are gone after the set time.
 
 ## Detailed feature contracts (moved)
 

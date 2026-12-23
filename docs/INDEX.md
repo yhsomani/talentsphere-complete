@@ -39,7 +39,8 @@ Do not load by default (large, generated, proposed or historical; open one only 
 | What work is in flight, blocked or waiting on the owner, and where to resume | [`governance/IMPLEMENTATION_TRACKER.md`](governance/IMPLEMENTATION_TRACKER.md) |
 | Every known gap between docs, code and the intended product, with evidence, severity and acceptance criteria; the prioritized roadmap and phase-2 handoff | [`governance/GAP_REGISTER.md`](governance/GAP_REGISTER.md) |
 | Is feature X built? (status read order) | 1. The [implementation status section of the feature registry](registries/FEATURE_REGISTRY.md#implementation-status-2026-12-22): every feature, read from the source on 2026-12-22; 2. [`experience/JOURNEY_REGISTRY.md`](experience/JOURNEY_REGISTRY.md) for how far each journey goes. Current code and tests win over both. Dated evidence only: the [2026-12-20 product audit](reports/REPOSITORY_PRODUCT_AUDIT_2026-12-20.md), the [2026-12-08 remediation audit](reports/REMEDIATION_AUDIT_2026-12-08.md), the [2026-11-30 audit §3](reports/DOCS_AUDIT_2026-11-30.md#3-implementation-reconciliation), the frozen [source comparison](mindmap/quality/DOC_CODE_RECONCILIATION.md) and the [2026-10-21 matrix](reports/FEATURE_STATUS_2026-10-21.md). |
-| How the product should change next, and why: audit, positioning, new modules, import strategy, architecture evolution, phased roadmap (proposed) | [`product/TRANSFORMATION_PLAN.md`](product/TRANSFORMATION_PLAN.md) (park list, import rules, roadmap, decisions); full reasoning in [the history copy](history/consolidated-2026-12/TRANSFORMATION_PLAN.md) |
+| What the product is, what comes next, what is parked | [`product/PRD.md`](product/PRD.md#8-ga-scope); decisions TPD-01 to TPD-11 in [`engineering/DECISIONS.md`](engineering/DECISIONS.md#product-decisions-tpd-01-to-tpd-11) |
+| When is a first-release feature good enough? | [Acceptance criteria](registries/FEATURE_REGISTRY.md#first-release-acceptance-criteria-21-features) |
 | Plans, prices, entitlements and what is actually enforced | [`PRICING.md`](PRICING.md) |
 | Source coverage and documentation disposition (2026-10-23 snapshot; the 2026-11-30 inventory is in the [docs audit](reports/DOCS_AUDIT_2026-11-30.md)) | [`history/consolidated-2026-12/system-model/01-inventory-and-coverage.md`](history/consolidated-2026-12/system-model/01-inventory-and-coverage.md) |
 | Complete historical 173-feature matrix | [`reports/FEATURE_STATUS_2026-10-21.md`](reports/FEATURE_STATUS_2026-10-21.md) (dated snapshot, not current acceptance) |
@@ -77,13 +78,13 @@ The minimal documentation set, mapped onto the files that already hold each subj
 
 ### Which roadmap to use
 
-Several documents hold a roadmap, and some reuse the same phase names for different things. None sets release dates, and none is a release commitment: only [PRD §8](product/PRD.md#approved-first-release-2026-12-22) says what is in the first release, approved 2026-12-22 (conflict C-24 in [GOVERNANCE](governance/GOVERNANCE.md#documentation-conflicts-open-2026-10-21)).
+There is one product roadmap, [PRD §8](product/PRD.md#8-ga-scope). It sets no dates. The other lists below answer other questions, and older phase numbers are history (conflict C-24 in [GOVERNANCE](governance/GOVERNANCE.md#documentation-conflicts-open-2026-10-21)).
 
 | Question | Use | Phase names there |
 | --- | --- | --- |
 | What should be worked on now, and what blocks it? | [`governance/IMPLEMENTATION_TRACKER.md`](governance/IMPLEMENTATION_TRACKER.md) | T-items, priority P0 to P3 |
 | Which engineering problems remain, in what order? | [`governance/GAP_REGISTER.md` §3](governance/GAP_REGISTER.md#3-roadmap) | R-01 to R-83 |
-| What product slices come next? | [`product/TRANSFORMATION_PLAN.md` §15](product/TRANSFORMATION_PLAN.md#15-roadmap-priorities-and-dependencies) (the plan is proposed; its TPD decisions say which parts are decided) | P0 to P3, TS-01 to TS-14 |
+| What is in the first release, next, and not planned? | [`product/PRD.md` §8](product/PRD.md#8-ga-scope) | `GA`, `NEXT`, `DEFERRED` |
 | What must be true before a release? | [`quality/OPERATIONS.md` §8](quality/OPERATIONS.md#launch-list) | Launch items 1 to 25 |
 | What is the long-term intent? | [`SSOT.md` §23](SSOT.md#23-implementation-roadmap--dependency-aware-build-order); the phase column of the feature registry uses this scale | Ph0 to Ph10 |
 | Background only | The founder execution order in [`governance/GOVERNANCE.md`](governance/GOVERNANCE.md#founder-execution-order) (Phase 0 to 10, a different scale from SSOT) and the unratified [`blueprint/08_ROADMAP.md`](blueprint/08_ROADMAP.md) | — |
@@ -159,9 +160,9 @@ Documents that stay outside `docs/` because a tool or host reads them from a fix
 | Document | Purpose |
 | --- | --- |
 | [`SSOT.md`](SSOT.md) | Canonical project and system definition. Owns intent, including the selected architecture composition in §12.22 (ADR-049). |
-| [`product/PRD.md`](product/PRD.md) | Product requirements, personas, capability matrix. |
-| [`registries/FEATURE_REGISTRY.md`](registries/FEATURE_REGISTRY.md) | 173 feature IDs (F-01 to F-173), their dependencies and the current implementation status of each. |
-| [`registries/BUSINESS_RULE_REGISTRY.md`](registries/BUSINESS_RULE_REGISTRY.md) | Business rules BR-001 to BR-248, then (appended) where the 66 workflow state machines live, from the former `WORKFLOWS_AND_BUSINESS_RULES.md`. |
+| [`product/PRD.md`](product/PRD.md) | What the product is, the approved first release, the roadmap and the parked features. |
+| [`registries/FEATURE_REGISTRY.md`](registries/FEATURE_REGISTRY.md) | 173 feature IDs (F-01 to F-173), their dependencies, the current implementation status of each, the acceptance criteria of the 21 first-release features, and the import rules. |
+| [`registries/BUSINESS_RULE_REGISTRY.md`](registries/BUSINESS_RULE_REGISTRY.md) | Business rules BR-01 to BR-248 and MIG-01 to MIG-08, which of them the first release does not promise, the state tables read from the code, and proposed rules. |
 | [`experience/JOURNEY_REGISTRY.md`](experience/JOURNEY_REGISTRY.md) | User journeys J-01 to J-28. |
 
 ## 2. Architecture
@@ -216,7 +217,6 @@ Rules for keeping it true: change a diagram in the same commit as the code it de
 | Document | Purpose |
 | --- | --- |
 | [`governance/GOVERNANCE.md`](governance/GOVERNANCE.md) | Controlling authority, manual semantic-deduplication policy, source-qualified identifiers, traceability and status rules; then historical governance records. |
-| [`product/TRANSFORMATION_PLAN.md`](product/TRANSFORMATION_PLAN.md) | **Proposed** plan of 2026-11-26. This file holds the park list (§4.3), import rules (§10), roadmap and slice states (§15) and decisions TPD-01 to TPD-10 (§16); the full plan and its reasoning are in [the history copy](history/consolidated-2026-12/TRANSFORMATION_PLAN.md). Work items are tracker rows T-021 to T-033. |
 | [`history/consolidated-2026-12/IDEAL_STATE_GAP_ANALYSIS.md`](history/consolidated-2026-12/IDEAL_STATE_GAP_ANALYSIS.md) | Proposal of 2026-12-10 (current, documented and ideal state). Its rows are now in the [tracker](governance/IMPLEMENTATION_TRACKER.md#proposed-capabilities-awaiting-an-owner-decision-not-work-items), still Proposed. |
 | [`reports/FEATURE_PLAN_2026-10-21.md`](reports/FEATURE_PLAN_2026-10-21.md) | Proposed releases, sprint goals and explicit decision gates. |
 | [`governance/IDENTIFIER_CROSSWALK.md`](governance/IDENTIFIER_CROSSWALK.md) | Source-qualified inventory of existing ADR, GAP, feature, business-rule and journey identifiers. Citation map only; not a new ID allocator or owner register. |
@@ -229,7 +229,7 @@ Decisions are kept where they are made; this list is the index, not a copy.
 | Kind | Where |
 | --- | --- |
 | Approved decisions | Decision register in [`ARCHITECTURE.md`](ARCHITECTURE.md); full text of ADR-015 to ADR-052 in [`engineering/DECISIONS.md`](engineering/DECISIONS.md), with an [ADR review](engineering/DECISIONS.md#adr-review-2026-11-30) of which are still accurate. The two early series, ADR-001 to ADR-013, are listed there side by side; always write "SSOT ADR-001" or "ARCHITECTURE ADR-001" |
-| Product decisions TPD-01 to TPD-10 | [`product/TRANSFORMATION_PLAN.md` §16](product/TRANSFORMATION_PLAN.md#16-decisions-this-plan-records-and-what-needs-the-owner) |
+| Product decisions TPD-01 to TPD-11 | [`engineering/DECISIONS.md`](engineering/DECISIONS.md#product-decisions-tpd-01-to-tpd-11) |
 | Early decisions | [`engineering/DECISIONS.md`](engineering/DECISIONS.md#early-decisions-adr-001-to-adr-013) |
 | Unresolved documentation conflicts (including C-8 and C-22) | [`governance/GOVERNANCE.md`](governance/GOVERNANCE.md#documentation-conflicts-open-2026-10-21), which also lists the open code-versus-document rows |
 | Open product decisions awaiting the owner | GitHub issues #44 to #50 and the `REQUIRES_APPROVAL` rows in [`governance/IMPLEMENTATION_TRACKER.md`](governance/IMPLEMENTATION_TRACKER.md) |

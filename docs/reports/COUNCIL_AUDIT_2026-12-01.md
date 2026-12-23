@@ -22,7 +22,7 @@
 | --- | --- |
 | Repository and branch | `yhsomani/talentsphere-complete`, branch `claude/project-thread-w5da8y` from `main` `442c50e`; clean tree at start |
 | Baseline checks (VERIFIED, run at `442c50e`) | build pass, typecheck pass, Prettier lint pass, Vitest 1,714/1,714 |
-| Prior work reused, not redone | [documentation audit 2026-11-30](DOCS_AUDIT_2026-11-30.md), [gap register](../governance/GAP_REGISTER.md) (GAP-001 to GAP-113), ADR-017 to ADR-035, [transformation plan](../product/TRANSFORMATION_PLAN.md) (TPD-01 to TPD-10, waves P0 to P3) |
+| Prior work reused, not redone | [documentation audit 2026-11-30](DOCS_AUDIT_2026-11-30.md), [gap register](../governance/GAP_REGISTER.md) (GAP-001 to GAP-113), ADR-017 to ADR-035, [transformation plan](../history/consolidated-2026-12/TRANSFORMATION_PLAN.md) (TPD-01 to TPD-10, waves P0 to P3) |
 | Coordination | The "Close every gap" thread confirmed no overlap on GAP-005 and GAP-050 and is waiting on the owner for GAP-041 and BR-091; neither was touched here |
 | Harness | Claude Code in a managed cloud container, with a subagent tool that can choose a model per task (`haiku`, `sonnet`, `opus` aliases), no cost or token metrics exposed to the agent, no other provider |
 | ECC | Not installed. The project's 20-skill `ecc-lite` zip (chosen by the owner on 2026-11-30) was unpacked and its `security-review` skill was given to a reviewer as a checklist. No ECC agent, hook, command or `/model-route` exists in this session, so none ran |

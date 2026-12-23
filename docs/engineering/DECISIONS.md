@@ -744,4 +744,25 @@ A documentation audit re-read every ADR against the code at `main` `466ba74` (me
 
 - **Numbering collision (conflict C-13), closed 2026-12-23.** See [Early decisions](#early-decisions-adr-001-to-adr-013).
 - **SSOT intent overridden by accepted ADRs.** SSOT ADR-001 (Supabase Auth), ADR-005 (Stripe demo stubs) and ADR-009 / Amendment A.3 (Supabase Queues and Edge Functions) are contradicted by ADR-017, ADR-019 and TPD-06. The SSOT text is unchanged because amending it needs the owner.
-- **TPD-01 to TPD-10** are recorded as "Decided" only in [`product/TRANSFORMATION_PLAN.md`](../product/TRANSFORMATION_PLAN.md) §16, although code follows them (TPD-04 is `apps/api/src/parked.ts`; TPD-05 is why new stores read SQL). They were decided under the owner's delegated authority on 2026-11-26 and are cited here as decisions of record; TPD-10 is a recommendation only.
+
+### Product decisions, TPD-01 to TPD-11
+
+Taken on 2026-11-26 under the owner's delegated authority, except TPD-11 (2026-12-14). They stood in `docs/product/TRANSFORMATION_PLAN.md` §16, a proposed plan that was removed on 2026-12-23 ([how to read it](../archive/REMOVED_FILES.md#14-consolidation-of-2026-12-23)). Its other content moved: the parked list to [PRD §8](../product/PRD.md#parked-features), the import rules to [FEATURE_REGISTRY](../registries/FEATURE_REGISTRY.md#import-rules-f-112), and its unfinished work is T-013, T-030 and T-031 in the tracker.
+
+| ID | Decision | Why | State |
+| --- | --- | --- | --- |
+| TPD-01 | Evolve the existing monolith. Do not rewrite it, and do not build the blueprint in full breadth | All suites pass and the durable core loop works; new foundations would throw away tested code without a benefit for users | Decided |
+| TPD-02 | Start with early-career technical talent and the teams that hire them | Evidence matters most when a track record is thin, and it is the smallest market where the whole loop can be proven | Decided, to be tested by user research |
+| TPD-03 | Real or hidden: no visible screen may depend on data that is lost on a restart | SSOT Amendment H; trust | Decided |
+| TPD-04 | Park behavioural scoring, segments, transition probability, reputation, XP and figures from seed data behind flags that are off | SSOT Amendment E; they had no screens and lost their data | Decided, built (`apps/api/src/parked.ts`) |
+| TPD-05 | New modules read from SQL. Core reads move to SQL before there is a second API process | Avoids growing the model that is loaded at start | Decided for new modules; the core follows ADR-017 |
+| TPD-06 | Keep the PostgreSQL job queue instead of Supabase Queues | It works and is tested; no new vendor | Decided. SSOT Amendment A.3 still says otherwise and needs the owner |
+| TPD-07 | No general feed ranked by engagement. A feed of proof, with consent, may come later | SSOT §4.2 refuses a social-media clone | Decided |
+| TPD-08 | Import only through a person's own exports, official APIs with their approval, and open standards. Ignore contacts | Terms of service and privacy; SSOT §3.3 | Decided |
+| TPD-09 | One skill-signal ledger is the only way modules share what a person can do | Modules stay independent | Decided |
+| TPD-10 | Candidates use the core loop free. Employers pay first | Balance of the marketplace | Recommended only. Prices and launch policy belong to the owner (ADR-027: the launch is free) |
+| TPD-11 | Keep the modular monolith with clear layers, durable background work and separate reads where they help. No microservices | Confirms ADR-001, ADR-015 and ADR-017 | Decided as direction (ADR-049); gaps remain |
+
+"Plan TS-nn" in the records above means a slice of that plan. TS-01 to TS-14 are tracker rows T-007, T-009, T-010, T-013 and T-022 to T-032.
+
+Still open from that plan: which AI provider, who pays for it and its limits, which matters only when an AI feature is built (ADR-007).

@@ -2520,31 +2520,7 @@ Open (owner decisions): (1) J-11 ends with a sync ("Profile diff applied"), whil
 
 ### 10.3 J-02 Apply → Track → Hire (Detailed)
 
-```mermaid
-journey
-    title J-02 Apply → Track → Hire
-    section Discovery
-      Browse jobs: 5: Candidate
-      Filter results: 4: Candidate
-      View detail: 5: Candidate
-    section Application
-      Click Apply: 5: Candidate
-      Completeness gate: 3: System
-      Autosave draft: 4: System
-      Submit: 5: Candidate
-      Recruiter notified: 5: System
-    section Review
-      Recruiter screens: 3: Recruiter
-      Shortlist: 4: Recruiter
-      Schedule interview: 4: Recruiter
-      Interview: 4: Both
-      Scorecard: 3: Interviewer
-    section Decision
-      HM review: 4: Hiring Manager
-      Offer: 5: Recruiter
-      Accept: 5: Candidate
-      Hire recorded: 5: System
-```
+The steps as built, with the proof for each, are in [JOURNEY_REGISTRY §16.2](experience/JOURNEY_REGISTRY.md#162-j-02-apply--track--hire-detailed). The drawing that stood here also showed a completeness gate, interview scheduling and scorecards; none of them is in the first release (ADR-051).
 
 ### 10.4 J-26 Career Switcher (Detailed)
 
@@ -2921,7 +2897,7 @@ The canonical behavioral registry contains **BR-001 through BR-248** with no gap
 | ID | Rule |
 | --- | --- |
 | BR-10 | Job publish-readiness rule server-validated |
-| BR-11 | Job lifecycle: draft→pending_approval→approved→scheduled→published→paused→closed→archived (target renames are Proposed — see V61-18) |
+| BR-11 | Job lifecycle: draft→pending_approval→approved→published→paused→closed→archived (`scheduled` removed 2026-12-23; target renames are Proposed — see V61-18) |
 | BR-12 | Recruiters update/publish/archive only own-company jobs |
 | BR-13 | Hidden jobs are client-preference; reversible |
 | BR-14 | Saved-search digest runs as service-owned/audited scheduler |
@@ -2935,7 +2911,7 @@ The canonical behavioral registry contains **BR-001 through BR-248** with no gap
 | BR-15 | No duplicate ACTIVE application per user per job (partial UNIQUE). No waiting period: a candidate may apply again after withdrawing or being rejected (owner decision 2026-12-22, ADR-051; replaces the 90-day cooldown) |
 | BR-16 | No applications to closed/unavailable jobs |
 | BR-17 | Application lifecycle server-owned append-only |
-| BR-18 | Application drafts autosave 30s; recoverable; versions retained |
+| BR-18 | Application drafts are saved while typing, within 30 seconds at most; recoverable; versions retained |
 | BR-19 | Candidate notes/scorecards recruiter-scoped; never candidate-visible |
 | BR-20 | Status-event history append-only |
 
@@ -3575,7 +3551,7 @@ These are the SSOT's own decisions, SSOT ADR-001..ADR-013. They are a different 
 | ADR-012 | DDD domain boundaries + feature-oriented frontend + reusable design-system primitives |
 | ADR-013 | Cross-domain via events or application-service interfaces only |
 
-The rows above are SSOT intent and are kept as written until the owner amends them (conflict C-5, [GOVERNANCE.md](governance/GOVERNANCE.md#documentation-conflicts-open-2026-10-21)). Later accepted decisions differ from two of them: the API issues the session itself instead of Supabase Auth (SSOT ADR-001; [ADR-019 and ADR-035](engineering/DECISIONS.md)), and background work stays on the PostgreSQL job queue and its worker, without Supabase Queues or Edge Functions (SSOT ADR-009; [ADR-049](engineering/DECISIONS.md) and [TPD-06](product/TRANSFORMATION_PLAN.md#16-decisions-this-plan-records-and-what-needs-the-owner)).
+The rows above are SSOT intent and are kept as written until the owner amends them (conflict C-5, [GOVERNANCE.md](governance/GOVERNANCE.md#documentation-conflicts-open-2026-10-21)). Later accepted decisions differ from two of them: the API issues the session itself instead of Supabase Auth (SSOT ADR-001; [ADR-019 and ADR-035](engineering/DECISIONS.md)), and background work stays on the PostgreSQL job queue and its worker, without Supabase Queues or Edge Functions (SSOT ADR-009; [ADR-049](engineering/DECISIONS.md) and [TPD-06](engineering/DECISIONS.md#product-decisions-tpd-01-to-tpd-11)).
 
 ---
 
@@ -3942,7 +3918,7 @@ Core Domain ← Integration Layer (ProviderAdapter + anti-corruption mappers) �
 
 > v6.1 amendment: see Appendix E, item V61-14
 
-SSOT intent (SSOT ADR-009). The target replaces Supabase Queues with a transactional outbox and a worker with fenced leases (ADR-T05, ADR-T09); Proposed (V61-14). [TPD-06](product/TRANSFORMATION_PLAN.md#16-decisions-this-plan-records-and-what-needs-the-owner) (2026-11-26) keeps the PostgreSQL `background_jobs` queue rather than Supabase Queues, and [ADR-049](engineering/DECISIONS.md) (2026-12-14) allows no second queue without its own ADR and a measured need, so the heavy async row below has no approved infrastructure today.
+SSOT intent (SSOT ADR-009). The target replaces Supabase Queues with a transactional outbox and a worker with fenced leases (ADR-T05, ADR-T09); Proposed (V61-14). [TPD-06](engineering/DECISIONS.md#product-decisions-tpd-01-to-tpd-11) (2026-11-26) keeps the PostgreSQL `background_jobs` queue rather than Supabase Queues, and [ADR-049](engineering/DECISIONS.md) (2026-12-14) allows no second queue without its own ADR and a measured need, so the heavy async row below has no approved infrastructure today.
 
 | Queue | Infra | Workloads | SLA |
 | --- | --- | --- | --- |

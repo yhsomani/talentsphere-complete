@@ -366,7 +366,7 @@ provenance; their assertions require source/runtime re-check before reuse.
 | [docs/quality/TESTING.md](../../../quality/TESTING.md) | Living navigation/technical/policy reference; retains distinct topic ownership |
 | [docs/registries/BUSINESS_RULE_REGISTRY.md](../../../registries/BUSINESS_RULE_REGISTRY.md) | Requirements/design/portfolio intent; retained, not implementation proof |
 | [docs/registries/FEATURE_REGISTRY.md](../../../registries/FEATURE_REGISTRY.md) | Requirements/design/portfolio intent; retained, not implementation proof |
-| [docs/registries/WORKFLOWS_AND_BUSINESS_RULES.md](../../../registries/BUSINESS_RULE_REGISTRY.md#talentsphere--workflows_and_business_rulesmd-v60) | Requirements/design/portfolio intent; retained, not implementation proof |
+| [docs/registries/WORKFLOWS_AND_BUSINESS_RULES.md](../../../registries/BUSINESS_RULE_REGISTRY.md#where-related-topics-live) | Requirements/design/portfolio intent; retained, not implementation proof |
 | [docs/reports/ARCHITECTURE_DURABILITY_REPORT.md](../../../reports/REPOSITORY_STATE_2026-10.md#talentsphere--architecture-security-durability--integrations-report) | Historical evidence or proposed plan; runtime assertions unverified by this pass |
 | [docs/reports/AUDIT_MASTER_REPORT.md](../../../reports/AUDITS_2026-10.md#talentsphere--master-repository-audit--strategic-engineering-report) | Historical evidence or proposed plan; runtime assertions unverified by this pass |
 | [docs/reports/E2E_AUDIT_2026-10-21.md](../../../reports/AUDITS_2026-10.md#end-to-end-audit--2026-10-21) | Historical evidence or proposed plan; runtime assertions unverified by this pass |

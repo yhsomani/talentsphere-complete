@@ -130,8 +130,8 @@ export function updateFeatureFlagState(
 }
 
 /**
- * Features parked by the product transformation plan (decision TPD-04 in
- * docs/product/TRANSFORMATION_PLAN.md §4.3). Their code and tests stay; their
+ * Features parked by decision TPD-04 (docs/product/PRD.md §8, "Parked
+ * features"). Their code and tests stay; their
  * routes answer 404 wherever the feature is off.
  */
 export const PARKED_FEATURES = {

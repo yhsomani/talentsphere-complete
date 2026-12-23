@@ -259,8 +259,7 @@ There is no generated OpenAPI or universal pagination/idempotency layer. Hooks
 provide Helmet, CORS, rate limiting, request IDs and a global error envelope;
 handlers invoke authorization and domain validation.
 
-Parked features (decision TPD-04 in
-[the transformation plan](product/TRANSFORMATION_PLAN.md#43-what-to-park-and-why)):
+[Parked features](product/PRD.md#parked-features) (decision TPD-04):
 the routes listed in `apps/api/src/parked.ts` answer 404 `NOT_FOUND`, before
 authentication, unless `isParkedFeatureEnabled` allows them. A stored feature
 flag decides; with none stored they are off in staging and production and on in

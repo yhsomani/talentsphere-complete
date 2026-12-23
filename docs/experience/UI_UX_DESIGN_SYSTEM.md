@@ -156,7 +156,7 @@ Release follows PRD §8. "Outside" means that the feature has no release decisio
 | `/admin` | `AdminPage` | Signed in; content for platform admins | Users, system health, maintenance, audit log | GA (F-17) |
 | `/import` | `ImportPage` | Signed in; linked from Work history | Import a profile file | NEXT (F-112) |
 | `/career` | `CareerPage` | Signed in; linked from the profile | Readiness check | NEXT (F-91) |
-| `/goal` | `GoalPage` | Signed in; linked from the dashboard and the profile | Career goal and the skills postings ask for | Outside (F-95) |
+| `/goal` | `GoalPage` | Signed in; linked from the dashboard and the profile | Career goal and the skills postings ask for | NEXT (F-95) |
 | `/learning`, `/learning/:id` | `LearningPage`, `CoursePage` | Signed in, by address only | Courses and lessons | NEXT (F-07) |
 | `/assessments` | `AssessmentsPage` | Signed in, by address only | "Challenges" | NEXT (F-08) |
 | `/portfolio` | `PortfolioPage` | Signed in, by address only | Projects | NEXT (ADR-051) |
@@ -182,10 +182,10 @@ Release follows PRD §8. "Outside" means that the feature has no release decisio
 | Signed in | A top bar (60px) with the bell and a menu that lists every destination, and a tab bar at the bottom with the main ones. The tab bar is left out when the window is 480px high or less | One top bar (72px): the destinations in a centred pill, then round buttons for "Go to page", Messages, Notifications and the account menu. Below 1200px the brand is its mark alone |
 | Signed out | A top bar and a menu | One top bar with the destinations in the same pill |
 
-- "Go to page" (Ctrl or Cmd K) finds any of the person's own destinations by name. It is F-20, which has no release decision.
+- "Go to page" (Ctrl or Cmd K) finds any of the person's own destinations by name. It counts as part of F-21. Searching jobs or people (the rest of F-20) is outside the release.
 - Portfolio, Network, Learning and Challenges have no menu entry, because they are not in the first release (ADR-051). Hiding a page is not access control: it still opens by address.
 - "Only my connections" is offered as a profile visibility only to a person who already chose it (`visibilityOptions` in `apps/web/src/lib/visibility.ts`).
-- Three links in pages still lead outside the release: `/goal`, `/career` and `/import`.
+- Three links in pages still lead to `NEXT` pages: `/goal`, `/career` and `/import`. They go until those pages are accepted (T-109).
 - Settings offers who can send messages. It does not show "show email" or "show activity", because only parked routes read them. Bring them back with those routes; saved values are unchanged.
 
 ## 7. Screen states
