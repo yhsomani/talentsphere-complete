@@ -159,6 +159,16 @@ export const CONSUMER_WEBMAIL_DOMAINS = new Set([
 ]);
 
 /**
+ * The latest calendar date it is anywhere on earth (UTC+14). The API does not
+ * know where a person is, and compared with the UTC date "today" was refused
+ * as a future date for hours after midnight in Asia and Australia.
+ */
+export function latestDateOnEarth(nowIso?: string): string {
+  const now = nowIso ? Date.parse(nowIso) : Date.now();
+  return new Date(now + 14 * 60 * 60 * 1000).toISOString().slice(0, 10);
+}
+
+/**
  * Validates work history date ranges and future date invariants.
  */
 export function validateWorkHistoryDates(
@@ -177,8 +187,7 @@ export function validateWorkHistoryDates(
     throw new DomainError('VALIDATION_FAILED', 'Invalid start date format.');
   }
 
-  const now = nowIso ? new Date(nowIso) : new Date();
-  const todayStr = now.toISOString().slice(0, 10);
+  const todayStr = latestDateOnEarth(nowIso);
 
   if (startDate > todayStr) {
     throw new DomainError('VALIDATION_FAILED', 'Start date cannot be in the future.');
