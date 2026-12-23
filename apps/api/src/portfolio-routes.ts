@@ -89,7 +89,6 @@ export function registerPortfolioRoutes(app: FastifyInstance, deps: PortfolioRou
       payload: {
         userId: session.userId,
         projectId: project.id,
-        title: project.title,
         visibility: project.visibility,
       },
       enqueuedAt: project.createdAt,

@@ -44,6 +44,7 @@ Added by commit `c169542` (2026-12-22):
 | Skill verification source | A client can claim only `self_attestation` | `packages/contracts/src/index.ts` (`RegisterSkillFreshnessInputSchema`, `ReverifySkillInputSchema`) | None recorded |
 | Finished jobs | The hourly privacy sweep purges finished jobs older than 7 days, which can hold a reset token or work-email code | `server.ts` (`runRetentionPurge`, `JOB_RETENTION_MS`) | The sweep does not run when `NODE_ENV` is `test` |
 | Search text | A search stores neither its words nor the account in the job queue, only the kind of result and the count. The request log holds the client address and the path, and no query value. Search history is a separate feature, off when deployed (ADR-042) | `apps/api/src/search-routes.ts` (`search.queried`), `log-safety.ts` (`redactUrl`) | The web server in front of the API keeps no access log, but its own error log was not checked for query text |
+| Job details | A background job names records and accounts by id, with states and counts. It holds no text that a person wrote, such as a project title, and no amount paid. The exceptions are the three emails that the worker sends (work-email code, reference request, password reset): their jobs hold the address, the names and the code or token | `dispatchJob` calls in `apps/api/src`; `tests/integration/portfolio.test.ts` | Finished jobs, with their account ids, stay for 7 days |
 
 ### Open residuals (2026-12-22)
 

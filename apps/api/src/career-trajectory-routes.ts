@@ -105,8 +105,6 @@ export function registerCareerTrajectoryRoutes(
       payload: {
         transitionId: transition.id,
         userId: profile.id,
-        fromRole: transition.fromRole,
-        toRole: transition.toRole,
       },
       enqueuedAt: transition.createdAt,
     });
