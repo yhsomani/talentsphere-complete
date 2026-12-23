@@ -2,11 +2,12 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest
 import type { FastifyInstance } from 'fastify';
 import { buildApp } from '../../apps/api/src/server.js';
 import { MemoryApplicationDraftStore } from '../../apps/api/src/storage/application-draft-store.js';
+import { MemoryCoreStore } from '../../apps/api/src/storage/core-store.js';
 import { MemoryJobAlertStore } from '../../apps/api/src/storage/job-alert-store.js';
 
 /**
- * Once an application or a publication is saved, a failing follow-up (closing
- * the draft, storing job alerts) must not answer that it failed: the person
+ * Once an application, a publication or a scorecard is saved, a failing
+ * follow-up (closing the draft, storing job alerts, moving the application) must not answer that it failed: the person
  * tries again and is refused, because the first try did work.
  */
 describe('A follow-up that fails after the change is saved', () => {
@@ -110,5 +111,49 @@ describe('A follow-up that fails after the change is saved', () => {
 
     expect(await alertsFor(jobId)).toHaveLength(1);
     expect(lines).toEqual([]);
+  });
+
+  it('says the scorecard was saved when its application cannot be moved, and logs why', async () => {
+    const jobId = await draftJob();
+    await publish(jobId);
+    const applied = await call('POST', `/jobs/${jobId}/apply`, 'pat', {});
+    const { id: applicationId, candidateId } = applied.body.application;
+    for (const targetState of ['in_review', 'shortlisted']) {
+      const moved = await call('POST', `/applications/${applicationId}/transition`, 'owner', {
+        applicationId,
+        targetState,
+      });
+      expect(moved.status).toBe(200);
+    }
+    const scheduled = await call('POST', '/interviews/assessments', 'owner', {
+      orgId,
+      applicationId,
+      candidateProfileId: candidateId,
+      interviewerUserId: (await call('GET', '/auth/session', 'owner')).body.user.id,
+      title: 'Technical round',
+      scheduledAt: new Date(Date.now() + 3_600_000).toISOString(),
+      durationMinutes: 45,
+      questionIds: [],
+    });
+    expect(scheduled.status).toBe(201);
+    const interview = `/interviews/assessments/${scheduled.body.assessment.id}`;
+    await call('POST', `${interview}/join`, 'pat');
+    await call('POST', `${interview}/join`, 'owner');
+    expect((await call('POST', `${interview}/end`, 'owner', {})).status).toBe(200);
+    vi.spyOn(MemoryCoreStore.prototype, 'commit').mockRejectedValue(new Error('down'));
+
+    const scored = await call('POST', `${interview}/scorecard`, 'owner', {
+      technicalCorrectness: 4,
+      communication: 4,
+      problemSolving: 4,
+      codeQuality: 4,
+      recommendation: 'yes',
+      strengths: 'Clear reasoning.',
+      areasForImprovement: 'None noted.',
+    });
+
+    expect(scored.status).toBe(201);
+    expect((await call('GET', `${interview}/scorecards`, 'owner')).body.scorecards).toHaveLength(1);
+    expect(lines.join('')).toContain('move application after scorecard');
   });
 });

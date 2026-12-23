@@ -185,8 +185,8 @@ The relative order of steps 3 and 4 follows hook registration and was not tested
    Redirect success alone grants nothing. Billing state and event recording share
    a transaction, but subsequent background dispatch does not.
 6. API effects usually commit inline before `dispatchJob` queues the follow-up work.
-   Closing an application's draft and storing job alerts also run after the commit:
-   `runFollowUp` (`apps/api/src/follow-up.ts`) tries them twice, then logs the failure,
+   Closing an application's draft, storing job alerts and moving an application after
+   its interview scorecard also run after the commit: `runFollowUp` (`apps/api/src/follow-up.ts`) tries them twice, then logs the failure,
    and the request still answers that the change was saved.
 
 Failures are not uniformly atomic across these steps. See database erasure limits,
