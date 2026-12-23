@@ -140,10 +140,14 @@ describe('Notifications on PostgreSQL', () => {
 
   it('keeps notifications and their read state across a restart', async () => {
     const recToken = await login(app, 'rec@acme.example');
-    const marked = await call(app, 'POST', '/api/v1/notifications/mark-read', recToken, {
-      all: true,
-    });
-    expect(marked.body.markedCount).toBe(1);
+    // Twice at once, as two tabs do: both are answered, neither with a conflict.
+    const marked = await Promise.all(
+      [1, 2].map(() =>
+        call(app, 'POST', '/api/v1/notifications/mark-read', recToken, { all: true })
+      )
+    );
+    expect(marked.map((res) => res.status)).toEqual([200, 200]);
+    expect(marked.map((res) => res.body.unreadCount)).toEqual([0, 0]);
     await call(app, 'PATCH', '/api/v1/notifications/preferences', recToken, {
       allowMessages: false,
     });

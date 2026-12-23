@@ -5019,8 +5019,6 @@ export async function buildApp(
         return `emailChallenge:${op.value.workHistoryId}`;
       case 'emailChallengeDelete':
         return `emailChallenge:${op.workHistoryId}`;
-      case 'notification':
-        return op.base ? `notification:${op.value.id}` : undefined;
       case 'messageThread':
         // Creating: one conversation per pair, so two simultaneous starts
         // between the same people cannot open two. Updates take no lock —
@@ -5065,8 +5063,6 @@ export async function buildApp(
         return emailChallengesByHistoryId.get(op.value.workHistoryId);
       case 'emailChallengeDelete':
         return emailChallengesByHistoryId.get(op.workHistoryId);
-      case 'notification':
-        return notificationsById.get(op.value.id);
       case 'importBatch':
         return importBatchesById.get(op.value.id);
       default:
