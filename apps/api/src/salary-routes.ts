@@ -16,6 +16,7 @@ import {
   type SalaryReport,
 } from '@talentsphere/domain';
 import { SalaryBenchmarkQuerySchema, SubmitSalaryReportInputSchema } from '@talentsphere/contracts';
+import { createTurns } from './in-turn.js';
 import type { Storage } from './storage/index.js';
 
 export interface SalaryRouteDeps {
@@ -37,19 +38,8 @@ export function registerSalaryRoutes(app: FastifyInstance, deps: SalaryRouteDeps
   // The durable write is an await between the daily-limit check and the Map
   // update, so two submissions could both pass the check. One chain per user,
   // in this process, keeps check and write together.
-  const userLocks = new Map<string, Promise<unknown>>();
+  const lockedByUser = createTurns();
   const erasedUserIds = new Set<string>();
-  const lockedByUser = async <R>(userId: string, fn: () => Promise<R>): Promise<R> => {
-    const previous = userLocks.get(userId) ?? Promise.resolve();
-    const run = previous.catch(() => undefined).then(fn);
-    const tail = run.catch(() => undefined);
-    userLocks.set(userId, tail);
-    try {
-      return await run;
-    } finally {
-      if (userLocks.get(userId) === tail) userLocks.delete(userId);
-    }
-  };
 
   app.post('/api/v1/salaries/reports', async (req: FastifyRequest, reply: FastifyReply) => {
     const session = extractUser(req);
