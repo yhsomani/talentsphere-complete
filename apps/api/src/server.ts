@@ -830,6 +830,9 @@ export async function buildApp(
   // token's expiry in ms. Refused on every request until then (ASVS V3.3.1);
   // durable in revoked_sessions (migration 00046).
   const revokedSessions = new Map<string, number>();
+  // Accounts whose deletion is running now. The deletion lists what it removes
+  // when it starts, so anything saved meanwhile would outlive the account.
+  const erasingUserIds = new Set<string>();
   const resolveSession = (session: AuthPayload, req?: FastifyRequest): AuthPayload => {
     if (session.sessionId && revokedSessions.has(session.sessionId)) {
       throw new DomainError('UNAUTHENTICATED', 'You signed out of this session. Sign in again.');
@@ -850,6 +853,9 @@ export async function buildApp(
     const access = accountAccess(account);
     if (access === 'none') {
       throw new DomainError('UNAUTHENTICATED', 'This account has been closed.');
+    }
+    if (erasingUserIds.has(account.id)) {
+      throw new DomainError('CONFLICT', 'This account is being deleted.');
     }
     // A password change, or "sign out other devices", ends every session
     // issued before it (see POST /api/v1/auth/password for how the cut-off
@@ -2797,6 +2803,21 @@ export async function buildApp(
   // its 14-day cancel window has ended (ADR-024, ADR-044). The caller has
   // already authorised it; `resumed` is an interrupted run being finished.
   async function eraseAccount(
+    ...run: Parameters<typeof runErasure>
+  ): ReturnType<typeof runErasure> {
+    const { userId } = run[0];
+    if (erasingUserIds.has(userId)) {
+      throw new DomainError('CONFLICT', 'Account erasure is already in progress.');
+    }
+    erasingUserIds.add(userId);
+    try {
+      return await runErasure(...run);
+    } finally {
+      erasingUserIds.delete(userId);
+    }
+  }
+
+  async function runErasure(
     session: { userId: string },
     user: StoredUser,
     profile: Profile,
@@ -4632,6 +4653,8 @@ export async function buildApp(
     switch (op.kind) {
       case 'user':
         return `user:${op.value.id}`;
+      case 'profile':
+        return `profile:${op.value.id}`;
       case 'membership':
         // By person and company, so adding someone twice at once is refused too.
         return `membership:${op.value.orgId}:${op.value.userId}`;
