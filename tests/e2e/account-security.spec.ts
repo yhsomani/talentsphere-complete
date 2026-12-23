@@ -21,7 +21,7 @@ test('changing the password signs out the other device and keeps this one', asyn
   await useSession(here, account);
   await useSession(elsewhere, other);
   await elsewhere.goto('/dashboard');
-  await expect(elsewhere.locator('h1')).toHaveText(`Welcome back, ${account.profile.fullName}`);
+  await expect(elsewhere.locator('h1')).toHaveText(`${account.profile.fullName}`);
 
   await here.goto('/profile');
   // A wrong current password is reported on that field, and nothing changes.
@@ -75,7 +75,7 @@ test('signing out ends the session on the server, not only in this browser', asy
 
   await useSession(page, account);
   await page.goto('/dashboard');
-  await expect(page.locator('h1')).toHaveText(`Welcome back, ${account.profile.fullName}`);
+  await expect(page.locator('h1')).toHaveText(`${account.profile.fullName}`);
   // Sign out lives in the account menu.
   await page.getByTestId('account-menu-toggle').click();
   await page.getByTestId('account-menu').getByRole('button', { name: 'Sign out' }).click();
@@ -108,7 +108,7 @@ test('signing out of other devices ends the other session and keeps this one', a
   await useSession(here, account);
   await useSession(elsewhere, other);
   await elsewhere.goto('/dashboard');
-  await expect(elsewhere.locator('h1')).toHaveText(`Welcome back, ${account.profile.fullName}`);
+  await expect(elsewhere.locator('h1')).toHaveText(`${account.profile.fullName}`);
 
   await here.goto('/profile');
   await here.getByRole('button', { name: 'Sign out of other devices' }).click();

@@ -4,8 +4,6 @@ import { Link } from 'react-router-dom';
 export interface PageProps {
   title: React.ReactNode;
   lead?: React.ReactNode;
-  /** A short quiet line above the title, instead of a lead below it. */
-  eyebrow?: React.ReactNode;
   actions?: React.ReactNode;
   back?: { to: string; label: string };
   /** `narrow` for one column of reading, `form` for a single short form. */
@@ -17,7 +15,6 @@ export interface PageProps {
 export const Page: React.FC<PageProps> = ({
   title,
   lead,
-  eyebrow,
   actions,
   back,
   width = 'full',
@@ -31,7 +28,6 @@ export const Page: React.FC<PageProps> = ({
     )}
     <div className="page-head">
       <div className="page-head__text">
-        {eyebrow && <div className="page-head__eyebrow">{eyebrow}</div>}
         <h1>{title}</h1>
         {lead && <div className="page-head__lead">{lead}</div>}
       </div>
@@ -97,9 +93,10 @@ export const Row: React.FC<RowProps> = ({ side, children, className, ...props })
 /** Label and value pairs. Empty values are left out, never shown as a dash. */
 export const Facts: React.FC<{
   items: ReadonlyArray<{ label: string; value: React.ReactNode; testId?: string }>;
-  figures?: boolean;
-}> = ({ items, figures }) => (
-  <dl className={`facts${figures ? ' facts--figures' : ''}`}>
+  /** The numbers behind a picture, set under it. */
+  under?: boolean;
+}> = ({ items, under }) => (
+  <dl className={`facts${under ? ' facts--under' : ''}`}>
     {items
       .filter((i) => i.value !== null && i.value !== undefined && i.value !== '')
       .map((i) => (

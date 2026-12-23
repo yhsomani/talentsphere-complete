@@ -4,6 +4,7 @@ import { useAction } from '../hooks/useAction.js';
 import { useUnsavedChanges } from '../hooks/useUnsavedChanges.js';
 import { apiJson, errorMessage } from '../lib/api.js';
 import { useSession } from '../lib/SessionContext.js';
+import { describePwaCapability, usePwaCapability } from '../pwa.js';
 import { visibilityOptions, type ProfileVisibility } from '../lib/visibility.js';
 import {
   Button,
@@ -79,6 +80,7 @@ const MESSAGE_HINT =
 export const SettingsPage: React.FC = () => {
   usePageMeta('Settings', 'Choose who can see you and who can reach you on TalentSphere.');
   const session = useSession();
+  const app = describePwaCapability(usePwaCapability());
   // baseline is what the server last confirmed; draft is what the form shows.
   const [baseline, setBaseline] = useState<Preferences | null>(null);
   const [draft, setDraft] = useState<Preferences | null>(null);
@@ -159,7 +161,7 @@ export const SettingsPage: React.FC = () => {
   if (!draft) return <Loading label="Loading your settings…" />;
 
   return (
-    <Page title="Settings" lead="Choose who can see you and who can reach you on TalentSphere.">
+    <Page title="Settings">
       <form onSubmit={save} noValidate>
         <Section
           title="Privacy"
@@ -215,6 +217,10 @@ export const SettingsPage: React.FC = () => {
         split
       >
         <ButtonLink to="/profile">Go to your profile</ButtonLink>
+      </Section>
+      {/* Measured in this browser, not claimed (pwa.ts). */}
+      <Section title="App on this device" split>
+        <p data-testid="pwa-status">{app.detail}.</p>
       </Section>
     </Page>
   );

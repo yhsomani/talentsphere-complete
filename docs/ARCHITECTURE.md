@@ -504,6 +504,7 @@ The early decisions, ARCHITECTURE ADR-001 to ADR-011 and SSOT ADR-001 to ADR-013
 | ADR-050 | [Replace the web frontend with a new design built from the product requirements](engineering/DECISIONS.md#adr-050--replace-the-web-frontend-with-a-new-design-built-from-the-product-requirements), 2026-12-22 | Interface only: routes, guards, API calls and contracts unchanged. Dark mode stays open (GAP-066) |
 | ADR-051 | [First release scope and two application rules](engineering/DECISIONS.md#adr-051--first-release-scope-and-two-application-rules), 2026-12-22 | Product scope: GA is J-02 with 21 features; no profile gate and no re-application wait. No architecture change |
 | ADR-052 | [Restyle the web app from the owner's reference design](engineering/DECISIONS.md#adr-052--restyle-the-web-app-from-the-owners-reference-design), 2026-12-22 | Interface only: tokens, typeface, navigation bar, cards and the layout of the main screens. Routes, guards, API and contracts unchanged |
+| ADR-053 | [One sheet for each page, and nothing that only decorates](engineering/DECISIONS.md#adr-053--one-sheet-for-each-page-and-nothing-that-only-decorates), 2026-12-23 | Interface only: how sections, facts, figures and titles are drawn. Routes, guards, API and contracts unchanged |
 
 ### 26.1 Architecture composition and evolution guardrails
 

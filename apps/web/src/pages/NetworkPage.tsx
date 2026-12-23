@@ -261,10 +261,7 @@ export const NetworkPage: React.FC = () => {
   };
 
   return (
-    <Page
-      title="Network"
-      lead="Answer requests, follow up on the ones you sent, and see your connections."
-    >
+    <Page title="Network">
       <div className="stack gap-below">
         {loadError && <LoadError message={loadError} onRetry={load} />}
         {actionError && (

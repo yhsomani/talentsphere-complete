@@ -72,7 +72,9 @@ export const LandingPage: React.FC = () => {
       <section aria-labelledby="how-proven" className="land__proof">
         <div>
           <h2 id="how-proven">How a role gets proven</h2>
-          <p className="row__meta">An example career. Pick a step and watch the current role.</p>
+          <p className="row__meta">
+            This career is made up. Choose a step and watch the current role.
+          </p>
           <ol className="land__steps">
             {STEPS.map((s, i) => (
               <li key={s.title}>

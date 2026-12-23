@@ -7,7 +7,7 @@
  * - The API is never cached or touched: every /api request goes straight to
  *   the network, so no stale or private data is kept on the device.
  */
-const CACHE = 'talentsphere-shell-v2';
+const CACHE = 'talentsphere-shell-v3';
 const SHELL = ['/', '/manifest.webmanifest', '/favicon.svg', '/icon-192.png'];
 
 self.addEventListener('install', (event) => {

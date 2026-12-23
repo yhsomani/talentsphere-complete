@@ -1,12 +1,12 @@
 # Architecture decision records
 
-> **Status.** Living document. It holds the full text of every decision from ADR-015 on, and the state of the two early series. The next free number is ADR-053. The [ADR review](#adr-review-2026-11-30) is a snapshot of 2026-11-30 and does not cover later decisions.
+> **Status.** Living document. It holds the full text of every decision from ADR-015 on, and the state of the two early series. The next free number is ADR-054. The [ADR review](#adr-review-2026-11-30) is a snapshot of 2026-11-30 and does not cover later decisions.
 >
 > **How to use it.** A decision holds until a later one replaces it. The later record names the one that it replaces.
 
 ## Early decisions, ADR-001 to ADR-013
 
-> **Two early series share the numbers 001 to 013. Both are closed: no number is reused or renumbered.** Always write "SSOT ADR-009" or "ARCHITECTURE ADR-010". A bare ADR-001 to ADR-013 is an error in new text. ADR-014 was never assigned. From ADR-015 on, one series lives in this file; the next free number is ADR-053.
+> **Two early series share the numbers 001 to 013. Both are closed: no number is reused or renumbered.** Always write "SSOT ADR-009" or "ARCHITECTURE ADR-010". A bare ADR-001 to ADR-013 is an error in new text. ADR-014 was never assigned. From ADR-015 on, one series lives in this file; the next free number is ADR-054.
 
 | No. | SSOT decision (intent) | Status now | ARCHITECTURE decision (as built) | Status now |
 | --- | --- | --- | --- | --- |
@@ -720,6 +720,23 @@ On 2026-11-26 the owner delegated every open decision in this repository to Clau
   7. The first version of point 6 was rejected by the owner the same day as immature: type and controls were too large, whole cards were solid amber, and records sat in cards inside cards. It was replaced by a compact type scale, white cards with hairlines between records, amber in small amounts, and small facts as chips with icons (`Meta.tsx`).
 - **Consequences:** Routes, guards and the API are unchanged. The conversation page also asks for the conversation list (`GET /api/v1/threads`) on a wide screen; no other page makes a new call. Tests that pinned the rail and the old colours now pin the top bar and the new ones, and the contrast test covers every surface. The dashboard greets the person by name. The service worker's cache name changed so that installed copies fetch the new shell.
 - **Not included:** dark mode. The reference shows no phone layout, so the narrow layout keeps its structure.
+- **Changed by [ADR-053](#adr-053--one-sheet-for-each-page-and-nothing-that-only-decorates)** on 2026-12-23: cards, chips, figures and the greeting. The palette, the typeface and the navigation still hold.
+
+### ADR-053 — One sheet for each page, and nothing that only decorates
+
+- **Status:** IMPLEMENTED 2026-12-23 at the owner's request to remove what makes the interface look generated.
+- **Context:** The look of [ADR-052](#adr-052--restyle-the-web-app-from-the-owners-reference-design) stands, but its parts had become a kit: every section was the same rounded card with the same shadow, every fact was a chip, most titles had a line under them that repeated the title, the dashboard greeted the person and then opened with a row of large figures that are zero for a new account, and the footer reported "App installable".
+- **Decision:**
+  1. Sections that follow each other share one sheet and are separated by a hairline (`.sec` and `.claim` in `apps/web/src/styles/ui.css`). Tiles and the applicants on the hiring board stay cards, because they are picked or moved one at a time.
+  2. What lies flat on the page has no shadow, and no tinted box stands inside a sheet unless it carries a choice, a message or a proof.
+  3. Small facts are plain text after their icon, not chips.
+  4. A line under a title stays only if it says something the title does not. It was removed from Jobs, Hiring, Settings, Resumes, Network, Learning and Challenges.
+  5. The dashboard is headed with the person's name, not a greeting. The picture comes first and its numbers stand under it as text. When every first step is done, the list gives way to what is waiting. A hiring team without a job reads what will be counted there instead of five zeros.
+  6. The landing page shows the example record at full width, directly on the page.
+  7. Whether the app can be installed is said on the settings page, in a sentence, still measured in the browser (`apps/web/src/pwa.ts`).
+  8. Page titles go up to 34px instead of 30px, so that a page has one clear start.
+- **Consequences:** Routes, guards, API calls and test hooks are unchanged, except that `pwa-status` moved to the settings page and its tone dot is gone. Tests that expected the greeting or the footer state now expect the new text. The empty work history page no longer says that a work email can be confirmed straight away, which is true only for an employer registered on TalentSphere with a website. The service worker's cache name changed so that installed copies fetch the new shell.
+- **Not included:** dark mode, and any new feature or page.
 
 ## ADR review (2026-11-30)
 

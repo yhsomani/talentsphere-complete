@@ -255,7 +255,7 @@ export const ApplicationsPage: React.FC = () => {
   return (
     <Page
       title="Your applications"
-      lead="Every job you applied to and where it stands. A status changes when the hiring team moves your application."
+      lead="A status changes when the hiring team moves your application."
       actions={<ButtonLink to="/jobs">Browse jobs</ButtonLink>}
     >
       {error && (

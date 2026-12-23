@@ -57,7 +57,7 @@ test('a recruiter signs up, sets up a company and publishes a job', async ({ bro
 
 test('a candidate signs up and sees a dashboard about them, not a demo', async ({ browser }) => {
   candidate = await signUp(browser, 'candidate', candidateName);
-  await expect(candidate.locator('h1')).toHaveText(`Welcome back, ${candidateName}`);
+  await expect(candidate.locator('h1')).toHaveText(`${candidateName}`);
   await expect(candidate.getByTestId('step-1')).toHaveAttribute('data-done', 'false');
 
   await candidate.getByRole('link', { name: 'Edit profile' }).click();
