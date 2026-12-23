@@ -19,7 +19,7 @@ import {
 } from '@talentsphere/domain';
 import { FileContentQuerySchema, FileUploadQuerySchema } from '@talentsphere/contracts';
 import type { Storage } from './storage/index.js';
-import type { ObjectStore } from './file-storage/object-store.js';
+import { attachmentDisposition, type ObjectStore } from './file-storage/object-store.js';
 import type { MalwareScanner } from './file-storage/malware-scanner.js';
 
 export interface FileRouteDeps {
@@ -168,10 +168,7 @@ export async function registerFileRoutes(app: FastifyInstance, deps: FileRouteDe
     if (!file || !bytes) throw notFound();
     return reply
       .header('content-type', file.contentType)
-      .header(
-        'content-disposition',
-        `attachment; filename="${file.originalName.replace(/["\\]/g, '_')}"`
-      )
+      .header('content-disposition', attachmentDisposition(file.originalName))
       .header('x-content-type-options', 'nosniff')
       .header('cache-control', 'private, no-store')
       .send(bytes);

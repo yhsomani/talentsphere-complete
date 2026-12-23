@@ -10,6 +10,21 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
+/**
+ * The header that saves a download under its own name (RFC 6266). A header
+ * holds only plain Latin characters, so any other name is sent encoded, next
+ * to a plain one for software that does not read the encoded form.
+ */
+export function attachmentDisposition(fileName: string): string {
+  const plain = fileName.replace(/["\\]/g, '_');
+  if (/^[\x20-\x7e]*$/.test(plain)) return `attachment; filename="${plain}"`;
+  const encoded = encodeURIComponent(fileName).replace(
+    /['()*!]/g,
+    (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`
+  );
+  return `attachment; filename="${plain.replace(/[^\x20-\x7e]+/g, '_')}"; filename*=UTF-8''${encoded}`;
+}
+
 export interface SignedUrlOptions {
   ttlSeconds: number;
   /** Suggested download name and type, applied by stores that support it. */
@@ -239,10 +254,7 @@ export class S3ObjectStore implements ObjectStore {
 
   signedGetUrl(key: string, options: SignedUrlOptions): string {
     const url = this.urlOf(key);
-    url.searchParams.set(
-      'response-content-disposition',
-      `attachment; filename="${options.fileName.replace(/["\\]/g, '_')}"`
-    );
+    url.searchParams.set('response-content-disposition', attachmentDisposition(options.fileName));
     url.searchParams.set('response-content-type', options.contentType);
     return presignUrl({
       method: 'GET',

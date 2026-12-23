@@ -148,6 +148,36 @@ describe('File uploads (ADR-020)', () => {
     expect(JSON.parse(expiredRes.body).error.message).toContain('not valid or has expired');
   });
 
+  it('downloads a file whose name is not in Latin letters, under that name', async () => {
+    const name = 'बायोडाटा – 2026 (नया).pdf';
+    const stored = await upload(
+      app,
+      other,
+      pdf,
+      'application/pdf',
+      `purpose=resume&name=${encodeURIComponent(name)}`
+    );
+    expect(stored.statusCode).toBe(201);
+    const auth = { authorization: `Bearer ${other}` };
+    const id = JSON.parse(stored.body).file.id;
+    const link = await app.inject({ method: 'GET', url: `/api/v1/files/${id}/url`, headers: auth });
+
+    const content = await app.inject({ method: 'GET', url: JSON.parse(link.body).url });
+
+    expect(content.statusCode).toBe(200);
+    expect(content.rawPayload.equals(pdf)).toBe(true);
+    const header = String(content.headers['content-disposition']);
+    expect(header).toMatch(/^attachment; filename="[\x20-\x7e]+"; filename\*=UTF-8''[\w%.~-]+$/);
+    expect(decodeURIComponent(header.split("UTF-8''")[1]!)).toBe(name);
+
+    const removed = await app.inject({
+      method: 'DELETE',
+      url: `/api/v1/files/${id}`,
+      headers: auth,
+    });
+    expect(removed.statusCode).toBe(204);
+  });
+
   it('hides a file from everyone but its owner, and deletes it with its bytes', async () => {
     const auth = { authorization: `Bearer ${other}` };
     for (const [method, url] of [

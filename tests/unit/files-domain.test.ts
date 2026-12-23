@@ -169,6 +169,15 @@ describe('S3 Signature Version 4', () => {
     expect(signed).toContain(
       'response-content-disposition=attachment%3B%20filename%3D%22cv%20_final_.pdf%22'
     );
+    // The store refuses a header with other than plain Latin characters.
+    const hindi = store.signedGetUrl('files/u1/f1', {
+      ttlSeconds: 300,
+      fileName: 'बायो.pdf',
+      contentType: 'application/pdf',
+    });
+    expect(new URL(hindi).searchParams.get('response-content-disposition')).toBe(
+      'attachment; filename="_.pdf"; filename*=UTF-8\'\'%E0%A4%AC%E0%A4%BE%E0%A4%AF%E0%A5%8B.pdf'
+    );
   });
 });
 
