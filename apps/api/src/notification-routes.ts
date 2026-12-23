@@ -18,6 +18,7 @@ import {
   MarkNotificationsReadInputSchema,
   UpdateNotificationPreferencesInputSchema,
 } from '@talentsphere/contracts';
+import { createTurns } from './in-turn.js';
 import type { CoreOp } from './storage/index.js';
 
 export interface NotificationRouteDeps {
@@ -126,6 +127,7 @@ export function registerNotificationRoutes(
     return reply.status(200).send({ preferences: prefs });
   });
 
+  const preferencesTurn = createTurns();
   app.patch(
     '/api/v1/notifications/preferences',
     async (req: FastifyRequest, reply: FastifyReply) => {
@@ -136,20 +138,24 @@ export function registerNotificationRoutes(
       }
 
       const input = UpdateNotificationPreferencesInputSchema.parse(req.body);
-      const prefs = {
-        ...(notificationPreferencesByUserId.get(profile.id) ??
-          createDefaultNotificationPreferences(profile.id)),
-      };
+      // In turn: a save writes the whole record.
+      const prefs = await preferencesTurn(profile.id, async () => {
+        const next = {
+          ...(notificationPreferencesByUserId.get(profile.id) ??
+            createDefaultNotificationPreferences(profile.id)),
+        };
 
-      if (input.allowMessages !== undefined) prefs.allowMessages = input.allowMessages;
-      if (input.allowMentions !== undefined) prefs.allowMentions = input.allowMentions;
-      if (input.allowApplications !== undefined) prefs.allowApplications = input.allowApplications;
-      if (input.allowCourseUpdates !== undefined)
-        prefs.allowCourseUpdates = input.allowCourseUpdates;
-      if (input.emailDigestFrequency !== undefined)
-        prefs.emailDigestFrequency = input.emailDigestFrequency;
-      prefs.updatedAt = new Date().toISOString();
-      await persist({ kind: 'notificationPreferences', value: prefs });
+        if (input.allowMessages !== undefined) next.allowMessages = input.allowMessages;
+        if (input.allowMentions !== undefined) next.allowMentions = input.allowMentions;
+        if (input.allowApplications !== undefined) next.allowApplications = input.allowApplications;
+        if (input.allowCourseUpdates !== undefined)
+          next.allowCourseUpdates = input.allowCourseUpdates;
+        if (input.emailDigestFrequency !== undefined)
+          next.emailDigestFrequency = input.emailDigestFrequency;
+        next.updatedAt = new Date().toISOString();
+        await persist({ kind: 'notificationPreferences', value: next });
+        return next;
+      });
 
       return reply.status(200).send({
         message: 'Preferences updated successfully',
