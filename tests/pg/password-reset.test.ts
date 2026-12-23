@@ -135,4 +135,28 @@ describe('Password reset persistence', () => {
     );
     expect(used.rows[0].used_at).not.toBeNull();
   });
+
+  it('ends the other unused links once one is used', async () => {
+    const other = 'reset-pg-two-links@example.org';
+    const registered = await call(app, 'POST', '/api/v1/auth/register', undefined, {
+      email: other,
+      password: 'original-reset-password',
+      fullName: 'Two Links',
+      role: 'candidate',
+    });
+    expect(registered.status).toBe(201);
+    for (let i = 0; i < 2; i++) {
+      await call(app, 'POST', '/api/v1/auth/password-reset/request', undefined, { email: other });
+    }
+    const jobs = await pool.query(
+      `SELECT payload FROM public.background_jobs
+        WHERE kind = 'auth.password_reset_requested' AND payload::text LIKE '%' || $1 || '%'`,
+      [other]
+    );
+    expect(jobs.rows).toHaveLength(2);
+    const use = (token: string, newPassword: string) =>
+      call(app, 'POST', '/api/v1/auth/password-reset/confirm', undefined, { token, newPassword });
+    expect((await use(jobs.rows[0].payload.token, 'first-new-password-1')).status).toBe(200);
+    expect((await use(jobs.rows[1].payload.token, 'second-new-password-2')).status).toBe(422);
+  });
 });

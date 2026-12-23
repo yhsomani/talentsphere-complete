@@ -57,30 +57,30 @@ describe('Verified Work History Network & References Domain (F-162, F-94, F-84)'
         DomainError
       );
 
-      try {
-        validateWorkHistoryDates('2027-01-01', undefined, true, fixedNow);
-      } catch (err: any) {
-        expect(err.code).toBe('VALIDATION_FAILED');
-        expect(err.message).toContain('Start date cannot be in the future');
-      }
+      expect(() => validateWorkHistoryDates('2027-01-01', undefined, true, fixedNow)).toThrow(
+        expect.objectContaining({
+          code: 'VALIDATION_FAILED',
+          message: expect.stringContaining('Start date cannot be in the future'),
+        })
+      );
     });
 
     it('throws validation error if end date precedes start date', () => {
-      try {
-        validateWorkHistoryDates('2023-01-01', '2022-01-01', false, fixedNow);
-      } catch (err: any) {
-        expect(err.code).toBe('VALIDATION_FAILED');
-        expect(err.message).toContain('End date cannot precede start date');
-      }
+      expect(() => validateWorkHistoryDates('2023-01-01', '2022-01-01', false, fixedNow)).toThrow(
+        expect.objectContaining({
+          code: 'VALIDATION_FAILED',
+          message: expect.stringContaining('End date cannot precede start date'),
+        })
+      );
     });
 
     it('throws validation error if current employment has an end date', () => {
-      try {
-        validateWorkHistoryDates('2023-01-01', '2024-01-01', true, fixedNow);
-      } catch (err: any) {
-        expect(err.code).toBe('VALIDATION_FAILED');
-        expect(err.message).toContain('Current employment cannot have an end date');
-      }
+      expect(() => validateWorkHistoryDates('2023-01-01', '2024-01-01', true, fixedNow)).toThrow(
+        expect.objectContaining({
+          code: 'VALIDATION_FAILED',
+          message: expect.stringContaining('Current employment cannot have an end date'),
+        })
+      );
     });
 
     it('throws validation error if date formats are invalid', () => {
