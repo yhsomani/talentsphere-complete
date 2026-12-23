@@ -30,6 +30,7 @@ import {
 import { createStripeGateway, type StripeGateway } from './stripe-gateway.js';
 import { eraseUserFiles, registerFileRoutes } from './file-routes.js';
 import { deriveFileUrlKey, requestIdFrom, serializeRequest } from './log-safety.js';
+import { runFollowUp } from './follow-up.js';
 import { registerSkillRoutes } from './skill-routes.js';
 import { registerOrganizationRoutes } from './organization-routes.js';
 import { registerImportRoutes } from './import-routes.js';
@@ -1765,13 +1766,9 @@ export async function buildApp(
       },
     });
 
-    if (job.status === 'published') await assertJobPlanAllowsPublishing(session.userId, job.orgId);
+    // Always a draft (createJobPosting): the plan limit and the job alerts
+    // belong to publishing, in the status route below.
     await persist({ kind: 'job', value: job });
-
-    if (job.status === 'published') {
-      const activeSearches = (await storage.savedSearches.listAll()).filter((s) => s.isActive);
-      await storage.jobAlerts.createMany(evaluateJobAlertsForPublishedJob(job, activeSearches));
-    }
 
     auditLogs.push({
       event: 'job.created',
@@ -1866,10 +1863,12 @@ export async function buildApp(
       }
 
       if (updated.status === 'published' && job.status !== 'published') {
-        const activeSearches = (await storage.savedSearches.listAll()).filter((s) => s.isActive);
-        await storage.jobAlerts.createMany(
-          evaluateJobAlertsForPublishedJob(updated, activeSearches)
-        );
+        await runFollowUp(req.log, 'store job alerts', async () => {
+          const activeSearches = (await storage.savedSearches.listAll()).filter((s) => s.isActive);
+          await storage.jobAlerts.createMany(
+            evaluateJobAlertsForPublishedJob(updated, activeSearches)
+          );
+        });
       }
 
       return reply.status(200).send({
@@ -1968,7 +1967,9 @@ export async function buildApp(
 
       // Mark candidate draft as submitted if exists (F-36). It runs in the
       // draft's own write queue, after any autosave already in flight (GAP-268).
-      await applicationDraftRoutes.markSubmittedAfterApply(profile.id, jobId);
+      await runFollowUp(req.log, 'close application draft', () =>
+        applicationDraftRoutes.markSubmittedAfterApply(profile.id, jobId)
+      );
 
       await dispatchJob({
         type: 'application.submitted',

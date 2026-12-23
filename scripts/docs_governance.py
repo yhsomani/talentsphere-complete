@@ -27,7 +27,7 @@ SOURCES = {
 }
 EXPECTED_COUNTS = {
     "features": 173, "business_rules": 248, "journeys": 28,
-    "ssot_gaps": 38, "governance_gaps": 188,
+    "ssot_gaps": 38, "governance_gaps": 189,
 }
 KNOWN_CYCLE = [("F-45", "F-115", "F-45")]
 KNOWN_PHASE_INVERSIONS = {
@@ -252,7 +252,7 @@ def audit(root: Path, strict_graph: bool = False) -> dict[str, Any]:
         "governance_gaps": [f"GAP-{n:03d}" for n in (
             *range(1, 15), *range(20, 31), *range(40, 47), *range(50, 56),
             *range(60, 68), *range(70, 73), *range(80, 86), *range(90, 92),
-            *range(100, 105), *range(110, 114), *range(200, 322)
+            *range(100, 105), *range(110, 114), *range(200, 323)
         )],
         "ssot_adrs": [f"ADR-{n:03d}" for n in range(1, 14)],
         "architecture_adrs": [f"ADR-{n:03d}" for n in range(1, 12)],
@@ -306,9 +306,9 @@ def audit(root: Path, strict_graph: bool = False) -> dict[str, Any]:
     if not any("SSOT GAP-*" in line and re.search(r"\|\s*38\s*\|$", line)
                for line in crosswalk.splitlines()):
         errors.append("crosswalk SSOT GAP row count is not 38")
-    if not any("GAP_REGISTER GAP-*" in line and re.search(r"\|\s*188\s*\|$", line)
+    if not any("GAP_REGISTER GAP-*" in line and re.search(r"\|\s*189\s*\|$", line)
                for line in crosswalk.splitlines()):
-        errors.append("crosswalk governance GAP row count is not 188")
+        errors.append("crosswalk governance GAP row count is not 189")
     errors.extend(local_links(root / SOURCES["crosswalk"], crosswalk, root))
 
     policy = docs["governance"].lower()

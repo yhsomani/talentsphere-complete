@@ -185,6 +185,9 @@ The relative order of steps 3 and 4 follows hook registration and was not tested
    Redirect success alone grants nothing. Billing state and event recording share
    a transaction, but subsequent background dispatch does not.
 6. API effects usually commit inline before `dispatchJob` queues the follow-up work.
+   Closing an application's draft and storing job alerts also run after the commit:
+   `runFollowUp` (`apps/api/src/follow-up.ts`) tries them twice, then logs the failure,
+   and the request still answers that the change was saved.
 
 Failures are not uniformly atomic across these steps. See database erasure limits,
 worker lease risks and billing retry semantics in their owning references.
@@ -458,7 +461,7 @@ No numeric threshold is approved. "Signal" says what to measure, not a target. R
 | Read model holds 48 whole tables, including parked interview and salary data | `PgCoreStore.load`, `buildApp` | Start-up time and memory grow with data | Row counts of `messages`, `notifications`, `job_applications`; API memory; time from start to listen | Move the largest reads to SQL, messages and notifications first |
 | Rate-limit, sign-in-failure and email-code counters are in memory | `server.ts`, `work-history-routes.ts` | Reset on restart; cannot be shared by replicas | A second replica, or abuse that spans restarts | Shared counter store (needs a decision) |
 | Default 1 job per claim cycle, run in sequence | `runClaimCycle` | One slow handler delays the rest | Age of the oldest queued job | Start another worker (claims are safe across workers), then consider separate queues |
-| No outbox | `dispatchJob` | A crash or a failed enqueue after commit loses the event | `background job dispatch failed` in the API log | Write the job in the business transaction. Any job a user depends on should do this first |
+| No outbox | `dispatchJob`, `runFollowUp` | A crash or a failed enqueue after commit loses the event | `background job dispatch failed` or `its follow-up failed` in the API log | Write the job in the business transaction. Any job a user depends on should do this first |
 | Database pool uses the driver default size and sets no statement timeout | `storage/index.ts` | A slow query can hold a connection without limit | Pool wait time, long queries | Set an explicit size and timeout (R2 change) |
 | Hourly sweep runs inside the API | `server.ts`, `runDueErasures` | No API, no erasures | Requests still open a day after their window | Move to the worker once reads are in SQL |
 | `server.ts` is 5,332 lines with 56 of the 300 route registrations | `apps/api/src/server.ts` | Slower review; merge conflicts | None needed; ADR-022 already directs the split | Continue one route module per pull request |
