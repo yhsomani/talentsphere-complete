@@ -17,7 +17,7 @@ check() { # check "name" command...
   if "$@" >/dev/null 2>&1; then echo "PASS  $name"; else echo "FAIL  $name"; failures=$((failures + 1)); fi
 }
 
-# 1. Public HTTPS reaches the API (Caddy routes only /api/* to it).
+# 1. Public HTTPS reaches the API (Caddy sends /api/*, /health and /ready to it).
 check "HTTPS /api/v1/health answers 200" curl -fsS -m 10 "https://${SITE_DOMAIN}/api/v1/health"
 # 2. Readiness: a live database round trip, from inside the API container.
 check "API /ready (database round trip)" "${compose[@]}" exec -T api node -e \

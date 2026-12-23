@@ -50,7 +50,7 @@ One document owns each subject. The others link to it.
 | [quality/SECURITY.md](quality/SECURITY.md) | Security controls, risks, sessions, privacy record |
 | [quality/TESTING.md](quality/TESTING.md) | Test strategy, latest full run, tests for each release feature, CI |
 | [quality/OPERATIONS.md](quality/OPERATIONS.md) | Launch list, incidents, runbooks, backups, alerts, configuration |
-| [deploy/oracle/README.md](../deploy/oracle/README.md), [RECOVERY.md](../deploy/oracle/RECOVERY.md), [NEW_SUPABASE_PROJECT.md](../deploy/oracle/NEW_SUPABASE_PROJECT.md) | Staging on Oracle, backup and restore checks, and a new Supabase project. Kept beside the files they operate |
+| [deploy/oracle/README.md](../deploy/oracle/README.md), [RECOVERY.md](../deploy/oracle/RECOVERY.md) | Staging on Oracle, backup and restore checks. Kept beside the files they operate |
 
 ### Governance
 

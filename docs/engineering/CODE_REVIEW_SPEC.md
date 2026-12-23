@@ -31,14 +31,18 @@ The goal is that the company builds the right product, implements it correctly, 
 15. Never silently ignore failed checks or environment limits.
 16. Never expose credentials, secrets, personal or confidential data.
 17. Never deploy, destroy data or change production without authorization. Merging is permitted only under the Merge gates below; reviewers never merge.
-
-**Merge gates.** The implementing agent that owns a PR may merge only when all conditions hold on the exact current head and base: the PR is ready and conflict-free; CI and every required check pass; the independent review gate passes (Codex completed with has_unresolved_findings=false, or a trusted Claude/AI Gateway fallback artifact after Codex's explicit usage-limit report); no review thread is unresolved; and R3/R4 approvals exist. The active GitHub ruleset/branch protection must require CI Verify, Dependency audit, Agent governance validation and Agent review gate. Do not merge or enable auto-merge while enforcement is disabled, absent or unverified; workflow runs alone are not mandatory gates. Any push, base change or failing check cancels prior evidence. Agents never approve PRs.
 18. Automated and agent reviewers must never submit an `APPROVE` review for any pull request, including another author's PR. A clean review must use a non-approving comment or status. The repository's mandatory independent-review gate is Codex-first. If Codex explicitly reports its usage limit for the current head, the trusted Claude or AI Gateway fallback workflow may satisfy the gate only after publishing a result artifact bound to the exact PR, head and base, and the gate verifies the successful run belongs to the trusted default-branch workflow. A comment alone is not evidence. Do not use Claude or the AI Gateway reviewer on silence. Either fallback reporting changes requested fails the gate. The AI Gateway fallback (`.github/workflows/gateway-fallback-review.yml`) sees only the sanitized diff and trusted policy, has no tools, and runs only when the `AI_GATEWAY_API_KEY` Actions secret exists (and an `AI_GATEWAY_MODEL` repository variable naming a current `provider/model` ID; there is no default because model IDs are retired over time); it fails closed on oversized, blocked or incomplete responses. Otherwise, Codex must complete the review. Specialist or human assurance is supplemental only.
 19. Do not accept another AI agent's conclusions automatically.
 20. Do not close a finding merely because code changed.
 21. Verify the actual outcome of every fix.
 
 When evidence is insufficient write **UNVERIFIED: additional evidence is required.** When requirements are ambiguous, name the ambiguity and its consequences; do not invent a business rule.
+
+### Merge gates
+
+The implementing agent that owns a PR may merge only when all conditions hold on the exact current head and base: the PR is ready and conflict-free; CI and every required check pass; the independent review gate passes (Codex completed with has_unresolved_findings=false, or a trusted Claude/AI Gateway fallback artifact after Codex's explicit usage-limit report); no review thread is unresolved; and R3/R4 approvals exist. The active GitHub ruleset/branch protection must require CI Verify, Dependency audit, Agent governance validation and Agent review gate. Do not merge or enable auto-merge while enforcement is disabled, absent or unverified; workflow runs alone are not mandatory gates. Any push, base change or failing check cancels prior evidence. Agents never approve PRs.
+
+Whether an agent may merge at all is an open question for the owner: the project settings for Claude deny it, and §27 item 7 leaves merging to a person. Until the owner answers, a person merges.
 
 ## 3. Authority order
 
@@ -130,13 +134,7 @@ Every finding has: unique ID, title, category, severity, confidence, affected su
 
 ## 12. Phase seven: remediation and controlled autonomy
 
-| Class | Examples | Rule |
-| --- | --- | --- |
-| R0 trivial | unambiguous documentation or formatting fix | May be fixed automatically within scope |
-| R1 localized | contained bug, isolated UI fix, plain validation defect | Implement with regression tests and review |
-| R2 cross-module | shared logic, several consumers, backward-compatible API change | Broader impact analysis, integration tests, independent review |
-| R3 critical boundary | authentication, authorization, payments, sensitive data, migrations, public contracts | Explicit approval first, and independent validation |
-| R4 production or destructive | deployment, production data change, deletion, key rotation, irreversible operations | Never without explicit authorization and operational safeguards |
+The classes R0 to R4 and the approval each one needs are defined in [AGENTS.md](../../AGENTS.md#risk-and-approval). A review checks that the change was put in the right class. For R1, expect a regression test. For R2, expect an impact analysis of every consumer and an integration test. For R3, expect approval that was given before the work, and an independent check.
 
 **Fix lifecycle.** 1 confirm the finding; 2 inspect the full execution path; 3 find the root cause; 4 reproduce or write a failing test; 5 analyze consumers and dependencies; 6 define the smallest complete fix; 7 classify risk; 8 get required authorization; 9 implement; 10 add regression coverage; 11 targeted validation; 12 broader validation by impact; 13 independent review; 14 verify no unintended behavior change; 15 update documentation; 16 record evidence; 17 mark verified, partially verified, blocked or open. Never close an issue because a commit references it.
 
@@ -203,9 +201,7 @@ Maintain, where appropriate: product requirements, feature specifications, archi
 
 ### Semantic deduplication review (required)
 
-Apply the manual classification and reasoning procedure in [GOVERNANCE.md §2](../governance/GOVERNANCE.md#manual-semantic-deduplication-required). Review the actual context, authority and evidence—not only matching phrases or titles. Confirm that overlaps are classified as exact duplicate, semantic duplicate, partial overlap, contradiction or intentional repetition; that canonical ownership follows the approved authority model; that partial overlaps retain unique detail; that contradictions remain owner-gated; and that deliberate mirrors, adapters, generated views, templates and historical records are not removed as accidental duplicates. Check inbound links, anchors, IDs, generators and path-based consumers before any move or removal. Verify that no approval boundary, exception, rationale or evidence qualification was lost.
-
-Search, grep and structural validators may locate candidates and check paths, IDs or exact structure only. Do not use similarity scoring, embeddings, fuzzy matching, MinHash, Jaccard or code/CI automation to decide semantic equivalence, rewrite content or delete files. A file removal requires authorized approval and a documented preservation/dependency check; a conflict requires an owner decision.
+When a change merges, moves or removes text, apply the procedure in [GOVERNANCE.md §2](../governance/GOVERNANCE.md#manual-semantic-deduplication-required) by reading. Confirm that details found in only one place were kept, that a contradiction was not settled silently, that intended copies (mirrors, adapters, templates, history) were left alone, and that links, anchors, IDs and scripts that read the path still work. Tools may find candidates and check paths; they do not decide that two texts mean the same.
 
 ## 20. Phase fifteen: continuous improvement
 
