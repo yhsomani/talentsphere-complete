@@ -336,7 +336,9 @@ Every route that loads a record by id must check the caller's relationship to it
 adversarial review of 2026-10-10 found the interview-assessment routes acting for any
 signed-in user (including moving another company's job application through a
 scorecard); they are now scoped to the hiring team and the assessed candidate
-(`tests/security/core-authz.test.ts`, "interview assessments are scoped…").
+(`tests/security/core-authz.test.ts`, "interview assessments are scoped…"). Being the
+assigned interviewer gives access only while that person is a member of the hiring
+organization (`interviewAccess` in `apps/api/src/interview-routes.ts`).
 
 Messaging follows the product rule: a conversation can be started
 only between connected people, or between a candidate and a member of the hiring
