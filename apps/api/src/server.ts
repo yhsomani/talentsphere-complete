@@ -808,10 +808,15 @@ export async function buildApp(
   // Accounts whose deletion is running now. The deletion lists what it removes
   // when it starts, so anything saved meanwhile would outlive the account.
   const erasingUserIds = new Set<string>();
-  // Signed-in requests that are still being handled, by account. A deletion
-  // lets them finish first, so that it also removes what they save. onSend runs
-  // when the handler is done, even if the client has gone.
+  // Requests that are still being handled, by account: the signed-in ones, and
+  // a request for a password reset. A deletion lets them finish first, so that
+  // it also removes what they save. onSend runs when the handler is done, even
+  // if the client has gone.
   const openRequestsByUserId = new Map<string, Set<FastifyRequest>>();
+  const requestOpened = (userId: string, req: FastifyRequest) => {
+    const open = openRequestsByUserId.get(userId) ?? new Set();
+    openRequestsByUserId.set(userId, open.add(req));
+  };
   app.addHook('onSend', async (req) => {
     for (const [userId, open] of openRequestsByUserId) {
       if (open.delete(req) && open.size === 0) openRequestsByUserId.delete(userId);
@@ -863,10 +868,7 @@ export async function buildApp(
         );
       }
     }
-    if (req) {
-      const open = openRequestsByUserId.get(account.id) ?? new Set();
-      openRequestsByUserId.set(account.id, open.add(req));
-    }
+    if (req) requestOpened(account.id, req);
     return { ...session, email: account.email, roles: account.roles };
   };
 
@@ -1292,7 +1294,10 @@ export async function buildApp(
           'Password reset requested but email delivery is not configured; nothing was sent.'
         );
       }
-      if (user && !deliveryOff) {
+      // An account that is being deleted gets no record and no email, and the
+      // same answer. A deletion that starts later waits for this request.
+      if (user && !deliveryOff && !erasingUserIds.has(user.id)) {
+        requestOpened(user.id, req);
         const nowMs = Date.now();
         const sent = await storage.passwordResets.countSince(
           user.id,
@@ -2948,6 +2953,7 @@ export async function buildApp(
       // Queued referee emails name the work history being deleted, so they are
       // cancelled while those ids are still known (best effort, idempotent).
       await cancelQueuedWorkHistoryEmails(erasedHistoryIds, erasedReferenceIds);
+      await cancelQueuedResetEmails(user.email);
       await persist(...erasureOps);
     }
 
@@ -3599,6 +3605,20 @@ export async function buildApp(
       }
     } catch (err) {
       app.log.error({ err }, 'could not cancel queued emails for removed work history');
+    }
+  }
+
+  // The job names no account, only the address, which the account gives up when
+  // it is erased. Best effort, like the work history emails above.
+  async function cancelQueuedResetEmails(email: string) {
+    try {
+      await storage.jobs.cancelQueued({
+        kind: 'auth.password_reset_requested',
+        payloadField: 'to',
+        values: [email],
+      });
+    } catch (err) {
+      app.log.error({ err }, 'could not cancel queued password reset emails');
     }
   }
 

@@ -1,6 +1,7 @@
-import { describe, it, expect, beforeAll, afterAll, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeAll, beforeEach, afterAll, afterEach, vi } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import { buildApp } from '../../apps/api/src/server.js';
+import { MemoryCoreStore, type CoreStore } from '../../apps/api/src/storage/core-store.js';
 import { MemoryPasswordResetStore } from '../../apps/api/src/storage/password-reset-store.js';
 
 // Password reset (ADR-019) through the API: the request answers the same way
@@ -234,5 +235,125 @@ describe('A new password when the unused reset links cannot be ended', () => {
     expect(failed.statusCode).toBe(500);
     expect(await signIn('ThirdPassword33')).toBe(401);
     expect(await signIn(newPassword)).toBe(200);
+  });
+});
+
+// A reset asked for around a deletion used to store a record, and queue an
+// email with the person's address, after the deletion had removed both.
+describe('Password reset of an account that is being deleted', () => {
+  const resets = MemoryPasswordResetStore.prototype;
+  const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+  const email = 'leaving@reset.example';
+  let app: FastifyInstance;
+  let token: string;
+  let userId: string;
+
+  const requestReset = () =>
+    app.inject({
+      method: 'POST',
+      url: '/api/v1/auth/password-reset/request',
+      payload: { email },
+    });
+  const erase = () =>
+    app.inject({
+      method: 'POST',
+      url: '/api/v1/settings/erasure/execute',
+      headers: { authorization: `Bearer ${token}` },
+      payload: { currentPassword: 'Password123!Secure' },
+    });
+  const waitingEmails = async () => {
+    const res = await app.inject({ method: 'GET', url: '/api/v1/internal/worker-jobs' });
+    return (res.json().jobs as { type: string; status: string }[]).filter(
+      (job) => job.type === 'auth.password_reset_requested' && job.status === 'queued'
+    );
+  };
+  /** Counts the person's records in the store that the app uses. */
+  const watchRecords = () => {
+    const eraseUser = resets.eraseUser;
+    let store: MemoryPasswordResetStore | undefined;
+    vi.spyOn(resets, 'eraseUser').mockImplementation(async function (
+      this: MemoryPasswordResetStore,
+      id
+    ) {
+      store = this;
+      await eraseUser.call(this, id);
+    });
+    return () => store?.countSince(userId, new Date(0).toISOString());
+  };
+
+  beforeEach(async () => {
+    app = await buildApp({ NODE_ENV: 'test', PORT: '0', LOG_LEVEL: 'fatal' });
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/v1/auth/register',
+      payload: { email, password: 'Password123!Secure', fullName: 'Lea Leaving' },
+    });
+    token = res.json().token;
+    userId = res.json().user.id;
+  });
+  afterEach(async () => {
+    vi.restoreAllMocks();
+    await app.close();
+  });
+
+  it('stores and queues nothing while the deletion runs, with the usual answer', async () => {
+    const normal = await app.inject({
+      method: 'POST',
+      url: '/api/v1/auth/password-reset/request',
+      payload: { email: 'nobody@reset.example' },
+    });
+    const records = watchRecords();
+    let asked: ReturnType<typeof requestReset> | undefined;
+    const core: CoreStore = MemoryCoreStore.prototype;
+    vi.spyOn(core, 'commit').mockImplementation(async (ops) => {
+      if (!ops.some((op) => op.kind === 'notificationsDeleteForRecipient')) return;
+      // Slower than the deletion that is under way.
+      const create = resets.create;
+      vi.spyOn(resets, 'create').mockImplementation(async function (
+        this: MemoryPasswordResetStore,
+        record
+      ) {
+        await pause(200);
+        await create.call(this, record);
+      });
+      asked = requestReset();
+      await pause(20);
+    });
+
+    expect((await erase()).statusCode).toBe(200);
+    const answer = await asked!;
+
+    expect([answer.statusCode, answer.body]).toEqual([normal.statusCode, normal.body]);
+    expect(await records()).toBe(0);
+    expect(await waitingEmails()).toEqual([]);
+  });
+
+  it('removes what a request that was already under way still saves', async () => {
+    const records = watchRecords();
+    const create = resets.create;
+    const saving = vi.spyOn(resets, 'create').mockImplementation(async function (
+      this: MemoryPasswordResetStore,
+      record
+    ) {
+      await pause(300);
+      await create.call(this, record);
+    });
+    const asked = requestReset();
+    await vi.waitFor(() => expect(saving).toHaveBeenCalled(), { interval: 1 });
+
+    expect((await erase()).statusCode).toBe(200);
+    expect((await asked).statusCode).toBe(202);
+
+    expect(await records()).toBe(0);
+    expect(await waitingEmails()).toEqual([]);
+  });
+
+  it('cancels a reset email that was still waiting to be sent', async () => {
+    await requestReset();
+    expect(await waitingEmails()).toHaveLength(1);
+
+    expect((await erase()).statusCode).toBe(200);
+
+    expect(await waitingEmails()).toEqual([]);
   });
 });
