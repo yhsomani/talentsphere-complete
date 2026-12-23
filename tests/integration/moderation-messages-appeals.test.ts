@@ -71,6 +71,17 @@ describe('Message reports and appeal reversal (F-24)', () => {
       action,
       resolutionNotes: 'Decided in a test.',
     });
+  const ban = async (target: Person) => {
+    const id = await report(await register(), 'user', target.userId);
+    expect((await resolve(id, 'user_banned', admin)).status).toBe(202);
+    expect((await resolve(id, 'user_banned', secondAdmin)).status).toBe(200);
+    return id;
+  };
+  const decide = async (target: Person, action: string) => {
+    const id = await report(await register(), 'user', target.userId);
+    expect((await resolve(id, action)).status).toBe(200);
+    return id;
+  };
   const acceptAppeal = async (id: string, by: Person) => {
     const appeal = await call('POST', `/moderation/reports/${id}/appeal`, by.token, {
       reason: 'This decision is wrong, please look again.',
@@ -202,18 +213,6 @@ describe('Message reports and appeal reversal (F-24)', () => {
   });
 
   describe('an accepted appeal (GAP-296)', () => {
-    const ban = async (target: Person) => {
-      const id = await report(await register(), 'user', target.userId);
-      expect((await resolve(id, 'user_banned', admin)).status).toBe(202);
-      expect((await resolve(id, 'user_banned', secondAdmin)).status).toBe(200);
-      return id;
-    };
-    const decide = async (target: Person, action: string) => {
-      const id = await report(await register(), 'user', target.userId);
-      expect((await resolve(id, action)).status).toBe(200);
-      return id;
-    };
-
     it('against a warning does not lift a ban', async () => {
       const target = await register();
       const warning = await decide(target, 'warning');
@@ -323,6 +322,69 @@ describe('Message reports and appeal reversal (F-24)', () => {
       expect((await setStatus(target, 'active')).status).toBe(200);
       await acceptAppeal(decision.id, target);
       expect(await statusOf(target)).toBe('active');
+    });
+  });
+
+  // A ban takes two platform admins (BR-068), so lifting one does too.
+  describe('lifting a ban in the admin console', () => {
+    const banned = async () => {
+      const target = await register();
+      await ban(target);
+      return target;
+    };
+    const lift = (target: Person, by: string) =>
+      call('PATCH', `/admin/users/${target.userId}/status`, by, {
+        status: 'active',
+        reason: 'The ban was a mistake.',
+      });
+
+    it('needs a second admin, and keeps both in the audit log', async () => {
+      const target = await banned();
+
+      const first = await lift(target, admin);
+      expect(first.status).toBe(202);
+      expect(first.data.pendingApproval).toBe(true);
+      expect(first.data.user.status).toBe('deactivated');
+      expect((await lift(target, admin)).status, 'the same admin does not count twice').toBe(202);
+      expect(await statusOf(target)).toBe('deactivated');
+
+      expect((await lift(target, secondAdmin)).status).toBe(200);
+      expect(await statusOf(target)).toBe('active');
+      const { logs } = (await call('GET', '/admin/audit-logs?limit=50', admin)).data;
+      const about = (logs as Json[]).filter((log) => log.targetId === target.userId);
+      const proposed = about.find((log) => log.eventName === 'USER_REACTIVATION_PROPOSED')!;
+      const done = about.find((log) => log.eventName === 'USER_STATUS_UPDATED')!;
+      expect(done.metadata.proposedBy).toBe(proposed.actorId);
+      expect(done.actorId).not.toBe(proposed.actorId);
+    });
+
+    it('does not count a proposal made for an earlier ban', async () => {
+      const target = await banned();
+      expect((await lift(target, admin)).status).toBe(202);
+      expect((await lift(target, secondAdmin)).status).toBe(200);
+      await ban(target);
+      expect((await lift(target, secondAdmin)).status).toBe(202);
+      expect(await statusOf(target)).toBe('deactivated');
+    });
+
+    it('lets one admin reactivate a suspended account, as before', async () => {
+      const target = await register();
+      await decide(target, 'user_suspended');
+      expect((await lift(target, admin)).status).toBe(200);
+      expect(await statusOf(target)).toBe('active');
+    });
+
+    it('does not reactivate an account whose owner deleted it', async () => {
+      const target = await register();
+      const erased = await call('POST', '/settings/erasure/execute', target.token, {
+        currentPassword: 'Password123!Secure',
+      });
+      expect(erased.status).toBe(200);
+      const answer = await lift(target, admin);
+      expect(answer.status).toBe(422);
+      expect(answer.data.error.message).toContain('deleted');
+      const { users } = (await call('GET', '/admin/users?status=active', admin)).data;
+      expect((users as Json[]).map((user) => user.id)).not.toContain(target.userId);
     });
   });
 });

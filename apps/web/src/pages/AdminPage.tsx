@@ -66,7 +66,28 @@ const STATUS_OPTIONS: ReadonlyArray<{ value: string; label: string }> = [
 const NEXT_STATUS: Record<UserStatus, { to: UserStatus; label: string }[]> = {
   active: [{ to: 'suspended', label: 'Suspend' }],
   suspended: [{ to: 'active', label: 'Reactivate' }],
-  deactivated: [{ to: 'active', label: 'Reactivate' }],
+  // Two platform admins have to agree on this (BR-068).
+  deactivated: [{ to: 'active', label: 'Lift ban' }],
+};
+
+const DIALOG = {
+  suspend: {
+    title: 'Suspend',
+    confirm: 'Suspend user',
+    effect:
+      'Their account is restricted until an admin reactivates it or an appeal is accepted. They see your reason and can appeal for 14 days. To ban someone, decide a report in Moderation with a second admin.',
+  },
+  reactivate: {
+    title: 'Reactivate',
+    confirm: 'Reactivate user',
+    effect: 'Their account gets normal access back.',
+  },
+  liftBan: {
+    title: 'Lift the ban on',
+    confirm: 'Lift ban',
+    effect:
+      'Lifting a ban takes two platform admins. If you are the first, your request is recorded and a second platform admin has 24 hours to lift the ban here. If you are the second, their account gets normal access back now.',
+  },
 };
 
 export const AdminPage: React.FC = () => {
@@ -177,14 +198,21 @@ export const AdminPage: React.FC = () => {
     setActionError(null);
     await run('status', async () => {
       try {
-        await apiJson(`/api/v1/admin/users/${user.id}/status`, {
-          method: 'PATCH',
-          body: JSON.stringify({ status: to, reason: reason.trim() }),
-        });
+        const res = await apiJson<{ pendingApproval?: boolean }>(
+          `/api/v1/admin/users/${user.id}/status`,
+          {
+            method: 'PATCH',
+            body: JSON.stringify({ status: to, reason: reason.trim() }),
+          }
+        );
         await Promise.all([loadUsers(), loadLogs()]);
         setChange(null);
         setReason('');
-        setActionNotice(`${user.email} is now ${to}.`);
+        setActionNotice(
+          res.pendingApproval
+            ? `${user.email} is still banned. A second platform admin has to lift the ban here within 24 hours.`
+            : `${user.email} is now ${to}.`
+        );
       } catch (err) {
         setActionError(errorMessage(err));
       }
@@ -233,6 +261,12 @@ export const AdminPage: React.FC = () => {
   }
 
   const diag = health?.diagnostics;
+  const text =
+    change?.to === 'suspended'
+      ? DIALOG.suspend
+      : change?.user.status === 'deactivated'
+        ? DIALOG.liftBan
+        : DIALOG.reactivate;
 
   return (
     <div data-testid="admin-page">
@@ -423,19 +457,15 @@ export const AdminPage: React.FC = () => {
 
       <ConfirmDialog
         isOpen={change !== null}
-        title={`${change?.to === 'suspended' ? 'Suspend' : 'Reactivate'} ${change?.user.email}?`}
-        confirmLabel={change?.to === 'suspended' ? 'Suspend user' : 'Reactivate user'}
+        title={`${text.title} ${change?.user.email}?`}
+        confirmLabel={text.confirm}
         danger={change?.to === 'suspended'}
         busy={isPending('status')}
         error={actionError}
         onClose={() => setChange(null)}
         onConfirm={() => void changeStatus()}
       >
-        <p className="gap-below">
-          {change?.to === 'suspended'
-            ? 'Their account is restricted until an admin reactivates it or an appeal is accepted. They see your reason and can appeal for 14 days. To ban someone, decide a report in Moderation with a second admin.'
-            : 'Their account gets normal access back.'}
-        </p>
+        <p className="gap-below">{text.effect}</p>
         <Input
           id="admin-reason"
           label="Reason"

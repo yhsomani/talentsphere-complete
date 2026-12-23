@@ -56,7 +56,7 @@ Known and not fixed. They are not accepted risks: the owner has not decided on t
 - “Who can send you messages” does not cover the note in a connection request. “Allow connection requests” controls that; whether the first setting should also apply is an owner decision.
 - Moderation actions write no row in `admin_audit_logs` (GAP-305).
 - The hash of a work-email code has no server key (GAP-314).
-- One platform admin can suspend an account from the admin console. The person reads the reason and can appeal, and another moderator or admin decides the appeal. One platform admin can also lift a ban from the console.
+- One platform admin can suspend an account from the admin console. The person reads the reason and can appeal, and another moderator or admin decides the appeal. Lifting a ban from the console takes two platform admins, like the ban itself (BR-068). The first request is kept in the audit log, but the open proposal is in memory only, so after a restart the first admin asks again.
 - Camera and microphone are switched off for the whole site (`Permissions-Policy`). Live interviews would need them. Before interviews leave the parked list, the owner decides the policy. A response header covers the whole web document, so the interview room would have to load as its own page, and an embedded meeting also needs its provider in `frame-src`.
 
 ### Accepted risks (pilot)

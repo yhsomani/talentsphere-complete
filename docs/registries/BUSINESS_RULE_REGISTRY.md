@@ -82,7 +82,7 @@ Rules are not duplicated inside feature prose. A feature references the relevant
 | BR-065 | AI output presentation follows capability-specific evaluation and uncertainty policy; no universal confidence threshold is assumed (SSOT wording, ADR-029) |
 | BR-066 | AI outputs that fail the capability-specific quality/evaluation gate are suppressed or routed to human/non-AI fallback (SSOT wording, ADR-029) |
 | BR-067 | All admin actions are audit-logged |
-| BR-068 | Account termination requires Platform Admin dual approval |
+| BR-068 | Account termination requires Platform Admin dual approval. Lifting a ban in the admin console does too (owner decision, 2026-12-23) |
 | BR-069 | Interviewer inactivity auto-escalation: 7 business days → HM escalation; 14 days → auto-transition stale_withdrawn |
 | BR-070 | Candidate non-response auto-release: 5 business days → reminders; 8 days → candidate_unresponsive |
 | BR-071 | Abandoned requisition protection: >21 calendar days → review; 30 days → auto-pause + billing credit |

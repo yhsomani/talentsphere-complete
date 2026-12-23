@@ -219,6 +219,25 @@ test.describe('E2E: report and moderation screens (F-24, F-17)', () => {
     await decide(page, reportId, 'user_banned', 'Threats of violence.');
     await expect(page.getByTestId('moderation-notice')).toContainText('account banned');
     expect((await (await session()).json()).user.status).not.toBe('active');
+
+    // Lifting the ban in the admin console takes two admins as well.
+    const lift = async () => {
+      await page.goto('/admin');
+      await page.getByTestId('admin-user-search').fill(target.email);
+      await page.getByRole('button', { name: `Lift ban ${target.email}` }).click();
+      await expect(page.getByRole('dialog')).toContainText('second platform admin');
+      await page.getByTestId('admin-reason').fill('The ban was a mistake.');
+      await page.getByRole('button', { name: 'Lift ban', exact: true }).click();
+    };
+    const notice = page.getByTestId('admin-action-notice');
+    await lift();
+    await expect(notice).toContainText('is still banned');
+    await expect(notice).toContainText('second platform admin');
+    expect((await (await session()).json()).user.status).toBe('deactivated');
+    await useSession(page, first);
+    await lift();
+    await expect(notice).toContainText('is now active');
+    expect((await (await session()).json()).user.status).toBe('active');
   });
 
   test('a reported message is shown to the moderator, who suspends its sender (GAP-295)', async ({
