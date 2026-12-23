@@ -118,6 +118,14 @@ export const PaginatedMetaSchema = z.object({
 
 export type PaginatedMeta = z.infer<typeof PaginatedMetaSchema>;
 
+/** A person's name, the same at sign-up and when the profile is saved. */
+const fullName = () =>
+  z
+    .string()
+    .trim()
+    .min(2, 'Full name must be at least 2 characters')
+    .max(120, 'Full name must be at most 120 characters');
+
 /**
  * Authentication Contracts
  */
@@ -127,11 +135,7 @@ export const RegisterInputSchema = z.object({
     .string()
     .min(8, 'Password must be at least 8 characters')
     .max(256, 'Password must be at most 256 characters'),
-  fullName: z
-    .string()
-    .trim()
-    .min(2, 'Full name must be at least 2 characters')
-    .max(120, 'Full name must be at most 120 characters'),
+  fullName: fullName(),
   role: z.enum(['candidate', 'recruiter']).default('candidate'),
 });
 
@@ -234,7 +238,7 @@ export type PasswordResetConfirmInput = z.infer<typeof PasswordResetConfirmInput
  * Profile Contracts
  */
 export const UpdateProfileInputSchema = z.object({
-  fullName: z.string().min(2).optional(),
+  fullName: fullName().optional(),
   headline: z.string().max(160).optional(),
   bio: z.string().max(2000).optional(),
   location: z.string().max(100).optional(),

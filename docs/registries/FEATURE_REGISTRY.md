@@ -391,7 +391,7 @@ What each `GA` feature of [PRD §8](../product/PRD.md#approved-first-release-202
 
 | ID | F-12 Profile |
 | --- | --- |
-| AC-F12-1 | A person can edit their name, headline, location, bio and visibility, and the change survives a reload |
+| AC-F12-1 | A person can edit their name, headline, location, bio and visibility, and the change survives a reload. A name has 2 to 120 characters, as at sign-up |
 | AC-F12-2 | When a save fails because the connection is lost, the text stays in the open form and can be saved again. A reload loses it. A name that is too short is marked on its field |
 | AC-F12-3 | Only the owner can change a profile through the profile route (BR-05) |
 | AC-F12-4 | A profile does not have to reach any level of completeness before applying (ADR-051) |

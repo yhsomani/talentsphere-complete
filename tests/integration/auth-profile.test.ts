@@ -183,6 +183,34 @@ describe('Authentication & Profile Domain Integration (F-01, F-12)', () => {
       expect(body.profile.privacy).toBe('recruiters_only');
     });
 
+    it('holds a changed name to the sign-up rule: 2 to 120 characters, without outer spaces', async () => {
+      const login = await app.inject({
+        method: 'POST',
+        url: '/api/v1/auth/login',
+        payload: { email: 'alice.candidate@talentsphere.test', password: 'Password123!' },
+      });
+      const headers = { authorization: `Bearer ${login.json().token}` };
+      const save = (fullName: string) =>
+        app.inject({
+          method: 'PATCH',
+          url: '/api/v1/profile/me',
+          headers,
+          payload: { fullName },
+        });
+
+      for (const refused of ['a'.repeat(121), ' a ', '   ']) {
+        const res = await save(refused);
+        expect(res.statusCode).toBe(400);
+        expect(res.json().error.code).toBe('VALIDATION_FAILED');
+      }
+
+      const longest = await save('a'.repeat(120));
+      expect(longest.statusCode).toBe(200);
+      const trimmed = await save('  Alice Candidate ');
+      expect(trimmed.statusCode).toBe(200);
+      expect(trimmed.json().profile.fullName).toBe('Alice Candidate');
+    });
+
     it('enforces privacy boundary: anonymous caller cannot view recruiters_only profile', async () => {
       const res = await app.inject({
         method: 'GET',
