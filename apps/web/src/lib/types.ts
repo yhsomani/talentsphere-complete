@@ -83,6 +83,17 @@ export interface Applicant extends Application {
     emailVerifiedRoles: number;
     bestTier: 'gold' | 'silver' | 'bronze' | 'none';
   };
+  /** Newest first. Never the work email. */
+  workHistory: Array<{
+    id: string;
+    companyName: string;
+    title: string;
+    startDate: string;
+    endDate?: string;
+    isCurrent: boolean;
+    badgeTier: 'gold' | 'silver' | 'bronze' | 'none';
+    emailVerified: boolean;
+  }>;
 }
 
 /** Mirrors ALLOWED_APPLICATION_TRANSITIONS (packages/domain/src/core.ts). */

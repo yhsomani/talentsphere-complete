@@ -6,6 +6,7 @@ import {
   applicationStatusLabel,
   evidenceStatusLabel,
   formatDate,
+  formatRolePeriod,
   jobStatusLabel,
 } from '../lib/format.js';
 import { createStableKeyer } from '../lib/idempotency.js';
@@ -33,6 +34,7 @@ import {
   Meta,
   PlaceIcon,
   TextArea,
+  TIER_LABEL,
   TIER_MEANING,
 } from '../components/ui/index.js';
 import { useAction } from '../hooks/useAction.js';
@@ -338,6 +340,23 @@ export const HiringJobPage: React.FC = () => {
                 {summary.roles} role{summary.roles === 1 ? '' : 's'} in work history,{' '}
                 {summary.emailVerifiedRoles} with a confirmed work email.
               </p>
+              <details className="more">
+                <summary>See each role</summary>
+                <ul className="stack--sm roles" data-testid="applicant-roles">
+                  {applicant.workHistory.map((role) => (
+                    <li key={role.id}>
+                      <p>
+                        <strong>{role.title}</strong>, {role.companyName}
+                      </p>
+                      <p className="row__meta">{formatRolePeriod(role)}</p>
+                      <p className="row__meta">
+                        {TIER_LABEL[role.badgeTier]}
+                        {role.emailVerified && '. Work email confirmed'}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              </details>
             </>
           )
         }

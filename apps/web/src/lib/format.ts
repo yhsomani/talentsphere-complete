@@ -17,6 +17,17 @@ export function formatDate(value: string | undefined | null): string {
   return Number.isNaN(parsed.getTime()) ? value : dateFormatter.format(parsed);
 }
 
+/** When somebody held a role: "Mar 1, 2021 to now". */
+export function formatRolePeriod(role: {
+  startDate: string;
+  endDate?: string;
+  isCurrent: boolean;
+}): string {
+  const from = formatDate(role.startDate);
+  if (role.isCurrent) return `${from} to now`;
+  return role.endDate ? `${from} to ${formatDate(role.endDate)}` : `${from}, no end date`;
+}
+
 const dateTimeFormatter = new Intl.DateTimeFormat(undefined, {
   month: 'short',
   day: 'numeric',

@@ -186,7 +186,7 @@ const CandidateDashboard: React.FC = () => {
           {
             done: applications.length > 0,
             title: 'Apply to a job',
-            detail: 'Companies see your profile and how much of your history is verified.',
+            detail: 'The company sees your profile, your roles and how far each is verified.',
             to: '/jobs',
             action: 'Browse jobs',
           },

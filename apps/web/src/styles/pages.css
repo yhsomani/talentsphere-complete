@@ -713,6 +713,9 @@ th {
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
     gap: var(--space-sm);
   }
+  .board .roles {
+    display: block;
+  }
   .board .claim + .claim {
     margin-top: 0;
   }

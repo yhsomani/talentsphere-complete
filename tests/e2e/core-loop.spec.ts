@@ -164,6 +164,13 @@ test('the recruiter sees how the applicant is verified and moves them forward', 
   await expect(applicant.locator('.proof__title')).toHaveText(
     'Vouched for by someone they worked with'
   );
+  // Each role stands with its own level (GAP-321).
+  await applicant.getByText('See each role').click();
+  const role = applicant.getByTestId('applicant-roles').getByRole('listitem');
+  await expect(role).toHaveCount(1);
+  await expect(role).toContainText('Contoso');
+  await expect(role).toContainText('Gold tier');
+  await expect(role).toContainText('Work email confirmed');
   // The candidate's private work email is not shown to the recruiter.
   await expect(recruiter.getByText(`casey.${run}@contoso.example`)).toHaveCount(0);
 

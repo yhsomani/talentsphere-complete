@@ -36,7 +36,7 @@ const PLANS: ReadonlyArray<{
     price: 'Free during early access',
     features: [
       'Post jobs once we have set up your company',
-      'See how many of an applicant’s roles are verified, and how strongly',
+      'See each role an applicant has held, and how far it is verified',
       'Move applicants through review, shortlist, interviews and offer',
       'Draft, publish, pause and close postings',
     ],

@@ -3,7 +3,7 @@ import { RecordChart } from '../components/RecordChart.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { ApiError, apiJson, errorMessage } from '../lib/api.js';
 import { createStableKeyer } from '../lib/idempotency.js';
-import { formatDate } from '../lib/format.js';
+import { formatRolePeriod } from '../lib/format.js';
 import { useSession } from '../lib/SessionContext.js';
 import { SessionErrorNotice } from '../components/SessionErrorNotice.js';
 import { useAction } from '../hooks/useAction.js';
@@ -702,7 +702,7 @@ export const EvidencePage: React.FC = () => {
   return (
     <Page
       title="Work history"
-      lead="Each role starts as a claim. Confirm a work email (for employers registered here with a website), then ask a manager or colleague to vouch for you. Recruiters see how many roles are verified and how strongly, never your email address."
+      lead="Each role starts as a claim. Confirm a work email (for employers registered here with a website), then ask a manager or colleague to vouch for you. A company you apply to sees each role, its dates and how far it is verified, never your email address."
       actions={
         <Button variant="primary" data-testid="add-work-history-btn" onClick={openAdd}>
           Add a role
@@ -821,10 +821,7 @@ export const EvidencePage: React.FC = () => {
                       items={[
                         {
                           icon: DateIcon,
-                          text:
-                            item.isCurrent || item.endDate
-                              ? `${formatDate(item.startDate)} to ${item.isCurrent ? 'now' : formatDate(item.endDate)}`
-                              : `${formatDate(item.startDate)}, no end date`,
+                          text: formatRolePeriod(item),
                         },
                       ]}
                     />

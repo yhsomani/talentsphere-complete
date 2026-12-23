@@ -423,7 +423,7 @@ What each `GA` feature of [PRD §8](../product/PRD.md#approved-first-release-202
 | AC-F94-2 | A work email verifies a role only after the emailed code is entered, and only when the address matches the website of the one company with that name |
 | AC-F94-3 | A candidate cannot be their own referee, use another of their mailboxes, or ask the same person twice for one role while a request is open (SSOT-AMD-21) |
 | AC-F94-4 | A referee link works once and expires after 30 days. The referee sees what they vouch for |
-| AC-F94-5 | On the pipeline screen a recruiter sees how each role was verified, and not the work email (not met: it shows counts and the best level, never the email; GAP-321) |
+| AC-F94-5 | On the pipeline screen the hiring team sees each role of an applicant: company, title, dates, level, and whether a work email was confirmed. It never sees the work email |
 | AC-F94-6 | Code and referee emails arrive in real mailboxes (T-001) |
 | AC-F94-7 | No work-history answer gives the work email to anyone but the person and platform admins |
 
