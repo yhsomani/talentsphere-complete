@@ -39,13 +39,16 @@ interface Organization {
   permissions?: string[];
 }
 
-const slugify = (value: string) =>
+/** A handle as far as it is typed: it may still end in a hyphen. */
+const handleSoFar = (value: string) =>
   value
     .toLowerCase()
     .normalize('NFKD')
+    .replace(/\p{M}+/gu, '')
     .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
+    .replace(/^-+/, '')
     .slice(0, 50);
+const slugify = (value: string) => handleSoFar(value).replace(/-+$/, '');
 
 const WORK_MODES = [
   { value: 'remote', label: 'Remote' },
@@ -87,9 +90,13 @@ const CreateOrganization: React.FC<{ onCreated: () => Promise<void> }> = ({ onCr
     if (busy) return;
     setFieldError(null);
     setError(null);
-    const finalSlug = slug || slugify(name);
-    if (name.trim().length < 2 || finalSlug.length < 2) {
+    const finalSlug = slugify(slug || name);
+    if (name.trim().length < 2) {
       invalid('org-name', 'Enter your company name.');
+      return;
+    }
+    if (finalSlug.length < 2) {
+      invalid('org-slug', 'Enter a handle of at least 2 letters (a to z) or numbers.');
       return;
     }
     setBusy(true);
@@ -143,7 +150,7 @@ const CreateOrganization: React.FC<{ onCreated: () => Promise<void> }> = ({ onCr
           value={slug}
           onChange={(e) => {
             setSlugEdited(true);
-            setSlug(slugify(e.target.value));
+            setSlug(handleSoFar(e.target.value));
           }}
           error={fieldError?.id === 'org-slug' ? fieldError.message : undefined}
           data-testid="org-slug"
