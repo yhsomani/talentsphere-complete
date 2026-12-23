@@ -6,16 +6,16 @@ What is wrong or missing today, found by comparing the code, the database and th
 
 | State | Gaps | Where |
 | --- | ---: | --- |
-| Open or waiting for the owner | 45 | Below |
+| Open or waiting for the owner | 44 | Below |
 | Partly fixed | 28 | Below; the row says what is left |
 | Accepted risk or by design | 6 | Below |
 | Fixed, with one step or decision left (GAP-054, GAP-209, GAP-221, GAP-225, GAP-239) | 5 | Below |
-| Closed | 103 | [CLOSED_WORK](../history/CLOSED_WORK.md#1-closed-gaps), rows unchanged |
+| Closed | 104 | [CLOSED_WORK](../history/CLOSED_WORK.md#1-closed-gaps), rows unchanged |
 
 That is 187 gaps. `scripts/docs_governance.py` checks that every one is in exactly one of the two files.
 
-- **High and open:** GAP-020 (migrations need the runner's shim), GAP-021 (hosted database behind the repository), GAP-263 (repository ruleset, T-085), GAP-302 (a person can hire themselves), GAP-303 (members cannot be removed), GAP-304 (erased accounts return after a restore). GAP-040, GAP-080 and GAP-101 are High and partly fixed. GAP-062 is High only when Stripe is on.
-- **Waiting for the owner (31):** GAP-020, GAP-021, GAP-022, GAP-023, GAP-025, GAP-027, GAP-104, GAP-214, GAP-216, GAP-233, GAP-237, GAP-261, GAP-263, GAP-264, GAP-267, GAP-271, GAP-273, GAP-291, GAP-298, GAP-302 to GAP-306, GAP-308, GAP-309, GAP-311, GAP-313, GAP-315, GAP-317 and GAP-320. The rest of GAP-280 also waits.
+- **High and open:** GAP-020 (migrations need the runner's shim), GAP-021 (hosted database behind the repository), GAP-263 (repository ruleset, T-085), GAP-303 (members cannot be removed), GAP-304 (erased accounts return after a restore). GAP-040, GAP-080 and GAP-101 are High and partly fixed. GAP-062 is High only when Stripe is on.
+- **Waiting for the owner (30):** GAP-020, GAP-021, GAP-022, GAP-023, GAP-025, GAP-027, GAP-104, GAP-214, GAP-216, GAP-233, GAP-237, GAP-261, GAP-263, GAP-264, GAP-267, GAP-271, GAP-273, GAP-291, GAP-298, GAP-303 to GAP-306, GAP-308, GAP-309, GAP-311, GAP-313, GAP-315, GAP-317 and GAP-320. The rest of GAP-280 also waits.
 - **Open, no owner step recorded (14):** GAP-041, GAP-045, GAP-051, GAP-055, GAP-062, GAP-113, GAP-215, GAP-307, GAP-310, GAP-312, GAP-314, GAP-316, GAP-318 and GAP-319.
 
 ## 1. How to read a gap
@@ -172,7 +172,6 @@ Found while the documents were compared with the code at `d26e015c` and `f53c57d
 
 | ID | Gap | Evidence | Impact | Sev | Label | Found by |
 | --- | --- | --- | --- | --- | --- | --- |
-| GAP-302 | A person who has a candidate account and is also a hiring member of a company can apply to that company's job and move the application to `hired` alone. BR-02 says recruiters may not apply, but `submitJobApplication` refuses only accounts without the candidate role. | `submitJobApplication` and `transitionApplicationState` in `packages/domain/src/applications.ts`. Run: a `hiring_manager` applied and made all five moves, each answered 200 | A false hire record, with no second person involved | High | OPEN, OWNER (R3). Proposed: refuse an application to a company where the person is a member, and refuse a team move on one's own application | Documentation review |
 | GAP-303 | No route removes a member from an organization or changes a member's role. | `apps/api/src/organization-routes.ts` has only `POST /organizations/:id/members`; `memberMay` in `server.ts` looks only at the membership | Someone who leaves a company still reads its applicants' data, unless a platform admin suspends the whole account. Taking away the platform role `recruiter` does not end that access | High | OPEN, OWNER (R3). Needed before a real employer uses the product | Documentation review; `MANUAL_JOURNEY_AUDIT_2026-12-15.md` §5 |
 | GAP-304 | An account erased after the last backup returns when that backup is restored. The hourly sweep repeats only requests that were already open in the dump. An account deleted at once from the Profile page has no request in the dump. SSOT §15 already lists this as not specified (DOR-017). | `eraseAccount` and `runDueErasures` in `apps/api/src/server.ts`; `deploy/oracle/RECOVERY.md` | Deleted personal data comes back and nobody is told | High | OPEN, OWNER (R3). Needs a record of erased accounts that is kept outside the database backup | Documentation review |
 | GAP-305 | Moderation decisions write no durable audit row. The report keeps the final decision and who took it, but the first admin of a permanent ban is held in memory only. Moving a report to "in review" and the original action after a successful appeal are not kept either. | `auditLogs` and `pendingBanProposals` in `apps/api/src/moderation-routes.ts` | After a restart nothing proves that two admins agreed to a ban (BR-068), and an open proposal is lost | Medium | OPEN, OWNER (R3) | Documentation review |

@@ -26,6 +26,8 @@ export interface SubmitApplicationParams {
   actor: {
     userId: string;
     roles: Role[];
+    /** A member, in any role, of the organization that posted the job. */
+    isOrgMember: boolean;
   };
   existingApplications: JobApplication[];
   coverLetter?: string;
@@ -34,7 +36,7 @@ export interface SubmitApplicationParams {
 
 /**
  * Submits a new job application.
- * Enforces BR-02 (candidates only), BR-16 (published jobs only), BR-15 (no duplicate active application).
+ * Enforces BR-02 (candidates only, and never a member of the hiring company), BR-16 (published jobs only), BR-15 (no duplicate active application).
  */
 /** Statuses after which a candidate no longer has an active application to the job (BR-15). */
 const INACTIVE_APPLICATION_STATUSES: readonly string[] = ['rejected', 'withdrawn', 'expired'];
@@ -69,6 +71,14 @@ export function submitJobApplication(params: SubmitApplicationParams): JobApplic
   // BR-02: Only candidates may submit applications; recruiters may not apply
   if (params.actor.roles.includes('recruiter') && !params.actor.roles.includes('candidate')) {
     throw new DomainError('FORBIDDEN', 'Recruiters may not submit job applications (BR-02).');
+  }
+
+  // GAP-302: a candidate account does not make a member of the company an applicant to it
+  if (params.actor.isOrgMember) {
+    throw new DomainError(
+      'FORBIDDEN',
+      'You are a member of this company, so you cannot apply to its jobs (BR-02).'
+    );
   }
 
   // BR-16 & BR-038: Candidates may apply only to published jobs
@@ -141,6 +151,13 @@ export function transitionApplicationState(
     }
   } else if (!candidateAcceptsOffer(application.status, targetState, actor.isCandidateOwner)) {
     // ATS Pipeline transitions (in_review, shortlisted, interviewing, offered, hired, rejected)
+    // Nobody decides their own application, whatever roles they hold (GAP-302).
+    if (actor.isCandidateOwner) {
+      throw new DomainError(
+        'FORBIDDEN',
+        'You cannot decide your own application. Another member of the hiring team has to (BR-040).'
+      );
+    }
     if (!actor.isRecruiterForJob && !actor.roles.includes('platform_admin')) {
       throw new DomainError(
         'FORBIDDEN',

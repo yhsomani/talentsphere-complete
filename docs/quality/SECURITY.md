@@ -4,7 +4,7 @@ This file owns the security controls, the accepted and open risks, and the priva
 
 **What this is not.** It is not a security audit or a release approval. The first table was read from the code on 2026-11-30 and single rows were updated later, with the date where it matters. No outside penetration test has been done. Run the security, PostgreSQL and browser suites on the exact release candidate.
 
-**Open decisions that matter for launch:** GAP-261 (no test checks every ownership rule), GAP-263 (nothing on GitHub enforces checks or review), GAP-291 (403 and 404 differ for some private records), GAP-302 (a person can hire themselves), GAP-303 (a member cannot be removed), GAP-304 (an erased account can return after a restore) and GAP-305 (moderation leaves no durable audit row). They are in the [gap register](../governance/GAP_REGISTER.md).
+**Open decisions that matter for launch:** GAP-261 (no test checks every ownership rule), GAP-263 (nothing on GitHub enforces checks or review), GAP-291 (403 and 404 differ for some private records), GAP-303 (a member cannot be removed), GAP-304 (an erased account can return after a restore) and GAP-305 (moderation leaves no durable audit row). They are in the [gap register](../governance/GAP_REGISTER.md).
 
 ## Controls as built
 

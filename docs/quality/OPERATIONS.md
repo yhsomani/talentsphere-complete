@@ -193,7 +193,7 @@ One list for everything that must be true before real people use the product. It
 | 20 | Each open risk below is accepted in writing or fixed: no email check at sign-up, no second factor and no idle timeout (GAP-013), the late draft save (GAP-267), 403 instead of 404 (GAP-291), moderation outcomes that do nothing (GAP-298), no editing of a published job (T-104), and the [open residuals](SECURITY.md#open-residuals-2026-12-22) | Owner | The rows named |
 | 21 | A named person owns operations and signs the release | Owner | ADR to be written |
 | 22 | The operator can set up an employer, add a member and end a member's access | Team | "Set up an employer" above, GAP-303 |
-| 23 | Nobody can decide their own application | Owner approves (R3), team builds | GAP-302 |
+| 23 | Nobody can decide their own application | Done 2026-12-23 | GAP-302, `tests/integration/org-roles.test.ts` |
 | 24 | These rules are confirmed: who records a hire, what closing a job does to open applications, how work history is ranked, and who may message whom | Owner | ADR-036, GAP-306, [SSOT §27.8](../SSOT.md#278-decisions-that-require-the-owner) |
 | 25 | An admin has loaded the skills that the launch jobs use; four are built in | Team | F-84 |
 

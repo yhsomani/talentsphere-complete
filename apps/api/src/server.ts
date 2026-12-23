@@ -1982,6 +1982,7 @@ export async function buildApp(
         actor: {
           userId: session.userId,
           roles: session.roles,
+          isOrgMember: memberMay(session.userId, job.orgId, 'view_jobs'),
         },
         existingApplications: existingApps,
         coverLetter: input.coverLetter,
