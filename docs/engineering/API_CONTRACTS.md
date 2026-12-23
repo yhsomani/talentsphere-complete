@@ -206,6 +206,7 @@ Paths have the `/api/v1` prefix. Each row names the requirement it comes from.
 | `POST /threads`, `POST /threads/:id/messages` | 403 `FORBIDDEN` | The recipient's message preference refuses the sender (`assertRecipientAcceptsMessages`). Not applied while an application between the two is open (not rejected, withdrawn or expired), to a retry of an already stored `clientMessageId`, or to opening an existing thread without a message. One message for every preference |
 | `PATCH /moderation/reports/:id/status`, `POST /moderation/reports/:id/resolve` | 403 `FORBIDDEN` | The moderator filed the report, or it is about them or their content; for a job, they may manage the hiring team's jobs (`assertNotOwnModerationCase`, `isModerationSubject`) |
 | `POST /moderation/appeals/:id/review` | 403 `FORBIDDEN` | The same own-case rule; the reviewer is the appellant or resolved the report; or anyone but a `platform_admin` upholds an appeal against a ban (`assertMayDecideAppeal`) |
+| `PATCH /admin/users/:id/status` | 202 `{ pendingApproval, message, user }`; 422 `INVALID_STATE_TRANSITION` | 202: the first platform admin asks to reactivate a banned (`deactivated`) account, and nothing changes until a different one sends the same request within 24 hours (BR-068). 422: the account was deleted by its owner |
 | `GET /evidence/:id`, `GET /evidence/subject/:subjectId` | 200 / 403 / 404 unchanged | Callers other than the owner, `platform_admin`, `verification_staff` and `moderator` get the record without its internal metadata (K-03) |
 | `POST /notifications/mark-read` | 422 `VALIDATION_FAILED` | Neither `"all": true` nor a non-empty `notificationIds` (e.g. `{}`) (AMD-20) |
 | `POST /notifications/mark-read`, `GET /threads/:id` | 200 | Two requests that mark the same notification read at once both succeed; before 2026-12-23 the second got 409 `CONFLICT` |
@@ -533,7 +534,7 @@ The Access column was read from every handler at `f53c57dc` on 2026-12-23. The h
 | `GET /api/v1/billing/invoices` | own | handler | P |
 | `POST /api/v1/billing/webhook` | signed webhook | `ProcessPaymentWebhookInputSchema` | P |
 | `GET /api/v1/admin/users` | platform admin | handler | P |
-| `PATCH /api/v1/admin/users/:id/status` | platform admin; not to suspend their own account; `active` or `suspended` only, and a suspension only of an active account | `AdminUpdateUserStatusInputSchema` | P |
+| `PATCH /api/v1/admin/users/:id/status` | platform admin; not to suspend their own account; `active` or `suspended` only, and a suspension only of an active account. Lifting a ban needs two platform admins | `AdminUpdateUserStatusInputSchema` | P |
 | `PATCH /api/v1/admin/users/:id/roles` | platform admin; cannot remove their own admin role | `AdminUpdateUserRolesInputSchema` | P |
 | `GET /api/v1/admin/feature-flags` | platform admin | handler | P |
 | `PUT /api/v1/admin/feature-flags/:key` | platform admin | `AdminToggleFeatureFlagInputSchema` | P |

@@ -94,7 +94,8 @@ export function computeSystemHealth(params: {
  * BR-29 & BR-068: Validates user status modifications.
  * Prevents self-suspension to avoid administrative lockout. One admin may only
  * suspend an active account or reactivate one: a ban goes through a report and
- * two admins, and a suspension must not replace it (GAP-320).
+ * two admins, and a suspension must not replace it (GAP-320). Lifting a ban
+ * takes two admins too, which the route checks.
  */
 export function validateUserStatusTransition(
   currentStatus: string,

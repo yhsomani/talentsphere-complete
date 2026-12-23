@@ -30,6 +30,7 @@ import {
 import { createStripeGateway, type StripeGateway } from './stripe-gateway.js';
 import { eraseUserFiles, registerFileRoutes } from './file-routes.js';
 import { deriveFileUrlKey, requestIdFrom, serializeRequest } from './log-safety.js';
+import { createAdminProposals } from './admin-proposals.js';
 import { registerApplicationRoutes } from './application-routes.js';
 import { registerJobRoutes } from './job-routes.js';
 import { registerSkillRoutes } from './skill-routes.js';
@@ -823,6 +824,8 @@ export async function buildApp(
     if (account.passwordHash === ERASED_CREDENTIAL) return 'none';
     return (account.status ?? 'active') === 'active' ? 'full' : 'restricted';
   };
+  /** Pending proposals to lift a ban, by account id (BR-068). */
+  const reactivationProposals = createAdminProposals({ usersById, accountAccess });
   // Signed-out sessions (POST /api/v1/auth/sign-out): session id -> the
   // token's expiry in ms. Refused on every request until then (ASVS V3.3.1);
   // durable in revoked_sessions (migration 00046).
@@ -3811,7 +3814,43 @@ export async function buildApp(
       const input = AdminUpdateUserStatusInputSchema.parse(req.body);
       const oldStatus = targetUser.status || 'active';
 
+      // An erased account is `deactivated` too, and nothing is left to give back.
+      if (targetUser.passwordHash === ERASED_CREDENTIAL) {
+        throw new DomainError(
+          'INVALID_STATE_TRANSITION',
+          'This account was deleted by its owner and cannot be changed.'
+        );
+      }
       validateUserStatusTransition(oldStatus, input.status, session.userId, targetUser.id);
+
+      // A ban takes two platform admins, so lifting one does too (BR-068).
+      const liftsBan = oldStatus === 'deactivated';
+      const proposer = liftsBan
+        ? reactivationProposals.confirmedBy(targetUser.id, session)
+        : undefined;
+      if (liftsBan && !proposer) {
+        await persist({
+          kind: 'adminAudit',
+          value: createAdminAuditLog({
+            eventName: 'USER_REACTIVATION_PROPOSED',
+            actorId: session.userId,
+            targetId: targetUser.id,
+            targetType: 'user',
+            metadata: { reason: input.reason },
+          }),
+        });
+        reactivationProposals.propose(targetUser.id, session);
+        return reply.status(202).send({
+          pendingApproval: true,
+          message: 'Reactivation proposed. A second platform admin must confirm it.',
+          user: {
+            id: targetUser.id,
+            email: targetUser.email,
+            roles: targetUser.roles,
+            status: oldStatus,
+          },
+        });
+      }
 
       const savedUser: StoredUser = { ...targetUser, status: input.status };
       const decision =
@@ -3828,6 +3867,7 @@ export async function buildApp(
           newStatus: input.status,
           reason: input.reason,
           ...(decision && { reportId: decision.id }),
+          ...(proposer && { proposedBy: proposer.userId }),
         },
       });
       // The change, its audit row and the decision the person can appeal commit
@@ -4334,6 +4374,8 @@ export async function buildApp(
           usersByEmail.delete(previous.email.toLowerCase());
         }
         usersById.set(op.value.id, op.value);
+        // A proposal to lift a ban counts for that ban only, however it ended.
+        if (op.value.status !== 'deactivated') reactivationProposals.clear(op.value.id);
         usersByEmail.set(op.value.email.toLowerCase(), op.value);
         return;
       }

@@ -42,6 +42,7 @@ import {
   ScanContentInputSchema,
   UpdateModerationReportStatusInputSchema,
 } from '@talentsphere/contracts';
+import { createAdminProposals } from './admin-proposals.js';
 import type { CoreOp, Storage, StoredUser } from './storage/index.js';
 
 export interface ModerationRouteDeps {
@@ -160,12 +161,8 @@ export function registerModerationRoutes(app: FastifyInstance, deps: ModerationR
   );
 
   // 3. Get reporter's own submitted reports
-  /** Pending permanent bans: report id → the admin who proposed it (BR-068). */
-  const pendingBanProposals = new Map<
-    string,
-    { userId: string; roles: string[]; proposedAt: number }
-  >();
-  const BAN_PROPOSAL_TTL_MS = 24 * 60 * 60 * 1000;
+  /** Pending permanent bans, by report id (BR-068). */
+  const banProposals = createAdminProposals({ usersById, accountAccess });
 
   /**
    * May this session appeal a decision on this report? The account it was
@@ -456,34 +453,15 @@ export function registerModerationRoutes(app: FastifyInstance, deps: ModerationR
               `Report with ID "${report.id}" has already reached terminal status "${report.status}".`
             );
           }
-          let proposal = pendingBanProposals.get(report.id);
-          // A proposal lapses after a day, or when its proposer is no longer an
-          // active platform admin; otherwise it would block every later ban on
-          // this report (review R2-7).
-          if (proposal) {
-            const proposer = usersById.get(proposal.userId);
-            // Every real session has an account; test-mode tokens may not, and
-            // then the roles recorded with the proposal stand.
-            const stillAdmin = proposer
-              ? accountAccess(proposer) === 'full' && isPlatformAdmin(proposer.roles)
-              : isPlatformAdmin(proposal.roles);
-            if (!stillAdmin || Date.now() - proposal.proposedAt > BAN_PROPOSAL_TTL_MS) {
-              pendingBanProposals.delete(report.id);
-              proposal = undefined;
-            }
-          }
-          if (!proposal || proposal.userId === session.userId) {
+          const first = banProposals.confirmedBy(report.id, session);
+          if (!first) {
             if (!isPlatformAdmin(session.roles)) {
               throw new DomainError(
                 'FORBIDDEN',
                 'Permanent account termination requires Platform Admin authority (BR-068).'
               );
             }
-            pendingBanProposals.set(report.id, {
-              userId: session.userId,
-              roles: session.roles,
-              proposedAt: Date.now(),
-            });
+            banProposals.propose(report.id, session);
             auditLogs.push({
               event: 'moderation.ban_proposed',
               actorId: session.userId,
@@ -496,8 +474,8 @@ export function registerModerationRoutes(app: FastifyInstance, deps: ModerationR
               message: 'Ban proposed. A second platform admin must confirm it.',
             });
           }
-          secondApproverId = proposal.userId;
-          secondApproverRoles = usersById.get(proposal.userId)?.roles ?? proposal.roles;
+          secondApproverId = first.userId;
+          secondApproverRoles = first.roles;
         }
 
         const resolved = resolveModerationReport({
@@ -539,7 +517,7 @@ export function registerModerationRoutes(app: FastifyInstance, deps: ModerationR
 
         await storage.moderation.saveReport(resolved);
         moderationReportsById.set(id, resolved);
-        pendingBanProposals.delete(id);
+        banProposals.clear(id);
 
         await dispatchJob({
           type: 'moderation.report_resolved',
