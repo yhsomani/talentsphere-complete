@@ -127,6 +127,7 @@ import {
   JobApplication,
   createJobPosting,
   transitionJobStatus,
+  closeOpenJobs,
   submitJobApplication,
   transitionApplicationState,
   applicationForCandidate,
@@ -3259,6 +3260,24 @@ export async function buildApp(
     });
   });
 
+  // Closes a company's open jobs. Another request may be writing one of them at
+  // this moment: a second admin leaving, or a recruiter pausing the job. That is
+  // no reason to fail an erasure, so the jobs are read again and closed then.
+  async function closeJobsOf(orgId: string, nowIso: string): Promise<void> {
+    for (let attempt = 1; ; attempt += 1) {
+      const closing = closeOpenJobs(jobsByOrgId.get(orgId) || [], nowIso);
+      if (closing.length === 0) return;
+      try {
+        return await persist(
+          ...closing.map(({ from, to }) => ({ kind: 'job' as const, value: to, base: from }))
+        );
+      } catch (err) {
+        if (!(err instanceof DomainError && err.code === 'CONFLICT') || attempt === 5) throw err;
+        await new Promise((resolve) => setTimeout(resolve, attempt * 50));
+      }
+    }
+  }
+
   // The irreversible part of account erasure (§31.4), shared by the person's own
   // "erase now" call and the scheduled sweep that carries out a request once
   // its 14-day cancel window has ended (ADR-024, ADR-044). The caller has
@@ -3374,6 +3393,21 @@ export async function buildApp(
       // cancelled while those ids are still known (best effort, idempotent).
       await cancelQueuedWorkHistoryEmails(erasedHistoryIds, erasedReferenceIds);
       await persist(...erasureOps);
+    }
+
+    // A company whose last active owner or admin is gone takes no more
+    // applications (ADR-024). This runs after the account is closed, so of two
+    // admins leaving at once the later one closes the jobs, and a resumed run
+    // does it again. Otherwise the jobs belong to the company and stay open.
+    for (const orgId of orgIdsWhere(user.id, 'manage_organization')) {
+      const stillRun = (orgMembershipsByOrgId.get(orgId) || []).some(
+        (m) =>
+          m.userId !== user.id &&
+          orgRoleAllows(m.role, 'manage_organization') &&
+          (usersById.get(m.userId)?.status || 'active') === 'active'
+      );
+      if (stillRun) continue;
+      await closeJobsOf(orgId, completedAt);
     }
     await storage.accountMetadata.erase(session.userId);
 
