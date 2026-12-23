@@ -362,7 +362,7 @@ const JobForm: React.FC<{
   return (
     <Modal isOpen onClose={close} busy={busy} dirty={dirty} title="Post a job" wide>
       <form onSubmit={submit} data-testid="job-form" noValidate>
-        <fieldset disabled={draftId !== null || unsure}>
+        <fieldset disabled={busy || draftId !== null || unsure}>
           <Input
             id="job-title"
             maxLength={150}

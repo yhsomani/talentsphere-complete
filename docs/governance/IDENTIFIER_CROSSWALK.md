@@ -42,7 +42,7 @@ Proposed blueprint numbers (`CAP-*`, `FEAT-*`, `BR-T*`, `INV-T*`, `ADR-T*`, `SM-
 | Series | Row IDs | Count |
 | --- | --- | ---: |
 | `SSOT GAP-*` | `GAP-001` through `GAP-038` | 38 |
-| `GAP_REGISTER GAP-*` | `GAP-001`–`GAP-014`, `GAP-020`–`GAP-030`, `GAP-040`–`GAP-046`, `GAP-050`–`GAP-055`, `GAP-060`–`GAP-067`, `GAP-070`–`GAP-072`, `GAP-080`–`GAP-085`, `GAP-090`–`GAP-091`, `GAP-100`–`GAP-104`, `GAP-110`–`GAP-113`, `GAP-200`–`GAP-336` | 203 |
+| `GAP_REGISTER GAP-*` | `GAP-001`–`GAP-014`, `GAP-020`–`GAP-030`, `GAP-040`–`GAP-046`, `GAP-050`–`GAP-055`, `GAP-060`–`GAP-067`, `GAP-070`–`GAP-072`, `GAP-080`–`GAP-085`, `GAP-090`–`GAP-091`, `GAP-100`–`GAP-104`, `GAP-110`–`GAP-113`, `GAP-200`–`GAP-337` | 204 |
 
 There are 25 exact numeric overlaps: `GAP-001` to `GAP-014` and `GAP-020` to `GAP-030`. The SSOT series is closed; its rows are in the [history copy](../history/consolidated-2026-12/SSOT_MOVED_SECTIONS.md#from-ssotmd-id-lists-2026-12-23). Only it has `GAP-015` to `GAP-019` and `GAP-031` to `GAP-038`. Outside SSOT, a bare `GAP-nnn` means the register; the SSOT series is written `SSOT GAP-nnn`.
 
@@ -63,7 +63,7 @@ A number without a row was never used or was withdrawn. It must not be used now.
 
 | Series | Numbers without a row |
 | --- | --- |
-| `GAP-*` (register, 001 to 336) | 133: 15–19, 31–39, 47–49, 56–59, 68–69, 73–79, 86–89, 92–99, 105–109, 114–199. The older series in SSOT uses 15–19 and 31–38 |
+| `GAP-*` (register, 001 to 337) | 133: 15–19, 31–39, 47–49, 56–59, 68–69, 73–79, 86–89, 92–99, 105–109, 114–199. The older series in SSOT uses 15–19 and 31–38 |
 | `C-*` | C-19 |
 | `CF-*` | CF-08, CF-09 |
 | `ADR-*` | ADR-014 |

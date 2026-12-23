@@ -104,6 +104,7 @@ test.describe('Posting a job when a reply is lost', () => {
     await page.route('**/api/v1/jobs', async (route) => {
       creates += 1;
       hidden = true;
+      await expect(page.getByTestId('job-title')).toBeDisabled();
       await loseReply(route);
     });
     await page.route('**/api/v1/organizations/*/jobs', async (route) => {

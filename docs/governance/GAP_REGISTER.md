@@ -6,16 +6,16 @@ What is wrong or missing today, found by comparing the code, the database and th
 
 | State | Gaps | Where |
 | --- | ---: | --- |
-| Open or waiting for the owner | 49 | Below |
+| Open or waiting for the owner | 50 | Below |
 | Partly fixed | 28 | Below; the row says what is left |
 | Accepted risk or by design | 6 | Below |
 | Fixed, with one step or decision left (GAP-054, GAP-209, GAP-221, GAP-225, GAP-239) | 5 | Below |
 | Closed | 115 | [CLOSED_WORK](../history/CLOSED_WORK.md#1-closed-gaps), rows unchanged |
 
-That is 203 gaps. `scripts/docs_governance.py` checks that every one is in exactly one of the two files.
+That is 204 gaps. `scripts/docs_governance.py` checks that every one is in exactly one of the two files.
 
 - **High and open:** GAP-020 (migrations need the runner's shim), GAP-021 (hosted database behind the repository), GAP-263 (repository ruleset, T-085), GAP-324 (two accounts in one browser). GAP-040, GAP-080 and GAP-101 are High and partly fixed. GAP-062 is High only when Stripe is on.
-- **Waiting for the owner (39):** GAP-020, GAP-021, GAP-022, GAP-023, GAP-025, GAP-027, GAP-104, GAP-214, GAP-216, GAP-233, GAP-237, GAP-261, GAP-263, GAP-264, GAP-267, GAP-271, GAP-273, GAP-291, GAP-298, GAP-305, GAP-306, GAP-308, GAP-309, GAP-311, GAP-315, GAP-317 and GAP-324 to GAP-336. The rest of GAP-280 also waits.
+- **Waiting for the owner (40):** GAP-020, GAP-021, GAP-022, GAP-023, GAP-025, GAP-027, GAP-104, GAP-214, GAP-216, GAP-233, GAP-237, GAP-261, GAP-263, GAP-264, GAP-267, GAP-271, GAP-273, GAP-291, GAP-298, GAP-305, GAP-306, GAP-308, GAP-309, GAP-311, GAP-315, GAP-317 and GAP-324 to GAP-337. The rest of GAP-280 also waits.
 - **Open, no owner step recorded (10):** GAP-041, GAP-045, GAP-051, GAP-055, GAP-062, GAP-113, GAP-215, GAP-310, GAP-314 and GAP-316.
 
 ## 1. How to read a gap
@@ -202,6 +202,7 @@ Found at `823420eb` by eight review passes over the first release. Every row was
 | GAP-334 | A platform admin can withdraw somebody's application. Nobody is told, and the candidate reads that they withdrew it. | `POST /api/v1/applications/:id/transition`. AC-F06-6 leaves withdrawing to the candidate; [BUSINESS_RULE_REGISTRY](../registries/BUSINESS_RULE_REGISTRY.md) says both that only the candidate withdraws and that an admin may make any move | A candidate loses an application without knowing | Low | OPEN, OWNER (R3). Proposed: refuse it | P-07 |
 | GAP-335 | A rejected candidate who later joins the hiring team can read why they were rejected. | `GET /api/v1/applications/:id` hides the reason from the applicant, but not once they are a member or a platform admin | BR-19 and AC-F06-5 say never | Low | OPEN, OWNER (R3). Proposed: always hide it on one's own application | P-08 |
 | GAP-336 | A job posted through the API with only one end of the salary range is saved without a salary, and the answer is a success. | `CreateJobInputSchema` in `packages/contracts/src/index.ts`; the form asks for both ends | An API client loses the salary without knowing | Low | OPEN, OWNER (public contract). Proposed: answer 400 | AUD3-8 |
+| GAP-337 | A job can be posted twice when the first request gets no answer and is still being saved at the moment of the retry. | `POST /api/v1/jobs` in `apps/api/src/job-routes.ts` takes no request id, unlike a role or a reference (`clientRequestId`). The Hiring page looks for the first job before it sends again (`createJob` in `HiringPage.tsx`), but cannot see one that is not saved yet (read in the code) | Two copies of one job; the extra one has to be closed by hand | Low | OPEN, OWNER (public contract). Proposed: an optional `clientRequestId`, as for work history | FE-A6, independent review |
 
 ## 3. Roadmap
 
