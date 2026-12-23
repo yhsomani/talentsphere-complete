@@ -132,6 +132,16 @@ export function createJobPosting(params: CreateJobParams): Job {
 }
 
 /**
+ * The company's open jobs, closed because nobody who runs the company is left
+ * to answer applicants (ADR-024). Drafts and finished jobs stay as they are.
+ */
+export function closeOpenJobs(jobs: readonly Job[], nowIso: string): { from: Job; to: Job }[] {
+  return jobs
+    .filter((job) => canTransitionJob(job.status, 'closed'))
+    .map((from) => ({ from, to: { ...from, status: 'closed', updatedAt: nowIso } }));
+}
+
+/**
  * Transitions job lifecycle status with role and ownership checks.
  */
 export function transitionJobStatus(

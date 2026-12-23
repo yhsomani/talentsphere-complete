@@ -127,6 +127,7 @@ import {
   JobApplication,
   createJobPosting,
   transitionJobStatus,
+  closeOpenJobs,
   submitJobApplication,
   transitionApplicationState,
   applicationForCandidate,
@@ -3374,6 +3375,26 @@ export async function buildApp(
       // cancelled while those ids are still known (best effort, idempotent).
       await cancelQueuedWorkHistoryEmails(erasedHistoryIds, erasedReferenceIds);
       await persist(...erasureOps);
+    }
+
+    // A company whose last active owner or admin is gone takes no more
+    // applications (ADR-024). This runs after the account is closed, so of two
+    // admins leaving at once the later one closes the jobs, and a resumed run
+    // does it again. Otherwise the jobs belong to the company and stay open.
+    for (const orgId of orgIdsWhere(user.id, 'manage_organization')) {
+      const stillRun = (orgMembershipsByOrgId.get(orgId) || []).some(
+        (m) =>
+          m.userId !== user.id &&
+          orgRoleAllows(m.role, 'manage_organization') &&
+          (usersById.get(m.userId)?.status || 'active') === 'active'
+      );
+      if (stillRun) continue;
+      const closing = closeOpenJobs(jobsByOrgId.get(orgId) || [], completedAt);
+      if (closing.length > 0) {
+        await persist(
+          ...closing.map(({ from, to }) => ({ kind: 'job' as const, value: to, base: from }))
+        );
+      }
     }
     await storage.accountMetadata.erase(session.userId);
 

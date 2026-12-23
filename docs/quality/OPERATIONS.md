@@ -159,6 +159,8 @@ In a deployed system only a platform admin can create a company, and only part o
 
 **When someone leaves the company,** remove them the same day: `GET /api/v1/organizations/:id/members` lists the members with their IDs, and `DELETE /api/v1/organizations/:id/members/:userId` ends the access at once. `PATCH` on the same address with a `role` changes what they may do. An owner or admin of the company can do this too, but no page offers it yet. The person keeps their own account, and the conversations they took part in.
 
+**When the last owner or admin of a company deletes their account,** its published and paused jobs close by themselves. The company and its other members stay. A platform admin can add a new admin with `POST /api/v1/organizations/:id/members`.
+
 ### Not written
 
 Row-level security failure, storage failure, a stuck queue beyond email, payments, AI provider and assessment integrity. The last three belong to features outside the first release.

@@ -159,7 +159,26 @@ describe('Organization roles persistence', () => {
     app = await boot();
     tokens = { dana: await login('dana') };
     expect((await job(tokens.dana, orgA)).status).toBe(403);
-    expect((await job(tokens.dana, orgB)).status).toBe(201);
+    const open = await job(tokens.dana, orgB);
+    expect(open.status).toBe(201);
+    const openUrl = `/api/v1/jobs/${open.data.job.id}`;
+    expect(
+      (await call(app, 'PATCH', `${openUrl}/status`, tokens.dana, { status: 'published' })).status
+    ).toBe(200);
+
+    // GAP-313: the last owner deletes their account, and the closed job stays closed.
+    const erased = await call(
+      app,
+      'POST',
+      '/api/v1/settings/erasure/execute',
+      await login('ownerB'),
+      { currentPassword: password }
+    );
+    expect(erased.status).toBe(200);
+    await app.close();
+    app = await boot();
+    const after = await call(app, 'GET', openUrl, await login('dana'));
+    expect(after.data.job.status).toBe('closed');
 
     const db = new pg.Client({ connectionString: databaseUrl });
     await db.connect();

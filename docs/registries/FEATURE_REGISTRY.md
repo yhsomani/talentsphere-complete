@@ -375,6 +375,7 @@ What each `GA` feature of [PRD §8](../product/PRD.md#approved-first-release-202
 | AC-F15-5 | An erasure request made through the API can be cancelled for 14 days and is carried out after that. No screen offers it |
 | AC-F15-6 | Published legal text describes these rights and names an address where a test mail gets an answer from a person (T-002) |
 | AC-F15-7 | A person can set who can message them, and the choice survives a reload |
+| AC-F15-8 | When the last active owner or admin of a company deletes their account, its published and paused jobs close. While another one remains, the jobs stay open |
 
 | ID | F-21 Error recovery, with "Go to page" (part of F-20) |
 | --- | --- |

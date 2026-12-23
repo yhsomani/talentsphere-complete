@@ -270,7 +270,8 @@ On 2026-11-26 the owner delegated every open decision in this repository to Clau
 - **Decision:** the second option:
   - The cancel window is 14 days from the request.
   - Erasure must be completed within 30 days of the request.
-- **Recruiter-owned data:** on erasure, the person's jobs are closed and their personal identifiers removed. An organization they belong to stays if another admin exists; otherwise it is archived.
+- **Recruiter-owned data (amended 2026-12-23, owner approved, GAP-313):** a job belongs to the company, not to the person. When an account is erased and no other active owner or admin of the company remains, the company's published and paused jobs are closed. When one remains, nothing about the jobs changes. The company record stays in both cases.
+  - The first text closed "the person's jobs" and archived the company. A job does not record who posted it, and a company has no archived state, so it could not be built.
 - **Execution:** the request stays at "request, status and cancel" until a scheduled executor is observed running. No automatic expiry is claimed before then.
 - **Built:** `GDPR_GRACE_PERIOD_DAYS` = 14 and `ERASURE_COMPLETION_DAYS` = 30 in `packages/domain/src/settings.ts`; the request route returns `completeBy`. The Profile "Delete account" dialog still erases at once (with the current password, SSOT-AMD-01); that is the person's own choice and needs no window.
 - **Legal pages:** stay marked as drafts.

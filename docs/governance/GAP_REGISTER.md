@@ -6,16 +6,16 @@ What is wrong or missing today, found by comparing the code, the database and th
 
 | State | Gaps | Where |
 | --- | ---: | --- |
-| Open or waiting for the owner | 43 | Below |
+| Open or waiting for the owner | 42 | Below |
 | Partly fixed | 28 | Below; the row says what is left |
 | Accepted risk or by design | 6 | Below |
 | Fixed, with one step or decision left (GAP-054, GAP-209, GAP-221, GAP-225, GAP-239) | 5 | Below |
-| Closed | 105 | [CLOSED_WORK](../history/CLOSED_WORK.md#1-closed-gaps), rows unchanged |
+| Closed | 106 | [CLOSED_WORK](../history/CLOSED_WORK.md#1-closed-gaps), rows unchanged |
 
 That is 187 gaps. `scripts/docs_governance.py` checks that every one is in exactly one of the two files.
 
 - **High and open:** GAP-020 (migrations need the runner's shim), GAP-021 (hosted database behind the repository), GAP-263 (repository ruleset, T-085), GAP-304 (erased accounts return after a restore). GAP-040, GAP-080 and GAP-101 are High and partly fixed. GAP-062 is High only when Stripe is on.
-- **Waiting for the owner (29):** GAP-020, GAP-021, GAP-022, GAP-023, GAP-025, GAP-027, GAP-104, GAP-214, GAP-216, GAP-233, GAP-237, GAP-261, GAP-263, GAP-264, GAP-267, GAP-271, GAP-273, GAP-291, GAP-298, GAP-304 to GAP-306, GAP-308, GAP-309, GAP-311, GAP-313, GAP-315, GAP-317 and GAP-320. The rest of GAP-280 also waits.
+- **Waiting for the owner (28):** GAP-020, GAP-021, GAP-022, GAP-023, GAP-025, GAP-027, GAP-104, GAP-214, GAP-216, GAP-233, GAP-237, GAP-261, GAP-263, GAP-264, GAP-267, GAP-271, GAP-273, GAP-291, GAP-298, GAP-304 to GAP-306, GAP-308, GAP-309, GAP-311, GAP-315, GAP-317 and GAP-320. The rest of GAP-280 also waits.
 - **Open, no owner step recorded (14):** GAP-041, GAP-045, GAP-051, GAP-055, GAP-062, GAP-113, GAP-215, GAP-307, GAP-310, GAP-312, GAP-314, GAP-316, GAP-318 and GAP-319.
 
 ## 1. How to read a gap
@@ -181,7 +181,6 @@ Found while the documents were compared with the code at `d26e015c` and `f53c57d
 | GAP-310 | Some states exist in the types although no code sets them: `expired` for an application, evidence, an enrolment and a certificate; `declined` and `flagged` for a reference. | `ApplicationState` and `EvidenceStatus` in `packages/domain/src/core.ts`; `EnrollmentStatus` and `CertificateStatus` in `lms.ts`; `work-history-graph.ts` | Rules and screens describe states that cannot occur | Low | OPEN | CA-12 in `COUNCIL_AUDIT_2026-12-01.md` |
 | GAP-311 | Seven rules in the registry have no code: BR-045, BR-057, BR-058, BR-059, BR-069, BR-070 and BR-071 (rejection email, automatic closing, archiving, expiry and escalation). BR-059 would also let a user's report expire after 7 days without a decision. | [BUSINESS_RULE_REGISTRY](../registries/BUSINESS_RULE_REGISTRY.md); no match in `apps` or `packages` | The rules read as if they were in force | Low | OPEN, OWNER (product rules) | Documentation review |
 | GAP-312 | An interview saved without a link gets an invented address at `meet.talentsphere.io`. | `packages/domain/src/technical-interview.ts` (`meetingUrl`) | A candidate would receive a dead link. The feature is parked when deployed | Low | OPEN. Fix before interviews are released | Documentation review |
-| GAP-313 | Deleting a recruiter's account does not close their jobs, and does not archive a company that has no other admin. [ADR-024](../engineering/DECISIONS.md#adr-024--erasure-clocks-and-legal-text-issue-45-ssot-dor-017) requires both. | `eraseAccount` in `apps/api/src/server.ts` has no job or organization step. Run: the only owner of a company was erased, the job stayed `published` and a new application was accepted | People apply to a job that nobody can answer | Medium | OPEN, OWNER (R3). The decision cannot be built as written: a job does not record who posted it, and an organization has no archived state. Proposed: when no other admin remains, close all the company's jobs; when one remains, leave the jobs to the company, and amend ADR-024. Related: GAP-303 and `org_memberships` in GAP-233 | Documentation review |
 | GAP-314 | The hash of a work-email code has no server key: it is SHA-256 of the record id and a six-digit code. | `codeHash` in `apps/api/src/work-history-routes.ts` | Someone who can read the database can try every code. The code lives 15 minutes and allows 5 wrong attempts, and the queued email job holds the code as well | Low | OPEN | SEC-01 in `REPOSITORY_STATE_2026-10.md` |
 | GAP-315 | Nothing asks for a person's age. SSOT §9.1 (F-01) and BR-128 assume users are 16 or older. | No match for a birth date or an age check in `apps` or `packages` | The product cannot apply a rule about minors | Medium | OPEN, OWNER (legal, T-002) | Documentation review |
 | GAP-316 | The deployed API and worker images contain the development dependencies. | `deploy/oracle/Dockerfile` installs everything and copies the whole build folder | Larger images, and more packages than production needs | Low | OPEN | BL-018 in `REPOSITORY_STATE_2026-10.md` |
