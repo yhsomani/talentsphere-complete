@@ -464,7 +464,7 @@ No numeric threshold is approved. "Signal" says what to measure, not a target. R
 | No outbox | `dispatchJob`, `runFollowUp` | A crash or a failed enqueue after commit loses the event | `background job dispatch failed` or `its follow-up failed` in the API log | Write the job in the business transaction. Any job a user depends on should do this first |
 | Database pool uses the driver default size and sets no statement timeout | `storage/index.ts` | A slow query can hold a connection without limit | Pool wait time, long queries | Set an explicit size and timeout (R2 change) |
 | Hourly sweep runs inside the API | `server.ts`, `runDueErasures` | No API, no erasures | Requests still open a day after their window | Move to the worker once reads are in SQL |
-| `server.ts` is 4,933 lines with 42 of the 300 route registrations | `apps/api/src/server.ts` | Slower review; merge conflicts | None needed; ADR-022 already directs the split | Continue one route module per pull request |
+| `server.ts` is 4,931 lines with 42 of the 300 route registrations | `apps/api/src/server.ts` | Slower review; merge conflicts | None needed; ADR-022 already directs the split | Continue one route module per pull request |
 | No metrics or tracing backend | GAP-091 | The signals above must be read by hand from SQL, logs and the host | Before the first production users | OPERATIONS §2 owns the choice |
 
 ## 25. ARCHITECTURAL INVARIANTS

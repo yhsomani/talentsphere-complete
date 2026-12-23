@@ -1235,6 +1235,10 @@ export async function buildApp(
         );
       }
       await refuseBreachedPassword(req, input.newPassword, 'newPassword');
+      const passwordHash = await hashPassword(input.newPassword);
+      // A reset link sent before the change stops working. That comes first, so
+      // an error always means that the old password still applies (GAP-322).
+      await storage.passwordResets.invalidateUser(user.id, new Date().toISOString());
       // Tokens record issuedAt in whole seconds, so the cut-off is the start
       // of the NEXT second: every token issued up to now — including one
       // issued earlier in this same second — is refused, and the token
@@ -1243,21 +1247,11 @@ export async function buildApp(
       const cutoff = new Date(cutoffMs).toISOString();
       // The change and its audit row commit together (GAP-005, as GAP-006).
       await persist(
-        {
-          kind: 'user',
-          base: user,
-          value: {
-            ...user,
-            passwordHash: await hashPassword(input.newPassword),
-            sessionsValidAfter: cutoff,
-          },
-        },
+        { kind: 'user', base: user, value: { ...user, passwordHash, sessionsValidAfter: cutoff } },
         { kind: 'adminAudit', value: accountSecurityAudit('auth.password_changed', user.id) }
       );
-      // Guesses against the old password no longer count against the account,
-      // and a reset link sent before the change no longer works.
+      // Guesses against the old password no longer count against the account.
       loginFailuresByEmail.delete(user.email.toLowerCase());
-      await storage.passwordResets.invalidateUser(user.id, new Date().toISOString());
       const token = createSessionToken(user.id, user.email, user.roles, undefined, cutoffMs);
       reply.header('set-cookie', sessionCookie(token, secureCookie));
       return reply.status(200).send({
@@ -1368,20 +1362,15 @@ export async function buildApp(
           { field: 'token' }
         );
       }
+      const passwordHash = await hashPassword(input.newPassword);
+      // The other unused links end first, as in a password change (GAP-322).
+      await storage.passwordResets.invalidateUser(user.id, new Date().toISOString());
       const cutoffMs = (Math.floor(Date.now() / 1000) + 1) * 1000;
+      const sessionsValidAfter = new Date(cutoffMs).toISOString();
       await persist(
-        {
-          kind: 'user',
-          base: user,
-          value: {
-            ...user,
-            passwordHash: await hashPassword(input.newPassword),
-            sessionsValidAfter: new Date(cutoffMs).toISOString(),
-          },
-        },
+        { kind: 'user', base: user, value: { ...user, passwordHash, sessionsValidAfter } },
         { kind: 'adminAudit', value: accountSecurityAudit('auth.password_reset', user.id) }
       );
-      await storage.passwordResets.invalidateUser(user.id, new Date().toISOString());
       loginFailuresByEmail.delete(user.email.toLowerCase());
       reply.header('set-cookie', clearedSessionCookie(secureCookie));
       return reply.status(200).send({
