@@ -177,6 +177,8 @@ describe('Technical interview persistence', () => {
     );
     expect(seen.status).toBe(200);
     expect(seen.data.assessment.status).toBe('scheduled');
+    // No link was given, and none is made up (GAP-312).
+    expect(seen.data.assessment.meetingUrl).toBeUndefined();
     // BR-173: hidden test cases stay stripped for the candidate after a restart.
     expect(seen.data.questions[0].testCases).toHaveLength(1);
   });

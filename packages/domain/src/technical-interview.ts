@@ -41,7 +41,8 @@ export interface InterviewAssessment {
   scheduledAt: string;
   durationMinutes: number;
   status: InterviewAssessmentStatus;
-  meetingUrl: string;
+  /** Where to meet; missing when nobody gave a link. */
+  meetingUrl?: string;
   questionIds: string[];
   candidateJoinedAt?: string;
   interviewerJoinedAt?: string;
@@ -213,7 +214,6 @@ export function scheduleInterviewAssessment(
   }
 
   const id = params.id || crypto.randomUUID();
-  const meetingUrl = params.meetingUrl || `https://meet.talentsphere.io/session/${id}`;
   const now = new Date().toISOString();
 
   return {
@@ -226,7 +226,7 @@ export function scheduleInterviewAssessment(
     scheduledAt: scheduledDate.toISOString(),
     durationMinutes: duration,
     status: 'scheduled',
-    meetingUrl,
+    meetingUrl: params.meetingUrl,
     questionIds: params.questionIds || [],
     recordingConsentCandidate: false,
     recordingConsentInterviewer: false,
