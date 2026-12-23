@@ -587,6 +587,29 @@ describe('Verified Work History Network & References Domain (F-162, F-94, F-84)'
       expect(graphVerifiedOnly.nodes.some((n) => n.label === 'Stripe')).toBe(false);
       expect(graphVerifiedOnly.nodes.some((n) => n.label === 'Acme Technologies')).toBe(true);
     });
+
+    it('keeps employers and skills apart when their names are not in Latin letters', () => {
+      const role = (companyName: string, skill: string) =>
+        createWorkHistory({
+          candidateId: 'cand_1',
+          companyName,
+          title: 'Engineer',
+          startDate: '2020-01-01',
+          endDate: '2021-01-01',
+          skills: [skill],
+        });
+      const graph = buildWorkHistoryGraph({
+        candidateId: 'cand_1',
+        candidateName: 'Asha Rao',
+        workHistories: [role('टाटा', '数据'), role('काका', '分析')],
+        references: [],
+        includeUnverified: true,
+      });
+      const labels = (type: string) =>
+        graph.nodes.filter((n) => n.type === type).map((n) => n.label);
+      expect(labels('company')).toEqual(['टाटा', 'काका']);
+      expect(labels('skill')).toEqual(['数据', '分析']);
+    });
   });
 
   describe('One mailbox cannot supply every reference (C-17)', () => {

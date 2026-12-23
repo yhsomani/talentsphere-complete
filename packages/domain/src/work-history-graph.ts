@@ -796,6 +796,9 @@ export const REDACTED_RATING_MIN_REFERENCES = 3;
 const isShownRole = (wh: VerifiedWorkHistory) =>
   wh.verificationStatus === 'verified' || wh.badgeTier !== 'none';
 
+/** A name as part of a node id. Letters of every script count, so two names stay two nodes. */
+const nodeKey = (name: string) => name.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu, '_');
+
 /**
  * Constructs the multi-entity work history network & graph representation (F-162).
  *
@@ -843,7 +846,7 @@ export function buildWorkHistoryGraph(params: BuildWorkHistoryGraphParams): Work
       totalTrustScoreSum += wh.verificationScore;
     }
 
-    const companyNodeId = `company_${wh.companyId || wh.companyName.toLowerCase().replace(/[^a-z0-9]/g, '_')}`;
+    const companyNodeId = `company_${wh.companyId || nodeKey(wh.companyName)}`;
     if (!existingNodeIds.has(companyNodeId)) {
       nodes.push({
         id: companyNodeId,
@@ -872,7 +875,7 @@ export function buildWorkHistoryGraph(params: BuildWorkHistoryGraphParams): Work
 
     // Add attached skills
     for (const skill of wh.skills) {
-      const skillNodeId = `skill_${skill.toLowerCase().replace(/[^a-z0-9]/g, '_')}`;
+      const skillNodeId = `skill_${nodeKey(skill)}`;
       if (!existingNodeIds.has(skillNodeId)) {
         nodes.push({
           id: skillNodeId,
@@ -958,7 +961,7 @@ export function buildWorkHistoryGraph(params: BuildWorkHistoryGraphParams): Work
 
       // Endorsed skills from reference
       for (const skill of ref.endorsedSkills) {
-        const skillNodeId = `skill_${skill.toLowerCase().replace(/[^a-z0-9]/g, '_')}`;
+        const skillNodeId = `skill_${nodeKey(skill)}`;
         if (!existingNodeIds.has(skillNodeId)) {
           nodes.push({
             id: skillNodeId,
