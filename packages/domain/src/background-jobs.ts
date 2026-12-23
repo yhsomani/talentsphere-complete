@@ -52,6 +52,8 @@ export interface FailOutcome {
   error: string;
   maxAttempts: number;
   backoffMs: number;
+  /** Longest wait between two attempts; `DEFAULT_MAX_BACKOFF_MS` when omitted. */
+  maxBackoffMs?: number;
   /** Attempt count of the claimed record — the backoff exponent. */
   attempts: number;
   /**
@@ -107,15 +109,19 @@ export interface JobStore {
   purgeOlderThan(cutoffIso: string): Promise<number>;
 }
 
+/** Longest wait between two attempts, unless the job's own policy says otherwise. */
+export const DEFAULT_MAX_BACKOFF_MS = 30_000;
+
 /** §27.4 retry brain shared by the in-memory engine and the durable store. */
 export function computeBackoffMs(
   baseMs: number,
   attempts: number,
-  random: () => number = Math.random
+  random: () => number = Math.random,
+  maxMs: number = DEFAULT_MAX_BACKOFF_MS
 ): number {
   if (baseMs <= 0) return 0;
   const exponential = baseMs * 2 ** Math.max(0, attempts - 1);
-  const capped = Math.min(exponential, 30_000);
+  const capped = Math.min(exponential, maxMs);
   // ±20% jitter so a poison batch does not retry in lockstep.
   return Math.round(capped * (0.8 + 0.4 * random()));
 }
@@ -132,13 +138,14 @@ export function decideFailure(params: {
   attempts: number;
   maxAttempts: number;
   backoffMs: number;
+  maxBackoffMs?: number;
 }): { nextStatus: 'queued' | 'failed' | 'dead'; delayMs: number } {
   if (params.disposition === 'permanent') return { nextStatus: 'failed', delayMs: 0 };
   if (params.disposition === 'dead') return { nextStatus: 'dead', delayMs: 0 };
   if (params.attempts >= params.maxAttempts) return { nextStatus: 'dead', delayMs: 0 };
   return {
     nextStatus: 'queued',
-    delayMs: computeBackoffMs(params.backoffMs, params.attempts),
+    delayMs: computeBackoffMs(params.backoffMs, params.attempts, Math.random, params.maxBackoffMs),
   };
 }
 
@@ -370,6 +377,7 @@ export class MemoryJobStore implements JobStore {
       attempts: outcome.attempts,
       maxAttempts: outcome.maxAttempts,
       backoffMs: outcome.backoffMs,
+      maxBackoffMs: outcome.maxBackoffMs,
     });
     job.lastError = truncateError(outcome.error);
     job.lockExpiresAt = null;
@@ -586,6 +594,7 @@ export function createPgJobStore(query: PgQueryFn): JobStore {
         attempts: outcome.attempts,
         maxAttempts: outcome.maxAttempts,
         backoffMs: outcome.backoffMs,
+        maxBackoffMs: outcome.maxBackoffMs,
       });
       const result = await query(
         `UPDATE public.background_jobs

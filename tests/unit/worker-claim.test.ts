@@ -434,6 +434,54 @@ describe('Claim cycle: attempts fencing against stale workers', () => {
   });
 });
 
+describe('Claim cycle: a success the store does not take', () => {
+  /** A store whose first `failures` success transitions fail, as in a database blip. */
+  function blippingStore(failures: number) {
+    const store = new MemoryJobStore();
+    const complete = store.complete.bind(store);
+    let left = failures;
+    store.complete = async (id, attempts) => {
+      if (left-- > 0) throw new Error('Connection terminated unexpectedly');
+      return complete(id, attempts);
+    };
+    return store;
+  }
+
+  it('records the success again instead of running the handler twice', async () => {
+    const store = blippingStore(2);
+    await store.enqueue({ kind: 'mail.job', payload: { token: 't' } });
+    let sends = 0;
+    const cycle = () =>
+      runClaimCycle({
+        store,
+        handlers: handlers({
+          'mail.job': async () => {
+            sends += 1;
+          },
+        }),
+        backoffMs: 0,
+        ackRetryDelaysMs: [1, 1],
+      });
+
+    expect(await cycle()).toMatchObject({ succeeded: 1, retried: 0, unacknowledged: 0 });
+    expect(await cycle()).toMatchObject({ claimed: 0 });
+    expect(sends).toBe(1);
+    expect((await store.list())[0]).toMatchObject({ status: 'succeeded', payload: {} });
+  });
+
+  it('leaves the job to its lease when the store stays down, and never marks it failed', async () => {
+    const store = blippingStore(5);
+    await store.enqueue({ kind: 'mail.job', payload: {} });
+    const result = await runClaimCycle({
+      store,
+      handlers: handlers({ 'mail.job': async () => undefined }),
+      ackRetryDelaysMs: [1, 1],
+    });
+    expect(result).toMatchObject({ succeeded: 0, retried: 0, dead: 0, unacknowledged: 1 });
+    expect((await store.list())[0]).toMatchObject({ status: 'running', lastError: null });
+  });
+});
+
 describe('Handler timeout invariant (K-21)', () => {
   it('the email provider timeout is below the handler timeout, so a timed-out job is no longer sending', async () => {
     const { DEFAULT_HANDLER_TIMEOUT_MS } = await import('../../apps/worker/src/claim.js');

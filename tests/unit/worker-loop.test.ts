@@ -13,6 +13,7 @@ const result = (claimed: number): ClaimCycleResult => ({
   dead: 0,
   superseded: 0,
   lapsed: 0,
+  unacknowledged: 0,
 });
 
 describe('Worker loop stops gracefully (C-08)', () => {
