@@ -55,6 +55,13 @@ interface Column {
 const PERSON_NAME =
   /(^|_)(user_id|owner_id|candidate_id|actor_id|sender_id|recipient_id|reviewer_id|referee_id|endorser_id|requester_id|created_by|updated_by|verified_by|revoked_by|reviewed_by|resolved_by)$|_user_id$/;
 
+/**
+ * Tables whose person column holds the profile id although no foreign key says
+ * so. Seeding them with the account id makes a row that erasure cannot find,
+ * and the table then looks kept when it is not (GAP-233).
+ */
+const KEYED_BY_PROFILE = new Set(['skill_freshness', 'skill_freshness_history']);
+
 interface Key {
   column: string;
   kind: 'user' | 'profile';
@@ -232,7 +239,10 @@ describe('Account erasure removes the person from every user-keyed table it can 
         else if (c.data_type === 'uuid' && ref === 'profiles')
           keys.push({ column: c.column_name, kind: 'profile' });
         else if (!ref && PERSON_NAME.test(c.column_name))
-          keys.push({ column: c.column_name, kind: 'user' });
+          keys.push({
+            column: c.column_name,
+            kind: KEYED_BY_PROFILE.has(table) ? 'profile' : 'user',
+          });
       }
       if (keys.length) keysByTable.set(table, keys);
     }

@@ -36,7 +36,7 @@ Run this as the first drill on a spare VM, timing each step, and then once a qua
 6. **DNS.** Point `SITE_DOMAIN` at the new IP; Caddy fetches a new certificate.
 7. **Tell people.** Anything written after the dump (up to 24 hours, the RPO) is lost; post that in the status channel.
 
-What a restore brings back: accounts, the career loop, every durable store, the queue and uploaded files. What it does not: in-memory modules (parked when deployed, ADR-042) and sessions revoked after the dump. An erasure carried out after the dump comes back as a request still `grace_period` or `processing`; the hourly sweep carries it out again (ADR-044).
+What a restore brings back: accounts, the career loop, every durable store, the queue and uploaded files. What it does not: in-memory modules (parked when deployed, ADR-042) and sessions revoked after the dump. An account erased after the dump comes back with its data. The hourly sweep (ADR-044) erases it again only if the erasure request was already open when the dump was made. An account that was deleted at once from the Profile page, or requested after the dump, stays restored, and nothing reports it (GAP-304). Until that gap is closed, do not reopen a restored system to people before you have erased those accounts again by hand, from a list kept outside the database.
 
 | Date       | Backup file | Time to restore | Result | By  |
 | ---------- | ----------- | --------------- | ------ | --- |

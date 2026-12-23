@@ -164,11 +164,7 @@ export const ERASURE_LEDGER: Record<string, ErasureEntry> = {
     state: 'unverified',
     note: 'Not seeded: the generic row is refused by a check constraint; not exercised.',
   },
-  skill_freshness_history: {
-    state: 'retained',
-    decided: false,
-    note: 'Observed kept: freshness scores and dates keyed to the person. No decision recorded; owner to confirm (R-09b).',
-  },
+  skill_freshness_history: { state: 'erased' },
   skill_signals: { state: 'erased' },
   stripe_customers: { state: 'erased' },
   subscriptions: {
