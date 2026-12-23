@@ -67,6 +67,7 @@ import { registerEmployerReputationRoutes } from './employer-reputation-routes.j
 import { registerInstructorReputationRoutes } from './instructor-reputation-routes.js';
 import { registerReputationRoutes } from './reputation-routes.js';
 import { registerApplicationFeedbackRoutes } from './application-feedback-routes.js';
+import { createTurns } from './in-turn.js';
 import { registerInterviewRoutes } from './interview-routes.js';
 import { registerJobTemplateRoutes } from './job-template-routes.js';
 import { registerAiRoutes } from './ai-routes.js';
@@ -2523,32 +2524,37 @@ export async function buildApp(
   });
 
   // 2. Update user settings
+  const settingsTurn = createTurns();
   app.patch('/api/v1/settings', async (req: FastifyRequest, reply: FastifyReply) => {
     const session = extractUser(req);
     const input = UpdateUserSettingsInputSchema.parse(req.body);
 
-    const current = await accountSettings(session.userId);
-    const updated = updateUserSettings(current, input);
-    if (storage.mode === 'pg' && updated.byoAiKey && !env.BYO_AI_KEY_ENCRYPTION_KEY) {
-      throw new DomainError(
-        'SERVICE_UNAVAILABLE',
-        'Saving a BYO AI key requires encrypted secret storage configuration.'
-      );
-    }
-
-    // If profile visibility was changed, synchronize with profile entity
-    if (input.profileVisibility) {
-      const profile = profilesByUserId.get(session.userId);
-      if (profile) {
-        await persist({
-          kind: 'profile',
-          value: { ...profile, privacy: input.profileVisibility, updatedAt: updated.updatedAt },
-        });
+    // In turn: a save writes the whole record.
+    const updated = await settingsTurn(session.userId, async () => {
+      const current = await accountSettings(session.userId);
+      const next = updateUserSettings(current, input);
+      if (storage.mode === 'pg' && next.byoAiKey && !env.BYO_AI_KEY_ENCRYPTION_KEY) {
+        throw new DomainError(
+          'SERVICE_UNAVAILABLE',
+          'Saving a BYO AI key requires encrypted secret storage configuration.'
+        );
       }
-    }
 
-    await storage.accountMetadata.saveSettings(updated);
-    userSettingsByUserId.set(session.userId, updated);
+      // If profile visibility was changed, synchronize with profile entity
+      if (input.profileVisibility) {
+        const profile = profilesByUserId.get(session.userId);
+        if (profile) {
+          await persist({
+            kind: 'profile',
+            value: { ...profile, privacy: input.profileVisibility, updatedAt: next.updatedAt },
+          });
+        }
+      }
+
+      await storage.accountMetadata.saveSettings(next);
+      userSettingsByUserId.set(session.userId, next);
+      return next;
+    });
 
     await dispatchJob({
       type: 'user.settings.updated',
