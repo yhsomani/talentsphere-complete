@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, afterEach, vi } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import { buildApp } from '../../apps/api/src/server.js';
 import { MemoryPasswordResetStore } from '../../apps/api/src/storage/password-reset-store.js';
@@ -164,5 +164,75 @@ describe('Password reset without email delivery (deployed)', () => {
     expect(known.statusCode).toBe(202);
     expect(known.body).toBe(unknown.body);
     expect(created).not.toHaveBeenCalled();
+  });
+});
+
+// GAP-322: an error means that nothing changed. Before, the new password was
+// saved first, so a failure to end the unused links answered 500 while the new
+// password already applied.
+describe('A new password when the unused reset links cannot be ended', () => {
+  let app: FastifyInstance;
+  let token: string;
+  const email = 'links.fail@example.com';
+  const oldPassword = 'Password123!Secure';
+  const newPassword = 'BrandNewPassword1';
+
+  const post = (path: string, payload: object, bearer?: string) =>
+    app.inject({
+      method: 'POST',
+      url: `/api/v1/auth/${path}`,
+      headers: bearer ? { authorization: `Bearer ${bearer}` } : {},
+      payload,
+    });
+  const signIn = async (password: string) => (await post('login', { email, password })).statusCode;
+
+  beforeAll(async () => {
+    app = await buildApp({ NODE_ENV: 'test', PORT: '0', LOG_LEVEL: 'fatal' });
+    const res = await post('register', {
+      email,
+      password: oldPassword,
+      fullName: 'Links Fail',
+      role: 'candidate',
+    });
+    expect(res.statusCode).toBe(201);
+    token = JSON.parse(res.body).token;
+  });
+  afterEach(() => vi.restoreAllMocks());
+  afterAll(() => app.close());
+
+  const failOnce = () =>
+    vi
+      .spyOn(MemoryPasswordResetStore.prototype, 'invalidateUser')
+      .mockRejectedValueOnce(new Error('database gone'));
+
+  it('keeps the old password and the session after a failed change, and a second try works', async () => {
+    failOnce();
+    const change = { currentPassword: oldPassword, newPassword };
+
+    const failed = await post('password', change, token);
+
+    expect(failed.statusCode).toBe(500);
+    expect(await signIn(newPassword)).toBe(401);
+    expect(await signIn(oldPassword)).toBe(200);
+    expect((await post('password', change, token)).statusCode).toBe(200);
+    expect(await signIn(newPassword)).toBe(200);
+  });
+
+  it('keeps the password after a failed reset', async () => {
+    await post('password-reset/request', { email });
+    const jobs = JSON.parse(
+      (await app.inject({ method: 'GET', url: '/api/v1/internal/worker-jobs' })).body
+    ).jobs as { type: string; payload: Record<string, string> }[];
+    const link = jobs.filter((job) => job.type === 'auth.password_reset_requested').at(-1)!;
+    failOnce();
+
+    const failed = await post('password-reset/confirm', {
+      token: link.payload.token,
+      newPassword: 'ThirdPassword33',
+    });
+
+    expect(failed.statusCode).toBe(500);
+    expect(await signIn('ThirdPassword33')).toBe(401);
+    expect(await signIn(newPassword)).toBe(200);
   });
 });
