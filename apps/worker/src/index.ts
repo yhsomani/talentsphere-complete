@@ -3,6 +3,7 @@ import { createLogger } from '@talentsphere/observability';
 import {
   createPgJobStore,
   DISPATCH_EVENT_KINDS,
+  limitStatementTime,
   LOG_REDACT_PATHS,
   type JobStore,
 } from '@talentsphere/domain';
@@ -152,6 +153,7 @@ function resolveStore(): {
   }
   const pool = new pg.Pool({
     connectionString: process.env.DATABASE_URL,
+    onConnect: limitStatementTime,
     connectionTimeoutMillis: 5000,
     idleTimeoutMillis: 30_000,
     // Same transport settings as the API pool (K-10): detect silent drops.

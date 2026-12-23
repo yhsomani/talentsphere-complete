@@ -428,6 +428,21 @@ function mapRow(row: Record<string, unknown>): BackgroundJobRecord {
   };
 }
 
+/** Longest time that one statement of the API or the worker may take. */
+export const STATEMENT_TIMEOUT_MS = 30_000;
+
+/**
+ * `onConnect` of both database pools: the server ends a statement that takes
+ * too long, so a stuck one cannot hold a connection, and the requests that wait
+ * for it, without limit. A command and not a start-up option, because a
+ * connection pooler may not pass such an option on.
+ */
+export async function limitStatementTime(client: {
+  query(sql: string): Promise<unknown>;
+}): Promise<void> {
+  await client.query(`SET statement_timeout = ${STATEMENT_TIMEOUT_MS}`);
+}
+
 /**
  * Durable store over the §27.4 background_jobs table (migration 00042).
  * Claiming uses FOR UPDATE SKIP LOCKED + lock_expires_at leases, so a worker
