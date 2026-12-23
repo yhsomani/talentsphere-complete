@@ -13,7 +13,6 @@ import {
   Button,
   DateIcon,
   Meta,
-  ButtonLink,
   Check,
   Claim,
   Empty,
@@ -703,16 +702,11 @@ export const EvidencePage: React.FC = () => {
   return (
     <Page
       title="Work history"
-      lead="Each role starts as a claim. Confirm a work email (for employers registered here with a website), then ask a manager or colleague to vouch for you. Recruiters see how a role was verified, never your email address."
+      lead="Each role starts as a claim. Confirm a work email (for employers registered here with a website), then ask a manager or colleague to vouch for you. Recruiters see how many roles are verified and how strongly, never your email address."
       actions={
-        <>
-          <Button variant="primary" data-testid="add-work-history-btn" onClick={openAdd}>
-            Add a role
-          </Button>
-          <ButtonLink to="/import" data-testid="import-link">
-            Import from a file
-          </ButtonLink>
-        </>
+        <Button variant="primary" data-testid="add-work-history-btn" onClick={openAdd}>
+          Add a role
+        </Button>
       }
     >
       <div className="stack">

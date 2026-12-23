@@ -190,7 +190,7 @@ One list for everything that must be true before real people use the product. It
 | 13 | J-02 is walked from sign-up to hire on staging with release settings, including an API restart, and the result is recorded | Team, after 5 | [JOURNEY_REGISTRY §16.2](../experience/JOURNEY_REGISTRY.md#162-j-02-apply--track--hire-detailed) |
 | 14 | Admin and moderation work is checked on staging with real accounts. At least two platform admins are active: a permanent ban needs two | Team, after 5 | F-17, F-24 |
 | 15 | Every route has a recorded access rule | Team | [API_CONTRACTS](../engineering/API_CONTRACTS.md#who-may-call-a-route), GAP-261 |
-| 16 | What the 21 features say on screen is true in a deployed system | Team | GAP-307, GAP-318, T-109 |
+| 16 | What the 21 features say on screen is true in a deployed system | Team | Corrected (T-109); confirm on staging in step 13 |
 | 17 | A person walks J-02 with a screen reader | Team | TESTING, "Known limits" |
 | 18 | Speed and load are measured on staging, or the owner accepts the unknown in writing | Team, owner | Section 3 |
 | 19 | The runbooks in section 7 and the breach steps in section 6 are tried once | Team | Sections 6 and 7 |

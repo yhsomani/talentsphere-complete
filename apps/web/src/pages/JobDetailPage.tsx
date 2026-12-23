@@ -370,7 +370,11 @@ export const JobDetailPage: React.FC = () => {
     );
   }
   if (!data) {
-    return <Loading label="Loading job…" rows={4} data-testid="job-loading" />;
+    return (
+      <Page title="Job" back={back}>
+        <Loading label="Loading job…" rows={4} data-testid="job-loading" />
+      </Page>
+    );
   }
 
   const { job, organization, requiredSkills } = data;
@@ -404,6 +408,9 @@ export const JobDetailPage: React.FC = () => {
               status={standing.status}
               data-testid={`apply-status-${job.id}`}
             />
+          </p>
+          <p className="row__meta">
+            News about it appears here and in your notifications. We do not send it by email.
           </p>
           <Link to="/applications" className="tap">
             Track all your applications
@@ -612,9 +619,7 @@ export const JobDetailPage: React.FC = () => {
                             .join(', ')}
                         </>
                       ) : (
-                        <span data-testid="job-match-missing">
-                          (not shown yet). <Link to="/evidence">Add evidence</Link>
-                        </span>
+                        <span data-testid="job-match-missing">(not shown yet)</span>
                       )}
                     </span>
                   </li>

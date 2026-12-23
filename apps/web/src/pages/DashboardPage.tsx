@@ -85,9 +85,6 @@ const CandidateDashboard: React.FC = () => {
   const [data, setData] = useState<Partial<CandidateData>>({});
   const [failed, setFailed] = useState<readonly DataKey[]>([]);
   const [settled, setSettled] = useState(false);
-  // Whether a career goal is set (GAP-052). A failed read leaves it unknown and
-  // hides that step rather than failing the whole dashboard.
-  const [hasGoal, setHasGoal] = useState<boolean | null>(null);
 
   // Each load stands alone: one failure leaves the rest of the page, and a
   // retry repeats only what failed.
@@ -105,16 +102,8 @@ const CandidateDashboard: React.FC = () => {
   useEffect(() => {
     if (!session.user) return;
     let cancelled = false;
-    Promise.all([
-      load(session.user.id, DATA_KEYS),
-      // Loaded with the rest so the step does not appear late and shift the list.
-      apiJson<{ goal: unknown }>('/api/v1/goals/mine').then(
-        (res) => Boolean(res.goal),
-        () => null
-      ),
-    ]).then(([{ loaded, lost }, goal]) => {
+    void load(session.user.id, DATA_KEYS).then(({ loaded, lost }) => {
       if (cancelled) return;
-      setHasGoal(goal);
       setData((current) => ({ ...current, ...loaded }));
       setFailed(lost);
       setSettled(true);
@@ -180,23 +169,13 @@ const CandidateDashboard: React.FC = () => {
           },
         ]
       : []),
-    ...(hasGoal === null
-      ? []
-      : [
-          {
-            done: hasGoal,
-            title: 'Set a career goal',
-            detail: 'Name the role you want next and see which skills its postings ask for.',
-            to: '/goal',
-            action: 'Set a goal',
-          },
-        ]),
     ...(data.history
       ? [
           {
-            done: verifiedRoles > 0,
+            done: verifiedRoles > 0 || referencesIn > 0,
             title: 'Verify a role',
-            detail: 'Confirm a work email at that employer. It raises the role to bronze.',
+            detail:
+              'Ask a manager or colleague for a reference. You can also confirm your work email, if the employer is on TalentSphere.',
             to: '/evidence',
             action: 'Verify',
           },
@@ -207,7 +186,7 @@ const CandidateDashboard: React.FC = () => {
           {
             done: applications.length > 0,
             title: 'Apply to a job',
-            detail: 'Companies see your profile and how your history is verified.',
+            detail: 'Companies see your profile and how much of your history is verified.',
             to: '/jobs',
             action: 'Browse jobs',
           },
@@ -255,7 +234,7 @@ const CandidateDashboard: React.FC = () => {
             title="Your record"
             lead={
               history.length > 0 && history.every((h) => h.verificationScore === 0)
-                ? 'Each line is a stretch of your career. Confirm a work email and the lines of that role grow.'
+                ? 'Each line is a stretch of your career. Get a reference for a role and its lines grow.'
                 : 'Each line is a stretch of your career. The taller it is, the better that role is proven.'
             }
             actions={
@@ -296,8 +275,8 @@ const CandidateDashboard: React.FC = () => {
             ) : history.length === 0 ? (
               <div className="record__none">
                 <p>
-                  Your career appears here as a chart. Add a role, then confirm it with your work
-                  email or a reference.
+                  Your career appears here as a chart. Add a role, then ask someone you worked with
+                  to vouch for it.
                 </p>
                 <ButtonLink to="/evidence" size="sm">
                   Add work history
@@ -385,16 +364,28 @@ const CandidateDashboard: React.FC = () => {
   );
 };
 
+interface Company {
+  id: string;
+  name: string;
+}
+
 const RecruiterDashboard: React.FC = () => {
-  const [orgs, setOrgs] = useState<Array<{ id: string; name: string }> | null>(null);
-  const [jobs, setJobs] = useState<Job[] | null>(null);
+  const [orgs, setOrgs] = useState<Company[] | null>(null);
+  const [mayCreate, setMayCreate] = useState(false);
+  const [jobs, setJobs] = useState<Array<Job & { companyName: string }> | null>(null);
   const [failed, setFailed] = useState<'company' | 'jobs' | null>(null);
 
-  const loadJobs = useCallback(async (orgId: string) => {
+  // Every company of the account counts, not only the first.
+  const loadJobs = useCallback(async (companies: Company[]) => {
     try {
-      const res = await apiJson<{ jobs: Job[] }>(`/api/v1/organizations/${orgId}/jobs`);
+      const perCompany = await Promise.all(
+        companies.map(async (company) => {
+          const res = await apiJson<{ jobs: Job[] }>(`/api/v1/organizations/${company.id}/jobs`);
+          return res.jobs.map((job) => ({ ...job, companyName: company.name }));
+        })
+      );
       keepFocus();
-      setJobs(res.jobs);
+      setJobs(perCompany.flat().sort((x, y) => y.createdAt.localeCompare(x.createdAt)));
       setFailed(null);
     } catch {
       setFailed('jobs');
@@ -403,13 +394,13 @@ const RecruiterDashboard: React.FC = () => {
 
   const loadCompany = useCallback(async () => {
     try {
-      const res = await apiJson<{ organizations: Array<{ id: string; name: string }> }>(
+      const res = await apiJson<{ organizations: Company[]; mayCreate: boolean }>(
         '/api/v1/organizations/mine'
       );
       setOrgs(res.organizations);
+      setMayCreate(res.mayCreate);
       setFailed(null);
-      if (res.organizations[0]) await loadJobs(res.organizations[0].id);
-      else setJobs([]);
+      await loadJobs(res.organizations);
     } catch {
       setFailed('company');
     }
@@ -422,8 +413,8 @@ const RecruiterDashboard: React.FC = () => {
   if (failed === 'company') {
     return <LoadError message="Could not load your company." onRetry={loadCompany} />;
   }
-  if (failed === 'jobs' && orgs?.[0]) {
-    return <LoadError message="Could not load your jobs." onRetry={() => loadJobs(orgs[0].id)} />;
+  if (failed === 'jobs' && orgs) {
+    return <LoadError message="Could not load your jobs." onRetry={() => loadJobs(orgs)} />;
   }
   if (!orgs || !jobs) {
     return <Loading label="Loading your dashboard…" rows={4} data-testid="dashboard-loading" />;
@@ -438,13 +429,21 @@ const RecruiterDashboard: React.FC = () => {
   );
 
   const steps: Step[] = [
-    {
-      done: orgs.length > 0,
-      title: 'Set up your company',
-      detail: 'Jobs are posted on behalf of a company.',
-      to: '/hiring',
-      action: 'Set up',
-    },
+    orgs.length === 0 && !mayCreate
+      ? {
+          done: false,
+          title: 'Have your company added',
+          detail: 'During early access, the TalentSphere team sets up each company.',
+          to: '/hiring',
+          action: 'See how',
+        }
+      : {
+          done: orgs.length > 0,
+          title: 'Set up your company',
+          detail: 'Jobs are posted on behalf of a company.',
+          to: '/hiring',
+          action: 'Set up',
+        },
     {
       done: jobs.length > 0,
       title: 'Post a job',
@@ -535,6 +534,7 @@ const RecruiterDashboard: React.FC = () => {
                         <Link to={`/hiring/jobs/${j.id}`}>{j.title}</Link>
                       </p>
                       <p className="row__meta">
+                        {orgs.length > 1 && `${j.companyName}. `}
                         {waiting === 0
                           ? 'No applications waiting for a first review.'
                           : `${waiting} waiting for a first review.`}
@@ -563,9 +563,11 @@ export const DashboardPage: React.FC = () => {
         session.isRestricted
           ? undefined
           : session.isRecruiter
-            ? session.memberships[0]?.organizationName
-              ? `Hiring at ${session.memberships[0].organizationName}.`
-              : 'Set up your company to start hiring.'
+            ? session.memberships.length > 1
+              ? `Hiring at ${session.memberships.length} companies.`
+              : session.memberships[0]?.organizationName
+                ? `Hiring at ${session.memberships[0].organizationName}.`
+                : 'Jobs are posted on behalf of a company.'
             : session.profile?.headline || 'Your applications, work history and what to do next.'
       }
       actions={

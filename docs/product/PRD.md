@@ -134,7 +134,7 @@ Two rows were made clear on 2026-12-23, under the authority that the owner gave 
 - A profile does not have to be 70% complete to apply (BR-061 and BR-037 are dropped for this release).
 - A candidate may apply again after withdrawing or being rejected, with no waiting period (BR-15 changed).
 - Before launch there must be a way to report abuse and a basic moderation screen (T-103).
-- `NEXT` features are not shown in the menus until they are accepted (T-102); links to them inside pages go too (T-109).
+- `NEXT` features are not shown in the menus until they are accepted (T-102). Released pages do not link to them either (T-109).
 
 What must still be done or accepted before launch is one list, in [OPERATIONS.md §8](../quality/OPERATIONS.md#launch-list). Faults inside the GA features are in the [gap register](../governance/GAP_REGISTER.md).
 

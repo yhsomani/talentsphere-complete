@@ -26,6 +26,7 @@ import {
   Select,
   TextArea,
 } from '../components/ui/index.js';
+import { SessionErrorNotice } from '../components/SessionErrorNotice.js';
 import { useAction } from '../hooks/useAction.js';
 
 interface Organization {
@@ -62,6 +63,9 @@ const JOB_TYPES = [
   { value: 'internship', label: 'Internship' },
 ];
 const CURRENCIES = ['USD', 'EUR', 'GBP', 'INR', 'CAD', 'AUD'].map((c) => ({ value: c, label: c }));
+
+/** Support address of this deployment; without VITE_SUPPORT_EMAIL there is no contact link. */
+const SUPPORT_EMAIL: string | undefined = import.meta.env.VITE_SUPPORT_EMAIL || undefined;
 
 /** Status changes offered as buttons, in the words a hiring team uses. */
 const JOB_ACTIONS: ReadonlyArray<{ to: string; label: string }> = [
@@ -146,7 +150,7 @@ const CreateOrganization: React.FC<{ onCreated: () => Promise<void> }> = ({ onCr
         <Input
           id="org-slug"
           label="Company handle"
-          hint="Lowercase letters, numbers and hyphens. Used in links to your company."
+          hint="A short name that no other company here uses. Lowercase letters, numbers and hyphens."
           value={slug}
           onChange={(e) => {
             setSlugEdited(true);
@@ -188,10 +192,12 @@ const CreateOrganization: React.FC<{ onCreated: () => Promise<void> }> = ({ onCr
 const JobForm: React.FC<{
   orgId: string;
   skills: Skill[];
+  skillsFailed: boolean;
+  onRetrySkills: () => Promise<void>;
   /** `notice` says what now exists, or is null when nothing was saved. */
   onClose: (notice: string | null) => void;
   onSaved: () => Promise<void>;
-}> = ({ orgId, skills, onClose, onSaved }) => {
+}> = ({ orgId, skills, skillsFailed, onRetrySkills, onClose, onSaved }) => {
   const [title, setTitle] = useState('');
   const [location, setLocation] = useState('');
   const [workMode, setWorkMode] = useState('remote');
@@ -396,6 +402,13 @@ const JobForm: React.FC<{
               />
             </div>
           </fieldset>
+          {skillsFailed && (
+            <LoadError
+              message="The list of skills could not be loaded. You can post the job without skills, but they cannot be added later."
+              onRetry={onRetrySkills}
+              data-testid="job-skills-error"
+            />
+          )}
           {skills.length > 0 && (
             <fieldset className="group">
               <legend>
@@ -454,7 +467,9 @@ export const HiringPage: React.FC = () => {
   const [params, setParams] = useSearchParams();
   const [orgs, setOrgs] = useState<Organization[] | null>(null);
   const [jobs, setJobs] = useState<Job[] | null>(null);
+  const [mayCreate, setMayCreate] = useState(false);
   const [skills, setSkills] = useState<Skill[]>([]);
+  const [skillsFailed, setSkillsFailed] = useState(false);
   const [orgsError, setOrgsError] = useState<string | null>(null);
   const [jobsError, setJobsError] = useState<string | null>(null);
   const [formOpen, setFormOpen] = useState(false);
@@ -471,8 +486,11 @@ export const HiringPage: React.FC = () => {
 
   const loadOrgs = useCallback(async () => {
     try {
-      const res = await apiJson<{ organizations: Organization[] }>('/api/v1/organizations/mine');
+      const res = await apiJson<{ organizations: Organization[]; mayCreate: boolean }>(
+        '/api/v1/organizations/mine'
+      );
       setOrgs(res.organizations);
+      setMayCreate(res.mayCreate);
       setOrgsError(null);
     } catch (err) {
       setOrgsError(errorMessage(err));
@@ -492,12 +510,22 @@ export const HiringPage: React.FC = () => {
     }
   }, [selectedOrgId]);
 
+  const loadSkills = useCallback(async () => {
+    try {
+      const res = await apiJson<{ skills: Skill[] }>('/api/v1/skills');
+      setSkills(res.skills);
+      setSkillsFailed(false);
+    } catch {
+      setSkillsFailed(true);
+    }
+  }, []);
+
+  const hires = session.status === 'ready' && session.isRecruiter && !session.isRestricted;
   useEffect(() => {
+    if (!hires) return;
     void loadOrgs();
-    apiJson<{ skills: Skill[] }>('/api/v1/skills')
-      .then((res) => setSkills(res.skills))
-      .catch(() => undefined);
-  }, [loadOrgs]);
+    void loadSkills();
+  }, [hires, loadOrgs, loadSkills]);
 
   useEffect(() => {
     void loadJobs();
@@ -539,13 +567,30 @@ export const HiringPage: React.FC = () => {
     );
   }
 
+  if (!hires) {
+    return (
+      <Page title="Hiring" width="narrow">
+        {session.status === 'error' ? (
+          <SessionErrorNotice />
+        ) : session.isRestricted ? (
+          <Notice tone="warning">
+            Your account is restricted, so you can’t hire right now. You can{' '}
+            <Link to="/reports">read the decision and appeal it</Link>.
+          </Notice>
+        ) : (
+          <Loading label="Checking your account…" rows={2} />
+        )}
+      </Page>
+    );
+  }
+
   return (
     <Page
       title={selectedOrg ? `Hiring at ${selectedOrg.name}` : 'Hiring'}
       lead={
         selectedOrg
           ? 'Your postings and the people who applied.'
-          : 'Set up your company to start posting jobs.'
+          : 'Jobs are posted on behalf of a company.'
       }
       actions={
         selectedOrg && mayManageJobs ? (
@@ -592,7 +637,7 @@ export const HiringPage: React.FC = () => {
           <Notice tone="info" data-testid="hiring-role-notice">
             {mayReview
               ? `You can review applicants at ${selectedOrg.name}. Posting and changing jobs is for its owners, admins and recruiters.`
-              : `You can see the jobs at ${selectedOrg.name}. To post jobs or review applicants, ask an owner or admin to change your role.`}
+              : `You can see the jobs at ${selectedOrg.name}. Your role there does not include posting jobs or reviewing applicants.`}
           </Notice>
         )}
         {statusError && !closing && (
@@ -605,7 +650,23 @@ export const HiringPage: React.FC = () => {
       {!orgsError && !jobsError && (orgs === null || (selectedOrg && jobs === null)) && (
         <Loading label="Loading your jobs…" />
       )}
-      {orgs?.length === 0 && (
+      {orgs?.length === 0 && !mayCreate && (
+        <Section title="Your company is not here yet">
+          <div data-testid="company-by-team" className="stack--sm">
+            <p>
+              During early access, the TalentSphere team sets up each company. Once yours is added
+              to your account, you post jobs and review applicants here.
+            </p>
+            {SUPPORT_EMAIL && (
+              <p>
+                Write to <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> from the address
+                you signed up with, with the company’s name and website.
+              </p>
+            )}
+          </div>
+        </Section>
+      )}
+      {orgs?.length === 0 && mayCreate && (
         <CreateOrganization
           onCreated={async () => {
             await loadOrgs();
@@ -696,6 +757,8 @@ export const HiringPage: React.FC = () => {
         <JobForm
           orgId={selectedOrg.id}
           skills={skills}
+          skillsFailed={skillsFailed}
+          onRetrySkills={loadSkills}
           onClose={(saved) => {
             setFormOpen(false);
             setNotice(saved);

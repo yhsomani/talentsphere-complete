@@ -317,7 +317,7 @@ The Access column was read from every handler at `f53c57dc` on 2026-12-23. The h
 | `POST /api/v1/skills/relationships` | platform admin | `CreateSkillRelationshipInputSchema` | P |
 | `GET /api/v1/skills/:id/graph` | public | handler | P |
 | `POST /api/v1/organizations` | platform admin when deployed; signed in when `ORGANIZATION_CREATION` is `self_serve` | `CreateOrganizationInputSchema` | P |
-| `GET /api/v1/organizations/mine` | own | handler | P |
+| `GET /api/v1/organizations/mine` | own; `mayCreate` says whether `POST /organizations` would accept the caller | handler | P |
 | `GET /api/v1/organizations/:id/jobs` | company: `view_jobs` | handler | P |
 | `GET /api/v1/organizations/:id` | public | handler | P |
 | `POST /api/v1/organizations/:id/members` | company: `manage_organization` | `AddOrganizationMemberInputSchema` | P |

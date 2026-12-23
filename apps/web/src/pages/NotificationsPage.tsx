@@ -19,7 +19,7 @@ export const NotificationsPage: React.FC = () => {
   const [items, setItems] = useState<AppNotification[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [markError, setMarkError] = useState<string | null>(null);
+  const [markError, setMarkError] = useState<{ what: string; why: string } | null>(null);
   const [allMarked, setAllMarked] = useState(false);
 
   const load = useCallback(async () => {
@@ -55,7 +55,7 @@ export const NotificationsPage: React.FC = () => {
       setAllMarked(true);
       await load();
     } catch (err) {
-      setMarkError(errorMessage(err));
+      setMarkError({ what: 'them', why: errorMessage(err) });
     } finally {
       setBusy(false);
     }
@@ -64,10 +64,14 @@ export const NotificationsPage: React.FC = () => {
   // Opening a notification reads it; navigation does not wait for the server.
   const open = (n: AppNotification) => {
     if (n.isRead) return;
-    setItems((current) =>
-      current ? current.map((x) => (x.id === n.id ? { ...x, isRead: true } : x)) : current
-    );
-    markRead({ notificationIds: [n.id] }).catch(() => undefined);
+    const show = (isRead: boolean) =>
+      setItems((current) => current?.map((x) => (x.id === n.id ? { ...x, isRead } : x)) ?? null);
+    show(true);
+    setMarkError(null);
+    markRead({ notificationIds: [n.id] }).catch((err) => {
+      show(false);
+      setMarkError({ what: `“${n.title}”`, why: errorMessage(err) });
+    });
   };
 
   const unread = (items ?? []).filter((n) => !n.isRead).length;
@@ -94,10 +98,11 @@ export const NotificationsPage: React.FC = () => {
         ) : undefined
       }
     >
+      <p className="row__meta gap-below">Notices appear here only. We do not send them by email.</p>
       {error && <LoadError message={error} onRetry={load} />}
       {markError && (
         <Notice tone="error" data-testid="notifications-mark-error">
-          Could not mark them as read. {markError}
+          Could not mark {markError.what} as read. {markError.why}
         </Notice>
       )}
       {allMarked && unread === 0 && (

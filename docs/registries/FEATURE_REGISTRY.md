@@ -354,17 +354,17 @@ What each `GA` feature of [PRD §8](../product/PRD.md#approved-first-release-202
 | --- | --- |
 | AC-F02-1 | A signed-out visitor sees the headline, how a role is verified, and a button that leads to sign-up |
 | AC-F02-2 | The page has no WCAG A or AA violation that axe detects, and fits phone widths |
-| AC-F02-3 | A new visitor can do everything that the landing, pricing and sign-up pages claim (fails: GAP-318) |
+| AC-F02-3 | A new visitor can do everything that the landing, pricing and sign-up pages claim |
 | AC-F02-4 | A visitor can reach jobs from the page. A signed-in visitor gets a link to the dashboard in place of sign-up |
 
 | ID | F-03 Dashboard |
 | --- | --- |
 | AC-F03-1 | A new candidate sees figures of zero from their own account, not sample data |
 | AC-F03-2 | While an offer waits, the dashboard says so and links to the answer |
-| AC-F03-3 | If one part fails to load, the rest stays, the failed part is named, and "Try again" repeats only that part. The career-goal step is the exception: if its read fails, the step is left out |
-| AC-F03-4 | Every next step leads to something in the release (fails: GAP-318, T-109) |
+| AC-F03-3 | If one part fails to load, the rest stays, the failed part is named, and "Try again" repeats only that part. |
+| AC-F03-4 | Every next step leads to something in the release |
 | AC-F03-5 | The figures count the person's applications in progress, roles confirmed by email, references received and evidence items |
-| AC-F03-6 | A hiring account sees the jobs of every company it belongs to (fails: GAP-307) |
+| AC-F03-6 | A hiring account sees the jobs of every company it belongs to |
 
 | ID | F-15 Settings |
 | --- | --- |
@@ -422,7 +422,7 @@ What each `GA` feature of [PRD §8](../product/PRD.md#approved-first-release-202
 | AC-F94-2 | A work email verifies a role only after the emailed code is entered, and only when the address matches the website of the one company with that name |
 | AC-F94-3 | A candidate cannot be their own referee, use another of their mailboxes, or ask the same person twice for one role while a request is open (SSOT-AMD-21) |
 | AC-F94-4 | A referee link works once and expires after 30 days. The referee sees what they vouch for |
-| AC-F94-5 | On the pipeline screen a recruiter sees how each role was verified, and not the work email (fails: GAP-318; it shows counts and the best level) |
+| AC-F94-5 | On the pipeline screen a recruiter sees how each role was verified, and not the work email (not met: it shows counts and the best level, never the email; GAP-321) |
 | AC-F94-6 | Code and referee emails arrive in real mailboxes (T-001) |
 | AC-F94-7 | No work-history answer gives the work email to anyone but the person and platform admins |
 
@@ -450,7 +450,7 @@ What each `GA` feature of [PRD §8](../product/PRD.md#approved-first-release-202
 | --- | --- |
 | AC-F25-1 | The page shows location, work mode, type, experience, pay when given, description and required skills |
 | AC-F25-2 | A signed-in candidate sees which required skills they have shown and what each rests on. A signed-out visitor sees the plain list |
-| AC-F25-3 | "Add evidence" beside a missing skill leads to a place where the person can add it, or the link is not there (fails: GAP-318) |
+| AC-F25-3 | "Add evidence" beside a missing skill leads to a place where the person can add it, or the link is not there. No released screen adds skill evidence, so there is no link |
 | AC-F25-4 | If the job is paused or closed while the person writes, the page says so and keeps their note |
 
 | ID | F-36 Draft autosave |
@@ -484,7 +484,7 @@ What each `GA` feature of [PRD §8](../product/PRD.md#approved-first-release-202
 | AC-F56-2 | A company and its first owner are created together |
 | AC-F56-3 | Only an owner, admin or platform admin can add a member. A member's role decides what they can do |
 | AC-F56-7 | The same people can remove a member or change the role, and a member can leave. Access ends or changes with the next request. The owner cannot be removed or demoted |
-| AC-F56-6 | The hiring page does not offer company set-up to a person whom the server will refuse (fails: GAP-318) |
+| AC-F56-6 | The hiring page does not offer company set-up to a person whom the server will refuse |
 
 ### Talk and be told
 
@@ -502,7 +502,7 @@ What each `GA` feature of [PRD §8](../product/PRD.md#approved-first-release-202
 | AC-F14-2 | The candidate is told each time the team moves the application, unless they turned application notices off |
 | AC-F14-3 | A notice about an application, a message or a reference is stored in the same transaction as its event. Other notices (connections, introductions, referrals) are stored right after it, and a failure is only logged. All survive a restart |
 | AC-F14-4 | A person can mark all their notices as read, and nobody else's |
-| AC-F14-5 | The product says that notices appear in the app only (fails: GAP-318) |
+| AC-F14-5 | The product says that notices appear in the app only |
 | AC-F14-6 | A person can mark one of their own notices as read |
 
 ### Safety
