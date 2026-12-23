@@ -1,8 +1,10 @@
 # System model 06 — Route authorization and persistence (second coverage pass)
 
+> **Historical since 2026-12-23.** Who may call each route is now the Access column of [API_CONTRACTS.md](../../../engineering/API_CONTRACTS.md#who-may-call-a-route), read again from the code. This file is kept for the findings CF-31 to CF-45 and their evidence. Its salary floor of 3 people is out of date: the rule is 10 (ADR-028).
+
 > **Re-audited 2026-12-01 against `apps/api/src/durability.ts` (GAP-111, R-80).** The P/M column below now matches `DURABLE_ROUTES`. The evidence column no longer cites `server.ts` line numbers: the file shrank from about 11,000 to 7,461 lines as routes moved into `*-routes.ts` modules (ADR-022), so each finding names the file where its route lives today. Findings keep the wording of the pass that found them; a status note says where one has since changed.
 
-Evidence: four read-only investigators each read the handlers for a share of the routes, then in `apps/api/src/server.ts`, and compared them with `apps/api/src/durability.ts`. The first pass ([`02-flows.md`](../history/consolidated-2026-12/system-model/02-flows.md)) covered auth, jobs and applications, work history, billing and boot. Together the two passes cover most route groups; route groups not listed here were not read. Status of each claim: **Reported** (investigator cited a line) unless marked **Fixed** or **Tested**.
+Evidence: four read-only investigators each read the handlers for a share of the routes, then in `apps/api/src/server.ts`, and compared them with `apps/api/src/durability.ts`. The first pass ([`02-flows.md`](02-flows.md)) covered auth, jobs and applications, work history, billing and boot. Together the two passes cover most route groups; route groups not listed here were not read. Status of each claim: **Reported** (investigator cited a line) unless marked **Fixed** or **Tested**.
 
 Legend: Auth = anonymous (anon), signed in (any), or a role. Check = the role or ownership test the handler makes. P = durable in PostgreSQL, M = memory only (lost on restart, response carries `x-talentsphere-durability: ephemeral`). Several routes labelled ephemeral also write durable rows; those are noted.
 
@@ -44,7 +46,7 @@ Disposition on 2026-12-08: CF-34, CF-38, CF-41, CF-44 and CF-45 are fixed; CF-35
 ## Route tables
 
 ### Jobs, applications, organizations, work history, billing, auth
-See [`02-flows.md`](../history/consolidated-2026-12/system-model/02-flows.md) (F2 to F5) and the [condition matrix](../history/consolidated-2026-12/system-model/03-conflicts-conditions-audit.md#system-model-04--condition-and-business-rule-matrix) (formerly `04-conditions.md`).
+See [`02-flows.md`](02-flows.md) (F2 to F5) and the [condition matrix](03-conflicts-conditions-audit.md#system-model-04--condition-and-business-rule-matrix) (formerly `04-conditions.md`).
 
 ### Messaging, notifications, AI, resumes, portfolio, connections, warm intros, saved searches (all signed in unless noted)
 
@@ -53,7 +55,7 @@ See [`02-flows.md`](../history/consolidated-2026-12/system-model/02-flows.md) (F
 | `GET/POST /threads`, `/threads/:id`, `/threads/:id/messages`, `/threads/:id/read` | participant check on every by-id route; starting a conversation needs an accepted connection or an application link (`mayStartConversation`); sending also needs the recipient's message preference to allow the sender, except during an open application (`assertRecipientAcceptsMessages`) | P |
 | `GET /notifications`, `/summary`, `POST /mark-read`, `GET/PATCH /preferences` | own records only | P (a default preference is created in memory on first read) |
 | `POST /ai/assistant/query` | any signed-in; assessment prohibition and the shared `ai` request budget; no daily quota | M |
-| `POST /ai/career-assistant/chat` | assessment prohibition, prompt firewall (2000 characters; injection patterns rejected), daily quota from the stored subscription (free: 5 requests and 5,000 tokens, see [PRICING](../PRICING.md)), conversation ownership | M |
+| `POST /ai/career-assistant/chat` | assessment prohibition, prompt firewall (2000 characters; injection patterns rejected), daily quota from the stored subscription (free: 5 requests and 5,000 tokens, see [PRICING](../../../PRICING.md)), conversation ownership | M |
 | `POST/GET /ai/conversations`, `/:id`, `GET /ai/usage` | own | M |
 | `POST/GET/PATCH /resumes`, `/:id`, `/:id/export`, `/:id/exports`, `DELETE /resumes/exports/:id` | owner (`userId`) | P (since ADR-038) |
 | `POST /connections/request`, `GET /connections`, `/status/:id`, `POST /:id/respond`, `/:id/withdraw`, `DELETE /:id` | respond: recipient only; withdraw: sender only; delete: either party | P |

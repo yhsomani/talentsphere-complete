@@ -21,7 +21,7 @@ pooling cannot be assumed compatible with this session-scoped lease.
 
 | Store | Persisted records / relationship | Read/write behavior |
 | --- | --- | --- |
-| [core-store.ts](../../apps/api/src/storage/core-store.ts) | `users` → `profiles`; organizations → `org_memberships`; jobs → `job_skills`; applications → `application_evidence`; evidence → `evidence_skills`, `skill_signals`; `import_batches` (00065, TS-08); work histories → references/email challenges; threads → participants/messages; notifications/preferences; revoked sessions | Boot-hydrated Maps; `persist` commits operations then updates read model |
+| [core-store.ts](../../apps/api/src/storage/core-store.ts) | `users` → `profiles`; organizations → `org_memberships`; jobs → `job_skills`; applications → `application_evidence`; evidence → `evidence_skills`, `skill_signals`; `import_batches` (00065, TS-08); work histories → references/email challenges; threads → participants/messages; notifications/preferences; `revoked_sessions` | Boot-hydrated Maps; `persist` commits operations then updates read model |
 | [account-store.ts](../../apps/api/src/storage/account-store.ts) | `user_settings`, `data_export_requests`, keyed by account | SQL-backed settings/export history; BYO credentials encrypted with separate AES-GCM key |
 | [erasure-store.ts](../../apps/api/src/storage/erasure-store.ts) | `data_erasure_requests`, account relationship | Request/status/cancel/complete; account-row locking serializes requests |
 | [saved-search-store.ts](../../apps/api/src/storage/saved-search-store.ts) | `saved_searches` owned by user | Owner-scoped CRUD |
@@ -33,9 +33,11 @@ pooling cannot be assumed compatible with this session-scoped lease.
 | [application-draft-store.ts](../../apps/api/src/storage/application-draft-store.ts) | `application_drafts`, `application_draft_versions` keyed by candidate profile and job | Draft write and version snapshot in one transaction; a stale `previousVersion` is a `CONFLICT`. The `resume_id` foreign key was dropped (00056) while resumes were in memory; resumes are durable since ADR-038 but the key is not restored (existing draft rows are unchecked), so the API's ownership check stays the guard |
 | [connection-store.ts](../../apps/api/src/storage/connection-store.ts) | `connections` between two users | Write-through: SQL first, then the in-memory read model, which is rebuilt from the table at boot. Respond and withdraw are optimistic on `updated_at` (stale write is a `CONFLICT`). One open (pending or accepted) row per unordered pair (00057); closed rows stay as history. Erasure deletes rows the person sent or received |
 | [portfolio-store.ts](../../apps/api/src/storage/portfolio-store.ts) | `portfolio_projects` with their skills, evidence links and media (00011) | Write-through: one transaction saves the project and replaces its child rows, then the in-memory read model, which is rebuilt from the tables at boot. A project may link only canonical skills and its owner's own evidence; media ids are issued by the server. Delete cascades; erasure deletes the owner's projects |
-| [lms-store.ts](../../apps/api/src/storage/lms-store.ts) | `courses`, `course_skills`, `course_modules`, `lessons`, `course_enrollments`, `lesson_progress`, `course_certificates` (00005, 00021, 00062) | Write-through: SQL first, then the in-memory read model, which is rebuilt from the tables at boot. A lesson's progress, the enrolment it updates and any certificate it earns are written in one transaction; the completion evidence is written just before through `persist()`. A course may link only canonical skills. Erasure deletes the learner's enrolments and progress; their certificates stay verifiable with the enrolment link set to NULL (00062). XP and learning-impact records are still in memory |
+| [lms-store.ts](../../apps/api/src/storage/lms-store.ts) | `courses`, `course_skills`, `course_modules`, `lessons`, `course_enrollments`, `lesson_progress`, `course_certificates`, `certificate_revocations` (00005, 00021, 00062) | Write-through: SQL first, then the in-memory read model, which is rebuilt from the tables at boot. A lesson's progress, the enrolment it updates and any certificate it earns are written in one transaction; the completion evidence is written just before through `persist()`. A course may link only canonical skills. Erasure deletes the learner's enrolments and progress; their certificates stay verifiable with the enrolment link set to NULL (00062). XP and learning-impact records are still in memory |
 | [challenge-store.ts](../../apps/api/src/storage/challenge-store.ts) | `challenges` with `challenge_skills`, `assessment_sessions`, `challenge_submissions` (00004, 00063) | Write-through: SQL first, then the in-memory read model, which is rebuilt from the tables at boot, so an open AI_PROHIBITED session still blocks AI assistance after a restart. A submission and the session it closes are written in one transaction; submissions are write-only (the evidence cites their id). A challenge may link only canonical skills. Erasure deletes the candidate's sessions and submitted code. XP awards are still in memory |
-| [moderation-store.ts](../../apps/api/src/storage/moderation-store.ts) | `moderation_reports`, `moderation_appeals` (00017, 00064) | Write-through: SQL first, then the in-memory read model, which is rebuilt from the tables at boot. People on both tables are user ids (00064, matching the RLS policies). An upheld appeal and the report it reverses are written in one transaction. Pending permanent-ban proposals (BR-068) stay in memory, so after a restart a ban must be proposed again. Erasure keeps the records, as before: they are trust-and-safety history |
+| [moderation-store.ts](../../apps/api/src/storage/moderation-store.ts) | `moderation_reports`, `moderation_appeals` (00017, 00064) | Write-through: SQL first, then the in-memory read model, which is rebuilt from the tables at boot. People on both tables are user ids (00064, matching the RLS policies). An upheld appeal and the report it reverses are written in one transaction. Pending permanent-ban proposals (BR-068) stay in memory, so after a restart a ban must be proposed again (GAP-305). Erasure keeps the records; no decision about that is recorded (GAP-233) |
+| [interview-store.ts](../../apps/api/src/storage/interview-store.ts) | `interview_questions`, `interview_assessments`, `interview_scorecards`, `interview_ai_feedbacks` (00026) | SQL first, then the in-memory read model, loaded at boot. The feature is parked, but the tables are still loaded |
+| [salary-store.ts](../../apps/api/src/storage/salary-store.ts) | `salary_reports` (00023) | SQL first, then the in-memory read model, loaded at boot. The feature is parked, but the table is still loaded. Erasure deletes the person's reports |
 | [resume-store.ts](../../apps/api/src/storage/resume-store.ts) | `resumes`, `resume_exports` (00009) | Write-through (ADR-038): SQL first, then the read model rebuilt at boot. A resume row is replaced only by its owner; exports are append-only, and a delete only sets `status` and `deleted_at`. Erasure deletes the owner's résumés; exports cascade |
 | [skill-freshness-store.ts](../../apps/api/src/storage/skill-freshness-store.ts) | `skill_freshness` (00025), one row per candidate profile and skill | Write-through (ADR-040); upsert on the unique pair. Erasure deletes the candidate's rows and their `skill_freshness_history` |
 | [skill-relationship-store.ts](../../apps/api/src/storage/skill-relationship-store.ts) | `skill_relationships` (00002) between canonical skills | Write-through insert (ADR-040); a duplicate source, target and kind is refused in the domain before the unique key is reached |
@@ -43,6 +45,8 @@ pooling cannot be assumed compatible with this session-scoped lease.
 | [feature-flag-store.ts](../../apps/api/src/storage/feature-flag-store.ts) | `feature_flags` | SQL list/get/upsert; maintenance-mode state is separate |
 | [billing-store.ts](../../apps/api/src/storage/billing-store.ts) | `subscriptions`, `invoices`, `entitlements`, `billing_events`, `stripe_customers` | Transactional state/event writes and customer ownership mapping |
 | [background-jobs.ts](../../packages/domain/src/background-jobs.ts) | `background_jobs` | Injected query boundary; enqueue, leased claim, completion/failure, cancellation and retention |
+
+`worker_health` (00049) holds one heartbeat, written by the worker and read by admin diagnostics; it has no store file of its own. Besides tables, the migrations create one function, `is_message_thread_participant` (00047), and one view, `public_certificate_verifications` (00021).
 
 User IDs and profile IDs are different: applications/evidence and messaging often
 refer to profile IDs, while billing/settings use account IDs. Check the actual
@@ -71,8 +75,7 @@ analytics, reputation and intelligence) retain Maps even
 where SQL tables exist. Courses, enrolments, progress, certificates, challenges,
 sessions and submissions are durable through `lms-store.ts` and `challenge-store.ts`
 (plan TS-03); XP awarded by those flows is still in memory. See the
-[route inventory](API_CONTRACTS.md#complete-static-endpoint-index) and
-[authorization review](../system-model/06-route-authorization.md).
+[route inventory](API_CONTRACTS.md#complete-static-endpoint-index).
 
 ## Core schema (ER diagram, as built at `466ba74`)
 
@@ -232,7 +235,8 @@ bypasses RLS. 19 tables have RLS with no policy (deny-all to client roles), incl
 
 Passwords use salted, versioned PBKDF2 hashes. Work-email codes and reference
 bearer tokens are stored as SHA-256 hashes; pending email jobs necessarily carry
-delivery payloads, which are scrubbed on terminal transitions. Development outbox
+delivery payloads. When a job finishes, only the one-time codes and tokens are
+removed from it; the address and names stay until the job is purged. Development outbox
 logs contain delivery text. Treat these logs as sensitive. BYO-key encryption
 uses `BYO_AI_KEY_ENCRYPTION_KEY`, not the session signing secret; rotating it needs
 re-encryption of existing ciphertext.
@@ -252,12 +256,40 @@ legal-hold behavior and recovery are not established by the core transaction.
 Export compiles the available account data; it is not proof of an exhaustive
 archive of every ephemeral module.
 
+### Retention, and what remains after erasure
+
+`tests/helpers/erasure-inventory.ts` is the authority for each table; `tests/pg/erasure-completeness.test.ts` fails when a new table that names a person is not classified there. This table is the summary.
+
+**Time limits in code**
+
+| Data | Kept | Where |
+| --- | --- | --- |
+| Finished background jobs | 7 days | `JOB_RETENTION_MS` |
+| One-time codes and tokens inside a job | Removed when the job finishes. Other payload fields, such as the address and names, stay until the 7-day purge | `SECRET_PAYLOAD_KEYS` |
+| Password-reset records | 24 hours after they expire | `PASSWORD_RESET_RETAIN_AFTER_EXPIRY_MS` |
+| Unconfirmed imports | 7 days | `IMPORT_REVIEW_DAYS` |
+| Revoked sessions | Until the session would have expired | `core-store.ts` |
+| Everything else | No limit: kept while the account exists | Owner decision open (GAP-026, R-09b) |
+
+**After an account is erased**
+
+| Result | Tables |
+| --- | --- |
+| Kept, reason recorded | `admin_audit_logs`, `course_certificates`, `data_erasure_requests`, `job_applications` (open ones withdrawn, cover letter and evidence cleared), `profiles` (anonymised), `revoked_sessions` |
+| Kept, no decision recorded (GAP-233) | `certificate_revocations`, `courses`, `moderation_appeals`, `moderation_reports` (including the reporter's free text), `notification_preferences`, `org_memberships` |
+| Deleted in code, listed there as unverified (GAP-234) | `challenge_submissions`, `employment_references`, `files`, `interview_scorecards`, `salary_reports`, `skill_freshness`, `subscriptions`. Other tests cover `files`, `interview_scorecards`, `salary_reports` and `skill_freshness` |
+| Kept with the author anonymised, listed there as unverified | `interview_questions` |
+| Never written by the app | The tables under "Tables no production code uses" |
+| Deleted | All other tables that name a person |
+
+Erasure also deletes `invoices` and `billing_events`; whether accounting law allows that is an owner question (GAP-025). Backups are not covered.
+
 Requirements remain: explicit constraints, UTC timestamps, integer minor units
 and currency, auditable lifecycle, concurrency policy, and corrections preserving
 evidence lineage. The current evidence code mutates state; do not equate these
-requirements with an implemented append-only version/event system. Target table
-clusters and RLS generator design are in [SSOT](../SSOT.md), Part VII sections
-24.1–24.3. They replace the former duplicated 50/~220-table target lists here.
+requirements with an implemented append-only version/event system. The original table
+plan and policy generator in [SSOT](../SSOT.md) §14.4 to §14.6 were not built that
+way; the 118 tables below are the model.
 
 ## Local migrations and hosted Supabase
 
@@ -278,9 +310,8 @@ impact, verification, release ordering and a rollback or forward-fix plan.
 
 The runner deliberately refuses hosted Supabase. A manual ordered adapter exists
 in [HOSTED_SUPABASE.md](HOSTED_SUPABASE.md), including aliases,
-00054 and a Data API lockdown. That file records the state applied on 2026-10-23 (00001-00055, aliases, lockdown,
-`schema_migrations` ledger; all tables empty), not a freshly observed state. Follow the
-[hosted gate](#hosted-supabase-migration-gate-and-dependency-audit) before any live action. Never
+00054 and a Data API lockdown. That file also records what was applied, and when. Follow the
+[hosted gate](HOSTED_SUPABASE.md#hosted-supabase-migration-gate-and-dependency-audit) before any live action. Never
 create synthetic platform Auth users or replace hosted `auth.uid()`/`auth.jwt()`
 to make custom Fastify identities appear compatible.
 
@@ -376,69 +407,3 @@ table. This is not a live schema count.
 | [00066_career_goals.sql](../../supabase/migrations/00066_career_goals.sql) | Creates `career_goals` (one row per user, the target role title; `user_id` is the key and cascades); RLS enabled with no client policy; revokes `anon`/`authenticated`. The gap list and steps are computed on read and not stored (ADR-034, TS-13) |
 | [00067_admin_audit_log_filter_indexes.sql](../../supabase/migrations/00067_admin_audit_log_filter_indexes.sql) | Adds `idx_admin_audit_logs_actor_created` and `idx_admin_audit_logs_event_created` on `admin_audit_logs` so the admin view's actor and event filters stop scanning the table (GAP-210). Indexes only; no data read or changed. The table has no retention yet. Deploy note: a plain `CREATE INDEX` takes a SHARE lock on `admin_audit_logs` for the build, so audit inserts (and every pipeline move, which writes one in its transaction) wait while reads continue. The runner wraps each file in one transaction, so `CONCURRENTLY` is not usable here; apply on a populated database in a quiet window, or build the indexes `CONCURRENTLY` outside the runner first |
 | [00068_job_alert_uniqueness_and_cascade_indexes.sql](../../supabase/migrations/00068_job_alert_uniqueness_and_cascade_indexes.sql) | Deletes duplicate `job_alerts` rows (keeps the earliest per `saved_search_id` + `job_id`; the only data change in the file), then adds `uq_job_alerts_search_job` (unique on `saved_search_id, job_id`) and `idx_job_alerts_job_id` so deleting a job no longer scans `job_alerts` (GAP-028, first part). `PgJobAlertStore.createMany` uses `ON CONFLICT DO NOTHING` and `MemoryJobAlertStore` skips repeats, so republishing a job yields one alert per saved search. The other foreign-key columns without an index are still open. Deploy note: plain `CREATE INDEX` takes a SHARE lock on `job_alerts` for the build; apply in a quiet window |
-
----
-
-## Hosted Supabase migration gate and dependency audit
-
-_Former file: `docs/engineering/HOSTED_SUPABASE_MIGRATION_GATE.md`._
-
-Source cross-check: `431c425a`, 2026-10-23. **The ordinary `pnpm db:migrate`
-runner must not be used against hosted Supabase.** It prepares local compatibility
-objects, including `auth.users`, `auth.uid()` and `auth.jwt()`, and explicitly
-refuses the hosted identity footprint. Hosted Auth objects belong to the platform.
-
-### Current repository support and unknown live state
-
-A manual adapter now exists in
-[HOSTED_SUPABASE.md](HOSTED_SUPABASE.md): first migration,
-organization alias views, migrations 00002–00053, migration 00054 to repoint
-foreign keys, then Data API lockdown and exact checksum ledger recording.
-This supersedes the older statement that no hosted path exists. It does not
-establish that the complete sequence has run or is safe on populated data.
-HOSTED_SUPABASE.md records 00001–00055 as applied on 2026-10-23 (00001–00038 by an
-earlier session whose SQL was not re-read) and does not record 00056–00068 as
-applied (GAP-021); older audit reports describe an earlier empty project. Neither is
-a current observation. This documentation pass made no live connection.
-
-The named historical target is `talentsphere-production`, project
-`qidckctwrkxyiwworchd`, Mumbai (`ap-south-1`). Validate the intended target and
-current schema/ledger before any action; never infer current state from these
-snapshots or mark equivalent objects applied without the matching checksums.
-
-### Static dependency audit
-
-From the repository root:
-
-```sh
-node scripts/audit-hosted-supabase-migrations.mjs
-```
-
-This reads checked-in migrations without a database connection and writes JSON
-to stdout. Exit 1 is expected while historical SQL refers to `auth.users`,
-`auth.uid()` or `auth.jwt()`. The report lists identity references, RLS declarations,
-privileged functions and public views. It is a dependency signal, not a test of
-current grants or authorization. Migration 00054 fixes historical foreign keys;
-it does not remove old file references or make Fastify tokens Supabase identities.
-
-### Release prerequisites
-
-1. Review all ordered migration/bootstrap dependencies and the hosted adapter.
-   Preserve historical SQL/checksums and the local migration path.
-2. Keep the existing Fastify identity boundary explicit: application users are
-   in `public.users`. Do not insert synthetic platform Auth users or replace
-   provider-managed functions. Changes of identity authority require approval.
-3. Rehearse the complete additive sequence on a disposable managed project,
-   including clean and populated upgrades, foreign keys, alias views and ledger.
-4. Review grants, RLS, privileged functions and views. Deny unintended Data API
-   access for `anon`/`authenticated`; test actual two-user/two-organization reads
-   and forged-owner mutations. API checks remain mandatory with a privileged DB
-   connection. An empty advisor result is not acceptance evidence.
-5. Configure only server-side `DATABASE_URL`; the API config checks the expected
-   `SUPABASE_PROJECT_REF` and `sslmode=verify-full` when that ref is configured.
-   Account for the session-scoped single-writer lease when choosing connectivity.
-6. Verify backup/restore, restart, concurrent writes, application workflows and
-   rollback/forward recovery before enabling Oracle traffic or real users.
-
-The historical dependency-audit document is consolidated here. No migration,
-credential, grant, schema, policy or deployment was changed by this audit.

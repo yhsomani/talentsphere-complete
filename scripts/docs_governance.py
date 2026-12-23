@@ -209,8 +209,8 @@ def audit(root: Path, strict_graph: bool = False) -> dict[str, Any]:
             "### 12.13 Aura Design System"
         ), "ADR")
         architecture_adrs_all = table_ids(section(
-            docs["architecture"], "## 26. Decision register",
-            "## 27. Agent quick reference"
+            docs["decisions"], "## Early decisions, ADR-001 to ADR-013",
+            "## ADR-015"
         ), "ADR")
         architecture_adrs = [
             value for value in architecture_adrs_all

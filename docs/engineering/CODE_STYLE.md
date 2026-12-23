@@ -21,7 +21,7 @@
 
 ## 3. Structure
 
-> **As-built snapshot at `eaa26ad06af4a8ec3ce0c901c9c66240cded3006` (2026-12-20).** TalentSphere is a pnpm modular monolith: React/Vite web, Fastify API and PostgreSQL worker, with six shared packages. There is no repository-wide application use-case layer. Feature route modules have been extracted incrementally, while `apps/api/src/server.ts` remains a large composition/route file (7,712 lines in this snapshot). Routes call domain functions and storage adapters directly in several flows. The central `packages/contracts/src/index.ts` contains about 216 Zod schema declarations (1,909 lines); `apps/api/src/storage/core-store.ts` contains the store contract plus memory and PostgreSQL implementations (1,250 lines). These are measured facts about this revision, not thresholds or requirements.
+> **Where the code stands.** [ARCHITECTURE.md](../ARCHITECTURE.md) describes the structure. Three files are large: `apps/api/src/server.ts` (5,332 lines on 2026-12-23, shrinking as routes move out under ADR-022), `packages/contracts/src/index.ts` (1,905) and `apps/api/src/storage/core-store.ts` (1,249). Routes call domain functions and storage adapters directly in several flows; there is no application use-case layer. These are measurements, not limits.
 
 **Rules for evolution**
 

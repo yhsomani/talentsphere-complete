@@ -10,10 +10,10 @@
  * session or is added to PUBLIC_ROUTES with a reason.
  *
  * PUBLIC_ROUTES is the explicit allowlist of routes that answer an anonymous
- * caller by design. Each entry says why, and cites the line of
- * docs/system-model/06-route-authorization.md that records it as anonymous
- * (`doc`), or says why that document does not (`doc: null`). Adding an entry
- * only to turn this suite green is a finding, not a fix.
+ * caller by design. Each entry says why. The same routes must be the ones that
+ * the Access column of docs/engineering/API_CONTRACTS.md opens to a caller
+ * without a session. Adding an entry only to turn this suite green is a finding,
+ * not a fix.
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { FastifyInstance, RouteOptions } from 'fastify';
@@ -40,178 +40,80 @@ vi.mock('fastify', async (importOriginal) => {
   return { ...actual, default: wrapped };
 });
 
-type PublicRoute = { why: string; doc: string | null };
-
 // Routes whose handler never calls extractUser (or only maybeExtractUser), so
 // an anonymous caller gets an answer. Keys are `METHOD path` as registered.
-const PUBLIC_ROUTES: Record<string, PublicRoute> = {
+const PUBLIC_ROUTES: Record<string, string> = {
   // --- Platform ---
-  'GET /api/v1/health': { why: 'liveness probe', doc: '`GET /health`, `/feature-flags`' },
-  'GET /api/v1/feature-flags': {
-    why: 'flags the signed-out web shell needs',
-    doc: '`GET /health`, `/feature-flags`',
-  },
-  'GET /api/v1/internal/worker-jobs': {
-    why: 'dev/test-only queue inspector; callNotFound outside development and test',
-    doc: null, // not covered by 06
-  },
-  // --- Auth (06 defers this group to 02-flows.md) ---
-  'POST /api/v1/auth/register': { why: 'sign-up', doc: null },
-  'POST /api/v1/auth/login': { why: 'sign-in', doc: null },
-  'POST /api/v1/auth/password-reset/request': {
-    why: 'forgotten password: same answer for every email (ADR-019)',
-    doc: null,
-  },
-  'POST /api/v1/auth/password-reset/confirm': {
-    why: 'the emailed single-use token is the credential (ADR-019)',
-    doc: null,
-  },
-  'GET /api/v1/files/:id/content': {
-    why: 'signed, 5-minute download link: the HMAC signature is the credential (ADR-020)',
-    doc: null,
-  },
+  'GET /api/v1/health': 'liveness probe',
+  'GET /api/v1/feature-flags': 'flags the signed-out web shell needs',
+  'GET /api/v1/internal/worker-jobs':
+    'dev/test-only queue inspector; callNotFound outside development and test',
+  // --- Auth ---
+  'POST /api/v1/auth/register': 'sign-up',
+  'POST /api/v1/auth/login': 'sign-in',
+  'POST /api/v1/auth/password-reset/request':
+    'forgotten password: same answer for every email (ADR-019)',
+  'POST /api/v1/auth/password-reset/confirm':
+    'the emailed single-use token is the credential (ADR-019)',
+  'GET /api/v1/files/:id/content':
+    'signed, 5-minute download link: the HMAC signature is the credential (ADR-020)',
   // --- Profiles, evidence, portfolio (canViewProfile lets anonymous read public profiles) ---
-  'GET /api/v1/profile/:id': { why: 'public profile read', doc: '`GET /profile/:id`' },
-  'GET /api/v1/evidence/:id': {
-    why: 'evidence of a public profile (maybeExtractUser + canViewProfile)',
-    doc: null, // MISMATCH: 06 lists the route but not that anonymous callers may read it
-  },
-  'GET /api/v1/evidence/subject/:subjectId': {
-    why: 'evidence list of a public profile (maybeExtractUser + canViewProfile)',
-    doc: null, // MISMATCH: as above
-  },
-  'GET /api/v1/evidence/:id/verify-public': {
-    why: 'public proof of a record',
-    doc: 'public proof is anonymous',
-  },
-  'GET /api/v1/portfolio/projects/:id': {
-    why: 'public portfolio project',
-    doc: 'anon may read public projects',
-  },
-  'GET /api/v1/portfolio/showcase/:targetUserId': {
-    why: 'public portfolio projects of a user',
-    doc: null, // not listed in 06 (the portfolio row names /projects only)
-  },
+  'GET /api/v1/profile/:id': 'public profile read',
+  'GET /api/v1/evidence/:id': 'evidence of a public profile (maybeExtractUser + canViewProfile)',
+  'GET /api/v1/evidence/subject/:subjectId':
+    'evidence list of a public profile (maybeExtractUser + canViewProfile)',
+  'GET /api/v1/evidence/:id/verify-public': 'public proof of a record',
+  'GET /api/v1/portfolio/projects/:id': 'public portfolio project',
+  'GET /api/v1/portfolio/showcase/:targetUserId': 'public portfolio projects of a user',
   // --- Skills ---
-  'GET /api/v1/skills': { why: 'skill taxonomy', doc: '`GET /skills`, `POST /skills`' },
-  'GET /api/v1/skills/:id/graph': { why: 'skill taxonomy graph', doc: null }, // not covered
-  'GET /api/v1/skills/forecast/top-growth': {
-    why: 'market forecast',
-    doc: '`GET /skills/forecast/top-growth`, `/skills/:id/forecast` | anonymous',
-  },
-  'GET /api/v1/skills/:skillId/forecast': {
-    why: 'market forecast',
-    doc: '`GET /skills/forecast/top-growth`, `/skills/:id/forecast` | anonymous',
-  },
-  'GET /api/v1/skills/endorsements/recipients/:recipientId': {
-    why: 'endorsements a person received, under their profile privacy (GAP-219)',
-    doc: null, // 06 says `/skills/endorsements*` is "any signed-in"; anonymous reads follow canViewProfile
-  },
-  // --- Jobs and organizations (06 defers this group to 02-flows.md) ---
-  'GET /api/v1/jobs': { why: 'public job board', doc: null },
-  'GET /api/v1/jobs/:id': { why: 'public job detail', doc: null },
-  'GET /api/v1/organizations/:id': { why: 'public organization card', doc: null },
-  'GET /api/v1/feedback/aggregate-insights': {
-    why: 'cross-organization feedback counts (CF-36)',
-    doc: '`GET /feedback/aggregate-insights`',
-  },
-  // --- Work history and references (06 defers this group to 02-flows.md) ---
-  'GET /api/v1/candidates/:candidateId/work-history': {
-    why: 'work history follows profile visibility (workHistoryReader)',
-    doc: null,
-  },
-  'GET /api/v1/candidates/:candidateId/work-history-graph': {
-    why: 'work history follows profile visibility (workHistoryReader)',
-    doc: null,
-  },
-  'GET /api/v1/references/:refId': {
-    why: 'referee link, authorised by the emailed x-reference-token',
-    doc: null,
-  },
-  'POST /api/v1/candidates/work-history/references/:refId/submit': {
-    why: 'referee submits through the emailed link',
-    doc: null,
-  },
+  'GET /api/v1/skills': 'skill taxonomy',
+  'GET /api/v1/skills/:id/graph': 'skill taxonomy graph',
+  'GET /api/v1/skills/forecast/top-growth': 'market forecast',
+  'GET /api/v1/skills/:skillId/forecast': 'market forecast',
+  'GET /api/v1/skills/endorsements/recipients/:recipientId':
+    'endorsements a person received, under their profile privacy (GAP-219)',
+  // --- Jobs and organizations ---
+  'GET /api/v1/jobs': 'public job board',
+  'GET /api/v1/jobs/:id': 'public job detail',
+  'GET /api/v1/organizations/:id': 'public organization card',
+  'GET /api/v1/feedback/aggregate-insights': 'cross-organization feedback counts (CF-36)',
+  // --- Work history and references ---
+  'GET /api/v1/candidates/:candidateId/work-history':
+    'work history follows profile visibility (workHistoryReader)',
+  'GET /api/v1/candidates/:candidateId/work-history-graph':
+    'work history follows profile visibility (workHistoryReader)',
+  'GET /api/v1/references/:refId': 'referee link, authorised by the emailed x-reference-token',
+  'POST /api/v1/candidates/work-history/references/:refId/submit':
+    'referee submits through the emailed link',
   // --- Salaries, career, learning impact (k-anonymous aggregates) ---
-  'GET /api/v1/salaries/benchmarks': {
-    why: 'k-anonymous aggregate',
-    doc: 'benchmarks and company summary anonymous',
-  },
-  'GET /api/v1/salaries/company/:companyName': {
-    why: 'k-anonymous aggregate',
-    doc: 'benchmarks and company summary anonymous',
-  },
-  'GET /api/v1/career/benchmarks': {
-    why: 'k-anonymous aggregate',
-    doc: 'benchmarks, probability and pathways anonymous',
-  },
-  'POST /api/v1/career/transition-probability': {
-    why: 'k-anonymous aggregate (compute only)',
-    doc: 'benchmarks, probability and pathways anonymous',
-  },
-  'GET /api/v1/career/pathways': {
-    why: 'k-anonymous aggregate',
-    doc: 'benchmarks, probability and pathways anonymous',
-  },
-  'GET /api/v1/learning/impact/courses/:courseId': {
-    why: 'cohort-floored metrics',
-    doc: 'metrics anonymous with cohort floor 30',
-  },
-  'GET /api/v1/learning/impact/dashboard': {
-    why: 'cohort-floored metrics',
-    doc: 'metrics anonymous with cohort floor 30',
-  },
+  'GET /api/v1/salaries/benchmarks': 'k-anonymous aggregate',
+  'GET /api/v1/salaries/company/:companyName': 'k-anonymous aggregate',
+  'GET /api/v1/career/benchmarks': 'k-anonymous aggregate',
+  'POST /api/v1/career/transition-probability': 'k-anonymous aggregate (compute only)',
+  'GET /api/v1/career/pathways': 'k-anonymous aggregate',
+  'GET /api/v1/learning/impact/courses/:courseId': 'cohort-floored metrics',
+  'GET /api/v1/learning/impact/dashboard': 'cohort-floored metrics',
   // --- Reputation (CF-36) ---
-  'GET /api/v1/reputation/instructors/:instructorId': {
-    why: 'public reputation read',
-    doc: '`/reputation/instructors`, `/organizations` | reads anonymous',
-  },
-  'GET /api/v1/reputation/organizations/:organizationId': {
-    why: 'public reputation read',
-    doc: '`/reputation/instructors`, `/organizations` | reads anonymous',
-  },
-  'GET /api/v1/reputation/organizations/:organizationId/reviews': {
-    why: 'public reputation read',
-    doc: '`/reputation/instructors`, `/organizations` | reads anonymous',
-  },
+  'GET /api/v1/reputation/instructors/:instructorId': 'public reputation read',
+  'GET /api/v1/reputation/organizations/:organizationId': 'public reputation read',
+  'GET /api/v1/reputation/organizations/:organizationId/reviews': 'public reputation read',
   // --- Learning catalogue and credentials ---
-  'GET /api/v1/challenges': { why: 'challenge catalogue', doc: '`GET /challenges*` | anonymous' },
-  'GET /api/v1/challenges/:id': {
-    why: 'challenge detail (hidden tests removed)',
-    doc: '`GET /challenges*` | anonymous',
-  },
-  'GET /api/v1/courses': { why: 'published course catalogue', doc: null }, // not covered
-  'GET /api/v1/courses/:id': {
-    why: 'published course detail; unpublished only for instructor/admin',
-    doc: '`GET /courses/:id`',
-  },
-  'GET /api/v1/certificates/:certificateNumber': {
-    why: 'public certificate check',
-    doc: '`GET /certificates/*`, `/verify/:hash` | anonymous',
-  },
-  'GET /api/v1/certificates/verify/:hash': {
-    why: 'public certificate check',
-    doc: '`GET /certificates/*`, `/verify/:hash` | anonymous',
-  },
-  'GET /api/v1/verify/:hash': {
-    why: 'public credential check',
-    doc: '`GET /certificates/*`, `/verify/:hash` | anonymous',
-  },
+  'GET /api/v1/challenges': 'challenge catalogue',
+  'GET /api/v1/challenges/:id': 'challenge detail (hidden tests removed)',
+  'GET /api/v1/courses': 'published course catalogue',
+  'GET /api/v1/courses/:id': 'published course detail; unpublished only for instructor/admin',
+  'GET /api/v1/certificates/:certificateNumber': 'public certificate check',
+  'GET /api/v1/certificates/verify/:hash': 'public certificate check',
+  'GET /api/v1/verify/:hash': 'public credential check',
   // --- Search, moderation, analytics ---
-  'GET /api/v1/search': { why: 'public search', doc: '`GET /search*` | anonymous' },
-  'GET /api/v1/search/autocomplete': { why: 'public search', doc: '`GET /search*` | anonymous' },
-  'GET /api/v1/search/commands': {
-    why: 'command palette entries',
-    doc: '`GET /search*` | anonymous',
-  },
-  'POST /api/v1/analytics/events': {
-    why: 'anonymous telemetry allowed',
-    doc: '`POST /analytics/events` | anonymous allowed',
-  },
-  // --- Billing (06 defers this group to 02-flows.md) ---
-  'GET /api/v1/billing/plans': { why: 'public price list', doc: null },
-  'POST /api/v1/billing/webhook': { why: 'authenticated by HMAC signature header', doc: null },
-  'POST /api/v1/billing/stripe-webhook': { why: 'authenticated by Stripe signature', doc: null },
+  'GET /api/v1/search': 'public search',
+  'GET /api/v1/search/autocomplete': 'public search',
+  'GET /api/v1/search/commands': 'command palette entries',
+  'POST /api/v1/analytics/events': 'anonymous telemetry allowed',
+  // --- Billing ---
+  'GET /api/v1/billing/plans': 'public price list',
+  'POST /api/v1/billing/webhook': 'authenticated by HMAC signature header',
+  'POST /api/v1/billing/stripe-webhook': 'authenticated by Stripe signature',
 };
 
 const PARAM_VALUE = '3f8c2a54-7d1e-4b6a-9c0f-1a2b3c4d5e6f';
@@ -356,12 +258,14 @@ describe('SEC: every non-public /api/v1 route requires a valid session (A10-005)
     expect(nowAuthenticated).toEqual([]);
   });
 
-  it('records each public route as anonymous in 06-route-authorization.md where the doc covers it', () => {
-    const doc = readFileSync('docs/system-model/06-route-authorization.md', 'utf8');
-    const missing = Object.entries(PUBLIC_ROUTES)
-      .filter(([, entry]) => entry.doc !== null && !doc.includes(entry.doc))
-      .map(([key, entry]) => `${key}: ${entry.doc}`);
-    expect(missing).toEqual([]);
+  it('matches the routes that API_CONTRACTS.md opens to a caller without a session', () => {
+    const doc = readFileSync('docs/engineering/API_CONTRACTS.md', 'utf8');
+    const rows = [...doc.matchAll(/^\| `([A-Z]+ \/api\/v1\/[^`]+)` \| ([^|]+) \|/gm)];
+    expect(rows.length).toBe(routes.length);
+    const open = rows
+      .filter(([, , access]) => /^(public|link token|signed webhook|test only)\b/.test(access))
+      .map(([, route]) => route);
+    expect(open.sort()).toEqual(Object.keys(PUBLIC_ROUTES).sort());
   });
 
   it('refuses every other route without a valid session: 401 UNAUTHENTICATED', async () => {

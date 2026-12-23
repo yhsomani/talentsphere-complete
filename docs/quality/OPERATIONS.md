@@ -246,7 +246,8 @@ effect; in particular `AI_ENABLED=false` does not disable AI routes (GAP-071).
 - The API now holds a PostgreSQL session advisory lock for its entire
   lifetime (`pg_try_advisory_lock(718201, 1)`). A second API process against
   the same database refuses to boot, rather than serving a stale read model.
-  Losing the lock session makes API traffic return 503 until restarted.
+  If the lock session is lost, API traffic answers 503 and the process shuts
+  down with exit code 1, so that its supervisor restarts it (`lifecycle.ts`).
   This is a **single-writer enforcement**, not horizontal scaling support.
 - The worker checks `public.worker_health.last_seen_at` between claim cycles and writes a heartbeat when ten seconds have elapsed; long batches can delay the write.
   Admin health diagnostics now mark the queue degraded if the last heartbeat
@@ -255,7 +256,7 @@ effect; in particular `AI_ENABLED=false` does not disable AI routes (GAP-071).
   response alone does not establish worker processing.
 - For ordinary local PostgreSQL, apply migrations with `pnpm db:migrate` (`scripts/migrate.mjs`: one transaction per
   file, `schema_migrations` ledger, re-running is a no-op). CI applies all migrations to
-  an empty database and re-runs the runner on every push. Hosted Supabase must use the separate [migration gate](../engineering/DATABASE.md#hosted-supabase-migration-gate-and-dependency-audit); the local runner refuses it.
+  an empty database and re-runs the runner on every push. Hosted Supabase must use the separate [migration gate](../engineering/HOSTED_SUPABASE.md#hosted-supabase-migration-gate-and-dependency-audit); the local runner refuses it.
 - Migration `00043` builds a case-insensitive unique index on `users.email`; on a database
   that already holds two emails differing only by case it fails — de-duplicate first.
 - **Rows changed directly in SQL are seen by the API only after a restart** (the read

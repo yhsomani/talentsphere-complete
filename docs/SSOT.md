@@ -21,7 +21,7 @@ This file owns product intent. Each other subject has one owning document, liste
 | Business rules, state machines | [`registries/BUSINESS_RULE_REGISTRY.md`](registries/BUSINESS_RULE_REGISTRY.md) | Whether a rule is enforced |
 | User journeys and screens | [`experience/JOURNEY_REGISTRY.md`](experience/JOURNEY_REGISTRY.md), [`experience/APP_FLOW.md`](experience/APP_FLOW.md) | — |
 | UI and UX design | [`experience/UI_UX_DESIGN_SYSTEM.md`](experience/UI_UX_DESIGN_SYSTEM.md); micro-interactions in Appendix D here | — |
-| Architecture as built | [`ARCHITECTURE.md`](ARCHITECTURE.md) | The intended target, which is in [`engineering/TARGET_ARCHITECTURE.md`](engineering/TARGET_ARCHITECTURE.md) and §12 here |
+| Architecture as built | [`ARCHITECTURE.md`](ARCHITECTURE.md) | The original intent, which is in §12 here |
 | Architecture decisions | [`engineering/DECISIONS.md`](engineering/DECISIONS.md) (ADR-015 onward) | — |
 | Database | [`engineering/DATABASE.md`](engineering/DATABASE.md); hosted state in [`engineering/HOSTED_SUPABASE.md`](engineering/HOSTED_SUPABASE.md) | — |
 | HTTP API | [`engineering/API_CONTRACTS.md`](engineering/API_CONTRACTS.md) | — |
@@ -618,7 +618,7 @@ Documentation sources used (not application code):
 - docs/blueprint/05_SECURITY_PRIVACY.md — deny-by-default, least privilege, tenant isolation, consent, privileged authentication, break-glass, audit and human-accountability requirements.
 - docs/blueprint/02_MODULES/ — module actor, ownership, consent and scope rules; module documents remain intent unless ratified.
 - docs/product/PRD.md, docs/PRICING.md, docs/experience/ and docs/registries/ — product capabilities, entitlement boundaries, journeys and business rules.
-- docs/system-model/06-route-authorization.md, docs/quality/SECURITY.md, docs/ARCHITECTURE.md, docs/governance/GAP_REGISTER.md and dated audit reports — used only to record documented caveats and policy conflicts; no implementation behavior was used to grant a permission.
+- docs/history/consolidated-2026-12/system-model/06-route-authorization.md, docs/quality/SECURITY.md, docs/ARCHITECTURE.md, docs/governance/GAP_REGISTER.md and dated audit reports — used only to record documented caveats and policy conflicts; no implementation behavior was used to grant a permission.
 
 Where sources disagree, use U / DENY and retain the conflict as an owner decision. Historical reports are snapshots and do not override the current SSOT or an approved decision record.
 

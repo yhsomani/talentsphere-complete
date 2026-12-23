@@ -1,15 +1,28 @@
 # Architecture decision records
 
-> **Status.** As-built decisions (ADR-015, ADR-016), the decisions the owner delegated on 2026-11-26 (ADR-017 to ADR-029), the free-tier service picks (ADR-030 and ADR-031, 2026-11-27) and the slice decisions ADR-032 to ADR-034 (2026-11-27). ADR-035 to ADR-052 record subsequent decisions; the review below remains a dated 2026-11-30 snapshot and does not review later ADRs. ADR-015 is ratified by ADR-017. The [ADR review of 2026-11-30](#adr-review-2026-11-30) at the end of this file says which records are still accurate against the code at `466ba74`; where an ADR's own text and the review differ, the review is newer.
+> **Status.** Living document. It holds the full text of every decision from ADR-015 on, and the state of the two early series. The next free number is ADR-053. The [ADR review](#adr-review-2026-11-30) is a snapshot of 2026-11-30 and does not cover later decisions.
 >
-> **What this file holds.** Decisions about built behaviour. `ARCHITECTURE.md` holds the decision register; this file keeps the full ADR text.
->
-> **Merged on 2026-11-25** from the files listed below; each one is a section under its original title. Nothing was removed; the originals are in git history at commit `08387ec`.
+> **How to use it.** A decision holds until a later one replaces it. The later record names the one that it replaces.
 
-| Section | Former file |
-| --- | --- |
-| ADR-015 — Persist the core career loop; keep the API's Maps as a read model | `docs/engineering/adr/ADR-015-core-loop-persistence.md` |
-| ADR-016 — Measure UI quality in a real browser, and test it adversarially | `docs/engineering/adr/ADR-016-browser-measured-ui-quality-gates.md` |
+## Early decisions, ADR-001 to ADR-013
+
+> **Two early series share the numbers 001 to 013. Both are closed: no number is reused or renumbered.** Always write "SSOT ADR-009" or "ARCHITECTURE ADR-010". A bare ADR-001 to ADR-013 is an error in new text. ADR-014 was never assigned. From ADR-015 on, one series lives in this file; the next free number is ADR-053.
+
+| No. | SSOT decision (intent) | Status now | ARCHITECTURE decision (as built) | Status now |
+| --- | --- | --- | --- | --- |
+| ADR-001 | Supabase Auth issues sessions | Replaced by ADR-017, ADR-019, ADR-035 | Fastify modular monolith | In force (ADR-049) |
+| ADR-002 | React and Vite, Fastify monolith, PostgreSQL | In force | Pure domain functions | In force |
+| ADR-003 | Baseline tables, row-level security, deny by default | Partly met: RLS is on for all 118 tables, but the API role bypasses it (GAP-003) | Memory persistence | Replaced for the core by ADR-015 |
+| ADR-004 | Realtime is optional | Not built | Self-issued HMAC sessions | In force; the token travels in a cookie since ADR-019 |
+| ADR-005 | Stripe webhook idempotency and demo stubs | Idempotency in force; demo stubs dropped (DECISIONS, ADR review of 2026-11-30) | Shared Zod contracts | In force |
+| ADR-006 | Chrome extension | Not built | Central error envelope | In force |
+| ADR-007 | Provider-agnostic media | Not built | Local heuristic AI | In force |
+| ADR-008 | Institutional tenancy | Not built | Early memory queue engine | Replaced by the durable worker; code unused |
+| ADR-009 | Durable queue, heavy-job worker, Edge Functions | Queue and worker in force; Edge Functions and a second queue dropped (ADR-049, TPD-06) | SQL-as-text migration guard | Replaced by the migration runner |
+| ADR-010 | RLS policy generator | Not built | pnpm, packages before apps | In force |
+| ADR-011 | Media model owns lesson content | Not built | Reticle for visible changes | Narrowed: browser evidence is required, the tool is optional (C-12) |
+| ADR-012 | Domain boundaries, feature-based frontend | In force as a direction (ADR-049) | not used | |
+| ADR-013 | Cross-domain through events or service interfaces only | Direction only; no automatic rule checks it | not used | |
 
 ## ADR-015 — Persist the core career loop; keep the API's Maps as a read model
 
@@ -17,8 +30,7 @@ _Former file: `docs/engineering/adr/ADR-015-core-loop-persistence.md`._
 
 - **Status:** Accepted. **Ratified 2026-11-26** by [ADR-017](#adr-017--ratify-adr-015-fastify-and-postgresql-are-the-architecture-of-record-issue-46) under the owner's delegated authority. The populated-database rehearsal under "Escalation" is still a step to run before `00043` touches real data.
 - **Date:** 2026-10-10
-- **Supersedes:** ADR-003 in `ARCHITECTURE.md` §26 ("in-memory Maps as runtime persistence") for the entities listed below.
-- **Numbering:** `SSOT.md` uses ADR-001…013 for intended architecture and `ARCHITECTURE.md` §26 uses ADR-001…011 for the implemented one. ADR-014 is unassigned.
+- **Supersedes:** ARCHITECTURE ADR-003 ("in-memory Maps as runtime persistence") for the entities listed below.
 
 ### Context
 
@@ -175,7 +187,7 @@ On 2026-11-26 the owner delegated every open decision in this repository to Clau
 - **Steps only the owner can run:** none beyond ADR-018. Reset emails need live email delivery to reach users; until then they go to the labelled dev outbox.
 - **Built (API side):** `apps/api/src/session-cookie.ts`. Register, login, password change and "sign out other devices" set `ts_session`; sign-out clears it; every session read takes the Bearer header first, then the cookie; where the cookie signs someone in, a write without the CSRF header or from an origin outside `CORS_ALLOWED_ORIGINS` is refused (403), and an optional sign-in ignores such a cookie. A stale cookie never blocks the login form. Cookie headers are redacted from logs. Tests: `tests/integration/session-cookie.test.ts`.
 - **Built (web side):** the web app keeps no token. `apps/web/src/lib/session.ts` stores only the signed-in user as a UI marker (and removes a token an older version left); `apiFetch` sends `X-TalentSphere-CSRF: 1` with the cookie and never an `Authorization` header. E2E specs seed the cookie (`sessionCookie` in `tests/e2e/fixtures.ts`). Someone signed in before this change is asked to sign in once more, because their browser has no cookie yet.
-- **Built (password reset):** `POST /api/v1/auth/password-reset/request` answers 202 with the same message for every email, and for a known account stores a reset token (`password_reset_tokens`, migration 00058; only the SHA-256 hash) and queues `auth.password_reset_requested`, which the worker sends as the `auth.password_reset` email with a link to `/reset-password#token=…` (the token stays in the URL fragment). At most three links an hour are sent to one account; further requests get the same answer and send nothing. `POST /api/v1/auth/password-reset/confirm` claims the token in one statement (so a link works once even under a race), refuses it after 30 minutes, sets the new password, advances the session cutoff, ends the account's other unused links, clears the cookie and does not sign anyone in. A password change also ends unused links; account erasure deletes them. Rules: `packages/domain/src/auth.ts`. Web: `/forgot-password` (linked from sign-in) and `/reset-password`. Tests: `tests/unit/password-reset-domain.test.ts`, `tests/integration/password-reset.test.ts`, `tests/pg/password-reset.test.ts`, `tests/e2e/password-reset.spec.ts`. The raw token is in the queued job payload until the job is purged (7 days, as for reference links); it stops working after 30 minutes.
+- **Built (password reset):** `POST /api/v1/auth/password-reset/request` answers 202 with the same message for every email, and for a known account stores a reset token (`password_reset_tokens`, migration 00058; only the SHA-256 hash) and queues `auth.password_reset_requested`, which the worker sends as the `auth.password_reset` email with a link to `/reset-password#token=…` (the token stays in the URL fragment). At most three links an hour are sent to one account; further requests get the same answer and send nothing. `POST /api/v1/auth/password-reset/confirm` claims the token in one statement (so a link works once even under a race), refuses it after 30 minutes, sets the new password, advances the session cutoff, ends the account's other unused links, clears the cookie and does not sign anyone in. A password change also ends unused links; account erasure deletes them. Rules: `packages/domain/src/auth.ts`. Web: `/forgot-password` (linked from sign-in) and `/reset-password`. Tests: `tests/unit/password-reset-domain.test.ts`, `tests/integration/password-reset.test.ts`, `tests/pg/password-reset.test.ts`, `tests/e2e/password-reset.spec.ts`. The raw token is in the queued job payload only until the job finishes, when `SECRET_PAYLOAD_KEYS` (`packages/domain/src/background-jobs.ts`) removes it, as for reference links; it stops working after 30 minutes. (Corrected 2026-12-23: this said 7 days, which is how long the rest of the job is kept.)
 
 ### ADR-020 — Files: S3-compatible object storage behind an adapter, with malware scanning (plan TS-06)
 
@@ -730,6 +742,6 @@ A documentation audit re-read every ADR against the code at `main` `466ba74` (me
 
 **Decisions recorded elsewhere.**
 
-- **Numbering collision (conflict C-13, open).** `ARCHITECTURE.md` §26 uses ADR-001 to ADR-011 for the implemented system and `SSOT.md` uses ADR-001 to ADR-013 for intent, with different meanings (for example, ARCHITECTURE ADR-001 is the Fastify monolith, SSOT ADR-001 is Supabase Auth). Until the owner picks a scheme, cite those numbers with their file ("ARCHITECTURE ADR-004", "SSOT ADR-004"). New ADRs continue from ADR-053 in this file (ADR-035 to ADR-052 are recorded above).
+- **Numbering collision (conflict C-13), closed 2026-12-23.** See [Early decisions](#early-decisions-adr-001-to-adr-013).
 - **SSOT intent overridden by accepted ADRs.** SSOT ADR-001 (Supabase Auth), ADR-005 (Stripe demo stubs) and ADR-009 / Amendment A.3 (Supabase Queues and Edge Functions) are contradicted by ADR-017, ADR-019 and TPD-06. The SSOT text is unchanged because amending it needs the owner.
 - **TPD-01 to TPD-10** are recorded as "Decided" only in [`product/TRANSFORMATION_PLAN.md`](../product/TRANSFORMATION_PLAN.md) §16, although code follows them (TPD-04 is `apps/api/src/parked.ts`; TPD-05 is why new stores read SQL). They were decided under the owner's delegated authority on 2026-11-26 and are cited here as decisions of record; TPD-10 is a recommendation only.

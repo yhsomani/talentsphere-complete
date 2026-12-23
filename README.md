@@ -59,7 +59,7 @@ The privacy sweep is scheduled and tested, but legal approval, monitored
 privacy/security contacts and staging erasure evidence remain outstanding
 ([issue #45](https://github.com/yhsomani/talentsphere-complete/issues/45)).
 See the [conflict register](docs/history/consolidated-2026-12/system-model/03-conflicts-conditions-audit.md#system-model-03--conflict-register-and-decision-records) and
-[route review](docs/system-model/06-route-authorization.md).
+[route list with access rules](docs/engineering/API_CONTRACTS.md#complete-static-endpoint-index).
 
 ## Local development
 
@@ -76,7 +76,7 @@ retain R3/R4 controls.**
    above their working directory. Existing environment values take precedence.
 3. For **local PostgreSQL**, run `pnpm db:migrate`. This changes the database and
    may create it. Do not use this runner on hosted Supabase; follow the
-   [hosted migration gate](docs/engineering/DATABASE.md#hosted-supabase-migration-gate-and-dependency-audit).
+   [hosted migration gate](docs/engineering/HOSTED_SUPABASE.md#hosted-supabase-migration-gate-and-dependency-audit).
 4. Run `pnpm build` before `pnpm dev`. API and worker `dev` scripts execute
    `dist/index.js`; they do not compile or watch TypeScript. Rebuild and restart
    those processes after source changes. The web `dev` script runs Vite.
