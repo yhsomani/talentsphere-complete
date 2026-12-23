@@ -27,10 +27,17 @@ describe('Privacy boundaries (GAP-217 to GAP-223)', () => {
     ['platform_admin']
   );
 
-  const call = async (method: string, url: string, token?: string, payload?: unknown) => {
+  const call = async (
+    method: string,
+    url: string,
+    token?: string,
+    payload?: unknown,
+    remoteAddress?: string
+  ) => {
     const res = await app.inject({
       method: method as 'GET',
       url,
+      ...(remoteAddress && { remoteAddress }),
       headers: token ? { authorization: `Bearer ${token}` } : {},
       ...(payload !== undefined ? { payload: payload as Record<string, unknown> } : {}),
     });
@@ -53,12 +60,15 @@ describe('Privacy boundaries (GAP-217 to GAP-223)', () => {
 
   const register = async (role: 'candidate' | 'recruiter'): Promise<Account> => {
     seq += 1;
-    const res = await call('POST', '/api/v1/auth/register', undefined, {
+    const account = {
       email: `privacy.${role}.${seq}@example.com`,
       password: 'Password123!Secure',
       fullName: `Privacy ${role} ${seq}`,
       role,
-    });
+    };
+    // Sign-ups are limited per address; these are different people.
+    const address = `10.0.0.${seq}`;
+    const res = await call('POST', '/api/v1/auth/register', undefined, account, address);
     expect(res.status).toBe(201);
     return { token: res.body.token, userId: res.body.user.id, profileId: res.body.profile.id };
   };
@@ -127,6 +137,74 @@ describe('Privacy boundaries (GAP-217 to GAP-223)', () => {
       expect(
         (await call('GET', `/api/v1/portfolio/projects/${id}`, hiringRecruiter.token)).status
       ).toBe(200);
+    });
+  });
+
+  describe('GAP-321: a hiring team sees the roles of a person who applied', () => {
+    it('gives company, title, dates and level of each role, and nothing else about it', async () => {
+      const candidate = await register('candidate');
+      await setPrivacy(candidate, 'private');
+      const roles = [
+        { companyName: 'Older Works', title: 'Engineer', startDate: '2018-01-01' },
+        { companyName: 'Newer Works', title: 'Lead', startDate: '2021-05-01', isCurrent: true },
+      ];
+      for (const role of roles) {
+        const added = await call('POST', '/api/v1/candidates/work-history', candidate.token, {
+          endDate: role.isCurrent ? undefined : '2021-04-01',
+          description: 'A private note about this role.',
+          corporateEmail: `privacy.${seq}@newer-works.example`,
+          ...role,
+        });
+        expect(added.status).toBe(201);
+      }
+
+      const recruiter = await register('recruiter');
+      const orgId = await orgFor(recruiter);
+      const created = await call('POST', '/api/v1/jobs', recruiter.token, {
+        orgId,
+        title: 'Site reliability engineer',
+        description: 'Run the platform with a small team.',
+        location: 'Remote',
+        employmentType: 'full_time',
+      });
+      expect(created.status).toBe(201);
+      const jobId = created.body.job.id as string;
+      for (const status of ['pending_approval', 'approved', 'published']) {
+        await call('PATCH', `/api/v1/jobs/${jobId}/status`, recruiter.token, { status });
+      }
+      const list = () => call('GET', `/api/v1/jobs/${jobId}/applications`, recruiter.token);
+      expect((await list()).body.applications).toEqual([]);
+      expect((await call('POST', `/api/v1/jobs/${jobId}/apply`, candidate.token, {})).status).toBe(
+        201
+      );
+
+      const [applicant] = (await list()).body.applications;
+      expect(applicant.workHistory).toEqual([
+        {
+          id: expect.any(String),
+          companyName: 'Newer Works',
+          title: 'Lead',
+          startDate: '2021-05-01',
+          isCurrent: true,
+          badgeTier: 'none',
+          emailVerified: false,
+        },
+        {
+          id: expect.any(String),
+          companyName: 'Older Works',
+          title: 'Engineer',
+          startDate: '2018-01-01',
+          endDate: '2021-04-01',
+          isCurrent: false,
+          badgeTier: 'none',
+          emailVerified: false,
+        },
+      ]);
+      expect(JSON.stringify(applicant)).not.toContain('newer-works.example');
+      const outsider = await register('recruiter');
+      await orgFor(outsider);
+      const refused = await call('GET', `/api/v1/jobs/${jobId}/applications`, outsider.token);
+      expect(refused.status).toBe(403);
     });
   });
 

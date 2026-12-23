@@ -13,6 +13,7 @@ import {
   type createNotificationEntity,
   DomainError,
   evidenceSummaryForReviewers,
+  rolesForReviewers,
   hiringTeamApplicationUpdate,
   isPlatformAdmin,
   submitJobApplication,
@@ -272,6 +273,7 @@ export function registerApplicationRoutes(app: FastifyInstance, deps: Applicatio
                 histories.some((h) => h.badgeTier === tier)
               ) ?? 'none',
           },
+          workHistory: rolesForReviewers(histories),
         };
       });
 

@@ -49,8 +49,8 @@ export const LandingPage: React.FC = () => {
         <div>
           <p>
             Add the roles you have held. Ask the people you worked with to vouch for you, and
-            confirm your work email if the employer is on TalentSphere. Companies hiring here see
-            how many of your roles are verified, and how strongly.
+            confirm your work email if the employer is on TalentSphere. A company you apply to sees
+            each role and how far it is verified.
           </p>
           <div className="cluster gap-above">
             {signedIn ? (
@@ -114,7 +114,7 @@ export const LandingPage: React.FC = () => {
             <li>
               Post jobs for your company, free during early access. We set up each company first.
             </li>
-            <li>See how many of an applicant’s roles are verified, and how strongly.</li>
+            <li>See each role an applicant has held, and how far it is verified.</li>
             <li>Move applicants from review to offer.</li>
           </ul>
           <ButtonLink to="/signup?role=recruiter">Create a hiring account</ButtonLink>

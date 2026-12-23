@@ -67,6 +67,26 @@ export interface VerifiedWorkHistory {
   updatedAt: string;
 }
 
+/**
+ * What the hiring team sees of an applicant's roles, newest first (GAP-321):
+ * company, title, dates and how far each is verified. The work email, the
+ * referees and the person's own description stay out.
+ */
+export function rolesForReviewers(histories: readonly VerifiedWorkHistory[]) {
+  return [...histories]
+    .sort((a, b) => b.startDate.localeCompare(a.startDate))
+    .map((h) => ({
+      id: h.id,
+      companyName: h.companyName,
+      title: h.title,
+      startDate: h.startDate,
+      ...(h.endDate && { endDate: h.endDate }),
+      isCurrent: h.isCurrent,
+      badgeTier: h.badgeTier,
+      emailVerified: Boolean(h.emailVerifiedAt),
+    }));
+}
+
 export interface WorkHistoryGraphNode {
   id: string;
   type: 'candidate' | 'company' | 'reference' | 'skill';

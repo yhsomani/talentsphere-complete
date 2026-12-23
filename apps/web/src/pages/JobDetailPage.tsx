@@ -560,8 +560,8 @@ export const JobDetailPage: React.FC = () => {
           )}
         </div>
         <p className="small muted gap-above">
-          The hiring team sees your profile, your note, the evidence you attach and how your work
-          history is verified.
+          The hiring team sees your profile, your note, the evidence you attach, and each role in
+          your work history with its dates and how far it is verified.
         </p>
       </form>
     );
