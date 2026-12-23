@@ -88,7 +88,7 @@ test.describe('E2E: Lesson player (F-07)', () => {
 
     // Open the course from the list.
     await page.goto('/learning');
-    await page.getByTestId('learning-open').first().click();
+    await page.locator(`[data-testid="learning-open"][href="/learning/${courseId}"]`).click();
     await expect(page).toHaveURL(new RegExp(`/learning/${courseId}$`));
     await expect(page.getByTestId('course-page')).toContainText(detail.course.title);
 

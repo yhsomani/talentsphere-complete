@@ -2,6 +2,12 @@ import { useEffect } from 'react';
 
 const QUESTION = 'Leave this page? What you typed has not been saved.';
 
+/** How many forms on the page hold typed input that is not saved. */
+let unsavedForms = 0;
+
+/** For navigation that is not a link: true when nothing is lost, or the person agrees. */
+export const mayLeavePage = (): boolean => unsavedForms === 0 || window.confirm(QUESTION);
+
 /**
  * While `dirty`, asks before a reload, a closed tab or a followed link throws
  * typed input away (M-56, UI_UX_DESIGN_SYSTEM.md). The browser's Back button is not covered:
@@ -20,10 +26,12 @@ export function useUnsavedChanges(dirty: boolean) {
       e.preventDefault();
       e.stopPropagation();
     };
+    unsavedForms += 1;
     window.addEventListener('beforeunload', onBeforeUnload);
     // Capture on the document, so it runs before the router's own handler.
     document.addEventListener('click', onClick, true);
     return () => {
+      unsavedForms -= 1;
       window.removeEventListener('beforeunload', onBeforeUnload);
       document.removeEventListener('click', onClick, true);
     };

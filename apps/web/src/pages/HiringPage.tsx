@@ -197,8 +197,9 @@ const JobForm: React.FC<{
   onRetrySkills: () => Promise<void>;
   /** `notice` says what now exists, or is null when nothing was saved. */
   onClose: (notice: string | null) => void;
-  onSaved: () => Promise<void>;
-}> = ({ orgId, skills, skillsFailed, onRetrySkills, onClose, onSaved }) => {
+  /** Reads the company's jobs again; null when they could not be read. */
+  reloadJobs: () => Promise<Job[] | null>;
+}> = ({ orgId, skills, skillsFailed, onRetrySkills, onClose, reloadJobs }) => {
   const [title, setTitle] = useState('');
   const [location, setLocation] = useState('');
   const [workMode, setWorkMode] = useState('remote');
@@ -219,6 +220,9 @@ const JobForm: React.FC<{
   // (audit FE-04). No route edits a job, so the fields are locked from then on:
   // a later change would be silently lost.
   const [draftId, setDraftId] = useState<string | null>(null);
+  // The jobs that existed before a create whose reply was lost. A job with this
+  // form's text that is not among them is the one that create made.
+  const jobsBefore = useRef<ReadonlySet<string> | null>(null);
   const draftNotice = `“${title.trim()}” is saved as a draft. It is not published.`;
   const close = () => onClose(draftId ? draftNotice : null);
   const dirty =
@@ -265,11 +269,28 @@ const JobForm: React.FC<{
       );
     }
 
-    inFlight.current = true;
-    setBusy(true);
-    let jobId = draftId;
-    try {
-      if (!jobId) {
+    const madeHere = (jobs: Job[] | null) =>
+      jobs?.find(
+        (job) =>
+          !jobsBefore.current?.has(job.id) &&
+          job.title === title.trim() &&
+          job.location === location.trim() &&
+          job.description === description.trim()
+      )?.id;
+    /** Creates the job once, also when the reply to the create is lost. */
+    const createJob = async (): Promise<string> => {
+      const jobs = await reloadJobs();
+      if (jobsBefore.current) {
+        if (!jobs) {
+          throw new Error(
+            'We could not check whether your last try saved the job. Check your connection and try again.'
+          );
+        }
+        const made = madeHere(jobs);
+        if (made) return made;
+      }
+      jobsBefore.current ??= jobs && new Set(jobs.map((job) => job.id));
+      try {
         const created = await apiJson<{ job: Job }>('/api/v1/jobs', {
           method: 'POST',
           body: JSON.stringify({
@@ -286,24 +307,42 @@ const JobForm: React.FC<{
               : {}),
           }),
         });
-        jobId = created.job.id;
+        return created.job.id;
+      } catch (err) {
+        if (err instanceof ApiError && err.status >= 400 && err.status < 500) {
+          jobsBefore.current = null; // Refused, so nothing was saved.
+          throw err;
+        }
+        const made = jobsBefore.current && madeHere(await reloadJobs());
+        if (made) return made;
+        throw err;
       }
+    };
+
+    inFlight.current = true;
+    setBusy(true);
+    let jobId = draftId;
+    try {
+      jobId ??= await createJob();
       if (publishNow) {
         await apiJson(`/api/v1/jobs/${jobId}/status`, {
           method: 'PATCH',
           body: JSON.stringify({ status: 'published' }),
-        }).catch((err) => {
+        }).catch(async (err) => {
+          // Only the reply may have been lost: then the job is live.
+          const jobs = await reloadJobs();
+          if (jobs?.find((job) => job.id === jobId)?.status === 'published') return;
           // The draft exists; say exactly what did not happen.
           throw new Error(`Saved as a draft, but publishing failed: ${errorMessage(err)}`);
         });
       }
-      await onSaved();
+      await reloadJobs();
       onClose(publishNow ? `“${title.trim()}” is published.` : draftNotice);
     } catch (err) {
       setDraftId(jobId);
       setError(errorMessage(err));
       // A draft may exist now; refresh so the list is truthful either way.
-      await onSaved().catch(() => undefined);
+      await reloadJobs();
     } finally {
       inFlight.current = false;
       setBusy(false);
@@ -469,13 +508,14 @@ export const HiringPage: React.FC = () => {
   const session = useSession();
   const [params, setParams] = useSearchParams();
   const [orgs, setOrgs] = useState<Organization[] | null>(null);
-  const [jobs, setJobs] = useState<Job[] | null>(null);
+  // With the company they belong to: Back changes the company without a click here.
+  const [loaded, setLoaded] = useState<{ orgId: string; jobs?: Job[]; error?: string }>();
   const [mayCreate, setMayCreate] = useState(false);
   const [skills, setSkills] = useState<Skill[]>([]);
   const [skillsFailed, setSkillsFailed] = useState(false);
   const [orgsError, setOrgsError] = useState<string | null>(null);
-  const [jobsError, setJobsError] = useState<string | null>(null);
-  const [formOpen, setFormOpen] = useState(false);
+  // The company a new job is written for; a form for another company closes.
+  const [formFor, setFormFor] = useState<string | null>(null);
   const { run, isPending } = useAction();
   const [statusError, setStatusError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -484,6 +524,9 @@ export const HiringPage: React.FC = () => {
 
   const selectedOrg = orgs?.find((o) => o.id === params.get('org')) ?? orgs?.[0];
   const selectedOrgId = selectedOrg?.id;
+  const shown = loaded?.orgId === selectedOrgId ? loaded : undefined;
+  const jobs = shown?.jobs ?? null;
+  const jobsError = shown?.error ?? null;
   const mayManageJobs = selectedOrg?.permissions?.includes('manage_jobs') ?? false;
   const mayReview = selectedOrg?.permissions?.includes('review_candidates') ?? false;
 
@@ -500,16 +543,23 @@ export const HiringPage: React.FC = () => {
     }
   }, []);
 
-  const loadJobs = useCallback(async () => {
-    if (!selectedOrgId) return;
+  const loadJobs = useCallback(async (): Promise<Job[] | null> => {
+    if (!selectedOrgId) return null;
     const request = ++jobsRequest.current;
     try {
       const res = await apiJson<{ jobs: Job[] }>(`/api/v1/organizations/${selectedOrgId}/jobs`);
-      if (request !== jobsRequest.current) return;
-      setJobs(res.jobs);
-      setJobsError(null);
+      if (request === jobsRequest.current) setLoaded({ orgId: selectedOrgId, jobs: res.jobs });
+      return res.jobs;
     } catch (err) {
-      if (request === jobsRequest.current) setJobsError(errorMessage(err));
+      const error = errorMessage(err);
+      if (request === jobsRequest.current) {
+        setLoaded((l) => ({
+          ...(l?.orgId === selectedOrgId ? l : {}),
+          orgId: selectedOrgId,
+          error,
+        }));
+      }
+      return null;
     }
   }, [selectedOrgId]);
 
@@ -532,7 +582,12 @@ export const HiringPage: React.FC = () => {
 
   useEffect(() => {
     void loadJobs();
-  }, [loadJobs]);
+    // What was said about one company's jobs does not stand over another's.
+    return () => {
+      setStatusError(null);
+      if (selectedOrgId) setNotice(null);
+    };
+  }, [loadJobs, selectedOrgId]);
 
   // One change at a time per job; other rows stay usable.
   const changeStatus = (job: Job, to: string) =>
@@ -540,17 +595,23 @@ export const HiringPage: React.FC = () => {
       run(`job:${job.id}:${to}`, async () => {
         setStatusError(null);
         setNotice(null);
+        // In the same update as the notice, so the dialog's focus return
+        // runs first and the message keeps the focus.
+        const changed = () => {
+          if (to === 'closed') setClosing(null);
+          setNotice(`“${job.title}” is ${to}.`);
+        };
         try {
           await apiJson(`/api/v1/jobs/${job.id}/status`, {
             method: 'PATCH',
             body: JSON.stringify({ status: to }),
           });
           await loadJobs();
-          // In the same update as the notice, so the dialog's focus return
-          // runs first and the message keeps the focus.
-          if (to === 'closed') setClosing(null);
-          setNotice(`“${job.title}” is ${to}.`);
+          changed();
         } catch (err) {
+          // Only the reply may have been lost: show where the job stands now.
+          const now = (await loadJobs())?.find((j) => j.id === job.id)?.status;
+          if (now === to) return changed();
           setStatusError(`${job.title}: ${errorMessage(err)}`);
         }
       })
@@ -596,7 +657,7 @@ export const HiringPage: React.FC = () => {
             variant="primary"
             onClick={() => {
               setNotice(null);
-              setFormOpen(true);
+              setFormFor(selectedOrg.id);
             }}
             data-testid="post-job-btn"
           >
@@ -612,10 +673,6 @@ export const HiringPage: React.FC = () => {
             label="Company"
             value={selectedOrg?.id}
             onChange={(e) => {
-              setJobs(null);
-              setJobsError(null);
-              setStatusError(null);
-              setNotice(null);
               setParams({ org: e.target.value });
             }}
             options={orgs.map((o) => ({ value: o.id, label: o.name }))}
@@ -751,17 +808,17 @@ export const HiringPage: React.FC = () => {
         </ul>
       )}
 
-      {formOpen && selectedOrg && (
+      {selectedOrg && formFor === selectedOrg.id && (
         <JobForm
           orgId={selectedOrg.id}
           skills={skills}
           skillsFailed={skillsFailed}
           onRetrySkills={loadSkills}
           onClose={(saved) => {
-            setFormOpen(false);
+            setFormFor(null);
             setNotice(saved);
           }}
-          onSaved={loadJobs}
+          reloadJobs={loadJobs}
         />
       )}
 

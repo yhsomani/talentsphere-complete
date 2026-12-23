@@ -24,7 +24,7 @@ import {
 
 /** What the status means for the candidate, in plain words. */
 const STATUS_EXPLANATION: Record<string, string> = {
-  submitted: 'The hiring team has your application but has not opened it yet.',
+  submitted: 'The hiring team has your application but has not started a review yet.',
   in_review: 'The hiring team is reviewing your application.',
   shortlisted: 'You are on the shortlist.',
   interviewing: 'You are in the interview stage.',
