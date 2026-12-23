@@ -165,7 +165,7 @@ export const AssessmentsPage: React.FC = () => {
   };
 
   return (
-    <Page title="Challenges" lead="Coding challenges you can take in a timed session.">
+    <Page title="Challenges">
       <div className="stack gap-below">
         <Notice tone="info" data-testid="challenges-notice">
           Submitted code is not run yet. Your solution is saved as unverified evidence and is not

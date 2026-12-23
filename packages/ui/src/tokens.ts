@@ -95,7 +95,7 @@ export const typography = {
     base: '0.96875rem',
     md: '1.0625rem',
     lg: '1.25rem',
-    xl: '1.875rem',
+    xl: '2.125rem',
     figure: '2.125rem',
   },
 } as const;

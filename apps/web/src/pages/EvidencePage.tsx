@@ -744,8 +744,7 @@ export const EvidencePage: React.FC = () => {
           <Loading label="Loading your work history…" data-testid="evidence-loading" />
         ) : entries.length === 0 && !notice && !loadError ? (
           <Empty title="No roles yet" data-testid="evidence-empty">
-            Add your current or most recent job. You can confirm it with your work email straight
-            away.
+            Add your current or most recent job, then ask someone you worked with to vouch for it.
           </Empty>
         ) : (
           entries.length > 0 && (

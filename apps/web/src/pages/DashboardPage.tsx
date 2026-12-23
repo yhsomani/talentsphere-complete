@@ -233,9 +233,11 @@ const CandidateDashboard: React.FC = () => {
           <Section
             title="Your record"
             lead={
-              history.length > 0 && history.every((h) => h.verificationScore === 0)
-                ? 'Each line is a stretch of your career. Get a reference for a role and its lines grow.'
-                : 'Each line is a stretch of your career. The taller it is, the better that role is proven.'
+              history.length === 0
+                ? undefined
+                : history.every((h) => h.verificationScore === 0)
+                  ? 'Each line is a stretch of your career. Get a reference for a role and its lines grow.'
+                  : 'Each line is a stretch of your career. The taller it is, the better that role is proven.'
             }
             actions={
               history.length > 0 ? (
@@ -245,8 +247,23 @@ const CandidateDashboard: React.FC = () => {
               ) : undefined
             }
           >
+            {!data.history ? (
+              <p>Your work history could not be loaded.</p>
+            ) : history.length === 0 ? (
+              <div className="record__none">
+                <p>
+                  Your career appears here as a chart. Add a role, then ask someone you worked with
+                  to vouch for it.
+                </p>
+                <ButtonLink to="/evidence" size="sm">
+                  Add work history
+                </ButtonLink>
+              </div>
+            ) : (
+              <RecordChart roles={history} label="Your roles" />
+            )}
             <Facts
-              figures
+              under
               items={[
                 {
                   label: 'Applications in progress',
@@ -270,21 +287,6 @@ const CandidateDashboard: React.FC = () => {
                 },
               ]}
             />
-            {!data.history ? (
-              <p>Your work history could not be loaded.</p>
-            ) : history.length === 0 ? (
-              <div className="record__none">
-                <p>
-                  Your career appears here as a chart. Add a role, then ask someone you worked with
-                  to vouch for it.
-                </p>
-                <ButtonLink to="/evidence" size="sm">
-                  Add work history
-                </ButtonLink>
-              </div>
-            ) : (
-              <RecordChart roles={history} label="Your roles" />
-            )}
           </Section>
           {applications.length > 0 && (
             <Section
@@ -493,27 +495,30 @@ const RecruiterDashboard: React.FC = () => {
           />
         </div>
         <div>
-          <Section
-            title="Applicants by stage"
-            lead="Everyone still in the running, across all your jobs."
-          >
-            <Facts
-              figures
-              items={[
-                {
-                  label: 'Active applicants',
-                  value: activeApplicants,
-                  testId: 'figure-active-applicants',
-                },
-                { label: 'Published jobs', value: published, testId: 'figure-published-jobs' },
-                { label: 'Hired', value: count('hired'), testId: 'figure-hired' },
-              ]}
-            />
-            <StageCounts
-              count={count}
-              label="Applicants by stage"
-              toReviewTestId="figure-unreviewed"
-            />
+          <Section title="Applicants by stage">
+            {jobs.length === 0 ? (
+              <p>Post your first job, and the people who apply are counted here.</p>
+            ) : (
+              <>
+                <StageCounts
+                  count={count}
+                  label="Applicants by stage"
+                  toReviewTestId="figure-unreviewed"
+                />
+                <Facts
+                  under
+                  items={[
+                    {
+                      label: 'Active applicants',
+                      value: activeApplicants,
+                      testId: 'figure-active-applicants',
+                    },
+                    { label: 'Published jobs', value: published, testId: 'figure-published-jobs' },
+                    { label: 'Hired', value: count('hired'), testId: 'figure-hired' },
+                  ]}
+                />
+              </>
+            )}
           </Section>
           {hiring.length > 0 && (
             <Section
@@ -558,17 +563,16 @@ export const DashboardPage: React.FC = () => {
   const name = session.profile?.fullName;
   return (
     <Page
-      title={name ? `Welcome back, ${name}` : 'Dashboard'}
-      eyebrow={
+      title={name ?? 'Dashboard'}
+      lead={
         session.isRestricted
           ? undefined
-          : session.isRecruiter
-            ? session.memberships.length > 1
+          : !session.isRecruiter
+            ? session.profile?.headline
+            : session.memberships.length > 1
               ? `Hiring at ${session.memberships.length} companies.`
-              : session.memberships[0]?.organizationName
-                ? `Hiring at ${session.memberships[0].organizationName}.`
-                : 'Jobs are posted on behalf of a company.'
-            : session.profile?.headline || 'Your applications, work history and what to do next.'
+              : session.memberships[0]?.organizationName &&
+                `Hiring at ${session.memberships[0].organizationName}.`
       }
       actions={
         session.isRecruiter && !session.isRestricted ? (

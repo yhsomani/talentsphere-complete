@@ -590,11 +590,6 @@ export const HiringPage: React.FC = () => {
   return (
     <Page
       title={selectedOrg ? `Hiring at ${selectedOrg.name}` : 'Hiring'}
-      lead={
-        selectedOrg
-          ? 'Your postings and the people who applied.'
-          : 'Jobs are posted on behalf of a company.'
-      }
       actions={
         selectedOrg && mayManageJobs ? (
           <Button

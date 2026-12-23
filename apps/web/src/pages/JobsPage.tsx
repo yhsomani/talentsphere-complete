@@ -118,7 +118,6 @@ export const JobsPage: React.FC = () => {
   return (
     <Page
       title="Jobs"
-      lead="Open roles from companies hiring on TalentSphere."
       actions={
         session.isRecruiter ? (
           <ButtonLink to="/hiring" data-testid="jobs-post-link">
