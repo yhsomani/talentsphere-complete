@@ -834,6 +834,15 @@ export async function buildApp(
   // Accounts whose deletion is running now. The deletion lists what it removes
   // when it starts, so anything saved meanwhile would outlive the account.
   const erasingUserIds = new Set<string>();
+  // Signed-in requests that are still being handled, by account. A deletion
+  // lets them finish first, so that it also removes what they save. onSend runs
+  // when the handler is done, even if the client has gone.
+  const openRequestsByUserId = new Map<string, Set<FastifyRequest>>();
+  app.addHook('onSend', async (req) => {
+    for (const [userId, open] of openRequestsByUserId) {
+      if (open.delete(req) && open.size === 0) openRequestsByUserId.delete(userId);
+    }
+  });
   const resolveSession = (session: AuthPayload, req?: FastifyRequest): AuthPayload => {
     if (session.sessionId && revokedSessions.has(session.sessionId)) {
       throw new DomainError('UNAUTHENTICATED', 'You signed out of this session. Sign in again.');
@@ -879,6 +888,10 @@ export async function buildApp(
           { accountStatus: account.status }
         );
       }
+    }
+    if (req) {
+      const open = openRequestsByUserId.get(account.id) ?? new Set();
+      openRequestsByUserId.set(account.id, open.add(req));
     }
     return { ...session, email: account.email, roles: account.roles };
   };
@@ -2813,17 +2826,41 @@ export async function buildApp(
   // its 14-day cancel window has ended (ADR-024, ADR-044). The caller has
   // already authorised it; `resumed` is an interrupted run being finished.
   async function eraseAccount(
-    ...run: Parameters<typeof runErasure>
+    session: { userId: string },
+    resumed: DataErasureRequest | undefined,
+    req?: FastifyRequest
   ): ReturnType<typeof runErasure> {
-    const { userId } = run[0];
+    const { userId } = session;
     if (erasingUserIds.has(userId)) {
       throw new DomainError('CONFLICT', 'Account erasure is already in progress.');
     }
     erasingUserIds.add(userId);
     try {
-      return await runErasure(...run);
+      await openRequestsFinished(userId, req);
+      // Read after the wait: those requests may have changed them.
+      const user = usersById.get(userId);
+      const profile = profilesByUserId.get(userId);
+      if (!user || !profile) {
+        throw new DomainError('NOT_FOUND', 'User or profile not found for erasure execution.');
+      }
+      return await runErasure(session, user, profile, resumed);
     } finally {
       erasingUserIds.delete(userId);
+    }
+  }
+
+  // New requests of the account are refused by now (erasingUserIds). The wait
+  // has a limit, so that a request that never ends cannot prevent a deletion.
+  async function openRequestsFinished(userId: string, own?: FastifyRequest): Promise<void> {
+    const deadline = Date.now() + 5000;
+    const othersOpen = () =>
+      [...(openRequestsByUserId.get(userId) ?? [])].some((open) => open !== own);
+    while (othersOpen()) {
+      if (Date.now() > deadline) {
+        app.log.warn({ userId }, 'erasure started while a request of the account was still open');
+        return;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 10));
     }
   }
 
@@ -2959,7 +2996,11 @@ export async function buildApp(
       if (stillRun) continue;
       await closeJobsOf(orgId, completedAt);
     }
-    await storage.accountMetadata.erase(session.userId);
+    // In turn: a read by somebody else that is under way would keep a copy.
+    await settingsTurn(session.userId, async () => {
+      await storage.accountMetadata.erase(session.userId);
+      userSettingsByUserId.delete(session.userId);
+    });
 
     // Remove the subject's remaining ephemeral private state while this process
     // is still alive; database persistence for these preview modules remains
@@ -2976,7 +3017,6 @@ export async function buildApp(
       if (list.length) index.set(key, list);
       else index.delete(key);
     };
-    userSettingsByUserId.delete(session.userId);
     exportRequestsByUserId.delete(session.userId);
     searchHistoryByUserId.delete(session.userId);
     await storage.savedJobs.eraseUser(session.userId);
@@ -3249,7 +3289,7 @@ export async function buildApp(
         }
       }
 
-      const { anonymizedHash, completedAt } = await eraseAccount(session, user, profile, resumed);
+      const { anonymizedHash, completedAt } = await eraseAccount(session, resumed, req);
 
       return reply.status(200).send({
         message:
@@ -3279,7 +3319,7 @@ export async function buildApp(
           ? request
           : undefined;
       try {
-        await eraseAccount({ userId: request.userId }, user, profile, resumed);
+        await eraseAccount({ userId: request.userId }, resumed);
         completed += 1;
       } catch (err) {
         app.log.error({ err, requestId: request.id }, 'scheduled erasure failed; will retry');
@@ -3296,7 +3336,7 @@ export async function buildApp(
       const profile = profilesByUserId.get(userId);
       if (!user || !profile || user.passwordHash === ERASED_CREDENTIAL) continue;
       try {
-        await eraseAccount({ userId }, user, profile, undefined);
+        await eraseAccount({ userId }, undefined);
         count += 1;
       } catch (err) {
         app.log.error({ err, userId }, 'restored account not erased again; will retry');
