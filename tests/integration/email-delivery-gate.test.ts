@@ -19,6 +19,7 @@ describe('Email delivery fails closed outside development', () => {
           payload: {
             email: 'no-delivery-' + environment + '@example.com',
             password: 'Password123!Secure',
+            dateOfBirth: '1990-05-17',
             fullName: 'No Delivery Tester',
             role: 'candidate',
           },

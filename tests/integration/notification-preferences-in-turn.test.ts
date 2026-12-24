@@ -30,6 +30,7 @@ describe('Two notification preference saves at the same moment', () => {
       payload: {
         email: 'pat@preferences-turn.example',
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Pat Preferences',
         role: 'candidate',
       },

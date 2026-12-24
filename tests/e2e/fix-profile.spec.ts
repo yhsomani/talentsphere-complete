@@ -10,7 +10,13 @@ test.describe('E2E: profile, dashboard and settings interaction fixes', () => {
 
   test.beforeAll(async ({ request }) => {
     const res = await request.post(`${API_BASE}/auth/register`, {
-      data: { email, password, fullName: 'Fix Profile Candidate', role: 'candidate' },
+      data: {
+        email,
+        password,
+        dateOfBirth: '1990-05-17',
+        fullName: 'Fix Profile Candidate',
+        role: 'candidate',
+      },
     });
     expect(res.status()).toBe(201);
   });

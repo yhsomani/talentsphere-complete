@@ -39,6 +39,7 @@ async function register(role = 'candidate'): Promise<Person> {
   const res = await call('POST', '/api/v1/auth/register', undefined, {
     email,
     password: 'a-long-enough-passphrase',
+    dateOfBirth: '1990-05-17',
     fullName: `Person ${seq}`,
     role,
   });

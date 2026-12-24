@@ -27,6 +27,7 @@ describe('Peer Credibility Networks Integration (F-150, F-110, F-144)', () => {
       payload: {
         email: 'alice.peer@example.com',
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Alice Peer',
         role: 'candidate',
       },
@@ -42,6 +43,7 @@ describe('Peer Credibility Networks Integration (F-150, F-110, F-144)', () => {
       payload: {
         email: 'bob.peer@example.com',
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Bob Peer',
         role: 'candidate',
       },
@@ -57,6 +59,7 @@ describe('Peer Credibility Networks Integration (F-150, F-110, F-144)', () => {
       payload: {
         email: 'charlie.peer@example.com',
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Charlie Peer',
         role: 'candidate',
       },
@@ -197,6 +200,7 @@ describe('Peer Credibility Networks Integration (F-150, F-110, F-144)', () => {
       payload: {
         email: 'stranger.br131@talentsphere.test',
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Stranger Peer',
         role: 'candidate',
       },

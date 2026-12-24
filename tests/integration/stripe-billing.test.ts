@@ -112,6 +112,7 @@ describe('Stripe billing (F-16)', () => {
       payload: {
         email: 'stripe.buyer@example.com',
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Sam Stripe Buyer',
         role: 'candidate',
       },
@@ -168,6 +169,7 @@ describe('Stripe billing (F-16)', () => {
       payload: {
         email: 'stripe.noportal@example.com',
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'No Portal Yet',
         role: 'candidate',
       },
@@ -271,6 +273,7 @@ describe('Stripe billing (F-16)', () => {
         payload: {
           email: 'stripe.other@example.com',
           password: 'Password123!Secure',
+          dateOfBirth: '1990-05-17',
           fullName: 'Olive Other Buyer',
           role: 'candidate',
         },
@@ -574,6 +577,7 @@ describe('Stripe webhook applies the current subscription state (C-21 b)', () =>
       payload: {
         email: 'stripe.ordering@example.com',
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Order Tester',
         role: 'candidate',
       },

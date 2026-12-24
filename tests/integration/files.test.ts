@@ -18,7 +18,13 @@ const register = async (app: FastifyInstance, email: string) => {
   const res = await app.inject({
     method: 'POST',
     url: '/api/v1/auth/register',
-    payload: { email, password: 'Password123!Secure', fullName: 'File Tester', role: 'candidate' },
+    payload: {
+      email,
+      password: 'Password123!Secure',
+      dateOfBirth: '1990-05-17',
+      fullName: 'File Tester',
+      role: 'candidate',
+    },
   });
   expect(res.statusCode).toBe(201);
   return JSON.parse(res.body).token as string;

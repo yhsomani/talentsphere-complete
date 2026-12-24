@@ -17,6 +17,7 @@ test.describe('E2E: Learning Impact Dashboard & Tracking (F-153, F-114, BR-189..
       data: {
         email: `learner.impact.${ts}@academy.test`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Impact Learner E2E',
         role: 'candidate',
       },
@@ -34,6 +35,7 @@ test.describe('E2E: Learning Impact Dashboard & Tracking (F-153, F-114, BR-189..
         data: {
           email: `cohort.impact.${i}.${ts}@academy.test`,
           password: 'Password123!Secure',
+          dateOfBirth: '1990-05-17',
           fullName: `Cohort Learner ${i}`,
           role: 'candidate',
         },

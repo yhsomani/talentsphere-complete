@@ -26,6 +26,7 @@ describe('A partial update leaves the fields it does not name unchanged', () => 
       payload: {
         email: 'partial.updates@example.com',
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Partial Updates',
         role: 'candidate',
       },

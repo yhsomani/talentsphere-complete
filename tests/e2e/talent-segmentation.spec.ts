@@ -27,6 +27,7 @@ test.describe('E2E: Talent Segmentation & Classification (F-160, F-84, F-85, BR-
       data: {
         email: `recruiter.e2e.seg.${ts}@talentsphere.test`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'E2E Segmentation Recruiter',
         role: 'recruiter',
       },
@@ -40,6 +41,7 @@ test.describe('E2E: Talent Segmentation & Classification (F-160, F-84, F-85, BR-
       data: {
         email: `cand1.e2e.seg.${ts}@talentsphere.test`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'E2E Frontend Specialist',
         role: 'candidate',
       },
@@ -54,6 +56,7 @@ test.describe('E2E: Talent Segmentation & Classification (F-160, F-84, F-85, BR-
       data: {
         email: `cand2.e2e.seg.${ts}@talentsphere.test`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'E2E Cloud Architect',
         role: 'candidate',
       },
@@ -68,6 +71,7 @@ test.describe('E2E: Talent Segmentation & Classification (F-160, F-84, F-85, BR-
       data: {
         email: `cand3.e2e.seg.${ts}@talentsphere.test`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'E2E Standard Candidate',
         role: 'candidate',
       },

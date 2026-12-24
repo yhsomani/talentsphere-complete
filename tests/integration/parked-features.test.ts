@@ -37,6 +37,7 @@ describe('Parked features (TPD-04)', () => {
       payload: {
         email: 'parked.candidate@example.com',
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Parked Feature Candidate',
         role: 'candidate',
       },

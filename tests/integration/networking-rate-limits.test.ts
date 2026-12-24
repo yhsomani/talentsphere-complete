@@ -11,6 +11,7 @@ async function register(app: FastifyInstance, email: string) {
     payload: {
       email,
       password: 'a-long-enough-passphrase',
+      dateOfBirth: '1990-05-17',
       fullName: email.split('@')[0],
       role: 'candidate',
     },

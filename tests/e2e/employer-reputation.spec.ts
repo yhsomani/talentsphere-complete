@@ -17,6 +17,7 @@ test.describe('E2E: Employer Reputation & Brand System (F-149, F-75, F-56, F-144
       data: {
         email: `cand.emp.${ts}@brandpulse.org`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Candidate Reviewer',
         role: 'candidate',
       },
@@ -31,6 +32,7 @@ test.describe('E2E: Employer Reputation & Brand System (F-149, F-75, F-56, F-144
       data: {
         email: `recruiter.emp.${ts}@brandpulse.org`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Org Recruiter',
         role: 'recruiter',
       },

@@ -20,6 +20,7 @@ describe('Two settings saves at the same moment', () => {
       payload: {
         email: `${name}@settings-turn.example`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: `${name} Settings`,
         role: 'candidate',
       },

@@ -17,6 +17,7 @@ test.describe('E2E: Evidence Graph & Skills Taxonomy (F-96, F-84, BR-150, BR-155
       data: {
         email: `evidence.candidate.${Date.now()}@example.com`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Robin Evidence Pro',
         role: 'candidate',
       },

@@ -27,6 +27,7 @@ test.describe('E2E: Behavioral Talent Discovery & Anti-Gaming Engine (F-159, F-1
       data: {
         email: `recruiter.btd.${ts}@talentsphere.test`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Behavioral Search Recruiter',
         role: 'recruiter',
       },
@@ -40,6 +41,7 @@ test.describe('E2E: Behavioral Talent Discovery & Anti-Gaming Engine (F-159, F-1
       data: {
         email: `cand1.btd.${ts}@talentsphere.test`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Organic Engineer',
         role: 'candidate',
       },
@@ -54,6 +56,7 @@ test.describe('E2E: Behavioral Talent Discovery & Anti-Gaming Engine (F-159, F-1
       data: {
         email: `cand2.btd.${ts}@talentsphere.test`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Colluding Bot Engineer',
         role: 'candidate',
       },
@@ -68,6 +71,7 @@ test.describe('E2E: Behavioral Talent Discovery & Anti-Gaming Engine (F-159, F-1
       data: {
         email: `cand3.btd.${ts}@talentsphere.test`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Standard Candidate User',
         role: 'candidate',
       },

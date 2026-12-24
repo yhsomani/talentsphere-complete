@@ -97,6 +97,7 @@ describe('Organization roles persistence', () => {
       const res = await call(app, 'POST', '/api/v1/auth/register', undefined, {
         email: `${who}@orgroles-pg.example`,
         password,
+        dateOfBirth: '1990-05-17',
         fullName: who,
         role: 'recruiter',
       });

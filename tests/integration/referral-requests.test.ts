@@ -36,6 +36,7 @@ describe('Integration: Referral Request System (F-142, S-11, BR-233..BR-240)', (
       payload: {
         email: `alice.ref.${Date.now()}@example.com`,
         password: 'Password123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Alice Candidate',
         role: 'candidate',
       },
@@ -53,6 +54,7 @@ describe('Integration: Referral Request System (F-142, S-11, BR-233..BR-240)', (
       payload: {
         email: `bob.ref.${Date.now()}@techcorp.io`,
         password: 'Password123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Bob Referrer',
         role: 'candidate',
       },
@@ -69,6 +71,7 @@ describe('Integration: Referral Request System (F-142, S-11, BR-233..BR-240)', (
       payload: {
         email: `carol.rec.${Date.now()}@techcorp.io`,
         password: 'Password123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Carol Recruiter',
         role: 'recruiter',
       },
@@ -151,6 +154,7 @@ describe('Integration: Referral Request System (F-142, S-11, BR-233..BR-240)', (
       payload: {
         email: `outsider.${Date.now()}@other.com`,
         password: 'Password123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Outsider Person',
         role: 'candidate',
       },
@@ -296,6 +300,7 @@ describe('Integration: Referral Request System (F-142, S-11, BR-233..BR-240)', (
       payload: {
         email: `dave.rec.${Date.now()}@elsewhere.io`,
         password: 'Password123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Dave Elsewhere',
         role: 'recruiter',
       },

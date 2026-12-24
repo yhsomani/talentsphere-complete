@@ -68,7 +68,13 @@ test.describe('TalentSphere Web Shell & UI Experience (E-09, E-10, F-01, F-16)',
     const email = `e2e.ui.dashboard.${Date.now()}@example.com`;
     const password = 'Password123!Secure';
     const reg = await request.post(`${API_BASE}/auth/register`, {
-      data: { email, password, fullName: 'UI Dashboard Candidate', role: 'candidate' },
+      data: {
+        email,
+        password,
+        dateOfBirth: '1990-05-17',
+        fullName: 'UI Dashboard Candidate',
+        role: 'candidate',
+      },
     });
     expect(reg.status()).toBe(201);
 
@@ -117,7 +123,13 @@ test.describe('TalentSphere Web Shell & UI Experience (E-09, E-10, F-01, F-16)',
     const email = `e2e.ui.login.${Date.now()}@example.com`;
     const password = 'Password123!Secure';
     const reg = await request.post(`${API_BASE}/auth/register`, {
-      data: { email, password, fullName: 'UI Login Candidate', role: 'candidate' },
+      data: {
+        email,
+        password,
+        dateOfBirth: '1990-05-17',
+        fullName: 'UI Login Candidate',
+        role: 'candidate',
+      },
     });
     expect(reg.status()).toBe(201);
 
@@ -184,7 +196,13 @@ test.describe('TalentSphere Web Shell & UI Experience (E-09, E-10, F-01, F-16)',
     const email = `e2e.ui.evidence.${Date.now()}@example.com`;
     const password = 'Password123!Secure';
     const reg = await request.post(`${API_BASE}/auth/register`, {
-      data: { email, password, fullName: 'UI Evidence Candidate', role: 'candidate' },
+      data: {
+        email,
+        password,
+        dateOfBirth: '1990-05-17',
+        fullName: 'UI Evidence Candidate',
+        role: 'candidate',
+      },
     });
     expect(reg.status()).toBe(201);
 
@@ -274,7 +292,13 @@ test.describe('TalentSphere Web Shell & UI Experience (E-09, E-10, F-01, F-16)',
     const email = `e2e.ui.assess.${Date.now()}@example.com`;
     const password = 'Password123!Secure';
     const reg = await request.post(`${API_BASE}/auth/register`, {
-      data: { email, password, fullName: 'UI Assessment Candidate', role: 'candidate' },
+      data: {
+        email,
+        password,
+        dateOfBirth: '1990-05-17',
+        fullName: 'UI Assessment Candidate',
+        role: 'candidate',
+      },
     });
     expect(reg.status()).toBe(201);
 

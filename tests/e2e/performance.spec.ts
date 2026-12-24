@@ -57,6 +57,7 @@ test.describe('PERF: Route startup baseline', () => {
       data: {
         email: `perf.routes.${Date.now()}@example.com`,
         password: 'StrongPassword123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Perf Routes',
         role: 'candidate',
       },
@@ -110,6 +111,7 @@ test.describe('PERF: API latency baseline', () => {
       data: {
         email,
         password: 'StrongPassword123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Perf Baseline',
         role: 'candidate',
       },
@@ -161,6 +163,7 @@ test.describe('PERF: Interaction latency baseline', () => {
       data: {
         email: `perf.nav.${Date.now()}@example.com`,
         password: 'StrongPassword123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Perf Navigation',
         role: 'candidate',
       },

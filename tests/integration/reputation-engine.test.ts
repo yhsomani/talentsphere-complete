@@ -30,6 +30,7 @@ describe('Integration: Multi-Context Reputation Engine (F-144, S-03)', () => {
       payload: {
         email: `cand.rep.${Date.now()}@example.com`,
         password: 'Password123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Robin RepCandidate',
         role: 'candidate',
       },
@@ -46,6 +47,7 @@ describe('Integration: Multi-Context Reputation Engine (F-144, S-03)', () => {
       payload: {
         email: `rec.rep.${Date.now()}@cloudcorp.io`,
         password: 'Password123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Morgan Recruiter',
         role: 'recruiter',
       },

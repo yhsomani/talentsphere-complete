@@ -59,6 +59,7 @@ async function register(app: FastifyInstance, email: string, role = 'candidate')
   const res = await call(app, 'POST', '/api/v1/auth/register', undefined, {
     email,
     password: PASSWORD,
+    dateOfBirth: '1990-05-17',
     fullName: 'Message Tester',
     role,
   });

@@ -35,6 +35,7 @@ describe('Integration: Certificate Verification & Public Proofs (F-52, S-02, BR-
       payload: {
         email: `cand.cert.${Date.now()}@example.com`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Jordan CredentialLearner',
         role: 'candidate',
       },
@@ -58,6 +59,7 @@ describe('Integration: Certificate Verification & Public Proofs (F-52, S-02, BR-
       payload: {
         email: `instructor.cert.${Date.now()}@example.com`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Certificate Instructor',
         role: 'candidate',
       },

@@ -32,6 +32,7 @@ describe('Integration: Application Draft Autosave & Recovery (F-36, BR-18, SSOT 
       payload: {
         email: `cand.drafts.${Date.now()}@example.com`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Taylor Applicant',
         role: 'candidate',
       },
@@ -49,6 +50,7 @@ describe('Integration: Application Draft Autosave & Recovery (F-36, BR-18, SSOT 
       payload: {
         email: `recruiter.drafts.${Date.now()}@example.com`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Morgan HiringManager',
         role: 'recruiter',
       },

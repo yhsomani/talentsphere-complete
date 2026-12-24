@@ -31,6 +31,7 @@ describe('Integration: Skill Decay & Freshness Tracking (F-123, BR-225..BR-232)'
       payload: {
         email: `cand.decay.${Date.now()}@example.com`,
         password: 'Password123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Robin SkillsLearner',
         role: 'candidate',
       },
@@ -48,6 +49,7 @@ describe('Integration: Skill Decay & Freshness Tracking (F-123, BR-225..BR-232)'
       payload: {
         email: `rec.decay.${Date.now()}@nexussystems.io`,
         password: 'Password123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Alexis Recruiter',
         role: 'recruiter',
       },

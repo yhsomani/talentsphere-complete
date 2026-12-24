@@ -18,6 +18,7 @@ test.describe('E2E: Gamification, Billing, Admin Governance & Search (F-16, F-17
       data: {
         email: `governance.user.${Date.now()}@example.com`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Jordan AdminTester',
         role: 'candidate',
       },
@@ -36,6 +37,7 @@ test.describe('E2E: Gamification, Billing, Admin Governance & Search (F-16, F-17
       data: {
         email: `admin.root.${Date.now()}@talentsphere.internal`,
         password: 'Admin-Bootstrap-Passphrase-1',
+        dateOfBirth: '1990-05-17',
         fullName: 'Root Administrator',
         role: 'candidate',
       },

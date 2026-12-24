@@ -27,6 +27,7 @@ describe('Integration: data export covers skill freshness and résumé exports (
       payload: {
         email: `export.coverage.${Date.now()}@example.com`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Export Coverage Candidate',
         role: 'candidate',
       },

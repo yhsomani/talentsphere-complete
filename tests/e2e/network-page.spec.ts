@@ -14,11 +14,23 @@ test.describe('E2E: Network page (F-09)', () => {
 
   test.beforeAll(async ({ request }) => {
     const sender = await request.post(`${API_BASE}/auth/register`, {
-      data: { email: senderEmail, password, fullName: senderName, role: 'candidate' },
+      data: {
+        email: senderEmail,
+        password,
+        dateOfBirth: '1990-05-17',
+        fullName: senderName,
+        role: 'candidate',
+      },
     });
     expect(sender.status()).toBe(201);
     const target = await request.post(`${API_BASE}/auth/register`, {
-      data: { email: targetEmail, password, fullName: targetName, role: 'candidate' },
+      data: {
+        email: targetEmail,
+        password,
+        dateOfBirth: '1990-05-17',
+        fullName: targetName,
+        role: 'candidate',
+      },
     });
     expect(target.status()).toBe(201);
     targetId = (await target.json()).user.id;

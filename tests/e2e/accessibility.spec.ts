@@ -56,6 +56,7 @@ test.beforeEach(async ({ page, request }) => {
     data: {
       email: `e2e.a11y.${Date.now()}.${Math.random().toString(36).slice(2, 8)}@example.com`,
       password: 'Password123!Secure',
+      dateOfBirth: '1990-05-17',
       fullName: 'A11Y Probe',
       role: 'candidate',
     },

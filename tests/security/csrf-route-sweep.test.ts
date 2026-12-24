@@ -46,6 +46,7 @@ describe('CSRF protection on every state-changing route (ADR-019, GAP-082)', () 
       payload: {
         email: `csrf-sweep-${users}@example.com`,
         password: 'Password123!',
+        dateOfBirth: '1990-05-17',
         fullName: `Csrf sweep ${users}`,
         role: 'candidate',
       },

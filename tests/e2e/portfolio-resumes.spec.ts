@@ -12,7 +12,13 @@ test.describe('E2E: Portfolio and resumes (F-26, F-13)', () => {
 
   test.beforeAll(async ({ request }) => {
     const res = await request.post(`${API_BASE}/auth/register`, {
-      data: { email, password, fullName: 'Portfolio E2E Candidate', role: 'candidate' },
+      data: {
+        email,
+        password,
+        dateOfBirth: '1990-05-17',
+        fullName: 'Portfolio E2E Candidate',
+        role: 'candidate',
+      },
     });
     expect(res.status()).toBe(201);
   });

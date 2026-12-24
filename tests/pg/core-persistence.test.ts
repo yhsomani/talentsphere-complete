@@ -92,6 +92,7 @@ describe('Core-loop persistence on PostgreSQL (ADR-015)', () => {
     const recruiter = await call(app, 'POST', '/api/v1/auth/register', undefined, {
       email: 'Rita.Recruiter@Example.com',
       password: 'correct-horse-battery-staple',
+      dateOfBirth: '1990-05-17',
       fullName: 'Rita Recruiter',
       role: 'recruiter',
     });
@@ -101,6 +102,7 @@ describe('Core-loop persistence on PostgreSQL (ADR-015)', () => {
     const candidate = await call(app, 'POST', '/api/v1/auth/register', undefined, {
       email: 'casey@example.com',
       password: 'another-long-passphrase',
+      dateOfBirth: '1990-05-17',
       fullName: 'Casey Candidate',
     });
     expect(candidate.status).toBe(201);
@@ -375,6 +377,7 @@ describe('Core-loop persistence on PostgreSQL (ADR-015)', () => {
         call(app, 'POST', '/api/v1/auth/register', undefined, {
           email: 'race@example.com',
           password: 'race-condition-passphrase',
+          dateOfBirth: '1990-05-17',
           fullName: 'Race Condition',
         })
       )
@@ -421,6 +424,7 @@ describe('Core-loop persistence on PostgreSQL (ADR-015)', () => {
     const signup = await call(app, 'POST', '/api/v1/auth/register', undefined, {
       email: 'pending-erasure@example.com',
       password: 'pending-erasure-passphrase',
+      dateOfBirth: '1990-05-17',
       fullName: 'Erasure Request Tester',
     });
     expect(signup.status).toBe(201);

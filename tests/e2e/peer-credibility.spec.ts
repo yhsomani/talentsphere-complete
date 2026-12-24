@@ -17,6 +17,7 @@ test.describe('E2E: Peer Credibility Networks & Endorsement Weighting (F-150, F-
       data: {
         email: `alice.cred.${timestamp}@peercloud.io`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Alice Specialist',
         role: 'candidate',
       },
@@ -31,6 +32,7 @@ test.describe('E2E: Peer Credibility Networks & Endorsement Weighting (F-150, F-
       data: {
         email: `bob.cred.${timestamp}@peercloud.io`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Bob Developer',
         role: 'candidate',
       },

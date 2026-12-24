@@ -24,6 +24,7 @@ describe('Requests of an account that is being deleted', () => {
       payload: {
         email: `${name}@settings-erasure.example`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: `${name} Settings`,
         role: 'candidate',
       },

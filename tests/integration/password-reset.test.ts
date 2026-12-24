@@ -46,6 +46,7 @@ describe('Password reset (ADR-019)', () => {
       payload: {
         email,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Reset Candidate',
         role: 'candidate',
       },
@@ -140,6 +141,7 @@ describe('Password reset without email delivery (deployed)', () => {
       payload: {
         email: 'no.delivery@example.com',
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'No Delivery',
         role: 'candidate',
       },
@@ -192,6 +194,7 @@ describe('A new password when the unused reset links cannot be ended', () => {
     const res = await post('register', {
       email,
       password: oldPassword,
+      dateOfBirth: '1990-05-17',
       fullName: 'Links Fail',
       role: 'candidate',
     });
@@ -286,7 +289,12 @@ describe('Password reset of an account that is being deleted', () => {
     const res = await app.inject({
       method: 'POST',
       url: '/api/v1/auth/register',
-      payload: { email, password: 'Password123!Secure', fullName: 'Lea Leaving' },
+      payload: {
+        email,
+        password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
+        fullName: 'Lea Leaving',
+      },
     });
     token = res.json().token;
     userId = res.json().user.id;

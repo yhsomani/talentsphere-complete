@@ -21,6 +21,7 @@ test.describe('E2E: Certificate Verification & Credential Proofs (F-52, S-02, BR
       data: {
         email: `e2e.cert.${Date.now()}@example.com`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Jordan ProofLearner',
         role: 'candidate',
       },

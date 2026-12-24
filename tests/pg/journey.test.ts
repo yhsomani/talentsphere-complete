@@ -57,6 +57,7 @@ describe('J-02 on PostgreSQL, across restarts', () => {
   const register = async (name: string, role: 'candidate' | 'recruiter') => {
     const res = await call('POST', '/api/v1/auth/register', undefined, {
       email: `${name}@journey.example`,
+      dateOfBirth: '1990-05-17',
       fullName: name,
       password,
       role,

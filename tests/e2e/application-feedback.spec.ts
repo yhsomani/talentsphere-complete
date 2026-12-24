@@ -18,6 +18,7 @@ test.describe('E2E: Application Feedback Loop (F-122, BR-217..BR-224, P-02)', ()
       data: {
         email: `recruiter.fb.e2e.${Date.now()}@vertexcloud.io`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Jordan Recruiter',
         role: 'recruiter',
       },
@@ -44,6 +45,7 @@ test.describe('E2E: Application Feedback Loop (F-122, BR-217..BR-224, P-02)', ()
       data: {
         email: `cand.fb.e2e.${Date.now()}@example.com`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Taylor Applicant',
         role: 'candidate',
       },

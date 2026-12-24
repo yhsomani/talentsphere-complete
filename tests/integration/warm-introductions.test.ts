@@ -30,6 +30,7 @@ describe('Integration: Warm Introduction Paths (F-121, S-11, BR-209..BR-216)', (
       payload: {
         email: `alice.warm.${Date.now()}@example.com`,
         password: 'Password123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Alice Requester',
         role: 'candidate',
       },
@@ -46,6 +47,7 @@ describe('Integration: Warm Introduction Paths (F-121, S-11, BR-209..BR-216)', (
       payload: {
         email: `bob.warm.${Date.now()}@example.com`,
         password: 'Password123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Bob Introducer',
         role: 'candidate',
       },
@@ -62,6 +64,7 @@ describe('Integration: Warm Introduction Paths (F-121, S-11, BR-209..BR-216)', (
       payload: {
         email: `charlie.warm.${Date.now()}@example.com`,
         password: 'Password123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Charlie Target',
         role: 'candidate',
       },

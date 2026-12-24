@@ -44,6 +44,7 @@ async function register(app: FastifyInstance, email: string) {
     payload: {
       email,
       password: 'long-enough-consent-password',
+      dateOfBirth: '1990-05-17',
       fullName: 'Consent',
       role: 'candidate',
     },

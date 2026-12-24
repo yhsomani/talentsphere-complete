@@ -17,6 +17,7 @@ test.describe('E2E: Organizations, Jobs & Applications Lifecycle (F-04, F-05, F-
       data: {
         email: `recruiter.${Date.now()}@acme-corp.com`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Jane Recruiter',
         role: 'recruiter',
       },
@@ -31,6 +32,7 @@ test.describe('E2E: Organizations, Jobs & Applications Lifecycle (F-04, F-05, F-
       data: {
         email: `candidate.applicant.${Date.now()}@example.com`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Alex Applicant',
         role: 'candidate',
       },

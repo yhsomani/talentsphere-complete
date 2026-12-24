@@ -35,6 +35,7 @@ describe('Integration: Technical Interview Assessment Platform (F-88, S-06, BR-1
       payload: {
         email: `cand.interview.${Date.now()}@example.com`,
         password: 'Password123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Robin Interviewee',
         role: 'candidate',
       },
@@ -52,6 +53,7 @@ describe('Integration: Technical Interview Assessment Platform (F-88, S-06, BR-1
       payload: {
         email: `rec.interview.${Date.now()}@hypercloud.io`,
         password: 'Password123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Jordan HiringLead',
         role: 'recruiter',
       },
@@ -81,6 +83,7 @@ describe('Integration: Technical Interview Assessment Platform (F-88, S-06, BR-1
       payload: {
         email: `interviewer.${Date.now()}@hypercloud.io`,
         password: 'Password123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Dr. Evelyn TechInterviewer',
         role: 'recruiter',
       },
@@ -259,6 +262,7 @@ describe('Integration: Technical Interview Assessment Platform (F-88, S-06, BR-1
       payload: {
         email: `other.co.${Date.now()}@example.com`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Other Recruiter',
         role: 'recruiter',
       },

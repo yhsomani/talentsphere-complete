@@ -82,6 +82,7 @@ describe('Phase 0 Foundation Test Suite', () => {
         email: 'user@example.com',
         password: 'ValidPassword123!',
         fullName: 'Test Candidate',
+        dateOfBirth: '1990-05-17',
         role: 'candidate',
       });
       expect(valid.success).toBe(true);
@@ -90,6 +91,7 @@ describe('Phase 0 Foundation Test Suite', () => {
         email: 'invalid-email',
         password: 'ValidPassword123!',
         fullName: 'Test Candidate',
+        dateOfBirth: '1990-05-17',
       });
       expect(invalidEmail.success).toBe(false);
 
@@ -97,6 +99,7 @@ describe('Phase 0 Foundation Test Suite', () => {
         email: 'user@example.com',
         password: '123',
         fullName: 'Test Candidate',
+        dateOfBirth: '1990-05-17',
       });
       expect(shortPassword.success).toBe(false);
     });

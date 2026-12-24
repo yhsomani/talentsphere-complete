@@ -19,6 +19,7 @@ test.describe('E2E: Instructor Reputation System (F-148, F-72, F-144, P-02)', ()
       data: {
         email: `student.inst.${timestamp}@example.com`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Maya Student',
         role: 'candidate',
       },
@@ -37,6 +38,7 @@ test.describe('E2E: Instructor Reputation System (F-148, F-72, F-144, P-02)', ()
       data: {
         email: `inst1.${timestamp}@academy.io`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Prof. Donald Knuth',
         role: 'recruiter',
       },
@@ -50,6 +52,7 @@ test.describe('E2E: Instructor Reputation System (F-148, F-72, F-144, P-02)', ()
       data: {
         email: `inst2.${timestamp}@academy.io`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Dr. Ada Lovelace',
         role: 'recruiter',
       },
@@ -64,6 +67,7 @@ test.describe('E2E: Instructor Reputation System (F-148, F-72, F-144, P-02)', ()
       data: {
         email: `admin.inst.${timestamp}@platform.io`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Super Admin',
         role: 'recruiter',
       },

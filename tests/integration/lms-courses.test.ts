@@ -25,6 +25,7 @@ describe('LMS Courses & Learning Management Integration (F-07)', () => {
       payload: {
         email: 'learner.jane@example.com',
         password: 'SecurePassword123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Jane Learner',
         role: 'candidate',
       },
@@ -40,6 +41,7 @@ describe('LMS Courses & Learning Management Integration (F-07)', () => {
       payload: {
         email: 'prof.smith@example.com',
         password: 'InstructorPassword123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Prof. John Smith',
         role: 'candidate',
       },

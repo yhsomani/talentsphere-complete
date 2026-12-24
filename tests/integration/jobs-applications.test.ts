@@ -29,6 +29,7 @@ describe('Job Marketplace & ATS Candidate Pipeline Integration Suite (F-04, F-05
       payload: {
         email: 'recruiter@techcorp.io',
         password: 'Password123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Sarah Recruiter',
         role: 'recruiter',
       },
@@ -44,6 +45,7 @@ describe('Job Marketplace & ATS Candidate Pipeline Integration Suite (F-04, F-05
       payload: {
         email: 'candidate-jobs@example.com',
         password: 'Password123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Alex Candidate',
         role: 'candidate',
       },
@@ -60,6 +62,7 @@ describe('Job Marketplace & ATS Candidate Pipeline Integration Suite (F-04, F-05
       payload: {
         email: 'other-recruiter@othercorp.io',
         password: 'Password123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Bob Other',
         role: 'recruiter',
       },

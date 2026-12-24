@@ -82,6 +82,7 @@ describe('request log lines', () => {
       url: '/api/v1/auth/register',
       payload: {
         email: `log-${status}@example.com`,
+        dateOfBirth: '1990-05-17',
         fullName: 'Log Reader',
         password: 'long-journey-passphrase-7',
         role: 'candidate',

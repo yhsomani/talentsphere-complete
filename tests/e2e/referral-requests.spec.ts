@@ -20,6 +20,7 @@ test.describe('E2E: Referral Request System (F-142, S-11, BR-233..BR-240, P-02)'
       data: {
         email: `cand.ref.e2e.${Date.now()}@example.com`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Dan Candidate',
         role: 'candidate',
       },
@@ -34,6 +35,7 @@ test.describe('E2E: Referral Request System (F-142, S-11, BR-233..BR-240, P-02)'
       data: {
         email: `ref.e2e.${Date.now()}@apexcloud.io`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Elena Referrer',
         role: 'candidate',
       },
@@ -48,6 +50,7 @@ test.describe('E2E: Referral Request System (F-142, S-11, BR-233..BR-240, P-02)'
       data: {
         email: `rec.e2e.${Date.now()}@apexcloud.io`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Fiona Recruiter',
         role: 'recruiter',
       },
@@ -120,6 +123,7 @@ test.describe('E2E: Referral Request System (F-142, S-11, BR-233..BR-240, P-02)'
       data: {
         email: `outsider.e2e.${Date.now()}@other.com`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'George Outsider',
         role: 'candidate',
       },

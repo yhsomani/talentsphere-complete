@@ -21,6 +21,7 @@ describe('Account erasure execute is resumable and idempotent', () => {
       payload: {
         email: 'resume.erasure@example.com',
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Resume Erasure',
         role: 'candidate',
       },
@@ -92,6 +93,7 @@ describe('Account erasure execute is resumable and idempotent', () => {
       payload: {
         email,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Resume Test',
         role: 'candidate',
       },
@@ -183,6 +185,7 @@ describe('Concurrent account erasure execute from one active session', () => {
         payload: {
           email: 'race.erasure@example.com',
           password: 'Password123!Secure',
+          dateOfBirth: '1990-05-17',
           fullName: 'Race Erasure',
           role: 'candidate',
         },

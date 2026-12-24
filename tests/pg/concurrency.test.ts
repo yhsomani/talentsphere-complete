@@ -66,6 +66,7 @@ async function register(app: FastifyInstance, email: string, role = 'candidate')
   const res = await call(app, 'POST', '/api/v1/auth/register', undefined, {
     email,
     password: 'a-long-enough-passphrase',
+    dateOfBirth: '1990-05-17',
     fullName: 'Race Tester',
     role,
   });
@@ -232,6 +233,7 @@ describe('Concurrency and integrity on PostgreSQL', () => {
         await call(app, 'POST', '/api/v1/auth/register', undefined, {
           email: `${'a'.repeat(250)}@example.com`,
           password: 'a-long-enough-passphrase',
+          dateOfBirth: '1990-05-17',
           fullName: 'Long Email',
         })
       ).status,

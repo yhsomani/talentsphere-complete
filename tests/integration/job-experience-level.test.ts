@@ -32,6 +32,7 @@ describe('Job experience level (TS-09)', () => {
       payload: {
         email: 'experience.level@example.com',
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Exp Recruiter',
         role: 'recruiter',
       },

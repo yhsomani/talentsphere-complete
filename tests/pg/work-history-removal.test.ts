@@ -112,6 +112,7 @@ describe('Removing a role on PostgreSQL', () => {
     const reg = await call(app, 'POST', '/api/v1/auth/register', undefined, {
       email: 'casey@example.org',
       password: PASSWORD,
+      dateOfBirth: '1990-05-17',
       fullName: 'Casey',
     });
     token = reg.body.token;
@@ -119,6 +120,7 @@ describe('Removing a role on PostgreSQL', () => {
     const employer = await call(app, 'POST', '/api/v1/auth/register', undefined, {
       email: 'rita@contoso.example',
       password: PASSWORD,
+      dateOfBirth: '1990-05-17',
       fullName: 'Rita',
       role: 'recruiter',
     });

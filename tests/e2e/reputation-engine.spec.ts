@@ -24,6 +24,7 @@ test.describe('E2E: Multi-Context Reputation Engine (F-144, S-03, P-02)', () => 
       data: {
         email: `cand.rep.e2e.${Date.now()}@example.com`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Robin RepCandidate',
         role: 'candidate',
       },
@@ -38,6 +39,7 @@ test.describe('E2E: Multi-Context Reputation Engine (F-144, S-03, P-02)', () => 
       data: {
         email: `rec.rep.e2e.${Date.now()}@apexcloud.io`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Morgan Recruiter',
         role: 'recruiter',
       },

@@ -25,6 +25,7 @@ describe('Platform Administration & Governance Integration (F-17, F-35, BR-06, B
       payload: {
         email: 'regular.candidate@example.com',
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Alex Standard Candidate',
         role: 'candidate',
       },
@@ -127,6 +128,7 @@ describe('Platform Administration & Governance Integration (F-17, F-35, BR-06, B
       payload: {
         email: 'secondary.admin@talentsphere.internal',
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Secondary Platform Admin',
         role: 'candidate',
       },

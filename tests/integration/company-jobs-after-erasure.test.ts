@@ -41,6 +41,7 @@ describe('Company jobs after an owner or admin deletes their account (GAP-313)',
     const res = await call('POST', '/auth/register', undefined, {
       email: `${who}@company-erasure.example`,
       password: PASSWORD,
+      dateOfBirth: '1990-05-17',
       fullName: who,
       role,
     });

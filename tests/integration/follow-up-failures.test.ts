@@ -34,6 +34,7 @@ describe('A follow-up that fails after the change is saved', () => {
     const res = await call('POST', '/auth/register', who, {
       email: `${who}@follow-up.example`,
       password: 'Password123!Secure',
+      dateOfBirth: '1990-05-17',
       fullName: who,
       role,
     });

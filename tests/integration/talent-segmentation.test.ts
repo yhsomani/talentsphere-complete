@@ -33,6 +33,7 @@ describe('Talent Segmentation & Classification Integration (F-160, F-84, F-85, B
       payload: {
         email: 'recruiter.segmentation@talentsphere.test',
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Talent Segmentation Lead',
         role: 'recruiter',
       },
@@ -47,6 +48,7 @@ describe('Talent Segmentation & Classification Integration (F-160, F-84, F-85, B
       payload: {
         email: 'cand1.seg@talentsphere.test',
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Senior Frontend Dev',
         role: 'candidate',
       },
@@ -62,6 +64,7 @@ describe('Talent Segmentation & Classification Integration (F-160, F-84, F-85, B
       payload: {
         email: 'cand2.seg@talentsphere.test',
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Staff Cloud Architect',
         role: 'candidate',
       },
@@ -77,6 +80,7 @@ describe('Talent Segmentation & Classification Integration (F-160, F-84, F-85, B
       payload: {
         email: 'cand3.seg@talentsphere.test',
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Junior Candidate Dev',
         role: 'candidate',
       },
@@ -208,6 +212,7 @@ describe('Talent Segmentation & Classification Integration (F-160, F-84, F-85, B
       payload: {
         email: 'budget.segmentation@talentsphere.test',
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Budget Recruiter',
         role: 'recruiter',
       },
@@ -243,7 +248,13 @@ describe('Talent Segmentation & Classification Integration (F-160, F-84, F-85, B
     const reg = await app.inject({
       method: 'POST',
       url: '/api/v1/auth/register',
-      payload: { email, password, fullName: 'Revoked Budget', role: 'recruiter' },
+      payload: {
+        email,
+        password,
+        dateOfBirth: '1990-05-17',
+        fullName: 'Revoked Budget',
+        role: 'recruiter',
+      },
     });
     const stale = JSON.parse(reg.body).token as string;
     const out = await app.inject({

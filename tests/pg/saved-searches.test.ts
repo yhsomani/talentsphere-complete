@@ -81,6 +81,7 @@ describe('Saved-search persistence and isolation', () => {
   it('answers 404 for a malformed saved-search id instead of a database error (GAP-014)', async () => {
     const res = await call(app, 'POST', '/api/v1/auth/register', undefined, {
       email: 'saved-malformed@example.org',
+      dateOfBirth: '1990-05-17',
       fullName: 'Malformed Id',
       password: 'long-saved-search-test-passphrase',
       role: 'candidate',
@@ -100,6 +101,7 @@ describe('Saved-search persistence and isolation', () => {
     const register = async (email: string) => {
       const res = await call(app, 'POST', '/api/v1/auth/register', undefined, {
         email,
+        dateOfBirth: '1990-05-17',
         fullName: 'Search Tester',
         password,
         role: 'candidate',

@@ -68,6 +68,7 @@ async function signIn(page: Page, request: import('@playwright/test').APIRequest
     data: {
       email: `e2e.smoke.${Date.now()}.${Math.random().toString(36).slice(2, 8)}@example.com`,
       password: 'Password123!Secure',
+      dateOfBirth: '1990-05-17',
       fullName: 'Route Smoke',
       role: 'candidate',
     },

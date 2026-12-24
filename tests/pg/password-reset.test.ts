@@ -85,6 +85,7 @@ describe('Password reset persistence', () => {
     const registered = await call(app, 'POST', '/api/v1/auth/register', undefined, {
       email,
       password: 'original-reset-password',
+      dateOfBirth: '1990-05-17',
       fullName: 'Reset Tester',
       role: 'candidate',
     });
@@ -141,6 +142,7 @@ describe('Password reset persistence', () => {
     const registered = await call(app, 'POST', '/api/v1/auth/register', undefined, {
       email: other,
       password: 'original-reset-password',
+      dateOfBirth: '1990-05-17',
       fullName: 'Two Links',
       role: 'candidate',
     });

@@ -17,6 +17,7 @@ test.describe('E2E: Warm Introduction Paths (F-121, S-11, BR-209..BR-216, P-02)'
       data: {
         email: `alice.warm.e2e.${Date.now()}@example.com`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Alice Requester',
         role: 'candidate',
       },
@@ -31,6 +32,7 @@ test.describe('E2E: Warm Introduction Paths (F-121, S-11, BR-209..BR-216, P-02)'
       data: {
         email: `bob.warm.e2e.${Date.now()}@example.com`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Bob Introducer',
         role: 'candidate',
       },
@@ -45,6 +47,7 @@ test.describe('E2E: Warm Introduction Paths (F-121, S-11, BR-209..BR-216, P-02)'
       data: {
         email: `charlie.warm.e2e.${Date.now()}@example.com`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Charlie Target',
         role: 'candidate',
       },

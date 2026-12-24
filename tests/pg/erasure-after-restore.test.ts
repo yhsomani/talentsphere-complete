@@ -96,6 +96,7 @@ describe('A restored backup does not bring erased accounts back (GAP-304)', () =
       const res = await post('/auth/register', {
         email: emailOf(who),
         password: PASSWORD,
+        dateOfBirth: '1990-05-17',
         fullName: `Person ${who}`,
         role: 'candidate',
       });

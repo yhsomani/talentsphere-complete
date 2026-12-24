@@ -21,7 +21,13 @@ describe('breached passwords', () => {
       payload,
     });
   const register = (email: string, password: string) =>
-    post('/auth/register', { email, password, fullName: 'Pat Person', role: 'candidate' });
+    post('/auth/register', {
+      email,
+      password,
+      dateOfBirth: '1990-05-17',
+      fullName: 'Pat Person',
+      role: 'candidate',
+    });
 
   beforeAll(async () => {
     app = await buildApp(
@@ -105,7 +111,12 @@ describe('where the outside list is asked', () => {
       const res = await app.inject({
         method: 'POST',
         url: '/api/v1/auth/register',
-        payload: { email: `where.${NODE_ENV}@example.com`, password: GOOD, fullName: 'Pat Person' },
+        payload: {
+          email: `where.${NODE_ENV}@example.com`,
+          password: GOOD,
+          dateOfBirth: '1990-05-17',
+          fullName: 'Pat Person',
+        },
       });
       expect(res.statusCode).toBe(201);
       expect(outside).toHaveBeenCalledTimes(requests);

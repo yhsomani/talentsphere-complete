@@ -236,6 +236,7 @@ describe('SEC: Function-level authorization (threat: broken function-level authz
       payload: {
         email,
         password: 'StrongPassword123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Fiona Candidate',
         role: 'candidate',
       },
@@ -255,6 +256,7 @@ describe('SEC: Function-level authorization (threat: broken function-level authz
       payload: {
         email: `sec.esc.${Date.now()}@example.com`,
         password: 'StrongPassword123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Mallory Escalator',
         role: 'platform_admin',
       },
@@ -315,6 +317,7 @@ describe('SEC: Object-level authorization (threat: broken object-level authz)', 
         payload: {
           email: `sec.bola.${label}.${Date.now()}@example.com`,
           password: 'StrongPassword123!',
+          dateOfBirth: '1990-05-17',
           fullName: `Bola ${label}`,
           role: 'candidate',
         },
@@ -478,6 +481,7 @@ describe('SEC: Error and secret leakage (SECURITY.md §6, §8)', () => {
       payload: {
         email: `sec.leak.${Date.now()}@example.com`,
         password,
+        dateOfBirth: '1990-05-17',
         fullName: 'Leak Probe',
         role: 'candidate',
       },
@@ -532,6 +536,7 @@ describe('SEC: Webhook authenticity, replay and billing idempotency (SECURITY.md
       payload: {
         email: 'webhook.account@example.com',
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Webhook Account',
       },
     });
@@ -720,7 +725,13 @@ describe('SEC: per-account sign-in failure throttle (C-23, CWE-307)', () => {
       const res = await app.inject({
         method: 'POST',
         url: '/api/v1/auth/register',
-        payload: { email, password: PASSWORD, fullName: 'Throttle Test', role: 'candidate' },
+        payload: {
+          email,
+          password: PASSWORD,
+          dateOfBirth: '1990-05-17',
+          fullName: 'Throttle Test',
+          role: 'candidate',
+        },
       });
       expect(res.statusCode).toBe(201);
     }
@@ -775,6 +786,7 @@ describe('SEC: per-account sign-in failure throttle (C-23, CWE-307)', () => {
       payload: {
         email: 'parallel@example.com',
         password: PASSWORD,
+        dateOfBirth: '1990-05-17',
         fullName: 'Throttle Test',
         role: 'candidate',
       },
@@ -851,7 +863,13 @@ describe('SEC: per-address sign-in throttle (GAP-007)', () => {
       method: 'POST',
       url: '/api/v1/auth/register',
       headers: { 'x-forwarded-for': '203.0.113.50' },
-      payload: { email, password, fullName: 'Office Worker', role: 'candidate' },
+      payload: {
+        email,
+        password,
+        dateOfBirth: '1990-05-17',
+        fullName: 'Office Worker',
+        role: 'candidate',
+      },
     });
     expect(registered.statusCode).toBe(201);
     // 3 is the per-(address, email) limit; without this rule these would use

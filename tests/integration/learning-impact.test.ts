@@ -29,6 +29,7 @@ describe('Learning Impact Dashboard & Tracking Integration (F-153, F-114, BR-189
       payload: {
         email: 'learner.impact@talentsphere.test',
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Impact Learner',
         role: 'candidate',
       },
@@ -45,6 +46,7 @@ describe('Learning Impact Dashboard & Tracking Integration (F-153, F-114, BR-189
       payload: {
         email: 'instructor.impact@talentsphere.test',
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Impact Instructor',
         role: 'candidate',
       },
@@ -60,6 +62,7 @@ describe('Learning Impact Dashboard & Tracking Integration (F-153, F-114, BR-189
         payload: {
           email: `learner.cohort.${i}@talentsphere.test`,
           password: 'Password123!Secure',
+          dateOfBirth: '1990-05-17',
           fullName: `Cohort Learner ${i}`,
           role: 'candidate',
         },

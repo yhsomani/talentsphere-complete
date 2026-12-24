@@ -63,6 +63,7 @@ describe('Background job observability', () => {
       payload: {
         email: 'searcher@job-observability.example',
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Sasha Searcher',
         role: 'candidate',
       },

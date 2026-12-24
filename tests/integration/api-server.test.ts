@@ -160,6 +160,7 @@ describe('Fastify Modular API Server Integration (E-09, E-10)', () => {
         payload: {
           email: 'candidate@talentsphere.test',
           password: 'StrongPassword123!',
+          dateOfBirth: '1990-05-17',
           fullName: 'Alice Test',
           role: 'candidate',
         },
@@ -178,6 +179,7 @@ describe('Fastify Modular API Server Integration (E-09, E-10)', () => {
         payload: {
           email: 'invalid-email',
           password: '123', // Too short (< 8 chars)
+          dateOfBirth: '1990-05-17',
           fullName: 'A', // Too short (< 2 chars)
         },
       });

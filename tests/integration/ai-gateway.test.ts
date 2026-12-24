@@ -27,6 +27,7 @@ describe('Central AI Gateway & Career Assistant Integration (F-11, SSOT Section 
       payload: {
         email: 'alice.ai@example.com',
         password: 'Password123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Alice AI User',
         role: 'candidate',
       },
@@ -42,6 +43,7 @@ describe('Central AI Gateway & Career Assistant Integration (F-11, SSOT Section 
       payload: {
         email: 'charlie.ai@example.com',
         password: 'Password123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Charlie Outsider',
         role: 'candidate',
       },

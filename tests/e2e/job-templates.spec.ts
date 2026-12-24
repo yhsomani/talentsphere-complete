@@ -17,6 +17,7 @@ test.describe('E2E: Job Templates & Requisition Lifecycle (F-37, F-05, BR-01, BR
       data: {
         email: `recruiter.e2e.${Date.now()}@apexcloud.io`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Jordan Recruiter',
         role: 'recruiter',
       },
@@ -45,6 +46,7 @@ test.describe('E2E: Job Templates & Requisition Lifecycle (F-37, F-05, BR-01, BR
       data: {
         email: `cand.e2e.template.${Date.now()}@example.com`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Morgan Applicant',
         role: 'candidate',
       },

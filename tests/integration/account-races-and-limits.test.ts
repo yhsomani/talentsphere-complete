@@ -49,6 +49,7 @@ describe('one account, two requests at once', () => {
     const res = await call('POST', '/auth/register', undefined, {
       email,
       password: PASSWORD,
+      dateOfBirth: '1990-05-17',
       fullName: name,
       role: 'candidate',
     });

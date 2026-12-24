@@ -14,6 +14,7 @@ test.describe('E2E: Activity & Contribution Tracking (F-146, S-09, P-02)', () =>
       data: {
         email: `cand.act.e2e.${Date.now()}@example.com`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Alex Contributor',
         role: 'candidate',
       },
@@ -28,6 +29,7 @@ test.describe('E2E: Activity & Contribution Tracking (F-146, S-09, P-02)', () =>
       data: {
         email: `rec.act.e2e.${Date.now()}@talentcloud.io`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Jordan Scout',
         role: 'recruiter',
       },

@@ -17,6 +17,7 @@ test.describe('E2E: Unified Multi-Entity Search & Autocomplete Discovery (F-147)
       data: {
         email: `search.user.${timestamp}@example.com`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Samantha Searcher',
         role: 'candidate',
       },
@@ -31,6 +32,7 @@ test.describe('E2E: Unified Multi-Entity Search & Autocomplete Discovery (F-147)
       data: {
         email: `rec.search.${timestamp}@enterprise.io`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Roland Recruiter',
         role: 'recruiter',
       },

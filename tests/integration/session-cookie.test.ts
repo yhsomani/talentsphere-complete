@@ -30,6 +30,7 @@ describe('Session cookie (ADR-019)', () => {
       payload: {
         email: 'cookie.candidate@example.com',
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Cookie Candidate',
         role: 'candidate',
       },
@@ -167,6 +168,7 @@ describe('Session cookie (ADR-019)', () => {
       payload: {
         email: 'cookie.browser@example.com',
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Browser Candidate',
         role: 'candidate',
       },

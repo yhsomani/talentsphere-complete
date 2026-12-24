@@ -128,6 +128,7 @@ describe('Account erasure removes the person from every user-keyed table it can 
       payload: {
         email: EMAIL,
         password: PASSWORD,
+        dateOfBirth: '1990-05-17',
         fullName: 'Erasure Complete',
         role: 'candidate',
       },
@@ -155,6 +156,7 @@ describe('Account erasure removes the person from every user-keyed table it can 
     const friendReg = await api('POST', '/api/v1/auth/register', undefined, {
       email: 'erasure-friend@example.org',
       password: PASSWORD,
+      dateOfBirth: '1990-05-17',
       fullName: 'Erasure Friend',
       role: 'candidate',
     });

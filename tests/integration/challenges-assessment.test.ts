@@ -28,6 +28,7 @@ describe('Challenges Arena & Assessment Engine Integration Suite (F-08, SSOT Sec
       payload: {
         email: 'challenger@example.com',
         password: 'Password123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Challenger Dev',
         role: 'candidate',
       },

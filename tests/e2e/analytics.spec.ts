@@ -16,6 +16,7 @@ test.describe('E2E: Product Analytics, Telemetry & KPI Rollups (F-19, F-31, BR-2
       data: {
         email: `e2e.telemetry.cand.${Date.now()}@example.com`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Jordan Telemetry',
         role: 'candidate',
       },

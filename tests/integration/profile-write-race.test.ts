@@ -32,6 +32,7 @@ describe('Writes to one profile at the same time (GAP-323)', () => {
     const res = await call('POST', '/auth/register', {
       email: 'race@profile.example',
       password,
+      dateOfBirth: '1990-05-17',
       fullName: 'Rosa Race',
     });
     expect(res.status).toBe(201);
