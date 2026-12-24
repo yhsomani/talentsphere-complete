@@ -249,7 +249,6 @@
 /* Both menus come out of the button above them. */
 @keyframes unfold {
   from {
-    opacity: 0;
     transform: translateY(-6px);
   }
 }

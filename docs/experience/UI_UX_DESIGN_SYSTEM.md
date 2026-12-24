@@ -79,7 +79,7 @@ One family, Urbanist (variable weight, SIL Open Font License, served from `apps/
 - Corners: 10px on fields, 14px on what is set into a card, 20px on cards and dialogs (`radius.control`, `radius.item`, `radius.panel`). Buttons, chips, counts and the navigation are pills (`radius.pill`); icon buttons are circles.
 - Layers: tabs, header, menu, dialog, palette, skip link (`zIndex`).
 - Widths: 640, 768, 1024 and 1280px (`breakpoints`). The styles also change at 1200px, which has no token.
-- Motion: 120ms for a control that answers the pointer and for a menu, 200ms for a dialog and the chart (`motion`, repeated as `--duration-fast`, `--duration-normal` and `--ease-out`). `prefers-reduced-motion` removes both (`styles/base.css`).
+- Motion: 120ms for a control that answers the pointer and for a menu, 200ms for a dialog and the chart (`motion`, repeated as `--duration-fast`, `--duration-normal` and `--ease-out`). `prefers-reduced-motion` removes both (`styles/base.css`). What opens may move, but its text is never see-through on the way: a backdrop fades its colour, not its opacity.
 
 ## 4. Components and layouts
 

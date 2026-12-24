@@ -99,3 +99,21 @@ test('Send with nothing written says what is missing', async ({ page, request })
   await box.fill('Hello');
   await expect(page.getByText('Write a message first.')).toHaveCount(0);
 });
+
+test('nothing that opens fades its text in', async ({ page }) => {
+  // Text that starts see-through is below the contrast minimum until it has arrived.
+  await page.goto('/');
+  const fading = await page.evaluate(() => {
+    const out: string[] = [];
+    for (const sheet of Array.from(document.styleSheets)) {
+      for (const rule of Array.from(sheet.cssRules)) {
+        if (!(rule instanceof CSSKeyframesRule)) continue;
+        for (const frame of Array.from(rule.cssRules) as CSSKeyframeRule[]) {
+          if (frame.style.opacity) out.push(rule.name);
+        }
+      }
+    }
+    return out;
+  });
+  expect(fading).toEqual([]);
+});

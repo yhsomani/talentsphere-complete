@@ -465,13 +465,14 @@ form:has(> .sec:last-child) + .sec {
   transform: translateY(1px);
   filter: brightness(0.93);
 }
-/* One pace for every control that answers the pointer. */
+/*
+ * One pace for every control that answers the pointer. Not the navigation pill and
+ * the filters: they swap ink and paper, and half-way the text would have no contrast.
+ */
 .btn,
 .icon-btn,
 .control,
-.segments button,
 .nav-link,
-.bar__nav a,
 .tabs a,
 .record__roles button,
 .land__steps button {
@@ -833,9 +834,10 @@ input[type='file']::file-selector-button {
   background: var(--surface-overlay);
   animation: appear var(--duration-fast) var(--ease-out);
 }
+/* Only its colour: the dialog is inside it, and its text is never see-through. */
 @keyframes appear {
   from {
-    opacity: 0;
+    background: transparent;
   }
 }
 .modal-panel {
