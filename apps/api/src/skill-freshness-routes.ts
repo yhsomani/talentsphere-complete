@@ -235,6 +235,8 @@ export function registerSkillFreshnessRoutes(
       const stillHeld = (candidateId: string, userMap: Map<string, SkillFreshnessRecord>) =>
         skillFreshnessByCandidateId.get(candidateId) === userMap;
       let skipped = 0;
+      // One record that cannot be saved must not keep the rest from being refreshed.
+      let failed = 0;
       for (const [candidateId, userMap] of [...skillFreshnessByCandidateId.entries()]) {
         for (const [skillId] of [...userMap.entries()]) {
           const key = `freshness:${candidateId}:${skillId}`;
@@ -243,7 +245,7 @@ export function registerSkillFreshnessRoutes(
             continue;
           }
           if (!stillHeld(candidateId, userMap)) break;
-          await guard.run(key, async () => {
+          const refreshing = guard.run(key, async () => {
             const record = userMap.get(skillId);
             if (!record || !stillHeld(candidateId, userMap)) return;
             const { score, band, isDemoted } = calculateFreshnessScore(
@@ -264,12 +266,20 @@ export function registerSkillFreshnessRoutes(
             }
             userMap.set(skillId, refreshed);
           });
+          await refreshing.catch((err: unknown) => {
+            failed += 1;
+            req.log.error({ err }, 'skill freshness record not refreshed');
+          });
         }
       }
 
       return reply.status(200).send({
-        message: 'Skill freshness scores updated successfully (BR-225).',
+        message:
+          failed === 0
+            ? 'Skill freshness scores updated successfully (BR-225).'
+            : 'Some skill freshness scores could not be saved. Run this again.',
         skipped,
+        failed,
       });
     }
   );

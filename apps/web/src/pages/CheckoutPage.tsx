@@ -1,14 +1,15 @@
 import React from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { useSession } from '../lib/SessionContext.js';
-import { PaidPlans } from '../components/PaidPlans.js';
-import { ButtonLink, Page } from '../components/ui/index.js';
+import { PaidPlans, usePaidPlans } from '../components/PaidPlans.js';
+import { ButtonLink, Notice, Page } from '../components/ui/index.js';
 
 /**
  * The free-only early-access policy is approved in ADR-027. Stripe support
- * is wired but remains disabled by default. PaidPlans renders only when the
- * API reports checkoutEnabled, so this page does not imply a payment launch
- * or collect card details during the pilot.
+ * is wired but remains disabled by default. The page speaks of paid plans only
+ * when the API reports checkoutEnabled (GAP-062), so it does not imply a
+ * payment launch or collect card details during the pilot.
  */
 const PLANS: ReadonlyArray<{
   id: string;
@@ -45,18 +46,40 @@ const PLANS: ReadonlyArray<{
 ];
 
 export const CheckoutPage: React.FC = () => {
+  const offer = usePaidPlans();
+  const paid = offer.plans.length > 0;
   usePageMeta(
     'Pricing',
-    'TalentSphere is free during the early-access pilot. Paid plans are not part of this launch.'
+    paid
+      ? 'TalentSphere is free to use. Paid plans are optional.'
+      : 'TalentSphere is free during the early-access pilot. Paid plans are not part of this launch.'
   );
   const session = useSession();
   const signedIn = session.status !== 'anonymous';
+  // Where Stripe sends the person back to. Anyone can type this address, so it
+  // never says that a payment went through: only the server knows that.
+  const returned = useSearchParams()[0].get('checkout');
 
   return (
     <Page
       title="Pricing"
-      lead="TalentSphere is free during the early-access pilot. Paid plans are not part of this launch, and nothing here asks for a card."
+      lead={
+        paid
+          ? 'TalentSphere is free to use. The paid plans below are optional, and you enter card details with Stripe, not here.'
+          : 'TalentSphere is free during the early-access pilot. Paid plans are not part of this launch, and nothing here asks for a card.'
+      }
     >
+      {paid && returned === 'success' && (
+        <Notice takeFocus data-testid="checkout-returned">
+          You are back from checkout. Your plan changes here once the payment is confirmed, which
+          can take a minute. Reload the page to see it.
+        </Notice>
+      )}
+      {paid && returned === 'cancelled' && (
+        <Notice takeFocus data-testid="checkout-returned">
+          You left checkout before paying. Your plan has not changed.
+        </Notice>
+      )}
       <div className="plans">
         {PLANS.map((plan) => (
           <section
@@ -81,10 +104,12 @@ export const CheckoutPage: React.FC = () => {
           </section>
         ))}
       </div>
-      <PaidPlans signedIn={signedIn} />
+      <PaidPlans signedIn={signedIn} offer={offer} />
       <p className="prose gap-above">
-        Paid plans may be considered after the pilot, but they will never buy credibility. A role is
-        verified by its work email and the people who vouch for it.
+        {paid
+          ? 'A paid plan never buys credibility.'
+          : 'Paid plans may be considered after the pilot, but they will never buy credibility.'}{' '}
+        A role is verified by its work email and the people who vouch for it.
       </p>
     </Page>
   );

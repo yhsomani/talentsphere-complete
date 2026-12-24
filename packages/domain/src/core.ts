@@ -63,6 +63,7 @@ export type EvidenceType =
 export type VerificationLevel =
   'unverified' | 'peer_reviewed' | 'institution_verified' | 'authority_verified';
 
+/** No code sets `expired`: evidence does not expire today. The database allows the value, so readers handle it (GAP-310). */
 export type EvidenceStatus = 'pending' | 'verified' | 'disputed' | 'revoked' | 'expired';
 
 export interface Evidence {
@@ -84,6 +85,7 @@ export interface Evidence {
   updatedAt: string;
 }
 
+/** No code sets `expired`: an application stays open until someone decides it or withdraws it. The database allows the value, so readers handle it (GAP-310). */
 export type ApplicationState =
   | 'draft'
   | 'submitted'

@@ -139,7 +139,7 @@ Release follows PRD §8. "Outside" means that the feature has no release decisio
 | `/` | `LandingPage` | Everyone | Explain the product, lead to sign-up and jobs | GA (F-02) |
 | `/login`, `/signup` | `LoginPage`, `SignUpPage` | Everyone | Sign in, then go to the return address or the dashboard. Create a candidate or recruiter account (`?role=recruiter`) | GA (F-01) |
 | `/forgot-password`, `/reset-password` | `ForgotPasswordPage`, `ResetPasswordPage` | Everyone; the second needs the emailed link | Set a new password | GA (F-01) |
-| `/checkout` | `CheckoutPage` | Everyone | Pricing. Paid plans show only when checkout is enabled | Support (ADR-027) |
+| `/checkout` | `CheckoutPage` | Everyone | Pricing. Paid plans, and the text about them, show only when checkout is enabled. Coming back from checkout shows a notice that does not claim a payment | Support (ADR-027) |
 | `/privacy`, `/terms` | `PrivacyPage`, `TermsPage` | Everyone | Legal text, still a draft (T-002) | Support |
 | `/jobs` | `JobsPage` | Everyone | Search and filter published jobs | GA (F-04) |
 | `/jobs/:id` | `JobDetailPage` | Everyone; applying needs an unrestricted candidate account | Read a job, see the match, apply, report it | GA (F-25, F-36) |

@@ -14,6 +14,7 @@ import {
   parseCsv,
   parseImport,
   planImportCommit,
+  reviewImportItems,
   undoImportBatch,
 } from '../../packages/domain/src/imports.js';
 import { DomainError } from '../../packages/domain/src/core.js';
@@ -118,6 +119,36 @@ describe('Import review and dedupe (TS-08, §10.1 rule 4)', () => {
     expect(matchCanonicalSkill('数据', [{ id: 's-data', name: '数据', slug: 'data' }])).toBe(
       's-data'
     );
+  });
+
+  it('suggests skipping what is broken, already there or listed twice (GAP-081)', () => {
+    const { items } = parseImport(
+      'csv_positions',
+      'company,title,start_date\nAcme,Dev,2021-04\nAcme,Dev,2021-04\nB,C,\nOld,Dev,2019-01\n'
+    );
+    const existingKeys = new Set([importDedupeKey(items[3])!]);
+    const review = reviewImportItems(items, { ...ctx, existingKeys });
+    expect(review.map((r) => [r.suggested, r.duplicate, r.problem !== null])).toEqual([
+      ['accept', false, false],
+      ['skip', true, false],
+      ['skip', false, true],
+      ['skip', true, false],
+    ]);
+  });
+
+  it('cleans an edit like a parsed entry and keeps the id and kind (GAP-081)', () => {
+    const [item] = createImportBatch({
+      ownerId: 'u1',
+      source: 'csv_positions',
+      parsed: parseImport('csv_positions', 'company,title,start_date\nAcme,Dev,2021-04\n'),
+      nowIso: NOW,
+    }).items;
+    const edited = editImportItem(item, { title: '  Lead\u0000 Dev ', id: 'other', kind: 'skill' });
+    expect(edited).toMatchObject({
+      id: item.id,
+      kind: 'position',
+      payload: { company: 'Acme', title: 'Lead Dev', startDate: '2021-04-01' },
+    });
   });
 
   it('does not let a duplicate or a broken entry be committed', () => {

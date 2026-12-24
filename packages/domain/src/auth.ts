@@ -225,6 +225,17 @@ export function verifySessionToken(token: string): AuthPayload | null {
 }
 
 /**
+ * A password change, a reset or "sign out other devices" ends every session
+ * issued before it. Issue times are in whole seconds, the cut-off in ISO time.
+ */
+export function sessionEndedByCutoff(
+  issuedAt: number,
+  sessionsValidAfter: string | null | undefined
+): boolean {
+  return !!sessionsValidAfter && issuedAt * 1000 < Date.parse(sessionsValidAfter);
+}
+
+/**
  * Password reset (ADR-019). A reset link carries a random token; only its
  * SHA-256 hash is stored, so a copy of the database cannot be used to reset
  * anyone's password. A token works once and for 30 minutes, and using it ends

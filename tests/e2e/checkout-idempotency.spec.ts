@@ -16,6 +16,22 @@ const json = (body: unknown, status = 200) => ({
   body: JSON.stringify(body),
 });
 
+const PLANS = {
+  checkoutEnabled: true,
+  plans: [
+    {
+      tier: 'candidate_pro',
+      name: 'Candidate Pro',
+      description: 'Test plan',
+      priceMonthlyCents: 1999,
+      priceYearlyCents: 19999,
+      features: ['Test feature'],
+      currency: 'USD',
+      targetRole: 'candidate',
+    },
+  ],
+};
+
 test('checkout keys: reused after a network failure, new after an answered failure or a cycle change', async ({
   page,
   request,
@@ -23,25 +39,7 @@ test('checkout keys: reused after a network failure, new after an answered failu
   const account = await registerAccount(request, 'checkout-key');
   await useSession(page, account);
 
-  await page.route('**/api/v1/billing/plans', (route) =>
-    route.fulfill(
-      json({
-        checkoutEnabled: true,
-        plans: [
-          {
-            tier: 'candidate_pro',
-            name: 'Candidate Pro',
-            description: 'Test plan',
-            priceMonthlyCents: 1999,
-            priceYearlyCents: 19999,
-            features: ['Test feature'],
-            currency: 'USD',
-            targetRole: 'candidate',
-          },
-        ],
-      })
-    )
-  );
+  await page.route('**/api/v1/billing/plans', (route) => route.fulfill(json(PLANS)));
   const bodies: Array<{ planTier: string; billingCycle: string; idempotencyKey?: string }> = [];
   await page.route('**/api/v1/billing/checkout', (route) => {
     bodies.push(route.request().postDataJSON());
@@ -86,4 +84,43 @@ test('checkout keys: reused after a network failure, new after an answered failu
   expect(bodies[3]).toMatchObject({ planTier: 'candidate_pro', billingCycle: 'yearly' });
   expect(bodies[3].idempotencyKey).not.toBe(bodies[2].idempotencyKey);
   expect(bodies[3].idempotencyKey).not.toBe(bodies[0].idempotencyKey);
+});
+
+test('the pricing page speaks of paid plans only when they are on offer (GAP-062)', async ({
+  page,
+}) => {
+  await page.route('**/api/v1/billing/plans', (route) => route.fulfill(json(PLANS)));
+  await page.goto('/checkout');
+  await expect(page.getByTestId('paid-plans')).toBeVisible();
+  await expect(page.getByText('nothing here asks for a card')).toHaveCount(0);
+  await expect(page.getByText('The paid plans below are optional')).toBeVisible();
+  await expect(page.getByTestId('checkout-returned')).toHaveCount(0);
+
+  // The address can be typed by anyone, so coming back is not a confirmation.
+  await page.goto('/checkout?checkout=success');
+  await expect(page.getByTestId('checkout-returned')).toContainText(
+    'once the payment is confirmed'
+  );
+  await page.goto('/checkout?checkout=cancelled');
+  await expect(page.getByTestId('checkout-returned')).toContainText('has not changed');
+});
+
+test('a failed load of the paid plans says so and can be tried again (GAP-063)', async ({
+  page,
+}) => {
+  let broken = true;
+  await page.route('**/api/v1/billing/plans', (route) =>
+    broken
+      ? route.fulfill(
+          json({ error: { code: 'INTERNAL', message: 'Failed.', request_id: 'r' } }, 500)
+        )
+      : route.fulfill(json(PLANS))
+  );
+  await page.goto('/checkout');
+  const error = page.getByTestId('paid-plans-error');
+  await expect(error).toContainText('could not check whether paid plans are available');
+  broken = false;
+  await error.getByTestId('load-error-retry').click();
+  await expect(page.getByTestId('paid-plans')).toBeVisible();
+  await expect(error).toHaveCount(0);
 });

@@ -16,6 +16,7 @@ export type BadgeTier = 'none' | 'bronze' | 'silver' | 'gold';
 
 export type ReferenceRelationship = 'manager' | 'peer' | 'direct_report' | 'mentor' | 'client';
 
+/** No code sets `declined` or `flagged`: a referee answers or does nothing. The database allows the value, so readers handle it (GAP-310). */
 export type ReferenceStatus = 'requested' | 'submitted' | 'declined' | 'flagged';
 
 export interface ReferenceRatings {

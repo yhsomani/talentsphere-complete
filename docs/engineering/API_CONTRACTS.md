@@ -202,7 +202,7 @@ Paths have the `/api/v1` prefix. Each row names the requirement it comes from.
 | `POST /evidence/:id/dispute` | 409 `CONFLICT`; 422 `INVALID_STATE_TRANSITION` | Already disputed and awaiting review; the record is revoked (AMD-19) |
 | `POST /evidence/:id/revoke` | 409 `CONFLICT` | Already revoked (AMD-19) |
 | `PATCH /resumes/:id`, `DELETE /resumes/:id`, `DELETE /resumes/exports/:exportId`, `PATCH` and `DELETE /portfolio/projects/:id`, `POST /skills/freshness`, `POST /skills/:skillId/reverify` | 409 `CONFLICT` (`reason: concurrent_modification`) | Another write to the same record is in flight; reload and retry (GAP-212, `RecordWriteGuard`) |
-| `POST /skills/freshness/refresh-all` | 200 `{ message, skipped }` | `skipped` counts records left alone because a write to them was in flight; run it again to include them (GAP-212) |
+| `POST /skills/freshness/refresh-all` | 200 `{ message, skipped, failed }` | `skipped` counts records left alone because a write to them was in flight, `failed` those that could not be saved; run it again to include them (GAP-212) |
 | `POST /jobs/:id/apply` | 422 `INVALID_STATE_TRANSITION` | An attached evidence record is revoked or expired (AMD-19) |
 | `POST /jobs` | 200 `{ job, deduplicated: true }`; 400 `VALIDATION_FAILED` | 200: a retry with the `clientRequestId` of an earlier submission of the same account for the same company; without one every call creates a job (GAP-337). 400: only one end of the salary range (GAP-336) |
 | `POST /jobs/:id/apply`, `PUT /jobs/:jobId/draft` | 404 `NOT_FOUND` | The job was never announced, or is archived and the person has no draft or application there (GAP-331). A paused or closed job answers 422 to an application |

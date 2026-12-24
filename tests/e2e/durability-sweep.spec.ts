@@ -4,8 +4,9 @@
  * memory, and the everyday writes (profile, goal, apply, work history,
  * portfolio, resume, a résumé upload, an import, the data export, settings, a
  * lesson, a message) do not either, apart from the data export, which stays
- * labelled on purpose. Billing clicks are not driven: checkout
- * leaves for Stripe and is off in the browser tests. The check is that each route is classified; that a durable
+ * labelled on purpose. Billing is off in the browser tests, so the billing
+ * clicks are driven with only the list of plans replaced (the API then refuses
+ * them, which is after the request this test looks at). The check is that each route is classified; that a durable
  * route really keeps its data is proven by the tests in tests/pg. Every page is opened as a candidate, a recruiter with a published
  * job and an administrator, and every API request it makes is matched to its
  * route template. A template outside DURABLE_ROUTES and STATELESS_ROUTES
@@ -268,6 +269,37 @@ test('no everyday click writes to process memory', async ({ browser, request }) 
     page.getByTestId(/^message-[0-9a-f]{8}-/).filter({ hasText: 'Thursday works for me.' })
   ).toBeVisible();
 
+  // The paid-plan path (GAP-215): the offer is made up, the requests are real.
+  await page.route('**/api/v1/billing/plans', (route) =>
+    route.fulfill({
+      json: {
+        checkoutEnabled: true,
+        plans: [
+          {
+            tier: 'candidate_pro',
+            name: 'Candidate Pro',
+            description: 'Sweep plan',
+            priceMonthlyCents: 1999,
+            priceYearlyCents: 19999,
+            features: [],
+            currency: 'USD',
+            targetRole: 'candidate',
+          },
+        ],
+      },
+    })
+  );
+  await page.goto('/checkout');
+  for (const [button, path] of [
+    ['subscribe-candidate_pro', '/billing/checkout'],
+    ['manage-billing', '/billing/portal'],
+  ]) {
+    const asked = page.waitForRequest((req) => req.url().endsWith(path));
+    await page.getByTestId(button).click();
+    await asked;
+    await expect(page.getByTestId(button)).toBeEnabled();
+  }
+
   await page.goto('/notifications');
   await page.waitForLoadState('networkidle', { timeout: 5_000 }).catch(() => undefined);
   // Shown only while something is unread.
@@ -282,5 +314,9 @@ test('no everyday click writes to process memory', async ({ browser, request }) 
   // The one write that stays labelled on purpose (GAP-040, durability.ts): the
   // export snapshot includes modules that are still in memory. Pinned here so
   // that a new labelled write, or the export becoming durable, fails the test.
-  expect(found, found.join('\n')).toEqual(['/profile -> POST /api/v1/settings/export']);
+  // The AI usage meter, read only where paid plans are on offer, is in memory too.
+  expect(found, found.join('\n')).toEqual([
+    '/checkout -> GET /api/v1/ai/usage',
+    '/profile -> POST /api/v1/settings/export',
+  ]);
 });
