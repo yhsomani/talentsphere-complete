@@ -148,7 +148,7 @@ Release follows PRD §8. "Outside" means that the feature has no release decisio
 | `/dashboard` | `DashboardPage` | Signed in; different for candidate, hiring and restricted accounts | Next step and current figures | GA (F-03) |
 | `/applications` | `ApplicationsPage` | Signed in; written for candidates | Track, withdraw, accept or decline | GA (F-04, F-06) |
 | `/evidence` | `EvidencePage` | Signed in | "Work history": roles and their proof | GA (F-94) |
-| `/resumes` | `ResumesPage` | Signed in | Create, edit and upload résumés | GA (F-13) |
+| `/resumes` | `ResumesPage` | Signed in | Create, edit, delete and upload résumés | GA (F-13) |
 | `/profile` | `ProfilePage` | Signed in; a restricted account sees sign-in, export and delete only | Profile, skills, credentials, password, export, delete | GA (F-12, F-15, F-84) |
 | `/settings` | `SettingsPage` | Signed in | Who can see and reach this person; whether the app can be installed and opens offline in this browser | GA (F-15, F-60) |
 | `/messages`, `/messages/:id` | `MessagesPage`, `ConversationPage` | Signed in; participants only | Applicant and hiring team talk | GA (F-10) |
@@ -216,7 +216,7 @@ Release follows PRD §8. "Outside" means that the feature has no release decisio
 | --- | --- | --- | --- | --- | --- |
 | `/jobs` | No jobs; no match for the filters | Retry. If only the "already applied" check fails, the list stays | Public | Applied labels are missing without a message | A restricted account is not asked for its applications |
 | `/jobs/:id` | | Retry reloads the page. Match, evidence and earlier application each fail alone | Missing job: final message. The apply panel explains: signed out, hiring account, restricted, job not open | Said in the apply panel | The heading is "Job" until the job is loaded |
-| Apply form | | Draft not loaded, draft conflict and failed save each have a message. A failed submit keeps the text | As above | As above | GAP-267 |
+| Apply form | | Draft not loaded, draft conflict and failed save each have a message. A failed submit keeps the text | As above | As above | |
 | `/applications` | Yes | Retry. A failed action is shown in its dialog | A notice for hiring accounts, and one for restricted accounts with the way to appeal | The list is loaded all the same | Refreshes when the tab is opened again, but not while a dialog is open |
 | `/notifications` | Yes | Retry. "Mark all" reports its result | Not handled for restricted accounts | Not handled | A notice that could not be marked as read goes back to unread, with a message. The page says that nothing is emailed |
 | `/messages` | One text for each side | Retry | Not handled for restricted accounts | Yes | |
@@ -243,9 +243,9 @@ Every one of these screens has a loading state.
 
 ### Keeping what someone typed
 
-- Only the application form is saved while typing: 800 ms after an edit, and once more when the person leaves. The order rules and their limit (GAP-267) are in JOURNEY_REGISTRY, J-02.
+- Only the application form is saved while typing: 800 ms after an edit, and once more when the person leaves. The order rules are in JOURNEY_REGISTRY, J-02.
 - `useUnsavedChanges` asks before a reload, a closed tab or a followed link on: conversation reply, settings, profile, challenge, reference, add role and reference request, and an application whose draft could not be saved. Dialogs with `dirty` ask before closing. The browser's Back button is not covered.
-- A question comes before an action with lasting effect: offer, hire, rejection and closing a job; accepting, declining and withdrawing; removing a role; submitting a reference; suspending or reactivating a user; turning maintenance on; clearing a goal; cancelling or undoing an import; declining or withdrawing a connection request; deleting a résumé file or the account.
+- A question comes before an action with lasting effect: offer, hire, rejection and closing a job; accepting, declining and withdrawing; removing a role; submitting a reference; suspending or reactivating a user; turning maintenance on; clearing a goal; cancelling or undoing an import; declining or withdrawing a connection request; deleting a résumé, a résumé file or the account.
 - **Deleting an account on the profile page is immediate** and cannot be undone. The 14-day cancellation window (ADR-024) exists in the API only; no page offers it.
 
 ### Pattern IDs that code cites
@@ -256,7 +256,7 @@ Comments in the code name three patterns by ID. This is what they mean here.
 | --- | --- | --- |
 | M-17 | Ask once before an action with lasting effect, and never ask twice | `ConfirmDialog`. Deleting the account also needs the word DELETE and the password |
 | M-56 | Warn before typed input is lost | `useUnsavedChanges`, on the forms listed above. The Back button is not covered |
-| M-66 | A save based on an old version is refused, not written over the newer one | Only the draft API can do it, and only when the caller sends `expectedVersion` (answer 409). The web app does not send it, which is part of GAP-267. If the saved draft differs from what is on screen after a failed load, `/jobs/:id` asks which one to keep |
+| M-66 | A save based on an old version is refused, not written over the newer one | Only the draft API does it. The web app numbers the edits of one page, and an older one gets 409. Two open pages are not compared, so there the last save wins; `expectedVersion` could refuse that, and the web app does not send it. If the saved draft differs from what is on screen after a failed load, `/jobs/:id` asks which one to keep |
 
 ### Offline
 

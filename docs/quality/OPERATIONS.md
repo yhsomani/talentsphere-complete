@@ -24,7 +24,7 @@ No service level is agreed. Set them after a baseline is measured on staging. Un
 
 ## 4. Alerts
 
-**Nothing alerts a person today** (GAP-104). The backup script is ready to report to healthchecks.io, and ADR-030 picks UptimeRobot for the site and `/ready`; the owner has to set both up.
+**Nothing alerts a person today** (GAP-104). The backup script is ready to report to healthchecks.io, and UptimeRobot is to watch the site and `/ready`. The owner confirmed both on 2026-12-24 (ADR-054) and has to make the accounts, name who gets the alert, and test one.
 
 First alerts to have, all of them possible with what is built:
 
@@ -176,7 +176,7 @@ One list for everything that must be true before real people use the product. It
 | # | Must be true before launch | Who | Record |
 | --- | --- | --- | --- |
 | 1 | The features, the journey and the acceptance criteria of the first release are approved | Owner; the owner's delegate for the criteria | PRD §8, ADR-051 |
-| 2 | The launch database is confirmed: PostgreSQL on the Oracle host (ADR-025) or hosted Supabase | Owner | GAP-021 |
+| 2 | The launch database is confirmed: PostgreSQL on the Oracle host | Done 2026-12-24 | ADR-054 |
 | 3 | The Main ruleset is active with the four required checks and an approval rule that can be met ("Main ruleset" below) | Owner | T-085, GAP-263 |
 | 4 | CI is green and an independent review is clean on the exact release commit, with no open critical or high security finding | Team | [CODE_REVIEW_SPEC](../engineering/CODE_REVIEW_SPEC.md) |
 | 5 | Host, DNS and secrets exist, staging runs, and the smoke check passes | Owner | T-004 |
@@ -185,20 +185,20 @@ One list for everything that must be true before real people use the product. It
 | 8 | The first backup and a full restore drill are done and timed | Owner | T-004, RECOVERY.md |
 | 9 | An account erased after a backup stays erased after a restore. Built 2026-12-23. To hold after the loss of the host too, set `FILE_STORAGE=s3` | Owner sets it; team tries it in the restore drill | ADR-024 |
 | 10 | Counsel has answered the questions in [SECURITY §14](SECURITY.md#14-privacy) and approved the legal text. The text is published, and the privacy, security and support addresses are read by a person | Owner | T-002 |
-| 11 | Retention is decided for audit, moderation, billing and backup data | Owner | GAP-025, GAP-026, GAP-233 |
+| 11 | Retention is decided for audit, moderation, billing and backup data. Decided 2026-12-24: invoices stay, report text goes after the case (ADR-054). Open: audit rows, appeals, backups, and how long invoices stay | Owner | GAP-026, GAP-233 |
 | 12 | An outside monitor and an alert reach a named person | Owner | GAP-104 |
 | 13 | J-02 is walked from sign-up to hire on staging with release settings, including an API restart, and the result is recorded | Team, after 5 | [JOURNEY_REGISTRY §16.2](../experience/JOURNEY_REGISTRY.md#162-j-02-apply--track--hire-detailed) |
 | 14 | Admin and moderation work is checked on staging with real accounts. At least two platform admins are active: a permanent ban needs two, and so does lifting one from the admin console. One platform admin who did not decide the case can lift it by accepting an appeal | Team, after 5 | F-17, F-24 |
-| 15 | Every route has a recorded access rule | Team | [API_CONTRACTS](../engineering/API_CONTRACTS.md#who-may-call-a-route), GAP-261 |
+| 15 | Every route has a recorded access rule | Done 2026-12-24; `tests/security/route-access-rules.test.ts` must pass on the release commit | [API_CONTRACTS](../engineering/API_CONTRACTS.md#who-may-call-a-route), GAP-261 |
 | 16 | What the 21 features say on screen is true in a deployed system | Team | Corrected (T-109); confirm on staging in step 13 |
 | 17 | A person walks J-02 with a screen reader | Team | TESTING, "Known limits" |
 | 18 | Speed and load are measured on staging, or the owner accepts the unknown in writing | Team, owner | Section 3 |
 | 19 | The runbooks in section 7 and the breach steps in section 6 are tried once | Team | Sections 6 and 7 |
-| 20 | Each open risk below is accepted in writing or fixed: no email check at sign-up, no second factor and no idle timeout (GAP-013), the late draft save (GAP-267), 403 instead of 404 (GAP-291), moderation outcomes that do nothing (GAP-298), no editing of a published job (T-104), and the [open residuals](SECURITY.md#open-residuals-2026-12-22) | Owner | The rows named |
+| 20 | Each open risk below is accepted in writing or fixed: no email check at sign-up, no second factor and no idle timeout (GAP-013), no editing of a published job (T-104), and the [open residuals](SECURITY.md#open-residuals-2026-12-22) | Owner | The rows named |
 | 21 | A named person owns operations and signs the release | Owner | ADR to be written |
 | 22 | The operator can set up an employer, add a member and end a member's access | Built 2026-12-23; try it once on staging | "Set up an employer" above |
 | 23 | Nobody can decide their own application | Done 2026-12-23 | GAP-302, `tests/integration/org-roles.test.ts` |
-| 24 | These rules are confirmed: who records a hire, what closing a job does to open applications, how work history is ranked, and who may message whom | Owner | ADR-036, GAP-306, [SSOT §27.8](../SSOT.md#278-decisions-that-require-the-owner) |
+| 24 | These rules are confirmed: who records a hire, how work history is ranked, and who may message whom | Owner. What closing a job does was decided on 2026-12-24 (GAP-306) | ADR-036, [SSOT §27.8](../SSOT.md#278-decisions-that-require-the-owner) |
 | 25 | An admin has loaded the skills that the launch jobs use; four are built in | Team | F-84 |
 
 If an existing database with data in it is used, rehearse migration 00043 first (T-003, "Rehearsing migration 00043" below). The code runner (T-013) and Stripe (ADR-027) are not needed for this scope.

@@ -3,7 +3,7 @@
 
 ## Authority
 
-This file owns the number and the text of every business rule: BR-01 to BR-248, and the migration rules MIG-01 to MIG-08. No other document may restate a rule; it cites the number. A BR number outside this range, in older text, has no meaning.
+This file owns the number and the text of every business rule: BR-01 to BR-248, BR-269 to BR-274, and the migration rules MIG-01 to MIG-08. BR-249 to BR-268 are not rules: older text cites them by mistake, so they stay unused. No other document may restate a rule; it cites the number. A BR number outside this range, in older text, has no meaning.
 
 A rule here is what the product should do. It does not say that the code does it: a matching number in a comment is not proof either. Rules that the first release does not promise are [listed below](#not-in-force-for-the-first-release).
 
@@ -59,7 +59,7 @@ Rules are not duplicated inside feature prose. A feature references the relevant
 | BR-042 | Offers require completed HM-scoped scorecard review |
 | BR-043 | Resumes are scanned for viruses before text extraction |
 | BR-044 | Extracted resume text encrypted at rest |
-| BR-045 | Rejection emails sent with configurable delay (default 24h) |
+| BR-045 | Rejection emails sent with configurable delay (default 24h) (not in force for the first release: owner decision 2026-12-24, GAP-311) |
 | BR-046 | Course enrollments unique per (user, course) for active status |
 | BR-047 | Module progress strictly sequential |
 | BR-048 | Course completion requires passing final assessment (≥70%) |
@@ -71,9 +71,9 @@ Rules are not duplicated inside feature prose. A feature references the relevant
 | BR-054 | Referral rewards pay out after referred candidate's first verified hire |
 | BR-055 | Subscription changes apply at period boundary (or prorated) |
 | BR-056 | Entitlements derive from active subscription only |
-| BR-057 | Jobs auto-close after expiry (configurable, default 60 days) |
-| BR-058 | Applications auto-archive after 90 days in submitted |
-| BR-059 | Moderation flags expire after 7 days if not actioned |
+| BR-057 | Jobs auto-close after expiry (configurable, default 60 days) (not in force for the first release: owner decision 2026-12-24, GAP-311) |
+| BR-058 | Applications auto-archive after 90 days in submitted (not in force for the first release: owner decision 2026-12-24, GAP-311) |
+| BR-059 | Moderation flags expire after 7 days if not actioned (not in force for the first release: owner decision 2026-12-24, GAP-311) |
 | BR-060 | XP transactions unique per (user, reference_type, reference_id) |
 | BR-061 | Profile completeness ≥70% gate for job applications (not in force for the first release: owner decision 2026-12-22, ADR-051) |
 | BR-062 | Verified organizations receive accelerated job approval |
@@ -83,9 +83,9 @@ Rules are not duplicated inside feature prose. A feature references the relevant
 | BR-066 | AI outputs that fail the capability-specific quality/evaluation gate are suppressed or routed to human/non-AI fallback (SSOT wording, ADR-029) |
 | BR-067 | All admin actions are audit-logged |
 | BR-068 | Account termination requires Platform Admin dual approval. Lifting a ban in the admin console does too (owner decision, 2026-12-23) |
-| BR-069 | Interviewer inactivity auto-escalation: 7 business days → HM escalation; 14 days → auto-transition stale_withdrawn |
-| BR-070 | Candidate non-response auto-release: 5 business days → reminders; 8 days → candidate_unresponsive |
-| BR-071 | Abandoned requisition protection: >21 calendar days → review; 30 days → auto-pause + billing credit |
+| BR-069 | Interviewer inactivity auto-escalation: 7 business days → HM escalation; 14 days → auto-transition stale_withdrawn (not in force for the first release: owner decision 2026-12-24, GAP-311) |
+| BR-070 | Candidate non-response auto-release: 5 business days → reminders; 8 days → candidate_unresponsive (not in force for the first release: owner decision 2026-12-24, GAP-311) |
+| BR-071 | Abandoned requisition protection: >21 calendar days → review; 30 days → auto-pause + billing credit (not in force for the first release: owner decision 2026-12-24, GAP-311) |
 | BR-072 | Managed learners access course only while org holds unexpired assigned seat |
 | BR-073 | Seat revocation triggers 7-day grace; in-progress assessments never interrupted |
 | BR-074 | Seat consumption atomic; last-seat concurrency never oversells |
@@ -263,6 +263,12 @@ Rules are not duplicated inside feature prose. A feature references the relevant
 | BR-246 | No cross-institution data leakage |
 | BR-247 | Graduated students retain alumni status |
 | BR-248 | Alumni networks public or private (institution choice) |
+| BR-269 | A moderation decision that warns, suspends, bans or removes something can be appealed for 14 days (owner decision 2026-12-24, GAP-271) |
+| BR-270 | In a career record, an end date is not before the start date (owner decision 2026-12-24, GAP-237) |
+| BR-271 | A disposable email address is refused as a work email and as the address of a referee (owner decision 2026-12-24, GAP-237) |
+| BR-272 | A person must be 16 or older to make an account. Sign-up asks for the date of birth, and the date is not kept (owner decision 2026-12-24, [ADR-054](../engineering/DECISIONS.md#adr-054--owner-decisions-before-launch-age-kept-records-database-and-alerts)) |
+| BR-273 | When an account is erased, what its owner wrote in a report is cleared as soon as the case is decided and can no longer be appealed (owner decision 2026-12-24, ADR-054) |
+| BR-274 | Erasing an account keeps its invoices (owner decision 2026-12-24, ADR-054) |
 
 ## Migration rules (MIG-01 to MIG-08)
 
@@ -287,7 +293,7 @@ These rules keep their numbers. The first release does not promise them, and the
 | BR-036, BR-062 | There is no verified state for a company. In a deployed system a platform admin creates companies instead (ADR-041) |
 | BR-042 | Scorecards are parked |
 | BR-045 | No rejection email is sent |
-| BR-057, BR-058, BR-059, BR-069, BR-070, BR-071 | Nothing closes, archives, expires or escalates by itself (GAP-311). BR-059 would also let a person's report lapse unread, which nobody has approved |
+| BR-057, BR-058, BR-059, BR-069, BR-070, BR-071 | Nothing closes, archives, expires or escalates by itself. BR-059 would also let a person's report lapse unread |
 | BR-217, BR-218, BR-219, BR-222 | Feedback to candidates (F-122) is parked, and BR-19 keeps the reason private |
 
 Some rules say the same thing under two numbers: BR-15 and BR-039; BR-16 and BR-038; BR-17 and BR-041; BR-25 and BR-060; BR-037 and BR-061. Where the wording differs, follow the one with an owner decision beside it.
@@ -305,10 +311,10 @@ Read from the code on 2026-12-23. When this table and the code differ, that is a
 | `approved` | `published`, `draft`, `archived` |
 | `published` | `paused`, `closed`, `archived` |
 | `paused` | `published`, `closed`, `archived` |
-| `closed` | `archived` |
+| `closed` | `archived`; `paused` only when an appeal against its removal is accepted |
 | `archived` | None |
 
-A job needs no approval before it is published in the first release (decided 2026-12-23): a member who may manage jobs publishes a draft directly, and a bad job is handled afterwards by a report (F-24). The two approval states exist in the code and no screen uses them. Closing a job leaves its open applications as they are and tells nobody (GAP-306).
+A job needs no approval before it is published in the first release (decided 2026-12-23): a member who may manage jobs publishes a draft directly, and a bad job is handled afterwards by a report (F-24). The two approval states exist in the code and no screen uses them. When a job closes, each person who still waits is told once and the applications continue; the team can still move them (owner decision 2026-12-24, GAP-306).
 
 **Application** (`ALLOWED_APPLICATION_TRANSITIONS` in `core.ts`; who may move it: `transitionApplicationState` in `applications.ts`)
 
@@ -329,7 +335,7 @@ Only the candidate withdraws. The candidate may also move `offered` to `hired`, 
 | Thing | Moves |
 | --- | --- |
 | Report | `pending` to `under_review` or `dismissed`; a decision ends it as `resolved` or `dismissed`. Only an accepted appeal changes it after that, from `resolved` to `dismissed`. The status route (`PATCH /moderation/reports/:id/status`) also lets a moderator move `under_review` back to `pending`, or to `resolved` with no action recorded |
-| Appeal | `pending` to `upheld` (the decision is undone) or `denied`. One open appeal for each report, within 14 days |
+| Appeal | `pending` to `upheld` (the decision is undone) or `denied`. One open appeal for each report, within 14 days (BR-269). An accepted appeal about a job gives it back paused, unless another decision against it stands |
 
 **Reference for a role** (`work-history-graph.ts`): `requested` to `submitted`, once, within 30 days.
 
@@ -339,8 +345,6 @@ They come from an unapproved product draft that has since been removed, and are 
 
 | For | Proposal |
 | --- | --- |
-| J-02 | When a job closes, each applicant is told once, and open applications continue (GAP-306) |
-| J-02 | An offer always reaches the notification list, whatever the settings (GAP-317) |
 | F-94 | At most two referees from one company for one role |
 | F-94 | A request to an employer or a referee never asks about salary, health, family, age or a protected attribute |
 | F-56, J-04 | A company always has at least one active owner. The last one cannot be removed or demoted, and hands the company over before deleting their account. Partly built: the API refuses to remove or demote the owner, but the owner can still delete their account, which closes the company's open jobs when no admin remains (ADR-024) |

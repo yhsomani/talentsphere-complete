@@ -27,7 +27,7 @@ One document owns each subject. The others link to it.
 | [product/PRD.md](product/PRD.md) | Product summary, the approved first release, the roadmap, parked features |
 | [SSOT.md](SSOT.md) | The long-term intent: purpose, users, modules, feature contracts, target design. Search for the ID or heading |
 | [registries/FEATURE_REGISTRY.md](registries/FEATURE_REGISTRY.md) | Features F-01 to F-173: identity, dependencies, status, acceptance criteria |
-| [registries/BUSINESS_RULE_REGISTRY.md](registries/BUSINESS_RULE_REGISTRY.md) | Rules BR-01 to BR-248, which of them the first release leaves out, and the state tables read from the code |
+| [registries/BUSINESS_RULE_REGISTRY.md](registries/BUSINESS_RULE_REGISTRY.md) | Rules BR-01 to BR-248 and BR-269 to BR-274, which of them the first release leaves out, and the state tables read from the code |
 | [experience/JOURNEY_REGISTRY.md](experience/JOURNEY_REGISTRY.md) | User journeys J-01 to J-28 and the steps that are built |
 | [experience/UI_UX_DESIGN_SYSTEM.md](experience/UI_UX_DESIGN_SYSTEM.md) | Routes, navigation, screen states, design tokens, components, accessibility, wording |
 | [PRICING.md](PRICING.md) | Plans, prices, and which limits the code enforces |
@@ -37,8 +37,8 @@ One document owns each subject. The others link to it.
 | Document | Owns |
 | --- | --- |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | The architecture as built: boundaries, invariants, limits |
-| [engineering/DECISIONS.md](engineering/DECISIONS.md) | Decisions: ADR-015 to ADR-053, the two early ADR series, and TPD-01 to TPD-11 |
-| [engineering/API_CONTRACTS.md](engineering/API_CONTRACTS.md) | All 300 routes, who may call each one, errors and retries |
+| [engineering/DECISIONS.md](engineering/DECISIONS.md) | Decisions: ADR-015 to ADR-054, the two early ADR series, and TPD-01 to TPD-11 |
+| [engineering/API_CONTRACTS.md](engineering/API_CONTRACTS.md) | All 301 routes, who may call each one, errors and retries |
 | [engineering/DATABASE.md](engineering/DATABASE.md) | Tables, migrations, data lifecycle |
 | [engineering/HOSTED_SUPABASE.md](engineering/HOSTED_SUPABASE.md) | The hosted Supabase adapter and how far it is behind |
 | [engineering/CODE_STYLE.md](engineering/CODE_STYLE.md) | Code conventions |

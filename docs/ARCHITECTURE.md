@@ -149,7 +149,7 @@ The relative order of steps 3 and 4 follows hook registration and was not tested
 | Stateless (S) | Keeps no state | 12 |
 | Ephemeral (E) | State is in process memory and is lost on restart | 105 |
 
-127 of the 300 routes are parked, so a deployed API answers 404 on them until a flag is set. Of the 105 ephemeral routes, 103 are parked. The two that are not are `GET /api/v1/ai/usage` and `POST /api/v1/settings/export`.
+127 of the 301 routes are parked, so a deployed API answers 404 on them until a flag is set. Of the 105 ephemeral routes, 103 are parked. The two that are not are `GET /api/v1/ai/usage` and `POST /api/v1/settings/export`.
 
 **The worker** (`apps/worker/src/loop.ts`, `claim.ts`) polls every second when idle, claims jobs with `FOR UPDATE SKIP LOCKED`, and runs each handler with a 30-second limit. A job gets 3 attempts, and an email more: how many, and how far apart, depends on how long its code or link lives (`EMAIL_RETRY_POLICY` in `apps/worker/src/email/retry.ts`). When the work is done but the database does not take the result, the worker records it again while the lease lasts instead of doing the work twice. A job whose remaining lease is too short is released and its attempt is given back. A job whose lease expired on its last attempt is marked `dead` when next seen. Of the 46 job kinds, 3 send email (`auth.password_reset_requested`, `work_history.email_verification_requested`, `reference.requested`); the other 43 only record that the event happened. Delivery is at least once, never exactly once.
 
@@ -471,7 +471,7 @@ No numeric threshold is approved. "Signal" says what to measure, not a target. R
 | No outbox | `dispatchJob`, `runFollowUp` | A crash or a failed enqueue after commit loses the event | `background job dispatch failed` or `its follow-up failed` in the API log | Write the job in the business transaction. Any job a user depends on should do this first |
 | Database pool uses the driver default size. One statement may take 30 seconds (`limitStatementTime`, API and worker) | `storage/index.ts`, `packages/domain/src/background-jobs.ts` | Ten slow queries can hold every connection for up to that time | Pool wait time, long queries | Set an explicit size (R2 change) |
 | Hourly sweep runs inside the API | `server.ts`, `runDueErasures` | No API, no erasures | Requests still open a day after their window | Move to the worker once reads are in SQL |
-| `server.ts` is 4,296 lines with 26 of the 303 route registrations | `apps/api/src/server.ts` | Slower review; merge conflicts | None needed; ADR-022 already directs the split | Continue one route module per pull request |
+| `server.ts` is 4,462 lines with 26 of the 304 route registrations | `apps/api/src/server.ts` | Slower review; merge conflicts | None needed; ADR-022 already directs the split | Continue one route module per pull request |
 | No metrics or tracing backend | GAP-091 | The signals above must be read by hand from SQL, logs and the host | Before the first production users | OPERATIONS §2 owns the choice |
 
 ## 25. ARCHITECTURAL INVARIANTS
@@ -512,6 +512,7 @@ The early decisions, ARCHITECTURE ADR-001 to ADR-011 and SSOT ADR-001 to ADR-013
 | ADR-051 | [First release scope and two application rules](engineering/DECISIONS.md#adr-051--first-release-scope-and-two-application-rules), 2026-12-22 | Product scope: GA is J-02 with 21 features; no profile gate and no re-application wait. No architecture change |
 | ADR-052 | [Restyle the web app from the owner's reference design](engineering/DECISIONS.md#adr-052--restyle-the-web-app-from-the-owners-reference-design), 2026-12-22 | Interface only: tokens, typeface, navigation bar, cards and the layout of the main screens. Routes, guards, API and contracts unchanged |
 | ADR-053 | [One sheet for each page, and nothing that only decorates](engineering/DECISIONS.md#adr-053--one-sheet-for-each-page-and-nothing-that-only-decorates), 2026-12-23 | Interface only: how sections, facts, figures and titles are drawn. Routes, guards, API and contracts unchanged |
+| ADR-054 | [Owner decisions before launch: age, kept records, database and alerts](engineering/DECISIONS.md#adr-054--owner-decisions-before-launch-age-kept-records-database-and-alerts), 2026-12-24 | Sign-up asks for a date of birth and does not keep it; the hourly sweep clears report text; erasure keeps invoices; no migration |
 
 ### 26.1 Architecture composition and evolution guardrails
 
