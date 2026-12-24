@@ -330,4 +330,25 @@ describe('Direct Messaging Integration (F-10, WF-10)', () => {
     const after = (await call(bobToken, 'GET', '/api/v1/threads')).json();
     expect(after.threads[0].unreadCount).toBe(1);
   });
+
+  it('keeps messages of the same millisecond in the order they were sent', async () => {
+    const call = (as: string, verb: 'GET' | 'POST', url: string, payload?: object) =>
+      app.inject({ method: verb, url, headers: { authorization: `Bearer ${as}` }, payload });
+    const { threads } = (await call(bobToken, 'GET', '/api/v1/threads')).json();
+    const url = `/api/v1/threads/${threads[0].id}`;
+    const sent = Array.from({ length: 8 }, (_, n) => `Same moment ${n}`);
+    vi.useFakeTimers({ toFake: ['Date'], now: Date.now() + 5 });
+    try {
+      for (const [n, content] of sent.entries()) {
+        const res = await call(n % 2 ? aliceToken : bobToken, 'POST', `${url}/messages`, {
+          content,
+        });
+        expect(res.statusCode).toBe(201);
+      }
+    } finally {
+      vi.useRealTimers();
+    }
+    const { messages } = (await call(bobToken, 'GET', url)).json();
+    expect(messages.slice(-8).map((m: { content: string }) => m.content)).toEqual(sent);
+  });
 });

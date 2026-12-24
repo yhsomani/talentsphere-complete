@@ -117,9 +117,9 @@ could not be queued, 503) gives its reservation back. Budgets are per API proces
 `GET /ready` (no `/api/v1` prefix, no authentication, exempt from the limiter)
 answers 200 `{"status":"ready"}` or 503 `{"status":"not_ready"}`. In PostgreSQL
 mode it is a database round trip with a 2 s limit; concurrent calls share one
-probe and its result is reused for 1 s. When the writer lease is lost, every
-request including `/ready` is answered 503 before any handler runs. Memory mode
-is always ready. `/health` does no I/O and is liveness only.
+probe and its result is reused for 1 s. When the writer lease is lost, or a
+write got no answer from the database, every request including `/ready` is
+answered 503 before any handler runs. Memory mode is always ready. `/health` does no I/O and is liveness only.
 
 Success bodies are handler-specific objects, not a universal `data` envelope.
 `PaginationQuerySchema` is page/limit based, but is not universally used; do not

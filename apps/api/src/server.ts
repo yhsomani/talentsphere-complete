@@ -87,6 +87,7 @@ import {
   type StoredReference,
   type StoredUser,
   type StoredWorkHistory,
+  unstorableValue,
 } from './storage/index.js';
 import {
   DomainError,
@@ -552,7 +553,12 @@ export async function buildApp(
   const logRejected = (req: FastifyRequest, statusCode: number, code: string) =>
     req.log.info({ statusCode, code }, 'API request rejected');
 
-  app.setErrorHandler((error: Error, req: FastifyRequest, reply: FastifyReply) => {
+  app.setErrorHandler((raised: Error, req: FastifyRequest, reply: FastifyReply) => {
+    // Stores other than the core store pass the database's own error on.
+    const unstorable = unstorableValue(raised);
+    // Usually the client's value, but our own SQL can cause it too: keep the trace.
+    if (unstorable) req.log.warn({ err: raised }, 'the database refused a value');
+    const error = unstorable ?? raised;
     if (error instanceof ZodError) {
       logRejected(req, 400, 'VALIDATION_FAILED');
       const errorBody: ErrorEnvelope = {
@@ -3775,7 +3781,12 @@ export async function buildApp(
         const list = notificationsByRecipientId.get(op.value.recipientId) || [];
         const at = list.findIndex((n) => n.id === op.value.id);
         if (at >= 0) list[at] = op.value;
-        else list.unshift(op.value); // newest first
+        else {
+          // Newest first, also when two commits finish in the other order. In the
+          // same millisecond the one that arrived last counts as newer.
+          const older = list.findIndex((n) => n.createdAt <= op.value.createdAt);
+          list.splice(older < 0 ? list.length : older, 0, op.value);
+        }
         notificationsByRecipientId.set(op.value.recipientId, list);
         return;
       }
@@ -3858,7 +3869,11 @@ export async function buildApp(
         if (messagesById.has(op.value.id)) return;
         messagesById.set(op.value.id, op.value);
         const list = messagesByThreadId.get(op.value.threadId) || [];
-        list.push(op.value);
+        // Oldest first, also when two commits finish in the other order. In the
+        // same millisecond they stay in the order they arrived.
+        let at = list.length;
+        while (at > 0 && list[at - 1].createdAt > op.value.createdAt) at -= 1;
+        list.splice(at, 0, op.value);
         messagesByThreadId.set(op.value.threadId, list);
         if (op.value.clientMessageId) {
           messagesByClientMessageId.set(

@@ -10,7 +10,7 @@ This file owns the test strategy, what each suite proves, which tests cover the 
 
 It describes that commit only. It says nothing about staging, real email, a restore, or a person using a screen reader. The "expected failure" is one test marked `it.fails` that recorded a known limit (the order of a person's evidence list); the list was corrected on 2026-12-23 and the test now runs as a normal one.
 
-**Files today (2026-12-23):** 107 unit, 100 integration, 9 security, 39 PostgreSQL and 92 browser spec files. 32 of the 92 browser specs open no page: they call the API only.
+**Files today (2026-12-24):** 108 unit, 100 integration, 9 security, 40 PostgreSQL and 92 browser spec files. 32 of the 92 browser specs open no page: they call the API only.
 
 **What each suite runs on.** Unit, integration and security tests use in-memory storage. `tests/pg` uses real PostgreSQL. The browser suite runs the API with in-memory storage, parked features switched on, rate limits raised to 100,000 and simulated billing (`scripts/start-e2e-api.mjs`). So a green browser run does **not** prove that data survives a restart, that parked features are hidden, or that production limits work. No test drives a browser against PostgreSQL; [launch item 13](OPERATIONS.md#launch-list) is that check, by hand, on staging.
 
@@ -188,7 +188,7 @@ Names are files in `tests/unit`, `tests/integration`, `tests/security`, `tests/p
 | F-14 Notifications | notifications-domain | notifications, core-notifications | private-data-rls (checks SQL text) | notifications, private-data-rls | notifications |
 | F-15 Settings, export, deletion | settings-domain, settings-contract, web-settings-controls | settings, data-export-coverage, erasure-resume, erasure-ephemeral, privacy-sweep, security-fixes | core-authz (password change, restricted account) | erasure-completeness, erasure-concurrency, privacy-sweep | settings-page, account-deletion |
 | F-17 Admin | admin-domain, feature-flag-store | admin, maintenance-mode | route-authz-sweep (role checks), api-security | admin-audit, feature-flags | moderation-screens (two admins lift a ban on `/admin`); gamification-billing-admin-search (API). **No browser test suspends an account or changes a role on that page.** |
-| F-21 Error handling and resilience | web-api-json, web-idempotency, web-durability | api-server, malformed-input-sweep, maintenance-mode | api-security (no stack traces) | writer-lease, malformed-path-ids | mutation-feedback, session-resilience, offline-shell, not-found, login-failures, signup-failures, reference-failures |
+| F-21 Error handling and resilience | web-api-json, web-idempotency, web-durability | api-server, malformed-input-sweep, maintenance-mode | api-security (no stack traces) | writer-lease, lost-connection, malformed-path-ids | mutation-feedback, session-resilience, offline-shell, not-found, login-failures, signup-failures, reference-failures |
 | F-24 Moderation | moderation-domain, web-moderation | moderation, moderation-concurrency, moderation-messages-appeals, security-fixes | route-authz-sweep | moderation | moderation-screens; moderation (API) |
 | F-25 Job detail | skill-signals-domain | job-match | core-authz (unpublished jobs hidden) | core-persistence | job-match, fix-candidate, journey-apply-to-hire |
 | F-36 Application drafts | application-drafts-domain | application-drafts, application-draft-race | **sweeps only** | application-drafts | application-draft-autosave, fix-candidate, journey-apply-to-hire; application-drafts (API) |
