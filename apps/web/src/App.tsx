@@ -65,7 +65,9 @@ const guarded = (element: React.ReactElement) => <RequireAuth>{element}</Require
 export const App: React.FC = () => {
   return (
     <SessionProvider>
-      <BrowserRouter>
+      {/* Signing out and leaving the page are one step: a navigation that waits would
+          let RequireAuth send the person to sign-in first. */}
+      <BrowserRouter useTransitions={false}>
         <Routes>
           <Route path="/" element={<Layout />}>
             <Route index element={<LandingPage />} />

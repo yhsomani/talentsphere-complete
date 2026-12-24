@@ -191,6 +191,11 @@ test.describe('E2E: Application Draft Autosave & Version Recovery (F-36, BR-18, 
     });
     expect(job2Res.status()).toBe(201);
     const job2Id = (await job2Res.json()).job.id;
+    const published = await request.patch(`${API_BASE}/jobs/${job2Id}/status`, {
+      headers: { authorization: `Bearer ${recruiterToken}` },
+      data: { status: 'published' },
+    });
+    expect(published.status()).toBe(200);
 
     // 2. Candidate saves draft for job 2
     const saveRes = await request.put(`${API_BASE}/jobs/${job2Id}/draft`, {
