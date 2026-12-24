@@ -3,7 +3,7 @@
 
 ## Authority
 
-This file owns the number and the text of every business rule: BR-01 to BR-248, BR-269 to BR-280, and the migration rules MIG-01 to MIG-08. BR-249 to BR-268 are not rules: older text cites them by mistake, so they stay unused. No other document may restate a rule; it cites the number. A BR number outside this range, in older text, has no meaning.
+This file owns the number and the text of every business rule: BR-01 to BR-248, BR-269 to BR-281, and the migration rules MIG-01 to MIG-08. BR-249 to BR-268 are not rules: older text cites them by mistake, so they stay unused. No other document may restate a rule; it cites the number. A BR number outside this range, in older text, has no meaning.
 
 A rule here is what the product should do. It does not say that the code does it: a matching number in a comment is not proof either. Rules that the first release does not promise are [listed below](#not-in-force-for-the-first-release).
 
@@ -275,6 +275,7 @@ Rules are not duplicated inside feature prose. A feature references the relevant
 | BR-278 | Entries of the audit log are deleted after two years. The last status that an administrator set directly on an account stays, because an accepted appeal goes back to it (owner decision 2026-12-24, ADR-056) |
 | BR-279 | What a confirmed or undone import held is deleted after 30 days. A role that it added still shows its source (owner decision 2026-12-24, ADR-056) |
 | BR-280 | The words of a report and of an appeal are deleted one year after the case ended; the decision and its reason stay (owner decision 2026-12-24, ADR-056) |
+| BR-281 | Events of the payment provider are deleted after 13 months; invoices stay (owner decision 2026-12-24, ADR-056) |
 
 ## Migration rules (MIG-01 to MIG-08)
 

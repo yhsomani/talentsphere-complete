@@ -39,7 +39,7 @@ Alerts on payments, AI cost and assessment integrity belong to features that are
 
 ## 5. Backups/DR
 
-Built for the Oracle staging host (ADR-025, GAP-101): `deploy/oracle/backup.sh` makes a nightly `age`-encrypted dump, copies it to the object store (`daily/`, and `weekly/` on Sundays; retention by bucket lifecycle, 14 days and 8 weeks) and reports to a healthchecks.io check; `deploy/oracle/systemd/` holds the timer. Targets: RPO 24 hours, RTO 4 hours. With local file storage the same run archives the uploaded files (GAP-209); with `FILE_STORAGE=s3` the bucket needs versioning. Setup steps, the monthly drill (`verify-restore.sh` also checks every file row against the files archive), the full host-loss procedure and the drill log are in [RECOVERY.md](../../deploy/oracle/RECOVERY.md); none has run on the host yet.
+Built for the Oracle staging host (ADR-025, GAP-101): `deploy/oracle/backup.sh` makes a nightly `age`-encrypted dump, copies it to the object store (`daily/`, and `weekly/` on Sundays; retention by bucket lifecycle, 14 days and 4 weeks) and reports to a healthchecks.io check; `deploy/oracle/systemd/` holds the timer. Targets: RPO 24 hours, RTO 4 hours. With local file storage the same run archives the uploaded files (GAP-209); with `FILE_STORAGE=s3` the bucket needs versioning. Setup steps, the monthly drill (`verify-restore.sh` also checks every file row against the files archive), the full host-loss procedure and the drill log are in [RECOVERY.md](../../deploy/oracle/RECOVERY.md); none has run on the host yet.
 
 There is no point-in-time recovery: up to 24 hours of changes can be lost. An account erased after the dump comes back with a restore. The API erases it again when it starts, from the records in file storage, and logs `erased accounts were erased again after a restore` with the number (ADR-024). With `FILE_STORAGE=local`, losing the host also loses the records made since the last backup.
 
@@ -185,7 +185,7 @@ One list for everything that must be true before real people use the product. It
 | 8 | The first backup and a full restore drill are done and timed | Owner | T-004, RECOVERY.md |
 | 9 | An account erased after a backup stays erased after a restore. Built 2026-12-23. To hold after the loss of the host too, set `FILE_STORAGE=s3` | Owner sets it; team tries it in the restore drill | ADR-024 |
 | 10 | Counsel has answered the questions in [SECURITY §14](SECURITY.md#14-privacy) and approved the legal text. The text is published, and the privacy, security and support addresses are read by a person | Owner | T-002 |
-| 11 | Retention is decided for audit, moderation, billing and backup data. Decided 2026-12-24: invoices stay (ADR-054); audit entries 2 years, sign-ins 90 days, words of a case 1 year, finished imports 30 days (ADR-056). Open: backups, payment events, and how long invoices stay | Owner | GAP-026 |
+| 11 | Retention is decided for audit, moderation, billing and backup data. Decided 2026-12-24: invoices stay (ADR-054); audit entries 2 years, sign-ins 90 days, words of a case 1 year, finished imports 30 days, payment events 13 months, weekly backups 4 weeks (ADR-056). Open: how long invoices stay, and the rule on the backup bucket | Owner | GAP-026 |
 | 12 | An outside monitor and an alert reach a named person | Owner | GAP-104 |
 | 13 | J-02 is walked from sign-up to hire on staging with release settings, including an API restart, and the result is recorded | Team, after 5 | [JOURNEY_REGISTRY §16.2](../experience/JOURNEY_REGISTRY.md#162-j-02-apply--track--hire-detailed) |
 | 14 | Admin and moderation work is checked on staging with real accounts. At least two platform admins are active: a permanent ban needs two, and so does lifting one from the admin console. One platform admin who did not decide the case can lift it by accepting an appeal | Team, after 5 | F-17, F-24 |
@@ -390,7 +390,8 @@ records and every résumé export of the person's résumés, including deleted
 ones, and since ADR-043 a section for every other durable store that erasure
 clears (saved jobs and searches, alerts, career goal, connections, uploaded
 file metadata, drafts, enrolments and certificates, assessments, imports,
-organization memberships, billing, erasure requests), so an access request
+organization memberships, billing, erasure requests, sign-in attempts, and the
+safety reports and appeals the person wrote, without who decided or the moderator's note), so an access request
 answers what erasure would remove (GAP-213;
 `tests/integration/data-export-coverage.test.ts`). CSV is refused with 503 until genuinely
 implemented; no dead `downloadUrl` is returned. This is a partial snapshot:

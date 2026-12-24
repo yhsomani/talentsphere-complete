@@ -56,6 +56,12 @@ export interface BillingStore {
    * amount, dates and payment references, and no name or address.
    */
   eraseUser(userId: string): Promise<void>;
+
+  /**
+   * Retention (BR-281): removes payment events recorded before `beforeIso` and
+   * returns how many. The provider stops repeating an event long before that.
+   */
+  purgeEventsBefore(beforeIso: string): Promise<number>;
 }
 
 // ---------------------------------------------------------------------------
@@ -67,7 +73,7 @@ export class MemoryBillingStore implements BillingStore {
   private readonly entitlements = new Map<string, Entitlements>();
   private readonly invoices = new Map<string, Invoice[]>();
   private readonly customers = new Map<string, string>();
-  private readonly events = new Map<string, BillingEventRecord>();
+  private readonly events = new Map<string, BillingEventRecord & { recordedAt: string }>();
 
   async getSubscription(userId: string): Promise<Subscription | undefined> {
     return this.subscriptions.get(userId);
@@ -159,7 +165,7 @@ export class MemoryBillingStore implements BillingStore {
   ): Promise<'applied' | 'duplicate'> {
     const key = `${event.provider}:${event.providerEventId}`;
     if (this.events.has(key)) return 'duplicate';
-    this.events.set(key, event);
+    this.events.set(key, { ...event, recordedAt: new Date().toISOString() });
     if (write) this.write(write);
     return 'applied';
   }
@@ -169,6 +175,14 @@ export class MemoryBillingStore implements BillingStore {
     this.entitlements.delete(userId);
     this.customers.delete(userId);
     for (const [key, event] of this.events) if (event.userId === userId) this.events.delete(key);
+  }
+
+  async purgeEventsBefore(beforeIso: string): Promise<number> {
+    const before = this.events.size;
+    for (const [key, event] of this.events) {
+      if (event.recordedAt < beforeIso) this.events.delete(key);
+    }
+    return before - this.events.size;
   }
 }
 
@@ -527,6 +541,14 @@ export class PgBillingStore implements BillingStore {
     } finally {
       client.release();
     }
+  }
+
+  async purgeEventsBefore(beforeIso: string): Promise<number> {
+    const result = await this.pool.query(
+      'DELETE FROM public.billing_events WHERE created_at < $1',
+      [beforeIso]
+    );
+    return result.rowCount ?? 0;
   }
 
   async eraseUser(userId: string): Promise<void> {

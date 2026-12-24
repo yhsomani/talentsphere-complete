@@ -219,6 +219,7 @@ Paths have the `/api/v1` prefix. Each row names the requirement it comes from.
 | `GET /evidence/:id`, `GET /evidence/subject/:subjectId` | 200 / 403 / 404 unchanged | Callers other than the owner, `platform_admin`, `verification_staff` and `moderator` get the record without its internal metadata (K-03) |
 | `POST /notifications/mark-read` | 422 `VALIDATION_FAILED` | Neither `"all": true` nor a non-empty `notificationIds` (e.g. `{}`) (AMD-20) |
 | `PATCH /profile/me`, `PATCH /settings` with `profileVisibility` | 409 `CONFLICT` | Another write to the same profile is still running (GAP-323) |
+| `POST /settings/export` | 200 | `data.reportsFiled` holds the reports the caller filed, in the same form as `GET /moderation/reports/my` (`reportForReporter`): no `resolvedBy`, no `resolutionNotes`. Reports about the caller are not in it (GAP-233). `data.appealsWritten` holds the caller's own appeals without `reviewedBy` and `decisionNotes` (`appealForAppellant`) |
 | `PATCH /settings` with `byoAiKey` | 400 | AI keys cannot be saved, and no response holds the field any more (ADR-056) |
 | Any signed-in request | 409 `CONFLICT` | The account is being deleted at that moment (GAP-323) |
 | `POST /notifications/mark-read`, `GET /threads/:id` | 200 | Two requests that mark the same notification read at once both succeed; before 2026-12-23 the second got 409 `CONFLICT` |

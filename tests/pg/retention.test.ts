@@ -386,6 +386,28 @@ describe('Sign-in history, retention and erasure (ADR-056)', () => {
     expect(await count(memberships, owner.user.id)).toBe(0);
   });
 
+  it('deletes payment events after 13 months and keeps the invoice', async () => {
+    const { user } = await register('payment-events@example.org');
+    await pool.query(
+      `INSERT INTO public.billing_events (user_id, event_type, provider, provider_event_id, created_at)
+       VALUES ($1, 'old', 'stripe', 'evt_old', NOW() - INTERVAL '14 months'),
+              ($1, 'recent', 'stripe', 'evt_recent', NOW() - INTERVAL '12 months')`,
+      [user.id]
+    );
+    await pool.query(
+      `INSERT INTO public.invoices (id, user_id, amount_cents, currency, status, created_at)
+       VALUES (gen_random_uuid(), $1, 4900, 'USD', 'paid', NOW() - INTERVAL '14 months')`,
+      [user.id]
+    );
+    expect((await app.runRetentionPurge()).paymentEvents).toBe(1);
+    expect(
+      await rows('SELECT event_type FROM public.billing_events WHERE user_id = $1', [user.id])
+    ).toEqual([{ event_type: 'recent' }]);
+    expect(await rows('SELECT id FROM public.invoices WHERE user_id = $1', [user.id])).toHaveLength(
+      1
+    );
+  });
+
   it('refuses AI keys and deletes the ones that were saved', async () => {
     const { token, user } = await register('ai-key@example.org');
     await call('PATCH', '/settings', token, { theme: 'dark' });

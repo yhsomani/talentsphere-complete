@@ -40,6 +40,19 @@ export interface ModerationReport {
   updatedAt: string;
 }
 
+/**
+ * A report as the person who filed it may read it, on the site and in their data
+ * export: the outcome, but not who decided or the note on the decision, which is
+ * for the person it is about (GAP-327).
+ */
+export function reportForReporter({
+  resolvedBy: _resolvedBy,
+  resolutionNotes: _resolutionNotes,
+  ...rest
+}: ModerationReport): Omit<ModerationReport, 'resolvedBy' | 'resolutionNotes'> {
+  return rest;
+}
+
 export interface ModerationAppeal {
   id: string;
   reportId: string;
@@ -51,6 +64,18 @@ export interface ModerationAppeal {
   decisionNotes?: string;
   createdAt: string;
   updatedAt: string;
+}
+
+/**
+ * An appeal as the person who wrote it gets it in their data export: their words
+ * and the outcome, but not who decided or the note, which the site does not show.
+ */
+export function appealForAppellant({
+  reviewedBy: _reviewedBy,
+  decisionNotes: _decisionNotes,
+  ...rest
+}: ModerationAppeal): Omit<ModerationAppeal, 'reviewedBy' | 'decisionNotes'> {
+  return rest;
 }
 
 export interface ContentScanResult {

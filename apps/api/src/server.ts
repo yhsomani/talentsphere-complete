@@ -103,12 +103,16 @@ import {
   isOldEnough,
   isCaseTextExpired,
   isReportCaseOver,
+  reportForReporter,
+  appealForAppellant,
   isFinishedImportExpired,
   isImportMarker,
   importMarker,
   AUDIT_LOG_YEARS,
   SIGN_IN_HISTORY_DAYS,
   daysBefore,
+  monthsBefore,
+  PAYMENT_EVENT_MONTHS,
   yearsBefore,
   DomainError,
   Role,
@@ -2765,6 +2769,12 @@ export async function buildApp(
     const signInHistory = (await storage.signInEvents.listByUser(session.userId)).map(
       ({ occurredAt, outcome }) => ({ occurredAt, outcome })
     );
+    const reportsFiled = [...moderationReportsById.values()]
+      .filter((r) => r.reporterId === session.userId)
+      .map(reportForReporter);
+    const appealsWritten = [...moderationAppealsById.values()]
+      .filter((a) => a.appellantId === session.userId)
+      .map(appealForAppellant);
     const exportBundle = compileDataExportArchive({
       user: {
         id: user.id,
@@ -2802,6 +2812,8 @@ export async function buildApp(
       billing: subscription || invoices.length ? [{ subscription, invoices } as any] : [],
       erasureRequests: (await storage.erasureRequests.list(session.userId)) as any,
       signInHistory,
+      reportsFiled: reportsFiled as any,
+      appealsWritten: appealsWritten as any,
       nowIso: now,
     });
 
@@ -3484,6 +3496,9 @@ export async function buildApp(
       daysBefore(nowIso, SIGN_IN_HISTORY_DAYS)
     );
     const auditLogs = await storage.adminAudit.purgeBefore(yearsBefore(nowIso, AUDIT_LOG_YEARS));
+    const paymentEvents = await storage.billing.purgeEventsBefore(
+      monthsBefore(nowIso, PAYMENT_EVENT_MONTHS)
+    );
     const aiKeys = await storage.accountMetadata.deleteStoredAiKeys();
     const imports = await purgeImports(nowIso);
     const { reportTexts, appealTexts } = await purgeCaseTexts(nowIso);
@@ -3492,7 +3507,16 @@ export async function buildApp(
     await storage.jobs.purgeOlderThan(
       new Date(Date.parse(nowIso) - JOB_RETENTION_MS).toISOString()
     );
-    return { resetTokens, imports, reportTexts, appealTexts, signIns, auditLogs, aiKeys };
+    return {
+      resetTokens,
+      imports,
+      reportTexts,
+      appealTexts,
+      signIns,
+      auditLogs,
+      paymentEvents,
+      aiKeys,
+    };
   }
   // Imports nobody confirmed once their 7-day review ended (§10.1 rule 5), and
   // finished ones after 30 days (BR-279). A role that an import added keeps its

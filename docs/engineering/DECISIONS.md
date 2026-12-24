@@ -297,7 +297,7 @@ On 2026-11-26 the owner delegated every open decision in this repository to Clau
 
 - **Decision:** Oracle for staging and the pilot. Exactly one API replica, enforced by the existing advisory lock. Worker heartbeat and queue-age checks are on the admin health endpoint.
 - **Backups:**
-  - nightly `pg_dump`, kept 14 days, plus weekly dumps kept 8 weeks;
+  - nightly `pg_dump`, kept 14 days, plus weekly dumps kept 4 weeks (8 weeks until ADR-056 changed it on 2026-12-24);
   - stored in the object storage bucket of ADR-020;
   - a restore drill every month, with time-to-restore recorded in `deploy/oracle/RECOVERY.md` (owner-maintained; `deploy/` is protected).
 - **Confirmed for the launch (2026-12-24):** the owner chose PostgreSQL on this host as the launch database ([ADR-054](#adr-054--owner-decisions-before-launch-age-kept-records-database-and-alerts)).
@@ -783,9 +783,13 @@ On 2026-11-26 the owner delegated every open decision in this repository to Clau
 | 4 | The words of a report and of an appeal go one year after the case ended (BR-280). After an erasure they go when the case is over (BR-273), now also for an appeal | `isCaseTextExpired`, `isReportCaseOver` | The case, the decision and the moderator's reason stay: the person it is about must be able to read why |
 | 5 | An erasure also removes company memberships, notification settings and that person's sign-in history, and clears the rejection reason on their applications and the reason in their deletion requests (GAP-233, GAP-338) | `runErasure`. The memberships go after the jobs of a company without an administrator are closed, because that step finds the companies through them | It does not reach accounts erased before this change. No deployment is recorded, so none is known |
 | 6 | Courses that a person wrote and the record of who revoked a certificate stay after an erasure, with the account number only (GAP-233) | Nothing to build | |
+| 6a | A person's data export holds the reports they filed (GAP-233), decided later that day | `reportForReporter`: the same view as on the site | It leaves out who decided and the moderator's note, and reports about the person |
 | 7 | Stored AI keys are refused and the saved ones deleted (GAP-224) | `PATCH /settings` answers 400 to a `byoAiKey`; the sweep empties `user_settings.byo_ai_key`; the setting `BYO_AI_KEY_ENCRYPTION_KEY` has no reader any more | The empty column stays |
 | 8 | 19 foreign keys get an index (GAP-028) | Migration 00071 | `skill_signals.skill_id` and the keys of the unused tables have none: nothing deletes what they point at |
 | 9 | Accepted as they are: the 48 tables that no code uses (GAP-030), database access rules that the API role bypasses (GAP-003), and a reference given from the emailed link without signing in, which is cleared by hand on request (GAP-338) | Nothing to build | |
+| 10 | Events of the payment provider go after 13 months (BR-281, GAP-026), decided later that day | `BillingStore.purgeEventsBefore`. Thirteen months cover a yearly plan and a month for questions; the invoice is the accounting record | How long invoices stay is not decided. The owner leans to 8 years once an accountant confirms it |
+| 11 | Weekly backups are kept 4 weeks, not 8 (GAP-026). Every copy of an erased account is then gone 28 days after the erasure | A lifecycle rule on the backup bucket, which the owner sets (`deploy/oracle/RECOVERY.md`) | Damage noticed after more than 4 weeks cannot be undone from a backup. Whoever uses the 14-day cancel window can be in a backup until day 42 after the request; whether that fits ADR-024 is for counsel |
+| 12 | The data export also holds the appeals a person wrote | `appealForAppellant`: their words and the outcome | It leaves out who decided and the moderator's note, which the site does not show them either |
 
 - **Rejected for point 1:** reusing `admin_audit_logs`. Its actor cannot be empty, and a failed sign-in for an unknown email has none (ADR-037).
 - **Rollback:** the code before this change works with both migrations. Deleted records do not come back.
