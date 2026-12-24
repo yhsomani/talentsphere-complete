@@ -236,6 +236,8 @@ export async function registerBillingRoutes(app: FastifyInstance, deps: BillingR
       }
     }
 
+    // Returns the answer and never sends it: awaiting a sent reply gives
+    // undefined, so the caller could not see that it was a replay (GAP-341).
     const replayFor = async (key: string) => {
       const match = await storage.billing.findInvoiceByIdempotencyKey(session.userId, key);
       if (!match) return undefined;
@@ -253,18 +255,18 @@ export async function registerBillingRoutes(app: FastifyInstance, deps: BillingR
           'This idempotency key was already used for a different plan or billing cycle.'
         );
       }
-      return reply.status(200).send({
+      return {
         message: 'Subscription already active for this idempotency key.',
         subscription: await storage.billing.getSubscription(session.userId),
         invoice: match,
         entitlements: await storage.billing.getEntitlements(session.userId),
         isDuplicate: true,
-      });
+      };
     };
 
     if (input.idempotencyKey) {
       const replay = await replayFor(input.idempotencyKey);
-      if (replay) return replay;
+      if (replay) return reply.status(200).send(replay);
     }
 
     const result = createSubscription({
@@ -285,7 +287,7 @@ export async function registerBillingRoutes(app: FastifyInstance, deps: BillingR
     if (saved === 'duplicate' && input.idempotencyKey) {
       // A concurrent request with the same key committed first.
       const replay = await replayFor(input.idempotencyKey);
-      if (replay) return replay;
+      if (replay) return reply.status(200).send(replay);
     }
 
     await dispatchJob({
