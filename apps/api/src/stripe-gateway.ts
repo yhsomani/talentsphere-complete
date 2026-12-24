@@ -109,15 +109,20 @@ export function normalizeSubscription(
 ): StripeSubscriptionSnapshot {
   // One price per subscription is sold; the period is reported on the item.
   const item = sub.items.data[0];
+  const periodEnd = item?.current_period_end ?? sub.start_date;
   return {
     id: sub.id,
     customerId: idOf(sub.customer) ?? '',
     status: sub.status as StripeSubscriptionStatus,
     priceId: item?.price?.id,
-    cancelAtPeriodEnd: sub.cancel_at_period_end,
+    // With flexible billing mode a cancellation made in Stripe's portal sets
+    // only cancel_at (GAP-355). A date after this period is not reported: the
+    // subscription still renews first.
+    cancelAtPeriodEnd:
+      sub.cancel_at_period_end || (sub.cancel_at != null && sub.cancel_at <= periodEnd),
     canceledAt: sub.canceled_at ?? null,
     currentPeriodStart: item?.current_period_start ?? sub.start_date,
-    currentPeriodEnd: item?.current_period_end ?? sub.start_date,
+    currentPeriodEnd: periodEnd,
     eventCreated,
   };
 }

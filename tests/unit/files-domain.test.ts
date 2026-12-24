@@ -40,7 +40,7 @@ describe('upload rules (ADR-020)', () => {
     ).toThrow(/must be one of/);
     expect(() =>
       planFileUpload({ ...base, purpose: 'resume', contentType: 'application/pdf', bytes: png })
-    ).toThrow(/content is not application\/pdf/);
+    ).toThrow(/not a valid PDF file/);
     expect(() =>
       planFileUpload({
         ...base,

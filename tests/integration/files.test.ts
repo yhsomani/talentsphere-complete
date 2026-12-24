@@ -101,12 +101,14 @@ describe('File uploads (ADR-020)', () => {
     const wrongType = await upload(app, owner, pdf, 'image/png');
     expect(wrongType.statusCode).toBe(422);
     expect(JSON.parse(wrongType.body).error.code).toBe('VALIDATION_FAILED');
-    expect(JSON.parse(wrongType.body).error.message).toContain('A resume file must be one of');
+    expect(JSON.parse(wrongType.body).error.message).toContain(
+      'A resume file must be one of: PDF, Word (.docx).'
+    );
 
     const renamed = await upload(app, owner, Buffer.from('MZ\x90\x00'));
     expect(renamed.statusCode).toBe(422);
     expect(JSON.parse(renamed.body).error.code).toBe('VALIDATION_FAILED');
-    expect(JSON.parse(renamed.body).error.message).toContain('content is not application/pdf');
+    expect(JSON.parse(renamed.body).error.message).toContain('not a valid PDF file');
 
     const infected = await upload(app, owner, Buffer.from('%PDF-1.7 EICAR'));
     expect(infected.statusCode).toBe(422);

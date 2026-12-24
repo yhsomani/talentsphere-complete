@@ -22,6 +22,17 @@ export const FILE_CONTENT_TYPES = [
 ] as const;
 export type FileContentType = (typeof FILE_CONTENT_TYPES)[number];
 
+/** What people call each type: media type names mean nothing to them. */
+const TYPE_NAMES: Record<FileContentType, string> = {
+  'application/pdf': 'PDF',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'Word (.docx)',
+  'image/png': 'PNG',
+  'image/jpeg': 'JPEG',
+  'image/webp': 'WebP',
+  'application/json': 'JSON',
+  'text/csv': 'CSV',
+};
+
 const MB = 1024 * 1024;
 
 /** What each purpose accepts. */
@@ -122,7 +133,7 @@ export function planFileUpload(input: {
   if (!rules.types.includes(type)) {
     throw new DomainError(
       'VALIDATION_FAILED',
-      `A ${input.purpose} file must be one of: ${rules.types.join(', ')}.`,
+      `A ${input.purpose} file must be one of: ${rules.types.map((t) => TYPE_NAMES[t]).join(', ')}.`,
       {
         field: 'contentType',
       }
@@ -139,9 +150,13 @@ export function planFileUpload(input: {
     );
   }
   if (!contentMatchesType(input.bytes, type)) {
-    throw new DomainError('VALIDATION_FAILED', `The file's content is not ${type}.`, {
-      field: 'file',
-    });
+    throw new DomainError(
+      'VALIDATION_FAILED',
+      `This is not a valid ${TYPE_NAMES[type]} file. Its name may have been changed.`,
+      {
+        field: 'file',
+      }
+    );
   }
   if (input.existingCount >= FILE_MAX_PER_USER) {
     throw new DomainError(
