@@ -83,6 +83,7 @@ describe('Employer Reputation & Brand System Integration (F-149, F-75, F-56, F-1
     expect(body.profile.overallScore).toBeGreaterThanOrEqual(50);
     expect(body.profile.reputationBand).toBe('developing');
     expect(body.profile.totalReviewsCount).toBe(0);
+    expect(body.profile.metricsMeasured).toBe(false);
     expect(body.profile.factors.hiringScore).toBeDefined();
     expect(body.profile.factors.cultureScore).toBeDefined();
   });
@@ -149,11 +150,23 @@ describe('Employer Reputation & Brand System Integration (F-149, F-75, F-56, F-1
     });
     expect(forbiddenRes.statusCode).toBe(403);
 
-    // Recruiter / Org Owner submits verified metrics
-    const metricsRes = await app.inject({
+    // The company's own owner cannot raise its score either (GAP-345).
+    const ownerRes = await app.inject({
       method: 'POST',
       url: `/api/v1/reputation/organizations/${orgId}/metrics`,
       headers: { authorization: `Bearer ${recruiterToken}` },
+      payload: { offerAcceptanceRate: 100 },
+    });
+    expect(ownerRes.statusCode).toBe(403);
+
+    // A platform admin submits the measured figures
+    const adminToken = createSessionToken(crypto.randomUUID(), 'admin@talentsphere.io', [
+      'platform_admin',
+    ]);
+    const metricsRes = await app.inject({
+      method: 'POST',
+      url: `/api/v1/reputation/organizations/${orgId}/metrics`,
+      headers: { authorization: `Bearer ${adminToken}` },
       payload: {
         avgTimeToHireDays: 18,
         offerAcceptanceRate: 94,
@@ -165,6 +178,7 @@ describe('Employer Reputation & Brand System Integration (F-149, F-75, F-56, F-1
 
     expect(metricsRes.statusCode).toBe(200);
     const body = JSON.parse(metricsRes.body);
+    expect(body.profile.metricsMeasured).toBe(true);
     expect(body.profile.overallScore).toBeGreaterThanOrEqual(80);
     expect(body.profile.highlights.length).toBeGreaterThanOrEqual(2);
   });

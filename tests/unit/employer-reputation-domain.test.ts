@@ -177,6 +177,15 @@ describe('Employer Reputation & Brand System Domain (F-149, F-75, F-56, F-144)',
       expect(profile.reputationBand).toBe('developing');
       expect(profile.verifiedReviewsCount).toBe(0);
       expect(profile.totalReviewsCount).toBe(0);
+      expect(profile.metricsMeasured).toBe(false);
+    });
+
+    it('does not call a score measured while any figure is missing (GAP-345)', () => {
+      const partly = calculateEmployerReputation({
+        organizationId: orgId,
+        metrics: { offerAcceptanceRate: 90, salaryTransparencyIndex: 95 },
+      });
+      expect(partly.metricsMeasured).toBe(false);
     });
 
     it('computes transparent factor breakdown based on weights (25/25/20/15/15)', () => {
@@ -208,6 +217,7 @@ describe('Employer Reputation & Brand System Domain (F-149, F-75, F-56, F-144)',
         },
       });
 
+      expect(profile.metricsMeasured).toBe(true);
       expect(profile.overallScore).toBeGreaterThanOrEqual(85);
       expect(profile.reputationBand).toBe('top_employer');
       expect(profile.factors.hiringScore).toBeGreaterThan(80);

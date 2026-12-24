@@ -403,13 +403,13 @@ The Access column was read from every handler at `f53c57dc` on 2026-12-23. The h
 | `POST /api/v1/reputation/recovery/:planId/tasks/:taskId/complete` | moderator; parked | handler | E |
 | `POST /api/v1/reputation/recalculate-all` | platform admin; parked | handler | E |
 | `GET /api/v1/reputation/instructors/:instructorId` | public; parked | handler | E |
-| `POST /api/v1/reputation/instructors/:instructorId/metrics` | own, or platform admin; parked | `SubmitInstructorMetricsInputSchema` | E |
+| `POST /api/v1/reputation/instructors/:instructorId/metrics` | platform admin (GAP-345); parked | `SubmitInstructorMetricsInputSchema` | E |
 | `POST /api/v1/reputation/instructors/:instructorId/endorse` | role: instructor, course_author; never yourself; parked | `CreateInstructorEndorsementInputSchema` | E |
 | `POST /api/v1/reputation/instructors/:instructorId/reviews` | signed in; never yourself; parked | `SubmitInstructorReviewInputSchema` | E |
 | `POST /api/v1/reputation/instructors/recompute` | platform admin; parked | handler | E |
 | `GET /api/v1/reputation/organizations/:organizationId` | public; parked | handler | E |
 | `POST /api/v1/reputation/organizations/:organizationId/reviews` | signed in; not an owner or admin of that company; parked | `SubmitEmployerReviewInputSchema` | E |
-| `POST /api/v1/reputation/organizations/:organizationId/metrics` | company: `manage_organization`; parked | `SubmitEmployerMetricsInputSchema` | E |
+| `POST /api/v1/reputation/organizations/:organizationId/metrics` | platform admin (GAP-345); parked | `SubmitEmployerMetricsInputSchema` | E |
 | `GET /api/v1/reputation/organizations/:organizationId/reviews` | public; parked | handler | E |
 | `GET /api/v1/challenges` | public | handler | P |
 | `GET /api/v1/challenges/:id` | public | handler | P |

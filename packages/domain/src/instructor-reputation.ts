@@ -30,10 +30,13 @@ export interface InstructorReputationProfile {
   band: ReputationBand;
   factors: InstructorReputationFactors;
   reviewCount: number;
-  completionRate: number;
-  avgQaResponseHours: number;
+  /** False when the score rests on neutral starting values, not measured figures (GAP-345). */
+  metricsMeasured: boolean;
+  /** Null while not measured, like the two figures below. */
+  completionRate: number | null;
+  avgQaResponseHours: number | null;
   endorsementCount: number;
-  coursesCount: number;
+  coursesCount: number | null;
   lastCalculatedAt: string;
   createdAt: string;
   updatedAt: string;
@@ -55,6 +58,8 @@ export interface InstructorOperationalMetrics {
   qaAnsweredRate: number; // 0 - 100 percentage
   activeCoursesCount: number;
   peerEndorsementCount: number;
+  /** False for neutral starting values nobody measured; measured when absent. */
+  metricsMeasured?: boolean;
 }
 
 export interface CreateInstructorEndorsementParams {
@@ -213,6 +218,10 @@ export function calculateInstructorReputation(
     throw new DomainError('VALIDATION_FAILED', 'Instructor ID is required.');
   }
 
+  // Neutral starting values still feed the score but are never shown as facts.
+  const metricsMeasured = metrics.metricsMeasured !== false;
+  const shown = (value: number) => (metricsMeasured ? value : 'not measured');
+
   // 1. Process reviews and trim manipulation
   const reviewResult = trimOutlierReviews(metrics.reviews);
 
@@ -246,8 +255,9 @@ export function calculateInstructorReputation(
       weight: WEIGHT_QUALITY,
       contribution: Math.round(courseQualityScore * WEIGHT_QUALITY * 100) / 100,
       metrics: {
-        completionRate: metrics.completionRate,
-        verifiedReviewAverage: reviewResult.verifiedAverage,
+        completionRate: shown(metrics.completionRate),
+        verifiedReviewAverage:
+          reviewResult.cleanRatings.length > 0 ? reviewResult.verifiedAverage : 'not measured',
         trimmedOutlierCount: reviewResult.trimmedCount,
       },
     },
@@ -265,8 +275,8 @@ export function calculateInstructorReputation(
       weight: WEIGHT_CURRENCY,
       contribution: Math.round(currencyScore * WEIGHT_CURRENCY * 100) / 100,
       metrics: {
-        daysSinceLastUpdate: metrics.daysSinceLastCourseUpdate,
-        activeCoursesCount: metrics.activeCoursesCount,
+        daysSinceLastUpdate: shown(metrics.daysSinceLastCourseUpdate),
+        activeCoursesCount: shown(metrics.activeCoursesCount),
       },
     },
     responsiveness: {
@@ -274,8 +284,8 @@ export function calculateInstructorReputation(
       weight: WEIGHT_RESPONSIVENESS,
       contribution: Math.round(responsivenessScore * WEIGHT_RESPONSIVENESS * 100) / 100,
       metrics: {
-        avgQaResponseHours: metrics.avgQaResponseHours,
-        qaAnsweredRate: metrics.qaAnsweredRate,
+        avgQaResponseHours: shown(metrics.avgQaResponseHours),
+        qaAnsweredRate: shown(metrics.qaAnsweredRate),
       },
     },
     communityStanding: {
@@ -305,10 +315,11 @@ export function calculateInstructorReputation(
     band,
     factors,
     reviewCount: metrics.reviews.length,
-    completionRate: metrics.completionRate,
-    avgQaResponseHours: metrics.avgQaResponseHours,
+    metricsMeasured,
+    completionRate: metricsMeasured ? metrics.completionRate : null,
+    avgQaResponseHours: metricsMeasured ? metrics.avgQaResponseHours : null,
     endorsementCount: metrics.peerEndorsementCount,
-    coursesCount: metrics.activeCoursesCount,
+    coursesCount: metricsMeasured ? metrics.activeCoursesCount : null,
     lastCalculatedAt: nowIso,
     createdAt: nowIso,
     updatedAt: nowIso,

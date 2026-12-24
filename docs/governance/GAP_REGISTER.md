@@ -6,16 +6,16 @@ What is wrong or missing today, found by comparing the code, the database and th
 
 | State | Gaps | Where |
 | --- | ---: | --- |
-| Open or waiting for the owner | 4 | Below |
+| Open or waiting for the owner | 3 | Below |
 | Partly fixed | 10 | Below; the row says what is left |
 | Accepted risk or by design | 12 | Below |
 | Fixed, with one step or decision left (GAP-026, GAP-054, GAP-209, GAP-216, GAP-221, GAP-225, GAP-280) | 7 | Below |
-| Closed | 179 | [CLOSED_WORK](../history/CLOSED_WORK.md#1-closed-gaps), rows unchanged |
+| Closed | 180 | [CLOSED_WORK](../history/CLOSED_WORK.md#1-closed-gaps), rows unchanged |
 
 That is 212 gaps. `scripts/docs_governance.py` checks that every one is in exactly one of the two files.
 
 - **High and open:** GAP-263 (repository ruleset, T-085). GAP-040, GAP-080 and GAP-101 are High and partly fixed.
-- **Waiting for the owner (2):** GAP-263 and GAP-345. The rest of GAP-104 also waits.
+- **Waiting for the owner (1):** GAP-263. The rest of GAP-104 also waits.
 - **Open, outside the first release (2):** GAP-051 and GAP-055.
 
 ## 1. How to read a gap
@@ -145,7 +145,6 @@ Found at `823420eb` by eight review passes over the first release. Every row was
 
 | ID | Gap | Evidence | Impact | Sev | Label | Found by |
 | --- | --- | --- | --- | --- | --- | --- |
-| GAP-345 | People can write the numbers that make up a reputation score. An instructor can send their own completion rate, answer rate, response time and even reviews marked as coming from enrolled students; an employer admin can send their own hiring figures. An instructor nobody has measured starts with made-up figures (75% completion, 90% answered). | `POST /reputation/instructors/:instructorId/metrics` and `getOrCreateInstructorMetrics` in `instructor-reputation-routes.ts`; `POST /reputation/organizations/:organizationId/metrics` in `employer-reputation-routes.ts`. Read in the code 2026-12-24 | A public score that its subject can raise. The routes are parked (`FEATURE_REPUTATION`), so they answer 404 in staging and production unless an admin turns the feature on | Medium | OPEN, **owner approval required** (R3: who may write a score). Proposed: only a platform admin may send the figures, and a score without measured figures says so. Fix before the feature is turned on | Owner's audit |
 | GAP-338 | Deleting an account leaves the name, email and words of a person who gave a reference. | `runErasure` in `apps/api/src/server.ts` deletes references only through the person's own work history. Reproduced on PostgreSQL 2026-12-24: after the referee's erasure, `employment_references` still holds `referee_name`, `referee_email` and `summary_notes`, the candidate's notification title holds the name, and a queued invitation holds the address. Free text about the person also stays in `job_applications.rejection_reason` and `data_erasure_requests.reason` | The privacy page says that kept records carry an account number instead of a name, and does not list references | Medium | ACCEPTED 2026-12-24 (owner decision, [ADR-056](../engineering/DECISIONS.md#adr-056--sign-in-history-how-long-records-are-kept-and-what-an-erasure-removes)). Fixed the same day (owner approved): the name, email and words go from every reference that the person answered while signed in, also from the candidate's notification, and a queued invitation to their address is cancelled. The ratings stay. New notifications name nobody. `refereeErase` in `apps/api/src/storage/core-store.ts`; `tests/pg/referee-erasure.test.ts` failed before it. The two free-text reasons are cleared too (`tests/pg/retention.test.ts`). Accepted, and cleared by hand when the person asks: a reference answered from the emailed link without signing in keeps them. It names no account, and account emails are not verified (GAP-013), so clearing by address would let a stranger empty somebody else's reference. | Database audit DB-2 |
 
 ## 3. Roadmap

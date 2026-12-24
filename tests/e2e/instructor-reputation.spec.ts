@@ -105,9 +105,7 @@ test.describe('E2E: Instructor Reputation System (F-148, F-72, F-144, P-02)', ()
     expect(body.studentIds).toBeUndefined();
   });
 
-  test('instructor updates operational metrics and recomputes composite score', async ({
-    request,
-  }) => {
+  test('refuses figures an instructor sends about themselves (GAP-345)', async ({ request }) => {
     const res = await request.post(`${API_BASE}/reputation/instructors/${instructor1Id}/metrics`, {
       headers: { authorization: `Bearer ${instructor1Token}` },
       data: {
@@ -124,11 +122,12 @@ test.describe('E2E: Instructor Reputation System (F-148, F-72, F-144, P-02)', ()
       },
     });
 
-    expect(res.status()).toBe(200);
-    const body = await res.json();
-    expect(body.profile.compositeScore).toBeGreaterThanOrEqual(70);
-    expect(body.profile.factors.currency.score).toBe(100); // <= 60 days
-    expect(body.profile.factors.responsiveness.score).toBeGreaterThanOrEqual(85);
+    expect(res.status()).toBe(403);
+    const profile = await (
+      await request.get(`${API_BASE}/reputation/instructors/${instructor1Id}`)
+    ).json();
+    expect(profile.metricsMeasured).toBe(false);
+    expect(profile.completionRate).toBeNull();
   });
 
   test('student submits review and system recalculates reputation with anti-manipulation trimming', async ({

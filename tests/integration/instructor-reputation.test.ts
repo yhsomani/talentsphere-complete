@@ -70,12 +70,48 @@ describe('Instructor Reputation System Integration (F-148, F-72, F-144)', () => 
     expect(body.studentIds).toBeUndefined();
   });
 
-  it('allows instructor to submit operational metrics and recomputes composite score', async () => {
+  it('says that nothing was measured instead of showing made-up figures (GAP-345)', async () => {
+    const res = await app.inject({
+      method: 'GET',
+      url: `/api/v1/reputation/instructors/${instructor1Id}`,
+    });
+    const body = res.json();
+    expect(body.metricsMeasured).toBe(false);
+    expect(body.completionRate).toBeNull();
+    expect(body.avgQaResponseHours).toBeNull();
+    expect(body.coursesCount).toBeNull();
+    expect(body.factors.courseQuality.metrics.completionRate).toBe('not measured');
+    expect(body.factors.currency.metrics.daysSinceLastUpdate).toBe('not measured');
+    expect(body.factors.responsiveness.metrics.qaAnsweredRate).toBe('not measured');
+  });
+
+  it('refuses figures an instructor sends about themselves (GAP-345)', async () => {
+    const url = `/api/v1/reputation/instructors/${instructor1Id}`;
+    const before = (await app.inject({ method: 'GET', url })).json();
+    const res = await app.inject({
+      method: 'POST',
+      url: `${url}/metrics`,
+      headers: { authorization: `Bearer ${instructor1Token}` },
+      payload: {
+        completionRate: 100,
+        daysSinceLastCourseUpdate: 0,
+        avgQaResponseHours: 0,
+        qaAnsweredRate: 100,
+        activeCoursesCount: 9,
+        reviews: [{ id: 'mine', rating: 5, isVerifiedEnrollment: true }],
+      },
+    });
+    expect(res.statusCode).toBe(403);
+    const after = (await app.inject({ method: 'GET', url })).json();
+    expect(after).toEqual(before);
+  });
+
+  it('lets a platform admin submit operational metrics and recomputes the score', async () => {
     const res = await app.inject({
       method: 'POST',
       url: `/api/v1/reputation/instructors/${instructor1Id}/metrics`,
       headers: {
-        authorization: `Bearer ${instructor1Token}`,
+        authorization: `Bearer ${adminToken}`,
       },
       payload: {
         completionRate: 92.5,
@@ -93,6 +129,8 @@ describe('Instructor Reputation System Integration (F-148, F-72, F-144)', () => 
 
     expect(res.statusCode).toBe(200);
     const body = JSON.parse(res.body);
+    expect(body.profile.metricsMeasured).toBe(true);
+    expect(body.profile.completionRate).toBe(92.5);
     expect(body.profile.compositeScore).toBeGreaterThanOrEqual(75);
     expect(body.profile.factors.courseQuality.score).toBeGreaterThan(80);
     expect(body.profile.factors.responsiveness.score).toBeGreaterThan(95);
