@@ -153,6 +153,59 @@ describe('Billing, Subscriptions & Monetization Integration (F-16, Section 64, W
     expect(body.invoices[0].amountCents).toBe(1999);
   });
 
+  it('queues one follow-up job when the same subscribe request is repeated (GAP-341)', async () => {
+    const queuedJobs = async (userId: string) => {
+      const res = await app.inject({ method: 'GET', url: '/api/v1/internal/worker-jobs' });
+      expect(res.statusCode).toBe(200);
+      const { jobs } = JSON.parse(res.body) as {
+        jobs: { type: string; payload: { userId?: string } }[];
+      };
+      return jobs.filter(
+        (job) => job.type === 'billing.subscription.created' && job.payload.userId === userId
+      );
+    };
+    const register = async (email: string) => {
+      const res = await app.inject({
+        method: 'POST',
+        url: '/api/v1/auth/register',
+        payload: {
+          email,
+          password: 'Password123!Secure',
+          dateOfBirth: '1990-05-17',
+          fullName: 'Robin Repeat',
+          role: 'candidate',
+        },
+      });
+      expect(res.statusCode).toBe(201);
+      const { token, user } = JSON.parse(res.body);
+      const subscribe = () =>
+        app.inject({
+          method: 'POST',
+          url: '/api/v1/billing/subscribe',
+          headers: { authorization: `Bearer ${token}` },
+          payload: {
+            planTier: 'candidate_pro',
+            billingCycle: 'monthly',
+            idempotencyKey: `sub_idem_repeat_${user.id}`,
+          },
+        });
+      return { userId: user.id as string, subscribe };
+    };
+
+    // One after the other, then two at the same moment.
+    const later = await register('billing.repeat@example.com');
+    expect((await later.subscribe()).statusCode).toBe(201);
+    const repeated = await later.subscribe();
+    expect(repeated.statusCode).toBe(200);
+    expect(JSON.parse(repeated.body).isDuplicate).toBe(true);
+    expect(await queuedJobs(later.userId)).toHaveLength(1);
+
+    const together = await register('billing.together@example.com');
+    const answers = await Promise.all([together.subscribe(), together.subscribe()]);
+    expect(answers.map((res) => res.statusCode).sort()).toEqual([200, 201]);
+    expect(await queuedJobs(together.userId)).toHaveLength(1);
+  });
+
   it('cancels active subscription gracefully', async () => {
     const res = await app.inject({
       method: 'POST',
