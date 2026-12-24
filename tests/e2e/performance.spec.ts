@@ -17,16 +17,34 @@ import { sessionCookie } from './fixtures.js';
 const API_BASE = 'http://127.0.0.1:4000/api/v1';
 const BASELINE_DIR = 'test-results/performance';
 
-const ROUTES = ['/', '/dashboard', '/login', '/jobs', '/evidence', '/assessments', '/checkout'];
+// The screens of a candidate in the first release, and the public pages.
+const ROUTES = [
+  '/',
+  '/login',
+  '/signup',
+  '/dashboard',
+  '/jobs',
+  '/applications',
+  '/evidence',
+  '/profile',
+  '/resumes',
+  '/messages',
+  '/notifications',
+  '/settings',
+  '/reports',
+  '/assessments',
+  '/checkout',
+];
 
 /**
- * Guards, not SLOs. These are deliberately loose: they exist to catch a
- * catastrophic regression (a route that stops rendering, an API that stops
- * responding), not to police latency. Tighten only once SLOs are ratified.
+ * Guards, not SLOs. They catch a gross regression, not a small one: on
+ * 2026-12-24 (GAP-082) each was set to about four times the slowest p95 of
+ * four local runs under load (431 ms, 6 ms, 368 ms), and never under 500 ms
+ * because a shared CI machine can pause that long. SLOs are not ratified.
  */
-const ROUTE_RENDER_GUARD_MS = 5000;
-const API_RESPONSE_GUARD_MS = 2000;
-const INTERACTION_GUARD_MS = 3000;
+const ROUTE_RENDER_GUARD_MS = 2000;
+const API_RESPONSE_GUARD_MS = 500;
+const INTERACTION_GUARD_MS = 1500;
 
 function percentile(values: number[], p: number): number {
   if (values.length === 0) return 0;

@@ -1,3 +1,4 @@
+// Registry: F-12, F-60, F-84.
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { usePageMeta } from '../hooks/usePageMeta.js';

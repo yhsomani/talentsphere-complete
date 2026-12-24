@@ -1,3 +1,4 @@
+// Registry: F-05, F-06, F-56.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { usePageMeta } from '../hooks/usePageMeta.js';

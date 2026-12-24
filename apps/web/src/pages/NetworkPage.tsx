@@ -1,3 +1,4 @@
+// Registry: F-09.
 import React, { useCallback, useEffect, useState } from 'react';
 import { useAction } from '../hooks/useAction.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';

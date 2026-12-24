@@ -1,3 +1,4 @@
+// Registry: F-02.
 import React from 'react';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { Notice, Page } from '../components/ui/index.js';

@@ -1,3 +1,4 @@
+// Registry: F-13.
 /**
  * File uploads (ADR-020, plan TS-06). The request body is the file itself,
  * sent with its Content-Type; the purpose and name are in the query. Every

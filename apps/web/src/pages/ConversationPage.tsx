@@ -1,3 +1,4 @@
+// Registry: F-10.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { usePageMeta } from '../hooks/usePageMeta.js';

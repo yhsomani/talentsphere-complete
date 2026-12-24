@@ -29,3 +29,4 @@ graphify-out/cache/
 .playwright-cli/
 .playwright-mcp/
 .audit/
+coverage/

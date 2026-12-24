@@ -20,6 +20,13 @@ export default defineConfig({
       'tests/integration/**/*.test.ts',
       'tests/security/**/*.test.ts',
     ],
+    // `pnpm test:coverage` (GAP-082). A report, not a gate: no target is ratified.
+    coverage: {
+      provider: 'v8',
+      include: ['apps/api/src/**/*.ts', 'apps/worker/src/**/*.ts', 'packages/*/src/**/*.ts'],
+      reporter: ['text-summary', 'json-summary', 'html'],
+      reportsDirectory: 'coverage',
+    },
     exclude: ['tests/e2e/**', 'node_modules/**', 'dist/**', '.turbo/**'],
   },
 });

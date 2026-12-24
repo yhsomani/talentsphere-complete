@@ -1,3 +1,4 @@
+// Registry: F-02.
 import React, { useState } from 'react';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { useSession } from '../lib/SessionContext.js';

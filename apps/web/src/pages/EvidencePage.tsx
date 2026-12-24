@@ -1,3 +1,4 @@
+// Registry: F-94, F-96.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { RecordChart } from '../components/RecordChart.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';

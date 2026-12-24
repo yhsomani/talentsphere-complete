@@ -438,7 +438,8 @@ flowchart TB
 ADR-039 both compose files also run a `clamav` service and keep uploads on a
 `files_data` volume (or S3). `backup.sh` archives that volume with the database when
 `FILE_STORAGE=local` (GAP-209); no backup or restore has run on the host yet (GAP-101).
-Log rotation is covered by GAP-102.
+Every service has a health check, and only `clamav` has a memory limit (GAP-102): the worker's
+is `apps/worker/src/health.ts`, which reads its heartbeat. Compose shows an unhealthy container; it does not restart it.
 
 ## 24. Risks and unresolved decisions
 
@@ -473,7 +474,7 @@ No numeric threshold is approved. "Signal" says what to measure, not a target. R
 | Events are queued after the commit, except the three emails a person waits for | `dispatchJob`, `runFollowUp` | A crash or a failed enqueue after commit loses the event or the follow-up step. No event queued this way has a consumer today | `background job dispatch failed` or `its follow-up failed` in the API log | Before an event gets a consumer that a user depends on, queue it with the `queueJob` core operation |
 | Database pool uses the driver default size. One statement may take 30 seconds (`limitStatementTime`, API and worker) | `storage/index.ts`, `packages/domain/src/background-jobs.ts` | Ten slow queries can hold every connection for up to that time | Pool wait time, long queries | Set an explicit size (R2 change) |
 | Hourly sweep runs inside the API | `server.ts`, `runDueErasures` | No API, no erasures | Requests still open a day after their window | Move to the worker once reads are in SQL |
-| `server.ts` is 4,554 lines with 26 of the 304 route registrations | `apps/api/src/server.ts` | Slower review; merge conflicts | None needed; ADR-022 already directs the split | Continue one route module per pull request |
+| `server.ts` is 4,555 lines with 26 of the 304 route registrations | `apps/api/src/server.ts` | Slower review; merge conflicts | None needed; ADR-022 already directs the split | Continue one route module per pull request |
 | No metrics or tracing backend | GAP-091 | The signals above must be read by hand from SQL, logs and the host | Before the first production users | OPERATIONS §2 owns the choice |
 
 ## 25. ARCHITECTURAL INVARIANTS

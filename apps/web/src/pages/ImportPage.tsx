@@ -1,3 +1,4 @@
+// Registry: F-112.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAction } from '../hooks/useAction.js';

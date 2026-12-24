@@ -72,6 +72,8 @@ for attempt in $(seq 30); do
   fi
   sleep 1
 done
+# The command that the compose files use as the health check of the worker.
+docker exec "$run-worker" node apps/worker/dist/health.js
 echo "The API is ready and the worker runs."
 
 # Everything in our own images; in the web image the packages of its system.

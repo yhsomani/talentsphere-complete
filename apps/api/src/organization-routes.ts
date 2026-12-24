@@ -1,3 +1,4 @@
+// Registry: F-56.
 import crypto from 'node:crypto';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import {

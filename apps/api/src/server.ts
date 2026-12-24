@@ -796,7 +796,7 @@ export async function buildApp(
     );
   });
 
-  // Public Feature Flags Route
+  // Public Feature Flags Route (F-35)
   app.get('/api/v1/feature-flags', async () => {
     const flagsObj: Record<string, boolean> = {};
     for (const flag of await storage.featureFlags.list()) {
@@ -1296,7 +1296,7 @@ export async function buildApp(
     }
   );
 
-  // Change password. Requires the current one, ends every other session
+  // Change password (F-01). Requires the current one, ends every other session
   // (tokens issued before the change are refused by resolveSession), and
   // returns a fresh token so this device stays signed in. Throttled like
   // login, per account.
@@ -1548,7 +1548,7 @@ export async function buildApp(
     });
   });
 
-  // Who am I, according to the server? The web app calls this on load so its
+  // Who am I, according to the server (F-01)? The web app calls this on load so its
   // idea of the session (roles, account status, profile) comes from the API,
   // not from whatever was left in localStorage.
   app.get('/api/v1/auth/session', async (req: FastifyRequest, reply: FastifyReply) => {
@@ -1571,7 +1571,7 @@ export async function buildApp(
     });
   });
 
-  // Profile Routes
+  // Profile Routes (F-12, F-60)
   app.get('/api/v1/profile/me', async (req: FastifyRequest, reply: FastifyReply) => {
     const session = extractUser(req);
     const profile = profilesByUserId.get(session.userId);
@@ -2004,7 +2004,7 @@ export async function buildApp(
     evidenceBySubjectId,
   });
 
-  // AI Assistant & Gateway Entry Point (SSOT Section D: Strict AI_PROHIBITED Enforcement)
+  // AI Assistant & Gateway Entry Point (F-11, SSOT Section D: Strict AI_PROHIBITED Enforcement)
   app.post('/api/v1/ai/assistant/query', async (req: FastifyRequest, reply: FastifyReply) => {
     const session = extractUser(req);
     const input = AIAssistantQueryInputSchema.parse(req.body);
@@ -2022,7 +2022,7 @@ export async function buildApp(
     });
   });
 
-  // XP Ledger Endpoint
+  // XP Ledger Endpoint (F-22)
   app.get('/api/v1/xp/ledger', async (req: FastifyRequest, reply: FastifyReply) => {
     const session = extractUser(req);
     const txs = xpTransactionsByUserId.get(session.userId) || [];
@@ -2646,6 +2646,7 @@ export async function buildApp(
   };
   const accountSettings = (userId: string) => settingsTurn(userId, () => loadSettings(userId));
 
+  // Settings, data export and erasure (F-15)
   // 1. Get current user settings (creates defaults if not yet initialized)
   app.get('/api/v1/settings', async (req: FastifyRequest, reply: FastifyReply) => {
     const session = extractUser(req);

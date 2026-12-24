@@ -4,6 +4,10 @@ name: Agent review gate
 # workflow_run executes this workflow from the default branch after CI completes.
 # It never checks out or executes PR code. The check is attached to the exact PR
 # head SHA and validates the head/base pair carried by the completed CI event.
+# An edit of a PR's title or text starts a CI run whose jobs are all skipped. It
+# says nothing about the head, so it neither replaces nor invalidates the check
+# of the real run (GAP-280). A head with only skipped runs gets no check, which
+# a required check treats as not passed.
 on:
   workflow_run:
     workflows: ['CI']
@@ -28,7 +32,8 @@ jobs:
     if: >-
       github.event_name == 'workflow_run' &&
       github.event.workflow_run.event == 'pull_request' &&
-      github.event.workflow_run.pull_requests[0] != null
+      github.event.workflow_run.pull_requests[0] != null &&
+      github.event.workflow_run.conclusion != 'skipped'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
