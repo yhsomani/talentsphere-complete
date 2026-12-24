@@ -41,7 +41,7 @@ describe('plan limits: one source of truth', () => {
 
   it('plan copy sells nothing that is not built (PLAN-COPY, docs/PRICING.md)', () => {
     const copy = Object.values(PLATFORM_PLANS)
-      .flatMap((plan) => plan.features)
+      .flatMap((plan) => [plan.description, ...plan.features])
       .join(' | ');
     for (const unbuilt of [
       /Advanced AI/i,
@@ -56,6 +56,9 @@ describe('plan limits: one source of truth', () => {
       /recruitment intelligence/i,
       /Dedicated support/i,
       /SLA/,
+      /unlimited postings/i,
+      /team seats/i,
+      /graph analytics/i,
     ]) {
       expect(copy).not.toMatch(unbuilt);
     }

@@ -128,8 +128,7 @@ export const PLATFORM_PLANS: Record<PlanTier, PlanDefinition> = {
   recruiter_enterprise: {
     tier: 'recruiter_enterprise',
     name: 'Recruiter Enterprise',
-    description:
-      'High-volume talent acquisition with unlimited postings, team seats, and deep graph analytics.',
+    description: 'High-volume hiring with up to 1,000 published job listings.',
     priceMonthlyCents: 29900, // $299.00
     priceYearlyCents: 299000, // $2,990.00
     currency: 'USD',
