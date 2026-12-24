@@ -86,10 +86,10 @@ readability; read the SQL for them.
 
 ```mermaid
 erDiagram
-  users ||..o| profiles : "profiles.user_id UNIQUE (no FK)"
-  users ||..o{ org_memberships : "user_id (no FK)"
+  users ||--o| profiles : "profiles.user_id UNIQUE, RESTRICT (00069)"
+  users ||--o{ org_memberships : "user_id RESTRICT (00069)"
   organizations ||--o{ org_memberships : "org_id CASCADE"
-  organizations ||--o{ jobs : "org_id CASCADE"
+  organizations ||--o{ jobs : "org_id RESTRICT (00069)"
   jobs ||--o{ job_skills : "job_id CASCADE"
   skills ||--o{ job_skills : "skill_id CASCADE"
   jobs ||--o{ job_applications : "job_id CASCADE"
@@ -97,6 +97,7 @@ erDiagram
   job_applications ||--o{ application_evidence : "CASCADE"
   evidence ||--o{ application_evidence : "CASCADE"
   profiles ||--o{ evidence : "subject_id CASCADE"
+  users |o--o{ evidence : "verified_by RESTRICT (00069)"
   evidence ||--o{ evidence_skills : "CASCADE"
   skills ||--o{ evidence_skills : "CASCADE"
   profiles ||--o{ skill_signals : "subject_id CASCADE"
@@ -189,7 +190,7 @@ erDiagram
 ### Identity keys
 
 Two id spaces exist: account ids (`users.id`) and profile ids (`profiles.id`), joined
-by `profiles.user_id`, which has **no foreign key** (GAP-022). Tables keyed by
+by `profiles.user_id`, a foreign key since migration 00069 (GAP-022). Tables keyed by
 account: `verified_work_histories`, `employment_references`, moderation reports and
 appeals (00043, 00064), billing, settings, erasure, saved searches and jobs, job
 alerts, connections, `files`, `import_batches`, `career_goals`. Tables keyed by
@@ -198,6 +199,23 @@ profile, including several whose column is named `user_id`: `job_applications`,
 `course_certificates`, `thread_participants`, `messages`, `notifications`,
 `notification_preferences` (GAP-023). Check which space a column uses before
 joining.
+
+An account is erased in place and its `users` row is never deleted, so the three
+keys of 00069 refuse such a delete. `job_applications.referral_id` has no key,
+because referrals are kept in memory only.
+
+Migration 00069 stops, and is rolled back, if a row points at an account that does
+not exist. On a database that holds data, run these first. Each must return no row:
+
+```sql
+SELECT id, user_id FROM public.profiles p
+  WHERE NOT EXISTS (SELECT 1 FROM public.users u WHERE u.id = p.user_id);
+SELECT id, user_id FROM public.org_memberships m
+  WHERE NOT EXISTS (SELECT 1 FROM public.users u WHERE u.id = m.user_id);
+SELECT id, verified_by FROM public.evidence e
+  WHERE verified_by IS NOT NULL
+    AND NOT EXISTS (SELECT 1 FROM public.users u WHERE u.id = e.verified_by);
+```
 
 ### Objects the runner creates outside the migrations
 
@@ -334,7 +352,7 @@ are extracted from `CREATE TABLE` statements; alterations/policies are not table
 creation, and presence does not establish applied state or runtime use. For column
 bounds, foreign keys and indexes, read the linked SQL rather than a duplicate DDL.
 
-68 numbered migrations; 118 distinct table names in 119 CREATE TABLE statements
+69 numbered migrations; 118 distinct table names in 119 CREATE TABLE statements
 (`feature_flags` is created in both 00001 and 00051 with `IF NOT EXISTS`, so the
 00051 definition and its defaults are ignored). No migration drops or renames a
 table. This is not a live schema count.
@@ -409,3 +427,4 @@ table. This is not a live schema count.
 | [00066_career_goals.sql](../../supabase/migrations/00066_career_goals.sql) | Creates `career_goals` (one row per user, the target role title; `user_id` is the key and cascades); RLS enabled with no client policy; revokes `anon`/`authenticated`. The gap list and steps are computed on read and not stored (ADR-034, TS-13) |
 | [00067_admin_audit_log_filter_indexes.sql](../../supabase/migrations/00067_admin_audit_log_filter_indexes.sql) | Adds `idx_admin_audit_logs_actor_created` and `idx_admin_audit_logs_event_created` on `admin_audit_logs` so the admin view's actor and event filters stop scanning the table (GAP-210). Indexes only; no data read or changed. The table has no retention yet. Deploy note: a plain `CREATE INDEX` takes a SHARE lock on `admin_audit_logs` for the build, so audit inserts (and every pipeline move, which writes one in its transaction) wait while reads continue. The runner wraps each file in one transaction, so `CONCURRENTLY` is not usable here; apply on a populated database in a quiet window, or build the indexes `CONCURRENTLY` outside the runner first |
 | [00068_job_alert_uniqueness_and_cascade_indexes.sql](../../supabase/migrations/00068_job_alert_uniqueness_and_cascade_indexes.sql) | Deletes duplicate `job_alerts` rows (keeps the earliest per `saved_search_id` + `job_id`; the only data change in the file), then adds `uq_job_alerts_search_job` (unique on `saved_search_id, job_id`) and `idx_job_alerts_job_id` so deleting a job no longer scans `job_alerts` (GAP-028, first part). `PgJobAlertStore.createMany` uses `ON CONFLICT DO NOTHING` and `MemoryJobAlertStore` skips repeats, so republishing a job yields one alert per saved search. The other foreign-key columns without an index are still open. Deploy note: plain `CREATE INDEX` takes a SHARE lock on `job_alerts` for the build; apply in a quiet window |
+| [00069_identity_keys_and_profile_owned_rls.sql](../../supabase/migrations/00069_identity_keys_and_profile_owned_rls.sql) | Adds foreign keys to `users` on `profiles.user_id`, `org_memberships.user_id` and `evidence.verified_by` (with an index), and turns `jobs.org_id` from `CASCADE` to `RESTRICT`. Corrects the client read policies of the course and skill-freshness tables and removes their write policies (ADR-055; GAP-022, GAP-023, GAP-027, GAP-214). No data change. Deploy note: each key checks the whole table under a lock that makes writes to it and to the table it points at wait; apply in a quiet window |

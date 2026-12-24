@@ -755,6 +755,21 @@ On 2026-11-26 the owner delegated every open decision in this repository to Clau
 - **Rejected for point 1:** a tick box "I am 16 or older", which the older note V61-24 preferred because it collects less. The owner chose the date of birth; not keeping it answers the same concern.
 - **Also decided that day,** and recorded where they apply: a closed job tells its applicants (GAP-306), an offer is always announced (GAP-317), an accepted appeal gives a job back paused (GAP-298), PRD §8 and not the Phase column sets the order of work (GAP-273), and seven rules are not in force (GAP-311).
 
+### ADR-055 — Identity keys, companies with jobs, and direct database access
+
+- **Status:** ACCEPTED 2026-12-24 by the owner, who approved one migration for GAP-022, GAP-027 and GAP-214 and asked for all four gaps to be fixed. Built in migration `00069_identity_keys_and_profile_owned_rls.sql`.
+- **Context:** The database did not check that a profile or a membership belongs to an account. Deleting a company would have deleted candidates' applications. Some access rules compared an account id with a profile id and so matched nobody. None of this harmed a user: no route deletes a company or an account row, and the API does not use the access rules.
+
+| # | Decision | What it does not do |
+| --- | --- | --- |
+| 1 | `profiles.user_id`, `org_memberships.user_id` and `evidence.verified_by` must point at an account, and an account that something points at cannot be deleted. Erasure keeps the row and empties it, so it is not affected | `job_applications.referral_id` gets no key: referrals are parked and kept in memory |
+| 2 | A company that has jobs cannot be deleted. Its jobs can be closed | It adds no screen or route to close a company |
+| 3 | The read rules of the course and skill-freshness tables find the person through their profile | It opens nothing: on the launch database the client roles have no rights on these tables |
+| 4 | The write rules of these tables are removed and not corrected. A corrected rule would let a person set the freshness of their own skills, enrol themselves or mark lessons as done | The API writes as before |
+| 5 | Columns named `user_id` that hold a profile id keep their name (GAP-023) | The guide to them is DATABASE.md, Identity keys |
+
+- **Rollback:** no data changes. A later migration can drop the three keys and the index, and restore the earlier `jobs_org_id_fkey` and policies. The code before this change works with the new schema.
+
 ## ADR review (2026-11-30)
 
 A documentation audit re-read every ADR against the code at `main` `466ba74` (merge of PR #154). Nothing above was rewritten; this section records what each decision's status is now. Labels: **Valid** (text and code agree), **Valid, text stale** (the decision holds but a sentence in it is no longer true), **Open** (accepted but not yet built), **Proposed**. Gaps are in [`governance/GAP_REGISTER.md`](../governance/GAP_REGISTER.md).
