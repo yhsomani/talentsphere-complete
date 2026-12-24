@@ -23,9 +23,8 @@ established.**
 
 The API persists accounts, profiles, organizations, jobs, applications, evidence,
 work history, messaging and notifications through a boot-hydrated read model.
-Dedicated SQL stores handle settings, erasure requests, saved searches/bookmarks,
-application drafts, job alerts, professional connections, admin audit, feature flags
-and billing. Run **one API process per database**;
+Dedicated SQL stores hold the rest; [DATABASE.md](docs/engineering/DATABASE.md) lists
+them. Run **one API process per database**;
 an advisory lock refuses a second writer.
 
 Stripe Checkout, Customer Portal, signed webhooks and subscription reconciliation
@@ -33,14 +32,12 @@ exist in source. Billing defaults to disabled. Brevo email delivery is opt-in. N
 adapter's presence proves a successful live payment or mailbox delivery. AI uses
 local heuristics; no external model provider is connected.
 
-Durability is classified per API route, not by feature name. Selected routes
-across courses, challenge submissions, moderation, technical interviews,
-portfolio, résumés and salary reporting are PostgreSQL-backed; other routes in
-the same or other modules may remain ephemeral or parked. Routes that are
-neither durable nor stateless are marked with
-`x-talentsphere-durability: ephemeral`. Check the
-[durability map](apps/api/src/durability.ts) before assuming an entire feature
-survives a restart.
+Durability is classified per API route, not by feature name: 184 of the 301 routes
+store their state in PostgreSQL, 12 keep none, and 105 keep it in memory, where a
+restart loses it. Of those 105, 103 are parked and answer 404 when deployed. An
+in-memory route is marked with `x-talentsphere-durability: ephemeral`. Check the
+[durability map](apps/api/src/durability.ts) before assuming that a feature survives a
+restart.
 
 Challenge submissions are stored but **not executed or scored**. The current
 domain path returns `submitted`, score 0, zero passed cases, zero XP and
@@ -52,8 +49,8 @@ retries and dead-letter handling. Those code paths do not prove staging
 monitoring, live Brevo delivery or database-and-file restore acceptance
 ([issue #44](https://github.com/yhsomani/talentsphere-complete/issues/44),
 [issue #47](https://github.com/yhsomani/talentsphere-complete/issues/47)).
-The privacy sweep is scheduled and tested, but legal approval, monitored
-privacy/security contacts and staging erasure evidence remain outstanding
+The hourly privacy sweep is built and tested, but legal approval, working
+privacy and security inboxes and an erasure on staging are still missing
 ([issue #45](https://github.com/yhsomani/talentsphere-complete/issues/45)).
 See the [open gaps and conflicts](docs/governance/GAP_REGISTER.md) and
 [route list with access rules](docs/engineering/API_CONTRACTS.md#complete-static-endpoint-index).
@@ -90,7 +87,8 @@ machine execution policy is necessary.
 
 ## Checks and contribution
 
-Root scripts: `pnpm test` (Vitest unit/integration/security), `pnpm test:pg`
+Root scripts: `pnpm test` (Vitest unit/integration/security; `pnpm test:coverage` adds a
+coverage report), `pnpm test:pg`
 (isolated PostgreSQL via `TEST_DATABASE_URL`), `pnpm test:e2e` (Playwright),
 `pnpm lint` (Prettier and architecture-boundary checks), and `pnpm typecheck` (emitting project-reference
 build). Prerequisites, read-only alternatives and evidence limits are in

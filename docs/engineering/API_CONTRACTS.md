@@ -26,7 +26,7 @@ Some early targets are not built, or only in places: an OpenAPI 3.1 document, cu
 pagination everywhere, an idempotency key on every write, circuit breakers and
 realtime. The old lists of planned service contracts are explained in
 [SSOT section 13](../SSOT.md#13-api-event-integration-queue-realtime--media-contracts).
-A user's own AI key can be stored encrypted, but no provider call uses it.
+A user's own AI key cannot be saved: `PATCH /settings` answers 400 to `byoAiKey` (ADR-056).
 
 ## Transport, validation and errors
 

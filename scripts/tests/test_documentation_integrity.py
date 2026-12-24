@@ -99,6 +99,36 @@ class DocumentationIntegrityTests(unittest.TestCase):
             self.assertEqual(len(issues), 1)
             self.assertIn("broken local link", issues[0])
 
+    def test_link_to_a_heading_that_does_not_exist_is_reported(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "docs/source.md"
+            source.parent.mkdir(parents=True)
+            (root / "docs/other.md").write_text(
+                "# Status `now` (2026-12-24)\n## Twice\n## Twice\n"
+                "```sh\n# only a comment\n```\n<a id=\"kept\"></a>\n",
+                encoding="utf-8",
+            )
+            text = (
+                "## Here\n[a](#here) [b](other.md#status-now-2026-12-24) "
+                "[c](other.md#twice-1) [d](other.md#kept)\n"
+                "[e](#gone) [f](other.md#status-now-2026-12-23) "
+                "[g](other.md#only-a-comment) [h](other.md#twice-2)\n"
+            )
+            self.assertEqual(
+                local_link_issues(root, source, text),
+                [
+                    "docs/source.md: no heading for link: #gone",
+                    "docs/source.md: no heading for link: other.md#status-now-2026-12-23",
+                    "docs/source.md: no heading for link: other.md#only-a-comment",
+                    "docs/source.md: no heading for link: other.md#twice-2",
+                ],
+            )
+
+    def test_the_documents_of_this_repository_have_no_broken_link(self):
+        repository = Path(__file__).resolve().parents[2]
+        self.assertEqual(audit(repository)["local_link_check"]["issues"], [])
+
     def test_directory_link_is_valid_without_readme(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

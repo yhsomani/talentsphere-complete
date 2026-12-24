@@ -36,7 +36,7 @@ A definition belongs in one place. Other documents link to it.
 
 Update an existing document before you create one. A new file needs one of these: the user asks for a separate file, a tool needs a fixed path, or the subject has its own lasting purpose, reader and owner that no existing document can serve. Progress notes, work tracking and summaries are not reasons.
 
-A new document is added to [INDEX.md](../INDEX.md) in the same change (`scripts/documentation_integrity.py` checks this). Diagrams are Mermaid blocks inside the document they explain; there are no separate `.mmd` or `.svg` files.
+A new document is added to [INDEX.md](../INDEX.md) in the same change (`scripts/documentation_integrity.py` checks this). A link to a heading must name a heading that exists; the same script checks it, and its test fails in CI when a document has a broken link. Leave dates out of a heading that other files link to. Diagrams are Mermaid blocks inside the document they explain; there are no separate `.mmd` or `.svg` files.
 
 ### Manual semantic deduplication (required)
 

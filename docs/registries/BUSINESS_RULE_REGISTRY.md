@@ -1,4 +1,3 @@
-
 # TalentSphere business rules
 
 ## Authority
