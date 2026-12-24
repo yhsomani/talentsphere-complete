@@ -1935,7 +1935,7 @@ Employment history with company email verification. Referee system: structured r
 
 **Acceptance:** Employment verification <7d · reference structured · zero resume fraud
 
-> As built (2026-12-22): a work email verifies a role only when its domain matches the website of the organization carrying the role's company name (`resolveEmployerDomain`). The trust-model decision in §27.8 item 7 stays open.
+> As built (2026-12-22): a work email verifies a role only when its domain matches the website of the organization carrying the role's company name (`resolveEmployerDomain`). The owner confirmed how the proofs add up on 2026-12-24 (BR-275).
 
 #### F-95 Career Transition Planning (Priority 7)
 
@@ -2887,13 +2887,15 @@ Some code, tests and applied migrations cite numbers from an older edition. Migr
 | 21 | Which is right for `/skills/endorsements/recipients/:id` and three other doc-06 mismatches | Spec vs code | I-D-02 |
 | 22 | Stripe: one open checkout session per user (needs test mode), duplicate-subscription refund policy | Billing policy | C-21 c/d |
 
-> As built (2026-12-22), item 10, still open: the API now enforces the recipient's "who can message me" preference for new conversations and new messages; an application between the two that is not rejected, withdrawn or expired is exempt, so the preference applies once it closes (`assertRecipientAcceptsMessages`, `message-routes.ts`). The owner should confirm or change these semantics.
+> As built (2026-12-22), item 10: the API enforces the recipient's "who can message me" preference for new conversations and new messages; an application between the two that is not rejected, withdrawn or expired is exempt, so the preference applies once it closes (`assertRecipientAcceptsMessages`, `message-routes.ts`). The owner confirmed this on 2026-12-24 (BR-276).
 
 **Decided since this table was written (checked 2026-12-22).** The table is kept as the dated record; these rows are no longer waiting for the owner. Each decision is in [`DECISIONS.md`](engineering/DECISIONS.md).
 
 - Item 5, the cancel window and executor only: ADR-024 and ADR-044. Whether a suspended account may erase itself, billing retention and third-party records are not covered there; [ADR-054](engineering/DECISIONS.md#adr-054--owner-decisions-before-launch-age-kept-records-database-and-alerts) keeps invoices.
 - Item 6, password reset only: ADR-019. Sign-up email verification is still not built (GAP-013).
+- Item 7, the points, the levels and what counts as an independent referee: confirmed as built on 2026-12-24 (BR-275). Correcting older scores is not covered.
 - Item 8: ADR-032 and ADR-041.
+- Item 10: confirmed as built on 2026-12-24 (BR-276).
 - Item 16, the launch only: ADR-027 (free). Prices and caps stay recommendations.
 - Item 12, the notice when a job closes only: GAP-306 (2026-12-24). A job still cannot be edited.
 - Item 18: ADR-028.

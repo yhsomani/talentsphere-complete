@@ -230,7 +230,7 @@ No feature is "implemented and verified" because no acceptance against a full fe
 | --- | --- | --- |
 | F-02 Landing Page | `/` | Legal pages it links to are unapproved drafts |
 | F-03 Dashboard (Role-Adaptive) | `/dashboard` with next steps for candidates and an organization job summary for hiring roles | No institution, instructor or moderator view |
-| F-10 Direct Messaging | `/messages`, durable, participants only; the recipient's "who can message me" preference is enforced, except during an open application (semantics await the owner, SSOT §27.8 item 10) | No realtime delivery |
+| F-10 Direct Messaging | `/messages`, durable, participants only; the recipient's "who can message me" preference is enforced, except during an open application (BR-276) | No realtime delivery |
 | F-14 Notification Center | `/notifications`, bell count, durable | In-app only: no push and no email |
 | F-20 Command Search (⌘K) | "Go to page" opens any page in the person's menu | It does not search jobs, people or courses (see F-34) |
 | F-25 Job Detail View | `/jobs/:id` with match explanation and apply | None recorded |
