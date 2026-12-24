@@ -145,13 +145,13 @@ The relative order of steps 3 and 4 follows hook registration and was not tested
 
 | Class | Meaning | Routes |
 | --- | --- | --- |
-| Durable (P) | State is in PostgreSQL | 180 |
+| Durable (P) | State is in PostgreSQL | 183 |
 | Stateless (S) | Keeps no state | 12 |
 | Ephemeral (E) | State is in process memory and is lost on restart | 105 |
 
 121 of the 300 routes are parked, so a deployed API answers 404 on them until a flag is set. Of the 105 ephemeral routes, 103 are parked. The two that are not are `GET /api/v1/ai/usage` and `POST /api/v1/settings/export`.
 
-**The worker** (`apps/worker/src/loop.ts`, `claim.ts`) polls every second when idle, claims jobs with `FOR UPDATE SKIP LOCKED`, and runs each handler with a 30-second limit. A job gets 3 attempts. A job whose remaining lease is too short is released and its attempt is given back. A job whose lease expired on its last attempt is marked `dead` when next seen. Of the 46 job kinds, 3 send email (`auth.password_reset_requested`, `work_history.email_verification_requested`, `reference.requested`); the other 43 only record that the event happened. Delivery is at least once, never exactly once.
+**The worker** (`apps/worker/src/loop.ts`, `claim.ts`) polls every second when idle, claims jobs with `FOR UPDATE SKIP LOCKED`, and runs each handler with a 30-second limit. A job gets 3 attempts, and an email more: how many, and how far apart, depends on how long its code or link lives (`EMAIL_RETRY_POLICY` in `apps/worker/src/email/retry.ts`). When the work is done but the database does not take the result, the worker records it again while the lease lasts instead of doing the work twice. A job whose remaining lease is too short is released and its attempt is given back. A job whose lease expired on its last attempt is marked `dead` when next seen. Of the 46 job kinds, 3 send email (`auth.password_reset_requested`, `work_history.email_verification_requested`, `reference.requested`); the other 43 only record that the event happened. Delivery is at least once, never exactly once.
 
 **Inside the API process, every hour** (not in tests): `runDueErasures` carries out account erasures whose 14-day window ended; `runRetentionPurge` deletes expired reset records, unconfirmed imports and finished jobs older than 7 days.
 
@@ -163,7 +163,8 @@ The relative order of steps 3 and 4 follows hook registration and was not tested
 | --- | --- |
 | Database lost | `/ready` answers 503. If the lock connection is lost, every request answers 503 and the process exits for a restart |
 | Worker stopped | Requests still succeed. Jobs wait in the queue. Admin diagnostics report the queue as degraded after 45 seconds without a heartbeat |
-| Brevo unavailable | The job retries, up to 3 attempts in all, then becomes `dead` |
+| Brevo unavailable | The job retries for about 6 minutes (work-email code), 15 minutes (password reset) or 9 hours (reference request), then becomes `dead`. After a timeout or a lost answer it gives up at the fifth attempt, because the email may have gone out |
+| Database lost after an email was sent | The worker tries to record the success until the lease ends. After that the email is sent once more |
 | Pwned Passwords slow or down | After 2 seconds the password is allowed, and a warning is logged |
 | Stripe not configured | Stripe routes answer 503 |
 | No malware scanner (deployed) | Uploads answer 503 |
@@ -322,7 +323,7 @@ other Supabase products.
 `runClaimCycle` claims at most `min(batchSize, floor(leaseMs / handlerTimeoutMs) - 1)`
 jobs (default `batchSize` 10, so 1 job with the default 60-second lease and
 30-second timeout) under the lease, then runs handlers
-sequentially with a 30-second Promise.race timeout. Default maximum attempts is 3;
+sequentially with a 30-second Promise.race timeout. Default maximum attempts is 3, and a handler may ask for more (emails do);
 backoff is exponential with jitter and a cap. Unknown handlers dead-letter;
 permanent errors fail; transient failures retry or become dead. Cancellation is
 cooperative at acknowledgement and does not undo effects.
@@ -464,7 +465,7 @@ No numeric threshold is approved. "Signal" says what to measure, not a target. R
 | No outbox | `dispatchJob`, `runFollowUp` | A crash or a failed enqueue after commit loses the event | `background job dispatch failed` or `its follow-up failed` in the API log | Write the job in the business transaction. Any job a user depends on should do this first |
 | Database pool uses the driver default size. One statement may take 30 seconds (`limitStatementTime`, API and worker) | `storage/index.ts`, `packages/domain/src/background-jobs.ts` | Ten slow queries can hold every connection for up to that time | Pool wait time, long queries | Set an explicit size (R2 change) |
 | Hourly sweep runs inside the API | `server.ts`, `runDueErasures` | No API, no erasures | Requests still open a day after their window | Move to the worker once reads are in SQL |
-| `server.ts` is 4,276 lines with 25 of the 300 route registrations | `apps/api/src/server.ts` | Slower review; merge conflicts | None needed; ADR-022 already directs the split | Continue one route module per pull request |
+| `server.ts` is 4,296 lines with 26 of the 303 route registrations | `apps/api/src/server.ts` | Slower review; merge conflicts | None needed; ADR-022 already directs the split | Continue one route module per pull request |
 | No metrics or tracing backend | GAP-091 | The signals above must be read by hand from SQL, logs and the host | Before the first production users | OPERATIONS §2 owns the choice |
 
 ## 25. ARCHITECTURAL INVARIANTS

@@ -22,6 +22,25 @@ export class PermanentJobError extends Error {
   }
 }
 
+/** How often, and how long apart, a job is tried again. */
+export interface RetryPolicy {
+  /** Attempts in all, the first one included. */
+  maxAttempts: number;
+  backoffMs: number;
+  maxBackoffMs: number;
+}
+
+/** Thrown by a handler whose transient failure needs more patience than the default. */
+export class RetryableJobError extends Error {
+  constructor(
+    message: string,
+    readonly policy: RetryPolicy
+  ) {
+    super(message);
+    this.name = 'RetryableJobError';
+  }
+}
+
 export type ClaimHandler = (
   payload: Record<string, unknown>,
   record: BackgroundJobRecord
@@ -34,9 +53,13 @@ export interface ClaimCycleOptions {
   leaseMs?: number;
   handlerTimeoutMs?: number;
   maxAttempts?: number;
+  /** Kinds that may be tried more often, also after their worker stopped mid-run. */
+  maxAttemptsByKind?: Readonly<Record<string, number>>;
   /** Base backoff; actual delay is base * 2^(attempts-1), capped, ±20% jitter. */
   backoffMs?: number;
   batchSize?: number;
+  /** Waits before each further try to record a success the store did not take. */
+  ackRetryDelaysMs?: readonly number[];
   /** Clock, injectable for tests. */
   now?: () => number;
 }
@@ -51,6 +74,8 @@ export interface ClaimCycleResult {
   superseded: number;
   /** Not started because its lease could expire mid-run; released back to the queue unspent. */
   lapsed: number;
+  /** Done, but the store never took the success; redelivered after the lease. */
+  unacknowledged: number;
 }
 
 /** Default per-handler timeout; the claim lease must exceed it. */
@@ -87,6 +112,28 @@ async function runWithTimeout(
   }
 }
 
+/**
+ * Records a success, trying again while the lease lasts. The work is already
+ * done, so a store error here must never count as a failed job: that would run
+ * the handler again and send a second email.
+ */
+async function acknowledge(
+  store: JobStore,
+  record: BackgroundJobRecord,
+  delaysMs: readonly number[],
+  mayWait: (ms: number) => boolean
+): Promise<boolean> {
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      return await store.complete(record.id, record.attempts);
+    } catch (err) {
+      const delay = delaysMs[attempt];
+      if (delay === undefined || !mayWait(delay)) throw err;
+      await new Promise((resolve) => setTimeout(resolve, delay));
+    }
+  }
+}
+
 export async function runClaimCycle(options: ClaimCycleOptions): Promise<ClaimCycleResult> {
   const {
     store,
@@ -96,8 +143,10 @@ export async function runClaimCycle(options: ClaimCycleOptions): Promise<ClaimCy
     leaseMs = 60_000,
     handlerTimeoutMs = DEFAULT_HANDLER_TIMEOUT_MS,
     maxAttempts = 3,
+    maxAttemptsByKind,
     backoffMs = 1_000,
     batchSize = 10,
+    ackRetryDelaysMs = [250, 1_000, 3_000, 10_000],
     now = Date.now,
   } = options;
 
@@ -109,6 +158,7 @@ export async function runClaimCycle(options: ClaimCycleOptions): Promise<ClaimCy
     dead: 0,
     superseded: 0,
     lapsed: 0,
+    unacknowledged: 0,
   };
 
   // Handlers run one after another, so claim only as many jobs as can run
@@ -124,7 +174,12 @@ export async function runClaimCycle(options: ClaimCycleOptions): Promise<ClaimCy
   // before the claim: conservative (it also counts the round trip) and immune
   // to clock skew between worker and database.
   const claimStartedAt = now();
-  const claimed = await store.claim({ limit: safeBatch, leaseMs, maxAttempts });
+  const claimed = await store.claim({
+    limit: safeBatch,
+    leaseMs,
+    maxAttempts,
+    maxAttemptsByKind,
+  });
   result.claimed = claimed.length;
 
   for (const record of claimed) {
@@ -164,28 +219,12 @@ export async function runClaimCycle(options: ClaimCycleOptions): Promise<ClaimCy
 
     try {
       await runWithTimeout(handler, record, handlerTimeoutMs);
-      const acked = await store.complete(record.id, record.attempts);
-      if (acked) {
-        result.succeeded += 1;
-        logger.debug({ jobId: record.id, kind: record.kind }, 'job succeeded');
-      } else {
-        // Canceled while running, or the lease lapsed and another worker
-        // re-claimed it (attempts fence): the store refused the success transition.
-        // The handler's side effects are not rolled back — cancel is a
-        // cooperative request honored at the acknowledgment boundary.
-        result.superseded += 1;
-        logger.info(
-          { jobId: record.id, kind: record.kind },
-          'job finished after cancel; transition superseded'
-        );
-      }
     } catch (err) {
       const permanent = err instanceof PermanentJobError;
       const failed = await store.fail(record.id, {
         disposition: permanent ? 'permanent' : 'retry',
         error: truncateError(err),
-        maxAttempts,
-        backoffMs,
+        ...(err instanceof RetryableJobError ? err.policy : { maxAttempts, backoffMs }),
         attempts: record.attempts,
         fence: record.attempts,
       });
@@ -217,6 +256,33 @@ export async function runClaimCycle(options: ClaimCycleOptions): Promise<ClaimCy
           'transient failure; retry scheduled'
         );
       }
+      continue;
+    }
+
+    let acked: boolean;
+    try {
+      acked = await acknowledge(store, record, ackRetryDelaysMs, (ms) => now() + ms < leaseEnd);
+    } catch (err) {
+      result.unacknowledged += 1;
+      logger.error(
+        { jobId: record.id, kind: record.kind, error: truncateError(err) },
+        'job done but not recorded; it is redelivered after its lease'
+      );
+      continue;
+    }
+    if (acked) {
+      result.succeeded += 1;
+      logger.debug({ jobId: record.id, kind: record.kind }, 'job succeeded');
+    } else {
+      // Canceled while running, or the lease lapsed and another worker
+      // re-claimed it (attempts fence): the store refused the success transition.
+      // The handler's side effects are not rolled back — cancel is a
+      // cooperative request honored at the acknowledgment boundary.
+      result.superseded += 1;
+      logger.info(
+        { jobId: record.id, kind: record.kind },
+        'job finished after cancel; transition superseded'
+      );
     }
   }
 

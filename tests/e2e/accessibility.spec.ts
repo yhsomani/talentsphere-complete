@@ -218,6 +218,8 @@ test.describe('A11Y: Keyboard operation (WCAG 2.1.1 Keyboard / 2.4.1 Bypass Bloc
     await page.goto('/');
 
     const skipLink = page.locator('a[href="#main-content"]');
+    // Before the app has rendered there is nothing for Tab to reach.
+    await skipLink.waitFor({ state: 'attached' });
     await page.keyboard.press('Tab');
 
     await expect(skipLink).toBeFocused();
@@ -234,6 +236,7 @@ test.describe('A11Y: Keyboard operation (WCAG 2.1.1 Keyboard / 2.4.1 Bypass Bloc
 
   test('primary navigation is reachable by keyboard alone', async ({ page }) => {
     await page.goto('/');
+    await page.getByTestId('nav-jobs').waitFor();
 
     const reached: string[] = [];
     for (let i = 0; i < 25; i++) {

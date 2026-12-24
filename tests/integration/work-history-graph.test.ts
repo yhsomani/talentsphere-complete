@@ -150,7 +150,7 @@ describe('Verified Work History Network & References Integration (F-162, F-94, F
         payload: {
           companyName: 'Future Tech Corp',
           title: 'Lead Architect',
-          startDate: '2028-01-01',
+          startDate: new Date(Date.now() + 2 * 86_400_000).toISOString().slice(0, 10),
           isCurrent: true,
         },
       });

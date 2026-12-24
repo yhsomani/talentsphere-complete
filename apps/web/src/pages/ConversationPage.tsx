@@ -92,14 +92,21 @@ const OpenConversation: React.FC<{
   const sentCount = useRef(0);
   const lastMessageRef = useRef<HTMLLIElement>(null);
   const scrolledOnce = useRef(false);
+  // Checks overlap (timer, focus, after a send) and their replies can arrive out
+  // of order: one older than what is shown must not take a message away again.
+  const checksStarted = useRef(0);
+  const checkShown = useRef(0);
 
   const title =
     conversation && !sessionPending ? otherNames(conversation.participants, me) : 'Conversation';
   usePageMeta(title, 'A conversation on TalentSphere.');
 
   const load = useCallback(async () => {
+    const check = ++checksStarted.current;
     try {
       const res = await apiJson<Conversation>(`/api/v1/threads/${encodeURIComponent(id)}`);
+      if (check < checkShown.current) return;
+      checkShown.current = check;
       const known = knownIds.current;
       const fresh = known
         ? res.messages.filter((m) => !known.has(m.id) && m.senderId !== meRef.current)
@@ -112,6 +119,7 @@ const OpenConversation: React.FC<{
       // Opening it read it: let the header's notification count catch up.
       window.dispatchEvent(new Event(NOTIFICATIONS_EVENT));
     } catch (err) {
+      if (check < checkShown.current) return;
       const final = err instanceof ApiError && (err.status === 403 || err.status === 404);
       setLoadErrorFinal(final);
       setLoadError(

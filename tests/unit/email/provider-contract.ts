@@ -19,7 +19,15 @@ export interface ProviderHarness {
   accepting(): EmailProvider;
   /** Provider whose vendor answers with a failure of the given class. */
   failing(
-    kind: 'auth' | 'rate_limit' | 'server' | 'rejected' | 'network' | 'timeout'
+    kind:
+      | 'auth'
+      | 'rate_limit'
+      | 'server'
+      | 'rejected'
+      | 'network'
+      | 'lost_answer'
+      | 'gateway_timeout'
+      | 'timeout'
   ): EmailProvider;
 }
 
@@ -38,6 +46,8 @@ export function describeEmailProviderContract(name: string, h: ProviderHarness):
       ['rate_limit', 'rate_limited', true],
       ['server', 'unavailable', true],
       ['network', 'unavailable', true],
+      ['lost_answer', 'unconfirmed', true],
+      ['gateway_timeout', 'unconfirmed', true],
       ['timeout', 'timeout', true],
       ['rejected', 'invalid_request', false],
     ];
@@ -60,6 +70,8 @@ export function describeEmailProviderContract(name: string, h: ProviderHarness):
         'server',
         'rejected',
         'network',
+        'lost_answer',
+        'gateway_timeout',
         'timeout',
       ] as const) {
         const err = (await h

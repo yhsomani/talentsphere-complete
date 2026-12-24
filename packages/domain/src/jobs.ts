@@ -97,8 +97,8 @@ export function createJobPosting(params: CreateJobParams): Job {
     throw new DomainError('VALIDATION_FAILED', 'Job description must be at least 10 characters.');
   }
 
-  if (!params.location || params.location.trim().length === 0) {
-    throw new DomainError('VALIDATION_FAILED', 'Job location is required.');
+  if (!params.location || params.location.trim().length < 2) {
+    throw new DomainError('VALIDATION_FAILED', 'Job location must be at least 2 characters.');
   }
 
   if (params.salaryRange) {

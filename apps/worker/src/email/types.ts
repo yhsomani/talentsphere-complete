@@ -41,10 +41,16 @@ export type EmailErrorCode =
   | 'configuration' // missing or invalid configuration, unsupported provider
   | 'authentication' // provider refused our credentials
   | 'rate_limited'
-  | 'unavailable' // provider 5xx / network failure
+  | 'unavailable' // the provider did not take the message: refused, or never reached
+  | 'unconfirmed' // the answer was lost, so the message may have been taken
   | 'timeout';
 
-const RETRYABLE: ReadonlySet<EmailErrorCode> = new Set(['rate_limited', 'unavailable', 'timeout']);
+const RETRYABLE: ReadonlySet<EmailErrorCode> = new Set([
+  'rate_limited',
+  'unavailable',
+  'unconfirmed',
+  'timeout',
+]);
 
 /** Normalized failure. Messages never contain addresses, tokens, codes or credentials. */
 export class EmailError extends Error {

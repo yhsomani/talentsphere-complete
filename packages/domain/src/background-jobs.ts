@@ -52,6 +52,8 @@ export interface FailOutcome {
   error: string;
   maxAttempts: number;
   backoffMs: number;
+  /** Longest wait between two attempts; `DEFAULT_MAX_BACKOFF_MS` when omitted. */
+  maxBackoffMs?: number;
   /** Attempt count of the claimed record — the backoff exponent. */
   attempts: number;
   /**
@@ -81,12 +83,14 @@ export interface JobStore {
    * Claims due jobs (queued & run_after elapsed, or running with an expired lease).
    * With `maxAttempts`, a running job whose lease expired after its last
    * allowed attempt (the worker crashed, hung or never started it) is moved
-   * to `dead` instead of being re-run past the limit.
+   * to `dead` instead of being re-run past the limit. `maxAttemptsByKind`
+   * replaces that limit for the kinds it names.
    */
   claim(opts: {
     limit: number;
     leaseMs: number;
     maxAttempts?: number;
+    maxAttemptsByKind?: Readonly<Record<string, number>>;
   }): Promise<BackgroundJobRecord[]>;
   /**
    * running → succeeded; guarded so double-completion is a no-op. `attempts`
@@ -107,15 +111,19 @@ export interface JobStore {
   purgeOlderThan(cutoffIso: string): Promise<number>;
 }
 
+/** Longest wait between two attempts, unless the job's own policy says otherwise. */
+export const DEFAULT_MAX_BACKOFF_MS = 30_000;
+
 /** §27.4 retry brain shared by the in-memory engine and the durable store. */
 export function computeBackoffMs(
   baseMs: number,
   attempts: number,
-  random: () => number = Math.random
+  random: () => number = Math.random,
+  maxMs: number = DEFAULT_MAX_BACKOFF_MS
 ): number {
   if (baseMs <= 0) return 0;
   const exponential = baseMs * 2 ** Math.max(0, attempts - 1);
-  const capped = Math.min(exponential, 30_000);
+  const capped = Math.min(exponential, maxMs);
   // ±20% jitter so a poison batch does not retry in lockstep.
   return Math.round(capped * (0.8 + 0.4 * random()));
 }
@@ -132,13 +140,14 @@ export function decideFailure(params: {
   attempts: number;
   maxAttempts: number;
   backoffMs: number;
+  maxBackoffMs?: number;
 }): { nextStatus: 'queued' | 'failed' | 'dead'; delayMs: number } {
   if (params.disposition === 'permanent') return { nextStatus: 'failed', delayMs: 0 };
   if (params.disposition === 'dead') return { nextStatus: 'dead', delayMs: 0 };
   if (params.attempts >= params.maxAttempts) return { nextStatus: 'dead', delayMs: 0 };
   return {
     nextStatus: 'queued',
-    delayMs: computeBackoffMs(params.backoffMs, params.attempts),
+    delayMs: computeBackoffMs(params.backoffMs, params.attempts, Math.random, params.maxBackoffMs),
   };
 }
 
@@ -307,6 +316,7 @@ export class MemoryJobStore implements JobStore {
     limit: number;
     leaseMs: number;
     maxAttempts?: number;
+    maxAttemptsByKind?: Readonly<Record<string, number>>;
   }): Promise<BackgroundJobRecord[]> {
     const now = Date.now();
     const claimed: BackgroundJobRecord[] = [];
@@ -316,7 +326,8 @@ export class MemoryJobStore implements JobStore {
         job.status === 'running' &&
         job.lockExpiresAt !== null &&
         Date.parse(job.lockExpiresAt) < now;
-      if (leaseExpired && opts.maxAttempts !== undefined && job.attempts >= opts.maxAttempts) {
+      const maxAttempts = opts.maxAttemptsByKind?.[job.kind] ?? opts.maxAttempts;
+      if (leaseExpired && maxAttempts !== undefined && job.attempts >= maxAttempts) {
         job.status = 'dead';
         job.lockExpiresAt = null;
         job.lastError = leaseExpiredError(job.attempts);
@@ -370,6 +381,7 @@ export class MemoryJobStore implements JobStore {
       attempts: outcome.attempts,
       maxAttempts: outcome.maxAttempts,
       backoffMs: outcome.backoffMs,
+      maxBackoffMs: outcome.maxBackoffMs,
     });
     job.lastError = truncateError(outcome.error);
     job.lockExpiresAt = null;
@@ -517,9 +529,11 @@ export function createPgJobStore(query: PgQueryFn): JobStore {
       limit: number;
       leaseMs: number;
       maxAttempts?: number;
+      maxAttemptsByKind?: Readonly<Record<string, number>>;
     }): Promise<BackgroundJobRecord[]> {
       const maxAttempts = opts.maxAttempts ?? null;
-      if (maxAttempts !== null) {
+      const byKind = JSON.stringify(opts.maxAttemptsByKind ?? {});
+      if (maxAttempts !== null || opts.maxAttemptsByKind) {
         // Idempotent under concurrent workers: each row is moved once.
         await query(
           `UPDATE public.background_jobs
@@ -527,8 +541,9 @@ export function createPgJobStore(query: PgQueryFn): JobStore {
                last_error = 'lease expired after ' || attempts || ' attempts (worker crash, hang or lapse)',
                payload = payload - $2::text[]
            WHERE status = 'running' AND lock_expires_at IS NOT NULL
-             AND lock_expires_at < NOW() AND attempts >= $1::int`,
-          [maxAttempts, SECRET_PAYLOAD_KEYS]
+             AND lock_expires_at < NOW()
+             AND attempts >= COALESCE(($3::jsonb ->> kind)::int, $1::int)`,
+          [maxAttempts, SECRET_PAYLOAD_KEYS, byKind]
         );
       }
       const result = await query(
@@ -541,13 +556,13 @@ export function createPgJobStore(query: PgQueryFn): JobStore {
            SELECT id FROM public.background_jobs
            WHERE (status = 'queued' AND run_after <= NOW())
               OR (status = 'running' AND lock_expires_at IS NOT NULL AND lock_expires_at < NOW()
-                  AND ($3::int IS NULL OR attempts < $3::int))
+                  AND attempts < COALESCE(($4::jsonb ->> kind)::int, $3::int, attempts + 1))
            ORDER BY run_after
            LIMIT $1
            FOR UPDATE SKIP LOCKED
          )
          RETURNING *`,
-        [opts.limit, opts.leaseMs, maxAttempts]
+        [opts.limit, opts.leaseMs, maxAttempts, byKind]
       );
       return result.rows.map(mapRow);
     },
@@ -586,6 +601,7 @@ export function createPgJobStore(query: PgQueryFn): JobStore {
         attempts: outcome.attempts,
         maxAttempts: outcome.maxAttempts,
         backoffMs: outcome.backoffMs,
+        maxBackoffMs: outcome.maxBackoffMs,
       });
       const result = await query(
         `UPDATE public.background_jobs

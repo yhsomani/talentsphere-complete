@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { mayLeavePage } from '../hooks/useUnsavedChanges.js';
 
 export interface CommandItem {
   label: string;
@@ -15,6 +16,7 @@ interface CommandPaletteProps {
 /**
  * Go to a page by name (F-20): the search button in the bar, Ctrl+K or Cmd+K opens it,
  * typing filters, arrows move, Enter opens, Escape closes and gives focus back.
+ * Over another dialog the keys do nothing: that dialog is answered first.
  */
 export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onOpenChange, items }) => {
   const navigate = useNavigate();
@@ -38,7 +40,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onOpenChan
       if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'k') return;
       e.preventDefault();
       if (open) close();
-      else onOpenChange(true);
+      else if (!document.querySelector('[role="dialog"][aria-modal="true"]')) onOpenChange(true);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
@@ -62,6 +64,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onOpenChan
 
   const choose = (item: CommandItem | undefined) => {
     if (!item) return;
+    if (!mayLeavePage()) return close();
     onOpenChange(false);
     navigate(item.path);
   };

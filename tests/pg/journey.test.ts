@@ -189,6 +189,25 @@ describe('J-02 on PostgreSQL, across restarts', () => {
     expect(rows.rows).toHaveLength(1);
   });
 
+  it('keeps the private reason for a rejection, and never shows it to the candidate', async () => {
+    const candidate = await register('declined', 'candidate');
+    const jobId = await publishedJob();
+    const applied = await call('POST', `/api/v1/jobs/${jobId}/apply`, candidate, {});
+    const id = applied.body.application.id as string;
+    const rejected = await call('POST', `/api/v1/applications/${id}/transition`, recruiter, {
+      applicationId: id,
+      targetState: 'rejected',
+      reason: 'PRIVATE-REASON',
+    });
+    expect(rejected.status).toBe(200);
+    await restart();
+    const forTeam = await call('GET', `/api/v1/applications/${id}`, recruiter);
+    expect(forTeam.body.application.rejectionReason).toBe('PRIVATE-REASON');
+    const own = await call('GET', `/api/v1/applications/${id}`, await login('declined'));
+    expect(own.body.application).toMatchObject({ id, status: 'rejected' });
+    expect(JSON.stringify(own.body)).not.toContain('PRIVATE-REASON');
+  });
+
   it('refuses an application once the job is paused, before and after a restart', async () => {
     const token = await register('late', 'candidate');
     const jobId = await publishedJob();

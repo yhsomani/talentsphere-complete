@@ -86,6 +86,9 @@ const currentApplication = (applications: Application[], jobId: string): Applica
 /** Your own details that load beside the job, by the name a failure gives them. */
 type Panel = 'whether you have applied' | 'your evidence' | 'how your skills match';
 
+/** The server refuses these with an application. */
+const cannotAttach = (item: EvidenceItem) => item.status === 'revoked' || item.status === 'expired';
+
 /** "a", "a and b", "a, b and c". */
 const listOf = (items: string[]) =>
   items.length < 2 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
@@ -109,6 +112,7 @@ export const JobDetailPage: React.FC = () => {
   const [sentFor, setSentFor] = useState<string | null>(null);
   const [draftLoad, setDraftLoad] = useState<DraftLoad>({ jobId: id, status: 'loading' });
   const [attached, setAttached] = useState<string[]>([]);
+  const [takenOut, setTakenOut] = useState<string[]>([]);
   const [coverLetter, setCoverLetter] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [applyError, setApplyError] = useState<string | null>(null);
@@ -257,6 +261,11 @@ export const JobDetailPage: React.FC = () => {
   // write when it overlaps the save already in flight.
   const draftSaving = useRef(false);
   const draftPending = useRef<{ jobId: string; body: string } | null>(null);
+  // Evidence that cannot be sent stays in the list when the draft already holds
+  // it, so that it can be taken out, and does not vanish under the person's hands.
+  const offeredEvidence = evidence.filter(
+    (item) => !cannotAttach(item) || attached.includes(item.id) || takenOut.includes(item.id)
+  );
   const draftBody = () => ({
     jobId: id,
     body: JSON.stringify({ coverLetter, attachedEvidenceIds: attached }),
@@ -517,23 +526,28 @@ export const JobDetailPage: React.FC = () => {
           readOnly={draftState === 'loading'}
           data-testid="apply-cover-letter"
         />
-        {evidence.length > 0 && (
+        {offeredEvidence.length > 0 && (
           <fieldset className="field">
             <legend className="field__label">
               Attach evidence <span className="field__optional">(optional)</span>
             </legend>
-            {evidence.map((item) => (
+            {offeredEvidence.map((item) => (
               <Check
                 key={item.id}
                 checked={attached.includes(item.id)}
                 disabled={draftState === 'loading'}
                 onChange={(e) => {
                   draftEdited.current = true;
+                  if (cannotAttach(item)) setTakenOut((ids) => [...ids, item.id]);
                   setAttached((current) =>
                     e.target.checked ? [...current, item.id] : current.filter((x) => x !== item.id)
                   );
                 }}
-                label={item.title}
+                label={
+                  cannotAttach(item)
+                    ? `${item.title} (${item.status}: it cannot be sent)`
+                    : item.title
+                }
               />
             ))}
           </fieldset>

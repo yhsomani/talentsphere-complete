@@ -68,6 +68,19 @@ describe('Job Marketplace & ATS Domain Model (F-04, F-05, F-06, BR-01..41)', () 
       }).toThrowError(/Recruiters may only post jobs for their assigned organization/);
     });
 
+    it('needs a location of two characters, not counting spaces around it (AC-F05-6)', () => {
+      const withLocation = (location: string) =>
+        createJobPosting({
+          orgId,
+          title: 'Platform Engineer',
+          description: 'Runs the platform.',
+          location,
+          actor: recruiterActor,
+        });
+      expect(() => withLocation(' X ')).toThrowError(/at least 2 characters/);
+      expect(withLocation(' NY ').location).toBe('NY');
+    });
+
     it('transitions job status through valid lifecycle (BR-11)', () => {
       const job = createJobPosting({
         orgId,

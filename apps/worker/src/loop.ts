@@ -41,6 +41,7 @@ export function createStopSignal(): StopSignal {
 export interface RunLoopOptions {
   store: JobStore;
   handlers: Map<string, ClaimHandler>;
+  maxAttemptsByKind?: ClaimCycleOptions['maxAttemptsByKind'];
   heartbeat: () => Promise<void>;
   signal: StopSignal;
   onError?: (err: unknown) => void;
@@ -57,6 +58,7 @@ export interface RunLoopOptions {
 export async function runLoop({
   store,
   handlers,
+  maxAttemptsByKind,
   heartbeat,
   signal,
   onError = () => undefined,
@@ -71,7 +73,7 @@ export async function runLoop({
         await heartbeat();
         lastHeartbeatAt = Date.now();
       }
-      const result = await runCycle({ store, handlers });
+      const result = await runCycle({ store, handlers, maxAttemptsByKind });
       if (result.claimed === 0) {
         await signal.sleep(1000);
       }

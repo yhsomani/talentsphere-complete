@@ -151,8 +151,9 @@ export function traverseSkillGraph(
     if (rel.targetSkillId === rootSkill.id && rel.relationshipType === 'prerequisite_of') {
       const skill = allSkills.get(rel.sourceSkillId);
       if (skill) prerequisites.push(skill);
-    } else if (rel.sourceSkillId === rootSkill.id && rel.relationshipType === 'subskill_of') {
-      const skill = allSkills.get(rel.targetSkillId);
+    } else if (rel.targetSkillId === rootSkill.id && rel.relationshipType === 'subskill_of') {
+      // "source is a sub-skill of target", so the root's sub-skills point at it.
+      const skill = allSkills.get(rel.sourceSkillId);
       if (skill) subskills.push(skill);
     } else if (
       (rel.sourceSkillId === rootSkill.id || rel.targetSkillId === rootSkill.id) &&

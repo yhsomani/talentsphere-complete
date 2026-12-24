@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { ApiError, apiJson, errorMessage } from '../lib/api.js';
@@ -66,12 +66,16 @@ const JOB_ACTIONS: ReadonlyArray<{ to: string; label: string }> = [
 
 export const HiringJobPage: React.FC = () => {
   const { id = '' } = useParams();
-  const { memberships } = useSession();
+  const { memberships, user } = useSession();
   const [job, setJob] = useState<Job | null>(null);
   const [applicants, setApplicants] = useState<Applicant[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   // A missing job, or one that belongs to another company, will not appear on a second try.
   const [errorFinal, setErrorFinal] = useState(false);
+  // Reviewing applicants does not include changing the job (ADR-032). True while
+  // it is not known, because the server decides.
+  const [managesJobs, setManagesJobs] = useState(true);
+  const mayManageJob = managesJobs || Boolean(user?.roles.includes('platform_admin'));
   // The company of a job whose applicants this account may not read.
   const [refusedOrg, setRefusedOrg] = useState<string | null>(null);
   const [filter, setFilter] = useState('active');
@@ -99,23 +103,39 @@ export const HiringJobPage: React.FC = () => {
     'Review and move applicants through your hiring pipeline.'
   );
 
+  // Only the latest load may be shown: an older reply would undo a newer change.
+  const loadsStarted = useRef(0);
+
   // `quiet`: after a change the page stays when only the refresh fails.
   const load = useCallback(
     async (quiet = false) => {
+      const started = ++loadsStarted.current;
+      const isLatest = () => started === loadsStarted.current;
       try {
-        const [jobRes, appsRes] = await Promise.all([
+        const [jobRes, appsRes, mine] = await Promise.all([
           apiJson<{ job: Job }>(`/api/v1/jobs/${encodeURIComponent(id)}`),
           apiJson<{ applications: Applicant[] }>(
             `/api/v1/jobs/${encodeURIComponent(id)}/applications`
           ),
+          quiet
+            ? null
+            : apiJson<{ organizations: { id: string; permissions?: string[] }[] }>(
+                '/api/v1/organizations/mine'
+              ).catch(() => null),
         ]);
+        const now = { job: jobRes.job, applicants: appsRes.applications };
+        if (mine) {
+          const org = mine.organizations.find((o) => o.id === jobRes.job.orgId);
+          setManagesJobs(org?.permissions?.includes('manage_jobs') ?? false);
+        }
+        if (!isLatest()) return now;
         setJob(jobRes.job);
         setApplicants(appsRes.applications);
         setError(null);
         setErrorFinal(false);
-        return { job: jobRes.job, applicants: appsRes.applications };
+        return now;
       } catch (err) {
-        if (quiet) return null;
+        if (quiet || !isLatest()) return null;
         const final = err instanceof ApiError && (err.status === 403 || err.status === 404);
         setErrorFinal(final);
         setError(
@@ -292,7 +312,9 @@ export const HiringJobPage: React.FC = () => {
 
   const current = FILTERS.find((f) => f.key === filter) ?? FILTERS[0];
   const shown = applicants.filter((a) => current.statuses.includes(a.status));
-  const jobActions = JOB_ACTIONS.filter((a) => JOB_TRANSITIONS[job.status]?.includes(a.to));
+  const jobActions = JOB_ACTIONS.filter(
+    (a) => mayManageJob && JOB_TRANSITIONS[job.status]?.includes(a.to)
+  );
   const rejectBusy = rejecting !== null && isPending(`app:${rejecting.id}`);
   const confirmBusy = confirming !== null && isPending(`app:${confirming.applicant.id}`);
   const pageError =

@@ -7,10 +7,11 @@ import {
   LOG_REDACT_PATHS,
   type JobStore,
 } from '@talentsphere/domain';
-import { PermanentJobError, WORKER_STOP_DEADLINE_MS, type ClaimHandler } from './claim.js';
+import { WORKER_STOP_DEADLINE_MS, type ClaimHandler } from './claim.js';
 import { createStopSignal, runLoop } from './loop.js';
 import { loadEmailConfig, emailConfigProblems } from './email/config.js';
 import { createEmailService } from './email/service.js';
+import { EMAIL_MAX_ATTEMPTS_BY_KIND, failedSend } from './email/retry.js';
 import { renderTemplate } from './email/templates.js';
 import { EmailError, type EmailTemplateId } from './email/types.js';
 
@@ -95,8 +96,7 @@ const deliverEmail = (
     } catch (err) {
       if (err instanceof EmailError) {
         logger.warn({ jobId: record.id, templateId, code: err.code }, 'email send failed');
-        if (!err.retryable) throw new PermanentJobError(err.message);
-        throw new Error(err.message);
+        throw failedSend(templateId, err);
       }
       throw err;
     }
@@ -218,6 +218,7 @@ async function runWorker(): Promise<void> {
   await runLoop({
     store,
     handlers: claimHandlers,
+    maxAttemptsByKind: EMAIL_MAX_ATTEMPTS_BY_KIND,
     heartbeat,
     signal,
     onError: (err) => logger.error({ err }, 'claim cycle failed; retrying in 5s'),

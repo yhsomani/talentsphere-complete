@@ -10,7 +10,7 @@ This file owns the test strategy, what each suite proves, which tests cover the 
 
 It describes that commit only. It says nothing about staging, real email, a restore, or a person using a screen reader. The "expected failure" is one test marked `it.fails` that recorded a known limit (the order of a person's evidence list); the list was corrected on 2026-12-23 and the test now runs as a normal one.
 
-**Files today (2026-12-23):** 105 unit, 88 integration, 9 security, 37 PostgreSQL and 88 browser spec files. 32 of the 88 browser specs open no page: they call the API only.
+**Files today (2026-12-23):** 107 unit, 100 integration, 9 security, 39 PostgreSQL and 92 browser spec files. 32 of the 92 browser specs open no page: they call the API only.
 
 **What each suite runs on.** Unit, integration and security tests use in-memory storage. `tests/pg` uses real PostgreSQL. The browser suite runs the API with in-memory storage, parked features switched on, rate limits raised to 100,000 and simulated billing (`scripts/start-e2e-api.mjs`). So a green browser run does **not** prove that data survives a restart, that parked features are hidden, or that production limits work. No test drives a browser against PostgreSQL; [launch item 13](OPERATIONS.md#launch-list) is that check, by hand, on staging.
 
@@ -187,7 +187,7 @@ Names are files in `tests/unit`, `tests/integration`, `tests/security`, `tests/p
 | F-13 Résumé and files | resumes-domain, files-domain, contract-partial-updates | resumes, files, route-trust-flags, erasure-file-failure | api-security, deploy-uploads | resumes, files | portfolio-resumes, resume-edit |
 | F-14 Notifications | notifications-domain | notifications, core-notifications | private-data-rls (checks SQL text) | notifications, private-data-rls | notifications |
 | F-15 Settings, export, deletion | settings-domain, settings-contract, web-settings-controls | settings, data-export-coverage, erasure-resume, erasure-ephemeral, privacy-sweep, security-fixes | core-authz (password change, restricted account) | erasure-completeness, erasure-concurrency, privacy-sweep | settings-page, account-deletion |
-| F-17 Admin | admin-domain, feature-flag-store | admin, maintenance-mode | route-authz-sweep (role checks), api-security | admin-audit, feature-flags | gamification-billing-admin-search (the admin case is API only); the `/admin` screen is opened by accessibility-public, route-smoke, durability-sweep and hostile-user. **No browser test performs an admin action.** |
+| F-17 Admin | admin-domain, feature-flag-store | admin, maintenance-mode | route-authz-sweep (role checks), api-security | admin-audit, feature-flags | moderation-screens (two admins lift a ban on `/admin`); gamification-billing-admin-search (API). **No browser test suspends an account or changes a role on that page.** |
 | F-21 Error handling and resilience | web-api-json, web-idempotency, web-durability | api-server, malformed-input-sweep, maintenance-mode | api-security (no stack traces) | writer-lease, malformed-path-ids | mutation-feedback, session-resilience, offline-shell, not-found, login-failures, signup-failures, reference-failures |
 | F-24 Moderation | moderation-domain, web-moderation | moderation, moderation-concurrency, moderation-messages-appeals, security-fixes | route-authz-sweep | moderation | moderation-screens; moderation (API) |
 | F-25 Job detail | skill-signals-domain | job-match | core-authz (unpublished jobs hidden) | core-persistence | job-match, fix-candidate, journey-apply-to-hire |
@@ -198,7 +198,7 @@ Names are files in `tests/unit`, `tests/integration`, `tests/security`, `tests/p
 | F-94 Work history and references | work-history-graph-domain | work-history-graph, work-history-removal, email-budget-race, email-delivery-gate, security-fixes | core-authz (wrong codes are counted) | work-history-removal, core-persistence, concurrency | core-loop, reference-failures, work-history-removal, record-chart; work-history-graph (API) |
 | F-96 Evidence | evidence-skills-domain | evidence-skills, evidence-visibility | **sweeps only** | core-persistence | credentials; evidence-skills (API) |
 
-**Criteria with no test of their own** (found on 2026-12-22 by reading the code and the test bodies). The behaviour is in the code; a test should assert it: AC-F01-7, AC-F02-4, AC-F03-2, AC-F03-5, AC-F04-6, AC-F04-7, AC-F05-6, AC-F12-3, AC-F14-6, AC-F15-7, AC-F17-6, AC-F25-1, AC-F36-5, AC-F56-2, AC-F60-4, AC-F94-7, and `/messages` and `/messages/:id` in AC-F21-2. The criteria are in [FEATURE_REGISTRY](../registries/FEATURE_REGISTRY.md#first-release-acceptance-criteria-21-features).
+**Criteria with no test of their own** (found on 2026-12-22 by reading the code and the test bodies). The behaviour is in the code; a test should assert it: AC-F01-7, AC-F02-4, AC-F03-2, AC-F03-5, AC-F04-6, AC-F04-7, AC-F12-3, AC-F15-7 (on the page), AC-F25-1, AC-F56-2, AC-F60-4, and `/messages` and `/messages/:id` in AC-F21-2. The criteria are in [FEATURE_REGISTRY](../registries/FEATURE_REGISTRY.md#first-release-acceptance-criteria-21-features).
 
 ## 6. Assessment Security Tests
 

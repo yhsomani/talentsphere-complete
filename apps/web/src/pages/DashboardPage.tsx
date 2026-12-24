@@ -481,7 +481,7 @@ const RecruiterDashboard: React.FC = () => {
               count('submitted') > 0
                 ? {
                     title: `${count('submitted')} waiting for a first review`,
-                    detail: 'Nobody on your team has opened these applications yet.',
+                    detail: 'Your team has not started a review of these applications yet.',
                     to: '/hiring',
                     action: 'Review applicants',
                   }

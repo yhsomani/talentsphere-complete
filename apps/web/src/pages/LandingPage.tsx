@@ -130,7 +130,7 @@ export const LandingPage: React.FC = () => {
           <p>
             That you can receive mail at the employer’s domain, by sending a code you have to enter.
             And that a person you name confirms your title and dates, from a private link only they
-            receive. Personal webmail and disposable addresses do not count.
+            receive. A personal webmail or disposable address does not count as a work email.
           </p>
         </div>
         <div>

@@ -1,7 +1,8 @@
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 import { FastifyInstance } from 'fastify';
 import crypto from 'node:crypto';
 import { buildApp } from '../../apps/api/src/server.js';
+import { MemoryCoreStore } from '../../apps/api/src/storage/core-store.js';
 
 describe('Direct Messaging Integration (F-10, WF-10)', () => {
   let app: FastifyInstance;
@@ -301,5 +302,32 @@ describe('Direct Messaging Integration (F-10, WF-10)', () => {
     expect(await unreadFor(bobToken)).toBe(0);
     // Bob reading moves only Bob's position.
     expect(await unreadFor(aliceToken)).toBe(aliceBefore);
+  });
+
+  it.each([
+    ['opening the conversation', 'GET', ''],
+    ['marking it as read', 'POST', '/read'],
+  ] as const)('%s leaves a message that is still being stored unread', async (_w, method, path) => {
+    const call = (as: string, verb: 'GET' | 'POST', url: string, payload?: object) =>
+      app.inject({ method: verb, url, headers: { authorization: `Bearer ${as}` }, payload });
+    const { threads } = (await call(bobToken, 'GET', '/api/v1/threads')).json();
+    const url = `/api/v1/threads/${threads[0].id}`;
+    await call(aliceToken, 'POST', `${url}/messages`, { content: 'Seen before it was opened' });
+
+    // The next message is stored slowly, as on a database.
+    let stored = () => {};
+    const commit = vi
+      .spyOn(MemoryCoreStore.prototype, 'commit')
+      .mockImplementationOnce(() => new Promise<void>((resolve) => (stored = resolve)));
+    const sending = call(aliceToken, 'POST', `${url}/messages`, { content: 'Not seen yet' });
+    await vi.waitFor(() => expect(commit).toHaveBeenCalled());
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    expect((await call(bobToken, method, `${url}${path}`)).statusCode).toBe(200);
+    stored();
+    expect((await sending).statusCode).toBe(201);
+    commit.mockRestore();
+
+    const after = (await call(bobToken, 'GET', '/api/v1/threads')).json();
+    expect(after.threads[0].unreadCount).toBe(1);
   });
 });

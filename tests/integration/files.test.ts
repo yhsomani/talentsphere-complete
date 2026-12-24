@@ -118,7 +118,7 @@ describe('File uploads (ADR-020)', () => {
     expect(JSON.parse(badQuery.body).error.message).toContain('failed schema validation');
   });
 
-  it('reads the file only through a signed link that expires', async () => {
+  it('reads the file only through a signed link that nobody has changed', async () => {
     const link = await app.inject({
       method: 'GET',
       url: `/api/v1/files/${fileId}/url`,
@@ -141,11 +141,11 @@ describe('File uploads (ADR-020)', () => {
     expect(JSON.parse(forgedRes.body).error.code).toBe('FORBIDDEN');
     expect(JSON.parse(forgedRes.body).error.message).toContain('not valid or has expired');
 
-    const expired = url.replace(/expires=\d+/, 'expires=1000');
-    const expiredRes = await app.inject({ method: 'GET', url: expired });
-    expect(expiredRes.statusCode).toBe(403);
-    expect(JSON.parse(expiredRes.body).error.code).toBe('FORBIDDEN');
-    expect(JSON.parse(expiredRes.body).error.message).toContain('not valid or has expired');
+    const altered = url.replace(/expires=\d+/, 'expires=1000');
+    const alteredRes = await app.inject({ method: 'GET', url: altered });
+    expect(alteredRes.statusCode).toBe(403);
+    expect(JSON.parse(alteredRes.body).error.code).toBe('FORBIDDEN');
+    expect(JSON.parse(alteredRes.body).error.message).toContain('not valid or has expired');
   });
 
   it('downloads a file whose name is not in Latin letters, under that name', async () => {

@@ -850,8 +850,9 @@ export const EvidencePage: React.FC = () => {
           <details className="more">
             <summary>How the score is worked out</summary>
             <p className="prose">
-              A confirmed work email adds 40 points. A manager&apos;s reference adds 30, or 20 from
-              a peer. A second reference adds 15, and strong ratings add 10.
+              A confirmed work email adds 40 points. A reference adds 30 from a manager, 20 from a
+              peer and 15 from anyone else; only the highest of these counts. A second person&apos;s
+              reference adds 15, and strong ratings add 10.
             </p>
           </details>
         )}
