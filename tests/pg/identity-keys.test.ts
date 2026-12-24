@@ -1,8 +1,8 @@
 /**
  * Migration 00069 (ADR-055) on real PostgreSQL: account columns point at real
  * accounts (GAP-022), an organization with jobs cannot be deleted (GAP-027),
- * and the course and skill-freshness policies recognise the person behind a
- * profile (GAP-214, GAP-023). Requires TEST_DATABASE_URL.
+ * and the course and skill-freshness tables are closed to direct client access
+ * except for what is public (GAP-214, GAP-023). Requires TEST_DATABASE_URL.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { execFileSync } from 'node:child_process';
@@ -18,7 +18,7 @@ const dbName = `ts_pgkeys_${crypto.randomBytes(4).toString('hex')}`;
 const withDb = (url: string, name: string) => url.replace(/\/[^/?]*(\?|$)/, `/${name}$1`);
 const databaseUrl = withDb(baseUrl, dbName);
 const MIGRATION = fs.readFileSync(
-  'supabase/migrations/00069_identity_keys_and_profile_owned_rls.sql',
+  'supabase/migrations/00069_identity_keys_and_company_jobs.sql',
   'utf8'
 );
 
@@ -67,7 +67,7 @@ const PRIVATE_TABLES = [
   'lessons',
 ];
 
-describe('Identity keys and profile-owned policies (migration 00069)', () => {
+describe('Identity keys, company jobs and client rules (migration 00069)', () => {
   beforeAll(async () => {
     const admin = new pg.Client({ connectionString: withDb(baseUrl, 'postgres') });
     await admin.connect();
@@ -182,24 +182,27 @@ describe('Identity keys and profile-owned policies (migration 00069)', () => {
     expect(gone.rowCount).toBe(1);
   });
 
-  it('shows a learner their own rows and a stranger none (GAP-214, GAP-023)', async () => {
-    for (const table of PRIVATE_TABLES) {
-      const count = async (who: { user: string }) =>
-        (await asUser(who.user, (c) => c.query(`SELECT 1 FROM public.${table}`))).rowCount;
-      expect(await count(learner), `${table}, learner`).toBe(1);
-      expect(await count(stranger), `${table}, stranger`).toBe(0);
-    }
+  it('keeps no client rule that compares an account id with a profile id (GAP-214, GAP-023)', async () => {
+    const { rows } = await pool.query(
+      `SELECT tablename, policyname FROM pg_policies
+       WHERE schemaname = 'public' AND tablename = ANY($1)
+         AND concat(qual, with_check) LIKE '%auth.%'`,
+      [[...PRIVATE_TABLES, 'courses', 'course_modules']]
+    );
+    expect(rows).toEqual([]);
   });
 
-  it('shows an instructor their draft course and who is enrolled', async () => {
-    const seen = (who: { user: string }) =>
-      asUser(who.user, async (c) => ({
-        courses: (await c.query('SELECT 1 FROM public.courses')).rowCount,
-        enrollments: (await c.query('SELECT 1 FROM public.course_enrollments')).rowCount,
-        lessons: (await c.query('SELECT 1 FROM public.lessons')).rowCount,
-      }));
-    expect(await seen(teacher)).toEqual({ courses: 2, enrollments: 1, lessons: 1 });
-    expect(await seen(stranger)).toEqual({ courses: 1, enrollments: 0, lessons: 0 });
+  it('shows the public course and no private row to anybody who connects directly', async () => {
+    for (const who of [learner, teacher, stranger]) {
+      await asUser(who.user, async (c) => {
+        for (const table of PRIVATE_TABLES) {
+          expect((await c.query(`SELECT 1 FROM public.${table}`)).rowCount, table).toBe(0);
+        }
+        const courses = await c.query('SELECT id FROM public.courses');
+        expect(courses.rows).toEqual([{ id: course }]);
+        expect((await c.query('SELECT 1 FROM public.course_modules')).rowCount).toBe(1);
+      });
+    }
   });
 
   it('lets nobody write these tables directly', async () => {

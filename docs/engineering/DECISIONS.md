@@ -757,17 +757,17 @@ On 2026-11-26 the owner delegated every open decision in this repository to Clau
 
 ### ADR-055 — Identity keys, companies with jobs, and direct database access
 
-- **Status:** ACCEPTED 2026-12-24 by the owner, who approved one migration for GAP-022, GAP-027 and GAP-214 and asked for all four gaps to be fixed. Built in migration `00069_identity_keys_and_profile_owned_rls.sql`.
+- **Status:** ACCEPTED 2026-12-24 by the owner, who approved one migration for GAP-022, GAP-027 and GAP-214 and asked for all four gaps to be fixed. Built in migration `00069_identity_keys_and_company_jobs.sql`.
 - **Context:** The database did not check that a profile or a membership belongs to an account. Deleting a company would have deleted candidates' applications. Some access rules compared an account id with a profile id and so matched nobody. None of this harmed a user: no route deletes a company or an account row, and the API does not use the access rules.
 
 | # | Decision | What it does not do |
 | --- | --- | --- |
 | 1 | `profiles.user_id`, `org_memberships.user_id` and `evidence.verified_by` must point at an account, and an account that something points at cannot be deleted. Erasure keeps the row and empties it, so it is not affected | `job_applications.referral_id` gets no key: referrals are parked and kept in memory |
 | 2 | A company that has jobs cannot be deleted. Its jobs can be closed | It adds no screen or route to close a company |
-| 3 | The read rules of the course and skill-freshness tables find the person through their profile | It opens nothing: on the launch database the client roles have no rights on these tables |
-| 4 | The write rules of these tables are removed and not corrected. A corrected rule would let a person set the freshness of their own skills, enrol themselves or mark lessons as done | The API writes as before |
-| 5 | Columns named `user_id` that hold a profile id keep their name (GAP-023) | The guide to them is DATABASE.md, Identity keys |
+| 3 | The client access rules of the course and skill-freshness tables that compared the wrong ids are removed. Newer tables have none either. Published courses, their modules and free preview lessons stay readable | It takes nothing from anybody: the rules matched nobody, and the API does not use them |
+| 4 | Columns named `user_id` that hold a profile id keep their name (GAP-023) | The guide to them is DATABASE.md, Identity keys |
 
+- **Rejected for point 3:** correcting the rules with a join through `profiles.user_id`, as 00047 did for messages. It would add a dependency on Supabase Auth, which `scripts/check-new-hosted-migrations.mjs` refuses in new migrations, and a corrected write rule would let a person set the freshness of their own skills, enrol themselves or mark lessons as done.
 - **Rollback:** no data changes. A later migration can drop the three keys and the index, and restore the earlier `jobs_org_id_fkey` and policies. The code before this change works with the new schema.
 
 ## ADR review (2026-11-30)

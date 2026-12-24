@@ -1129,6 +1129,26 @@ describe('Job-alert uniqueness and cascade indexes (migration 00068, GAP-028)', 
   });
 });
 
+describe('Identity keys and company jobs (migration 00069, ADR-055)', () => {
+  // What it does is tested on PostgreSQL in tests/pg/identity-keys.test.ts.
+  const sql = fs.readFileSync(
+    path.resolve('supabase/migrations/00069_identity_keys_and_company_jobs.sql'),
+    'utf8'
+  );
+
+  it('adds four keys that refuse a delete, and changes no row', () => {
+    expect(sql.match(/FOREIGN KEY \(\w+\) REFERENCES public\.\w+\(id\) ON DELETE \w+/g)).toEqual([
+      'FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE RESTRICT',
+      'FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE RESTRICT',
+      'FOREIGN KEY (verified_by) REFERENCES public.users(id) ON DELETE RESTRICT',
+      'FOREIGN KEY (org_id) REFERENCES public.organizations(id) ON DELETE RESTRICT',
+    ]);
+    expect(sql).not.toMatch(
+      /DELETE FROM|TRUNCATE|UPDATE public|INSERT INTO|DROP TABLE|DROP COLUMN/i
+    );
+  });
+});
+
 describe('Notification types: database and domain agree (migration 00044)', () => {
   it('the CHECK constraint lists exactly the domain NotificationType values', async () => {
     const { NOTIFICATION_TYPES } = await import('../../packages/domain/src/notifications.js');
