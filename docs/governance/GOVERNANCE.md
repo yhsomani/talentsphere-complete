@@ -147,7 +147,7 @@ Decided on 2026-12-23 under the authority the owner gave the documentation work 
 | Finished gaps, tasks and settled conflicts live in one history file | They hid the open work |
 | PRD §8 is the only product roadmap | There were eight |
 | FEATURE_REGISTRY owns feature identity, status and criteria; BUSINESS_RULE_REGISTRY owns rule text (closes C-9 and C-20) | SSOT held a second copy of both, with differences |
-| The migrated schema (118 tables) and the 10 roles of `Role` in `packages/domain/src/core.ts` are what exists. The 50-table and 24-role models in SSOT are long-term ideas, not a plan (closes C-17 and C-21) | Nothing in the first release needs more |
+| The migrated schema (119 tables) and the 10 roles of `Role` in `packages/domain/src/core.ts` are what exists. The 50-table and 24-role models in SSOT are long-term ideas, not a plan (closes C-17 and C-21) | Nothing in the first release needs more |
 | Outside SSOT a bare `GAP-nnn` is the register's (closes C-23) | It is how every document already cites them |
 | Documents keep their paths; no numbered folders | Applied migrations and base-branch workflows name the paths |
 | SSOT keeps only what it alone holds: intent, principles, limits, users and permissions, 46 feature contracts, workflows, AI and assessment rules, and open questions. Features, journeys, rules, early decisions and early gaps are read in their own documents. No number or count changed, so the register rule of SSOT §24.8.3 is kept | It held second copies that had drifted, and targets that later decisions replaced. It fell from 62,001 words to about 25,600 |

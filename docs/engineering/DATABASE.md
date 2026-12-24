@@ -22,7 +22,7 @@ pooling cannot be assumed compatible with this session-scoped lease.
 | Store | Persisted records / relationship | Read/write behavior |
 | --- | --- | --- |
 | [core-store.ts](../../apps/api/src/storage/core-store.ts) | `users` → `profiles`; organizations → `org_memberships`; jobs → `job_skills`; applications → `application_evidence`; evidence → `evidence_skills`, `skill_signals`; `import_batches` (00065, TS-08); work histories → references/email challenges; threads → participants/messages; notifications/preferences; `revoked_sessions` | Boot-hydrated Maps; `persist` commits operations then updates read model |
-| [account-store.ts](../../apps/api/src/storage/account-store.ts) | `user_settings`, `data_export_requests`, keyed by account | SQL-backed settings/export history; BYO credentials encrypted with separate AES-GCM key |
+| [account-store.ts](../../apps/api/src/storage/account-store.ts) | `user_settings`, `data_export_requests`, keyed by account | SQL-backed settings/export history. `byo_ai_key` is no longer written or read, and the hourly sweep empties it (ADR-056) |
 | [erasure-store.ts](../../apps/api/src/storage/erasure-store.ts) | `data_erasure_requests`, account relationship | Request/status/cancel/complete; account-row locking serializes requests |
 | [saved-search-store.ts](../../apps/api/src/storage/saved-search-store.ts) | `saved_searches` owned by user | Owner-scoped CRUD |
 | [job-alert-store.ts](../../apps/api/src/storage/job-alert-store.ts) | `job_alerts` joins user, saved search and job | Alerts from one publish are inserted in one statement; an alert whose saved search was deleted meanwhile is skipped. Owner-scoped list and mark-read; erasure deletes the owner's rows |
@@ -42,6 +42,7 @@ pooling cannot be assumed compatible with this session-scoped lease.
 | [skill-freshness-store.ts](../../apps/api/src/storage/skill-freshness-store.ts) | `skill_freshness` (00025), one row per candidate profile and skill | Write-through (ADR-040); upsert on the unique pair. Erasure deletes the candidate's rows and their `skill_freshness_history` |
 | [skill-relationship-store.ts](../../apps/api/src/storage/skill-relationship-store.ts) | `skill_relationships` (00002) between canonical skills | Write-through insert (ADR-040); a duplicate source, target and kind is refused in the domain before the unique key is reached |
 | [admin-audit-store.ts](../../apps/api/src/storage/admin-audit-store.ts) | `admin_audit_logs` | Append and filtered list; distinct from observability's in-memory sink. Admin actions, account-security changes (ADR-037) and every application move (ADR-038) are rows here, the last two written inside the core transaction |
+| [sign-in-event-store.ts](../../apps/api/src/storage/sign-in-event-store.ts) | `sign_in_events` (00070), account relationship when the email has one | Insert, a person's own entries for their export, and deletes for retention and erasure (ADR-056) |
 | [feature-flag-store.ts](../../apps/api/src/storage/feature-flag-store.ts) | `feature_flags` | SQL list/get/upsert; maintenance mode is the flag `SYSTEM_MAINTENANCE` |
 | [billing-store.ts](../../apps/api/src/storage/billing-store.ts) | `subscriptions`, `invoices`, `entitlements`, `billing_events`, `stripe_customers` | Transactional state/event writes and customer ownership mapping |
 | [background-jobs.ts](../../packages/domain/src/background-jobs.ts) | `background_jobs` | Injected query boundary; enqueue, leased claim, completion/failure, cancellation and retention |
@@ -248,7 +249,7 @@ module keeps its state in process memory or the table has no consumer (GAP-030):
 | No consumer | `audit_logs` (superseded by `admin_audit_logs`, 00050), `platform_config` |
 
 Every table has RLS enabled and none forces it, so the API's owner connection
-bypasses RLS. 19 tables have RLS with no policy (deny-all to client roles), including
+bypasses RLS. 24 tables have RLS with no policy (deny-all to client roles), including
 `files`, `import_batches`, `career_goals`, `skill_signals`, `password_reset_tokens`,
 `organizations` and `org_memberships`.
 
@@ -258,22 +259,19 @@ Passwords use salted, versioned PBKDF2 hashes. Work-email codes and reference
 bearer tokens are stored as SHA-256 hashes; pending email jobs necessarily carry
 delivery payloads. When a job finishes, only the one-time codes and tokens are
 removed from it; the address and names stay until the job is purged. Development outbox
-logs contain delivery text. Treat these logs as sensitive. BYO-key encryption
-uses `BYO_AI_KEY_ENCRYPTION_KEY`, not the session signing secret; rotating it needs
-re-encryption of existing ciphertext.
+logs contain delivery text. Treat these logs as sensitive.
 
 Erasure request history is durable. A request starts a 14-day cancel window
 (ADR-024). An hourly sweep inside the API process carries out requests whose window
-has ended, or whose earlier run was interrupted, and purges expired reset records
-and unconfirmed imports (ADR-044, `runDueErasures`, `runRetentionPurge`).
+has ended, or whose earlier run was interrupted, and deletes what is past
+its time, as listed below (ADR-044, ADR-056, `runDueErasures`, `runRetentionPurge`).
 `/settings/erasure/execute` is the person's own "erase now" call and is allowed
 before the window ends by design (ADR-024, GAP-012). Both paths share
 `eraseAccount`: billing/customer cleanup first, then one core anonymization
 transaction, then queued-email cancellation and additional store/Map cleanup.
 Each run writes a durable `processing` marker before any destructive step, and a
 closed account's session may resume an interrupted erasure (`erasure-store.ts`).
-Retained multi-party records require a retention/redaction policy. Full erasure,
-legal-hold behavior and recovery are not established by the core transaction.
+Full erasure of backups, legal-hold behavior and recovery are not established by the core transaction.
 Export compiles the available account data; it is not proof of an exhaustive
 archive of every ephemeral module.
 
@@ -289,17 +287,19 @@ archive of every ephemeral module.
 | One-time codes and tokens inside a job | Removed when the job finishes. Other payload fields, such as the address and names, stay until the 7-day purge | `SECRET_PAYLOAD_KEYS` |
 | Password-reset records | 24 hours after they expire | `PASSWORD_RESET_RETAIN_AFTER_EXPIRY_MS` |
 | Unconfirmed imports | 7 days | `IMPORT_REVIEW_DAYS` |
-| Text of a report whose writer erased their account | Until the case is decided, the 14 days to appeal have passed and no appeal is open | `runRetentionPurge`, `isReportCaseOver` |
+| Finished imports | 30 days after they were confirmed or undone. While a role from the import is on the profile, its id and the source stay (BR-279) | `FINISHED_IMPORT_DAYS`, `importMarker` |
+| Sign-in history | 90 days (BR-277) | `SIGN_IN_HISTORY_DAYS` |
+| `admin_audit_logs` | 2 years, except the last status an administrator set directly on each account (BR-278) | `AUDIT_LOG_YEARS`, `AdminAuditStore.purgeBefore` |
+| Words of a report or an appeal | 1 year after the case ended (BR-280). If the writer erased their account: until the case is decided, the 14 days to appeal have passed and no appeal is open (BR-273) | `isCaseTextExpired`, `isReportCaseOver` |
 | Revoked sessions | Until the session would have expired | `core-store.ts` |
-| Everything else | No limit: kept while the account exists | Owner decision open (GAP-026, R-09b) |
+| Everything else | No limit: kept while the account exists | Open: payment events and backups (GAP-026, R-09b) |
 
 **After an account is erased**
 
 | Result | Tables |
 | --- | --- |
-| Kept, reason recorded | `admin_audit_logs`, `course_certificates`, `data_erasure_requests`, `invoices` (BR-274), `job_applications` (open ones withdrawn, cover letter and evidence cleared), `moderation_reports` (the reporter's text is cleared later, see above), `profiles` (anonymised), `revoked_sessions` |
-| Kept, no decision recorded (GAP-233) | `certificate_revocations`, `courses`, `moderation_appeals` (including the reason the person wrote), `notification_preferences`, `org_memberships` |
-| Partly deleted (GAP-338) | `employment_references`: rows about the person go with their work history; rows they wrote for someone else while signed in keep the ratings and lose their name, email and notes; rows answered without signing in keep them |
+| Kept, reason recorded | `admin_audit_logs`, `certificate_revocations`, `course_certificates`, `courses`, `data_erasure_requests` (without the reason), `invoices` (BR-274), `job_applications` (open ones withdrawn; cover letter, evidence and rejection reason cleared), `moderation_reports` and `moderation_appeals` (the person's words are cleared later, see above), `profiles` (anonymised), `revoked_sessions` |
+| Partly deleted (GAP-338) | `employment_references`: rows about the person go with their work history; rows they wrote for someone else while signed in keep the ratings and lose their name, email and notes; rows answered without signing in keep them and are cleared by hand on request (accepted, ADR-056) |
 | Kept with the author anonymised | `interview_questions` |
 | Never written by the app | The tables under "Tables no production code uses" |
 | Deleted | All other tables that name a person |
@@ -311,7 +311,7 @@ and currency, auditable lifecycle, concurrency policy, and corrections preservin
 evidence lineage. The current evidence code mutates state; do not equate these
 requirements with an implemented append-only version/event system. The table plan and
 policy generator that SSOT once held (§14.4 to §14.6) were not built that way; the
-118 tables below are the model.
+119 tables below are the model.
 
 ## Local migrations and hosted Supabase
 
@@ -354,7 +354,7 @@ are extracted from `CREATE TABLE` statements; alterations/policies are not table
 creation, and presence does not establish applied state or runtime use. For column
 bounds, foreign keys and indexes, read the linked SQL rather than a duplicate DDL.
 
-69 numbered migrations; 118 distinct table names in 119 CREATE TABLE statements
+71 numbered migrations; 119 distinct table names in 120 CREATE TABLE statements
 (`feature_flags` is created in both 00001 and 00051 with `IF NOT EXISTS`, so the
 00051 definition and its defaults are ignored). No migration drops or renames a
 table. This is not a live schema count.
@@ -427,6 +427,8 @@ table. This is not a live schema count.
 | [00064_moderation_people_are_users.sql](../../supabase/migrations/00064_moderation_people_are_users.sql) | Re-points `moderation_reports.reporter_id`/`resolved_by` and `moderation_appeals.appellant_id`/`reviewed_by` from `profiles` to `users`, as the API writes and the 00017 RLS policies assume (as 00043 did for work history; TS-03) |
 | [00065_import_batches.sql](../../supabase/migrations/00065_import_batches.sql) | Creates `import_batches` (owner user, source, status `ready_for_review`/`applied`/`undone`, parsed entries as JSONB, review and undo windows; `owner_id` cascades); RLS enabled with no client policy; revokes `anon`/`authenticated`. The raw file is not stored (ADR-033, TS-08) |
 | [00066_career_goals.sql](../../supabase/migrations/00066_career_goals.sql) | Creates `career_goals` (one row per user, the target role title; `user_id` is the key and cascades); RLS enabled with no client policy; revokes `anon`/`authenticated`. The gap list and steps are computed on read and not stored (ADR-034, TS-13) |
-| [00067_admin_audit_log_filter_indexes.sql](../../supabase/migrations/00067_admin_audit_log_filter_indexes.sql) | Adds `idx_admin_audit_logs_actor_created` and `idx_admin_audit_logs_event_created` on `admin_audit_logs` so the admin view's actor and event filters stop scanning the table (GAP-210). Indexes only; no data read or changed. The table has no retention yet. Deploy note: a plain `CREATE INDEX` takes a SHARE lock on `admin_audit_logs` for the build, so audit inserts (and every pipeline move, which writes one in its transaction) wait while reads continue. The runner wraps each file in one transaction, so `CONCURRENTLY` is not usable here; apply on a populated database in a quiet window, or build the indexes `CONCURRENTLY` outside the runner first |
-| [00068_job_alert_uniqueness_and_cascade_indexes.sql](../../supabase/migrations/00068_job_alert_uniqueness_and_cascade_indexes.sql) | Deletes duplicate `job_alerts` rows (keeps the earliest per `saved_search_id` + `job_id`; the only data change in the file), then adds `uq_job_alerts_search_job` (unique on `saved_search_id, job_id`) and `idx_job_alerts_job_id` so deleting a job no longer scans `job_alerts` (GAP-028, first part). `PgJobAlertStore.createMany` uses `ON CONFLICT DO NOTHING` and `MemoryJobAlertStore` skips repeats, so republishing a job yields one alert per saved search. The other foreign-key columns without an index are still open. Deploy note: plain `CREATE INDEX` takes a SHARE lock on `job_alerts` for the build; apply in a quiet window |
+| [00067_admin_audit_log_filter_indexes.sql](../../supabase/migrations/00067_admin_audit_log_filter_indexes.sql) | Adds `idx_admin_audit_logs_actor_created` and `idx_admin_audit_logs_event_created` on `admin_audit_logs` so the admin view's actor and event filters stop scanning the table (GAP-210). Indexes only; no data read or changed. Deploy note: a plain `CREATE INDEX` takes a SHARE lock on `admin_audit_logs` for the build, so audit inserts (and every pipeline move, which writes one in its transaction) wait while reads continue. The runner wraps each file in one transaction, so `CONCURRENTLY` is not usable here; apply on a populated database in a quiet window, or build the indexes `CONCURRENTLY` outside the runner first |
+| [00068_job_alert_uniqueness_and_cascade_indexes.sql](../../supabase/migrations/00068_job_alert_uniqueness_and_cascade_indexes.sql) | Deletes duplicate `job_alerts` rows (keeps the earliest per `saved_search_id` + `job_id`; the only data change in the file), then adds `uq_job_alerts_search_job` (unique on `saved_search_id, job_id`) and `idx_job_alerts_job_id` so deleting a job no longer scans `job_alerts` (GAP-028, first part). `PgJobAlertStore.createMany` uses `ON CONFLICT DO NOTHING` and `MemoryJobAlertStore` skips repeats, so republishing a job yields one alert per saved search. The other foreign keys follow in 00071. Deploy note: plain `CREATE INDEX` takes a SHARE lock on `job_alerts` for the build; apply in a quiet window |
 | [00069_identity_keys_and_company_jobs.sql](../../supabase/migrations/00069_identity_keys_and_company_jobs.sql) | Adds foreign keys to `users` on `profiles.user_id`, `org_memberships.user_id` and `evidence.verified_by` (with an index), and turns `jobs.org_id` from `CASCADE` to `RESTRICT`. Removes the client policies of the course and skill-freshness tables that compared an account id with a profile id; published courses, their modules and free preview lessons stay readable (ADR-055; GAP-022, GAP-023, GAP-027, GAP-214). No data change. Deploy note: each key checks the whole table under a lock that makes writes to it and to the table it points at wait; apply in a quiet window |
+| [00070_sign_in_events.sql](../../supabase/migrations/00070_sign_in_events.sql) | Creates `sign_in_events` (time, outcome, account if any, keyed hashes of the email and the network address, request id) with indexes on the time and the account; RLS enabled with no policy; revokes `PUBLIC`/`anon`/`authenticated` (ADR-056, GAP-005). No existing data is read or changed. Apply it before the API that writes it: without the table a sign-in still works, but the hourly sweep and an erasure fail and are retried |
+| [00071_foreign_key_indexes.sql](../../supabase/migrations/00071_foreign_key_indexes.sql) | Adds 19 indexes, one for each foreign key without one on a table that the product writes (ADR-056, GAP-028). Indexes only. Deploy note: writes to these tables wait until the file is done; apply in a quiet window |

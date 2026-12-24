@@ -1,4 +1,5 @@
 import { DomainError } from './core.js';
+import { CASE_TEXT_YEARS, yearsBefore } from './retention.js';
 
 export type ModerationTargetType =
   'user' | 'job' | 'message' | 'evidence' | 'review' | 'portfolio_project';
@@ -430,6 +431,27 @@ export function isReportCaseOver(
     if (appeal.reportId === report.id && appeal.status === 'pending') return false;
   }
   return true;
+}
+
+/**
+ * True a year after a case ended (BR-280): the last of the decision, the end of
+ * the time to appeal it, and the decision on the last appeal. Then the words of
+ * the reporter and the appellant go, whether or not they still have an account.
+ */
+export function isCaseTextExpired(
+  report: ModerationReport,
+  appeals: Iterable<ModerationAppeal>,
+  nowIso: string
+): boolean {
+  const all = [...appeals];
+  if (!isReportCaseOver(report, all, nowIso)) return false;
+  const ends = [
+    report.resolvedAt ?? report.updatedAt,
+    report.appealEligibleUntil ?? '',
+    ...all.filter((a) => a.reportId === report.id).map((a) => a.reviewedAt ?? a.updatedAt),
+  ];
+  const over = yearsBefore(nowIso, CASE_TEXT_YEARS);
+  return ends.every((end) => end < over);
 }
 
 /**

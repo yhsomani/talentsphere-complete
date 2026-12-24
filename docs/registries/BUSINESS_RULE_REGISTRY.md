@@ -3,7 +3,7 @@
 
 ## Authority
 
-This file owns the number and the text of every business rule: BR-01 to BR-248, BR-269 to BR-276, and the migration rules MIG-01 to MIG-08. BR-249 to BR-268 are not rules: older text cites them by mistake, so they stay unused. No other document may restate a rule; it cites the number. A BR number outside this range, in older text, has no meaning.
+This file owns the number and the text of every business rule: BR-01 to BR-248, BR-269 to BR-280, and the migration rules MIG-01 to MIG-08. BR-249 to BR-268 are not rules: older text cites them by mistake, so they stay unused. No other document may restate a rule; it cites the number. A BR number outside this range, in older text, has no meaning.
 
 A rule here is what the product should do. It does not say that the code does it: a matching number in a comment is not proof either. Rules that the first release does not promise are [listed below](#not-in-force-for-the-first-release).
 
@@ -267,10 +267,14 @@ Rules are not duplicated inside feature prose. A feature references the relevant
 | BR-270 | In a career record, an end date is not before the start date (owner decision 2026-12-24, GAP-237) |
 | BR-271 | A disposable email address is refused as a work email and as the address of a referee (owner decision 2026-12-24, GAP-237) |
 | BR-272 | A person must be 16 or older to make an account. Sign-up asks for the date of birth, and the date is not kept (owner decision 2026-12-24, [ADR-054](../engineering/DECISIONS.md#adr-054--owner-decisions-before-launch-age-kept-records-database-and-alerts)) |
-| BR-273 | When an account is erased, what its owner wrote in a report is cleared as soon as the case is decided and can no longer be appealed (owner decision 2026-12-24, ADR-054) |
+| BR-273 | When an account is erased, what its owner wrote in a report or an appeal is cleared as soon as the case is decided and can no longer be appealed (owner decision 2026-12-24, ADR-054; appeals ADR-056) |
 | BR-274 | Erasing an account keeps its invoices (owner decision 2026-12-24, ADR-054) |
 | BR-275 | A role in a person's work history earns points, at most 100. A confirmed work email gives 40. The best confirmed reference gives 30 from a manager, 20 from a peer or 15 from anybody else. A second referee gives 15, an average rating of 4 or more gives 10, and two or more skills that referees endorse give 5. From 25 points the role is bronze and counts as verified, from 50 silver, from 80 gold. A reference counts only if the referee does not dispute the dates or the title, and a reference from the person's own mailbox counts for nothing. Referees state their own relationship; the product does not check it (owner decision 2026-12-24, SSOT §27.8 item 7) |
 | BR-276 | A conversation can start only between connected people, or between a candidate and the hiring team of a company they applied to. The recipient's setting on who may message them applies to each new conversation and message, except while an application between the two is not rejected, withdrawn or expired (owner decision 2026-12-24, SSOT §27.8 item 10) |
+| BR-277 | Each sign-in attempt whose email was checked is recorded with its outcome for 90 days. The email and the network address are stored only as keyed hashes (owner decision 2026-12-24, [ADR-056](../engineering/DECISIONS.md#adr-056--sign-in-history-how-long-records-are-kept-and-what-an-erasure-removes)) |
+| BR-278 | Entries of the audit log are deleted after two years. The last status that an administrator set directly on an account stays, because an accepted appeal goes back to it (owner decision 2026-12-24, ADR-056) |
+| BR-279 | What a confirmed or undone import held is deleted after 30 days. A role that it added still shows its source (owner decision 2026-12-24, ADR-056) |
+| BR-280 | The words of a report and of an appeal are deleted one year after the case ended; the decision and its reason stay (owner decision 2026-12-24, ADR-056) |
 
 ## Migration rules (MIG-01 to MIG-08)
 

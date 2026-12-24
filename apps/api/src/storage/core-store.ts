@@ -135,6 +135,7 @@ export type CoreOp =
   /** Insert a notification, or (with base) record that it was read. */
   | { kind: 'notification'; value: Notification; base?: Notification }
   | { kind: 'notificationPreferences'; value: NotificationPreferences }
+  | { kind: 'notificationPreferencesDelete'; profileId: string }
   /** Erasure: every notification addressed to this profile. */
   | { kind: 'notificationsDeleteForRecipient'; recipientId: string }
   /** Cascades to its references and email challenge (erasure). */
@@ -771,6 +772,12 @@ async function writeOp(db: Queryable, op: CoreOp): Promise<void> {
       );
       return;
     }
+    case 'notificationPreferencesDelete': {
+      await db.query('DELETE FROM public.notification_preferences WHERE user_id = $1', [
+        op.profileId,
+      ]);
+      return;
+    }
     case 'notificationsDeleteForRecipient': {
       await db.query('DELETE FROM public.notifications WHERE recipient_id = $1', [op.recipientId]);
       return;
@@ -904,7 +911,8 @@ async function writeOp(db: Queryable, op: CoreOp): Promise<void> {
             undo_until, undone_at, created_at, updated_at)
          VALUES ($1, $2, $3, $4, $5::jsonb, $6::jsonb, $7, $8, $9, $10, $11, $12)
          ON CONFLICT (id) DO UPDATE SET
-           status = EXCLUDED.status, items = EXCLUDED.items, applied_at = EXCLUDED.applied_at,
+           status = EXCLUDED.status, items = EXCLUDED.items,
+           ignored = EXCLUDED.ignored, applied_at = EXCLUDED.applied_at,
            undo_until = EXCLUDED.undo_until, undone_at = EXCLUDED.undone_at,
            updated_at = EXCLUDED.updated_at
          WHERE $13::text IS NULL OR import_batches.status = $13::text`,
@@ -982,6 +990,7 @@ const WRITE_ORDER: Record<CoreOp['kind'], number> = {
   emailChallengeDelete: 10,
   notification: 10,
   notificationPreferences: 10,
+  notificationPreferencesDelete: 11,
   sessionRevocation: 10,
   // Conversations reference profiles; messages and read state their thread.
   messageThread: 8,

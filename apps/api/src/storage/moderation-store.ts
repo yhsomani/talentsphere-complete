@@ -73,7 +73,7 @@ export async function upsertAppeal(db: Db, a: ModerationAppeal): Promise<void> {
         created_at, updated_at)
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
      ON CONFLICT (id) DO UPDATE SET
-       status = EXCLUDED.status, reviewed_by = EXCLUDED.reviewed_by,
+       reason = EXCLUDED.reason, status = EXCLUDED.status, reviewed_by = EXCLUDED.reviewed_by,
        reviewed_at = EXCLUDED.reviewed_at, decision_notes = EXCLUDED.decision_notes,
        updated_at = EXCLUDED.updated_at`,
     [

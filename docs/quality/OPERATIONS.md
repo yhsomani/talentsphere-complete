@@ -185,7 +185,7 @@ One list for everything that must be true before real people use the product. It
 | 8 | The first backup and a full restore drill are done and timed | Owner | T-004, RECOVERY.md |
 | 9 | An account erased after a backup stays erased after a restore. Built 2026-12-23. To hold after the loss of the host too, set `FILE_STORAGE=s3` | Owner sets it; team tries it in the restore drill | ADR-024 |
 | 10 | Counsel has answered the questions in [SECURITY §14](SECURITY.md#14-privacy) and approved the legal text. The text is published, and the privacy, security and support addresses are read by a person | Owner | T-002 |
-| 11 | Retention is decided for audit, moderation, billing and backup data. Decided 2026-12-24: invoices stay, report text goes after the case (ADR-054). Open: audit rows, appeals, backups, and how long invoices stay | Owner | GAP-026, GAP-233 |
+| 11 | Retention is decided for audit, moderation, billing and backup data. Decided 2026-12-24: invoices stay (ADR-054); audit entries 2 years, sign-ins 90 days, words of a case 1 year, finished imports 30 days (ADR-056). Open: backups, payment events, and how long invoices stay | Owner | GAP-026 |
 | 12 | An outside monitor and an alert reach a named person | Owner | GAP-104 |
 | 13 | J-02 is walked from sign-up to hire on staging with release settings, including an API restart, and the result is recorded | Team, after 5 | [JOURNEY_REGISTRY §16.2](../experience/JOURNEY_REGISTRY.md#162-j-02-apply--track--hire-detailed) |
 | 14 | Admin and moderation work is checked on staging with real accounts. At least two platform admins are active: a permanent ban needs two, and so does lifting one from the admin console. One platform admin who did not decide the case can lift it by accepting an appeal | Team, after 5 | F-17, F-24 |
@@ -374,10 +374,9 @@ With no configuration, deployed creation endpoints fail closed with 503.
 ### Account metadata and secret handling
 
 User settings and export-request history now use existing `user_settings` and
-`data_export_requests` PostgreSQL tables. The BYO AI key uses AES-256-GCM with
-a separate `BYO_AI_KEY_ENCRYPTION_KEY` (64 hex chars); no key means storing a
-BYO secret is refused, not downgraded to plaintext. Rotate only with a tested
-re-encryption plan. Legacy plaintext keys, if any, must be remediated explicitly.
+`data_export_requests` PostgreSQL tables. AI keys can no longer be saved,
+and the hourly sweep deletes any that were (ADR-056). `BYO_AI_KEY_ENCRYPTION_KEY`
+is not read any more and can be removed from a deployment.
 Account erasure clears those tables and a defined set of in-process private
 maps, but other modules, shared records and backups still require the owner-
 approved full erasure/retention inventory.

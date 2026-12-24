@@ -28,7 +28,7 @@ export const PrivacyPage: React.FC = () => {
           This policy is a draft that has not been reviewed by a lawyer. It describes what the
           product does today.
         </Notice>
-        <p className="small muted">Draft dated December 22, 2026</p>
+        <p className="small muted">Draft dated December 24, 2026</p>
         <section>
           <h2>Privacy at a Glance</h2>
 
@@ -111,7 +111,8 @@ export const PrivacyPage: React.FC = () => {
                   <th scope="row">Security & Telemetry</th>
                   <td>
                     IP address in server logs and sign-in limits, and a record of account security
-                    events such as password changes.
+                    events such as password changes. We keep a history of sign-in attempts for 90
+                    days. It holds your email and IP address only in a scrambled form.
                   </td>
                   <td>Legitimate interest (Fraud prevention)</td>
                 </tr>
@@ -173,10 +174,22 @@ export const PrivacyPage: React.FC = () => {
               <p>
                 Delete your account from your Profile. We keep some records after that, linked to an
                 account number instead of your name: a minimal record of past applications for the
-                employer, organization memberships, certificates, courses you created, safety
-                reports, notification settings, skill freshness dates, and security and deletion
-                records. We delete what you wrote in a safety report once the case is decided and
-                can no longer be appealed. We keep invoices, because tax law can require it.
+                employer, certificates, courses you created, safety reports and appeals, and
+                security and deletion records. We delete what you wrote in a safety report or an
+                appeal once the case is decided and can no longer be appealed. We keep invoices,
+                because tax law can require it.
+              </p>
+              <p>
+                If you answered a request for a reference without signing in, we cannot tell that it
+                was you. Write to us and we will remove your name and words from it.
+              </p>
+            </div>
+            <div>
+              <h3>How long we keep things</h3>
+              <p>
+                If you keep your account, we delete what an imported file held 30 days after you
+                confirm or undo the import, the words of a safety report or an appeal one year after
+                the case ends, and most security and hiring audit records after two years.
               </p>
             </div>
             <div>

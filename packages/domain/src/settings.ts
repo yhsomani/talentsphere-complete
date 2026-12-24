@@ -27,7 +27,6 @@ export interface UserSettings {
   marketingEmails: boolean;
   digestFrequency: DigestFrequency;
   twoFactorEnabled: boolean;
-  byoAiKey?: string | null;
   aiDataUsageConsent: boolean;
   createdAt: string;
   updatedAt: string;
@@ -124,6 +123,8 @@ export interface DataExportPayload {
   billing: Array<Record<string, unknown>>;
   /** Erasure requests and their state. (export completeness, ADR-043) */
   erasureRequests: Array<Record<string, unknown>>;
+  /** Sign-in attempts of the last 90 days (BR-277). */
+  signInHistory: Array<Record<string, unknown>>;
 }
 
 /**
@@ -164,7 +165,6 @@ export function createDefaultUserSettings(userId: string): UserSettings {
     marketingEmails: false,
     digestFrequency: 'daily',
     twoFactorEnabled: false,
-    byoAiKey: null,
     aiDataUsageConsent: false,
     createdAt: now,
     updatedAt: now,
@@ -226,16 +226,9 @@ export function updateUserSettings(
     );
   }
 
-  // Mask BYO AI key if updated to protect downstream logging/leakage
-  let byoAiKey = updates.byoAiKey !== undefined ? updates.byoAiKey : current.byoAiKey;
-  if (byoAiKey && byoAiKey.trim().length > 0) {
-    byoAiKey = byoAiKey.trim();
-  }
-
   return {
     ...current,
     ...updates,
-    byoAiKey,
     updatedAt: new Date().toISOString(),
   };
 }
@@ -403,13 +396,10 @@ export function compileDataExportArchive(params: {
   organizationMemberships?: Array<Record<string, unknown>>;
   billing?: Array<Record<string, unknown>>;
   erasureRequests?: Array<Record<string, unknown>>;
+  signInHistory?: Array<Record<string, unknown>>;
   nowIso?: string;
 }): DataExportPayload {
   const now = params.nowIso || new Date().toISOString();
-
-  // Strip BYO AI key from export to prevent key egress
-  const safeSettings: Partial<UserSettings> = { ...params.settings };
-  delete safeSettings.byoAiKey;
 
   return {
     exportMetadata: {
@@ -437,7 +427,7 @@ export function compileDataExportArchive(params: {
       createdAt: params.profile.createdAt,
       updatedAt: params.profile.updatedAt,
     },
-    settings: safeSettings,
+    settings: params.settings,
     evidence: params.evidence || [],
     applications: params.applications || [],
     resumes: params.resumes || [],
@@ -463,5 +453,6 @@ export function compileDataExportArchive(params: {
     organizationMemberships: params.organizationMemberships || [],
     billing: params.billing || [],
     erasureRequests: params.erasureRequests || [],
+    signInHistory: params.signInHistory || [],
   };
 }

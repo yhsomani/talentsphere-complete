@@ -6,7 +6,7 @@
  * - erased: the test seeds a row, erases through the API, and the row is gone.
  * - retained: the test seeds a row and it survives. `decided: true` means the
  *   reason is in the code or an ADR; `decided: false` means the behaviour was
- *   observed and nobody has recorded a decision (owner to confirm, R-09b).
+ *   observed and nobody has recorded a decision. There is none since ADR-056.
  * - not-written: no code under apps/api/src or packages/domain/src reads or
  *   writes the table, so it cannot hold real rows (its module is in memory or
  *   parked, ADR-042). The test checks this by scanning the source, so adding
@@ -25,7 +25,7 @@ export const ERASURE_LEDGER: Record<string, ErasureEntry> = {
   admin_audit_logs: {
     state: 'retained',
     decided: true,
-    note: 'Admin and account-security audit rows keep the opaque account id and the event only (ADR-037, GAP-005); the retention period is an owner decision (D3, R-09b).',
+    note: 'Admin and account-security audit rows keep the opaque account id and the event only (ADR-037, GAP-005). They go after two years (BR-278).',
   },
   ai_conversations: { state: 'not-written' },
   ai_usage_meters: { state: 'not-written' },
@@ -46,8 +46,8 @@ export const ERASURE_LEDGER: Record<string, ErasureEntry> = {
   career_transitions: { state: 'not-written' },
   certificate_revocations: {
     state: 'retained',
-    decided: false,
-    note: 'Observed kept: records which administrator revoked a certificate. No decision recorded; owner to confirm (R-09b).',
+    decided: true,
+    note: 'Who revoked a certificate, by account id. It is why the certificate no longer verifies (owner decision 2026-12-24, ADR-056).',
   },
   challenge_submissions: { state: 'erased' },
   connections: { state: 'erased' },
@@ -60,8 +60,8 @@ export const ERASURE_LEDGER: Record<string, ErasureEntry> = {
   course_enrollments: { state: 'erased' },
   courses: {
     state: 'retained',
-    decided: false,
-    note: 'Observed kept: a course the person authored. No decision recorded; owner to confirm (R-09b).',
+    decided: true,
+    note: 'A course that the person wrote stays for the people who take it, with the account id only (owner decision 2026-12-24, ADR-056).',
   },
   data_erasure_requests: {
     state: 'retained',
@@ -106,25 +106,17 @@ export const ERASURE_LEDGER: Record<string, ErasureEntry> = {
   messages: { state: 'erased' },
   moderation_appeals: {
     state: 'retained',
-    decided: false,
-    note: 'Observed kept: records which moderator reviewed an appeal. No decision recorded; owner to confirm (R-09b).',
+    decided: true,
+    note: 'The case record stays with the account id. What the appellant wrote is cleared once the case is over (BR-273, ADR-056).',
   },
   moderation_reports: {
     state: 'retained',
     decided: true,
     note: "Owner decision 2026-12-24 (BR-273): the row stays with the reporter's user id. Their free text (details) is cleared by the hourly sweep once the case is decided and can no longer be appealed (server.ts, runRetentionPurge).",
   },
-  notification_preferences: {
-    state: 'retained',
-    decided: false,
-    note: 'Observed kept: delivery preferences keyed by user id, no free text. No decision recorded; owner to confirm.',
-  },
+  notification_preferences: { state: 'erased' },
   notifications: { state: 'erased' },
-  org_memberships: {
-    state: 'retained',
-    decided: false,
-    note: 'Observed kept: the link between the opaque user id, an organization and a role, so an employer still lists the deactivated member. No decision recorded; owner to confirm whether memberships should also be removed.',
-  },
+  org_memberships: { state: 'erased' },
   organization_members: { state: 'not-written' },
   organization_memberships: { state: 'not-written' },
   password_reset_tokens: { state: 'erased' },
@@ -153,6 +145,7 @@ export const ERASURE_LEDGER: Record<string, ErasureEntry> = {
   saved_searches: { state: 'erased' },
   search_history: { state: 'not-written' },
   skill_endorsements: { state: 'not-written' },
+  sign_in_events: { state: 'erased' },
   skill_freshness: { state: 'erased' },
   skill_freshness_history: { state: 'erased' },
   skill_signals: { state: 'erased' },
