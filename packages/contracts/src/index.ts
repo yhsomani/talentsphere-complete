@@ -353,20 +353,28 @@ export type UpdateOrganizationMemberInput = z.infer<typeof UpdateOrganizationMem
 /**
  * Job Marketplace Contracts (F-04, F-05, BR-01..BR-12)
  */
-export const CreateJobInputSchema = z.object({
-  orgId: z.guid(),
-  title: z.string().min(3).max(150),
-  description: z.string().min(10).max(10000),
-  location: z.string().min(2).max(100),
-  workMode: z.enum(['remote', 'hybrid', 'onsite']).optional(),
-  jobType: z.enum(['full_time', 'part_time', 'contract', 'internship']).optional(),
-  /** Matches EXPERIENCE_LEVELS in packages/domain/src/jobs.ts (TS-09). */
-  experienceLevel: z.enum(['fresher', 'junior', 'mid', 'senior']).optional(),
-  requiredSkillIds: uniqueIdList(z.guid()).optional(),
-  salaryMinMinor: salaryMinor().optional(),
-  salaryMaxMinor: salaryMinor().optional(),
-  currency: z.string().length(3).default('USD'),
-});
+export const CreateJobInputSchema = z
+  .object({
+    orgId: z.guid(),
+    title: z.string().min(3).max(150),
+    description: z.string().min(10).max(10000),
+    location: z.string().min(2).max(100),
+    workMode: z.enum(['remote', 'hybrid', 'onsite']).optional(),
+    jobType: z.enum(['full_time', 'part_time', 'contract', 'internship']).optional(),
+    /** Matches EXPERIENCE_LEVELS in packages/domain/src/jobs.ts (TS-09). */
+    experienceLevel: z.enum(['fresher', 'junior', 'mid', 'senior']).optional(),
+    requiredSkillIds: uniqueIdList(z.guid()).optional(),
+    salaryMinMinor: salaryMinor().optional(),
+    salaryMaxMinor: salaryMinor().optional(),
+    currency: z.string().length(3).default('USD'),
+    /** Client-generated id: a retry of the same submission returns the first job (GAP-337). */
+    clientRequestId: z.string().min(1).max(100).optional(),
+  })
+  // One end alone was dropped without a word (GAP-336).
+  .refine((job) => (job.salaryMinMinor === undefined) === (job.salaryMaxMinor === undefined), {
+    path: ['salaryMaxMinor'],
+    message: 'Give both ends of the salary range, or neither.',
+  });
 
 export type CreateJobInput = z.infer<typeof CreateJobInputSchema>;
 
@@ -994,7 +1002,7 @@ export const SearchCriteriaSchema = z.object({
   location: z.string().max(120).optional(),
   workMode: z.enum(['remote', 'hybrid', 'onsite']).optional(),
   jobType: z.enum(['full_time', 'part_time', 'contract', 'internship']).optional(),
-  requiredSkillIds: z.array(z.string()).optional(),
+  requiredSkillIds: z.array(z.guid()).optional(),
   salaryMinMinor: z.number().int().min(0).optional(),
 });
 

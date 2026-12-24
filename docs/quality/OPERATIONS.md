@@ -159,7 +159,7 @@ In a deployed system only a platform admin can create a company, and only part o
 
 **When someone leaves the company,** remove them the same day: `GET /api/v1/organizations/:id/members` lists the members with their IDs, and `DELETE /api/v1/organizations/:id/members/:userId` ends the access at once. `PATCH` on the same address with a `role` changes what they may do. An owner or admin of the company can do this too, but no page offers it yet. The person keeps their own account, and the conversations they took part in.
 
-**When the last owner or admin of a company deletes their account,** its published and paused jobs close by themselves. **This does not happen while the platform admin who created the company is still its owner,** which is always so for a company set up as described here: close the jobs by hand on the Hiring page, or with `PATCH /api/v1/jobs/:id/status` (GAP-333). The company and its other members stay. A platform admin can add a new admin with `POST /api/v1/organizations/:id/members`.
+**When the last owner or admin of a company deletes their account,** its published and paused jobs close by themselves. The platform admin who created the company stays its owner but does not count (GAP-333), so anyone else who runs it must have an account without the platform admin role. The company and its other members stay. A platform admin can add a new admin with `POST /api/v1/organizations/:id/members`.
 
 ### Not written
 
@@ -260,7 +260,7 @@ This section is what the code in this repository requires today.
 | `BILLING_MODE` | `disabled` (default), `simulated` (no payment; refused in production), or `stripe` (configured provider). |
 | `ORGANIZATION_CREATION` | `admins_only` or `self_serve`. Unset: `admins_only` in staging and production, `self_serve` in development and test (ADR-041). Under `admins_only` a platform admin creates each employer's organization and adds its people. |
 | `BILLING_WEBHOOK_SECRET` | Unset ⇒ the billing webhook answers 503 to everything. |
-| `AUTH_RATE_LIMIT_MAX_REQUESTS` | Login attempts per IP+email per 15 minutes (default 10). Sign-ups per IP are allowed twice this (default 20). Unsuccessful sign-ins from one IP (an IPv6 /64), whatever the email, are capped at twice this (default 20 per 15 minutes, GAP-007); successful ones do not count. |
+| `AUTH_RATE_LIMIT_MAX_REQUESTS` | Login attempts per IP+email per 15 minutes (default 10). An IPv6 address counts by its /64 in this and in every other limit. Sign-ups per IP are allowed twice this (default 20). Unsuccessful sign-ins from one IP, whatever the email, are capped at twice this (default 20 per 15 minutes, GAP-007); successful ones do not count. |
 | `AUTH_ACCOUNT_FAILURE_MAX` | Failed sign-ins per account (any address) per 15 minutes before 429 (default 50). |
 | `RATE_LIMIT_MAX_REQUESTS` / `RATE_LIMIT_WINDOW_MS` | Global limiter per signed-in account (per address when anonymous); default 300 per minute. |
 | `TRUST_PROXY` | **Required behind a load balancer** (e.g. `1`): otherwise every anonymous client shares the proxy's address and one rate-limit bucket. |

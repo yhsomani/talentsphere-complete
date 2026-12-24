@@ -24,6 +24,8 @@ export interface ApplicationDraftRouteDeps {
   assertOwnedResume(resumeId: string | undefined, userId: string): void;
   profilesByUserId: ReadonlyMap<string, { id: string }>;
   jobsById: ReadonlyMap<string, Job>;
+  /** Whether the job was announced, is the team's own, or already has a draft or application of the person (GAP-331). */
+  mayKnowJob(session: AuthPayload, candidateProfileId: string, job: Job): Promise<boolean>;
   /** Whether the candidate has an active application to the job (BR-15). */
   hasActiveApplication(candidateProfileId: string, jobId: string): boolean;
 }
@@ -47,6 +49,7 @@ export function registerApplicationDraftRoutes(
     assertOwnedResume,
     profilesByUserId,
     jobsById,
+    mayKnowJob,
     hasActiveApplication,
   } = deps;
 
@@ -81,7 +84,7 @@ export function registerApplicationDraftRoutes(
 
       const { jobId } = req.params;
       const job = jobsById.get(jobId);
-      if (!job) {
+      if (!job || !(await mayKnowJob(session, profile.id, job))) {
         throw new DomainError('NOT_FOUND', `Job with ID "${jobId}" not found.`);
       }
 

@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { ApiError, apiJson, errorMessage } from '../lib/api.js';
+import { createStableKeyer } from '../lib/idempotency.js';
 import { useSession } from '../lib/SessionContext.js';
 import { EXPERIENCE_LEVEL_OPTIONS, formatDate } from '../lib/format.js';
 import {
@@ -214,6 +215,7 @@ const JobForm: React.FC<{
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldError, setFieldError] = useState<{ id: string; message: string } | null>(null);
+  const jobKeyer = useRef(createStableKeyer());
   const inFlight = useRef(false);
   // The job this form already created. If publishing failed after the create
   // succeeded, a retry publishes that draft instead of creating a second job
@@ -299,21 +301,23 @@ const JobForm: React.FC<{
       }
       jobsBefore.current ??= new Set(jobs.map((job) => job.id));
       try {
+        const details = {
+          orgId,
+          title: title.trim(),
+          location: location.trim(),
+          workMode,
+          jobType,
+          ...(experienceLevel ? { experienceLevel } : {}),
+          description: description.trim(),
+          ...(skillIds.length ? { requiredSkillIds: skillIds } : {}),
+          ...(min !== undefined && max !== undefined
+            ? { salaryMinMinor: min, salaryMaxMinor: max, currency }
+            : {}),
+        };
         const created = await apiJson<{ job: Job }>('/api/v1/jobs', {
           method: 'POST',
-          body: JSON.stringify({
-            orgId,
-            title: title.trim(),
-            location: location.trim(),
-            workMode,
-            jobType,
-            ...(experienceLevel ? { experienceLevel } : {}),
-            description: description.trim(),
-            ...(skillIds.length ? { requiredSkillIds: skillIds } : {}),
-            ...(min !== undefined && max !== undefined
-              ? { salaryMinMinor: min, salaryMaxMinor: max, currency }
-              : {}),
-          }),
+          // A retry of the same details returns the first job (GAP-337).
+          body: JSON.stringify({ ...details, clientRequestId: jobKeyer.current(details) }),
         });
         return created.job.id;
       } catch (err) {

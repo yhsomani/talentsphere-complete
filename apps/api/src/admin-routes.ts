@@ -27,12 +27,15 @@ import {
   AdminUpdateUserRolesInputSchema,
   AdminUpdateUserStatusInputSchema,
 } from '@talentsphere/contracts';
+import type { createTurns } from './in-turn.js';
 import type { createAdminProposals } from './admin-proposals.js';
 import { DURABLE_ROUTES } from './durability.js';
 import type { CoreOp, Storage, StoredUser } from './storage/index.js';
 
 export interface AdminRouteDeps {
   extractUser(req: FastifyRequest): AuthPayload;
+  /** Account changes by admins, one at a time (GAP-332). */
+  adminTurn: ReturnType<typeof createTurns>;
   persist(...ops: CoreOp[]): Promise<void>;
   dispatchJob(event: {
     type: string;
@@ -52,6 +55,7 @@ export interface AdminRouteDeps {
 export function registerAdminRoutes(app: FastifyInstance, deps: AdminRouteDeps): void {
   const {
     extractUser,
+    adminTurn,
     persist,
     dispatchJob,
     storage,
@@ -61,6 +65,18 @@ export function registerAdminRoutes(app: FastifyInstance, deps: AdminRouteDeps):
     MAINTENANCE_FLAG,
     ERASED_CREDENTIAL,
   } = deps;
+
+  // The handler checks its own admin when its turn comes: of two admins who demote
+  // or suspend each other, the second is no longer one and is refused (GAP-332).
+  const inTurn =
+    (
+      handler: (
+        req: FastifyRequest<{ Params: { id: string } }>,
+        reply: FastifyReply
+      ) => Promise<unknown>
+    ) =>
+    (req: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) =>
+      adminTurn('accounts', () => handler(req, reply));
 
   // 1. List users (Admin)
   app.get(
@@ -101,7 +117,7 @@ export function registerAdminRoutes(app: FastifyInstance, deps: AdminRouteDeps):
   // 2. Update user status (Admin - with anti-lockout BR-29, BR-068)
   app.patch(
     '/api/v1/admin/users/:id/status',
-    async (req: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
+    inTurn(async (req: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
       const session = extractUser(req);
       assertPlatformAdmin(session.roles);
 
@@ -198,13 +214,13 @@ export function registerAdminRoutes(app: FastifyInstance, deps: AdminRouteDeps):
         },
         auditLog,
       });
-    }
+    })
   );
 
   // 3. Update user roles (Admin)
   app.patch(
     '/api/v1/admin/users/:id/roles',
-    async (req: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
+    inTurn(async (req: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
       const session = extractUser(req);
       assertPlatformAdmin(session.roles);
 
@@ -244,7 +260,7 @@ export function registerAdminRoutes(app: FastifyInstance, deps: AdminRouteDeps):
         },
         auditLog,
       });
-    }
+    })
   );
 
   // 4. List feature flags (Admin)

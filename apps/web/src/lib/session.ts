@@ -35,6 +35,24 @@ export const getStoredUser = (): StoredUser | null => {
   }
 };
 
+/** The account this browser is signed in to, shared by its tabs, or null. */
+export const signedInAccount = (): string | null => {
+  const user = getStoredUser();
+  return user && (user.id ?? '');
+};
+
+/**
+ * Changes with every sign-in and sign-out, in any tab. A reply to a request sent
+ * under another mark says nothing about the session of now (GAP-325).
+ */
+export const sessionMark = (): string | null => {
+  try {
+    return localStorage.getItem(USER_KEY);
+  } catch {
+    return null;
+  }
+};
+
 /** Whether this browser believes it is signed in. The API decides for real. */
 export const hasSession = (): boolean => getStoredUser() !== null;
 
@@ -88,18 +106,19 @@ const announce = () => {
 /** After sign-in or registration: the API has already set the session cookie. */
 export const storeSession = (user: StoredUser): void => {
   localStorage.removeItem(LEGACY_TOKEN_KEY);
-  localStorage.setItem(USER_KEY, JSON.stringify(user));
+  localStorage.setItem(USER_KEY, JSON.stringify({ ...user, signedInAt: Date.now() }));
   announce();
 };
 
-export const clearSession = (): void => {
+/** `quietly` when the page itself is about to be left: it must not redirect first. */
+export const clearSession = ({ quietly = false } = {}): void => {
   try {
     localStorage.removeItem(LEGACY_TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
   } catch {
     // Storage unavailable (private mode): nothing durable to clear.
   }
-  announce();
+  if (!quietly) announce();
 };
 
 /**

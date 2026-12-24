@@ -159,6 +159,9 @@ export const PARKED_FEATURES = {
   FEATURE_AI_ASSISTANT:
     'Career assistant chat and conversations, a local heuristic with no model provider (in memory, no screen)',
   FEATURE_PRODUCT_ANALYTICS: 'Product analytics events and KPIs (in memory, no screen)',
+  // Parked on 2026-12-24 (GAP-326): F-09 is not accepted, and a request showed the
+  // name and headline of a private profile.
+  FEATURE_CONNECTIONS: 'Professional connections (F-09; its screens are hidden, ADR-051)',
   FEATURE_SEARCH_HISTORY:
     'Saved search history; while parked, searches are not recorded (in memory, no screen)',
 } as const;

@@ -3,6 +3,7 @@
  * out of server.ts with no behaviour change (ADR-022, plan TS-12); the shared
  * read model is passed in, so these routes see exactly what they saw before.
  */
+import crypto from 'node:crypto';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import {
   assertCanPublishAnotherJob,
@@ -18,6 +19,7 @@ import {
 } from '@talentsphere/domain';
 import { CreateJobInputSchema, UpdateJobStatusInputSchema } from '@talentsphere/contracts';
 import { runFollowUp } from './follow-up.js';
+import { createTurns } from './in-turn.js';
 import type { CoreOp, Storage, StoredOrganization } from './storage/index.js';
 
 export interface JobRouteDeps {
@@ -37,6 +39,16 @@ export interface JobRouteDeps {
   organizationsById: ReadonlyMap<string, StoredOrganization>;
   jobsById: ReadonlyMap<string, Job>;
   skillsById: ReadonlyMap<string, Skill>;
+}
+
+/** The id of the job that one submission of the form creates: the same for every retry. */
+function jobIdForRequest(userId: string, orgId: string, clientRequestId: string): string {
+  const hex = crypto
+    .createHash('sha256')
+    .update(JSON.stringify([userId, orgId, clientRequestId]))
+    .digest('hex');
+  // Version 8 (custom) and the RFC 9562 variant.
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-8${hex.slice(13, 16)}-a${hex.slice(17, 20)}-${hex.slice(20, 32)}`;
 }
 
 export function registerJobRoutes(app: FastifyInstance, deps: JobRouteDeps): void {
@@ -77,6 +89,8 @@ export function registerJobRoutes(app: FastifyInstance, deps: JobRouteDeps): voi
     assertCanPublishAnotherJob(await currentEntitlements(userId), published);
   };
 
+  const createTurn = createTurns();
+
   app.post('/api/v1/jobs', async (req: FastifyRequest, reply: FastifyReply) => {
     const session = extractUser(req);
     const input = CreateJobInputSchema.parse(req.body);
@@ -99,42 +113,53 @@ export function registerJobRoutes(app: FastifyInstance, deps: JobRouteDeps): voi
       }
     }
 
-    const job = createJobPosting({
-      orgId: input.orgId,
-      title: input.title,
-      description: input.description,
-      location: input.location,
-      workMode: input.workMode,
-      jobType: input.jobType,
-      experienceLevel: input.experienceLevel,
-      requiredSkillIds: input.requiredSkillIds,
-      salaryRange:
-        input.salaryMinMinor !== undefined && input.salaryMaxMinor !== undefined
-          ? {
-              minMinor: input.salaryMinMinor,
-              maxMinor: input.salaryMaxMinor,
-              currency: input.currency,
-            }
-          : undefined,
-      actor: {
-        userId: session.userId,
-        roles: session.roles,
+    // A retry has the same id, also after a restart and while the first request
+    // is still being saved, so it gets the first job back (GAP-337).
+    const id = input.clientRequestId
+      ? jobIdForRequest(session.userId, input.orgId, input.clientRequestId)
+      : crypto.randomUUID();
+    return createTurn(id, async () => {
+      const existing = jobsById.get(id);
+      if (existing) return reply.status(200).send({ job: existing, deduplicated: true });
+
+      const job = createJobPosting({
+        id,
         orgId: input.orgId,
-      },
+        title: input.title,
+        description: input.description,
+        location: input.location,
+        workMode: input.workMode,
+        jobType: input.jobType,
+        experienceLevel: input.experienceLevel,
+        requiredSkillIds: input.requiredSkillIds,
+        salaryRange:
+          input.salaryMinMinor !== undefined && input.salaryMaxMinor !== undefined
+            ? {
+                minMinor: input.salaryMinMinor,
+                maxMinor: input.salaryMaxMinor,
+                currency: input.currency,
+              }
+            : undefined,
+        actor: {
+          userId: session.userId,
+          roles: session.roles,
+          orgId: input.orgId,
+        },
+      });
+
+      // Always a draft (createJobPosting): the plan limit and the job alerts
+      // belong to publishing, in the status route below.
+      await persist({ kind: 'job', value: job });
+
+      auditLogs.push({
+        event: 'job.created',
+        actorId: session.userId,
+        targetId: job.id,
+        timestamp: new Date().toISOString(),
+      });
+
+      return reply.status(201).send({ job });
     });
-
-    // Always a draft (createJobPosting): the plan limit and the job alerts
-    // belong to publishing, in the status route below.
-    await persist({ kind: 'job', value: job });
-
-    auditLogs.push({
-      event: 'job.created',
-      actorId: session.userId,
-      targetId: job.id,
-      timestamp: new Date().toISOString(),
-    });
-
-    return reply.status(201).send({ job });
   });
 
   app.get('/api/v1/jobs', async () => {

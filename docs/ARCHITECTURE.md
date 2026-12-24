@@ -149,7 +149,7 @@ The relative order of steps 3 and 4 follows hook registration and was not tested
 | Stateless (S) | Keeps no state | 12 |
 | Ephemeral (E) | State is in process memory and is lost on restart | 105 |
 
-121 of the 300 routes are parked, so a deployed API answers 404 on them until a flag is set. Of the 105 ephemeral routes, 103 are parked. The two that are not are `GET /api/v1/ai/usage` and `POST /api/v1/settings/export`.
+127 of the 300 routes are parked, so a deployed API answers 404 on them until a flag is set. Of the 105 ephemeral routes, 103 are parked. The two that are not are `GET /api/v1/ai/usage` and `POST /api/v1/settings/export`.
 
 **The worker** (`apps/worker/src/loop.ts`, `claim.ts`) polls every second when idle, claims jobs with `FOR UPDATE SKIP LOCKED`, and runs each handler with a 30-second limit. A job gets 3 attempts, and an email more: how many, and how far apart, depends on how long its code or link lives (`EMAIL_RETRY_POLICY` in `apps/worker/src/email/retry.ts`). When the work is done but the database does not take the result, the worker records it again while the lease lasts instead of doing the work twice. A job whose remaining lease is too short is released and its attempt is given back. A job whose lease expired on its last attempt is marked `dead` when next seen. Of the 46 job kinds, 3 send email (`auth.password_reset_requested`, `work_history.email_verification_requested`, `reference.requested`); the other 43 only record that the event happened. Delivery is at least once, never exactly once.
 

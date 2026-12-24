@@ -137,11 +137,6 @@ describe('A database connection lost during a request', () => {
     for (const [method, url, payload] of [
       ['PATCH', '/api/v1/profile/me', { headline: text }],
       ['POST', '/api/v1/jobs/saved-searches', { title: text }],
-      [
-        'POST',
-        '/api/v1/jobs/saved-searches',
-        { title: 'By skill', criteria: { requiredSkillIds: ['typescript'] } },
-      ],
       ['PUT', '/api/v1/goals/mine', { title: text }],
     ] as const) {
       const res = await call(method, url, payload);

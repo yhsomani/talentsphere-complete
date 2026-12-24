@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { useUnsavedChanges } from '../hooks/useUnsavedChanges.js';
 import { ApiError, apiJson, errorMessage } from '../lib/api.js';
+import { signedInAccount } from '../lib/session.js';
 import { ReportButton } from '../components/ReportButton.js';
 import { useSession } from '../lib/SessionContext.js';
 import {
@@ -261,6 +262,9 @@ export const JobDetailPage: React.FC = () => {
   // write when it overlaps the save already in flight.
   const draftSaving = useRef(false);
   const draftPending = useRef<{ jobId: string; body: string } | null>(null);
+  // Whose draft this is. When somebody else signs in, this page is closed, which
+  // would send the last edit with their cookie (GAP-324).
+  const draftOwner = useRef(session.account);
   // Evidence that cannot be sent stays in the list when the draft already holds
   // it, so that it can be taken out, and does not vanish under the person's hands.
   const offeredEvidence = evidence.filter(
@@ -272,6 +276,7 @@ export const JobDetailPage: React.FC = () => {
   });
   const sendDraft = (keepalive = false) => {
     const next = draftPending.current;
+    if (signedInAccount() !== draftOwner.current) return;
     if (!next || (draftSaving.current && !keepalive) || inFlight.current) return;
     draftPending.current = null;
     draftSaving.current = true;

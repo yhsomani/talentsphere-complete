@@ -4,6 +4,7 @@ import {
   hasSession,
   peekSessionEnded,
   rememberSessionEnded,
+  sessionMark,
 } from './session.js';
 import { reportDurability } from './durability.js';
 
@@ -26,6 +27,7 @@ import { reportDurability } from './durability.js';
  */
 export async function apiFetch(input: string, init: RequestInit = {}): Promise<Response> {
   const signedIn = hasSession();
+  const mark = sessionMark();
   const headers = new Headers(init.headers);
   headers.set(CSRF_HEADER, '1');
 
@@ -42,11 +44,19 @@ export async function apiFetch(input: string, init: RequestInit = {}): Promise<R
     } catch {
       // No JSON body: fall back to the generic wording.
     }
+    // The session of this request is over already. Its 401 must not end the one of
+    // now, or reload the sign-in page (GAP-325). It may still say why it ended.
+    if (sessionMark() !== mark) {
+      if (typeof reason === 'string' && reason && peekSessionEnded() && !hasSession()) {
+        rememberSessionEnded(reason);
+      }
+      return res;
+    }
     // Several requests can fail together (an in-app navigation fires a few);
     // one whose body cannot be read must not overwrite another's reason.
     if (typeof reason === 'string' && reason) rememberSessionEnded(reason);
     else if (!peekSessionEnded()) rememberSessionEnded('Your session ended. Sign in again.');
-    clearSession();
+    clearSession({ quietly: true });
     const returnTo = `${window.location.pathname}${window.location.search}`;
     window.location.replace(`/login?return=${encodeURIComponent(returnTo)}`);
   }

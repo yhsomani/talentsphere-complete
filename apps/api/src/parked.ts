@@ -143,6 +143,14 @@ const routes: Record<ParkedFeatureKey, readonly string[]> = {
     'GET /api/v1/analytics/events',
     'GET /api/v1/analytics/kpis',
   ],
+  FEATURE_CONNECTIONS: [
+    'POST /api/v1/connections/request',
+    'GET /api/v1/connections',
+    'GET /api/v1/connections/status/:targetUserId',
+    'POST /api/v1/connections/:id/respond',
+    'POST /api/v1/connections/:id/withdraw',
+    'DELETE /api/v1/connections/:id',
+  ],
   FEATURE_SEARCH_HISTORY: ['GET /api/v1/search/history', 'DELETE /api/v1/search/history'],
 };
 

@@ -4,13 +4,8 @@ import { AuthFrame } from '../components/AuthFrame.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { CSRF_HEADER, forgetSessionEnded, peekSessionEnded, storeSession } from '../lib/session.js';
 import { apiErrorFromResponse, requestFailureMessage } from '../lib/api.js';
+import { resolveReturnPath } from '../lib/return-path.js';
 import { Button, Input, Notice, Page } from '../components/ui/index.js';
-
-// Resume only same-origin in-app paths from ?return=. This rejects absolute
-// URLs (https://evil.example) and protocol-relative ones (//evil.example),
-// so the login redirect can never leave the site.
-const resolveReturnPath = (value: string | null): string =>
-  value && value.startsWith('/') && !value.startsWith('//') ? value : '/dashboard';
 
 type LoginError = { message: string; field?: 'email' | 'password' };
 
@@ -109,7 +104,9 @@ export const LoginPage: React.FC = () => {
       setTimeout(() => {
         // ?return= (from a guarded deep link) decides the destination;
         // without it, sign-in lands on the dashboard as before.
-        navigate(resolveReturnPath(searchParams.get('return')), { replace: true });
+        navigate(resolveReturnPath(searchParams.get('return'), window.location.origin), {
+          replace: true,
+        });
       }, 400);
     } catch {
       // A 2xx whose body is not JSON (a proxy error page): not a credentials problem.

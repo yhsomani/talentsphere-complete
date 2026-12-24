@@ -47,6 +47,8 @@ export interface ApplicationRouteDeps {
   notificationFor(params: Parameters<typeof createNotificationEntity>[0]): Notification | null;
   /** Profile ids of the company's hiring team, without the given account. */
   orgMemberProfileIds(orgId: string, exceptUserId?: string): string[];
+  /** Whether the job was announced, is the team's own, or already has a draft or application of the person (GAP-331). */
+  mayKnowJob(session: AuthPayload, candidateProfileId: string, job: Job): Promise<boolean>;
   /** Closes the candidate's draft for a job after they applied to it (F-36). */
   markDraftSubmitted(candidateProfileId: string, jobId: string): Promise<void>;
   auditLogs: { push(entry: unknown): void };
@@ -70,6 +72,7 @@ export function registerApplicationRoutes(app: FastifyInstance, deps: Applicatio
     dispatchJob,
     notificationFor,
     orgMemberProfileIds,
+    mayKnowJob,
     markDraftSubmitted,
     auditLogs,
     organizationsById,
@@ -96,7 +99,7 @@ export function registerApplicationRoutes(app: FastifyInstance, deps: Applicatio
       }
 
       const job = jobsById.get(jobId);
-      if (!job) {
+      if (!job || !(await mayKnowJob(session, profile.id, job))) {
         throw new DomainError('NOT_FOUND', `Job with ID ${jobId} not found.`);
       }
 
@@ -220,11 +223,9 @@ export function registerApplicationRoutes(app: FastifyInstance, deps: Applicatio
         throw new DomainError('FORBIDDEN', 'Access to application is restricted.');
       }
 
-      // The candidate never sees the hiring team's private rejection note (C-18).
-      const visible =
-        isCandidate && !isOrgMember && !isAdmin
-          ? applicationForCandidate(application)
-          : application;
+      // The candidate never sees the hiring team's private rejection note (C-18),
+      // also when they have joined that team since (GAP-335).
+      const visible = isCandidate ? applicationForCandidate(application) : application;
       return reply.status(200).send({ application: visible });
     }
   );
@@ -259,7 +260,7 @@ export function registerApplicationRoutes(app: FastifyInstance, deps: Applicatio
         // pipeline a summary without a request per applicant.
         const histories = candidate ? workHistoriesOf(candidate.userId) : [];
         return {
-          ...app,
+          ...(candidate?.userId === session.userId ? applicationForCandidate(app) : app),
           candidate,
           evidence: app.attachedEvidenceIds
             .map((evId) => evidenceById.get(evId))
@@ -370,8 +371,7 @@ export function registerApplicationRoutes(app: FastifyInstance, deps: Applicatio
 
       return reply.status(200).send({
         message: 'Application status transitioned successfully.',
-        application:
-          isCandidateOwner && !isRecruiterForJob ? applicationForCandidate(updated) : updated,
+        application: isCandidateOwner ? applicationForCandidate(updated) : updated,
       });
     }
   );

@@ -10,6 +10,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { emailDeliveryConfigured, type ServerEnv } from '@talentsphere/config';
 import {
   DomainError,
+  REFERENCE_RECEIVED_TITLE,
   assertCorporateEmailEligible,
   assertEmailCodeIssuable,
   assertReferenceRequestAllowed,
@@ -650,7 +651,7 @@ export function registerWorkHistoryRoutes(app: FastifyInstance, deps: WorkHistor
         ? notificationFor({
             recipientId: candidateProfileId,
             type: 'reference_received',
-            title: `${reference.refereeName} responded to your reference request`,
+            title: REFERENCE_RECEIVED_TITLE,
             body: workHistory
               ? `For ${workHistory.title} at ${workHistory.companyName}.` +
                 (updatedHistory && updatedHistory.badgeTier !== 'none'

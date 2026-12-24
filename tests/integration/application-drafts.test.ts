@@ -257,6 +257,13 @@ describe('Integration: Application Draft Autosave & Recovery (F-36, BR-18, SSOT 
     });
     expect(job2Res.statusCode).toBe(201);
     job2Id = JSON.parse(job2Res.payload).job.id;
+    const published = await app.inject({
+      method: 'PATCH',
+      url: `/api/v1/jobs/${job2Id}/status`,
+      headers: { authorization: `Bearer ${recruiterToken}` },
+      payload: { status: 'published' },
+    });
+    expect(published.statusCode).toBe(200);
 
     // 2. Candidate saves draft for job 2
     await app.inject({

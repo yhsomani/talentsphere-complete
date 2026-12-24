@@ -69,6 +69,7 @@ async function build(opts: { applied?: () => boolean } = {}) {
     hasActiveApplication: () => opts.applied?.() ?? false,
     extractUser: () => ({ userId: 'user-1', roles: ['candidate'] }) as never,
     assertOwnedResume: () => undefined,
+    mayKnowJob: async () => true,
     profilesByUserId: new Map([['user-1', { id: 'cand-1' }]]) as never,
     jobsById: new Map([[JOB_ID, { id: JOB_ID }]]) as unknown as ReadonlyMap<string, Job>,
   });

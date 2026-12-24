@@ -1,7 +1,6 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { BrowserRouter, Navigate, Routes, Route, useLocation } from 'react-router-dom';
-import { hasSession } from './lib/session.js';
-import { SessionProvider } from './lib/SessionContext.js';
+import { SessionProvider, useSession } from './lib/SessionContext.js';
 import { Layout } from './components/Layout.js';
 import { LandingPage } from './pages/LandingPage.js';
 import { DashboardPage } from './pages/DashboardPage.js';
@@ -45,10 +44,21 @@ import { GoalPage } from './pages/GoalPage.js';
 // of silently dropping the user on /dashboard.
 const RequireAuth: React.FC<{ children: React.ReactElement }> = ({ children }) => {
   const location = useLocation();
-  if (hasSession()) return children;
+  const { account } = useSession();
+  const wasSignedIn = useRef(account !== null);
+  // Another account gets new pages: a form filled in by one person must not be
+  // saved by the next, who may have signed in from another tab (GAP-324).
+  if (account !== null) return <React.Fragment key={account}>{children}</React.Fragment>;
+  // Signed out while the page was open, here or in another tab: plain sign-in.
+  if (wasSignedIn.current) return <Navigate to="/login" replace />;
   const from = `${location.pathname}${location.search}`;
   return <Navigate to={`/login?return=${encodeURIComponent(from)}`} replace />;
 };
+
+/** A public page that shows more to a signed-in person: built anew for each of them, as above. */
+const PerAccount: React.FC<{ children: React.ReactElement }> = ({ children }) => (
+  <React.Fragment key={useSession().account}>{children}</React.Fragment>
+);
 
 const guarded = (element: React.ReactElement) => <RequireAuth>{element}</RequireAuth>;
 
@@ -64,12 +74,33 @@ export const App: React.FC = () => {
             <Route path="forgot-password" element={<ForgotPasswordPage />} />
             {/* Reached from the emailed reset link, without a session. */}
             <Route path="reset-password" element={<ResetPasswordPage />} />
-            <Route path="checkout" element={<CheckoutPage />} />
+            <Route
+              path="checkout"
+              element={
+                <PerAccount>
+                  <CheckoutPage />
+                </PerAccount>
+              }
+            />
             <Route path="privacy" element={<PrivacyPage />} />
             <Route path="terms" element={<TermsPage />} />
             {/* Job browsing is public; applying requires a session. */}
-            <Route path="jobs" element={<JobsPage />} />
-            <Route path="jobs/:id" element={<JobDetailPage />} />
+            <Route
+              path="jobs"
+              element={
+                <PerAccount>
+                  <JobsPage />
+                </PerAccount>
+              }
+            />
+            <Route
+              path="jobs/:id"
+              element={
+                <PerAccount>
+                  <JobDetailPage />
+                </PerAccount>
+              }
+            />
             {/* A referee responds from an emailed link, without an account. */}
             <Route path="reference/:id" element={<ReferencePage />} />
             <Route path="verify/:hash" element={<VerifyPage />} />
