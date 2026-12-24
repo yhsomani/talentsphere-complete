@@ -2,9 +2,11 @@
 // key. Fastify's per-request logger already binds `reqId`; the error handler
 // also passed it, so every rejected or failed request wrote a JSON line with
 // a duplicate key, which strict log parsers reject.
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import pg from 'pg';
 import type { FastifyInstance } from 'fastify';
 import { buildApp } from '../../apps/api/src/server.js';
+import { MemorySavedSearchStore } from '../../apps/api/src/storage/saved-search-store.js';
 
 describe('request log lines', () => {
   let app: FastifyInstance;
@@ -59,5 +61,51 @@ describe('request log lines', () => {
     const path = url.split('?')[0];
     expect(lines.filter((line) => line.includes(path!))).not.toHaveLength(0);
     expect(lines.filter((line) => line.includes(words))).toEqual([]);
+  });
+
+  // PostgreSQL quotes the value it refuses, and the key of a duplicate row.
+  it.each([
+    [422, { code: '22P02', message: 'invalid input syntax for type uuid: "Private words"' }],
+    [
+      500,
+      {
+        code: '23505',
+        message: 'duplicate key value violates unique constraint "users_email_key"',
+        detail: 'Key (email)=(Private words) already exists.',
+        where: "unnamed portal parameter $1 = 'Private words'",
+        constraint: 'users_email_key',
+      },
+    ],
+  ])('a database error answered with %i is logged without the value', async (status, fields) => {
+    const registered = await app.inject({
+      method: 'POST',
+      url: '/api/v1/auth/register',
+      payload: {
+        email: `log-${status}@example.com`,
+        fullName: 'Log Reader',
+        password: 'long-journey-passphrase-7',
+        role: 'candidate',
+      },
+    });
+    const error = Object.assign(new pg.DatabaseError(fields.message, 100, 'error'), fields);
+    const create = vi
+      .spyOn(MemorySavedSearchStore.prototype, 'create')
+      .mockRejectedValueOnce(error);
+    lines.length = 0;
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/v1/jobs/saved-searches',
+      headers: { authorization: `Bearer ${registered.json().token}` },
+      payload: { title: 'Any title' },
+    });
+    create.mockRestore();
+    expect(res.statusCode).toBe(status);
+
+    const logged = lines.map((line) => JSON.parse(line)).filter((line) => line.err);
+    expect(logged).toHaveLength(1);
+    expect(logged[0].err).toMatchObject({ code: fields.code });
+    // Still enough to find the statement.
+    expect(logged[0].err.stack).toContain('request-log-fields.test.ts');
+    expect(lines.filter((line) => line.includes('Private words'))).toEqual([]);
   });
 });
