@@ -68,6 +68,26 @@ describe('Stripe gateway retrieveSubscription (C-21)', () => {
     });
   });
 
+  it.each([
+    ['a cancellation date at the end of the paid period', 300, true],
+    ['a cancellation date after a later renewal', 900, false],
+    ['no cancellation date', null, false],
+  ])('reads %s when cancel_at_period_end is false (GAP-355)', async (_name, cancelAt, expected) => {
+    const snapshot = await gatewayWith(async (id) => ({
+      id,
+      customer: 'cus_1',
+      status: 'active',
+      cancel_at_period_end: false,
+      cancel_at: cancelAt,
+      canceled_at: null,
+      start_date: 100,
+      items: {
+        data: [{ price: { id: 'price_x' }, current_period_start: 200, current_period_end: 300 }],
+      },
+    })).retrieveSubscription('sub_1', 12345);
+    expect(snapshot.cancelAtPeriodEnd).toBe(expected);
+  });
+
   it('turns a provider failure into SERVICE_UNAVAILABLE', async () => {
     await expect(
       gatewayWith(async () => {
