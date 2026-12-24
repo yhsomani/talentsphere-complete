@@ -21,7 +21,7 @@
 
 ## 3. Structure
 
-> **Where the code stands.** [ARCHITECTURE.md](../ARCHITECTURE.md) describes the structure. Three files are large: `apps/api/src/server.ts` (4,296 lines on 2026-12-23, shrinking as routes move out under ADR-022), `packages/contracts/src/index.ts` (1,920) and `apps/api/src/storage/core-store.ts` (1,278). Routes call domain functions and storage adapters directly in several flows; there is no application use-case layer. These are measurements, not limits.
+> **Where the code stands.** [ARCHITECTURE.md](../ARCHITECTURE.md) describes the structure. Three files are large: `apps/api/src/server.ts` (4,555 lines on 2026-12-24; routes move out under ADR-022), `packages/contracts/src/index.ts` (1,938) and `apps/api/src/storage/core-store.ts` (1,348). Routes call domain functions and storage adapters directly in several flows; there is no application use-case layer. These are measurements, not limits.
 
 **Rules for evolution**
 

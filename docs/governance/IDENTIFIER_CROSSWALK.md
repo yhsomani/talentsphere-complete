@@ -16,7 +16,7 @@ Which document owns each identifier, how many exist, and where two series share 
 | `F-*` | [FEATURE_REGISTRY](../registries/FEATURE_REGISTRY.md) | 173 rows: `F-01` to `F-173` | Features. Blueprint `FEAT-*` numbers are not these |
 | `AC-*` | [FEATURE_REGISTRY](../registries/FEATURE_REGISTRY.md#first-release-acceptance-criteria-21-features) | `AC-<feature>-<n>` for 21 features | Acceptance criteria of the first release |
 | `BR-*` | [BUSINESS_RULE_REGISTRY](../registries/BUSINESS_RULE_REGISTRY.md) | 261 rows: `BR-01` to `BR-35`, then `BR-036` to `BR-248` and `BR-269` to `BR-281` | The first 35 are written with two digits; cite them that way |
-| `MIG-*` | [BUSINESS_RULE_REGISTRY](../registries/BUSINESS_RULE_REGISTRY.md) | 8 rows: `MIG-01` to `MIG-08` | Not part of the 256 |
+| `MIG-*` | [BUSINESS_RULE_REGISTRY](../registries/BUSINESS_RULE_REGISTRY.md) | 8 rows: `MIG-01` to `MIG-08` | Not part of the 261 |
 | `J-*` | [JOURNEY_REGISTRY](../experience/JOURNEY_REGISTRY.md) | 28 rows: `J-01` to `J-28` | A row does not prove that the journey is built |
 | `SSOT ADR-*` | [DECISIONS](../engineering/DECISIONS.md#early-decisions-adr-001-to-adr-013) | 13 rows: `ADR-001` to `ADR-013` | Early intent decisions |
 | `ARCHITECTURE ADR-*` | [DECISIONS](../engineering/DECISIONS.md#early-decisions-adr-001-to-adr-013) | 11 rows: `ADR-001` to `ADR-011` | Early as-built decisions, closed series |
@@ -63,7 +63,7 @@ A number without a row was never used or was withdrawn. It must not be used now.
 
 | Series | Numbers without a row |
 | --- | --- |
-| `GAP-*` (register, 001 to 340) | 133: 15–19, 31–39, 47–49, 56–59, 68–69, 73–79, 86–89, 92–99, 105–109, 114–199. The older series in SSOT uses 15–19 and 31–38 |
+| `GAP-*` (register, 001 to 341) | 133: 15–19, 31–39, 47–49, 56–59, 68–69, 73–79, 86–89, 92–99, 105–109, 114–199. The older series in SSOT uses 15–19 and 31–38 |
 | `C-*` | C-19 |
 | `CF-*` | CF-08, CF-09 |
 | `ADR-*` | ADR-014 |
@@ -74,4 +74,4 @@ A number without a row was never used or was withdrawn. It must not be used now.
 
 ## 7. Known wrong citation
 
-The header of the applied migration `supabase/migrations/00027_reputation_engine_schema.sql` cites `BR-247..BR-254`. Rules 249 to 254 do not exist, and BR-247 and BR-248 are about alumni, not reputation. The file cannot change (migrations are checksummed). Do not add rules to match it: `BR-249` to `BR-268` stay unused, and new rules start at `BR-269`.
+The header of the applied migration `supabase/migrations/00027_reputation_engine_schema.sql` cites `BR-247..BR-254`. Rules 249 to 254 do not exist, and BR-247 and BR-248 are about alumni, not reputation. The file cannot change (migrations are checksummed). Do not add rules to match it: `BR-249` to `BR-268` stay unused. New rules started at `BR-269`; the next free number is `BR-282`.

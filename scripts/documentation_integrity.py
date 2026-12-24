@@ -80,8 +80,36 @@ def unindexed_documents(root: Path, files: list[Path]) -> list[str]:
     )
 
 
+def heading_anchors(markdown: str) -> set[str]:
+    """The anchors GitHub gives the headings of a document, and its explicit ones."""
+    anchors: set[str] = set()
+    seen: dict[str, int] = {}
+    fence = ""
+    for line in markdown.splitlines():
+        marker = re.match(r" {0,3}(`{3,}|~{3,})", line)
+        if marker:
+            if not fence:
+                fence = marker.group(1)
+            elif marker.group(1).startswith(fence):
+                fence = ""
+            continue
+        if fence:
+            continue
+        anchors.update(re.findall(r'<a (?:id|name)="([^"]+)"', line))
+        heading = re.match(r" {0,3}#{1,6}[ \t]+(.*?)[ \t]*#*$", line)
+        if not heading:
+            continue
+        text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", heading.group(1))
+        slug = re.sub(r"[^\w\- ]", "", text.strip().lower()).replace(" ", "-")
+        count = seen.get(slug, 0)
+        seen[slug] = count + 1
+        anchors.add(f"{slug}-{count}" if count else slug)
+    return anchors
+
+
 def local_link_issues(root: Path, markdown_path: Path, markdown: str) -> list[str]:
-    """Check local link targets, not fragments or semantic correctness."""
+    """Check local link targets and their headings, not semantic correctness."""
+    source = markdown
     issues: list[str] = []
     # Links in examples are literal source, not navigable Markdown links.
     markdown = re.sub(
@@ -102,8 +130,12 @@ def local_link_issues(root: Path, markdown_path: Path, markdown: str) -> list[st
             ("https://", "http://", "mailto:", "tel:", "data:", "//")
         ):
             continue
-        target = unquote(target.split("#", 1)[0])
+        path_part, _, fragment = target.partition("#")
+        target, fragment = unquote(path_part), unquote(fragment)
         if not target:
+            if fragment and fragment not in heading_anchors(source):
+                issues.append(
+                    f"{markdown_path.relative_to(root)}: no heading for link: #{fragment}")
             continue
         # A glob is an example/pattern, not a resolvable Markdown destination.
         if any(char in target for char in "*?[]"):
@@ -124,6 +156,14 @@ def local_link_issues(root: Path, markdown_path: Path, markdown: str) -> list[st
             continue
         elif not candidate.is_file():
             issues.append(f"{markdown_path.relative_to(root)}: broken local link: {target}")
+        elif fragment and candidate.suffix.lower() in {".md", ".mdx"}:
+            try:
+                anchors = heading_anchors(candidate.read_text(encoding="utf-8"))
+            except (OSError, UnicodeError):
+                continue
+            if fragment not in anchors:
+                issues.append(
+                    f"{markdown_path.relative_to(root)}: no heading for link: {target}#{fragment}")
     return issues
 
 
@@ -251,7 +291,7 @@ def audit(root: Path, strict_links: bool = False) -> dict[str, Any]:
         "schema_version": 1,
         "source_commit": source_commit(root),
         "scope": (
-            "index coverage, local links, Markdown-only diagram policy, the "
+            "index coverage, local links and the headings they name, Markdown-only diagram policy, the "
             "no-code-line-number rule and no scripts under docs/; "
             "does not validate semantic agreement, implementation claims, approval or test coverage"
         ),
@@ -264,7 +304,7 @@ def audit(root: Path, strict_links: bool = False) -> dict[str, Any]:
             "strict": strict_links,
             "issue_count": len(link_issues),
             "issues": link_issues,
-            "fragments_checked": False,
+            "fragments_checked": True,
         },
         "warnings": warnings,
         "errors": errors,

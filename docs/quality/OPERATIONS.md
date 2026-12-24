@@ -128,7 +128,7 @@ Images are built on the host and earlier ones are not kept by name, so going bac
 
 1. Is Brevo working, and is the account within its daily limit?
 2. `GET /api/v1/admin/health-diagnostics` shows whether the worker is alive and how many jobs wait.
-3. In `background_jobs`, look at the state and error of the email jobs. A job is tried three times. Do not copy payloads: they can hold a code.
+3. In `background_jobs`, look at the state and error of the email jobs. While Brevo is down, a work-email code is tried up to 10 times (about 6 minutes), a password reset 12 times (15 minutes) and a reference request 16 times (9 hours). A send without a clear answer is tried at most 5 times, because it may have arrived. After that the job is `dead`. Do not copy payloads: they can hold a code.
 4. "Accepted" in the worker log means that Brevo took the message, not that it arrived. Check bounces in Brevo.
 5. Codes and links expire (15 minutes for a work-email code, 30 minutes for a password reset). After the fix, people ask for a new one; do not send old jobs again.
 
@@ -226,7 +226,7 @@ Then prove it with a throwaway pull request: a failing or missing check blocks, 
 
 Only on a restored, isolated copy, with the owner's permission, never on production. Record: the backup's date and PostgreSQL version; row counts and emails that differ only by case; the migration's checksum and commit; constraints, indexes, foreign keys, grants and row-level security before and after; rows changed, with values removed; a second run that changes nothing; how to go back or forward if it fails; a smoke check; who ran it and when. Stop if the backup, the rule for duplicates or the way back is unclear. The preflight commands are in section 9.
 
-## 9. Operating the current build (source checked 2026-10-23)
+## 9. Operating the current build
 
 This section is what the code in this repository requires today.
 
@@ -276,7 +276,7 @@ transaction pooler, Supabase project ref and `sslmode=verify-full` when hosted),
 billing and allow a localhost origin. Deployed boot also refuses an unset `TRUST_PROXY`
 (set the proxy hop count, or `false` when clients connect directly), and every environment
 refuses a zero or negative `AUTH_RATE_LIMIT_MAX_REQUESTS` or `RATE_LIMIT_*` value (GAP-072).
-Also checked: `EMAIL_PROVIDER=brevo` needs `BREVO_API_KEY` and `EMAIL_FROM`; `BILLING_MODE=stripe` needs `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` and at least one `STRIPE_PRICE_*` id, all distinct (`stripeConfigProblems()`, which `apps/api/src/server.ts` also runs outside deployed environments), and in production a test-mode (`sk_test_`/`rk_test_`) key is refused; a `BILLING_WEBHOOK_SECRET` that is the published test secret is refused. **Not checked at boot:** that `BILLING_WEBHOOK_SECRET` is set at all (unset means the billing webhook answers 503); set it deliberately (source re-read at `1cc36ca`, 2026-12-09).
+Also checked: `EMAIL_PROVIDER=brevo` needs `BREVO_API_KEY` and `EMAIL_FROM`; `BILLING_MODE=stripe` needs `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` and at least one `STRIPE_PRICE_*` id, all distinct (`stripeConfigProblems()`, which `apps/api/src/server.ts` also runs outside deployed environments), and in production a test-mode (`sk_test_`/`rk_test_`) key is refused; a `BILLING_WEBHOOK_SECRET` that is the published test secret is refused. **Not checked at boot:** that `BILLING_WEBHOOK_SECRET` is set at all (unset means the billing webhook answers 503); set it deliberately.
 
 **Server timeouts** (GAP-070, fixed in code): a connection silent for 10 s is closed, a whole
 request must arrive within 60 s (a 5 MB upload at about 1 Mbit/s), and idle keep-alive
@@ -292,28 +292,30 @@ sockets close after 5 s.
 | `CLAMAV_HOST`, `CLAMAV_PORT` (default 3310) | ClamAV daemon. Unset: deployed environments refuse every upload with 503; development and tests store files marked `not_scanned` |
 | (no setting) | Size limits are per purpose in `FILE_PURPOSE_RULES` (`packages/domain/src/files.ts`); the route body limit is the largest of them |
 
-Both compose files (`deploy/oracle`, `deploy/coolify`) set these: a `clamav` service (`clamav/clamav-debian:1.4`, no published port, `internal` and `egress` networks so it can fetch signatures), `CLAMAV_HOST=clamav`, and `FILE_STORAGE_DIR=/var/lib/talentsphere/files` on the `files_data` volume. `FILE_STORAGE` defaults to `local`; set it and the five `S3_*` values to use object storage (ADR-039). clamd takes a few minutes to load its signatures on first start, and uploads answer 503 until it does; check with `docker compose exec clamav clamdscan --ping 1` (the image ships `clamdscan`; not run here). Proven only on a running staging host (ADR-025, GAP-054).
+The Oracle and Coolify compose files set these: a `clamav` service (`clamav/clamav-debian:1.4`, no published port, `internal` and `egress` networks so it can fetch signatures), `CLAMAV_HOST=clamav`, and `FILE_STORAGE_DIR=/var/lib/talentsphere/files` on the `files_data` volume. `FILE_STORAGE` defaults to `local`; set it and the five `S3_*` values to use object storage (ADR-039). clamd takes a few minutes to load its signatures on first start, and uploads answer 503 until it does; check with `docker compose exec clamav clamdscan --ping 1` (the image ships `clamdscan`; not run here). Proven only on a running staging host (ADR-025, GAP-054).
 
 ### Settings declared but not read
 
 `APP_NAME`, `API_URL`, `LOG_FORMAT`, `DIRECT_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`,
 `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_JWKS_URL`, the `SUPABASE_BUCKET_*` names and the
-`AI_*` flags (`AI_ENABLED`, `AI_FREE_USER_PAID_INFERENCE`, `AI_CLOUD_FALLBACK_ENABLED`, `AI_REQUEST_TIMEOUT_MS`) are in the schema but no code reads them (16 names; re-counted by code search at `c851b64`, 2026-12-10, when `APP_NAME` was found missing from the earlier count of 15). `SUPABASE_SERVICE_ROLE_KEY` is mentioned only by the client-secret scan (`scripts/check-client-secrets.mjs`) and CI, never as configuration. Setting them has no
+`AI_*` flags (`AI_ENABLED`, `AI_FREE_USER_PAID_INFERENCE`, `AI_CLOUD_FALLBACK_ENABLED`, `AI_REQUEST_TIMEOUT_MS`) are in the schema but no code reads them (16 names, searched again on 2026-12-24). `SUPABASE_SERVICE_ROLE_KEY` is mentioned only by the client-secret scan (`scripts/check-client-secrets.mjs`) and CI, never as configuration. Setting them has no
 effect; in particular `AI_ENABLED=false` does not disable AI routes (GAP-071).
 
 ### Database
 
-- The API now holds a PostgreSQL session advisory lock for its entire
+- The API holds a PostgreSQL session advisory lock for its entire
   lifetime (`pg_try_advisory_lock(718201, 1)`). A second API process against
   the same database refuses to boot, rather than serving a stale read model.
   If the lock session is lost, API traffic answers 503 and the process shuts
   down with exit code 1, so that its supervisor restarts it (`lifecycle.ts`).
   This is a **single-writer enforcement**, not horizontal scaling support.
 - The worker checks `public.worker_health.last_seen_at` between claim cycles and writes a heartbeat when ten seconds have elapsed; long batches can delay the write.
-  Admin health diagnostics now mark the queue degraded if the last heartbeat
+  Admin health diagnostics mark the queue degraded if the last heartbeat
   is more than 45 seconds old, missing, or unavailable. Monitor stale
   heartbeats and `background_jobs` retry/dead records. An API health liveness
-  response alone does not establish worker processing.
+  response alone does not establish worker processing. The container's own health check
+  (`apps/worker/src/health.ts`) allows two minutes; Compose shows an unhealthy container
+  but does not restart it.
 - For ordinary local PostgreSQL, apply migrations with `pnpm db:migrate` (`scripts/migrate.mjs`: one transaction per
   file, `schema_migrations` ledger, re-running is a no-op). CI applies all migrations to
   an empty database and re-runs the runner on every push. Hosted Supabase must use the separate [migration gate](../engineering/HOSTED_SUPABASE.md#hosted-supabase-migration-gate-and-dependency-audit); the local runner refuses it.
@@ -330,28 +332,26 @@ effect; in particular `AI_ENABLED=false` does not disable AI routes (GAP-071).
 
 ### What survives a restart
 
-Erasure request creation, status history and cancellation now use the existing
-`public.data_erasure_requests` PostgreSQL table through
-`apps/api/src/storage/erasure-store.ts`. A database account-row lock
-serializes concurrent erasure requests. The immediate erasure operation is
-still separate. The clocks are
+The core loop — accounts, profiles, organizations and members, skills, jobs,
+applications, evidence, work history, references, open email challenges,
+notifications and notification preferences, and messaging — and background jobs. Dedicated SQL stores also persist account metadata, erasure requests, saved searches/jobs, application drafts, job alerts, professional connections, admin audit, flags and billing (see the store list in [`DATABASE.md`](../engineering/DATABASE.md)). Remaining ephemeral routes keep state in process memory and are labelled with
+the response header `x-talentsphere-durability: ephemeral` (registry:
+`apps/api/src/durability.ts`; admin health diagnostics report the split).
+
+**Erasure requests** are stored in `data_erasure_requests`
+(`apps/api/src/storage/erasure-store.ts`), and a lock on the account's row puts
+requests made at the same moment in order. The person's own "erase now" call is a
+separate route. The clocks are
 decided ([ADR-024](../engineering/DECISIONS.md#adr-024--erasure-clocks-and-legal-text-issue-45-ssot-dor-017)):
 a request can be cancelled for 14 days (`GDPR_GRACE_PERIOD_DAYS`) and must be
 complete within 30 days of the request (`ERASURE_COMPLETION_DAYS`, returned as
 `completeBy`). Since ADR-044 an hourly sweep inside the API process carries
 out every request whose window has ended and finishes interrupted runs; a
 failure is logged as `scheduled erasure failed; will retry`. The same sweep
-purges password-reset records a day after expiry and unconfirmed imports.
+deletes records that are past their time ([DATABASE](../engineering/DATABASE.md#data-lifecycle-and-privacy)).
 Watch the API log for that message; a request still `grace_period` or
 `processing` more than a day after its window is an incident. The sweep runs
 only while the API runs, and not with `NODE_ENV=test`.
-
-
-The core loop — accounts, profiles, organizations and members, skills, jobs,
-applications, evidence, work history, references, open email challenges,
-notifications and notification preferences, and messaging — and background jobs. Dedicated SQL stores also persist account metadata, erasure requests, saved searches/jobs, application drafts, job alerts, professional connections, admin audit, flags and billing (see the store list in [`DATABASE.md`](../engineering/DATABASE.md)). Remaining ephemeral routes keep state in process memory and are labelled with
-the response header `x-talentsphere-durability: ephemeral` (registry:
-`apps/api/src/durability.ts`; admin health diagnostics report the split).
 
 ### Transactional email (opt-in)
 
@@ -373,13 +373,12 @@ With no configuration, deployed creation endpoints fail closed with 503.
 
 ### Account metadata and secret handling
 
-User settings and export-request history now use existing `user_settings` and
-`data_export_requests` PostgreSQL tables. AI keys can no longer be saved,
+User settings and export requests are stored in `user_settings` and
+`data_export_requests`. AI keys can no longer be saved,
 and the hourly sweep deletes any that were (ADR-056). `BYO_AI_KEY_ENCRYPTION_KEY`
 is not read any more and can be removed from a deployment.
-Account erasure clears those tables and a defined set of in-process private
-maps, but other modules, shared records and backups still require the owner-
-approved full erasure/retention inventory.
+What an account erasure deletes and what it keeps is in
+[DATABASE](../engineering/DATABASE.md#data-lifecycle-and-privacy).
 
 ### Data export
 
@@ -461,7 +460,7 @@ separate staging evidence and operator approval before closing #46 or #47.
 ### Health
 
 - `/health` — liveness. `/api/v1/health` — adds environment. Both are exempt from the rate limiter, so a load balancer's polling can never throttle the API into looking dead.
-- `/ready` — readiness: a live database round trip (2 s budget, result cached 1 s), answering ready or not ready; 503 when the writer lease is lost or a write got no answer. The worker is not a dependency. Both Caddyfiles (`deploy/oracle/Caddyfile`, `deploy/coolify/Caddyfile`) proxy `/health` and `/ready` to the API, so an uptime monitor on `https://<domain>/ready` sees the API's answer (GAP-100, closed; re-read 2026-12-21). Until that fix only `/api/*` reached the API and these paths returned the web page.
+- `/ready` — readiness: a live database round trip (2 s budget, result cached 1 s), answering ready or not ready; 503 when the writer lease is lost or a write got no answer. The worker is not a dependency. Both Caddyfiles (`deploy/oracle/Caddyfile`, `deploy/coolify/Caddyfile`) proxy `/health` and `/ready` to the API, so an uptime monitor on `https://<domain>/ready` sees the API's answer (GAP-100, closed).
 - `GET /api/v1/admin/health-diagnostics` (platform admin) — storage mode, database
   reachability (a live round-trip), queue status and active job count, and how many routes
   are durable. Worker liveness uses the database heartbeat and flags an absent or stale worker.

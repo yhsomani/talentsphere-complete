@@ -6,9 +6,9 @@ This file owns the test strategy, what each suite proves, which tests cover the 
 
 | Commit | Where | Result |
 | --- | --- | --- |
-| `f53c57dc` (`main`, 2026-12-23) | CI run [51217648716](https://github.com/yhsomani/talentsphere-complete/actions/runs/51217648716), all steps passed | Unit, integration and security: 1,973 passed and 1 expected failure in 202 files. PostgreSQL: 123 passed in 37 files, with all 68 migrations on an empty database. Browser: 406 passed in 8.5 minutes. Dependency audit passed |
+| `6de7e944` (`main`, 2026-12-24) | CI run [51580451026](https://github.com/yhsomani/talentsphere-complete/actions/runs/51580451026), Verify job, all steps passed | Unit, integration and security: 2,184 passed in 225 files. PostgreSQL: 159 passed in 44 files, with all 71 migrations on an empty database. Browser: 445 passed in 9.0 minutes |
 
-It describes that commit only. It says nothing about staging, real email, a restore, or a person using a screen reader. The "expected failure" is one test marked `it.fails` that recorded a known limit (the order of a person's evidence list); the list was corrected on 2026-12-23 and the test now runs as a normal one.
+It describes that commit only. It says nothing about staging, real email, a restore, or a person using a screen reader.
 
 **Files today (2026-12-24):** 110 unit, 104 integration, 11 security, 44 PostgreSQL and 93 browser spec files. 32 of the 93 browser specs open no page: they call the API only.
 
@@ -269,7 +269,7 @@ Enforced by `.github/workflows/ci.yml` on every pull request, on every push to `
 
 A second job in the same workflow, `Dependency audit`, runs `pnpm audit --prod --audit-level=high` and fails on a high or critical advisory in a production dependency. It is separate from the numbered steps above, which all belong to the `Verify` job.
 
-`oracle-staging.yml` also runs `bash scripts/check-deploy-images.sh`, on amd64 and arm64, when deploy files, dependencies, scripts or migrations change, and every Monday. It builds the three images, refuses development packages in the API and worker images, applies the migrations and the schema preflight with the API image on an empty PostgreSQL, starts the API and the worker, and fails on a high or critical vulnerability with a fix in our images (Trivy; not the libraries inside the Caddy program). It needs Docker; `SKIP_SCAN=1` leaves the scan out.
+`oracle-staging.yml` also runs `bash scripts/check-deploy-images.sh`, on amd64 and arm64, when deploy files, dependencies, scripts or migrations change, and every Monday. It builds the three images, refuses development packages in the API and worker images, applies the migrations and the schema preflight with the API image on an empty PostgreSQL, starts the API and the worker, runs the worker's own health check, and fails on a high or critical vulnerability with a fix in our images (Trivy; not the libraries inside the Caddy program). It needs Docker; `SKIP_SCAN=1` leaves the scan out.
 
 Concurrency: a newer push to the same pull request cancels the older run. A push to `main` runs in its own group per commit and is never cancelled by a later merge. A pull-request title or body edit that does not change the base runs in its own group, so its skipped run cannot cancel the CI run of the head it describes. That skipped run still completes; `agent-review-gate.yml` ignores it since 2026-12-24, so the check of the real run stands (GAP-280).
 

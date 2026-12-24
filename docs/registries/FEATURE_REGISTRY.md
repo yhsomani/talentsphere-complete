@@ -207,7 +207,7 @@ This file owns the canonical 173-feature identities, names and dependency refere
 
 ## Implementation status (2026-12-22)
 
-This section is the current per-feature status. It was read from the source at `58ab2c7d`: the web pages and the API calls they make, `apps/api/src/durability.ts`, `apps/api/src/parked.ts`, the route modules, `packages/domain/src` and the test files. Application code there is the same as at `dd1a8cb` apart from dependency versions; the last full local test run was at `dd1a8cb` ([TESTING](../quality/TESTING.md)).
+This section is the current per-feature status. It was read from the source at `58ab2c7d`: the web pages and the API calls they make, `apps/api/src/durability.ts`, `apps/api/src/parked.ts`, the route modules, `packages/domain/src` and the test files. Application code there is the same as at `dd1a8cb` apart from dependency versions; the latest full test run is in [TESTING](../quality/TESTING.md#latest-full-run).
 
 **How to read it.** A status describes the capability the feature's name promises, not its whole SSOT §9 contract, which is larger. *Parked* means the routes answer 404 in staging and production unless an admin turns the feature flag on (`parked.ts`). *Memory* means the data is lost when the API restarts.
 
@@ -332,7 +332,7 @@ Update a feature's row in the same pull request that changes its screen, route, 
 
 ## First-release acceptance criteria (21 features)
 
-What each `GA` feature of [PRD §8](../product/PRD.md#approved-first-release-2026-12-22) must do. Approved on 2026-12-23 by the delegate the owner named for this documentation work; the owner can change any line. They replace the wider lists in [SSOT §9](../SSOT.md) where the two differ: an age check, sign-in with other accounts, a completeness score, a photo and speed targets are not part of this release.
+What each `GA` feature of [PRD §8](../product/PRD.md#approved-first-release-2026-12-22) must do. Approved on 2026-12-23 by the delegate the owner named for this documentation work; the owner can change any line. They replace the wider lists in [SSOT §9](../SSOT.md) where the two differ: sign-in with other accounts, a completeness score, a photo and speed targets are not part of this release.
 
 - A criterion says what must be true. It does not say that it is true. The test files for each feature are in [TESTING §5](../quality/TESTING.md#tests-for-each-feature-of-the-first-release), with the criteria that have no test. Known faults are in the [gap register](../governance/GAP_REGISTER.md); where a criterion fails today, the gap is named beside it.
 - "Hiring team" means the members of a company whose role allows `review_candidates` in `ORG_ROLE_POLICY`: owner, admin, recruiter and hiring manager.
@@ -542,7 +542,7 @@ No approved rule requires these, and none is true today.
 | A candidate can send a résumé with an application | An application holds a cover letter and chosen evidence only | Owner: is this intended? |
 | A candidate can add skill evidence in the release | Evidence comes from challenges, courses and import, which are `NEXT` | Owner: accept, or add a form |
 | A mistake in a published job can be corrected | Close the job and post it again | T-104 |
-| A hire is recorded only after the candidate accepts | The hiring team can choose "Mark hired" on an offer | Launch item 24 |
+| A hire is recorded only after the candidate accepts | The hiring team can also choose "Mark hired" on an offer | Decided 2026-12-01: both may record it (ADR-036, AC-F06-3) |
 
 ### What `NEXT` features need first
 

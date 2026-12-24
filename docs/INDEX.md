@@ -12,7 +12,7 @@ Start here. Every document is listed once, with the question it answers. Links a
 | know what is built and which rules the code must follow | [ARCHITECTURE](ARCHITECTURE.md) |
 | know if a feature is built, and when it is good enough | [Feature status](registries/FEATURE_REGISTRY.md#implementation-status-2026-12-22) and [acceptance criteria](registries/FEATURE_REGISTRY.md#first-release-acceptance-criteria-21-features) |
 | pick up work | [Implementation tracker](governance/IMPLEMENTATION_TRACKER.md) |
-| know what is wrong or missing | [Gap register](governance/GAP_REGISTER.md#status-summary-2026-12-23) |
+| know what is wrong or missing | [Gap register](governance/GAP_REGISTER.md#status-summary) |
 | know what must be true before launch | [Launch list](quality/OPERATIONS.md#launch-list) |
 | work here as a coding agent | [AGENTS.md](../AGENTS.md), then [Task context paths](#task-context-paths) |
 

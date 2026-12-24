@@ -1,13 +1,12 @@
-
 # Database and persistence
 
 > **Status.** Living document: the schema in the migrations and how the code uses it. The hosted database is described in [HOSTED_SUPABASE.md](HOSTED_SUPABASE.md).
 
-Source cross-check: `431c425a`, 2026-10-23; counts, the relationship row, the
-durability and erasure sentences, the ER diagram, unused tables and identity keys
-re-checked against `466ba74`, 2026-11-30 (documentation audit; the unused-table list and the erasure paragraph were re-checked against `0a73fc6` on 2026-12-08; open database
-problems are in the [gap register](../governance/GAP_REGISTER.md) §2.2). This is a source/storage reference,
-not a claim about an applied database. The schema is the ordered SQL in
+Checked on 2026-12-24 at `a7bc7807`: the counts of tables, row-level security and
+unused tables, on an empty PostgreSQL 16 with all 71 migrations applied. Other
+sections were checked on the dates that Git shows. Open database problems are in
+the [gap register](../governance/GAP_REGISTER.md) §2.2. This describes the repository,
+not a deployed database. The schema is the ordered SQL in
 [supabase/migrations](../../supabase/migrations); the API does not use every table.
 
 ## Ownership and relationships
@@ -35,7 +34,7 @@ pooling cannot be assumed compatible with this session-scoped lease.
 | [portfolio-store.ts](../../apps/api/src/storage/portfolio-store.ts) | `portfolio_projects` with their skills, evidence links and media (00011) | Write-through: one transaction saves the project and replaces its child rows, then the in-memory read model, which is rebuilt from the tables at boot. A project may link only canonical skills and its owner's own evidence; media ids are issued by the server. Delete cascades; erasure deletes the owner's projects |
 | [lms-store.ts](../../apps/api/src/storage/lms-store.ts) | `courses`, `course_skills`, `course_modules`, `lessons`, `course_enrollments`, `lesson_progress`, `course_certificates`, `certificate_revocations` (00005, 00021, 00062) | Write-through: SQL first, then the in-memory read model, which is rebuilt from the tables at boot. A lesson's progress, the enrolment it updates and any certificate it earns are written in one transaction; the completion evidence is written just before through `persist()`. A course may link only canonical skills. Erasure deletes the learner's enrolments and progress; their certificates stay verifiable with the enrolment link set to NULL (00062). XP and learning-impact records are still in memory |
 | [challenge-store.ts](../../apps/api/src/storage/challenge-store.ts) | `challenges` with `challenge_skills`, `assessment_sessions`, `challenge_submissions` (00004, 00063) | Write-through: SQL first, then the in-memory read model, which is rebuilt from the tables at boot, so an open AI_PROHIBITED session still blocks AI assistance after a restart. A submission and the session it closes are written in one transaction; submissions are write-only (the evidence cites their id). A challenge may link only canonical skills. Erasure deletes the candidate's sessions and submitted code. XP awards are still in memory |
-| [moderation-store.ts](../../apps/api/src/storage/moderation-store.ts) | `moderation_reports`, `moderation_appeals` (00017, 00064) | Write-through: SQL first, then the in-memory read model, which is rebuilt from the tables at boot. People on both tables are user ids (00064, matching the RLS policies). An upheld appeal and the report it reverses are written in one transaction, and so are a suspension from the admin console and its report (`moderationReport` in `core-store.ts`). Each step of a case also writes an `admin_audit_logs` row in its transaction (GAP-305). Pending permanent-ban proposals (BR-068) stay in memory, so after a restart a ban must be proposed again. Erasure keeps the records, and the hourly sweep later clears the reporter's text (BR-273); appeals have no decision (GAP-233) |
+| [moderation-store.ts](../../apps/api/src/storage/moderation-store.ts) | `moderation_reports`, `moderation_appeals` (00017, 00064) | Write-through: SQL first, then the in-memory read model, which is rebuilt from the tables at boot. People on both tables are user ids (00064, matching the RLS policies). An upheld appeal and the report it reverses are written in one transaction, and so are a suspension from the admin console and its report (`moderationReport` in `core-store.ts`). Each step of a case also writes an `admin_audit_logs` row in its transaction (GAP-305). Pending permanent-ban proposals (BR-068) stay in memory, so after a restart a ban must be proposed again. Erasure keeps the records, and the hourly sweep later clears the reporter's text (BR-273) and, a year after a case ends, its other words, appeals included (BR-280) |
 | [interview-store.ts](../../apps/api/src/storage/interview-store.ts) | `interview_questions`, `interview_assessments`, `interview_scorecards`, `interview_ai_feedbacks` (00026) | SQL first, then the in-memory read model, loaded at boot. The feature is parked, but the tables are still loaded |
 | [salary-store.ts](../../apps/api/src/storage/salary-store.ts) | `salary_reports` (00023) | SQL first, then the in-memory read model, loaded at boot. The feature is parked, but the table is still loaded. Erasure deletes the person's reports |
 | [resume-store.ts](../../apps/api/src/storage/resume-store.ts) | `resumes`, `resume_exports` (00009) | Write-through (ADR-038): SQL first, then the read model rebuilt at boot. A resume row is replaced only by its owner; exports are append-only, and deleting one only sets `status` and `deleted_at`. Deleting a résumé removes its row, and its exports cascade (GAP-309). Erasure deletes the owner's résumés; exports cascade |
@@ -232,7 +231,7 @@ by another tool without these prerequisites (GAP-020).
 
 ### Tables no production code uses
 
-58 of the 118 tables were not named by any production SQL at `466ba74`. A mechanical re-scan at `main` `0a73fc6` (2026-12-08) finds 48 listed below: 47 that no production TypeScript names in a `FROM`, `INTO`, `UPDATE`, `JOIN` or `TABLE` clause, plus `skill_freshness_history`, which erasure only deletes from. The drop from 58 comes from ADR-038 and ADR-040 (`resumes`, `resume_exports`, `skill_freshness`, `skill_relationships`), the interview store (T-081, PR #225 and #226), the salary store (T-083, PR #232) and the certificate revocation writes (GAP-024, PR #156); the scan is a text match, not a runtime trace, and dynamic SQL would not appear in it. The tables are unused because the
+48 of the 119 tables, listed below: 47 that no production TypeScript names in a `FROM`, `INTO`, `UPDATE`, `JOIN` or `TABLE` clause, plus `skill_freshness_history`, which erasure only deletes from. Scanned on 2026-12-24 at `a7bc7807`; the list is the same as on 2026-12-08. The scan is a text match, not a runtime trace, and dynamic SQL would not appear in it. The tables are unused because the
 module keeps its state in process memory or the table has no consumer (GAP-030):
 
 | Owning module | Unused tables |
@@ -255,8 +254,10 @@ bypasses RLS. 24 tables have RLS with no policy (deny-all to client roles), incl
 
 ## Data lifecycle and privacy
 
-Passwords use salted, versioned PBKDF2 hashes. Work-email codes and reference
-bearer tokens are stored as SHA-256 hashes; pending email jobs necessarily carry
+Passwords use salted, versioned PBKDF2 hashes. Reference
+tokens are stored as SHA-256 hashes, and work-email codes as a hash made with a server
+key (`deriveWorkEmailCodeKey` in `apps/api/src/log-safety.ts`), because a six-digit code
+is easy to guess from a plain hash. Pending email jobs necessarily carry
 delivery payloads. When a job finishes, only the one-time codes and tokens are
 removed from it; the address and names stay until the job is purged. Development outbox
 logs contain delivery text. Treat these logs as sensitive.
@@ -345,8 +346,7 @@ connection is not proof that RLS protects API calls. Review grants, policies,
 views and privileged functions separately before any direct Data API access;
 application tokens are not Supabase Auth identities. Private-data two-user tests
 exist in `tests/pg/private-data-rls.test.ts`; memory and SQL-text tests cannot prove
-hosted isolation. No database was queried, migrated or tested during this
-source-only documentation pass.
+isolation on a hosted database.
 
 ## Migration inventory
 

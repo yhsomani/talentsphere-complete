@@ -1,6 +1,6 @@
 # Hosted Supabase
 
-> **Not the launch path.** The pilot runs PostgreSQL on the Oracle host ([ADR-025](DECISIONS.md)). Hosted Supabase stays possible, and the owner has not confirmed the choice (see the [launch list](../quality/OPERATIONS.md#launch-list)). This page is the only one about it: what was applied, what is missing, and what must be proven first. The SQL files are in `supabase/hosted/`.
+> **Not the launch path.** The launch database is PostgreSQL on the Oracle host (owner decision 2026-12-24, [ADR-054](DECISIONS.md#adr-054--owner-decisions-before-launch-age-kept-records-database-and-alerts)), so the hosted project is not brought up to date. If that decision changes, GAP-021 returns. This page is the only one about it: what was applied, what is missing, and what must be proven first. The SQL files are in `supabase/hosted/`.
 
 The hosted project is `talentsphere-production`, reference `qidckctwrkxyiwworchd`, in Mumbai (`ap-south-1`). No other Supabase project is supported.
 

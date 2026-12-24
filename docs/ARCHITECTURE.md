@@ -1,6 +1,6 @@
 # TalentSphere — architecture as implemented
 
-> **Status.** Living document: the system as the code builds it. Sections 2, 8 and 24.1 were checked against the source at `f53c57dc` on 2026-12-23; the other sections on the dates that Git shows. Reading the source proves what the code does, not what a deployed system does.
+> **Status.** Living document: the system as the code builds it. Sections 2, 8, 23 and 24.1 were checked against the source at `a7bc7807` on 2026-12-24; the other sections on the dates that Git shows. Reading the source proves what the code does, not what a deployed system does.
 >
 > **What this file holds.** How the running system is put together, its boundaries, its limits and the rules it must keep. What the product should do is in [SSOT.md](SSOT.md). Known problems are in the [gap register](governance/GAP_REGISTER.md), decisions in [DECISIONS.md](engineering/DECISIONS.md), and [the index](INDEX.md) names the owner of every other subject.
 
@@ -49,7 +49,7 @@ The [API reference](engineering/API_CONTRACTS.md) owns the list of endpoints and
 | Billing | Stripe Checkout/Portal/SDK callback, durable subscription/invoice/event records | Disabled by default; live acceptance unverified |
 | Import | JSON Resume and CSV text parsed in the API; confirmed entries become unverified claims, with 7-day undo (ADR-033, migration 00065) | No PDF, DOCX, LinkedIn ZIP or GitHub import yet; raw file not kept |
 | Goals | One private career goal per person; gaps and next steps computed on read from published postings (ADR-034, migration 00066) | Plan not editable; no course or challenge recommendations |
-| Files | Private uploads behind an `ObjectStore` (local disk, or S3-compatible signed with SigV4), ClamAV scanning, 5-minute signed reads (ADR-020) | Both compose files run `clamd` and keep files on a volume or in S3 (ADR-039); the Résumés page uploads résumé files; profile-photo and import uploads have no screen |
+| Files | Private uploads behind an `ObjectStore` (local disk, or S3-compatible signed with SigV4), ClamAV scanning, 5-minute signed reads (ADR-020) | The Oracle and Coolify compose files run `clamd` and keep files on a volume or in S3 (ADR-039); the Résumés page uploads résumé files; profile-photo and import uploads have no screen |
 | Email | Opt-in Brevo (provider-independent service) for work-email verification, reference requests and password reset | Provider acceptance is not mailbox delivery; no push/SMS |
 | AI | Local heuristic and simpler assistant scaffold | No remote model execution; keys cannot be saved (ADR-056) |
 | Search | In-process matching/ranking over available data | No PostgreSQL FTS runtime integration |
@@ -57,7 +57,7 @@ The [API reference](engineering/API_CONTRACTS.md) owns the list of endpoints and
 | Hosting | Oracle container/Compose/proxy/backup assets exist | Configuration is not proof of deployment or restore |
 | Supabase | SQL history and hosted adapter assets | Custom API identity remains distinct; live applied state unverified here |
 
-Not present in the code: an identity provider, a remote AI model, push or SMS, a search engine, and a metrics or tracing backend. Uploads are refused in a deployed environment that has no scanner; both compose files run `clamd` and a `files_data` volume (ADR-039), which has not been proven on a deployed host.
+Not present in the code: an identity provider, a remote AI model, push or SMS, a search engine, and a metrics or tracing backend. Uploads are refused in a deployed environment that has no scanner. The Oracle and Coolify compose files run `clamd` and a `files_data` volume (ADR-039), which has not been proven on a deployed host; `compose.supabase.yaml` has neither, so uploads answer 503 there.
 
 ## 4. Components
 
@@ -106,8 +106,7 @@ AI avoids external inference cost, but is not equivalent to an LLM.
 
 ADR-015 retained core Map reads to avoid rewriting every route while adding
 transactional writes. The trade-off is boot-time hydration, single-writer scope
-and stale reads after external SQL changes. Its pending owner-ratification status
-is unchanged. Historical in-memory-only storage, unconnected worker and SQL-only
+and stale reads after external SQL changes. ADR-017 ratified it on 2026-11-26. Historical in-memory-only storage, unconnected worker and SQL-only
 migration descriptions are superseded, not current constraints.
 
 ## 7. Dependency direction
@@ -145,7 +144,7 @@ The relative order of steps 3 and 4 follows hook registration and was not tested
 
 | Class | Meaning | Routes |
 | --- | --- | --- |
-| Durable (P) | State is in PostgreSQL | 183 |
+| Durable (P) | State is in PostgreSQL | 184 |
 | Stateless (S) | Keeps no state | 12 |
 | Ephemeral (E) | State is in process memory and is lost on restart | 105 |
 
@@ -289,7 +288,7 @@ development and tests. `GET /api/v1/feature-flags` reports their effective state
 
 **Offline.** Production builds register `public/sw.js` (GAP-065). Pages come from the network first, with the saved shell as fallback; `/assets/` files are cached, and `refreshShell` deletes those that the shell no longer names. `/api` is never cached and nothing is queued. `tests/e2e/offline-shell.spec.ts` reloads offline into the shell.
 
-**Bundle.** All pages are in one script and one stylesheet, by the owner's choice of 2026-12-14 (GAP-278). `refreshShell` depends on that. No size limit is ratified; a build on 2026-12-22 measured 518 KB of script (153 KB gzipped) and 46 KB of styles (10 KB gzipped). `tests/e2e/performance.spec.ts` guards only against gross slowness and layout shift.
+**Bundle.** All pages are in one script and one stylesheet, by the owner's choice of 2026-12-14 (GAP-278). `refreshShell` depends on that. No size limit is ratified; a build on 2026-12-24 measured 529 KB of script (156 KB gzipped) and 45 KB of styles (10 KB gzipped). `tests/e2e/performance.spec.ts` guards only against gross slowness and layout shift.
 
 **Failures.** `RouteErrorBoundary` catches a page that fails to render, `LoadError` shows a failed load with "Try again", `SessionErrorNotice` covers a failed session check, and `DurabilityNotice` reports answers that the API marked as not stored (GAP-060).
 
@@ -362,8 +361,8 @@ sessions/revocation, deployed configuration refusals, request validation,
 role/resource checks, rate limiting, CORS/Helmet, hashed trust credentials and
 log redaction. Hashes do not prove credential delivery or employer identity.
 The API connection's privilege can bypass RLS; policies must be tested separately.
-In both compose files the API and worker connect as `talentsphere_app`, which keeps
-`BYPASSRLS` (GAP-003, partly fixed). Helmet sends CSP on API responses; Caddy sends
+In the Oracle and Coolify compose files the API and worker connect as
+`talentsphere_app`, which keeps `BYPASSRLS` (GAP-003, accepted by the owner). Helmet sends CSP on API responses; Caddy sends
 the web page its own CSP, HSTS and Permissions-Policy (GAP-001 closed).
 Cohort suppression does not by itself establish differential privacy.
 
@@ -387,8 +386,9 @@ transaction as the change (ADR-037); sign-in attempts are in
 (GAP-100 closed).
 Liveness alone does not prove database reachability or job completion. Worker
 heartbeat writes occur between claim cycles when ten seconds have elapsed;
-long batches can delay them. The API considers a heartbeat older than 45 seconds
-unhealthy. Maintenance mode (CF-42) is stored as the `SYSTEM_MAINTENANCE` feature flag and
+long batches can delay them. The API reports a heartbeat older than 45 seconds as
+unhealthy; the container's own check allows two minutes
+(`apps/worker/src/health.ts`), so a long batch does not mark the container unhealthy. Maintenance mode (CF-42) is stored as the `SYSTEM_MAINTENANCE` feature flag and
 refuses writes with 503 and `Retry-After: 300` while reads, admin routes, sign-in,
 sign-out, the signed Stripe webhook and stateless POSTs keep working
 (`apps/api/src/server.ts` `onRequest` hook; `tests/integration/maintenance-mode.test.ts`).
@@ -423,10 +423,14 @@ flowchart TB
     ApiC["api: node dist (target api)"]
     WorkerC["worker: node dist (target worker)"]
     Db[("db: postgres:16")]
+    Clam["clamav: virus scanner"]
+    FilesV[("files_data volume")]
   end
   Internet((Internet)) -->|443| Web
   Web -->|"/api/*"| ApiC
   ApiC --> Db
+  ApiC -->|"scan each upload"| Clam
+  ApiC -->|"FILE_STORAGE=local"| FilesV
   WorkerC --> Db
   ApiC -.->|egress| Ext["Stripe, object storage, Pwned Passwords"]
   WorkerC -.->|egress| Mail["Brevo"]
@@ -434,12 +438,12 @@ flowchart TB
 ```
 
 `compose.supabase.yaml` replaces `db` with a hosted Supabase connection, and
-`deploy/coolify/` holds a Coolify variant of the same three services. Since
-ADR-039 both compose files also run a `clamav` service and keep uploads on a
+`deploy/coolify/` holds a Coolify variant of the same services. Since
+ADR-039 the Oracle and Coolify files also run a `clamav` service and keep uploads on a
 `files_data` volume (or S3). `backup.sh` archives that volume with the database when
 `FILE_STORAGE=local` (GAP-209); no backup or restore has run on the host yet (GAP-101).
-Every service has a health check, and only `clamav` has a memory limit (GAP-102): the worker's
-is `apps/worker/src/health.ts`, which reads its heartbeat. Compose shows an unhealthy container; it does not restart it.
+In `deploy/oracle/compose.yaml` every service has a health check, and only `clamav` has a memory
+limit (GAP-102). The worker's check is `apps/worker/src/health.ts`, which reads its heartbeat. Compose shows an unhealthy container; it does not restart it.
 
 ## 24. Risks and unresolved decisions
 
