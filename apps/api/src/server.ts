@@ -3672,11 +3672,6 @@ export async function buildApp(
     index.set(key, list);
   }
 
-  type Dated = { id: string; createdAt: string };
-  /** The order a restart loads them in: `ORDER BY created_at, id`. */
-  const isOlder = (a: Dated, b: Dated) =>
-    a.createdAt < b.createdAt || (a.createdAt === b.createdAt && a.id < b.id);
-
   function removeFrom<T extends { id: string }>(index: Map<string, T[]>, key: string, id: string) {
     const list = index.get(key);
     if (!list) return;
@@ -3787,8 +3782,9 @@ export async function buildApp(
         const at = list.findIndex((n) => n.id === op.value.id);
         if (at >= 0) list[at] = op.value;
         else {
-          // Newest first, also when two commits finish in the other order.
-          const older = list.findIndex((n) => isOlder(n, op.value));
+          // Newest first, also when two commits finish in the other order. In the
+          // same millisecond the one that arrived last counts as newer.
+          const older = list.findIndex((n) => n.createdAt <= op.value.createdAt);
           list.splice(older < 0 ? list.length : older, 0, op.value);
         }
         notificationsByRecipientId.set(op.value.recipientId, list);
@@ -3873,9 +3869,10 @@ export async function buildApp(
         if (messagesById.has(op.value.id)) return;
         messagesById.set(op.value.id, op.value);
         const list = messagesByThreadId.get(op.value.threadId) || [];
-        // Oldest first, also when two commits finish in the other order.
+        // Oldest first, also when two commits finish in the other order. In the
+        // same millisecond they stay in the order they arrived.
         let at = list.length;
-        while (at > 0 && isOlder(op.value, list[at - 1])) at -= 1;
+        while (at > 0 && list[at - 1].createdAt > op.value.createdAt) at -= 1;
         list.splice(at, 0, op.value);
         messagesByThreadId.set(op.value.threadId, list);
         if (op.value.clientMessageId) {
