@@ -136,7 +136,7 @@ queues, audit stores or component libraries. Some authorization remains inline;
 4. In maintenance mode, refuse most writes with 503 and `Retry-After: 300`.
 5. The handler identifies the caller (`extractUser`, `resolveSession`), parses the input with a schema from `packages/contracts`, checks ownership, and calls a rule in `packages/domain`.
 6. The handler saves through `persist` (core records) or a dedicated store. A concurrent change answers 409.
-7. After the commit, `dispatchJob` queues background work. A failed enqueue is logged and does not fail the request, so an event can be lost (there is no outbox).
+7. After the commit, `dispatchJob` queues background work. A failed enqueue is logged and does not fail the request, so an event can be lost. The three emails a person waits for are not queued this way: their job commits with the record (`queueJob` in `storage/core-store.ts`, `create` in `storage/password-reset-store.ts`).
 8. The response carries `x-request-id`, and `x-talentsphere-durability: ephemeral` when the data will not survive a restart.
 
 The relative order of steps 3 and 4 follows hook registration and was not tested.
@@ -185,7 +185,8 @@ The relative order of steps 3 and 4 follows hook registration and was not tested
 5. Checkout redirects to Stripe; signed provider events reconcile local billing.
    Redirect success alone grants nothing. Billing state and event recording share
    a transaction, but subsequent background dispatch does not.
-6. API effects usually commit inline before `dispatchJob` queues the follow-up work.
+6. API effects usually commit inline before `dispatchJob` queues the follow-up work;
+   the job of an email a person waits for commits with them.
    Closing an application's draft, storing job alerts and moving an application after
    its interview scorecard also run after the commit: `runFollowUp` (`apps/api/src/follow-up.ts`) tries them twice, then logs the failure,
    and the request still answers that the change was saved.
@@ -468,10 +469,10 @@ No numeric threshold is approved. "Signal" says what to measure, not a target. R
 | Read model holds 48 whole tables, including parked interview and salary data | `PgCoreStore.load`, `buildApp` | Start-up time and memory grow with data | Row counts of `messages`, `notifications`, `job_applications`; API memory; time from start to listen | Move the largest reads to SQL, messages and notifications first |
 | Rate-limit, sign-in-failure and email-code counters are in memory | `server.ts`, `work-history-routes.ts` | Reset on restart; cannot be shared by replicas | A second replica, or abuse that spans restarts | Shared counter store (needs a decision) |
 | Default 1 job per claim cycle, run in sequence | `runClaimCycle` | One slow handler delays the rest | Age of the oldest queued job | Start another worker (claims are safe across workers), then consider separate queues |
-| No outbox | `dispatchJob`, `runFollowUp` | A crash or a failed enqueue after commit loses the event | `background job dispatch failed` or `its follow-up failed` in the API log | Write the job in the business transaction. Any job a user depends on should do this first |
+| Events are queued after the commit, except the three emails a person waits for | `dispatchJob`, `runFollowUp` | A crash or a failed enqueue after commit loses the event or the follow-up step. No event queued this way has a consumer today | `background job dispatch failed` or `its follow-up failed` in the API log | Before an event gets a consumer that a user depends on, queue it with the `queueJob` core operation |
 | Database pool uses the driver default size. One statement may take 30 seconds (`limitStatementTime`, API and worker) | `storage/index.ts`, `packages/domain/src/background-jobs.ts` | Ten slow queries can hold every connection for up to that time | Pool wait time, long queries | Set an explicit size (R2 change) |
 | Hourly sweep runs inside the API | `server.ts`, `runDueErasures` | No API, no erasures | Requests still open a day after their window | Move to the worker once reads are in SQL |
-| `server.ts` is 4,462 lines with 26 of the 304 route registrations | `apps/api/src/server.ts` | Slower review; merge conflicts | None needed; ADR-022 already directs the split | Continue one route module per pull request |
+| `server.ts` is 4,455 lines with 26 of the 304 route registrations | `apps/api/src/server.ts` | Slower review; merge conflicts | None needed; ADR-022 already directs the split | Continue one route module per pull request |
 | No metrics or tracing backend | GAP-091 | The signals above must be read by hand from SQL, logs and the host | Before the first production users | OPERATIONS §2 owns the choice |
 
 ## 25. ARCHITECTURAL INVARIANTS

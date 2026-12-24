@@ -1,5 +1,10 @@
 import type pg from 'pg';
-import type { PasswordResetToken } from '@talentsphere/domain';
+import {
+  createPgJobStore,
+  type EnqueueInput,
+  type JobStore,
+  type PasswordResetToken,
+} from '@talentsphere/domain';
 
 /**
  * Password reset tokens (ADR-019, migration 00058). Only token hashes are
@@ -9,20 +14,25 @@ import type { PasswordResetToken } from '@talentsphere/domain';
  * check (passwordResetTokenUsable).
  */
 export interface PasswordResetStore {
-  create(record: PasswordResetToken): Promise<void>;
+  /**
+   * Stores the token and queues the email that carries it, both or neither: a
+   * token without its email would count against the hourly limit, and a crash
+   * between two writes would lose the email (GAP-041).
+   */
+  create(record: PasswordResetToken, email: EnqueueInput): Promise<void>;
   countSince(userId: string, sinceIso: string): Promise<number>;
   claim(tokenHash: string, nowIso: string): Promise<PasswordResetToken | null>;
   /** Marks every unused token of the user used (after a reset or password change). */
   invalidateUser(userId: string, nowIso: string): Promise<void>;
   eraseUser(userId: string): Promise<void>;
-  /** Removes one record: a token whose email could not be queued (GAP-222). */
-  delete(id: string): Promise<void>;
   /** Retention: removes every record that expired before `beforeIso`; returns how many. */
   purgeExpired(beforeIso: string): Promise<number>;
 }
 
 export class MemoryPasswordResetStore implements PasswordResetStore {
   private readonly byHash = new Map<string, PasswordResetToken>();
+
+  constructor(private readonly jobs: Pick<JobStore, 'enqueue'>) {}
 
   async purgeExpired(beforeIso: string): Promise<number> {
     let removed = 0;
@@ -35,7 +45,8 @@ export class MemoryPasswordResetStore implements PasswordResetStore {
     return removed;
   }
 
-  async create(record: PasswordResetToken): Promise<void> {
+  async create(record: PasswordResetToken, email: EnqueueInput): Promise<void> {
+    await this.jobs.enqueue(email);
     this.byHash.set(record.tokenHash, { ...record });
   }
 
@@ -64,12 +75,6 @@ export class MemoryPasswordResetStore implements PasswordResetStore {
       if (record.userId === userId) this.byHash.delete(hash);
     }
   }
-
-  async delete(id: string): Promise<void> {
-    for (const [hash, record] of this.byHash) {
-      if (record.id === id) this.byHash.delete(hash);
-    }
-  }
 }
 
 interface ResetRow {
@@ -95,19 +100,30 @@ function toRecord(row: ResetRow): PasswordResetToken {
 export class PgPasswordResetStore implements PasswordResetStore {
   constructor(private readonly pool: pg.Pool) {}
 
-  async create(record: PasswordResetToken): Promise<void> {
-    await this.pool.query(
-      `INSERT INTO public.password_reset_tokens (id, user_id, token_hash, expires_at, used_at, created_at)
-       VALUES ($1, $2, $3, $4, $5, $6)`,
-      [
-        record.id,
-        record.userId,
-        record.tokenHash,
-        record.expiresAt,
-        record.usedAt,
-        record.createdAt,
-      ]
-    );
+  async create(record: PasswordResetToken, email: EnqueueInput): Promise<void> {
+    const client = await this.pool.connect();
+    try {
+      await client.query('BEGIN');
+      await client.query(
+        `INSERT INTO public.password_reset_tokens (id, user_id, token_hash, expires_at, used_at, created_at)
+         VALUES ($1, $2, $3, $4, $5, $6)`,
+        [
+          record.id,
+          record.userId,
+          record.tokenHash,
+          record.expiresAt,
+          record.usedAt,
+          record.createdAt,
+        ]
+      );
+      await createPgJobStore((sql, params) => client.query(sql, params)).enqueue(email);
+      await client.query('COMMIT');
+    } catch (err) {
+      await client.query('ROLLBACK').catch(() => undefined);
+      throw err;
+    } finally {
+      client.release();
+    }
   }
 
   async countSince(userId: string, sinceIso: string): Promise<number> {
@@ -145,9 +161,5 @@ export class PgPasswordResetStore implements PasswordResetStore {
       [beforeIso]
     );
     return result.rowCount ?? 0;
-  }
-
-  async delete(id: string): Promise<void> {
-    await this.pool.query('DELETE FROM public.password_reset_tokens WHERE id = $1', [id]);
   }
 }

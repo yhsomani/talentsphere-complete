@@ -25,13 +25,15 @@
     "db:seed": "node scripts/seed.mjs",
     "test:pg": "vitest run --config vitest.pg.config.ts"
   },
+  "dependencies": {
+    "pg": "^8.23.1"
+  },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
     "@playwright/test": "^1.66.1",
     "@types/node": "^24.19.5",
     "@types/pg": "^8.23.1",
     "fastify": "^5.12.10",
-    "pg": "^8.23.1",
     "prettier": "^3.10.3",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"

@@ -264,9 +264,11 @@ Enforced by `.github/workflows/ci.yml` on every pull request, on every push to `
 
 A second job in the same workflow, `Dependency audit`, runs `pnpm audit --prod --audit-level=high` and fails on a high or critical advisory in a production dependency. It is separate from the numbered steps above, which all belong to the `Verify` job.
 
+`oracle-staging.yml` also runs `bash scripts/check-deploy-images.sh`, on amd64 and arm64, when deploy files, dependencies, scripts or migrations change, and every Monday. It builds the three images, refuses development packages in the API and worker images, applies the migrations and the schema preflight with the API image on an empty PostgreSQL, starts the API and the worker, and fails on a high or critical vulnerability with a fix in our images (Trivy; not the libraries inside the Caddy program). It needs Docker; `SKIP_SCAN=1` leaves the scan out.
+
 Concurrency: a newer push to the same pull request cancels the older run. A push to `main` runs in its own group per commit and is never cancelled by a later merge. A pull-request title or body edit that does not change the base runs in its own group, so its skipped run cannot cancel the CI run of the head it describes. That skipped run still completes, and `agent-review-gate.yml` still reports a skipped CI conclusion as a failure for that head, so editing a pull request description after opening it can still fail the gate until the gate is changed to ignore skipped CI runs (a review-control change that needs owner approval).
 
-Not run by CI: the PowerShell scripts in `tests/*.ps1` (they exercise the root `clean-reinstall.ps1`, not the product), coverage measurement, container image scanning, and browsers other than Chromium (GAP-082, GAP-103). Production dependencies are audited by the separate job above.
+Not run by CI: the PowerShell scripts in `tests/*.ps1` (they exercise the root `clean-reinstall.ps1`, not the product), coverage measurement, and browsers other than Chromium (GAP-082). Production dependencies are audited by the separate job above.
 
 `noUnusedLocals` and `noUnusedParameters` are enabled in every project
 tsconfig, so the typecheck step (4) fails the build on dead imports, dead locals and unused

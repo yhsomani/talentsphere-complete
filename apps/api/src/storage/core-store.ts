@@ -6,11 +6,14 @@ import { upsertAppeal, upsertReport } from './moderation-store.js';
 import {
   DomainError,
   REFERENCE_RECEIVED_TITLE,
+  createPgJobStore,
   type EmploymentReference,
+  type EnqueueInput,
   type Evidence,
   type ImportBatch,
   type Job,
   type JobApplication,
+  type JobStore,
   type Message,
   type MessageThread,
   type ModerationAppeal,
@@ -120,8 +123,6 @@ export type CoreOp =
   | { kind: 'evidence'; value: Evidence; skillIds?: string[]; base?: Evidence }
   | { kind: 'workHistory'; value: StoredWorkHistory; base?: StoredWorkHistory }
   | { kind: 'reference'; value: StoredReference; base?: StoredReference }
-  /** Undo a reference request whose invitation could not be queued (K-02). */
-  | { kind: 'referenceDelete'; id: string; base: StoredReference }
   /** Erasure of the referee: their name, address and words, also in the candidate's notification. */
   | {
       kind: 'refereeErase';
@@ -178,7 +179,16 @@ export type CoreOp =
   | { kind: 'moderationReport'; value: ModerationReport }
   | { kind: 'moderationAppeal'; value: ModerationAppeal }
   /** A feature flag change, so the flag and its audit row commit or fail together. */
-  | { kind: 'featureFlag'; value: FeatureFlag };
+  | { kind: 'featureFlag'; value: FeatureFlag }
+  /**
+   * An email that must go out if, and only if, the rest is saved (GAP-041).
+   * `replaces` cancels the waiting jobs of the same kind that it makes useless.
+   */
+  | {
+      kind: 'queueJob';
+      value: EnqueueInput;
+      replaces?: { payloadField: string; values: string[] };
+    };
 
 export interface CoreSnapshot {
   users: StoredUser[];
@@ -238,15 +248,25 @@ export const emptySnapshot = (): CoreSnapshot => ({
 /** STORAGE=memory: the Maps are the store. Explicitly not durable. */
 export class MemoryCoreStore implements CoreStore {
   readonly durable = false;
+  constructor(private readonly jobs: Pick<JobStore, 'enqueue' | 'cancelQueued'>) {}
   async load(): Promise<CoreSnapshot> {
     return emptySnapshot();
   }
-  async commit(): Promise<void> {
-    // Nothing to write: memory mode keeps state only in the read model.
+  async commit(ops: CoreOp[]): Promise<void> {
+    // Memory mode keeps state only in the read model, except for jobs.
+    for (const op of ops) if (op.kind === 'queueJob') await queueJob(this.jobs, op);
   }
 }
 
 type Queryable = Pick<pg.PoolClient, 'query'>;
+
+async function queueJob(
+  jobs: Pick<JobStore, 'enqueue' | 'cancelQueued'>,
+  op: Extract<CoreOp, { kind: 'queueJob' }>
+): Promise<void> {
+  if (op.replaces) await jobs.cancelQueued({ kind: op.value.kind, ...op.replaces });
+  await jobs.enqueue(op.value);
+}
 
 const iso = (v: unknown): string | undefined =>
   v === null || v === undefined ? undefined : v instanceof Date ? v.toISOString() : String(v);
@@ -763,15 +783,6 @@ async function writeOp(db: Queryable, op: CoreOp): Promise<void> {
       await db.query('DELETE FROM public.evidence WHERE id = $1', [op.id]);
       return;
     }
-    case 'referenceDelete': {
-      // Only a request nobody has answered yet.
-      const result = await db.query(
-        `DELETE FROM public.employment_references WHERE id = $1 AND status = 'requested'`,
-        [op.id]
-      );
-      assertGuardHeld(true, result);
-      return;
-    }
     case 'refereeErase': {
       const r = op.value;
       await db.query(
@@ -938,6 +949,12 @@ async function writeOp(db: Queryable, op: CoreOp): Promise<void> {
       await upsertFeatureFlag(db, op.value);
       return;
     }
+    case 'queueJob':
+      await queueJob(
+        createPgJobStore((sql, params) => db.query(sql, params)),
+        op
+      );
+      return;
     case 'messagesDeleteForProfile': {
       await db.query('DELETE FROM public.messages WHERE sender_id = $1', [op.profileId]);
       await db.query('DELETE FROM public.thread_participants WHERE user_id = $1', [op.profileId]);
@@ -974,7 +991,6 @@ const WRITE_ORDER: Record<CoreOp['kind'], number> = {
   membershipDelete: 11,
   workHistoryDelete: 11,
   evidenceDelete: 11,
-  referenceDelete: 11,
   refereeErase: 11,
   notificationsDeleteForRecipient: 11,
   messagesDeleteForProfile: 11,
@@ -990,6 +1006,7 @@ const WRITE_ORDER: Record<CoreOp['kind'], number> = {
   moderationReport: 10,
   moderationAppeal: 11,
   featureFlag: 10,
+  queueJob: 12,
 };
 
 export class PgCoreStore implements CoreStore {
