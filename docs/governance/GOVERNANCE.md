@@ -130,6 +130,8 @@ Old editions are evidence only and cannot override a current decision. [REMOVED_
 
 Moved here on 2026-12-23 from `AUTONOMOUS_ENGINEERING_SYSTEM.md`. The aim is one accountable agent that uses bounded specialist reviews and proves its work, not many agents. The procedure is the autonomous-engineering skill; it grants no authority.
 
+On 2026-12-24 the owner decided that this procedure is a baseline and not a limit: its steps, specialists, audit subjects, tools and documents may be extended, reordered or retired when the product needs it. The owner's order of priority is product outcome, evidence and truth, user and business requirements, security and integrity, adaptive lifecycle, agent organization, tools and technology, documentation and governance. The skill holds the working rules. The decision removes no approval: R3 and R4, the release scope in PRD §8, the merge gates and the rules of §2 stand, and a proposal still does not authorize building it (§1).
+
 - Nothing runs between sessions: there is no dispatcher, job queue or guaranteed wake-up. Assigning an issue or writing a mention does not start an agent.
 - The review gate runs from the default branch after CI and checks the exact head and base. It blocks a merge only if the repository ruleset requires it, and the Main ruleset was off when last read (2026-12-20, GAP-263).
 - `.claude/settings.json` limits one client. It is a second line of defence, not a sandbox.

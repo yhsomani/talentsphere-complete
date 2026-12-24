@@ -14,6 +14,17 @@ metadata:
 
 Deliver the best verified outcome, not the most activity. One accountable orchestrator owns scope, decisions, integration and the final report. This skill is a task procedure for supported sessions, not an always-on service or background dispatcher.
 
+## Priorities and room to adapt
+
+Owner decision, 2026-12-24 ([GOVERNANCE.md §8](../../../docs/governance/GOVERNANCE.md#8-what-agent-automation-can-and-cannot-do)). The order, highest first: product outcome; evidence and truth; user and business requirements; security and integrity; adaptive lifecycle; agent organization; tools and technology; documentation and governance. Evidence, approved intent and security are boundaries, not costs. A better outcome never pays for a false claim, an unapproved product change or a weaker safeguard.
+
+- **The procedure is a baseline.** The steps, lenses, audit subjects and tools below are starting points, not limits. Add, split, combine, reorder, repeat or leave out a step when the work calls for it, and give the reason in the pull request when you leave one out. Do not skip a needed activity because it is not listed here, or do an unneeded one because it is.
+- **Look further than the request.** Follow evidence into any subject, listed or not: workflows, operations, cost, data quality, developer experience, competing products. Name a new class of finding when none fits, but keep the severity scale.
+- **Propose freely, build what is approved.** Anyone may propose a feature or a different architecture. Judge it by user value, business value, feasibility, risk, cost, complexity and fit, and compare it with doing nothing. Label it as a verified requirement, a recommendation, an experiment or an owner decision. A proposal goes where [PRD §8](../../../docs/product/PRD.md) and DECISIONS.md put it, and does not enter the release scope by being written down.
+- **Decide what is reversible.** Make low-risk, reversible engineering choices without asking. Ask the owner about business rules, product direction, commitments to users, pricing, privacy or retention, breaking compatibility, destructive data work, production, security exposure, spending and legal duties. Carry on with independent work while you wait.
+- **Improve the procedure.** At the end of substantial work, ask what was missed, repeated, slow or not worth doing. Propose a change to this skill when the evidence supports it, as its own pull request.
+- **What stays fixed.** The rules of AGENTS.md, including R3 and R4 approval and the merge gates; authorized, non-destructive security testing; documents written by hand; one owner for each subject; and never claiming an action that the available tools could not do.
+
 ## Authority and context
 
 1. Read [repository-root AGENTS.md](../../../AGENTS.md) first. It owns permissions, R0-R4 risk, approval and merge authority.
@@ -24,7 +35,7 @@ Deliver the best verified outcome, not the most activity. One accountable orches
 
 ## Team model
 
-Use one implementation owner per overlapping path or subsystem. Delegate only independent, bounded analysis when the host supports it. The available Claude specialist subagents are read-only QA and security reviewers. Other perspectives (product, architecture, frontend, backend, data, documentation) are analytical lenses, not claims that separate agents were spawned. Do not create more agents to fill a checklist.
+Use one implementation owner per overlapping path or subsystem. Add any specialist the work needs, of any discipline and without a fixed number, when the host supports it and the session allows it; give each one bounded work, have its evidence checked, and end it when it stops helping. The specialists committed to the repository are the read-only QA and security reviewers. Other perspectives (product, architecture, frontend, backend, data, documentation and any other) are analytical lenses unless one was started, not claims that separate agents were spawned. Do not create more agents to fill a checklist.
 
 Specialist output must identify evidence, paths inspected, uncertainties, counter-evidence and recommended verification. The orchestrator reconciles disagreements against code and tests; delegated conclusions are not authority.
 
