@@ -3,6 +3,22 @@ import pg from 'pg';
 /** Statements that store nothing by themselves. */
 const STORES_NOTHING = /^\s*(SELECT|SET|SHOW|BEGIN|ROLLBACK)\b/i;
 
+/**
+ * Job rows are not part of the read model: the worker and the API read them
+ * from the database, and whoever enqueues one handles the failure.
+ */
+const NOT_IN_READ_MODEL = /\bpublic\.background_jobs\b/;
+
+/** PostgreSQL or a pooler in front of it reports that the outcome is unknown. */
+const saysUnknown = (error: unknown) => {
+  const code = (error as { code?: unknown } | null)?.code;
+  return (
+    error instanceof pg.DatabaseError &&
+    typeof code === 'string' &&
+    (code.startsWith('08') || code === '40003')
+  );
+};
+
 type Callback = (error: Error | null | undefined, ...rest: unknown[]) => void;
 
 /**
@@ -18,7 +34,8 @@ type Callback = (error: Error | null | undefined, ...rest: unknown[]) => void;
  * outside a transaction, waits for its answer, nobody knows whether the row
  * was stored. The read model may then differ from the database, so
  * `onOutcomeUnknown` is called. An error that PostgreSQL itself reports is an
- * answer: that write was not stored.
+ * answer, that write was not stored, unless the error says that the connection
+ * behind it was lost (class 08) or the completion is unknown (40003).
  */
 export function watchedClient(
   onOutcomeUnknown: () => void
@@ -33,14 +50,18 @@ export function watchedClient(
         // pg rejects the queries on the next tick, so this still sees them.
         if (this.undecided.size > 0) {
           this.undecided.clear();
-          console.error(
-            `[storage] postgres connection lost before a write was answered: ${error.message}`
-          );
-          onOutcomeUnknown();
+          this.reportUnknown(error);
           return;
         }
         console.error(`[storage] postgres connection lost: ${error.message}`);
       });
+    }
+
+    private reportUnknown(error: Error): void {
+      console.error(
+        `[storage] postgres connection lost before a write was answered: ${error.message}`
+      );
+      onOutcomeUnknown();
     }
 
     // pg's overloads (text, config or submittable; promise or callback) all
@@ -50,24 +71,29 @@ export function watchedClient(
       const run = super.query as (...a: any[]) => any;
       if (/^\s*BEGIN\b/i.test(text)) this.inTransaction = true;
       const ends = /^\s*(COMMIT|ROLLBACK)\b/i.test(text);
-      const decides = !STORES_NOTHING.test(text) && (ends || !this.inTransaction);
+      const decides =
+        !STORES_NOTHING.test(text) &&
+        (ends || (!this.inTransaction && !NOT_IN_READ_MODEL.test(text)));
       if (ends) this.inTransaction = false;
       if (!decides) return run.apply(this, args);
 
       const write = Symbol(text.slice(0, 20));
-      const settled = () => void this.undecided.delete(write);
+      const settled = (error?: unknown) => {
+        this.undecided.delete(write);
+        if (saysUnknown(error)) this.reportUnknown(error as Error);
+      };
       this.undecided.add(write);
       const last = args.length - 1;
       if (typeof args[last] === 'function') {
         const callback = args[last] as Callback;
         args[last] = (...result: Parameters<Callback>) => {
-          settled();
+          settled(result[0]);
           callback(...result);
         };
         return run.apply(this, args);
       }
       const answer = run.apply(this, args) as Promise<unknown>;
-      answer.then(settled, settled);
+      answer.then(() => settled(), settled);
       return answer;
     }
   } as never;

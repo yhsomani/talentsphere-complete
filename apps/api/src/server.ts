@@ -555,7 +555,10 @@ export async function buildApp(
 
   app.setErrorHandler((raised: Error, req: FastifyRequest, reply: FastifyReply) => {
     // Stores other than the core store pass the database's own error on.
-    const error = unstorableValue(raised) ?? raised;
+    const unstorable = unstorableValue(raised);
+    // Usually the client's value, but our own SQL can cause it too: keep the trace.
+    if (unstorable) req.log.warn({ err: raised }, 'the database refused a value');
+    const error = unstorable ?? raised;
     if (error instanceof ZodError) {
       logRejected(req, 400, 'VALIDATION_FAILED');
       const errorBody: ErrorEnvelope = {

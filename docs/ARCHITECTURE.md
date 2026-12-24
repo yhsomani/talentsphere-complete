@@ -307,7 +307,7 @@ A database connection that dies during a request fails that request only
 (`watchedClient` in `storage/watched-client.ts`). If it dies while a commit or a
 single write waits for its answer, the row may be stored without the read model
 knowing. The API then answers 503 and stops for a restart, as when it loses the
-writer lease.
+writer lease. Job rows are exempt: they are not in the read model.
 
 ## 17. Integrations
 

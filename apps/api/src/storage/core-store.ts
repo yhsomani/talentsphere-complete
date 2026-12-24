@@ -259,11 +259,6 @@ function assertGuardHeld(guarded: boolean, result: { rowCount: number | null }):
 }
 
 /**
- * Maps Postgres integrity errors to the API's error vocabulary, so a race
- * that slips past the read-model check (two concurrent sign-ups with the same
- * email) still surfaces as a 409, not a 500.
- */
-/**
  * Class 22 (data exception): a value the database cannot store — an impossible
  * date, a number out of range, an over-long string, a NUL character. Contract
  * validation should reject these first; this keeps any gap a 422, not a 500.
@@ -278,6 +273,11 @@ export function unstorableValue(err: unknown): DomainError | null {
   });
 }
 
+/**
+ * Maps Postgres integrity errors to the API's error vocabulary, so a race
+ * that slips past the read-model check (two concurrent sign-ups with the same
+ * email) still surfaces as a 409, not a 500.
+ */
 function translatePgError(err: unknown): never {
   if (err instanceof DomainError) throw err;
   const e = err as { code?: string; constraint?: string; detail?: string };
