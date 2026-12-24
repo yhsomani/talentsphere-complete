@@ -7,15 +7,15 @@ What is wrong or missing today, found by comparing the code, the database and th
 | State | Gaps | Where |
 | --- | ---: | --- |
 | Open or waiting for the owner | 36 | Below |
-| Partly fixed | 30 | Below; the row says what is left |
+| Partly fixed | 29 | Below; the row says what is left |
 | Accepted risk or by design | 6 | Below |
 | Fixed, with one step or decision left (GAP-054, GAP-209, GAP-221, GAP-225, GAP-239) | 5 | Below |
-| Closed | 130 | [CLOSED_WORK](../history/CLOSED_WORK.md#1-closed-gaps), rows unchanged |
+| Closed | 131 | [CLOSED_WORK](../history/CLOSED_WORK.md#1-closed-gaps), rows unchanged |
 
 That is 207 gaps. `scripts/docs_governance.py` checks that every one is in exactly one of the two files.
 
 - **High and open:** GAP-020 (migrations need the runner's shim), GAP-021 (hosted database behind the repository), GAP-263 (repository ruleset, T-085). GAP-040, GAP-080 and GAP-101 are High and partly fixed. GAP-062 is High only when Stripe is on.
-- **Waiting for the owner (26):** GAP-020, GAP-021, GAP-022, GAP-023, GAP-025, GAP-027, GAP-104, GAP-214, GAP-216, GAP-233, GAP-237, GAP-261, GAP-263, GAP-264, GAP-267, GAP-271, GAP-273, GAP-291, GAP-298, GAP-305, GAP-306, GAP-308, GAP-309, GAP-311, GAP-315 and GAP-317. The rest of GAP-280, GAP-327 and GAP-338 also waits.
+- **Waiting for the owner (26):** GAP-020, GAP-021, GAP-022, GAP-023, GAP-025, GAP-027, GAP-104, GAP-214, GAP-216, GAP-233, GAP-237, GAP-261, GAP-263, GAP-264, GAP-267, GAP-271, GAP-273, GAP-291, GAP-298, GAP-305, GAP-306, GAP-308, GAP-309, GAP-311, GAP-315 and GAP-317. The rest of GAP-280 and GAP-338 also waits.
 - **Open, no owner step recorded (10):** GAP-041, GAP-045, GAP-051, GAP-055, GAP-062, GAP-113, GAP-215, GAP-310, GAP-314 and GAP-316.
 
 ## 1. How to read a gap
@@ -189,7 +189,6 @@ Found at `823420eb` by eight review passes over the first release. Every row was
 
 | ID | Gap | Evidence | Impact | Sev | Label | Found by |
 | --- | --- | --- | --- | --- | --- | --- |
-| GAP-327 | The person who sent a report receives the id of the moderator who decided it. The resolution note also reaches the reporter and the reported person. | `resolvedBy` in `GET /api/v1/moderation/reports/my` and `/reports/:id` in `apps/api/src/moderation-routes.ts` | A moderator can be identified and approached | Low | PARTLY FIXED 2026-12-24 (owner approved): the reporter no longer receives `resolvedBy` (`reporterView`; `tests/integration/job-and-application-access.test.ts`). OWNER: decide who may read the resolution note. The reported person needs it to appeal; whether the reporter should have it is open | SEC-2 |
 | GAP-338 | Deleting an account leaves the name, email and words of a person who gave a reference. | `runErasure` in `apps/api/src/server.ts` deletes references only through the person's own work history. Reproduced on PostgreSQL 2026-12-24: after the referee's erasure, `employment_references` still holds `referee_name`, `referee_email` and `summary_notes`, the candidate's notification title holds the name, and a queued invitation holds the address. Free text about the person also stays in `job_applications.rejection_reason` and `data_erasure_requests.reason` | The privacy page says that kept records carry an account number instead of a name, and does not list references | Medium | PARTLY FIXED 2026-12-24 (owner approved): the name, email and words go from every reference that the person answered while signed in, also from the candidate's notification, and a queued invitation to their address is cancelled. The ratings stay. New notifications name nobody. `refereeErase` in `apps/api/src/storage/core-store.ts`; `tests/pg/referee-erasure.test.ts` failed before it. OWNER, what is left: a reference answered from the emailed link without signing in keeps them. It names no account, and account emails are not verified (GAP-013), so clearing by address would let a stranger empty somebody else's reference. The two free-text reasons also stay | Database audit DB-2 |
 
 ## 3. Roadmap

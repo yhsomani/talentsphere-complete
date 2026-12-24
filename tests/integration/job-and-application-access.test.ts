@@ -177,7 +177,7 @@ describe('jobs and applications: who may know and do what', () => {
     expect((await call('GET', `/jobs/${jobId}`, staff)).body.job.status).toBe('closed');
   });
 
-  it('does not tell a reporter which moderator decided (GAP-327)', async () => {
+  it('does not tell a reporter which moderator decided, or the note on the decision (GAP-327)', async () => {
     const reporter = await register();
     const target = await register();
     const filed = await call('POST', '/moderation/reports', reporter.token, {
@@ -195,11 +195,17 @@ describe('jobs and applications: who may know and do what', () => {
       const res = await call('GET', path, reporter.token);
       expect(res.status).toBe(200);
       expect(JSON.stringify(res.body)).toContain(id);
-      expect(JSON.stringify(res.body)).not.toContain('resolvedBy');
+      expect(JSON.stringify(res.body)).toContain('"actionTaken":"warning"');
+      expect(JSON.stringify(res.body)).not.toMatch(/resolvedBy|resolutionNotes|Decided in a test/);
     }
-    expect((await call('GET', `/moderation/reports/${id}`, staff)).body.report.resolvedBy).toBe(
-      '00000000-0000-4000-a000-0000000000d2'
-    );
+    expect((await call('GET', `/moderation/reports/${id}`, staff)).body.report).toMatchObject({
+      resolvedBy: '00000000-0000-4000-a000-0000000000d2',
+      resolutionNotes: 'Decided in a test.',
+    });
+    // The person it is about still reads the reason: they need it to appeal.
+    expect((await call('GET', '/moderation/reports/my', target.token)).body.aboutMe).toMatchObject([
+      { id, resolutionNotes: 'Decided in a test.' },
+    ]);
   });
 
   it('refuses a saved search for a skill id that cannot exist (GAP-339)', async () => {

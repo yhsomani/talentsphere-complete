@@ -518,7 +518,7 @@ What each `GA` feature of [PRD §8](../product/PRD.md#approved-first-release-202
 
 | ID | F-24 Trust and safety |
 | --- | --- |
-| AC-F24-1 | A signed-in person can report a job or a message from its screen and later see the outcome |
+| AC-F24-1 | A signed-in person can report a job or a message from its screen and later see the outcome, but not who decided or the note on the decision |
 | AC-F24-2 | Only moderators and platform admins see the queue. Nobody decides a report that they filed or that is about them |
 | AC-F24-3 | A moderator sees a reported message and not the rest of the conversation |
 | AC-F24-4 | A permanent ban needs two different platform admins (BR-068). The admin console cannot set one |
