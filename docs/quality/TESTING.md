@@ -127,6 +127,11 @@ Real Chromium, no jsdom. The target is WCAG 2.2 AA.
 interaction, and API latency, writing percentiles to
 `test-results/performance/*.json` (uploaded as a CI artifact).
 
+It measures 15 screens. The limits are 2,000 ms for a page, 500 ms for an API
+answer and 1,500 ms for a navigation inside the app, at the 95th percentile.
+They were set on 2026-12-24 from local results under load (GAP-082), and
+the comment in the spec has the numbers.
+
 It asserts **gross-regression guards only** — a route that stops rendering, an
 API that stops responding. It does not assert SLOs, because
 `docs/quality/OPERATIONS.md` §3 defers SLOs until after baseline measurement.
@@ -250,7 +255,7 @@ Enforced by `.github/workflows/ci.yml` on every pull request, on every push to `
 3. Workflow linting, two steps. A Ruby `YAML.parse_file` step checks YAML syntax only; it is kept because `scripts/validate-agent-governance.mjs` requires it by name. Then actionlint (`go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12`, then `actionlint -ignore 'SC2129'`) parses every workflow, type-checks `${{ }}` expressions and step/output references, and runs shellcheck on every `run:` block. The version is pinned by hand and the Go module checksum database verifies the download; SC2129 (a style-only rule) is ignored so the review-control workflows need no edits
 4. `pnpm typecheck` — `tsc -b`, then `tsc -p tests` (the suites themselves; Vitest and Playwright strip types without checking them)
 5. Four `node --test` suites in `scripts/tests/`: they bind the Claude and AI Gateway fallback artifacts and the Codex usage-limit signal to the exact head and base, and check that an incomplete Claude review cannot count as clean
-6. `pnpm test` — unit, integration, API and security
+6. `pnpm test:coverage` — unit, integration, API and security, with line and branch coverage of `apps/api`, `apps/worker` and `packages`. The result is in the run summary and the `coverage-report` artifact. It is a report, not a gate: no target is ratified, and the PostgreSQL and browser suites are not counted, so the storage adapters read low
 7. `node --test scripts/tests/migration-integrity.test.mjs` — migration history guard
 8. Hosted Supabase dependency scan of the migrations (inventory)
 9. `node scripts/check-new-hosted-migrations.mjs` — a migration after 00051 may not reference platform Auth, and a new `SECURITY DEFINER` function needs a `hosted-guard` note. `hosted-supabase-audit.yml` also runs it, but only when migrations change, so it cannot be a required check; this step runs on every change
@@ -266,9 +271,9 @@ A second job in the same workflow, `Dependency audit`, runs `pnpm audit --prod -
 
 `oracle-staging.yml` also runs `bash scripts/check-deploy-images.sh`, on amd64 and arm64, when deploy files, dependencies, scripts or migrations change, and every Monday. It builds the three images, refuses development packages in the API and worker images, applies the migrations and the schema preflight with the API image on an empty PostgreSQL, starts the API and the worker, and fails on a high or critical vulnerability with a fix in our images (Trivy; not the libraries inside the Caddy program). It needs Docker; `SKIP_SCAN=1` leaves the scan out.
 
-Concurrency: a newer push to the same pull request cancels the older run. A push to `main` runs in its own group per commit and is never cancelled by a later merge. A pull-request title or body edit that does not change the base runs in its own group, so its skipped run cannot cancel the CI run of the head it describes. That skipped run still completes, and `agent-review-gate.yml` still reports a skipped CI conclusion as a failure for that head, so editing a pull request description after opening it can still fail the gate until the gate is changed to ignore skipped CI runs (a review-control change that needs owner approval).
+Concurrency: a newer push to the same pull request cancels the older run. A push to `main` runs in its own group per commit and is never cancelled by a later merge. A pull-request title or body edit that does not change the base runs in its own group, so its skipped run cannot cancel the CI run of the head it describes. That skipped run still completes; `agent-review-gate.yml` ignores it since 2026-12-24, so the check of the real run stands (GAP-280).
 
-Not run by CI: the PowerShell scripts in `tests/*.ps1` (they exercise the root `clean-reinstall.ps1`, not the product), coverage measurement, and browsers other than Chromium (GAP-082). Production dependencies are audited by the separate job above.
+Not run by CI: the PowerShell scripts in `tests/*.ps1` (they exercise the root `clean-reinstall.ps1`, not the product) and browsers other than Chromium. Production dependencies are audited by the separate job above.
 
 `noUnusedLocals` and `noUnusedParameters` are enabled in every project
 tsconfig, so the typecheck step (4) fails the build on dead imports, dead locals and unused

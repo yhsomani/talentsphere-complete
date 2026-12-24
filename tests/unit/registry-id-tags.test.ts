@@ -49,4 +49,18 @@ describe('Registry ID tags in code and tests (GAP-083)', () => {
     }
     expect(unknown).toEqual([]);
   });
+
+  it('names the feature in every route module and every screen (GAP-113)', () => {
+    const files = [
+      ...sourceFiles(path.resolve('apps/api/src')).filter((file) => file.endsWith('-routes.ts')),
+      ...sourceFiles(path.resolve('apps/web/src/pages')).filter((file) =>
+        file.endsWith('Page.tsx')
+      ),
+    ];
+    expect(files.length).toBeGreaterThan(70);
+    const untagged = files
+      .filter((file) => !/\bF-\d+\b/.test(fs.readFileSync(file, 'utf8')))
+      .map((file) => path.relative(process.cwd(), file));
+    expect(untagged).toEqual([]);
+  });
 });

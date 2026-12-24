@@ -1,3 +1,4 @@
+// Registry: F-16.
 import React from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { usePageMeta } from '../hooks/usePageMeta.js';

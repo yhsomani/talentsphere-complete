@@ -1,3 +1,4 @@
+// Registry: F-112.
 /**
  * Profile import v1 (plan TS-08, ADR-033). Moved out of server.ts with no
  * behaviour change (ADR-022, plan TS-12): the shared read model is passed in

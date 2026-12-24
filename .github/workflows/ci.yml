@@ -109,7 +109,22 @@ jobs:
 
       # Runs unit, integration and the API security suite together.
       - name: Unit, integration and security tests
-        run: pnpm test
+        run: pnpm test:coverage
+
+      # A report, not a gate (GAP-082): no target is ratified. The PostgreSQL and
+      # browser suites are not counted, so the storage adapters read low here.
+      - name: Show test coverage
+        run: |
+          jq -r '"### Test coverage (unit, integration and security)", "", "| | Covered |", "| --- | ---: |",
+            (.total | "| Statements | \(.statements.pct)% |", "| Branches | \(.branches.pct)% |", "| Functions | \(.functions.pct)% |", "| Lines | \(.lines.pct)% |")' \
+            coverage/coverage-summary.json | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: coverage-report
+          path: coverage/
+          retention-days: 30
 
       # Every migration applies cleanly to an empty database, and re-running
       # the runner is a no-op (idempotent ledger).

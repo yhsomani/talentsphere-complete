@@ -1,3 +1,4 @@
+// Registry: F-17.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { apiJson, errorMessage } from '../lib/api.js';

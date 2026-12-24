@@ -100,6 +100,13 @@ services:
     # Longer than the worker's 35 s stop deadline, which outlasts one email
     # send, so a deploy does not cut a send and deliver it twice (GAP-225).
     stop_grace_period: 40s
+    # A stuck worker shows as unhealthy; Compose does not restart it by itself.
+    healthcheck:
+      test: ["CMD", "node", "apps/worker/dist/health.js"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
     logging: *logging
     init: true
     environment:
@@ -125,6 +132,9 @@ services:
   # 3310 with no port published to the host.
   clamav:
     image: clamav/clamav-debian:1.4
+    # The image has its own health check (clamdcheck.sh). About 1.1 GB is in use
+    # with the signatures loaded, and twice that while a new set replaces it.
+    mem_limit: 4g
     restart: unless-stopped
     logging: *logging
     volumes:

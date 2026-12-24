@@ -1,3 +1,4 @@
+// Registry: F-01.
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { usePageMeta } from '../hooks/usePageMeta.js';

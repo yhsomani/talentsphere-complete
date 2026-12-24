@@ -1,3 +1,4 @@
+// Registry: F-94.
 import React, { useEffect, useMemo, useState } from 'react';
 import { useUnsavedChanges } from '../hooks/useUnsavedChanges.js';
 import { useParams } from 'react-router-dom';

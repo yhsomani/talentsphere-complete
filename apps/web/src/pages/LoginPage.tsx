@@ -1,3 +1,4 @@
+// Registry: F-01.
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { AuthFrame } from '../components/AuthFrame.js';

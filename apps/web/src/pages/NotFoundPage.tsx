@@ -1,3 +1,4 @@
+// Registry: F-21.
 import React from 'react';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { ButtonLink, Page } from '../components/ui/index.js';

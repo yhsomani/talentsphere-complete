@@ -7,6 +7,8 @@
 !**/.env.example
 **/node_modules
 **/dist
+# Without dist beside it, this tells tsc that there is nothing to build.
+**/*.tsbuildinfo
 **/.turbo
 **/coverage
 **/playwright-report
