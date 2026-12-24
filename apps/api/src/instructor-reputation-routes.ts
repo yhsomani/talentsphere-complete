@@ -18,7 +18,6 @@ import {
   type InstructorEndorsement,
   type InstructorOperationalMetrics,
   type InstructorReputationProfile,
-  isPlatformAdmin,
 } from '@talentsphere/domain';
 import {
   CreateInstructorEndorsementInputSchema,
@@ -54,6 +53,8 @@ export function registerInstructorReputationRoutes(
     if (!metrics) {
       metrics = {
         instructorId,
+        // Neutral starting values, reported as "not measured" (GAP-345).
+        metricsMeasured: false,
         reviews: [],
         completionRate: 75.0,
         daysSinceLastCourseUpdate: 30,
@@ -85,6 +86,7 @@ export function registerInstructorReputationRoutes(
         band: profile.band,
         factors: profile.factors,
         reviewCount: profile.reviewCount,
+        metricsMeasured: profile.metricsMeasured,
         completionRate: profile.completionRate,
         avgQaResponseHours: profile.avgQaResponseHours,
         endorsementCount: profile.endorsementCount,
@@ -94,22 +96,15 @@ export function registerInstructorReputationRoutes(
     }
   );
 
-  // 2. Submit Operational Telemetry / Metrics (Instructor or Admin)
+  // 2. Submit operational metrics: platform admins only, so nobody writes the
+  // figures behind their own score (GAP-345)
   app.post(
     '/api/v1/reputation/instructors/:instructorId/metrics',
     async (req: FastifyRequest<{ Params: { instructorId: string } }>, reply: FastifyReply) => {
       const session = extractUser(req);
       const { instructorId } = req.params;
+      assertPlatformAdmin(session.roles);
       const input = SubmitInstructorMetricsInputSchema.parse(req.body);
-
-      const isSelf = session.userId === instructorId;
-      const isAdmin = isPlatformAdmin(session.roles);
-      if (!isSelf && !isAdmin) {
-        throw new DomainError(
-          'FORBIDDEN',
-          'Only the instructor or platform administrator can update operational metrics.'
-        );
-      }
 
       const endorsements = instructorEndorsementsByInstructorId.get(instructorId) || [];
       const existing = getOrCreateInstructorMetrics(instructorId);

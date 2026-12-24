@@ -25,6 +25,8 @@ export interface EmployerReputationProfile {
   factors: EmployerFactorBreakdown;
   verifiedReviewsCount: number;
   totalReviewsCount: number;
+  /** True only when every figure the score uses was measured; a missing one counts as neutral (GAP-345). */
+  metricsMeasured: boolean;
   highlights: string[];
   areasForImprovement: string[];
   updatedAt: string;
@@ -280,6 +282,12 @@ export function calculateEmployerReputation(
     },
     verifiedReviewsCount,
     totalReviewsCount: reviews.length,
+    metricsMeasured: [
+      metrics.offerAcceptanceRate,
+      metrics.internalPromotionRate,
+      metrics.salaryTransparencyIndex,
+      metrics.offerRescindedRate,
+    ].every((figure) => figure !== undefined),
     highlights,
     areasForImprovement,
     updatedAt: now,

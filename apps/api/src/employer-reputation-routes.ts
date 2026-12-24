@@ -8,6 +8,7 @@
 import crypto from 'node:crypto';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import {
+  assertPlatformAdmin,
   calculateEmployerReputation,
   createEmployerReview,
   determineReputationBand,
@@ -17,9 +18,7 @@ import {
   type EmployerOperationalMetrics,
   type EmployerReputationProfile,
   type EmployerReview,
-  type OrgAction,
   type ReputationScore,
-  isPlatformAdmin,
 } from '@talentsphere/domain';
 import {
   SubmitEmployerMetricsInputSchema,
@@ -30,7 +29,6 @@ import type { StoredOrganization, StoredOrgMembership } from './storage/index.js
 export interface EmployerReputationRouteDeps {
   extractUser(req: FastifyRequest): AuthPayload;
   maybeExtractUser(req: FastifyRequest): AuthPayload | null;
-  memberMay(userId: string, orgId: string, action: OrgAction): boolean;
   dispatchJob(event: {
     type: string;
     payload: Record<string, unknown>;
@@ -49,7 +47,6 @@ export function registerEmployerReputationRoutes(
   const {
     extractUser,
     maybeExtractUser,
-    memberMay,
     dispatchJob,
     organizationsById,
     orgMembershipsByOrgId,
@@ -168,25 +165,18 @@ export function registerEmployerReputationRoutes(
     }
   );
 
-  // 3. Submit Operational Metrics for Employer
+  // 3. Submit operational metrics: platform admins only, so no company writes
+  // the figures behind its own score (GAP-345)
   app.post(
     '/api/v1/reputation/organizations/:organizationId/metrics',
     async (req: FastifyRequest<{ Params: { organizationId: string } }>, reply: FastifyReply) => {
       const session = extractUser(req);
+      assertPlatformAdmin(session.roles);
       const { organizationId } = req.params;
 
       const org = organizationsById.get(organizationId);
       if (!org) {
         throw new DomainError('NOT_FOUND', `Organization with ID "${organizationId}" not found.`);
-      }
-
-      const isMember = memberMay(session.userId, organizationId, 'manage_organization');
-      const isAdmin = isPlatformAdmin(session.roles);
-      if (!isMember && !isAdmin) {
-        throw new DomainError(
-          'FORBIDDEN',
-          'Access denied to submit operational metrics for this employer.'
-        );
       }
 
       const input = SubmitEmployerMetricsInputSchema.parse(req.body);

@@ -120,7 +120,9 @@ test.describe('E2E: Employer Reputation & Brand System (F-149, F-75, F-56, F-144
     expect(err.error.code).toBe('CONFLICT');
   });
 
-  test('updates operational metrics and elevates reputation into top tier', async ({ request }) => {
+  test('refuses figures a company sends about itself and lists its reviews (GAP-345)', async ({
+    request,
+  }) => {
     const metricsRes = await request.post(`${API_BASE}/reputation/organizations/${orgId}/metrics`, {
       headers: { authorization: `Bearer ${recruiterToken}` },
       data: {
@@ -132,11 +134,9 @@ test.describe('E2E: Employer Reputation & Brand System (F-149, F-75, F-56, F-144
       },
     });
 
-    expect(metricsRes.status()).toBe(200);
-    const data = await metricsRes.json();
-    expect(data.profile.overallScore).toBeGreaterThanOrEqual(85);
-    expect(data.profile.reputationBand).toBe('top_employer');
-    expect(data.profile.highlights.length).toBeGreaterThanOrEqual(2);
+    expect(metricsRes.status()).toBe(403);
+    const profileRes = await request.get(`${API_BASE}/reputation/organizations/${orgId}`);
+    expect((await profileRes.json()).profile.metricsMeasured).toBe(false);
 
     // Verify reviews listing endpoint
     const reviewsRes = await request.get(`${API_BASE}/reputation/organizations/${orgId}/reviews`);

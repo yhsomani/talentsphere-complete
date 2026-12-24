@@ -1968,7 +1968,6 @@ export async function buildApp(
   registerEmployerReputationRoutes(app, {
     extractUser,
     maybeExtractUser,
-    memberMay,
     dispatchJob,
     organizationsById,
     orgMembershipsByOrgId,
