@@ -51,9 +51,104 @@ describe('Import parsing (TS-08)', () => {
     expect(normalizeImportDate('2021')).toBe('2021-01-01');
     expect(normalizeImportDate('2021-04')).toBe('2021-04-01');
     expect(normalizeImportDate('2021-02-29')).toBeNull();
-    expect(normalizeImportDate('April 2021')).toBeNull();
     expect(normalizeImportDate('1850')).toBeNull();
     expect(normalizeImportDate('')).toBeNull();
+  });
+
+  it('reads the dates people and spreadsheets write, and never guesses between day and month', () => {
+    for (const [said, date] of [
+      ['April 2021', '2021-04-01'],
+      ['Sept 2016', '2016-09-01'],
+      ['Apr-21', '2021-04-01'], // Excel, from the template's own 2021-04
+      ['Dec-98', '1998-12-01'],
+      ['06/2019', '2019-06-01'],
+      ['2021/4', '2021-04-01'],
+      ['25/04/2021', '2021-04-25'],
+      ['04/25/2021', '2021-04-25'],
+      ['12 Apr 2021', '2021-04-12'],
+      ['April 12th, 2021', '2021-04-12'],
+      ['2021-04-12T00:00:00.000Z', '2021-04-12'],
+    ]) {
+      expect(normalizeImportDate(said), said).toBe(date);
+    }
+    for (const unclear of [
+      '03/04/2021',
+      '31/02/2021',
+      '13/2021',
+      'Marketing 2021',
+      'May',
+      '12-Apr',
+      'summer 2019',
+      '21',
+      'Apr 2021 2022',
+    ]) {
+      expect(normalizeImportDate(unclear), unclear).toBeNull();
+    }
+  });
+
+  it('takes "Present" as a job that goes on', () => {
+    const { items } = parseImport(
+      'csv_positions',
+      'company,title,start_date,end_date\nAcme,Dev,2021-04,Present\nBeta,Dev,2019,2020\n'
+    );
+    expect(items.map((i) => i.payload)).toMatchObject([
+      { isCurrent: true, endDate: null },
+      { isCurrent: false, endDate: '2020-01-01' },
+    ]);
+  });
+
+  it('asks about a date it cannot read instead of dropping it, until it is put right', () => {
+    const batch = createImportBatch({
+      ownerId: 'u',
+      source: 'csv_education',
+      parsed: parseImport(
+        'csv_education',
+        'institution,start_date,end_date\nCity,Autumn 2016,03/04/2019\nTown,2015,Present\n'
+      ),
+      nowIso: NOW,
+    });
+    const [city, town] = reviewImportItems(batch.items, ctx);
+    expect(city).toMatchObject({
+      suggested: 'skip',
+      problem: 'Start date “Autumn 2016” is not clear. End date “03/04/2019” is not clear.',
+    });
+    expect(town.problem).toBeNull();
+    const one = { itemId: batch.items[0].id, edit: { startDate: '2016-09' } };
+    expect(codeOf(() => planImportCommit(batch, [one], ctx))).toBe('VALIDATION_FAILED:');
+    const both = { ...one, edit: { ...one.edit, endDate: '2019-04' } };
+    expect(planImportCommit(batch, [both], ctx).items[0].item).toEqual({
+      id: batch.items[0].id,
+      kind: 'education',
+      payload: {
+        institution: 'City',
+        degree: null,
+        field: null,
+        startDate: '2016-09-01',
+        endDate: '2019-04-01',
+      },
+    });
+    const [cert] = parseImport('csv_certifications', 'name,issued_date\nCloud,soon\n').items;
+    expect(reviewImportItems([cert], ctx)[0].problem).toBe('Issue date “soon” is not clear.');
+  });
+
+  it('never leaves half a character: the database would refuse the whole file', () => {
+    const { items } = parseImport(
+      'csv_positions',
+      `company,title,description\nAcme,Dev,${'a'.repeat(2999)}😀 end\n`
+    );
+    expect(items[0].payload).toMatchObject({ description: 'a'.repeat(2999) });
+    const broken = parseImport('json_resume', '{"skills":[{"name":"Type\\ud83dScript"}]}');
+    expect(broken.items[0].payload).toEqual({ name: 'Type\uFFFDScript' });
+  });
+
+  it('reads a semicolon file from Excel, and counts entries that name nothing', () => {
+    const { items, ignored } = parseImport(
+      'csv_education',
+      'institution;degree\nCity, North;BSc\n;MSc\n'
+    );
+    expect(items).toHaveLength(1);
+    expect(items[0].payload).toMatchObject({ institution: 'City, North', degree: 'BSc' });
+    expect(ignored).toEqual({ 'entries without a name': 1 });
   });
 
   it('every CSV template parses back to its example row', () => {

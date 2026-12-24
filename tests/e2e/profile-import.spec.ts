@@ -88,3 +88,29 @@ test('an import without roles does not point at the work history, which would no
   await expect(done).toContainText('when you apply for a job');
   await expect(done.getByRole('link')).toHaveCount(0);
 });
+
+test('a date the file did not make clear is asked for, not dropped', async ({ page, request }) => {
+  await useSession(page, await registerAccount(request, 'import-dates'));
+  await page.goto('/import');
+  await page.getByLabel(/kind of file|file type|format/i).selectOption('csv_education');
+  await page.getByTestId('import-file').setInputFiles({
+    name: 'education.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from(
+      'institution,degree,start_date,end_date\nCity,BSc,Autumn 2016,03/04/2019\nTown,MSc,Sep-19,June 2021\n'
+    ),
+  });
+  await page.getByTestId('import-start').click();
+  await expect(page.getByTestId('import-item-problem')).toHaveText(
+    'Start date “Autumn 2016” is not clear. End date “03/04/2019” is not clear.'
+  );
+  // What was read is shown, so it can be checked.
+  await expect(page.getByTestId('import-item').nth(1)).toContainText(/Sep.* 2019 to .*Jun.* 2021/);
+  await expect(page.getByTestId('import-confirm')).toHaveText('Add 1 selected');
+  await page.getByLabel('Start month').fill('2016-09');
+  await expect(page.getByTestId('import-confirm')).toHaveText('Add 1 selected');
+  await page.getByLabel('End month').fill('2019-04');
+  await expect(page.getByTestId('import-confirm')).toHaveText('Add 2 selected');
+  await page.getByTestId('import-confirm').click();
+  await expect(page.getByTestId('import-done')).toContainText('Added 2 entries');
+});
