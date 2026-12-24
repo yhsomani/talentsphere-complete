@@ -10,9 +10,9 @@ What is wrong or missing today, found by comparing the code, the database and th
 | Partly fixed | 10 | Below; the row says what is left |
 | Accepted risk or by design | 12 | Below |
 | Fixed, with one step or decision left (GAP-026, GAP-054, GAP-209, GAP-216, GAP-221, GAP-225, GAP-280) | 7 | Below |
-| Closed | 189 | [CLOSED_WORK](../history/CLOSED_WORK.md#1-closed-gaps), rows unchanged |
+| Closed | 190 | [CLOSED_WORK](../history/CLOSED_WORK.md#1-closed-gaps), rows unchanged |
 
-That is 222 gaps. `scripts/docs_governance.py` checks that every one is in exactly one of the two files.
+That is 223 gaps. `scripts/docs_governance.py` checks that every one is in exactly one of the two files.
 
 - **High and open:** GAP-263 (repository ruleset, T-085). GAP-040, GAP-080 and GAP-101 are High and partly fixed.
 - **Waiting for the owner (2):** GAP-263 and GAP-353. The rest of GAP-104 also waits.

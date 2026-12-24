@@ -60,15 +60,25 @@ export function usePaidPlans(): PaidPlansOffer {
   return { plans, failed, load };
 }
 
+// Mirrors ROLES_FOR_PLAN and isLive in apps/api/src/billing-stripe.ts, for
+// display only: the server refuses the purchase in any case.
+const PLAN_ROLES: Record<string, readonly string[]> = {
+  candidate: ['candidate'],
+  recruiter: ['recruiter', 'hiring_manager'],
+};
+const LIVE_STATUSES = ['active', 'trialing', 'past_due'];
+
 /**
  * Paid plans, shown only when they are on offer. Otherwise this renders
  * nothing and the page keeps its free-only early-access copy. The browser sends
  * a plan name only; the price is chosen and charged by Stripe on the server.
  */
-export const PaidPlans: React.FC<{ signedIn: boolean; offer: PaidPlansOffer }> = ({
-  signedIn,
-  offer: { plans, failed, load },
-}) => {
+export const PaidPlans: React.FC<{
+  signedIn: boolean;
+  /** Null while the session is not known yet. */
+  roles: readonly string[] | null;
+  offer: PaidPlansOffer;
+}> = ({ signedIn, roles, offer: { plans, failed, load } }) => {
   const [subscription, setSubscription] = useState<SubscriptionState | null>(null);
   const [entitledTier, setEntitledTier] = useState<string | null>(null);
   const [usage, setUsage] = useState<UsageState | null>(null);
@@ -136,6 +146,27 @@ export const PaidPlans: React.FC<{ signedIn: boolean; offer: PaidPlansOffer }> =
     );
   }
   if (!offered) return null;
+
+  const paying =
+    subscription !== null &&
+    subscription.planTier !== 'free' &&
+    LIVE_STATUSES.includes(subscription.status);
+  /** Why this account cannot buy the plan, or null when it can (GAP-356). */
+  const notForSale = (plan: Plan): string | null => {
+    if (!signedIn) return 'Sign in to subscribe';
+    if (paying) {
+      return plan.tier === subscription.planTier
+        ? 'Your current plan'
+        : 'You already have a paid plan';
+    }
+    const allowed = PLAN_ROLES[plan.targetRole];
+    if (roles && allowed && !roles.some((role) => allowed.includes(role))) {
+      return plan.targetRole === 'recruiter'
+        ? 'For hiring accounts only'
+        : 'For job seeker accounts only';
+    }
+    return null;
+  };
 
   const allFeatures = Array.from(new Set(plans.flatMap((p) => p.features)));
   const go = async (path: string, body: unknown, key: string) => {
@@ -243,7 +274,7 @@ export const PaidPlans: React.FC<{ signedIn: boolean; offer: PaidPlansOffer }> =
                   <li key={f}>{f}</li>
                 ))}
               </ul>
-              {signedIn ? (
+              {notForSale(plan) === null ? (
                 <Button
                   loading={busy === plan.tier}
                   disabled={busy !== null}
@@ -266,7 +297,9 @@ export const PaidPlans: React.FC<{ signedIn: boolean; offer: PaidPlansOffer }> =
                   Subscribe
                 </Button>
               ) : (
-                <p className="muted">Sign in to subscribe</p>
+                <p className="muted" data-testid={`not-for-sale-${plan.tier}`}>
+                  {notForSale(plan)}
+                </p>
               )}
             </div>
           ))}

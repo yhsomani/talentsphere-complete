@@ -124,3 +124,51 @@ test('a failed load of the paid plans says so and can be tried again (GAP-063)',
   await expect(page.getByTestId('paid-plans')).toBeVisible();
   await expect(error).toHaveCount(0);
 });
+
+test('a plan the account cannot buy says why instead of offering Subscribe (GAP-356)', async ({
+  page,
+  request,
+}) => {
+  const account = await registerAccount(request, 'checkout-role');
+  await useSession(page, account);
+  const recruiterPlan = {
+    ...PLANS.plans[0],
+    tier: 'recruiter_starter',
+    name: 'Recruiter Starter',
+    targetRole: 'recruiter',
+  };
+  await page.route('**/api/v1/billing/plans', (route) =>
+    route.fulfill(json({ ...PLANS, plans: [...PLANS.plans, recruiterPlan] }))
+  );
+  await page.goto('/checkout');
+  await expect(page.getByTestId('not-for-sale-recruiter_starter')).toHaveText(
+    'For hiring accounts only'
+  );
+  await expect(page.getByTestId('subscribe-recruiter_starter')).toHaveCount(0);
+  await expect(page.getByTestId('subscribe-candidate_pro')).toBeEnabled();
+
+  let status = 'active';
+  await page.route('**/api/v1/billing/subscription', (route) =>
+    route.fulfill(
+      json({
+        subscription: {
+          planTier: 'candidate_pro',
+          status,
+          cancelAtPeriodEnd: false,
+          currentPeriodEnd: '2027-01-24T12:00:00.000Z',
+        },
+        entitlements: { planTier: status === 'active' ? 'candidate_pro' : 'free' },
+      })
+    )
+  );
+  await page.reload();
+  await expect(page.getByTestId('not-for-sale-candidate_pro')).toHaveText('Your current plan');
+  await expect(page.getByTestId('not-for-sale-recruiter_starter')).toHaveText(
+    'You already have a paid plan'
+  );
+
+  // A subscription that has ended can be bought again.
+  status = 'canceled';
+  await page.reload();
+  await expect(page.getByTestId('subscribe-candidate_pro')).toBeEnabled();
+});

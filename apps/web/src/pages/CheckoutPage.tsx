@@ -105,7 +105,7 @@ export const CheckoutPage: React.FC = () => {
           </section>
         ))}
       </div>
-      <PaidPlans signedIn={signedIn} offer={offer} />
+      <PaidPlans signedIn={signedIn} roles={session.user?.roles ?? null} offer={offer} />
       <p className="prose gap-above">
         {paid
           ? 'A paid plan never buys credibility.'
