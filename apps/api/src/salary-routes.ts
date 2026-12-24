@@ -81,7 +81,9 @@ export function registerSalaryRoutes(app: FastifyInstance, deps: SalaryRouteDeps
         companyName: input.companyName,
         companySize: input.companySize,
         industry: input.industry,
-        verificationType: input.verificationType,
+        // Nothing checks employment yet, so a claim in the body counts as
+        // self-reported (BR-177, GAP-343).
+        verificationType: 'self_reported',
         existingRoleReports,
       });
 

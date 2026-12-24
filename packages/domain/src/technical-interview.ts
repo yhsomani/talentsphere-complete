@@ -486,21 +486,23 @@ export function reviewInterviewAssessment(assessment: InterviewAssessment): Inte
 }
 
 /**
- * Generates advisory AI feedback with strict exclusion of protected attributes (BR-171, BR-172).
+ * Local-development/test fixture for advisory AI feedback (BR-171, BR-172). No AI
+ * reads the interview; the deployed API refuses this until a provider is connected.
  */
 export function generateAdvisoryAiFeedback(
   assessment: InterviewAssessment,
   codeResult?: { passed: number; total: number }
 ): InterviewAiFeedback {
-  const passedRatio =
-    codeResult && codeResult.total > 0 ? codeResult.passed / codeResult.total : 0.8;
+  const passedRatio = codeResult && codeResult.total > 0 ? codeResult.passed / codeResult.total : 0;
   const clarityScore = Math.round(75 + passedRatio * 20);
 
   return {
     id: crypto.randomUUID(),
     assessmentId: assessment.id,
     communicationClarityScore: clarityScore,
-    technicalSummary: `Code problem decomposition demonstrated strong algorithmic clarity (${codeResult ? `${codeResult.passed}/${codeResult.total} tests passed` : 'optimal time complexity achieved'}).`,
+    technicalSummary: codeResult
+      ? `Simulated feedback. ${codeResult.passed}/${codeResult.total} tests passed.`
+      : 'Simulated feedback. There is no code result, so the code was not assessed.',
     suggestedImprovements: [
       'Focus on verbalizing edge-case validation earlier in the session.',
       'Explicitly state space-time tradeoffs prior to implementation.',

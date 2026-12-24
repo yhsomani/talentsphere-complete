@@ -96,7 +96,8 @@ test.describe('E2E: Salary Intelligence & Compensation Benchmarks (F-86, BR-177.
     });
     expect(sub2.status()).toBe(201);
     const sub2Data = await sub2.json();
-    expect(sub2Data.report.verificationWeight).toBe(1.0);
+    // The claim in the body is ignored: nothing checks employment yet (GAP-343).
+    expect(sub2Data.report.verificationWeight).toBe(0.5);
 
     // 3. Query benchmark with only 2 reports: must enforce k-anonymity privacy (BR-178)
     const benchSparse = await request.get(

@@ -11,6 +11,7 @@ import {
   generateAdvisoryAiFeedback,
   executeInterviewCode,
   DomainError,
+  type InterviewAssessment,
 } from '../../packages/domain/src/index.js';
 
 describe('Domain: Technical Interview Assessment Platform (F-88, S-06, BR-169..BR-176)', () => {
@@ -281,7 +282,20 @@ describe('Domain: Technical Interview Assessment Platform (F-88, S-06, BR-169..B
       expect(feedback.requiresHumanReview).toBe(true); // BR-171
       expect(feedback.excludedProtectedAttributes).toBe(true); // BR-172
       expect(feedback.communicationClarityScore).toBeGreaterThanOrEqual(75);
-      expect(feedback.technicalSummary).toContain('algorithmic clarity');
+      expect(feedback.technicalSummary).toContain('4/5 tests passed');
+    });
+
+    it('claims nothing about the code when there is no code result (GAP-344)', () => {
+      const withoutResult = generateAdvisoryAiFeedback({ id: 'a1' } as InterviewAssessment);
+      expect(withoutResult.technicalSummary).toBe(
+        'Simulated feedback. There is no code result, so the code was not assessed.'
+      );
+      const allFailed = generateAdvisoryAiFeedback({ id: 'a1' } as InterviewAssessment, {
+        passed: 0,
+        total: 5,
+      });
+      expect(allFailed.technicalSummary).toBe('Simulated feedback. 0/5 tests passed.');
+      expect(withoutResult.communicationClarityScore).toBe(allFailed.communicationClarityScore);
     });
   });
 

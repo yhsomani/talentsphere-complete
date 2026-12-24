@@ -57,13 +57,13 @@ export function registerActivityRoutes(app: FastifyInstance, deps: ActivityRoute
       const session = extractUser(req);
       const input = RecordActivityEventInputSchema.parse(req.body || {});
 
+      // The caller's weight and occurredAt are ignored (GAP-342): others can see
+      // the score, so every event counts once, at the time the server got it.
       const event = recordActivityEvent({
         userId: session.userId,
         category: input.category,
         activityType: input.activityType,
-        weight: input.weight,
         metadata: input.metadata,
-        occurredAt: input.occurredAt,
       });
 
       activityEventsById.set(event.id, event);

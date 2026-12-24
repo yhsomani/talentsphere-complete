@@ -1174,6 +1174,7 @@ export const SubmitSalaryReportInputSchema = z.object({
   companyName: z.string().max(255).optional(),
   companySize: z.enum(['seed', 'early', 'midsize', 'enterprise']).optional(),
   industry: z.string().max(100).optional(),
+  // Ignored by the server: every report counts as self-reported (GAP-343).
   verificationType: z.enum(['self_reported', 'employment_verified']).default('self_reported'),
 });
 
@@ -1440,6 +1441,7 @@ export type RespondReferralRequestInput = z.infer<typeof RespondReferralRequestI
 export const RecordActivityEventInputSchema = z.object({
   category: z.enum(['learning', 'creation', 'collaboration', 'social']),
   activityType: z.string().min(1).max(100),
+  // Ignored by the server, like occurredAt: each event counts once, now (GAP-342).
   weight: z.number().positive().max(10).optional(),
   metadata: z.record(z.string(), z.unknown()).optional(),
   occurredAt: z.string().datetime().optional(),

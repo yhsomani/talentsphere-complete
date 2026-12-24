@@ -55,53 +55,26 @@ test.describe('E2E: Activity & Contribution Tracking (F-146, S-09, P-02)', () =>
   test('records diverse activity events across categories and advances engagement band', async ({
     request,
   }) => {
-    // 1. Learning: complete a course
-    const ev1 = await request.post(`${API_BASE}/activity/events`, {
-      headers: { authorization: `Bearer ${candidateToken}` },
-      data: {
-        category: 'learning',
-        activityType: 'course_completed',
-        weight: 4.0,
-      },
-    });
-    expect(ev1.status()).toBe(201);
-
-    // 2. Creation: showcase project
-    const ev2 = await request.post(`${API_BASE}/activity/events`, {
-      headers: { authorization: `Bearer ${candidateToken}` },
-      data: {
-        category: 'creation',
-        activityType: 'portfolio_project_published',
-        weight: 3.5,
-      },
-    });
-    expect(ev2.status()).toBe(201);
-
-    // 3. Collaboration: peer review
-    const ev3 = await request.post(`${API_BASE}/activity/events`, {
-      headers: { authorization: `Bearer ${candidateToken}` },
-      data: {
-        category: 'collaboration',
-        activityType: 'peer_review_submitted',
-        weight: 2.5,
-      },
-    });
-    expect(ev3.status()).toBe(201);
-
-    // 4. Social: accepted connection
-    const ev4 = await request.post(`${API_BASE}/activity/events`, {
-      headers: { authorization: `Bearer ${candidateToken}` },
-      data: {
-        category: 'social',
-        activityType: 'connection_accepted',
-        weight: 1.0,
-      },
-    });
-    expect(ev4.status()).toBe(201);
-    const data4 = await ev4.json();
-    expect(data4.score.totalEventsCount).toBe(4);
-    expect(data4.score.compositeScore).toBeGreaterThanOrEqual(20);
-    expect(['active', 'power_contributor', 'luminary']).toContain(data4.score.engagementBand);
+    const activities = [
+      { category: 'learning', activityType: 'course_completed', times: 4 },
+      { category: 'creation', activityType: 'portfolio_project_published', times: 4 },
+      { category: 'collaboration', activityType: 'peer_review_submitted', times: 2 },
+      { category: 'social', activityType: 'connection_accepted', times: 1 },
+    ];
+    let last;
+    for (const { category, activityType, times } of activities) {
+      for (let i = 0; i < times; i++) {
+        const res = await request.post(`${API_BASE}/activity/events`, {
+          headers: { authorization: `Bearer ${candidateToken}` },
+          data: { category, activityType },
+        });
+        expect(res.status()).toBe(201);
+        last = await res.json();
+      }
+    }
+    expect(last.score.totalEventsCount).toBe(11);
+    expect(last.score.compositeScore).toBeGreaterThanOrEqual(20);
+    expect(['active', 'power_contributor', 'luminary']).toContain(last.score.engagementBand);
   });
 
   test('candidate queries chronological activity feed with category filtering', async ({
@@ -113,7 +86,7 @@ test.describe('E2E: Activity & Contribution Tracking (F-146, S-09, P-02)', () =>
     });
     expect(allRes.status()).toBe(200);
     const allBody = await allRes.json();
-    expect(allBody.events).toHaveLength(4);
+    expect(allBody.events).toHaveLength(11);
 
     // Category filter: creation
     const filterRes = await request.get(`${API_BASE}/activity/events?category=creation`, {
@@ -121,7 +94,7 @@ test.describe('E2E: Activity & Contribution Tracking (F-146, S-09, P-02)', () =>
     });
     expect(filterRes.status()).toBe(200);
     const filterBody = await filterRes.json();
-    expect(filterBody.events).toHaveLength(1);
+    expect(filterBody.events).toHaveLength(4);
     expect(filterBody.events[0].category).toBe('creation');
   });
 
@@ -136,11 +109,11 @@ test.describe('E2E: Activity & Contribution Tracking (F-146, S-09, P-02)', () =>
     const body = await res.json();
     expect(body.userId).toBe(candidateUserId);
     expect(body.compositeScore).toBeGreaterThanOrEqual(20);
-    expect(body.totalEventsCount).toBe(4);
-    expect(body.learningScore).toBe(20); // 4.0 * 5
-    expect(body.creationScore).toBe(35); // 3.5 * 10
-    expect(body.collaborationScore).toBe(20); // 2.5 * 8
-    expect(body.socialScore).toBe(3); // 1.0 * 3
+    expect(body.totalEventsCount).toBe(11);
+    expect(body.learningScore).toBe(20); // 4 * 5
+    expect(body.creationScore).toBe(40); // 4 * 10
+    expect(body.collaborationScore).toBe(16); // 2 * 8
+    expect(body.socialScore).toBe(3); // 1 * 3
     // Ensure zero private raw event rows leaked
     expect(body.events).toBeUndefined();
   });

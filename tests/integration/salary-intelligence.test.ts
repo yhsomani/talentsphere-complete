@@ -112,7 +112,7 @@ describe('Integration: Salary Intelligence & Compensation Benchmarks (F-86, BR-1
     expect(body.error.code).toBe('VALIDATION_FAILED');
   });
 
-  it('submits a verified salary report with weights (BR-177: self_reported 0.5, employment_verified 1.0)', async () => {
+  it('counts every report as self-reported, whatever the caller claims (BR-177, GAP-343)', async () => {
     // 1. Self reported (weight = 0.5)
     const selfRes = await app.inject({
       method: 'POST',
@@ -141,8 +141,8 @@ describe('Integration: Salary Intelligence & Compensation Benchmarks (F-86, BR-1
     expect(selfBody.report.status).toBe('verified');
     submittedReportId = selfBody.report.id;
 
-    // 2. Employment verified (weight = 1.0)
-    const verifiedRes = await app.inject({
+    // 2. A claim in the body is not evidence: nothing checks employment yet
+    const claimedRes = await app.inject({
       method: 'POST',
       url: '/api/v1/salaries/reports',
       headers: { authorization: `Bearer ${user2Token}` },
@@ -160,9 +160,10 @@ describe('Integration: Salary Intelligence & Compensation Benchmarks (F-86, BR-1
       },
     });
 
-    expect(verifiedRes.statusCode).toBe(201);
-    const verifiedBody = JSON.parse(verifiedRes.payload);
-    expect(verifiedBody.report.verificationWeight).toBe(1.0);
+    expect(claimedRes.statusCode).toBe(201);
+    const verifiedBody = JSON.parse(claimedRes.payload);
+    expect(verifiedBody.report.verificationType).toBe('self_reported');
+    expect(verifiedBody.report.verificationWeight).toBe(0.5);
   });
 
   it('allows candidate to view their submitted reports', async () => {
