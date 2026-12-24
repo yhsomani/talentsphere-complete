@@ -271,7 +271,7 @@ export const PaidPlans: React.FC<{ signedIn: boolean; offer: PaidPlansOffer }> =
             </div>
           ))}
         </div>
-        <div className="table-scroll">
+        <div className="table-scroll" role="region" aria-label="Plan comparison" tabIndex={0}>
           <table data-testid="plan-comparison">
             <caption>Compare paid plans ({cycle} billing)</caption>
             <thead>

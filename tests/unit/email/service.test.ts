@@ -36,6 +36,18 @@ describe('email configuration', () => {
 });
 
 describe('email templates', () => {
+  it('writes the expiry as a date in UTC, not as a raw timestamp', () => {
+    const code = renderTemplate(verification, 'https://app.example.test');
+    expect(code.text).toMatch(/It expires on 1 January 2026.{1,4}00:00 UTC\.$/);
+    const reset = renderTemplate(
+      {
+        templateId: 'auth.password_reset',
+        variables: { token: 't0k', expiresAt: '2026-12-24T17:05:59.123Z' },
+      },
+      'https://app.example.test'
+    );
+    expect(reset.text).toMatch(/before 24 December 2026.{1,4}17:05 UTC\. /);
+  });
   it('renders reference links with token in the fragment', () => {
     const r = renderTemplate(
       {

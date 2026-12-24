@@ -211,7 +211,7 @@ test.describe('E2E: report and moderation screens (F-24, F-17)', () => {
     await decision.getByTestId('appeal-submit').click();
     await expect(decision.getByTestId('appeal-sent')).toBeVisible();
 
-    // Whoever made the decision is refused; another moderator reviews it.
+    // Whoever made the decision gets no form; another moderator reviews it.
     await useSession(page, moderator);
     await page.goto('/moderation');
     const appeal = page
@@ -219,18 +219,16 @@ test.describe('E2E: report and moderation screens (F-24, F-17)', () => {
       .filter({ hasText: 'Those messages were not sent by me.' })
       .first();
     await expect(appeal).toContainText('Account suspended');
-    // Nothing is chosen for the moderator.
-    await appeal.getByTestId('appeal-review-submit').click();
-    await expect(appeal).toContainText('Choose a decision.');
-    await appeal.getByTestId('appeal-decision').selectOption('upheld');
-    await appeal.getByTestId('appeal-notes').fill('The account had been taken over.');
-    await appeal.getByTestId('appeal-review-submit').click();
-    await expect(appeal.getByTestId('appeal-review-error')).toContainText(
-      'Someone else must review an appeal of your decision.'
+    await expect(appeal.getByTestId('appeal-own')).toHaveText(
+      'You made this decision, so another moderator has to decide the appeal.'
     );
+    await expect(appeal.getByTestId('appeal-decision')).toHaveCount(0);
 
     await useSession(page, await staff(request, 'moderator'));
     await page.goto('/moderation');
+    // Nothing is chosen for the moderator.
+    await appeal.getByTestId('appeal-review-submit').click();
+    await expect(appeal).toContainText('Choose a decision.');
     await appeal.getByTestId('appeal-decision').selectOption('upheld');
     await appeal.getByTestId('appeal-notes').fill('The account had been taken over.');
     await appeal.getByTestId('appeal-review-submit').click();
@@ -240,6 +238,43 @@ test.describe('E2E: report and moderation screens (F-24, F-17)', () => {
     await page.goto('/dashboard');
     await expect(page.getByTestId('nav-applications')).toBeVisible();
     await expect(page.getByTestId('restricted-notice')).toHaveCount(0);
+  });
+
+  test('an admin who suspended someone in the console gets no form for the appeal', async ({
+    page,
+    request,
+  }) => {
+    const target = await registerAccount(request, 'console');
+    const admin = await staff(request, 'platform_admin');
+    await useSession(page, admin);
+    await page.goto('/admin');
+    // The count is of background work, not of open job posts.
+    await expect(page.getByText('Background tasks waiting or running')).toBeVisible();
+    await page.getByTestId('admin-user-search').fill(target.email);
+    await page.getByRole('button', { name: `Suspend ${target.email}` }).click();
+    await page.getByTestId('admin-reason').fill('Repeated spam to applicants.');
+    await page.getByRole('button', { name: 'Suspend user', exact: true }).click();
+    await expect(page.getByTestId('admin-action-notice')).toContainText('is now suspended');
+
+    const mine = await request.get(`${API_BASE}/moderation/reports/my`, {
+      headers: bearer(target.token),
+    });
+    const [decision] = (await mine.json()).aboutMe;
+    const appealed = await request.post(`${API_BASE}/moderation/reports/${decision.id}/appeal`, {
+      headers: bearer(target.token),
+      data: { reason: 'That was not spam, I answered them.' },
+    });
+    expect(appealed.status()).toBe(201);
+
+    await page.goto('/moderation');
+    const appeal = page
+      .locator('[data-testid^="appeal-"]')
+      .filter({ hasText: 'That was not spam, I answered them.' })
+      .first();
+    await expect(appeal.getByTestId('appeal-own')).toHaveText(
+      'You made this decision, so another moderator has to decide the appeal.'
+    );
+    await expect(appeal.getByTestId('appeal-review-submit')).toHaveCount(0);
   });
 
   test('a ban waits for a second platform admin (BR-068)', async ({ page, request }) => {
@@ -267,7 +302,26 @@ test.describe('E2E: report and moderation screens (F-24, F-17)', () => {
     await expect(page.getByTestId('moderation-notice')).toContainText('account banned');
     expect((await (await session()).json()).user.status).not.toBe('active');
 
+    // A moderator may turn the appeal down, but is not offered to lift the ban.
+    const appealed = await request.post(`${API_BASE}/moderation/reports/${reportId}/appeal`, {
+      headers: bearer(target.token),
+      data: { reason: 'I never wrote those messages.' },
+    });
+    expect(appealed.status()).toBe(201);
+    await useSession(page, await staff(request, 'moderator'));
+    await page.goto('/moderation');
+    const appeal = page
+      .locator('[data-testid^="appeal-"]')
+      .filter({ hasText: 'I never wrote those messages.' })
+      .first();
+    await expect(appeal).toContainText('Only a platform admin can accept');
+    await expect(appeal.getByTestId('appeal-decision').locator('option')).toHaveText([
+      'Choose a decision',
+      'Turn down, the decision stands',
+    ]);
+
     // Lifting the ban in the admin console takes two admins as well.
+    await useSession(page, second);
     const lift = async () => {
       await page.goto('/admin');
       await page.getByTestId('admin-user-search').fill(target.email);

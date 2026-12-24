@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import { BrowserRouter, Navigate, Routes, Route, useLocation } from 'react-router-dom';
 import { SessionProvider, useSession } from './lib/SessionContext.js';
+import { RestrictedPage } from './components/RestrictedNotice.js';
 import { Layout } from './components/Layout.js';
 import { LandingPage } from './pages/LandingPage.js';
 import { DashboardPage } from './pages/DashboardPage.js';
@@ -62,6 +63,13 @@ const PerAccount: React.FC<{ children: React.ReactElement }> = ({ children }) =>
 
 const guarded = (element: React.ReactElement) => <RequireAuth>{element}</RequireAuth>;
 
+/** The API refuses a restricted account here, so say that instead of showing forms that cannot work. */
+const RequireUnrestricted: React.FC<{ children: React.ReactElement }> = ({ children }) =>
+  useSession().isRestricted ? <RestrictedPage /> : children;
+
+const guardedUnrestricted = (element: React.ReactElement) =>
+  guarded(<RequireUnrestricted>{element}</RequireUnrestricted>);
+
 export const App: React.FC = () => {
   return (
     <SessionProvider>
@@ -108,23 +116,23 @@ export const App: React.FC = () => {
             <Route path="verify/:hash" element={<VerifyPage />} />
             <Route path="dashboard" element={guarded(<DashboardPage />)} />
             <Route path="applications" element={guarded(<ApplicationsPage />)} />
-            <Route path="evidence" element={guarded(<EvidencePage />)} />
-            <Route path="import" element={guarded(<ImportPage />)} />
-            <Route path="goal" element={guarded(<GoalPage />)} />
+            <Route path="evidence" element={guardedUnrestricted(<EvidencePage />)} />
+            <Route path="import" element={guardedUnrestricted(<ImportPage />)} />
+            <Route path="goal" element={guardedUnrestricted(<GoalPage />)} />
             <Route path="profile" element={guarded(<ProfilePage />)} />
-            <Route path="settings" element={guarded(<SettingsPage />)} />
-            <Route path="portfolio" element={guarded(<PortfolioPage />)} />
-            <Route path="resumes" element={guarded(<ResumesPage />)} />
-            <Route path="network" element={guarded(<NetworkPage />)} />
-            <Route path="learning" element={guarded(<LearningPage />)} />
-            <Route path="learning/:id" element={guarded(<CoursePage />)} />
-            <Route path="career" element={guarded(<CareerPage />)} />
-            <Route path="notifications" element={guarded(<NotificationsPage />)} />
-            <Route path="messages" element={guarded(<MessagesPage />)} />
-            <Route path="messages/:id" element={guarded(<ConversationPage />)} />
+            <Route path="settings" element={guardedUnrestricted(<SettingsPage />)} />
+            <Route path="portfolio" element={guardedUnrestricted(<PortfolioPage />)} />
+            <Route path="resumes" element={guardedUnrestricted(<ResumesPage />)} />
+            <Route path="network" element={guardedUnrestricted(<NetworkPage />)} />
+            <Route path="learning" element={guardedUnrestricted(<LearningPage />)} />
+            <Route path="learning/:id" element={guardedUnrestricted(<CoursePage />)} />
+            <Route path="career" element={guardedUnrestricted(<CareerPage />)} />
+            <Route path="notifications" element={guardedUnrestricted(<NotificationsPage />)} />
+            <Route path="messages" element={guardedUnrestricted(<MessagesPage />)} />
+            <Route path="messages/:id" element={guardedUnrestricted(<ConversationPage />)} />
             <Route path="hiring" element={guarded(<HiringPage />)} />
-            <Route path="hiring/jobs/:id" element={guarded(<HiringJobPage />)} />
-            <Route path="assessments" element={guarded(<AssessmentsPage />)} />
+            <Route path="hiring/jobs/:id" element={guardedUnrestricted(<HiringJobPage />)} />
+            <Route path="assessments" element={guardedUnrestricted(<AssessmentsPage />)} />
             <Route path="admin" element={guarded(<AdminPage />)} />
             <Route path="moderation" element={guarded(<ModerationPage />)} />
             <Route path="reports" element={guarded(<ReportsPage />)} />

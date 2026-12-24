@@ -16,6 +16,8 @@ export interface ModerationReport {
   status: ReportStatus;
   severity: 'low' | 'medium' | 'high' | 'critical';
   actionTaken: ModerationAction;
+  /** Only for moderators: who made the decision. */
+  resolvedBy?: string;
   resolvedAt?: string;
   resolutionNotes?: string;
   appealEligibleUntil?: string;
@@ -32,6 +34,7 @@ export interface ModerationReport {
 export interface ModerationAppeal {
   id: string;
   reportId: string;
+  appellantId?: string;
   reason: string;
   status: 'pending' | 'under_review' | 'upheld' | 'denied';
   decisionNotes?: string;

@@ -148,6 +148,9 @@ export const ImportPage: React.FC = () => {
     if (reviewId) reviewRef.current?.focus();
   }, [reviewId]);
 
+  /** What the last import put on the profile: only roles appear in the work history. */
+  const added = batch?.status === 'applied' ? batch.items.filter((i) => chosen.has(i.id)) : [];
+
   const showBatch = (view: ImportView) => {
     setBatch(view);
     setChosen(new Set(view.items.filter((i) => i.review?.suggested === 'accept').map((i) => i.id)));
@@ -292,7 +295,11 @@ export const ImportPage: React.FC = () => {
           <div ref={doneRef} tabIndex={-1}>
             <Notice tone="success" data-testid="import-done">
               {done}{' '}
-              {batch?.status === 'applied' && <Link to="/evidence">See your work history</Link>}
+              {added.some((i) => i.kind !== 'position') &&
+                'You can attach education, skills and certifications when you apply for a job. '}
+              {added.some((i) => i.kind === 'position') && (
+                <Link to="/evidence">See your work history</Link>
+              )}
             </Notice>
           </div>
         )}
