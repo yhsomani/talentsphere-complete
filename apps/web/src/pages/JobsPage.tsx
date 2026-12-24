@@ -21,6 +21,7 @@ import {
   Input,
   LoadError,
   Loading,
+  LongList,
   Page,
   RecordStatus,
   Avatar,
@@ -222,8 +223,8 @@ export const JobsPage: React.FC = () => {
                   </Button>
                 )}
               </div>
-              <ul className="rows" data-testid="jobs-list">
-                {visible.map((job) => {
+              <LongList name="jobs" items={visible} className="rows" data-testid="jobs-list">
+                {(job) => {
                   const mode = workModeLabel(job.workMode);
                   const sayMode =
                     mode && !job.location.toLowerCase().includes(mode.toLowerCase()) ? mode : null;
@@ -264,8 +265,8 @@ export const JobsPage: React.FC = () => {
                       </div>
                     </li>
                   );
-                })}
-              </ul>
+                }}
+              </LongList>
               {visible.length === 0 && (
                 <Empty title="No roles match these filters">
                   Try a shorter search, or clear the filters to see every open role.

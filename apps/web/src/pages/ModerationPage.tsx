@@ -20,6 +20,7 @@ import {
   Empty,
   LoadError,
   Loading,
+  LongList,
   Notice,
   Page,
   Row,
@@ -452,8 +453,8 @@ export const ModerationPage: React.FC = () => {
                     : 'Reports move here once someone decides them.'}
                 </Empty>
               ) : (
-                <ul className="rows">
-                  {shown.map((r) => (
+                <LongList name={`reports-${show}`} items={shown} className="rows">
+                  {(r) => (
                     <ReportRow
                       key={r.id}
                       report={r}
@@ -466,8 +467,8 @@ export const ModerationPage: React.FC = () => {
                       }}
                       onDone={done}
                     />
-                  ))}
-                </ul>
+                  )}
+                </LongList>
               )}
             </div>
           </Section>

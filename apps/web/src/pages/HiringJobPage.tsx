@@ -25,6 +25,7 @@ import {
   Empty,
   LoadError,
   Loading,
+  LongList,
   Modal,
   Notice,
   Page,
@@ -585,13 +586,26 @@ export const HiringJobPage: React.FC = () => {
                   {stage === 'submitted' ? 'To review' : STAGE_NAMES[stage]}{' '}
                   <span className="board__count">{here.length}</span>
                 </h2>
-                {here.length === 0 ? <p>Nobody here</p> : <ul>{here.map(card)}</ul>}
+                {here.length === 0 ? (
+                  <p>Nobody here</p>
+                ) : (
+                  <LongList name={`stage-${stage}`} items={here} keep={(a) => a.id === notice?.id}>
+                    {card}
+                  </LongList>
+                )}
               </section>
             );
           })}
         </div>
       ) : (
-        <ul className="board__closed">{shown.map(card)}</ul>
+        <LongList
+          name={`group-${current.key}`}
+          items={shown}
+          keep={(a) => a.id === notice?.id}
+          className="board__closed"
+        >
+          {card}
+        </LongList>
       )}
 
       <Modal
