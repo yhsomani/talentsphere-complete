@@ -31,17 +31,14 @@ test.describe('E2E: Settings page and command search (F-15, F-20)', () => {
 
   test('saves a preference and keeps it after reload (F-15)', async ({ page, request }) => {
     await page.goto('/settings');
-    const connections = page.getByLabel('Allow connection requests');
-    await expect(connections).toBeVisible();
-    const before = await connections.isChecked();
-
-    await connections.setChecked(!before);
+    const messages = page.getByTestId('settings-direct-messages');
+    await expect(messages).toHaveValue('everyone');
+    await messages.selectOption('none');
     await page.getByTestId('settings-save').click();
     await expect(page.getByTestId('settings-saved')).toBeVisible();
 
     await page.reload();
-    await expect(page.getByLabel('Allow connection requests')).toBeVisible();
-    await expect(page.getByLabel('Allow connection requests')).toBeChecked({ checked: !before });
+    await expect(messages).toHaveValue('none');
 
     // The server, not just the page, holds the value.
     const login = await request.post(`${API_BASE}/auth/login`, { data: { email, password } });
@@ -50,7 +47,9 @@ test.describe('E2E: Settings page and command search (F-15, F-20)', () => {
       headers: { Authorization: `Bearer ${token}` },
     });
     const body = await settings.json();
-    expect(body.settings.allowConnectionRequests).toBe(!before);
+    expect(body.settings.allowDirectMessages).toBe('none');
+    // The control is not offered (GAP-353); its saved value is left alone.
+    expect(body.settings.allowConnectionRequests).toBe(true);
   });
 
   test('offers only controls the product acts on (C-29, K-15)', async ({ page }) => {
@@ -66,6 +65,8 @@ test.describe('E2E: Settings page and command search (F-15, F-20)', () => {
     ]) {
       await expect(page.getByTestId(id)).toHaveCount(0);
     }
+    // Connections are not in the first release (ADR-051, GAP-353).
+    await expect(page.locator('main form')).not.toContainText(/connect/i);
   });
 
   test('visibility saved in Settings is what the profile shows (K-15)', async ({ page }) => {

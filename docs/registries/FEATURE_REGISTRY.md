@@ -252,7 +252,7 @@ Usable in the web app:
 | F-09 Professional Networking | People search, request, respond, withdraw; durable. Parked behind `FEATURE_CONNECTIONS`: `/network` works only where the flag is on (GAP-326) | No suggestions or follow; a request shows the name and headline of a private profile |
 | F-12 Profile Management | Name, headline, bio, location, visibility; durable | No photo upload screen (F-80 for other sections) |
 | F-13 Resume Builder | Create, edit and delete a résumé, upload and download files; durable | The web app cannot export a résumé, though the API can. Editing covers title, template, headline, summary and contact email; a contact email can be changed but not removed, because the API accepts only a valid address |
-| F-15 Settings | Visibility, who can send messages, connection requests, data export, erasure; durable | Digest, theme and language are stored but not acted on |
+| F-15 Settings | Visibility, who can send messages, data export, erasure; durable | Digest, theme and language are stored but not acted on. Connection requests are hidden with F-09 (GAP-353) |
 | F-16 Billing & Subscriptions | Stripe checkout, portal and webhooks; durable | Off by default (ADR-027); never exercised against live Stripe |
 | F-17 Admin Console | User search and status, audit log, health, maintenance mode; moderation queue on `/moderation` | Role changes, flags and organization members have no screen |
 | F-21 Error Recovery & Resilience | Shared error, retry and timeout handling; offline app shell | No offline changes or sync |
@@ -370,7 +370,7 @@ What each `GA` feature of [PRD §8](../product/PRD.md#approved-first-release-202
 
 | ID | F-15 Settings |
 | --- | --- |
-| AC-F15-1 | A person can set who sees their profile and whether they accept connection requests. The choice survives a reload and is the same on the profile page |
+| AC-F15-1 | A person can set who sees their profile. The choice survives a reload and is the same on the profile page |
 | AC-F15-2 | The page offers only settings that the product acts on |
 | AC-F15-3 | A person can download their data, with a section for each kind of data that ADR-043 lists |
 | AC-F15-4 | Deleting the account on the profile page needs the typed word DELETE and the current password, and takes effect at once |

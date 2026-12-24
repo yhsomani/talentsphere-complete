@@ -190,7 +190,7 @@ Release follows PRD §8. "Outside" means that the feature has no release decisio
 - Portfolio, Network, Learning and Challenges have no menu entry, because they are not in the first release (ADR-051). Hiding a page is not access control: it still opens by address.
 - "Only my connections" is offered as a profile visibility only to a person who already chose it (`visibilityOptions` in `apps/web/src/lib/visibility.ts`).
 - Released pages do not link to `NEXT` pages. Links to `/goal`, `/career` and `/import` come back when those pages are accepted (T-109).
-- Settings offers who can send messages. It does not show "show email" or "show activity", because only parked routes read them. Bring them back with those routes; saved values are unchanged.
+- Settings offers who can send messages. It does not show "show email" or "show activity", because only parked routes read them. It does not show "Allow connection requests" either, while connections are outside the release (GAP-353). Bring them back with those routes; saved values are unchanged.
 
 ## 7. Screen states
 
