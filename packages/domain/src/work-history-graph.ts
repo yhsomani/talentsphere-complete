@@ -754,6 +754,23 @@ export interface SubmitEmploymentReferenceParams {
   nowIso?: string;
 }
 
+/** The candidate's notification. It names nobody, so it can outlive the referee's account (GAP-338). */
+export const REFERENCE_RECEIVED_TITLE = 'Your reference request was answered';
+
+/**
+ * A reference after the person who gave it deleted their account: without their
+ * name, address and words. The answers and ratings are the candidate's record.
+ */
+export function withoutReferee<T extends EmploymentReference>(reference: T): T {
+  return {
+    ...reference,
+    refereeName: 'Deleted account',
+    refereeEmail: `deleted_${reference.id}@talentsphere.local`,
+    summaryNotes: undefined,
+    updatedAt: new Date().toISOString(),
+  };
+}
+
 /**
  * Submits structured ratings and confirmation from a referee.
  */

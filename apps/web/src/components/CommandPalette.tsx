@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { mayLeavePage } from '../hooks/useUnsavedChanges.js';
 
@@ -46,7 +46,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onOpenChan
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [open, close, onOpenChange]);
 
-  useEffect(() => {
+  // Before the palette is shown: later, it would wipe what a fast typist has entered.
+  useLayoutEffect(() => {
     if (!open) return;
     returnTo.current = document.activeElement as HTMLElement | null;
     setQuery('');

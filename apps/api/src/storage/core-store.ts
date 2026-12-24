@@ -5,6 +5,7 @@ import { upsertFeatureFlag } from './feature-flag-store.js';
 import { upsertReport } from './moderation-store.js';
 import {
   DomainError,
+  REFERENCE_RECEIVED_TITLE,
   type EmploymentReference,
   type Evidence,
   type ImportBatch,
@@ -120,6 +121,13 @@ export type CoreOp =
   | { kind: 'reference'; value: StoredReference; base?: StoredReference }
   /** Undo a reference request whose invitation could not be queued (K-02). */
   | { kind: 'referenceDelete'; id: string; base: StoredReference }
+  /** Erasure of the referee: their name, address and words, also in the candidate's notification. */
+  | {
+      kind: 'refereeErase';
+      value: StoredReference;
+      base: StoredReference;
+      candidateProfileId?: string;
+    }
   | { kind: 'emailChallenge'; value: EmailChallenge; base?: EmailChallenge }
   | { kind: 'emailChallengeDelete'; workHistoryId: string; base?: EmailChallenge }
   /** Insert a notification, or (with base) record that it was read. */
@@ -762,6 +770,28 @@ async function writeOp(db: Queryable, op: CoreOp): Promise<void> {
       assertGuardHeld(true, result);
       return;
     }
+    case 'refereeErase': {
+      const r = op.value;
+      await db.query(
+        `UPDATE public.employment_references
+            SET referee_name = $2, referee_email = $3, summary_notes = NULL, updated_at = $4
+          WHERE id = $1`,
+        [r.id, r.refereeName, r.refereeEmail, r.updatedAt]
+      );
+      // Titles written before GAP-338 name the referee.
+      await db.query(
+        `UPDATE public.notifications SET title = $4
+          WHERE recipient_id = $1 AND type = 'reference_received' AND reference_id = $2
+            AND starts_with(title, $3)`,
+        [
+          nullable(op.candidateProfileId),
+          r.workHistoryId,
+          `${op.base.refereeName} `,
+          REFERENCE_RECEIVED_TITLE,
+        ]
+      );
+      return;
+    }
     case 'sessionRevocation': {
       const r = op.value;
       await db.query(
@@ -940,6 +970,7 @@ const WRITE_ORDER: Record<CoreOp['kind'], number> = {
   workHistoryDelete: 11,
   evidenceDelete: 11,
   referenceDelete: 11,
+  refereeErase: 11,
   notificationsDeleteForRecipient: 11,
   messagesDeleteForProfile: 11,
   // Signals reference the profile and the skill; they follow their evidence.

@@ -10,7 +10,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { apiFetch } from '../../apps/web/src/lib/api.js';
-import { peekSessionEnded } from '../../apps/web/src/lib/session.js';
+import { peekSessionEnded, storeSession } from '../../apps/web/src/lib/session.js';
 
 class MemoryStorage {
   private map = new Map<string, string>();
@@ -82,5 +82,21 @@ describe('the sign-in page is told why the session ended', () => {
   it('falls back to plain wording when no response says why', async () => {
     await twoRequests(unreadable, unreadable);
     expect(peekSessionEnded()).toBe('Your session ended. Sign in again.');
+  });
+
+  it('leaves a session alone that began after the refused request was sent (GAP-325)', async () => {
+    let answer = (_res: Response) => {};
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => new Promise<Response>((resolve) => (answer = resolve)))
+    );
+    const late = apiFetch('/api/v1/jobs');
+    storeSession({ id: 'u1' }); // the same person signed in again
+    const signedIn = localStorage.getItem('talentsphere_user');
+    answer(withReason());
+    expect((await late).status).toBe(401);
+    expect(localStorage.getItem('talentsphere_user')).toBe(signedIn);
+    expect(peekSessionEnded()).toBeNull();
+    expect(window.location.replace).not.toHaveBeenCalled();
   });
 });

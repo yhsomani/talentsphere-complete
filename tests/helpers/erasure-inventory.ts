@@ -77,7 +77,7 @@ export const ERASURE_LEDGER: Record<string, ErasureEntry> = {
   employer_reviews: { state: 'not-written' },
   employment_references: {
     state: 'unverified',
-    note: 'Not seeded: the generic row is refused by a check constraint; rows about the person go with their work history; rows they wrote as a referee stay, with name, email and notes (GAP-338). Not exercised here.',
+    note: 'Not seeded: the generic row is refused by a check constraint; rows about the person go with their work history; rows they gave as a signed-in referee lose the name, email and notes, rows answered without signing in keep them (GAP-338). Exercised in tests/pg/referee-erasure.test.ts.',
   },
   entitlements: { state: 'erased' },
   evidence: { state: 'erased' },

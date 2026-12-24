@@ -1,6 +1,22 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { apiJson, errorMessage } from './api.js';
-import { SESSION_EVENT, USER_KEY, hasSession, signOut } from './session.js';
+import {
+  SESSION_EVENT,
+  USER_KEY,
+  hasSession,
+  sessionMark,
+  signOut,
+  signedInAccount,
+  storeSession,
+} from './session.js';
 
 export interface SessionUser {
   id: string;
@@ -32,6 +48,8 @@ export interface Session {
   status: 'anonymous' | 'loading' | 'ready' | 'error';
   /** Why the session could not be confirmed (status 'error'), in plain words. */
   error: string | null;
+  /** The account the pages are built for, null when signed out. Another one means new pages (GAP-324). */
+  account: string | null;
   user: SessionUser | null;
   profile: SessionProfile | null;
   memberships: SessionMembership[];
@@ -56,17 +74,27 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [status, setStatus] = useState<Session['status']>(() =>
     hasSession() ? 'loading' : 'anonymous'
   );
+  const [account, setAccount] = useState(signedInAccount);
+  const shownAccount = useRef(account);
   const [user, setUser] = useState<SessionUser | null>(null);
   const [profile, setProfile] = useState<SessionProfile | null>(null);
   const [memberships, setMemberships] = useState<SessionMembership[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
-    if (!hasSession()) {
-      setStatus('anonymous');
+    const mark = sessionMark();
+    // Somebody else, or nobody: nothing of the last person stays, before anything is awaited.
+    if (signedInAccount() !== shownAccount.current) {
+      shownAccount.current = signedInAccount();
+      setAccount(shownAccount.current);
+      setStatus('loading');
       setUser(null);
       setProfile(null);
       setMemberships([]);
+      setError(null);
+    }
+    if (!hasSession()) {
+      setStatus('anonymous');
       return;
     }
     setStatus((current) => (current === 'ready' ? 'ready' : 'loading'));
@@ -76,6 +104,13 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
         profile: SessionProfile | null;
         memberships: SessionMembership[];
       }>('/api/v1/auth/session');
+      // A sign-in or sign-out since then runs its own check (GAP-325).
+      if (sessionMark() !== mark) return;
+      // The cookie belongs to another account than this browser noted: build its pages.
+      if (data.user.id !== shownAccount.current) {
+        storeSession({ ...data.user });
+        return;
+      }
       setUser(data.user);
       setProfile(data.profile);
       setMemberships(data.memberships ?? []);
@@ -85,6 +120,7 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
       // A 401 already cleared the token and redirected (lib/api.ts); any
       // other failure leaves the session unknown rather than guessed, and
       // keeps the reason (offline, throttled, server fault) to show the user.
+      if (sessionMark() !== mark) return;
       setError(errorMessage(err));
       setStatus(hasSession() ? 'error' : 'anonymous');
     }
@@ -96,12 +132,18 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
     const onStorage = (e: StorageEvent) => {
       if (e.key === USER_KEY) void refresh();
     };
+    // A page that Back brings to life again missed what other tabs did.
+    const onPageShow = (e: PageTransitionEvent) => {
+      if (e.persisted) void refresh();
+    };
+    window.addEventListener('pageshow', onPageShow);
     window.addEventListener(SESSION_EVENT, onSessionChange);
     window.addEventListener('storage', onStorage);
     // A session check that failed while offline is retried on reconnect, so
     // a dropped connection at page load does not leave the app stuck.
     window.addEventListener('online', onSessionChange);
     return () => {
+      window.removeEventListener('pageshow', onPageShow);
       window.removeEventListener(SESSION_EVENT, onSessionChange);
       window.removeEventListener('storage', onStorage);
       window.removeEventListener('online', onSessionChange);
@@ -112,6 +154,7 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
     () => ({
       status,
       error,
+      account,
       user,
       profile,
       memberships,
@@ -120,7 +163,7 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
       refresh,
       signOut,
     }),
-    [status, error, user, profile, memberships, refresh]
+    [status, error, account, user, profile, memberships, refresh]
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;

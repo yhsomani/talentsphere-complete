@@ -249,7 +249,7 @@ Usable in the web app:
 | F-06 ATS / Candidate Pipeline | Stage moves to offer and hire, audited | Interview scheduling and scorecards have no screen (GAP-051) |
 | F-07 Learning Management System | Courses, enrolment, lessons, progress, certificates; durable | No authoring screen; quizzes are not graded |
 | F-08 Challenges Arena | List, timed session, submit; durable | Submitted code is never run: score 0, evidence marked `executed: false` (issue #49) |
-| F-09 Professional Networking | People search, request, respond, withdraw; durable | No suggestions or follow |
+| F-09 Professional Networking | People search, request, respond, withdraw; durable. Parked behind `FEATURE_CONNECTIONS`: `/network` works only where the flag is on (GAP-326) | No suggestions or follow; a request shows the name and headline of a private profile |
 | F-12 Profile Management | Name, headline, bio, location, visibility; durable | No photo upload screen (F-80 for other sections) |
 | F-13 Resume Builder | Create and edit a résumé, upload and download files; durable | The web app cannot export a résumé, though the API can. Editing covers title, template, headline, summary and contact email; a contact email can be changed but not removed, because the API accepts only a valid address |
 | F-15 Settings | Visibility, who can send messages, connection requests, data export, erasure; durable | Digest, theme and language are stored but not acted on |
@@ -550,7 +550,7 @@ Notes to settle before a `NEXT` feature is accepted. They come from an earlier p
 | F-07, J-01 | A learner marks each lesson done, and the course completes when all are marked. Decide what proves completion: watching alone should prove nothing, the server should decide, and nobody should get credit from their own course. BR-048 (a final test with 70%) has no code. A learner keeps their course version, progress and access |
 | F-52 | A revoked certificate still answers and shows its status. Decide which name a certificate shows, how long it is valid and what remains of it after an account is erased |
 | F-08 | Extra time given for a personal need is never shown to employers. A candidate accepts the rules before an attempt that counts. A real code runner exists (T-013) |
-| F-09 | Decide who may send a connection request, how many, whether a refusal is silent, and when a request expires |
+| F-09 | Decide who may send a connection request, how many, whether a refusal is silent, and when a request expires. The connection routes must ask `canViewProfile` before they show a name or headline (GAP-326) |
 | F-32 | An alert is checked again when it is sent, has a daily limit, and can be ended with one link |
 | F-91, F-95, J-26 | The readiness result is explained, uses no protected attribute and no private message, and is never shown to employers |
 | F-102, J-03 | Talent search never filters or ranks by a protected attribute or a stand-in for one. Views and exports are logged. If a fit result is ever shown to a recruiter, it never rejects, hides or moves a candidate by itself, and the candidate is told that it is used |

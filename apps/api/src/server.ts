@@ -66,6 +66,7 @@ import { registerInstructorReputationRoutes } from './instructor-reputation-rout
 import { registerReputationRoutes } from './reputation-routes.js';
 import { registerApplicationFeedbackRoutes } from './application-feedback-routes.js';
 import { createTurns } from './in-turn.js';
+import { repairText } from './well-formed.js';
 import { registerInterviewRoutes } from './interview-routes.js';
 import { registerJobTemplateRoutes } from './job-template-routes.js';
 import { registerAiRoutes } from './ai-routes.js';
@@ -99,6 +100,8 @@ import {
   assertPasswordNotBreached,
   hashPassword,
   verifyPassword,
+  REFERENCE_RECEIVED_TITLE,
+  withoutReferee,
   passwordNeedsRehash,
   hashPasswordResetToken,
   issuePasswordResetToken,
@@ -478,7 +481,9 @@ export async function buildApp(
         timeWindow: env.RATE_LIMIT_WINDOW_MS,
         keyGenerator: (req: FastifyRequest) => {
           const userId = liveUserId(req);
-          return userId ? `${budget.group}:${userId}` : `${budget.group}-ip:${req.ip}`;
+          return userId
+            ? `${budget.group}:${userId}`
+            : `${budget.group}-ip:${loginAddressKey(req.ip)}`;
         },
       });
       groupLimiters.set(budget.group, limiter);
@@ -519,7 +524,7 @@ export async function buildApp(
     // never to the account it once belonged to.
     keyGenerator: (req: FastifyRequest) => {
       const userId = liveUserId(req);
-      return userId ? `${group}:${userId}` : `${group}-ip:${req.ip}`;
+      return userId ? `${group}:${userId}` : `${group}-ip:${loginAddressKey(req.ip)}`;
     },
   });
 
@@ -532,9 +537,11 @@ export async function buildApp(
     keyGenerator: (req) => {
       const source = sessionTokenOf(req.headers);
       const session = source ? verifySessionToken(source.token) : null;
-      return session ? `user:${session.userId}` : `ip:${req.ip}`;
+      return session ? `user:${session.userId}` : `ip:${loginAddressKey(req.ip)}`;
     },
   });
+
+  app.addHook('preValidation', async (req) => repairText(req.body));
 
   // 404 Handler - Canonical Error Envelope
   app.setNotFoundHandler((req: FastifyRequest, reply: FastifyReply) => {
@@ -988,7 +995,7 @@ export async function buildApp(
       timeWindow: AUTH_WINDOW_MS,
       keyGenerator: (req: FastifyRequest) => {
         const email = (req.body as { email?: unknown } | undefined)?.email;
-        return `login:${req.ip}:${typeof email === 'string' ? email.trim().toLowerCase() : ''}`;
+        return `login:${loginAddressKey(req.ip)}:${typeof email === 'string' ? email.trim().toLowerCase() : ''}`;
       },
     },
   };
@@ -996,13 +1003,17 @@ export async function buildApp(
     rateLimit: {
       max: env.AUTH_RATE_LIMIT_MAX_REQUESTS * 2,
       timeWindow: AUTH_WINDOW_MS,
-      keyGenerator: (req: FastifyRequest) => `register:${req.ip}`,
+      keyGenerator: (req: FastifyRequest) => `register:${loginAddressKey(req.ip)}`,
     },
   };
   // Verified against when the email is unknown, so "no such account" costs the
   // same time as "wrong password" and response timing does not reveal which
   // addresses are registered.
   const timingDecoyHash = hashPassword(crypto.randomBytes(16).toString('hex'));
+  // Sign-in, password change and reset of one account, one at a time (GAP-328).
+  const credentialTurn = createTurns();
+  // Reset requests of one account, one at a time: each counts the emails sent before it (GAP-330).
+  const resetRequestTurn = createTurns();
   // Failed sign-ins per email across every client address (C-23). The
   // per-(IP, email) limiter above does not bound guessing from many
   // addresses. In memory, per process, like the limiter store.
@@ -1150,55 +1161,67 @@ export async function buildApp(
       // each evaluated against the attempts already in flight (K-05); a
       // correct password clears the window, as before.
       recordLoginFailure(emailKey);
-      const user = usersByEmail.get(emailKey);
-      if (!user) {
+      const checked = usersByEmail.get(emailKey);
+      if (!checked) {
         await verifyPassword(input.password, await timingDecoyHash);
         throw new DomainError('UNAUTHENTICATED', 'Invalid email or password.');
       }
 
-      const isValid = await verifyPassword(input.password, user.passwordHash);
+      const isValid = await verifyPassword(input.password, checked.passwordHash);
       if (!isValid) {
         throw new DomainError('UNAUTHENTICATED', 'Invalid email or password.');
       }
-      loginFailuresByEmail.delete(emailKey);
-      forgetLoginAttempt(req.ip);
-
-      // Transparent upgrade: hashes written at the old work factor (10k
-      // iterations) are re-hashed at the current one while the plaintext is in
-      // hand. A failed upgrade never blocks a correct sign-in.
-      if (passwordNeedsRehash(user.passwordHash)) {
-        try {
-          await persist({
-            kind: 'user',
-            base: user,
-            value: { ...user, passwordHash: await hashPassword(input.password) },
-          });
-        } catch (err) {
-          req.log.warn({ err, userId: user.id }, 'password re-hash on login failed');
+      // The password may have changed while it was being checked. In turn with a
+      // change or a reset, so the session is never newer than its cut-off (GAP-328).
+      return credentialTurn(checked.id, async () => {
+        const user = usersById.get(checked.id);
+        if (
+          !user ||
+          (user.passwordHash !== checked.passwordHash &&
+            !(await verifyPassword(input.password, user.passwordHash)))
+        ) {
+          throw new DomainError('UNAUTHENTICATED', 'Invalid email or password.');
         }
-      }
-      // A restricted (suspended/banned) account may still sign in: it needs a
-      // session to see its reports, appeal, and exercise its data rights.
-      // resolveSession() confines that session to those routes, and the status
-      // is returned so the client can say so instead of failing mysteriously.
+        loginFailuresByEmail.delete(emailKey);
+        forgetLoginAttempt(req.ip);
 
-      const profile = profilesByUserId.get(user.id);
-      // Right after a password change the session cut-off can still be up to
-      // a second ahead; a sign-in with the new password is minted at it.
-      const issuedAtMs = Math.max(Date.now(), Date.parse(user.sessionsValidAfter ?? '') || 0);
-      const token = createSessionToken(user.id, user.email, user.roles, undefined, issuedAtMs);
+        // Transparent upgrade: hashes written at the old work factor (10k
+        // iterations) are re-hashed at the current one while the plaintext is in
+        // hand. A failed upgrade never blocks a correct sign-in.
+        if (passwordNeedsRehash(user.passwordHash)) {
+          try {
+            await persist({
+              kind: 'user',
+              base: user,
+              value: { ...user, passwordHash: await hashPassword(input.password) },
+            });
+          } catch (err) {
+            req.log.warn({ err, userId: user.id }, 'password re-hash on login failed');
+          }
+        }
+        // A restricted (suspended/banned) account may still sign in: it needs a
+        // session to see its reports, appeal, and exercise its data rights.
+        // resolveSession() confines that session to those routes, and the status
+        // is returned so the client can say so instead of failing mysteriously.
 
-      reply.header('set-cookie', sessionCookie(token, secureCookie));
-      return reply.status(200).send({
-        message: 'Login successful',
-        ...(mayReturnTokenInBody(req.headers) ? { token } : {}),
-        user: {
-          id: user.id,
-          email: user.email,
-          roles: user.roles,
-          status: user.status ?? 'active',
-        },
-        profile,
+        const profile = profilesByUserId.get(user.id);
+        // Right after a password change the session cut-off can still be up to
+        // a second ahead; a sign-in with the new password is minted at it.
+        const issuedAtMs = Math.max(Date.now(), Date.parse(user.sessionsValidAfter ?? '') || 0);
+        const token = createSessionToken(user.id, user.email, user.roles, undefined, issuedAtMs);
+
+        reply.header('set-cookie', sessionCookie(token, secureCookie));
+        return reply.status(200).send({
+          message: 'Login successful',
+          ...(mayReturnTokenInBody(req.headers) ? { token } : {}),
+          user: {
+            id: user.id,
+            email: user.email,
+            roles: user.roles,
+            status: user.status ?? 'active',
+          },
+          profile,
+        });
       });
     }
   );
@@ -1217,7 +1240,9 @@ export async function buildApp(
           keyGenerator: (req: FastifyRequest) => {
             const source = sessionTokenOf(req.headers);
             const session = source ? verifySessionToken(source.token) : null;
-            return session ? `password:${session.userId}` : `password-ip:${req.ip}`;
+            return session
+              ? `password:${session.userId}`
+              : `password-ip:${loginAddressKey(req.ip)}`;
           },
         },
       },
@@ -1245,18 +1270,25 @@ export async function buildApp(
       const passwordHash = await hashPassword(input.newPassword);
       // A reset link sent before the change stops working. That comes first, so
       // an error always means that the old password still applies (GAP-322).
-      await storage.passwordResets.invalidateUser(user.id, new Date().toISOString());
-      // Tokens record issuedAt in whole seconds, so the cut-off is the start
-      // of the NEXT second: every token issued up to now — including one
-      // issued earlier in this same second — is refused, and the token
-      // returned below is minted at the cut-off itself.
-      const cutoffMs = (Math.floor(Date.now() / 1000) + 1) * 1000;
-      const cutoff = new Date(cutoffMs).toISOString();
-      // The change and its audit row commit together (GAP-005, as GAP-006).
-      await persist(
-        { kind: 'user', base: user, value: { ...user, passwordHash, sessionsValidAfter: cutoff } },
-        { kind: 'adminAudit', value: accountSecurityAudit('auth.password_changed', user.id) }
-      );
+      const cutoffMs = await credentialTurn(user.id, async () => {
+        await storage.passwordResets.invalidateUser(user.id, new Date().toISOString());
+        // Tokens record issuedAt in whole seconds, so the cut-off is the start
+        // of the NEXT second: every token issued up to now — including one
+        // issued earlier in this same second — is refused, and the token
+        // returned below is minted at the cut-off itself.
+        const cutoffMs = (Math.floor(Date.now() / 1000) + 1) * 1000;
+        const cutoff = new Date(cutoffMs).toISOString();
+        // The change and its audit row commit together (GAP-005, as GAP-006).
+        await persist(
+          {
+            kind: 'user',
+            base: user,
+            value: { ...user, passwordHash, sessionsValidAfter: cutoff },
+          },
+          { kind: 'adminAudit', value: accountSecurityAudit('auth.password_changed', user.id) }
+        );
+        return cutoffMs;
+      });
       // Guesses against the old password no longer count against the account.
       loginFailuresByEmail.delete(user.email.toLowerCase());
       const token = createSessionToken(user.id, user.email, user.roles, undefined, cutoffMs);
@@ -1306,31 +1338,33 @@ export async function buildApp(
       // same answer. A deletion that starts later waits for this request.
       if (user && !deliveryOff && !erasingUserIds.has(user.id)) {
         requestOpened(user.id, req);
-        const nowMs = Date.now();
-        const sent = await storage.passwordResets.countSince(
-          user.id,
-          new Date(nowMs - PASSWORD_RESET_WINDOW_MS).toISOString()
-        );
-        if (passwordResetSendDecision(sent) === 'send') {
-          const { token, record } = issuePasswordResetToken(user.id, nowMs);
-          await storage.passwordResets.create(record);
-          // The email is the only way the token reaches the person, so the
-          // job is queued directly, like the other two emails, not through
-          // dispatchJob, which swallows a failure (GAP-222). If it cannot be
-          // queued, the token is removed so it does not count against the
-          // hourly limit; the answer stays the same 202 (no account oracle).
-          try {
-            await storage.jobs.enqueue({
-              kind: 'auth.password_reset_requested',
-              payload: { to: user.email, token, expiresAt: record.expiresAt },
-            });
-          } catch (err) {
-            req.log.error({ err }, 'password reset email could not be queued');
-            await storage.passwordResets.delete(record.id).catch((cleanupErr) => {
-              req.log.error({ err: cleanupErr }, 'unqueued password reset token not removed');
-            });
+        await resetRequestTurn(user.id, async () => {
+          const nowMs = Date.now();
+          const sent = await storage.passwordResets.countSince(
+            user.id,
+            new Date(nowMs - PASSWORD_RESET_WINDOW_MS).toISOString()
+          );
+          if (passwordResetSendDecision(sent) === 'send') {
+            const { token, record } = issuePasswordResetToken(user.id, nowMs);
+            await storage.passwordResets.create(record);
+            // The email is the only way the token reaches the person, so the
+            // job is queued directly, like the other two emails, not through
+            // dispatchJob, which swallows a failure (GAP-222). If it cannot be
+            // queued, the token is removed so it does not count against the
+            // hourly limit; the answer stays the same 202 (no account oracle).
+            try {
+              await storage.jobs.enqueue({
+                kind: 'auth.password_reset_requested',
+                payload: { to: user.email, token, expiresAt: record.expiresAt },
+              });
+            } catch (err) {
+              req.log.error({ err }, 'password reset email could not be queued');
+              await storage.passwordResets.delete(record.id).catch((cleanupErr) => {
+                req.log.error({ err: cleanupErr }, 'unqueued password reset token not removed');
+              });
+            }
           }
-        }
+        });
       }
       return reply.status(202).send({
         message:
@@ -1346,7 +1380,7 @@ export async function buildApp(
         rateLimit: {
           max: env.AUTH_RATE_LIMIT_MAX_REQUESTS,
           timeWindow: AUTH_WINDOW_MS,
-          keyGenerator: (req: FastifyRequest) => `password-reset:${req.ip}`,
+          keyGenerator: (req: FastifyRequest) => `password-reset:${loginAddressKey(req.ip)}`,
         },
       },
     },
@@ -1373,14 +1407,16 @@ export async function buildApp(
         );
       }
       const passwordHash = await hashPassword(input.newPassword);
-      // The other unused links end first, as in a password change (GAP-322).
-      await storage.passwordResets.invalidateUser(user.id, new Date().toISOString());
-      const cutoffMs = (Math.floor(Date.now() / 1000) + 1) * 1000;
-      const sessionsValidAfter = new Date(cutoffMs).toISOString();
-      await persist(
-        { kind: 'user', base: user, value: { ...user, passwordHash, sessionsValidAfter } },
-        { kind: 'adminAudit', value: accountSecurityAudit('auth.password_reset', user.id) }
-      );
+      await credentialTurn(user.id, async () => {
+        // The other unused links end first, as in a password change (GAP-322).
+        await storage.passwordResets.invalidateUser(user.id, new Date().toISOString());
+        const cutoffMs = (Math.floor(Date.now() / 1000) + 1) * 1000;
+        const sessionsValidAfter = new Date(cutoffMs).toISOString();
+        await persist(
+          { kind: 'user', base: user, value: { ...user, passwordHash, sessionsValidAfter } },
+          { kind: 'adminAudit', value: accountSecurityAudit('auth.password_reset', user.id) }
+        );
+      });
       loginFailuresByEmail.delete(user.email.toLowerCase());
       reply.header('set-cookie', clearedSessionCookie(secureCookie));
       return reply.status(200).send({
@@ -1734,8 +1770,16 @@ export async function buildApp(
 
   // Application Endpoints (F-06, BR-02, BR-15..BR-041)
   // Routes: apps/api/src/application-routes.ts (ADR-022, plan TS-12).
+  const mayKnowJob = async (session: AuthPayload, candidateProfileId: string, job: Job) =>
+    // Paused and closed jobs were announced: their pages say so (AC-F25-4).
+    ['published', 'paused', 'closed'].includes(job.status) ||
+    canInOrg(session, job.orgId, 'view_jobs') ||
+    (applicationsByCandidateId.get(candidateProfileId) || []).some((a) => a.jobId === job.id) ||
+    (await storage.applicationDrafts.get(candidateProfileId, job.id)) !== null;
+
   registerApplicationRoutes(app, {
     extractUser,
+    mayKnowJob,
     memberMay,
     persist,
     dispatchJob,
@@ -2958,10 +3002,22 @@ export async function buildApp(
           },
         });
       }
+      // References they gave for others stay, without their name and words. Only
+      // those answered from the emailed link while signed in are known to be theirs:
+      // account emails are not verified, so an equal address proves nothing (GAP-338).
+      for (const reference of employmentReferencesById.values()) {
+        if (reference.refereeId !== user.id || !reference.submittedAt) continue;
+        erasureOps.push({
+          kind: 'refereeErase',
+          value: withoutReferee(reference),
+          base: reference,
+          candidateProfileId: profilesByUserId.get(reference.candidateId)?.id,
+        });
+      }
       // Queued referee emails name the work history being deleted, so they are
       // cancelled while those ids are still known (best effort, idempotent).
       await cancelQueuedWorkHistoryEmails(erasedHistoryIds, erasedReferenceIds);
-      await cancelQueuedResetEmails(user.email);
+      await cancelQueuedEmailsTo(user.email);
       await persist(...erasureOps);
     }
 
@@ -2979,6 +3035,8 @@ export async function buildApp(
         (m) =>
           m.userId !== user.id &&
           orgRoleAllows(m.role, 'manage_organization') &&
+          // Our own staff set the company up; they do not run its hiring (GAP-333).
+          !isPlatformAdmin(usersById.get(m.userId)?.roles) &&
           (usersById.get(m.userId)?.status || 'active') === 'active'
       );
       if (stillRun) continue;
@@ -3209,7 +3267,7 @@ export async function buildApp(
           keyGenerator: (req: FastifyRequest) => {
             const source = sessionTokenOf(req.headers);
             const session = source ? verifySessionToken(source.token) : null;
-            return session ? `erasure:${session.userId}` : `erasure-ip:${req.ip}`;
+            return session ? `erasure:${session.userId}` : `erasure-ip:${loginAddressKey(req.ip)}`;
           },
         },
       },
@@ -3416,7 +3474,9 @@ export async function buildApp(
     usersById,
   });
 
+  const adminTurn = createTurns();
   registerAdminRoutes(app, {
+    adminTurn,
     extractUser,
     persist,
     dispatchJob,
@@ -3457,6 +3517,7 @@ export async function buildApp(
   // Reports, moderator decisions and appeals (F-24, BR-34, BR-068, BR-125, WIT-008, WIT-013)
   // Routes: apps/api/src/moderation-routes.ts (ADR-022, plan TS-12).
   registerModerationRoutes(app, {
+    adminTurn,
     extractUser,
     accountBudget,
     persist,
@@ -3487,6 +3548,7 @@ export async function buildApp(
   // Application Draft Autosave & Version Recovery (F-36, BR-18, SSOT 1015)
   // Routes: apps/api/src/application-draft-routes.ts (ADR-022, plan TS-12).
   const applicationDraftRoutes = registerApplicationDraftRoutes(app, {
+    mayKnowJob,
     storage,
     extractUser,
     assertOwnedResume,
@@ -3616,17 +3678,22 @@ export async function buildApp(
     }
   }
 
-  // The job names no account, only the address, which the account gives up when
+  // These jobs name no account, only the address, which the account gives up when
   // it is erased. Best effort, like the work history emails above.
-  async function cancelQueuedResetEmails(email: string) {
+  async function cancelQueuedEmailsTo(email: string) {
     try {
       await storage.jobs.cancelQueued({
         kind: 'auth.password_reset_requested',
         payloadField: 'to',
         values: [email],
       });
+      await storage.jobs.cancelQueued({
+        kind: 'reference.requested',
+        payloadField: 'to',
+        values: [email],
+      });
     } catch (err) {
-      app.log.error({ err }, 'could not cancel queued password reset emails');
+      app.log.error({ err }, 'could not cancel queued emails to a deleted account');
     }
   }
 
@@ -3820,6 +3887,30 @@ export async function buildApp(
         emailChallengesByHistoryId.delete(op.id);
         return;
       }
+      case 'refereeErase': {
+        const { id, workHistoryId } = op.value;
+        if (!employmentReferencesById.has(id)) return;
+        employmentReferencesById.set(id, op.value);
+        const siblings = employmentReferencesByHistoryId.get(workHistoryId) || [];
+        employmentReferencesByHistoryId.set(
+          workHistoryId,
+          siblings.map((ref) => (ref.id === id ? op.value : ref))
+        );
+        if (op.value.clientRequestId) {
+          referencesByClientRequest.set(
+            `${op.value.candidateId}:${op.value.clientRequestId}`,
+            op.value
+          );
+        }
+        const notices = notificationsByRecipientId.get(op.candidateProfileId ?? '') || [];
+        notices.forEach((notice, at) => {
+          if (notice.type !== 'reference_received' || notice.referenceId !== workHistoryId) return;
+          if (!notice.title.startsWith(`${op.base.refereeName} `)) return;
+          notices[at] = { ...notice, title: REFERENCE_RECEIVED_TITLE };
+          notificationsById.set(notice.id, notices[at]);
+        });
+        return;
+      }
       case 'referenceDelete': {
         const ref = employmentReferencesById.get(op.id);
         if (!ref) return;
@@ -3993,6 +4084,7 @@ export async function buildApp(
         return `importBatch:${op.value.id}`;
       case 'importBatchDelete':
         return `importBatch:${op.id}`;
+      case 'refereeErase':
       case 'reference':
         return `reference:${op.value.id}`;
       case 'referenceDelete':
@@ -4037,6 +4129,7 @@ export async function buildApp(
         return evidenceById.get(op.value.id);
       case 'workHistory':
         return verifiedWorkHistoriesById.get(op.value.id);
+      case 'refereeErase':
       case 'reference':
         return employmentReferencesById.get(op.value.id);
       case 'referenceDelete':

@@ -322,7 +322,7 @@ A job needs no approval before it is published in the first release (decided 202
 | `offered` | `hired`, `rejected`, `withdrawn` |
 | `hired`, `rejected`, `withdrawn` | None |
 
-Only the candidate withdraws. The candidate may also move `offered` to `hired`, which accepts the offer (ADR-036). Every other move belongs to the hiring team of that job. A platform admin may make any allowed move. `expired` exists in the types and nothing sets it (GAP-310).
+Only the candidate withdraws. The candidate may also move `offered` to `hired`, which accepts the offer (ADR-036). Every other move belongs to the hiring team of that job. A platform admin may make any other allowed move, but never withdraws for the candidate (GAP-334). `expired` exists in the types and nothing sets it (GAP-310).
 
 **Moderation** (`transitionReportStatus`, `resolveModerationReport` and `reviewModerationAppeal` in `moderation.ts`)
 

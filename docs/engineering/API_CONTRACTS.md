@@ -59,6 +59,7 @@ The global handler in `server.ts` returns:
 | AI quota or payment requirement | 402 | `FREE_USER_AI_QUOTA_EXCEEDED` / `PAYMENT_REQUIRED` |
 | Throttling by the rate-limit plugin (global, auth, per-route limits) | 429 | `RATE_LIMIT_EXCEEDED`, generic message; the plugin sets `Retry-After` |
 | Throttling by a group budget (`HEAVY_ROUTE_BUDGETS`) | 429 | `RATE_LIMIT_EXCEEDED`, message with the wait time, and `Retry-After` |
+| Any JSON body | — | Half of a broken character (a lone surrogate) is replaced by U+FFFD before the route reads it (GAP-340) |
 | Throttling by a domain budget | 429 | `RATE_LIMIT_EXCEEDED` with a specific message; no `Retry-After`, no `details` |
 | Disabled provider/service, unqueued email, unreachable payment provider | 503 | `SERVICE_UNAVAILABLE` |
 | Unexpected error | 500 | `INTERNAL_SERVER_ERROR`; details masked in deployed environments |
@@ -68,7 +69,7 @@ A `DomainError` code missing from the handler's status map is answered with 400.
 Every response gets `x-request-id`. A route whose data is lost on restart also sends `x-talentsphere-durability: ephemeral`. In maintenance mode most writes answer 503 `SERVICE_UNAVAILABLE` with `Retry-After: 300`; [ARCHITECTURE](../ARCHITECTURE.md) §21 lists what keeps working.
 
 The global limiter defaults to 300 requests
-per minute per verified account, otherwise per client address. `/health`,
+per minute per verified account, otherwise per client address. In every limit an IPv6 address counts by its /64 (`loginAddressKey`). `/health`,
 `/api/v1/health` and `/ready` are exempt. Login/signup have stricter limits
 (`AUTH_RATE_LIMIT_MAX_REQUESTS`, default 10 per 15 min per address and email for
 sign-in, twice that per address for sign-up).
@@ -203,11 +204,14 @@ Paths have the `/api/v1` prefix. Each row names the requirement it comes from.
 | `PATCH /resumes/:id`, `DELETE /resumes/exports/:exportId`, `PATCH` and `DELETE /portfolio/projects/:id`, `POST /skills/freshness`, `POST /skills/:skillId/reverify` | 409 `CONFLICT` (`reason: concurrent_modification`) | Another write to the same record is in flight; reload and retry (GAP-212, `RecordWriteGuard`) |
 | `POST /skills/freshness/refresh-all` | 200 `{ message, skipped }` | `skipped` counts records left alone because a write to them was in flight; run it again to include them (GAP-212) |
 | `POST /jobs/:id/apply` | 422 `INVALID_STATE_TRANSITION` | An attached evidence record is revoked or expired (AMD-19) |
+| `POST /jobs` | 200 `{ job, deduplicated: true }`; 400 `VALIDATION_FAILED` | 200: a retry with the `clientRequestId` of an earlier submission of the same account for the same company; without one every call creates a job (GAP-337). 400: only one end of the salary range (GAP-336) |
+| `POST /jobs/:id/apply`, `PUT /jobs/:jobId/draft` | 404 `NOT_FOUND` | The job was never announced, or is archived and the person has no draft or application there (GAP-331). A paused or closed job answers 422 to an application |
 | `PUT /jobs/:jobId/draft` | 422 `INVALID_STATE_TRANSITION` | The candidate already has an active application to the job (not rejected, withdrawn or expired), so its draft is closed, also when no draft row exists yet (GAP-268). Once no application is open, the first save replaces the submitted draft with a new one at version 1, without the content already sent (ADR-051, GAP-300; the `PUT` handler in `application-draft-routes.ts`) |
 | `POST /skills/freshness`, `POST /skills/:skillId/reverify` | 400 `VALIDATION_FAILED` | A verification source other than `self_attestation`. A client cannot set the verification date; registering a skill already held re-verifies it (`RegisterSkillFreshnessInputSchema`, `ReverifySkillInputSchema`, `skill-freshness-routes.ts`) |
 | `POST /threads`, `POST /threads/:id/messages` | 403 `FORBIDDEN` | The recipient's message preference refuses the sender (`assertRecipientAcceptsMessages`). Not applied while an application between the two is open (not rejected, withdrawn or expired), to a retry of an already stored `clientMessageId`, or to opening an existing thread without a message. One message for every preference |
 | `PATCH /moderation/reports/:id/status`, `POST /moderation/reports/:id/resolve` | 403 `FORBIDDEN` | The moderator filed the report, or it is about them or their content; for a job, they may manage the hiring team's jobs (`assertNotOwnModerationCase`, `isModerationSubject`) |
 | `POST /moderation/appeals/:id/review` | 403 `FORBIDDEN` | The same own-case rule; the reviewer is the appellant or resolved the report; or anyone but a `platform_admin` upholds an appeal against a ban (`assertMayDecideAppeal`) |
+| `GET /moderation/reports/my`, `GET /moderation/reports/:id` | 200 | Whoever filed the report does not get `resolvedBy`, the id of the moderator who decided (GAP-327) |
 | `PATCH /admin/users/:id/status` | 202 `{ pendingApproval, message, user }`; 422 `INVALID_STATE_TRANSITION` | 202: the first platform admin asks to reactivate a banned (`deactivated`) account, and nothing changes until a different one sends the same request within 24 hours (BR-068). 422: the account was deleted by its owner |
 | `GET /evidence/:id`, `GET /evidence/subject/:subjectId` | 200 / 403 / 404 unchanged | Callers other than the owner, `platform_admin`, `verification_staff` and `moderator` get the record without its internal metadata (K-03) |
 | `POST /notifications/mark-read` | 422 `VALIDATION_FAILED` | Neither `"all": true` nor a non-empty `notificationIds` (e.g. `{}`) (AMD-20) |
@@ -254,7 +258,7 @@ all downstream state survives restart. Some `E` routes also write durable rows.
 Three Stripe paths have conditional disabled-mode registrations and enabled-mode
 implementations; they are listed once.
 
-Measured on 2026-12-23: 303 registrations and 300 different routes, of which 183 are `P`, 12 are `S` and 105 are `E`. 121 routes are parked (`apps/api/src/parked.ts`: 17 `P`, 1 `S`, 103 `E`) and answer 404 when deployed unless their flag is on.
+Measured on 2026-12-23: 303 registrations and 300 different routes, of which 183 are `P`, 12 are `S` and 105 are `E`. 127 routes are parked since 2026-12-24 (`apps/api/src/parked.ts`: 23 `P`, 1 `S`, 103 `E`) and answer 404 when deployed unless their flag is on.
 
 ### Who may call a route
 
@@ -360,7 +364,7 @@ The Access column was read from every handler at `f53c57dc` on 2026-12-23. The h
 | `GET /api/v1/applications/my` | own | handler | P |
 | `GET /api/v1/applications/:id` | own, or company: `review_candidates` | handler | P |
 | `GET /api/v1/jobs/:id/applications` | company: `review_candidates` | handler | P |
-| `POST /api/v1/applications/:id/transition` | company: `review_candidates`, but not on one's own application; own, only to withdraw or accept an offer. Withdraw: own, or platform admin | `TransitionApplicationInputSchema` | P |
+| `POST /api/v1/applications/:id/transition` | company: `review_candidates`, but not on one's own application; own, only to withdraw or accept an offer. Withdraw: own only | `TransitionApplicationInputSchema` | P |
 | `POST /api/v1/applications/:id/feedback` | company: `review_candidates`, and role: recruiter, hiring_manager; parked | `CreateApplicationFeedbackInputSchema` | E |
 | `GET /api/v1/applications/:id/feedback` | own, or company: `review_candidates`; parked | handler | E |
 | `POST /api/v1/applications/:id/feedback/request` | own; parked | handler | E |
@@ -443,12 +447,12 @@ The Access column was read from every handler at `f53c57dc` on 2026-12-23. The h
 | `POST /api/v1/resumes/:id/export` | own | `ExportResumeInputSchema` | P |
 | `GET /api/v1/resumes/:id/exports` | own | handler | P |
 | `DELETE /api/v1/resumes/exports/:exportId` | own | handler | P |
-| `POST /api/v1/connections/request` | signed in | `RequestConnectionInputSchema` | P |
-| `GET /api/v1/connections` | own | handler | P |
-| `GET /api/v1/connections/status/:targetUserId` | own | handler | P |
-| `POST /api/v1/connections/:id/respond` | participants: the recipient | `RespondConnectionInputSchema` | P |
-| `POST /api/v1/connections/:id/withdraw` | participants: the sender | handler | P |
-| `DELETE /api/v1/connections/:id` | participants: either person | handler | P |
+| `POST /api/v1/connections/request` | signed in; parked | `RequestConnectionInputSchema` | P |
+| `GET /api/v1/connections` | own; parked | handler | P |
+| `GET /api/v1/connections/status/:targetUserId` | own; parked | handler | P |
+| `POST /api/v1/connections/:id/respond` | participants: the recipient; parked | `RespondConnectionInputSchema` | P |
+| `POST /api/v1/connections/:id/withdraw` | participants: the sender; parked | handler | P |
+| `DELETE /api/v1/connections/:id` | participants: either person; parked | handler | P |
 | `POST /api/v1/networking/warm-intros/preferences` | own; parked | `UpdateWarmIntroPreferencesInputSchema` | E |
 | `GET /api/v1/networking/warm-intros/preferences` | own; parked | handler | E |
 | `GET /api/v1/networking/warm-intros/paths` | own; parked | handler | E |

@@ -146,7 +146,7 @@ export function transitionApplicationState(
 
   // Candidate withdrawal permission
   if (targetState === 'withdrawn') {
-    if (!actor.isCandidateOwner && !actor.roles.includes('platform_admin')) {
+    if (!actor.isCandidateOwner) {
       throw new DomainError('FORBIDDEN', 'Only the candidate may withdraw their application.');
     }
   } else if (!candidateAcceptsOffer(application.status, targetState, actor.isCandidateOwner)) {

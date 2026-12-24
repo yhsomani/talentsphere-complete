@@ -158,10 +158,9 @@ describe('Job Marketplace & ATS Candidate Pipeline Integration Suite (F-04, F-05
       },
     });
 
-    expect(res.statusCode).toBe(422);
-    const body = JSON.parse(res.body);
-    expect(body.error.code).toBe('VALIDATION_FAILED');
-    expect(body.error.message).toContain('not accepting applications right now');
+    // As if it did not exist: the reply must not reveal an unpublished job (GAP-331).
+    expect(res.statusCode).toBe(404);
+    expect(JSON.parse(res.body).error.code).toBe('NOT_FOUND');
   });
 
   it('allows recruiter to publish job posting (BR-11, BR-12)', async () => {

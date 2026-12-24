@@ -314,6 +314,10 @@ describe('Direct Messaging Integration (F-10, WF-10)', () => {
     const url = `/api/v1/threads/${threads[0].id}`;
     await call(aliceToken, 'POST', `${url}/messages`, { content: 'Seen before it was opened' });
 
+    // Not in the millisecond of the message before it: read receipts count in those.
+    const sentBefore = Date.now();
+    await vi.waitUntil(() => Date.now() > sentBefore);
+
     // The next message is stored slowly, as on a database.
     let stored = () => {};
     const commit = vi

@@ -12,6 +12,7 @@ import {
   assertMayDecideAppeal,
   assertModeratorAuthority,
   assertNotOwnModerationCase,
+  assertPlatformAdmin,
   createModerationAppeal,
   createModerationReport,
   isAccountSanction,
@@ -43,10 +44,13 @@ import {
   UpdateModerationReportStatusInputSchema,
 } from '@talentsphere/contracts';
 import { createAdminProposals } from './admin-proposals.js';
+import type { createTurns } from './in-turn.js';
 import type { CoreOp, Storage, StoredUser } from './storage/index.js';
 
 export interface ModerationRouteDeps {
   extractUser(req: FastifyRequest): AuthPayload;
+  /** Account changes by admins, one at a time (GAP-332). */
+  adminTurn: ReturnType<typeof createTurns>;
   accountBudget(group: string, max: number): RateLimitOptions;
   persist(...ops: CoreOp[]): Promise<void>;
   dispatchJob(event: {
@@ -79,6 +83,7 @@ export interface ModerationRouteDeps {
 export function registerModerationRoutes(app: FastifyInstance, deps: ModerationRouteDeps): void {
   const {
     extractUser,
+    adminTurn,
     accountBudget,
     persist,
     dispatchJob,
@@ -253,6 +258,9 @@ export function registerModerationRoutes(app: FastifyInstance, deps: ModerationR
     return mayAppealModerationDecision(report, session);
   };
 
+  /** A report as the person who sent it reads it: the deciding moderator is not named (GAP-327). */
+  const reporterView = ({ resolvedBy: _resolvedBy, ...rest }: ModerationReport) => rest;
+
   app.get('/api/v1/moderation/reports/my', async (req: FastifyRequest, reply: FastifyReply) => {
     const session = extractUser(req);
     const myReports = Array.from(moderationReportsById.values()).filter(
@@ -274,7 +282,11 @@ export function registerModerationRoutes(app: FastifyInstance, deps: ModerationR
       .map(
         ({ reporterId: _reporter, details: _details, resolvedBy: _resolvedBy, ...rest }) => rest
       );
-    return reply.status(200).send({ reports: myReports, total: myReports.length, aboutMe });
+    return reply.status(200).send({
+      reports: myReports.map(reporterView),
+      total: myReports.length,
+      aboutMe,
+    });
   });
 
   // 4. Moderator Queue: List reports with optional filters
@@ -315,7 +327,9 @@ export function registerModerationRoutes(app: FastifyInstance, deps: ModerationR
         throw new DomainError('FORBIDDEN', 'Access denied to this moderation report.');
       }
 
-      return reply.status(200).send({ report: isModerator ? moderatorView(report) : report });
+      return reply.status(200).send({
+        report: isModerator ? moderatorView(report) : reporterView(report),
+      });
     }
   );
 
@@ -353,6 +367,13 @@ export function registerModerationRoutes(app: FastifyInstance, deps: ModerationR
         for (const key of keys) casesInProgress.delete(key);
       }
     };
+
+  /** In turn, and by somebody who is still an admin: two admins cannot block each other (GAP-332). */
+  const setAccountStatus = (req: FastifyRequest, user: StoredUser, status: SanctionedStatus) =>
+    adminTurn('accounts', async () => {
+      if (isPlatformAdmin(user.roles)) assertPlatformAdmin(extractUser(req).roles);
+      await persist({ kind: 'user', base: user, value: { ...user, status } });
+    });
 
   // 6. Transition report status (BR-34)
   app.patch(
@@ -497,12 +518,12 @@ export function registerModerationRoutes(app: FastifyInstance, deps: ModerationR
               (user.status ?? 'active') as SanctionedStatus,
               'suspended'
             );
-            await persist({ kind: 'user', base: user, value: { ...user, status } });
+            await setAccountStatus(req, user, status);
           }
         } else if (resolved.actionTaken === 'user_banned' && resolved.targetType === 'user') {
           const user = usersById.get(resolved.targetId);
           if (user) {
-            await persist({ kind: 'user', base: user, value: { ...user, status: 'deactivated' } });
+            await setAccountStatus(req, user, 'deactivated');
           }
         } else if (resolved.actionTaken === 'content_removed' && resolved.targetType === 'job') {
           const job = jobsById.get(resolved.targetId);

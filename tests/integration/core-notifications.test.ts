@@ -281,7 +281,7 @@ describe('Core-loop notifications', () => {
     const { notifications } = await inbox(app, candidate.token);
     expect(notifications[0]).toMatchObject({
       type: 'reference_received',
-      title: 'Morgan Manager responded to your reference request',
+      title: 'Your reference request was answered',
       referenceType: 'work_history',
       referenceId: whId,
       isRead: false,
