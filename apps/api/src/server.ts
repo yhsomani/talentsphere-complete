@@ -26,6 +26,7 @@ import { registerBillingRoutes } from './billing-routes.js';
 import type { StripeGateway } from './stripe-gateway.js';
 import { eraseUserFiles, registerFileRoutes } from './file-routes.js';
 import { deriveFileUrlKey, requestIdFrom, serializeRequest } from './log-safety.js';
+import { safeLogFields } from './storage/loggable-error.js';
 import { createAdminProposals } from './admin-proposals.js';
 import { registerAdminRoutes } from './admin-routes.js';
 import { registerApplicationRoutes } from './application-routes.js';
@@ -301,6 +302,7 @@ export async function buildApp(
       level: env.LOG_LEVEL,
       redact: [...LOG_REDACT_PATHS],
       serializers: { req: serializeRequest },
+      formatters: { log: safeLogFields },
       ...(overrides.logStream ? { stream: overrides.logStream } : {}),
     },
     // GAP-008: a client id is kept only when short and plain, so it cannot forge log lines.
