@@ -72,70 +72,31 @@ describe('Integration: Activity & Contribution Tracking (F-146, S-09)', () => {
   });
 
   it('records activities across diverse categories and dynamically updates scores', async () => {
-    // 1. Record learning activity
-    const ev1 = await app.inject({
-      method: 'POST',
-      url: '/api/v1/activity/events',
-      headers: { authorization: `Bearer ${candidateToken}` },
-      payload: {
-        category: 'learning',
-        activityType: 'course_completed',
-        weight: 3.0,
-        metadata: { courseTitle: 'Advanced Distributed Systems' },
-      },
-    });
-    expect(ev1.statusCode).toBe(201);
-    const data1 = JSON.parse(ev1.payload);
-    expect(data1.event.category).toBe('learning');
-    expect(data1.score.learningScore).toBe(15); // 3 * 5
+    const record = async (category: string, activityType: string, times: number) => {
+      let last;
+      for (let i = 0; i < times; i++) {
+        const res = await app.inject({
+          method: 'POST',
+          url: '/api/v1/activity/events',
+          headers: { authorization: `Bearer ${candidateToken}` },
+          payload: { category, activityType, metadata: { item: i } },
+        });
+        expect(res.statusCode).toBe(201);
+        last = res.json();
+        expect(last.event.category).toBe(category);
+      }
+      return last.score;
+    };
 
-    // 2. Record creation activity
-    const ev2 = await app.inject({
-      method: 'POST',
-      url: '/api/v1/activity/events',
-      headers: { authorization: `Bearer ${candidateToken}` },
-      payload: {
-        category: 'creation',
-        activityType: 'portfolio_project_published',
-        weight: 4.0,
-      },
-    });
-    expect(ev2.statusCode).toBe(201);
-    const data2 = JSON.parse(ev2.payload);
-    expect(data2.score.creationScore).toBe(40); // 4 * 10
+    expect((await record('learning', 'course_completed', 3)).learningScore).toBe(15); // 3 * 5
+    expect((await record('creation', 'portfolio_project_published', 4)).creationScore).toBe(40); // 4 * 10
+    expect((await record('collaboration', 'peer_review_submitted', 2)).collaborationScore).toBe(16); // 2 * 8
 
-    // 3. Record collaboration activity
-    const ev3 = await app.inject({
-      method: 'POST',
-      url: '/api/v1/activity/events',
-      headers: { authorization: `Bearer ${candidateToken}` },
-      payload: {
-        category: 'collaboration',
-        activityType: 'peer_review_submitted',
-        weight: 2.0,
-      },
-    });
-    expect(ev3.statusCode).toBe(201);
-    const data3 = JSON.parse(ev3.payload);
-    expect(data3.score.collaborationScore).toBe(16); // 2 * 8
-
-    // 4. Record social activity
-    const ev4 = await app.inject({
-      method: 'POST',
-      url: '/api/v1/activity/events',
-      headers: { authorization: `Bearer ${candidateToken}` },
-      payload: {
-        category: 'social',
-        activityType: 'connection_accepted',
-        weight: 2.0,
-      },
-    });
-    expect(ev4.statusCode).toBe(201);
-    const data4 = JSON.parse(ev4.payload);
-    expect(data4.score.socialScore).toBe(6); // 2 * 3
-    expect(data4.score.totalEventsCount).toBe(4);
-    expect(data4.score.compositeScore).toBeGreaterThanOrEqual(20);
-    expect(data4.score.engagementBand).toBe('active');
+    const score = await record('social', 'connection_accepted', 2);
+    expect(score.socialScore).toBe(6); // 2 * 3
+    expect(score.totalEventsCount).toBe(11);
+    expect(score.compositeScore).toBeGreaterThanOrEqual(20);
+    expect(score.engagementBand).toBe('active');
   });
 
   it('lists user activity events with optional category filtering', async () => {
@@ -147,7 +108,7 @@ describe('Integration: Activity & Contribution Tracking (F-146, S-09)', () => {
     });
     expect(allRes.statusCode).toBe(200);
     const allBody = JSON.parse(allRes.payload);
-    expect(allBody.events).toHaveLength(4);
+    expect(allBody.events).toHaveLength(11);
 
     // Filter by learning category
     const filterRes = await app.inject({
@@ -157,7 +118,7 @@ describe('Integration: Activity & Contribution Tracking (F-146, S-09)', () => {
     });
     expect(filterRes.statusCode).toBe(200);
     const filterBody = JSON.parse(filterRes.payload);
-    expect(filterBody.events).toHaveLength(1);
+    expect(filterBody.events).toHaveLength(3);
     expect(filterBody.events[0].category).toBe('learning');
   });
 
@@ -177,7 +138,7 @@ describe('Integration: Activity & Contribution Tracking (F-146, S-09)', () => {
     expect(body.creationScore).toBe(40);
     expect(body.collaborationScore).toBe(16);
     expect(body.socialScore).toBe(6);
-    expect(body.totalEventsCount).toBe(4);
+    expect(body.totalEventsCount).toBe(11);
     // Crucially: no private events array leaked
     expect(body.events).toBeUndefined();
   });
@@ -192,7 +153,50 @@ describe('Integration: Activity & Contribution Tracking (F-146, S-09)', () => {
     expect(res.statusCode).toBe(200);
     const body = JSON.parse(res.payload);
     expect(body.score.compositeScore).toBeGreaterThanOrEqual(20);
-    expect(body.score.totalEventsCount).toBe(4);
+    expect(body.score.totalEventsCount).toBe(11);
+  });
+});
+
+describe('Integration: the server sets what an activity counts for (GAP-342)', () => {
+  it('ignores the weight and the time a caller sends', async () => {
+    const app = await buildApp({ NODE_ENV: 'test', PORT: '0' });
+    await app.ready();
+    const reg = await app.inject({
+      method: 'POST',
+      url: '/api/v1/auth/register',
+      payload: {
+        email: `forged.act.${Date.now()}@example.com`,
+        password: 'Password123!',
+        dateOfBirth: '1990-05-17',
+        fullName: 'Forged Activity',
+        role: 'candidate',
+      },
+    });
+    const { token } = reg.json();
+
+    for (const occurredAt of ['2020-01-01T00:00:00.000Z', '2099-01-01T00:00:00.000Z']) {
+      const before = Date.now();
+      const res = await app.inject({
+        method: 'POST',
+        url: '/api/v1/activity/events',
+        headers: { authorization: `Bearer ${token}` },
+        payload: { category: 'creation', activityType: 'forged', weight: 10, occurredAt },
+      });
+      expect(res.statusCode).toBe(201);
+      const { event } = res.json();
+      expect(event.weight).toBe(1);
+      const recorded = Date.parse(event.occurredAt);
+      expect(recorded).toBeGreaterThanOrEqual(before);
+      expect(recorded).toBeLessThanOrEqual(Date.now());
+    }
+
+    const score = await app.inject({
+      method: 'GET',
+      url: '/api/v1/activity/scores/me',
+      headers: { authorization: `Bearer ${token}` },
+    });
+    expect(score.json().score.creationScore).toBe(20); // 2 events * 10, not 200 capped at 100
+    await app.close();
   });
 });
 

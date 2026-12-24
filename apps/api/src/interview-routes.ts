@@ -690,6 +690,14 @@ export function registerInterviewRoutes(
       }
       requireInterviewPanel(session, assessment);
 
+      // No AI provider reads the interview. Never store simulated feedback about
+      // a real candidate outside local development (GAP-344).
+      if (nodeEnv === 'production' || nodeEnv === 'staging') {
+        throw new DomainError(
+          'SERVICE_UNAVAILABLE',
+          'AI interview feedback is unavailable until an AI provider is connected.'
+        );
+      }
       const feedback = generateAdvisoryAiFeedback(assessment);
       await storage.interviews.saveAiFeedback(feedback);
       push(interviewAiFeedbacksByAssessmentId, id, feedback);
