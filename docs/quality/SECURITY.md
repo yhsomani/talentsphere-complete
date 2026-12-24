@@ -123,6 +123,9 @@ substitute for API authorization.
   `authenticated` role and JWT subject. It checks owner reads/writes,
   cross-account denials, absent-claim denials, membership insertion,
   sender impersonation, and notification field restrictions.
+- Migration 00069 (ADR-055) removes the rules with the same id mix-up from the
+  course and skill-freshness tables, so only the API reads and writes them. What was
+  public stays public. `tests/pg/identity-keys.test.ts` checks both.
 - The CI build checks synthetic server-secret values are absent from the
   shipped web bundle. This is **not** a substitute for scanning real
   deployment assets, repository history, or rotating compromised credentials.

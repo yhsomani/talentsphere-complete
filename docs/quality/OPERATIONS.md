@@ -198,7 +198,7 @@ One list for everything that must be true before real people use the product. It
 | 21 | A named person owns operations and signs the release | Owner | ADR to be written |
 | 22 | The operator can set up an employer, add a member and end a member's access | Built 2026-12-23; try it once on staging | "Set up an employer" above |
 | 23 | Nobody can decide their own application | Done 2026-12-23 | GAP-302, `tests/integration/org-roles.test.ts` |
-| 24 | These rules are confirmed: who records a hire, how work history is ranked, and who may message whom | Owner. What closing a job does was decided on 2026-12-24 (GAP-306) | ADR-036, [SSOT §27.8](../SSOT.md#278-decisions-that-require-the-owner) |
+| 24 | These rules are confirmed: how work history is ranked, and who may message whom | Owner. Decided: who records a hire (ratified 2026-12-01, ADR-036) and what closing a job does (2026-12-24, GAP-306) | ADR-036, [SSOT §27.8](../SSOT.md#278-decisions-that-require-the-owner) |
 | 25 | An admin has loaded the skills that the launch jobs use; four are built in | Team | F-84 |
 
 If an existing database with data in it is used, rehearse migration 00043 first (T-003, "Rehearsing migration 00043" below). The code runner (T-013) and Stripe (ADR-027) are not needed for this scope.
