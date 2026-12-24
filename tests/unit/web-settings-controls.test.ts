@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { destinationsFor } from '../../apps/web/src/components/navigation.js';
-import { visibilityOptions } from '../../apps/web/src/lib/visibility.js';
+import { messageOptions, visibilityOptions } from '../../apps/web/src/lib/visibility.js';
 
 // C-29: the Settings page offers only controls the product acts on.
 // ADR-051: features outside the first release are not offered in the menus.
@@ -12,12 +12,7 @@ describe('Settings page controls (C-29)', () => {
   const source = read('SettingsPage.tsx');
 
   it('keeps the controls the product acts on', () => {
-    for (const id of [
-      'settings-visibility',
-      'settings-allow-connections',
-      'settings-direct-messages',
-      'settings-save',
-    ]) {
+    for (const id of ['settings-visibility', 'settings-direct-messages', 'settings-save']) {
       expect(source).toContain(`"${id}"`);
     }
   });
@@ -35,6 +30,7 @@ describe('Settings page controls (C-29)', () => {
       'settings-marketing-emails',
       'settings-digest',
       'settings-ai-consent',
+      'settings-allow-connections',
     ]) {
       expect(source).not.toContain(`"${id}"`);
     }
@@ -54,6 +50,7 @@ describe('Settings page controls (C-29)', () => {
       'digestFrequency',
       'emailNotifications',
       'aiDataUsageConsent',
+      'allowConnectionRequests',
     ]) {
       expect(keys).toContain(`'${key}'`);
     }
@@ -71,6 +68,11 @@ describe('Profile visibility options (C-29, ADR-051)', () => {
 
   it('still shows it to a person who already chose it', () => {
     expect(values('connections_only')).toContain('connections_only');
+  });
+
+  it('treats the message choice that needs connections the same way (GAP-353)', () => {
+    expect(messageOptions('everyone').map((o) => o.value)).toEqual(['everyone', 'none']);
+    expect(messageOptions('connections_only').map((o) => o.value)).toContain('connections_only');
   });
 
   it('is used by both pages that set it', () => {

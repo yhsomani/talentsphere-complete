@@ -6,16 +6,16 @@ What is wrong or missing today, found by comparing the code, the database and th
 
 | State | Gaps | Where |
 | --- | ---: | --- |
-| Open or waiting for the owner | 4 | Below |
+| Open or waiting for the owner | 3 | Below |
 | Partly fixed | 10 | Below; the row says what is left |
 | Accepted risk or by design | 12 | Below |
 | Fixed, with one step or decision left (GAP-026, GAP-054, GAP-209, GAP-216, GAP-221, GAP-225, GAP-280) | 7 | Below |
-| Closed | 190 | [CLOSED_WORK](../history/CLOSED_WORK.md#1-closed-gaps), rows unchanged |
+| Closed | 191 | [CLOSED_WORK](../history/CLOSED_WORK.md#1-closed-gaps), rows unchanged |
 
 That is 223 gaps. `scripts/docs_governance.py` checks that every one is in exactly one of the two files.
 
 - **High and open:** GAP-263 (repository ruleset, T-085). GAP-040, GAP-080 and GAP-101 are High and partly fixed.
-- **Waiting for the owner (2):** GAP-263 and GAP-353. The rest of GAP-104 also waits.
+- **Waiting for the owner (1):** GAP-263. The rest of GAP-104 also waits.
 - **Open, outside the first release (2):** GAP-051 and GAP-055.
 
 ## 1. How to read a gap
@@ -59,7 +59,6 @@ These are gaps against the wedge (TPD-02: early-career tech talent and their emp
 | GAP-051 | Recruiters have no candidate search or sourcing screen, and no interview scheduling or scorecard UI, although `interview-routes.ts` exists. | JOURNEY_REGISTRY J-02 and J-03 vs `apps/web/src/App.tsx` | J-03 has no sourcing step; F-88 and F-92 API surfaces are unused | Medium | OPEN; re-checked in code 2026-12-22: no such screen | UX §4.1 |
 | GAP-054 | Uploads cannot work in any deployed variant: no compose file configures ClamAV or persistent file storage, so the file API returns 503 when deployed, and there is no upload screen. | `apps/api/src/file-routes.ts`; `deploy/*/compose*.yaml` | Imports by file, résumés and photos are unavailable in staging | Medium | FIXED IN CODE 2026-12-01 (ADR-039, see §2.14); proven only when staging runs clamd (ADR-025). Rehearsed 2026-12-24 with `deploy/oracle/compose.yaml` on a local amd64 machine: a clean file is stored, the EICAR test file is refused (422), and with the scanner stopped an upload answers 503 | OPS-GAP-03 |
 | GAP-055 | Institution admins and hiring managers have no UI of their own: `institution_admin` gets the candidate UI and `hiring_manager` the recruiter UI. | `apps/web/src/components/Layout.tsx` | J-09 and J-27 personas unsupported; the fallthrough is undocumented | Low | OPEN; re-checked in code 2026-12-22: no such screen | UX-GAP-09 |
-| GAP-353 | Settings offers "Allow connection requests" and message options worded around connections, while connections are parked when deployed. AC-F15-1 asks for that control; AC-F15-2 says that the page offers only settings the product acts on. | `apps/web/src/pages/SettingsPage.tsx`; `FEATURE_CONNECTIONS` in `packages/domain/src/admin.ts`; ADR-051 decision 5 hides `connections_only` on the profile but does not name Settings | A person sets something that does nothing in the first release | Low | OPEN, **Owner**: hide the control until connections are accepted (and change AC-F15-1), or keep it | Browser walkthrough 2026-12-24 |
 
 ### 2.5 UI and UX
 

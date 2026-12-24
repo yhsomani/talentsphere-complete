@@ -6,11 +6,15 @@ import { useUnsavedChanges } from '../hooks/useUnsavedChanges.js';
 import { apiJson, errorMessage } from '../lib/api.js';
 import { useSession } from '../lib/SessionContext.js';
 import { describePwaCapability, usePwaCapability } from '../pwa.js';
-import { visibilityOptions, type ProfileVisibility } from '../lib/visibility.js';
+import {
+  messageOptions,
+  visibilityOptions,
+  type DirectMessages,
+  type ProfileVisibility,
+} from '../lib/visibility.js';
 import {
   Button,
   ButtonLink,
-  Check,
   LoadError,
   Loading,
   Notice,
@@ -20,15 +24,14 @@ import {
 } from '../components/ui/index.js';
 
 type Theme = 'light' | 'dark' | 'system';
-type DirectMessages = 'everyone' | 'connections_only' | 'none';
 type Digest = 'realtime' | 'daily' | 'weekly' | 'none';
 
 // The preference fields the account settings API accepts. The stored BYO AI key
 // and two-factor are left out on purpose: a key needs encrypted secret storage,
 // and two-factor changes how people sign in, so each belongs to its own flow.
-// Only controls the product acts on are shown (C-29): profile visibility,
-// connection requests and who can send messages. Email and activity display are
-// read only by parked features (apps/api/src/parked.ts); theme, language, time
+// Only controls the product acts on are shown (C-29): profile visibility and
+// who can send messages. Connection requests (GAP-353), email and activity display
+// are read only by parked features (apps/api/src/parked.ts); theme, language, time
 // zone, search indexing, push, marketing and summary emails, activity emails
 // and AI consent are not acted on either. None of these are offered, and their
 // saved values round-trip untouched (the form sends only changes).
@@ -64,15 +67,6 @@ const PREFERENCE_KEYS: ReadonlyArray<keyof Preferences> = [
   'marketingEmails',
   'digestFrequency',
   'aiDataUsageConsent',
-];
-
-// Nobody outside a connection or a job application can message anyone, so
-// "everyone" is described as what it allows. An open application overrides the
-// other two choices (assertRecipientAcceptsMessages, packages/domain).
-const MESSAGE_OPTIONS: ReadonlyArray<{ value: DirectMessages; label: string }> = [
-  { value: 'everyone', label: 'Connections and hiring contacts' },
-  { value: 'connections_only', label: 'Only people I am connected with' },
-  { value: 'none', label: 'Nobody' },
 ];
 
 const MESSAGE_HINT =
@@ -179,18 +173,12 @@ export const SettingsPage: React.FC = () => {
               options={visibilityOptions(baseline?.profileVisibility)}
               data-testid="settings-visibility"
             />
-            <Check
-              id="settings-allow-connections"
-              label="Allow connection requests"
-              checked={draft.allowConnectionRequests}
-              onChange={(e) => update('allowConnectionRequests', e.target.checked)}
-            />
             <Select
               id="settings-direct-messages"
               label="Who can send you messages"
               value={draft.allowDirectMessages}
               onChange={(e) => update('allowDirectMessages', e.target.value as DirectMessages)}
-              options={MESSAGE_OPTIONS}
+              options={messageOptions(baseline?.allowDirectMessages)}
               hint={MESSAGE_HINT}
               data-testid="settings-direct-messages"
             />
