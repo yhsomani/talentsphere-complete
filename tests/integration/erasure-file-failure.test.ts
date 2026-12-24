@@ -65,6 +65,7 @@ describe('Account erasure keeps a file until its stored object is deleted (GAP-2
       payload: {
         email: 'erasure.files@example.com',
         password: PASSWORD,
+        dateOfBirth: '1990-05-17',
         fullName: 'Erasure Files',
         role: 'candidate',
       },

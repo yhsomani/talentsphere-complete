@@ -170,13 +170,13 @@ A route that opens, or a run on in-memory storage, proves neither durability nor
 
 ### Tests for each feature of the first release
 
-Mapped from file names, test titles and feature tags on 2026-12-22, not from every test body. A listed file exists; it does not mean that every acceptance criterion is covered. Two sweeps cover every route and are not repeated: `route-authz-sweep` (a caller without a session is refused unless the route is public) and `csrf-route-sweep`. Neither tries one signed-in user against another's record on every route (GAP-231).
+Mapped from file names, test titles and feature tags on 2026-12-22, not from every test body. A listed file exists; it does not mean that every acceptance criterion is covered. Three sweeps cover every route and are not repeated: `route-authz-sweep` (a caller without a session is refused unless the route is public), `csrf-route-sweep`, and `route-access-rules` (every route that is not parked, tried as each kind of person, with the Access column as the expected result).
 
 Names are files in `tests/unit`, `tests/integration`, `tests/security`, `tests/pg` and `tests/e2e`. "(API)" marks a browser spec that opens no page.
 
 | Feature | Unit | Integration | Security (beyond the sweeps) | PostgreSQL | E2E |
 | --- | --- | --- | --- | --- | --- |
-| F-01 Sign-up and sign-in | password-hashing, password-reset-domain, login-throttle-domain, login-address-key, web-session-cookie, session-ended-reason | auth-profile, session-cookie, password-reset, offer-and-auth-audit | api-security, core-authz, session-sign-out | core-persistence, password-reset, account-security-audit | core-loop, account-security, password-reset, login-failures, signup-failures, hostile-user, session-resilience, restricted-account; auth-profile (API) |
+| F-01 Sign-up and sign-in | password-hashing, password-reset-domain, login-throttle-domain, login-address-key, web-session-cookie, session-ended-reason | auth-profile, minimum-age, session-cookie, password-reset, offer-and-auth-audit | api-security, core-authz, session-sign-out | core-persistence, password-reset, account-security-audit | core-loop, account-security, password-reset, login-failures, signup-failures, hostile-user, session-resilience, restricted-account; auth-profile (API) |
 | F-02 Landing page | web-shell, ui-copy | **none** (no API) | **none** | **none** (stores nothing) | web-ui, route-smoke, accessibility-axe, responsive, content-security-policy, privacy-contact |
 | F-03 Dashboard | web-shell | **none dedicated** | **none** | **none** | web-ui, core-loop, fix-profile |
 | F-04 Job marketplace | jobs-applications-domain | jobs-applications, job-experience-level | core-authz | core-persistence, journey | job-filters, core-loop, journey-apply-to-hire; jobs-applications (API) |
@@ -185,7 +185,7 @@ Names are files in `tests/unit`, `tests/integration`, `tests/security`, `tests/p
 | F-10 Messaging | messaging-domain | messaging, messaging-rules, security-fixes, journey-authorization | private-data-rls (checks SQL text) | messaging, private-data-rls | messaging, conversation-switch, fix-candidate |
 | F-12 Profile | profile-visibility | auth-profile, privacy-boundaries, connection-privacy, partial-updates-keep-fields | **sweeps only** | core-persistence | fix-profile, settings-page |
 | F-13 Résumé and files | resumes-domain, files-domain, contract-partial-updates | resumes, files, route-trust-flags, erasure-file-failure | api-security, deploy-uploads | resumes, files | portfolio-resumes, resume-edit |
-| F-14 Notifications | notifications-domain | notifications, core-notifications | private-data-rls (checks SQL text) | notifications, private-data-rls | notifications |
+| F-14 Notifications | notifications-domain | notifications, core-notifications, job-closed-notice | private-data-rls (checks SQL text) | notifications, private-data-rls | notifications |
 | F-15 Settings, export, deletion | settings-domain, settings-contract, web-settings-controls | settings, data-export-coverage, erasure-resume, erasure-ephemeral, privacy-sweep, security-fixes | core-authz (password change, restricted account) | erasure-completeness, erasure-concurrency, privacy-sweep | settings-page, account-deletion |
 | F-17 Admin | admin-domain, feature-flag-store | admin, maintenance-mode | route-authz-sweep (role checks), api-security | admin-audit, feature-flags | moderation-screens (two admins lift a ban on `/admin`); gamification-billing-admin-search (API). **No browser test suspends an account or changes a role on that page.** |
 | F-21 Error handling and resilience | web-api-json, web-idempotency, web-durability | api-server, malformed-input-sweep, maintenance-mode | api-security (no stack traces) | writer-lease, lost-connection, malformed-path-ids | mutation-feedback, session-resilience, offline-shell, not-found, login-failures, signup-failures, reference-failures |

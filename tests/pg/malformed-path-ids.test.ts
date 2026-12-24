@@ -89,6 +89,7 @@ describe('Malformed path ids never cause a 5xx (GAP-045)', () => {
         payload: {
           email: `${role}-malformed-ids-${users}@example.com`,
           password: 'Password123!',
+          dateOfBirth: '1990-05-17',
           fullName: `Malformed ${role} ${users}`,
           role,
         },
@@ -105,6 +106,7 @@ describe('Malformed path ids never cause a 5xx (GAP-045)', () => {
       payload: {
         email: adminEmail,
         password: adminPassword,
+        dateOfBirth: '1990-05-17',
         fullName: 'Malformed Admin',
         role: 'candidate',
       },

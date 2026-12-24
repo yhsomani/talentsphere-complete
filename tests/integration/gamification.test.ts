@@ -48,6 +48,7 @@ describe('Gamification & XP Ledger Integration (F-22, F-23, BR-25)', () => {
       payload: {
         email: 'gamification_player@example.com',
         password: 'Password123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Jordan Sparks',
         role: 'candidate',
       },
@@ -63,6 +64,7 @@ describe('Gamification & XP Ledger Integration (F-22, F-23, BR-25)', () => {
       payload: {
         email: 'gamification_instructor@example.com',
         password: 'Password123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Casey Teach',
         role: 'candidate',
       },
@@ -208,6 +210,7 @@ describe('Gamification & XP Ledger Integration (F-22, F-23, BR-25)', () => {
       payload: {
         email: 'gamification_player2@example.com',
         password: 'Password123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Taylor Swiftly',
         role: 'candidate',
       },
@@ -258,6 +261,7 @@ describe('Gamification & XP Ledger Integration (F-22, F-23, BR-25)', () => {
       payload: {
         email: 'gamification_peer@example.com',
         password: 'Password123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Riley Peer',
         role: 'candidate',
       },

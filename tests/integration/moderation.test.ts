@@ -3,7 +3,7 @@ import type { FastifyInstance } from 'fastify';
 import { buildApp } from '../../apps/api/src/server.js';
 import { createSessionToken } from '../../packages/domain/src/index.js';
 
-describe('Trust, Safety & Moderation Integration Tests (F-24, BR-34, BR-068, BR-125, BR-154, WIT-008, WIT-013)', () => {
+describe('Trust, Safety & Moderation Integration Tests (F-24, BR-34, BR-068, BR-125, BR-269, WIT-008, WIT-013)', () => {
   let app: FastifyInstance;
 
   // Actors
@@ -27,6 +27,23 @@ describe('Trust, Safety & Moderation Integration Tests (F-24, BR-34, BR-068, BR-
 
   let createdReportId: string;
 
+  /** An account that a decision can act on: one without an account is refused (GAP-298). */
+  const newAccount = async (email: string): Promise<string> => {
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/v1/auth/register',
+      payload: {
+        email,
+        password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
+        fullName: 'Reported',
+        role: 'candidate',
+      },
+    });
+    expect(res.statusCode).toBe(201);
+    return res.json().user.id;
+  };
+
   beforeAll(async () => {
     app = await buildApp({
       NODE_ENV: 'test',
@@ -42,6 +59,7 @@ describe('Trust, Safety & Moderation Integration Tests (F-24, BR-34, BR-068, BR-
       payload: {
         email: 'safety.reporter@example.com',
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Alice Vigilant',
         role: 'candidate',
       },
@@ -58,6 +76,7 @@ describe('Trust, Safety & Moderation Integration Tests (F-24, BR-34, BR-068, BR-
       payload: {
         email: 'abusive.target@example.com',
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Bad Actor Target',
         role: 'candidate',
       },
@@ -74,6 +93,7 @@ describe('Trust, Safety & Moderation Integration Tests (F-24, BR-34, BR-068, BR-
       payload: {
         email: 'bystander@example.com',
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Charlie Neutral',
         role: 'candidate',
       },
@@ -106,6 +126,7 @@ describe('Trust, Safety & Moderation Integration Tests (F-24, BR-34, BR-068, BR-
       payload: {
         email: 'admin2@talentsphere.internal',
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Admin Two Approver',
         role: 'candidate',
       },
@@ -400,7 +421,7 @@ describe('Trust, Safety & Moderation Integration Tests (F-24, BR-34, BR-068, BR-
         },
         payload: {
           targetType: 'user',
-          targetId: 'target-credential-thief',
+          targetId: await newAccount('target-credential-thief@example.com'),
           reason: 'security_violation',
           details: 'Confirmed phishing distributor.',
         },
@@ -446,7 +467,7 @@ describe('Trust, Safety & Moderation Integration Tests (F-24, BR-34, BR-068, BR-
         },
         payload: {
           targetType: 'user',
-          targetId: 'target-credential-thief-2',
+          targetId: await newAccount('target-credential-thief-2@example.com'),
           reason: 'security_violation',
           details: 'Confirmed phishing distributor with multiple reports.',
         },
@@ -495,7 +516,11 @@ describe('Trust, Safety & Moderation Integration Tests (F-24, BR-34, BR-068, BR-
           method: 'POST',
           url: '/api/v1/moderation/reports',
           headers: { authorization: `Bearer ${bystanderToken}` },
-          payload: { targetType: 'user', targetId: 'target-ban-by-registered', reason: 'fraud' },
+          payload: {
+            targetType: 'user',
+            targetId: await newAccount('target-ban-by-registered@example.com'),
+            reason: 'fraud',
+          },
         })
       ).json();
       const ban = (token: string) =>
@@ -693,6 +718,7 @@ describe('Trust, Safety & Moderation Integration Tests (F-24, BR-34, BR-068, BR-
         payload: {
           email,
           password: 'Password123!Secure',
+          dateOfBirth: '1990-05-17',
           fullName: 'Limit Probe',
           role: 'candidate',
         },
@@ -724,7 +750,13 @@ describe('Trust, Safety & Moderation Integration Tests (F-24, BR-34, BR-068, BR-
       const reg = await app.inject({
         method: 'POST',
         url: '/api/v1/auth/register',
-        payload: { email, password: 'Password123!Secure', fullName: 'Revoked', role: 'candidate' },
+        payload: {
+          email,
+          password: 'Password123!Secure',
+          dateOfBirth: '1990-05-17',
+          fullName: 'Revoked',
+          role: 'candidate',
+        },
       });
       const stale = JSON.parse(reg.body).token as string;
       await app.inject({

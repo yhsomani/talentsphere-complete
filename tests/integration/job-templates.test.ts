@@ -32,6 +32,7 @@ describe('Integration: Job Templates & Requisition Instantiation (F-37, F-05, BR
       payload: {
         email: `sarah.recruiter.${Date.now()}@techcorp.io`,
         password: 'Password123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Sarah Recruiter',
         role: 'recruiter',
       },
@@ -64,6 +65,7 @@ describe('Integration: Job Templates & Requisition Instantiation (F-37, F-05, BR
       payload: {
         email: `alex.candidate.${Date.now()}@example.com`,
         password: 'Password123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Alex Candidate',
         role: 'candidate',
       },
@@ -79,6 +81,7 @@ describe('Integration: Job Templates & Requisition Instantiation (F-37, F-05, BR
       payload: {
         email: `david.recruiter.${Date.now()}@rivalcorp.io`,
         password: 'Password123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'David Recruiter',
         role: 'recruiter',
       },

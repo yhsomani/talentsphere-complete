@@ -19,6 +19,7 @@ test.describe('E2E: Skill Decay & Freshness Tracking (F-123, BR-225..BR-232, P-0
       data: {
         email: `cand.decay.e2e.${Date.now()}@example.com`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Jordan SkillTrack',
         role: 'candidate',
       },
@@ -34,6 +35,7 @@ test.describe('E2E: Skill Decay & Freshness Tracking (F-123, BR-225..BR-232, P-0
       data: {
         email: `rec.decay.e2e.${Date.now()}@apexcloud.io`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Morgan Recruiter',
         role: 'recruiter',
       },

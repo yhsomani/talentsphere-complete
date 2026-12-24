@@ -33,6 +33,7 @@ describe('Behavioral Talent Discovery Integration (F-159, F-146, F-150)', () => 
       payload: {
         email: 'recruiter.behavioral@talentsphere.test',
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Executive Tech Recruiter',
         role: 'recruiter',
       },
@@ -47,6 +48,7 @@ describe('Behavioral Talent Discovery Integration (F-159, F-146, F-150)', () => 
       payload: {
         email: 'cand1.behavioral@talentsphere.test',
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Dev Lead Candidate 1',
         role: 'candidate',
       },
@@ -62,6 +64,7 @@ describe('Behavioral Talent Discovery Integration (F-159, F-146, F-150)', () => 
       payload: {
         email: 'cand2.behavioral@talentsphere.test',
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Colluding Candidate 2',
         role: 'candidate',
       },
@@ -77,6 +80,7 @@ describe('Behavioral Talent Discovery Integration (F-159, F-146, F-150)', () => 
       payload: {
         email: 'cand3.behavioral@talentsphere.test',
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Standard Candidate 3',
         role: 'candidate',
       },

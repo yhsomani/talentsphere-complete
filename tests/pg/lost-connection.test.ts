@@ -69,6 +69,7 @@ describe('A database connection lost during a request', () => {
       url: '/api/v1/auth/register',
       payload: {
         email: 'lost@example.com',
+        dateOfBirth: '1990-05-17',
         fullName: 'Lost Connection',
         password: 'long-journey-passphrase-7',
         role: 'candidate',

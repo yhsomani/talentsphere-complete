@@ -3,7 +3,7 @@ import { createSessionToken } from '../../packages/domain/src/index.js';
 
 const API_BASE = 'http://127.0.0.1:4000/api/v1';
 
-test.describe('E2E: Trust, Safety & Content Moderation (F-24, BR-34, BR-068, BR-125, BR-154, WIT-008, WIT-013)', () => {
+test.describe('E2E: Trust, Safety & Content Moderation (F-24, BR-34, BR-068, BR-125, BR-269, WIT-008, WIT-013)', () => {
   let reporterToken: string;
   let reporterId: string;
 
@@ -28,6 +28,7 @@ test.describe('E2E: Trust, Safety & Content Moderation (F-24, BR-34, BR-068, BR-
       data: {
         email: `e2e.reporter.${Date.now()}@example.com`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'E2E Vigilant Reporter',
         role: 'candidate',
       },
@@ -42,6 +43,7 @@ test.describe('E2E: Trust, Safety & Content Moderation (F-24, BR-34, BR-068, BR-
       data: {
         email: `e2e.abusive.target.${Date.now()}@example.com`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'E2E Suspicious Actor',
         role: 'candidate',
       },
@@ -60,6 +62,7 @@ test.describe('E2E: Trust, Safety & Content Moderation (F-24, BR-34, BR-068, BR-
       data: {
         email: `e2e.admin2.${Date.now()}@talentsphere.internal`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Admin Two CoApprover',
         role: 'candidate',
       },
@@ -274,7 +277,7 @@ test.describe('E2E: Trust, Safety & Content Moderation (F-24, BR-34, BR-068, BR-
     expect(dualBanData.report.actionTaken).toBe('user_banned');
   });
 
-  test('executes appeals lifecycle: submission, queue inspection, and moderator review (WIT-013, BR-154)', async ({
+  test('executes appeals lifecycle: submission, queue inspection, and moderator review (WIT-013, BR-269)', async ({
     request,
   }) => {
     // 1. Penalized user submits appeal within the 14-day appeal window

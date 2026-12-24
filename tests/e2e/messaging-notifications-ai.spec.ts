@@ -19,6 +19,7 @@ test.describe('E2E: Direct Messaging, Notification Center & AI Career Copilot (F
       data: {
         email: `sender.${Date.now()}@example.com`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Alice Developer',
         role: 'candidate',
       },
@@ -34,6 +35,7 @@ test.describe('E2E: Direct Messaging, Notification Center & AI Career Copilot (F
       data: {
         email: `recipient.${Date.now()}@example.com`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Bob Recruiter',
         role: 'recruiter',
       },

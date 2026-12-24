@@ -68,6 +68,7 @@ describe('Profile import v1 (TS-08)', () => {
           payload: {
             email,
             password: 'Password123!',
+            dateOfBirth: '1990-05-17',
             fullName: 'Import Tester',
             role: 'candidate',
           },

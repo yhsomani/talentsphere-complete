@@ -52,6 +52,7 @@ describe('Erasure removes the person from in-memory modules (C-05)', () => {
     const res = await call('POST', '/api/v1/auth/register', undefined, {
       email: `${label}.${seq}@${domain}`,
       password: PASSWORD,
+      dateOfBirth: '1990-05-17',
       fullName: `${label} ${seq}`,
       role,
     });

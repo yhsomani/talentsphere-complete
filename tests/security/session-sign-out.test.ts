@@ -51,6 +51,7 @@ describe('SEC: signing out ends the session on the server', () => {
     const res = await call(app, 'POST', '/api/v1/auth/register', undefined, {
       email,
       password: PASSWORD,
+      dateOfBirth: '1990-05-17',
       fullName: 'Sign Out',
     });
     expect(res.status).toBe(201);

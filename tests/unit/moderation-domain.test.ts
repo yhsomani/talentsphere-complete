@@ -13,7 +13,7 @@ import {
   DomainError,
 } from '../../packages/domain/src/index.js';
 
-describe('Trust, Safety & Moderation Domain Unit Tests (F-24, BR-34, BR-068, BR-125, BR-154, WIT-008, WIT-013)', () => {
+describe('Trust, Safety & Moderation Domain Unit Tests (F-24, BR-34, BR-068, BR-125, BR-269, WIT-008, WIT-013)', () => {
   describe('scanContentForAbuse (BR-125 Pre-Publish Screening)', () => {
     it('allows clean and legitimate professional content', () => {
       const result = scanContentForAbuse(
@@ -326,7 +326,7 @@ describe('Trust, Safety & Moderation Domain Unit Tests (F-24, BR-34, BR-068, BR-
     });
   });
 
-  describe('createModerationAppeal & reviewModerationAppeal (WIT-013, BR-154)', () => {
+  describe('createModerationAppeal & reviewModerationAppeal (WIT-013, BR-269)', () => {
     const resolvedReport: ModerationReport = {
       id: 'rep-appealed',
       reporterId: 'user-rep',

@@ -53,7 +53,7 @@ The global handler in `server.ts` returns:
 | Body over a route's `bodyLimit` | 413 | `REQUEST_FAILED` (same masking). Analytics ingest 64 KB, activity ingest 16 KB |
 | Missing/invalid/expired/revoked session | 401 | `UNAUTHENTICATED` |
 | Role, ownership, tenant, privacy or assessment AI denial; restricted account outside its allow-list | 403 | `FORBIDDEN` / `UNAUTHORIZED` / domain code |
-| Missing record | 404 | `NOT_FOUND`; concealment differs by handler |
+| Missing record | 404 | `NOT_FOUND`. A private record of somebody else gives the same answer for résumés, files, message threads, portfolio projects, work-history entries and applications (GAP-228, GAP-291) |
 | Conflicting state, unique key, repeated one-way action or guarded concurrent update | 409 | `CONFLICT` |
 | Domain validation, policy or illegal transition | 422 | `VALIDATION_FAILED`, `INVALID_STATE_TRANSITION` or `POLICY_VIOLATION`; distinct from Zod's 400. A wrong re-entered password names the field in `details.field` |
 | AI quota or payment requirement | 402 | `FREE_USER_AI_QUOTA_EXCEEDED` / `PAYMENT_REQUIRED` |
@@ -134,7 +134,7 @@ limits live in the named schemas, avoiding a second drifting schema definition.
 
 | Request | Input / success body | Rules and side effects |
 | --- | --- | --- |
-| `POST /auth/register` | `RegisterInputSchema`: email, password, fullName, candidate/recruiter role; returns user and profile and sets the session cookie. The token is in the body only for a client that sends neither `Origin` nor the CSRF header (ADR-035) | Persists account/profile; arbitrary elevated roles cannot be self-registered. When deployed, a password known from a breach answers 422 with `details.field` (ADR-031); the same holds for a change and a reset |
+| `POST /auth/register` | `RegisterInputSchema`: email, password, fullName, dateOfBirth (`YYYY-MM-DD`), candidate/recruiter role. Under 16 answers 422 with `details.field` = `dateOfBirth`; the date is not stored (BR-272). Returns user and profile and sets the session cookie. The token is in the body only for a client that sends neither `Origin` nor the CSRF header (ADR-035) | Persists account/profile; arbitrary elevated roles cannot be self-registered. When deployed, a password known from a breach answers 422 with `details.field` (ADR-031); the same holds for a change and a reset |
 | `POST /auth/login` | `LoginInputSchema`; user and profile, with the token under the same rule as registration | Password verification, decoy hash for unknown email, legacy-hash upgrade. 401 for a wrong email or password; 429 above either sign-in limit (see above) |
 | `GET /auth/session` | Session; user/profile/memberships | Uses current account roles, status, revocation and issuance cutoff |
 | `POST /auth/password` | `ChangePasswordInputSchema` | Verifies current password; advances session cutoff; ends unused reset links |
@@ -201,11 +201,14 @@ Paths have the `/api/v1` prefix. Each row names the requirement it comes from.
 | `POST /settings/erasure/execute` | 400 / 422 / 409 / 429 | See the table above (AMD-01) |
 | `POST /evidence/:id/dispute` | 409 `CONFLICT`; 422 `INVALID_STATE_TRANSITION` | Already disputed and awaiting review; the record is revoked (AMD-19) |
 | `POST /evidence/:id/revoke` | 409 `CONFLICT` | Already revoked (AMD-19) |
-| `PATCH /resumes/:id`, `DELETE /resumes/exports/:exportId`, `PATCH` and `DELETE /portfolio/projects/:id`, `POST /skills/freshness`, `POST /skills/:skillId/reverify` | 409 `CONFLICT` (`reason: concurrent_modification`) | Another write to the same record is in flight; reload and retry (GAP-212, `RecordWriteGuard`) |
+| `PATCH /resumes/:id`, `DELETE /resumes/:id`, `DELETE /resumes/exports/:exportId`, `PATCH` and `DELETE /portfolio/projects/:id`, `POST /skills/freshness`, `POST /skills/:skillId/reverify` | 409 `CONFLICT` (`reason: concurrent_modification`) | Another write to the same record is in flight; reload and retry (GAP-212, `RecordWriteGuard`) |
 | `POST /skills/freshness/refresh-all` | 200 `{ message, skipped }` | `skipped` counts records left alone because a write to them was in flight; run it again to include them (GAP-212) |
 | `POST /jobs/:id/apply` | 422 `INVALID_STATE_TRANSITION` | An attached evidence record is revoked or expired (AMD-19) |
 | `POST /jobs` | 200 `{ job, deduplicated: true }`; 400 `VALIDATION_FAILED` | 200: a retry with the `clientRequestId` of an earlier submission of the same account for the same company; without one every call creates a job (GAP-337). 400: only one end of the salary range (GAP-336) |
 | `POST /jobs/:id/apply`, `PUT /jobs/:jobId/draft` | 404 `NOT_FOUND` | The job was never announced, or is archived and the person has no draft or application there (GAP-331). A paused or closed job answers 422 to an application |
+| `PUT /jobs/:jobId/draft` | 409 `CONFLICT` | The body has a `revision` (`writer`, one open page; `number`, counting its edits) and a newer edit of the same writer is stored already. Without `revision` no order is checked (GAP-267) |
+| `POST /applications/:id/transition` | 422 `VALIDATION_FAILED` | `applicationId` in the body is not the application in the address (GAP-308) |
+| `POST /moderation/reports/:id/resolve` | 422 | The action would change nothing: it does not fit the kind of target, the account does not exist, or the job is missing or closed already. The report stays open (GAP-298) |
 | `PUT /jobs/:jobId/draft` | 422 `INVALID_STATE_TRANSITION` | The candidate already has an active application to the job (not rejected, withdrawn or expired), so its draft is closed, also when no draft row exists yet (GAP-268). Once no application is open, the first save replaces the submitted draft with a new one at version 1, without the content already sent (ADR-051, GAP-300; the `PUT` handler in `application-draft-routes.ts`) |
 | `POST /skills/freshness`, `POST /skills/:skillId/reverify` | 400 `VALIDATION_FAILED` | A verification source other than `self_attestation`. A client cannot set the verification date; registering a skill already held re-verifies it (`RegisterSkillFreshnessInputSchema`, `ReverifySkillInputSchema`, `skill-freshness-routes.ts`) |
 | `POST /threads`, `POST /threads/:id/messages` | 403 `FORBIDDEN` | The recipient's message preference refuses the sender (`assertRecipientAcceptsMessages`). Not applied while an application between the two is open (not rejected, withdrawn or expired), to a retry of an already stored `clientMessageId`, or to opening an existing thread without a message. One message for every preference |
@@ -258,11 +261,11 @@ all downstream state survives restart. Some `E` routes also write durable rows.
 Three Stripe paths have conditional disabled-mode registrations and enabled-mode
 implementations; they are listed once.
 
-Measured on 2026-12-23: 303 registrations and 300 different routes, of which 183 are `P`, 12 are `S` and 105 are `E`. 127 routes are parked since 2026-12-24 (`apps/api/src/parked.ts`: 23 `P`, 1 `S`, 103 `E`) and answer 404 when deployed unless their flag is on.
+Measured on 2026-12-24: 304 registrations and 301 different routes, of which 184 are `P`, 12 are `S` and 105 are `E`. 127 routes are parked since 2026-12-24 (`apps/api/src/parked.ts`: 23 `P`, 1 `S`, 103 `E`) and answer 404 when deployed unless their flag is on.
 
 ### Who may call a route
 
-The Access column was read from every handler at `f53c57dc` on 2026-12-23. The handler decides; this column helps a reader. `tests/security/route-authz-sweep.test.ts` proves which routes answer without a session and compares the public rows with this table. The words after "company", "participants" and "role" are not checked by a test (GAP-261).
+The Access column was read from every handler at `f53c57dc` on 2026-12-23. The handler decides; this column helps a reader. Two tests hold it to the code. `tests/security/route-authz-sweep.test.ts` proves which routes answer without a session and compares the public rows with this table. `tests/security/route-access-rules.test.ts` calls every route that is not parked as each kind of person and compares who gets in with the words in the column (GAP-261). For parked routes only the first test applies.
 
 | Value | Meaning |
 | --- | --- |
@@ -444,6 +447,7 @@ The Access column was read from every handler at `f53c57dc` on 2026-12-23. The h
 | `GET /api/v1/resumes` | own | handler | P |
 | `GET /api/v1/resumes/:id` | own | handler | P |
 | `PATCH /api/v1/resumes/:id` | own | `UpdateResumeInputSchema` | P |
+| `DELETE /api/v1/resumes/:id` | own | handler | P |
 | `POST /api/v1/resumes/:id/export` | own | `ExportResumeInputSchema` | P |
 | `GET /api/v1/resumes/:id/exports` | own | handler | P |
 | `DELETE /api/v1/resumes/exports/:exportId` | own | handler | P |

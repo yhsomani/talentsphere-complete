@@ -127,6 +127,53 @@ test.describe('E2E: report and moderation screens (F-24, F-17)', () => {
     await expect(page.getByTestId('my-report-row')).toContainText('Job closed');
   });
 
+  test('a hiring team appeals a closed job and publishes it again (GAP-298)', async ({
+    page,
+    request,
+  }) => {
+    const job = await publishJob(request);
+    const reporter = await registerAccount(request, 'job-reporter');
+    const filed = await request.post(`${API_BASE}/moderation/reports`, {
+      headers: { authorization: `Bearer ${reporter.token}` },
+      data: { targetType: 'job', targetId: job.jobId, reason: 'fraud' },
+    });
+    const reportId = (await filed.json()).report.id as string;
+    await useSession(page, await staff(request, 'moderator'));
+    await page.goto('/moderation');
+    await decide(page, reportId, 'content_removed', 'This looks like a scam.');
+    await expect(page.getByTestId('moderation-notice')).toContainText('job closed');
+
+    await useSession(page, job.recruiter);
+    await page.goto('/reports');
+    const decision = page.getByTestId('decision-row');
+    await expect(decision).toContainText('Job closed');
+    await decision.getByTestId('appeal-open').click();
+    await decision.getByTestId('appeal-reason').fill('We never asked anyone for money.');
+    await decision.getByTestId('appeal-submit').click();
+    await expect(decision.getByTestId('appeal-sent')).toContainText('comes back paused');
+
+    await useSession(page, await staff(request, 'moderator'));
+    await page.goto('/moderation');
+    const appeal = page
+      .locator('[data-testid^="appeal-"]')
+      .filter({ hasText: 'We never asked anyone for money.' })
+      .first();
+    await appeal.getByTestId('appeal-decision').selectOption('upheld');
+    await expect(appeal).toContainText('The job goes back to the hiring team, paused.');
+    await appeal.getByTestId('appeal-notes').fill('The report was mistaken.');
+    await appeal.getByTestId('appeal-review-submit').click();
+    await expect(page.getByTestId('moderation-notice')).toContainText('Appeal accepted');
+
+    await useSession(page, job.recruiter);
+    await page.goto(`/hiring/jobs/${job.jobId}`);
+    await page.getByRole('button', { name: 'Publish', exact: true }).click();
+    await expect
+      .poll(
+        async () => (await (await request.get(`${API_BASE}/jobs/${job.jobId}`)).json()).job?.status
+      )
+      .toBe('published');
+  });
+
   test('a suspended person appeals, and an accepted appeal gives the account back', async ({
     page,
     request,

@@ -10,7 +10,13 @@ test.describe('E2E: Learning catalogue (F-07)', () => {
   test.beforeAll(async ({ request }) => {
     await ensureCourse(request);
     const res = await request.post(`${'http://127.0.0.1:4000/api/v1'}/auth/register`, {
-      data: { email, password, fullName: 'Learning E2E Candidate', role: 'candidate' },
+      data: {
+        email,
+        password,
+        dateOfBirth: '1990-05-17',
+        fullName: 'Learning E2E Candidate',
+        role: 'candidate',
+      },
     });
     expect(res.status()).toBe(201);
   });

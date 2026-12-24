@@ -93,6 +93,7 @@ describe('Uploaded file persistence', () => {
     const registered = await call(app, 'POST', '/api/v1/auth/register', undefined, {
       email: 'files-malformed@example.com',
       password: 'long-file-test-passphrase',
+      dateOfBirth: '1990-05-17',
       fullName: 'Malformed Id',
       role: 'candidate',
     });
@@ -106,6 +107,7 @@ describe('Uploaded file persistence', () => {
     const registered = await call(app, 'POST', '/api/v1/auth/register', undefined, {
       email,
       password,
+      dateOfBirth: '1990-05-17',
       fullName: 'File Tester',
       role: 'candidate',
     });

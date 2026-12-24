@@ -56,6 +56,7 @@ describe('What stays after an account is deleted, and after a restart', () => {
     const res = await call('POST', '/auth/register', undefined, {
       email,
       password: PASSWORD,
+      dateOfBirth: '1990-05-17',
       fullName: email.split('@')[0],
       role,
     });

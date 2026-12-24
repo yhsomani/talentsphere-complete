@@ -26,6 +26,7 @@ describe('Notification Center Integration (F-14, BR-120)', () => {
       payload: {
         email: 'alice.notif@example.com',
         password: 'Password123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Alice NotificationSender',
         role: 'candidate',
       },
@@ -41,6 +42,7 @@ describe('Notification Center Integration (F-14, BR-120)', () => {
       payload: {
         email: 'bob.notif@example.com',
         password: 'Password123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Bob NotificationReceiver',
         role: 'candidate',
       },
@@ -56,6 +58,7 @@ describe('Notification Center Integration (F-14, BR-120)', () => {
       payload: {
         email: 'charlie.notif@example.com',
         password: 'Password123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Charlie Neutral',
         role: 'candidate',
       },

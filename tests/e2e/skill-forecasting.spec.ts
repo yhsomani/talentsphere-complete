@@ -25,6 +25,7 @@ test.describe('E2E: Skill Supply/Demand Forecasting (F-151, F-84, F-86, F-97, P-
       data: {
         email: `recruiter.forecast.${ts}@futurelab.test`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Forecast Lab Lead',
         role: 'recruiter',
       },

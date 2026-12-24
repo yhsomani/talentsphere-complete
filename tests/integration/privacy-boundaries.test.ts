@@ -63,6 +63,7 @@ describe('Privacy boundaries (GAP-217 to GAP-223)', () => {
     const account = {
       email: `privacy.${role}.${seq}@example.com`,
       password: 'Password123!Secure',
+      dateOfBirth: '1990-05-17',
       fullName: `Privacy ${role} ${seq}`,
       role,
     };
@@ -133,7 +134,7 @@ describe('Privacy boundaries (GAP-217 to GAP-223)', () => {
 
       expect(
         (await call('GET', `/api/v1/portfolio/projects/${id}`, loneRecruiter.token)).status
-      ).toBe(403);
+      ).toBe(404);
       expect(
         (await call('GET', `/api/v1/portfolio/projects/${id}`, hiringRecruiter.token)).status
       ).toBe(200);
@@ -370,6 +371,7 @@ describe('GAP-221: organization creation during the closed beta', () => {
       payload: {
         email: 'beta.recruiter@example.com',
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Beta Recruiter',
         role: 'recruiter',
       },
@@ -424,7 +426,13 @@ describe('GAP-222: a password reset whose email cannot be queued leaves no token
     await app.inject({
       method: 'POST',
       url: '/api/v1/auth/register',
-      payload: { email, password: 'Password123!Secure', fullName: 'Queue Down', role: 'candidate' },
+      payload: {
+        email,
+        password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
+        fullName: 'Queue Down',
+        role: 'candidate',
+      },
     });
     const request = () =>
       app.inject({

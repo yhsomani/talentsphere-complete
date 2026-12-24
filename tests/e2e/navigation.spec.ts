@@ -23,6 +23,7 @@ async function mintSession(page: Page, request: APIRequestContext, label: string
     data: {
       email: `nav.${label}.${Date.now()}.${Math.random().toString(36).slice(2, 8)}@example.com`,
       password: 'Password123!Secure',
+      dateOfBirth: '1990-05-17',
       fullName: 'Nav Probe',
       role: 'candidate',
     },
@@ -43,7 +44,13 @@ test.describe('NAV: deep links and session transitions', () => {
     const email = `nav.resume.${Date.now()}.${Math.random().toString(36).slice(2, 8)}@example.com`;
     const password = 'Password123!Secure';
     const registered = await request.post(`${API_BASE}/auth/register`, {
-      data: { email, password, fullName: 'Nav Resume', role: 'candidate' },
+      data: {
+        email,
+        password,
+        dateOfBirth: '1990-05-17',
+        fullName: 'Nav Resume',
+        role: 'candidate',
+      },
     });
     expect(registered.status()).toBe(201);
 
@@ -260,6 +267,7 @@ test.describe('NAV: the header follows the account, not a fixed list', () => {
       data: {
         email: `nav.recruiter.${Date.now()}@example.com`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Nav Recruiter',
         role: 'recruiter',
       },

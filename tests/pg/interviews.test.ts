@@ -98,6 +98,7 @@ describe('Technical interview persistence', () => {
       const res = await call(app, 'POST', '/api/v1/auth/register', undefined, {
         email: email(who),
         password,
+        dateOfBirth: '1990-05-17',
         fullName: who,
         role: who === 'candidate' ? 'candidate' : 'recruiter',
       });

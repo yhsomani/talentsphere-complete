@@ -40,7 +40,13 @@ describe('Record of an erased account (GAP-304)', () => {
     const res = await app.inject({
       method: 'POST',
       url: '/api/v1/auth/register',
-      payload: { email, password: PASSWORD, fullName: 'Record Person', role: 'candidate' },
+      payload: {
+        email,
+        password: PASSWORD,
+        dateOfBirth: '1990-05-17',
+        fullName: 'Record Person',
+        role: 'candidate',
+      },
     });
     expect(res.statusCode).toBe(201);
     return JSON.parse(res.body) as { token: string; user: { id: string } };

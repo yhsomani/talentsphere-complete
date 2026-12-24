@@ -1,6 +1,6 @@
 # Architecture decision records
 
-> **Status.** Living document. It holds the full text of every decision from ADR-015 on, and the state of the two early series. The next free number is ADR-054. The [ADR review](#adr-review-2026-11-30) is a snapshot of 2026-11-30 and does not cover later decisions.
+> **Status.** Living document. It holds the full text of every decision from ADR-015 on, and the state of the two early series. The next free number is ADR-055. The [ADR review](#adr-review-2026-11-30) is a snapshot of 2026-11-30 and does not cover later decisions.
 >
 > **How to use it.** A decision holds until a later one replaces it. The later record names the one that it replaces.
 
@@ -300,6 +300,7 @@ On 2026-11-26 the owner delegated every open decision in this repository to Clau
   - nightly `pg_dump`, kept 14 days, plus weekly dumps kept 8 weeks;
   - stored in the object storage bucket of ADR-020;
   - a restore drill every month, with time-to-restore recorded in `deploy/oracle/RECOVERY.md` (owner-maintained; `deploy/` is protected).
+- **Confirmed for the launch (2026-12-24):** the owner chose PostgreSQL on this host as the launch database ([ADR-054](#adr-054--owner-decisions-before-launch-age-kept-records-database-and-alerts)).
 - **Steps only the owner can run:** follow `deploy/oracle/README.md` to bring up staging, run the first restore drill, and record it. Production stays a separate go decision for the owner.
 
 ### ADR-026 — Beta durability scope (issue #48)
@@ -737,6 +738,22 @@ On 2026-11-26 the owner delegated every open decision in this repository to Clau
   8. Page titles go up to 34px instead of 30px, so that a page has one clear start.
 - **Consequences:** Routes, guards, API calls and test hooks are unchanged, except that `pwa-status` moved to the settings page and its tone dot is gone. Tests that expected the greeting or the footer state now expect the new text. The empty work history page no longer says that a work email can be confirmed straight away, which is true only for an employer registered on TalentSphere with a website. The service worker's cache name changed so that installed copies fetch the new shell.
 - **Not included:** dark mode, and any new feature or page.
+
+### ADR-054 — Owner decisions before launch: age, kept records, database and alerts
+
+- **Status:** ACCEPTED 2026-12-24 by the owner. Points 1 to 3 are built in the same change. None needs a migration.
+- **Context:** The gap register held these questions for the owner. Each answer changes what the product promises, so they stand together here.
+
+| # | Decision | How it is built | What it does not do |
+| --- | --- | --- | --- |
+| 1 | A person must be 16 or older, confirmed from a date of birth at sign-up (BR-272, GAP-315) | `POST /auth/register` requires `dateOfBirth` and answers 422 to anybody younger. Birthdays are compared in UTC. The date is not stored, logged or returned | It does not prove the age: a person can enter another date. Accounts made before are not asked. The value 16 is still question 6 for counsel |
+| 2 | What a person wrote in a report is cleared after they erase their account, once the case and the time to appeal are over (BR-273, GAP-233) | The hourly sweep (`runRetentionPurge`) empties `moderation_reports.details`. The case itself stays | Reasons written in an appeal, and four other tables, have no decision yet |
+| 3 | Erasing an account keeps its invoices, because tax law can require it (BR-274, GAP-025) | `eraseUser` in `billing-store.ts` leaves `invoices`. They hold the account number, the amount, dates and payment references, and no name | How long they are kept is question 4 for counsel. If the law wants the buyer's name on them, this is not enough. Billing is off at launch (ADR-027) |
+| 4 | The launch database is PostgreSQL on the Oracle host (ADR-025, GAP-021) | Nothing to build | The hosted Supabase project is not used and stays 13 migrations behind. GAP-020 does not matter while `scripts/migrate.mjs` is the only tool that runs the migrations |
+| 5 | UptimeRobot watches the site and `/ready`, and healthchecks.io watches the backup (ADR-030, GAP-104) | `deploy/oracle/backup.sh` can already report. The accounts are the owner's to make | Error lines in the log alert nobody |
+
+- **Rejected for point 1:** a tick box "I am 16 or older", which the older note V61-24 preferred because it collects less. The owner chose the date of birth; not keeping it answers the same concern.
+- **Also decided that day,** and recorded where they apply: a closed job tells its applicants (GAP-306), an offer is always announced (GAP-317), an accepted appeal gives a job back paused (GAP-298), PRD §8 and not the Phase column sets the order of work (GAP-273), and seven rules are not in force (GAP-311).
 
 ## ADR review (2026-11-30)
 

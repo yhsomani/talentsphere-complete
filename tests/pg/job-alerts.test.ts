@@ -86,6 +86,7 @@ describe('Job-alert persistence and isolation', () => {
     const register = async (email: string, role: 'candidate' | 'recruiter') => {
       const res = await call(app, 'POST', '/api/v1/auth/register', undefined, {
         email,
+        dateOfBirth: '1990-05-17',
         fullName: 'Alert Tester',
         password,
         role,
@@ -191,6 +192,7 @@ describe('Job-alert persistence and isolation', () => {
     const store = new PgJobAlertStore(pool);
     const reg = await call(app, 'POST', '/api/v1/auth/register', undefined, {
       email: 'alert-race@example.org',
+      dateOfBirth: '1990-05-17',
       fullName: 'Race Tester',
       password: 'long-job-alert-race-passphrase',
       role: 'candidate',
@@ -224,6 +226,7 @@ describe('Job-alert persistence and isolation', () => {
     const store = new PgJobAlertStore(pool);
     const reg = await call(app, 'POST', '/api/v1/auth/register', undefined, {
       email: 'alert-dedupe@example.org',
+      dateOfBirth: '1990-05-17',
       fullName: 'Dedupe Tester',
       password: 'long-job-alert-dedupe-passphrase',
       role: 'candidate',

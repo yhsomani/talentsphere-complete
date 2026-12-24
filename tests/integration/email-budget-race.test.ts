@@ -36,6 +36,7 @@ describe('Email send budgets under concurrency and failure (K-05)', () => {
       payload: {
         email: `race.${seq}.${Date.now()}@talentsphere.test`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: `Race Candidate ${seq}`,
         role: 'candidate',
       },

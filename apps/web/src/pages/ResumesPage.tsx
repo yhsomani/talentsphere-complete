@@ -4,6 +4,7 @@ import { ApiError, apiJson, errorMessage } from '../lib/api.js';
 import { ResumeFiles } from '../components/ResumeFiles.js';
 import {
   Button,
+  ConfirmDialog,
   Input,
   LoadError,
   Loading,
@@ -235,6 +236,9 @@ export const ResumesPage: React.FC = () => {
   const [created, setCreated] = useState<string | null>(null);
   const [editing, setEditing] = useState<Resume | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState<Resume | null>(null);
+  const [removing, setRemoving] = useState(false);
+  const [removeError, setRemoveError] = useState<string | null>(null);
   const [fieldError, setFieldError] = useState<{ field: string; message: string } | null>(null);
   const fieldMessage = (field: string) =>
     fieldError?.field === field ? fieldError.message : undefined;
@@ -261,6 +265,25 @@ export const ResumesPage: React.FC = () => {
     setForm((current) => ({ ...current, [key]: value }));
     setCreated(null);
     if (fieldError?.field === key) setFieldError(null);
+  };
+
+  const remove = async () => {
+    if (!deleting || removing) return;
+    setRemoving(true);
+    setRemoveError(null);
+    try {
+      // 404: it is gone already, deleted in another tab.
+      await apiJson(`/api/v1/resumes/${deleting.id}`, { method: 'DELETE' }).catch((err) => {
+        if (!(err instanceof ApiError && err.status === 404)) throw err;
+      });
+      setResumes((current) => (current ?? []).filter((r) => r.id !== deleting.id));
+      setSaved(`Deleted “${deleting.title}”.`);
+      setDeleting(null);
+    } catch (err) {
+      setRemoveError(errorMessage(err));
+    } finally {
+      setRemoving(false);
+    }
   };
 
   const sending = useRef(false);
@@ -314,17 +337,31 @@ export const ResumesPage: React.FC = () => {
               key={resume.id}
               className="row--tight"
               side={
-                <Button
-                  size="sm"
-                  aria-label={`Edit ${resume.title}`}
-                  onClick={() => {
-                    setSaved(null);
-                    setCreated(null);
-                    setEditing(resume);
-                  }}
-                >
-                  Edit
-                </Button>
+                <div className="cluster">
+                  <Button
+                    size="sm"
+                    aria-label={`Edit ${resume.title}`}
+                    onClick={() => {
+                      setSaved(null);
+                      setCreated(null);
+                      setEditing(resume);
+                    }}
+                  >
+                    Edit
+                  </Button>
+                  <Button
+                    size="sm"
+                    aria-label={`Delete ${resume.title}`}
+                    onClick={() => {
+                      setSaved(null);
+                      setCreated(null);
+                      setRemoveError(null);
+                      setDeleting(resume);
+                    }}
+                  >
+                    Delete
+                  </Button>
+                </div>
               }
             >
               <h3>{resume.title}</h3>
@@ -381,6 +418,22 @@ export const ResumesPage: React.FC = () => {
       </Section>
 
       <ResumeFiles />
+
+      <ConfirmDialog
+        isOpen={deleting !== null}
+        title="Delete this resume?"
+        confirmLabel="Delete resume"
+        danger
+        busy={removing}
+        error={removeError}
+        onConfirm={() => void remove()}
+        onClose={() => setDeleting(null)}
+      >
+        <p>
+          “{deleting?.title}” and every copy exported from it will be deleted. Applications you
+          already sent do not change. This cannot be undone.
+        </p>
+      </ConfirmDialog>
     </Page>
   );
 };

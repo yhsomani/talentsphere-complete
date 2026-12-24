@@ -47,7 +47,7 @@ export async function registerAccount(
 ): Promise<TestAccount> {
   const email = `${unique(label)}@example.com`;
   const res = await request.post(`${API_BASE}/auth/register`, {
-    data: { email, password: PASSWORD, fullName, role },
+    data: { email, password: PASSWORD, dateOfBirth: '1990-05-17', fullName, role },
   });
   expect(res.status(), `register ${label}`).toBe(201);
   const body = await res.json();

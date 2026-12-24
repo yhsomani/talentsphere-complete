@@ -29,6 +29,7 @@ describe('Integration: Product Analytics & KPI Rollups (F-19, F-31, BR-27)', () 
       payload: {
         email: `cand.telemetry.${Date.now()}@example.com`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Robin TelemetryTester',
         role: 'candidate',
       },

@@ -29,6 +29,7 @@ test.describe('E2E: Verified Work History Network & References (F-162, F-94, F-8
       data: {
         email: `cand.e2e.wh.${ts}@talentsphere.test`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'E2E Alex Mercer',
         role: 'candidate',
       },
@@ -43,6 +44,7 @@ test.describe('E2E: Verified Work History Network & References (F-162, F-94, F-8
       data: {
         email: `ref.e2e.wh.${ts}@talentsphere.test`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'E2E Sarah Connor',
         role: 'candidate',
       },
@@ -57,6 +59,7 @@ test.describe('E2E: Verified Work History Network & References (F-162, F-94, F-8
       data: {
         email: `recruiter.e2e.wh.${ts}@talentsphere.test`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'E2E Headhunter Recruiter',
         role: 'recruiter',
       },

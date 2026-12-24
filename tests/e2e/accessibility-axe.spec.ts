@@ -89,6 +89,7 @@ test.describe('signed in', () => {
       data: {
         email: `e2e.axe.${Date.now()}.${Math.random().toString(36).slice(2, 8)}@example.com`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Axe Probe',
         role: 'candidate',
       },

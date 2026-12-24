@@ -60,6 +60,7 @@ async function mintSession(page: Page, request: APIRequestContext, label: string
     data: {
       email: `mut.${label}.${Date.now()}.${Math.random().toString(36).slice(2, 8)}@example.com`,
       password: 'Password123!Secure',
+      dateOfBirth: '1990-05-17',
       fullName: 'Mutation Probe',
       role: 'candidate',
     },

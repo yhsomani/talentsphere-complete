@@ -26,6 +26,7 @@ describe('Authentication & Profile Domain Integration (F-01, F-12)', () => {
         payload: {
           email: 'alice.candidate@talentsphere.test',
           password: 'Password123!',
+          dateOfBirth: '1990-05-17',
           fullName: 'Alice Candidate',
           role: 'candidate',
         },
@@ -47,6 +48,7 @@ describe('Authentication & Profile Domain Integration (F-01, F-12)', () => {
         payload: {
           email: 'alice.candidate@talentsphere.test',
           password: 'Password123!',
+          dateOfBirth: '1990-05-17',
           fullName: 'Duplicate Alice',
           role: 'candidate',
         },
@@ -119,6 +121,7 @@ describe('Authentication & Profile Domain Integration (F-01, F-12)', () => {
         payload: {
           email: 'bob.recruiter@talentsphere.test',
           password: 'RecruiterPassword123!',
+          dateOfBirth: '1990-05-17',
           fullName: 'Bob Recruiter',
           role: 'recruiter',
         },

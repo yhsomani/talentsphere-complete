@@ -218,6 +218,22 @@ export function hiringTeamApplicationUpdate(
 }
 
 /**
+ * What an applicant with an open application is told when the job closes
+ * (GAP-306). It holds whoever closed it: the hiring team, a moderator, or the
+ * deletion of the last account that ran the company. So it promises no answer
+ * and gives no reason.
+ */
+export function jobClosedUpdate(
+  jobTitle: string,
+  companyName: string
+): { title: string; body: string } {
+  return {
+    title: `${jobTitle}: closed`,
+    body: `${jobTitle} at ${companyName} no longer takes new applications. Yours is still open, and you can still withdraw it.`,
+  };
+}
+
+/**
  * What a candidate is told when the hiring team moves their application.
  * Null for states the candidate caused (withdrawn) or that need no message.
  * Deliberately says nothing the candidate cannot already see on their

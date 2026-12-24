@@ -29,7 +29,13 @@ describe('Reputation visibility (BR-167, audit F-01)', () => {
       const res = await app.inject({
         method: 'POST',
         url: '/api/v1/auth/register',
-        payload: { email, password: 'Password123!Secure', fullName, role },
+        payload: {
+          email,
+          password: 'Password123!Secure',
+          dateOfBirth: '1990-05-17',
+          fullName,
+          role,
+        },
       });
       expect(res.statusCode).toBe(201);
       return JSON.parse(res.body) as { token: string; user: { id: string } };

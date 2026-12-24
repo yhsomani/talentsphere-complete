@@ -137,6 +137,8 @@ export const RegisterInputSchema = z.object({
     .max(256, 'Password must be at most 256 characters'),
   fullName: fullName(),
   role: z.enum(['candidate', 'recruiter']).default('candidate'),
+  /** Read once, to check the minimum age (BR-272). It is not stored or logged. */
+  dateOfBirth: calendarDate('dateOfBirth'),
 });
 
 export type RegisterInput = z.infer<typeof RegisterInputSchema>;
@@ -933,7 +935,7 @@ export const ClearSearchHistoryInputSchema = z.object({
 export type ClearSearchHistoryInput = z.infer<typeof ClearSearchHistoryInputSchema>;
 
 /**
- * Trust, Safety & Moderation Contracts (F-24, BR-34, BR-068, BR-125, BR-154, WIT-008, WIT-013)
+ * Trust, Safety & Moderation Contracts (F-24, BR-34, BR-068, BR-125, BR-269, WIT-008, WIT-013)
  */
 export const ScanContentInputSchema = z.object({
   text: z.string().min(1).max(10000),
@@ -1038,6 +1040,12 @@ export const SaveApplicationDraftInputSchema = z.object({
   // with 409 CONFLICT if another writer advanced the draft since this version.
   // Omitting it preserves the original last-write-wins behavior.
   expectedVersion: z.number().int().positive().optional(),
+  // Which edit this is (GAP-267): `writer` names one open page and `number` counts
+  // its edits. A save with a lower number than one already stored is refused with
+  // 409, because requests can arrive in another order than they were sent.
+  revision: z
+    .object({ writer: z.string().min(8).max(64), number: z.number().int().positive() })
+    .optional(),
 });
 
 export type SaveApplicationDraftInput = z.infer<typeof SaveApplicationDraftInputSchema>;

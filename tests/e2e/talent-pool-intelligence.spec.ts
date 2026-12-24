@@ -18,6 +18,7 @@ test.describe('E2E: Talent Pool Intelligence & Analytics (F-158, F-92, BR-200, B
       data: {
         email: `recruiter.e2e.${ts}@talentpool.test`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'E2E Talent Pool Lead Recruiter',
         role: 'recruiter',
       },
@@ -44,6 +45,7 @@ test.describe('E2E: Talent Pool Intelligence & Analytics (F-158, F-92, BR-200, B
       data: {
         email: `candidate.e2e.${ts}@talentpool.test`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'E2E Candidate One',
         role: 'candidate',
       },

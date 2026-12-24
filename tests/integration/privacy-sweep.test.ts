@@ -1,13 +1,17 @@
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import { buildApp } from '../../apps/api/src/server.js';
+import { MemoryCoreStore } from '../../apps/api/src/storage/core-store.js';
+import { createSessionToken } from '../../packages/domain/src/index.js';
 
 // ADR-044: the scheduled privacy sweep carries out an erasure request once its
 // 14-day cancel window has ended (ADR-024), and purges records past retention
 // (GAP-026). The interval is off in tests; the sweep functions are called directly.
 type SweepApp = FastifyInstance & {
   runDueErasures(nowIso?: string): Promise<number>;
-  runRetentionPurge(nowIso?: string): Promise<{ resetTokens: number; imports: number }>;
+  runRetentionPurge(
+    nowIso?: string
+  ): Promise<{ resetTokens: number; imports: number; reportTexts: number }>;
 };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -34,7 +38,13 @@ describe('Privacy sweep (ADR-044)', () => {
     const res = await app.inject({
       method: 'POST',
       url: '/api/v1/auth/register',
-      payload: { email, password: PASSWORD, fullName: 'Sweep Person', role: 'candidate' },
+      payload: {
+        email,
+        password: PASSWORD,
+        dateOfBirth: '1990-05-17',
+        fullName: 'Sweep Person',
+        role: 'candidate',
+      },
     });
     expect(res.statusCode).toBe(201);
     return JSON.parse(res.body).token as string;
@@ -97,5 +107,121 @@ describe('Privacy sweep (ADR-044)', () => {
 
     expect((await app.runRetentionPurge(new Date().toISOString())).resetTokens).toBe(0);
     expect((await app.runRetentionPurge(inDays(2))).resetTokens).toBeGreaterThanOrEqual(1);
+  });
+
+  // GAP-233, BR-273.
+  it('clears what an erased person wrote in a report once the case and the appeal time are over', async () => {
+    const moderator = createSessionToken(crypto.randomUUID(), 'moderator@example.com', [
+      'moderator',
+    ]);
+    const send = async (method: 'GET' | 'POST', url: string, token: string, payload?: object) => {
+      const res = await app.inject({
+        method,
+        url: `/api/v1${url}`,
+        headers: { authorization: `Bearer ${token}` },
+        ...(payload ? { payload } : {}),
+      });
+      expect(res.statusCode, res.body).toBeLessThan(300);
+      return res.json();
+    };
+    const target = await register('sweep.target@example.com');
+    const targetId = (await send('GET', '/auth/session', target)).user.id;
+    const file = async (email: string) => {
+      const token = await register(email);
+      const { report } = await send('POST', '/moderation/reports', token, {
+        targetType: 'user',
+        targetId,
+        reason: 'harassment',
+        details: `Written by ${email}`,
+      });
+      return { token, id: report.id as string };
+    };
+    const details = async (id: string) =>
+      (await send('GET', `/moderation/reports/${id}`, moderator)).report.details;
+    const leaver = await file('sweep.leaver@example.com');
+    const stayer = await file('sweep.stayer@example.com');
+    const open = await file('sweep.open@example.com');
+    for (const { id } of [leaver, stayer]) {
+      await send('POST', `/moderation/reports/${id}/resolve`, moderator, {
+        action: 'warning',
+        resolutionNotes: 'A first warning.',
+      });
+    }
+    for (const { token } of [leaver, open]) {
+      await send('POST', '/settings/erasure/execute', token, { currentPassword: PASSWORD });
+    }
+
+    expect((await app.runRetentionPurge(inDays(13))).reportTexts, 'can still be appealed').toBe(0);
+    const { appeal } = await send('POST', `/moderation/reports/${leaver.id}/appeal`, target, {
+      reason: 'I did not write that.',
+    });
+    expect((await app.runRetentionPurge(inDays(15))).reportTexts, 'an appeal waits').toBe(0);
+    const reviewer = createSessionToken(crypto.randomUUID(), 'reviewer@example.com', ['moderator']);
+    await send('POST', `/moderation/appeals/${appeal.id}/review`, reviewer, {
+      decision: 'denied',
+      decisionNotes: 'The decision stands.',
+    });
+
+    expect((await app.runRetentionPurge(inDays(15))).reportTexts).toBe(1);
+    expect(await details(leaver.id)).toBeUndefined();
+    expect(await details(stayer.id), 'an account that exists').toContain('sweep.stayer');
+    expect(await details(open.id), 'a case nobody decided').toContain('sweep.open');
+  });
+
+  it('does not undo an appeal that is decided while the sweep stores another report', async () => {
+    const people = await Promise.all(
+      ['first', 'second', 'accused'].map((who) => register(`sweep.race.${who}@example.com`))
+    );
+    const [first, second, accused] = people as [string, string, string];
+    const send = async (method: 'GET' | 'POST', url: string, token: string, payload?: object) => {
+      const res = await app.inject({
+        method,
+        url: `/api/v1${url}`,
+        headers: { authorization: `Bearer ${token}` },
+        ...(payload ? { payload } : {}),
+      });
+      expect(res.statusCode, res.body).toBeLessThan(300);
+      return res.json();
+    };
+    const staff = () =>
+      createSessionToken(crypto.randomUUID(), 'race-moderator@example.com', ['moderator']);
+    const moderator = staff();
+    const targetId = (await send('GET', '/auth/session', accused)).user.id;
+    const reports: string[] = [];
+    for (const token of [first, second]) {
+      const { report } = await send('POST', '/moderation/reports', token, {
+        targetType: 'user',
+        targetId,
+        reason: 'spam',
+        details: 'Many messages.',
+      });
+      reports.push(report.id);
+      await send('POST', `/moderation/reports/${report.id}/resolve`, moderator, {
+        action: 'warning',
+        resolutionNotes: 'A first warning.',
+      });
+      await send('POST', '/settings/erasure/execute', token, { currentPassword: PASSWORD });
+    }
+    const { appeal } = await send('POST', `/moderation/reports/${reports[1]}/appeal`, accused, {
+      reason: 'I did not write that.',
+    });
+
+    // The first store of the sweep waits until the appeal is decided.
+    const commit = MemoryCoreStore.prototype.commit;
+    const slow = vi.spyOn(MemoryCoreStore.prototype, 'commit');
+    slow.mockImplementationOnce(async function (this: MemoryCoreStore, ...args) {
+      await send('POST', `/moderation/appeals/${appeal.id}/review`, staff(), {
+        decision: 'upheld',
+        decisionNotes: 'The warning was a mistake.',
+      });
+      return commit.apply(this, args);
+    });
+    try {
+      await app.runRetentionPurge(inDays(15));
+    } finally {
+      slow.mockRestore();
+    }
+    const { report } = await send('GET', `/moderation/reports/${reports[1]}`, moderator);
+    expect(report.status).toBe('dismissed');
   });
 });

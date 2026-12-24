@@ -17,6 +17,7 @@ const fillSignUp = async (
   await page.goto('/signup');
   await page.getByTestId('signup-name').fill(fields.name);
   await page.getByTestId('signup-email').fill(fields.email);
+  await page.getByTestId('signup-birth-date').fill('1990-05-17');
   await page.getByTestId('signup-password').fill(fields.password);
 };
 
@@ -40,6 +41,7 @@ test.describe('hostile input on sign-up', () => {
       data: {
         email: uniqueEmail('stored'),
         password: PASSWORD,
+        dateOfBirth: '1990-05-17',
         fullName: XSS_NAME,
         role: 'candidate',
       },

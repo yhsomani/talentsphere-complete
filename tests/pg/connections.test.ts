@@ -86,6 +86,7 @@ describe('Connection persistence', () => {
   const register = async (email: string) => {
     const res = await call(app, 'POST', '/api/v1/auth/register', undefined, {
       email,
+      dateOfBirth: '1990-05-17',
       fullName: email.split('@')[0],
       password,
       role: 'candidate',

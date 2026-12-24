@@ -17,6 +17,7 @@ describe('Route trust flags: review verification and resume ownership', () => {
       payload: {
         email: `${label}.${stamp}@example.com`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: `Trust ${label}`,
         role,
       },

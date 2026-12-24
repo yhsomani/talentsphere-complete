@@ -24,6 +24,7 @@ test.describe('E2E: Alumni Networks, Isolation, and Mentorship (F-125, F-12, F-0
       data: {
         email: `alice.alumni.${ts}@stanford.edu`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Alice Alum',
         role: 'candidate',
       },
@@ -38,6 +39,7 @@ test.describe('E2E: Alumni Networks, Isolation, and Mentorship (F-125, F-12, F-0
       data: {
         email: `bob.alumni.${ts}@stanford.edu`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Bob Alum',
         role: 'candidate',
       },
@@ -52,6 +54,7 @@ test.describe('E2E: Alumni Networks, Isolation, and Mentorship (F-125, F-12, F-0
       data: {
         email: `charlie.alumni.${ts}@mit.edu`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Charlie Alum',
         role: 'candidate',
       },

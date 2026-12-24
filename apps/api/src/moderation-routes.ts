@@ -9,6 +9,7 @@ import type { RateLimitOptions } from '@fastify/rate-limit';
 import {
   DomainError,
   accountStatusWithout,
+  assertActionHasEffect,
   assertMayDecideAppeal,
   assertModeratorAuthority,
   assertNotOwnModerationCase,
@@ -17,6 +18,8 @@ import {
   createModerationReport,
   isAccountSanction,
   isPlatformAdmin,
+  moderationAudit,
+  reopenAfterAppeal,
   resolveModerationReport,
   reviewModerationAppeal,
   scanContentForAbuse,
@@ -59,7 +62,8 @@ export interface ModerationRouteDeps {
     enqueuedAt?: string;
   }): Promise<void>;
   storage: Pick<Storage, 'moderation' | 'adminAudit'>;
-  auditLogs: { push(entry: unknown): void };
+  /** Tells the applicants of a job that closes (GAP-306). */
+  jobClosingNotices(from: Job, to: Job): CoreOp[];
   canInOrg(session: AuthPayload, orgId: string, action: OrgAction): boolean;
   /** Membership only, without the platform-admin pass of canInOrg. */
   memberMay(userId: string, orgId: string, action: OrgAction): boolean;
@@ -88,7 +92,7 @@ export function registerModerationRoutes(app: FastifyInstance, deps: ModerationR
     persist,
     dispatchJob,
     storage,
-    auditLogs,
+    jobClosingNotices,
     canInOrg,
     memberMay,
     accountAccess,
@@ -375,11 +379,20 @@ export function registerModerationRoutes(app: FastifyInstance, deps: ModerationR
       }
     };
 
-  /** In turn, and by somebody who is still an admin: two admins cannot block each other (GAP-332). */
-  const setAccountStatus = (req: FastifyRequest, user: StoredUser, status: SanctionedStatus) =>
+  /**
+   * An account's new status with the decision that caused it, in one transaction.
+   * In turn, and by somebody who is still an admin: two admins cannot block each
+   * other (GAP-332).
+   */
+  const setAccountStatus = (
+    req: FastifyRequest,
+    user: StoredUser,
+    status: SanctionedStatus,
+    decision: CoreOp[]
+  ) =>
     adminTurn('accounts', async () => {
       if (isPlatformAdmin(user.roles)) assertPlatformAdmin(extractUser(req).roles);
-      await persist({ kind: 'user', base: user, value: { ...user, status } });
+      await persist({ kind: 'user', base: user, value: { ...user, status } }, ...decision);
     });
 
   // 6. Transition report status (BR-34)
@@ -403,8 +416,16 @@ export function registerModerationRoutes(app: FastifyInstance, deps: ModerationR
           userId: session.userId,
           roles: session.roles,
         });
-        await storage.moderation.saveReport(updated);
-        moderationReportsById.set(id, updated);
+        await persist(
+          { kind: 'moderationReport', value: updated },
+          {
+            kind: 'adminAudit',
+            value: moderationAudit('status_changed', session.userId, id, {
+              fromStatus: report.status,
+              toStatus: updated.status,
+            }),
+          }
+        );
 
         return reply.status(200).send({ report: updated });
       }
@@ -451,6 +472,7 @@ export function registerModerationRoutes(app: FastifyInstance, deps: ModerationR
             );
           }
         }
+        assertActionHasEffect(report.targetType, input.action);
         // Nobody decides their own case (security audit SEC-06, Q1-04).
         assertNotOwnModerationCase(report, session.userId, isModerationSubject(report, session));
         // Suspending or banning a platform admin is a platform admin's decision,
@@ -464,6 +486,25 @@ export function registerModerationRoutes(app: FastifyInstance, deps: ModerationR
           throw new DomainError(
             'FORBIDDEN',
             'Only a platform admin can suspend or ban a platform admin.'
+          );
+        }
+
+        // Nothing to act on: say so instead of recording a decision without effect (GAP-298).
+        if (
+          (input.action === 'user_suspended' || input.action === 'user_banned') &&
+          !(reportedAccountId && usersById.has(reportedAccountId))
+        ) {
+          throw new DomainError('VALIDATION_FAILED', 'There is no account with this id.');
+        }
+        const reportedJob =
+          input.action === 'content_removed' ? jobsById.get(report.targetId) : undefined;
+        if (
+          input.action === 'content_removed' &&
+          (!reportedJob || ['closed', 'archived'].includes(reportedJob.status))
+        ) {
+          throw new DomainError(
+            'VALIDATION_FAILED',
+            reportedJob ? 'This job is already closed.' : 'There is no job with this id.'
           );
         }
 
@@ -489,13 +530,14 @@ export function registerModerationRoutes(app: FastifyInstance, deps: ModerationR
                 'Permanent account termination requires Platform Admin authority (BR-068).'
               );
             }
-            banProposals.propose(report.id, session);
-            auditLogs.push({
-              event: 'moderation.ban_proposed',
-              actorId: session.userId,
-              targetId: report.id,
-              timestamp: new Date().toISOString(),
+            // Recorded for good before it counts: a ban must show both admins (GAP-305).
+            await persist({
+              kind: 'adminAudit',
+              value: moderationAudit('ban_proposed', session.userId, report.id, {
+                accountId: report.targetId,
+              }),
             });
+            banProposals.propose(report.id, session);
             return reply.status(202).send({
               report,
               pendingApproval: true,
@@ -515,36 +557,45 @@ export function registerModerationRoutes(app: FastifyInstance, deps: ModerationR
           secondApproverRoles,
         });
 
-        // The account or the job first, the decision after it: if the first fails,
-        // the case is still open and can be decided again; the other way round it
-        // would say "suspended" about an active account and refuse a second try.
-        if (resolved.actionTaken === 'user_suspended' && reportedAccountId) {
-          const user = usersById.get(reportedAccountId);
-          if (user) {
-            const status = stricterStatus(
-              (user.status ?? 'active') as SanctionedStatus,
-              'suspended'
-            );
-            await setAccountStatus(req, user, status);
-          }
-        } else if (resolved.actionTaken === 'user_banned' && resolved.targetType === 'user') {
-          const user = usersById.get(resolved.targetId);
-          if (user) {
-            await setAccountStatus(req, user, 'deactivated');
-          }
-        } else if (resolved.actionTaken === 'content_removed' && resolved.targetType === 'job') {
-          const job = jobsById.get(resolved.targetId);
-          if (job && job.status !== 'closed' && job.status !== 'archived') {
-            await persist({
-              kind: 'job',
-              base: job,
-              value: { ...job, status: 'closed', updatedAt: new Date().toISOString() },
-            });
-          }
+        // The decision, what it changes and its audit row are stored together: a case
+        // never says "suspended" about an active account, and a failed step can be
+        // tried again.
+        const sanctioned =
+          isAccountSanction(resolved) && reportedAccountId
+            ? usersById.get(reportedAccountId)
+            : undefined;
+        const decision: CoreOp[] = [
+          { kind: 'moderationReport', value: resolved },
+          {
+            kind: 'adminAudit',
+            value: moderationAudit('decided', session.userId, id, {
+              action: resolved.actionTaken,
+              accountId: sanctioned?.id,
+              jobId: reportedJob?.id,
+              proposedBy: secondApproverId,
+            }),
+          },
+        ];
+        if (sanctioned) {
+          const status =
+            resolved.actionTaken === 'user_banned'
+              ? 'deactivated'
+              : stricterStatus((sanctioned.status ?? 'active') as SanctionedStatus, 'suspended');
+          await setAccountStatus(req, sanctioned, status, decision);
+        } else if (reportedJob) {
+          const closed: Job = {
+            ...reportedJob,
+            status: 'closed',
+            updatedAt: new Date().toISOString(),
+          };
+          await persist(
+            { kind: 'job', base: reportedJob, value: closed },
+            ...jobClosingNotices(reportedJob, closed),
+            ...decision
+          );
+        } else {
+          await persist(...decision);
         }
-
-        await storage.moderation.saveReport(resolved);
-        moderationReportsById.set(id, resolved);
         banProposals.clear(id);
 
         await dispatchJob({
@@ -562,7 +613,7 @@ export function registerModerationRoutes(app: FastifyInstance, deps: ModerationR
     )
   );
 
-  // 8. Submit an appeal against an adverse moderation action (WIT-013, BR-154)
+  // 8. Submit an appeal against an adverse moderation action (WIT-013, BR-269)
   app.post(
     '/api/v1/moderation/reports/:id/appeal',
     oneAtATime(
@@ -671,16 +722,45 @@ export function registerModerationRoutes(app: FastifyInstance, deps: ModerationR
           roles: session.roles,
         });
 
-        // If appeal is upheld, the report's penalty is reversed; the appeal and
-        // the report are stored together, then the Maps change (TS-03).
+        // If appeal is upheld, the report's penalty is reversed. The appeal, the
+        // report, what it restores and the audit row are stored together (TS-03).
         const original =
           reviewed.status === 'upheld' ? moderationReportsById.get(reviewed.reportId) : undefined;
-        const reversed: ModerationReport | undefined = original && {
-          ...original,
-          actionTaken: 'dismissed',
-          status: 'dismissed',
-          updatedAt: new Date().toISOString(),
-        };
+        const now = new Date().toISOString();
+        const ops: CoreOp[] = [
+          { kind: 'moderationAppeal', value: reviewed },
+          {
+            kind: 'adminAudit',
+            value: moderationAudit('appeal_decided', session.userId, reviewed.reportId, {
+              appealId: reviewed.id,
+              decision: reviewed.status,
+              // The report itself says "dismissed" from now on.
+              reversedAction: original?.actionTaken,
+              decidedBy: original?.resolvedBy,
+            }),
+          },
+        ];
+        if (original) {
+          ops.push({
+            kind: 'moderationReport',
+            value: { ...original, actionTaken: 'dismissed', status: 'dismissed', updatedAt: now },
+          });
+        }
+        // A job that this decision closed goes back to the hiring team, paused
+        // (GAP-298). Another decision that closed it, from before a closed job was
+        // refused, still counts.
+        const job =
+          original?.actionTaken === 'content_removed' ? jobsById.get(original.targetId) : undefined;
+        const closedByAnother = Array.from(moderationReportsById.values()).some(
+          (r) =>
+            r.id !== original?.id &&
+            r.targetId === job?.id &&
+            r.status === 'resolved' &&
+            r.actionTaken === 'content_removed'
+        );
+        if (job?.status === 'closed' && !closedByAnother) {
+          ops.push({ kind: 'job', base: job, value: reopenAfterAppeal(job, now) });
+        }
         // Only the decision under appeal is undone (GAP-296): a warning changed no
         // account, and another suspension or ban stays. Read before anything is saved.
         const accountId = original && isAccountSanction(original) && accountReported(original);
@@ -689,16 +769,10 @@ export function registerModerationRoutes(app: FastifyInstance, deps: ModerationR
         const restoredStatus = accountId
           ? await statusWithoutDecision(accountId, original)
           : undefined;
-        // The account first, for the same reason as when a report is decided.
         if (restoredStatus && user && user.passwordHash !== ERASED_CREDENTIAL) {
-          await persist({ kind: 'user', base: user, value: { ...user, status: restoredStatus } });
+          ops.push({ kind: 'user', base: user, value: { ...user, status: restoredStatus } });
         }
-        await storage.moderation.saveAppealReview(reviewed, reversed);
-        moderationAppealsById.set(id, reviewed);
-
-        if (reversed) {
-          moderationReportsById.set(reversed.id, reversed);
-        }
+        await persist(...ops);
 
         await dispatchJob({
           type: 'moderation.appeal_reviewed',

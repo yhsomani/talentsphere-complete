@@ -129,7 +129,8 @@ export function registerPortfolioRoutes(app: FastifyInstance, deps: PortfolioRou
           hasHiringMembership: hasHiringMembership(viewerUserId),
         })
       ) {
-        throw new DomainError('FORBIDDEN', 'Access denied to portfolio project.');
+        // The same answer as for an unknown id (GAP-264).
+        throw new DomainError('NOT_FOUND', `Portfolio project with ID "${id}" not found.`);
       }
 
       return reply.status(200).send({ project });
@@ -148,7 +149,8 @@ export function registerPortfolioRoutes(app: FastifyInstance, deps: PortfolioRou
       }
 
       if (project.userId !== session.userId) {
-        throw new DomainError('FORBIDDEN', 'Access denied to portfolio project.');
+        // The same answer as for an unknown id (GAP-264).
+        throw new DomainError('NOT_FOUND', `Portfolio project with ID "${id}" not found.`);
       }
 
       const input = UpdatePortfolioProjectInputSchema.parse(req.body || {});
@@ -206,7 +208,8 @@ export function registerPortfolioRoutes(app: FastifyInstance, deps: PortfolioRou
       }
 
       if (project.userId !== session.userId) {
-        throw new DomainError('FORBIDDEN', 'Access denied to portfolio project.');
+        // The same answer as for an unknown id (GAP-264).
+        throw new DomainError('NOT_FOUND', `Portfolio project with ID "${id}" not found.`);
       }
 
       await guard.run(`portfolio:${id}`, async () => {

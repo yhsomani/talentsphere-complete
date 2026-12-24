@@ -8,6 +8,7 @@ test('a handle can hold a hyphen, and a name without Latin letters says what is 
   await page.goto('/signup?role=recruiter');
   await page.getByTestId('signup-name').fill('Asha Handle');
   await page.getByTestId('signup-email').fill(`handle.${run}@example.com`);
+  await page.getByTestId('signup-birth-date').fill('1990-05-17');
   await page.getByTestId('signup-password').fill('correct horse battery');
   await page.getByTestId('signup-submit').click();
   await page.waitForURL('**/hiring');

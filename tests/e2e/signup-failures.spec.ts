@@ -16,6 +16,7 @@ const SERVER = 'TalentSphere had a problem on its side. Try again in a moment.';
 async function fill(page: Page) {
   await page.getByTestId('signup-name').fill('Sam Example');
   await page.getByTestId('signup-email').fill('sam@example.test');
+  await page.getByTestId('signup-birth-date').fill('1990-05-17');
   await page.getByTestId('signup-password').fill('a long enough password');
 }
 
@@ -95,5 +96,24 @@ test.describe('SIGNUP: failure messages are truthful and a submit is sent once',
       json(503, { error: { code: 'UNAVAILABLE', message: 'Down for a moment.' } })
     );
     await expect(page.getByTestId('signup-error')).toHaveText('Down for a moment.');
+  });
+
+  test('asks for a date of birth and refuses somebody under 16 beside the field (GAP-315)', async ({
+    page,
+  }) => {
+    await page.goto('/signup');
+    await fill(page);
+    const birthDate = page.getByLabel('Date of birth');
+    await birthDate.fill('');
+    await page.getByTestId('signup-submit').click();
+    await expect(page.getByText('Enter your full date of birth.')).toBeVisible();
+    await expect(birthDate).toBeFocused();
+
+    await birthDate.fill(`${new Date().getFullYear() - 12}-01-01`);
+    await page.getByTestId('signup-submit').click();
+    await expect(page.getByText('You must be 16 or older to use TalentSphere.')).toBeVisible();
+    await expect(birthDate).toHaveAttribute('aria-invalid', 'true');
+    await expect(birthDate).toBeFocused();
+    await expect(page).toHaveURL(/\/signup$/);
   });
 });

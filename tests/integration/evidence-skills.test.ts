@@ -28,6 +28,7 @@ describe('Evidence Graph & Skills Taxonomy Integration Suite (F-96, F-84)', () =
       payload: {
         email: 'candidate-evidence@example.com',
         password: 'Password123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Evidence Builder',
         role: 'candidate',
       },
@@ -44,6 +45,7 @@ describe('Evidence Graph & Skills Taxonomy Integration Suite (F-96, F-84)', () =
       payload: {
         email: 'peer-verifier@example.com',
         password: 'Password123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Peer Reviewer',
         role: 'candidate',
       },
@@ -294,6 +296,7 @@ describe('Evidence Graph & Skills Taxonomy Integration Suite (F-96, F-84)', () =
           payload: {
             email: 'address-holder@example.com',
             password: 'Password123!',
+            dateOfBirth: '1990-05-17',
             fullName: 'Address Holder',
             role: 'candidate',
           },
@@ -400,6 +403,7 @@ describe('Evidence Graph & Skills Taxonomy Integration Suite (F-96, F-84)', () =
       payload: {
         email: 'evidence-stranger@example.com',
         password: 'Password123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Unrelated Account',
         role: 'candidate',
       },

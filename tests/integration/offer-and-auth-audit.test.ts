@@ -22,7 +22,13 @@ describe('Offer response and durable account-security audit (GAP-050, GAP-005)',
     const res = await app.inject({
       method: 'POST',
       url: '/api/v1/auth/register',
-      payload: { email, password: 'Password123!Secure', fullName: `User ${role}`, role },
+      payload: {
+        email,
+        password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
+        fullName: `User ${role}`,
+        role,
+      },
     });
     expect(res.statusCode).toBe(201);
     return JSON.parse(res.body);
@@ -110,7 +116,7 @@ describe('Offer response and durable account-security audit (GAP-050, GAP-005)',
 
   it('refuses an offer answer from anyone but the candidate', async () => {
     const id = await offeredApplication('offer-stranger', candidateToken);
-    expect((await transition(id, otherCandidateToken, 'hired')).statusCode).toBe(403);
+    expect((await transition(id, otherCandidateToken, 'hired')).statusCode).toBe(404);
   });
 
   it('gives the candidate no other new move: no hire before an offer, no reject', async () => {

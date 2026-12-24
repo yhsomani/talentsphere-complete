@@ -24,6 +24,7 @@ describe('Account Settings, Privacy Control & GDPR Erasure Integration (F-15, §
       payload: {
         email: 'maya.privacy@example.com',
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Maya Privacy Candidate',
         role: 'candidate',
       },
@@ -319,6 +320,7 @@ describe('Account Settings, Privacy Control & GDPR Erasure Integration (F-15, §
       payload: {
         email: 'erasure.guess@example.com',
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Guess Target',
         role: 'candidate',
       },

@@ -258,10 +258,15 @@ export const JobDetailPage: React.FC = () => {
 
   // One save at a time; edits made meanwhile are sent when it finishes. Leaving
   // the page (keepalive) skips that wait: the browser may cancel the later
-  // retry, so the newest edit goes out at once and the API keeps the latest
-  // write when it overlaps the save already in flight.
+  // retry, so the newest edit goes out at once and the API keeps the edit with
+  // the highest number when it overlaps the save already in flight.
   const draftSaving = useRef(false);
-  const draftPending = useRef<{ jobId: string; body: string } | null>(null);
+  const draftPending = useRef<{ jobId: string; number: number; body: string } | null>(null);
+  // Every edit has a number, so that the API can refuse one that arrives after a
+  // newer one (GAP-267).
+  const draftWriter = useRef(crypto.randomUUID());
+  const editNumber = useRef(0);
+  const newestSent = useRef(0);
   // Whose draft this is. When somebody else signs in, this page is closed, which
   // would send the last edit with their cookie (GAP-324).
   const draftOwner = useRef(session.account);
@@ -270,16 +275,25 @@ export const JobDetailPage: React.FC = () => {
   const offeredEvidence = evidence.filter(
     (item) => !cannotAttach(item) || attached.includes(item.id) || takenOut.includes(item.id)
   );
-  const draftBody = () => ({
-    jobId: id,
-    body: JSON.stringify({ coverLetter, attachedEvidenceIds: attached }),
-  });
+  const draftBody = () => {
+    const number = ++editNumber.current;
+    return {
+      jobId: id,
+      number,
+      body: JSON.stringify({
+        coverLetter,
+        attachedEvidenceIds: attached,
+        revision: { writer: draftWriter.current, number },
+      }),
+    };
+  };
   const sendDraft = (keepalive = false) => {
     const next = draftPending.current;
     if (signedInAccount() !== draftOwner.current) return;
     if (!next || (draftSaving.current && !keepalive) || inFlight.current) return;
     draftPending.current = null;
     draftSaving.current = true;
+    newestSent.current = next.number;
     let failed = false;
     apiJson(`/api/v1/jobs/${encodeURIComponent(next.jobId)}/draft`, {
       method: 'PUT',
@@ -288,6 +302,8 @@ export const JobDetailPage: React.FC = () => {
     })
       .then(() => currentJobId.current === next.jobId && setDraftStatus('saved'))
       .catch(() => {
+        // A newer edit is on its way or saved: this one has nothing left to keep.
+        if (next.number < newestSent.current) return;
         // Keep the edit for the next save, or for when the person leaves the page.
         failed = draftPending.current === null;
         draftPending.current ??= next;

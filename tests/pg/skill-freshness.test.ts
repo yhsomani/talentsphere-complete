@@ -93,6 +93,7 @@ describe('Skill freshness persistence', () => {
       const res = await call(app, 'POST', '/api/v1/auth/register', undefined, {
         email: `${who}@skills-pg.example`,
         password,
+        dateOfBirth: '1990-05-17',
         fullName: `Skills ${who}`,
         role: 'candidate',
       });
@@ -154,6 +155,7 @@ describe('Skill freshness persistence', () => {
     const reg = await call(app, 'POST', '/api/v1/auth/register', undefined, {
       email: 'graph-admin@skills-pg.example',
       password,
+      dateOfBirth: '1990-05-17',
       fullName: 'Graph Admin',
       role: 'candidate',
     });

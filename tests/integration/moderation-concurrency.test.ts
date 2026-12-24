@@ -33,6 +33,7 @@ const register = async () => {
   const { body } = await call('POST', '/auth/register', '', {
     email: `race${++nextAccount}@example.test`,
     password: 'Password123!Secure',
+    dateOfBirth: '1990-05-17',
     fullName: `Person ${nextAccount}`,
     role: 'candidate',
   });
@@ -65,7 +66,7 @@ beforeAll(async () => {
   // As slow as a database.
   const slow = () => new Promise<void>((done) => setTimeout(done, 20));
   vi.spyOn(MemoryCoreStore.prototype, 'commit').mockImplementation(slow);
-  for (const method of ['saveReport', 'saveAppeal', 'saveAppealReview'] as const) {
+  for (const method of ['saveReport', 'saveAppeal'] as const) {
     vi.spyOn(MemoryModerationStore.prototype, method).mockImplementation(slow);
   }
 });
@@ -116,7 +117,7 @@ it('two appeals and two reviews at once: one of each is taken', async () => {
 it('a refused or failed step does not keep the case locked', async () => {
   const person = await register();
   const reportId = await reportAbout(person.id);
-  vi.spyOn(MemoryModerationStore.prototype, 'saveReport').mockRejectedValueOnce(new Error('down'));
+  vi.spyOn(MemoryCoreStore.prototype, 'commit').mockRejectedValueOnce(new Error('down'));
   expect((await resolve(reportId, moderatorA, 'dismissed')).status).toBe(500);
   expect((await resolve(reportId, moderatorA, 'dismissed')).status).toBe(200);
 });

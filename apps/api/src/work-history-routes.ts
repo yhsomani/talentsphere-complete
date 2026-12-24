@@ -282,7 +282,8 @@ export function registerWorkHistoryRoutes(app: FastifyInstance, deps: WorkHistor
       }
 
       if (workHistory.candidateId !== session.userId && !isPlatformAdmin(session.roles)) {
-        throw new DomainError('FORBIDDEN', 'Access denied to verify this work history record.');
+        // The same answer as for an unknown id (GAP-291).
+        throw new DomainError('NOT_FOUND', `Work history record "${id}" not found.`);
       }
 
       // Only a domain the employer's organization claims can attest (Q1-02).
@@ -445,7 +446,8 @@ export function registerWorkHistoryRoutes(app: FastifyInstance, deps: WorkHistor
         }
 
         if (workHistory.candidateId !== session.userId && !isPlatformAdmin(session.roles)) {
-          throw new DomainError('FORBIDDEN', 'Access denied to request reference for this record.');
+          // The same answer as for an unknown id (GAP-291).
+          throw new DomainError('NOT_FOUND', `Work history record "${id}" not found.`);
         }
 
         if (
@@ -829,7 +831,8 @@ export function registerWorkHistoryRoutes(app: FastifyInstance, deps: WorkHistor
         throw new DomainError('NOT_FOUND', `Work history record "${id}" not found.`);
       }
       if (history.candidateId !== session.userId) {
-        throw new DomainError('FORBIDDEN', 'Only the person this role belongs to can remove it.');
+        // The same answer as for an unknown id (GAP-291).
+        throw new DomainError('NOT_FOUND', `Work history record "${id}" not found.`);
       }
       const references = employmentReferencesByHistoryId.get(id) || [];
       await persist({ kind: 'workHistoryDelete', id });

@@ -65,6 +65,7 @@ describe('Malformed input never causes a server error (GAP-045)', () => {
       payload: {
         email: `${role}-malformed-input-${users}@example.com`,
         password: 'Password123!',
+        dateOfBirth: '1990-05-17',
         fullName: `Malformed ${role} ${users}`,
         role,
       },

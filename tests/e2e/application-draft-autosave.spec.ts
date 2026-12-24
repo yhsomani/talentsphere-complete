@@ -104,3 +104,41 @@ test('names evidence that can no longer be sent, and offers it only to remove it
   await page.getByTestId(`apply-btn-${jobId}`).click();
   await expect(page.getByTestId('apply-done')).toBeVisible();
 });
+
+// GAP-267: the save that goes out as the page closes does not wait for the one
+// before it. When the older one arrives last, the newer text has to stay.
+test('keeps the last edit when an older save arrives after it', async ({ page, request }) => {
+  const { jobId } = await publishJob(request, {});
+  const candidate = await registerAccount(request, 'draft-order');
+  await useSession(page, candidate);
+  await page.goto(`/jobs/${jobId}`);
+  const headers = { authorization: `Bearer ${candidate.token}` };
+
+  // The first save is held on its way and arrives after the second.
+  let held: { body: string; deliver: (status: number) => void } | undefined;
+  await page.route(`**/api/v1/jobs/${jobId}/draft`, async (route) => {
+    if (route.request().method() !== 'PUT' || held) return route.continue();
+    const body = route.request().postData()!;
+    await new Promise<number>((deliver) => (held = { body, deliver })).catch(() => 0);
+    await route.abort().catch(() => undefined);
+  });
+  const note = page.getByTestId('apply-cover-letter');
+  await note.fill('The older text.');
+  await expect.poll(() => held?.body).toContain('The older text.');
+  await note.fill('The older text, and the last words.');
+  await page.getByTestId('nav-jobs').first().click();
+  await expect(page).toHaveURL(/\/jobs$/);
+  const stored = async () => {
+    const res = await request.get(`${API_BASE}/jobs/${jobId}/draft`, { headers });
+    return res.ok() ? (await res.json()).draft.coverLetter : null;
+  };
+  await expect.poll(stored).toBe('The older text, and the last words.');
+
+  const late = await request.put(`${API_BASE}/jobs/${jobId}/draft`, {
+    headers: { ...headers, 'content-type': 'application/json' },
+    data: held!.body,
+  });
+  expect(late.status()).toBe(409);
+  held!.deliver(0);
+  expect(await stored()).toBe('The older text, and the last words.');
+});

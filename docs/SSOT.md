@@ -557,7 +557,7 @@ This section holds 46 feature contracts: the full, long-term behaviour of the la
 
 #### F-01 Authentication & Session
 
-> v6.1 amendment: see Appendix E, items V61-05 (roles), V61-07 (erasure clocks), V61-08 (email provider), V61-11 and V61-18 (state names), V61-13 (session model), V61-14 (Supabase as one candidate host) and V61-24 (age gate)
+> v6.1 amendment: see Appendix E, items V61-05 (roles), V61-07 (erasure clocks), V61-08 (email provider), V61-11 and V61-18 (state names), V61-13 (session model), V61-14 (Supabase as one candidate host) and V61-24 (age gate; decided 2026-12-24 in [ADR-054](engineering/DECISIONS.md#adr-054--owner-decisions-before-launch-age-kept-records-database-and-alerts): 16, checked from a date of birth that is not kept, BR-272)
 
 | Attribute | Value |
 | --- | --- |
@@ -1722,7 +1722,7 @@ stateDiagram-v2
 7. **Privacy-Preserving** — Never expose individual signals without consent.
 8. **Derived Scores** — Overall reputation + per-domain breakdown.
 
-**Business Rules:** BR-247..BR-254 (stale references, §10.13: the register ends at BR-248, and BR-247 and BR-248 are alumni-network rules)
+**Business Rules:** BR-247..BR-254 (stale references, §10.13: no rule has the numbers BR-249 to BR-268, and BR-247 and BR-248 are alumni-network rules)
 
 **Data Dependencies:** `reputation_scores`, `reputation_signals`, `reputation_history`, `reputation_config`
 
@@ -1759,7 +1759,7 @@ stateDiagram-v2
 9. **Recommendation Types:** Jobs, courses, people, mentors, articles, communities, events, projects.
 10. **Reasons Exposed:** Every recommendation displays contributing factors.
 
-**Business Rules:** BR-255..BR-262 (stale references, §10.13: the register ends at BR-248)
+**Business Rules:** BR-255..BR-262 (stale references, §10.13: no rule has the numbers BR-249 to BR-268)
 
 **Data Dependencies:** `recommendation_signals`, `user_preferences`, `recommendation_history`
 
@@ -1829,7 +1829,7 @@ _(Due to length, Priority 8–3 feature specifications follow the same template 
 
 **Core Behavior:** Unified index (people, jobs, courses, companies, projects, discussions, articles, events), multi-faceted filtering (skills, roles, locations, levels, reputations), ranking (relevance + recency + engagement + quality), personalization (based on user history), autocomplete & spell correction, search analytics, RLS scoping, search maturity roadmap (Postgres FTS → hybrid → dedicated engine).
 
-**Business Rules:** BR-263..BR-268 (stale references, §10.13: the register ends at BR-248)
+**Business Rules:** BR-263..BR-268 (stale references, §10.13: no rule has the numbers BR-249 to BR-268)
 
 **Data:** `search_index` (derived)
 
@@ -2079,7 +2079,7 @@ This chapter holds the workflows, their integrity traces and the rules that hold
 | §10.9 Index of 45 state machines | History copy |
 | §10.10 Job and Application diagrams | [BUSINESS_RULE_REGISTRY](registries/BUSINESS_RULE_REGISTRY.md#state-machines-of-the-first-release), as the code has them |
 | §10.10 Certification attempt, interview assessment, course order, contest | Git. None has a release decision |
-| §10.12 to §10.40 Rules BR-001 to BR-248 and MIG-01 to MIG-08 | [BUSINESS_RULE_REGISTRY](registries/BUSINESS_RULE_REGISTRY.md) |
+| §10.12 to §10.40 Rules BR-001 to BR-248 and MIG-01 to MIG-08 (later rules: BR-269 on) | [BUSINESS_RULE_REGISTRY](registries/BUSINESS_RULE_REGISTRY.md) |
 
 The workflows and traces below are intent. They say how a complete product would behave, not what the first release does.
 
@@ -2891,10 +2891,11 @@ Some code, tests and applied migrations cite numbers from an older edition. Migr
 
 **Decided since this table was written (checked 2026-12-22).** The table is kept as the dated record; these rows are no longer waiting for the owner. Each decision is in [`DECISIONS.md`](engineering/DECISIONS.md).
 
-- Item 5, the cancel window and executor only: ADR-024 and ADR-044. Whether a suspended account may erase itself, billing retention and third-party records are not covered.
+- Item 5, the cancel window and executor only: ADR-024 and ADR-044. Whether a suspended account may erase itself, billing retention and third-party records are not covered there; [ADR-054](engineering/DECISIONS.md#adr-054--owner-decisions-before-launch-age-kept-records-database-and-alerts) keeps invoices.
 - Item 6, password reset only: ADR-019. Sign-up email verification is still not built (GAP-013).
 - Item 8: ADR-032 and ADR-041.
 - Item 16, the launch only: ADR-027 (free). Prices and caps stay recommendations.
+- Item 12, the notice when a job closes only: GAP-306 (2026-12-24). A job still cannot be edited.
 - Item 18: ADR-028.
 - Item 19, ephemeral modules and the `server.ts` split: ADR-042 and ADR-022.
 - Item 20, browser token storage only: ADR-019 and ADR-035.

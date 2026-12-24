@@ -24,7 +24,13 @@ describe('Plan entitlements are enforced by the backend', () => {
     const res = await app.inject({
       method: 'POST',
       url: '/api/v1/auth/register',
-      payload: { email, password: 'Password123!Secure', fullName: 'Plan Tester', role },
+      payload: {
+        email,
+        password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
+        fullName: 'Plan Tester',
+        role,
+      },
     });
     expect(res.statusCode).toBe(201);
     return res.json().token as string;

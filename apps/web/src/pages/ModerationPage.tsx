@@ -98,7 +98,7 @@ const DecideReport: React.FC<{
           action === 'user_banned'
             ? 'A ban needs two platform admins to make the same decision.'
             : action === 'content_removed'
-              ? 'A closed job cannot be reopened, even after a successful appeal.'
+              ? 'Applicants are told that the job closed. The hiring team can open it again only after a successful appeal.'
               : undefined
         }
         options={[{ value: '', label: 'Choose a decision' }, ...options]}
@@ -293,7 +293,7 @@ const AppealRow: React.FC<{
           ]}
           hint={
             decision === 'upheld' && report?.targetType === 'job'
-              ? 'The job stays closed. The hiring team has to post it again.'
+              ? 'The job goes back to the hiring team, paused. They decide whether to publish it again.'
               : undefined
           }
           onChange={(e) => {

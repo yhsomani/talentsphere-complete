@@ -55,9 +55,9 @@ export function registerApplicationDraftRoutes(
 
   // The API is the only writer (exclusive writer lease), so writes to one draft
   // are queued here, in arrival order. A save, a discard and a restore for the
-  // same candidate and job never interleave: a late retry cannot replay an older
-  // payload over a newer one, and a discard cannot be undone by a save that read
-  // the draft before it. The store's version check stays as the backstop.
+  // same candidate and job never interleave, and a discard cannot be undone by a
+  // save that read the draft before it. The store's version check stays as the
+  // backstop.
   const queues = new Map<string, Promise<void>>();
   async function serialized<T>(key: string, work: () => Promise<T>): Promise<T> {
     const run = (queues.get(key) ?? Promise.resolve()).then(work);
@@ -72,6 +72,20 @@ export function registerApplicationDraftRoutes(
       if (queues.get(key) === tail) queues.delete(key);
     }
   }
+
+  // The newest edit stored for each draft (GAP-267). A page sends its last edit when
+  // it closes, without waiting for the save before it, and the two can arrive in
+  // the other order: the queue alone would then keep the older text. In this
+  // process only. That is enough: a request does not outlive a restart, and it is
+  // never minutes late, so an entry is dropped after ten.
+  const newestEdit = new Map<string, { writer: string; number: number; at: number }>();
+  const EDIT_MEMORY_MS = 10 * 60 * 1000;
+  const forgetOldEdits = (now: number) => {
+    for (const [key, edit] of newestEdit) {
+      if (now - edit.at <= EDIT_MEMORY_MS) return; // Oldest first.
+      newestEdit.delete(key);
+    }
+  };
 
   app.put(
     '/api/v1/jobs/:jobId/draft',
@@ -91,7 +105,16 @@ export function registerApplicationDraftRoutes(
       const input = SaveApplicationDraftInputSchema.parse(req.body);
       assertOwnedResume(input.resumeId, session.userId);
 
-      const draft = await serialized(`${profile.id}:${jobId}`, async () => {
+      const key = `${profile.id}:${jobId}`;
+      const draft = await serialized(key, async () => {
+        const newest = newestEdit.get(key);
+        if (
+          input.revision &&
+          newest?.writer === input.revision.writer &&
+          input.revision.number < newest.number
+        ) {
+          throw new DomainError('CONFLICT', 'A newer edit of this draft is already saved.');
+        }
         const stored = await storage.applicationDrafts.get(profile.id, jobId);
         const hasActive = hasActiveApplication(profile.id, jobId);
         // The earlier application ended (withdrawn, rejected, expired), so its
@@ -136,6 +159,10 @@ export function registerApplicationDraftRoutes(
           saved.versionSnapshot,
           existingDraft?.version ?? null
         );
+        const now = Date.now();
+        newestEdit.delete(key);
+        if (input.revision) newestEdit.set(key, { ...input.revision, at: now });
+        forgetOldEdits(now);
         return saved.draft;
       });
 

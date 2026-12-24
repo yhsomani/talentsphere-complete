@@ -28,6 +28,7 @@ describe('Direct Messaging Integration (F-10, WF-10)', () => {
       payload: {
         email: 'alice.msg@example.com',
         password: 'Password123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Alice Messaging',
         role: 'candidate',
       },
@@ -43,6 +44,7 @@ describe('Direct Messaging Integration (F-10, WF-10)', () => {
       payload: {
         email: 'bob.msg@example.com',
         password: 'Password123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Bob Messaging',
         role: 'candidate',
       },
@@ -58,6 +60,7 @@ describe('Direct Messaging Integration (F-10, WF-10)', () => {
       payload: {
         email: 'charlie.outsider@example.com',
         password: 'Password123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Charlie Outsider',
         role: 'candidate',
       },

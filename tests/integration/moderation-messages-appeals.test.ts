@@ -48,6 +48,7 @@ describe('Message reports and appeal reversal (F-24)', () => {
       payload: {
         email: `gap295.${n}@example.com`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: `Person ${n}`,
         role,
       },
@@ -385,6 +386,110 @@ describe('Message reports and appeal reversal (F-24)', () => {
       expect(answer.data.error.message).toContain('deleted');
       const { users } = (await call('GET', '/admin/users?status=active', admin)).data;
       expect((users as Json[]).map((user) => user.id)).not.toContain(target.userId);
+    });
+  });
+
+  // GAP-298 and GAP-305.
+  describe('a decision does something, and is on record', () => {
+    let owner: Person;
+    let orgId: string;
+    const newJob = async () => {
+      if (!owner) {
+        owner = await register('recruiter');
+        const org = await call('POST', '/organizations', owner.token, {
+          name: 'Appealing',
+          slug: 'appealing',
+        });
+        orgId = org.data.organization.id;
+      }
+      const job = await call('POST', '/jobs', owner.token, {
+        orgId,
+        title: 'Reported job',
+        description: 'A job that somebody reports.',
+        location: 'Remote',
+      });
+      const id = job.data.job.id as string;
+      expect(
+        (await call('PATCH', `/jobs/${id}/status`, owner.token, { status: 'published' })).status
+      ).toBe(200);
+      return id;
+    };
+    const jobStatus = async (id: string) =>
+      (await call('GET', `/jobs/${id}`, owner.token)).data.job.status as string;
+    const auditOf = async (reportId: string) =>
+      ((await call('GET', '/admin/audit-logs?limit=100', admin)).data.logs as Json[])
+        .filter((log) => log.targetId === reportId)
+        .map((log) => log.eventName as string)
+        .reverse();
+
+    it('refuses an action that would change nothing, and the report stays open', async () => {
+      const person = await register();
+      const id = await report(await register(), 'user', person.userId);
+      const refused = await resolve(id, 'content_removed');
+      expect(refused.status).toBe(422);
+      expect(refused.data.error.message).toContain('does nothing for a report about a user');
+
+      const nobody = await report(person, 'user', crypto.randomUUID());
+      expect((await resolve(nobody, 'user_suspended')).status).toBe(422);
+      expect((await resolve(nobody, 'user_banned', admin)).status).toBe(422);
+
+      const jobId = await newJob();
+      const aboutJob = await report(person, 'job', jobId);
+      expect((await resolve(aboutJob, 'user_suspended')).status).toBe(422);
+      const closed = await call('PATCH', `/jobs/${jobId}/status`, owner.token, {
+        status: 'closed',
+      });
+      expect(closed.status).toBe(200);
+      const late = await resolve(aboutJob, 'content_removed');
+      expect(late.status).toBe(422);
+      expect(late.data.error.message).toContain('already closed');
+
+      for (const open of [id, nobody, aboutJob]) {
+        const now = await call('GET', `/moderation/reports/${open}`, moderator);
+        expect(now.data.report.status).toBe('pending');
+        expect(await auditOf(open)).toEqual([]);
+      }
+      expect((await resolve(id, 'warning')).status).toBe(200);
+    });
+
+    it('gives a job back to its team, paused, when the appeal is accepted', async () => {
+      const jobId = await newJob();
+      const applicant = await register();
+      expect((await call('POST', `/jobs/${jobId}/apply`, applicant.token, {})).status).toBe(201);
+      const id = await report(await register(), 'job', jobId);
+      expect((await resolve(id, 'content_removed')).status).toBe(200);
+      expect(await jobStatus(jobId)).toBe('closed');
+      const { notifications } = (await call('GET', '/notifications', applicant.token)).data;
+      expect(notifications.map((x: Json) => x.title)).toEqual(['Reported job: closed']);
+      // The team cannot simply undo the decision.
+      const republish = () =>
+        call('PATCH', `/jobs/${jobId}/status`, owner.token, { status: 'published' });
+      expect((await republish()).status).toBe(422);
+
+      await acceptAppeal(id, owner);
+      expect(await jobStatus(jobId)).toBe('paused');
+      expect((await republish()).status).toBe(200);
+      expect(await auditOf(id)).toEqual(['moderation.decided', 'moderation.appeal_decided']);
+    });
+
+    it('is not held back by a warning about the same job', async () => {
+      const jobId = await newJob();
+      const id = await report(await register(), 'job', jobId);
+      const other = await report(await register(), 'job', jobId);
+      expect((await resolve(id, 'content_removed')).status).toBe(200);
+      expect((await resolve(other, 'content_removed')).status).toBe(422);
+      expect((await resolve(other, 'warning')).status).toBe(200);
+      await acceptAppeal(id, owner);
+      expect(await jobStatus(jobId)).toBe('paused');
+    });
+
+    it('records who proposed a ban and who confirmed it', async () => {
+      const id = await ban(await register());
+      expect(await auditOf(id)).toEqual(['moderation.ban_proposed', 'moderation.decided']);
+      const logs = (await call('GET', '/admin/audit-logs?limit=100', admin)).data.logs as Json[];
+      const [decided, proposed] = logs.filter((log) => log.targetId === id);
+      expect(decided!.actorId).not.toBe(proposed!.actorId);
+      expect(decided!.metadata.proposedBy).toBe(proposed!.actorId);
     });
   });
 });

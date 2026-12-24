@@ -15,6 +15,7 @@ test.describe('E2E: Authentication, Profile & Settings (F-01, F-12, F-15)', () =
       data: {
         email: candidateEmail,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Jordan E2E Candidate',
         role: 'candidate',
       },
@@ -35,6 +36,7 @@ test.describe('E2E: Authentication, Profile & Settings (F-01, F-12, F-15)', () =
       data: {
         email: candidateEmail,
         password: 'AnotherPassword123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Duplicate Jordan',
         role: 'candidate',
       },

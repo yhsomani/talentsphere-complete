@@ -38,6 +38,7 @@ export const SignUpPage: React.FC = () => {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [birthDate, setBirthDate] = useState('');
   const [error, setError] = useState<{ message: string; field?: string } | null>(null);
   const [submitting, setSubmitting] = useState(false);
   // State updates land after React re-renders, so two submits in the same tick
@@ -45,7 +46,7 @@ export const SignUpPage: React.FC = () => {
   // account the first had just created). A ref is set synchronously.
   const inFlight = useRef(false);
 
-  const invalid = (field: 'name' | 'email' | 'password', message: string) => {
+  const invalid = (field: 'name' | 'email' | 'birth-date' | 'password', message: string) => {
     setError({ message, field });
     document.getElementById(`signup-${field}`)?.focus();
   };
@@ -59,6 +60,10 @@ export const SignUpPage: React.FC = () => {
     }
     if (!email.includes('@')) {
       invalid('email', 'Enter a valid email address.');
+      return;
+    }
+    if (!birthDate) {
+      invalid('birth-date', 'Enter your full date of birth.');
       return;
     }
     if (password.length < MIN_PASSWORD) {
@@ -78,7 +83,13 @@ export const SignUpPage: React.FC = () => {
           // The CSRF header marks a browser call: the API answers with the
           // httpOnly cookie only, never the token in the body (ADR-035).
           headers: { 'Content-Type': 'application/json', [CSRF_HEADER]: '1' },
-          body: JSON.stringify({ fullName: fullName.trim(), email: email.trim(), password, role }),
+          body: JSON.stringify({
+            fullName: fullName.trim(),
+            email: email.trim(),
+            password,
+            role,
+            dateOfBirth: birthDate,
+          }),
           // A hung request must end, as in apiJson.
           signal: AbortSignal.timeout(20_000),
         });
@@ -88,8 +99,13 @@ export const SignUpPage: React.FC = () => {
       }
       const body = await res.json().catch(() => null);
       if (!res.ok) {
+        // The rules answer with one field, the schema with a list of them.
+        const named = body?.error?.details?.field ?? body?.error?.details?.[0]?.path;
+        const field =
+          named === 'dateOfBirth' ? 'birth-date' : named === 'password' ? 'password' : undefined;
+        if (field) document.getElementById(`signup-${field}`)?.focus();
         setError({
-          field: body?.error?.details?.field === 'password' ? 'password' : undefined,
+          field,
           message:
             res.status === 409
               ? 'An account with this email already exists. Sign in instead.'
@@ -171,6 +187,18 @@ export const SignUpPage: React.FC = () => {
             onChange={(e) => setEmail(e.target.value)}
             error={error?.field === 'email' ? error.message : undefined}
             data-testid="signup-email"
+          />
+          <Input
+            id="signup-birth-date"
+            label="Date of birth"
+            type="date"
+            autoComplete="bday"
+            required
+            hint="You must be 16 or older. We only check this date and do not keep it."
+            value={birthDate}
+            onChange={(e) => setBirthDate(e.target.value)}
+            error={error?.field === 'birth-date' ? error.message : undefined}
+            data-testid="signup-birth-date"
           />
           <Input
             id="signup-password"

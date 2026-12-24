@@ -35,6 +35,7 @@ describe('Professional Networking & Connection Requests Integration (F-09)', () 
       payload: {
         email: 'networking_candidate_a@example.com',
         password: 'Password123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Alice Walker',
         role: 'candidate',
       },
@@ -52,6 +53,7 @@ describe('Professional Networking & Connection Requests Integration (F-09)', () 
       payload: {
         email: 'networking_candidate_b@example.com',
         password: 'Password123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Bob Martinez',
         role: 'candidate',
       },
@@ -69,6 +71,7 @@ describe('Professional Networking & Connection Requests Integration (F-09)', () 
       payload: {
         email: 'networking_candidate_c@example.com',
         password: 'Password123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Charlie Davis',
         role: 'candidate',
       },
@@ -86,6 +89,7 @@ describe('Professional Networking & Connection Requests Integration (F-09)', () 
       payload: {
         email: 'networking_candidate_d@example.com',
         password: 'Password123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Dana Evans',
         role: 'candidate',
       },

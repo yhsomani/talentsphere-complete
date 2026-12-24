@@ -86,6 +86,7 @@ describe('Profile import persistence', () => {
     const res = await call(app, 'POST', '/api/v1/auth/register', undefined, {
       email,
       password,
+      dateOfBirth: '1990-05-17',
       fullName: 'Pg Importer',
       role: 'candidate',
     });

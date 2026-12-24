@@ -61,6 +61,7 @@ describe('Skill profile (TS-07)', () => {
       payload: {
         email: 'skill.profile@example.com',
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Skill Profile',
         role: 'candidate',
       },

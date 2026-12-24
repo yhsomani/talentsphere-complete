@@ -39,6 +39,7 @@ async function register(app: FastifyInstance, email: string, role = 'candidate')
   const res = await call(app, 'POST', '/api/v1/auth/register', undefined, {
     email,
     password: 'a-long-enough-passphrase',
+    dateOfBirth: '1990-05-17',
     fullName: email.split('@')[0],
     role,
   });
@@ -224,9 +225,9 @@ describe('Removing a role from your work history', () => {
     );
     const url = `/api/v1/candidates/work-history/${role}`;
     expect((await call(app, 'DELETE', url)).status).toBe(401);
-    expect((await call(app, 'DELETE', url, other.token)).status).toBe(403);
-    expect((await call(app, 'DELETE', url, recruiter.token)).status).toBe(403);
-    expect((await call(app, 'DELETE', url, admin)).status).toBe(403);
+    expect((await call(app, 'DELETE', url, other.token)).status).toBe(404);
+    expect((await call(app, 'DELETE', url, recruiter.token)).status).toBe(404);
+    expect((await call(app, 'DELETE', url, admin)).status).toBe(404);
     expect((await listRoles(app, casey.user.id, casey.token)).map((r) => r.id)).toContain(role);
 
     expect((await call(app, 'DELETE', url, casey.token)).status).toBe(200);

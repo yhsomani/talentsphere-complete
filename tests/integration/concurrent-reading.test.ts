@@ -36,6 +36,7 @@ describe('Reading the same thing twice at once', () => {
       const res = await call('POST', '/auth/register', who, {
         email: `${who}@reading.example`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: who,
       });
       expect(res.status).toBe(201);

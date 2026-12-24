@@ -141,6 +141,23 @@ export function closeOpenJobs(jobs: readonly Job[], nowIso: string): { from: Job
     .map((from) => ({ from, to: { ...from, status: 'closed', updatedAt: nowIso } }));
 }
 
+/** Whether this change ends a job that people could apply to, so that applicants are told (GAP-306). */
+export function endsOpenJob(from: JobStatus, to: JobStatus): boolean {
+  const open = (status: JobStatus) => status === 'published' || status === 'paused';
+  return open(from) && !open(to);
+}
+
+/**
+ * A job that a moderator closed, after an appeal against that decision was
+ * accepted (GAP-298). It is paused, not published: the hiring team decides
+ * whether to open it again, and its plan limit applies when it does. A job the
+ * team archived meanwhile stays archived. The only way out of `closed` besides
+ * archiving; the team itself cannot reopen a job.
+ */
+export function reopenAfterAppeal(job: Job, nowIso: string): Job {
+  return job.status === 'closed' ? { ...job, status: 'paused', updatedAt: nowIso } : job;
+}
+
 /**
  * Transitions job lifecycle status with role and ownership checks.
  */

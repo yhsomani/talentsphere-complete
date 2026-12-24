@@ -28,6 +28,7 @@ describe('Integration: Activity & Contribution Tracking (F-146, S-09)', () => {
       payload: {
         email: `candidate.act.${Date.now()}@example.com`,
         password: 'Password123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Active Candidate',
         role: 'candidate',
       },
@@ -44,6 +45,7 @@ describe('Integration: Activity & Contribution Tracking (F-146, S-09)', () => {
       payload: {
         email: `recruiter.act.${Date.now()}@techcorp.io`,
         password: 'Password123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Talent Recruiter',
         role: 'recruiter',
       },
@@ -207,6 +209,7 @@ describe('Integration: activity ingestion is bounded (M-1)', () => {
       payload: {
         email: `bounded.act.${Date.now()}@example.com`,
         password: 'Password123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Bounded Activity',
         role: 'candidate',
       },
@@ -296,6 +299,7 @@ describe('Integration: activity score visibility (C-26, CF-34)', () => {
         payload: {
           email: `${name}.visibility.${Date.now()}@example.com`,
           password: 'Password123!',
+          dateOfBirth: '1990-05-17',
           fullName: `Visibility ${name}`,
           role,
         },

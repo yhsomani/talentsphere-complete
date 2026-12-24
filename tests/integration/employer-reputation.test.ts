@@ -27,6 +27,7 @@ describe('Employer Reputation & Brand System Integration (F-149, F-75, F-56, F-1
       payload: {
         email: 'cand.emp.rep@example.com',
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Jane Candidate',
         role: 'candidate',
       },
@@ -42,6 +43,7 @@ describe('Employer Reputation & Brand System Integration (F-149, F-75, F-56, F-1
       payload: {
         email: 'recruiter.emp.rep@example.com',
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'John Recruiter',
         role: 'recruiter',
       },

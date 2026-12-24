@@ -40,6 +40,7 @@ describe('Requests sent at the same moment', () => {
       payload: {
         email: 'together@turns.example',
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Together Turns',
         role: 'candidate',
       },

@@ -32,6 +32,7 @@ describe('jobs and applications: who may know and do what', () => {
     const res = await call('POST', '/auth/register', undefined, {
       email: `person${++n}@job-access.example`,
       password: PASSWORD,
+      dateOfBirth: '1990-05-17',
       fullName: `Person ${n}`,
       role,
     });

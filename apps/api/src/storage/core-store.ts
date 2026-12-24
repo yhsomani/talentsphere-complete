@@ -2,7 +2,7 @@ import pg from 'pg';
 import type { AdminAuditLog, FeatureFlag } from '@talentsphere/domain';
 import { insertAdminAuditLog } from './admin-audit-store.js';
 import { upsertFeatureFlag } from './feature-flag-store.js';
-import { upsertReport } from './moderation-store.js';
+import { upsertAppeal, upsertReport } from './moderation-store.js';
 import {
   DomainError,
   REFERENCE_RECEIVED_TITLE,
@@ -13,6 +13,7 @@ import {
   type JobApplication,
   type Message,
   type MessageThread,
+  type ModerationAppeal,
   type ModerationReport,
   type Notification,
   type NotificationPreferences,
@@ -175,6 +176,7 @@ export type CoreOp =
   | { kind: 'adminAudit'; value: AdminAuditLog }
   /** A decision taken together with the account change it explains (GAP-320). */
   | { kind: 'moderationReport'; value: ModerationReport }
+  | { kind: 'moderationAppeal'; value: ModerationAppeal }
   /** A feature flag change, so the flag and its audit row commit or fail together. */
   | { kind: 'featureFlag'; value: FeatureFlag };
 
@@ -925,6 +927,9 @@ async function writeOp(db: Queryable, op: CoreOp): Promise<void> {
     case 'moderationReport':
       await upsertReport(db, op.value);
       return;
+    case 'moderationAppeal':
+      await upsertAppeal(db, op.value);
+      return;
     case 'adminAudit': {
       await insertAdminAuditLog(db, op.value);
       return;
@@ -983,6 +988,7 @@ const WRITE_ORDER: Record<CoreOp['kind'], number> = {
   // The audit row names the changed user; it follows the change.
   adminAudit: 10,
   moderationReport: 10,
+  moderationAppeal: 11,
   featureFlag: 10,
 };
 

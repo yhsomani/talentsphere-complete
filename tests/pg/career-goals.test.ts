@@ -81,6 +81,7 @@ describe('Career goal persistence (TS-13, migration 00066)', () => {
     const res = await call(app, 'POST', '/api/v1/auth/register', undefined, {
       email,
       password,
+      dateOfBirth: '1990-05-17',
       fullName: 'Pg Aimer',
       role: 'candidate',
     });

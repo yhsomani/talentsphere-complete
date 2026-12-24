@@ -33,6 +33,7 @@ describe('Two first connection requests at the same moment', () => {
         payload: {
           email: `${who}@connection-saves.example`,
           password: 'Password123!Secure',
+          dateOfBirth: '1990-05-17',
           fullName: `${who} Connector`,
           role: 'candidate',
         },

@@ -15,15 +15,15 @@ Which document owns each identifier, how many exist, and where two series share 
 | --- | --- | ---: | --- |
 | `F-*` | [FEATURE_REGISTRY](../registries/FEATURE_REGISTRY.md) | 173 rows: `F-01` to `F-173` | Features. Blueprint `FEAT-*` numbers are not these |
 | `AC-*` | [FEATURE_REGISTRY](../registries/FEATURE_REGISTRY.md#first-release-acceptance-criteria-21-features) | `AC-<feature>-<n>` for 21 features | Acceptance criteria of the first release |
-| `BR-*` | [BUSINESS_RULE_REGISTRY](../registries/BUSINESS_RULE_REGISTRY.md) | 248 rows: `BR-01` to `BR-35`, then `BR-036` to `BR-248` | The first 35 are written with two digits; cite them that way |
-| `MIG-*` | [BUSINESS_RULE_REGISTRY](../registries/BUSINESS_RULE_REGISTRY.md) | 8 rows: `MIG-01` to `MIG-08` | Not part of the 248 |
+| `BR-*` | [BUSINESS_RULE_REGISTRY](../registries/BUSINESS_RULE_REGISTRY.md) | 254 rows: `BR-01` to `BR-35`, then `BR-036` to `BR-248` and `BR-269` to `BR-274` | The first 35 are written with two digits; cite them that way |
+| `MIG-*` | [BUSINESS_RULE_REGISTRY](../registries/BUSINESS_RULE_REGISTRY.md) | 8 rows: `MIG-01` to `MIG-08` | Not part of the 254 |
 | `J-*` | [JOURNEY_REGISTRY](../experience/JOURNEY_REGISTRY.md) | 28 rows: `J-01` to `J-28` | A row does not prove that the journey is built |
 | `SSOT ADR-*` | [DECISIONS](../engineering/DECISIONS.md#early-decisions-adr-001-to-adr-013) | 13 rows: `ADR-001` to `ADR-013` | Early intent decisions |
 | `ARCHITECTURE ADR-*` | [DECISIONS](../engineering/DECISIONS.md#early-decisions-adr-001-to-adr-013) | 11 rows: `ADR-001` to `ADR-011` | Early as-built decisions, closed series |
 | `WF-*`, `WIT-*` | [SSOT §10](../SSOT.md#10-journeys-workflows-state-machines--business-rules) | 66 and 25 rows | Workflows and their integrity traces |
 | `OD-*` (two digits) | [SSOT §24.5](../SSOT.md#245-complete-od-register-od-01od-53) | 53 rows: `OD-01` to `OD-53` | Open decisions of the first plan |
 | `SCI-*`, `CON-*`, `HDN-*`, `PROD-*`, `DOR-*`, `D-*`, `ARCH-*` | [History copy](../history/consolidated-2026-12/SSOT_MOVED_SECTIONS.md#from-ssotmd-id-lists-2026-12-23) | Closed series | Early targets. Kept so that a citation can be read |
-| `ADR-*` from 015 | [DECISIONS](../engineering/DECISIONS.md) | `ADR-015` to `ADR-053` | The next free number is `ADR-054`; 014 is unassigned |
+| `ADR-*` from 015 | [DECISIONS](../engineering/DECISIONS.md) | `ADR-015` to `ADR-054` | The next free number is `ADR-055`; 014 is unassigned |
 | `TPD-*` | [DECISIONS](../engineering/DECISIONS.md#product-decisions-tpd-01-to-tpd-11) | 11 rows: `TPD-01` to `TPD-11` | Closed series; new decisions are ADRs |
 | `GAP-*` | [GAP_REGISTER](GAP_REGISTER.md) and, once closed, [CLOSED_WORK](../history/CLOSED_WORK.md#1-closed-gaps) | See section 4 | |
 | `T-*` | [IMPLEMENTATION_TRACKER](IMPLEMENTATION_TRACKER.md) and, once finished, [CLOSED_WORK](../history/CLOSED_WORK.md#2-finished-tasks) | 109 rows: `T-001` to `T-109` | Work items |
@@ -74,4 +74,4 @@ A number without a row was never used or was withdrawn. It must not be used now.
 
 ## 7. Known wrong citation
 
-The header of the applied migration `supabase/migrations/00027_reputation_engine_schema.sql` cites `BR-247..BR-254`. Rules 249 to 254 do not exist, and BR-247 and BR-248 are about alumni, not reputation. The file cannot change (migrations are checksummed). Do not add rules to match it.
+The header of the applied migration `supabase/migrations/00027_reputation_engine_schema.sql` cites `BR-247..BR-254`. Rules 249 to 254 do not exist, and BR-247 and BR-248 are about alumni, not reputation. The file cannot change (migrations are checksummed). Do not add rules to match it: `BR-249` to `BR-268` stay unused, and new rules start at `BR-269`.

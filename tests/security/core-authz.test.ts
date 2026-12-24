@@ -45,6 +45,7 @@ async function register(app: FastifyInstance, email: string, role = 'candidate')
   const res = await call(app, 'POST', '/api/v1/auth/register', undefined, {
     email,
     password: 'a-long-enough-passphrase',
+    dateOfBirth: '1990-05-17',
     fullName: email.split('@')[0],
     role,
   });
@@ -740,6 +741,7 @@ describe('Input the database cannot store is rejected as invalid (400), never a 
     const res = await call(app, 'POST', '/api/v1/auth/register', undefined, {
       email: `${'a'.repeat(250)}@example.com`,
       password: 'a-long-enough-passphrase',
+      dateOfBirth: '1990-05-17',
       fullName: 'Long Email',
     });
     expect(res.status).toBe(400);

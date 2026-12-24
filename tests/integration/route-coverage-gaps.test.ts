@@ -35,6 +35,7 @@ async function register(app: FastifyInstance, label: string, role = 'candidate')
     // here is verified by email domain.
     email: `${label}.${crypto.randomUUID().slice(0, 8)}@example.com`,
     password: 'Password123!Secure',
+    dateOfBirth: '1990-05-17',
     fullName: `Coverage ${label}`,
     role,
   });

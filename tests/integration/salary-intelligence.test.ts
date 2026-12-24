@@ -30,6 +30,7 @@ describe('Integration: Salary Intelligence & Compensation Benchmarks (F-86, BR-1
       payload: {
         email: `sal.user1.${Date.now()}@example.com`,
         password: 'Password123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Dev Alpha',
         role: 'candidate',
       },
@@ -46,6 +47,7 @@ describe('Integration: Salary Intelligence & Compensation Benchmarks (F-86, BR-1
       payload: {
         email: `sal.user2.${Date.now()}@example.com`,
         password: 'Password123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Dev Beta',
         role: 'candidate',
       },
@@ -62,6 +64,7 @@ describe('Integration: Salary Intelligence & Compensation Benchmarks (F-86, BR-1
       payload: {
         email: `sal.user3.${Date.now()}@example.com`,
         password: 'Password123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Dev Gamma',
         role: 'candidate',
       },
@@ -249,6 +252,7 @@ describe('Integration: Salary Intelligence & Compensation Benchmarks (F-86, BR-1
         payload: {
           email: `sal.user${n}.${Date.now()}@example.com`,
           password: 'Password123!',
+          dateOfBirth: '1990-05-17',
           fullName: `Dev ${n}`,
           role: 'candidate',
         },

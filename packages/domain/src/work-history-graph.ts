@@ -205,6 +205,7 @@ export function validateWorkHistoryDates(
     if (isNaN(end.getTime())) {
       throw new DomainError('VALIDATION_FAILED', 'Invalid end date format.');
     }
+    // BR-270
     if (endDate < startDate) {
       throw new DomainError('VALIDATION_FAILED', 'End date cannot precede start date.');
     }
@@ -266,7 +267,7 @@ export function verifyCorporateEmailDomain(email: string, companyWebsiteOrDomain
   if (emailParts.length !== 2) return false;
   const emailDomain = emailParts[1];
 
-  // Anti-fraud check: reject disposable emails
+  // Anti-fraud check: reject disposable emails (BR-271)
   if (DISPOSABLE_EMAIL_DOMAINS.has(emailDomain)) {
     throw new DomainError('VALIDATION_FAILED', 'Disposable email addresses are not permitted.');
   }

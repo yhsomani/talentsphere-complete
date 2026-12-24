@@ -199,6 +199,46 @@ describe('application draft: overlapping writes', () => {
     await app.close();
   });
 
+  // GAP-267: when a page closes, its last edit does not wait for the save before it,
+  // and the two can arrive in the other order.
+  describe('numbered edits', () => {
+    const edit = (number: number, coverLetter: string, writer = 'page-one-0000') => ({
+      coverLetter,
+      revision: { writer, number },
+    });
+
+    it('refuses an older edit that arrives after a newer one', async () => {
+      const { app, store, put } = await build();
+      expect((await put(edit(1, 'One'))).statusCode).toBe(200);
+      expect((await put(edit(3, 'Three'))).statusCode).toBe(200);
+      const late = await put(edit(2, 'Two'));
+      expect(late.statusCode).toBe(409);
+      expect((await store.get('cand-1', JOB_ID))?.coverLetter).toBe('Three');
+      // The same edit sent again after a lost answer is not older.
+      expect((await put(edit(3, 'Three'))).statusCode).toBe(200);
+      expect((await put(edit(4, 'Four'))).statusCode).toBe(200);
+      await app.close();
+    });
+
+    it('does not compare edits of different pages, or edits without a number', async () => {
+      const { app, store, put } = await build();
+      expect((await put(edit(9, 'First tab'))).statusCode).toBe(200);
+      expect((await put(edit(1, 'Second tab', 'page-two-0000'))).statusCode).toBe(200);
+      expect((await put({ coverLetter: 'Older app' })).statusCode).toBe(200);
+      expect((await store.get('cand-1', JOB_ID))?.coverLetter).toBe('Older app');
+      await app.close();
+    });
+
+    it('does not bring a discarded draft back with an older edit', async () => {
+      const { app, store, put, del } = await build();
+      expect((await put(edit(2, 'Two'))).statusCode).toBe(200);
+      expect((await del()).statusCode).toBeLessThan(300);
+      expect((await put(edit(1, 'One'))).statusCode).toBe(409);
+      expect(await store.get('cand-1', JOB_ID)).toBeNull();
+      await app.close();
+    });
+  });
+
   it('marks an existing draft submitted when the candidate applies', async () => {
     const { app, store, put, routes } = await build();
     expect((await put({ coverLetter: 'Ready' })).statusCode).toBe(200);

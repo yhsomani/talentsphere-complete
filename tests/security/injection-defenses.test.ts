@@ -149,6 +149,7 @@ describe('INJ-3: Prompt Injection defense (Context Firewall, WIT-007)', () => {
         payload: {
           email: 'inj.attacker@example.com',
           password: 'Password123!',
+          dateOfBirth: '1990-05-17',
           fullName: 'Injection Attacker',
           role: 'candidate',
         },

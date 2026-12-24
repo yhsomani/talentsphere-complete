@@ -85,6 +85,7 @@ describe('Application-draft persistence and isolation', () => {
     const register = async (email: string, role: 'candidate' | 'recruiter') => {
       const res = await call(app, 'POST', '/api/v1/auth/register', undefined, {
         email,
+        dateOfBirth: '1990-05-17',
         fullName: 'Draft Tester',
         password,
         role,

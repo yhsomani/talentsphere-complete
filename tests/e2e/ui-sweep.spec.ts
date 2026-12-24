@@ -125,11 +125,21 @@ test('the API answers hostile bodies with a client error, never a 5xx', async ({
       {
         email: 'a'.repeat(5000) + '@example.com',
         password: PASSWORD,
+        dateOfBirth: '1990-05-17',
         fullName: 'x',
         role: 'candidate',
       },
     ],
-    ['auth/register', { email: 'z@example.com', password: PASSWORD, fullName: 'x', role: 'admin' }],
+    [
+      'auth/register',
+      {
+        email: 'z@example.com',
+        password: PASSWORD,
+        dateOfBirth: '1990-05-17',
+        fullName: 'x',
+        role: 'admin',
+      },
+    ],
     ['auth/login', { email: { $ne: null }, password: { $ne: null } }],
     ['auth/login', '{"email":'],
     ['jobs/saved-searches', []],

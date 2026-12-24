@@ -40,6 +40,7 @@ const reg = async (role = 'candidate') =>
     await call('POST', '/api/v1/auth/register', undefined, {
       email: `rules${++n}@example.com`,
       password: 'Password123!Secure',
+      dateOfBirth: '1990-05-17',
       fullName: `Person ${n}`,
       role,
     })

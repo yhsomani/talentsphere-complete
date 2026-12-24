@@ -13,6 +13,7 @@ test.describe('E2E: Skills Assessment, Anti-Cheating (BR-10), LMS & Course Compl
       data: {
         email: `student.engineer.${Date.now()}@example.com`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Jordan Coder',
         role: 'candidate',
       },

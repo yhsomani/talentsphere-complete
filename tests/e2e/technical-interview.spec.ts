@@ -20,6 +20,7 @@ test.describe('E2E: Technical Interview Assessment Platform (F-88, S-06, BR-169.
       data: {
         email: `cand.interview.e2e.${Date.now()}@example.com`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Alex Candidate',
         role: 'candidate',
       },
@@ -35,6 +36,7 @@ test.describe('E2E: Technical Interview Assessment Platform (F-88, S-06, BR-169.
       data: {
         email: `rec.interview.e2e.${Date.now()}@stratusscale.io`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Morgan Recruiter',
         role: 'recruiter',
       },

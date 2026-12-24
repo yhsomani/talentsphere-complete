@@ -49,7 +49,12 @@ export interface BillingStore {
     write?: BillingStateWrite
   ): Promise<'applied' | 'duplicate'>;
 
-  /** Removes every billing record held for the user (account erasure, F-17). */
+  /**
+   * Account erasure (F-17): removes the subscription, what it allows, the payment
+   * events and the link to the payment provider. Invoices stay, because tax law can
+   * require the seller to keep them (BR-274). They hold the account number, the
+   * amount, dates and payment references, and no name or address.
+   */
   eraseUser(userId: string): Promise<void>;
 }
 
@@ -162,7 +167,6 @@ export class MemoryBillingStore implements BillingStore {
   async eraseUser(userId: string): Promise<void> {
     this.subscriptions.delete(userId);
     this.entitlements.delete(userId);
-    this.invoices.delete(userId);
     this.customers.delete(userId);
     for (const [key, event] of this.events) if (event.userId === userId) this.events.delete(key);
   }
@@ -529,7 +533,6 @@ export class PgBillingStore implements BillingStore {
     const client = await this.pool.connect();
     try {
       await client.query('BEGIN');
-      await client.query('DELETE FROM public.invoices WHERE user_id = $1', [userId]);
       await client.query('DELETE FROM public.entitlements WHERE user_id = $1', [userId]);
       await client.query('DELETE FROM public.subscriptions WHERE user_id = $1', [userId]);
       await client.query('DELETE FROM public.billing_events WHERE user_id = $1', [userId]);

@@ -24,6 +24,7 @@ describe('Skill Supply/Demand Forecasting Integration (F-151, F-84, F-86, F-97)'
       payload: {
         email: 'recruiter.forecast@talentsphere.test',
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Forecast Recruiter',
         role: 'recruiter',
       },
@@ -199,6 +200,7 @@ describe('Skill Supply/Demand Forecasting Integration (F-151, F-84, F-86, F-97)'
         payload: {
           email: 'candidate.forecast@talentsphere.test',
           password: 'Password123!Secure',
+          dateOfBirth: '1990-05-17',
           fullName: 'Forecast Candidate',
           role: 'candidate',
         },

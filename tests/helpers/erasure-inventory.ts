@@ -97,7 +97,11 @@ export const ERASURE_LEDGER: Record<string, ErasureEntry> = {
     state: 'unverified',
     note: "Not seeded: the generic row is refused by a check constraint. tests/pg/interviews.test.ts shows a candidate's scorecards go with their assessment (cascade).",
   },
-  invoices: { state: 'erased' },
+  invoices: {
+    state: 'retained',
+    decided: true,
+    note: 'Owner decision 2026-12-24 (BR-274): tax law can require the seller to keep them. Account number, amount, dates and payment references, no name.',
+  },
   job_alerts: { state: 'erased' },
   job_applications: {
     state: 'retained',
@@ -115,8 +119,8 @@ export const ERASURE_LEDGER: Record<string, ErasureEntry> = {
   },
   moderation_reports: {
     state: 'retained',
-    decided: false,
-    note: "Observed kept: the reporter's row stays with their user id and the free text they wrote (details). No decision recorded; owner to confirm (R-09b), and consider clearing the free text on erasure.",
+    decided: true,
+    note: "Owner decision 2026-12-24 (BR-273): the row stays with the reporter's user id. Their free text (details) is cleared by the hourly sweep once the case is decided and can no longer be appealed (server.ts, runRetentionPurge).",
   },
   notification_preferences: {
     state: 'retained',

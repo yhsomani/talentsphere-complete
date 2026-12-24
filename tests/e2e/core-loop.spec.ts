@@ -26,6 +26,7 @@ async function signUp(browser: Browser, role: 'candidate' | 'recruiter', name: s
   await page.goto(role === 'recruiter' ? '/signup?role=recruiter' : '/signup');
   await page.getByTestId('signup-name').fill(name);
   await page.getByTestId('signup-email').fill(`${role}.${run}@example.com`);
+  await page.getByTestId('signup-birth-date').fill('1990-05-17');
   await page.getByTestId('signup-password').fill('correct horse battery');
   await page.getByTestId('signup-submit').click();
   await page.waitForURL(role === 'recruiter' ? '**/hiring' : '**/dashboard');

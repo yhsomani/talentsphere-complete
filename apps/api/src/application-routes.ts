@@ -44,7 +44,10 @@ export interface ApplicationRouteDeps {
     enqueuedAt?: string;
   }): Promise<void>;
   /** The notification to store, or null when the recipient does not want it. */
-  notificationFor(params: Parameters<typeof createNotificationEntity>[0]): Notification | null;
+  notificationFor(
+    params: Parameters<typeof createNotificationEntity>[0],
+    options?: { always: boolean }
+  ): Notification | null;
   /** Profile ids of the company's hiring team, without the given account. */
   orgMemberProfileIds(orgId: string, exceptUserId?: string): string[];
   /** Whether the job was announced, is the team's own, or already has a draft or application of the person (GAP-331). */
@@ -85,6 +88,23 @@ export function registerApplicationRoutes(app: FastifyInstance, deps: Applicatio
     applicationsByCandidateId,
     workHistoriesOf,
   } = deps;
+
+  /**
+   * How a person may use an application: as its candidate, as a member of the
+   * team who reviews candidates, or as a platform admin. To everybody else it
+   * does not exist: the same answer as for an unknown id (GAP-291).
+   */
+  const accessTo = (id: string, session: AuthPayload) => {
+    const application = applicationsById.get(id);
+    const job = application && jobsById.get(application.jobId);
+    const isCandidate =
+      !!application && profilesByUserId.get(session.userId)?.id === application.candidateId;
+    const isReviewer = !!job && memberMay(session.userId, job.orgId, 'review_candidates');
+    if (!application || !(isCandidate || isReviewer || isPlatformAdmin(session.roles))) {
+      throw new DomainError('NOT_FOUND', `Application ${id} not found.`);
+    }
+    return { application, job, isCandidate, isReviewer };
+  };
 
   app.post(
     '/api/v1/jobs/:id/apply',
@@ -208,20 +228,7 @@ export function registerApplicationRoutes(app: FastifyInstance, deps: Applicatio
     async (req: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
       const session = extractUser(req);
       const { id } = req.params;
-      const application = applicationsById.get(id);
-      if (!application) {
-        throw new DomainError('NOT_FOUND', `Application ${id} not found.`);
-      }
-
-      const userProfile = profilesByUserId.get(session.userId);
-      const isCandidate = userProfile && userProfile.id === application.candidateId;
-      const job = jobsById.get(application.jobId);
-      const isOrgMember = job && memberMay(session.userId, job.orgId, 'review_candidates');
-      const isAdmin = isPlatformAdmin(session.roles);
-
-      if (!isCandidate && !isOrgMember && !isAdmin) {
-        throw new DomainError('FORBIDDEN', 'Access to application is restricted.');
-      }
+      const { application, isCandidate } = accessTo(id, session);
 
       // The candidate never sees the hiring team's private rejection note (C-18),
       // also when they have joined that team since (GAP-335).
@@ -289,18 +296,21 @@ export function registerApplicationRoutes(app: FastifyInstance, deps: Applicatio
       const { id } = req.params;
       const input = TransitionApplicationInputSchema.parse(req.body);
 
-      const application = applicationsById.get(id);
-      if (!application) {
-        throw new DomainError('NOT_FOUND', `Application with ID ${id} not found.`);
+      // A request that names two applications is refused, whatever they are (GAP-308).
+      if (input.applicationId.toLowerCase() !== id.toLowerCase()) {
+        throw new DomainError(
+          'VALIDATION_FAILED',
+          'The applicationId in the body is not the application in the address.'
+        );
       }
 
+      const {
+        application,
+        job,
+        isCandidate: isCandidateOwner,
+        isReviewer: isRecruiterForJob,
+      } = accessTo(id, session);
       const candidateProfile = profilesById.get(application.candidateId);
-      const isCandidateOwner = candidateProfile?.userId === session.userId;
-
-      const job = jobsById.get(application.jobId);
-      const isRecruiterForJob = job
-        ? memberMay(session.userId, job.orgId, 'review_candidates')
-        : false;
 
       const updated = transitionApplicationState(
         application,
@@ -339,13 +349,16 @@ export function registerApplicationRoutes(app: FastifyInstance, deps: Applicatio
           organizationsById.get(job.orgId)?.name ?? 'the company'
         );
         const notice = message
-          ? notificationFor({
-              recipientId: candidateProfile.id,
-              type: 'application_status',
-              ...message,
-              referenceType: 'job_application',
-              referenceId: updated.id,
-            })
+          ? notificationFor(
+              {
+                recipientId: candidateProfile.id,
+                type: 'application_status',
+                ...message,
+                referenceType: 'job_application',
+                referenceId: updated.id,
+              },
+              { always: updated.status === 'offered' }
+            )
           : null;
         if (notice) notices.push(notice);
       }

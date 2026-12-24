@@ -15,6 +15,7 @@ test.describe('E2E: Salary Intelligence & Compensation Benchmarks (F-86, BR-177.
       data: {
         email: `jordan.salary.${Date.now()}@example.com`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Jordan Architect',
         role: 'candidate',
       },
@@ -29,6 +30,7 @@ test.describe('E2E: Salary Intelligence & Compensation Benchmarks (F-86, BR-177.
       data: {
         email: `alex.salary.${Date.now()}@example.com`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Alex Architect',
         role: 'candidate',
       },
@@ -41,6 +43,7 @@ test.describe('E2E: Salary Intelligence & Compensation Benchmarks (F-86, BR-177.
       data: {
         email: `morgan.salary.${Date.now()}@example.com`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Morgan Architect',
         role: 'candidate',
       },
@@ -159,6 +162,7 @@ test.describe('E2E: Salary Intelligence & Compensation Benchmarks (F-86, BR-177.
         data: {
           email: `e2e.salary.${n}.${Date.now()}@example.com`,
           password: 'Password123!Secure',
+          dateOfBirth: '1990-05-17',
           fullName: `Salary Reporter ${n}`,
           role: 'candidate',
         },

@@ -56,15 +56,13 @@ What a finished row still named as open, and where it is tracked now. A line wit
 | T-025 | A job that removes uploaded files nobody uses | Here |
 | T-027, T-032, T-033 | Import, career-goal and course parts that version 1 leaves out | ADR-033, ADR-034, ADR-023 |
 | T-028 | Job templates and saved searches do not carry the experience level | Here |
-| T-037, T-043, T-046 | Sign-in audit; retention of audit logs, billing events, applied imports and backups | GAP-005, GAP-025, GAP-026, GAP-233 |
+| T-037, T-043, T-046 | Sign-in audit; retention of audit logs, billing events, applied imports and backups | GAP-005, GAP-026, GAP-233 |
 | T-038 | BR-091 asks for 5 lessons in a course, `packages/domain/src/lms.ts` checks for 3 | Here, owner (before F-07 is released) |
 | T-038, T-044 | Virus scanning on the ARM host; a backup and restore run on the real host | Launch list, T-004 |
 | T-040 | `byoAiKey` storage waits for the choice of an AI provider | GAP-224 |
-| T-048 | Rules for two work-history checks | GAP-237 |
 | T-091 | Decide whether Dependabot should ignore `@types/node` majors above the runtime | Here, owner |
 | T-101, T-106 | Look at the app on real devices; a screen-reader pass; dark mode | Launch list; dark mode is GAP-066 |
-| T-103 | The privacy notice does not say that moderators can read a reported message | T-002, GAP-298 |
-| T-105 | Order of draft saves, 403 or 404, open applications when a job closes | GAP-267, GAP-291, GAP-306 |
+| T-103 | The privacy notice does not say that moderators can read a reported message | T-002 |
 
 ## Proposed capabilities awaiting an owner decision (not work items)
 
@@ -82,7 +80,7 @@ Classification uses the audit's labels: Essential, Production critical, Importan
 | 6 | Accessibility | Playwright specs `accessibility.spec.ts`, `accessibility-public.spec.ts`, `accessibility-recruiter.spec.ts` and `accessibility-axe.spec.ts` exist in `tests/e2e`. Their pass state at the current head was not run in this pass. | `docs/experience/UI_UX_DESIGN_SYSTEM.md`, `docs/quality/TESTING.md`. | Automated checks on every public and role page, plus a manual keyboard and screen-reader pass recorded per release. | Partially implemented (automated). Manual pass: Unverified. | Important | Proposed |
 | 7 | Localization | `apps/web/src/lib/format.ts` uses `Intl` for formatting. No translation framework was found in `apps/web/src`. | The blueprint describes multi-language support as target; not checked against a numbered requirement here. | Decide the launch markets first. If English only, state it as a scope decision and keep strings extractable. | Not implemented. Whether it is needed is an owner decision. | Optional until markets are chosen | Proposed |
 | 8 | Email verification at sign-up | Work-history verification by employer email exists (`/api/v1/candidates/work-history/:id/verify-email`). `POST /api/v1/auth/register` creates the account and issues a session token in the same request, with no confirmation step (`server.ts`); no account email-verification route or column was found. GAP-013 records the missing sign-up email verification, with MFA and an idle timeout, as an accepted pilot risk ([`SECURITY.md`](../quality/SECURITY.md#accepted-risks-pilot)). The Oracle README says live delivery is not established. | CLAUDE.md says live email delivery is not established by source. | A confirmed email address before an account can apply or message, with resend limits, once a real provider is proven. | Not implemented for accounts. Depends on a proven email provider. | Production critical for public launch | Proposed |
-| 9 | Admin and moderation | Moderation resolution and appeals exist (`packages/domain/src/moderation.ts`); GAP-271 notes the appeal-window rule is mis-tagged. Admin audit table is durable (ADR-037). | ADR-037, GAP-271. | An owner-approved appeal rule, plus a documented admin role-separation policy. | Partially implemented. The rule itself is undecided. | Important | Proposed |
+| 9 | Admin and moderation | Moderation resolution and appeals exist (`packages/domain/src/moderation.ts`); Admin audit table is durable (ADR-037) and holds each step of a moderation case. | ADR-037, BR-269 (14 days to appeal, decided 2026-12-24). | A documented admin role-separation policy. | Partially implemented. | Important | Proposed |
 | 10 | Release and rollback | Deploy is a compose file and README steps; the README lists "deployment rollback" as still necessary. CI exists (`ci.yml`). | README limitations, `TESTING.md` CI steps. | A written rollback procedure tested once on staging, and image versions pinned. | Not implemented. | Production critical before public launch | Proposed |
 
 ### What this pass did not analyse

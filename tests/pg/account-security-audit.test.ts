@@ -84,6 +84,7 @@ describe('Account-security audit persistence', () => {
     const reg = await call(app, 'POST', '/api/v1/auth/register', undefined, {
       email: 'sec-audit-pg@example.org',
       password: 'Password123!Secure',
+      dateOfBirth: '1990-05-17',
       fullName: 'Audit Person',
       role: 'candidate',
     });
@@ -117,6 +118,7 @@ describe('Account-security audit persistence', () => {
       const r = await call(app, 'POST', '/api/v1/auth/register', undefined, {
         email,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: `Pipeline ${role}`,
         role,
       });
@@ -185,6 +187,7 @@ describe('Account-security audit persistence', () => {
       const r = await call(app, 'POST', '/api/v1/auth/register', undefined, {
         email,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: `Rollback ${role}`,
         role,
       });

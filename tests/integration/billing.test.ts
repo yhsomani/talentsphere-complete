@@ -28,6 +28,7 @@ describe('Billing, Subscriptions & Monetization Integration (F-16, Section 64, W
       payload: {
         email: 'billing.user@example.com',
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Jordan Billing Pro',
         role: 'candidate',
       },
@@ -176,6 +177,7 @@ describe('Billing, Subscriptions & Monetization Integration (F-16, Section 64, W
       payload: {
         email: 'billing.conflict@example.com',
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Casey Conflict',
         role: 'candidate',
       },
@@ -215,6 +217,7 @@ describe('Billing, Subscriptions & Monetization Integration (F-16, Section 64, W
       payload: {
         email: 'billing.cancel2@example.com',
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Robin Recancel',
         role: 'candidate',
       },
@@ -314,6 +317,7 @@ describe('Billing without a payment processor (BILLING_MODE default)', () => {
       payload: {
         email: 'no.payments@example.com',
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'No Payments',
       },
     });

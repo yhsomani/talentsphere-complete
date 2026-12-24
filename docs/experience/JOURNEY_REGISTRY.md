@@ -109,7 +109,7 @@ flowchart TD
     L & M -. "May apply again, no wait" .-> B
 ```
 
-The hiring team makes each move from Submitted to Offered. The candidate gets an in-app notice of each move, unless they turned those notices off; today only the API can turn them off (GAP-317). There is no completeness gate (ADR-051). Interview scheduling and scorecards are parked, so "Interviewing" is a status only.
+The hiring team makes each move from Submitted to Offered. The candidate gets an in-app notice of each move, unless they turned those notices off, which today only the API can do. An offer is always told. When the job closes, each person who still waits is told once and their application continues. There is no completeness gate (ADR-051). Interview scheduling and scorecards are parked, so "Interviewing" is a status only.
 
 **As built, candidate side** (read from the source on 2026-12-09, corrected 2026-12-23; not a test result):
 
@@ -121,7 +121,7 @@ The hiring team makes each move from Submitted to Offered. The candidate gets an
 | See the match | Built | `GET /api/v1/jobs/:id/match`: "You’ve shown X of Y" required skills and how many someone else verified. Hidden when the job lists no required skills |
 | Click Apply | Built | Apply form on `JobDetailPage.tsx` |
 | Completeness gate | Not built, and not required for the first release (ADR-051) | `submitJobApplication` (`packages/domain/src/applications.ts`) enforces only BR-02 (recruiters cannot apply), BR-16 (published jobs only) and BR-15 (no duplicate active application); no profile-completeness check exists in the domain, API or web app |
-| Autosave draft | Built, with a gap | `PUT /api/v1/jobs/:id/draft`, 800 ms after an edit and once more when the person leaves, even while an earlier save runs (GAP-262). The API applies saves in the order they arrive. If the network delivers the older save last, the newest edit is lost (GAP-267). When a submit fails, the note is saved again (GAP-301). After an earlier application ended, the first save starts a new draft (GAP-300) |
+| Autosave draft | Built | `PUT /api/v1/jobs/:id/draft`, 800 ms after an edit and once more when the person leaves, even while an earlier save runs (GAP-262). Each page numbers its edits, and the API refuses one that is older than what it stored (GAP-267). When a submit fails, the note is saved again (GAP-301). After an earlier application ended, the first save starts a new draft (GAP-300) |
 | Submit | Built | `POST /api/v1/jobs/:id/apply`. After a withdrawal, a rejection or an expiry the person can apply again (ADR-051, GAP-300) |
 | Recruiter notified | Built | The same request creates an in-app `application_received` notice for the organisation's members; no email or push (`application-routes.ts`) |
 | Recruiter screens, shortlist | Built | Status moves in `HiringJobPage.tsx` (`in_review`, `shortlisted`, `interviewing`, `offered`) |
@@ -146,7 +146,7 @@ The hiring team makes each move from Submitted to Offered. The candidate gets an
 | Contract point | State | Tests |
 | --- | --- | --- |
 | Identity, role and organisation membership | Covered | `tests/integration/journey-authorization.test.ts`, `tests/integration/org-roles.test.ts` |
-| Ownership and tenant checks for every read and write | Covered. Another person's application answers `403`, not `404`; which one is right is GAP-291 (owner) | `tests/integration/journey-authorization.test.ts`: each read and write tried by an anonymous caller, another candidate, a member without the hiring role and a recruiter of another company, and a check that nothing changed |
+| Ownership and tenant checks for every read and write | Covered. Another person's application answers like a missing one, `404` (GAP-291) | `tests/integration/journey-authorization.test.ts`: each read and write tried by an anonymous caller, another candidate, a member without the hiring role and a recruiter of another company, and a check that nothing changed |
 | Validation, loading, empty, error and offline states | Covered | `tests/e2e/journey-apply-to-hire.spec.ts` (each of six screens fails, says so and recovers), `tests/e2e/mutation-feedback.spec.ts`, `tests/unit/web-api-json.test.ts` |
 | Duplicate requests, concurrent moves, safe retry | Covered | `tests/pg/journey.test.ts` (five submissions at once store one), `tests/pg/concurrency.test.ts` (hire against withdrawal), `tests/e2e/journey-apply-to-hire.spec.ts` (lost reply, changed offer, two teammates) |
 | State after an API restart; separate users | Covered for the API. The worker sends nothing for this journey | `tests/pg/journey.test.ts` (a restart after every step) |

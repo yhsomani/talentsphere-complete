@@ -36,6 +36,8 @@ export interface JobRouteDeps {
   /** The caller's plan, with elapsed cancellations settled first. */
   currentEntitlements(userId: string): Promise<Parameters<typeof assertCanPublishAnotherJob>[0]>;
   auditLogs: { push(entry: unknown): void };
+  /** Tells the applicants of a job that closes (GAP-306). */
+  jobClosingNotices(from: Job, to: Job): CoreOp[];
   organizationsById: ReadonlyMap<string, StoredOrganization>;
   jobsById: ReadonlyMap<string, Job>;
   skillsById: ReadonlyMap<string, Skill>;
@@ -61,6 +63,7 @@ export function registerJobRoutes(app: FastifyInstance, deps: JobRouteDeps): voi
     persist,
     currentEntitlements,
     auditLogs,
+    jobClosingNotices,
     organizationsById,
     jobsById,
     skillsById,
@@ -225,7 +228,10 @@ export function registerJobRoutes(app: FastifyInstance, deps: JobRouteDeps): voi
           await persist({ kind: 'job', value: updated, base: job });
         });
       } else {
-        await persist({ kind: 'job', value: updated, base: job });
+        await persist(
+          { kind: 'job', value: updated, base: job },
+          ...jobClosingNotices(job, updated)
+        );
       }
 
       if (updated.status === 'published' && job.status !== 'published') {

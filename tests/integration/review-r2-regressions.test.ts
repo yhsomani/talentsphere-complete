@@ -24,7 +24,7 @@ describe('Review round 2 regressions (R2-2, R2-3, R2-7, R2-8)', () => {
     const res = await app.inject({
       method: 'POST',
       url: '/api/v1/auth/register',
-      payload: { email, password: PASSWORD, fullName, role },
+      payload: { email, password: PASSWORD, dateOfBirth: '1990-05-17', fullName, role },
     });
     expect(res.statusCode).toBe(201);
     const body = JSON.parse(res.body);

@@ -39,6 +39,7 @@ describe('Alumni Networks Integration (F-125, F-12, F-09, F-40)', () => {
       payload: {
         email: 'alice@stanford.edu',
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Alice Stanford',
         role: 'candidate',
       },
@@ -54,6 +55,7 @@ describe('Alumni Networks Integration (F-125, F-12, F-09, F-40)', () => {
       payload: {
         email: 'bob@stanford.edu',
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Bob Stanford',
         role: 'candidate',
       },
@@ -69,6 +71,7 @@ describe('Alumni Networks Integration (F-125, F-12, F-09, F-40)', () => {
       payload: {
         email: 'charlie@mit.edu',
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Charlie MIT',
         role: 'candidate',
       },

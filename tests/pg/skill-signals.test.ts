@@ -108,6 +108,7 @@ describe('Skill-signal ledger persistence', () => {
     await call(app, 'POST', '/api/v1/auth/register', undefined, {
       email: adminEmail,
       password,
+      dateOfBirth: '1990-05-17',
       fullName: 'Signal Admin',
       role: 'candidate',
     });
@@ -131,6 +132,7 @@ describe('Skill-signal ledger persistence', () => {
     const registered = await call(app, 'POST', '/api/v1/auth/register', undefined, {
       email,
       password,
+      dateOfBirth: '1990-05-17',
       fullName: 'Signal Tester',
       role: 'candidate',
     });

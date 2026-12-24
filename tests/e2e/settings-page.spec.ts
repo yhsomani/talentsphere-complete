@@ -10,7 +10,13 @@ test.describe('E2E: Settings page and command search (F-15, F-20)', () => {
 
   test.beforeAll(async ({ request }) => {
     const res = await request.post(`${API_BASE}/auth/register`, {
-      data: { email, password, fullName: 'Settings E2E Candidate', role: 'candidate' },
+      data: {
+        email,
+        password,
+        dateOfBirth: '1990-05-17',
+        fullName: 'Settings E2E Candidate',
+        role: 'candidate',
+      },
     });
     expect(res.status()).toBe(201);
   });

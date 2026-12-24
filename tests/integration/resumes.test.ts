@@ -26,6 +26,7 @@ describe('Resume Builder & Export Engine Integration (F-13, BR-26)', () => {
       payload: {
         email: 'alice.resume@example.com',
         password: 'Password123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Alice Architect',
         role: 'candidate',
       },
@@ -41,6 +42,7 @@ describe('Resume Builder & Export Engine Integration (F-13, BR-26)', () => {
       payload: {
         email: 'charlie.resume@example.com',
         password: 'Password123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Charlie Outsider',
         role: 'candidate',
       },
@@ -319,5 +321,37 @@ describe('Resume Builder & Export Engine Integration (F-13, BR-26)', () => {
     });
     expect(foreignExport.statusCode).toBe(missingExport.statusCode);
     expect(shape(foreignExport.body, exportId)).toBe(shape(missingExport.body, missingId));
+  });
+
+  it('deletes a resume with its exports, for its owner only (GAP-309)', async () => {
+    const alice = { authorization: `Bearer ${aliceToken}` };
+    const charlie = { authorization: `Bearer ${charlieToken}` };
+    const url = `/api/v1/resumes/${resumeId}`;
+    const made = await app.inject({
+      method: 'POST',
+      url: `${url}/export`,
+      headers: alice,
+      payload: { format: 'json' },
+    });
+    expect(made.statusCode).toBe(201);
+    const exported = `/api/v1/resumes/exports/${made.json().export.id}`;
+
+    const foreign = await app.inject({ method: 'DELETE', url, headers: charlie });
+    expect(foreign.statusCode).toBe(404);
+    expect((await app.inject({ method: 'GET', url, headers: alice })).statusCode).toBe(200);
+
+    expect((await app.inject({ method: 'DELETE', url, headers: alice })).statusCode).toBe(200);
+    for (const [method, gone] of [
+      ['GET', url],
+      ['DELETE', url],
+      ['GET', `${url}/exports`],
+      ['POST', `${url}/export`],
+      ['DELETE', exported],
+    ] as const) {
+      const res = await app.inject({ method, url: gone, headers: alice });
+      expect(res.statusCode, `${method} ${gone}`).toBe(404);
+    }
+    const left = await app.inject({ method: 'GET', url: '/api/v1/resumes', headers: alice });
+    expect(left.json().resumes.map((r: { id: string }) => r.id)).not.toContain(resumeId);
   });
 });

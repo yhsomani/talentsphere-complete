@@ -42,6 +42,7 @@ describe('Maintenance mode (CF-42)', () => {
       payload: {
         email: 'maintenance.candidate@example.com',
         password: 'a-long-enough-passphrase',
+        dateOfBirth: '1990-05-17',
         fullName: 'Maintenance Candidate',
         role: 'candidate',
       },
