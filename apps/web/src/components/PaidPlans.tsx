@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ApiError, apiJson, errorMessage } from '../lib/api.js';
 import { formatMoney } from '../lib/format.js';
 import { createStableKeyer } from '../lib/idempotency.js';
-import { Button, LoadError, Notice, Section } from './ui/index.js';
+import { Button, LoadError, Notice, Section, CheckIcon } from './ui/index.js';
 
 interface Plan {
   tier: string;
@@ -329,7 +329,14 @@ export const PaidPlans: React.FC<{
                   <th scope="row">{feature}</th>
                   {plans.map((plan) => (
                     <td key={plan.tier}>
-                      {plan.features.includes(feature) ? 'Included' : 'Not included'}
+                      {plan.features.includes(feature) ? (
+                        <span className="included">
+                          <CheckIcon size={16} />
+                          Included
+                        </span>
+                      ) : (
+                        <span className="muted">Not included</span>
+                      )}
                     </td>
                   ))}
                 </tr>

@@ -352,6 +352,7 @@ export const ResumesPage: React.FC = () => {
                   </Button>
                   <Button
                     size="sm"
+                    variant="quiet-danger"
                     aria-label={`Delete ${resume.title}`}
                     onClick={() => {
                       setSaved(null);

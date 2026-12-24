@@ -2,7 +2,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { apiJson, errorMessage } from '../lib/api.js';
-import { formatDateTime } from '../lib/format.js';
+import { formatDateTime, sayCode } from '../lib/format.js';
 import { useSession } from '../lib/SessionContext.js';
 import {
   Button,
@@ -326,7 +326,7 @@ export const AdminPage: React.FC = () => {
                     <div>
                       <strong>{user.email}</strong>
                       <p className="row__meta">
-                        {user.roles.join(', ') || 'No roles'}. Joined{' '}
+                        {user.roles.map(sayCode).join(', ') || 'No roles'}. Joined{' '}
                         {formatDateTime(user.createdAt)}.
                       </p>
                     </div>
@@ -338,6 +338,7 @@ export const AdminPage: React.FC = () => {
                         <Button
                           key={action.to}
                           size="sm"
+                          variant={action.to === 'suspended' ? 'quiet-danger' : 'secondary'}
                           aria-label={`${action.label} ${user.email}`}
                           onClick={() => askStatusChange(user, action.to)}
                         >
@@ -371,9 +372,9 @@ export const AdminPage: React.FC = () => {
               <>
                 <Facts
                   items={[
-                    { label: 'Status', value: diag.status },
-                    { label: 'Database', value: diag.database },
-                    { label: 'Queue', value: diag.queue },
+                    { label: 'Status', value: sayCode(diag.status) },
+                    { label: 'Database', value: sayCode(diag.database) },
+                    { label: 'Queue', value: sayCode(diag.queue) },
                     { label: 'Maintenance mode', value: diag.inMaintenance ? 'On' : 'Off' },
                     { label: 'Registered users', value: diag.registeredUsersCount },
                     { label: 'Background tasks waiting or running', value: diag.activeJobsCount },
@@ -449,15 +450,17 @@ export const AdminPage: React.FC = () => {
                   data-testid="admin-audit-row"
                 >
                   <p className="spread">
-                    <strong>{log.eventName}</strong>
+                    <strong>{sayCode(log.eventName.replace(/^auth\./, ''))}</strong>
                     <span className="row__meta">{formatDateTime(log.createdAt)}</span>
                   </p>
-                  {(log.targetId || Boolean(log.metadata?.reason)) && (
-                    <p className="row__meta">
-                      {log.targetId && `Target ${log.targetId}. `}
-                      {Boolean(log.metadata?.reason) && `Reason: ${String(log.metadata?.reason)}`}
-                    </p>
+                  {Boolean(log.metadata?.reason) && (
+                    <p className="row__meta">Reason: {String(log.metadata?.reason)}</p>
                   )}
+                  {/* As stored, to search the log or the database with. */}
+                  <p className="row__meta">
+                    {log.eventName}
+                    {log.targetId && `, target ${log.targetId}`}
+                  </p>
                 </li>
               ))}
             </ul>

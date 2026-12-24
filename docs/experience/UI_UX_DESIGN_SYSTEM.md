@@ -1,6 +1,6 @@
 # TalentSphere experience: screens, states and design
 
-> **Status.** Describes the web app as built, read from `apps/web/src` and `packages/ui/src/tokens.ts` at `d26e015c` on 2026-12-22, after the frontend was replaced ([ADR-050](../engineering/DECISIONS.md#adr-050--replace-the-web-frontend-with-a-new-design-built-from-the-product-requirements)) and restyled ([ADR-052](../engineering/DECISIONS.md#adr-052--restyle-the-web-app-from-the-owners-reference-design)); §1 to §4 were updated for [ADR-053](../engineering/DECISIONS.md#adr-053--one-sheet-for-each-page-and-nothing-that-only-decorates) on 2026-12-23. It is a read of the source, not a test result. Anything required but not built says so.
+> **Status.** Describes the web app as built, read from `apps/web/src` and `packages/ui/src/tokens.ts` at `d26e015c` on 2026-12-22, after the frontend was replaced ([ADR-050](../engineering/DECISIONS.md#adr-050--replace-the-web-frontend-with-a-new-design-built-from-the-product-requirements)) and restyled ([ADR-052](../engineering/DECISIONS.md#adr-052--restyle-the-web-app-from-the-owners-reference-design)); §1 to §4 were updated for [ADR-053](../engineering/DECISIONS.md#adr-053--one-sheet-for-each-page-and-nothing-that-only-decorates) on 2026-12-23, and §2 to §4 for [ADR-057](../engineering/DECISIONS.md#adr-057--review-every-screen-against-the-ui-ux-pro-max-guidelines) on 2026-12-24. It is a read of the source, not a test result. Anything required but not built says so.
 >
 > **This document owns** routes, navigation, screen states, design and wording. Journeys are in [JOURNEY_REGISTRY.md](JOURNEY_REGISTRY.md), what is in the release is in [PRD §8](../product/PRD.md#approved-first-release-2026-12-22), API errors are in [API_CONTRACTS.md](../engineering/API_CONTRACTS.md), and how the web app is built is in [ARCHITECTURE.md](../ARCHITECTURE.md) §15.
 
@@ -33,13 +33,17 @@ How far a claim is confirmed is shown by a drawn mark and by words, never by col
 
 - Motion only answers something the person did. A page does not animate when it opens. The only repeating motion is the spinner on a busy button.
 - There are two layers: the warm page and one soft white sheet on it. Sections that follow each other share the sheet, with a hairline where they meet, and so do the records in a section. Only things to pick from (tiles) and applicants on the board are cards of their own. A choice, a message or the proof side of a claim is set back into the sheet with a tint.
-- Nothing that lies flat on the page has a shadow. A shadow means that something is in front of the page: a menu, the tab bar, the current page in the navigation pill.
+- Nothing that lies flat on the page has a shadow. A shadow means that something is in front of the page: a menu, the tab bar, a round button under the pointer.
 - A line under a page title or a heading says something the title does not. If it would only repeat it, it is left out.
 - A picture comes before its numbers. The numbers stand under it in the size of text.
 - A region has one primary button. On the hiring board only applicants waiting for a first review have one.
 - Amber comes in small amounts: the main action, progress, the chart and the selected option. No large area is solid amber.
 - A link inside a sentence is underlined. A record's name, a link beside a heading and a quiet button are not, until they are pointed at.
 - Small facts about a record (place, type, date) are plain text after an icon that says what kind of fact it is (`Meta.tsx`).
+- A finger has room: below 1024px, or wherever the pointer is coarse, every button and stand-alone link is at least 44px high (`--touch`). What should look small keeps its look and grows its target. `tests/e2e/ui-controls.spec.ts` checks it.
+- A button that needs something first stays usable and says what is missing beside the field. It is switched off only while its request runs. Exceptions, because they wait for a deliberate step: deleting an account, and submitting a reference.
+- What takes something away is red before it is pressed (`quiet-danger`), and the question that follows has the solid step (`danger`).
+- A success, a warning and an error each have a mark of their own as well as a tint (`Notice`).
 - Nothing is invented: no numbers, charts, people, photos or quotes. An account without a photo shows its initials. A chart is drawn only from numbers the API returned, the labelled example aside, and every number in it is also in text beside it.
 
 ## 3. Design Tokens
@@ -58,7 +62,7 @@ The palette follows the owner's reference: a warm light page, soft panels and am
 | Yellow | `flag.*` | Something is waiting on the person reading. Nothing else is yellow |
 | Red | `danger.*` | Errors and actions that cannot be undone |
 | Warm grey to white | `surface.page`, `surface.panel`, `surface.item`, `surface.inset` | The page, a card, a field or round button, and what is set back into a card |
-| Navigation | `surface.nav`, `surface.navActive` | The pill that holds the destinations, and the page someone is on |
+| Navigation | `surface.nav`; `ink.strong` for the current page | The pill that holds the destinations. The page someone is on is ink with white text, like a chosen filter |
 | Lines | `line.soft`, `line.control` | Dividers; edges of fields (at least 3:1) |
 
 Amber is too light to carry white text or to be read as text. Buttons therefore have ink on amber, links use dark amber, and the focus outline is ink. `tests/unit/web-shell.test.ts` checks every text colour on every surface (at least 4.5:1).
@@ -67,7 +71,7 @@ Green is not used. In this product "confirmed" is ink and a tick, not a traffic 
 
 ### Type
 
-One family, Urbanist (variable weight, SIL Open Font License, served from `apps/web/public/fonts`). Page titles and figures are large and light; labels are small and heavier. Body text is 15.5px, secondary text and small facts 14px, statuses and hints 12.5px, page titles and figures up to 34px. The landing headline goes up to 64px. Field text stays at 16px or more below 1024px, because phones zoom into smaller fields. Line length is capped for reading.
+One family, Urbanist (variable weight, SIL Open Font License, served from `apps/web/public/fonts`). Page titles and figures are large and light; labels are small and heavier. Body text is 15.5px, and 16px below 1024px, secondary text and small facts 14px, statuses and hints 12.5px, page titles and figures up to 34px. The landing headline goes up to 64px. Field text stays at 16px or more below 1024px, because phones zoom into smaller fields. Line length is capped for reading.
 
 ### Space, shape, layers and motion
 
@@ -75,7 +79,7 @@ One family, Urbanist (variable weight, SIL Open Font License, served from `apps/
 - Corners: 10px on fields, 14px on what is set into a card, 20px on cards and dialogs (`radius.control`, `radius.item`, `radius.panel`). Buttons, chips, counts and the navigation are pills (`radius.pill`); icon buttons are circles.
 - Layers: tabs, header, menu, dialog, palette, skip link (`zIndex`).
 - Widths: 640, 768, 1024 and 1280px (`breakpoints`). The styles also change at 1200px, which has no token.
-- Motion: 120ms and 200ms. `prefers-reduced-motion` removes both (`styles/base.css`).
+- Motion: 120ms for a control that answers the pointer and for a menu, 200ms for a dialog and the chart (`motion`, repeated as `--duration-fast`, `--duration-normal` and `--ease-out`). `prefers-reduced-motion` removes both (`styles/base.css`). What opens may move, but its text is never see-through on the way: a backdrop fades its colour, not its opacity.
 
 ## 4. Components and layouts
 
@@ -85,7 +89,7 @@ A component stays with its page until a second real use.
 | --- | --- |
 | `Page.tsx` | Page frame and heading, sections, rows and fact lists. `Facts` with `under` holds the numbers behind a picture |
 | `Button.tsx` | Buttons and links that look like buttons, with a busy state |
-| `Field.tsx` | Label, control, hint and error, tied together for screen readers |
+| `Field.tsx` | Label, control, hint and error, tied together for screen readers. A password has a button that shows it; sending the form hides it again |
 | `Feedback.tsx` | Notices, loading, empty and failed-to-load states. `Notice` with `takeFocus` moves focus to the message |
 | `Modal.tsx` | Dialog with focus trap, Escape and focus return. With `dirty`, closing asks before discarding what was typed |
 | `ConfirmDialog.tsx` | The question asked before an important action |

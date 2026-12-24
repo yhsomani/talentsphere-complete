@@ -113,6 +113,22 @@ export const InfoIcon: React.FC<P> = (p) => (
   </Icon>
 );
 
+export const AlertIcon: React.FC<P> = (p) => (
+  <Icon {...p}>
+    <path d="M11 3.5 19.5 18h-17zM11 9v4M11 15.6v.1" />
+  </Icon>
+);
+export const StopIcon: React.FC<P> = (p) => (
+  <Icon {...p}>
+    <path d="M11 18.5a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15zM11 7v4.5M11 14.7v.1" />
+  </Icon>
+);
+export const BackIcon: React.FC<P> = (p) => (
+  <Icon {...p}>
+    <path d="m13 5-6 6 6 6" />
+  </Icon>
+);
+
 /** The TalentSphere mark: a claim, and beside it the proof. */
 export const BrandMark: React.FC<P> = ({ size = 24 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false">

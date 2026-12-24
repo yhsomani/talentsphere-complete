@@ -257,7 +257,7 @@ def audit(root: Path, strict_graph: bool = False) -> dict[str, Any]:
         )],
         "ssot_adrs": [f"ADR-{n:03d}" for n in range(1, 14)],
         "architecture_adrs": [f"ADR-{n:03d}" for n in range(1, 12)],
-        "detailed_decisions": [f"ADR-{n:03d}" for n in range(15, 57)],
+        "detailed_decisions": [f"ADR-{n:03d}" for n in range(15, 58)],
     }
     for name, target in expected.items():
         if sorted(inventories[name], key=id_key) != target:

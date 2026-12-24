@@ -37,7 +37,7 @@ One document owns each subject. The others link to it.
 | Document | Owns |
 | --- | --- |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | The architecture as built: boundaries, invariants, limits |
-| [engineering/DECISIONS.md](engineering/DECISIONS.md) | Decisions: ADR-015 to ADR-056, the two early ADR series, and TPD-01 to TPD-11 |
+| [engineering/DECISIONS.md](engineering/DECISIONS.md) | Decisions: ADR-015 to ADR-057, the two early ADR series, and TPD-01 to TPD-11 |
 | [engineering/API_CONTRACTS.md](engineering/API_CONTRACTS.md) | All 301 routes, who may call each one, errors and retries |
 | [engineering/DATABASE.md](engineering/DATABASE.md) | Tables, migrations, data lifecycle |
 | [engineering/HOSTED_SUPABASE.md](engineering/HOSTED_SUPABASE.md) | The hosted Supabase adapter and how far it is behind |

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 interface FieldProps {
   id: string;
@@ -51,17 +51,56 @@ export type SelectProps = Extra &
 
 const join = (...ids: Array<string | undefined>) => ids.filter(Boolean).join(' ') || undefined;
 
+/**
+ * A password with a button that shows it, so a typing mistake can be seen. It
+ * is hidden again on submit: browsers may remember what a text field held.
+ */
+const PasswordControl: React.FC<React.InputHTMLAttributes<HTMLInputElement>> = (props) => {
+  const [shown, setShown] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const form = input.current?.form;
+    if (!form || !shown) return;
+    const hide = () => setShown(false);
+    form.addEventListener('submit', hide);
+    return () => form.removeEventListener('submit', hide);
+  }, [shown]);
+  return (
+    <div className="reveal">
+      <input
+        spellCheck={false}
+        autoCapitalize="none"
+        {...props}
+        ref={input}
+        type={shown ? 'text' : 'password'}
+      />
+      {/* Words, not an aria-label: a label with "password" in it would name two controls. */}
+      <button
+        type="button"
+        className="reveal__toggle"
+        aria-controls={props.id}
+        onClick={() => setShown((was) => !was)}
+        data-testid={props.id ? `${props.id}-reveal` : undefined}
+      >
+        {shown ? 'Hide' : 'Show'}
+        <span className="sr-only"> password</span>
+      </button>
+    </div>
+  );
+};
+
 export const Input: React.FC<InputProps> = ({ id, label, hint, error, optional, ...props }) => (
   <Field {...{ id, label, hint, error, optional }}>
-    {(describedBy) => (
-      <input
-        id={id}
-        className="control"
-        {...props}
-        aria-invalid={error ? true : (props['aria-invalid'] ?? false)}
-        aria-describedby={join(describedBy, props['aria-describedby'])}
-      />
-    )}
+    {(describedBy) => {
+      const control = {
+        id,
+        className: 'control',
+        ...props,
+        'aria-invalid': error ? true : (props['aria-invalid'] ?? false),
+        'aria-describedby': join(describedBy, props['aria-describedby']),
+      };
+      return props.type === 'password' ? <PasswordControl {...control} /> : <input {...control} />;
+    }}
   </Field>
 );
 

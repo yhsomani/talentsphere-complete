@@ -3,6 +3,7 @@ import {
   evidenceStatusLabel,
   formatMoney,
   formatSalaryRange,
+  sayCode,
 } from '../../apps/web/src/lib/format.js';
 
 describe('web format: formatMoney', () => {
@@ -47,5 +48,14 @@ describe('web format: evidenceStatusLabel (C-12)', () => {
     expect(
       evidenceStatusLabel({ status: 'verified', verificationLevel: 'authority_verified' })
     ).toBe('authority verified');
+  });
+});
+
+describe('web format: sayCode', () => {
+  it('says stored codes as words', () => {
+    expect(sayCode('USER_STATUS_UPDATED')).toBe('User status updated');
+    expect(sayCode('platform_admin')).toBe('Platform admin');
+    expect(sayCode('application.status_changed')).toBe('Application status changed');
+    expect(sayCode('')).toBe('');
   });
 });

@@ -155,3 +155,9 @@ export function initials(name: string | undefined | null): string {
   const picked = words.length > 1 ? [words[0]!, words[words.length - 1]!] : words;
   return picked.map((word) => [...word][0]!.toLocaleUpperCase()).join('') || '?';
 }
+
+/** "USER_STATUS_UPDATED", "platform_admin" or "auth.password_reset" as words. */
+export const sayCode = (code: string): string => {
+  const words = code.replace(/[._]+/g, ' ').trim().toLowerCase();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+};

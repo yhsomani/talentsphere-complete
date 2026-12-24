@@ -1,7 +1,14 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { colors, radius, spacing, typography, zIndex } from '../../packages/ui/src/index.js';
+import {
+  colors,
+  motion,
+  radius,
+  spacing,
+  typography,
+  zIndex,
+} from '../../packages/ui/src/index.js';
 
 // GAP-066: colours in the web app come from packages/ui/src/tokens.ts. A raw
 // colour in feature code drifts from the palette the next time it changes.
@@ -114,8 +121,10 @@ describe('web source uses colour tokens, not hex literals (GAP-066)', () => {
     // must be a token value (hex, rgba(), a named colour or oklch() alike).
     const declared = [...root![1].matchAll(/^\s*(--[\w-]+):\s*([^;]+);/gm)];
     expect(declared.length).toBeGreaterThan(5);
-    const SIZE = /^-?[\d.]+(px|rem|em|%|vh|vw)?$/;
+    const SIZE = /^-?[\d.]+(px|rem|em|%|vh|vw|ms)?$/;
     const offPalette = declared
+      // Easings are checked against the motion tokens below.
+      .filter(([, name]) => !name!.startsWith('--ease-'))
       .filter(([, , value]) => !SIZE.test(value!.trim()) && !palette.has(normalise(value!)))
       .map(([, name, value]) => `${name}: ${value}`);
     expect(offPalette).toEqual([]);
@@ -188,6 +197,9 @@ describe('web source uses colour tokens, not hex literals (GAP-066)', () => {
       ...group('radius', radius),
       ...group('text', typography.size),
       ...group('z', zIndex),
+      ['--duration-fast', motion.duration.fast],
+      ['--duration-normal', motion.duration.normal],
+      ['--ease-out', motion.easing.easeOut],
     ];
     const actual = new Map(
       [...css.matchAll(/^\s*(--[\w-]+):\s*([^;]+);/gm)].map(([, name, value]) => [name, value])

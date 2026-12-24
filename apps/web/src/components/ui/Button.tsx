@@ -1,7 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'quiet';
+/** `quiet-danger` starts something that takes away: it opens the question, `danger` answers it. */
+export type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'quiet' | 'quiet-danger';
 
 interface Look {
   /** One primary action per view; everything else is secondary or quiet. */
@@ -13,6 +14,7 @@ interface Look {
 const classes = ({ variant = 'secondary', size = 'md', full }: Look, extra?: string) =>
   [
     'btn',
+    variant === 'quiet-danger' && 'btn--quiet',
     variant !== 'secondary' && `btn--${variant}`,
     size === 'sm' && 'btn--sm',
     full && 'btn--full',

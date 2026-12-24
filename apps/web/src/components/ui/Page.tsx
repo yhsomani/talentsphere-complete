@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { BackIcon } from './Icons.js';
 
 export interface PageProps {
   title: React.ReactNode;
@@ -23,6 +24,7 @@ export const Page: React.FC<PageProps> = ({
   <div className={`page${width === 'full' ? '' : ` page--${width}`}`}>
     {back && (
       <Link to={back.to} className="back">
+        <BackIcon size={16} />
         {back.label}
       </Link>
     )}

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Button } from './Button.js';
+import { AlertIcon, CheckIcon, StopIcon } from './Icons.js';
 
 export interface NoticeProps extends React.HTMLAttributes<HTMLDivElement> {
   tone?: 'info' | 'success' | 'warning' | 'error';
@@ -11,17 +12,22 @@ export interface NoticeProps extends React.HTMLAttributes<HTMLDivElement> {
   takeFocus?: boolean;
 }
 
+/** The kind of message has a mark of its own: tint alone does not say it (WCAG 1.4.1). */
+const TONE_ICON = { success: CheckIcon, warning: AlertIcon, error: StopIcon };
+
 /** A message in the page. Errors interrupt a screen reader; the rest wait their turn. */
 export const Notice: React.FC<NoticeProps> = ({
   tone = 'info',
   takeFocus = false,
   className,
+  children,
   ...props
 }) => {
+  const ToneIcon = tone === 'info' ? null : TONE_ICON[tone];
   const ref = useRef<HTMLDivElement>(null);
   // Keyed on the words, not on `children`: JSX children are a new object on
   // every render and would pull focus back on each keystroke elsewhere.
-  const words = typeof props.children === 'string' ? props.children : null;
+  const words = typeof children === 'string' ? children : null;
   useEffect(() => {
     if (takeFocus) ref.current?.focus();
   }, [takeFocus, words]);
@@ -32,7 +38,10 @@ export const Notice: React.FC<NoticeProps> = ({
       role={tone === 'error' ? 'alert' : 'status'}
       {...props}
       className={`notice notice--${tone}${className ? ` ${className}` : ''}`}
-    />
+    >
+      {ToneIcon && <ToneIcon size={18} />}
+      {children}
+    </div>
   );
 };
 
