@@ -258,8 +258,15 @@ export function registerModerationRoutes(app: FastifyInstance, deps: ModerationR
     return mayAppealModerationDecision(report, session);
   };
 
-  /** A report as the person who sent it reads it: the deciding moderator is not named (GAP-327). */
-  const reporterView = ({ resolvedBy: _resolvedBy, ...rest }: ModerationReport) => rest;
+  /**
+   * A report as the person who sent it reads it: the outcome, but not who decided
+   * or the note on the decision, which is for the person it is about (GAP-327).
+   */
+  const reporterView = ({
+    resolvedBy: _resolvedBy,
+    resolutionNotes: _resolutionNotes,
+    ...rest
+  }: ModerationReport) => rest;
 
   app.get('/api/v1/moderation/reports/my', async (req: FastifyRequest, reply: FastifyReply) => {
     const session = extractUser(req);

@@ -114,7 +114,7 @@ const DecideReport: React.FC<{
         value={notes}
         error={errors.notes}
         maxLength={2000}
-        hint="The person who reported it, and anyone you act against, can read this. Do not name the person who reported it."
+        hint="Anyone you act against can read this. The person who reported it cannot. Do not name the person who reported it."
         onChange={(e) => {
           setNotes(e.target.value);
           setErrors((c) => ({ ...c, notes: undefined }));

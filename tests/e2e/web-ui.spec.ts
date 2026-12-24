@@ -52,6 +52,13 @@ test.describe('TalentSphere Web Shell & UI Experience (E-09, E-10, F-01, F-16)',
     await expect(page.getByTestId('pwa-status')).toHaveText(
       'This app can be installed, and it opens offline.'
     );
+    // A page can load past the worker, here by a hard reload: the app still opens offline.
+    const cdp = await page.context().newCDPSession(page);
+    await Promise.all([page.waitForEvent('load'), cdp.send('Page.reload', { ignoreCache: true })]);
+    expect(await page.evaluate(() => navigator.serviceWorker.controller)).toBeNull();
+    await expect(page.getByTestId('pwa-status')).toHaveText(
+      'This app can be installed, and it opens offline.'
+    );
   });
 
   test('guards the dashboard and displays career cockpit after real sign-in', async ({

@@ -37,11 +37,20 @@ export function usePwaCapability(): PwaCapability {
 
     let active = true;
     const update = () => {
-      if (active) setCapability(detect());
+      if (active) {
+        setCapability((known) => {
+          const now = detect();
+          return { ...now, offlineReady: now.offlineReady || known.offlineReady };
+        });
+      }
     };
 
     navigator.serviceWorker.addEventListener('controllerchange', update);
-    navigator.serviceWorker.ready.then(update).catch(update);
+    // An active worker opens the app offline next time, also when this page loaded
+    // past it: by a hard reload, or while the worker was just starting.
+    navigator.serviceWorker.ready
+      .then(() => active && setCapability({ ...detect(), offlineReady: true }))
+      .catch(update);
 
     return () => {
       active = false;
