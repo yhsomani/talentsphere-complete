@@ -60,6 +60,26 @@ test.describe('E2E: Network page (F-09)', () => {
     await expect(page.getByTestId('network-withdraw')).toHaveCount(0);
   });
 
+  // Deployed, connections are parked and the routes answer 404. The test API has
+  // them on, so the answer is the one createServer gives with them off.
+  test('says so, with nothing to fill in, where connections are off', async ({ page }) => {
+    await page.route('**/api/v1/connections?*', (route) =>
+      route.fulfill({
+        status: 404,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          error: { code: 'NOT_FOUND', message: 'This feature is not available.' },
+        }),
+      })
+    );
+    await page.goto('/network');
+    await expect(page.getByTestId('network-unavailable')).toHaveText(
+      'Connections are not available.'
+    );
+    await expect(page.locator('main form')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Try again' })).toHaveCount(0);
+  });
+
   test('finds a member by name and connects with them', async ({ page }) => {
     await page.goto('/network');
     await page.getByLabel('Name').fill(targetName);

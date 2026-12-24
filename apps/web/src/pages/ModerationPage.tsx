@@ -238,8 +238,20 @@ const ReportRow: React.FC<{
 const AppealRow: React.FC<{
   appeal: ModerationAppeal;
   report?: ModerationReport;
+  viewerId?: string;
+  isPlatformAdmin: boolean;
   onDone: (message: string) => void;
-}> = ({ appeal, report, onDone }) => {
+}> = ({ appeal, report, viewerId, isPlatformAdmin, onDone }) => {
+  // The server refuses these too (assertMayDecideAppeal); say so before the form is filled in.
+  const conflict =
+    report?.resolvedBy === viewerId
+      ? 'You made this decision'
+      : appeal.appellantId === viewerId
+        ? 'This is your appeal'
+        : report?.reporterId === viewerId
+          ? 'You reported this'
+          : null;
+  const banStands = report?.actionTaken === 'user_banned' && !isPlatformAdmin;
   const [notes, setNotes] = useState('');
   const [decision, setDecision] = useState('');
   const [errors, setErrors] = useState<{ decision?: string; notes?: string }>({});
@@ -275,50 +287,58 @@ const AppealRow: React.FC<{
         <p className="prose prewrap">Reason for the decision: {report.resolutionNotes}</p>
       )}
       <p className="prose prewrap">Appeal: {appeal.reason}</p>
-      <form onSubmit={submit} className="stack gap-above" noValidate>
-        {error && (
-          <Notice tone="error" data-testid="appeal-review-error">
-            {error}
-          </Notice>
-        )}
-        <Select
-          id={`appeal-decision-${appeal.id}`}
-          label="Decision on the appeal"
-          value={decision}
-          error={errors.decision}
-          options={[
-            { value: '', label: 'Choose a decision' },
-            { value: 'denied', label: 'Turn down, the decision stands' },
-            { value: 'upheld', label: 'Accept, reverse the decision' },
-          ]}
-          hint={
-            decision === 'upheld' && report?.targetType === 'job'
-              ? 'The job goes back to the hiring team, paused. They decide whether to publish it again.'
-              : undefined
-          }
-          onChange={(e) => {
-            setDecision(e.target.value);
-            setErrors((c) => ({ ...c, decision: undefined }));
-          }}
-          data-testid="appeal-decision"
-        />
-        <TextArea
-          id={`appeal-notes-${appeal.id}`}
-          label="Reason"
-          rows={2}
-          value={notes}
-          error={errors.notes}
-          maxLength={2000}
-          onChange={(e) => {
-            setNotes(e.target.value);
-            setErrors((c) => ({ ...c, notes: undefined }));
-          }}
-          data-testid="appeal-notes"
-        />
-        <Button type="submit" loading={busy} data-testid="appeal-review-submit">
-          {busy ? 'Saving…' : 'Save decision'}
-        </Button>
-      </form>
+      {conflict ? (
+        <p className="row__meta" data-testid="appeal-own">
+          {conflict}, so another moderator has to decide the appeal.
+        </p>
+      ) : (
+        <form onSubmit={submit} className="stack gap-above" noValidate>
+          {error && (
+            <Notice tone="error" data-testid="appeal-review-error">
+              {error}
+            </Notice>
+          )}
+          <Select
+            id={`appeal-decision-${appeal.id}`}
+            label="Decision on the appeal"
+            value={decision}
+            error={errors.decision}
+            options={[
+              { value: '', label: 'Choose a decision' },
+              { value: 'denied', label: 'Turn down, the decision stands' },
+              ...(banStands ? [] : [{ value: 'upheld', label: 'Accept, reverse the decision' }]),
+            ]}
+            hint={
+              decision === 'upheld' && report?.targetType === 'job'
+                ? 'The job goes back to the hiring team, paused. They decide whether to publish it again.'
+                : banStands
+                  ? 'Only a platform admin can accept an appeal against a ban.'
+                  : undefined
+            }
+            onChange={(e) => {
+              setDecision(e.target.value);
+              setErrors((c) => ({ ...c, decision: undefined }));
+            }}
+            data-testid="appeal-decision"
+          />
+          <TextArea
+            id={`appeal-notes-${appeal.id}`}
+            label="Reason"
+            rows={2}
+            value={notes}
+            error={errors.notes}
+            maxLength={2000}
+            onChange={(e) => {
+              setNotes(e.target.value);
+              setErrors((c) => ({ ...c, notes: undefined }));
+            }}
+            data-testid="appeal-notes"
+          />
+          <Button type="submit" loading={busy} data-testid="appeal-review-submit">
+            {busy ? 'Saving…' : 'Save decision'}
+          </Button>
+        </form>
+      )}
     </Row>
   );
 };
@@ -461,6 +481,8 @@ export const ModerationPage: React.FC = () => {
                     key={a.id}
                     appeal={a}
                     report={reports.find((r) => r.id === a.reportId)}
+                    viewerId={session.user?.id}
+                    isPlatformAdmin={isPlatformAdmin}
                     onDone={done}
                   />
                 ))}

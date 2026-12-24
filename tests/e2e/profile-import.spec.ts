@@ -67,3 +67,24 @@ test('imports a JSON Resume after review, shows the source, and undoes it', asyn
   );
   expect(overflow).toBe(false);
 });
+
+test('an import without roles does not point at the work history, which would not show it', async ({
+  page,
+  request,
+}) => {
+  const account = await registerAccount(request, 'skill-import');
+  await useSession(page, account);
+  await page.goto('/import');
+  await page.getByTestId('import-source').selectOption('csv_skills');
+  await page.getByTestId('import-file').setInputFiles({
+    name: 'skills.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from('name\nTypeScript\n'),
+  });
+  await page.getByTestId('import-start').click();
+  await page.getByTestId('import-confirm').click();
+  const done = page.getByTestId('import-done');
+  await expect(done).toContainText('Added 1 entry');
+  await expect(done).toContainText('when you apply for a job');
+  await expect(done.getByRole('link')).toHaveCount(0);
+});

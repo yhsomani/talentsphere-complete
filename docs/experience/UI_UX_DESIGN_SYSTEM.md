@@ -204,8 +204,8 @@ Release follows PRD §8. "Outside" means that the feature has no release decisio
 | Part of the page failed | The rest stays, the failed part is named and has its own retry | `/jobs`, `/jobs/:id`, `/dashboard` |
 | Failed, can be retried | What failed, in plain words, and "Try again" (`LoadError`). Typed text is kept | On every J-02 screen |
 | Failed, cannot be retried | A final message and a way back, without "Try again" | `/jobs/:id`, `/messages/:id`, `/hiring/jobs/:id`, `/reference/:id` |
-| Not allowed | What this account cannot do, and what it can do instead. An outsider reads the same words for a private record as for a missing one | On the J-02 screens, except that `/messages` and `/notifications` say nothing special to a restricted account |
-| Restricted account | Only the pages it may use, and the way to appeal | Navigation, dashboard, jobs, job page, applications, hiring and profile |
+| Not allowed | What this account cannot do, and what it can do instead. An outsider reads the same words for a private record as for a missing one | On the J-02 screens |
+| Restricted account | Only the pages it may use, and the way to appeal | Navigation, dashboard, jobs, job page, applications, hiring and profile. Every other signed-in page is replaced by `RestrictedPage` |
 | Session ended | The sign-in page says why, then returns to the same address | Yes. Typed text is lost, except an application draft |
 | Changed by someone else | What changed, with the current value on screen | `/applications`, `/hiring/jobs/:id` |
 | Offline | One message for the whole app. No action pretends to succeed | Yes |
@@ -218,8 +218,8 @@ Release follows PRD §8. "Outside" means that the feature has no release decisio
 | `/jobs/:id` | | Retry reloads the page. Match, evidence and earlier application each fail alone | Missing job: final message. The apply panel explains: signed out, hiring account, restricted, job not open | Said in the apply panel | The heading is "Job" until the job is loaded |
 | Apply form | | Draft not loaded, draft conflict and failed save each have a message. A failed submit keeps the text | As above | As above | |
 | `/applications` | Yes | Retry. A failed action is shown in its dialog | A notice for hiring accounts, and one for restricted accounts with the way to appeal | The list is loaded all the same | Refreshes when the tab is opened again, but not while a dialog is open |
-| `/notifications` | Yes | Retry. "Mark all" reports its result | Not handled for restricted accounts | Not handled | A notice that could not be marked as read goes back to unread, with a message. The page says that nothing is emailed |
-| `/messages` | One text for each side | Retry | Not handled for restricted accounts | Yes | |
+| `/notifications` | Yes | Retry. "Mark all" reports its result | `RestrictedPage` for restricted accounts | Not handled | A notice that could not be marked as read goes back to unread, with a message. The page says that nothing is emailed |
+| `/messages` | One text for each side | Retry | `RestrictedPage` for restricted accounts | Yes | |
 | `/messages/:id` | Yes | Retry. A failed send keeps the text. A stale list says so | One final message | Yes | |
 | `/hiring` | No company, with set-up only where the server allows it; no jobs | Retry for companies, for jobs and for the skills in the job form | A notice for candidates, for restricted accounts, and for members who cannot manage jobs | Yes | Waits for the session before it shows anything that depends on the account. An account that may not create a company reads that the TalentSphere team sets it up |
 | `/hiring/jobs/:id` | No applicants; job not open | Retry. Two teammates changing one applicant is explained | One final message | Not used | A member of the company who may not review reads that their role does not include it |

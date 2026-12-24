@@ -2,7 +2,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useAction } from '../hooks/useAction.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
-import { apiJson, errorMessage } from '../lib/api.js';
+import { ApiError, apiJson, errorMessage } from '../lib/api.js';
 import { useSession } from '../lib/SessionContext.js';
 import {
   Avatar,
@@ -62,6 +62,8 @@ export const NetworkPage: React.FC = () => {
     pending_sent: null,
     accepted: null,
   });
+  // Connections are parked where the product is deployed (GAP-326): the API answers 404.
+  const [unavailable, setUnavailable] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -96,7 +98,8 @@ export const NetworkPage: React.FC = () => {
       });
       setLoadError(null);
     } catch (err) {
-      setLoadError(errorMessage(err));
+      if (err instanceof ApiError && err.status === 404) setUnavailable(true);
+      else setLoadError(errorMessage(err));
     }
   }, []);
 
@@ -260,6 +263,14 @@ export const NetworkPage: React.FC = () => {
     }
     return null;
   };
+
+  if (unavailable) {
+    return (
+      <Page title="Network" width="narrow">
+        <Notice data-testid="network-unavailable">Connections are not available.</Notice>
+      </Page>
+    );
+  }
 
   return (
     <Page title="Network">

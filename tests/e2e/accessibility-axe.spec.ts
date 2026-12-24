@@ -83,6 +83,14 @@ for (const path of PUBLIC_ROUTES) {
   });
 }
 
+// Narrow enough that the data tables scroll sideways, which must work from the keyboard.
+for (const path of ['/privacy', '/checkout']) {
+  test(`axe (320px wide): ${path} has no WCAG 2.x A or AA violations`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await scan(page, path);
+  });
+}
+
 test.describe('signed in', () => {
   test.beforeEach(async ({ page, request }) => {
     const registered = await request.post(`${API_BASE}/auth/register`, {

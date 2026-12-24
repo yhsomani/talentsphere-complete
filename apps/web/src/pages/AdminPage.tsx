@@ -241,6 +241,8 @@ export const AdminPage: React.FC = () => {
       }
     });
 
+  const durable = health?.persistence.coreLoop === 'postgres';
+
   if (session.status === 'loading') return <Loading label="Loading…" />;
   if (session.status === 'error') {
     return (
@@ -374,11 +376,18 @@ export const AdminPage: React.FC = () => {
                     { label: 'Queue', value: diag.queue },
                     { label: 'Maintenance mode', value: diag.inMaintenance ? 'On' : 'Off' },
                     { label: 'Registered users', value: diag.registeredUsersCount },
-                    { label: 'Active jobs', value: diag.activeJobsCount },
-                    { label: 'Persistence (core loop)', value: health?.persistence.coreLoop },
+                    { label: 'Background tasks waiting or running', value: diag.activeJobsCount },
+                    {
+                      label: 'Data storage',
+                      value: durable ? 'PostgreSQL' : 'Memory only',
+                    },
                   ]}
                 />
-                <p className="prose small">{health?.persistence.note}</p>
+                <p className="prose small">
+                  {durable
+                    ? 'Some features still keep their data in memory only, and lose it when the server restarts.'
+                    : 'All data is lost when the server restarts.'}
+                </p>
               </>
             )}
             <div className="inline-form">

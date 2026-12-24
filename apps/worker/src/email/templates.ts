@@ -25,12 +25,28 @@ function cleanFreeText(value: string | undefined): string {
     : flat;
 }
 
+const EXPIRY = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+  timeZone: 'UTC',
+});
+
+/** An ISO timestamp as words, in UTC: the worker does not know the reader's time zone. */
+function expiryText(value: string): string {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? value : `${EXPIRY.format(date)} UTC`;
+}
+
 const TEMPLATES: Record<EmailTemplateId, TemplateDefinition> = {
   'work_history.email_verification': {
     required: ['code', 'expiresAt'],
     render: (v) => ({
       subject: 'Your TalentSphere verification code',
-      text: `Your code is ${v.code}. It expires at ${v.expiresAt}.`,
+      text: `Your code is ${v.code}. It expires on ${expiryText(v.expiresAt)}.`,
     }),
   },
   'reference.request': {
@@ -54,7 +70,7 @@ const TEMPLATES: Record<EmailTemplateId, TemplateDefinition> = {
       text:
         `Someone asked to reset the password of your TalentSphere account. ` +
         `To choose a new password, open ${appUrl}/reset-password#token=${v.token} ` +
-        `before ${v.expiresAt}. The link works once. ` +
+        `before ${expiryText(v.expiresAt)}. The link works once. ` +
         `If you did not ask for this, ignore this email; your password stays the same.`,
     }),
   },

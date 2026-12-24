@@ -27,6 +27,7 @@ import {
   PlaceIcon,
   ClockIcon,
 } from '../components/ui/index.js';
+import { RestrictedNotice } from '../components/RestrictedNotice.js';
 import { NextMove, type Step } from '../components/NextMove.js';
 import { RecordChart } from '../components/RecordChart.js';
 import { SessionErrorNotice } from '../components/SessionErrorNotice.js';
@@ -588,20 +589,7 @@ export const DashboardPage: React.FC = () => {
       ) : session.status !== 'ready' ? (
         <Loading label="Loading your dashboard…" rows={4} data-testid="dashboard-loading" />
       ) : session.isRestricted ? (
-        <Notice tone="warning" data-testid="restricted-notice">
-          <p>
-            Your account is restricted. You can read the reason and appeal the decision. You can
-            still download or delete your data and change your password from your profile.
-          </p>
-          <div className="cluster">
-            <ButtonLink to="/reports" data-testid="restricted-reports-link">
-              Reports and decisions
-            </ButtonLink>
-            <ButtonLink to="/profile" data-testid="restricted-profile-link">
-              Go to your profile
-            </ButtonLink>
-          </div>
-        </Notice>
+        <RestrictedNotice />
       ) : session.isRecruiter ? (
         <RecruiterDashboard />
       ) : (

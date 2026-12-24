@@ -70,7 +70,7 @@ export const PrivacyPage: React.FC = () => {
             TalentSphere helps people show evidence of their work to employers. To do that, we
             process:
           </p>
-          <div className="table-scroll">
+          <div className="table-scroll" role="region" aria-label="Data we process" tabIndex={0}>
             <table>
               <caption className="sr-only">
                 Data we process, by category, with the legal basis for each

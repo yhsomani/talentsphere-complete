@@ -82,5 +82,14 @@ test.describe('E2E: Restricted account (K-14)', () => {
 
     // 4. Nothing the web asked for on the way was refused.
     expect(refused).toEqual([]);
+
+    // 5. A page opened by its address says the same instead of showing forms
+    // that the API refuses.
+    for (const path of ['/evidence', '/resumes', '/messages', '/notifications', '/settings']) {
+      await page.goto(path);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Account restricted');
+      await expect(page.getByTestId('restricted-notice')).toBeVisible();
+      await expect(page.locator('main form')).toHaveCount(0);
+    }
   });
 });
