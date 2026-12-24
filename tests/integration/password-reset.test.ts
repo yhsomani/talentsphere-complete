@@ -319,10 +319,10 @@ describe('Password reset of an account that is being deleted', () => {
       const create = resets.create;
       vi.spyOn(resets, 'create').mockImplementation(async function (
         this: MemoryPasswordResetStore,
-        record
+        ...args
       ) {
         await pause(200);
-        await create.call(this, record);
+        await create.call(this, ...args);
       });
       asked = requestReset();
       await pause(20);
@@ -341,10 +341,10 @@ describe('Password reset of an account that is being deleted', () => {
     const create = resets.create;
     const saving = vi.spyOn(resets, 'create').mockImplementation(async function (
       this: MemoryPasswordResetStore,
-      record
+      ...args
     ) {
       await pause(300);
-      await create.call(this, record);
+      await create.call(this, ...args);
     });
     const asked = requestReset();
     await vi.waitFor(() => expect(saving).toHaveBeenCalled(), { interval: 1 });

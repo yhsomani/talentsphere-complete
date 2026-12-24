@@ -25,7 +25,12 @@ import {
 import { registerBillingRoutes } from './billing-routes.js';
 import type { StripeGateway } from './stripe-gateway.js';
 import { eraseUserFiles, registerFileRoutes } from './file-routes.js';
-import { deriveFileUrlKey, requestIdFrom, serializeRequest } from './log-safety.js';
+import {
+  deriveFileUrlKey,
+  deriveWorkEmailCodeKey,
+  requestIdFrom,
+  serializeRequest,
+} from './log-safety.js';
 import { safeLogFields } from './storage/loggable-error.js';
 import { createAdminProposals } from './admin-proposals.js';
 import { registerAdminRoutes } from './admin-routes.js';
@@ -938,6 +943,11 @@ export async function buildApp(
 
   const sha256Hex = (value: string): string =>
     crypto.createHash('sha256').update(value).digest('hex');
+  const workEmailCodeKey = deriveWorkEmailCodeKey(
+    env.TOKEN_SECRET ?? crypto.randomBytes(32).toString('hex')
+  );
+  const hashWorkEmailCode = (workHistoryId: string, code: string): string =>
+    crypto.createHmac('sha256', workEmailCodeKey).update(`${workHistoryId}:${code}`).digest('hex');
   /** Constant-time comparison of two hex digests. */
   const safeEqualHex = (a: string, b: string): boolean =>
     a.length === b.length &&
@@ -1359,22 +1369,16 @@ export async function buildApp(
           );
           if (passwordResetSendDecision(sent) === 'send') {
             const { token, record } = issuePasswordResetToken(user.id, nowMs);
-            await storage.passwordResets.create(record);
-            // The email is the only way the token reaches the person, so the
-            // job is queued directly, like the other two emails, not through
-            // dispatchJob, which swallows a failure (GAP-222). If it cannot be
-            // queued, the token is removed so it does not count against the
-            // hourly limit; the answer stays the same 202 (no account oracle).
+            // The email is the only way the token reaches the person, so both
+            // are saved together or not at all (GAP-222, GAP-041). The answer
+            // stays the same 202 (no account oracle).
             try {
-              await storage.jobs.enqueue({
+              await storage.passwordResets.create(record, {
                 kind: 'auth.password_reset_requested',
                 payload: { to: user.email, token, expiresAt: record.expiresAt },
               });
             } catch (err) {
               req.log.error({ err }, 'password reset email could not be queued');
-              await storage.passwordResets.delete(record.id).catch((cleanupErr) => {
-                req.log.error({ err: cleanupErr }, 'unqueued password reset token not removed');
-              });
             }
           }
         });
@@ -3667,8 +3671,8 @@ export async function buildApp(
     maybeExtractUser,
     sessionSourceOf,
     persist,
-    storage,
     sha256Hex,
+    hashWorkEmailCode,
     safeEqualHex,
     notificationFor,
     appliedToTeamOf,
@@ -3970,16 +3974,6 @@ export async function buildApp(
         });
         return;
       }
-      case 'referenceDelete': {
-        const ref = employmentReferencesById.get(op.id);
-        if (!ref) return;
-        employmentReferencesById.delete(op.id);
-        removeFrom(employmentReferencesByHistoryId, ref.workHistoryId, op.id);
-        if (ref.clientRequestId) {
-          referencesByClientRequest.delete(`${ref.candidateId}:${ref.clientRequestId}`);
-        }
-        return;
-      }
       case 'evidenceDelete': {
         const item = evidenceById.get(op.id);
         if (!item) return;
@@ -4146,8 +4140,6 @@ export async function buildApp(
       case 'refereeErase':
       case 'reference':
         return `reference:${op.value.id}`;
-      case 'referenceDelete':
-        return `reference:${op.id}`;
       case 'emailChallenge':
         return `emailChallenge:${op.value.workHistoryId}`;
       case 'emailChallengeDelete':
@@ -4191,8 +4183,6 @@ export async function buildApp(
       case 'refereeErase':
       case 'reference':
         return employmentReferencesById.get(op.value.id);
-      case 'referenceDelete':
-        return employmentReferencesById.get(op.id);
       case 'emailChallenge':
         return emailChallengesByHistoryId.get(op.value.workHistoryId);
       case 'emailChallengeDelete':

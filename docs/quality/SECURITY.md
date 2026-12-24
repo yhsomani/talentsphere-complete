@@ -57,7 +57,6 @@ Known and not fixed. They are not accepted risks: the owner has not decided on t
 - The candidate's data export still includes referees' free-text notes (`summaryNotes`) on the references the candidate requested.
 - The work-email check refuses a company website that is a bare top-level domain (`https://com`). It keeps no list of public suffixes, so a website such as `co.uk` would still match every address under it.
 - “Who can send you messages” does not cover the note in a connection request. “Allow connection requests” controls that; whether the first setting should also apply is an owner decision.
-- The hash of a work-email code has no server key (GAP-314).
 - One platform admin can suspend an account from the admin console. The person reads the reason and can appeal, and another moderator or admin decides the appeal. Lifting a ban from the console takes two platform admins, like the ban itself (BR-068). The first request is kept in the audit log, but the open proposal is in memory only, so after a restart the first admin asks again.
 - Camera and microphone are switched off for the whole site (`Permissions-Policy`). Live interviews would need them. Before interviews leave the parked list, the owner decides the policy. A response header covers the whole web document, so the interview room would have to load as its own page, and an embedded meeting also needs its provider in `frame-src`.
 
@@ -315,9 +314,11 @@ restore the old password (`tests/pg/concurrency.test.ts`).
 A verification tier is only as strong as the proof behind it, so the person being
 verified must never hold the proof.
 
-- **Corporate email:** a single-use 6-digit code is emailed to the address; only its
-  SHA-256 is stored (`work_history_email_challenges`), it expires after 15 minutes and
-  allows 5 wrong attempts. The code is never returned to the browser that asked for it.
+- **Corporate email:** a single-use 6-digit code is emailed to the address; only a
+  hash made with a server key is stored (`work_history_email_challenges`, key from
+  `deriveWorkEmailCodeKey`), so the table alone does not allow guessing the code. It expires
+  after 15 minutes and allows 5 wrong attempts. Until the email is sent, its queued job
+  holds the code itself. The code is never returned to the browser that asked for it.
 - **References:** the referee's one-time token is delivered only to the referee; only
   its SHA-256 is stored (`employment_references.token_hash`), submission requires it,
   and it dies on use. The candidate never sees it.

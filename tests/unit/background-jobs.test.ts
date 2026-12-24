@@ -231,8 +231,8 @@ describe('Shared retry brain', () => {
 
 describe('Dispatch kind drift guard (server.ts ↔ DISPATCH_EVENT_KINDS)', () => {
   const serverSource = fs.readFileSync(path.join(repoRoot, 'apps/api/src/server.ts'), 'utf8');
-  // Required delivery jobs now enqueue directly so an enqueue failure cannot
-  // be mistaken for successful email dispatch. Both paths must remain covered.
+  // The three emails are queued with the record they carry (GAP-041), not
+  // through dispatchJob. Both paths must remain covered.
   // Stripe billing emits from its own module (it receives dispatchJob as `deps`).
   const stripeBillingSource = fs.readFileSync(
     path.join(repoRoot, 'apps/api/src/billing-stripe.ts'),
@@ -275,7 +275,7 @@ describe('Dispatch kind drift guard (server.ts ↔ DISPATCH_EVENT_KINDS)', () =>
     ),
     ...[
       ...`${serverSource}\n${routeModuleSource}`.matchAll(
-        /await storage\.jobs\.enqueue\(\{\s*kind: '([^']+)'/g
+        /(?:kind: 'queueJob',\s*value: |passwordResets\.create\(record, )\{\s*kind: '([^']+)'/g
       ),
     ].map((m) => m[1]),
   ];

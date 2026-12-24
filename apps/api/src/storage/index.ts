@@ -368,7 +368,7 @@ class PgStorage implements Storage {
 class MemoryStorage implements Storage {
   readonly mode = 'memory' as const;
   readonly jobs: JobStore = new MemoryJobStore();
-  readonly core: CoreStore = new MemoryCoreStore();
+  readonly core: CoreStore = new MemoryCoreStore(this.jobs);
   readonly erasureRequests: ErasureRequestStore = new MemoryErasureRequestStore();
   readonly accountMetadata: AccountMetadataStore = new MemoryAccountMetadataStore();
   readonly savedSearches: SavedSearchStore = new MemorySavedSearchStore();
@@ -380,7 +380,7 @@ class MemoryStorage implements Storage {
   readonly featureFlags: FeatureFlagStore = new MemoryFeatureFlagStore();
   readonly billing: BillingStore = new MemoryBillingStore();
   readonly applicationDrafts: ApplicationDraftStore = new MemoryApplicationDraftStore();
-  readonly passwordResets: PasswordResetStore = new MemoryPasswordResetStore();
+  readonly passwordResets: PasswordResetStore = new MemoryPasswordResetStore(this.jobs);
   readonly files: FileStore = new MemoryFileStore();
   readonly portfolio: PortfolioStore = new MemoryPortfolioStore();
   readonly resumes: ResumeStore = new MemoryResumeStore();

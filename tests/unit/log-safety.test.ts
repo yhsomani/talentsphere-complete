@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { deriveFileUrlKey, redactUrl, requestIdFrom } from '../../apps/api/src/log-safety.js';
+import {
+  deriveFileUrlKey,
+  deriveWorkEmailCodeKey,
+  redactUrl,
+  requestIdFrom,
+} from '../../apps/api/src/log-safety.js';
 
 describe('log safety (GAP-008)', () => {
   it('keeps the path and the parameter names, and no value', () => {
@@ -38,5 +43,15 @@ describe('log safety (GAP-008)', () => {
     expect(deriveFileUrlKey(secret)).toBe(deriveFileUrlKey(secret));
     expect(deriveFileUrlKey(secret)).not.toBe(secret);
     expect(deriveFileUrlKey(secret)).not.toBe(deriveFileUrlKey('t'.repeat(64)));
+  });
+
+  it('derives a separate key for work-email codes (GAP-314)', () => {
+    const secret = 's'.repeat(64);
+    expect(deriveWorkEmailCodeKey(secret)).toBe(deriveWorkEmailCodeKey(secret));
+    expect([
+      secret,
+      deriveFileUrlKey(secret),
+      deriveWorkEmailCodeKey('t'.repeat(64)),
+    ]).not.toContain(deriveWorkEmailCodeKey(secret));
   });
 });

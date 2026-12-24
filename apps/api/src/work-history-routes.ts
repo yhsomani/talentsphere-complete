@@ -45,7 +45,6 @@ import { createTurns } from './in-turn.js';
 import type {
   CoreOp,
   EmailChallenge,
-  Storage,
   StoredOrganization,
   StoredReference,
   StoredUser,
@@ -60,8 +59,9 @@ export interface WorkHistoryRouteDeps {
   /** The session sent with the request, whether or not it is still valid. */
   sessionSourceOf(req: FastifyRequest): unknown;
   persist(...ops: CoreOp[]): Promise<void>;
-  storage: Pick<Storage, 'jobs'>;
   sha256Hex(value: string): string;
+  /** Keyed: a code has a million values, so a plain hash of it can be reversed (GAP-314). */
+  hashWorkEmailCode(workHistoryId: string, code: string): string;
   safeEqualHex(a: string, b: string): boolean;
   /** The notification to store, or null when the recipient does not want it. */
   notificationFor(params: {
@@ -103,8 +103,8 @@ export function registerWorkHistoryRoutes(app: FastifyInstance, deps: WorkHistor
     maybeExtractUser,
     sessionSourceOf,
     persist,
-    storage,
     sha256Hex,
+    hashWorkEmailCode,
     safeEqualHex,
     notificationFor,
     appliedToTeamOf,
@@ -315,42 +315,33 @@ export function registerWorkHistoryRoutes(app: FastifyInstance, deps: WorkHistor
         const challenge: EmailChallenge = {
           workHistoryId: id,
           email,
-          codeHash: sha256Hex(`${id}:${code}`),
+          codeHash: hashWorkEmailCode(id, code),
           attempts: 0,
           expiresAt: new Date(now.getTime() + EMAIL_CHALLENGE_TTL_MS).toISOString(),
           createdAt: now.toISOString(),
         };
+        // The worker delivers the code; it is never returned to the browser
+        // that asked for it. The code and its email are saved together, so a
+        // code never waits without its email (GAP-041), and a failure leaves
+        // no cooldown and gives the budget back (K-05).
         try {
-          await persist({ kind: 'emailChallenge', value: challenge });
+          await persist(
+            { kind: 'emailChallenge', value: challenge },
+            {
+              kind: 'queueJob',
+              value: {
+                kind: 'work_history.email_verification_requested',
+                payload: { workHistoryId: id, to: email, code, expiresAt: challenge.expiresAt },
+              },
+              // An earlier code no longer works. Still waiting for the
+              // provider, its email could arrive after the new one.
+              replaces: { payloadField: 'workHistoryId', values: [id] },
+            }
+          );
         } catch (err) {
           releaseSend();
-          throw err;
-        }
-        // The worker delivers this (email provider) — the code is never
-        // returned to the browser that asked for it.
-        // Credentials must be durably queued. Failure must not be swallowed
-        // or reported to the user as a successful delivery request.
-        // An earlier code no longer works. Still waiting for the provider, its
-        // email could arrive after the new one.
-        await storage.jobs
-          .cancelQueued({
-            kind: 'work_history.email_verification_requested',
-            payloadField: 'workHistoryId',
-            values: [id],
-          })
-          .catch(() => 0);
-        try {
-          await storage.jobs.enqueue({
-            kind: 'work_history.email_verification_requested',
-            payload: { workHistoryId: id, to: email, code, expiresAt: challenge.expiresAt },
-          });
-        } catch {
-          // No code was queued: remove exactly this challenge (a retry must
-          // not hit the re-issue cooldown) and give the budget back (K-05).
-          await persist({ kind: 'emailChallengeDelete', workHistoryId: id, base: challenge }).catch(
-            () => undefined
-          );
-          releaseSend();
+          if (err instanceof DomainError) throw err;
+          req.log.error({ err }, 'work email code could not be saved and queued');
           throw new DomainError('SERVICE_UNAVAILABLE', 'Verification email could not be queued.');
         }
         return reply.status(202).send({
@@ -378,7 +369,7 @@ export function registerWorkHistoryRoutes(app: FastifyInstance, deps: WorkHistor
           'Too many incorrect codes. Request a new code.'
         );
       }
-      if (!safeEqualHex(sha256Hex(`${id}:${body.verificationCode.trim()}`), challenge.codeHash)) {
+      if (!safeEqualHex(hashWorkEmailCode(id, body.verificationCode.trim()), challenge.codeHash)) {
         // base: two concurrent wrong guesses must count as two attempts —
         // the loser of the race is refused (409), never folded into one.
         await persist({
@@ -491,33 +482,32 @@ export function registerWorkHistoryRoutes(app: FastifyInstance, deps: WorkHistor
           clientRequestId: body.clientRequestId,
         };
         const releaseSend = reserveSends(`ref-user:${session.userId}`);
+        const candidateName = profilesByUserId.get(workHistory.candidateId)?.fullName;
+        // The request and its invitation are saved together (GAP-041): after a
+        // failure, a retry (same or new clientRequestId) asks again (K-02).
         try {
-          await persist({ kind: 'reference', value: stored });
+          await persist(
+            { kind: 'reference', value: stored },
+            {
+              kind: 'queueJob',
+              value: {
+                kind: 'reference.requested',
+                payload: {
+                  referenceId: stored.id,
+                  to: stored.refereeEmail,
+                  refereeName: stored.refereeName,
+                  candidateName,
+                  companyName: workHistory.companyName,
+                  title: workHistory.title,
+                  token,
+                },
+              },
+            }
+          );
         } catch (err) {
           releaseSend();
-          throw err;
-        }
-
-        const candidateName = profilesByUserId.get(workHistory.candidateId)?.fullName;
-        try {
-          await storage.jobs.enqueue({
-            kind: 'reference.requested',
-            payload: {
-              referenceId: stored.id,
-              to: stored.refereeEmail,
-              refereeName: stored.refereeName,
-              candidateName,
-              companyName: workHistory.companyName,
-              title: workHistory.title,
-              token,
-            },
-          });
-        } catch {
-          releaseSend();
-          // Undo the request, so a retry (same or new clientRequestId) asks again (K-02).
-          await persist({ kind: 'referenceDelete', id: stored.id, base: stored }).catch(
-            () => undefined
-          );
+          if (err instanceof DomainError) throw err;
+          req.log.error({ err }, 'reference invitation could not be saved and queued');
           throw new DomainError('SERVICE_UNAVAILABLE', 'Reference invitation could not be queued.');
         }
 

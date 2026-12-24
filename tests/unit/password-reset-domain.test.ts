@@ -7,6 +7,7 @@ import {
   PASSWORD_RESET_MAX_PER_HOUR,
   PASSWORD_RESET_TTL_MS,
 } from '../../packages/domain/src/auth.js';
+import { MemoryJobStore } from '../../packages/domain/src/background-jobs.js';
 import { MemoryPasswordResetStore } from '../../apps/api/src/storage/password-reset-store.js';
 import { renderTemplate } from '../../apps/worker/src/email/templates.js';
 
@@ -33,11 +34,12 @@ describe('password reset tokens (ADR-019)', () => {
   });
 
   it('a token can be claimed once, and invalidating a user ends the rest', async () => {
-    const store = new MemoryPasswordResetStore();
+    const store = new MemoryPasswordResetStore(new MemoryJobStore());
+    const email = { kind: 'auth.password_reset_requested', payload: {} };
     const a = issuePasswordResetToken('user-1');
     const b = issuePasswordResetToken('user-1');
-    await store.create(a.record);
-    await store.create(b.record);
+    await store.create(a.record, email);
+    await store.create(b.record, email);
     const now = new Date().toISOString();
     expect(await store.countSince('user-1', new Date(Date.now() - 60_000).toISOString())).toBe(2);
     expect((await store.claim(a.record.tokenHash, now))?.userId).toBe('user-1');

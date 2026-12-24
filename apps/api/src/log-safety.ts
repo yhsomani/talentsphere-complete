@@ -36,6 +36,14 @@ export function requestIdFrom(header: string | string[] | undefined): string {
   return `req_${crypto.randomUUID()}`;
 }
 
+/** Key for the hashes of work-email codes; the database never holds it (GAP-314). */
+export function deriveWorkEmailCodeKey(tokenSecret: string): string {
+  return crypto
+    .createHmac('sha256', tokenSecret)
+    .update('talentsphere:work-email-code:v1')
+    .digest('hex');
+}
+
 export function deriveFileUrlKey(tokenSecret: string): string {
   return crypto.createHmac('sha256', tokenSecret).update('talentsphere:file-url:v1').digest('hex');
 }

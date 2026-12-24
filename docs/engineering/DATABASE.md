@@ -67,8 +67,11 @@ restart; dedicated SQL-backed stores have their own read behavior.
 
 This is a single-writer architecture, not a distributed cache. The core transaction
 does not automatically include dedicated stores, Stripe calls or queued jobs.
-`dispatchJob` follows committed effects and logs enqueue failures. There is no
-transactional outbox guaranteeing delivery of every committed event.
+The three emails a person waits for (reset link, work-email code, reference
+invitation) are the exception: their job is written in the transaction that saves
+what they carry (`queueJob` in `storage/core-store.ts`, `create` in
+`storage/password-reset-store.ts`). Every other event has no consumer today:
+`dispatchJob` queues it after the commit, logs an enqueue failure, and may lose it.
 
 Long-tail modules (XP, learning impact,
 analytics, reputation and intelligence) retain Maps even
