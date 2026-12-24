@@ -277,7 +277,8 @@ archive of every ephemeral module.
 | --- | --- |
 | Kept, reason recorded | `admin_audit_logs`, `course_certificates`, `data_erasure_requests`, `job_applications` (open ones withdrawn, cover letter and evidence cleared), `profiles` (anonymised), `revoked_sessions` |
 | Kept, no decision recorded (GAP-233) | `certificate_revocations`, `courses`, `moderation_appeals`, `moderation_reports` (including the reporter's free text), `notification_preferences`, `org_memberships` |
-| Deleted in code, listed there as unverified (GAP-234) | `challenge_submissions`, `employment_references`, `files`, `interview_scorecards`, `salary_reports`, `skill_freshness`, `subscriptions`. Other tests cover `files`, `interview_scorecards`, `salary_reports` and `skill_freshness` |
+| Partly deleted, listed there as unverified (GAP-338) | `employment_references`: rows about the person go with their work history; rows they wrote for someone else keep their name, email and notes |
+| Deleted in code, listed there as unverified (GAP-234) | `challenge_submissions`, `files`, `interview_scorecards`, `salary_reports`, `skill_freshness`, `subscriptions`. Other tests cover `files`, `interview_scorecards`, `salary_reports` and `skill_freshness` |
 | Kept with the author anonymised, listed there as unverified | `interview_questions` |
 | Never written by the app | The tables under "Tables no production code uses" |
 | Deleted | All other tables that name a person |

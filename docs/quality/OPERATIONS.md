@@ -109,9 +109,9 @@ First versions, written from the code on 2026-12-23. **None has been tried on a 
 
 ### The site is down
 
-1. Open `https://<domain>/ready`. `503` means the database or the writer lease is lost; no answer means the proxy or the host.
+1. Open `https://<domain>/ready`. `503` means the database or the writer lease is lost, or a write got no answer from the database; no answer means the proxy or the host.
 2. On the host: `docker compose ... ps`, then the last lines of `docker compose ... logs api`.
-3. The API stops by itself when it loses the writer lease, and refuses to start while another API holds it. Make sure only one API process uses the database, then start it again.
+3. The API stops by itself when it loses the writer lease or when a write gets no answer (log line `postgres connection lost before a write was answered`), and refuses to start while another API holds it. Make sure only one API process uses the database, then start it again.
 4. A configuration error at boot names the setting in the log. Correct `.env`; do not switch the check off.
 5. When it answers again, run `bash deploy/oracle/smoke.sh`. Every line must say PASS.
 
@@ -461,7 +461,7 @@ separate staging evidence and operator approval before closing #46 or #47.
 ### Health
 
 - `/health` — liveness. `/api/v1/health` — adds environment. Both are exempt from the rate limiter, so a load balancer's polling can never throttle the API into looking dead.
-- `/ready` — readiness: a live database round trip (2 s budget, result cached 1 s), answering ready or not ready; 503 when the writer lease is lost. The worker is not a dependency. Both Caddyfiles (`deploy/oracle/Caddyfile`, `deploy/coolify/Caddyfile`) proxy `/health` and `/ready` to the API, so an uptime monitor on `https://<domain>/ready` sees the API's answer (GAP-100, closed; re-read 2026-12-21). Until that fix only `/api/*` reached the API and these paths returned the web page.
+- `/ready` — readiness: a live database round trip (2 s budget, result cached 1 s), answering ready or not ready; 503 when the writer lease is lost or a write got no answer. The worker is not a dependency. Both Caddyfiles (`deploy/oracle/Caddyfile`, `deploy/coolify/Caddyfile`) proxy `/health` and `/ready` to the API, so an uptime monitor on `https://<domain>/ready` sees the API's answer (GAP-100, closed; re-read 2026-12-21). Until that fix only `/api/*` reached the API and these paths returned the web page.
 - `GET /api/v1/admin/health-diagnostics` (platform admin) — storage mode, database
   reachability (a live round-trip), queue status and active job count, and how many routes
   are durable. Worker liveness uses the database heartbeat and flags an absent or stale worker.

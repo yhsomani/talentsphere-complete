@@ -303,6 +303,12 @@ non-durable development/tests; deployed API entry checks refuse it. The worker
 reads its environment separately and checks its delivery prerequisites; it does
 not run the entire API environment validator.
 
+A database connection that dies during a request fails that request only
+(`watchedClient` in `storage/watched-client.ts`). If it dies while a commit or a
+single write waits for its answer, the row may be stored without the read model
+knowing. The API then answers 503 and stops for a restart, as when it loses the
+writer lease.
+
 ## 17. Integrations
 
 Stripe SDK calls live in `stripe-gateway.ts`; normalized snapshots keep provider

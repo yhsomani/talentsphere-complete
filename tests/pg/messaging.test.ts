@@ -6,7 +6,7 @@
  *
  * Requires TEST_DATABASE_URL. Run: pnpm test:pg.
  */
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import pg from 'pg';
@@ -204,6 +204,54 @@ describe('Messaging on PostgreSQL', () => {
     ).toHaveLength(1);
   });
 
+  it('shows messages in the order they were written, whichever is stored first', async () => {
+    const [first, second] = ['Written first', 'Written second'];
+    const rec = await login(app, 'rec@acme.example');
+    const cand = await login(app, 'cand@example.org');
+    const original = pg.Client.prototype.query as (...args: unknown[]) => unknown;
+    let release = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    let waiting = false;
+    const spy = vi.spyOn(pg.Client.prototype, 'query').mockImplementation(function (
+      this: unknown,
+      ...args: unknown[]
+    ) {
+      if (!waiting && args[0] === 'BEGIN') {
+        waiting = true;
+        return held.then(() => original.apply(this, args)) as never;
+      }
+      return original.apply(this, args) as never;
+    });
+    const say = (content: string) =>
+      call(app, 'POST', `/api/v1/threads/${ids.thread}/messages`, rec, { content });
+    try {
+      const slow = say(first);
+      await vi.waitFor(() => expect(waiting).toBe(true));
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      expect((await say(second)).status).toBe(201);
+      release();
+      expect((await slow).status).toBe(201);
+    } finally {
+      release();
+      spy.mockRestore();
+    }
+
+    const shown = async () => {
+      const { body } = await call(app, 'GET', '/api/v1/threads', cand);
+      const thread = body.threads.find((t: Json) => t.id === ids.thread);
+      const bell = await call(app, 'GET', '/api/v1/notifications', cand);
+      return {
+        last: thread.lastMessage.content,
+        bell: bell.body.notifications.map((n: Json) => n.id),
+      };
+    };
+    const live = await shown();
+    expect(live.last).toBe(second);
+    await app.close();
+    app = await boot();
+    expect(await shown()).toEqual(live);
+  });
+
   it('two people starting a conversation at the same moment get one conversation', async () => {
     const rec = await login(app, 'rec@acme.example');
     for (let i = 0; i < 5; i++) {
@@ -265,6 +313,8 @@ describe('Messaging on PostgreSQL', () => {
     expect(view.body.messages.map((m: Json) => m.content)).toEqual([
       'Are you free on Thursday?',
       'See you then.',
+      'Written first',
+      'Written second',
     ]);
   });
 });

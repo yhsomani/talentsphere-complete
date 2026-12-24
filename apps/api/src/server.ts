@@ -87,6 +87,7 @@ import {
   type StoredReference,
   type StoredUser,
   type StoredWorkHistory,
+  unstorableValue,
 } from './storage/index.js';
 import {
   DomainError,
@@ -552,7 +553,9 @@ export async function buildApp(
   const logRejected = (req: FastifyRequest, statusCode: number, code: string) =>
     req.log.info({ statusCode, code }, 'API request rejected');
 
-  app.setErrorHandler((error: Error, req: FastifyRequest, reply: FastifyReply) => {
+  app.setErrorHandler((raised: Error, req: FastifyRequest, reply: FastifyReply) => {
+    // Stores other than the core store pass the database's own error on.
+    const error = unstorableValue(raised) ?? raised;
     if (error instanceof ZodError) {
       logRejected(req, 400, 'VALIDATION_FAILED');
       const errorBody: ErrorEnvelope = {
@@ -3666,6 +3669,11 @@ export async function buildApp(
     index.set(key, list);
   }
 
+  type Dated = { id: string; createdAt: string };
+  /** The order a restart loads them in: `ORDER BY created_at, id`. */
+  const isOlder = (a: Dated, b: Dated) =>
+    a.createdAt < b.createdAt || (a.createdAt === b.createdAt && a.id < b.id);
+
   function removeFrom<T extends { id: string }>(index: Map<string, T[]>, key: string, id: string) {
     const list = index.get(key);
     if (!list) return;
@@ -3775,7 +3783,11 @@ export async function buildApp(
         const list = notificationsByRecipientId.get(op.value.recipientId) || [];
         const at = list.findIndex((n) => n.id === op.value.id);
         if (at >= 0) list[at] = op.value;
-        else list.unshift(op.value); // newest first
+        else {
+          // Newest first, also when two commits finish in the other order.
+          const older = list.findIndex((n) => isOlder(n, op.value));
+          list.splice(older < 0 ? list.length : older, 0, op.value);
+        }
         notificationsByRecipientId.set(op.value.recipientId, list);
         return;
       }
@@ -3858,7 +3870,10 @@ export async function buildApp(
         if (messagesById.has(op.value.id)) return;
         messagesById.set(op.value.id, op.value);
         const list = messagesByThreadId.get(op.value.threadId) || [];
-        list.push(op.value);
+        // Oldest first, also when two commits finish in the other order.
+        let at = list.length;
+        while (at > 0 && isOlder(op.value, list[at - 1])) at -= 1;
+        list.splice(at, 0, op.value);
         messagesByThreadId.set(op.value.threadId, list);
         if (op.value.clientMessageId) {
           messagesByClientMessageId.set(

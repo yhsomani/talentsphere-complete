@@ -1,4 +1,4 @@
-import type pg from 'pg';
+import pg from 'pg';
 import type { AdminAuditLog, FeatureFlag } from '@talentsphere/domain';
 import { insertAdminAuditLog } from './admin-audit-store.js';
 import { upsertFeatureFlag } from './feature-flag-store.js';
@@ -263,6 +263,21 @@ function assertGuardHeld(guarded: boolean, result: { rowCount: number | null }):
  * that slips past the read-model check (two concurrent sign-ups with the same
  * email) still surfaces as a 409, not a 500.
  */
+/**
+ * Class 22 (data exception): a value the database cannot store — an impossible
+ * date, a number out of range, an over-long string, a NUL character. Contract
+ * validation should reject these first; this keeps any gap a 422, not a 500.
+ */
+export function unstorableValue(err: unknown): DomainError | null {
+  const code = (err as { code?: unknown } | null)?.code;
+  if (!(err instanceof pg.DatabaseError) || typeof code !== 'string' || !code.startsWith('22')) {
+    return null;
+  }
+  return new DomainError('VALIDATION_FAILED', 'A value in this request cannot be stored.', {
+    sqlState: code,
+  });
+}
+
 function translatePgError(err: unknown): never {
   if (err instanceof DomainError) throw err;
   const e = err as { code?: string; constraint?: string; detail?: string };
@@ -285,15 +300,7 @@ function translatePgError(err: unknown): never {
       constraint: e.constraint,
     });
   }
-  // Class 22 (data exception): a value the database cannot store — an
-  // impossible date, a number out of range, an over-long string. Contract
-  // validation should reject these first; this keeps any gap a 422, not a 500.
-  if (typeof e?.code === 'string' && e.code.startsWith('22')) {
-    throw new DomainError('VALIDATION_FAILED', 'A value in this request cannot be stored.', {
-      sqlState: e.code,
-    });
-  }
-  throw err;
+  throw unstorableValue(err) ?? err;
 }
 
 async function writeOp(db: Queryable, op: CoreOp): Promise<void> {

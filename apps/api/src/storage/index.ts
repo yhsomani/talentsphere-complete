@@ -6,6 +6,7 @@ import {
   type JobStore,
 } from '@talentsphere/domain';
 import { MemoryCoreStore, PgCoreStore, type CoreStore } from './core-store.js';
+import { watchedClient } from './watched-client.js';
 import {
   MemoryAccountMetadataStore,
   PgAccountMetadataStore,
@@ -210,6 +211,9 @@ class PgStorage implements Storage {
   constructor(databaseUrl: string, encryptionKey?: string) {
     this.target = redactDsn(databaseUrl);
     this.pool = new pg.Pool({
+      // After a write with an unknown outcome the read model cannot be trusted:
+      // the same stop and restart as a lost writer lease rebuilds it.
+      Client: watchedClient(() => this.markWriterLeaseLost()),
       connectionString: databaseUrl,
       onConnect: limitStatementTime,
       // Fail fast: an unreachable host must not hang the boot check.
@@ -331,7 +335,7 @@ class PgStorage implements Storage {
       return {
         ok: false,
         latencyMs: null,
-        detail: 'Exclusive API writer lease lost; restart required.',
+        detail: 'Exclusive API writer lease lost or a write left unanswered; restart required.',
       };
     }
     try {
