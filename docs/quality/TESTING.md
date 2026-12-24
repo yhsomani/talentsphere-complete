@@ -10,7 +10,7 @@ This file owns the test strategy, what each suite proves, which tests cover the 
 
 It describes that commit only. It says nothing about staging, real email, a restore, or a person using a screen reader. The "expected failure" is one test marked `it.fails` that recorded a known limit (the order of a person's evidence list); the list was corrected on 2026-12-23 and the test now runs as a normal one.
 
-**Files today (2026-12-24):** 108 unit, 100 integration, 9 security, 40 PostgreSQL and 92 browser spec files. 32 of the 92 browser specs open no page: they call the API only.
+**Files today (2026-12-24):** 109 unit, 104 integration, 11 security, 43 PostgreSQL and 93 browser spec files. 32 of the 92 browser specs open no page: they call the API only.
 
 **What each suite runs on.** Unit, integration and security tests use in-memory storage. `tests/pg` uses real PostgreSQL. The browser suite runs the API with in-memory storage, parked features switched on, rate limits raised to 100,000 and simulated billing (`scripts/start-e2e-api.mjs`). So a green browser run does **not** prove that data survives a restart, that parked features are hidden, or that production limits work. No test drives a browser against PostgreSQL; [launch item 13](OPERATIONS.md#launch-list) is that check, by hand, on staging.
 
@@ -170,7 +170,7 @@ A route that opens, or a run on in-memory storage, proves neither durability nor
 
 ### Tests for each feature of the first release
 
-Mapped from file names, test titles and feature tags on 2026-12-22, not from every test body. A listed file exists; it does not mean that every acceptance criterion is covered. Three sweeps cover every route and are not repeated: `route-authz-sweep` (a caller without a session is refused unless the route is public), `csrf-route-sweep`, and `route-access-rules` (every route that is not parked, tried as each kind of person, with the Access column as the expected result).
+Mapped from file names, test titles and feature tags on 2026-12-22, not from every test body. A listed file exists; it does not mean that every acceptance criterion is covered. Four sweeps cover the routes and are not repeated: `route-authz-sweep` (a caller without a session is refused unless the route is public), `csrf-route-sweep`, and `route-access-rules` (every route that is not parked, tried as each kind of person, with the Access column as the expected result), and `ownership-sweep` (real records of one person, tried by strangers and then by the owner; a new route that takes an id must be added to it or excused there).
 
 Names are files in `tests/unit`, `tests/integration`, `tests/security`, `tests/pg` and `tests/e2e`. "(API)" marks a browser spec that opens no page.
 

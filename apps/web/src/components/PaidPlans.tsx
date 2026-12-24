@@ -1,8 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ApiError, apiJson, errorMessage } from '../lib/api.js';
 import { formatMoney } from '../lib/format.js';
 import { createStableKeyer } from '../lib/idempotency.js';
-import { Button, Notice, Section } from './ui/index.js';
+import { Button, LoadError, Notice, Section } from './ui/index.js';
 
 interface Plan {
   tier: string;
@@ -34,14 +34,41 @@ interface PlansResponse {
   checkoutEnabled?: boolean;
 }
 
+export interface PaidPlansOffer {
+  /** Empty unless the server says a purchase can really be started (Stripe configured). */
+  plans: Plan[];
+  failed: boolean;
+  load(): Promise<void>;
+}
+
+/** The paid plans on offer. The pricing page's own words depend on them too (GAP-062). */
+export function usePaidPlans(): PaidPlansOffer {
+  const [plans, setPlans] = useState<Plan[]>([]);
+  const [failed, setFailed] = useState(false);
+  const load = useCallback(async () => {
+    try {
+      const data = await apiJson<PlansResponse>('/api/v1/billing/plans');
+      setPlans(data.checkoutEnabled ? data.plans.filter((p) => p.tier !== 'free') : []);
+      setFailed(false);
+    } catch {
+      setFailed(true);
+    }
+  }, []);
+  useEffect(() => {
+    void load();
+  }, [load]);
+  return { plans, failed, load };
+}
+
 /**
- * Paid plans, shown only when the server says a purchase can really be
- * started (Stripe configured). Otherwise this renders nothing and the page
- * keeps its free-only early-access copy. The browser sends
+ * Paid plans, shown only when they are on offer. Otherwise this renders
+ * nothing and the page keeps its free-only early-access copy. The browser sends
  * a plan name only; the price is chosen and charged by Stripe on the server.
  */
-export const PaidPlans: React.FC<{ signedIn: boolean }> = ({ signedIn }) => {
-  const [plans, setPlans] = useState<Plan[]>([]);
+export const PaidPlans: React.FC<{ signedIn: boolean; offer: PaidPlansOffer }> = ({
+  signedIn,
+  offer: { plans, failed, load },
+}) => {
   const [subscription, setSubscription] = useState<SubscriptionState | null>(null);
   const [entitledTier, setEntitledTier] = useState<string | null>(null);
   const [usage, setUsage] = useState<UsageState | null>(null);
@@ -54,16 +81,6 @@ export const PaidPlans: React.FC<{ signedIn: boolean }> = ({ signedIn }) => {
   // key, so the server returns the same Checkout Session instead of opening
   // a second one (C-21). Another plan or cycle is a new purchase: a new key.
   const checkoutKeyer = useRef(createStableKeyer());
-
-  useEffect(() => {
-    const controller = new AbortController();
-    apiJson<PlansResponse>('/api/v1/billing/plans', { signal: controller.signal })
-      .then((data) => {
-        if (data.checkoutEnabled) setPlans(data.plans.filter((p) => p.tier !== 'free'));
-      })
-      .catch(() => undefined); // The free pricing page stands on its own.
-    return () => controller.abort();
-  }, []);
 
   // Display only: the server decides the plan and the limits. Asked only
   // when paid plans are on offer, because nothing here is shown otherwise
@@ -109,6 +126,15 @@ export const PaidPlans: React.FC<{ signedIn: boolean }> = ({ signedIn }) => {
     return () => controller.abort();
   }, [signedIn, offered]);
 
+  if (failed) {
+    return (
+      <LoadError
+        message="We could not check whether paid plans are available."
+        onRetry={load}
+        data-testid="paid-plans-error"
+      />
+    );
+  }
   if (!offered) return null;
 
   const allFeatures = Array.from(new Set(plans.flatMap((p) => p.features)));

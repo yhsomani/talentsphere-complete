@@ -8,6 +8,7 @@ import {
   canSeeEvidenceInternals,
   canTransitionJob,
   createSessionToken,
+  sessionEndedByCutoff,
   verifySessionToken,
   withoutSecrets,
 } from '../../packages/domain/src/index.js';
@@ -47,6 +48,16 @@ describe('canTransitionJob', () => {
     expect(canTransitionJob('closed', 'published')).toBe(false);
     expect(canTransitionJob('archived', 'draft')).toBe(false);
     expect(canTransitionJob('published', 'draft')).toBe(false);
+  });
+});
+
+describe('sessionEndedByCutoff', () => {
+  it('ends only sessions issued before the cut-off, compared in whole seconds', () => {
+    const cutoff = '2026-12-24T10:00:05.000Z';
+    const second = Date.parse(cutoff) / 1000;
+    expect(sessionEndedByCutoff(second - 1, cutoff)).toBe(true);
+    expect(sessionEndedByCutoff(second, cutoff)).toBe(false);
+    expect(sessionEndedByCutoff(0, undefined)).toBe(false);
   });
 });
 

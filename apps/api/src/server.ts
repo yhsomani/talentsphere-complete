@@ -71,7 +71,7 @@ import { registerInstructorReputationRoutes } from './instructor-reputation-rout
 import { registerReputationRoutes } from './reputation-routes.js';
 import { registerApplicationFeedbackRoutes } from './application-feedback-routes.js';
 import { createTurns } from './in-turn.js';
-import { repairText } from './well-formed.js';
+import { refuseControlCharacters, repairText } from './well-formed.js';
 import { registerInterviewRoutes } from './interview-routes.js';
 import { registerJobTemplateRoutes } from './job-template-routes.js';
 import { registerAiRoutes } from './ai-routes.js';
@@ -122,6 +122,7 @@ import {
   LOG_REDACT_PATHS,
   loginFailureDecision,
   createSessionToken,
+  sessionEndedByCutoff,
   verifySessionToken,
   type AuthPayload,
   type DataErasureRequest,
@@ -552,7 +553,10 @@ export async function buildApp(
     },
   });
 
-  app.addHook('preValidation', async (req) => repairText(req.body));
+  app.addHook('preValidation', async (req) => {
+    refuseControlCharacters(req.params);
+    repairText(req.body);
+  });
 
   // 404 Handler - Canonical Error Envelope
   app.setNotFoundHandler((req: FastifyRequest, reply: FastifyReply) => {
@@ -875,10 +879,7 @@ export async function buildApp(
     // A password change, or "sign out other devices", ends every session
     // issued before it (see POST /api/v1/auth/password for how the cut-off
     // meets second-precision issuedAt).
-    if (
-      account.sessionsValidAfter &&
-      session.issuedAt * 1000 < Date.parse(account.sessionsValidAfter)
-    ) {
+    if (sessionEndedByCutoff(session.issuedAt, account.sessionsValidAfter)) {
       throw new DomainError(
         'UNAUTHENTICATED',
         'This session was ended from another device. Sign in again.'
@@ -3340,10 +3341,7 @@ export async function buildApp(
           usersById.get(raw.userId)?.passwordHash === ERASED_CREDENTIAL &&
           // Same cut-off rule as resolveSession: sessions ended by a password
           // change or "sign out other devices" cannot resume either.
-          !(
-            usersById.get(raw.userId)?.sessionsValidAfter &&
-            raw.issuedAt * 1000 < Date.parse(usersById.get(raw.userId)!.sessionsValidAfter!)
-          );
+          !sessionEndedByCutoff(raw.issuedAt, usersById.get(raw.userId)?.sessionsValidAfter);
         if (!raw || !closed) throw err;
         const history = await storage.erasureRequests.list(raw.userId);
         resumed = history.find((r) => r.status === 'processing');

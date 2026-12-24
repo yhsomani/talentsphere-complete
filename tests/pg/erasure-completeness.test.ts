@@ -4,8 +4,7 @@
  * The test seeds one row for the person in every user-keyed table it can fill
  * from the table's own column metadata, boots the API so it hydrates from them,
  * runs the real erasure, and reports which seeded tables still hold a row for
- * the person. A table the test cannot seed stays UNVERIFIED: the claim "erasure
- * is complete" is partial until that list is empty.
+ * the person. A written table that the test cannot seed fails it (GAP-234).
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { execFileSync } from 'node:child_process';
@@ -67,10 +66,41 @@ interface Key {
   kind: 'user' | 'profile';
 }
 
+/** Values the check constraints demand, where a generic one is refused (GAP-234). */
+const VALID: Record<string, string> = {
+  'challenge_submissions.status': 'failed',
+  'employment_references.relationship': 'peer',
+  'files.purpose': 'resume',
+  'files.scan_status': 'clean',
+  'files.sha256': 'a'.repeat(64),
+  'files.size_bytes': '1',
+  'interview_questions.category': 'text',
+  'interview_questions.difficulty': 'easy',
+  'interview_scorecards.code_quality': '3',
+  'interview_scorecards.communication': '3',
+  'interview_scorecards.problem_solving': '3',
+  'interview_scorecards.recommendation': 'neutral',
+  'interview_scorecards.technical_correctness': '3',
+  'salary_reports.base_salary_minor': '100000',
+  'salary_reports.seniority_level': 'mid',
+  'skill_freshness.freshness_band': 'fresh',
+  'subscriptions.plan_tier': 'candidate_pro',
+};
+
+/** Rows that erasure reaches through the record they belong to need a real one. */
+const PARENT: Record<string, (ids: { user: string; profile: string }) => string> = {
+  'employment_references.work_history_id': ({ user }) =>
+    `(SELECT id FROM public.verified_work_histories WHERE candidate_id = '${user}' LIMIT 1)`,
+  'interview_scorecards.assessment_id': ({ profile }) =>
+    `(SELECT id FROM public.interview_assessments WHERE candidate_profile_id = '${profile}' LIMIT 1)`,
+};
+
 const quote = (id: string) => `"${id.replace(/"/g, '""')}"`;
 
 /** A value for a NOT NULL column the test knows nothing about. */
 function generic(col: Column): string {
+  const valid = VALID[`${col.table_name}.${col.column_name}`];
+  if (valid) return `'${valid}'`;
   switch (col.data_type) {
     case 'uuid':
       return 'gen_random_uuid()';
@@ -168,6 +198,12 @@ describe('Account erasure removes the person from every user-keyed table it can 
       provenance: 'https://example.com/repo',
       recencyDate: '2026-06-01',
       skillIds: ['10000000-0000-4000-a000-000000000001'],
+    });
+    await api('POST', '/api/v1/candidates/work-history', token, {
+      companyName: 'Ledger Co',
+      title: 'Engineer',
+      startDate: '2024-01-01',
+      isCurrent: true,
     });
     const resume = await api('POST', '/api/v1/resumes', token, {
       title: 'Backend résumé',
@@ -273,7 +309,12 @@ describe('Account erasure removes the person from every user-keyed table it can 
         );
         const value = (c: Column) => {
           const k = keys.find((x) => x.column === c.column_name);
-          return k ? `'${valueOf(k)}'` : generic(c);
+          const parent = PARENT[`${table}.${c.column_name}`];
+          return k
+            ? `'${valueOf(k)}'`
+            : parent
+              ? parent({ user: userId, profile: profileId })
+              : generic(c);
         };
         await client.query('SAVEPOINT s');
         try {
@@ -376,7 +417,6 @@ describe('Account erasure removes the person from every user-keyed table it can 
 
     const problems: string[] = [];
     for (const [table, entry] of Object.entries(ERASURE_LEDGER)) {
-      if (entry.state === 'unverified') continue;
       if (entry.state === 'not-written') continue;
       if (!seeded.includes(table)) {
         problems.push(`${table}: classified ${entry.state} but the test could not seed it`);

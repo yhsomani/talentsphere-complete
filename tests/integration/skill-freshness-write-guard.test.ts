@@ -147,6 +147,24 @@ describe('Skill freshness writes are one at a time per record (GAP-212)', () => 
     expect(held).toEqual(saves[0]); // Map and store agree
   });
 
+  it('refresh-all goes on after a record that cannot be saved, and counts it', async () => {
+    const { app, store, byCandidate } = build();
+    const records = byCandidate.get(PROFILE_ID)!;
+    const first = records.get(SKILL_ID)!;
+    records.set('skill-sql', { ...first, id: 'rec-2', skillId: 'skill-sql' });
+    const save = store.save;
+    store.save = async (r) => {
+      if (r.skillId === SKILL_ID) throw new Error('connection lost');
+      return save(r);
+    };
+
+    const refreshed = await refreshAll(app);
+    expect(refreshed.statusCode).toBe(200);
+    expect(refreshed.json()).toMatchObject({ skipped: 0, failed: 1 });
+    expect(records.get(SKILL_ID)).toBe(first); // still what the store holds
+    expect(records.get('skill-sql')!.updatedAt).not.toBe(first.updatedAt);
+  });
+
   it('refuses a second re-verify of the same skill while the first is writing', async () => {
     const { app, store, gates, byCandidate, saves } = build();
     const gate = holdWrites(store, gates);

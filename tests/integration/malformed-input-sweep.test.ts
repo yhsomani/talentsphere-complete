@@ -105,6 +105,21 @@ describe('Malformed input never causes a server error (GAP-045)', () => {
     expect(registeredRoutes(app).length).toBeGreaterThanOrEqual(290);
   });
 
+  it('finds nothing at a path whose parameter holds a control character', async () => {
+    const other: string[] = [];
+    const routes = registeredRoutes(app).filter((key) => key.includes('/:'));
+    expect(routes.length).toBeGreaterThan(100);
+    for (const key of routes) {
+      const [method, path] = key.split(' ');
+      for (const value of ['%00', 'a%0Ab']) {
+        const url = path.replace(PATH_PARAM, value);
+        const res = await app.inject({ method: method as 'GET', url });
+        if (res.statusCode !== 404) other.push(`${res.statusCode} ${key} [${value}]`);
+      }
+    }
+    expect(other).toEqual([]);
+  });
+
   it('answers malformed ids and bodies on every route with a 4xx', async () => {
     const serverErrors: string[] = [];
     const adminDenied: string[] = [];

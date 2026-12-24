@@ -4,7 +4,9 @@ import { DomainError, type Role } from './core.js';
 export type CourseStatus = 'draft' | 'published' | 'archived';
 export type CourseLevel = 'beginner' | 'intermediate' | 'advanced';
 export type LessonContentType = 'text' | 'video' | 'interactive' | 'quiz';
+/** No code sets `expired`: an enrolment has no end date. The database allows the value, so readers handle it (GAP-310). */
 export type EnrollmentStatus = 'enrolled' | 'completed' | 'dropped' | 'expired';
+/** No code sets `expired`: a certificate has no end date. The database allows the value, so readers handle it (GAP-310). */
 export type CertificateStatus = 'verified' | 'revoked' | 'expired';
 
 export interface Course {

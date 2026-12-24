@@ -11,10 +11,8 @@
  *   writes the table, so it cannot hold real rows (its module is in memory or
  *   parked, ADR-042). The test checks this by scanning the source, so adding
  *   SQL for the table forces a new classification.
- * - unverified: the app does write the table but the test could not seed it.
- *   "Erasure is complete" stays a partial claim until this list is empty.
  */
-export type ErasureState = 'erased' | 'retained' | 'not-written' | 'unverified';
+export type ErasureState = 'erased' | 'retained' | 'not-written';
 
 export interface ErasureEntry {
   state: ErasureState;
@@ -51,10 +49,7 @@ export const ERASURE_LEDGER: Record<string, ErasureEntry> = {
     decided: false,
     note: 'Observed kept: records which administrator revoked a certificate. No decision recorded; owner to confirm (R-09b).',
   },
-  challenge_submissions: {
-    state: 'unverified',
-    note: 'Not seeded: the generic row is refused by a check constraint and no API flow was added; not exercised.',
-  },
+  challenge_submissions: { state: 'erased' },
   connections: { state: 'erased' },
   contribution_scores: { state: 'not-written' },
   course_certificates: {
@@ -76,26 +71,23 @@ export const ERASURE_LEDGER: Record<string, ErasureEntry> = {
   data_export_requests: { state: 'erased' },
   employer_reviews: { state: 'not-written' },
   employment_references: {
-    state: 'unverified',
-    note: 'Not seeded: the generic row is refused by a check constraint; rows about the person go with their work history; rows they gave as a signed-in referee lose the name, email and notes, rows answered without signing in keep them (GAP-338). Exercised in tests/pg/referee-erasure.test.ts.',
+    state: 'erased',
+    note: 'Verified for references about the person, which go with their work history. Rows they gave as a signed-in referee lose the name, email and notes; rows answered without signing in keep them (GAP-338). tests/pg/referee-erasure.test.ts.',
   },
   entitlements: { state: 'erased' },
   evidence: { state: 'erased' },
-  files: {
-    state: 'unverified',
-    note: 'Not seeded here: covered by tests/pg/files.test.ts and tests/integration/erasure-file-failure.test.ts.',
-  },
+  files: { state: 'erased' },
   import_batches: { state: 'erased' },
   instructor_endorsements: { state: 'not-written' },
   instructor_reputation_breakdown: { state: 'not-written' },
   interview_assessments: { state: 'erased' },
   interview_questions: {
-    state: 'unverified',
-    note: "Not seeded: the generic row is refused by a check constraint. tests/pg/interviews.test.ts shows the organisation's question bank is kept (author id anonymised with the account).",
+    state: 'retained',
+    note: "The organisation's question bank is kept; the author id is anonymised with the account (tests/pg/interviews.test.ts).",
   },
   interview_scorecards: {
-    state: 'unverified',
-    note: "Not seeded: the generic row is refused by a check constraint. tests/pg/interviews.test.ts shows a candidate's scorecards go with their assessment (cascade).",
+    state: 'erased',
+    note: "Verified for the candidate: scorecards go with their assessment. A scorecard the person wrote about someone else stays, with the author's account anonymised.",
   },
   invoices: {
     state: 'retained',
@@ -156,25 +148,16 @@ export const ERASURE_LEDGER: Record<string, ErasureEntry> = {
     decided: true,
     note: "Keeps the erased account's old session tokens revoked.",
   },
-  salary_reports: {
-    state: 'unverified',
-    note: "Not seeded: the generic row is refused by check constraints. The API deletes the user's reports by user id on erasure (salaryRoutes.eraseUser); tests/pg/salaries.test.ts proves it, and that other users' reports stay.",
-  },
+  salary_reports: { state: 'erased' },
   saved_jobs: { state: 'erased' },
   saved_searches: { state: 'erased' },
   search_history: { state: 'not-written' },
   skill_endorsements: { state: 'not-written' },
-  skill_freshness: {
-    state: 'unverified',
-    note: 'Not seeded: the generic row is refused by a check constraint; not exercised.',
-  },
+  skill_freshness: { state: 'erased' },
   skill_freshness_history: { state: 'erased' },
   skill_signals: { state: 'erased' },
   stripe_customers: { state: 'erased' },
-  subscriptions: {
-    state: 'unverified',
-    note: 'Not seeded: needs Stripe billing; billing erasure removes them (read in code), not exercised here.',
-  },
+  subscriptions: { state: 'erased' },
   talent_pool_members: { state: 'not-written' },
   talent_pools: { state: 'not-written' },
   thread_participants: { state: 'erased' },
