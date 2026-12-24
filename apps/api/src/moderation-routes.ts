@@ -20,6 +20,7 @@ import {
   isPlatformAdmin,
   moderationAudit,
   reopenAfterAppeal,
+  reportForReporter,
   resolveModerationReport,
   reviewModerationAppeal,
   scanContentForAbuse,
@@ -262,16 +263,6 @@ export function registerModerationRoutes(app: FastifyInstance, deps: ModerationR
     return mayAppealModerationDecision(report, session);
   };
 
-  /**
-   * A report as the person who sent it reads it: the outcome, but not who decided
-   * or the note on the decision, which is for the person it is about (GAP-327).
-   */
-  const reporterView = ({
-    resolvedBy: _resolvedBy,
-    resolutionNotes: _resolutionNotes,
-    ...rest
-  }: ModerationReport) => rest;
-
   app.get('/api/v1/moderation/reports/my', async (req: FastifyRequest, reply: FastifyReply) => {
     const session = extractUser(req);
     const myReports = Array.from(moderationReportsById.values()).filter(
@@ -294,7 +285,7 @@ export function registerModerationRoutes(app: FastifyInstance, deps: ModerationR
         ({ reporterId: _reporter, details: _details, resolvedBy: _resolvedBy, ...rest }) => rest
       );
     return reply.status(200).send({
-      reports: myReports.map(reporterView),
+      reports: myReports.map(reportForReporter),
       total: myReports.length,
       aboutMe,
     });
@@ -339,7 +330,7 @@ export function registerModerationRoutes(app: FastifyInstance, deps: ModerationR
       }
 
       return reply.status(200).send({
-        report: isModerator ? moderatorView(report) : reporterView(report),
+        report: isModerator ? moderatorView(report) : reportForReporter(report),
       });
     }
   );

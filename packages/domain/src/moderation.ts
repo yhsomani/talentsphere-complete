@@ -40,6 +40,19 @@ export interface ModerationReport {
   updatedAt: string;
 }
 
+/**
+ * A report as the person who filed it may read it, on the site and in their data
+ * export: the outcome, but not who decided or the note on the decision, which is
+ * for the person it is about (GAP-327).
+ */
+export function reportForReporter({
+  resolvedBy: _resolvedBy,
+  resolutionNotes: _resolutionNotes,
+  ...rest
+}: ModerationReport): Omit<ModerationReport, 'resolvedBy' | 'resolutionNotes'> {
+  return rest;
+}
+
 export interface ModerationAppeal {
   id: string;
   reportId: string;

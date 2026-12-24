@@ -103,6 +103,7 @@ import {
   isOldEnough,
   isCaseTextExpired,
   isReportCaseOver,
+  reportForReporter,
   isFinishedImportExpired,
   isImportMarker,
   importMarker,
@@ -2765,6 +2766,9 @@ export async function buildApp(
     const signInHistory = (await storage.signInEvents.listByUser(session.userId)).map(
       ({ occurredAt, outcome }) => ({ occurredAt, outcome })
     );
+    const reportsFiled = [...moderationReportsById.values()]
+      .filter((r) => r.reporterId === session.userId)
+      .map(reportForReporter);
     const exportBundle = compileDataExportArchive({
       user: {
         id: user.id,
@@ -2802,6 +2806,7 @@ export async function buildApp(
       billing: subscription || invoices.length ? [{ subscription, invoices } as any] : [],
       erasureRequests: (await storage.erasureRequests.list(session.userId)) as any,
       signInHistory,
+      reportsFiled: reportsFiled as any,
       nowIso: now,
     });
 

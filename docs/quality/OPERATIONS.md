@@ -390,7 +390,8 @@ records and every résumé export of the person's résumés, including deleted
 ones, and since ADR-043 a section for every other durable store that erasure
 clears (saved jobs and searches, alerts, career goal, connections, uploaded
 file metadata, drafts, enrolments and certificates, assessments, imports,
-organization memberships, billing, erasure requests), so an access request
+organization memberships, billing, erasure requests, sign-in attempts, and the
+safety reports the person filed, without who decided or the moderator's note), so an access request
 answers what erasure would remove (GAP-213;
 `tests/integration/data-export-coverage.test.ts`). CSV is refused with 503 until genuinely
 implemented; no dead `downloadUrl` is returned. This is a partial snapshot:
