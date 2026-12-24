@@ -14,7 +14,6 @@
   --surface-item: #ffffff;
   --surface-inset: #f1eeea;
   --surface-nav: #f7f5f3;
-  --surface-nav-active: #ffffff;
   --surface-overlay: rgba(23, 21, 19, 0.45);
   --action-base: #e5a035;
   --action-hover: #d6902a;
@@ -57,7 +56,12 @@
   --z-palette: 110;
   --z-skip-link: 120;
 
+  --duration-fast: 120ms;
+  --duration-normal: 200ms;
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+
   --content-width: 1360px;
+  --touch: 44px;
   --bar-height: 60px;
   --bar-height-wide: 72px;
   --tabs-height: 62px;

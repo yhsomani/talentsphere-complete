@@ -38,9 +38,8 @@ export const colors = {
     item: '#ffffff',
     /** Chips, disabled controls and areas set back from a card. */
     inset: '#f1eeea',
-    /** The track of the navigation pill, and the page someone is on. */
+    /** The track of the navigation pill; the page someone is on is `ink.strong` in it. */
     nav: '#f7f5f3',
-    navActive: '#ffffff',
     overlay: 'rgba(23, 21, 19, 0.45)',
   },
   action: {

@@ -206,7 +206,7 @@ export const ResumeFiles: React.FC = () => {
                 </Button>
                 <Button
                   size="sm"
-                  variant="quiet"
+                  variant="quiet-danger"
                   onClick={() => askRemove(stored)}
                   aria-label={`Delete ${stored.name}`}
                 >

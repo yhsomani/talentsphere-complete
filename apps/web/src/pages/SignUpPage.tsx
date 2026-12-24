@@ -52,6 +52,11 @@ export const SignUpPage: React.FC = () => {
     document.getElementById(`signup-${field}`)?.focus();
   };
 
+  /** The message under a field goes as soon as what is typed there answers it. */
+  const answered = (field: string, valid: boolean) => {
+    if (valid && error?.field === field) setError(null);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -174,7 +179,10 @@ export const SignUpPage: React.FC = () => {
             autoComplete="name"
             required
             value={fullName}
-            onChange={(e) => setFullName(e.target.value)}
+            onChange={(e) => {
+              setFullName(e.target.value);
+              answered('name', e.target.value.trim().length >= 2);
+            }}
             error={error?.field === 'name' ? error.message : undefined}
             data-testid="signup-name"
           />
@@ -185,7 +193,10 @@ export const SignUpPage: React.FC = () => {
             autoComplete="email"
             required
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              answered('email', e.target.value.includes('@'));
+            }}
             error={error?.field === 'email' ? error.message : undefined}
             data-testid="signup-email"
           />
@@ -197,7 +208,10 @@ export const SignUpPage: React.FC = () => {
             required
             hint="You must be 16 or older. We only check this date and do not keep it."
             value={birthDate}
-            onChange={(e) => setBirthDate(e.target.value)}
+            onChange={(e) => {
+              setBirthDate(e.target.value);
+              answered('birth-date', e.target.value !== '');
+            }}
             error={error?.field === 'birth-date' ? error.message : undefined}
             data-testid="signup-birth-date"
           />
@@ -209,7 +223,10 @@ export const SignUpPage: React.FC = () => {
             required
             hint={`At least ${MIN_PASSWORD} characters. A short phrase is easier to remember than symbols.`}
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            onChange={(e) => {
+              setPassword(e.target.value);
+              answered('password', e.target.value.length >= MIN_PASSWORD);
+            }}
             error={error?.field === 'password' ? error.message : undefined}
             data-testid="signup-password"
           />

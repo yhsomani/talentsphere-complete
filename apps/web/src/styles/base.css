@@ -45,6 +45,13 @@ html {
   scroll-padding: calc(var(--bar-height) + 12px) 0 calc(var(--tabs-height) + 12px);
 }
 
+/* A phone is read at arm's length: body text is 16px there. */
+@media (max-width: 1023px) {
+  :root {
+    --text-base: 1rem;
+  }
+}
+
 body {
   margin: 0;
   background: var(--surface-page);
@@ -128,8 +135,19 @@ textarea {
   font: inherit;
   color: inherit;
 }
-button {
+button,
+summary {
   cursor: pointer;
+}
+/* No wait for a second tap that would zoom. */
+a,
+button,
+input,
+select,
+textarea,
+summary,
+label {
+  touch-action: manipulation;
 }
 
 /* One focus mark everywhere: a solid outline, which also survives

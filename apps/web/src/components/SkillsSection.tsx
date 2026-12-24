@@ -92,9 +92,15 @@ export const SkillsSection: React.FC = () => {
     void load();
   }, [load]);
 
+  const [pickMissing, setPickMissing] = useState(false);
   const addSkill = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!pick || adding) return;
+    if (adding) return;
+    if (!pick) {
+      setPickMissing(true);
+      document.getElementById('skills-add')?.focus();
+      return;
+    }
     setAdding(true);
     setAddError(null);
     setAdded(null);
@@ -182,10 +188,14 @@ export const SkillsSection: React.FC = () => {
             label="Add a skill"
             value={pick}
             options={options}
-            onChange={(e) => setPick(e.target.value)}
+            onChange={(e) => {
+              setPick(e.target.value);
+              setPickMissing(false);
+            }}
+            error={pickMissing ? 'Choose a skill first.' : undefined}
             data-testid="skills-add"
           />
-          <Button type="submit" loading={adding} disabled={!pick}>
+          <Button type="submit" loading={adding}>
             Add skill
           </Button>
         </form>

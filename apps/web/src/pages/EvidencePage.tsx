@@ -832,7 +832,7 @@ export const EvidencePage: React.FC = () => {
                       </p>
                     )}
                     <Button
-                      variant="quiet"
+                      variant="quiet-danger"
                       size="sm"
                       className="btn--flush"
                       data-testid={`remove-role-${item.id}`}

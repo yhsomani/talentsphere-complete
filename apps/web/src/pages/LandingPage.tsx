@@ -104,7 +104,7 @@ export const LandingPage: React.FC = () => {
       <div className="land__sides">
         <section aria-labelledby="for-candidates">
           <h2 id="for-candidates">Looking for work</h2>
-          <ul>
+          <ul className="bullets">
             <li>Keep one record of where you have worked, proven step by step.</li>
             <li>Apply to jobs with a short note. Your profile and work history go with it.</li>
             <li>See where each application stands, and withdraw it while it is open.</li>
@@ -113,7 +113,7 @@ export const LandingPage: React.FC = () => {
         </section>
         <section aria-labelledby="for-recruiters">
           <h2 id="for-recruiters">Hiring</h2>
-          <ul>
+          <ul className="bullets">
             <li>
               Post jobs for your company, free during early access. We set up each company first.
             </li>

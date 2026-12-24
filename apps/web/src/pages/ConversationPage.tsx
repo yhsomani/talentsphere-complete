@@ -153,11 +153,16 @@ const OpenConversation: React.FC<{
     }
   }, [conversation]);
 
+  const [missing, setMissing] = useState(false);
   const send = (e: React.FormEvent) => {
     e.preventDefault();
     const sent = draft;
     const content = sent.trim();
-    if (!content) return;
+    if (!content) {
+      setMissing(true);
+      document.getElementById('message-input')?.focus();
+      return;
+    }
     void run('send', async () => {
       setSendError(null);
       try {
@@ -287,7 +292,11 @@ const OpenConversation: React.FC<{
                   id="message-input"
                   label="Your message"
                   value={draft}
-                  onChange={(e) => setDraft(e.target.value)}
+                  onChange={(e) => {
+                    setDraft(e.target.value);
+                    setMissing(false);
+                  }}
+                  error={missing ? 'Write a message first.' : undefined}
                   maxLength={MAX_LENGTH}
                   rows={2}
                   data-testid="message-input"
@@ -301,8 +310,6 @@ const OpenConversation: React.FC<{
                   type="submit"
                   variant="primary"
                   loading={sending}
-                  // Not natively disabled: emptying the box after a send would drop focus.
-                  aria-disabled={sending || draft.trim().length === 0 || undefined}
                   data-testid="message-send"
                 >
                   {sending ? 'Sending…' : 'Send'}

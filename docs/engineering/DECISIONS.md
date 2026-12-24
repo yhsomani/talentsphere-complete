@@ -794,6 +794,22 @@ On 2026-11-26 the owner delegated every open decision in this repository to Clau
 - **Rejected for point 1:** reusing `admin_audit_logs`. Its actor cannot be empty, and a failed sign-in for an unknown email has none (ADR-037).
 - **Rollback:** the code before this change works with both migrations. Deleted records do not come back.
 
+### ADR-057 — Review every screen against the ui-ux-pro-max guidelines
+
+- **Status:** IMPLEMENTED 2026-12-24 at the owner's request to improve the whole interface with [ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) (read at `813772f`).
+- **Context:** The skill holds searchable design rules in ten groups, and suggests a palette and a typeface for each kind of product. For a job board it suggests blue and green on pale blue with Inter and Playfair Display. That contradicts the look the owner chose in [ADR-052](#adr-052--restyle-the-web-app-from-the-owners-reference-design), and the skill says that its results do not override a project's own rules.
+- **Decision:**
+  1. The rules are applied. The palette, the typeface and the layouts of ADR-052 and ADR-053 stay.
+  2. Below 1024px, or with a coarse pointer, buttons and stand-alone links are at least 44px high, and body text is 16px.
+  3. The current page in the navigation is ink with white text instead of white on near-white. Secondary buttons have the edge of a field (3:1). A back link has an arrow.
+  4. Every password can be shown (`Input` with `type="password"`) and is hidden again when its form is sent.
+  5. A button that needs something first says what is missing instead of being switched off. Deleting an account and submitting a reference keep the switched-off button as a safeguard.
+  6. A success, a warning and an error each have a mark. What takes something away is red.
+  7. The admin console shows stored codes as words, with the audit code under them.
+  8. The skill is not added to the repository; it is a tool for whoever works on the design.
+- **Consequences:** Routes, guards and API calls are unchanged. The token `surface.navActive` is gone, and the motion tokens are repeated in `tokens.css` and checked by `tests/unit/design-token-colors.test.ts`. The rules are in [UI_UX_DESIGN_SYSTEM.md §2](../experience/UI_UX_DESIGN_SYSTEM.md#2-core-rules), and `tests/e2e/ui-controls.spec.ts` checks points 2, 4, 5 and 6.
+- **Not included:** dark mode, sorting of tables and undo after a deletion, which the skill also recommends. They would be new features.
+
 ## ADR review (2026-11-30)
 
 A documentation audit re-read every ADR against the code at `main` `466ba74` (merge of PR #154). Nothing above was rewritten; this section records what each decision's status is now. Labels: **Valid** (text and code agree), **Valid, text stale** (the decision holds but a sentence in it is no longer true), **Open** (accepted but not yet built), **Proposed**. Gaps are in [`governance/GAP_REGISTER.md`](../governance/GAP_REGISTER.md).

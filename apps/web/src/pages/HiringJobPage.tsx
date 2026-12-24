@@ -22,6 +22,7 @@ import {
   Button,
   Claim,
   ConfirmDialog,
+  Empty,
   LoadError,
   Loading,
   Modal,
@@ -95,6 +96,7 @@ export const HiringJobPage: React.FC = () => {
   const navigate = useNavigate();
   const [messaging, setMessaging] = useState<Applicant | null>(null);
   const [firstMessage, setFirstMessage] = useState('');
+  const [firstMessageMissing, setFirstMessageMissing] = useState(false);
   const [messageBusy, setMessageBusy] = useState(false);
   const [messageError, setMessageError] = useState<string | null>(null);
   const messageKeyer = React.useRef(createStableKeyer());
@@ -228,7 +230,12 @@ export const HiringJobPage: React.FC = () => {
   const sendFirstMessage = async (e: React.FormEvent) => {
     e.preventDefault();
     const content = firstMessage.trim();
-    if (!messaging || !content || messageBusy) return;
+    if (!messaging || messageBusy) return;
+    if (!content) {
+      setFirstMessageMissing(true);
+      document.getElementById('first-message')?.focus();
+      return;
+    }
     setMessageBusy(true);
     setMessageError(null);
     try {
@@ -553,13 +560,16 @@ export const HiringJobPage: React.FC = () => {
       </div>
 
       {shown.length === 0 ? (
-        <p className="prose" data-testid="pipeline-empty">
-          {applicants.length === 0
-            ? job.status === 'published'
-              ? 'No applications yet. They appear here as soon as someone applies.'
-              : 'No applications yet. Publish the job so candidates can find it.'
-            : 'Nobody in this group.'}
-        </p>
+        <Empty
+          title={applicants.length === 0 ? 'No applications yet' : 'Nobody in this group'}
+          data-testid="pipeline-empty"
+        >
+          {applicants.length > 0
+            ? 'Choose another group above to see the other applicants.'
+            : job.status === 'published'
+              ? 'They appear here as soon as someone applies.'
+              : 'Publish the job so candidates can find it.'}
+        </Empty>
       ) : filter === 'active' ? (
         // The board: a column for each stage, in the order people move through them.
         <div className="board">
@@ -720,7 +730,11 @@ export const HiringJobPage: React.FC = () => {
             rows={5}
             maxLength={5000}
             value={firstMessage}
-            onChange={(e) => setFirstMessage(e.target.value)}
+            onChange={(e) => {
+              setFirstMessage(e.target.value);
+              setFirstMessageMissing(false);
+            }}
+            error={firstMessageMissing ? 'Write a message first.' : undefined}
             data-testid="first-message-input"
           />
           <div className="cluster">
@@ -728,7 +742,6 @@ export const HiringJobPage: React.FC = () => {
               type="submit"
               variant="primary"
               loading={messageBusy}
-              disabled={firstMessage.trim().length === 0}
               data-testid="first-message-send"
             >
               {messageBusy ? 'Sending…' : 'Send'}

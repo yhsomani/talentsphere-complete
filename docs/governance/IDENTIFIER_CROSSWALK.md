@@ -23,7 +23,7 @@ Which document owns each identifier, how many exist, and where two series share 
 | `WF-*`, `WIT-*` | [SSOT §10](../SSOT.md#10-journeys-workflows-state-machines--business-rules) | 66 and 25 rows | Workflows and their integrity traces |
 | `OD-*` (two digits) | [SSOT §24.5](../SSOT.md#245-complete-od-register-od-01od-53) | 53 rows: `OD-01` to `OD-53` | Open decisions of the first plan |
 | `SCI-*`, `CON-*`, `HDN-*`, `PROD-*`, `DOR-*`, `D-*`, `ARCH-*` | [History copy](../history/consolidated-2026-12/SSOT_MOVED_SECTIONS.md#from-ssotmd-id-lists-2026-12-23) | Closed series | Early targets. Kept so that a citation can be read |
-| `ADR-*` from 015 | [DECISIONS](../engineering/DECISIONS.md) | `ADR-015` to `ADR-056` | The next free number is `ADR-057`; 014 is unassigned |
+| `ADR-*` from 015 | [DECISIONS](../engineering/DECISIONS.md) | `ADR-015` to `ADR-057` | The next free number is `ADR-058`; 014 is unassigned |
 | `TPD-*` | [DECISIONS](../engineering/DECISIONS.md#product-decisions-tpd-01-to-tpd-11) | 11 rows: `TPD-01` to `TPD-11` | Closed series; new decisions are ADRs |
 | `GAP-*` | [GAP_REGISTER](GAP_REGISTER.md) and, once closed, [CLOSED_WORK](../history/CLOSED_WORK.md#1-closed-gaps) | See section 4 | |
 | `T-*` | [IMPLEMENTATION_TRACKER](IMPLEMENTATION_TRACKER.md) and, once finished, [CLOSED_WORK](../history/CLOSED_WORK.md#2-finished-tasks) | 109 rows: `T-001` to `T-109` | Work items |

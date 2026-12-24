@@ -48,6 +48,7 @@ export const GoalPage: React.FC = () => {
   const [view, setView] = useState<GoalView | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [title, setTitle] = useState('');
+  const [titleMissing, setTitleMissing] = useState(false);
   const { run, isPending } = useAction();
   const saving = isPending('save');
   const clearing = isPending('clear');
@@ -73,6 +74,11 @@ export const GoalPage: React.FC = () => {
   const save = (e: React.FormEvent) => {
     e.preventDefault();
     if (clearing) return;
+    if (title.trim().length < 2) {
+      setTitleMissing(true);
+      document.getElementById('goal-title')?.focus();
+      return;
+    }
     void run('save', async () => {
       setError(null);
       setSuccess(null);
@@ -131,7 +137,11 @@ export const GoalPage: React.FC = () => {
             label="Target role"
             value={title}
             maxLength={80}
-            onChange={(e) => setTitle(e.target.value)}
+            onChange={(e) => {
+              setTitle(e.target.value);
+              if (e.target.value.trim().length >= 2) setTitleMissing(false);
+            }}
+            error={titleMissing ? 'Enter a role of at least 2 characters.' : undefined}
             hint="For example: Data Engineer"
             data-testid="goal-title"
           />
@@ -140,7 +150,6 @@ export const GoalPage: React.FC = () => {
               type="submit"
               variant={view.goal ? 'secondary' : 'primary'}
               loading={saving}
-              disabled={title.trim().length < 2}
               data-testid="goal-save"
             >
               {view.goal ? 'Update goal' : 'Set goal'}

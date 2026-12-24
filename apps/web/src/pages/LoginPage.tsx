@@ -144,7 +144,10 @@ export const LoginPage: React.FC = () => {
               required
               autoComplete="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (error?.field === 'email' && e.target.value.includes('@')) setError(null);
+              }}
               aria-invalid={error?.field === 'email' || undefined}
               aria-describedby={error?.field === 'email' ? 'login-error' : undefined}
               data-testid="login-email"
@@ -157,7 +160,10 @@ export const LoginPage: React.FC = () => {
               required
               autoComplete="current-password"
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                if (error?.field === 'password' && e.target.value) setError(null);
+              }}
               aria-invalid={error?.field === 'password' || undefined}
               aria-describedby={error?.field === 'password' ? 'login-error' : undefined}
               data-testid="login-password"
